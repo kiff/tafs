@@ -1,0 +1,1 @@
+- **Android: a connection no version of a taf uses says so, with Disconnect.** In the taf's setup, such a connection shows tafs cloud's line and a Disconnect that asks in tafs cloud's words, and tafs cloud checks again before anything is disconnected ([android-app.md](docs/android-app.md)).

@@ -1624,6 +1624,13 @@ Chrome**, as iOS's `ChromesView`. The extension's side, and the contract all thr
 The row shows only once planque offers Chromes: its `GET …/chromes` answering 404 leaves `AppState.chromes` null, so planque's
 switch decides, never the app. Account reads it when it opens (`AppModel.refreshChromes`). Account reads them when it opens; one opened before planque is ready (the first seconds after launch) reads nothing, so the first grants read that makes planque ready reads them too (`refreshConnections`, `ChromesTest.theRowShowsOnceReadyEvenWhenAccountOpenedBeforePlanqueWas`).
 
+- **A connection no version uses** ([api.md](api.md), "A connection no version uses"): when the taf's setup gives a row
+  `unused: {words, remove, confirm: {title, body}}` (only to someone who manages the taf), its sheet shows `words` under the
+  status line, and its Disconnect button takes `remove` and asks `confirm`, all in tafs cloud's words. At the tap the app first
+  calls `POST /v1/tafs/{id}/connections/{grant}/disconnect-check` with this phone's signed grants read
+  (`AppModel.disconnectUnused`). Still unused, it's the usual Disconnect (the fingerprint, planque's signed end). In use now (409
+  `in_use`), nothing is disconnected: tafs cloud's words say why, and the setup is read again. A row without every one of those
+  words is drawn as before. The app works out nothing about what uses a connection.
 - **The phone shows the code.** `POST …/chromes/pairings` gives the lookup. The phone makes the 17-character secret itself (about 83 bits, so the proof planque keeps under it can't be tried offline), shown in groups of four (`K7QF-29XM-DPQR-STVW-XYZ2-3`)
   (`ChromePairing.newSecret`, `SecureRandom`) and never sends it. It shows `lookup-secret` with "Pair only a Chrome on a computer
   you're at", and while it does both the sheet's own window (`DriveSheet(secure = true)`) and the activity's are secure, so no screenshot, recents thumbnail or shared screen shows it (`ChromeSecureSheetTest`).

@@ -74,7 +74,16 @@ import java.net.URLEncoder
   /** A `chrome` connection's paired Chrome, by the name planque keeps. */
   @SerialName("chrome_name") val chromeName: String? = null,
   /** A `cloud` connection's sites, each with its sign-in health in tafs cloud's words (docs/api.md, "Sign-in health"). */
-  @Serializable(with = EachConnectedSite::class) val sites: List<ConnectedSite> = emptyList())
+  @Serializable(with = EachConnectedSite::class) val sites: List<ConnectedSite> = emptyList(),
+  /**
+   * No version of the taf uses this connection and nothing waits on it (docs/api.md, "A connection no version uses"): tafs cloud's
+   * line, its Disconnect button and the confirmation's words. Only to someone who manages the taf; the app works out none of it.
+   */
+  @Serializable(with = LenientUnused::class) val unused: Unused? = null)
+
+/** tafs cloud's words for a connection no version uses: the line, the button ("Disconnect") and the confirmation it asks. */
+@Serializable data class Unused(val words: String = "", val remove: String = "", val confirm: UnusedConfirm = UnusedConfirm())
+@Serializable data class UnusedConfirm(val title: String = "", val body: String = "")
 @Serializable data class SiteSignIn(val title: String, val words: String = "")
 
 /** A way's title and one line, in tafs cloud's words: "Cloud browser", "Works while your computer is off." */
@@ -115,6 +124,8 @@ open class LenientOne<T : Any>(private val item: kotlinx.serialization.KSerializ
   }
 }
 
+/** Drawn only with every word tafs cloud sends for it: the app has none of its own for this. */
+object LenientUnused : LenientOne<Unused>(Unused.serializer(), { it.words.isNotBlank() && it.remove.isNotBlank() && it.confirm.title.isNotBlank() })
 object LenientWayLine : LenientOne<WayLine>(WayLine.serializer(), { it.title.isNotBlank() })
 object LenientBrowsingSwitch : LenientOne<BrowsingSwitch>(BrowsingSwitch.serializer(), { it.words.button.isNotBlank() && it.ask.isNotBlank() })
 /** Nothing to draw without the way's title: then the taf's browsing isn't shown. */
@@ -192,6 +203,14 @@ suspend fun TafsCloud.activityPage(id: String, filter: String, cursor: String? =
 suspend fun TafsCloud.runsPage(id: String, cursor: String? = null, etag: String? = null, limit: Int = 20): Representation<TafRunsPage> {
   val res = representation("/v1/tafs/${encoded(id)}/work/runs?limit=$limit" + (cursor?.let { "&cursor=${encoded(it)}" } ?: ""), etag)
   return Representation(if (res.status == 304) null else KiffClient.json.decodeFromString<TafRunsPage>(String(res.body)), res.headers["etag"] ?: etag)
+}
+/**
+ * Asked at the tap on a connection's Disconnect when tafs cloud offered it as unused (`POST /v1/tafs/{id}/connections/{grant}/disconnect-check`,
+ * with this phone's signed grants read): it disconnects nothing. A 409 `in_use` comes back as a [CloudError] with tafs cloud's words.
+ */
+suspend fun TafsCloud.disconnectCheck(id: String, grant: String, proof: String?) {
+  send("POST", "/v1/tafs/${encoded(id)}/connections/${encoded(grant)}/disconnect-check", "{}".toByteArray(),
+    extra = proof?.let { mapOf("Planque-Device-Signature" to it) } ?: emptyMap())
 }
 /** [connectedAgain]: the grant a fresh sign-in just brought back, so the page says which account it's on now. */
 suspend fun TafsCloud.setupView(id: String, proof: String?, connectedAgain: String? = null): TafSetup = KiffClient.json.decodeFromString(String(representation(
