@@ -187,12 +187,9 @@ internal fun ConnectedToolsRing(taf: Taf, state: AppState, actions: TafActions, 
           val button = unused?.remove ?: Words.Connect.disconnectButton
           TextButton({ confirming = true }, modifier = Modifier.testTag("connection-disconnect-" + app.id)) { Text(button, color = Theme.no) }
           if (confirming) DriveAlert(onDismissRequest = { confirming = false },
+            confirmButton = { TextButton({ confirming = false; scope.launch { if (if (unused != null) actions.connections.disconnectUnused(taf.id, app.id) else actions.connections.disconnect(app.id)) { chosen = null; actions.loadSetup(taf.id) } } }, modifier = Modifier.confirms().testTag("connection-disconnect-confirm")) { Text(button, color = Theme.no) } },
             title = { Text(unused?.confirm?.title ?: Words.Connect.disconnectAppQuestion(app.name)) },
             text = { Text(unused?.confirm?.body?.takeIf { it.isNotBlank() } ?: if (unused == null) Words.Connect.disconnectBody else "") }, containerColor = Theme.panel,
-            confirmButton = { TextButton({ confirming = false; scope.launch {
-              val done = if (unused != null) actions.connections.disconnectUnused(taf.id, app.id) else actions.connections.disconnect(app.id)
-              if (done) { chosen = null; actions.loadSetup(taf.id) }
-            } }, modifier = Modifier.confirms().testTag("connection-disconnect-confirm")) { Text(button, color = Theme.no) } },
             dismissButton = { TextButton({ confirming = false }) { Text(Words.Common.cancel, color = Theme.soft) } })
         }
         Spacer(Modifier.height(20.dp))
