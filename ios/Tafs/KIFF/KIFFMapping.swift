@@ -311,13 +311,15 @@ enum KIFFMapping {
             id: heldID(e.id),
             tafID: tafID,
             proposed: ProposedAction(action: e.action, summary: summary, amount: amount(of: e)),
-            // KIFF's ask can run to several lines (a send's recipients, subject and message): its breaks are kept.
-            reason: visibleLines(reason),
+            reason: visible(reason),
             heldAt: e.createdAt,
             expiresAt: e.expiresAt ?? e.createdAt.addingTimeInterval(10 * 60)
         )
         call.kiffID = e.id
         call.proposalID = e.proposalID
+        // KIFF's ask can run to several lines (a send's recipients, subject and message): the card alone keeps them.
+        let lines = visibleLines(reason)
+        call.reasonLines = lines.contains("\n") ? lines : nil
         // A sign-in fill is never allowed without its release, which this app can't make yet: Refuse only.
         call.needsRelease = e.needsRelease ? true : nil
         // A purchase is approved only with every word it signs read; one that doesn't read is refused for its case, never approved.

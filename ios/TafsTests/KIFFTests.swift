@@ -263,9 +263,22 @@ final class KIFFTests: XCTestCase {
         """#)
         let calls = try await client.heldCalls()
         let held = KIFFMapping.held(calls[0], tafID: UUID())
-        let lines = held.reason.components(separatedBy: "\n")
+        let lines = held.reasonLines?.components(separatedBy: "\n")
         XCTAssertEqual(lines, ["Send invoice F-2026-014 to Acme, 1,200.00 EUR", "To: billing@acme.example", "Subject: Invoice  F-2026-014"],
-                       "three lines as KIFF sent them; another control character is a space and a direction character is gone")
+                       "three lines as KIFF sent them, for the card; another control character is a space and a direction character is gone")
+        XCTAssertFalse(held.reason.contains("\n"), "reason stays one line: the notification, the watch, the Record and its sentences read it")
+        XCTAssertEqual(held.reason, "Send invoice F-2026-014 to Acme, 1,200.00 EUR To: billing@acme.example  Subject: Invoice  F-2026-014")
+    }
+
+    func testAOneLineHeldReasonHasNoSeparateLines() async throws {
+        let client = makeClient()
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"""
+        {"exceptions":[{"id":"ce_8","subject":"a","action":"refund_order","entity_id":"o1","status":"held","breaches":[],
+          "reason_text":"Over $150 each","created_at":"2026-11-28T10:41:00Z"}]}
+        """#)
+        let held = KIFFMapping.held(try await client.heldCalls()[0], tafID: UUID())
+        XCTAssertNil(held.reasonLines, "one line: the pill draws reason")
+        XCTAssertEqual(held.reason, "Over $150 each")
     }
 
     func testVisibleLinesKeepsBreaksAndNothingElse() {
