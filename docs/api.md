@@ -485,6 +485,21 @@ makes no click and no write. Only the verdict is kept.
 - **The one action** is **Sign in again**: planque's live view for that grant and site (`site_sign_in`, as today). The
   owner types their password into the site itself. There's no automatic re-login.
 
+### A connection no version uses
+
+- **The taf's setup** (`GET /v1/tafs/{id}/setup`) gives a connected connection row `unused: {words, remove, confirm: {title,
+  body}}` when no version of the taf uses it and nothing waits on it, for someone who manages the taf. The app draws `words`
+  under the row and `remove` ("Disconnect") as a button that asks `confirm`, then disconnects the grant at planque.
+- **Used** means one of its tools (setup reads aside) is named on a Card in force for the taf's agent, on the draft of a
+  version that isn't live or withdrawn (a re-pointed one's new draft), or on the open trial's draft, or on any active Card on
+  the account. Also used: a sign-in another live grant shares (planque's `shares_sign_in`, any taf's; absent counts as
+  shared), a held call naming one of its tools, and a run its stopped sign-in holds. A pending connection is never offered.
+- **It fails closed:** a draft, the Cards, the firings or the grants that can't be read offer nothing.
+- **At the tap** the app first calls `POST /v1/tafs/{id}/connections/{grant}/disconnect-check` (the person's session,
+  someone who manages the taf, with Planque-Device-Signature). It answers `{unused: true, grant}` when it still is, or 409
+  `{code: "in_use", words}` when something uses it now; then the app reads the setup again. It disconnects nothing: the
+  disconnect is planque's revoke, the owner's tap.
+
 ### Needs you, and the run that waits
 
 - **Both items are on Home** (`GET /v1/home`) as `sign_ins: [...]`, beside `your_turns` and `your_steps`, and each counts
