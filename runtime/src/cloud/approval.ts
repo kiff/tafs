@@ -1164,17 +1164,19 @@ export function askedInSession(events: ReadonlyArray<{ kind: string; body: unkno
 
 /**
  * Whether a conversation's events hold its own tools addition to the grant: Coach's `planque` call with `action: "tools"`
- * naming exactly that grant, whose result isn't an error.
+ * on exactly that grant, whose result isn't an error and names the grant, as a whole token: the proof is planque's
+ * answer, never only what the model sent (as askedInSession).
  */
 export function toolsAddedInSession(events: ReadonlyArray<{ kind: string; body: unknown }>, grant: string): boolean {
   if (!grant) return false;
+  const named = new RegExp(`(^|[^A-Za-z0-9_.:-])${grant.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^A-Za-z0-9_.:-])`);
   const adds = new Set<string>();
   for (const e of events) {
-    const b = (e.body ?? {}) as { tool?: unknown; input?: unknown; call_id?: unknown; is_error?: unknown };
+    const b = (e.body ?? {}) as { tool?: unknown; input?: unknown; call_id?: unknown; text?: unknown; is_error?: unknown };
     if (typeof b.call_id !== "string") continue;
     const input = (b.input ?? {}) as { action?: unknown; grant?: unknown };
     if (e.kind === "tool_call" && b.tool === "planque" && input.action === "tools" && input.grant === grant) adds.add(b.call_id);
-    else if (e.kind === "tool_result" && adds.has(b.call_id) && b.is_error !== true) return true;
+    else if (e.kind === "tool_result" && adds.has(b.call_id) && b.is_error !== true && typeof b.text === "string" && named.test(b.text)) return true;
   }
   return false;
 }

@@ -1066,8 +1066,11 @@ describe("a half-made connection from an earlier conversation: resumed only for 
 
   it("a tools addition counts only when it's Coach's planque call on exactly that grant, answered without an error", () => {
     const call = (id: string, input: Record<string, unknown>, tool = "planque") => ({ kind: "tool_call", body: { call_id: id, tool, input } });
-    const result = (id: string, is_error = false) => ({ kind: "tool_result", body: { call_id: id, text: "{}", is_error } });
+    const result = (id: string, is_error = false, text = `{"grant":"g_1","status":"pending"}`) => ({ kind: "tool_result", body: { call_id: id, text, is_error } });
     expect(toolsAddedInSession([call("c1", { action: "tools", grant: "g_1" }), result("c1")], "g_1")).toBe(true);
+    // planque's answer must name the grant: the model's own input isn't proof.
+    expect(toolsAddedInSession([call("c1", { action: "tools", grant: "g_1" }), result("c1", false, "{}")], "g_1")).toBe(false);
+    expect(toolsAddedInSession([call("c1", { action: "tools", grant: "g_1" }), result("c1", false, `{"grant":"g_12"}`)], "g_1")).toBe(false);
     expect(toolsAddedInSession([call("c1", { action: "tools", grant: "g_1" }), result("c1", true)], "g_1")).toBe(false);
     expect(toolsAddedInSession([call("c1", { action: "tools", grant: "g_12" }), result("c1")], "g_1")).toBe(false);
     expect(toolsAddedInSession([call("c1", { action: "status", grant: "g_1" }), result("c1")], "g_1")).toBe(false);
