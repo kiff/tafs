@@ -14,7 +14,7 @@ export interface SignInItem {
   taf: { id: string; name: string };
   needs_you_by?: string;
   run_at?: string;
-  words: { title: string; line: string; sign_in: string; later?: string; skip?: string; why?: string };
+  words: { eyebrow: string; title: string; line: string; sign_in: string; later?: string; skip?: string; why?: string; why_title?: string };
 }
 
 interface TafLike { id: string; name: string; signInLater?: Record<string, string>; signInSkipped?: string }
@@ -49,8 +49,14 @@ export function signInItems(input: {
     const held = heldSignIn(input.fired[i] ?? [], t);
     if (!held) return;
     stopped.add(laterKey(held.grant, held.site));
+    // How tafs knows it stopped, from planque's last check of that site: Why? beside Skip. Only when that check found it
+    // stopped; a "soon" check's reason beside "stopped" would be untrue, so then none, as with no check.
+    const verdict = input.health.get(held.grant)?.find((v) => v.site === held.site);
+    const health = verdict ? healthOf(verdict, input.now, input.timeZone, lang) : undefined;
+    const why = health?.state === "stopped" ? health.words.why : undefined;
     out.push({ kind: "sign_in_stopped", grant: held.grant, site: held.site, taf: { id: t.id, name: t.name }, run_at: held.due,
-      words: { title: w.browse_sign_in_title(held.site), line: w.browse_sign_in_held(t.name, time(held.due)), sign_in: w.browse_sign_in_again, skip: w.browse_sign_in_skip } });
+      words: { eyebrow: w.browse_sign_in_eyebrow_stopped, title: w.browse_sign_in_title(held.site), line: w.browse_sign_in_held(t.name, time(held.due)), sign_in: w.browse_sign_in_again, skip: w.browse_sign_in_skip,
+        ...(why ? { why, why_title: w.browse_why_title } : {}) } });
   });
   const seen = new Set<string>();
   for (const t of input.tafs) {
@@ -64,7 +70,8 @@ export function signInItems(input: {
       seen.add(key);
       if (h.checked_at && t.signInLater?.[key] === h.checked_at) continue;
       out.push({ kind: "sign_in_soon", grant, site: v.site, taf: { id: t.id, name: t.name }, needs_you_by: h.needs_you_by,
-        words: { title: w.browse_sign_in_title(v.site), line: h.words.line, sign_in: w.browse_sign_in_again, later: w.brief_later, ...(h.words.why ? { why: h.words.why } : {}) } });
+        words: { eyebrow: w.browse_sign_in_eyebrow_soon, title: w.browse_sign_in_title(v.site), line: h.words.line, sign_in: w.browse_sign_in_again, later: w.brief_later,
+          ...(h.words.why ? { why: h.words.why, why_title: w.browse_why_title } : {}) } });
     }
   }
   return out;

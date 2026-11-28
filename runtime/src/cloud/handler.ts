@@ -9791,14 +9791,17 @@ async function cloudHealth(event: HTTPEvent, me: KIFFIdentity, grants: ReadonlyA
  * with the tafs that use it, its health from planque's last check, and Sign in again (planque's live view). A connection in
  * the owner's Chrome keeps no sign-in at tafs, so it has none.
  */
-async function savedSignIns(event: HTTPEvent, me: KIFFIdentity, grants: ReadonlyArray<GrantView>, deps: Deps): Promise<Array<{ grant: string; site: string; used_by: string[]; health?: SignInHealth; sign_in: { title: string; words: string } }>> {
+async function savedSignIns(event: HTTPEvent, me: KIFFIdentity, grants: ReadonlyArray<GrantView>, deps: Deps): Promise<Array<{ grant: string; site: string; used_by: string[]; used_by_words?: string; health?: SignInHealth; sign_in: { title: string; words: string } }>> {
   const cloud = grants.filter((g) => wayOf(g) === "cloud" && g.status === "connected");
   if (!cloud.length) return [];
   const health = await cloudHealth(event, me, cloud, deps);
   const signIn = siteSignIn(langOf(event));
+  const w = wordsIn(langOf(event));
   return cloud.flatMap((g) => (g.request.browser?.sites ?? []).map((site) => {
     const h = health.get(g.id)?.get(site);
-    return { grant: g.id, site, used_by: (g.used_by ?? []).filter((n): n is string => typeof n === "string" && n.trim() !== "").map((n) => n.trim()),
+    const usedBy = (g.used_by ?? []).filter((n): n is string => typeof n === "string" && n.trim() !== "").map((n) => n.trim());
+    // Its tafs joined in tafs cloud's words ("Used by Month end and Payroll"), so the app adds none of its own.
+    return { grant: g.id, site, used_by: usedBy, ...(usedBy.length ? { used_by_words: w.saved_sign_in_used_by(usedBy) } : {}),
       ...(h ? { health: h } : {}), sign_in: signIn };
   }));
 }

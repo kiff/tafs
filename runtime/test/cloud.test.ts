@@ -1250,6 +1250,8 @@ describe("tafs cloud", () => {
     expect(apps.saved_sign_ins?.map((r) => [r.grant, r.site, r.used_by, r.health?.state])).toEqual([
       ["grt_cloud", "portal.example", ["Rae"], "needs_you_soon"], ["grt_cloud", "shop.example", ["Rae"], "stopped"]]);
     expect(apps.saved_sign_ins?.[0].sign_in.title).toBeTruthy();
+    // Its tafs joined in tafs cloud's words, for the line beside its health.
+    expect((apps.saved_sign_ins?.[0] as { used_by_words?: string }).used_by_words).toBe("used by Rae");
     // planque can't say: the rows stay, with no health rather than a guess.
     healthStatus = 503;
     const unread = await get("/v1/connect/apps") as { saved_sign_ins?: Array<{ health?: unknown }> };
@@ -1404,6 +1406,14 @@ describe("tafs cloud", () => {
     expect(before.sign_ins?.[0].words.line).toBe("Rae's 06:00 run waits for you. It won't run with a broken sign-in, and it's skipped only if you skip it.");
     expect(before.sign_ins?.[0].words.skip).toBe("Skip this run");
     expect(before.sign_ins?.[1].words.later).toBe("Later");
+    // Each item's eyebrow, and Why?'s label beside a why, in tafs cloud's words: the app adds none of its own.
+    const wordsOf = (i: number) => (before.sign_ins?.[i]?.words ?? {}) as Record<string, string | undefined>;
+    expect([wordsOf(0).eyebrow, wordsOf(1).eyebrow]).toEqual(["Sign-in · stopped working", "Sign-in · needs you soon"]);
+    expect(wordsOf(1).why).toBeTruthy();
+    expect(wordsOf(1).why_title).toBe("Why?");
+    // The stopped item says how tafs knows too, from planque's last check of that site: Why? beside Skip.
+    expect(wordsOf(0).why).toBe("At 05:59, tafs opened one page of the site with your saved sign-in, without clicking anything. The site asked to sign in again.");
+    expect(wordsOf(0).why_title).toBe("Why?");
     const count = before.needs_you!.count;
     // Later: hidden until planque's next check of that site.
     expect((await req("POST", "/v1/needs-you/sign-in/grt_cloud/portal.example/later")).statusCode).toBe(200);

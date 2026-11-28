@@ -36,3 +36,21 @@ describe("a saved sign-in's health", () => {
     }
   });
 });
+
+// A stopped sign-in item says how tafs knows only when planque's last check found it stopped: a "soon" check's reason beside
+// "stopped" would be untrue.
+describe("a stopped sign-in item's why", () => {
+  it("is the stopped check's reason, and none when the last check found it soon", async () => {
+    const { signInItems } = await import("../src/cloud/sign-ins.js");
+    const taf = { id: "taf_1", name: "Month end" };
+    const fired = [[{ due: "2026-11-28T07:00:00.000Z", at: "2026-11-28T07:00:01.000Z", outcome: "held_sign_in", grant: "g", site: "books.example" }]];
+    const items = (verdict: Record<string, string>) => signInItems({ tafs: [taf], fired: fired as never, grantOf: new Map([["taf_1", "g"]]),
+      health: new Map([["g", [{ site: "books.example", ...verdict } as never]]]), now, timeZone: PARIS }).filter((i) => i.kind === "sign_in_stopped");
+    const stopped = items({ verdict: "signed_out", checked_at: "2026-11-28T06:55:00Z" });
+    expect(stopped[0]?.words.why).toContain("The site asked to sign in again");
+    expect(stopped[0]?.words.why_title).toBe("Why?");
+    const soon = items({ verdict: "signed_in", checked_at: "2026-11-28T06:00:00Z", expires_at: "2026-11-30T09:00:00Z" });
+    expect(soon[0]?.words.why).toBeUndefined();
+    expect(soon[0]?.words.why_title).toBeUndefined();
+  });
+});
