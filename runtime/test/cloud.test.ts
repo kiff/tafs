@@ -1284,7 +1284,7 @@ describe("tafs cloud", () => {
       grant("g_held", "list_held"),
       { ...grant("g_pending", "list_pending"), status: "pending" },
     ];
-    const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+    const deps = { ...depsOf(w), offerUnused: true, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
       if (url.endsWith("/grants")) return new Response(JSON.stringify({ grants }), { status: 200 });
       if (url.endsWith("/v1/me/agent-drafts/drf_v2")) return new Response(JSON.stringify({ status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "create_draft_v2" }] }] }), { status: draftStatus });
       if (url.startsWith("https://planque.test/")) return new Response(JSON.stringify({ sites: [], entries: [] }), { status: 200 });
@@ -1325,6 +1325,14 @@ describe("tafs cloud", () => {
     expect((await req("POST", `/v1/tafs/${RAE}/connections/g_old/disconnect-check`)).status).toBe(409);
     expect((await req("POST", `/v1/tafs/${RAE}/connections/g_old/disconnect-check`, "viewer")).status).toBe(403);
     expect([401, 403, 404]).toContain((await req("POST", `/v1/tafs/${RAE}/connections/g_old/disconnect-check`, "key_rae")).status);
+    // Switched off, as production is: no row is offered, and the tap answers in use, whatever an app's build does.
+    w.account.held = w.account.held.slice(0, 1);
+    const off = { ...deps, offerUnused: undefined } as Deps;
+    const offRead = await handle({ rawPath: `/v1/tafs/${RAE}/setup`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", "planque-device-signature": "t=1,v1=s,d=dev" } }, off);
+    expect(offered((JSON.parse(offRead.body) as { connections: Row[] }).connections)).toEqual([]);
+    const offTap = await handle({ rawPath: `/v1/tafs/${RAE}/connections/g_old/disconnect-check`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", "planque-device-signature": "t=1,v1=s,d=dev" } }, off);
+    expect(offTap.statusCode).toBe(409);
+    expect((JSON.parse(offTap.body) as { code?: string }).code).toBe("in_use");
   });
 
   // A re-point leaves its old connection unused once the new draft is the version's: offered then, and not before.
@@ -1337,7 +1345,7 @@ describe("tafs cloud", () => {
     w.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "list_live" }] } as never];
     const grants = ["live", "old", "new"].map((k) => ({ id: `g_${k}`, status: "connected", vendor: "Qonto", shares_sign_in: [], request: { agent: "rae", tools: [{ tool: `t_${k}`, name: `t_${k}` }] } }));
     grants[0]!.request.tools[0]!.name = "list_live";
-    const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+    const deps = { ...depsOf(w), offerUnused: true, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
       if (url.endsWith("/grants")) return new Response(JSON.stringify({ grants }), { status: 200 });
       const d = /\/v1\/me\/agent-drafts\/(drf_\w+)$/.exec(url)?.[1];
       if (d) return new Response(JSON.stringify({ status: "draft", agent_id: "rae", cards: [{ grants: [{ action: d === "drf_old" ? "t_old" : "t_new" }] }] }), { status: 200 });
