@@ -729,8 +729,8 @@ const deletionPeers = {
 function deps(): Deps {
   // aiConsent: always on here; nothing a person writes reaches the model before they allow it (consent.ts).
   // Requests from the watch stay off until kiff/agents holds a session to its `only` (docs/watch-ask.md).
-  // offerUnused: off until the "used" rule counts a re-point's waiting Card (Deps.offerUnused).
-  return { agents: agents(), aiConsent: true, offerUnused: false, watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), keys, accounts, tafs, forward, names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, coach, events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, ...(doors ? { doors } : {}), ...(publicURL ? { publicURL } : {}) };
+  // offerUnused: on, now that the "used" rule counts a re-point's waiting Card (Deps.offerUnused).
+  return { agents: agents(), aiConsent: true, offerUnused: true, watchAsk: watchAskOn(process.env.TAFS_WATCH_ASK), watchTafChat: watchAskOn(process.env.TAFS_WATCH_TAF_CHAT), keys, accounts, tafs, forward, names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, coach, events, reports, planqueBase: process.env.PLANQUE_URL ?? PLANQUE, ...(doors ? { doors } : {}), ...(publicURL ? { publicURL } : {}) };
 }
 
 /**

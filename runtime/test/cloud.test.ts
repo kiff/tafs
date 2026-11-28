@@ -37,6 +37,8 @@ type Drafts = Record<string, { secret: string; key: string; agent: string; statu
 
 /** What KIFF holds for the signed-in owner's account: its Cards and held calls, or a status it answers instead. */
 interface Account {
+  /** KIFF's answer to GET /v1/me/agent-drafts when it fails. */
+  waitingDraftsStatus?: number;
   mandates: Mandate[]; held: Held[]; calls?: ActivityCall[];
   /** "Did this happen?" calls KIFF lists, or "down" when that read fails. */
   unsure?: number | "down";
@@ -172,6 +174,16 @@ function kiff(byToken: Record<string, object>, drafts: Drafts, claimed: string[]
       if (!byToken[token]) return new Response("{}", { status: 401 });
       const n = account.revisions?.[decodeURIComponent(statement[1]!)] ?? 1;
       return new Response(JSON.stringify({ revisions: Array.from({ length: n }, (_, i) => ({ revision: i + 1 })) }), { status: 200 });
+    }
+    // KIFF's drafts still waiting for confirmation, as GET /v1/me/agent-drafts lists them (with their agent and Cards).
+    if (url.endsWith("/v1/me/agent-drafts") && (init?.method ?? "GET") === "GET") {
+      if (!byToken[token]) return new Response("{}", { status: 401 });
+      if (account.waitingDraftsStatus) return new Response(JSON.stringify({ error: "down" }), { status: account.waitingDraftsStatus });
+      const list = Object.entries(account.drafts ?? {}).flatMap(([id, d]) => {
+        const v = typeof d === "string" ? { status: d } : d as { status?: string; agent_id?: string; cards?: unknown };
+        return v.status === "draft" ? [{ id, ...v }] : [];
+      });
+      return new Response(JSON.stringify({ drafts: list }), { status: 200 });
     }
     const draft = /\/v1\/me\/agent-drafts\/([^/?]+)$/.exec(url);
     if (draft) {
@@ -1333,6 +1345,60 @@ describe("tafs cloud", () => {
     const offTap = await handle({ rawPath: `/v1/tafs/${RAE}/connections/g_old/disconnect-check`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", "planque-device-signature": "t=1,v1=s,d=dev" } }, off);
     expect(offTap.statusCode).toBe(409);
     expect((JSON.parse(offTap.body) as { code?: string }).code).toBe("in_use");
+  });
+
+  // 28 Nov: a re-point's new connection, approved minutes before, was offered as unused in red while its Card still
+  // waited for the owner. A Card draft waiting for the owner for the taf's agent, or a Coach card still waiting on the
+  // connection, keeps it; a read of either that fails offers nothing.
+  it("keeps a re-point's new connection while its Card waits for the owner", async () => {
+    const w = world();
+    w.agents.versions.set(`t_acme|${RAE}`, [{ n: 1, note: "Started", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true }]);
+    w.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "list_live" }] } as never];
+    const grants = ["live", "new"].map((k) => ({ id: `g_${k}`, status: "connected", vendor: "Qonto", shares_sign_in: [],
+      request: { agent: "rae", tools: [{ tool: `t_${k}`, name: k === "live" ? "list_live" : "list_new" }] } }));
+    const deps = { ...depsOf(w), offerUnused: true, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (url.endsWith("/grants")) return new Response(JSON.stringify({ grants }), { status: 200 });
+      if (url.startsWith("https://planque.test/")) return new Response(JSON.stringify({ sites: [], entries: [] }), { status: 200 });
+      return depsOf(w).fetch!(url, init);
+    }) as Deps["fetch"] } as Deps;
+    const req = async (method: string, path: string) => {
+      const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: "Bearer ana", "planque-device-signature": "t=1,v1=s,d=dev" } }, deps);
+      return { status: r.statusCode, body: JSON.parse(r.body) as { connections?: Array<{ id: string; unused?: unknown }> } };
+    };
+    const offered = async () => ((await req("GET", `/v1/tafs/${RAE}/setup`)).body.connections ?? []).filter((c) => c.unused).map((c) => c.id);
+    // Nothing waits on it: offered, as before.
+    expect(await offered()).toEqual(["g_new"]);
+    // Coach's re-point drafted its Card, still waiting for the owner: kept, and the tap refuses it.
+    w.account.drafts = { drf_repoint: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_new" }] }] } };
+    expect(await offered()).toEqual([]);
+    expect((await req("POST", `/v1/tafs/${RAE}/connections/g_new/disconnect-check`)).status).toBe(409);
+    // Another agent's waiting draft doesn't keep it.
+    w.account.drafts = { drf_other: { status: "draft", agent_id: "max", cards: [{ grants: [{ action: "list_new" }] }] } };
+    expect(await offered()).toEqual(["g_new"]);
+    // KIFF can't list its waiting drafts: none offered, never a guess.
+    w.account.waitingDraftsStatus = 503;
+    expect(await offered()).toEqual([]);
+    w.account.waitingDraftsStatus = undefined;
+    w.account.drafts = {};
+    // A Coach card still waiting on the connection (an approval naming it): kept, and the tap refuses it.
+    w.agents.runs.unshift({ tenant: "t_acme", id: "run_coach", agent: "setup", session: "sess_c", trigger: "owner", status: "PAUSED", cost_micro_usd: 0, turns: 1,
+      created: "2026-10-20T09:00:00Z", updated: "2026-10-20T09:00:00Z",
+      requirements: [{ kind: "card", call_id: "c1", tool: "card", input: { id: "ap1", type: "approval", grant: "g_new" }, answered: false, expires: "2099-01-01T00:00:00Z" }] } as never);
+    expect(await offered()).toEqual([]);
+    expect((await req("POST", `/v1/tafs/${RAE}/connections/g_new/disconnect-check`)).status).toBe(409);
+    // Coach's runs can't be read: none offered.
+    w.agents.fail.set("pausedRuns", new Error("down"));
+    expect(await offered()).toEqual([]);
+    w.agents.fail.delete("pausedRuns");
+    w.agents.runs.shift();
+    // Approved within the hour, its Card not drafted yet: kept; an hour later, offered; an approval time that doesn't read, kept.
+    const now = w.now.getTime();
+    (grants[1] as Record<string, unknown>).approval = { approved_at: new Date(now - 10 * 60_000).toISOString() };
+    expect(await offered()).toEqual([]);
+    (grants[1] as Record<string, unknown>).approval = { approved_at: new Date(now - 61 * 60_000).toISOString() };
+    expect(await offered()).toEqual(["g_new"]);
+    (grants[1] as Record<string, unknown>).approval = { approved_at: "soon" };
+    expect(await offered()).toEqual([]);
   });
 
   // A re-point leaves its old connection unused once the new draft is the version's: offered then, and not before.

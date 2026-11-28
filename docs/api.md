@@ -488,8 +488,8 @@ makes no click and no write. Only the verdict is kept.
 
 ### A connection no version uses
 
-- **Switched off for now:** the setup sends no `unused`, and `disconnect-check` answers 409 `in_use`, until the rule
-  below counts a re-point's Card still waiting for the owner. A just-approved connection was once offered here and removed.
+- **A switch turns it off** (tafs cloud's `offerUnused`, on in production): off, the setup sends no `unused`, and
+  `disconnect-check` answers 409 `in_use`, for every app and build.
 
 - **The taf's setup** (`GET /v1/tafs/{id}/setup`) gives a connected connection row `unused: {words, remove, confirm: {title,
   body}}` when no version of the taf uses it and nothing waits on it, for someone who manages the taf. The app draws `words`
@@ -498,7 +498,13 @@ makes no click and no write. Only the verdict is kept.
   version that isn't live or withdrawn (a re-pointed one's new draft), or on the open trial's draft, or on any active Card on
   the account. Also used: a sign-in another live grant shares (planque's `shares_sign_in`, any taf's; absent counts as
   shared), a held call naming one of its tools, and a run its stopped sign-in holds. A pending connection is never offered.
-- **It fails closed:** a draft, the Cards, the firings or the grants that can't be read offer nothing.
+- **A re-point midway keeps its new connection:** a tool named on any Card draft for the taf's agent still waiting for the
+  owner (KIFF's `GET /v1/me/agent-drafts`), and a connection a Coach card still waits on (an approval or a sign-in naming
+  it, any person's chat), both count as used, and so does a connection planque says was approved within the last hour
+  (`approval.approved_at`; one that doesn't read counts as just now). A connection just approved for a Card the owner hasn't
+  confirmed is never offered for removal.
+- **It fails closed:** a draft, the waiting drafts, Coach's waiting cards, the Cards, the firings or the grants that can't
+  be read offer nothing.
 - **At the tap** the app first calls `POST /v1/tafs/{id}/connections/{grant}/disconnect-check` (the person's session,
   someone who manages the taf, with Planque-Device-Signature). It answers `{unused: true, grant}` when it still is, or 409
   `{code: "in_use", words}` when something uses it now; then the app reads the setup again. It disconnects nothing: the
