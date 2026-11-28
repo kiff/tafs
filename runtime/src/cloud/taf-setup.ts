@@ -35,6 +35,11 @@ export interface GrantView {
   signed_out_cause?: string;
   /** The tafs on the connection, by their names, as planque reads them. */
   used_by?: string[];
+  /**
+   * The account's other live grants on this connection's sign-in, as planque's removal works them out (pending ones
+   * included), each with its taf: `[]` when none, absent when planque couldn't read them, which counts as shared.
+   */
+  shares_sign_in?: Array<{ grant: string; agent?: string; taf?: string }>;
 }
 
 /** One line on who holds a connection's sign-in, for the apps to draw as it comes; none when planque doesn't say. */
@@ -213,3 +218,30 @@ export function setupView(input: { agent: string; grants: GrantView[]; knob: Kno
     memory: { count: input.notes.length, title: w.setup_notes(input.notes.length, plural(lang, input.notes.length)), ...(input.notes[0] ? { latest: input.notes[0].content } : {}) },
     versions: { title: w.setup_versions_title, summary: live !== undefined ? w.setup_versions_live(live, earlier) : w.setup_versions_original, ...(live !== undefined ? { live } : {}), earlier } };
 }
+
+/**
+ * The taf's connected connections that no version uses: none of their tools (setup reads aside) is named on a Card in
+ * force for the taf's agent, on a version's draft, or on the open trial's draft (`used`, every one folded). A connection
+ * whose tools aren't known is never called unused, nor one whose sign-in another live grant shares (planque's
+ * `shares_sign_in`; absent counts as shared), nor one something waits
+ * on (`waiting`: a run its sign-in holds; a held call is in `used` by its action). With `used` undefined (a read failed),
+ * none is: it fails closed.
+ * It only decides what the owner is offered to remove; nothing is removed here.
+ */
+export function unusedGrants(grants: ReadonlyArray<GrantView>, agent: string, used: ReadonlySet<string> | undefined, waiting: ReadonlySet<string> = new Set()): Set<string> {
+  const out = new Set<string>();
+  if (!used) return out;
+  for (const g of grants) {
+    if (g.request.agent !== agent || g.status !== "connected" || waiting.has(g.id)) continue;
+    // A sign-in another live grant shares, any taf's, counts as used: planque keeps the sign-in for that grant, so
+    // disconnecting this one wouldn't free it. Unknown (planque couldn't say) counts as shared.
+    if (!Array.isArray(g.shares_sign_in) || g.shares_sign_in.length > 0) continue;
+    // Its tools by their names in KIFF, as planque requested them; a connection holding setup reads only is never offered.
+    const requested = g.request.tools ?? [];
+    if (!requested.length || requested.some((t) => !t.name?.trim() && !t.setup_reads)) continue;
+    const names = requested.filter((t) => !t.setup_reads).map((t) => t.name!.trim().toLowerCase());
+    if (names.length && !names.some((n) => used.has(n))) out.add(g.id);
+  }
+  return out;
+}
+

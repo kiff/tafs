@@ -3218,7 +3218,7 @@ class AppModel(
       secrets.save("1", WATCH_ALERTS_OFFERED)
       _state.update { it.copy(watchAlertsOffer = true) }
     }
-    viewModelScope.launch { syncPush() }
+    scope.launch { syncPush() }
   }
 
   /**
@@ -3329,7 +3329,7 @@ class AppModel(
   /** Firebase gave this phone a push token, at launch or when it changes: tafs cloud is told it again. */
   fun tokenArrived(token: String) {
     pushToken = token
-    viewModelScope.launch { syncPush() }
+    scope.launch { syncPush() }
   }
 
   /**
@@ -3581,7 +3581,7 @@ class AppModel(
   fun setAlertSound(on: Boolean) {
     secrets.save(if (on) "1" else "0", ALERT_SOUND)
     _state.update { it.copy(alertSound = on) }
-    viewModelScope.launch { syncPush() }
+    scope.launch { syncPush() }
   }
 
   /**

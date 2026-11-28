@@ -66,7 +66,7 @@ import { type AccountEvent, type EventLog, logEvent } from "./events.js";
 import { fileReport, reportInput, reportKey, type ReportsDeps } from "./reports.js";
 import { activityPage, ActivityError, representationTag, nextForCalled, type NextStep } from "./activity.js";
 import { caseView, receiptsExport, recordPage, type RecordTaf, REMOVED_KEPT_MS, removedRecordTafs, removedTafsKey, type RemovedTaf } from "./record.js";
-import { appCalls, appDisplayName, type GrantView, runningTool, setupGrants, setupView, siteSignIn } from "./taf-setup.js";
+import { appCalls, appDisplayName, type GrantView, runningTool, setupGrants, setupView, siteSignIn, unusedGrants } from "./taf-setup.js";
 import { syncScheduleZone } from "./time-zone.js";
 import { tafPurpose } from "./taf-purpose.js";
 import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
@@ -198,6 +198,7 @@ import { chromeBegan, chromeMayCall, chromeOf, chromeRunChats, chromeRunsOf, mar
  *   GET  /v1/record/receipts            ?from=&to=: the receipts of those days for an accountant (at most 92 days), for those who see every taf's Record
  *   POST /v1/record/{trace_id}/report   "Report this payment": KIFF marks the receipt reported and halts its taf, and so does kiff/agents (owner or admin)
  *   GET  /v1/tafs/{id}/setup            its Setup, ready to draw: connections, workflow, memory and versions (Planque-Device-Signature forwarded for the grants read)
+ *   POST /v1/tafs/{id}/connections/{grant}/disconnect-check  at the owner's Disconnect tap: still a connection no version uses and nothing waits on (409 in_use otherwise); disconnects nothing
  *   GET  /v1/tafs/{id}/calls            what its calls through KIFF acted on (kiff/tafs#167)
  *   DELETE /v1/tafs/{id}/memory/{note}  forget one note
  *   DELETE /v1/tafs/{id}                remove it: its schedule, runs, chats, notes and key; free its name
@@ -1030,7 +1031,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
         reports: me.capabilities.includes("cards.manage") }, deps.fetch, deps.kiffBase));
     }
     if (action === "work") return runsPage(event, me, taf, deps, access.get(taf.kiffAgent)?.manage === true);
-    return setupPage(event, me, taf, deps);
+    return setupPage(event, me, taf, deps, access.get(taf.kiffAgent)?.manage === true);
   }
   if (action === "doors") return doorRoute(event, method, parts, me, taf, deps);
   if (parts.length === 4 && action === "halt") return haltRoute(event, method, me, taf, deps);
@@ -1211,6 +1212,9 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     await deps.tafs.put(me.tenantID, updated);
     await tellChange(me.tenantID, "taf", taf.id, deps);
     return { taf: await view(updated, me, deps, undefined, undefined, langOf(event)) };
+  }
+  if (parts.length === 6 && method === "POST" && action === "connections" && parts[5] === "disconnect-check") {
+    return disconnectCheck(event, me, taf, decodeURIComponent(parts[4] ?? ""), deps);
   }
   if (parts.length === 5 && method === "POST" && action === "held-sign-in" && parts[4] === "skip") {
     // Skip this run (browser batch 2): the run its stopped sign-in held is dropped, and Home lists it no more. The next
@@ -5953,7 +5957,7 @@ async function runsPage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps
 }
 
 /** Names, counts, limits and summaries are made here, never joined by a phone. */
-async function setupPage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
+async function setupPage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps, manages = false): Promise<unknown> {
   const now = deps.now?.() ?? new Date();
   const token = bearer(event);
   const proof = event.headers?.["planque-device-signature"] ?? "";
@@ -5994,10 +5998,17 @@ async function setupPage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
   await syncSignIn(me, [taf], grants.grants, deps);
   // Each site of a connected hosted-browser connection says how its saved sign-in held at planque's last check.
   const health = await cloudHealth(event, me, grants.grants.filter((g) => g.request.agent === taf.kiffAgent), deps);
-  const connections = health.size ? setup.connections.map((c) => {
+  const withHealth = health.size ? setup.connections.map((c) => {
     const bySite = health.get(c.id);
     return bySite && c.sites ? { ...c, sites: c.sites.map((x) => (bySite.has(x.site) ? { ...x, health: bySite.get(x.site)! } : x)) } : c;
   }) : setup.connections;
+  // A connection no version uses (four stale Qonto grants once blocked an approval): offered to the owner to remove, with
+  // planque's own revoke, for someone who manages the taf. Nothing is removed here, and a read that fails offers none.
+  const unused = grants.error || !manages ? new Set<string>() : await tafUnused(event, me, taf, grants.grants, versions, cards.held, deps, true);
+  const connections = unused.size
+    ? withHealth.map((c) => (unused.has(c.id) ? { ...c, unused: { words: w.setup_connection_unused(taf.name), remove: w.sheet_disconnect,
+      confirm: { title: w.setup_connection_unused_confirm_title(c.name), body: w.setup_connection_unused_confirm_body(taf.name) } } } : c))
+    : withHealth;
   return { ...setup, connections,
     ...(again && againAccount && againTafs.length
       ? { connected_again: { grant: again.id, words: w.connected_again_as(appDisplayName(again, langOf(event)), againAccount, shownTafs, againTafs.length - shownTafs.length) } } : {}),
@@ -6009,6 +6020,80 @@ async function setupPage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
     // How it uses websites (browse.ts): its browser connection's way, and the other way's button.
     ...(() => { const b = browsingOf(taf, grants.grants.filter((g) => g.request.agent === taf.kiffAgent), langOf(event)); return b ? { browsing: b } : {}; })(),
     ...(grants.error ? { connections_error: grants.error } : {}) };
+}
+
+/**
+ * The taf's connections no version uses and nothing waits on (unusedGrants), for someone who manages it; none for anyone
+ * else, and none when a read fails. The setup read offers them, and the check at Disconnect reads them again.
+ */
+async function tafUnused(event: HTTPEvent, me: KIFFIdentity, taf: Taf, grants: ReadonlyArray<GrantView>, versions: VersionState,
+  held: ReadonlyArray<{ subject: string; action?: string }>, deps: Deps, manages?: boolean): Promise<Set<string>> {
+  // Whether they manage it: the caller's own read when it has one (the setup read's), else KIFF's now.
+  if (!me.capabilities.includes("cards.manage") || !(manages ?? await managesTaf(event, me, taf, deps).catch(() => false))) return new Set();
+  const used = await versionsUse(bearer(event), me.tenantID, taf, versions, deps);
+  if (!used) return new Set();
+  // Anything waiting on a connection keeps it: a held call by its action, and a run its stopped sign-in holds.
+  for (const h of held) if (h.subject === taf.kiffAgent && typeof h.action === "string") used.add(h.action.trim().toLowerCase());
+  const fired = taf.unscheduled ? [] : await deps.agents.scheduleFirings(me.tenantID, taf.id, HEALTH_FIRINGS).catch(() => undefined);
+  if (!fired) return new Set();
+  const stopped = heldSignIn(fired, taf);
+  return unusedGrants(grants, taf.kiffAgent, used, new Set(stopped ? [stopped.grant] : []));
+}
+
+/**
+ * POST /v1/tafs/{id}/connections/{grant}/disconnect-check: read again, at the owner's tap, whether the connection is still
+ * one no version uses and nothing waits on, before the app disconnects it at planque. A person's session only (an agent's
+ * key is no person), someone who manages the taf. 409 when it's in use now, with words; nothing is disconnected here.
+ */
+async function disconnectCheck(event: HTTPEvent, me: KIFFIdentity, taf: Taf, grant: string, deps: Deps): Promise<unknown> {
+  await needTaf(event, me, taf, deps);
+  const w = wordsIn(langOf(event));
+  const proof = event.headers?.["planque-device-signature"] ?? "";
+  if (!deps.planqueBase || !proof) throw new HTTPError(409, w.setup_connections_unproved);
+  const [grants, versions, kiff] = await Promise.all([
+    setupGrants(deps.planqueBase, me.tenantID, proof, deps.fetch).catch(() => { throw new HTTPError(503, w.setup_connections_unread); }),
+    agentsCall(() => deps.agents.versions(me.tenantID, taf.id)),
+    readKIFF(bearer(event), deps.fetch, deps.kiffBase),
+  ]);
+  if (!(await tafUnused(event, me, taf, grants, versions, kiff.held, deps)).has(grant)) {
+    throw new HTTPError(409, w.setup_connection_in_use, { code: "in_use", words: w.setup_connection_in_use });
+  }
+  return { unused: true, grant };
+}
+
+/**
+ * Every tool a version of the taf uses, by its name in KIFF, folded: on any Card in force on the account (the live version's included),
+ * on the draft of each version that isn't live or withdrawn (its re-pointed one first, versionDraft), and on the open
+ * trial's draft. Undefined when any of them can't be read, so nothing is offered for removal on a guess.
+ */
+async function versionsUse(token: string, tenant: string, taf: Taf, state: VersionState, deps: Deps): Promise<Set<string> | undefined> {
+  try {
+    const drafts = new Set<string>();
+    // The open trial's own draft: what its calls run under now.
+    const trial = await deps.agents.openedTrial(tenant, taf.id);
+    if (trial?.draft) drafts.add(trial.draft);
+    for (const v of state.versions) {
+      if (v.live || taf.withdrawn?.includes(v.n)) continue;
+      const d = versionDraft(taf, v);
+      if (d) drafts.add(d);
+    }
+    const [inForce, ...read] = await Promise.all([
+      // Every active Card on the account, not only this taf's: a tool another agent's Card names is in use too.
+      actionsInForce(token, null, deps.fetch, deps.kiffBase),
+      ...[...drafts].map((d) => draftInfo(token, d, deps.fetch, deps.kiffBase)),
+    ]);
+    const used = new Set(inForce);
+    for (const d of read) {
+      if (!d?.cards) return undefined;
+      for (const card of d.cards) {
+        const gs = (card as { grants?: unknown }).grants;
+        if (Array.isArray(gs)) for (const g of gs) { const a = (g as { action?: unknown }).action; if (typeof a === "string") used.add(a.trim().toLowerCase()); }
+      }
+    }
+    return used;
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -9706,14 +9791,17 @@ async function cloudHealth(event: HTTPEvent, me: KIFFIdentity, grants: ReadonlyA
  * with the tafs that use it, its health from planque's last check, and Sign in again (planque's live view). A connection in
  * the owner's Chrome keeps no sign-in at tafs, so it has none.
  */
-async function savedSignIns(event: HTTPEvent, me: KIFFIdentity, grants: ReadonlyArray<GrantView>, deps: Deps): Promise<Array<{ grant: string; site: string; used_by: string[]; health?: SignInHealth; sign_in: { title: string; words: string } }>> {
+async function savedSignIns(event: HTTPEvent, me: KIFFIdentity, grants: ReadonlyArray<GrantView>, deps: Deps): Promise<Array<{ grant: string; site: string; used_by: string[]; used_by_words?: string; health?: SignInHealth; sign_in: { title: string; words: string } }>> {
   const cloud = grants.filter((g) => wayOf(g) === "cloud" && g.status === "connected");
   if (!cloud.length) return [];
   const health = await cloudHealth(event, me, cloud, deps);
   const signIn = siteSignIn(langOf(event));
+  const w = wordsIn(langOf(event));
   return cloud.flatMap((g) => (g.request.browser?.sites ?? []).map((site) => {
     const h = health.get(g.id)?.get(site);
-    return { grant: g.id, site, used_by: (g.used_by ?? []).filter((n): n is string => typeof n === "string" && n.trim() !== "").map((n) => n.trim()),
+    const usedBy = (g.used_by ?? []).filter((n): n is string => typeof n === "string" && n.trim() !== "").map((n) => n.trim());
+    // Its tafs joined in tafs cloud's words ("Used by Month end and Payroll"), so the app adds none of its own.
+    return { grant: g.id, site, used_by: usedBy, ...(usedBy.length ? { used_by_words: w.saved_sign_in_used_by(usedBy) } : {}),
       ...(h ? { health: h } : {}), sign_in: signIn };
   }));
 }
