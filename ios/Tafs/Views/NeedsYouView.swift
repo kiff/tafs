@@ -25,7 +25,7 @@ struct NeedsYouView: View {
                 // A money call whose outcome KIFF can't prove: the owner says whether it happened.
                 ForEach(model.unproven) { call in DidThisHappenCard(call: call) }
                 ForEach(model.cardUnitExceptions) { ask in CardUnitExceptionPanel(ask: ask).id(ask.id) }
-                if model.held.isEmpty && knocked.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.coachWaiting.isEmpty && model.signInNeeds.isEmpty {
+                if model.held.isEmpty && knocked.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.signInNeeds.isEmpty && model.coachWaiting.isEmpty {
                     // Board 6, nothing waiting (docs/ios-app.md › Illustrations), above its words.
                     Illustration.nothingWaiting.frame(maxWidth: .infinity)
                     Panel {
