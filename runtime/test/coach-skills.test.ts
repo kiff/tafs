@@ -103,10 +103,10 @@ describe("Coach's skills, as files", () => {
       // the old Qonto connection, its own never called), or keeps both for another account (a second inbox).
       // connect-an-app at 2,510: a write that needs an id or a name the taf can't know is asked with the read that finds
       // it (a first append to "Sheet1" failed on an account whose tab is "Feuille 1"; a Qonto draft needs list_clients).
-      // connect-an-app at 2,520 and draft-the-card at 2,435: a Qonto invoice's finalise or send comes with get_client_invoice
+      // connect-an-app at 2,520 and draft-the-card at 2,455: a Qonto invoice's finalise or send comes with get_client_invoice
       // and get_client, on its connection and its Card: KIFF reads both, as the taf, to show the owner what each send
-      // finalises or sends and to whom, and refuses the send without them.
-      const budget: Record<string, number> = { "improve-a-taf": 2080, "set-up-a-taf": 2030, "connect-an-app": 2520, "draft-the-card": 2435, "name-the-tools": 1980 };
+      // finalises or sends and to whom, and refuses the send without them, or when the taf can also change clients.
+      const budget: Record<string, number> = { "improve-a-taf": 2080, "set-up-a-taf": 2030, "connect-an-app": 2520, "draft-the-card": 2455, "name-the-tools": 1980 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -571,7 +571,7 @@ describe("Coach's core", () => {
   it("covers every tool the taf gets, the currency check's read included", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     expect(body).toContain("Every tool the taf gets goes on its Card, the read tools too");
-    expect(body).toContain("That includes the read a money tool's unit_lookup names (the read that says the payment's currency): KIFF makes that read as the taf, so its Card covers it like any other, and so are get_client_invoice and get_client with a Qonto invoice's finalise or send: KIFF reads them to show the owner what leaves.");
+    expect(body).toContain("That includes the read a money tool's unit_lookup names (the read that says the payment's currency): KIFF makes that read as the taf, so its Card covers it like any other, and so are get_client_invoice and get_client with a Qonto invoice's finalise or send: KIFF reads them to show the owner what leaves; that taf never gets update_client or create_client, or KIFF refuses its sends.");
   });
 
   // A quiet schedule used credits all day for nothing: every schedule checks first, so the AI wakes only for work.
