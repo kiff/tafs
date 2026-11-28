@@ -66,7 +66,7 @@ struct ConnectedToolsRing: View {
             ConnectedAppSheet(tafID: taf.id, app: chosen.app, others: chosen.others, activity: { app = nil; activity($0) }).environmentObject(model)
                 .presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
         }
-        .sheet(isPresented: $connect) { NavStack { ConnectAppsView().environmentObject(model) }.siteSignInPresenter().environmentObject(model) }
+        .sheet(isPresented: $connect) { NavStack { ConnectAppsView().environmentObject(model) } }
         .alert(taf.name, isPresented: $job) { Button(Words.Common.done, role: .cancel) {} } message: { Text(taf.job) }
         // Its workflow, asked for by name (`AppModel.requestedTafPage`).
         .onAppear { take(model.requestedTafPage) }
@@ -264,7 +264,6 @@ private struct ConnectedAppSheet: View {
             } message: {
                 if let body = app.unusedOffer?.confirmBody { Text(body) }
             }
-            .siteSignInPresenter()
             .confirmationDialog(Words.Connect.disconnectAppQuestion(app: "\(app.name)"), isPresented: $disconnect, titleVisibility: .visible) {
                 Button(Words.Connect.disconnectButton, role: .destructive) {
                     busy = true
@@ -432,7 +431,7 @@ private struct NextStepRow: View {
                 }
             }
             .buttonStyle(OutlineButtonStyle()).disabled(busy)
-            .sheet(isPresented: $connect) { NavStack { ConnectAppsView().environmentObject(model) }.siteSignInPresenter().environmentObject(model) }
+            .sheet(isPresented: $connect) { NavStack { ConnectAppsView().environmentObject(model) } }
             .reapprovalSheet($reapproving)
         } else {
             Text(next.words).scaledFont(13).foregroundColor(Theme.soft)

@@ -393,27 +393,33 @@ struct PlanqueWebView: UIViewRepresentable {
     }
 }
 
-/// Shows planque's live sign-in view while one is open (`AppModel.siteSignInView`). Put at the root and on each screen that
-/// is itself a sheet (a taf's connection, Connect apps opened from a taf), so it shows over whichever is on top.
-struct SiteSignInPresenter: ViewModifier {
-    @EnvironmentObject private var model: AppModel
+/// Shows planque's live sign-in view over whatever is on top (Connect apps, a taf's connection sheet, Needs you): one
+/// presentation, made from UIKit over the topmost controller, so no sheet binding can close it as it opens and a sheet
+/// already up never keeps it from showing. It can't be swiped away: Close ends it.
+@MainActor
+enum SiteSignInPresentation {
+    private static weak var shown: UIViewController?
 
-    func body(content: Content) -> some View {
-        content.sheet(item: Binding(get: { model.siteSignInView.map(ShownView.init) },
-                                    set: { if $0 == nil, model.siteSignInView != nil { Task { await model.closeSiteSignIn() } } })) { shown in
-            SiteSignInSheet(view: shown.view, planque: model.planque.baseURL) {
-                Task { await model.closeSiteSignIn() }
-            }
-        }
+    /// Presents the view, unless one is already open.
+    static func show(_ view: SiteSignInView, planque: URL, close: @escaping @MainActor () -> Void) {
+        guard shown == nil, let top = topController() else { return }
+        let host = UIHostingController(rootView: SiteSignInSheet(view: view, planque: planque, close: close))
+        host.isModalInPresentation = true
+        shown = host
+        top.present(host, animated: true)
     }
 
-    private struct ShownView: Identifiable {
-        let view: SiteSignInView
-        var id: String { view.view.absoluteString }
+    /// Takes the view down, if it's open.
+    static func dismiss() {
+        shown?.dismiss(animated: true)
+        shown = nil
     }
-}
 
-extension View {
-    /// planque's live sign-in view, over this screen, while one is open.
-    func siteSignInPresenter() -> some View { modifier(SiteSignInPresenter()) }
+    /// The topmost controller of the key window: the last one presented, else its root.
+    private static func topController() -> UIViewController? {
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        guard var top = (windows.first(where: \.isKeyWindow) ?? windows.first)?.rootViewController else { return nil }
+        while let next = top.presentedViewController, !next.isBeingDismissed { top = next }
+        return top
+    }
 }

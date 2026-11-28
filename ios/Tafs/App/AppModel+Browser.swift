@@ -23,6 +23,9 @@ extension AppModel {
                 return
             }
             siteSignInView = view
+            SiteSignInPresentation.show(view, planque: planque.baseURL) { [weak self] in
+                Task { await self?.closeSiteSignIn() }
+            }
         } catch {
             guard gen == accountGeneration else { return }
             signInProblem[key] = error.localizedDescription
@@ -31,6 +34,7 @@ extension AppModel {
 
     /// The live view closed: it lapses at planque. What it changed shows on the next reads.
     func closeSiteSignIn() async {
+        SiteSignInPresentation.dismiss()
         siteSignInView = nil
         await refresh()
         if connectApps != nil { await loadConnectApps(connectAppsQuery) }

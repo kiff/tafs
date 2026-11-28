@@ -153,3 +153,41 @@ final class BrowserWaysTests: XCTestCase {
         XCTAssertNil(BrowserWays.shown(" \u{2066}\u{2069} "))
     }
 }
+
+/// The check at the tap on a connection tafs cloud offered as unused: it disconnects nothing itself. Still unused answers
+/// `.unused`; a 409 `in_use` answers `.inUse` with tafs cloud's words, so the app disconnects nothing and says why.
+@MainActor
+final class DisconnectCheckTests: XCTestCase {
+    private func cloud() -> TafsCloud {
+        StubProtocol.responses = [:]
+        StubProtocol.thenRespond = [:]
+        StubProtocol.sent = []
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        return TafsCloud(baseURL: URL(string: "https://cloud.test")!, token: "kiff_dev_x", session: URLSession(configuration: config))
+    }
+
+    func testStillUnusedAnswersUnused() async throws {
+        let cloud = cloud()
+        StubProtocol.responses["POST /v1/tafs/taf_1/connections/grt_old/disconnect-check"] = (200, #"{"unused":true,"grant":"grt_old"}"#)
+        let check = try await cloud.disconnectCheck(taf: "taf_1", grant: "grt_old", proof: "t=1,v1=sig,d=dev_1")
+        XCTAssertEqual(check, .unused)
+    }
+
+    func testInUseAnswersInUseWithTafsCloudsWords() async throws {
+        let cloud = cloud()
+        StubProtocol.responses["POST /v1/tafs/taf_1/connections/grt_old/disconnect-check"] =
+            (409, #"{"code":"in_use","words":"Version 2 of Month end uses this connection now.","error":"in use"}"#)
+        let check = try await cloud.disconnectCheck(taf: "taf_1", grant: "grt_old", proof: nil)
+        XCTAssertEqual(check, .inUse("Version 2 of Month end uses this connection now."))
+    }
+
+    func testAnyOtherRefusalThrowsAndDisconnectsNothing() async {
+        let cloud = cloud()
+        StubProtocol.responses["POST /v1/tafs/taf_1/connections/grt_old/disconnect-check"] = (403, #"{"error":"forbidden"}"#)
+        do {
+            _ = try await cloud.disconnectCheck(taf: "taf_1", grant: "grt_old", proof: nil)
+            XCTFail("a 403 isn't an answer the app may disconnect on")
+        } catch {}
+    }
+}
