@@ -4,6 +4,7 @@ import XCTest
 
 /// KIFF's signed receipt for a purchase as the iPhone reads and checks it (contracts/purchase.json, `receipt`): Ed25519 over
 /// the canonical JSON of its `value` without `sig`, against the keys built into the app, never one fetched with it.
+@MainActor
 final class PurchaseReceiptTests: XCTestCase {
     private func contract() throws -> [String: Any] {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
