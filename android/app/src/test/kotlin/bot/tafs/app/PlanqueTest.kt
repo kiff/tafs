@@ -1764,6 +1764,22 @@ class PlanqueTest {
     assertEquals(1, transport.requestsTo("DELETE /v1/accounts/t_01/grants/g1").size)
   }
 
+  // A live test (154): a removal planque made still showed "Connected" until the sheet was closed. When planque's answer is lost
+  // (an error or a dropped connection), the grants are read again anyway, so the state says what planque has, not the old row.
+  @Test fun aRemovalWhoseAnswerIsLostReadsTheGrantsAgain() = runTest {
+    reads()
+    transport.answer(grants, 200, """{"grants":[${grant(status = "connected")}]}""")
+    val m = model()
+    m.refreshConnections()
+    val before = transport.requestsTo(grants).size
+    transport.answer(grants, 200, """{"grants":[${grant(status = "disconnected")}]}""")
+    transport.drop("DELETE /v1/accounts/t_01/grants/g1")
+    assertFalse(m.disconnect("g1"))
+    assertEquals(1, transport.requestsTo("DELETE /v1/accounts/t_01/grants/g1").size)
+    assertTrue("read again after the lost answer", transport.requestsTo(grants).size > before)
+    assertEquals("disconnected", m.state.value.grants.first { it.id == "g1" }.status)
+  }
+
   // A live test: while a removal was on its way, Connect apps still said "Connected ✓". The removal is the state's, from the
   // fingerprint until the list was read again, so its app and its row say "Removing access…"; no second removal starts.
   @Test fun aRemovalOnItsWayIsTheStatesUntilTheListIsReadAgain() = runTest {
