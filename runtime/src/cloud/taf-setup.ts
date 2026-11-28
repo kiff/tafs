@@ -18,6 +18,8 @@ export interface GrantView {
   /** A managed connection's vendor account, as the provider names it, and its mode in planque's words ("Live", "Test", ...). */
   account_name?: string; mode_words?: string;
   request: { agent: string; server?: string; tools?: Array<{ tool: string; name?: string; title?: string; setup_reads?: boolean }>;
+    /** A connected grant whose sign-in (or key) this one uses (planque's reuse): removing that grant ends this one's too. */
+    reuse?: string;
     /** A browser grant's limits, as the owner approved them (kiff/planque#86): its sites, and `driver: "extension"` for their own Chrome. */
     browser?: { sites?: string[]; driver?: string; chrome_name?: string } };
   /** The connection's tools as KIFF names them, once planque has connected them: the Card's actions. */
@@ -213,3 +215,28 @@ export function setupView(input: { agent: string; grants: GrantView[]; knob: Kno
     memory: { count: input.notes.length, title: w.setup_notes(input.notes.length, plural(lang, input.notes.length)), ...(input.notes[0] ? { latest: input.notes[0].content } : {}) },
     versions: { title: w.setup_versions_title, summary: live !== undefined ? w.setup_versions_live(live, earlier) : w.setup_versions_original, ...(live !== undefined ? { live } : {}), earlier } };
 }
+
+/**
+ * The taf's connected connections that no version uses: none of their tools (setup reads aside) is named on a Card in
+ * force for the taf's agent, on a version's draft, or on the open trial's draft (`used`, every one folded). A connection
+ * whose tools aren't known is never called unused, nor one whose sign-in another grant reuses, nor one something waits
+ * on (`waiting`: a run its sign-in holds; a held call is in `used` by its action). With `used` undefined (a read failed),
+ * none is: it fails closed.
+ * It only decides what the owner is offered to remove; nothing is removed here.
+ */
+export function unusedGrants(grants: ReadonlyArray<GrantView>, agent: string, used: ReadonlySet<string> | undefined, waiting: ReadonlySet<string> = new Set()): Set<string> {
+  const out = new Set<string>();
+  if (!used) return out;
+  // A sign-in another grant reuses, any taf's: disconnecting it would sign that one out too, so it counts as used.
+  const reused = new Set(grants.filter((g) => g.status !== "revoked" && g.request.reuse).map((g) => g.request.reuse!));
+  for (const g of grants) {
+    if (g.request.agent !== agent || g.status !== "connected" || reused.has(g.id) || waiting.has(g.id)) continue;
+    // Its tools by their names in KIFF, as planque requested them; a connection holding setup reads only is never offered.
+    const requested = g.request.tools ?? [];
+    if (!requested.length || requested.some((t) => !t.name?.trim() && !t.setup_reads)) continue;
+    const names = requested.filter((t) => !t.setup_reads).map((t) => t.name!.trim().toLowerCase());
+    if (names.length && !names.some((n) => used.has(n))) out.add(g.id);
+  }
+  return out;
+}
+
