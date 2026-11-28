@@ -5,6 +5,7 @@ import { amountWords, type ActivityCall, activityMatches } from "./activity.js";
 import { vendorName } from "./steps.js";
 import { type Lang, plural, wordsIn } from "./words/index.js";
 import { type Fetch } from "./kiff.js";
+import { type Way, wayFields } from "./browse.js";
 
 export interface GrantView {
   id: string; vendor?: string; status: string; status_words?: string; signed_in?: boolean; entry?: string;
@@ -16,7 +17,9 @@ export interface GrantView {
   provider?: string;
   /** A managed connection's vendor account, as the provider names it, and its mode in planque's words ("Live", "Test", ...). */
   account_name?: string; mode_words?: string;
-  request: { agent: string; server?: string; tools?: Array<{ tool: string; name?: string; title?: string; setup_reads?: boolean }> };
+  request: { agent: string; server?: string; tools?: Array<{ tool: string; name?: string; title?: string; setup_reads?: boolean }>;
+    /** A browser grant's limits, as the owner approved them (kiff/planque#86): its sites, and `driver: "extension"` for their own Chrome. */
+    browser?: { sites?: string[]; driver?: string; chrome_name?: string } };
   /** The connection's tools as KIFF names them, once planque has connected them: the Card's actions. */
   tools?: string[];
   /**
@@ -32,6 +35,11 @@ export interface GrantView {
   signed_out_cause?: string;
   /** The tafs on the connection, by their names, as planque reads them. */
   used_by?: string[];
+  /**
+   * The account's other live grants on this connection's sign-in, as planque's removal works them out (pending ones
+   * included), each with its taf: `[]` when none, absent when planque couldn't read them, which counts as shared.
+   */
+  shares_sign_in?: Array<{ grant: string; agent?: string; taf?: string }>;
 }
 
 /** One line on who holds a connection's sign-in, for the apps to draw as it comes; none when planque doesn't say. */
@@ -139,6 +147,10 @@ export interface SetupView {
     workflow_words?: string;
     /** A connected browser connection's sign-in to a site (kiff/planque#86): the action's title and its line. */
     site_sign_in?: { title: string; words: string };
+    /** A browser connection's way (browse.ts): `cloud` or `chrome`, with its words, its paired Chrome's name and its sites. */
+    way?: Way; way_words?: { title: string; line: string }; chrome_name?: string;
+    /** Its sites; on a connected hosted-browser connection, each with its saved sign-in's health (sign-in-health.ts). */
+    sites?: Array<{ site: string; health?: import("./sign-in-health.js").Health }>;
     workflow_steps: Array<{ number: number; label: string; words: string; running: boolean }>;
     steps: number[]; running: boolean; stats: { calls: number; done: number; held: number; words: string; complete: boolean; activity_query: string } }>;
   workflow: { title: string; summary: string; steps: Array<{ number: number; label: string; words: string; app?: string; grant?: string; running: boolean }>; running_step?: number };
@@ -187,6 +199,7 @@ export function setupView(input: { agent: string; grants: GrantView[]; knob: Kno
       ...(custodyWords(g.custody, lang) ? { custody_words: custodyWords(g.custody, lang) } : {}), ...(g.on_demand === true ? { on_demand: true } : {}),
       ...(accountWords(g) ? { account_words: accountWords(g) } : {}),
       ...(g.provider === "browser" && g.status === "connected" ? { site_sign_in: siteSignIn(lang) } : {}),
+      ...wayFields(g, lang),
       action_words: actions.length ? w.setup_actions(actions.length, plural(lang, actions.length)) : w.setup_choose_actions,
       actions, steps: steps.filter((s) => s.grant === g.id).map((s) => s.number), workflow_steps: steps.filter((s) => s.grant === g.id),
       running: Boolean(input.running && tools.has(input.running)),
@@ -205,3 +218,30 @@ export function setupView(input: { agent: string; grants: GrantView[]; knob: Kno
     memory: { count: input.notes.length, title: w.setup_notes(input.notes.length, plural(lang, input.notes.length)), ...(input.notes[0] ? { latest: input.notes[0].content } : {}) },
     versions: { title: w.setup_versions_title, summary: live !== undefined ? w.setup_versions_live(live, earlier) : w.setup_versions_original, ...(live !== undefined ? { live } : {}), earlier } };
 }
+
+/**
+ * The taf's connected connections that no version uses: none of their tools (setup reads aside) is named on a Card in
+ * force for the taf's agent, on a version's draft, or on the open trial's draft (`used`, every one folded). A connection
+ * whose tools aren't known is never called unused, nor one whose sign-in another live grant shares (planque's
+ * `shares_sign_in`; absent counts as shared), nor one something waits
+ * on (`waiting`: a run its sign-in holds; a held call is in `used` by its action). With `used` undefined (a read failed),
+ * none is: it fails closed.
+ * It only decides what the owner is offered to remove; nothing is removed here.
+ */
+export function unusedGrants(grants: ReadonlyArray<GrantView>, agent: string, used: ReadonlySet<string> | undefined, waiting: ReadonlySet<string> = new Set()): Set<string> {
+  const out = new Set<string>();
+  if (!used) return out;
+  for (const g of grants) {
+    if (g.request.agent !== agent || g.status !== "connected" || waiting.has(g.id)) continue;
+    // A sign-in another live grant shares, any taf's, counts as used: planque keeps the sign-in for that grant, so
+    // disconnecting this one wouldn't free it. Unknown (planque couldn't say) counts as shared.
+    if (!Array.isArray(g.shares_sign_in) || g.shares_sign_in.length > 0) continue;
+    // Its tools by their names in KIFF, as planque requested them; a connection holding setup reads only is never offered.
+    const requested = g.request.tools ?? [];
+    if (!requested.length || requested.some((t) => !t.name?.trim() && !t.setup_reads)) continue;
+    const names = requested.filter((t) => !t.setup_reads).map((t) => t.name!.trim().toLowerCase());
+    if (names.length && !names.some((n) => used.has(n))) out.add(g.id);
+  }
+  return out;
+}
+

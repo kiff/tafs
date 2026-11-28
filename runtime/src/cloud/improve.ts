@@ -45,7 +45,27 @@ export interface ImprovedTaf {
   kiffAgent: string;
   /** Its instructions from the owner, as its live definition has them. */
   ownerNotes?: string;
+  /** Its versions, oldest first, without the ones Coach withdrew; undefined when they couldn't be read. */
+  versions?: ReadonlyArray<{ n: number; note: string; live: boolean }>;
+  /** The version the owner is trying now (its open trial), if any. */
+  trying?: number;
 }
+
+/**
+ * What Coach is told of a taf's versions: each one, which is live and which the owner is trying, so a fresh sign-in for
+ * more access while they try one re-points that one (repoints), never makes another. Nothing when they couldn't be read.
+ */
+function versionLines(taf: ImprovedTaf): string[] {
+  if (!taf.versions?.length) return taf.trying ? [trying(taf.trying)] : [];
+  return [
+    "Its versions, oldest first:",
+    ...taf.versions.map((v) => `- version ${v.n}${v.live ? " (live)" : ""}${v.n === taf.trying ? " (the owner is trying it now)" : ""}: ${v.note.replace(/\s+/g, " ").trim()}`),
+    ...(taf.trying ? [trying(taf.trying)] : []),
+  ];
+}
+
+const trying = (n: number) =>
+  `The owner is trying version ${n} now. A fresh sign-in or more access asked while they try it is for version ${n}: draft its Cards again on the new connection and show the result with repoints: ${n}, never a new version.`;
 
 /** A Card the taf holds, as Setup revises it: KIFF's fields a draft names again under the same id. */
 export type HeldCard = Record<string, unknown> & { id: string };
@@ -148,6 +168,7 @@ export function improveContext(taf: ImprovedTaf, card: CardSummary, calls: Activ
       `The owner wants to improve this taf, not set up a new one.`,
       `Name: ${taf.name}. Job: ${taf.job}. Its agent in KIFF: ${taf.kiffAgent}.`,
       notes ? `Its instructions from the owner, as its live version has them: ${notes}` : "It has no instructions from the owner beyond its job.",
+      ...versionLines(taf),
       card.tools.length ? `Tools on its Card: ${card.tools.join(", ")}.` : "It has no tools on an active Card.",
       ...card.rules.map((r) => `- ${rule(r)}`),
       ...(held.length

@@ -363,11 +363,12 @@ export async function activeCards(token: string, doFetch: Fetch = fetch, base = 
  * around, as KIFF matches a Card's action to a tool). A draft revises only the Cards it names, so a tool
  * these cover stays covered beside the draft.
  */
-export async function actionsInForce(token: string, agent: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<Set<string>> {
+export async function actionsInForce(token: string, agent: string | null, doFetch: Fetch = fetch, base = KIFF_API): Promise<Set<string>> {
   const out = await ask<{ mandates?: Array<{ subject?: unknown; active?: unknown; grants?: Array<{ action?: unknown }> | null }> }>(token, "GET", "/v1/me/mandates", undefined, doFetch, base);
   const actions = new Set<string>();
   for (const m of out.mandates ?? []) {
-    if (m.subject !== agent || m.active !== true) continue;
+    // null: every agent's Card on the account.
+    if ((agent !== null && m.subject !== agent) || m.active !== true) continue;
     for (const g of m.grants ?? []) if (typeof g.action === "string") actions.add(g.action.trim().toLowerCase());
   }
   return actions;

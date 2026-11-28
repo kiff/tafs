@@ -1,0 +1,3 @@
+• Gdy taf pracuje, pod tym, co właśnie robi, widać kroki, które już wykonał.
+• Połącz aplikacje pokazuje dwa sposoby, w jakie taf może korzystać ze stron, i stan każdego zapisanego logowania. Możesz zalogować się ponownie w każdym z nich.
+• Czeka na Ciebie pokazuje logowanie na stronie, które wkrótce będzie Cię potrzebować albo przestało działać i wstrzymuje uruchomienie, z opcją Później lub Pomiń to uruchomienie.
