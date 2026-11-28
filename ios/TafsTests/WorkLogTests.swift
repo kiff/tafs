@@ -159,6 +159,21 @@ final class WorkLogTests: XCTestCase {
         XCTAssertNil(WorkLog.shown("…"))
     }
 
+    /// Through the chat's real paths, live and folded: a taf's step tafs cloud sent no words for, with a tool the app has
+    /// no words of its own for, is left out (never "Asking KIFF to run" plus the tool's name). The app's own lines for
+    /// notes and waits still read.
+    @MainActor
+    func testAStepWithNoWordsIsLeftOutThroughTheChatsPaths() {
+        let model = AppModel(signer: StubSigner())
+        let unknown = AppModel.LiveStep(call: "c1", tool: "qonto_list", words: nil)
+        XCTAssertNil(LiveWork.words(unknown, model), "live: left out")
+        XCTAssertNil(WorkSummary.words(TafsCloud.Work.Step(tool: "qonto_list", error: true), coach: false, model), "folded: left out")
+        XCTAssertEqual(LiveWork.words(AppModel.LiveStep(call: "c2", tool: "qonto_list", words: "Listing clients…"), model), "Listing clients")
+        XCTAssertEqual(WorkSummary.words(TafsCloud.Work.Step(tool: "memory"), coach: false, model), WorkLog.shown(Words.Taf.Activity.readingNotes))
+        XCTAssertEqual(AppModel.chatStepWords("kiff_pending"), Words.Taf.Activity.checkingWaits)
+        XCTAssertNil(AppModel.chatStepWords("send_invoice"))
+    }
+
     /// A folded step carries tafs cloud's words when sent, as the live one does.
     func testAFoldedStepReadsItsWords() throws {
         let json = #"{"ms":1200,"steps":[{"tool":"sheets_read","words":"Read the orders sheet"},{"tool":"qonto_list","error":true}]}"#

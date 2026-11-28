@@ -80,7 +80,7 @@ struct LiveWork: View {
     }
 
     static func words(_ step: AppModel.LiveStep, _ model: AppModel) -> String? {
-        WorkLog.shown(step.words ?? model.tafActivityWords(step.tool))
+        WorkLog.shown(step.words ?? model.chatStepWords(step.tool))
     }
 }
 
@@ -166,7 +166,7 @@ struct WorkSummary: View {
     static func words(_ step: TafsCloud.Work.Step, coach: Bool, _ model: AppModel) -> String? {
         // Coach's steps are in Coach's words only, never "Asking KIFF to run planque" (the 870 test).
         if coach { return WorkLog.shown(AppModel.activityWords(step.tool)) }
-        return WorkLog.shown(step.words ?? model.tafActivityWords(step.tool))
+        return WorkLog.shown(step.words ?? model.chatStepWords(step.tool))
     }
 }
 
