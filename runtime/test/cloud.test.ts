@@ -3414,6 +3414,46 @@ describe("improving a taf (kiff/tafs#107)", () => {
     return w;
   };
 
+  // The owner tried version 2 (made in an earlier Coach chat) and signed in again for it; a read-only version 3 was made by
+  // mistake. A fresh Improve chat must know version 2 is the one being tried, whatever chat made it, so "keep everything
+  // version 2 has" re-points it rather than send the owner to install version 3.
+  it("tells Coach each version and the one the owner is trying, whatever chat made it, and leaves out withdrawn ones", async () => {
+    const w = withSetup();
+    w.agents.versions.set(`t_acme|${RAE}`, [
+      { n: 1, note: "Started by Setup", by: "setup", by_kind: "agent", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+      { n: 2, note: "Can now also create a client invoice in Qonto as a draft, up to 10 a day", by: "setup", by_kind: "agent", created: "2026-10-20T09:00:00Z", digest: "d2", live: false, draft: "drf_v2" },
+      { n: 3, note: "Lists client invoices on the new Qonto sign-in", by: "setup", by_kind: "agent", created: "2026-10-21T09:00:00Z", digest: "d3", live: false, draft: "drf_v3" },
+    ]);
+    w.agents.trials.set(`t_acme|${RAE}`, { id: "tr_2", n: 2, draft: "drf_v2", started: "2026-10-20T10:00:00Z", used: "2026-10-20T10:00:00Z" });
+    const improveText = async () => {
+      const r = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "The new Qonto sign-in is for version 2. Keep everything version 2 has." } });
+      expect(r.status).toBe(200);
+      return (w.agents.events.get(r.body.session)?.[0]?.body as { text: string }).text;
+    };
+    const text = await improveText();
+    expect(text).toContain("- version 1 (live): Started by Setup");
+    expect(text).toContain("- version 2 (the owner is trying it now): Can now also create a client invoice in Qonto as a draft, up to 10 a day");
+    expect(text).toContain("- version 3: Lists client invoices on the new Qonto sign-in");
+    expect(text).toContain("The owner is trying version 2 now. A fresh sign-in or more access asked while they try it is for version 2: draft its Cards again on the new connection and show the result with repoints: 2, never a new version.");
+    // Before the owner's words, which come last.
+    expect(text.indexOf("trying version 2 now")).toBeLessThan(text.indexOf("The owner says:"));
+    // Coach's own read says the same.
+    const callOf = { tenant: "t_acme", coach: "setup-acme", notify: () => ({ url: "https://tafs.test/v1/runs/ended", ref: "r" }) };
+    const state = async () => ((await coachTool("tafs_state", {}, callOf, depsOf(w))) as { tafs: Array<{ id: string; trying?: number; versions: Array<{ n: number; trying?: boolean }> }> }).tafs.find((t) => t.id === RAE)!;
+    const before = await state();
+    expect(before.trying).toBe(2);
+    expect(before.versions.map((v) => [v.n, v.trying ?? false])).toEqual([[1, false], [2, true], [3, false]]);
+    // Version 3 withdrawn: neither lists it.
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, withdrawn: [3] });
+    expect((await state()).versions.map((v) => v.n)).toEqual([1, 2]);
+    expect(await improveText()).not.toContain("version 3");
+    // No trial open: no version is said to be tried.
+    w.agents.trials.delete(`t_acme|${RAE}`);
+    const none = await improveText();
+    expect(none).not.toContain("trying");
+    expect((await state()).trying).toBeUndefined();
+  });
+
   it("opens a new Setup conversation on the taf: its job, Card and latest calls, then the owner's words", async () => {
     const w = withSetup();
     const r = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "It can't find the payments to refund." } });
@@ -6093,6 +6133,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
       { n: 2, note: "Drafts invoices", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false, draft: "drf_v2" },
       { n: 3, note: "Lists invoices on the new connection", by: "setup", created: "2026-10-21T09:00:00Z", digest: "d3", live: false, draft: "drf_v3" },
     ]);
+    w.agents.trials.set(`t_acme|${RAE}`, { id: "tr_2", n: 2, draft: "drf_v2", started: "2026-10-20T10:00:00Z", used: "2026-10-20T10:00:00Z" });
     const made = w.agents.calls.length;
     await note();
     expect((answer() as { answer: { version: number } }).answer.version).toBe(2);
@@ -6104,6 +6145,24 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/3/try`, { token: "ana" })).status).toBe(404);
   });
 
+  // The trying version is tafs cloud's record, never a chat's words: a re-point of version 3 while 2 is tried is refused, and
+  // so is any re-point with no trial open, and neither writes anything.
+  it("re-points only the version the owner is trying", async () => {
+    for (const trying of [2, undefined]) {
+      const { w, note, answer } = await paused({ type: "result", id: "rp3", taf: { agent: "rae", improves: RAE, note: "x", repoints: 3, draft: "drf_x" } });
+      w.agents.access.set("u_ana", { cards_manage: true });
+      w.agents.versions.set(`t_acme|${RAE}`, [
+        { n: 1, note: "Started", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+        { n: 2, note: "Drafts invoices", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false, draft: "drf_v2" },
+        { n: 3, note: "Lists invoices", by: "setup", created: "2026-10-21T09:00:00Z", digest: "d3", live: false, draft: "drf_v3" },
+      ]);
+      if (trying) w.agents.trials.set(`t_acme|${RAE}`, { id: "tr_2", n: trying, draft: "drf_v2", started: "2026-10-20T10:00:00Z", used: "2026-10-20T10:00:00Z" });
+      await note();
+      expect(JSON.stringify(answer())).toContain(trying ? "the owner is trying version 2, not 3" : "the owner isn't trying version 3");
+      expect(w.tafs.held.get(`t_acme#${RAE}`)?.draftBy).toBeUndefined();
+    }
+  });
+
   it("refuses to re-point a live version, or one with no new draft", async () => {
     for (const [taf, says] of [
       [{ repoints: 1, draft: "drf_x" }, "version 1 is live already"],
@@ -6111,9 +6170,12 @@ describe("Coach's result, handed over by tafs cloud", () => {
       [{ repoints: 2, draft: "drf_x", withdraws: [1] }, "only a version made after version 2"],
       [{ repoints: 2, draft: "drf_x", withdraws: [3] }, "version 3 is live, has been"],
       [{ repoints: 2, draft: "drf_x", withdraws: [4] }, "version 4 was made by a person"],
+      // Only the version the owner is trying, as kiff/agents keeps its trial: never one a chat names.
+      [{ repoints: 4, draft: "drf_x" }, "the owner is trying version 2, not 4: only the version being tried is re-pointed"],
     ] as const) {
       const { w, note, answer } = await paused({ type: "result", id: "rp", taf: { agent: "rae", improves: RAE, note: "x", ...taf } });
       w.agents.access.set("u_ana", { cards_manage: true });
+      w.agents.trials.set(`t_acme|${RAE}`, { id: "tr_2", n: 2, draft: "drf_v2", started: "2026-10-20T10:00:00Z", used: "2026-10-20T10:00:00Z" });
       w.agents.versions.set(`t_acme|${RAE}`, [
         { n: 1, note: "Started", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
         { n: 2, note: "Drafts", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false, draft: "drf_v2" },
@@ -6864,7 +6926,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@40,draft-the-card@56,halting@1,improve-a-taf@7,name-the-tools@23`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@40,draft-the-card@56,halting@1,improve-a-taf@8,name-the-tools@23`);
     // A taf's own chat loads nothing: the skills are Coach's.
     await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "refund ch_1", new_chat: true } });
     expect(w.agents.calls.at(-1)).toBe(`startRun ${RAE} new`);
