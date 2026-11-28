@@ -1317,8 +1317,9 @@ describe("tafs cloud", () => {
     expect([wordsOf(0).eyebrow, wordsOf(1).eyebrow]).toEqual(["Sign-in · stopped working", "Sign-in · needs you soon"]);
     expect(wordsOf(1).why).toBeTruthy();
     expect(wordsOf(1).why_title).toBe("Why?");
-    // The stopped item has no why, so no label.
-    expect(wordsOf(0).why_title).toBeUndefined();
+    // The stopped item says how tafs knows too, from planque's last check of that site: Why? beside Skip.
+    expect(wordsOf(0).why).toBe("At 05:59, tafs opened one page of the site with your saved sign-in, without clicking anything. The site asked to sign in again.");
+    expect(wordsOf(0).why_title).toBe("Why?");
     const count = before.needs_you!.count;
     // Later: hidden until planque's next check of that site.
     expect((await req("POST", "/v1/needs-you/sign-in/grt_cloud/portal.example/later")).statusCode).toBe(200);
