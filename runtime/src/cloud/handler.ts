@@ -6592,12 +6592,18 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
   if (!setup) throw new HTTPError(409, "this account has no Setup yet");
   const text = chatText(event);
   const token = bearer(event);
-  const [kiff, calls] = await Promise.all([
+  const [kiff, calls, state, trial] = await Promise.all([
     readKIFF(token, deps.fetch, deps.kiffBase),
     recentCalls(token, taf.kiffAgent, deps.fetch, deps.kiffBase),
+    // Coach is told its versions and the one being tried, so a fresh sign-in during a trial re-points that version. A read
+    // that fails leaves them out, never fails the chat.
+    deps.agents.versions(me.tenantID, taf.id).catch(() => undefined),
+    deps.agents.openedTrial(me.tenantID, taf.id).catch(() => undefined),
   ]);
   const card = summary(byHolder(kiff.mandates, kiff.held).cards.get(taf.kiffAgent) ?? []);
-  const context = (max?: number) => improveContext({ id: taf.id, name: taf.name, job: taf.job, kiffAgent: taf.kiffAgent, ownerNotes: taf.ownerNotes }, card, calls, text,
+  const versions = state?.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => ({ n: v.n, note: v.note, live: v.live }));
+  const trying = trial && !taf.withdrawn?.includes(trial.n) ? trial.n : undefined;
+  const context = (max?: number) => improveContext({ id: taf.id, name: taf.name, job: taf.job, kiffAgent: taf.kiffAgent, ownerNotes: taf.ownerNotes, ...(versions ? { versions } : {}), ...(trying ? { trying } : {}) }, card, calls, text,
     heldCards(kiff.mandates, taf.kiffAgent), max);
   const input = context();
   const ai = await aiBound(event, deps);
@@ -10359,10 +10365,12 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     const missions = deps.coach ? (await readMissions(deps.coach, call.tenant)).missions : [];
     return {
       tafs: await Promise.all(tafs.map(async (t) => {
-        const [state, schedule, runs] = await Promise.all([
+        const [state, schedule, runs, trial] = await Promise.all([
           agentsCall(() => deps.agents.versions(call.tenant, t.id)),
           t.unscheduled ? Promise.resolve(undefined) : deps.agents.getSchedule(call.tenant, t.id).catch(() => undefined),
           agentsCall(() => deps.agents.runs(call.tenant, t.id, true)),
+          // The version the owner is trying now: a fresh sign-in during it is for that version (repoints), never a new one.
+          deps.agents.openedTrial(call.tenant, t.id).catch(() => undefined),
         ]);
         const live = state.versions.find((v) => v.live);
         return {
@@ -10377,7 +10385,10 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
           live_version: live?.n ?? null,
           // No numbered version live isn't "not installed": the taf runs the definition it was made with.
           ...(live ? {} : { runs_on: "the definition it was made with: no numbered version is live yet" }),
-          versions: state.versions.map((v) => ({ n: v.n, note: v.note, live: v.live, created: iso(v.created) })),
+          // Withdrawn versions (made by mistake) are never listed; the one the owner is trying says so.
+          versions: state.versions.filter((v) => !t.withdrawn?.includes(v.n))
+            .map((v) => ({ n: v.n, note: v.note, live: v.live, created: iso(v.created), ...(trial?.n === v.n ? { trying: true } : {}) })),
+          ...(trial && !t.withdrawn?.includes(trial.n) ? { trying: trial.n } : {}),
           ...(state.switching ? { switching: { to: state.switching.n, waiting_for: state.switching.draft ? "the owner to confirm its Card in tafs" : "its runs to stop" } } : {}),
           // Another person's runs show only how they stand, never what they said or used.
           open_runs: runs.map((r) => readable(r, all ? all[t.kiffAgent]?.use === true : true) ? runSummary(r) : runMeta(r)),
@@ -11555,6 +11566,10 @@ async function repointVersion(tenant: string, taf: Taf, want: ImprovedTaf, deps:
   if (!target || taf.withdrawn?.includes(n)) return { failed: `${taf.name} has no version ${n}` };
   if (target.live) return { failed: `version ${n} is live already: improve it as a new version` };
   if (state.switching?.n === n) return { failed: `the owner is switching to version ${n}: wait until it's done` };
+  // Only the version the owner is trying, as kiff/agents keeps its open trial: never one a chat, a door or a tool's answer
+  // names, so no words can steer a re-point onto another version.
+  const trial = await agentsCall(() => deps.agents.openedTrial(tenant, taf.id));
+  if (trial?.n !== n) return { failed: trial ? `the owner is trying version ${trial.n}, not ${n}: only the version being tried is re-pointed` : `the owner isn't trying version ${n}: only the version being tried is re-pointed` };
   // Only a mistaken remake of the version being tried: made after it, by Coach, and never live (one that ran keeps its Cards
   // for going back to it).
   for (const k of withdraws) {
