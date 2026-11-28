@@ -1589,7 +1589,8 @@ word is tafs cloud's; the app works out nothing: not which way, not "soon", not 
   search is empty. Under them, the cloud browser's saved sign-ins in one panel (`saved_sign_ins[]`, `SavedSignIns`), one
   compact row each (`SavedSignInRow`): the site's initials, the site, its health line (amber when it needs the owner soon, red
   when it stopped working) followed by tafs cloud's `used_by_words` ("used by Month end and Payroll"), and its `why` behind
-  an ⓘ. A tafs cloud that sends no `used_by_words` gets the `used_by` names listed under the line. Whenever tafs cloud sends the row's `sign_in` action, the row offers it, whatever the
+  an ⓘ. "used by …" wraps as one piece. A tafs cloud that sends no `used_by_words` gets the `used_by` names listed under
+  the line. The row's action is in the accent only when the health needs the owner (soon or stopped), quiet otherwise. Whenever tafs cloud sends the row's `sign_in` action, the row offers it, whatever the
   health, so a saved sign-in can be refreshed without removing the connection (as on the Mac). It opens planque's live
   sign-in view for that connection (`AppModel.openSiteSignIn`). A way or a saved sign-in that can't be read, or has no
   words, is left out.

@@ -1,0 +1,3 @@
+• Connecter des apps regroupe vos connexions enregistrées, chacune avec les tafs qui l'utilisent et son état.
+• Une connexion dans Vous attend dit pourquoi, d'un toucher.
+• Quand un taf a besoin d'un dossier ou d'un tableur avant de pouvoir répondre à quelqu'un, Ajouter à la configuration ouvre Coach avec ce qui manque, prêt à envoyer.

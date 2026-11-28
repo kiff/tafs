@@ -650,7 +650,8 @@ internal fun SavedSignInRow(saved: ConnectApps.SavedSignIn, onSignIn: ((String) 
         // The health, then which tafs use it in tafs cloud's words, on one line. A tafs cloud that sends no words for it gets the
         // names listed under, as before.
         val usedBy = saved.usedByWords?.trim()?.takeIf { it.isNotEmpty() }
-        Text(listOfNotNull(saved.health.words.line, usedBy).joinToString(" · "), style = scaled(13, FontWeight.Medium, tone))
+        // "used by …" wraps as one piece, never mid-phrase.
+        Text(listOfNotNull(saved.health.words.line, usedBy?.replace(' ', ' ')).joinToString(" · "), style = scaled(13, FontWeight.Medium, tone))
         if (usedBy == null && saved.usedBy.isNotEmpty()) Text(bot.tafs.app.model.Res.list(saved.usedBy), style = scaled(12, color = Theme.dim))
       }
       if (saved.health.words.why.isNotBlank()) {
@@ -663,7 +664,9 @@ internal fun SavedSignInRow(saved: ConnectApps.SavedSignIn, onSignIn: ((String) 
       // refreshed without removing the connection.
       val action = saved.signIn?.title?.takeIf { it.isNotBlank() }
       if (action != null && onSignIn != null) {
-        Text(action, style = scaled(14, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.heightIn(min = 44.dp).tapping { onSignIn(saved.grant) }.wrapContentHeight())
+        // In the accent only when the health needs the owner; on a healthy row it's there, but quiet.
+        val needsYou = saved.health.state == "stopped" || saved.health.state == "needs_you_soon"
+        Text(action, style = scaled(14, FontWeight.SemiBold, if (needsYou) Theme.amberText else Theme.soft), modifier = Modifier.heightIn(min = 44.dp).tapping { onSignIn(saved.grant) }.wrapContentHeight())
       }
     }
     if (why) Text(saved.health.words.why, style = scaled(12, color = Theme.dim), modifier = Modifier.padding(start = 48.dp, top = 4.dp))

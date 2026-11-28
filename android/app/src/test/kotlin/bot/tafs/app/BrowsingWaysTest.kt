@@ -75,7 +75,7 @@ class BrowsingWaysTest {
     compose.setContent { TafsTheme { bot.tafs.app.views.SavedSignIns(read.savedSignIns) {} } }
     compose.onNodeWithTag("saved-sign-ins").assertExists()
     // One line: the health, then tafs cloud's words for who uses it; the app joins no names of its own.
-    compose.onNodeWithText("Signed in · checked today 07:00 · used by Month end and Payroll").assertExists()
+    compose.onNodeWithText("Signed in · checked today 07:00 · used by Month end and Payroll").assertExists()
     // A tafs cloud that sends no words for it: the health alone, and the names listed under it as before.
     compose.onNodeWithText("Stopped working at 07:55").assertExists()
     compose.onNodeWithText("VAT return").assertExists()

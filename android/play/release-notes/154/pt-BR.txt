@@ -1,0 +1,3 @@
+• Conectar apps mostra juntos seus logins salvos, cada um com os tafs que o usam e como ele está.
+• Um login em Precisa de você diz o porquê com um toque.
+• Quando um taf precisa de uma pasta ou planilha antes de responder a alguém, Adicionar à configuração abre o Coach com o que falta escrito, para você enviar.

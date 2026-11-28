@@ -1,0 +1,3 @@
+• „Apps verbinden“ zeigt deine gespeicherten Anmeldungen zusammen, jede mit den tafs, die sie nutzen, und wie es um sie steht.
+• Eine Anmeldung in „Braucht dich“ sagt auf Tippen, warum.
+• Braucht ein taf einen Ordner oder eine Tabelle, bevor er jemandem antworten kann, öffnet „Zum Setup hinzufügen“ Coach mit dem, was fehlt, zum Senden.
