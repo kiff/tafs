@@ -1,3 +1,3 @@
 • Collega app raccoglie i tuoi accessi salvati, ognuno con i taf che lo usano e il suo stato.
-• Un accesso in Ti aspetta dice il perché con un tocco.
-• Quando un taf ha bisogno di una cartella o di un foglio di calcolo prima di poter rispondere a qualcuno, Aggiungi alla configurazione apre Coach con ciò che manca, pronto da inviare.
+• In Ti aspetta, un accesso che non funziona più può mostrare Perché?: toccalo per vedere il motivo.
+• Quando un taf ha bisogno di qualcosa da te, come una cartella o un file, prima di poter rispondere a qualcuno, Aggiungi alla configurazione apre Coach con ciò che manca già scritto, pronto da inviare.

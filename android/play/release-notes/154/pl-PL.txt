@@ -1,3 +1,3 @@
 • Połącz aplikacje pokazuje razem Twoje zapisane logowania, każde z tafami, które z niego korzystają, i jego stanem.
-• Logowanie w Czeka na Ciebie po dotknięciu mówi, dlaczego.
-• Gdy taf potrzebuje folderu lub arkusza, zanim komuś odpowie, Dodaj do konfiguracji otwiera Coacha z wpisaną potrzebą, gotową do wysłania.
+• W Czeka na Ciebie logowanie, które przestało działać, może pokazać Dlaczego?: dotknij, aby zobaczyć powód.
+• Gdy taf potrzebuje czegoś od Ciebie, np. folderu lub pliku, zanim komuś odpowie, Dodaj do konfiguracji otwiera Coacha z wpisaną potrzebą, gotową do wysłania.

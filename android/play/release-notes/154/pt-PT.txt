@@ -1,3 +1,3 @@
 • Ligar apps mostra juntas as suas sessões guardadas, cada uma com os tafs que a usam e o seu estado.
-• Uma sessão em Precisa de si diz porquê com um toque.
-• Quando um taf precisa de uma pasta ou folha de cálculo antes de poder responder a alguém, Adicionar à configuração abre o Coach com o que falta escrito, para enviar.
+• Em Precisa de si, uma sessão que deixou de funcionar pode mostrar Porquê?: toque nele para ver o motivo.
+• Quando um taf precisa de algo de si, como uma pasta ou um ficheiro, antes de poder responder a alguém, Adicionar à configuração abre o Coach com o que falta já escrito, para o enviar.

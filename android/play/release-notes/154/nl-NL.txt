@@ -1,3 +1,3 @@
 • Apps koppelen toont je bewaarde logins bij elkaar, elk met de tafs die hem gebruiken en hoe hij ervoor staat.
-• Een login in Wacht op jou zegt met een tik waarom.
-• Heeft een taf een map of een spreadsheet nodig voordat hij iemand kan antwoorden, dan opent Aan de setup toevoegen Coach met wat er nodig is, klaar om te versturen.
+• In Wacht op jou kan een login die niet meer werkt Waarom? tonen: tik erop om de reden te zien.
+• Heeft een taf iets van je nodig, zoals een map of een bestand, voordat hij iemand kan antwoorden, dan opent Aan de setup toevoegen Coach met wat er nodig is al ingevuld, klaar om te versturen.
