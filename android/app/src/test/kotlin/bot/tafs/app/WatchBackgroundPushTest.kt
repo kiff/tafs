@@ -5,6 +5,7 @@ import bot.tafs.app.kiff.InMemorySecretStore
 import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.push.PushPlatform
 import java.time.Instant
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -46,11 +47,15 @@ class WatchBackgroundPushTest {
     transport.answer("DELETE /v1/push/fcm_token_1", 200, """{"removed":true}""")
   }
 
-  private suspend fun model(): AppModel {
+  /**
+   * The model's own background work (the sync [AppModel.watchUsed] starts) runs on the test's [scope], on virtual time: a test
+   * runs it with `runCurrent()`, so it never races the test's own calls on another thread.
+   */
+  private suspend fun model(scope: kotlinx.coroutines.CoroutineScope): AppModel {
     secrets.save("at_1", AppModel.TOKEN)
     secrets.save("t_01", AppModel.TENANT)
     secrets.save("1", AppModel.KEYED)
-    return testModel(auth = auth, transport = transport, secrets = secrets, signer = softwareSigner(auth), clock = { t0 }, start = false, push = push)
+    return testModel(auth = auth, transport = transport, secrets = secrets, signer = softwareSigner(auth), clock = { t0 }, start = false, push = push, scope = scope)
       .also { it.restore() }
   }
 
@@ -58,9 +63,10 @@ class WatchBackgroundPushTest {
 
   @Test fun alertsOffAndAWatchRegistersForBackgroundPushesOnly() = runTest {
     reads()
-    val m = model()
+    val m = model(backgroundScope)
     assertTrue("alerts off, no watch yet: nothing registered", transport.requestsTo(register).isEmpty())
     m.watchUsed()
+    runCurrent()
     m.syncPush()
     val sent = body(transport.requestsTo(register).lastIndex)
     assertEquals("false", sent.getValue("alerts").jsonPrimitive.content)
@@ -73,7 +79,7 @@ class WatchBackgroundPushTest {
 
   @Test fun alertsOffAndNoWatchIsNeverRegistered() = runTest {
     reads()
-    val m = model()
+    val m = model(backgroundScope)
     m.syncPush()
     assertTrue(transport.requestsTo(register).isEmpty())
     assertNull(secrets.load(AppModel.BACKGROUND_PUSH))
@@ -82,16 +88,18 @@ class WatchBackgroundPushTest {
   @Test fun alertsOnRegistersAsBefore() = runTest {
     reads()
     secrets.save("1", AppModel.ALERTS_ON)
-    val m = model()
+    val m = model(backgroundScope)
     m.watchUsed()
+    runCurrent()
     m.syncPush()
     for (i in transport.requestsTo(register).indices) assertNull("with alerts on, never background-only", body(i)["alerts"])
   }
 
   @Test fun signOutTakesTheBackgroundRegistrationBack() = runTest {
     reads()
-    val m = model()
+    val m = model(backgroundScope)
     m.watchUsed()
+    runCurrent()
     m.syncPush()
     m.signOut()
     assertEquals(1, transport.requestsTo("DELETE /v1/push/fcm_token_1").size)
@@ -102,8 +110,9 @@ class WatchBackgroundPushTest {
   @Test fun turningAlertsOffKeepsTheWatchsBackgroundPushes() = runTest {
     reads()
     secrets.save("1", AppModel.ALERTS_ON)
-    val m = model()
+    val m = model(backgroundScope)
     m.watchUsed()
+    runCurrent()
     m.turnOffAlerts()
     val last = body(transport.requestsTo(register).lastIndex)
     assertEquals("false", last.getValue("alerts").jsonPrimitive.content)
@@ -111,8 +120,9 @@ class WatchBackgroundPushTest {
 
   @Test fun theWatchIsServedOncePerSignIn() = runTest {
     reads()
-    val m = model()
+    val m = model(backgroundScope)
     m.watchUsed()
+    runCurrent()
     assertEquals("t_01", secrets.load(AppModel.WATCH_SERVED))
     m.signOut()
     assertNull(secrets.load(AppModel.WATCH_SERVED))
