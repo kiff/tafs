@@ -33,6 +33,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -114,7 +115,7 @@ fun VersionsSheet(tafId: String, state: AppState, actions: VersionActions, onOpe
       Eyebrow(Words.Version.title)
       Text(VersionWords.INTRO, style = scaled(13, color = Theme.soft))
       Text(VersionWords.TRY_FIRST, style = scaled(13, color = Theme.soft))
-      if (under != null) SwitchUnderWay(under, state.versions[tafId]?.firstOrNull { it.n == under.n }, switchingNow != null, onFinish = { use(it) }, onCancel = { scope.launch { actions.cancel(tafId) } })
+      if (under != null) SwitchUnderWay(under, state.versions[tafId]?.firstOrNull { it.n == under.n }, switchingNow != null, error, onFinish = { use(it) }, onCancel = { scope.launch { actions.cancel(tafId) } })
       state.staleVersionCards[tafId]?.let { n ->
         list?.firstOrNull { it.n == n }?.let { v -> OutlineButton(Words.Version.redraft, { use(v, redraft = true) }, Modifier.fillMaxWidth()) }
       }
@@ -137,7 +138,8 @@ fun VersionsSheet(tafId: String, state: AppState, actions: VersionActions, onOpe
       } else if (error == null) {
         CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = Theme.amber)
       }
-      if (error != null) Text(error, style = scaled(13, color = Theme.no))
+      // With a switch under way, why it didn't finish sits under its Finish, where the owner looks (SwitchUnderWay), not here.
+      if (error != null && under == null) Text(error, style = scaled(13, color = Theme.no))
       state.trialErrors[tafId]?.let { Text(it, style = scaled(13, color = Theme.no)) }
       state.blockedInstalls[tafId]?.let { n ->
         // One step: what is in the way stops (a held call withdrawn, nothing sent), then the install begins.
@@ -328,9 +330,12 @@ private fun Chip(text: String, color: Color) {
   )
 }
 
-/** A switch that didn't finish: the taf doesn't run until it is finished or cancelled. */
+/**
+ * A switch that didn't finish: the taf doesn't run until it is finished or cancelled. Why the last try didn't finish
+ * ([error], tafs cloud's or KIFF's words) sits right under Finish, so a tap that changes nothing never looks like it did nothing.
+ */
 @Composable
-private fun SwitchUnderWay(sw: Switching, version: Version?, working: Boolean, onFinish: (Version) -> Unit, onCancel: () -> Unit) {
+internal fun SwitchUnderWay(sw: Switching, version: Version?, working: Boolean, error: String?, onFinish: (Version) -> Unit, onCancel: () -> Unit) {
   Column(Modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
     Text(Words.Version.installingNumber(sw.n.toString()), style = scaled(15, FontWeight.SemiBold, Theme.amberText))
     Text(Words.Version.doesntRunUntil, style = scaled(13, color = Theme.soft))
@@ -338,6 +343,7 @@ private fun SwitchUnderWay(sw: Switching, version: Version?, working: Boolean, o
       if (version != null) OutlineButton(if (working) Words.Version.installing else Words.Version.finish, { onFinish(version) }, Modifier.weight(1f), enabled = !working)
       OutlineButton(Words.Common.cancel, onCancel, Modifier.weight(1f), color = Theme.no, enabled = !working)
     }
+    if (error != null && !working) Text(error, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("switch-error"))
   }
 }
 
