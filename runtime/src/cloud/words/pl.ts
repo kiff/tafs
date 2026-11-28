@@ -208,7 +208,7 @@ export const pl: Words = {
   setup_connection_unused: (taf) => `Żadna wersja ${taf} nie używa tego połączenia.`,
   setup_connection_unused_confirm_title: (app) => `Rozłączyć ${app}?`,
   setup_connection_unused_confirm_body: (taf) => `Żadna wersja ${taf} go nie używa. Możesz połączyć go ponownie później.`,
-  setup_connection_in_use: "Jest teraz używane, więc nie zostało rozłączone. Otwórz ponownie ustawienia tafa.",
+  setup_connection_in_use: "Jest teraz używane, więc nie zostało rozłączone. Otwórz ponownie konfigurację tafa.",
   setup_connections_unproved: "Połącz to urządzenie, aby odczytać połączone aplikacje",
   each_item_calls: (n, form, window, item) => `${n} ${form === "one" ? "wywołanie" : form === "few" ? "wywołania" : "wywołań"} ${window} na ${item}`,
   each_item_amount: (amount, over, item) => `${amount} ${over} na ${item}`,

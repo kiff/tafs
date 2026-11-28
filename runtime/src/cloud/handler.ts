@@ -6062,7 +6062,7 @@ async function disconnectCheck(event: HTTPEvent, me: KIFFIdentity, taf: Taf, gra
 }
 
 /**
- * Every tool a version of the taf uses, by its name in KIFF, folded: on a Card in force for its agent (the live version),
+ * Every tool a version of the taf uses, by its name in KIFF, folded: on any Card in force on the account (the live version's included),
  * on the draft of each version that isn't live or withdrawn (its re-pointed one first, versionDraft), and on the open
  * trial's draft. Undefined when any of them can't be read, so nothing is offered for removal on a guess.
  */
@@ -6078,7 +6078,8 @@ async function versionsUse(token: string, tenant: string, taf: Taf, state: Versi
       if (d) drafts.add(d);
     }
     const [inForce, ...read] = await Promise.all([
-      actionsInForce(token, taf.kiffAgent, deps.fetch, deps.kiffBase),
+      // Every active Card on the account, not only this taf's: a tool another agent's Card names is in use too.
+      actionsInForce(token, null, deps.fetch, deps.kiffBase),
       ...[...drafts].map((d) => draftInfo(token, d, deps.fetch, deps.kiffBase)),
     ]);
     const used = new Set(inForce);

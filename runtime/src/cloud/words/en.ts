@@ -218,7 +218,7 @@ export const en = {
   setup_connection_unused: (taf: string) => `No version of ${taf} uses this connection.`,
   setup_connection_unused_confirm_title: (app: string) => `Disconnect ${app}?`,
   setup_connection_unused_confirm_body: (taf: string) => `No version of ${taf} uses it. You can connect it again later.`,
-  setup_connection_in_use: "It's in use now, so it wasn't disconnected. Read the taf's setup again.",
+  setup_connection_in_use: "It's in use now, so it wasn't disconnected. Open the taf's setup again.",
   setup_connections_unproved: "Connect this device to read its connected apps",
   each_item_calls: (n: number, form: Intl.LDMLPluralRule, window: string, item: string) => `${n} ${form === "one" ? "call" : "calls"} ${window} for each ${item}`,
   each_item_amount: (amount: string, over: string, item: string) => `${amount} ${over} for each ${item}`,

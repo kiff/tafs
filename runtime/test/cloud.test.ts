@@ -1303,6 +1303,10 @@ describe("tafs cloud", () => {
     expect((await req("GET", `/v1/tafs/${RAE}/setup`)).status).toBe(200);
     // Someone who doesn't manage Cards is offered none.
     expect(offered((await setup("viewer")).connections ?? [])).toEqual([]);
+    // A tool another agent's active Card names is in use too.
+    w.account.mandates = [...w.account.mandates, { id: "card_max", subject: "max", active: true, grants: [{ action: "list_invoices_old" }] } as never];
+    expect(offered((await setup()).connections)).toEqual([]);
+    w.account.mandates = w.account.mandates.slice(0, 1);
     // A draft KIFF can't read: none, never a guess.
     draftStatus = 503;
     expect(offered((await setup()).connections)).toEqual([]);

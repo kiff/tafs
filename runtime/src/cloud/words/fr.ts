@@ -208,7 +208,7 @@ export const fr: Words = {
   setup_connection_unused: (taf) => `Aucune version de ${taf} n'utilise cette connexion.`,
   setup_connection_unused_confirm_title: (app) => `Déconnecter ${app} ?`,
   setup_connection_unused_confirm_body: (taf) => `Aucune version de ${taf} ne l'utilise. Vous pourrez la reconnecter plus tard.`,
-  setup_connection_in_use: "Elle est utilisée maintenant, elle n'a donc pas été déconnectée. Relisez la configuration du taf.",
+  setup_connection_in_use: "Elle est utilisée maintenant, elle n'a donc pas été déconnectée. Rouvrez la configuration du taf.",
   setup_connections_unproved: "Connectez cet appareil pour lire ses apps connectées",
   each_item_calls: (n, form, window, item) => `${n} ${form === "one" ? "appel" : "appels"} ${window} pour chaque ${item}`,
   each_item_amount: (amount, over, item) => `${amount} ${over} pour chaque ${item}`,
