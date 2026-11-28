@@ -624,21 +624,29 @@ private fun YourTurnPanel(turn: bot.tafs.app.kiff.YourTurn, busy: Boolean, answe
 enum class SignInAnswer { SignIn, Later, Skip }
 
 /**
- * A cloud browser sign-in that needs the owner (docs/api.md), every word tafs cloud's: its title and line, Sign in again, then
- * Later (ends soon) or Skip this run (stopped, a run waits), and why it's known.
+ * A cloud browser sign-in that needs the owner (docs/api.md), every word tafs cloud's: its eyebrow, title and line, Sign in again,
+ * then Later (ends soon) or Skip this run (stopped, a run waits) beside Why?, which shows how it's known.
  */
 @Composable
 internal fun SignInPanel(item: bot.tafs.app.kiff.SignInItem, busy: Boolean, answer: (bot.tafs.app.kiff.SignInItem, SignInAnswer) -> Unit) {
   val w = item.words
   val tone = if (item.stopped) Theme.no else Theme.amber
+  var whyOpen by androidx.compose.runtime.saveable.rememberSaveable(item.key) { mutableStateOf(false) }
   Panel(stroke = tone.copy(alpha = 0.45f), modifier = Modifier.testTag("sign-in-" + item.key)) {
+    if (w.eyebrow.isNotBlank()) Eyebrow(bot.tafs.app.kiff.KiffMapping.visible(w.eyebrow), if (item.stopped) Theme.no else Theme.amberText)
     Text(bot.tafs.app.kiff.KiffMapping.visible(w.title), style = scaled(15, FontWeight.SemiBold, Theme.ink))
     if (w.line.isNotBlank()) Text(bot.tafs.app.kiff.KiffMapping.visible(w.line), style = scaled(14, color = Theme.ink))
     PrimaryButton(w.signIn, { answer(item, SignInAnswer.SignIn) }, Modifier.fillMaxWidth(), enabled = !busy)
     val second = if (item.stopped) w.skip to SignInAnswer.Skip else w.later to SignInAnswer.Later
-    OutlineButton(second.first, { answer(item, second.second) }, Modifier.fillMaxWidth(), enabled = !busy)
+    // Why? only with tafs cloud's label and its words for it; without the label, the words show as they did.
+    val why = w.why.takeIf { it.isNotBlank() }
+    val whyTitle = w.whyTitle.takeIf { it.isNotBlank() && why != null }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      OutlineButton(second.first, { answer(item, second.second) }, Modifier.weight(1f), enabled = !busy)
+      if (whyTitle != null) OutlineButton(whyTitle, { whyOpen = !whyOpen }, Modifier.weight(1f).testTag("sign-in-why"))
+    }
     // How it's known, in tafs cloud's words: one page read with the saved sign-in, never a click.
-    if (w.why.isNotBlank()) Text(bot.tafs.app.kiff.KiffMapping.visible(w.why), style = scaled(12, color = Theme.dim))
+    if (why != null && (whyTitle == null || whyOpen)) Text(bot.tafs.app.kiff.KiffMapping.visible(why), style = scaled(12, color = Theme.dim), modifier = Modifier.testTag("sign-in-why-words"))
   }
 }
 

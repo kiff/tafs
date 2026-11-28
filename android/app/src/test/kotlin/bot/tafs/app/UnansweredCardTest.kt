@@ -71,6 +71,32 @@ class UnansweredCardTest {
     compose.onNodeWithText("Answer them yourself").assertExists()
   }
 
+  @Test fun aMissingSetupOffersAddToTheSetupWithTafsCloudsNeedAndSendsNothing() {
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+    val need = "Refunds needs a folder and a spreadsheet. Add it to the setup."
+    val setup = writer(null).let { it.copy(cantDo = "needs_setup", words = it.words!!.copy(setup = "Add to the setup", setupText = need)) }
+    val pressed = mutableListOf<String>()
+    compose.setContent {
+      TafsTheme { UnansweredCard(setup, busy = false, answer = { pressed += "send"; true }, ignore = { true }, connect = { pressed += "connect" }, setup = { pressed += "setup:$it" }) }
+    }
+    compose.onNodeWithText("Connect an app").assertDoesNotExist()
+    compose.onNodeWithText("Add to the setup").performClick()
+    compose.waitForIdle()
+    // tafs cloud's need goes to Improve's message box as it was sent; nothing is sent from the card.
+    assertEquals(listOf("setup:$need"), pressed)
+  }
+
+  @Test fun addToTheSetupNeedsTafsCloudsNeedAndSomeoneWhoMayImproveTheTaf() {
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+    val noNeed = writer(null).let { it.copy(cantDo = "needs_setup", words = it.words!!.copy(setup = "Add to the setup")) }
+    compose.setContent { TafsTheme { androidx.compose.foundation.layout.Column {
+      UnansweredCard(noNeed, busy = false, answer = { true }, ignore = { true }, connect = null, setup = {})
+      UnansweredCard(writer(null).let { it.copy(run = "run_10", words = it.words!!.copy(setup = "Add to the setup", setupText = "Add a folder.")) },
+        busy = false, answer = { true }, ignore = { true }, connect = null, setup = null)
+    } } }
+    compose.onNodeWithText("Add to the setup").assertDoesNotExist()
+  }
+
   @Test fun withoutAMissingAppThereIsNoConnectAndIgnoreGoes() {
     Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
     val pressed = mutableListOf<String>()

@@ -1,0 +1,3 @@
+• Conectar apps muestra juntas tus sesiones guardadas, cada una con los tafs que la usan y cómo está.
+• En Te necesita, una sesión que ha dejado de funcionar puede mostrar ¿Por qué?: tócalo para ver el motivo.
+• Cuando un taf necesita algo de ti, como una carpeta o un archivo, para poder responder a alguien, Añadir a la configuración abre Coach con lo que falta ya escrito, para que lo envíes.

@@ -1,0 +1,3 @@
+• Conectar apps mostra juntos seus logins salvos, cada um com os tafs que o usam e como ele está.
+• Em Precisa de você, um login que parou de funcionar pode mostrar Por quê?: toque nele para ver o motivo.
+• Quando um taf precisa de algo de você, como uma pasta ou um arquivo, antes de responder a alguém, Adicionar à configuração abre o Coach com o que falta já escrito, para você enviar.

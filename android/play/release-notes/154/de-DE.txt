@@ -1,0 +1,3 @@
+• „Apps verbinden“ zeigt deine gespeicherten Anmeldungen zusammen, jede mit den tafs, die sie nutzen, und wie es um sie steht.
+• In „Braucht dich“ kann eine Anmeldung, die nicht mehr funktioniert, „Warum?“ zeigen: Tippe darauf, um den Grund zu sehen.
+• Braucht ein taf etwas von dir, etwa einen Ordner oder eine Datei, bevor er jemandem antworten kann, öffnet „Zum Setup hinzufügen“ Coach mit dem, was fehlt, schon eingetragen. Du musst es nur noch senden.

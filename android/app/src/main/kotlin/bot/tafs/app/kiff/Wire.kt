@@ -210,12 +210,16 @@ data class SignInItem(
 /** tafs cloud's words for a sign-in item: its title and line, Sign in again, Later (soon) or Skip this run (stopped), and why. */
 @Serializable
 data class SignInItemWords(
+  /** The line above the title ("Sign-in · needs you soon"). */
+  val eyebrow: String = "",
   val title: String = "",
   val line: String = "",
   @SerialName("sign_in") val signIn: String = "",
   val later: String = "",
   val skip: String = "",
   val why: String = "",
+  /** The label of the control that shows [why] ("Why?"), sent with it. */
+  @SerialName("why_title") val whyTitle: String = "",
 )
 
 /**
