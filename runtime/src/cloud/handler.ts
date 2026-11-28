@@ -255,6 +255,12 @@ export type AgentsAPI = Pick<Agents,
 export interface Deps {
   agents: AgentsAPI;
   /**
+   * Offer a connection no version uses for removal (docs/api.md, "A connection no version uses"). Off in production
+   * (lambda.ts) until the rule counts a re-point's waiting Card: until then the setup sends no `unused`, and the check at
+   * the tap answers 409 in_use, so no app, whatever its build, offers or disconnects one. A test about the rule sets it.
+   */
+  offerUnused?: boolean;
+  /**
    * The AI-data consent is required (consent.ts): every route that starts a model turn for a person refuses
    * with `ai_consent_required` until they allow it. Production sets it always (lambda.ts); a test that isn't
    * about consent leaves it off.
@@ -6005,7 +6011,7 @@ async function setupPage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
   }) : setup.connections;
   // A connection no version uses (four stale Qonto grants once blocked an approval): offered to the owner to remove, with
   // planque's own revoke, for someone who manages the taf. Nothing is removed here, and a read that fails offers none.
-  const unused = grants.error || !manages ? new Set<string>() : await tafUnused(event, me, taf, grants.grants, versions, cards.held, deps, true);
+  const unused = grants.error || !manages || deps.offerUnused !== true ? new Set<string>() : await tafUnused(event, me, taf, grants.grants, versions, cards.held, deps, true);
   const connections = unused.size
     ? withHealth.map((c) => (unused.has(c.id) ? { ...c, unused: { words: w.setup_connection_unused(taf.name), remove: w.sheet_disconnect,
       confirm: { title: w.setup_connection_unused_confirm_title(c.name), body: w.setup_connection_unused_confirm_body(taf.name) } } } : c))
@@ -6049,6 +6055,8 @@ async function tafUnused(event: HTTPEvent, me: KIFFIdentity, taf: Taf, grants: R
 async function disconnectCheck(event: HTTPEvent, me: KIFFIdentity, taf: Taf, grant: string, deps: Deps): Promise<unknown> {
   await needTaf(event, me, taf, deps);
   const w = wordsIn(langOf(event));
+  // Off (Deps.offerUnused): nothing is offered, so nothing is still unused at the tap either.
+  if (deps.offerUnused !== true) throw new HTTPError(409, w.setup_connection_in_use, { code: "in_use", words: w.setup_connection_in_use });
   const proof = event.headers?.["planque-device-signature"] ?? "";
   if (!deps.planqueBase || !proof) throw new HTTPError(409, w.setup_connections_unproved);
   const [grants, versions, kiff] = await Promise.all([
