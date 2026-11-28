@@ -4406,12 +4406,23 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     w.account.drafts = { drf_v2: "confirmed" };
     // Finishing is refused, as before: its check reads what the taf no longer has.
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana" })).status).toBe(409);
-    // Cancel cancels: the switch is gone, and version 1 is still the live one.
-    expect((await call(w, "DELETE", `/v1/tafs/${RAE}/switching`, { token: "ana" })).body).toEqual({ cancelled: true });
+    // Cancel cancels, saying why and that the confirmed Card stays: the switch is gone, and version 1 is still the live one.
+    expect((await call(w, "DELETE", `/v1/tafs/${RAE}/switching`, { token: "ana" })).body).toEqual({ cancelled: true, card_kept: true, words: wordsIn("en").install_no_tool(2) });
     expect(w.agents.switching.size).toBe(0);
     const after = await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" });
     expect((after.body.versions as Array<{ n: number; live: boolean }>).find((v) => v.live)?.n).toBe(1);
     expect(w.agents.calls).not.toContain(`switchVersion ${RAE} 2`);
+    // A failure once going live has begun (the schedule's write refused after the switch) is never called a cancel.
+    const v = twoVersions();
+    v.account.drafts = { drf_v2: "draft" };
+    const rv = v.tafs.held.get(`t_acme#${RAE}`)!;
+    v.tafs.held.set(`t_acme#${RAE}`, { ...rv, knobs: { "2": { wakes: [{ kind: "schedule", form: "weekdays", at: "08:00" }], busy: "skip", results: [] } } });
+    await call(v, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
+    v.account.drafts = { drf_v2: "confirmed" };
+    v.agents.fail.set("createSchedule", new AgentsError(409, "the schedule exists"));
+    const failed = await call(v, "DELETE", `/v1/tafs/${RAE}/switching`, { token: "ana" });
+    expect(failed.body).not.toMatchObject({ cancelled: true });
+    expect(v.agents.calls).toContain(`switchVersion ${RAE} 2`);
   });
 
   it("stores the version Setup drafted, built by tafdef, with nothing live", async () => {
@@ -4936,6 +4947,16 @@ describe("trying a version (kiff/tafs#173)", () => {
       const r = await call(x, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" });
       expect(r.status, why).toBe(200);
       expect(r.body, why).not.toHaveProperty("check_moved");
+      expect(checkOf(x)!.tool, why).toBe("list_client_invoices_yhbp");
+    }
+    // The old read's connection is gone from the gateway (tonight's case): its app and pins can't be read, so the read must
+    // be the vendor tool the old name carries, with no pins; anything else moves nothing.
+    for (const [why, conn] of [
+      ["another vendor tool", read("list_client_invoices_0nc8", { vendor_tool: "list_invoices" })],
+      ["pins", read("list_client_invoices_0nc8", { vendor_pins: { status: "unpaid" } })],
+    ] as Array<[string, Record<string, unknown>]>) {
+      const x = setUp([conn], ["list_client_invoices_0nc8"]);
+      expect((await call(x, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).body, why).not.toHaveProperty("check_moved");
       expect(checkOf(x)!.tool, why).toBe("list_client_invoices_yhbp");
     }
     // The gateway can't be read: nothing moves, and Try still answers.

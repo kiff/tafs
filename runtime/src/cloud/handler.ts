@@ -5764,11 +5764,17 @@ async function checkFollowsDraft(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n
     // The old read as the gateway kept it: its app, its vendor tool and its pins. Without that, nothing to match by.
     const vendor = (c: { tool?: unknown; vendor_tool?: unknown }) => fold(c.vendor_tool) || fold(c.tool);
     const pins = (c: { vendor_pins?: unknown }) => JSON.stringify(c.vendor_pins ?? null);
+    // The old read's connection already gone from the gateway (it was removed): its app and pins can't be read any more.
+    // Then the read must be the vendor tool the old name carries (its job: `list_client_invoices` of
+    // `list_client_invoices_yhbp`), with no pins at all, so it never reads less narrowly than a pinned read did.
+    const job = check.tool.replace(/_[a-z0-9]{4}\d{0,2}$/i, "").toLowerCase();
     const candidates = sameJobElsewhere(check.tool, conns.map((c) => c.name)).filter((name) => {
       const c = conns.find((x) => x.name === name)!;
-      return onDraft.has(fold(name)) && c.read_only === true && (!old || (fold(c.app) === fold(old.app) && vendor(c) === vendor(old) && pins(c) === pins(old)));
+      if (!onDraft.has(fold(name)) || c.read_only !== true) return false;
+      return old
+        ? fold(c.app) === fold(old.app) && vendor(c) === vendor(old) && pins(c) === pins(old)
+        : vendor(c) === job && (c.vendor_pins === undefined || c.vendor_pins === null || (typeof c.vendor_pins === "object" && !Object.keys(c.vendor_pins as object).length));
     });
-    // The old one's connection may be gone from the gateway already: then the job's name and the draft are what match.
     const reads = (await Promise.all(candidates.map(async (t) => (await deps.agents.checkTool(me.tenantID, taf.id, t).then(() => true, () => false)) ? t : undefined)))
       .filter((t): t is string => !!t);
     if (reads.length !== 1) return undefined;
@@ -5967,6 +5973,23 @@ async function refuseCheckWithoutTool(me: KIFFIdentity, taf: Taf, n: number, dep
         // The person who tapped Install reads why in their language, with no tool's raw name; Coach reads the error.
         { code: err.code, words: err.code === "no_tool" ? wordsIn(lang).install_no_tool(n) : wordsIn(lang).install_not_a_read(n) });
     }
+  }
+}
+
+/**
+ * The refusal going live would answer before it changes anything (goLive's first checks: the places it may not write, a
+ * check that reads what the taf lacks), or undefined when it would go on. Only those: a failure once going live has
+ * begun is goLive's own.
+ */
+async function refusedBeforeLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Promise<HTTPError | undefined> {
+  try {
+    const dial = taf.knobs?.[String(n)];
+    await refuseMoneyPlaces(dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults ?? [], event, taf, deps);
+    await refuseCheckWithoutTool(me, taf, n, deps, langOf(event));
+    return undefined;
+  } catch (err) {
+    if (err instanceof HTTPError && err.status === 409) return err;
+    throw err;
   }
 }
 
@@ -6683,15 +6706,18 @@ async function cancelSwitch(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: 
   const { switching: sw } = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
   if (!sw) return { cancelled: false };
   if (sw.draft && issued(await draftStatus(bearer(event), sw.draft, deps.fetch, deps.kiffBase))) {
-    // The Card is the owner's already: the switch ends by going live, when it can. When it can't (its check reads a
-    // connection that's gone, a place it may not write), Cancel still cancels (28 Nov: an owner could neither finish nor
-    // cancel). The live version stays live, under the Cards as the owner confirmed them; the version is installed once fixed.
-    try {
+    // The Card is the owner's already: the switch ends by going live, when it can. When going live would be refused before
+    // anything changes (its check reads a connection that's gone, a place it may not write), Cancel cancels (28 Nov: an
+    // owner could neither finish nor cancel): the live version stays live, under the Card the owner confirmed, which stays,
+    // and the refusal's words say why. Any failure once going live has begun is answered as itself, never as a cancel.
+    const refused = await refusedBeforeLive(event, me, taf, sw.n, deps);
+    if (!refused) {
       await goLive(event, me, taf, sw.n, deps);
       return { cancelled: false, live: sw.n };
-    } catch (err) {
-      if (!(err instanceof HTTPError && err.status === 409)) throw err;
     }
+    const cancelled = await agentsCall(() => deps.agents.cancelSwitch(me.tenantID, taf.id));
+    const words = (refused.extra as { words?: unknown } | undefined)?.words;
+    return { cancelled, card_kept: true, ...(typeof words === "string" ? { words } : {}) };
   }
   return { cancelled: await agentsCall(() => deps.agents.cancelSwitch(me.tenantID, taf.id)) };
 }
