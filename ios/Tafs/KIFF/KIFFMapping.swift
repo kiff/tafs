@@ -311,7 +311,8 @@ enum KIFFMapping {
             id: heldID(e.id),
             tafID: tafID,
             proposed: ProposedAction(action: e.action, summary: summary, amount: amount(of: e)),
-            reason: visible(reason),
+            // KIFF's ask can run to several lines (a send's recipients, subject and message): its breaks are kept.
+            reason: visibleLines(reason),
             heldAt: e.createdAt,
             expiresAt: e.expiresAt ?? e.createdAt.addingTimeInterval(10 * 60)
         )
@@ -491,6 +492,13 @@ enum KIFFMapping {
             kept.append(FileText.isControl(scalar) ? " " : scalar)
         }
         return String(kept)
+    }
+
+    /// `visible`, keeping the text's line breaks: a held call's ask, which KIFF writes on several lines, is drawn on as
+    /// many. "\r\n" and "\r" are one break; every other control character still becomes a space.
+    static func visibleLines(_ text: String) -> String {
+        text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+            .split(separator: "\n", omittingEmptySubsequences: false).map { visible(String($0)) }.joined(separator: "\n")
     }
 
     /// The amount to show above the answer: a parameter KIFF declares a unit for, in that

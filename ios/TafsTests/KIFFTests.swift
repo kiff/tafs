@@ -254,6 +254,26 @@ final class KIFFTests: XCTestCase {
         XCTAssertEqual(held.proposed.summary, "Refund an order ord_4502", "the title, never the tool's name, on an approval")
     }
 
+    func testAHeldAskOnThreeLinesDrawsThreeLines() async throws {
+        let client = makeClient()
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"""
+        {"exceptions":[{"id":"ce_9","subject":"invoices-agent","action":"send_client_invoice","title":"Send an invoice","entity_id":"tc_1",
+          "status":"held","breaches":[],"reason_text":"Send invoice F-2026-014 to Acme, 1,200.00 EUR\nTo: billing@acme.example\r\nSubject: Invoice\u0007 F-2026-014\u202E",
+          "arguments":{"id":"inv_1"},"created_at":"2026-11-28T10:41:00Z"}]}
+        """#)
+        let calls = try await client.heldCalls()
+        let held = KIFFMapping.held(calls[0], tafID: UUID())
+        let lines = held.reason.components(separatedBy: "\n")
+        XCTAssertEqual(lines, ["Send invoice F-2026-014 to Acme, 1,200.00 EUR", "To: billing@acme.example", "Subject: Invoice  F-2026-014"],
+                       "three lines as KIFF sent them; another control character is a space and a direction character is gone")
+    }
+
+    func testVisibleLinesKeepsBreaksAndNothingElse() {
+        XCTAssertEqual(KIFFMapping.visibleLines("a\nb\r\nc\rd"), "a\nb\nc\nd")
+        XCTAssertEqual(KIFFMapping.visibleLines("one\tline\u{202E}"), "one line")
+        XCTAssertEqual(KIFFMapping.visible("a\nb"), "a b", "everywhere else, a break is still a space")
+    }
+
     func testAnswersHitTheRightEndpoints() async throws {
         let client = makeClient()
         StubProtocol.responses["POST /v1/me/card-exceptions/ce_1/approve-once"] = (200, #"{"id":"ce_1"}"#)
