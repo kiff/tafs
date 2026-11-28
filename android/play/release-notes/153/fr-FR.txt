@@ -1,0 +1,3 @@
+• Pendant qu'un taf travaille, les étapes déjà faites s'affichent sous ce qu'il est en train de faire.
+• Connecter des apps montre les deux façons dont un taf peut utiliser des sites, et l'état de chaque connexion enregistrée. Vous pouvez vous reconnecter à n'importe laquelle.
+• Vous attend affiche une connexion à un site qui aura bientôt besoin de vous, ou qui s'est arrêtée et retient une exécution, avec Plus tard ou Ignorer cette exécution.

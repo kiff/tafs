@@ -1,0 +1,3 @@
+• Mientras un taf trabaja, los pasos que ya ha hecho aparecen debajo de lo que está haciendo.
+• Conectar apps muestra las dos formas en que un taf puede usar sitios web y cómo está cada inicio de sesión guardado. Puedes volver a iniciar sesión en cualquiera.
+• Te necesita muestra un inicio de sesión en un sitio que pronto te necesitará, o que dejó de funcionar y retiene una ejecución, con Más tarde u Omitir esta ejecución.
