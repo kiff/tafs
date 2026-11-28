@@ -1356,7 +1356,7 @@ describe("tafs cloud", () => {
     w.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "list_live" }] } as never];
     const grants = ["live", "new"].map((k) => ({ id: `g_${k}`, status: "connected", vendor: "Qonto", shares_sign_in: [],
       request: { agent: "rae", tools: [{ tool: `t_${k}`, name: k === "live" ? "list_live" : "list_new" }] } }));
-    const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+    const deps = { ...depsOf(w), offerUnused: true, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
       if (url.endsWith("/grants")) return new Response(JSON.stringify({ grants }), { status: 200 });
       if (url.startsWith("https://planque.test/")) return new Response(JSON.stringify({ sites: [], entries: [] }), { status: 200 });
       return depsOf(w).fetch!(url, init);

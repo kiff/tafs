@@ -255,9 +255,9 @@ export type AgentsAPI = Pick<Agents,
 export interface Deps {
   agents: AgentsAPI;
   /**
-   * Offer a connection no version uses for removal (docs/api.md, "A connection no version uses"). Off in production
-   * (lambda.ts) until the rule counts a re-point's waiting Card: until then the setup sends no `unused`, and the check at
-   * the tap answers 409 in_use, so no app, whatever its build, offers or disconnects one. A test about the rule sets it.
+   * Offer a connection no version uses for removal (docs/api.md, "A connection no version uses"). On in production
+   * (lambda.ts). Off, the setup sends no `unused`, and the check at the tap answers 409 in_use, so no app, whatever its
+   * build, offers or disconnects one: the way back if the rule is ever wrong again. A test about the rule sets it.
    */
   offerUnused?: boolean;
   /**
