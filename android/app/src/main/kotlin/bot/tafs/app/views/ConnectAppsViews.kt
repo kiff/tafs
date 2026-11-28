@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -579,7 +580,7 @@ fun ConnectAppsSheet(
         // How a taf uses websites (docs/api.md, "The two ways"): both ways, in tafs cloud's words, above the apps, while not searching.
         if (query.isBlank()) apps?.ways?.forEach { WayCard(it) }
         // Each saved sign-in in the cloud browser, with its health as tafs cloud words it, and Sign in again where it needs the owner.
-        if (query.isBlank()) apps?.savedSignIns?.forEach { SavedSignInRow(it, onSignIn = onSiteSignIn) }
+        if (query.isBlank()) apps?.savedSignIns?.takeIf { it.isNotEmpty() }?.let { SavedSignIns(it, onSignIn = onSiteSignIn) }
         if (yours.isNotEmpty()) {
           bot.tafs.app.design.Eyebrow(Words.Connect.Apps.yours)
           yours.forEach { row(it) }
@@ -616,33 +617,93 @@ fun ConnectAppsSheet(
   }
 }
 
-/** A saved sign-in on one site: the site, the tafs that use it, its health line, and Sign in again where it needs the owner. */
+/**
+ * The saved sign-ins in the cloud browser, as browser batch 2's frame 2c draws them: one panel, a compact row each (docs/api.md,
+ * "Sign-in health").
+ */
 @Composable
-internal fun SavedSignInRow(saved: ConnectApps.SavedSignIn, onSignIn: ((String) -> Unit)?) {
-  Panel(modifier = Modifier.testTag("saved-sign-in-" + saved.grant + "-" + saved.site)) {
-    Text(saved.site, style = scaled(15, FontWeight.SemiBold, Theme.ink))
-    if (saved.usedBy.isNotEmpty()) Text(bot.tafs.app.model.Res.list(saved.usedBy), style = scaled(12, color = Theme.dim))
-    Text(saved.health.words.line, style = scaled(13, FontWeight.Medium, if (saved.health.needsYou) Theme.amberText else Theme.soft))
-    // How tafs knows (Why?), in tafs cloud's words, when it says.
-    saved.health.words.why.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(12, color = Theme.dim)) }
-    // Sign in again whenever tafs cloud offers it (`sign_in`), not only when the health needs the owner: a saved sign-in can be
-    // refreshed without removing the connection. The app works out nothing about when it's worth it.
-    val action = saved.signIn?.title?.takeIf { it.isNotBlank() }
-    if (action != null && onSignIn != null) {
-      Text(action, style = scaled(14, FontWeight.SemiBold, Theme.amber), modifier = Modifier.heightIn(min = 44.dp).tapping { onSignIn(saved.grant) }.padding(top = 8.dp))
+internal fun SavedSignIns(saved: List<ConnectApps.SavedSignIn>, onSignIn: ((String) -> Unit)?) {
+  Panel(modifier = Modifier.testTag("saved-sign-ins")) {
+    saved.forEachIndexed { i, it ->
+      if (i > 0) androidx.compose.material3.HorizontalDivider(color = Theme.line)
+      SavedSignInRow(it, onSignIn)
     }
   }
 }
 
-/** One way a taf uses websites, as tafs cloud words it: its title and line, two facts, and its state on this account. */
+/**
+ * A saved sign-in on one site, one row: the site's initials, the site, the tafs that use it and its health line (amber when it
+ * needs the owner soon, red when it stopped working), and Sign in again at the end when tafs cloud offers it. How tafs knows sits
+ * behind an ⓘ, in tafs cloud's words. The app works out nothing about the health.
+ */
+@Composable
+internal fun SavedSignInRow(saved: ConnectApps.SavedSignIn, onSignIn: ((String) -> Unit)?) {
+  var why by androidx.compose.runtime.saveable.rememberSaveable(saved.grant, saved.site) { androidx.compose.runtime.mutableStateOf(false) }
+  val tone = when (saved.health.state) { "stopped" -> Theme.no; "needs_you_soon" -> Theme.amberText; else -> Theme.soft }
+  Column(Modifier.fillMaxWidth().testTag("saved-sign-in-" + saved.grant + "-" + saved.site).padding(vertical = 6.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+      Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(Theme.raised), contentAlignment = Alignment.Center) {
+        Text(siteInitials(saved.site), style = scaled(13, FontWeight.SemiBold, Theme.soft))
+      }
+      Column(Modifier.weight(1f)) {
+        Text(saved.site, style = scaled(15, FontWeight.SemiBold, Theme.ink), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        // The health, then which tafs use it in tafs cloud's words, on one line. A tafs cloud that sends no words for it gets the
+        // names listed under, as before.
+        val usedBy = saved.usedByWords?.trim()?.takeIf { it.isNotEmpty() }
+        // "used by …" wraps as one piece, never mid-phrase.
+        Text(listOfNotNull(saved.health.words.line, usedBy?.replace(' ', ' ')).joinToString(" · "), style = scaled(13, FontWeight.Medium, tone))
+        if (usedBy == null && saved.usedBy.isNotEmpty()) Text(bot.tafs.app.model.Res.list(saved.usedBy), style = scaled(12, color = Theme.dim))
+      }
+      if (saved.health.words.why.isNotBlank()) {
+        androidx.compose.material3.Icon(
+          androidx.compose.ui.res.painterResource(bot.tafs.app.R.drawable.ic_info), contentDescription = saved.health.words.why, tint = Theme.dim,
+          modifier = Modifier.size(44.dp).tapping { why = !why }.padding(12.dp).testTag("saved-sign-in-why"),
+        )
+      }
+      // Sign in again whenever tafs cloud offers it (`sign_in`), not only when the health needs the owner: a saved sign-in can be
+      // refreshed without removing the connection.
+      val action = saved.signIn?.title?.takeIf { it.isNotBlank() }
+      if (action != null && onSignIn != null) {
+        // In the accent only when the health needs the owner; on a healthy row it's there, but quiet.
+        val needsYou = saved.health.state == "stopped" || saved.health.state == "needs_you_soon"
+        Text(action, style = scaled(14, FontWeight.SemiBold, if (needsYou) Theme.amberText else Theme.soft), modifier = Modifier.heightIn(min = 44.dp).tapping { onSignIn(saved.grant) }.wrapContentHeight())
+      }
+    }
+    if (why) Text(saved.health.words.why, style = scaled(12, color = Theme.dim), modifier = Modifier.padding(start = 48.dp, top = 4.dp))
+  }
+}
+
+/** A site's initials for its tile, from its name's first parts ("supplier-portal.example" is SP): a picture only, never words. */
+internal fun siteInitials(site: String): String {
+  val parts = site.substringBeforeLast('.').split('-', '.', '_').filter { it.isNotBlank() }
+  val letters = if (parts.size >= 2) "${parts[0].first()}${parts[1].first()}" else parts.firstOrNull()?.take(2).orEmpty()
+  return letters.uppercase()
+}
+
+/**
+ * One way a taf uses websites, as tafs cloud words it (frame 1a): its picture, its title and line, two facts, and its state on this
+ * account as a pill.
+ */
 @Composable
 internal fun WayCard(way: ConnectApps.Way) {
   Panel(modifier = Modifier.testTag("way-" + way.way)) {
-    Text(way.words.title, style = scaled(16, FontWeight.SemiBold, Theme.ink))
-    if (way.words.line.isNotBlank()) Text(way.words.line, style = scaled(14, FontWeight.Medium, Theme.soft))
-    way.words.facts.filter { it.isNotBlank() }.forEach { Text("· $it", style = scaled(13, color = Theme.soft)) }
-    way.words.status?.takeIf { it.isNotBlank() }?.let {
-      Text(it, style = scaled(12, FontWeight.Medium, Theme.ok), modifier = Modifier.padding(top = 2.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+      // A picture by the way's code: the cloud, or the browser. A way this build doesn't know has none.
+      val icon = when (way.way) { "cloud" -> bot.tafs.app.R.drawable.ic_cloud; "chrome" -> bot.tafs.app.R.drawable.ic_browser_ext; else -> null }
+      icon?.let {
+        Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(Theme.raised), contentAlignment = Alignment.Center) {
+          androidx.compose.material3.Icon(androidx.compose.ui.res.painterResource(it), contentDescription = null, tint = Theme.ink, modifier = Modifier.size(20.dp))
+        }
+      }
+      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(way.words.title, style = scaled(16, FontWeight.SemiBold, Theme.ink))
+        if (way.words.line.isNotBlank()) Text(way.words.line, style = scaled(14, FontWeight.Medium, Theme.soft))
+        way.words.facts.filter { it.isNotBlank() }.forEach { Text("· $it", style = scaled(13, color = Theme.soft)) }
+        way.words.status?.takeIf { it.isNotBlank() }?.let {
+          Text(it, style = scaled(12, FontWeight.Medium, Theme.ok), modifier = Modifier.padding(top = 4.dp)
+            .clip(RoundedCornerShape(50)).background(Theme.ok.copy(alpha = 0.12f)).padding(horizontal = 10.dp, vertical = 3.dp))
+        }
+      }
     }
   }
 }

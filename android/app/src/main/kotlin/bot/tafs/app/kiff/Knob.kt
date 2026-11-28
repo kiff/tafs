@@ -230,6 +230,8 @@ data class ConnectApps(
     val grant: String,
     val site: String,
     @SerialName("used_by") val usedBy: List<String> = emptyList(),
+    /** The tafs that use it, joined in tafs cloud's words ("used by Month end and Payroll"); none when no taf uses it. */
+    @SerialName("used_by_words") val usedByWords: String? = null,
     val health: SiteHealth,
     @SerialName("sign_in") val signIn: SiteSignIn? = null,
   )

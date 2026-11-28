@@ -116,6 +116,8 @@ class DoorActions(
   val ignoreUnanswered: suspend (String, bot.tafs.app.kiff.Unanswered) -> Boolean = { _, _ -> false },
   /** Null where this person can't connect apps (only those who manage the account's Cards can). */
   val connectApp: (() -> Unit)? = null,
+  /** Add to the setup: the taf's Improve in Coach, with tafs cloud's need in the message box (taf, words). Nothing is sent. */
+  val addToSetup: ((String, String) -> Unit)? = null,
 )
 
 /**
@@ -234,6 +236,7 @@ fun KnocksPanel(taf: Taf, state: AppState, actions: DoorActions) {
       answer = { text -> actions.answerUnanswered(taf.id, writer, text) },
       ignore = { actions.ignoreUnanswered(taf.id, writer) },
       connect = actions.connectApp?.takeIf { state.canManageCards },
+      setup = actions.addToSetup?.takeIf { state.mayAskCoachAbout(taf.id) }?.let { add -> { need -> add(taf.id, need) } },
     )
   }
   if (waiting.isNotEmpty()) {
@@ -277,7 +280,7 @@ internal fun HeldReplyCard(reply: bot.tafs.app.kiff.HeldReply, busy: Boolean, se
  * was typed), and Ignore.
  */
 @Composable
-internal fun UnansweredCard(writer: bot.tafs.app.kiff.Unanswered, busy: Boolean, answer: suspend (String) -> Boolean, ignore: suspend () -> Boolean, connect: (() -> Unit)?) {
+internal fun UnansweredCard(writer: bot.tafs.app.kiff.Unanswered, busy: Boolean, answer: suspend (String) -> Boolean, ignore: suspend () -> Boolean, connect: (() -> Unit)?, setup: ((String) -> Unit)? = null) {
   val words = writer.words ?: return
   val scope = rememberCoroutineScope()
   var answering by rememberSaveable(writer.run) { mutableStateOf(false) }
@@ -287,6 +290,10 @@ internal fun UnansweredCard(writer: bot.tafs.app.kiff.Unanswered, busy: Boolean,
     writer.subject?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, FontWeight.Medium, Theme.soft)) }
     // Only for someone who can connect an app: anyone else would open a list they can't add to.
     if (connect != null) words.connect?.takeIf { it.isNotBlank() }?.let { PrimaryButton(it, connect, Modifier.fillMaxWidth(), enabled = !busy) }
+    // Add to the setup (a folder, a sheet): tafs cloud's need, written in, opens the taf's Improve in Coach's message box for the
+    // owner to read and send. Nothing is sent from here.
+    val need = words.setupText?.takeIf { it.isNotBlank() }
+    if (setup != null && need != null) words.setup?.takeIf { it.isNotBlank() }?.let { PrimaryButton(it, { setup(need) }, Modifier.fillMaxWidth().testTag("unanswered-setup"), enabled = !busy) }
     if (answering) {
       // The owner's words exactly as typed: what Send signs the hash of, and all that goes.
       Box(Modifier.testTag("unanswered-text")) { Field(text, { text = it }, hint = "", minHeight = 80) }

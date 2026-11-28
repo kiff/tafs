@@ -1,0 +1,3 @@
+• Connect apps lists your saved sign-ins together, each with the tafs that use it and how it's holding up.
+• In Needs you, a sign-in that stopped working can show Why?: tap it to see the reason.
+• When a taf needs something from you before it can answer someone, such as a folder or a file, Add to the setup opens Coach with the need written in, for you to send.

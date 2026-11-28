@@ -1,0 +1,3 @@
+• Connecter des apps regroupe vos connexions enregistrées, chacune avec les tafs qui l'utilisent et son état.
+• Dans Vous attend, une connexion qui ne fonctionne plus peut afficher Pourquoi ? : touchez-le pour en voir la raison.
+• Quand un taf a besoin de quelque chose de votre part, comme un dossier ou un fichier, avant de pouvoir répondre à quelqu'un, Ajouter à la configuration ouvre Coach avec ce qui manque déjà écrit : il ne vous reste qu'à l'envoyer.
