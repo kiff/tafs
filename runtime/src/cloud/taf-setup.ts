@@ -40,7 +40,12 @@ export interface GrantView {
    * included), each with its taf: `[]` when none, absent when planque couldn't read them, which counts as shared.
    */
   shares_sign_in?: Array<{ grant: string; agent?: string; taf?: string }>;
+  /** The owner's approval of the connection, as planque keeps it: when it was approved (RFC 3339). */
+  approval?: { approved_at?: string };
 }
+
+/** How long after its approval a connection is never offered as unused: the Card that uses it may still be on its way. */
+export const JUST_APPROVED_MS = 3600_000;
 
 /** One line on who holds a connection's sign-in, for the apps to draw as it comes; none when planque doesn't say. */
 export function custodyWords(custody: GrantView["custody"], lang: Lang = "en"): string | undefined {
@@ -228,11 +233,17 @@ export function setupView(input: { agent: string; grants: GrantView[]; knob: Kno
  * none is: it fails closed.
  * It only decides what the owner is offered to remove; nothing is removed here.
  */
-export function unusedGrants(grants: ReadonlyArray<GrantView>, agent: string, used: ReadonlySet<string> | undefined, waiting: ReadonlySet<string> = new Set()): Set<string> {
+export function unusedGrants(grants: ReadonlyArray<GrantView>, agent: string, used: ReadonlySet<string> | undefined, waiting: ReadonlySet<string> = new Set(), now?: Date): Set<string> {
   const out = new Set<string>();
   if (!used) return out;
   for (const g of grants) {
     if (g.request.agent !== agent || g.status !== "connected" || waiting.has(g.id)) continue;
+    // Approved within the hour (a re-point's new connection, its Card not drafted or confirmed yet): never offered. An
+    // approval time that doesn't read counts as just now.
+    if (now && g.approval) {
+      const at = Date.parse(g.approval.approved_at ?? "");
+      if (Number.isNaN(at) || now.getTime() - at < JUST_APPROVED_MS) continue;
+    }
     // A sign-in another live grant shares, any taf's, counts as used: planque keeps the sign-in for that grant, so
     // disconnecting this one wouldn't free it. Unknown (planque couldn't say) counts as shared.
     if (!Array.isArray(g.shares_sign_in) || g.shares_sign_in.length > 0) continue;
