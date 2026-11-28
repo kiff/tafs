@@ -32,6 +32,15 @@ final class AppModel: ObservableObject {
     /// The steps tafs handed the person, oldest first, as tafs cloud lists them on Home (docs/api.md
     /// › Your step), less those this phone just answered.
     @Published private(set) var yourSteps: [TafsCloud.YourStep] = []
+    /// The saved sign-ins that need the person, soon or stopped, as Home lists them (docs/api.md, "Needs you, and the run
+    /// that waits"), less those put off or skipped here while tafs cloud answers.
+    @Published var signInNeeds: [SignInNeed] = []
+    /// planque's live sign-in view, open now (Sign in again); nil when none is.
+    @Published var siteSignInView: SiteSignInView?
+    /// What went wrong on a sign-in item or row, by its id, in words: a view planque didn't give, a Later or a Skip refused.
+    @Published var signInProblem: [String: String] = [:]
+    /// A connection tafs cloud offered as unused and found in use at the tap, by grant: tafs cloud's words for why.
+    @Published var unusedRefused: [String: String] = [:]
     /// Coach's chats waiting on the owner, as Home lists them (docs/api.md › Coach waiting).
     @Published private(set) var coachWaitingListed: [TafsCloud.CoachWaiting] = []
     /// Coach's waiting chats as Needs you draws them: Home's, less the chat open in Coach now (the
@@ -790,6 +799,7 @@ final class AppModel: ObservableObject {
             cardUnitExceptions = []; dismissingCardUnits = []; setupContextTafID = nil; homeNeedsYou = nil; homeHeadline = nil
             homeLabels = []; homeLabelsAll = nil; listLabel = nil
             yourSteps = []; answeredSteps = []; answeringSteps = []; requestedStep = nil; answeredStillCounted = 0; coachWaitingListed = []
+            signInNeeds = []; siteSignInView = nil; signInProblem = [:]; unusedRefused = [:]
             coachWaitingClear = nil; settingAside = []; setAsideChats = []
             haltErrors = [:]
             alertsOffered = false
@@ -2939,6 +2949,7 @@ final class AppModel: ObservableObject {
         coachWaitingListed = (home.coachWaiting ?? []).filter { $0.usable }
         coachWaitingClear = home.coachWaitingClear.flatMap { $0.usable ? $0 : nil }
         homeNeedsYou = home.needsYou
+        signInNeeds = home.signIns?.items ?? []
         homeHeadline = home.headlineWords
         homeLabels = home.labels?.items ?? []
         homeLabelsAll = home.labelsWords?.all
@@ -3361,7 +3372,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var clearNote: String?
 
     /// The search Connect apps last listed, for its next page.
-    private var connectAppsQuery = ""
+    private(set) var connectAppsQuery = ""
     /// Only the newest search may replace its page, even if an older request ignores cancellation.
     private var connectAppsRequest: UUID?
 
@@ -3420,6 +3431,9 @@ final class AppModel: ObservableObject {
             merged.byKey = shown.byKey || page.byKey
             // The removed tafs stay as the first page read them, with its proof: a further page only adds apps.
             merged.removedTafs = shown.removedTafs
+            // The ways and the saved sign-ins are the account's, read with the first page: a further page only adds apps.
+            merged.ways = shown.ways
+            merged.savedSignIns = shown.savedSignIns
             connectApps = merged
         } catch {
             guard gen == accountGeneration, request == connectAppsRequest else { return }

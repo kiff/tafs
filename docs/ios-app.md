@@ -1495,6 +1495,30 @@ Back restores the existing taf and tab. `WalletLayout` measures full Card
 faces before stacking them. The API contracts and recent-run history bound
 are in [api.md](api.md).
 
+## How a taf uses websites (browser batch 2)
+
+The iPhone draws browser batch 2 to frames 2a, 2b and 2c from tafs cloud's words only, as the Mac and Android do
+([api.md](api.md), "How a taf uses websites: the two ways, and sign-in health"). `KIFF/BrowserWays.swift` holds the reads
+and what's left out; `Views/BrowserWaysViews.swift` the screens; `App/AppModel+Browser.swift` the acts.
+
+- **Connect apps:** the two ways (`ways`), each with its line, two facts and its status as a pill, then each saved sign-in
+  (`saved_sign_ins`): the site's tile, its health line with `used_by_words` on the same line in the health's tone, Why?
+  behind ⓘ, and Sign in again, in the accent when the sign-in needs the owner.
+- **Needs you:** Home's `sign_ins`, each a card with tafs cloud's eyebrow, title and line, Sign in again, then Later (soon)
+  or Skip this run (stopped) beside Why?. Why? is drawn only with `why_title`; a `why` without it shows under the buttons.
+  Later and Skip take the item off at once and bring it back, with tafs cloud's words, if refused.
+- **A taf's setup:** `browsing` under the connections (the way, Coach's reason, and the other way's button, which opens
+  Coach on the taf with tafs cloud's `ask` written in, for someone who manages the taf and may use Coach). Inside a
+  connection's sheet: its way, each site's health, Sign in again, and, for one no version uses, tafs cloud's line and its
+  Disconnect, which asks in tafs cloud's words and calls `disconnect-check` first; an `in_use` answer disconnects nothing
+  and says why.
+- **Sign in again** asks planque for its live view (`POST …/grants/{id}/sign-in`, `{}`, signed by the device key), fresh
+  each time, and opens it in `SiteSignInSheet` only when it's on planque's own https origin. The web view keeps nothing
+  (`.nonPersistent()`), follows nothing off planque's origin (redirects included), opens no window and downloads nothing;
+  the app adds no script and no message handler. Closing it reads Home and Connect apps again.
+- Every list is read item by item: one item that doesn't read is left out, never the rest, and a way this app doesn't know
+  is never guessed. A tafs cloud without these fields draws as before.
+
 ## The app map's walk
 
 `RouteWalkUITests` opens every route of the app map (`app/routes.json`) in the sample on an

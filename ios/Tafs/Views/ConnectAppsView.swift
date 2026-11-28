@@ -36,6 +36,9 @@ struct ConnectAppsView: View {
                         ForEach(parts.yours) { app in row(app) }
                     } header: { Text(Words.Connect.Apps.yours) }
                 }
+                // The two ways a taf can use websites, and each saved sign-in with its health (docs/api.md, "How a taf uses
+                // websites"): only what tafs cloud sends, in its words.
+                BrowserWaysSections(apps: apps)
                 if !parts.discover.isEmpty {
                     Section {
                         // Connecting needs a taf: said over the apps to connect, never over Yours.

@@ -1,0 +1,419 @@
+import SwiftUI
+import WebKit
+
+// Browser batch 2 on the iPhone (docs/api.md, "How a taf uses websites: the two ways, and sign-in health"), drawn to frames
+// 2a, 2b and 2c as the Mac and Android draw them. Every line is tafs cloud's or planque's; the app works out nothing: not
+// which way, not "soon", not when a run waits.
+
+/// The colour a health line is drawn in: amber when it needs the owner soon, red when it stopped, quiet otherwise.
+private func healthColor(_ tone: BrowserWays.Health.Tone) -> Color {
+    switch tone {
+    case .soon: return Theme.amberText
+    case .stopped: return Theme.no
+    case .plain: return Theme.soft
+    }
+}
+
+// MARK: Needs you
+
+/// A saved sign-in that needs the owner, on Needs you: tafs cloud's eyebrow above its title and line, Sign in again, then
+/// Later (soon) or Skip this run (stopped) beside Why?, which shows how it's known. Why? is drawn only with tafs cloud's
+/// label for it; a `why` sent without one shows under the buttons, as before.
+struct SignInNeedCard: View {
+    @EnvironmentObject private var model: AppModel
+    let need: SignInNeed
+    @State private var whyOpen = false
+
+    var body: some View {
+        let tone = need.stopped ? Theme.no : Theme.amber
+        Panel(stroke: tone.opacity(0.45)) {
+            if let eyebrow = need.words.eyebrow { Eyebrow(text: eyebrow, color: need.stopped ? Theme.no : Theme.amberText) }
+            Text(need.words.title).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(need.words.line).scaledFont(14).foregroundColor(Theme.soft)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(need.words.signIn) { Task { await model.openSiteSignIn(grant: need.grant, key: need.id) } }
+                .buttonStyle(PrimaryButtonStyle())
+                .accessibilityIdentifier("needs-you.sign-in." + need.id)
+            HStack(spacing: 10) {
+                Button(need.words.other) { Task { await model.putOff(need) } }
+                    .buttonStyle(OutlineButtonStyle())
+                    .accessibilityIdentifier(need.stopped ? "needs-you.sign-in.skip" : "needs-you.sign-in.later")
+                if need.words.why != nil, let whyTitle = need.words.whyTitle {
+                    Button(whyTitle) { whyOpen.toggle() }
+                        .buttonStyle(OutlineButtonStyle())
+                        .accessibilityIdentifier("needs-you.sign-in.why")
+                }
+            }
+            // How it's known, in tafs cloud's words: one page read with the saved sign-in, never a click.
+            if let why = need.words.why, need.words.whyTitle == nil || whyOpen {
+                Text(why).scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("needs-you.sign-in.why-words")
+            }
+            if let problem = model.signInProblem[need.id] {
+                Text(problem).scaledFont(13).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("needs-you.sign-in-need")
+    }
+}
+
+// MARK: Connect apps
+
+/// The two ways, at the account level (frame 2a): each with its title, line, two facts and, when tafs cloud has one, its
+/// state on this account as a pill.
+struct BrowserWayRow: View {
+    let way: BrowserWays.Way
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: way.way == "cloud" ? "cloud" : "globe")
+                .scaledFont(17, weight: .semibold).foregroundColor(Theme.blue)
+                .frame(width: 34, height: 34)
+                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Theme.blue.opacity(0.1)))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(way.words.title).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+                    if let status = way.words.status {
+                        Text(status).scaledFont(11, weight: .semibold).foregroundColor(Theme.soft)
+                            .padding(.horizontal, 8).padding(.vertical, 2)
+                            .background(Capsule().fill(Theme.soft.opacity(0.12)))
+                    }
+                }
+                Text(way.words.line).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                ForEach(Array(way.words.facts.enumerated()), id: \.offset) { _, fact in
+                    Text("· " + fact).scaledFont(12).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("connect.way." + way.way)
+    }
+}
+
+/// One saved sign-in (frame 2c): the site's tile and name, its health line with the tafs that use it on the same line, in
+/// the health's tone, Why? behind ⓘ when tafs cloud says why, and Sign in again whenever it's offered, in the accent when the
+/// sign-in needs the owner.
+struct SavedSignInRow: View {
+    @EnvironmentObject private var model: AppModel
+    let sign: BrowserWays.SavedSignIn
+    @State private var whyOpen = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .center, spacing: 10) {
+                Text(sign.initials).scaledFont(11, weight: .bold).foregroundColor(Theme.soft)
+                    .frame(width: 28, height: 28)
+                    .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.soft.opacity(0.1)))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(sign.site).scaledFont(14, weight: .medium).foregroundColor(Theme.ink)
+                    if let line = statusLine {
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            Text(line).scaledFont(12.5).foregroundColor(sign.health.map { healthColor($0.tone) } ?? Theme.soft)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("connect.site.health")
+                            if let why = sign.health?.words.why {
+                                Button { whyOpen.toggle() } label: { Image(systemName: "info.circle") }
+                                    .buttonStyle(.borderless).foregroundColor(Theme.dim)
+                                    .accessibilityLabel(Text(why))
+                                    .accessibilityIdentifier("connect.site.why")
+                            }
+                        }
+                    }
+                }
+                Spacer(minLength: 8)
+                if let title = sign.signIn {
+                    if sign.health?.asksToSignIn == true {
+                        Button(title) { Task { await model.openSiteSignIn(grant: sign.grant, key: sign.id) } }
+                            .buttonStyle(.borderedProminent).tint(Theme.amber).controlSize(.small)
+                            .accessibilityIdentifier("connect.site.sign-in")
+                    } else {
+                        Button(title) { Task { await model.openSiteSignIn(grant: sign.grant, key: sign.id) } }
+                            .buttonStyle(.bordered).controlSize(.small)
+                            .accessibilityIdentifier("connect.site.sign-in")
+                    }
+                }
+            }
+            if whyOpen, let why = sign.health?.words.why {
+                Text(why).scaledFont(12.5).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, 38)
+            }
+            if let problem = model.signInProblem[sign.id] {
+                Text(problem).scaledFont(12.5).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, 38)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("connect.saved-sign-in")
+    }
+
+    /// The health line, then who uses it ("Signed in · checked today 07:00 · used by Month end"), as one line; who uses it
+    /// alone when there's no health. tafs cloud's words only: with neither, nothing.
+    private var statusLine: String? {
+        switch (sign.health?.words.line, sign.usedByWords) {
+        case let (line?, used?): return line + " · " + used
+        case let (line?, nil): return line
+        case let (nil, used?): return used
+        default: return nil
+        }
+    }
+}
+
+/// The ways and the saved sign-ins, as Connect apps lists them (frames 2a and 2c): nothing when tafs cloud sends neither.
+struct BrowserWaysSections: View {
+    let apps: TafsCloud.ConnectApps
+
+    var body: some View {
+        if !apps.ways.isEmpty {
+            Section {
+                ForEach(apps.ways) { way in BrowserWayRow(way: way) }
+            }
+        }
+        if !apps.savedSignIns.isEmpty {
+            Section {
+                ForEach(apps.savedSignIns) { sign in SavedSignInRow(sign: sign) }
+            }
+        }
+    }
+}
+
+// MARK: A taf's setup
+
+/// How the taf uses websites (frame 2b): its way and the way's line, Coach's reason, and the other way's button, which opens
+/// Coach on the taf with tafs cloud's ask written in, for someone who manages the taf and may use Coach.
+struct BrowsingPanel: View {
+    @EnvironmentObject private var model: AppModel
+    let tafID: UUID
+    let browsing: BrowserWays.Browsing
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Image(systemName: browsing.way == "cloud" ? "cloud" : "globe").foregroundColor(Theme.blue).accessibilityHidden(true)
+                Text(browsing.wayWords.title).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+            }
+            Text(browsing.wayWords.line).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+            if let why = browsing.why {
+                Text(why).scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("taf.browsing.why")
+            }
+            if let change = browsing.switchTo, model.manages(tafID), model.mayUseCoach {
+                Button(change.button) { model.askCoachToSwitchWay(tafID, ask: change.ask) }
+                    .buttonStyle(OutlineButtonStyle())
+                    .accessibilityIdentifier("taf.browsing.switch")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("taf.browsing")
+    }
+}
+
+/// A browser connection on a taf's setup, inside its sheet: its way, each site's sign-in health, and Sign in again when
+/// tafs cloud offers it, for someone who manages the taf.
+struct ConnectionBrowsingSection: View {
+    @EnvironmentObject private var model: AppModel
+    let tafID: UUID
+    let app: TafsCloud.ConnectedApp
+
+    var body: some View {
+        if app.wayWords != nil || !app.siteHealth.isEmpty || app.siteSignIn != nil {
+            Section {
+                if let way = app.wayWords {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(way.title).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+                        Text(way.line).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                ForEach(app.siteHealth) { site in SiteHealthRow(site: site) }
+                if let signIn = app.siteSignIn, model.manages(tafID) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if let words = signIn.words {
+                            Text(words).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                        }
+                        Button(signIn.title) { Task { await model.openSiteSignIn(grant: app.id, key: "setup." + app.id) } }
+                            .accessibilityIdentifier("taf.site.sign-in")
+                        if let problem = model.signInProblem["setup." + app.id] {
+                            Text(problem).scaledFont(13).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// One site of a `cloud` connection on a taf's setup, with its health line in its tone, and Why? behind ⓘ.
+struct SiteHealthRow: View {
+    let site: BrowserWays.SetupSite
+    @State private var whyOpen = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 10) {
+                Text(BrowserWays.initials(site.site)).scaledFont(11, weight: .bold).foregroundColor(Theme.soft)
+                    .frame(width: 28, height: 28)
+                    .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Theme.soft.opacity(0.1)))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(site.site).scaledFont(14, weight: .medium).foregroundColor(Theme.ink)
+                    if let health = site.health {
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            Text(health.words.line).scaledFont(12.5).foregroundColor(healthColor(health.tone))
+                            if let why = health.words.why {
+                                Button { whyOpen.toggle() } label: { Image(systemName: "info.circle") }
+                                    .buttonStyle(.borderless).foregroundColor(Theme.dim)
+                                    .accessibilityLabel(Text(why))
+                            }
+                        }
+                    }
+                }
+            }
+            if whyOpen, let why = site.health?.words.why {
+                Text(why).scaledFont(12.5).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true).padding(.leading, 38)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("taf.site." + site.site)
+    }
+}
+
+// MARK: Sign in again
+
+/// planque's live sign-in view for a cloud browser connection (Sign in again), as the Mac's `SiteSignInSheet` and Android's
+/// `SiteSignInScreen`. The owner signs in to the site themselves; tafs keeps only what the site keeps, sealed at planque.
+/// What holds here:
+/// - it opens only a view on planque's own https origin (`SiteSignInView.opens`), asked for fresh each time;
+/// - its web data lives in memory only (`.nonPersistent()`), so nothing reaches disk and nothing is left once it closes;
+/// - it follows nothing off planque's origin, redirects included, opens no window, and downloads nothing;
+/// - nothing of the app reaches the page: no message handler and no script of the app's own;
+/// - over it are planque's words and Close, and nothing else. Closing leaves the view to lapse at planque.
+struct SiteSignInSheet: View {
+    let view: SiteSignInView
+    let planque: URL
+    let close: () -> Void
+
+    var body: some View {
+        NavStack {
+            VStack(spacing: 0) {
+                if let words = view.words {
+                    Text(words).scaledFont(13).foregroundColor(Theme.soft)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 16).padding(.vertical, 8)
+                    Rectangle().fill(Theme.line).frame(height: 1)
+                }
+                if view.opens(on: planque) {
+                    PlanqueWebView(url: view.view, origin: planque)
+                } else {
+                    // Never opened: a view that isn't on planque's own origin.
+                    Spacer()
+                }
+            }
+            .screenBackground()
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(Words.Common.close, action: close).accessibilityIdentifier("site-sign-in.close")
+                }
+            }
+        }
+        .interactiveDismissDisabled()
+    }
+}
+
+/// The web view under `SiteSignInSheet`: planque's origin only, nothing kept, no window and no download.
+struct PlanqueWebView: UIViewRepresentable {
+    let url: URL
+    let origin: URL
+
+    func makeCoordinator() -> Coordinator { Coordinator(origin: origin) }
+
+    func makeUIView(context: Context) -> WKWebView {
+        let config = WKWebViewConfiguration()
+        // Web data in memory only, no message handler and no script of the app's own.
+        config.websiteDataStore = .nonPersistent()
+        config.userContentController = WKUserContentController()
+        config.preferences.javaScriptCanOpenWindowsAutomatically = false
+        let web = WKWebView(frame: .zero, configuration: config)
+        web.navigationDelegate = context.coordinator
+        web.uiDelegate = context.coordinator
+        web.allowsLinkPreview = false
+        web.load(URLRequest(url: url))
+        return web
+    }
+
+    func updateUIView(_ web: WKWebView, context: Context) {}
+
+    static func dismantleUIView(_ web: WKWebView, coordinator: Coordinator) {
+        web.stopLoading()
+        web.navigationDelegate = nil
+        web.uiDelegate = nil
+    }
+
+    /// What the sign-in view may do: stay on planque's origin, open no window, download nothing. Its handlers match WebKit's
+    /// own signatures exactly, so WebKit calls them: one that only nearly matched would be skipped, and the view would go
+    /// anywhere.
+    @MainActor final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+        let origin: URL
+        init(origin: URL) { self.origin = origin }
+
+        /// Whether a navigation may go: on planque's own https origin, and never a download. `about:blank` frames the page
+        /// itself makes stay inside the view; anything else must be planque's.
+        func allows(_ url: URL?, download: Bool = false) -> Bool {
+            guard !download, let url else { return false }
+            if url.absoluteString == "about:blank" { return true }
+            return SiteSignInView.sameHTTPSOrigin(url, origin)
+        }
+
+        func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                     decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
+            decisionHandler(allows(navigationAction.request.url, download: navigationAction.shouldPerformDownload) ? .allow : .cancel)
+        }
+
+        /// A response the view can't show is a download: refused, as is one that isn't planque's.
+        func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
+                     decisionHandler: @escaping @MainActor @Sendable (WKNavigationResponsePolicy) -> Void) {
+            decisionHandler(navigationResponse.canShowMIMEType && allows(navigationResponse.response.url) ? .allow : .cancel)
+        }
+
+        /// A redirect off planque's origin stops where it is.
+        func webView(_ webView: WKWebView, didReceiveServerRedirectForProvisionalNavigation navigation: WKNavigation!) {
+            if !allows(webView.url) { webView.stopLoading() }
+        }
+
+        /// No pop-ups: a page that asks for a new window gets none.
+        func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+                     for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+            nil
+        }
+    }
+}
+
+/// Shows planque's live sign-in view while one is open (`AppModel.siteSignInView`). Put at the root and on each screen that
+/// is itself a sheet (a taf's connection, Connect apps opened from a taf), so it shows over whichever is on top.
+struct SiteSignInPresenter: ViewModifier {
+    @EnvironmentObject private var model: AppModel
+
+    func body(content: Content) -> some View {
+        content.sheet(item: Binding(get: { model.siteSignInView.map(ShownView.init) },
+                                    set: { if $0 == nil, model.siteSignInView != nil { Task { await model.closeSiteSignIn() } } })) { shown in
+            SiteSignInSheet(view: shown.view, planque: model.planque.baseURL) {
+                Task { await model.closeSiteSignIn() }
+            }
+        }
+    }
+
+    private struct ShownView: Identifiable {
+        let view: SiteSignInView
+        var id: String { view.view.absoluteString }
+    }
+}
+
+extension View {
+    /// planque's live sign-in view, over this screen, while one is open.
+    func siteSignInPresenter() -> some View { modifier(SiteSignInPresenter()) }
+}

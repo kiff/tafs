@@ -1,0 +1,155 @@
+import XCTest
+@testable import Tafs
+
+/// Browser batch 2's reads (docs/api.md, "How a taf uses websites: the two ways, and sign-in health"): what tafs cloud sends
+/// is drawn in its words, and anything it doesn't send whole is left out, never worded here. The same left-outs as the Mac
+/// and Android.
+final class BrowserWaysTests: XCTestCase {
+    private func decode<T: Decodable>(_ type: T.Type, _ json: String) throws -> T {
+        try JSONDecoder().decode(type, from: Data(json.utf8))
+    }
+
+    /// Connect apps' ways and saved sign-ins: each read on its own, a way this app doesn't know left out, and health that
+    /// doesn't read is none while the site stays listed.
+    func testConnectAppsReadsTheWaysAndTheSavedSignInsOneByOne() throws {
+        let page = try decode(TafsCloud.ConnectApps.self, #"""
+        {"apps":[],
+         "ways":[{"way":"cloud","words":{"title":"Cloud browser","line":"Works while your computer is off.","facts":["A fresh browser for each run.","You sign in once, in a live view."],"status":"2 sign-ins saved"}},
+                 {"way":"chrome","words":{"title":"Your Chrome","line":"Works in your Chrome."}},
+                 {"way":"tablet","words":{"title":"A tablet","line":"Not a way this app knows."}},
+                 {"way":"cloud","words":{"line":"No title."}}],
+         "saved_sign_ins":[{"grant":"grt_1","site":"supplier-portal.example","used_by":["Month end"],"used_by_words":"used by Month end","health":{"state":"needs_you_soon","words":{"line":"Needs you by Tue 2 Dec","why":"The site set your saved sign-in to end on 2 Dec."}},"sign_in":{"title":"Sign in again"}},
+                           {"grant":"grt_1","site":"books.example","health":{"state":"mystery","words":{"line":"Not checked"}}},
+                           {"grant":"grt_2","site":"shop.example","health":{"state":"stopped"}},
+                           {"site":"no-grant.example"}]}
+        """#)
+        XCTAssertEqual(page.ways.map(\.way), ["cloud", "chrome"])
+        XCTAssertEqual(page.ways[0].words.facts.count, 2)
+        XCTAssertEqual(page.ways[0].words.status, "2 sign-ins saved")
+        XCTAssertNil(page.ways[1].words.status)
+
+        XCTAssertEqual(page.savedSignIns.map(\.site), ["supplier-portal.example", "books.example", "shop.example"])
+        let soon = page.savedSignIns[0]
+        XCTAssertEqual(soon.usedByWords, "used by Month end")
+        XCTAssertEqual(soon.signIn, "Sign in again")
+        XCTAssertEqual(soon.health?.tone, .soon)
+        XCTAssertEqual(soon.health?.asksToSignIn, true)
+        XCTAssertEqual(soon.initials, "SP")
+        // A state this app doesn't know reads as unknown, which warns of nothing.
+        XCTAssertEqual(page.savedSignIns[1].health?.state, "unknown")
+        XCTAssertEqual(page.savedSignIns[1].health?.tone, .plain)
+        XCTAssertEqual(page.savedSignIns[1].initials, "BO")
+        // Health with no words is none: the site stays, with nothing said about its sign-in.
+        XCTAssertNil(page.savedSignIns[2].health)
+        XCTAssertNil(page.savedSignIns[2].signIn)
+    }
+
+    /// A tafs cloud from before browser batch 2 sends none of it: Connect apps reads as before.
+    func testConnectAppsWithoutTheWaysReadsAsBefore() throws {
+        let page = try decode(TafsCloud.ConnectApps.self, #"{"apps":[]}"#)
+        XCTAssertTrue(page.ways.isEmpty)
+        XCTAssertTrue(page.savedSignIns.isEmpty)
+    }
+
+    /// Needs you's sign-in items: Later for soon, Skip this run for stopped; an item without every word it needs, without its
+    /// taf, or of a kind this app doesn't draw is left out, never the list. Why?'s label comes only with a why.
+    func testHomeReadsEachSignInItemOnItsOwn() throws {
+        let home = try decode(SignInNeeds.self, #"""
+        [{"kind":"sign_in_soon","grant":"grt_1","site":"portal.example","needs_you_by":"2026-12-02T09:00:00Z","taf":{"id":"taf_1","name":"Month end"},
+          "words":{"eyebrow":"Sign-in · needs you soon","title":"Your sign-in at portal.example","line":"Needs you by Tue 2 Dec","sign_in":"Sign in again","later":"Later","why":"At 07:00, tafs opened one page.","why_title":"Why?"}},
+         {"kind":"sign_in_stopped","grant":"grt_2","site":"shop.example","taf":{"id":"taf_2","name":"Payroll"},
+          "words":{"title":"Your sign-in at shop.example","line":"Payroll's 06:00 run waits for you.","sign_in":"Sign in again","skip":"Skip this run","why_title":"Why?"}},
+         {"kind":"sign_in_stopped","grant":"grt_3","site":"a.example","taf":{"id":"taf_3","name":"No skip"},
+          "words":{"title":"t","line":"l","sign_in":"Sign in again","later":"Later"}},
+         {"kind":"sign_in_soon","grant":"grt_4","site":"b.example","taf":{"id":"","name":"No taf"},
+          "words":{"title":"t","line":"l","sign_in":"Sign in again","later":"Later"}},
+         {"kind":"urgent","grant":"grt_5","site":"c.example","taf":{"id":"taf_5","name":"n"},"words":{"title":"t","line":"l","sign_in":"s","later":"l"}}]
+        """#)
+        XCTAssertEqual(home.items.map(\.grant), ["grt_1", "grt_2"])
+        let soon = home.items[0]
+        XCTAssertFalse(soon.stopped)
+        XCTAssertEqual(soon.words.eyebrow, "Sign-in · needs you soon")
+        XCTAssertEqual(soon.words.other, "Later")
+        XCTAssertEqual(soon.words.whyTitle, "Why?")
+        let stopped = home.items[1]
+        XCTAssertTrue(stopped.stopped)
+        XCTAssertEqual(stopped.words.other, "Skip this run")
+        // An older tafs cloud sends no eyebrow; a why_title with no why is dropped.
+        XCTAssertNil(stopped.words.eyebrow)
+        XCTAssertNil(stopped.words.why)
+        XCTAssertNil(stopped.words.whyTitle)
+        // Two tafs held on one site are two items, each with its own id.
+        XCTAssertNotEqual(soon.id, stopped.id)
+    }
+
+    /// A list that isn't a list is none, never Home with it.
+    func testSignInItemsThatDontReadAreNone() throws {
+        XCTAssertTrue(try decode(SignInNeeds.self, #"{"not":"a list"}"#).items.isEmpty)
+    }
+
+    /// The taf's setup: its browsing (way, Coach's reason, the other way's button), each connection's way and sites, the
+    /// offer to disconnect one no version uses, and Sign in again. Each is all or nothing.
+    func testTheSetupReadsBrowsingAndEachConnectionsSites() throws {
+        let setup = try decode(TafsCloud.SetupView.self, #"""
+        {"connections":[
+          {"id":"grt_1","name":"Browser","status":"connected","status_words":"Connected","reconnect":false,"action_count":1,"action_words":"1 action",
+           "actions":[],"steps":[],"workflow_steps":[],"running":false,
+           "stats":{"calls":0,"done":0,"held":0,"words":"No calls yet","complete":true,"activity_query":""},
+           "way":"cloud","way_words":{"title":"Cloud browser","line":"Works while your computer is off."},
+           "sites":[{"site":"portal.example","health":{"state":"stopped","words":{"line":"Stopped working at 07:55","why":"The site asked to sign in again."}}},{"health":{"state":"signed_in","words":{"line":"x"}}}],
+           "unused":{"words":"No version of Month end uses this connection.","remove":"Disconnect","confirm":{"title":"Disconnect it?","body":"Its sign-in ends here."}},
+           "site_sign_in":{"title":"Sign in again","words":"Sign in to the site yourself."}},
+          {"id":"grt_2","name":"Old","status":"connected","status_words":"Connected","reconnect":false,"action_count":0,"action_words":"",
+           "actions":[],"steps":[],"workflow_steps":[],"running":false,
+           "stats":{"calls":0,"done":0,"held":0,"words":"","complete":true,"activity_query":""},
+           "way":"tablet","way_words":{"title":"t","line":"l"},
+           "unused":{"words":"No version uses it.","remove":"Disconnect"}}],
+         "workflow":{"title":"Workflow","summary":"","steps":[],"running_step":null},
+         "memory":{"count":0,"title":"Memory","latest":null},
+         "versions":{"title":"Versions","summary":"","live":1,"earlier":0},
+         "connections_error":null,
+         "browsing":{"sites":["portal.example"],"way":"cloud","way_words":{"title":"Cloud browser","line":"Works while your computer is off."},
+           "reason":"schedule","why":"Coach chose the cloud browser because Month end runs at 07:00, when you may be away.",
+           "chosen_by":"coach","switch":{"words":{"button":"Use your Chrome instead"},"ask":"Change Month end to use my Chrome for portal.example."}}}
+        """#)
+        let browser = setup.connections[0]
+        XCTAssertEqual(browser.wayWords?.title, "Cloud browser")
+        XCTAssertEqual(browser.siteHealth.map(\.site), ["portal.example"])
+        XCTAssertEqual(browser.siteHealth[0].health?.tone, .stopped)
+        XCTAssertEqual(browser.unusedOffer?.remove, "Disconnect")
+        XCTAssertEqual(browser.unusedOffer?.confirmTitle, "Disconnect it?")
+        XCTAssertEqual(browser.unusedOffer?.confirmBody, "Its sign-in ends here.")
+        XCTAssertEqual(browser.siteSignIn?.title, "Sign in again")
+        // A way this app doesn't know shows no way, and an unused offer without its confirmation is none: the row reads as before.
+        let old = setup.connections[1]
+        XCTAssertNil(old.wayWords)
+        XCTAssertNil(old.unusedOffer)
+        XCTAssertNil(old.siteSignIn)
+
+        let browsing = try XCTUnwrap(setup.browsing?.value)
+        XCTAssertEqual(browsing.way, "cloud")
+        XCTAssertEqual(browsing.why, "Coach chose the cloud browser because Month end runs at 07:00, when you may be away.")
+        XCTAssertEqual(browsing.switchTo?.button, "Use your Chrome instead")
+        XCTAssertEqual(browsing.switchTo?.ask, "Change Month end to use my Chrome for portal.example.")
+    }
+
+    /// planque's live sign-in view opens only on planque's own https origin: the same scheme, host and port, never a suffix.
+    func testTheSignInViewOpensOnlyOnPlanquesOrigin() throws {
+        let planque = URL(string: "https://planque.kiff.dev")!
+        let view = try decode(SiteSignInView.self, #"{"view":"https://planque.kiff.dev/browser/view/tok_1","expires":"2026-11-28T21:00:00Z","words":"Sign in to portal.example yourself."}"#)
+        XCTAssertTrue(view.opens(on: planque))
+        XCTAssertEqual(view.words, "Sign in to portal.example yourself.")
+        for elsewhere in ["http://planque.kiff.dev/browser/view/t", "https://planque.kiff.dev.evil.example/v", "https://evil.example/planque.kiff.dev",
+                          "https://planque.kiff.dev:8443/v", "https://other.kiff.dev/v"] {
+            let other = try decode(SiteSignInView.self, #"{"view":"\#(elsewhere)"}"#)
+            XCTAssertFalse(other.opens(on: planque), elsewhere)
+        }
+        XCTAssertTrue(SiteSignInView.sameHTTPSOrigin(URL(string: "https://planque.kiff.dev:443/x")!, planque))
+    }
+
+    /// The characters that set a text's direction are taken out of tafs cloud's words, and blank words are none.
+    func testDirectionMarksAreTakenOutAndBlankIsNone() {
+        XCTAssertEqual(BrowserWays.shown("used by \u{202E}dne htnoM"), "used by dne htnoM")
+        XCTAssertNil(BrowserWays.shown(" \u{2066}\u{2069} "))
+    }
+}

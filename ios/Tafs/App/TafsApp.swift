@@ -266,6 +266,8 @@ struct RootView: View {
             }
         }
         // A tapped request for tasks: Usage, where it's answered, on its own screen (kiff/tafs#215).
+        // planque's live sign-in view (Sign in again), over whatever screen asked for it.
+        .siteSignInPresenter()
         .sheet(isPresented: Binding(get: { model.signedIn && model.usageRequested }, set: { model.usageRequested = $0 })) {
             NavigationStack {
                 UsageView()
