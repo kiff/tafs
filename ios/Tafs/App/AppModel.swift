@@ -6302,6 +6302,23 @@ final class AppModel: ObservableObject {
         return Self.tafActivityWords(tool)
     }
 
+    /// A chat step's words when tafs cloud sent none: only words the app owns for it, never the tool's own name in a
+    /// sentence. A connection's title for the tool, or the app's own lines for its notes and its waits; nil otherwise, and
+    /// the step is left out (docs/chat.md).
+    func chatStepWords(_ tool: String) -> String? {
+        if let title = toolTitle(tool) { return Words.Kiff.askingKiff(title: "\(title)") }
+        return Self.chatStepWords(tool)
+    }
+
+    /// The app's own words for a step by its tool alone: its notes and its waits. Nil for any other tool.
+    static func chatStepWords(_ tool: String) -> String? {
+        switch tool {
+        case "memory": return Words.Taf.Activity.readingNotes
+        case "kiff_pending": return Words.Taf.Activity.checkingWaits
+        default: return nil
+        }
+    }
+
     /// A connected tool's title, as its connection gives it, by its name in KIFF.
     func toolTitle(_ name: String) -> String? {
         let title = grants.lazy.flatMap(\.request.tools).first(where: { $0.action == name })?.title
