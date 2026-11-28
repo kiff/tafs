@@ -224,6 +224,12 @@ data class UnansweredWords(
   val ignore: String = "",
   val prompt: String = "",
   val changed: String = "",
+  /**
+   * Add to the setup (only for `needs_setup`), and [setupText], the need written in: it only fills the taf's Improve message box,
+   * for the owner to read and send.
+   */
+  val setup: String? = null,
+  @SerialName("setup_text") val setupText: String? = null,
 )
 
 /** A JSON list read one item at a time: an item that can't be read is left out, never the list. */

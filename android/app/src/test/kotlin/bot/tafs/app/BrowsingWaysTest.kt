@@ -60,8 +60,57 @@ class BrowsingWaysTest {
     compose.setContent { TafsTheme { androidx.compose.foundation.layout.Column { read.savedSignIns.forEach { bot.tafs.app.views.SavedSignInRow(it) { g -> opened += g } } } } }
     compose.onNodeWithText("Sign in again").performClick()
     assertEquals(listOf("g_9"), opened)
-    // Needs the owner, but tafs cloud sent no action: the line and its why, no button of the app's own.
+    // Needs the owner, but tafs cloud sent no action: the line, and its why behind the ⓘ, no button of the app's own.
+    compose.onNodeWithText("The site set your saved sign-in to end on 2 Dec.").assertDoesNotExist()
+    compose.onNodeWithTag("saved-sign-in-why").performClick()
     compose.onNodeWithText("The site set your saved sign-in to end on 2 Dec.").assertExists()
+  }
+
+  @Test fun theTafsThatUseASavedSignInAreTafsCloudsWordsBesideItsHealth() {
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+    val read = KiffClient.json.decodeFromString<ConnectApps>("""{"apps":[],"saved_sign_ins":[
+      {"grant":"g_9","site":"books.example","used_by":["Month end","Payroll"],"used_by_words":"used by Month end and Payroll",
+        "health":{"state":"signed_in","words":{"line":"Signed in · checked today 07:00"}}},
+      {"grant":"g_8","site":"tax-office.example","used_by":["VAT return"],"health":{"state":"stopped","words":{"line":"Stopped working at 07:55"}}}]}""")
+    compose.setContent { TafsTheme { bot.tafs.app.views.SavedSignIns(read.savedSignIns) {} } }
+    compose.onNodeWithTag("saved-sign-ins").assertExists()
+    // One line: the health, then tafs cloud's words for who uses it; the app joins no names of its own.
+    compose.onNodeWithText("Signed in · checked today 07:00 · used by Month end and Payroll").assertExists()
+    // A tafs cloud that sends no words for it: the health alone, and the names listed under it as before.
+    compose.onNodeWithText("Stopped working at 07:55").assertExists()
+    compose.onNodeWithText("VAT return").assertExists()
+  }
+
+  @Test fun aSitesInitialsAreItsFirstTwoParts() {
+    assertEquals("SP", bot.tafs.app.views.siteInitials("supplier-portal.example"))
+    assertEquals("BO", bot.tafs.app.views.siteInitials("books.example"))
+  }
+
+  @Test fun aSignInThatNeedsYouHasTafsCloudsEyebrowAndWhyBesideLater() {
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+    val soon = KiffClient.json.decodeFromString<bot.tafs.app.kiff.SignInItem>("""{"kind":"sign_in_soon","grant":"g_7","site":"supplier-portal.example",
+      "taf":{"id":"taf_1","name":"File invoices"},"words":{"eyebrow":"Sign-in · needs you soon","title":"supplier-portal.example asks you to sign in again",
+      "line":"File invoices runs there at 8:00.","sign_in":"Sign in again","later":"Later","why":"tafs opened one page this morning.","why_title":"Why?"}}""")
+    val pressed = mutableListOf<bot.tafs.app.views.SignInAnswer>()
+    compose.setContent { TafsTheme { bot.tafs.app.views.SignInPanel(soon, busy = false) { _, a -> pressed += a } } }
+    compose.onNodeWithText("SIGN-IN · NEEDS YOU SOON").assertExists()
+    // Why? shows tafs cloud's words, and only on the tap.
+    compose.onNodeWithText("tafs opened one page this morning.").assertDoesNotExist()
+    compose.onNodeWithText("Why?").performClick()
+    compose.onNodeWithText("tafs opened one page this morning.").assertExists()
+    compose.onNodeWithText("Later").performClick()
+    assertEquals(listOf(bot.tafs.app.views.SignInAnswer.Later), pressed)
+  }
+
+  @Test fun withoutTafsCloudsWhyLabelTheWhyShowsAsBeforeAndNoWhyIsDrawn() {
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+    val stopped = KiffClient.json.decodeFromString<bot.tafs.app.kiff.SignInItem>("""{"kind":"sign_in_stopped","grant":"g_8","site":"tax-office.example",
+      "taf":{"id":"taf_2","name":"VAT return"},"words":{"title":"Your sign-in at tax-office.example","line":"VAT return's 8:00 run waits for you.",
+      "sign_in":"Sign in again","skip":"Skip this run","why":"tafs opened one page at 7:55."}}""")
+    compose.setContent { TafsTheme { bot.tafs.app.views.SignInPanel(stopped, busy = false) { _, _ -> } } }
+    compose.onNodeWithText("tafs opened one page at 7:55.").assertExists()
+    compose.onNodeWithTag("sign-in-why").assertDoesNotExist()
+    compose.onNodeWithText("Skip this run").assertExists()
   }
 
   @Test fun aWayIsDrawnInTafsCloudsWords() {

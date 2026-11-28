@@ -644,6 +644,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       ignoreUnanswered = model::ignoreUnanswered,
       // Connect an app, for a writer the taf couldn't answer because an app isn't connected: the account's Connect apps.
       connectApp = { showingConnectApps = true },
+      // Add to the setup, for a writer the taf couldn't answer because it needs a folder or a sheet: Improve, pre-filled.
+      addToSetup = model::askCoachAbout,
       dismissError = model::dismissDoorsError,
       loadKnob = model::loadKnob,
       runNow = { taf -> model.runNow(taf); model.loadKnob(taf) },
