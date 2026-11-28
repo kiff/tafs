@@ -567,6 +567,17 @@ export function connectionTail(tool: string): string | undefined {
 }
 
 /**
+ * The same job as tool on the taf's other connections: tools whose name ends in another connection's four letters or
+ * digits, with the same job before them (`list_client_invoices_yhbp` → `list_client_invoices_0nc8`). None for a tool
+ * whose name carries no connection.
+ */
+export function sameJobElsewhere(tool: string, tools: readonly string[]): string[] {
+  const t = tailOf(tool);
+  if (!t) return [];
+  return [...new Set(tools.filter((x) => { const o = tailOf(x); return !!o && o.job === t.job && o.four !== t.four; }))];
+}
+
+/**
  * The connections a tool's job has among the taf's tools, by the suffix their tools end in, with each one's tools:
  * two or more when the taf has that app twice, so a read named without its connection could be either.
  */
