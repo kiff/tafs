@@ -1260,6 +1260,100 @@ describe("tafs cloud", () => {
     expect((await get(`/v1/tafs/${RAE}/setup`) as typeof setup).connections.find((c) => c.id === "grt_cloud")!.sites?.every((x) => x.health === undefined)).toBe(true);
   });
 
+  // Four stale Qonto grants once blocked an approval: the taf's setup offers to disconnect a connection no version uses
+  // and nothing waits on, in tafs cloud's words; the owner's tap reads it again first. Nothing is disconnected here.
+  it("offers to disconnect a connection no version uses and nothing waits on, and reads it again at the tap", async () => {
+    const w = world();
+    w.agents.versions.set(`t_acme|${RAE}`, [
+      { n: 1, note: "Started", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+      { n: 2, note: "Drafts invoices", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false, draft: "drf_v2" },
+    ]);
+    w.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "list_invoices_live" }] } as never];
+    w.account.held = [{ subject: "rae", action: "list_held", status: "held" } as never];
+    const grant = (id: string, tool: string, shares: unknown[] | "absent" = []) => ({ id, status: "connected", vendor: "Qonto", used_by: ["Rae"],
+      request: { agent: "rae", tools: [{ tool, name: tool, title: tool }] }, ...(shares === "absent" ? {} : { shares_sign_in: shares }) });
+    let draftStatus = 200;
+    const grants = [
+      grant("g_live", "list_invoices_live"),
+      grant("g_v2", "create_draft_v2"),
+      grant("g_old", "list_invoices_old"),
+      // Another taf's live grant shares its sign-in, as planque's removal works it out.
+      grant("g_reused", "list_reused", [{ grant: "g_other", agent: "max", taf: "Max" }]),
+      // planque couldn't say who shares it: counted as shared.
+      grant("g_unknown", "list_unknown", "absent"),
+      grant("g_held", "list_held"),
+      { ...grant("g_pending", "list_pending"), status: "pending" },
+    ];
+    const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (url.endsWith("/grants")) return new Response(JSON.stringify({ grants }), { status: 200 });
+      if (url.endsWith("/v1/me/agent-drafts/drf_v2")) return new Response(JSON.stringify({ status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "create_draft_v2" }] }] }), { status: draftStatus });
+      if (url.startsWith("https://planque.test/")) return new Response(JSON.stringify({ sites: [], entries: [] }), { status: 200 });
+      return depsOf(w).fetch!(url, init);
+    }) as Deps["fetch"] } as Deps;
+    const req = async (method: string, path: string, token = "ana") => {
+      const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}`, "planque-device-signature": "t=1,v1=s,d=dev" } }, deps);
+      return { status: r.statusCode, body: JSON.parse(r.body) };
+    };
+    type Row = { id: string; unused?: { words: string; remove: string; confirm: { title: string; body: string } } };
+    const setup = async (token = "ana") => (await req("GET", `/v1/tafs/${RAE}/setup`, token)).body as { connections: Row[] };
+    const offered = (rows: Row[]) => rows.filter((c) => c.unused).map((c) => c.id);
+    const rows = (await setup()).connections;
+    // Only the old one: the live Card's, version 2's draft's, a shared or unknown sign-in, a held call's and a pending one are kept.
+    expect(offered(rows)).toEqual(["g_old"]);
+    expect(rows.find((c) => c.id === "g_old")!.unused).toEqual({ words: "No version of Rae uses this connection.", remove: "Disconnect",
+      confirm: { title: expect.stringMatching(/^Disconnect .+\?$/), body: "No version of Rae uses it. You can connect it again later." } });
+    // In the reader's language.
+    expect((await req("GET", `/v1/tafs/${RAE}/setup`)).status).toBe(200);
+    // Someone who doesn't manage Cards is offered none.
+    expect(offered((await setup("viewer")).connections ?? [])).toEqual([]);
+    // A tool another agent's active Card names is in use too.
+    w.account.mandates = [...w.account.mandates, { id: "card_max", subject: "max", active: true, grants: [{ action: "list_invoices_old" }] } as never];
+    expect(offered((await setup()).connections)).toEqual([]);
+    w.account.mandates = w.account.mandates.slice(0, 1);
+    // A draft KIFF can't read: none, never a guess.
+    draftStatus = 503;
+    expect(offered((await setup()).connections)).toEqual([]);
+    draftStatus = 200;
+    // At the tap: still unused, then in use once a held call names it; an agent's key and a viewer are refused.
+    expect((await req("POST", `/v1/tafs/${RAE}/connections/g_old/disconnect-check`)).body).toEqual({ unused: true, grant: "g_old" });
+    const inUse = await req("POST", `/v1/tafs/${RAE}/connections/g_live/disconnect-check`);
+    expect(inUse.status).toBe(409);
+    expect(inUse.body.code).toBe("in_use");
+    expect((await req("POST", `/v1/tafs/${RAE}/connections/g_reused/disconnect-check`)).status).toBe(409);
+    expect((await req("POST", `/v1/tafs/${RAE}/connections/g_unknown/disconnect-check`)).status).toBe(409);
+    w.account.held = [...w.account.held, { subject: "rae", action: "list_invoices_old", status: "held" } as never];
+    expect((await req("POST", `/v1/tafs/${RAE}/connections/g_old/disconnect-check`)).status).toBe(409);
+    expect((await req("POST", `/v1/tafs/${RAE}/connections/g_old/disconnect-check`, "viewer")).status).toBe(403);
+    expect([401, 403, 404]).toContain((await req("POST", `/v1/tafs/${RAE}/connections/g_old/disconnect-check`, "key_rae")).status);
+  });
+
+  // A re-point leaves its old connection unused once the new draft is the version's: offered then, and not before.
+  it("offers a re-pointed version's old connection once no version uses it", async () => {
+    const w = world();
+    w.agents.versions.set(`t_acme|${RAE}`, [
+      { n: 1, note: "Started", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+      { n: 2, note: "Drafts invoices", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false, draft: "drf_old" },
+    ]);
+    w.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "list_live" }] } as never];
+    const grants = ["live", "old", "new"].map((k) => ({ id: `g_${k}`, status: "connected", vendor: "Qonto", shares_sign_in: [], request: { agent: "rae", tools: [{ tool: `t_${k}`, name: `t_${k}` }] } }));
+    grants[0]!.request.tools[0]!.name = "list_live";
+    const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (url.endsWith("/grants")) return new Response(JSON.stringify({ grants }), { status: 200 });
+      const d = /\/v1\/me\/agent-drafts\/(drf_\w+)$/.exec(url)?.[1];
+      if (d) return new Response(JSON.stringify({ status: "draft", agent_id: "rae", cards: [{ grants: [{ action: d === "drf_old" ? "t_old" : "t_new" }] }] }), { status: 200 });
+      if (url.startsWith("https://planque.test/")) return new Response(JSON.stringify({ sites: [], entries: [] }), { status: 200 });
+      return depsOf(w).fetch!(url, init);
+    }) as Deps["fetch"] } as Deps;
+    const offered = async () => (JSON.parse((await handle({ rawPath: `/v1/tafs/${RAE}/setup`, requestContext: { http: { method: "GET" } },
+      headers: { Authorization: "Bearer ana", "planque-device-signature": "t=1,v1=s,d=dev" } }, deps)).body) as { connections: Array<{ id: string; unused?: unknown }> })
+      .connections.filter((c) => c.unused).map((c) => c.id);
+    // Before the re-point, version 2's draft uses the old connection, and the new one is unused.
+    expect(await offered()).toEqual(["g_new"]);
+    // Re-pointed at the new draft: the old one is offered.
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, draftBy: { "2": "drf_new" } });
+    expect(await offered()).toEqual(["g_old"]);
+  });
+
   it("keeps a scheduled taf's sign_in in step with its one hosted-browser connection, and names none for two or none", async () => {
     const w = world();
     w.agents.schedules.set(`t_acme|${RAE}`, { tenant: "t_acme", id: RAE, agent: RAE, cron: "0 7 * * *", input: "Go", enabled: true, sign_in: { grant: "grt_old" } });
