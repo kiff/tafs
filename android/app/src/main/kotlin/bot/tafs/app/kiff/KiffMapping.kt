@@ -377,6 +377,8 @@ object KiffMapping {
       tafId = e.subject,
       proposed = ProposedAction(e.action, summary, amountOf(e)),
       reason = if (installs != null) "" else visible(reason),
+      // The same words with KIFF's line breaks kept, for the card only: a per-send ask names each thing that leaves on a line of its own.
+      reasonLines = if (installs != null) null else visibleLines(reason).takeIf { '\n' in it },
       heldAt = e.createdAt,
       expiresAt = e.expiresAt ?: e.createdAt.plus(Duration.ofMinutes(10)),
       kiffId = e.id,
@@ -473,6 +475,14 @@ object KiffMapping {
     }
     return out.toString()
   }
+
+  /**
+   * As [visible], but a line break stays one: KIFF's ask for a held call can run to several lines (what it sends, to whom, the
+   * subject, the message), and the owner reads them as KIFF wrote them. Only the line feed is kept (a CR LF becomes one); every
+   * other control, and every direction mark, goes as in [visible].
+   */
+  fun visibleLines(text: String): String =
+    text.replace("\r\n", "\n").split('\n').joinToString("\n") { visible(it) }
 
   /** The invisible characters that set or override a line's direction. */
   fun isDirection(c: Int): Boolean = c in 0x202A..0x202E || c in 0x2066..0x2069 || c == 0x200E || c == 0x200F || c == 0x061C

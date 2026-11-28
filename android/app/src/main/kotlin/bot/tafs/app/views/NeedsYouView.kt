@@ -373,7 +373,14 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
       }
       // KIFF's reason, as a badge; none where there's none to say (Coach's install). A purchase's is in its own words.
       val reason = if (call.isPurchase) purchase?.words?.reason.orEmpty() else call.reason
-      if (reason.isNotBlank()) Text(
+      // A reason KIFF wrote on several lines (what a send sends, to whom) is read whole, in a box; a one-line one is a badge.
+      val lines = call.reasonLines?.takeIf { !call.isPurchase && it.isNotBlank() }
+      if (lines != null) Text(
+        lines,
+        style = scaled(13, FontWeight.Medium, Theme.ink),
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Theme.amber.copy(alpha = 0.10f))
+          .padding(horizontal = 12.dp, vertical = 10.dp).testTag("held-reason-lines"),
+      ) else if (reason.isNotBlank()) Text(
         reason,
         style = scaled(12, FontWeight.Medium, Theme.amberText),
         modifier = Modifier.clip(CircleShape).background(Theme.amber.copy(alpha = 0.14f)).padding(horizontal = 8.dp, vertical = 5.dp),

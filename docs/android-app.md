@@ -413,7 +413,11 @@ sheet with no saved workflow says so once, under a Workflow line of its own (`wo
 **A held purchase** (a hold with `purchase`) draws KIFF's words for its case instead, and is answered with Approve once, from its own card only, or Refuse; every answer signs the case's line. See [purchases.md](purchases.md).
 
 **A held call's card** (`HeldCallCard`) has KIFF's face: the amount in its declared unit, the
-action as KIFF titles it, and the Card rule it crossed in KIFF's words (`reason_text`). Under it,
+action as KIFF titles it, and the Card rule it crossed in KIFF's words (`reason_text`). A one-line reason is a
+badge; one KIFF writes on several lines (a per-send ask: what it sends, to whom, the subject, the message) is drawn
+whole in a box, each line as KIFF wrote it (`HeldCall.reasonLines`, `KiffMapping.visibleLines`: only the line
+feed is kept, every other control and direction mark goes as anywhere else). Home's row, the watch and the Record
+keep the reason on one line. Under it,
 when KIFF kept the taf's words with the call, **The taf says** (`needs_you.taf_says`) shows them
 under their own heading:
 - `taf_about`, what the call is on, as a business reference ("Order 1042");
