@@ -1,3 +1,3 @@
 • Enquanto um taf trabalha, os passos que já fez aparecem por baixo do que está a fazer.
 • Ligar apps mostra as duas formas de um taf usar sites e o estado de cada sessão guardada. Pode voltar a iniciar sessão em qualquer uma.
-• Precisa de si mostra uma sessão num site que vai precisar de si em breve, ou que deixou de funcionar e retém uma execução, com Mais tarde ou Saltar esta execução.
+• Precisa de si mostra uma sessão num site que vai precisar de si em breve, ou que deixou de funcionar e retém uma execução, com Mais tarde ou Ignorar esta execução.
