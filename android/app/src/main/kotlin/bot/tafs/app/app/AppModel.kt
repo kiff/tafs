@@ -4,6 +4,7 @@ import bot.tafs.app.kiff.PasskeyRegistration
 import bot.tafs.app.kiff.activityPage
 import bot.tafs.app.kiff.runsPage
 import bot.tafs.app.kiff.setupView
+import bot.tafs.app.kiff.disconnectCheck
 import bot.tafs.app.kiff.phoneAlerts
 import bot.tafs.app.kiff.timeZones
 
@@ -6818,6 +6819,28 @@ class AppModel(
   }
 
   /** Disconnects a vendor: planque removes its tools from KIFF and revokes the sign-in at the vendor. Asks for the owner's confirmation. */
+  /**
+   * Disconnect on a connection tafs cloud offered as unused (docs/api.md, "A connection no version uses"): tafs cloud checks again
+   * first, with this phone's signed grants read. Still unused, it's planque's own disconnect, as any other. In use now, nothing is
+   * disconnected: tafs cloud's words say why, and the setup is read again. True when it was disconnected.
+   */
+  suspend fun disconnectUnused(tafId: String, grantId: String): Boolean {
+    if (_state.value.mode != Mode.kiff) return false
+    try {
+      cloud.disconnectCheck(tafId, grantId, connectAppsProof())
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: CloudError) {
+      note(grantId, e.words?.takeIf { it.isNotBlank() } ?: ErrorWords.of(e))
+      runCatching { loadTafSetup(tafId) }
+      return false
+    } catch (e: Exception) {
+      note(grantId, ErrorWords.of(e))
+      return false
+    }
+    return disconnect(grantId)
+  }
+
   suspend fun disconnect(grantId: String): Boolean {
     if (_state.value.disconnecting != null) return false
     _state.update { it.copy(disconnecting = grantId) }
