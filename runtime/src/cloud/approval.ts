@@ -1079,6 +1079,11 @@ export interface DecideContext {
    */
   askedHere?: (grant: string) => Promise<boolean>;
   /**
+   * Whether this conversation added tools to the grant (Coach's planque `tools` on it, answered without an error): a grant
+   * first made in an earlier chat that this one added to is this one's own addition, never "started in an earlier chat".
+   */
+  addedHere?: (grant: string) => Promise<boolean>;
+  /**
    * The rules the owner agreed in the conversation the card is in (rules.ts), read when a draft is checked. Unset, the
    * draft isn't checked against rules (a caller that draws no card); a read that fails is read again, never trusted.
    */
@@ -1158,6 +1163,23 @@ export function askedInSession(events: ReadonlyArray<{ kind: string; body: unkno
 }
 
 /**
+ * Whether a conversation's events hold its own tools addition to the grant: Coach's `planque` call with `action: "tools"`
+ * naming exactly that grant, whose result isn't an error.
+ */
+export function toolsAddedInSession(events: ReadonlyArray<{ kind: string; body: unknown }>, grant: string): boolean {
+  if (!grant) return false;
+  const adds = new Set<string>();
+  for (const e of events) {
+    const b = (e.body ?? {}) as { tool?: unknown; input?: unknown; call_id?: unknown; is_error?: unknown };
+    if (typeof b.call_id !== "string") continue;
+    const input = (b.input ?? {}) as { action?: unknown; grant?: unknown };
+    if (e.kind === "tool_call" && b.tool === "planque" && input.action === "tools" && input.grant === grant) adds.add(b.call_id);
+    else if (e.kind === "tool_result" && adds.has(b.call_id) && b.is_error !== true) return true;
+  }
+  return false;
+}
+
+/**
  * A half-made connection from an earlier conversation (asked before this one began, still pending or approved and never
  * signed in to) is resumed here only when every one of these holds; otherwise Coach asks for the app again, as a new
  * connection for this taf:
@@ -1170,6 +1192,10 @@ export function askedInSession(events: ReadonlyArray<{ kind: string; body: unkno
  */
 async function resumedRefusal(ask: ApprovalAsk, grant: ApprovalGrant, vendor: string, ctx: DecideContext): Promise<Decision | undefined> {
   if (!ctx.sessionStarted || (grant.status !== "pending" && grant.status !== "approved")) return undefined;
+  // A tools addition this conversation made to a grant from an earlier chat: its pending part was asked here, whenever the
+  // grant itself was first made (its created_at). The rest of decide checks it as any of this conversation's asks.
+  // A read that fails falls through to the checks below, never past them.
+  if (ctx.addedHere && await ctx.addedHere(grant.id).catch(() => false)) return undefined;
   const asked = (grant.request as { created_at?: unknown }).created_at;
   const askedAt = typeof asked === "string" ? Date.parse(asked) : NaN;
   if (Number.isNaN(askedAt)) return undefined;

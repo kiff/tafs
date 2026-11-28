@@ -1,7 +1,7 @@
 import { wordsIn } from "../src/cloud/words/index.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AGREE_FIRST, askedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
+import { AGREE_FIRST, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
 import { unpinnedConnection } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
@@ -1042,6 +1042,38 @@ describe("a half-made connection from an earlier conversation: resumed only for 
     list.push({ ...at, seq: list.length + 1, kind: "tool_result", body: { call_id: "c_req", text: JSON.stringify({ grant: "g_1", status: "pending" }) } });
     w.agents.events.set(w.stored.session, list);
     expect((await w.call("POST", ASK, ask(g))).body).toMatchObject({ outcome: "sign", ask: { step: "connect" } });
+  });
+
+  // 28 Nov: a new Improve chat added the draft write to the taf's connection from an earlier chat; its first card was
+  // answered "started in an earlier chat, isn't resumed here", though the addition was this chat's own ask.
+  it("a grant from an earlier chat that this conversation added tools to is this conversation's ask, not resumed", async () => {
+    const s = services();
+    const g = resumed({}, {});
+    s.grants = [g];
+    // Without the addition: refused as resumed, as before.
+    refusedAsResumed((await (await world(s)).call("POST", ASK, ask(g))).body, "only with this conversation's Card draft");
+    // Coach's own tools addition to g_1 in this conversation, answered: its own ask, decided as one.
+    const w = await world(s);
+    const list = w.agents.events.get(w.stored.session) ?? [];
+    const at = { session: w.stored.session, run: w.stored.id, time: "2026-10-16T12:00:04Z" };
+    list.push({ ...at, seq: list.length + 1, kind: "tool_call", body: { call_id: "c_tools", tool: "planque", input: { action: "tools", grant: g.id, tools: ["refund"] } } });
+    list.push({ ...at, seq: list.length + 1, kind: "tool_result", body: { call_id: "c_tools", text: JSON.stringify({ grant: g.id, status: "pending" }) } });
+    w.agents.events.set(w.stored.session, list);
+    const r = (await w.call("POST", ASK, ask(g))).body;
+    expect(String(r.answer ?? "")).not.toMatch(/started in an earlier conversation/);
+    expect(r).toMatchObject({ outcome: "sign" });
+  });
+
+  it("a tools addition counts only when it's Coach's planque call on exactly that grant, answered without an error", () => {
+    const call = (id: string, input: Record<string, unknown>, tool = "planque") => ({ kind: "tool_call", body: { call_id: id, tool, input } });
+    const result = (id: string, is_error = false) => ({ kind: "tool_result", body: { call_id: id, text: "{}", is_error } });
+    expect(toolsAddedInSession([call("c1", { action: "tools", grant: "g_1" }), result("c1")], "g_1")).toBe(true);
+    expect(toolsAddedInSession([call("c1", { action: "tools", grant: "g_1" }), result("c1", true)], "g_1")).toBe(false);
+    expect(toolsAddedInSession([call("c1", { action: "tools", grant: "g_12" }), result("c1")], "g_1")).toBe(false);
+    expect(toolsAddedInSession([call("c1", { action: "status", grant: "g_1" }), result("c1")], "g_1")).toBe(false);
+    expect(toolsAddedInSession([call("c1", { action: "tools", grant: "g_1" }, "other"), result("c1")], "g_1")).toBe(false);
+    expect(toolsAddedInSession([call("c1", { action: "tools", grant: "g_1" })], "g_1")).toBe(false);
+    expect(toolsAddedInSession([call("c1", { action: "tools", grant: "g_1" }), result("c1")], "")).toBe(false);
   });
 
   it("a request's answer names the grant only when it's this conversation's own request that answered: never a read, never a failure", () => {
