@@ -20,6 +20,8 @@ const run = (o: Partial<Run>): Run => ({ id: "r1", agent: "a", session: "s", tri
 
 /** The words whose arguments aren't strings or counts, with what they're given. */
 const ARGS: Record<string, unknown[][]> = {
+  saved_sign_in_used_by: [[["Month end"]], [["Month end", "Payroll"]]],
+  door_cant_do_setup_text: [["Refunds", "Ana", ["a folder"]], ["Refunds", "Ana", ["a folder", "a spreadsheet"]]],
   approval_status: [["needs_reconnect"], ["connected"], ["pending"]],
   card_wider: [["Google Sheets", "managed"], ["Google Sheets", "own"], ["Zendesk", "key"], ["Google Sheets", undefined], [undefined, "managed"], [undefined, "own"], [undefined, "key"], [undefined, undefined]],
   allow_window: [["calendar_day"], ["rolling_1h"], ["rolling_24h"], ["rolling_7d"]], // a lifetime total has no window words

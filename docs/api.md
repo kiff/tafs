@@ -465,8 +465,9 @@ makes no click and no write. Only the verdict is kept.
   - tafs cloud itself only reads what's kept (`GET …/health`, the person's own session), which runs nothing. No check
     runs in a sweep of every connection, or for a taf with no schedule.
 - **Where it's read:**
-  - Connect apps' read has `saved_sign_ins: [{grant, site, used_by: [taf names], health, sign_in}]`, one per `cloud`
-    connection and site, beside `ways`. `sign_in` is the `site_sign_in` action.
+  - Connect apps' read has `saved_sign_ins: [{grant, site, used_by: [taf names], used_by_words, health, sign_in}]`, one per
+    `cloud` connection and site, beside `ways`. `sign_in` is the `site_sign_in` action. `used_by_words` is the tafs joined in
+    tafs cloud's words ("used by Month end and Payroll"), for the line beside the health; none when no taf uses it.
   - The taf's setup has the same `health` on each site of a `cloud` connection: `connections[].sites[]: {site, health}`.
 - **What each site carries:** `health: {state, checked_at?, needs_you_by?, words: {line, why}}`. tafs cloud decides `state` from planque's answer:
 
@@ -491,15 +492,16 @@ makes no click and no write. Only the verdict is kept.
   once in `needs_you.count`. They're listed only for the tafs the person manages (Cards, and KIFF says they manage that
   taf), since Later and Skip need that: someone who only sees a taf gets no item and no count for it.
 - **`needs_you_soon`** adds a Needs you item `{kind: "sign_in_soon", grant, site, needs_you_by, taf: {id, name}, words:
-  {title, line, sign_in, later, why}}`, from what planque keeps of the connection the taf's schedule names. It counts once
-  in `needs_you.count`.
+  {eyebrow, title, line, sign_in, later, why, why_title}}`, from what planque keeps of the connection the taf's schedule
+  names. It counts once in `needs_you.count`. `eyebrow` is the line above the title ("Sign-in · needs you soon"), and
+  `why_title` the label of the control that shows `why` ("Why?"), sent with `why`.
   - **Later** is a request: `POST /v1/needs-you/sign-in/{grant}/{site}/later` (the person's session). It hides the item for
     everyone on the account until planque's next check of that site, and `count` follows on every device. Every taf that
     uses the connection is checked first: a person who doesn't manage one of them gets a 403, and no taf is changed.
 - **A `stopped` sign-in holds a scheduled run before it starts, and it never runs and fails:**
   - kiff/agents starts no run for that firing and keeps it as `held_sign_in`, with `grant` and `site`. It's not counted as
     failing. A check that fails (planque down, a timeout) runs the firing as before: an outage never holds every taf.
-  - Home adds the item `{kind: "sign_in_stopped", grant, site, run_at, taf, words: {title, line, sign_in, skip}}`, with the
+  - Home adds the item `{kind: "sign_in_stopped", grant, site, run_at, taf, words: {eyebrow, title, line, sign_in, skip}}`, with the
     line "{taf}'s {time} run waits for you. It won't run with a broken sign-in, and it's skipped only if you skip it."
   - **Sign in again:** the owner signs in in planque's live view, which makes the site due again at once. The next firing
     is checked afresh and runs, and the item goes once a later run starts. To run it sooner, the taf's own Run works as

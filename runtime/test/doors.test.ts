@@ -2756,3 +2756,20 @@ describe("a door set to reply on its own", () => {
     // (A reply about the job goes on its own on such a door: the email door's tests above, set to auto.)
   });
 });
+
+// A setup need is the taf's setup, never a missing app: its card offers Coach's "Add to the setup", with the need written
+// in for Improve, and no Connect an app; a missing app offers Connect an app and no setup action.
+describe("a held writer's card when the taf couldn't do it", () => {
+  it("offers Add to the setup for a setup need, and Connect an app only for a missing app", async () => {
+    const { cantDoWords } = await import("../src/cloud/doors/doors.js");
+    const { wordsIn } = await import("../src/cloud/words/index.js");
+    const setup = cantDoWords(wordsIn("en"), "needs_setup", "Refunds", "Ana", ["folder", "sheet"]);
+    expect(setup).toMatchObject({ setup: "Add to the setup", setup_text: "Ana asked Refunds for something it can't do yet: it needs a folder and a spreadsheet. Add it to the setup.",
+      reply: "Answer them yourself", ignore: "Ignore" });
+    expect(setup).not.toHaveProperty("connect");
+    const app = cantDoWords(wordsIn("en"), "no_app", "Refunds", "Ana");
+    expect(app).toMatchObject({ connect: "Connect an app" });
+    expect(app).not.toHaveProperty("setup");
+    expect(cantDoWords(wordsIn("fr"), "needs_setup", "Refunds", "Ana", ["folder"]).setup).toBe("Ajouter à la configuration");
+  });
+});

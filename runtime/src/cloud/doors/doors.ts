@@ -683,8 +683,12 @@ export function cantDoLine(w: Words, why: NonNullable<HeldReply["cant_do"]>, taf
  * Answer them yourself (the owner's own words, sent with Send), and Ignore; and what the fingerprint names.
  */
 export function cantDoWords(w: Words, why: NonNullable<HeldReply["cant_do"]>, taf: string, who: string, needs?: readonly Need[]) {
-  return { line: cantDoLine(w, why, taf, who, needs), ...(why === "no_app" ? { connect: w.door_cant_do_action } : {}), reply: w.door_cant_do_reply,
-    ignore: w.door_cant_do_ignore, prompt: w.door_reply_prompt(who), changed: w.door_reply_changed };
+  // A setup need (a folder, a sheet…) is the taf's setup, never a missing app: its primary is Coach's "Add to the setup",
+  // which opens Improve with `setup_text` written in; Connect an app is only for a missing app.
+  const things = (needs?.length ? needs : ["info" as Need]).map((n) => w[`door_need_${n}`]);
+  return { line: cantDoLine(w, why, taf, who, needs), ...(why === "no_app" ? { connect: w.door_cant_do_action } : {}),
+    ...(why === "needs_setup" ? { setup: w.door_cant_do_setup_action, setup_text: w.door_cant_do_setup_text(taf, who, things) } : {}),
+    reply: w.door_cant_do_reply, ignore: w.door_cant_do_ignore, prompt: w.door_reply_prompt(who), changed: w.door_reply_changed };
 }
 
 /** The most an owner's own answer to a held writer may be, in characters. */
