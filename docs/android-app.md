@@ -1397,7 +1397,9 @@ removed, Connect apps is read again at once (`AppModel.disconnect`), so it no lo
 Connected until it's reopened. While the removal is on its way, from the fingerprint until planque
 answered and the list was read again (`AppState.disconnecting`), the app's row says **Removing
 access…** in place of Connected, and so does that connection's button, as on iPhone and iPad. No
-other removal starts meanwhile (Android 1.29.4).
+other removal starts meanwhile (Android 1.29.4). The list is read again even when planque's answer is lost (an error or a
+dropped connection), since planque may have ended it first; and a taf's connection sheet reads the Setup again after any
+removal, closing once the connection is gone, so neither goes on saying Connected about a connection planque has ended.
 
 
 **What the phone signs.** Before it shows or signs a grant, the phone recomputes its digest from

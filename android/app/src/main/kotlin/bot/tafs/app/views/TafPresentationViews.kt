@@ -182,12 +182,14 @@ internal fun ConnectedToolsRing(taf: Taf, state: AppState, actions: TafActions, 
         if (state.manages(taf.id)) {
           improve?.let { TextButton({ chosen = null; it(taf.id) }) { Text(Words.Taf.App.addActions, color = Theme.amberText) } }
           var confirming by remember { mutableStateOf(false) }
-          // Offered as unused: tafs cloud's button and confirmation, and tafs cloud checks again before planque disconnects it.
+          // Offered as unused: tafs cloud's button and confirmation, and tafs cloud checks again before planque disconnects it. The
+          // Setup is read again whatever the answer: a removal planque made but whose answer was lost shows as ended (the sheet
+          // closes once the connection is gone), never as Connected.
           val unused = app.unused
           val button = unused?.remove ?: Words.Connect.disconnectButton
           TextButton({ confirming = true }, modifier = Modifier.testTag("connection-disconnect-" + app.id)) { Text(button, color = Theme.no) }
           if (confirming) DriveAlert(onDismissRequest = { confirming = false },
-            confirmButton = { TextButton({ confirming = false; scope.launch { if (if (unused != null) actions.connections.disconnectUnused(taf.id, app.id) else actions.connections.disconnect(app.id)) { chosen = null; actions.loadSetup(taf.id) } } }, modifier = Modifier.confirms().testTag("connection-disconnect-confirm")) { Text(button, color = Theme.no) } },
+            confirmButton = { TextButton({ confirming = false; scope.launch { if (if (unused != null) actions.connections.disconnectUnused(taf.id, app.id) else actions.connections.disconnect(app.id)) chosen = null; actions.loadSetup(taf.id) } }, modifier = Modifier.confirms().testTag("connection-disconnect-confirm")) { Text(button, color = Theme.no) } },
             title = { Text(unused?.confirm?.title ?: Words.Connect.disconnectAppQuestion(app.name)) },
             text = { Text(unused?.confirm?.body?.takeIf { it.isNotBlank() } ?: if (unused == null) Words.Connect.disconnectBody else "") }, containerColor = Theme.panel,
             dismissButton = { TextButton({ confirming = false }) { Text(Words.Common.cancel, color = Theme.soft) } })

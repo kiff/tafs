@@ -6875,13 +6875,20 @@ class AppModel(
       throw e
     } catch (e: Exception) {
       fail(Words.Connect.notDisconnected(why = ErrorWords.of(e)))
+      // planque may have ended it before its answer was lost (a timeout, a dropped connection): read again, so no screen goes on
+      // saying Connected about a connection planque has ended.
+      readConnectionsAgain()
       return false
     } finally {
       planque.signer = null
     }
-    // Connect apps' list is tafs cloud's, and says Connected: read again with the grants, so it shows what's left at once.
-    if (_state.value.connectApps != null) loadConnectApps(connectAppsQuery) else refreshConnections()
+    readConnectionsAgain()
     return true
+  }
+
+  /** Connect apps' list is tafs cloud's, and says Connected: read again with the grants, so it shows what's left at once. */
+  private suspend fun readConnectionsAgain() {
+    if (_state.value.connectApps != null) loadConnectApps(connectAppsQuery) else refreshConnections()
   }
 
   /**
