@@ -129,5 +129,8 @@
   },
   "KIFF/KIFFMapping.swift": {
     "\\(pad)\\(label): null": "A JSON null argument written as the contract writes it on every app, in no language (contracts/held-arguments.json): a value, not words."
+  },
+  "KIFF/PurchaseReceipt.swift": {
+    "_6t9hrjlcGOCqoGUrOf95mAk6oW9Z8zEj1_rtj2c4Pg": "KIFF's pinned receipt key (kiff-receipts-1, raw Ed25519, base64url), never words"
   }
 }

@@ -3,8 +3,8 @@ import SwiftUI
 /// A purchase's receipt in its Record line's sheet (docs/purchases.md), every word KIFF's, under this device's check of
 /// KIFF's signature against the keys built into the app:
 /// - **Checked:** KIFF's state is the headline ("Bought"), then its lines, then "checked on this iPhone".
-/// - **Not checked** (a key this app doesn't hold, which is every receipt until KIFF's first key is pinned): that comes
-///   first, and KIFF's words follow muted, never as a headline.
+/// - **Not checked** (a key this app doesn't hold, or one KIFF revoked): that comes first, and KIFF's words follow muted,
+///   never as a headline.
 /// - **Changed, or another case's:** only that it doesn't check out, and why. Its words aren't drawn.
 struct PurchaseReceiptPanel: View {
     @EnvironmentObject private var model: AppModel
@@ -21,7 +21,7 @@ struct PurchaseReceiptPanel: View {
                         Text(verbatim: read.receipt.words.state).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
                         Text(verbatim: read.receipt.words.line).scaledFont(14).foregroundColor(Theme.ink)
                             .fixedSize(horizontal: false, vertical: true)
-                        ForEach(read.receipt.words.lines, id: \.self) { line in
+                        ForEach(Array(read.receipt.words.lines.enumerated()), id: \.offset) { _, line in
                             Text(verbatim: line).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
                         }
                         Label(Words.Receipt.checkedOnDevice(device: "\(ThisDevice.kind)"), systemImage: "checkmark.seal.fill")
@@ -32,7 +32,7 @@ struct PurchaseReceiptPanel: View {
                     Panel {
                         Text(Words.Receipt.Check.unknownSignature).scaledFont(13, weight: .semibold).foregroundColor(Theme.soft)
                             .fixedSize(horizontal: false, vertical: true)
-                        ForEach([read.receipt.words.state, read.receipt.words.line] + read.receipt.words.lines, id: \.self) { line in
+                        ForEach(Array(([read.receipt.words.state, read.receipt.words.line] + read.receipt.words.lines).enumerated()), id: \.offset) { _, line in
                             Text(verbatim: line).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
                         }
                     }

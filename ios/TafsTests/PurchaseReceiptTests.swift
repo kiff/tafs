@@ -82,7 +82,11 @@ final class PurchaseReceiptTests: XCTestCase {
     /// KIFF's first receipt key is built in: `kiff-receipts-1`, 32 bytes. The contract's example carries a placeholder
     /// signature, so under the real key it never reads as checked.
     func testKiffsReceiptKeyIsPinnedAndAPlaceholderNeverChecks() throws {
-        XCTAssertEqual(PurchaseReceipt.pinned["kiff-receipts-1"]?.count, 32)
+        // Exactly KIFF's published key, as base64url with no padding.
+        let pinned = try XCTUnwrap(PurchaseReceipt.pinned["kiff-receipts-1"])
+        XCTAssertEqual(pinned.count, 32)
+        XCTAssertEqual(pinned.base64EncodedString().replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: ""), "_6t9hrjlcGOCqoGUrOf95mAk6oW9Z8zEj1_rtj2c4Pg")
         let r = try XCTUnwrap(PurchaseReceipt.read(try bytes(try contract())))
         XCTAssertEqual(r.check(caseID: r.caseID), .changed)
     }
