@@ -488,6 +488,9 @@ makes no click and no write. Only the verdict is kept.
 
 ### A connection no version uses
 
+- **Switched off for now:** the setup sends no `unused`, and `disconnect-check` answers 409 `in_use`, until the rule
+  below counts a re-point's Card still waiting for the owner. A just-approved connection was once offered here and removed.
+
 - **The taf's setup** (`GET /v1/tafs/{id}/setup`) gives a connected connection row `unused: {words, remove, confirm: {title,
   body}}` when no version of the taf uses it and nothing waits on it, for someone who manages the taf. The app draws `words`
   under the row and `remove` ("Disconnect") as a button that asks `confirm`, then disconnects the grant at planque.
