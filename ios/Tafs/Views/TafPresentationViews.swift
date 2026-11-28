@@ -68,12 +68,20 @@ struct ConnectedToolsRing: View {
         }
         .sheet(isPresented: $connect) { NavStack { ConnectAppsView().environmentObject(model) } }
         .alert(taf.name, isPresented: $job) { Button(Words.Common.done, role: .cancel) {} } message: { Text(taf.job) }
+        // `-browserSheet YES`: the browser connection no version uses, opened for browser batch 2's screenshots.
+        .onChange(of: model.tafSetups[taf.id]?.connections.count) { _ in openBrowserSheetForScreenshot() }
         // Its workflow, asked for by name (`AppModel.requestedTafPage`).
-        .onAppear { take(model.requestedTafPage) }
+        .onAppear { take(model.requestedTafPage); openBrowserSheetForScreenshot() }
         .onChange(of: model.requestedTafPage) { take($0) }
     }
 
     private func coach() { model.improveTaf(taf.id); model.coachOpen = true }
+
+    private func openBrowserSheetForScreenshot() {
+        guard Screenshots.browserSheet, app == nil, let connections = model.tafSetups[taf.id]?.connections,
+              let unused = connections.first(where: { $0.unusedOffer != nil }) else { return }
+        app = Node(app: unused, others: [])
+    }
 
     private func take(_ request: AppModel.TafPageRequest?) {
         guard let request, request.taf == taf.id, request.page == .workflow else { return }

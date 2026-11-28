@@ -315,6 +315,8 @@ struct SettingsView: View {
     @State private var openAlerts = Screenshots.enabled && Screenshots.screen == "alerts"
     /// `-tab account -screen devices`: Devices pushed in Account, over the sample, for the reference set.
     @State private var openDevices = Screenshots.enabled && Screenshots.screen == "devices"
+    /// `-tab account -screen connect-apps -browser YES`: Connect apps pushed in Account, for browser batch 2's screenshots.
+    @State private var openConnectApps = Screenshots.browser && Screenshots.screen == "connect-apps"
     /// A screen of Settings asked for by name (`AppModel.requestedAccountPage`), and deleting
     /// the account, which is its own sheet.
     @State private var opened: AppModel.AccountPage?
@@ -431,6 +433,7 @@ struct SettingsView: View {
             .task(id: model.mode) { await model.loadSuggestions() }
             .navigationDestination(isPresented: $openAlerts) { NotificationSettingsView().environmentObject(model) }
             .navigationDestination(isPresented: $openDevices) { DevicesView().environmentObject(model) }
+            .navigationDestination(isPresented: $openConnectApps) { ConnectAppsView().environmentObject(model) }
             .navigationDestination(isPresented: Binding(get: { opened != nil }, set: { if !$0 { opened = nil } })) { requestedPage }
             .sheet(isPresented: $deletingAccount, onDismiss: { if model.mode != .kiff { dismiss() } }) {
                 DeleteAccountView().environmentObject(model)

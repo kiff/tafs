@@ -40,9 +40,9 @@ on:
         type: boolean
         default: true
       screenshots:
-        description: "Which screenshots: none, full (every screen, light, dark, largest text, iPad, landscape), key (a few screens, light and dark) languages (the main screens in each language the app ships, pt-BR included, then the iPad's Overview, Calendar and Week in French, Portuguese, Korean and Japanese) or reference (the iPad reference alone, light and dark, no keyboard focus: docs/screenshots/ipad/) or rtl (the main screens laid out right to left, with English words, and the iPad's Overview and Calendar) or preview (the main screens in a language not shipped yet, from the preview input: its missing lines read in English). A screenshot run waits for an empty queue: it stops if another manual or tag run is queued or running."
+        description: "Which screenshots: none, full (every screen, light, dark, largest text, iPad, landscape), key (a few screens, light and dark) languages (the main screens in each language the app ships, pt-BR included, then the iPad's Overview, Calendar and Week in French, Portuguese, Korean and Japanese) or reference (the iPad reference alone, light and dark, no keyboard focus: docs/screenshots/ipad/) or rtl (the main screens laid out right to left, with English words, and the iPad's Overview and Calendar) or preview (the main screens in a language not shipped yet, from the preview input: its missing lines read in English) or browser (browser batch 2's screens over the sample, light and dark: Connect apps' ways and saved sign-ins, Needs you's sign-in cards, a taf's setup and its browser connection). A screenshot run waits for an empty queue: it stops if another manual or tag run is queued or running."
         type: choice
-        options: [none, full, key, languages, reference, rtl, preview]
+        options: [none, full, key, languages, reference, rtl, preview, browser]
         default: none
       preview:
         description: "For screenshots: preview, the language to show before it ships (in app/strings/languages.json's all, not shipped). ar (Arabic, right to left, with its own words) until it ships; ko and ja ship, and the languages set shows them."
@@ -774,6 +774,19 @@ jobs:
           # The iPad reference alone.
           if [ "$SET" = reference ]; then
             reference_pass
+            ls -la "$RUNNER_TEMP/shots"
+            exit 0
+          fi
+          # Browser batch 2's screens over the sample (-browser YES), light and dark, for the frame check.
+          if [ "$SET" = browser ]; then
+            for theme in light dark; do
+              xcrun simctl ui "$DEVICE_ID" appearance "$theme"
+              shoot "browser-connect-apps-$theme" -screenshots YES -browser YES -tab account -screen connect-apps
+              shoot "browser-needs-you-$theme" -screenshots YES -browser YES -tab needs-you
+              shoot "browser-setup-$theme" -screenshots YES -browser YES -tab tafs -screen setup
+              shoot "browser-connection-$theme" -screenshots YES -browser YES -tab tafs -screen setup -browserSheet YES
+            done
+            xcrun simctl ui "$DEVICE_ID" appearance light
             ls -la "$RUNNER_TEMP/shots"
             exit 0
           fi

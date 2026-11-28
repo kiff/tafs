@@ -148,6 +148,8 @@ final class AppModel: ObservableObject {
         } catch { if gen == accountGeneration { timeZoneError = error.localizedDescription } }
     }
     func loadTafSetup(_ id: UUID, connectedAgain: String? = nil) async {
+        // Browser batch 2's setup over the sample, for its screenshots: a taf with a cloud browser connection.
+        if mode == .sample, Screenshots.browser, let view = SampleScreens.browserSetup { tafSetups[id] = view; tafSetupErrors[id] = nil; return }
         guard let taf = cloudTaf(for: id) else { return }
         let gen = accountGeneration, presentation = presentationGeneration
         do {
@@ -3387,7 +3389,7 @@ final class AppModel: ObservableObject {
         guard mode == .kiff else {
             // The reference set's Connect apps over the sample (`-screenshots YES`).
             if mode == .sample, Screenshots.enabled, q.isEmpty {
-                connectApps = SampleScreens.connectApps
+                connectApps = Screenshots.browser ? SampleScreens.browserConnectApps : SampleScreens.connectApps
                 useSampleConnections()
             }
             return
@@ -4122,7 +4124,9 @@ final class AppModel: ObservableObject {
     /// The app shows only what they can do (the 805 retest: a Viewer saw Halt, Versions,
     /// Revoke and the doors' controls, each refused only once tapped).
     func manages(_ tafID: UUID) -> Bool {
-        Self.manages(kiffAgent(for: tafID).flatMap { access[$0] })
+        // Browser batch 2's screenshots over the sample show what someone who manages the taf sees.
+        if mode == .sample, Screenshots.browser { return true }
+        return Self.manages(kiffAgent(for: tafID).flatMap { access[$0] })
     }
 
     /// Who issued the taf's Card, as this person may see it: its manager sees who they know
@@ -7279,6 +7283,8 @@ final class AppModel: ObservableObject {
             tafs[i].counted["reply_ticket"] = Self.sampleRepliesToday
             save()
         }
+        // Browser batch 2's Needs you over the sample: a stopped sign-in holding a run, and one that needs you soon.
+        if Screenshots.browser { signInNeeds = SampleScreens.browserSignIns }
         if Screenshots.enabled, Screenshots.screen == "card", let i = tafs.firstIndex(where: { $0.name == TafTemplates.support.name }) {
             tafs[i].kiffCards = Screenshots.cards(tafs[i])
         }
@@ -11104,6 +11110,12 @@ enum Screenshots {
     /// Coach above the account), over the sample's tafs. A screenshot of the layout only: nothing
     /// is read from KIFF, and the screens it lists aren't opened.
     static var signedIn: Bool { enabled && UserDefaults.standard.bool(forKey: "signedIn") }
+    /// `-browser YES`: browser batch 2's screens over the sample (docs/ios-app.md, "How a taf uses websites"): Connect apps'
+    /// two ways and saved sign-ins, Needs you's sign-in cards, and a taf's setup with a cloud browser connection, from
+    /// `Samples/connect-apps-browser.json`, `sign-ins.json` and `taf-setup-browser.json`, the sample taken as managing the taf.
+    static var browser: Bool { enabled && UserDefaults.standard.bool(forKey: "browser") }
+    /// `-browserSheet YES`, with `-browser YES -screen setup`: the taf's browser connection that no version uses, opened.
+    static var browserSheet: Bool { browser && UserDefaults.standard.bool(forKey: "browserSheet") }
     /// `-screen coach`: Coach mode open over the sample, as the reference set shows it.
     static var coach: Bool { enabled && (screen == "coach" || screen == "coach-chat") }
     /// `-screen coach-chat`: Coach open over the sample mid-conversation, its thread drawn though the sample

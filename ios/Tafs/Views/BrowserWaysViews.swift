@@ -201,7 +201,7 @@ struct BrowsingPanel: View {
                 Text(why).scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("taf.browsing.why")
             }
-            if let change = browsing.switchTo, model.manages(tafID), model.mayUseCoach {
+            if let change = browsing.switchTo, model.manages(tafID), model.mayUseCoach || (model.mode == .sample && Screenshots.browser) {
                 Button(change.button) { model.askCoachToSwitchWay(tafID, ask: change.ask) }
                     .buttonStyle(OutlineButtonStyle())
                     .accessibilityIdentifier("taf.browsing.switch")
