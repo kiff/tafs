@@ -567,7 +567,7 @@ export const et: Words = {
   door_cant_do_reply: "Vasta ise",
   door_cant_do_ignore: "Eira",
   door_cant_do_setup_action: "Lisa seadistusse",
-  door_cant_do_setup_text: (taf, who, things) => `${who} palus ${taf}il teha midagi, mida see veel ei oska: vaja on ${new Intl.ListFormat("et", { type: "conjunction" }).format(things)}. Lisa see seadistusse.`,
+  door_cant_do_setup_text: (taf, things) => `Keegi palus ${taf}il teha midagi, mida see veel ei oska: vaja on ${new Intl.ListFormat("et", { type: "conjunction" }).format(things)}. Lisa see seadistusse.`,
   unanswered_dial: (n: number, _form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? "sündmusele" : "sõnumile"} jäi vastamata, kui sinu tafid ootasid krediite`,
   unanswered_door: (who: string, door: string) => `Kanali ${door} kaudu saadetud sõnumile kasutajalt ${who} jäi vastamata: sinu tafid ootasid krediite.`,
   unanswered_event: (name: string) => `Allika ${name} sündmusele jäi vastamata: sinu tafid ootasid krediite.`,

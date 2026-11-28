@@ -567,7 +567,7 @@ export const tr: Words = {
   door_cant_do_reply: "Kendiniz yanıtlayın",
   door_cant_do_ignore: "Yok say",
   door_cant_do_setup_action: "Kuruluma ekle",
-  door_cant_do_setup_text: (taf, who, things) => `${who}, ${taf} taf'ından henüz yapamadığı bir şey istedi: ${new Intl.ListFormat("tr", { type: "conjunction" }).format(things)} gerekiyor. Kuruluma ekleyin.`,
+  door_cant_do_setup_text: (taf, things) => `Biri ${taf} taf'ından henüz yapamadığı bir şey istedi: ${new Intl.ListFormat("tr", { type: "conjunction" }).format(things)} gerekiyor. Kuruluma ekleyin.`,
   unanswered_dial: (n: number, _form: Intl.LDMLPluralRule, event: boolean) => `taf'larınız kredi beklerken ${n} ${event ? "olay" : "ileti"} yanıtsız kaldı`,
   unanswered_door: (who: string, door: string) => `${who} kişisinden ${door} üzerinden gelen bir ileti yanıtsız kaldı: taf'larınız kredi bekliyordu.`,
   unanswered_event: (name: string) => `${name} kaynaklı bir olay yanıtsız kaldı: taf'larınız kredi bekliyordu.`,

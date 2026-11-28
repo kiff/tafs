@@ -567,7 +567,7 @@ export const bg: Words = {
   door_cant_do_reply: "Отговорете сами",
   door_cant_do_ignore: "Пренебрегване",
   door_cant_do_setup_action: "Добавяне към настройката",
-  door_cant_do_setup_text: (taf, who, things) => `${who} помоли ${taf} за нещо, което още не може: нужно му е ${new Intl.ListFormat("bg", { type: "conjunction" }).format(things)}. Добавете го към настройката.`,
+  door_cant_do_setup_text: (taf, things) => `Някой помоли ${taf} за нещо, което още не може: нужно му е ${new Intl.ListFormat("bg", { type: "conjunction" }).format(things)}. Добавете го към настройката.`,
   unanswered_dial: (n: number, _form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? (n === 1 ? "събитие остана" : "събития останаха") : (n === 1 ? "съобщение остана" : "съобщения останаха")} без отговор, докато вашите taf чакаха кредити`,
   unanswered_door: (who: string, door: string) => `Съобщение през ${door} от ${who} остана без отговор: вашите taf чакаха кредити.`,
   unanswered_event: (name: string) => `Събитие от ${name} остана без отговор: вашите taf чакаха кредити.`,

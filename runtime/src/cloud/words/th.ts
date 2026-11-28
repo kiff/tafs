@@ -567,7 +567,7 @@ export const th: Words = {
   door_cant_do_reply: "ตอบเอง",
   door_cant_do_ignore: "ไม่สนใจ",
   door_cant_do_setup_action: "เพิ่มในการตั้งค่า",
-  door_cant_do_setup_text: (taf, who, things) => `${who} ขอให้ ${taf} ทำสิ่งที่ยังทำไม่ได้: ต้องมี ${new Intl.ListFormat("th", { type: "conjunction" }).format(things)} เพิ่มในการตั้งค่า`,
+  door_cant_do_setup_text: (taf, things) => `มีคนขอให้ ${taf} ทำสิ่งที่ยังทำไม่ได้: ต้องมี ${new Intl.ListFormat("th", { type: "conjunction" }).format(things)} เพิ่มในการตั้งค่า`,
   unanswered_dial: (n: number, _form: Intl.LDMLPluralRule, event: boolean) => `${event ? "เหตุการณ์" : "ข้อความ"} ${n} รายการไม่ได้รับคำตอบ ขณะที่ taf ของคุณรอเครดิต`,
   unanswered_door: (who: string, door: string) => `ข้อความผ่าน ${door} จาก ${who} ไม่ได้รับคำตอบ: taf ของคุณรอเครดิตอยู่`,
   unanswered_event: (name: string) => `เหตุการณ์จาก ${name} ไม่ได้รับคำตอบ: taf ของคุณรอเครดิตอยู่`,

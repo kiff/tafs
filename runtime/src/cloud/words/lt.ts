@@ -567,7 +567,7 @@ export const lt: Words = {
   door_cant_do_reply: "Atsakyti patiems",
   door_cant_do_ignore: "Nepaisyti",
   door_cant_do_setup_action: "Pridėti prie nustatymų",
-  door_cant_do_setup_text: (taf, who, things) => `${who} paprašė ${taf} to, ko jis dar negali: reikia ${new Intl.ListFormat("lt", { type: "conjunction" }).format(things)}. Pridėkite tai prie nustatymų.`,
+  door_cant_do_setup_text: (taf, things) => `Kažkas paprašė ${taf} to, ko jis dar negali: reikia ${new Intl.ListFormat("lt", { type: "conjunction" }).format(things)}. Pridėkite tai prie nustatymų.`,
   unanswered_dial: (n: number, form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? (form === "one" ? "įvykis" : form === "few" ? "įvykiai" : "įvykių") : (form === "one" ? "žinutė" : form === "few" ? "žinutės" : "žinučių")} liko be atsakymo, kol tavo taf laukė kreditų`,
   unanswered_door: (who: string, door: string) => `Žinutė per ${door} nuo ${who} liko be atsakymo: tavo taf laukė kreditų.`,
   unanswered_event: (name: string) => `Įvykis iš ${name} liko be atsakymo: tavo taf laukė kreditų.`,

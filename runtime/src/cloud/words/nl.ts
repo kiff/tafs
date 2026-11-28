@@ -573,7 +573,7 @@ export const nl: Words = {
   door_cant_do_reply: "Zelf antwoorden",
   door_cant_do_ignore: "Negeren",
   door_cant_do_setup_action: "Aan de setup toevoegen",
-  door_cant_do_setup_text: (taf, who, things) => `${who} vroeg ${taf} iets wat hij nog niet kan: hij heeft ${new Intl.ListFormat("nl", { type: "conjunction" }).format(things)} nodig. Voeg het toe aan de setup.`,
+  door_cant_do_setup_text: (taf, things) => `Iemand vroeg ${taf} iets wat hij nog niet kan: hij heeft ${new Intl.ListFormat("nl", { type: "conjunction" }).format(things)} nodig. Voeg het toe aan de setup.`,
   unanswered_dial: (n, form, event) => `${n} ${event ? (form === "one" ? "event" : "events") : form === "one" ? "bericht" : "berichten"} ${form === "one" ? "bleef" : "bleven"} onbeantwoord terwijl je tafs op credits wachtten`,
   unanswered_door: (who, door) => `Een bericht via ${door} van ${who} bleef onbeantwoord: je tafs wachtten op credits.`,
   unanswered_event: (name) => `Een event van ${name} bleef onbeantwoord: je tafs wachtten op credits.`,

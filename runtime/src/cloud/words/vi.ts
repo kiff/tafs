@@ -567,7 +567,7 @@ export const vi: Words = {
   door_cant_do_reply: "Tự trả lời",
   door_cant_do_ignore: "Bỏ qua",
   door_cant_do_setup_action: "Thêm vào thiết lập",
-  door_cant_do_setup_text: (taf, who, things) => `${who} đã nhờ ${taf} làm việc mà nó chưa làm được: cần ${new Intl.ListFormat("vi", { type: "conjunction" }).format(things)}. Hãy thêm vào thiết lập.`,
+  door_cant_do_setup_text: (taf, things) => `Có người đã nhờ ${taf} làm việc mà nó chưa làm được: cần ${new Intl.ListFormat("vi", { type: "conjunction" }).format(things)}. Hãy thêm vào thiết lập.`,
   unanswered_dial: (n: number, _form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? "sự kiện" : "tin nhắn"} chưa được trả lời trong khi các taf của bạn chờ tín dụng`,
   unanswered_door: (who: string, door: string) => `Một tin nhắn qua ${door} từ ${who} chưa được trả lời: các taf của bạn đã chờ tín dụng.`,
   unanswered_event: (name: string) => `Một sự kiện từ ${name} chưa được trả lời: các taf của bạn đã chờ tín dụng.`,

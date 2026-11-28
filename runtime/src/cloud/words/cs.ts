@@ -567,7 +567,7 @@ export const cs: Words = {
   door_cant_do_reply: "Odpovědět sami",
   door_cant_do_ignore: "Ignorovat",
   door_cant_do_setup_action: "Přidat do nastavení",
-  door_cant_do_setup_text: (taf, who, things) => `${who} požádal ${taf} o něco, co zatím neumí: potřebuje ${new Intl.ListFormat("cs", { type: "conjunction" }).format(things)}. Přidejte to do nastavení.`,
+  door_cant_do_setup_text: (taf, things) => `Někdo žádá ${taf} o něco, co zatím neumí: potřebuje ${new Intl.ListFormat("cs", { type: "conjunction" }).format(things)}. Přidejte to do nastavení.`,
   unanswered_dial: (n: number, form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? (form === "one" ? "událost" : form === "few" ? "události" : "událostí") : (form === "one" ? "zpráva" : form === "few" ? "zprávy" : "zpráv")} zůstalo bez odpovědi, zatímco tvoje tafy čekaly na kredity`,
   unanswered_door: (who: string, door: string) => `Zpráva přes ${door} od ${who} zůstala bez odpovědi: tvoje tafy čekaly na kredity.`,
   unanswered_event: (name: string) => `Událost z ${name} zůstala bez odpovědi: tvoje tafy čekaly na kredity.`,

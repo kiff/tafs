@@ -442,8 +442,9 @@ after the marker never reach the row. Its words: "{taf} can't do what {who} aske
 nothing named, "…before it can do what {who} asked." (`needs_setup`), "{taf} can't do what {who} asked…" (`other`) or
 "couldn't finish" (`unfinished`);
 **Connect an app** (only for `no_app`; it opens Coach's add-app flow), **Add to the setup** (only for `needs_setup`:
-`setup`, with `setup_text`, the need written in, which the app sends as the owner's words to the taf's Improve; a folder or
-a sheet is the taf's setup, never a missing app), **Answer them yourself** (the owner's own
+`setup`, with `setup_text`, the need written in, which the app puts in the taf's Improve composer for the owner to read and
+send: nothing is sent on the card's tap. It names no writer, whose name comes from outside; a folder or a sheet is the
+taf's setup, never a missing app), **Answer them yourself** (the owner's own
 words, sent with Send, which signs the SHA-256 of the text exactly as typed), and **Ignore** (discard). The owner's
 phones are told at once; Needs you's count and the door's `reply_line` leave it out until the apps draw `unanswered`,
 so the count never differs from the list. The writer gets nothing until the owner acts.

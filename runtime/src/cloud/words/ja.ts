@@ -574,7 +574,7 @@ export const ja: Words = {
   door_cant_do_reply: "自分で返信",
   door_cant_do_ignore: "無視",
   door_cant_do_setup_action: "設定に追加",
-  door_cant_do_setup_text: (taf, who, things) => `${who} さんが ${taf} にまだできないことを頼みました。${new Intl.ListFormat("ja", { type: "conjunction" }).format(things)} が必要です。設定に追加してください。`,
+  door_cant_do_setup_text: (taf, things) => `誰かが ${taf} にまだできないことを頼みました。${new Intl.ListFormat("ja", { type: "conjunction" }).format(things)} が必要です。設定に追加してください。`,
   unanswered_dial: (n: number, _form: Intl.LDMLPluralRule, event: boolean) => `tafsがクレジットを待っている間に、${event ? "イベント" : "メッセージ"}${n}件が未回答になりました`,
   unanswered_door: (who: string, door: string) => `${door}経由の${who}からのメッセージが未回答になりました：tafsがクレジットを待っていました。`,
   unanswered_event: (name: string) => `${name}からのイベントが未回答になりました：tafsがクレジットを待っていました。`,

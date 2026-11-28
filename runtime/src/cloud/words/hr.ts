@@ -567,7 +567,7 @@ export const hr: Words = {
   door_cant_do_reply: "Odgovori osobno",
   door_cant_do_ignore: "Zanemari",
   door_cant_do_setup_action: "Dodaj u postavke",
-  door_cant_do_setup_text: (taf, who, things) => `${who} je zatražio od tafa ${taf} nešto što još ne može: treba mu ${new Intl.ListFormat("hr", { type: "conjunction" }).format(things)}. Dodajte to u postavke.`,
+  door_cant_do_setup_text: (taf, things) => `Netko traži od tafa ${taf} nešto što još ne može: treba mu ${new Intl.ListFormat("hr", { type: "conjunction" }).format(things)}. Dodajte to u postavke.`,
   unanswered_dial: (n: number, form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? (form === "one" ? "događaj je ostao" : form === "few" ? "događaja su ostala" : "događaja je ostalo") : (form === "one" ? "poruka je ostala" : form === "few" ? "poruke su ostale" : "poruka je ostalo")} bez odgovora dok su vaši tafovi čekali kredite`,
   unanswered_door: (who: string, door: string) => `Poruka preko ${door} od ${who} ostala je bez odgovora: vaši su tafovi čekali kredite.`,
   unanswered_event: (name: string) => `Događaj iz ${name} ostao je bez odgovora: vaši su tafovi čekali kredite.`,

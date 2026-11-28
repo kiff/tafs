@@ -571,7 +571,7 @@ export const ko: Words = {
   door_cant_do_reply: "직접 답장",
   door_cant_do_ignore: "무시",
   door_cant_do_setup_action: "설정에 추가",
-  door_cant_do_setup_text: (taf, who, things) => `${who}님이 ${taf}에 아직 할 수 없는 일을 요청했습니다. ${new Intl.ListFormat("ko", { type: "conjunction" }).format(things)}이(가) 필요합니다. 설정에 추가하세요.`,
+  door_cant_do_setup_text: (taf, things) => `누군가 ${taf}에 아직 할 수 없는 일을 요청했습니다. ${new Intl.ListFormat("ko", { type: "conjunction" }).format(things)}이(가) 필요합니다. 설정에 추가하세요.`,
   unanswered_dial: (n: number, _form: Intl.LDMLPluralRule, event: boolean) => `내 tafs가 크레딧을 기다리는 동안 ${event ? "이벤트" : "메시지"} ${n}건에 답하지 못했습니다`,
   unanswered_door: (who: string, door: string) => `${door}(으)로 온 ${who}의 메시지에 답하지 못했습니다: 내 tafs가 크레딧을 기다렸습니다.`,
   unanswered_event: (name: string) => `${name}에서 온 이벤트에 답하지 못했습니다: 내 tafs가 크레딧을 기다렸습니다.`,

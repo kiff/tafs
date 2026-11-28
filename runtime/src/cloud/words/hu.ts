@@ -567,7 +567,7 @@ export const hu: Words = {
   door_cant_do_reply: "Válaszoljon maga",
   door_cant_do_ignore: "Figyelmen kívül hagyás",
   door_cant_do_setup_action: "Hozzáadás a beállításhoz",
-  door_cant_do_setup_text: (taf, who, things) => `${who} olyat kért a(z) ${taf} tafttól, amit még nem tud: szüksége van erre: ${new Intl.ListFormat("hu", { type: "conjunction" }).format(things)}. Add hozzá a beállításhoz.`,
+  door_cant_do_setup_text: (taf, things) => `Valaki olyat kért a(z) ${taf} taftól, amit még nem tud: szüksége van erre: ${new Intl.ListFormat("hu", { type: "conjunction" }).format(things)}. Add hozzá a beállításhoz.`,
   unanswered_dial: (n: number, _form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? "esemény" : "üzenet"} maradt megválaszolatlan, miközben a tafjaid kreditre vártak`,
   unanswered_door: (who: string, door: string) => `${who} egy üzenete ezen keresztül: ${door} megválaszolatlan maradt: a tafjaid kreditre vártak.`,
   unanswered_event: (name: string) => `Egy esemény innen: ${name} megválaszolatlan maradt: a tafjaid kreditre vártak.`,

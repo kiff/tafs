@@ -618,7 +618,7 @@ export const en = {
   door_cant_do_reply: "Answer them yourself",
   door_cant_do_ignore: "Ignore",
   door_cant_do_setup_action: "Add to the setup",
-  door_cant_do_setup_text: (taf: string, who: string, things: string[]) => `${who} asked ${taf} for something it can't do yet: it needs ${new Intl.ListFormat("en", { type: "conjunction" }).format(things)}. Add it to the setup.`,
+  door_cant_do_setup_text: (taf: string, things: string[]) => `Someone asked ${taf} for something it can't do yet: it needs ${new Intl.ListFormat("en", { type: "conjunction" }).format(things)}. Add it to the setup.`,
   unanswered_dial: (n: number, form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? "event" : "message"}${form === "one" ? "" : "s"} went unanswered while your tafs waited for credits`,
   unanswered_door: (who: string, door: string) => `A message by ${door} from ${who} went unanswered: your tafs waited for credits.`,
   unanswered_event: (name: string) => `An event from ${name} went unanswered: your tafs waited for credits.`,

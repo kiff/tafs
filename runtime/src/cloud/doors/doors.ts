@@ -684,10 +684,11 @@ export function cantDoLine(w: Words, why: NonNullable<HeldReply["cant_do"]>, taf
  */
 export function cantDoWords(w: Words, why: NonNullable<HeldReply["cant_do"]>, taf: string, who: string, needs?: readonly Need[]) {
   // A setup need (a folder, a sheet…) is the taf's setup, never a missing app: its primary is Coach's "Add to the setup",
-  // which opens Improve with `setup_text` written in; Connect an app is only for a missing app.
+  // which opens Improve with `setup_text` written in; Connect an app is only for a missing app. `setup_text` names no
+  // writer: their name comes from outside and would reach Coach as the owner's words.
   const things = (needs?.length ? needs : ["info" as Need]).map((n) => w[`door_need_${n}`]);
   return { line: cantDoLine(w, why, taf, who, needs), ...(why === "no_app" ? { connect: w.door_cant_do_action } : {}),
-    ...(why === "needs_setup" ? { setup: w.door_cant_do_setup_action, setup_text: w.door_cant_do_setup_text(taf, who, things) } : {}),
+    ...(why === "needs_setup" ? { setup: w.door_cant_do_setup_action, setup_text: w.door_cant_do_setup_text(taf, things) } : {}),
     reply: w.door_cant_do_reply, ignore: w.door_cant_do_ignore, prompt: w.door_reply_prompt(who), changed: w.door_reply_changed };
 }
 

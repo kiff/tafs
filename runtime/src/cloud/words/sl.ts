@@ -567,7 +567,7 @@ export const sl: Words = {
   door_cant_do_reply: "Odgovori osebno",
   door_cant_do_ignore: "Prezri",
   door_cant_do_setup_action: "Dodaj v nastavitve",
-  door_cant_do_setup_text: (taf, who, things) => `${who} je ${taf} prosil za nekaj, česar še ne zna: potrebuje ${new Intl.ListFormat("sl", { type: "conjunction" }).format(things)}. Dodajte to v nastavitve.`,
+  door_cant_do_setup_text: (taf, things) => `Nekdo prosi ${taf} za nekaj, česar še ne zna: potrebuje ${new Intl.ListFormat("sl", { type: "conjunction" }).format(things)}. Dodajte to v nastavitve.`,
   unanswered_dial: (n: number, form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? (form === "one" ? "dogodek" : form === "two" ? "dogodka" : form === "few" ? "dogodki" : "dogodkov") : (form === "one" ? "sporočilo" : form === "two" ? "sporočili" : form === "few" ? "sporočila" : "sporočil")} je ostalo brez odgovora, medtem ko so tvoji tafi čakali na kredite`,
   unanswered_door: (who: string, door: string) => `Sporočilo prek ${door} od ${who} je ostalo brez odgovora: tvoji tafi so čakali na kredite.`,
   unanswered_event: (name: string) => `Dogodek iz ${name} je ostal brez odgovora: tvoji tafi so čakali na kredite.`,

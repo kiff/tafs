@@ -573,7 +573,7 @@ export const de: Words = {
   door_cant_do_reply: "Selbst antworten",
   door_cant_do_ignore: "Ignorieren",
   door_cant_do_setup_action: "Zum Setup hinzufügen",
-  door_cant_do_setup_text: (taf, who, things) => `${who} hat ${taf} um etwas gebeten, das es noch nicht kann: Es braucht ${new Intl.ListFormat("de", { type: "conjunction" }).format(things)}. Füge es dem Setup hinzu.`,
+  door_cant_do_setup_text: (taf, things) => `Jemand hat ${taf} um etwas gebeten, das er noch nicht kann: Er braucht ${new Intl.ListFormat("de", { type: "conjunction" }).format(things)}. Füge es dem Setup hinzu.`,
   unanswered_dial: (n, form, event) => `${n} ${event ? (form === "one" ? "Ereignis" : "Ereignisse") : form === "one" ? "Nachricht" : "Nachrichten"} ${form === "one" ? "blieb" : "blieben"} unbeantwortet, während deine tafs auf Credits warteten`,
   unanswered_door: (who, door) => `Eine Nachricht von ${who} per ${door} blieb unbeantwortet: deine tafs warteten auf Credits.`,
   unanswered_event: (name) => `Ein Ereignis von ${name} blieb unbeantwortet: deine tafs warteten auf Credits.`,

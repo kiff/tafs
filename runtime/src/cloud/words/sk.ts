@@ -567,7 +567,7 @@ export const sk: Words = {
   door_cant_do_reply: "Odpovedať sami",
   door_cant_do_ignore: "Ignorovať",
   door_cant_do_setup_action: "Pridať do nastavení",
-  door_cant_do_setup_text: (taf, who, things) => `${who} požiadal ${taf} o niečo, čo zatiaľ nevie: potrebuje ${new Intl.ListFormat("sk", { type: "conjunction" }).format(things)}. Pridajte to do nastavení.`,
+  door_cant_do_setup_text: (taf, things) => `Niekto žiada ${taf} o niečo, čo zatiaľ nevie: potrebuje ${new Intl.ListFormat("sk", { type: "conjunction" }).format(things)}. Pridajte to do nastavení.`,
   unanswered_dial: (n: number, form: Intl.LDMLPluralRule, event: boolean) => `${n} ${event ? (form === "one" ? "udalosť" : form === "few" ? "udalosti" : "udalostí") : (form === "one" ? "správa" : form === "few" ? "správy" : "správ")} zostalo bez odpovede, kým tvoje tafy čakali na kredity`,
   unanswered_door: (who: string, door: string) => `Správa cez ${door} od ${who} zostala bez odpovede: tvoje tafy čakali na kredity.`,
   unanswered_event: (name: string) => `Udalosť z ${name} zostala bez odpovede: tvoje tafy čakali na kredity.`,
