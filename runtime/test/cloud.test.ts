@@ -1268,18 +1268,19 @@ describe("tafs cloud", () => {
     ]);
     w.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "list_invoices_live" }] } as never];
     w.account.held = [{ subject: "rae", action: "list_held", status: "held" } as never];
-    const grant = (id: string, tool: string, extra: Record<string, unknown> = {}) => ({ id, status: "connected", vendor: "Qonto", used_by: ["Rae"],
-      request: { agent: "rae", tools: [{ tool, name: tool, title: tool }], ...extra } });
+    const grant = (id: string, tool: string, shares: unknown[] | "absent" = []) => ({ id, status: "connected", vendor: "Qonto", used_by: ["Rae"],
+      request: { agent: "rae", tools: [{ tool, name: tool, title: tool }] }, ...(shares === "absent" ? {} : { shares_sign_in: shares }) });
     let draftStatus = 200;
     const grants = [
       grant("g_live", "list_invoices_live"),
       grant("g_v2", "create_draft_v2"),
       grant("g_old", "list_invoices_old"),
-      grant("g_reused", "list_reused"),
+      // Another taf's live grant shares its sign-in, as planque's removal works it out.
+      grant("g_reused", "list_reused", [{ grant: "g_other", agent: "max", taf: "Max" }]),
+      // planque couldn't say who shares it: counted as shared.
+      grant("g_unknown", "list_unknown", "absent"),
       grant("g_held", "list_held"),
       { ...grant("g_pending", "list_pending"), status: "pending" },
-      // Another taf's grant on g_reused's sign-in.
-      { id: "g_other", status: "connected", vendor: "Qonto", request: { agent: "max", reuse: "g_reused", tools: [] } },
     ];
     const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
       if (url.endsWith("/grants")) return new Response(JSON.stringify({ grants }), { status: 200 });
@@ -1295,7 +1296,7 @@ describe("tafs cloud", () => {
     const setup = async (token = "ana") => (await req("GET", `/v1/tafs/${RAE}/setup`, token)).body as { connections: Row[] };
     const offered = (rows: Row[]) => rows.filter((c) => c.unused).map((c) => c.id);
     const rows = (await setup()).connections;
-    // Only the old one: the live Card's, version 2's draft's, a reused sign-in, a held call's and a pending one are kept.
+    // Only the old one: the live Card's, version 2's draft's, a shared or unknown sign-in, a held call's and a pending one are kept.
     expect(offered(rows)).toEqual(["g_old"]);
     expect(rows.find((c) => c.id === "g_old")!.unused).toEqual({ words: "No version of Rae uses this connection.", remove: "Disconnect",
       confirm: { title: expect.stringMatching(/^Disconnect .+\?$/), body: "No version of Rae uses it. You can connect it again later." } });
@@ -1317,6 +1318,7 @@ describe("tafs cloud", () => {
     expect(inUse.status).toBe(409);
     expect(inUse.body.code).toBe("in_use");
     expect((await req("POST", `/v1/tafs/${RAE}/connections/g_reused/disconnect-check`)).status).toBe(409);
+    expect((await req("POST", `/v1/tafs/${RAE}/connections/g_unknown/disconnect-check`)).status).toBe(409);
     w.account.held = [...w.account.held, { subject: "rae", action: "list_invoices_old", status: "held" } as never];
     expect((await req("POST", `/v1/tafs/${RAE}/connections/g_old/disconnect-check`)).status).toBe(409);
     expect((await req("POST", `/v1/tafs/${RAE}/connections/g_old/disconnect-check`, "viewer")).status).toBe(403);
@@ -1331,7 +1333,7 @@ describe("tafs cloud", () => {
       { n: 2, note: "Drafts invoices", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false, draft: "drf_old" },
     ]);
     w.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "list_live" }] } as never];
-    const grants = ["live", "old", "new"].map((k) => ({ id: `g_${k}`, status: "connected", vendor: "Qonto", request: { agent: "rae", tools: [{ tool: `t_${k}`, name: `t_${k}` }] } }));
+    const grants = ["live", "old", "new"].map((k) => ({ id: `g_${k}`, status: "connected", vendor: "Qonto", shares_sign_in: [], request: { agent: "rae", tools: [{ tool: `t_${k}`, name: `t_${k}` }] } }));
     grants[0]!.request.tools[0]!.name = "list_live";
     const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
       if (url.endsWith("/grants")) return new Response(JSON.stringify({ grants }), { status: 200 });

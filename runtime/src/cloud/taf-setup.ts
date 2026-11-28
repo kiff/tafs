@@ -18,8 +18,6 @@ export interface GrantView {
   /** A managed connection's vendor account, as the provider names it, and its mode in planque's words ("Live", "Test", ...). */
   account_name?: string; mode_words?: string;
   request: { agent: string; server?: string; tools?: Array<{ tool: string; name?: string; title?: string; setup_reads?: boolean }>;
-    /** A connected grant whose sign-in (or key) this one uses (planque's reuse): removing that grant ends this one's too. */
-    reuse?: string;
     /** A browser grant's limits, as the owner approved them (kiff/planque#86): its sites, and `driver: "extension"` for their own Chrome. */
     browser?: { sites?: string[]; driver?: string; chrome_name?: string } };
   /** The connection's tools as KIFF names them, once planque has connected them: the Card's actions. */
@@ -37,6 +35,11 @@ export interface GrantView {
   signed_out_cause?: string;
   /** The tafs on the connection, by their names, as planque reads them. */
   used_by?: string[];
+  /**
+   * The account's other live grants on this connection's sign-in, as planque's removal works them out (pending ones
+   * included), each with its taf: `[]` when none, absent when planque couldn't read them, which counts as shared.
+   */
+  shares_sign_in?: Array<{ grant: string; agent?: string; taf?: string }>;
 }
 
 /** One line on who holds a connection's sign-in, for the apps to draw as it comes; none when planque doesn't say. */
@@ -219,7 +222,8 @@ export function setupView(input: { agent: string; grants: GrantView[]; knob: Kno
 /**
  * The taf's connected connections that no version uses: none of their tools (setup reads aside) is named on a Card in
  * force for the taf's agent, on a version's draft, or on the open trial's draft (`used`, every one folded). A connection
- * whose tools aren't known is never called unused, nor one whose sign-in another grant reuses, nor one something waits
+ * whose tools aren't known is never called unused, nor one whose sign-in another live grant shares (planque's
+ * `shares_sign_in`; absent counts as shared), nor one something waits
  * on (`waiting`: a run its sign-in holds; a held call is in `used` by its action). With `used` undefined (a read failed),
  * none is: it fails closed.
  * It only decides what the owner is offered to remove; nothing is removed here.
@@ -227,10 +231,11 @@ export function setupView(input: { agent: string; grants: GrantView[]; knob: Kno
 export function unusedGrants(grants: ReadonlyArray<GrantView>, agent: string, used: ReadonlySet<string> | undefined, waiting: ReadonlySet<string> = new Set()): Set<string> {
   const out = new Set<string>();
   if (!used) return out;
-  // A sign-in another grant reuses, any taf's: disconnecting it would sign that one out too, so it counts as used.
-  const reused = new Set(grants.filter((g) => g.status !== "revoked" && g.request.reuse).map((g) => g.request.reuse!));
   for (const g of grants) {
-    if (g.request.agent !== agent || g.status !== "connected" || reused.has(g.id) || waiting.has(g.id)) continue;
+    if (g.request.agent !== agent || g.status !== "connected" || waiting.has(g.id)) continue;
+    // A sign-in another live grant shares, any taf's, counts as used: planque keeps the sign-in for that grant, so
+    // disconnecting this one wouldn't free it. Unknown (planque couldn't say) counts as shared.
+    if (!Array.isArray(g.shares_sign_in) || g.shares_sign_in.length > 0) continue;
     // Its tools by their names in KIFF, as planque requested them; a connection holding setup reads only is never offered.
     const requested = g.request.tools ?? [];
     if (!requested.length || requested.some((t) => !t.name?.trim() && !t.setup_reads)) continue;
