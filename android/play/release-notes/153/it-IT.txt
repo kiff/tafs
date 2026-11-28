@@ -1,0 +1,3 @@
+• Mentre un taf lavora, i passi già fatti compaiono sotto quello che sta facendo.
+• Collega app mostra i due modi in cui un taf può usare i siti web e lo stato di ogni accesso salvato. Puoi accedere di nuovo a ciascuno.
+• Ti aspetta mostra un accesso a un sito che presto avrà bisogno di te, o che si è fermato e trattiene un'esecuzione, con Più tardi o Salta questa esecuzione.
