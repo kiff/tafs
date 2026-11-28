@@ -497,6 +497,12 @@ final class AppModel: ObservableObject {
     @Published private(set) var relink: Relink?
     private var relinkTask: Task<Void, Never>?
     private let signer: ApprovalSigning
+    /// The device key's confirmed signature over planque's request bytes, as the signed grants read and Disconnect use it:
+    /// handed to planque for one call, never the key or the signer itself.
+    func planqueSigning() -> @MainActor (Data) throws -> String {
+        let signer = self.signer
+        return { try signer.signConfirmed($0) }
+    }
     private let store: SampleStore?
     private let clock: () -> Date
     private var scriptPosition: [UUID: Int] = [:]

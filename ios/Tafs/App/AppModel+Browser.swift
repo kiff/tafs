@@ -11,9 +11,8 @@ extension AppModel {
         guard mode == .kiff, planqueReady, let tenant = kiffTenant else { return }
         let gen = accountGeneration
         signInProblem[key] = nil
-        let signer = self.signer
         planque.tenant = tenant
-        planque.signer = { try signer.signConfirmed($0) }
+        planque.signer = planqueSigning()
         defer { planque.signer = nil }
         do {
             let view = try await planque.siteSignIn(grant: grant)
@@ -76,9 +75,8 @@ extension AppModel {
         guard mode == .kiff, let taf = cloudTaf(for: tafID) else { return false }
         let gen = accountGeneration
         unusedRefused[grant] = nil
-        let signer = self.signer
         planque.tenant = kiffTenant
-        let proof = try? await planque.grantsReadProof(signedBy: { try signer.signConfirmed($0) })
+        let proof = try? await planque.grantsReadProof(signedBy: planqueSigning())
         let check: TafsCloud.DisconnectCheck
         do {
             check = try await cloud.disconnectCheck(taf: taf.id, grant: grant, proof: proof)
