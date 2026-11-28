@@ -316,12 +316,15 @@ struct HeldCallCard: View {
                 if !call.proposed.context.isEmpty {
                     Text(call.proposed.context).scaledFont(14).foregroundColor(Theme.soft)
                 }
-                Text(call.reason)
+                // KIFF's ask, every line of it: a pill for one line, a rounded box for several (a corner that large
+                // is a capsule on one line).
+                Text(call.reasonLines ?? call.reason)
                     .scaledFont(12, weight: .medium)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 10).padding(.vertical, 5)
                     .foregroundColor(Theme.amberText)
                     .background(Theme.amber.opacity(0.14))
-                    .clipShape(Capsule())
+                    .clipShape(RoundedRectangle(cornerRadius: call.reasonLines != nil ? 10 : 100, style: .continuous))
             }
             }
             .accessibilityElement(children: .ignore)
