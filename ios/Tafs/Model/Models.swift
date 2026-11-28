@@ -466,6 +466,10 @@ struct HeldCall: Identifiable, Hashable, Codable {
     var tafID: UUID
     var proposed: ProposedAction
     var reason: String          // "Over $50 each"
+    /// KIFF's reason on its own lines, when it wrote several (a per-send ask: what it sends, to whom, the subject, the
+    /// message): drawn by the card alone. `reason` stays one line for the notification, the watch, the Record and every
+    /// sentence it's put in. Nil for a one-line reason, or one saved before it.
+    var reasonLines: String?
     var heldAt: Date
     var expiresAt: Date
     /// KIFF's id for this held call, when it came from KIFF.

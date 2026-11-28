@@ -317,6 +317,9 @@ enum KIFFMapping {
         )
         call.kiffID = e.id
         call.proposalID = e.proposalID
+        // KIFF's ask can run to several lines (a send's recipients, subject and message): the card alone keeps them.
+        let lines = visibleLines(reason)
+        call.reasonLines = lines.contains("\n") ? lines : nil
         // A sign-in fill is never allowed without its release, which this app can't make yet: Refuse only.
         call.needsRelease = e.needsRelease ? true : nil
         // A purchase is approved only with every word it signs read; one that doesn't read is refused for its case, never approved.
@@ -491,6 +494,13 @@ enum KIFFMapping {
             kept.append(FileText.isControl(scalar) ? " " : scalar)
         }
         return String(kept)
+    }
+
+    /// `visible`, keeping the text's line breaks: a held call's ask, which KIFF writes on several lines, is drawn on as
+    /// many. "\r\n" and "\r" are one break; every other control character still becomes a space.
+    static func visibleLines(_ text: String) -> String {
+        text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+            .split(separator: "\n", omittingEmptySubsequences: false).map { visible(String($0)) }.joined(separator: "\n")
     }
 
     /// The amount to show above the answer: a parameter KIFF declares a unit for, in that

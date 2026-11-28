@@ -522,6 +522,11 @@ data class HeldCall(
   val proposed: ProposedAction,
   /** "Over $50 each" */
   val reason: String,
+  /**
+   * [reason] with KIFF's line breaks kept, when it has any (a per-send ask: what it sends, to whom, the subject, the message). The
+   * card draws it whole, in a box; every one-line place (Home's row, the watch, the Record) keeps [reason].
+   */
+  val reasonLines: String? = null,
   @Serializable(with = InstantAsString::class) val heldAt: Instant,
   @Serializable(with = InstantAsString::class) val expiresAt: Instant,
   /** KIFF's id for this held call, when it came from KIFF. */
