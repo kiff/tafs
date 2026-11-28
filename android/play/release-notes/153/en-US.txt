@@ -1,0 +1,3 @@
+• While a taf works, the steps it has done so far show under what it's doing.
+• Connect apps shows the two ways a taf can use websites, and how each saved sign-in is holding up. You can sign in again on any of them.
+• Needs you lists a website sign-in that needs you soon, or that stopped and holds a run, with Later or Skip this run.

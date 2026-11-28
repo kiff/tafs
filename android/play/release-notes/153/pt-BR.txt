@@ -1,0 +1,3 @@
+• Enquanto um taf trabalha, os passos que ele já fez aparecem abaixo do que ele está fazendo.
+• Conectar apps mostra as duas formas de um taf usar sites e como está cada login salvo. Você pode entrar de novo em qualquer um.
+• Precisa de você mostra um login em um site que logo vai precisar de você, ou que parou e segura uma execução, com Mais tarde ou Pular esta execução.
