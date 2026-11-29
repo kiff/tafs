@@ -303,7 +303,7 @@ data class SignedIn(val tenant: String, val grant: String, val code: String)
  */
 class PlanqueClient(
   private val transport: Transport,
-  val baseUrl: String = "https://planque.kiff.dev",
+  val baseUrl: String = DEFAULT_URL,
   private val signingTime: SigningTime = SigningTime(),
 ) {
   /** The account the phone signed in to KIFF with. */
@@ -739,6 +739,9 @@ class PlanqueClient(
   }
 
   companion object {
+    /** planque's address, unless a build sets another. */
+    const val DEFAULT_URL = "https://planque.kiff.dev"
+
     /** The header an API-key connection's key goes to planque in, once. */
     const val VENDOR_KEY = "Planque-Vendor-Key"
 
