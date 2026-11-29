@@ -820,6 +820,8 @@ export const sk: Words = {
   runs_title: "Jeho behy",
   install_no_tool: (n: number) => `Verzia ${n} nie je nainštalovaná: jej naplánovaná kontrola číta niečo, k čomu teraz nedosiahne žiadne pripojenie tohto tafu. Požiadaj Coacha, aby kontrolu zmenil na niečo, čo taf prečíta, a potom tú verziu nainštaluj.`,
   install_check_changed: (n: number) => `Verzia ${n} nie je nainštalovaná: to, čo by jej kontrola čítala, sa zmenilo, odkedy ste to videli. Pozrite si verziu znova a potom ju nainštalujte.`,
+  check_not_moved: (n) => `Verzia ${n} je nainštalovaná, ale jej kontrola stále číta pripojenie, ktoré ste odstránili, takže jej plánované spustenia nemôžu začať. Presuňte kontrolu a skúste to znova.`,
+  check_not_moved_retry: "Presunúť kontrolu",
   install_not_a_read: (n: number) => `Verzia ${n} nie je nainštalovaná: jej naplánovaná kontrola by niečo zmenila a kontrola smie len čítať. Požiadaj Coacha, aby kontrolu zmenil na takú, ktorá len číta, a potom tú verziu nainštaluj.`,
   coach_line_raw_result: "Dokončené: odpoveď uvidíte, keď otvoríte jeho beh.",
   runs_more: "Zobraziť všetky behy",
