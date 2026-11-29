@@ -30,6 +30,15 @@ enum SampleScreens {
     /// Connect apps: two of the person's own, then apps to connect.
     static var connectApps: TafsCloud.ConnectApps? { fixture("connect-apps") }
 
+    /// Browser batch 2's Connect apps: the same apps, with the two ways and two saved sign-ins (one needs you soon).
+    static var browserConnectApps: TafsCloud.ConnectApps? { fixture("connect-apps-browser") }
+
+    /// Browser batch 2's Needs you: a stopped sign-in holding Payroll's run, and Month end's that needs you soon.
+    static var browserSignIns: [SignInNeed] { (fixture("sign-ins") as SignInNeeds?)?.items ?? [] }
+
+    /// Browser batch 2's taf setup: a cloud browser connection with each site's health, and an older one no version uses.
+    static var browserSetup: TafsCloud.SetupView? { fixture("taf-setup-browser") }
+
     /// + New's gallery: every ready-made job, by category.
     static var gallery: TafsCloud.Gallery? { fixture("gallery") }
 

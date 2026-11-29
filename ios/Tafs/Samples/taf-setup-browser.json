@@ -1,0 +1,164 @@
+{
+  "connections": [
+    {
+      "id": "g_sample_browser",
+      "name": "Cloud browser",
+      "status": "connected",
+      "status_words": "Connected",
+      "reconnect": false,
+      "action_count": 1,
+      "action_words": "1 action",
+      "actions": [
+        {
+          "name": "browse",
+          "title": "Use supplier-portal.example",
+          "limits": [
+            "50 page visits a day"
+          ],
+          "steps": [
+            1
+          ],
+          "step_words": "Step 1"
+        }
+      ],
+      "steps": [
+        1
+      ],
+      "workflow_steps": [],
+      "running": false,
+      "stats": {
+        "calls": 0,
+        "done": 0,
+        "held": 0,
+        "words": "No calls yet",
+        "complete": true,
+        "activity_query": ""
+      },
+      "way": "cloud",
+      "way_words": {
+        "title": "Cloud browser",
+        "line": "Works while your computer is off."
+      },
+      "sites": [
+        {
+          "site": "supplier-portal.example",
+          "health": {
+            "state": "needs_you_soon",
+            "words": {
+              "line": "Needs you by Tue 2 Dec",
+              "why": "At 07:00, tafs opened one page of the site with your saved sign-in, without clicking anything. The site set your saved sign-in to end on 2 Dec."
+            }
+          }
+        },
+        {
+          "site": "books.example",
+          "health": {
+            "state": "signed_in",
+            "words": {
+              "line": "Signed in · checked today 07:00"
+            }
+          }
+        }
+      ],
+      "site_sign_in": {
+        "title": "Sign in again",
+        "words": "Sign in to the site yourself, in a live view. Your password is never kept."
+      }
+    },
+    {
+      "id": "g_sample_browser_old",
+      "name": "Cloud browser",
+      "status": "connected",
+      "status_words": "Connected",
+      "reconnect": false,
+      "action_count": 1,
+      "action_words": "1 action",
+      "actions": [
+        {
+          "name": "browse",
+          "title": "Use supplier-portal.example",
+          "limits": [
+            "50 page visits a day"
+          ],
+          "steps": [
+            1
+          ],
+          "step_words": "Step 1"
+        }
+      ],
+      "steps": [
+        1
+      ],
+      "workflow_steps": [],
+      "running": false,
+      "stats": {
+        "calls": 0,
+        "done": 0,
+        "held": 0,
+        "words": "No calls yet",
+        "complete": true,
+        "activity_query": ""
+      },
+      "way": "cloud",
+      "way_words": {
+        "title": "Cloud browser",
+        "line": "Works while your computer is off."
+      },
+      "unused": {
+        "words": "No version of Month end uses this connection.",
+        "remove": "Disconnect",
+        "confirm": {
+          "title": "Disconnect this connection from Month end?",
+          "body": "Its saved sign-in ends here. No version of Month end uses it, and you can connect it again later."
+        }
+      }
+    }
+  ],
+  "workflow": {
+    "title": "Workflow",
+    "summary": "Reads the supplier portal each month end",
+    "steps": [
+      {
+        "number": 1,
+        "label": "Read the portal",
+        "words": "",
+        "app": "Cloud browser",
+        "grant": "g_sample_browser",
+        "running": false
+      }
+    ],
+    "running_step": null
+  },
+  "memory": {
+    "count": 0,
+    "title": "Memory",
+    "latest": null
+  },
+  "versions": {
+    "title": "Versions",
+    "summary": "Version 2 is live",
+    "live": 2,
+    "earlier": 1
+  },
+  "connections_error": null,
+  "browsing": {
+    "sites": [
+      "supplier-portal.example",
+      "books.example"
+    ],
+    "way": "cloud",
+    "way_words": {
+      "title": "Cloud browser",
+      "line": "Works while your computer is off."
+    },
+    "reason": "schedule",
+    "why": "Coach chose the cloud browser because Month end runs at 07:00, when you may be away.",
+    "chosen_by": "coach",
+    "switch": {
+      "words": {
+        "button": "Use your Chrome instead"
+      },
+      "ask": "Change Month end to use my Chrome for supplier-portal.example."
+    }
+  }
+}
