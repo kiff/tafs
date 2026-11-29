@@ -5991,9 +5991,9 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
       throw new HTTPError(409, "its browser connection's sites haven't been read since tafs cloud began checking them, so this version isn't made: ask the owner to open the taf in tafs once, then send the result again", { code: "sites_unread" });
     }
     const ownerNotes = notes === undefined ? taf.ownerNotes : notes || undefined;
-    const mismatch = Array.isArray(sites) && (browses || sites.length) ? sitesMismatch([built.work?.instructions ?? "", ownerNotes ?? ""].filter(Boolean).join("\n\n"), sites) : undefined;
+    const mismatch = Array.isArray(sites) && (browses || sites.length) ? sitesMismatch({ job: built.work?.instructions, owner: ownerNotes }, sites, how !== undefined) : undefined;
     if (mismatch) {
-      console.log(JSON.stringify({ event: "version_sites_mismatch", taf: taf.id }));
+      console.log(JSON.stringify({ event: "version_sites_mismatch", taf: taf.id, has_how: how !== undefined, has_notes: notes !== undefined }));
       throw new HTTPError(409, mismatch, { code: "sites_mismatch" });
     }
   }

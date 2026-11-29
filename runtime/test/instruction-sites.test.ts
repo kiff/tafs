@@ -11,25 +11,40 @@ describe("a browser taf's instructions against its sites", () => {
   });
 
   it("refuses a paragraph that lists some of its sites but not all, naming the ones left out", () => {
-    expect(sitesMismatch("Work on shop-a.example and shop-b.example only.\n\nIt also reads store-e.example.", sites))
-      .toContain("a paragraph lists shop-a.example, shop-b.example but not store-e.example");
+    expect(sitesMismatch({ job: "Work on shop-a.example and shop-b.example only.\n\nIt also reads store-e.example." }, sites, true))
+      .toContain('in its job\'s own instructions (how), the paragraph "Work on shop-a.example and shop-b.example only." lists shop-a.example, shop-b.example but not store-e.example');
   });
 
   it("refuses a site its grant doesn't hold", () => {
-    expect(sitesMismatch("Work on shop-a.example, shop-b.example and store-e.example. Compare with other-g.example.", sites))
-      .toContain("they name other-g.example, which its browser connection doesn't hold");
+    expect(sitesMismatch({ owner: "Work on shop-a.example, shop-b.example and store-e.example. Compare with other-g.example." }, sites))
+      .toContain("in the owner's instructions (notes), the paragraph \"Work on shop-a.example, shop-b.example and store-e.example. Compare with other-g.example.\" names other-g.example, which its browser connection doesn't hold");
   });
 
   it("lets through every list naming all its sites, a name in front of one, a paragraph naming one alone, and no sites at all", () => {
-    expect(sitesMismatch("Work on shop-a.example, www.shop-b.example and store-e.example only.\n\nOn store-e.example, read the deals page first.", sites)).toBeUndefined();
-    expect(sitesMismatch("Find the cheapest charger.", sites)).toBeUndefined();
+    expect(sitesMismatch({ job: "Work on shop-a.example, www.shop-b.example and store-e.example only.\n\nOn store-e.example, read the deals page first." }, sites)).toBeUndefined();
+    expect(sitesMismatch({ job: "Find the cheapest charger." }, sites)).toBeUndefined();
     // A granted name in front (www.) and the text naming the site without it are the same site.
-    expect(sitesMismatch("Work on shop-a.example, shop-b.example and store-e.example.", ["shop-a.example", "shop-b.example", "www.store-e.example"])).toBeUndefined();
+    expect(sitesMismatch({ owner: "Work on shop-a.example, shop-b.example and store-e.example." }, ["shop-a.example", "shop-b.example", "www.store-e.example"])).toBeUndefined();
     // A taf granted wikipedia.org opens an article on its language's name.
-    expect(sitesMismatch("Open https://fr.wikipedia.org/wiki/Lyon.", ["wikipedia.org"])).toBeUndefined();
+    expect(sitesMismatch({ job: "Open https://fr.wikipedia.org/wiki/Lyon." }, ["wikipedia.org"])).toBeUndefined();
+  });
+
+  // Shopping scout's next version, 29 Nov: refused three times while the four-site paragraph from setup stayed.
+  it("says which part holds the old paragraph, and shows the job's instructions in full when no how was sent", () => {
+    const four = "Find things on shop-a.example and shop-b.example only. Never use another site.";
+    // (a) No how: the job's paragraph is the old one; the words carry it in full to rewrite.
+    const a = sitesMismatch({ job: four, owner: "It works on shop-a.example, shop-b.example and store-e.example." }, sites, false)!;
+    expect(a).toContain(`in its job's own instructions (how), the paragraph "${four}" lists shop-a.example, shop-b.example but not store-e.example`);
+    expect(a).toContain(`This result sent no how, so its job's own instructions are still the ones from before. They read, in full: «${four}». Send how with them written again in full, that paragraph rewritten or dropped, never kept beside a new one`);
+    expect(a).not.toContain("the owner's instructions (notes), the paragraph");
+    // (b) A how that kept the old paragraph and added a new one beside it: the old one named, to drop.
+    const b = sitesMismatch({ job: `${four}\n\nFind things on shop-a.example, shop-b.example and store-e.example.` }, sites, true)!;
+    expect(b).toContain(`the paragraph "${four}" lists shop-a.example, shop-b.example but not store-e.example`);
+    expect(b).toContain("Rewrite or drop that paragraph in how, never keep it beside a new one");
+    expect(b).not.toContain("They read, in full");
   });
 
   it("checks nothing without sites", () => {
-    expect(sitesMismatch("Work on shop-a.example only.", [])).toBeUndefined();
+    expect(sitesMismatch({ job: "Work on shop-a.example only." }, [])).toBeUndefined();
   });
 });
