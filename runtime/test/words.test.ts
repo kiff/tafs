@@ -96,6 +96,25 @@ describe("tafs cloud's words in the languages added since, partial until written
     }
   });
 
+  // The apps ship app/strings/languages.json's languages; a person reading one tafs cloud doesn't speak got every line
+  // of tafs cloud's in English (29 Nov, the owner's Arabic screenshots). Every one is tafs cloud's, picked from the
+  // header the apps send for it: the language, its base, then English.
+  it("speaks every language the apps ship, each picked from the header the apps send for it", () => {
+    const apps = JSON.parse(readFileSync(new URL("../../app/strings/languages.json", import.meta.url), "utf8")) as { shipped: string[] };
+    expect(apps.shipped.length).toBeGreaterThan(40);
+    for (const lang of apps.shipped) {
+      expect(LANGUAGES as readonly string[], `${lang}: the apps ship it, tafs cloud doesn't speak it`).toContain(lang);
+      const base = lang.split("-")[0];
+      expect(languageFrom(lang === base ? `${lang}, en;q=0.9` : `${lang}, ${base};q=0.9, en;q=0.8`), lang).toBe(lang);
+    }
+    // By its script, as the apps send it; Serbian in Cyrillic isn't the Latin the apps ship.
+    for (const tag of ["sr-Latn", "sr-Latn-RS", "sr_latn"]) expect(languageFrom(tag), tag).toBe("sr-Latn");
+    for (const tag of ["sr", "sr-Cyrl", "sr-RS"]) expect(languageFrom(tag), tag).toBe("en");
+    for (const [tag, lang] of [["ar-SA", "ar"], ["he-IL", "he"], ["iw", "he"], ["ur-PK", "ur"], ["ca-ES", "ca"], ["hi-IN", "hi"]] as const) {
+      expect(languageFrom(tag), tag).toBe(lang);
+    }
+  });
+
   it("reads English where a line isn't written, and the line where it is", () => {
     for (const lang of PARTIAL_LANGUAGES) {
       const own = writtenIn(lang) as Record<string, unknown>;
