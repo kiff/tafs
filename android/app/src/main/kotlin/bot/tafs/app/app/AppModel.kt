@@ -8606,15 +8606,19 @@ class AppModel(
     val cloudId = _state.value.taf(tafId)?.cloudId
     if (_state.value.mode != Mode.kiff || cloudId == null) return
     val generation = accountGeneration
-    try {
-      cloud.cancelSwitch(cloudId)
+    val words = try {
+      cloud.cancelSwitch(cloudId).words?.takeIf { it.isNotBlank() }
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
       if (generation != accountGeneration) return
       versionError(tafId, Words.Version.switchNotCancelled(why = ErrorWords.of(e)))
+      null
     }
     loadVersions(tafId)
+    // Cancelled because the version couldn't go live (its Card was confirmed already, and stays): tafs cloud's words say why,
+    // so Cancel never looks like it quietly did nothing. Set after the read, which clears the taf's version error once it loads.
+    if (words != null && generation == accountGeneration) versionError(tafId, words)
   }
 
   // MARK: Doors (docs/doors.md)
