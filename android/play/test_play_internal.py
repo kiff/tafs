@@ -67,13 +67,29 @@ class PlayInternal(unittest.TestCase):
         for u in commits:
             self.assertTrue(u.endswith(":commit?changesNotSentForReview=true"), u)
 
-    def test_with_managed_publishing_on_the_refused_parameter_is_dropped_and_the_edit_committed(self):
-        # Play, 21 Nov 00:04, with managed publishing on: the parameter is refused, since a commit's changes wait for Publish.
+    MANAGED_REFUSAL = '{"error": {"message": "Changes are sent for review automatically. The query parameter changesNotSentForReview must not be set."}}'
+
+    def test_with_managed_publishing_on_nothing_is_committed_unless_the_console_was_checked_clear(self):
+        # Play, 21 Nov 00:04, with managed publishing on: the parameter is refused. A plain commit then sends every change
+        # saved in the console for review (29 Nov: a saved production change went with 155's upload), so none is made.
         p.version_code = lambda wear=False: 400000010
         self.answers["/edits/e1/bundles"] = {"versionCode": 400000010}
-        self.refusals["/edits/e1:commit?changesNotSentForReview=true"] = p.PlayError(
-            400, '{"error": {"message": "Changes are sent for review automatically. The query parameter changesNotSentForReview must not be set."}}', "400")
-        p.upload(self.bundle.name, wear=True)
+        os.environ.pop("PLAY_CONSOLE_CLEAR", None)
+        self.refusals["/edits/e1:commit?changesNotSentForReview=true"] = p.PlayError(400, self.MANAGED_REFUSAL, "400")
+        with self.assertRaises(SystemExit) as stopped:
+            p.upload(self.bundle.name, wear=True)
+        self.assertIn("console_clear", str(stopped.exception))
+        self.assertEqual([u.replace(p.API, "") for u in self.urls if ":commit" in u], ["/edits/e1:commit?changesNotSentForReview=true"])
+
+    def test_with_managed_publishing_on_and_the_console_checked_clear_the_edit_is_committed(self):
+        p.version_code = lambda wear=False: 400000010
+        self.answers["/edits/e1/bundles"] = {"versionCode": 400000010}
+        self.refusals["/edits/e1:commit?changesNotSentForReview=true"] = p.PlayError(400, self.MANAGED_REFUSAL, "400")
+        os.environ["PLAY_CONSOLE_CLEAR"] = "yes"
+        try:
+            p.upload(self.bundle.name, wear=True)
+        finally:
+            os.environ.pop("PLAY_CONSOLE_CLEAR", None)
         commits = [u.replace(p.API, "") for u in self.urls if ":commit" in u]
         self.assertEqual(commits, ["/edits/e1:commit?changesNotSentForReview=true", "/edits/e1:commit"])
 
