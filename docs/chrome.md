@@ -281,29 +281,6 @@ step = {id: "op_…", nonce, exp: <unix ms, at most 30 s ahead>, chrome_id, run,
 **The extension runs nothing that isn't planque's, for this Chrome, unexpired and new** (`protocol.checkStep`). A nonce
 is remembered for 10 minutes, in `chrome.storage.session`, so a step replayed after MV3 stops the service worker is still
 refused.
-
-## Steps
-
-**planque sends** `{type: "step", step, sig}`, where `sig` is its step key's signature over `step`:
-
-```
-step = {id: "op_…", nonce, exp: <unix ms, at most 30 s ahead>, chrome_id, run, taf, grant,
-        sites: ["shop.example", …], sites_signed: {sites, sig},        // sig: the phone's, tafs-chrome/sites/v1
-        sensitive_allowed?: [{site, sig}],                            // sig: the phone's, tafs-chrome/sensitive/v1
-        op: "open" | "read" | "act" | "hand" | "close",
-        url?,                          // open: a start URL or a link from the current read, already checked by planque
-        offset?,                       // read: a later window of the page's text (a whole number, 0 or more; default 0)
-        read_id?,                      // act, hand: the read it was planned from
-        hand?: {words, ref?},          // hand: what the person is asked to do in the page (a step handed to the person, below)
-        act?: {kind: "click" | "fill" | "select" | "check" | "press" | "scroll" | "back", ref?, value?, keys?, sealed?},
-        release?}                      // only with act.sealed: the phone's release
-```
-
-**A clock that is a little off.** The extension checks `exp` against its computer's clock, which drifts (one that doesn't sync can be a minute or more out), and a step checked against the wrong now would be refused whole. So the check has slack: `SKEW_MS` (60 s) either way, and when planque's welcome carries its own time (`now`, unix ms, within 2 minutes of this clock), the clock is read by that offset and the slack is `SKEW_KNOWN_MS` (5 s) (`protocol.js`, `clockOffset`). The welcome's proof covers the connection's nonces, not the time, so the offset only ever shifts the reading a little. A step is still signed, bound to this Chrome, and takes once: the slack widens how long its expiry reads as valid, never what it may do.
-
-**The extension runs nothing that isn't planque's, for this Chrome, unexpired and new** (`protocol.checkStep`). A nonce
-is remembered for 10 minutes, in `chrome.storage.session`, so a step replayed after MV3 stops the service worker is still
-refused.
 - **A run's sites are the phone's, never planque's word alone.** When the owner approves a grant, the phone signs its
   sites (`tafs-chrome/sites/v1` over `{chrome_id, grant, sites}`). A run's first step carries that as `sites_signed`, and
   its `sites` must lie within the signed list (`protocol.checkSites`, with the paired `phone_key`). Later steps can never
