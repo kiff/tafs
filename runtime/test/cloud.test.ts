@@ -6178,6 +6178,80 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(kept.w.agents.agents.get(`t_acme|${NEW}`)!.instructions).toContain('- the form "Leads": id Lx9fQ2');
   });
 
+  // The contract with Coach's show tool (kiff/agents tool/show/testdata/tafs-result-fields.json, kept here byte for byte
+  // as contracts/coach-result-fields.json, each repo's CI comparing the two): every taf field tafs cloud reads from a
+  // result, each one read through the real hand-over. On 29 Nov show refused how, try, browse, keep_both, repoints and
+  // withdraws while tafs cloud read them, so a re-point and a version's job instructions never arrived.
+  describe("the Coach result contract", () => {
+    const contract = JSON.parse(readFileSync(new URL("../../contracts/coach-result-fields.json", import.meta.url), "utf8")) as Record<string, { taf: Record<string, unknown> } & Record<string, unknown>>;
+    // What tafs cloud reads of each kind of result: a field added to the reader without the contract, or the other way
+    // round, fails here.
+    const READS = {
+      new_taf: ["agent", "name", "job", "draft", "unscheduled", "kickoff", "instructions", "summary", "recipe", "browse", "sources", "disclose", "writes_for"],
+      improvement: ["agent", "name", "job", "improves", "draft", "note", "notes", "how", "try", "summary", "browse", "keep_both", "sources", "disclose", "writes_for"],
+      repoint: ["agent", "name", "job", "improves", "draft", "note", "repoints", "withdraws"],
+    };
+    it("names every field tafs cloud reads, and no other", () => {
+      for (const [kind, keys] of Object.entries(READS)) expect(Object.keys(contract[kind]!.taf).sort(), kind).toEqual([...keys].sort());
+    });
+
+    const scout = async (w: ReturnType<typeof world>) => {
+      const id = "taf-0123456789abcdef0123";
+      await w.agents.api.putAgent("t_acme", id, {} as never);
+      w.tafs.held.set(`t_acme#${id}`, { id, name: "Scout", job: "custom", kiffAgent: "scout-aaa1", nameClaim: "c-scout", created: "2026-10-16T09:00:00Z",
+        tools: ["browse_open_aaa1", "browse_read_aaa1"], work: { kickoff: "Find what the owner asks for.", instructions: "Only public pages of the listed sites." } } as never);
+      return id;
+    };
+
+    it("makes a new taf from the contract's new_taf, every field kept", async () => {
+      const p = await paused(contract.new_taf as Record<string, unknown>);
+      p.w.agents.access.set("u_ana", { cards_manage: true });
+      p.w.agents.setupDrafts.set("drf_01", { tenant: "t_acme", agent: "scout-aaa1" });
+      await p.note();
+      const made = [...p.w.tafs.held.values()].find((t) => t.kiffAgent === "scout-aaa1");
+      expect(p.answer(), JSON.stringify(p.answer())).toMatchObject({ answer: { taf_id: made?.id } });
+      expect(made).toMatchObject({ name: "Scout", job: "custom", summary: "Finds things on public shop pages.", recipe: "answer-questions-about-orders", writesFor: "Example Co",
+        browse: { way: "cloud", reason: "door" }, work: { kickoff: "Find what the owner asks for on the listed sites.", instructions: "Only public pages of the listed sites.", sources: [{ kind: "sheet", name: "Finds", id: "Sh33t1d" }] } });
+      expect(made?.disclose).toEqual([{ tool: "browse_open_aaa1", fields: ["url"] }]);
+    });
+
+    it("makes the next version from the contract's improvement, every field kept for that version", async () => {
+      const p = await paused(contract.improvement as Record<string, unknown>);
+      p.w.agents.access.set("u_ana", { cards_manage: true });
+      const id = await scout(p.w);
+      await p.deps.coach!.put(`t_acme#browser-sites`, { agents: { "scout-aaa1": "any" }, at: p.w.now.toISOString() }, new Date("2027-12-01"));
+      await p.note();
+      const n = (p.answer() as { answer: { version?: number } }).answer.version!;
+      expect(JSON.stringify(p.answer())).toContain("\"version\":");
+      const def = p.w.agents.versionDefs.get(`t_acme|${id}|${n}`)!;
+      expect(def.instructions).toContain("Only public pages of these six sites; you may open a site's own search address.");
+      expect(def.instructions).toContain("Cheapest first.");
+      expect(def.instructions).toContain('- the sheet "Finds": id Sh33t1d');
+      const kept = p.w.tafs.held.get(`t_acme#${id}`)!;
+      expect(kept).toMatchObject({ tries: { [String(n)]: "Find a 55-inch TV under 600 EUR on otto.de." }, summaries: { [String(n)]: "Finds the cheapest offers on six shops." },
+        browseBy: { [String(n)]: { way: "cloud", reason: "schedule", time: "09:30" } }, keepBothBy: { [String(n)]: ["otto"] }, sourcesBy: { [String(n)]: [{ kind: "sheet", name: "Finds", id: "Sh33t1d" }] },
+        howBy: { [String(n)]: "Only public pages of these six sites; you may open a site's own search address." } });
+      expect(kept.disclose).toEqual([{ tool: "browse_read_aaa1", fields: ["url"] }]);
+    });
+
+    it("re-points the version being tried from the contract's repoint, and withdraws the one made by mistake", async () => {
+      const p = await paused(contract.repoint as Record<string, unknown>);
+      p.w.agents.access.set("u_ana", { cards_manage: true });
+      const id = await scout(p.w);
+      p.w.agents.versions.set(`t_acme|${id}`, [
+        { n: 1, note: "Started", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+        { n: 4, note: "Six sites", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d4", live: false, draft: "drf_02" },
+        { n: 5, note: "Made by mistake", by: "setup", by_kind: "agent", created: "2026-10-21T09:00:00Z", digest: "d5", live: false },
+      ]);
+      p.w.agents.trials.set(`t_acme|${id}`, { id: "tr_4", n: 4, draft: "drf_02", started: "2026-10-20T10:00:00Z", used: "2026-10-20T10:00:00Z" });
+      await p.note();
+      expect(JSON.stringify(p.answer())).not.toContain("failed");
+      const kept = p.w.tafs.held.get(`t_acme#${id}`)!;
+      expect(kept.draftBy).toEqual({ "4": "drf_03" });
+      expect(kept.withdrawn).toEqual([5]);
+    });
+  });
+
   it("makes the taf for the person whose run it is, once, and answers in its own name", async () => {
     const { w, run, note, answer } = await paused();
     w.agents.access.set("u_ana", { cards_manage: true });
