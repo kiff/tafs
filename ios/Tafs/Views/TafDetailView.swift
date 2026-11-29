@@ -352,7 +352,8 @@ struct TafDetailView: View {
             }
             .accessibilityIdentifier("setup.startsWhen")
         }
-        if model.mode == .kiff { ConnectedToolsRing(taf: taf) { activitySelection = $0; section = 1 } }
+        // Browser batch 2's screenshots over the sample (`-browser YES`) draw tafs cloud's connections, as a signed-in phone does.
+        if model.mode == .kiff || Screenshots.browser { ConnectedToolsRing(taf: taf) { activitySelection = $0; section = 1 } }
         else { ConnectionsPanel(tafID: taf.id) }
         if (model.mode == .kiff && cloud != nil) || screenshot {
             PanelLink { ResultsGoToView(tafID: taf.id) } label: {

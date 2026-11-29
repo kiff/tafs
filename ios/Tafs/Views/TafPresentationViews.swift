@@ -42,6 +42,9 @@ struct ConnectedToolsRing: View {
             if source == nil && model.tafSetupErrors[taf.id] == nil { ProgressView() }
             if let source {
                 ring(source.connections)
+                // How the taf uses websites, when it does (docs/api.md, "Coach's pick, and why"): its way, Coach's reason, and
+                // the other way's button, in tafs cloud's words.
+                if let browsing = source.browsing?.value { BrowsingPanel(tafID: taf.id, browsing: browsing) }
                 DisclosureGroup(isExpanded: $workflow) {
                     ForEach(source.workflow.steps) { step in
                         HStack(alignment: .top) {
@@ -65,12 +68,20 @@ struct ConnectedToolsRing: View {
         }
         .sheet(isPresented: $connect) { NavStack { ConnectAppsView().environmentObject(model) } }
         .alert(taf.name, isPresented: $job) { Button(Words.Common.done, role: .cancel) {} } message: { Text(taf.job) }
+        // `-browserSheet YES`: the browser connection no version uses, opened for browser batch 2's screenshots.
+        .onChange(of: model.tafSetups[taf.id]?.connections.count) { _ in openBrowserSheetForScreenshot() }
         // Its workflow, asked for by name (`AppModel.requestedTafPage`).
-        .onAppear { take(model.requestedTafPage) }
+        .onAppear { take(model.requestedTafPage); openBrowserSheetForScreenshot() }
         .onChange(of: model.requestedTafPage) { take($0) }
     }
 
     private func coach() { model.improveTaf(taf.id); model.coachOpen = true }
+
+    private func openBrowserSheetForScreenshot() {
+        guard Screenshots.browserSheet, app == nil, let connections = model.tafSetups[taf.id]?.connections,
+              let unused = connections.first(where: { $0.unusedOffer != nil }) else { return }
+        app = Node(app: unused, others: [])
+    }
 
     private func take(_ request: AppModel.TafPageRequest?) {
         guard let request, request.taf == taf.id, request.page == .workflow else { return }
@@ -151,6 +162,8 @@ private struct ConnectedAppSheet: View {
     var others: [TafsCloud.ConnectedApp] = []
     let activity: (String) -> Void
     @State private var disconnect = false
+    /// Disconnect on a connection tafs cloud offered as unused, asked with tafs cloud's confirmation.
+    @State private var disconnectUnused = false
     @State private var disconnectOther: TafsCloud.ConnectedApp?
     @State private var busy = false
     @State private var replacing: PlanqueClient.Grant?
@@ -182,7 +195,17 @@ private struct ConnectedAppSheet: View {
                         }
                     }
                     if let error = model.reconnectErrors[app.id] { Text(error).foregroundColor(Theme.no) }
+                    // No version uses it and nothing waits on it: tafs cloud's line, for someone who manages the taf.
+                    if let unused = app.unusedOffer, model.manages(tafID) {
+                        Text(unused.words).scaledFont(14).foregroundColor(Theme.amberText).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("connection-unused-" + app.id)
+                    }
+                    if let refused = model.unusedRefused[app.id] {
+                        Text(refused).scaledFont(13).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
+                // A browser connection's way, each site's sign-in health, and Sign in again (docs/api.md, "Sign-in health").
+                ConnectionBrowsingSection(tafID: tafID, app: app)
                 Section(Words.Taf.App.whatItMayDo) {
                     ForEach(app.actions) { action in
                         VStack(alignment: .leading, spacing: 5) {
@@ -218,7 +241,14 @@ private struct ConnectedAppSheet: View {
                 if model.manages(tafID) {
                     Section {
                         Button(Words.Taf.App.addActions) { dismiss(); model.improveTaf(tafID); model.coachOpen = true }
-                        Button(Words.Connect.disconnectButton, role: .destructive) { disconnect = true }.confirming().disabled(busy)
+                        // Offered as unused: tafs cloud's button and confirmation, and tafs cloud checks again before planque
+                        // disconnects it. Otherwise, today's Disconnect.
+                        if let unused = app.unusedOffer {
+                            Button(unused.remove, role: .destructive) { disconnectUnused = true }.confirming().disabled(busy)
+                                .accessibilityIdentifier("connection-disconnect-" + app.id)
+                        } else {
+                            Button(Words.Connect.disconnectButton, role: .destructive) { disconnect = true }.confirming().disabled(busy)
+                        }
                     }
                 }
             }
@@ -228,12 +258,39 @@ private struct ConnectedAppSheet: View {
                 ConnectApprovalSheet(start: .init(grant: g.id, needsKey: true)).environmentObject(model)
             }
             .reapprovalSheet($reapproving) { await model.loadTafSetup(tafID) }
+            .confirmationDialog(app.unusedOffer?.confirmTitle ?? "", isPresented: $disconnectUnused, titleVisibility: .visible) {
+                if let unused = app.unusedOffer {
+                    Button(unused.remove, role: .destructive) {
+                        busy = true
+                        Task {
+                            defer { busy = false }
+                            // Read again whatever the answer, as the plain Disconnect is: a removal planque made
+                            // but whose answer was lost shows as ended, never as Connected.
+                            let done = await model.disconnectUnused(tafID, grant: app.id)
+                            await model.loadTafSetup(tafID)
+                            if done { dismiss() }
+                        }
+                    }
+                    .accessibilityIdentifier("connection-disconnect-confirm")
+                }
+            } message: {
+                if let body = app.unusedOffer?.confirmBody { Text(body) }
+            }
+            // Its connection gone from the Setup read again (ended at planque, however its answer went): the sheet closes, so
+            // it never goes on saying Connected.
+            .onChange(of: model.tafSetups[tafID]?.connections.map(\.id)) { ids in
+                if let ids, !ids.contains(app.id) { dismiss() }
+            }
             .confirmationDialog(Words.Connect.disconnectAppQuestion(app: "\(app.name)"), isPresented: $disconnect, titleVisibility: .visible) {
                 Button(Words.Connect.disconnectButton, role: .destructive) {
                     busy = true
                     Task {
                         defer { busy = false }
-                        if await model.disconnect(grantID: app.id) { await model.loadTafSetup(tafID); dismiss() }
+                        // The Setup is read again whatever planque answered: a removal planque made but whose answer was lost
+                        // shows as ended, never as Connected. The sheet closes once its connection is gone.
+                        let done = await model.disconnect(grantID: app.id)
+                        await model.loadTafSetup(tafID)
+                        if done { dismiss() }
                     }
                 }
             } message: { Text(Words.Connect.disconnectBody) }
@@ -245,7 +302,9 @@ private struct ConnectedAppSheet: View {
                     busy = true
                     Task {
                         defer { busy = false }
-                        if await model.disconnect(grantID: other.id) { await model.loadTafSetup(tafID); dismiss() }
+                        let done = await model.disconnect(grantID: other.id)
+                        await model.loadTafSetup(tafID)
+                        if done { dismiss() }
                     }
                 }
             } message: { Text(Words.Connect.disconnectBody) }

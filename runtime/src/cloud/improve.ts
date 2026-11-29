@@ -45,6 +45,8 @@ export interface ImprovedTaf {
   kiffAgent: string;
   /** Its instructions from the owner, as its live definition has them. */
   ownerNotes?: string;
+  /** A taf with its own job: that job's instructions as its live version has them (written at setup, or by a version's `how`). */
+  how?: string;
   /** Its versions, oldest first, without the ones Coach withdrew; undefined when they couldn't be read. */
   versions?: ReadonlyArray<{ n: number; note: string; live: boolean }>;
   /** The version the owner is trying now (its open trial), if any. */
@@ -157,6 +159,7 @@ const bytes = (s: string) => Buffer.byteLength(s, "utf8");
 export function improveContext(taf: ImprovedTaf, card: CardSummary, calls: ActivityCall[], ownerText: string, cards: HeldCard[] = [],
   maxBytes = Number.POSITIVE_INFINITY): string {
   const notes = taf.ownerNotes?.trim();
+  const how = taf.how?.trim();
   const build = (shown: ActivityCall[], held: HeldCard[], cut: { messages: boolean; calls: number; cards: string[] }) => {
     const left = [
       ...(cut.messages ? ["the vendor's messages on its calls are shortened"] : []),
@@ -167,6 +170,10 @@ export function improveContext(taf: ImprovedTaf, card: CardSummary, calls: Activ
       `[improve taf ${taf.id}]`,
       `The owner wants to improve this taf, not set up a new one.`,
       `Name: ${taf.name}. Job: ${taf.job}. Its agent in KIFF: ${taf.kiffAgent}.`,
+      // Its job's own instructions come first in every run (a site list, start pages): shown, so a version that changes
+      // what they say rewrites them (how), never leaving a paragraph that says otherwise (a version that added two sites
+      // kept "four sites only", 29 Nov).
+      ...(how ? [`Its job's own instructions, which every run reads before the owner's (rewrite them in full as how when a change touches what they say): ${how}`] : []),
       notes ? `Its instructions from the owner, as its live version has them: ${notes}` : "It has no instructions from the owner beyond its job.",
       ...versionLines(taf),
       card.tools.length ? `Tools on its Card: ${card.tools.join(", ")}.` : "It has no tools on an active Card.",

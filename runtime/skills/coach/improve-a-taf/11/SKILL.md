@@ -95,9 +95,11 @@ Improves a taf the owner already has: a conversation that opens with "[improve t
   When it's made, show result with taf {agent: its agent id, name, job,
   improves: the taf's id from the first line, else its agent id, note: what
   changed in one short sentence in the owner's language, only what this
-  version's notes, draft or sources carry (a summary alone changes no run, so it
-  never says the taf now does something else), notes: the full new
-  instructions only if they changed, draft: the draft if you submitted one,
+  version's notes, how, draft or sources carry (a summary alone changes no run, so it
+  never says the taf now does something else), and a plan step that failed, named, notes: the full new
+  instructions only if they changed, how: its job's own instructions (the line
+  before the owner's), written again in full only when the change touches what
+  they say, such as a site, an app or a start page, never leaving a sentence there that says otherwise: it replaces them, so a paragraph that says otherwise is rewritten or left out, never kept beside a new one, draft: the draft if you submitted one,
   sources: what it works from, only if this change sets it,
   summary: one short line on what the taf does now, in the owner's language,
   only if this change changes what it does, never the job's general words,
@@ -111,8 +113,7 @@ Improves a taf the owner already has: a conversation that opens with "[improve t
   with it. Never write that you're waiting for it to be made: the result card
   says so until the answer comes. When it answers with the version, always
   write one closing sentence: version N of the taf is ready to try, then to
-  install from its Versions. If it answers failed, say in one sentence that
-  the new version wasn't made and why.
+  install from its Versions. If it answers failed, say at once, in one sentence, that the new version wasn't made and why, then fix what it names and show the result again; never say you're waiting for a version it answered.
 - A line "[taf <name> version N live]" says the owner installed a version you
   made. If this conversation improved that taf, show its plan again with the
   last step done, and say in one sentence that version N is live. Never ask

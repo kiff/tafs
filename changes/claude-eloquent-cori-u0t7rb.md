@@ -1,0 +1,1 @@
+- **A browser taf no longer promises screenshots.** Coach titled the read tool "Read a page and take a screenshot" and wrote the same into the Card, while reading a page keeps no picture. Its titles and Card now say the taf opens a page and reads it. See [Coach](docs/coach.md).

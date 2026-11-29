@@ -886,6 +886,14 @@ final class PlanqueClient {
         _ = try await raw("PUT", "grants/\(escaped(grant))/chrome", body: try JSONEncoder().encode(Body(chromeID: chromeID, sitesSignature: sitesSignature)))
     }
 
+    /// planque's live sign-in view for a cloud browser connection (Sign in again, browser batch 2): a one-time URL the owner
+    /// signs in to the site in themselves, asked for fresh each time (`POST …/grants/{id}/sign-in`, body `{}`, as the Mac
+    /// and Android send it). The app opens it only on planque's own https origin (`SiteSignInView.opens`).
+    func siteSignIn(grant: String) async throws -> SiteSignInView {
+        let data = try await raw("POST", "grants/\(escaped(grant))/sign-in", body: Data("{}".utf8))
+        return try KIFFClient.decoder.decode(SiteSignInView.self, from: data)
+    }
+
     private func escaped(_ s: String) -> String {
         s.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))) ?? s
     }

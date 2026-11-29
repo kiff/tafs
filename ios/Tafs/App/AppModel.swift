@@ -32,6 +32,15 @@ final class AppModel: ObservableObject {
     /// The steps tafs handed the person, oldest first, as tafs cloud lists them on Home (docs/api.md
     /// › Your step), less those this phone just answered.
     @Published private(set) var yourSteps: [TafsCloud.YourStep] = []
+    /// The saved sign-ins that need the person, soon or stopped, as Home lists them (docs/api.md, "Needs you, and the run
+    /// that waits"), less those put off or skipped here while tafs cloud answers.
+    @Published var signInNeeds: [SignInNeed] = []
+    /// planque's live sign-in view, open now (Sign in again); nil when none is.
+    @Published var siteSignInView: SiteSignInView?
+    /// What went wrong on a sign-in item or row, by its id, in words: a view planque didn't give, a Later or a Skip refused.
+    @Published var signInProblem: [String: String] = [:]
+    /// A connection tafs cloud offered as unused and found in use at the tap, by grant: tafs cloud's words for why.
+    @Published var unusedRefused: [String: String] = [:]
     /// Coach's chats waiting on the owner, as Home lists them (docs/api.md › Coach waiting).
     @Published private(set) var coachWaitingListed: [TafsCloud.CoachWaiting] = []
     /// Coach's waiting chats as Needs you draws them: Home's, less the chat open in Coach now (the
@@ -139,6 +148,8 @@ final class AppModel: ObservableObject {
         } catch { if gen == accountGeneration { timeZoneError = error.localizedDescription } }
     }
     func loadTafSetup(_ id: UUID, connectedAgain: String? = nil) async {
+        // Browser batch 2's setup over the sample, for its screenshots: a taf with a cloud browser connection.
+        if mode == .sample, Screenshots.browser, let view = SampleScreens.browserSetup { tafSetups[id] = view; tafSetupErrors[id] = nil; return }
         guard let taf = cloudTaf(for: id) else { return }
         let gen = accountGeneration, presentation = presentationGeneration
         do {
@@ -488,6 +499,12 @@ final class AppModel: ObservableObject {
     @Published private(set) var relink: Relink?
     private var relinkTask: Task<Void, Never>?
     private let signer: ApprovalSigning
+    /// The device key's confirmed signature over planque's request bytes, as the signed grants read and Disconnect use it:
+    /// handed to planque for one call, never the key or the signer itself.
+    func planqueSigning() -> @MainActor (Data) throws -> String {
+        let signer = self.signer
+        return { try signer.signConfirmed($0) }
+    }
     private let store: SampleStore?
     private let clock: () -> Date
     private var scriptPosition: [UUID: Int] = [:]
@@ -790,6 +807,7 @@ final class AppModel: ObservableObject {
             cardUnitExceptions = []; dismissingCardUnits = []; setupContextTafID = nil; homeNeedsYou = nil; homeHeadline = nil
             homeLabels = []; homeLabelsAll = nil; listLabel = nil
             yourSteps = []; answeredSteps = []; answeringSteps = []; requestedStep = nil; answeredStillCounted = 0; coachWaitingListed = []
+            signInNeeds = []; siteSignInView = nil; signInProblem = [:]; unusedRefused = [:]
             coachWaitingClear = nil; settingAside = []; setAsideChats = []
             haltErrors = [:]
             alertsOffered = false
@@ -2939,6 +2957,7 @@ final class AppModel: ObservableObject {
         coachWaitingListed = (home.coachWaiting ?? []).filter { $0.usable }
         coachWaitingClear = home.coachWaitingClear.flatMap { $0.usable ? $0 : nil }
         homeNeedsYou = home.needsYou
+        signInNeeds = home.signIns?.items ?? []
         homeHeadline = home.headlineWords
         homeLabels = home.labels?.items ?? []
         homeLabelsAll = home.labelsWords?.all
@@ -3361,7 +3380,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var clearNote: String?
 
     /// The search Connect apps last listed, for its next page.
-    private var connectAppsQuery = ""
+    private(set) var connectAppsQuery = ""
     /// Only the newest search may replace its page, even if an older request ignores cancellation.
     private var connectAppsRequest: UUID?
 
@@ -3370,7 +3389,7 @@ final class AppModel: ObservableObject {
         guard mode == .kiff else {
             // The reference set's Connect apps over the sample (`-screenshots YES`).
             if mode == .sample, Screenshots.enabled, q.isEmpty {
-                connectApps = SampleScreens.connectApps
+                connectApps = Screenshots.browser ? SampleScreens.browserConnectApps : SampleScreens.connectApps
                 useSampleConnections()
             }
             return
@@ -3420,6 +3439,9 @@ final class AppModel: ObservableObject {
             merged.byKey = shown.byKey || page.byKey
             // The removed tafs stay as the first page read them, with its proof: a further page only adds apps.
             merged.removedTafs = shown.removedTafs
+            // The ways and the saved sign-ins are the account's, read with the first page: a further page only adds apps.
+            merged.ways = shown.ways
+            merged.savedSignIns = shown.savedSignIns
             connectApps = merged
         } catch {
             guard gen == accountGeneration, request == connectAppsRequest else { return }
@@ -4102,7 +4124,9 @@ final class AppModel: ObservableObject {
     /// The app shows only what they can do (the 805 retest: a Viewer saw Halt, Versions,
     /// Revoke and the doors' controls, each refused only once tapped).
     func manages(_ tafID: UUID) -> Bool {
-        Self.manages(kiffAgent(for: tafID).flatMap { access[$0] })
+        // Browser batch 2's screenshots over the sample show what someone who manages the taf sees.
+        if mode == .sample, Screenshots.browser { return true }
+        return Self.manages(kiffAgent(for: tafID).flatMap { access[$0] })
     }
 
     /// Who issued the taf's Card, as this person may see it: its manager sees who they know
@@ -7259,6 +7283,8 @@ final class AppModel: ObservableObject {
             tafs[i].counted["reply_ticket"] = Self.sampleRepliesToday
             save()
         }
+        // Browser batch 2's Needs you over the sample: a stopped sign-in holding a run, and one that needs you soon.
+        if Screenshots.browser { signInNeeds = SampleScreens.browserSignIns }
         if Screenshots.enabled, Screenshots.screen == "card", let i = tafs.firstIndex(where: { $0.name == TafTemplates.support.name }) {
             tafs[i].kiffCards = Screenshots.cards(tafs[i])
         }
@@ -8230,12 +8256,21 @@ final class AppModel: ObservableObject {
             _ = try await planque.disconnect(grantID: grantID)
         } catch {
             fail(Words.Connect.notDisconnected(why: "\(error.localizedDescription)"), from: .disconnect)
+            // planque may have ended it before its answer was lost (a timeout, a dropped connection): read again, so no
+            // screen goes on saying Connected about a connection planque has ended.
+            await readConnectionsAgain(gen)
             return false
         }
-        await refreshConnections()
-        guard gen == accountGeneration else { return true }
-        if connectApps != nil { await loadConnectApps() }
+        await readConnectionsAgain(gen)
         return true
+    }
+
+    /// The connections and Connect apps' list read again after a removal, whatever planque answered: both say Connected
+    /// from what they last read, and planque may have ended the grant even when its answer didn't come back.
+    private func readConnectionsAgain(_ gen: Int) async {
+        await refreshConnections()
+        guard gen == accountGeneration else { return }
+        if connectApps != nil { await loadConnectApps() }
     }
 
     /// The connections being removed now (`disconnect`), from Face ID until planque answered and Connect
@@ -11084,6 +11119,12 @@ enum Screenshots {
     /// Coach above the account), over the sample's tafs. A screenshot of the layout only: nothing
     /// is read from KIFF, and the screens it lists aren't opened.
     static var signedIn: Bool { enabled && UserDefaults.standard.bool(forKey: "signedIn") }
+    /// `-browser YES`: browser batch 2's screens over the sample (docs/ios-app.md, "How a taf uses websites"): Connect apps'
+    /// two ways and saved sign-ins, Needs you's sign-in cards, and a taf's setup with a cloud browser connection, from
+    /// `Samples/connect-apps-browser.json`, `sign-ins.json` and `taf-setup-browser.json`, the sample taken as managing the taf.
+    static var browser: Bool { enabled && UserDefaults.standard.bool(forKey: "browser") }
+    /// `-browserSheet YES`, with `-browser YES -screen setup`: the taf's browser connection that no version uses, opened.
+    static var browserSheet: Bool { browser && UserDefaults.standard.bool(forKey: "browserSheet") }
     /// `-screen coach`: Coach mode open over the sample, as the reference set shows it.
     static var coach: Bool { enabled && (screen == "coach" || screen == "coach-chat") }
     /// `-screen coach-chat`: Coach open over the sample mid-conversation, its thread drawn though the sample

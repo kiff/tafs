@@ -7,6 +7,7 @@ import { FULL_LANGUAGES, LANGUAGES, withLanguage, wordsIn } from "../src/cloud/w
 import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
 import { AgentsError, type SessionEvent } from "../src/cloud/agents.js";
+import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
 import { appRow, sweepBriefs, approvalWaits, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy } from "../src/cloud/handler.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
@@ -1399,6 +1400,25 @@ describe("tafs cloud", () => {
     expect(await offered()).toEqual(["g_new"]);
     (grants[1] as Record<string, unknown>).approval = { approved_at: "soon" };
     expect(await offered()).toEqual([]);
+  });
+
+  // Opening a taf keeps the account's live browser sites (live-sites.ts) from the grants it reads with the device: the
+  // next version Coach makes is checked against them, a taf approved before the check began included.
+  it("keeps each taf's live browser sites from the grants its setup reads", async () => {
+    const w = world();
+    const grants = [
+      { id: "g_web", status: "connected", vendor: "browser", request: { agent: "rae", browser: { sites: ["Shop-A.example", "shop-b.example"] }, tools: [{ tool: "browse_open", name: "browse_open_ab12" }] } },
+      { id: "g_gone", status: "revoked", vendor: "browser", request: { agent: "rae", browser: { sites: ["store-x.example"] }, tools: [] } },
+      { id: "g_mail", status: "connected", vendor: "Gmail", request: { agent: "rae", tools: [{ tool: "send", name: "send_k3" }] } },
+    ];
+    const deps = { ...depsOf(w), coach: memoryCoach(() => w.now), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (url.endsWith("/grants")) return new Response(JSON.stringify({ grants }), { status: 200 });
+      if (url.startsWith("https://planque.test/")) return new Response(JSON.stringify({ sites: [], entries: [] }), { status: 200 });
+      return depsOf(w).fetch!(url, init);
+    }) as Deps["fetch"] } as Deps;
+    const r = await handle({ rawPath: `/v1/tafs/${RAE}/setup`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", "planque-device-signature": "t=1,v1=s,d=dev" } }, deps);
+    expect(r.statusCode).toBe(200);
+    expect(await deps.coach!.get(liveSitesKey("t_acme"))).toMatchObject({ agents: { rae: ["shop-a.example", "shop-b.example"] } });
   });
 
   // A plain Remove access, mid-run, once stopped a live version and a Card waiting for the owner with no word of either:
@@ -4136,16 +4156,16 @@ describe("a taf's versions (kiff/tafs#107)", () => {
   it("refuses to switch to a version whose Card brings a new connection to an app beside the one in use, and keeps a taf's two", async () => {
     const w = twoVersions();
     const relay = (name: string, grant: string) => ({ name, url: "https://planque.example/v1/relay", app: "qonto", audience: `https://planque.example/mcp/t_acme/${grant}` });
-    w.account.connections = [relay("list_client_invoices_yhbp", "grt_old"), relay("list_client_invoices_bhtn", "grt_new"), relay("create_client_invoice_bhtn", "grt_new")];
+    w.account.connections = [relay("list_client_invoices_aaa1", "grt_old"), relay("list_client_invoices_bbb2", "grt_new"), relay("create_client_invoice_bbb2", "grt_new")];
     // The live version's Card uses the old connection.
-    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "list_client_invoices_yhbp" }] } as never];
-    w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_yhbp" }, { action: "create_client_invoice_bhtn" }] }] } };
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "list_client_invoices_aaa1" }] } as never];
+    w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_aaa1" }, { action: "create_client_invoice_bbb2" }] }] } };
     const mixed = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
     expect(mixed.status).toBe(409);
     expect(String(mixed.body.error)).toContain("adds a new Qonto connection beside the one this taf uses: ask the owner whether to replace the old Qonto connection or keep both");
     expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
     // The new connection alone: the switch begins.
-    w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_bhtn" }, { action: "create_client_invoice_bhtn" }] }] } };
+    w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_bbb2" }, { action: "create_client_invoice_bbb2" }] }] } };
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" })).status).toBe(200);
   });
 
@@ -4157,11 +4177,11 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const tool = (name: string, vendorTool: string, grant: string, extra: Record<string, unknown> = {}) => ({ name, url: "https://planque.example/v1/relay", app: "qonto",
       tool: name, vendor_tool: vendorTool, audience: `https://planque.example/mcp/t_acme/${grant}`, ...extra });
     w.account.connections = [
-      tool("list_client_invoices_yhbp", "list_client_invoices", "grt_old", { read_only: true }), tool("create_client_invoice_yhbp", "create_client_invoice", "grt_old", { vendor_pins: draftPin }),
+      tool("list_client_invoices_aaa1", "list_client_invoices", "grt_old", { read_only: true }), tool("create_client_invoice_aaa1", "create_client_invoice", "grt_old", { vendor_pins: draftPin }),
       tool("list_client_invoices_0cty", "list_client_invoices", "grt_new", { read_only: true }), tool("create_client_invoice_0cty", "create_client_invoice", "grt_new", { vendor_pins: draftPin }),
       tool("create_client_invoice_nopin", "create_client_invoice", "grt_new"), tool("delete_client_invoice_0cty", "delete_client_invoice", "grt_new")];
-    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "list_client_invoices_yhbp" }] } as never];
-    const v2 = [{ grants: [{ action: "list_client_invoices_yhbp" }, { action: "create_client_invoice_yhbp", max_per_day: 10 }] }];
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "list_client_invoices_aaa1" }] } as never];
+    const v2 = [{ grants: [{ action: "list_client_invoices_aaa1" }, { action: "create_client_invoice_aaa1", max_per_day: 10 }] }];
     const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
     w.tafs.held.set(`t_acme#${RAE}`, { ...rae, draftBy: { "2": "drf_v2b" } });
     const repointed = (grants: unknown[], status = "draft") => { w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: v2 }, drf_v2b: { status, agent_id: "rae", cards: [{ grants }] } }; };
@@ -6781,15 +6801,22 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const { w, note, answer } = await paused(better);
     w.agents.access.set("u_ana", { cards_manage: true });
     const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
-    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, summary: "Answers refund requests within its Card." });
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, job: "custom", work: { kickoff: "Answer refund requests." }, summary: "Answers refund requests within its Card." });
     await note();
     const n = (answer() as { answer: { version: number } }).answer.version;
     const kept = w.tafs.held.get(`t_acme#${RAE}`)!;
+    // The version's definition opens with its own line, never the live one's (29 Nov: a version's summary dropped
+    // "screenshots", and its runs still read the live line).
+    const def = w.agents.versionDefs.get(`t_acme|${RAE}|${n}`)!;
+    expect(def.instructions).toContain("What this job does: Offers a free month to customers who cancel.");
+    expect(def.instructions).not.toContain("Answers refund requests within its Card.");
     // Made, not live: the line stays the live version's.
     expect(kept.summary).toBe("Answers refund requests within its Card.");
     expect(kept.summaries).toEqual({ "1": "Answers refund requests within its Card.", [String(n)]: "Offers a free month to customers who cancel." });
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).body).toEqual({ live: n });
     expect(w.tafs.held.get(`t_acme#${RAE}`)?.summary).toBe("Offers a free month to customers who cancel.");
+    // The taf's kept definition is built with the live version's line too, so a rebuild never brings the old one back.
+    expect(w.tafs.held.get(`t_acme#${RAE}`)?.definition).toBe(digest(definition(RAE, jobOf(w.tafs.held.get(`t_acme#${RAE}`)!), { budgetCents: rae.budgetCents, ownerNotes: w.tafs.held.get(`t_acme#${RAE}`)?.ownerNotes, actionResults: rae.actionResults })));
     const home = await call(w, "GET", "/v1/home", { token: "ana" });
     expect((home.body.tafs as Array<{ id: string; job_summary?: string }>).find((t) => t.id === RAE)?.job_summary).toBe("Offers a free month to customers who cancel.");
     // Back to version 1: its line comes back.
@@ -6932,6 +6959,91 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.tafs.held.get(`t_acme#${RAE}`)?.work?.sources).toBeUndefined();
     await call(w, "POST", `/v1/tafs/${RAE}/versions/${m}/live`, { token: "ana" });
     expect(w.tafs.held.get(`t_acme#${RAE}`)?.work?.sources).toEqual([folder, sheet]);
+  });
+
+  // 29 Nov: a version that added two sites kept its job's own paragraph naming the four old ones "only", and the taf
+  // refused the new sites its tool allowed. Its job's instructions are a version's to rewrite (how), and a version whose
+  // instructions list only some of its browser grant's sites, or another site, goes back to Coach naming them.
+  it("rewrites a taf's job instructions per version (how), and refuses a version that lists only some of its browser sites", async () => {
+    const old = ["shop-a.example", "shop-b.example", "rail-c.example", "rail-d.example"];
+    const sites = [...old, "store-e.example", "store-f.example"];
+    const para = (list: string[]) => `You find things for the owner on public pages of ${list.join(", ")} only. Open a site at its start page (${list.map((x) => `https://${x}/`).join(", ")}), then only pages its last read gave. Never use another site.`;
+    const setUp = async (taf: Record<string, unknown>) => {
+      const p = await paused({ type: "result", id: "sites", taf: { agent: "rae", improves: RAE, note: "Adds store-e and store-f", ...taf } });
+      p.w.agents.access.set("u_ana", { cards_manage: true });
+      const rae = p.w.tafs.held.get(`t_acme#${RAE}`)!;
+      p.w.tafs.held.set(`t_acme#${RAE}`, { ...rae, job: "custom", tools: ["browse_open_ab12", "browse_read_ab12"], work: { kickoff: "Find what the owner asks.", instructions: para(old) } });
+      // The account's connections, read with the owner's session (a conversation's start): the browser grant is live with
+      // six sites; a removed one's site (store-x) is no longer listed, so it's neither required nor allowed.
+      await p.deps.coach!.put(liveSitesKey("t_acme"), liveSitesOf([
+        { agent: "rae", vendor: "browser", kind: "browser", status: "connected", sites },
+        { agent: "rae", vendor: "browser", kind: "browser", status: "revoked", sites: ["store-x.example"] },
+        { agent: "max", vendor: "browser", kind: "browser", status: "connected", any_site: true },
+      ], p.w.now), new Date("2027-12-01"));
+      return p;
+    };
+    const made = (w: ReturnType<typeof world>) => [...w.agents.versionDefs.keys()].filter((k) => k.startsWith(`t_acme|${RAE}|`));
+    // The night's version: the owner's notes name all six, the job's paragraph still names four "only": refused, both named.
+    const stale = await setUp({ notes: `It works on these six sites: ${sites.join(", ")}.` });
+    await stale.note();
+    const said = JSON.stringify(stale.answer());
+    // No how sent: the old paragraph is named as the job's own, and its full text comes back for Coach to rewrite.
+    expect(said).toContain("in its job's own instructions (how), the paragraph");
+    expect(said).toContain("lists shop-a.example, shop-b.example, rail-c.example, rail-d.example but not store-e.example, store-f.example");
+    expect(said).toContain("This result sent no how");
+    expect(said).toContain(JSON.stringify(para(old)).slice(1, -1));
+    // A how that kept the old paragraph and added a six-site one beside it (what Coach did three times): refused, the old one named.
+    const beside = await setUp({ how: `${para(old)}\n\n${para(sites)}` });
+    await beside.note();
+    const told = JSON.stringify(beside.answer());
+    expect(told).toContain("lists shop-a.example, shop-b.example, rail-c.example, rail-d.example but not store-e.example, store-f.example");
+    expect(told).toContain("Rewrite or drop that paragraph in how, never keep it beside a new one");
+    expect(made(beside.w)).toEqual([]);
+    expect(made(stale.w)).toEqual([]);
+    // A site its grant doesn't hold: refused, named. An e-mail domain or a file name is no site.
+    const stray = await setUp({ how: `${para(sites)} Write to help@desk.example and save report.pdf.`, notes: "Also check other-g.example for prices." });
+    await stray.note();
+    expect(JSON.stringify(stray.answer())).toContain("names other-g.example, which its browser connection doesn't hold");
+    expect(made(stray.w)).toEqual([]);
+    // Rewritten in full as how, every list naming all six (www. in front is the same site): made, its runs read the six.
+    const ok = await setUp({ how: para(sites).replace("https://store-e.example/", "https://www.store-e.example/"), notes: `It works on these six sites: ${sites.join(", ")}.` });
+    await ok.note();
+    const n = (ok.answer() as { answer: { version: number } }).answer.version;
+    const def = ok.w.agents.versionDefs.get(`t_acme|${RAE}|${n}`)!;
+    expect(def.instructions).toContain(para(sites).replace("https://store-e.example/", "https://www.store-e.example/"));
+    expect(def.instructions).not.toContain(para(old));
+    // Made, not live: the taf keeps its job's instructions, and the live version's own are kept to go back to.
+    const kept = ok.w.tafs.held.get(`t_acme#${RAE}`)!;
+    expect(kept.work?.instructions).toBe(para(old));
+    expect(kept.howBy).toEqual({ "1": para(old), [String(n)]: expect.stringContaining("store-f.example") });
+    expect((await call(ok.w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).body).toEqual({ live: n });
+    expect(ok.w.tafs.held.get(`t_acme#${RAE}`)?.work?.instructions).toContain("store-f.example");
+    // Back to version 1: its own paragraph again.
+    await call(ok.w, "POST", `/v1/tafs/${RAE}/versions/1/live`, { token: "ana" });
+    expect(ok.w.tafs.held.get(`t_acme#${RAE}`)?.work?.instructions).toBe(para(old));
+    // A removed grant's site, named: refused as not held.
+    const removed = await setUp({ how: `${para(sites)} Also store-x.example.` });
+    await removed.note();
+    expect(JSON.stringify(removed.answer())).toContain("names store-x.example");
+    expect(made(removed.w)).toEqual([]);
+    // The kept sites can't be read: a taf that browses is sent back, never made unchecked.
+    const down = await setUp({ how: para(sites) });
+    const get = down.deps.coach!.get.bind(down.deps.coach);
+    down.deps.coach!.get = (async (key: string) => { if (key === liveSitesKey("t_acme")) throw new Error("timeout"); return get(key); }) as typeof get;
+    await down.note();
+    expect(JSON.stringify(down.answer())).toContain("couldn't be read just now, so this version isn't made: send the result again");
+    expect(made(down.w)).toEqual([]);
+    // Never read since this began (a taf approved before it, no conversation started since): sent back too, saying how.
+    const unread = await setUp({ how: para(sites) });
+    await unread.deps.coach!.remove(liveSitesKey("t_acme"));
+    await unread.note();
+    expect(JSON.stringify(unread.answer())).toContain("ask the owner to open the taf in tafs once, then send the result again");
+    expect(made(unread.w)).toEqual([]);
+    // A starter job's taf takes no how.
+    const starter = await paused({ type: "result", id: "starter", taf: { agent: "rae", improves: RAE, note: "x", how: "Anything." } });
+    starter.w.agents.access.set("u_ana", { cards_manage: true });
+    await starter.note();
+    expect(JSON.stringify(starter.answer())).toContain("only a taf with its own job takes how");
   });
 
   // Browser batch 2: how a taf browses is its version's, Coach's pick a code, and the live taf takes it once installed.
@@ -7659,7 +7771,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@57,halting@1,improve-a-taf@9,name-the-tools@23`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@57,halting@1,improve-a-taf@11,name-the-tools@23`);
     // A taf's own chat loads nothing: the skills are Coach's.
     await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "refund ch_1", new_chat: true } });
     expect(w.agents.calls.at(-1)).toBe(`startRun ${RAE} new`);
@@ -8147,6 +8259,20 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(text).toContain("--- stripe (checked 2026-11-13) ---\n# Stripe\nRefunds go through the reviewed entry.");
     expect(text.indexOf("[tafs app guides]")).toBeGreaterThan(text.indexOf("- Stripe, for Bo"));
     expect(ownerWords(text)).toBe("refund disputed charges");
+  });
+
+  // A version is made from Coach's result with no person's session: each taf's live browser sites are kept from the
+  // account's connections read at a conversation's start, so the version's instructions can be checked against them.
+  it("keeps each taf's live browser sites from the connections a conversation starts with", async () => {
+    const w = setUp();
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const browser = [...connections,
+      { agent: "bo", vendor: "browser", kind: "browser", status: "connected", sites: ["shop-a.example", "shop-b.example"] },
+      { agent: "bo", vendor: "browser", kind: "browser", status: "revoked", sites: ["store-x.example"] },
+      { agent: "chargebacks-k1", vendor: "browser", kind: "browser", status: "connected", any_site: true }];
+    const deps = { ...planque(w, () => new Response(JSON.stringify({ connections: browser }), { status: 200 })), coach: memoryCoach(() => w.now) };
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "find a charger", new_chat: true });
+    expect(await deps.coach!.get(liveSitesKey("t_acme"))).toMatchObject({ agents: { bo: ["shop-a.example", "shop-b.example"], "chargebacks-k1": "any" } });
   });
 
   it("tells Coach the account's time zone each message when it isn't UTC, so a drafted cron keeps the owner's hour", async () => {

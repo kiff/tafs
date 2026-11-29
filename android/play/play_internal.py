@@ -105,13 +105,22 @@ def call(method: str, url: str, token: str, body=None, raw: bytes = None, kind: 
 MANAGED = "changesNotSentForReview must not be set"
 
 
+# Why a commit under managed publishing waits for a person: the words the release run prints.
+NOT_SENT = ("Managed publishing is on, so committing this edit would send every change pending in Play Console for review, "
+            "a saved production change included (Android 155's upload sent 154's production change on 29 Nov). Nothing was "
+            "committed. In Play Console, check that Publishing overview's \"Changes not yet submitted for review\" holds nothing "
+            "but this internal release, then run the release again by hand with console_clear ticked.")
+
+
 def commit(edit: str, token: str) -> str:
     """
     Commits the edit without sending anything for review, and says how. With managed publishing off, a plain commit sent every
     change pending in the console for review (it once restarted a release's review), so the commit asks for none. With it on, Play
-    refuses that parameter (400, 21 Nov): then, and only on those words, the edit is committed plainly. The internal release
-    reached testers without Publish all the same (146 on 25 Nov, 149 on 27 Nov); other changes saved in the console wait for
-    it. Any other refusal stops here, committing nothing.
+    refuses that parameter (400, 21 Nov), and a plain commit would send every change saved in the console for review with it (it
+    sent a saved production change on 29 Nov). So, on those words, the edit is committed plainly only when a person has checked
+    the console holds nothing else (PLAY_CONSOLE_CLEAR=yes, the run's console_clear input); otherwise nothing is committed and the
+    run says why. The internal release reached testers without Publish when committed (146 on 25 Nov, 149 on 27 Nov). Any other
+    refusal stops here, committing nothing.
     """
     try:
         call("POST", f"{API}/edits/{edit}:commit?changesNotSentForReview=true", token, raising=True)
@@ -119,8 +128,10 @@ def commit(edit: str, token: str) -> str:
     except PlayError as e:
         if e.code != 400 or MANAGED not in e.words:
             sys.exit(str(e))
+    if os.environ.get("PLAY_CONSOLE_CLEAR", "").strip().lower() != "yes":
+        sys.exit(NOT_SENT)
     call("POST", f"{API}/edits/{edit}:commit", token)
-    return "under managed publishing"
+    return "under managed publishing, with the console checked clear by hand"
 
 
 def upload(bundle: str, wear: bool = False) -> None:

@@ -476,12 +476,14 @@ When something you need couldn't be read (a tool refused it, it didn't
 answer, or your run was stopped first), say so in your answer: what you
 couldn't read, and what you did read. Never fill the gap from memory with
 what it would say, even when you think you know. On a website, a page that
-nothing you read links to is reached through the site's own search: fill its
-search field, then press Enter on it (or click its search button), in one
-step. Never an address you put together, with one exception: on
-wikipedia.org, open the article you need directly, as
-https://<language>.wikipedia.org/wiki/<Title> in the language asked, never
-its home page or its search first, whatever start page your job names.
+nothing you read links to is reached through the site's own search: when
+your instructions give that site's own search address, open it with your
+words in it, on that site; otherwise fill its search field, then press Enter
+on it (or click its search button), in one step. Never another address you
+put together, with one exception: on wikipedia.org, open the article you
+need directly, as https://<language>.wikipedia.org/wiki/<Title> in the
+language asked, never its home page or its search first, whatever start page
+your job names.
 
 A page you read can come in parts: when a read says more, read on (the next
 part, with its offset and that read) until you have what you were asked, and
