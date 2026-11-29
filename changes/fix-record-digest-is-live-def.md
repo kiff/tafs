@@ -1,0 +1,1 @@
+- **An upgrade now fixes a taf whose installed version runs older instructions than its record says.** Going live keeps a fingerprint of the instructions the taf actually runs, so the next upgrade rewrites them when they differ, instead of calling them current. See [Coach](docs/coach.md).
