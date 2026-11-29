@@ -4440,9 +4440,9 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     // As kiff/agents stores it: each with its own version's number.
     w.agents.versionDefs.set(`t_acme|${RAE}|2`, { ...live, tenant: "t_acme", id: RAE, version: 2, instructions: `${live.instructions} Search with the shop's own address.` } as never);
     await w.agents.api.putAgent("t_acme", RAE, { ...live, version: 1 } as never);
-    w.account.connections = [{ name: "browse_read_aaa1", read_only: true }, { name: "browse_open_aaa1" }, { name: "web_search_k3f9", read_only: true }] as never;
+    w.account.connections = [{ name: "list_orders_aaa1", read_only: true }, { name: "browse_open_aaa1" }, { name: "web_search_k3f9", read_only: true }] as never;
     const opens = (limit: number) => ({ id: "card_open", subject: "rae", active: true, on_exceed: "owner", grants: [{ action: "browse_open_aaa1" }], aggregates: [{ quantity: "count", limit, window: "calendar_day" }] });
-    const reads = { id: "card_read", subject: "rae", active: true, on_exceed: "owner", grants: [{ action: "browse_read_aaa1" }], aggregates: [{ quantity: "count", limit: 50, window: "calendar_day" }] };
+    const reads = { id: "card_read", subject: "rae", active: true, on_exceed: "owner", grants: [{ action: "list_orders_aaa1" }], aggregates: [{ quantity: "count", limit: 50, window: "calendar_day" }] };
     const sw = async () => (await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" })).body.change;
     // Words only, its one write held every time: a tap.
     w.account.mandates = [opens(0), reads] as never;

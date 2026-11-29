@@ -12,7 +12,7 @@ const held = (actions: string[], extra: Record<string, unknown> = {}) => ({ on_e
   aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }], ...extra });
 const runs = (actions: string[]) => ({ on_exceed: "owner", grants: actions.map((action) => ({ action })),
   aggregates: [{ quantity: "count", limit: 10, window: "calendar_day" }] });
-const tools = [{ name: "browse_open_aaa1", read_only: false }, { name: "browse_read_aaa1", read_only: true },
+const tools = [{ name: "browse_open_aaa1", read_only: false }, { name: "get_balance_aaa1", read_only: true },
   { name: "send_email_k3f9" }, { name: "list_invoices_0nc8", read_only: true }];
 
 describe("A version's change against the live one", () => {
@@ -56,11 +56,11 @@ describe("A version's change against the live one", () => {
 
 describe("Whether the Cards in force hold every write", () => {
   it("holds when the only writes are on Cards whose count is 0, and reads run", () => {
-    expect(cardsHoldEveryWrite([runs(["browse_read_aaa1", "list_invoices_0nc8"]), held(["browse_open_aaa1", "send_email_k3f9"])], tools)).toBe(true);
+    expect(cardsHoldEveryWrite([runs(["get_balance_aaa1", "list_invoices_0nc8"]), held(["browse_open_aaa1", "send_email_k3f9"])], tools)).toBe(true);
     // Reads only: nothing to hold.
-    expect(cardsHoldEveryWrite([runs(["browse_read_aaa1"])], tools)).toBe(true);
+    expect(cardsHoldEveryWrite([runs(["get_balance_aaa1"])], tools)).toBe(true);
     // KIFF matches an action ignoring case and spaces around it.
-    expect(cardsHoldEveryWrite([runs([" BROWSE_READ_aaa1 "])], tools)).toBe(true);
+    expect(cardsHoldEveryWrite([runs([" GET_BALANCE_aaa1 "])], tools)).toBe(true);
   });
 
   it("doesn't hold when a write can run: up to a limit, on a second Card, or with extra room given on a held call", () => {
@@ -75,17 +75,18 @@ describe("Whether the Cards in force hold every write", () => {
   it("counts a tool the gateway doesn't list, or lists without read_only true, as a write", () => {
     expect(cardsHoldEveryWrite([runs(["send_email_k3f9"])], tools)).toBe(false);
     expect(cardsHoldEveryWrite([runs(["export_contacts_zz99"])], tools)).toBe(false);
-    expect(cardsHoldEveryWrite([runs(["browse_read_aaa1"])], [{ name: "browse_read_aaa1", read_only: "true" }])).toBe(false);
+    expect(cardsHoldEveryWrite([runs(["get_balance_aaa1"])], [{ name: "get_balance_aaa1", read_only: "true" }])).toBe(false);
   });
 
   it("counts a read whose words go out to a third party as a write, however its name is written", () => {
-    for (const name of ["web_search_k3f9", "webSearch", "fetchUrl", "googleSearch", "websearch", "read_webpage", "fetch_page", "get_URL", "http_get", "crawlSite"]) {
+    for (const name of ["web_search_k3f9", "webSearch", "fetchUrl", "googleSearch", "websearch", "read_webpage", "fetch_page", "get_URL", "http_get", "crawlSite",
+      "browse_read_aaa1", "runQuery", "lookupCompany"]) {
       expect(cardsHoldEveryWrite([runs([name])], [{ name, read_only: true }]), name).toBe(false);
     }
     // By the vendor's own name too, whatever KIFF's says.
-    expect(cardsHoldEveryWrite([runs(["lookup_k3f9"])], [{ name: "lookup_k3f9", vendor_tool: "searchWeb", read_only: true }])).toBe(false);
+    expect(cardsHoldEveryWrite([runs(["find_k3f9"])], [{ name: "find_k3f9", vendor_tool: "searchWeb", read_only: true }])).toBe(false);
     // A plain read stays one.
-    expect(cardsHoldEveryWrite([runs(["list_invoices_0nc8", "browse_read_aaa1"])], tools)).toBe(true);
+    expect(cardsHoldEveryWrite([runs(["list_invoices_0nc8", "get_balance_aaa1"])], tools)).toBe(true);
   });
 
   it("says no when the Cards or the tools couldn't be read, or a Card has no grants list", () => {
