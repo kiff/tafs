@@ -458,6 +458,8 @@ data class AppState(
    * under way answers the switch alone.
    */
   val movedChecks: Map<String, Pair<Int, bot.tafs.app.kiff.CheckMoved>> = emptyMap(),
+  /** By taf: the live version whose check couldn't be moved after its switch, and tafs cloud's words and Move the check for it. */
+  val checksNotMoved: Map<String, Pair<Int, bot.tafs.app.kiff.CheckNotMoved>> = emptyMap(),
   /** Versions whose Card KIFF refused at confirm because a Card moved on since it was drafted: drafted again and read before any confirmation. */
   val staleVersionCards: Map<String, Int> = emptyMap(),
   /** The version whose install a run is in the way of, by taf: the screen offers "Stop it and install". */
@@ -834,6 +836,9 @@ data class AppState(
   /** The Card draft a switch to [version] waits for: the one tafs cloud prepared when it began, else the version's own. */
   /** Where version [n]'s check moves as it goes live, as tafs cloud said at its switch; null when it said nothing for it. */
   fun movedCheck(tafId: String, n: Int): bot.tafs.app.kiff.CheckMoved? = movedChecks[tafId]?.takeIf { it.first == n }?.second
+
+  /** The live version whose check didn't move after its switch, with tafs cloud's words and Move the check; none otherwise. */
+  fun checkNotMoved(tafId: String): Pair<Int, bot.tafs.app.kiff.CheckNotMoved>? = checksNotMoved[tafId]
 
   fun switchDraft(version: Version, tafId: String): String? {
     val switch = switches[tafId]
@@ -8582,7 +8587,7 @@ class AppModel(
       }
     }
     if (generation != accountGeneration) return false
-    try {
+    val live = try {
       cloud.makeLive(cloudId, version.n, _state.value.movedCheck(tafId, version.n))
     } catch (e: CancellationException) {
       throw e
@@ -8596,11 +8601,53 @@ class AppModel(
       }
       return false
     }
+    if (generation != accountGeneration) return false
     _state.update { it.copy(movedChecks = it.movedChecks - tafId) }
+    noteCheckNotMoved(tafId, version.n, live.notMoved)
     loadVersions(tafId)
     // A version with a Card of its own issued it: the taf's page reads its Cards again, or it shows the old limits.
     if (sw.draft != null && generation == accountGeneration) refresh()
     return generation == accountGeneration
+  }
+
+  /** Keeps tafs cloud's `check_not_moved` for the version that went live, or forgets any earlier one when the answer has none. */
+  private fun noteCheckNotMoved(tafId: String, n: Int, notMoved: bot.tafs.app.kiff.CheckNotMoved?) {
+    _state.update { if (notMoved != null) it.copy(checksNotMoved = it.checksNotMoved + (tafId to (n to notMoved))) else it.copy(checksNotMoved = it.checksNotMoved - tafId) }
+  }
+
+  /**
+   * Move the check (`check_not_moved`'s button): the same read sent back to the live version, which runs only the move and
+   * switches nothing. tafs cloud answers whether it moved; `check_not_moved` again keeps the button; 409 `check_changed`
+   * (what it would read changed since it was shown) drops it, says tafs cloud's words, and the versions are read again.
+   * True when nothing is left to move.
+   */
+  suspend fun moveCheck(tafId: String): Boolean {
+    if (_state.value.mode != Mode.kiff) return false
+    val (n, pending) = _state.value.checkNotMoved(tafId) ?: return false
+    val cloudId = _state.value.taf(tafId)?.cloudId ?: return false
+    val generation = accountGeneration
+    _state.update { it.copy(versionErrors = it.versionErrors - tafId) }
+    val answer = try {
+      cloud.retryCheckMove(cloudId, n, pending)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      if (generation != accountGeneration) return false
+      val cloudError = e as? bot.tafs.app.kiff.CloudError
+      // check_changed (409): what it would read changed since it was shown; the button goes, and the versions are read again.
+      if (cloudError?.status == 409) {
+        _state.update { it.copy(checksNotMoved = it.checksNotMoved - tafId) }
+        loadVersions(tafId)
+        if (generation != accountGeneration) return false
+      }
+      // Said after any read of the versions, which clears what was said before.
+      versionError(tafId, cloudError?.words ?: Words.Version.notLive(n = n.toString(), why = ErrorWords.of(e)))
+      return false
+    }
+    if (generation != accountGeneration) return false
+    noteCheckNotMoved(tafId, n, answer.notMoved)
+    loadVersions(tafId)
+    return _state.value.checkNotMoved(tafId) == null
   }
 
   /**
@@ -9176,6 +9223,7 @@ class AppModel(
       trialError(tafId, null)
       val generation = accountGeneration
       kiff.tenant = tenant
+      var installed: bot.tafs.app.kiff.InstalledTrial? = null
       try {
         val draft = kiff.draft(open.draft)
         if (generation != accountGeneration) return false
@@ -9190,7 +9238,7 @@ class AppModel(
           kiff.setupSigner = { signer.signConfirmed(it) }
           kiff.confirmDraft(draft.id, draft.version)
         }
-        cloud.installTrial(cloudId, _state.value.movedCheck(tafId, open.n))
+        installed = cloud.installTrial(cloudId, _state.value.movedCheck(tafId, open.n))
       } catch (e: SignerException) {
         if (generation == accountGeneration) notSigned(e, "").takeIf { it.isNotEmpty() }?.let { trialError(tafId, it) }
         return false
@@ -9204,6 +9252,7 @@ class AppModel(
       setTrial(null, tafId)
       // The trial ended (installed, or gone back from): its word on the check goes with it.
       _state.update { it.copy(movedChecks = it.movedChecks - tafId) }
+      noteCheckNotMoved(tafId, open.n, installed?.checkNotMoved)
       loadVersions(tafId)
       return true
     } finally {

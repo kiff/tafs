@@ -573,6 +573,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       startTrying = { version, taf, shown -> model.startTrying(version, taf, shown) },
       installTrial = model::installTrial,
       goBack = model::goBackFromTrial,
+      moveCheck = model::moveCheck,
     )
   }
   // The taf whose open trial is on screen: its chat, in place of the taf's page.

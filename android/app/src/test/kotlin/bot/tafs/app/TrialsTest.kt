@@ -320,6 +320,17 @@ class TrialsTest {
     assertTrue(sent(confirm).isEmpty())
   }
 
+  @Test fun aTrialInstalledWhoseCheckDidntMoveKeepsTafsCloudsWordsAndMoveTheCheck() = runTest {
+    val m = trying()
+    transport.answer(draftGet, 200, draft("confirmed"))
+    transport.answer(install, 200, """{"live":2,"ended":$summary,"check_not_moved":{"words":"Version 2 is live, but its check still reads the removed connection.","retry":{"label":"Move the check","check":{"tool":"list_client_invoices_ccc3","grant":"grt_ddd4x"}}}}""")
+    assertTrue(m.installTrial("refunds-1"))
+    val (n, kept) = m.state.value.checkNotMoved("refunds-1")!!
+    assertEquals(2, n)
+    assertEquals("Move the check", kept.label)
+    assertEquals("grt_ddd4x", kept.grant)
+  }
+
   @Test fun theReadTryShowedIsCarriedBackWithTheTrialsInstallAndForgottenOnceLive() = runTest {
     val m = trying()
     // Try names where the check moves (a version with no dial of its own: nothing written yet).
