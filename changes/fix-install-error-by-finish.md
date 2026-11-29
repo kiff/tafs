@@ -1,0 +1,1 @@
+- **Why an install didn't finish shows next to Finish (Android).** On a version switch under way, the reason the last Finish didn't go through sat under the version list, often below the fold, while the row tapped looked unchanged. It now sits right under Finish and Cancel. See [the Android app](docs/android-app.md).
