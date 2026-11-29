@@ -787,6 +787,56 @@ gone, still open), and goes on in a tab of the run's own; the run can't join one
   side panel (the toolbar's tafs button opens it), the toolbar's badge and the tab's group are what a page can't draw: the
   panel's Stop is the one to trust.
 
+## The structured read (0.2.27, being built; a draft for review)
+
+A read gives the page **as a structure, not a text dump**: what a person would find with a screen reader, each element with
+its role and its name, so a product tile is one item with its price, seller and delivery, and a long page is never cut in
+the middle of one. The same spec holds for planque's hosted browser; one shared vector (`vectors/browser-read.json`) is read
+by both. The plain-text read stays, as an option for an article, never the default.
+
+**`read_page {ref?, max_elements?}`** answers `{read_id, url, title, tree, more?, next_ref?}`:
+- `tree` is a list of nodes `{ref, role, name, url?, children?}` in document order, open shadow roots included (slotted
+  content through its slot), hidden elements left out. `role` is the element's ARIA role (implicit or explicit), `name` its
+  accessible name (`aria-labelledby`, `aria-label`, the content, `alt`, `title`), trimmed to 300 characters and masked.
+  `url` is a link's address (masked, as `links` today). A node with neither a name nor named children isn't given.
+- **Limited by elements, not characters:** by default the page's main content (`<main>` or `role="main"`, else the body),
+  at most `max_elements` (default 400, at most 1,000). When more is left, `more: true` and `next_ref` is where the next read
+  starts; a later `read_page {ref: next_ref}` continues there. An item is never cut: a node and its children come whole.
+- `read_page {ref}` reads one subtree: a product list, one tile, a filter panel.
+- **Fields give their role and label, never their value.** `textbox`, `searchbox`, `combobox`, `spinbutton`, `slider`,
+  and anything `contenteditable` give `{ref, role, name}` with the label as `name`; what's typed or selected in them, an
+  `aria-valuetext`, and a draft never appear. Password, card and one-time-code fields (`kindOf`, as today) aren't given at
+  all. After a hand-over, editables in every open root are left out, as in today's read.
+- **Masking** runs over every name and URL, as over text today.
+
+**`find {query}`** answers `{read_id, matches: [{ref, role, name}]}`: the nodes whose role and name match a short
+description ("the sort control", "product tiles", "the 55 inch filter"), at most 20, by role words in the query and the
+words of the name, so a taf finds one thing without reading the whole page. It never matches a field's value.
+
+**View acts** change what a page shows and send nothing the person wrote: open a link, choose a sort, tick a filter, page a
+list. They run **only when every line holds**, else they're refused with nothing done and the reason given:
+- **Allowed targets, and only these:**
+  1. an `<a>` with a real `https:` `href` on one of the grant's sites, done as a plain navigation to that address (never
+     `javascript:`, `#`, `data:` or no `href`, and never a click whose script could do something else);
+  2. a sort or filter control: a `<select>`, or a checkbox or radio, whose form has **no typed field** (text, email, tel,
+     password, textarea, `contenteditable`) and isn't a sign-in, sign-up, address, cart or checkout form;
+  3. a pagination or "show more" control that is a link (as in 1) or a button **outside any form**.
+- **Always refused, whatever the label:** a submit (`type=submit`, a button without a type inside a form,
+  `requestSubmit`); anything in a form with a typed field; anything whose name or nearby text says buy, add to cart or
+  basket, checkout, pay, order, subscribe, sign up, sign in, log out, delete, remove, confirm or accept, in the page's
+  language as well as English (the word list is in the vector); a consent banner's buttons (a person's choice, never a
+  taf's); any target on a page that pays; anything off the grant's sites, after redirects; a target from any read but the
+  latest.
+- **After any view act**, the next read still gives fields' roles and labels only.
+- **The Card** carries view acts as a line of its own, fingerprinted by the owner: "sort, filter and page lists on
+  <sites>; never sign in, buy or send what you typed". Without that line, a taf has `read_page`, `find` and plain opens only.
+
+**The vector** (`vectors/browser-read.json`), for both browsers: a product tile with name, price, seller and delivery; a
+search box with a typed value (label only); a card-number field without `autocomplete` (left out); a `contenteditable`
+with a draft (label only); a tile inside an open shadow root; each allowed view act once; each refused kind once, including
+a sort `<select>` in a form that also holds an email box, an "Add to cart" `<a href="#">`, a German "In den Warenkorb", a
+consent banner, an off-site link and a stale ref.
+
 ## Masking
 
 What a read sends never carries:
