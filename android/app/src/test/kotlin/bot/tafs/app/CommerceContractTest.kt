@@ -106,7 +106,7 @@ class CommerceContractTest {
     val f = fixture("product-detail.json")
     val p = read(CommerceProduct.serializer(), f["product"])
     assertTrue(p.imageRefs.isNotEmpty())
-    assertTrue(p.seller.legalName.isNotBlank() && p.returnsPolicy.isNotBlank())
+    assertTrue(p.seller!!.legalName.isNotBlank() && !p.returnsPolicy.isNullOrBlank())
     val sheet = f["link_sheet"]!!.jsonObject
     assertEquals(p.shop.domain, sheet["domain"]!!.jsonPrimitive.content)
     assertEquals(p.url, sheet["address"]!!.jsonPrimitive.content)
@@ -142,6 +142,42 @@ class CommerceContractTest {
 
     val phoneOnly = read(CommerceCheckout.serializer(), f["phone_only"])
     assertTrue(phoneOnly.phoneApproves && phoneOnly.wordsMatch)
+  }
+
+  /**
+   * The approval screen draws every line it would sign: each string key of KIFF's words but the labels, and every row of lines
+   * and charges. A key it can't draw, a missing delivery address or another currency than the Card's leaves no Approve.
+   */
+  @Test fun everyWordSignedIsDrawnAndOnlyThenApproved() {
+    val f = fixture("approval.json")
+    listOf("checkout", "phone_only").forEach { name ->
+      val c = read(CommerceCheckout.serializer(), f[name])
+      val drawn = c.drawn!!.map { it.second }
+      c.approval.words.forEach { (key, value) ->
+        if (key in Commerce.APPROVAL_LABELS) return@forEach
+        when (value) {
+          is kotlinx.serialization.json.JsonPrimitive -> assertTrue("$name: $key drawn", value.content.isBlank() || value.content in drawn)
+          is kotlinx.serialization.json.JsonArray -> value.forEach { row ->
+            val amount = row.jsonObject["amount"]!!.jsonPrimitive.content
+            assertTrue("$name: a row of $key drawn", drawn.any { it.contains(amount) && it.contains(row.jsonObject["name"]!!.jsonPrimitive.content) })
+          }
+          else -> throw AssertionError("$name: $key is neither a line nor rows")
+        }
+      }
+      assertTrue(name, c.approvable)
+    }
+    val c = read(CommerceCheckout.serializer(), f["checkout"])
+    fun with(words: JsonObject) = c.copy(approval = c.approval.copy(words = words, wordsSha256 = Commerce.wordsSha256(words)))
+    val noDelivery = with(JsonObject(c.approval.words - "delivery"))
+    assertTrue("hashes still match", noDelivery.wordsMatch)
+    assertFalse("no delivery, no Approve", noDelivery.approvable)
+    assertNull(noDelivery.answerMessage("2026-11-29T15:31:01Z"))
+    val undrawable = with(JsonObject(c.approval.words + ("extra" to kotlinx.serialization.json.buildJsonObject { put("x", kotlinx.serialization.json.JsonPrimitive("y")) })))
+    assertNull("a key the screen can't draw", undrawable.drawn)
+    assertFalse(undrawable.approvable)
+    val later = with(JsonObject(c.approval.words + ("new_line" to kotlinx.serialization.json.JsonPrimitive("A line KIFF adds later"))))
+    assertTrue("a string KIFF adds later is drawn, not dropped", later.drawn!!.any { it.second == "A line KIFF adds later" } && later.approvable)
+    assertFalse("another currency than the Card's isn't served", c.copy(cardCurrency = "GBP").approvable)
   }
 
   @Test fun everyRefusalCodeIsOneTheAppActsOn() {

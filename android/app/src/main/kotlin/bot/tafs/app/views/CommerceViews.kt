@@ -147,13 +147,15 @@ fun CommerceProductDetail(product: CommerceProduct, onOpen: (CommerceProduct) ->
   Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.testTag("commerce-detail")) {
     Text(product.title, color = Theme.ink, fontWeight = FontWeight.Bold, fontSize = 20.sp)
     commerceAmount(product.priceMinor, product.currency)?.let { Text(it, color = Theme.ink, fontWeight = FontWeight.Bold, fontSize = 22.sp) }
-    Panel {
-      Text(product.seller.legalName, color = Theme.ink, fontWeight = FontWeight.SemiBold)
-      Text(product.seller.address, color = Theme.soft, fontSize = 13.sp)
-      Text(product.seller.contact, color = Theme.soft, fontSize = 13.sp)
+    product.seller?.let { seller ->
+      Panel {
+        Text(seller.legalName, color = Theme.ink, fontWeight = FontWeight.SemiBold)
+        Text(seller.address, color = Theme.soft, fontSize = 13.sp)
+        Text(seller.contact, color = Theme.soft, fontSize = 13.sp)
+      }
     }
     product.delivery?.let { Text(it.words, color = Theme.soft) }
-    Text(product.returnsPolicy, color = Theme.soft)
+    product.returnsPolicy?.let { Text(it, color = Theme.soft) }
     OutlineButton(product.shop.domain, { onOpen(product) }, Modifier.fillMaxWidth())
   }
 }
@@ -174,44 +176,32 @@ fun CommerceCartView(cart: CommerceCart, approveLabel: String? = null, onApprove
       Text(it, color = Theme.ink, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.testTag("commerce-cart-total"))
     }
     Text(cart.words, color = Theme.soft, fontSize = 13.sp)
-    Text(cart.returnsPolicy, color = Theme.dim, fontSize = 13.sp)
+    cart.returnsPolicy?.let { Text(it, color = Theme.dim, fontSize = 13.sp) }
     if (cart.signed && approveLabel != null) PrimaryButton(approveLabel, { onApprove(cart) }, Modifier.fillMaxWidth().testTag("commerce-cart-approve"))
   }
 }
 
 /**
- * KIFF's approval for a checkout, every line drawn as sent. The prompt is the button only where this phone may approve (the
- * checkout's `approve_on`) and the words it drew are the words KIFF hashed; otherwise the shared words take the prompt's
- * place and there's no button. Approving itself (KIFF's purchase answer behind the fingerprint) isn't wired in M1.
+ * KIFF's approval for a checkout: every line of its words drawn as sent ([CommerceCheckout.drawn]), none left off. The prompt
+ * is the button only where the checkout is [CommerceCheckout.approvable] here; otherwise the shared words take its place and
+ * there's no button. Approving itself (KIFF's purchase answer behind the fingerprint) isn't wired in M1.
  */
 @Composable
 fun CommerceApprovalView(checkout: CommerceCheckout, cannotSign: String, onApprove: ((CommerceCheckout) -> Unit)? = null) {
   val w = checkout.approval.words
-  fun say(key: String) = (w[key] as? JsonPrimitive)?.content?.takeIf { it.isNotBlank() }
+  val drawn = checkout.drawn
   Panel(Modifier.testTag("commerce-approval")) {
-    say("title")?.let { Text(it, color = Theme.ink, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
-    say("subtitle")?.let { Text(it, color = Theme.dim, fontSize = 13.sp) }
-    (w["lines"] as? JsonArray).orEmpty().forEach { e ->
-      val l = e.jsonObject
-      Row {
-        Text(listOfNotNull((l["name"] as? JsonPrimitive)?.content, (l["quantity"] as? JsonPrimitive)?.content).joinToString("  "), color = Theme.ink, modifier = Modifier.weight(1f))
-        (l["amount"] as? JsonPrimitive)?.content?.let { Text(it, color = Theme.ink) }
+    drawn.orEmpty().forEach { (key, text) ->
+      when (key) {
+        "title" -> Text(text, color = Theme.ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        "total" -> Text(text, color = Theme.ink, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+        "subtitle" -> Text(text, color = Theme.dim, fontSize = 13.sp)
+        "lines" -> Text(text, color = Theme.ink)
+        else -> Text(text, color = Theme.soft, fontSize = 13.sp)
       }
     }
-    (w["charges"] as? JsonArray).orEmpty().forEach { e ->
-      val c = e.jsonObject
-      Row {
-        Text((c["name"] as? JsonPrimitive)?.content.orEmpty(), color = Theme.soft, modifier = Modifier.weight(1f))
-        (c["amount"] as? JsonPrimitive)?.content?.let { Text(it, color = Theme.soft) }
-      }
-    }
-    say("total")?.let { Text(it, color = Theme.ink, fontWeight = FontWeight.Bold, fontSize = 22.sp) }
-    listOf("total_note", "delivery", "seller", "bought_for", "grant", "returns", "card", "buys_now", "nothing_until").forEach { key ->
-      say(key)?.let { Text(it, color = Theme.soft, fontSize = 13.sp) }
-    }
-    val canApprove = onApprove != null && checkout.phoneApproves && checkout.wordsMatch
-    if (canApprove) {
-      PrimaryButton(say("prompt").orEmpty(), { onApprove?.invoke(checkout) }, Modifier.fillMaxWidth().testTag("commerce-approve"))
+    if (onApprove != null && checkout.approvable) {
+      PrimaryButton((w["prompt"] as? JsonPrimitive)?.content.orEmpty(), { onApprove(checkout) }, Modifier.fillMaxWidth().testTag("commerce-approve"))
     } else {
       Text(cannotSign, color = Theme.amberText, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("commerce-cannot-sign"))
     }

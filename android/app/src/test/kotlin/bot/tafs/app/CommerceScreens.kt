@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -156,6 +157,8 @@ class CommerceScreens {
     val cannot = f["cannot_sign"]!!.jsonObject["words"]!!.jsonPrimitive.content
     screen { CommerceApprovalView(checkout, cannot, onApprove = {}) }
     compose.onNodeWithTag("commerce-approve").assertIsDisplayed()
+    // Every line it would sign is on screen.
+    checkout.drawn!!.forEach { (_, text) -> compose.onNodeWithText(text).assertExists() }
     shot("6-approve")
   }
 

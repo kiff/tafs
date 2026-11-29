@@ -43,6 +43,15 @@ object Commerce {
     java.security.MessageDigest.getInstance("SHA-256").digest(Jcs.canonical(words).toByteArray())
       .joinToString("") { "%02x".format(it) }
 
+  /** The approval's labels: the buttons' words, never a line of the purchase. */
+  val APPROVAL_LABELS = setOf("show_more", "show_less", "prompt")
+
+  /** The order the approval's lines are drawn in; a key KIFF adds later comes after these, never left off. */
+  val APPROVAL_ORDER = listOf(
+    "title", "subtitle", "lines", "charges", "total", "total_note", "delivery", "price_rule", "card_total", "seller", "bought_for",
+    "statement", "grant", "returns", "card", "reason", "buys_now", "nothing_until",
+  )
+
   /** The refusal codes the app acts on (the contract's `refusal_codes`); any other is drawn by its words with no action. */
   val CODES = setOf(
     "shop_bot_check", "total_changed", "over_card_limit", "approval_expired",
@@ -109,8 +118,8 @@ data class CommerceProduct(
   @SerialName("prior_30d_minor") val prior30dMinor: Long? = null,
   @SerialName("unit_price") val unitPrice: UnitPrice? = null,
   val shop: ShopOf,
-  val seller: Seller,
-  @SerialName("returns_policy") val returnsPolicy: String,
+  val seller: Seller? = null,
+  @SerialName("returns_policy") val returnsPolicy: String? = null,
   val delivery: Delivery? = null,
   /** The shop's own address: the app names its domain and the full address before opening it. */
   val url: String,
@@ -158,7 +167,7 @@ data class CommerceCart(
   val version: Int,
   val hash: String? = null,
   @SerialName("shop_domain") val shopDomain: String,
-  val seller: Seller,
+  val seller: Seller? = null,
   val currency: String,
   val lines: List<CartLine>,
   @SerialName("delivery_minor") val deliveryMinor: Long? = null,
@@ -166,7 +175,7 @@ data class CommerceCart(
   @SerialName("total_minor") val totalMinor: Long,
   @SerialName("total_is_estimate") val totalIsEstimate: Boolean,
   @SerialName("max_hold_minor") val maxHoldMinor: Long? = null,
-  @SerialName("returns_policy") val returnsPolicy: String,
+  @SerialName("returns_policy") val returnsPolicy: String? = null,
   @SerialName("priced_at") val pricedAt: String? = null,
   @SerialName("expires_at") val expiresAt: String? = null,
   val words: String,
@@ -199,12 +208,14 @@ data class CommerceCheckout(
   val version: Int,
   val tenant: String,
   val hold: CommerceHold,
+  /** The Card's currency; a checkout in another one isn't served in v1 (`currency_not_card`), so it has no Approve. */
+  @SerialName("card_currency") val cardCurrency: String? = null,
   @SerialName("signed_total_minor") val signedTotalMinor: Long,
   @SerialName("max_hold_minor") val maxHoldMinor: Long,
   val currency: String,
   @SerialName("shop_domain") val shopDomain: String,
-  val seller: Seller,
-  @SerialName("returns_policy") val returnsPolicy: String,
+  val seller: Seller? = null,
+  @SerialName("returns_policy") val returnsPolicy: String? = null,
   @SerialName("expires_at") val expiresAt: String,
   val approval: CommerceApproval,
 ) {
@@ -215,12 +226,52 @@ data class CommerceCheckout(
   val wordsMatch: Boolean get() = Commerce.wordsSha256(approval.words) == approval.wordsSha256
 
   /**
+   * Every line of KIFF's words this screen draws, in order, as (key, text): each string key but the labels (`show_more`,
+   * `show_less`, `prompt`), and `lines` and `charges` as rows. Null when any key is something the screen can't draw (an
+   * object, a number, a malformed row): then the words it would sign aren't all on screen, and there's no Approve.
+   */
+  val drawn: List<Pair<String, String>>? get() {
+    val out = mutableListOf<Pair<String, String>>()
+    for ((key, value) in approval.words) {
+      when (key) {
+        in Commerce.APPROVAL_LABELS -> if ((value as? kotlinx.serialization.json.JsonPrimitive)?.isString != true) return null
+        "lines", "charges" -> {
+          val rows = value as? kotlinx.serialization.json.JsonArray ?: return null
+          rows.forEach { row ->
+            val o = row as? JsonObject ?: return null
+            val name = (o["name"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content ?: return null
+            val amount = (o["amount"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content ?: return null
+            if (o.keys.any { it !in setOf("name", "quantity", "amount") }) return null
+            val quantity = (o["quantity"] as? kotlinx.serialization.json.JsonPrimitive)?.content
+            out += key to listOfNotNull(name, quantity, amount).joinToString("  ")
+          }
+        }
+        else -> {
+          val text = (value as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content ?: return null
+          if (text.isNotBlank()) out += key to text
+        }
+      }
+    }
+    return out.sortedBy { (key, _) -> Commerce.APPROVAL_ORDER.indexOf(key).let { if (it < 0) Commerce.APPROVAL_ORDER.size else it } }
+  }
+
+  /**
+   * Whether this phone offers Approve: the checkout lets a phone's fingerprint approve it, the words drawn hash to
+   * `words_sha256`, every word is on screen, the Card pays in the checkout's own currency, and the delivery address is there (KIFF signs it with the case; a purchase
+   * drawn without it isn't the case approved).
+   */
+  val approvable: Boolean get() =
+    phoneApproves && wordsMatch && drawn != null && (cardCurrency == null || cardCurrency == currency) &&
+      (approval.words["delivery"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.isNotBlank() == true &&
+      (approval.words["prompt"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.isNotBlank() == true
+
+  /**
    * What the phone signs to approve, behind the fingerprint: KIFF's purchase answer (contracts/purchase.json `answer`),
    * kiff.answer.v1's lines for this checkout's tenant and hold, then `purchase:<case_id>:<version>:<digest>`. Null when the
-   * drawn words don't hash to `words_sha256`, or the case's id or digest isn't one: then there's no Approve.
+   * checkout isn't [approvable] here, or the case's id or digest isn't one: then there's no Approve.
    */
   fun answerMessage(signedAt: String): ByteArray? {
-    if (!wordsMatch) return null
+    if (!approvable) return null
     // The case's id, version and digest as PurchaseHold reads a held purchase's: anything else signs nothing.
     if (!Regex("^[A-Za-z0-9_-]{1,128}$").matches(id) || version < 1 || !Regex("^[0-9a-f]{64}$").matches(caseDigest)) return null
     val line = PurchaseHold.line(id, version, caseDigest)
