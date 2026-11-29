@@ -881,6 +881,17 @@
     <string name="coach_waiting_for_vendor">Si se abrió la página de inicio de sesión del proveedor, termina allí y vuelve.</string>
     <string name="coach_what_conversation_about">De qué trata esta conversación</string>
     <string name="coach_will_work_like">" funcionará así"</string>
+    <string name="commerce_approve_on_your_phone">Aprobar en tu teléfono</string>
+    <string name="commerce_photo_choose">Elegir una foto…</string>
+    <string name="commerce_photo_paste">Pegar una foto</string>
+    <string name="commerce_photo_take">Hacer una foto</string>
+    <string name="commerce_price_from">desde %1$s</string>
+    <string name="commerce_price_was">antes %1$s</string>
+    <string name="commerce_seller_unstated">La tienda no ha indicado quién lo vende</string>
+    <string name="commerce_show_more">Mostrar %1$s más</string>
+    <string name="commerce_still_checking">Aún comprobando %1$s…</string>
+    <string name="commerce_unit_item">unidad</string>
+    <string name="commerce_unit_price">%1$s por %2$s %3$s</string>
     <string name="common_and_join">%1$s y %2$s</string>
     <string name="common_back">Atrás</string>
     <string name="common_cancel">Cancelar</string>

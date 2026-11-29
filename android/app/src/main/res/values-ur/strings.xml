@@ -881,6 +881,17 @@
     <string name="coach_waiting_for_vendor">اگر وینڈر کا سائن اِن صفحہ کھل گیا ہو تو اسے وہیں مکمل کریں اور واپس آئیں۔</string>
     <string name="coach_what_conversation_about">یہ گفتگو کس بارے میں ہے</string>
     <string name="coach_will_work_like">" اس طرح کام کرے گا"</string>
+    <string name="commerce_approve_on_your_phone">اپنے فون پر منظور کریں</string>
+    <string name="commerce_photo_choose">تصویر منتخب کریں…</string>
+    <string name="commerce_photo_paste">تصویر پیسٹ کریں</string>
+    <string name="commerce_photo_take">تصویر لیں</string>
+    <string name="commerce_price_from">%1$s سے شروع</string>
+    <string name="commerce_price_was">پہلے %1$s</string>
+    <string name="commerce_seller_unstated">دکان نے نہیں بتایا کہ اسے کون بیچتا ہے</string>
+    <string name="commerce_show_more">مزید %1$s دکھائیں</string>
+    <string name="commerce_still_checking">ابھی جانچ جاری ہے: %1$s…</string>
+    <string name="commerce_unit_item">عدد</string>
+    <string name="commerce_unit_price">فی %2$s %3$s %1$s</string>
     <string name="common_and_join">%1$s اور %2$s</string>
     <string name="common_back">واپس</string>
     <string name="common_cancel">چھوڑیں</string>

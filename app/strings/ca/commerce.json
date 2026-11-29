@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "Aprova-ho al telèfon",
+  "commerce.photo_choose": "Tria una foto…",
+  "commerce.photo_paste": "Enganxa una foto",
+  "commerce.photo_take": "Fes una foto",
+  "commerce.price_from": "des de {price}",
+  "commerce.price_was": "abans {price}",
+  "commerce.seller_unstated": "La botiga no ha indicat qui ho ven",
+  "commerce.show_more": "Mostra'n {count} més",
+  "commerce.still_checking": "Encara s'està comprovant {shops}…",
+  "commerce.unit.item": "unitat",
+  "commerce.unit_price": "{price} per {quantity} {unit}"
+}

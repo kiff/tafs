@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "დამტკიცება ტელეფონზე",
+  "commerce.photo_choose": "ფოტოს არჩევა…",
+  "commerce.photo_paste": "ფოტოს ჩასმა",
+  "commerce.photo_take": "ფოტოს გადაღება",
+  "commerce.price_from": "{price}-დან",
+  "commerce.price_was": "ადრე {price}",
+  "commerce.seller_unstated": "მაღაზიას არ მიუთითებია, ვინ ყიდის ამას",
+  "commerce.show_more": "კიდევ {count}-ის ჩვენება",
+  "commerce.still_checking": "ჯერ კიდევ მოწმდება: {shops}…",
+  "commerce.unit.item": "ცალი",
+  "commerce.unit_price": "{price} ყოველ {quantity} {unit}-ზე"
+}

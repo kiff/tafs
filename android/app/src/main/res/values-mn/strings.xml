@@ -881,6 +881,17 @@
     <string name="coach_waiting_for_vendor">Хэрэв үйлчилгээ үзүүлэгчийн нэвтрэх хуудас нээгдсэн бол тэнд дуусгаад буцаж ирнэ үү.</string>
     <string name="coach_what_conversation_about">Энэ яриа юуны тухай вэ</string>
     <string name="coach_will_work_like">" иймэрхүү байдлаар ажиллана"</string>
+    <string name="commerce_approve_on_your_phone">Утсан дээрээ батлах</string>
+    <string name="commerce_photo_choose">Зураг сонгох…</string>
+    <string name="commerce_photo_paste">Зураг буулгах</string>
+    <string name="commerce_photo_take">Зураг авах</string>
+    <string name="commerce_price_from">%1$s-с эхлэн</string>
+    <string name="commerce_price_was">өмнө %1$s</string>
+    <string name="commerce_seller_unstated">Дэлгүүр үүнийг хэн зардгийг заагаагүй</string>
+    <string name="commerce_show_more">Дахиад %1$s-г харуулах</string>
+    <string name="commerce_still_checking">Шалгаж байна: %1$s…</string>
+    <string name="commerce_unit_item">ширхэг</string>
+    <string name="commerce_unit_price">%2$s %3$s тутамд %1$s</string>
     <string name="common_and_join">%1$s болон %2$s</string>
     <string name="common_back">Буцах</string>
     <string name="common_cancel">Болих</string>

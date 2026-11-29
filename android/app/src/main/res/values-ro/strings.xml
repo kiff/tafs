@@ -914,6 +914,17 @@
     <string name="coach_waiting_for_vendor">Dacă s-a deschis pagina de conectare a furnizorului, terminați acolo și reveniți.</string>
     <string name="coach_what_conversation_about">Despre ce e această conversație</string>
     <string name="coach_will_work_like">" va lucra astfel"</string>
+    <string name="commerce_approve_on_your_phone">Aprobați pe telefon</string>
+    <string name="commerce_photo_choose">Alegeți o fotografie…</string>
+    <string name="commerce_photo_paste">Lipiți o fotografie</string>
+    <string name="commerce_photo_take">Faceți o fotografie</string>
+    <string name="commerce_price_from">de la %1$s</string>
+    <string name="commerce_price_was">înainte %1$s</string>
+    <string name="commerce_seller_unstated">Magazinul nu a precizat cine vinde acest produs</string>
+    <string name="commerce_show_more">Afișați încă %1$s</string>
+    <string name="commerce_still_checking">Se verifică încă: %1$s…</string>
+    <string name="commerce_unit_item">buc.</string>
+    <string name="commerce_unit_price">%1$s pentru %2$s %3$s</string>
     <string name="common_and_join">%1$s și %2$s</string>
     <string name="common_back">Înapoi</string>
     <string name="common_cancel">Anulați</string>

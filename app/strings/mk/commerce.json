@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "Одобри на телефонот",
+  "commerce.photo_choose": "Избери фотографија…",
+  "commerce.photo_paste": "Залепи фотографија",
+  "commerce.photo_take": "Сликај",
+  "commerce.price_from": "од {price}",
+  "commerce.price_was": "претходно {price}",
+  "commerce.seller_unstated": "Продавницата не навела кој го продава ова",
+  "commerce.show_more": "Прикажи уште {count}",
+  "commerce.still_checking": "Сè уште се проверува: {shops}…",
+  "commerce.unit.item": "парче",
+  "commerce.unit_price": "{price} за {quantity} {unit}"
+}

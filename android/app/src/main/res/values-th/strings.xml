@@ -848,6 +848,17 @@
     <string name="coach_waiting_for_vendor">หากหน้าเข้าสู่ระบบของผู้ให้บริการเปิดขึ้น ให้ทำให้เสร็จที่นั่นแล้วกลับมา</string>
     <string name="coach_what_conversation_about">การสนทนานี้เกี่ยวกับอะไร</string>
     <string name="coach_will_work_like">" จะทำงานแบบนี้"</string>
+    <string name="commerce_approve_on_your_phone">อนุมัติบนโทรศัพท์ของคุณ</string>
+    <string name="commerce_photo_choose">เลือกรูปภาพ…</string>
+    <string name="commerce_photo_paste">วางรูปภาพ</string>
+    <string name="commerce_photo_take">ถ่ายรูป</string>
+    <string name="commerce_price_from">เริ่มต้น %1$s</string>
+    <string name="commerce_price_was">เดิม %1$s</string>
+    <string name="commerce_seller_unstated">ร้านค้าไม่ได้ระบุว่าใครเป็นผู้ขาย</string>
+    <string name="commerce_show_more">แสดงอีก %1$s รายการ</string>
+    <string name="commerce_still_checking">ยังตรวจสอบ %1$s อยู่…</string>
+    <string name="commerce_unit_item">ชิ้น</string>
+    <string name="commerce_unit_price">%1$s ต่อ %2$s %3$s</string>
     <string name="common_and_join">%1$s และ %2$s</string>
     <string name="common_back">กลับ</string>
     <string name="common_cancel">ยกเลิก</string>

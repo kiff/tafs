@@ -881,6 +881,17 @@
     <string name="coach_waiting_for_vendor">Ако се отвори страницата за најава на давателот, заврши ја таму и врати се.</string>
     <string name="coach_what_conversation_about">За што е овој разговор</string>
     <string name="coach_will_work_like">" ќе работи вака"</string>
+    <string name="commerce_approve_on_your_phone">Одобри на телефонот</string>
+    <string name="commerce_photo_choose">Избери фотографија…</string>
+    <string name="commerce_photo_paste">Залепи фотографија</string>
+    <string name="commerce_photo_take">Сликај</string>
+    <string name="commerce_price_from">од %1$s</string>
+    <string name="commerce_price_was">претходно %1$s</string>
+    <string name="commerce_seller_unstated">Продавницата не навела кој го продава ова</string>
+    <string name="commerce_show_more">Прикажи уште %1$s</string>
+    <string name="commerce_still_checking">Сè уште се проверува: %1$s…</string>
+    <string name="commerce_unit_item">парче</string>
+    <string name="commerce_unit_price">%1$s за %2$s %3$s</string>
     <string name="common_and_join">%1$s и %2$s</string>
     <string name="common_back">Назад</string>
     <string name="common_cancel">Откажи</string>

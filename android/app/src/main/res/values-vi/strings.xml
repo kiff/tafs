@@ -848,6 +848,17 @@
     <string name="coach_waiting_for_vendor">Nếu trang đăng nhập của nhà cung cấp đã mở, hãy hoàn tất ở đó rồi quay lại.</string>
     <string name="coach_what_conversation_about">Cuộc trò chuyện này nói về gì</string>
     <string name="coach_will_work_like">" sẽ hoạt động như sau"</string>
+    <string name="commerce_approve_on_your_phone">Phê duyệt trên điện thoại</string>
+    <string name="commerce_photo_choose">Chọn ảnh…</string>
+    <string name="commerce_photo_paste">Dán ảnh</string>
+    <string name="commerce_photo_take">Chụp ảnh</string>
+    <string name="commerce_price_from">từ %1$s</string>
+    <string name="commerce_price_was">trước đây %1$s</string>
+    <string name="commerce_seller_unstated">Cửa hàng không nêu ai bán sản phẩm này</string>
+    <string name="commerce_show_more">Hiện thêm %1$s</string>
+    <string name="commerce_still_checking">Vẫn đang kiểm tra %1$s…</string>
+    <string name="commerce_unit_item">cái</string>
+    <string name="commerce_unit_price">%1$s cho %2$s %3$s</string>
     <string name="common_and_join">%1$s và %2$s</string>
     <string name="common_back">Quay lại</string>
     <string name="common_cancel">Hủy</string>

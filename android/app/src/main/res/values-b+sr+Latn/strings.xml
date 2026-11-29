@@ -914,6 +914,17 @@
     <string name="coach_waiting_for_vendor">Ako se otvorila davaočeva stranica za prijavu, dovršite je tamo i vratite se.</string>
     <string name="coach_what_conversation_about">O čemu je ovaj razgovor</string>
     <string name="coach_will_work_like">" radit će ovako"</string>
+    <string name="commerce_approve_on_your_phone">Odobri na telefonu</string>
+    <string name="commerce_photo_choose">Izaberi fotografiju…</string>
+    <string name="commerce_photo_paste">Nalepi fotografiju</string>
+    <string name="commerce_photo_take">Snimi fotografiju</string>
+    <string name="commerce_price_from">od %1$s</string>
+    <string name="commerce_price_was">pre %1$s</string>
+    <string name="commerce_seller_unstated">Prodavnica nije navela ko ovo prodaje</string>
+    <string name="commerce_show_more">Prikaži još: %1$s</string>
+    <string name="commerce_still_checking">Još proveravam: %1$s…</string>
+    <string name="commerce_unit_item">kom</string>
+    <string name="commerce_unit_price">%1$s za %2$s %3$s</string>
     <string name="common_and_join">%1$s i %2$s</string>
     <string name="common_back">Nazad</string>
     <string name="common_cancel">Odustanite</string>

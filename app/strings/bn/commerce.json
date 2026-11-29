@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "আপনার ফোনে অনুমোদন করুন",
+  "commerce.photo_choose": "একটি ছবি বেছে নিন…",
+  "commerce.photo_paste": "একটি ছবি পেস্ট করুন",
+  "commerce.photo_take": "একটি ছবি তুলুন",
+  "commerce.price_from": "{price} থেকে",
+  "commerce.price_was": "আগে {price}",
+  "commerce.seller_unstated": "কে এটি বিক্রি করে, দোকান তা জানায়নি",
+  "commerce.show_more": "আরও {count}টি দেখান",
+  "commerce.still_checking": "এখনও যাচাই চলছে: {shops}…",
+  "commerce.unit.item": "টি",
+  "commerce.unit_price": "প্রতি {quantity} {unit} {price}"
+}

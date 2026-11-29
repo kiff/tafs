@@ -848,6 +848,17 @@
     <string name="coach_waiting_for_vendor">Jika halaman masuk vendor terbuka, selesaikan di sana lalu kembali.</string>
     <string name="coach_what_conversation_about">Tentang apa percakapan ini</string>
     <string name="coach_will_work_like">" akan bekerja seperti ini"</string>
+    <string name="commerce_approve_on_your_phone">Setujui di ponsel Anda</string>
+    <string name="commerce_photo_choose">Pilih foto…</string>
+    <string name="commerce_photo_paste">Tempel foto</string>
+    <string name="commerce_photo_take">Ambil foto</string>
+    <string name="commerce_price_from">mulai %1$s</string>
+    <string name="commerce_price_was">sebelumnya %1$s</string>
+    <string name="commerce_seller_unstated">Toko tidak menyebutkan siapa penjualnya</string>
+    <string name="commerce_show_more">Tampilkan %1$s lagi</string>
+    <string name="commerce_still_checking">Masih memeriksa %1$s…</string>
+    <string name="commerce_unit_item">buah</string>
+    <string name="commerce_unit_price">%1$s per %2$s %3$s</string>
     <string name="common_and_join">%1$s dan %2$s</string>
     <string name="common_back">Kembali</string>
     <string name="common_cancel">Batal</string>

@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "Miratoni në telefon",
+  "commerce.photo_choose": "Zgjidhni një foto…",
+  "commerce.photo_paste": "Ngjitni një foto",
+  "commerce.photo_take": "Bëni një foto",
+  "commerce.price_from": "nga {price}",
+  "commerce.price_was": "më parë {price}",
+  "commerce.seller_unstated": "Dyqani nuk tregoi kush e shet këtë",
+  "commerce.show_more": "Shfaq edhe {count}",
+  "commerce.still_checking": "Ende po kontrollohet: {shops}…",
+  "commerce.unit.item": "copë",
+  "commerce.unit_price": "{price} për {quantity} {unit}"
+}

@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "फोनमा स्वीकृत गर्नुहोस्",
+  "commerce.photo_choose": "फोटो छान्नुहोस्…",
+  "commerce.photo_paste": "फोटो टाँस्नुहोस्",
+  "commerce.photo_take": "फोटो खिच्नुहोस्",
+  "commerce.price_from": "{price} देखि",
+  "commerce.price_was": "पहिले {price}",
+  "commerce.seller_unstated": "यो कसले बेच्छ भनेर पसलले उल्लेख गरेको छैन",
+  "commerce.show_more": "थप {count} देखाउनुहोस्",
+  "commerce.still_checking": "अझै जाँच हुँदैछ: {shops}…",
+  "commerce.unit.item": "वटा",
+  "commerce.unit_price": "प्रति {quantity} {unit} {price}"
+}

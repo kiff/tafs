@@ -848,6 +848,17 @@
     <string name="coach_waiting_for_vendor">若服務供應商的登入頁面已開啟，請在那裡完成後再回來。</string>
     <string name="coach_what_conversation_about">這個對話的主題</string>
     <string name="coach_will_work_like">" 會這樣運作"</string>
+    <string name="commerce_approve_on_your_phone">在手機上核准</string>
+    <string name="commerce_photo_choose">選擇照片…</string>
+    <string name="commerce_photo_paste">貼上照片</string>
+    <string name="commerce_photo_take">拍照</string>
+    <string name="commerce_price_from">%1$s 起</string>
+    <string name="commerce_price_was">原價 %1$s</string>
+    <string name="commerce_seller_unstated">商店未說明賣家是誰</string>
+    <string name="commerce_show_more">再顯示 %1$s 項</string>
+    <string name="commerce_still_checking">仍在檢查 %1$s…</string>
+    <string name="commerce_unit_item">件</string>
+    <string name="commerce_unit_price">每 %2$s %3$s %1$s</string>
     <string name="common_and_join">%1$s和%2$s</string>
     <string name="common_back">返回</string>
     <string name="common_cancel">取消</string>

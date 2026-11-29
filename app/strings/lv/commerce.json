@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "Apstiprināt tālrunī",
+  "commerce.photo_choose": "Izvēlēties fotoattēlu…",
+  "commerce.photo_paste": "Ielīmēt fotoattēlu",
+  "commerce.photo_take": "Uzņemt fotoattēlu",
+  "commerce.price_from": "no {price}",
+  "commerce.price_was": "iepriekš {price}",
+  "commerce.seller_unstated": "Veikals nav norādījis, kas to pārdod",
+  "commerce.show_more": "Rādīt vēl: {count}",
+  "commerce.still_checking": "Vēl pārbauda: {shops}…",
+  "commerce.unit.item": "gab.",
+  "commerce.unit_price": "{price} par {quantity} {unit}"
+}

@@ -881,6 +881,17 @@
     <string name="coach_waiting_for_vendor">Ако страницата за вход на доставчика се отвори, завършете там и се върнете.</string>
     <string name="coach_what_conversation_about">За какво е този разговор</string>
     <string name="coach_will_work_like">" ще работи така"</string>
+    <string name="commerce_approve_on_your_phone">Одобряване на телефона</string>
+    <string name="commerce_photo_choose">Избор на снимка…</string>
+    <string name="commerce_photo_paste">Поставяне на снимка</string>
+    <string name="commerce_photo_take">Заснемане на снимка</string>
+    <string name="commerce_price_from">от %1$s</string>
+    <string name="commerce_price_was">преди %1$s</string>
+    <string name="commerce_seller_unstated">Магазинът не е посочил кой продава това</string>
+    <string name="commerce_show_more">Показване на още %1$s</string>
+    <string name="commerce_still_checking">Още се проверява: %1$s…</string>
+    <string name="commerce_unit_item">бр.</string>
+    <string name="commerce_unit_price">%1$s за %2$s %3$s</string>
     <string name="common_and_join">%1$s и %2$s</string>
     <string name="common_back">Назад</string>
     <string name="common_cancel">Отказ</string>

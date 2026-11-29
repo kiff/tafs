@@ -914,6 +914,17 @@
     <string name="coach_waiting_for_vendor">Jei atsidarė teikėjo prisijungimo puslapis, užbaikite ten ir grįžkite.</string>
     <string name="coach_what_conversation_about">Apie ką šis pokalbis</string>
     <string name="coach_will_work_like">" dirbs taip"</string>
+    <string name="commerce_approve_on_your_phone">Patvirtinti telefone</string>
+    <string name="commerce_photo_choose">Pasirinkti nuotrauką…</string>
+    <string name="commerce_photo_paste">Įklijuoti nuotrauką</string>
+    <string name="commerce_photo_take">Fotografuoti</string>
+    <string name="commerce_price_from">nuo %1$s</string>
+    <string name="commerce_price_was">anksčiau %1$s</string>
+    <string name="commerce_seller_unstated">Parduotuvė nenurodė, kas tai parduoda</string>
+    <string name="commerce_show_more">Rodyti dar: %1$s</string>
+    <string name="commerce_still_checking">Dar tikrinama: %1$s…</string>
+    <string name="commerce_unit_item">vnt.</string>
+    <string name="commerce_unit_price">%1$s už %2$s %3$s</string>
     <string name="common_and_join">%1$s ir %2$s</string>
     <string name="common_back">Atgal</string>
     <string name="common_cancel">Atšaukti</string>
