@@ -17,7 +17,7 @@ import { alertChoices } from "./alert-preferences.js";
 import { apsFor, levelOf, presenceKey, presentUntil } from "./levels.js";
 import { definition, digest, keyRef, ownerNotesIn, yourStepOn } from "./tafdef.js";
 import { avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readUnsure, relevantNow, stateOf, summary } from "./home.js";
-import { AGENTS_MAX_INPUT, heldCards, improveContext, ownerWords, recentCalls } from "./improve.js";
+import { AGENTS_MAX_INPUT, heldCards, improveContext, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
 import { failedLine, failureCode, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
 import { accountHands, handsOf } from "./hands.js";
@@ -7012,8 +7012,20 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
   const card = summary(byHolder(kiff.mandates, kiff.held).cards.get(taf.kiffAgent) ?? []);
   const versions = state?.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => ({ n: v.n, note: v.note, live: v.live }));
   const trying = trial && !taf.withdrawn?.includes(trial.n) ? trial.n : undefined;
+  // The versions made since the live one and not live, the last NEWER_SHOWN, each with its own job instructions and
+  // owner's instructions, so Coach builds on the one the owner names, never only on the live one, nor on the newest when
+  // that's the one nobody wants (29 Nov: asked to keep version 5's, Coach saw only version 3's; version 6 was a regression).
+  // A version that can't be read is left out.
+  const liveN = versions?.find((v) => v.live)?.n ?? 0;
+  const newerVs = (versions ?? []).filter((v) => !v.live && v.n > liveN).sort((a, b) => a.n - b.n).slice(-NEWER_SHOWN);
+  const newer = (await Promise.all(newerVs.map((v) => deps.agents.getVersion(me.tenantID, taf.id, v.n).then((got) => ({
+    n: v.n, note: v.note,
+    ...(taf.job === CUSTOM && taf.howBy?.[String(v.n)] ? { how: taf.howBy[String(v.n)] } : {}),
+    ...(typeof got.definition.instructions === "string" && ownerNotesIn(got.definition.instructions) ? { notes: ownerNotesIn(got.definition.instructions) } : {}),
+  }), () => undefined)))).filter((v): v is NonNullable<typeof v> => !!v && !!(v.how || v.notes));
   const context = (max?: number) => improveContext({ id: taf.id, name: taf.name, job: taf.job, kiffAgent: taf.kiffAgent, ownerNotes: taf.ownerNotes,
-    ...(taf.job === CUSTOM && taf.work?.instructions ? { how: taf.work.instructions } : {}), ...(versions ? { versions } : {}), ...(trying ? { trying } : {}) }, card, calls, text,
+    ...(taf.job === CUSTOM && taf.work?.instructions ? { how: taf.work.instructions } : {}), ...(versions ? { versions } : {}), ...(trying ? { trying } : {}),
+    ...(newer.length ? { newer } : {}) }, card, calls, text,
     heldCards(kiff.mandates, taf.kiffAgent), max);
   const input = context();
   const ai = await aiBound(event, deps);
