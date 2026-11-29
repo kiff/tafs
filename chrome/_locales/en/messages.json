@@ -3,7 +3,7 @@
   "description": { "message": "Let your tafs work in your own Chrome, only on the sites you allow, with every risky step approved on your phone." },
   "pair_title": { "message": "Pair this Chrome with your phone" },
   "pair_qr_body": { "message": "On your phone, open tafs, then Account › Chrome › Pair a Chrome, and scan this code." },
-  "pair_qr_typed_body": { "message": "On your phone, open tafs, then Account › Chrome › Pair a Chrome › Type a code, and type this code." },
+  "pair_qr_typed_body": { "message": "On your phone, open tafs, then Account › Chrome › Pair a Chrome, choose Type the code instead, and type this code." },
   "pair_qr_label": { "message": "Code to scan with your phone" },
   "pair_qr_typed_button": { "message": "Can't scan? Show a code to type" },
   "pair_qr_show_qr": { "message": "Show the code to scan" },
