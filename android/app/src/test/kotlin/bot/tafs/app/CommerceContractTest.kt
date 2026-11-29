@@ -178,6 +178,10 @@ class CommerceContractTest {
     val later = with(JsonObject(c.approval.words + ("new_line" to kotlinx.serialization.json.JsonPrimitive("A line KIFF adds later"))))
     assertTrue("a string KIFF adds later is drawn, not dropped", later.drawn!!.any { it.second == "A line KIFF adds later" } && later.approvable)
     assertFalse("another currency than the Card's isn't served", c.copy(cardCurrency = "GBP").approvable)
+    assertFalse("a Card's currency not stated fails closed", c.copy(cardCurrency = null).approvable)
+    assertNull(c.copy(cardCurrency = null).answerMessage("2026-11-29T15:31:01Z"))
+    val other = read(CommerceCheckout.serializer(), f["other_currency"]!!.jsonObject["checkout"] ?: f["other_currency"])
+    assertFalse("the fixture's GBP shop on a EUR Card", other.approvable)
   }
 
   @Test fun everyRefusalCodeIsOneTheAppActsOn() {
