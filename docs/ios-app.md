@@ -846,6 +846,17 @@ their addresses, Coach's Cards and the step's words are tafs cloud's.
   phone. That list, those Cards and that memory are gone. A held `version_install` of Coach's
   reads as an install once tafs cloud says the tools are given.
 
+## A version's check moving onto a new connection
+
+When a version's check reads a connection that's gone and its Card names the same read on another, tafs cloud names
+where it moves (`check_moved: {tool, grant, words}`) at the switch and at the trial's Try. The phone shows `words` in
+the Card sheet (`VersionCardSheet`) and in the trial's Install dialog, before Face ID, and carries `{tool, grant}` back
+on `…/live` and `/trial/install`; tafs cloud compares it before it moves anything. A switch answer, or a versions read,
+that names none keeps the one an earlier answer named for the same version (`AppModel.keepingCheck`). A version live
+whose check couldn't be moved after its switch (`check_not_moved`) shows tafs cloud's words in Versions with its
+**Move the check** button, which sends the same read back to the live version (`moveCheck`). As on Android (tafs#2358).
+Tests: `CheckMoveTests`.
+
 ## Deleting a conversation
 
 The person's own Coach conversations can be deleted for good from Previous conversations and from Archived

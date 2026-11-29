@@ -855,6 +855,14 @@ struct VersionsPanel: View {
             Text(Words.Taf.tryVersionFirstYouChat)
                 .scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
             if let sw = model.switches[tafID] { switchUnderWay(sw) }
+            // Live, but its check still reads the connection removed: tafs cloud's words and Move the check.
+            if let pending = model.checksNotMoved[tafID] {
+                Text(pending.notMoved.words)
+                    .scaledFont(13).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
+                Button(pending.notMoved.label) { Task { await model.moveCheck(tafID) } }
+                    .buttonStyle(OutlineButtonStyle())
+                    .accessibilityIdentifier("move-check")
+            }
             if let n = model.staleVersionCards[tafID], let v = model.versions[tafID]?.first(where: { $0.n == n }) {
                 Button(Words.Version.redraft) { use(v, redraft: true) }
                     .buttonStyle(OutlineButtonStyle())
@@ -1021,6 +1029,14 @@ struct VersionCardSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                     if let draft, draft.cards != nil {
                         DraftCardsView(draft: draft)
+                        // What its check will read once installed, when that moves onto a new connection: tafs cloud's
+                        // words, read before Face ID, and the read the install carries back.
+                        if let sw = model.switches[tafID], sw.n == version.n, let moved = sw.checkMoved {
+                            Text(moved.words)
+                                .scaledFont(13, weight: .semibold).foregroundColor(Theme.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("check-moved")
+                        }
                         Text(draft.retires?.isEmpty == false
                              ? Words.Version.CardNote.removesBiometry(biometry: "\(Biometry.name)")
                              : Words.Version.CardNote.issuesBiometry(biometry: "\(Biometry.name)"))

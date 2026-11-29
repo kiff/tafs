@@ -182,7 +182,10 @@ struct TrialScreen: View {
                     .confirmationDialog(Words.Version.installTitle(version: "\(trial.n)"), isPresented: $confirmInstall, titleVisibility: .visible) {
                         Button(Words.Version.installWith(biometry: "\(Biometry.name)")) { Task { if await model.installTrial(tafID) { ended() } } }
                     } message: {
-                        Text(Words.Version.installBody(version: "\(trial.n)"))
+                        // What its check will read once installed, when that moves onto a new connection (tafs cloud's
+                        // words from its Try), read before Face ID.
+                        Text(Words.Version.installBody(version: "\(trial.n)")
+                             + (model.trialChecks[tafID].flatMap { $0.n == trial.n ? "\n\n" + $0.moved.words : nil } ?? ""))
                     }
             }
             ApprovalNotice()

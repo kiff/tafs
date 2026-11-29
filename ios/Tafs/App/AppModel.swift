@@ -1064,7 +1064,7 @@ final class AppModel: ObservableObject {
         kiff.token = token
         cloud.token = token
         doorModels = [:]; chatKnocks = [:]; works = [:]; workErrors = [:]; sendingAgain = []; knobs = [:]; knobChanges = [:]; eventSubscriptionReceipts = [:]; eventApprovals = []; runNowWords = [:]
-        holderIDs = [:]; halts = [:]; chats = [:]; chatErrors = [:]; memories = [:]; memoryErrors = [:]; versions = [:]; versionErrors = [:]; openTrials = [:]; trialChats = [:]; trialErrors = [:]; switches = [:]; changedVersionCards = [:]; staleVersionCards = [:]; versionsRead = []
+        holderIDs = [:]; halts = [:]; chats = [:]; chatErrors = [:]; memories = [:]; memoryErrors = [:]; versions = [:]; versionErrors = [:]; openTrials = [:]; trialChats = [:]; trialErrors = [:]; switches = [:]; trialChecks = [:]; checksNotMoved = [:]; changedVersionCards = [:]; staleVersionCards = [:]; versionsRead = []
         listLoaded = false; listUnread = false
         remembered?.removeObject(forKey: Self.listKey) // an earlier session's tafs never show in this one
         unfinishedRemovals = []
@@ -2065,7 +2065,7 @@ final class AppModel: ObservableObject {
         forgetWindow()
         cloud.token = nil
         cloudTafs = [:]; halts = [:]
-        chats = [:]; chatErrors = [:]; memories = [:]; memoryErrors = [:]; versions = [:]; versionErrors = [:]; openTrials = [:]; trialChats = [:]; trialErrors = [:]; switches = [:]; changedVersionCards = [:]; staleVersionCards = [:]; versionsRead = []
+        chats = [:]; chatErrors = [:]; memories = [:]; memoryErrors = [:]; versions = [:]; versionErrors = [:]; openTrials = [:]; trialChats = [:]; trialErrors = [:]; switches = [:]; trialChecks = [:]; checksNotMoved = [:]; changedVersionCards = [:]; staleVersionCards = [:]; versionsRead = []
         holderIDs = [:]
         doorModels = [:]; chatKnocks = [:]; works = [:]; workErrors = [:]; sendingAgain = []; knobs = [:]; knobChanges = [:]; eventSubscriptionReceipts = [:]; eventApprovals = []; runNowWords = [:]
         listLoaded = false; listUnread = false
@@ -5274,6 +5274,50 @@ final class AppModel: ObservableObject {
     /// here, to finish or cancel. Nothing of the taf runs meanwhile.
     @Published private(set) var switches: [UUID: TafsCloud.Switching] = [:]
 
+    /// Where a trial's version's check moves as its Install makes it live (tafs cloud's `check_moved` at Try), with the
+    /// version it's for: shown in the install dialog and carried back with the install.
+    struct TrialCheck: Equatable { let n: Int; let moved: TafsCloud.CheckMoved }
+    @Published private(set) var trialChecks: [UUID: TrialCheck] = [:]
+
+    /// A version live whose check couldn't be moved after its switch (`check_not_moved`): tafs cloud's words, with the
+    /// Move the check button Versions shows, which sends the same read back.
+    struct NotMovedCheck: Equatable { let n: Int; let notMoved: TafsCloud.CheckNotMoved }
+    @Published private(set) var checksNotMoved: [UUID: NotMovedCheck] = [:]
+
+    /// A switch as tafs cloud answers it, keeping the `check_moved` an earlier answer named for the same version: the
+    /// versions read and a switch asked again don't repeat it, and tafs cloud compares what's carried back before it moves
+    /// anything, so a kept one that went stale is refused there, never applied.
+    static func keepingCheck(_ sw: TafsCloud.Switching, from old: TafsCloud.Switching?) -> TafsCloud.Switching {
+        var sw = sw
+        if sw.checkMoved == nil, let old, old.n == sw.n { sw.checkMoved = old.checkMoved }
+        return sw
+    }
+
+    /// Move the check (`check_not_moved`'s button): the same read sent back to the live version, which runs only the move.
+    @discardableResult
+    func moveCheck(_ tafID: UUID) async -> Bool {
+        guard mode == .kiff, let c = cloudTaf(for: tafID), let pending = checksNotMoved[tafID] else { return false }
+        let gen = accountGeneration
+        versionErrors[tafID] = nil
+        do {
+            let answer = try await cloud.retryCheckMove(c.id, version: pending.n, pending.notMoved)
+            guard gen == accountGeneration else { return false }
+            checksNotMoved[tafID] = answer.notMoved.map { NotMovedCheck(n: pending.n, notMoved: $0) }
+        } catch let error as TafsCloud.CloudError {
+            guard gen == accountGeneration else { return false }
+            versionErrors[tafID] = error.words ?? Words.Version.notLive(n: "\(pending.n)", why: "\(error.message)")
+            // check_changed (409): what it would read changed since it was shown; the versions are read again.
+            if error.status == 409 { checksNotMoved[tafID] = nil }
+            return false
+        } catch {
+            guard gen == accountGeneration else { return false }
+            versionErrors[tafID] = Words.Version.notLive(n: "\(pending.n)", why: "\(error.localizedDescription)")
+            return false
+        }
+        await loadVersions(tafID)
+        return checksNotMoved[tafID] == nil
+    }
+
     /// Reloads a taf's versions from tafs cloud.
     func loadVersions(_ tafID: UUID) async {
         guard mode == .kiff, let c = cloudTaf(for: tafID) else { return }
@@ -5284,7 +5328,8 @@ final class AppModel: ObservableObject {
         switch result {
         case .success(let state):
             versions[tafID] = state.versions
-            switches[tafID] = state.switching
+            let before = switches[tafID]
+            switches[tafID] = state.switching.map { Self.keepingCheck($0, from: before) }
             versionErrors[tafID] = nil
         case .failure(let error): versionErrors[tafID] = Words.Version.notLoaded(why: "\(error.localizedDescription)")
         }
@@ -5335,7 +5380,8 @@ final class AppModel: ObservableObject {
         versionErrors[tafID] = nil
         blockedInstalls[tafID] = nil
         do {
-            let sw = try await cloud.beginSwitch(c.id, version: version.n, redraft: redraft, stopBlocking: stopBlocking)
+            let begun = try await cloud.beginSwitch(c.id, version: version.n, redraft: redraft, stopBlocking: stopBlocking)
+            let sw = Self.keepingCheck(begun, from: switches[tafID])
             guard gen == accountGeneration else { return nil }
             switches[tafID] = sw
             switchStopped(tafID, sw)
@@ -5423,7 +5469,9 @@ final class AppModel: ObservableObject {
             return false
         }
         guard gen == accountGeneration else { return false }
-        switches[tafID] = sw
+        let kept = Self.keepingCheck(sw, from: switches[tafID])
+        let moved = kept.checkMoved
+        switches[tafID] = kept
         switchStopped(tafID, sw)
         if let id = sw.draft {
             // Nothing shown, nothing signed.
@@ -5490,8 +5538,10 @@ final class AppModel: ObservableObject {
             }
         }
         guard gen == accountGeneration else { return false }
+        let live: TafsCloud.LiveAnswer
         do {
-            try await cloud.makeLive(c.id, version: version.n)
+            // The read its check moves to, as this switch named it and the Card sheet showed it: carried back, or none.
+            live = try await cloud.makeLive(c.id, version: version.n, check: moved)
         } catch {
             guard gen == accountGeneration else { return false }
             versionErrors[tafID] = sw.draft == nil
@@ -5499,6 +5549,7 @@ final class AppModel: ObservableObject {
                 : Words.Version.installUnfinished(n: "\(version.n)", why: "\(error.localizedDescription)")
             return false
         }
+        checksNotMoved[tafID] = live.notMoved.map { NotMovedCheck(n: version.n, notMoved: $0) }
         await loadVersions(tafID)
         guard gen == accountGeneration else { return false }
         // A version that brought a Card changed the taf's limits: the list is read again, so
@@ -5595,9 +5646,11 @@ final class AppModel: ObservableObject {
         let gen = accountGeneration
         kiff.tenant = tenant
         do {
-            let id = try await cloud.trialDraft(c.id, version: version.n)
+            let (id, moved) = try await cloud.trialDraftAndCheck(c.id, version: version.n)
             let draft = try await kiff.draft(id: id)
-            return gen == accountGeneration ? draft : nil
+            guard gen == accountGeneration else { return nil }
+            trialChecks[tafID] = moved.map { TrialCheck(n: version.n, moved: $0) }
+            return draft
         } catch {
             guard gen == accountGeneration else { return nil }
             trialErrors[tafID] = Words.Version.Trial.cardNotRead(n: "\(version.n)", why: "\(error.localizedDescription)")
@@ -5623,8 +5676,9 @@ final class AppModel: ObservableObject {
         defer { kiff.setupSigner = nil }
         let draft: KIFFClient.AgentDraft
         do {
-            let id = try await cloud.trialDraft(c.id, version: version.n)
+            let (id, moved) = try await cloud.trialDraftAndCheck(c.id, version: version.n)
             draft = try await kiff.draft(id: id)
+            if gen == accountGeneration { trialChecks[tafID] = moved.map { TrialCheck(n: version.n, moved: $0) } }
         } catch {
             guard gen == accountGeneration else { return nil }
             trialErrors[tafID] = Words.Version.Trial.cantTry(n: "\(version.n)", why: "\(error.localizedDescription)")
@@ -5691,7 +5745,10 @@ final class AppModel: ObservableObject {
                 kiff.setupSigner = { try signer.signConfirmed($0) }
                 _ = try await kiff.confirmDraft(id: draft.id, version: draft.version)
             }
-            _ = try await cloud.installTrial(c.id)
+            // The read its check moves to, as its Try named it and the install dialog showed it: carried back, or none.
+            let check = trialChecks[tafID].flatMap { $0.n == open.n ? $0.moved : nil }
+            let installed = try await cloud.installTrial(c.id, check: check)
+            if gen == accountGeneration { checksNotMoved[tafID] = installed.notMoved.map { NotMovedCheck(n: open.n, notMoved: $0) } }
         } catch {
             guard gen == accountGeneration else { return false }
             trialErrors[tafID] = Words.Version.Trial.installUnfinished(n: "\(open.n)", why: "\(error.localizedDescription)")
@@ -5699,6 +5756,7 @@ final class AppModel: ObservableObject {
         }
         guard gen == accountGeneration else { return false }
         setTrial(nil, of: tafID)
+        trialChecks[tafID] = nil
         await loadVersions(tafID)
         return true
     }
@@ -5727,6 +5785,7 @@ final class AppModel: ObservableObject {
         }
         guard gen == accountGeneration else { return false }
         setTrial(nil, of: tafID)
+        trialChecks[tafID] = nil
         await loadVersions(tafID)
         return true
     }
