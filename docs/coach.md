@@ -715,6 +715,10 @@ first, then re-pointed: Coach says so and never copies it into a new version
 
 A browser taf's Card says it opens pages on its sites and reads them, never that it only
 reads: opening a page can act on a site (`a-browser-taf@10`).
+Its Card names the tools by the names its grant's answer gave them (`browse_open_4vxj`),
+which KIFF requires, and its instructions open one page at a time, never several at once,
+in either browser; planque spaces the opens and keeps each site's crawl-delay
+(`a-browser-taf@15`).
 
 ## Coach's own tools
 
