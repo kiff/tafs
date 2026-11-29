@@ -5287,11 +5287,6 @@ final class AppModel: ObservableObject {
     /// A switch as tafs cloud answers it, keeping the `check_moved` an earlier answer named for the same version: the
     /// versions read and a switch asked again don't repeat it, and tafs cloud compares what's carried back before it moves
     /// anything, so a kept one that went stale is refused there, never applied.
-    static func keepingCheck(_ sw: TafsCloud.Switching?, from old: TafsCloud.Switching?) -> TafsCloud.Switching? {
-        guard let sw else { return nil }
-        return keepingCheck(sw, from: old)
-    }
-
     static func keepingCheck(_ sw: TafsCloud.Switching, from old: TafsCloud.Switching?) -> TafsCloud.Switching {
         var sw = sw
         if sw.checkMoved == nil, let old, old.n == sw.n { sw.checkMoved = old.checkMoved }
@@ -5333,7 +5328,8 @@ final class AppModel: ObservableObject {
         switch result {
         case .success(let state):
             versions[tafID] = state.versions
-            switches[tafID] = Self.keepingCheck(state.switching, from: switches[tafID])
+            let before = switches[tafID]
+            switches[tafID] = state.switching.map { Self.keepingCheck($0, from: before) }
             versionErrors[tafID] = nil
         case .failure(let error): versionErrors[tafID] = Words.Version.notLoaded(why: "\(error.localizedDescription)")
         }
