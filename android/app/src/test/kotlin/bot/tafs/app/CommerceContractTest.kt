@@ -1,0 +1,173 @@
+package bot.tafs.app
+
+import bot.tafs.app.kiff.Commerce
+import bot.tafs.app.kiff.CommerceCart
+import bot.tafs.app.kiff.CommerceCheckout
+import bot.tafs.app.kiff.CommerceEvent
+import bot.tafs.app.kiff.CommerceOrder
+import bot.tafs.app.kiff.CommerceProduct
+import bot.tafs.app.kiff.CommerceRefusal
+import bot.tafs.app.kiff.CommerceSearch
+import bot.tafs.app.kiff.KiffClient
+import java.io.File
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * The commerce contract (contracts/commerce-v1.json, docs/commerce.md): every example fixture, read with the app's own decoder,
+ * as the screens draw it. A fixture whose shape changed fails here first.
+ */
+class CommerceContractTest {
+  private fun fixture(name: String): JsonObject =
+    KiffClient.json.parseToJsonElement(File("../../contracts/commerce-v1-fixtures/$name").readText()).jsonObject
+
+  private fun <T> read(s: KSerializer<T>, e: JsonElement?): T = KiffClient.json.decodeFromJsonElement(s, e!!)
+
+  private fun events(o: JsonObject) = read(ListSerializer(CommerceEvent.serializer()), o["events"])
+
+  @Test fun everyFixtureIsExampleData() {
+    File("../../contracts/commerce-v1-fixtures").listFiles()!!.filter { it.extension == "json" }.forEach {
+      assertEquals(it.name, "true", fixture(it.name)["example_data"]!!.jsonPrimitive.content)
+    }
+  }
+
+  @Test fun theCurrencyTableIsTheContracts() {
+    val contract = KiffClient.json.parseToJsonElement(File("../../contracts/commerce-v1.json").readText()).jsonObject
+    val table = contract["money"]!!.jsonObject["minor_unit_digits"]!!.jsonObject.mapValues { it.value.jsonPrimitive.int }
+    assertEquals(table, Commerce.MINOR_DIGITS)
+    table.forEach { (code, digits) -> assertEquals(code, digits, Commerce.minorDigits(code)) }
+    assertNull("three minor digits are refused in v1", Commerce.money(1000, "KWD"))
+    assertNull("not a currency", Commerce.money(1000, "EURO"))
+    assertNull("no currency", Commerce.money(1000, null))
+    assertEquals("JPY has none", 0, Commerce.money(15000, "JPY")!!.scale)
+  }
+
+  @Test fun theSearchAndItsShopLinesEndHonestly() {
+    val f = fixture("search-shop-lines.json")
+    val search = read(CommerceSearch.serializer(), f["search"])
+    assertTrue(search.ack.isNotBlank())
+    val lines = events(f).mapNotNull { it.shopLine }
+    assertEquals(setOf("searching", "found", "slow", "stopped", "timed_out", "none"), lines.map { it.state }.toSet())
+    lines.forEach { assertTrue(it.shopDomain, it.words.isNotBlank()) }
+    val stopped = lines.single { it.state == "stopped" }
+    assertEquals("bot_check", stopped.reason)
+    assertTrue("a bot check is final", stopped.final)
+    assertEquals("and offers the person's own Chrome", listOf("open_in_your_chrome"), stopped.nextSteps.map { it.kind })
+    lines.filter { it.state == "none" }.forEach { assertTrue("none only for a shop that answered", it.final && it.reason == null) }
+  }
+
+  @Test fun resultsAreNumberedCardsWithTheirPrices() {
+    val cards = events(fixture("results-cards.json")).mapNotNull { it.product }
+    assertEquals(listOf(1, 2, 3), cards.map { it.rank })
+    cards.forEach { card ->
+      assertNotNull(card.id, card.price)
+      assertTrue("the link is the shop's own", card.url.startsWith("https://") && card.url.contains(card.shop.domain))
+    }
+  }
+
+  @Test fun aLateLowerPriceNamesTheCardItBeatsAndHasNoRank() {
+    val shown = events(fixture("results-cards.json")).mapNotNull { it.product }.associateBy { it.id }
+    val late = events(fixture("late-lower-price.json")).mapNotNull { it.late }
+    val lower = late.single { it.kind == "lower_price" }
+    assertNull(lower.product.rank)
+    val beaten = shown[lower.beatsProductId]!!
+    assertEquals("was is the beaten card's price", beaten.priceMinor, lower.wasMinor)
+    assertTrue(lower.product.priceMinor < beaten.priceMinor)
+    val more = late.single { it.kind == "more_found" }
+    assertNull(more.beatsProductId)
+    assertNull(more.wasMinor)
+  }
+
+  @Test fun theProductDetailAndItsLinkSheet() {
+    val f = fixture("product-detail.json")
+    val p = read(CommerceProduct.serializer(), f["product"])
+    assertTrue(p.imageRefs.isNotEmpty())
+    assertTrue(p.seller.legalName.isNotBlank() && p.returnsPolicy.isNotBlank())
+    val sheet = f["link_sheet"]!!.jsonObject
+    assertEquals(p.shop.domain, sheet["domain"]!!.jsonPrimitive.content)
+    assertEquals(p.url, sheet["address"]!!.jsonPrimitive.content)
+  }
+
+  @Test fun anEstimateOffersNoApproveAndASignedCartDoes() {
+    val estimate = read(CommerceCart.serializer(), fixture("cart-estimate.json")["cart"])
+    assertFalse(estimate.signed)
+    val priced = read(CommerceCart.serializer(), fixture("cart-priced.json")["cart"])
+    assertTrue(priced.signed)
+    listOf(estimate, priced).forEach { c ->
+      val lines = c.lines.sumOf { it.unitMinor * it.qty }
+      assertEquals("lines plus delivery minus discounts", lines + (c.deliveryMinor ?: 0) - c.discountsMinor, c.totalMinor)
+    }
+  }
+
+  /**
+   * Approve signs KIFF's purchase answer for the checkout's tenant, hold and case, exactly the contract's vector; only when the
+   * words the app draws hash to `words_sha256`. A phone-only checkout and a key-only one say who approves.
+   */
+  @Test fun approveSignsKiffsPurchaseAnswerForTheWordsDrawn() {
+    val f = fixture("approval.json")
+    val checkout = read(CommerceCheckout.serializer(), f["checkout"])
+    assertTrue(checkout.wordsMatch)
+    val answer = f["answer"]!!.jsonObject
+    val message = checkout.answerMessage(answer["signed_at"]!!.jsonPrimitive.content)
+    assertEquals(answer["message"]!!.jsonPrimitive.content, message!!.decodeToString())
+
+    val otherWords = checkout.copy(approval = checkout.approval.copy(words = JsonObject(checkout.approval.words + ("total" to kotlinx.serialization.json.JsonPrimitive("€1.00")))))
+    assertFalse("words that aren't the ones hashed", otherWords.wordsMatch)
+    assertNull("sign nothing", otherWords.answerMessage("2026-11-29T15:31:01Z"))
+    assertNull("a digest that isn't one", checkout.copy(caseDigest = "nope").answerMessage("2026-11-29T15:31:01Z"))
+
+    val phoneOnly = read(CommerceCheckout.serializer(), f["phone_only"])
+    assertTrue(phoneOnly.phoneApproves && phoneOnly.wordsMatch)
+  }
+
+  @Test fun everyRefusalCodeIsOneTheAppActsOn() {
+    val contract = KiffClient.json.parseToJsonElement(File("../../contracts/commerce-v1.json").readText()).jsonObject
+    val codes = (contract["refusal_codes"] as kotlinx.serialization.json.JsonArray).map { it.jsonObject["code"]!!.jsonPrimitive.content }.toSet()
+    assertEquals("the app's codes are the contract's", codes, Commerce.CODES)
+    val refusals = read(ListSerializer(CommerceRefusal.serializer()), fixture("refusals.json")["refusals"])
+    assertTrue("every fixture's code is the contract's", codes.containsAll(refusals.map { it.code }))
+    refusals.forEach { r ->
+      assertTrue(r.code, r.known && r.words.isNotBlank())
+      assertTrue(r.code, r.money in setOf("none", "settled", "unknown"))
+      r.nextSteps.forEach { assertTrue(r.code, it.label.isNotBlank()) }
+    }
+    val unknown = refusals.single { it.code == "payment_unknown" }
+    assertEquals("while money is unknown, nothing is bought again", "unknown", unknown.money)
+    assertFalse(unknown.canRetry)
+    val changed = refusals.single { it.code == "total_changed" }
+    assertNotNull(Commerce.money(changed.wasMinor!!, changed.currency))
+    assertNotNull(Commerce.money(changed.nowMinor!!, changed.currency))
+  }
+
+  @Test fun everyOrderReads() {
+    val orders = read(ListSerializer(CommerceOrder.serializer()), fixture("orders.json")["orders"])
+    assertTrue(orders.size >= 9)
+    orders.forEach { o ->
+      assertTrue(o.id, o.words.isNotBlank())
+      assertNotNull(o.id, Commerce.money(o.totalMinor, o.currency))
+    }
+  }
+
+  @Test fun theRegionsReadInTheirOwnCurrencyAndLocale() {
+    val regions = fixture("regions.json")["regions"]!! as kotlinx.serialization.json.JsonArray
+    val read = regions.map { r ->
+      val search = read(CommerceSearch.serializer(), r.jsonObject["search"])
+      val products = events(r.jsonObject).mapNotNull { it.product }
+      products.forEach { assertNotNull(search.locale, it.price) }
+      read(CommerceRefusal.serializer(), r.jsonObject["refusal"])
+      search.locale to search.currency
+    }
+    assertEquals(listOf("ja-JP" to "JPY", "ar-AE" to "AED"), read)
+  }
+}
