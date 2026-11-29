@@ -5966,7 +5966,11 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   try { sources = sourcesOf(body.sources); } catch (err) { throw new HTTPError(400, (err as Error).message); }
   if (sources && taf.job !== CUSTOM) throw new HTTPError(409, "a starter job's taf works from what its job names: only a taf with its own job takes sources");
   const sourced = sources ? { ...taf, work: { ...taf.work!, ...(sources.length ? { sources } : { sources: undefined }) } } : taf;
-  const built = how ? { ...sourced, work: { ...sourced.work!, instructions: how } } : sourced;
+  // Its job line too, when the result says what the taf does now: the definition its runs read opens with it ("What this
+  // job does: …"), so a version's own summary is in its definition, never the live version's (29 Nov: a version's summary
+  // dropped "screenshots", but its definition kept the live one's line).
+  const howed = how ? { ...sourced, work: { ...sourced.work!, instructions: how } } : sourced;
+  const built = summary !== undefined ? { ...howed, summary } : howed;
   // How it browses under this version, when the improvement says (Coach's pick changed with the way): kept per version.
   let browse: Browse | undefined;
   try { browse = browseOf(body.browse); } catch (err) { throw new HTTPError(400, (err as Error).message); }
@@ -6838,6 +6842,9 @@ async function keepNotes(me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Pro
     const writesFor = live.disclose ? writesForIn(live.disclose.line) : taf.writesFor;
     const named: Taf = { ...taf };
     if (writesFor) named.writesFor = writesFor; else delete named.writesFor;
+    // What it does now is the live version's, when Coach said so for it: before its definition is built, which opens with it.
+    const said = taf.summaries?.[String(n)];
+    if (said) named.summary = said; else if (said === "") delete named.summary;
     // Its owner's language is the live version's, as its instructions say it.
     const ownerLang = typeof live.instructions === "string" ? ownerLanguageIn(live.instructions) : undefined;
     if (ownerLang) named.ownerLang = ownerLang; else delete named.ownerLang;

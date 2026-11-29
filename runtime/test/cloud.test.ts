@@ -4156,16 +4156,16 @@ describe("a taf's versions (kiff/tafs#107)", () => {
   it("refuses to switch to a version whose Card brings a new connection to an app beside the one in use, and keeps a taf's two", async () => {
     const w = twoVersions();
     const relay = (name: string, grant: string) => ({ name, url: "https://planque.example/v1/relay", app: "qonto", audience: `https://planque.example/mcp/t_acme/${grant}` });
-    w.account.connections = [relay("list_client_invoices_yhbp", "grt_old"), relay("list_client_invoices_bhtn", "grt_new"), relay("create_client_invoice_bhtn", "grt_new")];
+    w.account.connections = [relay("list_client_invoices_aaa1", "grt_old"), relay("list_client_invoices_bbb2", "grt_new"), relay("create_client_invoice_bbb2", "grt_new")];
     // The live version's Card uses the old connection.
-    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "list_client_invoices_yhbp" }] } as never];
-    w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_yhbp" }, { action: "create_client_invoice_bhtn" }] }] } };
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "list_client_invoices_aaa1" }] } as never];
+    w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_aaa1" }, { action: "create_client_invoice_bbb2" }] }] } };
     const mixed = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
     expect(mixed.status).toBe(409);
     expect(String(mixed.body.error)).toContain("adds a new Qonto connection beside the one this taf uses: ask the owner whether to replace the old Qonto connection or keep both");
     expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
     // The new connection alone: the switch begins.
-    w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_bhtn" }, { action: "create_client_invoice_bhtn" }] }] } };
+    w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_bbb2" }, { action: "create_client_invoice_bbb2" }] }] } };
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" })).status).toBe(200);
   });
 
@@ -4177,11 +4177,11 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const tool = (name: string, vendorTool: string, grant: string, extra: Record<string, unknown> = {}) => ({ name, url: "https://planque.example/v1/relay", app: "qonto",
       tool: name, vendor_tool: vendorTool, audience: `https://planque.example/mcp/t_acme/${grant}`, ...extra });
     w.account.connections = [
-      tool("list_client_invoices_yhbp", "list_client_invoices", "grt_old", { read_only: true }), tool("create_client_invoice_yhbp", "create_client_invoice", "grt_old", { vendor_pins: draftPin }),
+      tool("list_client_invoices_aaa1", "list_client_invoices", "grt_old", { read_only: true }), tool("create_client_invoice_aaa1", "create_client_invoice", "grt_old", { vendor_pins: draftPin }),
       tool("list_client_invoices_0cty", "list_client_invoices", "grt_new", { read_only: true }), tool("create_client_invoice_0cty", "create_client_invoice", "grt_new", { vendor_pins: draftPin }),
       tool("create_client_invoice_nopin", "create_client_invoice", "grt_new"), tool("delete_client_invoice_0cty", "delete_client_invoice", "grt_new")];
-    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "list_client_invoices_yhbp" }] } as never];
-    const v2 = [{ grants: [{ action: "list_client_invoices_yhbp" }, { action: "create_client_invoice_yhbp", max_per_day: 10 }] }];
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "list_client_invoices_aaa1" }] } as never];
+    const v2 = [{ grants: [{ action: "list_client_invoices_aaa1" }, { action: "create_client_invoice_aaa1", max_per_day: 10 }] }];
     const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
     w.tafs.held.set(`t_acme#${RAE}`, { ...rae, draftBy: { "2": "drf_v2b" } });
     const repointed = (grants: unknown[], status = "draft") => { w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: v2 }, drf_v2b: { status, agent_id: "rae", cards: [{ grants }] } }; };
@@ -6801,15 +6801,22 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const { w, note, answer } = await paused(better);
     w.agents.access.set("u_ana", { cards_manage: true });
     const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
-    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, summary: "Answers refund requests within its Card." });
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, job: "custom", work: { kickoff: "Answer refund requests." }, summary: "Answers refund requests within its Card." });
     await note();
     const n = (answer() as { answer: { version: number } }).answer.version;
     const kept = w.tafs.held.get(`t_acme#${RAE}`)!;
+    // The version's definition opens with its own line, never the live one's (29 Nov: a version's summary dropped
+    // "screenshots", and its runs still read the live line).
+    const def = w.agents.versionDefs.get(`t_acme|${RAE}|${n}`)!;
+    expect(def.instructions).toContain("What this job does: Offers a free month to customers who cancel.");
+    expect(def.instructions).not.toContain("Answers refund requests within its Card.");
     // Made, not live: the line stays the live version's.
     expect(kept.summary).toBe("Answers refund requests within its Card.");
     expect(kept.summaries).toEqual({ "1": "Answers refund requests within its Card.", [String(n)]: "Offers a free month to customers who cancel." });
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).body).toEqual({ live: n });
     expect(w.tafs.held.get(`t_acme#${RAE}`)?.summary).toBe("Offers a free month to customers who cancel.");
+    // The taf's kept definition is built with the live version's line too, so a rebuild never brings the old one back.
+    expect(w.tafs.held.get(`t_acme#${RAE}`)?.definition).toBe(digest(definition(RAE, jobOf(w.tafs.held.get(`t_acme#${RAE}`)!), { budgetCents: rae.budgetCents, ownerNotes: w.tafs.held.get(`t_acme#${RAE}`)?.ownerNotes, actionResults: rae.actionResults })));
     const home = await call(w, "GET", "/v1/home", { token: "ana" });
     expect((home.body.tafs as Array<{ id: string; job_summary?: string }>).find((t) => t.id === RAE)?.job_summary).toBe("Offers a free month to customers who cancel.");
     // Back to version 1: its line comes back.
