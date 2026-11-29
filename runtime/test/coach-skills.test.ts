@@ -612,6 +612,8 @@ describe("Coach's core", () => {
     // A browser taf's Card said it "reads only" while browse_open is classed a write: opening a URL can act on a shop.
     expect(browser).toContain("Its rules name the sites and what the taf does there: it opens pages on them and reads them, never that it only reads, since opening a page can act on a site.");
     expect(browser).toContain("A version that changes its sites writes every list of them and every start page again, in how and notes: each list names all its sites and no other, or tafs cloud sends the result back.");
+    // Demo 1, 29 Nov: Otto.de opened, but a taf that only reads had no way to search: its instructions give the site's own search address.
+    expect(browser).toContain("or the site's own search address with its words in it (https://shop.example/search/<words>), on one of its sites, when the job searches: write that address into its instructions, as the site uses it. No other address.");
     // What it works from goes in the version (a folder and a sheet given in a chat, never read by a door run).
     expect(improve).toContain("Put the full list it should have, each {kind, name, id}, in the result's sources: every run of that version has them, from a door or a schedule too.");
   });
