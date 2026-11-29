@@ -18,20 +18,27 @@
           "rank": null,
           "title": "55\" 4K LED TV, model A",
           "thumb_ref": "th_prd_ex_c1",
-          "images": [],
+          "image_refs": [],
           "price_minor": 35900,
           "currency": "EUR",
           "price_from": false,
+          "prior_30d_minor": null,
+          "unit_price": null,
           "shop": {
             "name": "Tienda Ejemplo",
             "domain": "tienda-c.example",
             "country": "ES"
           },
+          "seller": {
+            "legal_name": "Ejemplo SL",
+            "address": "Calle Ejemplo 3, 28001 Madrid, Spain",
+            "contact": "ayuda@tienda-c.example"
+          },
+          "returns_policy": "14 days to return it to the seller.",
+          "delivery": null,
           "url": "https://www.tienda-c.example/p/prd_ex_c1",
-          "seller": "Ejemplo SL",
           "read_at": "2026-11-29T15:20:00Z",
-          "source": "signed_browser",
-          "terms": null
+          "source": "signed_browser"
         },
         "beats_product_id": "prd_ex_a1",
         "was_minor": 37900,
@@ -51,20 +58,27 @@
           "rank": null,
           "title": "55\" 4K OLED TV, model D",
           "thumb_ref": "th_prd_ex_c2",
-          "images": [],
+          "image_refs": [],
           "price_minor": 59900,
           "currency": "EUR",
           "price_from": false,
+          "prior_30d_minor": null,
+          "unit_price": null,
           "shop": {
             "name": "Tienda Ejemplo",
             "domain": "tienda-c.example",
             "country": "ES"
           },
+          "seller": {
+            "legal_name": "Ejemplo SL",
+            "address": "Calle Ejemplo 3, 28001 Madrid, Spain",
+            "contact": "ayuda@tienda-c.example"
+          },
+          "returns_policy": "14 days to return it to the seller.",
+          "delivery": null,
           "url": "https://www.tienda-c.example/p/prd_ex_c2",
-          "seller": "Ejemplo SL",
           "read_at": "2026-11-29T15:20:00Z",
-          "source": "signed_browser",
-          "terms": null
+          "source": "signed_browser"
         },
         "beats_product_id": null,
         "was_minor": null,

@@ -2,13 +2,13 @@
   "example_data": true,
   "note": "Example data: every product, shop, price and person here is made up, to draw the screen. Nothing here is real or moves money.",
   "screen": "Product detail and the ask-first link",
-  "about": "GET /v1/products/{id}: more photos (loaded only here), the seller apart from the shop, delivery and the return window. The link sheet names the shop's real domain and its full address before anything opens.",
+  "about": "GET /v1/products/{id}: more photos as KIFF refs (loaded only here), the legal seller apart from the shop, delivery, the shop's returns policy and its 30-day prior price. The link sheet names the shop's real domain and its full address before anything opens.",
   "product": {
     "id": "prd_ex_a1",
     "rank": 1,
     "title": "55\" 4K LED TV, model A",
     "thumb_ref": "th_prd_ex_a1",
-    "images": [
+    "image_refs": [
       "img_ex_a1_1",
       "img_ex_a1_2",
       "img_ex_a1_3"
@@ -16,23 +16,26 @@
     "price_minor": 37900,
     "currency": "EUR",
     "price_from": false,
+    "prior_30d_minor": 39900,
+    "unit_price": null,
     "shop": {
       "name": "Example TV Shop",
       "domain": "tv-shop-a.example",
       "country": "DE"
     },
+    "seller": {
+      "legal_name": "Example GmbH",
+      "address": "1 Example Street, 10115 Berlin, Germany",
+      "contact": "help@tv-shop-a.example"
+    },
+    "returns_policy": "30 days to return it to the seller, free return label.",
+    "delivery": {
+      "minor": 0,
+      "words": "Free delivery, 2 to 4 working days"
+    },
     "url": "https://www.tv-shop-a.example/p/prd_ex_a1",
-    "seller": "Example GmbH",
     "read_at": "2026-11-29T15:20:00Z",
-    "source": "feed",
-    "terms": {
-      "delivery_minor": 0,
-      "delivery_words": "Free delivery, 2 to 4 working days",
-      "returns_days": 30,
-      "returns_words": "30 days to return it to the seller",
-      "seller_name": "Example GmbH",
-      "seller_address": "1 Example Street, 10115 Berlin, Germany"
-    }
+    "source": "feed"
   },
   "link_sheet": {
     "title": "Open this link?",

@@ -8,7 +8,11 @@
     "version": 1,
     "hash": null,
     "shop_domain": "tv-shop-a.example",
-    "seller": "Example GmbH",
+    "seller": {
+      "legal_name": "Example GmbH",
+      "address": "1 Example Street, 10115 Berlin, Germany",
+      "contact": "help@tv-shop-a.example"
+    },
     "currency": "EUR",
     "lines": [
       {
@@ -23,7 +27,7 @@
     "total_minor": 37900,
     "total_is_estimate": true,
     "max_hold_minor": null,
-    "returns_words": "30 days to return it to the seller",
+    "returns_policy": "30 days to return it to the seller, free return label.",
     "priced_at": null,
     "expires_at": null,
     "words": "Asking tv-shop-a.example for its signed total…"

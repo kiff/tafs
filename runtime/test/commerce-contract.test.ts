@@ -105,7 +105,7 @@ describe("the commerce v1 contract", () => {
     const kinds = objects.next_step.fields.kind.slice(5).split("|");
     for (const c of contract.refusal_codes) {
       expect(["none", "settled", "unknown"]).toContain(c.money);
-      if (c.next_step !== null) expect(kinds).toContain(c.next_step);
+      for (const k of c.next_steps) expect(kinds).toContain(k);
     }
     // Only an unknown payment leaves money unknown, and nothing retries it or a bot check.
     expect(contract.refusal_codes.filter((c: { money: string }) => c.money === "unknown").map((c: { code: string }) => c.code)).toEqual(["payment_unknown"]);
@@ -116,8 +116,18 @@ describe("the commerce v1 contract", () => {
     const purchase = JSON.parse(readFileSync(new URL("purchase.json", root), "utf8"));
     const e = (s: string) => s.slice(5).split("|").sort();
     expect(e(objects.order.fields.state)).toEqual(purchase.states.case.map((s: { state: string }) => s.state).sort());
-    expect(e(objects.order.fields.money)).toEqual([...purchase.states.money].sort());
+    expect(e(objects.order.fields.payment)).toEqual([...purchase.states.money].sort());
     expect(e(objects.order.fields.order_state)).toEqual([...purchase.states.order].sort());
+    expect(e(objects.order.fields.reconciliation)).toEqual([...purchase.execution.outcome].sort());
+  });
+
+  it("gives a signed-bytes vector: the words' digest then the case digest, 64 raw bytes", () => {
+    const v = contract.signed_bytes.vector;
+    const bytes = Buffer.concat([Buffer.from(v.words_sha256, "hex"), Buffer.from(v.case_digest, "hex")]);
+    expect(bytes.length).toBe(64);
+    expect(bytes.toString("hex")).toBe(v.bytes_hex);
+    const { checkout, signed_bytes_hex } = fixtures["approval.json"];
+    expect([checkout.approval.words_sha256, checkout.case_digest, signed_bytes_hex]).toEqual([v.words_sha256, v.case_digest, v.bytes_hex]);
   });
 });
 
@@ -141,6 +151,12 @@ describe("the commerce v1 fixtures", () => {
       if (f.checkout) is(f.checkout, "checkout", `${name}.checkout`);
       (f.orders ?? []).forEach((o: unknown, i: number) => is(o, "order", `${name}.orders[${i}]`));
       (f.refusals ?? []).forEach((r: unknown, i: number) => is(r, "refusal", `${name}.refusals[${i}]`));
+      if (f.mac_without_phone) is(f.mac_without_phone, "checkout", `${name}.mac_without_phone`);
+      (f.regions ?? []).forEach((g: any, i: number) => {
+        is(g.search, "search", `${name}.regions[${i}].search`);
+        g.events.forEach((e: unknown, j: number) => is(e, "event", `${name}.regions[${i}].events[${j}]`));
+        is(g.refusal, "refusal", `${name}.regions[${i}].refusal`);
+      });
     }
   });
 
@@ -154,7 +170,9 @@ describe("the commerce v1 fixtures", () => {
     const lines = F("search-shop-lines.json").events.map((e: any) => e.shop_line);
     expect(new Set(lines.map((l: any) => l.state))).toEqual(new Set(["searching", "found", "slow", "stopped", "timed_out", "none"]));
     const bot = lines.find((l: any) => l.reason === "bot_check");
-    expect(bot).toMatchObject({ state: "stopped", final: true, next: { kind: "open_in_your_chrome" } });
+    expect(bot).toMatchObject({ state: "stopped", final: true });
+    expect(bot.next_steps.map((n: any) => n.kind)).toEqual(["open_in_your_chrome"]);
+    for (const l of lines) for (const n of l.next_steps) expect(n.label).toBeTruthy();
     // Nothing comes after a final line for the same shop.
     const seenFinal = new Set<string>();
     for (const l of lines) {
@@ -182,7 +200,21 @@ describe("the commerce v1 fixtures", () => {
     expect(new URL(f.product.url).hostname.endsWith(f.product.shop.domain)).toBe(true);
     expect(f.link_sheet.domain).toBe(f.product.shop.domain);
     expect(f.link_sheet.address).toBe(f.product.url);
-    expect(f.product.terms.seller_name).toBe(f.product.seller);
+    expect(Object.values(f.product.seller).every(Boolean)).toBe(true);
+    expect(f.product.returns_policy).toBeTruthy();
+    expect(f.product.image_refs.length).toBeGreaterThan(0);
+    // A "was" price only from the feed's 30-day prior price, and above today's.
+    expect(f.product.prior_30d_minor).toBeGreaterThan(f.product.price_minor);
+  });
+
+  it("names images only by KIFF refs, never by a shop's address", () => {
+    const products = [
+      ...allEvents().filter((e: any) => e.product).map((e: any) => e.product),
+      ...allEvents().filter((e: any) => e.late).map((e: any) => e.late.product),
+      F("product-detail.json").product,
+      ...F("regions.json").regions.flatMap((g: any) => g.events.filter((e: any) => e.product).map((e: any) => e.product)),
+    ];
+    for (const p of products) for (const r of [p.thumb_ref, ...p.image_refs]) expect(r, p.id).toMatch(/^(th|img)_[a-z0-9_]+$/);
   });
 
   it("adds a cart up from its lines, keeps it to one shop and currency, and holds back the maximum until the shop signs", () => {
@@ -210,13 +242,24 @@ describe("the commerce v1 fixtures", () => {
     expect(checkout.max_hold_minor).toBe(priced.max_hold_minor);
     expect([checkout.currency, checkout.shop_domain, checkout.expires_at]).toEqual([priced.currency, priced.shop_domain, priced.expires_at]);
     expect(checkout.approval.words_sha256).toBe(sha256(checkout.approval.words));
+    expect(checkout.seller).toEqual(priced.seller);
+    expect(checkout.approval.approve_on).toEqual(["phone_biometric", "security_key"]);
+    // A Mac without a paired phone is offered only what it can honour.
+    expect(F("approval.json").mac_without_phone.approval.approve_on).toEqual(["security_key"]);
   });
 
   it("draws an order in every case state KIFF has, and names who charged once money was taken", () => {
     const orders = F("orders.json").orders;
     expect(new Set(orders.map((o: any) => o.state))).toEqual(new Set(objects.order.fields.state.slice(5).split("|")));
     for (const o of orders) {
-      if (["captured", "refunded", "disputed"].includes(o.money)) {
+      // An authorization never means ordered: only reconciliation says so.
+      if (o.payment === "authorized") {
+        expect(o.reconciliation, o.id).not.toBe("ordered");
+        expect(o.order_state, o.id).not.toBe("confirmed");
+      }
+      if (o.order_state === "confirmed") expect(o.reconciliation, o.id).toBe("ordered");
+      expect(o.bought_for, o.id).toMatch(/bought for you by tafs/);
+      if (["captured", "refunded", "disputed"].includes(o.payment)) {
         for (const k of ["charged_by", "statement_name", "returns_to", "disputes_to"]) expect(o[k], `${o.id}.${k}`).toBeTruthy();
       }
       if (o.state === "unknown") expect(o.refusal).toMatchObject({ code: "payment_unknown", money: "unknown" });
@@ -231,7 +274,8 @@ describe("the commerce v1 fixtures", () => {
       const c = contract.refusal_codes.find((x: any) => x.code === r.code);
       expect(r.money, r.code).toBe(c.money);
       expect(r.can_retry, r.code).toBe(c.can_retry);
-      expect(r.next_step?.kind ?? null, r.code).toBe(c.next_step);
+      expect(r.next_steps.map((n: any) => n.kind), r.code).toEqual(c.next_steps);
+      for (const n of r.next_steps) expect(n.label, r.code).toBeTruthy();
     }
     const changed = refusals.find((r: any) => r.code === "total_changed");
     expect(changed.now_minor).not.toBe(changed.was_minor);
@@ -242,5 +286,23 @@ describe("the commerce v1 fixtures", () => {
     expect(f.search.photo).toBe(true);
     expect(f.search.photo_note).toMatch(/not kept/);
     expect(f.unclear.words).toBeTruthy();
+  });
+
+  it("draws the same screens in other regions: a currency with no minor digits and a right-to-left locale, words in the search's locale", () => {
+    const regions = F("regions.json").regions;
+    const currencies = regions.map((g: any) => g.search.currency);
+    expect(currencies.some((c: string) => contract.money.minor_unit_digits[c] === 0)).toBe(true);
+    expect(regions.some((g: any) => /^(ar|he|fa|ur)\b/.test(g.search.locale))).toBe(true);
+    for (const g of regions) {
+      for (const e of g.events) {
+        if (e.product) {
+          expect(e.product.currency).toBe(g.search.currency);
+          expect(e.product.shop.country).toBe(g.search.country);
+        }
+      }
+      // Server words are in the search's locale: not plain ASCII for these two.
+      expect(g.search.ack).toMatch(/[^\x00-\x7f]/);
+      expect(g.refusal.words).toMatch(/[^\x00-\x7f]/);
+    }
   });
 });

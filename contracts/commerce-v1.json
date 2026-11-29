@@ -3,20 +3,97 @@
   "version": "commerce.v1",
   "money": {
     "about": "Money is always an integer in the currency's minor units, beside its ISO 4217 code. Never a float, never a formatted string in a field the apps compute with. A cart never mixes currencies or shops. Currencies with three minor digits are refused in v1 until their reading rule is settled.",
-    "minor_unit_digits_allowed": [0, 2],
-    "minor_unit_digits": {"EUR": 2, "GBP": 2, "USD": 2, "CHF": 2, "SEK": 2, "PLN": 2, "JPY": 0, "KRW": 0}
+    "minor_unit_digits_allowed": [
+      0,
+      2
+    ],
+    "minor_unit_digits": {
+      "EUR": 2,
+      "GBP": 2,
+      "USD": 2,
+      "CHF": 2,
+      "SEK": 2,
+      "PLN": 2,
+      "JPY": 0,
+      "KRW": 0,
+      "AED": 2,
+      "ILS": 2
+    }
   },
   "calls": [
-    {"call": "POST /v1/searches", "served_by": "tafs_cloud", "does": "Starts a search: words, an optional photo (sent once, never kept), shops or any agreed shop, country, currency.", "caller": "a taf, with the person's permit", "answers": "search"},
-    {"call": "GET /v1/searches/{id}/events", "served_by": "tafs_cloud", "does": "Stream of shop_line, product and late events, resumable from the last event id.", "caller": "the app", "answers": "event[]"},
-    {"call": "GET /v1/products/{id}", "served_by": "tafs_cloud", "does": "One product, with more images and the shop's terms (delivery, returns, seller).", "caller": "the app", "answers": "product"},
-    {"call": "GET /v1/thumbs/{thumb_ref}", "served_by": "tafs_cloud", "does": "The one small thumbnail tafs cloud fetched from the product's own shop or its declared image host, re-encoded and size-capped; the shop never sees the person.", "caller": "the app", "answers": "image"},
-    {"call": "POST /v1/carts", "served_by": "tafs_cloud", "does": "Makes a cart for one shop, lines by product id. Never mixes shops or currencies.", "caller": "a taf or the app", "answers": "cart"},
-    {"call": "POST /v1/carts/{id}/price", "served_by": "tafs_cloud", "does": "Asks the shop, through planque, for its signed checkout total. Until it answers, the total is an estimate.", "caller": "the app", "answers": "cart"},
-    {"call": "POST /v1/checkouts", "served_by": "kiff", "relayed_by": "tafs_cloud", "does": "Opens a KIFF purchase case from planque's signed checkout. Answers the approval the person signs.", "caller": "a taf", "answers": "checkout"},
-    {"call": "POST /v1/checkouts/{id}/approve", "served_by": "kiff", "relayed_by": "tafs_cloud", "does": "The person's device-signed answer for this exact case digest, shop and total (purchase.json's `answer`). One use. tafs cloud never vouches for it.", "caller": "the person's device only", "answers": "order | refusal"},
-    {"call": "GET /v1/orders/{id}", "served_by": "kiff", "relayed_by": "tafs_cloud", "does": "The case's state, the money's state, the receipt, who charged, where to return or dispute.", "caller": "the app, the business", "answers": "order"},
-    {"call": "GET /v1/shops", "served_by": "tafs_cloud", "does": "Which shops take part, in which countries, by which source, and whether buying is supported.", "caller": "anyone signed in", "answers": "shop[]"}
+    {
+      "call": "POST /v1/searches",
+      "served_by": "tafs_cloud",
+      "does": "Starts a search: words, an optional photo (uploaded once to tafs cloud, deleted after the search), shops or any agreed shop, country, currency and locale.",
+      "caller": "a taf, with the person's permit",
+      "answers": "search"
+    },
+    {
+      "call": "GET /v1/searches/{id}/events",
+      "served_by": "tafs_cloud",
+      "does": "Stream of shop_line, product and late events, resumable from the last event id.",
+      "caller": "the app",
+      "answers": "event[]"
+    },
+    {
+      "call": "GET /v1/products/{id}",
+      "served_by": "tafs_cloud",
+      "does": "One product, with more images and the shop's terms (delivery, returns, seller).",
+      "caller": "the app",
+      "answers": "product"
+    },
+    {
+      "call": "GET /v1/thumbs/{thumb_ref}",
+      "served_by": "tafs_cloud",
+      "does": "The one small thumbnail tafs cloud fetched from the product's own shop or its declared image host, re-encoded and size-capped; the shop never sees the person.",
+      "caller": "the app",
+      "answers": "image"
+    },
+    {
+      "call": "POST /v1/carts",
+      "served_by": "tafs_cloud",
+      "does": "Makes a cart for one shop, lines by product id. Never mixes shops or currencies.",
+      "caller": "a taf or the app",
+      "answers": "cart"
+    },
+    {
+      "call": "POST /v1/carts/{id}/price",
+      "served_by": "tafs_cloud",
+      "does": "Asks the shop, through planque, for its signed checkout total. Until it answers, the total is an estimate.",
+      "caller": "the app",
+      "answers": "cart"
+    },
+    {
+      "call": "POST /v1/checkouts",
+      "served_by": "kiff",
+      "relayed_by": "tafs_cloud",
+      "does": "Opens a KIFF purchase case from planque's signed checkout. Answers the approval the person signs.",
+      "caller": "a taf",
+      "answers": "checkout"
+    },
+    {
+      "call": "POST /v1/checkouts/{id}/approve",
+      "served_by": "kiff",
+      "relayed_by": "tafs_cloud",
+      "does": "The person's device-signed answer for this exact case digest, shop and total (purchase.json's `answer`). One use. tafs cloud never vouches for it.",
+      "caller": "the person's device only",
+      "answers": "order | refusal"
+    },
+    {
+      "call": "GET /v1/orders/{id}",
+      "served_by": "kiff",
+      "relayed_by": "tafs_cloud",
+      "does": "The case's state, the money's state, the receipt, who charged, where to return or dispute.",
+      "caller": "the app, the business",
+      "answers": "order"
+    },
+    {
+      "call": "GET /v1/shops",
+      "served_by": "tafs_cloud",
+      "does": "Which shops take part, in which countries, by which source, and whether buying is supported.",
+      "caller": "anyone signed in",
+      "answers": "shop[]"
+    }
   ],
   "objects": {
     "search": {
@@ -29,6 +106,7 @@
         "shops": "string[]",
         "country": "string",
         "currency": "string",
+        "locale": "string",
         "ack": "string",
         "started_at": "datetime"
       }
@@ -44,37 +122,33 @@
       }
     },
     "product": {
-      "about": "One product as its shop sells it. `rank` is the number the card shows, fixed once shown: never reordered or renumbered; a late find has none. `url` is the shop's own address, never a tracking redirect; the app asks before opening it and names `shop.domain`. `price_from` marks a price that options change. `images` and `terms` are filled by GET /v1/products/{id}; search events may send them empty and null.",
+      "about": "One product as its shop sells it. `rank` is the number the card shows, fixed once shown: never reordered or renumbered; a late find has none. Images are KIFF-served refs only (`thumb_ref`, `image_refs`, fetched through GET /v1/thumbs/{ref}): the apps never load a shop's image address. `url` is the shop's own address, never a tracking redirect; the app asks before opening it and names `shop.domain`. `price_from` marks a price that options change. `prior_30d_minor` is the lowest price in the 30 days before, only when the feed gives it; without it no \"was\" price is shown. `unit_price` only where the feed has one. `seller` is the legal seller, apart from the shop or marketplace; `returns_policy` is the shop's own words. Search events may send `image_refs` empty and `delivery` null; GET /v1/products/{id} fills them.",
       "fields": {
         "id": "string",
         "rank": "integer|null",
         "title": "string",
         "thumb_ref": "string",
-        "images": "string[]",
+        "image_refs": "string[]",
         "price_minor": "integer",
         "currency": "string",
         "price_from": "boolean",
-        "shop": {"name": "string", "domain": "string", "country": "string"},
+        "prior_30d_minor": "integer|null",
+        "unit_price": "unit_price|null",
+        "shop": {
+          "name": "string",
+          "domain": "string",
+          "country": "string"
+        },
+        "seller": "seller",
+        "returns_policy": "string",
+        "delivery": "delivery|null",
         "url": "string",
-        "seller": "string",
         "read_at": "datetime",
-        "source": "enum:feed|signed_browser|your_chrome",
-        "terms": "terms|null"
-      }
-    },
-    "terms": {
-      "about": "The shop's terms on the product detail, in the shop's words: delivery, the return window, the seller apart from the marketplace.",
-      "fields": {
-        "delivery_minor": "integer|null",
-        "delivery_words": "string",
-        "returns_days": "integer|null",
-        "returns_words": "string",
-        "seller_name": "string",
-        "seller_address": "string"
+        "source": "enum:feed|signed_browser|your_chrome"
       }
     },
     "shop_line": {
-      "about": "One line per shop searched, live, with an honest end state. `final` is true once the state won't change. `none` is only for a shop that answered with nothing: a shop that timed out or stopped is never `none`. `stopped` with reason `bot_check` is final: never retried, and `next` offers the person's own Chrome.",
+      "about": "One line per shop searched, live, with an honest end state. `final` is true once the state won't change. `none` is only for a shop that answered with nothing: a shop that timed out or stopped is never `none`. `stopped` with reason `bot_check` is final: never retried, and `next_steps` offers the person's own Chrome.",
       "fields": {
         "search_id": "string",
         "shop_domain": "string",
@@ -84,8 +158,8 @@
         "ms": "integer",
         "reason": "enum:bot_check|blocked_agents|shop_error|null",
         "words": "string",
-        "next": "next_step|null",
-        "final": "boolean"
+        "final": "boolean",
+        "next_steps": "next_step[]"
       }
     },
     "late": {
@@ -106,22 +180,29 @@
         "version": "integer",
         "hash": "string|null",
         "shop_domain": "string",
-        "seller": "string",
         "currency": "string",
-        "lines": [{"product_id": "string", "title": "string", "qty": "integer", "unit_minor": "integer"}],
+        "lines": [
+          {
+            "product_id": "string",
+            "title": "string",
+            "qty": "integer",
+            "unit_minor": "integer"
+          }
+        ],
         "delivery_minor": "integer|null",
         "discounts_minor": "integer",
         "total_minor": "integer",
         "total_is_estimate": "boolean",
         "max_hold_minor": "integer|null",
-        "returns_words": "string",
         "priced_at": "datetime|null",
         "expires_at": "datetime|null",
-        "words": "string"
+        "words": "string",
+        "seller": "seller",
+        "returns_policy": "string"
       }
     },
     "checkout": {
-      "about": "A KIFF purchase case as the apps draw it. `case_digest` is purchase.json's case digest (the cart's `hash`), `signed_total_minor` the case's `price.total`, `max_hold_minor` its `price.max`, `expires_at` the case's valid_for_seconds from its read. `approval` is purchase.json's approval: KIFF's words, every line drawn as sent, and `words_sha256` the SHA-256 of their canonical JSON so the device signs what it showed. The only yes is the device's signed answer to POST /v1/checkouts/{id}/approve.",
+      "about": "A KIFF purchase case as the apps draw it. `case_digest` is purchase.json's case digest (the cart's `hash`), `signed_total_minor` the case's `price.total`, `max_hold_minor` its `price.max`, `expires_at` the case's valid_for_seconds from its read. `approval` is purchase.json's approval: KIFF's words, every line drawn as sent, and `words_sha256` the SHA-256 of their canonical JSON so the device signs what it showed. `approve_on` names what the approving device can do, so a Mac never offers a button it can't honour. The device signs `signed_bytes` (below). The only yes is the device's signed answer to POST /v1/checkouts/{id}/approve.",
       "fields": {
         "id": "string",
         "case_digest": "string",
@@ -130,18 +211,24 @@
         "max_hold_minor": "integer",
         "currency": "string",
         "shop_domain": "string",
-        "seller": "string",
+        "seller": "seller",
+        "returns_policy": "string",
         "expires_at": "datetime",
-        "approval": {"words": "object", "words_sha256": "string"}
+        "approval": {
+          "words": "object",
+          "words_sha256": "string",
+          "approve_on": [
+            "enum:phone_biometric|security_key"
+          ]
+        }
       }
     },
     "order": {
-      "about": "What KIFF knows of a case, in KIFF's states (purchase.json `states`): the case's, the money's and the order's, kept apart. The app draws `words` and `timeline` as sent and derives nothing from the states (it never decides that a case is finished). Shipped and delivered come later, when a shop sends fulfilment.",
+      "about": "What KIFF knows of a case, with its states kept apart as purchase.json keeps them: `state` is the case's, `payment` the money's, `order_state` the order's as the shop confirmed it, and `reconciliation` KIFF's execution outcome (`ordered`, `not_ordered` or `unknown`). An authorization never means ordered. The app draws `words` and `timeline` as sent and derives nothing from the states (it never decides that a case is finished). `bought_for` is the \"sold by <shop>, bought for you by tafs\" line. Shipped and delivered come later, when a shop sends fulfilment.",
       "fields": {
         "id": "string",
         "case_digest": "string",
         "state": "enum:held|approved|refused|superseded|expired|executing|unknown|done|not_bought",
-        "money": "enum:none|authorized|captured|captured_less|split|over_capture|force_capture|reversed|refunded|lapsed|disputed",
         "order_state": "enum:none|confirmed|unknown|not_ordered",
         "total_minor": "integer",
         "currency": "string",
@@ -150,40 +237,167 @@
         "returns_to": "string|null",
         "disputes_to": "string|null",
         "receipt_url": "string|null",
-        "timeline": [{"at": "datetime", "words": "string"}],
+        "timeline": [
+          {
+            "at": "datetime",
+            "words": "string"
+          }
+        ],
         "words": "string",
-        "refusal": "refusal|null"
+        "refusal": "refusal|null",
+        "payment": "enum:none|authorized|captured|captured_less|split|over_capture|force_capture|reversed|refunded|lapsed|disputed",
+        "reconciliation": "enum:none|ordered|not_ordered|unknown",
+        "seller": "seller|null",
+        "bought_for": "string"
       }
     },
     "refusal": {
-      "about": "A refusal is an answer, not an error. The app acts on `code`, never on `words`; it says whether money moved from `money`; it offers `next_step` as the one button. While `money` is `unknown`, nothing is bought again.",
+      "about": "A refusal is an answer, not an error. The app acts on `code`, never on `words`; it says whether money moved from `money`; it offers each of `next_steps` as a button with its `label`. While `money` is `unknown`, nothing is bought again.",
       "fields": {
         "code": "refusal_code",
         "words": "string",
         "money": "enum:none|settled|unknown",
         "can_retry": "boolean",
-        "next_step": "next_step|null",
         "was_minor": "integer|null",
         "now_minor": "integer|null",
-        "currency": "string|null"
+        "currency": "string|null",
+        "next_steps": "next_step[]"
       }
     },
     "next_step": {
-      "about": "The one thing the app offers after a refusal or a stopped shop, as a button with the server's words.",
+      "about": "One thing the app offers after a refusal or a stopped shop: `kind` is what the app does, `label` the server's words on the button.",
       "fields": {
         "kind": "enum:open_in_your_chrome|approve_new_total|raise_limit_in_kiff|read_checkout_again|find_similar|wait",
+        "label": "string"
+      }
+    },
+    "seller": {
+      "about": "The legal seller, shown before approval and on the receipt, so KIFF never reads as the seller.",
+      "fields": {
+        "legal_name": "string",
+        "address": "string",
+        "contact": "string"
+      }
+    },
+    "unit_price": {
+      "about": "A price per unit of measure, as the feed gives it (for example per 1 kg or per 100 ml).",
+      "fields": {
+        "minor": "integer",
+        "currency": "string",
+        "per_quantity": "integer",
+        "unit": "enum:kg|g|l|ml|m|m2|item"
+      }
+    },
+    "delivery": {
+      "about": "The shop's delivery for this product, in its words; `minor` null when the shop hasn't said.",
+      "fields": {
+        "minor": "integer|null",
         "words": "string"
       }
     }
   },
   "refusal_codes": [
-    {"code": "shop_bot_check", "means": "The shop asked for a human check.", "money": "none", "can_retry": false, "next_step": "open_in_your_chrome", "rule": "Never retried, never got around."},
-    {"code": "total_changed", "means": "The shop's total differs from the approved one.", "money": "none", "can_retry": true, "next_step": "approve_new_total", "rule": "Shows was and now; a new approval for the new case version."},
-    {"code": "over_card_limit", "means": "The total is above the Card's limit for this window.", "money": "none", "can_retry": false, "next_step": "raise_limit_in_kiff", "rule": "Says the limit; raising it happens in KIFF."},
-    {"code": "approval_expired", "means": "The signed checkout or the case is too old.", "money": "none", "can_retry": true, "next_step": "read_checkout_again", "rule": "Read the checkout again."},
-    {"code": "pay_not_described", "means": "The approval is too old and no fresh read of the checkout is possible.", "money": "none", "can_retry": false, "next_step": "read_checkout_again", "rule": "Nothing is paid on a stale read."},
-    {"code": "out_of_stock", "means": "The shop no longer sells it.", "money": "none", "can_retry": false, "next_step": "find_similar", "rule": "Offer similar items from shops that do."},
-    {"code": "payment_unknown", "means": "The pay was sent; the outcome isn't known yet.", "money": "unknown", "can_retry": false, "next_step": "wait", "rule": "Never buy again until KIFF's reconciliation settles it."},
-    {"code": "test_mode", "means": "Test mode: real search, stopped before payment.", "money": "none", "can_retry": false, "next_step": null, "rule": "Ends every test-mode purchase; nothing is paid."}
-  ]
+    {
+      "code": "shop_bot_check",
+      "means": "The shop asked for a human check.",
+      "money": "none",
+      "can_retry": false,
+      "rule": "Never retried, never got around.",
+      "next_steps": [
+        "open_in_your_chrome"
+      ],
+      "words_en": "<shop> asked to check you're a person, so nothing more was read there."
+    },
+    {
+      "code": "total_changed",
+      "means": "The shop's total differs from the approved one.",
+      "money": "none",
+      "can_retry": true,
+      "rule": "Shows was and now; a new approval for the new case version.",
+      "next_steps": [
+        "approve_new_total",
+        "find_similar"
+      ],
+      "words_en": "<shop>'s total changed from <old> to <new>, so nothing was paid. Approve the new total to go on."
+    },
+    {
+      "code": "over_card_limit",
+      "means": "The total is above the Card's limit for this window.",
+      "money": "none",
+      "can_retry": false,
+      "rule": "Says the limit; raising it happens in KIFF.",
+      "next_steps": [
+        "raise_limit_in_kiff"
+      ],
+      "words_en": "<total> is over the Card's <limit> <window>, so nothing was paid. You can raise the limit in KIFF."
+    },
+    {
+      "code": "approval_expired",
+      "means": "The signed checkout or the case is too old.",
+      "money": "none",
+      "can_retry": true,
+      "rule": "Read the checkout again.",
+      "next_steps": [
+        "read_checkout_again"
+      ],
+      "words_en": "This approval is too old, so nothing was paid. The checkout is read again before you approve."
+    },
+    {
+      "code": "pay_not_described",
+      "means": "The approval is too old and no fresh read of the checkout is possible.",
+      "money": "none",
+      "can_retry": false,
+      "rule": "Nothing is paid on a stale read.",
+      "next_steps": [
+        "read_checkout_again"
+      ]
+    },
+    {
+      "code": "out_of_stock",
+      "means": "The shop no longer sells it.",
+      "money": "none",
+      "can_retry": false,
+      "rule": "Offer similar items from shops that do.",
+      "next_steps": [
+        "find_similar"
+      ],
+      "words_en": "<shop> no longer has <item>, so nothing was bought."
+    },
+    {
+      "code": "payment_unknown",
+      "means": "The pay was sent; the outcome isn't known yet.",
+      "money": "unknown",
+      "can_retry": false,
+      "rule": "Never buy again until KIFF's reconciliation settles it.",
+      "next_steps": [
+        "wait"
+      ],
+      "words_en": "The payment was sent, but its outcome isn't known yet. Nothing is bought again until it settles."
+    },
+    {
+      "code": "test_mode",
+      "means": "Test mode: real search, stopped before payment.",
+      "money": "none",
+      "can_retry": false,
+      "rule": "Ends every test-mode purchase; nothing is paid.",
+      "next_steps": []
+    }
+  ],
+  "locale": {
+    "about": "Country, currency and locale are first-class: a search names all three, every product carries its shop's country and its own currency, and every server word (`words`, `label`) is written in the search's locale, right-to-left ones included. The apps format amounts from `*_minor` and the currency's minor digits in the person's locale, and never convert currencies.",
+    "search_fields": [
+      "country",
+      "currency",
+      "locale"
+    ]
+  },
+  "signed_bytes": {
+    "about": "What the approving device signs for a checkout: the 32 raw bytes of `approval.words_sha256` followed by the 32 raw bytes of `case_digest` (64 bytes), so the signature binds both the words the person saw and the case KIFF pays. The vector below is checked by runtime/test/commerce-contract.test.ts against fixtures/approval.json.",
+    "rule": "bytes = hex_decode(words_sha256) ‖ hex_decode(case_digest)",
+    "vector": {
+      "words_sha256": "c92328e5dd13d88014c7038cc0181a3cfac603509ecfd51327c3b7bfee7a5509",
+      "case_digest": "3f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3",
+      "bytes_hex": "c92328e5dd13d88014c7038cc0181a3cfac603509ecfd51327c3b7bfee7a55093f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3"
+    }
+  }
 }

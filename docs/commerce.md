@@ -20,20 +20,29 @@ The approve call carries the device's signed answer for the case digest; tafs cl
 
 ## The objects
 
-`search`, `event` (`shop_line`, `product`, `late` or `done`), `product` with its `terms`, `cart`, `checkout`, `order`,
-`refusal` and `next_step`. Each field's type and enum is in the contract. The rules the test keeps:
+`search`, `event` (`shop_line`, `product`, `late` or `done`), `product` with its `seller`, `delivery` and `unit_price`,
+`cart`, `checkout`, `order`, `refusal` and `next_step`. Each field's type and enum is in the contract. The rules the test keeps:
 
 - **Money** is an integer in minor units beside an ISO 4217 code. Currencies with three minor digits are refused in v1.
+- **Country, currency and locale** are first-class on every search; every server word (`words`, `label`) is in the
+  search's locale, right-to-left ones included.
+- **Images** are KIFF refs only (`thumb_ref`, `image_refs`); the apps never load a shop's image address.
+- **Products** name the legal `seller` (legal name, address, contact) and the shop's `returns_policy`. A "was" price
+  only from the feed's `prior_30d_minor`; `unit_price` only where the feed has one.
 - **Shop lines** end honestly: `none` only for a shop that answered with nothing, never for one that timed out or was
-  stopped. A bot check is `stopped`, final, and offers the person's own Chrome; it is never retried.
+  stopped. A bot check is `stopped`, final, and offers the person's own Chrome; it is never retried. Each line and each
+  refusal carries server `words`, and each next step a `label`.
 - **Cards** keep their `rank` once shown. A late find has no rank and names the card it beats and that card's price.
 - **Links** are the shop's own address; the app names the domain and the full address before opening.
 - **A cart** is one shop and one currency; its total is lines plus delivery minus discounts. Until the shop signs, it's
   an estimate with no hash, no maximum and no Approve. Signed, `hash` is the KIFF case digest and `max_hold_minor` the
   case's `price.max`; it expires within 15 minutes.
-- **A checkout** carries KIFF's approval words and their SHA-256 (RFC 8785), bound to the priced cart's digest and total.
-- **An order** uses KIFF's case, money and order states exactly as `contracts/purchase.json` lists them; the app draws
-  its `words` and `timeline` and derives nothing.
+- **A checkout** carries KIFF's approval words and their SHA-256 (RFC 8785), bound to the priced cart's digest and total,
+  and `approve_on` (`phone_biometric`, `security_key`): a Mac is offered only what it can honour. The device signs the
+  64 bytes `words_sha256 ‖ case_digest`; the contract carries a vector.
+- **An order** keeps KIFF's states apart, exactly as `contracts/purchase.json` lists them: `state` (the case),
+  `payment`, `order_state` and `reconciliation`. An authorization never means ordered. The app draws its `words`,
+  `timeline` and "bought for you by tafs" line, and derives nothing.
 - **A refusal** is acted on by `code`, never `words`: `shop_bot_check`, `total_changed`, `over_card_limit`,
   `approval_expired`, `pay_not_described`, `out_of_stock`, `payment_unknown`, `test_mode`. While money is `unknown`,
   nothing is bought again.
@@ -49,7 +58,8 @@ All marked `example_data: true`, with made-up shops on `.example` domains.
 | `late-lower-price.json` | A late lower price, and a late find that beats nothing |
 | `product-detail.json` | Product detail, and the ask-first link sheet |
 | `cart-estimate.json`, `cart-priced.json` | The cart while pricing, then signed |
-| `approval.json` | Approve with fingerprint |
+| `approval.json` | Approve: phone and security key, a Mac without its phone, the signed bytes |
 | `orders.json` | Every case state, with refunded and disputed money |
 | `refusals.json` | One refusal per code |
 | `photo-search.json` | Search from a photo, and the question when it's unclear |
+| `regions.json` | The same screens in Japan (JPY, no minor digits) and in Arabic (right to left) |

@@ -1,0 +1,185 @@
+{
+  "example_data": true,
+  "note": "Example data: every product, shop, price and person here is made up, to draw the screen. Nothing here is real or moves money.",
+  "screen": "Every screen, in other regions",
+  "about": "Country, currency and locale are first-class: a search in Japan in yen (no minor digits) and one in the Emirates in dirhams with Arabic words (right to left), each with its shop line, a card and a refusal in the search's locale.",
+  "regions": [
+    {
+      "search": {
+        "id": "srch_ex_jp",
+        "words": "6万円以下の55型テレビを3つ",
+        "photo": false,
+        "photo_note": null,
+        "shops": [
+          "tv-shop-jp.example"
+        ],
+        "country": "JP",
+        "currency": "JPY",
+        "locale": "ja-JP",
+        "ack": "1店舗で55型テレビを探しています…",
+        "started_at": "2026-11-29T15:19:52Z"
+      },
+      "events": [
+        {
+          "id": "ev_jp_001",
+          "kind": "shop_line",
+          "shop_line": {
+            "search_id": "srch_ex_jp",
+            "shop_domain": "tv-shop-jp.example",
+            "source": "feed",
+            "state": "found",
+            "count": 3,
+            "ms": 700,
+            "reason": null,
+            "words": "3件見つかりました",
+            "next_steps": [],
+            "final": true
+          },
+          "product": null,
+          "late": null
+        },
+        {
+          "id": "ev_jp_002",
+          "kind": "product",
+          "shop_line": null,
+          "product": {
+            "id": "prd_ex_jp1",
+            "rank": 1,
+            "title": "55型 4K 液晶テレビ モデルA",
+            "thumb_ref": "th_prd_ex_jp1",
+            "image_refs": [],
+            "price_minor": 54800,
+            "currency": "JPY",
+            "price_from": false,
+            "prior_30d_minor": null,
+            "unit_price": null,
+            "shop": {
+              "name": "見本テレビ店",
+              "domain": "tv-shop-jp.example",
+              "country": "JP"
+            },
+            "seller": {
+              "legal_name": "見本株式会社",
+              "address": "東京都千代田区見本1-2-3",
+              "contact": "support@tv-shop-jp.example"
+            },
+            "returns_policy": "到着後8日以内なら販売者に返品できます。",
+            "delivery": null,
+            "url": "https://www.tv-shop-jp.example/p/prd_ex_jp1",
+            "read_at": "2026-11-29T15:20:00Z",
+            "source": "feed"
+          },
+          "late": null
+        }
+      ],
+      "refusal": {
+        "code": "out_of_stock",
+        "words": "tv-shop-jp.example には「55型 4K 液晶テレビ モデルA」の在庫がなくなったため、購入されませんでした。",
+        "money": "none",
+        "can_retry": false,
+        "next_steps": [
+          {
+            "kind": "find_similar",
+            "label": "似た商品を探す"
+          }
+        ],
+        "was_minor": null,
+        "now_minor": null,
+        "currency": null
+      }
+    },
+    {
+      "search": {
+        "id": "srch_ex_ae",
+        "words": "أرخص ثلاثة تلفزيونات 55 بوصة",
+        "photo": false,
+        "photo_note": null,
+        "shops": [
+          "shop-ae.example"
+        ],
+        "country": "AE",
+        "currency": "AED",
+        "locale": "ar-AE",
+        "ack": "أبحث في متجر واحد عن تلفزيونات 55 بوصة…",
+        "started_at": "2026-11-29T15:19:52Z"
+      },
+      "events": [
+        {
+          "id": "ev_ae_001",
+          "kind": "shop_line",
+          "shop_line": {
+            "search_id": "srch_ex_ae",
+            "shop_domain": "shop-ae.example",
+            "source": "feed",
+            "state": "found",
+            "count": 4,
+            "ms": 900,
+            "reason": null,
+            "words": "تم العثور على 4",
+            "next_steps": [],
+            "final": true
+          },
+          "product": null,
+          "late": null
+        },
+        {
+          "id": "ev_ae_002",
+          "kind": "product",
+          "shop_line": null,
+          "product": {
+            "id": "prd_ex_ae1",
+            "rank": 1,
+            "title": "تلفاز 55 بوصة بدقة 4K، الطراز أ",
+            "thumb_ref": "th_prd_ex_ae1",
+            "image_refs": [],
+            "price_minor": 159900,
+            "currency": "AED",
+            "price_from": false,
+            "prior_30d_minor": null,
+            "unit_price": {
+              "minor": 159900,
+              "currency": "AED",
+              "per_quantity": 1,
+              "unit": "item"
+            },
+            "shop": {
+              "name": "متجر المثال",
+              "domain": "shop-ae.example",
+              "country": "AE"
+            },
+            "seller": {
+              "legal_name": "شركة المثال ذ.م.م",
+              "address": "شارع المثال 4، دبي، الإمارات العربية المتحدة",
+              "contact": "help@shop-ae.example"
+            },
+            "returns_policy": "يمكن إرجاعه إلى البائع خلال 14 يومًا.",
+            "delivery": null,
+            "url": "https://www.shop-ae.example/p/prd_ex_ae1",
+            "read_at": "2026-11-29T15:20:00Z",
+            "source": "feed"
+          },
+          "late": null
+        }
+      ],
+      "refusal": {
+        "code": "total_changed",
+        "words": "تغيّر إجمالي shop-ae.example من 1,599.00 د.إ إلى 1,649.00 د.إ، لذا لم يُدفع شيء. وافق على الإجمالي الجديد للمتابعة.",
+        "money": "none",
+        "can_retry": true,
+        "next_steps": [
+          {
+            "kind": "approve_new_total",
+            "label": "الموافقة على 1,649.00 د.إ"
+          },
+          {
+            "kind": "find_similar",
+            "label": "ابحث عن غيره"
+          }
+        ],
+        "was_minor": 159900,
+        "now_minor": 164900,
+        "currency": "AED"
+      }
+    }
+  ]
+}

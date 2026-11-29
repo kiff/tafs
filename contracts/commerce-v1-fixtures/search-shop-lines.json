@@ -16,6 +16,7 @@
     ],
     "country": "DE",
     "currency": "EUR",
+    "locale": "en-DE",
     "ack": "Checking 4 shops for 55-inch TVs under €600…",
     "started_at": "2026-11-29T15:19:52Z"
   },
@@ -32,7 +33,7 @@
         "ms": 0,
         "reason": null,
         "words": "Searching",
-        "next": null,
+        "next_steps": [],
         "final": false
       },
       "product": null,
@@ -50,7 +51,7 @@
         "ms": 640,
         "reason": null,
         "words": "12 found",
-        "next": null,
+        "next_steps": [],
         "final": true
       },
       "product": null,
@@ -68,7 +69,7 @@
         "ms": 2100,
         "reason": null,
         "words": "5 found",
-        "next": null,
+        "next_steps": [],
         "final": true
       },
       "product": null,
@@ -86,7 +87,7 @@
         "ms": 8000,
         "reason": null,
         "words": "Slow…",
-        "next": null,
+        "next_steps": [],
         "final": false
       },
       "product": null,
@@ -104,10 +105,12 @@
         "ms": 1800,
         "reason": "bot_check",
         "words": "big-shop-d.example asked for a human check. Stopped.",
-        "next": {
-          "kind": "open_in_your_chrome",
-          "words": "Open big-shop-d.example in my Chrome"
-        },
+        "next_steps": [
+          {
+            "kind": "open_in_your_chrome",
+            "label": "Open big-shop-d.example in my Chrome"
+          }
+        ],
         "final": true
       },
       "product": null,
@@ -125,7 +128,7 @@
         "ms": 20000,
         "reason": null,
         "words": "Didn't answer in 20 s",
-        "next": null,
+        "next_steps": [],
         "final": true
       },
       "product": null,
@@ -143,7 +146,7 @@
         "ms": 3100,
         "reason": null,
         "words": "None found",
-        "next": null,
+        "next_steps": [],
         "final": true
       },
       "product": null,

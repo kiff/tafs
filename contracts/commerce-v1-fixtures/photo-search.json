@@ -16,6 +16,7 @@
     ],
     "country": "DE",
     "currency": "EUR",
+    "locale": "en-DE",
     "ack": "Looks like a 55\" 4K LED TV, model A. Checking 4 shops…",
     "started_at": "2026-11-29T15:19:52Z"
   },
