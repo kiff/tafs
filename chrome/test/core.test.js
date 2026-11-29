@@ -499,3 +499,17 @@ test("the mail rule reaches every language's word and Outlook's new address, and
   assert.equal(asideRefusal(tab("https://news.example./"), at), "off");
   assert.equal(asideRefusal(tab("https://shop.example./"), at), null, "an ordinary host with a trailing dot is still read");
 });
+
+test("page.js's shared suffixes hold sites.js's public suffixes, so 'the page's own site' and a grant's sites agree", () => {
+  const listed = (file, name) => {
+    const src = readFileSync(new URL("../src/" + file, import.meta.url), "utf8");
+    const body = src.slice(src.indexOf(name + " = new Set(["), src.indexOf("]);", src.indexOf(name + " = new Set([")));
+    return new Set([...body.matchAll(/"([a-z0-9.-]+)"/g)].map((m) => m[1]));
+  };
+  const sites = listed("sites.js", "PUBLIC_SUFFIXES");
+  const page = listed("page.js", "SHARED_SUFFIXES");
+  assert.ok(sites.size > 30);
+  for (const suffix of sites) assert.ok(page.has(suffix), suffix);
+  assert.ok(page.has("myshopify.com"), "a shop platform");
+});
+
