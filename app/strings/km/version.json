@@ -101,7 +101,7 @@
   "version.while_trying": "ពេលអ្នកសាកល្បង",
   "version.while_you_try.chat": "សកម្មភាពរបស់កំណែ {n} គឺពិតប្រាកដ ក្រោម Card ផ្ទាល់ខ្លួនរបស់វា។",
   "version.while_you_try.counts_from_zero": "Card របស់វារាប់ពីសូន្យ។",
-  "version.while_you_try.ends": "បញ្ចប់នៅពេលអ្នកដំឡើងវា ត្រឡប់ក្រោយ ឬបន្ទាប់ពី ៧ ថ្ងៃដែលមិនបានប្រើ។",
+  "version.while_you_try.ends": "បញ្ចប់នៅពេលអ្នកដំឡើងវា ត្រឡប់ក្រោយ ឬបន្ទាប់ពី 7 ថ្ងៃដែលមិនបានប្រើ។",
   "version.while_you_try.live_keeps_working": "កំណែដែលកំពុងដំណើរការបន្តដំណើរការ; ក្នុងមួយថ្ងៃ ដែនកំណត់នៃ Card ទាំងពីរអាចត្រូវបានចំណាយ។",
   "version.working": "កំពុងធ្វើការ…"
 }
