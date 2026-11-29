@@ -8,6 +8,24 @@
   "pair_title": {
     "message": "Bu Chrome-y telefonyňyza goşalaň"
   },
+  "pair_qr_body": { "message": "Telefonyňyzda tafs-y açyň, soňra Hasap › Chrome › Chrome goşalaň, we bu kody skanirläň." },
+  "pair_qr_typed_body": { "message": "Telefonyňyzda tafs-y açyň, soňra Hasap › Chrome › Chrome goşalaň, „Kody ýaz“ saýlaň we bu kody ýazyň." },
+  "pair_qr_label": { "message": "Telefon bilen skanirlenjek kod" },
+  "pair_qr_typed_button": { "message": "Skanirläp bilmeýärsiňizmi? Ýazmak üçin kod görkez" },
+  "pair_qr_show_qr": { "message": "Skanirlemek üçin kody görkez" },
+  "pair_qr_new": { "message": "Täze kod görkez" },
+  "pair_from_phone": { "message": "Telefonyňyz kod görkezýärmi? Şu ýere ýazyň" },
+  "pair_match_lead": { "message": "Telefonyňyz bu Chrome-yň şuny görkezýändigini soraýar:" },
+  "pair_match_then": { "message": "Şol bir kod bolsa, telefonda Hawa basyň, soňra barmak yzyňyz ýa-da ýüzüňiz bilen tassyklaň. Bolmasa, Ýok basyň: goşalanýan Chrome bu däl." },
+  "pair_error_qr_expired": { "message": "Bu koduň möhleti geçdi ýa-da telefonda ret edildi. Täzeden synanyşmak üçin täze kod görkeziň." },
+  "pair_error_qr_proof": { "message": "Bu goşalamany tassyklap bolmady, şonuň üçin hiç zat goşalanmady. Täze kod görkeziň we täzeden skanirläň." },
+  "pair_error_busy": { "message": "Gysga wagtda gaty köp kod. Bir minut garaşyň, soňra täze kod görkeziň." },
+  "pair_qr_account": { "message": "Bu Chrome $ACCOUNT$ bilen goşalansynmy? Diňe ol siziň hasabyňyz bolsa we telefonyňyz edil şu wagt şu kod hakda soraýan bolsa.", "placeholders": { "account": { "content": "$1" } } },
+  "pair_qr_account_unnamed": { "message": "Bu Chrome goşalansynmy? Diňe telefonyňyz edil şu wagt şu kod hakda soraýan bolsa." },
+  "pair_qr_pair": { "message": "Goşalaň" },
+  "pair_qr_cancel": { "message": "Goýbolsun" },
+  "pair_qr_accepted": { "message": "Indi telefonda tassyklaň." },
+  "pair_qr_cancelled": { "message": "Hiç zat goşalanmady. Täzeden synanyşmak üçin täze kod görkeziň." },
   "pair_body": {
     "message": "Telefonyňyzda tafs-y açyň, soňra Hasap › Chrome › Chrome goşalaň. Görkezilen kody şu ýere ýazyň."
   },

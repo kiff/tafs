@@ -140,6 +140,50 @@ to Coach (§ "Coach in the side panel") through tafs cloud's own routes. tafs ne
 - **The session reads and chats only.** KIFF refuses it every approval route (`403 view_only`). It's kept in IndexedDB
   with the pairing, and unpairing ends it with its own bearer (`/v1/auth/device/logout`).
 
+## Pairing by QR: Chrome shows, the phone scans (being built)
+
+Typing a 25-character code from the phone into Chrome was the hard part of pairing. So the side panel shows a QR, and the
+owner's phone scans it **from inside tafs** (Account › Chrome › Pair a Chrome); a camera app's scan opens nothing. The
+secret still never reaches planque. What's new is that Chrome starts the pairing, which would let a phishing page show its
+own Chrome's QR, so **both screens show a match code** and the phone asks "Does your Chrome show K7Q2?" before the
+fingerprint. The owner's own side panel shows no code for someone else's Chrome. Vectors: `vectors/chrome-qr-pairing.json`
+(written apart in Python); the extension's side is `chrome/src/qrpair.js` and `chrome/src/qr.js`.
+
+1. **Chrome makes a lookup and a secret `S`**, both in the code alphabet (`23456789ABCDEFGHJKMNPQRSTVWXYZ`, no look-alikes):
+   13 + 27 characters (about 64 and 132 bits) for a QR, 8 + 17 (about 40 and 83 bits) for the typed fallback. Chrome picks
+   the lookup itself, because its proof binds it.
+2. **Chrome starts it**, unsigned: `POST /v1/extension/pairings` with `{lookup, key, proof, version, manifest_hash, browser,
+   os, profile_id, one_touch, one_touch_proof, kiff_offer}`, where `proof` is HMAC(S, `tafs-chrome/qr-ext-proof/v1` ‖ 0 ‖
+   key SPKI ‖ lookup ‖ kiff_offer) and `one_touch_proof` is a typed code's, under `S`. planque answers **201**, **409** (the
+   lookup is taken: Chrome makes another), **403** (not a listed build) or **429**. An unclaimed lookup lives 2 minutes.
+   Nothing reaches an account until a phone claims it.
+3. **The QR** says `TAFS-PAIR:1:<lookup>.<S>` (QR's alphanumeric characters only: a version 3 code). The panel makes a new
+   one every minute, with a new lookup and `S` and the same key, for ten minutes, then offers "Show a new code". The typed
+   fallback shows the lookup and `S` together in groups of four, for a phone that can't scan.
+4. **The phone claims it**, signed: `POST /v1/accounts/{t}/chromes/pairings/{lookup}/claim` with its key and `phone_proof`
+   = HMAC(S, `tafs-chrome/qr-phone-proof/v1` ‖ 0 ‖ phone key ‖ SHA-256(Chrome's key) ‖ lookup). planque binds the lookup to
+   the account once and answers Chrome's key, proof, browser, os and KIFF offer; the phone checks Chrome's proof with `S`.
+   Claims are rate-limited per account and per address.
+5. **Both screens show the match code**: HMAC(S, `tafs-chrome/match/v1` ‖ 0 ‖ Chrome's SPKI ‖ phone key ‖ lookup), its
+   first 8 bytes as four big-endian 16-bit numbers, each mod 29, in the code alphabet without S. Chrome reads the claim from
+   `GET /v1/extension/pairings/{lookup}?key=…` (**200** `{claimed: true, phone_key, phone_proof}`), checks the phone's proof,
+   and shows the code. The phone asks "Open the tafs side panel in your Chrome. Does it show K7Q2?". **No** ends the
+   pairing (planque forgets the lookup: Chrome reads **410**).
+6. **The person at the Chrome says yes too.** With the match code the side panel shows **Pair** and **Cancel**, asking
+   "Pair this Chrome? Only if your phone is asking about this same code right now", the one check a stranger can't fake:
+   anyone who saw the QR (a shared screen, a call, a photo) holds `S` and could claim and confirm from their own account
+   with equal codes, but then the owner's own phone asks about no code. When planque names the claiming account, it's
+   that account's **verified sign-in address, in full** (a masked one is easy to look like), and the question names it
+   with the same condition. Cancel ends the pairing (`/refused`).
+7. **Yes on the phone, then the fingerprint**, confirms as a typed code does (`…/confirm`), with the QR `phone_proof`.
+   Chrome takes the confirmation only once Pair was pressed in it, only for the phone key it showed the code for, checks
+   the phone's signature itself, and is paired.
+8. **Afterwards** every device on the account is told "Chrome on Mac was paired", with Remove on the notice (the phones).
+
+The typed code from the phone ("Pairing: it starts on the phone") stays **the panel's default** until the phones' apps
+scan a QR; "Show the code to scan" starts one. It's also what the panel shows whenever planque doesn't know the QR start
+(404).
+
 ## Your Chrome (design, for the owner's read; not built yet)
 
 What the owner lives with: a browser connection is on one of their Chromes, they can see which, and pairing again, unpairing
