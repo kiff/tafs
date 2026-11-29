@@ -1,0 +1,35 @@
+{
+  "example_data": true,
+  "note": "Example data: every product, shop, price and person here is made up, to draw the screen. Nothing here is real or moves money.",
+  "screen": "Cart, priced",
+  "about": "planque's signed read of the checkout: the cart's hash is the KIFF case digest, and the most the card can hold is shown.",
+  "cart": {
+    "id": "cart_ex_01",
+    "version": 2,
+    "hash": "3f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3",
+    "shop_domain": "tv-shop-a.example",
+    "seller": {
+      "legal_name": "Example GmbH",
+      "address": "1 Example Street, 10115 Berlin, Germany",
+      "contact": "help@tv-shop-a.example"
+    },
+    "currency": "EUR",
+    "lines": [
+      {
+        "product_id": "prd_ex_a1",
+        "title": "55\" 4K LED TV, model A",
+        "qty": 1,
+        "unit_minor": 37900
+      }
+    ],
+    "delivery_minor": 0,
+    "discounts_minor": 0,
+    "total_minor": 37900,
+    "total_is_estimate": false,
+    "max_hold_minor": 37900,
+    "returns_policy": "30 days to return it to the seller, free return label.",
+    "priced_at": "2026-11-29T15:30:10Z",
+    "expires_at": "2026-11-29T15:45:10Z",
+    "words": "Total checked on tv-shop-a.example"
+  }
+}
