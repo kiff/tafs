@@ -841,6 +841,14 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
 - **Two guards, as for acts today.** planque never sees the page, so it checks the step against the latest read before
   it goes out: the ref is in that read, carries `act` of the step's kind, a link's `url` is on the grant's sites, and its
   name hits no refused word (planque runs the same lists). The reader's own check, on the page itself, is the second.
+- **A scripted view act sends nothing.** Choosing a sort or a filter, ticking a box, a "show more" button and an ARIA menu
+  run the page's own handlers, so words alone can't guard them. While one runs, the tab is fenced: the extension adds
+  declarativeNetRequest session rules on that tab (it has no `debugger` permission) that block every request whose
+  method isn't GET or HEAD, and every main-frame navigation off the grant's sites; the hosted browser intercepts the same
+  in its own session. A request that's blocked is never sent, and the act answers `sent_data` (a body was refused) or
+  `off_site`, with nothing done on the shop. The fence is lifted when the act's read is taken. A plain `menuitem` counts
+  only inside a sort or filter menu (the menu's or its button's name is a sort or filter word, in the page's language);
+  any other menu item is refused (`not_a_view`).
 - **A view act answers with the read after it**, in the same call, with the resulting `url` and `in_address: false` when
   the address didn't change (a sort done by script): a later open of that address won't show it, so the taf reads from
   this answer. The hosted browser answers the same way.
