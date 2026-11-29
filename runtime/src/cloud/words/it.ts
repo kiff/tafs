@@ -828,6 +828,7 @@ export const it: Words = {
   install_check_changed: (n) => `La versione ${n} non è installata: ciò che il suo controllo leggerebbe è cambiato dopo che l'hai visto. Guarda di nuovo la versione, poi installala.`,
   check_not_moved: (n) => `La versione ${n} è installata, ma il suo controllo legge ancora il collegamento che hai rimosso, quindi le sue esecuzioni programmate non possono partire. Sposta il controllo per riprovare.`,
   check_not_moved_retry: "Sposta il controllo",
+  check_not_live: (n) => `La versione ${n} non è più installata, quindi il suo controllo non è stato spostato e non è cambiato nulla. Guarda di nuovo le versioni.`,
   install_not_a_read: (n) => `La versione ${n} non è installata: il suo controllo previsto cambierebbe qualcosa, e un controllo può solo leggere. Chiedi a Coach di sostituirlo con un controllo che legge soltanto, poi installa quella versione.`,
   coach_line_raw_result: "Ha finito: apri la sua esecuzione per vedere la risposta.",
   runs_more: "Mostra tutte le esecuzioni",

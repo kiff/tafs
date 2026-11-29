@@ -823,6 +823,7 @@ export const et: Words = {
   install_check_changed: (n: number) => `Versioon ${n} pole paigaldatud: see, mida selle kontroll loeks, muutus pärast seda, kui te seda nägite. Vaadake versiooni uuesti ja seejärel paigaldage see.`,
   check_not_moved: (n) => `Versioon ${n} on paigaldatud, kuid selle kontroll loeb endiselt eemaldatud ühendust, nii et selle ajastatud käivitused ei saa alata. Liiguta kontroll ja proovi uuesti.`,
   check_not_moved_retry: "Liiguta kontroll",
+  check_not_live: (n) => `Versioon ${n} ei ole enam paigaldatud, nii et selle kontrolli ei liigutatud ja midagi ei muutunud. Vaata versioone uuesti.`,
   install_not_a_read: (n: number) => `Versiooni ${n} pole installitud: selle ajastatud kontroll muudaks midagi ja kontroll tohib ainult lugeda. Palu Coachil kontroll muuta sellisele, mis ainult loeb, ja installi siis see versioon.`,
   coach_line_raw_result: "See sai valmis: vastuse nägemiseks ava selle käivitus.",
   runs_more: "Näita kõiki käivitusi",

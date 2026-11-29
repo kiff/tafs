@@ -823,6 +823,7 @@ export const lt: Words = {
   install_check_changed: (n: number) => `Versija ${n} neįdiegta: tai, ką jos patikra skaitytų, pasikeitė po to, kai tai pamatėte. Peržiūrėkite versiją dar kartą ir tada ją įdiekite.`,
   check_not_moved: (n) => `${n} versija įdiegta, bet jos patikra vis dar skaito jūsų pašalintą ryšį, todėl suplanuoti paleidimai negali prasidėti. Perkelkite patikrą ir bandykite dar kartą.`,
   check_not_moved_retry: "Perkelti patikrą",
+  check_not_live: (n) => `${n} versija nebėra įdiegta, todėl jos patikra nebuvo perkelta ir niekas nepasikeitė. Peržiūrėkite versijas dar kartą.`,
   install_not_a_read: (n: number) => `Versija ${n} neįdiegta: jos suplanuota patikra kažką pakeistų, o patikra gali tik skaityti. Paprašyk Coach pakeisti patikrą į tokią, kuri tik skaito, tada įdiek tą versiją.`,
   coach_line_raw_result: "Baigta: norėdami pamatyti atsakymą, atidarykite jo vykdymą.",
   runs_more: "Rodyti visus paleidimus",

@@ -823,6 +823,7 @@ export const vi: Words = {
   install_check_changed: (n: number) => `Phiên bản ${n} chưa được cài đặt: thứ mà lần kiểm tra của nó sẽ đọc đã thay đổi sau khi bạn xem. Hãy xem lại phiên bản rồi cài đặt.`,
   check_not_moved: (n) => `Phiên bản ${n} đã được cài, nhưng bước kiểm tra vẫn đọc kết nối bạn đã gỡ, nên các lần chạy theo lịch không thể bắt đầu. Hãy chuyển bước kiểm tra để thử lại.`,
   check_not_moved_retry: "Chuyển bước kiểm tra",
+  check_not_live: (n) => `Phiên bản ${n} không còn được cài nữa, nên bước kiểm tra không được chuyển và không có gì thay đổi. Hãy xem lại các phiên bản.`,
   install_not_a_read: (n: number) => `Phiên bản ${n} chưa được cài: bước kiểm tra theo lịch của nó sẽ thay đổi thứ gì đó, mà bước kiểm tra chỉ được đọc. Hãy nhờ Coach đổi bước kiểm tra thành loại chỉ đọc, rồi cài phiên bản đó.`,
   coach_line_raw_result: "Đã xong: mở lượt chạy của nó để xem câu trả lời.",
   runs_more: "Hiện tất cả các lần chạy",

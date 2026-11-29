@@ -5619,6 +5619,13 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // Live already, with the read its check move failed on sent back (Move the check): only the move runs again.
     const shown = shownCheckOf(parseBody(event).check);
     if (version.live && !pending && shown) return { live: n, ...(await retryCheckMove(event, me, taf, n, shown, deps)) };
+    // Move the check on a version that isn't live any more (another device made another version live since the button
+    // was shown): refused, nothing switched. Without this it fell through to an ordinary go-live, so a stale tap could
+    // switch the taf back to an older version. A read carried back with an install comes only with its switch, pending.
+    if (shown && !version.live && !pending) {
+      throw new HTTPError(409, `version ${n} isn't live, so its check isn't moved: read the versions again`,
+        { code: "check_not_live", words: wordsIn(langOf(event)).check_not_live(n) });
+    }
     const draft = pending ? sw.draft : versionDraft(taf, version);
     if (draft) {
       const d = await draftInfo(bearer(event), draft, deps.fetch, deps.kiffBase, (deps.now ?? (() => new Date()))());

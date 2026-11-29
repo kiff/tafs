@@ -823,6 +823,7 @@ export const sk: Words = {
   install_check_changed: (n: number) => `Verzia ${n} nie je nainštalovaná: to, čo by jej kontrola čítala, sa zmenilo, odkedy ste to videli. Pozrite si verziu znova a potom ju nainštalujte.`,
   check_not_moved: (n) => `Verzia ${n} je nainštalovaná, ale jej kontrola stále číta pripojenie, ktoré ste odstránili, takže jej plánované spustenia nemôžu začať. Presuňte kontrolu a skúste to znova.`,
   check_not_moved_retry: "Presunúť kontrolu",
+  check_not_live: (n) => `Verzia ${n} už nie je nainštalovaná, takže jej kontrola nebola presunutá a nič sa nezmenilo. Pozrite sa znova na verzie.`,
   install_not_a_read: (n: number) => `Verzia ${n} nie je nainštalovaná: jej naplánovaná kontrola by niečo zmenila a kontrola smie len čítať. Požiadaj Coacha, aby kontrolu zmenil na takú, ktorá len číta, a potom tú verziu nainštaluj.`,
   coach_line_raw_result: "Dokončené: odpoveď uvidíte, keď otvoríte jeho beh.",
   runs_more: "Zobraziť všetky behy",
