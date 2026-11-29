@@ -46,7 +46,7 @@ object Commerce {
   /** The refusal codes the app acts on (the contract's `refusal_codes`); any other is drawn by its words with no action. */
   val CODES = setOf(
     "shop_bot_check", "total_changed", "over_card_limit", "approval_expired",
-    "pay_not_described", "out_of_stock", "currency_not_card", "payment_unknown", "test_mode",
+    "pay_not_described", "out_of_stock", "currency_not_card", "merchant", "payment_unknown", "test_mode",
   )
 }
 
