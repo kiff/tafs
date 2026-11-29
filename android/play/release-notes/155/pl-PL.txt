@@ -1,0 +1,3 @@
+• Jeśli instalacja wersji tafa się nie kończy, powód widać teraz tuż pod Dokończ, a Anuluj mówi, co zostaje.
+• Gdy sprawdzanie wersji musi czytać z nowego połączenia, Wersje mówią o tym przed instalacją.
+• Usunięte połączenie nie jest już pokazywane jako Połączono, a wstrzymana prośba pokazuje szczegóły wiersz po wierszu.

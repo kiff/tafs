@@ -1,0 +1,3 @@
+• If installing a version of a taf doesn't finish, the reason now shows right under Finish, and Cancel tells you what it kept.
+• When a version's check has to read from a new connection, Versions says so before you install it.
+• A connection you removed no longer shows as Connected, and a held request shows its details line by line.

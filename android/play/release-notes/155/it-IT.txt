@@ -1,0 +1,3 @@
+• Se l'installazione di una versione di un taf non si completa, il motivo ora compare subito sotto Completa, e Annulla ti dice cosa resta.
+• Quando il controllo di una versione deve leggere da un nuovo collegamento, Versioni te lo dice prima dell'installazione.
+• Un collegamento che hai rimosso non appare più come Collegato, e una richiesta in attesa mostra i suoi dettagli riga per riga.
