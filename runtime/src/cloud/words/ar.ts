@@ -1,8 +1,8 @@
 import { type When, type Words, wider } from "./en.js";
 
 /**
- * Arabic (ar): partial, the most-seen lines first (PRIORITY_PREFIXES, then Home's and Plan & usage's), in the app's own
- * Arabic terms (app/strings/ar). Lines not written yet read English. A draft no native speaker has read yet.
+ * Arabic (ar): in the app's own Arabic terms (app/strings/ar). Every line is written (100%); it stays in
+ * PARTIAL_LANGUAGES until its recipes are written too. A draft no native speaker has read yet.
  */
 const bare = (t: When) => (t.day ? `${t.day} ${t.hm}` : t.hm);
 const list = (xs: string[]) => new Intl.ListFormat("ar", { type: "conjunction" }).format(xs);

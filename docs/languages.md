@@ -1531,8 +1531,9 @@ screen is **"Conta"**.
   where the type requires every key. Batch 2's ten and batch 3's five went that way: partial in tafs#1702, every line by
   tafs#1706, full since (a draft no native speaker has read yet). The apps' other eighteen are partial since 29 Nov
   (ar, el, sr-Latn, sq, ka, hy, az, bn, he, ca, mk, mn, ne, km, lo, tk, hi, ur): before, a person reading one got every
-  line of tafs cloud's in English. Arabic, Hebrew and Urdu go first and are written in full before the batch merges (an
-  owner's Arabic review found the lines in English). Urdu ends a sentence with its own full stop (۔), which the sentence
+  line of tafs cloud's in English. Arabic, Hebrew and Urdu went first and were written in full before the batch merged (an
+  owner's Arabic review found the lines in English). They stay in `PARTIAL_LANGUAGES` at 100% until their recipes are
+  written too: a full language must have every recipe (`recipes.test.ts`). Urdu ends a sentence with its own full stop (۔), which the sentence
   tests accept. `words.test.ts` fails if `app/strings/languages.json` ships a language tafs cloud
   doesn't speak, and checks each is picked from the header the apps send (Serbian by its script, `sr-Latn`).
   Three guards while one is:

@@ -1,8 +1,8 @@
 import { type When, type Words, wider } from "./en.js";
 
 /**
- * Hebrew (he): partial, the most-seen lines first (PRIORITY_PREFIXES, then Home's and Plan & usage's), in the app's own
- * Hebrew terms (app/strings/he). Lines not written yet read English. A draft no native speaker has read yet.
+ * Hebrew (he): in the app's own Hebrew terms (app/strings/he). Every line is written (100%); it stays in
+ * PARTIAL_LANGUAGES until its recipes are written too. A draft no native speaker has read yet.
  */
 const list = (xs: string[]) => new Intl.ListFormat("he", { type: "conjunction" }).format(xs);
 const day = (d: number) => new Intl.DateTimeFormat("he", { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2023, 0, 1 + d)));
