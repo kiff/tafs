@@ -219,6 +219,7 @@ export const hu: Words = {
   approval_critical_key: "Ez kiterjeszti, mit tehet a taf, ezért az ujjlenyomatod kell hozzá. Semmi sem lett jóváhagyva; hagyd jóvá újra az ujjlenyomatoddal.",
   approval_drive_key: "Ahhoz, hogy a Coach vezérelje az alkalmazást, az ujjlenyomatod kell. Semmi sem indult el; hagyd jóvá újra az ujjlenyomatoddal.",
   remove_signed: "Töröld az eszközödről: egy taf eltávolításához mindig kell a képernyőzárad. Semmi sem lett eltávolítva.",
+  version_signed: "Telepítsd az eszközödről: ehhez a verzióhoz kell a képernyőzárad. Semmi sem lett telepítve.",
   approval_window_closed: "A jóváhagyási időablakod lejárt. Semmi sem lett jóváhagyva; hagyd jóvá újra az ujjlenyomatoddal.",
   approval_sign_missing: "Ezt nem írták alá ezen az eszközön, így semmi sem történt. Próbáld újra itt.",
   approval_sign_both: "Ez kétszer aláírva érkezett, jelkulccsal és eszközkulccsal, így semmi sem történt. Próbáld újra itt.",

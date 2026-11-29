@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fourteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@13", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@41", "did-this-happen@1", "draft-the-card@57", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@23", "set-up-a-taf@16", "the-dial@8", "the-tafs@2", "usage-and-plans@3"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@14", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@41", "did-this-happen@1", "draft-the-card@57", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@23", "set-up-a-taf@16", "the-dial@8", "the-tafs@2", "usage-and-plans@3"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -620,6 +620,11 @@ describe("Coach's core", () => {
     expect(browser).not.toMatch(/take a screenshot|takes a screenshot|with a screenshot/i);
     // A taf gave its links bare and percent-encoded, which no chat taps: its instructions name each link, as Markdown.
     expect(browser).toContain("**The links it gives:** a job that reports a page (a price and where it is) says, in its instructions, to give each link with a readable name, from the page's own words (its title, the product's name, the words searched), as a Markdown link: [Shop: 55 inch TV](https://shop.example/search/55-inch-tv). Never a bare address, an address as its name, or %20 and other codes in a name, and no brackets, parentheses or line breaks in a name. The address is the page's own, exactly as the taf opened it or a read gave it.");
+    // A browser request marked browse_open read_only, and asked again it copied the old grant's "take a screenshot" title:
+    // no browser tool is read_only (each opens its page's address), and every request writes its tools anew.
+    expect(browser).toContain("No browser tool is read_only, browse_read included: each opens the page at its address, and opening a page can act on a site.");
+    expect(browser).not.toMatch(/browse_read is read_only/);
+    expect(browser).toContain("A request again for a browser taf (its sites changed, or asked again unchanged) writes every tool and title from this step, never copied from the grant it replaces.");
     expect(browser).toContain("A version that changes its sites writes every list of them and every start page again, in how and notes: each list names all its sites and no other, or tafs cloud sends the result back.");
     // Demo 1, 29 Nov: Otto.de opened, but a taf that only reads had no way to search: its instructions give the site's own search address.
     expect(browser).toContain("or the site's own search address with its words in it (https://shop.example/search/<words>), on one of its sites, when the job searches: write that address into its instructions, as the site uses it. No other address.");

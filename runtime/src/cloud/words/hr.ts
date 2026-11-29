@@ -219,6 +219,7 @@ export const hr: Words = {
   approval_critical_key: "Ovo proširuje što taf smije raditi, pa je potreban vaš otisak prsta. Ništa nije odobreno; odobrite ponovno otiskom prsta.",
   approval_drive_key: "Da bi Coach upravljao aplikacijom, potreban je vaš otisak prsta. Ništa nije počelo; odobrite ponovno otiskom prsta.",
   remove_signed: "Uklonite ga sa svog uređaja: uklanjanje tafa uvijek traži vaše zaključavanje zaslona. Ništa nije uklonjeno.",
+  version_signed: "Instalirajte je sa svog uređaja: ova verzija traži vaše zaključavanje zaslona. Ništa nije instalirano.",
   approval_window_closed: "Vaše vrijeme za odobrenje je isteklo. Ništa nije odobreno; odobrite ponovno otiskom prsta.",
   approval_sign_missing: "Ovo nije potpisano na ovom uređaju, pa ništa nije učinjeno. Pokušajte ponovno ovdje.",
   approval_sign_both: "Ovo je stiglo potpisano dvaput, pristupnim ključem i ključem uređaja, pa ništa nije učinjeno. Pokušajte ponovno ovdje.",

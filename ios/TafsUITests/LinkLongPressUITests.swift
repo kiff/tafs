@@ -2,8 +2,9 @@ import XCTest
 
 /// A link in an answer opens only through `PageLinks.ask` (docs/chat.md, "The confirm"): after a long-press, tafs stays in front
 /// and nothing opens, and a system opener it offers (Open Link, Call…) either isn't there or still asks first. A tap on a link
-/// that won't open asks with Cancel alone. The sample taf's seeded answer carries a `tel:` and an https link
-/// (`-sampleReplyLinks YES`), so this runs with no server.
+/// that won't open asks with Cancel alone; a tap on a clean https link in a taf's answer asks with Open and Cancel. The sample
+/// taf's seeded answer carries a `tel:` and an https link (`-sampleReplyLinks YES`), so this runs with no server. The https
+/// link's words are its own address, so the answer shows it readable, host first (`ChatLinks.shown`).
 final class LinkLongPressUITests: TafsUITestCase {
     @MainActor
     func testALinkInAnAnswerOpensOnlyThroughTheQuestion() throws {
@@ -13,7 +14,7 @@ final class LinkLongPressUITests: TafsUITestCase {
 
         // The sample chat opens on the Support taf's seeded answer, which `-sampleReplyLinks` ends with the two links. Nothing is
         // sent: a new answer would carry them again.
-        let telLabel = "tel:+15551234", webLabel = "https://shop.example/orders/5098"
+        let telLabel = "tel:+15551234", webLabel = "shop.example/orders/5098"
         let tels = app.links.matching(NSPredicate(format: "label == %@", telLabel))
         let webs = app.links.matching(NSPredicate(format: "label == %@", webLabel))
         XCTAssertTrue(tels.firstMatch.waitForExistence(timeout: 30), "the tel: link in the answer")
@@ -44,7 +45,7 @@ final class LinkLongPressUITests: TafsUITestCase {
 
         // Every element the tree has for a link is pressed: if iOS exposes one link twice, each copy must still go through
         // the question.
-        for (links, what, question) in [(tels, "long-press on tel:", "This link won't open"), (webs, "long-press on https", nil)] {
+        for (links, what, question) in [(tels, "long-press on tel:", "This link won't open"), (webs, "long-press on https", "Open this link?")] {
             for (index, link) in links.allElementsBoundByIndex.enumerated() {
                 let step = "\(what) (\(index + 1) of \(links.count))"
                 if !link.isHittable { attach(app, "\(step): not hittable") }
@@ -58,9 +59,7 @@ final class LinkLongPressUITests: TafsUITestCase {
                 for name in ["Open Link", "Open", "Open in Safari", "Call", "Send Message", "FaceTime"] {
                     let item = app.buttons[name].exists ? app.buttons[name] : app.menuItems[name]
                     guard item.exists else { continue }
-                    // A clean https link in a plain answer opens as before, so its opener isn't a way around the question:
-                    // it's left untapped. The sample's answer has no page turn.
-                    guard let question else { break }
+                    // Every link in a taf's answer asks, a clean https one too: its opener must go through the question.
                     item.tap()
                     stillHere("\(step), \(name)")
                     XCTAssertTrue(app.alerts[question].waitForExistence(timeout: 5), "\(step), \(name): opened without the question")
@@ -80,6 +79,18 @@ final class LinkLongPressUITests: TafsUITestCase {
         attach(app, "tap on tel:")
         blocked.buttons["Cancel"].tap()
         XCTAssertFalse(blocked.exists)
+
+        // A tap on a clean https link in a taf's answer asks too, with Open and Cancel, and Cancel opens nothing.
+        webs.firstMatch.tap()
+        let confirm = app.alerts["Open this link?"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), "the question for a taf's link")
+        XCTAssertTrue(confirm.buttons["Open"].exists, "Open for a clean https link")
+        XCTAssertTrue(confirm.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "shop.example")).count > 0,
+                      "the real site named")
+        attach(app, "tap on https")
+        confirm.buttons["Cancel"].tap()
+        XCTAssertFalse(confirm.exists)
+        stillHere("Cancel on https")
     }
 
     private func attach(_ app: XCUIApplication, _ name: String) {

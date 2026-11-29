@@ -176,16 +176,18 @@ struct WorkSummary: View {
 struct SteadyMarkdown: View {
     let text: String
     var size: CGFloat = 16
+    /// An answer's words: links drawn as `ChatLinks` draws them (`MarkdownText.answer`).
+    var answer = false
     /// How many characters show; nil shows all.
     @State private var shown: Int?
 
     var body: some View {
         let healed = MarkdownBlock.healed(text)
-        MarkdownText(healed, visible: shown, size: size)
+        MarkdownText(healed, visible: shown, size: size, answer: answer)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("answer-streaming")
             .task(id: text) {
-                let target = MarkdownText(healed).length
+                let target = MarkdownText(healed, answer: answer).length
                 guard !Motion.reduced else { shown = nil; return }
                 // The first words show at once; what comes after, paced.
                 var at = Swift.min(shown ?? target, target)

@@ -219,6 +219,7 @@ export const lt: Words = {
   approval_critical_key: "Tai išplečia, ką taf gali daryti, todėl reikia jūsų piršto antspaudo. Niekas nebuvo patvirtinta; patvirtinkite dar kartą savo piršto antspaudu.",
   approval_drive_key: "Kad Coach valdytų programėlę, reikia jūsų piršto antspaudo. Niekas neprasidėjo; patvirtinkite dar kartą savo piršto antspaudu.",
   remove_signed: "Pašalinkite jį iš savo įrenginio: taf pašalinimas kaskart prašo jūsų ekrano užrakto. Nieko nepašalinta.",
+  version_signed: "Įdiekite ją iš savo įrenginio: ši versija prašo jūsų ekrano užrakto. Nieko neįdiegta.",
   approval_window_closed: "Jūsų patvirtinimo laikas baigėsi. Niekas nebuvo patvirtinta; patvirtinkite dar kartą savo piršto antspaudu.",
   approval_sign_missing: "Tai nebuvo pasirašyta šiame įrenginyje, todėl niekas nebuvo padaryta. Bandykite dar kartą čia.",
   approval_sign_both: "Tai atėjo pasirašyta du kartus, slaptaraščiu ir įrenginio raktu, todėl niekas nebuvo padaryta. Bandykite dar kartą čia.",

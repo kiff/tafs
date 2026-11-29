@@ -60,10 +60,15 @@ final class PageLinksTests: XCTestCase {
 
     /// Open is offered for an https address alone: another app's deep link, a phone number or plain http gets Cancel only.
     func testOnlyAnHttpsAddressCanBeOpened() throws {
-        for ok in ["https://shop.example/a", "HTTPS://shop.example"] { XCTAssertTrue(PageLinks.opens(try XCTUnwrap(URL(string: ok))), ok) }
+        // A search address writes its words with escaped spaces, in the path or the query: those open.
+        for ok in ["https://shop.example/a", "HTTPS://shop.example", "https://shop.example/a%20b",
+                   "https://www.otto.de/suche/55%20zoll%20fernseher/", "https://shop.example/s?q=55%20zoll"] {
+            XCTAssertTrue(PageLinks.opens(try XCTUnwrap(URL(string: ok))), ok)
+        }
         for no in ["http://shop.example", "tel:+15551234", "sms:+15551234", "bank://pay?to=x", "market://details?id=x", "mailto:a@b.c",
-                   "javascript:alert(1)", "https:no-host", "https://shop.example/%E2%80%AEgpj.exe", "https://shop.example/a%20b",
-                   "https://shop.example/%E2%81%A6x%E2%81%A9", "https://shop.example/%0Anext"] {
+                   "javascript:alert(1)", "https:no-host", "https://shop.example/%E2%80%AEgpj.exe", "https://shop%20example.com/",
+                   "https://shop.example/%E2%81%A6x%E2%81%A9", "https://shop.example/%0Anext", "https://shop.example/%E2%80%A8x",
+                   "https://shop.example/a%C2%A0b", "https://shop.example/a%E3%80%80b", "https://shop.example/s?q=a%E2%80%89b"] {
             if let url = URL(string: no) { XCTAssertFalse(PageLinks.opens(url), no) }
         }
     }
@@ -76,7 +81,8 @@ final class PageLinksTests: XCTestCase {
         XCTAssertEqual(PageLinks.ask(clean, pageTurn: true, live: false), .pageTurn)
         XCTAssertEqual(PageLinks.ask(clean, pageTurn: false, live: true), .live)
         XCTAssertEqual(PageLinks.ask(clean, pageTurn: true, live: true), .pageTurn, "a page turn's line wins")
-        for no in ["http://shop.example", "tel:+15551234", "bank://pay?to=x", "mailto:a@b.c", "https://shop.example/%E2%80%AEx"] {
+        for no in ["http://shop.example", "tel:+15551234", "bank://pay?to=x", "mailto:a@b.c", "https://shop.example/%E2%80%AEx",
+                   "https://shop.example/%0Ax"] {
             let url = try XCTUnwrap(URL(string: no))
             for (page, live) in [(false, false), (true, false), (false, true)] {
                 XCTAssertEqual(PageLinks.ask(url, pageTurn: page, live: live), .blocked, "\(no) won't open, page \(page), live \(live)")

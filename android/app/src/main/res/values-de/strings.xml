@@ -541,9 +541,12 @@
     <string name="chat_jump_latest_something_new">Zum Neuesten springen, es gibt etwas Neues</string>
     <string name="chat_jump_to_latest">Zum Neuesten springen</string>
     <string name="chat_link_blocked_body">tafs öffnet aus einem Chat nur sichere Webseiten. Dieser Link führt zu: %1$s</string>
+    <string name="chat_link_blocked_self_body">Ein Link aus einem Chat öffnet nie tafs selbst. Dieser Link führt zu: %1$s</string>
     <string name="chat_link_blocked_title">Dieser Link wird nicht geöffnet</string>
     <string name="chat_link_confirm_body">Er stammt von einer Seite, die Coach gelesen hat. Er führt zu: %1$s</string>
     <string name="chat_link_confirm_body_live">Diese Antwort wird noch geschrieben. Dieser Link führt zu: %1$s</string>
+    <string name="chat_link_confirm_body_plain">Dieser Link wird in deinem Browser geöffnet. Er führt zu: %1$s</string>
+    <string name="chat_link_confirm_body_taf">Er stammt von einer Seite, die dieser taf gelesen hat. Er führt zu: %1$s</string>
     <string name="chat_link_confirm_open">Öffnen</string>
     <string name="chat_link_confirm_title">Diesen Link öffnen?</string>
     <string name="chat_message_carries_most_files">Eine Nachricht trägt höchstens %1$s Dateien.</string>

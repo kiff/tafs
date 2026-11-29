@@ -225,6 +225,7 @@ export const it: Words = {
   approval_critical_key: "Questo amplia ciò che il taf può fare, quindi serve la tua impronta. Non è stato approvato nulla; approva di nuovo con la tua impronta.",
   approval_drive_key: "Per lasciare che Coach usi l'app serve la tua impronta. Non è partito nulla; approva di nuovo con la tua impronta.",
   remove_signed: "Rimuovilo dal tuo dispositivo: rimuovere un taf chiede ogni volta il blocco schermo. Non è stato rimosso nulla.",
+  version_signed: "Installala dal tuo dispositivo: questa versione chiede il blocco schermo. Non è stato installato nulla.",
   approval_window_closed: "Il tempo per l'approvazione è scaduto. Non è stato approvato nulla; approva di nuovo con la tua impronta.",
   approval_sign_missing: "Questo non è stato firmato su questo dispositivo, quindi non è stato fatto nulla. Riprova qui.",
   approval_sign_both: "Questo è arrivato firmato due volte, con una passkey e una chiave del dispositivo, quindi non è stato fatto nulla. Riprova qui.",

@@ -1341,7 +1341,7 @@ struct RevealingBubble: View {
         ChatBubble(message: message, taf: nil, visible: visible, fullWidth: true)
             .task(id: message.id) {
                 guard reveal else { return }
-                let total = MarkdownText(message.text).length
+                let total = MarkdownText(message.text, answer: true).length
                 // About 400 characters a second, at most two seconds for a long answer.
                 let step = max(8, total / 120)
                 var shown = 0

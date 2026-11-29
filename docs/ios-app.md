@@ -857,6 +857,30 @@ whose check couldn't be moved after its switch (`check_not_moved`) shows tafs cl
 **Move the check** button, which sends the same read back to the live version (`moveCheck`). As on Android (tafs#2358).
 Tests: `CheckMoveTests`.
 
+## Held replies and writers it couldn't help
+
+A taf's doors can hold something for the owner before anything goes to someone outside (docs/doors.md, "Answering
+someone outside"). Both show on the taf's Activity (`TafKnocksPanel`) and in its Doors tab, before the knocks, only to
+someone who manages the taf, and every word is tafs cloud's: an item without its words isn't drawn.
+
+- **A reply held for the owner** (`replies[]`, `HeldReplyCard`): tafs cloud's line, the subject, the exact text that
+  would go (selectable), and **Send** and **Don't send**. Send first checks that the phone's own SHA-256 of the text
+  drawn equals tafs cloud's `text_sha256`; if not, nothing is asked and the doors are read again. Then the approval key,
+  behind Face ID or Touch ID with tafs cloud's `prompt` ("Send this reply to Ben"), signs `{action: "send", text_sha256}`
+  over `POST …/doors/replies/{run}`, so only that text goes. A reply that changed since (409 `reply_changed`) is read
+  again and says why, in tafs cloud's words. Closing Face ID sends nothing. Don't send signs nothing.
+- **A writer the taf couldn't answer** (`unanswered[]`, `UnansweredCard`): tafs cloud's line and the subject, no text.
+  **Connect an app** only when tafs cloud sends it (`no_app`) and only to someone who manages the account's Cards; it
+  opens Connect apps. **Add to the setup** only when tafs cloud sends it with `setup_text` (`needs_setup`): Coach on the
+  taf with those words in the box, nothing sent on the tap. **Answer them yourself** opens a field; **Send** (the app's
+  own word: tafs cloud sends none for it yet), behind Face ID with tafs cloud's prompt, signs `{action: "send", text,
+  text_sha256}`: the text exactly as typed and the phone's own hash of it. Send stays off while the field is blank, and
+  a refusal keeps the writer and says why. **Ignore** signs nothing.
+- **Needs you** lists a taf with a held reply in its newest reply's line (Home's `doors[].reply_line`), opening it on
+  Activity, beside its knocks.
+
+`DoorsModel.send`, `discard`, `answer`, `ignore`. As on Android. Tests: `HeldReplyTests`.
+
 ## Remove access says what stops
 
 A connection the taf uses carries `removal: {words}` in the taf's setup (docs/api.md, "The taf's setup"): what the plain

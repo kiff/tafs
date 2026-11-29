@@ -225,6 +225,7 @@ export const de: Words = {
   approval_critical_key: "Das erweitert, was der taf darf, also braucht es deinen Fingerabdruck. Es wurde nichts genehmigt; genehmige es erneut mit deinem Fingerabdruck.",
   approval_drive_key: "Damit Coach die App bedienen darf, braucht es deinen Fingerabdruck. Nichts wurde gestartet; genehmige es erneut mit deinem Fingerabdruck.",
   remove_signed: "Entferne ihn auf deinem Gerät: Das Entfernen eines taf fragt jedes Mal nach deiner Displaysperre. Nichts wurde entfernt.",
+  version_signed: "Installiere sie auf deinem Gerät: Diese Version fragt nach deiner Displaysperre. Nichts wurde installiert.",
   approval_window_closed: "Das Zeitfenster für die Genehmigung ist abgelaufen. Es wurde nichts genehmigt; genehmige es erneut mit deinem Fingerabdruck.",
   approval_sign_missing: "Das wurde nicht auf diesem Gerät signiert, daher ist nichts passiert. Versuche es hier noch einmal.",
   approval_sign_both: "Das kam zweimal signiert an, mit einem Passkey und einem Geräteschlüssel, daher ist nichts passiert. Versuche es hier noch einmal.",

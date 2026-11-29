@@ -145,9 +145,9 @@ final class TafsCloud {
         return (data, tag)
     }
 
-    static let defaultURL = URL(string: "https://cloud.tafs.kiff.dev")!
+    nonisolated static let defaultURL = URL(string: "https://cloud.tafs.kiff.dev")!
     /// Straight to the function, in eu-west-1: a run streams for minutes, longer than a CDN waits between bytes.
-    static let defaultStreamURL = URL(string: "https://ghjfunc5ppretjo22bl5izlnya0zrocm.lambda-url.eu-west-1.on.aws")!
+    nonisolated static let defaultStreamURL = URL(string: "https://ghjfunc5ppretjo22bl5izlnya0zrocm.lambda-url.eu-west-1.on.aws")!
 
     init(baseURL: URL = TafsCloud.defaultURL, streamURL: URL? = nil, token: String? = nil, session: URLSession = .shared) {
         self.baseURL = baseURL

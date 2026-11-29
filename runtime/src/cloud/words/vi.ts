@@ -219,6 +219,7 @@ export const vi: Words = {
   approval_critical_key: "Việc này mở rộng những gì taf được phép làm, nên cần vân tay của bạn. Chưa có gì được phê duyệt; hãy phê duyệt lại bằng vân tay.",
   approval_drive_key: "Cho phép Coach điều khiển ứng dụng cần vân tay của bạn. Chưa có gì bắt đầu; hãy phê duyệt lại bằng vân tay.",
   remove_signed: "Hãy gỡ nó khỏi thiết bị của bạn: gỡ một taf luôn cần khóa màn hình của bạn. Chưa có gì bị gỡ.",
+  version_signed: "Hãy cài đặt từ thiết bị của bạn: phiên bản này cần khóa màn hình của bạn. Chưa có gì được cài đặt.",
   approval_window_closed: "Thời gian phê duyệt của bạn đã hết. Chưa có gì được phê duyệt; hãy phê duyệt lại bằng vân tay.",
   approval_sign_missing: "Mục này không được ký trên thiết bị này, nên chưa có gì được thực hiện. Hãy thử lại tại đây.",
   approval_sign_both: "Mục này được ký hai lần, bằng khóa truy cập và khóa thiết bị, nên chưa có gì được thực hiện. Hãy thử lại tại đây.",
