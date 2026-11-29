@@ -53,11 +53,14 @@
         "bought_for": "Sold by tv-shop-a.example, bought for you by tafs",
         "card": "Card: Home",
         "statement": "On your statement: TVSHOPA*EXAMPLE",
+        "delivery": "Example SAS, 12 Example Street, 69003 Lyon, France",
+        "price_rule": "The total can't go up.",
+        "reason": "Your Card asks you each time.",
         "buys_now": "It buys now. If the shop doesn't take it within 15 minutes, nothing is bought.",
         "nothing_until": "Nothing is bought until you approve.",
         "prompt": "Touch to approve this payment"
       },
-      "words_sha256": "46795ddbc63e73dfc3ff22d024c6b1215eb739426e945e325cc25c492b027bda",
+      "words_sha256": "3e57474b5267b6d642e4b9b81fc0d4ab5cbcc3d112acdf8ae3de1d36594218c3",
       "approve_on": [
         "phone_biometric",
         "security_key"
@@ -115,11 +118,14 @@
         "bought_for": "Sold by tv-shop-a.example, bought for you by tafs",
         "card": "Card: Home",
         "statement": "On your statement: TVSHOPA*EXAMPLE",
+        "delivery": "Example SAS, 12 Example Street, 69003 Lyon, France",
+        "price_rule": "The total can't go up.",
+        "reason": "Your Card asks you each time.",
         "buys_now": "It buys now. If the shop doesn't take it within 15 minutes, nothing is bought.",
         "nothing_until": "Nothing is bought until you approve.",
         "prompt": "Touch to approve this payment"
       },
-      "words_sha256": "46795ddbc63e73dfc3ff22d024c6b1215eb739426e945e325cc25c492b027bda",
+      "words_sha256": "3e57474b5267b6d642e4b9b81fc0d4ab5cbcc3d112acdf8ae3de1d36594218c3",
       "approve_on": [
         "phone_biometric"
       ]
@@ -183,11 +189,14 @@
           "seller": "Sold by Example Ltd, 5 Example Road, London EC1A 1AA, United Kingdom · help@shop-uk.example",
           "bought_for": "Sold by shop-uk.example, bought for you by tafs",
           "card": "Card: Home",
+          "delivery": "Example SAS, 12 Example Street, 69003 Lyon, France",
+          "price_rule": "The total can't go up.",
+          "reason": "Your Card asks you each time.",
           "buys_now": "It buys now. If the shop doesn't take it within 15 minutes, nothing is bought.",
           "nothing_until": "Nothing is bought until you approve.",
           "prompt": "Touch to approve this payment"
         },
-        "words_sha256": "bf118eed000e99a8f7b251bfc6043a77b9b764eb33655d265afb552e859d8ac8",
+        "words_sha256": "6b264945ea4cc83763f1674a44d6a317f1b8a4edd0019bcbb0fbb11183286493",
         "approve_on": [
           "phone_biometric",
           "security_key"

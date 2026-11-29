@@ -253,6 +253,16 @@ describe("the commerce v1 fixtures", () => {
     expect(checkout.approval.words_sha256).toBe(sha256(checkout.approval.words));
     expect(checkout.seller).toEqual(priced.seller);
     expect(checkout.approval.approve_on).toEqual(["phone_biometric", "security_key"]);
+    // The words are KIFF's approval words for the case: every key purchase.json's have, delivery included, plus only the declared additions.
+    const purchase = JSON.parse(readFileSync(new URL("purchase.json", root), "utf8"));
+    const kiffKeys = Object.keys(purchase.approval.value.words);
+    const added: string[] = objects.checkout.words.added;
+    for (const ck of [checkout, F("approval.json").phone_only, F("approval.json").other_currency.checkout]) {
+      const keys = Object.keys(ck.approval.words);
+      expect(keys, ck.id).toEqual(expect.arrayContaining(kiffKeys));
+      for (const k of keys) expect([...kiffKeys, ...added], `${ck.id}.${k}`).toContain(k);
+      expect(ck.approval.words.delivery, ck.id).toBeTruthy();
+    }
     // The approval names the statement descriptor the order will carry.
     expect(checkout.approval.words.statement).toContain(F("orders.json").orders.find((o: any) => o.state === "done").statement_name);
     // A policy can narrow who may sign; a device that can't sign shows the shared "Approve on your phone" instead of the prompt.

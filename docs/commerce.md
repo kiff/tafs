@@ -39,6 +39,9 @@ The approve call carries the device's signed answer for the case digest; tafs cl
   read of the shop's checkout arrives, it's an estimate with no hash, no maximum and no Approve. Then `hash` is the
   KIFF case digest and `max_hold_minor` the case's `price.max`; it expires within 15 minutes. The words name what was
   checked ("Total checked on …"), never a shop signature.
+- **The approval words** are KIFF's for the case (`purchase.json` `approval.words`), every key, `delivery` included;
+  the contract adds `seller`, `returns`, `bought_for`, `card`, `statement` and `card_total`, asked of KIFF
+  ([needs-from-kiff.md](needs-from-kiff.md), item 15) and optional until KIFF sends them.
 - **A checkout** carries KIFF's approval words and their SHA-256 (RFC 8785), bound to the priced cart's digest and total,
   its `tenant` and `hold` (`exception_id`, `hold_version`), and `approve_on` (`phone_biometric`, `security_key`). Its
   `id` is the KIFF case id. The device signs KIFF's purchase answer (`contracts/purchase.json` `answer`: kiff.answer.v1's

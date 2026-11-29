@@ -229,6 +229,18 @@
         "card_currency": "string",
         "price_rule_up_to_minor": "integer",
         "conversion": "conversion|null"
+      },
+      "words": {
+        "about": "`approval.words` are KIFF's approval words for the case, purchase.json's `approval.words`: every key it has, `delivery` included (KIFF signs the delivery address with the case, and an app never approves words drawn without it). This contract adds the keys in `added`, for the seller identity, returns and statement lines the law asks before approval; they are asked of KIFF for purchase.json (docs/needs-from-kiff.md, item 15) so both contracts carry one shape, and a decoder treats them as optional until then.",
+        "from": "purchase.json#approval.words",
+        "added": [
+          "seller",
+          "returns",
+          "bought_for",
+          "card",
+          "statement",
+          "card_total"
+        ]
       }
     },
     "order": {

@@ -200,3 +200,17 @@ sends, and refuses to sign on a difference; the signature itself doesn't carry i
   `purchase.json` when it lands.
 - **tafs's part:** none until KIFF verifies it. The apps keep the words check before signing; the commerce contract
   signs exactly KIFF's answer, with no format of its own.
+
+## 15. KIFF's approval words carry the seller, returns and statement lines — open
+
+A commerce checkout draws KIFF's approval words for the purchase case (`contracts/purchase.json` `approval.words`),
+delivery address included. The commerce contract (docs/commerce.md) adds lines the law asks before approval that
+KIFF's words don't have yet: `seller` (legal name, address, contact), `returns` (the shop's returns policy),
+`bought_for` ("sold by <shop>, bought for you by tafs"), `card` (which Card), `statement` (the statement descriptor)
+and, once another currency is served, `card_total`.
+
+- **The need:** KIFF's approval words gain these keys, in `purchase.json` and in what KIFF serves for a held
+  purchase, so both contracts carry one shape.
+- **tafs's part:** the commerce contract lists them as `added`, and the apps treat them as optional until KIFF sends
+  them. Every key KIFF has today, `delivery` above all, is required.
+
