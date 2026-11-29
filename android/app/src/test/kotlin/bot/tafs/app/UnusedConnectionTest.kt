@@ -52,7 +52,8 @@ class UnusedConnectionTest {
 
   private suspend fun model(): AppModel {
     transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme","tenant_display_name":"Acme"}""")
-    transport.answer("GET /v1/home", 200, """{"tafs":[],"others":[],"removing":[]}""")
+    // The phone knows the taf as its KIFF agent ("qonto-1"); tafs cloud as its own id ("taf_1"), the one the check is asked with.
+    transport.answer("GET /v1/home", 200, """{"tafs":[{"id":"taf_1","name":"Unpaid Qonto invoices","kiff_agent":"qonto-1","color":1,"state":"idle","card":{"ids":["c1"],"active":true}}],"others":[],"removing":[]}""")
     transport.answer("GET /v1/me/card-exceptions", 200, """{"exceptions":[]}""")
     transport.answer("GET /v1/me/activity", 200, """{"calls":[]}""")
     transport.answer("GET /v1/me/access", 200, """{"agents":{}}""")
@@ -69,7 +70,7 @@ class UnusedConnectionTest {
   @Test fun inUseAtTheTapDisconnectsNothingAndSaysWhyInTafsCloudsWords() = runTest {
     val m = model()
     transport.answer(check, 409, """{"code":"in_use","words":"Version 2 of Unpaid Qonto invoices uses this connection now.","error":"in use"}""")
-    assertFalse(m.disconnectUnused("taf_1", "g_old"))
+    assertFalse(m.disconnectUnused("qonto-1", "g_old"))
     assertEquals(1, transport.requestsTo(check).size)
     // Nothing was ended at planque: no disconnect left the phone.
     assertTrue(transport.requests.none { it.method == "DELETE" || it.url.contains("/end") })
@@ -81,8 +82,24 @@ class UnusedConnectionTest {
     transport.answer(check, 200, """{"unused":true,"grant":"g_old"}""")
     // The check came first and said it's still unused: no refusal noted, and the usual Disconnect takes over (its own path, behind
     // the fingerprint and planque's signed end, is tested where it lives; with no grant loaded here, it ends nothing).
-    assertFalse(m.disconnectUnused("taf_1", "g_old"))
+    assertFalse(m.disconnectUnused("qonto-1", "g_old"))
     assertEquals(1, transport.requestsTo(check).size)
     assertNull(m.state.value.coachNotes["g_old"])
+  }
+
+  // 154 sent the phone's id for the taf (its KIFF agent), which tafs cloud answers 404 "no such taf": the check could never pass.
+  // It's asked with tafs cloud's own id, as the setup read is; and the phone's id is never sent.
+  @Test fun theCheckIsAskedWithTafsCloudsIdForTheTafNeverThePhones() = runTest {
+    val m = model()
+    transport.answer(check, 200, """{"unused":true,"grant":"g_old"}""")
+    m.disconnectUnused("qonto-1", "g_old")
+    assertEquals(1, transport.requestsTo(check).size)
+    assertTrue(transport.requestsTo("POST /v1/tafs/qonto-1/connections/g_old/disconnect-check").isEmpty())
+  }
+
+  @Test fun aTafTafsCloudDoesntListAsksNothing() = runTest {
+    val m = model()
+    assertFalse(m.disconnectUnused("unknown-agent", "g_old"))
+    assertTrue(transport.requests.none { it.url.contains("disconnect-check") })
   }
 }

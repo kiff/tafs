@@ -817,6 +817,7 @@ export const lv: Words = {
   trial_title: (n: number) => `Izmēģina versiju ${n}`,
   runs_title: "Tā izpildes",
   install_no_tool: (n: number) => `Versija ${n} nav instalēta: tās ieplānotā pārbaude lasa kaut ko, ko neviens šī taf savienojums pašlaik nesasniedz. Palūdz Coach nomainīt pārbaudi uz kaut ko, ko taf var lasīt, un tad instalē šo versiju.`,
+  install_check_changed: (n: number) => `Versija ${n} nav instalēta: tas, ko tās pārbaude lasītu, mainījās pēc tam, kad to redzējāt. Apskatiet versiju vēlreiz un tad instalējiet to.`,
   install_not_a_read: (n: number) => `Versija ${n} nav instalēta: tās ieplānotā pārbaude kaut ko mainītu, bet pārbaude drīkst tikai lasīt. Palūdz Coach nomainīt pārbaudi uz tādu, kas tikai lasa, un tad instalē šo versiju.`,
   coach_line_raw_result: "Pabeigts: lai redzētu atbildi, atver tā izpildi.",
   runs_more: "Rādīt visas izpildes",

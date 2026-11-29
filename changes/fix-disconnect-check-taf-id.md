@@ -1,0 +1,1 @@
+- **Disconnect on a connection no version uses asks tafs cloud with the right taf (Android).** Its check was sent with the phone's own id for the taf, which tafs cloud answers "no such taf", so it could never pass. It now uses tafs cloud's id, as the setup read does. See [the Android app](docs/android-app.md).

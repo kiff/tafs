@@ -6826,8 +6826,11 @@ class AppModel(
    */
   suspend fun disconnectUnused(tafId: String, grantId: String): Boolean {
     if (_state.value.mode != Mode.kiff) return false
+    // tafs cloud knows the taf by its own id, as the setup read sends it; the phone's id for it is KIFF's agent, which tafs cloud
+    // answers 404 "no such taf" (154 sent that, and the check could never pass). A taf tafs cloud doesn't list: nothing is asked.
+    val id = _state.value.taf(tafId)?.cloudId ?: return false
     try {
-      cloud.disconnectCheck(tafId, grantId, connectAppsProof())
+      cloud.disconnectCheck(id, grantId, connectAppsProof())
     } catch (e: CancellationException) {
       throw e
     } catch (e: CloudError) {

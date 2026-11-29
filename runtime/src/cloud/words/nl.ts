@@ -822,6 +822,7 @@ export const nl: Words = {
   trial_title: (n) => `Versie ${n} wordt uitgeprobeerd`,
   runs_title: "Zijn runs",
   install_no_tool: (n) => `Versie ${n} is niet geïnstalleerd: de geplande controle leest iets wat geen enkele koppeling van deze taf nu nog bereikt. Je kunt Coach vragen de controle te veranderen in iets wat de taf kan lezen, en dan die versie installeren.`,
+  install_check_changed: (n) => `Versie ${n} is niet geïnstalleerd: wat de controle zou lezen, is veranderd nadat je het zag. Bekijk de versie opnieuw en installeer hem dan.`,
   install_not_a_read: (n) => `Versie ${n} is niet geïnstalleerd: de geplande controle zou iets veranderen, en een controle mag alleen lezen. Je kunt Coach vragen de controle te veranderen in een die alleen leest, en dan die versie installeren.`,
   coach_line_raw_result: "Klaar: open zijn run om het antwoord te zien.",
   runs_more: "Alle runs tonen",
