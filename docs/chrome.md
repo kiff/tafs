@@ -852,8 +852,8 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
   `tabId: -1`), every request it starts from the grant's sites whose method isn't GET or HEAD**, so a handler can't hand
   the send to its worker. The run's fence already stops every page and frame off the grant's sites. The hosted browser
   intercepts the same in its own session.
-  - **How the extension knows:** `webRequest`, observing only (no warning at install; `declarativeNetRequestFeedback` is
-    ignored for a store install). A listener on `onErrorOccurred` is added when the act starts and removed when its read
+  - **How the extension knows:** `webRequest`, observing only (no warning at install; `declarativeNetRequestFeedback`
+    warns "Read your browsing history", and Chrome's documentation says it's meant for unpacked extensions). A listener on `onErrorOccurred` is added when the act starts and removed when its read
     is taken, filtered to the run's tab (and `-1`), with no `extraInfoSpec`: it reads a blocked request's method, host
     and error, and keeps only whether one was refused. Nothing of it is stored, logged or sent. Without that signal, a
     view act is refused before it runs (`browser_unavailable`); it never answers as if it had succeeded.
