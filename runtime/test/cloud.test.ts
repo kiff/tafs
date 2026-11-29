@@ -5191,7 +5191,17 @@ describe("trying a version (kiff/tafs#173)", () => {
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana", body: { check: shown } })).body).toEqual({ live: 2 });
     expect(switches()).toBe(switched);
     // Someone who doesn't manage the taf can't move it.
-    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "viewer", body: { check: shown } })).status).toBeGreaterThanOrEqual(400);
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "viewer", body: { check: shown } })).status).toBe(403);
+    // A live version on its own dial whose check reads the removed read: Move the check moves it on the dial, and the dial
+    // is applied again, so the schedule reads it too.
+    const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, knobs: { "2": { wakes: [{ kind: "schedule", form: "weekdays", at: "08:00" }], busy: "skip", results: [], check: old } } });
+    await write("t_acme", { ...(await w.agents.api.getSchedule("t_acme", RAE))!, check: old } as never);
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana", body: { check: shown } })).body)
+      .toEqual({ live: 2, check_moved: { ...shown, words: "Check: List client invoices" } });
+    expect(w.tafs.held.get(`t_acme#${RAE}`)!.knobs!["2"]!.check).toEqual({ ...old, tool: "list_client_invoices_bbb2" });
+    expect(await checkOf(w)).toBe("list_client_invoices_bbb2");
+    expect(switches()).toBe(switched);
     // A switch that fails: not live, and the schedule still reads the old read (nothing written before the switch).
     const f = await setUp();
     f.agents.api.switchVersion = (async () => { throw new AgentsError(503, "down"); }) as typeof f.agents.api.switchVersion;
