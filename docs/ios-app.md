@@ -1706,3 +1706,18 @@ which Chrome holds it, `chrome_sites_carried`). The Chrome's `paired_with` (the 
 it only when `ChromePairing.pairingVouches` holds with this phone's own approval key: the body names the same key; it names the connection with exactly the connection's sites; the
 signature holds, alone (`tafs-chrome/pair/v1`) or beside KIFF's request (`kiff.requests.v1`, never paired with itself); and, once planque lists the Chrome's key (`key_sha256`),
 the body was made for it. Until it does, that last check is skipped, as on Android. Anything else ends with the old Chrome, as before.
+
+## A version that installs on a tap
+
+Installing a version with no Card to confirm used to ask Face ID every time, for a version that only changed words too. The phone signed `tafs.version.v1` locally, and nothing ever checked it. Now it follows the switch's `change` (docs/api.md):
+
+- **`confirm: tap` on a kind that widens nothing** (`words`, or `narrow`) shows what the version changes before anything goes live: `version.tap_words` (or `version.tap_narrow`) and the version's own note, under "Install version N?", with **Install** and **Cancel** (`AppModel.TapInstall`, an alert at the app's root). There's no Face ID. Install sends `…/live` unsigned, and tafs cloud works the tap out again there, refusing the install if it no longer holds. Cancel drops the switch, as backing out of Face ID did.
+- **Anything else** asks Face ID or Touch ID once: a `tap` on `widen`, a kind the phone doesn't know, `fingerprint`, or no `change` at all, as an older tafs cloud sends. The approval key then signs the POST that makes it live (`kiff.request.v1` over the method, the path and exactly the body that goes out, `TafsCloud.liveRequest`), sent as `KIFF-Device-Signature`, as a removal is. tafs cloud asks KIFF whether this phone signed it.
+- **A version with a Card draft** is unchanged: the owner reads the Card, and Face ID confirms it in KIFF.
+- **`change` is read leniently:** a kind or confirm missing or of another type reads as `widen` and `fingerprint`, so an answer the phone can't read never installs on a tap.
+- **Tests** (`VersionsTests`):
+  - a words-only version installs on a tap, with nothing signed and the message shown;
+  - Cancel drops the switch;
+  - every other `change` signs the POST;
+  - the lenient read;
+  - the signed request's path and body are what goes out.

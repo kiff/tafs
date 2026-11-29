@@ -300,6 +300,16 @@ struct RootView: View {
         } message: {
             Text(Words.Settings.TimeZoneOffer.textDevice(device: ThisDevice.kind, zone: model.kiffAccount?.timeZone ?? "UTC"))
         }
+        // A version a plain tap installs: what it changes, then Install or Cancel, with no Face ID (AppModel.TapInstall).
+        .alert(Words.Version.installTitle(version: "\(model.tapInstall?.n ?? 0)"), isPresented: Binding(
+            get: { model.tapInstall != nil },
+            set: { if !$0 { model.answerTapInstall(false) } }
+        )) {
+            Button(Words.Version.install) { model.answerTapInstall(true) }
+            Button(Words.Common.cancel, role: .cancel) { model.answerTapInstall(false) }
+        } message: {
+            Text(model.tapInstall?.message ?? "")
+        }
         .alert(Words.Common.notDone, isPresented: Binding(
             get: { model.lastError != nil },
             set: { if !$0 { model.lastError = nil } }
