@@ -93,6 +93,37 @@ data class CheckMoved(val tool: String, val grant: String, val words: String) {
   }
 }
 
+/**
+ * A version live whose check couldn't be moved after its switch (tafs cloud's `check_not_moved`): its words, and the button
+ * that sends the same read back to the live version (its label, and the read). The app decides none of it.
+ */
+data class CheckNotMoved(val words: String, val label: String, val tool: String, val grant: String) {
+  companion object {
+    /** `{words, retry: {label, check: {tool, grant}}}`, each a non-blank string, or none. */
+    fun of(sent: JsonElement?): CheckNotMoved? = (sent as? JsonObject)?.let { o ->
+      fun part(obj: JsonObject?, key: String) = (obj?.get(key) as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
+      val retry = o["retry"] as? JsonObject
+      val check = retry?.get("check") as? JsonObject
+      val words = part(o, "words")
+      val label = part(retry, "label")
+      val tool = part(check, "tool")
+      val grant = part(check, "grant")
+      if (words != null && label != null && tool != null && grant != null) CheckNotMoved(words, label, tool, grant) else null
+    }
+  }
+}
+
+/** What going live answered about the version's check: moved (`check_moved`), or not moved after the switch (`check_not_moved`). Neither when nothing had to move. */
+data class LiveAnswer(val moved: CheckMoved? = null, val notMoved: CheckNotMoved? = null)
+
+@Serializable
+internal data class LiveResponse(
+  @SerialName("check_moved") val checkMovedSent: JsonElement? = null,
+  @SerialName("check_not_moved") val checkNotMovedSent: JsonElement? = null,
+) {
+  val answer: LiveAnswer get() = LiveAnswer(CheckMoved.of(checkMovedSent), CheckNotMoved.of(checkNotMovedSent))
+}
+
 @Serializable
 data class CancelledResponse(
   val cancelled: Boolean = false,
@@ -136,7 +167,13 @@ data class TrialDraftResponse(val draft: String, @SerialName("check_moved") val 
 }
 
 @Serializable
-internal data class TrialInstalled(val ended: TrialSummary)
+internal data class TrialInstalled(val ended: TrialSummary, @SerialName("check_not_moved") val checkNotMovedSent: JsonElement? = null) {
+  /** The version live, its check not moved after the switch: tafs cloud's words and Move the check. */
+  val checkNotMoved: CheckNotMoved? get() = CheckNotMoved.of(checkNotMovedSent)
+}
+
+/** A trial installed: how it ended, and the check that couldn't be moved as its version went live, if any. */
+data class InstalledTrial(val ended: TrialSummary, val checkNotMoved: CheckNotMoved? = null)
 
 /** The session and run one message to a trial started. */
 @Serializable
