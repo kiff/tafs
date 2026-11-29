@@ -213,7 +213,7 @@ export const de: Words = {
   setup_connection_unused_confirm_title: (app) => `${app} trennen?`,
   setup_connection_unused_confirm_body: (taf) => `Keine Version von ${taf} nutzt sie. Du kannst sie später wieder verbinden.`,
   setup_connection_removal_live: (taf, n) => (n !== undefined ? `Version ${n} von ${taf}, die installierte, nutzt sie: ${taf} funktioniert nicht mehr, bis du sie wieder verbindest.` : `${taf} nutzt sie: ${taf} funktioniert nicht mehr, bis du sie wieder verbindest.`),
-  setup_connection_removal_waiting: (taf) => `Eine Card für ${taf}, die auf deine Bestätigung wartet, nutzt sie: Ohne sie kann diese Card nicht bestätigt werden.`,
+  setup_connection_removal_waiting: (taf) => `Eine Card für ${taf}, die auf deine Genehmigung wartet, nutzt sie: Ohne sie kann diese Card nicht genehmigt werden.`,
   setup_connection_in_use: "Sie wird jetzt genutzt und wurde daher nicht getrennt. Öffne das Setup des tafs erneut.",
   setup_connections_unproved: "Verbinde dieses Gerät, um seine verbundenen Apps zu lesen",
   each_item_calls: (n, form, window, item) => `${n} ${form === "one" ? "Aufruf" : "Aufrufe"} ${window} je ${item}`,

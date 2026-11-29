@@ -207,7 +207,7 @@ export const id: Words = {
   setup_connection_unused_confirm_title: (app) => `Putuskan ${app}?`,
   setup_connection_unused_confirm_body: (taf) => `Tidak ada versi ${taf} yang memakainya. Anda bisa menghubungkannya lagi nanti.`,
   setup_connection_removal_live: (taf, n) => (n !== undefined ? `Versi ${n} dari ${taf}, yang terpasang, memakainya: ${taf} berhenti bekerja sampai Anda menghubungkannya lagi.` : `${taf} memakainya: ${taf} berhenti bekerja sampai Anda menghubungkannya lagi.`),
-  setup_connection_removal_waiting: (taf) => `Sebuah Card untuk ${taf} yang menunggu konfirmasi Anda memakainya: tanpanya, Card itu tidak bisa dikonfirmasi.`,
+  setup_connection_removal_waiting: (taf) => `Sebuah Card untuk ${taf} yang menunggu persetujuan Anda memakainya: tanpanya, Card itu tidak bisa disetujui.`,
   setup_connection_in_use: "Koneksi ini sedang dipakai, jadi tidak diputus. Buka lagi pengaturan taf.",
   setup_connections_unproved: "Hubungkan perangkat ini untuk membaca aplikasi terhubungnya",
   each_item_calls: (n: number, _form: Intl.LDMLPluralRule, window: string, item: string) => `${n} panggilan ${window} untuk setiap: ${item}`,

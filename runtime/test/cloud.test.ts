@@ -1430,12 +1430,12 @@ describe("tafs cloud", () => {
     };
     const rows = await setup();
     // The live version's Card and the waiting Card both name list_live: both are said, the live version first.
-    expect(rows.get("g_live")).toBe("Version 2 of Rae, the installed one, uses it: Rae stops working until you connect it again. A Card for Rae waiting for your confirmation uses it: without it, that Card can't be confirmed.");
-    expect(rows.get("g_wait")).toBe("A Card for Rae waiting for your confirmation uses it: without it, that Card can't be confirmed.");
+    expect(rows.get("g_live")).toBe("Version 2 of Rae, the installed one, uses it: Rae stops working until you connect it again. A Card for Rae waiting for your approval uses it: without it, that Card can't be approved.");
+    expect(rows.get("g_wait")).toBe("A Card for Rae waiting for your approval uses it: without it, that Card can't be approved.");
     // An inactive Card, another agent's waiting draft, a pending connection and another agent's: no line.
     for (const id of ["g_gone", "g_idle", "g_pending", "g_max"]) expect(rows.get(id), id).toBeUndefined();
     // In the reader's language.
-    expect((await setup("ana", "fr")).get("g_wait")).toBe("Une Card pour Rae en attente de votre confirmation l'utilise : sans elle, cette Card ne pourra pas être confirmée.");
+    expect((await setup("ana", "fr")).get("g_wait")).toBe("Une Card pour Rae en attente de votre approbation l'utilise : sans elle, cette Card ne pourra pas être approuvée.");
     // Someone who doesn't manage Cards: the live version is said, waiting drafts aren't read.
     const viewer = await setup("viewer");
     expect(viewer.get("g_live")).toBe("Version 2 of Rae, the installed one, uses it: Rae stops working until you connect it again.");
@@ -1448,7 +1448,7 @@ describe("tafs cloud", () => {
     w.account.waitingDraftsStatus = undefined;
     // A taf before any version: it says the taf stops, with no number.
     w.agents.versions.set(`t_acme|${RAE}`, []);
-    expect((await setup()).get("g_live")).toMatch(/^Rae uses it: it stops working until you connect it again\. A Card/);
+    expect((await setup()).get("g_live")).toMatch(/^Rae uses it: Rae stops working until you connect it again\. A Card/);
   });
 
   // A re-point leaves its old connection unused once the new draft is the version's: offered then, and not before.

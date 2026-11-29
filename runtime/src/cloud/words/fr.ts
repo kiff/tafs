@@ -213,7 +213,7 @@ export const fr: Words = {
   setup_connection_unused_confirm_title: (app) => `Déconnecter ${app} ?`,
   setup_connection_unused_confirm_body: (taf) => `Aucune version de ${taf} ne l'utilise. Vous pourrez la reconnecter plus tard.`,
   setup_connection_removal_live: (taf, n) => (n !== undefined ? `La version ${n} de ${taf}, celle installée, l'utilise : ${taf} ne fonctionnera plus tant que vous ne la reconnecterez pas.` : `${taf} l'utilise : ${taf} ne fonctionnera plus tant que vous ne la reconnecterez pas.`),
-  setup_connection_removal_waiting: (taf) => `Une Card pour ${taf} en attente de votre confirmation l'utilise : sans elle, cette Card ne pourra pas être confirmée.`,
+  setup_connection_removal_waiting: (taf) => `Une Card pour ${taf} en attente de votre approbation l'utilise : sans elle, cette Card ne pourra pas être approuvée.`,
   setup_connection_in_use: "Elle est utilisée maintenant, elle n'a donc pas été déconnectée. Rouvrez la configuration du taf.",
   setup_connections_unproved: "Connectez cet appareil pour lire ses apps connectées",
   each_item_calls: (n, form, window, item) => `${n} ${form === "one" ? "appel" : "appels"} ${window} pour chaque ${item}`,

@@ -214,7 +214,7 @@ export const ja: Words = {
   setup_connection_unused_confirm_title: (app) => `${app} の接続を解除しますか？`,
   setup_connection_unused_confirm_body: (taf) => `${taf} のどのバージョンも使っていません。あとでまた接続できます。`,
   setup_connection_removal_live: (taf, n) => (n !== undefined ? `インストール中の ${taf} のバージョン ${n} が使っています。接続し直すまで ${taf} は動きません。` : `${taf} が使っています。接続し直すまで動きません。`),
-  setup_connection_removal_waiting: (taf) => `確認待ちの ${taf} の Card が使っています。この接続がないと、その Card は確認できません。`,
+  setup_connection_removal_waiting: (taf) => `承認待ちの ${taf} の Card が使っています。この接続がないと、その Card は承認できません。`,
   setup_connection_in_use: "今使われているため、接続は解除されていません。taf の設定をもう一度開いてください。",
   setup_connections_unproved: "接続済みのアプリを読み込むには、このデバイスを接続してください",
   each_item_calls: (n: number, _form: Intl.LDMLPluralRule, window: string, item: string) => `${item}ごとに${window}${n}回の呼び出し`,

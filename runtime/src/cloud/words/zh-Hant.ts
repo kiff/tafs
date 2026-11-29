@@ -207,7 +207,7 @@ export const zhHant: Words = {
   setup_connection_unused_confirm_title: (app) => `要中斷 ${app} 的連線嗎？`,
   setup_connection_unused_confirm_body: (taf) => `${taf} 沒有任何版本使用它，之後可以再連線。`,
   setup_connection_removal_live: (taf, n) => (n !== undefined ? `${taf} 已安裝的版本 ${n} 正在使用它：重新連線前，${taf} 會停止運作。` : `${taf} 正在使用它：重新連線前，它會停止運作。`),
-  setup_connection_removal_waiting: (taf) => `${taf} 有一張等待你確認的 Card 使用它：少了它，那張 Card 就無法確認。`,
+  setup_connection_removal_waiting: (taf) => `${taf} 有一張等待您核准的 Card 使用它：少了它，那張 Card 就無法核准。`,
   setup_connection_in_use: "它目前正在使用，所以沒有中斷連線。請重新開啟 taf 的設定。",
   setup_connections_unproved: "連接此裝置以讀取它已連接的應用程式",
   each_item_calls: (n: number, _form: Intl.LDMLPluralRule, window: string, item: string) => `每個 ${window} ${n} 次呼叫：${item}`,
