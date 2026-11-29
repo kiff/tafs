@@ -435,7 +435,7 @@ class VersionsTest {
 
   // MARK: A check that moves onto a new connection as the version goes live
 
-  private val moved = """{"tool":"list_client_invoices_0nc8","grant":"grt_nya7x","words":"Check: List client invoices"}"""
+  private val moved = """{"tool":"list_client_invoices_ccc3","grant":"grt_ddd4x","words":"Check: List client invoices"}"""
   private fun switchingMoved(checkMoved: String) =
     """{"switching":{"n":2,"draft":"dr_1","at":"2026-10-28T09:00:00Z"},"check_moved":$checkMoved}"""
   private fun liveBody() = KiffClient.json.parseToJsonElement(String(sent(live2).single().body!!)).jsonObject
@@ -456,8 +456,8 @@ class VersionsTest {
     assertNull("another version's install carries nothing", m.state.value.movedCheck("refunds-1", 3))
     assertTrue(m.useVersion(v2, "refunds-1", shownDraft = "v3"))
     val check = liveBody().getValue("check").jsonObject
-    assertEquals("list_client_invoices_0nc8", check.getValue("tool").jsonPrimitive.content)
-    assertEquals("grt_nya7x", check.getValue("grant").jsonPrimitive.content)
+    assertEquals("list_client_invoices_ccc3", check.getValue("tool").jsonPrimitive.content)
+    assertEquals("grt_ddd4x", check.getValue("grant").jsonPrimitive.content)
     assertEquals("the words stay the screen's, never sent", setOf("tool", "grant"), check.keys)
     assertNull(m.state.value.movedCheck("refunds-1", 2))
   }
@@ -475,7 +475,7 @@ class VersionsTest {
   }
 
   @Test fun aMovedCheckMissingAPartOrInAnotherShapeReadsAsNoneAndTheSwitchStillReads() = runTest {
-    for (odd in listOf("\"list_client_invoices_0nc8\"", """{"tool":"list_client_invoices_0nc8","words":"Check: List client invoices"}""", """{"tool":"","grant":"grt_1","words":"x"}""")) {
+    for (odd in listOf("\"list_client_invoices_ccc3\"", """{"tool":"list_client_invoices_ccc3","words":"Check: List client invoices"}""", """{"tool":"","grant":"grt_1","words":"x"}""")) {
       transport.reset()
       reads()
       transport.answer(switch2, 200, switchingMoved(odd))

@@ -8,7 +8,7 @@ import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
 import { AgentsError, type SessionEvent } from "../src/cloud/agents.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
-import { appRow, sweepBriefs, approvalWaits, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy } from "../src/cloud/handler.js";
+import { START_TARGET, appRow, sweepBriefs, approvalWaits, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy } from "../src/cloud/handler.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, keys as coachKeys, REPLACES_LINE, TOOLS } from "../src/cloud/coach.js";
@@ -3906,6 +3906,42 @@ describe("improving a taf (kiff/tafs#107)", () => {
     expect((await state()).trying).toBeUndefined();
   });
 
+  // 29 Nov: asked to keep version 5's instructions and change only its summary, Coach saw only the live version 3's,
+  // rewrote the job's own instructions from scratch and let version 3's notes come back. The newest version, when it
+  // isn't live, is shown with its own job instructions and owner's instructions, to build on.
+  it("shows Coach each version made since the live one with its own instructions, to build on the one the owner names", async () => {
+    const w = withSetup();
+    const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, job: "custom", work: { kickoff: "Find things.", instructions: "Four sites only." }, ownerNotes: "Takes screenshots.",
+      howBy: { "3": "Four sites only.", "4": "Six sites.", "5": "Six sites, never type or click, Otto's own search address.", "6": "Six sites, search allowed." } });
+    const made = (n: number, note: string) => ({ n, note, by: "setup", by_kind: "agent" as const, created: `2026-10-2${n}T09:00:00Z`, digest: `d${n}`, live: false });
+    w.agents.versions.set(`t_acme|${RAE}`, [
+      { n: 2, note: "Older", by: "setup", by_kind: "agent", created: "2026-10-17T09:00:00Z", digest: "d2", live: false },
+      { n: 3, note: "Started", by: "setup", by_kind: "agent", created: "2026-10-18T09:00:00Z", digest: "d3", live: true },
+      made(4, "Six sites"), made(5, "Six sites; no screenshots"), made(6, "Summary only"),
+    ]);
+    const base = w.tafs.held.get(`t_acme#${RAE}`)!;
+    for (const [n, notes] of [[2, "Two."], [4, "Opens pages on six sites; takes screenshots."], [5, "Opens pages and reads them on six sites."], [6, "Takes screenshots."]] as const) {
+      w.agents.versionDefs.set(`t_acme|${RAE}|${n}`, definition(RAE, jobOf({ ...base, work: { ...base.work!, instructions: base.howBy![String(n)] ?? "x" } }), { ownerNotes: notes }));
+    }
+    const r = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "Build on version 5: change only its summary." } });
+    expect(r.status).toBe(200);
+    const text = (w.agents.events.get(r.body.session)?.[0]?.body as { text: string }).text;
+    expect(text).toContain("Versions made since the live one, not live, each with its own instructions as it was made. To build on one, take the version the owner names, send its how and notes changing only what they ask, and say in the note which version it builds on; if they name none, ask which:");
+    // Version 5, the one the owner names, beside version 6, the regression: each with its own texts, never only the newest.
+    expect(text).toContain("- version 5 (Six sites; no screenshots):\n  its job's own instructions (how): Six sites, never type or click, Otto's own search address.\n  its instructions from the owner (notes): Opens pages and reads them on six sites.");
+    expect(text).toContain("- version 6 (Summary only):\n  its job's own instructions (how): Six sites, search allowed.\n  its instructions from the owner (notes): Takes screenshots.");
+    expect(text).toContain("- version 4 (Six sites):");
+    // One made before the live one isn't a base.
+    expect(text).not.toContain("- version 2 (Older):");
+    // The live version's are still said as the live one's.
+    expect(text).toContain("Its instructions from the owner, as its live version has them: Takes screenshots.");
+    // Nothing more when none is newer than the live one.
+    w.agents.versions.set(`t_acme|${RAE}`, [{ n: 3, note: "Started", by: "setup", by_kind: "agent", created: "2026-10-18T09:00:00Z", digest: "d3", live: true }]);
+    const again = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "Anything." } });
+    expect((w.agents.events.get(again.body.session)?.[0]?.body as { text: string }).text).not.toContain("Versions made since the live one");
+  });
+
   it("opens a new Setup conversation on the taf: its job, Card and latest calls, then the owner's words", async () => {
     const w = withSetup();
     const r = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "It can't find the payments to refund." } });
@@ -3971,6 +4007,67 @@ describe("improving a taf (kiff/tafs#107)", () => {
     expect(heldCards([{ ...listed, subjects: ["rae", "bo"] }], "rae")).toEqual([]);
   });
 
+  // 29 Nov: an Improve with a 431-character message was refused by kiff/agents at 32,295 bytes: five app guides took
+  // nearly all of its 32,000. The start is built under START_TARGET: the guides give way first, whole and the least used
+  // first, then the taf's own context; the owner's words never.
+  it("builds an Improve under kiff/agents' bound: the guides give way first, never the owner's words", async () => {
+    const w = withSetup();
+    const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, job: "custom", work: { kickoff: "Find things.", instructions: `Six sites. ${"Open a page and read it. ".repeat(40)}` },
+      ownerNotes: `Opens and reads pages. ${"Never sign in or pay. ".repeat(20)}`, tools: ["browse_open_aaa1"] });
+    // Version 3 live, 4 to 6 made since (each shown whole to build on, tafs#2376's three), plus older ones.
+    w.agents.versions.set(`t_acme|${RAE}`, Array.from({ length: 6 }, (_, i) => ({ n: i + 1, note: `Version ${i + 1}: ${"a change ".repeat(15)}`, by: "setup", by_kind: "agent" as const,
+      created: `2026-10-1${i}T09:00:00Z`, digest: `d${i}`, live: i === 2 })));
+    const scout = w.tafs.held.get(`t_acme#${RAE}`)!;
+    const howOf = (n: number) => `Version ${n}'s job: six sites. ${"Open a page and read it; never type or click. ".repeat(40)}`;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...scout, howBy: { "4": howOf(4), "5": howOf(5), "6": howOf(6) } });
+    for (const n of [4, 5, 6]) w.agents.versionDefs.set(`t_acme|${RAE}|${n}`, definition(RAE, jobOf({ ...scout, work: { ...scout.work!, instructions: howOf(n) } }), { ownerNotes: `Version ${n}'s notes. ${"Opens and reads pages. ".repeat(30)}` }));
+    const apps = ["qonto", "gmail", "browser", "sheets", "stripe"];
+    const connections = apps.map((a) => ({ agent: "rae", vendor: a, kind: "provider", entry: `connector:composio:${a}`, status: "connected" }));
+    const guide = (a: string) => `# ${a}\n${`How ${a} works for a taf, step by step. `.repeat(220)}`.slice(0, 8900);
+    const started: string[] = [];
+    const deps = { ...depsOf(w), planqueBase: "https://planque.test", coach: memoryCoach(() => w.now), fetch: (async (url: string, init?: RequestInit) => {
+      if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
+      if (url.endsWith("/guide")) { const a = decodeURIComponent(url).match(/composio:([a-z]+)\/guide$/)![1]!; return new Response(JSON.stringify({ entry: `connector:composio:${a}`, app: a, checked: "2026-11-28", guide: guide(a) })); }
+      return new Response(JSON.stringify({ connections }), { status: 200 });
+    }) as Deps["fetch"] } as Deps;
+    const startRun = deps.agents.startRun.bind(deps.agents);
+    deps.agents.startRun = (async (...a: Parameters<typeof startRun>) => { started.push(a[2] as string); return startRun(...a); }) as typeof startRun;
+    const message = `Make version 7 of Shopping scout with two edits only. ${"Keep every site and start page as they are. ".repeat(12)}`.slice(0, 431);
+    expect(message.length).toBe(431);
+    const r = await handle({ rawPath: `/v1/tafs/${RAE}/improve`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana" }, body: JSON.stringify({ text: message }) }, deps);
+    expect(r.statusCode, r.body).toBe(200);
+    const sent = started.at(-1)!;
+    expect(Buffer.byteLength(sent, "utf8")).toBeLessThanOrEqual(START_TARGET);
+    // The owner's words, byte for byte, last.
+    expect(sent.endsWith(`The owner says: ${message}`)).toBe(true);
+    // The guides gave way, the least used last in the list first, and Coach is told how many.
+    expect(sent).toContain("--- qonto (checked 2026-11-28) ---");
+    expect(sent).not.toContain("--- stripe (checked 2026-11-28) ---");
+    expect(sent).toMatch(/\d more guides? (is|are) left out to fit: read an app's guide from planque's catalog before you offer or connect it\./);
+    // The taf's own context stays: its job's instructions, its owner's, its versions.
+    expect(sent).toContain("Its job's own instructions");
+    expect(sent).toContain("Its instructions from the owner, as its live version has them: Opens and reads pages.");
+    expect(sent).toContain("- version 3 (live):");
+    // The versions made since the live one: whole or not at all, never cut; whatever is kept, the whole start fits.
+    for (const n of [4, 5, 6]) {
+      if (sent.includes(`- version ${n} (Version ${n}:`)) expect(sent).toContain(howOf(n).trim());
+    }
+  });
+
+  // When nothing left to give way is enough (the taf's own instructions alone past the bound), the Improve is refused in
+  // words before kiff/agents is called, never its bare 400: whatever the trim did or didn't match, what's sent is checked.
+  it("refuses an Improve in words, before kiff/agents, when what would be sent is still past its bound", async () => {
+    const w = withSetup();
+    const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, job: "custom", work: { kickoff: "Find things.", instructions: "Read pages. ".repeat(3000) } });
+    const before = w.agents.runs.length;
+    const r = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "Change one line." } });
+    expect(r.status).toBe(413);
+    expect(r.body).toMatchObject({ code: "too_long" });
+    expect(w.agents.runs.length).toBe(before);
+  });
+
   it("shows the owner only their own words, in the thread and the chat's title", async () => {
     const w = withSetup();
     const r = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "It can't find the payments to refund." } });
@@ -3995,6 +4092,23 @@ describe("improving a taf (kiff/tafs#107)", () => {
     grants: [{ action: "create_refund_k3f9", title: "Refund a charge", resources: { parameter: "customer", values: Array.from({ length: n }, (_, i) => `cus_${id}_${String(i).padStart(6, "0")}`) } }] });
   const longCalls = (n: number) => Array.from({ length: n }, (_, i) => ({ actor_id: "rae", action_name: "create_refund_k3f9", title: "Refund a charge", outcome: "allowed",
     created_at: `2026-10-19T${String(i % 24).padStart(2, "0")}:00:00Z`, tool_outcome: { status: "failed", message: `Vendor said ${i}: ${"no such charge, ".repeat(120)}` } }));
+
+  // A version's texts are copied as how and notes: shown whole or left out, the oldest first, never cut.
+  it("fits the versions made since the live one: whole, the oldest left out first, never a cut one", () => {
+    const long = (n: number) => `Version ${n}'s job. ${"Find things on the six sites. ".repeat(60)}`;
+    const taf = { id: RAE, name: "Rae", job: "custom", kiffAgent: "rae", newer: [4, 5, 6].map((n) => ({ n, note: `note ${n}`, how: long(n), notes: `Notes ${n}.` })) };
+    const summaryOf = { tools: [], rules: [] };
+    const whole = improveContext(taf, summaryOf, [], "Build on 5.");
+    for (const n of [4, 5, 6]) expect(whole).toContain(long(n).trim());
+    const max = Buffer.byteLength(whole) - Buffer.byteLength(long(4)) + 200;
+    const fit = improveContext(taf, summaryOf, [], "Build on 5.", [], max);
+    expect(Buffer.byteLength(fit)).toBeLessThanOrEqual(max);
+    expect(fit).not.toContain("- version 4 (note 4):");
+    expect(fit).toContain(long(5).trim());
+    expect(fit).toContain(long(6).trim());
+    expect(fit).toContain("To fit, the 1 oldest of those versions are left out: ask the owner for a left-out one's instructions before building on it.");
+    expect(fit.endsWith("The owner says: Build on 5.")).toBe(true);
+  });
 
   it("fits kiff/agents' bound: vendor messages shortened, then the oldest calls, then whole Cards, never the owner's words", () => {
     const taf = { id: RAE, name: "Rae", job: "refunds", kiffAgent: "rae", ownerNotes: "Offer store credit first." };
@@ -6126,6 +6240,80 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(kept.w.agents.agents.get(`t_acme|${NEW}`)!.instructions).toContain('- the form "Leads": id Lx9fQ2');
   });
 
+  // The contract with Coach's show tool (kiff/agents tool/show/testdata/tafs-result-fields.json, kept here byte for byte
+  // as contracts/coach-result-fields.json, each repo's CI comparing the two): every taf field tafs cloud reads from a
+  // result, each one read through the real hand-over. On 29 Nov show refused how, try, browse, keep_both, repoints and
+  // withdraws while tafs cloud read them, so a re-point and a version's job instructions never arrived.
+  describe("the Coach result contract", () => {
+    const contract = JSON.parse(readFileSync(new URL("../../contracts/coach-result-fields.json", import.meta.url), "utf8")) as Record<string, { taf: Record<string, unknown> } & Record<string, unknown>>;
+    // What tafs cloud reads of each kind of result: a field added to the reader without the contract, or the other way
+    // round, fails here.
+    const READS = {
+      new_taf: ["agent", "name", "job", "draft", "unscheduled", "kickoff", "instructions", "summary", "recipe", "browse", "sources", "disclose", "writes_for"],
+      improvement: ["agent", "name", "job", "improves", "draft", "note", "notes", "how", "try", "summary", "browse", "keep_both", "sources", "disclose", "writes_for"],
+      repoint: ["agent", "name", "job", "improves", "draft", "note", "repoints", "withdraws"],
+    };
+    it("names every field tafs cloud reads, and no other", () => {
+      for (const [kind, keys] of Object.entries(READS)) expect(Object.keys(contract[kind]!.taf).sort(), kind).toEqual([...keys].sort());
+    });
+
+    const scout = async (w: ReturnType<typeof world>) => {
+      const id = "taf-0123456789abcdef0123";
+      await w.agents.api.putAgent("t_acme", id, {} as never);
+      w.tafs.held.set(`t_acme#${id}`, { id, name: "Scout", job: "custom", kiffAgent: "scout-aaa1", nameClaim: "c-scout", created: "2026-10-16T09:00:00Z",
+        tools: ["browse_open_aaa1", "browse_read_aaa1"], work: { kickoff: "Find what the owner asks for.", instructions: "Only public pages of the listed sites." } } as never);
+      return id;
+    };
+
+    it("makes a new taf from the contract's new_taf, every field kept", async () => {
+      const p = await paused(contract.new_taf as Record<string, unknown>);
+      p.w.agents.access.set("u_ana", { cards_manage: true });
+      p.w.agents.setupDrafts.set("drf_01", { tenant: "t_acme", agent: "scout-aaa1" });
+      await p.note();
+      const made = [...p.w.tafs.held.values()].find((t) => t.kiffAgent === "scout-aaa1");
+      expect(p.answer(), JSON.stringify(p.answer())).toMatchObject({ answer: { taf_id: made?.id } });
+      expect(made).toMatchObject({ name: "Scout", job: "custom", summary: "Finds things on public shop pages.", recipe: "answer-questions-about-orders", writesFor: "Example Co",
+        browse: { way: "cloud", reason: "door" }, work: { kickoff: "Find what the owner asks for on the listed sites.", instructions: "Only public pages of the listed sites.", sources: [{ kind: "sheet", name: "Finds", id: "Sh33t1d" }] } });
+      expect(made?.disclose).toEqual([{ tool: "browse_open_aaa1", fields: ["url"] }]);
+    });
+
+    it("makes the next version from the contract's improvement, every field kept for that version", async () => {
+      const p = await paused(contract.improvement as Record<string, unknown>);
+      p.w.agents.access.set("u_ana", { cards_manage: true });
+      const id = await scout(p.w);
+      await p.deps.coach!.put(`t_acme#browser-sites`, { agents: { "scout-aaa1": "any" }, at: p.w.now.toISOString() }, new Date("2027-12-01"));
+      await p.note();
+      const n = (p.answer() as { answer: { version?: number } }).answer.version!;
+      expect(JSON.stringify(p.answer())).toContain("\"version\":");
+      const def = p.w.agents.versionDefs.get(`t_acme|${id}|${n}`)!;
+      expect(def.instructions).toContain("Only public pages of these six sites; you may open a site's own search address.");
+      expect(def.instructions).toContain("Cheapest first.");
+      expect(def.instructions).toContain('- the sheet "Finds": id Sh33t1d');
+      const kept = p.w.tafs.held.get(`t_acme#${id}`)!;
+      expect(kept).toMatchObject({ tries: { [String(n)]: "Find a 55-inch TV under 600 EUR on otto.de." }, summaries: { [String(n)]: "Finds the cheapest offers on six shops." },
+        browseBy: { [String(n)]: { way: "cloud", reason: "schedule", time: "09:30" } }, keepBothBy: { [String(n)]: ["otto"] }, sourcesBy: { [String(n)]: [{ kind: "sheet", name: "Finds", id: "Sh33t1d" }] },
+        howBy: { [String(n)]: "Only public pages of these six sites; you may open a site's own search address." } });
+      expect(kept.disclose).toEqual([{ tool: "browse_read_aaa1", fields: ["url"] }]);
+    });
+
+    it("re-points the version being tried from the contract's repoint, and withdraws the one made by mistake", async () => {
+      const p = await paused(contract.repoint as Record<string, unknown>);
+      p.w.agents.access.set("u_ana", { cards_manage: true });
+      const id = await scout(p.w);
+      p.w.agents.versions.set(`t_acme|${id}`, [
+        { n: 1, note: "Started", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+        { n: 4, note: "Six sites", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d4", live: false, draft: "drf_02" },
+        { n: 5, note: "Made by mistake", by: "setup", by_kind: "agent", created: "2026-10-21T09:00:00Z", digest: "d5", live: false },
+      ]);
+      p.w.agents.trials.set(`t_acme|${id}`, { id: "tr_4", n: 4, draft: "drf_02", started: "2026-10-20T10:00:00Z", used: "2026-10-20T10:00:00Z" });
+      await p.note();
+      expect(JSON.stringify(p.answer())).not.toContain("failed");
+      const kept = p.w.tafs.held.get(`t_acme#${id}`)!;
+      expect(kept.draftBy).toEqual({ "4": "drf_03" });
+      expect(kept.withdrawn).toEqual([5]);
+    });
+  });
+
   it("makes the taf for the person whose run it is, once, and answers in its own name", async () => {
     const { w, run, note, answer } = await paused();
     w.agents.access.set("u_ana", { cards_manage: true });
@@ -6794,6 +6982,36 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await note();
     expect(answer()).toMatchObject({ answer: { failed: expect.stringContaining("post_x1, which isn't among the taf's tools") } });
     expect(w.tafs.held.get(`t_acme#${RAE}`)?.disclose).toBeUndefined();
+  });
+
+  // 29 Nov: a version made before its own summary reached its definition went live with the old line; the record kept the
+  // digest of what it would build, so an Upgrade called the stale live definition current. The record keeps the digest
+  // of what kiff/agents runs, and an Upgrade writes the definition the record builds.
+  it("keeps the digest of the definition kiff/agents runs, so an Upgrade rewrites a version's stale job line", async () => {
+    const better = { type: "result", id: "better", taf: { agent: "rae", improves: RAE, note: "No screenshots", summary: "Opens and reads pages." } };
+    const { w, note, answer } = await paused(better);
+    w.agents.access.set("u_ana", { cards_manage: true });
+    const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, job: "custom", work: { kickoff: "Find things." }, summary: "Reads and screenshots pages." });
+    await note();
+    const n = (answer() as { answer: { version: number } }).answer.version;
+    // As a version made before its summary reached its definition: its stored definition has the old line.
+    const record = w.tafs.held.get(`t_acme#${RAE}`)!;
+    const stale = definition(RAE, jobOf(record), { budgetCents: record.budgetCents, ownerNotes: record.ownerNotes, actionResults: record.actionResults });
+    w.agents.versionDefs.set(`t_acme|${RAE}|${n}`, stale);
+    expect(stale.instructions).toContain("What this job does: Reads and screenshots pages.");
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).body).toEqual({ live: n });
+    const live = w.tafs.held.get(`t_acme#${RAE}`)!;
+    expect(live.summary).toBe("Opens and reads pages.");
+    // The record's digest is of what kiff/agents runs, never of what it would build.
+    expect(live.definition).toBe(digest(stale));
+    // So the Upgrade sees the difference and writes the definition with the live version's line.
+    const out = await upgradeDefinitions(depsOf(w), { dryRun: false });
+    expect(out.find((o) => o.taf === RAE)?.outcome).toBe("written");
+    expect(w.agents.agents.get(`t_acme|${RAE}`)!.instructions).toContain("What this job does: Opens and reads pages.");
+    expect(w.agents.agents.get(`t_acme|${RAE}`)!.instructions).not.toContain("screenshots");
+    // And then it's current.
+    expect((await upgradeDefinitions(depsOf(w), { dryRun: false })).find((o) => o.taf === RAE)?.outcome).toBe("current");
   });
 
   it("changes a taf's job line to Coach's summary for an improvement only once that version goes live, and back with it", async () => {

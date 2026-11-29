@@ -51,6 +51,11 @@ export interface ImprovedTaf {
   versions?: ReadonlyArray<{ n: number; note: string; live: boolean }>;
   /** The version the owner is trying now (its open trial), if any. */
   trying?: number;
+  /**
+   * The versions made since the live one and not live (the last NEWER_SHOWN, oldest first): each with its note and its own
+   * job instructions and owner's instructions, as it was made, so a version builds on the one the owner names.
+   */
+  newer?: ReadonlyArray<{ n: number; note: string; how?: string; notes?: string }>;
 }
 
 /**
@@ -139,6 +144,9 @@ function call(c: ActivityCall): string {
 }
 
 /** kiff/agents' bound on what a run is asked, in bytes of UTF-8 (its MaxInput): past it, a run's start is 400. */
+/** The versions made since the live one shown to Coach at most, the newest. */
+export const NEWER_SHOWN = 3;
+
 export const AGENTS_MAX_INPUT = 32_000;
 
 /** How much of one call's vendor message is kept when the context must be cut to fit. */
@@ -160,6 +168,8 @@ export function improveContext(taf: ImprovedTaf, card: CardSummary, calls: Activ
   maxBytes = Number.POSITIVE_INFINITY): string {
   const notes = taf.ownerNotes?.trim();
   const how = taf.how?.trim();
+  // Versions are shown whole or not at all: Coach copies their texts as how and notes, so a cut one would drop a tail.
+  let newer = [...(taf.newer ?? [])];
   const build = (shown: ActivityCall[], held: HeldCard[], cut: { messages: boolean; calls: number; cards: string[] }) => {
     const left = [
       ...(cut.messages ? ["the vendor's messages on its calls are shortened"] : []),
@@ -175,6 +185,13 @@ export function improveContext(taf: ImprovedTaf, card: CardSummary, calls: Activ
       // kept "four sites only", 29 Nov).
       ...(how ? [`Its job's own instructions, which every run reads before the owner's (rewrite them in full as how when a change touches what they say): ${how}`] : []),
       notes ? `Its instructions from the owner, as its live version has them: ${notes}` : "It has no instructions from the owner beyond its job.",
+      ...(newer.length ? [
+        "Versions made since the live one, not live, each with its own instructions as it was made. To build on one, take the version the owner names, send its how and notes changing only what they ask, and say in the note which version it builds on; if they name none, ask which:",
+        ...newer.flatMap((v) => [`- version ${v.n} (${v.note.replace(/\s+/g, " ").trim()}):`,
+          ...(v.how ? [`  its job's own instructions (how): ${v.how.trim()}`] : []),
+          ...(v.notes ? [`  its instructions from the owner (notes): ${v.notes.trim()}`] : [])]),
+      ] : []),
+      ...(taf.newer?.length && newer.length < taf.newer.length ? [`To fit, the ${taf.newer.length - newer.length} oldest of those versions are left out: ask the owner for a left-out one's instructions before building on it.`] : []),
       ...versionLines(taf),
       card.tools.length ? `Tools on its Card: ${card.tools.join(", ")}.` : "It has no tools on an active Card.",
       ...card.rules.map((r) => `- ${rule(r)}`),
@@ -204,6 +221,8 @@ export function improveContext(taf: ImprovedTaf, card: CardSummary, calls: Activ
     text = build(short.slice(0, shown), held, { messages, calls: short.length - shown, cards: out });
     if (bytes(text) <= maxBytes) return text;
     if (shown > 0) { shown--; continue; }
+    // Then the oldest versions shown, whole.
+    if (newer.length) { newer = newer.slice(1); continue; }
     if (!held.length) return text;
     const largest = held.reduce((a, b) => (bytes(JSON.stringify(b)) > bytes(JSON.stringify(a)) ? b : a));
     held = held.filter((c) => c !== largest);
