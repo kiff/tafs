@@ -59,6 +59,8 @@
   "version.start_trying": "Sınamağa başlayın",
   "version.stop_and_install": "Dayandırın və quraşdırın",
   "version.switch_not_cancelled": "Keçid ləğv edilmədi. {why}",
+  "version.tap_narrow": "Bu versiyanın Card-ı yeni heç nəyə icazə vermir. Taf-ınız əvvəl edə bilmədiyi heç nəyi oxuya, yaza və ya xərcləyə bilməz, yazacağı hər şey isə hələ də təsdiqinizi gözləyir.",
+  "version.tap_words": "Bu versiya yalnız taf-ınızın əməl etdiyi təlimatları dəyişir. Taf-ınız əvvəl edə bilmədiyi heç nəyi oxuya, yaza və ya xərcləyə bilməz, yazacağı hər şey isə hələ də təsdiqinizi gözləyir.",
   "version.that_taf": "Həmin taf",
   "version.title": "Versiyalar",
   "version.trial.badge": "Sınaq",

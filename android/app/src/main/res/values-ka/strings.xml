@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" მოთხოვნა შენახულია."</string>
     <string name="approval_security_key_add">გასაღების დამატება</string>
     <string name="approval_security_key_add_enter_pin">შეიყვანეთ თქვენი უსაფრთხოების გასაღების PIN, რომ დაამატოთ. tafs მას ყოველ ჯერზე ითხოვს და არასოდეს ინახავს.</string>
+    <string name="approval_security_key_add_later">გასაღების დამატება შეგიძლიათ მოგვიანებით: ხელახლა დააწყვილეთ ეს კომპიუტერი ტელეფონიდან, აქ: ანგარიში › მოწყობილობები.</string>
+    <string name="approval_security_key_add_not_password">ეს თავად გასაღების PIN-ია და არა tafs-ის პაროლი.</string>
+    <string name="approval_security_key_add_plug_in">დასამატებლად შეაერთეთ გასაღები.</string>
+    <string name="approval_security_key_add_skip">გასაღები არ გაქვთ? სამაგიეროდ დაადასტურეთ ტელეფონზე: როცა ამ კომპიუტერს თქვენი თანხმობა სჭირდება, ტელეფონი თითის ანაბეჭდს ან სახეს მოგთხოვთ.</string>
     <string name="approval_security_key_add_title">დაამატეთ თქვენი უსაფრთხოების გასაღები ამ კომპიუტერს</string>
+    <string name="approval_security_key_add_what">უსაფრთხოების გასაღები არის პატარა USB გასაღები, მაგალითად YubiKey, რომლითაც ამ კომპიუტერზე ადასტურებთ. ის არასავალდებულოა.</string>
     <string name="approval_security_key_before">ამისთვის გჭირდებათ თქვენი უსაფრთხოების გასაღები: %1$s. ჩართეთ, შეეხეთ და შეიყვანეთ მისი PIN.</string>
     <string name="approval_security_key_enter_pin">შეიყვანეთ თქვენი უსაფრთხოების გასაღების PIN. tafs მას ყოველ ჯერზე ითხოვს და არასოდეს ინახავს.</string>
     <string name="approval_security_key_failed">უსაფრთხოების გასაღებმა ხელმოწერა ვერ შეძლო, ამიტომ არაფერი დამტკიცებულა. მოთხოვნა შენახულია: დაამტკიცეთ ხელახლა, როცა მზად იქნებით.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">დარჩა %1$s მცდელობა გასაღების ჩაკეტვამდე.</item>
     </plurals>
     <string name="approval_security_key_unplugged">უსაფრთხოების გასაღები გამოეთიშა, ამიტომ არაფერი დამტკიცებულა. მოთხოვნა შენახულია: დაამტკიცეთ ხელახლა, როცა მზად იქნებით.</string>
+    <string name="approval_security_key_use_phone">ჩემი ტელეფონის გამოყენება</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">არასწორი PIN. დარჩა %1$s მცდელობა გასაღების ჩაკეტვამდე.</item>
         <item quantity="other">არასწორი PIN. დარჩა %1$s მცდელობა გასაღების ჩაკეტვამდე.</item>
@@ -490,7 +496,7 @@
     <string name="card_within_card">Card-ის ფარგლებში</string>
     <string name="chat_answer_copy_label">დააკოპირეთ ეს პასუხი</string>
     <string name="chat_answer_more">მეტი მოქმედება</string>
-    <string name="chat_answered_card_above">ზემოთ მოცემულ ბარათს უპასუხა</string>
+    <string name="chat_answered_card_above">ამის ნაცვლად დაწერეთ</string>
     <string name="chat_answering">პასუხობს</string>
     <string name="chat_attach_not_a_photo">%1$s ფოტოდ ვერ წაიკითხა.</string>
     <string name="chat_attach_too_big">%1$s არის %2$s; მაქსიმუმია %3$s.</string>
@@ -2732,6 +2738,8 @@
     <string name="version_start_trying">დაიწყეთ ცდა</string>
     <string name="version_stop_and_install">გააჩერეთ და დააყენეთ</string>
     <string name="version_switch_not_cancelled">გადართვა არ გაუქმდა. %1$s</string>
+    <string name="version_tap_narrow">ამ ვერსიის Card ახალს არაფერს უშვებს. თქვენს taf-ს არ შეუძლია წაიკითხოს, ჩაწეროს ან დახარჯოს ის, რაც ადრე არ შეეძლო, და ყველაფერი, რასაც ჩაწერდა, კვლავ თქვენს დამტკიცებას ელოდება.</string>
+    <string name="version_tap_words">ეს ვერსია ცვლის მხოლოდ იმ მითითებებს, რომლებსაც თქვენი taf მისდევს. თქვენს taf-ს არ შეუძლია წაიკითხოს, ჩაწეროს ან დახარჯოს ის, რაც ადრე არ შეეძლო, და ყველაფერი, რასაც ჩაწერდა, კვლავ თქვენს დამტკიცებას ელოდება.</string>
     <string name="version_that_taf">ის taf</string>
     <string name="version_title">ვერსიები</string>
     <string name="version_trial_badge">ცდა</string>

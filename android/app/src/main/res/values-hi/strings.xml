@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" अनुरोध रखा है।"</string>
     <string name="approval_security_key_add">कुंजी जोड़ें</string>
     <string name="approval_security_key_add_enter_pin">इसे जोड़ने के लिए अपनी सुरक्षा कुंजी का PIN दर्ज करें। tafs हर बार उसे माँगता है और कभी सहेजता नहीं।</string>
+    <string name="approval_security_key_add_later">कुंजी आप बाद में जोड़ सकते हैं: अपने फ़ोन से खाता › डिवाइस में जाकर इस कंप्यूटर की फिर से जोड़ी बनाएँ।</string>
+    <string name="approval_security_key_add_not_password">यह कुंजी का अपना PIN है, tafs का पासवर्ड नहीं।</string>
+    <string name="approval_security_key_add_plug_in">जोड़ने के लिए अपनी कुंजी लगाएँ।</string>
+    <string name="approval_security_key_add_skip">कुंजी नहीं है? इसके बजाय अपने फ़ोन पर मंज़ूर करें: जब इस कंप्यूटर को आपकी मंज़ूरी चाहिए, आपका फ़ोन आपका फ़िंगरप्रिंट या चेहरा माँगता है।</string>
     <string name="approval_security_key_add_title">अपनी सुरक्षा कुंजी इस कंप्यूटर में जोड़ें</string>
+    <string name="approval_security_key_add_what">सुरक्षा कुंजी एक छोटी USB कुंजी है, जैसे YubiKey, जिससे आप इस कंप्यूटर पर मंज़ूरी देते हैं। यह वैकल्पिक है।</string>
     <string name="approval_security_key_before">इसके लिए आपकी सुरक्षा कुंजी चाहिए: %1$s। उसे लगाएँ, फिर उसे छुएँ और उसका PIN दर्ज करें।</string>
     <string name="approval_security_key_enter_pin">अपनी सुरक्षा कुंजी का PIN दर्ज करें। tafs हर बार उसे माँगता है और कभी सहेजता नहीं।</string>
     <string name="approval_security_key_failed">सुरक्षा कुंजी हस्ताक्षर नहीं कर सकी, इसलिए कुछ मंज़ूर नहीं हुआ। अनुरोध रखा है: तैयार होने पर फिर मंज़ूर करें।</string>
@@ -140,6 +145,7 @@
         <item quantity="other">कुंजी लॉक होने से पहले %1$s कोशिश बाकी है।</item>
     </plurals>
     <string name="approval_security_key_unplugged">सुरक्षा कुंजी निकाल दी गई, इसलिए कुछ मंज़ूर नहीं हुआ। अनुरोध रखा है: तैयार होने पर फिर मंज़ूर करें।</string>
+    <string name="approval_security_key_use_phone">मेरा फ़ोन इस्तेमाल करें</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">गलत PIN। कुंजी लॉक होने से पहले %1$s कोशिश बाकी है।</item>
         <item quantity="other">गलत PIN। कुंजी लॉक होने से पहले %1$s कोशिश बाकी है।</item>
@@ -490,7 +496,7 @@
     <string name="card_within_card">Card के भीतर</string>
     <string name="chat_answer_copy_label">इस उत्तर की कॉपी करें</string>
     <string name="chat_answer_more">और कार्रवाइयाँ</string>
-    <string name="chat_answered_card_above">ऊपर के कार्ड का उत्तर दिया</string>
+    <string name="chat_answered_card_above">आपने इसके बजाय लिखा</string>
     <string name="chat_answering">उत्तर दे रहा है</string>
     <string name="chat_attach_not_a_photo">%1$s फ़ोटो के रूप में पढ़ी नहीं जा सकी।</string>
     <string name="chat_attach_too_big">%1$s %2$s की है; अधिकतम %3$s है।</string>
@@ -2732,6 +2738,8 @@
     <string name="version_start_trying">आज़माना शुरू करें</string>
     <string name="version_stop_and_install">इसे रोकें और इंस्टॉल करें</string>
     <string name="version_switch_not_cancelled">बदलाव रद्द नहीं हुआ। %1$s</string>
+    <string name="version_tap_narrow">इस संस्करण का Card कुछ भी नया करने की अनुमति नहीं देता। आपका taf ऐसा कुछ भी पढ़, लिख या खर्च नहीं कर सकता जो वह पहले नहीं कर सकता था, और वह जो कुछ भी लिखेगा वह अब भी आपकी मंज़ूरी का इंतज़ार करता है।</string>
+    <string name="version_tap_words">यह संस्करण सिर्फ़ वे निर्देश बदलता है जिनका आपका taf पालन करता है। आपका taf ऐसा कुछ भी पढ़, लिख या खर्च नहीं कर सकता जो वह पहले नहीं कर सकता था, और वह जो कुछ भी लिखेगा वह अब भी आपकी मंज़ूरी का इंतज़ार करता है।</string>
     <string name="version_that_taf">वह taf</string>
     <string name="version_title">संस्करण</string>
     <string name="version_trial_badge">ट्रायल</string>

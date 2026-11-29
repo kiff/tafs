@@ -80,6 +80,7 @@ import bot.tafs.app.app.COACH_CHAT
 import bot.tafs.app.app.Mode
 import bot.tafs.app.app.isTrialChat
 import bot.tafs.app.design.LocalBiometry
+import bot.tafs.app.design.ChatLinks
 import bot.tafs.app.design.MarkdownText
 import bot.tafs.app.design.Mascot
 import bot.tafs.app.design.TafAvatar
@@ -133,7 +134,7 @@ private val RowGap = 8.dp
 @Composable
 fun TafChatView(tafId: String, state: AppState, actions: TafActions, modifier: Modifier = Modifier) {
   // One "Open this link?" for the whole chat, so it stays up when the answer it was asked from finishes and is drawn anew.
-  LinkConfirm { TafChatScreen(tafId, state, actions, modifier) }
+  LinkConfirm(taf = tafId != COACH_CHAT) { TafChatScreen(tafId, state, actions, modifier) }
 }
 
 /** Coach's box locked (docs/coach.md, "Coach's tools step"): the line that stands in its place, and what tapping it opens. */
@@ -765,7 +766,7 @@ private fun MessageBody(
       message.work?.let { WorkSummary(it) }
       // Full width, with no bubble, as the taf writes (#58). Copy under it; Report under More actions, once tafs cloud has an id for it.
       AnswerWithActions(message.text, onReport?.takeIf { message.serverId != null }) {
-        PageTurnText(message.text, asks = message.pageTurn)
+        PageTurnText(message.text, pageTurn = message.pageTurn)
       }
       MessageTime(message)
     }
@@ -872,7 +873,7 @@ internal fun LiveWork(live: LiveAnswer) {
     Chat.liveSteps(live).takeIf { it.isNotEmpty() }?.let { StepLines(it, Modifier.testTag(LIVE_STEPS)) }
     // An answer still being written can't yet say whether its turn read a page (a resumed stream carries no flag): its links
     // ask first, until the thread read says.
-    if (writing) PageTurnText(live.text, asks = true, live = true)
+    if (writing) PageTurnText(live.text, pageTurn = false, live = true)
   }
 }
 
@@ -1043,29 +1044,76 @@ private fun AskCoachCard(text: String, ask: ((String) -> Unit)?) {
 /** Whether a message in the thread is the one the owner sent with [sent]: the same words, or them after its files' lines. */
 internal fun sentWords(stored: String, sent: String): Boolean = stored == sent || stored.endsWith("\n\n" + sent)
 
-/** Where a link that asks first goes: the chat's one [LinkConfirm]. */
-internal val LocalAskLink = androidx.compose.runtime.staticCompositionLocalOf<((url: String, live: Boolean) -> Unit)?> { null }
+/** Where a link that asks first goes: the chat's one [LinkConfirm], with what it asks. */
+internal val LocalAskLink = androidx.compose.runtime.staticCompositionLocalOf<((url: String, ask: LinkAsk) -> Unit)?> { null }
+
+/** Whether the chat's answers are a taf's (true) or Coach's: a taf's links always ask first. */
+internal val LocalTafAnswers = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/** What a tap on a link in an answer asks before anything opens (docs/chat.md, "The confirm"). As the iPhone's `PageLinks.Ask`. */
+internal enum class LinkAsk {
+  /** Not a clean `https` address, or one with a user or password in it: "This link won't open", with Cancel alone. */
+  Blocked,
+
+  /** tafs' own scheme or one of its services' domains: "This link won't open", with the line that a chat never opens tafs itself. */
+  BlockedSelf,
+
+  /** A page turn's link in a taf's answer: "Open this link?", with the line that a page the taf read gave it. */
+  Taf,
+
+  /** Any other link in a taf's answer: "Open this link?", with the line that it opens in the browser. */
+  Plain,
+
+  /** A page turn's link in Coach's answer: "Open this link?", with the page's line. */
+  PageTurn,
+
+  /** Coach's answer still arriving: "Open this link?", with the live line. */
+  Live,
+  ;
+
+  /** Whether the question offers Open. */
+  val opens: Boolean get() = this != Blocked && this != BlockedSelf
+}
 
 /**
- * Holds the chat's "Open this link?" (docs/chat.md): the whole address, Open and Cancel. It's kept here, above the messages,
- * so a live answer that finishes while it's up (drawn again as a message) doesn't take it away under the person's finger.
+ * What a tap on [url] asks, or null when it opens on the tap. A link that won't open is said so in any answer
+ * ([ChatLinks.refusal]: not clean `https`, a user or password in it, or tafs' own). A clean one always asks in a taf's answer
+ * ([taf]), and in Coach's only from a page turn or while it's still arriving.
+ */
+internal fun linkAsk(url: String, pageTurn: Boolean, live: Boolean, taf: Boolean): LinkAsk? = when (ChatLinks.refusal(url)) {
+  ChatLinks.Refusal.Own -> LinkAsk.BlockedSelf
+  ChatLinks.Refusal.NotSecure -> LinkAsk.Blocked
+  null -> when {
+    taf -> if (pageTurn) LinkAsk.Taf else LinkAsk.Plain
+    pageTurn -> LinkAsk.PageTurn
+    live -> LinkAsk.Live
+    else -> null
+  }
+}
+
+/**
+ * Holds the chat's "Open this link?" (docs/chat.md): the site it really goes to, the whole address, Open and Cancel. It's kept
+ * here, above the messages, so a live answer that finishes while it's up (drawn again as a message) doesn't take it away under
+ * the person's finger. [taf]: the chat is a taf's, whose links all ask.
  */
 @Composable
-internal fun LinkConfirm(content: @Composable () -> Unit) {
+internal fun LinkConfirm(taf: Boolean = false, content: @Composable () -> Unit) {
   var confirming by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
-  var fromLive by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+  var asked by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(LinkAsk.Blocked.name) }
   val uri = androidx.compose.ui.platform.LocalUriHandler.current
-  androidx.compose.runtime.CompositionLocalProvider(LocalAskLink provides { url: String, live: Boolean -> fromLive = live; confirming = url }) { content() }
+  androidx.compose.runtime.CompositionLocalProvider(
+    LocalAskLink provides { url: String, ask: LinkAsk -> asked = ask.name; confirming = url },
+    LocalTafAnswers provides taf,
+  ) { content() }
   confirming?.let { url ->
+    // Open only when the link opens: checked again here, on the address itself, whatever asked.
+    val ask = LinkAsk.valueOf(asked).let { if (it.opens && !ChatLinks.opens(url)) LinkAsk.Blocked else it }
     bot.tafs.app.drive.DriveAlert(
       onDismissRequest = { confirming = null },
-      // A link that won't open says so; one that will says where it came from: a page Coach read, or an answer still coming.
-      title = { Text(if (linkOpens(url)) Words.Chat.linkConfirmTitle else Words.Chat.linkBlockedTitle) },
-      text = { Text(linkQuestionBody(url, fromLive), modifier = Modifier.testTag("link-confirm-body")) },
-      // Open only for an address that opens a web page over https; anything else (another app's scheme, tel:, http:) gets the
-      // address and Cancel alone, so a page can't steer Coach into starting another app's action.
+      title = { Text(if (ask.opens) Words.Chat.linkConfirmTitle else Words.Chat.linkBlockedTitle) },
+      text = { Text(linkQuestion(ask, url), modifier = Modifier.testTag("link-confirm-body")) },
       confirmButton = {
-        if (linkOpens(url)) {
+        if (ask.opens) {
           androidx.compose.material3.TextButton({
             confirming = null
             runCatching { uri.openUri(url) }
@@ -1074,25 +1122,38 @@ internal fun LinkConfirm(content: @Composable () -> Unit) {
           androidx.compose.material3.TextButton({ confirming = null }) { Text(Words.Common.cancel, color = Theme.soft) }
         }
       },
-      dismissButton = if (linkOpens(url)) ({ androidx.compose.material3.TextButton({ confirming = null }) { Text(Words.Common.cancel, color = Theme.soft) } }) else null,
+      dismissButton = if (ask.opens) ({ androidx.compose.material3.TextButton({ confirming = null }) { Text(Words.Common.cancel, color = Theme.soft) } }) else null,
       containerColor = Theme.panel,
     )
   }
 }
 
 /**
- * The question's body with the whole address set apart left to right (U+2066 … U+2069) in every language, its own direction
- * characters taken out, so a right-to-left sentence around it can't reorder its `/ ? . 0-9` parts: what's shown is what opens.
- * It's put in after formatting, since `Res.s` sets a value apart by its first letter (U+2068) and takes out any direction
- * character.
+ * The question's line for [ask], with the whole address set apart left to right (U+2066 … U+2069) in every language, its own
+ * direction characters taken out, so a right-to-left sentence around it can't reorder its `/ ? . 0-9` parts: what's shown is
+ * what opens. It's put in after formatting, since `Res.s` sets a value apart by its first letter (U+2068) and takes out any
+ * direction character.
  */
-internal fun linkConfirmBody(url: String): String = withAddress(url, Words.Chat::linkConfirmBody)
+internal fun linkQuestionBody(ask: LinkAsk, url: String): String = withAddress(url, when (ask) {
+  LinkAsk.Blocked -> Words.Chat::linkBlockedBody
+  LinkAsk.BlockedSelf -> Words.Chat::linkBlockedSelfBody
+  LinkAsk.Taf -> Words.Chat::linkConfirmBodyTaf
+  LinkAsk.Plain -> Words.Chat::linkConfirmBodyPlain
+  LinkAsk.PageTurn -> Words.Chat::linkConfirmBody
+  LinkAsk.Live -> Words.Chat::linkConfirmBodyLive
+})
 
-/** The body for [url]: one that won't open says why; one that will says it's from a page Coach read, or an answer still coming. */
-internal fun linkQuestionBody(url: String, live: Boolean): String = when {
-  !linkOpens(url) -> withAddress(url, Words.Chat::linkBlockedBody)
-  live -> withAddress(url, Words.Chat::linkConfirmBodyLive)
-  else -> linkConfirmBody(url)
+/** A page turn's line in Coach's answer, as the question shows it. */
+internal fun linkConfirmBody(url: String): String = linkQuestionBody(LinkAsk.PageTurn, url)
+
+/**
+ * What the question says: the site the link really goes to on its own line first, then [linkQuestionBody]. The site is the
+ * registrable part of the parsed host (after any `user@`, ASCII, punycode where a label mixes scripts), left to right, so a long
+ * path, a subdomain or the link's words can't hide it. None for an address with no host.
+ */
+internal fun linkQuestion(ask: LinkAsk, url: String): String {
+  val host = ChatLinks.host(url) ?: return linkQuestionBody(ask, url)
+  return "\u2066${bot.tafs.app.model.Res.withoutDirection(ChatLinks.registrable(host))}\u2069\n\n" + linkQuestionBody(ask, url)
 }
 
 private fun withAddress(url: String, words: (String) -> String): String {
@@ -1101,35 +1162,25 @@ private fun withAddress(url: String, words: (String) -> String): String {
 }
 
 /**
- * Whether "Open this link?" offers Open for [url]: an `https` address with a host, and nothing in it that could make what's
- * shown differ from what opens (direction characters, other controls, spaces).
+ * Whether "Open this link?" offers Open for [url]: an `https` address with a host, no user or password, nothing in it that could
+ * make what's shown differ from what opens, and no host of tafs' own ([ChatLinks.refusal]).
  */
-internal fun linkOpens(url: String): Boolean {
-  if (url.any { it.isWhitespace() || it.isISOControl() } || bot.tafs.app.model.Res.withoutDirection(url) != url) return false
-  val u = runCatching { java.net.URI(url) }.getOrNull() ?: return false
-  return u.scheme.equals("https", ignoreCase = true) && !u.host.isNullOrEmpty()
-}
+internal fun linkOpens(url: String): Boolean = ChatLinks.opens(url)
 
 /**
- * A taf's words, as the chat draws them. When [asks] (an answer from a turn that read a page in the person's Chrome, or one still
- * being written), a link doesn't open on the tap: it goes to the chat's [LinkConfirm]. Otherwise a plain https link opens on the
- * tap, and any other goes there too ([linkAsks]).
+ * A taf's or Coach's words, as the chat draws them ([MarkdownText], its links drawn by [ChatLinks]). A tap on a link asks where
+ * [linkAsk] says to, through the chat's [LinkConfirm]; otherwise (a clean link in Coach's settled answer) it opens.
  */
 @Composable
-internal fun PageTurnText(text: String, asks: Boolean, live: Boolean = false) {
+internal fun PageTurnText(text: String, pageTurn: Boolean, live: Boolean = false) {
   val ask = LocalAskLink.current ?: { _, _ -> }
+  val taf = LocalTafAnswers.current
   val uri = androidx.compose.ui.platform.LocalUriHandler.current
   MarkdownText(text, size = 16, modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp), onLink = { url ->
-    if (linkAsks(url, asks)) ask(url, live) else runCatching { uri.openUri(url) }
+    val asks = linkAsk(url, pageTurn, live, taf)
+    if (asks != null) ask(url, asks) else runCatching { uri.openUri(url) }
   })
 }
-
-/**
- * Whether a link in a taf's words asks before it opens: always in an answer from a page turn or one still being written, and in
- * any answer when it isn't a plain https address ([linkOpens]), so no chat link starts another app's action (a `tel:`, a bank's
- * scheme) or goes over plain http on a tap. That question then has no Open.
- */
-internal fun linkAsks(url: String, pageTurn: Boolean): Boolean = pageTurn || !linkOpens(url)
 
 /**
  * A chat refused for no plan: tafs cloud's words, what Solo gives (Plan & usage's own line for it), Choose a plan, and Not now.

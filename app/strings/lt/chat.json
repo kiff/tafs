@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "Kopijuoti šį atsakymą",
   "chat.answer.more": "Daugiau veiksmų",
-  "chat.answered_card_above": "Atsakyta į kortelę aukščiau",
+  "chat.answered_card_above": "Vietoj to parašėte",
   "chat.answering": "Atsako",
   "chat.attach.not_a_photo": "{name} nepavyko nuskaityti kaip nuotraukos.",
   "chat.attach.too_big": "{name} dydis – {size}; daugiausia – {most}.",

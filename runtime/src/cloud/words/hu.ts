@@ -823,6 +823,7 @@ export const hu: Words = {
   install_check_changed: (n: number) => `A(z) ${n}. verzió nincs telepítve: amit az ellenőrzése olvasna, megváltozott, mióta látta. Nézze meg újra a verziót, majd telepítse.`,
   check_not_moved: (n) => `A(z) ${n}. verzió telepítve van, de az ellenőrzése még az általad eltávolított kapcsolatot olvassa, ezért az ütemezett futásai nem indulhatnak el. Helyezd át az ellenőrzést, és próbáld újra.`,
   check_not_moved_retry: "Ellenőrzés áthelyezése",
+  check_not_live: (n) => `A(z) ${n}. verzió már nincs telepítve, ezért az ellenőrzése nem lett áthelyezve, és semmi sem változott. Nézd meg újra a verziókat.`,
   install_not_a_read: (n: number) => `A(z) ${n}. verzió nincs telepítve: az ütemezett ellenőrzése módosítana valamit, az ellenőrzés pedig csak olvashat. Kérd meg a Coachot, hogy az ellenőrzést cserélje olyanra, amely csak olvas, majd telepítsd azt a verziót.`,
   coach_line_raw_result: "Befejeződött: a válasz megtekintéséhez nyisd meg a futását.",
   runs_more: "Minden futás megjelenítése",

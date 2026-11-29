@@ -146,5 +146,63 @@ final class CheckMoveTests: XCTestCase {
         XCTAssertFalse(moved)
         XCTAssertEqual(model.versionErrors[id], "Version 2 isn't installed: what its check would read changed after you saw it.")
         XCTAssertNil(model.checksNotMoved[id])
+        XCTAssertFalse(sent("GET", "/v1/tafs/depl_1/versions").isEmpty, "the versions are read again after the refusal")
+    }
+
+    /// Installs version 2 with a check that didn't move, the versions then reading `versionsAfter`: Move the check is offered.
+    private func installWithCheckNotMoved(versionsAfter: String) async throws -> (AppModel, UUID) {
+        let (model, id) = await kiffModel(signer: RecordingSigner(), trial: Self.openTrial)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/try"] = (200, #"{"draft":"d_02"}"#)
+        StubProtocol.responses["GET /v1/me/agent-drafts/d_02"] = (200, #"{"id":"d_02","agent_id":"rae-k3f9","status":"confirmed","version":"v7"}"#)
+        StubProtocol.responses["POST /v1/tafs/depl_1/trial/install"] = (200, #"{"live":2,"ended":\#(Self.ended),"check_not_moved":\#(Self.notMoved)}"#)
+        StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, versionsAfter)
+        _ = await model.trialCard(Self.v2, of: id)
+        _ = await model.installTrial(id)
+        return (model, id)
+    }
+
+    /// A stale Move the check: once a read of the versions shows another version live (version 1 went live again from
+    /// another device), the offer goes, and the button sends nothing.
+    func testMoveTheCheckGoesOnceAnotherVersionIsLive() async throws {
+        let (model, id) = try await installWithCheckNotMoved(versionsAfter: Self.liveTwo)
+        XCTAssertEqual(model.checksNotMoved[id]?.n, 2, "version 2 is live: the offer stays")
+        StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, Self.twoVersions)
+        await model.loadVersions(id)
+        XCTAssertNil(model.checksNotMoved[id])
+        let moved = await model.moveCheck(id)
+        XCTAssertFalse(moved)
+        XCTAssertTrue(sent("POST", "/v1/tafs/depl_1/versions/2/live").isEmpty, "a stale button sends nothing")
+    }
+
+    /// A switch under way drops the offer too.
+    func testMoveTheCheckGoesWhileASwitchIsUnderWay() async throws {
+        let (model, id) = try await installWithCheckNotMoved(versionsAfter: Self.liveTwo)
+        XCTAssertNotNil(model.checksNotMoved[id])
+        StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, Self.liveTwo.replacingOccurrences(of: #"]}"#, with: #"],"switching":{"n":1,"at":"2026-10-21T11:00:00Z"}}"#))
+        await model.loadVersions(id)
+        XCTAssertNil(model.checksNotMoved[id])
+    }
+
+    /// A list that names no live version says nothing about it: the offer stays.
+    func testAListWithNoLiveVersionKeepsMoveTheCheck() async throws {
+        let (model, id) = try await installWithCheckNotMoved(versionsAfter: #"{"versions":[]}"#)
+        XCTAssertNotNil(model.checksNotMoved[id])
+        await model.loadVersions(id)
+        XCTAssertNotNil(model.checksNotMoved[id])
+    }
+
+    /// tafs cloud refuses a Move the check whose version isn't live (409 check_not_live): its words are said, the offer goes,
+    /// and the versions are read again, so the page shows which version is live now.
+    func testMoveTheCheckNotLiveIsSaidAndTheVersionsReadAgain() async throws {
+        let (model, id) = try await installWithCheckNotMoved(versionsAfter: Self.liveTwo)
+        XCTAssertNotNil(model.checksNotMoved[id])
+        let reads = sent("GET", "/v1/tafs/depl_1/versions").count
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/live"] = (409, #"{"error":"not live","code":"check_not_live","words":"Version 2 isn't live any more, so its check isn't moved."}"#)
+        StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, Self.twoVersions)
+        let moved = await model.moveCheck(id)
+        XCTAssertFalse(moved)
+        XCTAssertEqual(model.versionErrors[id], "Version 2 isn't live any more, so its check isn't moved.")
+        XCTAssertNil(model.checksNotMoved[id])
+        XCTAssertGreaterThan(sent("GET", "/v1/tafs/depl_1/versions").count, reads, "the versions are read again")
     }
 }

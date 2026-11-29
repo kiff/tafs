@@ -280,7 +280,7 @@ struct HeldCallCard: View {
                 Button {
                     openURL(page)
                 } label: {
-                    Label(Words.NeedsYou.answerInKiffButton, systemImage: "arrow.up.right.square")
+                    Label { Text(Words.NeedsYou.answerInKiffButton) } icon: { Image(systemName: "arrow.up.right.square").flipsForRightToLeftLayoutDirection(true) }
                 }
                 .buttonStyle(PrimaryButtonStyle())
             }

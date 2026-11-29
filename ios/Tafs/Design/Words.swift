@@ -242,8 +242,18 @@ enum Words {
             static var add: String { Words.line("approval.security_key.add") }
             /// Enter your security key's PIN to add it. tafs asks for it each time and never stores it.
             static var addEnterPin: String { Words.line("approval.security_key.add_enter_pin") }
+            /// You can add a key later: pair this computer again from your phone, in Account › Devices.
+            static var addLater: String { Words.line("approval.security_key.add_later") }
+            /// This is your key's own PIN, not a tafs password.
+            static var addNotPassword: String { Words.line("approval.security_key.add_not_password") }
+            /// Plug in your key to add it.
+            static var addPlugIn: String { Words.line("approval.security_key.add_plug_in") }
+            /// No key? Approve on your phone instead: when this computer needs your OK, your phone asks for your fingerprint or face.
+            static var addSkip: String { Words.line("approval.security_key.add_skip") }
             /// Add your security key to this computer
             static var addTitle: String { Words.line("approval.security_key.add_title") }
+            /// A security key is a small USB key, such as a YubiKey, that approves things on this computer. It's optional.
+            static var addWhat: String { Words.line("approval.security_key.add_what") }
             /// This needs your security key: {act}. Plug it in, then touch it and enter its PIN.
             static func before(act: String) -> String { Words.line("approval.security_key.before", act) }
             /// Enter your security key's PIN. tafs asks for it each time and never stores it.
@@ -292,6 +302,8 @@ enum Words {
             static func triesLeft(count: Int) -> String { Words.count("approval.security_key.tries_left", count) }
             /// The security key was unplugged, so nothing was approved. The request is kept: approve again when you're ready.
             static var unplugged: String { Words.line("approval.security_key.unplugged") }
+            /// Use my phone
+            static var usePhone: String { Words.line("approval.security_key.use_phone") }
             /// Wrong PIN. {count} tries left before the key locks.
             static func wrongPin(count: Int) -> String { Words.count("approval.security_key.wrong_pin", count) }
             /// Wrong PIN. Try again.
@@ -899,7 +911,7 @@ enum Words {
             /// More actions
             static var more: String { Words.line("chat.answer.more") }
         }
-        /// Answered the card above
+        /// You wrote instead
         static var answeredCardAbove: String { Words.line("chat.answered_card_above") }
         /// Answering
         static var answering: String { Words.line("chat.answering") }
@@ -5453,6 +5465,10 @@ enum Words {
         static var stopAndInstall: String { Words.line("version.stop_and_install") }
         /// The switch wasn't cancelled. {why}
         static func switchNotCancelled(why: String) -> String { Words.line("version.switch_not_cancelled", why) }
+        /// This version's Card allows nothing new. It can't read, write or spend anything it couldn't before, and everything it would write still waits for your approval.
+        static var tapNarrow: String { Words.line("version.tap_narrow") }
+        /// This version changes only how the taf is told to work. It can't read, write or spend anything it couldn't before, and everything it would write still waits for your approval.
+        static var tapWords: String { Words.line("version.tap_words") }
         /// That taf
         static var thatTaf: String { Words.line("version.that_taf") }
         /// Versions

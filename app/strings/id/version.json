@@ -59,6 +59,8 @@
   "version.start_trying": "Mulai mencoba",
   "version.stop_and_install": "Hentikan dan pasang",
   "version.switch_not_cancelled": "Peralihan tidak dibatalkan. {why}",
+  "version.tap_narrow": "Card versi ini tidak mengizinkan hal baru apa pun. Taf Anda tidak dapat membaca, menulis, atau membelanjakan apa pun yang sebelumnya tidak bisa, dan semua yang akan ditulisnya tetap menunggu persetujuan Anda.",
+  "version.tap_words": "Versi ini hanya mengubah instruksi yang diikuti taf Anda. Taf Anda tidak dapat membaca, menulis, atau membelanjakan apa pun yang sebelumnya tidak bisa, dan semua yang akan ditulisnya tetap menunggu persetujuan Anda.",
   "version.that_taf": "Taf itu",
   "version.title": "Versi",
   "version.trial.badge": "Uji coba",

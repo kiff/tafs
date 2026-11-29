@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "Αντιγραφή αυτής της απάντησης",
   "chat.answer.more": "Περισσότερες ενέργειες",
-  "chat.answered_card_above": "Απάντησε στην κάρτα παραπάνω",
+  "chat.answered_card_above": "Έγραψες αντί γι' αυτό",
   "chat.answering": "Απαντά",
   "chat.attach.not_a_photo": "Το {name} δεν διαβάστηκε ως φωτογραφία.",
   "chat.attach.too_big": "Το {name} είναι {size}· το μέγιστο είναι {most}.",

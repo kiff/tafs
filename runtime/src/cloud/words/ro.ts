@@ -823,6 +823,7 @@ export const ro: Words = {
   install_check_changed: (n: number) => `Versiunea ${n} nu este instalată: ce ar citi verificarea ei s-a schimbat după ce ați văzut. Uitați-vă din nou la versiune, apoi instalați-o.`,
   check_not_moved: (n) => `Versiunea ${n} este instalată, dar verificarea ei citește încă conexiunea pe care ați eliminat-o, așa că rulările programate nu pot porni. Mutați verificarea pentru a încerca din nou.`,
   check_not_moved_retry: "Mutați verificarea",
+  check_not_live: (n) => `Versiunea ${n} nu mai este instalată, așa că verificarea ei nu a fost mutată și nimic nu s-a schimbat. Uitați-vă din nou la versiuni.`,
   install_not_a_read: (n: number) => `Versiunea ${n} nu este instalată: verificarea ei programată ar schimba ceva, iar o verificare poate doar citi. Rugați-l pe Coach să schimbe verificarea cu una care doar citește, apoi instalați acea versiune.`,
   coach_line_raw_result: "S-a terminat: pentru a vedea răspunsul, deschideți rularea lui.",
   runs_more: "Arătați toate rulările",

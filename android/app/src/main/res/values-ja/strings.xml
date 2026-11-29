@@ -111,7 +111,12 @@
     <string name="approval_request_kept">リクエストは保持されています。</string>
     <string name="approval_security_key_add">キーを追加</string>
     <string name="approval_security_key_add_enter_pin">追加するにはセキュリティキーのPINを入力してください。tafsは毎回PINを求め、保存することはありません。</string>
+    <string name="approval_security_key_add_later">キーは後で追加できます。スマートフォンの「アカウント › デバイス」から、このコンピュータをもう一度ペアリングしてください。</string>
+    <string name="approval_security_key_add_not_password">これはキー自体のPINで、tafsのパスワードではありません。</string>
+    <string name="approval_security_key_add_plug_in">追加するには、キーを差し込んでください。</string>
+    <string name="approval_security_key_add_skip">キーがない場合は、代わりにスマートフォンで承認してください。このコンピュータで承認が必要になると、スマートフォンが指紋または顔を求めます。</string>
     <string name="approval_security_key_add_title">このコンピュータにセキュリティキーを追加</string>
+    <string name="approval_security_key_add_what">セキュリティキーは、YubiKeyなどの小さなUSBキーで、このコンピュータでの承認に使います。使うかどうかは任意です。</string>
     <string name="approval_security_key_before">この操作にはセキュリティキーが必要です：%1$s。キーを差し込み、タッチして、PIN を入力してください。</string>
     <string name="approval_security_key_enter_pin">セキュリティキーのPINを入力してください。tafsは毎回PINを求め、保存することはありません。</string>
     <string name="approval_security_key_failed">セキュリティキーで署名できなかったため、何も承認されていません。リクエストは保持されています。準備ができたらもう一度承認してください。</string>
@@ -138,6 +143,7 @@
         <item quantity="other">キーがロックされるまで、あと%1$s回試せます。</item>
     </plurals>
     <string name="approval_security_key_unplugged">セキュリティキーが抜かれたため、何も承認されていません。リクエストは保持されています。準備ができたらもう一度承認してください。</string>
+    <string name="approval_security_key_use_phone">スマートフォンを使う</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="other">PINが違います。キーがロックされるまで、あと%1$s回試せます。</item>
     </plurals>
@@ -464,7 +470,7 @@
     <string name="card_within_card">Cardの範囲内</string>
     <string name="chat_answer_copy_label">この回答をコピー</string>
     <string name="chat_answer_more">その他の操作</string>
-    <string name="chat_answered_card_above">上のカードに回答しました</string>
+    <string name="chat_answered_card_above">代わりにメッセージを書きました</string>
     <string name="chat_answering">回答中</string>
     <string name="chat_attach_not_a_photo">%1$sを写真として読み込めませんでした。</string>
     <string name="chat_attach_too_big">%1$sのサイズは%2$sで、上限は%3$sです。</string>
@@ -2660,6 +2666,8 @@
     <string name="version_start_trying">試用を開始</string>
     <string name="version_stop_and_install">止めてインストール</string>
     <string name="version_switch_not_cancelled">切り替えはキャンセルされませんでした。%1$s</string>
+    <string name="version_tap_narrow">このバージョンのCardで新たに許可されることはありません。tafは以前できなかった読み取り、書き込み、支出はできません。書き込もうとするものはすべて、引き続きあなたの承認を待ちます。</string>
+    <string name="version_tap_words">このバージョンで変わるのは、tafへの指示だけです。tafは以前できなかった読み取り、書き込み、支出はできません。書き込もうとするものはすべて、引き続きあなたの承認を待ちます。</string>
     <string name="version_that_taf">そのtaf</string>
     <string name="version_title">バージョン</string>
     <string name="version_trial_badge">試用</string>

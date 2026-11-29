@@ -52,7 +52,12 @@
   "approval.request_kept": " A kérés megmarad.",
   "approval.security_key.add": "Kulcs hozzáadása",
   "approval.security_key.add_enter_pin": "A hozzáadáshoz add meg a biztonsági kulcsod PIN-kódját. A tafs minden alkalommal kéri, és soha nem tárolja.",
+  "approval.security_key.add_later": "Kulcsot később is hozzáadhatsz: párosítsd újra ezt a számítógépet a telefonodról, a Fiók › Eszközök részben.",
+  "approval.security_key.add_not_password": "Ez magának a kulcsnak a PIN-kódja, nem tafs-jelszó.",
+  "approval.security_key.add_plug_in": "A hozzáadáshoz csatlakoztasd a kulcsodat.",
+  "approval.security_key.add_skip": "Nincs kulcsod? Hagyd jóvá a telefonodon: ha ennek a számítógépnek szüksége van az engedélyedre, a telefonod az ujjlenyomatodat vagy az arcodat kéri.",
   "approval.security_key.add_title": "A biztonsági kulcsod hozzáadása ehhez a számítógéphez",
+  "approval.security_key.add_what": "A biztonsági kulcs egy kis USB-kulcs, például egy YubiKey, amellyel ezen a számítógépen hagysz jóvá. Nem kötelező.",
   "approval.security_key.before": "Ehhez a biztonsági kulcsodra van szükség: {act}. Csatlakoztasd, érintsd meg, és add meg a PIN-kódját.",
   "approval.security_key.enter_pin": "Add meg a biztonsági kulcsod PIN-kódját. A tafs minden alkalommal kéri, és soha nem tárolja.",
   "approval.security_key.failed": "A biztonsági kulcs nem tudott aláírni, így semmi sem lett jóváhagyva. A kérés megmarad: hagyd jóvá újra, ha készen állsz.",
@@ -80,6 +85,7 @@
     "other": "Még {count} próbálkozás, mielőtt a kulcs zárolódik."
   },
   "approval.security_key.unplugged": "A biztonsági kulcsot kihúzták, így semmi sem lett jóváhagyva. A kérés megmarad: hagyd jóvá újra, ha készen állsz.",
+  "approval.security_key.use_phone": "A telefonom használata",
   "approval.security_key.wrong_pin": {
     "one": "Hibás PIN-kód. Még {count} próbálkozás, mielőtt a kulcs zárolódik.",
     "other": "Hibás PIN-kód. Még {count} próbálkozás, mielőtt a kulcs zárolódik."

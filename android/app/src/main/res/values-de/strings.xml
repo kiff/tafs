@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" Die Anfrage bleibt erhalten."</string>
     <string name="approval_security_key_add">Schlüssel hinzufügen</string>
     <string name="approval_security_key_add_enter_pin">Gib die PIN deines Sicherheitsschlüssels ein, um ihn hinzuzufügen. tafs fragt jedes Mal danach und speichert sie nie.</string>
+    <string name="approval_security_key_add_later">Du kannst später einen Schlüssel hinzufügen: Kopple diesen Computer erneut von deinem Handy aus, unter Konto › Geräte.</string>
+    <string name="approval_security_key_add_not_password">Das ist die eigene PIN deines Schlüssels, kein tafs-Passwort.</string>
+    <string name="approval_security_key_add_plug_in">Steck deinen Schlüssel ein, um ihn hinzuzufügen.</string>
+    <string name="approval_security_key_add_skip">Kein Schlüssel? Genehmige stattdessen auf deinem Handy: Wenn dieser Computer dein OK braucht, fragt dein Handy nach deinem Fingerabdruck oder Gesicht.</string>
     <string name="approval_security_key_add_title">Deinen Sicherheitsschlüssel zu diesem Computer hinzufügen</string>
+    <string name="approval_security_key_add_what">Ein Sicherheitsschlüssel ist ein kleiner USB-Schlüssel, etwa ein YubiKey, mit dem du auf diesem Computer genehmigst. Er ist optional.</string>
     <string name="approval_security_key_before">Dafür brauchst du deinen Sicherheitsschlüssel: %1$s. Steck ihn ein, berühre ihn und gib seine PIN ein.</string>
     <string name="approval_security_key_enter_pin">Gib die PIN deines Sicherheitsschlüssels ein. tafs fragt jedes Mal danach und speichert sie nie.</string>
     <string name="approval_security_key_failed">Der Sicherheitsschlüssel konnte nicht signieren, also wurde nichts genehmigt. Die Anfrage bleibt erhalten: Genehmige erneut, wenn du so weit bist.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Noch %1$s Versuche, bevor der Schlüssel gesperrt wird.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Der Sicherheitsschlüssel wurde abgezogen, also wurde nichts genehmigt. Die Anfrage bleibt erhalten: Genehmige erneut, wenn du so weit bist.</string>
+    <string name="approval_security_key_use_phone">Mein Handy verwenden</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Falsche PIN. Noch %1$s Versuch, bevor der Schlüssel gesperrt wird.</item>
         <item quantity="other">Falsche PIN. Noch %1$s Versuche, bevor der Schlüssel gesperrt wird.</item>
@@ -490,7 +496,7 @@
     <string name="card_within_card">innerhalb der Card</string>
     <string name="chat_answer_copy_label">Diese Antwort kopieren</string>
     <string name="chat_answer_more">Weitere Aktionen</string>
-    <string name="chat_answered_card_above">Karte oben beantwortet</string>
+    <string name="chat_answered_card_above">Du hast stattdessen geschrieben</string>
     <string name="chat_answering">Antwortet</string>
     <string name="chat_attach_not_a_photo">%1$s konnte nicht als Foto gelesen werden.</string>
     <string name="chat_attach_too_big">%1$s ist %2$s groß; erlaubt sind höchstens %3$s.</string>
@@ -2732,6 +2738,8 @@
     <string name="version_start_trying">Test starten</string>
     <string name="version_stop_and_install">Stoppen und installieren</string>
     <string name="version_switch_not_cancelled">Der Wechsel wurde nicht abgebrochen. %1$s</string>
+    <string name="version_tap_narrow">Die Card dieser Version erlaubt nichts Neues. Dein taf kann nichts lesen, schreiben oder ausgeben, was er vorher nicht konnte, und alles, was er schreiben würde, wartet weiterhin auf deine Genehmigung.</string>
+    <string name="version_tap_words">Diese Version ändert nur die Anweisungen, nach denen dein taf arbeitet. Dein taf kann nichts lesen, schreiben oder ausgeben, was er vorher nicht konnte, und alles, was er schreiben würde, wartet weiterhin auf deine Genehmigung.</string>
     <string name="version_that_taf">Dieser taf</string>
     <string name="version_title">Versionen</string>
     <string name="version_trial_badge">Test</string>

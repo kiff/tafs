@@ -392,6 +392,7 @@ export const ptBR: Words = {
   install_check_changed: (n) => `A versão ${n} não foi instalada: o que a verificação dela leria mudou depois que você viu. Veja a versão de novo e depois instale.`,
   check_not_moved: (n) => `A versão ${n} está instalada, mas a verificação dela ainda lê a conexão que você removeu, então as execuções agendadas não podem começar. Mova a verificação para tentar de novo.`,
   check_not_moved_retry: "Mover a verificação",
+  check_not_live: (n) => `A versão ${n} não está mais instalada, então a verificação dela não foi movida e nada mudou. Veja as versões de novo.`,
   install_not_a_read: (n) => `A versão ${n} não foi instalada: sua verificação prevista alteraria algo, e uma verificação só pode ler. Pode pedir ao Coach para mudar a verificação para uma que só leia e depois instalar essa versão.`,
   coach_line_raw_result: "Terminou: abra sua execução para ver a resposta.",
   runs_end: "Nada mais antigo nas execuções salvas",

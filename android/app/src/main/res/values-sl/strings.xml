@@ -114,7 +114,12 @@
     <string name="approval_request_kept">" Zahteva ostane."</string>
     <string name="approval_security_key_add">Dodaj ključ</string>
     <string name="approval_security_key_add_enter_pin">Za dodajanje vnesite PIN varnostnega ključa. tafs ga zahteva vsakič in ga nikoli ne shrani.</string>
+    <string name="approval_security_key_add_later">Ključ lahko dodate pozneje: ta računalnik znova seznanite s telefona, v Račun › Naprave.</string>
+    <string name="approval_security_key_add_not_password">To je PIN samega ključa, ne geslo za tafs.</string>
+    <string name="approval_security_key_add_plug_in">Ključ dodate tako, da ga priključite.</string>
+    <string name="approval_security_key_add_skip">Nimate ključa? Odobrite v telefonu: ko ta računalnik potrebuje vašo odobritev, telefon zahteva prstni odtis ali obraz.</string>
     <string name="approval_security_key_add_title">Dodajte svoj varnostni ključ temu računalniku</string>
+    <string name="approval_security_key_add_what">Varnostni ključ je majhen ključ USB, na primer YubiKey, s katerim odobravate v tem računalniku. Ni obvezen.</string>
     <string name="approval_security_key_before">Za to je potreben vaš varnostni ključ: %1$s. Priključite ga, se ga dotaknite in vnesite njegov PIN.</string>
     <string name="approval_security_key_enter_pin">Vnesite PIN varnostnega ključa. tafs ga zahteva vsakič in ga nikoli ne shrani.</string>
     <string name="approval_security_key_failed">Varnostni ključ ni mogel podpisati, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova, ko boste pripravljeni.</string>
@@ -144,6 +149,7 @@
         <item quantity="other">Še %1$s poskusov, preden se ključ zaklene.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Varnostni ključ je bil izključen, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova, ko boste pripravljeni.</string>
+    <string name="approval_security_key_use_phone">Uporabi moj telefon</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Napačen PIN. Še %1$s poskus, preden se ključ zaklene.</item>
         <item quantity="two">Napačen PIN. Še %1$s poskusa, preden se ključ zaklene.</item>
@@ -542,7 +548,7 @@
     <string name="card_within_card">znotraj Card</string>
     <string name="chat_answer_copy_label">Kopiraj ta odgovor</string>
     <string name="chat_answer_more">Več dejanj</string>
-    <string name="chat_answered_card_above">Odgovor na kartico zgoraj</string>
+    <string name="chat_answered_card_above">Namesto tega ste napisali</string>
     <string name="chat_answering">Odgovarja</string>
     <string name="chat_attach_not_a_photo">%1$s ni bilo mogoče prebrati kot fotografijo.</string>
     <string name="chat_attach_too_big">%1$s ima %2$s; največ je %3$s.</string>
@@ -2876,6 +2882,8 @@
     <string name="version_start_trying">Začni preizkušati</string>
     <string name="version_stop_and_install">Ustavi in namesti</string>
     <string name="version_switch_not_cancelled">Preklop ni bil preklican. %1$s</string>
+    <string name="version_tap_narrow">Card te različice ne dovoljuje ničesar novega. Vaš taf ne more brati, pisati ali porabiti ničesar, česar prej ni mogel, in vse, kar bi zapisal, še vedno čaka na vašo odobritev.</string>
+    <string name="version_tap_words">Ta različica spremeni le navodila, ki jim sledi vaš taf. Vaš taf ne more brati, pisati ali porabiti ničesar, česar prej ni mogel, in vse, kar bi zapisal, še vedno čaka na vašo odobritev.</string>
     <string name="version_that_taf">Ta taf</string>
     <string name="version_title">Različice</string>
     <string name="version_trial_badge">Preizkus</string>

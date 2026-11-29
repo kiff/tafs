@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" Het verzoek blijft bewaard."</string>
     <string name="approval_security_key_add">Sleutel toevoegen</string>
     <string name="approval_security_key_add_enter_pin">Voer de pincode van je beveiligingssleutel in om hem toe te voegen. tafs vraagt er elke keer om en bewaart hem nooit.</string>
+    <string name="approval_security_key_add_later">Je kunt later een sleutel toevoegen: koppel deze computer opnieuw vanaf je telefoon, via Account › Apparaten.</string>
+    <string name="approval_security_key_add_not_password">Dit is de eigen pincode van je sleutel, geen tafs-wachtwoord.</string>
+    <string name="approval_security_key_add_plug_in">Steek je sleutel erin om hem toe te voegen.</string>
+    <string name="approval_security_key_add_skip">Geen sleutel? Keur dan goed op je telefoon: als deze computer je akkoord nodig heeft, vraagt je telefoon om je vingerafdruk of gezicht.</string>
     <string name="approval_security_key_add_title">Je beveiligingssleutel aan deze computer toevoegen</string>
+    <string name="approval_security_key_add_what">Een beveiligingssleutel is een kleine usb-sleutel, zoals een YubiKey, waarmee je op deze computer goedkeurt. Hij is optioneel.</string>
     <string name="approval_security_key_before">Hiervoor heb je je beveiligingssleutel nodig: %1$s. Steek hem erin, raak hem aan en voer de pincode in.</string>
     <string name="approval_security_key_enter_pin">Voer de pincode van je beveiligingssleutel in. tafs vraagt er elke keer om en bewaart hem nooit.</string>
     <string name="approval_security_key_failed">De beveiligingssleutel kon niet ondertekenen, dus er is niets goedgekeurd. Het verzoek blijft bewaard: keur het goed wanneer je klaar bent.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Nog %1$s pogingen voordat de sleutel vergrendelt.</item>
     </plurals>
     <string name="approval_security_key_unplugged">De beveiligingssleutel is eruit gehaald, dus er is niets goedgekeurd. Het verzoek blijft bewaard: keur het goed wanneer je klaar bent.</string>
+    <string name="approval_security_key_use_phone">Mijn telefoon gebruiken</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Verkeerde pincode. Nog %1$s poging voordat de sleutel vergrendelt.</item>
         <item quantity="other">Verkeerde pincode. Nog %1$s pogingen voordat de sleutel vergrendelt.</item>
@@ -490,7 +496,7 @@
     <string name="card_within_card">binnen de Card</string>
     <string name="chat_answer_copy_label">Dit antwoord kopiëren</string>
     <string name="chat_answer_more">Meer acties</string>
-    <string name="chat_answered_card_above">Beantwoord via de kaart hierboven</string>
+    <string name="chat_answered_card_above">Je schreef in plaats daarvan</string>
     <string name="chat_answering">Antwoordt</string>
     <string name="chat_attach_not_a_photo">%1$s kon niet als foto worden gelezen.</string>
     <string name="chat_attach_too_big">%1$s is %2$s; het maximum is %3$s.</string>
@@ -2732,6 +2738,8 @@
     <string name="version_start_trying">Beginnen met uitproberen</string>
     <string name="version_stop_and_install">Stoppen en installeren</string>
     <string name="version_switch_not_cancelled">Het overschakelen is niet geannuleerd. %1$s</string>
+    <string name="version_tap_narrow">De Card van deze versie staat niets nieuws toe. Je taf kan niets lezen, schrijven of uitgeven wat het eerder niet kon, en alles wat het zou schrijven wacht nog steeds op je goedkeuring.</string>
+    <string name="version_tap_words">Deze versie verandert alleen de instructies die je taf volgt. Je taf kan niets lezen, schrijven of uitgeven wat het eerder niet kon, en alles wat het zou schrijven wacht nog steeds op je goedkeuring.</string>
     <string name="version_that_taf">Dat taf</string>
     <string name="version_title">Versies</string>
     <string name="version_trial_badge">Proef</string>

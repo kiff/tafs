@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "Dit antwoord kopiëren",
   "chat.answer.more": "Meer acties",
-  "chat.answered_card_above": "Beantwoord via de kaart hierboven",
+  "chat.answered_card_above": "Je schreef in plaats daarvan",
   "chat.answering": "Antwoordt",
   "chat.attach.not_a_photo": "{name} kon niet als foto worden gelezen.",
   "chat.attach.too_big": "{name} is {size}; het maximum is {most}.",

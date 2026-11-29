@@ -1,0 +1,1 @@
+- **The Coach result contract with kiff/agents is checked in its own workflow.** A pull request passes when kiff/agents' main matches its base or its own copy, so neither half of a pair fails it, and one that changes `contracts/coach-result-fields.json` is named so its partner isn't forgotten. Main, a nightly run and a run by hand fail on any difference.

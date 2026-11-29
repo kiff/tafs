@@ -289,6 +289,14 @@ final class ToolWordsTests: XCTestCase {
         XCTAssertEqual(AppModel.tafActivityWords("bxkwf7vi_list_accounts"), "Asking KIFF to run list accounts…")
         XCTAssertEqual(KIFFMapping.name("bxkwf7vi_get_charge", title: nil), "get charge")
         XCTAssertEqual(KIFFMapping.name("bxkwf7vi_get_charge", title: "Read Stripe API data"), "Read Stripe API data")
+        // planque's browser tools with their grant's mark: the mark is an id, never shown (the owner's review: "browse open
+        // wyyq"); bare, or any other tool's last word of four, stays.
+        XCTAssertEqual(KIFFMapping.toolWords("browse_open_wyyq"), "browse open")
+        XCTAssertEqual(KIFFMapping.toolWords("browse_hand_result_k3f9"), "browse hand result")
+        XCTAssertEqual(KIFFMapping.toolWords("browse_read"), "browse read")
+        XCTAssertEqual(KIFFMapping.toolWords("list_user_data"), "list user data", "a real last word stays")
+        XCTAssertEqual(KIFFMapping.name("browse_checkout_kpzl", title: nil), "browse checkout")
+        XCTAssertEqual(KIFFMapping.says("browse_open_wyyq", title: "Open a page on your sites"), "Open a page on your sites")
     }
 
     func testAVendorReadsAsPeopleSayIt() {

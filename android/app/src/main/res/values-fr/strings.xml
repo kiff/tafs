@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" La demande est conservée."</string>
     <string name="approval_security_key_add">Ajouter la clé</string>
     <string name="approval_security_key_add_enter_pin">Saisissez le code PIN de votre clé de sécurité pour l\'ajouter. tafs le demande à chaque fois et ne l\'enregistre jamais.</string>
+    <string name="approval_security_key_add_later">Vous pourrez ajouter une clé plus tard : associez de nouveau cet ordinateur depuis votre téléphone, dans Compte › Appareils.</string>
+    <string name="approval_security_key_add_not_password">C\'est le code PIN propre à votre clé, pas un mot de passe tafs.</string>
+    <string name="approval_security_key_add_plug_in">Branchez votre clé pour l\'ajouter.</string>
+    <string name="approval_security_key_add_skip">Pas de clé ? Approuvez plutôt sur votre téléphone : quand cet ordinateur a besoin de votre accord, votre téléphone vous demande votre empreinte digitale ou votre visage.</string>
     <string name="approval_security_key_add_title">Ajouter votre clé de sécurité à cet ordinateur</string>
+    <string name="approval_security_key_add_what">Une clé de sécurité est une petite clé USB, comme une YubiKey, qui approuve sur cet ordinateur. Elle est facultative.</string>
     <string name="approval_security_key_before">Il faut votre clé de sécurité : %1$s. Branchez-la, touchez-la, puis saisissez son code PIN.</string>
     <string name="approval_security_key_enter_pin">Saisissez le code PIN de votre clé de sécurité. tafs le demande à chaque fois et ne l\'enregistre jamais.</string>
     <string name="approval_security_key_failed">La clé de sécurité n\'a pas pu signer : rien n\'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Encore %1$s essais avant que la clé ne se verrouille.</item>
     </plurals>
     <string name="approval_security_key_unplugged">La clé de sécurité a été débranchée : rien n\'a été approuvé. La demande est conservée : approuvez à nouveau quand vous êtes prêt.</string>
+    <string name="approval_security_key_use_phone">Utiliser mon téléphone</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Code PIN incorrect. Encore %1$s essai avant que la clé ne se verrouille.</item>
         <item quantity="other">Code PIN incorrect. Encore %1$s essais avant que la clé ne se verrouille.</item>
@@ -490,7 +496,7 @@
     <string name="card_within_card">dans la Card</string>
     <string name="chat_answer_copy_label">Copier cette réponse</string>
     <string name="chat_answer_more">Plus d\'actions</string>
-    <string name="chat_answered_card_above">A répondu à la fiche ci-dessus</string>
+    <string name="chat_answered_card_above">Vous avez écrit à la place</string>
     <string name="chat_answering">Réponse en cours</string>
     <string name="chat_attach_not_a_photo">%1$s n\'a pas pu être lu comme une photo.</string>
     <string name="chat_attach_too_big">%1$s fait %2$s ; le maximum est %3$s.</string>
@@ -2732,6 +2738,8 @@
     <string name="version_start_trying">Commencer l\'essai</string>
     <string name="version_stop_and_install">L\'arrêter et installer</string>
     <string name="version_switch_not_cancelled">Le changement n\'a pas été annulé. %1$s</string>
+    <string name="version_tap_narrow">La Card de cette version n\'autorise rien de nouveau. Votre taf ne peut rien lire, écrire ni dépenser de plus qu\'avant, et tout ce qu\'il écrirait attend toujours votre approbation.</string>
+    <string name="version_tap_words">Cette version change seulement les instructions que suit votre taf. Votre taf ne peut rien lire, écrire ni dépenser de plus qu\'avant, et tout ce qu\'il écrirait attend toujours votre approbation.</string>
     <string name="version_that_taf">Ce taf</string>
     <string name="version_title">Versions</string>
     <string name="version_trial_badge">Essai</string>

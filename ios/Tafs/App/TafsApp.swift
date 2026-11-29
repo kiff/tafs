@@ -300,6 +300,9 @@ struct RootView: View {
         } message: {
             Text(Words.Settings.TimeZoneOffer.textDevice(device: ThisDevice.kind, zone: model.kiffAccount?.timeZone ?? "UTC"))
         }
+        // A version a plain tap installs: what it changes, then Install or Cancel, with no Face ID (AppModel.TapInstall). On a
+        // view of its own, not in this chain, so it shares no presentation with the screen's other alerts.
+        .background { TapInstallAlert().environmentObject(model) }
         .alert(Words.Common.notDone, isPresented: Binding(
             get: { model.lastError != nil },
             set: { if !$0 { model.lastError = nil } }
@@ -310,6 +313,25 @@ struct RootView: View {
         }
         // The whole screen, ✦ and the panels with it, when it's laid out again.
         .id(layoutEpoch)
+    }
+}
+
+/// The tap install's alert (`AppModel.askTapInstall`), on an empty view behind the screen.
+private struct TapInstallAlert: View {
+    @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        Color.clear
+            .accessibilityHidden(true)
+            .alert(Words.Version.installTitle(version: "\(model.tapInstall?.n ?? 0)"), isPresented: Binding(
+                get: { model.tapInstall != nil },
+                set: { if !$0 { model.answerTapInstall(false) } }
+            )) {
+                Button(Words.Version.install) { model.answerTapInstall(true) }
+                Button(Words.Common.cancel, role: .cancel) { model.answerTapInstall(false) }
+            } message: {
+                Text(model.tapInstall?.message ?? "")
+            }
     }
 }
 

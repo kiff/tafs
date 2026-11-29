@@ -715,6 +715,12 @@ first, then re-pointed: Coach says so and never copies it into a new version
 
 A browser taf's Card says it opens pages on its sites and reads them, never that it only
 reads: opening a page can act on a site (`a-browser-taf@10`).
+Its Card names the tools by the names its grant's answer gave them (`browse_open_4vxj`),
+which KIFF requires, and its instructions open one page at a time, never several at once,
+in either browser; planque spaces the opens (`a-browser-taf@15`). From `a-browser-taf@16` the
+skill says only that, since a site's crawl-delay is kept from planque's Web Bot Auth batch on:
+a skill states only what's live. A job that reports pages gives each link a readable name, as
+a Markdown link (`a-browser-taf@16`).
 
 ## Coach's own tools
 

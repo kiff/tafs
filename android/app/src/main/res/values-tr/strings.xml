@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" İstek korunuyor."</string>
     <string name="approval_security_key_add">Anahtarı ekle</string>
     <string name="approval_security_key_add_enter_pin">Eklemek için güvenlik anahtarınızın PIN\'ini girin. tafs her seferinde ister ve asla saklamaz.</string>
+    <string name="approval_security_key_add_later">Anahtarı daha sonra ekleyebilirsiniz: bu bilgisayarı telefonunuzdan, Hesap › Cihazlar bölümünde yeniden eşleyin.</string>
+    <string name="approval_security_key_add_not_password">Bu, anahtarın kendi PIN\'idir; bir tafs parolası değildir.</string>
+    <string name="approval_security_key_add_plug_in">Eklemek için anahtarınızı takın.</string>
+    <string name="approval_security_key_add_skip">Anahtarınız yok mu? Bunun yerine telefonunuzda onaylayın: bu bilgisayarın onayınıza ihtiyacı olduğunda telefonunuz parmak izinizi ya da yüzünüzü ister.</string>
     <string name="approval_security_key_add_title">Güvenlik anahtarınızı bu bilgisayara ekleyin</string>
+    <string name="approval_security_key_add_what">Güvenlik anahtarı, bu bilgisayarda onay vermenizi sağlayan, YubiKey gibi küçük bir USB anahtardır. İsteğe bağlıdır.</string>
     <string name="approval_security_key_before">Bunun için güvenlik anahtarınız gerekir: %1$s. Takın, dokunun ve PIN\'ini girin.</string>
     <string name="approval_security_key_enter_pin">Güvenlik anahtarınızın PIN\'ini girin. tafs her seferinde ister ve asla saklamaz.</string>
     <string name="approval_security_key_failed">Güvenlik anahtarı imzalayamadı, bu yüzden hiçbir şey onaylanmadı. İstek korunuyor: hazır olduğunuzda tekrar onaylayın.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Anahtar kilitlenmeden önce %1$s deneme hakkı kaldı.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Güvenlik anahtarı çıkarıldı, bu yüzden hiçbir şey onaylanmadı. İstek korunuyor: hazır olduğunuzda tekrar onaylayın.</string>
+    <string name="approval_security_key_use_phone">Telefonumu kullan</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Yanlış PIN. Anahtar kilitlenmeden önce %1$s deneme hakkı kaldı.</item>
         <item quantity="other">Yanlış PIN. Anahtar kilitlenmeden önce %1$s deneme hakkı kaldı.</item>
@@ -490,7 +496,7 @@
     <string name="card_within_card">Card içinde</string>
     <string name="chat_answer_copy_label">Bu yanıtı kopyala</string>
     <string name="chat_answer_more">Diğer eylemler</string>
-    <string name="chat_answered_card_above">Yukarıdaki karta yanıt verildi</string>
+    <string name="chat_answered_card_above">Bunun yerine yazdınız</string>
     <string name="chat_answering">Yanıtlıyor</string>
     <string name="chat_attach_not_a_photo">%1$s fotoğraf olarak okunamadı.</string>
     <string name="chat_attach_too_big">%1$s %2$s; en fazla %3$s olabilir.</string>
@@ -2732,6 +2738,8 @@
     <string name="version_start_trying">Denemeye başla</string>
     <string name="version_stop_and_install">Durdur ve kur</string>
     <string name="version_switch_not_cancelled">Geçiş iptal edilmedi. %1$s</string>
+    <string name="version_tap_narrow">Bu sürümün Card\'ı yeni hiçbir şeye izin vermez. Taf\'ınız daha önce yapamadığı hiçbir okuma, yazma veya harcama yapamaz ve yazacağı her şey hâlâ onayınızı bekler.</string>
+    <string name="version_tap_words">Bu sürüm yalnızca taf\'ınızın izlediği talimatları değiştirir. Taf\'ınız daha önce yapamadığı hiçbir okuma, yazma veya harcama yapamaz ve yazacağı her şey hâlâ onayınızı bekler.</string>
     <string name="version_that_taf">O taf</string>
     <string name="version_title">Sürümler</string>
     <string name="version_trial_badge">Deneme</string>

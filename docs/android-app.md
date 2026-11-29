@@ -940,6 +940,18 @@ before its confirmation (`trial-check-moved`). The install carries `{tool, grant
 `/trial/install`, and tafs cloud moves the check only to that read. The app keeps the first answer for that version, because
 its own Install asks for the switch again. It forgets it on Cancel, on Go back, and once the version is live. Any other shape
 reads as none, and the install carries nothing (Android 155; iPhone, iPad and Mac follow).
+**A check that couldn't move:** if the version went live but the schedule's write failed, `…/live` or `/trial/install`
+answers `check_not_moved: {words, retry: {label, check: {tool, grant}}}`. Versions then shows tafs cloud's `words` at the
+top of the sheet (`check-not-moved`), with a button named by its `label` (`move-check`, "Move the check")
+(`AppState.checksNotMoved`, `AppModel.moveCheck`). The button sends `{tool, grant}` back as `check` to the live version's
+`…/live`, which runs only the move and switches nothing (`TafsCloud.retryCheckMove`). The answer decides what's next:
+- `check_moved`, or nothing to move: the line and the button go;
+- `check_not_moved` again: they stay;
+- a 409 (`check_changed`, what it would read changed): the button goes, the versions are read again, and tafs cloud's
+  words show there;
+- any other failure: the button stays, with the reason.
+
+A `check_not_moved` missing a part, or in another shape, reads as none (as on the iPhone). The button is for the live version only: once a read of the versions shows its version isn't live (another device made another one live) or a switch is under way, it goes, so a stale tap never asks an older version to go live again.
 
 **A draft's Cards** (`DraftCardsView`, in Coach's approval card and in Versions): its new Cards show as one
 panel, **A new Card** (KIFF's draft has one Card per tool, which read as five Cards to approve). Each Card's lines stay

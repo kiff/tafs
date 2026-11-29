@@ -1,0 +1,1 @@
+- **Move the check goes once its version isn't live (Android).** If another device makes another version live, or a switch is under way, the next read of the versions takes the button away, so a stale tap can't ask an older version to go live again. [docs/android-app.md](docs/android-app.md)

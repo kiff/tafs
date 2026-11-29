@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "Sao chép câu trả lời này",
   "chat.answer.more": "Thêm thao tác",
-  "chat.answered_card_above": "Đã trả lời thẻ ở trên",
+  "chat.answered_card_above": "Bạn đã viết thay vào đó",
   "chat.answering": "Đang trả lời",
   "chat.attach.not_a_photo": "Không thể đọc {name} như một bức ảnh.",
   "chat.attach.too_big": "{name} nặng {size}; tối đa là {most}.",

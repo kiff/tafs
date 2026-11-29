@@ -52,7 +52,12 @@
   "approval.request_kept": " The request is kept.",
   "approval.security_key.add": "Add key",
   "approval.security_key.add_enter_pin": "Enter your security key's PIN to add it. tafs asks for it each time and never stores it.",
+  "approval.security_key.add_later": "You can add a key later: pair this computer again from your phone, in Account › Devices.",
+  "approval.security_key.add_not_password": "This is your key's own PIN, not a tafs password.",
+  "approval.security_key.add_plug_in": "Plug in your key to add it.",
+  "approval.security_key.add_skip": "No key? Approve on your phone instead: when this computer needs your OK, your phone asks for your fingerprint or face.",
   "approval.security_key.add_title": "Add your security key to this computer",
+  "approval.security_key.add_what": "A security key is a small USB key, such as a YubiKey, that approves things on this computer. It's optional.",
   "approval.security_key.before": "This needs your security key: {act}. Plug it in, then touch it and enter its PIN.",
   "approval.security_key.enter_pin": "Enter your security key's PIN. tafs asks for it each time and never stores it.",
   "approval.security_key.failed": "The security key couldn't sign, so nothing was approved. The request is kept: approve again when you're ready.",
@@ -80,6 +85,7 @@
     "other": "{count} tries left before the key locks."
   },
   "approval.security_key.unplugged": "The security key was unplugged, so nothing was approved. The request is kept: approve again when you're ready.",
+  "approval.security_key.use_phone": "Use my phone",
   "approval.security_key.wrong_pin": {
     "one": "Wrong PIN. {count} try left before the key locks.",
     "other": "Wrong PIN. {count} tries left before the key locks."

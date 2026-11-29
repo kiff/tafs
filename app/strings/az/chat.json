@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "Bu cavabı kopyalayın",
   "chat.answer.more": "Digər əməliyyatlar",
-  "chat.answered_card_above": "Yuxarıdakı kartı cavablandırdı",
+  "chat.answered_card_above": "Bunun əvəzinə yazdınız",
   "chat.answering": "Cavablandırılır",
   "chat.attach.not_a_photo": "{name} foto kimi oxuna bilmədi.",
   "chat.attach.too_big": "{name} {size} həcmindədir; ən çoxu {most}-dir.",

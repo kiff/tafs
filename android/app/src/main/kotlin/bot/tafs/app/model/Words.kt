@@ -138,7 +138,12 @@ object Words {
     object SecurityKey {
       val add: String get() = Res.s(R.string.approval_security_key_add)
       val addEnterPin: String get() = Res.s(R.string.approval_security_key_add_enter_pin)
+      val addLater: String get() = Res.s(R.string.approval_security_key_add_later)
+      val addNotPassword: String get() = Res.s(R.string.approval_security_key_add_not_password)
+      val addPlugIn: String get() = Res.s(R.string.approval_security_key_add_plug_in)
+      val addSkip: String get() = Res.s(R.string.approval_security_key_add_skip)
       val addTitle: String get() = Res.s(R.string.approval_security_key_add_title)
+      val addWhat: String get() = Res.s(R.string.approval_security_key_add_what)
       fun before(act: String): String = Res.s(R.string.approval_security_key_before, act)
       val enterPin: String get() = Res.s(R.string.approval_security_key_enter_pin)
       val failed: String get() = Res.s(R.string.approval_security_key_failed)
@@ -163,6 +168,7 @@ object Words {
       val touch: String get() = Res.s(R.string.approval_security_key_touch)
       fun triesLeft(count: Int): String = Res.p(R.plurals.approval_security_key_tries_left, count, Res.number(count))
       val unplugged: String get() = Res.s(R.string.approval_security_key_unplugged)
+      val usePhone: String get() = Res.s(R.string.approval_security_key_use_phone)
       fun wrongPin(count: Int): String = Res.p(R.plurals.approval_security_key_wrong_pin, count, Res.number(count))
       val wrongPinNoCount: String get() = Res.s(R.string.approval_security_key_wrong_pin_no_count)
     }
@@ -2942,6 +2948,8 @@ object Words {
     val startTrying: String get() = Res.s(R.string.version_start_trying)
     val stopAndInstall: String get() = Res.s(R.string.version_stop_and_install)
     fun switchNotCancelled(why: String): String = Res.s(R.string.version_switch_not_cancelled, why)
+    val tapNarrow: String get() = Res.s(R.string.version_tap_narrow)
+    val tapWords: String get() = Res.s(R.string.version_tap_words)
     val thatTaf: String get() = Res.s(R.string.version_that_taf)
     val title: String get() = Res.s(R.string.version_title)
     object Trial {

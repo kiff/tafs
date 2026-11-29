@@ -52,7 +52,12 @@
   "approval.request_kept": " Pieprasījums ir saglabāts.",
   "approval.security_key.add": "Pievienot atslēgu",
   "approval.security_key.add_enter_pin": "Ievadi savas drošības atslēgas PIN, lai to pievienotu. tafs to prasa katru reizi un nekad neglabā.",
+  "approval.security_key.add_later": "Atslēgu vari pievienot vēlāk: savieno pārī šo datoru vēlreiz no tālruņa, sadaļā Konts › Ierīces.",
+  "approval.security_key.add_not_password": "Tas ir pašas atslēgas PIN, nevis tafs parole.",
+  "approval.security_key.add_plug_in": "Pievieno atslēgu, lai to pievienotu.",
+  "approval.security_key.add_skip": "Nav atslēgas? Apstiprini tālrunī: kad šim datoram vajag tavu piekrišanu, tālrunis prasa pirksta nospiedumu vai seju.",
   "approval.security_key.add_title": "Pievieno savu drošības atslēgu šim datoram",
+  "approval.security_key.add_what": "Drošības atslēga ir neliela USB atslēga, piemēram, YubiKey, ar ko apstiprināt šajā datorā. Tā nav obligāta.",
   "approval.security_key.before": "Tam vajadzīga tava drošības atslēga: {act}. Pievieno to, pieskaries tai un ievadi tās PIN.",
   "approval.security_key.enter_pin": "Ievadi savas drošības atslēgas PIN. tafs to prasa katru reizi un nekad neglabā.",
   "approval.security_key.failed": "Drošības atslēga nevarēja parakstīt, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad esi gatavs.",
@@ -81,6 +86,7 @@
     "other": "Līdz atslēgas bloķēšanai atlikuši {count} mēģinājumi."
   },
   "approval.security_key.unplugged": "Drošības atslēga tika atvienota, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad esi gatavs.",
+  "approval.security_key.use_phone": "Izmantot manu tālruni",
   "approval.security_key.wrong_pin": {
     "zero": "Nepareizs PIN. Līdz atslēgas bloķēšanai atlikuši {count} mēģinājumi.",
     "one": "Nepareizs PIN. Līdz atslēgas bloķēšanai atlicis {count} mēģinājums.",

@@ -52,7 +52,12 @@
   "approval.request_kept": " Zahteva ostane.",
   "approval.security_key.add": "Dodaj ključ",
   "approval.security_key.add_enter_pin": "Za dodajanje vnesite PIN varnostnega ključa. tafs ga zahteva vsakič in ga nikoli ne shrani.",
+  "approval.security_key.add_later": "Ključ lahko dodate pozneje: ta računalnik znova seznanite s telefona, v Račun › Naprave.",
+  "approval.security_key.add_not_password": "To je PIN samega ključa, ne geslo za tafs.",
+  "approval.security_key.add_plug_in": "Ključ dodate tako, da ga priključite.",
+  "approval.security_key.add_skip": "Nimate ključa? Odobrite v telefonu: ko ta računalnik potrebuje vašo odobritev, telefon zahteva prstni odtis ali obraz.",
   "approval.security_key.add_title": "Dodajte svoj varnostni ključ temu računalniku",
+  "approval.security_key.add_what": "Varnostni ključ je majhen ključ USB, na primer YubiKey, s katerim odobravate v tem računalniku. Ni obvezen.",
   "approval.security_key.before": "Za to je potreben vaš varnostni ključ: {act}. Priključite ga, se ga dotaknite in vnesite njegov PIN.",
   "approval.security_key.enter_pin": "Vnesite PIN varnostnega ključa. tafs ga zahteva vsakič in ga nikoli ne shrani.",
   "approval.security_key.failed": "Varnostni ključ ni mogel podpisati, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova, ko boste pripravljeni.",
@@ -82,6 +87,7 @@
     "other": "Še {count} poskusov, preden se ključ zaklene."
   },
   "approval.security_key.unplugged": "Varnostni ključ je bil izključen, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova, ko boste pripravljeni.",
+  "approval.security_key.use_phone": "Uporabi moj telefon",
   "approval.security_key.wrong_pin": {
     "one": "Napačen PIN. Še {count} poskus, preden se ključ zaklene.",
     "two": "Napačen PIN. Še {count} poskusa, preden se ključ zaklene.",

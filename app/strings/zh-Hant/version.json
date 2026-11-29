@@ -59,6 +59,8 @@
   "version.start_trying": "開始試用",
   "version.stop_and_install": "停止並安裝",
   "version.switch_not_cancelled": "切換未取消。{why}",
+  "version.tap_narrow": "這個版本的 Card 沒有允許任何新的事。您的 taf 不能讀取、寫入或花費任何以前做不到的事，它要寫入的一切仍會等待您的核准。",
+  "version.tap_words": "這個版本只變更您的 taf 所遵循的指示。您的 taf 不能讀取、寫入或花費任何以前做不到的事，它要寫入的一切仍會等待您的核准。",
   "version.that_taf": "那個 taf",
   "version.title": "版本",
   "version.trial.badge": "試用",

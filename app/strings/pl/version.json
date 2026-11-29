@@ -59,6 +59,8 @@
   "version.start_trying": "Zacznij próbę",
   "version.stop_and_install": "Zatrzymaj i zainstaluj",
   "version.switch_not_cancelled": "Przełączenie nie zostało anulowane. {why}",
+  "version.tap_narrow": "Card tej wersji nie pozwala na nic nowego. Twój taf nie może czytać, zapisywać ani wydawać niczego, czego nie mógł wcześniej, a wszystko, co by zapisał, nadal czeka na Twoje zatwierdzenie.",
+  "version.tap_words": "Ta wersja zmienia tylko instrukcje, którymi kieruje się Twój taf. Twój taf nie może czytać, zapisywać ani wydawać niczego, czego nie mógł wcześniej, a wszystko, co by zapisał, nadal czeka na Twoje zatwierdzenie.",
   "version.that_taf": "Ten taf",
   "version.title": "Wersje",
   "version.trial.badge": "Próba",

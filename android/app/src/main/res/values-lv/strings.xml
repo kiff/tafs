@@ -113,7 +113,12 @@
     <string name="approval_request_kept">" Pieprasījums ir saglabāts."</string>
     <string name="approval_security_key_add">Pievienot atslēgu</string>
     <string name="approval_security_key_add_enter_pin">Ievadi savas drošības atslēgas PIN, lai to pievienotu. tafs to prasa katru reizi un nekad neglabā.</string>
+    <string name="approval_security_key_add_later">Atslēgu vari pievienot vēlāk: savieno pārī šo datoru vēlreiz no tālruņa, sadaļā Konts › Ierīces.</string>
+    <string name="approval_security_key_add_not_password">Tas ir pašas atslēgas PIN, nevis tafs parole.</string>
+    <string name="approval_security_key_add_plug_in">Pievieno atslēgu, lai to pievienotu.</string>
+    <string name="approval_security_key_add_skip">Nav atslēgas? Apstiprini tālrunī: kad šim datoram vajag tavu piekrišanu, tālrunis prasa pirksta nospiedumu vai seju.</string>
     <string name="approval_security_key_add_title">Pievieno savu drošības atslēgu šim datoram</string>
+    <string name="approval_security_key_add_what">Drošības atslēga ir neliela USB atslēga, piemēram, YubiKey, ar ko apstiprināt šajā datorā. Tā nav obligāta.</string>
     <string name="approval_security_key_before">Tam vajadzīga tava drošības atslēga: %1$s. Pievieno to, pieskaries tai un ievadi tās PIN.</string>
     <string name="approval_security_key_enter_pin">Ievadi savas drošības atslēgas PIN. tafs to prasa katru reizi un nekad neglabā.</string>
     <string name="approval_security_key_failed">Drošības atslēga nevarēja parakstīt, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad esi gatavs.</string>
@@ -142,6 +147,7 @@
         <item quantity="other">Līdz atslēgas bloķēšanai atlikuši %1$s mēģinājumi.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Drošības atslēga tika atvienota, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad esi gatavs.</string>
+    <string name="approval_security_key_use_phone">Izmantot manu tālruni</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="zero">Nepareizs PIN. Līdz atslēgas bloķēšanai atlikuši %1$s mēģinājumi.</item>
         <item quantity="one">Nepareizs PIN. Līdz atslēgas bloķēšanai atlicis %1$s mēģinājums.</item>
@@ -516,7 +522,7 @@
     <string name="card_within_card">Card ietvaros</string>
     <string name="chat_answer_copy_label">Kopēt šo atbildi</string>
     <string name="chat_answer_more">Citas darbības</string>
-    <string name="chat_answered_card_above">Atbildēts uz kartīti augstāk</string>
+    <string name="chat_answered_card_above">Tu uzrakstīji tā vietā</string>
     <string name="chat_answering">Atbild</string>
     <string name="chat_attach_not_a_photo">%1$s nevarēja nolasīt kā foto.</string>
     <string name="chat_attach_too_big">%1$s izmērs ir %2$s; maksimums ir %3$s.</string>
@@ -2804,6 +2810,8 @@
     <string name="version_start_trying">Sākt izmēģināt</string>
     <string name="version_stop_and_install">Pārtraukt un instalēt</string>
     <string name="version_switch_not_cancelled">Pārslēgšana netika atcelta. %1$s</string>
+    <string name="version_tap_narrow">Šīs versijas Card neatļauj neko jaunu. Tavs taf nevar lasīt, rakstīt vai tērēt neko, ko iepriekš nevarēja, un viss, ko tas rakstītu, joprojām gaida tavu apstiprinājumu.</string>
+    <string name="version_tap_words">Šī versija maina tikai norādījumus, kurus ievēro tavs taf. Tavs taf nevar lasīt, rakstīt vai tērēt neko, ko iepriekš nevarēja, un viss, ko tas rakstītu, joprojām gaida tavu apstiprinājumu.</string>
     <string name="version_that_taf">Tas taf</string>
     <string name="version_title">Versijas</string>
     <string name="version_trial_badge">Izmēģinājums</string>

@@ -42,10 +42,13 @@ enum ChatLinks {
     /// combining grapheme joiner, a variation selector, a Hangul filler, and the format ones `PageLinks.opens` already
     /// refuses). A real site never needs one, so the address may read as one site and open another.
     static func hidesCodePoints(_ url: URL) -> Bool {
-        guard var host = url.host else { return false }
+        // The host as written, escapes and all: `url.host` decodes it, and gives nil for one that doesn't decode.
+        guard var host = url.host(percentEncoded: true), !host.isEmpty else { return false }
         while true {
             if host.unicodeScalars.contains(where: { $0.properties.isDefaultIgnorableCodePoint }) { return true }
-            guard let decoded = host.removingPercentEncoding, decoded != host else { return false }
+            // An escape that doesn't decode hides whatever is behind it: refused, never read as clean.
+            guard let decoded = host.removingPercentEncoding else { return true }
+            guard decoded != host else { return false }
             host = decoded
         }
     }
@@ -54,7 +57,8 @@ enum ChatLinks {
 
     static func isOwn(_ url: URL) -> Bool {
         if let s = url.scheme?.lowercased(), ownSchemes.contains(s) { return true }
-        guard let raw = url.host else { return false }
+        // As written: `comparable` decodes it, and `url.host` is nil for a host that doesn't decode.
+        guard let raw = url.host(percentEncoded: true), !raw.isEmpty else { return false }
         let host = comparable(raw)
         return ownDomains.contains { host == $0 || host.hasSuffix("." + $0) }
     }

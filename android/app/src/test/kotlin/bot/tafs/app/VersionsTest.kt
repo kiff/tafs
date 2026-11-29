@@ -496,6 +496,116 @@ class VersionsTest {
     assertNull(m.state.value.movedCheck("refunds-1", 2))
   }
 
+  // MARK: A check that couldn't move after the switch, and Move the check
+
+  private val notMoved =
+    """{"words":"Version 2 is live, but its check still reads the removed connection.","retry":{"label":"Move the check","check":{"tool":"list_client_invoices_ccc3","grant":"grt_ddd4x"}}}"""
+
+  /** Version 2, no Card, made live; tafs cloud answers [live] for it. */
+  private suspend fun liveWith(live: String): AppModel {
+    reads()
+    transport.answer(versions, 200, state(v1(true), v2(false, false)))
+    transport.answer(switch2, 200, switching(null))
+    transport.answer(live2, 200, live)
+    transport.answer(versions, 200, state(v1(false), v2(true, false)))
+    val m = model()
+    m.loadVersions("refunds-1")
+    val version = m.state.value.versions["refunds-1"]!![1]
+    m.prepareSwitch(version, "refunds-1")
+    assertTrue(m.useVersion(version, "refunds-1"))
+    return m
+  }
+
+  @Test fun aVersionLiveWhoseCheckDidntMoveKeepsTafsCloudsWordsAndMoveTheCheck() = runTest {
+    val m = liveWith("""{"live":2,"check_not_moved":$notMoved}""")
+    val (n, kept) = m.state.value.checkNotMoved("refunds-1")!!
+    assertEquals(2, n)
+    assertEquals("Version 2 is live, but its check still reads the removed connection.", kept.words)
+    assertEquals("Move the check", kept.label)
+    assertTrue("the version is live all the same", m.state.value.versions["refunds-1"]!![1].live)
+  }
+
+  @Test fun moveTheCheckSendsTheSameReadBackToTheLiveVersionAndForgetsItOnceMoved() = runTest {
+    val m = liveWith("""{"live":2,"check_not_moved":$notMoved}""")
+    val switches = sent(switch2).size
+    transport.answer(live2, 200, """{"live":2,"check_moved":$moved}""")
+    assertTrue(m.moveCheck("refunds-1"))
+    val bodies = sent(live2).map { KiffClient.json.parseToJsonElement(String(it.body!!)).jsonObject }
+    assertEquals("the install, then Move the check", 2, bodies.size)
+    val check = bodies[1].getValue("check").jsonObject
+    assertEquals("list_client_invoices_ccc3", check.getValue("tool").jsonPrimitive.content)
+    assertEquals("grt_ddd4x", check.getValue("grant").jsonPrimitive.content)
+    assertEquals("only the read goes back, never the words", setOf("tool", "grant"), check.keys)
+    assertEquals("no switch asked again", switches, sent(switch2).size)
+    assertNull(m.state.value.checkNotMoved("refunds-1"))
+  }
+
+  @Test fun moveTheCheckThatStillFailsKeepsTheButton() = runTest {
+    val m = liveWith("""{"live":2,"check_not_moved":$notMoved}""")
+    transport.answer(live2, 200, """{"live":2,"check_not_moved":$notMoved}""")
+    assertFalse(m.moveCheck("refunds-1"))
+    assertEquals("Move the check", m.state.value.checkNotMoved("refunds-1")?.second?.label)
+  }
+
+  @Test fun moveTheCheckOnAReadThatChangedSaysTafsCloudsWordsAndDropsTheButton() = runTest {
+    val m = liveWith("""{"live":2,"check_not_moved":$notMoved}""")
+    val words = "What the check reads changed. Install the version again to see it."
+    transport.answer(live2, 409, """{"error":"check_changed","words":"$words"}""")
+    assertFalse(m.moveCheck("refunds-1"))
+    assertNull(m.state.value.checkNotMoved("refunds-1"))
+    assertEquals(words, m.state.value.versionErrors["refunds-1"])
+  }
+
+  @Test fun moveTheCheckThatFailsOtherwiseKeepsTheButtonAndSaysWhy() = runTest {
+    val m = liveWith("""{"live":2,"check_not_moved":$notMoved}""")
+    transport.answer(live2, 500, """{"error":"internal"}""")
+    assertFalse(m.moveCheck("refunds-1"))
+    assertEquals("Move the check", m.state.value.checkNotMoved("refunds-1")?.second?.label)
+    assertTrue(m.state.value.versionErrors["refunds-1"] != null)
+  }
+
+  /** Another device made another version live: the next read of the versions drops Move the check, and a tap sends nothing. */
+  @Test fun moveTheCheckGoesOnceTheVersionIsNoLongerLive() = runTest {
+    val m = liveWith("""{"live":2,"check_not_moved":$notMoved}""")
+    val asked = sent(live2).size
+    transport.answer(versions, 200, state(v1(true), v2(false, false)))
+    m.loadVersions("refunds-1")
+    assertNull(m.state.value.checkNotMoved("refunds-1"))
+    assertFalse(m.moveCheck("refunds-1"))
+    assertEquals("nothing sent to …/live", asked, sent(live2).size)
+  }
+
+  /** A switch under way is no live version to move a check on: the button goes too. */
+  @Test fun moveTheCheckGoesWhileASwitchIsUnderWay() = runTest {
+    val m = liveWith("""{"live":2,"check_not_moved":$notMoved}""")
+    transport.answer(versions, 200, state(v1(false), v2(true, false), switching = """{"n":1,"draft":null,"at":"2026-10-28T09:00:00Z"}"""))
+    m.loadVersions("refunds-1")
+    assertNull(m.state.value.checkNotMoved("refunds-1"))
+  }
+
+  /** While the version stays live, a read of the versions keeps the button. */
+  @Test fun moveTheCheckStaysWhileTheVersionIsLive() = runTest {
+    val m = liveWith("""{"live":2,"check_not_moved":$notMoved}""")
+    transport.answer(versions, 200, state(v1(false), v2(true, false)))
+    m.loadVersions("refunds-1")
+    assertEquals("Move the check", m.state.value.checkNotMoved("refunds-1")?.second?.label)
+  }
+
+  @Test fun aLiveAnswerWithNothingToMoveLeavesNoButtonAndAnOddOneReadsAsNone() = runTest {
+    for (live in listOf(
+      """{"live":2}""",
+      """{"live":2,"check_not_moved":"broken"}""",
+      """{"live":2,"check_not_moved":{"words":"x","retry":{"label":"Move the check"}}}""",
+      """{"live":2,"check_not_moved":{"words":"","retry":{"label":"Move the check","check":{"tool":"t","grant":"g"}}}}""",
+      """not json""",
+    )) {
+      transport.reset()
+      val m = liveWith(live)
+      assertNull(live, m.state.value.checkNotMoved("refunds-1"))
+      assertFalse(live, m.moveCheck("refunds-1"))
+    }
+  }
+
   // MARK: What KIFF and tafs cloud send, and the words
 
   @Test fun aDraftsCardsReadInTheOwnersWordsNowAndAfter() {

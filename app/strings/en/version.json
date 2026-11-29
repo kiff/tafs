@@ -59,6 +59,8 @@
   "version.start_trying": "Start trying",
   "version.stop_and_install": "Stop it and install",
   "version.switch_not_cancelled": "The switch wasn't cancelled. {why}",
+  "version.tap_narrow": "This version's Card allows nothing new. It can't read, write or spend anything it couldn't before, and everything it would write still waits for your approval.",
+  "version.tap_words": "This version changes only how the taf is told to work. It can't read, write or spend anything it couldn't before, and everything it would write still waits for your approval.",
   "version.that_taf": "That taf",
   "version.title": "Versions",
   "version.trial.badge": "Trial",

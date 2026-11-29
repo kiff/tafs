@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "Копиране на този отговор",
   "chat.answer.more": "Още действия",
-  "chat.answered_card_above": "Отговори на картата по-горе",
+  "chat.answered_card_above": "Вместо това написахте",
   "chat.answering": "Отговаря",
   "chat.attach.not_a_photo": "{name} не можа да бъде прочетен като снимка.",
   "chat.attach.too_big": "{name} е {size}; максимумът е {most}.",

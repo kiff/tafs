@@ -111,7 +111,12 @@
     <string name="approval_request_kept">" ຄຳຂໍຖືກເກັບໄວ້."</string>
     <string name="approval_security_key_add">ເພີ່ມກຸນແຈ</string>
     <string name="approval_security_key_add_enter_pin">ໃສ່ PIN ຂອງກຸນແຈຄວາມປອດໄພຂອງທ່ານເພື່ອເພີ່ມມັນ. tafs ຖາມທຸກຄັ້ງ ແລະ ບໍ່ເກັບມັນ.</string>
+    <string name="approval_security_key_add_later">ທ່ານສາມາດເພີ່ມກະແຈພາຍຫຼັງໄດ້: ຈັບຄູ່ຄອມພິວເຕີນີ້ອີກຄັ້ງຈາກໂທລະສັບຂອງທ່ານ ໃນ ບັນຊີ › ອຸປະກອນ.</string>
+    <string name="approval_security_key_add_not_password">ນີ້ແມ່ນ PIN ຂອງກະແຈເອງ ບໍ່ແມ່ນລະຫັດຜ່ານ tafs.</string>
+    <string name="approval_security_key_add_plug_in">ສຽບກະແຈຂອງທ່ານເພື່ອເພີ່ມມັນ.</string>
+    <string name="approval_security_key_add_skip">ບໍ່ມີກະແຈບໍ? ອະນຸມັດໃນໂທລະສັບແທນ: ເມື່ອຄອມພິວເຕີນີ້ຕ້ອງການການອະນຸຍາດຈາກທ່ານ ໂທລະສັບຂອງທ່ານຈະຂໍລາຍນິ້ວມື ຫຼື ໃບໜ້າຂອງທ່ານ.</string>
     <string name="approval_security_key_add_title">ເພີ່ມກຸນແຈຄວາມປອດໄພຂອງທ່ານໃນຄອມພິວເຕີນີ້</string>
+    <string name="approval_security_key_add_what">ກະແຈຄວາມປອດໄພແມ່ນກະແຈ USB ນ້ອຍໆ ເຊັ່ນ YubiKey ທີ່ໃຊ້ອະນຸມັດໃນຄອມພິວເຕີນີ້. ມັນບໍ່ບັງຄັບ.</string>
     <string name="approval_security_key_before">ສິ່ງນີ້ຕ້ອງການກຸນແຈຄວາມປອດໄພຂອງທ່ານ: %1$s. ສຽບມັນ, ແຕະມັນ ແລ້ວໃສ່ PIN ຂອງມັນ.</string>
     <string name="approval_security_key_enter_pin">ໃສ່ PIN ຂອງກຸນແຈຄວາມປອດໄພຂອງທ່ານ. tafs ຖາມທຸກຄັ້ງ ແລະ ບໍ່ເກັບມັນ.</string>
     <string name="approval_security_key_failed">ກຸນແຈຄວາມປອດໄພລົງລາຍເຊັນບໍ່ໄດ້ ສະນັ້ນບໍ່ມີຫຍັງຖືກອະນຸມັດ. ຄຳຂໍຖືກເກັບໄວ້: ອະນຸມັດອີກເມື່ອທ່ານພ້ອມ.</string>
@@ -138,6 +143,7 @@
         <item quantity="other">ເຫຼືອ %1$s ຄັ້ງກ່ອນກຸນແຈລັອກ.</item>
     </plurals>
     <string name="approval_security_key_unplugged">ກຸນແຈຄວາມປອດໄພຖືກຖອດ ສະນັ້ນບໍ່ມີຫຍັງຖືກອະນຸມັດ. ຄຳຂໍຖືກເກັບໄວ້: ອະນຸມັດອີກເມື່ອທ່ານພ້ອມ.</string>
+    <string name="approval_security_key_use_phone">ໃຊ້ໂທລະສັບຂອງຂ້ອຍ</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="other">PIN ຜິດ. ເຫຼືອ %1$s ຄັ້ງກ່ອນກຸນແຈລັອກ.</item>
     </plurals>
@@ -464,7 +470,7 @@
     <string name="card_within_card">ພາຍໃນ Card</string>
     <string name="chat_answer_copy_label">ສຳເນົາຄຳຕອບນີ້</string>
     <string name="chat_answer_more">ການກະທຳເພີ່ມ</string>
-    <string name="chat_answered_card_above">ຕອບບັດຂ້າງເທິງແລ້ວ</string>
+    <string name="chat_answered_card_above">ທ່ານໄດ້ຂຽນແທນ</string>
     <string name="chat_answering">ກຳລັງຕອບ</string>
     <string name="chat_attach_not_a_photo">ອ່ານ %1$s ເປັນຮູບບໍ່ໄດ້.</string>
     <string name="chat_attach_too_big">%1$s ມີ %2$s; ສູງສຸດແມ່ນ %3$s.</string>
@@ -2660,6 +2666,8 @@
     <string name="version_start_trying">ເລີ່ມທົດລອງ</string>
     <string name="version_stop_and_install">ຢຸດມັນ ແລ້ວຕິດຕັ້ງ</string>
     <string name="version_switch_not_cancelled">ບໍ່ໄດ້ຍົກເລີກການປ່ຽນ. %1$s</string>
+    <string name="version_tap_narrow">Card ຂອງເວີຊັນນີ້ບໍ່ອະນຸຍາດສິ່ງໃໝ່ໃດໆ. taf ຂອງທ່ານບໍ່ສາມາດອ່ານ, ຂຽນ ຫຼື ໃຊ້ຈ່າຍສິ່ງໃດທີ່ກ່ອນໜ້ານີ້ມັນເຮັດບໍ່ໄດ້, ແລະ ທຸກສິ່ງທີ່ມັນຈະຂຽນຍັງລໍຖ້າການອະນຸມັດຂອງທ່ານ.</string>
+    <string name="version_tap_words">ເວີຊັນນີ້ປ່ຽນແຕ່ຄຳແນະນຳທີ່ taf ຂອງທ່ານປະຕິບັດຕາມເທົ່ານັ້ນ. taf ຂອງທ່ານບໍ່ສາມາດອ່ານ, ຂຽນ ຫຼື ໃຊ້ຈ່າຍສິ່ງໃດທີ່ກ່ອນໜ້ານີ້ມັນເຮັດບໍ່ໄດ້, ແລະ ທຸກສິ່ງທີ່ມັນຈະຂຽນຍັງລໍຖ້າການອະນຸມັດຂອງທ່ານ.</string>
     <string name="version_that_taf">taf ນັ້ນ</string>
     <string name="version_title">ເວີຊັນ</string>
     <string name="version_trial_badge">ທົດລອງ</string>

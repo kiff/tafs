@@ -71,6 +71,8 @@ class VersionActions(
   val startTrying: suspend (Version, String, String) -> String?,
   val installTrial: suspend (String) -> Boolean,
   val goBack: suspend (String) -> Boolean,
+  /** Move the check: the read `check_not_moved` named, sent back to the live version. */
+  val moveCheck: suspend (String) -> Boolean = { false },
 )
 
 /**
@@ -120,6 +122,12 @@ fun VersionsSheet(tafId: String, state: AppState, actions: VersionActions, onOpe
       // With a switch under way it sits under its Finish (SwitchUnderWay) instead.
       if (error != null && under == null) Text(error, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("versions-error"))
       state.trialErrors[tafId]?.let { Text(it, style = scaled(13, color = Theme.no)) }
+      // A version live whose check couldn't move after its switch: tafs cloud's words and its button, which moves only the check.
+      state.checkNotMoved(tafId)?.let { (_, notMoved) ->
+        var moving by remember(notMoved) { mutableStateOf(false) }
+        Text(notMoved.words, style = scaled(13, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag("check-not-moved"))
+        OutlineButton(notMoved.label, { if (!moving) scope.launch { moving = true; try { actions.moveCheck(tafId) } finally { moving = false } } }, Modifier.fillMaxWidth().testTag("move-check"))
+      }
       state.blockedInstalls[tafId]?.let { n ->
         // One step: what is in the way stops (a held call withdrawn, nothing sent), then the install begins.
         list?.firstOrNull { it.n == n }?.let { v -> OutlineButton(Words.Version.stopAndInstall, { use(v, stopBlocking = true) }, Modifier.fillMaxWidth()) }

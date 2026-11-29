@@ -55,7 +55,7 @@ describe("the words after a set-aside", () => {
     expect(wordsIn("en").coach_waiting_set_aside_done(1, plural("en", 1))).toBe("Set aside. You'll find it in Previous conversations.");
     expect(wordsIn("en").coach_waiting_set_aside_done(3, plural("en", 3))).toBe("3 chats set aside. You'll find them in Previous conversations.");
     expect(wordsIn("pl").coach_waiting_set_aside_done(5, plural("pl", 5))).toBe("Odłożono 5 rozmów. Znajdziesz je w „Poprzednie rozmowy”.");
-    for (const lang of LANGUAGES) for (const n of [1, 2, 5]) expect(wordsIn(lang).coach_waiting_set_aside_done(n, plural(lang, n)), lang).toMatch(/[.。]$/);
+    for (const lang of LANGUAGES) for (const n of [1, 2, 5]) expect(wordsIn(lang).coach_waiting_set_aside_done(n, plural(lang, n)), lang).toMatch(/[.。۔]$/);
   });
 });
 

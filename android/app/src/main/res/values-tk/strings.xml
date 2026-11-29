@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" Haýyş saklanýar."</string>
     <string name="approval_security_key_add">Açar goşuň</string>
     <string name="approval_security_key_add_enter_pin">Howpsuzlyk açaryňyzyň PIN-ini girizip, ony goşuň. tafs ony her gezek soraýar we hiç haçan saklamaýar.</string>
+    <string name="approval_security_key_add_later">Açary soňra goşup bilersiňiz: bu kompýuteri telefonyňyzdan, Hasap › Enjamlar bölüminde täzeden jübütläň.</string>
+    <string name="approval_security_key_add_not_password">Bu açaryň öz PIN-i, tafs paroly däl.</string>
+    <string name="approval_security_key_add_plug_in">Goşmak üçin açaryňyzy dakyň.</string>
+    <string name="approval_security_key_add_skip">Açaryňyz ýokmy? Ýerine telefonyňyzda tassyklaň: bu kompýutere razylygyňyz gerek bolanda, telefonyňyz barmak yzyňyzy ýa-da ýüzüňizi soraýar.</string>
     <string name="approval_security_key_add_title">Howpsuzlyk açaryňyzy bu kompýutere goşuň</string>
+    <string name="approval_security_key_add_what">Howpsuzlyk açary bu kompýuterde tassyklamak üçin ulanylýan, YubiKey ýaly kiçijik USB açardyr. Ol hökmany däl.</string>
     <string name="approval_security_key_before">Muňa howpsuzlyk açaryňyz gerek: %1$s. Ony dakyň, soňra oňa degiň we PIN-ini giriziň.</string>
     <string name="approval_security_key_enter_pin">Howpsuzlyk açaryňyzyň PIN-ini giriziň. tafs ony her gezek soraýar we hiç haçan saklamaýar.</string>
     <string name="approval_security_key_failed">Howpsuzlyk açary gol çekip bilmedi, şonuň üçin hiç zat tassyklanmady. Haýyş saklanýar: taýýar bolanyňyzda täzeden tassyklaň.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Açar gulplanýança %1$s synanyşyk galdy.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Howpsuzlyk açary çykaryldy, şonuň üçin hiç zat tassyklanmady. Haýyş saklanýar: taýýar bolanyňyzda täzeden tassyklaň.</string>
+    <string name="approval_security_key_use_phone">Telefonymy ulan</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Ýalňyş PIN. Açar gulplanýança %1$s synanyşyk galdy.</item>
         <item quantity="other">Ýalňyş PIN. Açar gulplanýança %1$s synanyşyk galdy.</item>
@@ -490,7 +496,7 @@
     <string name="card_within_card">Card-yň çäginde</string>
     <string name="chat_answer_copy_label">Bu jogaby göçüriň</string>
     <string name="chat_answer_more">Has köp hereket</string>
-    <string name="chat_answered_card_above">Ýokardaky kartça jogap berildi</string>
+    <string name="chat_answered_card_above">Muňa derek ýazdyňyz</string>
     <string name="chat_answering">Jogap berilýär</string>
     <string name="chat_attach_not_a_photo">%1$s surat hökmünde okalyp bilinmedi.</string>
     <string name="chat_attach_too_big">%1$s %2$s; iň köp %3$s.</string>
@@ -2732,6 +2738,8 @@
     <string name="version_start_trying">Synanyşmagy başlaň</string>
     <string name="version_stop_and_install">Ony duruzyň we guruň</string>
     <string name="version_switch_not_cancelled">Çalyşma ýatyrylmady. %1$s</string>
+    <string name="version_tap_narrow">Bu wersiýanyň Card-y täze hiç zada rugsat bermeýär. Taf-yňyz öň edip bilmedik zadyny okap, ýazyp ýa-da sarp edip bilmeýär, ýazjak zatlarynyň hemmesi bolsa henizem tassyklamaňyza garaşýar.</string>
+    <string name="version_tap_words">Bu wersiýa diňe taf-yňyzyň eýerýän görkezmelerini üýtgedýär. Taf-yňyz öň edip bilmedik zadyny okap, ýazyp ýa-da sarp edip bilmeýär, ýazjak zatlarynyň hemmesi bolsa henizem tassyklamaňyza garaşýar.</string>
     <string name="version_that_taf">Ol taf</string>
     <string name="version_title">Wersiýalar</string>
     <string name="version_trial_badge">Synag</string>

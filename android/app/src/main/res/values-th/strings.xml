@@ -111,7 +111,12 @@
     <string name="approval_request_kept">" คำขอยังอยู่"</string>
     <string name="approval_security_key_add">เพิ่มกุญแจ</string>
     <string name="approval_security_key_add_enter_pin">ใส่ PIN ของกุญแจความปลอดภัยเพื่อเพิ่ม tafs จะถามทุกครั้งและไม่เก็บไว้</string>
+    <string name="approval_security_key_add_later">คุณเพิ่มกุญแจภายหลังได้: จับคู่คอมพิวเตอร์เครื่องนี้อีกครั้งจากโทรศัพท์ของคุณ ใน บัญชี › อุปกรณ์</string>
+    <string name="approval_security_key_add_not_password">นี่คือ PIN ของตัวกุญแจเอง ไม่ใช่รหัสผ่าน tafs</string>
+    <string name="approval_security_key_add_plug_in">เสียบกุญแจของคุณเพื่อเพิ่ม</string>
+    <string name="approval_security_key_add_skip">ไม่มีกุญแจใช่ไหม อนุมัติบนโทรศัพท์ของคุณแทน: เมื่อคอมพิวเตอร์เครื่องนี้ต้องการการอนุมัติจากคุณ โทรศัพท์จะขอลายนิ้วมือหรือใบหน้าของคุณ</string>
     <string name="approval_security_key_add_title">เพิ่มกุญแจความปลอดภัยของคุณในคอมพิวเตอร์เครื่องนี้</string>
+    <string name="approval_security_key_add_what">กุญแจความปลอดภัยคือกุญแจ USB ขนาดเล็ก เช่น YubiKey ที่ใช้อนุมัติบนคอมพิวเตอร์เครื่องนี้ จะใช้หรือไม่ก็ได้</string>
     <string name="approval_security_key_before">ต้องใช้กุญแจความปลอดภัยของคุณ: %1$s เสียบกุญแจ แตะ แล้วใส่ PIN ของกุญแจ</string>
     <string name="approval_security_key_enter_pin">ใส่ PIN ของกุญแจความปลอดภัย tafs จะถามทุกครั้งและไม่เก็บไว้</string>
     <string name="approval_security_key_failed">กุญแจความปลอดภัยลงนามไม่ได้ จึงไม่มีอะไรถูกอนุมัติ คำขอยังอยู่: อนุมัติอีกครั้งเมื่อคุณพร้อม</string>
@@ -138,6 +143,7 @@
         <item quantity="other">เหลือโอกาสลอง %1$s ครั้งก่อนกุญแจจะล็อก</item>
     </plurals>
     <string name="approval_security_key_unplugged">กุญแจความปลอดภัยถูกถอดออก จึงไม่มีอะไรถูกอนุมัติ คำขอยังอยู่: อนุมัติอีกครั้งเมื่อคุณพร้อม</string>
+    <string name="approval_security_key_use_phone">ใช้โทรศัพท์ของฉัน</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="other">PIN ไม่ถูกต้อง เหลือโอกาสลอง %1$s ครั้งก่อนกุญแจจะล็อก</item>
     </plurals>
@@ -464,7 +470,7 @@
     <string name="card_within_card">ภายใน Card</string>
     <string name="chat_answer_copy_label">คัดลอกคำตอบนี้</string>
     <string name="chat_answer_more">การดำเนินการเพิ่มเติม</string>
-    <string name="chat_answered_card_above">ตอบการ์ดด้านบนแล้ว</string>
+    <string name="chat_answered_card_above">คุณเขียนข้อความแทน</string>
     <string name="chat_answering">กำลังตอบ</string>
     <string name="chat_attach_not_a_photo">อ่าน %1$s เป็นรูปภาพไม่ได้</string>
     <string name="chat_attach_too_big">%1$s ขนาด %2$s ใหญ่สุดคือ %3$s</string>
@@ -2660,6 +2666,8 @@
     <string name="version_start_trying">เริ่มทดลอง</string>
     <string name="version_stop_and_install">หยุดมันแล้วติดตั้ง</string>
     <string name="version_switch_not_cancelled">ยังไม่ได้ยกเลิกการสลับ %1$s</string>
+    <string name="version_tap_narrow">Card ของเวอร์ชันนี้ไม่อนุญาตสิ่งใหม่ taf ของคุณไม่สามารถอ่าน เขียน หรือใช้จ่ายสิ่งใดที่ก่อนหน้านี้ทำไม่ได้ และทุกสิ่งที่มันจะเขียนยังคงรอการอนุมัติของคุณ</string>
+    <string name="version_tap_words">เวอร์ชันนี้เปลี่ยนเฉพาะคำสั่งที่ taf ของคุณทำตาม taf ของคุณไม่สามารถอ่าน เขียน หรือใช้จ่ายสิ่งใดที่ก่อนหน้านี้ทำไม่ได้ และทุกสิ่งที่มันจะเขียนยังคงรอการอนุมัติของคุณ</string>
     <string name="version_that_taf">taf นั้น</string>
     <string name="version_title">เวอร์ชัน</string>
     <string name="version_trial_badge">ทดลอง</string>

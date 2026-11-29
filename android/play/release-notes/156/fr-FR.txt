@@ -1,0 +1,3 @@
+• Un lien dans la réponse d'un taf demande désormais avant de s'ouvrir, et affiche d'abord le site où il mène vraiment. Un lien qui pourrait cacher un autre site ne s'ouvre jamais. Une simple adresse web est désormais un lien à toucher.
+• Si vous écrivez pendant qu'une carte attend, la ligne sous votre message indique désormais « Vous avez écrit à la place ».
+• Si la vérification d'une version installée lit encore une connexion retirée, Versions le dit, avec Déplacer la vérification.

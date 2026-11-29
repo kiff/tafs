@@ -111,7 +111,12 @@
     <string name="approval_request_kept">" Yêu cầu vẫn được giữ."</string>
     <string name="approval_security_key_add">Thêm khóa</string>
     <string name="approval_security_key_add_enter_pin">Hãy nhập PIN của khóa bảo mật để thêm nó. tafs hỏi mỗi lần và không bao giờ lưu nó.</string>
+    <string name="approval_security_key_add_later">Bạn có thể thêm khóa sau: ghép đôi lại máy tính này từ điện thoại, trong Tài khoản › Thiết bị.</string>
+    <string name="approval_security_key_add_not_password">Đây là mã PIN của chính khóa, không phải mật khẩu tafs.</string>
+    <string name="approval_security_key_add_plug_in">Cắm khóa của bạn vào để thêm.</string>
+    <string name="approval_security_key_add_skip">Không có khóa? Hãy phê duyệt trên điện thoại: khi máy tính này cần bạn đồng ý, điện thoại sẽ hỏi vân tay hoặc khuôn mặt của bạn.</string>
     <string name="approval_security_key_add_title">Thêm khóa bảo mật của bạn vào máy tính này</string>
+    <string name="approval_security_key_add_what">Khóa bảo mật là một khóa USB nhỏ, chẳng hạn YubiKey, dùng để phê duyệt trên máy tính này. Bạn có thể dùng hoặc không.</string>
     <string name="approval_security_key_before">Việc này cần khóa bảo mật của bạn: %1$s. Hãy cắm khóa, chạm vào khóa rồi nhập mã PIN của khóa.</string>
     <string name="approval_security_key_enter_pin">Hãy nhập PIN của khóa bảo mật. tafs hỏi mỗi lần và không bao giờ lưu nó.</string>
     <string name="approval_security_key_failed">Khóa bảo mật không thể ký nên không có gì được phê duyệt. Yêu cầu vẫn được giữ: hãy phê duyệt lại khi bạn sẵn sàng.</string>
@@ -138,6 +143,7 @@
         <item quantity="other">Còn %1$s lần thử trước khi khóa bị khóa.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Khóa bảo mật đã bị rút ra nên không có gì được phê duyệt. Yêu cầu vẫn được giữ: hãy phê duyệt lại khi bạn sẵn sàng.</string>
+    <string name="approval_security_key_use_phone">Dùng điện thoại của tôi</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="other">PIN sai. Còn %1$s lần thử trước khi khóa bị khóa.</item>
     </plurals>
@@ -464,7 +470,7 @@
     <string name="card_within_card">trong phạm vi Card</string>
     <string name="chat_answer_copy_label">Sao chép câu trả lời này</string>
     <string name="chat_answer_more">Thêm thao tác</string>
-    <string name="chat_answered_card_above">Đã trả lời thẻ ở trên</string>
+    <string name="chat_answered_card_above">Bạn đã viết thay vào đó</string>
     <string name="chat_answering">Đang trả lời</string>
     <string name="chat_attach_not_a_photo">Không thể đọc %1$s như một bức ảnh.</string>
     <string name="chat_attach_too_big">%1$s nặng %2$s; tối đa là %3$s.</string>
@@ -2660,6 +2666,8 @@
     <string name="version_start_trying">Bắt đầu thử</string>
     <string name="version_stop_and_install">Dừng nó và cài đặt</string>
     <string name="version_switch_not_cancelled">Việc chuyển đổi chưa được hủy. %1$s</string>
+    <string name="version_tap_narrow">Card của phiên bản này không cho phép điều gì mới. Taf của bạn không thể đọc, ghi hay chi tiêu bất cứ thứ gì mà trước đây nó không thể, và mọi thứ nó định ghi vẫn chờ bạn phê duyệt.</string>
+    <string name="version_tap_words">Phiên bản này chỉ thay đổi các chỉ dẫn mà taf của bạn làm theo. Taf của bạn không thể đọc, ghi hay chi tiêu bất cứ thứ gì mà trước đây nó không thể, và mọi thứ nó định ghi vẫn chờ bạn phê duyệt.</string>
     <string name="version_that_taf">Taf đó</string>
     <string name="version_title">Phiên bản</string>
     <string name="version_trial_badge">Thử nghiệm</string>

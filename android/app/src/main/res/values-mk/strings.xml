@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" Барањето се чува."</string>
     <string name="approval_security_key_add">Додај клуч</string>
     <string name="approval_security_key_add_enter_pin">Внеси го PIN на твојот безбедносен клуч за да го додадеш. tafs го бара секој пат и никогаш не го чува.</string>
+    <string name="approval_security_key_add_later">Клуч можеш да додадеш подоцна: повторно спари го овој компјутер од телефонот, во Сметка › Уреди.</string>
+    <string name="approval_security_key_add_not_password">Ова е PIN-от на самиот клуч, не лозинка за tafs.</string>
+    <string name="approval_security_key_add_plug_in">Приклучи го клучот за да го додадеш.</string>
+    <string name="approval_security_key_add_skip">Немаш клуч? Одобри на телефонот: кога на овој компјутер му треба твоја согласност, телефонот бара отпечаток од прст или лице.</string>
     <string name="approval_security_key_add_title">Додај го твојот безбедносен клуч на овој компјутер</string>
+    <string name="approval_security_key_add_what">Безбедносниот клуч е мал USB-клуч, на пример YubiKey, со кој одобруваш на овој компјутер. Не е задолжителен.</string>
     <string name="approval_security_key_before">За ова ти треба безбедносниот клуч: %1$s. Приклучи го, допри го и внеси го неговиот PIN.</string>
     <string name="approval_security_key_enter_pin">Внеси го PIN на твојот безбедносен клуч. tafs го бара секој пат и никогаш не го чува.</string>
     <string name="approval_security_key_failed">Безбедносниот клуч не можеше да потпише, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе си подготвен.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Останаа %1$s обиди пред клучот да се заклучи.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Безбедносниот клуч беше извлечен, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе си подготвен.</string>
+    <string name="approval_security_key_use_phone">Користи го мојот телефон</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Погрешен PIN. Остана %1$s обид пред клучот да се заклучи.</item>
         <item quantity="other">Погрешен PIN. Останаа %1$s обиди пред клучот да се заклучи.</item>
@@ -490,7 +496,7 @@
     <string name="card_within_card">во рамки на Card</string>
     <string name="chat_answer_copy_label">Копирај го овој одговор</string>
     <string name="chat_answer_more">Повеќе дејства</string>
-    <string name="chat_answered_card_above">Одговорено на картичката погоре</string>
+    <string name="chat_answered_card_above">Наместо тоа напиша</string>
     <string name="chat_answering">Одговарам</string>
     <string name="chat_attach_not_a_photo">%1$s не можеше да се прочита како фотографија.</string>
     <string name="chat_attach_too_big">%1$s е %2$s; најмногу е %3$s.</string>
@@ -2732,6 +2738,8 @@
     <string name="version_start_trying">Започни да пробуваш</string>
     <string name="version_stop_and_install">Стопирај го и инсталирај</string>
     <string name="version_switch_not_cancelled">Префрлањето не е откажано. %1$s</string>
+    <string name="version_tap_narrow">Card на оваа верзија не дозволува ништо ново. Твојот taf не може да чита, пишува или троши ништо што претходно не можеше, а сè што би напишал и понатаму чека твое одобрување.</string>
+    <string name="version_tap_words">Оваа верзија ги менува само упатствата што ги следи твојот taf. Твојот taf не може да чита, пишува или троши ништо што претходно не можеше, а сè што би напишал и понатаму чека твое одобрување.</string>
     <string name="version_that_taf">Тој taf</string>
     <string name="version_title">Верзии</string>
     <string name="version_trial_badge">Проба</string>

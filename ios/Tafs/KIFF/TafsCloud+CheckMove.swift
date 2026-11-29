@@ -74,8 +74,44 @@ extension TafsCloud {
 
     /// Makes version n live, carrying back the read its check moves to as the owner was shown it (none: nothing moves).
     /// For a live version, the same read sent again runs only the move (Move the check).
-    func makeLive(_ id: String, version n: Int, check: CheckMoved?) async throws -> LiveAnswer {
-        try await makeLive(id, version: n, read: check.map { CheckBody($0) })
+    ///
+    ///
+    /// `signed`, for a version with no Card draft that a plain tap doesn't install: the request `liveRequest` made and the
+    /// `KIFF-Device-Signature` value the approval key made over it (`kiff.request.v1` over the method, the path and those
+    /// body bytes), as a removal is. tafs cloud asks KIFF whether this phone signed it (docs/api.md, `…/live`). The bytes
+    /// sent are the ones signed, never encoded again: JSONEncoder doesn't promise the same key order twice.
+    func makeLive(_ id: String, version n: Int, check: CheckMoved?, signed: SignedLive? = nil) async throws -> LiveAnswer {
+        guard let signed else { return try await makeLive(id, version: n, read: check.map { CheckBody($0) }) }
+        let data = try await sendData("POST", signed.path, body: signed.body.isEmpty ? nil : KIFFClient.RawJSON(data: signed.body),
+                                      headers: ["KIFF-Device-Signature": signed.signature])
+        return try Self.liveAnswer(data)
+    }
+
+    /// The POST that makes a version live as the approval key signed it: its path, its body's bytes and the signature.
+    struct SignedLive: Equatable {
+        let path: String
+        let body: Data
+        let signature: String
+    }
+
+    /// The POST that makes version n live, as it goes out: its path, and its body's bytes (empty with no check to carry
+    /// back). What the approval key signs for an install that isn't a plain tap.
+    func liveRequest(_ id: String, version n: Int, check: CheckMoved?) throws -> (path: String, body: Data) {
+        (livePath(id, version: n), try check.map { try JSONEncoder().encode(CheckBody($0)) } ?? Data())
+    }
+
+    func livePath(_ id: String, version n: Int) -> String { "/v1/tafs/\(escaped(id))/versions/\(n)/live" }
+
+    private struct LiveResponse: Decodable {
+        let live: Int
+        let checkMoved: LenientItem<CheckMovedSent>?
+        let checkNotMoved: LenientItem<CheckNotMovedSent>?
+        enum CodingKeys: String, CodingKey { case live, checkMoved = "check_moved", checkNotMoved = "check_not_moved" }
+    }
+
+    static func liveAnswer(_ data: Data) throws -> LiveAnswer {
+        let r = try KIFFClient.decoder.decode(LiveResponse.self, from: data)
+        return LiveAnswer(moved: r.checkMoved?.value?.value, notMoved: r.checkNotMoved?.value?.value)
     }
 
     /// Move the check: the read `check_not_moved` named, sent back to the live version's `…/live`.
@@ -84,16 +120,9 @@ extension TafsCloud {
     }
 
     private func makeLive(_ id: String, version n: Int, read: CheckBody?) async throws -> LiveAnswer {
-        struct Response: Decodable {
-            let live: Int
-            let checkMoved: LenientItem<CheckMovedSent>?
-            let checkNotMoved: LenientItem<CheckNotMovedSent>?
-            enum CodingKeys: String, CodingKey { case live, checkMoved = "check_moved", checkNotMoved = "check_not_moved" }
-        }
-        let path = "/v1/tafs/\(escaped(id))/versions/\(n)/live"
-        let r: Response
-        if let read { r = try await send("POST", path, body: read) } else { r = try await send("POST", path) }
-        return LiveAnswer(moved: r.checkMoved?.value?.value, notMoved: r.checkNotMoved?.value?.value)
+        let path = livePath(id, version: n)
+        let data = try await sendData("POST", path, body: read)
+        return try Self.liveAnswer(data)
     }
 
     /// Install, carrying back the read the trial's Try named for its check; the check's state as it went live.

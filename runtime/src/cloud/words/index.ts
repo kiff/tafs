@@ -33,6 +33,24 @@ import { th } from "./th.js";
 import { tr } from "./tr.js";
 import { vi } from "./vi.js";
 import { zhHant } from "./zh-Hant.js";
+import { ar } from "./ar.js";
+import { el } from "./el.js";
+import { srLatn } from "./sr-Latn.js";
+import { sq } from "./sq.js";
+import { ka } from "./ka.js";
+import { hy } from "./hy.js";
+import { az } from "./az.js";
+import { bn } from "./bn.js";
+import { he } from "./he.js";
+import { ca } from "./ca.js";
+import { mk } from "./mk.js";
+import { mn } from "./mn.js";
+import { ne } from "./ne.js";
+import { km } from "./km.js";
+import { lo } from "./lo.js";
+import { tk } from "./tk.js";
+import { hi } from "./hi.js";
+import { ur } from "./ur.js";
 
 export type { ConnectRoute, When, Words };
 
@@ -43,10 +61,13 @@ export type { ConnectRoute, When, Words };
 export const FULL_LANGUAGES = ["en", "de", "fr", "es", "it", "pt", "nl", "pl", "pt-BR", "ko", "ja",
   "et", "lt", "lv", "cs", "sk", "sl", "hu", "ro", "bg", "hr", "tr", "id", "vi", "th", "zh-Hant"] as const;
 /**
- * The languages the apps ship whose lines are being written: what isn't yet reads English. None today; a
- * language tafs cloud adds before every line is written (batch 4's) comes here first, and moves to FULL_LANGUAGES at 100%.
+ * The languages the apps ship whose lines are being written: what isn't yet reads English. A language tafs cloud adds
+ * before every line is written comes here first, and moves to FULL_LANGUAGES at 100%. The apps' other eighteen (Greek
+ * among them, written for the apps before they ship it), since 29 Nov: before, a person reading them got every line of
+ * tafs cloud's in English.
  */
-export const PARTIAL_LANGUAGES = [] as const;
+export const PARTIAL_LANGUAGES = ["ar", "el", "sr-Latn", "sq", "ka", "hy", "az", "bn", "he", "ca", "mk", "mn", "ne", "km", "lo",
+  "tk", "hi", "ur"] as const;
 export const LANGUAGES = [...FULL_LANGUAGES, ...PARTIAL_LANGUAGES] as const;
 export type Lang = (typeof LANGUAGES)[number];
 type PartialLang = (typeof PARTIAL_LANGUAGES)[number];
@@ -56,7 +77,8 @@ export const PRIORITY_PREFIXES = ["home_", "push_", "act_", "approval_"] as cons
 
 const CATALOGS: Record<(typeof FULL_LANGUAGES)[number], Words> = { en, de, fr, es, it, pt, nl, pl, "pt-BR": ptBR, ko, ja,
   et, lt, lv, cs, sk, sl, hu, ro, bg, hr, tr, id, vi, th, "zh-Hant": zhHant };
-const PARTIAL: Record<PartialLang, Partial<Words>> = {};
+const PARTIAL: Record<PartialLang, Partial<Words>> = { ar, el, "sr-Latn": srLatn, sq, ka, hy, az, bn, he, ca, mk, mn, ne, km, lo,
+  tk, hi, ur };
 const filled = new Map<PartialLang, Words>();
 
 function isPartial(lang: Lang): lang is PartialLang {
@@ -122,9 +144,10 @@ export function languageFrom(header: string | undefined): Lang {
     const script = parts.slice(1).find((p) => /^[A-Za-z]{4}$/.test(p));
     const region = (parts.slice(1).find((p) => /^([A-Za-z]{2}|\d{3})$/.test(p)) ?? "").toUpperCase();
     const hant = base === "zh" && (script?.toLowerCase() === "hant" || (!script && HANT_REGIONS.has(region)));
-    const regional = hant ? "zh-Hant" : `${base}-${region}`;
-    const lang = (LANGUAGES as readonly string[]).includes(regional) ? regional : base;
-    if (!(LANGUAGES as readonly string[]).includes(lang)) return;
+    // A language the apps name by its script (sr-Latn), then by its region (pt-BR), then the base language.
+    const scripted = script ? `${base}-${script[0]!.toUpperCase()}${script.slice(1).toLowerCase()}` : "";
+    const lang = [hant ? "zh-Hant" : "", scripted, `${base}-${region}`, base].find((t) => t && (LANGUAGES as readonly string[]).includes(t));
+    if (!lang) return;
     const qp = params.map((p) => p.trim()).find((p) => p.startsWith("q="));
     const q = qp ? Number(qp.slice(2)) : 1;
     if (!Number.isFinite(q) || q <= 0 || q > 1) return;
@@ -161,6 +184,9 @@ export const LANGUAGE_NAMES: Record<Lang, string> = {
   "pt-BR": "Brazilian Portuguese", ko: "Korean", ja: "Japanese",
   et: "Estonian", lt: "Lithuanian", lv: "Latvian", cs: "Czech", sk: "Slovak", sl: "Slovenian", hu: "Hungarian", ro: "Romanian",
   bg: "Bulgarian", hr: "Croatian", tr: "Turkish", id: "Indonesian", vi: "Vietnamese", th: "Thai", "zh-Hant": "Traditional Chinese",
+  ar: "Arabic", el: "Greek", "sr-Latn": "Serbian (Latin script)", sq: "Albanian", ka: "Georgian", hy: "Armenian", az: "Azerbaijani",
+  bn: "Bengali", he: "Hebrew", ca: "Catalan", mk: "Macedonian", mn: "Mongolian", ne: "Nepali", km: "Khmer", lo: "Lao",
+  tk: "Turkmen", hi: "Hindi", ur: "Urdu",
 };
 
 /** The line tafs cloud opens a Coach message with for a person whose app is in another language than English. */

@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "Копирај го овој одговор",
   "chat.answer.more": "Повеќе дејства",
-  "chat.answered_card_above": "Одговорено на картичката погоре",
+  "chat.answered_card_above": "Наместо тоа напиша",
   "chat.answering": "Одговарам",
   "chat.attach.not_a_photo": "{name} не можеше да се прочита како фотографија.",
   "chat.attach.too_big": "{name} е {size}; најмногу е {most}.",

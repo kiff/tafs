@@ -828,6 +828,7 @@ export const es: Words = {
   install_check_changed: (n) => `La versión ${n} no está instalada: lo que su comprobación leería cambió después de que lo vieras. Vuelve a mirar la versión y luego instálala.`,
   check_not_moved: (n) => `La versión ${n} está instalada, pero su comprobación aún lee la conexión que quitaste, así que sus ejecuciones programadas no pueden empezar. Mueve la comprobación para volver a intentarlo.`,
   check_not_moved_retry: "Mover la comprobación",
+  check_not_live: (n) => `La versión ${n} ya no está instalada, así que su comprobación no se movió y no cambió nada. Vuelve a mirar las versiones.`,
   install_not_a_read: (n) => `La versión ${n} no se ha instalado: su revisión prevista cambiaría algo, y una revisión solo puede leer. Puedes pedir a Coach que cambie la revisión por una que solo lea y luego instalar esa versión.`,
   coach_line_raw_result: "Ha terminado: abre su ejecución para ver su respuesta.",
   runs_more: "Ver todas las ejecuciones",

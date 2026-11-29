@@ -59,6 +59,8 @@
   "version.start_trying": "Začít zkoušet",
   "version.stop_and_install": "Zastavit a nainstalovat",
   "version.switch_not_cancelled": "Přepnutí se nezrušilo. {why}",
+  "version.tap_narrow": "Card této verze nepovoluje nic nového. Váš taf nemůže číst, zapisovat ani utrácet nic, co dřív nemohl, a vše, co by zapsal, dál čeká na vaše schválení.",
+  "version.tap_words": "Tato verze mění jen pokyny, kterými se váš taf řídí. Váš taf nemůže číst, zapisovat ani utrácet nic, co dřív nemohl, a vše, co by zapsal, dál čeká na vaše schválení.",
   "version.that_taf": "Ten taf",
   "version.title": "Verze",
   "version.trial.badge": "Zkouška",

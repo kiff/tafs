@@ -59,6 +59,8 @@
   "version.start_trying": "Próba indítása",
   "version.stop_and_install": "Leállítás és telepítés",
   "version.switch_not_cancelled": "Az átváltás nem lett megszakítva. {why}",
+  "version.tap_narrow": "Ennek a verziónak a Cardja semmi újat nem enged meg. A tafod semmit sem olvashat, írhat vagy költhet, amit korábban nem tehetett, és minden, amit írna, továbbra is a jóváhagyásodra vár.",
+  "version.tap_words": "Ez a verzió csak azokat az utasításokat változtatja meg, amelyeket a tafod követ. A tafod semmit sem olvashat, írhat vagy költhet, amit korábban nem tehetett, és minden, amit írna, továbbra is a jóváhagyásodra vár.",
   "version.that_taf": "Az a taf",
   "version.title": "Verziók",
   "version.trial.badge": "Próba",

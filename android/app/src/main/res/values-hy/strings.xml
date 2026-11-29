@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" Հարցումը պահպանվել է։"</string>
     <string name="approval_security_key_add">Ավելացնել բանալի</string>
     <string name="approval_security_key_add_enter_pin">Մուտքագրեք ձեր անվտանգության բանալու PIN-ը՝ այն ավելացնելու համար։ tafs-ը այն խնդրում է ամեն անգամ և երբեք չի պահում։</string>
+    <string name="approval_security_key_add_later">Բանալին կարող եք ավելացնել ավելի ուշ․ նորից զուգակցեք այս համակարգիչը ձեր հեռախոսից՝ Հաշիվ › Սարքեր բաժնում։</string>
+    <string name="approval_security_key_add_not_password">Սա հենց բանալու PIN-ն է, ոչ թե tafs-ի գաղտնաբառ։</string>
+    <string name="approval_security_key_add_plug_in">Ավելացնելու համար միացրեք ձեր բանալին։</string>
+    <string name="approval_security_key_add_skip">Բանալի չունե՞ք։ Փոխարենը հաստատեք ձեր հեռախոսով․ երբ այս համակարգչին ձեր համաձայնությունն է պետք, հեռախոսը խնդրում է ձեր մատնահետքը կամ դեմքը։</string>
     <string name="approval_security_key_add_title">Ավելացրեք ձեր անվտանգության բանալին այս համակարգչին</string>
+    <string name="approval_security_key_add_what">Անվտանգության բանալին փոքր USB բանալի է, օրինակ՝ YubiKey, որով հաստատում եք այս համակարգչում։ Այն պարտադիր չէ։</string>
     <string name="approval_security_key_before">Սրա համար պետք է ձեր անվտանգության բանալին՝ %1$s։ Միացրեք այն, հպեք և մուտքագրեք դրա PIN-ը։</string>
     <string name="approval_security_key_enter_pin">Մուտքագրեք ձեր անվտանգության բանալու PIN-ը։ tafs-ը այն խնդրում է ամեն անգամ և երբեք չի պահում։</string>
     <string name="approval_security_key_failed">Անվտանգության բանալին չկարողացավ ստորագրել, ուստի ոչինչ չհաստատվեց։ Հարցումը պահպանվել է․ հաստատեք նորից, երբ պատրաստ լինեք։</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Մնացել է %1$s փորձ՝ մինչև բանալու կողպումը։</item>
     </plurals>
     <string name="approval_security_key_unplugged">Անվտանգության բանալին անջատվեց, ուստի ոչինչ չհաստատվեց։ Հարցումը պահպանվել է․ հաստատեք նորից, երբ պատրաստ լինեք։</string>
+    <string name="approval_security_key_use_phone">Օգտագործել իմ հեռախոսը</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Սխալ PIN։ Մնացել է %1$s փորձ՝ մինչև բանալու կողպումը։</item>
         <item quantity="other">Սխալ PIN։ Մնացել է %1$s փորձ՝ մինչև բանալու կողպումը։</item>
@@ -490,7 +496,7 @@
     <string name="card_within_card">Card-ի շրջանակներում</string>
     <string name="chat_answer_copy_label">Պատճենեք այս պատասխանը</string>
     <string name="chat_answer_more">Ավելի շատ գործողություններ</string>
-    <string name="chat_answered_card_above">Պատասխանեց վերևի քարտին</string>
+    <string name="chat_answered_card_above">Դրա փոխարեն գրեցիք</string>
     <string name="chat_answering">Պատասխանում է</string>
     <string name="chat_attach_not_a_photo">%1$s-ը չկարողացավ կարդացվել որպես լուսանկար։</string>
     <string name="chat_attach_too_big">%1$s-ը %2$s է․ առավելագույնը %3$s է։</string>
@@ -2732,6 +2738,8 @@
     <string name="version_start_trying">Սկսեք փորձել</string>
     <string name="version_stop_and_install">Կանգնեցրեք և տեղադրեք</string>
     <string name="version_switch_not_cancelled">Փոխարկումը չեղարկվեց։ %1$s</string>
+    <string name="version_tap_narrow">Այս տարբերակի Card-ը ոչ մի նոր բան չի թույլատրում։ Ձեր taf-ը չի կարող կարդալ, գրել կամ ծախսել որևէ բան, ինչը նախկինում չէր կարող, և այն ամենը, ինչ կգրեր, դեռ սպասում է ձեր հաստատմանը։</string>
+    <string name="version_tap_words">Այս տարբերակը փոխում է միայն այն հրահանգները, որոնց հետևում է ձեր taf-ը։ Ձեր taf-ը չի կարող կարդալ, գրել կամ ծախսել որևէ բան, ինչը նախկինում չէր կարող, և այն ամենը, ինչ կգրեր, դեռ սպասում է ձեր հաստատմանը։</string>
     <string name="version_that_taf">Այդ taf-ը</string>
     <string name="version_title">Տարբերակներ</string>
     <string name="version_trial_badge">Փորձարկում</string>

@@ -113,7 +113,12 @@
     <string name="approval_request_kept">" Solicitarea se păstrează."</string>
     <string name="approval_security_key_add">Adăugați cheia</string>
     <string name="approval_security_key_add_enter_pin">Introduceți PIN-ul cheii de securitate pentru a o adăuga. tafs îl cere de fiecare dată și nu îl stochează niciodată.</string>
+    <string name="approval_security_key_add_later">Puteți adăuga o cheie mai târziu: asociați din nou acest computer de pe telefon, din Cont › Dispozitive.</string>
+    <string name="approval_security_key_add_not_password">Acesta este PIN-ul cheii, nu o parolă tafs.</string>
+    <string name="approval_security_key_add_plug_in">Conectați cheia pentru a o adăuga.</string>
+    <string name="approval_security_key_add_skip">Nu aveți cheie? Aprobați pe telefon: când acest computer are nevoie de acordul dvs., telefonul vă cere amprenta sau fața.</string>
     <string name="approval_security_key_add_title">Adăugați cheia de securitate pe acest computer</string>
+    <string name="approval_security_key_add_what">O cheie de securitate este o mică cheie USB, de exemplu o YubiKey, cu care aprobați pe acest computer. Este opțională.</string>
     <string name="approval_security_key_before">Aceasta are nevoie de cheia dvs. de securitate: %1$s. Conectați-o, atingeți-o și introduceți PIN-ul ei.</string>
     <string name="approval_security_key_enter_pin">Introduceți PIN-ul cheii de securitate. tafs îl cere de fiecare dată și nu îl stochează niciodată.</string>
     <string name="approval_security_key_failed">Cheia de securitate nu a putut semna, așa că nu s-a aprobat nimic. Solicitarea se păstrează: aprobați din nou când sunteți gata.</string>
@@ -142,6 +147,7 @@
         <item quantity="other">Au mai rămas %1$s de încercări până se blochează cheia.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Cheia de securitate a fost scoasă, așa că nu s-a aprobat nimic. Solicitarea se păstrează: aprobați din nou când sunteți gata.</string>
+    <string name="approval_security_key_use_phone">Folosesc telefonul</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">PIN greșit. A mai rămas %1$s încercare până se blochează cheia.</item>
         <item quantity="few">PIN greșit. Au mai rămas %1$s încercări până se blochează cheia.</item>
@@ -516,7 +522,7 @@
     <string name="card_within_card">în limitele Cardului</string>
     <string name="chat_answer_copy_label">Copiați acest răspuns</string>
     <string name="chat_answer_more">Mai multe acțiuni</string>
-    <string name="chat_answered_card_above">A răspuns la cardul de mai sus</string>
+    <string name="chat_answered_card_above">Ați scris în schimb</string>
     <string name="chat_answering">Răspunde</string>
     <string name="chat_attach_not_a_photo">%1$s nu a putut fi citit ca fotografie.</string>
     <string name="chat_attach_too_big">%1$s are %2$s; maximul este %3$s.</string>
@@ -2804,6 +2810,8 @@
     <string name="version_start_trying">Începeți proba</string>
     <string name="version_stop_and_install">Opriți-o și instalați</string>
     <string name="version_switch_not_cancelled">Trecerea nu a fost anulată. %1$s</string>
+    <string name="version_tap_narrow">Cardul acestei versiuni nu permite nimic nou. Taful dvs. nu poate citi, scrie sau cheltui nimic din ce nu putea înainte, iar tot ce ar scrie așteaptă în continuare aprobarea dvs.</string>
+    <string name="version_tap_words">Această versiune schimbă doar instrucțiunile pe care le urmează taful dvs. Taful dvs. nu poate citi, scrie sau cheltui nimic din ce nu putea înainte, iar tot ce ar scrie așteaptă în continuare aprobarea dvs.</string>
     <string name="version_that_taf">Acel taf</string>
     <string name="version_title">Versiuni</string>
     <string name="version_trial_badge">Probă</string>

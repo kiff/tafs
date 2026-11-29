@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" Päring jääb alles."</string>
     <string name="approval_security_key_add">Lisa võti</string>
     <string name="approval_security_key_add_enter_pin">Turvavõtme lisamiseks sisesta selle PIN-kood. tafs küsib seda iga kord ega salvesta seda kunagi.</string>
+    <string name="approval_security_key_add_later">Võtme saad lisada hiljem: seo see arvuti uuesti telefonist, vaates Konto › Seadmed.</string>
+    <string name="approval_security_key_add_not_password">See on võtme enda PIN, mitte tafsi parool.</string>
+    <string name="approval_security_key_add_plug_in">Lisamiseks ühenda oma võti.</string>
+    <string name="approval_security_key_add_skip">Võtit pole? Kinnita hoopis telefonis: kui see arvuti vajab sinu nõusolekut, küsib telefon sinu sõrmejälge või nägu.</string>
     <string name="approval_security_key_add_title">Lisa oma turvavõti sellesse arvutisse</string>
+    <string name="approval_security_key_add_what">Turvavõti on väike USB-võti, näiteks YubiKey, millega selles arvutis kinnitad. See on valikuline.</string>
     <string name="approval_security_key_before">See vajab sinu turvavõtit: %1$s. Ühenda see, puuduta seda ja sisesta selle PIN.</string>
     <string name="approval_security_key_enter_pin">Sisesta oma turvavõtme PIN-kood. tafs küsib seda iga kord ega salvesta seda kunagi.</string>
     <string name="approval_security_key_failed">Turvavõti ei saanud allkirjastada, seega midagi ei kinnitatud. Päring jääb alles: kinnita uuesti, kui oled valmis.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Enne võtme lukustumist on jäänud %1$s katset.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Turvavõti eemaldati, seega midagi ei kinnitatud. Päring jääb alles: kinnita uuesti, kui oled valmis.</string>
+    <string name="approval_security_key_use_phone">Kasuta minu telefoni</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Vale PIN-kood. Enne võtme lukustumist on jäänud %1$s katse.</item>
         <item quantity="other">Vale PIN-kood. Enne võtme lukustumist on jäänud %1$s katset.</item>
@@ -490,7 +496,7 @@
     <string name="card_within_card">Cardi piires</string>
     <string name="chat_answer_copy_label">Kopeeri see vastus</string>
     <string name="chat_answer_more">Rohkem toiminguid</string>
-    <string name="chat_answered_card_above">Vastas ülalolevale kaardile</string>
+    <string name="chat_answered_card_above">Kirjutasid selle asemel</string>
     <string name="chat_answering">Vastab</string>
     <string name="chat_attach_not_a_photo">Faili %1$s ei õnnestunud fotona lugeda.</string>
     <string name="chat_attach_too_big">Fail %1$s on %2$s; suurim lubatud on %3$s.</string>
@@ -2732,6 +2738,8 @@
     <string name="version_start_trying">Alusta proovi</string>
     <string name="version_stop_and_install">Lõpeta see ja paigalda</string>
     <string name="version_switch_not_cancelled">Vahetusest ei loobutud. %1$s</string>
+    <string name="version_tap_narrow">Selle versiooni Card ei luba midagi uut. Sinu taf ei saa lugeda, kirjutada ega kulutada midagi, mida ta varem ei saanud, ja kõik, mida ta kirjutaks, ootab endiselt sinu kinnitust.</string>
+    <string name="version_tap_words">See versioon muudab ainult juhiseid, mida sinu taf järgib. Sinu taf ei saa lugeda, kirjutada ega kulutada midagi, mida ta varem ei saanud, ja kõik, mida ta kirjutaks, ootab endiselt sinu kinnitust.</string>
     <string name="version_that_taf">See taf</string>
     <string name="version_title">Versioonid</string>
     <string name="version_trial_badge">Proov</string>

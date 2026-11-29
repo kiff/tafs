@@ -113,7 +113,12 @@
     <string name="approval_request_kept">" Žádost zůstává."</string>
     <string name="approval_security_key_add">Přidat klíč</string>
     <string name="approval_security_key_add_enter_pin">Pro přidání zadejte PIN bezpečnostního klíče. tafs se na něj zeptá pokaždé a nikdy ho neukládá.</string>
+    <string name="approval_security_key_add_later">Klíč můžete přidat později: znovu spárujte tento počítač z telefonu, v Účet › Zařízení.</string>
+    <string name="approval_security_key_add_not_password">Je to vlastní PIN klíče, ne heslo k tafs.</string>
+    <string name="approval_security_key_add_plug_in">Klíč přidáte, když ho připojíte.</string>
+    <string name="approval_security_key_add_skip">Nemáte klíč? Schvalujte v telefonu: když tento počítač potřebuje váš souhlas, telefon si řekne o otisk prstu nebo obličej.</string>
     <string name="approval_security_key_add_title">Přidejte svůj bezpečnostní klíč k tomuto počítači</string>
+    <string name="approval_security_key_add_what">Bezpečnostní klíč je malý USB klíč, třeba YubiKey, kterým na tomto počítači schvalujete. Je volitelný.</string>
     <string name="approval_security_key_before">K tomu je potřeba váš bezpečnostní klíč: %1$s. Připojte ho, dotkněte se ho a zadejte jeho PIN.</string>
     <string name="approval_security_key_enter_pin">Zadejte PIN bezpečnostního klíče. tafs se na něj zeptá pokaždé a nikdy ho neukládá.</string>
     <string name="approval_security_key_failed">Bezpečnostní klíč nemohl podepsat, takže se nic neschválilo. Žádost zůstává: schvalte znovu, až budete připraveni.</string>
@@ -142,6 +147,7 @@
         <item quantity="other">Do zamčení klíče zbývá %1$s pokusů.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Bezpečnostní klíč byl odpojen, takže se nic neschválilo. Žádost zůstává: schvalte znovu, až budete připraveni.</string>
+    <string name="approval_security_key_use_phone">Použít můj telefon</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Špatný PIN. Do zamčení klíče zbývá %1$s pokus.</item>
         <item quantity="few">Špatný PIN. Do zamčení klíče zbývají %1$s pokusy.</item>
@@ -516,7 +522,7 @@
     <string name="card_within_card">v rámci Card</string>
     <string name="chat_answer_copy_label">Kopírovat tuto odpověď</string>
     <string name="chat_answer_more">Další akce</string>
-    <string name="chat_answered_card_above">Odpověď na kartu výše</string>
+    <string name="chat_answered_card_above">Místo toho jste napsali</string>
     <string name="chat_answering">Odpovídá</string>
     <string name="chat_attach_not_a_photo">%1$s nešlo načíst jako fotku.</string>
     <string name="chat_attach_too_big">%1$s má %2$s; nejvíc lze %3$s.</string>
@@ -2804,6 +2810,8 @@
     <string name="version_start_trying">Začít zkoušet</string>
     <string name="version_stop_and_install">Zastavit a nainstalovat</string>
     <string name="version_switch_not_cancelled">Přepnutí se nezrušilo. %1$s</string>
+    <string name="version_tap_narrow">Card této verze nepovoluje nic nového. Váš taf nemůže číst, zapisovat ani utrácet nic, co dřív nemohl, a vše, co by zapsal, dál čeká na vaše schválení.</string>
+    <string name="version_tap_words">Tato verze mění jen pokyny, kterými se váš taf řídí. Váš taf nemůže číst, zapisovat ani utrácet nic, co dřív nemohl, a vše, co by zapsal, dál čeká na vaše schválení.</string>
     <string name="version_that_taf">Ten taf</string>
     <string name="version_title">Verze</string>
     <string name="version_trial_badge">Zkouška</string>

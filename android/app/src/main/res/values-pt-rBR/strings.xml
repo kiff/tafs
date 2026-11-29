@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" O pedido fica guardado."</string>
     <string name="approval_security_key_add">Adicionar chave</string>
     <string name="approval_security_key_add_enter_pin">Digite o PIN da sua chave de segurança para adicioná-la. O tafs pede o PIN sempre e nunca o guarda.</string>
+    <string name="approval_security_key_add_later">Você pode adicionar uma chave depois: pareie este computador de novo pelo celular, em Conta › Dispositivos.</string>
+    <string name="approval_security_key_add_not_password">Este é o PIN da própria chave, não uma senha do tafs.</string>
+    <string name="approval_security_key_add_plug_in">Conecte sua chave para adicioná-la.</string>
+    <string name="approval_security_key_add_skip">Sem chave? Aprove no celular: quando este computador precisar do seu ok, o celular pede sua impressão digital ou seu rosto.</string>
     <string name="approval_security_key_add_title">Adicionar a sua chave de segurança a este computador</string>
+    <string name="approval_security_key_add_what">Uma chave de segurança é uma pequena chave USB, como uma YubiKey, que aprova neste computador. É opcional.</string>
     <string name="approval_security_key_before">Isto precisa da sua chave de segurança: %1$s. Ligue-a, toque nela e introduza o respetivo PIN.</string>
     <string name="approval_security_key_enter_pin">Digite o PIN da sua chave de segurança. O tafs pede o PIN sempre e nunca o guarda.</string>
     <string name="approval_security_key_failed">A chave de segurança não conseguiu assinar, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Restam %1$s tentativas antes de a chave bloquear.</item>
     </plurals>
     <string name="approval_security_key_unplugged">A chave de segurança foi desconectada, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto.</string>
+    <string name="approval_security_key_use_phone">Usar meu celular</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">PIN errado. Resta %1$s tentativa antes de a chave bloquear.</item>
         <item quantity="other">PIN errado. Restam %1$s tentativas antes de a chave bloquear.</item>
@@ -490,7 +496,7 @@
     <string name="card_within_card">dentro do Card</string>
     <string name="chat_answer_copy_label">Copiar esta resposta</string>
     <string name="chat_answer_more">Mais ações</string>
-    <string name="chat_answered_card_above">Respondeu ao cartão acima</string>
+    <string name="chat_answered_card_above">Você escreveu em vez disso</string>
     <string name="chat_answering">Respondendo</string>
     <string name="chat_attach_not_a_photo">Não foi possível ler %1$s como fotografia.</string>
     <string name="chat_attach_too_big">%1$s tem %2$s; o máximo é %3$s.</string>
@@ -2732,6 +2738,8 @@
     <string name="version_start_trying">Começar a experimentar</string>
     <string name="version_stop_and_install">Parar e instalar</string>
     <string name="version_switch_not_cancelled">A mudança não foi cancelada. %1$s</string>
+    <string name="version_tap_narrow">O Card desta versão não permite nada de novo. Seu taf não pode ler, escrever nem gastar nada que não pudesse antes, e tudo o que escreveria continua aguardando a sua aprovação.</string>
+    <string name="version_tap_words">Esta versão altera apenas as instruções que seu taf segue. Seu taf não pode ler, escrever nem gastar nada que não pudesse antes, e tudo o que escreveria continua aguardando a sua aprovação.</string>
     <string name="version_that_taf">Esse taf</string>
     <string name="version_title">Versões</string>
     <string name="version_trial_badge">Experiência</string>

@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" The request is kept."</string>
     <string name="approval_security_key_add">Add key</string>
     <string name="approval_security_key_add_enter_pin">Enter your security key\'s PIN to add it. tafs asks for it each time and never stores it.</string>
+    <string name="approval_security_key_add_later">You can add a key later: pair this computer again from your phone, in Account › Devices.</string>
+    <string name="approval_security_key_add_not_password">This is your key\'s own PIN, not a tafs password.</string>
+    <string name="approval_security_key_add_plug_in">Plug in your key to add it.</string>
+    <string name="approval_security_key_add_skip">No key? Approve on your phone instead: when this computer needs your OK, your phone asks for your fingerprint or face.</string>
     <string name="approval_security_key_add_title">Add your security key to this computer</string>
+    <string name="approval_security_key_add_what">A security key is a small USB key, such as a YubiKey, that approves things on this computer. It\'s optional.</string>
     <string name="approval_security_key_before">This needs your security key: %1$s. Plug it in, then touch it and enter its PIN.</string>
     <string name="approval_security_key_enter_pin">Enter your security key\'s PIN. tafs asks for it each time and never stores it.</string>
     <string name="approval_security_key_failed">The security key couldn\'t sign, so nothing was approved. The request is kept: approve again when you\'re ready.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">%1$s tries left before the key locks.</item>
     </plurals>
     <string name="approval_security_key_unplugged">The security key was unplugged, so nothing was approved. The request is kept: approve again when you\'re ready.</string>
+    <string name="approval_security_key_use_phone">Use my phone</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Wrong PIN. %1$s try left before the key locks.</item>
         <item quantity="other">Wrong PIN. %1$s tries left before the key locks.</item>
@@ -490,7 +496,7 @@
     <string name="card_within_card">within the Card</string>
     <string name="chat_answer_copy_label">Copy this answer</string>
     <string name="chat_answer_more">More actions</string>
-    <string name="chat_answered_card_above">Answered the card above</string>
+    <string name="chat_answered_card_above">You wrote instead</string>
     <string name="chat_answering">Answering</string>
     <string name="chat_attach_not_a_photo">%1$s couldn\'t be read as a photo.</string>
     <string name="chat_attach_too_big">%1$s is %2$s; the most is %3$s.</string>
@@ -2732,6 +2738,8 @@
     <string name="version_start_trying">Start trying</string>
     <string name="version_stop_and_install">Stop it and install</string>
     <string name="version_switch_not_cancelled">The switch wasn\'t cancelled. %1$s</string>
+    <string name="version_tap_narrow">This version\'s Card allows nothing new. It can\'t read, write or spend anything it couldn\'t before, and everything it would write still waits for your approval.</string>
+    <string name="version_tap_words">This version changes only how the taf is told to work. It can\'t read, write or spend anything it couldn\'t before, and everything it would write still waits for your approval.</string>
     <string name="version_that_taf">That taf</string>
     <string name="version_title">Versions</string>
     <string name="version_trial_badge">Trial</string>

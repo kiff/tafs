@@ -4,6 +4,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import bot.tafs.app.design.TafsTheme
 import bot.tafs.app.kiff.Switching
@@ -16,6 +17,7 @@ import bot.tafs.app.views.SwitchUnderWay
 import bot.tafs.app.views.VersionActions
 import bot.tafs.app.views.VersionsSheet
 import java.time.Instant
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -60,6 +62,25 @@ class SwitchErrorTest {
     load = {}, prepare = { _, _, _, _ -> null }, card = { _, _ -> null }, use = { _, _, _ -> false }, cancel = {},
     loadTrial = {}, trialCard = { _, _ -> null }, startTrying = { _, _, _ -> null }, installTrial = { false }, goBack = { false },
   )
+
+  /** A version live whose check didn't move: tafs cloud's words and its button, which asks the model to move only the check. */
+  @Test fun aCheckThatDidntMoveShowsTafsCloudsWordsAndMoveTheCheck() {
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+    val asked = mutableListOf<String>()
+    val moving = VersionActions(
+      load = {}, prepare = { _, _, _, _ -> null }, card = { _, _ -> null }, use = { _, _, _ -> false }, cancel = {},
+      loadTrial = {}, trialCard = { _, _ -> null }, startTrying = { _, _, _ -> null }, installTrial = { false }, goBack = { false },
+      moveCheck = { asked += it; true },
+    )
+    val versions = (1..2).map { Version(n = it, created = Instant.parse("2026-11-2${it}T09:00:00Z")) }
+    val notMoved = bot.tafs.app.kiff.CheckNotMoved("Version 2 is live, but its check still reads the removed connection.", "Move the check", "t", "g")
+    val state = AppState(mode = Mode.kiff, versions = mapOf("taf_1" to versions), checksNotMoved = mapOf("taf_1" to (2 to notMoved)))
+    compose.setContent { TafsTheme { VersionsSheet("taf_1", state, moving, onOpenTrial = {}, onClose = {}) } }
+    compose.onNodeWithText(notMoved.words).assertExists()
+    compose.onNodeWithText("Move the check").performClick()
+    compose.waitForIdle()
+    assertEquals(listOf("taf_1"), asked)
+  }
 
   /** After a Cancel there's no switch: tafs cloud's words for what it kept sit at the top of the sheet, above every version. */
   @Test fun withNoSwitchTheReasonSitsAboveTheVersions() {

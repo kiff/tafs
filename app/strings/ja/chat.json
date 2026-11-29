@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "この回答をコピー",
   "chat.answer.more": "その他の操作",
-  "chat.answered_card_above": "上のカードに回答しました",
+  "chat.answered_card_above": "代わりにメッセージを書きました",
   "chat.answering": "回答中",
   "chat.attach.not_a_photo": "{name}を写真として読み込めませんでした。",
   "chat.attach.too_big": "{name}のサイズは{size}で、上限は{most}です。",

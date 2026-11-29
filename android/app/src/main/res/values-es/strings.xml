@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" La solicitud se conserva."</string>
     <string name="approval_security_key_add">Añadir llave</string>
     <string name="approval_security_key_add_enter_pin">Introduce el PIN de tu llave de seguridad para añadirla. tafs lo pide cada vez y nunca lo guarda.</string>
+    <string name="approval_security_key_add_later">Puedes añadir una llave más tarde: vuelve a vincular este ordenador desde tu teléfono, en Cuenta › Dispositivos.</string>
+    <string name="approval_security_key_add_not_password">Es el PIN propio de tu llave, no una contraseña de tafs.</string>
+    <string name="approval_security_key_add_plug_in">Conecta tu llave para añadirla.</string>
+    <string name="approval_security_key_add_skip">¿No tienes llave? Aprueba en tu teléfono: cuando este ordenador necesite tu visto bueno, tu teléfono te pedirá tu huella o tu cara.</string>
     <string name="approval_security_key_add_title">Añadir tu llave de seguridad a este ordenador</string>
+    <string name="approval_security_key_add_what">Una llave de seguridad es una pequeña llave USB, como una YubiKey, que aprueba en este ordenador. Es opcional.</string>
     <string name="approval_security_key_before">Esto necesita tu llave de seguridad: %1$s. Conéctala, tócala e introduce su PIN.</string>
     <string name="approval_security_key_enter_pin">Introduce el PIN de tu llave de seguridad. tafs lo pide cada vez y nunca lo guarda.</string>
     <string name="approval_security_key_failed">La llave de seguridad no pudo firmar, así que no se aprobó nada. La solicitud se conserva: vuelve a aprobar cuando quieras.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Quedan %1$s intentos antes de que la llave se bloquee.</item>
     </plurals>
     <string name="approval_security_key_unplugged">La llave de seguridad se desconectó, así que no se aprobó nada. La solicitud se conserva: vuelve a aprobar cuando quieras.</string>
+    <string name="approval_security_key_use_phone">Usar mi teléfono</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">PIN incorrecto. Queda %1$s intento antes de que la llave se bloquee.</item>
         <item quantity="other">PIN incorrecto. Quedan %1$s intentos antes de que la llave se bloquee.</item>
@@ -490,7 +496,7 @@
     <string name="card_within_card">dentro de la Card</string>
     <string name="chat_answer_copy_label">Copiar esta respuesta</string>
     <string name="chat_answer_more">Más acciones</string>
-    <string name="chat_answered_card_above">Respondido en la tarjeta de arriba</string>
+    <string name="chat_answered_card_above">Escribiste en su lugar</string>
     <string name="chat_answering">Respondiendo</string>
     <string name="chat_attach_not_a_photo">No se pudo leer %1$s como foto.</string>
     <string name="chat_attach_too_big">%1$s ocupa %2$s; el máximo es %3$s.</string>
@@ -2732,6 +2738,8 @@
     <string name="version_start_trying">Empezar a probar</string>
     <string name="version_stop_and_install">Detenerla e instalar</string>
     <string name="version_switch_not_cancelled">El cambio no se canceló. %1$s</string>
+    <string name="version_tap_narrow">La Card de esta versión no permite nada nuevo. Tu taf no puede leer, escribir ni gastar nada que no pudiera antes, y todo lo que escribiría sigue esperando tu aprobación.</string>
+    <string name="version_tap_words">Esta versión solo cambia las instrucciones que sigue tu taf. Tu taf no puede leer, escribir ni gastar nada que no pudiera antes, y todo lo que escribiría sigue esperando tu aprobación.</string>
     <string name="version_that_taf">Ese taf</string>
     <string name="version_title">Versiones</string>
     <string name="version_trial_badge">Prueba</string>

@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" Sorğu saxlanılıb."</string>
     <string name="approval_security_key_add">Açar əlavə et</string>
     <string name="approval_security_key_add_enter_pin">Əlavə etmək üçün təhlükəsizlik açarınızın PIN-ini daxil edin. tafs bunu hər dəfə istəyir və heç vaxt saxlamır.</string>
+    <string name="approval_security_key_add_later">Açarı sonra əlavə edə bilərsiniz: bu kompüteri telefonunuzdan, Hesab › Cihazlar bölməsində yenidən cütləşdirin.</string>
+    <string name="approval_security_key_add_not_password">Bu, açarın öz PIN-idir, tafs parolu deyil.</string>
+    <string name="approval_security_key_add_plug_in">Əlavə etmək üçün açarınızı taxın.</string>
+    <string name="approval_security_key_add_skip">Açarınız yoxdur? Əvəzində telefonunuzda təsdiq edin: bu kompüterə razılığınız lazım olanda telefonunuz barmaq izinizi və ya üzünüzü istəyir.</string>
     <string name="approval_security_key_add_title">Təhlükəsizlik açarınızı bu kompüterə əlavə edin</string>
+    <string name="approval_security_key_add_what">Təhlükəsizlik açarı bu kompüterdə təsdiq etdiyiniz, YubiKey kimi kiçik USB açardır. İstəyə bağlıdır.</string>
     <string name="approval_security_key_before">Bunun üçün təhlükəsizlik açarınız lazımdır: %1$s. Onu qoşun, toxunun və PIN-ini daxil edin.</string>
     <string name="approval_security_key_enter_pin">Təhlükəsizlik açarınızın PIN-ini daxil edin. tafs bunu hər dəfə istəyir və heç vaxt saxlamır.</string>
     <string name="approval_security_key_failed">Təhlükəsizlik açarı imzalaya bilmədi, ona görə heç nə təsdiqlənmədi. Sorğu saxlanılıb: hazır olanda yenidən təsdiq edin.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Açar kilidlənməzdən əvvəl %1$s cəhd qalıb.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Təhlükəsizlik açarı çıxarıldı, ona görə heç nə təsdiqlənmədi. Sorğu saxlanılıb: hazır olanda yenidən təsdiq edin.</string>
+    <string name="approval_security_key_use_phone">Telefonumdan istifadə et</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Yanlış PIN. Açar kilidlənməzdən əvvəl %1$s cəhd qalıb.</item>
         <item quantity="other">Yanlış PIN. Açar kilidlənməzdən əvvəl %1$s cəhd qalıb.</item>
@@ -490,7 +496,7 @@
     <string name="card_within_card">Card daxilində</string>
     <string name="chat_answer_copy_label">Bu cavabı kopyalayın</string>
     <string name="chat_answer_more">Digər əməliyyatlar</string>
-    <string name="chat_answered_card_above">Yuxarıdakı kartı cavablandırdı</string>
+    <string name="chat_answered_card_above">Bunun əvəzinə yazdınız</string>
     <string name="chat_answering">Cavablandırılır</string>
     <string name="chat_attach_not_a_photo">%1$s foto kimi oxuna bilmədi.</string>
     <string name="chat_attach_too_big">%1$s %2$s həcmindədir; ən çoxu %3$s-dir.</string>
@@ -2732,6 +2738,8 @@
     <string name="version_start_trying">Sınamağa başlayın</string>
     <string name="version_stop_and_install">Dayandırın və quraşdırın</string>
     <string name="version_switch_not_cancelled">Keçid ləğv edilmədi. %1$s</string>
+    <string name="version_tap_narrow">Bu versiyanın Card-ı yeni heç nəyə icazə vermir. Taf-ınız əvvəl edə bilmədiyi heç nəyi oxuya, yaza və ya xərcləyə bilməz, yazacağı hər şey isə hələ də təsdiqinizi gözləyir.</string>
+    <string name="version_tap_words">Bu versiya yalnız taf-ınızın əməl etdiyi təlimatları dəyişir. Taf-ınız əvvəl edə bilmədiyi heç nəyi oxuya, yaza və ya xərcləyə bilməz, yazacağı hər şey isə hələ də təsdiqinizi gözləyir.</string>
     <string name="version_that_taf">Həmin taf</string>
     <string name="version_title">Versiyalar</string>
     <string name="version_trial_badge">Sınaq</string>

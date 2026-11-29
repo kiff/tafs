@@ -113,7 +113,12 @@
     <string name="approval_request_kept">" הבקשה נשמרה."</string>
     <string name="approval_security_key_add">הוספת מפתח</string>
     <string name="approval_security_key_add_enter_pin">יש להזין את ה-PIN של מפתח האבטחה כדי להוסיף אותו. tafs מבקש אותו בכל פעם ולעולם לא שומר אותו.</string>
+    <string name="approval_security_key_add_later">אפשר להוסיף מפתח מאוחר יותר: יש לצמד שוב את המחשב הזה מהטלפון, בחשבון › התקנים.</string>
+    <string name="approval_security_key_add_not_password">זה קוד ה-PIN של המפתח עצמו, לא סיסמה של tafs.</string>
+    <string name="approval_security_key_add_plug_in">יש לחבר את המפתח כדי להוסיף אותו.</string>
+    <string name="approval_security_key_add_skip">אין מפתח? אפשר לאשר בטלפון במקום: כשהמחשב הזה צריך את האישור שלך, הטלפון מבקש טביעת אצבע או זיהוי פנים.</string>
     <string name="approval_security_key_add_title">הוספת מפתח האבטחה שלך למחשב הזה</string>
+    <string name="approval_security_key_add_what">מפתח אבטחה הוא מפתח USB קטן, כמו YubiKey, שבעזרתו מאשרים במחשב הזה. הוא לא חובה.</string>
     <string name="approval_security_key_before">פעולה זו דורשת את מפתח האבטחה: %1$s. יש לחבר אותו, לגעת בו ולהזין את ה-PIN שלו.</string>
     <string name="approval_security_key_enter_pin">יש להזין את ה-PIN של מפתח האבטחה. tafs מבקש אותו בכל פעם ולעולם לא שומר אותו.</string>
     <string name="approval_security_key_failed">מפתח האבטחה לא הצליח לחתום, ולכן שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב כשתהיה מוכן.</string>
@@ -142,6 +147,7 @@
         <item quantity="other">נשארו %1$s ניסיונות לפני שהמפתח ננעל.</item>
     </plurals>
     <string name="approval_security_key_unplugged">מפתח האבטחה נותק, ולכן שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב כשתהיה מוכן.</string>
+    <string name="approval_security_key_use_phone">שימוש בטלפון שלי</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">PIN שגוי. נשאר ניסיון אחד לפני שהמפתח ננעל.</item>
         <item quantity="two">PIN שגוי. נשארו שני ניסיונות לפני שהמפתח ננעל.</item>
@@ -516,7 +522,7 @@
     <string name="card_within_card">בתוך ה-Card</string>
     <string name="chat_answer_copy_label">העתקת התשובה הזו</string>
     <string name="chat_answer_more">פעולות נוספות</string>
-    <string name="chat_answered_card_above">ענה על הכרטיס שלמעלה</string>
+    <string name="chat_answered_card_above">נכתבה הודעה במקום זאת</string>
     <string name="chat_answering">משיב</string>
     <string name="chat_attach_not_a_photo">לא ניתן היה לקרוא את %1$s כתמונה.</string>
     <string name="chat_attach_too_big">%1$s הוא %2$s; המקסימום הוא %3$s.</string>
@@ -2804,6 +2810,8 @@
     <string name="version_start_trying">התחלת ניסיון</string>
     <string name="version_stop_and_install">עצירה והתקנה</string>
     <string name="version_switch_not_cancelled">המעבר לא בוטל. %1$s</string>
+    <string name="version_tap_narrow">ה-Card של הגרסה הזו לא מתיר שום דבר חדש. ה-taf שלך לא יכול לקרוא, לכתוב או להוציא שום דבר שלא יכול היה קודם, וכל מה שהוא היה כותב עדיין ממתין לאישור שלך.</string>
+    <string name="version_tap_words">הגרסה הזו משנה רק את ההוראות שה-taf שלך פועל לפיהן. ה-taf שלך לא יכול לקרוא, לכתוב או להוציא שום דבר שלא יכול היה קודם, וכל מה שהוא היה כותב עדיין ממתין לאישור שלך.</string>
     <string name="version_that_taf">ה-taf ההוא</string>
     <string name="version_title">גרסאות</string>
     <string name="version_trial_badge">ניסיון</string>

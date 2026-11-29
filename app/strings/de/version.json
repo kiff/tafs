@@ -59,6 +59,8 @@
   "version.start_trying": "Test starten",
   "version.stop_and_install": "Stoppen und installieren",
   "version.switch_not_cancelled": "Der Wechsel wurde nicht abgebrochen. {why}",
+  "version.tap_narrow": "Die Card dieser Version erlaubt nichts Neues. Dein taf kann nichts lesen, schreiben oder ausgeben, was er vorher nicht konnte, und alles, was er schreiben würde, wartet weiterhin auf deine Genehmigung.",
+  "version.tap_words": "Diese Version ändert nur die Anweisungen, nach denen dein taf arbeitet. Dein taf kann nichts lesen, schreiben oder ausgeben, was er vorher nicht konnte, und alles, was er schreiben würde, wartet weiterhin auf deine Genehmigung.",
   "version.that_taf": "Dieser taf",
   "version.title": "Versionen",
   "version.trial.badge": "Test",

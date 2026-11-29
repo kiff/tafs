@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" Заявката се запазва."</string>
     <string name="approval_security_key_add">Добавяне на ключ</string>
     <string name="approval_security_key_add_enter_pin">Въведете ПИН кода на ключа за сигурност, за да го добавите. tafs го иска всеки път и никога не го съхранява.</string>
+    <string name="approval_security_key_add_later">Можете да добавите ключ по-късно: сдвоете отново този компютър от телефона си, в Акаунт › Устройства.</string>
+    <string name="approval_security_key_add_not_password">Това е ПИН кодът на самия ключ, а не парола за tafs.</string>
+    <string name="approval_security_key_add_plug_in">Включете ключа си, за да го добавите.</string>
+    <string name="approval_security_key_add_skip">Нямате ключ? Одобрявайте на телефона си: когато този компютър има нужда от съгласието ви, телефонът ви иска пръстов отпечатък или лице.</string>
     <string name="approval_security_key_add_title">Добавяне на ключа за сигурност към този компютър</string>
+    <string name="approval_security_key_add_what">Ключът за сигурност е малък USB ключ, например YubiKey, с който одобрявате на този компютър. Не е задължителен.</string>
     <string name="approval_security_key_before">За това е нужен вашият ключ за сигурност: %1$s. Включете го, докоснете го и въведете неговия ПИН код.</string>
     <string name="approval_security_key_enter_pin">Въведете ПИН кода на ключа за сигурност. tafs го иска всеки път и никога не го съхранява.</string>
     <string name="approval_security_key_failed">Ключът за сигурност не можа да подпише, така че нищо не беше одобрено. Заявката се запазва: одобрете отново, когато сте готови.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Остават %1$s опита, преди ключът да се заключи.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Ключът за сигурност беше изваден, така че нищо не беше одобрено. Заявката се запазва: одобрете отново, когато сте готови.</string>
+    <string name="approval_security_key_use_phone">Използване на телефона ми</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Грешен ПИН код. Остава %1$s опит, преди ключът да се заключи.</item>
         <item quantity="other">Грешен ПИН код. Остават %1$s опита, преди ключът да се заключи.</item>
@@ -490,7 +496,7 @@
     <string name="card_within_card">в рамките на Card</string>
     <string name="chat_answer_copy_label">Копиране на този отговор</string>
     <string name="chat_answer_more">Още действия</string>
-    <string name="chat_answered_card_above">Отговори на картата по-горе</string>
+    <string name="chat_answered_card_above">Вместо това написахте</string>
     <string name="chat_answering">Отговаря</string>
     <string name="chat_attach_not_a_photo">%1$s не можа да бъде прочетен като снимка.</string>
     <string name="chat_attach_too_big">%1$s е %2$s; максимумът е %3$s.</string>
@@ -2732,6 +2738,8 @@
     <string name="version_start_trying">Започване на пробата</string>
     <string name="version_stop_and_install">Спиране и инсталиране</string>
     <string name="version_switch_not_cancelled">Превключването не беше отменено. %1$s</string>
+    <string name="version_tap_narrow">Card на тази версия не позволява нищо ново. Вашият taf не може да чете, пише или харчи нищо, което не е можел преди, а всичко, което би написал, продължава да чака вашето одобрение.</string>
+    <string name="version_tap_words">Тази версия променя само указанията, които следва вашият taf. Вашият taf не може да чете, пише или харчи нищо, което не е можел преди, а всичко, което би написал, продължава да чака вашето одобрение.</string>
     <string name="version_that_taf">Този taf</string>
     <string name="version_title">Версии</string>
     <string name="version_trial_badge">Проба</string>

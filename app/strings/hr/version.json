@@ -59,6 +59,8 @@
   "version.start_trying": "Počnite isprobavati",
   "version.stop_and_install": "Zaustavite i instalirajte",
   "version.switch_not_cancelled": "Prebacivanje nije otkazano. {why}",
+  "version.tap_narrow": "Card ove verzije ne dopušta ništa novo. Vaš taf ne može čitati, pisati ni trošiti ništa što prije nije mogao, a sve što bi zapisao i dalje čeka vaše odobrenje.",
+  "version.tap_words": "Ova verzija mijenja samo upute koje vaš taf slijedi. Vaš taf ne može čitati, pisati ni trošiti ništa što prije nije mogao, a sve što bi zapisao i dalje čeka vaše odobrenje.",
   "version.that_taf": "Taj taf",
   "version.title": "Verzije",
   "version.trial.badge": "Proba",

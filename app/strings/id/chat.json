@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "Salin jawaban ini",
   "chat.answer.more": "Tindakan lainnya",
-  "chat.answered_card_above": "Menjawab kartu di atas",
+  "chat.answered_card_above": "Anda menulis sebagai gantinya",
   "chat.answering": "Menjawab",
   "chat.attach.not_a_photo": "{name} tidak dapat dibaca sebagai foto.",
   "chat.attach.too_big": "{name} berukuran {size}; batas maksimalnya {most}.",

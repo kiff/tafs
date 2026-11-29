@@ -1,3 +1,4 @@
+import Combine
 import XCTest
 @testable import Tafs
 
@@ -37,6 +38,16 @@ final class VersionsTests: XCTestCase {
 
     private static let begun = #"{"switching":{"n":2,"draft":"d_02","at":"2026-10-20T08:00:00Z"}}"#
     private static let plainSwitch = #"{"switching":{"n":1,"at":"2026-10-20T08:00:00Z"}}"#
+    /// A switch to a version tafs cloud says a plain tap installs: only its words change, under Cards that hold every write.
+    private static let tapSwitch = #"{"switching":{"n":1,"at":"2026-10-20T08:00:00Z"},"change":{"kind":"words","changed":["instructions"],"confirm":"tap"}}"#
+    /// The SHA-256 of an empty body, as `kiff.request.v1` carries it.
+    private static let emptyBodyHash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+
+    /// What the approval key signed for `POST <path>` with an empty body: `kiff.request.v1`, the tenant, the method, the
+    /// path and the body's hash, then the time it was signed.
+    private func signedLive(_ signed: [String], _ path: String) -> Bool {
+        signed.count == 1 && signed[0].hasPrefix(["kiff.request.v1", "t_01", "POST", path, Self.emptyBodyHash, ""].joined(separator: "\n"))
+    }
 
     private static let twoVersions = #"{"versions":[{"n":1,"by":"setup","created":"2026-10-19T09:00:00Z","digest":"d1","live":true},{"n":2,"note":"Asks for the order number first","by":"setup","created":"2026-10-20T07:00:00.5Z","digest":"d2","live":false,"draft":"d_02"}]}"#
 
@@ -421,7 +432,8 @@ final class VersionsTests: XCTestCase {
         XCTAssertFalse(model.coachToolsAsked)
     }
 
-    /// Back to a version with the taf's current Cards: one Face ID approves the switch itself.
+    /// Back to a version with the taf's current Cards: one Face ID, and the approval key signs the POST that makes it live
+    /// itself (`kiff.request.v1`, sent as `KIFF-Device-Signature`), as a removal is. tafs cloud checks it with KIFF.
     func testGoingBackToAVersionWithoutACardAsksOnce() async throws {
         let signer = RecordingSigner()
         let (model, id) = await kiffModel(signer: signer)
@@ -432,9 +444,11 @@ final class VersionsTests: XCTestCase {
 
         let done = await model.useVersion(v1, of: id)
         XCTAssertTrue(done, model.versionErrors[id] ?? "")
-        XCTAssertEqual(signer.signed, ["tafs.version.v1|t_01|depl_1|1"])
+        XCTAssertTrue(signedLive(signer.signed, "/v1/tafs/depl_1/versions/1/live"), "\(signer.signed)")
         XCTAssertTrue(StubProtocol.sent.filter { $0.url?.path.hasPrefix("/v1/me/agent-drafts") ?? false }.isEmpty)
         XCTAssertEqual(sent("POST", "/v1/tafs/depl_1/versions/1/live").count, 1)
+        let header = sent("POST", "/v1/tafs/depl_1/versions/1/live").first?.value(forHTTPHeaderField: "KIFF-Device-Signature")
+        XCTAssertTrue(header?.hasPrefix("t=") == true && header?.hasSuffix(",v1=signature") == true, header ?? "no signature")
         // The Card didn't change, so there's no need to read the list again.
         let order = StubProtocol.sent.compactMap(\.url?.path)
         let live = try XCTUnwrap(order.lastIndex(of: "/v1/tafs/depl_1/versions/1/live"))
@@ -453,8 +467,142 @@ final class VersionsTests: XCTestCase {
 
         let done = await model.useVersion(v2, of: id, shownDraft: "v7")
         XCTAssertTrue(done, model.versionErrors[id] ?? "")
-        XCTAssertEqual(signer.signed, ["tafs.version.v1|t_01|depl_1|2"])
+        XCTAssertTrue(signedLive(signer.signed, "/v1/tafs/depl_1/versions/2/live"), "\(signer.signed)")
+        XCTAssertNotNil(sent("POST", "/v1/tafs/depl_1/versions/2/live").first?.value(forHTTPHeaderField: "KIFF-Device-Signature"))
         XCTAssertTrue(sent("POST", "/v1/me/agent-drafts/d_02/confirm").isEmpty)
+    }
+
+    /// Waits for the tap install to be on screen, then answers it.
+    private func answerTap(_ model: AppModel, _ ok: Bool, file: StaticString = #filePath, line: UInt = #line) async throws -> AppModel.TapInstall {
+        for _ in 0..<200 {
+            if let asked = model.tapInstall {
+                model.answerTapInstall(ok)
+                return asked
+            }
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        XCTFail("no tap install was asked", file: file, line: line)
+        throw CancellationError()
+    }
+
+    /// A version tafs cloud says a plain tap installs: what it changes and its note are shown first, Install makes it live
+    /// with no Face ID and nothing signed, and the POST goes unsigned (tafs cloud works the tap out again there).
+    func testAWordsOnlyVersionInstallsOnATap() async throws {
+        let signer = RecordingSigner()
+        let (model, id) = await kiffModel(signer: signer)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/1/switch"] = (200, Self.tapSwitch)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/1/live"] = (200, #"{"live":1}"#)
+        StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, Self.twoVersions)
+        let v1 = TafsCloud.Version(n: 1, note: "Asks for the order number first", by: "setup", created: Date(), live: false, draft: nil)
+
+        async let done = model.useVersion(v1, of: id)
+        let asked = try await answerTap(model, true)
+        let installed = await done
+        XCTAssertTrue(installed, model.versionErrors[id] ?? "")
+        XCTAssertEqual(asked.n, 1)
+        XCTAssertEqual(asked.message, Words.Version.tapWords + "\n\n" + Words.Version.numberNote(version: "1", note: "Asks for the order number first"))
+        XCTAssertTrue(signer.signed.isEmpty, "no Face ID: \(signer.signed)")
+        let live = sent("POST", "/v1/tafs/depl_1/versions/1/live")
+        XCTAssertEqual(live.count, 1)
+        XCTAssertNil(live.first?.value(forHTTPHeaderField: "KIFF-Device-Signature"))
+        XCTAssertNil(model.tapInstall)
+    }
+
+    /// Cancel on a tap install: nothing goes live, and the switch it began is dropped.
+    func testCancelOnATapInstallDropsTheSwitch() async throws {
+        let signer = RecordingSigner()
+        let (model, id) = await kiffModel(signer: signer)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/1/switch"] = (200, Self.tapSwitch)
+        StubProtocol.responses["DELETE /v1/tafs/depl_1/switching"] = (200, #"{"cancelled":true}"#)
+        StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, Self.twoVersions)
+        let v1 = TafsCloud.Version(n: 1, note: nil, by: "setup", created: Date(), live: false, draft: nil)
+
+        async let done = model.useVersion(v1, of: id)
+        let asked = try await answerTap(model, false)
+        let installed = await done
+        XCTAssertFalse(installed)
+        XCTAssertEqual(asked.message, Words.Version.tapWords, "no note, only what it changes")
+        XCTAssertTrue(signer.signed.isEmpty)
+        XCTAssertTrue(sent("POST", "/v1/tafs/depl_1/versions/1/live").isEmpty)
+        XCTAssertEqual(sent("DELETE", "/v1/tafs/depl_1/switching").count, 1)
+    }
+
+    /// With no tap install on screen, an answer changes nothing and publishes nothing: the alert's binding answers false
+    /// whenever SwiftUI resets it, and a publish then would redraw the screen under another alert as it presents.
+    func testAnAnswerWithNoTapInstallPublishesNothing() async throws {
+        let (model, _) = await kiffModel(signer: RecordingSigner())
+        final class Count { var n = 0 }
+        let published = Count()
+        let watch = model.objectWillChange.sink { _ in published.n += 1 }
+        model.answerTapInstall(false)
+        model.answerTapInstall(true)
+        watch.cancel()
+        XCTAssertEqual(published.n, 0)
+        XCTAssertNil(model.tapInstall)
+    }
+
+    /// `tap` only for a kind that widens nothing: a `tap` on `widen`, an unknown kind, `fingerprint` or no `change` at all
+    /// asks Face ID and signs the POST, as before.
+    func testOnlyAChangeThatWidensNothingInstallsOnATap() async throws {
+        for change in [#","change":{"kind":"widen","changed":["tools"],"confirm":"tap"}"#, #","change":{"kind":"bigger","confirm":"tap"}"#,
+                       #","change":{"kind":"words","confirm":"fingerprint"}"#, #","change":{"kind":7}"#, ""] {
+            StubProtocol.sent = []
+            let signer = RecordingSigner()
+            let (model, id) = await kiffModel(signer: signer)
+            StubProtocol.responses["POST /v1/tafs/depl_1/versions/1/switch"] = (200, #"{"switching":{"n":1,"at":"2026-10-20T08:00:00Z"}"# + change + "}")
+            StubProtocol.responses["POST /v1/tafs/depl_1/versions/1/live"] = (200, #"{"live":1}"#)
+            StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, Self.twoVersions)
+            let v1 = TafsCloud.Version(n: 1, note: nil, by: "setup", created: Date(), live: false, draft: nil)
+            let done = await model.useVersion(v1, of: id)
+            XCTAssertTrue(done, change)
+            XCTAssertNil(model.tapInstall, change)
+            XCTAssertTrue(signedLive(signer.signed, "/v1/tafs/depl_1/versions/1/live"), change)
+        }
+    }
+
+    /// `change` read leniently: the kinds that install on a tap, and a shape it can't read reads as widening, asking Face ID.
+    func testAVersionChangeIsReadLeniently() throws {
+        func change(_ json: String) throws -> TafsCloud.VersionChange {
+            try KIFFClient.decoder.decode(TafsCloud.VersionChange.self, from: Data(json.utf8))
+        }
+        XCTAssertTrue(try change(#"{"kind":"words","changed":["instructions"],"confirm":"tap"}"#).installsOnTap)
+        XCTAssertTrue(try change(#"{"kind":"narrow","changed":[],"confirm":"tap"}"#).installsOnTap)
+        XCTAssertFalse(try change(#"{"kind":"widen","changed":["tools"],"confirm":"tap"}"#).installsOnTap)
+        XCTAssertFalse(try change(#"{"kind":"words","confirm":"fingerprint"}"#).installsOnTap)
+        let odd = try change(#"{"kind":1,"changed":"x","confirm":true}"#)
+        XCTAssertEqual(odd, TafsCloud.VersionChange(kind: "widen", changed: [], confirm: "fingerprint"))
+        XCTAssertEqual(AppModel.tapLine(TafsCloud.VersionChange(kind: "narrow", confirm: "tap")), Words.Version.tapNarrow)
+        XCTAssertEqual(AppModel.tapLine(TafsCloud.VersionChange(kind: "words", confirm: "tap")), Words.Version.tapWords)
+    }
+
+    /// The POST that makes a version live, as the approval key signs it: its path, and a body that carries the check.
+    func testTheLiveRequestCarriesTheCheck() throws {
+        let cloud = TafsCloud(token: "t")
+        let none = try cloud.liveRequest("depl_1", version: 2, check: nil)
+        XCTAssertEqual(none.path, "/v1/tafs/depl_1/versions/2/live")
+        XCTAssertTrue(none.body.isEmpty)
+        let moved = TafsCloud.CheckMoved(tool: "list_invoices", grant: "grt_1", words: "Moves to Qonto")
+        let with = try cloud.liveRequest("depl_1", version: 2, check: moved)
+        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: with.body) as? [String: [String: String]])
+        XCTAssertEqual(body, ["check": ["tool": "list_invoices", "grant": "grt_1"]])
+    }
+
+    /// A signed install sends exactly the bytes the approval key signed, never encoded again: here bytes in an order
+    /// JSONEncoder may not write, which must arrive as they are, with the signature.
+    func testASignedInstallSendsTheBytesItSigned() async throws {
+        let (model, _) = await kiffModel(signer: RecordingSigner())
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/live"] = (200, #"{"live":2}"#)
+        StubProtocol.sent = []
+        let bytes = Data(#"{"check":{"grant":"grt_1","tool":"list_invoices"}}"#.utf8)
+        let signed = TafsCloud.SignedLive(path: "/v1/tafs/depl_1/versions/2/live", body: bytes, signature: "t=1,v1=sig")
+        _ = try await model.cloud.makeLive("depl_1", version: 2, check: TafsCloud.CheckMoved(tool: "list_invoices", grant: "grt_1", words: "w"), signed: signed)
+        let sentLive = try XCTUnwrap(sent("POST", "/v1/tafs/depl_1/versions/2/live").first)
+        XCTAssertEqual(sentLive.value(forHTTPHeaderField: "KIFF-Device-Signature"), "t=1,v1=sig")
+        let stream = try XCTUnwrap(sentLive.httpBody.map { InputStream(data: $0) } ?? sentLive.httpBodyStream)
+        stream.open(); defer { stream.close() }
+        var got = Data(); var buf = [UInt8](repeating: 0, count: 1024)
+        while stream.hasBytesAvailable { let n = stream.read(&buf, maxLength: buf.count); if n <= 0 { break }; got.append(buf, count: n) }
+        XCTAssertEqual(got, bytes)
     }
 
     /// A version that brings a Card with nothing shown: nothing begins, nothing is signed.

@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" Kërkesa ruhet."</string>
     <string name="approval_security_key_add">Shtoni çelësin</string>
     <string name="approval_security_key_add_enter_pin">Futni PIN-in e çelësit tuaj të sigurisë për ta shtuar. tafs e kërkon çdo herë dhe nuk e ruan kurrë.</string>
+    <string name="approval_security_key_add_later">Mund ta shtoni një çelës më vonë: çiftojeni sërish këtë kompjuter nga telefoni juaj, te Llogaria › Pajisjet.</string>
+    <string name="approval_security_key_add_not_password">Ky është PIN-i i vetë çelësit, jo një fjalëkalim i tafs.</string>
+    <string name="approval_security_key_add_plug_in">Futni çelësin tuaj për ta shtuar.</string>
+    <string name="approval_security_key_add_skip">Nuk keni çelës? Miratoni më mirë në telefonin tuaj: kur ky kompjuter ka nevojë për miratimin tuaj, telefoni ju kërkon gjurmën e gishtit ose fytyrën.</string>
     <string name="approval_security_key_add_title">Shtoni çelësin tuaj të sigurisë në këtë kompjuter</string>
+    <string name="approval_security_key_add_what">Çelësi i sigurisë është një çelës i vogël USB, si një YubiKey, me të cilin miratoni në këtë kompjuter. Është opsional.</string>
     <string name="approval_security_key_before">Kjo kërkon çelësin tuaj të sigurisë: %1$s. Futeni, prekeni dhe shkruani PIN-in e tij.</string>
     <string name="approval_security_key_enter_pin">Futni PIN-in e çelësit tuaj të sigurisë. tafs e kërkon çdo herë dhe nuk e ruan kurrë.</string>
     <string name="approval_security_key_failed">Çelësi i sigurisë nuk mundi të nënshkruajë, ndaj asgjë nuk u miratua. Kërkesa ruhet: miratoni sërish kur të jeni gati.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Mbeten %1$s përpjekje para se çelësi të kyçet.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Çelësi i sigurisë u hoq, ndaj asgjë nuk u miratua. Kërkesa ruhet: miratoni sërish kur të jeni gati.</string>
+    <string name="approval_security_key_use_phone">Përdor telefonin tim</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">PIN i gabuar. Mbetet %1$s përpjekje para se çelësi të kyçet.</item>
         <item quantity="other">PIN i gabuar. Mbeten %1$s përpjekje para se çelësi të kyçet.</item>
@@ -490,7 +496,7 @@
     <string name="card_within_card">brenda Card-it</string>
     <string name="chat_answer_copy_label">Kopjoni këtë përgjigje</string>
     <string name="chat_answer_more">Më shumë veprime</string>
-    <string name="chat_answered_card_above">U përgjigj kartës më sipër</string>
+    <string name="chat_answered_card_above">Shkruat në vend të kësaj</string>
     <string name="chat_answering">Po përgjigjet</string>
     <string name="chat_attach_not_a_photo">%1$s nuk u lexua dot si foto.</string>
     <string name="chat_attach_too_big">%1$s është %2$s; maksimumi është %3$s.</string>
@@ -2732,6 +2738,8 @@
     <string name="version_start_trying">Filloni të provoni</string>
     <string name="version_stop_and_install">Ndalojeni dhe instaloni</string>
     <string name="version_switch_not_cancelled">Ndërrimi nuk u anulua. %1$s</string>
+    <string name="version_tap_narrow">Card-i i këtij versioni nuk lejon asgjë të re. Taf-i juaj nuk mund të lexojë, të shkruajë ose të shpenzojë asgjë që nuk mund ta bënte më parë, dhe gjithçka që do të shkruante pret ende miratimin tuaj.</string>
+    <string name="version_tap_words">Ky version ndryshon vetëm udhëzimet që ndjek taf-i juaj. Taf-i juaj nuk mund të lexojë, të shkruajë ose të shpenzojë asgjë që nuk mund ta bënte më parë, dhe gjithçka që do të shkruante pret ende miratimin tuaj.</string>
     <string name="version_that_taf">Ai taf</string>
     <string name="version_title">Versionet</string>
     <string name="version_trial_badge">Provë</string>
