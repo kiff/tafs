@@ -201,6 +201,20 @@ final class CardsTests: XCTestCase {
         XCTAssertNotEqual(day.label, "a day")
     }
 
+    /// A window made before the app's language changed reads in the new one (Account › Language applies at once): its words
+    /// are read when shown, never kept from when it was made, and neither are the shared ones (`Window.day`).
+    func testAWindowFollowsALanguagePickedWhileTheAppRuns() {
+        Words.bundle = .main
+        let made = Window("rolling_1h", each: "in any hour", now: "in the last hour")
+        _ = (made.label, Window.day.label)
+        Words.bundle = AppLanguage.bundle(for: "ar")
+        defer { Words.bundle = .main }
+        XCTAssertEqual(made.label, Words.Card.Window.anyHour)
+        XCTAssertEqual(made.current, Words.Card.Window.lastHour)
+        XCTAssertEqual(Window.day.label, Words.Card.Window.aDay)
+        XCTAssertNotEqual(Window.day.current, "today")
+    }
+
     /// KIFF's five windows read exactly, in the app's own words even when tafs cloud sends its own (it speaks fewer
     /// languages: English for an Arabic owner); tafs cloud's words name only a window the app doesn't know, and one nobody
     /// names reads as sent: a lifetime or hourly total never reads as a day's again.
