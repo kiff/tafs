@@ -53,6 +53,47 @@ import kotlinx.serialization.json.jsonObject
 internal fun commerceAmount(minor: Long?, currency: String?): String? =
   minor?.let { Commerce.money(it, currency)?.formatted }
 
+/** A product's price as its card says it: "from …" when its options change it. */
+internal fun commercePrice(p: CommerceProduct): String? =
+  commerceAmount(p.priceMinor, p.currency)?.let { if (p.priceFrom) Words.Commerce.priceFrom(it) else it }
+
+/** The price per unit the shop states ("€2.49 per 1 kg"); `item` in words, the rest as their symbols. */
+internal fun commerceUnitPrice(p: CommerceProduct): String? {
+  val u = p.unitPrice ?: return null
+  val price = commerceAmount(u.minor, u.currency) ?: return null
+  val unit = if (u.per.unit == "item") Words.Commerce.Unit.item else u.per.unit.replace("m2", "m\u00b2")
+  return Words.Commerce.unitPrice(price, u.per.qty.toString(), unit)
+}
+
+/** The lowest price of the last 30 days, as the shop states it ("was …"), only when it's stated and higher. */
+internal fun commercePriceWas(p: CommerceProduct): String? =
+  p.prior30dMinor?.takeIf { it > p.priceMinor }?.let { commerceAmount(it, p.currency) }?.let(Words.Commerce::priceWas)
+
+/** Results as cards, at most [cap] shown, the rest behind Show more; the shops still answering, said quietly under them. */
+@Composable
+fun CommerceResults(cards: List<CommerceProduct>, stillChecking: List<String> = emptyList(), cap: Int = 8, onOpen: (CommerceProduct) -> Unit = {}) {
+  val all = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+  val shown = cards.filter(::commerceLinkOnShop)
+  Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.testTag("commerce-results")) {
+    (if (all.value) shown else shown.take(cap)).forEach { CommerceProductCard(it, onOpen) }
+    if (!all.value && shown.size > cap) {
+      OutlineButton(Words.Commerce.showMore((shown.size - cap).toString()), { all.value = true }, Modifier.fillMaxWidth().testTag("commerce-show-more"))
+    }
+    if (stillChecking.isNotEmpty()) {
+      Text(Words.Commerce.stillChecking(stillChecking.joinToString(", ")), color = Theme.dim, fontSize = 13.sp, modifier = Modifier.testTag("commerce-still-checking"))
+    }
+  }
+}
+
+/** Search from a photo: take one with the camera, or choose one already on the phone. */
+@Composable
+fun CommercePhotoAsk(onTake: () -> Unit, onChoose: () -> Unit) {
+  Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().testTag("commerce-photo-ask")) {
+    OutlineButton(Words.Commerce.photoTake, onTake, Modifier.weight(1f))
+    OutlineButton(Words.Commerce.photoChoose, onChoose, Modifier.weight(1f))
+  }
+}
+
 /**
  * Whether a product's link is on its own shop (the contract's `links` rule): a clean https address whose host has the shop's
  * registrable domain. tafs cloud drops any other; one that arrives anyway isn't drawn.
@@ -101,7 +142,9 @@ fun CommerceProductCard(product: CommerceProduct, onOpen: (CommerceProduct) -> U
       }
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(product.title, color = Theme.ink, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-        commerceAmount(product.priceMinor, product.currency)?.let { Text(it, color = Theme.ink, fontWeight = FontWeight.Bold, fontSize = 17.sp) }
+        commercePrice(product)?.let { Text(it, color = Theme.ink, fontWeight = FontWeight.Bold, fontSize = 17.sp) }
+        commercePriceWas(product)?.let { Text(it, color = Theme.dim, fontSize = 13.sp) }
+        commerceUnitPrice(product)?.let { Text(it, color = Theme.dim, fontSize = 13.sp) }
         Text(product.shop.domain, color = Theme.dim, fontSize = 13.sp)
       }
     }
@@ -146,9 +189,15 @@ fun CommerceProductDetail(product: CommerceProduct, onOpen: (CommerceProduct) ->
   if (!commerceLinkOnShop(product)) return
   Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.testTag("commerce-detail")) {
     Text(product.title, color = Theme.ink, fontWeight = FontWeight.Bold, fontSize = 20.sp)
-    commerceAmount(product.priceMinor, product.currency)?.let { Text(it, color = Theme.ink, fontWeight = FontWeight.Bold, fontSize = 22.sp) }
-    product.seller?.let { seller ->
-      Panel {
+    commercePrice(product)?.let { Text(it, color = Theme.ink, fontWeight = FontWeight.Bold, fontSize = 22.sp) }
+    commercePriceWas(product)?.let { Text(it, color = Theme.dim, fontSize = 13.sp) }
+    commerceUnitPrice(product)?.let { Text(it, color = Theme.dim, fontSize = 13.sp) }
+    Panel {
+      val seller = product.seller
+      if (seller == null) {
+        // Said plainly, never left blank or guessed (the contract's seller_unstated).
+        Text(Words.Commerce.sellerUnstated, color = Theme.soft, modifier = Modifier.testTag("commerce-seller-unstated"))
+      } else {
         Text(seller.legalName, color = Theme.ink, fontWeight = FontWeight.SemiBold)
         Text(seller.address, color = Theme.soft, fontSize = 13.sp)
         Text(seller.contact, color = Theme.soft, fontSize = 13.sp)
@@ -187,7 +236,7 @@ fun CommerceCartView(cart: CommerceCart, approveLabel: String? = null, onApprove
  * there's no button. Approving itself (KIFF's purchase answer behind the fingerprint) isn't wired in M1.
  */
 @Composable
-fun CommerceApprovalView(checkout: CommerceCheckout, cannotSign: String, onApprove: ((CommerceCheckout) -> Unit)? = null) {
+fun CommerceApprovalView(checkout: CommerceCheckout, cannotSign: String = Words.Commerce.approveOnYourPhone, onApprove: ((CommerceCheckout) -> Unit)? = null) {
   val w = checkout.approval.words
   val drawn = checkout.drawn
   Panel(Modifier.testTag("commerce-approval")) {
@@ -198,6 +247,10 @@ fun CommerceApprovalView(checkout: CommerceCheckout, cannotSign: String, onAppro
         "subtitle" -> Text(text, color = Theme.dim, fontSize = 13.sp)
         "lines" -> Text(text, color = Theme.ink)
         else -> Text(text, color = Theme.soft, fontSize = 13.sp)
+      }
+      // Where the seller's line would be: said plainly when the shop didn't state it.
+      if (key == "delivery" && checkout.seller == null && checkout.approval.words["seller"] == null) {
+        Text(Words.Commerce.sellerUnstated, color = Theme.soft, fontSize = 13.sp, modifier = Modifier.testTag("commerce-seller-unstated"))
       }
     }
     if (onApprove != null && checkout.approvable) {

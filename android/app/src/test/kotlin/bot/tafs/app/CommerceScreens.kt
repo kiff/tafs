@@ -116,11 +116,12 @@ class CommerceScreens {
     val late = events(fixture("late-lower-price.json")).mapNotNull { it.late }
     screen {
       Text(f["reply"]!!.jsonPrimitive.content, color = Theme.ink)
-      events(f).mapNotNull { it.product }.forEach { CommerceProductCard(it) }
+      bot.tafs.app.views.CommerceResults(events(f).mapNotNull { it.product },
+        stillChecking = (f["still_checking"] as JsonArray).map { it.jsonPrimitive.content })
       Text(f["read_line"]!!.jsonPrimitive.content, color = Theme.dim)
       late.forEach { CommerceLateFind(it) }
     }
-    compose.onAllNodesWithTag("commerce-late-", useUnmergedTree = true)
+    compose.onNodeWithTag("commerce-still-checking").assertIsDisplayed()
     shot("2-results")
   }
 
@@ -135,6 +136,24 @@ class CommerceScreens {
     screen { CommerceProductDetail(p) }
     compose.onNodeWithTag("commerce-detail").assertIsDisplayed()
     shot("3-detail")
+  }
+
+  /** A shop that doesn't state who sells: said plainly, never blank. */
+  @Test fun detailWithNoSellerStated() {
+    val p = read(CommerceProduct.serializer(), fixture("product-detail.json")["seller_unstated"])
+    screen { CommerceProductDetail(p) }
+    compose.onNodeWithTag("commerce-seller-unstated").assertIsDisplayed()
+    compose.onNodeWithText(bot.tafs.app.model.Words.Commerce.sellerUnstated).assertExists()
+  }
+
+  /** At most eight cards, the rest behind Show more. */
+  @Test fun moreThanEightCardsWaitBehindShowMore() {
+    val card = events(fixture("results-cards.json")).mapNotNull { it.product }.first()
+    val many = (1..11).map { card.copy(id = "prd_$it", rank = it) }
+    screen { bot.tafs.app.views.CommerceResults(many) }
+    compose.onAllNodesWithTag("commerce-card-prd_9").assertCountEquals(0)
+    // Below the eighth card, past the phone's first screen: there, not necessarily in view.
+    compose.onNodeWithTag("commerce-show-more").assertExists()
   }
 
   @Test fun cartWhilePricingHasNoApprove() {
@@ -193,7 +212,9 @@ class CommerceScreens {
       Text(search.ack, color = Theme.ink)
       search.photoNote?.let { Text(it, color = Theme.soft) }
       Text(f["unclear"]!!.jsonObject["words"]!!.jsonPrimitive.content, color = Theme.ink)
+      bot.tafs.app.views.CommercePhotoAsk(onTake = {}, onChoose = {})
     }
+    compose.onNodeWithTag("commerce-photo-ask").assertIsDisplayed()
     shot("10-photo")
   }
 

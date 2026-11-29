@@ -117,3 +117,8 @@ screens; `CommerceContractTest` reads every fixture and `CommerceScreens` draws 
   `links` rule, the chat's own link checks). Opening it goes through the ask-first sheet.
 - **A refusal is acted on by `code`** (the contract's ten, held to its `refusal_codes`); an unknown code is drawn by its
   words with no button.
+- **The app's own lines** are `commerce.json`'s: "from …" on a price its options change, "was …" from `prior_30d_minor`
+  (only when higher), the unit price ("… per 1 kg", `item` in words), "The shop didn't state who sells this" for a null
+  seller (on the detail, and on the approval where its seller line would be), "Approve on your phone" where this phone
+  can't approve, at most eight cards with "Show N more", "Still checking …" for the shops still answering, and Take a
+  photo / Choose a photo. A missing `card_currency` offers no Approve, as another currency doesn't.

@@ -112,6 +112,20 @@ class CommerceContractTest {
     assertEquals(p.url, sheet["address"]!!.jsonPrimitive.content)
   }
 
+  /**
+   * A shop may not state who sells or its returns (`rules.seller_unstated`): both read as null, and Approve stays allowed, the
+   * guard being KIFF's merchant check at authorization, not page text. The delivery address is still required.
+   */
+  @Test fun aShopThatDoesntStateItsSellerOrReturnsStillReads() {
+    val p = read(CommerceProduct.serializer(), fixture("product-detail.json")["seller_unstated"])
+    assertNull(p.seller)
+    assertNull(p.returnsPolicy)
+    val c = read(CommerceCheckout.serializer(), fixture("approval.json")["seller_unstated"])
+    assertNull(c.seller)
+    assertNull(c.returnsPolicy)
+    assertTrue("every word drawn, delivery there: Approve", c.wordsMatch && c.drawn != null && c.approvable)
+  }
+
   @Test fun anEstimateOffersNoApproveAndASignedCartDoes() {
     val estimate = read(CommerceCart.serializer(), fixture("cart-estimate.json")["cart"])
     assertFalse(estimate.signed)
