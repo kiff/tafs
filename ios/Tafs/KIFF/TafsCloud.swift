@@ -3139,7 +3139,39 @@ final class TafsCloud {
         /// Where the version's check moves as it goes live (`check_moved`), from the switch's answer: shown before Face ID
         /// and carried back with the install. Nil when tafs cloud named none.
         var checkMoved: CheckMoved? = nil
+        /// What the version changes and whether a plain tap installs it (`change`), from the switch's answer. Nil when
+        /// tafs cloud sent none or a shape it can't read: then the install asks Face ID, as before.
+        var change: VersionChange? = nil
         enum CodingKeys: String, CodingKey { case n, draft, at }
+    }
+
+    /// What a version changes against the live one, as tafs cloud worked it out for the switch (docs/api.md, the switch's
+    /// `change`): `words` (only its instructions), `narrow` (a Card draft KIFF confirms in a window: it widens nothing in
+    /// force) or `widen` (anything else, a definition it couldn't read included), what differs (`changed`), and whether a
+    /// plain tap installs it (`confirm`, `tap` or `fingerprint`). tafs cloud works it out again when the version goes live
+    /// and refuses an unsigned install it wouldn't allow, so this decides only what the phone asks first.
+    struct VersionChange: Decodable, Equatable {
+        let kind: String
+        let changed: [String]
+        let confirm: String
+
+        init(kind: String, changed: [String] = [], confirm: String) {
+            self.kind = kind; self.changed = changed; self.confirm = confirm
+        }
+
+        enum CodingKeys: String, CodingKey { case kind, changed, confirm }
+        /// Read leniently: a kind or confirm missing or of another type reads as `widen` and `fingerprint`, so an answer
+        /// the phone can't read never installs on a tap.
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            kind = (try? c.decode(String.self, forKey: .kind)) ?? "widen"
+            changed = (try? c.decode([String].self, forKey: .changed)) ?? []
+            confirm = (try? c.decode(String.self, forKey: .confirm)) ?? "fingerprint"
+        }
+
+        /// A plain tap installs it: tafs cloud said `tap`, for a kind that widens nothing. A `tap` on `widen`, or on a kind
+        /// the phone doesn't know, asks Face ID all the same.
+        var installsOnTap: Bool { confirm == "tap" && (kind == "words" || kind == "narrow") }
     }
 
     /// A run a switch stopped while it waited on the owner's answer.
@@ -3179,13 +3211,15 @@ final class TafsCloud {
         struct Response: Decodable {
             let switching: Switching; let stopped: [StoppedRun]?; let words: String?
             let checkMoved: LenientItem<CheckMovedSent>?
-            enum CodingKeys: String, CodingKey { case switching, stopped, words, checkMoved = "check_moved" }
+            let change: LenientItem<VersionChange>?
+            enum CodingKeys: String, CodingKey { case switching, stopped, words, checkMoved = "check_moved", change }
         }
         let r: Response = try await send("POST", "/v1/tafs/\(escaped(id))/versions/\(n)/switch", body: Body(redraft: redraft, stopBlocking: stopBlocking))
         var switching = r.switching
         switching.stopped = r.stopped ?? []
         switching.stoppedWords = r.stopped?.isEmpty == false ? r.words : nil
         switching.checkMoved = r.checkMoved?.value?.value
+        switching.change = r.change?.value
         return switching
     }
 

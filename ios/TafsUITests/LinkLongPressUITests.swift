@@ -71,9 +71,23 @@ final class LinkLongPressUITests: TafsUITestCase {
             }
         }
 
-        // A tap on a link that won't open asks, with Cancel alone.
-        tels.firstMatch.tap()
+        // A tap on a link that won't open asks, with Cancel alone. Only once no menu is left: a tap while the long-press menu's
+        // dismissal is still settling is that dismissal's own and reaches no link, so it's tapped again once, and only if no
+        // alert at all came up. Either way the question below is required as before.
+        func noMenu() -> Bool {
+            let end = Date().addingTimeInterval(5)
+            func any() -> Bool { menuShown() || app.menus.count > 0 || app.menuItems.count > 0 }
+            while any() && Date() < end { RunLoop.current.run(until: Date().addingTimeInterval(0.25)) }
+            return !any()
+        }
+        XCTAssertTrue(noMenu(), "no menu left before the tap on tel:")
         let blocked = app.alerts["This link won't open"]
+        tels.firstMatch.tap()
+        if !blocked.waitForExistence(timeout: 5) && app.alerts.count == 0 {
+            attach(app, "tap on tel: answered by no alert, tapped again once")
+            XCTAssertTrue(noMenu(), "no menu left before the second tap on tel:")
+            tels.firstMatch.tap()
+        }
         XCTAssertTrue(blocked.waitForExistence(timeout: 5), "the question for a link that won't open")
         XCTAssertFalse(blocked.buttons["Open"].exists, "no Open for a link that won't open")
         attach(app, "tap on tel:")

@@ -5459,6 +5459,8 @@ final class AppModel: ObservableObject {
         defer { kiff.setupSigner = nil }
 
         var draft: KIFFClient.AgentDraft?
+        // The POST that makes it live as the approval key signed it, for a version with no Card that isn't a tap.
+        var signedLive: TafsCloud.SignedLive?
         changedVersionCards[tafID] = nil
         // Begun before any Card changes, with the draft tafs cloud prepared: from here
         // nothing of the taf runs. Again for a switch under way is the same switch.
@@ -5526,10 +5528,23 @@ final class AppModel: ObservableObject {
             // Coach's tools are never given inside another confirmation: still to give, their
             // own step is asked (docs/coach.md › Coach's tools step).
             if gen == accountGeneration, coachTools?.toGive == true { coachToolsAsked = true }
+        } else if let change = sw.change, change.installsOnTap {
+            // tafs cloud says a plain tap installs it (docs/api.md, the switch's `change`): it widens nothing, and the
+            // Cards in force hold every write. What it changes is shown first, with Install and Cancel, and no Face ID.
+            // tafs cloud works it out again at `…/live` and refuses the unsigned install if it no longer holds.
+            guard await askTapInstall(n: version.n, change: change, note: version.note) else {
+                guard gen == accountGeneration else { return false }
+                await cancelSwitch(tafID)
+                return false
+            }
         } else {
+            // No Card to confirm and not a tap: the approval key signs the POST that makes it live, behind Face ID or
+            // Touch ID, and tafs cloud asks KIFF whether this phone signed it, as for a removal.
             do {
-                _ = try await signer.sign(Data("tafs.version.v1|\(tenant)|\(c.id)|\(version.n)".utf8),
-                                          reason: Words.Version.Prompt.use(n: "\(version.n)", taf: "\(taf.name)"))
+                let request = try cloud.liveRequest(c.id, version: version.n, check: moved)
+                let signature = try await signDoorRequest(method: "POST", path: request.path, body: request.body,
+                                                          reason: Words.Version.Prompt.use(n: "\(version.n)", taf: "\(taf.name)"))
+                signedLive = TafsCloud.SignedLive(path: request.path, body: request.body, signature: signature)
             } catch {
                 // Backed out: the switch it began is dropped, and the taf runs again as it was.
                 guard gen == accountGeneration else { return false }
@@ -5541,7 +5556,7 @@ final class AppModel: ObservableObject {
         let live: TafsCloud.LiveAnswer
         do {
             // The read its check moves to, as this switch named it and the Card sheet showed it: carried back, or none.
-            live = try await cloud.makeLive(c.id, version: version.n, check: moved)
+            live = try await cloud.makeLive(c.id, version: version.n, check: moved, signed: signedLive)
         } catch {
             guard gen == accountGeneration else { return false }
             versionErrors[tafID] = sw.draft == nil
@@ -5561,6 +5576,52 @@ final class AppModel: ObservableObject {
         // Live: now Coach's held call is approved, with the Face ID just given.
         if let approving { await answer(approving, with: .approveOnce, confirmed: true) }
         return gen == accountGeneration
+    }
+
+    /// A version a plain tap installs (`TafsCloud.VersionChange.installsOnTap`), waiting on the owner: what it changes
+    /// (`version.tap_words`, or `version.tap_narrow`) and its own note, shown with Install and Cancel before anything goes
+    /// live. Answered once; a new one answers the one before it with Cancel.
+    struct TapInstall: Identifiable {
+        let id = UUID()
+        let n: Int
+        let line: String
+        let note: String?
+        fileprivate let answer: (Bool) -> Void
+        /// The alert's text: what it changes, then the version's note.
+        var message: String {
+            [line, note.map { Words.Version.numberNote(version: "\(n)", note: $0) }].compactMap { $0 }.joined(separator: "\n\n")
+        }
+    }
+
+    @Published private(set) var tapInstall: TapInstall?
+
+    /// Shows what a tap-installed version changes and waits for Install (true) or Cancel (false).
+    func askTapInstall(n: Int, change: TafsCloud.VersionChange, note: String?) async -> Bool {
+        answerTapInstall(false)
+        let note = note.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+        return await withCheckedContinuation { continuation in
+            var answered = false
+            tapInstall = TapInstall(n: n, line: Self.tapLine(change), note: note) { ok in
+                guard !answered else { return }
+                answered = true
+                continuation.resume(returning: ok)
+            }
+        }
+    }
+
+    /// The owner's answer to the tap install on screen; nothing when none is. With none on screen it changes nothing at all:
+    /// the alert's binding answers false whenever SwiftUI resets it, and a nil written over nil still publishes, which
+    /// redraws every view the model drives while another alert (a link's question in an answer) is presenting.
+    func answerTapInstall(_ ok: Bool) {
+        guard let asked = tapInstall else { return }
+        tapInstall = nil
+        asked.answer(ok)
+    }
+
+    /// What a tap-installed version changes, in the owner's words: only how the taf is told to work, or a Card that
+    /// allows nothing new.
+    static func tapLine(_ change: TafsCloud.VersionChange) -> String {
+        change.kind == "narrow" ? Words.Version.tapNarrow : Words.Version.tapWords
     }
 
     /// Drops a taf's switch under way, while its Card isn't confirmed: the live version
