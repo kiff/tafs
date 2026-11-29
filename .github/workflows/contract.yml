@@ -1,0 +1,74 @@
+# The Coach result's fields (contracts/coach-result-fields.json) are one contract with kiff/agents, which keeps the
+# same file as tool/show/testdata/tafs-result-fields.json. A change to it lands as a pair, one pull request on each
+# side, merged back to back, so for a while one side's pull request differs from the other side's main by design.
+#
+# - On a pull request: kiff/agents' main is compared with this pull request's base copy, and with its own copy. It
+#   passes when it matches either: the mains agree (a change here is named, so its partner isn't forgotten), or the
+#   partner merged first and this is the pair's second half. It fails when it matches neither.
+# - On a push to main, every night and by hand: main's copy is compared with kiff/agents' main, and any difference
+#   fails, so half a pair never stays merged unseen.
+name: Contract
+
+on:
+  push:
+    branches: [main]
+    paths: ["contracts/**", ".github/workflows/contract.yml"]
+  pull_request:
+    paths: ["contracts/**", ".github/workflows/contract.yml"]
+  schedule:
+    - cron: "41 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contract-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  coach-result-fields:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: kiff/agents' copy, from its main
+        run: |
+          set -euo pipefail
+          url=https://raw.githubusercontent.com/kiff/agents/main/tool/show/testdata/tafs-result-fields.json
+          if ! curl -sfL --retry 3 --max-time 20 "$url" -o agents-copy.json; then
+            echo "::error::kiff/agents' tool/show/testdata/tafs-result-fields.json couldn't be read: nothing to compare with"
+            exit 1
+          fi
+      - name: On a pull request, kiff/agents' main matches this pull request's base, or its own copy
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          git show "$BASE:contracts/coach-result-fields.json" > base-copy.json
+          same() { diff -q <(jq -S . "$1") <(jq -S . "$2") > /dev/null; }
+          if same base-copy.json agents-copy.json; then
+            # The mains agree; a change here waits for its partner.
+            if ! same base-copy.json contracts/coach-result-fields.json; then
+              echo "::notice::this pull request changes contracts/coach-result-fields.json: its partner in kiff/agents (tool/show/testdata/tafs-result-fields.json) merges with it, back to back"
+            fi
+          elif same contracts/coach-result-fields.json agents-copy.json; then
+            # The partner merged first: this pull request is the pair's second half.
+            echo "::notice::kiff/agents' main already has this pull request's contracts/coach-result-fields.json: merging it completes the pair"
+          else
+            diff <(jq -S . contracts/coach-result-fields.json) <(jq -S . agents-copy.json) || true
+            echo "::error::kiff/agents' main matches neither main's contracts/coach-result-fields.json nor this pull request's: the mains drifted, or the pair's halves differ"
+            exit 1
+          fi
+      - name: On main, every night and by hand, main matches kiff/agents' main
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          if ! diff <(jq -S . contracts/coach-result-fields.json) <(jq -S . agents-copy.json); then
+            echo "::error::contracts/coach-result-fields.json differs from kiff/agents' tool/show/testdata/tafs-result-fields.json: one side of a change is missing"
+            exit 1
+          fi
