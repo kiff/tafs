@@ -876,7 +876,9 @@ struct VersionsPanel: View {
             } else if model.versionErrors[tafID] == nil {
                 ProgressView().tint(Theme.amber)
             }
-            if let error = model.versionErrors[tafID] {
+            // With a switch under way its error is drawn under Finish (switchUnderWay), never twice.
+            if let error = Self.errorPlacement(switching: model.switches[tafID] != nil, working: model.switchingVersion[tafID] != nil,
+                                               error: model.versionErrors[tafID]).underList {
                 Text(error).scaledFont(13).foregroundColor(Theme.no)
             }
             if let n = model.blockedInstalls[tafID], let v = model.versions[tafID]?.first(where: { $0.n == n }) {
@@ -994,8 +996,23 @@ struct VersionsPanel: View {
                     .buttonStyle(OutlineButtonStyle(color: Theme.no))
                     .disabled(working)
             }
+            // Why Finish didn't go through, right where it was tapped (tafs cloud's or KIFF's words),
+            // not under the list below: a tap that changed nothing never looks like it did nothing.
+            if let why = Self.errorPlacement(switching: true, working: working, error: model.versionErrors[tafID]).underFinish {
+                Text(why)
+                    .scaledFont(13).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("switch-error")
+            }
         }
         .padding(.vertical, 4)
+    }
+
+    /// Where Versions draws its error: under Finish and Cancel while a switch is under way (and
+    /// not while Finish is working), else under the list; never both.
+    static func errorPlacement(switching: Bool, working: Bool, error: String?) -> (underFinish: String?, underList: String?) {
+        guard let error else { return (nil, nil) }
+        if switching { return (working ? nil : error, nil) }
+        return (nil, error)
     }
 
     /// Who made it, in tafs cloud's words, when, and whether it brings a new Card. A version

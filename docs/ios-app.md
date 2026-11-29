@@ -857,6 +857,15 @@ whose check couldn't be moved after its switch (`check_not_moved`) shows tafs cl
 **Move the check** button, which sends the same read back to the live version (`moveCheck`). As on Android (tafs#2358).
 Tests: `CheckMoveTests`.
 
+## Why an install didn't finish
+
+A version switch under way shows "Installing version N" in Versions with **Finish** and **Cancel**
+(`VersionsPanel.switchUnderWay`). Why the last Finish didn't go through (tafs cloud's or KIFF's words, such as a
+scheduled check that reads a tool no connection reaches) sits right under those two buttons, not under the version
+list, where it was often below the fold and a tap that changed nothing looked like it did nothing. It isn't drawn
+while Finish is working, and the list's own error line shows only when no switch is under way, so the words never
+appear twice (`VersionsPanel.errorPlacement`). As on Android. Tests: `SwitchErrorTests`.
+
 ## Deleting a conversation
 
 The person's own Coach conversations can be deleted for good from Previous conversations and from Archived
