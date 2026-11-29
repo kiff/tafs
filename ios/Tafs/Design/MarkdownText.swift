@@ -11,8 +11,10 @@ struct MarkdownText: View {
     /// The space added between lines, growing with the text as Dynamic Type does.
     @ScaledMetric private var spacing: CGFloat
 
-    init(_ text: String, visible: Int? = nil, size: CGFloat = 15) {
-        blocks = MarkdownBlock.parse(text)
+    /// `answer`: the words are an answer, a taf's or Coach's, so its links are drawn as `ChatLinks.drawn` draws them (sealed,
+    /// shown readable, a bare address made a link), for `PageLinkGuard` to ask about. The owner's own words aren't.
+    init(_ text: String, visible: Int? = nil, size: CGFloat = 15, answer: Bool = false) {
+        blocks = MarkdownBlock.parse(text, answer: answer)
         self.visible = visible
         self.size = size
         _spacing = ScaledMetric(wrappedValue: size * 0.2, relativeTo: .body)
@@ -87,7 +89,8 @@ struct MarkdownBlock: Equatable {
 
     /// Splits Markdown into blocks, line by line. Consecutive plain lines are one
     /// paragraph, with their line breaks kept; a blank line ends it.
-    static func parse(_ source: String) -> [MarkdownBlock] {
+    static func parse(_ source: String, answer: Bool = false) -> [MarkdownBlock] {
+        let inline: (String) -> AttributedString = { answer ? ChatLinks.drawn(Self.inline($0)) : Self.inline($0) }
         var out: [MarkdownBlock] = []
         var paragraph: [String] = []
         var code: [String]?

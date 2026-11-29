@@ -1,12 +1,14 @@
 import SwiftUI
 
 /// Links in an answer, a taf's or Coach's (docs/chat.md, "The confirm"). A tap on one that isn't a clean `https` address
-/// (`opens`) opens nothing: "This link won't open", its whole address and Cancel alone, in any answer, so a page or a model
-/// can't steer the app into another app's action (`tel:`, `sms:`, a deep link, plain `http`) or show one address and open
-/// another. A clean `https` link opens on a tap as before, except in words from a page turn (`page_turn`: the run read the page
-/// in front, from the Chrome extension, so the link may have come from that page) or in Coach's answer still arriving (a
-/// stream picked back up says nothing of `page_turn`). Those show the whole address, never shortened and always left to
-/// right, and open only on Open. The owner's own words open their links as before.
+/// (`opens`), has a user or password in it, or goes to tafs' own scheme or services (`ChatLinks.refusal`) opens nothing: "This
+/// link won't open", its whole address and Cancel alone, in any answer, so a page or a model can't steer the app into another
+/// app's action (`tel:`, `sms:`, a deep link, plain `http`), hand over a sign-in link, or show one address and open another.
+/// A clean `https` link always asks in a taf's answer, whose links may come from any page it read. In Coach's it asks in words
+/// from a page turn (`page_turn`: the run read the page in front, from the Chrome extension) or in an answer still arriving
+/// (a stream picked back up says nothing of `page_turn`), and otherwise opens on a tap. A question shows the real site first,
+/// then the whole address, never shortened and always left to right, and opens only on Open. The owner's own words open
+/// their links as before. An answer's links reach here sealed (`ChatLinks`), so the system never holds the address itself.
 ///
 /// Only a tap reaches this, through `openURL`. A way to open a link that doesn't go through `openURL` (a long-press menu
 /// with Open Link, a link preview) would skip it: anything that adds one to a chat bubble routes it through `PageLinks.ask`.
@@ -34,25 +36,38 @@ enum PageLinks {
 
     /// What a tap asks before anything opens; none opens the link as before.
     enum Ask: Equatable {
-        /// Not a clean `https` address: "This link won't open", with Cancel alone.
+        /// Not a clean `https` address, or one with a user or password in it: "This link won't open", with Cancel alone.
         case blocked
+        /// tafs' own scheme or one of its services' domains (`ChatLinks.isOwn`): "This link won't open", with the line that
+        /// a chat never opens tafs itself, and Cancel alone.
+        case blockedSelf
+        /// A page turn's link in a taf's answer: "Open this link?", with the line that a page the taf read gave it.
+        case taf
+        /// Any other link in a taf's answer: "Open this link?", with the line that it opens in the browser.
+        case plain
         /// From a page turn: "Open this link?", with the page's line.
         case pageTurn
         /// Coach's answer still arriving: "Open this link?", with the live line.
         case live
     }
 
-    /// What a tap on `url` in an answer asks. A link that won't open is said so whatever the message; a clean `https` one
-    /// asks only from a page turn or an answer still arriving.
-    static func ask(_ url: URL, pageTurn: Bool, live: Bool) -> Ask? {
-        if !opens(url) { return .blocked }
+    /// What a tap on `url` in an answer asks. A link that won't open is said so whatever the message (`ChatLinks.refusal`:
+    /// not clean `https`, a user or password in it, or tafs' own). A clean one always asks in a taf's answer (`taf`), and in
+    /// Coach's only from a page turn or while it's still arriving.
+    static func ask(_ url: URL, pageTurn: Bool, live: Bool, taf: Bool = false) -> Ask? {
+        switch ChatLinks.refusal(url) {
+        case .own: return .blockedSelf
+        case .notSecure: return .blocked
+        case nil: break
+        }
+        if taf { return pageTurn ? .taf : .plain }
         if pageTurn { return .pageTurn }
         if live { return .live }
         return nil
     }
 
     static func title(_ ask: Ask) -> String {
-        ask == .blocked ? Words.Chat.linkBlockedTitle : Words.Chat.linkConfirmTitle
+        ask == .blocked || ask == .blockedSelf ? Words.Chat.linkBlockedTitle : Words.Chat.linkConfirmTitle
     }
 
     /// The question's line with the address set apart left to right in every language. `Words.line` sets a value apart by
@@ -64,6 +79,9 @@ enum PageLinks {
         let line: String
         switch ask {
         case .blocked: line = Words.Chat.linkBlockedBody(address: mark)
+        case .blockedSelf: line = Words.Chat.linkBlockedSelfBody(address: mark)
+        case .taf: line = Words.Chat.linkConfirmBodyTaf(address: mark)
+        case .plain: line = Words.Chat.linkConfirmBodyPlain(address: mark)
         case .pageTurn: line = Words.Chat.linkConfirmBody(address: mark)
         case .live: line = Words.Chat.linkConfirmBodyLive(address: mark)
         }
@@ -74,6 +92,14 @@ enum PageLinks {
 
     /// A page turn's line, as the confirm shows it.
     static func confirmBody(_ url: URL) -> String { body(.pageTurn, url) }
+
+    /// What the question says: the site the link really goes to on its own line first, then `body`. The site is the
+    /// registrable part of the parsed host (after any `user@`, ASCII, punycode where a label mixes scripts), left to right,
+    /// so a long path, a subdomain or the link's words can't hide it. None for an address with no host.
+    static func message(_ ask: Ask, _ url: URL) -> String {
+        guard let host = ChatLinks.host(url) else { return body(ask, url) }
+        return "\u{2066}" + ChatLinks.registrable(host) + "\u{2069}\n\n" + body(ask, url)
+    }
 }
 
 /// A tap on a link in an answer asks first where `PageLinks.ask` says to: "This link won't open" with Cancel alone, or "Open
@@ -83,6 +109,8 @@ struct PageLinkGuard: ViewModifier {
     let answer: Bool
     var pageTurn = false
     var live = false
+    /// The answer is a taf's, not Coach's: every link in it asks (`PageLinks.Ask.taf`, `.plain`).
+    var taf = false
     /// The system's opener, read outside the override below: what Open uses.
     @Environment(\.openURL) private var openURL
     @State private var asking: Asking?
@@ -95,8 +123,10 @@ struct PageLinkGuard: ViewModifier {
     func body(content: Content) -> some View {
         if answer {
             content
-                .environment(\.openURL, OpenURLAction { url in
-                    guard let ask = PageLinks.ask(url, pageTurn: pageTurn, live: live) else { return .systemAction }
+                .environment(\.openURL, OpenURLAction { link in
+                    // An answer's links carry their address sealed (`ChatLinks.sealed`): what opens is the address inside.
+                    let url = ChatLinks.unsealed(link) ?? link
+                    guard let ask = PageLinks.ask(url, pageTurn: pageTurn, live: live, taf: taf) else { return .systemAction(url) }
                     asking = Asking(url: url, ask: ask)
                     return .handled
                 })
@@ -104,10 +134,10 @@ struct PageLinkGuard: ViewModifier {
                        isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
                        presenting: asking) { asked in
                     // Open only for a clean https address; a link that won't open has Cancel alone.
-                    if asked.ask != .blocked { Button(Words.Chat.linkConfirmOpen) { openURL(asked.url) } }
+                    if asked.ask != .blocked && asked.ask != .blockedSelf { Button(Words.Chat.linkConfirmOpen) { openURL(asked.url) } }
                     Button(Words.Common.cancel, role: .cancel) {}
                 } message: { asked in
-                    Text(PageLinks.body(asked.ask, asked.url))
+                    Text(PageLinks.message(asked.ask, asked.url))
                 }
         } else {
             content

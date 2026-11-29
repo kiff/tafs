@@ -178,23 +178,49 @@ it beside the words, read once on Send ([chrome.md](chrome.md), "Coach reads the
   (kiff/agents answers the card with them). It reads no page, and no message says `reading` for it: tafs cloud
   keeps a host only for a run the send started, one kiff/agents created once the send began (a card's run is older,
   by a model turn at least).
-- **The confirm, on the iPhone and iPad** (`PageLinks`, `PageLinkGuard`). A link in an answer, a taf's or Coach's:
-  - **One that isn't a clean `https` address** opens nothing, in any answer: "This link won't open", "tafs opens only
-    secure web pages from a chat. This link goes to: {address}", and **Cancel** alone (`chat.link_blocked_*`). Clean
-    means `https` with a host and no space, control or direction character in it, as written or percent-decoded
-    (`PageLinks.opens`). So another app's deep link, `tel:`, `sms:`, `mailto:`, plain `http`, or an address with an
-    override in it can't start another app's action, or show one address and open another.
-  - **A clean `https` link** opens on a tap, except in a message with `page_turn`, or in Coach's answer still arriving (a
-    stream picked back up or sent again has no `session` event to say it, so it asks until the thread's read settles
-    it). There, a tap shows "Open this link?" with "It came from a page Coach read. It goes to: {address}", or, still
-    arriving, "This answer is still being written. This link goes to: {address}" (`chat.link_confirm_*`), then **Open**
-    or **Cancel**. A taf's answer still arriving asks only about a link that won't open.
-  - **The address** is shown whole, never shortened, and always left to right, in its own isolate, in every language.
+- **The confirm, on the iPhone and iPad** (`PageLinks`, `PageLinkGuard`, `ChatLinks`). A link's words and its address can
+  both come from a page a taf read, so neither is trusted.
+  - **How an answer draws its links** (`ChatLinks.drawn`, a taf's or Coach's, never the owner's own words):
+    - A bare `https://…` address is made a link too.
+    - Words that are the link's own address are shown readable: the host first (no `www.`), the path percent-decoded,
+      `?…` for a query, at most 64 characters (`ChatLinks.shown`). That's for display only: what opens is the address
+      exactly as written.
+    - Words that name another site get the real one after them, in brackets: `[otto.de](https://evil.example/…)` reads
+      "otto.de (evil.example)".
+    - Links are underlined.
+    - Every link carries its address sealed (`x-tafs-answer-link:`, `ChatLinks.sealed`), never the address itself. So
+      the system has nothing to preview, prefetch or open on a long-press, and only a tap reaches the question.
+  - **A link that won't open** opens nothing, in any answer. It shows "This link won't open", the address, and **Cancel**
+    alone. The line says why:
+    - **Not clean `https`, or a user or password in it** (`chat.link_blocked_body`). Clean means `https` with a host and
+      no space, control or direction character in it, as written or percent-decoded (`PageLinks.opens`), and no
+      `user@` (`ChatLinks.refusal`). So another app's deep link, `tel:`, `sms:`, `mailto:`, `javascript:`, `intent:`,
+      `data:`, plain `http`, `https://otto.de@evil.example`, or an address with an override in it can't start another
+      app's action, or show one address and open another.
+    - **tafs' own** (`chat.link_blocked_self_body`): the `tafs:` scheme, and the hosts of tafs' services, subdomains
+      included (`ChatLinks.isOwn`). Those are `kiff.dev` and the hosts the app talks to for tafs cloud, its stream and
+      planque. A page can't hand the owner a sign-in or approval link to open in a browser.
+  - **A clean link asks first** with "Open this link?", then **Open** or **Cancel**:
+    - **In a taf's answer, always.** A page turn's link says "It came from a page this taf read. It goes to: {address}"
+      (`chat.link_confirm_body_taf`). Any other says "This link opens in your browser. It goes to: {address}"
+      (`chat.link_confirm_body_plain`).
+    - **In Coach's answer**, from a page turn (`chat.link_confirm_body`), or while still arriving
+      (`chat.link_confirm_body_live`). A stream picked back up or sent again has no `session` event to say which, so it
+      asks until the thread's read settles it. Otherwise a clean link in Coach's answer opens on a tap.
+  - **What the question shows:**
+    - The site the link really goes to comes first, on its own line (`PageLinks.message`). That's the registrable part
+      of the parsed host, after any `user@`, in ASCII, with any label that mixes scripts in punycode. So a long path, a
+      subdomain or the link's words can't hide it.
+    - Then the line, with the whole address, never shortened and always left to right, in its own isolate, in every
+      language.
+  - **Open** opens the address as written in the system browser (`openURL`). Nothing of tafs' is added to it.
   - **The owner's own words** open their links as before.
-  - **Only a tap reaches the question,** through `openURL`. A UI test pins it (`LinkLongPressUITests`, on the sample's
-    answer with a `tel:` and an https link, `-sampleReplyLinks YES`): after a long-press tafs stays in front and nothing
-    opens, a system opener it offers for the `tel:` link (Open Link, Call…) still asks first, and a tap asks with Cancel
-    alone.
+  - **Only a tap reaches the question,** through `openURL`. A UI test pins it (`LinkLongPressUITests`), on the sample's
+    answer with a `tel:` and an https link (`-sampleReplyLinks YES`):
+    - after a long-press, tafs stays in front and nothing opens;
+    - a system opener it offers (Open Link, Call…) still asks first;
+    - a tap on the `tel:` link asks with Cancel alone;
+    - a tap on the https link asks with Open and Cancel, and names the site.
 
 ## The answer as it comes
 
