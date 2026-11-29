@@ -214,18 +214,6 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(await w.coach.get("t_acme#sends-outside#refunds-x")).toMatchObject({ grants: { g_1: ["create_draft_k3"] } });
   });
 
-  // A version's instructions are checked against the browser grant's sites (29 Nov: a version kept "four sites only"
-  // after the owner approved six): its signed request's sites are noted for the taf's agent at the same Approve.
-  it("notes a browser grant's sites for the taf's agent, as the owner signs", async () => {
-    const s = services();
-    const browser = { sites: ["Shop-A.example", "shop-b.example", "not a host"] };
-    s.grants = [grant({}, { browser })];
-    const w = await world(s);
-    const digest = sha256(grant({}, { browser }).request);
-    expect((await w.call("POST", ASK, { grant: "g_1", shown_digest: digest })).body).toMatchObject({ outcome: "sign" });
-    expect(await w.coach.get("t_acme#sends-outside#refunds-x")).toMatchObject({ sites: { g_1: ["shop-a.example", "shop-b.example"] } });
-  });
-
   it("a card whose terms changed since it was shown is read again, and Coach hears nothing", async () => {
     const s = services();
     const w = await world(s);

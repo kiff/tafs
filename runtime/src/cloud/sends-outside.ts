@@ -19,11 +19,7 @@ export const SENDS_OUTSIDE_KEPT_MS = 400 * 24 * 3600_000;
 
 export const sendsOutsideKey = (tenant: string, agent: string) => `${tenant}#sends-outside#${agent}`;
 
-/**
- * `sites`: a browser grant's sites, as its signed request names them, by grant: a version's instructions are checked
- * against them (instruction-sites.ts), so a version that adds sites can't keep a paragraph naming the old ones only.
- */
-interface Note { grants: Record<string, string[]>; sites?: Record<string, string[]>; at: string }
+interface Note { grants: Record<string, string[]>; at: string }
 
 /**
  * The tools a grant's profile says reach people outside the company: each operation's tool that `sends` with
@@ -86,7 +82,7 @@ const NOTE_WAIT_MS = 50;
  * strictly, never less, so an Approve the owner never completes costs nothing, and the report keeps no write.
  */
 export async function noteSendingOutside(store: CoachStore, tenant: string, agent: string, grant: string, profile: unknown, now: Date,
-  wait: (ms: number) => Promise<void> = (ms) => new Promise((done) => setTimeout(done, ms)), clock: () => number = Date.now, sites?: string[]): Promise<void> {
+  wait: (ms: number) => Promise<void> = (ms) => new Promise((done) => setTimeout(done, ms)), clock: () => number = Date.now): Promise<void> {
   if (!agent || !grant) return;
   const key = sendsOutsideKey(tenant, agent);
   const claim = `${key}#claim`;
@@ -97,10 +93,7 @@ export async function noteSendingOutside(store: CoachStore, tenant: string, agen
       try {
         const read = (await store.get(key)) as Note | undefined;
         const grants = { ...(read?.grants ?? {}), [grant]: sendingOutside(profile) };
-        // Its sites replace what this grant's last Approve noted; a grant with none (not a browser one) keeps none.
-        const others = Object.fromEntries(Object.entries(read?.sites ?? {}).filter(([g]) => g !== grant));
-        const all = sites?.length ? { ...others, [grant]: sites } : others;
-        await store.put(key, { grants, ...(Object.keys(all).length ? { sites: all } : {}), at: now.toISOString() } satisfies Note, new Date(now.getTime() + SENDS_OUTSIDE_KEPT_MS));
+        await store.put(key, { grants, at: now.toISOString() } satisfies Note, new Date(now.getTime() + SENDS_OUTSIDE_KEPT_MS));
       } finally {
         // Given back only while it's still this write's: past its 10 seconds another write may hold it now, and the
         // store can't remove only its own, so it's left to expire (#607).
@@ -113,16 +106,6 @@ export async function noteSendingOutside(store: CoachStore, tenant: string, agen
     await wait(NOTE_WAIT_MS * (i + 1));
   }
   throw new Error("another approval of this taf is noting its connections; approve again");
-}
-
-/**
- * The sites noted for an agent's browser grants, across them (lower case, each once), or undefined when none is noted
- * (no browser grant, or one approved before this): then nothing is checked. Throws when the note can't be read.
- */
-export async function notedSites(store: CoachStore, tenant: string, agent: string): Promise<string[] | undefined> {
-  const read = (await store.get(sendsOutsideKey(tenant, agent))) as Note | undefined;
-  const sites = [...new Set(Object.values(read?.sites ?? {}).flat())].sort();
-  return sites.length ? sites : undefined;
 }
 
 /** The tools noted as sending outside for an agent, across its grants; throws when the note can't be read. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NOTE_CLAIM_MS, NOTE_RELEASE_MARGIN_MS, noteSendingOutside, notedSendingOutside, notedSites, sendingOutside, sendingProfileOf, sendsOutsideKey, undisclosedSending } from "../src/cloud/sends-outside.js";
+import { NOTE_CLAIM_MS, NOTE_RELEASE_MARGIN_MS, noteSendingOutside, notedSendingOutside, sendingOutside, sendingProfileOf, sendsOutsideKey, undisclosedSending } from "../src/cloud/sends-outside.js";
 import { memoryCoach } from "./fakes.js";
 
 const NOW = new Date("2026-11-09T12:00:00Z");
@@ -55,21 +55,6 @@ describe("tools that send outside the company (gap 14)", () => {
     expect(await notedSendingOutside(store, "t1", "max")).toEqual([]);
     expect(await notedSendingOutside(store, "t2", "rae")).toEqual([]);
     expect(await store.get(sendsOutsideKey("t1", "rae"))).toMatchObject({ grants: { g_mail: [], g_chat: ["post"] } });
-  });
-
-  // A version's instructions are checked against its browser grant's sites (instruction-sites.ts): noted at the same Approve.
-  it("note a browser grant's sites for the taf's agent, each Approve replacing its own grant's", async () => {
-    const store = memoryCoach(() => NOW);
-    expect(await notedSites(store, "t1", "rae")).toBeUndefined();
-    await noteSendingOutside(store, "t1", "rae", "g_old", { operations: [] }, NOW, undefined, undefined, ["shop-a.example", "shop-b.example"]);
-    await noteSendingOutside(store, "t1", "rae", "g_new", { operations: [] }, NOW, undefined, undefined, ["shop-b.example", "store-e.example"]);
-    expect(await notedSites(store, "t1", "rae")).toEqual(["shop-a.example", "shop-b.example", "store-e.example"]);
-    // The old grant approved again with no sites: its sites go; a mail grant noted with none adds none.
-    await noteSendingOutside(store, "t1", "rae", "g_old", { operations: [] }, NOW);
-    await noteSendingOutside(store, "t1", "rae", "g_mail", { operations: [op("send_email", "sends", true)] }, NOW);
-    expect(await notedSites(store, "t1", "rae")).toEqual(["shop-b.example", "store-e.example"]);
-    expect(await notedSendingOutside(store, "t1", "rae")).toEqual(["send_email"]);
-    expect(await notedSites(store, "t1", "max")).toBeUndefined();
   });
 
   // On #606: two Approves of the same taf at once (two phones, two connections) never lose an entry.

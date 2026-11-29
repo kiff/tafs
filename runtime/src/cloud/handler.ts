@@ -24,7 +24,8 @@ import { accountHands, handsOf } from "./hands.js";
 import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, waitingCards, waitingRuns } from "./coachwaiting.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
 import { baseLanguage, type ConnectRoute, LANGUAGES, type Lang, languageFrom, ownerLanguageIn, plural, withLanguage, withoutTafsLines, withPageRead, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
-import { NOTE_UNREAD, notedSendingOutside, notedSites, undisclosedSending } from "./sends-outside.js";
+import { NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
+import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { dayIn, DOES, knobOf, type KnobSetting, recipeOf, settingWords } from "./knob.js";
 import { handedByOf, requestDetail } from "./request.js";
 import { checkNoMoneyPlace, type VendorPlace, vendorPlace } from "./places.js";
@@ -4961,6 +4962,11 @@ async function approvalReportRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf,
   const outcome = await settleApproval(askID, report, { ...ctx, signed, session: card.session }).catch(approvalFailure);
   await deps.coach!.remove(approvalWaitKey(me.tenantID, taf.id, me.subject)).catch(() => undefined);
   if (outcome.connection) await keepConnectionTools(me.tenantID, outcome.connection, deps);
+  // A connection just approved (sites added to a browser one included): the live sites read again, with this session.
+  if (outcome.connection && deps.planqueBase) {
+    await accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event))
+      .then((conns) => keepLiveSites(deps.coach, me.tenantID, conns, nowOf(deps)), () => undefined);
+  }
   let told: Awaited<ReturnType<typeof tellCoach>> | { session: string };
   try {
     told = await tellCoach(me, taf, card, component, outcome.answer, deps);
@@ -5227,6 +5233,8 @@ async function startConnections(me: KIFFIdentity, event: HTTPEvent, deps: Deps):
       deps.tafs.list(me.tenantID), readAccess(token, deps.fetch, deps.kiffBase),
     ]);
     const tafs = new Map(records.filter((t) => !t.removing && t.job !== SETUP_JOB && listable(access, t.kiffAgent)).map((t) => [t.kiffAgent, t.name]));
+    // Each taf's live browser sites, for the versions this conversation may make (live-sites.ts).
+    await keepLiveSites(deps.coach, me.tenantID, conns, nowOf(deps));
     // The guides of the apps those tafs hold, the most used first: Coach has read them before it offers a job with one.
     const guides = await heldGuides(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, token, conns, tafs).catch(() => []);
     // The owner's own Chrome, only while planque offers a taf in one: Coach offers it only then. planque's hosted browser
@@ -5968,10 +5976,18 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   }
   // A browser taf's instructions name its sites as its grant holds them, every list all of them (instruction-sites.ts):
   // checked on what its runs read, its job's own instructions and the owner's, before anything is made.
+  // A taf that browses (a browse tool, or a way picked) is never made unchecked: sites that can't be read send it back.
   if (deps.coach && taf.kiffAgent) {
-    const sites = await notedSites(deps.coach, me.tenantID, taf.kiffAgent).catch(() => undefined);
+    const browses = !!taf.browse || (taf.tools ?? []).some((t) => /^browse_/i.test(t));
+    let sites: string[] | "any" | undefined;
+    try { sites = await keptLiveSites(deps.coach, me.tenantID, taf.kiffAgent); } catch {
+      if (browses) throw new HTTPError(409, "its browser connection's sites couldn't be read just now, so this version isn't made: send the result again", { code: "sites_unread" });
+    }
+    if (browses && sites === undefined) {
+      throw new HTTPError(409, "its browser connection's sites haven't been read since tafs cloud began checking them, so this version isn't made: ask the owner to open the taf in tafs once, then send the result again", { code: "sites_unread" });
+    }
     const ownerNotes = notes === undefined ? taf.ownerNotes : notes || undefined;
-    const mismatch = sites ? sitesMismatch([built.work?.instructions ?? "", ownerNotes ?? ""].filter(Boolean).join("\n\n"), sites) : undefined;
+    const mismatch = Array.isArray(sites) && (browses || sites.length) ? sitesMismatch([built.work?.instructions ?? "", ownerNotes ?? ""].filter(Boolean).join("\n\n"), sites) : undefined;
     if (mismatch) {
       console.log(JSON.stringify({ event: "version_sites_mismatch", taf: taf.id }));
       throw new HTTPError(409, mismatch, { code: "sites_mismatch" });
@@ -6168,6 +6184,12 @@ async function setupPage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
       () => ({ grants: [], error: wordsIn(langOf(event)).setup_connections_unread }))
       : Promise.resolve({ grants: [], error: wordsIn(langOf(event)).setup_connections_unproved }),
   ]);
+  // Each taf's live browser sites, from the account's grants just read with this device (live-sites.ts): opening a taf
+  // brings them up to date for the next version Coach makes.
+  if (!grants.error) {
+    await keepLiveSites(deps.coach, me.tenantID, grants.grants.filter((g) => g.request.browser).map((g) => ({ agent: g.request.agent, vendor: g.vendor ?? "",
+      kind: "browser" as const, status: g.status, ...(g.request.browser!.sites?.length ? { sites: g.request.browser!.sites.map((s) => s.toLowerCase()) } : { any_site: true as const }) })), now);
+  }
   const active = runs.find((r) => r.status === "RUNNING");
   const events = active ? await deps.agents.session(me.tenantID, active.session, ownerKey(me)).then((s) => s.events, () => []) : [];
   const rules = summary(cards.mandates.filter((m) => m.subject === taf.kiffAgent), langOf(event)).rules;

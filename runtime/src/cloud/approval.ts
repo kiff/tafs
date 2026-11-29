@@ -1485,15 +1485,7 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
  */
 async function noteSending(grant: ApprovalGrant, ctx: DecideContext): Promise<void> {
   if (typeof grant.request.agent !== "string" || !grant.request.agent) return;
-  await noteSendingOutside(ctx.store, ctx.tenant, grant.request.agent, grant.id, sendingProfileOf(grant.request), ctx.now, undefined, undefined, browserSitesOf(grant.request));
-}
-
-/** A browser grant's sites as its signed request names them: hosts, lower case; none for any other grant. */
-function browserSitesOf(request: ApprovalGrant["request"]): string[] | undefined {
-  const sites = (request.browser as { sites?: unknown } | undefined)?.sites;
-  if (!Array.isArray(sites)) return undefined;
-  const hosts = sites.filter((s): s is string => typeof s === "string" && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(s.trim())).map((s) => s.trim().toLowerCase().replace(/\.$/, ""));
-  return hosts.length ? [...new Set(hosts)] : undefined;
+  await noteSendingOutside(ctx.store, ctx.tenant, grant.request.agent, grant.id, sendingProfileOf(grant.request), ctx.now);
 }
 
 /** What the phone reports came of the call it made with the signature. */

@@ -650,12 +650,15 @@ rewrites them in full as `how` when a change touches what they say. tafs cloud k
 Before, a version could replace only the owner's block, so a version that added two sites kept a
 paragraph naming the four old ones "only" (29 Nov). A starter job's taf takes no `how`.
 
-**A browser taf's sites** are checked as a version is made: the phone's Approve of a browser grant
-notes its sites for the taf's agent (with the tools that send outside), and a version whose
-instructions name a site the grant doesn't hold, or a paragraph that lists some of its sites but
-not all, is sent back to Coach naming them (`sites_mismatch`), with no version made
-(`runtime/src/cloud/instruction-sites.ts`). A taf whose grant was approved before this has no note
-until its next Approve, and isn't checked.
+**A browser taf's sites** are checked as a version is made. tafs cloud keeps each taf's live browser
+sites, its connected browser connections' as planque lists them (`live-sites.ts`), read with the
+person's own session wherever it reads the account's connections anyway: a Coach conversation's start,
+an approval the phone reports, and the taf's setup. It keeps them whole for the account, so a removed
+connection's sites go with the next read. A version whose instructions name a site those don't hold, or
+a paragraph that lists some of its sites but not all, is sent back to Coach naming them
+(`sites_mismatch`), with no version made (`instruction-sites.ts`). A taf that browses is never made
+unchecked: sites that can't be read, or haven't been read since this began, send the result back too
+(`sites_unread`), saying to try again, or to have the owner open the taf once.
 
 Once tafs cloud answers with the version, Coach closes in one sentence: the
 version is ready to try, then to install from Versions. An approval carries only its grant and draft: its words are planque's and KIFF's, never Coach's.

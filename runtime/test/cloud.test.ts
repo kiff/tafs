@@ -7,7 +7,7 @@ import { FULL_LANGUAGES, LANGUAGES, withLanguage, wordsIn } from "../src/cloud/w
 import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
 import { AgentsError, type SessionEvent } from "../src/cloud/agents.js";
-import { noteSendingOutside } from "../src/cloud/sends-outside.js";
+import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
 import { appRow, sweepBriefs, approvalWaits, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy } from "../src/cloud/handler.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
@@ -1400,6 +1400,25 @@ describe("tafs cloud", () => {
     expect(await offered()).toEqual(["g_new"]);
     (grants[1] as Record<string, unknown>).approval = { approved_at: "soon" };
     expect(await offered()).toEqual([]);
+  });
+
+  // Opening a taf keeps the account's live browser sites (live-sites.ts) from the grants it reads with the device: the
+  // next version Coach makes is checked against them, a taf approved before the check began included.
+  it("keeps each taf's live browser sites from the grants its setup reads", async () => {
+    const w = world();
+    const grants = [
+      { id: "g_web", status: "connected", vendor: "browser", request: { agent: "rae", browser: { sites: ["Shop-A.example", "shop-b.example"] }, tools: [{ tool: "browse_open", name: "browse_open_ab12" }] } },
+      { id: "g_gone", status: "revoked", vendor: "browser", request: { agent: "rae", browser: { sites: ["store-x.example"] }, tools: [] } },
+      { id: "g_mail", status: "connected", vendor: "Gmail", request: { agent: "rae", tools: [{ tool: "send", name: "send_k3" }] } },
+    ];
+    const deps = { ...depsOf(w), coach: memoryCoach(() => w.now), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (url.endsWith("/grants")) return new Response(JSON.stringify({ grants }), { status: 200 });
+      if (url.startsWith("https://planque.test/")) return new Response(JSON.stringify({ sites: [], entries: [] }), { status: 200 });
+      return depsOf(w).fetch!(url, init);
+    }) as Deps["fetch"] } as Deps;
+    const r = await handle({ rawPath: `/v1/tafs/${RAE}/setup`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", "planque-device-signature": "t=1,v1=s,d=dev" } }, deps);
+    expect(r.statusCode).toBe(200);
+    expect(await deps.coach!.get(liveSitesKey("t_acme"))).toMatchObject({ agents: { rae: ["shop-a.example", "shop-b.example"] } });
   });
 
   // A plain Remove access, mid-run, once stopped a live version and a Card waiting for the owner with no word of either:
@@ -6876,9 +6895,14 @@ describe("Coach's result, handed over by tafs cloud", () => {
       const p = await paused({ type: "result", id: "sites", taf: { agent: "rae", improves: RAE, note: "Adds store-e and store-f", ...taf } });
       p.w.agents.access.set("u_ana", { cards_manage: true });
       const rae = p.w.tafs.held.get(`t_acme#${RAE}`)!;
-      p.w.tafs.held.set(`t_acme#${RAE}`, { ...rae, job: "custom", work: { kickoff: "Find what the owner asks.", instructions: para(old) } });
-      // The phone's Approve of the browser grant noted its six sites for the taf's agent.
-      await noteSendingOutside(p.deps.coach!, "t_acme", "rae", "g_browser", { operations: [] }, p.w.now, undefined, undefined, sites);
+      p.w.tafs.held.set(`t_acme#${RAE}`, { ...rae, job: "custom", tools: ["browse_open_ab12", "browse_read_ab12"], work: { kickoff: "Find what the owner asks.", instructions: para(old) } });
+      // The account's connections, read with the owner's session (a conversation's start): the browser grant is live with
+      // six sites; a removed one's site (store-x) is no longer listed, so it's neither required nor allowed.
+      await p.deps.coach!.put(liveSitesKey("t_acme"), liveSitesOf([
+        { agent: "rae", vendor: "browser", kind: "browser", status: "connected", sites },
+        { agent: "rae", vendor: "browser", kind: "browser", status: "revoked", sites: ["store-x.example"] },
+        { agent: "max", vendor: "browser", kind: "browser", status: "connected", any_site: true },
+      ], p.w.now), new Date("2027-12-01"));
       return p;
     };
     const made = (w: ReturnType<typeof world>) => [...w.agents.versionDefs.keys()].filter((k) => k.startsWith(`t_acme|${RAE}|`));
@@ -6910,6 +6934,24 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // Back to version 1: its own paragraph again.
     await call(ok.w, "POST", `/v1/tafs/${RAE}/versions/1/live`, { token: "ana" });
     expect(ok.w.tafs.held.get(`t_acme#${RAE}`)?.work?.instructions).toBe(para(old));
+    // A removed grant's site, named: refused as not held.
+    const removed = await setUp({ how: `${para(sites)} Also store-x.example.` });
+    await removed.note();
+    expect(JSON.stringify(removed.answer())).toContain("they name store-x.example");
+    expect(made(removed.w)).toEqual([]);
+    // The kept sites can't be read: a taf that browses is sent back, never made unchecked.
+    const down = await setUp({ how: para(sites) });
+    const get = down.deps.coach!.get.bind(down.deps.coach);
+    down.deps.coach!.get = (async (key: string) => { if (key === liveSitesKey("t_acme")) throw new Error("timeout"); return get(key); }) as typeof get;
+    await down.note();
+    expect(JSON.stringify(down.answer())).toContain("couldn't be read just now, so this version isn't made: send the result again");
+    expect(made(down.w)).toEqual([]);
+    // Never read since this began (a taf approved before it, no conversation started since): sent back too, saying how.
+    const unread = await setUp({ how: para(sites) });
+    await unread.deps.coach!.remove(liveSitesKey("t_acme"));
+    await unread.note();
+    expect(JSON.stringify(unread.answer())).toContain("ask the owner to open the taf in tafs once, then send the result again");
+    expect(made(unread.w)).toEqual([]);
     // A starter job's taf takes no how.
     const starter = await paused({ type: "result", id: "starter", taf: { agent: "rae", improves: RAE, note: "x", how: "Anything." } });
     starter.w.agents.access.set("u_ana", { cards_manage: true });
@@ -8130,6 +8172,20 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(text).toContain("--- stripe (checked 2026-11-13) ---\n# Stripe\nRefunds go through the reviewed entry.");
     expect(text.indexOf("[tafs app guides]")).toBeGreaterThan(text.indexOf("- Stripe, for Bo"));
     expect(ownerWords(text)).toBe("refund disputed charges");
+  });
+
+  // A version is made from Coach's result with no person's session: each taf's live browser sites are kept from the
+  // account's connections read at a conversation's start, so the version's instructions can be checked against them.
+  it("keeps each taf's live browser sites from the connections a conversation starts with", async () => {
+    const w = setUp();
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const browser = [...connections,
+      { agent: "bo", vendor: "browser", kind: "browser", status: "connected", sites: ["shop-a.example", "shop-b.example"] },
+      { agent: "bo", vendor: "browser", kind: "browser", status: "revoked", sites: ["store-x.example"] },
+      { agent: "chargebacks-k1", vendor: "browser", kind: "browser", status: "connected", any_site: true }];
+    const deps = { ...planque(w, () => new Response(JSON.stringify({ connections: browser }), { status: 200 })), coach: memoryCoach(() => w.now) };
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "find a charger", new_chat: true });
+    expect(await deps.coach!.get(liveSitesKey("t_acme"))).toMatchObject({ agents: { bo: ["shop-a.example", "shop-b.example"], "chargebacks-k1": "any" } });
   });
 
   it("tells Coach the account's time zone each message when it isn't UTC, so a drafted cron keeps the owner's hour", async () => {
