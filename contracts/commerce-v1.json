@@ -2,7 +2,7 @@
   "about": "The v1 commerce contract: the objects a search, a product, a cart, a checkout and an order answer, the refusals, and who serves each call. Written by hand, as data, while M1 is built on fake data: the apps draw every commerce screen from these shapes and the fixtures in commerce-v1-fixtures/, read by runtime/test/commerce-contract.test.ts. tafs cloud serves searches, their events, products, estimate carts and thumbnails. KIFF serves checkouts, approvals and orders: these are KIFF's existing purchase cases (contracts/purchase.json), opened from planque's signed checkout, decided by the person's device signature, paid by a single-use card, reconciled and receipted. tafs cloud only relays those calls with the person's session; the money stays behind KIFF's gate. Every word the person reads about a decision, an approval or a refusal comes from the server in `words`; the apps draw, collect input and sign, and decide nothing.",
   "version": "commerce.v1",
   "money": {
-    "about": "Money is always an integer in the currency's minor units, beside its ISO 4217 code. Never a float, never a formatted string in a field the apps compute with. A cart never mixes currencies or shops. Currencies with three minor digits are refused in v1 until their reading rule is settled.",
+    "about": "Money is always an integer in the currency's minor units, beside its ISO 4217 code. Never a float, never a formatted string in a field the apps compute with. A cart never mixes currencies or shops. Currencies with three minor digits are refused in v1 until their reading rule is settled. A currency missing from `minor_unit_digits` is refused, never shown at 2 digits.",
     "minor_unit_digits_allowed": [
       0,
       2
@@ -75,7 +75,7 @@
       "call": "POST /v1/checkouts/{id}/approve",
       "served_by": "kiff",
       "relayed_by": "tafs_cloud",
-      "does": "The person's device-signed answer for this exact case digest, shop and total (purchase.json's `answer`). One use. tafs cloud never vouches for it.",
+      "does": "The person's device-signed KIFF answer for this case's hold, binding its id, version and digest (purchase.json's `answer`, see `signing`). One use. tafs cloud never vouches for it.",
       "caller": "the person's device only",
       "answers": "order | refusal"
     },
@@ -202,11 +202,16 @@
       }
     },
     "checkout": {
-      "about": "A KIFF purchase case as the apps draw it. `case_digest` is purchase.json's case digest (the cart's `hash`), `signed_total_minor` the case's `price.total`, `max_hold_minor` its `price.max`, `expires_at` the case's valid_for_seconds from its read. `approval` is purchase.json's approval: KIFF's words, every line drawn as sent, and `words_sha256` the SHA-256 of their canonical JSON so the device signs what it showed. `approve_on` lists the device kinds that may sign this approval (a server-side policy can narrow it). A device that can't sign it (a computer paired without a security key, or any device whose kind isn't listed) draws every line as sent but replaces `words.prompt` with its own \"Approve on your phone\" (shared words), and never shows an Approve it can't honour. A computer with a security key approves with the key's PIN and touch. The device signs `signed_bytes` (below). The only yes is the device's signed answer to POST /v1/checkouts/{id}/approve.",
+      "about": "A KIFF purchase case as the apps draw it. `id` is the case id (purchase.json's `case_id`), `case_digest` its digest (the priced cart's `hash`), `version` its version, `signed_total_minor` its `price.total`, `max_hold_minor` its `price.max`, `expires_at` the case's valid_for_seconds from its read. `hold` is the hold KIFF opened for the case and `tenant` the account, so the device can build KIFF's answer (`signing`). `approval` is purchase.json's approval: KIFF's words, every line drawn as sent, and `words_sha256`, which the device checks against its own hash of what it drew before signing. `approve_on` lists the device kinds that may sign this approval (a server-side policy can narrow it). A device that can't sign it (a computer paired without a security key, or any device whose kind isn't listed) draws every line as sent but replaces `words.prompt` with its own \"Approve on your phone\" (shared words), and never shows an Approve it can't honour. A computer with a security key approves with the key's PIN and touch. The only yes is the device's signed answer to POST /v1/checkouts/{id}/approve.",
       "fields": {
         "id": "string",
         "case_digest": "string",
         "version": "integer",
+        "tenant": "string",
+        "hold": {
+          "exception_id": "string",
+          "hold_version": "integer"
+        },
         "signed_total_minor": "integer",
         "max_hold_minor": "integer",
         "currency": "string",
@@ -395,15 +400,6 @@
       "locale"
     ]
   },
-  "signed_bytes": {
-    "about": "What the approving device signs for a checkout: the 32 raw bytes of `approval.words_sha256` followed by the 32 raw bytes of `case_digest` (64 bytes), so the signature binds both the words the person saw and the case KIFF pays. The vector below is checked by runtime/test/commerce-contract.test.ts against fixtures/approval.json.",
-    "rule": "bytes = hex_decode(words_sha256) ‖ hex_decode(case_digest)",
-    "vector": {
-      "words_sha256": "c92328e5dd13d88014c7038cc0181a3cfac603509ecfd51327c3b7bfee7a5509",
-      "case_digest": "3f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3",
-      "bytes_hex": "c92328e5dd13d88014c7038cc0181a3cfac603509ecfd51327c3b7bfee7a55093f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3"
-    }
-  },
   "card_windows": {
     "about": "KIFF's Card window ids. The contract carries the id; each app maps it to its own `card.window.*` key in every language.",
     "ids": [
@@ -415,5 +411,10 @@
       "rolling_1h",
       "lifetime"
     ]
+  },
+  "signing": {
+    "about": "What the device signs to approve a checkout is KIFF's purchase answer, exactly as contracts/purchase.json `answer` sets it, because only KIFF's verification makes an approval count: kiff.answer.v1's newline-joined lines (kiff.answer.v1, tenant, exception id, answer, next step, note hash, hold version, signed at), then `purchase:<case_id>:<version>:<digest>`. `approve-once` is signed with the approval key behind the fingerprint (or the security key); `reject` with the device key. The checkout carries every value the answer needs: `tenant`, `hold.exception_id`, `hold.hold_version`, `id` (the case id), `version` and `case_digest`. This contract adds no signed format of its own. Binding the approval's words into the answer (a `words:<sha256>` line) is asked of KIFF (docs/needs-from-kiff.md, item 14); until KIFF verifies it, it isn't signed.",
+    "words_check": "Before signing, the device computes SHA-256 over the RFC 8785 canonical JSON of the `approval.words` it drew and refuses to sign if it differs from `approval.words_sha256`. Signing the server's hash alone would bind nothing the person saw.",
+    "answer_format": "purchase.json#answer"
   }
 }

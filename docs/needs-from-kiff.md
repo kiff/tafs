@@ -187,3 +187,16 @@ total already spent, and told its owner the calls would be held or refused (tafs
   for an authorized approver. The tool is allowed, and the call is made; it's never "spent".
 - **tafs's part:** the same rule in the taf's own call instructions (`tafdef.ts`, `CALL_INSTRUCTIONS`), until the
   skill says it.
+
+## 14. A purchase answer binds the approval's words — open
+
+A commerce checkout (docs/commerce.md) is a KIFF purchase case, approved by the device signing KIFF's purchase answer
+(`contracts/purchase.json` `answer`). That answer binds the case's id, version and digest, but not the words the person
+read on the approval. The device already checks its own hash of the words it drew against the `words_sha256` KIFF
+sends, and refuses to sign on a difference; the signature itself doesn't carry it.
+
+- **The need:** one more line in KIFF's purchase answer, `words:<sha256>`, the SHA-256 of the RFC 8785 canonical JSON
+  of the approval's `words`, verified by KIFF against the words it sent for that case version. A vector in
+  `purchase.json` when it lands.
+- **tafs's part:** none until KIFF verifies it. The apps keep the words check before signing; the commerce contract
+  signs exactly KIFF's answer, with no format of its own.

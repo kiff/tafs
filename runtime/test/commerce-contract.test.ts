@@ -80,6 +80,8 @@ function moneyFieldsAreIntegers(o: unknown, path: string): void {
     if (k.endsWith("_minor") && v !== null) expect(Number.isInteger(v) && (v as number) >= 0, `${path}.${k}`).toBe(true);
     if (k === "currency" && v !== null) {
       expect(v, `${path}.${k}`).toMatch(ISO);
+      // A currency outside the table is refused, never shown at 2 digits.
+      expect(Object.keys(contract.money.minor_unit_digits), `${path}.${k}`).toContain(v);
       expect(contract.money.minor_unit_digits_allowed, `${path}.${k}`).toContain(contract.money.minor_unit_digits[v as string]);
     }
     moneyFieldsAreIntegers(v, `${path}.${k}`);
@@ -121,13 +123,19 @@ describe("the commerce v1 contract", () => {
     expect(e(objects.order.fields.reconciliation)).toEqual([...purchase.execution.outcome].sort());
   });
 
-  it("gives a signed-bytes vector: the words' digest then the case digest, 64 raw bytes", () => {
-    const v = contract.signed_bytes.vector;
-    const bytes = Buffer.concat([Buffer.from(v.words_sha256, "hex"), Buffer.from(v.case_digest, "hex")]);
-    expect(bytes.length).toBe(64);
-    expect(bytes.toString("hex")).toBe(v.bytes_hex);
-    const { checkout, signed_bytes_hex } = fixtures["approval.json"];
-    expect([checkout.approval.words_sha256, checkout.case_digest, signed_bytes_hex]).toEqual([v.words_sha256, v.case_digest, v.bytes_hex]);
+  it("signs KIFF's purchase answer, built from the checkout, and adds no signed format of its own", () => {
+    const purchase = JSON.parse(readFileSync(new URL("purchase.json", root), "utf8"));
+    // One builder for KIFF's answer: it reproduces purchase.json's own vector, then the checkout fixture's.
+    const build = (a: { tenant: string; exception_id: string; answer: string; next_step: string; note: string; hold_version: number; signed_at: string }, c: { case_id: string; version: number; digest: string }) =>
+      ["kiff.answer.v1", a.tenant, a.exception_id, a.answer, a.next_step, a.note, String(a.hold_version), a.signed_at, `purchase:${c.case_id}:${c.version}:${c.digest}`].join("\n");
+    expect(build(purchase.answer.vector, purchase.answer.value.purchase)).toBe(purchase.answer.vector.message);
+    const { checkout, answer } = fixtures["approval.json"];
+    const msg = build({ ...answer, tenant: checkout.tenant, exception_id: checkout.hold.exception_id, hold_version: checkout.hold.hold_version }, { case_id: checkout.id, version: checkout.version, digest: checkout.case_digest });
+    expect(msg).toBe(answer.message);
+    expect(checkout.id).toMatch(/^pc_/);
+    expect(contract.signing.answer_format).toBe("purchase.json#answer");
+    expect(contract.signed_bytes).toBeUndefined();
+    expect(contract.signing.words_check).toMatch(/refuses to sign/);
   });
 });
 

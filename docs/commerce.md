@@ -23,7 +23,8 @@ The approve call carries the device's signed answer for the case digest; tafs cl
 `search`, `event` (`shop_line`, `product`, `late` or `done`), `product` with its `seller`, `delivery` and `unit_price`,
 `cart`, `checkout`, `order`, `refusal` and `next_step`. Each field's type and enum is in the contract. The rules the test keeps:
 
-- **Money** is an integer in minor units beside an ISO 4217 code. Currencies with three minor digits are refused in v1.
+- **Money** is an integer in minor units beside an ISO 4217 code. Currencies with three minor digits, or missing from
+  the contract's table, are refused.
 - **Country, currency and locale** are first-class on every search; every server word (`words`, `label`) is in the
   search's locale, right-to-left ones included.
 - **Images** are KIFF refs only (`thumb_ref`, `image_refs`); the apps never load a shop's image address.
@@ -38,8 +39,11 @@ The approve call carries the device's signed answer for the case digest; tafs cl
   an estimate with no hash, no maximum and no Approve. Signed, `hash` is the KIFF case digest and `max_hold_minor` the
   case's `price.max`; it expires within 15 minutes.
 - **A checkout** carries KIFF's approval words and their SHA-256 (RFC 8785), bound to the priced cart's digest and total,
-  and `approve_on` (`phone_biometric`, `security_key`): a Mac is offered only what it can honour. The device signs the
-  64 bytes `words_sha256 ‖ case_digest`; the contract carries a vector. A device that can't sign (a computer paired
+  its `tenant` and `hold` (`exception_id`, `hold_version`), and `approve_on` (`phone_biometric`, `security_key`). Its
+  `id` is the KIFF case id. The device signs KIFF's purchase answer (`contracts/purchase.json` `answer`: kiff.answer.v1's
+  lines, then `purchase:<case_id>:<version>:<digest>`); the contract adds no signed format of its own. Before signing,
+  the device hashes the words it drew (RFC 8785, SHA-256) and refuses if that differs from `words_sha256`. Binding the
+  words into KIFF's answer is asked of KIFF ([needs-from-kiff.md](needs-from-kiff.md), item 14). A device that can't sign (a computer paired
   without a security key, or a kind not in `approve_on`) draws every line as sent, replaces `words.prompt` with its
   own "Approve on your phone" (shared words) and never shows an Approve it can't honour. A computer with a security
   key approves with the key's PIN and touch.
@@ -65,7 +69,7 @@ All marked `example_data: true`, with made-up shops on `.example` domains.
 | `late-lower-price.json` | A late lower price, and a late find that beats nothing |
 | `product-detail.json` | Product detail, and the ask-first link sheet |
 | `cart-estimate.json`, `cart-priced.json` | The cart while pricing, then signed |
-| `approval.json` | Approve: phone and security key, a phone-only approval, a device that can't sign, the signed bytes |
+| `approval.json` | Approve: phone and security key, a phone-only approval, a device that can't sign, KIFF's answer built from it |
 | `orders.json` | Every case state, with refunded and disputed money |
 | `refusals.json` | One refusal per code |
 | `photo-search.json` | Search from a photo, and the question when it's unclear |
