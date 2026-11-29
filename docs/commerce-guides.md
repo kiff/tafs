@@ -89,6 +89,14 @@ Fixtures: `cart-estimate.json`, `cart-priced.json`.
   `words_sha256`. It signs KIFF's purchase answer ([purchases.md](purchases.md), the contract's `signing`), once.
 - **A device that can't sign** (a computer paired without a security key, or a kind not in `approve_on`) draws every
   line, replaces `words.prompt` with "Approve on your phone", and never shows an Approve it can't honour.
+- **No Approve,** so the screen never signs a line it doesn't show:
+  - when a key of `approval.words` that isn't a label can't be drawn (not a string, or a row with a member the app
+    doesn't know). A new string key is drawn, never dropped;
+  - when there's no `delivery` line: KIFF signs the delivery address with the case;
+  - when the shop charges in another currency than the Card's: tafs cloud refuses it with `currency_not_card` before
+    any approval, and an app that gets one anyway shows no Approve.
+
+  Each app's test is that every key in `approval.json`'s fixtures appears on its screen.
 - **Never:** count a typed "looks good" as approval, reuse an approval, or carry one over to a changed total. A
   changed total is a new case version, approved again.
 
