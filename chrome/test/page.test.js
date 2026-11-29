@@ -1137,3 +1137,27 @@ test("a read names the shop's own GET search form, never a POST form, another si
   // Nothing was submitted: the page is where it was.
   assert.equal(new URL(page.url()).pathname, "/account");
 });
+
+test("a read gives the product page's own structured offer, as the shared vector states, never a price guessed from text", { skip: !playwright }, async () => {
+  const page = await open();
+  const vector = JSON.parse(readFileSync(new URL("../../vectors/browser-offer.json", import.meta.url), "utf8"));
+  for (const c of vector.cases) {
+    const offer = await page.evaluate((h) => {
+      for (const s of document.querySelectorAll('script[type="application/ld+json"]')) s.remove();
+      document.body.insertAdjacentHTML("beforeend", h);
+      return TafsPage.read().offer;
+    }, c.html);
+    assert.deepEqual(offer ?? null, c.offer, c.about);
+  }
+});
+
+test("a read of the rest past a page that got shorter says so, rather than an empty window", { skip: !playwright }, async () => {
+  const page = await open();
+  const whole = await page.evaluate(() => TafsPage.read());
+  const past = await page.evaluate((n) => TafsPage.read(n + 500), whole.text.length);
+  assert.equal(past.text, "");
+  assert.equal(past.offset_past_end, true);
+  assert.equal(past.more, undefined);
+  assert.equal((await page.evaluate(() => TafsPage.read(0))).offset_past_end, undefined, "a read from the start never says it");
+});
+

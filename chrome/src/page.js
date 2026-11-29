@@ -353,6 +353,61 @@
     return null;
   }
 
+  // What a page's structured data may weigh: anything larger is left unread.
+  const MAX_LD_CHARS = 200000;
+
+  /** A JSON-LD `@type` names `want` (a string, or a list holding it). */
+  function typed(node, want) {
+    const t = node && node["@type"];
+    return t === want || (Array.isArray(t) && t.includes(want));
+  }
+
+  /** A price as the page states it, as a plain decimal string ("449.99"), or null when it isn't one. */
+  function plainPrice(value) {
+    const text = typeof value === "number" && Number.isFinite(value) ? String(value) : typeof value === "string" ? value.trim() : "";
+    return /^[0-9]{1,9}(\.[0-9]{1,4})?$/.test(text) ? text : null;
+  }
+
+  /**
+   * The product's offer as the page's own structured data states it (schema.org `Product` and its `Offer` in JSON-LD):
+   * `{price, price_currency, availability?}`, plain values, nothing guessed. Left out when the page states no price and
+   * currency, states several different ones (a product with options), or its data can't be read. It's what the shop
+   * states, never the total a checkout binds.
+   */
+  function offerOf() {
+    const found = [];
+    const visit = (node, depth) => {
+      if (!node || typeof node !== "object" || depth > 6) return;
+      if (Array.isArray(node)) return node.forEach((n) => visit(n, depth + 1));
+      if (typed(node, "Product")) {
+        const offers = Array.isArray(node.offers) ? node.offers : node.offers ? [node.offers] : [];
+        for (const offer of offers) {
+          if (!offer || typeof offer !== "object" || !typed(offer, "Offer")) continue;
+          const price = plainPrice(offer.price);
+          const currency = typeof offer.priceCurrency === "string" && /^[A-Z]{3}$/.test(offer.priceCurrency) ? offer.priceCurrency : null;
+          if (!price || !currency) continue;
+          const availability = typeof offer.availability === "string" ? offer.availability.replace(/^https?:\/\/schema\.org\//, "") : "";
+          found.push({ price, price_currency: currency, ...(/^[A-Za-z]{2,40}$/.test(availability) ? { availability } : {}) });
+        }
+      }
+      if (Array.isArray(node["@graph"])) visit(node["@graph"], depth + 1);
+    };
+    for (const script of document.querySelectorAll('script[type="application/ld+json"]')) {
+      const text = script.textContent || "";
+      if (text.length > MAX_LD_CHARS) continue;
+      try {
+        visit(JSON.parse(text), 0);
+      } catch {
+        // A page's broken structured data is simply not read.
+      }
+    }
+    if (!found.length) return null;
+    const first = found[0];
+    // Several offers at different prices (a product with options): no single price is stated, so none is given.
+    if (found.some((o) => o.price !== first.price || o.price_currency !== first.price_currency)) return null;
+    return first;
+  }
+
   function bare(href) {
     try {
       const u = new URL(href);
@@ -420,6 +475,9 @@
       controls: controlsOf(),
     };
     if (start > 0) page.offset = start;
+    // The rest of a page that got shorter since the read the offset came from: nothing is left at that offset, and the
+    // read says so, so the taf reads again from the start instead of taking an empty window for the page's end.
+    if (Number.isSafeInteger(offset) && offset > 0 && offset >= text.length) page.offset_past_end = true;
     if (end < text.length) {
       page.more = true;
       page.next_offset = end;
@@ -427,6 +485,8 @@
     page.links = linksOf(page.controls);
     const search = searchOf();
     if (search) page.search = search;
+    const offer = offerOf();
+    if (offer) page.offer = offer;
     if (paymentFrame()) page.payment_frame = true;
     const checkout = checkoutOf();
     if (checkout) page.checkout = checkout;

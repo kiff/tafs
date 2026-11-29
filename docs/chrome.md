@@ -303,7 +303,7 @@ page = {read_id, url (no query or fragment), title, text (a window of ≤ 20 000
         fields: [{ref, label, kind, value?, options?, masked?, disabled?}],
         controls: [{ref, label, submits, places_order?}], links: [{ref, label, url}],
         payment_frame?, dialog?: {kind, text}, checkout?: {lines: [{item, quantity, price}], total, currency},
-        search?: {action, query_param}}
+        search?: {action, query_param}, offer?: {price, price_currency, availability?}, offset_past_end?}
 error = {code, detail?}      // detail never carries page text
 ```
 
@@ -320,6 +320,14 @@ error = {code, detail?}      // detail never carries page text
   fragment, `query_param` the box's name. The taf builds a search address from it and opens it like any page, on the
   grant's sites. The form is read, never filled or sent. A POST form, another site's, or one holding a password, card or
   code field is left out. planque's own browser reports the same.
+- **`offer` is a product page's offer as its own structured data states it:** the page's schema.org `Product` with its
+  `Offer` in JSON-LD (inside an `@graph` too): `price` as a plain decimal string, `price_currency` (ISO 4217) and, when
+  stated, `availability` (`InStock`). Nothing is guessed from the text: no structured price, several different prices (a
+  product with options), a range (`AggregateOffer`) or unreadable data, and `offer` is left out. It's shown as "as the
+  shop states"; the total a purchase binds is only a checkout's signed total. Cases: `vectors/browser-offer.json`, which
+  planque's own browser reads too.
+- **`offset_past_end`:** a read of the rest whose offset is at or past the end of the page's text as it is now (the page got
+  shorter since the read the offset came from). Its window is empty, and the taf reads again from the start.
 - **`checkout` is a checkout page as it shows itself,** read the way planque's own browser reads one, so the two agree on
   what the owner approves and what planque pays:
   - The total is one amount next to a "total" word (in the languages planque's own browser reads: English, German, French, Spanish, Italian, Dutch and Portuguese) in
