@@ -820,6 +820,8 @@ export const cs: Words = {
   runs_title: "Jeho běhy",
   install_no_tool: (n: number) => `Verze ${n} není nainstalována: její naplánovaná kontrola čte něco, k čemu teď nedosáhne žádné připojení tohoto tafu. Požádej Coache, aby kontrolu změnil na něco, co taf přečte, a pak tu verzi nainstaluj.`,
   install_check_changed: (n: number) => `Verze ${n} není nainstalovaná: to, co by její kontrola četla, se změnilo poté, co jste to viděli. Prohlédněte si verzi znovu a pak ji nainstalujte.`,
+  check_not_moved: (n) => `Verze ${n} je nainstalovaná, ale její kontrola stále čte připojení, které jste odebrali, takže její plánovaná spuštění nemohou začít. Přesuňte kontrolu a zkuste to znovu.`,
+  check_not_moved_retry: "Přesunout kontrolu",
   install_not_a_read: (n: number) => `Verze ${n} není nainstalována: její naplánovaná kontrola by něco změnila a kontrola smí jen číst. Požádej Coache, aby kontrolu změnil na takovou, která jen čte, a pak tu verzi nainstaluj.`,
   coach_line_raw_result: "Dokončeno: odpověď uvidíte, když otevřete jeho běh.",
   runs_more: "Zobrazit všechny běhy",
