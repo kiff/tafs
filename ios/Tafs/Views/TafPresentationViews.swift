@@ -264,7 +264,11 @@ private struct ConnectedAppSheet: View {
                         busy = true
                         Task {
                             defer { busy = false }
-                            if await model.disconnectUnused(tafID, grant: app.id) { dismiss() }
+                            // Read again whatever the answer, as the plain Disconnect is: a removal planque made
+                            // but whose answer was lost shows as ended, never as Connected.
+                            let done = await model.disconnectUnused(tafID, grant: app.id)
+                            await model.loadTafSetup(tafID)
+                            if done { dismiss() }
                         }
                     }
                     .accessibilityIdentifier("connection-disconnect-confirm")
@@ -272,12 +276,21 @@ private struct ConnectedAppSheet: View {
             } message: {
                 if let body = app.unusedOffer?.confirmBody { Text(body) }
             }
+            // Its connection gone from the Setup read again (ended at planque, however its answer went): the sheet closes, so
+            // it never goes on saying Connected.
+            .onChange(of: model.tafSetups[tafID]?.connections.map(\.id)) { ids in
+                if let ids, !ids.contains(app.id) { dismiss() }
+            }
             .confirmationDialog(Words.Connect.disconnectAppQuestion(app: "\(app.name)"), isPresented: $disconnect, titleVisibility: .visible) {
                 Button(Words.Connect.disconnectButton, role: .destructive) {
                     busy = true
                     Task {
                         defer { busy = false }
-                        if await model.disconnect(grantID: app.id) { await model.loadTafSetup(tafID); dismiss() }
+                        // The Setup is read again whatever planque answered: a removal planque made but whose answer was lost
+                        // shows as ended, never as Connected. The sheet closes once its connection is gone.
+                        let done = await model.disconnect(grantID: app.id)
+                        await model.loadTafSetup(tafID)
+                        if done { dismiss() }
                     }
                 }
             } message: { Text(Words.Connect.disconnectBody) }
@@ -289,7 +302,9 @@ private struct ConnectedAppSheet: View {
                     busy = true
                     Task {
                         defer { busy = false }
-                        if await model.disconnect(grantID: other.id) { await model.loadTafSetup(tafID); dismiss() }
+                        let done = await model.disconnect(grantID: other.id)
+                        await model.loadTafSetup(tafID)
+                        if done { dismiss() }
                     }
                 }
             } message: { Text(Words.Connect.disconnectBody) }
