@@ -67,7 +67,8 @@ final class PageLinksTests: XCTestCase {
         }
         for no in ["http://shop.example", "tel:+15551234", "sms:+15551234", "bank://pay?to=x", "market://details?id=x", "mailto:a@b.c",
                    "javascript:alert(1)", "https:no-host", "https://shop.example/%E2%80%AEgpj.exe", "https://shop%20example.com/",
-                   "https://shop.example/%E2%81%A6x%E2%81%A9", "https://shop.example/%0Anext", "https://shop.example/%E2%80%A8x"] {
+                   "https://shop.example/%E2%81%A6x%E2%81%A9", "https://shop.example/%0Anext", "https://shop.example/%E2%80%A8x",
+                   "https://shop.example/a%C2%A0b", "https://shop.example/a%E3%80%80b", "https://shop.example/s?q=a%E2%80%89b"] {
             if let url = URL(string: no) { XCTAssertFalse(PageLinks.opens(url), no) }
         }
     }

@@ -15,9 +15,10 @@ import SwiftUI
 enum PageLinks {
     /// Whether Open is offered: an `https` address with a host, and nothing in it that could make what's read differ from
     /// what opens: no control, format (a direction mark, an override such as RLO, an isolate) or line-breaking character, as
-    /// written or percent-decoded; no space as written; and no space in the host, decoded too. A percent-encoded space in
-    /// the path or query is fine: it's how a search address writes its words (`/suche/55%20zoll%20fernseher/`), and the
-    /// question names the host on its own line.
+    /// written or percent-decoded; no space as written; no space in the host, decoded too; and no space but the plain
+    /// ASCII one (no no-break, ideographic or other width) anywhere decoded. A percent-encoded plain space in the path or
+    /// query is fine: it's how a search address writes its words (`/suche/55%20zoll%20fernseher/`), and the question names
+    /// the host on its own line.
     static func opens(_ url: URL) -> Bool {
         guard url.scheme?.lowercased() == "https", let host = url.host, !host.isEmpty else { return false }
         let address = url.absoluteString
@@ -25,7 +26,7 @@ enum PageLinks {
             text.unicodeScalars.contains { scalar in
                 switch scalar.properties.generalCategory {
                 case .control, .format, .lineSeparator, .paragraphSeparator: return true
-                case .spaceSeparator: return spaces
+                case .spaceSeparator: return spaces || scalar != " "
                 default: return false
                 }
             }
