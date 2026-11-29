@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "Pravilnik o zasebnosti tafs",
   "onboarding.tafs_terms": "Pogoji tafs",
   "onboarding.tafs_title": "Vaši tafi delajo za vas",
-  "onboarding.terms_changed": "Pogoji so se spremenili, odkar ste označili polje. Preberite jih in ga označite znova."
+  "onboarding.terms_changed": "Pogoji so se spremenili, odkar ste označili polje. Preberite jih in ga označite znova.",
+  "onboarding.tick_to_continue": "Za nadaljevanje označite polje in se strinjajte s pogoji."
 }

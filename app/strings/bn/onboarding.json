@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "tafs গোপনীয়তা নীতি",
   "onboarding.tafs_terms": "tafs শর্তাবলী",
   "onboarding.tafs_title": "আপনার taf আপনার জন্য কাজ করে",
-  "onboarding.terms_changed": "আপনি বাক্স টিক দেওয়ার পর শর্তাবলী বদলেছে। সেগুলো পড়ুন, তারপর আবার টিক দিন।"
+  "onboarding.terms_changed": "আপনি বাক্স টিক দেওয়ার পর শর্তাবলী বদলেছে। সেগুলো পড়ুন, তারপর আবার টিক দিন।",
+  "onboarding.tick_to_continue": "চালিয়ে যেতে বাক্সে টিক দিয়ে শর্তাবলীতে সম্মতি দিন।"
 }

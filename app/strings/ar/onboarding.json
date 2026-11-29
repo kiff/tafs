@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "سياسة الخصوصية في tafs",
   "onboarding.tafs_terms": "شروط tafs",
   "onboarding.tafs_title": "tafs لديك تعمل من أجلك",
-  "onboarding.terms_changed": "تغيّرت الشروط منذ أن وضعت علامة الموافقة. اقرأها ثم ضع العلامة مرة أخرى."
+  "onboarding.terms_changed": "تغيّرت الشروط منذ أن وضعت علامة الموافقة. اقرأها ثم ضع العلامة مرة أخرى.",
+  "onboarding.tick_to_continue": "للمتابعة، ضع علامة الموافقة لقبول الشروط."
 }

@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "tafsi privaatsuspoliitika",
   "onboarding.tafs_terms": "tafsi tingimused",
   "onboarding.tafs_title": "Sinu tafid töötavad sinu heaks",
-  "onboarding.terms_changed": "Tingimused on muutunud pärast seda, kui kasti märkisid. Loe need läbi ja märgi kast uuesti."
+  "onboarding.terms_changed": "Tingimused on muutunud pärast seda, kui kasti märkisid. Loe need läbi ja märgi kast uuesti.",
+  "onboarding.tick_to_continue": "Jätkamiseks märgi kast ja nõustu tingimustega."
 }

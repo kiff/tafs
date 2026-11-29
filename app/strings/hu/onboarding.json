@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "tafs adatvédelmi szabályzat",
   "onboarding.tafs_terms": "a tafs feltételei",
   "onboarding.tafs_title": "A tafjaid neked dolgoznak",
-  "onboarding.terms_changed": "A feltételek megváltoztak, mióta bejelölted a négyzetet. Olvasd el őket, majd jelöld be újra."
+  "onboarding.terms_changed": "A feltételek megváltoztak, mióta bejelölted a négyzetet. Olvasd el őket, majd jelöld be újra.",
+  "onboarding.tick_to_continue": "A folytatáshoz jelöld be a négyzetet, és fogadd el a feltételeket."
 }

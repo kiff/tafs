@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "tafs 개인정보처리방침",
   "onboarding.tafs_terms": "tafs 약관",
   "onboarding.tafs_title": "나를 위해 일하는 tafs",
-  "onboarding.terms_changed": "체크한 뒤로 약관이 바뀌었습니다. 약관을 읽고 다시 체크하세요."
+  "onboarding.terms_changed": "체크한 뒤로 약관이 바뀌었습니다. 약관을 읽고 다시 체크하세요.",
+  "onboarding.tick_to_continue": "계속하려면 체크하여 약관에 동의하세요."
 }

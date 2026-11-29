@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "គោលការណ៍ឯកជនភាពរបស់ tafs",
   "onboarding.tafs_terms": "លក្ខខណ្ឌរបស់ tafs",
   "onboarding.tafs_title": "taf របស់អ្នកធ្វើការឱ្យអ្នក",
-  "onboarding.terms_changed": "លក្ខខណ្ឌបានផ្លាស់ប្តូរតាំងពីអ្នកធីកប្រអប់។ សូមអានវា រួចធីកម្តងទៀត។"
+  "onboarding.terms_changed": "លក្ខខណ្ឌបានផ្លាស់ប្តូរតាំងពីអ្នកធីកប្រអប់។ សូមអានវា រួចធីកម្តងទៀត។",
+  "onboarding.tick_to_continue": "ដើម្បីបន្ត សូមធីកប្រអប់ ដើម្បីយល់ព្រមលើលក្ខខណ្ឌ។"
 }

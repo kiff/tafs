@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "Política de privacidad de tafs",
   "onboarding.tafs_terms": "los Términos de tafs",
   "onboarding.tafs_title": "Tus tafs trabajan para ti",
-  "onboarding.terms_changed": "Las condiciones han cambiado desde que marcaste la casilla. Léelas y vuelve a marcarla."
+  "onboarding.terms_changed": "Las condiciones han cambiado desde que marcaste la casilla. Léelas y vuelve a marcarla.",
+  "onboarding.tick_to_continue": "Para continuar, marca la casilla para aceptar las condiciones."
 }

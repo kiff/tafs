@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "tafs-ийн нууцлалын бодлого",
   "onboarding.tafs_terms": "tafs-ийн нөхцөл",
   "onboarding.tafs_title": "Таны taf-ууд таны төлөө ажилладаг",
-  "onboarding.terms_changed": "Та нүдийг тэмдэглэснээс хойш нөхцөл өөрчлөгдсөн. Уншаад дахин тэмдэглэнэ үү."
+  "onboarding.terms_changed": "Та нүдийг тэмдэглэснээс хойш нөхцөл өөрчлөгдсөн. Уншаад дахин тэмдэглэнэ үү.",
+  "onboarding.tick_to_continue": "Үргэлжлүүлэхийн тулд нүдийг тэмдэглэж, нөхцөлийг зөвшөөрнө үү."
 }

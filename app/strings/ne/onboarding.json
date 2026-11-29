@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "tafs गोपनीयता नीति",
   "onboarding.tafs_terms": "tafs सर्तहरू",
   "onboarding.tafs_title": "तपाईंका taf तपाईंका लागि काम गर्छन्",
-  "onboarding.terms_changed": "तपाईंले बाकस चिन्ह लगाएपछि सर्तहरू परिवर्तन भए। तिनलाई पढेर फेरि चिन्ह लगाउनुहोस्।"
+  "onboarding.terms_changed": "तपाईंले बाकस चिन्ह लगाएपछि सर्तहरू परिवर्तन भए। तिनलाई पढेर फेरि चिन्ह लगाउनुहोस्।",
+  "onboarding.tick_to_continue": "जारी राख्न बाकसमा चिन्ह लगाएर सर्तहरूमा सहमति जनाउनुहोस्।"
 }

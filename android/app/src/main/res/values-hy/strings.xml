@@ -1657,6 +1657,7 @@
     <string name="onboarding_tafs_terms">tafs-ի պայմանները</string>
     <string name="onboarding_tafs_title">Ձեր taf-երը աշխատում են ձեզ համար</string>
     <string name="onboarding_terms_changed">Պայմանները փոխվել են այն բանից հետո, երբ նշեցիք վանդակը։ Կարդացեք դրանք, ապա նորից նշեք։</string>
+    <string name="onboarding_tick_to_continue">Շարունակելու համար նշեք վանդակը և ընդունեք պայմանները։</string>
     <string name="overview_hero">%1$s %2$s</string>
     <string name="overview_nothing_yet">Դեռ ոչինչ</string>
     <string name="pair_added">Այս սարքը (%1$s) ավելացվեց։</string>

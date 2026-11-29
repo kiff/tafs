@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "tafs गोपनीयता नीति",
   "onboarding.tafs_terms": "tafs की शर्तों",
   "onboarding.tafs_title": "आपके taf आपके लिए काम करते हैं",
-  "onboarding.terms_changed": "आपके बॉक्स पर निशान लगाने के बाद शर्तें बदल गईं। उन्हें पढ़ें, फिर उस पर फिर निशान लगाएँ।"
+  "onboarding.terms_changed": "आपके बॉक्स पर निशान लगाने के बाद शर्तें बदल गईं। उन्हें पढ़ें, फिर उस पर फिर निशान लगाएँ।",
+  "onboarding.tick_to_continue": "जारी रखने के लिए बॉक्स पर निशान लगाकर शर्तों से सहमति दें।"
 }

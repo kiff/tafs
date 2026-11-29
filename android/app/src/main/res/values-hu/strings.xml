@@ -1657,6 +1657,7 @@
     <string name="onboarding_tafs_terms">a tafs feltételei</string>
     <string name="onboarding_tafs_title">A tafjaid neked dolgoznak</string>
     <string name="onboarding_terms_changed">A feltételek megváltoztak, mióta bejelölted a négyzetet. Olvasd el őket, majd jelöld be újra.</string>
+    <string name="onboarding_tick_to_continue">A folytatáshoz jelöld be a négyzetet, és fogadd el a feltételeket.</string>
     <string name="overview_hero">%1$s %2$s</string>
     <string name="overview_nothing_yet">Még semmi</string>
     <string name="pair_added">Ez az eszköz (%1$s) hozzáadva.</string>

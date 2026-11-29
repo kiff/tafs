@@ -1897,6 +1897,7 @@
     <string name="onboarding_tafs_terms">شروط tafs</string>
     <string name="onboarding_tafs_title">tafs لديك تعمل من أجلك</string>
     <string name="onboarding_terms_changed">تغيّرت الشروط منذ أن وضعت علامة الموافقة. اقرأها ثم ضع العلامة مرة أخرى.</string>
+    <string name="onboarding_tick_to_continue">للمتابعة، ضع علامة الموافقة لقبول الشروط.</string>
     <string name="overview_hero">%1$s %2$s</string>
     <string name="overview_nothing_yet">لا شيء بعد</string>
     <string name="pair_added">تمت إضافة هذا الجهاز (%1$s).</string>

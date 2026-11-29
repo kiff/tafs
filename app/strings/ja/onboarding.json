@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "tafsプライバシーポリシー",
   "onboarding.tafs_terms": "tafs利用規約",
   "onboarding.tafs_title": "tafsがあなたのために働きます",
-  "onboarding.terms_changed": "チェックを入れた後に規約が変更されました。内容を確認してから、もう一度チェックを入れてください。"
+  "onboarding.terms_changed": "チェックを入れた後に規約が変更されました。内容を確認してから、もう一度チェックを入れてください。",
+  "onboarding.tick_to_continue": "続けるには、チェックを入れて規約に同意してください。"
 }

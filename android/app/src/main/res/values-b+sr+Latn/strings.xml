@@ -1717,6 +1717,7 @@
     <string name="onboarding_tafs_terms">Uslovi korištenja tafsa</string>
     <string name="onboarding_tafs_title">Vaši tafovi rade za vas</string>
     <string name="onboarding_terms_changed">Uslovi su se promenili otkako ste označili okvir. Pročitajte ih, pa ga označite ponovo.</string>
+    <string name="onboarding_tick_to_continue">Da biste nastavili, označite okvir i prihvatite uslove.</string>
     <string name="overview_hero">%1$s %2$s</string>
     <string name="overview_nothing_yet">Još ništa</string>
     <string name="pair_added">Ovaj %1$s je dodan.</string>

@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວຂອງ tafs",
   "onboarding.tafs_terms": "ຂໍ້ກຳນົດຂອງ tafs",
   "onboarding.tafs_title": "taf ຂອງທ່ານເຮັດວຽກໃຫ້ທ່ານ",
-  "onboarding.terms_changed": "ຂໍ້ກຳນົດປ່ຽນແປງຫຼັງຈາກທີ່ທ່ານຕິກຊ່ອງ. ອ່ານມັນ ແລ້ວຕິກອີກ."
+  "onboarding.terms_changed": "ຂໍ້ກຳນົດປ່ຽນແປງຫຼັງຈາກທີ່ທ່ານຕິກຊ່ອງ. ອ່ານມັນ ແລ້ວຕິກອີກ.",
+  "onboarding.tick_to_continue": "ເພື່ອສືບຕໍ່, ຕິກຊ່ອງເພື່ອຍອມຮັບຂໍ້ກຳນົດ."
 }

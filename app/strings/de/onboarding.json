@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "tafs-Datenschutzerklärung",
   "onboarding.tafs_terms": "den tafs-Nutzungsbedingungen",
   "onboarding.tafs_title": "Deine tafs arbeiten für dich",
-  "onboarding.terms_changed": "Die Nutzungsbedingungen haben sich geändert, seit du das Kästchen angehakt hast. Lies sie und hake es dann erneut an."
+  "onboarding.terms_changed": "Die Nutzungsbedingungen haben sich geändert, seit du das Kästchen angehakt hast. Lies sie und hake es dann erneut an.",
+  "onboarding.tick_to_continue": "Hake zum Fortfahren das Kästchen an, um den Nutzungsbedingungen zuzustimmen."
 }

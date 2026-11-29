@@ -1657,6 +1657,7 @@
     <string name="onboarding_tafs_terms">tafs Şərtləri</string>
     <string name="onboarding_tafs_title">Taf-larınız sizin üçün işləyir</string>
     <string name="onboarding_terms_changed">Qutunu işarələdiyinizdən bəri Şərtlər dəyişdi. Onları oxuyun, sonra yenidən işarələyin.</string>
+    <string name="onboarding_tick_to_continue">Davam etmək üçün qutunu işarələyib Şərtlərlə razılaşın.</string>
     <string name="overview_hero">%1$s %2$s</string>
     <string name="overview_nothing_yet">Hələ heç nə</string>
     <string name="pair_added">Bu %1$s əlavə edildi.</string>

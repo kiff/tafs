@@ -1717,6 +1717,7 @@
     <string name="onboarding_tafs_terms">Termenii tafs</string>
     <string name="onboarding_tafs_title">Tafurile lucrează pentru dvs.</string>
     <string name="onboarding_terms_changed">Termenii s-au schimbat de când ați bifat caseta. Citiți-i, apoi bifați-o din nou.</string>
+    <string name="onboarding_tick_to_continue">Pentru a continua, bifați caseta și acceptați termenii.</string>
     <string name="overview_hero">%1$s %2$s</string>
     <string name="overview_nothing_yet">Nimic deocamdată</string>
     <string name="pair_added">Acest dispozitiv (%1$s) a fost adăugat.</string>

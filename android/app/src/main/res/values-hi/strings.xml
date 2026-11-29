@@ -1657,6 +1657,7 @@
     <string name="onboarding_tafs_terms">tafs की शर्तों</string>
     <string name="onboarding_tafs_title">आपके taf आपके लिए काम करते हैं</string>
     <string name="onboarding_terms_changed">आपके बॉक्स पर निशान लगाने के बाद शर्तें बदल गईं। उन्हें पढ़ें, फिर उस पर फिर निशान लगाएँ।</string>
+    <string name="onboarding_tick_to_continue">जारी रखने के लिए बॉक्स पर निशान लगाकर शर्तों से सहमति दें।</string>
     <string name="overview_hero">%1$s %2$s</string>
     <string name="overview_nothing_yet">अभी कुछ नहीं</string>
     <string name="pair_added">यह %1$s जोड़ा गया।</string>

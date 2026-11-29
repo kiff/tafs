@@ -1657,6 +1657,7 @@
     <string name="onboarding_tafs_terms">tafs-ийн нөхцөл</string>
     <string name="onboarding_tafs_title">Таны taf-ууд таны төлөө ажилладаг</string>
     <string name="onboarding_terms_changed">Та нүдийг тэмдэглэснээс хойш нөхцөл өөрчлөгдсөн. Уншаад дахин тэмдэглэнэ үү.</string>
+    <string name="onboarding_tick_to_continue">Үргэлжлүүлэхийн тулд нүдийг тэмдэглэж, нөхцөлийг зөвшөөрнө үү.</string>
     <string name="overview_hero">%1$s %2$s</string>
     <string name="overview_nothing_yet">Одоогоор юу ч алга</string>
     <string name="pair_added">Энэ %1$s нэмэгдлээ.</string>

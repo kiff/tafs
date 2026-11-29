@@ -1717,6 +1717,7 @@
     <string name="onboarding_tafs_terms">Podmínkami tafs</string>
     <string name="onboarding_tafs_title">Vaše tafy pracují pro vás</string>
     <string name="onboarding_terms_changed">Podmínky se změnily od chvíle, kdy jste zaškrtli políčko. Přečtěte si je a zaškrtněte ho znovu.</string>
+    <string name="onboarding_tick_to_continue">Chcete-li pokračovat, zaškrtněte políčko a souhlaste s podmínkami.</string>
     <string name="overview_hero">%1$s %2$s</string>
     <string name="overview_nothing_yet">Zatím nic</string>
     <string name="pair_added">Tento %1$s je přidaný.</string>

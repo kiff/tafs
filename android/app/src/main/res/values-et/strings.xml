@@ -1657,6 +1657,7 @@
     <string name="onboarding_tafs_terms">tafsi tingimused</string>
     <string name="onboarding_tafs_title">Sinu tafid töötavad sinu heaks</string>
     <string name="onboarding_terms_changed">Tingimused on muutunud pärast seda, kui kasti märkisid. Loe need läbi ja märgi kast uuesti.</string>
+    <string name="onboarding_tick_to_continue">Jätkamiseks märgi kast ja nõustu tingimustega.</string>
     <string name="overview_hero">%1$s %2$s</string>
     <string name="overview_nothing_yet">Veel midagi pole</string>
     <string name="pair_added">See %1$s on lisatud.</string>

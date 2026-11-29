@@ -1597,6 +1597,7 @@
     <string name="onboarding_tafs_terms">tafs利用規約</string>
     <string name="onboarding_tafs_title">tafsがあなたのために働きます</string>
     <string name="onboarding_terms_changed">チェックを入れた後に規約が変更されました。内容を確認してから、もう一度チェックを入れてください。</string>
+    <string name="onboarding_tick_to_continue">続けるには、チェックを入れて規約に同意してください。</string>
     <string name="overview_hero">%1$s %2$s</string>
     <string name="overview_nothing_yet">まだありません</string>
     <string name="pair_added">この%1$sを追加しました。</string>

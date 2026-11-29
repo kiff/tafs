@@ -1717,6 +1717,7 @@
     <string name="onboarding_tafs_terms">tafs noteikumiem</string>
     <string name="onboarding_tafs_title">Tavi taf strādā tavā labā</string>
     <string name="onboarding_terms_changed">Noteikumi mainījās, kopš tu atzīmēji izvēles rūtiņu. Izlasi tos, tad atzīmē vēlreiz.</string>
+    <string name="onboarding_tick_to_continue">Lai turpinātu, atzīmē izvēles rūtiņu un piekrīti noteikumiem.</string>
     <string name="overview_hero">%1$s %2$s</string>
     <string name="overview_nothing_yet">Pagaidām nekā</string>
     <string name="pair_added">Šis %1$s ir pievienots.</string>
