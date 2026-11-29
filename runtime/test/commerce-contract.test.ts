@@ -151,7 +151,7 @@ describe("the commerce v1 fixtures", () => {
       if (f.checkout) is(f.checkout, "checkout", `${name}.checkout`);
       (f.orders ?? []).forEach((o: unknown, i: number) => is(o, "order", `${name}.orders[${i}]`));
       (f.refusals ?? []).forEach((r: unknown, i: number) => is(r, "refusal", `${name}.refusals[${i}]`));
-      if (f.mac_without_phone) is(f.mac_without_phone, "checkout", `${name}.mac_without_phone`);
+      if (f.phone_only) is(f.phone_only, "checkout", `${name}.phone_only`);
       (f.regions ?? []).forEach((g: any, i: number) => {
         is(g.search, "search", `${name}.regions[${i}].search`);
         g.events.forEach((e: unknown, j: number) => is(e, "event", `${name}.regions[${i}].events[${j}]`));
@@ -244,8 +244,9 @@ describe("the commerce v1 fixtures", () => {
     expect(checkout.approval.words_sha256).toBe(sha256(checkout.approval.words));
     expect(checkout.seller).toEqual(priced.seller);
     expect(checkout.approval.approve_on).toEqual(["phone_biometric", "security_key"]);
-    // A Mac without a paired phone is offered only what it can honour.
-    expect(F("approval.json").mac_without_phone.approval.approve_on).toEqual(["security_key"]);
+    // A policy can narrow who may sign; a device that can't sign shows the shared "Approve on your phone" instead of the prompt.
+    expect(F("approval.json").phone_only.approval.approve_on).toEqual(["phone_biometric"]);
+    expect(F("approval.json").cannot_sign.words).toBe("Approve on your phone");
   });
 
   it("draws an order in every case state KIFF has, and names who charged once money was taken", () => {
@@ -277,6 +278,11 @@ describe("the commerce v1 fixtures", () => {
       expect(r.next_steps.map((n: any) => n.kind), r.code).toEqual(c.next_steps);
       for (const n of r.next_steps) expect(n.label, r.code).toBeTruthy();
     }
+    // A Card window is KIFF's id, worded by each app; the limit is in minor units.
+    const limit = refusals.find((r: any) => r.code === "over_card_limit");
+    expect(contract.card_windows.ids).toContain(limit.card_window);
+    expect(Number.isInteger(limit.limit_minor)).toBe(true);
+    for (const r of refusals) if (r.code !== "over_card_limit") expect(r.card_window, r.code).toBeNull();
     const changed = refusals.find((r: any) => r.code === "total_changed");
     expect(changed.now_minor).not.toBe(changed.was_minor);
   });

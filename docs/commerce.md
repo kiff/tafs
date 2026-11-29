@@ -39,7 +39,14 @@ The approve call carries the device's signed answer for the case digest; tafs cl
   case's `price.max`; it expires within 15 minutes.
 - **A checkout** carries KIFF's approval words and their SHA-256 (RFC 8785), bound to the priced cart's digest and total,
   and `approve_on` (`phone_biometric`, `security_key`): a Mac is offered only what it can honour. The device signs the
-  64 bytes `words_sha256 ‖ case_digest`; the contract carries a vector.
+  64 bytes `words_sha256 ‖ case_digest`; the contract carries a vector. A device that can't sign (a computer paired
+  without a security key, or a kind not in `approve_on`) draws every line as sent, replaces `words.prompt` with its
+  own "Approve on your phone" (shared words) and never shows an Approve it can't honour. A computer with a security
+  key approves with the key's PIN and touch.
+- **Card windows** travel as KIFF's ids (`calendar_day`, `week`, `month`, `rolling_24h`, `rolling_7d`, `rolling_1h`,
+  `lifetime`); each app words them with its own `card.window.*` keys. `over_card_limit` carries `card_window` and
+  `limit_minor`.
+- **Unit price** is `{minor, currency, per: {qty, unit}}`, only from the shop's feed, never computed.
 - **An order** keeps KIFF's states apart, exactly as `contracts/purchase.json` lists them: `state` (the case),
   `payment`, `order_state` and `reconciliation`. An authorization never means ordered. The app draws its `words`,
   `timeline` and "bought for you by tafs" line, and derives nothing.
@@ -58,7 +65,7 @@ All marked `example_data: true`, with made-up shops on `.example` domains.
 | `late-lower-price.json` | A late lower price, and a late find that beats nothing |
 | `product-detail.json` | Product detail, and the ask-first link sheet |
 | `cart-estimate.json`, `cart-priced.json` | The cart while pricing, then signed |
-| `approval.json` | Approve: phone and security key, a Mac without its phone, the signed bytes |
+| `approval.json` | Approve: phone and security key, a phone-only approval, a device that can't sign, the signed bytes |
 | `orders.json` | Every case state, with refunded and disputed money |
 | `refusals.json` | One refusal per code |
 | `photo-search.json` | Search from a photo, and the question when it's unclear |

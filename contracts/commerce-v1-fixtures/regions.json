@@ -85,7 +85,9 @@
         ],
         "was_minor": null,
         "now_minor": null,
-        "currency": null
+        "currency": null,
+        "card_window": null,
+        "limit_minor": null
       }
     },
     {
@@ -139,8 +141,10 @@
             "unit_price": {
               "minor": 159900,
               "currency": "AED",
-              "per_quantity": 1,
-              "unit": "item"
+              "per": {
+                "qty": 1,
+                "unit": "item"
+              }
             },
             "shop": {
               "name": "متجر المثال",
@@ -178,7 +182,9 @@
         ],
         "was_minor": 159900,
         "now_minor": 164900,
-        "currency": "AED"
+        "currency": "AED",
+        "card_window": null,
+        "limit_minor": null
       }
     }
   ]

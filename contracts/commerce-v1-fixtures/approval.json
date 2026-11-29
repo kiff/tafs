@@ -1,8 +1,8 @@
 {
   "example_data": true,
   "note": "Example data: every product, shop, price and person here is made up, to draw the screen. Nothing here is real or moves money.",
-  "screen": "Approve with fingerprint",
-  "about": "POST /v1/checkouts answers this: KIFF's words for the case, drawn as sent, then one fingerprint for this payment only. In M1 the approve call is never made: nothing moves money.",
+  "screen": "Approve",
+  "about": "POST /v1/checkouts answers this: KIFF's words for the case, drawn as sent, then one approval for this payment only: a fingerprint on the phone, a security key's PIN and touch on a computer that has one, and \"Approve on your phone\" on a device that can't sign. In M1 the approve call is never made: nothing moves money.",
   "checkout": {
     "id": "chk_ex_01",
     "case_digest": "3f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3",
@@ -56,7 +56,7 @@
     }
   },
   "cart_id": "cart_ex_01",
-  "mac_without_phone": {
+  "phone_only": {
     "id": "chk_ex_01",
     "case_digest": "3f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3",
     "version": 1,
@@ -103,9 +103,13 @@
       },
       "words_sha256": "c92328e5dd13d88014c7038cc0181a3cfac603509ecfd51327c3b7bfee7a5509",
       "approve_on": [
-        "security_key"
+        "phone_biometric"
       ]
     }
+  },
+  "cannot_sign": {
+    "words": "Approve on your phone",
+    "about": "A device that can't sign this approval (a computer paired without a security key, or a kind not in approve_on) draws every line as sent, replaces words.prompt with these shared words, and shows no Approve button."
   },
   "signed_bytes_hex": "c92328e5dd13d88014c7038cc0181a3cfac603509ecfd51327c3b7bfee7a55093f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3"
 }

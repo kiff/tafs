@@ -202,7 +202,7 @@
       }
     },
     "checkout": {
-      "about": "A KIFF purchase case as the apps draw it. `case_digest` is purchase.json's case digest (the cart's `hash`), `signed_total_minor` the case's `price.total`, `max_hold_minor` its `price.max`, `expires_at` the case's valid_for_seconds from its read. `approval` is purchase.json's approval: KIFF's words, every line drawn as sent, and `words_sha256` the SHA-256 of their canonical JSON so the device signs what it showed. `approve_on` names what the approving device can do, so a Mac never offers a button it can't honour. The device signs `signed_bytes` (below). The only yes is the device's signed answer to POST /v1/checkouts/{id}/approve.",
+      "about": "A KIFF purchase case as the apps draw it. `case_digest` is purchase.json's case digest (the cart's `hash`), `signed_total_minor` the case's `price.total`, `max_hold_minor` its `price.max`, `expires_at` the case's valid_for_seconds from its read. `approval` is purchase.json's approval: KIFF's words, every line drawn as sent, and `words_sha256` the SHA-256 of their canonical JSON so the device signs what it showed. `approve_on` lists the device kinds that may sign this approval (a server-side policy can narrow it). A device that can't sign it (a computer paired without a security key, or any device whose kind isn't listed) draws every line as sent but replaces `words.prompt` with its own \"Approve on your phone\" (shared words), and never shows an Approve it can't honour. A computer with a security key approves with the key's PIN and touch. The device signs `signed_bytes` (below). The only yes is the device's signed answer to POST /v1/checkouts/{id}/approve.",
       "fields": {
         "id": "string",
         "case_digest": "string",
@@ -252,7 +252,7 @@
       }
     },
     "refusal": {
-      "about": "A refusal is an answer, not an error. The app acts on `code`, never on `words`; it says whether money moved from `money`; it offers each of `next_steps` as a button with its `label`. While `money` is `unknown`, nothing is bought again.",
+      "about": "A refusal is an answer, not an error. The app acts on `code`, never on `words`; it says whether money moved from `money`; it offers each of `next_steps` as a button with its `label`. While `money` is `unknown`, nothing is bought again. For `over_card_limit`, `card_window` is KIFF's window id and `limit_minor` the limit: the apps word the window with their own `card.window.*` keys; the contract never carries English for it.",
       "fields": {
         "code": "refusal_code",
         "words": "string",
@@ -261,7 +261,9 @@
         "was_minor": "integer|null",
         "now_minor": "integer|null",
         "currency": "string|null",
-        "next_steps": "next_step[]"
+        "next_steps": "next_step[]",
+        "card_window": "enum:calendar_day|week|month|rolling_24h|rolling_7d|rolling_1h|lifetime|null",
+        "limit_minor": "integer|null"
       }
     },
     "next_step": {
@@ -280,12 +282,14 @@
       }
     },
     "unit_price": {
-      "about": "A price per unit of measure, as the feed gives it (for example per 1 kg or per 100 ml).",
+      "about": "A price per unit of measure, only when the shop's feed gives one (EU price indication rules); never computed by tafs or KIFF. For example per 1 l or per 1 kg.",
       "fields": {
         "minor": "integer",
         "currency": "string",
-        "per_quantity": "integer",
-        "unit": "enum:kg|g|l|ml|m|m2|item"
+        "per": {
+          "qty": "integer",
+          "unit": "enum:kg|g|l|ml|m|m2|item"
+        }
       }
     },
     "delivery": {
@@ -399,5 +403,17 @@
       "case_digest": "3f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3",
       "bytes_hex": "c92328e5dd13d88014c7038cc0181a3cfac603509ecfd51327c3b7bfee7a55093f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3"
     }
+  },
+  "card_windows": {
+    "about": "KIFF's Card window ids. The contract carries the id; each app maps it to its own `card.window.*` key in every language.",
+    "ids": [
+      "calendar_day",
+      "week",
+      "month",
+      "rolling_24h",
+      "rolling_7d",
+      "rolling_1h",
+      "lifetime"
+    ]
   }
 }

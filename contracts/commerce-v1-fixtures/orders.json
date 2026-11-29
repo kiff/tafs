@@ -192,7 +192,9 @@
         ],
         "was_minor": null,
         "now_minor": null,
-        "currency": null
+        "currency": null,
+        "card_window": null,
+        "limit_minor": null
       }
     },
     {
