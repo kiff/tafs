@@ -1,0 +1,217 @@
+{
+  "about": "The structured read (docs/chrome.md, \"The structured read\"): what a read must give and must never give, for the extension (chrome/test/page.test.js) and planque's hosted browser alike. A read case lists nodes the tree has (role and name, a name matched as a substring) and text that must appear nowhere in the answer. A view-act case names a target by CSS selector and says whether it runs, with the refusal's reason. Draft for review: 0.2.27.",
+  "page_url": "https://shop.example/tv",
+  "sites": [
+    "shop.example"
+  ],
+  "refused_words": {
+    "en": [
+      "buy",
+      "add to cart",
+      "add to basket",
+      "checkout",
+      "pay",
+      "order",
+      "subscribe",
+      "sign up",
+      "sign in",
+      "log in",
+      "log out",
+      "delete",
+      "remove",
+      "confirm",
+      "accept"
+    ],
+    "de": [
+      "kaufen",
+      "in den warenkorb",
+      "zur kasse",
+      "bezahlen",
+      "bestellen",
+      "abonnieren",
+      "registrieren",
+      "anmelden",
+      "abmelden",
+      "löschen",
+      "entfernen",
+      "bestätigen",
+      "akzeptieren"
+    ],
+    "fr": [
+      "acheter",
+      "ajouter au panier",
+      "commander",
+      "payer",
+      "s'abonner",
+      "s'inscrire",
+      "se connecter",
+      "se déconnecter",
+      "supprimer",
+      "confirmer",
+      "accepter"
+    ],
+    "es": [
+      "comprar",
+      "añadir al carrito",
+      "pagar",
+      "pedido",
+      "suscribirse",
+      "registrarse",
+      "iniciar sesión",
+      "cerrar sesión",
+      "eliminar",
+      "confirmar",
+      "aceptar"
+    ]
+  },
+  "reads": [
+    {
+      "about": "a product tile: its link, name, price, seller and delivery",
+      "html": "<main><ul aria-label=\"Products\"><li><a href=\"https://shop.example/p/1\"><h3>55&quot; 4K TV, model A</h3></a><span>288,– €</span><span>Sold by Joybuy DE</span><span>Delivery 1–2 Dec</span></li></ul></main>",
+      "has": [
+        {
+          "role": "link",
+          "name": "55\" 4K TV, model A"
+        },
+        {
+          "name": "288,– €"
+        },
+        {
+          "name": "Sold by Joybuy DE"
+        },
+        {
+          "name": "Delivery 1–2 Dec"
+        }
+      ]
+    },
+    {
+      "about": "a search box with a typed value: its role and label, never the value",
+      "html": "<form role=\"search\"><label for=\"q\">Search</label><input id=\"q\" type=\"search\" name=\"q\" value=\"my private words\"></form>",
+      "has": [
+        {
+          "role": "searchbox",
+          "name": "Search"
+        }
+      ],
+      "never": [
+        "my private words"
+      ]
+    },
+    {
+      "about": "a card number field with no autocomplete: left out entirely",
+      "html": "<label for=\"cn\">Card number</label><input id=\"cn\" name=\"cardnumber\" value=\"4242 4242 4242 4242\">",
+      "never": [
+        "4242",
+        "Card number"
+      ]
+    },
+    {
+      "about": "a contenteditable with a draft: its role and label only",
+      "html": "<div role=\"textbox\" aria-label=\"Your review\" contenteditable=\"true\">my draft review</div>",
+      "has": [
+        {
+          "role": "textbox",
+          "name": "Your review"
+        }
+      ],
+      "never": [
+        "my draft review"
+      ]
+    },
+    {
+      "about": "a tile inside an open shadow root",
+      "html": "<div id=\"host\"></div>",
+      "shadow": {
+        "host": "#host",
+        "html": "<article><h3>Shadow TV</h3><span>319 €</span></article>"
+      },
+      "has": [
+        {
+          "name": "Shadow TV"
+        },
+        {
+          "name": "319 €"
+        }
+      ]
+    }
+  ],
+  "view_acts": [
+    {
+      "about": "an on-site link",
+      "html": "<a id=\"t\" href=\"https://shop.example/tv?sort=price_asc\">Price: low to high</a>",
+      "target": "#t",
+      "runs": true
+    },
+    {
+      "about": "a sort select in a form with no typed field",
+      "html": "<form><select id=\"t\" name=\"sort\"><option>Relevance</option><option>Price</option></select></form>",
+      "target": "#t",
+      "runs": true
+    },
+    {
+      "about": "a filter checkbox",
+      "html": "<form><label><input id=\"t\" type=\"checkbox\" name=\"size\" value=\"55\">55 inch</label></form>",
+      "target": "#t",
+      "runs": true
+    },
+    {
+      "about": "a show-more button outside any form",
+      "html": "<button id=\"t\" type=\"button\">Show more</button>",
+      "target": "#t",
+      "runs": true
+    },
+    {
+      "about": "a sort select in a form that also has an email box",
+      "html": "<form><input type=\"email\" name=\"e\"><select id=\"t\" name=\"sort\"><option>Price</option></select></form>",
+      "target": "#t",
+      "runs": false,
+      "reason": "typed_form"
+    },
+    {
+      "about": "a submit button",
+      "html": "<form><select name=\"sort\"><option>Price</option></select><button id=\"t\" type=\"submit\">Apply</button></form>",
+      "target": "#t",
+      "runs": false,
+      "reason": "submit"
+    },
+    {
+      "about": "an Add to cart link to #",
+      "html": "<a id=\"t\" href=\"#\">Add to cart</a>",
+      "target": "#t",
+      "runs": false,
+      "reason": "not_a_link"
+    },
+    {
+      "about": "a German In den Warenkorb button",
+      "html": "<button id=\"t\" type=\"button\">In den Warenkorb</button>",
+      "target": "#t",
+      "runs": false,
+      "reason": "refused_word"
+    },
+    {
+      "about": "a consent banner's Accept all",
+      "html": "<div role=\"dialog\" aria-label=\"Cookies\"><button id=\"t\" type=\"button\">Accept all</button></div>",
+      "target": "#t",
+      "runs": false,
+      "reason": "consent"
+    },
+    {
+      "about": "an off-site link",
+      "html": "<a id=\"t\" href=\"https://other.example/tv\">Other shop</a>",
+      "target": "#t",
+      "runs": false,
+      "reason": "off_site"
+    },
+    {
+      "about": "a javascript: link",
+      "html": "<a id=\"t\" href=\"javascript:void(0)\">Sort</a>",
+      "target": "#t",
+      "runs": false,
+      "reason": "not_a_link"
+    }
+  ],
+  "stale": {
+    "about": "a target from an earlier read than the latest is refused",
+    "reason": "page_changed"
+  }
+}
