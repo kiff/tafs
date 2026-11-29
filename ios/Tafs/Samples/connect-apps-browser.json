@@ -1,0 +1,145 @@
+{
+  "apps": [
+    {
+      "entry": "connector:composio:gmail",
+      "vendor": "Gmail",
+      "name": "Gmail",
+      "subtitle": "Mail: reads, and drafts replies",
+      "how": "oauth",
+      "method": "sign_in",
+      "state": "connected",
+      "connected": true,
+      "line": "Sign in · Connected · Used by Support replies and Lead follow-up",
+      "whose": "Yours",
+      "used_by": [
+        "Support replies",
+        "Lead follow-up"
+      ]
+    },
+    {
+      "entry": "zendesk@1",
+      "vendor": "Zendesk",
+      "name": "Zendesk",
+      "subtitle": "Helpdesk: reads tickets, and replies",
+      "how": "key",
+      "method": "key",
+      "state": "connected",
+      "connected": true,
+      "line": "Key · Connected · Used by Support replies",
+      "whose": "Yours",
+      "used_by": [
+        "Support replies"
+      ]
+    },
+    {
+      "entry": "connector:composio:googlesheets",
+      "vendor": "Google Sheets",
+      "name": "Google Sheets",
+      "subtitle": "Spreadsheets: rows read and written",
+      "how": "oauth",
+      "method": "sign_in",
+      "state": "available",
+      "line": "Sign in"
+    },
+    {
+      "entry": "connector:composio:slack",
+      "vendor": "Slack",
+      "name": "Slack",
+      "subtitle": "Messages to your team's channels",
+      "how": "oauth",
+      "method": "sign_in",
+      "state": "available",
+      "line": "Sign in"
+    },
+    {
+      "entry": "pipedrive@1",
+      "vendor": "Pipedrive",
+      "name": "Pipedrive",
+      "subtitle": "Deals and contacts",
+      "how": "key",
+      "method": "key",
+      "state": "available",
+      "line": "Key"
+    },
+    {
+      "entry": "connector:composio:hubspot",
+      "vendor": "HubSpot",
+      "name": "HubSpot",
+      "subtitle": "Contacts and deals",
+      "how": "oauth",
+      "method": "sign_in",
+      "state": "available",
+      "line": "Sign in"
+    }
+  ],
+  "by_key": true,
+  "ways": [
+    {
+      "way": "cloud",
+      "words": {
+        "title": "Cloud browser",
+        "line": "Works while your computer is off.",
+        "facts": [
+          "A fresh browser for each run, only on the sites you allow.",
+          "You sign in once, in a live view. Your password is never kept."
+        ],
+        "status": "2 sign-ins saved"
+      }
+    },
+    {
+      "way": "chrome",
+      "words": {
+        "title": "Your Chrome",
+        "line": "Works in your Chrome, where you're signed in, while that computer is on.",
+        "facts": [
+          "Uses the sign-ins already in your Chrome. Your passwords stay there.",
+          "Banks and password managers stay blocked unless your phone allows each one."
+        ],
+        "status": "Paired with Office Mac"
+      }
+    }
+  ],
+  "saved_sign_ins": [
+    {
+      "grant": "g_sample_browser",
+      "site": "supplier-portal.example",
+      "used_by": [
+        "Month end"
+      ],
+      "used_by_words": "used by Month end",
+      "health": {
+        "state": "needs_you_soon",
+        "checked_at": "2026-11-28T07:00:00Z",
+        "needs_you_by": "2026-12-02T09:00:00Z",
+        "words": {
+          "line": "Needs you by Tue 2 Dec",
+          "why": "At 07:00, tafs opened one page of the site with your saved sign-in, without clicking anything. The site set your saved sign-in to end on 2 Dec."
+        }
+      },
+      "sign_in": {
+        "title": "Sign in again",
+        "words": "Sign in to the site yourself."
+      }
+    },
+    {
+      "grant": "g_sample_browser",
+      "site": "books.example",
+      "used_by": [
+        "Month end",
+        "Payroll"
+      ],
+      "used_by_words": "used by Month end and Payroll",
+      "health": {
+        "state": "signed_in",
+        "checked_at": "2026-11-28T07:00:00Z",
+        "words": {
+          "line": "Signed in · checked today 07:00"
+        }
+      },
+      "sign_in": {
+        "title": "Sign in again",
+        "words": "Sign in to the site yourself."
+      }
+    }
+  ]
+}
