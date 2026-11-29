@@ -57,7 +57,8 @@ enum ChatLinks {
 
     static func isOwn(_ url: URL) -> Bool {
         if let s = url.scheme?.lowercased(), ownSchemes.contains(s) { return true }
-        guard let raw = url.host else { return false }
+        // As written: `comparable` decodes it, and `url.host` is nil for a host that doesn't decode.
+        guard let raw = url.host(percentEncoded: true), !raw.isEmpty else { return false }
         let host = comparable(raw)
         return ownDomains.contains { host == $0 || host.hasSuffix("." + $0) }
     }
