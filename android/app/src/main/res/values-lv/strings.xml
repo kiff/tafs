@@ -118,6 +118,7 @@
     <string name="approval_security_key_add_plug_in">Pievieno atslēgu, lai to pievienotu.</string>
     <string name="approval_security_key_add_skip">Nav atslēgas? Apstiprini tālrunī: kad šim datoram vajag tavu piekrišanu, tālrunis prasa pirksta nospiedumu vai seju.</string>
     <string name="approval_security_key_add_title">Pievieno savu drošības atslēgu šim datoram</string>
+    <string name="approval_security_key_add_title_optional">Drošības atslēga šim datoram (nav obligāta)</string>
     <string name="approval_security_key_add_what">Drošības atslēga ir neliela USB atslēga, piemēram, YubiKey, ar ko apstiprināt šajā datorā. Tā nav obligāta.</string>
     <string name="approval_security_key_before">Tam vajadzīga tava drošības atslēga: %1$s. Pievieno to, pieskaries tai un ievadi tās PIN.</string>
     <string name="approval_security_key_enter_pin">Ievadi savas drošības atslēgas PIN. tafs to prasa katru reizi un nekad neglabā.</string>
@@ -1764,6 +1765,7 @@
     <string name="pair_new_code">Parādīt jaunu kodu</string>
     <string name="pair_passkey_why_body">Tā paliek šajā ierīcē (%1$s), aizsargāta ar %2$s. Ar to šis %1$s apstiprina tavu taf darbības, un nekas netiek apstiprināts bez tevis. Tālāk Windows prasīs tavu seju, pirksta nospiedumu vai PIN.</string>
     <string name="pair_passkey_why_go">Izveidot piekļuves atslēgu</string>
+    <string name="pair_passkey_why_optional">Tā nav obligāta. Bez tās šis %1$s joprojām rāda tavus taf, un tu apstiprini tālrunī.</string>
     <string name="pair_passkey_why_title">Izveido piekļuves atslēgu šai ierīcei (%1$s)</string>
     <string name="pair_refused_key_registered">Tavs tālrunis saka, ka šis %1$s jau ir savienots pārī ar tavu kontu. Parādi jaunu kodu un skenē to vēlreiz.</string>
     <string name="pair_refused_other">Tavs tālrunis nevarēja pievienot šo ierīci (%1$s). Parādi jaunu kodu un skenē to vēlreiz.</string>

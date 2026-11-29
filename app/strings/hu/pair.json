@@ -11,6 +11,7 @@
   "pair.new_code": "Új kód megjelenítése",
   "pair.passkey_why_body": "Ezen az eszközön ({device}) marad, ezzel védve: {biometry}. Vele ez az eszköz jóváhagyja a tafjaid műveleteit, és nélküled semmi sem lesz jóváhagyva. A Windows ezután az arcodat, ujjlenyomatodat vagy PIN-kódodat kéri.",
   "pair.passkey_why_go": "Jelkulcs létrehozása",
+  "pair.passkey_why_optional": "Nem kötelező. Nélküle is mutatja ez az eszköz ({device}) a tafjaidat, és a telefonodon hagysz jóvá.",
   "pair.passkey_why_title": "Jelkulcs létrehozása ehhez az eszközhöz ({device})",
   "pair.refused_key_registered": "A telefonod szerint ez az eszköz ({device}) már párosítva van a fiókoddal. Jeleníts meg új kódot, és olvasd be újra.",
   "pair.refused_other": "A telefonod nem tudta hozzáadni ezt az eszközt ({device}). Jeleníts meg új kódot, és olvasd be újra.",

@@ -57,6 +57,7 @@
   "approval.security_key.add_plug_in": "Pievieno atslēgu, lai to pievienotu.",
   "approval.security_key.add_skip": "Nav atslēgas? Apstiprini tālrunī: kad šim datoram vajag tavu piekrišanu, tālrunis prasa pirksta nospiedumu vai seju.",
   "approval.security_key.add_title": "Pievieno savu drošības atslēgu šim datoram",
+  "approval.security_key.add_title_optional": "Drošības atslēga šim datoram (nav obligāta)",
   "approval.security_key.add_what": "Drošības atslēga ir neliela USB atslēga, piemēram, YubiKey, ar ko apstiprināt šajā datorā. Tā nav obligāta.",
   "approval.security_key.before": "Tam vajadzīga tava drošības atslēga: {act}. Pievieno to, pieskaries tai un ievadi tās PIN.",
   "approval.security_key.enter_pin": "Ievadi savas drošības atslēgas PIN. tafs to prasa katru reizi un nekad neglabā.",

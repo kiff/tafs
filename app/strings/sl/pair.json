@@ -11,6 +11,7 @@
   "pair.new_code": "Prikaži novo kodo",
   "pair.passkey_why_body": "Ostane na tej napravi ({device}), zaščiten z {biometry}. Z njim ta naprava odobrava dejanja vaših tafov in brez vas ni odobreno nič. Windows vas bo nato vprašal za obraz, prstni odtis ali PIN.",
   "pair.passkey_why_go": "Ustvari ključ za dostop",
+  "pair.passkey_why_optional": "Ni obvezen. Brez njega ta naprava ({device}) še vedno prikazuje vaše tafe, odobravate pa v telefonu.",
   "pair.passkey_why_title": "Ustvarite ključ za dostop za to napravo ({device})",
   "pair.refused_key_registered": "Telefon pravi, da je ta {device} že seznanjen z vašim računom. Prikažite novo kodo in jo znova skenirajte.",
   "pair.refused_other": "Telefon te naprave ({device}) ni mogel dodati. Prikažite novo kodo in jo znova skenirajte.",

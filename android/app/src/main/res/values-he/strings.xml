@@ -118,6 +118,7 @@
     <string name="approval_security_key_add_plug_in">יש לחבר את המפתח כדי להוסיף אותו.</string>
     <string name="approval_security_key_add_skip">אין מפתח? אפשר לאשר בטלפון במקום: כשהמחשב הזה צריך את האישור שלך, הטלפון מבקש טביעת אצבע או זיהוי פנים.</string>
     <string name="approval_security_key_add_title">הוספת מפתח האבטחה שלך למחשב הזה</string>
+    <string name="approval_security_key_add_title_optional">מפתח אבטחה למחשב הזה (לא חובה)</string>
     <string name="approval_security_key_add_what">מפתח אבטחה הוא מפתח USB קטן, כמו YubiKey, שבעזרתו מאשרים במחשב הזה. הוא לא חובה.</string>
     <string name="approval_security_key_before">פעולה זו דורשת את מפתח האבטחה: %1$s. יש לחבר אותו, לגעת בו ולהזין את ה-PIN שלו.</string>
     <string name="approval_security_key_enter_pin">יש להזין את ה-PIN של מפתח האבטחה. tafs מבקש אותו בכל פעם ולעולם לא שומר אותו.</string>
@@ -1764,6 +1765,7 @@
     <string name="pair_new_code">הצגת קוד חדש</string>
     <string name="pair_passkey_why_body">הוא נשאר בהתקן הזה (%1$s), מאחורי %2$s. איתו ההתקן מאשר את הפעולות של ה-taf שלך, ושום דבר לא מאושר בלעדיך. בשלב הבא Windows מבקש את הפנים, טביעת האצבע או ה-PIN שלך.</string>
     <string name="pair_passkey_why_go">יצירת מפתח גישה</string>
+    <string name="pair_passkey_why_optional">זה לא חובה. גם בלעדיו ההתקן הזה (%1$s) מציג את ה-tafs שלך, והאישור נעשה בטלפון.</string>
     <string name="pair_passkey_why_title">יצירת מפתח גישה להתקן הזה (%1$s)</string>
     <string name="pair_refused_key_registered">הטלפון שלך אומר שההתקן הזה (%1$s) כבר מוצמד לחשבון שלך. יש להציג קוד חדש ולסרוק שוב.</string>
     <string name="pair_refused_other">הטלפון שלך לא הצליח להוסיף את ההתקן הזה (%1$s). יש להציג קוד חדש ולסרוק שוב.</string>

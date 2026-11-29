@@ -117,6 +117,7 @@
     <string name="approval_security_key_add_plug_in">जोड़ने के लिए अपनी कुंजी लगाएँ।</string>
     <string name="approval_security_key_add_skip">कुंजी नहीं है? इसके बजाय अपने फ़ोन पर मंज़ूर करें: जब इस कंप्यूटर को आपकी मंज़ूरी चाहिए, आपका फ़ोन आपका फ़िंगरप्रिंट या चेहरा माँगता है।</string>
     <string name="approval_security_key_add_title">अपनी सुरक्षा कुंजी इस कंप्यूटर में जोड़ें</string>
+    <string name="approval_security_key_add_title_optional">इस कंप्यूटर के लिए सुरक्षा कुंजी (वैकल्पिक)</string>
     <string name="approval_security_key_add_what">सुरक्षा कुंजी एक छोटी USB कुंजी है, जैसे YubiKey, जिससे आप इस कंप्यूटर पर मंज़ूरी देते हैं। यह वैकल्पिक है।</string>
     <string name="approval_security_key_before">इसके लिए आपकी सुरक्षा कुंजी चाहिए: %1$s। उसे लगाएँ, फिर उसे छुएँ और उसका PIN दर्ज करें।</string>
     <string name="approval_security_key_enter_pin">अपनी सुरक्षा कुंजी का PIN दर्ज करें। tafs हर बार उसे माँगता है और कभी सहेजता नहीं।</string>
@@ -1704,6 +1705,7 @@
     <string name="pair_new_code">नया कोड दिखाएँ</string>
     <string name="pair_passkey_why_body">यह इस %1$s पर, %2$s के पीछे रहती है। इससे यह %1$s आपके taf की कार्रवाइयाँ मंज़ूर करता है, और आपके बिना कुछ मंज़ूर नहीं होता। इसके बाद Windows आपका चेहरा, फ़िंगरप्रिंट या PIN माँगता है।</string>
     <string name="pair_passkey_why_go">passkey बनाएँ</string>
+    <string name="pair_passkey_why_optional">यह वैकल्पिक है। इसके बिना भी यह %1$s आपके taf दिखाता है, और आप फ़ोन पर मंज़ूर करते हैं।</string>
     <string name="pair_passkey_why_title">इस %1$s के लिए passkey बनाएँ</string>
     <string name="pair_refused_key_registered">आपका फ़ोन कहता है कि यह %1$s आपके खाते से पहले ही जुड़ा है। नया कोड दिखाएँ और फिर स्कैन करें।</string>
     <string name="pair_refused_other">आपका फ़ोन इस %1$s को जोड़ नहीं सका। नया कोड दिखाएँ और फिर स्कैन करें।</string>

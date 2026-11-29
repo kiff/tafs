@@ -11,6 +11,7 @@
   "pair.new_code": "Afficher un nouveau code",
   "pair.passkey_why_body": "Elle reste sur {device|this}, protégée par {biometry}. Avec elle, {device|this} approuve les actions de vos tafs, et rien n'est approuvé sans vous. Windows vous demande ensuite votre visage, votre empreinte digitale ou votre code PIN.",
   "pair.passkey_why_go": "Créer la clé d'accès",
+  "pair.passkey_why_optional": "Elle est facultative. Sans elle, {device|this} affiche quand même vos tafs, et vous approuvez sur votre téléphone.",
   "pair.passkey_why_title": "Créer une clé d'accès pour {device|this}",
   "pair.refused_key_registered": "Votre téléphone indique que {device|this} est déjà associé à votre compte. Affichez un nouveau code et scannez-le à nouveau.",
   "pair.refused_other": "Votre téléphone n'a pas pu ajouter {device|this}. Affichez un nouveau code et scannez-le à nouveau.",

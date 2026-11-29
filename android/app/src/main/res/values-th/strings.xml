@@ -116,6 +116,7 @@
     <string name="approval_security_key_add_plug_in">เสียบกุญแจของคุณเพื่อเพิ่ม</string>
     <string name="approval_security_key_add_skip">ไม่มีกุญแจใช่ไหม อนุมัติบนโทรศัพท์ของคุณแทน: เมื่อคอมพิวเตอร์เครื่องนี้ต้องการการอนุมัติจากคุณ โทรศัพท์จะขอลายนิ้วมือหรือใบหน้าของคุณ</string>
     <string name="approval_security_key_add_title">เพิ่มกุญแจความปลอดภัยของคุณในคอมพิวเตอร์เครื่องนี้</string>
+    <string name="approval_security_key_add_title_optional">กุญแจความปลอดภัยสำหรับคอมพิวเตอร์เครื่องนี้ (ไม่บังคับ)</string>
     <string name="approval_security_key_add_what">กุญแจความปลอดภัยคือกุญแจ USB ขนาดเล็ก เช่น YubiKey ที่ใช้อนุมัติบนคอมพิวเตอร์เครื่องนี้ จะใช้หรือไม่ก็ได้</string>
     <string name="approval_security_key_before">ต้องใช้กุญแจความปลอดภัยของคุณ: %1$s เสียบกุญแจ แตะ แล้วใส่ PIN ของกุญแจ</string>
     <string name="approval_security_key_enter_pin">ใส่ PIN ของกุญแจความปลอดภัย tafs จะถามทุกครั้งและไม่เก็บไว้</string>
@@ -1644,6 +1645,7 @@
     <string name="pair_new_code">แสดงรหัสใหม่</string>
     <string name="pair_passkey_why_body">มันอยู่บน%1$sเครื่องนี้ ภายใต้การป้องกันของ %2$s ด้วยมัน %1$sเครื่องนี้อนุมัติการกระทำของ taf ของคุณได้ และจะไม่มีอะไรถูกอนุมัติโดยไม่มีคุณ ถัดไป Windows จะขอใบหน้า ลายนิ้วมือ หรือ PIN ของคุณ</string>
     <string name="pair_passkey_why_go">สร้างพาสคีย์</string>
+    <string name="pair_passkey_why_optional">ไม่บังคับ หากไม่มี %1$sเครื่องนี้ยังแสดง taf ของคุณ และคุณอนุมัติบนโทรศัพท์</string>
     <string name="pair_passkey_why_title">สร้างพาสคีย์สำหรับ%1$sเครื่องนี้</string>
     <string name="pair_refused_key_registered">โทรศัพท์ของคุณบอกว่า%1$sเครื่องนี้จับคู่กับบัญชีของคุณแล้ว แสดงรหัสใหม่แล้วสแกนอีกครั้ง</string>
     <string name="pair_refused_other">โทรศัพท์ของคุณเพิ่ม%1$sเครื่องนี้ไม่ได้ แสดงรหัสใหม่แล้วสแกนอีกครั้ง</string>

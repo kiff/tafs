@@ -11,6 +11,7 @@
   "pair.new_code": "Zobrazit nový kód",
   "pair.passkey_why_body": "Zůstane na tomto zařízení ({device}), chráněný přes {biometry}. S ním toto zařízení schvaluje akce vašich tafů a bez vás se nic neschválí. Windows se pak zeptá na obličej, otisk prstu nebo PIN.",
   "pair.passkey_why_go": "Vytvořit přístupový klíč",
+  "pair.passkey_why_optional": "Je volitelný. Bez něj toto zařízení ({device}) stále zobrazuje vaše tafy a schvalujete v telefonu.",
   "pair.passkey_why_title": "Vytvořit přístupový klíč pro toto zařízení ({device})",
   "pair.refused_key_registered": "Telefon uvádí, že tento {device} je už s vaším účtem spárovaný. Zobrazte nový kód a naskenujte ho znovu.",
   "pair.refused_other": "Telefon nemohl tento {device} přidat. Zobrazte nový kód a naskenujte ho znovu.",

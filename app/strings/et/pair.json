@@ -11,6 +11,7 @@
   "pair.new_code": "Näita uut koodi",
   "pair.passkey_why_body": "See jääb sellesse seadmesse ({device}), kaitstuna {biometry} abil. Sellega kinnitab see {device} sinu tafide toiminguid ja ilma sinuta ei kinnitata midagi. Järgmiseks küsib Windows sinu nägu, sõrmejälge või PIN-koodi.",
   "pair.passkey_why_go": "Loo pääsuvõti",
+  "pair.passkey_why_optional": "See on valikuline. Ilma selleta näitab see {device} ikka sinu tafe ja sa kinnitad telefonis.",
   "pair.passkey_why_title": "Loo pääsuvõti: see {device}",
   "pair.refused_key_registered": "Telefoni järgi on see {device} sinu kontoga juba seotud. Näita uut koodi ja skanni see uuesti.",
   "pair.refused_other": "Telefon ei saanud seda seadet lisada ({device}). Näita uut koodi ja skanni see uuesti.",

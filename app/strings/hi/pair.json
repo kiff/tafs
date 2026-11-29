@@ -11,6 +11,7 @@
   "pair.new_code": "नया कोड दिखाएँ",
   "pair.passkey_why_body": "यह इस {device} पर, {biometry} के पीछे रहती है। इससे यह {device} आपके taf की कार्रवाइयाँ मंज़ूर करता है, और आपके बिना कुछ मंज़ूर नहीं होता। इसके बाद Windows आपका चेहरा, फ़िंगरप्रिंट या PIN माँगता है।",
   "pair.passkey_why_go": "passkey बनाएँ",
+  "pair.passkey_why_optional": "यह वैकल्पिक है। इसके बिना भी यह {device} आपके taf दिखाता है, और आप फ़ोन पर मंज़ूर करते हैं।",
   "pair.passkey_why_title": "इस {device} के लिए passkey बनाएँ",
   "pair.refused_key_registered": "आपका फ़ोन कहता है कि यह {device} आपके खाते से पहले ही जुड़ा है। नया कोड दिखाएँ और फिर स्कैन करें।",
   "pair.refused_other": "आपका फ़ोन इस {device} को जोड़ नहीं सका। नया कोड दिखाएँ और फिर स्कैन करें।",

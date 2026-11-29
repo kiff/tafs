@@ -117,6 +117,7 @@
     <string name="approval_security_key_add_plug_in">Goşmak üçin açaryňyzy dakyň.</string>
     <string name="approval_security_key_add_skip">Açaryňyz ýokmy? Ýerine telefonyňyzda tassyklaň: bu kompýutere razylygyňyz gerek bolanda, telefonyňyz barmak yzyňyzy ýa-da ýüzüňizi soraýar.</string>
     <string name="approval_security_key_add_title">Howpsuzlyk açaryňyzy bu kompýutere goşuň</string>
+    <string name="approval_security_key_add_title_optional">Bu kompýuter üçin howpsuzlyk açary (hökmany däl)</string>
     <string name="approval_security_key_add_what">Howpsuzlyk açary bu kompýuterde tassyklamak üçin ulanylýan, YubiKey ýaly kiçijik USB açardyr. Ol hökmany däl.</string>
     <string name="approval_security_key_before">Muňa howpsuzlyk açaryňyz gerek: %1$s. Ony dakyň, soňra oňa degiň we PIN-ini giriziň.</string>
     <string name="approval_security_key_enter_pin">Howpsuzlyk açaryňyzyň PIN-ini giriziň. tafs ony her gezek soraýar we hiç haçan saklamaýar.</string>
@@ -1704,6 +1705,7 @@
     <string name="pair_new_code">Täze kod görkeziň</string>
     <string name="pair_passkey_why_body">Ol bu %1$s-de, %2$s aňyrsynda galýar. Onuň bilen bu %1$s tafs-laryňyzyň hereketlerini tassyklaýar, we siziň bolmazlygyňyzda hiç zat tassyklanmaýar. Indiki Windows ýüzüňizi, barmak yzyňyzy ýa-da PIN-iňizi soraýar.</string>
     <string name="pair_passkey_why_go">Passkey dörediň</string>
+    <string name="pair_passkey_why_optional">Ol hökmany däl. Onsuz hem bu %1$s tafs-laryňyzy görkezýär, siz bolsa telefonda tassyklaýarsyňyz.</string>
     <string name="pair_passkey_why_title">Bu %1$s üçin passkey dörediň</string>
     <string name="pair_refused_key_registered">Telefonyňyz bu %1$s-iň hasabyňyz bilen eýýäm goşalanandygyny aýdýar. Täze kod görkeziň we täzeden skanirläň.</string>
     <string name="pair_refused_other">Telefonyňyz bu %1$s-i goşup bilmedi. Täze kod görkeziň we täzeden skanirläň.</string>

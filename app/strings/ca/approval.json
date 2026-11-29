@@ -57,6 +57,7 @@
   "approval.security_key.add_plug_in": "Connecta la clau per afegir-la.",
   "approval.security_key.add_skip": "No tens clau? Aprova-ho al telèfon: quan aquest ordinador necessiti el teu vistiplau, el telèfon et demanarà l'empremta o la cara.",
   "approval.security_key.add_title": "Afegeix la teva clau de seguretat a aquest ordinador",
+  "approval.security_key.add_title_optional": "Una clau de seguretat per a aquest ordinador (opcional)",
   "approval.security_key.add_what": "Una clau de seguretat és una petita clau USB, com una YubiKey, amb què aproves en aquest ordinador. És opcional.",
   "approval.security_key.before": "Això necessita la teva clau de seguretat: {act}. Connecta-la, toca-la i introdueix el seu PIN.",
   "approval.security_key.enter_pin": "Introdueix el PIN de la teva clau de seguretat. tafs el demana cada cop i mai no el desa.",

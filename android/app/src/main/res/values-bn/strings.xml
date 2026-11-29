@@ -117,6 +117,7 @@
     <string name="approval_security_key_add_plug_in">যোগ করতে আপনার কী লাগান।</string>
     <string name="approval_security_key_add_skip">কী নেই? এর বদলে আপনার ফোনে অনুমোদন করুন: এই কম্পিউটারে আপনার সম্মতি লাগলে আপনার ফোন আপনার আঙুলের ছাপ বা মুখ চাইবে।</string>
     <string name="approval_security_key_add_title">এই কম্পিউটারে আপনার সিকিউরিটি কী যোগ করুন</string>
+    <string name="approval_security_key_add_title_optional">এই কম্পিউটারের জন্য একটি সিকিউরিটি কী (ঐচ্ছিক)</string>
     <string name="approval_security_key_add_what">সিকিউরিটি কী হলো একটি ছোট USB কী, যেমন YubiKey, যা দিয়ে আপনি এই কম্পিউটারে অনুমোদন করেন। এটি ঐচ্ছিক।</string>
     <string name="approval_security_key_before">এর জন্য আপনার সিকিউরিটি কী লাগবে: %1$s। কী-টি লাগান, ছুঁয়ে দিন, তারপর এর PIN দিন।</string>
     <string name="approval_security_key_enter_pin">আপনার সিকিউরিটি কী-র PIN দিন। tafs প্রতিবার এটি চায় এবং কখনও সংরক্ষণ করে না।</string>
@@ -1704,6 +1705,7 @@
     <string name="pair_new_code">নতুন কোড দেখান</string>
     <string name="pair_passkey_why_body">এটি এই %1$s-এ, %2$s-এর পেছনে থাকে। এটি দিয়ে এই %1$s আপনার taf-এর কাজ অনুমোদন করে, এবং আপনাকে ছাড়া কিছু অনুমোদিত হয় না। এরপর Windows আপনার মুখ, আঙুলের ছাপ বা PIN চায়।</string>
     <string name="pair_passkey_why_go">পাসকি তৈরি করুন</string>
+    <string name="pair_passkey_why_optional">এটি ঐচ্ছিক। এটি ছাড়াও এই %1$s আপনার taf দেখায়, আর আপনি ফোনে অনুমোদন করেন।</string>
     <string name="pair_passkey_why_title">এই %1$s-এর জন্য একটি পাসকি তৈরি করুন</string>
     <string name="pair_refused_key_registered">আপনার ফোন বলছে এই %1$s ইতিমধ্যে আপনার অ্যাকাউন্টের সঙ্গে জোড়া লাগানো। নতুন কোড দেখান এবং আবার স্ক্যান করুন।</string>
     <string name="pair_refused_other">আপনার ফোন এই %1$s যোগ করতে পারেনি। নতুন কোড দেখান এবং আবার স্ক্যান করুন।</string>
