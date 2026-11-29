@@ -323,15 +323,15 @@ class TrialsTest {
   @Test fun theReadTryShowedIsCarriedBackWithTheTrialsInstallAndForgottenOnceLive() = runTest {
     val m = trying()
     // Try names where the check moves (a version with no dial of its own: nothing written yet).
-    transport.answer(tryDraft, 200, """{"draft":"dr_t","check_moved":{"tool":"list_client_invoices_0nc8","grant":"grt_nya7x","words":"Check: List client invoices"}}""")
+    transport.answer(tryDraft, 200, """{"draft":"dr_t","check_moved":{"tool":"list_client_invoices_ccc3","grant":"grt_ddd4x","words":"Check: List client invoices"}}""")
     transport.answer(draftGet, 200, draft("confirmed"))
     transport.answer(install, 200, """{"live":2,"ended":$summary}""")
     m.trialCard(version2, "refunds-1")
     assertEquals("Check: List client invoices", m.state.value.movedCheck("refunds-1", 2)?.words)
     assertTrue(m.installTrial("refunds-1"))
     val check = body(install).getValue("check").jsonObject
-    assertEquals("list_client_invoices_0nc8", check.getValue("tool").jsonPrimitive.content)
-    assertEquals("grt_nya7x", check.getValue("grant").jsonPrimitive.content)
+    assertEquals("list_client_invoices_ccc3", check.getValue("tool").jsonPrimitive.content)
+    assertEquals("grt_ddd4x", check.getValue("grant").jsonPrimitive.content)
     assertNull(m.state.value.movedCheck("refunds-1", 2))
   }
 
