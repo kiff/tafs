@@ -797,10 +797,10 @@ role and its name, so a product tile is one item with its price, seller and deli
 middle of one. The same spec holds for planque's hosted browser; one shared vector (`vectors/browser-read.json`) is read
 by both. The plain-text read stays, as an option for an article, never the default.
 
-### `read_page {ref?, from?, max_elements?}`
+### `read_page {ref?, from?, from_print?, max_elements?}`
 
-Answers `{read_id, url, title, tree, more?, next_ref?}`. `ref` reads one subtree; `from` takes a read's `next_ref` and
-goes on from there; a step carries one or the other, never both.
+Answers `{read_id, url, title, tree, more?, next_ref?, next_print?}`. `ref` reads one subtree; `from` and `from_print`
+take a read's `next_ref` and `next_print` and go on from there; a step carries `ref` or the pair, never both.
 
 - **A node is exactly `{ref, role, name, url?, children?, act?}`**, and nothing else: planque decodes a read strictly and
   drops one with any other key, so a value can never arrive under a new name. A `text` node has a ref too (its element's
@@ -818,18 +818,26 @@ goes on from there; a step carries one or the other, never both.
     checks a view act against it (below).
 - **Refs are stable for the same page:** a ref is made from the node's place in document order (its path), never from a
   per-tab counter, so `read_page {from: next_ref}` after a reload (the hosted browser keeps no tab between calls) goes on
-  from the same node. A page that changed since answers `page_changed`, never another node under the same ref.
+  from the same node. A page that changed since answers `page_changed`, never another node under the same ref: a ref
+  that no longer exists does, and so does `from` whose node isn't the one the read named. **`next_print`** is that
+  node's print, FNV-1a (32 bits, as 8 lower-case hex digits) over the UTF-8 of its role, a line feed, and its name as
+  given; `from_print` must equal the print of the node now at `from`. So a list that gained or lost an item above the
+  cut (a sponsored tile, a re-sort) answers `page_changed` instead of skipping items or giving some twice.
 - **Limited by elements, and by bytes:** the default read starts at the main content (`<main>` or `role="main"`, else the
   body) and gives at most **200** elements (a caller may ask up to 400); `read_page {ref}` reads one subtree, up to 1,000.
   An answer also stops at **64 KB**. Either way, `more: true` and `next_ref` say where the next read starts: the first node
   not given, which may be inside a list. A long list is given in part, cut between whole items; an item (a list item, a
   tile, a row) comes whole with its children and is never cut, and a read with `from` gives the containers around it
-  again, holding only what's after it. Hidden elements are left out, and open shadow roots are in
+  again, holding only what's after it. **An item bigger than a whole read is given whole** when it's the first thing
+  the read would give, past either limit, so a read is never empty and the next one always moves on. Hidden elements are left out, and open shadow roots are in
   (slotted content through its slot).
 - **Fields give their role and label, never their value.** `textbox`, `searchbox`, `combobox`, `spinbutton`, `slider` and
-  anything `contenteditable` give `{ref, role, name}` with the label as `name`. **A `<select>` or listbox gives its options
+  anything `contenteditable` give `{ref, role, name}` with the label as `name`, and **a field has no children**: no text
+  of a `<textarea>` or an editable, whatever its runs. **A `<select>` or listbox gives its options
   as `{ref, role: "option", name}` children, never which one is selected** (no `selected`, `aria-selected` or
-  `aria-checked` state on a field's options): a view act names the option to choose. Password, card and one-time-code
+  `aria-checked` state on a field's options): a view act names the option to choose. **In a form of a refused kind**
+  (sign-in, sign-up, address, cart or checkout, by the same test as view acts), a select gives `{ref, role, name}` and no
+  options: there they can be the person's own (saved addresses, cards), and no view act may choose one anyway. Password, card and one-time-code
   fields (`kindOf`, as today) aren't given at all. After a hand-over, editables in every open root are left out.
 - **Masking:** every `name` goes through `mask.js`'s `maskText` and every `url` through `maskURL`, the same two functions
   as today's read; the hosted browser masks with the same rules (the vector proves one masked name and one masked URL).
@@ -896,8 +904,9 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
   the address didn't change (a sort done by script): a later open of that address won't show it, so the taf reads from
   this answer. The hosted browser answers the same way.
 - **After any view act**, the next read still gives fields' roles and labels only.
-- Opens, reads and view acts count toward the page budget per site as today; a view act that loads a new address is a
-  page.
+- **The page budget per site** isn't enforced yet, in the extension or in planque. Once it lands, opens, reads and view
+  acts count toward it; a view act that loads a new address is a page, and a read with `from` is a read of the same page,
+  not a new one.
 
 ## Masking
 

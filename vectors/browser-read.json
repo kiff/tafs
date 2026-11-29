@@ -164,23 +164,17 @@
       ]
     },
     {
-      "about": "a select gives its options, never which is selected (a country in an address form)",
+      "about": "a select in an address form gives its role and label, and no options: they can be the person's own",
       "html": "<form aria-label=\"Delivery address\"><label for=\"c\">Country</label><select id=\"c\" name=\"country\"><option>France</option><option selected>Germany</option></select></form>",
       "has": [
         {
           "role": "combobox",
           "name": "Country"
-        },
-        {
-          "role": "option",
-          "name": "France"
-        },
-        {
-          "role": "option",
-          "name": "Germany"
         }
       ],
       "never": [
+        "France",
+        "Germany",
         "selected",
         "aria-selected"
       ]
@@ -228,6 +222,49 @@
         "4242 4242 4242 4242",
         "abc123"
       ]
+    },
+    {
+      "about": "a saved-address select in a checkout form: no options, the address nowhere",
+      "html": "<form aria-label=\"Checkout\"><label for=\"a\">Deliver to</label><select id=\"a\" name=\"address\"><option>Anna Schmidt, Hauptstr. 1, Berlin</option><option>Office, Torstr. 9, Berlin</option></select></form>",
+      "has": [
+        {
+          "role": "combobox",
+          "name": "Deliver to"
+        }
+      ],
+      "never": [
+        "Anna Schmidt",
+        "Hauptstr",
+        "Torstr"
+      ]
+    },
+    {
+      "about": "a field has no children: a textarea's text is never a text node",
+      "html": "<label for=\"m\">Message</label><textarea id=\"m\">my private message</textarea>",
+      "has": [
+        {
+          "role": "textbox",
+          "name": "Message"
+        }
+      ],
+      "never": [
+        "my private message"
+      ]
+    },
+    {
+      "about": "an item bigger than a whole read comes whole, and the next read starts after it",
+      "html": "<ul aria-label=\"Products\"><li id=\"big\"><a href=\"https://shop.example/p/0\">TV 0</a><a href=\"https://shop.example/p/1\">TV 1</a><a href=\"https://shop.example/p/2\">TV 2</a><a href=\"https://shop.example/p/3\">TV 3</a><a href=\"https://shop.example/p/4\">TV 4</a><a href=\"https://shop.example/p/5\">TV 5</a><a href=\"https://shop.example/p/6\">TV 6</a><a href=\"https://shop.example/p/7\">TV 7</a></li><li><a href=\"https://shop.example/p/9\">TV 9</a></li></ul>",
+      "max_elements": 5,
+      "has": [
+        {
+          "role": "link",
+          "name": "TV 7"
+        }
+      ],
+      "never": [
+        "TV 9"
+      ],
+      "more": true
     }
   ],
   "view_acts": [
@@ -524,5 +561,12 @@
     "carrito",
     "cesta",
     "カート"
-  ]
+  ],
+  "stale_from": {
+    "about": "from a read's next_ref after an item was added above the cut: the same path now names another node, so page_changed",
+    "html": "<ul><li>TV 1</li><li>TV 2</li><li>TV 3</li></ul>",
+    "max_elements": 2,
+    "insert_first": "<li>Sponsored TV</li>",
+    "reason": "page_changed"
+  }
 }
