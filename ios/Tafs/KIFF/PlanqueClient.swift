@@ -66,7 +66,7 @@ final class PlanqueClient {
     private(set) var lastRefusalCode: String?
     private let session: URLSession
 
-    static let defaultURL = URL(string: "https://planque.kiff.dev")!
+    nonisolated static let defaultURL = URL(string: "https://planque.kiff.dev")!
 
     init(baseURL: URL = PlanqueClient.defaultURL, session: URLSession = .shared) {
         self.baseURL = baseURL
