@@ -19,6 +19,8 @@ describe("A version's change against the live one", () => {
   it("names the definition's fields that differ, whole, with the fields kiff/agents adds left out", () => {
     expect(definitionChanges(def(), def())).toEqual([]);
     expect(definitionChanges({ ...def(), tenant: "t", id: "a" }, def())).toEqual([]);
+    // kiff/agents' own number for the stored version: the live one's on the agent, the version's own on it.
+    expect(definitionChanges({ ...def(), version: 6 } as AgentDefinition, { ...def({ instructions: "Only read." }), version: 7 } as AgentDefinition)).toEqual(["instructions"]);
     expect(definitionChanges(def(), def({ instructions: "Only read." }))).toEqual(["instructions"]);
     // Any field, at any depth, added or dropped: the budget, a disclosure's tool, the files tool.
     expect(definitionChanges(def(), def({ max_cost_micro_usd: 900_000, instructions: "x" }))).toEqual(["instructions", "max_cost_micro_usd"]);
@@ -78,6 +80,8 @@ describe("Whether the Cards in force hold every write", () => {
 
   it("says no when the Cards or the tools couldn't be read, or a Card has no grants list", () => {
     expect(cardsHoldEveryWrite(undefined, tools)).toBe(false);
+    // No Card in force at all: a read that may have missed them, never a yes.
+    expect(cardsHoldEveryWrite([], tools)).toBe(false);
     expect(cardsHoldEveryWrite([held(["send_email_k3f9"])], undefined)).toBe(false);
     expect(cardsHoldEveryWrite([{ aggregates: [{ quantity: "count", limit: 0 }] }], tools)).toBe(false);
   });

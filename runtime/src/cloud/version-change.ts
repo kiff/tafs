@@ -22,8 +22,11 @@ export interface VersionChange {
 /** The definition's fields a version may change on a tap: its words. Every other field is a power, or unknown. */
 const WORD_FIELDS: ReadonlySet<string> = new Set(["instructions"]);
 
-/** The fields kiff/agents adds to a stored definition: never a change of the version's own. */
-const STORED_FIELDS: ReadonlySet<string> = new Set(["tenant", "id"]);
+/**
+ * The fields kiff/agents adds to a stored definition (registry.Definition): never a change of the version's own. `version`
+ * is the stored version's number, the live one's on a read of the agent, outside what its digest covers.
+ */
+const STORED_FIELDS: ReadonlySet<string> = new Set(["tenant", "id", "version"]);
 
 /**
  * The definition's top-level fields that differ, by name, in order: each compared whole, by its JSON with keys in order,
@@ -78,10 +81,11 @@ function onlyReads(t: GatewayTool): boolean {
  * Whether the Cards in force hold every write: each action on them that the gateway doesn't list as only reading (a
  * write, a read whose words leave for a third party, or a tool it doesn't list at all) is only on Cards that let no call run unattended. A Card lets none run when its
  * count for the whole Card is 0 and nothing raised it (no count line with room above 0, as extra room given on a held
- * call is). A Card with no grants list, or Cards that can't be read, say no: undefined is never a yes.
+ * call is). A Card with no grants list, no Card in force at all, or Cards that can't be read, say no.
  */
 export function cardsHoldEveryWrite(cards: readonly CardInForce[] | undefined, tools: readonly GatewayTool[] | undefined): boolean {
-  if (!cards || !tools) return false;
+  // No Card read, none in force, or no tool list: never a yes (an empty list may be a read that missed them).
+  if (!cards?.length || !tools) return false;
   const readOnly = new Set(tools.filter(onlyReads).map((t) => fold(t.name)));
   for (const card of cards) {
     if (!Array.isArray(card.grants)) return false;
