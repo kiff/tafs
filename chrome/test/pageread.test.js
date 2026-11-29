@@ -80,8 +80,9 @@ async function refOf(page, selector) {
 for (const c of V.reads) {
   test(`read: ${c.about}`, { skip: !playwright }, async () => {
     const page = await openHTML(c.html, c.shadow);
-    const read = await page.evaluate((sites) => TafsPage.readPage({ sites }), SITES);
+    const read = await page.evaluate(([sites, max]) => TafsPage.readPage({ sites, max }), [SITES, c.max_elements]);
     const nodes = flatten(read.tree);
+    if (c.more !== undefined) assert.equal(!!read.more, c.more);
     for (const want of c.has || []) assert.ok(hasNode(nodes, want), `${JSON.stringify(want)} in ${JSON.stringify(read.tree)}`);
     const text = JSON.stringify(read);
     for (const never of c.never || []) assert.ok(!text.includes(never), `"${never}" in ${text}`);
@@ -189,7 +190,7 @@ test("a long list is read 200 elements at a time, cut between whole items, and n
       seen.push(item.children[0].name);
     }
     if (!read.more) break;
-    read = await page.evaluate(([from, sites]) => TafsPage.readPage({ from, sites }), [read.next_ref, SITES]);
+    read = await page.evaluate(([from, fromPrint, sites]) => TafsPage.readPage({ from, fromPrint, sites }), [read.next_ref, read.next_print, SITES]);
   }
   assert.deepEqual(seen, Array.from({ length: 450 }, (_, i) => `TV ${i}`));
   await page.close();
@@ -211,8 +212,24 @@ test("a read asks up to 400 elements, a subtree up to 1,000, and stops at 64 KB"
 
 test("a next_ref from a page that changed since answers page_changed", { skip: !playwright }, async () => {
   const page = await openHTML(`<ul>${"<li>x</li>".repeat(3)}</ul>`);
-  const read = await page.evaluate(() => TafsPage.readPage({ from: "e7.3" }));
+  const read = await page.evaluate(() => TafsPage.readPage({ from: "e7.3", fromPrint: "00000000" }));
   assert.equal(read.error, "page_changed");
+  await page.close();
+});
+
+test("from: an item added above the cut makes the same path name another node, so page_changed", { skip: !playwright }, async () => {
+  const c = V.stale_from;
+  const page = await openHTML(c.html);
+  const first = await page.evaluate((max) => TafsPage.readPage({ max }), c.max_elements);
+  assert.equal(first.more, true);
+  assert.match(first.next_print, /^[0-9a-f]{8}$/);
+  const same = await page.evaluate(([from, fromPrint]) => TafsPage.readPage({ from, fromPrint }), [first.next_ref, first.next_print]);
+  assert.equal(same.error, undefined, "unchanged, it goes on");
+  await page.evaluate((html) => document.querySelector("ul").insertAdjacentHTML("afterbegin", html), c.insert_first);
+  const changed = await page.evaluate(([from, fromPrint]) => TafsPage.readPage({ from, fromPrint }), [first.next_ref, first.next_print]);
+  assert.equal(changed.error, c.reason);
+  const none = await page.evaluate((from) => TafsPage.readPage({ from }), first.next_ref);
+  assert.equal(none.error, "page_changed", "from without its print");
   await page.close();
 });
 

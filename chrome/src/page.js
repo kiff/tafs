@@ -1326,6 +1326,18 @@
       role === "option" || role === "menuitem" || role === "menuitemradio" || role === "menuitemcheckbox" || el.localName === "select";
   }
 
+  /** A node's print, for `from` (docs/chrome.md): FNV-1a, 32 bits, over the UTF-8 of, for it and each node under it in
+   * document order, its role, a line feed, its name and a line feed. */
+  function nodePrint(n) {
+    const text = flatten([n]).map((x) => x.role + "\n" + x.name + "\n").join("");
+    let h = 0x811c9dc5;
+    for (const b of new TextEncoder().encode(text)) {
+      h ^= b;
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h.toString(16).padStart(8, "0");
+  }
+
   /** Containers a read may give in part, cut between their items; any other node comes whole or not at all. */
   const CUTTABLE = new Set(["list", "table", "main", "region", "navigation", "form", "search", "group", "radiogroup", "menu",
     "menubar", "listbox", "tablist", "complementary", "banner", "contentinfo", "dialog", "alertdialog"]);
@@ -1348,7 +1360,7 @@
       if (!start) return { error: "page_changed" };
       budget = Math.min(asked || TREE_SUBTREE_MAX, TREE_SUBTREE_MAX);
     }
-    const from = opts.from === undefined ? null : String(opts.from);
+    const from = opts.from === undefined ? null : String(opts.from); // with opts.fromPrint, the read's next_print
     const elements = new Map();
 
     const build = (el, path, depth) => {
@@ -1391,7 +1403,9 @@
           const view = viewOf(k, role, sites);
           if (view.act) node.act = view.act;
         }
-        if (k.localName === "select") {
+        if (k.localName === "select" && formOf(k) && refusedForm(formOf(k))) {
+          // In a sign-in, address, cart or checkout form, no options: they can be the person's own (saved addresses).
+        } else if (k.localName === "select") {
           // Its options by name, never which one is chosen.
           const all = Array.from(k.children);
           const kids = all.filter((o) => o.localName === "option").slice(0, MAX_OPTIONS)
@@ -1416,12 +1430,17 @@
     const number = (nodes) => nodes.forEach((n) => (order.set(n.ref, order.size), n.children && number(n.children)));
     number(all);
     if (from !== null && !order.has(from)) return { error: "page_changed" };
+    if (from !== null) {
+      // The node now at `from` must be the one the read named: the same path can name another node once the page changed.
+      const at = flatten(all).find((n) => n.ref === from);
+      if (typeof opts.fromPrint !== "string" || nodePrint(at) !== opts.fromPrint) return { error: "page_changed" };
+    }
     const fromAt = from === null ? -1 : order.get(from);
     const last = (n) => (n.children && n.children.length ? last(n.children[n.children.length - 1]) : order.get(n.ref));
     const count = (n) => 1 + (n.children ? n.children.reduce((sum, c) => sum + count(c), 0) : 0);
     const enc = new TextEncoder();
     const sizeOf = (n) => enc.encode(JSON.stringify(n)).length + 1;
-    const state = { used: 0, bytes: 0, next: null };
+    const state = { used: 0, bytes: 0, next: null, given: 0 }; // given: nodes given whole
     const take = (nodes) => {
       const out = [];
       for (const n of nodes) {
@@ -1439,22 +1458,24 @@
           out.push(n);
           state.used += c;
           state.bytes += b;
+          state.given += 1;
           continue;
         }
-        if (CUTTABLE.has(n.role) && n.children && n.children.length && !(state.used && state.used + 1 >= budget)) {
+        if (CUTTABLE.has(n.role) && n.children && n.children.length && (!state.given || state.used + 1 < budget)) {
           const head = { ...n, children: [] };
           state.used += 1;
           state.bytes += sizeOf(head);
           head.children = take(n.children);
           if (head.children.length) out.push(head);
-          else state.next = n.ref;
+          else if (state.next === null) state.next = n.ref;
           continue;
         }
-        if (!state.used) {
-          // One item bigger than a whole read still comes whole: the read is never empty.
+        if (!state.given) {
+          // One item bigger than a whole read still comes whole: the read is never empty, and the next one moves on.
           out.push(n);
           state.used += c;
           state.bytes += b;
+          state.given += 1;
           continue;
         }
         state.next = n.ref;
@@ -1473,6 +1494,7 @@
     if (state.next !== null) {
       page.more = true;
       page.next_ref = state.next;
+      page.next_print = nodePrint(flatten(all).find((n) => n.ref === state.next));
     }
     return page;
   }
@@ -1518,8 +1540,15 @@
    */
   function viewAct(ref, readId, opts = {}) {
     if (!treeCurrent || readId !== treeCurrent.read_id || treeCurrent.href !== location.href) return { error: "page_changed" };
-    const el = treeRefs.get(ref);
-    if (!el || !el.isConnected || elementAt(ref) !== el || treePrints.get(ref) !== printOf(el)) return { error: "page_changed" };
+    let el = treeRefs.get(ref);
+    if (!el) {
+      // A target the read left out (a field with nothing to give): refused for its own reason, never run.
+      const at = elementAt(ref);
+      if (!at || !targetLike(at, roleOf(at))) return { error: "page_changed" };
+      const why = viewOf(at, roleOf(at), Array.isArray(opts.sites) ? opts.sites : []);
+      return { error: why.why || "not_a_view" };
+    }
+    if (!el.isConnected || elementAt(ref) !== el || treePrints.get(ref) !== printOf(el)) return { error: "page_changed" };
     const role = roleOf(el);
     const view = viewOf(el, role, Array.isArray(opts.sites) ? opts.sites : []);
     if (view.why) return { error: view.why };

@@ -314,7 +314,8 @@ step = {id: "op_…", nonce, exp: <unix ms, at most 30 s ahead>, chrome_id, run,
         op: "open" | "read" | "act" | "hand" | "close" | "read_page" | "find" | "view",
         url?,                          // open: a start URL or a link from the current read, already checked by planque
         offset?,                       // read: a later window of the page's text (a whole number, 0 or more; default 0)
-        ref?, from?, max_elements?,    // read_page (0.2.27): one subtree, or on from a read's next_ref; never both
+        ref?, from?, from_print?, max_elements?,   // read_page (0.2.27): one subtree, or on from a read's next_ref and
+                                                   // next_print; never both
         query?,                        // find (0.2.27): a role word and the page's own words, at most 200 characters
         view?: {ref, kind: "link" | "select" | "check" | "page", choose?},   // view (0.2.27): "The structured read" below
         read_id?,                      // act, hand: the read it was planned from; view: the latest structured read
@@ -820,8 +821,9 @@ take a read's `next_ref` and `next_print` and go on from there; a step carries `
   per-tab counter, so `read_page {from: next_ref}` after a reload (the hosted browser keeps no tab between calls) goes on
   from the same node. A page that changed since answers `page_changed`, never another node under the same ref: a ref
   that no longer exists does, and so does `from` whose node isn't the one the read named. **`next_print`** is that
-  node's print, FNV-1a (32 bits, as 8 lower-case hex digits) over the UTF-8 of its role, a line feed, and its name as
-  given; `from_print` must equal the print of the node now at `from`. So a list that gained or lost an item above the
+  node's print, FNV-1a (32 bits, as 8 lower-case hex digits) over the UTF-8 of, for it and each node under it in
+  document order, its role, a line feed, its name as given and a line feed (a list item has no name of its own, so its
+  content is what tells it apart); `from_print` must equal the print of the node now at `from`. So a list that gained or lost an item above the
   cut (a sponsored tile, a re-sort) answers `page_changed` instead of skipping items or giving some twice.
 - **Limited by elements, and by bytes:** the default read starts at the main content (`<main>` or `role="main"`, else the
   body) and gives at most **200** elements (a caller may ask up to 400); `read_page {ref}` reads one subtree, up to 1,000.

@@ -2920,3 +2920,15 @@ test("the runner's payment hosts and cart words are the vector's", () => {
   assert.deepEqual(PAYMENT_HOSTS, v.payment_hosts);
   assert.deepEqual(CART_PATHS, v.cart_paths);
 });
+
+test("read_page takes from only with its print, and ref or from, never both", async () => {
+  const c = fakeChrome();
+  const r = runner(c);
+  await r.handle(step());
+  const bad = async (extra) => (await r.handle(step({ id: "rp" + Math.random(), op: "read_page", ...extra }))).error;
+  assert.equal((await bad({ from: "e0.3" })).code, "bad_step", "from without its print");
+  assert.equal((await bad({ from_print: "0123abcd" })).code, "bad_step", "a print without from");
+  assert.equal((await bad({ from: "e0.3", from_print: "XYZ" })).code, "bad_step", "not a print");
+  assert.equal((await bad({ ref: "e0", from: "e0.3", from_print: "0123abcd" })).code, "bad_step", "both");
+  assert.equal(await bad({ from: "e0.3", from_print: "0123abcd" }), undefined);
+});

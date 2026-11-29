@@ -1018,7 +1018,11 @@ export class Runner {
         const bad = (["ref", "from"].find((k) => step[k] !== undefined && !(typeof step[k] === "string" && TREE_REF.test(step[k])))) ||
           (step.max_elements !== undefined && !(Number.isSafeInteger(step.max_elements) && step.max_elements > 0) ? "max_elements" : null);
         if (bad || (step.ref !== undefined && step.from !== undefined)) return { error: { code: "bad_step", detail: bad || "ref or from" } };
-        return this.readTree(run, { ref: step.ref, from: step.from, max: step.max_elements });
+        // `from` goes with the print of the node the read named (its next_print), never alone.
+        if ((step.from !== undefined) !== (typeof step.from_print === "string" && /^[0-9a-f]{8}$/.test(step.from_print))) {
+          return { error: { code: "bad_step", detail: "from_print" } };
+        }
+        return this.readTree(run, { ref: step.ref, from: step.from, fromPrint: step.from_print, max: step.max_elements });
       }
       case "find":
         if (typeof step.query !== "string" || !step.query.trim() || step.query.length > 200) return { error: { code: "bad_step", detail: "query" } };
@@ -1573,7 +1577,7 @@ export class Runner {
     const opts = { sites: run.sites, withoutEditable: !!run.handedOver };
     const page = o.find !== undefined
       ? await this.inTab(run.tab, (q, p) => globalThis.TafsPage.find(q, p), [o.find, opts])
-      : await this.inTab(run.tab, (p) => globalThis.TafsPage.readPage(p), [{ ...opts, ref: o.ref, from: o.from, max: o.max }]);
+      : await this.inTab(run.tab, (p) => globalThis.TafsPage.readPage(p), [{ ...opts, ref: o.ref, from: o.from, fromPrint: o.fromPrint, max: o.max }]);
     if (!page) return { error: { code: "page_unresponsive" } };
     if (page.error) return { error: { code: page.error } };
     run.treeRead = page.read_id;
