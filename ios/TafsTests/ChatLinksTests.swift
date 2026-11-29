@@ -33,6 +33,22 @@ final class ChatLinksTests: XCTestCase {
         XCTAssertNil(ChatLinks.refusal(try url("https://www.otto.de/suche/55%20zoll%20fernseher/")))
     }
 
+    /// A host holding a code point a browser drops is refused, written or escaped, whatever site it spells: a combining
+    /// grapheme joiner, a variation selector, a Hangul filler.
+    func testAHostWithAHiddenCodePointIsRefused() throws {
+        for scalar in ["\u{034F}", "\u{FE0F}", "\u{3164}", "\u{180B}", "\u{FFA0}"] {
+            let escaped = scalar.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? scalar
+            for host in ["sh\(escaped)op.example", "sh\(scalar)op.example"] {
+                guard let u = URL(string: "https://\(host)/a") else { continue }
+                XCTAssertTrue(ChatLinks.hidesCodePoints(u), host)
+                XCTAssertEqual(ChatLinks.refusal(u), .notSecure, host)
+                XCTAssertEqual(PageLinks.ask(u, pageTurn: false, live: false, taf: true), .blocked, host)
+            }
+        }
+        XCTAssertFalse(ChatLinks.hidesCodePoints(try url("https://www.otto.de/suche/55%20zoll%20fernseher/")))
+        XCTAssertFalse(ChatLinks.hidesCodePoints(try url("https://xn--bcher-kva.de/")))
+    }
+
     /// A user or password in the address is refused outright, and the question names the host it would really reach.
     func testAUserInTheAddressIsRefusedAndTheRealHostNamed() throws {
         let u = try url("https://otto.de@evil.example/login")

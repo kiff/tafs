@@ -25,7 +25,8 @@ enum ChatLinks {
 
     /// Why a link doesn't open, or nil when it does.
     enum Refusal: Equatable {
-        /// Not a clean `https` address, or one with a user or password in it.
+        /// Not a clean `https` address, one with a user or password in it, or one whose host holds a code point a browser
+        /// drops (`hidesCodePoints`).
         case notSecure
         /// tafs' own scheme or one of its domains.
         case own
@@ -33,8 +34,20 @@ enum ChatLinks {
 
     static func refusal(_ url: URL) -> Refusal? {
         if isOwn(url) { return .own }
-        guard PageLinks.opens(url), url.user == nil, url.password == nil else { return .notSecure }
+        guard PageLinks.opens(url), url.user == nil, url.password == nil, !hidesCodePoints(url) else { return .notSecure }
         return nil
+    }
+
+    /// Whether the host holds a default-ignorable code point, as written or decoded: one a browser's host parsing drops (a
+    /// combining grapheme joiner, a variation selector, a Hangul filler, and the format ones `PageLinks.opens` already
+    /// refuses). A real site never needs one, so the address may read as one site and open another.
+    static func hidesCodePoints(_ url: URL) -> Bool {
+        guard var host = url.host else { return false }
+        while true {
+            if host.unicodeScalars.contains(where: { $0.properties.isDefaultIgnorableCodePoint }) { return true }
+            guard let decoded = host.removingPercentEncoding, decoded != host else { return false }
+            host = decoded
+        }
     }
 
     static func opens(_ url: URL) -> Bool { refusal(url) == nil }
