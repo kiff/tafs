@@ -206,6 +206,8 @@ export const ro: Words = {
   setup_connection_unused: (taf) => `Nicio versiune a ${taf} nu folosește această conexiune.`,
   setup_connection_unused_confirm_title: (app) => `Deconectezi ${app}?`,
   setup_connection_unused_confirm_body: (taf) => `Nicio versiune a ${taf} nu o folosește. O puteți reconecta mai târziu.`,
+  setup_connection_removal_live: (taf, n) => (n !== undefined ? `Versiunea ${n} a ${taf}, cea instalată, o folosește: ${taf} nu mai funcționează până nu o reconectați.` : `${taf} o folosește: nu mai funcționează până nu o reconectați.`),
+  setup_connection_removal_waiting: (taf) => `Un Card pentru ${taf} care așteaptă aprobarea dvs. o folosește: fără ea, acel Card nu poate fi aprobat.`,
   setup_connection_in_use: "Acum e folosită, așa că nu a fost deconectată. Deschideți din nou configurarea taf-ului.",
   setup_connections_unproved: "Conectați acest dispozitiv pentru a citi aplicațiile lui conectate",
   each_item_calls: (n: number, form: Intl.LDMLPluralRule, window: string, item: string) => `${n} ${form === "one" ? "apel" : form === "few" ? "apeluri" : "de apeluri"} ${window} pentru fiecare: ${item}`,

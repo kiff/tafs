@@ -206,6 +206,8 @@ export const vi: Words = {
   setup_connection_unused: (taf) => `Không phiên bản nào của ${taf} dùng kết nối này.`,
   setup_connection_unused_confirm_title: (app) => `Ngắt kết nối ${app}?`,
   setup_connection_unused_confirm_body: (taf) => `Không phiên bản nào của ${taf} dùng nó. Bạn có thể kết nối lại sau.`,
+  setup_connection_removal_live: (taf, n) => (n !== undefined ? `Phiên bản ${n} của ${taf}, bản đang cài, dùng nó: ${taf} sẽ ngừng hoạt động cho đến khi bạn kết nối lại.` : `${taf} dùng nó: ${taf} sẽ ngừng hoạt động cho đến khi bạn kết nối lại.`),
+  setup_connection_removal_waiting: (taf) => `Một Card của ${taf} đang chờ bạn phê duyệt dùng nó: không có nó, Card đó không thể được phê duyệt.`,
   setup_connection_in_use: "Kết nối này đang được dùng nên chưa bị ngắt. Hãy mở lại phần thiết lập của taf.",
   setup_connections_unproved: "Kết nối thiết bị này để đọc các ứng dụng đã kết nối của nó",
   each_item_calls: (n: number, _form: Intl.LDMLPluralRule, window: string, item: string) => `${n} lượt gọi ${window} cho mỗi: ${item}`,

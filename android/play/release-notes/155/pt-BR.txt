@@ -1,0 +1,3 @@
+• Se a instalação de uma versão de um taf não terminar, o motivo agora aparece logo abaixo de Concluir, e Cancelar diz o que foi mantido.
+• Quando a verificação de uma versão precisa ler de uma nova conexão, Versões avisa antes de você instalar.
+• Uma conexão que você removeu não aparece mais como Conectado, e uma chamada retida em Precisa de você mostra o motivo linha por linha.

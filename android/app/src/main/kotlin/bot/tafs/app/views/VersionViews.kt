@@ -312,6 +312,8 @@ fun TrialScreen(tafId: String, state: AppState, actions: VersionActions, tafActi
       text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Text(Words.Version.installBody(trial.n.toString()))
+          // What its check will read once installed, when that moves onto a new connection: tafs cloud's words, before the confirmation.
+          state.movedCheck(tafId, trial.n)?.let { Text(it.words, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("trial-check-moved")) }
           if (!ready) ApprovalsUnavailable(readiness)
         }
       },
@@ -396,6 +398,8 @@ fun VersionCardSheet(
         if (shown?.cards != null) {
           DraftCardsView(shown)
           Text(VersionWords.cardNote(shown.retires?.isNotEmpty() == true), style = scaled(12, color = Theme.soft))
+          // What its check will read once installed, when that moves onto a new connection: tafs cloud's words, before the confirmation.
+          state.movedCheck(tafId, version.n)?.let { Text(it.words, style = scaled(13, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag("check-moved")) }
         } else if (loaded) {
           Text(state.versionErrors[tafId] ?: Words.Version.cardUnreadable, style = scaled(13, color = Theme.no))
         } else {

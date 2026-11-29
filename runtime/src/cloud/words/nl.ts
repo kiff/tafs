@@ -212,6 +212,8 @@ export const nl: Words = {
   setup_connection_unused: (taf) => `Geen versie van ${taf} gebruikt deze koppeling.`,
   setup_connection_unused_confirm_title: (app) => `${app} ontkoppelen?`,
   setup_connection_unused_confirm_body: (taf) => `Geen versie van ${taf} gebruikt hem. Je kunt hem later opnieuw koppelen.`,
+  setup_connection_removal_live: (taf, n) => (n !== undefined ? `Versie ${n} van ${taf}, de geïnstalleerde, gebruikt hem: ${taf} werkt niet meer tot je hem opnieuw koppelt.` : `${taf} gebruikt hem: ${taf} werkt niet meer tot je hem opnieuw koppelt.`),
+  setup_connection_removal_waiting: (taf) => `Een Card voor ${taf} die op je goedkeuring wacht, gebruikt hem: zonder hem kan die Card niet worden goedgekeurd.`,
   setup_connection_in_use: "Hij wordt nu gebruikt, dus hij is niet ontkoppeld. Open de setup van de taf opnieuw.",
   setup_connections_unproved: "Koppel dit apparaat om de gekoppelde apps te lezen",
   each_item_calls: (n, form, window, item) => `${n} ${form === "one" ? "aanroep" : "aanroepen"} ${window} per ${item}`,

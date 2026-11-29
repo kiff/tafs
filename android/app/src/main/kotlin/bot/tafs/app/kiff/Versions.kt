@@ -5,6 +5,9 @@ import bot.tafs.app.model.InstantAsString
 import java.time.Instant
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 // A taf's versions, kept like app builds (kiff/tafs#107), and the Card draft a version can bring: as tafs cloud and
 // KIFF send them. What the app doesn't use is left out, and what it doesn't know yet is ignored.
@@ -61,7 +64,34 @@ data class StoppedRun(val run: String, val session: String)
  * cloud's words saying so. Both are left out when nothing waiting was stopped.
  */
 @Serializable
-data class SwitchResponse(val switching: Switching, val stopped: List<StoppedRun> = emptyList(), val words: String? = null)
+data class SwitchResponse(
+  val switching: Switching,
+  val stopped: List<StoppedRun> = emptyList(),
+  val words: String? = null,
+  /** Where the version's check would move as it goes live, as tafs cloud sends it; any other shape reads as none. */
+  @SerialName("check_moved") val checkMovedSent: JsonElement? = null,
+) {
+  /** The read the version's check moves to (its tool on its connection's grant) and tafs cloud's words for it, or null. */
+  val checkMoved: CheckMoved? get() = CheckMoved.of(checkMovedSent)
+}
+
+/**
+ * A version's check moving onto a new connection as it goes live (its old read's connection is gone, and its Card names the
+ * same read on another): shown in the confirmation the owner signs, and carried back with the install, which tafs cloud
+ * compares before it moves anything. The app decides none of it.
+ */
+data class CheckMoved(val tool: String, val grant: String, val words: String) {
+  companion object {
+    /** tafs cloud's `check_moved`: `{tool, grant, words}`, each a non-blank string, or none. */
+    fun of(sent: JsonElement?): CheckMoved? = (sent as? JsonObject)?.let { o ->
+      fun part(key: String) = (o[key] as? JsonPrimitive)?.takeIf { it.isString }?.content?.takeIf { it.isNotBlank() }
+      val tool = part("tool")
+      val grant = part("grant")
+      val words = part("words")
+      if (tool != null && grant != null && words != null) CheckMoved(tool, grant, words) else null
+    }
+  }
+}
 
 @Serializable
 data class CancelledResponse(
@@ -100,7 +130,10 @@ data class OpenTrial(
 internal data class TrialResponse(val trial: OpenTrial? = null)
 
 @Serializable
-internal data class TrialDraftResponse(val draft: String)
+data class TrialDraftResponse(val draft: String, @SerialName("check_moved") val checkMovedSent: JsonElement? = null) {
+  /** Where the version's check moves as the trial's Install makes it live: shown before the confirmation, carried back with it. */
+  val checkMoved: CheckMoved? get() = CheckMoved.of(checkMovedSent)
+}
 
 @Serializable
 internal data class TrialInstalled(val ended: TrialSummary)

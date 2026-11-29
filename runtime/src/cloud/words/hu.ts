@@ -206,6 +206,8 @@ export const hu: Words = {
   setup_connection_unused: (taf) => `A(z) ${taf} egyik verziója sem használja ezt a kapcsolatot.`,
   setup_connection_unused_confirm_title: (app) => `Leválasztod a(z) ${app} kapcsolatot?`,
   setup_connection_unused_confirm_body: (taf) => `A(z) ${taf} egyik verziója sem használja. Később újra csatlakoztathatod.`,
+  setup_connection_removal_live: (taf, n) => (n !== undefined ? `A(z) ${taf} telepített, ${n}. verziója használja: a(z) ${taf} nem működik, amíg újra nem csatlakoztatod.` : `A(z) ${taf} használja: nem működik, amíg újra nem csatlakoztatod.`),
+  setup_connection_removal_waiting: (taf) => `A(z) ${taf} egyik, jóváhagyásodra váró Cardja használja: nélküle az a Card nem hagyható jóvá.`,
   setup_connection_in_use: "Most használatban van, ezért nem választottuk le. Nyisd meg újra a taf beállításait.",
   setup_connections_unproved: "Csatlakoztasd ezt az eszközt a csatlakoztatott alkalmazásainak beolvasásához",
   each_item_calls: (n: number, _form: Intl.LDMLPluralRule, window: string, item: string) => `${n} hívás ${window} mindegyikre: ${item}`,

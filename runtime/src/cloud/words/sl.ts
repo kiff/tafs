@@ -206,6 +206,8 @@ export const sl: Words = {
   setup_connection_unused: (taf) => `Nobena različica ${taf} ne uporablja te povezave.`,
   setup_connection_unused_confirm_title: (app) => `Prekinem povezavo z ${app}?`,
   setup_connection_unused_confirm_body: (taf) => `Nobena različica ${taf} je ne uporablja. Pozneje jo lahko znova povežete.`,
+  setup_connection_removal_live: (taf, n) => (n !== undefined ? `Različica ${n} ${taf}, nameščena, jo uporablja: ${taf} ne bo deloval, dokler je znova ne povežete.` : `${taf} jo uporablja: ne bo deloval, dokler je znova ne povežete.`),
+  setup_connection_removal_waiting: (taf) => `Card za ${taf}, ki čaka na vašo odobritev, jo uporablja: brez nje ga ni mogoče odobriti.`,
   setup_connection_in_use: "Zdaj je v uporabi, zato povezava ni bila prekinjena. Znova odprite nastavitve tafa.",
   setup_connections_unproved: "Povežite to napravo, da preberete njene povezane aplikacije",
   each_item_calls: (n: number, _form: Intl.LDMLPluralRule, window: string, item: string) => `${n}× ${window} za vsak: ${item}`,

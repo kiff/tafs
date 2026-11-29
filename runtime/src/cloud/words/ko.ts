@@ -210,6 +210,8 @@ export const ko: Words = {
   setup_connection_unused: (taf) => `${taf}의 어떤 버전도 이 연결을 사용하지 않습니다.`,
   setup_connection_unused_confirm_title: (app) => `${app} 연결을 해제할까요?`,
   setup_connection_unused_confirm_body: (taf) => `${taf}의 어떤 버전도 사용하지 않습니다. 나중에 다시 연결할 수 있습니다.`,
+  setup_connection_removal_live: (taf, n) => (n !== undefined ? `설치된 ${taf}의 버전 ${n}이(가) 사용합니다. 다시 연결할 때까지 ${taf}이(가) 작동하지 않습니다.` : `${taf}이(가) 사용합니다. 다시 연결할 때까지 작동하지 않습니다.`),
+  setup_connection_removal_waiting: (taf) => `승인을 기다리는 ${taf}의 Card가 사용합니다. 이 연결이 없으면 그 Card를 승인할 수 없습니다.`,
   setup_connection_in_use: "지금 사용 중이라 연결을 해제하지 않았습니다. taf 설정을 다시 열어 주세요.",
   setup_connections_unproved: "연결된 앱을 읽으려면 이 기기를 연결하세요",
   each_item_calls: (n: number, _form: Intl.LDMLPluralRule, window: string, item: string) => `${item}마다 ${window} 호출 ${n}회`,

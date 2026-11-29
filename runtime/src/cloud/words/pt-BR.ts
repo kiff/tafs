@@ -164,6 +164,8 @@ export const ptBR: Words = {
   setup_connection_unused: (taf) => `Nenhuma versão de ${taf} usa esta conexão.`,
   setup_connection_unused_confirm_title: (app) => `Desconectar ${app}?`,
   setup_connection_unused_confirm_body: (taf) => `Nenhuma versão de ${taf} a usa. Você pode conectá-la de novo depois.`,
+  setup_connection_removal_live: (taf, n) => (n !== undefined ? `A versão ${n} de ${taf}, a instalada, usa essa conexão: ${taf} para de funcionar até você conectá-la de novo.` : `${taf} usa essa conexão: para de funcionar até você conectá-la de novo.`),
+  setup_connection_removal_waiting: (taf) => `Um Card de ${taf} aguardando sua aprovação usa essa conexão: sem ela, esse Card não pode ser aprovado.`,
   setup_connection_in_use: "Ela está em uso agora, então não foi desconectada. Abra de novo a configuração do taf.",
   setup_connections_unproved: "Conecte este dispositivo para ler seus apps conectados",
   approval_critical_key: "Isto amplia o que o taf pode fazer, por isso precisa da sua impressão digital. Nada foi aprovado; aprove novamente com sua impressão digital.",

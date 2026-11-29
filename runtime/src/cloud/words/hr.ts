@@ -206,6 +206,8 @@ export const hr: Words = {
   setup_connection_unused: (taf) => `Nijedna verzija tafa ${taf} ne koristi ovu vezu.`,
   setup_connection_unused_confirm_title: (app) => `Odspojiti ${app}?`,
   setup_connection_unused_confirm_body: (taf) => `Nijedna verzija tafa ${taf} je ne koristi. Kasnije je možete ponovno povezati.`,
+  setup_connection_removal_live: (taf, n) => (n !== undefined ? `Verzija ${n} tafa ${taf}, ona instalirana, je koristi: ${taf} prestaje raditi dok je ponovno ne povežete.` : `${taf} je koristi: prestaje raditi dok je ponovno ne povežete.`),
+  setup_connection_removal_waiting: (taf) => `Card za ${taf} koji čeka vaše odobrenje je koristi: bez nje se taj Card ne može odobriti.`,
   setup_connection_in_use: "Sada se koristi, pa nije odspojena. Ponovno otvorite postavke tafa.",
   setup_connections_unproved: "Povežite ovaj uređaj da pročitate njegove povezane aplikacije",
   each_item_calls: (n: number, _form: Intl.LDMLPluralRule, window: string, item: string) => `${n}× ${window} za svaki: ${item}`,
