@@ -516,7 +516,7 @@
     <string name="card_within_card">în limitele Cardului</string>
     <string name="chat_answer_copy_label">Copiați acest răspuns</string>
     <string name="chat_answer_more">Mai multe acțiuni</string>
-    <string name="chat_answered_card_above">A răspuns la cardul de mai sus</string>
+    <string name="chat_answered_card_above">Ați scris în schimb</string>
     <string name="chat_answering">Răspunde</string>
     <string name="chat_attach_not_a_photo">%1$s nu a putut fi citit ca fotografie.</string>
     <string name="chat_attach_too_big">%1$s are %2$s; maximul este %3$s.</string>

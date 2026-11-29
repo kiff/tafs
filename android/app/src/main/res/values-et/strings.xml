@@ -490,7 +490,7 @@
     <string name="card_within_card">Cardi piires</string>
     <string name="chat_answer_copy_label">Kopeeri see vastus</string>
     <string name="chat_answer_more">Rohkem toiminguid</string>
-    <string name="chat_answered_card_above">Vastas ülalolevale kaardile</string>
+    <string name="chat_answered_card_above">Kirjutasid selle asemel</string>
     <string name="chat_answering">Vastab</string>
     <string name="chat_attach_not_a_photo">Faili %1$s ei õnnestunud fotona lugeda.</string>
     <string name="chat_attach_too_big">Fail %1$s on %2$s; suurim lubatud on %3$s.</string>

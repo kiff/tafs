@@ -899,7 +899,7 @@ enum Words {
             /// More actions
             static var more: String { Words.line("chat.answer.more") }
         }
-        /// Answered the card above
+        /// You wrote instead
         static var answeredCardAbove: String { Words.line("chat.answered_card_above") }
         /// Answering
         static var answering: String { Words.line("chat.answering") }

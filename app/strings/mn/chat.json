@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "Энэ хариуг хуулах",
   "chat.answer.more": "Бусад үйлдэл",
-  "chat.answered_card_above": "Дээрх картад хариулсан",
+  "chat.answered_card_above": "Та оронд нь бичсэн",
   "chat.answering": "Хариулж байна",
   "chat.attach.not_a_photo": "{name}-ийг зураг болгон уншиж чадсангүй.",
   "chat.attach.too_big": "{name} нь {size}; дээд хэмжээ нь {most}.",

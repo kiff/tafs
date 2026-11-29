@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "A válasz másolása",
   "chat.answer.more": "További műveletek",
-  "chat.answered_card_above": "Megválaszolta a fenti kártyát",
+  "chat.answered_card_above": "Helyette írtál",
   "chat.answering": "Válaszol",
   "chat.attach.not_a_photo": "{name} fotóként nem olvasható be.",
   "chat.attach.too_big": "{name} mérete {size}; a legtöbb {most}.",

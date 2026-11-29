@@ -490,7 +490,7 @@
     <string name="card_within_card">Card-ын хүрээнд</string>
     <string name="chat_answer_copy_label">Энэ хариуг хуулах</string>
     <string name="chat_answer_more">Бусад үйлдэл</string>
-    <string name="chat_answered_card_above">Дээрх картад хариулсан</string>
+    <string name="chat_answered_card_above">Та оронд нь бичсэн</string>
     <string name="chat_answering">Хариулж байна</string>
     <string name="chat_attach_not_a_photo">%1$s-ийг зураг болгон уншиж чадсангүй.</string>
     <string name="chat_attach_too_big">%1$s нь %2$s; дээд хэмжээ нь %3$s.</string>

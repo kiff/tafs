@@ -490,7 +490,7 @@
     <string name="card_within_card">Card-ի շրջանակներում</string>
     <string name="chat_answer_copy_label">Պատճենեք այս պատասխանը</string>
     <string name="chat_answer_more">Ավելի շատ գործողություններ</string>
-    <string name="chat_answered_card_above">Պատասխանեց վերևի քարտին</string>
+    <string name="chat_answered_card_above">Դրա փոխարեն գրեցիք</string>
     <string name="chat_answering">Պատասխանում է</string>
     <string name="chat_attach_not_a_photo">%1$s-ը չկարողացավ կարդացվել որպես լուսանկար։</string>
     <string name="chat_attach_too_big">%1$s-ը %2$s է․ առավելագույնը %3$s է։</string>

@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "העתקת התשובה הזו",
   "chat.answer.more": "פעולות נוספות",
-  "chat.answered_card_above": "ענה על הכרטיס שלמעלה",
+  "chat.answered_card_above": "נכתבה הודעה במקום זאת",
   "chat.answering": "משיב",
   "chat.attach.not_a_photo": "לא ניתן היה לקרוא את {name} כתמונה.",
   "chat.attach.too_big": "{name} הוא {size}; המקסימום הוא {most}.",

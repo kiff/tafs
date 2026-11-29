@@ -490,7 +490,7 @@
     <string name="card_within_card">brenda Card-it</string>
     <string name="chat_answer_copy_label">Kopjoni këtë përgjigje</string>
     <string name="chat_answer_more">Më shumë veprime</string>
-    <string name="chat_answered_card_above">U përgjigj kartës më sipër</string>
+    <string name="chat_answered_card_above">Shkruat në vend të kësaj</string>
     <string name="chat_answering">Po përgjigjet</string>
     <string name="chat_attach_not_a_photo">%1$s nuk u lexua dot si foto.</string>
     <string name="chat_attach_too_big">%1$s është %2$s; maksimumi është %3$s.</string>

@@ -516,7 +516,7 @@
     <string name="card_within_card">בתוך ה-Card</string>
     <string name="chat_answer_copy_label">העתקת התשובה הזו</string>
     <string name="chat_answer_more">פעולות נוספות</string>
-    <string name="chat_answered_card_above">ענה על הכרטיס שלמעלה</string>
+    <string name="chat_answered_card_above">נכתבה הודעה במקום זאת</string>
     <string name="chat_answering">משיב</string>
     <string name="chat_attach_not_a_photo">לא ניתן היה לקרוא את %1$s כתמונה.</string>
     <string name="chat_attach_too_big">%1$s הוא %2$s; המקסימום הוא %3$s.</string>

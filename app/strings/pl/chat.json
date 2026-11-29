@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "Kopiuj tę odpowiedź",
   "chat.answer.more": "Więcej akcji",
-  "chat.answered_card_above": "Odpowiedziano na kartę powyżej",
+  "chat.answered_card_above": "Wiadomość zamiast odpowiedzi",
   "chat.answering": "Odpowiada",
   "chat.attach.not_a_photo": "Nie udało się odczytać pliku {name} jako zdjęcia.",
   "chat.attach.too_big": "{name} ma {size}; maksimum to {most}.",

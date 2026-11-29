@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "拷貝此回覆",
   "chat.answer.more": "更多操作",
-  "chat.answered_card_above": "已回覆上方的卡片",
+  "chat.answered_card_above": "您改為輸入了訊息",
   "chat.answering": "回覆中",
   "chat.attach.not_a_photo": "無法將 {name} 讀取為照片。",
   "chat.attach.too_big": "{name} 大小為 {size}；上限為 {most}。",

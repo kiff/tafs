@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "Copy this answer",
   "chat.answer.more": "More actions",
-  "chat.answered_card_above": "Answered the card above",
+  "chat.answered_card_above": "You wrote instead",
   "chat.answering": "Answering",
   "chat.attach.not_a_photo": "{name} couldn't be read as a photo.",
   "chat.attach.too_big": "{name} is {size}; the most is {most}.",

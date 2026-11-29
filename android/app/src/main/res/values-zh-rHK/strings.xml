@@ -464,7 +464,7 @@
     <string name="card_within_card">在 Card 範圍內</string>
     <string name="chat_answer_copy_label">拷貝此回覆</string>
     <string name="chat_answer_more">更多操作</string>
-    <string name="chat_answered_card_above">已回覆上方的卡片</string>
+    <string name="chat_answered_card_above">您改為輸入了訊息</string>
     <string name="chat_answering">回覆中</string>
     <string name="chat_attach_not_a_photo">無法將 %1$s 讀取為照片。</string>
     <string name="chat_attach_too_big">%1$s 大小為 %2$s；上限為 %3$s。</string>

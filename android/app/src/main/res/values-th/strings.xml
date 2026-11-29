@@ -464,7 +464,7 @@
     <string name="card_within_card">ภายใน Card</string>
     <string name="chat_answer_copy_label">คัดลอกคำตอบนี้</string>
     <string name="chat_answer_more">การดำเนินการเพิ่มเติม</string>
-    <string name="chat_answered_card_above">ตอบการ์ดด้านบนแล้ว</string>
+    <string name="chat_answered_card_above">คุณเขียนข้อความแทน</string>
     <string name="chat_answering">กำลังตอบ</string>
     <string name="chat_attach_not_a_photo">อ่าน %1$s เป็นรูปภาพไม่ได้</string>
     <string name="chat_attach_too_big">%1$s ขนาด %2$s ใหญ่สุดคือ %3$s</string>

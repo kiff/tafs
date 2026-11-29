@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "이 답변 복사",
   "chat.answer.more": "작업 더 보기",
-  "chat.answered_card_above": "위 카드에 답변함",
+  "chat.answered_card_above": "대신 메시지를 씀",
   "chat.answering": "답변하는 중",
   "chat.attach.not_a_photo": "{name}을(를) 사진으로 읽지 못했습니다.",
   "chat.attach.too_big": "{name}의 크기는 {size}입니다. 최대 {most}까지 가능합니다.",

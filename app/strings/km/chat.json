@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "ចម្លងចម្លើយនេះ",
   "chat.answer.more": "សកម្មភាពបន្ថែម",
-  "chat.answered_card_above": "បានឆ្លើយកាតខាងលើ",
+  "chat.answered_card_above": "អ្នកបានសរសេរជំនួសវិញ",
   "chat.answering": "កំពុងឆ្លើយ",
   "chat.attach.not_a_photo": "មិនអាចអាន {name} ជារូបថតបានទេ។",
   "chat.attach.too_big": "{name} មានទំហំ {size}; ទំហំអតិបរមាគឺ {most}។",

@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "Copia aquesta resposta",
   "chat.answer.more": "Més accions",
-  "chat.answered_card_above": "Ha respost la targeta de dalt",
+  "chat.answered_card_above": "Has escrit en lloc d'això",
   "chat.answering": "Responent",
   "chat.attach.not_a_photo": "No s'ha pogut llegir {name} com a foto.",
   "chat.attach.too_big": "{name} fa {size}; el màxim és {most}.",

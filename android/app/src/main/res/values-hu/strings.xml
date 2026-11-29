@@ -490,7 +490,7 @@
     <string name="card_within_card">a Cardon belül</string>
     <string name="chat_answer_copy_label">A válasz másolása</string>
     <string name="chat_answer_more">További műveletek</string>
-    <string name="chat_answered_card_above">Megválaszolta a fenti kártyát</string>
+    <string name="chat_answered_card_above">Helyette írtál</string>
     <string name="chat_answering">Válaszol</string>
     <string name="chat_attach_not_a_photo">%1$s fotóként nem olvasható be.</string>
     <string name="chat_attach_too_big">%1$s mérete %2$s; a legtöbb %3$s.</string>

@@ -1,4 +1,5 @@
 {
+  "chat.answered_card_above": "Você escreveu em vez disso",
   "chat.answering": "Respondendo",
   "chat.cap.cost": "{taf} parou: esta tarefa custaria mais do que o seu limite por tarefa. Peça algo mais restrito, ou alguém que gerencia {taf} pode aumentar o limite.",
   "chat.chats_were_not_exported_could": "Os seus chats não foram exportados: este {device} não conseguiu salvar os arquivos.",

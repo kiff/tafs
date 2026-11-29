@@ -516,7 +516,7 @@
     <string name="card_within_card">unutar Carda</string>
     <string name="chat_answer_copy_label">Kopirajte ovaj odgovor</string>
     <string name="chat_answer_more">Više radnji</string>
-    <string name="chat_answered_card_above">Odgovoreno na okvir iznad</string>
+    <string name="chat_answered_card_above">Umesto toga ste napisali</string>
     <string name="chat_answering">Odgovaranje</string>
     <string name="chat_attach_not_a_photo">%1$s nije bilo moguće pročitati kao fotografiju.</string>
     <string name="chat_attach_too_big">%1$s je %2$s; najviše je %3$s.</string>

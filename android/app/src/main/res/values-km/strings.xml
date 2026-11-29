@@ -464,7 +464,7 @@
     <string name="card_within_card">ក្នុង Card</string>
     <string name="chat_answer_copy_label">ចម្លងចម្លើយនេះ</string>
     <string name="chat_answer_more">សកម្មភាពបន្ថែម</string>
-    <string name="chat_answered_card_above">បានឆ្លើយកាតខាងលើ</string>
+    <string name="chat_answered_card_above">អ្នកបានសរសេរជំនួសវិញ</string>
     <string name="chat_answering">កំពុងឆ្លើយ</string>
     <string name="chat_attach_not_a_photo">មិនអាចអាន %1$s ជារូបថតបានទេ។</string>
     <string name="chat_attach_too_big">%1$s មានទំហំ %2$s; ទំហំអតិបរមាគឺ %3$s។</string>

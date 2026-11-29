@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "Kopēt šo atbildi",
   "chat.answer.more": "Citas darbības",
-  "chat.answered_card_above": "Atbildēts uz kartīti augstāk",
+  "chat.answered_card_above": "Tu uzrakstīji tā vietā",
   "chat.answering": "Atbild",
   "chat.attach.not_a_photo": "{name} nevarēja nolasīt kā foto.",
   "chat.attach.too_big": "{name} izmērs ir {size}; maksimums ir {most}.",

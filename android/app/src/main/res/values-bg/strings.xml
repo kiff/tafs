@@ -490,7 +490,7 @@
     <string name="card_within_card">в рамките на Card</string>
     <string name="chat_answer_copy_label">Копиране на този отговор</string>
     <string name="chat_answer_more">Още действия</string>
-    <string name="chat_answered_card_above">Отговори на картата по-горе</string>
+    <string name="chat_answered_card_above">Вместо това написахте</string>
     <string name="chat_answering">Отговаря</string>
     <string name="chat_attach_not_a_photo">%1$s не можа да бъде прочетен като снимка.</string>
     <string name="chat_attach_too_big">%1$s е %2$s; максимумът е %3$s.</string>

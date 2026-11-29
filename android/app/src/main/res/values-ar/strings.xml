@@ -594,7 +594,7 @@
     <string name="card_within_card">ضمن الـ Card</string>
     <string name="chat_answer_copy_label">نسخ هذا الرد</string>
     <string name="chat_answer_more">إجراءات أخرى</string>
-    <string name="chat_answered_card_above">تم الرد على البطاقة أعلاه</string>
+    <string name="chat_answered_card_above">كُتبت رسالة بدلًا من ذلك</string>
     <string name="chat_answering">جارٍ الرد</string>
     <string name="chat_attach_not_a_photo">تعذّرت قراءة %1$s كصورة.</string>
     <string name="chat_attach_too_big">حجم %1$s هو %2$s؛ والحد الأقصى %3$s.</string>

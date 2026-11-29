@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "Kopeeri see vastus",
   "chat.answer.more": "Rohkem toiminguid",
-  "chat.answered_card_above": "Vastas ülalolevale kaardile",
+  "chat.answered_card_above": "Kirjutasid selle asemel",
   "chat.answering": "Vastab",
   "chat.attach.not_a_photo": "Faili {name} ei õnnestunud fotona lugeda.",
   "chat.attach.too_big": "Fail {name} on {size}; suurim lubatud on {most}.",

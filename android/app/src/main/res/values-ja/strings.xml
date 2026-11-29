@@ -464,7 +464,7 @@
     <string name="card_within_card">Cardの範囲内</string>
     <string name="chat_answer_copy_label">この回答をコピー</string>
     <string name="chat_answer_more">その他の操作</string>
-    <string name="chat_answered_card_above">上のカードに回答しました</string>
+    <string name="chat_answered_card_above">代わりにメッセージを書きました</string>
     <string name="chat_answering">回答中</string>
     <string name="chat_attach_not_a_photo">%1$sを写真として読み込めませんでした。</string>
     <string name="chat_attach_too_big">%1$sのサイズは%2$sで、上限は%3$sです。</string>

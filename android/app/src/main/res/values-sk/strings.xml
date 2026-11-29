@@ -516,7 +516,7 @@
     <string name="card_within_card">v rámci Card</string>
     <string name="chat_answer_copy_label">Kopírovať túto odpoveď</string>
     <string name="chat_answer_more">Ďalšie akcie</string>
-    <string name="chat_answered_card_above">Odpoveď na kartu vyššie</string>
+    <string name="chat_answered_card_above">Namiesto toho ste napísali</string>
     <string name="chat_answering">Odpovedá</string>
     <string name="chat_attach_not_a_photo">%1$s sa nedalo načítať ako fotka.</string>
     <string name="chat_attach_too_big">%1$s má %2$s; najviac sa dá %3$s.</string>

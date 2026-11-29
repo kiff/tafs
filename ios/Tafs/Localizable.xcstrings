@@ -117533,259 +117533,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تم الرد على البطاقة أعلاه"
+            "value": "كُتبت رسالة بدلًا من ذلك"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yuxarıdakı kartı cavablandırdı"
+            "value": "Bunun əvəzinə yazdınız"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отговори на картата по-горе"
+            "value": "Вместо това написахте"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "উপরের কার্ডের উত্তর দেওয়া হয়েছে"
+            "value": "আপনি এর বদলে লিখেছেন"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ha respost la targeta de dalt"
+            "value": "Has escrit en lloc d'això"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odpověď na kartu výše"
+            "value": "Místo toho jste napsali"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Karte oben beantwortet"
+            "value": "Du hast stattdessen geschrieben"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Answered the card above"
+            "value": "You wrote instead"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Respondido en la tarjeta de arriba"
+            "value": "Escribiste en su lugar"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vastas ülalolevale kaardile"
+            "value": "Kirjutasid selle asemel"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "A répondu à la fiche ci-dessus"
+            "value": "Vous avez écrit à la place"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "ענה על הכרטיס שלמעלה"
+            "value": "נכתבה הודעה במקום זאת"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "ऊपर के कार्ड का उत्तर दिया"
+            "value": "आपने इसके बजाय लिखा"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odgovoreno na okvir iznad"
+            "value": "Umjesto toga ste napisali"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Megválaszolta a fenti kártyát"
+            "value": "Helyette írtál"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Պատասխանեց վերևի քարտին"
+            "value": "Դրա փոխարեն գրեցիք"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Menjawab kartu di atas"
+            "value": "Anda menulis sebagai gantinya"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hai risposto alla scheda qui sopra"
+            "value": "Hai scritto invece"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "上のカードに回答しました"
+            "value": "代わりにメッセージを書きました"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ზემოთ მოცემულ ბარათს უპასუხა"
+            "value": "ამის ნაცვლად დაწერეთ"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "បានឆ្លើយកាតខាងលើ"
+            "value": "អ្នកបានសរសេរជំនួសវិញ"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "위 카드에 답변함"
+            "value": "대신 메시지를 씀"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ຕອບບັດຂ້າງເທິງແລ້ວ"
+            "value": "ທ່ານໄດ້ຂຽນແທນ"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atsakyta į kortelę aukščiau"
+            "value": "Vietoj to parašėte"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atbildēts uz kartīti augstāk"
+            "value": "Tu uzrakstīji tā vietā"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Одговорено на картичката погоре"
+            "value": "Наместо тоа напиша"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Дээрх картад хариулсан"
+            "value": "Та оронд нь бичсэн"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "माथिको कार्डमा जवाफ दिइयो"
+            "value": "तपाईंले यसको सट्टा लेख्नुभयो"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beantwoord via de kaart hierboven"
+            "value": "Je schreef in plaats daarvan"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odpowiedziano na kartę powyżej"
+            "value": "Wiadomość zamiast odpowiedzi"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Respondeu ao cartão acima"
+            "value": "Escreveu em vez disso"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Respondeu ao cartão acima"
+            "value": "Você escreveu em vez disso"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "A răspuns la cardul de mai sus"
+            "value": "Ați scris în schimb"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odpoveď na kartu vyššie"
+            "value": "Namiesto toho ste napísali"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odgovor na kartico zgoraj"
+            "value": "Namesto tega ste napisali"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "U përgjigj kartës më sipër"
+            "value": "Shkruat në vend të kësaj"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odgovoreno na okvir iznad"
+            "value": "Umesto toga ste napisali"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ตอบการ์ดด้านบนแล้ว"
+            "value": "คุณเขียนข้อความแทน"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ýokardaky kartça jogap berildi"
+            "value": "Muňa derek ýazdyňyz"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yukarıdaki karta yanıt verildi"
+            "value": "Bunun yerine yazdınız"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اوپر کے کارڈ کا جواب دیا"
+            "value": "آپ نے اس کے بجائے لکھا"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã trả lời thẻ ở trên"
+            "value": "Bạn đã viết thay vào đó"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已回覆上方的卡片"
+            "value": "您改為輸入了訊息"
           }
         }
       }
