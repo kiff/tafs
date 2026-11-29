@@ -1,5 +1,5 @@
 {
-  "about": "The structured read (docs/chrome.md, \"The structured read\"): what a read must give and must never give, for the extension (chrome/test/page.test.js) and planque's hosted browser alike. A node is exactly {ref, role, name, url?, children?, act?}. A read case lists nodes the tree has (role, a name matched as a substring, and act when given) and text that must appear nowhere in the answer. A find case gives a query and the names of the matches in order. A view-act case names a target by CSS selector and says whether it runs, with the refusal's reason; `final_url` stubs where a navigation lands. Draft for review: 0.2.27.",
+  "about": "The structured read (docs/chrome.md, \"The structured read\"): what a read must give and must never give, for the extension (chrome/test/page.test.js) and planque's hosted browser alike. A node is exactly {ref, role, name, url?, children?, act?}. A read case lists nodes the tree has (role, a name matched as a substring, and act when given) and text that must appear nowhere in the answer. A find case gives a query and the names of the matches in order. A view-act case names a target by CSS selector and says whether it runs, with the refusal's reason; `final_url` stubs where a navigation lands. A case with `fence: true` passes the page's own check and is refused by the fence (the request blocked while the act runs, or the address after it), so a reader tests it with its fence. Draft for review: 0.2.27.",
   "page_url": "https://shop.example/tv",
   "sites": [
     "shop.example"
@@ -351,7 +351,8 @@
       "target": "#t",
       "final_url": "https://other.example/deals",
       "runs": false,
-      "reason": "off_site"
+      "reason": "off_site",
+      "fence": true
     },
     {
       "about": "a sort select whose handler posts data: the POST is blocked and the act refused",
@@ -359,14 +360,16 @@
       "target": "#t",
       "choose": "Price",
       "runs": false,
-      "reason": "sent_data"
+      "reason": "sent_data",
+      "fence": true
     },
     {
       "about": "a show-more button whose handler navigates off the grant's sites",
       "html": "<button id=\"t\" type=\"button\" onclick=\"location.href='https://other.example/more'\">Show more</button>",
       "target": "#t",
       "runs": false,
-      "reason": "off_site"
+      "reason": "off_site",
+      "fence": true
     },
     {
       "about": "a menuitem outside a sort or filter menu",
@@ -374,6 +377,34 @@
       "target": "#t",
       "runs": false,
       "reason": "not_a_view"
+    },
+    {
+      "about": "a sort whose handler posts through the site's service worker: the worker's post is blocked and the act refused",
+      "html": "<label for=\"t\">Sort</label><select id=\"t\" name=\"sort\" onchange=\"navigator.serviceWorker.controller && navigator.serviceWorker.controller.postMessage({sort: this.value})\"><option>Relevance</option><option>Price</option></select>",
+      "worker": "self.onmessage = (e) => fetch('/track', {method: 'POST', body: JSON.stringify(e.data)});",
+      "target": "#t",
+      "choose": "Price",
+      "runs": false,
+      "reason": "sent_data",
+      "fence": true
+    },
+    {
+      "about": "a sort whose handler posts to a payment host: refused, never taken for a tracker",
+      "html": "<label for=\"t\">Sort</label><select id=\"t\" name=\"sort\" onchange=\"fetch('https://api.stripe.com/v1/x',{method:'POST',body:'x'}).catch(()=>{})\"><option>Relevance</option><option>Price</option></select>",
+      "target": "#t",
+      "choose": "Price",
+      "runs": false,
+      "reason": "sent_data",
+      "fence": true
+    },
+    {
+      "about": "a show-more whose handler goes to the cart: the address after it holds a cart word",
+      "html": "<button id=\"t\" type=\"button\" onclick=\"location.href='/cart?added=1'\">Show more</button>",
+      "target": "#t",
+      "final_url": "https://shop.example/cart?added=1",
+      "runs": false,
+      "reason": "refused_word",
+      "fence": true
     }
   ],
   "stale": {
@@ -466,5 +497,28 @@
       "絞り込み",
       "価格"
     ]
-  }
+  },
+  "payment_hosts": [
+    "stripe.com",
+    "stripe.network",
+    "paypal.com",
+    "adyen.com",
+    "braintreegateway.com",
+    "checkout.com",
+    "klarna.com",
+    "pay.google.com",
+    "mollie.com",
+    "squareup.com"
+  ],
+  "cart_paths": [
+    "cart",
+    "basket",
+    "checkout",
+    "warenkorb",
+    "kasse",
+    "panier",
+    "carrito",
+    "cesta",
+    "カート"
+  ]
 }
