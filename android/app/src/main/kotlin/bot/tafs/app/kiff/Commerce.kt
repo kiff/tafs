@@ -208,7 +208,10 @@ data class CommerceCheckout(
   val version: Int,
   val tenant: String,
   val hold: CommerceHold,
-  /** The Card's currency; a checkout in another one isn't served in v1 (`currency_not_card`), so it has no Approve. */
+  /**
+   * The Card's currency, required by the contract. A checkout in another one isn't served in v1 (`currency_not_card`), and
+   * one that doesn't state it fails closed: either way, no Approve.
+   */
   @SerialName("card_currency") val cardCurrency: String? = null,
   @SerialName("signed_total_minor") val signedTotalMinor: Long,
   @SerialName("max_hold_minor") val maxHoldMinor: Long,
@@ -261,7 +264,7 @@ data class CommerceCheckout(
    * drawn without it isn't the case approved).
    */
   val approvable: Boolean get() =
-    phoneApproves && wordsMatch && drawn != null && (cardCurrency == null || cardCurrency == currency) &&
+    phoneApproves && wordsMatch && drawn != null && cardCurrency == currency &&
       (approval.words["delivery"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.isNotBlank() == true &&
       (approval.words["prompt"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.isNotBlank() == true
 
