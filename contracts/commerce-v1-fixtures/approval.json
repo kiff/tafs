@@ -52,11 +52,12 @@
         "seller": "Sold by Example GmbH, 1 Example Street, 10115 Berlin, Germany · help@tv-shop-a.example",
         "bought_for": "Sold by tv-shop-a.example, bought for you by tafs",
         "card": "Card: Home",
+        "statement": "On your statement: TVSHOPA*EXAMPLE",
         "buys_now": "It buys now. If the shop doesn't take it within 15 minutes, nothing is bought.",
         "nothing_until": "Nothing is bought until you approve.",
         "prompt": "Touch to approve this payment"
       },
-      "words_sha256": "c92328e5dd13d88014c7038cc0181a3cfac603509ecfd51327c3b7bfee7a5509",
+      "words_sha256": "46795ddbc63e73dfc3ff22d024c6b1215eb739426e945e325cc25c492b027bda",
       "approve_on": [
         "phone_biometric",
         "security_key"
@@ -113,11 +114,12 @@
         "seller": "Sold by Example GmbH, 1 Example Street, 10115 Berlin, Germany · help@tv-shop-a.example",
         "bought_for": "Sold by tv-shop-a.example, bought for you by tafs",
         "card": "Card: Home",
+        "statement": "On your statement: TVSHOPA*EXAMPLE",
         "buys_now": "It buys now. If the shop doesn't take it within 15 minutes, nothing is bought.",
         "nothing_until": "Nothing is bought until you approve.",
         "prompt": "Touch to approve this payment"
       },
-      "words_sha256": "c92328e5dd13d88014c7038cc0181a3cfac603509ecfd51327c3b7bfee7a5509",
+      "words_sha256": "46795ddbc63e73dfc3ff22d024c6b1215eb739426e945e325cc25c492b027bda",
       "approve_on": [
         "phone_biometric"
       ]

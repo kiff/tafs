@@ -128,6 +128,23 @@
       "limit_minor": null
     },
     {
+      "code": "merchant",
+      "words": "The charge would go to OTHER PAYMENTS LTD, not tv-shop-a.example, so nothing was paid.",
+      "money": "none",
+      "can_retry": false,
+      "next_steps": [
+        {
+          "kind": "find_similar",
+          "label": "Find another"
+        }
+      ],
+      "was_minor": null,
+      "now_minor": null,
+      "currency": null,
+      "card_window": null,
+      "limit_minor": null
+    },
+    {
       "code": "payment_unknown",
       "words": "The payment was sent, but its outcome isn't known yet. Nothing is bought again until it settles.",
       "money": "unknown",

@@ -56,7 +56,7 @@ The approve call carries the device's signed answer for the case digest; tafs cl
   `payment`, `order_state` and `reconciliation`. An authorization never means ordered. The app draws its `words`,
   `timeline` and "bought for you by tafs" line, and derives nothing.
 - **A refusal** is acted on by `code`, never `words`: `shop_bot_check`, `total_changed`, `over_card_limit`,
-  `approval_expired`, `pay_not_described`, `out_of_stock`, `currency_not_card`, `payment_unknown`, `test_mode`. While money is `unknown`,
+  `approval_expired`, `pay_not_described`, `out_of_stock`, `currency_not_card`, `merchant`, `payment_unknown`, `test_mode`. While money is `unknown`,
   nothing is bought again.
 
 ## Rules every side keeps

@@ -339,7 +339,8 @@
         "approve_new_total",
         "find_similar"
       ],
-      "words_en": "<shop>'s total changed from <old> to <new>, so nothing was paid. Approve the new total to go on."
+      "words_en": "<shop>'s total changed from <old> to <new>, so nothing was paid. Approve the new total to go on.",
+      "maps_from": "KIFF's purchase_total_changed"
     },
     {
       "code": "over_card_limit",
@@ -394,6 +395,18 @@
       ],
       "rule": "Refused before approval; no approval is shown.",
       "words_en": "<shop> charges in <currency>, not in your Card's <card currency>, so nothing was paid."
+    },
+    {
+      "code": "merchant",
+      "means": "The business that would be charged isn't the shop the case names (its site, seller, known network ids or acquirers don't match).",
+      "money": "none",
+      "can_retry": false,
+      "next_steps": [
+        "find_similar"
+      ],
+      "rule": "Declined; the owner is told in words which business didn't match. KIFF learns a merchant only from settled, reconciled orders.",
+      "words_en": "The charge would go to <charged by>, not <shop>, so nothing was paid.",
+      "maps_from": "KIFF's merchant"
     },
     {
       "code": "payment_unknown",

@@ -103,7 +103,7 @@ describe("the commerce v1 contract", () => {
 
   it("lists every refusal code once, with its money state and its next step among the next steps the apps know", () => {
     expect(new Set(codes).size).toBe(codes.length);
-    expect(codes).toEqual(expect.arrayContaining(["currency_not_card", "shop_bot_check", "total_changed", "over_card_limit", "approval_expired", "pay_not_described", "out_of_stock", "payment_unknown", "test_mode"]));
+    expect(codes).toEqual(expect.arrayContaining(["merchant", "currency_not_card", "shop_bot_check", "total_changed", "over_card_limit", "approval_expired", "pay_not_described", "out_of_stock", "payment_unknown", "test_mode"]));
     const kinds = objects.next_step.fields.kind.slice(5).split("|");
     for (const c of contract.refusal_codes) {
       expect(["none", "settled", "unknown"]).toContain(c.money);
@@ -253,6 +253,8 @@ describe("the commerce v1 fixtures", () => {
     expect(checkout.approval.words_sha256).toBe(sha256(checkout.approval.words));
     expect(checkout.seller).toEqual(priced.seller);
     expect(checkout.approval.approve_on).toEqual(["phone_biometric", "security_key"]);
+    // The approval names the statement descriptor the order will carry.
+    expect(checkout.approval.words.statement).toContain(F("orders.json").orders.find((o: any) => o.state === "done").statement_name);
     // A policy can narrow who may sign; a device that can't sign shows the shared "Approve on your phone" instead of the prompt.
     expect(F("approval.json").phone_only.approval.approve_on).toEqual(["phone_biometric"]);
     expect(F("approval.json").cannot_sign.words).toBe("Approve on your phone");
