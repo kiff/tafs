@@ -79,6 +79,10 @@ extension TafsCloud {
         var unused: LenientItem<BrowserWays.Unused>? = nil
         /// Sign in again on a connected browser connection: planque's live view, in tafs cloud's words.
         var site_sign_in: LenientItem<BrowserWays.SiteSignInAction>? = nil
+        /// What the plain Remove access stops, in tafs cloud's words (docs/api.md, "The taf's setup"): the live version
+        /// that uses it, a Card waiting for the owner that names its tools. Only on a row the taf uses; none otherwise.
+        var removal: LenientItem<Removal>? = nil
+        struct Removal: Decodable, Equatable, Sendable { let words: String }
 
         /// The way's words, when it's a way this app knows and its words read.
         var wayWords: BrowserWays.WayWords? { way.map(BrowserWays.known) == true ? way_words?.value : nil }
@@ -88,6 +92,17 @@ extension TafsCloud {
         var unusedOffer: BrowserWays.Unused? { unused?.value }
         /// Sign in again's words, when tafs cloud offers it.
         var siteSignIn: BrowserWays.SiteSignInAction? { site_sign_in?.value }
+        /// The plain Remove access confirmation's line on what stops: tafs cloud's words when they read and aren't blank,
+        /// and never on a row offered as unused, which has its own confirmation.
+        var removalWords: String? {
+            guard unusedOffer == nil, let words = removal?.value?.words.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !words.isEmpty else { return nil }
+            return words
+        }
+        /// The plain Remove access confirmation's message: what stops first, when tafs cloud says, then the usual line.
+        func removalMessage(usual: String) -> String {
+            [removalWords, usual].compactMap { $0 }.joined(separator: "\n\n")
+        }
     }
     struct WorkflowStep: Decodable, Identifiable {
         var id: Int { number }

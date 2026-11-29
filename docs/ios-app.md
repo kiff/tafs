@@ -857,6 +857,15 @@ whose check couldn't be moved after its switch (`check_not_moved`) shows tafs cl
 **Move the check** button, which sends the same read back to the live version (`moveCheck`). As on Android (tafs#2358).
 Tests: `CheckMoveTests`.
 
+## Remove access says what stops
+
+A connection the taf uses carries `removal: {words}` in the taf's setup (docs/api.md, "The taf's setup"): what the plain
+**Remove access** stops, in tafs cloud's words, such as the installed version that uses it, or a Card waiting for the
+owner that names its tools. The connection sheet's confirmation (`ConnectedAppSheet`) shows those words first, then the
+usual line (`ConnectedApp.removalMessage`). Blank words, or another shape, read as none, and the row still reads. A row
+offered as unused keeps its own confirmation and never shows `removal`. Nothing is refused: the owner reads what stops,
+then decides, and the removal is unchanged. As on Android. Tests: `ConnectionRemovalTests`.
+
 ## Why an install didn't finish
 
 A version switch under way shows "Installing version N" in Versions with **Finish** and **Cancel**
