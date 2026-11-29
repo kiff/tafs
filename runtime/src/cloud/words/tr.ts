@@ -817,6 +817,7 @@ export const tr: Words = {
   trial_title: (n: number) => `${n}. sürümü deniyor`,
   runs_title: "Çalıştırmaları",
   install_no_tool: (n: number) => `${n}. sürüm kurulu değil: zamanlanmış kontrolü, bu taf'ın hiçbir bağlantısının şu an erişemediği bir şeyi okuyor. Coach'tan kontrolü taf'ın okuyabileceği bir şeye çevirmesini isteyin, sonra o sürümü kurun.`,
+  install_check_changed: (n: number) => `Sürüm ${n} yüklenmedi: kontrolünün okuyacağı şey siz gördükten sonra değişti. Sürüme yeniden bakın, sonra yükleyin.`,
   install_not_a_read: (n: number) => `${n}. sürüm kurulu değil: zamanlanmış kontrolü bir şeyi değiştirirdi, oysa bir kontrol yalnızca okuyabilir. Coach'tan kontrolü yalnızca okuyan birine çevirmesini isteyin, sonra o sürümü kurun.`,
   coach_line_raw_result: "Bitti: yanıtı görmek için çalıştırmasını açın.",
   runs_more: "Tüm çalıştırmaları göster",

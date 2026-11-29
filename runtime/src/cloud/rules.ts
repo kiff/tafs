@@ -568,7 +568,7 @@ export function connectionTail(tool: string): string | undefined {
 
 /**
  * The same job as tool on the taf's other connections: tools whose name ends in another connection's four letters or
- * digits, with the same job before them (`list_client_invoices_yhbp` → `list_client_invoices_0nc8`). None for a tool
+ * digits, with the same job before them (`list_client_invoices_aaa1` → `list_client_invoices_bbb2`). None for a tool
  * whose name carries no connection.
  */
 export function sameJobElsewhere(tool: string, tools: readonly string[]): string[] {
