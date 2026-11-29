@@ -66,11 +66,12 @@ export interface GatewayTool {
 const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
 
 /**
- * A read whose words leave for a third party as free text: a web search, a page or URL fetch, a crawl. New words could
- * send private data out through it, so it counts as a write here, read_only or not (browse_open is classed a write
- * already). Matched on a whole word of KIFF's name or the vendor's, so a mail app's search counts too: never a yes.
+ * A read whose words leave for a third party: a web search, a page or URL fetch, a crawl. New words could send private
+ * data out through it, so it counts as a write here, read_only or not (browse_open is classed a write already). Matched
+ * as a stem anywhere in KIFF's name or the vendor's, lowercased, so camelCase and joined names count (webSearch, fetchUrl,
+ * websearch, read_webpage): a name that only looks like one costs a fingerprint, never a tap.
  */
-const OUTBOUND = /(?:^|[^a-z0-9])(?:search|fetch|crawl|scrape|web|http|https|url|urls)(?:[^a-z0-9]|$)/;
+const OUTBOUND = /search|fetch|crawl|scrape|web|http|url/;
 
 /** Whether a listed tool only reads, with nothing it reads with leaving for a third party. */
 function onlyReads(t: GatewayTool): boolean {

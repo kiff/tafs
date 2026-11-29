@@ -78,6 +78,16 @@ describe("Whether the Cards in force hold every write", () => {
     expect(cardsHoldEveryWrite([runs(["browse_read_aaa1"])], [{ name: "browse_read_aaa1", read_only: "true" }])).toBe(false);
   });
 
+  it("counts a read whose words go out to a third party as a write, however its name is written", () => {
+    for (const name of ["web_search_k3f9", "webSearch", "fetchUrl", "googleSearch", "websearch", "read_webpage", "fetch_page", "get_URL", "http_get", "crawlSite"]) {
+      expect(cardsHoldEveryWrite([runs([name])], [{ name, read_only: true }]), name).toBe(false);
+    }
+    // By the vendor's own name too, whatever KIFF's says.
+    expect(cardsHoldEveryWrite([runs(["lookup_k3f9"])], [{ name: "lookup_k3f9", vendor_tool: "searchWeb", read_only: true }])).toBe(false);
+    // A plain read stays one.
+    expect(cardsHoldEveryWrite([runs(["list_invoices_0nc8", "browse_read_aaa1"])], tools)).toBe(true);
+  });
+
   it("says no when the Cards or the tools couldn't be read, or a Card has no grants list", () => {
     expect(cardsHoldEveryWrite(undefined, tools)).toBe(false);
     // No Card in force at all: a read that may have missed them, never a yes.
