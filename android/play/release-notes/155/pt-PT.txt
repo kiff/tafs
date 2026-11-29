@@ -1,3 +1,3 @@
 • Se a instalação de uma versão de um taf não terminar, o motivo aparece agora logo abaixo de Concluir, e Cancelar indica-lhe o que foi mantido.
 • Quando a verificação de uma versão tem de ler a partir de uma nova ligação, Versões indica-o antes de a instalar.
-• Uma ligação que removeu já não aparece como Ligado, e um pedido retido mostra os detalhes linha a linha.
+• Uma ligação que removeu já não aparece como Ligado, e uma chamada retida em Precisa de si mostra o motivo linha a linha.

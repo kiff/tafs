@@ -1,3 +1,3 @@
 • Si l'installation d'une version d'un taf n'aboutit pas, la raison s'affiche désormais juste sous Terminer, et Annuler vous dit ce qui est conservé.
 • Quand la vérification d'une version doit lire depuis une nouvelle connexion, Versions vous le dit avant l'installation.
-• Une connexion que vous avez retirée n'apparaît plus comme Connecté, et une demande en attente affiche ses détails ligne par ligne.
+• Une connexion que vous avez retirée n'apparaît plus comme Connecté, et un appel retenu dans Vous attend affiche sa raison ligne par ligne.

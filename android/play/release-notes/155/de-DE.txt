@@ -1,3 +1,3 @@
 • Wird die Installation einer Version eines tafs nicht fertig, steht der Grund jetzt direkt unter „Abschließen“, und „Abbrechen“ sagt dir, was erhalten bleibt.
 • Muss die Prüfung einer Version über eine neue Verbindung lesen, sagt „Versionen“ dir das, bevor du sie installierst.
-• Eine entfernte Verbindung wird nicht mehr als „Verbunden“ angezeigt, und eine angehaltene Anfrage zeigt ihre Details Zeile für Zeile.
+• Eine entfernte Verbindung wird nicht mehr als „Verbunden“ angezeigt, und ein zurückgehaltener Aufruf in „Braucht dich“ zeigt seinen Grund Zeile für Zeile.
