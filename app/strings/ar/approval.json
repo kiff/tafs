@@ -52,7 +52,12 @@
   "approval.request_kept": " الطلب محفوظ.",
   "approval.security_key.add": "إضافة المفتاح",
   "approval.security_key.add_enter_pin": "أدخل رمز PIN الخاص بمفتاح الأمان لإضافته. يطلبه tafs في كل مرة ولا يخزنه أبدًا.",
+  "approval.security_key.add_later": "يمكنك إضافة مفتاح لاحقًا: اقرن هذا الكمبيوتر مرة أخرى من هاتفك، في الحساب › الأجهزة.",
+  "approval.security_key.add_not_password": "هذا رمز PIN الخاص بالمفتاح نفسه، وليس كلمة مرور لـ tafs.",
+  "approval.security_key.add_plug_in": "أدخل مفتاحك لإضافته.",
+  "approval.security_key.add_skip": "ليس لديك مفتاح؟ وافق على هاتفك بدلًا من ذلك: عندما يحتاج هذا الكمبيوتر إلى موافقتك، يطلب هاتفك بصمة إصبعك أو وجهك.",
   "approval.security_key.add_title": "أضف مفتاح الأمان إلى هذا الكمبيوتر",
+  "approval.security_key.add_what": "مفتاح الأمان مفتاح USB صغير، مثل YubiKey، توافق به على هذا الكمبيوتر. وهو اختياري.",
   "approval.security_key.before": "يتطلب هذا مفتاح الأمان الخاص بك: {act}. وصّله ثم المسه وأدخل رمز PIN الخاص به.",
   "approval.security_key.enter_pin": "أدخل رمز PIN الخاص بمفتاح الأمان. يطلبه tafs في كل مرة ولا يخزنه أبدًا.",
   "approval.security_key.failed": "تعذّر على مفتاح الأمان التوقيع، فلم تتم الموافقة على شيء. الطلب محفوظ: وافق مرة أخرى عندما تكون مستعدًا.",
@@ -84,6 +89,7 @@
     "other": "تبقّت {count} محاولة قبل قفل المفتاح."
   },
   "approval.security_key.unplugged": "تم فصل مفتاح الأمان، فلم تتم الموافقة على شيء. الطلب محفوظ: وافق مرة أخرى عندما تكون مستعدًا.",
+  "approval.security_key.use_phone": "استخدام هاتفي",
   "approval.security_key.wrong_pin": {
     "zero": "رمز PIN خاطئ. لا محاولات متبقية قبل قفل المفتاح.",
     "one": "رمز PIN خاطئ. تبقّت محاولة واحدة قبل قفل المفتاح.",

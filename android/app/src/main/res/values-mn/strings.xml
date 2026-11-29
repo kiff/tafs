@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" Хүсэлт хадгалагдсан."</string>
     <string name="approval_security_key_add">Түлхүүр нэмэх</string>
     <string name="approval_security_key_add_enter_pin">Нэмэхийн тулд аюулгүй байдлын түлхүүрийнхээ PIN-г оруулна уу. tafs үүнийг тухай бүрт асууж, хэзээ ч хадгалдаггүй.</string>
+    <string name="approval_security_key_add_later">Түлхүүрийг дараа нэмж болно: энэ компьютерийг утаснаасаа Бүртгэл › Төхөөрөмжүүд хэсгээс дахин хослуулна уу.</string>
+    <string name="approval_security_key_add_not_password">Энэ бол түлхүүрийн өөрийн PIN, tafs-ийн нууц үг биш.</string>
+    <string name="approval_security_key_add_plug_in">Нэмэхийн тулд түлхүүрээ залгана уу.</string>
+    <string name="approval_security_key_add_skip">Түлхүүр байхгүй юу? Утсан дээрээ батлаарай: энэ компьютерт таны зөвшөөрөл хэрэгтэй үед утас тань хурууны хээ эсвэл царайг тань асууна.</string>
     <string name="approval_security_key_add_title">Аюулгүй байдлын түлхүүрээ энэ компьютерт нэмэх</string>
+    <string name="approval_security_key_add_what">Аюулгүй байдлын түлхүүр нь YubiKey гэх мэт жижиг USB түлхүүр бөгөөд үүгээр та энэ компьютер дээр зөвшөөрнө. Заавал биш.</string>
     <string name="approval_security_key_before">Үүнд аюулгүй байдлын түлхүүр хэрэгтэй: %1$s. Залгаад, хүрч, PIN-ийг нь оруулна уу.</string>
     <string name="approval_security_key_enter_pin">Аюулгүй байдлын түлхүүрийнхээ PIN-г оруулна уу. tafs үүнийг тухай бүрт асууж, хэзээ ч хадгалдаггүй.</string>
     <string name="approval_security_key_failed">Аюулгүй байдлын түлхүүр гарын үсэг зурж чадсангүй тул юу ч зөвшөөрөгдөөгүй. Хүсэлт хадгалагдсан: бэлэн болмогцоо дахин зөвшөөрнө үү.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Түлхүүр түгжигдэхээс өмнө %1$s оролдлого үлдсэн.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Аюулгүй байдлын түлхүүрийг салгасан тул юу ч зөвшөөрөгдөөгүй. Хүсэлт хадгалагдсан: бэлэн болмогцоо дахин зөвшөөрнө үү.</string>
+    <string name="approval_security_key_use_phone">Утсаа ашиглах</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Буруу PIN. Түлхүүр түгжигдэхээс өмнө %1$s оролдлого үлдсэн.</item>
         <item quantity="other">Буруу PIN. Түлхүүр түгжигдэхээс өмнө %1$s оролдлого үлдсэн.</item>

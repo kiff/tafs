@@ -52,7 +52,12 @@
   "approval.request_kept": " La richiesta resta.",
   "approval.security_key.add": "Aggiungi chiave",
   "approval.security_key.add_enter_pin": "Inserisci il PIN della tua chiave di sicurezza per aggiungerla. tafs lo chiede ogni volta e non lo salva mai.",
+  "approval.security_key.add_later": "Puoi aggiungere una chiave più tardi: associa di nuovo questo computer dal telefono, in Account › Dispositivi.",
+  "approval.security_key.add_not_password": "È il PIN della chiave stessa, non una password di tafs.",
+  "approval.security_key.add_plug_in": "Collega la tua chiave per aggiungerla.",
+  "approval.security_key.add_skip": "Nessuna chiave? Approva invece sul telefono: quando questo computer ha bisogno del tuo ok, il telefono ti chiede l'impronta o il volto.",
   "approval.security_key.add_title": "Aggiungi la tua chiave di sicurezza a questo computer",
+  "approval.security_key.add_what": "Una chiave di sicurezza è una piccola chiave USB, come una YubiKey, che approva su questo computer. È facoltativa.",
   "approval.security_key.before": "Serve la tua chiave di sicurezza: {act}. Collegala, toccala e inserisci il suo PIN.",
   "approval.security_key.enter_pin": "Inserisci il PIN della tua chiave di sicurezza. tafs lo chiede ogni volta e non lo salva mai.",
   "approval.security_key.failed": "La chiave di sicurezza non è riuscita a firmare, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando sei pronto.",
@@ -80,6 +85,7 @@
     "other": "Restano {count} tentativi prima che la chiave si blocchi."
   },
   "approval.security_key.unplugged": "La chiave di sicurezza è stata scollegata, quindi non è stato approvato nulla. La richiesta resta: approva di nuovo quando sei pronto.",
+  "approval.security_key.use_phone": "Usa il mio telefono",
   "approval.security_key.wrong_pin": {
     "one": "PIN errato. Resta {count} tentativo prima che la chiave si blocchi.",
     "other": "PIN errato. Restano {count} tentativi prima che la chiave si blocchi."

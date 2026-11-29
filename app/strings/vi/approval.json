@@ -52,7 +52,12 @@
   "approval.request_kept": " Yêu cầu vẫn được giữ.",
   "approval.security_key.add": "Thêm khóa",
   "approval.security_key.add_enter_pin": "Hãy nhập PIN của khóa bảo mật để thêm nó. tafs hỏi mỗi lần và không bao giờ lưu nó.",
+  "approval.security_key.add_later": "Bạn có thể thêm khóa sau: ghép đôi lại máy tính này từ điện thoại, trong Tài khoản › Thiết bị.",
+  "approval.security_key.add_not_password": "Đây là mã PIN của chính khóa, không phải mật khẩu tafs.",
+  "approval.security_key.add_plug_in": "Cắm khóa của bạn vào để thêm.",
+  "approval.security_key.add_skip": "Không có khóa? Hãy phê duyệt trên điện thoại: khi máy tính này cần bạn đồng ý, điện thoại sẽ hỏi vân tay hoặc khuôn mặt của bạn.",
   "approval.security_key.add_title": "Thêm khóa bảo mật của bạn vào máy tính này",
+  "approval.security_key.add_what": "Khóa bảo mật là một khóa USB nhỏ, chẳng hạn YubiKey, dùng để phê duyệt trên máy tính này. Bạn có thể dùng hoặc không.",
   "approval.security_key.before": "Việc này cần khóa bảo mật của bạn: {act}. Hãy cắm khóa, chạm vào khóa rồi nhập mã PIN của khóa.",
   "approval.security_key.enter_pin": "Hãy nhập PIN của khóa bảo mật. tafs hỏi mỗi lần và không bao giờ lưu nó.",
   "approval.security_key.failed": "Khóa bảo mật không thể ký nên không có gì được phê duyệt. Yêu cầu vẫn được giữ: hãy phê duyệt lại khi bạn sẵn sàng.",
@@ -79,6 +84,7 @@
     "other": "Còn {count} lần thử trước khi khóa bị khóa."
   },
   "approval.security_key.unplugged": "Khóa bảo mật đã bị rút ra nên không có gì được phê duyệt. Yêu cầu vẫn được giữ: hãy phê duyệt lại khi bạn sẵn sàng.",
+  "approval.security_key.use_phone": "Dùng điện thoại của tôi",
   "approval.security_key.wrong_pin": {
     "other": "PIN sai. Còn {count} lần thử trước khi khóa bị khóa."
   },

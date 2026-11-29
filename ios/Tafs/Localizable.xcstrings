@@ -29563,6 +29563,1058 @@
         }
       }
     },
+    "approval.security_key.add_later": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكنك إضافة مفتاح لاحقًا: اقرن هذا الكمبيوتر مرة أخرى من هاتفك، في الحساب › الأجهزة."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açarı sonra əlavə edə bilərsiniz: bu kompüteri telefonunuzdan, Hesab › Cihazlar bölməsində yenidən cütləşdirin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Можете да добавите ключ по-късно: сдвоете отново този компютър от телефона си, в Акаунт › Устройства."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "পরে কী যোগ করতে পারবেন: আপনার ফোন থেকে অ্যাকাউন্ট › ডিভাইস-এ গিয়ে এই কম্পিউটারটি আবার জোড়া লাগান।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pots afegir una clau més endavant: torna a aparellar aquest ordinador des del telèfon, a Compte › Dispositius."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klíč můžete přidat později: znovu spárujte tento počítač z telefonu, v Účet › Zařízení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst später einen Schlüssel hinzufügen: Kopple diesen Computer erneut von deinem Handy aus, unter Konto › Geräte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can add a key later: pair this computer again from your phone, in Account › Devices."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes añadir una llave más tarde: vuelve a vincular este ordenador desde tu teléfono, en Cuenta › Dispositivos."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Võtme saad lisada hiljem: seo see arvuti uuesti telefonist, vaates Konto › Seadmed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pourrez ajouter une clé plus tard : associez de nouveau cet ordinateur depuis votre téléphone, dans Compte › Appareils."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אפשר להוסיף מפתח מאוחר יותר: יש לצמד שוב את המחשב הזה מהטלפון, בחשבון › התקנים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कुंजी आप बाद में जोड़ सकते हैं: अपने फ़ोन से खाता › डिवाइस में जाकर इस कंप्यूटर की फिर से जोड़ी बनाएँ।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ključ možete dodati kasnije: ponovno uparite ovo računalo s telefona, u Račun › Uređaji."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kulcsot később is hozzáadhatsz: párosítsd újra ezt a számítógépet a telefonodról, a Fiók › Eszközök részben."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Բանալին կարող եք ավելացնել ավելի ուշ․ նորից զուգակցեք այս համակարգիչը ձեր հեռախոսից՝ Հաշիվ › Սարքեր բաժնում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda dapat menambahkan kunci nanti: pasangkan lagi komputer ini dari ponsel Anda, di Akun › Perangkat."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puoi aggiungere una chiave più tardi: associa di nuovo questo computer dal telefono, in Account › Dispositivi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーは後で追加できます。スマートフォンの「アカウント › デバイス」から、このコンピュータをもう一度ペアリングしてください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გასაღების დამატება შეგიძლიათ მოგვიანებით: ხელახლა დააწყვილეთ ეს კომპიუტერი ტელეფონიდან, აქ: ანგარიში › მოწყობილობები."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "អ្នកអាចបន្ថែមកូនសោនៅពេលក្រោយ៖ ផ្គូផ្គងកុំព្យូទ័រនេះម្តងទៀតពីទូរសព្ទរបស់អ្នក នៅក្នុង គណនី › ឧបករណ៍។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키는 나중에 추가할 수 있습니다. 휴대폰의 계정 › 기기에서 이 컴퓨터를 다시 페어링하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ທ່ານສາມາດເພີ່ມກະແຈພາຍຫຼັງໄດ້: ຈັບຄູ່ຄອມພິວເຕີນີ້ອີກຄັ້ງຈາກໂທລະສັບຂອງທ່ານ ໃນ ບັນຊີ › ອຸປະກອນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raktą galite pridėti vėliau: dar kartą susiekite šį kompiuterį iš telefono, skiltyje Paskyra › Įrenginiai."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atslēgu vari pievienot vēlāk: savieno pārī šo datoru vēlreiz no tālruņa, sadaļā Konts › Ierīces."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Клуч можеш да додадеш подоцна: повторно спари го овој компјутер од телефонот, во Сметка › Уреди."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Түлхүүрийг дараа нэмж болно: энэ компьютерийг утаснаасаа Бүртгэл › Төхөөрөмжүүд хэсгээс дахин хослуулна уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कुञ्जी पछि थप्न सक्नुहुन्छ: आफ्नो फोनबाट खाता › उपकरणहरूमा गएर यो कम्प्युटर फेरि जोड्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je kunt later een sleutel toevoegen: koppel deze computer opnieuw vanaf je telefoon, via Account › Apparaten."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klucz możesz dodać później: sparuj ten komputer ponownie z telefonu, w Konto › Urządzenia."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pode adicionar uma chave mais tarde: associe de novo este computador a partir do telemóvel, em Conta › Dispositivos."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você pode adicionar uma chave depois: pareie este computador de novo pelo celular, em Conta › Dispositivos."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puteți adăuga o cheie mai târziu: asociați din nou acest computer de pe telefon, din Cont › Dispozitive."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kľúč môžete pridať neskôr: znova spárujte tento počítač z telefónu, v Účet › Zariadenia."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ključ lahko dodate pozneje: ta računalnik znova seznanite s telefona, v Račun › Naprave."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mund ta shtoni një çelës më vonë: çiftojeni sërish këtë kompjuter nga telefoni juaj, te Llogaria › Pajisjet."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ključ možete dodati kasnije: ponovo uparite ovaj računar sa telefona, u Nalog › Uređaji."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คุณเพิ่มกุญแจภายหลังได้: จับคู่คอมพิวเตอร์เครื่องนี้อีกครั้งจากโทรศัพท์ของคุณ ใน บัญชี › อุปกรณ์"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açary soňra goşup bilersiňiz: bu kompýuteri telefonyňyzdan, Hasap › Enjamlar bölüminde täzeden jübütläň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anahtarı daha sonra ekleyebilirsiniz: bu bilgisayarı telefonunuzdan, Hesap › Cihazlar bölümünde yeniden eşleyin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کلید آپ بعد میں شامل کر سکتے ہیں: اپنے فون سے اکاؤنٹ › آلات میں جا کر اس کمپیوٹر کی دوبارہ جوڑی بنائیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn có thể thêm khóa sau: ghép đôi lại máy tính này từ điện thoại, trong Tài khoản › Thiết bị."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您可以稍後再新增金鑰：從手機的「帳號 › 裝置」重新配對這部電腦。"
+          }
+        }
+      }
+    },
+    "approval.security_key.add_not_password": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا رمز PIN الخاص بالمفتاح نفسه، وليس كلمة مرور لـ tafs."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu, açarın öz PIN-idir, tafs parolu deyil."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Това е ПИН кодът на самия ключ, а не парола за tafs."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এটি কী-টির নিজস্ব PIN, tafs-এর পাসওয়ার্ড নয়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "És el PIN de la mateixa clau, no una contrasenya de tafs."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je to vlastní PIN klíče, ne heslo k tafs."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist die eigene PIN deines Schlüssels, kein tafs-Passwort."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is your key's own PIN, not a tafs password."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es el PIN propio de tu llave, no una contraseña de tafs."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See on võtme enda PIN, mitte tafsi parool."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est le code PIN propre à votre clé, pas un mot de passe tafs."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "זה קוד ה-PIN של המפתח עצמו, לא סיסמה של tafs."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह कुंजी का अपना PIN है, tafs का पासवर्ड नहीं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovo je PIN samog ključa, a ne lozinka za tafs."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez magának a kulcsnak a PIN-kódja, nem tafs-jelszó."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Սա հենց բանալու PIN-ն է, ոչ թե tafs-ի գաղտնաբառ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ini PIN milik kunci itu sendiri, bukan kata sandi tafs."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È il PIN della chiave stessa, non una password di tafs."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これはキー自体のPINで、tafsのパスワードではありません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს თავად გასაღების PIN-ია და არა tafs-ის პაროლი."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "នេះជា PIN របស់កូនសោផ្ទាល់ មិនមែនជាពាក្យសម្ងាត់ tafs ទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키 자체의 PIN이며, tafs 비밀번호가 아닙니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ນີ້ແມ່ນ PIN ຂອງກະແຈເອງ ບໍ່ແມ່ນລະຫັດຜ່ານ tafs."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tai paties rakto PIN kodas, o ne tafs slaptažodis."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tas ir pašas atslēgas PIN, nevis tafs parole."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ова е PIN-от на самиот клуч, не лозинка за tafs."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ бол түлхүүрийн өөрийн PIN, tafs-ийн нууц үг биш."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो कुञ्जीको आफ्नै PIN हो, tafs को पासवर्ड होइन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit is de eigen pincode van je sleutel, geen tafs-wachtwoord."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To własny PIN klucza, a nie hasło do tafs."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este é o PIN da própria chave, não uma palavra-passe do tafs."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este é o PIN da própria chave, não uma senha do tafs."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acesta este PIN-ul cheii, nu o parolă tafs."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je to vlastný PIN kľúča, nie heslo do tafs."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To je PIN samega ključa, ne geslo za tafs."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ky është PIN-i i vetë çelësit, jo një fjalëkalim i tafs."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovo je PIN samog ključa, a ne lozinka za tafs."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "นี่คือ PIN ของตัวกุญแจเอง ไม่ใช่รหัสผ่าน tafs"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu açaryň öz PIN-i, tafs paroly däl."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu, anahtarın kendi PIN'idir; bir tafs parolası değildir."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ کلید کا اپنا PIN ہے، tafs کا پاس ورڈ نہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đây là mã PIN của chính khóa, không phải mật khẩu tafs."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這是金鑰本身的 PIN，不是 tafs 密碼。"
+          }
+        }
+      }
+    },
+    "approval.security_key.add_plug_in": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل مفتاحك لإضافته."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Əlavə etmək üçün açarınızı taxın."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включете ключа си, за да го добавите."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "যোগ করতে আপনার কী লাগান।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecta la clau per afegir-la."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klíč přidáte, když ho připojíte."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steck deinen Schlüssel ein, um ihn hinzuzufügen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plug in your key to add it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conecta tu llave para añadirla."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lisamiseks ühenda oma võti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branchez votre clé pour l'ajouter."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לחבר את המפתח כדי להוסיף אותו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जोड़ने के लिए अपनी कुंजी लगाएँ।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uključite ključ da biste ga dodali."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A hozzáadáshoz csatlakoztasd a kulcsodat."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ավելացնելու համար միացրեք ձեր բանալին։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colokkan kunci Anda untuk menambahkannya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collega la tua chiave per aggiungerla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "追加するには、キーを差し込んでください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დასამატებლად შეაერთეთ გასაღები."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "សូមដោតកូនសោរបស់អ្នក ដើម្បីបន្ថែមវា។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "추가하려면 키를 꽂으세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ສຽບກະແຈຂອງທ່ານເພື່ອເພີ່ມມັນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kad pridėtumėte raktą, prijunkite jį."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pievieno atslēgu, lai to pievienotu."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приклучи го клучот за да го додадеш."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нэмэхийн тулд түлхүүрээ залгана уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "थप्न आफ्नो कुञ्जी जोड्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steek je sleutel erin om hem toe te voegen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podłącz klucz, aby go dodać."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ligue a sua chave para a adicionar."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conecte sua chave para adicioná-la."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectați cheia pentru a o adăuga."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kľúč pridáte, keď ho pripojíte."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ključ dodate tako, da ga priključite."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Futni çelësin tuaj për ta shtuar."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uključite ključ da biste ga dodali."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เสียบกุญแจของคุณเพื่อเพิ่ม"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goşmak üçin açaryňyzy dakyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eklemek için anahtarınızı takın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شامل کرنے کے لیے اپنی کلید لگائیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cắm khóa của bạn vào để thêm."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "插入金鑰即可新增。"
+          }
+        }
+      }
+    },
+    "approval.security_key.add_skip": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليس لديك مفتاح؟ وافق على هاتفك بدلًا من ذلك: عندما يحتاج هذا الكمبيوتر إلى موافقتك، يطلب هاتفك بصمة إصبعك أو وجهك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açarınız yoxdur? Əvəzində telefonunuzda təsdiq edin: bu kompüterə razılığınız lazım olanda telefonunuz barmaq izinizi və ya üzünüzü istəyir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нямате ключ? Одобрявайте на телефона си: когато този компютър има нужда от съгласието ви, телефонът ви иска пръстов отпечатък или лице."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কী নেই? এর বদলে আপনার ফোনে অনুমোদন করুন: এই কম্পিউটারে আপনার সম্মতি লাগলে আপনার ফোন আপনার আঙুলের ছাপ বা মুখ চাইবে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No tens clau? Aprova-ho al telèfon: quan aquest ordinador necessiti el teu vistiplau, el telèfon et demanarà l'empremta o la cara."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nemáte klíč? Schvalujte v telefonu: když tento počítač potřebuje váš souhlas, telefon si řekne o otisk prstu nebo obličej."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Schlüssel? Genehmige stattdessen auf deinem Handy: Wenn dieser Computer dein OK braucht, fragt dein Handy nach deinem Fingerabdruck oder Gesicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No key? Approve on your phone instead: when this computer needs your OK, your phone asks for your fingerprint or face."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿No tienes llave? Aprueba en tu teléfono: cuando este ordenador necesite tu visto bueno, tu teléfono te pedirá tu huella o tu cara."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Võtit pole? Kinnita hoopis telefonis: kui see arvuti vajab sinu nõusolekut, küsib telefon sinu sõrmejälge või nägu."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de clé ? Approuvez plutôt sur votre téléphone : quand cet ordinateur a besoin de votre accord, votre téléphone vous demande votre empreinte digitale ou votre visage."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אין מפתח? אפשר לאשר בטלפון במקום: כשהמחשב הזה צריך את האישור שלך, הטלפון מבקש טביעת אצבע או זיהוי פנים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कुंजी नहीं है? इसके बजाय अपने फ़ोन पर मंज़ूर करें: जब इस कंप्यूटर को आपकी मंज़ूरी चाहिए, आपका फ़ोन आपका फ़िंगरप्रिंट या चेहरा माँगता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nemate ključ? Odobravajte na telefonu: kad ovo računalo treba vaše odobrenje, telefon traži otisak prsta ili lice."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nincs kulcsod? Hagyd jóvá a telefonodon: ha ennek a számítógépnek szüksége van az engedélyedre, a telefonod az ujjlenyomatodat vagy az arcodat kéri."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Բանալի չունե՞ք։ Փոխարենը հաստատեք ձեր հեռախոսով․ երբ այս համակարգչին ձեր համաձայնությունն է պետք, հեռախոսը խնդրում է ձեր մատնահետքը կամ դեմքը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak punya kunci? Setujui di ponsel Anda saja: saat komputer ini memerlukan persetujuan Anda, ponsel Anda meminta sidik jari atau wajah Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna chiave? Approva invece sul telefono: quando questo computer ha bisogno del tuo ok, il telefono ti chiede l'impronta o il volto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーがない場合は、代わりにスマートフォンで承認してください。このコンピュータで承認が必要になると、スマートフォンが指紋または顔を求めます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გასაღები არ გაქვთ? სამაგიეროდ დაადასტურეთ ტელეფონზე: როცა ამ კომპიუტერს თქვენი თანხმობა სჭირდება, ტელეფონი თითის ანაბეჭდს ან სახეს მოგთხოვთ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "គ្មានកូនសោទេ? សូមអនុម័តលើទូរសព្ទវិញ៖ ពេលកុំព្យូទ័រនេះត្រូវការការយល់ព្រមពីអ្នក ទូរសព្ទរបស់អ្នកនឹងសុំស្នាមម្រាមដៃ ឬមុខរបស់អ្នក។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키가 없나요? 대신 휴대폰에서 승인하세요. 이 컴퓨터에 승인이 필요하면 휴대폰이 지문 또는 얼굴을 요청합니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບໍ່ມີກະແຈບໍ? ອະນຸມັດໃນໂທລະສັບແທນ: ເມື່ອຄອມພິວເຕີນີ້ຕ້ອງການການອະນຸຍາດຈາກທ່ານ ໂທລະສັບຂອງທ່ານຈະຂໍລາຍນິ້ວມື ຫຼື ໃບໜ້າຂອງທ່ານ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neturite rakto? Tvirtinkite telefone: kai šiam kompiuteriui reikės jūsų sutikimo, telefonas paprašys piršto atspaudo arba veido."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nav atslēgas? Apstiprini tālrunī: kad šim datoram vajag tavu piekrišanu, tālrunis prasa pirksta nospiedumu vai seju."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немаш клуч? Одобри на телефонот: кога на овој компјутер му треба твоја согласност, телефонот бара отпечаток од прст или лице."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Түлхүүр байхгүй юу? Утсан дээрээ батлаарай: энэ компьютерт таны зөвшөөрөл хэрэгтэй үед утас тань хурууны хээ эсвэл царайг тань асууна."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कुञ्जी छैन? यसको सट्टा फोनमा स्वीकृत गर्नुहोस्: यो कम्प्युटरलाई तपाईंको सहमति चाहिँदा तपाईंको फोनले औँठाछाप वा अनुहार माग्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen sleutel? Keur dan goed op je telefoon: als deze computer je akkoord nodig heeft, vraagt je telefoon om je vingerafdruk of gezicht."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie masz klucza? Zatwierdzaj na telefonie: gdy ten komputer potrzebuje Twojej zgody, telefon poprosi o odcisk palca albo twarz."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem chave? Aprove antes no telemóvel: quando este computador precisar do seu ok, o telemóvel pede a sua impressão digital ou o seu rosto."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem chave? Aprove no celular: quando este computador precisar do seu ok, o celular pede sua impressão digital ou seu rosto."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu aveți cheie? Aprobați pe telefon: când acest computer are nevoie de acordul dvs., telefonul vă cere amprenta sau fața."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nemáte kľúč? Schvaľujte v telefóne: keď tento počítač potrebuje váš súhlas, telefón si vypýta odtlačok prsta alebo tvár."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nimate ključa? Odobrite v telefonu: ko ta računalnik potrebuje vašo odobritev, telefon zahteva prstni odtis ali obraz."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuk keni çelës? Miratoni më mirë në telefonin tuaj: kur ky kompjuter ka nevojë për miratimin tuaj, telefoni ju kërkon gjurmën e gishtit ose fytyrën."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nemate ključ? Odobravajte na telefonu: kada ovom računaru treba vaše odobrenje, telefon traži otisak prsta ili lice."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่มีกุญแจใช่ไหม อนุมัติบนโทรศัพท์ของคุณแทน: เมื่อคอมพิวเตอร์เครื่องนี้ต้องการการอนุมัติจากคุณ โทรศัพท์จะขอลายนิ้วมือหรือใบหน้าของคุณ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açaryňyz ýokmy? Ýerine telefonyňyzda tassyklaň: bu kompýutere razylygyňyz gerek bolanda, telefonyňyz barmak yzyňyzy ýa-da ýüzüňizi soraýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anahtarınız yok mu? Bunun yerine telefonunuzda onaylayın: bu bilgisayarın onayınıza ihtiyacı olduğunda telefonunuz parmak izinizi ya da yüzünüzü ister."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کلید نہیں ہے؟ اس کی بجائے اپنے فون پر منظور کریں: جب اس کمپیوٹر کو آپ کی منظوری چاہیے، آپ کا فون آپ کا فنگر پرنٹ یا چہرہ مانگتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có khóa? Hãy phê duyệt trên điện thoại: khi máy tính này cần bạn đồng ý, điện thoại sẽ hỏi vân tay hoặc khuôn mặt của bạn."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有金鑰嗎？請改在手機上核准：這部電腦需要您同意時，手機會要求您的指紋或臉部。"
+          }
+        }
+      }
+    },
     "approval.security_key.add_title": {
       "extractionState": "manual",
       "localizations": {
@@ -29822,6 +30874,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "將您的安全金鑰新增至這部電腦"
+          }
+        }
+      }
+    },
+    "approval.security_key.add_what": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مفتاح الأمان مفتاح USB صغير، مثل YubiKey، توافق به على هذا الكمبيوتر. وهو اختياري."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Təhlükəsizlik açarı bu kompüterdə təsdiq etdiyiniz, YubiKey kimi kiçik USB açardır. İstəyə bağlıdır."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключът за сигурност е малък USB ключ, например YubiKey, с който одобрявате на този компютър. Не е задължителен."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সিকিউরিটি কী হলো একটি ছোট USB কী, যেমন YubiKey, যা দিয়ে আপনি এই কম্পিউটারে অনুমোদন করেন। এটি ঐচ্ছিক।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una clau de seguretat és una petita clau USB, com una YubiKey, amb què aproves en aquest ordinador. És opcional."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bezpečnostní klíč je malý USB klíč, třeba YubiKey, kterým na tomto počítači schvalujete. Je volitelný."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Sicherheitsschlüssel ist ein kleiner USB-Schlüssel, etwa ein YubiKey, mit dem du auf diesem Computer genehmigst. Er ist optional."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A security key is a small USB key, such as a YubiKey, that approves things on this computer. It's optional."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una llave de seguridad es una pequeña llave USB, como una YubiKey, que aprueba en este ordenador. Es opcional."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turvavõti on väike USB-võti, näiteks YubiKey, millega selles arvutis kinnitad. See on valikuline."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une clé de sécurité est une petite clé USB, comme une YubiKey, qui approuve sur cet ordinateur. Elle est facultative."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מפתח אבטחה הוא מפתח USB קטן, כמו YubiKey, שבעזרתו מאשרים במחשב הזה. הוא לא חובה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सुरक्षा कुंजी एक छोटी USB कुंजी है, जैसे YubiKey, जिससे आप इस कंप्यूटर पर मंज़ूरी देते हैं। यह वैकल्पिक है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigurnosni ključ mali je USB ključ, na primjer YubiKey, kojim odobravate na ovom računalu. Nije obavezan."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A biztonsági kulcs egy kis USB-kulcs, például egy YubiKey, amellyel ezen a számítógépen hagysz jóvá. Nem kötelező."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Անվտանգության բանալին փոքր USB բանալի է, օրինակ՝ YubiKey, որով հաստատում եք այս համակարգչում։ Այն պարտադիր չէ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunci keamanan adalah kunci USB kecil, seperti YubiKey, untuk menyetujui di komputer ini. Kunci ini opsional."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una chiave di sicurezza è una piccola chiave USB, come una YubiKey, che approva su questo computer. È facoltativa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セキュリティキーは、YubiKeyなどの小さなUSBキーで、このコンピュータでの承認に使います。使うかどうかは任意です。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "უსაფრთხოების გასაღები არის პატარა USB გასაღები, მაგალითად YubiKey, რომლითაც ამ კომპიუტერზე ადასტურებთ. ის არასავალდებულოა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "សោសុវត្ថិភាពគឺជាកូនសោ USB តូចមួយ ដូចជា YubiKey ដែលប្រើសម្រាប់អនុម័តនៅលើកុំព្យូទ័រនេះ។ វាមិនចាំបាច់ទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보안 키는 YubiKey 같은 작은 USB 키로, 이 컴퓨터에서 승인할 때 씁니다. 선택 사항입니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ກະແຈຄວາມປອດໄພແມ່ນກະແຈ USB ນ້ອຍໆ ເຊັ່ນ YubiKey ທີ່ໃຊ້ອະນຸມັດໃນຄອມພິວເຕີນີ້. ມັນບໍ່ບັງຄັບ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saugos raktas yra mažas USB raktas, pavyzdžiui, „YubiKey“, kuriuo tvirtinate šiame kompiuteryje. Jis neprivalomas."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drošības atslēga ir neliela USB atslēga, piemēram, YubiKey, ar ko apstiprināt šajā datorā. Tā nav obligāta."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Безбедносниот клуч е мал USB-клуч, на пример YubiKey, со кој одобруваш на овој компјутер. Не е задолжителен."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Аюулгүй байдлын түлхүүр нь YubiKey гэх мэт жижиг USB түлхүүр бөгөөд үүгээр та энэ компьютер дээр зөвшөөрнө. Заавал биш."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सुरक्षा कुञ्जी YubiKey जस्तो सानो USB कुञ्जी हो, जसले यो कम्प्युटरमा स्वीकृत गर्छ। यो ऐच्छिक हो।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een beveiligingssleutel is een kleine usb-sleutel, zoals een YubiKey, waarmee je op deze computer goedkeurt. Hij is optioneel."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klucz bezpieczeństwa to mały klucz USB, na przykład YubiKey, którym zatwierdzasz na tym komputerze. Jest opcjonalny."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma chave de segurança é uma pequena chave USB, como uma YubiKey, que aprova neste computador. É opcional."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma chave de segurança é uma pequena chave USB, como uma YubiKey, que aprova neste computador. É opcional."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O cheie de securitate este o mică cheie USB, de exemplu o YubiKey, cu care aprobați pe acest computer. Este opțională."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bezpečnostný kľúč je malý USB kľúč, napríklad YubiKey, ktorým na tomto počítači schvaľujete. Je voliteľný."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varnostni ključ je majhen ključ USB, na primer YubiKey, s katerim odobravate v tem računalniku. Ni obvezen."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çelësi i sigurisë është një çelës i vogël USB, si një YubiKey, me të cilin miratoni në këtë kompjuter. Është opsional."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigurnosni ključ je mali USB ključ, na primer YubiKey, kojim odobravate na ovom računaru. Nije obavezan."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กุญแจความปลอดภัยคือกุญแจ USB ขนาดเล็ก เช่น YubiKey ที่ใช้อนุมัติบนคอมพิวเตอร์เครื่องนี้ จะใช้หรือไม่ก็ได้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Howpsuzlyk açary bu kompýuterde tassyklamak üçin ulanylýan, YubiKey ýaly kiçijik USB açardyr. Ol hökmany däl."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Güvenlik anahtarı, bu bilgisayarda onay vermenizi sağlayan, YubiKey gibi küçük bir USB anahtardır. İsteğe bağlıdır."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سیکیورٹی کلید ایک چھوٹی USB کلید ہے، جیسے YubiKey، جس سے آپ اس کمپیوٹر پر منظوری دیتے ہیں۔ یہ اختیاری ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa bảo mật là một khóa USB nhỏ, chẳng hạn YubiKey, dùng để phê duyệt trên máy tính này. Bạn có thể dùng hoặc không."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安全金鑰是一種小型 USB 金鑰（例如 YubiKey），可在這部電腦上核准。是否使用由您決定。"
           }
         }
       }
@@ -36465,6 +37780,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "安全金鑰已被拔出，因此未核准任何項目。請求仍保留：準備好時再次核准。"
+          }
+        }
+      }
+    },
+    "approval.security_key.use_phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدام هاتفي"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonumdan istifadə et"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Използване на телефона ми"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আমার ফোন ব্যবহার করুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilitza el meu telèfon"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Použít můj telefon"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mein Handy verwenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use my phone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar mi teléfono"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kasuta minu telefoni"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser mon téléphone"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שימוש בטלפון שלי"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मेरा फ़ोन इस्तेमाल करें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koristi moj telefon"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A telefonom használata"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Օգտագործել իմ հեռախոսը"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gunakan ponsel saya"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa il mio telefono"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートフォンを使う"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ჩემი ტელეფონის გამოყენება"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ប្រើទូរសព្ទរបស់ខ្ញុំ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 휴대폰 사용"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ໃຊ້ໂທລະສັບຂອງຂ້ອຍ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naudoti mano telefoną"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izmantot manu tālruni"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Користи го мојот телефон"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Утсаа ашиглах"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मेरो फोन प्रयोग गर्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mijn telefoon gebruiken"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Użyj mojego telefonu"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar o meu telemóvel"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar meu celular"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folosesc telefonul"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Použiť môj telefón"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uporabi moj telefon"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Përdor telefonin tim"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koristi moj telefon"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใช้โทรศัพท์ของฉัน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonymy ulan"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonumu kullan"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "میرا فون استعمال کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dùng điện thoại của tôi"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用我的手機"
           }
         }
       }

@@ -111,7 +111,12 @@
     <string name="approval_request_kept">" សំណើត្រូវបានរក្សាទុក។"</string>
     <string name="approval_security_key_add">បន្ថែមកូនសោ</string>
     <string name="approval_security_key_add_enter_pin">បញ្ចូល PIN នៃសោសុវត្ថិភាពរបស់អ្នកដើម្បីបន្ថែមវា។ tafs សុំវារាល់ពេល ហើយមិនដែលរក្សាទុកទេ។</string>
+    <string name="approval_security_key_add_later">អ្នកអាចបន្ថែមកូនសោនៅពេលក្រោយ៖ ផ្គូផ្គងកុំព្យូទ័រនេះម្តងទៀតពីទូរសព្ទរបស់អ្នក នៅក្នុង គណនី › ឧបករណ៍។</string>
+    <string name="approval_security_key_add_not_password">នេះជា PIN របស់កូនសោផ្ទាល់ មិនមែនជាពាក្យសម្ងាត់ tafs ទេ។</string>
+    <string name="approval_security_key_add_plug_in">សូមដោតកូនសោរបស់អ្នក ដើម្បីបន្ថែមវា។</string>
+    <string name="approval_security_key_add_skip">គ្មានកូនសោទេ? សូមអនុម័តលើទូរសព្ទវិញ៖ ពេលកុំព្យូទ័រនេះត្រូវការការយល់ព្រមពីអ្នក ទូរសព្ទរបស់អ្នកនឹងសុំស្នាមម្រាមដៃ ឬមុខរបស់អ្នក។</string>
     <string name="approval_security_key_add_title">បន្ថែមសោសុវត្ថិភាពរបស់អ្នកទៅកុំព្យូទ័រនេះ</string>
+    <string name="approval_security_key_add_what">សោសុវត្ថិភាពគឺជាកូនសោ USB តូចមួយ ដូចជា YubiKey ដែលប្រើសម្រាប់អនុម័តនៅលើកុំព្យូទ័រនេះ។ វាមិនចាំបាច់ទេ។</string>
     <string name="approval_security_key_before">នេះត្រូវការសោសុវត្ថិភាពរបស់អ្នក៖ %1$s។ ដោតវា ចុចវា ហើយបញ្ចូល PIN របស់វា។</string>
     <string name="approval_security_key_enter_pin">បញ្ចូល PIN នៃសោសុវត្ថិភាពរបស់អ្នក។ tafs សុំវារាល់ពេល ហើយមិនដែលរក្សាទុកទេ។</string>
     <string name="approval_security_key_failed">សោសុវត្ថិភាពមិនអាចចុះហត្ថលេខាបានទេ ដូច្នេះគ្មានអ្វីត្រូវបានអនុម័តទេ។ សំណើត្រូវបានរក្សាទុក៖ អនុម័តម្តងទៀតនៅពេលអ្នករួចរាល់។</string>
@@ -138,6 +143,7 @@
         <item quantity="other">នៅសល់ការព្យាយាម %1$s មុនពេលសោចាក់សោ។</item>
     </plurals>
     <string name="approval_security_key_unplugged">សោសុវត្ថិភាពត្រូវបានដកចេញ ដូច្នេះគ្មានអ្វីត្រូវបានអនុម័តទេ។ សំណើត្រូវបានរក្សាទុក៖ អនុម័តម្តងទៀតនៅពេលអ្នករួចរាល់។</string>
+    <string name="approval_security_key_use_phone">ប្រើទូរសព្ទរបស់ខ្ញុំ</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="other">PIN ខុស។ នៅសល់ការព្យាយាម %1$s មុនពេលសោចាក់សោ។</item>
     </plurals>

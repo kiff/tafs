@@ -111,7 +111,12 @@
     <string name="approval_request_kept">リクエストは保持されています。</string>
     <string name="approval_security_key_add">キーを追加</string>
     <string name="approval_security_key_add_enter_pin">追加するにはセキュリティキーのPINを入力してください。tafsは毎回PINを求め、保存することはありません。</string>
+    <string name="approval_security_key_add_later">キーは後で追加できます。スマートフォンの「アカウント › デバイス」から、このコンピュータをもう一度ペアリングしてください。</string>
+    <string name="approval_security_key_add_not_password">これはキー自体のPINで、tafsのパスワードではありません。</string>
+    <string name="approval_security_key_add_plug_in">追加するには、キーを差し込んでください。</string>
+    <string name="approval_security_key_add_skip">キーがない場合は、代わりにスマートフォンで承認してください。このコンピュータで承認が必要になると、スマートフォンが指紋または顔を求めます。</string>
     <string name="approval_security_key_add_title">このコンピュータにセキュリティキーを追加</string>
+    <string name="approval_security_key_add_what">セキュリティキーは、YubiKeyなどの小さなUSBキーで、このコンピュータでの承認に使います。使うかどうかは任意です。</string>
     <string name="approval_security_key_before">この操作にはセキュリティキーが必要です：%1$s。キーを差し込み、タッチして、PIN を入力してください。</string>
     <string name="approval_security_key_enter_pin">セキュリティキーのPINを入力してください。tafsは毎回PINを求め、保存することはありません。</string>
     <string name="approval_security_key_failed">セキュリティキーで署名できなかったため、何も承認されていません。リクエストは保持されています。準備ができたらもう一度承認してください。</string>
@@ -138,6 +143,7 @@
         <item quantity="other">キーがロックされるまで、あと%1$s回試せます。</item>
     </plurals>
     <string name="approval_security_key_unplugged">セキュリティキーが抜かれたため、何も承認されていません。リクエストは保持されています。準備ができたらもう一度承認してください。</string>
+    <string name="approval_security_key_use_phone">スマートフォンを使う</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="other">PINが違います。キーがロックされるまで、あと%1$s回試せます。</item>
     </plurals>

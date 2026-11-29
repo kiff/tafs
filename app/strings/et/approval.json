@@ -52,7 +52,12 @@
   "approval.request_kept": " Päring jääb alles.",
   "approval.security_key.add": "Lisa võti",
   "approval.security_key.add_enter_pin": "Turvavõtme lisamiseks sisesta selle PIN-kood. tafs küsib seda iga kord ega salvesta seda kunagi.",
+  "approval.security_key.add_later": "Võtme saad lisada hiljem: seo see arvuti uuesti telefonist, vaates Konto › Seadmed.",
+  "approval.security_key.add_not_password": "See on võtme enda PIN, mitte tafsi parool.",
+  "approval.security_key.add_plug_in": "Lisamiseks ühenda oma võti.",
+  "approval.security_key.add_skip": "Võtit pole? Kinnita hoopis telefonis: kui see arvuti vajab sinu nõusolekut, küsib telefon sinu sõrmejälge või nägu.",
   "approval.security_key.add_title": "Lisa oma turvavõti sellesse arvutisse",
+  "approval.security_key.add_what": "Turvavõti on väike USB-võti, näiteks YubiKey, millega selles arvutis kinnitad. See on valikuline.",
   "approval.security_key.before": "See vajab sinu turvavõtit: {act}. Ühenda see, puuduta seda ja sisesta selle PIN.",
   "approval.security_key.enter_pin": "Sisesta oma turvavõtme PIN-kood. tafs küsib seda iga kord ega salvesta seda kunagi.",
   "approval.security_key.failed": "Turvavõti ei saanud allkirjastada, seega midagi ei kinnitatud. Päring jääb alles: kinnita uuesti, kui oled valmis.",
@@ -80,6 +85,7 @@
     "other": "Enne võtme lukustumist on jäänud {count} katset."
   },
   "approval.security_key.unplugged": "Turvavõti eemaldati, seega midagi ei kinnitatud. Päring jääb alles: kinnita uuesti, kui oled valmis.",
+  "approval.security_key.use_phone": "Kasuta minu telefoni",
   "approval.security_key.wrong_pin": {
     "one": "Vale PIN-kood. Enne võtme lukustumist on jäänud {count} katse.",
     "other": "Vale PIN-kood. Enne võtme lukustumist on jäänud {count} katset."

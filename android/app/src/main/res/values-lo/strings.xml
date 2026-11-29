@@ -111,7 +111,12 @@
     <string name="approval_request_kept">" ຄຳຂໍຖືກເກັບໄວ້."</string>
     <string name="approval_security_key_add">ເພີ່ມກຸນແຈ</string>
     <string name="approval_security_key_add_enter_pin">ໃສ່ PIN ຂອງກຸນແຈຄວາມປອດໄພຂອງທ່ານເພື່ອເພີ່ມມັນ. tafs ຖາມທຸກຄັ້ງ ແລະ ບໍ່ເກັບມັນ.</string>
+    <string name="approval_security_key_add_later">ທ່ານສາມາດເພີ່ມກະແຈພາຍຫຼັງໄດ້: ຈັບຄູ່ຄອມພິວເຕີນີ້ອີກຄັ້ງຈາກໂທລະສັບຂອງທ່ານ ໃນ ບັນຊີ › ອຸປະກອນ.</string>
+    <string name="approval_security_key_add_not_password">ນີ້ແມ່ນ PIN ຂອງກະແຈເອງ ບໍ່ແມ່ນລະຫັດຜ່ານ tafs.</string>
+    <string name="approval_security_key_add_plug_in">ສຽບກະແຈຂອງທ່ານເພື່ອເພີ່ມມັນ.</string>
+    <string name="approval_security_key_add_skip">ບໍ່ມີກະແຈບໍ? ອະນຸມັດໃນໂທລະສັບແທນ: ເມື່ອຄອມພິວເຕີນີ້ຕ້ອງການການອະນຸຍາດຈາກທ່ານ ໂທລະສັບຂອງທ່ານຈະຂໍລາຍນິ້ວມື ຫຼື ໃບໜ້າຂອງທ່ານ.</string>
     <string name="approval_security_key_add_title">ເພີ່ມກຸນແຈຄວາມປອດໄພຂອງທ່ານໃນຄອມພິວເຕີນີ້</string>
+    <string name="approval_security_key_add_what">ກະແຈຄວາມປອດໄພແມ່ນກະແຈ USB ນ້ອຍໆ ເຊັ່ນ YubiKey ທີ່ໃຊ້ອະນຸມັດໃນຄອມພິວເຕີນີ້. ມັນບໍ່ບັງຄັບ.</string>
     <string name="approval_security_key_before">ສິ່ງນີ້ຕ້ອງການກຸນແຈຄວາມປອດໄພຂອງທ່ານ: %1$s. ສຽບມັນ, ແຕະມັນ ແລ້ວໃສ່ PIN ຂອງມັນ.</string>
     <string name="approval_security_key_enter_pin">ໃສ່ PIN ຂອງກຸນແຈຄວາມປອດໄພຂອງທ່ານ. tafs ຖາມທຸກຄັ້ງ ແລະ ບໍ່ເກັບມັນ.</string>
     <string name="approval_security_key_failed">ກຸນແຈຄວາມປອດໄພລົງລາຍເຊັນບໍ່ໄດ້ ສະນັ້ນບໍ່ມີຫຍັງຖືກອະນຸມັດ. ຄຳຂໍຖືກເກັບໄວ້: ອະນຸມັດອີກເມື່ອທ່ານພ້ອມ.</string>
@@ -138,6 +143,7 @@
         <item quantity="other">ເຫຼືອ %1$s ຄັ້ງກ່ອນກຸນແຈລັອກ.</item>
     </plurals>
     <string name="approval_security_key_unplugged">ກຸນແຈຄວາມປອດໄພຖືກຖອດ ສະນັ້ນບໍ່ມີຫຍັງຖືກອະນຸມັດ. ຄຳຂໍຖືກເກັບໄວ້: ອະນຸມັດອີກເມື່ອທ່ານພ້ອມ.</string>
+    <string name="approval_security_key_use_phone">ໃຊ້ໂທລະສັບຂອງຂ້ອຍ</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="other">PIN ຜິດ. ເຫຼືອ %1$s ຄັ້ງກ່ອນກຸນແຈລັອກ.</item>
     </plurals>

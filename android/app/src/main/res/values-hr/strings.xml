@@ -113,7 +113,12 @@
     <string name="approval_request_kept">" Zahtjev je sačuvan."</string>
     <string name="approval_security_key_add">Dodajte ključ</string>
     <string name="approval_security_key_add_enter_pin">Unesite PIN svojeg sigurnosnog ključa da ga dodate. tafs ga traži svaki put i nikad ga ne sprema.</string>
+    <string name="approval_security_key_add_later">Ključ možete dodati kasnije: ponovno uparite ovo računalo s telefona, u Račun › Uređaji.</string>
+    <string name="approval_security_key_add_not_password">Ovo je PIN samog ključa, a ne lozinka za tafs.</string>
+    <string name="approval_security_key_add_plug_in">Uključite ključ da biste ga dodali.</string>
+    <string name="approval_security_key_add_skip">Nemate ključ? Odobravajte na telefonu: kad ovo računalo treba vaše odobrenje, telefon traži otisak prsta ili lice.</string>
     <string name="approval_security_key_add_title">Dodajte svoj sigurnosni ključ ovom računalu</string>
+    <string name="approval_security_key_add_what">Sigurnosni ključ mali je USB ključ, na primjer YubiKey, kojim odobravate na ovom računalu. Nije obavezan.</string>
     <string name="approval_security_key_before">Za to je potreban vaš sigurnosni ključ: %1$s. Priključite ga, dodirnite ga i unesite njegov PIN.</string>
     <string name="approval_security_key_enter_pin">Unesite PIN svojeg sigurnosnog ključa. tafs ga traži svaki put i nikad ga ne sprema.</string>
     <string name="approval_security_key_failed">Sigurnosni ključ nije mogao potpisati pa ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad budete spremni.</string>
@@ -142,6 +147,7 @@
         <item quantity="other">Preostalo je %1$s pokušaja prije zaključavanja ključa.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Sigurnosni ključ je iskopčan pa ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad budete spremni.</string>
+    <string name="approval_security_key_use_phone">Koristi moj telefon</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Pogrešan PIN. Preostao je %1$s pokušaj prije zaključavanja ključa.</item>
         <item quantity="few">Pogrešan PIN. Preostala su %1$s pokušaja prije zaključavanja ključa.</item>

@@ -52,7 +52,12 @@
   "approval.request_kept": " Zahtjev je sačuvan.",
   "approval.security_key.add": "Dodajte ključ",
   "approval.security_key.add_enter_pin": "Unesite PIN svojeg sigurnosnog ključa da ga dodate. tafs ga traži svaki put i nikad ga ne sprema.",
+  "approval.security_key.add_later": "Ključ možete dodati kasnije: ponovno uparite ovo računalo s telefona, u Račun › Uređaji.",
+  "approval.security_key.add_not_password": "Ovo je PIN samog ključa, a ne lozinka za tafs.",
+  "approval.security_key.add_plug_in": "Uključite ključ da biste ga dodali.",
+  "approval.security_key.add_skip": "Nemate ključ? Odobravajte na telefonu: kad ovo računalo treba vaše odobrenje, telefon traži otisak prsta ili lice.",
   "approval.security_key.add_title": "Dodajte svoj sigurnosni ključ ovom računalu",
+  "approval.security_key.add_what": "Sigurnosni ključ mali je USB ključ, na primjer YubiKey, kojim odobravate na ovom računalu. Nije obavezan.",
   "approval.security_key.before": "Za to je potreban vaš sigurnosni ključ: {act}. Priključite ga, dodirnite ga i unesite njegov PIN.",
   "approval.security_key.enter_pin": "Unesite PIN svojeg sigurnosnog ključa. tafs ga traži svaki put i nikad ga ne sprema.",
   "approval.security_key.failed": "Sigurnosni ključ nije mogao potpisati pa ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad budete spremni.",
@@ -81,6 +86,7 @@
     "other": "Preostalo je {count} pokušaja prije zaključavanja ključa."
   },
   "approval.security_key.unplugged": "Sigurnosni ključ je iskopčan pa ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad budete spremni.",
+  "approval.security_key.use_phone": "Koristi moj telefon",
   "approval.security_key.wrong_pin": {
     "one": "Pogrešan PIN. Preostao je {count} pokušaj prije zaključavanja ključa.",
     "few": "Pogrešan PIN. Preostala su {count} pokušaja prije zaključavanja ključa.",
