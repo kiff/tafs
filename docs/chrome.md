@@ -773,12 +773,14 @@ role and its name, so a product tile is one item with its price, seller and deli
 middle of one. The same spec holds for planque's hosted browser; one shared vector (`vectors/browser-read.json`) is read
 by both. The plain-text read stays, as an option for an article, never the default.
 
-### `read_page {ref?, max_elements?}`
+### `read_page {ref?, from?, max_elements?}`
 
-Answers `{read_id, url, title, tree, more?, next_ref?}`.
+Answers `{read_id, url, title, tree, more?, next_ref?}`. `ref` reads one subtree; `from` takes a read's `next_ref` and
+goes on from there; a step carries one or the other, never both.
 
 - **A node is exactly `{ref, role, name, url?, children?, act?}`**, and nothing else: planque decodes a read strictly and
-  drops one with any other key, so a value can never arrive under a new name.
+  drops one with any other key, so a value can never arrive under a new name. A `text` node has a ref too (its element's
+  path and the run's place, `e1.2t0`); it's never a view act's target.
   - `role`: the element's ARIA role (explicit, else implicit). **Plain text gets `text`**: a text run that is no element's
     name of its own (a tile's "288,– €", "Sold by …") is a `text` node, **kept inside its tile**, in document order.
   - `name`: the accessible name (`aria-labelledby`, `aria-label`, the content, `alt`, `title`), trimmed to 300 characters.
@@ -791,12 +793,14 @@ Answers `{read_id, url, title, tree, more?, next_ref?}`.
     (a sort or filter `<select>`, or an ARIA `listbox`/`menu` whose options are chosen), `"check"`, or `"page"`. planque
     checks a view act against it (below).
 - **Refs are stable for the same page:** a ref is made from the node's place in document order (its path), never from a
-  per-tab counter, so `read_page {ref: next_ref}` after a reload (the hosted browser keeps no tab between calls) lands on
-  the same node. A page that changed since answers `page_changed`, never another node under the same ref.
+  per-tab counter, so `read_page {from: next_ref}` after a reload (the hosted browser keeps no tab between calls) goes on
+  from the same node. A page that changed since answers `page_changed`, never another node under the same ref.
 - **Limited by elements, and by bytes:** the default read starts at the main content (`<main>` or `role="main"`, else the
   body) and gives at most **200** elements (a caller may ask up to 400); `read_page {ref}` reads one subtree, up to 1,000.
-  An answer also stops at **64 KB**. Either way, `more: true` and `next_ref` say where the next read starts, and a node
-  comes whole with its children: an item is never cut. Hidden elements are left out, and open shadow roots are in
+  An answer also stops at **64 KB**. Either way, `more: true` and `next_ref` say where the next read starts: the first node
+  not given, which may be inside a list. A long list is given in part, cut between whole items; an item (a list item, a
+  tile, a row) comes whole with its children and is never cut, and a read with `from` gives the containers around it
+  again, holding only what's after it. Hidden elements are left out, and open shadow roots are in
   (slotted content through its slot).
 - **Fields give their role and label, never their value.** `textbox`, `searchbox`, `combobox`, `spinbutton`, `slider` and
   anything `contenteditable` give `{ref, role, name}` with the label as `name`. **A `<select>` or listbox gives its options
@@ -843,10 +847,25 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
   name hits no refused word (planque runs the same lists). The reader's own check, on the page itself, is the second.
 - **A scripted view act sends nothing.** Choosing a sort or a filter, ticking a box, a "show more" button and an ARIA menu
   run the page's own handlers, so words alone can't guard them. While one runs, the tab is fenced: the extension adds
-  declarativeNetRequest session rules on that tab (it has no `debugger` permission) that block every request whose
-  method isn't GET or HEAD, and every main-frame navigation off the grant's sites; the hosted browser intercepts the same
-  in its own session. A request that's blocked is never sent, and the act answers `sent_data` (a body was refused) or
-  `off_site`, with nothing done on the shop. The fence is lifted when the act's read is taken. A plain `menuitem` counts
+  declarativeNetRequest session rules (it has no `debugger` permission) that block, on that tab, every request whose
+  method isn't GET or HEAD and any new WebSocket; **and, for the site's own service worker (whose requests carry no tab,
+  `tabId: -1`), every request it starts from the grant's sites whose method isn't GET or HEAD**, so a handler can't hand
+  the send to its worker. The run's fence already stops every page and frame off the grant's sites. The hosted browser
+  intercepts the same in its own session.
+  - **How the extension knows:** `webRequest`, observing only (no warning at install; `declarativeNetRequestFeedback` is
+    ignored for a store install). A listener on `onErrorOccurred` is added when the act starts and removed when its read
+    is taken, filtered to the run's tab (and `-1`), with no `extraInfoSpec`: it reads a blocked request's method, host
+    and error, and keeps only whether one was refused. Nothing of it is stored, logged or sent. Without that signal, a
+    view act is refused before it runs (`browser_unavailable`); it never answers as if it had succeeded.
+  - **What counts:** a blocked request with a body **to the grant's sites, or to a payment host** (the vector's
+    `payment_hosts`) answers `sent_data`, and a page off the sites `off_site`, with nothing done on the shop. A tracker's
+    blocked beacon elsewhere is blocked all the same, and doesn't fail the act.
+  - **After a `select` or `page` act,** an address whose path holds a cart or checkout word (the vector's `cart_paths`)
+    answers `refused_word`.
+  - **What the fence can't stop**, so nothing relies on it: a `GET` with a side effect (`/cart/add?sku=…`, a `GET`
+    beacon), and data on a WebSocket the page opened before the act. The word lists and the form's kind stay the guard
+    there.
+  - The fence is lifted when the act's read is taken. A plain `menuitem` counts
   only inside a sort or filter menu (the menu's or its button's name is a sort or filter word, in the page's language);
   any other menu item is refused (`not_a_view`).
 - **A view act answers with the read after it**, in the same call, with the resulting `url` and `in_address: false` when
