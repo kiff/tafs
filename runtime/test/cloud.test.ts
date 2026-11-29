@@ -6801,15 +6801,22 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const { w, note, answer } = await paused(better);
     w.agents.access.set("u_ana", { cards_manage: true });
     const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
-    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, summary: "Answers refund requests within its Card." });
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, job: "custom", work: { kickoff: "Answer refund requests." }, summary: "Answers refund requests within its Card." });
     await note();
     const n = (answer() as { answer: { version: number } }).answer.version;
     const kept = w.tafs.held.get(`t_acme#${RAE}`)!;
+    // The version's definition opens with its own line, never the live one's (29 Nov: a version's summary dropped
+    // "screenshots", and its runs still read the live line).
+    const def = w.agents.versionDefs.get(`t_acme|${RAE}|${n}`)!;
+    expect(def.instructions).toContain("What this job does: Offers a free month to customers who cancel.");
+    expect(def.instructions).not.toContain("Answers refund requests within its Card.");
     // Made, not live: the line stays the live version's.
     expect(kept.summary).toBe("Answers refund requests within its Card.");
     expect(kept.summaries).toEqual({ "1": "Answers refund requests within its Card.", [String(n)]: "Offers a free month to customers who cancel." });
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).body).toEqual({ live: n });
     expect(w.tafs.held.get(`t_acme#${RAE}`)?.summary).toBe("Offers a free month to customers who cancel.");
+    // The taf's kept definition is built with the live version's line too, so a rebuild never brings the old one back.
+    expect(w.tafs.held.get(`t_acme#${RAE}`)?.definition).toBe(digest(definition(RAE, jobOf(w.tafs.held.get(`t_acme#${RAE}`)!), { budgetCents: rae.budgetCents, ownerNotes: w.tafs.held.get(`t_acme#${RAE}`)?.ownerNotes, actionResults: rae.actionResults })));
     const home = await call(w, "GET", "/v1/home", { token: "ana" });
     expect((home.body.tafs as Array<{ id: string; job_summary?: string }>).find((t) => t.id === RAE)?.job_summary).toBe("Offers a free month to customers who cancel.");
     // Back to version 1: its line comes back.

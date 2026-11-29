@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fourteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@11", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@41", "did-this-happen@1", "draft-the-card@57", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@23", "set-up-a-taf@16", "the-dial@8", "the-tafs@2", "usage-and-plans@3"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@12", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@41", "did-this-happen@1", "draft-the-card@57", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@23", "set-up-a-taf@16", "the-dial@8", "the-tafs@2", "usage-and-plans@3"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -614,6 +614,10 @@ describe("Coach's core", () => {
     const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
     // A browser taf's Card said it "reads only" while browse_open is classed a write: opening a URL can act on a shop.
     expect(browser).toContain("Its rules name the sites and what the taf does there: it opens pages on them and reads them, never that it only reads, since opening a page can act on a site.");
+    // A browser taf's tool title and Card said "read a page and take a screenshot" while reading a page keeps no picture.
+    expect(browser).toContain("A title says what the tool does, in the owner's language, as plainly as planque's own: \"Open a page\", \"Read a page\". Never a screenshot or a picture: reading a page keeps none.");
+    expect(browser).toContain("Nothing it writes promises a screenshot or a picture of a page: reading a page keeps none; the taf opens a page and reads it.");
+    expect(browser).not.toMatch(/take a screenshot|takes a screenshot|with a screenshot/i);
     expect(browser).toContain("A version that changes its sites writes every list of them and every start page again, in how and notes: each list names all its sites and no other, or tafs cloud sends the result back.");
     // Demo 1, 29 Nov: Otto.de opened, but a taf that only reads had no way to search: its instructions give the site's own search address.
     expect(browser).toContain("or the site's own search address with its words in it (https://shop.example/search/<words>), on one of its sites, when the job searches: write that address into its instructions, as the site uses it. No other address.");

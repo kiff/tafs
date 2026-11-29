@@ -31,6 +31,10 @@ on:
         description: "Phone only: a debug APK with the onboarding and the sign-in inside tafs on, for K5 on a test device (a run artifact; nothing goes to Play)"
         type: boolean
         default: false
+      console_clear:
+        description: "Play Console's \"Changes not yet submitted for review\" holds nothing but this release (checked by hand): with managed publishing on, the upload may then commit, which sends every pending change for review"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -314,6 +318,8 @@ jobs:
         if: vars.PLAY_UPLOAD == 'on'
         env:
           PLAY_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+          # Only a run started by hand with console_clear ticked: never a merge's run, never a default.
+          PLAY_CONSOLE_CLEAR: ${{ github.event_name == 'workflow_dispatch' && inputs.console_clear && 'yes' || '' }}
         run: python3 play/play_internal.py --upload app/build/outputs/bundle/release/app-release.aab
 
   # The watch's signed release bundle, by hand (form: wear) or on a merge to main that raised the watch's versionCode, once
@@ -394,4 +400,6 @@ jobs:
         if: vars.WEAR_UPLOAD == 'on'
         env:
           PLAY_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+          # Only a run started by hand with console_clear ticked: never a merge's run, never a default.
+          PLAY_CONSOLE_CLEAR: ${{ github.event_name == 'workflow_dispatch' && inputs.console_clear && 'yes' || '' }}
         run: python3 play/play_internal.py --wear --upload wear/build/outputs/bundle/release/wear-release.aab

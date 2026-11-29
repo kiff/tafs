@@ -1,0 +1,1 @@
+- **An Android release never sends Play Console's saved changes for review on its own.** With managed publishing on, the internal upload commits only when the run was started by hand with `console_clear` ticked, after checking Publishing overview holds nothing else; a merge's run stops with nothing committed and says why. See [the Android app](docs/android-app.md).

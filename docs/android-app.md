@@ -287,9 +287,12 @@ guardrails. Promoting a release beyond internal (Play review) is the owner's, in
 (`changesNotSentForReview=true`): on 20 Nov a plain commit, with managed publishing off, sent every change pending in the
 console for review and restarted production's. Play's managed publishing is on since then, and with it on Play refuses that
 parameter (400, "Changes are sent for review automatically. The query parameter changesNotSentForReview must not be set.",
-21 Nov): on those words alone, and no others, the script commits the edit plainly (`commit`). The internal release has
-reached testers without Publish all the same (146 on 25 Nov, 149 on 27 Nov, seen on a tester's phone), so the run's last
-line no longer says it waits. Anything else saved in the console still waits for Publish. Any other refusal commits nothing. While a production review is in
+21 Nov). A plain commit then sends every change saved in the console for review with the release (on 29 Nov, 155's
+upload sent a saved production change for 154), so on those words the script commits nothing and says why, **unless the
+run was started by hand with `console_clear` ticked** (`PLAY_CONSOLE_CLEAR=yes`, never set on a merge's run): whoever
+ticks it has checked Publishing overview's "Changes not yet submitted for review" holds nothing but this release. Then
+the edit is committed plainly (`commit`). The internal release has reached testers without Publish when committed (146 on
+25 Nov, 149 on 27 Nov, seen on a tester's phone). Any other refusal commits nothing. While a production review is in
 flight, no internal upload runs until the review ends (row 44's 0.4.4-timing waited for 128). **Before merging a pull
 request that raises either `versionCode`**, Play Console's Publishing overview must list nothing saved and not yet sent for
 review: with managed publishing on, the plain commit sends every saved change for review with the release (on 22 Nov,
