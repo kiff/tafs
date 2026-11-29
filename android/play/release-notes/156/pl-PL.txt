@@ -1,3 +1,3 @@
 • Link w odpowiedzi tafa pyta teraz przed otwarciem i najpierw pokazuje stronę, na którą naprawdę prowadzi. Link, który mógłby ukryć inną stronę, nigdy się nie otwiera. Zwykły adres strony jest teraz linkiem, który można dotknąć.
 • Gdy piszesz, kiedy karta czeka, pod Twoją wiadomością widać teraz „Wiadomość zamiast odpowiedzi”.
-• Gdy sprawdzanie działającej wersji czyta jeszcze usunięte połączenie, Wersje o tym mówią i pokazują „Przenieś sprawdzenie”.
+• Gdy sprawdzenie zainstalowanej wersji nadal czyta usunięte połączenie, Wersje o tym mówią i pokazują „Przenieś sprawdzenie”.
