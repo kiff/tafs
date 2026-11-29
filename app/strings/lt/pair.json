@@ -11,6 +11,7 @@
   "pair.new_code": "Rodyti naują kodą",
   "pair.passkey_why_body": "Jis lieka šiame įrenginyje ({device}), apsaugotas: {biometry}. Su juo šis įrenginys tvirtina jūsų taf veiksmus, ir niekas nepatvirtinama be jūsų. Toliau Windows paprašys jūsų veido, piršto atspaudo ar PIN.",
   "pair.passkey_why_go": "Sukurti prieigos raktą",
+  "pair.passkey_why_optional": "Jis neprivalomas. Be jo šis įrenginys ({device}) vis tiek rodo jūsų taf, o tvirtinate telefone.",
   "pair.passkey_why_title": "Sukurkite prieigos raktą šiam įrenginiui ({device})",
   "pair.refused_key_registered": "Jūsų telefonas praneša, kad šis įrenginys ({device}) jau susietas su jūsų paskyra. Parodykite naują kodą ir nuskaitykite jį dar kartą.",
   "pair.refused_other": "Jūsų telefonui nepavyko pridėti šio įrenginio ({device}). Parodykite naują kodą ir nuskaitykite jį dar kartą.",

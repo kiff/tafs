@@ -11,6 +11,7 @@
   "pair.new_code": "Yeni kod göstərin",
   "pair.passkey_why_body": "O, bu {device} üzərində, {biometry} arxasında qalır. Onunla bu {device} taf-larınızın əməliyyatlarını təsdiq edir və heç nə siz olmadan təsdiqlənmir. Növbəti addımda Windows üzünüzü, barmaq izinizi və ya PIN-inizi istəyir.",
   "pair.passkey_why_go": "Giriş açarı yaradın",
+  "pair.passkey_why_optional": "İstəyə bağlıdır. Onsuz da bu {device} taf-larınızı göstərir, təsdiqi isə telefonda edirsiniz.",
   "pair.passkey_why_title": "Bu {device} üçün giriş açarı yaradın",
   "pair.refused_key_registered": "Telefonunuz bildirir ki, bu {device} artıq hesabınızla cütləşib. Yeni kod göstərin və yenidən skan edin.",
   "pair.refused_other": "Telefonunuz bu {device} əlavə edə bilmədi. Yeni kod göstərin və yenidən skan edin.",

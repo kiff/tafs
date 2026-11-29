@@ -57,6 +57,7 @@
   "approval.security_key.add_plug_in": "شامل کرنے کے لیے اپنی کلید لگائیں۔",
   "approval.security_key.add_skip": "کلید نہیں ہے؟ اس کی بجائے اپنے فون پر منظور کریں: جب اس کمپیوٹر کو آپ کی منظوری چاہیے، آپ کا فون آپ کا فنگر پرنٹ یا چہرہ مانگتا ہے۔",
   "approval.security_key.add_title": "اپنی سیکیورٹی کلید اس کمپیوٹر میں شامل کریں",
+  "approval.security_key.add_title_optional": "اس کمپیوٹر کے لیے سیکیورٹی کلید (اختیاری)",
   "approval.security_key.add_what": "سیکیورٹی کلید ایک چھوٹی USB کلید ہے، جیسے YubiKey، جس سے آپ اس کمپیوٹر پر منظوری دیتے ہیں۔ یہ اختیاری ہے۔",
   "approval.security_key.before": "اس کے لیے آپ کی سیکیورٹی کلید چاہیے: {act}۔ اسے لگائیں، پھر اسے چھوئیں اور اس کا PIN درج کریں۔",
   "approval.security_key.enter_pin": "اپنی سیکیورٹی کلید کا PIN درج کریں۔ tafs ہر بار اسے مانگتا ہے اور کبھی محفوظ نہیں کرتا۔",

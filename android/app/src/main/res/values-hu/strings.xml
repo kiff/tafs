@@ -117,6 +117,7 @@
     <string name="approval_security_key_add_plug_in">A hozzáadáshoz csatlakoztasd a kulcsodat.</string>
     <string name="approval_security_key_add_skip">Nincs kulcsod? Hagyd jóvá a telefonodon: ha ennek a számítógépnek szüksége van az engedélyedre, a telefonod az ujjlenyomatodat vagy az arcodat kéri.</string>
     <string name="approval_security_key_add_title">A biztonsági kulcsod hozzáadása ehhez a számítógéphez</string>
+    <string name="approval_security_key_add_title_optional">Biztonsági kulcs ehhez a számítógéphez (nem kötelező)</string>
     <string name="approval_security_key_add_what">A biztonsági kulcs egy kis USB-kulcs, például egy YubiKey, amellyel ezen a számítógépen hagysz jóvá. Nem kötelező.</string>
     <string name="approval_security_key_before">Ehhez a biztonsági kulcsodra van szükség: %1$s. Csatlakoztasd, érintsd meg, és add meg a PIN-kódját.</string>
     <string name="approval_security_key_enter_pin">Add meg a biztonsági kulcsod PIN-kódját. A tafs minden alkalommal kéri, és soha nem tárolja.</string>
@@ -1704,6 +1705,7 @@
     <string name="pair_new_code">Új kód megjelenítése</string>
     <string name="pair_passkey_why_body">Ezen az eszközön (%1$s) marad, ezzel védve: %2$s. Vele ez az eszköz jóváhagyja a tafjaid műveleteit, és nélküled semmi sem lesz jóváhagyva. A Windows ezután az arcodat, ujjlenyomatodat vagy PIN-kódodat kéri.</string>
     <string name="pair_passkey_why_go">Jelkulcs létrehozása</string>
+    <string name="pair_passkey_why_optional">Nem kötelező. Nélküle is mutatja ez az eszköz (%1$s) a tafjaidat, és a telefonodon hagysz jóvá.</string>
     <string name="pair_passkey_why_title">Jelkulcs létrehozása ehhez az eszközhöz (%1$s)</string>
     <string name="pair_refused_key_registered">A telefonod szerint ez az eszköz (%1$s) már párosítva van a fiókoddal. Jeleníts meg új kódot, és olvasd be újra.</string>
     <string name="pair_refused_other">A telefonod nem tudta hozzáadni ezt az eszközt (%1$s). Jeleníts meg új kódot, és olvasd be újra.</string>

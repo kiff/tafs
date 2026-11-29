@@ -117,6 +117,7 @@
     <string name="approval_security_key_add_plug_in">Connecta la clau per afegir-la.</string>
     <string name="approval_security_key_add_skip">No tens clau? Aprova-ho al telèfon: quan aquest ordinador necessiti el teu vistiplau, el telèfon et demanarà l\'empremta o la cara.</string>
     <string name="approval_security_key_add_title">Afegeix la teva clau de seguretat a aquest ordinador</string>
+    <string name="approval_security_key_add_title_optional">Una clau de seguretat per a aquest ordinador (opcional)</string>
     <string name="approval_security_key_add_what">Una clau de seguretat és una petita clau USB, com una YubiKey, amb què aproves en aquest ordinador. És opcional.</string>
     <string name="approval_security_key_before">Això necessita la teva clau de seguretat: %1$s. Connecta-la, toca-la i introdueix el seu PIN.</string>
     <string name="approval_security_key_enter_pin">Introdueix el PIN de la teva clau de seguretat. tafs el demana cada cop i mai no el desa.</string>
@@ -1704,6 +1705,7 @@
     <string name="pair_new_code">Mostra un codi nou</string>
     <string name="pair_passkey_why_body">Es queda en aquest dispositiu (%1$s), darrere de %2$s. Amb ella, aquest dispositiu aprova les accions dels teus taf, i no s\'aprova res sense tu. A continuació Windows et demana el rostre, l\'empremta o el PIN.</string>
     <string name="pair_passkey_why_go">Crea la clau d\'accés</string>
+    <string name="pair_passkey_why_optional">És opcional. Sense ella, aquest dispositiu (%1$s) continua mostrant els teus taf, i aproves al telèfon.</string>
     <string name="pair_passkey_why_title">Crea una clau d\'accés per a aquest dispositiu (%1$s)</string>
     <string name="pair_refused_key_registered">El teu telèfon diu que aquest dispositiu (%1$s) ja està aparellat al teu compte. Mostra un codi nou i torna a escanejar.</string>
     <string name="pair_refused_other">El teu telèfon no ha pogut afegir aquest dispositiu (%1$s). Mostra un codi nou i torna a escanejar.</string>

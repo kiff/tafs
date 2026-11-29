@@ -118,6 +118,7 @@
     <string name="approval_security_key_add_plug_in">Conectați cheia pentru a o adăuga.</string>
     <string name="approval_security_key_add_skip">Nu aveți cheie? Aprobați pe telefon: când acest computer are nevoie de acordul dvs., telefonul vă cere amprenta sau fața.</string>
     <string name="approval_security_key_add_title">Adăugați cheia de securitate pe acest computer</string>
+    <string name="approval_security_key_add_title_optional">O cheie de securitate pentru acest computer (opțională)</string>
     <string name="approval_security_key_add_what">O cheie de securitate este o mică cheie USB, de exemplu o YubiKey, cu care aprobați pe acest computer. Este opțională.</string>
     <string name="approval_security_key_before">Aceasta are nevoie de cheia dvs. de securitate: %1$s. Conectați-o, atingeți-o și introduceți PIN-ul ei.</string>
     <string name="approval_security_key_enter_pin">Introduceți PIN-ul cheii de securitate. tafs îl cere de fiecare dată și nu îl stochează niciodată.</string>
@@ -1764,6 +1765,7 @@
     <string name="pair_new_code">Afișați un cod nou</string>
     <string name="pair_passkey_why_body">Rămâne pe acest dispozitiv (%1$s), protejată de %2$s. Cu ea, acest dispozitiv aprobă acțiunile tafurilor dvs. și nimic nu se aprobă fără dvs. Windows vă cere apoi fața, amprenta sau PIN-ul.</string>
     <string name="pair_passkey_why_go">Creați cheia de acces</string>
+    <string name="pair_passkey_why_optional">Este opțională. Fără ea, acest dispozitiv (%1$s) vă arată în continuare tafurile, iar dvs. aprobați pe telefon.</string>
     <string name="pair_passkey_why_title">Creați o cheie de acces pentru acest dispozitiv (%1$s)</string>
     <string name="pair_refused_key_registered">Telefonul spune că acest dispozitiv (%1$s) este deja asociat contului dvs. Afișați un cod nou și scanați-l din nou.</string>
     <string name="pair_refused_other">Telefonul nu a putut adăuga acest dispozitiv (%1$s). Afișați un cod nou și scanați-l din nou.</string>

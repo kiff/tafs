@@ -117,6 +117,7 @@
     <string name="approval_security_key_add_plug_in">Eklemek için anahtarınızı takın.</string>
     <string name="approval_security_key_add_skip">Anahtarınız yok mu? Bunun yerine telefonunuzda onaylayın: bu bilgisayarın onayınıza ihtiyacı olduğunda telefonunuz parmak izinizi ya da yüzünüzü ister.</string>
     <string name="approval_security_key_add_title">Güvenlik anahtarınızı bu bilgisayara ekleyin</string>
+    <string name="approval_security_key_add_title_optional">Bu bilgisayar için güvenlik anahtarı (isteğe bağlı)</string>
     <string name="approval_security_key_add_what">Güvenlik anahtarı, bu bilgisayarda onay vermenizi sağlayan, YubiKey gibi küçük bir USB anahtardır. İsteğe bağlıdır.</string>
     <string name="approval_security_key_before">Bunun için güvenlik anahtarınız gerekir: %1$s. Takın, dokunun ve PIN\'ini girin.</string>
     <string name="approval_security_key_enter_pin">Güvenlik anahtarınızın PIN\'ini girin. tafs her seferinde ister ve asla saklamaz.</string>
@@ -1704,6 +1705,7 @@
     <string name="pair_new_code">Yeni kod göster</string>
     <string name="pair_passkey_why_body">Bu %1$s üzerinde kalır ve şunun arkasında durur: %2$s. Onunla bu %1$s, tafs\'larınızın eylemlerini onaylar ve sizsiz hiçbir şey onaylanmaz. Windows sonra yüzünüzü, parmak izinizi veya PIN\'inizi ister.</string>
     <string name="pair_passkey_why_go">Geçiş anahtarı oluştur</string>
+    <string name="pair_passkey_why_optional">İsteğe bağlıdır. Olmadan da bu %1$s tafs\'larınızı gösterir ve onayı telefonunuzda verirsiniz.</string>
     <string name="pair_passkey_why_title">Bu %1$s için bir geçiş anahtarı oluşturun</string>
     <string name="pair_refused_key_registered">Telefonunuz, bu %1$s cihazının hesabınızla zaten eşleştirildiğini söylüyor. Yeni bir kod gösterip tekrar tarayın.</string>
     <string name="pair_refused_other">Telefonunuz bu %1$s cihazını ekleyemedi. Yeni bir kod gösterip tekrar tarayın.</string>

@@ -57,6 +57,7 @@
   "approval.security_key.add_plug_in": "追加するには、キーを差し込んでください。",
   "approval.security_key.add_skip": "キーがない場合は、代わりにスマートフォンで承認してください。このコンピュータで承認が必要になると、スマートフォンが指紋または顔を求めます。",
   "approval.security_key.add_title": "このコンピュータにセキュリティキーを追加",
+  "approval.security_key.add_title_optional": "このコンピュータ用のセキュリティキー（任意）",
   "approval.security_key.add_what": "セキュリティキーは、YubiKeyなどの小さなUSBキーで、このコンピュータでの承認に使います。使うかどうかは任意です。",
   "approval.security_key.before": "この操作にはセキュリティキーが必要です：{act}。キーを差し込み、タッチして、PIN を入力してください。",
   "approval.security_key.enter_pin": "セキュリティキーのPINを入力してください。tafsは毎回PINを求め、保存することはありません。",

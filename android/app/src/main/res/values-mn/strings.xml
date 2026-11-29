@@ -117,6 +117,7 @@
     <string name="approval_security_key_add_plug_in">Нэмэхийн тулд түлхүүрээ залгана уу.</string>
     <string name="approval_security_key_add_skip">Түлхүүр байхгүй юу? Утсан дээрээ батлаарай: энэ компьютерт таны зөвшөөрөл хэрэгтэй үед утас тань хурууны хээ эсвэл царайг тань асууна.</string>
     <string name="approval_security_key_add_title">Аюулгүй байдлын түлхүүрээ энэ компьютерт нэмэх</string>
+    <string name="approval_security_key_add_title_optional">Энэ компьютерт зориулсан аюулгүй байдлын түлхүүр (заавал биш)</string>
     <string name="approval_security_key_add_what">Аюулгүй байдлын түлхүүр нь YubiKey гэх мэт жижиг USB түлхүүр бөгөөд үүгээр та энэ компьютер дээр зөвшөөрнө. Заавал биш.</string>
     <string name="approval_security_key_before">Үүнд аюулгүй байдлын түлхүүр хэрэгтэй: %1$s. Залгаад, хүрч, PIN-ийг нь оруулна уу.</string>
     <string name="approval_security_key_enter_pin">Аюулгүй байдлын түлхүүрийнхээ PIN-г оруулна уу. tafs үүнийг тухай бүрт асууж, хэзээ ч хадгалдаггүй.</string>
@@ -1704,6 +1705,7 @@
     <string name="pair_new_code">Шинэ код харуулах</string>
     <string name="pair_passkey_why_body">Энэ нь энэ %1$s дээр %2$s-ийн ард үлдэнэ. Үүгээр энэ %1$s таны taf-уудын үйлдлийг зөвшөөрдөг бөгөөд та байхгүйгээр юу ч зөвшөөрөгдөхгүй. Дараа нь Windows таны нүүр, хурууны хээ эсвэл PIN асууна.</string>
     <string name="pair_passkey_why_go">Нэвтрэх түлхүүр үүсгэх</string>
+    <string name="pair_passkey_why_optional">Энэ нь заавал биш. Үүнгүйгээр ч энэ %1$s таны taf-уудыг харуулах ба та утсан дээрээ батална.</string>
     <string name="pair_passkey_why_title">Энэ %1$s-д нэвтрэх түлхүүр үүсгэх</string>
     <string name="pair_refused_key_registered">Таны утас энэ %1$s таны бүртгэлтэй аль хэдийн хослогдсон гэж байна. Шинэ код харуулаад дахин скан хийнэ үү.</string>
     <string name="pair_refused_other">Таны утас энэ %1$s-ийг нэмж чадсангүй. Шинэ код харуулаад дахин скан хийнэ үү.</string>

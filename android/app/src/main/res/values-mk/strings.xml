@@ -117,6 +117,7 @@
     <string name="approval_security_key_add_plug_in">Приклучи го клучот за да го додадеш.</string>
     <string name="approval_security_key_add_skip">Немаш клуч? Одобри на телефонот: кога на овој компјутер му треба твоја согласност, телефонот бара отпечаток од прст или лице.</string>
     <string name="approval_security_key_add_title">Додај го твојот безбедносен клуч на овој компјутер</string>
+    <string name="approval_security_key_add_title_optional">Безбедносен клуч за овој компјутер (по избор)</string>
     <string name="approval_security_key_add_what">Безбедносниот клуч е мал USB-клуч, на пример YubiKey, со кој одобруваш на овој компјутер. Не е задолжителен.</string>
     <string name="approval_security_key_before">За ова ти треба безбедносниот клуч: %1$s. Приклучи го, допри го и внеси го неговиот PIN.</string>
     <string name="approval_security_key_enter_pin">Внеси го PIN на твојот безбедносен клуч. tafs го бара секој пат и никогаш не го чува.</string>
@@ -1704,6 +1705,7 @@
     <string name="pair_new_code">Прикажи нов код</string>
     <string name="pair_passkey_why_body">Останува на овој %1$s, зад %2$s. Со него овој %1$s ги одобрува дејствата на твоите tafови, и ништо не се одобрува без тебе. Windows следно бара твое лице, отисок или PIN.</string>
     <string name="pair_passkey_why_go">Направи клуч за пристап</string>
+    <string name="pair_passkey_why_optional">Не е задолжителен. Без него овој %1$s сè уште ги прикажува твоите tafs, а одобруваш на телефонот.</string>
     <string name="pair_passkey_why_title">Направи клуч за пристап за овој %1$s</string>
     <string name="pair_refused_key_registered">Твојот телефон вели дека овој %1$s е веќе спарен со твојата сметка. Прикажи нов код и скенирај го повторно.</string>
     <string name="pair_refused_other">Твојот телефон не можеше да го додаде овој %1$s. Прикажи нов код и скенирај го повторно.</string>

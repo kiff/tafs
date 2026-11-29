@@ -11,6 +11,7 @@
   "pair.new_code": "Tampilkan kode baru",
   "pair.passkey_why_body": "Tetap berada di {device} ini dan dibuka dengan: {biometry}. Dengannya {device} ini menyetujui tindakan tafs Anda, dan tidak ada yang disetujui tanpa Anda. Windows kemudian meminta wajah, sidik jari, atau PIN Anda.",
   "pair.passkey_why_go": "Buat kunci sandi",
+  "pair.passkey_why_optional": "Ini opsional. Tanpanya, {device} ini tetap menampilkan tafs Anda, dan Anda menyetujui di ponsel.",
   "pair.passkey_why_title": "Buat kunci sandi untuk {device} ini",
   "pair.refused_key_registered": "Ponsel Anda mengatakan {device} ini sudah dipasangkan dengan akun Anda. Tampilkan kode baru lalu pindai lagi.",
   "pair.refused_other": "Ponsel Anda tidak dapat menambahkan {device} ini. Tampilkan kode baru lalu pindai lagi.",

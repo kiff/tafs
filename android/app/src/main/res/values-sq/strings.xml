@@ -117,6 +117,7 @@
     <string name="approval_security_key_add_plug_in">Futni çelësin tuaj për ta shtuar.</string>
     <string name="approval_security_key_add_skip">Nuk keni çelës? Miratoni më mirë në telefonin tuaj: kur ky kompjuter ka nevojë për miratimin tuaj, telefoni ju kërkon gjurmën e gishtit ose fytyrën.</string>
     <string name="approval_security_key_add_title">Shtoni çelësin tuaj të sigurisë në këtë kompjuter</string>
+    <string name="approval_security_key_add_title_optional">Një çelës sigurie për këtë kompjuter (opsional)</string>
     <string name="approval_security_key_add_what">Çelësi i sigurisë është një çelës i vogël USB, si një YubiKey, me të cilin miratoni në këtë kompjuter. Është opsional.</string>
     <string name="approval_security_key_before">Kjo kërkon çelësin tuaj të sigurisë: %1$s. Futeni, prekeni dhe shkruani PIN-in e tij.</string>
     <string name="approval_security_key_enter_pin">Futni PIN-in e çelësit tuaj të sigurisë. tafs e kërkon çdo herë dhe nuk e ruan kurrë.</string>
@@ -1704,6 +1705,7 @@
     <string name="pair_new_code">Shfaqni një kod të ri</string>
     <string name="pair_passkey_why_body">Qëndron në këtë pajisje (%1$s), pas: %2$s. Me të, kjo pajisje (%1$s) miraton veprimet e tafs-eve tuaj, dhe asgjë nuk miratohet pa ju. Windows kërkon më pas fytyrën, gjurmën e gishtit ose PIN-in tuaj.</string>
     <string name="pair_passkey_why_go">Krijoni çelësin e kalimit</string>
+    <string name="pair_passkey_why_optional">Është opsional. Pa të, kjo pajisje (%1$s) i shfaq ende tafs-et tuaja, dhe ju miratoni në telefon.</string>
     <string name="pair_passkey_why_title">Krijoni një çelës kalimi për këtë pajisje (%1$s)</string>
     <string name="pair_refused_key_registered">Telefoni juaj thotë se kjo pajisje (%1$s) është çiftuar tashmë me llogarinë tuaj. Shfaqni një kod të ri dhe skanojeni sërish.</string>
     <string name="pair_refused_other">Telefoni juaj nuk e shtoi dot këtë pajisje (%1$s). Shfaqni një kod të ri dhe skanojeni sërish.</string>
