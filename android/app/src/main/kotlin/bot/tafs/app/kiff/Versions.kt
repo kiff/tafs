@@ -240,7 +240,7 @@ data class DraftCard(
         if (KiffMapping.isSum(cap.quantity)) Words.Card.Line.upToEach(amount = KiffMapping.money(cap.max, cap.unit, cap.scale).formatted) else Words.Card.Line.upToEach(amount = cap.max.toString())
       }
       // Two grants that read alike are told apart by their actions' words ("Write Stripe API data · create refund"), unless those
-      // only repeat the name with planque's own suffix, four letters or digits of its grant per name ("list client invoices yhbp"):
+      // only repeat the name with planque's own suffix, four letters or digits of its grant per name ("list client invoices aaa1"):
       // then they say nothing the owner can use. Any other word after the name ("send email", "send sms") still tells them apart.
       val words = KiffMapping.toolWords(g.action)
       val action = if (name.lowercase() in alike && !onlyPlanqueSuffix(name, words)) "$name · $words" else name
