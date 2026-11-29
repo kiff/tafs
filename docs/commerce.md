@@ -97,3 +97,19 @@ All marked `example_data: true`, with made-up shops on `.example` domains.
 | `refusals.json` | One refusal per code |
 | `photo-search.json` | Search from a photo, and the question when it's unclear |
 | `regions.json` | The same screens in Japan (JPY, no minor digits) and in Arabic (right to left) |
+
+## Android (M1, on the example data)
+
+`android/.../kiff/Commerce.kt` decodes every object with the app's own decoder; `views/CommerceViews.kt` draws the
+screens; `CommerceContractTest` reads every fixture and `CommerceScreens` draws each screen on a phone
+(pictures in `docs/screenshots/android/commerce/`, redrawn with `-PphoneScreenshots`).
+
+- **Money** is written from `*_minor` at the contract's `minor_unit_digits`, which must agree with ISO 4217; a currency
+  outside the table is never shown.
+- **`approval.words` stay raw JSON**, so their hash is over the words as sent; Approve shows only when they hash to
+  `words_sha256` and `approve_on` has `phone_biometric`. Otherwise the shared "Approve on your phone" line stands in its
+  place. Approving signs KIFF's purchase answer (`CommerceCheckout.answerMessage`, the contract's vector); M1 calls no route.
+- **A product is drawn only when its link is a clean https address on its shop's registrable domain** (the contract's
+  `links` rule, the chat's own link checks). Opening it goes through the ask-first sheet.
+- **A refusal is acted on by `code`** (the contract's ten, held to its `refusal_codes`); an unknown code is drawn by its
+  words with no button.
