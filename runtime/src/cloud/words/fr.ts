@@ -225,6 +225,7 @@ export const fr: Words = {
   approval_critical_key: "Cela élargit ce que le taf peut faire, il faut donc votre empreinte digitale. Rien n'a été approuvé ; approuvez à nouveau avec votre empreinte digitale.",
   approval_drive_key: "Laisser Coach piloter l'app demande votre empreinte digitale. Rien n'a démarré ; approuvez à nouveau avec votre empreinte digitale.",
   remove_signed: "Supprimez-le depuis votre appareil : supprimer un taf demande chaque fois le verrouillage de l'écran. Rien n'a été supprimé.",
+  version_signed: "Installez-la depuis votre appareil : cette version demande le verrouillage de l'écran. Rien n'a été installé.",
   approval_window_closed: "Le délai d'approbation est terminé. Rien n'a été approuvé ; approuvez à nouveau avec votre empreinte digitale.",
   approval_sign_missing: "Ceci n'a pas été signé sur cet appareil, donc rien n'a été fait. Réessayez ici.",
   approval_sign_both: "Ceci est arrivé signé deux fois, avec une clé d'accès et une clé de l'appareil, donc rien n'a été fait. Réessayez ici.",

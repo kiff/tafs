@@ -219,6 +219,7 @@ export const tr: Words = {
   approval_critical_key: "Bu, taf'ın yapabileceklerini genişletiyor, bu yüzden parmak izinizi gerektiriyor. Hiçbir şey onaylanmadı; parmak izinizle tekrar onaylayın.",
   approval_drive_key: "Coach'un uygulamayı kullanmasına izin vermek parmak izinizi gerektirir. Hiçbir şey başlamadı; parmak izinizle tekrar onaylayın.",
   remove_signed: "Cihazınızdan kaldırın: bir taf'ı kaldırmak her seferinde ekran kilidinizi ister. Hiçbir şey kaldırılmadı.",
+  version_signed: "Cihazınızdan yükleyin: bu sürüm ekran kilidinizi ister. Hiçbir şey yüklenmedi.",
   approval_window_closed: "Onay süreniz doldu. Hiçbir şey onaylanmadı; parmak izinizle tekrar onaylayın.",
   approval_sign_missing: "Bu, bu cihazda imzalanmadı, bu yüzden hiçbir şey yapılmadı. Burada tekrar deneyin.",
   approval_sign_both: "Bu, hem geçiş anahtarıyla hem cihaz anahtarıyla iki kez imzalı geldi, bu yüzden hiçbir şey yapılmadı. Burada tekrar deneyin.",

@@ -219,6 +219,7 @@ export const id: Words = {
   approval_critical_key: "Ini memperluas apa yang boleh dilakukan taf, jadi memerlukan sidik jari Anda. Tidak ada yang disetujui; setujui lagi dengan sidik jari Anda.",
   approval_drive_key: "Mengizinkan Coach mengendalikan aplikasi memerlukan sidik jari Anda. Belum ada yang dimulai; setujui lagi dengan sidik jari Anda.",
   remove_signed: "Hapus dari perangkat Anda: menghapus taf selalu meminta kunci layar Anda. Tidak ada yang dihapus.",
+  version_signed: "Pasang dari perangkat Anda: versi ini meminta kunci layar Anda. Tidak ada yang dipasang.",
   approval_window_closed: "Jendela persetujuan Anda telah berakhir. Tidak ada yang disetujui; setujui lagi dengan sidik jari Anda.",
   approval_sign_missing: "Ini tidak ditandatangani di perangkat ini, jadi tidak ada yang dilakukan. Coba lagi di sini.",
   approval_sign_both: "Ini datang ditandatangani dua kali, dengan kunci sandi dan kunci perangkat, jadi tidak ada yang dilakukan. Coba lagi di sini.",

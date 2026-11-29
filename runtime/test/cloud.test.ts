@@ -4427,6 +4427,84 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(w.tafs.held.get(`t_acme#${RAE}`)!.writesFor).toBe("Kiff Agents OÜ");
   });
 
+  // The approval levels: a version that only changes its words installs on a plain tap when the Cards in force hold every
+  // write, since new words could otherwise redirect a write a Card lets run. Otherwise the install is the phone's signed act.
+  it("says what a version with no Card changes and whether a tap installs it, and gates its install on the phone's signature otherwise", async () => {
+    const w = world();
+    w.agents.versions.set(`t_acme|${RAE}`, [
+      { n: 1, note: "Started by Setup", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+      { n: 2, note: "Searches with the shop's own address", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false },
+    ]);
+    const live = definition(RAE, jobOf(w.tafs.held.get(`t_acme#${RAE}`)!));
+    await w.agents.api.putAgent("t_acme", RAE, live);
+    w.agents.versionDefs.set(`t_acme|${RAE}|2`, { ...live, tenant: "t_acme", id: RAE, instructions: `${live.instructions} Search with the shop's own address.` });
+    w.account.connections = [{ name: "browse_read_aaa1", read_only: true }, { name: "browse_open_aaa1" }, { name: "web_search_k3f9", read_only: true }] as never;
+    const opens = (limit: number) => ({ id: "card_open", subject: "rae", active: true, on_exceed: "owner", grants: [{ action: "browse_open_aaa1" }], aggregates: [{ quantity: "count", limit, window: "calendar_day" }] });
+    const reads = { id: "card_read", subject: "rae", active: true, on_exceed: "owner", grants: [{ action: "browse_read_aaa1" }], aggregates: [{ quantity: "count", limit: 50, window: "calendar_day" }] };
+    const sw = async () => (await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" })).body.change;
+    // Words only, its one write held every time: a tap.
+    w.account.mandates = [opens(0), reads] as never;
+    expect(await sw()).toEqual({ kind: "words", changed: ["instructions"], confirm: "tap" });
+    // The same words with the write allowed up to a limit: the fingerprint.
+    w.account.mandates = [opens(20), reads] as never;
+    expect(await sw()).toEqual({ kind: "words", changed: ["instructions"], confirm: "fingerprint" });
+    // A read whose words go out to a third party counts as a write, read_only or not.
+    w.account.mandates = [opens(0), reads, { ...reads, id: "card_search", grants: [{ action: "web_search_k3f9" }] }] as never;
+    expect((await sw()).confirm).toBe("fingerprint");
+    // KIFF's Cards unread: never a tap.
+    w.account.mandates = [opens(0), reads] as never;
+    w.account.status = 503;
+    expect((await sw()).confirm).toBe("fingerprint");
+    delete w.account.status;
+    // A budget raised beside the words, or a browse way of its own: widening.
+    w.agents.versionDefs.set(`t_acme|${RAE}|2`, { ...w.agents.versionDefs.get(`t_acme|${RAE}|2`)!, max_cost_micro_usd: live.max_cost_micro_usd * 2 });
+    expect(await sw()).toEqual({ kind: "widen", changed: ["instructions", "max_cost_micro_usd"], confirm: "fingerprint" });
+    w.agents.versionDefs.set(`t_acme|${RAE}|2`, { ...live, tenant: "t_acme", id: RAE, instructions: `${live.instructions} Search with the shop's own address.` });
+    const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, browseBy: { "2": { way: "cloud", reason: "schedule" } } });
+    expect(await sw()).toMatchObject({ kind: "widen", changed: ["instructions", "browse"], confirm: "fingerprint" });
+    w.tafs.held.set(`t_acme#${RAE}`, rae);
+
+    // Installing it: worked out again at …/live, never taken from the app.
+    const asked: Array<{ method: string; uri: string }> = [];
+    const signed = (key = "critical") => {
+      const base = depsOf(w);
+      return { ...base, fetch: (async (url: string, init?: RequestInit) => {
+        if (String(url).endsWith("/v1/me/device-signature")) {
+          asked.push(JSON.parse(String(init?.body)));
+          return new Response(JSON.stringify({ signed: true, key }), { status: 200 });
+        }
+        return (base.fetch as typeof fetch)(url, init);
+      }) as typeof fetch };
+    };
+    const install = (headers: Record<string, string> = {}, key?: string) =>
+      handle({ rawPath: `/v1/tafs/${RAE}/versions/2/live`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", ...headers } }, signed(key));
+    const sig = { "kiff-device-signature": "t=2026-11-29T08:00:30Z,v1=sig" };
+    const was = process.env.TAFS_SIGNED_VERSION;
+    process.env.TAFS_SIGNED_VERSION = "on";
+    try {
+      // A write that can run: unsigned is refused with its code, the device key too; nothing goes live.
+      w.account.mandates = [opens(20), reads] as never;
+      const refused = await install();
+      expect(refused.statusCode).toBe(403);
+      expect(JSON.parse(refused.body)).toMatchObject({ code: "signature_required", error: "Install it from your device: this version asks for your screen lock. Nothing was installed." });
+      expect(JSON.parse((await install(sig, "device")).body)).toMatchObject({ code: "critical_key_required" });
+      expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.n === 2)!.live).toBe(false);
+      // Signed by the person's approval key: live, and KIFF was asked about exactly this POST.
+      expect(JSON.parse((await install(sig)).body)).toEqual({ live: 2 });
+      expect(asked.at(-1)).toMatchObject({ method: "POST", uri: `/v1/tafs/${RAE}/versions/2/live` });
+      // Back to version 1 and in again, its one write held every time: a plain tap, unsigned, no signature asked.
+      await w.agents.api.switchVersion("t_acme", RAE, 1);
+      await w.agents.api.putAgent("t_acme", RAE, live);
+      w.account.mandates = [opens(0), reads] as never;
+      const asks = asked.length;
+      expect(JSON.parse((await install()).body)).toEqual({ live: 2 });
+      expect(asked.length).toBe(asks);
+    } finally {
+      if (was === undefined) delete process.env.TAFS_SIGNED_VERSION; else process.env.TAFS_SIGNED_VERSION = was;
+    }
+  });
+
   it("begins a switch, and the next read of the versions ends it once KIFF has the Card", async () => {
     const w = twoVersions();
     w.account.drafts = { drf_v2: "draft" };

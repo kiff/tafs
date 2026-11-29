@@ -223,6 +223,7 @@ export const ko: Words = {
   approval_critical_key: "taf가 할 수 있는 일을 넓히므로 내 지문이 필요합니다. 승인된 것은 없습니다. 지문으로 다시 승인하세요.",
   approval_drive_key: "Coach가 앱을 조작하게 하려면 내 지문이 필요합니다. 시작된 것은 없습니다. 지문으로 다시 승인하세요.",
   remove_signed: "기기에서 삭제하세요. taf를 삭제할 때마다 화면 잠금을 요청합니다. 삭제된 것은 없습니다.",
+  version_signed: "기기에서 설치하세요. 이 버전은 화면 잠금을 요청합니다. 설치된 것은 없습니다.",
   approval_window_closed: "승인 가능 시간이 끝났습니다. 승인된 것은 없습니다. 지문으로 다시 승인하세요.",
   approval_sign_missing: "이 기기에서 서명되지 않아 아무것도 하지 않았습니다. 여기서 다시 시도하세요.",
   approval_sign_both: "패스키와 기기 키로 두 번 서명되어 아무것도 하지 않았습니다. 여기서 다시 시도하세요.",

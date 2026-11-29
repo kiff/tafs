@@ -225,6 +225,7 @@ export const pl: Words = {
   approval_critical_key: "To poszerza, co taf może robić, więc potrzebny jest odcisk palca. Nic nie zostało zatwierdzone; zatwierdź ponownie odciskiem palca.",
   approval_drive_key: "Pozwolenie Coachowi na obsługę aplikacji wymaga odcisku palca. Nic się nie rozpoczęło; zatwierdź ponownie odciskiem palca.",
   remove_signed: "Usuń go na urządzeniu: usunięcie tafa za każdym razem wymaga blokady ekranu. Nic nie zostało usunięte.",
+  version_signed: "Zainstaluj ją na urządzeniu: ta wersja wymaga blokady ekranu. Nic nie zostało zainstalowane.",
   approval_window_closed: "Czas na zatwierdzenie minął. Nic nie zostało zatwierdzone; zatwierdź ponownie odciskiem palca.",
   approval_sign_missing: "To nie zostało podpisane na tym urządzeniu, więc nic nie zrobiono. Spróbuj ponownie tutaj.",
   approval_sign_both: "To przyszło podpisane dwa razy, kluczem dostępu i kluczem urządzenia, więc nic nie zrobiono. Spróbuj ponownie tutaj.",

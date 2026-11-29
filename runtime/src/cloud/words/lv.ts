@@ -219,6 +219,7 @@ export const lv: Words = {
   approval_critical_key: "Tas paplašina to, ko taf drīkst darīt, tāpēc vajadzīgs tavs pirksta nospiedums. Nekas netika apstiprināts; apstiprini vēlreiz ar savu pirksta nospiedumu.",
   approval_drive_key: "Lai Coach vadītu lietotni, vajadzīgs tavs pirksta nospiedums. Nekas nesākās; apstiprini vēlreiz ar savu pirksta nospiedumu.",
   remove_signed: "Noņem to no savas ierīces: taf noņemšana katru reizi prasa tavu ekrāna bloķēšanu. Nekas netika noņemts.",
+  version_signed: "Instalē to no savas ierīces: šī versija prasa tavu ekrāna bloķēšanu. Nekas netika instalēts.",
   approval_window_closed: "Tava apstiprināšanas laika logs ir beidzies. Nekas netika apstiprināts; apstiprini vēlreiz ar savu pirksta nospiedumu.",
   approval_sign_missing: "Tas netika parakstīts šajā ierīcē, tāpēc nekas netika darīts. Mēģini vēlreiz šeit.",
   approval_sign_both: "Tas atnāca parakstīts divreiz, ar piekļuves atslēgu un ierīces atslēgu, tāpēc nekas netika darīts. Mēģini vēlreiz šeit.",

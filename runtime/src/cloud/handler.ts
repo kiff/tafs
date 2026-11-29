@@ -26,6 +26,7 @@ import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from ".
 import { baseLanguage, type ConnectRoute, LANGUAGES, type Lang, languageFrom, ownerLanguageIn, plural, withLanguage, withoutTafsLines, withPageRead, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
 import { NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
+import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
 import { dayIn, DOES, knobOf, type KnobSetting, recipeOf, settingWords } from "./knob.js";
 import { handedByOf, requestDetail } from "./request.js";
 import { checkNoMoneyPlace, type VendorPlace, vendorPlace } from "./places.js";
@@ -2636,6 +2637,32 @@ async function removalSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps:
     return approvalFailure(err);
   });
   console.log(JSON.stringify({ event: "taf_remove", signed: true, taf: taf.id }));
+}
+
+/**
+ * A version with no Card to confirm goes live on a plain tap only when its change allows one (versionChangeOf, worked
+ * out at that moment). Otherwise its POST to …/live comes signed by the phone (KIFF-Device-Signature, or a computer's
+ * passkey assertion), and KIFF says whether this person's approval key signed it, behind the screen lock, each signature
+ * taken once (`checkSigned`), as a removal is. Until every app signs it, an unsigned install still goes live and is
+ * logged as such; `TAFS_SIGNED_VERSION=on` then refuses it (403, `signature_required`). A signature that's there but
+ * isn't theirs is refused either way.
+ */
+async function versionSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, change: VersionChange, deps: Deps): Promise<void> {
+  const log = (signed: boolean | "tap") => console.log(JSON.stringify({ event: "version_install", signed, kind: change.kind, taf: taf.id, n }));
+  if (change.confirm === "tap") return log("tap");
+  const { signature, passkey } = signedBy(event);
+  if (!signature && !passkey) {
+    if (process.env.TAFS_SIGNED_VERSION === "on") throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "signature_required" });
+    return log(false);
+  }
+  const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
+  // The approval key, behind the screen lock: never the device key, nor an approval window's tap.
+  await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
+    signed: { method: "POST", uri, body: rawBody(event), signature, passkey } }, "approval").catch((err) => {
+    if (err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, wordsIn(langOf(event)).version_signed, { code: "critical_key_required" });
+    return approvalFailure(err);
+  });
+  log(true);
 }
 
 /**
@@ -5556,7 +5583,15 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     const sw = state.switching;
     // Where its check would move, named for the confirmation the owner signs (planCheckMove), on every answer: a switch
     // under way too, as Finish asks for it again. Nothing is written here.
-    const movedFor = async (d: string | undefined) => checkMovedOf(d ? await planCheckMove(event, me, taf, n, await draftActions(event, d, deps), deps) : undefined);
+    // With what the version changes, and whether a plain tap installs it (versionChangeOf): the app asks no fingerprint of
+    // its own over a version that only changes words, under Cards that hold every write.
+    const movedFor = async (d: string | undefined) => {
+      const [moved, change] = await Promise.all([
+        d ? planCheckMove(event, me, taf, n, await draftActions(event, d, deps), deps) : Promise.resolve(undefined),
+        versionChangeOf(event, me, taf, n, d, deps),
+      ]);
+      return { ...checkMovedOf(moved), change };
+    };
     if (sw && sw.n === n && !again) return { switching: sw, ...(await movedFor(sw.draft)) };
     // The version it leaves keeps the Cards it ran under, for going back to it.
     await recordLiveCards(event, me, taf, state, deps);
@@ -5591,6 +5626,10 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
       if (!d || !issued(d.status)) throw new HTTPError(409, "confirm this version's Card first");
       // A re-pointed Card confirmed in KIFF straight away is held to the same check as at try and switch.
       await keepsVersionTools(event, taf, version, draft, deps);
+    } else {
+      // No Card to confirm: a plain tap installs it only when nothing widens and the Cards hold every write, as
+      // worked out now, never as the app read it; otherwise the install is the phone's signed act (versionSigned).
+      await versionSigned(event, me, taf, n, await versionChangeOf(event, me, taf, n, undefined, deps), deps);
     }
     // Going back without a switch: a version that ran under other Card revisions
     // goes live only once a switch has restored them, never under the Cards in
@@ -6044,6 +6083,45 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
  * The KIFF Cards the taf holds now, each at its revision: what a version runs
  * under. Nothing when KIFF can't say, so a switch never waits on it.
  */
+/**
+ * What version n changes against the live one, and whether a plain tap installs it (version-change.ts): the live and the
+ * version's stored definitions compared field by field, the version's own settings, its Card draft as KIFF judges it,
+ * and whether the taf's Cards in force hold every write. A read that fails counts against the tap: a definition unread
+ * is widening, Cards or tools unread don't hold. Read with the person's session; nothing is written.
+ */
+async function versionChangeOf(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, draft: string | undefined, deps: Deps): Promise<VersionChange> {
+  const token = bearer(event);
+  const [defChanged, holds, confirmKey] = await Promise.all([
+    Promise.all([deps.agents.getAgent(me.tenantID, taf.id), deps.agents.getVersion(me.tenantID, taf.id, n)])
+      .then(([live, next]) => (live && next?.definition ? definitionChanges(live, next.definition) : undefined))
+      .catch(() => undefined),
+    Promise.all([readKIFF(token, deps.fetch, deps.kiffBase), gatewayConnections(token, deps.fetch, deps.kiffGateway)])
+      .then(([{ mandates }, tools]) => cardsHoldEveryWrite(cardsOf(mandates, taf.kiffAgent), tools))
+      .catch(() => false),
+    draft ? draftInfo(token, draft, deps.fetch, deps.kiffBase).then((d) => d?.confirmKey).catch(() => undefined) : Promise.resolve(undefined),
+  ]);
+  const k = String(n);
+  const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+  // Its own settings, each a power when it differs from the live taf's: what it works from, how it browses, a second
+  // connection kept, a dial of its own.
+  const settings = [
+    taf.sourcesBy?.[k] && !same(taf.sourcesBy[k], taf.work?.sources) ? "sources" : "",
+    taf.browseBy?.[k] && !same(taf.browseBy[k], taf.browse) ? "browse" : "",
+    taf.keepBothBy?.[k]?.length ? "keep_both" : "",
+    taf.knobs?.[k] ? "dial" : "",
+  ].filter(Boolean);
+  return versionChange(defChanged, { ...(draft ? { draft: { ...(confirmKey ? { confirmKey } : {}) } } : {}), settings }, holds);
+}
+
+/** The Cards in force a taf's agent holds, alone or with others: every one a call of it can run under. */
+function cardsOf(mandates: readonly Mandate[], agent: string): Mandate[] {
+  return mandates.filter((m) => {
+    if (m.active !== true) return false;
+    const holders = (m as { subjects?: unknown }).subjects;
+    return Array.isArray(holders) ? holders.includes(agent) : m.subject === agent;
+  });
+}
+
 async function liveCards(event: HTTPEvent, taf: Taf, deps: Deps): Promise<CardRevision[]> {
   try {
     const token = bearer(event);

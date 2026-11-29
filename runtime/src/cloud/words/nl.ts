@@ -225,6 +225,7 @@ export const nl: Words = {
   approval_critical_key: "Dit verruimt wat het taf mag, dus het vraagt je vingerafdruk. Er is niets goedgekeurd; keur het opnieuw goed met je vingerafdruk.",
   approval_drive_key: "Coach de app laten bedienen vraagt je vingerafdruk. Er is niets gestart; keur het opnieuw goed met je vingerafdruk.",
   remove_signed: "Verwijder het op je apparaat: een taf verwijderen vraagt elke keer om je schermvergrendeling. Er is niets verwijderd.",
+  version_signed: "Installeer het op je apparaat: deze versie vraagt om je schermvergrendeling. Er is niets geïnstalleerd.",
   approval_window_closed: "De tijd om goed te keuren is voorbij. Er is niets goedgekeurd; keur het opnieuw goed met je vingerafdruk.",
   approval_sign_missing: "Dit is niet op dit apparaat ondertekend, dus er is niets gedaan. Je kunt het hier opnieuw proberen.",
   approval_sign_both: "Dit kwam twee keer ondertekend binnen, met een passkey en een apparaatsleutel, dus er is niets gedaan. Je kunt het hier opnieuw proberen.",

@@ -219,6 +219,7 @@ export const zhHant: Words = {
   approval_critical_key: "這會擴大 taf 可以做的事，因此需要您的指紋。未核准任何內容；請用指紋再次核准。",
   approval_drive_key: "讓 Coach 操作應用程式需要您的指紋。尚未開始任何操作；請用指紋再次核准。",
   remove_signed: "請從您的裝置移除它：移除 taf 每次都需要您的螢幕鎖定。尚未移除任何東西。",
+  version_signed: "請從您的裝置安裝：此版本需要您的螢幕鎖定。尚未安裝任何東西。",
   approval_window_closed: "您的核准時段已結束。未核准任何內容；請用指紋再次核准。",
   approval_sign_missing: "這份內容未在此裝置上簽署，因此未執行任何動作。請在這裡再試一次。",
   approval_sign_both: "這份內容同時以密碼金鑰與裝置金鑰簽署了兩次，因此未執行任何動作。請在這裡再試一次。",
