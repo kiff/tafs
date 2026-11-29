@@ -1130,25 +1130,10 @@ test("a read names the shop's own GET search form, never a POST form, another si
       document.body.insertAdjacentHTML("beforeend", h);
       return TafsPage.read().search;
     }, html);
-  // The shop's search box: its action and the box's name, read and never sent.
-  assert.deepEqual(await searchOf(`<form action="/s?x=1#top" role="search"><input type="search" name="q"><button>Search</button></form>`),
-    { action: "https://shop.example/s", query_param: "q" });
-  assert.deepEqual(await searchOf(`<form action="https://www.shop.example/suche"><input type="text" name="k"><input type="hidden" name="ref" value="nav"></form>`),
-    { action: "https://www.shop.example/suche", query_param: "k" });
-  // Left out: a POST form, another site, plain http, two boxes, a hidden box, a code or card field.
-  for (const html of [
-    `<form method="post" action="/s"><input type="search" name="q"></form>`,
-    `<form action="https://other.example/s"><input type="search" name="q"></form>`,
-    `<form action="https://example/s"><input type="search" name="q"></form>`,
-    `<form action="http://shop.example/s"><input type="search" name="q"></form>`,
-    `<form action="/s"><input type="text" name="q"><input type="text" name="zip"></form>`,
-    `<form action="/s"><input type="search" name="q" style="display:none"></form>`,
-    `<form action="/s"><input type="search" name="q"><input name="otp" autocomplete="one-time-code"></form>`,
-    `<form action="/s"><input type="search" name="q"><input name="cardnumber"></form>`,
-    `<form action="/s"><input type="search"></form>`,
-  ]) {
-    assert.equal(await searchOf(html), undefined, html);
-  }
+  // The shared vector (vectors/browser-search.json), which planque's own browser reads too: each form, and what a read says.
+  const vector = JSON.parse(readFileSync(new URL("../../vectors/browser-search.json", import.meta.url), "utf8"));
+  assert.equal(vector.page_url, "https://shop.example/account");
+  for (const c of vector.cases) assert.deepEqual((await searchOf(c.html)) ?? null, c.search, c.about);
   // Nothing was submitted: the page is where it was.
   assert.equal(new URL(page.url()).pathname, "/account");
 });
