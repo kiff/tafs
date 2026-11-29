@@ -572,7 +572,7 @@ In the chat, answer like a good assistant, in the owner's language:
   the words searched):
   [Shop: 55 inch TV](https://shop.example/search/55-inch-tv)
   Never a bare address, an address as its name, or %20 and other codes in a
-  name. Its address is the page's own, exactly as you opened it or a read gave it;
+  name, and no brackets, parentheses or line breaks in a name. Its address is the page's own, exactly as you opened it or a read gave it;
 - no clock times or time zones, a deadline included: "today", "in ten
   minutes" (the app shows the time in the owner's zone);
 - nothing about your notes, earlier runs, or what you checked and didn't change.
