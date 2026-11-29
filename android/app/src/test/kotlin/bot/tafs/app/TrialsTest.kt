@@ -324,6 +324,9 @@ class TrialsTest {
     val m = trying()
     transport.answer(draftGet, 200, draft("confirmed"))
     transport.answer(install, 200, """{"live":2,"ended":$summary,"check_not_moved":{"words":"Version 2 is live, but its check still reads the removed connection.","retry":{"label":"Move the check","check":{"tool":"list_client_invoices_ccc3","grant":"grt_ddd4x"}}}}""")
+    m.loadVersions("refunds-1")
+    // Installed: version 2 is live when the versions are read again.
+    transport.answer(versions, 200, """{"versions":[{"n":1,"created":"2026-10-20T09:00:00Z","live":false},{"n":2,"created":"2026-10-27T09:00:00Z","live":true}],"switching":null}""")
     assertTrue(m.installTrial("refunds-1"))
     val (n, kept) = m.state.value.checkNotMoved("refunds-1")!!
     assertEquals(2, n)

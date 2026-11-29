@@ -564,6 +564,33 @@ class VersionsTest {
     assertTrue(m.state.value.versionErrors["refunds-1"] != null)
   }
 
+  /** Another device made another version live: the next read of the versions drops Move the check, and a tap sends nothing. */
+  @Test fun moveTheCheckGoesOnceTheVersionIsNoLongerLive() = runTest {
+    val m = liveWith("""{"live":2,"check_not_moved":$notMoved}""")
+    val asked = sent(live2).size
+    transport.answer(versions, 200, state(v1(true), v2(false, false)))
+    m.loadVersions("refunds-1")
+    assertNull(m.state.value.checkNotMoved("refunds-1"))
+    assertFalse(m.moveCheck("refunds-1"))
+    assertEquals("nothing sent to …/live", asked, sent(live2).size)
+  }
+
+  /** A switch under way is no live version to move a check on: the button goes too. */
+  @Test fun moveTheCheckGoesWhileASwitchIsUnderWay() = runTest {
+    val m = liveWith("""{"live":2,"check_not_moved":$notMoved}""")
+    transport.answer(versions, 200, state(v1(false), v2(true, false), switching = """{"n":1,"draft":null,"at":"2026-10-28T09:00:00Z"}"""))
+    m.loadVersions("refunds-1")
+    assertNull(m.state.value.checkNotMoved("refunds-1"))
+  }
+
+  /** While the version stays live, a read of the versions keeps the button. */
+  @Test fun moveTheCheckStaysWhileTheVersionIsLive() = runTest {
+    val m = liveWith("""{"live":2,"check_not_moved":$notMoved}""")
+    transport.answer(versions, 200, state(v1(false), v2(true, false)))
+    m.loadVersions("refunds-1")
+    assertEquals("Move the check", m.state.value.checkNotMoved("refunds-1")?.second?.label)
+  }
+
   @Test fun aLiveAnswerWithNothingToMoveLeavesNoButtonAndAnOddOneReadsAsNone() = runTest {
     for (live in listOf(
       """{"live":2}""",
