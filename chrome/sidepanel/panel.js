@@ -133,7 +133,8 @@ function draw(state) {
   $("pair").hidden = !!state.paired;
   $("paired").hidden = !state.paired;
   if (!state.paired) {
-    qrPairing.show();
+    // The code from the phone is the default until the phones scan a QR (PM 21:23); the QR is one button away.
+    if (!qrPairing.on) qrPairing.fallBack();
     return;
   }
   qrPairing.stop();
@@ -279,8 +280,9 @@ function drawAtWork() {
 }
 
 /**
- * Pairing by QR (docs/chrome.md, "Pairing by QR"). While this Chrome isn't paired, the panel shows a QR for the owner's
- * phone to scan from inside tafs; a new one every minute, for ten minutes, then "Show a new code". Once a phone claims it,
+ * Pairing by QR (docs/chrome.md, "Pairing by QR"). While this Chrome isn't paired, the panel opens on the code from the
+ * phone, as before, until the phones' apps scan; "Show the code to scan" starts a QR for the owner's phone to scan from
+ * inside tafs, a new one every minute, for ten minutes, then "Show a new code". Once a phone claims it,
  * the panel shows the match code the phone asks about and stops changing the QR. A planque without QR pairing, or "Your
  * phone shows a code?", leaves the typed code from the phone, as before.
  */
@@ -406,6 +408,7 @@ $("qrTypedBtn").onclick = () => {
   qrPairing.next();
 };
 $("fromPhoneBtn").onclick = () => qrPairing.fallBack();
+$("showQrBtn").onclick = () => qrPairing.show();
 
 // The code shows in groups of four as it's typed or pasted, as the phone shows it, and fits the panel without scrolling.
 $("code").addEventListener("input", (e) => {

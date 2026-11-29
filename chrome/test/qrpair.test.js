@@ -270,7 +270,7 @@ test("the panel's next step: a failed proof, an expired or turned-down code and 
   const at = { claimed: false, shownAt: 0, firstAt: 0, now: 1000 };
   assert.deepEqual(qrNext({ paired: true }, at), { step: "paired" });
   assert.deepEqual(qrNext({ match: "K7Q2" }, at), { step: "match", match: "K7Q2", account: null, accepted: false });
-  assert.deepEqual(qrNext({ match: "K7Q2", account: "j•••@example.com", accepted: true }, at), { step: "match", match: "K7Q2", account: "j•••@example.com", accepted: true });
+  assert.deepEqual(qrNext({ match: "K7Q2", account: "jo.martin@example.com", accepted: true }, at), { step: "match", match: "K7Q2", account: "jo.martin@example.com", accepted: true });
   assert.deepEqual(qrNext({ cancelled: true }, at), { step: "ended", words: "pair_qr_cancelled" });
   assert.deepEqual(qrNext({ waiting: true }, at), { step: "poll" });
   // Never a retry with the same S: every failure ends, and only the owner's "Show a new code" starts again (a new S).
@@ -294,7 +294,7 @@ test("someone who saw the QR and paired from their own account can't finish it: 
   const read = () => readQRPairing({ fetchFn: s.planque, api: "https://planque.test", pending, keyPair: s.chromeKeys });
   const claimed = await read();
   pending.phoneKey = claimed.phoneKey;
-  s.rows.get(s.started.code.lookup).claim.account = "s•••@stranger.example";
+  s.rows.get(s.started.code.lookup).claim.account = "someone.else@stranger.example";
   await s.phone.confirm();
   for (let i = 0; i < 3; i++) {
     const r = await read();
@@ -303,17 +303,32 @@ test("someone who saw the QR and paired from their own account can't finish it: 
   }
   // planque's confirmation carries no account; the claim's does, and the panel names it.
   s.rows.get(s.started.code.lookup).confirmation = null;
-  assert.equal((await read()).account, "s•••@stranger.example");
+  assert.equal((await read()).account, "someone.else@stranger.example");
 });
 
 test("the account a claim names is shown as one plain line, or not at all", async () => {
   const { accountShown } = await import("../src/qrpair.js");
-  assert.equal(accountShown("j•••@example.com"), "j•••@example.com");
-  assert.equal(accountShown("  j•••@example.com \n"), "j•••@example.com");
+  assert.equal(accountShown("jo.martin@example.com"), "jo.martin@example.com");
+  assert.equal(accountShown("  jo.martin@example.com \n"), "jo.martin@example.com");
   assert.equal(accountShown("j•••@exa\u202Emoc.elpmaxe"), "j•••@examoc.elpmaxe", "no direction override");
   assert.equal(accountShown("x".repeat(81)), null);
   assert.equal(accountShown(""), null);
   assert.equal(accountShown(undefined), null);
   assert.equal(accountShown({ email: "a" }), null);
+});
+
+test("the Pair question names the one check a stranger who saw the QR can't fake: the person's own phone asking about this code", async () => {
+  const { readFileSync } = await import("node:fs");
+  const en = JSON.parse(readFileSync(new URL("../_locales/en/messages.json", import.meta.url), "utf8"));
+  for (const key of ["pair_qr_account", "pair_qr_account_unnamed"]) {
+    assert.match(en[key].message, /your phone is asking about this same code right now/, key);
+  }
+  assert.match(en.pair_qr_account.message, /\$ACCOUNT\$/);
+  // The panel opens on the code from the phone until the phones scan; the QR is a button away (PM, 29 Nov 21:23).
+  const panel = readFileSync(new URL("../sidepanel/panel.js", import.meta.url), "utf8");
+  assert.match(panel, /if \(!qrPairing\.on\) qrPairing\.fallBack\(\);/);
+  assert.match(panel, /\$\("showQrBtn"\)\.onclick = \(\) => qrPairing\.show\(\);/);
+  const html = readFileSync(new URL("../sidepanel/index.html", import.meta.url), "utf8");
+  assert.ok(html.indexOf('id="showQrBtn"') > html.indexOf('id="codePair"'), "the QR button sits in the from-phone view");
 });
 
