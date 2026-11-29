@@ -75,6 +75,10 @@ The contract's `rules`, in short:
   with. An order id never authorizes by itself.
 - **Event streams** are bound to the session that started the search; resuming checks the session again.
 - **Your Chrome:** results read in the person's own browser stay in their account, logged by host and count only.
+- **An unstated seller or returns policy:** `seller` and `returns_policy` are null in v1 when the shop doesn't state
+  them. A null seller says the shared `commerce.seller_unstated` line ("The shop didn't state who sells this"), never
+  blank and never guessed; a null returns policy isn't drawn. Approve is still allowed: the guard is KIFF's merchant
+  check at authorization (`merchant`), not page text.
 - **The most the card can hold** (`max_hold_minor`, in `card_currency`): same currency, the total plus the case's price
   rule (`price_rule_up_to_minor`). The approval words always show it.
 - **Another currency than the card's** isn't served in v1: KIFF makes the case and the card in the checkout's currency,
@@ -90,9 +94,9 @@ All marked `example_data: true`, with made-up shops on `.example` domains.
 | `search-shop-lines.json` | Search with shop lines: searching, found, slow, stopped by a bot check, timed out, none |
 | `results-cards.json` | Results as three numbered cards |
 | `late-lower-price.json` | A late lower price, and a late find that beats nothing |
-| `product-detail.json` | Product detail, and the ask-first link sheet |
+| `product-detail.json` | Product detail, a product whose shop didn't state its seller, and the ask-first link sheet |
 | `cart-estimate.json`, `cart-priced.json` | The cart while pricing, then signed |
-| `approval.json` | Approve: phone and security key, a phone-only approval, a device that can't sign, a shop in another currency than the card (not served yet), KIFF's answer built from it |
+| `approval.json` | Approve: phone and security key, a phone-only approval, a device that can't sign, a checkout with no stated seller, a shop in another currency than the card (not served yet), KIFF's answer built from it |
 | `orders.json` | Every case state, with refunded and disputed money |
 | `refusals.json` | One refusal per code |
 | `photo-search.json` | Search from a photo, and the question when it's unclear |
