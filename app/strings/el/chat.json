@@ -55,6 +55,7 @@
   "chat.link_blocked_title": "Αυτός ο σύνδεσμος δεν θα ανοίξει",
   "chat.link_confirm_body": "Προέρχεται από μια σελίδα που διάβασε ο Coach. Οδηγεί σε: {address}",
   "chat.link_confirm_body_live": "Αυτή η απάντηση γράφεται ακόμη. Αυτός ο σύνδεσμος οδηγεί σε: {address}",
+  "chat.link_confirm_body_plain": "Αυτός ο σύνδεσμος ανοίγει στο πρόγραμμα περιήγησής σου. Οδηγεί σε: {address}",
   "chat.link_confirm_body_taf": "Προέρχεται από μια σελίδα που διάβασε αυτό το taf. Οδηγεί σε: {address}",
   "chat.link_confirm_open": "Άνοιγμα",
   "chat.link_confirm_title": "Άνοιγμα αυτού του συνδέσμου;",

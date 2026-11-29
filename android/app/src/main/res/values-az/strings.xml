@@ -545,6 +545,7 @@
     <string name="chat_link_blocked_title">Bu keçid açılmayacaq</string>
     <string name="chat_link_confirm_body">O, Coach-un oxuduğu səhifədən gəlib. Gedir: %1$s</string>
     <string name="chat_link_confirm_body_live">Bu cavab hələ yazılır. Bu keçid gedir: %1$s</string>
+    <string name="chat_link_confirm_body_plain">Bu keçid brauzerinizdə açılır. Gedir: %1$s</string>
     <string name="chat_link_confirm_body_taf">O, bu taf-ın oxuduğu səhifədən gəlib. Gedir: %1$s</string>
     <string name="chat_link_confirm_open">Aç</string>
     <string name="chat_link_confirm_title">Bu keçid açılsın?</string>

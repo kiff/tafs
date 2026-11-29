@@ -573,6 +573,7 @@
     <string name="chat_link_blocked_title">Ši nuoroda nebus atidaryta</string>
     <string name="chat_link_confirm_body">Ji gauta iš puslapio, kurį perskaitė „Coach“. Ji veda į: %1$s</string>
     <string name="chat_link_confirm_body_live">Šis atsakymas dar rašomas. Ši nuoroda veda į: %1$s</string>
+    <string name="chat_link_confirm_body_plain">Ši nuoroda atsidarys jūsų naršyklėje. Ji veda į: %1$s</string>
     <string name="chat_link_confirm_body_taf">Ji gauta iš puslapio, kurį perskaitė šis taf. Ji veda į: %1$s</string>
     <string name="chat_link_confirm_open">Atidaryti</string>
     <string name="chat_link_confirm_title">Atidaryti šią nuorodą?</string>

@@ -54,6 +54,7 @@
   "chat.link_blocked_title": "ລິ້ງນີ້ຈະບໍ່ເປີດ",
   "chat.link_confirm_body": "ມັນມາຈາກໜ້າທີ່ Coach ອ່ານ. ມັນໄປຫາ: {address}",
   "chat.link_confirm_body_live": "ຄຳຕອບນີ້ຍັງຂຽນຢູ່. ລິ້ງນີ້ໄປຫາ: {address}",
+  "chat.link_confirm_body_plain": "ລິ້ງນີ້ຈະເປີດໃນໂປຣແກຣມທ່ອງເວັບຂອງທ່ານ. ມັນໄປຫາ: {address}",
   "chat.link_confirm_body_taf": "ມັນມາຈາກໜ້າທີ່ taf ນີ້ອ່ານ. ມັນໄປຫາ: {address}",
   "chat.link_confirm_open": "ເປີດ",
   "chat.link_confirm_title": "ເປີດລິ້ງນີ້ບໍ?",

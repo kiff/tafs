@@ -56,6 +56,7 @@
   "chat.link_blocked_title": "Оваа врска нема да се отвори",
   "chat.link_confirm_body": "Доаѓа од страница што ја прочита Coach. Води до: {address}",
   "chat.link_confirm_body_live": "Овој одговор сè уште се пишува. Оваа врска води до: {address}",
+  "chat.link_confirm_body_plain": "Оваа врска се отвора во твојот прелистувач. Води до: {address}",
   "chat.link_confirm_body_taf": "Доаѓа од страница што ја прочита овој taf. Води до: {address}",
   "chat.link_confirm_open": "Отвори",
   "chat.link_confirm_title": "Да се отвори ли оваа врска?",

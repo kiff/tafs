@@ -56,6 +56,7 @@
   "chat.link_blocked_title": "Bu baglanyşyk açylmaz",
   "chat.link_confirm_body": "Ol Coach-yň okan sahypasyndan geldi. Ol şu ýere alyp barýar: {address}",
   "chat.link_confirm_body_live": "Bu jogap entek ýazylýar. Bu baglanyşyk şu ýere alyp barýar: {address}",
+  "chat.link_confirm_body_plain": "Bu baglanyşyk brauzeriňizde açylar. Ol şu ýere alyp barýar: {address}",
   "chat.link_confirm_body_taf": "Ol bu taf-yň okan sahypasyndan geldi. Ol şu ýere alyp barýar: {address}",
   "chat.link_confirm_open": "Aç",
   "chat.link_confirm_title": "Bu baglanyşyk açylsynmy?",

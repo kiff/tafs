@@ -545,6 +545,7 @@
     <string name="chat_link_blocked_title">یہ لنک نہیں کھلے گا</string>
     <string name="chat_link_confirm_body">یہ اس صفحے سے آیا ہے جو Coach نے پڑھا۔ یہ یہاں جاتا ہے: %1$s</string>
     <string name="chat_link_confirm_body_live">یہ جواب ابھی لکھا جا رہا ہے۔ یہ لنک یہاں جاتا ہے: %1$s</string>
+    <string name="chat_link_confirm_body_plain">یہ لنک آپ کے براؤزر میں کھلے گا۔ یہ یہاں جاتا ہے: %1$s</string>
     <string name="chat_link_confirm_body_taf">یہ اس صفحے سے آیا ہے جو اس taf نے پڑھا۔ یہ یہاں جاتا ہے: %1$s</string>
     <string name="chat_link_confirm_open">کھولیں</string>
     <string name="chat_link_confirm_title">یہ لنک کھولیں؟</string>

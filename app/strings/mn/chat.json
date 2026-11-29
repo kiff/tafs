@@ -56,6 +56,7 @@
   "chat.link_blocked_title": "Энэ холбоос нээгдэхгүй",
   "chat.link_confirm_body": "Энэ нь Coach-ийн уншсан хуудаснаас ирсэн. Хүрэх хаяг: {address}",
   "chat.link_confirm_body_live": "Энэ хариултыг бичсээр байна. Энэ холбоосын хаяг: {address}",
+  "chat.link_confirm_body_plain": "Энэ холбоос таны хөтчид нээгдэнэ. Хүрэх хаяг: {address}",
   "chat.link_confirm_body_taf": "Энэ нь энэ taf-ийн уншсан хуудаснаас ирсэн. Хүрэх хаяг: {address}",
   "chat.link_confirm_open": "Нээх",
   "chat.link_confirm_title": "Энэ холбоосыг нээх үү?",

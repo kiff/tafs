@@ -58,6 +58,7 @@
   "chat.link_blocked_title": "Acest link nu se va deschide",
   "chat.link_confirm_body": "Provine dintr-o pagină citită de Coach. Duce la: {address}",
   "chat.link_confirm_body_live": "Acest răspuns încă se scrie. Acest link duce la: {address}",
+  "chat.link_confirm_body_plain": "Acest link se deschide în browserul dvs. Duce la: {address}",
   "chat.link_confirm_body_taf": "Provine dintr-o pagină citită de acest taf. Duce la: {address}",
   "chat.link_confirm_open": "Deschideți",
   "chat.link_confirm_title": "Deschideți acest link?",

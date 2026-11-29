@@ -573,6 +573,7 @@
     <string name="chat_link_blocked_title">Tento odkaz sa neotvorí</string>
     <string name="chat_link_confirm_body">Pochádza zo stránky, ktorú Coach prečítal. Vedie na: %1$s</string>
     <string name="chat_link_confirm_body_live">Táto odpoveď sa ešte píše. Tento odkaz vedie na: %1$s</string>
+    <string name="chat_link_confirm_body_plain">Tento odkaz sa otvorí vo vašom prehliadači. Vedie na: %1$s</string>
     <string name="chat_link_confirm_body_taf">Pochádza zo stránky, ktorú tento taf prečítal. Vedie na: %1$s</string>
     <string name="chat_link_confirm_open">Otvoriť</string>
     <string name="chat_link_confirm_title">Otvoriť tento odkaz?</string>

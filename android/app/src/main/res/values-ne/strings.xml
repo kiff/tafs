@@ -545,6 +545,7 @@
     <string name="chat_link_blocked_title">यो लिङ्क खुल्दैन</string>
     <string name="chat_link_confirm_body">यो Coach ले पढेको पृष्ठबाट आएको हो। यो जान्छ: %1$s</string>
     <string name="chat_link_confirm_body_live">यो जवाफ अझै लेखिँदै छ। यो लिङ्क जान्छ: %1$s</string>
+    <string name="chat_link_confirm_body_plain">यो लिङ्क तपाईंको ब्राउजरमा खुल्छ। यो जान्छ: %1$s</string>
     <string name="chat_link_confirm_body_taf">यो लिङ्क यो taf ले पढेको पृष्ठबाट आएको हो। यो जान्छ: %1$s</string>
     <string name="chat_link_confirm_open">खोल्नुहोस्</string>
     <string name="chat_link_confirm_title">यो लिङ्क खोल्ने?</string>

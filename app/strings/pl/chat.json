@@ -60,6 +60,7 @@
   "chat.link_blocked_title": "Ten link się nie otworzy",
   "chat.link_confirm_body": "Pochodzi ze strony, którą przeczytał Coach. Prowadzi do: {address}",
   "chat.link_confirm_body_live": "Ta odpowiedź jest jeszcze pisana. Ten link prowadzi do: {address}",
+  "chat.link_confirm_body_plain": "Ten link otworzy się w Twojej przeglądarce. Prowadzi do: {address}",
   "chat.link_confirm_body_taf": "Pochodzi ze strony, którą przeczytał ten taf. Prowadzi do: {address}",
   "chat.link_confirm_open": "Otwórz",
   "chat.link_confirm_title": "Otworzyć ten link?",

@@ -64,6 +64,7 @@
   "chat.link_blocked_title": "لن يُفتح هذا الرابط",
   "chat.link_confirm_body": "جاء من صفحة قرأها Coach. يؤدي إلى: {address}",
   "chat.link_confirm_body_live": "ما زالت هذه الإجابة قيد الكتابة. يؤدي هذا الرابط إلى: {address}",
+  "chat.link_confirm_body_plain": "يُفتح هذا الرابط في متصفحك. يؤدي إلى: {address}",
   "chat.link_confirm_body_taf": "جاء من صفحة قرأها هذا الـ taf. يؤدي إلى: {address}",
   "chat.link_confirm_open": "فتح",
   "chat.link_confirm_title": "هل تريد فتح هذا الرابط؟",

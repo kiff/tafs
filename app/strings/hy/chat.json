@@ -56,6 +56,7 @@
   "chat.link_blocked_title": "Այս հղումը չի բացվի",
   "chat.link_confirm_body": "Այն եկել է մի էջից, որը Coach-ը կարդացել է։ Տանում է՝ {address}",
   "chat.link_confirm_body_live": "Այս պատասխանը դեռ գրվում է։ Այս հղումը տանում է՝ {address}",
+  "chat.link_confirm_body_plain": "Այս հղումը կբացվի ձեր դիտարկիչում։ Տանում է՝ {address}",
   "chat.link_confirm_body_taf": "Այն եկել է մի էջից, որը այս taf-ը կարդացել է։ Տանում է՝ {address}",
   "chat.link_confirm_open": "Բացել",
   "chat.link_confirm_title": "Բացե՞լ այս հղումը",

@@ -54,6 +54,7 @@
   "chat.link_blocked_title": "តំណនេះនឹងមិនបើកទេ",
   "chat.link_confirm_body": "វាមកពីទំព័រដែល Coach បានអាន។ វានាំទៅ៖ {address}",
   "chat.link_confirm_body_live": "ចម្លើយនេះនៅតែកំពុងសរសេរ។ តំណនេះនាំទៅ៖ {address}",
+  "chat.link_confirm_body_plain": "តំណនេះនឹងបើកក្នុងកម្មវិធីរុករករបស់អ្នក។ វានាំទៅ៖ {address}",
   "chat.link_confirm_body_taf": "វាមកពីទំព័រដែល taf នេះបានអាន។ វានាំទៅ៖ {address}",
   "chat.link_confirm_open": "បើក",
   "chat.link_confirm_title": "បើកតំណនេះ?",

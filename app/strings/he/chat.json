@@ -58,6 +58,7 @@
   "chat.link_blocked_title": "הקישור הזה לא ייפתח",
   "chat.link_confirm_body": "הוא הגיע מדף ש-Coach קרא. הוא מוביל אל: {address}",
   "chat.link_confirm_body_live": "התשובה הזו עדיין נכתבת. הקישור הזה מוביל אל: {address}",
+  "chat.link_confirm_body_plain": "הקישור הזה ייפתח בדפדפן שלך. הוא מוביל אל: {address}",
   "chat.link_confirm_body_taf": "הוא הגיע מדף שה-taf הזה קרא. הוא מוביל אל: {address}",
   "chat.link_confirm_open": "פתיחה",
   "chat.link_confirm_title": "לפתוח את הקישור הזה?",

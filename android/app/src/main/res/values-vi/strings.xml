@@ -517,6 +517,7 @@
     <string name="chat_link_blocked_title">Liên kết này sẽ không mở</string>
     <string name="chat_link_confirm_body">Liên kết đến từ một trang Coach đã đọc. Đi tới: %1$s</string>
     <string name="chat_link_confirm_body_live">Câu trả lời này vẫn đang được viết. Liên kết này đi tới: %1$s</string>
+    <string name="chat_link_confirm_body_plain">Liên kết này mở trong trình duyệt của bạn. Đi tới: %1$s</string>
     <string name="chat_link_confirm_body_taf">Liên kết đến từ một trang taf này đã đọc. Đi tới: %1$s</string>
     <string name="chat_link_confirm_open">Mở</string>
     <string name="chat_link_confirm_title">Mở liên kết này?</string>

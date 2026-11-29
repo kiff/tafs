@@ -56,6 +56,7 @@
   "chat.link_blocked_title": "Bu bağlantı açılmayacak",
   "chat.link_confirm_body": "Coach'un okuduğu bir sayfadan geldi. Şuraya gider: {address}",
   "chat.link_confirm_body_live": "Bu yanıt hâlâ yazılıyor. Bu bağlantı şuraya gider: {address}",
+  "chat.link_confirm_body_plain": "Bu bağlantı tarayıcınızda açılır. Şuraya gider: {address}",
   "chat.link_confirm_body_taf": "Bu taf'ın okuduğu bir sayfadan geldi. Şuraya gider: {address}",
   "chat.link_confirm_open": "Aç",
   "chat.link_confirm_title": "Bu bağlantı açılsın mı?",

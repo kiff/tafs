@@ -545,6 +545,7 @@
     <string name="chat_link_blocked_title">Seda linki ei avata</string>
     <string name="chat_link_confirm_body">See pärineb lehelt, mille Coach luges. See viib aadressile: %1$s</string>
     <string name="chat_link_confirm_body_live">Seda vastust alles kirjutatakse. See link viib aadressile: %1$s</string>
+    <string name="chat_link_confirm_body_plain">See link avaneb sinu brauseris. See viib aadressile: %1$s</string>
     <string name="chat_link_confirm_body_taf">See pärineb lehelt, mille see taf luges. See viib aadressile: %1$s</string>
     <string name="chat_link_confirm_open">Ava</string>
     <string name="chat_link_confirm_title">Kas avada see link?</string>

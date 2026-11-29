@@ -517,6 +517,7 @@
     <string name="chat_link_blocked_title">Tautan ini tidak akan dibuka</string>
     <string name="chat_link_confirm_body">Tautan ini berasal dari halaman yang dibaca Coach. Tujuannya: %1$s</string>
     <string name="chat_link_confirm_body_live">Jawaban ini masih ditulis. Tautan ini menuju: %1$s</string>
+    <string name="chat_link_confirm_body_plain">Tautan ini terbuka di browser Anda. Tujuannya: %1$s</string>
     <string name="chat_link_confirm_body_taf">Tautan ini berasal dari halaman yang dibaca taf ini. Tujuannya: %1$s</string>
     <string name="chat_link_confirm_open">Buka</string>
     <string name="chat_link_confirm_title">Buka tautan ini?</string>

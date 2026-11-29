@@ -545,6 +545,7 @@
     <string name="chat_link_blocked_title">Ez a link nem nyílik meg</string>
     <string name="chat_link_confirm_body">Egy olyan oldalról származik, amelyet a Coach elolvasott. Ide vezet: %1$s</string>
     <string name="chat_link_confirm_body_live">Ez a válasz még készül. Ez a link ide vezet: %1$s</string>
+    <string name="chat_link_confirm_body_plain">Ez a link a böngésződben nyílik meg. Ide vezet: %1$s</string>
     <string name="chat_link_confirm_body_taf">Egy olyan oldalról származik, amelyet ez a taf elolvasott. Ide vezet: %1$s</string>
     <string name="chat_link_confirm_open">Megnyitás</string>
     <string name="chat_link_confirm_title">Megnyitod ezt a linket?</string>

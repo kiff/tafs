@@ -545,6 +545,7 @@
     <string name="chat_link_blocked_title">Bu bağlantı açılmayacak</string>
     <string name="chat_link_confirm_body">Coach\'un okuduğu bir sayfadan geldi. Şuraya gider: %1$s</string>
     <string name="chat_link_confirm_body_live">Bu yanıt hâlâ yazılıyor. Bu bağlantı şuraya gider: %1$s</string>
+    <string name="chat_link_confirm_body_plain">Bu bağlantı tarayıcınızda açılır. Şuraya gider: %1$s</string>
     <string name="chat_link_confirm_body_taf">Bu taf\'ın okuduğu bir sayfadan geldi. Şuraya gider: %1$s</string>
     <string name="chat_link_confirm_open">Aç</string>
     <string name="chat_link_confirm_title">Bu bağlantı açılsın mı?</string>

@@ -545,6 +545,7 @@
     <string name="chat_link_blocked_title">Aquest enllaç no s\'obrirà</string>
     <string name="chat_link_confirm_body">Ve d\'una pàgina que Coach ha llegit. Porta a: %1$s</string>
     <string name="chat_link_confirm_body_live">Aquesta resposta encara s\'està escrivint. Aquest enllaç porta a: %1$s</string>
+    <string name="chat_link_confirm_body_plain">Aquest enllaç s\'obre al teu navegador. Porta a: %1$s</string>
     <string name="chat_link_confirm_body_taf">Ve d\'una pàgina que aquest taf ha llegit. Porta a: %1$s</string>
     <string name="chat_link_confirm_open">Obre</string>
     <string name="chat_link_confirm_title">Vols obrir aquest enllaç?</string>

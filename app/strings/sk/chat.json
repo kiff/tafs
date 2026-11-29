@@ -58,6 +58,7 @@
   "chat.link_blocked_title": "Tento odkaz sa neotvorí",
   "chat.link_confirm_body": "Pochádza zo stránky, ktorú Coach prečítal. Vedie na: {address}",
   "chat.link_confirm_body_live": "Táto odpoveď sa ešte píše. Tento odkaz vedie na: {address}",
+  "chat.link_confirm_body_plain": "Tento odkaz sa otvorí vo vašom prehliadači. Vedie na: {address}",
   "chat.link_confirm_body_taf": "Pochádza zo stránky, ktorú tento taf prečítal. Vedie na: {address}",
   "chat.link_confirm_open": "Otvoriť",
   "chat.link_confirm_title": "Otvoriť tento odkaz?",

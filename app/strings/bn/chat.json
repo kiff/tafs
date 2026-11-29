@@ -56,6 +56,7 @@
   "chat.link_blocked_title": "এই লিঙ্কটি খুলবে না",
   "chat.link_confirm_body": "এটি Coach-এর পড়া একটি পৃষ্ঠা থেকে এসেছে। এটি যায়: {address}",
   "chat.link_confirm_body_live": "এই উত্তরটি এখনও লেখা হচ্ছে। এই লিঙ্কটি যায়: {address}",
+  "chat.link_confirm_body_plain": "এই লিঙ্কটি আপনার ব্রাউজারে খুলবে। এটি যায়: {address}",
   "chat.link_confirm_body_taf": "এটি এই taf-এর পড়া একটি পৃষ্ঠা থেকে এসেছে। এটি যায়: {address}",
   "chat.link_confirm_open": "খুলুন",
   "chat.link_confirm_title": "এই লিঙ্কটি খুলবেন?",

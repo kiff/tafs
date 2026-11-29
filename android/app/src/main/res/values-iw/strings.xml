@@ -573,6 +573,7 @@
     <string name="chat_link_blocked_title">הקישור הזה לא ייפתח</string>
     <string name="chat_link_confirm_body">הוא הגיע מדף ש-Coach קרא. הוא מוביל אל: %1$s</string>
     <string name="chat_link_confirm_body_live">התשובה הזו עדיין נכתבת. הקישור הזה מוביל אל: %1$s</string>
+    <string name="chat_link_confirm_body_plain">הקישור הזה ייפתח בדפדפן שלך. הוא מוביל אל: %1$s</string>
     <string name="chat_link_confirm_body_taf">הוא הגיע מדף שה-taf הזה קרא. הוא מוביל אל: %1$s</string>
     <string name="chat_link_confirm_open">פתיחה</string>
     <string name="chat_link_confirm_title">לפתוח את הקישור הזה?</string>

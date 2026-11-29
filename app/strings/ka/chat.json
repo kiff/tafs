@@ -56,6 +56,7 @@
   "chat.link_blocked_title": "ეს ბმული არ გაიხსნება",
   "chat.link_confirm_body": "ის მოვიდა გვერდიდან, რომელიც Coach-მა წაიკითხა. მიდის: {address}",
   "chat.link_confirm_body_live": "ეს პასუხი ჯერ კიდევ იწერება. ეს ბმული მიდის: {address}",
+  "chat.link_confirm_body_plain": "ეს ბმული თქვენს ბრაუზერში გაიხსნება. მიდის: {address}",
   "chat.link_confirm_body_taf": "ის მოვიდა გვერდიდან, რომელიც ამ taf-მა წაიკითხა. მიდის: {address}",
   "chat.link_confirm_open": "გახსნა",
   "chat.link_confirm_title": "გავხსნათ ეს ბმული?",

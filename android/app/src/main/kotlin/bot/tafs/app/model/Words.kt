@@ -551,6 +551,7 @@ object Words {
     val linkBlockedTitle: String get() = Res.s(R.string.chat_link_blocked_title)
     fun linkConfirmBody(address: String): String = Res.s(R.string.chat_link_confirm_body, address)
     fun linkConfirmBodyLive(address: String): String = Res.s(R.string.chat_link_confirm_body_live, address)
+    fun linkConfirmBodyPlain(address: String): String = Res.s(R.string.chat_link_confirm_body_plain, address)
     fun linkConfirmBodyTaf(address: String): String = Res.s(R.string.chat_link_confirm_body_taf, address)
     val linkConfirmOpen: String get() = Res.s(R.string.chat_link_confirm_open)
     val linkConfirmTitle: String get() = Res.s(R.string.chat_link_confirm_title)

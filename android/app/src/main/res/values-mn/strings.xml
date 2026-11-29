@@ -545,6 +545,7 @@
     <string name="chat_link_blocked_title">Энэ холбоос нээгдэхгүй</string>
     <string name="chat_link_confirm_body">Энэ нь Coach-ийн уншсан хуудаснаас ирсэн. Хүрэх хаяг: %1$s</string>
     <string name="chat_link_confirm_body_live">Энэ хариултыг бичсээр байна. Энэ холбоосын хаяг: %1$s</string>
+    <string name="chat_link_confirm_body_plain">Энэ холбоос таны хөтчид нээгдэнэ. Хүрэх хаяг: %1$s</string>
     <string name="chat_link_confirm_body_taf">Энэ нь энэ taf-ийн уншсан хуудаснаас ирсэн. Хүрэх хаяг: %1$s</string>
     <string name="chat_link_confirm_open">Нээх</string>
     <string name="chat_link_confirm_title">Энэ холбоосыг нээх үү?</string>

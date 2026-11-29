@@ -517,6 +517,7 @@
     <string name="chat_link_blocked_title">이 링크는 열리지 않습니다</string>
     <string name="chat_link_confirm_body">Coach가 읽은 페이지에서 온 링크입니다. 이동할 주소: %1$s</string>
     <string name="chat_link_confirm_body_live">이 답변은 아직 작성 중입니다. 이 링크의 주소: %1$s</string>
+    <string name="chat_link_confirm_body_plain">이 링크는 브라우저에서 열립니다. 이동할 주소: %1$s</string>
     <string name="chat_link_confirm_body_taf">이 taf가 읽은 페이지에서 온 링크입니다. 이동할 주소: %1$s</string>
     <string name="chat_link_confirm_open">열기</string>
     <string name="chat_link_confirm_title">이 링크를 열까요?</string>

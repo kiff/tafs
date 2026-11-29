@@ -573,6 +573,7 @@
     <string name="chat_link_blocked_title">Šī saite netiks atvērta</string>
     <string name="chat_link_confirm_body">Tā nāk no lapas, ko Coach izlasīja. Tā ved uz: %1$s</string>
     <string name="chat_link_confirm_body_live">Šī atbilde vēl tiek rakstīta. Šī saite ved uz: %1$s</string>
+    <string name="chat_link_confirm_body_plain">Šī saite tiks atvērta tavā pārlūkā. Tā ved uz: %1$s</string>
     <string name="chat_link_confirm_body_taf">Tā nāk no lapas, ko izlasīja šis taf. Tā ved uz: %1$s</string>
     <string name="chat_link_confirm_open">Atvērt</string>
     <string name="chat_link_confirm_title">Vai atvērt šo saiti?</string>

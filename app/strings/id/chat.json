@@ -54,6 +54,7 @@
   "chat.link_blocked_title": "Tautan ini tidak akan dibuka",
   "chat.link_confirm_body": "Tautan ini berasal dari halaman yang dibaca Coach. Tujuannya: {address}",
   "chat.link_confirm_body_live": "Jawaban ini masih ditulis. Tautan ini menuju: {address}",
+  "chat.link_confirm_body_plain": "Tautan ini terbuka di browser Anda. Tujuannya: {address}",
   "chat.link_confirm_body_taf": "Tautan ini berasal dari halaman yang dibaca taf ini. Tujuannya: {address}",
   "chat.link_confirm_open": "Buka",
   "chat.link_confirm_title": "Buka tautan ini?",

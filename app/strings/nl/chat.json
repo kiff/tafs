@@ -56,6 +56,7 @@
   "chat.link_blocked_title": "Deze link wordt niet geopend",
   "chat.link_confirm_body": "Hij komt van een pagina die Coach heeft gelezen. Hij gaat naar: {address}",
   "chat.link_confirm_body_live": "Dit antwoord wordt nog geschreven. Deze link gaat naar: {address}",
+  "chat.link_confirm_body_plain": "Deze link wordt geopend in je browser. Hij gaat naar: {address}",
   "chat.link_confirm_body_taf": "Hij komt van een pagina die dit taf heeft gelezen. Hij gaat naar: {address}",
   "chat.link_confirm_open": "Openen",
   "chat.link_confirm_title": "Deze link openen?",

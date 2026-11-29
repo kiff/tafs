@@ -56,6 +56,7 @@
   "chat.link_blocked_title": "यह लिंक नहीं खुलेगा",
   "chat.link_confirm_body": "यह उस पेज से आया है जिसे Coach ने पढ़ा। यह यहाँ ले जाता है: {address}",
   "chat.link_confirm_body_live": "यह जवाब अभी लिखा जा रहा है। यह लिंक यहाँ ले जाता है: {address}",
+  "chat.link_confirm_body_plain": "यह लिंक आपके ब्राउज़र में खुलेगा। यह यहाँ ले जाता है: {address}",
   "chat.link_confirm_body_taf": "यह उस पेज से आया है जिसे इस taf ने पढ़ा। यह यहाँ ले जाता है: {address}",
   "chat.link_confirm_open": "खोलें",
   "chat.link_confirm_title": "यह लिंक खोलें?",

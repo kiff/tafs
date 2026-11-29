@@ -1007,6 +1007,8 @@ enum Words {
         static func linkConfirmBody(address: String) -> String { Words.line("chat.link_confirm_body", address) }
         /// This answer is still being written. This link goes to: {address}
         static func linkConfirmBodyLive(address: String) -> String { Words.line("chat.link_confirm_body_live", address) }
+        /// This link opens in your browser. It goes to: {address}
+        static func linkConfirmBodyPlain(address: String) -> String { Words.line("chat.link_confirm_body_plain", address) }
         /// It came from a page this taf read. It goes to: {address}
         static func linkConfirmBodyTaf(address: String) -> String { Words.line("chat.link_confirm_body_taf", address) }
         /// Open
