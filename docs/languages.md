@@ -1529,9 +1529,12 @@ screen is **"Conta"**.
 - **A language tafs cloud adds before every line is written may be partial**: it goes in `PARTIAL_LANGUAGES`,
   each line written replaces English's, every other reads English, key by key, and at 100% it moves to `FULL_LANGUAGES`,
   where the type requires every key. Batch 2's ten and batch 3's five went that way: partial in tafs#1702, every line by
-  tafs#1706, full since (a draft no native speaker has read yet). Partial today: Arabic, Hebrew and Urdu (the right-to-left three, first,
-  as an owner's Arabic review found tafs cloud's lines in English), with the other app languages tafs cloud lacks to follow.
-  Urdu ends a sentence with its own full stop (۔), which the sentence tests accept.
+  tafs#1706, full since (a draft no native speaker has read yet). The apps' other eighteen are partial since 29 Nov
+  (ar, el, sr-Latn, sq, ka, hy, az, bn, he, ca, mk, mn, ne, km, lo, tk, hi, ur): before, a person reading one got every
+  line of tafs cloud's in English. Arabic, Hebrew and Urdu go first and are written in full before the batch merges (an
+  owner's Arabic review found the lines in English). Urdu ends a sentence with its own full stop (۔), which the sentence
+  tests accept. `words.test.ts` fails if `app/strings/languages.json` ships a language tafs cloud
+  doesn't speak, and checks each is picked from the header the apps send (Serbian by its script, `sr-Latn`).
   Three guards while one is:
   - **The most-seen lines first** (`PRIORITY_PREFIXES`): Home's (`home_`), push titles (`push_`), Activity's details
     (`act_`) and the approval card's (`approval_`). A language with any other line has all of those (a test checks it).
