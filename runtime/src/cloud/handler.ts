@@ -17,7 +17,7 @@ import { alertChoices } from "./alert-preferences.js";
 import { apsFor, levelOf, presenceKey, presentUntil } from "./levels.js";
 import { definition, digest, keyRef, ownerNotesIn, yourStepOn } from "./tafdef.js";
 import { avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readUnsure, relevantNow, stateOf, summary } from "./home.js";
-import { AGENTS_MAX_INPUT, heldCards, improveContext, ownerWords, recentCalls } from "./improve.js";
+import { AGENTS_MAX_INPUT, heldCards, improveContext, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
 import { failedLine, failureCode, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
 import { accountHands, handsOf } from "./hands.js";
@@ -5106,6 +5106,14 @@ async function oldFormAnswer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text:
  * Coach's skills for a new conversation (coach-skills.ts, way 1): the first message says how it opened, and
  * tafs cloud names the skills kiff/agents loads for the session. A session that exists keeps its own.
  */
+/**
+ * What a Coach start is built to, in bytes: kiff/agents' bound less a margin, so a start never meets the bound itself
+ * (29 Nov: 32,295 bytes against its 32,000). START_LINES_ROOM of it is kept for the lines added after the connections
+ * and guides (the language, the time zone).
+ */
+export const START_TARGET = AGENTS_MAX_INPUT - 2000;
+const START_LINES_ROOM = 1000;
+
 async function withCoachSkills(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, event: HTTPEvent, deps: Deps): Promise<string> {
   // A taf's chat answer follows the person's message, else their app's language, never a data source's (docs/languages.md).
   if (taf.job !== SETUP_JOB) return withReplyLanguage(text, langOf(event), fromExtension(event));
@@ -5155,7 +5163,8 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
     me.companyName ? keepCompany(me.tenantID, me.companyName, deps) : undefined, keepLanguage(me.tenantID, lang, deps)]);
   const skills = asNamed(startSkills(entry, state), live?.skills);
   if (skills.length) at.skills = skills;
-  return withConnections(text, held.lines, me.companyName, held.guides);
+  // Room is kept for the lines that go in after it (the language, the time zone): the whole start fits kiff/agents' bound.
+  return withConnections(text, held.lines, me.companyName, held.guides, START_TARGET - START_LINES_ROOM);
 }
 
 /** How long tafs cloud keeps an account's company name, read from KIFF with a person's session: a quarter. */
@@ -7006,8 +7015,20 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
   const card = summary(byHolder(kiff.mandates, kiff.held).cards.get(taf.kiffAgent) ?? []);
   const versions = state?.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => ({ n: v.n, note: v.note, live: v.live }));
   const trying = trial && !taf.withdrawn?.includes(trial.n) ? trial.n : undefined;
+  // The versions made since the live one and not live, the last NEWER_SHOWN, each with its own job instructions and
+  // owner's instructions, so Coach builds on the one the owner names, never only on the live one, nor on the newest when
+  // that's the one nobody wants (29 Nov: asked to keep version 5's, Coach saw only version 3's; version 6 was a regression).
+  // A version that can't be read is left out.
+  const liveN = versions?.find((v) => v.live)?.n ?? 0;
+  const newerVs = (versions ?? []).filter((v) => !v.live && v.n > liveN).sort((a, b) => a.n - b.n).slice(-NEWER_SHOWN);
+  const newer = (await Promise.all(newerVs.map((v) => deps.agents.getVersion(me.tenantID, taf.id, v.n).then((got) => ({
+    n: v.n, note: v.note,
+    ...(taf.job === CUSTOM && taf.howBy?.[String(v.n)] ? { how: taf.howBy[String(v.n)] } : {}),
+    ...(typeof got.definition.instructions === "string" && ownerNotesIn(got.definition.instructions) ? { notes: ownerNotesIn(got.definition.instructions) } : {}),
+  }), () => undefined)))).filter((v): v is NonNullable<typeof v> => !!v && !!(v.how || v.notes));
   const context = (max?: number) => improveContext({ id: taf.id, name: taf.name, job: taf.job, kiffAgent: taf.kiffAgent, ownerNotes: taf.ownerNotes,
-    ...(taf.job === CUSTOM && taf.work?.instructions ? { how: taf.work.instructions } : {}), ...(versions ? { versions } : {}), ...(trying ? { trying } : {}) }, card, calls, text,
+    ...(taf.job === CUSTOM && taf.work?.instructions ? { how: taf.work.instructions } : {}), ...(versions ? { versions } : {}), ...(trying ? { trying } : {}),
+    ...(newer.length ? { newer } : {}) }, card, calls, text,
     heldCards(kiff.mandates, taf.kiffAgent), max);
   const input = context();
   const ai = await aiBound(event, deps);
@@ -7017,12 +7038,17 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
   // gives up what Coach's own lines around it leave no room for, never the owner's words.
   // Coach's own lines go in after the context's first line ("[improve taf …]") and before the owner's words, both the same
   // either way: what lies between them is swapped.
-  const over = Buffer.byteLength(sent, "utf8") - AGENTS_MAX_INPUT;
+  const over = Buffer.byteLength(sent, "utf8") - START_TARGET;
   const owner = `\n\nThe owner says: ${text}`;
   const between = (t: string) => t.slice(t.indexOf("\n"), t.length - owner.length);
   if (over > 0 && input.endsWith(owner) && sent.includes(between(input))) {
     const fit = context(Buffer.byteLength(input, "utf8") - over);
     sent = sent.replace(between(input), () => between(fit));
+  }
+  // Still past kiff/agents' bound once everything that gives way has: said here, in words, never its bare 400.
+  if (Buffer.byteLength(sent, "utf8") > AGENTS_MAX_INPUT) {
+    console.log(JSON.stringify({ event: "improve_too_long", taf: taf.id, input_bytes: Buffer.byteLength(sent, "utf8") }));
+    throw new HTTPError(413, "This taf's details are too long to start a Coach chat about it: write a shorter message, or start a new Coach chat and name the taf.", { code: "too_long" });
   }
   const run = await agentsCall(() => deps.agents.startRun(me.tenantID, setup.id, sent, at, ai), { tenant: me.tenantID, route: "improve", input_bytes: Buffer.byteLength(sent, "utf8") });
   return { setup: setup.id, session: run.session, new_session: true };

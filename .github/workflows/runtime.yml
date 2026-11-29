@@ -44,6 +44,23 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      # contracts/coach-result-fields.json is the contract with Coach's show tool: every taf field tafs cloud reads from a
+      # Coach result, each one read through the hand-over in cloud.test.ts. kiff/agents keeps the same file as
+      # tool/show/testdata/tafs-result-fields.json and its CI compares it with this one; this compares that one with ours,
+      # so a field added on one side alone fails a build, not a run. Until kiff/agents holds its copy, this says so and passes.
+      - name: The Coach result fields match kiff/agents'
+        working-directory: .
+        run: |
+          set -euo pipefail
+          url=https://raw.githubusercontent.com/kiff/agents/main/tool/show/testdata/tafs-result-fields.json
+          if ! curl -sfL --max-time 20 "$url" -o agents-copy.json; then
+            echo "::notice::kiff/agents has no tool/show/testdata/tafs-result-fields.json yet: nothing to compare"
+            exit 0
+          fi
+          if ! diff <(jq -S . contracts/coach-result-fields.json) <(jq -S . agents-copy.json); then
+            echo "::error::contracts/coach-result-fields.json differs from kiff/agents' tool/show/testdata/tafs-result-fields.json: change both together"
+            exit 1
+          fi
       # The tests run the TypeScript; Lambda runs the bundle. A bundle that can't load answers 502 to
       # every route, so it fails here, before main deploys it.
       - run: npm run bundle-loads

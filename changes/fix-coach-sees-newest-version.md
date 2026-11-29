@@ -1,0 +1,1 @@
+- **Coach can build a new version on the newest one, not only on the live one.** When a taf's newest version isn't installed, Coach now sees that version's own instructions and can keep them, changing only what you ask, and its note says which version it builds on. See [Coach](docs/coach.md).
