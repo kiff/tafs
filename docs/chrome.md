@@ -249,11 +249,38 @@ a dead connection), and the apps (the replace choice at pairing, the Chrome on e
   (`userVisibleOnly: false`, from Chrome 121), which is why the manifest asks `notifications`: Chrome asks it of an extension that receives push, and warns at install.
   **The extension never shows a notification**, and the push carries no data. On Chrome before 121 the subscribe is refused and the extension
   falls back to its alarm. Unpairing drops the subscription. At 10,000 users it costs nothing idle: one push per run start.
-- **`manifest_hash`** is the SHA-256 of the installed `manifest.json`, as the Chrome Web Store serves it, written as **64
-  lower-case hex characters** in the pairing and in the relay's `hello` alike (not base64url, which every other value in this
-  protocol uses). The release workflow writes each released build's hash into planque's allowlist in the same form
-  (`chrome-builds.txt`), and planque looks a build up by the text it is sent. `manifestHashOf` in `chrome/src/crypto.js` is
-  the one place it is made.
+- **`manifest_hash`** names the build: the SHA-256 of the manifest's canonical JSON (RFC 8785, `chrome/src/jcs.js`)
+  without `key` and `update_url`, written as **64 lower-case hex characters** in the pairing and in the relay's `hello`
+  alike (not base64url, which every other value in this protocol uses). The Chrome Web Store adds `update_url` to the
+  manifest it serves, and Chrome adds the listing's `key` at install and rewrites the file in its own form, so the file's
+  bytes differ between the zip and an install; the canonical name doesn't. `chrome/store/package.py` prints it from the zip
+  (`build name`), so a release's allowlist line (`chrome-builds.txt`) is known before the store has the build, and planque
+  looks a build up by the text it is sent. `manifestHashOf` in `chrome/src/crypto.js` is the one place the extension makes
+  it. Builds up to 0.2.24 sent the raw file's SHA-256, so their lines stay as they are (0.2.24: the zip's and the store
+  install's).
+
+## Steps
+
+**planque sends** `{type: "step", step, sig}`, where `sig` is its step key's signature over `step`:
+
+```
+step = {id: "op_…", nonce, exp: <unix ms, at most 30 s ahead>, chrome_id, run, taf, grant,
+        sites: ["shop.example", …], sites_signed: {sites, sig},        // sig: the phone's, tafs-chrome/sites/v1
+        sensitive_allowed?: [{site, sig}],                            // sig: the phone's, tafs-chrome/sensitive/v1
+        op: "open" | "read" | "act" | "hand" | "close",
+        url?,                          // open: a start URL or a link from the current read, already checked by planque
+        offset?,                       // read: a later window of the page's text (a whole number, 0 or more; default 0)
+        read_id?,                      // act, hand: the read it was planned from
+        hand?: {words, ref?},          // hand: what the person is asked to do in the page (a step handed to the person, below)
+        act?: {kind: "click" | "fill" | "select" | "check" | "press" | "scroll" | "back", ref?, value?, keys?, sealed?},
+        release?}                      // only with act.sealed: the phone's release
+```
+
+**A clock that is a little off.** The extension checks `exp` against its computer's clock, which drifts (one that doesn't sync can be a minute or more out), and a step checked against the wrong now would be refused whole. So the check has slack: `SKEW_MS` (60 s) either way, and when planque's welcome carries its own time (`now`, unix ms, within 2 minutes of this clock), the clock is read by that offset and the slack is `SKEW_KNOWN_MS` (5 s) (`protocol.js`, `clockOffset`). The welcome's proof covers the connection's nonces, not the time, so the offset only ever shifts the reading a little. A step is still signed, bound to this Chrome, and takes once: the slack widens how long its expiry reads as valid, never what it may do.
+
+**The extension runs nothing that isn't planque's, for this Chrome, unexpired and new** (`protocol.checkStep`). A nonce
+is remembered for 10 minutes, in `chrome.storage.session`, so a step replayed after MV3 stops the service worker is still
+refused.
 
 ## Steps
 
