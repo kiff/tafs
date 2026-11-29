@@ -999,12 +999,16 @@ enum Words {
         static var jumpToLatest: String { Words.line("chat.jump_to_latest") }
         /// tafs opens only secure web pages from a chat. This link goes to: {address}
         static func linkBlockedBody(address: String) -> String { Words.line("chat.link_blocked_body", address) }
+        /// A link in a chat never opens tafs itself. This link goes to: {address}
+        static func linkBlockedSelfBody(address: String) -> String { Words.line("chat.link_blocked_self_body", address) }
         /// This link won't open
         static var linkBlockedTitle: String { Words.line("chat.link_blocked_title") }
         /// It came from a page Coach read. It goes to: {address}
         static func linkConfirmBody(address: String) -> String { Words.line("chat.link_confirm_body", address) }
         /// This answer is still being written. This link goes to: {address}
         static func linkConfirmBodyLive(address: String) -> String { Words.line("chat.link_confirm_body_live", address) }
+        /// It came from a page this taf read. It goes to: {address}
+        static func linkConfirmBodyTaf(address: String) -> String { Words.line("chat.link_confirm_body_taf", address) }
         /// Open
         static var linkConfirmOpen: String { Words.line("chat.link_confirm_open") }
         /// Open this link?
