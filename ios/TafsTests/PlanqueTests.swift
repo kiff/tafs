@@ -867,6 +867,33 @@ final class PlanqueTests: XCTestCase {
         Keychain.delete(AppModel.planqueAccount)
     }
 
+    /// A live test (Android 154, the same on iPhone): a removal planque made still showed Connected until the sheet closed.
+    /// When planque's answer is lost (an error, a dropped connection), the grants are read again anyway, so the phone shows
+    /// what planque has. A removal Face ID refused sends nothing, so nothing is read again.
+    func testARemovalWhoseAnswerIsLostReadsTheGrantsAgain() async throws {
+        let signer = FaceIDSigner()
+        let model = await model(signer: signer, vendor: StubVendor())
+        model.planqueSetUp(for: "t_01")
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(grantJSON(status: "connected"))]}"#)
+        await model.refreshConnections()
+        let reads = sent("GET", "planque.test", "/v1/accounts/t_01/grants").count
+
+        signer.refuse = true
+        let refused = await model.disconnect(grantID: "g_01")
+        XCTAssertFalse(refused)
+        XCTAssertEqual(sent("GET", "planque.test", "/v1/accounts/t_01/grants").count, reads, "Face ID said no: nothing sent, nothing read")
+
+        signer.refuse = false
+        StubProtocol.responses["DELETE /v1/accounts/t_01/grants/g_01"] = (502, #"{"error":"bad gateway"}"#)
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(grantJSON(status: "disconnected"))]}"#)
+        let lost = await model.disconnect(grantID: "g_01")
+        XCTAssertFalse(lost)
+        XCTAssertEqual(sent("DELETE", "planque.test", "/v1/accounts/t_01/grants/g_01").count, 1)
+        XCTAssertGreaterThan(sent("GET", "planque.test", "/v1/accounts/t_01/grants").count, reads, "read again after the lost answer")
+        XCTAssertEqual(model.grants.first(where: { $0.id == "g_01" })?.status, "disconnected")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
     // MARK: A connection its vendor signed out
 
     private static func signedOutJSON(_ id: String = "g_01") -> String {

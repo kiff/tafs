@@ -8256,12 +8256,21 @@ final class AppModel: ObservableObject {
             _ = try await planque.disconnect(grantID: grantID)
         } catch {
             fail(Words.Connect.notDisconnected(why: "\(error.localizedDescription)"), from: .disconnect)
+            // planque may have ended it before its answer was lost (a timeout, a dropped connection): read again, so no
+            // screen goes on saying Connected about a connection planque has ended.
+            await readConnectionsAgain(gen)
             return false
         }
-        await refreshConnections()
-        guard gen == accountGeneration else { return true }
-        if connectApps != nil { await loadConnectApps() }
+        await readConnectionsAgain(gen)
         return true
+    }
+
+    /// The connections and Connect apps' list read again after a removal, whatever planque answered: both say Connected
+    /// from what they last read, and planque may have ended the grant even when its answer didn't come back.
+    private func readConnectionsAgain(_ gen: Int) async {
+        await refreshConnections()
+        guard gen == accountGeneration else { return }
+        if connectApps != nil { await loadConnectApps() }
     }
 
     /// The connections being removed now (`disconnect`), from Face ID until planque answered and Connect
