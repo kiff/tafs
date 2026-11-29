@@ -1,0 +1,25 @@
+{
+  "example_data": true,
+  "note": "Example data: every product, shop, price and person here is made up, to draw the screen. Nothing here is real or moves money.",
+  "screen": "Search from a photo",
+  "about": "A photo with words: sent once, scaled down, never kept. If it's unclear, the taf asks instead of searching.",
+  "search": {
+    "id": "srch_ex_02",
+    "words": "Where can I get this cheaper?",
+    "photo": true,
+    "photo_note": "Photo used for this search only, not kept.",
+    "shops": [
+      "tv-shop-a.example",
+      "boutique-b.example",
+      "tienda-c.example",
+      "big-shop-d.example"
+    ],
+    "country": "DE",
+    "currency": "EUR",
+    "ack": "Looks like a 55\" 4K LED TV, model A. Checking 4 shops…",
+    "started_at": "2026-11-29T15:19:52Z"
+  },
+  "unclear": {
+    "words": "I can't tell what this is. What should I look for?"
+  }
+}

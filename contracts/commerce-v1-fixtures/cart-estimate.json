@@ -1,0 +1,31 @@
+{
+  "example_data": true,
+  "note": "Example data: every product, shop, price and person here is made up, to draw the screen. Nothing here is real or moves money.",
+  "screen": "Cart, while pricing",
+  "about": "One cart per shop. The total is an estimate until the shop signs it; the approve button stays hidden.",
+  "cart": {
+    "id": "cart_ex_01",
+    "version": 1,
+    "hash": null,
+    "shop_domain": "tv-shop-a.example",
+    "seller": "Example GmbH",
+    "currency": "EUR",
+    "lines": [
+      {
+        "product_id": "prd_ex_a1",
+        "title": "55\" 4K LED TV, model A",
+        "qty": 1,
+        "unit_minor": 37900
+      }
+    ],
+    "delivery_minor": null,
+    "discounts_minor": 0,
+    "total_minor": 37900,
+    "total_is_estimate": true,
+    "max_hold_minor": null,
+    "returns_words": "30 days to return it to the seller",
+    "priced_at": null,
+    "expires_at": null,
+    "words": "Asking tv-shop-a.example for its signed total…"
+  }
+}

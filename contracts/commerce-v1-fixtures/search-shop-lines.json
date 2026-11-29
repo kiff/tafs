@@ -1,0 +1,153 @@
+{
+  "example_data": true,
+  "note": "Example data: every product, shop, price and person here is made up, to draw the screen. Nothing here is real or moves money.",
+  "screen": "Search with shop lines",
+  "about": "The search's acknowledgement, then one line per shop with its real outcome: found, slow, stopped by a bot check (final, offering the person's Chrome), and a shop that timed out. A timed-out shop is never shown as none.",
+  "search": {
+    "id": "srch_ex_01",
+    "words": "Three cheapest 55-inch TVs under 600 euros.",
+    "photo": false,
+    "photo_note": null,
+    "shops": [
+      "tv-shop-a.example",
+      "boutique-b.example",
+      "tienda-c.example",
+      "big-shop-d.example"
+    ],
+    "country": "DE",
+    "currency": "EUR",
+    "ack": "Checking 4 shops for 55-inch TVs under €600…",
+    "started_at": "2026-11-29T15:19:52Z"
+  },
+  "events": [
+    {
+      "id": "ev_001",
+      "kind": "shop_line",
+      "shop_line": {
+        "search_id": "srch_ex_01",
+        "shop_domain": "tv-shop-a.example",
+        "source": "feed",
+        "state": "searching",
+        "count": 0,
+        "ms": 0,
+        "reason": null,
+        "words": "Searching",
+        "next": null,
+        "final": false
+      },
+      "product": null,
+      "late": null
+    },
+    {
+      "id": "ev_002",
+      "kind": "shop_line",
+      "shop_line": {
+        "search_id": "srch_ex_01",
+        "shop_domain": "tv-shop-a.example",
+        "source": "feed",
+        "state": "found",
+        "count": 12,
+        "ms": 640,
+        "reason": null,
+        "words": "12 found",
+        "next": null,
+        "final": true
+      },
+      "product": null,
+      "late": null
+    },
+    {
+      "id": "ev_003",
+      "kind": "shop_line",
+      "shop_line": {
+        "search_id": "srch_ex_01",
+        "shop_domain": "boutique-b.example",
+        "source": "signed_browser",
+        "state": "found",
+        "count": 5,
+        "ms": 2100,
+        "reason": null,
+        "words": "5 found",
+        "next": null,
+        "final": true
+      },
+      "product": null,
+      "late": null
+    },
+    {
+      "id": "ev_004",
+      "kind": "shop_line",
+      "shop_line": {
+        "search_id": "srch_ex_01",
+        "shop_domain": "tienda-c.example",
+        "source": "signed_browser",
+        "state": "slow",
+        "count": 0,
+        "ms": 8000,
+        "reason": null,
+        "words": "Slow…",
+        "next": null,
+        "final": false
+      },
+      "product": null,
+      "late": null
+    },
+    {
+      "id": "ev_005",
+      "kind": "shop_line",
+      "shop_line": {
+        "search_id": "srch_ex_01",
+        "shop_domain": "big-shop-d.example",
+        "source": "signed_browser",
+        "state": "stopped",
+        "count": 0,
+        "ms": 1800,
+        "reason": "bot_check",
+        "words": "big-shop-d.example asked for a human check. Stopped.",
+        "next": {
+          "kind": "open_in_your_chrome",
+          "words": "Open big-shop-d.example in my Chrome"
+        },
+        "final": true
+      },
+      "product": null,
+      "late": null
+    },
+    {
+      "id": "ev_006",
+      "kind": "shop_line",
+      "shop_line": {
+        "search_id": "srch_ex_01",
+        "shop_domain": "tienda-c.example",
+        "source": "signed_browser",
+        "state": "timed_out",
+        "count": 0,
+        "ms": 20000,
+        "reason": null,
+        "words": "Didn't answer in 20 s",
+        "next": null,
+        "final": true
+      },
+      "product": null,
+      "late": null
+    },
+    {
+      "id": "ev_007",
+      "kind": "shop_line",
+      "shop_line": {
+        "search_id": "srch_ex_01",
+        "shop_domain": "small-shop-e.example",
+        "source": "your_chrome",
+        "state": "none",
+        "count": 0,
+        "ms": 3100,
+        "reason": null,
+        "words": "None found",
+        "next": null,
+        "final": true
+      },
+      "product": null,
+      "late": null
+    }
+  ]
+}

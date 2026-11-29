@@ -1,0 +1,48 @@
+{
+  "example_data": true,
+  "note": "Example data: every product, shop, price and person here is made up, to draw the screen. Nothing here is real or moves money.",
+  "screen": "Approve with fingerprint",
+  "about": "POST /v1/checkouts answers this: KIFF's words for the case, drawn as sent, then one fingerprint for this payment only. In M1 the approve call is never made: nothing moves money.",
+  "checkout": {
+    "id": "chk_ex_01",
+    "case_digest": "3f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3",
+    "version": 1,
+    "signed_total_minor": 37900,
+    "max_hold_minor": 37900,
+    "currency": "EUR",
+    "shop_domain": "tv-shop-a.example",
+    "seller": "Example GmbH",
+    "expires_at": "2026-11-29T15:45:10Z",
+    "approval": {
+      "words": {
+        "title": "Pay €379.00 to Example GmbH on tv-shop-a.example",
+        "subtitle": "TVs · Germany",
+        "total": "€379.00",
+        "total_note": "With delivery and VAT, as the checkout shows it",
+        "show_more": "Show more",
+        "show_less": "Show less",
+        "lines": [
+          {
+            "name": "55\" 4K LED TV, model A",
+            "quantity": "× 1",
+            "amount": "€379.00"
+          }
+        ],
+        "charges": [
+          {
+            "name": "Delivery",
+            "amount": "€0.00"
+          }
+        ],
+        "grant": "A card for this purchase: up to €379.00, at this shop, used once.",
+        "returns": "Returns: 30 days",
+        "card": "Card: Home",
+        "buys_now": "It buys now. If the shop doesn't take it within 15 minutes, nothing is bought.",
+        "nothing_until": "Nothing is bought until you approve.",
+        "prompt": "Touch to approve this payment"
+      },
+      "words_sha256": "97269e542e8d58a0a20168aa1b845d4e0037e9c01ba453a23ca4602d99388a1d"
+    }
+  },
+  "cart_id": "cart_ex_01"
+}

@@ -1,0 +1,92 @@
+{
+  "example_data": true,
+  "note": "Example data: every product, shop, price and person here is made up, to draw the screen. Nothing here is real or moves money.",
+  "screen": "Results as cards",
+  "about": "The taf's one line, then three numbered cards from product events. The numbers never change once shown; one shop is still slow.",
+  "search_id": "srch_ex_01",
+  "reply": "The three cheapest, across the shops that answered:",
+  "read_line": "Prices read 16:20 · re-checked before any cart",
+  "events": [
+    {
+      "id": "ev_008",
+      "kind": "product",
+      "shop_line": null,
+      "product": {
+        "id": "prd_ex_a1",
+        "rank": 1,
+        "title": "55\" 4K LED TV, model A",
+        "thumb_ref": "th_prd_ex_a1",
+        "images": [],
+        "price_minor": 37900,
+        "currency": "EUR",
+        "price_from": false,
+        "shop": {
+          "name": "Example TV Shop",
+          "domain": "tv-shop-a.example",
+          "country": "DE"
+        },
+        "url": "https://www.tv-shop-a.example/p/prd_ex_a1",
+        "seller": "Example GmbH",
+        "read_at": "2026-11-29T15:20:00Z",
+        "source": "feed",
+        "terms": null
+      },
+      "late": null
+    },
+    {
+      "id": "ev_009",
+      "kind": "product",
+      "shop_line": null,
+      "product": {
+        "id": "prd_ex_b2",
+        "rank": 2,
+        "title": "55\" 4K QLED TV, model B",
+        "thumb_ref": "th_prd_ex_b2",
+        "images": [],
+        "price_minor": 42900,
+        "currency": "EUR",
+        "price_from": true,
+        "shop": {
+          "name": "Boutique Exemple",
+          "domain": "boutique-b.example",
+          "country": "FR"
+        },
+        "url": "https://www.boutique-b.example/p/prd_ex_b2",
+        "seller": "Exemple SARL",
+        "read_at": "2026-11-29T15:20:00Z",
+        "source": "signed_browser",
+        "terms": null
+      },
+      "late": null
+    },
+    {
+      "id": "ev_010",
+      "kind": "product",
+      "shop_line": null,
+      "product": {
+        "id": "prd_ex_a3",
+        "rank": 3,
+        "title": "55\" 4K QLED TV, model C",
+        "thumb_ref": "th_prd_ex_a3",
+        "images": [],
+        "price_minor": 44999,
+        "currency": "EUR",
+        "price_from": false,
+        "shop": {
+          "name": "Example TV Shop",
+          "domain": "tv-shop-a.example",
+          "country": "DE"
+        },
+        "url": "https://www.tv-shop-a.example/p/prd_ex_a3",
+        "seller": "Example GmbH",
+        "read_at": "2026-11-29T15:20:00Z",
+        "source": "feed",
+        "terms": null
+      },
+      "late": null
+    }
+  ],
+  "still_checking": [
+    "tienda-c.example"
+  ]
+}

@@ -1,0 +1,246 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { sha256 } from "../src/cloud/jcs.js";
+
+// contracts/commerce-v1.json and its fixtures: the v1 commerce contract, written by hand while the apps build their
+// screens on fake data. This reader holds every fixture to the contract's fields, types and enums, and keeps the money
+// rules true: integer minor units, one shop and one currency per cart, totals that add up.
+const root = new URL("../../contracts/", import.meta.url);
+const contract = JSON.parse(readFileSync(new URL("commerce-v1.json", root), "utf8"));
+const dir = new URL("commerce-v1-fixtures/", root);
+const fixtures: Record<string, any> = Object.fromEntries(
+  readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => [f, JSON.parse(readFileSync(new URL(f, dir), "utf8"))]),
+);
+const objects = contract.objects;
+const codes: string[] = contract.refusal_codes.map((c: { code: string }) => c.code);
+const ISO = /^[A-Z]{3}$/;
+const DATETIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/;
+
+// Checks one value against a field's spec: a type name, "a|b|null", "enum:x|y", "t[]", a nested object or [object].
+function check(value: unknown, spec: unknown, path: string): void {
+  if (Array.isArray(spec)) {
+    expect(Array.isArray(value), path).toBe(true);
+    (value as unknown[]).forEach((v, i) => check(v, spec[0], `${path}[${i}]`));
+    return;
+  }
+  if (typeof spec === "object" && spec !== null) {
+    expect(typeof value === "object" && value !== null && !Array.isArray(value), path).toBe(true);
+    expect(Object.keys(value as object).sort(), path).toEqual(Object.keys(spec).sort());
+    for (const [k, s] of Object.entries(spec)) check((value as Record<string, unknown>)[k], s, `${path}.${k}`);
+    return;
+  }
+  const s = spec as string;
+  if (s.startsWith("enum:")) {
+    const allowed = s.slice(5).split("|");
+    expect(allowed, `${path} = ${JSON.stringify(value)}`).toContain(value === null ? "null" : value);
+    return;
+  }
+  const alts = s.split("|");
+  if (value === null) {
+    expect(alts, `${path} is null`).toContain("null");
+    return;
+  }
+  const errors: string[] = [];
+  for (const alt of alts.filter((a) => a !== "null")) {
+    try {
+      one(value, alt, path);
+      return;
+    } catch (e) {
+      errors.push(String(e));
+    }
+  }
+  throw new Error(`${path}: ${JSON.stringify(value)} is not ${s}\n${errors.join("\n")}`);
+}
+
+function one(value: unknown, t: string, path: string): void {
+  if (t.endsWith("[]")) {
+    expect(Array.isArray(value), path).toBe(true);
+    (value as unknown[]).forEach((v, i) => one(v, t.slice(0, -2), `${path}[${i}]`));
+    return;
+  }
+  switch (t) {
+    case "string": expect(typeof value, path).toBe("string"); return;
+    case "boolean": expect(typeof value, path).toBe("boolean"); return;
+    case "integer": expect(Number.isInteger(value), path).toBe(true); return;
+    case "object": expect(typeof value === "object" && !Array.isArray(value), path).toBe(true); return;
+    case "datetime": expect(value, path).toMatch(DATETIME); return;
+    case "refusal_code": expect(codes, path).toContain(value); return;
+    default:
+      expect(objects[t], `${path}: unknown type ${t}`).toBeTruthy();
+      check(value, objects[t].fields, path);
+  }
+}
+
+const is = (o: unknown, t: string, path: string) => check(o, objects[t].fields, path);
+
+function moneyFieldsAreIntegers(o: unknown, path: string): void {
+  if (Array.isArray(o)) return o.forEach((v, i) => moneyFieldsAreIntegers(v, `${path}[${i}]`));
+  if (typeof o !== "object" || o === null) return;
+  for (const [k, v] of Object.entries(o)) {
+    if (k.endsWith("_minor") && v !== null) expect(Number.isInteger(v) && (v as number) >= 0, `${path}.${k}`).toBe(true);
+    if (k === "currency" && v !== null) {
+      expect(v, `${path}.${k}`).toMatch(ISO);
+      expect(contract.money.minor_unit_digits_allowed, `${path}.${k}`).toContain(contract.money.minor_unit_digits[v as string]);
+    }
+    moneyFieldsAreIntegers(v, `${path}.${k}`);
+  }
+}
+
+const allEvents = () => Object.values(fixtures).flatMap((f) => f.events ?? []);
+const F = (name: string) => fixtures[name];
+
+describe("the commerce v1 contract", () => {
+  it("puts checkouts, approvals and orders behind KIFF, and everything else on tafs cloud", () => {
+    for (const c of contract.calls) {
+      const kiff = /\/v1\/(checkouts|orders)/.test(c.call);
+      expect(c.served_by, c.call).toBe(kiff ? "kiff" : "tafs_cloud");
+      if (kiff) expect(c.relayed_by, c.call).toBe("tafs_cloud");
+    }
+    expect(contract.calls.find((c: { call: string }) => c.call.endsWith("/approve")).caller).toBe("the person's device only");
+  });
+
+  it("lists every refusal code once, with its money state and its next step among the next steps the apps know", () => {
+    expect(new Set(codes).size).toBe(codes.length);
+    expect(codes).toEqual(expect.arrayContaining(["shop_bot_check", "total_changed", "over_card_limit", "approval_expired", "pay_not_described", "out_of_stock", "payment_unknown", "test_mode"]));
+    const kinds = objects.next_step.fields.kind.slice(5).split("|");
+    for (const c of contract.refusal_codes) {
+      expect(["none", "settled", "unknown"]).toContain(c.money);
+      if (c.next_step !== null) expect(kinds).toContain(c.next_step);
+    }
+    // Only an unknown payment leaves money unknown, and nothing retries it or a bot check.
+    expect(contract.refusal_codes.filter((c: { money: string }) => c.money === "unknown").map((c: { code: string }) => c.code)).toEqual(["payment_unknown"]);
+    for (const c of ["shop_bot_check", "payment_unknown"]) expect(contract.refusal_codes.find((r: { code: string }) => r.code === c).can_retry).toBe(false);
+  });
+
+  it("keeps the order's states equal to KIFF's purchase case states", () => {
+    const purchase = JSON.parse(readFileSync(new URL("purchase.json", root), "utf8"));
+    const e = (s: string) => s.slice(5).split("|").sort();
+    expect(e(objects.order.fields.state)).toEqual(purchase.states.case.map((s: { state: string }) => s.state).sort());
+    expect(e(objects.order.fields.money)).toEqual([...purchase.states.money].sort());
+    expect(e(objects.order.fields.order_state)).toEqual([...purchase.states.order].sort());
+  });
+});
+
+describe("the commerce v1 fixtures", () => {
+  it("are all marked as example data, with synthetic shops only", () => {
+    expect(Object.keys(fixtures).length).toBeGreaterThanOrEqual(10);
+    for (const [name, f] of Object.entries(fixtures)) {
+      expect(f.example_data, name).toBe(true);
+      expect(f.note, name).toMatch(/^Example data/);
+      for (const m of JSON.stringify(f).matchAll(/https?:\/\/([^/"]+)/g)) expect(m[1], name).toMatch(/\.(example|invalid)$/);
+    }
+  });
+
+  it("hold every object to the contract's fields, types and enums, and every amount to integer minor units", () => {
+    for (const [name, f] of Object.entries(fixtures)) {
+      moneyFieldsAreIntegers(f, name);
+      if (f.search) is(f.search, "search", `${name}.search`);
+      (f.events ?? []).forEach((e: unknown, i: number) => is(e, "event", `${name}.events[${i}]`));
+      if (f.product) is(f.product, "product", `${name}.product`);
+      if (f.cart) is(f.cart, "cart", `${name}.cart`);
+      if (f.checkout) is(f.checkout, "checkout", `${name}.checkout`);
+      (f.orders ?? []).forEach((o: unknown, i: number) => is(o, "order", `${name}.orders[${i}]`));
+      (f.refusals ?? []).forEach((r: unknown, i: number) => is(r, "refusal", `${name}.refusals[${i}]`));
+    }
+  });
+
+  it("carries exactly the one object its kind names on each event", () => {
+    for (const e of allEvents()) {
+      for (const k of ["shop_line", "product", "late"]) expect(e[k] === null, `${e.id}.${k}`).toBe(e.kind !== k);
+    }
+  });
+
+  it("shows search lines in every end state the screens draw, and never retries a bot check", () => {
+    const lines = F("search-shop-lines.json").events.map((e: any) => e.shop_line);
+    expect(new Set(lines.map((l: any) => l.state))).toEqual(new Set(["searching", "found", "slow", "stopped", "timed_out", "none"]));
+    const bot = lines.find((l: any) => l.reason === "bot_check");
+    expect(bot).toMatchObject({ state: "stopped", final: true, next: { kind: "open_in_your_chrome" } });
+    // Nothing comes after a final line for the same shop.
+    const seenFinal = new Set<string>();
+    for (const l of lines) {
+      expect(seenFinal.has(l.shop_domain), l.shop_domain).toBe(false);
+      if (l.final) seenFinal.add(l.shop_domain);
+    }
+    for (const l of lines) if (l.state === "none") expect(l.reason).toBeNull();
+  });
+
+  it("numbers the result cards once, and gives a late find no number and the price it beats", () => {
+    const shown = F("results-cards.json").events.map((e: any) => e.product);
+    expect(shown.map((p: any) => p.rank)).toEqual([1, 2, 3]);
+    const late = F("late-lower-price.json").events.filter((e: any) => e.kind === "late").map((e: any) => e.late);
+    const lower = late.find((l: any) => l.kind === "lower_price");
+    const beaten = shown.find((p: any) => p.id === lower.beats_product_id);
+    expect(beaten).toBeTruthy();
+    expect(lower.was_minor).toBe(beaten.price_minor);
+    expect(lower.product.price_minor).toBeLessThan(lower.was_minor);
+    expect(lower.product.currency).toBe(beaten.currency);
+    for (const l of late) expect(l.product.rank).toBeNull();
+  });
+
+  it("opens a link only on the product's own shop, named before it opens", () => {
+    const f = F("product-detail.json");
+    expect(new URL(f.product.url).hostname.endsWith(f.product.shop.domain)).toBe(true);
+    expect(f.link_sheet.domain).toBe(f.product.shop.domain);
+    expect(f.link_sheet.address).toBe(f.product.url);
+    expect(f.product.terms.seller_name).toBe(f.product.seller);
+  });
+
+  it("adds a cart up from its lines, keeps it to one shop and currency, and holds back the maximum until the shop signs", () => {
+    const est = F("cart-estimate.json").cart;
+    const priced = F("cart-priced.json").cart;
+    for (const c of [est, priced]) {
+      const lines = c.lines.reduce((s: number, l: any) => s + l.qty * l.unit_minor, 0);
+      expect(c.total_minor).toBe(lines + (c.delivery_minor ?? 0) - c.discounts_minor);
+    }
+    expect(est).toMatchObject({ total_is_estimate: true, hash: null, max_hold_minor: null, expires_at: null });
+    expect(priced.total_is_estimate).toBe(false);
+    expect(priced.hash).toMatch(/^[0-9a-f]{64}$/);
+    expect(priced.max_hold_minor).toBeGreaterThanOrEqual(priced.total_minor);
+    expect(priced.version).toBeGreaterThan(est.version);
+    expect([priced.id, priced.shop_domain, priced.currency]).toEqual([est.id, est.shop_domain, est.currency]);
+    // A signed checkout lasts 15 minutes at most.
+    expect(Date.parse(priced.expires_at) - Date.parse(priced.priced_at)).toBeLessThanOrEqual(15 * 60 * 1000);
+  });
+
+  it("binds the approval to the priced cart's case digest and total, and signs the words it shows", () => {
+    const priced = F("cart-priced.json").cart;
+    const { checkout } = F("approval.json");
+    expect(checkout.case_digest).toBe(priced.hash);
+    expect(checkout.signed_total_minor).toBe(priced.total_minor);
+    expect(checkout.max_hold_minor).toBe(priced.max_hold_minor);
+    expect([checkout.currency, checkout.shop_domain, checkout.expires_at]).toEqual([priced.currency, priced.shop_domain, priced.expires_at]);
+    expect(checkout.approval.words_sha256).toBe(sha256(checkout.approval.words));
+  });
+
+  it("draws an order in every case state KIFF has, and names who charged once money was taken", () => {
+    const orders = F("orders.json").orders;
+    expect(new Set(orders.map((o: any) => o.state))).toEqual(new Set(objects.order.fields.state.slice(5).split("|")));
+    for (const o of orders) {
+      if (["captured", "refunded", "disputed"].includes(o.money)) {
+        for (const k of ["charged_by", "statement_name", "returns_to", "disputes_to"]) expect(o[k], `${o.id}.${k}`).toBeTruthy();
+      }
+      if (o.state === "unknown") expect(o.refusal).toMatchObject({ code: "payment_unknown", money: "unknown" });
+      expect(o.timeline.length, o.id).toBeGreaterThan(0);
+    }
+  });
+
+  it("has one refusal per code, in the code's own money state and next step", () => {
+    const refusals = F("refusals.json").refusals;
+    expect(refusals.map((r: any) => r.code).sort()).toEqual([...codes].sort());
+    for (const r of refusals) {
+      const c = contract.refusal_codes.find((x: any) => x.code === r.code);
+      expect(r.money, r.code).toBe(c.money);
+      expect(r.can_retry, r.code).toBe(c.can_retry);
+      expect(r.next_step?.kind ?? null, r.code).toBe(c.next_step);
+    }
+    const changed = refusals.find((r: any) => r.code === "total_changed");
+    expect(changed.now_minor).not.toBe(changed.was_minor);
+  });
+
+  it("searches from a photo used once, and says so", () => {
+    const f = F("photo-search.json");
+    expect(f.search.photo).toBe(true);
+    expect(f.search.photo_note).toMatch(/not kept/);
+    expect(f.unclear.words).toBeTruthy();
+  });
+});

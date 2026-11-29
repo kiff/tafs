@@ -1,0 +1,109 @@
+{
+  "example_data": true,
+  "note": "Example data: every product, shop, price and person here is made up, to draw the screen. Nothing here is real or moves money.",
+  "screen": "A refusal, plainly",
+  "about": "One refusal per code: what happened, whether money moved, and one next step.",
+  "refusals": [
+    {
+      "code": "shop_bot_check",
+      "words": "big-shop-d.example asked for a human check. Nothing was charged.",
+      "money": "none",
+      "can_retry": false,
+      "next_step": {
+        "kind": "open_in_your_chrome",
+        "words": "Open big-shop-d.example in my Chrome"
+      },
+      "was_minor": null,
+      "now_minor": null,
+      "currency": null
+    },
+    {
+      "code": "total_changed",
+      "words": "tv-shop-a.example now shows €399.00, not the €379.00 you approved. Nothing was charged.",
+      "money": "none",
+      "can_retry": true,
+      "next_step": {
+        "kind": "approve_new_total",
+        "words": "Approve €399.00"
+      },
+      "was_minor": 37900,
+      "now_minor": 39900,
+      "currency": "EUR"
+    },
+    {
+      "code": "over_card_limit",
+      "words": "€379.00 is above your Home Card's €300.00 a week. Nothing was charged.",
+      "money": "none",
+      "can_retry": false,
+      "next_step": {
+        "kind": "raise_limit_in_kiff",
+        "words": "Raise the limit in KIFF"
+      },
+      "was_minor": null,
+      "now_minor": null,
+      "currency": null
+    },
+    {
+      "code": "approval_expired",
+      "words": "The checkout was read more than 15 minutes ago. Nothing was charged.",
+      "money": "none",
+      "can_retry": true,
+      "next_step": {
+        "kind": "read_checkout_again",
+        "words": "Read the checkout again"
+      },
+      "was_minor": null,
+      "now_minor": null,
+      "currency": null
+    },
+    {
+      "code": "pay_not_described",
+      "words": "The approval is too old and the checkout can't be read again now. Nothing was charged.",
+      "money": "none",
+      "can_retry": false,
+      "next_step": {
+        "kind": "read_checkout_again",
+        "words": "Try again later"
+      },
+      "was_minor": null,
+      "now_minor": null,
+      "currency": null
+    },
+    {
+      "code": "out_of_stock",
+      "words": "tv-shop-a.example no longer sells it. Nothing was charged.",
+      "money": "none",
+      "can_retry": false,
+      "next_step": {
+        "kind": "find_similar",
+        "words": "Find similar"
+      },
+      "was_minor": null,
+      "now_minor": null,
+      "currency": null
+    },
+    {
+      "code": "payment_unknown",
+      "words": "Payment sent; we don't know yet whether it went through. Nothing will be bought again until it settles.",
+      "money": "unknown",
+      "can_retry": false,
+      "next_step": {
+        "kind": "wait",
+        "words": "Wait"
+      },
+      "was_minor": null,
+      "now_minor": null,
+      "currency": null
+    },
+    {
+      "code": "test_mode",
+      "words": "Test mode: stopped before payment. Nothing was charged.",
+      "money": "none",
+      "can_retry": false,
+      "next_step": null,
+      "was_minor": null,
+      "now_minor": null,
+      "currency": null
+    }
+  ]
+}
