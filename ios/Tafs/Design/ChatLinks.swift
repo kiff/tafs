@@ -42,7 +42,8 @@ enum ChatLinks {
     /// combining grapheme joiner, a variation selector, a Hangul filler, and the format ones `PageLinks.opens` already
     /// refuses). A real site never needs one, so the address may read as one site and open another.
     static func hidesCodePoints(_ url: URL) -> Bool {
-        guard var host = url.host else { return false }
+        // The host as written, escapes and all: `url.host` decodes it, and gives nil for one that doesn't decode.
+        guard var host = url.host(percentEncoded: true), !host.isEmpty else { return false }
         while true {
             if host.unicodeScalars.contains(where: { $0.properties.isDefaultIgnorableCodePoint }) { return true }
             // An escape that doesn't decode hides whatever is behind it: refused, never read as clean.
