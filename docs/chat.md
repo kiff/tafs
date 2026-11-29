@@ -193,8 +193,10 @@ it beside the words, read once on Send ([chrome.md](chrome.md), "Coach reads the
   - **A link that won't open** opens nothing, in any answer. It shows "This link won't open", the address, and **Cancel**
     alone. The line says why:
     - **Not clean `https`, or a user or password in it** (`chat.link_blocked_body`). Clean means `https` with a host and
-      no space, control or direction character in it, as written or percent-decoded (`PageLinks.opens`), and no
-      `user@` (`ChatLinks.refusal`). So another app's deep link, `tel:`, `sms:`, `mailto:`, `javascript:`, `intent:`,
+      no control, direction or line-breaking character in it, as written or percent-decoded; no space as written, and
+      none in the host decoded either (`PageLinks.opens`). A percent-encoded space in the path or query is fine, as a
+      search address writes its words (`/suche/55%20zoll%20fernseher/`). Also no `user@`, and no code point a browser
+      drops from a host (`ChatLinks.refusal`). So another app's deep link, `tel:`, `sms:`, `mailto:`, `javascript:`, `intent:`,
       `data:`, plain `http`, `https://otto.de@evil.example`, or an address with an override in it can't start another
       app's action, or show one address and open another.
     - **tafs' own** (`chat.link_blocked_self_body`): the `tafs:` scheme, and the hosts of tafs' services, subdomains

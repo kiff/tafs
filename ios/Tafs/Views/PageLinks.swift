@@ -13,21 +13,25 @@ import SwiftUI
 /// Only a tap reaches this, through `openURL`. A way to open a link that doesn't go through `openURL` (a long-press menu
 /// with Open Link, a link preview) would skip it: anything that adds one to a chat bubble routes it through `PageLinks.ask`.
 enum PageLinks {
-    /// Whether Open is offered: an `https` address with a host, and nothing in it, as written or percent-decoded, that
-    /// could make what's read differ from what opens: no space, no control and no format character (a direction mark, an
-    /// override such as RLO, an isolate). As Android's `linkOpens`.
+    /// Whether Open is offered: an `https` address with a host, and nothing in it that could make what's read differ from
+    /// what opens: no control, format (a direction mark, an override such as RLO, an isolate) or line-breaking character, as
+    /// written or percent-decoded; no space as written; and no space in the host, decoded too. A percent-encoded space in
+    /// the path or query is fine: it's how a search address writes its words (`/suche/55%20zoll%20fernseher/`), and the
+    /// question names the host on its own line.
     static func opens(_ url: URL) -> Bool {
         guard url.scheme?.lowercased() == "https", let host = url.host, !host.isEmpty else { return false }
         let address = url.absoluteString
-        for text in [address, address.removingPercentEncoding ?? address] {
-            for scalar in text.unicodeScalars {
+        func hides(_ text: String, spaces: Bool) -> Bool {
+            text.unicodeScalars.contains { scalar in
                 switch scalar.properties.generalCategory {
-                case .control, .format, .spaceSeparator, .lineSeparator, .paragraphSeparator: return false
-                default: continue
+                case .control, .format, .lineSeparator, .paragraphSeparator: return true
+                case .spaceSeparator: return spaces
+                default: return false
                 }
             }
         }
-        return true
+        if hides(address, spaces: true) || hides(host.removingPercentEncoding ?? host, spaces: true) { return false }
+        return !hides(address.removingPercentEncoding ?? address, spaces: false)
     }
 
     /// The address as the confirm shows it: whole, as the link has it, in a left-to-right isolate so an Arabic, Hebrew or
