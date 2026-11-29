@@ -817,6 +817,7 @@ export const sl: Words = {
   trial_title: (n: number) => `Preizkuša različico ${n}`,
   runs_title: "Njegova izvajanja",
   install_no_tool: (n: number) => `Različica ${n} ni nameščena: njeno načrtovano preverjanje bere nekaj, do česar zdaj ne seže nobena povezava tega tafa. Prosi Coacha, naj preverjanje spremeni v nekaj, kar taf lahko prebere, nato namesti to različico.`,
+  install_check_changed: (n: number) => `Različica ${n} ni nameščena: tisto, kar bi njeno preverjanje bralo, se je spremenilo, odkar ste to videli. Znova si oglejte različico in jo nato namestite.`,
   install_not_a_read: (n: number) => `Različica ${n} ni nameščena: njeno načrtovano preverjanje bi nekaj spremenilo, preverjanje pa sme samo brati. Prosi Coacha, naj preverjanje spremeni v tako, ki samo bere, nato namesti to različico.`,
   coach_line_raw_result: "Končano: odgovor vidite, če odprete njegov zagon.",
   runs_more: "Pokaži vsa izvajanja",

@@ -822,6 +822,7 @@ export const it: Words = {
   trial_title: (n) => `Prova della versione ${n}`,
   runs_title: "Le sue esecuzioni",
   install_no_tool: (n) => `La versione ${n} non è installata: il suo controllo previsto legge qualcosa che nessun collegamento di questo taf raggiunge più. Chiedi a Coach di cambiare il controllo con qualcosa che il taf può leggere, poi installa quella versione.`,
+  install_check_changed: (n) => `La versione ${n} non è installata: ciò che il suo controllo leggerebbe è cambiato dopo che l'hai visto. Guarda di nuovo la versione, poi installala.`,
   install_not_a_read: (n) => `La versione ${n} non è installata: il suo controllo previsto cambierebbe qualcosa, e un controllo può solo leggere. Chiedi a Coach di sostituirlo con un controllo che legge soltanto, poi installa quella versione.`,
   coach_line_raw_result: "Ha finito: apri la sua esecuzione per vedere la risposta.",
   runs_more: "Mostra tutte le esecuzioni",

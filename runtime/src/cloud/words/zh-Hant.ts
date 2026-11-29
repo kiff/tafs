@@ -817,6 +817,7 @@ export const zhHant: Words = {
   trial_title: (n: number) => `正在試用版本 ${n}`,
   runs_title: "它的執行",
   install_no_tool: (n: number) => `版本 ${n} 尚未安裝：它的排程檢查讀取的東西，目前這個 taf 的任何連線都無法取得。請 Coach 把檢查改成 taf 讀得到的內容，再安裝那個版本。`,
+  install_check_changed: (n: number) => `版本 ${n} 尚未安裝：它的檢查要讀取的內容在您看過之後有了變更。請再看一次這個版本，然後再安裝。`,
   install_not_a_read: (n: number) => `版本 ${n} 尚未安裝：它的排程檢查會更改某些東西，而檢查只能讀取。請 Coach 把檢查改成只讀取的檢查，再安裝那個版本。`,
   coach_line_raw_result: "已完成：開啟它的執行即可查看回覆。",
   runs_more: "顯示所有執行",

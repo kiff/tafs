@@ -817,6 +817,7 @@ export const id: Words = {
   trial_title: (n: number) => `Mencoba versi ${n}`,
   runs_title: "Prosesnya",
   install_no_tool: (n: number) => `Versi ${n} tidak terpasang: pemeriksaan terjadwalnya membaca sesuatu yang sekarang tidak dijangkau koneksi taf ini. Minta Coach mengubah pemeriksaan menjadi sesuatu yang bisa dibaca taf, lalu pasang versi itu.`,
+  install_check_changed: (n: number) => `Versi ${n} tidak terpasang: yang akan dibaca oleh pemeriksaannya berubah setelah Anda melihatnya. Lihat versinya lagi, lalu pasang.`,
   install_not_a_read: (n: number) => `Versi ${n} tidak terpasang: pemeriksaan terjadwalnya akan mengubah sesuatu, padahal pemeriksaan hanya boleh membaca. Minta Coach mengubah pemeriksaan menjadi yang hanya membaca, lalu pasang versi itu.`,
   coach_line_raw_result: "Selesai: buka prosesnya untuk melihat jawabannya.",
   runs_more: "Tampilkan semua proses",
