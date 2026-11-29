@@ -317,14 +317,34 @@
     return { lines, total: total.amount, currency: total.currency };
   }
 
-  /** Whether `host` is the page's own site: the same host, or one under the other ("www.shop.example" and "shop.example"),
-   * never a bare suffix of one label. */
+  /**
+   * Suffixes under which anyone can have a site: the same list as `sites.js`'s `PUBLIC_SUFFIXES` (a test keeps them equal),
+   * plus the shop platforms whose subdomains are other people's shops.
+   */
+  const SHARED_SUFFIXES = new Set([
+    "co.uk", "org.uk", "ac.uk", "gov.uk", "me.uk", "ltd.uk", "plc.uk", "com.au", "net.au", "org.au", "co.nz", "co.jp", "ne.jp",
+    "or.jp", "co.kr", "com.br", "com.mx", "com.ar", "com.co", "com.tr", "com.cn", "com.hk", "com.sg", "com.tw", "co.in",
+    "co.za", "co.il", "com.pl", "com.es", "com.pt", "co.it", "github.io", "herokuapp.com", "web.app", "pages.dev",
+    "vercel.app", "netlify.app", "blogspot.com", "appspot.com", "cloudfront.net", "azurewebsites.net",
+    // Shop platforms: each subdomain is someone's own shop.
+    "myshopify.com", "wixsite.com", "squarespace.com", "bigcartel.com", "square.site", "ecwid.com", "storenvy.com",
+    "mybigcommerce.com", "webflow.io",
+  ]);
+
+  /** A host's registrable domain: its last two labels, or three under a shared suffix. Null for a bare suffix. */
+  function registrable(host) {
+    const labels = String(host || "").toLowerCase().replace(/\.$/, "").split(".").filter(Boolean);
+    if (labels.length < 2) return null;
+    const two = labels.slice(-2).join(".");
+    if (!SHARED_SUFFIXES.has(two)) return two;
+    return labels.length >= 3 ? labels.slice(-3).join(".") : null;
+  }
+
+  /** Whether `host` is the page's own site: the same registrable domain ("www.shop.example" and "shop.example"), never a
+   * shared suffix ("myshopify.com" isn't "acme.myshopify.com"'s own). */
   function sameSite(host, here) {
-    const a = String(host || "").toLowerCase(), b = String(here || "").toLowerCase();
-    if (!a || !b) return false;
-    if (a === b) return true;
-    const [long, short] = a.length > b.length ? [a, b] : [b, a];
-    return short.includes(".") && long.endsWith("." + short);
+    const a = registrable(host), b = registrable(here);
+    return !!a && a === b;
   }
 
   /**
@@ -332,7 +352,14 @@
    * text or search box. `{action, query_param}`: the address the taf builds a search from and opens like any page. The form
    * is read, never filled or sent. A POST form, another site's, or one holding a password, card or code field is left out.
    */
+  /** A form that says it's a search: `role="search"` on it or around it, a search box, or a query's usual name. */
+  function marked(form, box) {
+    return !!form.closest('[role="search"]') || (form.getAttribute("role") || "").toLowerCase() === "search" ||
+      (box.getAttribute("type") || "").toLowerCase() === "search" || /^(q|query|search|k|s|keywords?|searchterm|text)$/i.test(box.name);
+  }
+
   function searchOf() {
+    const found = [];
     for (const form of document.querySelectorAll("form")) {
       if ((form.getAttribute("method") || "get").toLowerCase() !== "get") continue;
       let action;
@@ -348,9 +375,85 @@
       if (boxes.length !== 1) continue;
       const address = M.maskURL(action.origin + action.pathname);
       if (!address) continue;
-      return { action: address, query_param: boxes[0].name };
+      found.push({ search: { action: address, query_param: boxes[0].name }, marked: marked(form, boxes[0]) });
     }
-    return null;
+    // One form qualifies: it's the search. Several: the one that says it's a search (a newsletter or order-tracking box is
+    // a GET form with one text box too); several or none of them marked, nothing is guessed.
+    if (found.length === 1) return found[0].search;
+    const searches = found.filter((f) => f.marked);
+    return searches.length === 1 ? searches[0].search : null;
+  }
+
+  // What a page's structured data may weigh: anything larger is left unread.
+  const MAX_LD_CHARS = 200000;
+
+  /** A JSON-LD `@type` names `want` (a string, or a list holding it). */
+  function typed(node, want) {
+    const t = node && node["@type"];
+    return t === want || (Array.isArray(t) && t.includes(want));
+  }
+
+  /** A price as the page states it, as a plain decimal string ("449.99"), or null when it isn't one. */
+  function plainPrice(value) {
+    const text = typeof value === "number" && Number.isFinite(value) ? String(value) : typeof value === "string" ? value.trim() : "";
+    return /^\d+(\.\d+)?$/.test(text) && text.length <= 20 ? text : null;
+  }
+
+  /** schema.org's ItemAvailability values, the last part of their URL. */
+  const AVAILABILITY = new Set(["InStock", "OutOfStock", "PreOrder", "BackOrder", "Discontinued", "LimitedAvailability", "SoldOut",
+    "OnlineOnly", "InStoreOnly", "PreSale", "Reserved", "MadeToOrder"]);
+
+  /** One Offer's fields as stated: a price only with its currency, and an availability only from the list. */
+  function offerFields(offer) {
+    const price = plainPrice(offer.price);
+    const currency = typeof offer.priceCurrency === "string" && /^[A-Z]{3}$/.test(offer.priceCurrency) ? offer.priceCurrency : null;
+    const availability = typeof offer.availability === "string" ? offer.availability.replace(/^https?:\/\/schema\.org\//, "") : "";
+    return {
+      ...(price && currency ? { price, currency } : {}),
+      ...(AVAILABILITY.has(availability) ? { availability } : {}),
+    };
+  }
+
+  /**
+   * The product's offer as the page's own structured data states it (schema.org `Product` and its `Offer` in JSON-LD):
+   * `{price?, currency?, availability?}`, plain values, nothing guessed: a price only with its currency, none when offers
+   * differ (a product with options), and left out when nothing is stated or the data can't be read. A `Product`'s
+   * `offers`, or a top-level `Offer`. It's what the shop states, never the total a checkout binds.
+   */
+  function offerOf() {
+    const found = [];
+    const visit = (node, depth) => {
+      if (!node || typeof node !== "object" || depth > 6) return;
+      if (Array.isArray(node)) return node.forEach((n) => visit(n, depth + 1));
+      if (typed(node, "Product")) {
+        const offers = Array.isArray(node.offers) ? node.offers : node.offers ? [node.offers] : [];
+        for (const offer of offers) {
+          if (!offer || typeof offer !== "object" || !typed(offer, "Offer")) continue;
+          found.push(offerFields(offer));
+        }
+      } else if (typed(node, "Offer")) {
+        found.push(offerFields(node));
+      }
+      if (Array.isArray(node["@graph"])) visit(node["@graph"], depth + 1);
+    };
+    for (const script of document.querySelectorAll('script[type="application/ld+json"]')) {
+      const text = script.textContent || "";
+      if (text.length > MAX_LD_CHARS) continue;
+      try {
+        visit(JSON.parse(text), 0);
+      } catch {
+        // A page's broken structured data is simply not read.
+      }
+    }
+    if (!found.length) return null;
+    // Several offers at different prices or currencies (a product with options): no single price is stated, so none is
+    // given; an availability all of them state the same stays.
+    const same = (key) => found.every((o) => o[key] === found[0][key]);
+    const out = {
+      ...(found[0].price && same("price") && same("currency") ? { price: found[0].price, currency: found[0].currency } : {}),
+      ...(found[0].availability && same("availability") ? { availability: found[0].availability } : {}),
+    };
+    return Object.keys(out).length ? out : null;
   }
 
   function bare(href) {
@@ -374,16 +477,67 @@
    * `role=textbox`) is left out: a person's typing there is part of the text and no pattern mask is enough for it. Those regions are
    * hidden for the moment the text is read, in one step with no paint between, and put back as they were.
    */
+  /**
+   * The page's visible text with what its open shadow roots show, in document order (web components: a shop may draw its
+   * price inside one, and `innerText` doesn't go in). A subtree with no shadow host in it is read as `innerText` reads it;
+   * a host is read through its shadow root, its slots giving their assigned elements. A page with no open shadow root
+   * reads as `innerText` alone. Closed roots stay unread.
+   */
+  function composedText(root) {
+    const hosts = [];
+    for (const el of root.querySelectorAll("*")) if (el.shadowRoot) hosts.push(el);
+    if (!hosts.length) return root.innerText;
+    // Every element with a host at or under it: those are walked; any other subtree is one innerText.
+    const holding = new Set();
+    for (const host of hosts) for (let el = host; el && el !== root; el = el.parentElement) holding.add(el);
+    const hidden = (el) => {
+      const style = getComputedStyle(el);
+      return style.display === "none" || style.visibility === "hidden";
+    };
+    const parts = [];
+    const walk = (nodes, depth) => {
+      for (const node of nodes) {
+        if (depth > 40) return;
+        if (node.nodeType === Node.TEXT_NODE) {
+          const t = node.textContent.replace(/\s+/g, " ").trim();
+          if (t) parts.push(t);
+          continue;
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE || node.matches("script, style, noscript, template") || hidden(node)) continue;
+        if (node.localName === "slot") {
+          walk(node.assignedNodes({ flatten: true }), depth + 1);
+        } else if (node.shadowRoot) {
+          walk(node.shadowRoot.childNodes, depth + 1);
+        } else if (holding.has(node)) {
+          walk(node.childNodes, depth + 1);
+        } else if (node.innerText) {
+          parts.push(node.innerText);
+        }
+      }
+    };
+    walk(root.childNodes, 0);
+    return parts.join("\n");
+  }
+
+  /** Every element matching `selector` in `root` and in each open shadow root under it, nested roots included. */
+  function deepAll(root, selector) {
+    const out = Array.from(root.querySelectorAll(selector));
+    for (const el of root.querySelectorAll("*")) if (el.shadowRoot) out.push(...deepAll(el.shadowRoot, selector));
+    return out;
+  }
+
   function bodyText(withoutEditable) {
     if (!document.body) return "";
-    if (!withoutEditable) return document.body.innerText;
+    if (!withoutEditable) return composedText(document.body);
     const hidden = [];
-    for (const el of document.querySelectorAll('[contenteditable]:not([contenteditable="false"]), [role="textbox"]')) {
+    // What the person typed stays out of the read after a hand-over, in the page and in every open shadow root: the field
+    // rules hold inside web components too.
+    for (const el of deepAll(document, '[contenteditable]:not([contenteditable="false"]), [role="textbox"]')) {
       hidden.push([el, el.style.getPropertyValue("display"), el.style.getPropertyPriority("display")]);
       el.style.setProperty("display", "none", "important"); // a page's own !important can't keep it showing
     }
     try {
-      return document.body.innerText;
+      return composedText(document.body);
     } finally {
       for (const [el, display, priority] of hidden) {
         if (display) el.style.setProperty("display", display, priority);
@@ -420,6 +574,9 @@
       controls: controlsOf(),
     };
     if (start > 0) page.offset = start;
+    // The rest of a page that got shorter since the read the offset came from: nothing is left at that offset, and the
+    // read says so, so the taf reads again from the start instead of taking an empty window for the page's end.
+    if (Number.isSafeInteger(offset) && offset > 0 && offset >= text.length) page.offset_past_end = true;
     if (end < text.length) {
       page.more = true;
       page.next_offset = end;
@@ -427,6 +584,8 @@
     page.links = linksOf(page.controls);
     const search = searchOf();
     if (search) page.search = search;
+    const offer = offerOf();
+    if (offer) page.offer = offer;
     if (paymentFrame()) page.payment_frame = true;
     const checkout = checkoutOf();
     if (checkout) page.checkout = checkout;

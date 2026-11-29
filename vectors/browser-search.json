@@ -1,5 +1,5 @@
 {
-  "about": "A page read's `search` (docs/chrome.md, \"Steps\"): the shop's own GET search form, as the extension (chrome/test/page.test.js) and planque's own browser both read it. Each case is one form on a page at https://shop.example/account; `search` is what the read says, or null for a form that isn't counted. The form is never filled or sent.",
+  "about": "A page read's `search` (docs/chrome.md, \"Steps\"): the shop's own GET search form, as the extension (chrome/test/page.test.js) and planque's own browser both read it. Each case is the page's forms, on a page at https://shop.example/account unless the case names its own `page_url`; with several qualifying forms, only one marked as a search (role, type or a query's usual name) counts; `search` is what the read says, or null for a form that isn't counted. The form is never filled or sent.",
   "page_url": "https://shop.example/account",
   "cases": [
     {
@@ -66,6 +66,31 @@
     {
       "about": "a box with no name",
       "html": "<form action=\"/s\"><input type=\"search\"></form>",
+      "search": null
+    },
+    {
+      "about": "a shop platform's parent is another party's site",
+      "page_url": "https://acme.myshopify.com/collections/tv",
+      "html": "<form action=\"https://myshopify.com/search\"><input type=\"search\" name=\"q\"></form>",
+      "search": null
+    },
+    {
+      "about": "a shared suffix's parent is no one's site",
+      "page_url": "https://www.shop.co.uk/tv",
+      "html": "<form action=\"https://co.uk/s\"><input type=\"search\" name=\"q\"></form>",
+      "search": null
+    },
+    {
+      "about": "two forms: the one marked as a search wins over a newsletter box",
+      "html": "<form action=\"/newsletter\"><input type=\"text\" name=\"email\"></form><form action=\"/s\" role=\"search\"><input type=\"text\" name=\"term\"></form>",
+      "search": {
+        "action": "https://shop.example/s",
+        "query_param": "term"
+      }
+    },
+    {
+      "about": "two forms, neither marked: nothing guessed",
+      "html": "<form action=\"/newsletter\"><input type=\"text\" name=\"email\"></form><form action=\"/track\"><input type=\"text\" name=\"order\"></form>",
       "search": null
     }
   ]
