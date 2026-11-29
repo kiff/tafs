@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fourteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@16", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@41", "did-this-happen@1", "draft-the-card@57", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@23", "set-up-a-taf@16", "the-dial@8", "the-tafs@2", "usage-and-plans@3"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@17", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@41", "did-this-happen@1", "draft-the-card@57", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@23", "set-up-a-taf@16", "the-dial@8", "the-tafs@2", "usage-and-plans@3"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -111,9 +111,9 @@ describe("Coach's skills, as files", () => {
       // connect-an-app at 2,520 and draft-the-card at 2,455: a Qonto invoice's finalise or send comes with get_client_invoice
       // and get_client, on its connection and its Card: KIFF reads both, as the taf, to show the owner what each send
       // finalises or sends and to whom, and refuses the send without them, or when the taf can also change clients.
-      // a-browser-taf at 1,960 (@16: a list read by the shop's own sort); at 1,880: its Card names the grant's own tools (browse_open_4vxj; KIFF refused a Card naming
+      // a-browser-taf at 2,010 (@17: the category and its filters for the cheapest, and its seller and delivery; @16: a list read by the shop's own sort); at 1,880: its Card names the grant's own tools (browse_open_4vxj; KIFF refused a Card naming
       // browse_open), and a taf opens one page at a time (seven opens at once stalled the owner's Chrome, 29 Nov).
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2030, "connect-an-app": 2520, "draft-the-card": 2455, "name-the-tools": 1980, "a-browser-taf": 1960 };
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2030, "connect-an-app": 2520, "draft-the-card": 2455, "name-the-tools": 1980, "a-browser-taf": 2010 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -637,6 +637,10 @@ describe("Coach's core", () => {
     // Otto, 29 Nov: a TV category read to its 20,000-character cap showed no prices; sorted by price, the cheapest come first.
     expect(browser).toContain("**A list of items** (the cheapest, the newest, the best rated): its instructions use the shop's own sort and filters, as its search address or the sort and filter links its read gives (price, lowest first, for the cheapest), never a whole list page read through: a long page comes in parts, and what's sorted first lands in the first part.");
     expect(browser).not.toMatch(/otto/i);
+    // 29 Nov: a words search for 55-inch TVs mixed in mounts and cables, and two of the three cheapest were marketplace
+    // sellers, one of which couldn't deliver.
+    expect(browser).toContain("For the cheapest of a kind of thing, the shop's category for it with its filters (size, type) comes before a search by words, which mixes in accessories, and each item it reports names its seller and whether it delivers.");
+    expect(browser).not.toMatch(/mediamarkt/i);
     // What it works from goes in the version (a folder and a sheet given in a chat, never read by a door run).
     expect(improve).toContain("Put the full list it should have, each {kind, name, id}, in the result's sources: every run of that version has them, from a door or a schedule too.");
   });

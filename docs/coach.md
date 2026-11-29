@@ -722,7 +722,9 @@ skill says only that, since a site's crawl-delay is kept from planque's Web Bot 
 a skill states only what's live. A job that wants items from a list (the cheapest, the newest)
 uses the shop's own sort and filters, from its search address or the sort links its read gives,
 rather than reading a whole list page through: what's sorted first lands in the first part
-(`a-browser-taf@16`).
+(`a-browser-taf@16`). For the cheapest of a kind of thing, the shop's category with its filters
+(size, type) comes before a search by words, which mixes in accessories, and each item reported
+names its seller and whether it delivers (`a-browser-taf@17`).
 
 ## Coach's own tools
 
