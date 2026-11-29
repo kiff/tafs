@@ -825,6 +825,8 @@ export const fr: Words = {
   runs_title: "Ses exécutions",
   install_no_tool: (n) => `La version ${n} n'est pas installée : sa vérification prévue lit quelque chose qu'aucune connexion de ce taf n'atteint plus. Vous pouvez demander à Coach de remplacer la vérification par quelque chose que le taf peut lire, puis installer cette version.`,
   install_check_changed: (n) => `La version ${n} n'est pas installée : ce que sa vérification lirait a changé depuis que vous l'avez vu. Regardez à nouveau la version, puis installez-la.`,
+  check_not_moved: (n) => `La version ${n} est installée, mais sa vérification lit encore la connexion que vous avez retirée : ses exécutions planifiées ne peuvent pas démarrer. Déplacez la vérification pour réessayer.`,
+  check_not_moved_retry: "Déplacer la vérification",
   install_not_a_read: (n) => `La version ${n} n'est pas installée : sa vérification prévue modifierait quelque chose, et une vérification ne peut que lire. Vous pouvez demander à Coach de la remplacer par une vérification qui ne fait que lire, puis installer cette version.`,
   coach_line_raw_result: "Terminé : ouvrez son exécution pour voir sa réponse.",
   runs_more: "Voir toutes les exécutions",

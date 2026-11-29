@@ -1,0 +1,1 @@
+- **Install says when a version's check couldn't move, with a button to move it.** If a version goes live but its check can't be moved to the new connection, tafs cloud now says so on the install, in every app language, with **Move the check** to try only that again, never a silent log line. See [the API](docs/api.md).
