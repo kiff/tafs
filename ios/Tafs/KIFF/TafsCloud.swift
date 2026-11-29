@@ -3136,6 +3136,9 @@ final class TafsCloud {
         /// ran), and tafs cloud's words for it: from the switch's answer, never from the version state. Empty when nothing was stopped.
         var stopped: [StoppedRun] = []
         var stoppedWords: String? = nil
+        /// Where the version's check moves as it goes live (`check_moved`), from the switch's answer: shown before Face ID
+        /// and carried back with the install. Nil when tafs cloud named none.
+        var checkMoved: CheckMoved? = nil
         enum CodingKeys: String, CodingKey { case n, draft, at }
     }
 
@@ -3173,11 +3176,16 @@ final class TafsCloud {
             let stopBlocking: Bool
             enum CodingKeys: String, CodingKey { case redraft, stopBlocking = "stop_blocking" }
         }
-        struct Response: Decodable { let switching: Switching; let stopped: [StoppedRun]?; let words: String? }
+        struct Response: Decodable {
+            let switching: Switching; let stopped: [StoppedRun]?; let words: String?
+            let checkMoved: LenientItem<CheckMovedSent>?
+            enum CodingKeys: String, CodingKey { case switching, stopped, words, checkMoved = "check_moved" }
+        }
         let r: Response = try await send("POST", "/v1/tafs/\(escaped(id))/versions/\(n)/switch", body: Body(redraft: redraft, stopBlocking: stopBlocking))
         var switching = r.switching
         switching.stopped = r.stopped ?? []
         switching.stoppedWords = r.stopped?.isEmpty == false ? r.words : nil
+        switching.checkMoved = r.checkMoved?.value?.value
         return switching
     }
 
