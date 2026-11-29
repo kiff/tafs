@@ -25,7 +25,7 @@ describe("a line that ends on a date", () => {
         (run.requirements![0]!.input as { type: string }).type = card;
         const [row] = coachWaitingOf([run], "coach", "u_ana", new Date("2026-11-15T09:00:00Z"), lang, "UTC", new Map([["s1", "Rappels"]]));
         expect(row!.words.line, `${lang} ${card}`).not.toMatch(/\.\.$/);
-        expect(row!.words.line, `${lang} ${card}`).toMatch(/[.。]$/);
+        expect(row!.words.line, `${lang} ${card}`).toMatch(/[.。۔]$/);
       }
     }
   });
