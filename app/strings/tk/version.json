@@ -59,6 +59,8 @@
   "version.start_trying": "Synanyşmagy başlaň",
   "version.stop_and_install": "Ony duruzyň we guruň",
   "version.switch_not_cancelled": "Çalyşma ýatyrylmady. {why}",
+  "version.tap_narrow": "Bu wersiýanyň Card-y täze hiç zada rugsat bermeýär. Taf-yňyz öň edip bilmedik zadyny okap, ýazyp ýa-da sarp edip bilmeýär, ýazjak zatlarynyň hemmesi bolsa henizem tassyklamaňyza garaşýar.",
+  "version.tap_words": "Bu wersiýa diňe taf-yňyzyň eýerýän görkezmelerini üýtgedýär. Taf-yňyz öň edip bilmedik zadyny okap, ýazyp ýa-da sarp edip bilmeýär, ýazjak zatlarynyň hemmesi bolsa henizem tassyklamaňyza garaşýar.",
   "version.that_taf": "Ol taf",
   "version.title": "Wersiýalar",
   "version.trial.badge": "Synag",

@@ -2732,6 +2732,8 @@
     <string name="version_start_trying">Alusta proovi</string>
     <string name="version_stop_and_install">Lõpeta see ja paigalda</string>
     <string name="version_switch_not_cancelled">Vahetusest ei loobutud. %1$s</string>
+    <string name="version_tap_narrow">Selle versiooni Card ei luba midagi uut. Sinu taf ei saa lugeda, kirjutada ega kulutada midagi, mida ta varem ei saanud, ja kõik, mida ta kirjutaks, ootab endiselt sinu kinnitust.</string>
+    <string name="version_tap_words">See versioon muudab ainult juhiseid, mida sinu taf järgib. Sinu taf ei saa lugeda, kirjutada ega kulutada midagi, mida ta varem ei saanud, ja kõik, mida ta kirjutaks, ootab endiselt sinu kinnitust.</string>
     <string name="version_that_taf">See taf</string>
     <string name="version_title">Versioonid</string>
     <string name="version_trial_badge">Proov</string>

@@ -2804,6 +2804,8 @@
     <string name="version_start_trying">Začať skúšať</string>
     <string name="version_stop_and_install">Zastaviť a nainštalovať</string>
     <string name="version_switch_not_cancelled">Prepnutie sa nezrušilo. %1$s</string>
+    <string name="version_tap_narrow">Card tejto verzie nepovoľuje nič nové. Váš taf nemôže čítať, zapisovať ani míňať nič, čo predtým nemohol, a všetko, čo by zapísal, stále čaká na vaše schválenie.</string>
+    <string name="version_tap_words">Táto verzia mení iba pokyny, ktorými sa váš taf riadi. Váš taf nemôže čítať, zapisovať ani míňať nič, čo predtým nemohol, a všetko, čo by zapísal, stále čaká na vaše schválenie.</string>
     <string name="version_that_taf">Ten taf</string>
     <string name="version_title">Verzie</string>
     <string name="version_trial_badge">Skúška</string>

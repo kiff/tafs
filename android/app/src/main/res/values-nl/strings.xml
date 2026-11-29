@@ -2732,6 +2732,8 @@
     <string name="version_start_trying">Beginnen met uitproberen</string>
     <string name="version_stop_and_install">Stoppen en installeren</string>
     <string name="version_switch_not_cancelled">Het overschakelen is niet geannuleerd. %1$s</string>
+    <string name="version_tap_narrow">De Card van deze versie staat niets nieuws toe. Je taf kan niets lezen, schrijven of uitgeven wat het eerder niet kon, en alles wat het zou schrijven wacht nog steeds op je goedkeuring.</string>
+    <string name="version_tap_words">Deze versie verandert alleen de instructies die je taf volgt. Je taf kan niets lezen, schrijven of uitgeven wat het eerder niet kon, en alles wat het zou schrijven wacht nog steeds op je goedkeuring.</string>
     <string name="version_that_taf">Dat taf</string>
     <string name="version_title">Versies</string>
     <string name="version_trial_badge">Proef</string>

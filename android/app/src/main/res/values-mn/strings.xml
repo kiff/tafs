@@ -2732,6 +2732,8 @@
     <string name="version_start_trying">Туршиж эхлэх</string>
     <string name="version_stop_and_install">Зогсоогоод суулгах</string>
     <string name="version_switch_not_cancelled">Шилжилтийг цуцлаагүй. %1$s</string>
+    <string name="version_tap_narrow">Энэ хувилбарын Card шинэ зүйл зөвшөөрөхгүй. Таны taf өмнө нь чадахгүй байсан зүйлийг уншиж, бичиж, зарцуулж чадахгүй бөгөөд бичих гэж буй бүх зүйл нь таны зөвшөөрлийг хүлээсээр байна.</string>
+    <string name="version_tap_words">Энэ хувилбар зөвхөн таны taf-ийн дагадаг зааврыг өөрчилнө. Таны taf өмнө нь чадахгүй байсан зүйлийг уншиж, бичиж, зарцуулж чадахгүй бөгөөд бичих гэж буй бүх зүйл нь таны зөвшөөрлийг хүлээсээр байна.</string>
     <string name="version_that_taf">Тэр taf</string>
     <string name="version_title">Хувилбарууд</string>
     <string name="version_trial_badge">Туршилт</string>

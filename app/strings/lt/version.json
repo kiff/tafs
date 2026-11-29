@@ -59,6 +59,8 @@
   "version.start_trying": "Pradėti bandyti",
   "version.stop_and_install": "Nutraukti ir įdiegti",
   "version.switch_not_cancelled": "Perjungimas neatšauktas. {why}",
+  "version.tap_narrow": "Šios versijos Card neleidžia nieko naujo. Jūsų taf negali skaityti, rašyti ar išleisti nieko, ko negalėjo anksčiau, o viskas, ką jis rašytų, vis dar laukia jūsų patvirtinimo.",
+  "version.tap_words": "Ši versija keičia tik nurodymus, kurių laikosi jūsų taf. Jūsų taf negali skaityti, rašyti ar išleisti nieko, ko negalėjo anksčiau, o viskas, ką jis rašytų, vis dar laukia jūsų patvirtinimo.",
   "version.that_taf": "Tas taf",
   "version.title": "Versijos",
   "version.trial.badge": "Bandymas",

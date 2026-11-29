@@ -2732,6 +2732,8 @@
     <string name="version_start_trying">Sınamağa başlayın</string>
     <string name="version_stop_and_install">Dayandırın və quraşdırın</string>
     <string name="version_switch_not_cancelled">Keçid ləğv edilmədi. %1$s</string>
+    <string name="version_tap_narrow">Bu versiyanın Card-ı yeni heç nəyə icazə vermir. Taf-ınız əvvəl edə bilmədiyi heç nəyi oxuya, yaza və ya xərcləyə bilməz, yazacağı hər şey isə hələ də təsdiqinizi gözləyir.</string>
+    <string name="version_tap_words">Bu versiya yalnız taf-ınızın əməl etdiyi təlimatları dəyişir. Taf-ınız əvvəl edə bilmədiyi heç nəyi oxuya, yaza və ya xərcləyə bilməz, yazacağı hər şey isə hələ də təsdiqinizi gözləyir.</string>
     <string name="version_that_taf">Həmin taf</string>
     <string name="version_title">Versiyalar</string>
     <string name="version_trial_badge">Sınaq</string>

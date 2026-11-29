@@ -2660,6 +2660,8 @@
     <string name="version_start_trying">เริ่มทดลอง</string>
     <string name="version_stop_and_install">หยุดมันแล้วติดตั้ง</string>
     <string name="version_switch_not_cancelled">ยังไม่ได้ยกเลิกการสลับ %1$s</string>
+    <string name="version_tap_narrow">Card ของเวอร์ชันนี้ไม่อนุญาตสิ่งใหม่ taf ของคุณไม่สามารถอ่าน เขียน หรือใช้จ่ายสิ่งใดที่ก่อนหน้านี้ทำไม่ได้ และทุกสิ่งที่มันจะเขียนยังคงรอการอนุมัติของคุณ</string>
+    <string name="version_tap_words">เวอร์ชันนี้เปลี่ยนเฉพาะคำสั่งที่ taf ของคุณทำตาม taf ของคุณไม่สามารถอ่าน เขียน หรือใช้จ่ายสิ่งใดที่ก่อนหน้านี้ทำไม่ได้ และทุกสิ่งที่มันจะเขียนยังคงรอการอนุมัติของคุณ</string>
     <string name="version_that_taf">taf นั้น</string>
     <string name="version_title">เวอร์ชัน</string>
     <string name="version_trial_badge">ทดลอง</string>

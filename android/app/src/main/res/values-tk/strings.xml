@@ -2732,6 +2732,8 @@
     <string name="version_start_trying">Synanyşmagy başlaň</string>
     <string name="version_stop_and_install">Ony duruzyň we guruň</string>
     <string name="version_switch_not_cancelled">Çalyşma ýatyrylmady. %1$s</string>
+    <string name="version_tap_narrow">Bu wersiýanyň Card-y täze hiç zada rugsat bermeýär. Taf-yňyz öň edip bilmedik zadyny okap, ýazyp ýa-da sarp edip bilmeýär, ýazjak zatlarynyň hemmesi bolsa henizem tassyklamaňyza garaşýar.</string>
+    <string name="version_tap_words">Bu wersiýa diňe taf-yňyzyň eýerýän görkezmelerini üýtgedýär. Taf-yňyz öň edip bilmedik zadyny okap, ýazyp ýa-da sarp edip bilmeýär, ýazjak zatlarynyň hemmesi bolsa henizem tassyklamaňyza garaşýar.</string>
     <string name="version_that_taf">Ol taf</string>
     <string name="version_title">Wersiýalar</string>
     <string name="version_trial_badge">Synag</string>

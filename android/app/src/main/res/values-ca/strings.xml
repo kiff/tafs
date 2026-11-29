@@ -2732,6 +2732,8 @@
     <string name="version_start_trying">Comença a provar</string>
     <string name="version_stop_and_install">Atura-ho i instal·la</string>
     <string name="version_switch_not_cancelled">El canvi no s\'ha cancel·lat. %1$s</string>
+    <string name="version_tap_narrow">El Card d\'aquesta versió no permet res de nou. El teu taf no pot llegir, escriure ni gastar res que abans no pogués, i tot el que escriuria continua esperant la teva aprovació.</string>
+    <string name="version_tap_words">Aquesta versió només canvia les instruccions que segueix el teu taf. El teu taf no pot llegir, escriure ni gastar res que abans no pogués, i tot el que escriuria continua esperant la teva aprovació.</string>
     <string name="version_that_taf">Aquest taf</string>
     <string name="version_title">Versions</string>
     <string name="version_trial_badge">Prova</string>

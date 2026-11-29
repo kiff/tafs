@@ -2804,6 +2804,8 @@
     <string name="version_start_trying">Počnite isprobavati</string>
     <string name="version_stop_and_install">Zaustavite i instalirajte</string>
     <string name="version_switch_not_cancelled">Prebacivanje nije otkazano. %1$s</string>
+    <string name="version_tap_narrow">Card ove verzije ne dozvoljava ništa novo. Vaš taf ne može da čita, piše ni troši ništa što ranije nije mogao, a sve što bi zapisao i dalje čeka vaše odobrenje.</string>
+    <string name="version_tap_words">Ova verzija menja samo uputstva koja vaš taf sledi. Vaš taf ne može da čita, piše ni troši ništa što ranije nije mogao, a sve što bi zapisao i dalje čeka vaše odobrenje.</string>
     <string name="version_that_taf">Taj taf</string>
     <string name="version_title">Verzije</string>
     <string name="version_trial_badge">Proba</string>

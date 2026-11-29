@@ -2732,6 +2732,8 @@
     <string name="version_start_trying">Започване на пробата</string>
     <string name="version_stop_and_install">Спиране и инсталиране</string>
     <string name="version_switch_not_cancelled">Превключването не беше отменено. %1$s</string>
+    <string name="version_tap_narrow">Card на тази версия не позволява нищо ново. Вашият taf не може да чете, пише или харчи нищо, което не е можел преди, а всичко, което би написал, продължава да чака вашето одобрение.</string>
+    <string name="version_tap_words">Тази версия променя само указанията, които следва вашият taf. Вашият taf не може да чете, пише или харчи нищо, което не е можел преди, а всичко, което би написал, продължава да чака вашето одобрение.</string>
     <string name="version_that_taf">Този taf</string>
     <string name="version_title">Версии</string>
     <string name="version_trial_badge">Проба</string>

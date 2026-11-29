@@ -59,6 +59,8 @@
   "version.start_trying": "Comença a provar",
   "version.stop_and_install": "Atura-ho i instal·la",
   "version.switch_not_cancelled": "El canvi no s'ha cancel·lat. {why}",
+  "version.tap_narrow": "El Card d'aquesta versió no permet res de nou. El teu taf no pot llegir, escriure ni gastar res que abans no pogués, i tot el que escriuria continua esperant la teva aprovació.",
+  "version.tap_words": "Aquesta versió només canvia les instruccions que segueix el teu taf. El teu taf no pot llegir, escriure ni gastar res que abans no pogués, i tot el que escriuria continua esperant la teva aprovació.",
   "version.that_taf": "Aquest taf",
   "version.title": "Versions",
   "version.trial.badge": "Prova",

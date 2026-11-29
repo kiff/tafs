@@ -59,6 +59,8 @@
   "version.start_trying": "Começar a experimentar",
   "version.stop_and_install": "Pará-la e instalar",
   "version.switch_not_cancelled": "A mudança não foi cancelada. {why}",
+  "version.tap_narrow": "O Card desta versão não permite nada de novo. O seu taf não pode ler, escrever nem gastar nada que não pudesse antes, e tudo o que escreveria continua à espera da sua aprovação.",
+  "version.tap_words": "Esta versão altera apenas as instruções que o seu taf segue. O seu taf não pode ler, escrever nem gastar nada que não pudesse antes, e tudo o que escreveria continua à espera da sua aprovação.",
   "version.that_taf": "Esse taf",
   "version.title": "Versões",
   "version.trial.badge": "Experiência",

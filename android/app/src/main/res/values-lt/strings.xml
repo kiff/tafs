@@ -2804,6 +2804,8 @@
     <string name="version_start_trying">Pradėti bandyti</string>
     <string name="version_stop_and_install">Nutraukti ir įdiegti</string>
     <string name="version_switch_not_cancelled">Perjungimas neatšauktas. %1$s</string>
+    <string name="version_tap_narrow">Šios versijos Card neleidžia nieko naujo. Jūsų taf negali skaityti, rašyti ar išleisti nieko, ko negalėjo anksčiau, o viskas, ką jis rašytų, vis dar laukia jūsų patvirtinimo.</string>
+    <string name="version_tap_words">Ši versija keičia tik nurodymus, kurių laikosi jūsų taf. Jūsų taf negali skaityti, rašyti ar išleisti nieko, ko negalėjo anksčiau, o viskas, ką jis rašytų, vis dar laukia jūsų patvirtinimo.</string>
     <string name="version_that_taf">Tas taf</string>
     <string name="version_title">Versijos</string>
     <string name="version_trial_badge">Bandymas</string>

@@ -2732,6 +2732,8 @@
     <string name="version_start_trying">آزمانا شروع کریں</string>
     <string name="version_stop_and_install">روکیں اور انسٹال کریں</string>
     <string name="version_switch_not_cancelled">تبدیلی منسوخ نہیں ہوئی۔ %1$s</string>
+    <string name="version_tap_narrow">اس ورژن کا Card کسی نئی چیز کی اجازت نہیں دیتا۔ آپ کا taf ایسا کچھ بھی پڑھ، لکھ یا خرچ نہیں کر سکتا جو وہ پہلے نہیں کر سکتا تھا، اور وہ جو کچھ بھی لکھے گا وہ اب بھی آپ کی منظوری کا منتظر رہتا ہے۔</string>
+    <string name="version_tap_words">یہ ورژن صرف وہ ہدایات بدلتا ہے جن پر آپ کا taf عمل کرتا ہے۔ آپ کا taf ایسا کچھ بھی پڑھ، لکھ یا خرچ نہیں کر سکتا جو وہ پہلے نہیں کر سکتا تھا، اور وہ جو کچھ بھی لکھے گا وہ اب بھی آپ کی منظوری کا منتظر رہتا ہے۔</string>
     <string name="version_that_taf">وہ taf</string>
     <string name="version_title">ورژنز</string>
     <string name="version_trial_badge">آزمائش</string>

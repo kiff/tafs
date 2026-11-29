@@ -2660,6 +2660,8 @@
     <string name="version_start_trying">ເລີ່ມທົດລອງ</string>
     <string name="version_stop_and_install">ຢຸດມັນ ແລ້ວຕິດຕັ້ງ</string>
     <string name="version_switch_not_cancelled">ບໍ່ໄດ້ຍົກເລີກການປ່ຽນ. %1$s</string>
+    <string name="version_tap_narrow">Card ຂອງເວີຊັນນີ້ບໍ່ອະນຸຍາດສິ່ງໃໝ່ໃດໆ. taf ຂອງທ່ານບໍ່ສາມາດອ່ານ, ຂຽນ ຫຼື ໃຊ້ຈ່າຍສິ່ງໃດທີ່ກ່ອນໜ້ານີ້ມັນເຮັດບໍ່ໄດ້, ແລະ ທຸກສິ່ງທີ່ມັນຈະຂຽນຍັງລໍຖ້າການອະນຸມັດຂອງທ່ານ.</string>
+    <string name="version_tap_words">ເວີຊັນນີ້ປ່ຽນແຕ່ຄຳແນະນຳທີ່ taf ຂອງທ່ານປະຕິບັດຕາມເທົ່ານັ້ນ. taf ຂອງທ່ານບໍ່ສາມາດອ່ານ, ຂຽນ ຫຼື ໃຊ້ຈ່າຍສິ່ງໃດທີ່ກ່ອນໜ້ານີ້ມັນເຮັດບໍ່ໄດ້, ແລະ ທຸກສິ່ງທີ່ມັນຈະຂຽນຍັງລໍຖ້າການອະນຸມັດຂອງທ່ານ.</string>
     <string name="version_that_taf">taf ນັ້ນ</string>
     <string name="version_title">ເວີຊັນ</string>
     <string name="version_trial_badge">ທົດລອງ</string>
