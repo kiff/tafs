@@ -618,9 +618,10 @@ describe("Coach's core", () => {
     expect(browser).toContain("A title says what the tool does, in the owner's language, as plainly as planque's own: \"Open a page\", \"Read a page\". Never a screenshot or a picture: reading a page keeps none.");
     expect(browser).toContain("Nothing it writes promises a screenshot or a picture of a page: reading a page keeps none; the taf opens a page and reads it.");
     expect(browser).not.toMatch(/take a screenshot|takes a screenshot|with a screenshot/i);
-    // A browser request marked browse_open read_only, so the card said opening a page "changes nothing", and asked again it
-    // copied the old grant's "take a screenshot" title: only browse_read only reads, and every request writes its tools anew.
-    expect(browser).toContain("Only browse_read is read_only; browse_open, browse_act, browse_checkout, browse_pay and browse_hand never are, since opening a page can act on a site.");
+    // A browser request marked browse_open read_only, and asked again it copied the old grant's "take a screenshot" title:
+    // no browser tool is read_only (each opens its page's address), and every request writes its tools anew.
+    expect(browser).toContain("No browser tool is read_only, browse_read included: each opens the page at its address, and opening a page can act on a site.");
+    expect(browser).not.toMatch(/browse_read is read_only/);
     expect(browser).toContain("A request again for a browser taf (its sites changed, or asked again unchanged) writes every tool and title from this step, never copied from the grant it replaces.");
     expect(browser).toContain("A version that changes its sites writes every list of them and every start page again, in how and notes: each list names all its sites and no other, or tafs cloud sends the result back.");
     // Demo 1, 29 Nov: Otto.de opened, but a taf that only reads had no way to search: its instructions give the site's own search address.
