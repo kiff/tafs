@@ -55,7 +55,7 @@ export const FENCE_RULES = 10 + SENSITIVE_LABELS_URLS.length;
  * worker's sends, and new WebSockets. */
 const VIEW_RULES = [7, 8, 9];
 /** Payment hosts: a blocked send to one fails a view act like a send to the shop (vectors/browser-read.json `payment_hosts`). */
-export const PAYMENT_HOSTS = ["stripe.com", "stripe.network", "paypal.com", "adyen.com", "braintreegateway.com", "checkout.com", "klarna.com", "pay.google.com", "mollie.com", "squareup.com"];
+export const PAYMENT_HOSTS = ["stripe.com", "stripe.network", "paypal.com", "adyen.com", "braintreegateway.com", "checkout.com", "klarna.com", "pay.google.com", "mollie.com", "squareup.com", "apple-pay-gateway.apple.com", "pay.amazon.com", "payments.amazon.com", "pay-api.amazon.com"];
 /** Words in an address's path that mean a cart or checkout (vectors/browser-read.json `cart_paths`). */
 export const CART_PATHS = ["cart", "basket", "checkout", "warenkorb", "kasse", "panier", "carrito", "cesta", "カート"];
 /** A view act's kinds (docs/chrome.md, "View acts"). */
