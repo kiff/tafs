@@ -4209,16 +4209,16 @@ describe("a taf's versions (kiff/tafs#107)", () => {
   it("refuses to switch to a version whose Card brings a new connection to an app beside the one in use, and keeps a taf's two", async () => {
     const w = twoVersions();
     const relay = (name: string, grant: string) => ({ name, url: "https://planque.example/v1/relay", app: "qonto", audience: `https://planque.example/mcp/t_acme/${grant}` });
-    w.account.connections = [relay("list_client_invoices_yhbp", "grt_old"), relay("list_client_invoices_bhtn", "grt_new"), relay("create_client_invoice_bhtn", "grt_new")];
+    w.account.connections = [relay("list_client_invoices_aaa1", "grt_old"), relay("list_client_invoices_bbb2", "grt_new"), relay("create_client_invoice_bbb2", "grt_new")];
     // The live version's Card uses the old connection.
-    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "list_client_invoices_yhbp" }] } as never];
-    w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_yhbp" }, { action: "create_client_invoice_bhtn" }] }] } };
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "list_client_invoices_aaa1" }] } as never];
+    w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_aaa1" }, { action: "create_client_invoice_bbb2" }] }] } };
     const mixed = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
     expect(mixed.status).toBe(409);
     expect(String(mixed.body.error)).toContain("adds a new Qonto connection beside the one this taf uses: ask the owner whether to replace the old Qonto connection or keep both");
     expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
     // The new connection alone: the switch begins.
-    w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_bhtn" }, { action: "create_client_invoice_bhtn" }] }] } };
+    w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_bbb2" }, { action: "create_client_invoice_bbb2" }] }] } };
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" })).status).toBe(200);
   });
 
@@ -4230,11 +4230,11 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const tool = (name: string, vendorTool: string, grant: string, extra: Record<string, unknown> = {}) => ({ name, url: "https://planque.example/v1/relay", app: "qonto",
       tool: name, vendor_tool: vendorTool, audience: `https://planque.example/mcp/t_acme/${grant}`, ...extra });
     w.account.connections = [
-      tool("list_client_invoices_yhbp", "list_client_invoices", "grt_old", { read_only: true }), tool("create_client_invoice_yhbp", "create_client_invoice", "grt_old", { vendor_pins: draftPin }),
+      tool("list_client_invoices_aaa1", "list_client_invoices", "grt_old", { read_only: true }), tool("create_client_invoice_aaa1", "create_client_invoice", "grt_old", { vendor_pins: draftPin }),
       tool("list_client_invoices_0cty", "list_client_invoices", "grt_new", { read_only: true }), tool("create_client_invoice_0cty", "create_client_invoice", "grt_new", { vendor_pins: draftPin }),
       tool("create_client_invoice_nopin", "create_client_invoice", "grt_new"), tool("delete_client_invoice_0cty", "delete_client_invoice", "grt_new")];
-    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "list_client_invoices_yhbp" }] } as never];
-    const v2 = [{ grants: [{ action: "list_client_invoices_yhbp" }, { action: "create_client_invoice_yhbp", max_per_day: 10 }] }];
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "list_client_invoices_aaa1" }] } as never];
+    const v2 = [{ grants: [{ action: "list_client_invoices_aaa1" }, { action: "create_client_invoice_aaa1", max_per_day: 10 }] }];
     const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
     w.tafs.held.set(`t_acme#${RAE}`, { ...rae, draftBy: { "2": "drf_v2b" } });
     const repointed = (grants: unknown[], status = "draft") => { w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: v2 }, drf_v2b: { status, agent_id: "rae", cards: [{ grants }] } }; };

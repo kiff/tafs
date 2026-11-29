@@ -546,24 +546,24 @@ class VersionsTest {
   }
 
   @Test fun twoGrantsThatReadAlikeNeverShowTheirToolIds() {
-    // The same tool through two of planque's grants: its ids differ only by planque's own suffix ("…_yhbp", "…_yhbp_bhtn"). The
+    // The same tool through two of planque's grants: its ids differ only by planque's own suffix ("…_aaa1", "…_aaa1_bbb2"). The
     // owner reads the tool's name, once where the terms are the same, and by its terms where they differ; never an id.
     val same = KiffClient.json.decodeFromString<DraftCard>(
-      """{"grants":[{"action":"list_client_invoices_yhbp","title":"List client invoices"},{"action":"list_client_invoices_yhbp_bhtn","title":"List client invoices"}]}""",
+      """{"grants":[{"action":"list_client_invoices_aaa1","title":"List client invoices"},{"action":"list_client_invoices_aaa1_bbb2","title":"List client invoices"}]}""",
     )
     assertEquals(listOf("List client invoices"), same.lines)
     val differ = KiffClient.json.decodeFromString<DraftCard>(
-      """{"grants":[{"action":"list_client_invoices_yhbp","title":"List client invoices","per_action_max":[{"quantity":"count","max":5}]},
-          {"action":"list_client_invoices_yhbp_bhtn","title":"List client invoices"}]}""",
+      """{"grants":[{"action":"list_client_invoices_aaa1","title":"List client invoices","per_action_max":[{"quantity":"count","max":5}]},
+          {"action":"list_client_invoices_aaa1_bbb2","title":"List client invoices"}]}""",
     )
     assertEquals(listOf("List client invoices: up to 5 each", "List client invoices"), differ.lines)
     // Across two Cards read together, too.
     val draft = KiffClient.json.decodeFromString<AgentDraft>(
-      """{"id":"d1","version":"1","cards":[{"grants":[{"action":"list_client_invoices_yhbp","title":"List client invoices"}]},
-          {"grants":[{"action":"list_client_invoices_yhbp_bhtn","title":"List client invoices"}]}]}""",
+      """{"id":"d1","version":"1","cards":[{"grants":[{"action":"list_client_invoices_aaa1","title":"List client invoices"}]},
+          {"grants":[{"action":"list_client_invoices_aaa1_bbb2","title":"List client invoices"}]}]}""",
     )
     assertEquals(listOf(listOf("List client invoices"), listOf("List client invoices")), draft.cardLines)
-    assertTrue((same.lines + differ.lines + draft.cardLines.flatten()).none { "yhbp" in it || "bhtn" in it })
+    assertTrue((same.lines + differ.lines + draft.cardLines.flatten()).none { "aaa1" in it || "bbb2" in it })
   }
 
   @Test fun twoToolsUnderOneNameAreStillToldApartByTheirWords() {
@@ -573,7 +573,7 @@ class VersionsTest {
     )
     assertEquals(listOf("Send · send email", "Send · send sms"), card.lines)
     assertFalse(DraftCard.onlyPlanqueSuffix("Send", "send email"))
-    assertTrue(DraftCard.onlyPlanqueSuffix("List client invoices", "list client invoices yhbp bhtn"))
+    assertTrue(DraftCard.onlyPlanqueSuffix("List client invoices", "list client invoices aaa1 bbb2"))
     assertFalse(DraftCard.onlyPlanqueSuffix("List client invoices", "list client invoices"))
   }
 
