@@ -641,7 +641,26 @@ from before that still calls `POST /v1/tafs/{id}/versions` gets the same version
 same key. Nothing goes live: the switch checks the version's draft is this taf's, with the
 owner's session, before anything of it does. When the change changes what the taf does, the result
 carries `summary`, one line in the owner's language: it becomes the taf's job line once the
-version goes live. Once tafs cloud answers with the version, Coach closes in one sentence: the
+version goes live.
+
+**Its job's own instructions** (a taf with its own job: the paragraph from setup that every run
+reads before the owner's, a site list and start pages included) are shown to Coach, and a version
+rewrites them in full as `how` when a change touches what they say. tafs cloud keeps each version's
+(`howBy`), and the taf's `work.instructions` follows the version that's live, and goes back with it.
+Before, a version could replace only the owner's block, so a version that added two sites kept a
+paragraph naming the four old ones "only" (29 Nov). A starter job's taf takes no `how`.
+
+**A browser taf's sites** are checked as a version is made. tafs cloud keeps each taf's live browser
+sites, its connected browser connections' as planque lists them (`live-sites.ts`), read with the
+person's own session wherever it reads the account's connections anyway: a Coach conversation's start,
+an approval the phone reports, and the taf's setup. It keeps them whole for the account, so a removed
+connection's sites go with the next read. A version whose instructions name a site those don't hold, or
+a paragraph that lists some of its sites but not all, is sent back to Coach naming them
+(`sites_mismatch`), with no version made (`instruction-sites.ts`). A taf that browses is never made
+unchecked: sites that can't be read, or haven't been read since this began, send the result back too
+(`sites_unread`), saying to try again, or to have the owner open the taf once.
+
+Once tafs cloud answers with the version, Coach closes in one sentence: the
 version is ready to try, then to install from Versions. An approval carries only its grant and draft: its words are planque's and KIFF's, never Coach's.
 When the owner installs a version, tafs cloud tells the owner's Coach (`[taf <name> version N
 live]`): the app shows "Version N is live." in Coach's chat at once, and Coach reads it on its
