@@ -1195,3 +1195,22 @@ test("a read includes what open shadow roots show, in document order; a closed r
   assert.ok(!text.includes("closed 999"), "a closed root stays unread");
 });
 
+test("after a hand-over, what the person typed stays out of the read inside open shadow roots too, nested ones included", { skip: !playwright }, async () => {
+  const page = await open();
+  const text = await page.evaluate(() => {
+    document.body.insertAdjacentHTML("beforeend", `<div contenteditable="true">LIGHT-TYPED-BY-PERSON</div><div id="host"></div>`);
+    const root = document.getElementById("host").attachShadow({ mode: "open" });
+    root.innerHTML = `<p>Shadow words</p><div contenteditable="true">SHADOW-TYPED-BY-PERSON</div><div role="textbox">SHADOW-TEXTBOX</div><div id="inner"></div>`;
+    const inner = root.getElementById("inner").attachShadow({ mode: "open" });
+    inner.innerHTML = `<p>Nested words</p><div contenteditable="">NESTED-TYPED-BY-PERSON</div>`;
+    return TafsPage.read(0, { withoutEditable: true }).text;
+  });
+  assert.ok(text.includes("Shadow words") && text.includes("Nested words"), "the roots' own words are read");
+  for (const typed of ["LIGHT-TYPED-BY-PERSON", "SHADOW-TYPED-BY-PERSON", "SHADOW-TEXTBOX", "NESTED-TYPED-BY-PERSON"]) {
+    assert.ok(!text.includes(typed), typed);
+  }
+  // And put back as they were: a read without the flag sees them again.
+  const again = await page.evaluate(() => TafsPage.read().text);
+  assert.ok(again.includes("SHADOW-TYPED-BY-PERSON") && again.includes("NESTED-TYPED-BY-PERSON"));
+});
+

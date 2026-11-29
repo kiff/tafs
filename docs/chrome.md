@@ -323,7 +323,8 @@ error = {code, detail?}      // detail never carries page text
   the grant's sites. The form is read, never filled or sent. A POST form, another site's, or one holding a password, card
   or code field is left out. planque's own browser reports the same (`vectors/browser-search.json`).
 - **`text` includes what open shadow roots show** (web components, where a shop may draw its price), in document order,
-  slotted content through its slot. Closed roots stay unread. Prices drawn by a stylesheet (`::before`), on a canvas or as
+  slotted content through its slot. Closed roots stay unread. The field rules hold inside them too: after a hand-over, what
+  the person typed into an editable or a `role="textbox"` stays out of the read in every open root, nested ones included. Prices drawn by a stylesheet (`::before`), on a canvas or as
   an image aren't text, and the taf says so rather than guess.
 - **`offer` is a product page's offer as its own structured data states it:** the page's schema.org `Product` with its
   `offers`, or a top-level `Offer`, in JSON-LD (inside an `@graph` too). `price` is a plain decimal string as stated, given

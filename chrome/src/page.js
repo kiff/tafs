@@ -519,11 +519,20 @@
     return parts.join("\n");
   }
 
+  /** Every element matching `selector` in `root` and in each open shadow root under it, nested roots included. */
+  function deepAll(root, selector) {
+    const out = Array.from(root.querySelectorAll(selector));
+    for (const el of root.querySelectorAll("*")) if (el.shadowRoot) out.push(...deepAll(el.shadowRoot, selector));
+    return out;
+  }
+
   function bodyText(withoutEditable) {
     if (!document.body) return "";
     if (!withoutEditable) return composedText(document.body);
     const hidden = [];
-    for (const el of document.querySelectorAll('[contenteditable]:not([contenteditable="false"]), [role="textbox"]')) {
+    // What the person typed stays out of the read after a hand-over, in the page and in every open shadow root: the field
+    // rules hold inside web components too.
+    for (const el of deepAll(document, '[contenteditable]:not([contenteditable="false"]), [role="textbox"]')) {
       hidden.push([el, el.style.getPropertyValue("display"), el.style.getPropertyPriority("display")]);
       el.style.setProperty("display", "none", "important"); // a page's own !important can't keep it showing
     }
