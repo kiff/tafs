@@ -855,6 +855,10 @@ on `…/live` and `/trial/install`; tafs cloud compares it before it moves anyth
 that names none keeps the one an earlier answer named for the same version (`AppModel.keepingCheck`). A version live
 whose check couldn't be moved after its switch (`check_not_moved`) shows tafs cloud's words in Versions with its
 **Move the check** button, which sends the same read back to the live version (`moveCheck`). As on Android (tafs#2358).
+The offer lasts only while its version is the live one: a read of the versions that shows another version live, or a
+switch under way, drops it, so a button left on screen sends nothing. A refusal (409: `check_changed`, or
+`check_not_live` when the version isn't live any more) says tafs cloud's words, drops the offer and reads the versions
+again.
 Tests: `CheckMoveTests`.
 
 ## Held replies and writers it couldn't help
