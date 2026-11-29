@@ -117,6 +117,24 @@ export async function draftStatus(token: string, draftID: string, doFetch: Fetch
 }
 
 /** A KIFF draft as tafs cloud checks it: its status (as draftStatus reads it) and its agent. */
+/**
+ * The account's Card drafts still waiting for confirmation (KIFF's GET /v1/me/agent-drafts), each with its agent and
+ * Cards: a re-point Coach drafted and the owner hasn't confirmed yet is one. Throws when KIFF can't say (a person who
+ * may not confirm them is refused the list).
+ */
+export async function waitingDrafts(token: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<Array<{ agent: string; cards: unknown[] }>> {
+  const res = await doFetch(`${base}/v1/me/agent-drafts`, { headers: { authorization: `Bearer ${token}`, accept: "application/json" } });
+  { const refused = await sessionRefusal(res); if (refused) throw refused; }
+  if (!res.ok) throw new KIFFError(502, `KIFF answered ${res.status} for the waiting drafts`);
+  const d = (await res.json()) as { drafts?: unknown };
+  if (!Array.isArray(d.drafts)) throw new KIFFError(502, "KIFF's waiting drafts could not be read");
+  return d.drafts.flatMap((x) => {
+    const v = x as { agent_id?: unknown; status?: unknown; cards?: unknown };
+    if (v.status !== undefined && v.status !== "draft") return [];
+    return [{ agent: typeof v.agent_id === "string" ? v.agent_id : "", cards: Array.isArray(v.cards) ? v.cards : [] }];
+  });
+}
+
 export async function draftInfo(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<{ status: string; agent: string; version?: string; cards?: unknown[]; confirmKey?: "window" | "critical"; label?: string } | undefined> {
   const res = await doFetch(`${base}/v1/me/agent-drafts/${encodeURIComponent(draftID)}`, { headers: { authorization: `Bearer ${token}`, accept: "application/json" } });
   { const refused = await sessionRefusal(res); if (refused) throw refused; }

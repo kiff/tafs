@@ -2,13 +2,13 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { anotherConnectionsTool, connectionsOfJob, connectionTail, grantSuffix, rulesAgreement } from "./rules.js";
+import { anotherConnectionsTool, connectionsOfJob, connectionTail, grantSuffix, rulesAgreement, sameJobElsewhere } from "./rules.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCreditRuns, readCredits, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
-import { actionsInForce, activeCards, cardRevisions, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
+import { actionsInForce, activeCards, cardRevisions, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange, type Notification, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
@@ -255,9 +255,9 @@ export type AgentsAPI = Pick<Agents,
 export interface Deps {
   agents: AgentsAPI;
   /**
-   * Offer a connection no version uses for removal (docs/api.md, "A connection no version uses"). Off in production
-   * (lambda.ts) until the rule counts a re-point's waiting Card: until then the setup sends no `unused`, and the check at
-   * the tap answers 409 in_use, so no app, whatever its build, offers or disconnects one. A test about the rule sets it.
+   * Offer a connection no version uses for removal (docs/api.md, "A connection no version uses"). On in production
+   * (lambda.ts). Off, the setup sends no `unused`, and the check at the tap answers 409 in_use, so no app, whatever its
+   * build, offers or disconnects one: the way back if the rule is ever wrong again. A test about the rule sets it.
    */
   offerUnused?: boolean;
   /**
@@ -5517,7 +5517,10 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     const draft = await trialDraftFor(event, me, taf, version, deps);
     await keepsVersionTools(event, taf, version, draft, deps);
     await oneNewConnectionPerApp(event, taf, n, draft, deps);
-    return { draft };
+    // Its check reads a connection that's gone, and its Card names the same read on its new one: moved now, at the owner's
+    // Try, before any install, so the version's dial (and Versions) says what it reads.
+    const moved = await checkFollowsDraft(event, me, taf, n, draft, deps);
+    return { draft, ...(moved ? { check_moved: moved } : {}) };
   }
   if (sub === "switch") {
     if (version.live) throw new HTTPError(409, "that version is live already");
@@ -5731,6 +5734,68 @@ async function openTrialOf(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<Tria
  * the Cards in force, those Cards drafted as they stand, so the trial still
  * gets Cards of its own and the live ones keep their counters.
  */
+/**
+ * A version's check whose read no connection of the taf has now (kiff/agents' no_tool) moves to the same read on a
+ * connection the version's own draft names: the same app and vendor tool, read-only, with the same pins, on a tool the
+ * draft's Cards name, and a read by kiff/agents' own check. Only on the version's own dial, with everything else of the
+ * check kept (arguments, items, cursor). Exactly one such tool, or nothing moves; any read that fails moves nothing,
+ * and the install still refuses a read the taf lacks (refuseCheckWithoutTool). Answers the tool it now reads.
+ */
+async function checkFollowsDraft(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, draft: string, deps: Deps): Promise<string | undefined> {
+  if (taf.unscheduled) return undefined;
+  const dial = taf.knobs?.[String(n)];
+  const check = dial ? dial.check ?? taf.check : undefined;
+  if (!dial || !check?.tool) return undefined;
+  try {
+    await deps.agents.checkTool(me.tenantID, taf.id, check.tool);
+    return undefined; // the taf has it: nothing to move
+  } catch (err) {
+    if (!(err instanceof AgentsError && err.status === 409 && err.code === "no_tool")) return undefined;
+  }
+  try {
+    const token = bearer(event);
+    const [conns, d] = await Promise.all([gatewayConnections(token, deps.fetch, deps.kiffGateway), draftInfo(token, draft, deps.fetch, deps.kiffBase)]);
+    const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
+    const old = conns.find((c) => fold(c.name) === fold(check.tool));
+    const onDraft = new Set((d?.cards ?? []).flatMap((card) => {
+      const gs = (card as { grants?: unknown }).grants;
+      return Array.isArray(gs) ? gs.map((g) => fold((g as { action?: unknown }).action)) : [];
+    }));
+    // The old read as the gateway kept it: its app, its vendor tool and its pins. Without that, nothing to match by.
+    const vendor = (c: { tool?: unknown; vendor_tool?: unknown }) => fold(c.vendor_tool) || fold(c.tool);
+    const pins = (c: { vendor_pins?: unknown }) => JSON.stringify(c.vendor_pins ?? null);
+    // The old read's connection already gone from the gateway (it was removed): its app and pins can't be read any more.
+    // Then the read must be the vendor tool the old name carries (its job: `list_client_invoices` of
+    // `list_client_invoices_yhbp`), with no pins at all, so it never reads less narrowly than a pinned read did.
+    const job = check.tool.replace(/_[a-z0-9]{4}\d{0,2}$/i, "").toLowerCase();
+    const candidates = sameJobElsewhere(check.tool, conns.map((c) => c.name)).filter((name) => {
+      const c = conns.find((x) => x.name === name)!;
+      if (!onDraft.has(fold(name)) || c.read_only !== true) return false;
+      return old
+        ? fold(c.app) === fold(old.app) && vendor(c) === vendor(old) && pins(c) === pins(old)
+        : vendor(c) === job && (c.vendor_pins === undefined || c.vendor_pins === null || (typeof c.vendor_pins === "object" && !Object.keys(c.vendor_pins as object).length));
+    });
+    const reads = (await Promise.all(candidates.map(async (t) => (await deps.agents.checkTool(me.tenantID, taf.id, t).then(() => true, () => false)) ? t : undefined)))
+      .filter((t): t is string => !!t);
+    if (reads.length !== 1) return undefined;
+    const moved: Check = { ...check, tool: reads[0]! };
+    delete (moved as { grant?: string }).grant;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const cur = await deps.tafs.get(me.tenantID, taf.id);
+      const own = cur?.knobs?.[String(n)];
+      if (!cur || !own) return undefined;
+      if (await deps.tafs.putIf(me.tenantID, { ...cur, knobs: { ...cur.knobs, [String(n)]: { ...own, check: moved } } }, cur)) {
+        await tellChange(me.tenantID, "taf", taf.id, deps);
+        console.log(JSON.stringify({ event: "check_moved", taf: taf.id, version: n }));
+        return moved.tool;
+      }
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 async function trialDraftFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, version: AgentVersion, deps: Deps): Promise<string> {
   const drafted = await draftFor(event, me, taf, version, false, deps);
   if (drafted) return drafted;
@@ -5911,6 +5976,23 @@ async function refuseCheckWithoutTool(me: KIFFIdentity, taf: Taf, n: number, dep
   }
 }
 
+/**
+ * The refusal going live would answer before it changes anything (goLive's first checks: the places it may not write, a
+ * check that reads what the taf lacks), or undefined when it would go on. Only those: a failure once going live has
+ * begun is goLive's own.
+ */
+async function refusedBeforeLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Promise<HTTPError | undefined> {
+  try {
+    const dial = taf.knobs?.[String(n)];
+    await refuseMoneyPlaces(dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults ?? [], event, taf, deps);
+    await refuseCheckWithoutTool(me, taf, n, deps, langOf(event));
+    return undefined;
+  } catch (err) {
+    if (err instanceof HTTPError && err.status === 409) return err;
+    throw err;
+  }
+}
+
 /** Makes version n live, recording the Cards it runs under, and keeps the record in step. */
 async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Promise<void> {
   // The version's places, drafted by Coach with no session to check them under: checked now, under the owner's.
@@ -6039,12 +6121,19 @@ async function tafUnused(event: HTTPEvent, me: KIFFIdentity, taf: Taf, grants: R
   if (!me.capabilities.includes("cards.manage") || !(manages ?? await managesTaf(event, me, taf, deps).catch(() => false))) return new Set();
   const used = await versionsUse(bearer(event), me.tenantID, taf, versions, deps);
   if (!used) return new Set();
-  // Anything waiting on a connection keeps it: a held call by its action, and a run its stopped sign-in holds.
+  // Anything waiting on a connection keeps it: a held call by its action, a run its stopped sign-in holds, and a Coach
+  // card (an approval, a sign-in) still waiting on it, any person's: a re-point midway names its new connection there.
   for (const h of held) if (h.subject === taf.kiffAgent && typeof h.action === "string") used.add(h.action.trim().toLowerCase());
-  const fired = taf.unscheduled ? [] : await deps.agents.scheduleFirings(me.tenantID, taf.id, HEALTH_FIRINGS).catch(() => undefined);
-  if (!fired) return new Set();
+  const [fired, coachOpen] = await Promise.all([
+    taf.unscheduled ? Promise.resolve([]) : deps.agents.scheduleFirings(me.tenantID, taf.id, HEALTH_FIRINGS).catch(() => undefined),
+    deps.agents.pausedRuns(me.tenantID).then((runs) => notEndedHere(deps, me.tenantID, runs)).catch(() => undefined),
+  ]);
+  if (!fired || !coachOpen) return new Set();
+  const now = deps.now?.() ?? new Date();
+  const waiting = new Set(coachOpen.flatMap((r) => waitingCards(r, now).flatMap((c) => (c.grant ? [c.grant] : []))));
   const stopped = heldSignIn(fired, taf);
-  return unusedGrants(grants, taf.kiffAgent, used, new Set(stopped ? [stopped.grant] : []));
+  if (stopped) waiting.add(stopped.grant);
+  return unusedGrants(grants, taf.kiffAgent, used, waiting, now);
 }
 
 /**
@@ -6072,8 +6161,10 @@ async function disconnectCheck(event: HTTPEvent, me: KIFFIdentity, taf: Taf, gra
 
 /**
  * Every tool a version of the taf uses, by its name in KIFF, folded: on any Card in force on the account (the live version's included),
- * on the draft of each version that isn't live or withdrawn (its re-pointed one first, versionDraft), and on the open
- * trial's draft. Undefined when any of them can't be read, so nothing is offered for removal on a guess.
+ * on the draft of each version that isn't live or withdrawn (its re-pointed one first, versionDraft), on the open
+ * trial's draft, and on every Card draft for the taf's agent still waiting for the owner (a re-point Coach drafted that
+ * isn't a version yet: its new connection was offered as unused, mid-run, 28 Nov). Undefined when any of them can't be
+ * read, so nothing is offered for removal on a guess.
  */
 async function versionsUse(token: string, tenant: string, taf: Taf, state: VersionState, deps: Deps): Promise<Set<string> | undefined> {
   try {
@@ -6086,12 +6177,15 @@ async function versionsUse(token: string, tenant: string, taf: Taf, state: Versi
       const d = versionDraft(taf, v);
       if (d) drafts.add(d);
     }
-    const [inForce, ...read] = await Promise.all([
+    const [inForce, waiting, ...read] = await Promise.all([
       // Every active Card on the account, not only this taf's: a tool another agent's Card names is in use too.
       actionsInForce(token, null, deps.fetch, deps.kiffBase),
+      waitingDrafts(token, deps.fetch, deps.kiffBase),
       ...[...drafts].map((d) => draftInfo(token, d, deps.fetch, deps.kiffBase)),
     ]);
     const used = new Set(inForce);
+    // A draft waiting for the owner for this taf's agent: its Cards are what the next step signs.
+    for (const d of waiting) if (d.agent === taf.kiffAgent) read.push({ status: "draft", agent: d.agent, cards: d.cards });
     for (const d of read) {
       if (!d?.cards) return undefined;
       for (const card of d.cards) {
@@ -6612,8 +6706,18 @@ async function cancelSwitch(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: 
   const { switching: sw } = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
   if (!sw) return { cancelled: false };
   if (sw.draft && issued(await draftStatus(bearer(event), sw.draft, deps.fetch, deps.kiffBase))) {
-    await goLive(event, me, taf, sw.n, deps);
-    return { cancelled: false, live: sw.n };
+    // The Card is the owner's already: the switch ends by going live, when it can. When going live would be refused before
+    // anything changes (its check reads a connection that's gone, a place it may not write), Cancel cancels (28 Nov: an
+    // owner could neither finish nor cancel): the live version stays live, under the Card the owner confirmed, which stays,
+    // and the refusal's words say why. Any failure once going live has begun is answered as itself, never as a cancel.
+    const refused = await refusedBeforeLive(event, me, taf, sw.n, deps);
+    if (!refused) {
+      await goLive(event, me, taf, sw.n, deps);
+      return { cancelled: false, live: sw.n };
+    }
+    const cancelled = await agentsCall(() => deps.agents.cancelSwitch(me.tenantID, taf.id));
+    const words = (refused.extra as { words?: unknown } | undefined)?.words;
+    return { cancelled, card_kept: true, ...(typeof words === "string" ? { words } : {}) };
   }
   return { cancelled: await agentsCall(() => deps.agents.cancelSwitch(me.tenantID, taf.id)) };
 }

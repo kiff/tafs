@@ -923,7 +923,9 @@ never named, and a taf shared with no one else reads "Not shared".
 
 A change to the dial's setting (a size, Skip it / Run after, a place in an app) makes the taf's
 next version: "DRAFT · Vn · NOT LIVE" and **Make N changes live** show in the sheet while it waits
-(tafs cloud's `pending`), the usual version switch.
+(tafs cloud's `pending`), the usual version switch. While a switch is under way, Versions shows **Installing version N**
+with **Finish** and **Cancel** (`SwitchUnderWay`); why the last Finish didn't finish (tafs cloud's or KIFF's words) sits
+right under those buttons, not under the version list, so a tap that changed nothing never looks like it did nothing.
 
 **A draft's Cards** (`DraftCardsView`, in Coach's approval card and in Versions): its new Cards show as one
 panel, **A new Card** (KIFF's draft has one Card per tool, which read as five Cards to approve). Each Card's lines stay
