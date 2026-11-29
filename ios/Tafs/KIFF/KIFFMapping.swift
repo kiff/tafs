@@ -80,6 +80,11 @@ enum KIFFMapping {
         if let r = name.range(of: #"^(?=[a-z]*[0-9])[a-z0-9]{6,}_"#, options: .regularExpression), r.upperBound < name.endIndex {
             name = String(name[r.upperBound...])
         }
+        // planque's browser tools carry their grant's four-letter mark ("browse_open_wyyq"): an id, never words. Their names
+        // are planque's own and known, so the mark goes with certainty; any other last word of four may be a real one ("data").
+        if let r = name.range(of: #"^browse_(open|read|act|checkout|pay|hand|hand_result)_[a-z0-9]{4}$"#, options: .regularExpression) {
+            name = String(name[r].dropLast(5))
+        }
         let words = name.split(whereSeparator: { $0 == "_" || $0 == "-" }).joined(separator: " ")
         return visible(words.isEmpty ? tool : words)
     }
