@@ -466,8 +466,9 @@ private struct NextStepRow: View {
     }
 }
 
-/// What waits for the owner at the taf's doors, on its Activity (as on Android): strangers' knocks
-/// (Do it, Pair them, Ignore), then a paired sender's message kept from its knock, apart and calmly.
+/// What waits for the owner at the taf's doors, on its Activity (as on Android): replies held for the owner to send, writers
+/// the taf couldn't answer, strangers' knocks (Do it, Pair them, Ignore), then a paired sender's message kept from its knock,
+/// apart and calmly.
 /// The doors are read when the list opens, and again on tafs cloud's `knock` push.
 struct TafKnocksPanel: View {
     @EnvironmentObject private var model: AppModel
@@ -477,7 +478,21 @@ struct TafKnocksPanel: View {
     var body: some View {
         let open = doors.openKnocks.filter { !$0.isLine }
         let waiting = open.filter { !$0.paired }, paired = open.filter(\.paired)
+        let manages = model.manages(tafID)
+        let replies = manages ? doors.replies : [], unanswered = manages ? doors.unanswered : []
         VStack(alignment: .leading, spacing: 14) {
+            // Before the knocks, as on Android: replies the taf wrote that wait for the owner to send them, then writers
+            // it couldn't do anything for. Only someone who manages the taf answers either.
+            if !replies.isEmpty {
+                Panel(stroke: Theme.amber.opacity(0.45)) {
+                    ForEach(replies) { HeldReplyCard(reply: $0, doors: doors) }
+                }
+            }
+            if !unanswered.isEmpty {
+                Panel(stroke: Theme.amber.opacity(0.45)) {
+                    ForEach(unanswered) { UnansweredCard(writer: $0, taf: model.taf(tafID), doors: doors) }
+                }
+            }
             if !waiting.isEmpty {
                 Panel(stroke: Theme.amber.opacity(0.45)) {
                     Eyebrow(text: Words.Door.knocksWaiting, color: Theme.amber)
@@ -490,7 +505,7 @@ struct TafKnocksPanel: View {
                     ForEach(paired) { KnockCard(knock: $0, taf: model.taf(tafID), doors: doors, compact: true) }
                 }
             }
-            if !open.isEmpty, let error = doors.error {
+            if !(open.isEmpty && replies.isEmpty && unanswered.isEmpty), let error = doors.error {
                 Text(error).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
             }
         }

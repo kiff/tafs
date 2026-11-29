@@ -21,7 +21,8 @@ struct NeedsYouView: View {
                 // run that waits"), in tafs cloud's words, as on the Mac and Android.
                 ForEach(model.signInNeeds) { need in SignInNeedCard(need: need).id(need.id) }
                 // A knock at a taf's door waits for the owner too (kiff/tafs#236, item 17).
-                let knocked = model.tafs.filter { knocks($0) > 0 }
+                // Or a reply its taf wrote that waits for the owner to send it, listed in its newest reply's line (tafs cloud's).
+                let knocked = model.tafs.filter { knocks($0) > 0 || $0.heldReplyLine != nil }
                 // A money call whose outcome KIFF can't prove: the owner says whether it happened.
                 ForEach(model.unproven) { call in DidThisHappenCard(call: call) }
                 ForEach(model.cardUnitExceptions) { ask in CardUnitExceptionPanel(ask: ask).id(ask.id) }
@@ -43,9 +44,15 @@ struct NeedsYouView: View {
                                     TafAvatar(taf: taf, size: 32)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(taf.name).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
+                                        if let line = taf.heldReplyLine {
+                                            Text(line)
+                                                .scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                                        }
                                         let n = knocks(taf)
-                                        Text(Words.NeedsYou.knocks(count: n))
-                                            .scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                                        if n > 0 {
+                                            Text(Words.NeedsYou.knocks(count: n))
+                                                .scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                                        }
                                     }
                                     Spacer()
                                     Image(systemName: "chevron.forward").scaledFont(13, weight: .semibold).foregroundColor(Theme.dim)
