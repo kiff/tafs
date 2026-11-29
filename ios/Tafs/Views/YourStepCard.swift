@@ -24,7 +24,7 @@ struct YourStepCard: View {
                 }
                 if let link = step.openLink {
                     VStack(alignment: .leading, spacing: 4) {
-                        Button { openURL(link.url) } label: { Label(link.words, systemImage: "arrow.up.right.square") }
+                        Button { openURL(link.url) } label: { Label { Text(link.words) } icon: { Image(systemName: "arrow.up.right.square").flipsForRightToLeftLayoutDirection(true) } }
                             .buttonStyle(OutlineButtonStyle())
                         // Where it really goes, as tafs cloud read the link.
                         Text(link.host).scaledFont(12, design: .monospaced).foregroundColor(Theme.dim)

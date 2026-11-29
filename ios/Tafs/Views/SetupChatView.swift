@@ -426,7 +426,7 @@ struct SetupChatView: View {
                     // How the tasks Coach handed tafs went, until Coach reads them (kiff/tafs#206).
                     ForEach(model.setupThread.coachLines.filter { $0.away != true }) { line in
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Image(systemName: "arrow.turn.down.right").scaledFont(11, relativeTo: .caption).foregroundColor(Theme.dim)
+                            Image(systemName: "arrow.turn.down.right").flipsForRightToLeftLayoutDirection(true).scaledFont(11, relativeTo: .caption).foregroundColor(Theme.dim)
                             Text("\(line.taf): \(line.said)").scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.soft)
                                 .fixedSize(horizontal: false, vertical: true)
                         }

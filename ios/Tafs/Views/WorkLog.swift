@@ -92,7 +92,7 @@ struct StepList: View {
         VStack(alignment: .leading, spacing: 4) {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Image(systemName: Self.mark(row.status))
+                    Image(systemName: Self.mark(row.status)).flipsForRightToLeftLayoutDirection(row.status == .notMade)
                         .scaledFont(11, relativeTo: .caption)
                         .foregroundColor(row.status == .error ? Theme.no : row.status == .held ? Theme.amber : Theme.dim)
                         .frame(width: 14)
