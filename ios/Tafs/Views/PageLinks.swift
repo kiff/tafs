@@ -31,8 +31,11 @@ enum PageLinks {
                 }
             }
         }
-        if hides(address, spaces: true) || hides(host.removingPercentEncoding ?? host, spaces: true) { return false }
-        return !hides(address.removingPercentEncoding ?? address, spaces: false)
+        // An escape that doesn't decode (an invalid UTF-8 byte, a cut-off sequence) isn't clean: checking the raw text instead
+        // would pass a hidden code point behind it (`%FF%E2%80%AE`), so what can't be read never opens.
+        guard let decodedHost = host.removingPercentEncoding, let decodedAddress = address.removingPercentEncoding else { return false }
+        if hides(address, spaces: true) || hides(decodedHost, spaces: true) { return false }
+        return !hides(decodedAddress, spaces: false)
     }
 
     /// The address as the confirm shows it: whole, as the link has it, in a left-to-right isolate so an Arabic, Hebrew or
