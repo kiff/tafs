@@ -1119,3 +1119,21 @@ test("an act on what the page made unusable is refused disabled, and a checked r
   }
   await page.close();
 });
+
+test("a read names the shop's own GET search form, never a POST form, another site's, or one with a secret field", { skip: !playwright }, async () => {
+  const page = await open();
+  // The shop's page has a sign-in form (a password in it): never a search.
+  assert.equal((await page.evaluate(() => TafsPage.read())).search, undefined);
+  const searchOf = (html) =>
+    page.evaluate((h) => {
+      for (const f of document.querySelectorAll("form")) f.remove();
+      document.body.insertAdjacentHTML("beforeend", h);
+      return TafsPage.read().search;
+    }, html);
+  // The shared vector (vectors/browser-search.json), which planque's own browser reads too: each form, and what a read says.
+  const vector = JSON.parse(readFileSync(new URL("../../vectors/browser-search.json", import.meta.url), "utf8"));
+  assert.equal(vector.page_url, "https://shop.example/account");
+  for (const c of vector.cases) assert.deepEqual((await searchOf(c.html)) ?? null, c.search, c.about);
+  // Nothing was submitted: the page is where it was.
+  assert.equal(new URL(page.url()).pathname, "/account");
+});
