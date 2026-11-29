@@ -926,6 +926,13 @@ next version: "DRAFT · Vn · NOT LIVE" and **Make N changes live** show in the 
 (tafs cloud's `pending`), the usual version switch. While a switch is under way, Versions shows **Installing version N**
 with **Finish** and **Cancel** (`SwitchUnderWay`); why the last Finish didn't finish (tafs cloud's or KIFF's words) sits
 right under those buttons, not under the version list, so a tap that changed nothing never looks like it did nothing.
+When a version's check reads a connection that's gone and its Card names the same read on a new one, tafs cloud's
+switch (and Try) says where the check moves, `check_moved` `{tool, grant, words}`. Versions shows its `words` ("Check: List
+client invoices") under the Card before **Install this version** (`check-moved`), and the trial's install dialog shows them
+before its confirmation (`trial-check-moved`). The install carries `{tool, grant}` back as `check` with `…/live` or
+`/trial/install`, and tafs cloud moves the check only to that read. The app keeps the first answer for that version, because
+its own Install asks for the switch again. It forgets it on Cancel, on Go back, and once the version is live. Any other shape
+reads as none, and the install carries nothing (Android 155; iPhone, iPad and Mac follow).
 
 **A draft's Cards** (`DraftCardsView`, in Coach's approval card and in Versions): its new Cards show as one
 panel, **A new Card** (KIFF's draft has one Card per tool, which read as five Cards to approve). Each Card's lines stay
