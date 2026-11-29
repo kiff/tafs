@@ -187,14 +187,40 @@ export async function readQRPairing({ fetchFn, api, pending, keyPair }) {
   }
   const spki = fromB64u(pending.key);
   const proofOK = (phoneKey, phoneProof) => checkQRPhoneProof(pending.secret, spki, pending.lookup, phoneKey, phoneProof);
+  // A phone proof that fails is told to planque before anything else: it logs the lookup and the account (never a
+  // proof) and ends the pairing (410), so a claimer without S can't keep the lookup until it expires.
+  const refused = async () => {
+    await fetchFn(api + "/v1/extension/pairings/" + pending.lookup + "/refused?key=" + encodeURIComponent(pending.key), { method: "POST" }).catch(() => {});
+    return { error: "proof" };
+  };
   if (answer && answer.claimed === true && answer.phone_sig === undefined) {
-    if (pending.phoneKey && answer.phone_key !== pending.phoneKey) return { error: "proof" };
-    if (!(await proofOK(answer.phone_key, answer.phone_proof))) return { error: "proof" };
+    if (pending.phoneKey && answer.phone_key !== pending.phoneKey) return refused();
+    if (!(await proofOK(answer.phone_key, answer.phone_proof))) return refused();
     return { claimed: true, phoneKey: answer.phone_key, match: await matchCode(pending.secret, spki, answer.phone_key, pending.lookup) };
   }
   // A confirmation is taken only for the phone whose code this Chrome showed: the owner compared that code.
-  if (!pending.phoneKey || !answer || answer.phone_key !== pending.phoneKey) return { error: "proof" };
+  if (!pending.phoneKey || !answer || answer.phone_key !== pending.phoneKey) return refused();
   const confirmed = await checkConfirmation(pending.secret, keyPair, answer, { phoneProofOK: proofOK });
-  return confirmed ? { confirmed } : { error: "proof" };
+  return confirmed ? { confirmed } : refused();
+}
+
+/**
+ * What the side panel does with a QR read (`qr_poll`'s answer), given whether a code is shown and when the QR was made:
+ * - "paired": done;
+ * - "match": show the match code, and stop changing the QR;
+ * - "renew": an unclaimed QR is a minute old: a fresh start (new lookup, new S);
+ * - "ended": the pairing is over: say why (`words`), and offer "Show a new code". Expired, turned down, a failed proof
+ *   or ten minutes of QRs all end here, so a pairing is never tried again with the same S;
+ * - "poll": read again in a moment.
+ */
+export function qrNext(read, { claimed, shownAt, firstAt, now }) {
+  if (read.paired) return { step: "paired" };
+  if (read.match) return { step: "match", match: read.match };
+  if (read.error) {
+    const words = read.error === "expired" || read.error === "none" ? "pair_error_qr_expired" : read.error === "proof" ? "pair_error_qr_proof" : "pair_error_" + read.error;
+    return { step: "ended", words };
+  }
+  if (!claimed && now - shownAt >= QR_REFRESH_MS) return now - firstAt >= QR_SHOW_FOR_MS ? { step: "ended", words: null } : { step: "renew" };
+  return { step: "poll" };
 }
 

@@ -5,7 +5,7 @@ import { FRESH, chosen, sendOptions, afterSend, chatTitle, pollDelay, idleDelay,
 import { render as renderWords } from "../src/chatmd.js";
 import { groupCode } from "../src/pairing.js";
 import { qrCode, qrPath } from "../src/qr.js";
-import { QR_REFRESH_MS, QR_SHOW_FOR_MS } from "../src/qrpair.js";
+import { qrNext } from "../src/qrpair.js";
 import { ACCEPT, prepare, upload, readyIDs, uploading, counted, afterSent } from "../src/attach.js";
 import { startsDay, timeLabel, dayLabel, workLine, workRows, pluralKey, canReport, reportBody, reportOutcome, ownerActions, cardShown, REPORT_NOTE_MAX } from "../src/chatrow.js";
 
@@ -319,7 +319,7 @@ const qrPairing = {
     $("qrBox").hidden = !started.qr;
     $("qrTyped").hidden = !started.typed;
     $("qrTyped").textContent = started.typed || "";
-    this.renewAt = Date.now() + QR_REFRESH_MS;
+    this.shownAt = Date.now();
     this.poll();
   },
   draw(text) {
@@ -344,23 +344,20 @@ const qrPairing = {
     if (!this.on) return;
     const r = await send({ type: "qr_poll" });
     if (!this.on) return;
-    if (r.paired) {
+    const next = qrNext(r, { claimed: this.claimed, shownAt: this.shownAt, firstAt: this.startedAt, now: Date.now() });
+    if (next.step === "paired") {
       $("qrStatus").textContent = "";
       return this.stop();
     }
-    if (r.match) {
+    if (next.step === "ended") return this.ended(next.words);
+    if (next.step === "renew") return this.next();
+    if (next.step === "match") {
       this.claimed = true;
       $("qrBox").hidden = true;
       $("qrTyped").hidden = true;
       $("qrMatch").hidden = false;
-      $("qrMatchCode").textContent = r.match;
+      $("qrMatchCode").textContent = next.match;
       $("qrStatus").textContent = "";
-    } else if (r.error) {
-      return this.ended(r.error === "expired" ? "pair_error_qr_expired" : r.error === "proof" ? "pair_error_qr_proof" : "pair_error_" + r.error);
-    } else if (!this.claimed && Date.now() >= this.renewAt) {
-      // An unclaimed QR is replaced every minute for ten minutes; then the owner asks for a new one.
-      if (Date.now() - this.startedAt >= QR_SHOW_FOR_MS) return this.ended(null);
-      return this.next();
     }
     this.timer = setTimeout(() => this.poll(), 2000);
   },

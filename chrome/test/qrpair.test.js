@@ -130,8 +130,15 @@ async function scene({ phoneSecret, taken = 0 } = {}) {
   const { startQRPairing } = await import("../src/qrpair.js");
   const rows = new Map();
   let refusals = taken;
+  const refused = [];
   const planque = async (url, init = {}) => {
     const u = new URL(url);
+    if (init.method === "POST" && u.pathname.endsWith("/refused")) {
+      const lookup = u.pathname.split("/").at(-2);
+      refused.push({ lookup, key: u.searchParams.get("key") });
+      if (rows.get(lookup)) rows.get(lookup).gone = true;
+      return new Response("{}", { status: 204 });
+    }
     if (init.method === "POST" && u.pathname === "/v1/extension/pairings") {
       const b = JSON.parse(init.body);
       if (refusals-- > 0) return new Response("{}", { status: 409 });
@@ -164,7 +171,7 @@ async function scene({ phoneSecret, taken = 0 } = {}) {
     },
     no() { rows.get(started.code.lookup).gone = true; },
   };
-  return { planque, started, chromeKeys, phone, phoneKey, rows, newKeyPair, publicSPKI, b64 };
+  return { planque, started, chromeKeys, phone, phoneKey, rows, refused, newKeyPair, publicSPKI, b64 };
 }
 
 test("a QR pairing runs start → waiting → claimed with a match code → confirmed, and both ends show the same code", async () => {
@@ -193,10 +200,13 @@ test("a QR pairing runs start → waiting → claimed with a match code → conf
 test("a claim without S, a confirmation for another phone, one before any code was shown, or a No pairs nothing", async () => {
   const { readQRPairing } = await import("../src/qrpair.js");
   {
-    const { planque, started, chromeKeys, phone } = await scene({ phoneSecret: "Z".repeat(27) });
+    const { planque, started, chromeKeys, phone, refused } = await scene({ phoneSecret: "Z".repeat(27) });
     await phone.claim();
     const pending = { lookup: started.code.lookup, secret: started.code.secret, key: started.key };
     assert.deepEqual(await readQRPairing({ fetchFn: planque, api: "https://planque.test", pending, keyPair: chromeKeys }), { error: "proof" }, "a claimer without S");
+    // planque is told, with this Chrome's key, and ends the pairing: the next read is 410, never the bad claim again.
+    assert.deepEqual(refused, [{ lookup: started.code.lookup, key: started.key }]);
+    assert.deepEqual(await readQRPairing({ fetchFn: planque, api: "https://planque.test", pending, keyPair: chromeKeys }), { error: "expired" });
   }
   {
     const s = await scene();
@@ -205,15 +215,20 @@ test("a claim without S, a confirmation for another phone, one before any code w
     const read = () => readQRPairing({ fetchFn: s.planque, api: "https://planque.test", pending, keyPair: s.chromeKeys });
     const claimed = await read();
     await s.phone.confirm();
+    // The fake planque would end the pairing on a report; keep it open here to see each refusal on its own.
+    const keepOpen = () => { s.rows.get(s.started.code.lookup).gone = false; };
     assert.deepEqual(await read(), { error: "proof" }, "a confirmation before this Chrome showed a code");
+    keepOpen();
     pending.phoneKey = claimed.phoneKey;
     // planque swaps in another phone's key and signature after the code was shown.
     const other = await s.newKeyPair();
     await s.phone.confirm(s.b64(await s.publicSPKI(other.publicKey)), other);
     assert.deepEqual(await read(), { error: "proof" }, "another phone's confirmation");
+    keepOpen();
     s.rows.get(s.started.code.lookup).confirmation = null;
     s.rows.get(s.started.code.lookup).claim.phone_key = s.b64(await s.publicSPKI(other.publicKey));
     assert.deepEqual(await read(), { error: "proof" }, "another phone's claim once a code is shown");
+    assert.equal(s.refused.length, 3, "each failed proof is reported to planque");
   }
   {
     const s = await scene();
@@ -243,3 +258,22 @@ test("a start retries a taken lookup with a new one, and says what planque answe
   assert.equal(typed.code.lookup.length, 8);
   assert.equal(typed.code.secret.length, 17);
 });
+
+test("the panel's next step: a failed proof, an expired or turned-down code and ten minutes of codes all end in \"Show a new code\"", async () => {
+  const { qrNext, QR_REFRESH_MS, QR_SHOW_FOR_MS } = await import("../src/qrpair.js");
+  const at = { claimed: false, shownAt: 0, firstAt: 0, now: 1000 };
+  assert.deepEqual(qrNext({ paired: true }, at), { step: "paired" });
+  assert.deepEqual(qrNext({ match: "K7Q2" }, at), { step: "match", match: "K7Q2" });
+  assert.deepEqual(qrNext({ waiting: true }, at), { step: "poll" });
+  // Never a retry with the same S: every failure ends, and only the owner's "Show a new code" starts again (a new S).
+  for (const [error, words] of [["proof", "pair_error_qr_proof"], ["expired", "pair_error_qr_expired"], ["none", "pair_error_qr_expired"], ["planque", "pair_error_planque"], ["busy", "pair_error_busy"]]) {
+    assert.deepEqual(qrNext({ error }, at), { step: "ended", words }, error);
+    assert.deepEqual(qrNext({ error }, { ...at, claimed: true }), { step: "ended", words }, error + " once a code is shown");
+  }
+  // An unclaimed QR is replaced after a minute (a new lookup and S), until ten minutes; a claimed one is never replaced.
+  assert.deepEqual(qrNext({ waiting: true }, { ...at, now: QR_REFRESH_MS }), { step: "renew" });
+  assert.deepEqual(qrNext({ match: "K7Q2" }, { ...at, claimed: true, now: QR_REFRESH_MS * 5 }), { step: "match", match: "K7Q2" });
+  assert.deepEqual(qrNext({ waiting: true }, { ...at, claimed: true, now: QR_REFRESH_MS * 5 }), { step: "poll" });
+  assert.deepEqual(qrNext({ waiting: true }, { claimed: false, shownAt: QR_SHOW_FOR_MS - 1000, firstAt: 0, now: QR_SHOW_FOR_MS + QR_REFRESH_MS }), { step: "ended", words: null });
+});
+
