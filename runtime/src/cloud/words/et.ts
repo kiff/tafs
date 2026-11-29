@@ -817,6 +817,7 @@ export const et: Words = {
   trial_title: (n: number) => `Proovib versiooni ${n}`,
   runs_title: "Selle käivitused",
   install_no_tool: (n: number) => `Versiooni ${n} pole installitud: selle ajastatud kontroll loeb midagi, milleni ükski selle tafi ühendus praegu ei ulatu. Palu Coachil kontroll muuta millekski, mida taf saab lugeda, ja installi siis see versioon.`,
+  install_check_changed: (n: number) => `Versioon ${n} pole paigaldatud: see, mida selle kontroll loeks, muutus pärast seda, kui te seda nägite. Vaadake versiooni uuesti ja seejärel paigaldage see.`,
   install_not_a_read: (n: number) => `Versiooni ${n} pole installitud: selle ajastatud kontroll muudaks midagi ja kontroll tohib ainult lugeda. Palu Coachil kontroll muuta sellisele, mis ainult loeb, ja installi siis see versioon.`,
   coach_line_raw_result: "See sai valmis: vastuse nägemiseks ava selle käivitus.",
   runs_more: "Näita kõiki käivitusi",

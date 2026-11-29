@@ -1044,8 +1044,8 @@ class TafsCloud(
   }
 
   /** Drops the switch under way while its Card isn't confirmed; once it is, tafs cloud ends it instead. True when one was dropped. */
-  suspend fun cancelSwitch(id: String): Boolean =
-    KiffClient.json.decodeFromString<CancelledResponse>(String(send("DELETE", "/v1/tafs/${escaped(id)}/switching"))).cancelled
+  suspend fun cancelSwitch(id: String): CancelledResponse =
+    KiffClient.json.decodeFromString<CancelledResponse>(String(send("DELETE", "/v1/tafs/${escaped(id)}/switching")))
 
   /**
    * Makes version n live. tafs cloud refuses (409) while its Card revision isn't confirmed. [check]: the read the switch said

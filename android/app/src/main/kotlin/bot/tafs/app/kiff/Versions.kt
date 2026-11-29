@@ -94,7 +94,13 @@ data class CheckMoved(val tool: String, val grant: String, val words: String) {
 }
 
 @Serializable
-internal data class CancelledResponse(val cancelled: Boolean = false)
+data class CancelledResponse(
+  val cancelled: Boolean = false,
+  /** The Card the owner confirmed stays in force: the version couldn't go live, so the switch was withdrawn. */
+  @SerialName("card_kept") val cardKept: Boolean = false,
+  /** Why it didn't go live, in tafs cloud's words, when it says. */
+  val words: String? = null,
+)
 
 /** A run in the way of an install: one at work, or one waiting on the owner. */
 @Serializable

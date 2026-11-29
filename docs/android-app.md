@@ -926,6 +926,10 @@ next version: "DRAFT · Vn · NOT LIVE" and **Make N changes live** show in the 
 (tafs cloud's `pending`), the usual version switch. While a switch is under way, Versions shows **Installing version N**
 with **Finish** and **Cancel** (`SwitchUnderWay`); why the last Finish didn't finish (tafs cloud's or KIFF's words) sits
 right under those buttons, not under the version list, so a tap that changed nothing never looks like it did nothing.
+With no switch, a version error sits at the top of the sheet, above the versions (`versions-error`), with the
+trial's error and **Stop it and install** under it. A **Cancel** that tafs cloud answers with `words` (a switch it
+cancelled because the version couldn't go live; `card_kept` when the Card confirmed for it stays) shows those words
+there after the versions are read again, so a Cancel never looks like it quietly did nothing (Android 155; iPhone and iPad follow).
 When a version's check reads a connection that's gone and its Card names the same read on a new one, tafs cloud's
 switch (and Try) says where the check moves, `check_moved` `{tool, grant, words}`. Versions shows its `words` ("Check: List
 client invoices") under the Card before **Install this version** (`check-moved`), and the trial's install dialog shows them

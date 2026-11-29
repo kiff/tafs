@@ -407,6 +407,30 @@ class VersionsTest {
     assertEquals(1, sent(cancel).size)
     assertEquals(2, m.state.value.versions["refunds-1"]!!.size)
     assertTrue(m.state.value.switches.isEmpty())
+    assertNull("a plain cancel says nothing", m.state.value.versionErrors["refunds-1"])
+  }
+
+  @Test fun aCancelThatKeepsTheConfirmedCardSaysWhyInTafsCloudsWords() = runTest {
+    val why = "Version 2 isn't installed: its scheduled check reads something none of this taf's connections reaches now. " +
+      "The Card you confirmed for it stays."
+    reads()
+    transport.answer(cancel, 200, """{"cancelled":true,"card_kept":true,"words":"$why"}""")
+    transport.answer(versions, 200, state(v1(true), v2(false, true)))
+    val m = model()
+    m.cancelSwitch("refunds-1")
+    assertEquals(1, sent(cancel).size)
+    // The versions are read again, and the words outlast that read, which clears the taf's version error when it loads.
+    assertTrue(m.state.value.switches.isEmpty())
+    assertEquals(why, m.state.value.versionErrors["refunds-1"])
+  }
+
+  @Test fun blankCancelWordsDrawNothing() = runTest {
+    reads()
+    transport.answer(cancel, 200, """{"cancelled":true,"card_kept":false,"words":"  "}""")
+    transport.answer(versions, 200, state(v1(true), v2(false, true)))
+    val m = model()
+    m.cancelSwitch("refunds-1")
+    assertNull(m.state.value.versionErrors["refunds-1"])
   }
 
   // MARK: A check that moves onto a new connection as the version goes live
