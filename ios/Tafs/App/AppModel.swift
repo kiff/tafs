@@ -5609,11 +5609,13 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// The owner's answer to the tap install on screen; nothing when none is.
+    /// The owner's answer to the tap install on screen; nothing when none is. With none on screen it changes nothing at all:
+    /// the alert's binding answers false whenever SwiftUI resets it, and a nil written over nil still publishes, which
+    /// redraws every view the model drives while another alert (a link's question in an answer) is presenting.
     func answerTapInstall(_ ok: Bool) {
-        let asked = tapInstall
+        guard let asked = tapInstall else { return }
         tapInstall = nil
-        asked?.answer(ok)
+        asked.answer(ok)
     }
 
     /// What a tap-installed version changes, in the owner's words: only how the taf is told to work, or a Card that

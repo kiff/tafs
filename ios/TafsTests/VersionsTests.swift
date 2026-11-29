@@ -1,3 +1,4 @@
+import Combine
 import XCTest
 @testable import Tafs
 
@@ -524,6 +525,20 @@ final class VersionsTests: XCTestCase {
         XCTAssertTrue(signer.signed.isEmpty)
         XCTAssertTrue(sent("POST", "/v1/tafs/depl_1/versions/1/live").isEmpty)
         XCTAssertEqual(sent("DELETE", "/v1/tafs/depl_1/switching").count, 1)
+    }
+
+    /// With no tap install on screen, an answer changes nothing and publishes nothing: the alert's binding answers false
+    /// whenever SwiftUI resets it, and a publish then would redraw the screen under another alert as it presents.
+    func testAnAnswerWithNoTapInstallPublishesNothing() async throws {
+        let (model, _) = await kiffModel(signer: RecordingSigner())
+        final class Count { var n = 0 }
+        let published = Count()
+        let watch = model.objectWillChange.sink { _ in published.n += 1 }
+        model.answerTapInstall(false)
+        model.answerTapInstall(true)
+        watch.cancel()
+        XCTAssertEqual(published.n, 0)
+        XCTAssertNil(model.tapInstall)
     }
 
     /// `tap` only for a kind that widens nothing: a `tap` on `widen`, an unknown kind, `fingerprint` or no `change` at all
