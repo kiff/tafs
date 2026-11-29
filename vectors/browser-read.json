@@ -508,7 +508,11 @@
     "klarna.com",
     "pay.google.com",
     "mollie.com",
-    "squareup.com"
+    "squareup.com",
+    "apple-pay-gateway.apple.com",
+    "pay.amazon.com",
+    "payments.amazon.com",
+    "pay-api.amazon.com"
   ],
   "cart_paths": [
     "cart",
