@@ -54,6 +54,17 @@ final class ChatLinksTests: XCTestCase {
             XCTAssertEqual(ChatLinks.refusal(u), .own, s)
             XCTAssertEqual(PageLinks.ask(u, pageTurn: false, live: false), .blockedSelf, s)
         }
+        // However the host is spelled, it's compared as a browser resolves it.
+        for s in ["https://planque%2Ekiff%2Edev/approve", "https://planque%252Ekiff%252Edev/x", "https://KIFF.DEV./x",
+                  "https://%6B%69%66%66.dev/", "https://planque.kiff.dev../x"] {
+            guard let u = URL(string: s) else { continue }
+            XCTAssertEqual(ChatLinks.refusal(u), .own, s)
+        }
+        XCTAssertEqual(ChatLinks.comparable("planque%2Ekiff%2Edev"), "planque.kiff.dev")
+        XCTAssertEqual(ChatLinks.comparable("planque%252Ekiff%252Edev"), "planque.kiff.dev")
+        XCTAssertEqual(ChatLinks.comparable("KIFF.DEV."), "kiff.dev")
+        XCTAssertEqual(ChatLinks.comparable("\u{FF4B}\u{FF49}\u{FF46}\u{FF46}\u{3002}dev"), "kiff.dev", "fullwidth letters and an ideographic full stop")
+        XCTAssertEqual(ChatLinks.comparable("app\u{FF0E}kiff\u{FF61}dev"), "app.kiff.dev")
         XCTAssertNil(ChatLinks.refusal(try url("https://notkiff.dev/")), "a host that only ends in the same letters isn't ours")
         XCTAssertNil(ChatLinks.refusal(try url("https://kiff.dev.shop.example/")))
         XCTAssertEqual(PageLinks.title(.blockedSelf), "This link won't open")
@@ -84,6 +95,9 @@ final class ChatLinksTests: XCTestCase {
         XCTAssertEqual(ChatLinks.registrable("www.amazon.co.uk"), "amazon.co.uk")
         XCTAssertEqual(ChatLinks.registrable("a.b.shop.com.au"), "shop.com.au")
         XCTAssertEqual(ChatLinks.registrable("192.168.1.10"), "192.168.1.10")
+        XCTAssertEqual(ChatLinks.registrable("otto.github.io"), "otto.github.io", "anyone publishes under github.io")
+        XCTAssertEqual(ChatLinks.registrable("a.evil.github.io"), "evil.github.io")
+        XCTAssertEqual(ChatLinks.registrable("github.io"), "github.io")
     }
 
     /// A label that mixes scripts shows as punycode; one script, or plain ASCII, as written.

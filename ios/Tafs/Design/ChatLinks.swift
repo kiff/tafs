@@ -41,9 +41,24 @@ enum ChatLinks {
 
     static func isOwn(_ url: URL) -> Bool {
         if let s = url.scheme?.lowercased(), ownSchemes.contains(s) { return true }
-        guard let raw = url.host?.lowercased() else { return false }
-        let host = raw.trimmingCharacters(in: CharacterSet(charactersIn: "."))
+        guard let raw = url.host else { return false }
+        let host = comparable(raw)
         return ownDomains.contains { host == $0 || host.hasSuffix("." + $0) }
+    }
+
+    /// A host as a browser would resolve it, for comparing: percent-escapes decoded (`planque%2Ekiff%2Edev`), compatibility
+    /// forms folded (fullwidth `ｋｉｆｆ`), the other full stops a browser reads as dots (`。`, `．`, `｡`) made dots,
+    /// lowercased, with no dot at either end (`KIFF.DEV.`).
+    static func comparable(_ raw: String) -> String {
+        var host = raw
+        // Decoded until nothing changes, so a double-encoded escape (`%252E`) can't wait for a second decode elsewhere.
+        while let decoded = host.removingPercentEncoding, decoded != host { host = decoded }
+        host = host.precomposedStringWithCompatibilityMapping
+            .replacingOccurrences(of: "\u{3002}", with: ".")
+            .replacingOccurrences(of: "\u{FF0E}", with: ".")
+            .replacingOccurrences(of: "\u{FF61}", with: ".")
+            .lowercased()
+        return host.trimmingCharacters(in: CharacterSet(charactersIn: "."))
     }
 
     // MARK: Sealed
@@ -85,15 +100,23 @@ enum ChatLinks {
     }
 
     /// The part of a host someone registered, which is what the owner should read: its last two labels, or three under a
-    /// country's second level (`shop.co.uk`). An IP address is itself.
+    /// country's second level (`shop.co.uk`) or a host anyone can publish under (`someone.github.io`). An IP address is itself.
     static func registrable(_ host: String) -> String {
         let labels = host.split(separator: ".").map(String.init)
         guard labels.count > 2, !labels.allSatisfy({ Int($0) != nil }) else { return host }
         let secondLevels: Set<String> = ["co", "com", "net", "org", "gov", "edu", "ac", "or", "ne", "go", "gob", "nic", "ltd", "plc", "mil"]
         let n = labels.count
-        let take = labels[n - 1].count == 2 && secondLevels.contains(labels[n - 2]) ? 3 : 2
+        let shared = sharedSuffixes.contains(labels.suffix(2).joined(separator: "."))
+        let take = shared || (labels[n - 1].count == 2 && secondLevels.contains(labels[n - 2])) ? 3 : 2
         return labels.suffix(take).joined(separator: ".")
     }
+
+    /// Hosts under which anyone can publish their own site, so the site is the label before them.
+    static let sharedSuffixes: Set<String> = [
+        "github.io", "gitlab.io", "netlify.app", "vercel.app", "pages.dev", "workers.dev", "web.app", "firebaseapp.com",
+        "herokuapp.com", "appspot.com", "blogspot.com", "azurewebsites.net", "cloudfront.net", "amazonaws.com", "glitch.me",
+        "onrender.com", "fly.dev", "ngrok.io", "ngrok-free.app", "wordpress.com", "wixsite.com", "myshopify.com",
+    ]
 
     /// A link's address as the chat shows it: the host first, then the path percent-decoded, "?…" for a query, at most
     /// `cap` characters. Display only: what opens is the address as written.
