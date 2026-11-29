@@ -510,7 +510,13 @@ extension TafsCloud {
         /// the last page.
         var provider: String?
         var nextCursor: String?
-        enum CodingKeys: String, CodingKey { case apps, removedTafs = "removed_tafs", byKey = "by_key", provider, nextCursor = "next_cursor" }
+        /// The two ways a taf can use websites, at the account level, with or without a browser connection (docs/api.md,
+        /// "The two ways"): only those this app knows, each read on its own.
+        var ways: [BrowserWays.Way] = []
+        /// Each saved sign-in of a `cloud` connection, one per connection and site, with its health and Sign in again
+        /// (docs/api.md, "Sign-in health"): each read on its own, so one that doesn't read never hides the rest.
+        var savedSignIns: [BrowserWays.SavedSignIn] = []
+        enum CodingKeys: String, CodingKey { case apps, removedTafs = "removed_tafs", byKey = "by_key", provider, nextCursor = "next_cursor", ways, savedSignIns = "saved_sign_ins" }
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             apps = try c.decodeIfPresent([App].self, forKey: .apps) ?? []
@@ -518,6 +524,8 @@ extension TafsCloud {
             byKey = try c.decodeIfPresent(Bool.self, forKey: .byKey) ?? false
             provider = try c.decodeIfPresent(String.self, forKey: .provider)
             nextCursor = try c.decodeIfPresent(String.self, forKey: .nextCursor)
+            ways = BrowserWays.ways(c, .ways)
+            savedSignIns = BrowserWays.listed(c, .savedSignIns, of: BrowserWays.SavedSignIn.self)
         }
     }
 

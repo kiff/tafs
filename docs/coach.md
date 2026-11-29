@@ -656,7 +656,7 @@ person's own session wherever it reads the account's connections anyway: a Coach
 an approval the phone reports, and the taf's setup. It keeps them whole for the account, so a removed
 connection's sites go with the next read. A version whose instructions name a site those don't hold, or
 a paragraph that lists some of its sites but not all, is sent back to Coach naming them
-(`sites_mismatch`), with no version made (`instruction-sites.ts`). A taf that browses is never made
+(`sites_mismatch`), with no version made (`instruction-sites.ts`). The words say which part each paragraph is in (the job's own, `how`, or the owner's, `notes`) and quote it; when the result sent no `how`, they carry the job's own instructions in full, so Coach can rewrite them even in a conversation that never showed them. `how` replaces those instructions: Coach rewrites or drops the old paragraph, never keeps it beside a new one, and says at once that the version wasn't made. A taf that browses is never made
 unchecked: sites that can't be read, or haven't been read since this began, send the result back too
 (`sites_unread`), saying to try again, or to have the owner open the taf once.
 

@@ -418,6 +418,9 @@ final class TafsCloud {
         var labels: LabelList? = nil
         /// The words for the labels' first chip ("All").
         var labelsWords: LabelsWords? = nil
+        /// The saved sign-ins that need the person, soon or stopped (docs/api.md, "Needs you, and the run that waits"),
+        /// each read on its own; absent from a tafs cloud before them, or with none.
+        var signIns: SignInNeeds? = nil
 
         /// tafs cloud's line for Home, drawn as sent.
         struct Headline: Decodable, Equatable {
@@ -501,6 +504,7 @@ final class TafsCloud {
             case needsYou = "needs_you"
             case headline, labels
             case labelsWords = "labels_words"
+            case signIns = "sign_ins"
         }
     }
 

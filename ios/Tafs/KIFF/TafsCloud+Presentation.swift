@@ -69,6 +69,25 @@ extension TafsCloud {
         let actions: [ConnectedAction]; let steps: [Int]; let workflow_steps: [WorkflowStep]; let running: Bool; let stats: Stats
         /// With no saved workflow, the one line under Workflow (kiff/tafs#469 item 2).
         var workflow_words: String? = nil
+        /// A browser connection's way (`cloud` or `chrome`) and its words (docs/api.md, "The two ways"); none otherwise.
+        var way: String? = nil
+        var way_words: LenientItem<BrowserWays.WayWords>? = nil
+        /// A `cloud` connection's sites, each with its sign-in's health (docs/api.md, "Sign-in health").
+        var sites: [LenientItem<BrowserWays.SetupSite>]? = nil
+        /// No version of the taf uses it and nothing waits on it, in tafs cloud's words (docs/api.md, "A connection no
+        /// version uses"); only for someone who manages the taf.
+        var unused: LenientItem<BrowserWays.Unused>? = nil
+        /// Sign in again on a connected browser connection: planque's live view, in tafs cloud's words.
+        var site_sign_in: LenientItem<BrowserWays.SiteSignInAction>? = nil
+
+        /// The way's words, when it's a way this app knows and its words read.
+        var wayWords: BrowserWays.WayWords? { way.map(BrowserWays.known) == true ? way_words?.value : nil }
+        /// The sites that read, in tafs cloud's order.
+        var siteHealth: [BrowserWays.SetupSite] { (sites ?? []).compactMap(\.value) }
+        /// tafs cloud's offer to disconnect it, all its words there; nil otherwise.
+        var unusedOffer: BrowserWays.Unused? { unused?.value }
+        /// Sign in again's words, when tafs cloud offers it.
+        var siteSignIn: BrowserWays.SiteSignInAction? { site_sign_in?.value }
     }
     struct WorkflowStep: Decodable, Identifiable {
         var id: Int { number }
@@ -84,6 +103,9 @@ extension TafsCloud {
         var connect_again: ConnectAgain? = nil
         /// Read after a fresh sign-in (`?connected_again=`): which account it went to and which tafs use it now.
         var connected_again: ConnectedAgain? = nil
+        /// How the taf uses websites: its sites, its way, Coach's reason and the other way's button (docs/api.md, "Coach's
+        /// pick, and why"); none for a taf with no browser connection, or one that doesn't read.
+        var browsing: LenientItem<BrowserWays.Browsing>? = nil
     }
     /// After a fresh sign-in, tafs cloud's words naming the account it went to and the tafs that use it now, so a sign-in
     /// to the wrong account shows at once. Read leniently: another shape reads as none, and the app keeps the done words.

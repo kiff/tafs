@@ -6980,13 +6980,23 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const stale = await setUp({ notes: `It works on these six sites: ${sites.join(", ")}.` });
     await stale.note();
     const said = JSON.stringify(stale.answer());
+    // No how sent: the old paragraph is named as the job's own, and its full text comes back for Coach to rewrite.
+    expect(said).toContain("in its job's own instructions (how), the paragraph");
     expect(said).toContain("lists shop-a.example, shop-b.example, rail-c.example, rail-d.example but not store-e.example, store-f.example");
-    expect(said).toContain("as how");
+    expect(said).toContain("This result sent no how");
+    expect(said).toContain(JSON.stringify(para(old)).slice(1, -1));
+    // A how that kept the old paragraph and added a six-site one beside it (what Coach did three times): refused, the old one named.
+    const beside = await setUp({ how: `${para(old)}\n\n${para(sites)}` });
+    await beside.note();
+    const told = JSON.stringify(beside.answer());
+    expect(told).toContain("lists shop-a.example, shop-b.example, rail-c.example, rail-d.example but not store-e.example, store-f.example");
+    expect(told).toContain("Rewrite or drop that paragraph in how, never keep it beside a new one");
+    expect(made(beside.w)).toEqual([]);
     expect(made(stale.w)).toEqual([]);
     // A site its grant doesn't hold: refused, named. An e-mail domain or a file name is no site.
     const stray = await setUp({ how: `${para(sites)} Write to help@desk.example and save report.pdf.`, notes: "Also check other-g.example for prices." });
     await stray.note();
-    expect(JSON.stringify(stray.answer())).toContain("they name other-g.example, which its browser connection doesn't hold");
+    expect(JSON.stringify(stray.answer())).toContain("names other-g.example, which its browser connection doesn't hold");
     expect(made(stray.w)).toEqual([]);
     // Rewritten in full as how, every list naming all six (www. in front is the same site): made, its runs read the six.
     const ok = await setUp({ how: para(sites).replace("https://store-e.example/", "https://www.store-e.example/"), notes: `It works on these six sites: ${sites.join(", ")}.` });
@@ -7007,7 +7017,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // A removed grant's site, named: refused as not held.
     const removed = await setUp({ how: `${para(sites)} Also store-x.example.` });
     await removed.note();
-    expect(JSON.stringify(removed.answer())).toContain("they name store-x.example");
+    expect(JSON.stringify(removed.answer())).toContain("names store-x.example");
     expect(made(removed.w)).toEqual([]);
     // The kept sites can't be read: a taf that browses is sent back, never made unchecked.
     const down = await setUp({ how: para(sites) });
@@ -7754,7 +7764,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@57,halting@1,improve-a-taf@10,name-the-tools@23`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@57,halting@1,improve-a-taf@11,name-the-tools@23`);
     // A taf's own chat loads nothing: the skills are Coach's.
     await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "refund ch_1", new_chat: true } });
     expect(w.agents.calls.at(-1)).toBe(`startRun ${RAE} new`);

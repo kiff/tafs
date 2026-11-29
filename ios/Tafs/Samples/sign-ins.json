@@ -1,0 +1,40 @@
+[
+  {
+    "kind": "sign_in_stopped",
+    "grant": "g_sample_browser",
+    "site": "shop.example",
+    "run_at": "2026-11-28T06:00:00Z",
+    "taf": {
+      "id": "taf_sample_payroll",
+      "name": "Payroll"
+    },
+    "words": {
+      "eyebrow": "Sign-in · stopped working",
+      "title": "Your sign-in at shop.example",
+      "line": "Payroll's 06:00 run waits for you. It won't run with a broken sign-in, and it's skipped only if you skip it.",
+      "sign_in": "Sign in again",
+      "skip": "Skip this run",
+      "why": "At 05:59, tafs opened one page of the site with your saved sign-in, without clicking anything. The site asked to sign in again.",
+      "why_title": "Why?"
+    }
+  },
+  {
+    "kind": "sign_in_soon",
+    "grant": "g_sample_browser",
+    "site": "supplier-portal.example",
+    "needs_you_by": "2026-12-02T09:00:00Z",
+    "taf": {
+      "id": "taf_sample_month_end",
+      "name": "Month end"
+    },
+    "words": {
+      "eyebrow": "Sign-in · needs you soon",
+      "title": "Your sign-in at supplier-portal.example",
+      "line": "Needs you by Tue 2 Dec",
+      "sign_in": "Sign in again",
+      "later": "Later",
+      "why": "At 07:00, tafs opened one page of the site with your saved sign-in, without clicking anything. The site set your saved sign-in to end on 2 Dec.",
+      "why_title": "Why?"
+    }
+  }
+]

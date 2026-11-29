@@ -30,6 +30,9 @@ struct ConnectAppsView: View {
             if let apps = model.connectApps {
                 // The person's own first, with a ✓, then the rest of the catalog, each in tafs cloud's order.
                 let parts = ConnectRow.split(apps.apps)
+                // The two ways a taf can use websites, then each saved sign-in with its health (docs/api.md, "How a taf uses
+                // websites"), at the top as on the Mac: only what tafs cloud sends, in its words.
+                BrowserWaysSections(apps: apps)
                 if !parts.yours.isEmpty {
                     Section {
                         if table { columns }

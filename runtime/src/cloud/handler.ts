@@ -67,7 +67,7 @@ import { type AccountEvent, type EventLog, logEvent } from "./events.js";
 import { fileReport, reportInput, reportKey, type ReportsDeps } from "./reports.js";
 import { activityPage, ActivityError, representationTag, nextForCalled, type NextStep } from "./activity.js";
 import { caseView, receiptsExport, recordPage, type RecordTaf, REMOVED_KEPT_MS, removedRecordTafs, removedTafsKey, type RemovedTaf } from "./record.js";
-import { sitesMismatch } from "./instruction-sites.js";
+import { JOB_INSTRUCTIONS_MAX, sitesMismatch } from "./instruction-sites.js";
 import { appCalls, appDisplayName, type GrantView, removalStops, runningTool, setupGrants, setupView, siteSignIn, unusedGrants } from "./taf-setup.js";
 import { syncScheduleZone } from "./time-zone.js";
 import { tafPurpose } from "./taf-purpose.js";
@@ -5894,7 +5894,7 @@ async function trialDraftFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, versi
 const VERSION_NOTE = 2000;
 /** The longest task to try a version with. */
 const VERSION_TRY = 500;
-const VERSION_NOTES = 4000;
+const VERSION_NOTES = JOB_INSTRUCTIONS_MAX;
 
 /**
  * The taf's next version, as Setup drafted it in an improvement (kiff/tafs#107):
@@ -5991,9 +5991,9 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
       throw new HTTPError(409, "its browser connection's sites haven't been read since tafs cloud began checking them, so this version isn't made: ask the owner to open the taf in tafs once, then send the result again", { code: "sites_unread" });
     }
     const ownerNotes = notes === undefined ? taf.ownerNotes : notes || undefined;
-    const mismatch = Array.isArray(sites) && (browses || sites.length) ? sitesMismatch([built.work?.instructions ?? "", ownerNotes ?? ""].filter(Boolean).join("\n\n"), sites) : undefined;
+    const mismatch = Array.isArray(sites) && (browses || sites.length) ? sitesMismatch({ job: built.work?.instructions, owner: ownerNotes }, sites, how !== undefined) : undefined;
     if (mismatch) {
-      console.log(JSON.stringify({ event: "version_sites_mismatch", taf: taf.id }));
+      console.log(JSON.stringify({ event: "version_sites_mismatch", taf: taf.id, has_how: how !== undefined, has_notes: notes !== undefined }));
       throw new HTTPError(409, mismatch, { code: "sites_mismatch" });
     }
   }
