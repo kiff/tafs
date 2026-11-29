@@ -219,6 +219,7 @@ export const et: Words = {
   approval_critical_key: "See laiendab seda, mida taf tohib teha, seega vajab see sinu sõrmejälge. Midagi ei kinnitatud; kinnita see uuesti oma sõrmejäljega.",
   approval_drive_key: "Coachi lubamine rakendust juhtida vajab sinu sõrmejälge. Midagi ei alanud; kinnita see uuesti oma sõrmejäljega.",
   remove_signed: "Eemalda see oma seadmest: tafi eemaldamine küsib iga kord sinu ekraanilukku. Midagi ei eemaldatud.",
+  version_signed: "Paigalda see oma seadmest: see versioon küsib sinu ekraanilukku. Midagi ei paigaldatud.",
   approval_window_closed: "Sinu kinnitusaken on lõppenud. Midagi ei kinnitatud; kinnita see uuesti oma sõrmejäljega.",
   approval_sign_missing: "Seda ei allkirjastatud selles seadmes, seega midagi ei tehtud. Proovi siin uuesti.",
   approval_sign_both: "See tuli allkirjastatuna kaks korda, pääsuvõtme ja seadmevõtmega, seega midagi ei tehtud. Proovi siin uuesti.",

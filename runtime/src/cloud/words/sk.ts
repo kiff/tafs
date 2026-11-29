@@ -219,6 +219,7 @@ export const sk: Words = {
   approval_critical_key: "Toto rozširuje, čo taf smie robiť, preto je potrebný váš odtlačok prsta. Nič nebolo schválené; schváľte znova odtlačkom prsta.",
   approval_drive_key: "Aby Coach mohol ovládať aplikáciu, je potrebný váš odtlačok prsta. Nič nezačalo; schváľte znova odtlačkom prsta.",
   remove_signed: "Odstráň ho zo svojho zariadenia: odstránenie tafu vždy vyžaduje zámku obrazovky. Nič nebolo odstránené.",
+  version_signed: "Nainštaluj ju zo svojho zariadenia: táto verzia vyžaduje zámku obrazovky. Nič nebolo nainštalované.",
   approval_window_closed: "Vaše okno na schválenie skončilo. Nič nebolo schválené; schváľte znova odtlačkom prsta.",
   approval_sign_missing: "Toto nebolo podpísané na tomto zariadení, takže nič nebolo vykonané. Skúste to znova tu.",
   approval_sign_both: "Toto prišlo podpísané dvakrát, prístupovým kľúčom aj kľúčom zariadenia, takže nič nebolo vykonané. Skúste to znova tu.",

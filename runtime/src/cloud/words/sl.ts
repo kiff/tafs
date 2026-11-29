@@ -219,6 +219,7 @@ export const sl: Words = {
   approval_critical_key: "To razširi, kaj sme taf početi, zato je potreben vaš prstni odtis. Nič ni bilo odobreno; odobrite znova s prstnim odtisom.",
   approval_drive_key: "Da bi Coach upravljal aplikacijo, je potreben vaš prstni odtis. Nič se ni začelo; odobrite znova s prstnim odtisom.",
   remove_signed: "Odstrani ga s svoje naprave: odstranitev tafa vedno zahteva zaklep zaslona. Nič ni bilo odstranjeno.",
+  version_signed: "Namesti jo s svoje naprave: ta različica zahteva zaklep zaslona. Nič ni bilo nameščeno.",
   approval_window_closed: "Vaše okno za odobritev se je končalo. Nič ni bilo odobreno; odobrite znova s prstnim odtisom.",
   approval_sign_missing: "To ni bilo podpisano na tej napravi, zato ni bilo nič storjeno. Poskusite znova tukaj.",
   approval_sign_both: "To je prišlo podpisano dvakrat, s ključem za dostop in ključem naprave, zato ni bilo nič storjeno. Poskusite znova tukaj.",

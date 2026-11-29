@@ -237,6 +237,7 @@ export const en = {
   approval_drive_key: "Letting Coach drive the app takes your fingerprint. Nothing started; approve it again with your fingerprint.",
   // A taf's removal unsigned, or signed without the screen lock, once signing is required (handler.ts, removalSigned).
   remove_signed: "Remove it from your device: removing a taf asks for your screen lock each time. Nothing was removed.",
+  version_signed: "Install it from your device: this version asks for your screen lock. Nothing was installed.",
   approval_window_closed: "Your approval window has ended. Nothing was approved; approve it again with your fingerprint.",
   /** KIFF's refusal of a device's signature (POST /v1/me/device-signature), by its code: said of this device, whichever it is, never "this phone". */
   approval_sign_missing: "This wasn't signed on this device, so nothing was done. Try again here.",

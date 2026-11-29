@@ -219,6 +219,7 @@ export const ro: Words = {
   approval_critical_key: "Aceasta lărgește ce are voie să facă tafului, așa că are nevoie de amprenta dvs. Nu s-a aprobat nimic; aprobați din nou cu amprenta.",
   approval_drive_key: "Ca Coach să conducă aplicația, este nevoie de amprenta dvs. Nu a pornit nimic; aprobați din nou cu amprenta.",
   remove_signed: "Eliminați-l de pe dispozitivul dvs.: eliminarea unui taf cere de fiecare dată blocarea ecranului. Nu a fost eliminat nimic.",
+  version_signed: "Instalați-o de pe dispozitivul dvs.: această versiune cere blocarea ecranului. Nu a fost instalat nimic.",
   approval_window_closed: "Fereastra dvs. de aprobare s-a încheiat. Nu s-a aprobat nimic; aprobați din nou cu amprenta.",
   approval_sign_missing: "Acest lucru nu a fost semnat pe acest dispozitiv, așa că nu s-a făcut nimic. Încercați din nou aici.",
   approval_sign_both: "Acest lucru a venit semnat de două ori, cu o cheie de acces și cu o cheie de dispozitiv, așa că nu s-a făcut nimic. Încercați din nou aici.",

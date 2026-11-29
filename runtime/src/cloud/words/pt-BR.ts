@@ -171,6 +171,7 @@ export const ptBR: Words = {
   approval_critical_key: "Isto amplia o que o taf pode fazer, por isso precisa da sua impressão digital. Nada foi aprovado; aprove novamente com sua impressão digital.",
   approval_drive_key: "Deixar o Coach usar o app precisa da sua impressão digital. Nada começou; aprove novamente com sua impressão digital.",
   remove_signed: "Remova-o no seu dispositivo: remover um taf pede sempre o bloqueio da tela. Nada foi removido.",
+  version_signed: "Instale-a no seu dispositivo: esta versão pede o bloqueio da tela. Nada foi instalado.",
   approval_window_closed: "O prazo de aprovação terminou. Nada foi aprovado; aprove novamente com sua impressão digital.",
   approval_sign_invalid: "A assinatura deste dispositivo não correspondeu, por isso nada foi feito. Tente novamente e, se voltar a acontecer, é preciso entrar novamente neste dispositivo.",
   approval_sign_view_only: "Este dispositivo só pode ver, por isso nada foi feito. Faça-o em um dispositivo que aprove, ou adicione este a partir desse dispositivo.",

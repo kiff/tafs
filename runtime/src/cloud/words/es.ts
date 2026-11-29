@@ -225,6 +225,7 @@ export const es: Words = {
   approval_critical_key: "Esto amplía lo que el taf puede hacer, así que necesita tu huella digital. No se aprobó nada; vuelve a aprobarlo con tu huella digital.",
   approval_drive_key: "Dejar que Coach maneje la app necesita tu huella digital. No se inició nada; vuelve a aprobarlo con tu huella digital.",
   remove_signed: "Elimínalo desde tu dispositivo: eliminar un taf pide cada vez el bloqueo de pantalla. No se ha eliminado nada.",
+  version_signed: "Instálala desde tu dispositivo: esta versión pide el bloqueo de pantalla. No se ha instalado nada.",
   approval_window_closed: "El plazo de aprobación terminó. No se aprobó nada; vuelve a aprobarlo con tu huella digital.",
   approval_sign_missing: "Esto no se firmó en este dispositivo, así que no se hizo nada. Vuelve a intentarlo aquí.",
   approval_sign_both: "Esto llegó firmado dos veces, con una llave de acceso y una clave del dispositivo, así que no se hizo nada. Vuelve a intentarlo aquí.",
