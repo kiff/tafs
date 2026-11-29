@@ -166,19 +166,25 @@ extension TafsCloud {
         var doors: [Door]
         var apps: [DoorApp]
         var knocks: [Knock]
+        /// Replies held for the owner to send, and writers the taf couldn't answer (TafsCloud+HeldReplies.swift).
+        var replies: [HeldReply] = []
+        var unanswered: [Unanswered] = []
 
-        init(doors: [Door], apps: [DoorApp], knocks: [Knock]) {
-            self.doors = doors; self.apps = apps; self.knocks = knocks
+        init(doors: [Door], apps: [DoorApp], knocks: [Knock], replies: [HeldReply] = [], unanswered: [Unanswered] = []) {
+            self.doors = doors; self.apps = apps; self.knocks = knocks; self.replies = replies; self.unanswered = unanswered
         }
 
-        /// Each door, app and knock is read on its own: one this app can't read is left out, and never hides the others
-        /// (an `api` door on a build without it, say, must leave email and WhatsApp showing).
+        /// Each door, app, knock, reply and writer is read on its own: one this app can't read is left out, and never
+        /// hides the others (an `api` door on a build without it, say, must leave email and WhatsApp showing; a reply
+        /// without its words is none, since the app has no words of its own for it).
         init(from decoder: Decoder) throws {
-            enum K: String, CodingKey { case doors, apps, knocks }
+            enum K: String, CodingKey { case doors, apps, knocks, replies, unanswered }
             let c = try decoder.container(keyedBy: K.self)
             doors = ((try? c.decode([LenientItem<Door>].self, forKey: .doors)) ?? []).compactMap(\.value)
             apps = ((try? c.decode([LenientItem<DoorApp>].self, forKey: .apps)) ?? []).compactMap(\.value)
             knocks = ((try? c.decode([LenientItem<Knock>].self, forKey: .knocks)) ?? []).compactMap(\.value)
+            replies = ((try? c.decode([LenientItem<HeldReply>].self, forKey: .replies)) ?? []).compactMap(\.value)
+            unanswered = ((try? c.decode([LenientItem<Unanswered>].self, forKey: .unanswered)) ?? []).compactMap(\.value)
         }
     }
 

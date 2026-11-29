@@ -149,6 +149,18 @@ struct DoorsView: View {
                 Text(Words.Door.noDoorYet(taf: "\(taf.name)"))
                     .scaledFont(15).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
             }
+            // Before the knocks: replies the taf wrote that wait for the owner to send them, then writers it couldn't
+            // do anything for. Only someone who manages the taf answers either.
+            if manages, !doors.replies.isEmpty {
+                Panel(stroke: Theme.amber.opacity(0.45)) {
+                    ForEach(doors.replies) { HeldReplyCard(reply: $0, doors: doors) }
+                }
+            }
+            if manages, !doors.unanswered.isEmpty {
+                Panel(stroke: Theme.amber.opacity(0.45)) {
+                    ForEach(doors.unanswered) { UnansweredCard(writer: $0, taf: taf, doors: doors) }
+                }
+            }
             // Strangers' knocks wait on the owner; a paired sender's message, kept from its knock,
             // waits for Do it or Ignore, apart and calmly.
             let paired = doors.openKnocks.filter { !$0.isLine && $0.paired }

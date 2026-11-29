@@ -12,6 +12,9 @@ final class DoorsModel: ObservableObject {
     }
     /// The open knocks, each time they change: the chat places them at their times.
     var onKnocks: (@MainActor ([TafsCloud.Knock]) -> Void)?
+    /// Replies held for the owner to send, and writers the taf couldn't answer, oldest first.
+    @Published private(set) var replies: [TafsCloud.HeldReply] = []
+    @Published private(set) var unanswered: [TafsCloud.Unanswered] = []
     @Published private(set) var loaded = false
     @Published private(set) var busy = false
     @Published var error: String?
@@ -60,6 +63,8 @@ final class DoorsModel: ObservableObject {
                 doors = r.doors
                 apps = r.apps
                 knocks = r.knocks
+                replies = r.replies
+                unanswered = r.unanswered
                 loaded = true
                 error = nil
                 return
@@ -231,6 +236,90 @@ final class DoorsModel: ObservableObject {
             self.error = Words.Door.Knock.tooMany
         } catch {
             self.error = error.localizedDescription
+        }
+    }
+
+    // MARK: - Held replies and writers it couldn't help
+
+    /// Sends a held reply: exactly the text drawn. The phone's own hash of that text must be tafs cloud's before Face ID
+    /// is even asked; then the approval key signs `{action: "send", text_sha256}` behind tafs cloud's prompt. A reply that
+    /// changed since (409 `reply_changed`) is read again and says why nothing went. Closing Face ID sends nothing.
+    /// True when it went.
+    @discardableResult
+    func send(_ reply: TafsCloud.HeldReply) async -> Bool {
+        guard let sign else { return false }
+        guard TafsCloud.textSHA256(reply.text) == reply.textSHA256 else {
+            await load()
+            error = reply.words.changed
+            return false
+        }
+        busy = true
+        defer { busy = false }
+        let body = TafsCloud.sendReplyBody(textSHA256: reply.textSHA256)
+        let path = cloud.replyPath(tafID, run: reply.run)
+        do {
+            let signature = try await sign("POST", path, body, reply.words.prompt)
+            try await cloud.answerReply(tafID, run: reply.run, body: body, signature: signature)
+            replies.removeAll { $0.run == reply.run }
+            error = nil
+            return true
+        } catch let e as TafsCloud.CloudError where e.code == "reply_changed" {
+            await load()
+            error = e.words ?? reply.words.changed
+        } catch is CancellationError {
+            // Face ID closed: nothing went.
+        } catch {
+            self.error = Self.words(error)
+        }
+        return false
+    }
+
+    /// Don't send: nothing goes, so nothing is signed.
+    func discard(_ reply: TafsCloud.HeldReply) async {
+        await answerUnsigned(run: reply.run)
+    }
+
+    /// Answer them yourself: the text exactly as typed (nothing trimmed or changed), with the phone's own hash of it,
+    /// signed behind tafs cloud's prompt. A blank answer sends nothing; a refusal keeps the writer and says why.
+    /// True when it went.
+    @discardableResult
+    func answer(_ writer: TafsCloud.Unanswered, text: String) async -> Bool {
+        guard let sign, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+        busy = true
+        defer { busy = false }
+        let body = TafsCloud.answerBody(text: text)
+        let path = cloud.replyPath(tafID, run: writer.run)
+        do {
+            let signature = try await sign("POST", path, body, writer.words.prompt)
+            try await cloud.answerReply(tafID, run: writer.run, body: body, signature: signature)
+            unanswered.removeAll { $0.run == writer.run }
+            error = nil
+            return true
+        } catch let e as TafsCloud.CloudError where e.code == "reply_changed" {
+            error = e.words ?? writer.words.changed
+        } catch is CancellationError {
+            // Face ID closed: nothing went.
+        } catch {
+            self.error = Self.words(error)
+        }
+        return false
+    }
+
+    /// Ignore: nothing goes, so nothing is signed.
+    func ignore(_ writer: TafsCloud.Unanswered) async {
+        await answerUnsigned(run: writer.run)
+    }
+
+    private func answerUnsigned(run: String) async {
+        busy = true
+        defer { busy = false }
+        do {
+            try await cloud.answerReply(tafID, run: run, body: TafsCloud.discardReplyBody, signature: nil)
+            replies.removeAll { $0.run == run }
+            unanswered.removeAll { $0.run == run }
+            error = nil
+        } catch {
+            self.error = Self.words(error)
         }
     }
 
