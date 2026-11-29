@@ -5459,8 +5459,8 @@ final class AppModel: ObservableObject {
         defer { kiff.setupSigner = nil }
 
         var draft: KIFFClient.AgentDraft?
-        // The approval key's signature over the POST that makes it live, for a version with no Card that isn't a tap.
-        var liveSignature: String?
+        // The POST that makes it live as the approval key signed it, for a version with no Card that isn't a tap.
+        var signedLive: TafsCloud.SignedLive?
         changedVersionCards[tafID] = nil
         // Begun before any Card changes, with the draft tafs cloud prepared: from here
         // nothing of the taf runs. Again for a switch under way is the same switch.
@@ -5542,8 +5542,9 @@ final class AppModel: ObservableObject {
             // Touch ID, and tafs cloud asks KIFF whether this phone signed it, as for a removal.
             do {
                 let request = try cloud.liveRequest(c.id, version: version.n, check: moved)
-                liveSignature = try await signDoorRequest(method: "POST", path: request.path, body: request.body,
+                let signature = try await signDoorRequest(method: "POST", path: request.path, body: request.body,
                                                           reason: Words.Version.Prompt.use(n: "\(version.n)", taf: "\(taf.name)"))
+                signedLive = TafsCloud.SignedLive(path: request.path, body: request.body, signature: signature)
             } catch {
                 // Backed out: the switch it began is dropped, and the taf runs again as it was.
                 guard gen == accountGeneration else { return false }
@@ -5555,7 +5556,7 @@ final class AppModel: ObservableObject {
         let live: TafsCloud.LiveAnswer
         do {
             // The read its check moves to, as this switch named it and the Card sheet showed it: carried back, or none.
-            live = try await cloud.makeLive(c.id, version: version.n, check: moved, signature: liveSignature)
+            live = try await cloud.makeLive(c.id, version: version.n, check: moved, signed: signedLive)
         } catch {
             guard gen == accountGeneration else { return false }
             versionErrors[tafID] = sw.draft == nil

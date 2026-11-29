@@ -76,16 +76,22 @@ extension TafsCloud {
     /// For a live version, the same read sent again runs only the move (Move the check).
     ///
     ///
-    /// `signature`, for a version with no Card draft that a plain tap doesn't install: the `KIFF-Device-Signature` value
-    /// the approval key made over exactly `liveRequest(id, version: n, check: check)` (`kiff.request.v1` over the method,
-    /// the path and those body bytes), as a removal is. tafs cloud asks KIFF whether this phone signed it (docs/api.md,
-    /// `…/live`). The body sent is those same bytes.
-    func makeLive(_ id: String, version n: Int, check: CheckMoved?, signature: String? = nil) async throws -> LiveAnswer {
-        guard let signature else { return try await makeLive(id, version: n, read: check.map { CheckBody($0) }) }
-        let request = try liveRequest(id, version: n, check: check)
-        let data = try await sendData("POST", request.path, body: request.body.isEmpty ? nil : KIFFClient.RawJSON(data: request.body),
-                                      headers: ["KIFF-Device-Signature": signature])
+    /// `signed`, for a version with no Card draft that a plain tap doesn't install: the request `liveRequest` made and the
+    /// `KIFF-Device-Signature` value the approval key made over it (`kiff.request.v1` over the method, the path and those
+    /// body bytes), as a removal is. tafs cloud asks KIFF whether this phone signed it (docs/api.md, `…/live`). The bytes
+    /// sent are the ones signed, never encoded again: JSONEncoder doesn't promise the same key order twice.
+    func makeLive(_ id: String, version n: Int, check: CheckMoved?, signed: SignedLive? = nil) async throws -> LiveAnswer {
+        guard let signed else { return try await makeLive(id, version: n, read: check.map { CheckBody($0) }) }
+        let data = try await sendData("POST", signed.path, body: signed.body.isEmpty ? nil : KIFFClient.RawJSON(data: signed.body),
+                                      headers: ["KIFF-Device-Signature": signed.signature])
         return try Self.liveAnswer(data)
+    }
+
+    /// The POST that makes a version live as the approval key signed it: its path, its body's bytes and the signature.
+    struct SignedLive: Equatable {
+        let path: String
+        let body: Data
+        let signature: String
     }
 
     /// The POST that makes version n live, as it goes out: its path, and its body's bytes (empty with no check to carry

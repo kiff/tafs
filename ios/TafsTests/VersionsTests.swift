@@ -560,15 +560,34 @@ final class VersionsTests: XCTestCase {
         XCTAssertEqual(AppModel.tapLine(TafsCloud.VersionChange(kind: "words", confirm: "tap")), Words.Version.tapWords)
     }
 
-    /// The POST that makes a version live, as the approval key signs it: its path, and exactly the body that goes out.
-    func testTheLiveRequestIsWhatGoesOut() throws {
+    /// The POST that makes a version live, as the approval key signs it: its path, and a body that carries the check.
+    func testTheLiveRequestCarriesTheCheck() throws {
         let cloud = TafsCloud(token: "t")
         let none = try cloud.liveRequest("depl_1", version: 2, check: nil)
         XCTAssertEqual(none.path, "/v1/tafs/depl_1/versions/2/live")
         XCTAssertTrue(none.body.isEmpty)
         let moved = TafsCloud.CheckMoved(tool: "list_invoices", grant: "grt_1", words: "Moves to Qonto")
         let with = try cloud.liveRequest("depl_1", version: 2, check: moved)
-        XCTAssertEqual(with.body, try JSONEncoder().encode(TafsCloud.CheckBody(moved)))
+        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: with.body) as? [String: [String: String]])
+        XCTAssertEqual(body, ["check": ["tool": "list_invoices", "grant": "grt_1"]])
+    }
+
+    /// A signed install sends exactly the bytes the approval key signed, never encoded again: here bytes in an order
+    /// JSONEncoder may not write, which must arrive as they are, with the signature.
+    func testASignedInstallSendsTheBytesItSigned() async throws {
+        let (model, _) = await kiffModel(signer: RecordingSigner())
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/live"] = (200, #"{"live":2}"#)
+        StubProtocol.sent = []
+        let bytes = Data(#"{"check":{"grant":"grt_1","tool":"list_invoices"}}"#.utf8)
+        let signed = TafsCloud.SignedLive(path: "/v1/tafs/depl_1/versions/2/live", body: bytes, signature: "t=1,v1=sig")
+        _ = try await model.cloud.makeLive("depl_1", version: 2, check: TafsCloud.CheckMoved(tool: "list_invoices", grant: "grt_1", words: "w"), signed: signed)
+        let sentLive = try XCTUnwrap(sent("POST", "/v1/tafs/depl_1/versions/2/live").first)
+        XCTAssertEqual(sentLive.value(forHTTPHeaderField: "KIFF-Device-Signature"), "t=1,v1=sig")
+        let stream = try XCTUnwrap(sentLive.httpBody.map { InputStream(data: $0) } ?? sentLive.httpBodyStream)
+        stream.open(); defer { stream.close() }
+        var got = Data(); var buf = [UInt8](repeating: 0, count: 1024)
+        while stream.hasBytesAvailable { let n = stream.read(&buf, maxLength: buf.count); if n <= 0 { break }; got.append(buf, count: n) }
+        XCTAssertEqual(got, bytes)
     }
 
     /// A version that brings a Card with nothing shown: nothing begins, nothing is signed.

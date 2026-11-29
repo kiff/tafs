@@ -1720,4 +1720,4 @@ Installing a version with no Card to confirm used to ask Face ID every time, for
   - Cancel drops the switch;
   - every other `change` signs the POST;
   - the lenient read;
-  - the signed request's path and body are what goes out.
+  - the signed request carries the check, and a signed install sends exactly the bytes it signed (JSONEncoder doesn't promise the same key order twice, so the body is never encoded again).
