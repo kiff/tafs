@@ -24,9 +24,12 @@ Three rules hold on every screen:
   rest. Each card has one thumbnail from `thumb_ref` (through `GET /v1/thumbs/{thumb_ref}`, loaded lazily), the shop's
   domain (`shop.domain`), and the price in its own currency, with "from" when `price_from` is true.
 - **Do:** show a "was" price only from `prior_30d_minor`, and a unit price only from `unit_price`. Without them, show neither.
+- **Do:** on the product's detail, name the legal `seller` and the shop's `returns_policy`. When the shop didn't state
+  them they're null (`rules.seller_unstated`): the seller row says "The shop didn't state who sells this" (`commerce.seller_unstated`), never blank
+  and never guessed, and the returns row isn't drawn.
 - **Never:** load a shop's image address (images are KIFF refs only), autoplay anything, or show video.
 
-Fixture: `results-cards.json`.
+Fixtures: `results-cards.json`, `product-detail.json` (`seller_unstated`).
 
 ## 2. Showing each shop searched
 
@@ -76,6 +79,8 @@ Fixture: `product-detail.json` (the ask-first link sheet).
 - **Once planque's signed read arrives:** show the total that was checked ("Total checked on …", never a shop's
   signature), the most the card can hold (`max_hold_minor`), and when it expires (`expires_at`, 15 minutes at most).
   Any change is a new `version`.
+- **The seller:** draw the cart's `seller`, or "The shop didn't state who sells this" (`commerce.seller_unstated`) when it's null. A null
+  `returns_policy` isn't drawn.
 - **Never:** mix shops or currencies in one cart, or show Approve on an estimate.
 
 Fixtures: `cart-estimate.json`, `cart-priced.json`.
@@ -94,9 +99,14 @@ Fixtures: `cart-estimate.json`, `cart-priced.json`.
     doesn't know). A new string key is drawn, never dropped;
   - when there's no `delivery` line: KIFF signs the delivery address with the case;
   - when the shop charges in another currency than the Card's: tafs cloud refuses it with `currency_not_card` before
-    any approval, and an app that gets one anyway shows no Approve.
+    any approval, and an app that gets one anyway shows no Approve;
+  - when `card_currency` is missing: it's a required field, so the app fails closed, as for another currency.
 
   Each app's test is that every key in `approval.json`'s fixtures appears on its screen.
+- **No stated seller** (`seller: null`): Approve is still allowed. The approval words then name no seller, only the
+  shop's domain, and the app draws "The shop didn't state who sells this" (`commerce.seller_unstated`) where the seller would go. The guard is
+  KIFF's merchant check at authorization (the `merchant` refusal), not page text. Fixture: `approval.json`
+  `seller_unstated`.
 - **Never:** count a typed "looks good" as approval, reuse an approval, or carry one over to a changed total. A
   changed total is a new case version, approved again.
 
@@ -132,7 +142,8 @@ Fixture: `refusals.json`, one per code.
 
 - **Do:** draw the `order`'s `words`, `timeline` and `bought_for` line ("sold by <shop>, bought for you by tafs") as
   sent. Say who charged (`charged_by`) and the statement name (`statement_name`). Route returns to the seller first
-  (`returns_to`) and disputes to the card's issuer (`disputes_to`).
+  (`returns_to`) and disputes to the card's issuer (`disputes_to`). When the order's `seller` is null, say
+  "The shop didn't state who sells this" (`commerce.seller_unstated`), never a guessed name.
 - **Keep the states apart,** as KIFF does: `state` (the case), `payment`, `order_state` (the shop's confirmation)
   and `reconciliation`. An authorization never means ordered, and the app never decides a case is finished.
 - **An order id never authorizes by itself:** the order is read with the person's session (`rules.order_readers`).
@@ -143,7 +154,8 @@ Fixture: `orders.json`.
 
 - **Do:** offer a photo search only if the person turned it on, with the first-use line that the photo is used once
   and not kept. Scale it down before sending. It's uploaded once to tafs cloud and deleted after the search.
-- **Do:** when the photo is unclear, search on the words alone or ask, as `photo_note` says.
+- **Do:** when the photo is unclear, search on the words alone or ask, as the fixture's `unclear` does. `photo_note`
+  is the "used once, not kept" line.
 - **Never:** keep the photo.
 
 Fixture: `photo-search.json`.
