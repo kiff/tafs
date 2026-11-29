@@ -5305,13 +5305,15 @@ final class AppModel: ObservableObject {
             checksNotMoved[tafID] = answer.notMoved.map { NotMovedCheck(n: pending.n, notMoved: $0) }
         } catch let error as TafsCloud.CloudError {
             guard gen == accountGeneration else { return false }
-            versionErrors[tafID] = error.words ?? Words.Version.notLive(n: "\(pending.n)", why: "\(error.message)")
             // check_changed or check_not_live (409): what it would read changed, or its version isn't live any more. The
-            // offer goes, and the versions are read again, so the page shows which version is live now.
+            // offer goes, and the versions are read again, so the page shows which version is live now. The words are said
+            // after that read, which clears what was said before.
             if error.status == 409 {
                 checksNotMoved[tafID] = nil
                 await loadVersions(tafID)
+                guard gen == accountGeneration else { return false }
             }
+            versionErrors[tafID] = error.words ?? Words.Version.notLive(n: "\(pending.n)", why: "\(error.message)")
             return false
         } catch {
             guard gen == accountGeneration else { return false }
