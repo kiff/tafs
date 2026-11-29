@@ -234,7 +234,7 @@ See [coach.md](coach.md#versions). Not for Coach itself (404).
 | `DELETE /v1/tafs/{id}/switching` | manages | Drop a switch whose Card isn't confirmed yet; one whose Card is confirmed ends by going live, and when going live would be refused before anything changes (its check, its places) it's dropped all the same: `{cancelled, card_kept: true, words}`, the live version kept under the Card the owner confirmed, `words` saying why in the reader's language |
 | `POST /v1/tafs/{id}/versions/{n}/live` | manages | Make version n live, once its Card revision is confirmed in KIFF (409 before). The check it will apply (its dial's, else the schedule's) is asked of kiff/agents' `check-tool` first: a read the taf no longer has is a 409 `no_tool` (or `not_a_read`) naming it, and nothing switches; a list that can't be read never stops it |
 | `POST /v1/tafs/{id}/versions/{n}/try` | manages | The KIFF draft to confirm as version n's trial Card; `check_moved: {tool, grant, words}` (the same shape as the switch's) names the read its check moves to when the old read's connection is gone and its Card names the same read on another, written now on a version with its own dial, only named on one without (the trial's Install carries it back): read-only, on its Card, a read by kiff/agents, the only one, and the same app, vendor tool and pins as the old read while the gateway still lists it; once the old connection is gone from the gateway, its app and pins can't be read, so the read must be the vendor tool the old name carries, with no pins |
-| `POST /v1/tafs/{id}/versions/{n}/switch`, `…/live`, `POST /v1/tafs/{id}/trial/install` | manages | The switch answers `check_moved: {tool, grant, words}` (a switch under way too, as Finish asks it again) when Install would move the version's check as Try does (same rule): `words` for the confirmation the owner signs, `grant` the connection it's on (a tool's name can come back on a new connection, so the move is bound to both). Going live moves it only when the install carries that same read back as `check: {tool, grant}`; none carried refuses as before (`no_tool`), another refuses as `check_changed`. A version with no dial of its own has the schedule's check moved once the switch went through, never before |
+| `POST /v1/tafs/{id}/versions/{n}/switch`, `…/live`, `POST /v1/tafs/{id}/trial/install` | manages | The switch answers `check_moved: {tool, grant, words}` (a switch under way too, as Finish asks it again) when Install would move the version's check as Try does (same rule): `words` for the confirmation the owner signs, `grant` the connection it's on (a tool's name can come back on a new connection, so the move is bound to both). Going live moves it only when the install carries that same read back as `check: {tool, grant}`; none carried refuses as before (`no_tool`), another refuses as `check_changed`. A version with no dial of its own has the schedule's check moved once the switch went through, never before. If that write fails, the version is live and `…/live` or `/trial/install` answers `check_not_moved: {words, retry: {label, check: {tool, grant}}}`: the app shows `words` with a `label` button that sends `check` back to `…/live` on the live version, which runs only the move (the same rule; `check_moved` when it moved, `check_not_moved` again when the write still fails, nothing when its check already reads, `check_changed` for another read) and switches nothing |
 | `POST /v1/tafs/{id}/versions/{n}/trial` | manages | `{input?}`: a trial run of version n, its writes decided by KIFF, nothing sent |
 | `GET /v1/tafs/{id}/trials/{run}` | manages | That trial so far: its run and what KIFF decided for each write |
 | `PUT /v1/tafs/{id}/trial` | manages | `{n, draft}`: open the trial, once KIFF has that draft trying |
@@ -486,6 +486,19 @@ makes no click and no write. Only the verdict is kept.
   - `unknown` shows no warning, holds no run and never counts in Needs you.
 - **The one action** is **Sign in again**: planque's live view for that grant and site (`site_sign_in`, as today). The
   owner types their password into the site itself. There's no automatic re-login.
+
+### What a plain Remove access stops
+
+- **The taf's setup** (`GET /v1/tafs/{id}/setup`) gives a connected connection row the taf uses `removal: {words}`: the line
+  the app's plain Remove access confirmation shows above its button, in the reader's language. It names what stops:
+  - **the live version** (or the taf, before any version), when a Card in force for the taf's agent names one of the
+    connection's tools (setup reads aside): "Version 2 of Rae, the installed one, uses it: Rae stops working until you
+    connect it again.";
+  - **a Card waiting for the owner**, when a Card draft for the taf's agent still waiting (KIFF's `GET /v1/me/agent-drafts`)
+    names one, read only for someone who manages the taf.
+- Both, in that order, when both hold. No `removal` on a row the taf doesn't use, nor on one offered as `unused` (its own
+  confirmation says so). A waiting-drafts read that fails says nothing about a waiting Card; the live version is still said.
+- It only words the confirmation: nothing is refused or removed by tafs cloud, and the app removes as before.
 
 ### A connection no version uses
 

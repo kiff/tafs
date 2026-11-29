@@ -1401,6 +1401,56 @@ describe("tafs cloud", () => {
     expect(await offered()).toEqual([]);
   });
 
+  // A plain Remove access, mid-run, once stopped a live version and a Card waiting for the owner with no word of either:
+  // each connected row the taf uses says, in its confirmation's line, what stops. Nothing is refused or removed here.
+  it("says in a connection's removal line what stops: the live version, a Card waiting for the owner", async () => {
+    const w = world();
+    w.agents.versions.set(`t_acme|${RAE}`, [
+      { n: 1, note: "Started", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: false },
+      { n: 2, note: "Drafts invoices", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: true },
+    ]);
+    w.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "List_Live " }] } as never,
+      { id: "card_gone", subject: "rae", active: false, grants: [{ action: "list_gone" }] } as never];
+    w.account.drafts = { drf_wait: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_wait" }, { action: "list_live" }] }] },
+      drf_max: { status: "draft", agent_id: "max", cards: [{ grants: [{ action: "list_idle" }] }] } };
+    const grant = (id: string, name: string, extra: object = {}) => ({ id, status: "connected", vendor: "Qonto", shares_sign_in: [],
+      request: { agent: "rae", tools: [{ tool: `t_${name}`, name }] }, ...extra });
+    const grants = [grant("g_live", "list_live"), grant("g_wait", "list_wait"), grant("g_gone", "list_gone"), grant("g_idle", "list_idle"),
+      grant("g_pending", "list_live", { status: "pending" }), { ...grant("g_max", "list_live"), request: { agent: "max", tools: [{ tool: "t", name: "list_live" }] } }];
+    const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (url.endsWith("/grants")) return new Response(JSON.stringify({ grants }), { status: 200 });
+      if (url.startsWith("https://planque.test/")) return new Response(JSON.stringify({ sites: [], entries: [] }), { status: 200 });
+      return depsOf(w).fetch!(url, init);
+    }) as Deps["fetch"] } as Deps;
+    type Row = { id: string; removal?: { words: string } };
+    const setup = async (token = "ana", lang?: string) => {
+      const r = await handle({ rawPath: `/v1/tafs/${RAE}/setup`, requestContext: { http: { method: "GET" } },
+        headers: { Authorization: `Bearer ${token}`, "planque-device-signature": "t=1,v1=s,d=dev", ...(lang ? { "accept-language": lang } : {}) } }, deps);
+      return new Map(((JSON.parse(r.body) as { connections?: Row[] }).connections ?? []).map((c) => [c.id, c.removal?.words]));
+    };
+    const rows = await setup();
+    // The live version's Card and the waiting Card both name list_live: both are said, the live version first.
+    expect(rows.get("g_live")).toBe("Version 2 of Rae, the installed one, uses it: Rae stops working until you connect it again. A Card for Rae waiting for your approval uses it: without it, that Card can't be approved.");
+    expect(rows.get("g_wait")).toBe("A Card for Rae waiting for your approval uses it: without it, that Card can't be approved.");
+    // An inactive Card, another agent's waiting draft, a pending connection and another agent's: no line.
+    for (const id of ["g_gone", "g_idle", "g_pending", "g_max"]) expect(rows.get(id), id).toBeUndefined();
+    // In the reader's language.
+    expect((await setup("ana", "fr")).get("g_wait")).toBe("Une Card pour Rae en attente de votre approbation l'utilise : sans elle, cette Card ne pourra pas être approuvée.");
+    // Someone who doesn't manage Cards: the live version is said, waiting drafts aren't read.
+    const viewer = await setup("viewer");
+    expect(viewer.get("g_live")).toBe("Version 2 of Rae, the installed one, uses it: Rae stops working until you connect it again.");
+    expect(viewer.get("g_wait")).toBeUndefined();
+    // KIFF can't list its waiting drafts: the live version is still said, nothing about a waiting Card.
+    w.account.waitingDraftsStatus = 503;
+    const down = await setup();
+    expect(down.get("g_live")).toBe("Version 2 of Rae, the installed one, uses it: Rae stops working until you connect it again.");
+    expect(down.get("g_wait")).toBeUndefined();
+    w.account.waitingDraftsStatus = undefined;
+    // A taf before any version: it says the taf stops, with no number.
+    w.agents.versions.set(`t_acme|${RAE}`, []);
+    expect((await setup()).get("g_live")).toMatch(/^Rae uses it: Rae stops working until you connect it again\. A Card/);
+  });
+
   // A re-point leaves its old connection unused once the new draft is the version's: offered then, and not before.
   it("offers a re-pointed version's old connection once no version uses it", async () => {
     const w = world();
@@ -5088,6 +5138,76 @@ describe("trying a version (kiff/tafs#173)", () => {
     const installed = await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana", body: { check: shown } });
     expect(installed).toMatchObject({ status: 200, body: { live: 2 } });
     expect((await w.agents.api.getSchedule("t_acme", RAE))!.check).toEqual({ ...old, tool: "list_client_invoices_bbb2" });
+  });
+
+  // A schedule write that fails after a good switch left the version live on the removed read, with only a log line.
+  // The answer says so, with the read to send back; Move the check runs only the move, on the live version. A switch that
+  // fails moves nothing at all.
+  it("says a live version's check didn't move when the schedule write fails after its switch, and Move the check moves only it", async () => {
+    const old = { tool: "list_client_invoices_aaa1", arguments: {}, items: "client_invoices", cursor: "id" };
+    const shown = { tool: "list_client_invoices_bbb2", grant: "grt_ccc3" };
+    const setUp = async () => {
+      const w = trying();
+      w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_bbb2" }] }] } };
+      w.account.mandates = [{ id: "card_v2", subject: "rae", active: true, grants: [{ action: "list_client_invoices_bbb2" }] } as never];
+      w.account.connections = [{ name: "list_client_invoices_bbb2", app: "qonto", vendor_tool: "list_client_invoices", read_only: true, title: "List client invoices",
+        audience: "https://planque.example/mcp/t_acme/grt_ccc3" }] as never;
+      w.agents.missingTools.set(`t_acme|${RAE}`, new Set(["list_client_invoices_aaa1"]));
+      await w.agents.api.updateSchedule("t_acme", { ...(await w.agents.api.getSchedule("t_acme", RAE))!, check: old } as never);
+      await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" });
+      w.account.drafts!.drf_v2 = { status: "trying", agent_id: "rae", cards: (w.account.drafts!.drf_v2 as { cards: unknown[] }).cards } as never;
+      w.account.trials = { drf_v2: { status: "trying", calls: 1, held: 0, refused: 0 } };
+      await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2, draft: "drf_v2" } });
+      w.account.drafts!.drf_v2 = { status: "confirmed", agent_id: "rae" };
+      w.account.trials.drf_v2 = { status: "ended", ended_by: "install", calls: 1, held: 0, refused: 0 };
+      return w;
+    };
+    const checkOf = async (w: ReturnType<typeof world>) => (await w.agents.api.getSchedule("t_acme", RAE))!.check!.tool;
+    const w = await setUp();
+    const write = w.agents.api.updateSchedule.bind(w.agents.api);
+    let down = true;
+    w.agents.api.updateSchedule = (async (...a: Parameters<typeof write>) => { if (down) throw new Error("down"); return write(...a); }) as typeof write;
+    const notMoved = { words: wordsIn("en").check_not_moved(2), retry: { label: wordsIn("en").check_not_moved_retry, check: shown } };
+    // Live, but the schedule couldn't be written: said, with the read to send back.
+    const installed = await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana", body: { check: shown } });
+    expect(installed).toMatchObject({ status: 200, body: { live: 2, check_not_moved: notMoved } });
+    expect(installed.body).not.toHaveProperty("check_moved");
+    expect(await checkOf(w)).toBe("list_client_invoices_aaa1");
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" })).body.versions.find((v: { n: number }) => v.n === 2).live).toBe(true);
+    const switches = () => w.agents.calls.filter((c) => c.startsWith("switchVersion")).length;
+    const switched = switches();
+    // Move the check while the write still fails: said again, nothing switched again.
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana", body: { check: shown } })).body).toEqual({ live: 2, check_not_moved: notMoved });
+    down = false;
+    // Another read than the one sent: refused as changed, nothing moved.
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana", body: { check: { tool: "list_client_invoices_zz99", grant: "grt_ccc3" } } })).body)
+      .toMatchObject({ code: "check_changed" });
+    expect(await checkOf(w)).toBe("list_client_invoices_aaa1");
+    // Move the check: moved, the version not switched again.
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana", body: { check: shown } })).body)
+      .toEqual({ live: 2, check_moved: { ...shown, words: "Check: List client invoices" } });
+    expect((await w.agents.api.getSchedule("t_acme", RAE))!.check).toEqual({ ...old, tool: "list_client_invoices_bbb2" });
+    // Its check reads now: nothing to move, nothing said.
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana", body: { check: shown } })).body).toEqual({ live: 2 });
+    expect(switches()).toBe(switched);
+    // Someone who doesn't manage the taf can't move it.
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "viewer", body: { check: shown } })).status).toBe(403);
+    // A live version on its own dial whose check reads the removed read: Move the check moves it on the dial, and the dial
+    // is applied again, so the schedule reads it too.
+    const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, knobs: { "2": { wakes: [{ kind: "schedule", form: "weekdays", at: "08:00" }], busy: "skip", results: [], check: old } } });
+    await write("t_acme", { ...(await w.agents.api.getSchedule("t_acme", RAE))!, check: old } as never);
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana", body: { check: shown } })).body)
+      .toEqual({ live: 2, check_moved: { ...shown, words: "Check: List client invoices" } });
+    expect(w.tafs.held.get(`t_acme#${RAE}`)!.knobs!["2"]!.check).toEqual({ ...old, tool: "list_client_invoices_bbb2" });
+    expect(await checkOf(w)).toBe("list_client_invoices_bbb2");
+    expect(switches()).toBe(switched);
+    // A switch that fails: not live, and the schedule still reads the old read (nothing written before the switch).
+    const f = await setUp();
+    f.agents.api.switchVersion = (async () => { throw new AgentsError(503, "down"); }) as typeof f.agents.api.switchVersion;
+    expect((await call(f, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana", body: { check: shown } })).status).toBeGreaterThanOrEqual(500);
+    expect(await checkOf(f)).toBe("list_client_invoices_aaa1");
+    expect((await f.agents.api.versions("t_acme", RAE)).versions.find((v) => v.n === 2)?.live).toBe(false);
   });
 
   it("gives the draft to try, opens the trial once KIFF has it trying, and chats with that version", async () => {

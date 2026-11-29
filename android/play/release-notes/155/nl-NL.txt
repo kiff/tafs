@@ -1,0 +1,3 @@
+• Rondt het installeren van een versie van een taf niet af, dan staat de reden nu direct onder Afronden, en Annuleren vertelt je wat er blijft.
+• Moet de controle van een versie via een nieuwe koppeling lezen, dan zegt Versies dat voordat je hem installeert.
+• Een koppeling die je hebt verwijderd staat niet meer als Gekoppeld, en een vastgehouden aanroep in Wacht op jou toont de reden regel voor regel.

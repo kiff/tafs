@@ -156,6 +156,8 @@ export interface SetupView {
     way?: Way; way_words?: { title: string; line: string }; chrome_name?: string;
     /** Its sites; on a connected hosted-browser connection, each with its saved sign-in's health (sign-in-health.ts). */
     sites?: Array<{ site: string; health?: import("./sign-in-health.js").Health }>;
+    /** In use (removalStops): the line the plain Remove access confirmation shows, saying what stops. */
+    removal?: { words: string };
     workflow_steps: Array<{ number: number; label: string; words: string; running: boolean }>;
     steps: number[]; running: boolean; stats: { calls: number; done: number; held: number; words: string; complete: boolean; activity_query: string } }>;
   workflow: { title: string; summary: string; steps: Array<{ number: number; label: string; words: string; app?: string; grant?: string; running: boolean }>; running_step?: number };
@@ -222,6 +224,24 @@ export function setupView(input: { agent: string; grants: GrantView[]; knob: Kno
     steps, ...(running ? { running_step: running } : {}) },
     memory: { count: input.notes.length, title: w.setup_notes(input.notes.length, plural(lang, input.notes.length)), ...(input.notes[0] ? { latest: input.notes[0].content } : {}) },
     versions: { title: w.setup_versions_title, summary: live !== undefined ? w.setup_versions_live(live, earlier) : w.setup_versions_original, ...(live !== undefined ? { live } : {}), earlier } };
+}
+
+/**
+ * What the plain Remove access stops, by connection: a connected one of the taf's whose tools (setup reads aside) its Cards
+ * in force name (`inForce`: what the live version, or the taf before any version, runs under), and one a Card draft still
+ * waiting for the owner names (`waiting`, undefined when it couldn't be read: no line for it then). A connection whose
+ * tools aren't known has none. It only words the confirmation; nothing is removed or refused here.
+ */
+export function removalStops(grants: ReadonlyArray<GrantView>, agent: string, inForce: ReadonlySet<string>, waiting: ReadonlySet<string> | undefined): Map<string, { live: boolean; waiting: boolean }> {
+  const out = new Map<string, { live: boolean; waiting: boolean }>();
+  for (const g of grants) {
+    if (g.request.agent !== agent || g.status !== "connected") continue;
+    const names = (g.request.tools ?? []).filter((t) => !t.setup_reads && t.name?.trim()).map((t) => t.name!.trim().toLowerCase());
+    const live = names.some((n) => inForce.has(n));
+    const wait = waiting !== undefined && names.some((n) => waiting.has(n));
+    if (live || wait) out.set(g.id, { live, waiting: wait });
+  }
+  return out;
 }
 
 /**

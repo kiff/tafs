@@ -66,7 +66,7 @@ import { type AccountEvent, type EventLog, logEvent } from "./events.js";
 import { fileReport, reportInput, reportKey, type ReportsDeps } from "./reports.js";
 import { activityPage, ActivityError, representationTag, nextForCalled, type NextStep } from "./activity.js";
 import { caseView, receiptsExport, recordPage, type RecordTaf, REMOVED_KEPT_MS, removedRecordTafs, removedTafsKey, type RemovedTaf } from "./record.js";
-import { appCalls, appDisplayName, type GrantView, runningTool, setupGrants, setupView, siteSignIn, unusedGrants } from "./taf-setup.js";
+import { appCalls, appDisplayName, type GrantView, removalStops, runningTool, setupGrants, setupView, siteSignIn, unusedGrants } from "./taf-setup.js";
 import { syncScheduleZone } from "./time-zone.js";
 import { tafPurpose } from "./taf-purpose.js";
 import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
@@ -5557,6 +5557,9 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // The draft the switch waits for: prepared by switch, or the version's own.
     const sw = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).switching;
     const pending = sw && sw.n === n;
+    // Live already, with the read its check move failed on sent back (Move the check): only the move runs again.
+    const shown = shownCheckOf(parseBody(event).check);
+    if (version.live && !pending && shown) return { live: n, ...(await retryCheckMove(event, me, taf, n, shown, deps)) };
     const draft = pending ? sw.draft : versionDraft(taf, version);
     if (draft) {
       const d = await draftInfo(bearer(event), draft, deps.fetch, deps.kiffBase, (deps.now ?? (() => new Date()))());
@@ -5572,8 +5575,8 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
       throw new HTTPError(409, "begin the switch: this version's Cards need restoring first");
     }
     // The read its check moves to, as the owner was shown it (the switch's check_moved: its tool and grant): carried back, or none.
-    await goLive(event, me, taf, n, deps, shownCheckOf(parseBody(event).check));
-    return { live: n };
+    const went = await goLive(event, me, taf, n, deps, shown);
+    return { live: n, ...(went.notMoved ? checkNotMovedOf(event, n, went.notMoved) : {}) };
   }
   throw new HTTPError(404, "not found");
 }
@@ -5691,12 +5694,13 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
     if (!(await draftConfirmed(token, open.draft, deps.fetch, deps.kiffBase))) throw new HTTPError(409, "confirm this version's Card first");
     // A retry after the version went live but the trial didn't end only ends the trial.
     const live = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions.find((v) => v.live)?.n;
-    if (live !== open.n) await goLive(event, me, taf, open.n, deps, shownCheckOf(parseBody(event).check));
+    let went: { notMoved?: { tool: string; grant: string } } = {};
+    if (live !== open.n) went = await goLive(event, me, taf, open.n, deps, shownCheckOf(parseBody(event).check));
     // Live already, but its dial not written (applyKnob failed after the switch): write it now.
     else if (taf.knobs?.[String(open.n)] && taf.knobApplied !== open.n) await applyKnob(me, taf, open.n, deps);
     const counts = (await trialOf(token, open.draft, deps.fetch, deps.kiffBase)) ?? { calls: 0, held: 0, refused: 0 };
     const ended = await agentsCall(() => deps.agents.endTrial(me.tenantID, taf.id, "installed", counts));
-    return { live: open.n, ended };
+    return { live: open.n, ended, ...(went.notMoved ? checkNotMovedOf(event, open.n, went.notMoved) : {}) };
   }
   if (sub === "" && method === "DELETE") {
     const open = await openTrialOf(me, taf, deps);
@@ -6056,7 +6060,7 @@ async function refusedBeforeLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n
 }
 
 /** Makes version n live, recording the Cards it runs under, and keeps the record in step. */
-async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps, shownCheck?: { tool: string; grant: string }): Promise<void> {
+async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps, shownCheck?: { tool: string; grant: string }): Promise<{ notMoved?: { tool: string; grant: string } }> {
   // The version's places, drafted by Coach with no session to check them under: checked now, under the owner's.
   const dial = taf.knobs?.[String(n)];
   await refuseMoneyPlaces(dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults ?? [], event, taf, deps);
@@ -6080,13 +6084,45 @@ async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, d
   if (!checked) await refuseCheckWithoutTool(me, taf, n, deps, langOf(event));
   const cards = await liveCards(event, taf, deps);
   await agentsCall(() => deps.agents.switchVersion(me.tenantID, taf.id, n, cards));
+  // The version is live; a schedule write that fails now leaves its check on the removed read. Said to the owner in the
+  // answer (check_not_moved), with the read to retry, never only logged.
+  let notMoved: { tool: string; grant: string } | undefined;
   if (afterSwitch && !(await writeCheckMove(me, taf, n, afterSwitch, deps))) {
     console.log(JSON.stringify({ event: "check_not_moved", taf: taf.id, version: n, why: "schedule_write_failed", on_dial: false }));
+    notMoved = { tool: afterSwitch.moved.tool, grant: afterSwitch.grant };
   }
   await applyKnob(me, taf, n, deps);
   await keepNotes(me, taf, n, deps);
   await tellChange(me.tenantID, "taf", taf.id, deps);
   await tellCoachLive(me, taf, n, deps);
+  return notMoved ? { notMoved } : {};
+}
+
+/**
+ * A live version whose check move failed after its switch (goLive's notMoved): the owner's Move the check sends the
+ * same read back (`check: {tool, grant}`) to its `…/live`, and only the move runs again, with the same conditions as at
+ * install (planCheckMove). Nothing to move (its check reads now): nothing done. Another read than the one sent: 409.
+ */
+async function retryCheckMove(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, shown: { tool: string; grant: string }, deps: Deps): Promise<Record<string, unknown>> {
+  const plan = await planCheckMove(event, me, taf, n, await agentActionsInForce(event, taf, deps), deps);
+  if (!plan) return {};
+  if (plan.moved.tool !== shown.tool || plan.grant !== shown.grant) {
+    throw new HTTPError(409, `the read version ${n}'s check would move to changed since it was shown: read the version again`,
+      { code: "check_changed", words: wordsIn(langOf(event)).install_check_changed(n) });
+  }
+  if (!(await writeCheckMove(me, taf, n, plan, deps))) {
+    console.log(JSON.stringify({ event: "check_not_moved", taf: taf.id, version: n, why: "retry_write_failed", on_dial: plan.onDial }));
+    return checkNotMovedOf(event, n, { tool: plan.moved.tool, grant: plan.grant });
+  }
+  // A live version's own dial is what its schedule runs on: applied again once its check moved there.
+  if (plan.onDial) await applyKnob(me, taf, n, deps);
+  return checkMovedOf(plan);
+}
+
+/** A live version whose check didn't move, as the apps read it: the words, and the read Move the check sends back. */
+function checkNotMovedOf(event: HTTPEvent, n: number, read: { tool: string; grant: string }): { check_not_moved: { words: string; retry: { label: string; check: { tool: string; grant: string } } } } {
+  const w = wordsIn(langOf(event));
+  return { check_not_moved: { words: w.check_not_moved(n), retry: { label: w.check_not_moved_retry, check: read } } };
 }
 
 
@@ -6180,7 +6216,28 @@ async function setupPage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
     ? withHealth.map((c) => (unused.has(c.id) ? { ...c, unused: { words: w.setup_connection_unused(taf.name), remove: w.sheet_disconnect,
       confirm: { title: w.setup_connection_unused_confirm_title(c.name), body: w.setup_connection_unused_confirm_body(taf.name) } } } : c))
     : withHealth;
-  return { ...setup, connections,
+  // What the plain Remove access stops, said in its confirmation (a removal mid-run once stopped a live version and a
+  // waiting Card with no word): the live version, when its Cards in force name the connection's tools, and a Card draft
+  // still waiting for the owner that names them. Waiting drafts are read only for someone who manages the taf; a read
+  // that fails says nothing of them. Nothing is refused here.
+  const mine = grants.grants.filter((g) => g.request.agent === taf.kiffAgent && g.status === "connected");
+  const inForce = new Set(cards.mandates.filter((m) => m.subject === taf.kiffAgent && m.active)
+    .flatMap((m) => (m.grants ?? []).map((g) => g.action.trim().toLowerCase())));
+  const waitingNames = mine.length && manages && me.capabilities.includes("cards.manage")
+    ? await waitingDrafts(token, deps.fetch, deps.kiffBase).then((ds) => new Set(ds.filter((d) => d.agent === taf.kiffAgent).flatMap((d) => d.cards.flatMap((card) => {
+      const gs = (card as { grants?: unknown }).grants;
+      return Array.isArray(gs) ? gs.flatMap((g) => { const a = (g as { action?: unknown }).action; return typeof a === "string" ? [a.trim().toLowerCase()] : []; }) : [];
+    }))), () => undefined)
+    : undefined;
+  const stops = removalStops(mine, taf.kiffAgent, inForce, waitingNames);
+  const liveN = versions.versions.find((v) => v.live)?.n;
+  const rows = stops.size ? connections.map((c) => {
+    const s = stops.get(c.id);
+    if (!s || unused.has(c.id)) return c;
+    const words = [s.live ? w.setup_connection_removal_live(taf.name, liveN) : "", s.waiting ? w.setup_connection_removal_waiting(taf.name) : ""].filter(Boolean).join(" ");
+    return { ...c, removal: { words } };
+  }) : connections;
+  return { ...setup, connections: rows,
     ...(again && againAccount && againTafs.length
       ? { connected_again: { grant: again.id, words: w.connected_again_as(appDisplayName(again, langOf(event)), againAccount, shownTafs, againTafs.length - shownTafs.length) } } : {}),
     ...(out ? { connect_again: { grant: out.id, app: out.name, title: w.connect_again_title,
