@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "Phê duyệt trên điện thoại",
+  "commerce.photo_choose": "Chọn ảnh…",
+  "commerce.photo_paste": "Dán ảnh",
+  "commerce.photo_take": "Chụp ảnh",
+  "commerce.price_from": "từ {price}",
+  "commerce.price_was": "trước đây {price}",
+  "commerce.seller_unstated": "Cửa hàng không nêu ai bán sản phẩm này",
+  "commerce.show_more": "Hiện thêm {count}",
+  "commerce.still_checking": "Vẫn đang kiểm tra {shops}…",
+  "commerce.unit.item": "cái",
+  "commerce.unit_price": "{price} cho {quantity} {unit}"
+}

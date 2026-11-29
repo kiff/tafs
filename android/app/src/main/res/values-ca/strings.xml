@@ -881,6 +881,17 @@
     <string name="coach_waiting_for_vendor">Si s\'ha obert la pàgina d\'inici de sessió del proveïdor, acaba-la allà i torna.</string>
     <string name="coach_what_conversation_about">De què va aquesta conversa</string>
     <string name="coach_will_work_like">" funcionarà així"</string>
+    <string name="commerce_approve_on_your_phone">Aprova-ho al telèfon</string>
+    <string name="commerce_photo_choose">Tria una foto…</string>
+    <string name="commerce_photo_paste">Enganxa una foto</string>
+    <string name="commerce_photo_take">Fes una foto</string>
+    <string name="commerce_price_from">des de %1$s</string>
+    <string name="commerce_price_was">abans %1$s</string>
+    <string name="commerce_seller_unstated">La botiga no ha indicat qui ho ven</string>
+    <string name="commerce_show_more">Mostra\'n %1$s més</string>
+    <string name="commerce_still_checking">Encara s\'està comprovant %1$s…</string>
+    <string name="commerce_unit_item">unitat</string>
+    <string name="commerce_unit_price">%1$s per %2$s %3$s</string>
     <string name="common_and_join">%1$s i %2$s</string>
     <string name="common_back">Enrere</string>
     <string name="common_cancel">Cancel·la</string>

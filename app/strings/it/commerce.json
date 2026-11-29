@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "Approva sul telefono",
+  "commerce.photo_choose": "Scegli una foto…",
+  "commerce.photo_paste": "Incolla una foto",
+  "commerce.photo_take": "Scatta una foto",
+  "commerce.price_from": "da {price}",
+  "commerce.price_was": "prima {price}",
+  "commerce.seller_unstated": "Il negozio non ha indicato chi lo vende",
+  "commerce.show_more": "Mostra altri {count}",
+  "commerce.still_checking": "Sto ancora controllando {shops}…",
+  "commerce.unit.item": "pezzo",
+  "commerce.unit_price": "{price} per {quantity} {unit}"
+}

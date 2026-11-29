@@ -947,6 +947,17 @@
     <string name="coach_waiting_for_vendor">Jeśli otworzyła się strona logowania dostawcy, dokończ tam i wróć.</string>
     <string name="coach_what_conversation_about">O czym jest ta rozmowa</string>
     <string name="coach_will_work_like">" będzie działać tak"</string>
+    <string name="commerce_approve_on_your_phone">Zatwierdź na telefonie</string>
+    <string name="commerce_photo_choose">Wybierz zdjęcie…</string>
+    <string name="commerce_photo_paste">Wklej zdjęcie</string>
+    <string name="commerce_photo_take">Zrób zdjęcie</string>
+    <string name="commerce_price_from">od %1$s</string>
+    <string name="commerce_price_was">wcześniej %1$s</string>
+    <string name="commerce_seller_unstated">Sklep nie podał, kto to sprzedaje</string>
+    <string name="commerce_show_more">Pokaż więcej: %1$s</string>
+    <string name="commerce_still_checking">Wciąż sprawdzam: %1$s…</string>
+    <string name="commerce_unit_item">szt.</string>
+    <string name="commerce_unit_price">%1$s za %2$s %3$s</string>
     <string name="common_and_join">%1$s i %2$s</string>
     <string name="common_back">Wstecz</string>
     <string name="common_cancel">Anuluj</string>

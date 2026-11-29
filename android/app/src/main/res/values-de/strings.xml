@@ -881,6 +881,17 @@
     <string name="coach_waiting_for_vendor">Wenn sich die Anmeldeseite des Anbieters geöffnet hat, schließ die Anmeldung dort ab und komm zurück.</string>
     <string name="coach_what_conversation_about">Worum es in diesem Gespräch geht</string>
     <string name="coach_will_work_like">" wird so arbeiten"</string>
+    <string name="commerce_approve_on_your_phone">Auf deinem Handy genehmigen</string>
+    <string name="commerce_photo_choose">Foto auswählen …</string>
+    <string name="commerce_photo_paste">Foto einfügen</string>
+    <string name="commerce_photo_take">Foto aufnehmen</string>
+    <string name="commerce_price_from">ab %1$s</string>
+    <string name="commerce_price_was">vorher %1$s</string>
+    <string name="commerce_seller_unstated">Der Shop hat nicht angegeben, wer das verkauft</string>
+    <string name="commerce_show_more">%1$s weitere anzeigen</string>
+    <string name="commerce_still_checking">Prüfe noch %1$s …</string>
+    <string name="commerce_unit_item">Stück</string>
+    <string name="commerce_unit_price">%1$s pro %2$s %3$s</string>
     <string name="common_and_join">%1$s und %2$s</string>
     <string name="common_back">Zurück</string>
     <string name="common_cancel">Abbrechen</string>

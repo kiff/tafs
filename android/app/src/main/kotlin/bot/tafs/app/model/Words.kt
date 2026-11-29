@@ -915,6 +915,21 @@ object Words {
     val whatConversationAbout: String get() = Res.s(R.string.coach_what_conversation_about)
     val willWorkLike: String get() = Res.s(R.string.coach_will_work_like)
   }
+  object Commerce {
+    val approveOnYourPhone: String get() = Res.s(R.string.commerce_approve_on_your_phone)
+    val photoChoose: String get() = Res.s(R.string.commerce_photo_choose)
+    val photoPaste: String get() = Res.s(R.string.commerce_photo_paste)
+    val photoTake: String get() = Res.s(R.string.commerce_photo_take)
+    fun priceFrom(price: String): String = Res.s(R.string.commerce_price_from, price)
+    fun priceWas(price: String): String = Res.s(R.string.commerce_price_was, price)
+    val sellerUnstated: String get() = Res.s(R.string.commerce_seller_unstated)
+    fun showMore(count: String): String = Res.s(R.string.commerce_show_more, count)
+    fun stillChecking(shops: String): String = Res.s(R.string.commerce_still_checking, shops)
+    object Unit {
+      val item: String get() = Res.s(R.string.commerce_unit_item)
+    }
+    fun unitPrice(price: String, quantity: String, unit: String): String = Res.s(R.string.commerce_unit_price, price, quantity, unit)
+  }
   object Common {
     fun andJoin(first: String, second: String): String = Res.s(R.string.common_and_join, first, second)
     val back: String get() = Res.s(R.string.common_back)

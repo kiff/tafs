@@ -881,6 +881,17 @@
     <string name="coach_waiting_for_vendor">If the vendor\'s sign-in page opened, finish it there and come back.</string>
     <string name="coach_what_conversation_about">What this conversation is about</string>
     <string name="coach_will_work_like">" will work like this"</string>
+    <string name="commerce_approve_on_your_phone">Approve on your phone</string>
+    <string name="commerce_photo_choose">Choose a photo…</string>
+    <string name="commerce_photo_paste">Paste a photo</string>
+    <string name="commerce_photo_take">Take a photo</string>
+    <string name="commerce_price_from">from %1$s</string>
+    <string name="commerce_price_was">was %1$s</string>
+    <string name="commerce_seller_unstated">The shop didn\'t state who sells this</string>
+    <string name="commerce_show_more">Show %1$s more</string>
+    <string name="commerce_still_checking">Still checking %1$s…</string>
+    <string name="commerce_unit_item">item</string>
+    <string name="commerce_unit_price">%1$s per %2$s %3$s</string>
     <string name="common_and_join">%1$s and %2$s</string>
     <string name="common_back">Back</string>
     <string name="common_cancel">Cancel</string>

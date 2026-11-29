@@ -848,6 +848,17 @@
     <string name="coach_waiting_for_vendor">ຖ້າໜ້າເຂົ້າສູ່ລະບົບຂອງຜູ້ໃຫ້ບໍລິການເປີດຂຶ້ນ ໃຫ້ສຳເລັດຢູ່ບ່ອນນັ້ນ ແລ້ວກັບມາ.</string>
     <string name="coach_what_conversation_about">ການສົນທະນານີ້ກ່ຽວກັບຫຍັງ</string>
     <string name="coach_will_work_like">" ຈະເຮັດວຽກແບບນີ້"</string>
+    <string name="commerce_approve_on_your_phone">ອະນຸມັດໃນໂທລະສັບຂອງທ່ານ</string>
+    <string name="commerce_photo_choose">ເລືອກຮູບ…</string>
+    <string name="commerce_photo_paste">ວາງຮູບ</string>
+    <string name="commerce_photo_take">ຖ່າຍຮູບ</string>
+    <string name="commerce_price_from">ເລີ່ມຕົ້ນ %1$s</string>
+    <string name="commerce_price_was">ເດີມ %1$s</string>
+    <string name="commerce_seller_unstated">ຮ້ານບໍ່ໄດ້ລະບຸວ່າໃຜເປັນຜູ້ຂາຍ</string>
+    <string name="commerce_show_more">ສະແດງອີກ %1$s ລາຍການ</string>
+    <string name="commerce_still_checking">ຍັງກວດສອບ %1$s ຢູ່…</string>
+    <string name="commerce_unit_item">ອັນ</string>
+    <string name="commerce_unit_price">%1$s ຕໍ່ %2$s %3$s</string>
     <string name="common_and_join">%1$s ແລະ %2$s</string>
     <string name="common_back">ກັບຄືນ</string>
     <string name="common_cancel">ຍົກເລີກ</string>

@@ -848,6 +848,17 @@
     <string name="coach_waiting_for_vendor">ប្រសិនបើទំព័រចូលរបស់អ្នកផ្តល់សេវាបានបើក សូមបញ្ចប់វានៅទីនោះ រួចត្រឡប់មកវិញ។</string>
     <string name="coach_what_conversation_about">អ្វីដែលការសន្ទនានេះនិយាយអំពី</string>
     <string name="coach_will_work_like">" នឹងដំណើរការបែបនេះ"</string>
+    <string name="commerce_approve_on_your_phone">អនុម័តលើទូរសព្ទរបស់អ្នក</string>
+    <string name="commerce_photo_choose">ជ្រើសរើសរូបថត…</string>
+    <string name="commerce_photo_paste">បិទភ្ជាប់រូបថត</string>
+    <string name="commerce_photo_take">ថតរូប</string>
+    <string name="commerce_price_from">ចាប់ពី %1$s</string>
+    <string name="commerce_price_was">មុន %1$s</string>
+    <string name="commerce_seller_unstated">ហាងមិនបានបញ្ជាក់ថាអ្នកណាជាអ្នកលក់ទេ</string>
+    <string name="commerce_show_more">បង្ហាញ %1$s ទៀត</string>
+    <string name="commerce_still_checking">នៅតែកំពុងពិនិត្យ %1$s…</string>
+    <string name="commerce_unit_item">ដុំ</string>
+    <string name="commerce_unit_price">%1$s ក្នុងមួយ %2$s %3$s</string>
     <string name="common_and_join">%1$s និង %2$s</string>
     <string name="common_back">ត្រឡប់ក្រោយ</string>
     <string name="common_cancel">បោះបង់</string>

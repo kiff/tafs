@@ -1013,6 +1013,17 @@
     <string name="coach_waiting_for_vendor">إذا فُتحت صفحة تسجيل الدخول لدى المزوّد، فأكملها هناك ثم عُد.</string>
     <string name="coach_what_conversation_about">موضوع هذه المحادثة</string>
     <string name="coach_will_work_like">" سيعمل هكذا"</string>
+    <string name="commerce_approve_on_your_phone">وافق على هاتفك</string>
+    <string name="commerce_photo_choose">اختر صورة…</string>
+    <string name="commerce_photo_paste">الصق صورة</string>
+    <string name="commerce_photo_take">التقط صورة</string>
+    <string name="commerce_price_from">من %1$s</string>
+    <string name="commerce_price_was">كان %1$s</string>
+    <string name="commerce_seller_unstated">لم يذكر المتجر من يبيع هذا المنتج</string>
+    <string name="commerce_show_more">عرض %1$s أخرى</string>
+    <string name="commerce_still_checking">لا يزال التحقق جاريًا: %1$s…</string>
+    <string name="commerce_unit_item">قطعة</string>
+    <string name="commerce_unit_price">%1$s لكل %2$s %3$s</string>
     <string name="common_and_join">%1$s و%2$s</string>
     <string name="common_back">رجوع</string>
     <string name="common_cancel">إلغاء</string>

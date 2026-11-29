@@ -848,6 +848,17 @@
     <string name="coach_waiting_for_vendor">서비스의 로그인 페이지가 열렸다면 거기서 마친 뒤 돌아오세요.</string>
     <string name="coach_what_conversation_about">이 대화의 주제</string>
     <string name="coach_will_work_like">의 작동 방식</string>
+    <string name="commerce_approve_on_your_phone">휴대폰에서 승인</string>
+    <string name="commerce_photo_choose">사진 선택…</string>
+    <string name="commerce_photo_paste">사진 붙여넣기</string>
+    <string name="commerce_photo_take">사진 찍기</string>
+    <string name="commerce_price_from">%1$s부터</string>
+    <string name="commerce_price_was">이전 %1$s</string>
+    <string name="commerce_seller_unstated">판매자를 밝히지 않은 상점입니다</string>
+    <string name="commerce_show_more">%1$s개 더 보기</string>
+    <string name="commerce_still_checking">%1$s 확인 중…</string>
+    <string name="commerce_unit_item">개</string>
+    <string name="commerce_unit_price">%2$s%3$s당 %1$s</string>
     <string name="common_and_join">%1$s 및 %2$s</string>
     <string name="common_back">뒤로</string>
     <string name="common_cancel">취소</string>

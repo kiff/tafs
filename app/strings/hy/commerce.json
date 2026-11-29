@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "Հաստատել հեռախոսով",
+  "commerce.photo_choose": "Ընտրել լուսանկար…",
+  "commerce.photo_paste": "Տեղադրել լուսանկար",
+  "commerce.photo_take": "Լուսանկարել",
+  "commerce.price_from": "{price}-ից",
+  "commerce.price_was": "նախկինում {price}",
+  "commerce.seller_unstated": "Խանութը չի նշել, թե ով է սա վաճառում",
+  "commerce.show_more": "Ցույց տալ ևս {count}",
+  "commerce.still_checking": "Դեռ ստուգվում է՝ {shops}…",
+  "commerce.unit.item": "հատ",
+  "commerce.unit_price": "{price} {quantity} {unit}-ի համար"
+}

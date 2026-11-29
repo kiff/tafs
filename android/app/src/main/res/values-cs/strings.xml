@@ -914,6 +914,17 @@
     <string name="coach_waiting_for_vendor">Pokud se otevřela přihlašovací stránka dodavatele, dokončete to tam a vraťte se.</string>
     <string name="coach_what_conversation_about">O čem tento rozhovor je</string>
     <string name="coach_will_work_like">" bude pracovat takto"</string>
+    <string name="commerce_approve_on_your_phone">Schválit v telefonu</string>
+    <string name="commerce_photo_choose">Vybrat fotku…</string>
+    <string name="commerce_photo_paste">Vložit fotku</string>
+    <string name="commerce_photo_take">Vyfotit</string>
+    <string name="commerce_price_from">od %1$s</string>
+    <string name="commerce_price_was">dříve %1$s</string>
+    <string name="commerce_seller_unstated">Obchod neuvedl, kdo to prodává</string>
+    <string name="commerce_show_more">Zobrazit další: %1$s</string>
+    <string name="commerce_still_checking">Ještě kontroluji: %1$s…</string>
+    <string name="commerce_unit_item">ks</string>
+    <string name="commerce_unit_price">%1$s za %2$s %3$s</string>
     <string name="common_and_join">%1$s a %2$s</string>
     <string name="common_back">Zpět</string>
     <string name="common_cancel">Zrušit</string>

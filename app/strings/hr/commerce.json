@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "Odobri na telefonu",
+  "commerce.photo_choose": "Odaberi fotografiju…",
+  "commerce.photo_paste": "Zalijepi fotografiju",
+  "commerce.photo_take": "Snimi fotografiju",
+  "commerce.price_from": "od {price}",
+  "commerce.price_was": "prije {price}",
+  "commerce.seller_unstated": "Trgovina nije navela tko ovo prodaje",
+  "commerce.show_more": "Prikaži još: {count}",
+  "commerce.still_checking": "Još provjeravam: {shops}…",
+  "commerce.unit.item": "kom",
+  "commerce.unit_price": "{price} za {quantity} {unit}"
+}

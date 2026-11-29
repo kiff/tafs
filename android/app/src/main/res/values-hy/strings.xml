@@ -881,6 +881,17 @@
     <string name="coach_waiting_for_vendor">Եթե մատակարարի մուտքի էջը բացվեց, ավարտեք այնտեղ և վերադարձեք։</string>
     <string name="coach_what_conversation_about">Ինչի մասին է այս զրույցը</string>
     <string name="coach_will_work_like">" կաշխատի այսպես"</string>
+    <string name="commerce_approve_on_your_phone">Հաստատել հեռախոսով</string>
+    <string name="commerce_photo_choose">Ընտրել լուսանկար…</string>
+    <string name="commerce_photo_paste">Տեղադրել լուսանկար</string>
+    <string name="commerce_photo_take">Լուսանկարել</string>
+    <string name="commerce_price_from">%1$s-ից</string>
+    <string name="commerce_price_was">նախկինում %1$s</string>
+    <string name="commerce_seller_unstated">Խանութը չի նշել, թե ով է սա վաճառում</string>
+    <string name="commerce_show_more">Ցույց տալ ևս %1$s</string>
+    <string name="commerce_still_checking">Դեռ ստուգվում է՝ %1$s…</string>
+    <string name="commerce_unit_item">հատ</string>
+    <string name="commerce_unit_price">%1$s %2$s %3$s-ի համար</string>
     <string name="common_and_join">%1$s և %2$s</string>
     <string name="common_back">Հետ</string>
     <string name="common_cancel">Հրաժարվել</string>

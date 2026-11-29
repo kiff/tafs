@@ -881,6 +881,17 @@
     <string name="coach_waiting_for_vendor">यदि विक्रेता का साइन-इन पृष्ठ खुला हो, तो उसे वहीं पूरा करके लौट आएँ।</string>
     <string name="coach_what_conversation_about">यह बातचीत किस बारे में है</string>
     <string name="coach_will_work_like">" ऐसे काम करेगा"</string>
+    <string name="commerce_approve_on_your_phone">अपने फ़ोन पर मंज़ूर करें</string>
+    <string name="commerce_photo_choose">फ़ोटो चुनें…</string>
+    <string name="commerce_photo_paste">फ़ोटो पेस्ट करें</string>
+    <string name="commerce_photo_take">फ़ोटो लें</string>
+    <string name="commerce_price_from">%1$s से शुरू</string>
+    <string name="commerce_price_was">पहले %1$s</string>
+    <string name="commerce_seller_unstated">दुकान ने नहीं बताया कि इसे कौन बेचता है</string>
+    <string name="commerce_show_more">%1$s और दिखाएँ</string>
+    <string name="commerce_still_checking">अब भी जाँच जारी है: %1$s…</string>
+    <string name="commerce_unit_item">नग</string>
+    <string name="commerce_unit_price">प्रति %2$s %3$s %1$s</string>
     <string name="common_and_join">%1$s और %2$s</string>
     <string name="common_back">वापस</string>
     <string name="common_cancel">छोड़ें</string>

@@ -881,6 +881,17 @@
     <string name="coach_waiting_for_vendor">Ha megnyílt a szolgáltató bejelentkezési oldala, fejezd be ott, és gyere vissza.</string>
     <string name="coach_what_conversation_about">Miről szól ez a beszélgetés</string>
     <string name="coach_will_work_like">" így fog dolgozni"</string>
+    <string name="commerce_approve_on_your_phone">Jóváhagyás a telefonodon</string>
+    <string name="commerce_photo_choose">Fotó kiválasztása…</string>
+    <string name="commerce_photo_paste">Fotó beillesztése</string>
+    <string name="commerce_photo_take">Fotó készítése</string>
+    <string name="commerce_price_from">%1$s-tól</string>
+    <string name="commerce_price_was">korábban %1$s</string>
+    <string name="commerce_seller_unstated">Az üzlet nem adta meg, ki árulja ezt</string>
+    <string name="commerce_show_more">Még %1$s megjelenítése</string>
+    <string name="commerce_still_checking">Még ellenőrzés alatt: %1$s…</string>
+    <string name="commerce_unit_item">db</string>
+    <string name="commerce_unit_price">%1$s / %2$s %3$s</string>
     <string name="common_and_join">%1$s és %2$s</string>
     <string name="common_back">Vissza</string>
     <string name="common_cancel">Mégse</string>

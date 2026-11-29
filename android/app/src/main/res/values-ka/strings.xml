@@ -881,6 +881,17 @@
     <string name="coach_waiting_for_vendor">თუ მომწოდებლის შესვლის გვერდი გაიხსნა, დაასრულეთ იქ და დაბრუნდით.</string>
     <string name="coach_what_conversation_about">რას ეხება ეს საუბარი</string>
     <string name="coach_will_work_like">" ასე იმუშავებს"</string>
+    <string name="commerce_approve_on_your_phone">დამტკიცება ტელეფონზე</string>
+    <string name="commerce_photo_choose">ფოტოს არჩევა…</string>
+    <string name="commerce_photo_paste">ფოტოს ჩასმა</string>
+    <string name="commerce_photo_take">ფოტოს გადაღება</string>
+    <string name="commerce_price_from">%1$s-დან</string>
+    <string name="commerce_price_was">ადრე %1$s</string>
+    <string name="commerce_seller_unstated">მაღაზიას არ მიუთითებია, ვინ ყიდის ამას</string>
+    <string name="commerce_show_more">კიდევ %1$s-ის ჩვენება</string>
+    <string name="commerce_still_checking">ჯერ კიდევ მოწმდება: %1$s…</string>
+    <string name="commerce_unit_item">ცალი</string>
+    <string name="commerce_unit_price">%1$s ყოველ %2$s %3$s-ზე</string>
     <string name="common_and_join">%1$s და %2$s</string>
     <string name="common_back">უკან</string>
     <string name="common_cancel">გაუქმება</string>

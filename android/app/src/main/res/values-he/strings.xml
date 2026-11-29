@@ -914,6 +914,17 @@
     <string name="coach_waiting_for_vendor">אם דף הכניסה של הספק נפתח, יש לסיים אותו שם ולחזור.</string>
     <string name="coach_what_conversation_about">על מה השיחה הזו</string>
     <string name="coach_will_work_like">" יעבוד כך"</string>
+    <string name="commerce_approve_on_your_phone">לאשר בטלפון</string>
+    <string name="commerce_photo_choose">בחירת תמונה…</string>
+    <string name="commerce_photo_paste">הדבקת תמונה</string>
+    <string name="commerce_photo_take">צילום תמונה</string>
+    <string name="commerce_price_from">החל מ-%1$s</string>
+    <string name="commerce_price_was">לפני כן %1$s</string>
+    <string name="commerce_seller_unstated">החנות לא ציינה מי מוכר את זה</string>
+    <string name="commerce_show_more">הצגת %1$s נוספים</string>
+    <string name="commerce_still_checking">עדיין בודק: %1$s…</string>
+    <string name="commerce_unit_item">יחידה</string>
+    <string name="commerce_unit_price">%1$s ל-%2$s %3$s</string>
     <string name="common_and_join">%1$s ו-%2$s</string>
     <string name="common_back">חזרה</string>
     <string name="common_cancel">ביטול</string>

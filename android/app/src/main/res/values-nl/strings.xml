@@ -881,6 +881,17 @@
     <string name="coach_waiting_for_vendor">Als de inlogpagina van de leverancier is geopend, rond het daar af en kom terug.</string>
     <string name="coach_what_conversation_about">Waar dit gesprek over gaat</string>
     <string name="coach_will_work_like">" gaat zo werken"</string>
+    <string name="commerce_approve_on_your_phone">Goedkeuren op je telefoon</string>
+    <string name="commerce_photo_choose">Kies een foto…</string>
+    <string name="commerce_photo_paste">Foto plakken</string>
+    <string name="commerce_photo_take">Foto maken</string>
+    <string name="commerce_price_from">vanaf %1$s</string>
+    <string name="commerce_price_was">was %1$s</string>
+    <string name="commerce_seller_unstated">De winkel heeft niet vermeld wie dit verkoopt</string>
+    <string name="commerce_show_more">Nog %1$s tonen</string>
+    <string name="commerce_still_checking">Controleert %1$s nog…</string>
+    <string name="commerce_unit_item">stuk</string>
+    <string name="commerce_unit_price">%1$s per %2$s %3$s</string>
     <string name="common_and_join">%1$s en %2$s</string>
     <string name="common_back">Terug</string>
     <string name="common_cancel">Annuleren</string>

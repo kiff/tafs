@@ -881,6 +881,17 @@
     <string name="coach_waiting_for_vendor">Sağlayıcının oturum açma sayfası açıldıysa orada tamamlayıp geri dönün.</string>
     <string name="coach_what_conversation_about">Bu sohbetin konusu</string>
     <string name="coach_will_work_like">" şöyle çalışacak"</string>
+    <string name="commerce_approve_on_your_phone">Telefonunuzda onaylayın</string>
+    <string name="commerce_photo_choose">Fotoğraf seçin…</string>
+    <string name="commerce_photo_paste">Fotoğraf yapıştırın</string>
+    <string name="commerce_photo_take">Fotoğraf çekin</string>
+    <string name="commerce_price_from">%1$s başlayan</string>
+    <string name="commerce_price_was">önceki %1$s</string>
+    <string name="commerce_seller_unstated">Mağaza bunu kimin sattığını belirtmedi</string>
+    <string name="commerce_show_more">%1$s tane daha göster</string>
+    <string name="commerce_still_checking">%1$s hâlâ kontrol ediliyor…</string>
+    <string name="commerce_unit_item">adet</string>
+    <string name="commerce_unit_price">%2$s %3$s başına %1$s</string>
     <string name="common_and_join">%1$s ve %2$s</string>
     <string name="common_back">Geri</string>
     <string name="common_cancel">Vazgeç</string>

@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "לאשר בטלפון",
+  "commerce.photo_choose": "בחירת תמונה…",
+  "commerce.photo_paste": "הדבקת תמונה",
+  "commerce.photo_take": "צילום תמונה",
+  "commerce.price_from": "החל מ-{price}",
+  "commerce.price_was": "לפני כן {price}",
+  "commerce.seller_unstated": "החנות לא ציינה מי מוכר את זה",
+  "commerce.show_more": "הצגת {count} נוספים",
+  "commerce.still_checking": "עדיין בודק: {shops}…",
+  "commerce.unit.item": "יחידה",
+  "commerce.unit_price": "{price} ל-{quantity} {unit}"
+}

@@ -881,6 +881,17 @@
     <string name="coach_waiting_for_vendor">Nëse u hap faqja e hyrjes së furnizuesit, përfundojeni atje dhe ktheheni.</string>
     <string name="coach_what_conversation_about">Për çfarë është kjo bisedë</string>
     <string name="coach_will_work_like">" do të punojë kështu"</string>
+    <string name="commerce_approve_on_your_phone">Miratoni në telefon</string>
+    <string name="commerce_photo_choose">Zgjidhni një foto…</string>
+    <string name="commerce_photo_paste">Ngjitni një foto</string>
+    <string name="commerce_photo_take">Bëni një foto</string>
+    <string name="commerce_price_from">nga %1$s</string>
+    <string name="commerce_price_was">më parë %1$s</string>
+    <string name="commerce_seller_unstated">Dyqani nuk tregoi kush e shet këtë</string>
+    <string name="commerce_show_more">Shfaq edhe %1$s</string>
+    <string name="commerce_still_checking">Ende po kontrollohet: %1$s…</string>
+    <string name="commerce_unit_item">copë</string>
+    <string name="commerce_unit_price">%1$s për %2$s %3$s</string>
     <string name="common_and_join">%1$s dhe %2$s</string>
     <string name="common_back">Prapa</string>
     <string name="common_cancel">Anuloni</string>

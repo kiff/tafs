@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "وافق على هاتفك",
+  "commerce.photo_choose": "اختر صورة…",
+  "commerce.photo_paste": "الصق صورة",
+  "commerce.photo_take": "التقط صورة",
+  "commerce.price_from": "من {price}",
+  "commerce.price_was": "كان {price}",
+  "commerce.seller_unstated": "لم يذكر المتجر من يبيع هذا المنتج",
+  "commerce.show_more": "عرض {count} أخرى",
+  "commerce.still_checking": "لا يزال التحقق جاريًا: {shops}…",
+  "commerce.unit.item": "قطعة",
+  "commerce.unit_price": "{price} لكل {quantity} {unit}"
+}

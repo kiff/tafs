@@ -1692,6 +1692,32 @@ enum Words {
         ///  will work like this
         static var willWorkLike: String { Words.line("coach.will_work_like") }
     }
+    enum Commerce {
+        /// Approve on your phone
+        static var approveOnYourPhone: String { Words.line("commerce.approve_on_your_phone") }
+        /// Choose a photo…
+        static var photoChoose: String { Words.line("commerce.photo_choose") }
+        /// Paste a photo
+        static var photoPaste: String { Words.line("commerce.photo_paste") }
+        /// Take a photo
+        static var photoTake: String { Words.line("commerce.photo_take") }
+        /// from {price}
+        static func priceFrom(price: String) -> String { Words.line("commerce.price_from", price) }
+        /// was {price}
+        static func priceWas(price: String) -> String { Words.line("commerce.price_was", price) }
+        /// The shop didn't state who sells this
+        static var sellerUnstated: String { Words.line("commerce.seller_unstated") }
+        /// Show {count} more
+        static func showMore(count: String) -> String { Words.line("commerce.show_more", count) }
+        /// Still checking {shops}…
+        static func stillChecking(shops: String) -> String { Words.line("commerce.still_checking", shops) }
+        enum Unit {
+            /// item
+            static var item: String { Words.line("commerce.unit.item") }
+        }
+        /// {price} per {quantity} {unit}
+        static func unitPrice(price: String, quantity: String, unit: String) -> String { Words.line("commerce.unit_price", price, quantity, unit) }
+    }
     enum Common {
         /// {first} and {second}
         static func andJoin(first: String, second: String) -> String { Words.line("common.and_join", first, second) }

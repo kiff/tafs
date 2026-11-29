@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "Telefonunuzda onaylayın",
+  "commerce.photo_choose": "Fotoğraf seçin…",
+  "commerce.photo_paste": "Fotoğraf yapıştırın",
+  "commerce.photo_take": "Fotoğraf çekin",
+  "commerce.price_from": "{price} başlayan",
+  "commerce.price_was": "önceki {price}",
+  "commerce.seller_unstated": "Mağaza bunu kimin sattığını belirtmedi",
+  "commerce.show_more": "{count} tane daha göster",
+  "commerce.still_checking": "{shops} hâlâ kontrol ediliyor…",
+  "commerce.unit.item": "adet",
+  "commerce.unit_price": "{quantity} {unit} başına {price}"
+}

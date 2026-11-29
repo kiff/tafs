@@ -848,6 +848,17 @@
     <string name="coach_waiting_for_vendor">提供元のサインインページが開いた場合は、そこで完了してから戻ってください。</string>
     <string name="coach_what_conversation_about">この会話の内容</string>
     <string name="coach_will_work_like">はこのように動作します</string>
+    <string name="commerce_approve_on_your_phone">スマートフォンで承認</string>
+    <string name="commerce_photo_choose">写真を選択…</string>
+    <string name="commerce_photo_paste">写真をペースト</string>
+    <string name="commerce_photo_take">写真を撮る</string>
+    <string name="commerce_price_from">%1$sから</string>
+    <string name="commerce_price_was">以前の価格 %1$s</string>
+    <string name="commerce_seller_unstated">販売者がショップに記載されていません</string>
+    <string name="commerce_show_more">さらに%1$s件を表示</string>
+    <string name="commerce_still_checking">%1$sを確認中…</string>
+    <string name="commerce_unit_item">個</string>
+    <string name="commerce_unit_price">%2$s%3$sあたり%1$s</string>
     <string name="common_and_join">%1$sと%2$s</string>
     <string name="common_back">戻る</string>
     <string name="common_cancel">キャンセル</string>

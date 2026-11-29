@@ -881,6 +881,17 @@
     <string name="coach_waiting_for_vendor">Kui pakkuja sisselogimisleht avanes, lõpeta seal ja tule tagasi.</string>
     <string name="coach_what_conversation_about">Millest see vestlus on</string>
     <string name="coach_will_work_like">" töötab nii"</string>
+    <string name="commerce_approve_on_your_phone">Kinnita telefonis</string>
+    <string name="commerce_photo_choose">Vali foto…</string>
+    <string name="commerce_photo_paste">Kleebi foto</string>
+    <string name="commerce_photo_take">Tee foto</string>
+    <string name="commerce_price_from">alates %1$s</string>
+    <string name="commerce_price_was">varem %1$s</string>
+    <string name="commerce_seller_unstated">Pood ei märkinud, kes seda müüb</string>
+    <string name="commerce_show_more">Näita veel %1$s</string>
+    <string name="commerce_still_checking">Kontrollin veel: %1$s…</string>
+    <string name="commerce_unit_item">tk</string>
+    <string name="commerce_unit_price">%1$s / %2$s %3$s</string>
     <string name="common_and_join">%1$s ja %2$s</string>
     <string name="common_back">Tagasi</string>
     <string name="common_cancel">Loobu</string>
