@@ -717,8 +717,12 @@ A browser taf's Card says it opens pages on its sites and reads them, never that
 reads: opening a page can act on a site (`a-browser-taf@10`).
 Its Card names the tools by the names its grant's answer gave them (`browse_open_4vxj`),
 which KIFF requires, and its instructions open one page at a time, never several at once,
-in either browser; planque spaces the opens and keeps each site's crawl-delay
-(`a-browser-taf@15`).
+in either browser; planque spaces the opens (`a-browser-taf@15`). From `a-browser-taf@16` the
+skill says only that, since a site's crawl-delay is kept from planque's Web Bot Auth batch on:
+a skill states only what's live. A job that wants items from a list (the cheapest, the newest)
+uses the shop's own sort and filters, from its search address or the sort links its read gives,
+rather than reading a whole list page through: what's sorted first lands in the first part
+(`a-browser-taf@16`).
 
 ## Coach's own tools
 

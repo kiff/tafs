@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fourteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@15", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@41", "did-this-happen@1", "draft-the-card@57", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@23", "set-up-a-taf@16", "the-dial@8", "the-tafs@2", "usage-and-plans@3"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@16", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@41", "did-this-happen@1", "draft-the-card@57", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@23", "set-up-a-taf@16", "the-dial@8", "the-tafs@2", "usage-and-plans@3"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -111,9 +111,9 @@ describe("Coach's skills, as files", () => {
       // connect-an-app at 2,520 and draft-the-card at 2,455: a Qonto invoice's finalise or send comes with get_client_invoice
       // and get_client, on its connection and its Card: KIFF reads both, as the taf, to show the owner what each send
       // finalises or sends and to whom, and refuses the send without them, or when the taf can also change clients.
-      // a-browser-taf at 1,880: its Card names the grant's own tools (browse_open_4vxj; KIFF refused a Card naming
+      // a-browser-taf at 1,960 (@16: a list read by the shop's own sort); at 1,880: its Card names the grant's own tools (browse_open_4vxj; KIFF refused a Card naming
       // browse_open), and a taf opens one page at a time (seven opens at once stalled the owner's Chrome, 29 Nov).
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2030, "connect-an-app": 2520, "draft-the-card": 2455, "name-the-tools": 1980, "a-browser-taf": 1880 };
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2030, "connect-an-app": 2520, "draft-the-card": 2455, "name-the-tools": 1980, "a-browser-taf": 1960 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -631,7 +631,12 @@ describe("Coach's core", () => {
     // 29 Nov: a Chrome taf's first Card named browse_open, and KIFF refused it ("not declared in this domain"): the grant's tools were browse_open_4vxj.
     expect(browser).toContain("Its actions are the grant's own tool names, as its answer lists them (browse_open_4vxj), never the plain browse_open: KIFF refuses a tool its connection doesn't declare.");
     // 29 Nov: seven pages opened at once in the owner's Chrome stalled it; a shop is owed the same pace either way.
-    expect(browser).toContain("One page at a time,** either way: its instructions have it open a page, read it, then the next, never several at once. planque spaces them and keeps each site's crawl-delay: never name a delay.");
+    // A skill states only what's live: planque spaces the opens today; a site's crawl-delay comes with its Web Bot Auth batch.
+    expect(browser).toContain("One page at a time,** either way: its instructions have it open a page, read it, then the next, never several at once. planque spaces them: never name a delay.");
+    expect(browser).not.toContain("crawl-delay");
+    // Otto, 29 Nov: a TV category read to its 20,000-character cap showed no prices; sorted by price, the cheapest come first.
+    expect(browser).toContain("**A list of items** (the cheapest, the newest, the best rated): its instructions use the shop's own sort and filters, as its search address or the sort and filter links its read gives (price, lowest first, for the cheapest), never a whole list page read through: a long page comes in parts, and what's sorted first lands in the first part.");
+    expect(browser).not.toMatch(/otto/i);
     // What it works from goes in the version (a folder and a sheet given in a chat, never read by a door run).
     expect(improve).toContain("Put the full list it should have, each {kind, name, id}, in the result's sources: every run of that version has them, from a door or a schedule too.");
   });
