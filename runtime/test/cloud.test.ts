@@ -4929,7 +4929,7 @@ describe("trying a version (kiff/tafs#173)", () => {
     // Tonight's case: moved, with its arguments, items and cursor kept, and said in the answer.
     const w = setUp([read("list_client_invoices_0nc8"), write], ["list_client_invoices_0nc8", "create_client_invoice_0nc8"]);
     const tried = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" });
-    expect(tried).toMatchObject({ status: 200, body: { draft: "drf_v2", check_moved: "list_client_invoices_0nc8" } });
+    expect(tried).toMatchObject({ status: 200, body: { draft: "drf_v2", check_moved: { tool: "list_client_invoices_0nc8", grant: "grt_0nc8", words: "Check: list_client_invoices_0nc8" } } });
     expect(checkOf(w)).toEqual({ tool: "list_client_invoices_0nc8", arguments: { status: "unpaid" }, items: "client_invoices", cursor: "id" });
     // The old read still works: nothing moves.
     const kept = setUp([read("list_client_invoices_0nc8")], ["list_client_invoices_0nc8"], []);
@@ -4995,6 +4995,16 @@ describe("trying a version (kiff/tafs#173)", () => {
     expect(sw.body.check_moved).toEqual({ ...shown, words: "Check: List client invoices" });
     expect(live).toMatchObject({ status: 200, body: { live: 2 } });
     expect(w.tafs.held.get(`t_acme#${RAE}`)!.knobs!["2"]!.check).toEqual({ ...old, tool: "list_client_invoices_0nc8" });
+    // Finish on a switch under way asks the switch again: it names the same read, so the install can carry it.
+    const finishing = setUp(true);
+    await call(finishing, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
+    expect((await call(finishing, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" })).body.check_moved).toEqual({ ...shown, words: "Check: List client invoices" });
+    // Try on a version with no dial of its own names the read, one shape, and writes nothing: the trial's Install carries it.
+    const tryBare = setUp(false);
+    const ownBefore = await tryBare.agents.api.getSchedule("t_acme", RAE);
+    if (ownBefore) await tryBare.agents.api.updateSchedule("t_acme", { ...ownBefore, check: old } as never);
+    expect((await call(tryBare, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).body.check_moved).toEqual({ ...shown, words: "Check: List client invoices" });
+    if (ownBefore) expect((await tryBare.agents.api.getSchedule("t_acme", RAE))!.check!.tool).toBe("list_client_invoices_yhbp");
     // The switch alone writes nothing.
     const shownOnly = setUp(true);
     await call(shownOnly, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
