@@ -8,7 +8,7 @@ import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
 import { AgentsError, type SessionEvent } from "../src/cloud/agents.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
-import { appRow, sweepBriefs, approvalWaits, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy } from "../src/cloud/handler.js";
+import { START_TARGET, appRow, sweepBriefs, approvalWaits, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy } from "../src/cloud/handler.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, keys as coachKeys, REPLACES_LINE, TOOLS } from "../src/cloud/coach.js";
@@ -3969,6 +3969,58 @@ describe("improving a taf (kiff/tafs#107)", () => {
         { quantity: "count", limit: 1, window: "lifetime", per: "charge", measure: "effects" }],
     }]);
     expect(heldCards([{ ...listed, subjects: ["rae", "bo"] }], "rae")).toEqual([]);
+  });
+
+  // 29 Nov: an Improve with a 431-character message was refused by kiff/agents at 32,295 bytes: five app guides took
+  // nearly all of its 32,000. The start is built under START_TARGET: the guides give way first, whole and the least used
+  // first, then the taf's own context; the owner's words never.
+  it("builds an Improve under kiff/agents' bound: the guides give way first, never the owner's words", async () => {
+    const w = withSetup();
+    const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, job: "custom", work: { kickoff: "Find things.", instructions: `Six sites. ${"Open a page and read it. ".repeat(40)}` },
+      ownerNotes: `Opens and reads pages. ${"Never sign in or pay. ".repeat(20)}`, tools: ["browse_open_aaa1"] });
+    w.agents.versions.set(`t_acme|${RAE}`, Array.from({ length: 6 }, (_, i) => ({ n: i + 1, note: `Version ${i + 1}: ${"a change ".repeat(15)}`, by: "setup", by_kind: "agent" as const,
+      created: `2026-10-1${i}T09:00:00Z`, digest: `d${i}`, live: i === 5 })));
+    const apps = ["qonto", "gmail", "browser", "sheets", "stripe"];
+    const connections = apps.map((a) => ({ agent: "rae", vendor: a, kind: "provider", entry: `connector:composio:${a}`, status: "connected" }));
+    const guide = (a: string) => `# ${a}\n${`How ${a} works for a taf, step by step. `.repeat(220)}`.slice(0, 8900);
+    const started: string[] = [];
+    const deps = { ...depsOf(w), planqueBase: "https://planque.test", coach: memoryCoach(() => w.now), fetch: (async (url: string, init?: RequestInit) => {
+      if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
+      if (url.endsWith("/guide")) { const a = decodeURIComponent(url).match(/composio:([a-z]+)\/guide$/)![1]!; return new Response(JSON.stringify({ entry: `connector:composio:${a}`, app: a, checked: "2026-11-28", guide: guide(a) })); }
+      return new Response(JSON.stringify({ connections }), { status: 200 });
+    }) as Deps["fetch"] } as Deps;
+    const startRun = deps.agents.startRun.bind(deps.agents);
+    deps.agents.startRun = (async (...a: Parameters<typeof startRun>) => { started.push(a[2] as string); return startRun(...a); }) as typeof startRun;
+    const message = `Make version 7 of Shopping scout with two edits only. ${"Keep every site and start page as they are. ".repeat(12)}`.slice(0, 431);
+    expect(message.length).toBe(431);
+    const r = await handle({ rawPath: `/v1/tafs/${RAE}/improve`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana" }, body: JSON.stringify({ text: message }) }, deps);
+    expect(r.statusCode, r.body).toBe(200);
+    const sent = started.at(-1)!;
+    expect(Buffer.byteLength(sent, "utf8")).toBeLessThanOrEqual(START_TARGET);
+    // The owner's words, byte for byte, last.
+    expect(sent.endsWith(`The owner says: ${message}`)).toBe(true);
+    // The guides gave way, the least used last in the list first, and Coach is told how many.
+    expect(sent).toContain("--- qonto (checked 2026-11-28) ---");
+    expect(sent).not.toContain("--- stripe (checked 2026-11-28) ---");
+    expect(sent).toMatch(/\d more guides? (is|are) left out to fit: read an app's guide from planque's catalog before you offer or connect it\./);
+    // The taf's own context stays: its job's instructions, its owner's, its versions.
+    expect(sent).toContain("Its job's own instructions");
+    expect(sent).toContain("Its instructions from the owner, as its live version has them: Opens and reads pages.");
+    expect(sent).toContain("- version 6 (live):");
+  });
+
+  // When nothing left to give way is enough (the taf's own instructions alone past the bound), the Improve is refused in
+  // words before kiff/agents is called, never its bare 400: whatever the trim did or didn't match, what's sent is checked.
+  it("refuses an Improve in words, before kiff/agents, when what would be sent is still past its bound", async () => {
+    const w = withSetup();
+    const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, job: "custom", work: { kickoff: "Find things.", instructions: "Read pages. ".repeat(3000) } });
+    const before = w.agents.runs.length;
+    const r = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "Change one line." } });
+    expect(r.status).toBe(413);
+    expect(r.body).toMatchObject({ code: "too_long" });
+    expect(w.agents.runs.length).toBe(before);
   });
 
   it("shows the owner only their own words, in the thread and the chat's title", async () => {
