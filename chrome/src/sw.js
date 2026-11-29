@@ -234,8 +234,11 @@ async function qrPollHere() {
   const read = await readQRPairing({ fetchFn: fetch, api: config().api, pending, keyPair: keys });
   if (read.waiting) return { waiting: true };
   if (read.claimed) {
-    if (!pending.phoneKey) await chrome.storage.session.set({ qr_pending: { ...pending, phoneKey: read.phoneKey } });
-    return { match: read.match, account: read.account, accepted: !!pending.accepted };
+    // Merged into the pairing as it is now, never as this poll first read it: a Pair pressed while the read was out stays.
+    const { qr_pending: now } = await chrome.storage.session.get("qr_pending");
+    if (!now || now.lookup !== pending.lookup) return { error: "none" };
+    if (!now.phoneKey) await chrome.storage.session.set({ qr_pending: { ...now, phoneKey: read.phoneKey } });
+    return { match: read.match, account: read.account, accepted: !!now.accepted };
   }
   await chrome.storage.session.remove("qr_pending");
   if (read.error) {
