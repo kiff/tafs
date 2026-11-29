@@ -158,22 +158,42 @@ it beside the words, read once on Send ([chrome.md](chrome.md), "Coach reads the
   the answer is still coming, from the same kept record as `reading` (so for 30 days from the page message). A link in
   such an answer may come from the page, so the apps show its full address and ask before opening it. It's never the
   page or its host, and no other answer carries it, an answered card's included.
-  On Android, a taf message with `pageTurn` (`ChatMessage.pageTurn`, from the thread) draws its words with
-  `PageTurnText(asks = true)`: a tap on a link opens no browser but asks "Open this link?" (`chat.link_confirm_title`),
-  with the link's whole address in the body (`chat.link_confirm_body`, set apart left to right with U+2066 … U+2069 in
-  every language, its own direction characters taken out, so a right-to-left sentence can't reorder it), Open and Cancel.
-  Open is offered only for an `https` address with a host and no spaces, controls or direction characters
-  (`linkOpens`); anything else (another app's scheme, `tel:`, `sms:`, plain `http`) shows its address and Cancel alone,
-  so a page can't steer Coach into starting another app's action. Open opens it; Cancel, or a tap outside, opens nothing. An answer still being written asks too, whatever its turn: a resumed or
-  repeated stream sends no `session` event, so it can't yet say, and the thread read that follows settles it. The
-  question is held once per chat (`LinkConfirm`), so an answer that finishes while it's up doesn't take it away.
-  In any other answer a plain `https` link opens on the tap, and any other link (`tel:`, `sms:`, another app's scheme,
-  plain `http`) asks too, with no Open (`linkAsks`): no link in a chat starts another app's action on a tap. Each
-  question says what's true of its link (`linkQuestionBody`): one that won't open is "This link won't open"
-  (`chat.link_blocked_title`, `chat.link_blocked_body`); one in an answer still being written says so
-  (`chat.link_confirm_body_live`); a page turn's says it came from a page Coach read (`chat.link_confirm_body`).
-  `MarkdownText(onLink = ...)` hands a link's address to the caller instead of opening it; with none, links open as
-  before (the chat always passes one).
+- **The confirm, on Android** (`ChatLinks`, `linkAsk`, `LinkConfirm`), the same rules as the iPhone's below:
+  - **How an answer draws its links** (`MarkdownText(onLink = …)`, which the chat passes for a taf's and Coach's
+    answers): a bare `https://…` address is a link too (not inside a code span, and without the sentence's own
+    punctuation after it). Words that are the link's own address show readable (`ChatLinks.shown`: the host first, no
+    `www.`, the path percent-decoded, `?…` for a query, at most 64 characters). Words that name another site get the
+    real one after them (`ChatLinks.linkedWords`). Links are underlined. Each link is a `LinkAnnotation.Clickable`
+    (tag `answer-link`) that carries no address, so a tap reaches the chat alone, with the address as written.
+  - **What a tap asks** (`linkAsk`):
+    - **A link that won't open**, in any answer, shows "This link won't open" and Cancel alone (`ChatLinks.refusal`).
+      That covers a link that isn't clean `https`, has a user or password in it (`https://otto.de@evil.example`), or has
+      a code point a browser drops from a host (`chat.link_blocked_body`). It also covers tafs' own
+      (`chat.link_blocked_self_body`): the `tafs:` scheme, and `kiff.dev`, tafs cloud, its stream and planque
+      (`TafsCloud.DEFAULT_URL`, `DEFAULT_STREAM_URL`, `PlanqueClient.DEFAULT_URL`), subdomains included.
+    - **Clean** means `https` with a host, and no control, format (direction), line-breaking or space character, both
+      as written and with the host decoded. Decoded, the address may hold only the plain ASCII space
+      (`/suche/55%20zoll%20fernseher/` opens; `%C2%A0` doesn't). Escapes are decoded until nothing changes, so
+      `%252E` is read as `.`. One that doesn't decode to UTF-8 (`%FF`), or a broken one, isn't clean. A host is
+      compared as a browser resolves it (`ChatLinks.comparable`): escapes decoded, fullwidth letters folded,
+      default-ignorable code points dropped, `。` read as a dot, a trailing dot ignored.
+    - **A clean link in a taf's answer always asks** (`LinkConfirm(taf = true)`, every chat but Coach's). A page turn's
+      link says it came from a page the taf read (`chat.link_confirm_body_taf`). Any other says it opens in the
+      browser (`chat.link_confirm_body_plain`).
+    - **In Coach's answer** a link asks from a page turn (`ChatMessage.pageTurn`, `chat.link_confirm_body`) or while
+      the answer is still arriving (`chat.link_confirm_body_live`). A resumed or repeated stream sends no `session`
+      event, so it can't say yet, and the thread read that follows settles it. Otherwise a clean link opens on the tap.
+  - **The question** ("Open this link?", `chat.link_confirm_title`) shows the site the link really goes to first, on
+    its own line (`linkQuestion`). That's the registrable part of the parsed host, after any `user@`, with a label that
+    mixes scripts shown in punycode. Then comes the line with the whole address, set apart left to right with U+2066 …
+    U+2069 in every language and its own direction characters taken out. Last come Open and Cancel. The question
+    checks the address again before it offers Open, whatever asked. Open opens the address as written. Cancel, or a
+    tap outside, opens nothing. It's held once per chat (`LinkConfirm`), so an answer that finishes while it's up
+    doesn't take it away.
+  - **Not yet as on the iPhone:** a host written in non-Latin letters (`bücher.de`) doesn't parse on Android
+    (`java.net.URI`), so it shows "This link won't open". Its punycode form (`xn--bcher-kva.de`) opens.
+  - **Why it's the app's:** it binds what this phone opens to the address it parsed, so it runs where the tap is.
+    tafs cloud's part is the taf writing a named Markdown link (tafs#2383).
 - **A message that answers a card waiting in the chat** goes on in that card's run with the person's words alone
   (kiff/agents answers the card with them). It reads no page, and no message says `reading` for it: tafs cloud
   keeps a host only for a run the send started, one kiff/agents created once the send began (a card's run is older,

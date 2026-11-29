@@ -159,8 +159,10 @@ fun isNumericColumn(column: Int, rows: List<List<String>>): Boolean {
  * never closed shows as written.
  */
 /**
- * [onLink], when given, is called with a link's address instead of opening it: the caller decides (a link from a page Coach read
- * asks first). With none, a link opens as before.
+ * [onLink], when given, makes the text an answer's (a taf's or Coach's): each link is drawn as [ChatLinks] says (a bare
+ * `https://…` address linked too, words that are an address shown readable, words naming another site given the real one) and
+ * carries no address of its own (a [LinkAnnotation.Clickable]), so a tap reaches [onLink] alone, with the address as written,
+ * and the caller decides. With none, a link opens as before.
  */
 fun inlineMarkdown(text: String, linkColor: Color = Theme.blue, codeBackground: Color = Theme.raised, onLink: ((String) -> Unit)? = null): AnnotatedString =
   buildAnnotatedString { appendInline(text, linkColor, codeBackground, onLink) }
@@ -197,18 +199,36 @@ private fun AnnotatedString.Builder.appendInline(text: String, linkColor: Color,
       c == '[' -> {
         val m = linkRe.find(text.substring(i))
         if (m != null) {
-          val url = m.groupValues[2]
-          val styles = TextLinkStyles(SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline))
-          withLink(LinkAnnotation.Url(url, styles, onLink?.let { open -> androidx.compose.ui.text.LinkInteractionListener { open(url) } })) {
-            append(m.groupValues[1])
-          }
+          appendLink(m.groupValues[1], m.groupValues[2], linkColor, onLink)
           i += m.value.length
         } else { append(c); i += 1 }
+      }
+      // An answer's bare address is a link too; elsewhere it stays text.
+      onLink != null && (c == 'h' || c == 'H') && ChatLinks.bareLink(text, i) != null -> {
+        val url = ChatLinks.bareLink(text, i)!!
+        appendLink(url, url, linkColor, onLink)
+        i += url.length
       }
       else -> { append(c); i += 1 }
     }
   }
 }
+
+/**
+ * One link. In an answer ([onLink] given) its words are [ChatLinks.linkedWords] and it carries no address: a tap calls [onLink]
+ * with the address as written. Otherwise it opens as before.
+ */
+private fun AnnotatedString.Builder.appendLink(words: String, url: String, linkColor: Color, onLink: ((String) -> Unit)?) {
+  val styles = TextLinkStyles(SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline))
+  if (onLink == null) {
+    withLink(LinkAnnotation.Url(url, styles)) { append(words) }
+  } else {
+    withLink(LinkAnnotation.Clickable(ANSWER_LINK, styles) { onLink(url) }) { append(ChatLinks.linkedWords(words, url)) }
+  }
+}
+
+/** The tag an answer's link carries in place of its address. */
+const val ANSWER_LINK = "answer-link"
 
 /** An italic mark opens before a word, never inside one (snake_case) and never before a space. */
 private fun opensItalic(text: String, i: Int): Boolean {
