@@ -77,36 +77,41 @@ struct Money: Hashable, Comparable, Codable {
 }
 
 /// A Card's spending window: KIFF's own name for it (calendar_day, rolling_24h, rolling_1h, rolling_7d or
-/// lifetime) and its words. tafs cloud sends the words with it; for what the app reads from
-/// KIFF itself, KIFF's five are known here, exactly. A window it doesn't know reads as it was
-/// sent, never as a day (a lifetime or hourly total read as daily before).
+/// lifetime) and its words. KIFF's five are known here, exactly, in the app's own words, which come first: tafs cloud
+/// speaks fewer languages than the app, so its words (English for an Arabic owner) are used only for a window the app
+/// doesn't know. A window nobody names reads as it was sent, never as a day (a lifetime or hourly total read as daily
+/// before).
 struct Window: Hashable, Codable, Sendable {
     let raw: String
-    /// Ends a limit: "a day", "in any hour", "in total".
-    let label: String
+    /// tafs cloud's words for it, used only for a window the app doesn't know.
+    private let sentEach: String?
+    private let sentNow: String?
+    /// Ends a limit: "a day", "in any hour", "in total". Read when shown, in the app's language at that moment.
+    var label: String { Self.known[raw]?.each ?? sentEach ?? raw }
     /// The window's use so far: "today", "in the last hour", "so far".
-    let current: String
+    var current: String { Self.known[raw]?.now ?? sentNow ?? raw }
 
     static let day = Window("calendar_day")
     /// The sample's week ("€25,000 a week"), as on Android. KIFF's own week is rolling_7d.
     static let week = Window("week")
 
-    private static let known: [String: (each: String, now: String)] = [
+    /// Read each time, never kept: the app's language can change while it runs (Account › Language applies at once), and a
+    /// table kept from the first read would stay in the language the app started in.
+    private static var known: [String: (each: String, now: String)] { [
         "calendar_day": (Words.Card.Window.aDay, Words.Card.Window.today),
         "week": (Words.Card.Window.aWeek, Words.Card.Window.thisWeek),
         "rolling_24h": (Words.Card.Window.anyDay, Words.Card.Window.lastDay),
         "rolling_7d": (Words.Card.Window.anyWeek, Words.Card.Window.lastWeek),
         "rolling_1h": (Words.Card.Window.anyHour, Words.Card.Window.lastHour),
         "lifetime": (Words.Card.Window.inTotal, Words.Card.Window.soFar),
-    ]
+    ] }
 
     /// The window `raw`, in `words` when the server sent them.
     init(_ raw: String, each: String? = nil, now: String? = nil) {
         // "day" is how the app kept a window before it kept KIFF's own name.
-        let raw = raw == "day" ? "calendar_day" : raw
-        self.raw = raw
-        label = each ?? Self.known[raw]?.each ?? raw
-        current = now ?? Self.known[raw]?.now ?? raw
+        self.raw = raw == "day" ? "calendar_day" : raw
+        sentEach = each
+        sentNow = now
     }
 
     /// Ends an amount's total: "in total a day" for a day's, so a bare number reads apart from
