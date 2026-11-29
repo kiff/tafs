@@ -1119,3 +1119,36 @@ test("an act on what the page made unusable is refused disabled, and a checked r
   }
   await page.close();
 });
+
+test("a read names the shop's own GET search form, never a POST form, another site's, or one with a secret field", { skip: !playwright }, async () => {
+  const page = await open();
+  // The shop's page has a sign-in form (a password in it): never a search.
+  assert.equal((await page.evaluate(() => TafsPage.read())).search, undefined);
+  const searchOf = (html) =>
+    page.evaluate((h) => {
+      for (const f of document.querySelectorAll("form")) f.remove();
+      document.body.insertAdjacentHTML("beforeend", h);
+      return TafsPage.read().search;
+    }, html);
+  // The shop's search box: its action and the box's name, read and never sent.
+  assert.deepEqual(await searchOf(`<form action="/s?x=1#top" role="search"><input type="search" name="q"><button>Search</button></form>`),
+    { action: "https://shop.example/s", query_param: "q" });
+  assert.deepEqual(await searchOf(`<form action="https://www.shop.example/suche"><input type="text" name="k"><input type="hidden" name="ref" value="nav"></form>`),
+    { action: "https://www.shop.example/suche", query_param: "k" });
+  // Left out: a POST form, another site, plain http, two boxes, a hidden box, a code or card field.
+  for (const html of [
+    `<form method="post" action="/s"><input type="search" name="q"></form>`,
+    `<form action="https://other.example/s"><input type="search" name="q"></form>`,
+    `<form action="https://example/s"><input type="search" name="q"></form>`,
+    `<form action="http://shop.example/s"><input type="search" name="q"></form>`,
+    `<form action="/s"><input type="text" name="q"><input type="text" name="zip"></form>`,
+    `<form action="/s"><input type="search" name="q" style="display:none"></form>`,
+    `<form action="/s"><input type="search" name="q"><input name="otp" autocomplete="one-time-code"></form>`,
+    `<form action="/s"><input type="search" name="q"><input name="cardnumber"></form>`,
+    `<form action="/s"><input type="search"></form>`,
+  ]) {
+    assert.equal(await searchOf(html), undefined, html);
+  }
+  // Nothing was submitted: the page is where it was.
+  assert.equal(new URL(page.url()).pathname, "/account");
+});
