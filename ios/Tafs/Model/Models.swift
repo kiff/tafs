@@ -436,12 +436,17 @@ struct DoorLight: Hashable, Codable {
     var open: Bool
     var resting: Bool = false
     var knocks: Int = 0
+    /// Replies held for the owner to send through this door, and the newest one's line as its notification said it
+    /// (docs/doors.md): Needs you lists the taf in that line.
+    var replies: Int = 0
+    var replyLine: String? = nil
 
-    init(app: String, open: Bool, resting: Bool = false, knocks: Int = 0) {
+    init(app: String, open: Bool, resting: Bool = false, knocks: Int = 0, replies: Int = 0, replyLine: String? = nil) {
         self.app = app; self.open = open; self.resting = resting; self.knocks = knocks
+        self.replies = replies; self.replyLine = replyLine
     }
 
-    enum CodingKeys: String, CodingKey { case app, open, resting, knocks }
+    enum CodingKeys: String, CodingKey { case app, open, resting, knocks, replies, replyLine = "reply_line" }
     /// What's missing reads as nothing to show, so a rim never stops the list loading.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -449,7 +454,15 @@ struct DoorLight: Hashable, Codable {
         open = (try? c.decode(Bool.self, forKey: .open)) ?? false
         resting = (try? c.decode(Bool.self, forKey: .resting)) ?? false
         knocks = (try? c.decode(Int.self, forKey: .knocks)) ?? 0
+        replies = (try? c.decode(Int.self, forKey: .replies)) ?? 0
+        replyLine = (try? c.decodeIfPresent(String.self, forKey: .replyLine)) ?? nil
     }
+}
+
+extension Taf {
+    /// Replies held at its doors for the owner to send, and the newest one's line (tafs cloud's): Needs you's row.
+    var heldReplies: Int { (doors ?? []).reduce(0) { $0 + $1.replies } }
+    var heldReplyLine: String? { (doors ?? []).last { $0.replies > 0 && $0.replyLine?.isEmpty == false }?.replyLine }
 }
 
 /// An action a taf asked to take.
