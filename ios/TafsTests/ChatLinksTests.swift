@@ -65,6 +65,12 @@ final class ChatLinksTests: XCTestCase {
         XCTAssertEqual(ChatLinks.comparable("KIFF.DEV."), "kiff.dev")
         XCTAssertEqual(ChatLinks.comparable("\u{FF4B}\u{FF49}\u{FF46}\u{FF46}\u{3002}dev"), "kiff.dev", "fullwidth letters and an ideographic full stop")
         XCTAssertEqual(ChatLinks.comparable("app\u{FF0E}kiff\u{FF61}dev"), "app.kiff.dev")
+        // Code points a browser's host parsing drops: a soft hyphen, a zero-width space, a byte-order mark, a word joiner,
+        // a combining grapheme joiner. Each of these hosts resolves to kiff.dev in a browser.
+        for escaped in ["ki%C2%ADff.dev", "ki%E2%80%8Bff.dev", "kiff%EF%BB%BF.dev", "kiff%E2%81%A0.dev", "ki%CD%8Fff.dev"] {
+            XCTAssertEqual(ChatLinks.comparable(escaped), "kiff.dev", escaped)
+            if let u = URL(string: "https://\(escaped)/x") { XCTAssertEqual(ChatLinks.refusal(u), .own, escaped) }
+        }
         XCTAssertNil(ChatLinks.refusal(try url("https://notkiff.dev/")), "a host that only ends in the same letters isn't ours")
         XCTAssertNil(ChatLinks.refusal(try url("https://kiff.dev.shop.example/")))
         XCTAssertEqual(PageLinks.title(.blockedSelf), "This link won't open")

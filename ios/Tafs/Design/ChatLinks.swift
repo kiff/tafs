@@ -47,13 +47,16 @@ enum ChatLinks {
     }
 
     /// A host as a browser would resolve it, for comparing: percent-escapes decoded (`planque%2Ekiff%2Edev`), compatibility
-    /// forms folded (fullwidth `ｋｉｆｆ`), the other full stops a browser reads as dots (`。`, `．`, `｡`) made dots,
-    /// lowercased, with no dot at either end (`KIFF.DEV.`).
+    /// forms folded (fullwidth `ｋｉｆｆ`), the code points a browser's host parsing drops taken out (a soft hyphen, a
+    /// zero-width space, a word joiner, a byte-order mark, a grapheme joiner: Unicode's default-ignorable ones), the other
+    /// full stops a browser reads as dots (`。`, `．`, `｡`) made dots, lowercased, with no dot at either end (`KIFF.DEV.`).
     static func comparable(_ raw: String) -> String {
         var host = raw
         // Decoded until nothing changes, so a double-encoded escape (`%252E`) can't wait for a second decode elsewhere.
         while let decoded = host.removingPercentEncoding, decoded != host { host = decoded }
         host = host.precomposedStringWithCompatibilityMapping
+        host = String(String.UnicodeScalarView(host.unicodeScalars.filter { !$0.properties.isDefaultIgnorableCodePoint }))
+        host = host
             .replacingOccurrences(of: "\u{3002}", with: ".")
             .replacingOccurrences(of: "\u{FF0E}", with: ".")
             .replacingOccurrences(of: "\u{FF61}", with: ".")
