@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hostsIn, sitesMismatch } from "../src/cloud/instruction-sites.js";
+import { hostsIn, JOB_INSTRUCTIONS_MAX, sitesMismatch } from "../src/cloud/instruction-sites.js";
 
 // 29 Nov: a version that added two sites kept a paragraph naming the four old ones "only": the taf refused the new ones.
 describe("a browser taf's instructions against its sites", () => {
@@ -42,6 +42,18 @@ describe("a browser taf's instructions against its sites", () => {
     expect(b).toContain(`the paragraph "${four}" lists shop-a.example, shop-b.example but not store-e.example`);
     expect(b).toContain("Rewrite or drop that paragraph in how, never keep it beside a new one");
     expect(b).not.toContain("They read, in full");
+  });
+
+  // A job's instructions a version rewrote can reach 4,000 characters: "in full" carries every one of them, never a cut copy.
+  it("shows a long job's instructions whole, and never calls a cut copy whole", () => {
+    const long = `Find things on shop-a.example and shop-b.example only. ${"Report each find with its price and link. ".repeat(70)}`.trim();
+    expect(long.length).toBeGreaterThan(2900);
+    const said = sitesMismatch({ job: long }, sites, false)!;
+    expect(said).toContain(`They read, in full: «${long}»`);
+    const tooLong = `${long} ${"x".repeat(JOB_INSTRUCTIONS_MAX)}`;
+    const cut = sitesMismatch({ job: tooLong }, sites, false)!;
+    expect(cut).not.toContain("in full: «");
+    expect(cut).toContain("too long to show here");
   });
 
   it("checks nothing without sites", () => {

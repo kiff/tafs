@@ -29,8 +29,12 @@ function opening(para: string): string {
   return flat.length > 140 ? `${flat.slice(0, 140)}…` : flat;
 }
 
-/** The longest job's instructions a refusal carries in full, so Coach can rewrite them when it never saw them. */
-const JOB_SHOWN_MAX = 2000;
+/**
+ * The longest a taf's job instructions can be: a version's `how` (handler.ts VERSION_NOTES), the bound on
+ * `work.instructions`, so a refusal that says "in full" always carries them whole and a `how` rewritten from that copy
+ * never drops their tail.
+ */
+export const JOB_INSTRUCTIONS_MAX = 4000;
 
 /**
  * Why the instructions don't match the sites, for Coach, or undefined when they do. `job` is the version's job's own
@@ -63,7 +67,10 @@ export function sitesMismatch(parts: { job?: string; owner?: string }, sites: re
   const fix = jobWrong
     ? howSent
       ? "Rewrite or drop that paragraph in how, never keep it beside a new one, and send the result again"
-      : `This result sent no how, so its job's own instructions are still the ones from before. They read, in full: «${job.length > JOB_SHOWN_MAX ? `${job.slice(0, JOB_SHOWN_MAX)}…` : job}». Send how with them written again in full, that paragraph rewritten or dropped, never kept beside a new one, then send the result again`
+      : job.length <= JOB_INSTRUCTIONS_MAX
+        ? `This result sent no how, so its job's own instructions are still the ones from before. They read, in full: «${job}». Send how with them written again in full, that paragraph rewritten or dropped, never kept beside a new one, then send the result again`
+        // Longer than any version can hold (a taf from before the bound): never cut and called whole.
+        : "This result sent no how, so its job's own instructions are still the ones from before, too long to show here: ask the owner what they should say, write them again in full as how, never from a part of them, then send the result again"
     : "Rewrite that paragraph in notes, then send the result again";
   return `its instructions don't match its browser connection's sites (${sites.join(", ")}): ${problems.join("; ")}. ` +
     `Every list of its sites names all of them, with their start pages, and no other site. ${fix}`;
