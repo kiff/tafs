@@ -787,6 +787,125 @@ gone, still open), and goes on in a tab of the run's own; the run can't join one
   side panel (the toolbar's tafs button opens it), the toolbar's badge and the tab's group are what a page can't draw: the
   panel's Stop is the one to trust.
 
+## The structured read (0.2.27, being built; a draft for review)
+
+A read gives the page **as a structure, not a text dump**: what a person finds with a screen reader, each element with its
+role and its name, so a product tile is one item with its price, seller and delivery, and a long page is never cut in the
+middle of one. The same spec holds for planque's hosted browser; one shared vector (`vectors/browser-read.json`) is read
+by both. The plain-text read stays, as an option for an article, never the default.
+
+### `read_page {ref?, from?, from_print?, max_elements?}`
+
+Answers `{read_id, url, title, tree, more?, next_ref?, next_print?}`. `ref` reads one subtree; `from` and `from_print`
+take a read's `next_ref` and `next_print` and go on from there; a step carries `ref` or the pair, never both.
+
+- **A node is exactly `{ref, role, name, url?, children?, act?}`**, and nothing else: planque decodes a read strictly and
+  drops one with any other key, so a value can never arrive under a new name. A `text` node has a ref too (its element's
+  path and the run's place, `e1.2t0`); it's never a view act's target.
+  - `role`: the element's ARIA role (explicit, else implicit). **Plain text gets `text`**: a text run that is no element's
+    name of its own (a tile's "288,– €", "Sold by …") is a `text` node, **kept inside its tile**, in document order.
+  - `name`: the accessible name (`aria-labelledby`, `aria-label`, the content, `alt`, `title`), trimmed to 300 characters.
+    **It never includes an embedded field's value:** the name computation skips the embedded-control step (AccName's
+    "embedded control": a textbox's value, a combobox's or listbox's selected option, a range's value text) for every field
+    role, so `<label><input type=checkbox> Gift wrap for <input value="Anna Schmidt"></label>` names the checkbox
+    "Gift wrap for".
+  - `url`: a link's address.
+  - `act`: set only on a node a view act may target, every line of the allow-list below holding: `"link"`, `"select"`
+    (a sort or filter `<select>`, or an ARIA `listbox`/`menu` whose options are chosen), `"check"`, or `"page"`. planque
+    checks a view act against it (below).
+- **Refs are stable for the same page:** a ref is made from the node's place in document order (its path), never from a
+  per-tab counter, so `read_page {from: next_ref}` after a reload (the hosted browser keeps no tab between calls) goes on
+  from the same node. A page that changed since answers `page_changed`, never another node under the same ref: a ref
+  that no longer exists does, and so does `from` whose node isn't the one the read named. **`next_print`** is that
+  node's print, FNV-1a (32 bits, as 8 lower-case hex digits) over the UTF-8 of, for it and each node under it in
+  document order, its role, a line feed, its name as given and a line feed (a list item has no name of its own, so its
+  content is what tells it apart); `from_print` must equal the print of the node now at `from`. So a list that gained or lost an item above the
+  cut (a sponsored tile, a re-sort) answers `page_changed` instead of skipping items or giving some twice.
+- **Limited by elements, and by bytes:** the default read starts at the main content (`<main>` or `role="main"`, else the
+  body) and gives at most **200** elements (a caller may ask up to 400); `read_page {ref}` reads one subtree, up to 1,000.
+  An answer also stops at **64 KB**. Either way, `more: true` and `next_ref` say where the next read starts: the first node
+  not given, which may be inside a list. A long list is given in part, cut between whole items; an item (a list item, a
+  tile, a row) comes whole with its children and is never cut, and a read with `from` gives the containers around it
+  again, holding only what's after it. **An item bigger than a whole read is given whole** when it's the first thing
+  the read would give, past either limit, so a read is never empty and the next one always moves on. Hidden elements are left out, and open shadow roots are in
+  (slotted content through its slot).
+- **Fields give their role and label, never their value.** `textbox`, `searchbox`, `combobox`, `spinbutton`, `slider` and
+  anything `contenteditable` give `{ref, role, name}` with the label as `name`, and **a field has no children**: no text
+  of a `<textarea>` or an editable, whatever its runs. **A `<select>` or listbox gives its options
+  as `{ref, role: "option", name}` children, never which one is selected** (no `selected`, `aria-selected` or
+  `aria-checked` state on a field's options): a view act names the option to choose. **In a form of a refused kind**
+  (sign-in, sign-up, address, cart or checkout, by the same test as view acts), a select gives `{ref, role, name}` and no
+  options: there they can be the person's own (saved addresses, cards), and no view act may choose one anyway. Password, card and one-time-code
+  fields (`kindOf`, as today) aren't given at all. After a hand-over, editables in every open root are left out.
+- **Masking:** every `name` goes through `mask.js`'s `maskText` and every `url` through `maskURL`, the same two functions
+  as today's read; the hosted browser masks with the same rules (the vector proves one masked name and one masked URL).
+
+### `find {query}`
+
+Answers `{read_id, matches: [{ref, role, name}]}`: at most 20 nodes, best first, whose role matches a role word in the
+query (`link`, `button`, `select`/`sort`/`filter`, `option`, `tile`/`listitem`/`article`, `heading`) and whose name shares
+the query's other words. It matches **the page's own words**, never a translation, so a taf searches a German page in
+German ("55 Zoll"), and never a field's value. The vector has queries with their expected refs and order, one that matches
+nothing included.
+
+### View acts
+
+They change what a page shows and send nothing the person wrote: open a link, choose a sort, tick a filter, page a list.
+**A grant carries them as an operation of its own, `view`**, beside open, read and act, signed by the phone when the owner
+fingerprints the Card's view-acts line ("sort, filter and page lists on <sites>; never sign in, buy or send what you
+typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
+
+**A view act runs only when every line holds**, else it's refused with nothing done and the reason given:
+- **Allowed targets, and only these:**
+  1. `act: "link"`: an `<a>` with a real `https:` `href` on one of the grant's sites, done as a plain navigation to that
+     address (never `javascript:`, `#`, `data:` or no `href`, never a click whose script could do something else);
+  2. `act: "select"` or `"check"`: a sort or filter control, a `<select>`, a checkbox or radio, or an ARIA `listbox`/`menu`
+     (a `button` with `aria-haspopup`, its items `option`, `menuitemradio` or `menuitem`), **whose form has no typed field**
+     (text, email, tel, password, textarea, `contenteditable`) and isn't a sign-in, sign-up, address, cart or checkout form;
+  3. `act: "page"`: a pagination or "show more" control that is a link (as in 1) or a button **outside any form**.
+- **A form's kind** is read from the form's or its landmark's accessible name and from its fields: a password field or an
+  `autocomplete` of `username`, `email`, `street-address`, `postal-code` or `cc-*` anywhere in it makes it a sign-in,
+  address or checkout form, whatever its words.
+- **Always refused, whatever the label:** a submit (`type=submit`, a button without a type inside a form,
+  `requestSubmit`); anything in a form with a typed field or of a refused kind; anything whose name, **or nearby text**
+  (its own list item, tile or `article`), contains a refused word, in the page's language as well as English (the lists
+  are in the vector: en, de, fr, es, ja); a consent banner's buttons (a person's choice, never a taf's); any target on a
+  page that pays; anything off the grant's sites, the final address after redirects included; a target from any read but
+  the latest.
+- **Two guards, as for acts today.** planque never sees the page, so it checks the step against the latest read before
+  it goes out: the ref is in that read, carries `act` of the step's kind, a link's `url` is on the grant's sites, and its
+  name hits no refused word (planque runs the same lists). The reader's own check, on the page itself, is the second.
+- **A scripted view act sends nothing.** Choosing a sort or a filter, ticking a box, a "show more" button and an ARIA menu
+  run the page's own handlers, so words alone can't guard them. While one runs, the tab is fenced: the extension adds
+  declarativeNetRequest session rules (it has no `debugger` permission) that block, on that tab, every request whose
+  method isn't GET or HEAD and any new WebSocket; **and, for the site's own service worker (whose requests carry no tab,
+  `tabId: -1`), every request it starts from the grant's sites whose method isn't GET or HEAD**, so a handler can't hand
+  the send to its worker. The run's fence already stops every page and frame off the grant's sites. The hosted browser
+  intercepts the same in its own session.
+  - **How the extension knows:** `webRequest`, observing only (no warning at install; `declarativeNetRequestFeedback`
+    warns "Read your browsing history", and Chrome's documentation says it's meant for unpacked extensions). A listener on `onErrorOccurred` is added when the act starts and removed when its read
+    is taken, filtered to the run's tab (and `-1`), with no `extraInfoSpec`: it reads a blocked request's method, host
+    and error, and keeps only whether one was refused. Nothing of it is stored, logged or sent. Without that signal, a
+    view act is refused before it runs (`browser_unavailable`); it never answers as if it had succeeded.
+  - **What counts:** a blocked request with a body **to the grant's sites, or to a payment host** (the vector's
+    `payment_hosts`) answers `sent_data`, and a page off the sites `off_site`, with nothing done on the shop. A tracker's
+    blocked beacon elsewhere is blocked all the same, and doesn't fail the act.
+  - **After a `select` or `page` act,** an address whose path holds a cart or checkout word (the vector's `cart_paths`)
+    answers `refused_word`.
+  - **What the fence can't stop**, so nothing relies on it: a `GET` with a side effect (`/cart/add?sku=…`, a `GET`
+    beacon), and data on a WebSocket the page opened before the act. The word lists and the form's kind stay the guard
+    there.
+  - The fence is lifted when the act's read is taken. A plain `menuitem` counts
+  only inside a sort or filter menu (the menu's or its button's name is a sort or filter word, in the page's language);
+  any other menu item is refused (`not_a_view`).
+- **A view act answers with the read after it**, in the same call, with the resulting `url` and `in_address: false` when
+  the address didn't change (a sort done by script): a later open of that address won't show it, so the taf reads from
+  this answer. The hosted browser answers the same way.
+- **After any view act**, the next read still gives fields' roles and labels only.
+- **The page budget per site** isn't enforced yet, in the extension or in planque. Once it lands, opens, reads and view
+  acts count toward it; a view act that loads a new address is a page, and a read with `from` is a read of the same page,
+  not a new one.
+
 ## Masking
 
 What a read sends never carries:
