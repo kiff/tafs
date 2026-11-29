@@ -245,7 +245,8 @@ data class CommerceCheckout(
             val name = (o["name"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content ?: return null
             val amount = (o["amount"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content ?: return null
             if (o.keys.any { it !in setOf("name", "quantity", "amount") }) return null
-            val quantity = (o["quantity"] as? kotlinx.serialization.json.JsonPrimitive)?.content
+            // A quantity, when there is one, is text: anything else (a number, null, an object) is signed but not drawn as sent.
+            val quantity = o["quantity"]?.let { q -> (q as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content ?: return null }
             out += key to listOfNotNull(name, quantity, amount).joinToString("  ")
           }
         }
