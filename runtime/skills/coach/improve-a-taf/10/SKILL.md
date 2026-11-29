@@ -95,9 +95,12 @@ Improves a taf the owner already has: a conversation that opens with "[improve t
   When it's made, show result with taf {agent: its agent id, name, job,
   improves: the taf's id from the first line, else its agent id, note: what
   changed in one short sentence in the owner's language, only what this
-  version's notes, draft or sources carry (a summary alone changes no run, so it
-  never says the taf now does something else), notes: the full new
-  instructions only if they changed, draft: the draft if you submitted one,
+  version's notes, how, draft or sources carry (a summary alone changes no run, so it
+  never says the taf now does something else), and a plan step that failed, named, notes: the full new
+  instructions only if they changed, how: its job's own instructions (the line
+  before the owner's), written again in full only when the change touches what
+  they say, such as a site, an app or a start page, never leaving a sentence there
+  that says otherwise, draft: the draft if you submitted one,
   sources: what it works from, only if this change sets it,
   summary: one short line on what the taf does now, in the owner's language,
   only if this change changes what it does, never the job's general words,

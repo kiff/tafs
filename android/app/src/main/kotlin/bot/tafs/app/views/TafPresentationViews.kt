@@ -191,7 +191,7 @@ internal fun ConnectedToolsRing(taf: Taf, state: AppState, actions: TafActions, 
           if (confirming) DriveAlert(onDismissRequest = { confirming = false },
             confirmButton = { TextButton({ confirming = false; scope.launch { if (if (unused != null) actions.connections.disconnectUnused(taf.id, app.id) else actions.connections.disconnect(app.id)) chosen = null; actions.loadSetup(taf.id) } }, modifier = Modifier.confirms().testTag("connection-disconnect-confirm")) { Text(button, color = Theme.no) } },
             title = { Text(unused?.confirm?.title ?: Words.Connect.disconnectAppQuestion(app.name)) },
-            text = { Text(unused?.confirm?.body?.takeIf { it.isNotBlank() } ?: if (unused == null) Words.Connect.disconnectBody else "") }, containerColor = Theme.panel,
+            text = { ConnectionRemovalText(app) }, containerColor = Theme.panel,
             dismissButton = { TextButton({ confirming = false }) { Text(Words.Common.cancel, color = Theme.soft) } })
         }
         Spacer(Modifier.height(20.dp))
@@ -200,6 +200,19 @@ internal fun ConnectedToolsRing(taf: Taf, state: AppState, actions: TafActions, 
   }
   if (showJob) DriveAlert(onDismissRequest = { showJob = false }, title = { Text(taf.name) }, text = { Text(taf.job) },
     confirmButton = { TextButton({ showJob = false }) { Text(Words.Common.done, color = Theme.amberText) } }, containerColor = Theme.panel)
+}
+
+/**
+ * The removal confirmation's words: an unused connection's own body, or for one the taf uses, what removing it stops in tafs
+ * cloud's words (`removal`), read before the button, then the usual line.
+ */
+@Composable
+internal fun ConnectionRemovalText(app: bot.tafs.app.kiff.ConnectedApp) {
+  val unused = app.unused
+  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    if (unused == null) app.removal?.let { Text(it.words, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("connection-removal-words")) }
+    Text(unused?.confirm?.body?.takeIf { it.isNotBlank() } ?: if (unused == null) Words.Connect.disconnectBody else "")
+  }
 }
 
 @Composable
