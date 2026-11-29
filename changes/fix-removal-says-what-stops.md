@@ -1,0 +1,1 @@
+- **Remove access says what stops (Android).** When tafs cloud says that removing a connection the taf uses stops its live version, or a Card waiting for you, the confirmation shows those words before the button. Before, it asked only "Remove access?". See [the Android app](docs/android-app.md).

@@ -79,7 +79,15 @@ import java.net.URLEncoder
    * No version of the taf uses this connection and nothing waits on it (docs/api.md, "A connection no version uses"): tafs cloud's
    * line, its Disconnect button and the confirmation's words. Only to someone who manages the taf; the app works out none of it.
    */
-  @Serializable(with = LenientUnused::class) val unused: Unused? = null)
+  @Serializable(with = LenientUnused::class) val unused: Unused? = null,
+  /**
+   * The taf uses this connection (docs/api.md, "The taf's setup"): tafs cloud's line saying what the plain Remove access stops,
+   * shown in its confirmation. None when nothing stops, or when tafs cloud doesn't say; the app works out none of it.
+   */
+  @Serializable(with = LenientRemoval::class) val removal: Removal? = null)
+
+/** What removing a connection the taf uses stops, in tafs cloud's words (the live version, a Card waiting on the owner). */
+@Serializable data class Removal(val words: String = "")
 
 /** tafs cloud's words for a connection no version uses: the line, the button ("Disconnect") and the confirmation it asks. */
 @Serializable data class Unused(val words: String = "", val remove: String = "", val confirm: UnusedConfirm = UnusedConfirm())
@@ -126,6 +134,7 @@ open class LenientOne<T : Any>(private val item: kotlinx.serialization.KSerializ
 
 /** Drawn only with every word tafs cloud sends for it: the app has none of its own for this. */
 object LenientUnused : LenientOne<Unused>(Unused.serializer(), { it.words.isNotBlank() && it.remove.isNotBlank() && it.confirm.title.isNotBlank() })
+object LenientRemoval : LenientOne<Removal>(Removal.serializer(), { it.words.isNotBlank() })
 object LenientWayLine : LenientOne<WayLine>(WayLine.serializer(), { it.title.isNotBlank() })
 object LenientBrowsingSwitch : LenientOne<BrowsingSwitch>(BrowsingSwitch.serializer(), { it.words.button.isNotBlank() && it.ask.isNotBlank() })
 /** Nothing to draw without the way's title: then the taf's browsing isn't shown. */
