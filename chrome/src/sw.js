@@ -235,7 +235,7 @@ async function qrPollHere() {
   if (read.waiting) return { waiting: true };
   if (read.claimed) {
     if (!pending.phoneKey) await chrome.storage.session.set({ qr_pending: { ...pending, phoneKey: read.phoneKey } });
-    return { match: read.match };
+    return { match: read.match, account: read.account, accepted: !!pending.accepted };
   }
   await chrome.storage.session.remove("qr_pending");
   if (read.error) {
@@ -251,6 +251,23 @@ async function qrPollHere() {
   await connect();
   publish();
   return { paired: true, name: read.confirmed.name };
+}
+
+/**
+ * The person at this Chrome answers the claim: Pair lets the extension take the phone's confirmation; Cancel ends the
+ * pairing on planque (as a refused proof does: logged, never confirmed) and forgets it here.
+ */
+async function qrAnswerHere(yes) {
+  const { qr_pending: pending } = await chrome.storage.session.get("qr_pending");
+  if (!pending || !pending.phoneKey) return { error: "none" };
+  if (yes) {
+    await chrome.storage.session.set({ qr_pending: { ...pending, accepted: true } });
+    return { accepted: true };
+  }
+  await fetch(config().api + "/v1/extension/pairings/" + pending.lookup + "/refused?key=" + encodeURIComponent(pending.key), { method: "POST" }).catch(() => {});
+  await chrome.storage.session.remove("qr_pending");
+  await indexedStore.set("qr_keys", null);
+  return { cancelled: true };
 }
 
 async function pollPairing() {
@@ -464,6 +481,8 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
     poll: () => pollPairing(),
     qr_start: () => qrStartHere(m.typed),
     qr_poll: () => qrPollHere(),
+    qr_accept: () => qrAnswerHere(true),
+    qr_cancel: () => qrAnswerHere(false),
     unpair: () => unpairHere(),
     pause: async () => runner.pause(m.run),
     resume: async () => runner.resume(m.run),

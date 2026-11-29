@@ -760,3 +760,7 @@ button.link {
   font-weight: 400;
 }
 
+.account {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

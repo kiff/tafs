@@ -357,6 +357,10 @@ const qrPairing = {
       $("qrTyped").hidden = true;
       $("qrMatch").hidden = false;
       $("qrMatchCode").textContent = next.match;
+      // The account it would join, as planque names it; without one, the question is asked without the name.
+      $("qrAccount").textContent = next.account ? t("pair_qr_account", next.account) : t("pair_qr_account_unnamed");
+      $("qrAnswer").hidden = next.accepted;
+      $("qrAccepted").hidden = !next.accepted;
       $("qrStatus").textContent = "";
     }
     this.timer = setTimeout(() => this.poll(), 2000);
@@ -374,6 +378,19 @@ const qrPairing = {
     $("qrPair").hidden = true;
     $("codePair").hidden = false;
   },
+};
+
+// The person at this Chrome answers the claim: only Pair here lets the phone's confirmation in (qrpair.js).
+$("qrPairBtn").onclick = async () => {
+  const r = await send({ type: "qr_accept" });
+  if (r.accepted) {
+    $("qrAnswer").hidden = true;
+    $("qrAccepted").hidden = false;
+  }
+};
+$("qrCancelBtn").onclick = async () => {
+  await send({ type: "qr_cancel" });
+  qrPairing.ended("pair_qr_cancelled");
 };
 
 $("qrNew").onclick = () => {

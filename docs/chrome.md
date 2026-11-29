@@ -169,9 +169,14 @@ fingerprint. The owner's own side panel shows no code for someone else's Chrome.
    `GET /v1/extension/pairings/{lookup}?key=…` (**200** `{claimed: true, phone_key, phone_proof}`), checks the phone's proof,
    and shows the code. The phone asks "Open the tafs side panel in your Chrome. Does it show K7Q2?". **No** ends the
    pairing (planque forgets the lookup: Chrome reads **410**).
-6. **Yes, then the fingerprint**, confirms as a typed code does (`…/confirm`), with the QR `phone_proof`. Chrome takes the
-   confirmation only for the phone key it showed the code for, checks the phone's signature itself, and is paired.
-7. **Afterwards** every device on the account is told "Chrome on Mac was paired", with Remove on the notice (the phones).
+6. **The person at the Chrome says yes too.** With the match code the side panel shows **Pair** and **Cancel**, and the
+   account it would join when planque names it (a masked address from the claiming session). Anyone who saw the QR (a
+   shared screen, a call, a photo) holds `S`, so they could claim and confirm from their own account with equal codes;
+   they can't press Pair in this Chrome. Cancel ends the pairing (`/refused`).
+7. **Yes on the phone, then the fingerprint**, confirms as a typed code does (`…/confirm`), with the QR `phone_proof`.
+   Chrome takes the confirmation only once Pair was pressed in it, only for the phone key it showed the code for, checks
+   the phone's signature itself, and is paired.
+8. **Afterwards** every device on the account is told "Chrome on Mac was paired", with Remove on the notice (the phones).
 
 The typed code from the phone ("Pairing: it starts on the phone") stays until the phones scan, and the panel offers it
 whenever planque doesn't know the QR start (404).

@@ -192,6 +192,12 @@ test("a QR pairing runs start → waiting → claimed with a match code → conf
   pending.phoneKey = claimed.phoneKey;
   assert.equal((await read()).claimed, true, "still claimed until the phone confirms");
   await phone.confirm();
+  // The phone has confirmed, but nobody pressed Pair in this Chrome: the claim still shows, nothing is paired.
+  const unanswered = await read();
+  assert.equal(unanswered.claimed, true);
+  assert.equal(unanswered.confirmed, undefined);
+  assert.equal(unanswered.match, claimed.match);
+  pending.accepted = true;
   const done = await read();
   assert.equal(done.confirmed.chromeId, "chr_1");
   assert.equal(done.confirmed.phoneKey, phoneKey);
@@ -263,7 +269,9 @@ test("the panel's next step: a failed proof, an expired or turned-down code and 
   const { qrNext, QR_REFRESH_MS, QR_SHOW_FOR_MS } = await import("../src/qrpair.js");
   const at = { claimed: false, shownAt: 0, firstAt: 0, now: 1000 };
   assert.deepEqual(qrNext({ paired: true }, at), { step: "paired" });
-  assert.deepEqual(qrNext({ match: "K7Q2" }, at), { step: "match", match: "K7Q2" });
+  assert.deepEqual(qrNext({ match: "K7Q2" }, at), { step: "match", match: "K7Q2", account: null, accepted: false });
+  assert.deepEqual(qrNext({ match: "K7Q2", account: "j•••@example.com", accepted: true }, at), { step: "match", match: "K7Q2", account: "j•••@example.com", accepted: true });
+  assert.deepEqual(qrNext({ cancelled: true }, at), { step: "ended", words: "pair_qr_cancelled" });
   assert.deepEqual(qrNext({ waiting: true }, at), { step: "poll" });
   // Never a retry with the same S: every failure ends, and only the owner's "Show a new code" starts again (a new S).
   for (const [error, words] of [["proof", "pair_error_qr_proof"], ["expired", "pair_error_qr_expired"], ["none", "pair_error_qr_expired"], ["planque", "pair_error_planque"], ["busy", "pair_error_busy"]]) {
@@ -272,8 +280,40 @@ test("the panel's next step: a failed proof, an expired or turned-down code and 
   }
   // An unclaimed QR is replaced after a minute (a new lookup and S), until ten minutes; a claimed one is never replaced.
   assert.deepEqual(qrNext({ waiting: true }, { ...at, now: QR_REFRESH_MS }), { step: "renew" });
-  assert.deepEqual(qrNext({ match: "K7Q2" }, { ...at, claimed: true, now: QR_REFRESH_MS * 5 }), { step: "match", match: "K7Q2" });
+  assert.deepEqual(qrNext({ match: "K7Q2" }, { ...at, claimed: true, now: QR_REFRESH_MS * 5 }), { step: "match", match: "K7Q2", account: null, accepted: false });
   assert.deepEqual(qrNext({ waiting: true }, { ...at, claimed: true, now: QR_REFRESH_MS * 5 }), { step: "poll" });
   assert.deepEqual(qrNext({ waiting: true }, { claimed: false, shownAt: QR_SHOW_FOR_MS - 1000, firstAt: 0, now: QR_SHOW_FOR_MS + QR_REFRESH_MS }), { step: "ended", words: null });
+});
+
+test("someone who saw the QR and paired from their own account can't finish it: Chrome takes no confirmation until Pair is pressed here", async () => {
+  const { readQRPairing } = await import("../src/qrpair.js");
+  // The stranger holds S (they saw the code): their proofs hold, the match code is equal, they confirm with their fingerprint.
+  const s = await scene();
+  await s.phone.claim();
+  const pending = { lookup: s.started.code.lookup, secret: s.started.code.secret, key: s.started.key };
+  const read = () => readQRPairing({ fetchFn: s.planque, api: "https://planque.test", pending, keyPair: s.chromeKeys });
+  const claimed = await read();
+  pending.phoneKey = claimed.phoneKey;
+  s.rows.get(s.started.code.lookup).claim.account = "s•••@stranger.example";
+  await s.phone.confirm();
+  for (let i = 0; i < 3; i++) {
+    const r = await read();
+    assert.equal(r.confirmed, undefined, "never paired without Pair in this Chrome");
+    assert.equal(r.claimed, true);
+  }
+  // planque's confirmation carries no account; the claim's does, and the panel names it.
+  s.rows.get(s.started.code.lookup).confirmation = null;
+  assert.equal((await read()).account, "s•••@stranger.example");
+});
+
+test("the account a claim names is shown as one plain line, or not at all", async () => {
+  const { accountShown } = await import("../src/qrpair.js");
+  assert.equal(accountShown("j•••@example.com"), "j•••@example.com");
+  assert.equal(accountShown("  j•••@example.com \n"), "j•••@example.com");
+  assert.equal(accountShown("j•••@exa\u202Emoc.elpmaxe"), "j•••@examoc.elpmaxe", "no direction override");
+  assert.equal(accountShown("x".repeat(81)), null);
+  assert.equal(accountShown(""), null);
+  assert.equal(accountShown(undefined), null);
+  assert.equal(accountShown({ email: "a" }), null);
 });
 

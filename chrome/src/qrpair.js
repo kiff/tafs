@@ -196,12 +196,33 @@ export async function readQRPairing({ fetchFn, api, pending, keyPair }) {
   if (answer && answer.claimed === true && answer.phone_sig === undefined) {
     if (pending.phoneKey && answer.phone_key !== pending.phoneKey) return refused();
     if (!(await proofOK(answer.phone_key, answer.phone_proof))) return refused();
-    return { claimed: true, phoneKey: answer.phone_key, match: await matchCode(pending.secret, spki, answer.phone_key, pending.lookup) };
+    return {
+      claimed: true,
+      phoneKey: answer.phone_key,
+      match: await matchCode(pending.secret, spki, answer.phone_key, pending.lookup),
+      account: accountShown(answer.account),
+    };
   }
   // A confirmation is taken only for the phone whose code this Chrome showed: the owner compared that code.
   if (!pending.phoneKey || !answer || answer.phone_key !== pending.phoneKey) return refused();
+  // ...and only once the person at this Chrome pressed Pair. Whoever saw the QR (a shared screen, a photo) holds S and
+  // could claim and confirm from their own account; they can't press Pair here. Until then the claim still shows.
+  if (!pending.accepted) {
+    if (!(await proofOK(answer.phone_key, answer.phone_proof))) return refused();
+    return { claimed: true, phoneKey: answer.phone_key, match: await matchCode(pending.secret, spki, answer.phone_key, pending.lookup), account: accountShown(answer.account) };
+  }
   const confirmed = await checkConfirmation(pending.secret, keyPair, answer, { phoneProofOK: proofOK });
   return confirmed ? { confirmed } : refused();
+}
+
+/**
+ * The account a claim would pair this Chrome with, as planque names it from the claiming session (a masked address):
+ * shown as text only, one line, at most 80 characters; anything else is not shown.
+ */
+export function accountShown(account) {
+  if (typeof account !== "string") return null;
+  const line = account.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, "").trim();
+  return line && line.length <= 80 ? line : null;
 }
 
 /**
@@ -215,7 +236,8 @@ export async function readQRPairing({ fetchFn, api, pending, keyPair }) {
  */
 export function qrNext(read, { claimed, shownAt, firstAt, now }) {
   if (read.paired) return { step: "paired" };
-  if (read.match) return { step: "match", match: read.match };
+  if (read.cancelled) return { step: "ended", words: "pair_qr_cancelled" };
+  if (read.match) return { step: "match", match: read.match, account: read.account || null, accepted: !!read.accepted };
   if (read.error) {
     const words = read.error === "expired" || read.error === "none" ? "pair_error_qr_expired" : read.error === "proof" ? "pair_error_qr_proof" : "pair_error_" + read.error;
     return { step: "ended", words };
