@@ -1,0 +1,24 @@
+{
+  "about": "Pairing a Chrome by QR (docs/chrome.md, \"Pairing by QR\"): the same inputs give the same proofs and match code in the extension (chrome/test/vectors.test.js), the phones and planque. Written apart in Python. The keys are vectors/chrome-pairing.json's chrome_key and phone_key, and kiff_offer its kiff_offer.",
+  "alphabet": "23456789ABCDEFGHJKMNPQRSTVWXYZ",
+  "match_alphabet": "23456789ABCDEFGHJKMNPQRTVWXYZ",
+  "qr": {
+    "lookup": "K7QF29XMDPQRT",
+    "secret": "23456789ABCDEFGHJKMNPQRSTVW",
+    "text": "TAFS-PAIR:1:K7QF29XMDPQRT.23456789ABCDEFGHJKMNPQRSTVW",
+    "extension_proof": "EdIMuM-TRmSdj_M9hn7faBf2WUCuuyHrCLdVOgIbQ4A",
+    "extension_proof_with_kiff_offer": "QIdj2HjNFq9_qLxP3b-zTNkIAOTDBX1fpqh5mLy-OWE",
+    "phone_proof": "UOW2XfA1rIo_bJ9XsS4DaLpnVXFPTIpdwAjG4Pp7pmg",
+    "match_code": "BZHG",
+    "match_code_with_another_phone_key": "YZPG"
+  },
+  "typed": {
+    "lookup": "K7QF29XM",
+    "secret": "DPQRSTVWXYZ234567",
+    "text": "K7QF-29XM-DPQR-STVW-XYZ2-3456-7",
+    "extension_proof": "aRO0ZguETMVDlzJPg8BWXC63BkuCV8SQ8UXHO9jy0Os",
+    "extension_proof_with_kiff_offer": "CTYVbeVuxS1EOJKoeabs7xo9oONi89cf6JBGkWETz5o",
+    "phone_proof": "QC9-o4RdeIckz4Q6Cv7MuTbhrZ2knHDF9NxcqBzzIdE",
+    "match_code": "9CP9"
+  }
+}

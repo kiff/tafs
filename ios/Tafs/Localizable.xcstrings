@@ -155349,6 +155349,1847 @@
         }
       }
     },
+    "chrome.pair_camera_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يستطيع tafs استخدام الكاميرا. اسمح بذلك في الإعدادات، أو اكتب الرمز."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs kameradan istifadə edə bilmir. Ayarlarda icazə verin və ya kodu yazın."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs не може да използва камерата. Разрешете го в Настройки или въведете кода."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ক্যামেরা ব্যবহার করতে পারছে না। সেটিংসে অনুমতি দিন, বা কোডটি লিখুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs no pot fer servir la càmera. Permet-ho a Configuració o escriu el codi."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs nemůže použít fotoaparát. Povolte to v Nastavení, nebo zadejte kód."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs kann die Kamera nicht nutzen. Erlaube es in den Einstellungen oder gib den Code ein."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs can't use the camera. Allow it in Settings, or type the code."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs no puede usar la cámara. Permítelo en Ajustes o escribe el código."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ei saa kaamerat kasutada. Luba see seadetes või sisesta kood."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ne peut pas utiliser l'appareil photo. Autorisez-le dans Réglages, ou saisissez le code."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs לא יכול להשתמש במצלמה. אפשר להתיר זאת בהגדרות, או להקליד את הקוד."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs कैमरा इस्तेमाल नहीं कर सकता। सेटिंग्स में अनुमति दें, या कोड लिखें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ne može koristiti kameru. Dopustite to u Postavkama ili unesite kod."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tafs nem tudja használni a kamerát. Engedélyezd a Beállításokban, vagy írd be a kódot."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs-ը չի կարող օգտագործել տեսախցիկը։ Թույլատրեք Կարգավորումներում կամ մուտքագրեք կոդը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs tidak dapat menggunakan kamera. Izinkan di Pengaturan, atau ketik kodenya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs non può usare la fotocamera. Consentilo in Impostazioni, oppure inserisci il codice."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafsはカメラを使えません。設定で許可するか、コードを入力してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs-ს კამერის გამოყენება არ შეუძლია. დაუშვით პარამეტრებში ან აკრიფეთ კოდი."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs មិនអាចប្រើកាមេរ៉ាបានទេ។ សូមអនុញ្ញាតក្នុងការកំណត់ ឬវាយលេខកូដ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs가 카메라를 사용할 수 없습니다. 설정에서 허용하거나 코드를 입력하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ໃຊ້ກ້ອງບໍ່ໄດ້. ອະນຸຍາດໃນການຕັ້ງຄ່າ ຫຼື ພິມລະຫັດ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„tafs“ negali naudoti kameros. Leiskite tai nustatymuose arba įveskite kodą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs nevar izmantot kameru. Atļauj to iestatījumos vai ievadi kodu."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs не може да ја користи камерата. Дозволи го тоа во Поставки или внеси го кодот."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs камер ашиглаж чадахгүй байна. Тохиргоонд зөвшөөрөх эсвэл кодыг бичнэ үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ले क्यामेरा प्रयोग गर्न सक्दैन। सेटिङमा अनुमति दिनुहोस्, वा कोड लेख्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs kan de camera niet gebruiken. Sta het toe in Instellingen of typ de code."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs nie może używać aparatu. Zezwól na to w Ustawieniach albo wpisz kod."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tafs não pode usar a câmara. Permita-o em Definições ou escreva o código."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tafs não pode usar a câmera. Permita em Configurações ou digite o código."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs nu poate folosi camera. Permiteți acest lucru în Configurări sau introduceți codul."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs nemôže použiť fotoaparát. Povoľte to v Nastaveniach alebo zadajte kód."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ne more uporabiti kamere. Dovolite to v Nastavitvah ali vnesite kodo."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs nuk mund ta përdorë kamerën. Lejojeni te Cilësimet, ose shkruani kodin."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ne može da koristi kameru. Dozvolite to u Podešavanjima ili unesite kod."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ใช้กล้องไม่ได้ อนุญาตในการตั้งค่า หรือพิมพ์รหัส"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs kamerany ulanyp bilmeýär. Sazlamalarda rugsat beriň ýa-da kody ýazyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs kamerayı kullanamıyor. Ayarlar'da izin verin ya da kodu yazın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs کیمرا استعمال نہیں کر سکتا۔ سیٹنگز میں اجازت دیں، یا کوڈ لکھیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs không dùng được camera. Hãy cho phép trong Cài đặt, hoặc nhập mã."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs 無法使用相機。請在「設定」中允許，或輸入代碼。"
+          }
+        }
+      }
+    },
+    "chrome.pair_code_gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعد Chrome يعرض ذلك الرمز. اعرض رمزًا جديدًا، ثم امسحه."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome artıq o kodu göstərmir. Yenisini göstərin, sonra skan edin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome вече не показва този код. Покажете нов и го сканирайте."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome আর সেই কোড দেখাচ্ছে না। নতুন কোড দেখান, তারপর স্ক্যান করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome ja no mostra aquest codi. Mostra'n un de nou i escaneja'l."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome už ten kód nezobrazuje. Zobrazte nový a naskenujte ho."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome zeigt diesen Code nicht mehr. Zeig einen neuen Code und scanne ihn."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome no longer shows that code. Show a new code, then scan it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome ya no muestra ese código. Muestra uno nuevo y escanéalo."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome ei näita enam seda koodi. Näita uut koodi ja skanni see."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome n'affiche plus ce code. Affichez un nouveau code, puis scannez-le."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome כבר לא מציג את הקוד הזה. יש להציג קוד חדש ואז לסרוק אותו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome अब वह कोड नहीं दिखा रहा। नया कोड दिखाएँ, फिर स्कैन करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome više ne prikazuje taj kod. Prikažite novi, zatim ga skenirajte."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Chrome már nem mutatja azt a kódot. Jeleníts meg újat, és olvasd be."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-ն այլևս ցույց չի տալիս այդ կոդը։ Ցույց տվեք նորը, ապա սկանավորեք։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome tidak lagi menampilkan kode itu. Tampilkan kode baru, lalu pindai."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome non mostra più quel codice. Mostrane uno nuovo, poi scansionalo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chromeにそのコードはもう表示されていません。新しいコードを表示してスキャンしてください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome ამ კოდს აღარ აჩვენებს. აჩვენეთ ახალი და დაასკანერეთ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome លែងបង្ហាញលេខកូដនោះហើយ។ សូមបង្ហាញលេខកូដថ្មី រួចស្កេនវា។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome에 그 코드가 더 이상 표시되지 않습니다. 새 코드를 표시한 뒤 스캔하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome ບໍ່ສະແດງລະຫັດນັ້ນແລ້ວ. ສະແດງລະຫັດໃໝ່ ແລ້ວສະແກນມັນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Chrome“ nebe rodo to kodo. Parodykite naują ir nuskaitykite jį."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome vairs nerāda šo kodu. Parādi jaunu kodu un noskenē to."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome повеќе не го прикажува тој код. Прикажи нов, па скенирај го."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome тэр кодыг харуулахаа больсон. Шинийг харуулаад уншуулна уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome ले अब त्यो कोड देखाउँदैन। नयाँ कोड देखाउनुहोस्, अनि स्क्यान गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome toont die code niet meer. Toon een nieuwe code en scan die."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome nie pokazuje już tego kodu. Pokaż nowy kod i go zeskanuj."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Chrome já não mostra esse código. Mostre um novo e leia-o."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Chrome não mostra mais esse código. Mostre um novo e escaneie."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome nu mai afișează codul acela. Afișați unul nou, apoi scanați-l."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome už ten kód nezobrazuje. Zobrazte nový a naskenujte ho."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome te kode ne prikazuje več. Prikažite novo in jo skenirajte."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome nuk e shfaq më atë kod. Shfaqni një të ri, pastaj skanojeni."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome više ne prikazuje taj kod. Prikažite novi, zatim ga skenirajte."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome ไม่แสดงรหัสนั้นแล้ว แสดงรหัสใหม่ แล้วสแกน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome indi ol kody görkezmeýär. Täzesini görkeziň, soňra skanirläň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome artık o kodu göstermiyor. Yeni bir kod gösterin, sonra tarayın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome اب وہ کوڈ نہیں دکھا رہا۔ نیا کوڈ دکھائیں، پھر اسکین کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome không còn hiện mã đó. Hiện mã mới, rồi quét."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome 已不再顯示該代碼。請顯示新代碼，再掃描。"
+          }
+        }
+      }
+    },
+    "chrome.pair_ended": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُقرن شيء. لتحاول مرة أخرى، اعرض رمزًا جديدًا في Chrome."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heç nə cütləşdirilmədi. Yenidən cəhd üçün Chrome-da yeni kod göstərin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нищо не е сдвоено. За да опитате отново, покажете нов код в Chrome."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কিছুই জোড়া লাগানো হয়নি। আবার চেষ্টা করতে Chrome-এ নতুন কোড দেখান।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No s'ha aparellat res. Per tornar-ho a provar, mostra un codi nou a Chrome."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nic se nespárovalo. Chcete-li to zkusit znovu, zobrazte v Chromu nový kód."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es wurde nichts gekoppelt. Zeig in Chrome einen neuen Code, um es noch einmal zu versuchen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing was paired. To try again, show a new code in Chrome."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se vinculó nada. Para volver a intentarlo, muestra un código nuevo en Chrome."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Midagi ei seotud. Uuesti proovimiseks näita Chrome'is uut koodi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien n'a été associé. Pour réessayer, affichez un nouveau code dans Chrome."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שום דבר לא צומד. כדי לנסות שוב, יש להציג קוד חדש ב-Chrome."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कुछ नहीं जोड़ा गया। फिर से कोशिश करने के लिए Chrome में नया कोड दिखाएँ।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ništa nije upareno. Da biste pokušali ponovno, prikažite novi kod u Chromeu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semmi nem lett párosítva. Az újrapróbáláshoz jeleníts meg új kódot a Chrome-ban."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ոչինչ չզուգակցվեց։ Նորից փորձելու համար Chrome-ում ցույց տվեք նոր կոդ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada yang dipasangkan. Untuk mencoba lagi, tampilkan kode baru di Chrome."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato associato nulla. Per riprovare, mostra un nuovo codice in Chrome."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "何もペアリングされていません。もう一度試すには、Chromeで新しいコードを表示してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "არაფერი დაწყვილებულა. ხელახლა საცდელად Chrome-ში აჩვენეთ ახალი კოდი."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "គ្មានអ្វីត្រូវបានផ្គូផ្គងទេ។ ដើម្បីសាកម្តងទៀត សូមបង្ហាញលេខកូដថ្មីក្នុង Chrome។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아무것도 페어링되지 않았습니다. 다시 시도하려면 Chrome에서 새 코드를 표시하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບໍ່ມີຫຍັງຖືກຈັບຄູ່. ເພື່ອລອງອີກຄັ້ງ ໃຫ້ສະແດງລະຫັດໃໝ່ໃນ Chrome."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niekas nesusieta. Norėdami bandyti dar kartą, „Chrome“ parodykite naują kodą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nekas netika savienots pārī. Lai mēģinātu vēlreiz, parādi pārlūkā Chrome jaunu kodu."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ништо не е спарено. За да се обидеш повторно, прикажи нов код во Chrome."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Юу ч хослуулаагүй. Дахин оролдохын тулд Chrome-д шинэ код харуулна уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "केही जोडिएन। फेरि प्रयास गर्न Chrome मा नयाँ कोड देखाउनुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er is niets gekoppeld. Toon in Chrome een nieuwe code om het opnieuw te proberen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nic nie zostało powiązane. Aby spróbować ponownie, pokaż w Chrome nowy kod."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada foi associado. Para tentar de novo, mostre um novo código no Chrome."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada foi associado. Para tentar de novo, mostre um novo código no Chrome."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu s-a asociat nimic. Pentru a încerca din nou, afișați un cod nou în Chrome."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nič sa nespárovalo. Ak to chcete skúsiť znova, zobrazte v Chrome nový kód."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nič ni bilo seznanjeno. Za nov poskus prikažite v Chromu novo kodo."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asgjë nuk u çiftua. Për të provuar sërish, shfaqni një kod të ri në Chrome."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ništa nije upareno. Da biste pokušali ponovo, prikažite novi kod u Chrome-u."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่มีอะไรถูกจับคู่ หากต้องการลองอีกครั้ง ให้แสดงรหัสใหม่ใน Chrome"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiç zat goşalanmady. Täzeden synanyşmak üçin Chrome-da täze kod görkeziň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiçbir şey eşleştirilmedi. Yeniden denemek için Chrome'da yeni bir kod gösterin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کچھ نہیں جوڑا گیا۔ دوبارہ کوشش کے لیے Chrome میں نیا کوڈ دکھائیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có gì được ghép đôi. Để thử lại, hãy hiện mã mới trong Chrome."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未配對任何項目。若要再試一次，請在 Chrome 中顯示新代碼。"
+          }
+        }
+      }
+    },
+    "chrome.pair_match_no": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xeyr"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "না"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nein"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ei"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नहीं"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nem"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ոչ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いいえ"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "არა"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ទេ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아니요"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບໍ່"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nē"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үгүй"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "होइन"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nee"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jo"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ýok"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hayır"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نہیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "否"
+          }
+        }
+      }
+    },
+    "chrome.pair_match_not_page": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صفحة الويب التي تعرض رمزًا ليست لوحتك الجانبية."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod göstərən veb səhifə sizin yan paneliniz deyil."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уеб страница, която показва код, не е вашият страничен панел."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কোড দেখানো একটি ওয়েব পেজ আপনার সাইড প্যানেল নয়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una pàgina web que mostra un codi no és el teu tauler lateral."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webová stránka s kódem není váš boční panel."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Webseite, die einen Code zeigt, ist nicht deine Seitenleiste."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A web page showing a code isn't your side panel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una página web que muestra un código no es tu panel lateral."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koodi näitav veebileht ei ole sinu külgpaneel."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une page web qui affiche un code n'est pas votre panneau latéral."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "דף אינטרנט שמציג קוד אינו החלונית הצדדית שלך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोड दिखाने वाला वेब पेज आपका साइड पैनल नहीं है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Web-stranica koja prikazuje kod nije vaša bočna ploča."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Egy kódot mutató weboldal nem a te oldalpaneled."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Կոդ ցույց տվող վեբէջը ձեր կողային վահանակը չէ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halaman web yang menampilkan kode bukan panel samping Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una pagina web che mostra un codice non è il tuo pannello laterale."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コードを表示しているウェブページは、サイドパネルではありません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ვებგვერდი, რომელიც კოდს აჩვენებს, თქვენი გვერდითი პანელი არ არის."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ទំព័របណ្ដាញដែលបង្ហាញលេខកូដ មិនមែនជាផ្ទាំងចំហៀងរបស់អ្នកទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "코드를 보여 주는 웹페이지는 사이드 패널이 아닙니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ໜ້າເວັບທີ່ສະແດງລະຫັດ ບໍ່ແມ່ນແຖບດ້ານຂ້າງຂອງທ່ານ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tinklalapis, kuriame rodomas kodas, nėra jūsų šoninis skydelis."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tīmekļa lapa, kas rāda kodu, nav tavs sānu panelis."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Веб-страница што прикажува код не е твојот страничен панел."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Код харуулж буй вэб хуудас бол таны хажуугийн самбар биш."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोड देखाउने वेब पेज तपाईंको साइड प्यानल होइन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een webpagina die een code toont, is niet je zijpaneel."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strona internetowa z kodem to nie Twój panel boczny."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma página web a mostrar um código não é o seu painel lateral."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma página da web mostrando um código não é o seu painel lateral."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O pagină web care afișează un cod nu este panoul dvs. lateral."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Webová stránka s kódom nie je váš bočný panel."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spletna stran, ki prikazuje kodo, ni vaša stranska plošča."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Një faqe interneti që shfaq një kod nuk është paneli juaj anësor."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veb-stranica koja prikazuje kod nije vaš bočni panel."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หน้าเว็บที่แสดงรหัสไม่ใช่แผงด้านข้างของคุณ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod görkezýän web sahypa siziň gapdal paneliňiz däl."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod gösteren bir web sayfası yan paneliniz değildir."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کوڈ دکھانے والا ویب پیج آپ کا سائیڈ پینل نہیں ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trang web hiện một mã không phải là bảng bên của bạn."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顯示代碼的網頁並不是您的側邊面板。"
+          }
+        }
+      }
+    },
+    "chrome.pair_match_question": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح لوحة tafs الجانبية في Chrome. هل تعرض %1$@؟"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-unuzda tafs yan panelini açın. %1$@ göstərir?"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отворете страничния панел на tafs в своя Chrome. Показва ли %1$@?"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার Chrome-এ tafs সাইড প্যানেল খুলুন। এটি কি %1$@ দেখাচ্ছে?"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obre el tauler lateral de tafs al teu Chrome. Mostra %1$@?"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ve svém Chromu otevřete boční panel tafs. Zobrazuje %1$@?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne die tafs-Seitenleiste in deinem Chrome. Zeigt sie %1$@?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the tafs side panel in your Chrome. Does it show %1$@?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre el panel lateral de tafs en tu Chrome. ¿Muestra %1$@?"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ava oma Chrome'is tafsi külgpaneel. Kas see näitab %1$@?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez le panneau latéral tafs dans votre Chrome. Affiche-t-il %1$@ ?"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לפתוח את החלונית הצדדית של tafs ב-Chrome שלך. האם היא מציגה %1$@?"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने Chrome में tafs साइड पैनल खोलें। क्या उसमें %1$@ दिख रहा है?"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U svojem Chromeu otvorite bočnu ploču tafs. Prikazuje li %1$@?"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyisd meg a tafs oldalpanelt a Chrome-odban. Ezt mutatja: %1$@?"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր Chrome-ում բացեք tafs-ի կողային վահանակը։ Այն ցույց տալի՞ս է %1$@։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka panel samping tafs di Chrome Anda. Apakah menampilkan %1$@?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri il pannello laterale di tafs nel tuo Chrome. Mostra %1$@?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chromeでtafsのサイドパネルを開いてください。%1$@と表示されていますか？"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენს Chrome-ში გახსენით tafs-ის გვერდითი პანელი. აჩვენებს %1$@-ს?"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បើកផ្ទាំងចំហៀង tafs ក្នុង Chrome របស់អ្នក។ តើវាបង្ហាញ %1$@ ទេ?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome에서 tafs 사이드 패널을 여세요. %1$@가 표시되나요?"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເປີດແຖບດ້ານຂ້າງ tafs ໃນ Chrome ຂອງທ່ານ. ມັນສະແດງ %1$@ ບໍ?"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Savo „Chrome“ atidarykite „tafs“ šoninį skydelį. Ar jame rodoma %1$@?"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Savā Chrome atver tafs sānu paneli. Vai tas rāda %1$@?"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отвори го страничниот панел на tafs во твојот Chrome. Дали прикажува %1$@?"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-доо tafs-ын хажуугийн самбарыг нээнэ үү. Энэ %1$@-г харуулж байна уу?"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आफ्नो Chrome मा tafs साइड प्यानल खोल्नुहोस्। के यसले %1$@ देखाउँछ?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open het tafs-zijpaneel in je Chrome. Toont het %1$@?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz panel boczny tafs w swoim Chrome. Czy pokazuje %1$@?"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o painel lateral do tafs no seu Chrome. Mostra %1$@?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o painel lateral do tafs no seu Chrome. Mostra %1$@?"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deschideți panoul lateral tafs în Chrome. Afișează %1$@?"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vo svojom Chrome otvorte bočný panel tafs. Zobrazuje %1$@?"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "V svojem Chromu odprite stransko ploščo tafs. Ali prikazuje %1$@?"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapni panelin anësor të tafs në Chrome. A shfaq %1$@?"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U svom Chrome-u otvorite bočni panel tafs. Da li prikazuje %1$@?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดแผงด้านข้าง tafs ใน Chrome ของคุณ แผงแสดง %1$@ ไหม"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-yňyzda tafs gapdal panelini açyň. Ol %1$@ görkezýärmi?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome'unuzda tafs yan panelini açın. %1$@ gösteriyor mu?"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اپنے Chrome میں tafs کا سائیڈ پینل کھولیں۔ کیا اس میں %1$@ دکھ رہا ہے؟"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở bảng bên tafs trong Chrome của bạn. Bảng có hiện %1$@ không?"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在您的 Chrome 中開啟 tafs 側邊面板。是否顯示 %1$@？"
+          }
+        }
+      }
+    },
+    "chrome.pair_match_yes": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نعم، تعرضه"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bəli, göstərir"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Да, показва"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "হ্যাঁ, দেখাচ্ছে"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, el mostra"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ano, zobrazuje"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja, genau"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, it does"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sí, lo muestra"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jah, näitab"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oui, c'est ça"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כן, היא מציגה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हाँ, दिख रहा है"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da, prikazuje"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Igen, ezt"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այո, ցույց է տալիս"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya, benar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sì, lo mostra"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "はい、表示されています"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დიახ, აჩვენებს"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បាទ/ចាស បង្ហាញ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "예, 표시됩니다"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ແມ່ນ, ສະແດງຢູ່"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taip, rodoma"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jā, rāda"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Да, прикажува"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тийм, харуулж байна"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हो, देखाउँछ"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ja, dat klopt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tak, pokazuje"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sim, mostra"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sim, mostra"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da, îl afișează"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Áno, zobrazuje"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da, prikazuje"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po, e shfaq"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da, prikazuje"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใช่ แสดงอยู่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hawa, görkezýär"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evet, gösteriyor"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ہاں، دکھ رہا ہے"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có, đúng vậy"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "是，有顯示"
+          }
+        }
+      }
+    },
     "chrome.pair_not_started": {
       "extractionState": "manual",
       "localizations": {
@@ -155871,6 +157712,1321 @@
           "stringUnit": {
             "state": "translated",
             "value": "將 %1$@ 與您的 tafs 配對"
+          }
+        }
+      }
+    },
+    "chrome.pair_proof_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُنشئ هذا الرمز Chrome يمكنك إقرانه. لم يُقرن شيء."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kodu cütləşdirə biləcəyiniz Chrome yaratmayıb. Heç nə cütləşdirilmədi."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Този код не е създаден от Chrome, който можете да сдвоите. Нищо не е сдвоено."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই কোডটি এমন কোনো Chrome তৈরি করেনি যা আপনি জোড়া লাগাতে পারেন। কিছুই জোড়া লাগানো হয়নি।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest codi no l'ha creat un Chrome que puguis aparellar. No s'ha aparellat res."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento kód nevytvořil Chrome, který můžete spárovat. Nic se nespárovalo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Code stammt nicht von einem Chrome, das du koppeln kannst. Es wurde nichts gekoppelt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This code wasn't made by a Chrome you can pair. Nothing was paired."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este código no lo creó un Chrome que puedas vincular. No se vinculó nada."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seda koodi ei teinud Chrome, mida saad siduda. Midagi ei seotud."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce code ne vient pas d'un Chrome que vous pouvez associer. Rien n'a été associé."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הקוד הזה לא נוצר על ידי Chrome שאפשר לצמד. שום דבר לא צומד."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह कोड किसी ऐसे Chrome ने नहीं बनाया जिसे आप जोड़ सकें। कुछ नहीं जोड़ा गया।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj kod nije izradio Chrome koji možete upariti. Ništa nije upareno."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ezt a kódot nem olyan Chrome készítette, amelyet párosíthatsz. Semmi nem lett párosítva."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս կոդը չի ստեղծել այնպիսի Chrome, որը կարող եք զուգակցել։ Ոչինչ չզուգակցվեց։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kode ini tidak dibuat oleh Chrome yang dapat Anda pasangkan. Tidak ada yang dipasangkan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo codice non è stato creato da un Chrome che puoi associare. Non è stato associato nulla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このコードは、ペアリングできるChromeで作られたものではありません。何もペアリングされていません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს კოდი არ შექმნილა Chrome-ის მიერ, რომლის დაწყვილებაც შეგიძლიათ. არაფერი დაწყვილებულა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "លេខកូដនេះមិនមែនបង្កើតដោយ Chrome ដែលអ្នកអាចផ្គូផ្គងបានទេ។ គ្មានអ្វីត្រូវបានផ្គូផ្គងទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링할 수 있는 Chrome에서 만든 코드가 아닙니다. 아무것도 페어링되지 않았습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ລະຫັດນີ້ບໍ່ໄດ້ສ້າງໂດຍ Chrome ທີ່ທ່ານຈັບຄູ່ໄດ້. ບໍ່ມີຫຍັງຖືກຈັບຄູ່."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šio kodo nesukūrė „Chrome“, kurį galite susieti. Niekas nesusieta."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šo kodu neizveidoja Chrome, ko vari savienot pārī. Nekas netika savienots pārī."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Овој код не го направил Chrome што можеш да го спариш. Ништо не е спарено."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ кодыг таны хослуулж болох Chrome үүсгээгүй. Юу ч хослуулаагүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो कोड तपाईंले जोड्न सक्ने Chrome ले बनाएको होइन। केही जोडिएन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze code komt niet van een Chrome die je kunt koppelen. Er is niets gekoppeld."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten kod nie pochodzi z Chrome, który możesz powiązać. Nic nie zostało powiązane."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este código não foi criado por um Chrome que possa associar. Nada foi associado."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este código não foi criado por um Chrome que você possa associar. Nada foi associado."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest cod nu a fost creat de un Chrome pe care îl puteți asocia. Nu s-a asociat nimic."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento kód nevytvoril Chrome, ktorý môžete spárovať. Nič sa nespárovalo."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te kode ni ustvaril Chrome, ki ga lahko seznanite. Nič ni bilo seznanjeno."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ky kod nuk u krijua nga një Chrome që mund ta çiftoni. Asgjë nuk u çiftua."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj kod nije napravio Chrome koji možete da uparite. Ništa nije upareno."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รหัสนี้ไม่ได้มาจาก Chrome ที่คุณจับคู่ได้ ไม่มีอะไรถูกจับคู่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kody goşalap biljek Chrome-yňyz döretmedi. Hiç zat goşalanmady."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kod, eşleştirebileceğiniz bir Chrome tarafından oluşturulmadı. Hiçbir şey eşleştirilmedi."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ کوڈ کسی ایسے Chrome نے نہیں بنایا جسے آپ جوڑ سکیں۔ کچھ نہیں جوڑا گیا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mã này không phải do một Chrome bạn có thể ghép đôi tạo ra. Không có gì được ghép đôi."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個代碼不是由您可配對的 Chrome 產生。未配對任何項目。"
+          }
+        }
+      }
+    },
+    "chrome.pair_scan_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح لوحة tafs الجانبية في Chrome، ثم وجّه الكاميرا إلى رمزها."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-unuzda tafs yan panelini açın, sonra kameranı onun koduna tutun."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отворете страничния панел на tafs в своя Chrome и насочете камерата към кода му."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার Chrome-এ tafs সাইড প্যানেল খুলুন, তারপর ক্যামেরা তার কোডের দিকে ধরুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obre el tauler lateral de tafs al teu Chrome i apunta la càmera al seu codi."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ve svém Chromu otevřete boční panel tafs a namiřte fotoaparát na jeho kód."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne die tafs-Seitenleiste in deinem Chrome und richte die Kamera auf ihren Code."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the tafs side panel in your Chrome, then point the camera at its code."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre el panel lateral de tafs en tu Chrome y apunta la cámara a su código."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ava oma Chrome'is tafsi külgpaneel ja suuna kaamera selle koodile."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez le panneau latéral tafs dans votre Chrome, puis pointez l'appareil photo vers son code."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לפתוח את החלונית הצדדית של tafs ב-Chrome שלך, ואז לכוון את המצלמה לקוד שלה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने Chrome में tafs साइड पैनल खोलें, फिर कैमरा उसके कोड की ओर करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U svojem Chromeu otvorite bočnu ploču tafs, zatim usmjerite kameru prema njezinu kodu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyisd meg a tafs oldalpanelt a Chrome-odban, majd irányítsd a kamerát a kódjára."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր Chrome-ում բացեք tafs-ի կողային վահանակը, ապա տեսախցիկն ուղղեք նրա կոդին։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka panel samping tafs di Chrome Anda, lalu arahkan kamera ke kodenya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri il pannello laterale di tafs nel tuo Chrome, poi inquadra il suo codice con la fotocamera."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chromeでtafsのサイドパネルを開き、カメラをそのコードに向けてください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენს Chrome-ში გახსენით tafs-ის გვერდითი პანელი და კამერა მის კოდს მიუშვირეთ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បើកផ្ទាំងចំហៀង tafs ក្នុង Chrome របស់អ្នក រួចតម្រង់កាមេរ៉ាទៅលេខកូដរបស់វា។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome에서 tafs 사이드 패널을 연 뒤 카메라를 그 코드에 맞추세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເປີດແຖບດ້ານຂ້າງ tafs ໃນ Chrome ຂອງທ່ານ ແລ້ວຫັນກ້ອງໄປຫາລະຫັດຂອງມັນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Savo „Chrome“ atidarykite „tafs“ šoninį skydelį ir nukreipkite kamerą į jo kodą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Savā Chrome atver tafs sānu paneli un pavērs kameru pret tā kodu."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отвори го страничниот панел на tafs во твојот Chrome, па насочи ја камерата кон неговиот код."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-доо tafs-ын хажуугийн самбарыг нээгээд камераа түүний код руу чиглүүлнэ үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आफ्नो Chrome मा tafs साइड प्यानल खोल्नुहोस्, अनि क्यामेरा यसको कोडतिर फर्काउनुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open het tafs-zijpaneel in je Chrome en richt de camera op de code."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz panel boczny tafs w swoim Chrome, a potem skieruj aparat na jego kod."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o painel lateral do tafs no seu Chrome e aponte a câmara para o código."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o painel lateral do tafs no seu Chrome e aponte a câmera para o código."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deschideți panoul lateral tafs în Chrome, apoi îndreptați camera spre codul lui."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vo svojom Chrome otvorte bočný panel tafs a namierte fotoaparát na jeho kód."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "V svojem Chromu odprite stransko ploščo tafs, nato usmerite kamero v njeno kodo."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hapni panelin anësor të tafs në Chrome, pastaj drejtojeni kamerën nga kodi i tij."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U svom Chrome-u otvorite bočni panel tafs, zatim usmerite kameru ka njegovom kodu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดแผงด้านข้าง tafs ใน Chrome ของคุณ แล้วหันกล้องไปที่รหัสของแผงนั้น"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-yňyzda tafs gapdal panelini açyň, soňra kamerany onuň koduna tutuň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome'unuzda tafs yan panelini açın, sonra kamerayı onun koduna tutun."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اپنے Chrome میں tafs کا سائیڈ پینل کھولیں، پھر کیمرا اس کے کوڈ کی طرف کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở bảng bên tafs trong Chrome của bạn, rồi hướng camera vào mã của nó."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在您的 Chrome 中開啟 tafs 側邊面板，再將相機對準其中的代碼。"
+          }
+        }
+      }
+    },
+    "chrome.pair_scan_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "امسح الرمز في Chrome"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-dakı kodu skan edin"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сканиране на кода в Chrome"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-এর কোড স্ক্যান করুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escaneja el codi a Chrome"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naskenujte kód v Chromu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code in Chrome scannen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan the code in Chrome"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear el código en Chrome"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skanni Chrome'i kood"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanner le code dans Chrome"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סריקת הקוד ב-Chrome"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome में दिख रहा कोड स्कैन करें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skenirajte kod u Chromeu"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kód beolvasása a Chrome-ban"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Սկանավորեք կոդը Chrome-ում"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pindai kode di Chrome"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scansiona il codice in Chrome"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chromeのコードをスキャン"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაასკანერეთ კოდი Chrome-ში"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ស្កេនលេខកូដក្នុង Chrome"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome의 코드 스캔"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ສະແກນລະຫັດໃນ Chrome"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuskaitykite kodą „Chrome“"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skenēt kodu pārlūkā Chrome"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скенирај го кодот во Chrome"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome дахь кодыг уншуулах"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome को कोड स्क्यान गर्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan de code in Chrome"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeskanuj kod w Chrome"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ler o código no Chrome"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanear o código no Chrome"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanați codul din Chrome"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naskenujte kód v Chrome"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skenirajte kodo v Chromu"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skanoni kodin në Chrome"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skenirajte kod u Chrome-u"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สแกนรหัสใน Chrome"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome-daky kody skanirläň"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome'daki kodu tarayın"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome میں دکھا کوڈ اسکین کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quét mã trong Chrome"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "掃描 Chrome 中的代碼"
+          }
+        }
+      }
+    },
+    "chrome.pair_type_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اكتب الأحرف الـ 25 التي تعرضها اللوحة الجانبية."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yan panelin göstərdiyi 25 simvolu yazın."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Въведете 25-те знака, които показва страничният панел."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সাইড প্যানেলে দেখানো ২৫টি অক্ষর লিখুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escriu els 25 caràcters que mostra el tauler lateral."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadejte 25 znaků, které zobrazuje boční panel."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib die 25 Zeichen ein, die die Seitenleiste zeigt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type the 25 characters the side panel shows."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe los 25 caracteres que muestra el panel lateral."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sisesta 25 märki, mida külgpaneel näitab."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez les 25 caractères affichés par le panneau latéral."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש להקליד את 25 התווים שהחלונית הצדדית מציגה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइड पैनल में दिख रहे 25 अक्षर लिखें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unesite 25 znakova koje prikazuje bočna ploča."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Írd be az oldalpanelen látható 25 karaktert."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Մուտքագրեք կողային վահանակի ցույց տված 25 նիշը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ketik 25 karakter yang ditampilkan panel samping."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci i 25 caratteri che mostra il pannello laterale."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サイドパネルに表示された25文字を入力してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "აკრიფეთ 25 სიმბოლო, რომელსაც გვერდითი პანელი აჩვენებს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "វាយតួអក្សរ 25 ដែលផ្ទាំងចំហៀងបង្ហាញ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사이드 패널에 표시된 25자를 입력하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ພິມ 25 ຕົວອັກສອນທີ່ແຖບດ້ານຂ້າງສະແດງ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Įveskite 25 simbolius, kuriuos rodo šoninis skydelis."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ievadi 25 rakstzīmes, ko rāda sānu panelis."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Внеси ги 25-те знаци што ги прикажува страничниот панел."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хажуугийн самбарт харагдах 25 тэмдэгтийг бичнэ үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइड प्यानलले देखाएका २५ अक्षर लेख्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Typ de 25 tekens die het zijpaneel toont."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wpisz 25 znaków widocznych w panelu bocznym."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escreva os 25 caracteres que o painel lateral mostra."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digite os 25 caracteres que o painel lateral mostra."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduceți cele 25 de caractere afișate de panoul lateral."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadajte 25 znakov, ktoré zobrazuje bočný panel."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vnesite 25 znakov, ki jih prikazuje stranska plošča."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shkruani 25 karakteret që shfaq paneli anësor."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unesite 25 znakova koje prikazuje bočni panel."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "พิมพ์ 25 อักขระที่แผงด้านข้างแสดง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gapdal paneliň görkezýän 25 nyşanyny ýazyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yan panelin gösterdiği 25 karakteri yazın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سائیڈ پینل میں دکھے 25 حروف لکھیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhập 25 ký tự mà bảng bên hiển thị."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入側邊面板顯示的 25 個字元。"
+          }
+        }
+      }
+    },
+    "chrome.pair_type_instead": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اكتب الرمز بدلًا من ذلك"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kodu yazın"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Въвеждане на кода"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এর বদলে কোড লিখুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escriu el codi"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadat kód"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stattdessen den Code eingeben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type the code instead"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribir el código"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sisesta kood"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisir le code plutôt"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הקלדת הקוד במקום"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इसके बजाय कोड लिखें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unesi kod"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kód beírása"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Մուտքագրել կոդը"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ketik kode"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inserisci il codice"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コードを入力"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "კოდის აკრეფა"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "វាយលេខកូដជំនួសវិញ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대신 코드 입력"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ພິມລະຫັດແທນ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Įvesti kodą"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ievadīt kodu"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Внеси го кодот"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кодыг бичих"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यसको सट्टा कोड लेख्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code typen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wpisz kod"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escrever o código"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digitar o código"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduceți codul"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadať kód"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vnesi kodo"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shkruani kodin"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unesi kod"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "พิมพ์รหัสแทน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kody ýaz"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kodu yaz"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس کی بجائے کوڈ لکھیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhập mã"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改為輸入代碼"
           }
         }
       }
