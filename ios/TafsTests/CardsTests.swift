@@ -189,15 +189,36 @@ final class CardsTests: XCTestCase {
         XCTAssertNil(taf.shownCards[0].calls?.used, "KIFF couldn't read it: unknown, not zero")
     }
 
-    /// KIFF's five windows read exactly, tafs cloud's words win, and a window the app doesn't
-    /// know reads as sent: a lifetime or hourly total never reads as a day's again.
+    /// An Arabic owner's Card: tafs cloud speaks no Arabic and sends "today" and "a day" in English, and the window still
+    /// reads in Arabic, the app's own words (the owner's RTL review: "9989 … today من 10000").
+    func testAWindowReadsInTheAppsLanguageWhateverTafsCloudSent() {
+        Words.bundle = AppLanguage.bundle(for: "ar")
+        defer { Words.bundle = .main }
+        let day = Window("calendar_day", each: "a day", now: "today")
+        XCTAssertEqual(day.current, Words.Card.Window.today)
+        XCTAssertEqual(day.label, Words.Card.Window.aDay)
+        XCTAssertNotEqual(day.current, "today", "tafs cloud's English never stands in for the app's Arabic")
+        XCTAssertNotEqual(day.label, "a day")
+    }
+
+    /// KIFF's five windows read exactly, in the app's own words even when tafs cloud sends its own (it speaks fewer
+    /// languages: English for an Arabic owner); tafs cloud's words name only a window the app doesn't know, and one nobody
+    /// names reads as sent: a lifetime or hourly total never reads as a day's again.
     func testEachOfKIFFsWindowsHasItsOwnWords() throws {
         XCTAssertEqual([Window("calendar_day"), Window("rolling_24h"), Window("rolling_7d"), Window("rolling_1h"), Window("lifetime")].map(\.label),
                        ["a day", "in any 24 hours", "in any 7 days", "in any hour", "in total"])
         XCTAssertEqual([Window("calendar_day"), Window("rolling_24h"), Window("rolling_7d"), Window("rolling_1h"), Window("lifetime")].map(\.current),
                        ["today", "in the last 24 hours", "in the last 7 days", "in the last hour", "so far"])
         XCTAssertEqual(Window("calendar_week").label, "calendar_week")
-        XCTAssertEqual(Window("rolling_1h", each: "each hour", now: "this hour").label, "each hour")
+        // The app's words for a window it knows, whatever tafs cloud sent (here its English, for an owner in another language).
+        let known = Window("rolling_1h", each: "each hour", now: "this hour")
+        XCTAssertEqual(known.label, Words.Card.Window.anyHour)
+        XCTAssertEqual(known.current, Words.Card.Window.lastHour)
+        XCTAssertEqual(Window("calendar_day", each: "a day", now: "today").current, Words.Card.Window.today)
+        // tafs cloud's words for a window the app doesn't know.
+        let other = Window("calendar_week", each: "a week", now: "this week")
+        XCTAssertEqual(other.label, "a week")
+        XCTAssertEqual(other.current, "this week")
         XCTAssertEqual(Window("lifetime").sumLabel, "in total")
         XCTAssertEqual(Window.day.sumLabel, "in total a day")
         // Kept as KIFF's name, and an older cache's "day" reads as a calendar day.

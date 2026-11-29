@@ -77,9 +77,10 @@ struct Money: Hashable, Comparable, Codable {
 }
 
 /// A Card's spending window: KIFF's own name for it (calendar_day, rolling_24h, rolling_1h, rolling_7d or
-/// lifetime) and its words. tafs cloud sends the words with it; for what the app reads from
-/// KIFF itself, KIFF's five are known here, exactly. A window it doesn't know reads as it was
-/// sent, never as a day (a lifetime or hourly total read as daily before).
+/// lifetime) and its words. KIFF's five are known here, exactly, in the app's own words, which come first: tafs cloud
+/// speaks fewer languages than the app, so its words (English for an Arabic owner) are used only for a window the app
+/// doesn't know. A window nobody names reads as it was sent, never as a day (a lifetime or hourly total read as daily
+/// before).
 struct Window: Hashable, Codable, Sendable {
     let raw: String
     /// Ends a limit: "a day", "in any hour", "in total".
@@ -105,8 +106,8 @@ struct Window: Hashable, Codable, Sendable {
         // "day" is how the app kept a window before it kept KIFF's own name.
         let raw = raw == "day" ? "calendar_day" : raw
         self.raw = raw
-        label = each ?? Self.known[raw]?.each ?? raw
-        current = now ?? Self.known[raw]?.now ?? raw
+        label = Self.known[raw]?.each ?? each ?? raw
+        current = Self.known[raw]?.now ?? now ?? raw
     }
 
     /// Ends an amount's total: "in total a day" for a day's, so a bare number reads apart from
