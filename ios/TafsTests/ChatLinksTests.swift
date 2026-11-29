@@ -50,6 +50,11 @@ final class ChatLinksTests: XCTestCase {
         }
         XCTAssertFalse(ChatLinks.hidesCodePoints(try url("https://www.otto.de/suche/55%20zoll%20fernseher/")))
         XCTAssertFalse(ChatLinks.hidesCodePoints(try url("https://xn--bcher-kva.de/")))
+        // A host escape that doesn't decode hides what follows it, so it counts as hiding.
+        if let undecodable = URL(string: "https://shop%FF%E2%80%AE.example/") {
+            XCTAssertTrue(ChatLinks.hidesCodePoints(undecodable))
+            XCTAssertFalse(PageLinks.opens(undecodable))
+        }
     }
 
     /// A user or password in the address is refused outright, and the question names the host it would really reach.

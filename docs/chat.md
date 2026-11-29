@@ -194,7 +194,9 @@ it beside the words, read once on Send ([chrome.md](chrome.md), "Coach reads the
     alone. The line says why:
     - **Not clean `https`, or a user or password in it** (`chat.link_blocked_body`). Clean means `https` with a host and
       no control, direction or line-breaking character in it, as written or percent-decoded; no space as written, none in
-      the host decoded either, and no space but the plain ASCII one anywhere decoded (`PageLinks.opens`). A
+      the host decoded either, and no space but the plain ASCII one anywhere decoded (`PageLinks.opens`). An escape that
+      doesn't decode (an invalid UTF-8 byte such as `%FF`, or a cut-off sequence) isn't clean either: what can't be read
+      could hide a direction mark behind it, so it never opens. A
       percent-encoded plain space in the path or query is fine, as a search address writes its words
       (`/suche/55%20zoll%20fernseher/`); a no-break or ideographic one isn't. Also no `user@`, and no code point a browser
       drops from a host (`ChatLinks.refusal`). So another app's deep link, `tel:`, `sms:`, `mailto:`, `javascript:`, `intent:`,

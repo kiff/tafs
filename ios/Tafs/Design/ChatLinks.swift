@@ -45,7 +45,9 @@ enum ChatLinks {
         guard var host = url.host else { return false }
         while true {
             if host.unicodeScalars.contains(where: { $0.properties.isDefaultIgnorableCodePoint }) { return true }
-            guard let decoded = host.removingPercentEncoding, decoded != host else { return false }
+            // An escape that doesn't decode hides whatever is behind it: refused, never read as clean.
+            guard let decoded = host.removingPercentEncoding else { return true }
+            guard decoded != host else { return false }
             host = decoded
         }
     }
