@@ -160,6 +160,7 @@ describe("the commerce v1 fixtures", () => {
       (f.orders ?? []).forEach((o: unknown, i: number) => is(o, "order", `${name}.orders[${i}]`));
       (f.refusals ?? []).forEach((r: unknown, i: number) => is(r, "refusal", `${name}.refusals[${i}]`));
       if (f.phone_only) is(f.phone_only, "checkout", `${name}.phone_only`);
+      if (f.other_currency) is(f.other_currency, "checkout", `${name}.other_currency`);
       (f.regions ?? []).forEach((g: any, i: number) => {
         is(g.search, "search", `${name}.regions[${i}].search`);
         g.events.forEach((e: unknown, j: number) => is(e, "event", `${name}.regions[${i}].events[${j}]`));
@@ -317,6 +318,37 @@ describe("the commerce v1 fixtures", () => {
       // Server words are in the search's locale: not plain ASCII for these two.
       expect(g.search.ack).toMatch(/[^\x00-\x7f]/);
       expect(g.refusal.words).toMatch(/[^\x00-\x7f]/);
+    }
+  });
+
+  it("bounds the most the card can hold, says it in the words, and names both currencies when the issuer converts", () => {
+    const { checkout, other_currency: fx } = F("approval.json");
+    const r = contract.rules;
+    expect(r.signed_total_root).toMatch(/planque\/checkout\/v2/);
+    for (const k of ["untrusted_text", "links", "order_readers", "event_stream", "your_chrome", "max_hold", "other_currency"]) expect(r[k], k).toBeTruthy();
+    // Same currency: the total plus the case's price rule, never more.
+    expect(checkout.currency).toBe(checkout.card_currency);
+    expect(checkout.conversion).toBeNull();
+    expect(checkout.max_hold_minor).toBe(checkout.signed_total_minor + checkout.price_rule_up_to_minor);
+    // Another currency: the converted estimate plus the fee plus a stated margin, in the card's currency.
+    expect(fx.currency).not.toBe(fx.card_currency);
+    const c = fx.conversion;
+    expect(fx.max_hold_minor).toBe(c.card_total_estimate_minor + c.fee_minor + c.margin_minor);
+    expect(fx.approval.words.card_total).toBeTruthy();
+    expect(fx.approval.words_sha256).toBe(sha256(fx.approval.words));
+    for (const k of [checkout, fx]) expect(k.approval.words.grant).toMatch(/up to/);
+  });
+
+  it("only ever sends products whose link is on the shop's own site", () => {
+    const products = [
+      ...allEvents().filter((e: any) => e.product).map((e: any) => e.product),
+      ...allEvents().filter((e: any) => e.late).map((e: any) => e.late.product),
+      F("product-detail.json").product,
+      ...F("regions.json").regions.flatMap((g: any) => g.events.filter((e: any) => e.product).map((e: any) => e.product)),
+    ];
+    for (const p of products) {
+      const host = new URL(p.url).hostname;
+      expect(host === p.shop.domain || host.endsWith("." + p.shop.domain), p.id).toBe(true);
     }
   });
 });

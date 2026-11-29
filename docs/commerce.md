@@ -58,6 +58,23 @@ The approve call carries the device's signed answer for the case digest; tafs cl
   `approval_expired`, `pay_not_described`, `out_of_stock`, `payment_unknown`, `test_mode`. While money is `unknown`,
   nothing is bought again.
 
+## Rules every side keeps
+
+The contract's `rules`, in short:
+
+- **One signature root:** the only signed total in v1 is planque's `planque/checkout/v2` block. No shop-signed total
+  is accepted until a shop key registry exists.
+- **Shop text is plain text:** titles, seller, shop name, returns and delivery words come from a shop and are drawn
+  without markup or links. Every `words` and `label` is the server's own.
+- **Links:** a product whose `url` isn't on `shop.domain` (by registrable domain) is dropped, never sent.
+- **Orders:** the person sees their own account's orders; a shop, if ever, only its own and only what it fulfils
+  with. An order id never authorizes by itself.
+- **Event streams** are bound to the session that started the search; resuming checks the session again.
+- **Your Chrome:** results read in the person's own browser stay in their account, logged by host and count only.
+- **The most the card can hold** (`max_hold_minor`, in `card_currency`): same currency, the total plus the case's price
+  rule (`price_rule_up_to_minor`); another currency, the issuer's converted estimate plus its fee plus a stated margin
+  (`conversion`). The approval words always show it, and name both currencies when the issuer converts.
+
 ## The fixtures
 
 All marked `example_data: true`, with made-up shops on `.example` domains.
@@ -69,7 +86,7 @@ All marked `example_data: true`, with made-up shops on `.example` domains.
 | `late-lower-price.json` | A late lower price, and a late find that beats nothing |
 | `product-detail.json` | Product detail, and the ask-first link sheet |
 | `cart-estimate.json`, `cart-priced.json` | The cart while pricing, then signed |
-| `approval.json` | Approve: phone and security key, a phone-only approval, a device that can't sign, KIFF's answer built from it |
+| `approval.json` | Approve: phone and security key, a phone-only approval, a device that can't sign, a shop in another currency than the card, KIFF's answer built from it |
 | `orders.json` | Every case state, with refunded and disputed money |
 | `refusals.json` | One refusal per code |
 | `photo-search.json` | Search from a photo, and the question when it's unclear |

@@ -23,6 +23,9 @@
     },
     "returns_policy": "30 days to return it to the seller, free return label.",
     "expires_at": "2026-11-29T15:45:10Z",
+    "card_currency": "EUR",
+    "price_rule_up_to_minor": 0,
+    "conversion": null,
     "approval": {
       "words": {
         "title": "Pay €379.00 to Example GmbH on tv-shop-a.example",
@@ -81,6 +84,9 @@
     },
     "returns_policy": "30 days to return it to the seller, free return label.",
     "expires_at": "2026-11-29T15:45:10Z",
+    "card_currency": "EUR",
+    "price_rule_up_to_minor": 0,
+    "conversion": null,
     "approval": {
       "words": {
         "title": "Pay €379.00 to Example GmbH on tv-shop-a.example",
@@ -114,6 +120,72 @@
       "words_sha256": "c92328e5dd13d88014c7038cc0181a3cfac603509ecfd51327c3b7bfee7a5509",
       "approve_on": [
         "phone_biometric"
+      ]
+    }
+  },
+  "other_currency": {
+    "id": "pc_ex_02",
+    "case_digest": "7a1e2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3",
+    "version": 1,
+    "tenant": "t_example",
+    "hold": {
+      "exception_id": "exc_ex_02",
+      "hold_version": 1
+    },
+    "signed_total_minor": 32900,
+    "max_hold_minor": 40900,
+    "currency": "GBP",
+    "shop_domain": "shop-uk.example",
+    "seller": {
+      "legal_name": "Example Ltd",
+      "address": "5 Example Road, London EC1A 1AA, United Kingdom",
+      "contact": "help@shop-uk.example"
+    },
+    "returns_policy": "30 days to return it to the seller.",
+    "expires_at": "2026-11-29T15:45:10Z",
+    "card_currency": "EUR",
+    "price_rule_up_to_minor": 0,
+    "conversion": {
+      "card_total_estimate_minor": 38940,
+      "fee_minor": 1134,
+      "margin_minor": 826,
+      "rate_words": "£1 is about €1.18 today, as your card issuer reads it"
+    },
+    "approval": {
+      "words": {
+        "title": "Pay £329.00 to Example Ltd on shop-uk.example",
+        "subtitle": "TVs · United Kingdom",
+        "total": "£329.00",
+        "total_note": "With delivery and VAT, as the checkout shows it",
+        "card_total": "About €389.40 on your Card, with a €11.34 conversion fee",
+        "show_more": "Show more",
+        "show_less": "Show less",
+        "lines": [
+          {
+            "name": "55\" 4K LED TV, model A",
+            "quantity": "× 1",
+            "amount": "£329.00"
+          }
+        ],
+        "charges": [
+          {
+            "name": "Delivery",
+            "amount": "£0.00"
+          }
+        ],
+        "grant": "A card for this purchase: up to €409.00, at this shop, used once.",
+        "returns": "Returns: 30 days to return it to the seller.",
+        "seller": "Sold by Example Ltd, 5 Example Road, London EC1A 1AA, United Kingdom · help@shop-uk.example",
+        "bought_for": "Sold by shop-uk.example, bought for you by tafs",
+        "card": "Card: Home",
+        "buys_now": "It buys now. If the shop doesn't take it within 15 minutes, nothing is bought.",
+        "nothing_until": "Nothing is bought until you approve.",
+        "prompt": "Touch to approve this payment"
+      },
+      "words_sha256": "bf118eed000e99a8f7b251bfc6043a77b9b764eb33655d265afb552e859d8ac8",
+      "approve_on": [
+        "phone_biometric",
+        "security_key"
       ]
     }
   },

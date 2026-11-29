@@ -202,7 +202,7 @@
       }
     },
     "checkout": {
-      "about": "A KIFF purchase case as the apps draw it. `id` is the case id (purchase.json's `case_id`), `case_digest` its digest (the priced cart's `hash`), `version` its version, `signed_total_minor` its `price.total`, `max_hold_minor` its `price.max`, `expires_at` the case's valid_for_seconds from its read. `hold` is the hold KIFF opened for the case and `tenant` the account, so the device can build KIFF's answer (`signing`). `approval` is purchase.json's approval: KIFF's words, every line drawn as sent, and `words_sha256`, which the device checks against its own hash of what it drew before signing. `approve_on` lists the device kinds that may sign this approval (a server-side policy can narrow it). A device that can't sign it (a computer paired without a security key, or any device whose kind isn't listed) draws every line as sent but replaces `words.prompt` with its own \"Approve on your phone\" (shared words), and never shows an Approve it can't honour. A computer with a security key approves with the key's PIN and touch. The only yes is the device's signed answer to POST /v1/checkouts/{id}/approve.",
+      "about": "A KIFF purchase case as the apps draw it. `id` is the case id (purchase.json's `case_id`), `case_digest` its digest (the priced cart's `hash`), `version` its version, `signed_total_minor` its `price.total`, `max_hold_minor` its `price.max` in `card_currency` (see `rules.max_hold`), `expires_at` the case's valid_for_seconds from its read. `hold` is the hold KIFF opened for the case and `tenant` the account, so the device can build KIFF's answer (`signing`). `approval` is purchase.json's approval: KIFF's words, every line drawn as sent, and `words_sha256`, which the device checks against its own hash of what it drew before signing. `approve_on` lists the device kinds that may sign this approval (a server-side policy can narrow it). A device that can't sign it (a computer paired without a security key, or any device whose kind isn't listed) draws every line as sent but replaces `words.prompt` with its own \"Approve on your phone\" (shared words), and never shows an Approve it can't honour. A computer with a security key approves with the key's PIN and touch. The only yes is the device's signed answer to POST /v1/checkouts/{id}/approve.",
       "fields": {
         "id": "string",
         "case_digest": "string",
@@ -225,7 +225,10 @@
           "approve_on": [
             "enum:phone_biometric|security_key"
           ]
-        }
+        },
+        "card_currency": "string",
+        "price_rule_up_to_minor": "integer",
+        "conversion": "conversion|null"
       }
     },
     "order": {
@@ -302,6 +305,15 @@
       "fields": {
         "minor": "integer|null",
         "words": "string"
+      }
+    },
+    "conversion": {
+      "about": "Present only when the shop's currency isn't the card's: the issuer converts with a fee. Amounts are in `card_currency`'s minor units; the rate is an estimate, as KIFF reads it.",
+      "fields": {
+        "card_total_estimate_minor": "integer",
+        "fee_minor": "integer",
+        "margin_minor": "integer",
+        "rate_words": "string"
       }
     }
   },
@@ -416,5 +428,33 @@
     "about": "What the device signs to approve a checkout is KIFF's purchase answer, exactly as contracts/purchase.json `answer` sets it, because only KIFF's verification makes an approval count: kiff.answer.v1's newline-joined lines (kiff.answer.v1, tenant, exception id, answer, next step, note hash, hold version, signed at), then `purchase:<case_id>:<version>:<digest>`. `approve-once` is signed with the approval key behind the fingerprint (or the security key); `reject` with the device key. The checkout carries every value the answer needs: `tenant`, `hold.exception_id`, `hold.hold_version`, `id` (the case id), `version` and `case_digest`. This contract adds no signed format of its own. Binding the approval's words into the answer (a `words:<sha256>` line) is asked of KIFF (docs/needs-from-kiff.md, item 14); until KIFF verifies it, it isn't signed.",
     "words_check": "Before signing, the device computes SHA-256 over the RFC 8785 canonical JSON of the `approval.words` it drew and refuses to sign if it differs from `approval.words_sha256`. Signing the server's hash alone would bind nothing the person saw.",
     "answer_format": "purchase.json#answer"
+  },
+  "rules": {
+    "about": "Rules every side keeps, so the apps and KIFF don't each invent them.",
+    "signed_total_root": "In v1 the only signed total is planque's `planque/checkout/v2` block, which opens KIFF's purchase case. No shop-signed total is accepted until a shop key registry exists. An estimate never opens a checkout.",
+    "untrusted_text": {
+      "fields": [
+        "product.title",
+        "product.seller.legal_name",
+        "product.seller.address",
+        "product.seller.contact",
+        "product.shop.name",
+        "product.returns_policy",
+        "product.delivery.words",
+        "cart.lines[].title",
+        "cart.seller.*",
+        "cart.returns_policy",
+        "checkout.seller.*",
+        "checkout.returns_policy",
+        "order.seller.*"
+      ],
+      "rule": "These come from a shop's page or feed. The apps draw them as plain text only: no markup, no links, no rich text. Every `words` and `label` on a shop line, a refusal, a next step, an approval or an order is the server's own, never a shop's text."
+    },
+    "links": "A product whose `url` host isn't `shop.domain` or under it (by registrable domain) is dropped by tafs cloud, never sent, and an app that gets one anyway doesn't draw it. The app opens `url` only through the chat-link rules: ask first, name the real host.",
+    "order_readers": "GET /v1/orders/{id} answers the person whose account the case is in (and that account's people with a role that sees its purchases). A shop, if ever, sees only its own orders and only what it needs to fulfil them. An order id never authorizes by itself.",
+    "event_stream": "A search's event stream is bound to the session that started the search, and its search and event ids are unguessable. Resuming from a `last_event_id` checks the session again.",
+    "your_chrome": "Results read in the person's own signed-in Chrome (`source: your_chrome`) may carry their personal data (name, address, past orders). They stay inside that person's account, are never shared across accounts or used to rank for others, and are logged by host and count only.",
+    "max_hold": "`max_hold_minor` is in `card_currency`. Same currency: it is `signed_total_minor` plus `price_rule_up_to_minor` (the case's `price.rule.up_to`, 0 with no rule), and never more. Another currency: it is the conversion's `card_total_estimate_minor` plus `fee_minor` plus `margin_minor`, all stated. The approval words always show it (\"up to …\").",
+    "other_currency": "When the shop's currency isn't the card's, the issuer converts with a fee. The checkout carries `conversion`, and the approval words name both: the shop's total and an estimate in the card's currency with the fee."
   }
 }
