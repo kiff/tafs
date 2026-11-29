@@ -4641,21 +4641,35 @@ class AppModel(
     val code = (if (typed) qr.readTyped(text) else qr.readQr(text)) ?: return ChromeQrOutcome.NotACode
     val phoneKey = signer.approvalPublicKeyDER
     if (phoneKey.isEmpty()) return ChromeQrOutcome.Failed(Words.Approval.setAScreenLock)
-    // The phone's proof needs the extension's key, which only the claim's answer gives: so the claim carries the proof over
-    // the key planque says, and the extension's own proof (checked below) is what shows that key is the QR's Chrome's.
-    val claimed = try {
-      chromeCall { planque.claimChromePairing(code.lookup, bot.tafs.app.kiff.ChromePairing.base64Url(phoneKey), "") } ?: return ChromeQrOutcome.Gone
+    fun failed(e: Exception) =
+      if (e is PlanqueError.Server && e.status == 404) ChromeQrOutcome.Gone else ChromeQrOutcome.Failed(ErrorWords.of(e))
+    // 1. Read the Chrome behind the code, claiming nothing, and check its proof under the QR's secret, which planque never
+    //    sees: only a Chrome that holds the secret could have made it, so planque can't swap the key unseen.
+    val read = try {
+      chromeCall { planque.readStartedChrome(code.lookup) } ?: return ChromeQrOutcome.Gone
     } catch (e: CancellationException) {
       throw e
-    } catch (e: PlanqueError.Server) {
-      return if (e.status == 404) ChromeQrOutcome.Gone else ChromeQrOutcome.Failed(ErrorWords.of(e))
     } catch (e: Exception) {
-      return ChromeQrOutcome.Failed(ErrorWords.of(e))
+      return failed(e)
+    }
+    val chromeKey = bot.tafs.app.kiff.ChromePairing.base64UrlDecoded(read.key)
+    val unclaimed = ChromePairingInProgress("", code.lookup, code.secret, qr = true)
+    if (chromeKey == null || !unclaimed.extensionProofHolds(chromeKey, read.proof, read.kiffOffer) || chromeKiffDevice(read) == null) {
+      return ChromeQrOutcome.ProofFailed
+    }
+    // 2. Claim with this phone's proof, which binds the Chrome's key just checked.
+    val phoneProof = unclaimed.phoneProof(phoneKey, chromeKey)
+    val claimed = try {
+      chromeCall { planque.claimChromePairing(code.lookup, bot.tafs.app.kiff.ChromePairing.base64Url(phoneKey), phoneProof) } ?: return ChromeQrOutcome.Gone
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      return failed(e)
     }
     val p = ChromePairingInProgress(claimed.pairing, code.lookup, code.secret, qr = true)
+    // 3. The claim's offer must be the Chrome that was read and checked, byte for byte; anything else ends the pairing.
     val offer = claimed.state.offer
-    val chromeKey = offer?.let { bot.tafs.app.kiff.ChromePairing.base64UrlDecoded(it.key) }
-    if (offer == null || chromeKey == null || !p.extensionProofHolds(chromeKey, offer.proof, offer.kiffOffer) || chromeKiffDevice(offer) == null) {
+    if (offer == null || offer.key != read.key || offer.proof != read.proof || offer.kiffOffer != read.kiffOffer) {
       cancelChromeQr(p)
       return ChromeQrOutcome.ProofFailed
     }

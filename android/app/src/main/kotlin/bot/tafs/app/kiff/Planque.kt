@@ -624,6 +624,23 @@ class PlanqueClient(
     return ChromePairingClaimed(id, ChromePairingState.read(bytes))
   }
 
+  /**
+   * Reads the Chrome behind a QR code before claiming it (docs/chrome.md, "Pairing by QR"): its key, proof, browser, system and
+   * KIFF offer, so the phone can check the extension's proof under the QR's secret and make its own proof over that key. It
+   * claims nothing. 404 for a code no Chrome shows now (unknown, expired or claimed: planque answers them alike).
+   */
+  suspend fun readStartedChrome(lookup: String): ChromeOffer {
+    val o = KiffClient.json.parseToJsonElement(String(raw("GET", "chromes/pairings/${escaped(lookup)}/chrome", null))).jsonObject
+    fun text(name: String) = (o[name] as? JsonPrimitive)?.takeIf { it.isString }?.content
+    return ChromeOffer(
+      key = text("key") ?: throw PlanqueError.Server(502, "no key in planque's answer"),
+      browser = text("browser").orEmpty(),
+      os = text("os").orEmpty(),
+      proof = text("proof") ?: throw PlanqueError.Server(502, "no proof in planque's answer"),
+      kiffOffer = text("kiff_offer").orEmpty(),
+    )
+  }
+
   /** Ends a claimed pairing before its confirm: the owner said the codes differ, or stopped. */
   suspend fun cancelChromePairing(pairing: String) {
     raw("DELETE", "chromes/pairings/${escaped(pairing)}", null)
