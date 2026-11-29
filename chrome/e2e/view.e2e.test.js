@@ -1,0 +1,102 @@
+// End to end: the structured read and view acts (docs/chrome.md, "The structured read", "View acts"), in the real extension.
+// A view act runs fenced: the shop is sent nothing while it runs (the fixture server's POST log stays empty), nothing off the
+// run's sites is asked for, and the act answers with the read after it.
+
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { playwright, start, newRun, until, sessionRules } from "./harness.mjs";
+
+const skip = !playwright;
+let h;
+
+before(async () => {
+  if (!skip) h = await start();
+});
+
+after(async () => {
+  if (h) await h.close();
+});
+
+async function send(fields) {
+  const r = await h.planque.sendStep(fields);
+  assert.equal(r.verified, true, "signed by the paired extension's key");
+  return r;
+}
+
+const flatten = (nodes, out = []) => {
+  for (const n of nodes || []) {
+    out.push(n);
+    if (n.children) flatten(n.children, out);
+  }
+  return out;
+};
+const node = (page, role, name) => flatten(page.tree).find((n) => n.role === role && n.name === name);
+
+async function opened(name) {
+  const run = newRun(name);
+  const o = await send({ op: "open", run, url: h.sites.url("shop.test", "/view") });
+  assert.equal(o.ok, true, JSON.stringify(o.error));
+  const r = await send({ op: "read_page", run });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  return { run, page: r.page };
+}
+
+test("read_page gives the list as nodes with refs and the act each allows; find matches the page's words", { skip }, async () => {
+  const { run, page } = await opened("tree");
+  assert.equal(node(page, "combobox", "Sort").act, "select");
+  assert.equal(node(page, "link", "Next page").act, "link");
+  assert.equal(node(page, "button", "Show more").act, "page");
+  assert.equal(node(page, "button", "In den Warenkorb").act, undefined);
+  assert.ok(flatten(page.tree).some((n) => n.role === "text" && n.name === "288 €"));
+  const f = await send({ op: "find", run, query: "link next" });
+  assert.equal(f.ok, true, JSON.stringify(f.error));
+  assert.deepEqual(f.page.matches.map((m) => m.name), ["Next page"]);
+});
+
+test("a sort done by script answers the read after it, in_address false, and nothing was sent", { skip }, async () => {
+  const { run, page } = await opened("sort");
+  const posts = h.sites.posts.length;
+  const r = await send({ op: "view", run, read_id: page.read_id, view: { ref: node(page, "combobox", "Sort").ref, kind: "select", choose: "Price" } });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  assert.equal(r.page.in_address, false);
+  assert.ok(flatten(r.page.tree).some((n) => n.name === "Order: Price"));
+  assert.equal(h.sites.posts.length, posts);
+  // The send block is lifted with the act's read: only the tab's fence is left.
+  assert.ok(!(await sessionRules(h)).some((x) => x.condition.excludedRequestMethods), "no send block after the act");
+});
+
+test("a sort whose script posts to the shop: the post is never sent, and the act answers sent_data", { skip }, async () => {
+  const { run, page } = await opened("sent");
+  const r = await send({ op: "view", run, read_id: page.read_id, view: { ref: node(page, "combobox", "Sort and tell").ref, kind: "select", choose: "Newest" } });
+  assert.equal(r.ok, false);
+  assert.equal(r.error.code, "sent_data");
+  assert.ok(!h.sites.posts.some((x) => x.startsWith("shop.test /track")), "the shop got no post");
+});
+
+test("a link on the run's sites is followed as a plain navigation: in_address true, and the next page is read", { skip }, async () => {
+  const { run, page } = await opened("link");
+  const r = await send({ op: "view", run, read_id: page.read_id, view: { ref: node(page, "link", "Next page").ref, kind: "link" } });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  assert.equal(r.page.in_address, true);
+  assert.ok(flatten(r.page.tree).some((n) => n.name === "TV 2A"));
+});
+
+test("a show-more whose script heads off the run's sites answers off_site, and other.test is asked for nothing", { skip }, async () => {
+  const { run, page } = await opened("off");
+  const r = await send({ op: "view", run, read_id: page.read_id, view: { ref: node(page, "button", "Show more").ref, kind: "page" } });
+  assert.equal(r.ok, false);
+  assert.equal(r.error.code, "off_site");
+  assert.ok(!h.sites.hits.some((x) => x.startsWith("other.test /?from=view")));
+});
+
+test("a target the read gave no act, a stale read and a wrong kind are refused, with nothing done", { skip }, async () => {
+  const { run, page } = await opened("refused");
+  const cart = await send({ op: "view", run, read_id: page.read_id, view: { ref: node(page, "button", "In den Warenkorb").ref, kind: "page" } });
+  assert.equal(cart.error.code, "not_a_view");
+  const kind = await send({ op: "view", run, read_id: page.read_id, view: { ref: node(page, "link", "Next page").ref, kind: "select" } });
+  assert.equal(kind.error.code, "not_a_view");
+  await send({ op: "read_page", run });
+  const stale = await send({ op: "view", run, read_id: page.read_id, view: { ref: node(page, "link", "Next page").ref, kind: "link" } });
+  assert.equal(stale.error.code, "page_changed");
+  await until(async () => true, "settled");
+});

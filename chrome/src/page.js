@@ -1047,5 +1047,503 @@
     return true;
   }
 
-  root.TafsPage = { read, act, kindOf, listen, maskForShot, unmaskShot, outline, aim, unoutline, offFence };
+  // ---- The structured read (docs/chrome.md, "The structured read"): the page as a tree of {ref, role, name}, by elements,
+  // and the view acts a read allows. Its refs are paths, so they live in their own map, apart from the text read's.
+
+  const TREE_DEFAULT = 200;
+  const TREE_MAX = 400;
+  const TREE_SUBTREE_MAX = 1000;
+  const TREE_MAX_BYTES = 64000;
+  const NAME_MAX = 300;
+  const FIND_MAX = 20;
+
+  let treeRefs = new Map(); // the latest tree read's targets: ref → element
+  let treePrints = new Map();
+  let treeCurrent = null; // {read_id, href}
+
+  /** Roles a field has: these give their label as their name, never their value. */
+  const FIELD_ROLES = new Set(["textbox", "searchbox", "combobox", "listbox", "spinbutton", "slider"]);
+  /** Roles named by their content (a link's words, a heading's text): their text isn't given again as children. */
+  const NAME_FROM_CONTENT = new Set(["link", "button", "heading", "option", "menuitem", "menuitemradio", "menuitemcheckbox",
+    "tab", "cell", "columnheader", "rowheader", "checkbox", "radio", "switch"]);
+  /** Roles given as nodes; any other element (a div, a span) is see-through, and its children take its place. */
+  const KEPT = new Set([...FIELD_ROLES, ...NAME_FROM_CONTENT, "img", "list", "listitem", "article", "navigation", "main",
+    "region", "form", "search", "dialog", "alertdialog", "table", "row", "menu", "menubar", "group", "radiogroup", "tablist",
+    "banner", "contentinfo", "complementary"]);
+  const SKIPPED = "script, style, noscript, template, head, link, meta";
+
+  /** The element's ARIA role: its own `role`'s first word, else the one its tag implies; "" for none. */
+  function roleOf(el) {
+    const own = (el.getAttribute("role") || "").trim().split(/\s+/)[0].toLowerCase();
+    if (own && own !== "presentation" && own !== "none" && own !== "generic") return own;
+    const tag = el.localName;
+    if (tag === "a") return el.hasAttribute("href") ? "link" : "";
+    if (/^h[1-6]$/.test(tag)) return "heading";
+    if (tag === "input") {
+      const type = (el.getAttribute("type") || "text").toLowerCase();
+      const roles = { checkbox: "checkbox", radio: "radio", search: "searchbox", range: "slider", number: "spinbutton",
+        button: "button", submit: "button", reset: "button", image: "button", hidden: "", file: "button" };
+      return type in roles ? roles[type] : "textbox";
+    }
+    if (el.isContentEditable && el.hasAttribute("contenteditable")) return "textbox";
+    const named = el.hasAttribute("aria-label") || el.hasAttribute("aria-labelledby");
+    const roles = { button: "button", select: el.multiple || el.size > 1 ? "listbox" : "combobox", option: "option",
+      textarea: "textbox", img: el.getAttribute("alt") === "" ? "" : "img", ul: "list", ol: "list", li: "listitem",
+      nav: "navigation", main: "main", article: "article", form: named ? "form" : "", dialog: "dialog", table: "table",
+      tr: "row", td: "cell", th: "columnheader", section: named ? "region" : "", search: "search", menu: "list",
+      header: "", footer: "", aside: "complementary" };
+    return roles[tag] || "";
+  }
+
+  /** A field, in the sense that its value is never read. */
+  function isField(el, role) {
+    return FIELD_ROLES.has(role) || el.isContentEditable || /^(input|textarea|select)$/.test(el.localName);
+  }
+
+  /** A field that isn't given at all: a password, a card or a one-time code. */
+  function secretField(el) {
+    return /^(input|textarea)$/.test(el.localName) && ["password", "card", "code"].includes(kindOf(el));
+  }
+
+  function hiddenEl(el) {
+    if (el.hidden || el.getAttribute("aria-hidden") === "true") return true;
+    const style = getComputedStyle(el);
+    return style.display === "none" || style.visibility === "hidden";
+  }
+
+  /** An element's children as the page shows them: its open shadow root's, a slot's assigned nodes, else its own. */
+  function composedChildren(el) {
+    if (el.shadowRoot) return Array.from(el.shadowRoot.childNodes);
+    if (el.localName === "slot") {
+      const given = el.assignedNodes({ flatten: true });
+      return given.length ? given : Array.from(el.childNodes);
+    }
+    return Array.from(el.childNodes);
+  }
+
+  function elementChildren(el) {
+    return composedChildren(el).filter((n) => n.nodeType === Node.ELEMENT_NODE);
+  }
+
+  /** Text of `node` as a name, skipping every field (AccName's embedded-control step is never taken), hidden elements and
+   * scripts. */
+  function textForName(node, depth = 0) {
+    if (depth > 40) return "";
+    if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+    if (node.nodeType !== Node.ELEMENT_NODE) return "";
+    const el = node;
+    if (el.matches(SKIPPED + ", input, textarea, select") || el.isContentEditable || hiddenEl(el)) return " ";
+    if (el.localName === "img") return " " + (el.getAttribute("alt") || "") + " ";
+    let out = "";
+    for (const k of composedChildren(el)) out += textForName(k, depth + 1);
+    return el.localName === "br" || getComputedStyle(el).display !== "inline" ? " " + out + " " : out;
+  }
+
+  function labelsText(el) {
+    return el.labels && el.labels.length ? Array.from(el.labels).map((l) => textForName(l)).join(" ") : "";
+  }
+
+  /** The accessible name, never holding a field's value, masked and at most 300 characters. */
+  function nameOf(el, role) {
+    let name = "";
+    const by = el.getAttribute("aria-labelledby");
+    if (by) {
+      const at = el.getRootNode();
+      name = by.split(/\s+/).map((id) => (at.getElementById && at.getElementById(id)) || document.getElementById(id))
+        .filter(Boolean).map((n) => textForName(n)).join(" ");
+    }
+    if (!clean(name)) name = el.getAttribute("aria-label") || "";
+    if (!clean(name) && (isField(el, role) || role === "checkbox" || role === "radio")) name = labelsText(el);
+    if (!clean(name) && isField(el, role)) name = el.getAttribute("placeholder") || "";
+    if (!clean(name) && role === "img") name = el.getAttribute("alt") || "";
+    if (!clean(name) && el.localName === "input" && /^(submit|button|reset)$/.test(el.type)) name = el.value || "";
+    if (!clean(name) && NAME_FROM_CONTENT.has(role)) name = textForName(el);
+    if (!clean(name)) name = el.getAttribute("title") || "";
+    return M.maskText(clean(name, NAME_MAX));
+  }
+
+  /** A ref from the node's place: "e" and its path of element indices from the body, through open shadow roots. */
+  function pathRef(path) {
+    return "e" + path.join(".");
+  }
+
+  /** The element a path ref names on the page as it is now, or null. */
+  function elementAt(ref) {
+    if (typeof ref !== "string" || !/^e(\d+(\.\d+)*)?$/.test(ref) || !document.body) return null; // a text run's ref isn't one
+    let el = document.body;
+    for (const i of ref === "e" ? [] : ref.slice(1).split(".").map(Number)) {
+      el = elementChildren(el)[i];
+      if (!el) return null;
+    }
+    return el;
+  }
+
+  /** The path of `el` from the body, through the composed tree, or null when it isn't under the body. */
+  function pathOf(el) {
+    const path = [];
+    let node = el;
+    while (node && node !== document.body) {
+      let parent = node.assignedSlot || node.parentNode;
+      if (parent instanceof ShadowRoot) parent = parent.host;
+      if (!parent) return null;
+      const i = elementChildren(parent).indexOf(node);
+      if (i < 0) return null;
+      path.unshift(i);
+      node = parent;
+    }
+    return node === document.body ? path : null;
+  }
+
+  // The words that refuse a view act, and those that make a menu a sort or filter one (vectors/browser-read.json, the
+  // same lists planque runs), lower case.
+  const REFUSED_WORDS = {
+    en: ["buy", "add to cart", "add to basket", "checkout", "pay", "order", "subscribe", "sign up", "sign in", "log in", "log out", "delete", "remove", "confirm", "accept"],
+    de: ["kaufen", "in den warenkorb", "zur kasse", "bezahlen", "bestellen", "abonnieren", "registrieren", "anmelden", "abmelden", "löschen", "entfernen", "bestätigen", "akzeptieren"],
+    fr: ["acheter", "ajouter au panier", "commander", "payer", "s'abonner", "s'inscrire", "se connecter", "se déconnecter", "supprimer", "confirmer", "accepter"],
+    es: ["comprar", "añadir al carrito", "pagar", "pedido", "suscribirse", "registrarse", "iniciar sesión", "cerrar sesión", "eliminar", "confirmar", "aceptar"],
+    ja: ["カートに入れる", "購入", "購入する", "注文", "レジに進む", "支払", "ログイン", "ログアウト", "登録", "削除", "同意"],
+  };
+  const SORT_FILTER_WORDS = {
+    en: ["sort", "sort by", "filter", "filters", "price", "order by"],
+    de: ["sortieren", "sortierung", "filter", "preis"],
+    fr: ["trier", "tri", "filtrer", "filtres", "prix"],
+    es: ["ordenar", "filtrar", "filtros", "precio"],
+    ja: ["並び替え", "絞り込み", "価格"],
+  };
+  const escapeRe = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  /** A word list as one test: a whole word in scripts written with spaces, anywhere in those written without. */
+  function wordTest(lists) {
+    const words = Object.values(lists).flat();
+    const spaced = words.filter((w) => /^[\p{L}\s'’-]+$/u.test(w) && /\p{Script=Latin}/u.test(w));
+    const unspaced = words.filter((w) => !spaced.includes(w));
+    const re = new RegExp("(^|[^\\p{L}])(" + spaced.map(escapeRe).join("|") + ")(?=$|[^\\p{L}])", "u");
+    return (text) => {
+      const t = String(text || "").toLowerCase().replace(/’/g, "'");
+      return re.test(t) || unspaced.some((w) => t.includes(w));
+    };
+  }
+  const hasSortWord = wordTest(SORT_FILTER_WORDS);
+  const hasRefusedRaw = wordTest(REFUSED_WORDS);
+  const SORT_PHRASES = new RegExp("(" + Object.values(SORT_FILTER_WORDS).flat().filter((w) => w.includes(" ")).map(escapeRe).join("|") + ")", "giu");
+  /** A refused word in `text`; a sort phrase ("order by") isn't one. */
+  function refusedIn(text) {
+    return hasRefusedRaw(String(text || "").toLowerCase().replace(SORT_PHRASES, " "));
+  }
+
+  /** The text a target sits in: its own list item, tile or article. */
+  function nearbyText(el) {
+    const tile = el.closest("li, article, [role=listitem], [role=article]");
+    return tile ? clean(textForName(tile), 2000) : "";
+  }
+
+  /** A form, or a role=form or search landmark, the element is in. */
+  function formOf(el) {
+    return el.form || el.closest("form, [role=form], [role=search]");
+  }
+
+  /** A typed field in the form: text, email, tel, password, search, url, number, a textarea or anything editable. */
+  function typedForm(form) {
+    for (const f of form.querySelectorAll("input, textarea, [contenteditable]")) {
+      if (f.localName === "textarea" || f.isContentEditable) return true;
+      if (f.localName === "input" && !["hidden", "checkbox", "radio", "submit", "button", "reset", "image", "range", "color", "file"].includes((f.getAttribute("type") || "text").toLowerCase())) return true;
+    }
+    return false;
+  }
+
+  /** A form of a refused kind: sign-in, sign-up, address, cart or checkout, by its or its landmark's name and its fields. */
+  function refusedForm(form) {
+    const land = form.closest("[aria-label], [aria-labelledby]");
+    const named = [form, land].filter(Boolean).map((f) => nameOf(f, "form")).join(" ");
+    if (refusedIn(named) || /(address|adresse|dirección|direccion|住所|shipping|lieferung|livraison|envío|cart|warenkorb|panier|carrito|カート)/i.test(named)) return true;
+    for (const f of form.querySelectorAll("input, select, textarea")) {
+      const auto = (f.getAttribute("autocomplete") || "").toLowerCase();
+      if ((f.getAttribute("type") || "").toLowerCase() === "password" || /(^|\s)(username|email|street-address|postal-code|cc-[a-z-]+)(\s|$)/.test(auto)) return true;
+    }
+    return false;
+  }
+
+  /** A consent banner: a dialog, or a box named for cookies or consent. */
+  function inConsent(el) {
+    for (let box = el.closest("[role=dialog], [role=alertdialog], dialog, [aria-modal=true], [id], [class]"); box; box = box.parentElement && box.parentElement.closest("[role=dialog], [role=alertdialog], dialog, [aria-modal=true], [id], [class]")) {
+      const named = [box.getAttribute("aria-label"), box.id, typeof box.className === "string" ? box.className : ""].join(" ");
+      if (/(cookie|consent|gdpr|privacy|datenschutz|confidentialit|privacidad|クッキー)/i.test(named)) return true;
+    }
+    return false;
+  }
+
+  /** A sort or filter menu: the menu's, or the button that opens it, named with a sort or filter word. */
+  function sortMenu(el) {
+    const menu = el.closest("[role=menu], [role=listbox], [role=menubar]");
+    if (!menu) return false;
+    const names = [nameOf(menu, roleOf(menu))];
+    if (menu.id) for (const b of document.querySelectorAll(`[aria-controls="${CSS.escape(menu.id)}"], [aria-owns="${CSS.escape(menu.id)}"]`)) names.push(nameOf(b, "button"));
+    return hasSortWord(names.join(" "));
+  }
+
+  /** The address a link goes to, when it's a real https one, else null. */
+  function linkURL(el) {
+    const href = (el.getAttribute("href") || "").trim();
+    if (!href || href.startsWith("#")) return null;
+    try {
+      const url = new URL(href, location.href);
+      return url.protocol === "https:" ? url : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * The view act this element allows, or why none (docs/chrome.md, "View acts"): `{act}` with link, select, check or
+   * page, or `{why}`. `sites` are the grant's.
+   */
+  function viewOf(el, role, sites) {
+    if (inConsent(el)) return { why: "consent" };
+    if (paymentFrame()) return { why: "payment_page" };
+    if (el.localName === "a" && !linkURL(el)) return { why: "not_a_link" };
+    if (el.matches("button[type=submit], input[type=submit], input[type=image]") || (el.localName === "button" && !el.getAttribute("type") && formOf(el))) {
+      return { why: "submit" };
+    }
+    if (refusedIn(nameOf(el, role)) || refusedIn(nearbyText(el))) return { why: "refused_word" };
+    if (el.localName === "a") {
+      const url = linkURL(el);
+      return within(url.hostname, sites) ? { act: "link" } : { why: "off_site" };
+    }
+    const form = formOf(el);
+    if (form && typedForm(form)) return { why: "typed_form" };
+    if (form && refusedForm(form)) return { why: "form_kind" };
+    const popup = (el.getAttribute("aria-haspopup") || "").toLowerCase();
+    if (el.localName === "select" || (role === "button" && /^(listbox|menu|true)$/.test(popup))) return { act: "select" };
+    if ((role === "option" || role === "menuitemradio") && el.closest("[role=listbox], [role=menu]")) return { act: "select" };
+    if (role === "menuitem" || role === "menuitemcheckbox") return sortMenu(el) ? { act: "select" } : { why: "not_a_view" };
+    if (role === "checkbox" || role === "radio" || role === "switch") return { act: "check" };
+    if (role === "button" && !form) return { act: "page" };
+    return { why: "not_a_view" };
+  }
+
+  /** Whether the element can be a view act's target at all, so a read only weighs those. */
+  function targetLike(el, role) {
+    return role === "link" || role === "button" || role === "checkbox" || role === "radio" || role === "switch" ||
+      role === "option" || role === "menuitem" || role === "menuitemradio" || role === "menuitemcheckbox" || el.localName === "select";
+  }
+
+  /** Containers a read may give in part, cut between their items; any other node comes whole or not at all. */
+  const CUTTABLE = new Set(["list", "table", "main", "region", "navigation", "form", "search", "group", "radiogroup", "menu",
+    "menubar", "listbox", "tablist", "complementary", "banner", "contentinfo", "dialog", "alertdialog"]);
+
+  /**
+   * The page as a tree (docs/chrome.md, "The structured read"): `{read_id, url, title, tree, more?, next_ref?}`. From the
+   * main content, or the subtree at `ref`; `from` (a read's `next_ref`) goes on where that read stopped. At most `max`
+   * elements and 64 KB, cut between whole items. `sites` mark the view acts; `withoutEditable` leaves editables out after a
+   * hand-over.
+   */
+  function readPage(opts = {}) {
+    const sites = Array.isArray(opts.sites) ? opts.sites : [];
+    const withoutEditable = !!opts.withoutEditable;
+    if (!document.body) return { error: "page_changed" };
+    const asked = Number.isSafeInteger(opts.max) && opts.max > 0 ? opts.max : 0;
+    let start = document.querySelector("main, [role=main]") || document.body;
+    let budget = Math.min(asked || TREE_DEFAULT, TREE_MAX);
+    if (opts.ref !== undefined) {
+      start = elementAt(opts.ref);
+      if (!start) return { error: "page_changed" };
+      budget = Math.min(asked || TREE_SUBTREE_MAX, TREE_SUBTREE_MAX);
+    }
+    const from = opts.from === undefined ? null : String(opts.from);
+    const elements = new Map();
+
+    const build = (el, path, depth) => {
+      const out = [];
+      if (depth > 80) return out;
+      let text = "", runs = 0;
+      const base = pathRef(path);
+      const flush = () => {
+        const t = M.maskText(clean(text, NAME_MAX));
+        if (t) out.push({ ref: base + "t" + runs++, role: "text", name: t });
+        text = "";
+      };
+      let ei = -1;
+      for (const k of composedChildren(el)) {
+        if (k.nodeType === Node.TEXT_NODE) {
+          text += k.textContent;
+          continue;
+        }
+        if (k.nodeType !== Node.ELEMENT_NODE) continue;
+        ei++;
+        // A slot's assigned nodes keep their own place in the light tree: their path is read from there.
+        const childPath = el.localName === "slot" ? pathOf(k) || path.concat(ei) : path.concat(ei);
+        flush();
+        if (k.matches(SKIPPED) || hiddenEl(k)) continue;
+        if (secretField(k)) continue;
+        const role = roleOf(k);
+        if (withoutEditable && (k.isContentEditable || role === "textbox" || role === "searchbox")) continue;
+        // A label is its field's name: one apart from its field isn't given again, and a secret field's label never.
+        if (k.localName === "label" && k.control && (secretField(k.control) || !k.contains(k.control))) continue;
+        if (!KEPT.has(role)) {
+          out.push(...build(k, childPath, depth + 1));
+          continue;
+        }
+        const node = { ref: pathRef(childPath), role, name: nameOf(k, role) };
+        if (role === "link") {
+          const u = M.maskURL(k.href || "");
+          if (u) node.url = u;
+        }
+        if (targetLike(k, role)) {
+          const view = viewOf(k, role, sites);
+          if (view.act) node.act = view.act;
+        }
+        if (k.localName === "select") {
+          // Its options by name, never which one is chosen.
+          const all = Array.from(k.children);
+          const kids = all.filter((o) => o.localName === "option").slice(0, MAX_OPTIONS)
+            .map((o) => ({ ref: pathRef(childPath.concat(all.indexOf(o))), role: "option", name: M.maskText(clean(o.label || o.textContent, NAME_MAX)) }))
+            .filter((o) => o.name);
+          if (kids.length) node.children = kids;
+        } else if ((!isField(k, role) || role === "listbox") && (!NAME_FROM_CONTENT.has(role) || role === "option")) {
+          const kids = build(k, childPath, depth + 1);
+          if (kids.length && !(kids.length === 1 && kids[0].role === "text" && kids[0].name === node.name)) node.children = kids;
+        }
+        if (!node.name && !node.children && !node.act) continue;
+        elements.set(node.ref, k);
+        out.push(node);
+      }
+      flush();
+      return out;
+    };
+
+    const all = build(start, pathOf(start) || [], 0);
+    // Document order, for `from`: everything before it is left out, but its containers stay, holding what's after it.
+    const order = new Map();
+    const number = (nodes) => nodes.forEach((n) => (order.set(n.ref, order.size), n.children && number(n.children)));
+    number(all);
+    if (from !== null && !order.has(from)) return { error: "page_changed" };
+    const fromAt = from === null ? -1 : order.get(from);
+    const last = (n) => (n.children && n.children.length ? last(n.children[n.children.length - 1]) : order.get(n.ref));
+    const count = (n) => 1 + (n.children ? n.children.reduce((sum, c) => sum + count(c), 0) : 0);
+    const enc = new TextEncoder();
+    const sizeOf = (n) => enc.encode(JSON.stringify(n)).length + 1;
+    const state = { used: 0, bytes: 0, next: null };
+    const take = (nodes) => {
+      const out = [];
+      for (const n of nodes) {
+        if (state.next !== null) break;
+        const at = order.get(n.ref);
+        if (last(n) < fromAt) continue;
+        if (at < fromAt) {
+          // A container of `from`: given with its children from `from` on.
+          const kids = take(n.children || []);
+          if (kids.length) out.push({ ...n, children: kids });
+          continue;
+        }
+        const c = count(n), b = sizeOf(n);
+        if (state.used + c <= budget && state.bytes + b <= TREE_MAX_BYTES) {
+          out.push(n);
+          state.used += c;
+          state.bytes += b;
+          continue;
+        }
+        if (CUTTABLE.has(n.role) && n.children && n.children.length && !(state.used && state.used + 1 >= budget)) {
+          const head = { ...n, children: [] };
+          state.used += 1;
+          state.bytes += sizeOf(head);
+          head.children = take(n.children);
+          if (head.children.length) out.push(head);
+          else state.next = n.ref;
+          continue;
+        }
+        if (!state.used) {
+          // One item bigger than a whole read still comes whole: the read is never empty.
+          out.push(n);
+          state.used += c;
+          state.bytes += b;
+          continue;
+        }
+        state.next = n.ref;
+      }
+      return out;
+    };
+    const tree = take(all);
+
+    const read_id = newId();
+    treeCurrent = { read_id, href: location.href };
+    treeRefs = new Map();
+    // Every target the read gave, with an act or not, so a refused one is refused for its own reason.
+    for (const n of flatten(tree)) if (elements.has(n.ref) && targetLike(elements.get(n.ref), n.role)) treeRefs.set(n.ref, elements.get(n.ref));
+    treePrints = new Map(Array.from(treeRefs, ([ref, el]) => [ref, printOf(el)]));
+    const page = { read_id, url: bare(location.href), title: M.maskText(clean(document.title, 300)), tree };
+    if (state.next !== null) {
+      page.more = true;
+      page.next_ref = state.next;
+    }
+    return page;
+  }
+
+  function flatten(nodes, out = []) {
+    for (const n of nodes) {
+      out.push(n);
+      if (n.children) flatten(n.children, out);
+    }
+    return out;
+  }
+
+  /** The role words a find understands, and the roles each matches. */
+  const FIND_ROLES = {
+    link: ["link"], button: ["button"], heading: ["heading"], option: ["option", "menuitemradio", "menuitem"],
+    select: ["combobox", "listbox"], sort: ["combobox", "listbox", "button", "menuitem", "option"],
+    filter: ["combobox", "listbox", "checkbox", "radio", "button"], tile: ["listitem", "article"], listitem: ["listitem"],
+    article: ["article"], checkbox: ["checkbox"], searchbox: ["searchbox"], textbox: ["textbox"],
+  };
+
+  /** Nodes matching a short description in the page's own words: a role word and the name's words; at most 20, best first. */
+  function find(query, opts = {}) {
+    const page = readPage({ sites: opts.sites, withoutEditable: opts.withoutEditable, ref: "e", max: TREE_SUBTREE_MAX });
+    if (page.error) return page;
+    const words = String(query || "").toLowerCase().split(/\s+/).filter(Boolean);
+    const roles = new Set(words.flatMap((w) => FIND_ROLES[w] || []));
+    const terms = words.filter((w) => !FIND_ROLES[w]);
+    const scored = [];
+    for (const n of flatten(page.tree)) {
+      if (n.role === "text" || (roles.size && !roles.has(n.role))) continue;
+      const name = (n.name || "").toLowerCase();
+      const hits = terms.filter((t) => name.includes(t)).length;
+      if ((terms.length && hits < terms.length) || (!terms.length && !roles.size)) continue;
+      scored.push({ n, score: -name.length });
+    }
+    scored.sort((a, b) => b.score - a.score);
+    return { read_id: page.read_id, matches: scored.slice(0, FIND_MAX).map(({ n }) => ({ ref: n.ref, role: n.role, name: n.name })) };
+  }
+
+  /**
+   * One view act on a target of the latest tree read (docs/chrome.md, "View acts"): `{ok, navigates?}` or `{error}` with
+   * the refusal's reason, nothing done. `choose` names a select's option. The page's own check; the runner fences the tab.
+   */
+  function viewAct(ref, readId, opts = {}) {
+    if (!treeCurrent || readId !== treeCurrent.read_id || treeCurrent.href !== location.href) return { error: "page_changed" };
+    const el = treeRefs.get(ref);
+    if (!el || !el.isConnected || elementAt(ref) !== el || treePrints.get(ref) !== printOf(el)) return { error: "page_changed" };
+    const role = roleOf(el);
+    const view = viewOf(el, role, Array.isArray(opts.sites) ? opts.sites : []);
+    if (view.why) return { error: view.why };
+    if (opts.kind && opts.kind !== view.act) return { error: "not_a_view" };
+    if (view.act === "link") {
+      // A plain navigation to its address, never a click a script could turn into something else.
+      location.assign(linkURL(el).href);
+      return { ok: true, navigates: true };
+    }
+    if (el.localName === "select") {
+      const want = clean(String(opts.choose || ""), NAME_MAX);
+      const i = Array.from(el.options).findIndex((o) => M.maskText(clean(o.label || o.textContent, NAME_MAX)) === want);
+      if (i < 0) return { error: "no_option" };
+      if (el.selectedIndex !== i) {
+        el.selectedIndex = i;
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      return { ok: true };
+    }
+    el.click();
+    return { ok: true };
+  }
+
+  root.TafsPage = { read, act, kindOf, listen, maskForShot, unmaskShot, outline, aim, unoutline, offFence, readPage, find, viewAct,
+    viewWords: { refused: REFUSED_WORDS, sortFilter: SORT_FILTER_WORDS } };
 })(globalThis);

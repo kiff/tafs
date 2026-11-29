@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { Runner, RUN_IDLE_MS, PAUSED_IDLE_MS, OUTLINE_MS, TURN_QUIET_MS, FENCE_RULES } from "../src/runner.js";
+import { Runner, RUN_IDLE_MS, PAUSED_IDLE_MS, OUTLINE_MS, TURN_QUIET_MS, FENCE_RULES, PAYMENT_HOSTS, CART_PATHS } from "../src/runner.js";
 import { SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES, refuseURL, fenceDomains } from "../src/sites.js";
 import { LABEL, sign, newKeyPair, publicSPKI, b64u } from "../src/crypto.js";
 import { Panels, joinFront, MARK_MS } from "../src/panels.js";
@@ -82,6 +82,20 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
       },
     },
     declarativeNetRequest: { updateSessionRules: async (o) => calls.push(["dnr", o]) },
+    // Observing only: the listeners a view act adds, each with the arguments it was given, until it's removed.
+    webRequest: {
+      onErrorOccurred: {
+        added: [],
+        addListener(f, ...rest) {
+          this.added.push({ f, args: [f, ...rest] });
+          calls.push(["webRequest.add", rest.length]);
+        },
+        removeListener(f) {
+          this.added = this.added.filter((x) => x.f !== f);
+          calls.push(["webRequest.remove"]);
+        },
+      },
+    },
     scripting: {
       executeScript: async (o) => {
         const src = String(o.func);
@@ -89,6 +103,19 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
         const signs = (o.files && o.files.join(",") === "src/signs.js") || (!o.files && src.includes("TafsSigns") && !src.includes("TafsPage"));
         calls.push(["executeScript", signs ? "signs" : o.files ? o.files.join(",") : o.world || "isolated", o.target.tabId]);
         if (o.files || o.world === "MAIN") return [{}];
+        // The structured read and view acts (page.js readPage, find, viewAct): what a test sets, or a small list.
+        if (src.includes("TafsPage.readPage")) {
+          calls.push(["page", "readPage"]);
+          return [{ result: c.tree || { read_id: "rt_" + calls.length, url: tabs.get(o.target.tabId), title: "t", tree: [{ ref: "e0", role: "combobox", name: "Sort", act: "select" }, { ref: "e1", role: "link", name: "Next", url: "https://shop.example/2", act: "link" }, { ref: "e2", role: "button", name: "Buy", }] } }];
+        }
+        if (src.includes("TafsPage.find")) return [{ result: { read_id: "rt_f" + calls.length, matches: [] } }];
+        if (src.includes("TafsPage.viewAct")) {
+          calls.push(["page", "viewAct", o.args]);
+          // While the act runs, the page may try to send: the fence blocks it, and Chrome tells the listeners.
+          for (const d of c.blocked || []) for (const x of c.webRequest.onErrorOccurred.added) x.f(d);
+          if (c.moveTo) tabs.set(o.target.tabId, c.moveTo);
+          return [{ result: c.viewAnswer || { ok: true } }];
+        }
         if (src.includes("TafsPage.read")) {
           calls.push(["page", "read"]);
           return [{ result: pageFor(tabs.get(o.target.tabId)) }];
@@ -749,13 +776,13 @@ test("a fenced tab's rule ids are small whatever the tab id is, a rule's id neve
   await r.handle(step());
   c.setNextTab(1_900_000_000);
   await r.handle(step({ run: "run_2", id: "op2" }));
-  assert.equal(added.length, 2 * (FENCE_RULES - 1), "a tab's rules but the allowance's, with no sensitive site allowed (FENCE_RULES ids kept for each)");
+  assert.equal(added.length, 2 * (FENCE_RULES - 4), "a tab's rules but the allowance's and a view act's three send blocks (FENCE_RULES ids kept for each)");
   assert.ok(added.every((id) => Number.isInteger(id) && id >= 1 && id <= 2 ** 31 - 1), "every rule id is a valid int32");
-  assert.equal(new Set(added).size, 2 * (FENCE_RULES - 1), "no id repeated across two tabs");
+  assert.equal(new Set(added).size, 2 * (FENCE_RULES - 4), "no id repeated across two tabs");
   const removals = c.calls.filter((x) => x[0] === "dnr" && !x[1].addRules);
   assert.deepEqual(removals[0][1].removeRuleIds, [77, 78], "rules an earlier service worker left are cleared first");
   await r.stop("run_1");
-  assert.deepEqual(c.calls.filter((x) => x[0] === "dnr").at(-1)[1].removeRuleIds, fenceIdsFrom(added.slice(0, FENCE_RULES - 1)), "its own rules, not the other run's");
+  assert.deepEqual(c.calls.filter((x) => x[0] === "dnr").at(-1)[1].removeRuleIds, fenceIdsFrom(added.slice(0, FENCE_RULES - 4)), "its own rules, not the other run's");
 });
 
 test("a window that can't be set up (the fence refuses) is closed, not left open and blank, and the step says why", async () => {
@@ -2705,10 +2732,10 @@ test("a fence holds FENCE_RULES ids a tab, all of them go with the tab and at un
   const tab = r.runs.get("run_1").tab;
   const first = c.calls.find((x) => x[0] === "dnr" && x[1].addRules)[1];
   assert.deepEqual(first.removeRuleIds, fenceIdsFrom(first.addRules.map((x) => x.id)), "every id of the tab's is cleared first");
-  assert.equal(first.addRules.length, FENCE_RULES - 1, "no allowance, no rule for it");
+  assert.equal(first.addRules.length, FENCE_RULES - 4, "no allowance, no rule for it, and the send blocks only during a view act");
   await r.fence({ sites: ["example.com"], allowed: ["bank.example.com"] }, tab);
   const second = c.calls.filter((x) => x[0] === "dnr" && x[1].addRules).at(-1)[1];
-  assert.equal(second.addRules.length, FENCE_RULES);
+  assert.equal(second.addRules.length, FENCE_RULES - 3);
   assert.deepEqual(second.addRules.find((x) => x.priority === 4).condition.requestDomains, ["bank.example.com"]);
   await r.stopAll();
   const removed = c.calls.filter((x) => x[0] === "dnr" && !x[1].addRules).flatMap((x) => x[1].removeRuleIds);
@@ -2799,4 +2826,97 @@ test("the pointer's words are the step's own: Reading on a read, Clicking on a c
   assert.deepEqual(seen.find((x) => x[0] === "aim").slice(2), ["c1", opened.page.read_id, "<pointer_click>"]);
   assert.equal(r.pointerWords("fill"), "<pointer_fill>");
   assert.equal(r.pointerWords("back"), "", "back names no element and has no word");
+});
+
+// ---- The structured read and view acts (docs/chrome.md, "View acts"): the runner's half of the fence.
+
+async function viewRun(c) {
+  const r = runner(c);
+  await r.handle(step());
+  const tree = await r.handle(step({ id: "rp", op: "read_page" }));
+  assert.equal(tree.error, undefined, JSON.stringify(tree.error));
+  return { r, read: tree.page };
+}
+const view = (read, v) => step({ id: "v" + Math.random(), op: "view", read_id: read.read_id, view: v });
+const viewRules = (c) => c.calls.filter((x) => x[0] === "dnr" && x[1].addRules && x[1].addRules.some((r) => r.priority === 10));
+
+test("a view act blocks the tab's sends, its site's worker's and new sockets while it runs, and lifts them with its read", async () => {
+  const c = fakeChrome();
+  const { r, read } = await viewRun(c);
+  const out = await r.handle(view(read, { ref: "e0", kind: "select", choose: "Price" }));
+  assert.equal(out.error, undefined, JSON.stringify(out.error));
+  assert.equal(out.page.in_address, false);
+  const [added] = viewRules(c);
+  const rules = added[1].addRules;
+  assert.deepEqual(rules.map((x) => x.condition.tabIds[0] === -1 ? "worker" : x.condition.resourceTypes ? "socket" : "tab"), ["tab", "worker", "socket"]);
+  assert.deepEqual(rules[0].condition.excludedRequestMethods, ["get", "head"]);
+  assert.deepEqual(rules[0].condition.excludedResourceTypes, [], "every type, the page's own address too");
+  assert.deepEqual(rules[1].condition.initiatorDomains, ["shop.example"]);
+  const ids = rules.map((x) => x.id);
+  const last = c.calls.filter((x) => x[0] === "dnr").at(-1)[1];
+  assert.deepEqual(last.removeRuleIds, ids, "lifted once the act's read is taken");
+  assert.equal(last.addRules, undefined);
+});
+
+test("a view act listens to blocked requests only while it runs, with no extraInfoSpec, and keeps nothing after", async () => {
+  const c = fakeChrome();
+  const { r, read } = await viewRun(c);
+  assert.equal(c.webRequest.onErrorOccurred.added.length, 0, "no standing listener");
+  await r.handle(view(read, { ref: "e0", kind: "select", choose: "Price" }));
+  const adds = c.calls.filter((x) => x[0] === "webRequest.add");
+  assert.deepEqual(adds.map((x) => x[1]), [1, 1], "a filter each, and never an extraInfoSpec (no body, no headers)");
+  assert.equal(c.webRequest.onErrorOccurred.added.length, 0, "every listener removed with the act");
+});
+
+test("a send the fence stopped, to the shop or to a payment host, answers sent_data; a tracker's beacon doesn't fail the act", async () => {
+  const blocked = (url, method = "POST") => ({ url, method, error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 });
+  for (const [d, code] of [
+    [blocked("https://shop.example/track"), "sent_data"],
+    [blocked("https://api.stripe.com/v1/x"), "sent_data"],
+    [blocked("https://www.shop.example/x", "PUT"), "sent_data"],
+    [blocked("https://tracker.example/collect"), undefined],
+    [blocked("https://shop.example/x", "GET"), undefined],
+    [{ url: "https://shop.example/x", method: "POST", error: "net::ERR_FAILED", tabId: 100 }, undefined],
+  ]) {
+    const c = fakeChrome();
+    const { r, read } = await viewRun(c);
+    c.blocked = [d];
+    const out = await r.handle(view(read, { ref: "e0", kind: "select", choose: "Price" }));
+    assert.equal(out.error && out.error.code, code, d.url + " " + d.method);
+  }
+});
+
+test("a view act needs the latest structured read, a node marked with its kind, and a way to know a block happened", async () => {
+  const c = fakeChrome();
+  const { r, read } = await viewRun(c);
+  assert.equal((await r.handle(view(read, { ref: "e2", kind: "page" }))).error.code, "not_a_view", "no act on the node");
+  assert.equal((await r.handle(view(read, { ref: "e1", kind: "select" }))).error.code, "not_a_view", "another kind");
+  assert.equal((await r.handle(view(read, { ref: "x1", kind: "link" }))).error.code, "bad_step");
+  await r.handle(step({ id: "rp2", op: "read_page" }));
+  assert.equal((await r.handle(view(read, { ref: "e1", kind: "link" }))).error.code, "page_changed", "a read but the latest");
+  assert.ok(!c.calls.some((x) => x[0] === "page" && x[1] === "viewAct"), "nothing reached the page");
+  const blind = fakeChrome();
+  delete blind.webRequest;
+  const b = await viewRun(blind);
+  assert.equal((await b.r.handle(view(b.read, { ref: "e0", kind: "select", choose: "Price" }))).error.code, "browser_unavailable");
+  assert.ok(!blind.calls.some((x) => x[0] === "page" && x[1] === "viewAct"), "never runs blind");
+});
+
+test("after a sort or show-more, an address in a cart answers refused_word; a link's new address answers in_address", async () => {
+  const c = fakeChrome();
+  const { r, read } = await viewRun(c);
+  c.moveTo = "https://shop.example/warenkorb?added=1";
+  assert.equal((await r.handle(view(read, { ref: "e0", kind: "select", choose: "Price" }))).error.code, "refused_word");
+  const d = fakeChrome();
+  const v = await viewRun(d);
+  d.moveTo = "https://shop.example/2";
+  const out = await v.r.handle(view(v.read, { ref: "e1", kind: "link" }));
+  assert.equal(out.error, undefined, JSON.stringify(out.error));
+  assert.equal(out.page.in_address, true);
+});
+
+test("the runner's payment hosts and cart words are the vector's", () => {
+  const v = JSON.parse(readFileSync(new URL("../../vectors/browser-read.json", import.meta.url), "utf8"));
+  assert.deepEqual(PAYMENT_HOSTS, v.payment_hosts);
+  assert.deepEqual(CART_PATHS, v.cart_paths);
 });

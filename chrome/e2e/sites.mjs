@@ -52,6 +52,16 @@ const LINKS = (port) => page("Links", `<h1>Links</h1>
 
 const OTHER = page("Other", `<h1>Not on the run's sites</h1>`);
 
+/** A list a taf sorts, filters and pages (view acts, docs/chrome.md): a sort done by script, one whose script posts to the
+ * shop, a link to the next page, a "show more" that heads off the run's sites, and a button with a refused word. */
+const VIEW = (port, pageNo) => page("TVs", `<main><h1>TVs</h1><p id="order">Order: relevance</p>
+<label for="sort">Sort</label><select id="sort" onchange="document.getElementById('order').textContent = 'Order: ' + this.value"><option>Relevance</option><option>Price</option></select>
+<label for="track">Sort and tell</label><select id="track" onchange="fetch('/track', {method: 'POST', body: 'sort=' + this.value}).catch(() => {}); document.getElementById('order').textContent = 'Told: ' + this.value"><option>Relevance</option><option>Newest</option></select>
+<ul aria-label="Products"><li><span>TV ${pageNo}A</span> <span>288 €</span></li><li><span>TV ${pageNo}B</span> <span>319 €</span></li></ul>
+<a id="next" href="/view?page=${pageNo + 1}">Next page</a>
+<button id="more" type="button" onclick="location.href = 'https://other.test:${port}/?from=view'">Show more</button>
+<button id="cart" type="button">In den Warenkorb</button></main>`);
+
 /** What only the person's own page holds, before a run joins their tab: a read or a result that carries it has read their page. */
 export const PERSON_WORDS = "Private notes the person had open";
 export const PERSON_VALUE = "person-value-e2e-Jt3";
@@ -336,6 +346,8 @@ export class FixtureSites {
         "/article-moved": page("Moved here", "<h1>Moved here</h1>"),
         ...Object.fromEntries(Object.entries(AT_LOAD).map(([name, body]) => ["/at-load-" + name, body])),
         ...Object.fromEntries(Object.entries(ORDERS).map(([name, body]) => ["/order-" + name, body])),
+        "/view": VIEW(this.port, Number(new URL(req.url, "https://x").searchParams.get("page") || 1)),
+        "/track": OTHER,
         "/form": FORM, "/confirm": CONFIRM, "/account": ACCOUNT, "/links": LINKS(this.port), "/frames": FRAMES(this.port), "/inner": INNER(FRAME_PASSWORD),
         ...Object.fromEntries(Object.entries(LEAVE).map(([name, make]) => ["/leave-" + name, make(this.port)])),
         ...Object.fromEntries(LEAK_VIAS.map((via) => ["/leak-" + via, LEAK(this.port, via)])),

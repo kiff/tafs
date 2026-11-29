@@ -16,7 +16,7 @@ it changes all three.
 
 | File | What it does |
 |---|---|
-| `chrome/manifest.json` | MV3. Permissions at install: `storage`, `alarms`, `scripting`, `sidePanel`, `tabs`, `tabGroups`, `webNavigation`, `declarativeNetRequest` (to fence a run's tabs; it widens no access), `notifications` (Chrome asks it of an extension that receives Web Push; the extension shows none, see "Waking the extension"). **Every https site at install** (`host_permissions: ["https://*/*"]`): one Chrome prompt when the extension is installed, never one per site (the owner's choice, 23 Nov; `chrome/store/test_manifest.py` pins it). No `debugger`, `downloads`, `cookies`, `history`, `webRequest` or `nativeMessaging`. |
+| `chrome/manifest.json` | MV3. Permissions at install: `storage`, `alarms`, `scripting`, `sidePanel`, `tabs`, `tabGroups`, `webNavigation`, `declarativeNetRequest` (to fence a run's tabs; it widens no access), `webRequest` (0.2.27, observing only: it tells the extension that its own fence stopped a page's send during a view act, so the act answers `sent_data`; it blocks and changes nothing, reads no body or header, and Chrome shows no warning for it), `notifications` (Chrome asks it of an extension that receives Web Push; the extension shows none, see "Waking the extension"). **Every https site at install** (`host_permissions: ["https://*/*"]`): one Chrome prompt when the extension is installed, never one per site (the owner's choice, 23 Nov; `chrome/store/test_manifest.py` pins it). No `debugger`, `downloads`, `cookies`, `history`, `webRequestBlocking` or `nativeMessaging`. |
 | `chrome/src/sw.js` | The service worker: keeps the pairing, connects to planque when paired, runs what planque sends, answers the side panel. |
 | `chrome/src/relay.js` | The one connection to planque, always opened by the extension. Nothing connects in. |
 | `chrome/src/protocol.js` | Checks each step as planque's and signs each answer. |
@@ -311,10 +311,13 @@ a dead connection), and the apps (the replace choice at pairing, the Chrome on e
 step = {id: "op_…", nonce, exp: <unix ms, at most 30 s ahead>, chrome_id, run, taf, grant,
         sites: ["shop.example", …], sites_signed: {sites, sig},        // sig: the phone's, tafs-chrome/sites/v1
         sensitive_allowed?: [{site, sig}],                            // sig: the phone's, tafs-chrome/sensitive/v1
-        op: "open" | "read" | "act" | "hand" | "close",
+        op: "open" | "read" | "act" | "hand" | "close" | "read_page" | "find" | "view",
         url?,                          // open: a start URL or a link from the current read, already checked by planque
         offset?,                       // read: a later window of the page's text (a whole number, 0 or more; default 0)
-        read_id?,                      // act, hand: the read it was planned from
+        ref?, from?, max_elements?,    // read_page (0.2.27): one subtree, or on from a read's next_ref; never both
+        query?,                        // find (0.2.27): a role word and the page's own words, at most 200 characters
+        view?: {ref, kind: "link" | "select" | "check" | "page", choose?},   // view (0.2.27): "The structured read" below
+        read_id?,                      // act, hand: the read it was planned from; view: the latest structured read
         hand?: {words, ref?},          // hand: what the person is asked to do in the page (a step handed to the person, below)
         act?: {kind: "click" | "fill" | "select" | "check" | "press" | "scroll" | "back", ref?, value?, keys?, sealed?},
         release?}                      // only with act.sealed: the phone's release
@@ -787,7 +790,7 @@ gone, still open), and goes on in a tab of the run's own; the run can't join one
   side panel (the toolbar's tafs button opens it), the toolbar's badge and the tab's group are what a page can't draw: the
   panel's Stop is the one to trust.
 
-## The structured read (0.2.27, being built; a draft for review)
+## The structured read (0.2.27)
 
 A read gives the page **as a structure, not a text dump**: what a person finds with a screen reader, each element with its
 role and its name, so a product tile is one item with its price, seller and delivery, and a long page is never cut in the

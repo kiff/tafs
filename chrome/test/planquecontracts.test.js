@@ -52,7 +52,7 @@ test("with planque's files, its fields reach the extension, this run's values wi
     assert.equal(act.agent_run, "agr_golden", "the envelope's field the fake didn't set");
     assert.equal(act.url, undefined, "the golden open's url isn't carried into an act");
     assert.equal(act.op, "act");
-    assert.deepEqual(STEP_OP_FIELDS, ["op", "url", "read_id", "act", "hand", "offset", "sensitive_allowed"]);
+    assert.deepEqual(STEP_OP_FIELDS, ["op", "url", "read_id", "act", "hand", "offset", "sensitive_allowed", "ref", "from", "max_elements", "query", "view"]);
     // The fake sending what planque doesn't is a test failure, not a quiet difference.
     assert.throws(() => welcomeAsPlanque({ type: "welcome", sig: "s", connections: [], now: 5, extra: true }, files.url), /chrome-welcome\.json has no extra/);
     assert.throws(() => stepAsPlanque({ id: "op_1", made_up: 1, op: "read" }, files.url), /planque's step has no made_up/);

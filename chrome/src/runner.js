@@ -50,7 +50,18 @@ function doneKey(run) {
 }
 
 /** How many fence rules a tab takes (`Runner.fence`), and their ids from a tab's first. */
-export const FENCE_RULES = 7 + SENSITIVE_LABELS_URLS.length;
+export const FENCE_RULES = 10 + SENSITIVE_LABELS_URLS.length;
+/** The ids, from a tab's first, of the rules a view act adds while it runs (`Runner.view`): the tab's sends, its site's service
+ * worker's sends, and new WebSockets. */
+const VIEW_RULES = [7, 8, 9];
+/** Payment hosts: a blocked send to one fails a view act like a send to the shop (vectors/browser-read.json `payment_hosts`). */
+export const PAYMENT_HOSTS = ["stripe.com", "stripe.network", "paypal.com", "adyen.com", "braintreegateway.com", "checkout.com", "klarna.com", "pay.google.com", "mollie.com", "squareup.com"];
+/** Words in an address's path that mean a cart or checkout (vectors/browser-read.json `cart_paths`). */
+export const CART_PATHS = ["cart", "basket", "checkout", "warenkorb", "kasse", "panier", "carrito", "cesta", "カート"];
+/** A view act's kinds (docs/chrome.md, "View acts"). */
+const VIEW_KINDS = new Set(["link", "select", "check", "page"]);
+/** A structured read's ref: a path of element indices, or a text run's (page.js `pathRef`). */
+const TREE_REF = /^e(\d+(\.\d+)*)?(t\d+)?$/;
 
 
 /** An address with user info (`https://x@bank.example/`), which `refuseURL` refuses outright and the label patterns can't see past. */
@@ -323,7 +334,7 @@ export class Runner {
    *   5. block Chrome's own pages and the Web Store, which no grant opens, plain http, and any address with user info
    *      (`x@` before the host), which `refuseURL` refuses outright.
    * Their ids, from the tab's first (`fenceRange`): 0 block all, 1 the grant, 2 the sensitive sites, 3 the allowance, 4 Chrome's
-   * own pages, 5 http, 6 user info, then one for each of the label patterns.
+   * own pages, 5 http, 6 user info, 7 to 9 kept for a view act's send blocks (`view`), then one for each of the label patterns.
    * A domain matches a site and its subdomains, as `within` does, so a grant of example.com never lets bank.example.com through,
    * nor google.com accounts.google.com. A pattern Chrome can't hold fails the fence, so the tab is never left unfenced
    * (`fenceFailed`). onBeforeNavigate stays as the record of a refused move and a backstop, not the guard.
@@ -347,7 +358,7 @@ export class Runner {
     rules.push({ id: ids[4], priority: 5, action: { type: "block" }, condition: { ...on, requestDomains: [...NEVER_OPENED] } });
     rules.push({ id: ids[5], priority: 5, action: { type: "block" }, condition: { ...on, regexFilter: "^http://" } });
     rules.push({ id: ids[6], priority: 5, action: { type: "block" }, condition: { ...on, regexFilter: USER_INFO } });
-    SENSITIVE_LABELS_URLS.forEach((regexFilter, i) => rules.push({ id: ids[7 + i], priority: 3, action: { type: "block" }, condition: { ...on, regexFilter } }));
+    SENSITIVE_LABELS_URLS.forEach((regexFilter, i) => rules.push({ id: ids[10 + i], priority: 3, action: { type: "block" }, condition: { ...on, regexFilter } }));
     await dnr.updateSessionRules({ removeRuleIds: ids, addRules: rules });
   }
 
@@ -991,7 +1002,7 @@ export class Runner {
   async dispatch(run, step) {
     // The person moved the tab the run was working in (one of theirs it joined, or one of its own): nothing of that page is the
     // run's. Its next read, act or hand-over is refused, until it opens a page, in a tab of its own.
-    if (run.taken.size && (step.op === "read" || step.op === "act" || step.op === "hand")) return { error: { code: "given_back" } };
+    if (run.taken.size && ["read", "act", "hand", "read_page", "find", "view"].includes(step.op)) return { error: { code: "given_back" } };
     if (step.op === "open") run.taken.clear();
     switch (step.op) {
       case "open":
@@ -1003,6 +1014,17 @@ export class Runner {
         return this.read(run, step.offset);
       case "act":
         return this.act(run, step);
+      case "read_page": {
+        const bad = (["ref", "from"].find((k) => step[k] !== undefined && !(typeof step[k] === "string" && TREE_REF.test(step[k])))) ||
+          (step.max_elements !== undefined && !(Number.isSafeInteger(step.max_elements) && step.max_elements > 0) ? "max_elements" : null);
+        if (bad || (step.ref !== undefined && step.from !== undefined)) return { error: { code: "bad_step", detail: bad || "ref or from" } };
+        return this.readTree(run, { ref: step.ref, from: step.from, max: step.max_elements });
+      }
+      case "find":
+        if (typeof step.query !== "string" || !step.query.trim() || step.query.length > 200) return { error: { code: "bad_step", detail: "query" } };
+        return this.readTree(run, { find: step.query });
+      case "view":
+        return this.view(run, step);
       case "close":
         run.stopped = true;
         await this.closeRun(run, false);
@@ -1074,6 +1096,7 @@ export class Runner {
     let page = null;
     try {
       // Without what is in the fields, and without the text of an editable region: what the person typed is not the taf's.
+      run.handedOver = true; // every structured read from now on leaves editables out
       const read = await this.read(run, 0, { withoutEditable: true });
       if (read.page) page = withoutValues(read.page);
     } catch {
@@ -1528,4 +1551,136 @@ export class Runner {
     }
     return this.read(run);
   }
+
+  /**
+   * The structured read (docs/chrome.md, "The structured read"): `read_page` with `{ref?, from?, max}`, or `find` with
+   * `{find}`. Checked as a read is: a tab, on the run's sites, still the run's. The latest is kept for a view act.
+   */
+  async readTree(run, o) {
+    if (run.tab == null) return { error: { code: "no_page" } };
+    const tab = await this.chrome.tabs.get(run.tab);
+    const refused = refuseURL(tab.url || "", run.sites, run.allowed);
+    if (refused) return { error: { code: refused.code } };
+    const theirs = await this.joinedNow(run, run.tab);
+    if (theirs) return { error: { code: theirs } };
+    await this.inject(run.tab, run);
+    if (!run.paused && !run.stopped) {
+      await this.inTab(run.tab, (w) => {
+        globalThis.TafsSigns.working();
+        globalThis.TafsSigns.point(null, w);
+      }, [this.pointerWords("read")]).catch(() => {});
+    }
+    const opts = { sites: run.sites, withoutEditable: !!run.handedOver };
+    const page = o.find !== undefined
+      ? await this.inTab(run.tab, (q, p) => globalThis.TafsPage.find(q, p), [o.find, opts])
+      : await this.inTab(run.tab, (p) => globalThis.TafsPage.readPage(p), [{ ...opts, ref: o.ref, from: o.from, max: o.max }]);
+    if (!page) return { error: { code: "page_unresponsive" } };
+    if (page.error) return { error: { code: page.error } };
+    run.treeRead = page.read_id;
+    if (page.tree) run.treeActs = new Map(flattenTree(page.tree).filter((n) => n.act).map((n) => [n.ref, n.act]));
+    else run.treeActs = new Map(); // a find names nodes, but a view act is planned from a read
+    return { page };
+  }
+
+  /**
+   * A view act (docs/chrome.md, "View acts"): `{read_id, view: {ref, kind, choose?}}`, on a node of the latest structured
+   * read that carries `act` of that kind, checked again by the page itself. While it runs, the tab is fenced against sending:
+   * a session rule blocks every request but GET and HEAD, and the run's fence already stops any page off its sites. A
+   * blocked send to the run's sites answers `sent_data`, a move off them `off_site`. It answers with the read after it,
+   * `in_address` saying whether the address changed. The send block is lifted once that read is taken.
+   */
+  async view(run, step) {
+    const v = step.view;
+    if (!v || typeof v !== "object" || typeof v.ref !== "string" || !TREE_REF.test(v.ref) || !VIEW_KINDS.has(v.kind) ||
+      (v.choose !== undefined && (typeof v.choose !== "string" || v.choose.length > 300))) {
+      return { error: { code: "bad_step", detail: "view" } };
+    }
+    if (run.tab == null) return { error: { code: "no_page" } };
+    // Without a way to know the fence stopped a send, a view act never runs: it would answer as done when it wasn't.
+    const watch = this.chrome.webRequest && this.chrome.webRequest.onErrorOccurred;
+    if (!watch || !this.chrome.declarativeNetRequest) return { error: { code: "browser_unavailable" } };
+    if (step.read_id !== run.treeRead || !run.treeActs) return { error: { code: "page_changed" } };
+    if (run.treeActs.get(v.ref) !== v.kind) return { error: { code: "not_a_view" } };
+    const theirs = await this.joinedNow(run, run.tab);
+    if (theirs) return { error: { code: theirs } };
+    const tabId = run.tab;
+    const before = await this.chrome.tabs.get(tabId).catch(() => null);
+    if (!before || refuseURL(before.url || "", run.sites, run.allowed)) return { error: { code: "off_site" } };
+    const dnr = this.chrome.declarativeNetRequest;
+    const ids = await this.ruleIds(tabId);
+    const sendIds = VIEW_RULES.map((i) => ids[i]);
+    const { granted } = fenceDomains(run.sites, run.allowed);
+    const sends = { excludedRequestMethods: ["get", "head"], excludedResourceTypes: [] };
+    // The tab's sends, every type (a form posted by script too); its site's service worker's (no tab, -1), started from the
+    // grant's sites; and any new WebSocket in the tab.
+    const rules = [
+      { id: sendIds[0], priority: 10, action: { type: "block" }, condition: { tabIds: [tabId], ...sends } },
+      ...(granted.length ? [{ id: sendIds[1], priority: 10, action: { type: "block" }, condition: { tabIds: [-1], initiatorDomains: granted, ...sends } }] : []),
+      { id: sendIds[2], priority: 10, action: { type: "block" }, condition: { tabIds: [tabId], resourceTypes: ["websocket"] } },
+    ];
+    // Observing only, and only while this act runs: no extraInfoSpec (no body, no headers), and nothing kept but whether a
+    // send the fence stopped went to the run's sites or a payment host.
+    let sent = false;
+    const onBlocked = (d) => {
+      if (!/ERR_BLOCKED_BY_CLIENT/.test(String(d.error || "")) || /^(GET|HEAD)$/i.test(d.method || "")) return;
+      let host = "";
+      try {
+        host = new URL(d.url).hostname;
+      } catch {
+        return;
+      }
+      const on = (list) => list.some((s) => host === s || host.endsWith("." + s));
+      if (on(run.sites) || on(PAYMENT_HOSTS)) sent = true;
+    };
+    // Two listeners, one per filter, so each is removed for sure.
+    const inTab = (d) => onBlocked(d);
+    const inWorker = (d) => onBlocked(d);
+    watch.addListener(inTab, { urls: ["<all_urls>"], tabId });
+    watch.addListener(inWorker, { urls: ["<all_urls>"], tabId: -1 });
+    run.stepping = tabId;
+    run.stepError = null;
+    try {
+      await dnr.updateSessionRules({ removeRuleIds: sendIds, addRules: rules });
+      const done = await this.inTab(tabId, (r, id, o) => globalThis.TafsPage.viewAct(r, id, o), [v.ref, step.read_id, { sites: run.sites, kind: v.kind, choose: v.choose }]);
+      if (!done || done.error) return { error: { code: (done && done.error) || "page_unresponsive" } };
+      run.treeRead = null; // one act per read
+      await this.loaded(tabId, before.url || "");
+      if (sent) return { error: { code: "sent_data" } };
+      if (run.stepError) return { error: { code: "off_site" } };
+      if (run.taken.size) return { error: { code: "given_back" } };
+      const after = await this.chrome.tabs.get(tabId).catch(() => null);
+      const moved = !!after && !sameAddress(after.url || "", before.url || "");
+      if (moved && v.kind !== "link" && cartPath(after.url || "")) return { error: { code: "refused_word" } };
+      const read = await this.readTree(run, {});
+      if (sent) return { error: { code: "sent_data" } };
+      if (read.error) return read;
+      return { page: { ...read.page, in_address: moved } };
+    } finally {
+      run.stepping = null;
+      run.stepError = null;
+      watch.removeListener(inTab);
+      watch.removeListener(inWorker);
+      await dnr.updateSessionRules({ removeRuleIds: sendIds }).catch(() => {});
+    }
+  }
+}
+
+/** Whether an address's path holds a cart or checkout word (`CART_PATHS`). */
+function cartPath(url) {
+  let path = "";
+  try {
+    path = decodeURIComponent(new URL(url).pathname).toLowerCase();
+  } catch {
+    return false;
+  }
+  return CART_PATHS.some((w) => (/^[a-z]+$/.test(w) ? new RegExp("(^|[^a-z])" + w + "($|[^a-z])").test(path) : path.includes(w)));
+}
+
+/** Every node of a structured read, depth first. */
+function flattenTree(nodes, out = []) {
+  for (const n of nodes || []) {
+    out.push(n);
+    if (n.children) flattenTree(n.children, out);
+  }
+  return out;
 }
