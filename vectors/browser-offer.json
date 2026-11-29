@@ -1,0 +1,96 @@
+{
+  "about": "A page read's `offer` (docs/chrome.md, \"Steps\"): a product page's own schema.org Product/Offer in JSON-LD, as the extension (chrome/test/page.test.js) and planque's own browser both read it. `{price?, currency?, availability?}`: plain values as the page states them, nothing guessed; a price only with its currency; null when nothing is stated. Shown as \"as the shop states\"; the binding total is only a checkout's signed total.",
+  "cases": [
+    {
+      "about": "one Offer: price, currency and availability as stated",
+      "html": "<script type=\"application/ld+json\">{\"@context\": \"https://schema.org\", \"@type\": \"Product\", \"name\": \"55\\\" TV\", \"offers\": {\"@type\": \"Offer\", \"price\": \"449.99\", \"priceCurrency\": \"EUR\", \"availability\": \"https://schema.org/InStock\"}}</script>",
+      "offer": {
+        "price": "449.99",
+        "currency": "EUR",
+        "availability": "InStock"
+      }
+    },
+    {
+      "about": "a number price, no availability",
+      "html": "<script type=\"application/ld+json\">{\"@context\": \"https://schema.org\", \"@type\": \"Product\", \"name\": \"55\\\" TV\", \"offers\": {\"@type\": \"Offer\", \"price\": 379, \"priceCurrency\": \"EUR\"}}</script>",
+      "offer": {
+        "price": "379",
+        "currency": "EUR"
+      }
+    },
+    {
+      "about": "inside an @graph, beside other nodes",
+      "html": "<script type=\"application/ld+json\">{\"@context\": \"https://schema.org\", \"@graph\": [{\"@type\": \"WebSite\", \"name\": \"Shop\"}, {\"@context\": \"https://schema.org\", \"@type\": \"Product\", \"name\": \"55\\\" TV\", \"offers\": [{\"@type\": \"Offer\", \"price\": \"58000\", \"priceCurrency\": \"JPY\"}]}]}</script>",
+      "offer": {
+        "price": "58000",
+        "currency": "JPY"
+      }
+    },
+    {
+      "about": "a top-level Offer",
+      "html": "<script type=\"application/ld+json\">{\"@context\": \"https://schema.org\", \"@type\": \"Offer\", \"price\": \"12.90\", \"priceCurrency\": \"GBP\", \"availability\": \"https://schema.org/OutOfStock\"}</script>",
+      "offer": {
+        "price": "12.90",
+        "currency": "GBP",
+        "availability": "OutOfStock"
+      }
+    },
+    {
+      "about": "several offers at one price",
+      "html": "<script type=\"application/ld+json\">{\"@context\": \"https://schema.org\", \"@type\": \"Product\", \"name\": \"55\\\" TV\", \"offers\": [{\"@type\": \"Offer\", \"price\": \"10.00\", \"priceCurrency\": \"GBP\"}, {\"@type\": \"Offer\", \"price\": \"10.00\", \"priceCurrency\": \"GBP\"}]}</script>",
+      "offer": {
+        "price": "10.00",
+        "currency": "GBP"
+      }
+    },
+    {
+      "about": "several offers at different prices (options): no price, the shared availability stays",
+      "html": "<script type=\"application/ld+json\">{\"@context\": \"https://schema.org\", \"@type\": \"Product\", \"name\": \"55\\\" TV\", \"offers\": [{\"@type\": \"Offer\", \"price\": \"10.00\", \"priceCurrency\": \"GBP\", \"availability\": \"https://schema.org/InStock\"}, {\"@type\": \"Offer\", \"price\": \"12.00\", \"priceCurrency\": \"GBP\", \"availability\": \"https://schema.org/InStock\"}]}</script>",
+      "offer": {
+        "availability": "InStock"
+      }
+    },
+    {
+      "about": "a price with no currency: availability only",
+      "html": "<script type=\"application/ld+json\">{\"@context\": \"https://schema.org\", \"@type\": \"Product\", \"name\": \"55\\\" TV\", \"offers\": {\"@type\": \"Offer\", \"price\": \"449.99\", \"availability\": \"https://schema.org/PreOrder\"}}</script>",
+      "offer": {
+        "availability": "PreOrder"
+      }
+    },
+    {
+      "about": "a price that isn't a plain number",
+      "html": "<script type=\"application/ld+json\">{\"@context\": \"https://schema.org\", \"@type\": \"Product\", \"name\": \"55\\\" TV\", \"offers\": {\"@type\": \"Offer\", \"price\": \"449,99 \\u20ac\", \"priceCurrency\": \"EUR\"}}</script>",
+      "offer": null
+    },
+    {
+      "about": "an availability not in schema.org's list",
+      "html": "<script type=\"application/ld+json\">{\"@context\": \"https://schema.org\", \"@type\": \"Product\", \"name\": \"55\\\" TV\", \"offers\": {\"@type\": \"Offer\", \"availability\": \"https://schema.org/Maybe\"}}</script>",
+      "offer": null
+    },
+    {
+      "about": "a priceSpecification only: not read",
+      "html": "<script type=\"application/ld+json\">{\"@context\": \"https://schema.org\", \"@type\": \"Product\", \"name\": \"55\\\" TV\", \"offers\": {\"@type\": \"Offer\", \"priceSpecification\": {\"@type\": \"UnitPriceSpecification\", \"price\": \"9.99\", \"priceCurrency\": \"EUR\"}}}</script>",
+      "offer": null
+    },
+    {
+      "about": "an AggregateOffer (a range): not one offer",
+      "html": "<script type=\"application/ld+json\">{\"@context\": \"https://schema.org\", \"@type\": \"Product\", \"name\": \"55\\\" TV\", \"offers\": {\"@type\": \"AggregateOffer\", \"lowPrice\": \"399\", \"highPrice\": \"499\", \"priceCurrency\": \"EUR\"}}</script>",
+      "offer": null
+    },
+    {
+      "about": "not a Product or Offer",
+      "html": "<script type=\"application/ld+json\">{\"@context\": \"https://schema.org\", \"@type\": \"Event\", \"offers\": {\"@type\": \"Offer\", \"price\": \"20\", \"priceCurrency\": \"EUR\"}}</script>",
+      "offer": null
+    },
+    {
+      "about": "broken JSON",
+      "html": "<script type=\"application/ld+json\">{\"@type\": \"Product\", \"offers\": </script>",
+      "offer": null
+    },
+    {
+      "about": "a price only in the page's text, no structured data",
+      "html": "<p>Price: 449,99 €</p>",
+      "offer": null
+    }
+  ]
+}

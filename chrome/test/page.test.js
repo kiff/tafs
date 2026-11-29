@@ -70,9 +70,13 @@ after(async () => {
   if (browser) await browser.close();
 });
 
-async function open() {
+async function open(url = "https://shop.example/account?session=abc#x") {
   const page = await ctx.newPage();
-  await page.goto("https://shop.example/account?session=abc#x");
+  if (!url.startsWith("https://shop.example/")) {
+    const origin = new URL(url).origin;
+    await page.route(origin + "/**", (route) => route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: SHOP }));
+  }
+  await page.goto(url);
   await page.evaluate(() => (globalThis.chrome = { runtime: { sendMessage: () => {} } }));
   await page.addScriptTag({ content: MASK });
   await page.addScriptTag({ content: SIGNS });
@@ -1133,7 +1137,80 @@ test("a read names the shop's own GET search form, never a POST form, another si
   // The shared vector (vectors/browser-search.json), which planque's own browser reads too: each form, and what a read says.
   const vector = JSON.parse(readFileSync(new URL("../../vectors/browser-search.json", import.meta.url), "utf8"));
   assert.equal(vector.page_url, "https://shop.example/account");
-  for (const c of vector.cases) assert.deepEqual((await searchOf(c.html)) ?? null, c.search, c.about);
+  for (const c of vector.cases) {
+    if (c.page_url) {
+      const other = await open(c.page_url);
+      const got = await other.evaluate((h) => {
+        for (const f of document.querySelectorAll("form")) f.remove();
+        document.body.insertAdjacentHTML("beforeend", h);
+        return TafsPage.read().search;
+      }, c.html);
+      assert.deepEqual(got ?? null, c.search, c.about);
+      await other.close();
+      continue;
+    }
+    assert.deepEqual((await searchOf(c.html)) ?? null, c.search, c.about);
+  }
   // Nothing was submitted: the page is where it was.
   assert.equal(new URL(page.url()).pathname, "/account");
 });
+
+test("a read gives the product page's own structured offer, as the shared vector states, never a price guessed from text", { skip: !playwright }, async () => {
+  const page = await open();
+  const vector = JSON.parse(readFileSync(new URL("../../vectors/browser-offer.json", import.meta.url), "utf8"));
+  for (const c of vector.cases) {
+    const offer = await page.evaluate((h) => {
+      for (const s of document.querySelectorAll('script[type="application/ld+json"]')) s.remove();
+      document.body.insertAdjacentHTML("beforeend", h);
+      return TafsPage.read().offer;
+    }, c.html);
+    assert.deepEqual(offer ?? null, c.offer, c.about);
+  }
+});
+
+test("a read of the rest past a page that got shorter says so, rather than an empty window", { skip: !playwright }, async () => {
+  const page = await open();
+  const whole = await page.evaluate(() => TafsPage.read());
+  const past = await page.evaluate((n) => TafsPage.read(n + 500), whole.text.length);
+  assert.equal(past.text, "");
+  assert.equal(past.offset_past_end, true);
+  assert.equal(past.more, undefined);
+  assert.equal((await page.evaluate(() => TafsPage.read(0))).offset_past_end, undefined, "a read from the start never says it");
+});
+
+test("a read includes what open shadow roots show, in document order; a closed root stays unread", { skip: !playwright }, async () => {
+  const page = await open();
+  const text = await page.evaluate(() => {
+    document.body.insertAdjacentHTML("beforeend", `<p>Before the card</p><div id="open-host"><span>light child</span></div><p>After the card</p><div id="closed-host"></div>`);
+    const open = document.getElementById("open-host").attachShadow({ mode: "open" });
+    open.innerHTML = `<div class="price">449,99 €</div><slot></slot><div style="display:none">hidden price 1 €</div>`;
+    const closed = document.getElementById("closed-host").attachShadow({ mode: "closed" });
+    closed.innerHTML = `<div>closed 999 €</div>`;
+    return TafsPage.read().text;
+  });
+  assert.ok(text.includes("449,99 €"), "the shadow root's price");
+  assert.ok(text.includes("light child"), "a slotted child, through its slot");
+  assert.ok(text.indexOf("Before the card") < text.indexOf("449,99 €") && text.indexOf("449,99 €") < text.indexOf("After the card"), "in document order");
+  assert.ok(!text.includes("hidden price"), "a hidden element in the root isn't read");
+  assert.ok(!text.includes("closed 999"), "a closed root stays unread");
+});
+
+test("after a hand-over, what the person typed stays out of the read inside open shadow roots too, nested ones included", { skip: !playwright }, async () => {
+  const page = await open();
+  const text = await page.evaluate(() => {
+    document.body.insertAdjacentHTML("beforeend", `<div contenteditable="true">LIGHT-TYPED-BY-PERSON</div><div id="host"></div>`);
+    const root = document.getElementById("host").attachShadow({ mode: "open" });
+    root.innerHTML = `<p>Shadow words</p><div contenteditable="true">SHADOW-TYPED-BY-PERSON</div><div role="textbox">SHADOW-TEXTBOX</div><div id="inner"></div>`;
+    const inner = root.getElementById("inner").attachShadow({ mode: "open" });
+    inner.innerHTML = `<p>Nested words</p><div contenteditable="">NESTED-TYPED-BY-PERSON</div>`;
+    return TafsPage.read(0, { withoutEditable: true }).text;
+  });
+  assert.ok(text.includes("Shadow words") && text.includes("Nested words"), "the roots' own words are read");
+  for (const typed of ["LIGHT-TYPED-BY-PERSON", "SHADOW-TYPED-BY-PERSON", "SHADOW-TEXTBOX", "NESTED-TYPED-BY-PERSON"]) {
+    assert.ok(!text.includes(typed), typed);
+  }
+  // And put back as they were: a read without the flag sees them again.
+  const again = await page.evaluate(() => TafsPage.read().text);
+  assert.ok(again.includes("SHADOW-TYPED-BY-PERSON") && again.includes("NESTED-TYPED-BY-PERSON"));
+});
+

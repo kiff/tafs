@@ -303,7 +303,7 @@ page = {read_id, url (no query or fragment), title, text (a window of ≤ 20 000
         fields: [{ref, label, kind, value?, options?, masked?, disabled?}],
         controls: [{ref, label, submits, places_order?}], links: [{ref, label, url}],
         payment_frame?, dialog?: {kind, text}, checkout?: {lines: [{item, quantity, price}], total, currency},
-        search?: {action, query_param}}
+        search?: {action, query_param}, offer?: {price?, currency?, availability?}, offset_past_end?}
 error = {code, detail?}      // detail never carries page text
 ```
 
@@ -315,11 +315,26 @@ error = {code, detail?}      // detail never carries page text
   - `payment_frame` is a payment provider's frame on the page.
   - With these facts, planque refuses a payment step before it reaches the extension, whose own check stays as the second
     guard.
-- **`search` is the shop's own search, as the page offers it:** a GET form on the page's own https site (the same host, or
-  one under the other) with exactly one visible, named text or search box. `action` is its address without query or
-  fragment, `query_param` the box's name. The taf builds a search address from it and opens it like any page, on the
-  grant's sites. The form is read, never filled or sent. A POST form, another site's, or one holding a password, card or
-  code field is left out. planque's own browser reports the same.
+- **`search` is the shop's own search, as the page offers it:** a GET form on the page's own https site (the same
+  registrable domain: never a shared suffix such as `myshopify.com` or `co.uk`, whose subdomains are other people's) with
+  exactly one visible, named text or search box. With several such forms, only one that says it's a search (`role="search"`,
+  a search box, or a query's usual name such as `q`) counts; otherwise nothing is guessed. `action` is its address without
+  query or fragment, `query_param` the box's name. The taf builds a search address from it and opens it like any page, on
+  the grant's sites. The form is read, never filled or sent. A POST form, another site's, or one holding a password, card
+  or code field is left out. planque's own browser reports the same (`vectors/browser-search.json`).
+- **`text` includes what open shadow roots show** (web components, where a shop may draw its price), in document order,
+  slotted content through its slot. Closed roots stay unread. The field rules hold inside them too: after a hand-over, what
+  the person typed into an editable or a `role="textbox"` stays out of the read in every open root, nested ones included. Prices drawn by a stylesheet (`::before`), on a canvas or as
+  an image aren't text, and the taf says so rather than guess.
+- **`offer` is a product page's offer as its own structured data states it:** the page's schema.org `Product` with its
+  `offers`, or a top-level `Offer`, in JSON-LD (inside an `@graph` too). `price` is a plain decimal string as stated, given
+  only with `currency` (ISO 4217); `availability` is the last part of a schema.org `ItemAvailability` (`InStock`,
+  `OutOfStock`, `PreOrder`…). Nothing is guessed: offers at different prices (a product with options) give no price, a
+  range (`AggregateOffer`) or a `priceSpecification` isn't read, and with nothing stated `offer` is left out. It's shown as
+  "as the shop states"; the total a purchase binds is only a checkout's signed total. Cases: `vectors/browser-offer.json`,
+  which planque's own browser reads too.
+- **`offset_past_end`:** a read of the rest whose offset is at or past the end of the page's text as it is now (the page got
+  shorter since the read the offset came from). Its window is empty, and the taf reads again from the start.
 - **`checkout` is a checkout page as it shows itself,** read the way planque's own browser reads one, so the two agree on
   what the owner approves and what planque pays:
   - The total is one amount next to a "total" word (in the languages planque's own browser reads: English, German, French, Spanish, Italian, Dutch and Portuguese) in
