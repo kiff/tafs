@@ -3,6 +3,9 @@
 
 import { FRESH, chosen, sendOptions, afterSend, chatTitle, pollDelay, idleDelay, tafOfTab, runOfTab, tafsAtWork, switchDraft, turnOver, stillPending, lapsed, turnFailed, retryOf, failedKey, whyLine } from "../src/coachchat.js";
 import { render as renderWords } from "../src/chatmd.js";
+import { groupCode } from "../src/pairing.js";
+import { qrCode, qrPath } from "../src/qr.js";
+import { QR_REFRESH_MS, QR_SHOW_FOR_MS } from "../src/qrpair.js";
 import { ACCEPT, prepare, upload, readyIDs, uploading, counted, afterSent } from "../src/attach.js";
 import { startsDay, timeLabel, dayLabel, workLine, workRows, pluralKey, canReport, reportBody, reportOutcome, ownerActions, cardShown, REPORT_NOTE_MAX } from "../src/chatrow.js";
 
@@ -129,7 +132,11 @@ function draw(state) {
   lastRuns = runsSeen;
   $("pair").hidden = !!state.paired;
   $("paired").hidden = !state.paired;
-  if (!state.paired) return;
+  if (!state.paired) {
+    qrPairing.show();
+    return;
+  }
+  qrPairing.stop();
   $("pairedName").textContent = t("paired_title", state.name || "");
   const live = (state.runs || []).filter((r) => !r.stopped);
   // D2: the run of the tab in front first, so the card under the chat is the taf's whose tab this is.
@@ -270,6 +277,132 @@ function drawAtWork() {
     list.append(b);
   }
 }
+
+/**
+ * Pairing by QR (docs/chrome.md, "Pairing by QR"). While this Chrome isn't paired, the panel shows a QR for the owner's
+ * phone to scan from inside tafs; a new one every minute, for ten minutes, then "Show a new code". Once a phone claims it,
+ * the panel shows the match code the phone asks about and stops changing the QR. A planque without QR pairing, or "Your
+ * phone shows a code?", leaves the typed code from the phone, as before.
+ */
+const qrPairing = {
+  on: false,
+  startedAt: 0,
+  timer: null,
+  typed: false,
+  claimed: false,
+  show() {
+    if (this.on) return;
+    this.on = true;
+    this.startedAt = Date.now();
+    this.next();
+  },
+  stop() {
+    this.on = false;
+    clearTimeout(this.timer);
+    this.timer = null;
+  },
+  async next() {
+    clearTimeout(this.timer);
+    if (!this.on) return;
+    const started = await send({ type: "qr_start", typed: this.typed });
+    if (!this.on) return;
+    if (started.error === "qr_unsupported") return this.fallBack();
+    $("qrPair").hidden = false;
+    $("codePair").hidden = true;
+    this.claimed = false;
+    $("qrMatch").hidden = true;
+    $("qrNew").hidden = true;
+    if (started.error) return this.ended("pair_error_" + started.error);
+    $("qrStatus").textContent = "";
+    $("qrBody").textContent = t(this.typed ? "pair_qr_typed_body" : "pair_qr_body");
+    if (started.qr) this.draw(started.qr);
+    $("qrBox").hidden = !started.qr;
+    $("qrTyped").hidden = !started.typed;
+    $("qrTyped").textContent = started.typed || "";
+    this.renewAt = Date.now() + QR_REFRESH_MS;
+    this.poll();
+  },
+  draw(text) {
+    // Built here as SVG elements, never parsed from a string: the QR's text is ours, but the panel parses no markup.
+    const ns = "http://www.w3.org/2000/svg";
+    const code = qrCode(text);
+    const svg = document.createElementNS(ns, "svg");
+    const side = code.size + 8;
+    svg.setAttribute("viewBox", `0 0 ${side} ${side}`);
+    svg.setAttribute("shape-rendering", "crispEdges");
+    const bg = document.createElementNS(ns, "rect");
+    bg.setAttribute("width", String(side));
+    bg.setAttribute("height", String(side));
+    bg.setAttribute("fill", "#fff");
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", qrPath(code));
+    path.setAttribute("fill", "#000");
+    svg.append(bg, path);
+    $("qrBox").replaceChildren(svg);
+  },
+  async poll() {
+    if (!this.on) return;
+    const r = await send({ type: "qr_poll" });
+    if (!this.on) return;
+    if (r.paired) {
+      $("qrStatus").textContent = "";
+      return this.stop();
+    }
+    if (r.match) {
+      this.claimed = true;
+      $("qrBox").hidden = true;
+      $("qrTyped").hidden = true;
+      $("qrMatch").hidden = false;
+      $("qrMatchCode").textContent = r.match;
+      $("qrStatus").textContent = "";
+    } else if (r.error) {
+      return this.ended(r.error === "expired" ? "pair_error_qr_expired" : r.error === "proof" ? "pair_error_qr_proof" : "pair_error_" + r.error);
+    } else if (!this.claimed && Date.now() >= this.renewAt) {
+      // An unclaimed QR is replaced every minute for ten minutes; then the owner asks for a new one.
+      if (Date.now() - this.startedAt >= QR_SHOW_FOR_MS) return this.ended(null);
+      return this.next();
+    }
+    this.timer = setTimeout(() => this.poll(), 2000);
+  },
+  ended(words) {
+    clearTimeout(this.timer);
+    $("qrBox").hidden = true;
+    $("qrTyped").hidden = true;
+    $("qrMatch").hidden = true;
+    $("qrStatus").textContent = words ? t(words) : "";
+    $("qrNew").hidden = false;
+  },
+  fallBack() {
+    this.stop();
+    $("qrPair").hidden = true;
+    $("codePair").hidden = false;
+  },
+};
+
+$("qrNew").onclick = () => {
+  qrPairing.startedAt = Date.now();
+  qrPairing.on = true;
+  qrPairing.next();
+};
+$("qrTypedBtn").onclick = () => {
+  qrPairing.typed = !qrPairing.typed;
+  $("qrTypedBtn").textContent = t(qrPairing.typed ? "pair_qr_show_qr" : "pair_qr_typed_button");
+  qrPairing.startedAt = Date.now();
+  qrPairing.on = true;
+  qrPairing.next();
+};
+$("fromPhoneBtn").onclick = () => qrPairing.fallBack();
+
+// The code shows in groups of four as it's typed or pasted, as the phone shows it, and fits the panel without scrolling.
+$("code").addEventListener("input", (e) => {
+  const field = e.target;
+  const atEnd = field.selectionStart === field.value.length;
+  const grouped = groupCode(field.value);
+  if (grouped !== field.value) {
+    field.value = grouped;
+    if (atEnd) field.setSelectionRange(grouped.length, grouped.length);
+  }
+});
 
 $("pairForm").onsubmit = async (e) => {
   e.preventDefault();

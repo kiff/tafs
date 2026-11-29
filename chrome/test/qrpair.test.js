@@ -1,0 +1,245 @@
+// Pairing by QR (src/qrpair.js) and the QR itself (src/qr.js), against vectors/chrome-qr-pairing.json, which was written
+// apart in Python and which the phones' and planque's tests read too.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { fromB64u } from "../src/crypto.js";
+import { ALPHABET } from "../src/pairing.js";
+import { qrCode, qrPath } from "../src/qr.js";
+import {
+  newPairingCode, qrText, readQRText, typedText, readTypedText, qrExtensionProof, checkQRPhoneProof, matchCode, qrStart,
+  MATCH_ALPHABET, QR_LOOKUP_LENGTH, QR_SECRET_LENGTH, TYPED_LOOKUP_LENGTH, TYPED_SECRET_LENGTH,
+} from "../src/qrpair.js";
+
+const keys = JSON.parse(readFileSync(new URL("../../vectors/chrome-pairing.json", import.meta.url), "utf8"));
+const v = JSON.parse(readFileSync(new URL("../../vectors/chrome-qr-pairing.json", import.meta.url), "utf8"));
+const chrome = fromB64u(keys.chrome_key);
+
+test("the QR pairing's proofs and match code are the vectors', for a QR and for the typed fallback", async () => {
+  assert.equal(v.alphabet, ALPHABET);
+  assert.equal(v.match_alphabet, MATCH_ALPHABET);
+  assert.equal(MATCH_ALPHABET.length, 29);
+  assert.ok(!MATCH_ALPHABET.includes("S"));
+  for (const form of ["qr", "typed"]) {
+    const c = v[form];
+    assert.equal(await qrExtensionProof(c.secret, chrome, c.lookup), c.extension_proof, form);
+    assert.equal(await qrExtensionProof(c.secret, chrome, c.lookup, keys.kiff_offer), c.extension_proof_with_kiff_offer, form);
+    assert.ok(await checkQRPhoneProof(c.secret, chrome, c.lookup, keys.phone_key, c.phone_proof), form);
+    assert.equal(await matchCode(c.secret, chrome, keys.phone_key, c.lookup), c.match_code, form);
+  }
+  assert.equal(qrText(v.qr), v.qr.text);
+  assert.equal(typedText(v.typed), v.typed.text);
+});
+
+test("a phone proof for another lookup, another key or another secret is refused; a swapped phone key shows another code", async () => {
+  const c = v.qr;
+  assert.equal(await checkQRPhoneProof(c.secret, chrome, "K7QF29XMDPQRV", keys.phone_key, c.phone_proof), false, "another lookup");
+  assert.equal(await checkQRPhoneProof(c.secret, chrome, c.lookup, keys.chrome_key, c.phone_proof), false, "another phone key");
+  assert.equal(await checkQRPhoneProof("Z" + c.secret.slice(1), chrome, c.lookup, keys.phone_key, c.phone_proof), false, "another secret");
+  assert.equal(await checkQRPhoneProof(c.secret, chrome, c.lookup, keys.phone_key, ""), false);
+  assert.equal(await checkQRPhoneProof(c.secret, chrome, c.lookup, keys.phone_key, "not base64 !"), false);
+  assert.equal(await checkQRPhoneProof(c.secret, chrome, c.lookup, undefined, c.phone_proof), false);
+  assert.equal(await matchCode(c.secret, chrome, keys.chrome_key, c.lookup), c.match_code_with_another_phone_key);
+  assert.notEqual(c.match_code_with_another_phone_key, c.match_code);
+});
+
+test("a new code is drawn evenly from planque's alphabet, QR-sized or typed, and reads back from its own text", () => {
+  const qr = newPairingCode();
+  assert.equal(qr.lookup.length, QR_LOOKUP_LENGTH);
+  assert.equal(qr.secret.length, QR_SECRET_LENGTH);
+  assert.ok([...qr.lookup, ...qr.secret].every((ch) => ALPHABET.includes(ch)));
+  assert.deepEqual(readQRText(qrText(qr)), qr);
+  const typed = newPairingCode({ typed: true });
+  assert.equal(typed.lookup.length, TYPED_LOOKUP_LENGTH);
+  assert.equal(typed.secret.length, TYPED_SECRET_LENGTH);
+  assert.deepEqual(readTypedText(typedText(typed)), typed);
+  assert.deepEqual(readTypedText(typedText(typed).toLowerCase().replace(/-/g, " ")), typed);
+  // Bytes at the top of the range are skipped, not folded onto the first characters (rejection sampling).
+  let calls = 0;
+  const random = (a) => { calls++; return a.fill(calls === 1 ? 255 : 0); };
+  assert.equal(newPairingCode({ random }).lookup, "2".repeat(QR_LOOKUP_LENGTH));
+  assert.ok(calls >= 2);
+  // Ten thousand characters land on every one of the 30, none far from its share.
+  const counts = new Map();
+  for (let i = 0; i < 400; i++) for (const ch of newPairingCode().secret) counts.set(ch, (counts.get(ch) || 0) + 1);
+  assert.equal(counts.size, 30);
+  for (const n of counts.values()) assert.ok(n > 200 && n < 560, String(n));
+});
+
+test("only our own QR text or typed code reads as a pairing: no other prefix, length or character", () => {
+  const good = v.qr.text;
+  assert.deepEqual(readQRText(good), { lookup: v.qr.lookup, secret: v.qr.secret });
+  for (const bad of [good.toLowerCase(), good + "2", good.replace("TAFS-PAIR:1:", "TAFS-PAIR:2:"), good.replace(".", ":"),
+    good.replace("K7QF", "K7QO"), "https://evil.example/?" + good, "", null]) assert.equal(readQRText(bad), null, String(bad));
+  assert.equal(readTypedText(v.typed.text.replace("K7QF", "K7QI")), null, "I isn't in the alphabet");
+  assert.equal(readTypedText(v.typed.text + "2"), null);
+  assert.equal(readTypedText(v.typed.text.slice(0, -1)), null);
+});
+
+test("the start's body names the lookup, the key and its proof, and the build, as planque reads it", async () => {
+  const { newKeyPair, publicSPKI, b64u } = await import("../src/crypto.js");
+  const kp = await newKeyPair();
+  const code = newPairingCode();
+  const body = await qrStart(code, kp, { version: "0.2.25", manifestHash: "a".repeat(64), browser: "Chrome 150", os: "macOS", kiffOffer: keys.kiff_offer, profileId: "p1" });
+  const spki = await publicSPKI(kp.publicKey);
+  assert.equal(body.lookup, code.lookup);
+  assert.equal(body.key, b64u(spki));
+  assert.equal(body.proof, await qrExtensionProof(code.secret, spki, code.lookup, keys.kiff_offer));
+  assert.equal(body.kiff_offer, keys.kiff_offer);
+  assert.ok(!JSON.stringify(body).includes(code.secret), "the secret never goes to planque");
+  assert.deepEqual(Object.keys(body).sort(), ["browser", "key", "kiff_offer", "lookup", "manifest_hash", "one_touch", "one_touch_proof", "os", "profile_id", "proof", "version"]);
+  const { oneTouchProof } = await import("../src/pairing.js");
+  assert.equal(body.one_touch_proof, await oneTouchProof(code.secret, spki, keys.kiff_offer));
+});
+
+test("the pairing's QR is a version 3 code, the same modules every time (decoded by macOS's own reader when written)", () => {
+  const code = qrCode(v.qr.text);
+  assert.equal(code.size, 29, "version 3: alphanumeric keeps the 52 characters small");
+  let rows = "";
+  for (let y = 0; y < code.size; y++) {
+    for (let x = 0; x < code.size; x++) rows += code.dark(x, y) ? "1" : "0";
+    rows += "\n";
+  }
+  assert.equal(createHash("sha256").update(rows).digest("hex"), "81e84cd111432cdf7607d5ce3774d4fca0e31c7e78f6a33800db222fc270530c");
+  // The three finder patterns are where a reader looks for them.
+  for (const [cx, cy] of [[3, 3], [code.size - 4, 3], [3, code.size - 4]]) {
+    assert.equal(code.dark(cx, cy), true);
+    assert.equal(code.dark(cx + 2, cy), false);
+    assert.equal(code.dark(cx + 3, cy), true);
+  }
+  const d = qrPath(code);
+  assert.match(d, /^(M\d+ \d+h1v1h-1z)+$/);
+  assert.ok(d.startsWith("M4 4h1v1h-1z"), "a 4-module quiet zone");
+});
+
+test("every version up to 10 is made, in byte and alphanumeric mode; longer is refused", () => {
+  const sizes = new Set();
+  for (const n of [5, 20, 40, 60, 90, 110, 140, 165, 200]) sizes.add(qrCode("x".repeat(n)).size);
+  for (const n of [10, 50, 100, 150, 250, 300]) sizes.add(qrCode("A".repeat(n)).size);
+  assert.deepEqual([...sizes].sort((a, b) => a - b), [21, 25, 29, 33, 37, 41, 45, 49, 53, 57].filter((s) => sizes.has(s)));
+  assert.ok(sizes.has(57), "version 10");
+  assert.throws(() => qrCode("x".repeat(300)), RangeError);
+});
+
+// A planque that keeps one pairing, and a phone that scans, claims and confirms it, as the phones will.
+async function scene({ phoneSecret, taken = 0 } = {}) {
+  const { newKeyPair, publicSPKI, b64u: b64, hmac, sha256: sha, concat, sign, LABEL } = await import("../src/crypto.js");
+  const { hex } = await import("../src/pairing.js");
+  const { startQRPairing } = await import("../src/qrpair.js");
+  const rows = new Map();
+  let refusals = taken;
+  const planque = async (url, init = {}) => {
+    const u = new URL(url);
+    if (init.method === "POST" && u.pathname === "/v1/extension/pairings") {
+      const b = JSON.parse(init.body);
+      if (refusals-- > 0) return new Response("{}", { status: 409 });
+      rows.set(b.lookup, { start: b });
+      return new Response(JSON.stringify({ expires_in: 120 }), { status: 201 });
+    }
+    const lookup = u.pathname.split("/").pop();
+    const row = rows.get(lookup);
+    if (!row || row.gone) return new Response("{}", { status: 410 });
+    if (u.searchParams.get("key") !== row.start.key) return new Response("{}", { status: 404 });
+    if (row.confirmation) return new Response(JSON.stringify(row.confirmation), { status: 200 });
+    if (row.claim) return new Response(JSON.stringify({ claimed: true, ...row.claim }), { status: 200 });
+    return new Response("{}", { status: 202 });
+  };
+  const chromeKeys = await newKeyPair();
+  const started = await startQRPairing({ fetchFn: planque, api: "https://planque.test", keyPair: chromeKeys, offerFields: { version: "0.2.25", manifestHash: "a".repeat(64), browser: "Chrome 150", os: "macOS" } });
+  const phoneKeys = await newKeyPair();
+  const phoneKey = b64(await publicSPKI(phoneKeys.publicKey));
+  const phone = {
+    // The phone scans the QR: it has the lookup and S.
+    async claim(secret = phoneSecret || started.code.secret) {
+      const row = rows.get(started.code.lookup);
+      const proof = b64(await hmac(secret, "tafs-chrome/qr-phone-proof/v1", concat(await publicSPKI(phoneKeys.publicKey), await sha(fromB64u(row.start.key)), new TextEncoder().encode(started.code.lookup))));
+      row.claim = { phone_key: phoneKey, phone_proof: proof };
+    },
+    async confirm(key = phoneKey, keys = phoneKeys) {
+      const row = rows.get(started.code.lookup);
+      const body = { pairing: "pr_1", chrome_key_sha256: hex(await sha(fromB64u(row.start.key))), name: "Chrome on Mac", phone_key: key, phone_proof: row.claim.phone_proof };
+      row.confirmation = { ...body, chrome_id: "chr_1", phone_sig: await sign(keys.privateKey, LABEL.pair, body) };
+    },
+    no() { rows.get(started.code.lookup).gone = true; },
+  };
+  return { planque, started, chromeKeys, phone, phoneKey, rows, newKeyPair, publicSPKI, b64 };
+}
+
+test("a QR pairing runs start → waiting → claimed with a match code → confirmed, and both ends show the same code", async () => {
+  const { readQRPairing, matchCode } = await import("../src/qrpair.js");
+  const { planque, started, chromeKeys, phone, phoneKey, rows } = await scene();
+  assert.ok(started.code, JSON.stringify(started));
+  assert.ok(!JSON.stringify(rows.get(started.code.lookup).start).includes(started.code.secret), "planque never gets S");
+  const pending = { lookup: started.code.lookup, secret: started.code.secret, key: started.key };
+  const read = () => readQRPairing({ fetchFn: planque, api: "https://planque.test", pending, keyPair: chromeKeys });
+  assert.deepEqual(await read(), { waiting: true });
+  await phone.claim();
+  const claimed = await read();
+  assert.equal(claimed.claimed, true);
+  assert.equal(claimed.phoneKey, phoneKey);
+  // The phone works the code out on its side from the same values: the same four characters.
+  assert.equal(claimed.match, await matchCode(started.code.secret, fromB64u(started.key), phoneKey, started.code.lookup));
+  assert.match(claimed.match, /^[2-9A-HJKMNPQRTV-Z]{4}$/);
+  pending.phoneKey = claimed.phoneKey;
+  assert.equal((await read()).claimed, true, "still claimed until the phone confirms");
+  await phone.confirm();
+  const done = await read();
+  assert.equal(done.confirmed.chromeId, "chr_1");
+  assert.equal(done.confirmed.phoneKey, phoneKey);
+});
+
+test("a claim without S, a confirmation for another phone, one before any code was shown, or a No pairs nothing", async () => {
+  const { readQRPairing } = await import("../src/qrpair.js");
+  {
+    const { planque, started, chromeKeys, phone } = await scene({ phoneSecret: "Z".repeat(27) });
+    await phone.claim();
+    const pending = { lookup: started.code.lookup, secret: started.code.secret, key: started.key };
+    assert.deepEqual(await readQRPairing({ fetchFn: planque, api: "https://planque.test", pending, keyPair: chromeKeys }), { error: "proof" }, "a claimer without S");
+  }
+  {
+    const s = await scene();
+    await s.phone.claim();
+    const pending = { lookup: s.started.code.lookup, secret: s.started.code.secret, key: s.started.key };
+    const read = () => readQRPairing({ fetchFn: s.planque, api: "https://planque.test", pending, keyPair: s.chromeKeys });
+    const claimed = await read();
+    await s.phone.confirm();
+    assert.deepEqual(await read(), { error: "proof" }, "a confirmation before this Chrome showed a code");
+    pending.phoneKey = claimed.phoneKey;
+    // planque swaps in another phone's key and signature after the code was shown.
+    const other = await s.newKeyPair();
+    await s.phone.confirm(s.b64(await s.publicSPKI(other.publicKey)), other);
+    assert.deepEqual(await read(), { error: "proof" }, "another phone's confirmation");
+    s.rows.get(s.started.code.lookup).confirmation = null;
+    s.rows.get(s.started.code.lookup).claim.phone_key = s.b64(await s.publicSPKI(other.publicKey));
+    assert.deepEqual(await read(), { error: "proof" }, "another phone's claim once a code is shown");
+  }
+  {
+    const s = await scene();
+    s.phone.no();
+    const pending = { lookup: s.started.code.lookup, secret: s.started.code.secret, key: s.started.key };
+    assert.deepEqual(await readQRPairing({ fetchFn: s.planque, api: "https://planque.test", pending, keyPair: s.chromeKeys }), { error: "expired" }, "the phone's No");
+  }
+});
+
+test("a start retries a taken lookup with a new one, and says what planque answered otherwise", async () => {
+  const { startQRPairing } = await import("../src/qrpair.js");
+  const { newKeyPair } = await import("../src/crypto.js");
+  const kp = await newKeyPair();
+  const fields = { version: "0.2.25", manifestHash: "a".repeat(64), browser: "Chrome", os: "macOS" };
+  const seen = [];
+  const answering = (...statuses) => async (url, init) => { seen.push(JSON.parse(init.body).lookup); return new Response("{}", { status: statuses.shift() ?? 500 }); };
+  const ok = await startQRPairing({ fetchFn: answering(409, 409, 201), api: "https://p", keyPair: kp, offerFields: fields });
+  assert.ok(ok.code);
+  assert.equal(new Set(seen).size, 3, "a new lookup each time");
+  assert.equal(ok.code.lookup, seen[2]);
+  assert.deepEqual(await startQRPairing({ fetchFn: answering(409, 409, 409), api: "https://p", keyPair: kp, offerFields: fields }), { error: "planque" });
+  for (const [status, error] of [[404, "qr_unsupported"], [405, "qr_unsupported"], [403, "not_released"], [429, "busy"], [500, "planque"]]) {
+    assert.deepEqual(await startQRPairing({ fetchFn: answering(status), api: "https://p", keyPair: kp, offerFields: fields }), { error }, String(status));
+  }
+  assert.deepEqual(await startQRPairing({ fetchFn: async () => { throw new TypeError("offline"); }, api: "https://p", keyPair: kp, offerFields: fields }), { error: "planque" });
+  const typed = await startQRPairing({ fetchFn: answering(201), api: "https://p", keyPair: kp, typed: true, offerFields: fields });
+  assert.equal(typed.code.lookup.length, 8);
+  assert.equal(typed.code.secret.length, 17);
+});

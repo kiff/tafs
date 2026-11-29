@@ -22,6 +22,24 @@
 
     <section id="pair" hidden>
       <h1 data-m="pair_title"></h1>
+      <!-- Pairing by QR (src/qrpair.js): shown while planque offers it; the typed code from the phone stays below. -->
+      <div id="qrPair" hidden>
+        <p id="qrBody" data-m="pair_qr_body"></p>
+        <div id="qrBox" class="qrbox" role="img" data-m-label="pair_qr_label"></div>
+        <p id="qrTyped" class="code" hidden></p>
+        <div id="qrMatch" class="match" hidden>
+          <p data-m="pair_match_lead"></p>
+          <p id="qrMatchCode" class="matchcode"></p>
+          <p class="note" data-m="pair_match_then"></p>
+        </div>
+        <p id="qrStatus" class="status" role="status"></p>
+        <div class="row">
+          <button type="button" id="qrNew" class="quiet" data-m="pair_qr_new" hidden></button>
+          <button type="button" id="qrTypedBtn" class="quiet" data-m="pair_qr_typed_button"></button>
+        </div>
+        <button type="button" id="fromPhoneBtn" class="link" data-m="pair_from_phone"></button>
+      </div>
+      <div id="codePair">
       <p data-m="pair_body"></p>
       <p class="note" data-m="pair_profile"></p>
       <form id="pairForm">
@@ -30,6 +48,7 @@
         <button type="submit" data-m="pair_button"></button>
       </form>
       <p id="pairStatus" class="status" role="status"></p>
+      </div>
     </section>
 
     <section id="paired" data-view="tafView" hidden>

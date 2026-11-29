@@ -70,6 +70,14 @@ input {
   color: var(--ink);
   text-transform: uppercase;
 }
+/* The pairing code (26 characters with its dashes) fits the side panel at its narrowest, never scrolling sideways. */
+#code {
+  width: 100%;
+  min-width: 0;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  padding: 10px 8px;
+}
 button {
   font: inherit;
   font-weight: 600;
@@ -712,3 +720,43 @@ body {
 .note.bad {
   color: var(--no);
 }
+
+/* Pairing by QR: the code on white whatever the theme (a reader needs the contrast), square, never wider than the panel. */
+.qrbox {
+  width: min(240px, 100%);
+  aspect-ratio: 1;
+  margin: 12px auto;
+  background: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.qrbox svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.code {
+  font: 600 18px ui-monospace, monospace;
+  letter-spacing: 1px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.matchcode {
+  font: 700 40px ui-monospace, monospace;
+  letter-spacing: 8px;
+  text-align: center;
+  margin: 8px 0;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+button.link {
+  background: none;
+  padding: 4px 0;
+  color: var(--ink);
+  text-decoration: underline;
+  font-weight: 400;
+}
+

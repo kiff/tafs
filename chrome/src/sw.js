@@ -8,6 +8,7 @@ import { indexedStore, profileId, forgetSavedSignIns } from "./store.js";
 import { actionBadge, actionTitle } from "./coachchat.js";
 import { newKeyPair, sha256, b64u, sign, LABEL, manifestHashOf } from "./crypto.js";
 import { parseCode, offer, checkConfirmation, postOffer } from "./pairing.js";
+import { startQRPairing, readQRPairing, qrText, typedText } from "./qrpair.js";
 import { Runner } from "./runner.js";
 import { Relay, MAX_RESULT_BYTES } from "./relay.js";
 import { tafsHere } from "./coachchat.js";
@@ -175,15 +176,7 @@ async function pairWith(text) {
   // The KIFF device rides the same pairing: its own key, its view-only offer inside ours, covered by our proof.
   const kiffKeys = await newKeyPair();
   const kiff = await kiffOffer(kiffKeys, { name: "tafs for Chrome" });
-  const ua = navigator.userAgentData;
-  const body = await offer(code.secret, keys, {
-    kiffOffer: kiff.text,
-    profileId: await profileId(chrome.storage.local),
-    version: cfg.version,
-    manifestHash: await manifestHash(),
-    browser: "Chrome " + (ua && ua.brands ? (ua.brands.find((b) => b.brand === "Google Chrome") || {}).version || "" : ""),
-    os: ua ? ua.platform : "",
-  });
+  const body = await offer(code.secret, keys, await offerFields(kiff));
   const sent = await postOffer(fetch, cfg.api + "/v1/extension/pairings/" + code.lookup, body);
   // 404: no pairing has that code, or it expired; 409: another Chrome used it; 403: not a released build.
   if (!sent.ok) return { error: sent.status === 404 || sent.status === 409 ? "code" : sent.status === 403 ? "not_released" : "planque" };
@@ -192,6 +185,72 @@ async function pairWith(text) {
   await indexedStore.set("pending_keys", keys);
   await indexedStore.set("pending_kiff", { keys: kiffKeys, nonce: kiff.nonce, pub: kiff.pub, proof: await claimProof(kiffKeys.privateKey, kiff.claimMessage), until: Date.now() + CLAIM_FOR_MS });
   return { waiting: true };
+}
+
+/** What this Chrome says of itself in a pairing offer, typed or by QR. */
+async function offerFields(kiff) {
+  const cfg = config();
+  const ua = navigator.userAgentData;
+  return {
+    kiffOffer: kiff.text,
+    profileId: await profileId(chrome.storage.local),
+    version: cfg.version,
+    manifestHash: await manifestHash(),
+    browser: "Chrome " + (ua && ua.brands ? (ua.brands.find((b) => b.brand === "Google Chrome") || {}).version || "" : ""),
+    os: ua ? ua.platform : "",
+  };
+}
+
+/**
+ * Pairing by QR (qrpair.js): a fresh lookup and secret on planque, with this Chrome's key (one key for every QR the panel
+ * shows until it pairs) and a new KIFF offer. Answers the QR's text, or with `typed` the code to type on the phone. The
+ * secret waits in memory only (session storage), as a typed code's does.
+ */
+async function qrStartHere(typed) {
+  const cfg = config();
+  if (!cfg.planqueKey) return { error: "not_released" };
+  let keys = await indexedStore.get("qr_keys");
+  if (!keys) {
+    keys = await newKeyPair();
+    await indexedStore.set("qr_keys", keys);
+  }
+  const kiffKeys = await newKeyPair();
+  const kiff = await kiffOffer(kiffKeys, { name: "tafs for Chrome" });
+  const started = await startQRPairing({ fetchFn: fetch, api: cfg.api, keyPair: keys, typed: !!typed, offerFields: await offerFields(kiff) });
+  if (started.error) return started;
+  await chrome.storage.session.set({ qr_pending: { lookup: started.code.lookup, secret: started.code.secret, key: started.key } });
+  await indexedStore.set("qr_kiff", { keys: kiffKeys, nonce: kiff.nonce, pub: kiff.pub, proof: await claimProof(kiffKeys.privateKey, kiff.claimMessage), until: Date.now() + CLAIM_FOR_MS });
+  return typed ? { typed: typedText(started.code) } : { qr: qrText(started.code) };
+}
+
+/**
+ * Reads the QR pairing: waiting, a phone's claim (the match code to show, kept for the phone it was shown for), or the
+ * confirmation, which pairs this Chrome exactly as a typed code does. A failed or expired pairing is forgotten.
+ */
+async function qrPollHere() {
+  const { qr_pending: pending } = await chrome.storage.session.get("qr_pending");
+  const keys = await indexedStore.get("qr_keys");
+  if (!pending || !keys) return { error: "none" };
+  const read = await readQRPairing({ fetchFn: fetch, api: config().api, pending, keyPair: keys });
+  if (read.waiting) return { waiting: true };
+  if (read.claimed) {
+    if (!pending.phoneKey) await chrome.storage.session.set({ qr_pending: { ...pending, phoneKey: read.phoneKey } });
+    return { match: read.match };
+  }
+  await chrome.storage.session.remove("qr_pending");
+  if (read.error) {
+    if (read.error === "proof") await indexedStore.set("qr_keys", null);
+    return { error: read.error };
+  }
+  await indexedStore.set("qr_keys", null);
+  await indexedStore.set("pending_kiff", await indexedStore.get("qr_kiff"));
+  await indexedStore.set("qr_kiff", null);
+  await indexedStore.set("keys", keys);
+  await indexedStore.set("pairing", { ...read.confirmed, pairedAt: Date.now() });
+  claimKiff().catch(() => {});
+  await connect();
+  publish();
+  return { paired: true, name: read.confirmed.name };
 }
 
 async function pollPairing() {
@@ -403,6 +462,8 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
   const handle = {
     pair: () => pairWith(m.code),
     poll: () => pollPairing(),
+    qr_start: () => qrStartHere(m.typed),
+    qr_poll: () => qrPollHere(),
     unpair: () => unpairHere(),
     pause: async () => runner.pause(m.run),
     resume: async () => runner.resume(m.run),
