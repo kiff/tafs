@@ -1,2 +1,3 @@
 • Een link in het antwoord van een taf vraagt nu eerst voordat hij opent, en toont eerst de site waar hij echt heen gaat. Een link die een andere site kan verbergen, opent nooit. Een los webadres is nu een link die je kunt aantikken.
 • Schrijf je terwijl een kaart wacht, dan staat onder je bericht nu ‘Je schreef in plaats daarvan’.
+• Leest de controle van een live versie nog een verwijderde koppeling, dan zegt Versies dat, met Controle verplaatsen.
