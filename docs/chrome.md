@@ -839,7 +839,7 @@ take a read's `next_ref` and `next_print` and go on from there; a step carries `
   as `{ref, role: "option", name}` children, never which one is selected** (no `selected`, `aria-selected` or
   `aria-checked` state on a field's options): a view act names the option to choose. **Where the choices can be the
   person's own** (saved addresses, cards): in a form of a refused kind (sign-in, sign-up, address, cart or checkout, by
-  the same test as view acts), or, with no form element, on a page that pays or whose path is a cart or checkout one
+  the same test as view acts), or anywhere, form or not, on a page that pays or whose path is a cart or checkout one
   (`cart_paths`), a `<select>`, an ARIA `listbox`, `menu` or `radiogroup` gives `{ref, role, name}` and no options, and
   a radio button isn't given at all (its label is the choice). No view act may choose one there anyway. Password, card and one-time-code
   fields (`kindOf`, as today) aren't given at all. After a hand-over, editables in every open root are left out.

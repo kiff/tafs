@@ -41,9 +41,9 @@ async function inject(page) {
   await page.addScriptTag({ content: PAGE });
 }
 
-async function openHTML(html, shadow) {
+async function openHTML(html, shadow, url = V.page_url) {
   const page = await ctx.newPage();
-  await page.goto(V.page_url);
+  await page.goto(url);
   await page.setContent(`<!doctype html><html><head><title>TVs</title></head><body>${html}</body></html>`);
   if (shadow) {
     await page.evaluate(([host, inner]) => {
@@ -79,7 +79,7 @@ async function refOf(page, selector) {
 
 for (const c of V.reads) {
   test(`read: ${c.about}`, { skip: !playwright }, async () => {
-    const page = await openHTML(c.html, c.shadow);
+    const page = await openHTML(c.html, c.shadow, c.page_url);
     const read = await page.evaluate(([sites, max]) => TafsPage.readPage({ sites, max }), [SITES, c.max_elements]);
     const nodes = flatten(read.tree);
     if (c.more !== undefined) assert.equal(!!read.more, c.more);

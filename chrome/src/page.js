@@ -1275,10 +1275,11 @@
   }
 
   /** Whether a choice's options may be the person's own (saved addresses, cards), so a read gives none: in a form of a refused
-   * kind, or, with no form at all, on a page that pays or whose address is a cart or checkout. */
+   * kind, or anywhere on a page that pays or whose address is a cart or checkout. */
   function privateChoices(el) {
     const form = formOf(el);
-    if (form) return refusedForm(form);
+    if (form && refusedForm(form)) return true;
+    // The page counts too, form or not: a plain form on a checkout's address is still a checkout.
     return paymentFrame() || cartPath(location.href);
   }
 

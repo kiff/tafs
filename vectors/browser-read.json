@@ -1,5 +1,5 @@
 {
-  "about": "The structured read (docs/chrome.md, \"The structured read\"): what a read must give and must never give, for the extension (chrome/test/pageread.test.js) and planque's hosted browser alike. A node is exactly {ref, role, name, url?, children?, act?}. A read case lists nodes the tree has (role, a name matched as a substring, and act when given) and text that must appear nowhere in the answer. A find case gives a query and the names of the matches in order. A view-act case names a target by CSS selector and says whether it runs, with the refusal's reason; `final_url` stubs where a navigation lands. A case with `fence: true` passes the page's own check and is refused by the fence (the request blocked while the act runs, or the address after it), so a reader tests it with its fence. From 0.2.27.",
+  "about": "The structured read (docs/chrome.md, \"The structured read\"): what a read must give and must never give, for the extension (chrome/test/pageread.test.js) and planque's hosted browser alike. A node is exactly {ref, role, name, url?, children?, act?}. A read case lists nodes (on `page_url`, or its own `page_url`) the tree has (role, a name matched as a substring, and act when given) and text that must appear nowhere in the answer. A find case gives a query and the names of the matches in order. A view-act case names a target by CSS selector and says whether it runs, with the refusal's reason; `final_url` stubs where a navigation lands. A case with `fence: true` passes the page's own check and is refused by the fence (the request blocked while the act runs, or the address after it), so a reader tests it with its fence. From 0.2.27.",
   "page_url": "https://shop.example/tv",
   "sites": [
     "shop.example"
@@ -298,6 +298,21 @@
         "Anna Schmidt",
         "Hauptstr",
         "Torstr"
+      ]
+    },
+    {
+      "about": "a plain form on a checkout path, no name and no autocomplete: the page makes it a checkout, so no options",
+      "page_url": "https://shop.example/checkout/shipping",
+      "html": "<form action=\"/checkout/shipping\"><label for=\"a\">Deliver to</label><select id=\"a\" name=\"a\"><option>Anna Schmidt, Hauptstr. 1, Berlin</option></select></form>",
+      "has": [
+        {
+          "role": "combobox",
+          "name": "Deliver to"
+        }
+      ],
+      "never": [
+        "Anna Schmidt",
+        "Hauptstr"
       ]
     }
   ],
