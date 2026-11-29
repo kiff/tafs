@@ -1,0 +1,1 @@
+- **A new version's runs read its own "What this job does" line.** A version that changed what the taf does kept the live version's line in the instructions its runs read until that version was installed, and the taf kept the old line in its own record; both now take the version's line. See [Coach](docs/coach.md).
