@@ -7,6 +7,7 @@ import { FULL_LANGUAGES, LANGUAGES, withLanguage, wordsIn } from "../src/cloud/w
 import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
 import { AgentsError, type SessionEvent } from "../src/cloud/agents.js";
+import { noteSendingOutside } from "../src/cloud/sends-outside.js";
 import { appRow, sweepBriefs, approvalWaits, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy } from "../src/cloud/handler.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
@@ -6864,6 +6865,58 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.tafs.held.get(`t_acme#${RAE}`)?.work?.sources).toEqual([folder, sheet]);
   });
 
+  // 29 Nov: a version that added two sites kept its job's own paragraph naming the four old ones "only", and the taf
+  // refused the new sites its tool allowed. Its job's instructions are a version's to rewrite (how), and a version whose
+  // instructions list only some of its browser grant's sites, or another site, goes back to Coach naming them.
+  it("rewrites a taf's job instructions per version (how), and refuses a version that lists only some of its browser sites", async () => {
+    const old = ["shop-a.example", "shop-b.example", "rail-c.example", "rail-d.example"];
+    const sites = [...old, "store-e.example", "store-f.example"];
+    const para = (list: string[]) => `You find things for the owner on public pages of ${list.join(", ")} only. Open a site at its start page (${list.map((x) => `https://${x}/`).join(", ")}), then only pages its last read gave. Never use another site.`;
+    const setUp = async (taf: Record<string, unknown>) => {
+      const p = await paused({ type: "result", id: "sites", taf: { agent: "rae", improves: RAE, note: "Adds store-e and store-f", ...taf } });
+      p.w.agents.access.set("u_ana", { cards_manage: true });
+      const rae = p.w.tafs.held.get(`t_acme#${RAE}`)!;
+      p.w.tafs.held.set(`t_acme#${RAE}`, { ...rae, job: "custom", work: { kickoff: "Find what the owner asks.", instructions: para(old) } });
+      // The phone's Approve of the browser grant noted its six sites for the taf's agent.
+      await noteSendingOutside(p.deps.coach!, "t_acme", "rae", "g_browser", { operations: [] }, p.w.now, undefined, undefined, sites);
+      return p;
+    };
+    const made = (w: ReturnType<typeof world>) => [...w.agents.versionDefs.keys()].filter((k) => k.startsWith(`t_acme|${RAE}|`));
+    // The night's version: the owner's notes name all six, the job's paragraph still names four "only": refused, both named.
+    const stale = await setUp({ notes: `It works on these six sites: ${sites.join(", ")}.` });
+    await stale.note();
+    const said = JSON.stringify(stale.answer());
+    expect(said).toContain("lists shop-a.example, shop-b.example, rail-c.example, rail-d.example but not store-e.example, store-f.example");
+    expect(said).toContain("as how");
+    expect(made(stale.w)).toEqual([]);
+    // A site its grant doesn't hold: refused, named. An e-mail domain or a file name is no site.
+    const stray = await setUp({ how: `${para(sites)} Write to help@desk.example and save report.pdf.`, notes: "Also check other-g.example for prices." });
+    await stray.note();
+    expect(JSON.stringify(stray.answer())).toContain("they name other-g.example, which its browser connection doesn't hold");
+    expect(made(stray.w)).toEqual([]);
+    // Rewritten in full as how, every list naming all six (www. in front is the same site): made, its runs read the six.
+    const ok = await setUp({ how: para(sites).replace("https://store-e.example/", "https://www.store-e.example/"), notes: `It works on these six sites: ${sites.join(", ")}.` });
+    await ok.note();
+    const n = (ok.answer() as { answer: { version: number } }).answer.version;
+    const def = ok.w.agents.versionDefs.get(`t_acme|${RAE}|${n}`)!;
+    expect(def.instructions).toContain(para(sites).replace("https://store-e.example/", "https://www.store-e.example/"));
+    expect(def.instructions).not.toContain(para(old));
+    // Made, not live: the taf keeps its job's instructions, and the live version's own are kept to go back to.
+    const kept = ok.w.tafs.held.get(`t_acme#${RAE}`)!;
+    expect(kept.work?.instructions).toBe(para(old));
+    expect(kept.howBy).toEqual({ "1": para(old), [String(n)]: expect.stringContaining("store-f.example") });
+    expect((await call(ok.w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).body).toEqual({ live: n });
+    expect(ok.w.tafs.held.get(`t_acme#${RAE}`)?.work?.instructions).toContain("store-f.example");
+    // Back to version 1: its own paragraph again.
+    await call(ok.w, "POST", `/v1/tafs/${RAE}/versions/1/live`, { token: "ana" });
+    expect(ok.w.tafs.held.get(`t_acme#${RAE}`)?.work?.instructions).toBe(para(old));
+    // A starter job's taf takes no how.
+    const starter = await paused({ type: "result", id: "starter", taf: { agent: "rae", improves: RAE, note: "x", how: "Anything." } });
+    starter.w.agents.access.set("u_ana", { cards_manage: true });
+    await starter.note();
+    expect(JSON.stringify(starter.answer())).toContain("only a taf with its own job takes how");
+  });
+
   // Browser batch 2: how a taf browses is its version's, Coach's pick a code, and the live taf takes it once installed.
   it("keeps an improvement's pick of the way on its version, on the taf once installed, and refuses a reason of Coach's own", async () => {
     const better = { type: "result", id: "better", taf: { agent: "rae", improves: RAE, note: "Runs in the cloud browser", browse: { way: "cloud", reason: "schedule", time: "08:00" } } };
@@ -7589,7 +7642,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@57,halting@1,improve-a-taf@9,name-the-tools@23`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@57,halting@1,improve-a-taf@10,name-the-tools@23`);
     // A taf's own chat loads nothing: the skills are Coach's.
     await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "refund ch_1", new_chat: true } });
     expect(w.agents.calls.at(-1)).toBe(`startRun ${RAE} new`);
