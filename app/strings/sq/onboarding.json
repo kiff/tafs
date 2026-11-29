@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "Politika e Privatësisë e tafs",
   "onboarding.tafs_terms": "Kushtet e tafs",
   "onboarding.tafs_title": "Tafs-et tuaj punojnë për ju",
-  "onboarding.terms_changed": "Kushtet ndryshuan që kur e shënuat kutinë. Lexojini, pastaj shënojeni sërish."
+  "onboarding.terms_changed": "Kushtet ndryshuan që kur e shënuat kutinë. Lexojini, pastaj shënojeni sërish.",
+  "onboarding.tick_to_continue": "Për të vazhduar, shënoni kutinë për të pranuar Kushtet."
 }

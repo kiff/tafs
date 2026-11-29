@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "tafs privatumo politika",
   "onboarding.tafs_terms": "tafs sąlygomis",
   "onboarding.tafs_title": "Jūsų taf dirba už jus",
-  "onboarding.terms_changed": "Sąlygos pasikeitė nuo tada, kai pažymėjote langelį. Perskaitykite jas ir pažymėkite dar kartą."
+  "onboarding.terms_changed": "Sąlygos pasikeitė nuo tada, kai pažymėjote langelį. Perskaitykite jas ir pažymėkite dar kartą.",
+  "onboarding.tick_to_continue": "Norėdami tęsti, pažymėkite langelį ir sutikite su sąlygomis."
 }

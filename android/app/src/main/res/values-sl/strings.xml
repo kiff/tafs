@@ -1777,6 +1777,7 @@
     <string name="onboarding_tafs_terms">Pogoji tafs</string>
     <string name="onboarding_tafs_title">Vaši tafi delajo za vas</string>
     <string name="onboarding_terms_changed">Pogoji so se spremenili, odkar ste označili polje. Preberite jih in ga označite znova.</string>
+    <string name="onboarding_tick_to_continue">Za nadaljevanje označite polje in se strinjajte s pogoji.</string>
     <string name="overview_hero">%1$s %2$s</string>
     <string name="overview_nothing_yet">Še nič</string>
     <string name="pair_added">Ta %1$s je dodan.</string>

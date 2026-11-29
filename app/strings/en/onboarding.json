@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "tafs Privacy Policy",
   "onboarding.tafs_terms": "the tafs Terms",
   "onboarding.tafs_title": "Your tafs work for you",
-  "onboarding.terms_changed": "The Terms changed since you ticked the box. Read them, then tick it again."
+  "onboarding.terms_changed": "The Terms changed since you ticked the box. Read them, then tick it again.",
+  "onboarding.tick_to_continue": "To continue, tick the box to agree to the Terms."
 }

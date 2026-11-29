@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "Política de Privacidade do tafs",
   "onboarding.tafs_terms": "os Termos do tafs",
   "onboarding.tafs_title": "Os seus tafs trabalham para si",
-  "onboarding.terms_changed": "Os termos mudaram desde que marcou a caixa. Leia-os e marque-a novamente."
+  "onboarding.terms_changed": "Os termos mudaram desde que marcou a caixa. Leia-os e marque-a novamente.",
+  "onboarding.tick_to_continue": "Para continuar, marque a caixa para aceitar os termos."
 }

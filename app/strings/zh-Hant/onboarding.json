@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "tafs 隱私權政策",
   "onboarding.tafs_terms": "tafs 條款",
   "onboarding.tafs_title": "您的 taf 為您工作",
-  "onboarding.terms_changed": "自您勾選以來，條款已有變更。請閱讀後再勾選一次。"
+  "onboarding.terms_changed": "自您勾選以來，條款已有變更。請閱讀後再勾選一次。",
+  "onboarding.tick_to_continue": "如要繼續，請勾選方塊以同意條款。"
 }

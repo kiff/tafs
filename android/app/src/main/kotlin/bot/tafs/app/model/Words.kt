@@ -1707,6 +1707,7 @@ object Words {
     val tafsTerms: String get() = Res.s(R.string.onboarding_tafs_terms)
     val tafsTitle: String get() = Res.s(R.string.onboarding_tafs_title)
     val termsChanged: String get() = Res.s(R.string.onboarding_terms_changed)
+    val tickToContinue: String get() = Res.s(R.string.onboarding_tick_to_continue)
   }
   object Overview {
     fun hero(figure: String, words: String): String = Res.s(R.string.overview_hero, figure, words)

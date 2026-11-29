@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "tafs Gizlilik Politikası",
   "onboarding.tafs_terms": "tafs Şartları",
   "onboarding.tafs_title": "tafs'larınız sizin için çalışır",
-  "onboarding.terms_changed": "Kutuyu işaretledikten sonra Şartlar değişti. Okuyun, sonra kutuyu tekrar işaretleyin."
+  "onboarding.terms_changed": "Kutuyu işaretledikten sonra Şartlar değişti. Okuyun, sonra kutuyu tekrar işaretleyin.",
+  "onboarding.tick_to_continue": "Devam etmek için kutuyu işaretleyip Şartları kabul edin."
 }

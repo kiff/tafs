@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "Zásady ochrany osobných údajov tafs",
   "onboarding.tafs_terms": "Podmienkami tafs",
   "onboarding.tafs_title": "Vaše tafy pracujú pre vás",
-  "onboarding.terms_changed": "Podmienky sa zmenili od chvíle, keď ste zaškrtli políčko. Prečítajte si ich a zaškrtnite ho znova."
+  "onboarding.terms_changed": "Podmienky sa zmenili od chvíle, keď ste zaškrtli políčko. Prečítajte si ich a zaškrtnite ho znova.",
+  "onboarding.tick_to_continue": "Ak chcete pokračovať, zaškrtnite políčko a súhlaste s podmienkami."
 }

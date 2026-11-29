@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "Политика за поверителност на tafs",
   "onboarding.tafs_terms": "Условията на tafs",
   "onboarding.tafs_title": "Вашите tafs работят за вас",
-  "onboarding.terms_changed": "Условията се промениха, откакто отметнахте полето. Прочетете ги и го отметнете отново."
+  "onboarding.terms_changed": "Условията се промениха, откакто отметнахте полето. Прочетете ги и го отметнете отново.",
+  "onboarding.tick_to_continue": "За да продължите, отметнете полето и приемете условията."
 }

@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "מדיניות הפרטיות של tafs",
   "onboarding.tafs_terms": "התנאים של tafs",
   "onboarding.tafs_title": "ה-taf שלך עובדים בשבילך",
-  "onboarding.terms_changed": "התנאים השתנו מאז שסימנת את התיבה. יש לקרוא אותם ואז לסמן שוב."
+  "onboarding.terms_changed": "התנאים השתנו מאז שסימנת את התיבה. יש לקרוא אותם ואז לסמן שוב.",
+  "onboarding.tick_to_continue": "כדי להמשיך, יש לסמן את התיבה ולהסכים לתנאים."
 }

@@ -1597,6 +1597,7 @@
     <string name="onboarding_tafs_terms">Ketentuan tafs</string>
     <string name="onboarding_tafs_title">tafs Anda bekerja untuk Anda</string>
     <string name="onboarding_terms_changed">Ketentuan berubah sejak Anda mencentang kotaknya. Bacalah, lalu centang lagi.</string>
+    <string name="onboarding_tick_to_continue">Untuk melanjutkan, centang kotaknya untuk menyetujui Ketentuan.</string>
     <string name="overview_hero">%1$s %2$s</string>
     <string name="overview_nothing_yet">Belum ada apa-apa</string>
     <string name="pair_added">%1$s ini telah ditambahkan.</string>

@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "tafs privātuma politika",
   "onboarding.tafs_terms": "tafs noteikumiem",
   "onboarding.tafs_title": "Tavi taf strādā tavā labā",
-  "onboarding.terms_changed": "Noteikumi mainījās, kopš tu atzīmēji izvēles rūtiņu. Izlasi tos, tad atzīmē vēlreiz."
+  "onboarding.terms_changed": "Noteikumi mainījās, kopš tu atzīmēji izvēles rūtiņu. Izlasi tos, tad atzīmē vēlreiz.",
+  "onboarding.tick_to_continue": "Lai turpinātu, atzīmē izvēles rūtiņu un piekrīti noteikumiem."
 }

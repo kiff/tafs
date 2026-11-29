@@ -3179,6 +3179,8 @@ enum Words {
         static var tafsTitle: String { Words.line("onboarding.tafs_title") }
         /// The Terms changed since you ticked the box. Read them, then tick it again.
         static var termsChanged: String { Words.line("onboarding.terms_changed") }
+        /// To continue, tick the box to agree to the Terms.
+        static var tickToContinue: String { Words.line("onboarding.tick_to_continue") }
     }
     enum Overview {
         /// {figure} {words}

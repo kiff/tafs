@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "Informativa sulla privacy di tafs",
   "onboarding.tafs_terms": "le Condizioni di tafs",
   "onboarding.tafs_title": "I tuoi taf lavorano per te",
-  "onboarding.terms_changed": "Le condizioni sono cambiate da quando hai spuntato la casella. Leggile, poi spuntala di nuovo."
+  "onboarding.terms_changed": "Le condizioni sono cambiate da quando hai spuntato la casella. Leggile, poi spuntala di nuovo.",
+  "onboarding.tick_to_continue": "Per continuare, spunta la casella per accettare le condizioni."
 }

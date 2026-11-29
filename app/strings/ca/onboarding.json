@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "Política de privadesa de tafs",
   "onboarding.tafs_terms": "les Condicions de tafs",
   "onboarding.tafs_title": "Els teus taf treballen per a tu",
-  "onboarding.terms_changed": "Les Condicions han canviat des que vas marcar la casella. Llegeix-les i torna a marcar-la."
+  "onboarding.terms_changed": "Les Condicions han canviat des que vas marcar la casella. Llegeix-les i torna a marcar-la.",
+  "onboarding.tick_to_continue": "Per continuar, marca la casella per acceptar les Condicions."
 }

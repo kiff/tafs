@@ -408876,6 +408876,269 @@
         }
       }
     },
+    "onboarding.tick_to_continue": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "للمتابعة، ضع علامة الموافقة لقبول الشروط."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Davam etmək üçün qutunu işarələyib Şərtlərlə razılaşın."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За да продължите, отметнете полето и приемете условията."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "চালিয়ে যেতে বাক্সে টিক দিয়ে শর্তাবলীতে সম্মতি দিন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per continuar, marca la casella per acceptar les Condicions."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chcete-li pokračovat, zaškrtněte políčko a souhlaste s podmínkami."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hake zum Fortfahren das Kästchen an, um den Nutzungsbedingungen zuzustimmen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To continue, tick the box to agree to the Terms."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para continuar, marca la casilla para aceptar las condiciones."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jätkamiseks märgi kast ja nõustu tingimustega."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour continuer, cochez la case pour accepter les conditions."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כדי להמשיך, יש לסמן את התיבה ולהסכים לתנאים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जारी रखने के लिए बॉक्स पर निशान लगाकर शर्तों से सहमति दें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za nastavak označite okvir i prihvatite uvjete."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A folytatáshoz jelöld be a négyzetet, és fogadd el a feltételeket."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Շարունակելու համար նշեք վանդակը և ընդունեք պայմանները։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk melanjutkan, centang kotaknya untuk menyetujui Ketentuan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per continuare, spunta la casella per accettare le condizioni."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続けるには、チェックを入れて規約に同意してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "გასაგრძელებლად მონიშნეთ ველი და დაეთანხმეთ პირობებს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ដើម្បីបន្ត សូមធីកប្រអប់ ដើម្បីយល់ព្រមលើលក្ខខណ្ឌ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계속하려면 체크하여 약관에 동의하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເພື່ອສືບຕໍ່, ຕິກຊ່ອງເພື່ອຍອມຮັບຂໍ້ກຳນົດ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Norėdami tęsti, pažymėkite langelį ir sutikite su sąlygomis."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lai turpinātu, atzīmē izvēles rūtiņu un piekrīti noteikumiem."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За да продолжиш, штиклирај го полето и прифати ги условите."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үргэлжлүүлэхийн тулд нүдийг тэмдэглэж, нөхцөлийг зөвшөөрнө үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जारी राख्न बाकसमा चिन्ह लगाएर सर्तहरूमा सहमति जनाउनुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vink het vakje aan om akkoord te gaan met de voorwaarden en door te gaan."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aby kontynuować, zaznacz pole i zaakceptuj warunki."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para continuar, marque a caixa para aceitar os termos."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para continuar, marque a caixa para aceitar os termos."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pentru a continua, bifați caseta și acceptați termenii."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ak chcete pokračovať, zaškrtnite políčko a súhlaste s podmienkami."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za nadaljevanje označite polje in se strinjajte s pogoji."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Për të vazhduar, shënoni kutinë për të pranuar Kushtet."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da biste nastavili, označite okvir i prihvatite uslove."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หากต้องการดำเนินการต่อ โปรดทำเครื่องหมายในช่องเพื่อยอมรับข้อกำหนด"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dowam etmek üçin belgäni goýup, Şertler bilen razylaşyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Devam etmek için kutuyu işaretleyip Şartları kabul edin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جاری رکھنے کے لیے ڈبہ منتخب کر کے شرائط سے اتفاق کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để tiếp tục, hãy đánh dấu ô để đồng ý với Điều khoản."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如要繼續，請勾選方塊以同意條款。"
+          }
+        }
+      }
+    },
     "overview.hero": {
       "extractionState": "manual",
       "localizations": {

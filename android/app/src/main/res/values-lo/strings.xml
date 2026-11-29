@@ -1597,6 +1597,7 @@
     <string name="onboarding_tafs_terms">ຂໍ້ກຳນົດຂອງ tafs</string>
     <string name="onboarding_tafs_title">taf ຂອງທ່ານເຮັດວຽກໃຫ້ທ່ານ</string>
     <string name="onboarding_terms_changed">ຂໍ້ກຳນົດປ່ຽນແປງຫຼັງຈາກທີ່ທ່ານຕິກຊ່ອງ. ອ່ານມັນ ແລ້ວຕິກອີກ.</string>
+    <string name="onboarding_tick_to_continue">ເພື່ອສືບຕໍ່, ຕິກຊ່ອງເພື່ອຍອມຮັບຂໍ້ກຳນົດ.</string>
     <string name="overview_hero">%1$s %2$s</string>
     <string name="overview_nothing_yet">ຍັງບໍ່ມີຫຍັງເທື່ອ</string>
     <string name="pair_added">%1$s ນີ້ຖືກເພີ່ມແລ້ວ.</string>

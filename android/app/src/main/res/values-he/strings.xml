@@ -1717,6 +1717,7 @@
     <string name="onboarding_tafs_terms">התנאים של tafs</string>
     <string name="onboarding_tafs_title">ה-taf שלך עובדים בשבילך</string>
     <string name="onboarding_terms_changed">התנאים השתנו מאז שסימנת את התיבה. יש לקרוא אותם ואז לסמן שוב.</string>
+    <string name="onboarding_tick_to_continue">כדי להמשיך, יש לסמן את התיבה ולהסכים לתנאים.</string>
     <string name="overview_hero">%1$s %2$s</string>
     <string name="overview_nothing_yet">עדיין אין כלום</string>
     <string name="pair_added">ההתקן הזה (%1$s) נוסף.</string>

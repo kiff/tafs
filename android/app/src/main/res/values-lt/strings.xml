@@ -1717,6 +1717,7 @@
     <string name="onboarding_tafs_terms">tafs sąlygomis</string>
     <string name="onboarding_tafs_title">Jūsų taf dirba už jus</string>
     <string name="onboarding_terms_changed">Sąlygos pasikeitė nuo tada, kai pažymėjote langelį. Perskaitykite jas ir pažymėkite dar kartą.</string>
+    <string name="onboarding_tick_to_continue">Norėdami tęsti, pažymėkite langelį ir sutikite su sąlygomis.</string>
     <string name="overview_hero">%1$s %2$s</string>
     <string name="overview_nothing_yet">Kol kas nieko</string>
     <string name="pair_added">Šis įrenginys (%1$s) pridėtas.</string>

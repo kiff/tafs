@@ -26,5 +26,6 @@
   "onboarding.tafs_privacy": "tafs Gizlinlik syýasaty",
   "onboarding.tafs_terms": "tafs şertlerine",
   "onboarding.tafs_title": "Tafs-laryňyz siziň üçin işleýär",
-  "onboarding.terms_changed": "Şertler siz belgäni goýanyňyzdan bäri üýtgedi. Olary okaň, soňra ony täzeden belläň."
+  "onboarding.terms_changed": "Şertler siz belgäni goýanyňyzdan bäri üýtgedi. Olary okaň, soňra ony täzeden belläň.",
+  "onboarding.tick_to_continue": "Dowam etmek üçin belgäni goýup, Şertler bilen razylaşyň."
 }
