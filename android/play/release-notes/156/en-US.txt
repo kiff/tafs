@@ -1,0 +1,3 @@
+• A link in a taf's answer now asks before it opens, and shows the site it really goes to first. A link that could hide another site never opens. A plain web address is now a link you can tap.
+• When you write while a card waits, the line under your message now says “You wrote instead”.
+• If a version went live but its check couldn't move off a removed connection, Versions now says so, with Move the check.

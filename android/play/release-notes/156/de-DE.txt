@@ -1,0 +1,3 @@
+• Ein Link in der Antwort eines tafs fragt jetzt, bevor er sich öffnet, und zeigt zuerst die Website, zu der er wirklich führt. Ein Link, der eine andere Website verbergen könnte, öffnet sich nie. Eine einfache Webadresse ist jetzt ein Link zum Antippen.
+• Schreibst du, während eine Karte wartet, steht unter deiner Nachricht jetzt „Du hast stattdessen geschrieben“.
+• Liest die Prüfung einer installierten Version noch eine entfernte Verbindung, sagt „Versionen“ das, mit „Prüfung verschieben“.
