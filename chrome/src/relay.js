@@ -11,6 +11,9 @@ const PING_MS = 20_000;
 const EFFECT_OPS = new Set(["act", "hand"]);
 
 /** The relay carries at most 128 KB a message: a result above this is answered `page_too_large` instead. */
+/** How long before a step's expiry planque has stopped waiting for its answer (30 s signed, 20 s waited). */
+export const PLANQUE_GIVES_UP_BEFORE_EXP_MS = 10_000;
+
 export const MAX_RESULT_BYTES = 120 * 1024;
 
 /** The text kept of a page cut to fit: enough to read where the taf is, with the rest a `browse_read` away. */
@@ -227,7 +230,10 @@ export class Relay {
       // run, and given no answer at all. This extension's key never signs over an id and a nonce it can't trust, so a forged step
       // gets nothing signed back. A verified step the runner refuses (a bad act, a site off the run's) keeps its signed refusal.
       if (checked.why) return;
-      const out = await this.runner.handle(checked.step);
+      // planque waits for a step's answer 20 s of the 30 s its signature lives (chrome_driver.go chromeWait,
+      // chrome_relay.go chromeStepTTL): a step still waiting behind another of its run after that is never started.
+      const startBy = checked.step.exp - (this.offset || 0) - PLANQUE_GIVES_UP_BEFORE_EXP_MS;
+      const out = await this.runner.handle(checked.step, { startBy });
       let answer = await result(keys.privateKey, checked.step, pairing.chromeId, out);
       // Too large: the page is cut until it fits, and says what was cut. A step whose effect already happened (an act, its
       // back included, or a hand-over) is never answered as a failure, or a taf told its click failed may click Submit again:

@@ -861,11 +861,16 @@ export class Runner {
    * Runs one checked step and answers `{page}` (the tab read back) or `{error: {code, detail?}}`. The step was already
    * verified as planque's (protocol.checkStep); this holds the site and the act rules again.
    */
-  handle(step) {
+  handle(step, { startBy = null } = {}) {
     // One step at a time in a run, as a person works one tab: two acts never overlap (a double click, or a read in the
     // middle of an act). The next waits for the one running; Stop and Pause don't wait.
+    // A step whose turn comes after `startBy` (planque stopped waiting for it: relay.js) is never run: answered
+    // `step_expired`, so pages a taf sent at once and gave up on don't keep opening in the person's Chrome one by one.
     const prior = this.tails.get(step.run) || Promise.resolve();
-    const mine = prior.then(() => this.handleOne(step));
+    const mine = prior.then(() =>
+      startBy != null && this.now() > startBy
+        ? { error: { code: "step_expired", detail: "its turn came after planque stopped waiting: another step of this run was running" } }
+        : this.handleOne(step));
     const tail = mine.catch(() => {});
     this.tails.set(step.run, tail);
     tail.then(() => {

@@ -1,0 +1,97 @@
+{
+  "about": "A page read's `search` (docs/chrome.md, \"Steps\"): the shop's own GET search form, as the extension (chrome/test/page.test.js) and planque's own browser both read it. Each case is the page's forms, on a page at https://shop.example/account unless the case names its own `page_url`; with several qualifying forms, only one marked as a search (role, type or a query's usual name) counts; `search` is what the read says, or null for a form that isn't counted. The form is never filled or sent.",
+  "page_url": "https://shop.example/account",
+  "cases": [
+    {
+      "about": "the shop's search box",
+      "html": "<form action=\"/s?x=1#top\" role=\"search\"><input type=\"search\" name=\"q\"><button>Search</button></form>",
+      "search": {
+        "action": "https://shop.example/s",
+        "query_param": "q"
+      }
+    },
+    {
+      "about": "a subdomain of the page's own site, a hidden parameter beside the box",
+      "html": "<form action=\"https://www.shop.example/suche\"><input type=\"text\" name=\"k\"><input type=\"hidden\" name=\"ref\" value=\"nav\"></form>",
+      "search": {
+        "action": "https://www.shop.example/suche",
+        "query_param": "k"
+      }
+    },
+    {
+      "about": "a POST form",
+      "html": "<form method=\"post\" action=\"/s\"><input type=\"search\" name=\"q\"></form>",
+      "search": null
+    },
+    {
+      "about": "another site's form",
+      "html": "<form action=\"https://other.example/s\"><input type=\"search\" name=\"q\"></form>",
+      "search": null
+    },
+    {
+      "about": "a bare suffix of the site",
+      "html": "<form action=\"https://example/s\"><input type=\"search\" name=\"q\"></form>",
+      "search": null
+    },
+    {
+      "about": "plain http",
+      "html": "<form action=\"http://shop.example/s\"><input type=\"search\" name=\"q\"></form>",
+      "search": null
+    },
+    {
+      "about": "two boxes",
+      "html": "<form action=\"/s\"><input type=\"text\" name=\"q\"><input type=\"text\" name=\"zip\"></form>",
+      "search": null
+    },
+    {
+      "about": "a hidden box",
+      "html": "<form action=\"/s\"><input type=\"search\" name=\"q\" style=\"display:none\"></form>",
+      "search": null
+    },
+    {
+      "about": "a one-time code field",
+      "html": "<form action=\"/s\"><input type=\"search\" name=\"q\"><input name=\"otp\" autocomplete=\"one-time-code\"></form>",
+      "search": null
+    },
+    {
+      "about": "a card field",
+      "html": "<form action=\"/s\"><input type=\"search\" name=\"q\"><input name=\"cardnumber\"></form>",
+      "search": null
+    },
+    {
+      "about": "a password field",
+      "html": "<form action=\"/s\"><input type=\"search\" name=\"q\"><input type=\"password\" name=\"pw\"></form>",
+      "search": null
+    },
+    {
+      "about": "a box with no name",
+      "html": "<form action=\"/s\"><input type=\"search\"></form>",
+      "search": null
+    },
+    {
+      "about": "a shop platform's parent is another party's site",
+      "page_url": "https://acme.myshopify.com/collections/tv",
+      "html": "<form action=\"https://myshopify.com/search\"><input type=\"search\" name=\"q\"></form>",
+      "search": null
+    },
+    {
+      "about": "a shared suffix's parent is no one's site",
+      "page_url": "https://www.shop.co.uk/tv",
+      "html": "<form action=\"https://co.uk/s\"><input type=\"search\" name=\"q\"></form>",
+      "search": null
+    },
+    {
+      "about": "two forms: the one marked as a search wins over a newsletter box",
+      "html": "<form action=\"/newsletter\"><input type=\"text\" name=\"email\"></form><form action=\"/s\" role=\"search\"><input type=\"text\" name=\"term\"></form>",
+      "search": {
+        "action": "https://shop.example/s",
+        "query_param": "term"
+      }
+    },
+    {
+      "about": "two forms, neither marked: nothing guessed",
+      "html": "<form action=\"/newsletter\"><input type=\"text\" name=\"email\"></form><form action=\"/track\"><input type=\"text\" name=\"order\"></form>",
+      "search": null
+    }
+  ]
+}

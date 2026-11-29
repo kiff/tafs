@@ -99,6 +99,33 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
+# What the Chrome Web Store (update_url) and Chrome at install (key) add to a manifest: never part of a build's name.
+MANIFEST_ADDED = ("key", "update_url")
+
+
+def build_name(manifest_bytes):
+    """A build's name for planque's allowlist, as the extension sends it (chrome/src/crypto.js manifestHashOf): the
+    SHA-256 of the manifest's canonical JSON (RFC 8785) without key and update_url. A manifest holds only strings,
+    integers, booleans, lists and objects with ASCII keys, for which sorted keys, no spaces and UTF-8 are RFC 8785."""
+    manifest = json.loads(manifest_bytes)
+    for k in MANIFEST_ADDED:
+        manifest.pop(k, None)
+
+    def plain(v):
+        if isinstance(v, float):
+            raise ValueError("a manifest number that isn't an integer")
+        if isinstance(v, dict):
+            if not all(k.isascii() for k in v):
+                raise ValueError("a manifest key that isn't ASCII")
+            return all(plain(x) for x in v.values())
+        if isinstance(v, list):
+            return all(plain(x) for x in v)
+        return True
+
+    plain(manifest)
+    return sha256(json.dumps(manifest, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode())
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="only check the package's files")
@@ -117,7 +144,8 @@ def main(argv=None):
     print(f"package        {out.name}")
     print(f"size           {out.stat().st_size} bytes, {len(files())} files")
     print(f"zip sha256     {sha256(out.read_bytes())}")
-    print(f"manifest.json  sha256 {sha256(manifest)} (the form planque's allowlist keeps)")
+    print(f"manifest.json  sha256 {sha256(manifest)} (the file's bytes)")
+    print(f"build name     {build_name(manifest)} (planque's allowlist line, the same for a store install)")
     return 0
 
 

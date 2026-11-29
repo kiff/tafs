@@ -333,13 +333,26 @@ test("the pinned relay is the WebSocket API's own domain, over wss, with no path
   assert.equal(url.search, "", "the extension adds ?chrome=… itself");
 });
 
-test("a build's manifest hash is 64 lower-case hex characters, the form planque's allowlist keeps", async () => {
+test("a build's manifest hash is the canonical JSON's SHA-256 without key and update_url, the same for the zip, the store's package and an install", async () => {
   const { manifestHashOf } = await import("../src/crypto.js");
-  const bytes = readFileSync(new URL("../manifest.json", import.meta.url));
-  const hash = await manifestHashOf(new Uint8Array(bytes));
+  const { canonical } = await import("../src/jcs.js");
+  const read = (name) => new Uint8Array(readFileSync(new URL(name, import.meta.url)));
+  const hash = await manifestHashOf(read("../manifest.json"));
   assert.match(hash, /^[0-9a-f]{64}$/);
-  assert.equal(hash, createHash("sha256").update(bytes).digest("hex"));
-  assert.equal(await manifestHashOf(new Uint8Array(0)), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "SHA-256 of nothing");
+  const manifest = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8"));
+  assert.equal(hash, createHash("sha256").update(canonical(manifest)).digest("hex"));
+  // 0.2.24 in its three forms: the uploaded manifest (sha256 14aaac2d…), the store's package (675bf200…, with update_url)
+  // and Chrome's install (8f391012…, with key, in Chrome's own form, rebuilt from the store's package). One name.
+  const uploaded = await manifestHashOf(read("fixtures/manifest-0.2.24-uploaded.json"));
+  assert.equal(uploaded, "7115c37c947222f0ee2a356c3ce381c8da0cb61b99973857eaa8a0dd15a69d40");
+  assert.equal(await manifestHashOf(read("fixtures/manifest-0.2.24-store-package.json")), uploaded);
+  assert.equal(await manifestHashOf(read("fixtures/manifest-0.2.24-installed.json")), uploaded);
+  // Anything else in the manifest still changes the name.
+  const other = JSON.parse(readFileSync(new URL("fixtures/manifest-0.2.24-installed.json", import.meta.url), "utf8"));
+  other.permissions.push("history");
+  assert.notEqual(await manifestHashOf(new TextEncoder().encode(JSON.stringify(other))), uploaded);
+  assert.equal(await manifestHashOf(new Uint8Array(0)), null, "not JSON");
+  assert.equal(await manifestHashOf(new TextEncoder().encode("[1]")), null, "not an object");
 });
 
 test("secretSpans names what a picture must cover: cards that pass Luhn, keys by shape, labelled values, long hex and base64 runs", () => {
@@ -499,3 +512,17 @@ test("the mail rule reaches every language's word and Outlook's new address, and
   assert.equal(asideRefusal(tab("https://news.example./"), at), "off");
   assert.equal(asideRefusal(tab("https://shop.example./"), at), null, "an ordinary host with a trailing dot is still read");
 });
+
+test("page.js's shared suffixes hold sites.js's public suffixes, so 'the page's own site' and a grant's sites agree", () => {
+  const listed = (file, name) => {
+    const src = readFileSync(new URL("../src/" + file, import.meta.url), "utf8");
+    const body = src.slice(src.indexOf(name + " = new Set(["), src.indexOf("]);", src.indexOf(name + " = new Set([")));
+    return new Set([...body.matchAll(/"([a-z0-9.-]+)"/g)].map((m) => m[1]));
+  };
+  const sites = listed("sites.js", "PUBLIC_SUFFIXES");
+  const page = listed("page.js", "SHARED_SUFFIXES");
+  assert.ok(sites.size > 30);
+  for (const suffix of sites) assert.ok(page.has(suffix), suffix);
+  assert.ok(page.has("myshopify.com"), "a shop platform");
+});
+

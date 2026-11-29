@@ -1,0 +1,496 @@
+{
+  "about": "The v1 commerce contract: the objects a search, a product, a cart, a checkout and an order answer, the refusals, and who serves each call. Written by hand, as data, while M1 is built on fake data: the apps draw every commerce screen from these shapes and the fixtures in commerce-v1-fixtures/, read by runtime/test/commerce-contract.test.ts. tafs cloud serves searches, their events, products, estimate carts and thumbnails. KIFF serves checkouts, approvals and orders: these are KIFF's existing purchase cases (contracts/purchase.json), opened from planque's signed checkout, decided by the person's device signature, paid by a single-use card, reconciled and receipted. tafs cloud only relays those calls with the person's session; the money stays behind KIFF's gate. Every word the person reads about a decision, an approval or a refusal comes from the server in `words`; the apps draw, collect input and sign, and decide nothing.",
+  "version": "commerce.v1",
+  "money": {
+    "about": "Money is always an integer in the currency's minor units, beside its ISO 4217 code. Never a float, never a formatted string in a field the apps compute with. A cart never mixes currencies or shops. Currencies with three minor digits are refused in v1 until their reading rule is settled. A currency missing from `minor_unit_digits` is refused, never shown at 2 digits.",
+    "minor_unit_digits_allowed": [
+      0,
+      2
+    ],
+    "minor_unit_digits": {
+      "EUR": 2,
+      "GBP": 2,
+      "USD": 2,
+      "CHF": 2,
+      "SEK": 2,
+      "PLN": 2,
+      "JPY": 0,
+      "KRW": 0,
+      "AED": 2,
+      "ILS": 2
+    }
+  },
+  "calls": [
+    {
+      "call": "POST /v1/searches",
+      "served_by": "tafs_cloud",
+      "does": "Starts a search: words, an optional photo (uploaded once to tafs cloud, deleted after the search), shops or any agreed shop, country, currency and locale.",
+      "caller": "a taf, with the person's permit",
+      "answers": "search"
+    },
+    {
+      "call": "GET /v1/searches/{id}/events",
+      "served_by": "tafs_cloud",
+      "does": "Stream of shop_line, product and late events, resumable from the last event id.",
+      "caller": "the app",
+      "answers": "event[]"
+    },
+    {
+      "call": "GET /v1/products/{id}",
+      "served_by": "tafs_cloud",
+      "does": "One product, with more images and the shop's terms (delivery, returns, seller).",
+      "caller": "the app",
+      "answers": "product"
+    },
+    {
+      "call": "GET /v1/thumbs/{thumb_ref}",
+      "served_by": "tafs_cloud",
+      "does": "The one small thumbnail tafs cloud fetched from the product's own shop or its declared image host, re-encoded and size-capped; the shop never sees the person.",
+      "caller": "the app",
+      "answers": "image"
+    },
+    {
+      "call": "POST /v1/carts",
+      "served_by": "tafs_cloud",
+      "does": "Makes a cart for one shop, lines by product id. Never mixes shops or currencies.",
+      "caller": "a taf or the app",
+      "answers": "cart"
+    },
+    {
+      "call": "POST /v1/carts/{id}/price",
+      "served_by": "tafs_cloud",
+      "does": "Has planque read the shop's checkout and sign what it read (`planque/checkout/v2`). Until that signed read arrives, the total is an estimate.",
+      "caller": "the app",
+      "answers": "cart"
+    },
+    {
+      "call": "POST /v1/checkouts",
+      "served_by": "kiff",
+      "relayed_by": "tafs_cloud",
+      "does": "Opens a KIFF purchase case from planque's signed checkout. Answers the approval the person signs.",
+      "caller": "a taf",
+      "answers": "checkout"
+    },
+    {
+      "call": "POST /v1/checkouts/{id}/approve",
+      "served_by": "kiff",
+      "relayed_by": "tafs_cloud",
+      "does": "The person's device-signed KIFF answer for this case's hold, binding its id, version and digest (purchase.json's `answer`, see `signing`). One use. tafs cloud never vouches for it.",
+      "caller": "the person's device only",
+      "answers": "order | refusal"
+    },
+    {
+      "call": "GET /v1/orders/{id}",
+      "served_by": "kiff",
+      "relayed_by": "tafs_cloud",
+      "does": "The case's state, the money's state, the receipt, who charged, where to return or dispute.",
+      "caller": "the app, the business",
+      "answers": "order"
+    },
+    {
+      "call": "GET /v1/shops",
+      "served_by": "tafs_cloud",
+      "does": "Which shops take part, in which countries, by which source, and whether buying is supported.",
+      "caller": "anyone signed in",
+      "answers": "shop[]"
+    }
+  ],
+  "objects": {
+    "search": {
+      "about": "What POST /v1/searches answers. `ack` is the one line the app shows at once.",
+      "fields": {
+        "id": "string",
+        "words": "string",
+        "photo": "boolean",
+        "photo_note": "string|null",
+        "shops": "string[]",
+        "country": "string",
+        "currency": "string",
+        "locale": "string",
+        "ack": "string",
+        "started_at": "datetime"
+      }
+    },
+    "event": {
+      "about": "One event on the search's stream. `id` is what the app sends back to resume. `kind` names the one object it carries.",
+      "fields": {
+        "id": "string",
+        "kind": "enum:shop_line|product|late|done",
+        "shop_line": "shop_line|null",
+        "product": "product|null",
+        "late": "late|null"
+      }
+    },
+    "product": {
+      "about": "One product as its shop sells it. `rank` is the number the card shows, fixed once shown: never reordered or renumbered; a late find has none. Images are KIFF-served refs only (`thumb_ref`, `image_refs`, fetched through GET /v1/thumbs/{ref}): the apps never load a shop's image address. `url` is the shop's own address, never a tracking redirect; the app asks before opening it and names `shop.domain`. `price_from` marks a price that options change. `prior_30d_minor` is the lowest price in the 30 days before, only when the feed gives it; without it no \"was\" price is shown. `unit_price` only where the feed has one. `seller` is the legal seller, apart from the shop or marketplace; `returns_policy` is the shop's own words. Search events may send `image_refs` empty and `delivery` null; GET /v1/products/{id} fills them.",
+      "fields": {
+        "id": "string",
+        "rank": "integer|null",
+        "title": "string",
+        "thumb_ref": "string",
+        "image_refs": "string[]",
+        "price_minor": "integer",
+        "currency": "string",
+        "price_from": "boolean",
+        "prior_30d_minor": "integer|null",
+        "unit_price": "unit_price|null",
+        "shop": {
+          "name": "string",
+          "domain": "string",
+          "country": "string"
+        },
+        "seller": "seller",
+        "returns_policy": "string",
+        "delivery": "delivery|null",
+        "url": "string",
+        "read_at": "datetime",
+        "source": "enum:feed|signed_browser|your_chrome"
+      }
+    },
+    "shop_line": {
+      "about": "One line per shop searched, live, with an honest end state. `final` is true once the state won't change. `none` is only for a shop that answered with nothing: a shop that timed out or stopped is never `none`. `stopped` with reason `bot_check` is final: never retried, and `next_steps` offers the person's own Chrome.",
+      "fields": {
+        "search_id": "string",
+        "shop_domain": "string",
+        "source": "enum:feed|signed_browser|your_chrome",
+        "state": "enum:searching|found|none|slow|timed_out|stopped",
+        "count": "integer",
+        "ms": "integer",
+        "reason": "enum:bot_check|blocked_agents|shop_error|null",
+        "words": "string",
+        "final": "boolean",
+        "next_steps": "next_step[]"
+      }
+    },
+    "late": {
+      "about": "A find after the reply was written. It comes as its own card below; the cards already shown stay as they are. For `lower_price`, `beats_product_id` is the shown card it beats and `was_minor` that card's price, in the same currency.",
+      "fields": {
+        "search_id": "string",
+        "kind": "enum:lower_price|more_found",
+        "product": "product",
+        "beats_product_id": "string|null",
+        "was_minor": "integer|null",
+        "words": "string"
+      }
+    },
+    "cart": {
+      "about": "A cart for one shop and one currency. `total_minor` is the lines plus delivery minus discounts. While `total_is_estimate` is true, delivery may be null (not yet known), the Approve button stays hidden, and `max_hold_minor` is null. Once planque's signed read of the shop's checkout arrives (`rules.signed_total_root`): `hash` is the KIFF case digest, `total_minor` the checkout total planque read and signed, `max_hold_minor` the case's `price.max` (the most the card can hold), `expires_at` the block's expiry (15 minutes at most). Any change is a new `version`.",
+      "fields": {
+        "id": "string",
+        "version": "integer",
+        "hash": "string|null",
+        "shop_domain": "string",
+        "currency": "string",
+        "lines": [
+          {
+            "product_id": "string",
+            "title": "string",
+            "qty": "integer",
+            "unit_minor": "integer"
+          }
+        ],
+        "delivery_minor": "integer|null",
+        "discounts_minor": "integer",
+        "total_minor": "integer",
+        "total_is_estimate": "boolean",
+        "max_hold_minor": "integer|null",
+        "priced_at": "datetime|null",
+        "expires_at": "datetime|null",
+        "words": "string",
+        "seller": "seller",
+        "returns_policy": "string"
+      }
+    },
+    "checkout": {
+      "about": "A KIFF purchase case as the apps draw it. `id` is the case id (purchase.json's `case_id`), `case_digest` its digest (the priced cart's `hash`), `version` its version, `signed_total_minor` its `price.total`, `max_hold_minor` its `price.max` in `card_currency` (see `rules.max_hold`), `expires_at` the case's valid_for_seconds from its read. `hold` is the hold KIFF opened for the case and `tenant` the account, so the device can build KIFF's answer (`signing`). `approval` is purchase.json's approval: KIFF's words, every line drawn as sent, and `words_sha256`, which the device checks against its own hash of what it drew before signing. `approve_on` lists the device kinds that may sign this approval (a server-side policy can narrow it). A device that can't sign it (a computer paired without a security key, or any device whose kind isn't listed) draws every line as sent but replaces `words.prompt` with its own \"Approve on your phone\" (shared words), and never shows an Approve it can't honour. A computer with a security key approves with the key's PIN and touch. The only yes is the device's signed answer to POST /v1/checkouts/{id}/approve.",
+      "fields": {
+        "id": "string",
+        "case_digest": "string",
+        "version": "integer",
+        "tenant": "string",
+        "hold": {
+          "exception_id": "string",
+          "hold_version": "integer"
+        },
+        "signed_total_minor": "integer",
+        "max_hold_minor": "integer",
+        "currency": "string",
+        "shop_domain": "string",
+        "seller": "seller",
+        "returns_policy": "string",
+        "expires_at": "datetime",
+        "approval": {
+          "words": "object",
+          "words_sha256": "string",
+          "approve_on": [
+            "enum:phone_biometric|security_key"
+          ]
+        },
+        "card_currency": "string",
+        "price_rule_up_to_minor": "integer",
+        "conversion": "conversion|null"
+      },
+      "words": {
+        "about": "`approval.words` are KIFF's approval words for the case, purchase.json's `approval.words`: every key it has, `delivery` included (KIFF signs the delivery address with the case, and an app never approves words drawn without it). This contract adds the keys in `added`, for the seller identity, returns and statement lines the law asks before approval; they are asked of KIFF for purchase.json (docs/needs-from-kiff.md, item 15) so both contracts carry one shape, and a decoder treats them as optional until then.",
+        "from": "purchase.json#approval.words",
+        "added": [
+          "seller",
+          "returns",
+          "bought_for",
+          "card",
+          "statement",
+          "card_total"
+        ]
+      }
+    },
+    "order": {
+      "about": "What KIFF knows of a case, with its states kept apart as purchase.json keeps them: `state` is purchase.json's `states.case`, `payment` its `states.money`, `order_state` its `states.order` (the order as the shop confirmed it), and `reconciliation` its `execution.outcome` (`ordered`, `not_ordered` or `unknown`). An authorization never means ordered. The app draws `words` and `timeline` as sent and derives nothing from the states (it never decides that a case is finished). `bought_for` is the \"sold by <shop>, bought for you by tafs\" line. Shipped and delivered come later, when a shop sends fulfilment.",
+      "fields": {
+        "id": "string",
+        "case_digest": "string",
+        "state": "enum:held|approved|refused|superseded|expired|executing|unknown|done|not_bought",
+        "order_state": "enum:none|confirmed|unknown|not_ordered",
+        "total_minor": "integer",
+        "currency": "string",
+        "charged_by": "string|null",
+        "statement_name": "string|null",
+        "returns_to": "string|null",
+        "disputes_to": "string|null",
+        "receipt_url": "string|null",
+        "timeline": [
+          {
+            "at": "datetime",
+            "words": "string"
+          }
+        ],
+        "words": "string",
+        "refusal": "refusal|null",
+        "payment": "enum:none|authorized|captured|captured_less|split|over_capture|force_capture|reversed|refunded|lapsed|disputed",
+        "reconciliation": "enum:none|ordered|not_ordered|unknown",
+        "seller": "seller|null",
+        "bought_for": "string"
+      }
+    },
+    "refusal": {
+      "about": "A refusal is an answer, not an error. The app acts on `code`, never on `words`; it says whether money moved from `money`; it offers each of `next_steps` as a button with its `label`. While `money` is `unknown`, nothing is bought again. For `over_card_limit`, `card_window` is KIFF's window id and `limit_minor` the limit: the apps word the window with their own `card.window.*` keys; the contract never carries English for it.",
+      "fields": {
+        "code": "refusal_code",
+        "words": "string",
+        "money": "enum:none|settled|unknown",
+        "can_retry": "boolean",
+        "was_minor": "integer|null",
+        "now_minor": "integer|null",
+        "currency": "string|null",
+        "next_steps": "next_step[]",
+        "card_window": "enum:calendar_day|week|month|rolling_24h|rolling_7d|rolling_1h|lifetime|null",
+        "limit_minor": "integer|null"
+      }
+    },
+    "next_step": {
+      "about": "One thing the app offers after a refusal or a stopped shop: `kind` is what the app does, `label` the server's words on the button.",
+      "fields": {
+        "kind": "enum:open_in_your_chrome|approve_new_total|raise_limit_in_kiff|read_checkout_again|find_similar|wait",
+        "label": "string"
+      }
+    },
+    "seller": {
+      "about": "The legal seller, shown before approval and on the receipt, so KIFF never reads as the seller.",
+      "fields": {
+        "legal_name": "string",
+        "address": "string",
+        "contact": "string"
+      }
+    },
+    "unit_price": {
+      "about": "A price per unit of measure, only when the shop's feed gives one (EU price indication rules); never computed by tafs or KIFF. For example per 1 l or per 1 kg.",
+      "fields": {
+        "minor": "integer",
+        "currency": "string",
+        "per": {
+          "qty": "integer",
+          "unit": "enum:kg|g|l|ml|m|m2|item"
+        }
+      }
+    },
+    "delivery": {
+      "about": "The shop's delivery for this product, in its words; `minor` null when the shop hasn't said.",
+      "fields": {
+        "minor": "integer|null",
+        "words": "string"
+      }
+    },
+    "conversion": {
+      "about": "Present only when the shop's currency isn't the card's: the issuer converts with a fee. Amounts are in `card_currency`'s minor units; the rate is an estimate, as KIFF reads it.",
+      "fields": {
+        "card_total_estimate_minor": "integer",
+        "fee_minor": "integer",
+        "margin_minor": "integer",
+        "rate_words": "string"
+      }
+    }
+  },
+  "refusal_codes": [
+    {
+      "code": "shop_bot_check",
+      "means": "The shop asked for a human check.",
+      "money": "none",
+      "can_retry": false,
+      "rule": "Never retried, never got around.",
+      "next_steps": [
+        "open_in_your_chrome"
+      ],
+      "words_en": "<shop> asked to check you're a person, so nothing more was read there."
+    },
+    {
+      "code": "total_changed",
+      "means": "The shop's total differs from the approved one.",
+      "money": "none",
+      "can_retry": true,
+      "rule": "Shows was and now; a new approval for the new case version.",
+      "next_steps": [
+        "approve_new_total",
+        "find_similar"
+      ],
+      "words_en": "<shop>'s total changed from <old> to <new>, so nothing was paid. Approve the new total to go on.",
+      "maps_from": "KIFF's purchase_total_changed"
+    },
+    {
+      "code": "over_card_limit",
+      "means": "The total is above the Card's limit for this window.",
+      "money": "none",
+      "can_retry": false,
+      "rule": "Says the limit; raising it happens in KIFF.",
+      "next_steps": [
+        "raise_limit_in_kiff"
+      ],
+      "words_en": "<total> is over the Card's <limit> <window>, so nothing was paid. You can raise the limit in KIFF."
+    },
+    {
+      "code": "approval_expired",
+      "means": "The signed checkout or the case is too old.",
+      "money": "none",
+      "can_retry": true,
+      "rule": "Read the checkout again.",
+      "next_steps": [
+        "read_checkout_again"
+      ],
+      "words_en": "This approval is too old, so nothing was paid. The checkout is read again before you approve."
+    },
+    {
+      "code": "pay_not_described",
+      "means": "The approval is too old and no fresh read of the checkout is possible.",
+      "money": "none",
+      "can_retry": false,
+      "rule": "Nothing is paid on a stale read.",
+      "next_steps": [
+        "read_checkout_again"
+      ]
+    },
+    {
+      "code": "out_of_stock",
+      "means": "The shop no longer sells it.",
+      "money": "none",
+      "can_retry": false,
+      "rule": "Offer similar items from shops that do.",
+      "next_steps": [
+        "find_similar"
+      ],
+      "words_en": "<shop> no longer has <item>, so nothing was bought."
+    },
+    {
+      "code": "currency_not_card",
+      "means": "The shop charges in another currency than the Card's, which KIFF can't pay yet.",
+      "money": "none",
+      "can_retry": false,
+      "next_steps": [
+        "find_similar"
+      ],
+      "rule": "Refused before approval; no approval is shown.",
+      "words_en": "<shop> charges in <currency>, not in your Card's <card currency>, so nothing was paid."
+    },
+    {
+      "code": "merchant",
+      "means": "The business that would be charged isn't the shop the case names (its site, seller, known network ids or acquirers don't match).",
+      "money": "none",
+      "can_retry": false,
+      "next_steps": [
+        "find_similar"
+      ],
+      "rule": "Declined; the owner is told in words which business didn't match. KIFF learns a merchant only from settled, reconciled orders.",
+      "words_en": "The charge would go to <charged by>, not <shop>, so nothing was paid.",
+      "maps_from": "KIFF's merchant"
+    },
+    {
+      "code": "payment_unknown",
+      "means": "The pay was sent; the outcome isn't known yet.",
+      "money": "unknown",
+      "can_retry": false,
+      "rule": "Never buy again until KIFF's reconciliation settles it.",
+      "next_steps": [
+        "wait"
+      ],
+      "words_en": "The payment was sent, but its outcome isn't known yet. Nothing is bought again until it settles."
+    },
+    {
+      "code": "test_mode",
+      "means": "Test mode: real search, stopped before payment.",
+      "money": "none",
+      "can_retry": false,
+      "rule": "Ends every test-mode purchase; nothing is paid.",
+      "next_steps": []
+    }
+  ],
+  "locale": {
+    "about": "Country, currency and locale are first-class: a search names all three, every product carries its shop's country and its own currency, and every server word (`words`, `label`) is written in the search's locale, right-to-left ones included. The apps format amounts from `*_minor` and the currency's minor digits in the person's locale, and never convert currencies.",
+    "search_fields": [
+      "country",
+      "currency",
+      "locale"
+    ]
+  },
+  "card_windows": {
+    "about": "KIFF's Card window ids. The contract carries the id; each app maps it to its own `card.window.*` key in every language.",
+    "ids": [
+      "calendar_day",
+      "week",
+      "month",
+      "rolling_24h",
+      "rolling_7d",
+      "rolling_1h",
+      "lifetime"
+    ]
+  },
+  "signing": {
+    "about": "What the device signs to approve a checkout is KIFF's purchase answer, exactly as contracts/purchase.json `answer` sets it, because only KIFF's verification makes an approval count: kiff.answer.v1's newline-joined lines (kiff.answer.v1, tenant, exception id, answer, next step, note hash, hold version, signed at), then `purchase:<case_id>:<version>:<digest>`. `approve-once` is signed with the approval key behind the fingerprint (or the security key); `reject` with the device key. The checkout carries every value the answer needs: `tenant`, `hold.exception_id`, `hold.hold_version`, `id` (the case id), `version` and `case_digest`. This contract adds no signed format of its own. Binding the approval's words into the answer (a `words:<sha256>` line) is asked of KIFF (docs/needs-from-kiff.md, item 14); until KIFF verifies it, it isn't signed.",
+    "words_check": "Before signing, the device computes SHA-256 over the RFC 8785 canonical JSON of the `approval.words` it drew and refuses to sign if it differs from `approval.words_sha256`. Signing the server's hash alone would bind nothing the person saw.",
+    "answer_format": "purchase.json#answer"
+  },
+  "rules": {
+    "about": "Rules every side keeps, so the apps and KIFF don't each invent them.",
+    "signed_total_root": "In v1 the only signed total is planque's `planque/checkout/v2` block, which opens KIFF's purchase case. No shop-signed total is accepted until a shop key registry exists. An estimate never opens a checkout.",
+    "untrusted_text": {
+      "fields": [
+        "product.title",
+        "product.seller.legal_name",
+        "product.seller.address",
+        "product.seller.contact",
+        "product.shop.name",
+        "product.returns_policy",
+        "product.delivery.words",
+        "cart.lines[].title",
+        "cart.seller.*",
+        "cart.returns_policy",
+        "checkout.seller.*",
+        "checkout.returns_policy",
+        "order.seller.*"
+      ],
+      "rule": "These come from a shop's page or feed. The apps draw them as plain text only: no markup, no links, no rich text. Every `words` and `label` on a shop line, a refusal, a next step, an approval or an order is the server's own, never a shop's text."
+    },
+    "links": "A product whose `url` host isn't `shop.domain` or under it (by registrable domain) is dropped by tafs cloud, never sent, and an app that gets one anyway doesn't draw it. The app opens `url` only through the chat-link rules: ask first, name the real host.",
+    "order_readers": "GET /v1/orders/{id} answers the person whose account the case is in (and that account's people with a role that sees its purchases). A shop, if ever, sees only its own orders and only what it needs to fulfil them. An order id never authorizes by itself.",
+    "event_stream": "A search's event stream is bound to the session that started the search, and its search and event ids are unguessable. Resuming from a `last_event_id` checks the session again.",
+    "your_chrome": "Results read in the person's own signed-in Chrome (`source: your_chrome`) may carry their personal data (name, address, past orders). They stay inside that person's account, are never shared across accounts or used to rank for others, and are logged by host and count only.",
+    "max_hold": "`max_hold_minor` is in `card_currency`. Same currency: it is `signed_total_minor` plus `price_rule_up_to_minor` (the case's `price.rule.up_to`, 0 with no rule), and never more. Another currency (not served yet, see `other_currency`): it would be the conversion's `card_total_estimate_minor` plus `fee_minor` plus `margin_minor`, all stated. The approval words always show it (\"up to …\").",
+    "other_currency": "Not served in v1. KIFF opens the case and makes the single-use card in the checkout's currency, and its live authorization compares the card's currency with the case's, so a shop in another currency than the card would be declined at authorization. Until KIFF's purchase contract carries `card_currency` and a cap in it, tafs cloud refuses such a checkout before approval with `currency_not_card`, and `conversion` is always null. When KIFF supports it, the checkout carries `conversion` and the approval words name both currencies: the shop's total and an estimate in the card's currency with the fee."
+  }
+}

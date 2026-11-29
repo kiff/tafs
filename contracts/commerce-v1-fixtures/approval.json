@@ -1,0 +1,219 @@
+{
+  "example_data": true,
+  "note": "Example data: every product, shop, price and person here is made up, to draw the screen. Nothing here is real or moves money.",
+  "screen": "Approve",
+  "about": "POST /v1/checkouts answers this: KIFF's words for the case, drawn as sent, then one approval for this payment only: a fingerprint on the phone, a security key's PIN and touch on a computer that has one, and \"Approve on your phone\" on a device that can't sign. In M1 the approve call is never made: nothing moves money.",
+  "checkout": {
+    "id": "pc_ex_01",
+    "case_digest": "3f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3",
+    "version": 1,
+    "tenant": "t_example",
+    "hold": {
+      "exception_id": "exc_ex_01",
+      "hold_version": 1
+    },
+    "signed_total_minor": 37900,
+    "max_hold_minor": 37900,
+    "currency": "EUR",
+    "shop_domain": "tv-shop-a.example",
+    "seller": {
+      "legal_name": "Example GmbH",
+      "address": "1 Example Street, 10115 Berlin, Germany",
+      "contact": "help@tv-shop-a.example"
+    },
+    "returns_policy": "30 days to return it to the seller, free return label.",
+    "expires_at": "2026-11-29T15:45:10Z",
+    "card_currency": "EUR",
+    "price_rule_up_to_minor": 0,
+    "conversion": null,
+    "approval": {
+      "words": {
+        "title": "Pay €379.00 to Example GmbH on tv-shop-a.example",
+        "subtitle": "TVs · Germany",
+        "total": "€379.00",
+        "total_note": "With delivery and VAT, as the checkout shows it",
+        "show_more": "Show more",
+        "show_less": "Show less",
+        "lines": [
+          {
+            "name": "55\" 4K LED TV, model A",
+            "quantity": "× 1",
+            "amount": "€379.00"
+          }
+        ],
+        "charges": [
+          {
+            "name": "Delivery",
+            "amount": "€0.00"
+          }
+        ],
+        "grant": "A card for this purchase: up to €379.00, at this shop, used once.",
+        "returns": "Returns: 30 days to return it to the seller, free return label.",
+        "seller": "Sold by Example GmbH, 1 Example Street, 10115 Berlin, Germany · help@tv-shop-a.example",
+        "bought_for": "Sold by tv-shop-a.example, bought for you by tafs",
+        "card": "Card: Home",
+        "statement": "On your statement: TVSHOPA*EXAMPLE",
+        "delivery": "Example SAS, 12 Example Street, 69003 Lyon, France",
+        "price_rule": "The total can't go up.",
+        "reason": "Your Card asks you each time.",
+        "buys_now": "It buys now. If the shop doesn't take it within 15 minutes, nothing is bought.",
+        "nothing_until": "Nothing is bought until you approve.",
+        "prompt": "Touch to approve this payment"
+      },
+      "words_sha256": "3e57474b5267b6d642e4b9b81fc0d4ab5cbcc3d112acdf8ae3de1d36594218c3",
+      "approve_on": [
+        "phone_biometric",
+        "security_key"
+      ]
+    }
+  },
+  "cart_id": "cart_ex_01",
+  "phone_only": {
+    "id": "pc_ex_01",
+    "case_digest": "3f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3",
+    "version": 1,
+    "tenant": "t_example",
+    "hold": {
+      "exception_id": "exc_ex_01",
+      "hold_version": 1
+    },
+    "signed_total_minor": 37900,
+    "max_hold_minor": 37900,
+    "currency": "EUR",
+    "shop_domain": "tv-shop-a.example",
+    "seller": {
+      "legal_name": "Example GmbH",
+      "address": "1 Example Street, 10115 Berlin, Germany",
+      "contact": "help@tv-shop-a.example"
+    },
+    "returns_policy": "30 days to return it to the seller, free return label.",
+    "expires_at": "2026-11-29T15:45:10Z",
+    "card_currency": "EUR",
+    "price_rule_up_to_minor": 0,
+    "conversion": null,
+    "approval": {
+      "words": {
+        "title": "Pay €379.00 to Example GmbH on tv-shop-a.example",
+        "subtitle": "TVs · Germany",
+        "total": "€379.00",
+        "total_note": "With delivery and VAT, as the checkout shows it",
+        "show_more": "Show more",
+        "show_less": "Show less",
+        "lines": [
+          {
+            "name": "55\" 4K LED TV, model A",
+            "quantity": "× 1",
+            "amount": "€379.00"
+          }
+        ],
+        "charges": [
+          {
+            "name": "Delivery",
+            "amount": "€0.00"
+          }
+        ],
+        "grant": "A card for this purchase: up to €379.00, at this shop, used once.",
+        "returns": "Returns: 30 days to return it to the seller, free return label.",
+        "seller": "Sold by Example GmbH, 1 Example Street, 10115 Berlin, Germany · help@tv-shop-a.example",
+        "bought_for": "Sold by tv-shop-a.example, bought for you by tafs",
+        "card": "Card: Home",
+        "statement": "On your statement: TVSHOPA*EXAMPLE",
+        "delivery": "Example SAS, 12 Example Street, 69003 Lyon, France",
+        "price_rule": "The total can't go up.",
+        "reason": "Your Card asks you each time.",
+        "buys_now": "It buys now. If the shop doesn't take it within 15 minutes, nothing is bought.",
+        "nothing_until": "Nothing is bought until you approve.",
+        "prompt": "Touch to approve this payment"
+      },
+      "words_sha256": "3e57474b5267b6d642e4b9b81fc0d4ab5cbcc3d112acdf8ae3de1d36594218c3",
+      "approve_on": [
+        "phone_biometric"
+      ]
+    }
+  },
+  "other_currency": {
+    "not_served_yet": true,
+    "about": "A shop in another currency than the card: not served in v1 (rules.other_currency). tafs cloud refuses it before approval with currency_not_card (refusals.json). This is the shape once KIFF's purchase contract carries card_currency.",
+    "checkout": {
+      "id": "pc_ex_02",
+      "case_digest": "7a1e2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3",
+      "version": 1,
+      "tenant": "t_example",
+      "hold": {
+        "exception_id": "exc_ex_02",
+        "hold_version": 1
+      },
+      "signed_total_minor": 32900,
+      "max_hold_minor": 40900,
+      "currency": "GBP",
+      "shop_domain": "shop-uk.example",
+      "seller": {
+        "legal_name": "Example Ltd",
+        "address": "5 Example Road, London EC1A 1AA, United Kingdom",
+        "contact": "help@shop-uk.example"
+      },
+      "returns_policy": "30 days to return it to the seller.",
+      "expires_at": "2026-11-29T15:45:10Z",
+      "card_currency": "EUR",
+      "price_rule_up_to_minor": 0,
+      "conversion": {
+        "card_total_estimate_minor": 38940,
+        "fee_minor": 1134,
+        "margin_minor": 826,
+        "rate_words": "£1 is about €1.18 today, as your card issuer reads it"
+      },
+      "approval": {
+        "words": {
+          "title": "Pay £329.00 to Example Ltd on shop-uk.example",
+          "subtitle": "TVs · United Kingdom",
+          "total": "£329.00",
+          "total_note": "With delivery and VAT, as the checkout shows it",
+          "card_total": "About €389.40 on your Card, with a €11.34 conversion fee",
+          "show_more": "Show more",
+          "show_less": "Show less",
+          "lines": [
+            {
+              "name": "55\" 4K LED TV, model A",
+              "quantity": "× 1",
+              "amount": "£329.00"
+            }
+          ],
+          "charges": [
+            {
+              "name": "Delivery",
+              "amount": "£0.00"
+            }
+          ],
+          "grant": "A card for this purchase: up to €409.00, at this shop, used once.",
+          "returns": "Returns: 30 days to return it to the seller.",
+          "seller": "Sold by Example Ltd, 5 Example Road, London EC1A 1AA, United Kingdom · help@shop-uk.example",
+          "bought_for": "Sold by shop-uk.example, bought for you by tafs",
+          "card": "Card: Home",
+          "delivery": "Example SAS, 12 Example Street, 69003 Lyon, France",
+          "price_rule": "The total can't go up.",
+          "reason": "Your Card asks you each time.",
+          "buys_now": "It buys now. If the shop doesn't take it within 15 minutes, nothing is bought.",
+          "nothing_until": "Nothing is bought until you approve.",
+          "prompt": "Touch to approve this payment"
+        },
+        "words_sha256": "6b264945ea4cc83763f1674a44d6a317f1b8a4edd0019bcbb0fbb11183286493",
+        "approve_on": [
+          "phone_biometric",
+          "security_key"
+        ]
+      }
+    }
+  },
+  "cannot_sign": {
+    "words": "Approve on your phone",
+    "about": "A device that can't sign this approval (a computer paired without a security key, or a kind not in approve_on) draws every line as sent, replaces words.prompt with these shared words, and shows no Approve button."
+  },
+  "answer": {
+    "about": "KIFF's purchase answer the device signs to approve (purchase.json `answer`), built from this checkout: its tenant, hold and case. Example data.",
+    "answer": "approve-once",
+    "next_step": "",
+    "note": "",
+    "signed_at": "2026-11-29T15:31:01Z",
+    "message": "kiff.answer.v1\nt_example\nexc_ex_01\napprove-once\n\n\n1\n2026-11-29T15:31:01Z\npurchase:pc_ex_01:1:3f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3"
+  }
+}

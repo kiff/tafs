@@ -230,6 +230,8 @@ describe("jobs", () => {
       // A hold pauses the run where it is: what the Card allows goes first, and
       // the report names each item and what became of it (kiff/agents#78).
       expect(prompt).toContain("leave any write that may need the owner's approval");
+      // 29 Nov: a taf opened five pages at once in the owner's Chrome, read the four busy answers as failures, and gave up.
+      expect(prompt.replace(/\s+/g, " ")).toContain("A browser opens one page at a time: never several pages in one turn. When a browser tool answers that its browser is busy with another call, nothing was sent and nothing failed: wait the seconds it gives, then make the same call once more.");
       // A click the Card allowed was narrated as "a click, which needs approval" while nothing was held (the 0.2.2 try).
       expect(prompt.replace(/\s+/g, " ")).toContain("Before KIFF answers, never say a call needs or waits for the owner's approval, in the chat or as you work: a write your Card allows simply runs. A call waits for approval only once KIFF holds it.");
       // What couldn't be read is said, never filled from memory; a page no read links to goes through the site's search
