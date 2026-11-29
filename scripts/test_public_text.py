@@ -25,11 +25,19 @@ class PublicText(unittest.TestCase):
         for line in ["Ready to send", "a circuit BOARD", "the board: three columns", "READY_STATE = 2"]:
             self.assertIsNone(public_text.named(line), line)
 
+    def test_a_coding_sessions_link_is_found(self):
+        link = "https://claude.ai/code/" + "session_0123abc"
+        for line in [link, f"Written in {link} today", f"<{link}>"]:
+            self.assertIsNotNone(public_text.named(line), line)
+        for line in ["https://claude.com/claude-code", "https://claude.ai/code", "a session_id field"]:
+            self.assertIsNone(public_text.named(line), line)
+
     def test_a_pull_requests_text_is_checked_and_its_footer_passes(self):
-        """--text, as the pull request job runs it: a planted line in a body fails, and the standard footer passes."""
+        """--text, as the pull request job runs it: a planted line in a body fails, the standard footer passes, and the
+        footer with a coding session's link under it fails on that line."""
         script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "public_text.py")
         lane = "-".join(["qa", "kiff"])
-        footer = "\U0001f916 Generated with [Claude Code](https://claude.com/claude-code)\n\nhttps://claude.ai/code/session_0123abc"
+        footer = "\U0001f916 Generated with [Claude Code](https://claude.com/claude-code)"
         run = lambda body: subprocess.run([sys.executable, script, "--text"], input=body, capture_output=True, text=True)
         for planted in [f"Thanks {lane} for the read", "Decided on " + "kiff/" + "work#35", "READY → merge"]:
             failed = run(f"## Change\n\nThe rule itself.\n{planted}\n\n{footer}\n")
@@ -37,6 +45,9 @@ class PublicText(unittest.TestCase):
             self.assertIn("line 4:", failed.stdout, planted)
         passed = run(f"## Change\n\nA failed turn says why.\n\n{footer}\n")
         self.assertEqual((passed.returncode, passed.stdout.strip()), (0, "clean"))
+        linked = run(f"## Change\n\nA failed turn says why.\n\n{footer}\n\nhttps://claude.ai/code/" + "session_0123abc\n")
+        self.assertEqual(linked.returncode, 1)
+        self.assertIn("line 7:", linked.stdout)
 
     def test_ordinary_words_are_left(self):
         for line in ["2:05 PM", "AM/PM", "var lane: UInt64 = 0", "the owner's rule: approve on your phone",
