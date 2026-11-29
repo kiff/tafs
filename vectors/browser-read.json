@@ -352,6 +352,28 @@
       "final_url": "https://other.example/deals",
       "runs": false,
       "reason": "off_site"
+    },
+    {
+      "about": "a sort select whose handler posts data: the POST is blocked and the act refused",
+      "html": "<label for=\"t\">Sort</label><select id=\"t\" name=\"sort\" onchange=\"fetch('/track',{method:'POST',body:'x'})\"><option>Relevance</option><option>Price</option></select>",
+      "target": "#t",
+      "choose": "Price",
+      "runs": false,
+      "reason": "sent_data"
+    },
+    {
+      "about": "a show-more button whose handler navigates off the grant's sites",
+      "html": "<button id=\"t\" type=\"button\" onclick=\"location.href='https://other.example/more'\">Show more</button>",
+      "target": "#t",
+      "runs": false,
+      "reason": "off_site"
+    },
+    {
+      "about": "a menuitem outside a sort or filter menu",
+      "html": "<button aria-haspopup=\"menu\" aria-controls=\"m\">Account</button><ul id=\"m\" role=\"menu\"><li id=\"t\" role=\"menuitem\">Settings</li></ul>",
+      "target": "#t",
+      "runs": false,
+      "reason": "not_a_view"
     }
   ],
   "stale": {
@@ -409,6 +431,40 @@
     ],
     "never": [
       "my private words"
+    ]
+  },
+  "sort_filter_words": {
+    "en": [
+      "sort",
+      "sort by",
+      "filter",
+      "filters",
+      "price",
+      "order by"
+    ],
+    "de": [
+      "sortieren",
+      "sortierung",
+      "filter",
+      "preis"
+    ],
+    "fr": [
+      "trier",
+      "tri",
+      "filtrer",
+      "filtres",
+      "prix"
+    ],
+    "es": [
+      "ordenar",
+      "filtrar",
+      "filtros",
+      "precio"
+    ],
+    "ja": [
+      "並び替え",
+      "絞り込み",
+      "価格"
     ]
   }
 }
