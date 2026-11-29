@@ -111,7 +111,12 @@
     <string name="approval_request_kept">" 請求仍保留。"</string>
     <string name="approval_security_key_add">新增金鑰</string>
     <string name="approval_security_key_add_enter_pin">請輸入安全金鑰的 PIN 以新增。tafs 每次都會詢問，且不會儲存。</string>
+    <string name="approval_security_key_add_later">您可以稍後再新增金鑰：從手機的「帳號 › 裝置」重新配對這部電腦。</string>
+    <string name="approval_security_key_add_not_password">這是金鑰本身的 PIN，不是 tafs 密碼。</string>
+    <string name="approval_security_key_add_plug_in">插入金鑰即可新增。</string>
+    <string name="approval_security_key_add_skip">沒有金鑰嗎？請改在手機上核准：這部電腦需要您同意時，手機會要求您的指紋或臉部。</string>
     <string name="approval_security_key_add_title">將您的安全金鑰新增至這部電腦</string>
+    <string name="approval_security_key_add_what">安全金鑰是一種小型 USB 金鑰（例如 YubiKey），可在這部電腦上核准。是否使用由您決定。</string>
     <string name="approval_security_key_before">這需要您的安全金鑰：%1$s。請插入金鑰、觸碰它，並輸入 PIN。</string>
     <string name="approval_security_key_enter_pin">請輸入安全金鑰的 PIN。tafs 每次都會詢問，且不會儲存。</string>
     <string name="approval_security_key_failed">安全金鑰無法簽署，因此未核准任何項目。請求仍保留：準備好時再次核准。</string>
@@ -138,6 +143,7 @@
         <item quantity="other">金鑰鎖定前還剩 %1$s 次機會。</item>
     </plurals>
     <string name="approval_security_key_unplugged">安全金鑰已被拔出，因此未核准任何項目。請求仍保留：準備好時再次核准。</string>
+    <string name="approval_security_key_use_phone">使用我的手機</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="other">PIN 錯誤。金鑰鎖定前還剩 %1$s 次機會。</item>
     </plurals>

@@ -52,7 +52,12 @@
   "approval.request_kept": " Sorğu saxlanılıb.",
   "approval.security_key.add": "Açar əlavə et",
   "approval.security_key.add_enter_pin": "Əlavə etmək üçün təhlükəsizlik açarınızın PIN-ini daxil edin. tafs bunu hər dəfə istəyir və heç vaxt saxlamır.",
+  "approval.security_key.add_later": "Açarı sonra əlavə edə bilərsiniz: bu kompüteri telefonunuzdan, Hesab › Cihazlar bölməsində yenidən cütləşdirin.",
+  "approval.security_key.add_not_password": "Bu, açarın öz PIN-idir, tafs parolu deyil.",
+  "approval.security_key.add_plug_in": "Əlavə etmək üçün açarınızı taxın.",
+  "approval.security_key.add_skip": "Açarınız yoxdur? Əvəzində telefonunuzda təsdiq edin: bu kompüterə razılığınız lazım olanda telefonunuz barmaq izinizi və ya üzünüzü istəyir.",
   "approval.security_key.add_title": "Təhlükəsizlik açarınızı bu kompüterə əlavə edin",
+  "approval.security_key.add_what": "Təhlükəsizlik açarı bu kompüterdə təsdiq etdiyiniz, YubiKey kimi kiçik USB açardır. İstəyə bağlıdır.",
   "approval.security_key.before": "Bunun üçün təhlükəsizlik açarınız lazımdır: {act}. Onu qoşun, toxunun və PIN-ini daxil edin.",
   "approval.security_key.enter_pin": "Təhlükəsizlik açarınızın PIN-ini daxil edin. tafs bunu hər dəfə istəyir və heç vaxt saxlamır.",
   "approval.security_key.failed": "Təhlükəsizlik açarı imzalaya bilmədi, ona görə heç nə təsdiqlənmədi. Sorğu saxlanılıb: hazır olanda yenidən təsdiq edin.",
@@ -80,6 +85,7 @@
     "other": "Açar kilidlənməzdən əvvəl {count} cəhd qalıb."
   },
   "approval.security_key.unplugged": "Təhlükəsizlik açarı çıxarıldı, ona görə heç nə təsdiqlənmədi. Sorğu saxlanılıb: hazır olanda yenidən təsdiq edin.",
+  "approval.security_key.use_phone": "Telefonumdan istifadə et",
   "approval.security_key.wrong_pin": {
     "one": "Yanlış PIN. Açar kilidlənməzdən əvvəl {count} cəhd qalıb.",
     "other": "Yanlış PIN. Açar kilidlənməzdən əvvəl {count} cəhd qalıb."

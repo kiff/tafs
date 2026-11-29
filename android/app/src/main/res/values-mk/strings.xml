@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" Барањето се чува."</string>
     <string name="approval_security_key_add">Додај клуч</string>
     <string name="approval_security_key_add_enter_pin">Внеси го PIN на твојот безбедносен клуч за да го додадеш. tafs го бара секој пат и никогаш не го чува.</string>
+    <string name="approval_security_key_add_later">Клуч можеш да додадеш подоцна: повторно спари го овој компјутер од телефонот, во Сметка › Уреди.</string>
+    <string name="approval_security_key_add_not_password">Ова е PIN-от на самиот клуч, не лозинка за tafs.</string>
+    <string name="approval_security_key_add_plug_in">Приклучи го клучот за да го додадеш.</string>
+    <string name="approval_security_key_add_skip">Немаш клуч? Одобри на телефонот: кога на овој компјутер му треба твоја согласност, телефонот бара отпечаток од прст или лице.</string>
     <string name="approval_security_key_add_title">Додај го твојот безбедносен клуч на овој компјутер</string>
+    <string name="approval_security_key_add_what">Безбедносниот клуч е мал USB-клуч, на пример YubiKey, со кој одобруваш на овој компјутер. Не е задолжителен.</string>
     <string name="approval_security_key_before">За ова ти треба безбедносниот клуч: %1$s. Приклучи го, допри го и внеси го неговиот PIN.</string>
     <string name="approval_security_key_enter_pin">Внеси го PIN на твојот безбедносен клуч. tafs го бара секој пат и никогаш не го чува.</string>
     <string name="approval_security_key_failed">Безбедносниот клуч не можеше да потпише, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе си подготвен.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Останаа %1$s обиди пред клучот да се заклучи.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Безбедносниот клуч беше извлечен, па ништо не е одобрено. Барањето се чува: одобри повторно кога ќе си подготвен.</string>
+    <string name="approval_security_key_use_phone">Користи го мојот телефон</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Погрешен PIN. Остана %1$s обид пред клучот да се заклучи.</item>
         <item quantity="other">Погрешен PIN. Останаа %1$s обиди пред клучот да се заклучи.</item>

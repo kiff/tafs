@@ -114,7 +114,12 @@
     <string name="approval_request_kept">" Zahteva ostane."</string>
     <string name="approval_security_key_add">Dodaj ključ</string>
     <string name="approval_security_key_add_enter_pin">Za dodajanje vnesite PIN varnostnega ključa. tafs ga zahteva vsakič in ga nikoli ne shrani.</string>
+    <string name="approval_security_key_add_later">Ključ lahko dodate pozneje: ta računalnik znova seznanite s telefona, v Račun › Naprave.</string>
+    <string name="approval_security_key_add_not_password">To je PIN samega ključa, ne geslo za tafs.</string>
+    <string name="approval_security_key_add_plug_in">Ključ dodate tako, da ga priključite.</string>
+    <string name="approval_security_key_add_skip">Nimate ključa? Odobrite v telefonu: ko ta računalnik potrebuje vašo odobritev, telefon zahteva prstni odtis ali obraz.</string>
     <string name="approval_security_key_add_title">Dodajte svoj varnostni ključ temu računalniku</string>
+    <string name="approval_security_key_add_what">Varnostni ključ je majhen ključ USB, na primer YubiKey, s katerim odobravate v tem računalniku. Ni obvezen.</string>
     <string name="approval_security_key_before">Za to je potreben vaš varnostni ključ: %1$s. Priključite ga, se ga dotaknite in vnesite njegov PIN.</string>
     <string name="approval_security_key_enter_pin">Vnesite PIN varnostnega ključa. tafs ga zahteva vsakič in ga nikoli ne shrani.</string>
     <string name="approval_security_key_failed">Varnostni ključ ni mogel podpisati, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova, ko boste pripravljeni.</string>
@@ -144,6 +149,7 @@
         <item quantity="other">Še %1$s poskusov, preden se ključ zaklene.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Varnostni ključ je bil izključen, zato ni bilo nič odobreno. Zahteva ostane: odobrite znova, ko boste pripravljeni.</string>
+    <string name="approval_security_key_use_phone">Uporabi moj telefon</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Napačen PIN. Še %1$s poskus, preden se ključ zaklene.</item>
         <item quantity="two">Napačen PIN. Še %1$s poskusa, preden se ključ zaklene.</item>

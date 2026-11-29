@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" درخواست رکھی ہے۔"</string>
     <string name="approval_security_key_add">کلید شامل کریں</string>
     <string name="approval_security_key_add_enter_pin">اسے شامل کرنے کے لیے اپنی سیکیورٹی کلید کا PIN درج کریں۔ tafs ہر بار اسے مانگتا ہے اور کبھی محفوظ نہیں کرتا۔</string>
+    <string name="approval_security_key_add_later">کلید آپ بعد میں شامل کر سکتے ہیں: اپنے فون سے اکاؤنٹ › آلات میں جا کر اس کمپیوٹر کی دوبارہ جوڑی بنائیں۔</string>
+    <string name="approval_security_key_add_not_password">یہ کلید کا اپنا PIN ہے، tafs کا پاس ورڈ نہیں۔</string>
+    <string name="approval_security_key_add_plug_in">شامل کرنے کے لیے اپنی کلید لگائیں۔</string>
+    <string name="approval_security_key_add_skip">کلید نہیں ہے؟ اس کی بجائے اپنے فون پر منظور کریں: جب اس کمپیوٹر کو آپ کی منظوری چاہیے، آپ کا فون آپ کا فنگر پرنٹ یا چہرہ مانگتا ہے۔</string>
     <string name="approval_security_key_add_title">اپنی سیکیورٹی کلید اس کمپیوٹر میں شامل کریں</string>
+    <string name="approval_security_key_add_what">سیکیورٹی کلید ایک چھوٹی USB کلید ہے، جیسے YubiKey، جس سے آپ اس کمپیوٹر پر منظوری دیتے ہیں۔ یہ اختیاری ہے۔</string>
     <string name="approval_security_key_before">اس کے لیے آپ کی سیکیورٹی کلید چاہیے: %1$s۔ اسے لگائیں، پھر اسے چھوئیں اور اس کا PIN درج کریں۔</string>
     <string name="approval_security_key_enter_pin">اپنی سیکیورٹی کلید کا PIN درج کریں۔ tafs ہر بار اسے مانگتا ہے اور کبھی محفوظ نہیں کرتا۔</string>
     <string name="approval_security_key_failed">سیکیورٹی کلید دستخط نہیں کر سکی، اس لیے کچھ منظور نہیں ہوا۔ درخواست رکھی ہے: تیار ہونے پر دوبارہ منظور کریں۔</string>
@@ -140,6 +145,7 @@
         <item quantity="other">کلید لاک ہونے سے پہلے %1$s کوشش باقی ہے۔</item>
     </plurals>
     <string name="approval_security_key_unplugged">سیکیورٹی کلید نکال دی گئی، اس لیے کچھ منظور نہیں ہوا۔ درخواست رکھی ہے: تیار ہونے پر دوبارہ منظور کریں۔</string>
+    <string name="approval_security_key_use_phone">میرا فون استعمال کریں</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">غلط PIN۔ کلید لاک ہونے سے پہلے %1$s کوشش باقی ہے۔</item>
         <item quantity="other">غلط PIN۔ کلید لاک ہونے سے پہلے %1$s کوشش باقی ہے۔</item>

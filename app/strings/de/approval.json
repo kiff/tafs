@@ -52,7 +52,12 @@
   "approval.request_kept": " Die Anfrage bleibt erhalten.",
   "approval.security_key.add": "Schlüssel hinzufügen",
   "approval.security_key.add_enter_pin": "Gib die PIN deines Sicherheitsschlüssels ein, um ihn hinzuzufügen. tafs fragt jedes Mal danach und speichert sie nie.",
+  "approval.security_key.add_later": "Du kannst später einen Schlüssel hinzufügen: Kopple diesen Computer erneut von deinem Handy aus, unter Konto › Geräte.",
+  "approval.security_key.add_not_password": "Das ist die eigene PIN deines Schlüssels, kein tafs-Passwort.",
+  "approval.security_key.add_plug_in": "Steck deinen Schlüssel ein, um ihn hinzuzufügen.",
+  "approval.security_key.add_skip": "Kein Schlüssel? Genehmige stattdessen auf deinem Handy: Wenn dieser Computer dein OK braucht, fragt dein Handy nach deinem Fingerabdruck oder Gesicht.",
   "approval.security_key.add_title": "Deinen Sicherheitsschlüssel zu diesem Computer hinzufügen",
+  "approval.security_key.add_what": "Ein Sicherheitsschlüssel ist ein kleiner USB-Schlüssel, etwa ein YubiKey, mit dem du auf diesem Computer genehmigst. Er ist optional.",
   "approval.security_key.before": "Dafür brauchst du deinen Sicherheitsschlüssel: {act}. Steck ihn ein, berühre ihn und gib seine PIN ein.",
   "approval.security_key.enter_pin": "Gib die PIN deines Sicherheitsschlüssels ein. tafs fragt jedes Mal danach und speichert sie nie.",
   "approval.security_key.failed": "Der Sicherheitsschlüssel konnte nicht signieren, also wurde nichts genehmigt. Die Anfrage bleibt erhalten: Genehmige erneut, wenn du so weit bist.",
@@ -80,6 +85,7 @@
     "other": "Noch {count} Versuche, bevor der Schlüssel gesperrt wird."
   },
   "approval.security_key.unplugged": "Der Sicherheitsschlüssel wurde abgezogen, also wurde nichts genehmigt. Die Anfrage bleibt erhalten: Genehmige erneut, wenn du so weit bist.",
+  "approval.security_key.use_phone": "Mein Handy verwenden",
   "approval.security_key.wrong_pin": {
     "one": "Falsche PIN. Noch {count} Versuch, bevor der Schlüssel gesperrt wird.",
     "other": "Falsche PIN. Noch {count} Versuche, bevor der Schlüssel gesperrt wird."

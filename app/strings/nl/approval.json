@@ -52,7 +52,12 @@
   "approval.request_kept": " Het verzoek blijft bewaard.",
   "approval.security_key.add": "Sleutel toevoegen",
   "approval.security_key.add_enter_pin": "Voer de pincode van je beveiligingssleutel in om hem toe te voegen. tafs vraagt er elke keer om en bewaart hem nooit.",
+  "approval.security_key.add_later": "Je kunt later een sleutel toevoegen: koppel deze computer opnieuw vanaf je telefoon, via Account › Apparaten.",
+  "approval.security_key.add_not_password": "Dit is de eigen pincode van je sleutel, geen tafs-wachtwoord.",
+  "approval.security_key.add_plug_in": "Steek je sleutel erin om hem toe te voegen.",
+  "approval.security_key.add_skip": "Geen sleutel? Keur dan goed op je telefoon: als deze computer je akkoord nodig heeft, vraagt je telefoon om je vingerafdruk of gezicht.",
   "approval.security_key.add_title": "Je beveiligingssleutel aan deze computer toevoegen",
+  "approval.security_key.add_what": "Een beveiligingssleutel is een kleine usb-sleutel, zoals een YubiKey, waarmee je op deze computer goedkeurt. Hij is optioneel.",
   "approval.security_key.before": "Hiervoor heb je je beveiligingssleutel nodig: {act}. Steek hem erin, raak hem aan en voer de pincode in.",
   "approval.security_key.enter_pin": "Voer de pincode van je beveiligingssleutel in. tafs vraagt er elke keer om en bewaart hem nooit.",
   "approval.security_key.failed": "De beveiligingssleutel kon niet ondertekenen, dus er is niets goedgekeurd. Het verzoek blijft bewaard: keur het goed wanneer je klaar bent.",
@@ -80,6 +85,7 @@
     "other": "Nog {count} pogingen voordat de sleutel vergrendelt."
   },
   "approval.security_key.unplugged": "De beveiligingssleutel is eruit gehaald, dus er is niets goedgekeurd. Het verzoek blijft bewaard: keur het goed wanneer je klaar bent.",
+  "approval.security_key.use_phone": "Mijn telefoon gebruiken",
   "approval.security_key.wrong_pin": {
     "one": "Verkeerde pincode. Nog {count} poging voordat de sleutel vergrendelt.",
     "other": "Verkeerde pincode. Nog {count} pogingen voordat de sleutel vergrendelt."

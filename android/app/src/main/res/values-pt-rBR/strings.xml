@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" O pedido fica guardado."</string>
     <string name="approval_security_key_add">Adicionar chave</string>
     <string name="approval_security_key_add_enter_pin">Digite o PIN da sua chave de segurança para adicioná-la. O tafs pede o PIN sempre e nunca o guarda.</string>
+    <string name="approval_security_key_add_later">Você pode adicionar uma chave depois: pareie este computador de novo pelo celular, em Conta › Dispositivos.</string>
+    <string name="approval_security_key_add_not_password">Este é o PIN da própria chave, não uma senha do tafs.</string>
+    <string name="approval_security_key_add_plug_in">Conecte sua chave para adicioná-la.</string>
+    <string name="approval_security_key_add_skip">Sem chave? Aprove no celular: quando este computador precisar do seu ok, o celular pede sua impressão digital ou seu rosto.</string>
     <string name="approval_security_key_add_title">Adicionar a sua chave de segurança a este computador</string>
+    <string name="approval_security_key_add_what">Uma chave de segurança é uma pequena chave USB, como uma YubiKey, que aprova neste computador. É opcional.</string>
     <string name="approval_security_key_before">Isto precisa da sua chave de segurança: %1$s. Ligue-a, toque nela e introduza o respetivo PIN.</string>
     <string name="approval_security_key_enter_pin">Digite o PIN da sua chave de segurança. O tafs pede o PIN sempre e nunca o guarda.</string>
     <string name="approval_security_key_failed">A chave de segurança não conseguiu assinar, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Restam %1$s tentativas antes de a chave bloquear.</item>
     </plurals>
     <string name="approval_security_key_unplugged">A chave de segurança foi desconectada, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto.</string>
+    <string name="approval_security_key_use_phone">Usar meu celular</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">PIN errado. Resta %1$s tentativa antes de a chave bloquear.</item>
         <item quantity="other">PIN errado. Restam %1$s tentativas antes de a chave bloquear.</item>

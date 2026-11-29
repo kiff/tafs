@@ -111,7 +111,12 @@
     <string name="approval_request_kept">" Permintaan tetap disimpan."</string>
     <string name="approval_security_key_add">Tambahkan kunci</string>
     <string name="approval_security_key_add_enter_pin">Masukkan PIN kunci keamanan Anda untuk menambahkannya. tafs memintanya setiap kali dan tidak pernah menyimpannya.</string>
+    <string name="approval_security_key_add_later">Anda dapat menambahkan kunci nanti: pasangkan lagi komputer ini dari ponsel Anda, di Akun › Perangkat.</string>
+    <string name="approval_security_key_add_not_password">Ini PIN milik kunci itu sendiri, bukan kata sandi tafs.</string>
+    <string name="approval_security_key_add_plug_in">Colokkan kunci Anda untuk menambahkannya.</string>
+    <string name="approval_security_key_add_skip">Tidak punya kunci? Setujui di ponsel Anda saja: saat komputer ini memerlukan persetujuan Anda, ponsel Anda meminta sidik jari atau wajah Anda.</string>
     <string name="approval_security_key_add_title">Tambahkan kunci keamanan Anda ke komputer ini</string>
+    <string name="approval_security_key_add_what">Kunci keamanan adalah kunci USB kecil, seperti YubiKey, untuk menyetujui di komputer ini. Kunci ini opsional.</string>
     <string name="approval_security_key_before">Ini memerlukan kunci keamanan Anda: %1$s. Colokkan, sentuh, lalu masukkan PIN-nya.</string>
     <string name="approval_security_key_enter_pin">Masukkan PIN kunci keamanan Anda. tafs memintanya setiap kali dan tidak pernah menyimpannya.</string>
     <string name="approval_security_key_failed">Kunci keamanan tidak dapat menandatangani, jadi tidak ada yang disetujui. Permintaan tetap disimpan: setujui lagi saat Anda siap.</string>
@@ -138,6 +143,7 @@
         <item quantity="other">Sisa %1$s percobaan sebelum kunci terkunci.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Kunci keamanan dicabut, jadi tidak ada yang disetujui. Permintaan tetap disimpan: setujui lagi saat Anda siap.</string>
+    <string name="approval_security_key_use_phone">Gunakan ponsel saya</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="other">PIN salah. Sisa %1$s percobaan sebelum kunci terkunci.</item>
     </plurals>

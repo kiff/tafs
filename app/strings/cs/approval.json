@@ -52,7 +52,12 @@
   "approval.request_kept": " Žádost zůstává.",
   "approval.security_key.add": "Přidat klíč",
   "approval.security_key.add_enter_pin": "Pro přidání zadejte PIN bezpečnostního klíče. tafs se na něj zeptá pokaždé a nikdy ho neukládá.",
+  "approval.security_key.add_later": "Klíč můžete přidat později: znovu spárujte tento počítač z telefonu, v Účet › Zařízení.",
+  "approval.security_key.add_not_password": "Je to vlastní PIN klíče, ne heslo k tafs.",
+  "approval.security_key.add_plug_in": "Klíč přidáte, když ho připojíte.",
+  "approval.security_key.add_skip": "Nemáte klíč? Schvalujte v telefonu: když tento počítač potřebuje váš souhlas, telefon si řekne o otisk prstu nebo obličej.",
   "approval.security_key.add_title": "Přidejte svůj bezpečnostní klíč k tomuto počítači",
+  "approval.security_key.add_what": "Bezpečnostní klíč je malý USB klíč, třeba YubiKey, kterým na tomto počítači schvalujete. Je volitelný.",
   "approval.security_key.before": "K tomu je potřeba váš bezpečnostní klíč: {act}. Připojte ho, dotkněte se ho a zadejte jeho PIN.",
   "approval.security_key.enter_pin": "Zadejte PIN bezpečnostního klíče. tafs se na něj zeptá pokaždé a nikdy ho neukládá.",
   "approval.security_key.failed": "Bezpečnostní klíč nemohl podepsat, takže se nic neschválilo. Žádost zůstává: schvalte znovu, až budete připraveni.",
@@ -81,6 +86,7 @@
     "other": "Do zamčení klíče zbývá {count} pokusů."
   },
   "approval.security_key.unplugged": "Bezpečnostní klíč byl odpojen, takže se nic neschválilo. Žádost zůstává: schvalte znovu, až budete připraveni.",
+  "approval.security_key.use_phone": "Použít můj telefon",
   "approval.security_key.wrong_pin": {
     "one": "Špatný PIN. Do zamčení klíče zbývá {count} pokus.",
     "few": "Špatný PIN. Do zamčení klíče zbývají {count} pokusy.",

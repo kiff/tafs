@@ -113,7 +113,12 @@
     <string name="approval_request_kept">" Žiadosť zostáva."</string>
     <string name="approval_security_key_add">Pridať kľúč</string>
     <string name="approval_security_key_add_enter_pin">Na pridanie zadajte PIN bezpečnostného kľúča. tafs sa naň opýta zakaždým a nikdy ho neukladá.</string>
+    <string name="approval_security_key_add_later">Kľúč môžete pridať neskôr: znova spárujte tento počítač z telefónu, v Účet › Zariadenia.</string>
+    <string name="approval_security_key_add_not_password">Je to vlastný PIN kľúča, nie heslo do tafs.</string>
+    <string name="approval_security_key_add_plug_in">Kľúč pridáte, keď ho pripojíte.</string>
+    <string name="approval_security_key_add_skip">Nemáte kľúč? Schvaľujte v telefóne: keď tento počítač potrebuje váš súhlas, telefón si vypýta odtlačok prsta alebo tvár.</string>
     <string name="approval_security_key_add_title">Pridajte svoj bezpečnostný kľúč k tomuto počítaču</string>
+    <string name="approval_security_key_add_what">Bezpečnostný kľúč je malý USB kľúč, napríklad YubiKey, ktorým na tomto počítači schvaľujete. Je voliteľný.</string>
     <string name="approval_security_key_before">Na to je potrebný váš bezpečnostný kľúč: %1$s. Pripojte ho, dotknite sa ho a zadajte jeho PIN.</string>
     <string name="approval_security_key_enter_pin">Zadajte PIN bezpečnostného kľúča. tafs sa naň opýta zakaždým a nikdy ho neukladá.</string>
     <string name="approval_security_key_failed">Bezpečnostný kľúč nemohol podpísať, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, keď budete pripravení.</string>
@@ -142,6 +147,7 @@
         <item quantity="other">Do zamknutia kľúča zostáva %1$s pokusov.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Bezpečnostný kľúč bol odpojený, takže sa nič neschválilo. Žiadosť zostáva: schváľte znova, keď budete pripravení.</string>
+    <string name="approval_security_key_use_phone">Použiť môj telefón</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Nesprávny PIN. Do zamknutia kľúča zostáva %1$s pokus.</item>
         <item quantity="few">Nesprávny PIN. Do zamknutia kľúča zostávajú %1$s pokusy.</item>
