@@ -40,6 +40,9 @@ final class ChatLinksTests: XCTestCase {
             let escaped = scalar.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? scalar
             for host in ["sh\(escaped)op.example", "sh\(scalar)op.example"] {
                 guard let u = URL(string: "https://\(host)/a") else { continue }
+                // Where Foundation already dropped it on parsing, the address is the site it reads as: nothing to refuse.
+                let kept = (u.host?.removingPercentEncoding ?? u.host ?? "").unicodeScalars.contains { String($0) == scalar }
+                guard kept else { continue }
                 XCTAssertTrue(ChatLinks.hidesCodePoints(u), host)
                 XCTAssertEqual(ChatLinks.refusal(u), .notSecure, host)
                 XCTAssertEqual(PageLinks.ask(u, pageTurn: false, live: false, taf: true), .blocked, host)
