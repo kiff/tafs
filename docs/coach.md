@@ -719,11 +719,10 @@ Its Card names the tools by the names its grant's answer gave them (`browse_open
 which KIFF requires, and its instructions open one page at a time, never several at once,
 in either browser; planque spaces the opens (`a-browser-taf@15`). From `a-browser-taf@16` the
 skill says only that, since a site's crawl-delay is kept from planque's Web Bot Auth batch on:
-a skill states only what's live. A job that reports pages gives each link a readable name, as
-a Markdown link (`a-browser-taf@16`). A job that wants items from a list (the cheapest, the
-newest) uses the shop's own sort and filters, from its search address or the sort links its read
-gives, rather than reading a whole list page through: what's sorted first lands in the first part
-(`a-browser-taf@17`).
+a skill states only what's live. A job that wants items from a list (the cheapest, the newest)
+uses the shop's own sort and filters, from its search address or the sort links its read gives,
+rather than reading a whole list page through: what's sorted first lands in the first part
+(`a-browser-taf@16`).
 
 ## Coach's own tools
 

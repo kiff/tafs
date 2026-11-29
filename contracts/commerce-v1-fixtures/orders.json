@@ -1,0 +1,427 @@
+{
+  "example_data": true,
+  "note": "Example data: every product, shop, price and person here is made up, to draw the screen. Nothing here is real or moves money.",
+  "screen": "Order and receipt",
+  "about": "GET /v1/orders/{id} in each case state KIFF has, with its money and order states; a done order carries who charged, the statement name, where to return and where to dispute. The app draws words and timeline as sent.",
+  "orders": [
+    {
+      "id": "ord_ex_held",
+      "case_digest": "3f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3",
+      "state": "held",
+      "payment": "none",
+      "order_state": "none",
+      "reconciliation": "none",
+      "total_minor": 37900,
+      "currency": "EUR",
+      "seller": {
+        "legal_name": "Example GmbH",
+        "address": "1 Example Street, 10115 Berlin, Germany",
+        "contact": "help@tv-shop-a.example"
+      },
+      "bought_for": "Sold by tv-shop-a.example, bought for you by tafs",
+      "charged_by": null,
+      "statement_name": null,
+      "returns_to": null,
+      "disputes_to": null,
+      "receipt_url": null,
+      "timeline": [
+        {
+          "at": "2026-11-29T15:30:10Z",
+          "words": "Waiting for your approval"
+        }
+      ],
+      "words": "Waiting for your approval.",
+      "refusal": null
+    },
+    {
+      "id": "ord_ex_approved",
+      "case_digest": "3f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3",
+      "state": "approved",
+      "payment": "none",
+      "order_state": "none",
+      "reconciliation": "none",
+      "total_minor": 37900,
+      "currency": "EUR",
+      "seller": {
+        "legal_name": "Example GmbH",
+        "address": "1 Example Street, 10115 Berlin, Germany",
+        "contact": "help@tv-shop-a.example"
+      },
+      "bought_for": "Sold by tv-shop-a.example, bought for you by tafs",
+      "charged_by": null,
+      "statement_name": null,
+      "returns_to": null,
+      "disputes_to": null,
+      "receipt_url": null,
+      "timeline": [
+        {
+          "at": "2026-11-29T15:30:10Z",
+          "words": "Waiting for your approval"
+        },
+        {
+          "at": "2026-11-29T15:31:02Z",
+          "words": "Approved with your fingerprint"
+        }
+      ],
+      "words": "Approved. Paying now.",
+      "refusal": null
+    },
+    {
+      "id": "ord_ex_executing",
+      "case_digest": "3f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3",
+      "state": "executing",
+      "payment": "authorized",
+      "order_state": "none",
+      "reconciliation": "none",
+      "total_minor": 37900,
+      "currency": "EUR",
+      "seller": {
+        "legal_name": "Example GmbH",
+        "address": "1 Example Street, 10115 Berlin, Germany",
+        "contact": "help@tv-shop-a.example"
+      },
+      "bought_for": "Sold by tv-shop-a.example, bought for you by tafs",
+      "charged_by": null,
+      "statement_name": null,
+      "returns_to": null,
+      "disputes_to": null,
+      "receipt_url": null,
+      "timeline": [
+        {
+          "at": "2026-11-29T15:30:10Z",
+          "words": "Waiting for your approval"
+        },
+        {
+          "at": "2026-11-29T15:31:02Z",
+          "words": "Approved with your fingerprint"
+        },
+        {
+          "at": "2026-11-29T15:31:04Z",
+          "words": "Paying with a single-use Card"
+        }
+      ],
+      "words": "Paying with a single-use Card.",
+      "refusal": null
+    },
+    {
+      "id": "ord_ex_done",
+      "case_digest": "3f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3",
+      "state": "done",
+      "payment": "captured",
+      "order_state": "confirmed",
+      "reconciliation": "ordered",
+      "total_minor": 37900,
+      "currency": "EUR",
+      "seller": {
+        "legal_name": "Example GmbH",
+        "address": "1 Example Street, 10115 Berlin, Germany",
+        "contact": "help@tv-shop-a.example"
+      },
+      "bought_for": "Sold by tv-shop-a.example, bought for you by tafs",
+      "charged_by": "Example GmbH",
+      "statement_name": "TVSHOPA*EXAMPLE",
+      "returns_to": "Example GmbH, within 30 days",
+      "disputes_to": "Your card issuer, through KIFF",
+      "receipt_url": "https://example.invalid/receipts/ord_ex_done",
+      "timeline": [
+        {
+          "at": "2026-11-29T15:30:10Z",
+          "words": "Waiting for your approval"
+        },
+        {
+          "at": "2026-11-29T15:31:02Z",
+          "words": "Approved with your fingerprint"
+        },
+        {
+          "at": "2026-11-29T15:31:04Z",
+          "words": "Paying with a single-use Card"
+        },
+        {
+          "at": "2026-11-29T15:32:00Z",
+          "words": "Confirmed by tv-shop-a.example"
+        }
+      ],
+      "words": "Paid and confirmed by tv-shop-a.example.",
+      "refusal": null
+    },
+    {
+      "id": "ord_ex_unknown",
+      "case_digest": "3f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3",
+      "state": "unknown",
+      "payment": "authorized",
+      "order_state": "unknown",
+      "reconciliation": "unknown",
+      "total_minor": 37900,
+      "currency": "EUR",
+      "seller": {
+        "legal_name": "Example GmbH",
+        "address": "1 Example Street, 10115 Berlin, Germany",
+        "contact": "help@tv-shop-a.example"
+      },
+      "bought_for": "Sold by tv-shop-a.example, bought for you by tafs",
+      "charged_by": null,
+      "statement_name": null,
+      "returns_to": null,
+      "disputes_to": null,
+      "receipt_url": null,
+      "timeline": [
+        {
+          "at": "2026-11-29T15:30:10Z",
+          "words": "Waiting for your approval"
+        },
+        {
+          "at": "2026-11-29T15:31:02Z",
+          "words": "Approved with your fingerprint"
+        },
+        {
+          "at": "2026-11-29T15:31:04Z",
+          "words": "Paying with a single-use Card"
+        }
+      ],
+      "words": "Payment sent. We don't know yet whether it went through. Nothing will be bought again until it settles.",
+      "refusal": {
+        "code": "payment_unknown",
+        "words": "Payment sent; the outcome isn't known yet.",
+        "money": "unknown",
+        "can_retry": false,
+        "next_steps": [
+          {
+            "kind": "wait",
+            "label": "Wait"
+          }
+        ],
+        "was_minor": null,
+        "now_minor": null,
+        "currency": null,
+        "card_window": null,
+        "limit_minor": null
+      }
+    },
+    {
+      "id": "ord_ex_not_bought",
+      "case_digest": "3f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3",
+      "state": "not_bought",
+      "payment": "reversed",
+      "order_state": "not_ordered",
+      "reconciliation": "not_ordered",
+      "total_minor": 37900,
+      "currency": "EUR",
+      "seller": {
+        "legal_name": "Example GmbH",
+        "address": "1 Example Street, 10115 Berlin, Germany",
+        "contact": "help@tv-shop-a.example"
+      },
+      "bought_for": "Sold by tv-shop-a.example, bought for you by tafs",
+      "charged_by": null,
+      "statement_name": null,
+      "returns_to": null,
+      "disputes_to": null,
+      "receipt_url": null,
+      "timeline": [
+        {
+          "at": "2026-11-29T15:30:10Z",
+          "words": "Waiting for your approval"
+        },
+        {
+          "at": "2026-11-29T15:31:02Z",
+          "words": "Approved with your fingerprint"
+        },
+        {
+          "at": "2026-11-29T15:31:04Z",
+          "words": "Paying with a single-use Card"
+        },
+        {
+          "at": "2026-11-29T15:47:00Z",
+          "words": "Not bought"
+        }
+      ],
+      "words": "Not bought. The hold on your card was released.",
+      "refusal": null
+    },
+    {
+      "id": "ord_ex_expired",
+      "case_digest": "3f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3",
+      "state": "expired",
+      "payment": "none",
+      "order_state": "none",
+      "reconciliation": "none",
+      "total_minor": 37900,
+      "currency": "EUR",
+      "seller": {
+        "legal_name": "Example GmbH",
+        "address": "1 Example Street, 10115 Berlin, Germany",
+        "contact": "help@tv-shop-a.example"
+      },
+      "bought_for": "Sold by tv-shop-a.example, bought for you by tafs",
+      "charged_by": null,
+      "statement_name": null,
+      "returns_to": null,
+      "disputes_to": null,
+      "receipt_url": null,
+      "timeline": [
+        {
+          "at": "2026-11-29T15:30:10Z",
+          "words": "Waiting for your approval"
+        },
+        {
+          "at": "2026-11-29T15:45:10Z",
+          "words": "Expired"
+        }
+      ],
+      "words": "Not approved in time. Nothing was bought.",
+      "refusal": null
+    },
+    {
+      "id": "ord_ex_refused",
+      "case_digest": "3f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3",
+      "state": "refused",
+      "payment": "none",
+      "order_state": "none",
+      "reconciliation": "none",
+      "total_minor": 37900,
+      "currency": "EUR",
+      "seller": {
+        "legal_name": "Example GmbH",
+        "address": "1 Example Street, 10115 Berlin, Germany",
+        "contact": "help@tv-shop-a.example"
+      },
+      "bought_for": "Sold by tv-shop-a.example, bought for you by tafs",
+      "charged_by": null,
+      "statement_name": null,
+      "returns_to": null,
+      "disputes_to": null,
+      "receipt_url": null,
+      "timeline": [
+        {
+          "at": "2026-11-29T15:30:10Z",
+          "words": "Waiting for your approval"
+        },
+        {
+          "at": "2026-11-29T15:31:30Z",
+          "words": "Declined"
+        }
+      ],
+      "words": "You declined. Nothing was bought; the cart is kept.",
+      "refusal": null
+    },
+    {
+      "id": "ord_ex_superseded",
+      "case_digest": "3f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3",
+      "state": "superseded",
+      "payment": "none",
+      "order_state": "none",
+      "reconciliation": "none",
+      "total_minor": 37900,
+      "currency": "EUR",
+      "seller": {
+        "legal_name": "Example GmbH",
+        "address": "1 Example Street, 10115 Berlin, Germany",
+        "contact": "help@tv-shop-a.example"
+      },
+      "bought_for": "Sold by tv-shop-a.example, bought for you by tafs",
+      "charged_by": null,
+      "statement_name": null,
+      "returns_to": null,
+      "disputes_to": null,
+      "receipt_url": null,
+      "timeline": [
+        {
+          "at": "2026-11-29T15:30:10Z",
+          "words": "Waiting for your approval"
+        }
+      ],
+      "words": "Replaced by a newer total. Nothing was bought on this one.",
+      "refusal": null
+    },
+    {
+      "id": "ord_ex_done_refunded",
+      "case_digest": "3f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3",
+      "state": "done",
+      "payment": "refunded",
+      "order_state": "confirmed",
+      "reconciliation": "ordered",
+      "total_minor": 37900,
+      "currency": "EUR",
+      "seller": {
+        "legal_name": "Example GmbH",
+        "address": "1 Example Street, 10115 Berlin, Germany",
+        "contact": "help@tv-shop-a.example"
+      },
+      "bought_for": "Sold by tv-shop-a.example, bought for you by tafs",
+      "charged_by": "Example GmbH",
+      "statement_name": "TVSHOPA*EXAMPLE",
+      "returns_to": "Example GmbH, within 30 days",
+      "disputes_to": "Your card issuer, through KIFF",
+      "receipt_url": "https://example.invalid/receipts/ord_ex_done",
+      "timeline": [
+        {
+          "at": "2026-11-29T15:30:10Z",
+          "words": "Waiting for your approval"
+        },
+        {
+          "at": "2026-11-29T15:31:02Z",
+          "words": "Approved with your fingerprint"
+        },
+        {
+          "at": "2026-11-29T15:31:04Z",
+          "words": "Paying with a single-use Card"
+        },
+        {
+          "at": "2026-11-29T15:32:00Z",
+          "words": "Confirmed by tv-shop-a.example"
+        },
+        {
+          "at": "2026-12-03T10:00:00Z",
+          "words": "Refunded"
+        }
+      ],
+      "words": "Refunded by Example GmbH.",
+      "refusal": null
+    },
+    {
+      "id": "ord_ex_done_disputed",
+      "case_digest": "3f9c2b7e1d4a8f6052c1e9b7a3d5f0e2c4b6a8d0f1e3c5b7a9d2e4f6a8c0b1d3",
+      "state": "done",
+      "payment": "disputed",
+      "order_state": "confirmed",
+      "reconciliation": "ordered",
+      "total_minor": 37900,
+      "currency": "EUR",
+      "seller": {
+        "legal_name": "Example GmbH",
+        "address": "1 Example Street, 10115 Berlin, Germany",
+        "contact": "help@tv-shop-a.example"
+      },
+      "bought_for": "Sold by tv-shop-a.example, bought for you by tafs",
+      "charged_by": "Example GmbH",
+      "statement_name": "TVSHOPA*EXAMPLE",
+      "returns_to": "Example GmbH, within 30 days",
+      "disputes_to": "Your card issuer, through KIFF",
+      "receipt_url": "https://example.invalid/receipts/ord_ex_done",
+      "timeline": [
+        {
+          "at": "2026-11-29T15:30:10Z",
+          "words": "Waiting for your approval"
+        },
+        {
+          "at": "2026-11-29T15:31:02Z",
+          "words": "Approved with your fingerprint"
+        },
+        {
+          "at": "2026-11-29T15:31:04Z",
+          "words": "Paying with a single-use Card"
+        },
+        {
+          "at": "2026-11-29T15:32:00Z",
+          "words": "Confirmed by tv-shop-a.example"
+        },
+        {
+          "at": "2026-12-05T10:00:00Z",
+          "words": "Disputed"
+        }
+      ],
+      "words": "You disputed this payment with your card issuer.",
+      "refusal": null
+    }
+  ]
+}

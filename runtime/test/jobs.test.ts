@@ -230,6 +230,8 @@ describe("jobs", () => {
       // A hold pauses the run where it is: what the Card allows goes first, and
       // the report names each item and what became of it (kiff/agents#78).
       expect(prompt).toContain("leave any write that may need the owner's approval");
+      // 29 Nov: a taf opened five pages at once in the owner's Chrome, read the four busy answers as failures, and gave up.
+      expect(prompt.replace(/\s+/g, " ")).toContain("A browser opens one page at a time: never several pages in one turn. When a browser tool answers that its browser is busy with another call, nothing was sent and nothing failed: wait the seconds it gives, then make the same call once more.");
       // A click the Card allowed was narrated as "a click, which needs approval" while nothing was held (the 0.2.2 try).
       expect(prompt.replace(/\s+/g, " ")).toContain("Before KIFF answers, never say a call needs or waits for the owner's approval, in the chat or as you work: a write your Card allows simply runs. A call waits for approval only once KIFF holds it.");
       // What couldn't be read is said, never filled from memory; a page no read links to goes through the site's search
@@ -326,10 +328,6 @@ describe("jobs", () => {
       expect(flat).toContain("since the owner has decided. Your job's \"Never\" rules still hold for the owner's requests too.");
       expect(j.instructions).toMatch(/Never /);
       expect(flat).toContain("concise: say what you did, or what waits on the owner, first, then stop.");
-      // A bare percent-encoded address is untappable and wraps mid-address: a readable name, as a Markdown link.
-      expect(flat).toContain("a link the owner asked for, or one your job gives, as a Markdown link with a readable name, from the page's own words (its title, the product's name, the words searched): [Shop: 55 inch TV](https://shop.example/search/55-inch-tv) Never a bare address, an address as its name, or %20 and other codes in a name, and no brackets, parentheses or line breaks in a name. Its address is the page's own, exactly as you opened it or a read gave it;");
-      expect(systemPrompt(j)).toContain("\n  [Shop: 55 inch TV](https://shop.example/search/55-inch-tv)\n");
-      expect(flat).toContain("Plain sentences, no headings, and a link in it as in the chat (a readable name, as a Markdown link).");
       // Text between tool calls reaches the owner too (the owner's retest, 22 Oct: "The owner asked again").
       expect(flat).toContain("the owner also sees any text you write between tool calls: write none, or speak to them as \"you\"");
       // Concise, not a word count (the owner, kiff/agents#78).

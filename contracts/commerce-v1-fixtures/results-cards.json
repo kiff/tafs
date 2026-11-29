@@ -1,0 +1,113 @@
+{
+  "example_data": true,
+  "note": "Example data: every product, shop, price and person here is made up, to draw the screen. Nothing here is real or moves money.",
+  "screen": "Results as cards",
+  "about": "The taf's one line, then three numbered cards from product events. The numbers never change once shown; one shop is still slow.",
+  "search_id": "srch_ex_01",
+  "reply": "The three cheapest, across the shops that answered:",
+  "read_line": "Prices read 16:20 · re-checked before any cart",
+  "events": [
+    {
+      "id": "ev_008",
+      "kind": "product",
+      "shop_line": null,
+      "product": {
+        "id": "prd_ex_a1",
+        "rank": 1,
+        "title": "55\" 4K LED TV, model A",
+        "thumb_ref": "th_prd_ex_a1",
+        "image_refs": [],
+        "price_minor": 37900,
+        "currency": "EUR",
+        "price_from": false,
+        "prior_30d_minor": 39900,
+        "unit_price": null,
+        "shop": {
+          "name": "Example TV Shop",
+          "domain": "tv-shop-a.example",
+          "country": "DE"
+        },
+        "seller": {
+          "legal_name": "Example GmbH",
+          "address": "1 Example Street, 10115 Berlin, Germany",
+          "contact": "help@tv-shop-a.example"
+        },
+        "returns_policy": "30 days to return it to the seller, free return label.",
+        "delivery": null,
+        "url": "https://www.tv-shop-a.example/p/prd_ex_a1",
+        "read_at": "2026-11-29T15:20:00Z",
+        "source": "feed"
+      },
+      "late": null
+    },
+    {
+      "id": "ev_009",
+      "kind": "product",
+      "shop_line": null,
+      "product": {
+        "id": "prd_ex_b2",
+        "rank": 2,
+        "title": "55\" 4K QLED TV, model B",
+        "thumb_ref": "th_prd_ex_b2",
+        "image_refs": [],
+        "price_minor": 42900,
+        "currency": "EUR",
+        "price_from": true,
+        "prior_30d_minor": null,
+        "unit_price": null,
+        "shop": {
+          "name": "Boutique Exemple",
+          "domain": "boutique-b.example",
+          "country": "FR"
+        },
+        "seller": {
+          "legal_name": "Exemple SARL",
+          "address": "2 rue Exemple, 75002 Paris, France",
+          "contact": "contact@boutique-b.example"
+        },
+        "returns_policy": "30 days to return it, at the buyer's cost.",
+        "delivery": null,
+        "url": "https://www.boutique-b.example/p/prd_ex_b2",
+        "read_at": "2026-11-29T15:20:00Z",
+        "source": "signed_browser"
+      },
+      "late": null
+    },
+    {
+      "id": "ev_010",
+      "kind": "product",
+      "shop_line": null,
+      "product": {
+        "id": "prd_ex_a3",
+        "rank": 3,
+        "title": "55\" 4K QLED TV, model C",
+        "thumb_ref": "th_prd_ex_a3",
+        "image_refs": [],
+        "price_minor": 44999,
+        "currency": "EUR",
+        "price_from": false,
+        "prior_30d_minor": null,
+        "unit_price": null,
+        "shop": {
+          "name": "Example TV Shop",
+          "domain": "tv-shop-a.example",
+          "country": "DE"
+        },
+        "seller": {
+          "legal_name": "Example GmbH",
+          "address": "1 Example Street, 10115 Berlin, Germany",
+          "contact": "help@tv-shop-a.example"
+        },
+        "returns_policy": "30 days to return it to the seller, free return label.",
+        "delivery": null,
+        "url": "https://www.tv-shop-a.example/p/prd_ex_a3",
+        "read_at": "2026-11-29T15:20:00Z",
+        "source": "feed"
+      },
+      "late": null
+    }
+  ],
+  "still_checking": [
+    "tienda-c.example"
+  ]
+}

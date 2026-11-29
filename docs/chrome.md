@@ -302,7 +302,8 @@ page = {read_id, url (no query or fragment), title, text (a window of ≤ 20 000
         offset?, more?, next_offset?,        // see "A page's text comes in windows"
         fields: [{ref, label, kind, value?, options?, masked?, disabled?}],
         controls: [{ref, label, submits, places_order?}], links: [{ref, label, url}],
-        payment_frame?, dialog?: {kind, text}, checkout?: {lines: [{item, quantity, price}], total, currency}}
+        payment_frame?, dialog?: {kind, text}, checkout?: {lines: [{item, quantity, price}], total, currency},
+        search?: {action, query_param}}
 error = {code, detail?}      // detail never carries page text
 ```
 
@@ -314,6 +315,11 @@ error = {code, detail?}      // detail never carries page text
   - `payment_frame` is a payment provider's frame on the page.
   - With these facts, planque refuses a payment step before it reaches the extension, whose own check stays as the second
     guard.
+- **`search` is the shop's own search, as the page offers it:** a GET form on the page's own https site (the same host, or
+  one under the other) with exactly one visible, named text or search box. `action` is its address without query or
+  fragment, `query_param` the box's name. The taf builds a search address from it and opens it like any page, on the
+  grant's sites. The form is read, never filled or sent. A POST form, another site's, or one holding a password, card or
+  code field is left out. planque's own browser reports the same.
 - **`checkout` is a checkout page as it shows itself,** read the way planque's own browser reads one, so the two agree on
   what the owner approves and what planque pays:
   - The total is one amount next to a "total" word (in the languages planque's own browser reads: English, German, French, Spanish, Italian, Dutch and Portuguese) in
@@ -341,6 +347,9 @@ error = {code, detail?}      // detail never carries page text
   A taf reads on, window by window, until it has what it was asked, and never tells the person how it reads, how much
   it read or a page's size (the tafs' shared instructions, `runtime/src/jobs.ts`; `a-browser-taf@7` for the tafs Coach
   sets up). At most it offers to read on about something the page covers.
+  It opens one page at a time, never several in one turn, and a `browser_busy` answer (nothing sent) is never a failure:
+  it waits the seconds given, then makes the same call once more (the shared instructions; kiff/agents also sends a
+  turn's calls to one connection in sequence and waits out a busy answer itself).
 - **A ref names one element for the life of the document** (`f`, `c`, `l` and a number; `page.js` `bind`). A read never
   renumbers what an earlier read named: an element keeps its ref while it's on the page and still what it was (its print:
   tag, type, name, label, words, target and row). One that goes leaves its number unused, one that changes gets a new number,

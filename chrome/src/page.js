@@ -317,6 +317,42 @@
     return { lines, total: total.amount, currency: total.currency };
   }
 
+  /** Whether `host` is the page's own site: the same host, or one under the other ("www.shop.example" and "shop.example"),
+   * never a bare suffix of one label. */
+  function sameSite(host, here) {
+    const a = String(host || "").toLowerCase(), b = String(here || "").toLowerCase();
+    if (!a || !b) return false;
+    if (a === b) return true;
+    const [long, short] = a.length > b.length ? [a, b] : [b, a];
+    return short.includes(".") && long.endsWith("." + short);
+  }
+
+  /**
+   * The shop's own search, as the page offers it: a GET form on the page's own https site with exactly one visible, named
+   * text or search box. `{action, query_param}`: the address the taf builds a search from and opens like any page. The form
+   * is read, never filled or sent. A POST form, another site's, or one holding a password, card or code field is left out.
+   */
+  function searchOf() {
+    for (const form of document.querySelectorAll("form")) {
+      if ((form.getAttribute("method") || "get").toLowerCase() !== "get") continue;
+      let action;
+      try {
+        action = new URL(form.getAttribute("action") || location.href, location.href);
+      } catch {
+        continue;
+      }
+      if (action.protocol !== "https:" || !sameSite(action.hostname, location.hostname)) continue;
+      const inputs = Array.from(form.querySelectorAll("input, textarea, select"));
+      if (inputs.some((el) => ["password", "card", "code"].includes(kindOf(el)))) continue;
+      const boxes = inputs.filter((el) => el.tagName === "INPUT" && ["text", "search"].includes(kindOf(el)) && el.name && visible(el));
+      if (boxes.length !== 1) continue;
+      const address = M.maskURL(action.origin + action.pathname);
+      if (!address) continue;
+      return { action: address, query_param: boxes[0].name };
+    }
+    return null;
+  }
+
   function bare(href) {
     try {
       const u = new URL(href);
@@ -389,6 +425,8 @@
       page.next_offset = end;
     }
     page.links = linksOf(page.controls);
+    const search = searchOf();
+    if (search) page.search = search;
     if (paymentFrame()) page.payment_frame = true;
     const checkout = checkoutOf();
     if (checkout) page.checkout = checkout;
