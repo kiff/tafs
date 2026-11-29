@@ -116,6 +116,7 @@
     <string name="approval_security_key_add_plug_in">插入金鑰即可新增。</string>
     <string name="approval_security_key_add_skip">沒有金鑰嗎？請改在手機上核准：這部電腦需要您同意時，手機會要求您的指紋或臉部。</string>
     <string name="approval_security_key_add_title">將您的安全金鑰新增至這部電腦</string>
+    <string name="approval_security_key_add_title_optional">這部電腦的安全金鑰（選用）</string>
     <string name="approval_security_key_add_what">安全金鑰是一種小型 USB 金鑰（例如 YubiKey），可在這部電腦上核准。是否使用由您決定。</string>
     <string name="approval_security_key_before">這需要您的安全金鑰：%1$s。請插入金鑰、觸碰它，並輸入 PIN。</string>
     <string name="approval_security_key_enter_pin">請輸入安全金鑰的 PIN。tafs 每次都會詢問，且不會儲存。</string>
@@ -1632,6 +1633,7 @@
     <string name="pair_new_code">顯示新代碼</string>
     <string name="pair_passkey_why_body">它會留在這部%1$s上，並受%2$s保護。有了它，這部%1$s就能核准您的 taf 的動作，且沒有您就不會核准任何項目。接下來 Windows 會要求您提供臉部、指紋或 PIN。</string>
     <string name="pair_passkey_why_go">建立密碼金鑰</string>
+    <string name="pair_passkey_why_optional">這是選用的。沒有它，這部%1$s仍會顯示您的 taf，而您在手機上核准。</string>
     <string name="pair_passkey_why_title">為這部%1$s建立密碼金鑰</string>
     <string name="pair_refused_key_registered">您的手機表示這部%1$s已與您的帳號配對。請顯示新代碼後再掃描一次。</string>
     <string name="pair_refused_other">您的手機無法新增這部%1$s。請顯示新代碼後再掃描一次。</string>

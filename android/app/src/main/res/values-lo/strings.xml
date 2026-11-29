@@ -116,6 +116,7 @@
     <string name="approval_security_key_add_plug_in">ສຽບກະແຈຂອງທ່ານເພື່ອເພີ່ມມັນ.</string>
     <string name="approval_security_key_add_skip">ບໍ່ມີກະແຈບໍ? ອະນຸມັດໃນໂທລະສັບແທນ: ເມື່ອຄອມພິວເຕີນີ້ຕ້ອງການການອະນຸຍາດຈາກທ່ານ ໂທລະສັບຂອງທ່ານຈະຂໍລາຍນິ້ວມື ຫຼື ໃບໜ້າຂອງທ່ານ.</string>
     <string name="approval_security_key_add_title">ເພີ່ມກຸນແຈຄວາມປອດໄພຂອງທ່ານໃນຄອມພິວເຕີນີ້</string>
+    <string name="approval_security_key_add_title_optional">ກະແຈຄວາມປອດໄພສຳລັບຄອມພິວເຕີນີ້ (ບໍ່ບັງຄັບ)</string>
     <string name="approval_security_key_add_what">ກະແຈຄວາມປອດໄພແມ່ນກະແຈ USB ນ້ອຍໆ ເຊັ່ນ YubiKey ທີ່ໃຊ້ອະນຸມັດໃນຄອມພິວເຕີນີ້. ມັນບໍ່ບັງຄັບ.</string>
     <string name="approval_security_key_before">ສິ່ງນີ້ຕ້ອງການກຸນແຈຄວາມປອດໄພຂອງທ່ານ: %1$s. ສຽບມັນ, ແຕະມັນ ແລ້ວໃສ່ PIN ຂອງມັນ.</string>
     <string name="approval_security_key_enter_pin">ໃສ່ PIN ຂອງກຸນແຈຄວາມປອດໄພຂອງທ່ານ. tafs ຖາມທຸກຄັ້ງ ແລະ ບໍ່ເກັບມັນ.</string>
@@ -1632,6 +1633,7 @@
     <string name="pair_new_code">ສະແດງລະຫັດໃໝ່</string>
     <string name="pair_passkey_why_body">ມັນຢູ່ໃນ %1$s ນີ້ ຫຼັງ %2$s. ດ້ວຍມັນ %1$s ນີ້ອະນຸມັດການກະທຳຂອງ taf ຂອງທ່ານ ແລະ ບໍ່ມີຫຍັງຖືກອະນຸມັດຖ້າບໍ່ມີທ່ານ. ຕໍ່ໄປ Windows ຈະຂໍໃບໜ້າ, ລາຍນິ້ວມື ຫຼື PIN ຂອງທ່ານ.</string>
     <string name="pair_passkey_why_go">ສ້າງ passkey</string>
+    <string name="pair_passkey_why_optional">ມັນບໍ່ບັງຄັບ. ເຖິງບໍ່ມີມັນ %1$s ນີ້ຍັງສະແດງ taf ຂອງທ່ານ ແລະ ທ່ານອະນຸມັດໃນໂທລະສັບ.</string>
     <string name="pair_passkey_why_title">ສ້າງ passkey ສຳລັບ %1$s ນີ້</string>
     <string name="pair_refused_key_registered">ໂທລະສັບຂອງທ່ານບອກວ່າ %1$s ນີ້ຖືກຈັບຄູ່ກັບບັນຊີຂອງທ່ານແລ້ວ. ສະແດງລະຫັດໃໝ່ ແລ້ວສະແກນອີກ.</string>
     <string name="pair_refused_other">ໂທລະສັບຂອງທ່ານເພີ່ມ %1$s ນີ້ບໍ່ໄດ້. ສະແດງລະຫັດໃໝ່ ແລ້ວສະແກນອີກ.</string>

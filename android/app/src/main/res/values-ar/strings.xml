@@ -121,6 +121,7 @@
     <string name="approval_security_key_add_plug_in">أدخل مفتاحك لإضافته.</string>
     <string name="approval_security_key_add_skip">ليس لديك مفتاح؟ وافق على هاتفك بدلًا من ذلك: عندما يحتاج هذا الكمبيوتر إلى موافقتك، يطلب هاتفك بصمة إصبعك أو وجهك.</string>
     <string name="approval_security_key_add_title">أضف مفتاح الأمان إلى هذا الكمبيوتر</string>
+    <string name="approval_security_key_add_title_optional">مفتاح أمان لهذا الكمبيوتر (اختياري)</string>
     <string name="approval_security_key_add_what">مفتاح الأمان مفتاح USB صغير، مثل YubiKey، توافق به على هذا الكمبيوتر. وهو اختياري.</string>
     <string name="approval_security_key_before">يتطلب هذا مفتاح الأمان الخاص بك: %1$s. وصّله ثم المسه وأدخل رمز PIN الخاص به.</string>
     <string name="approval_security_key_enter_pin">أدخل رمز PIN الخاص بمفتاح الأمان. يطلبه tafs في كل مرة ولا يخزنه أبدًا.</string>
@@ -1932,6 +1933,7 @@
     <string name="pair_new_code">عرض رمز جديد</string>
     <string name="pair_passkey_why_body">يبقى على هذا الجهاز (%1$s) ويُفتح بواسطة: %2$s. به يوافق هذا الجهاز على إجراءات tafs لديك، ولا يتم قبول شيء بدونك. سيطلب Windows بعد ذلك وجهك أو بصمتك أو PIN.</string>
     <string name="pair_passkey_why_go">إنشاء مفتاح المرور</string>
+    <string name="pair_passkey_why_optional">إنه اختياري. بدونه، يظل هذا الجهاز (%1$s) يعرض tafs لديك، وتوافق على هاتفك.</string>
     <string name="pair_passkey_why_title">إنشاء مفتاح مرور لهذا الجهاز (%1$s)</string>
     <string name="pair_refused_key_registered">يقول هاتفك إن هذا الجهاز (%1$s) مقترن بحسابك بالفعل. اعرض رمزًا جديدًا وامسحه مرة أخرى.</string>
     <string name="pair_refused_other">تعذّر على هاتفك إضافة هذا الجهاز (%1$s). اعرض رمزًا جديدًا وامسحه مرة أخرى.</string>

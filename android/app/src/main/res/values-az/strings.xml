@@ -117,6 +117,7 @@
     <string name="approval_security_key_add_plug_in">Əlavə etmək üçün açarınızı taxın.</string>
     <string name="approval_security_key_add_skip">Açarınız yoxdur? Əvəzində telefonunuzda təsdiq edin: bu kompüterə razılığınız lazım olanda telefonunuz barmaq izinizi və ya üzünüzü istəyir.</string>
     <string name="approval_security_key_add_title">Təhlükəsizlik açarınızı bu kompüterə əlavə edin</string>
+    <string name="approval_security_key_add_title_optional">Bu kompüter üçün təhlükəsizlik açarı (istəyə bağlı)</string>
     <string name="approval_security_key_add_what">Təhlükəsizlik açarı bu kompüterdə təsdiq etdiyiniz, YubiKey kimi kiçik USB açardır. İstəyə bağlıdır.</string>
     <string name="approval_security_key_before">Bunun üçün təhlükəsizlik açarınız lazımdır: %1$s. Onu qoşun, toxunun və PIN-ini daxil edin.</string>
     <string name="approval_security_key_enter_pin">Təhlükəsizlik açarınızın PIN-ini daxil edin. tafs bunu hər dəfə istəyir və heç vaxt saxlamır.</string>
@@ -1692,6 +1693,7 @@
     <string name="pair_new_code">Yeni kod göstərin</string>
     <string name="pair_passkey_why_body">O, bu %1$s üzərində, %2$s arxasında qalır. Onunla bu %1$s taf-larınızın əməliyyatlarını təsdiq edir və heç nə siz olmadan təsdiqlənmir. Növbəti addımda Windows üzünüzü, barmaq izinizi və ya PIN-inizi istəyir.</string>
     <string name="pair_passkey_why_go">Giriş açarı yaradın</string>
+    <string name="pair_passkey_why_optional">İstəyə bağlıdır. Onsuz da bu %1$s taf-larınızı göstərir, təsdiqi isə telefonda edirsiniz.</string>
     <string name="pair_passkey_why_title">Bu %1$s üçün giriş açarı yaradın</string>
     <string name="pair_refused_key_registered">Telefonunuz bildirir ki, bu %1$s artıq hesabınızla cütləşib. Yeni kod göstərin və yenidən skan edin.</string>
     <string name="pair_refused_other">Telefonunuz bu %1$s əlavə edə bilmədi. Yeni kod göstərin və yenidən skan edin.</string>

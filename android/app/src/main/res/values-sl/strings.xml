@@ -119,6 +119,7 @@
     <string name="approval_security_key_add_plug_in">Ključ dodate tako, da ga priključite.</string>
     <string name="approval_security_key_add_skip">Nimate ključa? Odobrite v telefonu: ko ta računalnik potrebuje vašo odobritev, telefon zahteva prstni odtis ali obraz.</string>
     <string name="approval_security_key_add_title">Dodajte svoj varnostni ključ temu računalniku</string>
+    <string name="approval_security_key_add_title_optional">Varnostni ključ za ta računalnik (neobvezno)</string>
     <string name="approval_security_key_add_what">Varnostni ključ je majhen ključ USB, na primer YubiKey, s katerim odobravate v tem računalniku. Ni obvezen.</string>
     <string name="approval_security_key_before">Za to je potreben vaš varnostni ključ: %1$s. Priključite ga, se ga dotaknite in vnesite njegov PIN.</string>
     <string name="approval_security_key_enter_pin">Vnesite PIN varnostnega ključa. tafs ga zahteva vsakič in ga nikoli ne shrani.</string>
@@ -1812,6 +1813,7 @@
     <string name="pair_new_code">Prikaži novo kodo</string>
     <string name="pair_passkey_why_body">Ostane na tej napravi (%1$s), zaščiten z %2$s. Z njim ta naprava odobrava dejanja vaših tafov in brez vas ni odobreno nič. Windows vas bo nato vprašal za obraz, prstni odtis ali PIN.</string>
     <string name="pair_passkey_why_go">Ustvari ključ za dostop</string>
+    <string name="pair_passkey_why_optional">Ni obvezen. Brez njega ta naprava (%1$s) še vedno prikazuje vaše tafe, odobravate pa v telefonu.</string>
     <string name="pair_passkey_why_title">Ustvarite ključ za dostop za to napravo (%1$s)</string>
     <string name="pair_refused_key_registered">Telefon pravi, da je ta %1$s že seznanjen z vašim računom. Prikažite novo kodo in jo znova skenirajte.</string>
     <string name="pair_refused_other">Telefon te naprave (%1$s) ni mogel dodati. Prikažite novo kodo in jo znova skenirajte.</string>

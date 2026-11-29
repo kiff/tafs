@@ -11,6 +11,7 @@
   "pair.new_code": "Shfaqni një kod të ri",
   "pair.passkey_why_body": "Qëndron në këtë pajisje ({device}), pas: {biometry}. Me të, kjo pajisje ({device}) miraton veprimet e tafs-eve tuaj, dhe asgjë nuk miratohet pa ju. Windows kërkon më pas fytyrën, gjurmën e gishtit ose PIN-in tuaj.",
   "pair.passkey_why_go": "Krijoni çelësin e kalimit",
+  "pair.passkey_why_optional": "Është opsional. Pa të, kjo pajisje ({device}) i shfaq ende tafs-et tuaja, dhe ju miratoni në telefon.",
   "pair.passkey_why_title": "Krijoni një çelës kalimi për këtë pajisje ({device})",
   "pair.refused_key_registered": "Telefoni juaj thotë se kjo pajisje ({device}) është çiftuar tashmë me llogarinë tuaj. Shfaqni një kod të ri dhe skanojeni sërish.",
   "pair.refused_other": "Telefoni juaj nuk e shtoi dot këtë pajisje ({device}). Shfaqni një kod të ri dhe skanojeni sërish.",

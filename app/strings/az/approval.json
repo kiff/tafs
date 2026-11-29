@@ -57,6 +57,7 @@
   "approval.security_key.add_plug_in": "Əlavə etmək üçün açarınızı taxın.",
   "approval.security_key.add_skip": "Açarınız yoxdur? Əvəzində telefonunuzda təsdiq edin: bu kompüterə razılığınız lazım olanda telefonunuz barmaq izinizi və ya üzünüzü istəyir.",
   "approval.security_key.add_title": "Təhlükəsizlik açarınızı bu kompüterə əlavə edin",
+  "approval.security_key.add_title_optional": "Bu kompüter üçün təhlükəsizlik açarı (istəyə bağlı)",
   "approval.security_key.add_what": "Təhlükəsizlik açarı bu kompüterdə təsdiq etdiyiniz, YubiKey kimi kiçik USB açardır. İstəyə bağlıdır.",
   "approval.security_key.before": "Bunun üçün təhlükəsizlik açarınız lazımdır: {act}. Onu qoşun, toxunun və PIN-ini daxil edin.",
   "approval.security_key.enter_pin": "Təhlükəsizlik açarınızın PIN-ini daxil edin. tafs bunu hər dəfə istəyir və heç vaxt saxlamır.",

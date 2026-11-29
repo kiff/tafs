@@ -117,6 +117,7 @@
     <string name="approval_security_key_add_plug_in">Conecte sua chave para adicioná-la.</string>
     <string name="approval_security_key_add_skip">Sem chave? Aprove no celular: quando este computador precisar do seu ok, o celular pede sua impressão digital ou seu rosto.</string>
     <string name="approval_security_key_add_title">Adicionar a sua chave de segurança a este computador</string>
+    <string name="approval_security_key_add_title_optional">Uma chave de segurança para este computador (opcional)</string>
     <string name="approval_security_key_add_what">Uma chave de segurança é uma pequena chave USB, como uma YubiKey, que aprova neste computador. É opcional.</string>
     <string name="approval_security_key_before">Isto precisa da sua chave de segurança: %1$s. Ligue-a, toque nela e introduza o respetivo PIN.</string>
     <string name="approval_security_key_enter_pin">Digite o PIN da sua chave de segurança. O tafs pede o PIN sempre e nunca o guarda.</string>
@@ -1692,6 +1693,7 @@
     <string name="pair_new_code">Mostrar um código novo</string>
     <string name="pair_passkey_why_body">Ela fica neste %1$s, protegida por %2$s. Com ela, este %1$s aprova as ações dos seus tafs, e nada é aprovado sem você. A seguir, o Windows pede o seu rosto, impressão digital ou PIN.</string>
     <string name="pair_passkey_why_go">Criar a chave de acesso</string>
+    <string name="pair_passkey_why_optional">É opcional. Sem ela, este %1$s continua mostrando seus tafs, e você aprova no celular.</string>
     <string name="pair_passkey_why_title">Crie uma chave de acesso para este %1$s</string>
     <string name="pair_refused_key_registered">O celular indica que este %1$s já está associado à sua conta. Mostre um código novo e leia-o de novo.</string>
     <string name="pair_refused_other">O celular não conseguiu adicionar este %1$s. Mostre um código novo e leia-o de novo.</string>

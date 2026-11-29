@@ -117,6 +117,7 @@
     <string name="approval_security_key_add_plug_in">დასამატებლად შეაერთეთ გასაღები.</string>
     <string name="approval_security_key_add_skip">გასაღები არ გაქვთ? სამაგიეროდ დაადასტურეთ ტელეფონზე: როცა ამ კომპიუტერს თქვენი თანხმობა სჭირდება, ტელეფონი თითის ანაბეჭდს ან სახეს მოგთხოვთ.</string>
     <string name="approval_security_key_add_title">დაამატეთ თქვენი უსაფრთხოების გასაღები ამ კომპიუტერს</string>
+    <string name="approval_security_key_add_title_optional">უსაფრთხოების გასაღები ამ კომპიუტერისთვის (არასავალდებულო)</string>
     <string name="approval_security_key_add_what">უსაფრთხოების გასაღები არის პატარა USB გასაღები, მაგალითად YubiKey, რომლითაც ამ კომპიუტერზე ადასტურებთ. ის არასავალდებულოა.</string>
     <string name="approval_security_key_before">ამისთვის გჭირდებათ თქვენი უსაფრთხოების გასაღები: %1$s. ჩართეთ, შეეხეთ და შეიყვანეთ მისი PIN.</string>
     <string name="approval_security_key_enter_pin">შეიყვანეთ თქვენი უსაფრთხოების გასაღების PIN. tafs მას ყოველ ჯერზე ითხოვს და არასოდეს ინახავს.</string>
@@ -1692,6 +1693,7 @@
     <string name="pair_new_code">აჩვენეთ ახალი კოდი</string>
     <string name="pair_passkey_why_body">ის რჩება ამ მოწყობილობაზე (%1$s), ამის უკან: %2$s. მისით ეს მოწყობილობა (%1$s) ამტკიცებს თქვენი taf-ების მოქმედებებს და არაფერი მტკიცდება თქვენ გარეშე. Windows შემდეგ გკითხავთ თქვენს სახეს, თითის ანაბეჭდს ან PIN-ს.</string>
     <string name="pair_passkey_why_go">შექმენით პასკი</string>
+    <string name="pair_passkey_why_optional">ეს არასავალდებულოა. მის გარეშეც ეს მოწყობილობა (%1$s) აჩვენებს თქვენს tafs-ს, ხოლო დადასტურება ტელეფონზე ხდება.</string>
     <string name="pair_passkey_why_title">შექმენით პასკი ამ მოწყობილობისთვის (%1$s)</string>
     <string name="pair_refused_key_registered">თქვენი ტელეფონი ამბობს, რომ ეს მოწყობილობა (%1$s) უკვე დაწყვილებულია თქვენს ანგარიშთან. აჩვენეთ ახალი კოდი და კვლავ დაასკანერეთ.</string>
     <string name="pair_refused_other">თქვენმა ტელეფონმა ეს მოწყობილობა (%1$s) ვერ დაამატა. აჩვენეთ ახალი კოდი და კვლავ დაასკანერეთ.</string>

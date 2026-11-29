@@ -30878,6 +30878,269 @@
         }
       }
     },
+    "approval.security_key.add_title_optional": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مفتاح أمان لهذا الكمبيوتر (اختياري)"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kompüter üçün təhlükəsizlik açarı (istəyə bağlı)"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ за сигурност за този компютър (по избор)"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই কম্পিউটারের জন্য একটি সিকিউরিটি কী (ঐচ্ছিক)"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una clau de seguretat per a aquest ordinador (opcional)"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bezpečnostní klíč pro tento počítač (volitelné)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Sicherheitsschlüssel für diesen Computer (optional)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A security key for this computer (optional)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una llave de seguridad para este ordenador (opcional)"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turvavõti sellele arvutile (valikuline)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une clé de sécurité pour cet ordinateur (facultative)"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מפתח אבטחה למחשב הזה (לא חובה)"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस कंप्यूटर के लिए सुरक्षा कुंजी (वैकल्पिक)"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigurnosni ključ za ovo računalo (neobavezno)"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biztonsági kulcs ehhez a számítógéphez (nem kötelező)"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Անվտանգության բանալի այս համակարգչի համար (ըստ ցանկության)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunci keamanan untuk komputer ini (opsional)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una chiave di sicurezza per questo computer (facoltativa)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このコンピュータ用のセキュリティキー（任意）"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "უსაფრთხოების გასაღები ამ კომპიუტერისთვის (არასავალდებულო)"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "សោសុវត្ថិភាពសម្រាប់កុំព្យូទ័រនេះ (មិនចាំបាច់)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 컴퓨터용 보안 키(선택 사항)"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ກະແຈຄວາມປອດໄພສຳລັບຄອມພິວເຕີນີ້ (ບໍ່ບັງຄັບ)"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saugos raktas šiam kompiuteriui (neprivaloma)"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drošības atslēga šim datoram (nav obligāta)"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Безбедносен клуч за овој компјутер (по избор)"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ компьютерт зориулсан аюулгүй байдлын түлхүүр (заавал биш)"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो कम्प्युटरका लागि सुरक्षा कुञ्जी (ऐच्छिक)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een beveiligingssleutel voor deze computer (optioneel)"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klucz bezpieczeństwa dla tego komputera (opcjonalnie)"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma chave de segurança para este computador (opcional)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma chave de segurança para este computador (opcional)"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O cheie de securitate pentru acest computer (opțională)"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bezpečnostný kľúč pre tento počítač (voliteľné)"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varnostni ključ za ta računalnik (neobvezno)"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Një çelës sigurie për këtë kompjuter (opsional)"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigurnosni ključ za ovaj računar (nije obavezno)"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กุญแจความปลอดภัยสำหรับคอมพิวเตอร์เครื่องนี้ (ไม่บังคับ)"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kompýuter üçin howpsuzlyk açary (hökmany däl)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu bilgisayar için güvenlik anahtarı (isteğe bağlı)"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس کمپیوٹر کے لیے سیکیورٹی کلید (اختیاری)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa bảo mật cho máy tính này (không bắt buộc)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這部電腦的安全金鑰（選用）"
+          }
+        }
+      }
+    },
     "approval.security_key.add_what": {
       "extractionState": "manual",
       "localizations": {
@@ -418077,6 +418340,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "建立密碼金鑰"
+          }
+        }
+      }
+    },
+    "pair.passkey_why_optional": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنه اختياري. بدونه، يظل هذا الجهاز (%1$@) يعرض tafs لديك، وتوافق على هاتفك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İstəyə bağlıdır. Onsuz da bu %1$@ taf-larınızı göstərir, təsdiqi isə telefonda edirsiniz."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не е задължителен. Без него този %1$@ пак показва вашите tafs, а одобрявате на телефона си."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এটি ঐচ্ছিক। এটি ছাড়াও এই %1$@ আপনার taf দেখায়, আর আপনি ফোনে অনুমোদন করেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "És opcional. Sense ella, aquest dispositiu (%1$@) continua mostrant els teus taf, i aproves al telèfon."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je volitelný. Bez něj toto zařízení (%1$@) stále zobrazuje vaše tafy a schvalujete v telefonu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er ist optional. Ohne ihn zeigt dieser %1$@ deine tafs trotzdem, und du genehmigst auf deinem Handy."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's optional. Without it, this %1$@ still shows your tafs, and you approve on your phone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es opcional. Sin ella, este %1$@ sigue mostrando tus tafs, y apruebas en tu teléfono."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See on valikuline. Ilma selleta näitab see %1$@ ikka sinu tafe ja sa kinnitad telefonis."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle est facultative. Sans elle, %2$@ affiche quand même vos tafs, et vous approuvez sur votre téléphone."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "זה לא חובה. גם בלעדיו ההתקן הזה (%1$@) מציג את ה-tafs שלך, והאישור נעשה בטלפון."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह वैकल्पिक है। इसके बिना भी यह %1$@ आपके taf दिखाता है, और आप फ़ोन पर मंज़ूर करते हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nije obavezan. Bez njega ovaj uređaj (%1$@) i dalje prikazuje vaše tafove, a odobravate na telefonu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nem kötelező. Nélküle is mutatja ez az eszköz (%1$@) a tafjaidat, és a telefonodon hagysz jóvá."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այն պարտադիր չէ։ Առանց դրա էլ այս սարքը (%1$@) ցույց է տալիս ձեր tafs-ը, իսկ հաստատում եք հեռախոսով։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ini opsional. Tanpanya, %1$@ ini tetap menampilkan tafs Anda, dan Anda menyetujui di ponsel."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È facoltativa. Senza, questo %1$@ mostra comunque i tuoi tafs, e approvi sul telefono."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスキーは任意です。なくても、この%1$@にtafsは表示され、承認はスマートフォンで行います。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს არასავალდებულოა. მის გარეშეც ეს მოწყობილობა (%1$@) აჩვენებს თქვენს tafs-ს, ხოლო დადასტურება ტელეფონზე ხდება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "វាមិនចាំបាច់ទេ។ ទោះគ្មានវា %1$@ នេះនៅតែបង្ហាញ taf របស់អ្នក ហើយអ្នកអនុម័តលើទូរសព្ទ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "패스키는 선택 사항입니다. 없어도 이 %1$@에 tafs가 표시되며, 승인은 휴대폰에서 합니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ມັນບໍ່ບັງຄັບ. ເຖິງບໍ່ມີມັນ %1$@ ນີ້ຍັງສະແດງ taf ຂອງທ່ານ ແລະ ທ່ານອະນຸມັດໃນໂທລະສັບ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jis neprivalomas. Be jo šis įrenginys (%1$@) vis tiek rodo jūsų taf, o tvirtinate telefone."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tā nav obligāta. Bez tās šis %1$@ joprojām rāda tavus taf, un tu apstiprini tālrunī."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не е задолжителен. Без него овој %1$@ сè уште ги прикажува твоите tafs, а одобруваш на телефонот."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ нь заавал биш. Үүнгүйгээр ч энэ %1$@ таны taf-уудыг харуулах ба та утсан дээрээ батална."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो ऐच्छिक हो। यसबिना पनि यो %1$@ ले तपाईंका taf देखाउँछ, र तपाईं फोनमा स्वीकृत गर्नुहुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hij is optioneel. Zonder toont deze %1$@ je tafs nog steeds, en keur je goed op je telefoon."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jest opcjonalny. Bez niego to urządzenie (%1$@) nadal pokazuje Twoje tafs, a zatwierdzasz na telefonie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É opcional. Sem ela, este %1$@ continua a mostrar os seus tafs, e aprova no telemóvel."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É opcional. Sem ela, este %1$@ continua mostrando seus tafs, e você aprova no celular."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este opțională. Fără ea, acest dispozitiv (%1$@) vă arată în continuare tafurile, iar dvs. aprobați pe telefon."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je voliteľný. Bez neho toto zariadenie (%1$@) stále zobrazuje vaše tafy a schvaľujete v telefóne."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ni obvezen. Brez njega ta naprava (%1$@) še vedno prikazuje vaše tafe, odobravate pa v telefonu."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Është opsional. Pa të, kjo pajisje (%1$@) i shfaq ende tafs-et tuaja, dhe ju miratoni në telefon."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nije obavezan. Bez njega ovaj uređaj (%1$@) i dalje prikazuje vaše tafove, a odobravate na telefonu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่บังคับ หากไม่มี %1$@เครื่องนี้ยังแสดง taf ของคุณ และคุณอนุมัติบนโทรศัพท์"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ol hökmany däl. Onsuz hem bu %1$@ tafs-laryňyzy görkezýär, siz bolsa telefonda tassyklaýarsyňyz."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İsteğe bağlıdır. Olmadan da bu %1$@ tafs'larınızı gösterir ve onayı telefonunuzda verirsiniz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ اختیاری ہے۔ اس کے بغیر بھی یہ %1$@ آپ کے tafs دکھاتا ہے، اور آپ فون پر منظور کرتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không bắt buộc. Không có nó, %1$@ này vẫn hiện các taf của bạn, và bạn phê duyệt trên điện thoại."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這是選用的。沒有它，這部%1$@仍會顯示您的 taf，而您在手機上核准。"
           }
         }
       }

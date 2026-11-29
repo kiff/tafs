@@ -252,6 +252,8 @@ enum Words {
             static var addSkip: String { Words.line("approval.security_key.add_skip") }
             /// Add your security key to this computer
             static var addTitle: String { Words.line("approval.security_key.add_title") }
+            /// A security key for this computer (optional)
+            static var addTitleOptional: String { Words.line("approval.security_key.add_title_optional") }
             /// A security key is a small USB key, such as a YubiKey, that approves things on this computer. It's optional.
             static var addWhat: String { Words.line("approval.security_key.add_what") }
             /// This needs your security key: {act}. Plug it in, then touch it and enter its PIN.
@@ -3257,6 +3259,8 @@ enum Words {
         static func passkeyWhyBody(device: String, biometry: String) -> String { Words.line("pair.passkey_why_body", device, biometry, Words.demonstrative(device)) }
         /// Make the passkey
         static var passkeyWhyGo: String { Words.line("pair.passkey_why_go") }
+        /// It's optional. Without it, this {device} still shows your tafs, and you approve on your phone.
+        static func passkeyWhyOptional(device: String) -> String { Words.line("pair.passkey_why_optional", device, Words.demonstrative(device)) }
         /// Make a passkey for this {device}
         static func passkeyWhyTitle(device: String) -> String { Words.line("pair.passkey_why_title", device, Words.demonstrative(device)) }
         /// Your phone says this {device} is already paired with your account. Show a new code and scan it again.

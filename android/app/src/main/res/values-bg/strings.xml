@@ -117,6 +117,7 @@
     <string name="approval_security_key_add_plug_in">Включете ключа си, за да го добавите.</string>
     <string name="approval_security_key_add_skip">Нямате ключ? Одобрявайте на телефона си: когато този компютър има нужда от съгласието ви, телефонът ви иска пръстов отпечатък или лице.</string>
     <string name="approval_security_key_add_title">Добавяне на ключа за сигурност към този компютър</string>
+    <string name="approval_security_key_add_title_optional">Ключ за сигурност за този компютър (по избор)</string>
     <string name="approval_security_key_add_what">Ключът за сигурност е малък USB ключ, например YubiKey, с който одобрявате на този компютър. Не е задължителен.</string>
     <string name="approval_security_key_before">За това е нужен вашият ключ за сигурност: %1$s. Включете го, докоснете го и въведете неговия ПИН код.</string>
     <string name="approval_security_key_enter_pin">Въведете ПИН кода на ключа за сигурност. tafs го иска всеки път и никога не го съхранява.</string>
@@ -1692,6 +1693,7 @@
     <string name="pair_new_code">Показване на нов код</string>
     <string name="pair_passkey_why_body">Остава на този %1$s, защитен с %2$s. С него този %1$s одобрява действията на вашите tafs и нищо не се одобрява без вас. След това Windows ще поиска лицето, пръстовия ви отпечатък или ПИН.</string>
     <string name="pair_passkey_why_go">Създаване на ключа за достъп</string>
+    <string name="pair_passkey_why_optional">Не е задължителен. Без него този %1$s пак показва вашите tafs, а одобрявате на телефона си.</string>
     <string name="pair_passkey_why_title">Създаване на ключ за достъп за този %1$s</string>
     <string name="pair_refused_key_registered">Телефонът ви казва, че този %1$s вече е сдвоен с акаунта ви. Покажете нов код и го сканирайте отново.</string>
     <string name="pair_refused_other">Телефонът ви не можа да добави този %1$s. Покажете нов код и го сканирайте отново.</string>

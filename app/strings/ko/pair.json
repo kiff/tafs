@@ -11,6 +11,7 @@
   "pair.new_code": "새 코드 표시",
   "pair.passkey_why_body": "패스키는 {biometry}(으)로 보호되어 이 {device}에 남습니다. 패스키가 있으면 이 {device}에서 tafs의 행동을 승인하며, 내가 없으면 아무것도 승인되지 않습니다. 다음으로 Windows가 얼굴, 지문 또는 PIN을 요청합니다.",
   "pair.passkey_why_go": "패스키 만들기",
+  "pair.passkey_why_optional": "패스키는 선택 사항입니다. 없어도 이 {device}에 tafs가 표시되며, 승인은 휴대폰에서 합니다.",
   "pair.passkey_why_title": "이 {device}의 패스키 만들기",
   "pair.refused_key_registered": "휴대폰에 따르면 이 {device}은(는) 이미 내 계정과 페어링되어 있습니다. 새 코드를 표시하고 다시 스캔하세요.",
   "pair.refused_other": "휴대폰이 이 {device}을(를) 추가하지 못했습니다. 새 코드를 표시하고 다시 스캔하세요.",

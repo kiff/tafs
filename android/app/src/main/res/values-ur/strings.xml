@@ -117,6 +117,7 @@
     <string name="approval_security_key_add_plug_in">شامل کرنے کے لیے اپنی کلید لگائیں۔</string>
     <string name="approval_security_key_add_skip">کلید نہیں ہے؟ اس کی بجائے اپنے فون پر منظور کریں: جب اس کمپیوٹر کو آپ کی منظوری چاہیے، آپ کا فون آپ کا فنگر پرنٹ یا چہرہ مانگتا ہے۔</string>
     <string name="approval_security_key_add_title">اپنی سیکیورٹی کلید اس کمپیوٹر میں شامل کریں</string>
+    <string name="approval_security_key_add_title_optional">اس کمپیوٹر کے لیے سیکیورٹی کلید (اختیاری)</string>
     <string name="approval_security_key_add_what">سیکیورٹی کلید ایک چھوٹی USB کلید ہے، جیسے YubiKey، جس سے آپ اس کمپیوٹر پر منظوری دیتے ہیں۔ یہ اختیاری ہے۔</string>
     <string name="approval_security_key_before">اس کے لیے آپ کی سیکیورٹی کلید چاہیے: %1$s۔ اسے لگائیں، پھر اسے چھوئیں اور اس کا PIN درج کریں۔</string>
     <string name="approval_security_key_enter_pin">اپنی سیکیورٹی کلید کا PIN درج کریں۔ tafs ہر بار اسے مانگتا ہے اور کبھی محفوظ نہیں کرتا۔</string>
@@ -1692,6 +1693,7 @@
     <string name="pair_new_code">نیا کوڈ دکھائیں</string>
     <string name="pair_passkey_why_body">یہ اس %1$s پر رہتی ہے، %2$s کے پیچھے۔ اس کے ساتھ یہ %1$s آپ کے tafs کے اعمال منظور کرتا ہے، اور آپ کے بغیر کچھ منظور نہیں ہوتا۔ Windows اگلے مرحلے میں آپ کا چہرہ، انگلی کا نشان یا PIN مانگتا ہے۔</string>
     <string name="pair_passkey_why_go">پاس کی بنائیں</string>
+    <string name="pair_passkey_why_optional">یہ اختیاری ہے۔ اس کے بغیر بھی یہ %1$s آپ کے tafs دکھاتا ہے، اور آپ فون پر منظور کرتے ہیں۔</string>
     <string name="pair_passkey_why_title">اس %1$s کے لیے پاس کی بنائیں</string>
     <string name="pair_refused_key_registered">آپ کا فون کہتا ہے کہ یہ %1$s پہلے ہی آپ کے اکاؤنٹ سے جڑا ہے۔ نیا کوڈ دکھائیں اور دوبارہ اسکین کریں۔</string>
     <string name="pair_refused_other">آپ کا فون یہ %1$s شامل نہیں کر سکا۔ نیا کوڈ دکھائیں اور دوبارہ اسکین کریں۔</string>

@@ -117,6 +117,7 @@
     <string name="approval_security_key_add_plug_in">Collega la tua chiave per aggiungerla.</string>
     <string name="approval_security_key_add_skip">Nessuna chiave? Approva invece sul telefono: quando questo computer ha bisogno del tuo ok, il telefono ti chiede l\'impronta o il volto.</string>
     <string name="approval_security_key_add_title">Aggiungi la tua chiave di sicurezza a questo computer</string>
+    <string name="approval_security_key_add_title_optional">Una chiave di sicurezza per questo computer (facoltativa)</string>
     <string name="approval_security_key_add_what">Una chiave di sicurezza è una piccola chiave USB, come una YubiKey, che approva su questo computer. È facoltativa.</string>
     <string name="approval_security_key_before">Serve la tua chiave di sicurezza: %1$s. Collegala, toccala e inserisci il suo PIN.</string>
     <string name="approval_security_key_enter_pin">Inserisci il PIN della tua chiave di sicurezza. tafs lo chiede ogni volta e non lo salva mai.</string>
@@ -1692,6 +1693,7 @@
     <string name="pair_new_code">Mostra un nuovo codice</string>
     <string name="pair_passkey_why_body">Resta su questo %1$s, protetta da %2$s. Così questo %1$s può approvare le azioni dei tuoi tafs, e nulla viene approvato senza di te. Poi Windows ti chiederà il volto, l\'impronta digitale o il PIN.</string>
     <string name="pair_passkey_why_go">Crea la passkey</string>
+    <string name="pair_passkey_why_optional">È facoltativa. Senza, questo %1$s mostra comunque i tuoi tafs, e approvi sul telefono.</string>
     <string name="pair_passkey_why_title">Crea una passkey per questo %1$s</string>
     <string name="pair_refused_key_registered">Il telefono indica che questo %1$s è già associato al tuo account. Mostra un nuovo codice e scansionalo di nuovo.</string>
     <string name="pair_refused_other">Il telefono non è riuscito ad aggiungere questo %1$s. Mostra un nuovo codice e scansionalo di nuovo.</string>

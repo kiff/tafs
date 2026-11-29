@@ -116,6 +116,7 @@
     <string name="approval_security_key_add_plug_in">Cắm khóa của bạn vào để thêm.</string>
     <string name="approval_security_key_add_skip">Không có khóa? Hãy phê duyệt trên điện thoại: khi máy tính này cần bạn đồng ý, điện thoại sẽ hỏi vân tay hoặc khuôn mặt của bạn.</string>
     <string name="approval_security_key_add_title">Thêm khóa bảo mật của bạn vào máy tính này</string>
+    <string name="approval_security_key_add_title_optional">Khóa bảo mật cho máy tính này (không bắt buộc)</string>
     <string name="approval_security_key_add_what">Khóa bảo mật là một khóa USB nhỏ, chẳng hạn YubiKey, dùng để phê duyệt trên máy tính này. Bạn có thể dùng hoặc không.</string>
     <string name="approval_security_key_before">Việc này cần khóa bảo mật của bạn: %1$s. Hãy cắm khóa, chạm vào khóa rồi nhập mã PIN của khóa.</string>
     <string name="approval_security_key_enter_pin">Hãy nhập PIN của khóa bảo mật. tafs hỏi mỗi lần và không bao giờ lưu nó.</string>
@@ -1632,6 +1633,7 @@
     <string name="pair_new_code">Hiện mã mới</string>
     <string name="pair_passkey_why_body">Nó nằm lại trên %1$s này và được mở bằng: %2$s. Nhờ nó, %1$s này phê duyệt các hành động của tafs của bạn, và không có gì được phê duyệt nếu thiếu bạn. Windows sẽ hỏi khuôn mặt, vân tay hoặc PIN của bạn tiếp theo.</string>
     <string name="pair_passkey_why_go">Tạo khóa truy cập</string>
+    <string name="pair_passkey_why_optional">Không bắt buộc. Không có nó, %1$s này vẫn hiện các taf của bạn, và bạn phê duyệt trên điện thoại.</string>
     <string name="pair_passkey_why_title">Tạo khóa truy cập cho %1$s này</string>
     <string name="pair_refused_key_registered">Điện thoại của bạn cho biết %1$s này đã được ghép với tài khoản của bạn. Hãy hiện mã mới và quét lại.</string>
     <string name="pair_refused_other">Điện thoại của bạn không thể thêm %1$s này. Hãy hiện mã mới và quét lại.</string>

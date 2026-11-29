@@ -116,6 +116,7 @@
     <string name="approval_security_key_add_plug_in">Colokkan kunci Anda untuk menambahkannya.</string>
     <string name="approval_security_key_add_skip">Tidak punya kunci? Setujui di ponsel Anda saja: saat komputer ini memerlukan persetujuan Anda, ponsel Anda meminta sidik jari atau wajah Anda.</string>
     <string name="approval_security_key_add_title">Tambahkan kunci keamanan Anda ke komputer ini</string>
+    <string name="approval_security_key_add_title_optional">Kunci keamanan untuk komputer ini (opsional)</string>
     <string name="approval_security_key_add_what">Kunci keamanan adalah kunci USB kecil, seperti YubiKey, untuk menyetujui di komputer ini. Kunci ini opsional.</string>
     <string name="approval_security_key_before">Ini memerlukan kunci keamanan Anda: %1$s. Colokkan, sentuh, lalu masukkan PIN-nya.</string>
     <string name="approval_security_key_enter_pin">Masukkan PIN kunci keamanan Anda. tafs memintanya setiap kali dan tidak pernah menyimpannya.</string>
@@ -1632,6 +1633,7 @@
     <string name="pair_new_code">Tampilkan kode baru</string>
     <string name="pair_passkey_why_body">Tetap berada di %1$s ini dan dibuka dengan: %2$s. Dengannya %1$s ini menyetujui tindakan tafs Anda, dan tidak ada yang disetujui tanpa Anda. Windows kemudian meminta wajah, sidik jari, atau PIN Anda.</string>
     <string name="pair_passkey_why_go">Buat kunci sandi</string>
+    <string name="pair_passkey_why_optional">Ini opsional. Tanpanya, %1$s ini tetap menampilkan tafs Anda, dan Anda menyetujui di ponsel.</string>
     <string name="pair_passkey_why_title">Buat kunci sandi untuk %1$s ini</string>
     <string name="pair_refused_key_registered">Ponsel Anda mengatakan %1$s ini sudah dipasangkan dengan akun Anda. Tampilkan kode baru lalu pindai lagi.</string>
     <string name="pair_refused_other">Ponsel Anda tidak dapat menambahkan %1$s ini. Tampilkan kode baru lalu pindai lagi.</string>

@@ -57,6 +57,7 @@
   "approval.security_key.add_plug_in": "추가하려면 키를 꽂으세요.",
   "approval.security_key.add_skip": "키가 없나요? 대신 휴대폰에서 승인하세요. 이 컴퓨터에 승인이 필요하면 휴대폰이 지문 또는 얼굴을 요청합니다.",
   "approval.security_key.add_title": "이 컴퓨터에 보안 키 추가",
+  "approval.security_key.add_title_optional": "이 컴퓨터용 보안 키(선택 사항)",
   "approval.security_key.add_what": "보안 키는 YubiKey 같은 작은 USB 키로, 이 컴퓨터에서 승인할 때 씁니다. 선택 사항입니다.",
   "approval.security_key.before": "보안 키가 필요합니다: {act}. 보안 키를 꽂고 터치한 뒤 PIN을 입력하세요.",
   "approval.security_key.enter_pin": "보안 키의 PIN을 입력하세요. tafs는 매번 PIN을 묻고 저장하지 않습니다.",

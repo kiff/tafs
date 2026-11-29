@@ -116,6 +116,7 @@
     <string name="approval_security_key_add_plug_in">追加するには、キーを差し込んでください。</string>
     <string name="approval_security_key_add_skip">キーがない場合は、代わりにスマートフォンで承認してください。このコンピュータで承認が必要になると、スマートフォンが指紋または顔を求めます。</string>
     <string name="approval_security_key_add_title">このコンピュータにセキュリティキーを追加</string>
+    <string name="approval_security_key_add_title_optional">このコンピュータ用のセキュリティキー（任意）</string>
     <string name="approval_security_key_add_what">セキュリティキーは、YubiKeyなどの小さなUSBキーで、このコンピュータでの承認に使います。使うかどうかは任意です。</string>
     <string name="approval_security_key_before">この操作にはセキュリティキーが必要です：%1$s。キーを差し込み、タッチして、PIN を入力してください。</string>
     <string name="approval_security_key_enter_pin">セキュリティキーのPINを入力してください。tafsは毎回PINを求め、保存することはありません。</string>
@@ -1632,6 +1633,7 @@
     <string name="pair_new_code">新しいコードを表示</string>
     <string name="pair_passkey_why_body">パスキーは%2$sで保護され、この%1$sに保存されます。これにより、この%1$sでtafsの操作を承認でき、あなたなしで承認されることはありません。次にWindowsが顔、指紋、またはPINを求めます。</string>
     <string name="pair_passkey_why_go">パスキーを作成</string>
+    <string name="pair_passkey_why_optional">パスキーは任意です。なくても、この%1$sにtafsは表示され、承認はスマートフォンで行います。</string>
     <string name="pair_passkey_why_title">この%1$sのパスキーを作成</string>
     <string name="pair_refused_key_registered">スマートフォンによると、この%1$sはすでにアカウントとペアリングされています。新しいコードを表示して、もう一度スキャンしてください。</string>
     <string name="pair_refused_other">スマートフォンでこの%1$sを追加できませんでした。新しいコードを表示して、もう一度スキャンしてください。</string>

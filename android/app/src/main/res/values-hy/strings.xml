@@ -117,6 +117,7 @@
     <string name="approval_security_key_add_plug_in">Ավելացնելու համար միացրեք ձեր բանալին։</string>
     <string name="approval_security_key_add_skip">Բանալի չունե՞ք։ Փոխարենը հաստատեք ձեր հեռախոսով․ երբ այս համակարգչին ձեր համաձայնությունն է պետք, հեռախոսը խնդրում է ձեր մատնահետքը կամ դեմքը։</string>
     <string name="approval_security_key_add_title">Ավելացրեք ձեր անվտանգության բանալին այս համակարգչին</string>
+    <string name="approval_security_key_add_title_optional">Անվտանգության բանալի այս համակարգչի համար (ըստ ցանկության)</string>
     <string name="approval_security_key_add_what">Անվտանգության բանալին փոքր USB բանալի է, օրինակ՝ YubiKey, որով հաստատում եք այս համակարգչում։ Այն պարտադիր չէ։</string>
     <string name="approval_security_key_before">Սրա համար պետք է ձեր անվտանգության բանալին՝ %1$s։ Միացրեք այն, հպեք և մուտքագրեք դրա PIN-ը։</string>
     <string name="approval_security_key_enter_pin">Մուտքագրեք ձեր անվտանգության բանալու PIN-ը։ tafs-ը այն խնդրում է ամեն անգամ և երբեք չի պահում։</string>
@@ -1692,6 +1693,7 @@
     <string name="pair_new_code">Ցույց տվեք նոր կոդ</string>
     <string name="pair_passkey_why_body">Այն մնում է այս սարքում (%1$s), %2$s-ի հետևում։ Դրանով այս սարքը (%1$s) հաստատում է ձեր taf-երի գործողությունները, և ոչինչ չի հաստատվում առանց ձեզ։ Windows-ը հաջորդ քայլին կխնդրի ձեր դեմքը, մատնահետքը կամ PIN-ը։</string>
     <string name="pair_passkey_why_go">Ստեղծեք մուտքի բանալի</string>
+    <string name="pair_passkey_why_optional">Այն պարտադիր չէ։ Առանց դրա էլ այս սարքը (%1$s) ցույց է տալիս ձեր tafs-ը, իսկ հաստատում եք հեռախոսով։</string>
     <string name="pair_passkey_why_title">Ստեղծեք մուտքի բանալի այս սարքի համար (%1$s)</string>
     <string name="pair_refused_key_registered">Ձեր հեռախոսն ասում է, որ այս սարքը (%1$s) արդեն զուգակցված է ձեր հաշվի հետ։ Ցույց տվեք նոր կոդ և նորից սկանավորեք։</string>
     <string name="pair_refused_other">Ձեր հեռախոսը չկարողացավ ավելացնել այս սարքը (%1$s)։ Ցույց տվեք նոր կոդ և նորից սկանավորեք։</string>

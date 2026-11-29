@@ -118,6 +118,7 @@
     <string name="approval_security_key_add_plug_in">Kad pridėtumėte raktą, prijunkite jį.</string>
     <string name="approval_security_key_add_skip">Neturite rakto? Tvirtinkite telefone: kai šiam kompiuteriui reikės jūsų sutikimo, telefonas paprašys piršto atspaudo arba veido.</string>
     <string name="approval_security_key_add_title">Pridėkite saugos raktą prie šio kompiuterio</string>
+    <string name="approval_security_key_add_title_optional">Saugos raktas šiam kompiuteriui (neprivaloma)</string>
     <string name="approval_security_key_add_what">Saugos raktas yra mažas USB raktas, pavyzdžiui, „YubiKey“, kuriuo tvirtinate šiame kompiuteryje. Jis neprivalomas.</string>
     <string name="approval_security_key_before">Tam reikia jūsų saugos rakto: %1$s. Prijunkite jį, palieskite ir įveskite jo PIN.</string>
     <string name="approval_security_key_enter_pin">Įveskite saugos rakto PIN. tafs jo prašo kaskart ir niekada jo nesaugo.</string>
@@ -1752,6 +1753,7 @@
     <string name="pair_new_code">Rodyti naują kodą</string>
     <string name="pair_passkey_why_body">Jis lieka šiame įrenginyje (%1$s), apsaugotas: %2$s. Su juo šis įrenginys tvirtina jūsų taf veiksmus, ir niekas nepatvirtinama be jūsų. Toliau Windows paprašys jūsų veido, piršto atspaudo ar PIN.</string>
     <string name="pair_passkey_why_go">Sukurti prieigos raktą</string>
+    <string name="pair_passkey_why_optional">Jis neprivalomas. Be jo šis įrenginys (%1$s) vis tiek rodo jūsų taf, o tvirtinate telefone.</string>
     <string name="pair_passkey_why_title">Sukurkite prieigos raktą šiam įrenginiui (%1$s)</string>
     <string name="pair_refused_key_registered">Jūsų telefonas praneša, kad šis įrenginys (%1$s) jau susietas su jūsų paskyra. Parodykite naują kodą ir nuskaitykite jį dar kartą.</string>
     <string name="pair_refused_other">Jūsų telefonui nepavyko pridėti šio įrenginio (%1$s). Parodykite naują kodą ir nuskaitykite jį dar kartą.</string>

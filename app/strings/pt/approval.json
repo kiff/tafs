@@ -57,6 +57,7 @@
   "approval.security_key.add_plug_in": "Ligue a sua chave para a adicionar.",
   "approval.security_key.add_skip": "Sem chave? Aprove antes no telemóvel: quando este computador precisar do seu ok, o telemóvel pede a sua impressão digital ou o seu rosto.",
   "approval.security_key.add_title": "Adicionar a sua chave de segurança a este computador",
+  "approval.security_key.add_title_optional": "Uma chave de segurança para este computador (opcional)",
   "approval.security_key.add_what": "Uma chave de segurança é uma pequena chave USB, como uma YubiKey, que aprova neste computador. É opcional.",
   "approval.security_key.before": "Isto precisa da sua chave de segurança: {act}. Ligue-a, toque nela e introduza o respetivo PIN.",
   "approval.security_key.enter_pin": "Introduza o PIN da sua chave de segurança. O tafs pede-o sempre e nunca o guarda.",

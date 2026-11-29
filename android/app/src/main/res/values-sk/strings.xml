@@ -118,6 +118,7 @@
     <string name="approval_security_key_add_plug_in">Kľúč pridáte, keď ho pripojíte.</string>
     <string name="approval_security_key_add_skip">Nemáte kľúč? Schvaľujte v telefóne: keď tento počítač potrebuje váš súhlas, telefón si vypýta odtlačok prsta alebo tvár.</string>
     <string name="approval_security_key_add_title">Pridajte svoj bezpečnostný kľúč k tomuto počítaču</string>
+    <string name="approval_security_key_add_title_optional">Bezpečnostný kľúč pre tento počítač (voliteľné)</string>
     <string name="approval_security_key_add_what">Bezpečnostný kľúč je malý USB kľúč, napríklad YubiKey, ktorým na tomto počítači schvaľujete. Je voliteľný.</string>
     <string name="approval_security_key_before">Na to je potrebný váš bezpečnostný kľúč: %1$s. Pripojte ho, dotknite sa ho a zadajte jeho PIN.</string>
     <string name="approval_security_key_enter_pin">Zadajte PIN bezpečnostného kľúča. tafs sa naň opýta zakaždým a nikdy ho neukladá.</string>
@@ -1752,6 +1753,7 @@
     <string name="pair_new_code">Zobraziť nový kód</string>
     <string name="pair_passkey_why_body">Zostane na tomto zariadení (%1$s), chránený cez %2$s. S ním toto zariadenie schvaľuje akcie vašich tafov a bez vás sa nič neschváli. Windows sa potom opýta na tvár, odtlačok prsta alebo PIN.</string>
     <string name="pair_passkey_why_go">Vytvoriť prístupový kľúč</string>
+    <string name="pair_passkey_why_optional">Je voliteľný. Bez neho toto zariadenie (%1$s) stále zobrazuje vaše tafy a schvaľujete v telefóne.</string>
     <string name="pair_passkey_why_title">Vytvoriť prístupový kľúč pre toto zariadenie (%1$s)</string>
     <string name="pair_refused_key_registered">Telefón uvádza, že tento %1$s je už s vaším účtom spárovaný. Zobrazte nový kód a naskenujte ho znova.</string>
     <string name="pair_refused_other">Telefón nemohol tento %1$s pridať. Zobrazte nový kód a naskenujte ho znova.</string>

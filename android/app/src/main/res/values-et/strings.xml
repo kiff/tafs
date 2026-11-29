@@ -117,6 +117,7 @@
     <string name="approval_security_key_add_plug_in">Lisamiseks ühenda oma võti.</string>
     <string name="approval_security_key_add_skip">Võtit pole? Kinnita hoopis telefonis: kui see arvuti vajab sinu nõusolekut, küsib telefon sinu sõrmejälge või nägu.</string>
     <string name="approval_security_key_add_title">Lisa oma turvavõti sellesse arvutisse</string>
+    <string name="approval_security_key_add_title_optional">Turvavõti sellele arvutile (valikuline)</string>
     <string name="approval_security_key_add_what">Turvavõti on väike USB-võti, näiteks YubiKey, millega selles arvutis kinnitad. See on valikuline.</string>
     <string name="approval_security_key_before">See vajab sinu turvavõtit: %1$s. Ühenda see, puuduta seda ja sisesta selle PIN.</string>
     <string name="approval_security_key_enter_pin">Sisesta oma turvavõtme PIN-kood. tafs küsib seda iga kord ega salvesta seda kunagi.</string>
@@ -1692,6 +1693,7 @@
     <string name="pair_new_code">Näita uut koodi</string>
     <string name="pair_passkey_why_body">See jääb sellesse seadmesse (%1$s), kaitstuna %2$s abil. Sellega kinnitab see %1$s sinu tafide toiminguid ja ilma sinuta ei kinnitata midagi. Järgmiseks küsib Windows sinu nägu, sõrmejälge või PIN-koodi.</string>
     <string name="pair_passkey_why_go">Loo pääsuvõti</string>
+    <string name="pair_passkey_why_optional">See on valikuline. Ilma selleta näitab see %1$s ikka sinu tafe ja sa kinnitad telefonis.</string>
     <string name="pair_passkey_why_title">Loo pääsuvõti: see %1$s</string>
     <string name="pair_refused_key_registered">Telefoni järgi on see %1$s sinu kontoga juba seotud. Näita uut koodi ja skanni see uuesti.</string>
     <string name="pair_refused_other">Telefon ei saanud seda seadet lisada (%1$s). Näita uut koodi ja skanni see uuesti.</string>

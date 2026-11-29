@@ -117,6 +117,7 @@
     <string name="approval_security_key_add_plug_in">थप्न आफ्नो कुञ्जी जोड्नुहोस्।</string>
     <string name="approval_security_key_add_skip">कुञ्जी छैन? यसको सट्टा फोनमा स्वीकृत गर्नुहोस्: यो कम्प्युटरलाई तपाईंको सहमति चाहिँदा तपाईंको फोनले औँठाछाप वा अनुहार माग्छ।</string>
     <string name="approval_security_key_add_title">आफ्नो सुरक्षा कुञ्जी यो कम्प्युटरमा थप्नुहोस्</string>
+    <string name="approval_security_key_add_title_optional">यो कम्प्युटरका लागि सुरक्षा कुञ्जी (ऐच्छिक)</string>
     <string name="approval_security_key_add_what">सुरक्षा कुञ्जी YubiKey जस्तो सानो USB कुञ्जी हो, जसले यो कम्प्युटरमा स्वीकृत गर्छ। यो ऐच्छिक हो।</string>
     <string name="approval_security_key_before">यसका लागि तपाईंको सुरक्षा कुञ्जी चाहिन्छ: %1$s। यसलाई जोड्नुहोस्, छुनुहोस् र यसको PIN हाल्नुहोस्।</string>
     <string name="approval_security_key_enter_pin">आफ्नो सुरक्षा कुञ्जीको PIN हाल्नुहोस्। tafs ले यो हरेक पटक सोध्छ र कहिल्यै भण्डारण गर्दैन।</string>
@@ -1692,6 +1693,7 @@
     <string name="pair_new_code">नयाँ कोड देखाउनुहोस्</string>
     <string name="pair_passkey_why_body">यो यस %1$s मा %2$s पछाडि रहन्छ। यसद्वारा यो %1$s ले तपाईंका taf का कार्यहरू स्वीकृत गर्छ, र तपाईंविना केही स्वीकृत हुँदैन। अब Windows ले तपाईंको अनुहार, फिंगरप्रिन्ट वा PIN माग्छ।</string>
     <string name="pair_passkey_why_go">पासकी बनाउनुहोस्</string>
+    <string name="pair_passkey_why_optional">यो ऐच्छिक हो। यसबिना पनि यो %1$s ले तपाईंका taf देखाउँछ, र तपाईं फोनमा स्वीकृत गर्नुहुन्छ।</string>
     <string name="pair_passkey_why_title">यो %1$s का लागि पासकी बनाउनुहोस्</string>
     <string name="pair_refused_key_registered">तपाईंको फोन भन्छ कि यो %1$s तपाईंको खातासँग पहिल्यै जोडिएको छ। नयाँ कोड देखाएर फेरि स्क्यान गर्नुहोस्।</string>
     <string name="pair_refused_other">तपाईंको फोनले यो %1$s थप्न सकेन। नयाँ कोड देखाएर फेरि स्क्यान गर्नुहोस्।</string>

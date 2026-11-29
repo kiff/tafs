@@ -116,6 +116,7 @@
     <string name="approval_security_key_add_plug_in">សូមដោតកូនសោរបស់អ្នក ដើម្បីបន្ថែមវា។</string>
     <string name="approval_security_key_add_skip">គ្មានកូនសោទេ? សូមអនុម័តលើទូរសព្ទវិញ៖ ពេលកុំព្យូទ័រនេះត្រូវការការយល់ព្រមពីអ្នក ទូរសព្ទរបស់អ្នកនឹងសុំស្នាមម្រាមដៃ ឬមុខរបស់អ្នក។</string>
     <string name="approval_security_key_add_title">បន្ថែមសោសុវត្ថិភាពរបស់អ្នកទៅកុំព្យូទ័រនេះ</string>
+    <string name="approval_security_key_add_title_optional">សោសុវត្ថិភាពសម្រាប់កុំព្យូទ័រនេះ (មិនចាំបាច់)</string>
     <string name="approval_security_key_add_what">សោសុវត្ថិភាពគឺជាកូនសោ USB តូចមួយ ដូចជា YubiKey ដែលប្រើសម្រាប់អនុម័តនៅលើកុំព្យូទ័រនេះ។ វាមិនចាំបាច់ទេ។</string>
     <string name="approval_security_key_before">នេះត្រូវការសោសុវត្ថិភាពរបស់អ្នក៖ %1$s។ ដោតវា ចុចវា ហើយបញ្ចូល PIN របស់វា។</string>
     <string name="approval_security_key_enter_pin">បញ្ចូល PIN នៃសោសុវត្ថិភាពរបស់អ្នក។ tafs សុំវារាល់ពេល ហើយមិនដែលរក្សាទុកទេ។</string>
@@ -1632,6 +1633,7 @@
     <string name="pair_new_code">បង្ហាញលេខកូដថ្មី</string>
     <string name="pair_passkey_why_body">វាស្ថិតនៅលើ %1$s នេះ ក្រោយ %2$s។ ជាមួយវា %1$s នេះអនុម័តសកម្មភាពរបស់ taf របស់អ្នក ហើយគ្មានអ្វីត្រូវបានអនុម័តដោយគ្មានអ្នកទេ។ បន្ទាប់មក Windows នឹងសុំមុខ ស្នាមម្រាមដៃ ឬ PIN របស់អ្នក។</string>
     <string name="pair_passkey_why_go">បង្កើត passkey</string>
+    <string name="pair_passkey_why_optional">វាមិនចាំបាច់ទេ។ ទោះគ្មានវា %1$s នេះនៅតែបង្ហាញ taf របស់អ្នក ហើយអ្នកអនុម័តលើទូរសព្ទ។</string>
     <string name="pair_passkey_why_title">បង្កើត passkey សម្រាប់ %1$s នេះ</string>
     <string name="pair_refused_key_registered">ទូរសព្ទរបស់អ្នកនិយាយថា %1$s នេះត្រូវបានផ្គូផ្គងជាមួយគណនីរបស់អ្នករួចហើយ។ បង្ហាញលេខកូដថ្មី រួចស្កែនម្តងទៀត។</string>
     <string name="pair_refused_other">ទូរសព្ទរបស់អ្នកមិនអាចបន្ថែម %1$s នេះបានទេ។ បង្ហាញលេខកូដថ្មី រួចស្កែនម្តងទៀត។</string>

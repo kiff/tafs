@@ -57,6 +57,7 @@
   "approval.security_key.add_plug_in": "Steck deinen Schlüssel ein, um ihn hinzuzufügen.",
   "approval.security_key.add_skip": "Kein Schlüssel? Genehmige stattdessen auf deinem Handy: Wenn dieser Computer dein OK braucht, fragt dein Handy nach deinem Fingerabdruck oder Gesicht.",
   "approval.security_key.add_title": "Deinen Sicherheitsschlüssel zu diesem Computer hinzufügen",
+  "approval.security_key.add_title_optional": "Ein Sicherheitsschlüssel für diesen Computer (optional)",
   "approval.security_key.add_what": "Ein Sicherheitsschlüssel ist ein kleiner USB-Schlüssel, etwa ein YubiKey, mit dem du auf diesem Computer genehmigst. Er ist optional.",
   "approval.security_key.before": "Dafür brauchst du deinen Sicherheitsschlüssel: {act}. Steck ihn ein, berühre ihn und gib seine PIN ein.",
   "approval.security_key.enter_pin": "Gib die PIN deines Sicherheitsschlüssels ein. tafs fragt jedes Mal danach und speichert sie nie.",

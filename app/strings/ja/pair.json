@@ -11,6 +11,7 @@
   "pair.new_code": "新しいコードを表示",
   "pair.passkey_why_body": "パスキーは{biometry}で保護され、この{device}に保存されます。これにより、この{device}でtafsの操作を承認でき、あなたなしで承認されることはありません。次にWindowsが顔、指紋、またはPINを求めます。",
   "pair.passkey_why_go": "パスキーを作成",
+  "pair.passkey_why_optional": "パスキーは任意です。なくても、この{device}にtafsは表示され、承認はスマートフォンで行います。",
   "pair.passkey_why_title": "この{device}のパスキーを作成",
   "pair.refused_key_registered": "スマートフォンによると、この{device}はすでにアカウントとペアリングされています。新しいコードを表示して、もう一度スキャンしてください。",
   "pair.refused_other": "スマートフォンでこの{device}を追加できませんでした。新しいコードを表示して、もう一度スキャンしてください。",

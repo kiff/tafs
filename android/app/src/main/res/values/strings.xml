@@ -117,6 +117,7 @@
     <string name="approval_security_key_add_plug_in">Plug in your key to add it.</string>
     <string name="approval_security_key_add_skip">No key? Approve on your phone instead: when this computer needs your OK, your phone asks for your fingerprint or face.</string>
     <string name="approval_security_key_add_title">Add your security key to this computer</string>
+    <string name="approval_security_key_add_title_optional">A security key for this computer (optional)</string>
     <string name="approval_security_key_add_what">A security key is a small USB key, such as a YubiKey, that approves things on this computer. It\'s optional.</string>
     <string name="approval_security_key_before">This needs your security key: %1$s. Plug it in, then touch it and enter its PIN.</string>
     <string name="approval_security_key_enter_pin">Enter your security key\'s PIN. tafs asks for it each time and never stores it.</string>
@@ -1692,6 +1693,7 @@
     <string name="pair_new_code">Show a new code</string>
     <string name="pair_passkey_why_body">It stays on this %1$s, behind %2$s. With it, this %1$s approves your tafs\' actions, and nothing is approved without you. Windows asks for your face, fingerprint or PIN next.</string>
     <string name="pair_passkey_why_go">Make the passkey</string>
+    <string name="pair_passkey_why_optional">It\'s optional. Without it, this %1$s still shows your tafs, and you approve on your phone.</string>
     <string name="pair_passkey_why_title">Make a passkey for this %1$s</string>
     <string name="pair_refused_key_registered">Your phone says this %1$s is already paired with your account. Show a new code and scan it again.</string>
     <string name="pair_refused_other">Your phone couldn\'t add this %1$s. Show a new code and scan it again.</string>

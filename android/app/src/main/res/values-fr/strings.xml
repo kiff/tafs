@@ -117,6 +117,7 @@
     <string name="approval_security_key_add_plug_in">Branchez votre clé pour l\'ajouter.</string>
     <string name="approval_security_key_add_skip">Pas de clé ? Approuvez plutôt sur votre téléphone : quand cet ordinateur a besoin de votre accord, votre téléphone vous demande votre empreinte digitale ou votre visage.</string>
     <string name="approval_security_key_add_title">Ajouter votre clé de sécurité à cet ordinateur</string>
+    <string name="approval_security_key_add_title_optional">Une clé de sécurité pour cet ordinateur (facultative)</string>
     <string name="approval_security_key_add_what">Une clé de sécurité est une petite clé USB, comme une YubiKey, qui approuve sur cet ordinateur. Elle est facultative.</string>
     <string name="approval_security_key_before">Il faut votre clé de sécurité : %1$s. Branchez-la, touchez-la, puis saisissez son code PIN.</string>
     <string name="approval_security_key_enter_pin">Saisissez le code PIN de votre clé de sécurité. tafs le demande à chaque fois et ne l\'enregistre jamais.</string>
@@ -1692,6 +1693,7 @@
     <string name="pair_new_code">Afficher un nouveau code</string>
     <string name="pair_passkey_why_body">Elle reste sur %3$s, protégée par %2$s. Avec elle, %3$s approuve les actions de vos tafs, et rien n\'est approuvé sans vous. Windows vous demande ensuite votre visage, votre empreinte digitale ou votre code PIN.</string>
     <string name="pair_passkey_why_go">Créer la clé d\'accès</string>
+    <string name="pair_passkey_why_optional">Elle est facultative. Sans elle, %2$s affiche quand même vos tafs, et vous approuvez sur votre téléphone.</string>
     <string name="pair_passkey_why_title">Créer une clé d\'accès pour %2$s</string>
     <string name="pair_refused_key_registered">Votre téléphone indique que %2$s est déjà associé à votre compte. Affichez un nouveau code et scannez-le à nouveau.</string>
     <string name="pair_refused_other">Votre téléphone n\'a pas pu ajouter %2$s. Affichez un nouveau code et scannez-le à nouveau.</string>

@@ -11,6 +11,7 @@
   "pair.new_code": "Parādīt jaunu kodu",
   "pair.passkey_why_body": "Tā paliek šajā ierīcē ({device}), aizsargāta ar {biometry}. Ar to šis {device} apstiprina tavu taf darbības, un nekas netiek apstiprināts bez tevis. Tālāk Windows prasīs tavu seju, pirksta nospiedumu vai PIN.",
   "pair.passkey_why_go": "Izveidot piekļuves atslēgu",
+  "pair.passkey_why_optional": "Tā nav obligāta. Bez tās šis {device} joprojām rāda tavus taf, un tu apstiprini tālrunī.",
   "pair.passkey_why_title": "Izveido piekļuves atslēgu šai ierīcei ({device})",
   "pair.refused_key_registered": "Tavs tālrunis saka, ka šis {device} jau ir savienots pārī ar tavu kontu. Parādi jaunu kodu un skenē to vēlreiz.",
   "pair.refused_other": "Tavs tālrunis nevarēja pievienot šo ierīci ({device}). Parādi jaunu kodu un skenē to vēlreiz.",
