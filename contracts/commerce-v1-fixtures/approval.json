@@ -152,7 +152,7 @@
     "conversion": null,
     "approval": {
       "words": {
-        "title": "Pay €379.00 to Example GmbH on tv-shop-a.example",
+        "title": "Pay €379.00 on tv-shop-a.example",
         "subtitle": "TVs · Germany",
         "total": "€379.00",
         "total_note": "With delivery and VAT, as the checkout shows it",
@@ -182,12 +182,17 @@
         "nothing_until": "Nothing is bought until you approve.",
         "prompt": "Touch to approve this payment"
       },
-      "words_sha256": "abb16ca980022fbdaffe9fddd1031c1963495c0758c6e488a1a26123821d70f3",
+      "words_sha256": "ada724737623c2021698a9b11b7b35777a33402b9b13271f694cbd9237912155",
       "approve_on": [
         "phone_biometric",
         "security_key"
       ]
     }
+  },
+  "seller_unstated_line": {
+    "line": "commerce.seller_unstated",
+    "words_en": "The shop didn't state who sells this",
+    "about": "Drawn by the app where the seller would go, since the case names no seller; the approval words name only the shop's domain."
   },
   "other_currency": {
     "not_served_yet": true,

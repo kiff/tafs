@@ -387,5 +387,19 @@ describe("the commerce v1 fixtures", () => {
     expect(ck.approval.words.seller).toBeUndefined();
     expect(ck.approval.words_sha256).toBe(sha256(ck.approval.words));
     expect(ck.approval.approve_on.length).toBeGreaterThan(0);
+    // The words a person signs never name a seller the case doesn't: no legal name from any fixture appears in them.
+    const legalNames = new Set<string>();
+    const collect = (o: any): void => {
+      if (Array.isArray(o)) return o.forEach(collect);
+      if (o && typeof o === "object") {
+        if (typeof o.legal_name === "string") legalNames.add(o.legal_name);
+        Object.values(o).forEach(collect);
+      }
+    };
+    Object.values(fixtures).forEach(collect);
+    expect(legalNames.size).toBeGreaterThan(0);
+    const signed = JSON.stringify(ck.approval.words);
+    for (const n of legalNames) expect(signed, n).not.toContain(n);
+    expect(F("approval.json").seller_unstated_line.line).toBe("commerce.seller_unstated");
   });
 });
