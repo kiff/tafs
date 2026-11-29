@@ -6826,8 +6826,11 @@ class AppModel(
    */
   suspend fun disconnectUnused(tafId: String, grantId: String): Boolean {
     if (_state.value.mode != Mode.kiff) return false
+    // tafs cloud knows the taf by its own id, as the setup read sends it; the phone's id for it is KIFF's agent, which tafs cloud
+    // answers 404 "no such taf" (154 sent that, and the check could never pass). A taf tafs cloud doesn't list: nothing is asked.
+    val id = _state.value.taf(tafId)?.cloudId ?: return false
     try {
-      cloud.disconnectCheck(tafId, grantId, connectAppsProof())
+      cloud.disconnectCheck(id, grantId, connectAppsProof())
     } catch (e: CancellationException) {
       throw e
     } catch (e: CloudError) {
@@ -8603,15 +8606,19 @@ class AppModel(
     val cloudId = _state.value.taf(tafId)?.cloudId
     if (_state.value.mode != Mode.kiff || cloudId == null) return
     val generation = accountGeneration
-    try {
-      cloud.cancelSwitch(cloudId)
+    val words = try {
+      cloud.cancelSwitch(cloudId).words?.takeIf { it.isNotBlank() }
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
       if (generation != accountGeneration) return
       versionError(tafId, Words.Version.switchNotCancelled(why = ErrorWords.of(e)))
+      null
     }
     loadVersions(tafId)
+    // Cancelled because the version couldn't go live (its Card was confirmed already, and stays): tafs cloud's words say why,
+    // so Cancel never looks like it quietly did nothing. Set after the read, which clears the taf's version error once it loads.
+    if (words != null && generation == accountGeneration) versionError(tafId, words)
   }
 
   // MARK: Doors (docs/doors.md)

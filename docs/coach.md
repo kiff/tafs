@@ -687,6 +687,16 @@ once KIFF has the Card. A switch whose Card isn't confirmed can be dropped
    7 days unused. Its chat is then deleted, and the version keeps one line with KIFF's
    counts.
 
+**A fresh sign-in during a trial** is for the version being tried: Coach drafts its Cards
+again on the new connection, with exactly its tools and limits, and shows the result with
+`repoints` (its number and the new draft), never a new version. tafs cloud re-points only
+the version whose trial is open. A version the owner names but isn't trying is tried
+first, then re-pointed: Coach says so and never copies it into a new version
+(`improve-a-taf@9`).
+
+A browser taf's Card says it opens pages on its sites and reads them, never that it only
+reads: opening a page can act on a site (`a-browser-taf@10`).
+
 ## Coach's own tools
 
 Coach can act on the account's tafs through a small MCP server in tafs cloud

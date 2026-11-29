@@ -821,6 +821,7 @@ export const ko: Words = {
   trial_title: (n: number) => `버전 ${n} 시험 중`,
   runs_title: "실행 기록",
   install_no_tool: (n: number) => `버전 ${n}이(가) 설치되지 않았습니다: 예약 확인이 지금 이 taf의 어떤 연결로도 접근할 수 없는 것을 읽습니다. Coach에게 taf가 읽을 수 있는 것으로 확인을 바꾸도록 요청한 뒤 그 버전을 설치하세요.`,
+  install_check_changed: (n: number) => `버전 ${n}이(가) 설치되지 않았습니다: 확인이 읽을 내용이 보신 뒤에 바뀌었습니다. 버전을 다시 확인한 다음 설치하세요.`,
   install_not_a_read: (n: number) => `버전 ${n}이(가) 설치되지 않았습니다: 예약 확인이 무언가를 바꾸게 되는데, 확인은 읽기만 할 수 있습니다. Coach에게 읽기만 하는 확인으로 바꾸도록 요청한 뒤 그 버전을 설치하세요.`,
   coach_line_raw_result: "끝났습니다: 답을 보려면 실행을 여세요.",
   runs_more: "모든 실행 보기",

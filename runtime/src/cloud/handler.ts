@@ -5519,15 +5519,21 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     await oneNewConnectionPerApp(event, taf, n, draft, deps);
     // Its check reads a connection that's gone, and its Card names the same read on its new one: moved now, at the owner's
     // Try, before any install, so the version's dial (and Versions) says what it reads.
-    const moved = await checkFollowsDraft(event, me, taf, n, draft, deps);
-    return { draft, ...(moved ? { check_moved: moved } : {}) };
+    const plan = await planCheckMove(event, me, taf, n, await draftActions(event, draft, deps), deps);
+    // On the version's own dial it's written now, so its dial says what it reads; with no dial of its own it's only named,
+    // and the trial's Install carries it back to go live with it.
+    if (plan?.onDial && !(await writeCheckMove(me, taf, n, plan, deps))) return { draft };
+    return { draft, ...checkMovedOf(plan) };
   }
   if (sub === "switch") {
     if (version.live) throw new HTTPError(409, "that version is live already");
     const again = parseBody(event).redraft === true;
     const state = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
     const sw = state.switching;
-    if (sw && sw.n === n && !again) return { switching: sw };
+    // Where its check would move, named for the confirmation the owner signs (planCheckMove), on every answer: a switch
+    // under way too, as Finish asks for it again. Nothing is written here.
+    const movedFor = async (d: string | undefined) => checkMovedOf(d ? await planCheckMove(event, me, taf, n, await draftActions(event, d, deps), deps) : undefined);
+    if (sw && sw.n === n && !again) return { switching: sw, ...(await movedFor(sw.draft)) };
     // The version it leaves keeps the Cards it ran under, for going back to it.
     await recordLiveCards(event, me, taf, state, deps);
     const draft = await draftFor(event, me, taf, version, again, deps);
@@ -5535,12 +5541,17 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     if (draft) await oneNewConnectionPerApp(event, taf, n, draft, deps);
     // Drafted again for a switch under way: it waits for the new draft instead,
     // its mark kept, so no run starts in between.
-    if (sw && sw.n === n && draft) return { switching: await agentsCall(() => deps.agents.replaceSwitchDraft(me.tenantID, taf.id, n, draft)) };
+    if (sw && sw.n === n && draft) return { switching: await agentsCall(() => deps.agents.replaceSwitchDraft(me.tenantID, taf.id, n, draft)), ...(await movedFor(draft)) };
     if (sw && sw.n === n) await agentsCall(() => deps.agents.cancelSwitch(me.tenantID, taf.id));
+    // Its check reads a connection that's gone and its Card names the same read on its new one: named in the answer, so the
+    // confirmation the owner fingerprints says what it will read. Nothing is written here: going live moves it only when
+    // the install carries back that same read (goLive), never silently.
+    const moved = await movedFor(draft);
     const began = await beginSwitch(me, taf, n, draft, parseBody(event).stop_blocking === true, deps);
     // A task that waited on the owner's answer and was stopped to let the version in: said, so the apps tell the owner (and
     // offer to send its message again), never a silent stop (23 Nov, the owner's panel test).
-    return { switching: began.switching, ...(began.stopped.length ? { stopped: began.stopped, words: wordsIn(langOf(event)).switch_stopped } : {}) };
+    return { switching: began.switching, ...(began.stopped.length ? { stopped: began.stopped, words: wordsIn(langOf(event)).switch_stopped } : {}),
+      ...moved };
   }
   if (sub === "live") {
     // The draft the switch waits for: prepared by switch, or the version's own.
@@ -5560,7 +5571,8 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     if (!pending && version.cards?.length && !sameCards(await liveCards(event, taf, deps), version.cards)) {
       throw new HTTPError(409, "begin the switch: this version's Cards need restoring first");
     }
-    await goLive(event, me, taf, n, deps);
+    // The read its check moves to, as the owner was shown it (the switch's check_moved: its tool and grant): carried back, or none.
+    await goLive(event, me, taf, n, deps, shownCheckOf(parseBody(event).check));
     return { live: n };
   }
   throw new HTTPError(404, "not found");
@@ -5679,7 +5691,7 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
     if (!(await draftConfirmed(token, open.draft, deps.fetch, deps.kiffBase))) throw new HTTPError(409, "confirm this version's Card first");
     // A retry after the version went live but the trial didn't end only ends the trial.
     const live = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions.find((v) => v.live)?.n;
-    if (live !== open.n) await goLive(event, me, taf, open.n, deps);
+    if (live !== open.n) await goLive(event, me, taf, open.n, deps, shownCheckOf(parseBody(event).check));
     // Live already, but its dial not written (applyKnob failed after the switch): write it now.
     else if (taf.knobs?.[String(open.n)] && taf.knobApplied !== open.n) await applyKnob(me, taf, open.n, deps);
     const counts = (await trialOf(token, open.draft, deps.fetch, deps.kiffBase)) ?? { calls: 0, held: 0, refused: 0 };
@@ -5735,65 +5747,115 @@ async function openTrialOf(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<Tria
  * gets Cards of its own and the live ones keep their counters.
  */
 /**
- * A version's check whose read no connection of the taf has now (kiff/agents' no_tool) moves to the same read on a
- * connection the version's own draft names: the same app and vendor tool, read-only, with the same pins, on a tool the
- * draft's Cards name, and a read by kiff/agents' own check. Only on the version's own dial, with everything else of the
- * check kept (arguments, items, cursor). Exactly one such tool, or nothing moves; any read that fails moves nothing,
- * and the install still refuses a read the taf lacks (refuseCheckWithoutTool). Answers the tool it now reads.
+ * Where a version's check would move (the owner's Try, Install), with nothing written: its read no connection of the taf
+ * has now (kiff/agents' no_tool), and exactly one read, on a tool `onCard` names (the version's own draft, or its Cards
+ * in force at go-live), is the same read on another connection. The same app, vendor tool and pins as the old read while
+ * the gateway lists it; once its connection is gone from the gateway, the vendor tool the old name carries, with no pins.
+ * Read-only, and a read by kiff/agents' own check. Everything else of the check is kept. Undefined when nothing moves,
+ * or when any read fails. `onDial` says where it's written: the version's own dial, else the taf's schedule.
  */
-async function checkFollowsDraft(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, draft: string, deps: Deps): Promise<string | undefined> {
+async function planCheckMove(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, onCard: ReadonlySet<string>, deps: Deps): Promise<{ moved: Check; grant: string; onDial: boolean; words: string } | undefined> {
   if (taf.unscheduled) return undefined;
+  // Where the check lives, exactly as the install reads it (refuseCheckWithoutTool): the version's dial, else the taf's.
   const dial = taf.knobs?.[String(n)];
-  const check = dial ? dial.check ?? taf.check : undefined;
-  if (!dial || !check?.tool) return undefined;
+  const check = dial ? dial.check ?? taf.check : (await deps.agents.getSchedule(me.tenantID, taf.id).catch(() => undefined))?.check;
+  if (!check?.tool) return undefined;
+  // Why nothing moved, by a code and no ids, so the next read settles it from tafs cloud's log alone.
+  const none = (why: string) => { console.log(JSON.stringify({ event: "check_not_moved", taf: taf.id, version: n, why, on_dial: dial !== undefined })); return undefined; };
   try {
     await deps.agents.checkTool(me.tenantID, taf.id, check.tool);
     return undefined; // the taf has it: nothing to move
   } catch (err) {
-    if (!(err instanceof AgentsError && err.status === 409 && err.code === "no_tool")) return undefined;
+    if (!(err instanceof AgentsError && err.status === 409 && err.code === "no_tool")) return none("check_unread");
   }
   try {
-    const token = bearer(event);
-    const [conns, d] = await Promise.all([gatewayConnections(token, deps.fetch, deps.kiffGateway), draftInfo(token, draft, deps.fetch, deps.kiffBase)]);
+    const conns = await gatewayConnections(bearer(event), deps.fetch, deps.kiffGateway);
     const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
     const old = conns.find((c) => fold(c.name) === fold(check.tool));
-    const onDraft = new Set((d?.cards ?? []).flatMap((card) => {
-      const gs = (card as { grants?: unknown }).grants;
-      return Array.isArray(gs) ? gs.map((g) => fold((g as { action?: unknown }).action)) : [];
-    }));
-    // The old read as the gateway kept it: its app, its vendor tool and its pins. Without that, nothing to match by.
     const vendor = (c: { tool?: unknown; vendor_tool?: unknown }) => fold(c.vendor_tool) || fold(c.tool);
     const pins = (c: { vendor_pins?: unknown }) => JSON.stringify(c.vendor_pins ?? null);
     // The old read's connection already gone from the gateway (it was removed): its app and pins can't be read any more.
     // Then the read must be the vendor tool the old name carries (its job: `list_client_invoices` of
-    // `list_client_invoices_yhbp`), with no pins at all, so it never reads less narrowly than a pinned read did.
+    // `list_client_invoices_aaa1`), with no pins at all, so it never reads less narrowly than a pinned read did.
     const job = check.tool.replace(/_[a-z0-9]{4}\d{0,2}$/i, "").toLowerCase();
     const candidates = sameJobElsewhere(check.tool, conns.map((c) => c.name)).filter((name) => {
       const c = conns.find((x) => x.name === name)!;
-      if (!onDraft.has(fold(name)) || c.read_only !== true) return false;
+      if (!onCard.has(fold(name)) || c.read_only !== true) return false;
       return old
         ? fold(c.app) === fold(old.app) && vendor(c) === vendor(old) && pins(c) === pins(old)
         : vendor(c) === job && (c.vendor_pins === undefined || c.vendor_pins === null || (typeof c.vendor_pins === "object" && !Object.keys(c.vendor_pins as object).length));
     });
     const reads = (await Promise.all(candidates.map(async (t) => (await deps.agents.checkTool(me.tenantID, taf.id, t).then(() => true, () => false)) ? t : undefined)))
       .filter((t): t is string => !!t);
-    if (reads.length !== 1) return undefined;
+    if (reads.length !== 1) return none(reads.length ? "several_reads" : candidates.length ? "not_a_read" : "no_same_read");
+    const conn = conns.find((c) => c.name === reads[0]) as { title?: unknown; audience?: unknown } | undefined;
+    // The connection it's on, by its grant (the last part of its audience): a tool's name can come back on a new connection
+    // (planque reuses a removed one's four letters), so the move is bound to the grant too, never to the name alone.
+    const grant = typeof conn?.audience === "string" ? conn.audience.replace(/\/+$/, "").split("/").pop() ?? "" : "";
+    if (!grant) return none("no_grant");
+    // Its name for people, as the gateway keeps it: the words the owner signs name the read, never a tool's raw name, so
+    // a read with no title moves nothing.
+    const title = typeof conn?.title === "string" ? conn.title.trim() : "";
+    if (!title) return none("no_title");
     const moved: Check = { ...check, tool: reads[0]! };
     delete (moved as { grant?: string }).grant;
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const cur = await deps.tafs.get(me.tenantID, taf.id);
-      const own = cur?.knobs?.[String(n)];
-      if (!cur || !own) return undefined;
-      if (await deps.tafs.putIf(me.tenantID, { ...cur, knobs: { ...cur.knobs, [String(n)]: { ...own, check: moved } } }, cur)) {
-        await tellChange(me.tenantID, "taf", taf.id, deps);
-        console.log(JSON.stringify({ event: "check_moved", taf: taf.id, version: n }));
-        return moved.tool;
-      }
-    }
-    return undefined;
+    return { moved, grant, onDial: dial !== undefined, words: `${wordsIn(langOf(event)).dial_check}: ${title}` };
   } catch {
-    return undefined;
+    return none("read_failed");
   }
+}
+
+/** Writes a planned check move: on the version's own dial, else (no dial of its own) on the taf's schedule. */
+async function writeCheckMove(me: KIFFIdentity, taf: Taf, n: number, plan: { moved: Check; onDial: boolean }, deps: Deps): Promise<boolean> {
+  try {
+    if (plan.onDial) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const cur = await deps.tafs.get(me.tenantID, taf.id);
+        const own = cur?.knobs?.[String(n)];
+        if (!cur || !own) return false;
+        if (await deps.tafs.putIf(me.tenantID, { ...cur, knobs: { ...cur.knobs, [String(n)]: { ...own, check: plan.moved } } }, cur)) {
+          taf.knobs = { ...taf.knobs, [String(n)]: { ...own, check: plan.moved } };
+          await tellChange(me.tenantID, "taf", taf.id, deps);
+          console.log(JSON.stringify({ event: "check_moved", taf: taf.id, version: n }));
+          return true;
+        }
+      }
+      return false;
+    }
+    const schedule = await deps.agents.getSchedule(me.tenantID, taf.id);
+    if (!schedule) return false;
+    await deps.agents.updateSchedule(me.tenantID, { ...schedule, check: plan.moved });
+    console.log(JSON.stringify({ event: "check_moved", taf: taf.id, version: n }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The actions on the taf's agent's Cards in force, folded. Empty when they can't be read. */
+async function agentActionsInForce(event: HTTPEvent, taf: Taf, deps: Deps): Promise<Set<string>> {
+  const { mandates } = await readKIFF(bearer(event), deps.fetch, deps.kiffBase).catch(() => ({ mandates: [] as Mandate[] }));
+  return new Set(mandates.filter((m) => m.subject === taf.kiffAgent && m.active !== false).flatMap((m) => (m.grants ?? []).map((g) => g.action.trim().toLowerCase())));
+}
+
+/** A planned move as the apps read it, one shape everywhere: `check_moved: {tool, grant, words}`, or nothing. */
+function checkMovedOf(plan: { moved: Check; grant: string; words: string } | undefined): { check_moved?: { tool: string; grant: string; words: string } } {
+  return plan ? { check_moved: { tool: plan.moved.tool, grant: plan.grant, words: plan.words } } : {};
+}
+
+/** The read an install carries back as shown (`check: {tool, grant}`), or undefined for none or anything else. */
+function shownCheckOf(v: unknown): { tool: string; grant: string } | undefined {
+  const c = v as { tool?: unknown; grant?: unknown } | null;
+  return c && typeof c === "object" && typeof c.tool === "string" && typeof c.grant === "string" && c.tool && c.grant ? { tool: c.tool, grant: c.grant } : undefined;
+}
+
+/** A draft's actions, folded: what its Cards name. Empty when it can't be read. */
+async function draftActions(event: HTTPEvent, draft: string, deps: Deps): Promise<Set<string>> {
+  const d = await draftInfo(bearer(event), draft, deps.fetch, deps.kiffBase).catch(() => undefined);
+  return new Set((d?.cards ?? []).flatMap((card) => {
+    const gs = (card as { grants?: unknown }).grants;
+    return Array.isArray(gs) ? gs.map((g) => { const a = (g as { action?: unknown }).action; return typeof a === "string" ? a.trim().toLowerCase() : ""; }) : [];
+  }));
 }
 
 async function trialDraftFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, version: AgentVersion, deps: Deps): Promise<string> {
@@ -5994,13 +6056,33 @@ async function refusedBeforeLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n
 }
 
 /** Makes version n live, recording the Cards it runs under, and keeps the record in step. */
-async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Promise<void> {
+async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps, shownCheck?: { tool: string; grant: string }): Promise<void> {
   // The version's places, drafted by Coach with no session to check them under: checked now, under the owner's.
   const dial = taf.knobs?.[String(n)];
   await refuseMoneyPlaces(dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults ?? [], event, taf, deps);
-  await refuseCheckWithoutTool(me, taf, n, deps, langOf(event));
+  // Install installs (28 Nov): a check still on a removed connection's read moves to the same read the version's Cards,
+  // confirmed by now, name (planCheckMove's conditions, Try's), but only to the read the owner was shown and signed with:
+  // the install carries it back (`check`), and any other read refuses. An install that carries none moves nothing, and
+  // the check below refuses as before: never a silent move.
+  // The version's own dial is written before it goes live (it touches nothing live); the schedule, which the live version
+  // still runs on, only once the switch went through, so a failed switch never leaves it reading the new connection.
+  let afterSwitch: Awaited<ReturnType<typeof planCheckMove>>;
+  let checked = false;
+  if (shownCheck !== undefined) {
+    const plan = await planCheckMove(event, me, taf, n, await agentActionsInForce(event, taf, deps), deps);
+    if (plan && (plan.moved.tool !== shownCheck.tool || plan.grant !== shownCheck.grant)) {
+      throw new HTTPError(409, `the read version ${n}'s check would move to changed since it was shown: read the version again and install it`,
+        { code: "check_changed", words: wordsIn(langOf(event)).install_check_changed(n) });
+    }
+    if (plan?.onDial) checked = await writeCheckMove(me, taf, n, plan, deps);
+    else if (plan) { afterSwitch = plan; checked = true; } // its read was checked by planCheckMove
+  }
+  if (!checked) await refuseCheckWithoutTool(me, taf, n, deps, langOf(event));
   const cards = await liveCards(event, taf, deps);
   await agentsCall(() => deps.agents.switchVersion(me.tenantID, taf.id, n, cards));
+  if (afterSwitch && !(await writeCheckMove(me, taf, n, afterSwitch, deps))) {
+    console.log(JSON.stringify({ event: "check_not_moved", taf: taf.id, version: n, why: "schedule_write_failed", on_dial: false }));
+  }
   await applyKnob(me, taf, n, deps);
   await keepNotes(me, taf, n, deps);
   await tellChange(me.tenantID, "taf", taf.id, deps);
@@ -6688,6 +6770,9 @@ async function settleSwitch(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: 
   if (!sw.draft) return state;
   const status = await draftStatus(bearer(event), sw.draft, deps.fetch, deps.kiffBase, (deps.now ?? (() => new Date()))()).catch(() => "unknown");
   if (issued(status)) {
+    // A version that can't go live yet (its check reads a connection that's gone, a place it may not write) stays
+    // switching, as it is: reading the versions never fails for it (28 Nov: the list answered 409 at every read).
+    if (await refusedBeforeLive(event, me, taf, sw.n, deps)) return state;
     await goLive(event, me, taf, sw.n, deps);
   } else if (dropped(status)) {
     await agentsCall(() => deps.agents.cancelSwitch(me.tenantID, taf.id));

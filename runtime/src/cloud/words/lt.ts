@@ -817,6 +817,7 @@ export const lt: Words = {
   trial_title: (n: number) => `Bandoma versija ${n}`,
   runs_title: "Jo paleidimai",
   install_no_tool: (n: number) => `Versija ${n} neįdiegta: jos suplanuota patikra skaito tai, ko dabar nepasiekia nė vienas šio taf ryšys. Paprašyk Coach pakeisti patikrą į tai, ką taf gali skaityti, tada įdiek tą versiją.`,
+  install_check_changed: (n: number) => `Versija ${n} neįdiegta: tai, ką jos patikra skaitytų, pasikeitė po to, kai tai pamatėte. Peržiūrėkite versiją dar kartą ir tada ją įdiekite.`,
   install_not_a_read: (n: number) => `Versija ${n} neįdiegta: jos suplanuota patikra kažką pakeistų, o patikra gali tik skaityti. Paprašyk Coach pakeisti patikrą į tokią, kuri tik skaito, tada įdiek tą versiją.`,
   coach_line_raw_result: "Baigta: norėdami pamatyti atsakymą, atidarykite jo vykdymą.",
   runs_more: "Rodyti visus paleidimus",

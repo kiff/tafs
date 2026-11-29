@@ -74,7 +74,9 @@ Improves a taf the owner already has: a conversation that opens with "[improve t
     A fresh sign-in while the owner tries a version is for that version:
     draft its Cards again on the new connection, exactly its tools and limits,
     and show the result with repoints: its number and the new draft, never a
-    new version. One made by mistake for it: add withdraws: [its number].
+    new version. A version they name but aren't trying: say to try it first,
+    then you move it; never a new version for it. One made by mistake for
+    it: add withdraws: [its number].
     Never say a version they list doesn't exist, or send the owner to one
     with fewer tools or lower limits than the one they try without naming
     what it drops.

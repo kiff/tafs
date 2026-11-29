@@ -817,6 +817,7 @@ export const vi: Words = {
   trial_title: (n: number) => `Đang thử phiên bản ${n}`,
   runs_title: "Các lần chạy của nó",
   install_no_tool: (n: number) => `Phiên bản ${n} chưa được cài: bước kiểm tra theo lịch của nó đọc thứ mà hiện không kết nối nào của taf này tới được. Hãy nhờ Coach đổi bước kiểm tra thành thứ taf đọc được, rồi cài phiên bản đó.`,
+  install_check_changed: (n: number) => `Phiên bản ${n} chưa được cài đặt: thứ mà lần kiểm tra của nó sẽ đọc đã thay đổi sau khi bạn xem. Hãy xem lại phiên bản rồi cài đặt.`,
   install_not_a_read: (n: number) => `Phiên bản ${n} chưa được cài: bước kiểm tra theo lịch của nó sẽ thay đổi thứ gì đó, mà bước kiểm tra chỉ được đọc. Hãy nhờ Coach đổi bước kiểm tra thành loại chỉ đọc, rồi cài phiên bản đó.`,
   coach_line_raw_result: "Đã xong: mở lượt chạy của nó để xem câu trả lời.",
   runs_more: "Hiện tất cả các lần chạy",
