@@ -293,7 +293,11 @@ private struct ConnectedAppSheet: View {
                         if done { dismiss() }
                     }
                 }
-            } message: { Text(Words.Connect.disconnectBody) }
+            } message: {
+                // What stops, in tafs cloud's words, before the usual line: the owner reads it, then decides.
+                Text(app.removalMessage(usual: Words.Connect.disconnectBody))
+                    .accessibilityIdentifier("connection-removal-words")
+            }
             .confirmationDialog(Words.Connect.disconnectAppQuestion(app: "\(app.name)"),
                                 isPresented: Binding(get: { disconnectOther != nil }, set: { if !$0 { disconnectOther = nil } }),
                                 titleVisibility: .visible) {
