@@ -4412,6 +4412,19 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const after = await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" });
     expect((after.body.versions as Array<{ n: number; live: boolean }>).find((v) => v.live)?.n).toBe(1);
     expect(w.agents.calls).not.toContain(`switchVersion ${RAE} 2`);
+    // Reading the versions while such a switch waits never fails: it shows the switch as it is.
+    const waiting = twoVersions();
+    waiting.account.drafts = { drf_v2: "draft" };
+    const rw = waiting.tafs.held.get(`t_acme#${RAE}`)!;
+    waiting.tafs.held.set(`t_acme#${RAE}`, { ...rw, knobs: { "2": { wakes: [{ kind: "schedule", form: "weekdays", at: "08:00" }], busy: "skip", results: [],
+      check: { tool: "list_client_invoices_aaa1", arguments: {}, items: "client_invoices", cursor: "id" } } } });
+    waiting.agents.missingTools.set(`t_acme|${RAE}`, new Set(["list_client_invoices_aaa1"]));
+    await call(waiting, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
+    waiting.account.drafts = { drf_v2: "confirmed" };
+    const listed = await call(waiting, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" });
+    expect(listed.status).toBe(200);
+    expect(listed.body.switching).toMatchObject({ n: 2 });
+    expect((listed.body.versions as Array<{ n: number; live: boolean }>).find((v) => v.live)?.n).toBe(1);
     // A failure once going live has begun (the schedule's write refused after the switch) is never called a cancel.
     const v = twoVersions();
     v.account.drafts = { drf_v2: "draft" };

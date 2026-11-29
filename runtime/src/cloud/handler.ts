@@ -6770,6 +6770,9 @@ async function settleSwitch(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: 
   if (!sw.draft) return state;
   const status = await draftStatus(bearer(event), sw.draft, deps.fetch, deps.kiffBase, (deps.now ?? (() => new Date()))()).catch(() => "unknown");
   if (issued(status)) {
+    // A version that can't go live yet (its check reads a connection that's gone, a place it may not write) stays
+    // switching, as it is: reading the versions never fails for it (28 Nov: the list answered 409 at every read).
+    if (await refusedBeforeLive(event, me, taf, sw.n, deps)) return state;
     await goLive(event, me, taf, sw.n, deps);
   } else if (dropped(status)) {
     await agentsCall(() => deps.agents.cancelSwitch(me.tenantID, taf.id));
