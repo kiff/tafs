@@ -4015,8 +4015,13 @@ describe("improving a taf (kiff/tafs#107)", () => {
     const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
     w.tafs.held.set(`t_acme#${RAE}`, { ...rae, job: "custom", work: { kickoff: "Find things.", instructions: `Six sites. ${"Open a page and read it. ".repeat(40)}` },
       ownerNotes: `Opens and reads pages. ${"Never sign in or pay. ".repeat(20)}`, tools: ["browse_open_aaa1"] });
+    // Version 3 live, 4 to 6 made since (each shown whole to build on, tafs#2376's three), plus older ones.
     w.agents.versions.set(`t_acme|${RAE}`, Array.from({ length: 6 }, (_, i) => ({ n: i + 1, note: `Version ${i + 1}: ${"a change ".repeat(15)}`, by: "setup", by_kind: "agent" as const,
-      created: `2026-10-1${i}T09:00:00Z`, digest: `d${i}`, live: i === 5 })));
+      created: `2026-10-1${i}T09:00:00Z`, digest: `d${i}`, live: i === 2 })));
+    const scout = w.tafs.held.get(`t_acme#${RAE}`)!;
+    const howOf = (n: number) => `Version ${n}'s job: six sites. ${"Open a page and read it; never type or click. ".repeat(40)}`;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...scout, howBy: { "4": howOf(4), "5": howOf(5), "6": howOf(6) } });
+    for (const n of [4, 5, 6]) w.agents.versionDefs.set(`t_acme|${RAE}|${n}`, definition(RAE, jobOf({ ...scout, work: { ...scout.work!, instructions: howOf(n) } }), { ownerNotes: `Version ${n}'s notes. ${"Opens and reads pages. ".repeat(30)}` }));
     const apps = ["qonto", "gmail", "browser", "sheets", "stripe"];
     const connections = apps.map((a) => ({ agent: "rae", vendor: a, kind: "provider", entry: `connector:composio:${a}`, status: "connected" }));
     const guide = (a: string) => `# ${a}\n${`How ${a} works for a taf, step by step. `.repeat(220)}`.slice(0, 8900);
@@ -4043,7 +4048,11 @@ describe("improving a taf (kiff/tafs#107)", () => {
     // The taf's own context stays: its job's instructions, its owner's, its versions.
     expect(sent).toContain("Its job's own instructions");
     expect(sent).toContain("Its instructions from the owner, as its live version has them: Opens and reads pages.");
-    expect(sent).toContain("- version 6 (live):");
+    expect(sent).toContain("- version 3 (live):");
+    // The versions made since the live one: whole or not at all, never cut; whatever is kept, the whole start fits.
+    for (const n of [4, 5, 6]) {
+      if (sent.includes(`- version ${n} (Version ${n}:`)) expect(sent).toContain(howOf(n).trim());
+    }
   });
 
   // When nothing left to give way is enough (the taf's own instructions alone past the bound), the Improve is refused in
