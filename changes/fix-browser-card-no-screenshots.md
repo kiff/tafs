@@ -1,0 +1,1 @@
+- **A browser taf's Card and instructions no longer promise screenshots.** Coach wrote "takes a screenshot" while the browser keeps no picture of a page; it now says the taf opens a page and reads it. See [Coach](docs/coach.md).
