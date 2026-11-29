@@ -487,6 +487,19 @@ makes no click and no write. Only the verdict is kept.
 - **The one action** is **Sign in again**: planque's live view for that grant and site (`site_sign_in`, as today). The
   owner types their password into the site itself. There's no automatic re-login.
 
+### What a plain Remove access stops
+
+- **The taf's setup** (`GET /v1/tafs/{id}/setup`) gives a connected connection row the taf uses `removal: {words}`: the line
+  the app's plain Remove access confirmation shows above its button, in the reader's language. It names what stops:
+  - **the live version** (or the taf, before any version), when a Card in force for the taf's agent names one of the
+    connection's tools (setup reads aside): "Version 2 of Rae, the installed one, uses it: Rae stops working until you
+    connect it again.";
+  - **a Card waiting for the owner**, when a Card draft for the taf's agent still waiting (KIFF's `GET /v1/me/agent-drafts`)
+    names one, read only for someone who manages the taf.
+- Both, in that order, when both hold. No `removal` on a row the taf doesn't use, nor on one offered as `unused` (its own
+  confirmation says so). A waiting-drafts read that fails says nothing about a waiting Card; the live version is still said.
+- It only words the confirmation: nothing is refused or removed by tafs cloud, and the app removes as before.
+
 ### A connection no version uses
 
 - **A switch turns it off** (tafs cloud's `offerUnused`, on in production): off, the setup sends no `unused`, and

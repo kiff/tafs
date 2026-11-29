@@ -206,6 +206,8 @@ export const bg: Words = {
   setup_connection_unused: (taf) => `Нито една версия на ${taf} не използва тази връзка.`,
   setup_connection_unused_confirm_title: (app) => `Да се прекъсне ли връзката с ${app}?`,
   setup_connection_unused_confirm_body: (taf) => `Никоя версия на ${taf} не я използва. Можете да я свържете отново по-късно.`,
+  setup_connection_removal_live: (taf, n) => (n !== undefined ? `Версия ${n} на ${taf}, инсталираната, я използва: ${taf} спира да работи, докато не я свържете отново.` : `${taf} я използва: спира да работи, докато не я свържете отново.`),
+  setup_connection_removal_waiting: (taf) => `Card за ${taf}, която чака вашето одобрение, я използва: без нея тази Card не може да бъде одобрена.`,
   setup_connection_in_use: "Сега се използва, затова връзката не е прекъсната. Отворете отново настройките на taf.",
   setup_connections_unproved: "Свържете това устройство, за да прочетете свързаните му приложения",
   each_item_calls: (n: number, _form: Intl.LDMLPluralRule, window: string, item: string) => `${n} ${n === 1 ? "повикване" : "повиквания"} ${window} за всеки: ${item}`,

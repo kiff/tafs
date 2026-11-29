@@ -206,6 +206,8 @@ export const et: Words = {
   setup_connection_unused: (taf) => `Ükski ${taf} versioon seda ühendust ei kasuta.`,
   setup_connection_unused_confirm_title: (app) => `Kas katkestada ${app} ühendus?`,
   setup_connection_unused_confirm_body: (taf) => `Ükski ${taf} versioon seda ei kasuta. Saad selle hiljem uuesti ühendada.`,
+  setup_connection_removal_live: (taf, n) => (n !== undefined ? `${taf} paigaldatud versioon ${n} kasutab seda: ${taf} ei tööta, kuni selle uuesti ühendad.` : `${taf} kasutab seda: ${taf} ei tööta, kuni selle uuesti ühendad.`),
+  setup_connection_removal_waiting: (taf) => `Sinu kinnitust ootav ${taf} Card kasutab seda: ilma selleta ei saa seda Cardi kinnitada.`,
   setup_connection_in_use: "Seda kasutatakse praegu, seega ühendust ei katkestatud. Ava tafi seadistus uuesti.",
   setup_connections_unproved: "Ühenda see seade, et lugeda selle ühendatud rakendusi",
   each_item_calls: (n: number, _form: Intl.LDMLPluralRule, window: string, item: string) => `${n} ${n === 1 ? "kutse" : "kutset"} ${window} iga ${item} kohta`,

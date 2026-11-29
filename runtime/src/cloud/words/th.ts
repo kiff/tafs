@@ -206,6 +206,8 @@ export const th: Words = {
   setup_connection_unused: (taf) => `ไม่มีเวอร์ชันใดของ ${taf} ใช้การเชื่อมต่อนี้`,
   setup_connection_unused_confirm_title: (app) => `ยกเลิกการเชื่อมต่อ ${app} ไหม`,
   setup_connection_unused_confirm_body: (taf) => `ไม่มีเวอร์ชันใดของ ${taf} ใช้ คุณเชื่อมต่อใหม่ได้ภายหลัง`,
+  setup_connection_removal_live: (taf, n) => (n !== undefined ? `เวอร์ชัน ${n} ของ ${taf} ที่ติดตั้งอยู่ใช้การเชื่อมต่อนี้ ${taf} จะหยุดทำงานจนกว่าคุณจะเชื่อมต่อใหม่` : `${taf} ใช้การเชื่อมต่อนี้ และจะหยุดทำงานจนกว่าคุณจะเชื่อมต่อใหม่`),
+  setup_connection_removal_waiting: (taf) => `Card ของ ${taf} ที่รอการอนุมัติจากคุณใช้การเชื่อมต่อนี้ หากไม่มีการเชื่อมต่อนี้ Card นั้นจะอนุมัติไม่ได้`,
   setup_connection_in_use: "ตอนนี้มีการใช้อยู่ จึงยังไม่ได้ยกเลิกการเชื่อมต่อ เปิดการตั้งค่าของ taf อีกครั้ง",
   setup_connections_unproved: "เชื่อมต่ออุปกรณ์นี้เพื่ออ่านแอปที่เชื่อมต่อของมัน",
   each_item_calls: (n: number, _form: Intl.LDMLPluralRule, window: string, item: string) => `${n} การเรียก ${window} สำหรับแต่ละ: ${item}`,

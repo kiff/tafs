@@ -212,6 +212,8 @@ export const it: Words = {
   setup_connection_unused: (taf) => `Nessuna versione di ${taf} usa questo collegamento.`,
   setup_connection_unused_confirm_title: (app) => `Scollegare ${app}?`,
   setup_connection_unused_confirm_body: (taf) => `Nessuna versione di ${taf} lo usa. Puoi ricollegarlo più tardi.`,
+  setup_connection_removal_live: (taf, n) => (n !== undefined ? `La versione ${n} di ${taf}, quella installata, lo usa: ${taf} smetterà di funzionare finché non lo ricolleghi.` : `${taf} lo usa: smetterà di funzionare finché non lo ricolleghi.`),
+  setup_connection_removal_waiting: (taf) => `Una Card per ${taf} in attesa della tua approvazione lo usa: senza di esso, quella Card non potrà essere approvata.`,
   setup_connection_in_use: "Ora è in uso, quindi non è stato scollegato. Riapri la configurazione del taf.",
   setup_connections_unproved: "Collega questo dispositivo per leggere le sue app collegate",
   each_item_calls: (n, form, window, item) => `${n} ${form === "one" ? "chiamata" : "chiamate"} ${window} per ogni ${item}`,

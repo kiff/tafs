@@ -206,6 +206,8 @@ export const lt: Words = {
   setup_connection_unused: (taf) => `Jokia ${taf} versija nenaudoja šio ryšio.`,
   setup_connection_unused_confirm_title: (app) => `Atjungti ${app}?`,
   setup_connection_unused_confirm_body: (taf) => `Jokia ${taf} versija jo nenaudoja. Vėliau galėsite vėl jį prijungti.`,
+  setup_connection_removal_live: (taf, n) => (n !== undefined ? `Įdiegta ${taf} versija ${n} jį naudoja: ${taf} neveiks, kol jo vėl neprijungsite.` : `${taf} jį naudoja: neveiks, kol jo vėl neprijungsite.`),
+  setup_connection_removal_waiting: (taf) => `Jūsų patvirtinimo laukianti ${taf} Card jį naudoja: be jo tos Card patvirtinti negalima.`,
   setup_connection_in_use: "Jis dabar naudojamas, todėl nebuvo atjungtas. Atidarykite tafo nustatymus iš naujo.",
   setup_connections_unproved: "Prijunkite šį įrenginį, kad perskaitytumėte jo prijungtas programėles",
   each_item_calls: (n: number, form: Intl.LDMLPluralRule, window: string, item: string) => `${n} ${form === "one" ? "iškvietimas" : form === "few" ? "iškvietimai" : "iškvietimų"} ${window} kiekvienam: ${item}`,
