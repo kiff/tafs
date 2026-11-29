@@ -620,7 +620,7 @@ class PlanqueClient(
     val body = KiffClient.json.encodeToString(JsonObject.serializer(), JsonObject(mapOf("phone_key" to JsonPrimitive(phoneKey), "phone_proof" to JsonPrimitive(phoneProof)))).toByteArray()
     val bytes = raw("POST", "chromes/pairings/${escaped(lookup)}/claim", body)
     val id = (KiffClient.json.parseToJsonElement(String(bytes)).jsonObject["pairing"] as? JsonPrimitive)?.takeIf { it.isString }?.content
-      ?: throw PlanqueError.Server(502, "no pairing in planque's answer")
+      ?: throw PlanqueError.Server(502, Words.Error.ours)
     return ChromePairingClaimed(id, ChromePairingState.read(bytes))
   }
 
@@ -633,10 +633,10 @@ class PlanqueClient(
     val o = KiffClient.json.parseToJsonElement(String(raw("GET", "chromes/pairings/${escaped(lookup)}/chrome", null))).jsonObject
     fun text(name: String) = (o[name] as? JsonPrimitive)?.takeIf { it.isString }?.content
     return ChromeOffer(
-      key = text("key") ?: throw PlanqueError.Server(502, "no key in planque's answer"),
+      key = text("key") ?: throw PlanqueError.Server(502, Words.Error.ours),
       browser = text("browser").orEmpty(),
       os = text("os").orEmpty(),
-      proof = text("proof") ?: throw PlanqueError.Server(502, "no proof in planque's answer"),
+      proof = text("proof") ?: throw PlanqueError.Server(502, Words.Error.ours),
       kiffOffer = text("kiff_offer").orEmpty(),
     )
   }
