@@ -66,7 +66,7 @@ import { type AccountEvent, type EventLog, logEvent } from "./events.js";
 import { fileReport, reportInput, reportKey, type ReportsDeps } from "./reports.js";
 import { activityPage, ActivityError, representationTag, nextForCalled, type NextStep } from "./activity.js";
 import { caseView, receiptsExport, recordPage, type RecordTaf, REMOVED_KEPT_MS, removedRecordTafs, removedTafsKey, type RemovedTaf } from "./record.js";
-import { appCalls, appDisplayName, type GrantView, runningTool, setupGrants, setupView, siteSignIn, unusedGrants } from "./taf-setup.js";
+import { appCalls, appDisplayName, type GrantView, removalStops, runningTool, setupGrants, setupView, siteSignIn, unusedGrants } from "./taf-setup.js";
 import { syncScheduleZone } from "./time-zone.js";
 import { tafPurpose } from "./taf-purpose.js";
 import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
@@ -6180,7 +6180,28 @@ async function setupPage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
     ? withHealth.map((c) => (unused.has(c.id) ? { ...c, unused: { words: w.setup_connection_unused(taf.name), remove: w.sheet_disconnect,
       confirm: { title: w.setup_connection_unused_confirm_title(c.name), body: w.setup_connection_unused_confirm_body(taf.name) } } } : c))
     : withHealth;
-  return { ...setup, connections,
+  // What the plain Remove access stops, said in its confirmation (a removal mid-run once stopped a live version and a
+  // waiting Card with no word): the live version, when its Cards in force name the connection's tools, and a Card draft
+  // still waiting for the owner that names them. Waiting drafts are read only for someone who manages the taf; a read
+  // that fails says nothing of them. Nothing is refused here.
+  const mine = grants.grants.filter((g) => g.request.agent === taf.kiffAgent && g.status === "connected");
+  const inForce = new Set(cards.mandates.filter((m) => m.subject === taf.kiffAgent && m.active)
+    .flatMap((m) => (m.grants ?? []).map((g) => g.action.trim().toLowerCase())));
+  const waitingNames = mine.length && manages && me.capabilities.includes("cards.manage")
+    ? await waitingDrafts(token, deps.fetch, deps.kiffBase).then((ds) => new Set(ds.filter((d) => d.agent === taf.kiffAgent).flatMap((d) => d.cards.flatMap((card) => {
+      const gs = (card as { grants?: unknown }).grants;
+      return Array.isArray(gs) ? gs.flatMap((g) => { const a = (g as { action?: unknown }).action; return typeof a === "string" ? [a.trim().toLowerCase()] : []; }) : [];
+    }))), () => undefined)
+    : undefined;
+  const stops = removalStops(mine, taf.kiffAgent, inForce, waitingNames);
+  const liveN = versions.versions.find((v) => v.live)?.n;
+  const rows = stops.size ? connections.map((c) => {
+    const s = stops.get(c.id);
+    if (!s || unused.has(c.id)) return c;
+    const words = [s.live ? w.setup_connection_removal_live(taf.name, liveN) : "", s.waiting ? w.setup_connection_removal_waiting(taf.name) : ""].filter(Boolean).join(" ");
+    return { ...c, removal: { words } };
+  }) : connections;
+  return { ...setup, connections: rows,
     ...(again && againAccount && againTafs.length
       ? { connected_again: { grant: again.id, words: w.connected_again_as(appDisplayName(again, langOf(event)), againAccount, shownTafs, againTafs.length - shownTafs.length) } } : {}),
     ...(out ? { connect_again: { grant: out.id, app: out.name, title: w.connect_again_title,

@@ -212,6 +212,8 @@ export const es: Words = {
   setup_connection_unused: (taf) => `Ninguna versión de ${taf} usa esta conexión.`,
   setup_connection_unused_confirm_title: (app) => `¿Desconectar ${app}?`,
   setup_connection_unused_confirm_body: (taf) => `Ninguna versión de ${taf} la usa. Puedes volver a conectarla más tarde.`,
+  setup_connection_removal_live: (taf, n) => (n !== undefined ? `La versión ${n} de ${taf}, la instalada, la usa: ${taf} dejará de funcionar hasta que la vuelvas a conectar.` : `${taf} la usa: dejará de funcionar hasta que la vuelvas a conectar.`),
+  setup_connection_removal_waiting: (taf) => `Una Card de ${taf} que espera tu confirmación la usa: sin ella, esa Card no se podrá confirmar.`,
   setup_connection_in_use: "Ahora está en uso, así que no se desconectó. Vuelve a abrir la configuración del taf.",
   setup_connections_unproved: "Conecta este dispositivo para leer sus apps conectadas",
   each_item_calls: (n, form, window, item) => `${n} ${form === "one" ? "llamada" : "llamadas"} ${window} por cada ${item}`,

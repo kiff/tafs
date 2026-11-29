@@ -206,6 +206,8 @@ export const lv: Words = {
   setup_connection_unused: (taf) => `Neviena ${taf} versija neizmanto šo savienojumu.`,
   setup_connection_unused_confirm_title: (app) => `Atvienot ${app}?`,
   setup_connection_unused_confirm_body: (taf) => `Neviena ${taf} versija to neizmanto. Vēlāk vari to atkal pievienot.`,
+  setup_connection_removal_live: (taf, n) => (n !== undefined ? `Instalētā ${taf} versija ${n} to izmanto: ${taf} nedarbosies, kamēr to atkal nepievienosi.` : `${taf} to izmanto: nedarbosies, kamēr to atkal nepievienosi.`),
+  setup_connection_removal_waiting: (taf) => `${taf} Card, kas gaida tavu apstiprinājumu, to izmanto: bez tā šo Card nevar apstiprināt.`,
   setup_connection_in_use: "Tas tagad tiek izmantots, tāpēc netika atvienots. Atver tafa iestatījumus vēlreiz.",
   setup_connections_unproved: "Pievieno šo ierīci, lai nolasītu tās pievienotās lietotnes",
   each_item_calls: (n: number, form: Intl.LDMLPluralRule, window: string, item: string) => `${n} ${form === "one" ? "izsaukums" : form === "zero" ? "izsaukumu" : "izsaukumi"} ${window} katram: ${item}`,

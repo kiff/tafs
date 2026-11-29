@@ -1401,6 +1401,56 @@ describe("tafs cloud", () => {
     expect(await offered()).toEqual([]);
   });
 
+  // A plain Remove access, mid-run, once stopped a live version and a Card waiting for the owner with no word of either:
+  // each connected row the taf uses says, in its confirmation's line, what stops. Nothing is refused or removed here.
+  it("says in a connection's removal line what stops: the live version, a Card waiting for the owner", async () => {
+    const w = world();
+    w.agents.versions.set(`t_acme|${RAE}`, [
+      { n: 1, note: "Started", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: false },
+      { n: 2, note: "Drafts invoices", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: true },
+    ]);
+    w.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "List_Live " }] } as never,
+      { id: "card_gone", subject: "rae", active: false, grants: [{ action: "list_gone" }] } as never];
+    w.account.drafts = { drf_wait: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_wait" }, { action: "list_live" }] }] },
+      drf_max: { status: "draft", agent_id: "max", cards: [{ grants: [{ action: "list_idle" }] }] } };
+    const grant = (id: string, name: string, extra: object = {}) => ({ id, status: "connected", vendor: "Qonto", shares_sign_in: [],
+      request: { agent: "rae", tools: [{ tool: `t_${name}`, name }] }, ...extra });
+    const grants = [grant("g_live", "list_live"), grant("g_wait", "list_wait"), grant("g_gone", "list_gone"), grant("g_idle", "list_idle"),
+      grant("g_pending", "list_live", { status: "pending" }), { ...grant("g_max", "list_live"), request: { agent: "max", tools: [{ tool: "t", name: "list_live" }] } }];
+    const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (url.endsWith("/grants")) return new Response(JSON.stringify({ grants }), { status: 200 });
+      if (url.startsWith("https://planque.test/")) return new Response(JSON.stringify({ sites: [], entries: [] }), { status: 200 });
+      return depsOf(w).fetch!(url, init);
+    }) as Deps["fetch"] } as Deps;
+    type Row = { id: string; removal?: { words: string } };
+    const setup = async (token = "ana", lang?: string) => {
+      const r = await handle({ rawPath: `/v1/tafs/${RAE}/setup`, requestContext: { http: { method: "GET" } },
+        headers: { Authorization: `Bearer ${token}`, "planque-device-signature": "t=1,v1=s,d=dev", ...(lang ? { "accept-language": lang } : {}) } }, deps);
+      return new Map(((JSON.parse(r.body) as { connections?: Row[] }).connections ?? []).map((c) => [c.id, c.removal?.words]));
+    };
+    const rows = await setup();
+    // The live version's Card and the waiting Card both name list_live: both are said, the live version first.
+    expect(rows.get("g_live")).toBe("Version 2 of Rae, the installed one, uses it: Rae stops working until you connect it again. A Card for Rae waiting for your confirmation uses it: without it, that Card can't be confirmed.");
+    expect(rows.get("g_wait")).toBe("A Card for Rae waiting for your confirmation uses it: without it, that Card can't be confirmed.");
+    // An inactive Card, another agent's waiting draft, a pending connection and another agent's: no line.
+    for (const id of ["g_gone", "g_idle", "g_pending", "g_max"]) expect(rows.get(id), id).toBeUndefined();
+    // In the reader's language.
+    expect((await setup("ana", "fr")).get("g_wait")).toBe("Une Card pour Rae en attente de votre confirmation l'utilise : sans elle, cette Card ne pourra pas être confirmée.");
+    // Someone who doesn't manage Cards: the live version is said, waiting drafts aren't read.
+    const viewer = await setup("viewer");
+    expect(viewer.get("g_live")).toBe("Version 2 of Rae, the installed one, uses it: Rae stops working until you connect it again.");
+    expect(viewer.get("g_wait")).toBeUndefined();
+    // KIFF can't list its waiting drafts: the live version is still said, nothing about a waiting Card.
+    w.account.waitingDraftsStatus = 503;
+    const down = await setup();
+    expect(down.get("g_live")).toBe("Version 2 of Rae, the installed one, uses it: Rae stops working until you connect it again.");
+    expect(down.get("g_wait")).toBeUndefined();
+    w.account.waitingDraftsStatus = undefined;
+    // A taf before any version: it says the taf stops, with no number.
+    w.agents.versions.set(`t_acme|${RAE}`, []);
+    expect((await setup()).get("g_live")).toMatch(/^Rae uses it: it stops working until you connect it again\. A Card/);
+  });
+
   // A re-point leaves its old connection unused once the new draft is the version's: offered then, and not before.
   it("offers a re-pointed version's old connection once no version uses it", async () => {
     const w = world();

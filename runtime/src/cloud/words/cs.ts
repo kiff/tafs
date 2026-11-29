@@ -206,6 +206,8 @@ export const cs: Words = {
   setup_connection_unused: (taf) => `Žádná verze ${taf} toto připojení nepoužívá.`,
   setup_connection_unused_confirm_title: (app) => `Odpojit ${app}?`,
   setup_connection_unused_confirm_body: (taf) => `Žádná verze ${taf} ho nepoužívá. Později ho můžete znovu připojit.`,
+  setup_connection_removal_live: (taf, n) => (n !== undefined ? `Verze ${n} ${taf}, ta nainstalovaná, ho používá: ${taf} přestane fungovat, dokud ho znovu nepřipojíte.` : `${taf} ho používá: přestane fungovat, dokud ho znovu nepřipojíte.`),
+  setup_connection_removal_waiting: (taf) => `Card pro ${taf}, která čeká na vaše potvrzení, ho používá: bez něj ji nelze potvrdit.`,
   setup_connection_in_use: "Teď se používá, takže nebylo odpojeno. Otevřete znovu nastavení tafu.",
   setup_connections_unproved: "Připojte toto zařízení, abyste načetli jeho připojené aplikace",
   each_item_calls: (n: number, _form: Intl.LDMLPluralRule, window: string, item: string) => `${n}× ${window} pro každý: ${item}`,

@@ -206,6 +206,8 @@ export const tr: Words = {
   setup_connection_unused: (taf) => `${taf} taf'ının hiçbir sürümü bu bağlantıyı kullanmıyor.`,
   setup_connection_unused_confirm_title: (app) => `${app} bağlantısı kesilsin mi?`,
   setup_connection_unused_confirm_body: (taf) => `${taf} taf'ının hiçbir sürümü bunu kullanmıyor. Daha sonra yeniden bağlayabilirsiniz.`,
+  setup_connection_removal_live: (taf, n) => (n !== undefined ? `${taf} taf'ının yüklü sürümü olan sürüm ${n} bunu kullanıyor: yeniden bağlayana kadar ${taf} çalışmaz.` : `${taf} bunu kullanıyor: yeniden bağlayana kadar çalışmaz.`),
+  setup_connection_removal_waiting: (taf) => `${taf} için onayınızı bekleyen bir Card bunu kullanıyor: bu bağlantı olmadan o Card onaylanamaz.`,
   setup_connection_in_use: "Şu an kullanılıyor, bu yüzden bağlantı kesilmedi. Taf'ın kurulumunu yeniden açın.",
   setup_connections_unproved: "Bağlı uygulamalarını okumak için bu cihazı bağlayın",
   each_item_calls: (n: number, _form: Intl.LDMLPluralRule, window: string, item: string) => `Her biri için ${window} ${n} çağrı: ${item}`,
