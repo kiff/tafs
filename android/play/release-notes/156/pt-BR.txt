@@ -1,0 +1,2 @@
+• Um link na resposta de um taf agora pergunta antes de abrir e mostra primeiro o site para onde ele realmente leva. Um link que poderia esconder outro site nunca abre. Um endereço web simples agora é um link que você pode tocar.
+• Se você escrever enquanto um cartão espera, a linha abaixo da sua mensagem agora diz “Você escreveu em vez disso”.

@@ -1,0 +1,2 @@
+• Un enlace en la respuesta de un taf ahora pregunta antes de abrirse y muestra primero el sitio al que lleva de verdad. Un enlace que podría ocultar otro sitio nunca se abre. Una dirección web sola ahora es un enlace que puedes tocar.
+• Si escribes mientras una tarjeta espera, la línea bajo tu mensaje ahora dice «Escribiste en su lugar».

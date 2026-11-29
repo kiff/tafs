@@ -1,0 +1,2 @@
+• Un link nella risposta di un taf ora chiede prima di aprirsi e mostra per primo il sito dove porta davvero. Un link che potrebbe nascondere un altro sito non si apre mai. Un semplice indirizzo web ora è un link da toccare.
+• Se scrivi mentre una scheda aspetta, la riga sotto il tuo messaggio ora dice «Hai scritto invece».

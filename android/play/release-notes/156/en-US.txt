@@ -1,0 +1,2 @@
+• A link in a taf's answer now asks before it opens, and shows the site it really goes to first. A link that could hide another site never opens. A plain web address is now a link you can tap.
+• When you write while a card waits, the line under your message now says “You wrote instead”.
