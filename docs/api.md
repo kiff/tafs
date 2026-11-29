@@ -231,9 +231,9 @@ See [coach.md](coach.md#versions). Not for Coach itself (404).
 | `GET /v1/tafs/{id}/versions` | a person | Its versions, oldest first, the live one marked, and a switch under way. Each says who made it in `by_words` ("By Coach mode", "By you", "By someone on your account"); one kiff/agents wrote itself has none. Version 1's `created` is when the taf was set up |
 | `POST /v1/tafs/{id}/versions` | manages | `{note, notes?, draft?, from?, agent?}`: its next version, as Coach's result made it, once per result. Nothing goes live |
 | `POST /v1/tafs/{id}/versions/{n}/switch` | manages | `{redraft?, stop_blocking?}`: begin the switch to version n, with the Card draft it waits for. Nothing of the taf runs until it ends. A run in the way is 409, naming it (`blocking`), with `words` saying what's in the way for the app to show. **With `stop_blocking`, a task that waited on the owner's answer (a PAUSED run) is stopped and its held call withdrawn: the answer then names it, `stopped: [{run, session}]`, with `words` saying so, in the person's language** (its message was not carried out; the app offers to send it again, never by itself). Only a run whose cancel really went through is named (a 409 means it had ended meanwhile). Left out when nothing waiting was stopped. The 409 that names a waiting run says what stopping it costs |
-| `DELETE /v1/tafs/{id}/switching` | manages | Drop a switch whose Card isn't confirmed yet |
+| `DELETE /v1/tafs/{id}/switching` | manages | Drop a switch whose Card isn't confirmed yet; one whose Card is confirmed ends by going live, and when going live would be refused before anything changes (its check, its places) it's dropped all the same: `{cancelled, card_kept: true, words}`, the live version kept under the Card the owner confirmed, `words` saying why in the reader's language |
 | `POST /v1/tafs/{id}/versions/{n}/live` | manages | Make version n live, once its Card revision is confirmed in KIFF (409 before). The check it will apply (its dial's, else the schedule's) is asked of kiff/agents' `check-tool` first: a read the taf no longer has is a 409 `no_tool` (or `not_a_read`) naming it, and nothing switches; a list that can't be read never stops it |
-| `POST /v1/tafs/{id}/versions/{n}/try` | manages | The KIFF draft to confirm as version n's trial Card |
+| `POST /v1/tafs/{id}/versions/{n}/try` | manages | The KIFF draft to confirm as version n's trial Card; `check_moved` names the read its check now reads when the old read's connection is gone and its Card names the same read on another: read-only, on its Card, a read by kiff/agents, the only one, and the same app, vendor tool and pins as the old read while the gateway still lists it; once the old connection is gone from the gateway, its app and pins can't be read, so the read must be the vendor tool the old name carries, with no pins |
 | `POST /v1/tafs/{id}/versions/{n}/trial` | manages | `{input?}`: a trial run of version n, its writes decided by KIFF, nothing sent |
 | `GET /v1/tafs/{id}/trials/{run}` | manages | That trial so far: its run and what KIFF decided for each write |
 | `PUT /v1/tafs/{id}/trial` | manages | `{n, draft}`: open the trial, once KIFF has that draft trying |
@@ -488,6 +488,9 @@ makes no click and no write. Only the verdict is kept.
 
 ### A connection no version uses
 
+- **A switch turns it off** (tafs cloud's `offerUnused`, on in production): off, the setup sends no `unused`, and
+  `disconnect-check` answers 409 `in_use`, for every app and build.
+
 - **The taf's setup** (`GET /v1/tafs/{id}/setup`) gives a connected connection row `unused: {words, remove, confirm: {title,
   body}}` when no version of the taf uses it and nothing waits on it, for someone who manages the taf. The app draws `words`
   under the row and `remove` ("Disconnect") as a button that asks `confirm`, then disconnects the grant at planque.
@@ -495,7 +498,13 @@ makes no click and no write. Only the verdict is kept.
   version that isn't live or withdrawn (a re-pointed one's new draft), or on the open trial's draft, or on any active Card on
   the account. Also used: a sign-in another live grant shares (planque's `shares_sign_in`, any taf's; absent counts as
   shared), a held call naming one of its tools, and a run its stopped sign-in holds. A pending connection is never offered.
-- **It fails closed:** a draft, the Cards, the firings or the grants that can't be read offer nothing.
+- **A re-point midway keeps its new connection:** a tool named on any Card draft for the taf's agent still waiting for the
+  owner (KIFF's `GET /v1/me/agent-drafts`), and a connection a Coach card still waits on (an approval or a sign-in naming
+  it, any person's chat), both count as used, and so does a connection planque says was approved within the last hour
+  (`approval.approved_at`; one that doesn't read counts as just now). A connection just approved for a Card the owner hasn't
+  confirmed is never offered for removal.
+- **It fails closed:** a draft, the waiting drafts, Coach's waiting cards, the Cards, the firings or the grants that can't
+  be read offer nothing.
 - **At the tap** the app first calls `POST /v1/tafs/{id}/connections/{grant}/disconnect-check` (the person's session,
   someone who manages the taf, with Planque-Device-Signature). It answers `{unused: true, grant}` when it still is, or 409
   `{code: "in_use", words}` when something uses it now; then the app reads the setup again. It disconnects nothing: the
