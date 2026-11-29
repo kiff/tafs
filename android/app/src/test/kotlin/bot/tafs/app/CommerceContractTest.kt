@@ -189,6 +189,18 @@ class CommerceContractTest {
     val undrawable = with(JsonObject(c.approval.words + ("extra" to kotlinx.serialization.json.buildJsonObject { put("x", kotlinx.serialization.json.JsonPrimitive("y")) })))
     assertNull("a key the screen can't draw", undrawable.drawn)
     assertFalse(undrawable.approvable)
+    // A row of lines is drawn whole or not at all: only name, quantity and amount, and a quantity, when there is one, as text.
+    fun row(vararg fields: Pair<String, kotlinx.serialization.json.JsonElement>) =
+      with(JsonObject(c.approval.words + ("lines" to kotlinx.serialization.json.JsonArray(listOf(JsonObject(mapOf(*fields)))))))
+    val tv = "name" to kotlinx.serialization.json.JsonPrimitive("TV")
+    val price = "amount" to kotlinx.serialization.json.JsonPrimitive("€379.00")
+    assertTrue("a clean row", row(tv, "quantity" to kotlinx.serialization.json.JsonPrimitive("1"), price).approvable)
+    assertTrue("a row without a quantity", row(tv, price).approvable)
+    assertNull("a field the screen doesn't draw", row(tv, price, "note" to kotlinx.serialization.json.JsonPrimitive("non-refundable")).drawn)
+    assertNull("a quantity as a number", row(tv, "quantity" to kotlinx.serialization.json.JsonPrimitive(2), price).drawn)
+    assertNull("a quantity as null", row(tv, "quantity" to kotlinx.serialization.json.JsonNull, price).drawn)
+    assertNull("a quantity as an object", row(tv, "quantity" to JsonObject(mapOf("n" to kotlinx.serialization.json.JsonPrimitive("3"))), price).drawn)
+    assertFalse(row(tv, "quantity" to JsonObject(emptyMap()), price).approvable)
     val later = with(JsonObject(c.approval.words + ("new_line" to kotlinx.serialization.json.JsonPrimitive("A line KIFF adds later"))))
     assertTrue("a string KIFF adds later is drawn, not dropped", later.drawn!!.any { it.second == "A line KIFF adds later" } && later.approvable)
     assertFalse("another currency than the Card's isn't served", c.copy(cardCurrency = "GBP").approvable)

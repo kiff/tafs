@@ -111,7 +111,9 @@ screens; `CommerceContractTest` reads every fixture and `CommerceScreens` draws 
 - **Money** is written from `*_minor` at the contract's `minor_unit_digits`, which must agree with ISO 4217; a currency
   outside the table is never shown.
 - **`approval.words` stay raw JSON**, so their hash is over the words as sent; Approve shows only when they hash to
-  `words_sha256` and `approve_on` has `phone_biometric`. Otherwise the shared "Approve on your phone" line stands in its
+  `words_sha256` and `approve_on` has `phone_biometric`, and every key is drawn: a row of `lines` or `charges` holds only
+  `name`, `amount` and, when there is one, `quantity`, each as text (any other field, or a quantity that isn't text, means
+  no Approve, as on the Mac). Otherwise the shared "Approve on your phone" line stands in its
   place. Approving signs KIFF's purchase answer (`CommerceCheckout.answerMessage`, the contract's vector); M1 calls no route.
 - **A product is drawn only when its link is a clean https address on its shop's registrable domain** (the contract's
   `links` rule, the chat's own link checks). Opening it goes through the ask-first sheet.
