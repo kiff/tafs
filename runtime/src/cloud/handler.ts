@@ -7003,8 +7003,19 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
   const card = summary(byHolder(kiff.mandates, kiff.held).cards.get(taf.kiffAgent) ?? []);
   const versions = state?.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => ({ n: v.n, note: v.note, live: v.live }));
   const trying = trial && !taf.withdrawn?.includes(trial.n) ? trial.n : undefined;
+  // The newest version, when it isn't live: its own job instructions and owner's instructions, so Coach can build on it,
+  // never only on the live one's (29 Nov: asked to keep version 5's, Coach saw only version 3's and rewrote them). A
+  // version that can't be read is left out.
+  const newestN = versions?.length ? Math.max(...versions.map((v) => v.n)) : undefined;
+  const newestV = newestN !== undefined ? versions!.find((v) => v.n === newestN && !v.live) : undefined;
+  const newest = newestV ? await deps.agents.getVersion(me.tenantID, taf.id, newestV.n).then((got) => ({
+    n: newestV.n,
+    ...(taf.job === CUSTOM && taf.howBy?.[String(newestV.n)] ? { how: taf.howBy[String(newestV.n)] } : {}),
+    ...(typeof got.definition.instructions === "string" && ownerNotesIn(got.definition.instructions) ? { notes: ownerNotesIn(got.definition.instructions) } : {}),
+  }), () => undefined) : undefined;
   const context = (max?: number) => improveContext({ id: taf.id, name: taf.name, job: taf.job, kiffAgent: taf.kiffAgent, ownerNotes: taf.ownerNotes,
-    ...(taf.job === CUSTOM && taf.work?.instructions ? { how: taf.work.instructions } : {}), ...(versions ? { versions } : {}), ...(trying ? { trying } : {}) }, card, calls, text,
+    ...(taf.job === CUSTOM && taf.work?.instructions ? { how: taf.work.instructions } : {}), ...(versions ? { versions } : {}), ...(trying ? { trying } : {}),
+    ...(newest && (newest.how || newest.notes) ? { newest } : {}) }, card, calls, text,
     heldCards(kiff.mandates, taf.kiffAgent), max);
   const input = context();
   const ai = await aiBound(event, deps);

@@ -51,6 +51,8 @@ export interface ImprovedTaf {
   versions?: ReadonlyArray<{ n: number; note: string; live: boolean }>;
   /** The version the owner is trying now (its open trial), if any. */
   trying?: number;
+  /** The newest version when it isn't live: its own job instructions and owner's instructions, as it was made. */
+  newest?: { n: number; how?: string; notes?: string };
 }
 
 /**
@@ -175,6 +177,9 @@ export function improveContext(taf: ImprovedTaf, card: CardSummary, calls: Activ
       // kept "four sites only", 29 Nov).
       ...(how ? [`Its job's own instructions, which every run reads before the owner's (rewrite them in full as how when a change touches what they say): ${how}`] : []),
       notes ? `Its instructions from the owner, as its live version has them: ${notes}` : "It has no instructions from the owner beyond its job.",
+      ...(taf.newest ? [`Its newest version, ${taf.newest.n}, isn't live and has its own instructions. To build on version ${taf.newest.n}, send these as how and notes, changing only what the owner asks, and say in the note that it builds on version ${taf.newest.n}:`,
+        ...(taf.newest.how ? [`- its job's own instructions (how): ${taf.newest.how.trim()}`] : []),
+        ...(taf.newest.notes ? [`- its instructions from the owner (notes): ${taf.newest.notes.trim()}`] : [])] : []),
       ...versionLines(taf),
       card.tools.length ? `Tools on its Card: ${card.tools.join(", ")}.` : "It has no tools on an active Card.",
       ...card.rules.map((r) => `- ${rule(r)}`),
