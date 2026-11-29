@@ -33,6 +33,9 @@ import { th } from "./th.js";
 import { tr } from "./tr.js";
 import { vi } from "./vi.js";
 import { zhHant } from "./zh-Hant.js";
+import { ar } from "./ar.js";
+import { he } from "./he.js";
+import { ur } from "./ur.js";
 
 export type { ConnectRoute, When, Words };
 
@@ -46,7 +49,7 @@ export const FULL_LANGUAGES = ["en", "de", "fr", "es", "it", "pt", "nl", "pl", "
  * The languages the apps ship whose lines are being written: what isn't yet reads English. None today; a
  * language tafs cloud adds before every line is written (batch 4's) comes here first, and moves to FULL_LANGUAGES at 100%.
  */
-export const PARTIAL_LANGUAGES = [] as const;
+export const PARTIAL_LANGUAGES = ["ar", "he", "ur"] as const;
 export const LANGUAGES = [...FULL_LANGUAGES, ...PARTIAL_LANGUAGES] as const;
 export type Lang = (typeof LANGUAGES)[number];
 type PartialLang = (typeof PARTIAL_LANGUAGES)[number];
@@ -56,7 +59,7 @@ export const PRIORITY_PREFIXES = ["home_", "push_", "act_", "approval_"] as cons
 
 const CATALOGS: Record<(typeof FULL_LANGUAGES)[number], Words> = { en, de, fr, es, it, pt, nl, pl, "pt-BR": ptBR, ko, ja,
   et, lt, lv, cs, sk, sl, hu, ro, bg, hr, tr, id, vi, th, "zh-Hant": zhHant };
-const PARTIAL: Record<PartialLang, Partial<Words>> = {};
+const PARTIAL: Record<PartialLang, Partial<Words>> = { ar, he, ur };
 const filled = new Map<PartialLang, Words>();
 
 function isPartial(lang: Lang): lang is PartialLang {
@@ -161,6 +164,7 @@ export const LANGUAGE_NAMES: Record<Lang, string> = {
   "pt-BR": "Brazilian Portuguese", ko: "Korean", ja: "Japanese",
   et: "Estonian", lt: "Lithuanian", lv: "Latvian", cs: "Czech", sk: "Slovak", sl: "Slovenian", hu: "Hungarian", ro: "Romanian",
   bg: "Bulgarian", hr: "Croatian", tr: "Turkish", id: "Indonesian", vi: "Vietnamese", th: "Thai", "zh-Hant": "Traditional Chinese",
+  ar: "Arabic", he: "Hebrew", ur: "Urdu",
 };
 
 /** The line tafs cloud opens a Coach message with for a person whose app is in another language than English. */
