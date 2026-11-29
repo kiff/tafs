@@ -2732,6 +2732,8 @@
     <string name="version_start_trying">Սկսեք փորձել</string>
     <string name="version_stop_and_install">Կանգնեցրեք և տեղադրեք</string>
     <string name="version_switch_not_cancelled">Փոխարկումը չեղարկվեց։ %1$s</string>
+    <string name="version_tap_narrow">Այս տարբերակի Card-ը ոչ մի նոր բան չի թույլատրում։ Ձեր taf-ը չի կարող կարդալ, գրել կամ ծախսել որևէ բան, ինչը նախկինում չէր կարող, և այն ամենը, ինչ կգրեր, դեռ սպասում է ձեր հաստատմանը։</string>
+    <string name="version_tap_words">Այս տարբերակը փոխում է միայն այն հրահանգները, որոնց հետևում է ձեր taf-ը։ Ձեր taf-ը չի կարող կարդալ, գրել կամ ծախսել որևէ բան, ինչը նախկինում չէր կարող, և այն ամենը, ինչ կգրեր, դեռ սպասում է ձեր հաստատմանը։</string>
     <string name="version_that_taf">Այդ taf-ը</string>
     <string name="version_title">Տարբերակներ</string>
     <string name="version_trial_badge">Փորձարկում</string>

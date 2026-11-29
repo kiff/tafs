@@ -2876,6 +2876,8 @@
     <string name="version_start_trying">Zacznij próbę</string>
     <string name="version_stop_and_install">Zatrzymaj i zainstaluj</string>
     <string name="version_switch_not_cancelled">Przełączenie nie zostało anulowane. %1$s</string>
+    <string name="version_tap_narrow">Card tej wersji nie pozwala na nic nowego. Twój taf nie może czytać, zapisywać ani wydawać niczego, czego nie mógł wcześniej, a wszystko, co by zapisał, nadal czeka na Twoje zatwierdzenie.</string>
+    <string name="version_tap_words">Ta wersja zmienia tylko instrukcje, którymi kieruje się Twój taf. Twój taf nie może czytać, zapisywać ani wydawać niczego, czego nie mógł wcześniej, a wszystko, co by zapisał, nadal czeka na Twoje zatwierdzenie.</string>
     <string name="version_that_taf">Ten taf</string>
     <string name="version_title">Wersje</string>
     <string name="version_trial_badge">Próba</string>

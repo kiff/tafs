@@ -6,6 +6,8 @@
   "version.installing": "Instalando…",
   "version.installing_number": "Instalando a versão {version}",
   "version.stop_and_install": "Parar e instalar",
+  "version.tap_narrow": "O Card desta versão não permite nada de novo. Seu taf não pode ler, escrever nem gastar nada que não pudesse antes, e tudo o que escreveria continua aguardando a sua aprovação.",
+  "version.tap_words": "Esta versão altera apenas as instruções que seu taf segue. Seu taf não pode ler, escrever nem gastar nada que não pudesse antes, e tudo o que escreveria continua aguardando a sua aprovação.",
   "version.trial.trying": "Experimentando a versão {n}",
   "version.try_first": "Experimente primeiro uma versão, ao abrigo de um Card próprio. A versão em produção continua trabalhando.",
   "version.trying": "Experimentando",

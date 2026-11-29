@@ -2732,6 +2732,8 @@
     <string name="version_start_trying">Filloni të provoni</string>
     <string name="version_stop_and_install">Ndalojeni dhe instaloni</string>
     <string name="version_switch_not_cancelled">Ndërrimi nuk u anulua. %1$s</string>
+    <string name="version_tap_narrow">Card-i i këtij versioni nuk lejon asgjë të re. Taf-i juaj nuk mund të lexojë, të shkruajë ose të shpenzojë asgjë që nuk mund ta bënte më parë, dhe gjithçka që do të shkruante pret ende miratimin tuaj.</string>
+    <string name="version_tap_words">Ky version ndryshon vetëm udhëzimet që ndjek taf-i juaj. Taf-i juaj nuk mund të lexojë, të shkruajë ose të shpenzojë asgjë që nuk mund ta bënte më parë, dhe gjithçka që do të shkruante pret ende miratimin tuaj.</string>
     <string name="version_that_taf">Ai taf</string>
     <string name="version_title">Versionet</string>
     <string name="version_trial_badge">Provë</string>

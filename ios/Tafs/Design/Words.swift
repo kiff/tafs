@@ -5453,6 +5453,10 @@ enum Words {
         static var stopAndInstall: String { Words.line("version.stop_and_install") }
         /// The switch wasn't cancelled. {why}
         static func switchNotCancelled(why: String) -> String { Words.line("version.switch_not_cancelled", why) }
+        /// This version's Card allows nothing new. It can't read, write or spend anything it couldn't before, and everything it would write still waits for your approval.
+        static var tapNarrow: String { Words.line("version.tap_narrow") }
+        /// This version changes only how the taf is told to work. It can't read, write or spend anything it couldn't before, and everything it would write still waits for your approval.
+        static var tapWords: String { Words.line("version.tap_words") }
         /// That taf
         static var thatTaf: String { Words.line("version.that_taf") }
         /// Versions

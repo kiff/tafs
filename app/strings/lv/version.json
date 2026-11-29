@@ -59,6 +59,8 @@
   "version.start_trying": "Sākt izmēģināt",
   "version.stop_and_install": "Pārtraukt un instalēt",
   "version.switch_not_cancelled": "Pārslēgšana netika atcelta. {why}",
+  "version.tap_narrow": "Šīs versijas Card neatļauj neko jaunu. Tavs taf nevar lasīt, rakstīt vai tērēt neko, ko iepriekš nevarēja, un viss, ko tas rakstītu, joprojām gaida tavu apstiprinājumu.",
+  "version.tap_words": "Šī versija maina tikai norādījumus, kurus ievēro tavs taf. Tavs taf nevar lasīt, rakstīt vai tērēt neko, ko iepriekš nevarēja, un viss, ko tas rakstītu, joprojām gaida tavu apstiprinājumu.",
   "version.that_taf": "Tas taf",
   "version.title": "Versijas",
   "version.trial.badge": "Izmēģinājums",

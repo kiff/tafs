@@ -59,6 +59,8 @@
   "version.start_trying": "Începeți proba",
   "version.stop_and_install": "Opriți-o și instalați",
   "version.switch_not_cancelled": "Trecerea nu a fost anulată. {why}",
+  "version.tap_narrow": "Cardul acestei versiuni nu permite nimic nou. Taful dvs. nu poate citi, scrie sau cheltui nimic din ce nu putea înainte, iar tot ce ar scrie așteaptă în continuare aprobarea dvs.",
+  "version.tap_words": "Această versiune schimbă doar instrucțiunile pe care le urmează taful dvs. Taful dvs. nu poate citi, scrie sau cheltui nimic din ce nu putea înainte, iar tot ce ar scrie așteaptă în continuare aprobarea dvs.",
   "version.that_taf": "Acel taf",
   "version.title": "Versiuni",
   "version.trial.badge": "Probă",

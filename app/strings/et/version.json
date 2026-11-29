@@ -59,6 +59,8 @@
   "version.start_trying": "Alusta proovi",
   "version.stop_and_install": "Lõpeta see ja paigalda",
   "version.switch_not_cancelled": "Vahetusest ei loobutud. {why}",
+  "version.tap_narrow": "Selle versiooni Card ei luba midagi uut. Sinu taf ei saa lugeda, kirjutada ega kulutada midagi, mida ta varem ei saanud, ja kõik, mida ta kirjutaks, ootab endiselt sinu kinnitust.",
+  "version.tap_words": "See versioon muudab ainult juhiseid, mida sinu taf järgib. Sinu taf ei saa lugeda, kirjutada ega kulutada midagi, mida ta varem ei saanud, ja kõik, mida ta kirjutaks, ootab endiselt sinu kinnitust.",
   "version.that_taf": "See taf",
   "version.title": "Versioonid",
   "version.trial.badge": "Proov",

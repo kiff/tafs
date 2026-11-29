@@ -686105,6 +686105,532 @@
         }
       }
     },
+    "version.tap_narrow": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card هذه النسخة لا تسمح بأي شيء جديد. لا يستطيع الـ taf لديك قراءة أو كتابة أو إنفاق أي شيء لم يكن يستطيعه من قبل، وكل ما سيكتبه لا يزال بانتظار موافقتك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu versiyanın Card-ı yeni heç nəyə icazə vermir. Taf-ınız əvvəl edə bilmədiyi heç nəyi oxuya, yaza və ya xərcləyə bilməz, yazacağı hər şey isə hələ də təsdiqinizi gözləyir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card на тази версия не позволява нищо ново. Вашият taf не може да чете, пише или харчи нищо, което не е можел преди, а всичко, което би написал, продължава да чака вашето одобрение."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই সংস্করণের Card নতুন কিছুর অনুমতি দেয় না। আপনার taf আগে যা পারত না তা পড়তে, লিখতে বা খরচ করতে পারে না, এবং এটি যা লিখবে তার সবই এখনও আপনার অনুমোদনের অপেক্ষায় থাকে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El Card d'aquesta versió no permet res de nou. El teu taf no pot llegir, escriure ni gastar res que abans no pogués, i tot el que escriuria continua esperant la teva aprovació."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card této verze nepovoluje nic nového. Váš taf nemůže číst, zapisovat ani utrácet nic, co dřív nemohl, a vše, co by zapsal, dál čeká na vaše schválení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Card dieser Version erlaubt nichts Neues. Dein taf kann nichts lesen, schreiben oder ausgeben, was er vorher nicht konnte, und alles, was er schreiben würde, wartet weiterhin auf deine Genehmigung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This version's Card allows nothing new. It can't read, write or spend anything it couldn't before, and everything it would write still waits for your approval."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La Card de esta versión no permite nada nuevo. Tu taf no puede leer, escribir ni gastar nada que no pudiera antes, y todo lo que escribiría sigue esperando tu aprobación."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selle versiooni Card ei luba midagi uut. Sinu taf ei saa lugeda, kirjutada ega kulutada midagi, mida ta varem ei saanud, ja kõik, mida ta kirjutaks, ootab endiselt sinu kinnitust."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La Card de cette version n'autorise rien de nouveau. Votre taf ne peut rien lire, écrire ni dépenser de plus qu'avant, et tout ce qu'il écrirait attend toujours votre approbation."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ה-Card של הגרסה הזו לא מתיר שום דבר חדש. ה-taf שלך לא יכול לקרוא, לכתוב או להוציא שום דבר שלא יכול היה קודם, וכל מה שהוא היה כותב עדיין ממתין לאישור שלך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस संस्करण का Card कुछ भी नया करने की अनुमति नहीं देता। आपका taf ऐसा कुछ भी पढ़, लिख या खर्च नहीं कर सकता जो वह पहले नहीं कर सकता था, और वह जो कुछ भी लिखेगा वह अब भी आपकी मंज़ूरी का इंतज़ार करता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card ove verzije ne dopušta ništa novo. Vaš taf ne može čitati, pisati ni trošiti ništa što prije nije mogao, a sve što bi zapisao i dalje čeka vaše odobrenje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ennek a verziónak a Cardja semmi újat nem enged meg. A tafod semmit sem olvashat, írhat vagy költhet, amit korábban nem tehetett, és minden, amit írna, továbbra is a jóváhagyásodra vár."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս տարբերակի Card-ը ոչ մի նոր բան չի թույլատրում։ Ձեր taf-ը չի կարող կարդալ, գրել կամ ծախսել որևէ բան, ինչը նախկինում չէր կարող, և այն ամենը, ինչ կգրեր, դեռ սպասում է ձեր հաստատմանը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card versi ini tidak mengizinkan hal baru apa pun. Taf Anda tidak dapat membaca, menulis, atau membelanjakan apa pun yang sebelumnya tidak bisa, dan semua yang akan ditulisnya tetap menunggu persetujuan Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La Card di questa versione non consente nulla di nuovo. Il tuo taf non può leggere, scrivere o spendere nulla che non potesse già prima, e tutto ciò che scriverebbe aspetta ancora la tua approvazione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このバージョンのCardで新たに許可されることはありません。tafは以前できなかった読み取り、書き込み、支出はできません。書き込もうとするものはすべて、引き続きあなたの承認を待ちます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამ ვერსიის Card ახალს არაფერს უშვებს. თქვენს taf-ს არ შეუძლია წაიკითხოს, ჩაწეროს ან დახარჯოს ის, რაც ადრე არ შეეძლო, და ყველაფერი, რასაც ჩაწერდა, კვლავ თქვენს დამტკიცებას ელოდება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card នៃកំណែនេះមិនអនុញ្ញាតអ្វីថ្មីទេ។ taf របស់អ្នកមិនអាចអាន សរសេរ ឬចំណាយអ្វីដែលពីមុនវាមិនអាចធ្វើបានទេ ហើយអ្វីៗដែលវានឹងសរសេរនៅតែរង់ចាំការអនុម័តរបស់អ្នក។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 버전의 Card는 새로 허용하는 것이 없습니다. taf는 전에 할 수 없던 읽기, 쓰기, 지출을 할 수 없으며, 쓰려는 모든 것은 여전히 내 승인을 기다립니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card ຂອງເວີຊັນນີ້ບໍ່ອະນຸຍາດສິ່ງໃໝ່ໃດໆ. taf ຂອງທ່ານບໍ່ສາມາດອ່ານ, ຂຽນ ຫຼື ໃຊ້ຈ່າຍສິ່ງໃດທີ່ກ່ອນໜ້ານີ້ມັນເຮັດບໍ່ໄດ້, ແລະ ທຸກສິ່ງທີ່ມັນຈະຂຽນຍັງລໍຖ້າການອະນຸມັດຂອງທ່ານ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šios versijos Card neleidžia nieko naujo. Jūsų taf negali skaityti, rašyti ar išleisti nieko, ko negalėjo anksčiau, o viskas, ką jis rašytų, vis dar laukia jūsų patvirtinimo."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šīs versijas Card neatļauj neko jaunu. Tavs taf nevar lasīt, rakstīt vai tērēt neko, ko iepriekš nevarēja, un viss, ko tas rakstītu, joprojām gaida tavu apstiprinājumu."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card на оваа верзија не дозволува ништо ново. Твојот taf не може да чита, пишува или троши ништо што претходно не можеше, а сè што би напишал и понатаму чека твое одобрување."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ хувилбарын Card шинэ зүйл зөвшөөрөхгүй. Таны taf өмнө нь чадахгүй байсан зүйлийг уншиж, бичиж, зарцуулж чадахгүй бөгөөд бичих гэж буй бүх зүйл нь таны зөвшөөрлийг хүлээсээр байна."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो संस्करणको Card ले कुनै नयाँ कुरा अनुमति दिँदैन। तपाईंको taf ले पहिले गर्न नसक्ने कुनै पनि कुरा पढ्न, लेख्न वा खर्च गर्न सक्दैन, र यसले लेख्ने सबै कुरा अझै तपाईंको स्वीकृतिको प्रतीक्षामा रहन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De Card van deze versie staat niets nieuws toe. Je taf kan niets lezen, schrijven of uitgeven wat het eerder niet kon, en alles wat het zou schrijven wacht nog steeds op je goedkeuring."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card tej wersji nie pozwala na nic nowego. Twój taf nie może czytać, zapisywać ani wydawać niczego, czego nie mógł wcześniej, a wszystko, co by zapisał, nadal czeka na Twoje zatwierdzenie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Card desta versão não permite nada de novo. O seu taf não pode ler, escrever nem gastar nada que não pudesse antes, e tudo o que escreveria continua à espera da sua aprovação."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Card desta versão não permite nada de novo. Seu taf não pode ler, escrever nem gastar nada que não pudesse antes, e tudo o que escreveria continua aguardando a sua aprovação."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cardul acestei versiuni nu permite nimic nou. Taful dvs. nu poate citi, scrie sau cheltui nimic din ce nu putea înainte, iar tot ce ar scrie așteaptă în continuare aprobarea dvs."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card tejto verzie nepovoľuje nič nové. Váš taf nemôže čítať, zapisovať ani míňať nič, čo predtým nemohol, a všetko, čo by zapísal, stále čaká na vaše schválenie."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card te različice ne dovoljuje ničesar novega. Vaš taf ne more brati, pisati ali porabiti ničesar, česar prej ni mogel, in vse, kar bi zapisal, še vedno čaka na vašo odobritev."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card-i i këtij versioni nuk lejon asgjë të re. Taf-i juaj nuk mund të lexojë, të shkruajë ose të shpenzojë asgjë që nuk mund ta bënte më parë, dhe gjithçka që do të shkruante pret ende miratimin tuaj."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card ove verzije ne dozvoljava ništa novo. Vaš taf ne može da čita, piše ni troši ništa što ranije nije mogao, a sve što bi zapisao i dalje čeka vaše odobrenje."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card ของเวอร์ชันนี้ไม่อนุญาตสิ่งใหม่ taf ของคุณไม่สามารถอ่าน เขียน หรือใช้จ่ายสิ่งใดที่ก่อนหน้านี้ทำไม่ได้ และทุกสิ่งที่มันจะเขียนยังคงรอการอนุมัติของคุณ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu wersiýanyň Card-y täze hiç zada rugsat bermeýär. Taf-yňyz öň edip bilmedik zadyny okap, ýazyp ýa-da sarp edip bilmeýär, ýazjak zatlarynyň hemmesi bolsa henizem tassyklamaňyza garaşýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu sürümün Card'ı yeni hiçbir şeye izin vermez. Taf'ınız daha önce yapamadığı hiçbir okuma, yazma veya harcama yapamaz ve yazacağı her şey hâlâ onayınızı bekler."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس ورژن کا Card کسی نئی چیز کی اجازت نہیں دیتا۔ آپ کا taf ایسا کچھ بھی پڑھ، لکھ یا خرچ نہیں کر سکتا جو وہ پہلے نہیں کر سکتا تھا، اور وہ جو کچھ بھی لکھے گا وہ اب بھی آپ کی منظوری کا منتظر رہتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card của phiên bản này không cho phép điều gì mới. Taf của bạn không thể đọc, ghi hay chi tiêu bất cứ thứ gì mà trước đây nó không thể, và mọi thứ nó định ghi vẫn chờ bạn phê duyệt."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個版本的 Card 沒有允許任何新的事。您的 taf 不能讀取、寫入或花費任何以前做不到的事，它要寫入的一切仍會等待您的核准。"
+          }
+        }
+      }
+    },
+    "version.tap_words": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه النسخة تغيّر فقط التعليمات التي يتّبعها الـ taf لديك. لا يستطيع الـ taf لديك قراءة أو كتابة أو إنفاق أي شيء لم يكن يستطيعه من قبل، وكل ما سيكتبه لا يزال بانتظار موافقتك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu versiya yalnız taf-ınızın əməl etdiyi təlimatları dəyişir. Taf-ınız əvvəl edə bilmədiyi heç nəyi oxuya, yaza və ya xərcləyə bilməz, yazacağı hər şey isə hələ də təsdiqinizi gözləyir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тази версия променя само указанията, които следва вашият taf. Вашият taf не може да чете, пише или харчи нищо, което не е можел преди, а всичко, което би написал, продължава да чака вашето одобрение."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই সংস্করণ শুধু সেই নির্দেশনাগুলো বদলায় যা আপনার taf মেনে চলে। আপনার taf আগে যা পারত না তা পড়তে, লিখতে বা খরচ করতে পারে না, এবং এটি যা লিখবে তার সবই এখনও আপনার অনুমোদনের অপেক্ষায় থাকে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquesta versió només canvia les instruccions que segueix el teu taf. El teu taf no pot llegir, escriure ni gastar res que abans no pogués, i tot el que escriuria continua esperant la teva aprovació."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tato verze mění jen pokyny, kterými se váš taf řídí. Váš taf nemůže číst, zapisovat ani utrácet nic, co dřív nemohl, a vše, co by zapsal, dál čeká na vaše schválení."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Version ändert nur die Anweisungen, nach denen dein taf arbeitet. Dein taf kann nichts lesen, schreiben oder ausgeben, was er vorher nicht konnte, und alles, was er schreiben würde, wartet weiterhin auf deine Genehmigung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This version changes only how the taf is told to work. It can't read, write or spend anything it couldn't before, and everything it would write still waits for your approval."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta versión solo cambia las instrucciones que sigue tu taf. Tu taf no puede leer, escribir ni gastar nada que no pudiera antes, y todo lo que escribiría sigue esperando tu aprobación."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See versioon muudab ainult juhiseid, mida sinu taf järgib. Sinu taf ei saa lugeda, kirjutada ega kulutada midagi, mida ta varem ei saanud, ja kõik, mida ta kirjutaks, ootab endiselt sinu kinnitust."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette version change seulement les instructions que suit votre taf. Votre taf ne peut rien lire, écrire ni dépenser de plus qu'avant, et tout ce qu'il écrirait attend toujours votre approbation."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הגרסה הזו משנה רק את ההוראות שה-taf שלך פועל לפיהן. ה-taf שלך לא יכול לקרוא, לכתוב או להוציא שום דבר שלא יכול היה קודם, וכל מה שהוא היה כותב עדיין ממתין לאישור שלך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह संस्करण सिर्फ़ वे निर्देश बदलता है जिनका आपका taf पालन करता है। आपका taf ऐसा कुछ भी पढ़, लिख या खर्च नहीं कर सकता जो वह पहले नहीं कर सकता था, और वह जो कुछ भी लिखेगा वह अब भी आपकी मंज़ूरी का इंतज़ार करता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ova verzija mijenja samo upute koje vaš taf slijedi. Vaš taf ne može čitati, pisati ni trošiti ništa što prije nije mogao, a sve što bi zapisao i dalje čeka vaše odobrenje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a verzió csak azokat az utasításokat változtatja meg, amelyeket a tafod követ. A tafod semmit sem olvashat, írhat vagy költhet, amit korábban nem tehetett, és minden, amit írna, továbbra is a jóváhagyásodra vár."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս տարբերակը փոխում է միայն այն հրահանգները, որոնց հետևում է ձեր taf-ը։ Ձեր taf-ը չի կարող կարդալ, գրել կամ ծախսել որևէ բան, ինչը նախկինում չէր կարող, և այն ամենը, ինչ կգրեր, դեռ սպասում է ձեր հաստատմանը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versi ini hanya mengubah instruksi yang diikuti taf Anda. Taf Anda tidak dapat membaca, menulis, atau membelanjakan apa pun yang sebelumnya tidak bisa, dan semua yang akan ditulisnya tetap menunggu persetujuan Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa versione cambia solo le istruzioni che segue il tuo taf. Il tuo taf non può leggere, scrivere o spendere nulla che non potesse già prima, e tutto ciò che scriverebbe aspetta ancora la tua approvazione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このバージョンで変わるのは、tafへの指示だけです。tafは以前できなかった読み取り、書き込み、支出はできません。書き込もうとするものはすべて、引き続きあなたの承認を待ちます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს ვერსია ცვლის მხოლოდ იმ მითითებებს, რომლებსაც თქვენი taf მისდევს. თქვენს taf-ს არ შეუძლია წაიკითხოს, ჩაწეროს ან დახარჯოს ის, რაც ადრე არ შეეძლო, და ყველაფერი, რასაც ჩაწერდა, კვლავ თქვენს დამტკიცებას ელოდება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "កំណែនេះផ្លាស់ប្តូរតែការណែនាំដែល taf របស់អ្នកធ្វើតាមប៉ុណ្ណោះ។ taf របស់អ្នកមិនអាចអាន សរសេរ ឬចំណាយអ្វីដែលពីមុនវាមិនអាចធ្វើបានទេ ហើយអ្វីៗដែលវានឹងសរសេរនៅតែរង់ចាំការអនុម័តរបស់អ្នក។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 버전은 taf가 따르는 지시만 바꿉니다. taf는 전에 할 수 없던 읽기, 쓰기, 지출을 할 수 없으며, 쓰려는 모든 것은 여전히 내 승인을 기다립니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເວີຊັນນີ້ປ່ຽນແຕ່ຄຳແນະນຳທີ່ taf ຂອງທ່ານປະຕິບັດຕາມເທົ່ານັ້ນ. taf ຂອງທ່ານບໍ່ສາມາດອ່ານ, ຂຽນ ຫຼື ໃຊ້ຈ່າຍສິ່ງໃດທີ່ກ່ອນໜ້ານີ້ມັນເຮັດບໍ່ໄດ້, ແລະ ທຸກສິ່ງທີ່ມັນຈະຂຽນຍັງລໍຖ້າການອະນຸມັດຂອງທ່ານ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ši versija keičia tik nurodymus, kurių laikosi jūsų taf. Jūsų taf negali skaityti, rašyti ar išleisti nieko, ko negalėjo anksčiau, o viskas, ką jis rašytų, vis dar laukia jūsų patvirtinimo."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šī versija maina tikai norādījumus, kurus ievēro tavs taf. Tavs taf nevar lasīt, rakstīt vai tērēt neko, ko iepriekš nevarēja, un viss, ko tas rakstītu, joprojām gaida tavu apstiprinājumu."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оваа верзија ги менува само упатствата што ги следи твојот taf. Твојот taf не може да чита, пишува или троши ништо што претходно не можеше, а сè што би напишал и понатаму чека твое одобрување."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ хувилбар зөвхөн таны taf-ийн дагадаг зааврыг өөрчилнө. Таны taf өмнө нь чадахгүй байсан зүйлийг уншиж, бичиж, зарцуулж чадахгүй бөгөөд бичих гэж буй бүх зүйл нь таны зөвшөөрлийг хүлээсээр байна."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो संस्करणले तपाईंको taf ले पालना गर्ने निर्देशनहरू मात्र परिवर्तन गर्छ। तपाईंको taf ले पहिले गर्न नसक्ने कुनै पनि कुरा पढ्न, लेख्न वा खर्च गर्न सक्दैन, र यसले लेख्ने सबै कुरा अझै तपाईंको स्वीकृतिको प्रतीक्षामा रहन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze versie verandert alleen de instructies die je taf volgt. Je taf kan niets lezen, schrijven of uitgeven wat het eerder niet kon, en alles wat het zou schrijven wacht nog steeds op je goedkeuring."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta wersja zmienia tylko instrukcje, którymi kieruje się Twój taf. Twój taf nie może czytać, zapisywać ani wydawać niczego, czego nie mógł wcześniej, a wszystko, co by zapisał, nadal czeka na Twoje zatwierdzenie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta versão altera apenas as instruções que o seu taf segue. O seu taf não pode ler, escrever nem gastar nada que não pudesse antes, e tudo o que escreveria continua à espera da sua aprovação."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta versão altera apenas as instruções que seu taf segue. Seu taf não pode ler, escrever nem gastar nada que não pudesse antes, e tudo o que escreveria continua aguardando a sua aprovação."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această versiune schimbă doar instrucțiunile pe care le urmează taful dvs. Taful dvs. nu poate citi, scrie sau cheltui nimic din ce nu putea înainte, iar tot ce ar scrie așteaptă în continuare aprobarea dvs."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Táto verzia mení iba pokyny, ktorými sa váš taf riadi. Váš taf nemôže čítať, zapisovať ani míňať nič, čo predtým nemohol, a všetko, čo by zapísal, stále čaká na vaše schválenie."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta različica spremeni le navodila, ki jim sledi vaš taf. Vaš taf ne more brati, pisati ali porabiti ničesar, česar prej ni mogel, in vse, kar bi zapisal, še vedno čaka na vašo odobritev."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ky version ndryshon vetëm udhëzimet që ndjek taf-i juaj. Taf-i juaj nuk mund të lexojë, të shkruajë ose të shpenzojë asgjë që nuk mund ta bënte më parë, dhe gjithçka që do të shkruante pret ende miratimin tuaj."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ova verzija menja samo uputstva koja vaš taf sledi. Vaš taf ne može da čita, piše ni troši ništa što ranije nije mogao, a sve što bi zapisao i dalje čeka vaše odobrenje."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เวอร์ชันนี้เปลี่ยนเฉพาะคำสั่งที่ taf ของคุณทำตาม taf ของคุณไม่สามารถอ่าน เขียน หรือใช้จ่ายสิ่งใดที่ก่อนหน้านี้ทำไม่ได้ และทุกสิ่งที่มันจะเขียนยังคงรอการอนุมัติของคุณ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu wersiýa diňe taf-yňyzyň eýerýän görkezmelerini üýtgedýär. Taf-yňyz öň edip bilmedik zadyny okap, ýazyp ýa-da sarp edip bilmeýär, ýazjak zatlarynyň hemmesi bolsa henizem tassyklamaňyza garaşýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu sürüm yalnızca taf'ınızın izlediği talimatları değiştirir. Taf'ınız daha önce yapamadığı hiçbir okuma, yazma veya harcama yapamaz ve yazacağı her şey hâlâ onayınızı bekler."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ ورژن صرف وہ ہدایات بدلتا ہے جن پر آپ کا taf عمل کرتا ہے۔ آپ کا taf ایسا کچھ بھی پڑھ، لکھ یا خرچ نہیں کر سکتا جو وہ پہلے نہیں کر سکتا تھا، اور وہ جو کچھ بھی لکھے گا وہ اب بھی آپ کی منظوری کا منتظر رہتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phiên bản này chỉ thay đổi các chỉ dẫn mà taf của bạn làm theo. Taf của bạn không thể đọc, ghi hay chi tiêu bất cứ thứ gì mà trước đây nó không thể, và mọi thứ nó định ghi vẫn chờ bạn phê duyệt."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個版本只變更您的 taf 所遵循的指示。您的 taf 不能讀取、寫入或花費任何以前做不到的事，它要寫入的一切仍會等待您的核准。"
+          }
+        }
+      }
+    },
     "version.that_taf": {
       "extractionState": "manual",
       "localizations": {

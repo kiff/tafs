@@ -2732,6 +2732,8 @@
     <string name="version_start_trying">চেষ্টা শুরু করুন</string>
     <string name="version_stop_and_install">বন্ধ করে ইনস্টল করুন</string>
     <string name="version_switch_not_cancelled">পরিবর্তন বাতিল হয়নি। %1$s</string>
+    <string name="version_tap_narrow">এই সংস্করণের Card নতুন কিছুর অনুমতি দেয় না। আপনার taf আগে যা পারত না তা পড়তে, লিখতে বা খরচ করতে পারে না, এবং এটি যা লিখবে তার সবই এখনও আপনার অনুমোদনের অপেক্ষায় থাকে।</string>
+    <string name="version_tap_words">এই সংস্করণ শুধু সেই নির্দেশনাগুলো বদলায় যা আপনার taf মেনে চলে। আপনার taf আগে যা পারত না তা পড়তে, লিখতে বা খরচ করতে পারে না, এবং এটি যা লিখবে তার সবই এখনও আপনার অনুমোদনের অপেক্ষায় থাকে।</string>
     <string name="version_that_taf">সেই taf</string>
     <string name="version_title">সংস্করণ</string>
     <string name="version_trial_badge">পরীক্ষা</string>

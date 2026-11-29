@@ -59,6 +59,8 @@
   "version.start_trying": "Začni preizkušati",
   "version.stop_and_install": "Ustavi in namesti",
   "version.switch_not_cancelled": "Preklop ni bil preklican. {why}",
+  "version.tap_narrow": "Card te različice ne dovoljuje ničesar novega. Vaš taf ne more brati, pisati ali porabiti ničesar, česar prej ni mogel, in vse, kar bi zapisal, še vedno čaka na vašo odobritev.",
+  "version.tap_words": "Ta različica spremeni le navodila, ki jim sledi vaš taf. Vaš taf ne more brati, pisati ali porabiti ničesar, česar prej ni mogel, in vse, kar bi zapisal, še vedno čaka na vašo odobritev.",
   "version.that_taf": "Ta taf",
   "version.title": "Različice",
   "version.trial.badge": "Preizkus",

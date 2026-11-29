@@ -2732,6 +2732,8 @@
     <string name="version_start_trying">დაიწყეთ ცდა</string>
     <string name="version_stop_and_install">გააჩერეთ და დააყენეთ</string>
     <string name="version_switch_not_cancelled">გადართვა არ გაუქმდა. %1$s</string>
+    <string name="version_tap_narrow">ამ ვერსიის Card ახალს არაფერს უშვებს. თქვენს taf-ს არ შეუძლია წაიკითხოს, ჩაწეროს ან დახარჯოს ის, რაც ადრე არ შეეძლო, და ყველაფერი, რასაც ჩაწერდა, კვლავ თქვენს დამტკიცებას ელოდება.</string>
+    <string name="version_tap_words">ეს ვერსია ცვლის მხოლოდ იმ მითითებებს, რომლებსაც თქვენი taf მისდევს. თქვენს taf-ს არ შეუძლია წაიკითხოს, ჩაწეროს ან დახარჯოს ის, რაც ადრე არ შეეძლო, და ყველაფერი, რასაც ჩაწერდა, კვლავ თქვენს დამტკიცებას ელოდება.</string>
     <string name="version_that_taf">ის taf</string>
     <string name="version_title">ვერსიები</string>
     <string name="version_trial_badge">ცდა</string>

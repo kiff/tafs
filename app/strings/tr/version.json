@@ -59,6 +59,8 @@
   "version.start_trying": "Denemeye başla",
   "version.stop_and_install": "Durdur ve kur",
   "version.switch_not_cancelled": "Geçiş iptal edilmedi. {why}",
+  "version.tap_narrow": "Bu sürümün Card'ı yeni hiçbir şeye izin vermez. Taf'ınız daha önce yapamadığı hiçbir okuma, yazma veya harcama yapamaz ve yazacağı her şey hâlâ onayınızı bekler.",
+  "version.tap_words": "Bu sürüm yalnızca taf'ınızın izlediği talimatları değiştirir. Taf'ınız daha önce yapamadığı hiçbir okuma, yazma veya harcama yapamaz ve yazacağı her şey hâlâ onayınızı bekler.",
   "version.that_taf": "O taf",
   "version.title": "Sürümler",
   "version.trial.badge": "Deneme",

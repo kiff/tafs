@@ -2732,6 +2732,8 @@
     <string name="version_start_trying">Próba indítása</string>
     <string name="version_stop_and_install">Leállítás és telepítés</string>
     <string name="version_switch_not_cancelled">Az átváltás nem lett megszakítva. %1$s</string>
+    <string name="version_tap_narrow">Ennek a verziónak a Cardja semmi újat nem enged meg. A tafod semmit sem olvashat, írhat vagy költhet, amit korábban nem tehetett, és minden, amit írna, továbbra is a jóváhagyásodra vár.</string>
+    <string name="version_tap_words">Ez a verzió csak azokat az utasításokat változtatja meg, amelyeket a tafod követ. A tafod semmit sem olvashat, írhat vagy költhet, amit korábban nem tehetett, és minden, amit írna, továbbra is a jóváhagyásodra vár.</string>
     <string name="version_that_taf">Az a taf</string>
     <string name="version_title">Verziók</string>
     <string name="version_trial_badge">Próba</string>

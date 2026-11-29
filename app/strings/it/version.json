@@ -59,6 +59,8 @@
   "version.start_trying": "Inizia a provare",
   "version.stop_and_install": "Fermala e installa",
   "version.switch_not_cancelled": "Il passaggio non è stato annullato. {why}",
+  "version.tap_narrow": "La Card di questa versione non consente nulla di nuovo. Il tuo taf non può leggere, scrivere o spendere nulla che non potesse già prima, e tutto ciò che scriverebbe aspetta ancora la tua approvazione.",
+  "version.tap_words": "Questa versione cambia solo le istruzioni che segue il tuo taf. Il tuo taf non può leggere, scrivere o spendere nulla che non potesse già prima, e tutto ciò che scriverebbe aspetta ancora la tua approvazione.",
   "version.that_taf": "Quel taf",
   "version.title": "Versioni",
   "version.trial.badge": "Prova",
