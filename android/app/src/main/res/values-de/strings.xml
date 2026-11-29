@@ -2732,6 +2732,8 @@
     <string name="version_start_trying">Test starten</string>
     <string name="version_stop_and_install">Stoppen und installieren</string>
     <string name="version_switch_not_cancelled">Der Wechsel wurde nicht abgebrochen. %1$s</string>
+    <string name="version_tap_narrow">Die Card dieser Version erlaubt nichts Neues. Dein taf kann nichts lesen, schreiben oder ausgeben, was er vorher nicht konnte, und alles, was er schreiben würde, wartet weiterhin auf deine Genehmigung.</string>
+    <string name="version_tap_words">Diese Version ändert nur die Anweisungen, nach denen dein taf arbeitet. Dein taf kann nichts lesen, schreiben oder ausgeben, was er vorher nicht konnte, und alles, was er schreiben würde, wartet weiterhin auf deine Genehmigung.</string>
     <string name="version_that_taf">Dieser taf</string>
     <string name="version_title">Versionen</string>
     <string name="version_trial_badge">Test</string>

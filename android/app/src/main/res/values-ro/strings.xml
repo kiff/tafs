@@ -2804,6 +2804,8 @@
     <string name="version_start_trying">Începeți proba</string>
     <string name="version_stop_and_install">Opriți-o și instalați</string>
     <string name="version_switch_not_cancelled">Trecerea nu a fost anulată. %1$s</string>
+    <string name="version_tap_narrow">Cardul acestei versiuni nu permite nimic nou. Taful dvs. nu poate citi, scrie sau cheltui nimic din ce nu putea înainte, iar tot ce ar scrie așteaptă în continuare aprobarea dvs.</string>
+    <string name="version_tap_words">Această versiune schimbă doar instrucțiunile pe care le urmează taful dvs. Taful dvs. nu poate citi, scrie sau cheltui nimic din ce nu putea înainte, iar tot ce ar scrie așteaptă în continuare aprobarea dvs.</string>
     <string name="version_that_taf">Acel taf</string>
     <string name="version_title">Versiuni</string>
     <string name="version_trial_badge">Probă</string>

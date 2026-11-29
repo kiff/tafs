@@ -2732,6 +2732,8 @@
     <string name="version_start_trying">Denemeye başla</string>
     <string name="version_stop_and_install">Durdur ve kur</string>
     <string name="version_switch_not_cancelled">Geçiş iptal edilmedi. %1$s</string>
+    <string name="version_tap_narrow">Bu sürümün Card\'ı yeni hiçbir şeye izin vermez. Taf\'ınız daha önce yapamadığı hiçbir okuma, yazma veya harcama yapamaz ve yazacağı her şey hâlâ onayınızı bekler.</string>
+    <string name="version_tap_words">Bu sürüm yalnızca taf\'ınızın izlediği talimatları değiştirir. Taf\'ınız daha önce yapamadığı hiçbir okuma, yazma veya harcama yapamaz ve yazacağı her şey hâlâ onayınızı bekler.</string>
     <string name="version_that_taf">O taf</string>
     <string name="version_title">Sürümler</string>
     <string name="version_trial_badge">Deneme</string>

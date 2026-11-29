@@ -2660,6 +2660,8 @@
     <string name="version_start_trying">Bắt đầu thử</string>
     <string name="version_stop_and_install">Dừng nó và cài đặt</string>
     <string name="version_switch_not_cancelled">Việc chuyển đổi chưa được hủy. %1$s</string>
+    <string name="version_tap_narrow">Card của phiên bản này không cho phép điều gì mới. Taf của bạn không thể đọc, ghi hay chi tiêu bất cứ thứ gì mà trước đây nó không thể, và mọi thứ nó định ghi vẫn chờ bạn phê duyệt.</string>
+    <string name="version_tap_words">Phiên bản này chỉ thay đổi các chỉ dẫn mà taf của bạn làm theo. Taf của bạn không thể đọc, ghi hay chi tiêu bất cứ thứ gì mà trước đây nó không thể, và mọi thứ nó định ghi vẫn chờ bạn phê duyệt.</string>
     <string name="version_that_taf">Taf đó</string>
     <string name="version_title">Phiên bản</string>
     <string name="version_trial_badge">Thử nghiệm</string>

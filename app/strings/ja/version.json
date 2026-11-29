@@ -59,6 +59,8 @@
   "version.start_trying": "試用を開始",
   "version.stop_and_install": "止めてインストール",
   "version.switch_not_cancelled": "切り替えはキャンセルされませんでした。{why}",
+  "version.tap_narrow": "このバージョンのCardで新たに許可されることはありません。tafは以前できなかった読み取り、書き込み、支出はできません。書き込もうとするものはすべて、引き続きあなたの承認を待ちます。",
+  "version.tap_words": "このバージョンで変わるのは、tafへの指示だけです。tafは以前できなかった読み取り、書き込み、支出はできません。書き込もうとするものはすべて、引き続きあなたの承認を待ちます。",
   "version.that_taf": "そのtaf",
   "version.title": "バージョン",
   "version.trial.badge": "試用",

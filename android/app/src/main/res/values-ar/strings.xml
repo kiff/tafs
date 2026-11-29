@@ -3020,6 +3020,8 @@
     <string name="version_start_trying">بدء التجربة</string>
     <string name="version_stop_and_install">إيقافه وتثبيت</string>
     <string name="version_switch_not_cancelled">لم يُلغَ التبديل. %1$s</string>
+    <string name="version_tap_narrow">Card هذه النسخة لا تسمح بأي شيء جديد. لا يستطيع الـ taf لديك قراءة أو كتابة أو إنفاق أي شيء لم يكن يستطيعه من قبل، وكل ما سيكتبه لا يزال بانتظار موافقتك.</string>
+    <string name="version_tap_words">هذه النسخة تغيّر فقط التعليمات التي يتّبعها الـ taf لديك. لا يستطيع الـ taf لديك قراءة أو كتابة أو إنفاق أي شيء لم يكن يستطيعه من قبل، وكل ما سيكتبه لا يزال بانتظار موافقتك.</string>
     <string name="version_that_taf">ذلك الـ taf</string>
     <string name="version_title">النسخ</string>
     <string name="version_trial_badge">تجربة</string>

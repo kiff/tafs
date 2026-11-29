@@ -2804,6 +2804,8 @@
     <string name="version_start_trying">התחלת ניסיון</string>
     <string name="version_stop_and_install">עצירה והתקנה</string>
     <string name="version_switch_not_cancelled">המעבר לא בוטל. %1$s</string>
+    <string name="version_tap_narrow">ה-Card של הגרסה הזו לא מתיר שום דבר חדש. ה-taf שלך לא יכול לקרוא, לכתוב או להוציא שום דבר שלא יכול היה קודם, וכל מה שהוא היה כותב עדיין ממתין לאישור שלך.</string>
+    <string name="version_tap_words">הגרסה הזו משנה רק את ההוראות שה-taf שלך פועל לפיהן. ה-taf שלך לא יכול לקרוא, לכתוב או להוציא שום דבר שלא יכול היה קודם, וכל מה שהוא היה כותב עדיין ממתין לאישור שלך.</string>
     <string name="version_that_taf">ה-taf ההוא</string>
     <string name="version_title">גרסאות</string>
     <string name="version_trial_badge">ניסיון</string>

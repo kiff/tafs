@@ -2942,6 +2942,8 @@ object Words {
     val startTrying: String get() = Res.s(R.string.version_start_trying)
     val stopAndInstall: String get() = Res.s(R.string.version_stop_and_install)
     fun switchNotCancelled(why: String): String = Res.s(R.string.version_switch_not_cancelled, why)
+    val tapNarrow: String get() = Res.s(R.string.version_tap_narrow)
+    val tapWords: String get() = Res.s(R.string.version_tap_words)
     val thatTaf: String get() = Res.s(R.string.version_that_taf)
     val title: String get() = Res.s(R.string.version_title)
     object Trial {

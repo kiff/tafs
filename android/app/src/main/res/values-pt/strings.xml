@@ -2732,6 +2732,8 @@
     <string name="version_start_trying">Começar a experimentar</string>
     <string name="version_stop_and_install">Pará-la e instalar</string>
     <string name="version_switch_not_cancelled">A mudança não foi cancelada. %1$s</string>
+    <string name="version_tap_narrow">O Card desta versão não permite nada de novo. O seu taf não pode ler, escrever nem gastar nada que não pudesse antes, e tudo o que escreveria continua à espera da sua aprovação.</string>
+    <string name="version_tap_words">Esta versão altera apenas as instruções que o seu taf segue. O seu taf não pode ler, escrever nem gastar nada que não pudesse antes, e tudo o que escreveria continua à espera da sua aprovação.</string>
     <string name="version_that_taf">Esse taf</string>
     <string name="version_title">Versões</string>
     <string name="version_trial_badge">Experiência</string>

@@ -2660,6 +2660,8 @@
     <string name="version_start_trying">Mulai mencoba</string>
     <string name="version_stop_and_install">Hentikan dan pasang</string>
     <string name="version_switch_not_cancelled">Peralihan tidak dibatalkan. %1$s</string>
+    <string name="version_tap_narrow">Card versi ini tidak mengizinkan hal baru apa pun. Taf Anda tidak dapat membaca, menulis, atau membelanjakan apa pun yang sebelumnya tidak bisa, dan semua yang akan ditulisnya tetap menunggu persetujuan Anda.</string>
+    <string name="version_tap_words">Versi ini hanya mengubah instruksi yang diikuti taf Anda. Taf Anda tidak dapat membaca, menulis, atau membelanjakan apa pun yang sebelumnya tidak bisa, dan semua yang akan ditulisnya tetap menunggu persetujuan Anda.</string>
     <string name="version_that_taf">Taf itu</string>
     <string name="version_title">Versi</string>
     <string name="version_trial_badge">Uji coba</string>

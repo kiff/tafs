@@ -2876,6 +2876,8 @@
     <string name="version_start_trying">Začni preizkušati</string>
     <string name="version_stop_and_install">Ustavi in namesti</string>
     <string name="version_switch_not_cancelled">Preklop ni bil preklican. %1$s</string>
+    <string name="version_tap_narrow">Card te različice ne dovoljuje ničesar novega. Vaš taf ne more brati, pisati ali porabiti ničesar, česar prej ni mogel, in vse, kar bi zapisal, še vedno čaka na vašo odobritev.</string>
+    <string name="version_tap_words">Ta različica spremeni le navodila, ki jim sledi vaš taf. Vaš taf ne more brati, pisati ali porabiti ničesar, česar prej ni mogel, in vse, kar bi zapisal, še vedno čaka na vašo odobritev.</string>
     <string name="version_that_taf">Ta taf</string>
     <string name="version_title">Različice</string>
     <string name="version_trial_badge">Preizkus</string>

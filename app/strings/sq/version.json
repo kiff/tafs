@@ -59,6 +59,8 @@
   "version.start_trying": "Filloni të provoni",
   "version.stop_and_install": "Ndalojeni dhe instaloni",
   "version.switch_not_cancelled": "Ndërrimi nuk u anulua. {why}",
+  "version.tap_narrow": "Card-i i këtij versioni nuk lejon asgjë të re. Taf-i juaj nuk mund të lexojë, të shkruajë ose të shpenzojë asgjë që nuk mund ta bënte më parë, dhe gjithçka që do të shkruante pret ende miratimin tuaj.",
+  "version.tap_words": "Ky version ndryshon vetëm udhëzimet që ndjek taf-i juaj. Taf-i juaj nuk mund të lexojë, të shkruajë ose të shpenzojë asgjë që nuk mund ta bënte më parë, dhe gjithçka që do të shkruante pret ende miratimin tuaj.",
   "version.that_taf": "Ai taf",
   "version.title": "Versionet",
   "version.trial.badge": "Provë",

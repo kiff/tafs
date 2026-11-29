@@ -2732,6 +2732,8 @@
     <string name="version_start_trying">Start trying</string>
     <string name="version_stop_and_install">Stop it and install</string>
     <string name="version_switch_not_cancelled">The switch wasn\'t cancelled. %1$s</string>
+    <string name="version_tap_narrow">This version\'s Card allows nothing new. It can\'t read, write or spend anything it couldn\'t before, and everything it would write still waits for your approval.</string>
+    <string name="version_tap_words">This version changes only how the taf is told to work. It can\'t read, write or spend anything it couldn\'t before, and everything it would write still waits for your approval.</string>
     <string name="version_that_taf">That taf</string>
     <string name="version_title">Versions</string>
     <string name="version_trial_badge">Trial</string>

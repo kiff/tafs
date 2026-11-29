@@ -59,6 +59,8 @@
   "version.start_trying": "Beginnen met uitproberen",
   "version.stop_and_install": "Stoppen en installeren",
   "version.switch_not_cancelled": "Het overschakelen is niet geannuleerd. {why}",
+  "version.tap_narrow": "De Card van deze versie staat niets nieuws toe. Je taf kan niets lezen, schrijven of uitgeven wat het eerder niet kon, en alles wat het zou schrijven wacht nog steeds op je goedkeuring.",
+  "version.tap_words": "Deze versie verandert alleen de instructies die je taf volgt. Je taf kan niets lezen, schrijven of uitgeven wat het eerder niet kon, en alles wat het zou schrijven wacht nog steeds op je goedkeuring.",
   "version.that_taf": "Dat taf",
   "version.title": "Versies",
   "version.trial.badge": "Proef",
