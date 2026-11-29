@@ -8314,6 +8314,11 @@ class AppModel(
         versions = it.versions + (tafId to read.versions),
         switches = read.switching?.let { sw -> it.switches + (tafId to sw) } ?: (it.switches - tafId),
         versionErrors = it.versionErrors - tafId,
+        // Move the check is for the version that's live: once tafs cloud says it isn't (another device made another live,
+        // or a switch is under way), the button goes, so a stale tap never asks an older version to go live again.
+        checksNotMoved = it.checksNotMoved[tafId]?.let { (n, _) ->
+          if (read.switching == null && read.versions.any { v -> v.n == n && v.live }) it.checksNotMoved else it.checksNotMoved - tafId
+        } ?: it.checksNotMoved,
       )
     }
   }
