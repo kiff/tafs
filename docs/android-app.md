@@ -1643,6 +1643,11 @@ switch decides, never the app. Account reads it when it opens (`AppModel.refresh
   (`AppModel.disconnectUnused`). Still unused, it's the usual Disconnect (the fingerprint, planque's signed end). In use now (409
   `in_use`), nothing is disconnected: tafs cloud's words say why, and the setup is read again. A row without every one of those
   words is drawn as before. The app works out nothing about what uses a connection.
+- **What removing a connection stops** ([api.md](api.md), "The taf's setup"): when the setup gives a connected row the taf
+  uses `removal: {words}` (the live version that stops, a Card waiting for the owner that names its tools), the plain **Remove
+  access** confirmation shows those words before its usual line, above the button (`ConnectionRemovalText`,
+  `connection-removal-words`). Nothing is refused: the owner reads what stops, then decides. No `removal`, blank words or
+  another shape draws the confirmation as before, and an unused row keeps its own words (Android 156; iPhone and iPad follow).
 - **The phone shows the code.** `POST …/chromes/pairings` gives the lookup. The phone makes the 17-character secret itself (about 83 bits, so the proof planque keeps under it can't be tried offline), shown in groups of four (`K7QF-29XM-DPQR-STVW-XYZ2-3`)
   (`ChromePairing.newSecret`, `SecureRandom`) and never sends it. It shows `lookup-secret` with "Pair only a Chrome on a computer
   you're at", and while it does both the sheet's own window (`DriveSheet(secure = true)`) and the activity's are secure, so no screenshot, recents thumbnail or shared screen shows it (`ChromeSecureSheetTest`).
