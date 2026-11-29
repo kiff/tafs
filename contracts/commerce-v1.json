@@ -59,7 +59,7 @@
     {
       "call": "POST /v1/carts/{id}/price",
       "served_by": "tafs_cloud",
-      "does": "Asks the shop, through planque, for its signed checkout total. Until it answers, the total is an estimate.",
+      "does": "Has planque read the shop's checkout and sign what it read (`planque/checkout/v2`). Until that signed read arrives, the total is an estimate.",
       "caller": "the app",
       "answers": "cart"
     },
@@ -174,7 +174,7 @@
       }
     },
     "cart": {
-      "about": "A cart for one shop and one currency. `total_minor` is the lines plus delivery minus discounts. While `total_is_estimate` is true, delivery may be null (not yet known), the approve button stays hidden, and `max_hold_minor` is null. Once the shop signs its checkout: `hash` is the KIFF case digest, `total_minor` the signed checkout total, `max_hold_minor` the case's `price.max` (the most the card can hold), `expires_at` the block's expiry (15 minutes at most). Any change is a new `version`.",
+      "about": "A cart for one shop and one currency. `total_minor` is the lines plus delivery minus discounts. While `total_is_estimate` is true, delivery may be null (not yet known), the Approve button stays hidden, and `max_hold_minor` is null. Once planque's signed read of the shop's checkout arrives (`rules.signed_total_root`): `hash` is the KIFF case digest, `total_minor` the checkout total planque read and signed, `max_hold_minor` the case's `price.max` (the most the card can hold), `expires_at` the block's expiry (15 minutes at most). Any change is a new `version`.",
       "fields": {
         "id": "string",
         "version": "integer",
@@ -232,7 +232,7 @@
       }
     },
     "order": {
-      "about": "What KIFF knows of a case, with its states kept apart as purchase.json keeps them: `state` is the case's, `payment` the money's, `order_state` the order's as the shop confirmed it, and `reconciliation` KIFF's execution outcome (`ordered`, `not_ordered` or `unknown`). An authorization never means ordered. The app draws `words` and `timeline` as sent and derives nothing from the states (it never decides that a case is finished). `bought_for` is the \"sold by <shop>, bought for you by tafs\" line. Shipped and delivered come later, when a shop sends fulfilment.",
+      "about": "What KIFF knows of a case, with its states kept apart as purchase.json keeps them: `state` is purchase.json's `states.case`, `payment` its `states.money`, `order_state` its `states.order` (the order as the shop confirmed it), and `reconciliation` its `execution.outcome` (`ordered`, `not_ordered` or `unknown`). An authorization never means ordered. The app draws `words` and `timeline` as sent and derives nothing from the states (it never decides that a case is finished). `bought_for` is the \"sold by <shop>, bought for you by tafs\" line. Shipped and delivered come later, when a shop sends fulfilment.",
       "fields": {
         "id": "string",
         "case_digest": "string",
@@ -385,6 +385,17 @@
       "words_en": "<shop> no longer has <item>, so nothing was bought."
     },
     {
+      "code": "currency_not_card",
+      "means": "The shop charges in another currency than the Card's, which KIFF can't pay yet.",
+      "money": "none",
+      "can_retry": false,
+      "next_steps": [
+        "find_similar"
+      ],
+      "rule": "Refused before approval; no approval is shown.",
+      "words_en": "<shop> charges in <currency>, not in your Card's <card currency>, so nothing was paid."
+    },
+    {
       "code": "payment_unknown",
       "means": "The pay was sent; the outcome isn't known yet.",
       "money": "unknown",
@@ -454,7 +465,7 @@
     "order_readers": "GET /v1/orders/{id} answers the person whose account the case is in (and that account's people with a role that sees its purchases). A shop, if ever, sees only its own orders and only what it needs to fulfil them. An order id never authorizes by itself.",
     "event_stream": "A search's event stream is bound to the session that started the search, and its search and event ids are unguessable. Resuming from a `last_event_id` checks the session again.",
     "your_chrome": "Results read in the person's own signed-in Chrome (`source: your_chrome`) may carry their personal data (name, address, past orders). They stay inside that person's account, are never shared across accounts or used to rank for others, and are logged by host and count only.",
-    "max_hold": "`max_hold_minor` is in `card_currency`. Same currency: it is `signed_total_minor` plus `price_rule_up_to_minor` (the case's `price.rule.up_to`, 0 with no rule), and never more. Another currency: it is the conversion's `card_total_estimate_minor` plus `fee_minor` plus `margin_minor`, all stated. The approval words always show it (\"up to …\").",
-    "other_currency": "When the shop's currency isn't the card's, the issuer converts with a fee. The checkout carries `conversion`, and the approval words name both: the shop's total and an estimate in the card's currency with the fee."
+    "max_hold": "`max_hold_minor` is in `card_currency`. Same currency: it is `signed_total_minor` plus `price_rule_up_to_minor` (the case's `price.rule.up_to`, 0 with no rule), and never more. Another currency (not served yet, see `other_currency`): it would be the conversion's `card_total_estimate_minor` plus `fee_minor` plus `margin_minor`, all stated. The approval words always show it (\"up to …\").",
+    "other_currency": "Not served in v1. KIFF opens the case and makes the single-use card in the checkout's currency, and its live authorization compares the card's currency with the case's, so a shop in another currency than the card would be declined at authorization. Until KIFF's purchase contract carries `card_currency` and a cap in it, tafs cloud refuses such a checkout before approval with `currency_not_card`, and `conversion` is always null. When KIFF supports it, the checkout carries `conversion` and the approval words name both currencies: the shop's total and an estimate in the card's currency with the fee."
   }
 }

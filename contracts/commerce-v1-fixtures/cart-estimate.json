@@ -2,7 +2,7 @@
   "example_data": true,
   "note": "Example data: every product, shop, price and person here is made up, to draw the screen. Nothing here is real or moves money.",
   "screen": "Cart, while pricing",
-  "about": "One cart per shop. The total is an estimate until the shop signs it; the approve button stays hidden.",
+  "about": "One cart per shop. The total is an estimate until planque's signed read of the checkout arrives; the Approve button stays hidden.",
   "cart": {
     "id": "cart_ex_01",
     "version": 1,
@@ -30,6 +30,6 @@
     "returns_policy": "30 days to return it to the seller, free return label.",
     "priced_at": null,
     "expires_at": null,
-    "words": "Asking tv-shop-a.example for its signed total…"
+    "words": "Checking the total on tv-shop-a.example…"
   }
 }

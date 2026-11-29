@@ -2,7 +2,7 @@
   "example_data": true,
   "note": "Example data: every product, shop, price and person here is made up, to draw the screen. Nothing here is real or moves money.",
   "screen": "Cart, priced",
-  "about": "The shop's signed total: the cart's hash is the KIFF case digest, and the most the card can hold is shown.",
+  "about": "planque's signed read of the checkout: the cart's hash is the KIFF case digest, and the most the card can hold is shown.",
   "cart": {
     "id": "cart_ex_01",
     "version": 2,
@@ -30,6 +30,6 @@
     "returns_policy": "30 days to return it to the seller, free return label.",
     "priced_at": "2026-11-29T15:30:10Z",
     "expires_at": "2026-11-29T15:45:10Z",
-    "words": "Signed by tv-shop-a.example"
+    "words": "Total checked on tv-shop-a.example"
   }
 }

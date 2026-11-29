@@ -111,6 +111,23 @@
       "limit_minor": null
     },
     {
+      "code": "currency_not_card",
+      "words": "shop-uk.example charges in GBP, not in your Card's EUR, so nothing was paid.",
+      "money": "none",
+      "can_retry": false,
+      "next_steps": [
+        {
+          "kind": "find_similar",
+          "label": "Find it in EUR"
+        }
+      ],
+      "was_minor": null,
+      "now_minor": null,
+      "currency": null,
+      "card_window": null,
+      "limit_minor": null
+    },
+    {
       "code": "payment_unknown",
       "words": "The payment was sent, but its outcome isn't known yet. Nothing is bought again until it settles.",
       "money": "unknown",

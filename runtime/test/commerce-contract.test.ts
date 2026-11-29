@@ -103,7 +103,7 @@ describe("the commerce v1 contract", () => {
 
   it("lists every refusal code once, with its money state and its next step among the next steps the apps know", () => {
     expect(new Set(codes).size).toBe(codes.length);
-    expect(codes).toEqual(expect.arrayContaining(["shop_bot_check", "total_changed", "over_card_limit", "approval_expired", "pay_not_described", "out_of_stock", "payment_unknown", "test_mode"]));
+    expect(codes).toEqual(expect.arrayContaining(["currency_not_card", "shop_bot_check", "total_changed", "over_card_limit", "approval_expired", "pay_not_described", "out_of_stock", "payment_unknown", "test_mode"]));
     const kinds = objects.next_step.fields.kind.slice(5).split("|");
     for (const c of contract.refusal_codes) {
       expect(["none", "settled", "unknown"]).toContain(c.money);
@@ -160,7 +160,7 @@ describe("the commerce v1 fixtures", () => {
       (f.orders ?? []).forEach((o: unknown, i: number) => is(o, "order", `${name}.orders[${i}]`));
       (f.refusals ?? []).forEach((r: unknown, i: number) => is(r, "refusal", `${name}.refusals[${i}]`));
       if (f.phone_only) is(f.phone_only, "checkout", `${name}.phone_only`);
-      if (f.other_currency) is(f.other_currency, "checkout", `${name}.other_currency`);
+      if (f.other_currency) is(f.other_currency.checkout, "checkout", `${name}.other_currency.checkout`);
       (f.regions ?? []).forEach((g: any, i: number) => {
         is(g.search, "search", `${name}.regions[${i}].search`);
         g.events.forEach((e: unknown, j: number) => is(e, "event", `${name}.regions[${i}].events[${j}]`));
@@ -322,7 +322,8 @@ describe("the commerce v1 fixtures", () => {
   });
 
   it("bounds the most the card can hold, says it in the words, and names both currencies when the issuer converts", () => {
-    const { checkout, other_currency: fx } = F("approval.json");
+    const { checkout, other_currency } = F("approval.json");
+    const fx = other_currency.checkout;
     const r = contract.rules;
     expect(r.signed_total_root).toMatch(/planque\/checkout\/v2/);
     for (const k of ["untrusted_text", "links", "order_readers", "event_stream", "your_chrome", "max_hold", "other_currency"]) expect(r[k], k).toBeTruthy();
@@ -330,7 +331,11 @@ describe("the commerce v1 fixtures", () => {
     expect(checkout.currency).toBe(checkout.card_currency);
     expect(checkout.conversion).toBeNull();
     expect(checkout.max_hold_minor).toBe(checkout.signed_total_minor + checkout.price_rule_up_to_minor);
-    // Another currency: the converted estimate plus the fee plus a stated margin, in the card's currency.
+    // Another currency isn't served in v1: refused before approval, and the fixture says so.
+    expect(other_currency.not_served_yet).toBe(true);
+    expect(r.other_currency).toMatch(/currency_not_card/);
+    expect(codes).toContain("currency_not_card");
+    // Its shape for later: the converted estimate plus the fee plus a stated margin, in the card's currency.
     expect(fx.currency).not.toBe(fx.card_currency);
     const c = fx.conversion;
     expect(fx.max_hold_minor).toBe(c.card_total_estimate_minor + c.fee_minor + c.margin_minor);

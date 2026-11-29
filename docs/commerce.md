@@ -35,9 +35,10 @@ The approve call carries the device's signed answer for the case digest; tafs cl
   refusal carries server `words`, and each next step a `label`.
 - **Cards** keep their `rank` once shown. A late find has no rank and names the card it beats and that card's price.
 - **Links** are the shop's own address; the app names the domain and the full address before opening.
-- **A cart** is one shop and one currency; its total is lines plus delivery minus discounts. Until the shop signs, it's
-  an estimate with no hash, no maximum and no Approve. Signed, `hash` is the KIFF case digest and `max_hold_minor` the
-  case's `price.max`; it expires within 15 minutes.
+- **A cart** is one shop and one currency; its total is lines plus delivery minus discounts. Until planque's signed
+  read of the shop's checkout arrives, it's an estimate with no hash, no maximum and no Approve. Then `hash` is the
+  KIFF case digest and `max_hold_minor` the case's `price.max`; it expires within 15 minutes. The words name what was
+  checked ("Total checked on …"), never a shop signature.
 - **A checkout** carries KIFF's approval words and their SHA-256 (RFC 8785), bound to the priced cart's digest and total,
   its `tenant` and `hold` (`exception_id`, `hold_version`), and `approve_on` (`phone_biometric`, `security_key`). Its
   `id` is the KIFF case id. The device signs KIFF's purchase answer (`contracts/purchase.json` `answer`: kiff.answer.v1's
@@ -55,7 +56,7 @@ The approve call carries the device's signed answer for the case digest; tafs cl
   `payment`, `order_state` and `reconciliation`. An authorization never means ordered. The app draws its `words`,
   `timeline` and "bought for you by tafs" line, and derives nothing.
 - **A refusal** is acted on by `code`, never `words`: `shop_bot_check`, `total_changed`, `over_card_limit`,
-  `approval_expired`, `pay_not_described`, `out_of_stock`, `payment_unknown`, `test_mode`. While money is `unknown`,
+  `approval_expired`, `pay_not_described`, `out_of_stock`, `currency_not_card`, `payment_unknown`, `test_mode`. While money is `unknown`,
   nothing is bought again.
 
 ## Rules every side keeps
@@ -72,8 +73,10 @@ The contract's `rules`, in short:
 - **Event streams** are bound to the session that started the search; resuming checks the session again.
 - **Your Chrome:** results read in the person's own browser stay in their account, logged by host and count only.
 - **The most the card can hold** (`max_hold_minor`, in `card_currency`): same currency, the total plus the case's price
-  rule (`price_rule_up_to_minor`); another currency, the issuer's converted estimate plus its fee plus a stated margin
-  (`conversion`). The approval words always show it, and name both currencies when the issuer converts.
+  rule (`price_rule_up_to_minor`). The approval words always show it.
+- **Another currency than the card's** isn't served in v1: KIFF makes the case and the card in the checkout's currency,
+  so tafs cloud refuses it before approval with `currency_not_card`. `conversion` (estimate, fee, margin) is the shape
+  for when KIFF's purchase contract carries the card's currency.
 
 ## The fixtures
 
@@ -86,7 +89,7 @@ All marked `example_data: true`, with made-up shops on `.example` domains.
 | `late-lower-price.json` | A late lower price, and a late find that beats nothing |
 | `product-detail.json` | Product detail, and the ask-first link sheet |
 | `cart-estimate.json`, `cart-priced.json` | The cart while pricing, then signed |
-| `approval.json` | Approve: phone and security key, a phone-only approval, a device that can't sign, a shop in another currency than the card, KIFF's answer built from it |
+| `approval.json` | Approve: phone and security key, a phone-only approval, a device that can't sign, a shop in another currency than the card (not served yet), KIFF's answer built from it |
 | `orders.json` | Every case state, with refunded and disputed money |
 | `refusals.json` | One refusal per code |
 | `photo-search.json` | Search from a photo, and the question when it's unclear |
