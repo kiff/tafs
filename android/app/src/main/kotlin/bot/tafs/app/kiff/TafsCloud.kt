@@ -1047,16 +1047,22 @@ class TafsCloud(
   suspend fun cancelSwitch(id: String): CancelledResponse =
     KiffClient.json.decodeFromString<CancelledResponse>(String(send("DELETE", "/v1/tafs/${escaped(id)}/switching")))
 
-  /** Makes version n live. tafs cloud refuses (409) while its Card revision isn't confirmed. */
-  suspend fun makeLive(id: String, version: Int) {
-    send("POST", "/v1/tafs/${escaped(id)}/versions/$version/live", "{}".toByteArray())
+  /**
+   * Makes version n live. tafs cloud refuses (409) while its Card revision isn't confirmed. [check]: the read the switch said
+   * its check moves to, as the owner was shown it, carried back so tafs cloud moves it only to that (none: nothing moves).
+   */
+  suspend fun makeLive(id: String, version: Int, check: CheckMoved? = null) {
+    val body = kotlinx.serialization.json.buildJsonObject {
+      if (check != null) put("check", kotlinx.serialization.json.buildJsonObject { put("tool", check.tool); put("grant", check.grant) })
+    }
+    sendJson("POST", "/v1/tafs/${escaped(id)}/versions/$version/live", body)
   }
 
   // MARK: Trying a version (kiff/tafs#173)
 
   /** The KIFF draft to confirm as version n's trial Card, signed by the phone. */
-  suspend fun trialDraft(id: String, version: Int): String =
-    KiffClient.json.decodeFromString<TrialDraftResponse>(String(send("POST", "/v1/tafs/${escaped(id)}/versions/$version/try", "{}".toByteArray()))).draft
+  suspend fun trialDraft(id: String, version: Int): TrialDraftResponse =
+    KiffClient.json.decodeFromString<TrialDraftResponse>(String(send("POST", "/v1/tafs/${escaped(id)}/versions/$version/try", "{}".toByteArray())))
 
   /** Opens the trial of version n, once KIFF has [draft] trying. 409 before that. */
   suspend fun openTrial(id: String, version: Int, draft: String): OpenTrial {
@@ -1075,8 +1081,12 @@ class TafsCloud(
     post("/v1/tafs/${escaped(id)}/trial/messages", mapOf("text" to text))
 
   /** Install: once the phone confirmed the trial's draft live in KIFF, that version goes live and the trial ends. 409 while KIFF hasn't confirmed it. */
-  suspend fun installTrial(id: String): TrialSummary =
-    KiffClient.json.decodeFromString<TrialInstalled>(String(send("POST", "/v1/tafs/${escaped(id)}/trial/install", "{}".toByteArray()))).ended
+  suspend fun installTrial(id: String, check: CheckMoved? = null): TrialSummary {
+    val body = kotlinx.serialization.json.buildJsonObject {
+      if (check != null) put("check", kotlinx.serialization.json.buildJsonObject { put("tool", check.tool); put("grant", check.grant) })
+    }
+    return KiffClient.json.decodeFromString<TrialInstalled>(String(sendJson("POST", "/v1/tafs/${escaped(id)}/trial/install", body))).ended
+  }
 
   /** Go back: KIFF ends the trial Cards, the trial's chat is deleted, and the live version stays as it was. */
   suspend fun endTrial(id: String): TrialSummary =
