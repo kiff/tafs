@@ -6868,7 +6868,10 @@ async function keepNotes(me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Pro
     // How it browses is the live version's, when one said it.
     const pick = taf.browseBy?.[String(n)];
     if (pick) named.browse = pick;
-    const next: Taf = { ...named, definition: digest(definition(taf.id, jobOf(named), { budgetCents: taf.budgetCents, ownerNotes: notes, actionResults })) };
+    // The digest is of the definition kiff/agents runs now, the version's own as it was made, never of what this record
+    // would build: then an Upgrade that would build something else sees the difference and writes it (29 Nov: a version
+    // made before its own summary reached its definition went live with the old line, and the record called it current).
+    const next: Taf = { ...named, definition: digest(live) };
     if (notes) next.ownerNotes = notes; else delete next.ownerNotes;
     // What it does now is what the live version does, when Coach said so for it.
     const summary = taf.summaries?.[String(n)];

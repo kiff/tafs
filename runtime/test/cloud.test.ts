@@ -6984,6 +6984,36 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.tafs.held.get(`t_acme#${RAE}`)?.disclose).toBeUndefined();
   });
 
+  // 29 Nov: a version made before its own summary reached its definition went live with the old line; the record kept the
+  // digest of what it would build, so an Upgrade called the stale live definition current. The record keeps the digest
+  // of what kiff/agents runs, and an Upgrade writes the definition the record builds.
+  it("keeps the digest of the definition kiff/agents runs, so an Upgrade rewrites a version's stale job line", async () => {
+    const better = { type: "result", id: "better", taf: { agent: "rae", improves: RAE, note: "No screenshots", summary: "Opens and reads pages." } };
+    const { w, note, answer } = await paused(better);
+    w.agents.access.set("u_ana", { cards_manage: true });
+    const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae, job: "custom", work: { kickoff: "Find things." }, summary: "Reads and screenshots pages." });
+    await note();
+    const n = (answer() as { answer: { version: number } }).answer.version;
+    // As a version made before its summary reached its definition: its stored definition has the old line.
+    const record = w.tafs.held.get(`t_acme#${RAE}`)!;
+    const stale = definition(RAE, jobOf(record), { budgetCents: record.budgetCents, ownerNotes: record.ownerNotes, actionResults: record.actionResults });
+    w.agents.versionDefs.set(`t_acme|${RAE}|${n}`, stale);
+    expect(stale.instructions).toContain("What this job does: Reads and screenshots pages.");
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).body).toEqual({ live: n });
+    const live = w.tafs.held.get(`t_acme#${RAE}`)!;
+    expect(live.summary).toBe("Opens and reads pages.");
+    // The record's digest is of what kiff/agents runs, never of what it would build.
+    expect(live.definition).toBe(digest(stale));
+    // So the Upgrade sees the difference and writes the definition with the live version's line.
+    const out = await upgradeDefinitions(depsOf(w), { dryRun: false });
+    expect(out.find((o) => o.taf === RAE)?.outcome).toBe("written");
+    expect(w.agents.agents.get(`t_acme|${RAE}`)!.instructions).toContain("What this job does: Opens and reads pages.");
+    expect(w.agents.agents.get(`t_acme|${RAE}`)!.instructions).not.toContain("screenshots");
+    // And then it's current.
+    expect((await upgradeDefinitions(depsOf(w), { dryRun: false })).find((o) => o.taf === RAE)?.outcome).toBe("current");
+  });
+
   it("changes a taf's job line to Coach's summary for an improvement only once that version goes live, and back with it", async () => {
     const better = { type: "result", id: "better", taf: { agent: "rae", improves: RAE, note: "Offers a free month first", summary: "Offers a free month to customers who cancel." } };
     const { w, note, answer } = await paused(better);
