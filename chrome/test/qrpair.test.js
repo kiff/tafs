@@ -324,7 +324,7 @@ test("the Pair question names the one check a stranger who saw the QR can't fake
     assert.match(en[key].message, /your phone is asking about this same code right now/, key);
   }
   assert.match(en.pair_qr_account.message, /\$ACCOUNT\$/);
-  // The panel opens on the code from the phone until the phones scan; the QR is a button away (PM, 29 Nov 21:23).
+  // The panel opens on the code from the phone until the phones scan; the QR is a button away.
   const panel = readFileSync(new URL("../sidepanel/panel.js", import.meta.url), "utf8");
   assert.match(panel, /if \(!qrPairing\.on\) qrPairing\.fallBack\(\);/);
   assert.match(panel, /\$\("showQrBtn"\)\.onclick = \(\) => qrPairing\.show\(\);/);

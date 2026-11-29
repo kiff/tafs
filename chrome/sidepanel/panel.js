@@ -133,7 +133,7 @@ function draw(state) {
   $("pair").hidden = !!state.paired;
   $("paired").hidden = !state.paired;
   if (!state.paired) {
-    // The code from the phone is the default until the phones scan a QR (PM 21:23); the QR is one button away.
+    // The code from the phone is the default until the phones scan a QR; the QR is one button away.
     if (!qrPairing.on) qrPairing.fallBack();
     return;
   }
