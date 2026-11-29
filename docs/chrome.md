@@ -492,7 +492,10 @@ was done.
 - **The person closing a run's last tab is their Stop:** the run ends then, recorded as `stop` by `person` (a hand-over open is
   answered not now), and planque's next step on it is told `stopped`. Closing one of its tabs while another is left changes nothing.
 - **One step at a time in a run.** A step waits for the one before it in the same run, so two acts never overlap and a
-  read never lands in the middle of an act. Pause and Stop don't wait.
+  read never lands in the middle of an act. Pause and Stop don't wait. **A step whose turn comes after planque stopped
+  waiting for it** (planque waits 20 s of the 30 s a step's signature lives) **is never run**: it's answered `step_expired`.
+  So pages a taf sent at once, and that timed out while they waited in line, don't keep opening in the person's Chrome one
+  by one after the taf has moved on. A taf's browser calls should go one at a time anyway (one in flight per grant).
 - **A page Chrome restores from its back-forward cache commits with no request,** so the network fence never sees it. A
   committed main-frame page off the run's sites that the run's own work brought is sent to a blank page and recorded, as a
   navigation is. One the person brought (their Back, in a tab of the run's own or one of theirs it joined) moves nothing: the tab
