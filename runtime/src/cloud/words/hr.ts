@@ -820,6 +820,8 @@ export const hr: Words = {
   runs_title: "Njegova izvođenja",
   install_no_tool: (n: number) => `Verzija ${n} nije instalirana: njezina zakazana provjera čita nešto što sada nijedna veza ovog tafa ne doseže. Zamolite Coacha da promijeni provjeru u nešto što taf može pročitati, pa instalirajte tu verziju.`,
   install_check_changed: (n: number) => `Verzija ${n} nije instalirana: ono što bi njezina provjera čitala promijenilo se nakon što ste to vidjeli. Ponovno pogledajte verziju, a zatim je instalirajte.`,
+  check_not_moved: (n) => `Verzija ${n} je instalirana, ali njezina provjera još čita vezu koju ste uklonili, pa njezina zakazana pokretanja ne mogu početi. Premjestite provjeru i pokušajte ponovno.`,
+  check_not_moved_retry: "Premjestite provjeru",
   install_not_a_read: (n: number) => `Verzija ${n} nije instalirana: njezina zakazana provjera nešto bi promijenila, a provjera smije samo čitati. Zamolite Coacha da promijeni provjeru u onu koja samo čita, pa instalirajte tu verziju.`,
   coach_line_raw_result: "Završeno: za odgovor otvorite njegovo izvođenje.",
   runs_more: "Prikaži sva izvođenja",
