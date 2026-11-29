@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "คัดลอกคำตอบนี้",
   "chat.answer.more": "การดำเนินการเพิ่มเติม",
-  "chat.answered_card_above": "ตอบการ์ดด้านบนแล้ว",
+  "chat.answered_card_above": "คุณเขียนข้อความแทน",
   "chat.answering": "กำลังตอบ",
   "chat.attach.not_a_photo": "อ่าน {name} เป็นรูปภาพไม่ได้",
   "chat.attach.too_big": "{name} ขนาด {size} ใหญ่สุดคือ {most}",

@@ -490,7 +490,7 @@
     <string name="card_within_card">binnen de Card</string>
     <string name="chat_answer_copy_label">Dit antwoord kopiëren</string>
     <string name="chat_answer_more">Meer acties</string>
-    <string name="chat_answered_card_above">Beantwoord via de kaart hierboven</string>
+    <string name="chat_answered_card_above">Je schreef in plaats daarvan</string>
     <string name="chat_answering">Antwoordt</string>
     <string name="chat_attach_not_a_photo">%1$s kon niet als foto worden gelezen.</string>
     <string name="chat_attach_too_big">%1$s is %2$s; het maximum is %3$s.</string>

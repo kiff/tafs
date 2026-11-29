@@ -490,7 +490,7 @@
     <string name="card_within_card">Card daxilində</string>
     <string name="chat_answer_copy_label">Bu cavabı kopyalayın</string>
     <string name="chat_answer_more">Digər əməliyyatlar</string>
-    <string name="chat_answered_card_above">Yuxarıdakı kartı cavablandırdı</string>
+    <string name="chat_answered_card_above">Bunun əvəzinə yazdınız</string>
     <string name="chat_answering">Cavablandırılır</string>
     <string name="chat_attach_not_a_photo">%1$s foto kimi oxuna bilmədi.</string>
     <string name="chat_attach_too_big">%1$s %2$s həcmindədir; ən çoxu %3$s-dir.</string>

@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "Copiar esta respuesta",
   "chat.answer.more": "Más acciones",
-  "chat.answered_card_above": "Respondido en la tarjeta de arriba",
+  "chat.answered_card_above": "Escribiste en su lugar",
   "chat.answering": "Respondiendo",
   "chat.attach.not_a_photo": "No se pudo leer {name} como foto.",
   "chat.attach.too_big": "{name} ocupa {size}; el máximo es {most}.",

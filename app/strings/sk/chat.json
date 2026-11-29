@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "Kopírovať túto odpoveď",
   "chat.answer.more": "Ďalšie akcie",
-  "chat.answered_card_above": "Odpoveď na kartu vyššie",
+  "chat.answered_card_above": "Namiesto toho ste napísali",
   "chat.answering": "Odpovedá",
   "chat.attach.not_a_photo": "{name} sa nedalo načítať ako fotka.",
   "chat.attach.too_big": "{name} má {size}; najviac sa dá {most}.",

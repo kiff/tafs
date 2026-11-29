@@ -464,7 +464,7 @@
     <string name="card_within_card">trong phạm vi Card</string>
     <string name="chat_answer_copy_label">Sao chép câu trả lời này</string>
     <string name="chat_answer_more">Thêm thao tác</string>
-    <string name="chat_answered_card_above">Đã trả lời thẻ ở trên</string>
+    <string name="chat_answered_card_above">Bạn đã viết thay vào đó</string>
     <string name="chat_answering">Đang trả lời</string>
     <string name="chat_attach_not_a_photo">Không thể đọc %1$s như một bức ảnh.</string>
     <string name="chat_attach_too_big">%1$s nặng %2$s; tối đa là %3$s.</string>

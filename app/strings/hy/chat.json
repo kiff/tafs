@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "Պատճենեք այս պատասխանը",
   "chat.answer.more": "Ավելի շատ գործողություններ",
-  "chat.answered_card_above": "Պատասխանեց վերևի քարտին",
+  "chat.answered_card_above": "Դրա փոխարեն գրեցիք",
   "chat.answering": "Պատասխանում է",
   "chat.attach.not_a_photo": "{name}-ը չկարողացավ կարդացվել որպես լուսանկար։",
   "chat.attach.too_big": "{name}-ը {size} է․ առավելագույնը {most} է։",

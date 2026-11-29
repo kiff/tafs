@@ -516,7 +516,7 @@
     <string name="card_within_card">Card ietvaros</string>
     <string name="chat_answer_copy_label">Kopēt šo atbildi</string>
     <string name="chat_answer_more">Citas darbības</string>
-    <string name="chat_answered_card_above">Atbildēts uz kartīti augstāk</string>
+    <string name="chat_answered_card_above">Tu uzrakstīji tā vietā</string>
     <string name="chat_answering">Atbild</string>
     <string name="chat_attach_not_a_photo">%1$s nevarēja nolasīt kā foto.</string>
     <string name="chat_attach_too_big">%1$s izmērs ir %2$s; maksimums ir %3$s.</string>

@@ -490,7 +490,7 @@
     <string name="card_within_card">во рамки на Card</string>
     <string name="chat_answer_copy_label">Копирај го овој одговор</string>
     <string name="chat_answer_more">Повеќе дејства</string>
-    <string name="chat_answered_card_above">Одговорено на картичката погоре</string>
+    <string name="chat_answered_card_above">Наместо тоа напиша</string>
     <string name="chat_answering">Одговарам</string>
     <string name="chat_attach_not_a_photo">%1$s не можеше да се прочита како фотографија.</string>
     <string name="chat_attach_too_big">%1$s е %2$s; најмногу е %3$s.</string>

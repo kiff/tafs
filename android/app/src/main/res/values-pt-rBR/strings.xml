@@ -490,7 +490,7 @@
     <string name="card_within_card">dentro do Card</string>
     <string name="chat_answer_copy_label">Copiar esta resposta</string>
     <string name="chat_answer_more">Mais ações</string>
-    <string name="chat_answered_card_above">Respondeu ao cartão acima</string>
+    <string name="chat_answered_card_above">Você escreveu em vez disso</string>
     <string name="chat_answering">Respondendo</string>
     <string name="chat_attach_not_a_photo">Não foi possível ler %1$s como fotografia.</string>
     <string name="chat_attach_too_big">%1$s tem %2$s; o máximo é %3$s.</string>

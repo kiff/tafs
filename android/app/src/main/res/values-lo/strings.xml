@@ -464,7 +464,7 @@
     <string name="card_within_card">ພາຍໃນ Card</string>
     <string name="chat_answer_copy_label">ສຳເນົາຄຳຕອບນີ້</string>
     <string name="chat_answer_more">ການກະທຳເພີ່ມ</string>
-    <string name="chat_answered_card_above">ຕອບບັດຂ້າງເທິງແລ້ວ</string>
+    <string name="chat_answered_card_above">ທ່ານໄດ້ຂຽນແທນ</string>
     <string name="chat_answering">ກຳລັງຕອບ</string>
     <string name="chat_attach_not_a_photo">ອ່ານ %1$s ເປັນຮູບບໍ່ໄດ້.</string>
     <string name="chat_attach_too_big">%1$s ມີ %2$s; ສູງສຸດແມ່ນ %3$s.</string>

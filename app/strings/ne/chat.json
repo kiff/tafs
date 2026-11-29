@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "यो जवाफ प्रतिलिपि गर्नुहोस्",
   "chat.answer.more": "थप कार्यहरू",
-  "chat.answered_card_above": "माथिको कार्डमा जवाफ दिइयो",
+  "chat.answered_card_above": "तपाईंले यसको सट्टा लेख्नुभयो",
   "chat.answering": "जवाफ दिँदैछ",
   "chat.attach.not_a_photo": "{name} फोटोका रूपमा पढ्न सकिएन।",
   "chat.attach.too_big": "{name} {size} को छ; अधिकतम {most} हो।",

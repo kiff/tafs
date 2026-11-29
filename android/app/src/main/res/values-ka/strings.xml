@@ -490,7 +490,7 @@
     <string name="card_within_card">Card-ის ფარგლებში</string>
     <string name="chat_answer_copy_label">დააკოპირეთ ეს პასუხი</string>
     <string name="chat_answer_more">მეტი მოქმედება</string>
-    <string name="chat_answered_card_above">ზემოთ მოცემულ ბარათს უპასუხა</string>
+    <string name="chat_answered_card_above">ამის ნაცვლად დაწერეთ</string>
     <string name="chat_answering">პასუხობს</string>
     <string name="chat_attach_not_a_photo">%1$s ფოტოდ ვერ წაიკითხა.</string>
     <string name="chat_attach_too_big">%1$s არის %2$s; მაქსიმუმია %3$s.</string>

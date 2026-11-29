@@ -490,7 +490,7 @@
     <string name="card_within_card">dins del Card</string>
     <string name="chat_answer_copy_label">Copia aquesta resposta</string>
     <string name="chat_answer_more">Més accions</string>
-    <string name="chat_answered_card_above">Ha respost la targeta de dalt</string>
+    <string name="chat_answered_card_above">Has escrit en lloc d\'això</string>
     <string name="chat_answering">Responent</string>
     <string name="chat_attach_not_a_photo">No s\'ha pogut llegir %1$s com a foto.</string>
     <string name="chat_attach_too_big">%1$s fa %2$s; el màxim és %3$s.</string>

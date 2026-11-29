@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "Kopirajte ovaj odgovor",
   "chat.answer.more": "Više radnji",
-  "chat.answered_card_above": "Odgovoreno na okvir iznad",
+  "chat.answered_card_above": "Umesto toga ste napisali",
   "chat.answering": "Odgovaranje",
   "chat.attach.not_a_photo": "{name} nije bilo moguće pročitati kao fotografiju.",
   "chat.attach.too_big": "{name} je {size}; najviše je {most}.",

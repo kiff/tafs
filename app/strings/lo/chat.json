@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "ສຳເນົາຄຳຕອບນີ້",
   "chat.answer.more": "ການກະທຳເພີ່ມ",
-  "chat.answered_card_above": "ຕອບບັດຂ້າງເທິງແລ້ວ",
+  "chat.answered_card_above": "ທ່ານໄດ້ຂຽນແທນ",
   "chat.answering": "ກຳລັງຕອບ",
   "chat.attach.not_a_photo": "ອ່ານ {name} ເປັນຮູບບໍ່ໄດ້.",
   "chat.attach.too_big": "{name} ມີ {size}; ສູງສຸດແມ່ນ {most}.",

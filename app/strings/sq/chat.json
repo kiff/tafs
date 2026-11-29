@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "Kopjoni këtë përgjigje",
   "chat.answer.more": "Më shumë veprime",
-  "chat.answered_card_above": "U përgjigj kartës më sipër",
+  "chat.answered_card_above": "Shkruat në vend të kësaj",
   "chat.answering": "Po përgjigjet",
   "chat.attach.not_a_photo": "{name} nuk u lexua dot si foto.",
   "chat.attach.too_big": "{name} është {size}; maksimumi është {most}.",

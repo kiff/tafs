@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "نسخ هذا الرد",
   "chat.answer.more": "إجراءات أخرى",
-  "chat.answered_card_above": "تم الرد على البطاقة أعلاه",
+  "chat.answered_card_above": "كُتبت رسالة بدلًا من ذلك",
   "chat.answering": "جارٍ الرد",
   "chat.attach.not_a_photo": "تعذّرت قراءة {name} كصورة.",
   "chat.attach.too_big": "حجم {name} هو {size}؛ والحد الأقصى {most}.",

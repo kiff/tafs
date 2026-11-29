@@ -542,7 +542,7 @@
     <string name="card_within_card">znotraj Card</string>
     <string name="chat_answer_copy_label">Kopiraj ta odgovor</string>
     <string name="chat_answer_more">Več dejanj</string>
-    <string name="chat_answered_card_above">Odgovor na kartico zgoraj</string>
+    <string name="chat_answered_card_above">Namesto tega ste napisali</string>
     <string name="chat_answering">Odgovarja</string>
     <string name="chat_attach_not_a_photo">%1$s ni bilo mogoče prebrati kot fotografijo.</string>
     <string name="chat_attach_too_big">%1$s ima %2$s; največ je %3$s.</string>

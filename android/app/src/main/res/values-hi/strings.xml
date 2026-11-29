@@ -490,7 +490,7 @@
     <string name="card_within_card">Card के भीतर</string>
     <string name="chat_answer_copy_label">इस उत्तर की कॉपी करें</string>
     <string name="chat_answer_more">और कार्रवाइयाँ</string>
-    <string name="chat_answered_card_above">ऊपर के कार्ड का उत्तर दिया</string>
+    <string name="chat_answered_card_above">आपने इसके बजाय लिखा</string>
     <string name="chat_answering">उत्तर दे रहा है</string>
     <string name="chat_attach_not_a_photo">%1$s फ़ोटो के रूप में पढ़ी नहीं जा सकी।</string>
     <string name="chat_attach_too_big">%1$s %2$s की है; अधिकतम %3$s है।</string>

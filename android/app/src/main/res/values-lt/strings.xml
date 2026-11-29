@@ -516,7 +516,7 @@
     <string name="card_within_card">Card ribose</string>
     <string name="chat_answer_copy_label">Kopijuoti šį atsakymą</string>
     <string name="chat_answer_more">Daugiau veiksmų</string>
-    <string name="chat_answered_card_above">Atsakyta į kortelę aukščiau</string>
+    <string name="chat_answered_card_above">Vietoj to parašėte</string>
     <string name="chat_answering">Atsako</string>
     <string name="chat_attach_not_a_photo">%1$s nepavyko nuskaityti kaip nuotraukos.</string>
     <string name="chat_attach_too_big">%1$s dydis – %2$s; daugiausia – %3$s.</string>

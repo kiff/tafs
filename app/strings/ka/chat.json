@@ -1,7 +1,7 @@
 {
   "chat.answer.copy_label": "დააკოპირეთ ეს პასუხი",
   "chat.answer.more": "მეტი მოქმედება",
-  "chat.answered_card_above": "ზემოთ მოცემულ ბარათს უპასუხა",
+  "chat.answered_card_above": "ამის ნაცვლად დაწერეთ",
   "chat.answering": "პასუხობს",
   "chat.attach.not_a_photo": "{name} ფოტოდ ვერ წაიკითხა.",
   "chat.attach.too_big": "{name} არის {size}; მაქსიმუმია {most}.",
