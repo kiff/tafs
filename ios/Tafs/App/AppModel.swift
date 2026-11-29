@@ -5305,9 +5305,15 @@ final class AppModel: ObservableObject {
             checksNotMoved[tafID] = answer.notMoved.map { NotMovedCheck(n: pending.n, notMoved: $0) }
         } catch let error as TafsCloud.CloudError {
             guard gen == accountGeneration else { return false }
+            // check_changed or check_not_live (409): what it would read changed, or its version isn't live any more. The
+            // offer goes, and the versions are read again, so the page shows which version is live now. The words are said
+            // after that read, which clears what was said before.
+            if error.status == 409 {
+                checksNotMoved[tafID] = nil
+                await loadVersions(tafID)
+                guard gen == accountGeneration else { return false }
+            }
             versionErrors[tafID] = error.words ?? Words.Version.notLive(n: "\(pending.n)", why: "\(error.message)")
-            // check_changed (409): what it would read changed since it was shown; the versions are read again.
-            if error.status == 409 { checksNotMoved[tafID] = nil }
             return false
         } catch {
             guard gen == accountGeneration else { return false }
@@ -5331,6 +5337,13 @@ final class AppModel: ObservableObject {
             let before = switches[tafID]
             switches[tafID] = state.switching.map { Self.keepingCheck($0, from: before) }
             versionErrors[tafID] = nil
+            // Move the check is for the live version only: once another version is live, or a switch is under way, the
+            // offer goes, so a button left on screen can't send its version's `…/live` (tafs cloud also refuses it,
+            // 409 check_not_live). A list that names no live version says nothing, and the offer stays.
+            if let pending = checksNotMoved[tafID],
+               state.switching != nil || state.versions.contains(where: { $0.live && $0.n != pending.n }) {
+                checksNotMoved[tafID] = nil
+            }
         case .failure(let error): versionErrors[tafID] = Words.Version.notLoaded(why: "\(error.localizedDescription)")
         }
     }
