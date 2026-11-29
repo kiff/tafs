@@ -5545,7 +5545,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // A task that waited on the owner's answer and was stopped to let the version in: said, so the apps tell the owner (and
     // offer to send its message again), never a silent stop (23 Nov, the owner's panel test).
     return { switching: began.switching, ...(began.stopped.length ? { stopped: began.stopped, words: wordsIn(langOf(event)).switch_stopped } : {}),
-      ...(plan ? { check_moved: { tool: plan.moved.tool, words: plan.words } } : {}) };
+      ...(plan ? { check_moved: { tool: plan.moved.tool, grant: plan.grant, words: plan.words } } : {}) };
   }
   if (sub === "live") {
     // The draft the switch waits for: prepared by switch, or the version's own.
@@ -5565,9 +5565,8 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     if (!pending && version.cards?.length && !sameCards(await liveCards(event, taf, deps), version.cards)) {
       throw new HTTPError(409, "begin the switch: this version's Cards need restoring first");
     }
-    // The read its check moves to, as the owner was shown it (the switch's check_moved): carried back, or none.
-    const shown = parseBody(event).check;
-    await goLive(event, me, taf, n, deps, typeof shown === "string" ? shown : undefined);
+    // The read its check moves to, as the owner was shown it (the switch's check_moved: its tool and grant): carried back, or none.
+    await goLive(event, me, taf, n, deps, shownCheckOf(parseBody(event).check));
     return { live: n };
   }
   throw new HTTPError(404, "not found");
@@ -5686,8 +5685,7 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
     if (!(await draftConfirmed(token, open.draft, deps.fetch, deps.kiffBase))) throw new HTTPError(409, "confirm this version's Card first");
     // A retry after the version went live but the trial didn't end only ends the trial.
     const live = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions.find((v) => v.live)?.n;
-    const shown = parseBody(event).check;
-    if (live !== open.n) await goLive(event, me, taf, open.n, deps, typeof shown === "string" ? shown : undefined);
+    if (live !== open.n) await goLive(event, me, taf, open.n, deps, shownCheckOf(parseBody(event).check));
     // Live already, but its dial not written (applyKnob failed after the switch): write it now.
     else if (taf.knobs?.[String(open.n)] && taf.knobApplied !== open.n) await applyKnob(me, taf, open.n, deps);
     const counts = (await trialOf(token, open.draft, deps.fetch, deps.kiffBase)) ?? { calls: 0, held: 0, refused: 0 };
@@ -5750,16 +5748,19 @@ async function openTrialOf(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<Tria
  * Read-only, and a read by kiff/agents' own check. Everything else of the check is kept. Undefined when nothing moves,
  * or when any read fails. `onDial` says where it's written: the version's own dial, else the taf's schedule.
  */
-async function planCheckMove(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, onCard: ReadonlySet<string>, deps: Deps): Promise<{ moved: Check; onDial: boolean; words: string } | undefined> {
+async function planCheckMove(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, onCard: ReadonlySet<string>, deps: Deps): Promise<{ moved: Check; grant: string; onDial: boolean; words: string } | undefined> {
   if (taf.unscheduled) return undefined;
+  // Where the check lives, exactly as the install reads it (refuseCheckWithoutTool): the version's dial, else the taf's.
   const dial = taf.knobs?.[String(n)];
   const check = dial ? dial.check ?? taf.check : (await deps.agents.getSchedule(me.tenantID, taf.id).catch(() => undefined))?.check;
   if (!check?.tool) return undefined;
+  // Why nothing moved, by a code and no ids, so the next read settles it from tafs cloud's log alone.
+  const none = (why: string) => { console.log(JSON.stringify({ event: "check_not_moved", taf: taf.id, version: n, why, on_dial: dial !== undefined })); return undefined; };
   try {
     await deps.agents.checkTool(me.tenantID, taf.id, check.tool);
     return undefined; // the taf has it: nothing to move
   } catch (err) {
-    if (!(err instanceof AgentsError && err.status === 409 && err.code === "no_tool")) return undefined;
+    if (!(err instanceof AgentsError && err.status === 409 && err.code === "no_tool")) return none("check_unread");
   }
   try {
     const conns = await gatewayConnections(bearer(event), deps.fetch, deps.kiffGateway);
@@ -5780,14 +5781,18 @@ async function planCheckMove(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: nu
     });
     const reads = (await Promise.all(candidates.map(async (t) => (await deps.agents.checkTool(me.tenantID, taf.id, t).then(() => true, () => false)) ? t : undefined)))
       .filter((t): t is string => !!t);
-    if (reads.length !== 1) return undefined;
+    if (reads.length !== 1) return none(reads.length ? "several_reads" : candidates.length ? "not_a_read" : "no_same_read");
+    const conn = conns.find((c) => c.name === reads[0]) as { title?: unknown; audience?: unknown } | undefined;
+    // The connection it's on, by its grant (the last part of its audience): a tool's name can come back on a new connection
+    // (planque reuses a removed one's four letters), so the move is bound to the grant too, never to the name alone.
+    const grant = typeof conn?.audience === "string" ? conn.audience.replace(/\/+$/, "").split("/").pop() ?? "" : "";
+    if (!grant) return none("no_grant");
     const moved: Check = { ...check, tool: reads[0]! };
     delete (moved as { grant?: string }).grant;
-    const title = (conns.find((c) => c.name === reads[0]) as { title?: unknown } | undefined)?.title;
     const w = wordsIn(langOf(event));
-    return { moved, onDial: dial !== undefined, words: `${w.dial_check}: ${typeof title === "string" && title.trim() ? title.trim() : reads[0]!}` };
+    return { moved, grant, onDial: dial !== undefined, words: `${w.dial_check}: ${typeof conn?.title === "string" && conn.title.trim() ? conn.title.trim() : reads[0]!}` };
   } catch {
-    return undefined;
+    return none("read_failed");
   }
 }
 
@@ -5822,6 +5827,12 @@ async function writeCheckMove(me: KIFFIdentity, taf: Taf, n: number, plan: { mov
 async function agentActionsInForce(event: HTTPEvent, taf: Taf, deps: Deps): Promise<Set<string>> {
   const { mandates } = await readKIFF(bearer(event), deps.fetch, deps.kiffBase).catch(() => ({ mandates: [] as Mandate[] }));
   return new Set(mandates.filter((m) => m.subject === taf.kiffAgent && m.active !== false).flatMap((m) => (m.grants ?? []).map((g) => g.action.trim().toLowerCase())));
+}
+
+/** The read an install carries back as shown (`check: {tool, grant}`), or undefined for none or anything else. */
+function shownCheckOf(v: unknown): { tool: string; grant: string } | undefined {
+  const c = v as { tool?: unknown; grant?: unknown } | null;
+  return c && typeof c === "object" && typeof c.tool === "string" && typeof c.grant === "string" && c.tool && c.grant ? { tool: c.tool, grant: c.grant } : undefined;
 }
 
 /** A draft's actions, folded: what its Cards name. Empty when it can't be read. */
@@ -6041,7 +6052,7 @@ async function refusedBeforeLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n
 }
 
 /** Makes version n live, recording the Cards it runs under, and keeps the record in step. */
-async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps, shownCheck?: string): Promise<void> {
+async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps, shownCheck?: { tool: string; grant: string }): Promise<void> {
   // The version's places, drafted by Coach with no session to check them under: checked now, under the owner's.
   const dial = taf.knobs?.[String(n)];
   await refuseMoneyPlaces(dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults ?? [], event, taf, deps);
@@ -6051,7 +6062,7 @@ async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, d
   // the check below refuses as before: never a silent move.
   if (shownCheck !== undefined) {
     const plan = await planCheckMove(event, me, taf, n, await agentActionsInForce(event, taf, deps), deps);
-    if (plan && plan.moved.tool !== shownCheck) {
+    if (plan && (plan.moved.tool !== shownCheck.tool || plan.grant !== shownCheck.grant)) {
       throw new HTTPError(409, `the read version ${n}'s check would move to changed since it was shown: read the version again and install it`,
         { code: "check_changed", words: wordsIn(langOf(event)).install_no_tool(n) });
     }

@@ -4922,7 +4922,8 @@ describe("trying a version (kiff/tafs#173)", () => {
       w.account.connections = connections as never;
       return w;
     };
-    const read = (name: string, extra: Record<string, unknown> = {}) => ({ name, app: "qonto", vendor_tool: "list_client_invoices", read_only: true, ...extra });
+    const read = (name: string, extra: Record<string, unknown> = {}) => ({ name, app: "qonto", vendor_tool: "list_client_invoices", read_only: true,
+      audience: `https://planque.example/mcp/t_acme/grt_${name.slice(-4)}`, ...extra });
     const write = { name: "create_client_invoice_0nc8", app: "qonto", vendor_tool: "create_client_invoice", read_only: false };
     const checkOf = (w: ReturnType<typeof trying>) => w.tafs.held.get(`t_acme#${RAE}`)!.knobs!["2"]!.check;
     // Tonight's case: moved, with its arguments, items and cursor kept, and said in the answer.
@@ -4970,7 +4971,8 @@ describe("trying a version (kiff/tafs#173)", () => {
   // install carries that same read back. None carried: refused as before; another one: refused as changed.
   it("moves the check at Install only to the read the switch showed, and refuses an install that carries none or another", async () => {
     const old = { tool: "list_client_invoices_yhbp", arguments: { status: "unpaid" }, items: "client_invoices", cursor: "id" };
-    const read = (name: string, extra: Record<string, unknown> = {}) => ({ name, app: "qonto", vendor_tool: "list_client_invoices", read_only: true, title: "List client invoices", ...extra });
+    const read = (name: string, extra: Record<string, unknown> = {}) => ({ name, app: "qonto", vendor_tool: "list_client_invoices", read_only: true, title: "List client invoices",
+      audience: "https://planque.example/mcp/t_acme/grt_nya7", ...extra });
     const setUp = (dial: boolean, connections: Array<Record<string, unknown>> = [read("list_client_invoices_0nc8")], cards = ["list_client_invoices_0nc8"]) => {
       const w = trying();
       w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: [{ grants: cards.map((action) => ({ action })) }] } };
@@ -4981,15 +4983,16 @@ describe("trying a version (kiff/tafs#173)", () => {
       w.account.connections = connections as never;
       return w;
     };
-    const install = async (w: ReturnType<typeof trying>, check?: string) => {
+    const install = async (w: ReturnType<typeof trying>, check?: { tool: string; grant: string }) => {
       const sw = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
       w.account.drafts!.drf_v2 = { ...(w.account.drafts!.drf_v2 as object), status: "confirmed" } as never;
       return { sw, live: await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana", ...(check !== undefined ? { body: { check } } : {}) }) };
     };
     // Shown at the switch, nothing written yet; installed with that read carried back: moved, and live.
     const w = setUp(true);
-    const { sw, live } = await install(w, "list_client_invoices_0nc8");
-    expect(sw.body.check_moved).toEqual({ tool: "list_client_invoices_0nc8", words: "Check: List client invoices" });
+    const shown = { tool: "list_client_invoices_0nc8", grant: "grt_nya7" };
+    const { sw, live } = await install(w, shown);
+    expect(sw.body.check_moved).toEqual({ ...shown, words: "Check: List client invoices" });
     expect(live).toMatchObject({ status: 200, body: { live: 2 } });
     expect(w.tafs.held.get(`t_acme#${RAE}`)!.knobs!["2"]!.check).toEqual({ ...old, tool: "list_client_invoices_0nc8" });
     // The switch alone writes nothing.
@@ -5002,14 +5005,18 @@ describe("trying a version (kiff/tafs#173)", () => {
     expect(none.tafs.held.get(`t_acme#${RAE}`)!.knobs!["2"]!.check!.tool).toBe("list_client_invoices_yhbp");
     // Another read than the one shown: refused as changed, nothing moved.
     const other = setUp(true);
-    expect((await install(other, "list_client_invoices_zz99")).live).toMatchObject({ status: 409, body: { code: "check_changed" } });
+    expect((await install(other, { tool: "list_client_invoices_zz99", grant: "grt_nya7" })).live).toMatchObject({ status: 409, body: { code: "check_changed" } });
     expect(other.tafs.held.get(`t_acme#${RAE}`)!.knobs!["2"]!.check!.tool).toBe("list_client_invoices_yhbp");
+    // The same tool name on another connection than the one shown (planque reuses a removed one's four letters): changed.
+    const reused = setUp(true);
+    expect((await install(reused, { tool: "list_client_invoices_0nc8", grant: "grt_0Nc8" })).live).toMatchObject({ status: 409, body: { code: "check_changed" } });
+    expect(reused.tafs.held.get(`t_acme#${RAE}`)!.knobs!["2"]!.check!.tool).toBe("list_client_invoices_yhbp");
     // A version with no dial of its own: its check is the schedule's, moved there as it goes live.
     const bare = setUp(false);
     const own = await bare.agents.api.getSchedule("t_acme", RAE);
     const schedule = { id: RAE, agent: RAE, cron: "0 8 * * 1-5", time_zone: "UTC", input: "work", enabled: false, check: old } as never;
     await (own ? bare.agents.api.updateSchedule("t_acme", { ...own, check: old } as never) : bare.agents.api.createSchedule("t_acme", schedule));
-    expect((await install(bare, "list_client_invoices_0nc8")).live).toMatchObject({ status: 200, body: { live: 2 } });
+    expect((await install(bare, shown)).live).toMatchObject({ status: 200, body: { live: 2 } });
     expect((await bare.agents.api.getSchedule("t_acme", RAE))!.check).toEqual({ ...old, tool: "list_client_invoices_0nc8" });
     // Try and Install agree, from one rule: where Try moves nothing, the switch shows nothing and Install refuses.
     for (const [why, conns, cards] of [
@@ -5021,7 +5028,7 @@ describe("trying a version (kiff/tafs#173)", () => {
       const t = setUp(true, conns, cards);
       expect((await call(t, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).body, why).not.toHaveProperty("check_moved");
       const x = setUp(true, conns, cards);
-      const r = await install(x, "list_client_invoices_0nc8");
+      const r = await install(x, shown);
       expect(r.sw.body, why).not.toHaveProperty("check_moved");
       expect(r.live.status, why).toBe(409);
     }
