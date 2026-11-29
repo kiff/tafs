@@ -76,6 +76,19 @@ class CommerceContractTest {
     }
   }
 
+  /** The contract's `links` rule: a product is drawn only when its link is a clean https address on its own shop. */
+  @Test fun aProductIsDrawnOnlyWithItsLinkOnItsShop() {
+    val cards = events(fixture("results-cards.json")).mapNotNull { it.product }
+    cards.forEach { assertTrue(it.url, bot.tafs.app.views.commerceLinkOnShop(it)) }
+    val card = cards.first()
+    val on = { url: String -> bot.tafs.app.views.commerceLinkOnShop(card.copy(url = url)) }
+    assertTrue("a subdomain of the shop", on("https://m.${card.shop.domain}/p/1"))
+    assertFalse("another shop", on("https://other-shop.example/p/1"))
+    assertFalse("a look-alike that only contains the name", on("https://${card.shop.domain}.evil.example/p/1"))
+    assertFalse("plain http", on("http://${card.shop.domain}/p/1"))
+    assertFalse("a tracking redirect elsewhere", on("https://track.example/r?u=https://${card.shop.domain}"))
+  }
+
   @Test fun aLateLowerPriceNamesTheCardItBeatsAndHasNoRank() {
     val shown = events(fixture("results-cards.json")).mapNotNull { it.product }.associateBy { it.id }
     val late = events(fixture("late-lower-price.json")).mapNotNull { it.late }
