@@ -160,6 +160,7 @@ describe("the commerce v1 fixtures", () => {
       (f.orders ?? []).forEach((o: unknown, i: number) => is(o, "order", `${name}.orders[${i}]`));
       (f.refusals ?? []).forEach((r: unknown, i: number) => is(r, "refusal", `${name}.refusals[${i}]`));
       if (f.phone_only) is(f.phone_only, "checkout", `${name}.phone_only`);
+      if (f.seller_unstated) is(f.seller_unstated, f.checkout ? "checkout" : "product", `${name}.seller_unstated`);
       if (f.other_currency) is(f.other_currency.checkout, "checkout", `${name}.other_currency.checkout`);
       (f.regions ?? []).forEach((g: any, i: number) => {
         is(g.search, "search", `${name}.regions[${i}].search`);
@@ -257,7 +258,7 @@ describe("the commerce v1 fixtures", () => {
     const purchase = JSON.parse(readFileSync(new URL("purchase.json", root), "utf8"));
     const kiffKeys = Object.keys(purchase.approval.value.words);
     const added: string[] = objects.checkout.words.added;
-    for (const ck of [checkout, F("approval.json").phone_only, F("approval.json").other_currency.checkout]) {
+    for (const ck of [checkout, F("approval.json").phone_only, F("approval.json").seller_unstated, F("approval.json").other_currency.checkout]) {
       const keys = Object.keys(ck.approval.words);
       expect(keys, ck.id).toEqual(expect.arrayContaining(kiffKeys));
       for (const k of keys) expect([...kiffKeys, ...added], `${ck.id}.${k}`).toContain(k);
@@ -367,5 +368,38 @@ describe("the commerce v1 fixtures", () => {
       const host = new URL(p.url).hostname;
       expect(host === p.shop.domain || host.endsWith("." + p.shop.domain), p.id).toBe(true);
     }
+  });
+
+  it("says plainly when a shop doesn't state its seller or returns policy, and still allows Approve", () => {
+    expect(contract.rules.seller_unstated).toMatch(/commerce\.seller_unstated/);
+    expect(contract.rules.seller_unstated).toMatch(/Approve is allowed without a seller line/);
+    for (const t of ["product", "cart", "checkout"]) {
+      expect(objects[t].fields.seller, t).toBe("seller|null");
+      expect(objects[t].fields.returns_policy, t).toBe("string|null");
+    }
+    const p = F("product-detail.json");
+    expect([p.seller_unstated.seller, p.seller_unstated.returns_policy]).toEqual([null, null]);
+    expect(p.seller_unstated_note.line).toBe("commerce.seller_unstated");
+    const ck = F("approval.json").seller_unstated;
+    expect([ck.seller, ck.returns_policy]).toEqual([null, null]);
+    // Its approval words are still KIFF's for the case, delivery included, without the seller and returns lines.
+    expect(ck.approval.words.delivery).toBeTruthy();
+    expect(ck.approval.words.seller).toBeUndefined();
+    expect(ck.approval.words_sha256).toBe(sha256(ck.approval.words));
+    expect(ck.approval.approve_on.length).toBeGreaterThan(0);
+    // The words a person signs never name a seller the case doesn't: no legal name from any fixture appears in them.
+    const legalNames = new Set<string>();
+    const collect = (o: any): void => {
+      if (Array.isArray(o)) return o.forEach(collect);
+      if (o && typeof o === "object") {
+        if (typeof o.legal_name === "string") legalNames.add(o.legal_name);
+        Object.values(o).forEach(collect);
+      }
+    };
+    Object.values(fixtures).forEach(collect);
+    expect(legalNames.size).toBeGreaterThan(0);
+    const signed = JSON.stringify(ck.approval.words);
+    for (const n of legalNames) expect(signed, n).not.toContain(n);
+    expect(F("approval.json").seller_unstated_line.line).toBe("commerce.seller_unstated");
   });
 });

@@ -122,7 +122,7 @@
       }
     },
     "product": {
-      "about": "One product as its shop sells it. `rank` is the number the card shows, fixed once shown: never reordered or renumbered; a late find has none. Images are KIFF-served refs only (`thumb_ref`, `image_refs`, fetched through GET /v1/thumbs/{ref}): the apps never load a shop's image address. `url` is the shop's own address, never a tracking redirect; the app asks before opening it and names `shop.domain`. `price_from` marks a price that options change. `prior_30d_minor` is the lowest price in the 30 days before, only when the feed gives it; without it no \"was\" price is shown. `unit_price` only where the feed has one. `seller` is the legal seller, apart from the shop or marketplace; `returns_policy` is the shop's own words. Search events may send `image_refs` empty and `delivery` null; GET /v1/products/{id} fills them.",
+      "about": "One product as its shop sells it. `rank` is the number the card shows, fixed once shown: never reordered or renumbered; a late find has none. Images are KIFF-served refs only (`thumb_ref`, `image_refs`, fetched through GET /v1/thumbs/{ref}): the apps never load a shop's image address. `url` is the shop's own address, never a tracking redirect; the app asks before opening it and names `shop.domain`. `price_from` marks a price that options change. `prior_30d_minor` is the lowest price in the 30 days before, only when the feed gives it; without it no \"was\" price is shown. `unit_price` only where the feed has one. `seller` is the legal seller, apart from the shop or marketplace; `returns_policy` is the shop's own words. Both are null when the shop doesn't state them (`rules.seller_unstated`). Search events may send `image_refs` empty and `delivery` null; GET /v1/products/{id} fills them.",
       "fields": {
         "id": "string",
         "rank": "integer|null",
@@ -139,8 +139,8 @@
           "domain": "string",
           "country": "string"
         },
-        "seller": "seller",
-        "returns_policy": "string",
+        "seller": "seller|null",
+        "returns_policy": "string|null",
         "delivery": "delivery|null",
         "url": "string",
         "read_at": "datetime",
@@ -197,8 +197,8 @@
         "priced_at": "datetime|null",
         "expires_at": "datetime|null",
         "words": "string",
-        "seller": "seller",
-        "returns_policy": "string"
+        "seller": "seller|null",
+        "returns_policy": "string|null"
       }
     },
     "checkout": {
@@ -216,8 +216,8 @@
         "max_hold_minor": "integer",
         "currency": "string",
         "shop_domain": "string",
-        "seller": "seller",
-        "returns_policy": "string",
+        "seller": "seller|null",
+        "returns_policy": "string|null",
         "expires_at": "datetime",
         "approval": {
           "words": "object",
@@ -491,6 +491,7 @@
     "event_stream": "A search's event stream is bound to the session that started the search, and its search and event ids are unguessable. Resuming from a `last_event_id` checks the session again.",
     "your_chrome": "Results read in the person's own signed-in Chrome (`source: your_chrome`) may carry their personal data (name, address, past orders). They stay inside that person's account, are never shared across accounts or used to rank for others, and are logged by host and count only.",
     "max_hold": "`max_hold_minor` is in `card_currency`. Same currency: it is `signed_total_minor` plus `price_rule_up_to_minor` (the case's `price.rule.up_to`, 0 with no rule), and never more. Another currency (not served yet, see `other_currency`): it would be the conversion's `card_total_estimate_minor` plus `fee_minor` plus `margin_minor`, all stated. The approval words always show it (\"up to …\").",
-    "other_currency": "Not served in v1. KIFF opens the case and makes the single-use card in the checkout's currency, and its live authorization compares the card's currency with the case's, so a shop in another currency than the card would be declined at authorization. Until KIFF's purchase contract carries `card_currency` and a cap in it, tafs cloud refuses such a checkout before approval with `currency_not_card`, and `conversion` is always null. When KIFF supports it, the checkout carries `conversion` and the approval words name both currencies: the shop's total and an estimate in the card's currency with the fee."
+    "other_currency": "Not served in v1. KIFF opens the case and makes the single-use card in the checkout's currency, and its live authorization compares the card's currency with the case's, so a shop in another currency than the card would be declined at authorization. Until KIFF's purchase contract carries `card_currency` and a cap in it, tafs cloud refuses such a checkout before approval with `currency_not_card`, and `conversion` is always null. When KIFF supports it, the checkout carries `conversion` and the approval words name both currencies: the shop's total and an estimate in the card's currency with the fee.",
+    "seller_unstated": "`seller` and `returns_policy` are null in v1 when the shop doesn't state them (KIFF fills them once planque reads them, when the shop states them). A null seller is said plainly with the shared `commerce.seller_unstated` line (\"The shop didn't state who sells this\"), never left blank and never guessed; a null returns policy is simply not drawn. Approve is allowed without a seller line: the guard is KIFF's merchant check at authorization (the `merchant` refusal), not page text."
   }
 }
