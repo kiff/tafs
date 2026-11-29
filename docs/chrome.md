@@ -347,6 +347,9 @@ error = {code, detail?}      // detail never carries page text
   A taf reads on, window by window, until it has what it was asked, and never tells the person how it reads, how much
   it read or a page's size (the tafs' shared instructions, `runtime/src/jobs.ts`; `a-browser-taf@7` for the tafs Coach
   sets up). At most it offers to read on about something the page covers.
+  It opens one page at a time, never several in one turn, and a `browser_busy` answer (nothing sent) is never a failure:
+  it waits the seconds given, then makes the same call once more (the shared instructions; kiff/agents also sends a
+  turn's calls to one connection in sequence and waits out a busy answer itself).
 - **A ref names one element for the life of the document** (`f`, `c`, `l` and a number; `page.js` `bind`). A read never
   renumbers what an earlier read named: an element keeps its ref while it's on the page and still what it was (its print:
   tag, type, name, label, words, target and row). One that goes leaves its number unused, one that changes gets a new number,
