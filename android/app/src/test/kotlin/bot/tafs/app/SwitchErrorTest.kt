@@ -1,5 +1,6 @@
 package bot.tafs.app
 
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -8,8 +9,14 @@ import bot.tafs.app.design.TafsTheme
 import bot.tafs.app.kiff.Switching
 import bot.tafs.app.kiff.Version
 import bot.tafs.app.model.Res
+import bot.tafs.app.app.AppState
+import bot.tafs.app.app.Mode
+import bot.tafs.app.model.Words
 import bot.tafs.app.views.SwitchUnderWay
+import bot.tafs.app.views.VersionActions
+import bot.tafs.app.views.VersionsSheet
 import java.time.Instant
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -47,5 +54,23 @@ class SwitchErrorTest {
     Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
     compose.setContent { TafsTheme { SwitchUnderWay(Switching(n = 4), version, working = false, error = null, onFinish = {}, onCancel = {}) } }
     compose.onNodeWithTag("switch-error").assertDoesNotExist()
+  }
+
+  private val actions = VersionActions(
+    load = {}, prepare = { _, _, _, _ -> null }, card = { _, _ -> null }, use = { _, _, _ -> false }, cancel = {},
+    loadTrial = {}, trialCard = { _, _ -> null }, startTrying = { _, _, _ -> null }, installTrial = { false }, goBack = { false },
+  )
+
+  /** After a Cancel there's no switch: tafs cloud's words for what it kept sit at the top of the sheet, above every version. */
+  @Test fun withNoSwitchTheReasonSitsAboveTheVersions() {
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+    val kept = "Version 4 isn't installed. The Card you confirmed for it stays."
+    val versions = (1..4).map { Version(n = it, created = Instant.parse("2026-11-2${it}T09:00:00Z")) }
+    val state = AppState(mode = Mode.kiff, versions = mapOf("taf_1" to versions), versionErrors = mapOf("taf_1" to kept))
+    compose.setContent { TafsTheme { VersionsSheet("taf_1", state, actions, onOpenTrial = {}, onClose = {}) } }
+    compose.waitForIdle()
+    val error = compose.onNodeWithTag("versions-error").assertExists().getUnclippedBoundsInRoot()
+    val newest = compose.onNodeWithText(Words.Version.number("4")).getUnclippedBoundsInRoot()
+    assertTrue("the reason is drawn above the newest version", error.bottom <= newest.top)
   }
 }

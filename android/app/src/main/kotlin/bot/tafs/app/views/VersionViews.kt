@@ -116,6 +116,14 @@ fun VersionsSheet(tafId: String, state: AppState, actions: VersionActions, onOpe
       Text(VersionWords.INTRO, style = scaled(13, color = Theme.soft))
       Text(VersionWords.TRY_FIRST, style = scaled(13, color = Theme.soft))
       if (under != null) SwitchUnderWay(under, state.versions[tafId]?.firstOrNull { it.n == under.n }, switchingNow != null, error, onFinish = { use(it) }, onCancel = { scope.launch { actions.cancel(tafId) } })
+      // Why an install didn't happen, or what a Cancel kept, at the top where the owner looks, never under the list.
+      // With a switch under way it sits under its Finish (SwitchUnderWay) instead.
+      if (error != null && under == null) Text(error, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("versions-error"))
+      state.trialErrors[tafId]?.let { Text(it, style = scaled(13, color = Theme.no)) }
+      state.blockedInstalls[tafId]?.let { n ->
+        // One step: what is in the way stops (a held call withdrawn, nothing sent), then the install begins.
+        list?.firstOrNull { it.n == n }?.let { v -> OutlineButton(Words.Version.stopAndInstall, { use(v, stopBlocking = true) }, Modifier.fillMaxWidth()) }
+      }
       state.staleVersionCards[tafId]?.let { n ->
         list?.firstOrNull { it.n == n }?.let { v -> OutlineButton(Words.Version.redraft, { use(v, redraft = true) }, Modifier.fillMaxWidth()) }
       }
@@ -137,13 +145,6 @@ fun VersionsSheet(tafId: String, state: AppState, actions: VersionActions, onOpe
         }
       } else if (error == null) {
         CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = Theme.amber)
-      }
-      // With a switch under way, why it didn't finish sits under its Finish, where the owner looks (SwitchUnderWay), not here.
-      if (error != null && under == null) Text(error, style = scaled(13, color = Theme.no))
-      state.trialErrors[tafId]?.let { Text(it, style = scaled(13, color = Theme.no)) }
-      state.blockedInstalls[tafId]?.let { n ->
-        // One step: what is in the way stops (a held call withdrawn, nothing sent), then the install begins.
-        list?.firstOrNull { it.n == n }?.let { v -> OutlineButton(Words.Version.stopAndInstall, { use(v, stopBlocking = true) }, Modifier.fillMaxWidth()) }
       }
     }
   }

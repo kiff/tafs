@@ -1,0 +1,1 @@
+- **A Cancel says what it kept (Android).** When tafs cloud cancels a switch because the version couldn't go live, its words (and that the confirmed Card stays) now show after the Cancel instead of the versions just reloading. A version error with no switch under way now sits at the top of Versions, above the list, not below it. See [the Android app](docs/android-app.md).
