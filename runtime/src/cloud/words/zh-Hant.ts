@@ -823,6 +823,7 @@ export const zhHant: Words = {
   install_check_changed: (n: number) => `版本 ${n} 尚未安裝：它的檢查要讀取的內容在您看過之後有了變更。請再看一次這個版本，然後再安裝。`,
   check_not_moved: (n) => `版本 ${n} 已安裝，但它的檢查仍在讀取您移除的連線，所以排定的執行無法開始。請移動檢查再試一次。`,
   check_not_moved_retry: "移動檢查",
+  check_not_live: (n) => `版本 ${n} 已不是安裝中的版本，所以沒有移動檢查，也沒有任何變更。請再查看一次版本。`,
   install_not_a_read: (n: number) => `版本 ${n} 尚未安裝：它的排程檢查會更改某些東西，而檢查只能讀取。請 Coach 把檢查改成只讀取的檢查，再安裝那個版本。`,
   coach_line_raw_result: "已完成：開啟它的執行即可查看回覆。",
   runs_more: "顯示所有執行",

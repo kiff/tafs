@@ -823,6 +823,7 @@ export const lv: Words = {
   install_check_changed: (n: number) => `Versija ${n} nav instalēta: tas, ko tās pārbaude lasītu, mainījās pēc tam, kad to redzējāt. Apskatiet versiju vēlreiz un tad instalējiet to.`,
   check_not_moved: (n) => `Versija ${n} ir instalēta, bet tās pārbaude joprojām lasa tevis noņemto savienojumu, tāpēc tās ieplānotās palaišanas nevar sākties. Pārvieto pārbaudi un mēģini vēlreiz.`,
   check_not_moved_retry: "Pārvietot pārbaudi",
+  check_not_live: (n) => `Versija ${n} vairs nav instalēta, tāpēc tās pārbaude netika pārvietota un nekas nemainījās. Apskati versijas vēlreiz.`,
   install_not_a_read: (n: number) => `Versija ${n} nav instalēta: tās ieplānotā pārbaude kaut ko mainītu, bet pārbaude drīkst tikai lasīt. Palūdz Coach nomainīt pārbaudi uz tādu, kas tikai lasa, un tad instalē šo versiju.`,
   coach_line_raw_result: "Pabeigts: lai redzētu atbildi, atver tā izpildi.",
   runs_more: "Rādīt visas izpildes",

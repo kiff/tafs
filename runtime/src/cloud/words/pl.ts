@@ -828,6 +828,7 @@ export const pl: Words = {
   install_check_changed: (n) => `Wersja ${n} nie została zainstalowana: to, co odczytywałoby jej sprawdzenie, zmieniło się, odkąd to zobaczyłeś. Obejrzyj wersję ponownie, a potem ją zainstaluj.`,
   check_not_moved: (n) => `Wersja ${n} jest zainstalowana, ale jej sprawdzenie nadal czyta usunięte przez Ciebie połączenie, więc zaplanowane uruchomienia nie mogą się zacząć. Przenieś sprawdzenie, aby spróbować ponownie.`,
   check_not_moved_retry: "Przenieś sprawdzenie",
+  check_not_live: (n) => `Wersja ${n} nie jest już zainstalowana, więc jej sprawdzenie nie zostało przeniesione i nic się nie zmieniło. Sprawdź wersje ponownie.`,
   install_not_a_read: (n) => `Wersja ${n} nie została zainstalowana: jej zaplanowane sprawdzenie coś by zmieniło, a sprawdzenie może tylko odczytywać. Poproś Coacha, by zmienił je na sprawdzenie, które tylko odczytuje, a potem zainstaluj tę wersję.`,
   coach_line_raw_result: "Zakończono: otwórz jego uruchomienie, aby zobaczyć odpowiedź.",
   runs_more: "Pokaż wszystkie uruchomienia",

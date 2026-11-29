@@ -823,6 +823,7 @@ export const id: Words = {
   install_check_changed: (n: number) => `Versi ${n} tidak terpasang: yang akan dibaca oleh pemeriksaannya berubah setelah Anda melihatnya. Lihat versinya lagi, lalu pasang.`,
   check_not_moved: (n) => `Versi ${n} sudah terpasang, tetapi pemeriksaannya masih membaca koneksi yang Anda hapus, jadi jalannya yang terjadwal tidak bisa dimulai. Pindahkan pemeriksaan untuk mencoba lagi.`,
   check_not_moved_retry: "Pindahkan pemeriksaan",
+  check_not_live: (n) => `Versi ${n} sudah tidak terpasang, jadi pemeriksaannya tidak dipindahkan dan tidak ada yang berubah. Lihat lagi versinya.`,
   install_not_a_read: (n: number) => `Versi ${n} tidak terpasang: pemeriksaan terjadwalnya akan mengubah sesuatu, padahal pemeriksaan hanya boleh membaca. Minta Coach mengubah pemeriksaan menjadi yang hanya membaca, lalu pasang versi itu.`,
   coach_line_raw_result: "Selesai: buka prosesnya untuk melihat jawabannya.",
   runs_more: "Tampilkan semua proses",

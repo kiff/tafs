@@ -5406,6 +5406,13 @@ describe("trying a version (kiff/tafs#173)", () => {
     // Its check reads now: nothing to move, nothing said.
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana", body: { check: shown } })).body).toEqual({ live: 2 });
     expect(switches()).toBe(switched);
+    // A stale Move the check for a version that isn't live (another device made version 2 live since the button was
+    // shown for version 1): refused, the taf never switched back, its check unmoved.
+    const stale = await call(w, "POST", `/v1/tafs/${RAE}/versions/1/live`, { token: "ana", body: { check: shown } });
+    expect(stale).toMatchObject({ status: 409, body: { code: "check_not_live", words: wordsIn("en").check_not_live(1) } });
+    expect(switches()).toBe(switched);
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" })).body.versions.find((v: { n: number }) => v.n === 2).live).toBe(true);
+    expect(await checkOf(w)).toBe("list_client_invoices_bbb2");
     // Someone who doesn't manage the taf can't move it.
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "viewer", body: { check: shown } })).status).toBe(403);
     // A live version on its own dial whose check reads the removed read: Move the check moves it on the dial, and the dial
