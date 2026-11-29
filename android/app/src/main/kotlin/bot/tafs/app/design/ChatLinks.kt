@@ -115,7 +115,7 @@ object ChatLinks {
     var host = decodedFully(raw) ?: return null
     host = Normalizer.normalize(host, Normalizer.Form.NFKC)
     host = buildString { host.codePoints().filter { !defaultIgnorable(it) }.forEach { appendCodePoint(it) } }
-    host = host.replace('。', '.').replace('．', '.').replace('｡', '.').lowercase()
+    host = host.replace('\u3002', '.').replace('\uFF0E', '.').replace('\uFF61', '.').lowercase()
     return host.trim('.')
   }
 
@@ -225,7 +225,7 @@ object ChatLinks {
     var path = u?.rawPath?.let { decodedFully(it) ?: it }.orEmpty()
     if (path.endsWith("/")) path = path.dropLast(1)
     out += path
-    if (u?.rawQuery != null) out += "?…"
+    if (u?.rawQuery != null) out += "?\u2026"
     out = buildString {
       out.codePoints().forEach { cp ->
         when (Character.getType(cp).toByte()) {
@@ -234,7 +234,7 @@ object ChatLinks {
         }
       }
     }
-    return if (out.codePointCount(0, out.length) > CAP) out.substring(0, out.offsetByCodePoints(0, CAP - 1)) + "…" else out
+    return if (out.codePointCount(0, out.length) > CAP) out.substring(0, out.offsetByCodePoints(0, CAP - 1)) + "\u2026" else out
   }
 
   private val namedHostRe = Regex("""^(?:[a-z][a-z0-9+.-]*://)?(?:[^@/\s]+@)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)\.?(?::\d+)?(?:[/?#]\S*)?$""")

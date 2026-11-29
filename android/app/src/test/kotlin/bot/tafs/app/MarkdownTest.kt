@@ -133,7 +133,7 @@ class MarkdownTest {
   @Test fun anAnswersLinkWordsSayTheRealSite() {
     assertEquals("otto.de (evil.example)", inlineMarkdown("[otto.de](https://evil.example/x)", onLink = {}).text)
     assertEquals("Shop: 55 inch TV", inlineMarkdown("[Shop: 55 inch TV](https://shop.example/search/55-inch-tv)", onLink = {}).text)
-    assertEquals("otto.de/a b?…", inlineMarkdown("[https://www.otto.de/a%20b?q=1](https://www.otto.de/a%20b?q=1)", onLink = {}).text)
+    assertEquals("otto.de/a b?\u2026", inlineMarkdown("[https://www.otto.de/a%20b?q=1](https://www.otto.de/a%20b?q=1)", onLink = {}).text)
     // Outside an answer, a link's words are as written.
     assertEquals("otto.de", inlineMarkdown("[otto.de](https://evil.example/x)").text)
   }

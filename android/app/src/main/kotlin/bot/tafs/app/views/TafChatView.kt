@@ -1153,12 +1153,12 @@ internal fun linkConfirmBody(url: String): String = linkQuestionBody(LinkAsk.Pag
  */
 internal fun linkQuestion(ask: LinkAsk, url: String): String {
   val host = ChatLinks.host(url) ?: return linkQuestionBody(ask, url)
-  return "⁦${bot.tafs.app.model.Res.withoutDirection(ChatLinks.registrable(host))}⁩\n\n" + linkQuestionBody(ask, url)
+  return "\u2066${bot.tafs.app.model.Res.withoutDirection(ChatLinks.registrable(host))}\u2069\n\n" + linkQuestionBody(ask, url)
 }
 
 private fun withAddress(url: String, words: (String) -> String): String {
-  val shown = "⁦${bot.tafs.app.model.Res.withoutDirection(url)}⁩"
-  return words("").replace("⁨⁩", shown).replace("", shown)
+  val shown = "\u2066${bot.tafs.app.model.Res.withoutDirection(url)}\u2069"
+  return words("\uE000").replace("\u2068\uE000\u2069", shown).replace("\uE000", shown)
 }
 
 /**

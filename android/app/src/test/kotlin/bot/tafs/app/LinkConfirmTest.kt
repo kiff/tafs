@@ -79,7 +79,7 @@ class LinkConfirmTest {
     compose.onNodeWithText(Words.Chat.linkConfirmTitle).assertExists()
     val body = compose.onNodeWithTag("link-confirm-body").fetchSemanticsNode().config.toString()
     assertTrue(body, body.contains(address))
-    assertTrue(body, body.contains("⁦shop.example⁩"))
+    assertTrue(body, body.contains("\u2066shop.example\u2069"))
     compose.onNodeWithText(Words.Common.cancel).performClick()
     compose.onNodeWithText(Words.Chat.linkConfirmTitle).assertDoesNotExist()
     assertEquals(emptyList<String>(), opened)
@@ -112,7 +112,7 @@ class LinkConfirmTest {
     for (url in listOf(
       "http://shop.example/", "tel:+15550100", "sms:+15550100", "mailto:a@shop.example", "market://details?id=x",
       "intent://pay#Intent;scheme=bank;end", "bank://pay?to=1", "javascript:alert(1)", "file:///sdcard/x", "content://x/y",
-      "data:text/html,x", "https:///nohost", "https://shop.example/‮gnp.exe", "https://shop.example/a b", "not a url",
+      "data:text/html,x", "https:///nohost", "https://shop.example/\u202Egnp.exe", "https://shop.example/a b", "not a url",
       // A user or password in it: it reads as otto.de and opens evil.example.
       "https://otto.de@evil.example/x", "https://user:pass@shop.example/",
       // Hidden as escapes: an override, a no-break space, a line separator, and bytes that aren't UTF-8.
@@ -138,7 +138,7 @@ class LinkConfirmTest {
     for (url in listOf(
       "tafs://taf/1", "https://kiff.dev/", "https://planque.kiff.dev/approve/1", "https://cloud.tafs.kiff.dev/v1/x", "https://KIFF.DEV./",
       "https://ghjfunc5ppretjo22bl5izlnya0zrocm.lambda-url.eu-west-1.on.aws/", "https://a.b.kiff.dev/", "https://planque%2Ekiff%2Edev/",
-      "https://planque.kiff%252Edev/", "https://ｋｉｆｆ.dev/", "https://kiff。dev/", "https://ki­ff.dev/",
+      "https://planque.kiff%252Edev/", "https://\uFF4B\uFF49\uFF46\uFF46.dev/", "https://kiff\u3002dev/", "https://ki\u00ADff.dev/",
     )) {
       assertEquals(url, ChatLinks.Refusal.Own, ChatLinks.refusal(url))
       assertEquals(url, LinkAsk.BlockedSelf, linkAsk(url, pageTurn = false, live = false, taf = true))
@@ -165,7 +165,7 @@ class LinkConfirmTest {
 
   /** Each question says what's true of its link, and names the site it really goes to first: after any user part, the registrable part. */
   @Test fun eachQuestionSaysWhereItsLinkCameFromAndWhereItGoes() {
-    val iso = { u: String -> "⁦" + u + "⁩" }
+    val iso = { u: String -> "\u2066" + u + "\u2069" }
     assertEquals(Words.Chat.linkBlockedBody(iso("tel:+15550100")), linkQuestionBody(LinkAsk.Blocked, "tel:+15550100"))
     assertEquals(Words.Chat.linkBlockedSelfBody(iso("https://kiff.dev/")), linkQuestionBody(LinkAsk.BlockedSelf, "https://kiff.dev/"))
     assertEquals(Words.Chat.linkConfirmBodyLive(iso(address)), linkQuestionBody(LinkAsk.Live, address))
@@ -196,10 +196,10 @@ class LinkConfirmTest {
     RuntimeEnvironment.setQualifiers("ar")
     Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
     val body = linkConfirmBody("https://shop.example/a/b?q=1&n=20")
-    assertTrue(body, body.contains("⁦https://shop.example/a/b?q=1&n=20⁩"))
-    assertTrue("in the Arabic words", body.any { it in '؀'..'ۿ' })
+    assertTrue(body, body.contains("\u2066https://shop.example/a/b?q=1&n=20\u2069"))
+    assertTrue("in the Arabic words", body.any { it in '\u0600'..'\u06FF' })
     // A direction character in the address can't close the isolate early.
-    assertFalse(linkConfirmBody("https://a.example/⁩‮x").contains("‮"))
+    assertFalse(linkConfirmBody("https://a.example/\u2069\u202Ex").contains("\u202E"))
   }
 
   /** The registrable part of a host, as the question names it. */
@@ -214,19 +214,19 @@ class LinkConfirmTest {
   /** The shown address: host first with no www., the path decoded, ?… for a query, capped, with no direction character. */
   @Test fun theShownAddress() {
     assertEquals("otto.de/suche/55 zoll fernseher", ChatLinks.shown("https://www.otto.de/suche/55%20zoll%20fernseher/"))
-    assertEquals("shop.example/orders/5098?…", ChatLinks.shown("https://shop.example/orders/5098?ref=mail"))
+    assertEquals("shop.example/orders/5098?\u2026", ChatLinks.shown("https://shop.example/orders/5098?ref=mail"))
     val long = ChatLinks.shown("https://shop.example/" + "a".repeat(100))
     assertEquals(ChatLinks.CAP, long.length)
-    assertTrue(long.endsWith("…"))
-    assertFalse(ChatLinks.shown("https://shop.example/%E2%80%AEexe").contains("‮"))
+    assertTrue(long.endsWith("\u2026"))
+    assertFalse(ChatLinks.shown("https://shop.example/%E2%80%AEexe").contains("\u202E"))
   }
 
   /** A label that mixes scripts shows as punycode; the encoder matches RFC 3492's known encodings. */
   @Test fun punycode() {
-    assertEquals("bcher-kva", Punycode.encode("bücher"))
-    assertEquals("mnchen-3ya", Punycode.encode("münchen"))
-    assertEquals("80ak6aa92e", Punycode.encode("аррӏе"))
-    assertTrue(ChatLinks.singleScript("bücher"))
-    assertFalse(ChatLinks.singleScript("pаypal"))
+    assertEquals("bcher-kva", Punycode.encode("b\u00FCcher"))
+    assertEquals("mnchen-3ya", Punycode.encode("m\u00FCnchen"))
+    assertEquals("80ak6aa92e", Punycode.encode("\u0430\u0440\u0440\u04CF\u0435"))
+    assertTrue(ChatLinks.singleScript("b\u00FCcher"))
+    assertFalse(ChatLinks.singleScript("p\u0430ypal"))
   }
 }
