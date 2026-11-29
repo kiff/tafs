@@ -837,9 +837,11 @@ take a read's `next_ref` and `next_print` and go on from there; a step carries `
   anything `contenteditable` give `{ref, role, name}` with the label as `name`, and **a field has no children**: no text
   of a `<textarea>` or an editable, whatever its runs. **A `<select>` or listbox gives its options
   as `{ref, role: "option", name}` children, never which one is selected** (no `selected`, `aria-selected` or
-  `aria-checked` state on a field's options): a view act names the option to choose. **In a form of a refused kind**
-  (sign-in, sign-up, address, cart or checkout, by the same test as view acts), a select gives `{ref, role, name}` and no
-  options: there they can be the person's own (saved addresses, cards), and no view act may choose one anyway. Password, card and one-time-code
+  `aria-checked` state on a field's options): a view act names the option to choose. **Where the choices can be the
+  person's own** (saved addresses, cards): in a form of a refused kind (sign-in, sign-up, address, cart or checkout, by
+  the same test as view acts), or, with no form element, on a page that pays or whose path is a cart or checkout one
+  (`cart_paths`), a `<select>`, an ARIA `listbox`, `menu` or `radiogroup` gives `{ref, role, name}` and no options, and
+  a radio button isn't given at all (its label is the choice). No view act may choose one there anyway. Password, card and one-time-code
   fields (`kindOf`, as today) aren't given at all. After a hand-over, editables in every open root are left out.
 - **Masking:** every `name` goes through `mask.js`'s `maskText` and every `url` through `maskURL`, the same two functions
   as today's read; the hosted browser masks with the same rules (the vector proves one masked name and one masked URL).
@@ -896,8 +898,10 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
     blocked beacon elsewhere is blocked all the same, and doesn't fail the act.
   - **After a `select` or `page` act,** an address whose path holds a cart or checkout word (the vector's `cart_paths`)
     answers `refused_word`.
-  - **What the fence can't stop**, so nothing relies on it: a `GET` with a side effect (`/cart/add?sku=…`, a `GET`
-    beacon), and data on a WebSocket the page opened before the act. The word lists and the form's kind stay the guard
+  - **What the fence can't stop**, so nothing relies on it: a `GET` with a side effect (a `GET` beacon; a link into a
+    cart or checkout path is refused before it goes, `refused_word`), data on a WebSocket the page opened before the act,
+    and a send the page's handler schedules for later (a timer that posts after the act's read is taken and the fence
+    lifted). The word lists and the form's kind stay the guard
     there.
   - The fence is lifted when the act's read is taken. A plain `menuitem` counts
   only inside a sort or filter menu (the menu's or its button's name is a sort or filter word, in the page's language);

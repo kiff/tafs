@@ -265,6 +265,40 @@
         "TV 9"
       ],
       "more": true
+    },
+    {
+      "about": "a custom listbox of saved addresses in a checkout form: no options",
+      "html": "<form aria-label=\"Checkout\"><div role=\"listbox\" aria-label=\"Deliver to\"><div role=\"option\">Anna Schmidt, Hauptstr. 1, Berlin</div><div role=\"option\">Office, Torstr. 9, Berlin</div></div></form>",
+      "has": [
+        {
+          "role": "listbox",
+          "name": "Deliver to"
+        }
+      ],
+      "never": [
+        "Anna Schmidt",
+        "Hauptstr",
+        "Torstr"
+      ]
+    },
+    {
+      "about": "saved addresses with no form element on a page that pays: no options, no radio labels",
+      "html": "<iframe src=\"https://js.stripe.com/v3/elements\"></iframe><label for=\"a\">Deliver to</label><select id=\"a\"><option>Anna Schmidt, Hauptstr. 1, Berlin</option></select><div role=\"radiogroup\" aria-label=\"Bill to\"><label><input type=\"radio\" name=\"b\">Anna Schmidt, Hauptstr. 1</label></div><label><input type=\"radio\" name=\"c\">Office, Torstr. 9, Berlin</label>",
+      "has": [
+        {
+          "role": "combobox",
+          "name": "Deliver to"
+        },
+        {
+          "role": "radiogroup",
+          "name": "Bill to"
+        }
+      ],
+      "never": [
+        "Anna Schmidt",
+        "Hauptstr",
+        "Torstr"
+      ]
     }
   ],
   "view_acts": [
@@ -442,6 +476,13 @@
       "runs": false,
       "reason": "refused_word",
       "fence": true
+    },
+    {
+      "about": "an on-site link into a cart path: refused before it goes",
+      "html": "<a id=\"t\" href=\"https://shop.example/cart/add?sku=55\">Quick look</a>",
+      "target": "#t",
+      "runs": false,
+      "reason": "refused_word"
     }
   ],
   "stale": {

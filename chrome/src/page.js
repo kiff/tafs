@@ -1262,6 +1262,26 @@
     return false;
   }
 
+  /** Words in an address's path that mean a cart or checkout (vectors/browser-read.json `cart_paths`, as the runner's). */
+  const CART_PATHS = ["cart", "basket", "checkout", "warenkorb", "kasse", "panier", "carrito", "cesta", "カート"];
+  function cartPath(url) {
+    let path = "";
+    try {
+      path = decodeURIComponent(new URL(url, location.href).pathname).toLowerCase();
+    } catch {
+      return false;
+    }
+    return CART_PATHS.some((w) => (/^[a-z]+$/.test(w) ? new RegExp("(^|[^a-z])" + w + "($|[^a-z])").test(path) : path.includes(w)));
+  }
+
+  /** Whether a choice's options may be the person's own (saved addresses, cards), so a read gives none: in a form of a refused
+   * kind, or, with no form at all, on a page that pays or whose address is a cart or checkout. */
+  function privateChoices(el) {
+    const form = formOf(el);
+    if (form) return refusedForm(form);
+    return paymentFrame() || cartPath(location.href);
+  }
+
   /** A consent banner: a dialog, or a box named for cookies or consent. */
   function inConsent(el) {
     for (let box = el.closest("[role=dialog], [role=alertdialog], dialog, [aria-modal=true], [id], [class]"); box; box = box.parentElement && box.parentElement.closest("[role=dialog], [role=alertdialog], dialog, [aria-modal=true], [id], [class]")) {
@@ -1306,7 +1326,9 @@
     if (refusedIn(nameOf(el, role)) || refusedIn(nearbyText(el))) return { why: "refused_word" };
     if (el.localName === "a") {
       const url = linkURL(el);
-      return within(url.hostname, sites) ? { act: "link" } : { why: "off_site" };
+      if (!within(url.hostname, sites)) return { why: "off_site" };
+      // A link into a cart or checkout (`/cart/add?sku=…`, a GET with a side effect) is refused before it goes.
+      return cartPath(url.href) ? { why: "refused_word" } : { act: "link" };
     }
     const form = formOf(el);
     if (form && typedForm(form)) return { why: "typed_form" };
@@ -1388,8 +1410,12 @@
         if (secretField(k)) continue;
         const role = roleOf(k);
         if (withoutEditable && (k.isContentEditable || role === "textbox" || role === "searchbox")) continue;
+        // A radio where the choices can be the person's own: its label is the choice (a saved address), so it isn't given.
+        if (role === "radio" && privateChoices(k)) continue;
         // A label is its field's name: one apart from its field isn't given again, and a secret field's label never.
-        if (k.localName === "label" && k.control && (secretField(k.control) || !k.contains(k.control))) continue;
+        // So is the label of a radio left out above, with all its text.
+        if (k.localName === "label" && k.control && (secretField(k.control) || !k.contains(k.control) ||
+          (roleOf(k.control) === "radio" && privateChoices(k.control)))) continue;
         if (!KEPT.has(role)) {
           out.push(...build(k, childPath, depth + 1));
           continue;
@@ -1403,8 +1429,10 @@
           const view = viewOf(k, role, sites);
           if (view.act) node.act = view.act;
         }
-        if (k.localName === "select" && formOf(k) && refusedForm(formOf(k))) {
-          // In a sign-in, address, cart or checkout form, no options: they can be the person's own (saved addresses).
+        const choices = k.localName === "select" || role === "listbox" || role === "menu" || role === "radiogroup";
+        if (choices && privateChoices(k)) {
+          // In a sign-in, address, cart or checkout form, or a paying or cart page with no form: no options, of a <select>,
+          // a listbox, a menu or a radio group: they can be the person's own (saved addresses).
         } else if (k.localName === "select") {
           // Its options by name, never which one is chosen.
           const all = Array.from(k.children);
