@@ -623,7 +623,7 @@ struct ChatBubble: View {
         }
         // An answer's link that won't open says so; one from a page turn, or in Coach's answer still arriving, shows its
         // whole address first, then Open or Cancel (`PageLinks`). The owner's own words open their links as before.
-        .modifier(PageLinkGuard(answer: message.from != .owner, pageTurn: message.pageTurn, live: live))
+        .modifier(PageLinkGuard(answer: message.from != .owner, pageTurn: message.pageTurn, live: live, taf: taf != nil))
     }
 
     @ViewBuilder
@@ -658,7 +658,7 @@ struct ChatBubble: View {
         } else if fullWidth {
             // Full width, with no bubble, as Claude and ChatGPT write (#58).
             Group {
-                if steady { SteadyMarkdown(text: message.text, size: 16) } else { MarkdownText(message.text, visible: visible, size: 16) }
+                if steady { SteadyMarkdown(text: message.text, size: 16, answer: true) } else { MarkdownText(message.text, visible: visible, size: 16, answer: true) }
             }
                 .foregroundColor(Theme.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -668,7 +668,7 @@ struct ChatBubble: View {
             HStack(alignment: .bottom, spacing: 8) {
                 if let taf { TafAvatar(taf: taf, size: 28) } else { Mascot(size: 28) }
                 // The taf writes Markdown: drawn as formatted text, never as symbols (#58).
-                MarkdownText(message.text, visible: visible)
+                MarkdownText(message.text, visible: visible, answer: true)
                     .foregroundColor(Theme.ink)
                     .padding(.horizontal, 14).padding(.vertical, 10)
                     .background(Theme.panel)

@@ -11215,6 +11215,7 @@ enum Screenshots {
     static var sampleSendFails: Bool { enabled && UserDefaults.standard.bool(forKey: "sampleSendFails") }
     /// `-sampleReplyLinks YES`: the sample taf's answer ends with a `tel:` link and an https link, each labelled with its own
     /// address, for a UI test that a link in an answer opens only through `PageLinks.ask` (no long-press Open Link).
+    /// The https one shows readable, host first (`ChatLinks.shown`).
     static var sampleReplyLinks: Bool { enabled && UserDefaults.standard.bool(forKey: "sampleReplyLinks") }
     /// The two links `sampleReplyLinks` adds, as Markdown.
     static let sampleLinks = "[tel:+15551234](tel:+15551234) [https://shop.example/orders/5098](https://shop.example/orders/5098)"
