@@ -59,10 +59,12 @@ struct UnansweredCard: View {
                 Text(subject).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
             }
             if answering {
-                TextField("", text: $text, axis: .vertical)
-                    .lineLimit(3...8)
+                // The drive's own field (DriveFields.swift), as the knock's Do it box: the text goes exactly as typed.
+                DriveField(writer.words.reply, text: $text, kind: .editor)
                     .scaledFont(14)
-                    .padding(10).background(Theme.raised).clipShape(RoundedRectangle(cornerRadius: 10))
+                    .frame(minHeight: 90)
+                    .padding(6)
+                    .background(Theme.raised).clipShape(RoundedRectangle(cornerRadius: 10))
                     .accessibilityIdentifier("unanswered-text")
                 HStack(spacing: 8) {
                     // tafs cloud sends no word for this button yet: the app's own Send stands in.
