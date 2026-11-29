@@ -789,53 +789,85 @@ gone, still open), and goes on in a tab of the run's own; the run can't join one
 
 ## The structured read (0.2.27, being built; a draft for review)
 
-A read gives the page **as a structure, not a text dump**: what a person would find with a screen reader, each element with
-its role and its name, so a product tile is one item with its price, seller and delivery, and a long page is never cut in
-the middle of one. The same spec holds for planque's hosted browser; one shared vector (`vectors/browser-read.json`) is read
+A read gives the page **as a structure, not a text dump**: what a person finds with a screen reader, each element with its
+role and its name, so a product tile is one item with its price, seller and delivery, and a long page is never cut in the
+middle of one. The same spec holds for planque's hosted browser; one shared vector (`vectors/browser-read.json`) is read
 by both. The plain-text read stays, as an option for an article, never the default.
 
-**`read_page {ref?, max_elements?}`** answers `{read_id, url, title, tree, more?, next_ref?}`:
-- `tree` is a list of nodes `{ref, role, name, url?, children?}` in document order, open shadow roots included (slotted
-  content through its slot), hidden elements left out. `role` is the element's ARIA role (implicit or explicit), `name` its
-  accessible name (`aria-labelledby`, `aria-label`, the content, `alt`, `title`), trimmed to 300 characters and masked.
-  `url` is a link's address (masked, as `links` today). A node with neither a name nor named children isn't given.
-- **Limited by elements, not characters:** by default the page's main content (`<main>` or `role="main"`, else the body),
-  at most `max_elements` (default 400, at most 1,000). When more is left, `more: true` and `next_ref` is where the next read
-  starts; a later `read_page {ref: next_ref}` continues there. An item is never cut: a node and its children come whole.
-- `read_page {ref}` reads one subtree: a product list, one tile, a filter panel.
-- **Fields give their role and label, never their value.** `textbox`, `searchbox`, `combobox`, `spinbutton`, `slider`,
-  and anything `contenteditable` give `{ref, role, name}` with the label as `name`; what's typed or selected in them, an
-  `aria-valuetext`, and a draft never appear. Password, card and one-time-code fields (`kindOf`, as today) aren't given at
-  all. After a hand-over, editables in every open root are left out, as in today's read.
-- **Masking** runs over every name and URL, as over text today.
+### `read_page {ref?, max_elements?}`
 
-**`find {query}`** answers `{read_id, matches: [{ref, role, name}]}`: the nodes whose role and name match a short
-description ("the sort control", "product tiles", "the 55 inch filter"), at most 20, by role words in the query and the
-words of the name, so a taf finds one thing without reading the whole page. It never matches a field's value.
+Answers `{read_id, url, title, tree, more?, next_ref?}`.
 
-**View acts** change what a page shows and send nothing the person wrote: open a link, choose a sort, tick a filter, page a
-list. They run **only when every line holds**, else they're refused with nothing done and the reason given:
+- **A node is exactly `{ref, role, name, url?, children?, act?}`**, and nothing else: planque decodes a read strictly and
+  drops one with any other key, so a value can never arrive under a new name.
+  - `role`: the element's ARIA role (explicit, else implicit). **Plain text gets `text`**: a text run that is no element's
+    name of its own (a tile's "288,– €", "Sold by …") is a `text` node, **kept inside its tile**, in document order.
+  - `name`: the accessible name (`aria-labelledby`, `aria-label`, the content, `alt`, `title`), trimmed to 300 characters.
+    **It never includes an embedded field's value:** the name computation skips the embedded-control step (AccName's
+    "embedded control": a textbox's value, a combobox's or listbox's selected option, a range's value text) for every field
+    role, so `<label><input type=checkbox> Gift wrap for <input value="Anna Schmidt"></label>` names the checkbox
+    "Gift wrap for".
+  - `url`: a link's address.
+  - `act`: set only on a node a view act may target, every line of the allow-list below holding: `"link"`, `"select"`
+    (a sort or filter `<select>`, or an ARIA `listbox`/`menu` whose options are chosen), `"check"`, or `"page"`. planque
+    checks a view act against it (below).
+- **Refs are stable for the same page:** a ref is made from the node's place in document order (its path), never from a
+  per-tab counter, so `read_page {ref: next_ref}` after a reload (the hosted browser keeps no tab between calls) lands on
+  the same node. A page that changed since answers `page_changed`, never another node under the same ref.
+- **Limited by elements, and by bytes:** the default read starts at the main content (`<main>` or `role="main"`, else the
+  body) and gives at most **200** elements (a caller may ask up to 400); `read_page {ref}` reads one subtree, up to 1,000.
+  An answer also stops at **64 KB**. Either way, `more: true` and `next_ref` say where the next read starts, and a node
+  comes whole with its children: an item is never cut. Hidden elements are left out, and open shadow roots are in
+  (slotted content through its slot).
+- **Fields give their role and label, never their value.** `textbox`, `searchbox`, `combobox`, `spinbutton`, `slider` and
+  anything `contenteditable` give `{ref, role, name}` with the label as `name`. **A `<select>` or listbox gives its options
+  as `{ref, role: "option", name}` children, never which one is selected** (no `selected`, `aria-selected` or
+  `aria-checked` state on a field's options): a view act names the option to choose. Password, card and one-time-code
+  fields (`kindOf`, as today) aren't given at all. After a hand-over, editables in every open root are left out.
+- **Masking:** every `name` goes through `mask.js`'s `maskText` and every `url` through `maskURL`, the same two functions
+  as today's read; the hosted browser masks with the same rules (the vector proves one masked name and one masked URL).
+
+### `find {query}`
+
+Answers `{read_id, matches: [{ref, role, name}]}`: at most 20 nodes, best first, whose role matches a role word in the
+query (`link`, `button`, `select`/`sort`/`filter`, `option`, `tile`/`listitem`/`article`, `heading`) and whose name shares
+the query's other words. It matches **the page's own words**, never a translation, so a taf searches a German page in
+German ("55 Zoll"), and never a field's value. The vector has queries with their expected refs and order, one that matches
+nothing included.
+
+### View acts
+
+They change what a page shows and send nothing the person wrote: open a link, choose a sort, tick a filter, page a list.
+**A grant carries them as an operation of its own, `view`**, beside open, read and act, signed by the phone when the owner
+fingerprints the Card's view-acts line ("sort, filter and page lists on <sites>; never sign in, buy or send what you
+typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
+
+**A view act runs only when every line holds**, else it's refused with nothing done and the reason given:
 - **Allowed targets, and only these:**
-  1. an `<a>` with a real `https:` `href` on one of the grant's sites, done as a plain navigation to that address (never
-     `javascript:`, `#`, `data:` or no `href`, and never a click whose script could do something else);
-  2. a sort or filter control: a `<select>`, or a checkbox or radio, whose form has **no typed field** (text, email, tel,
-     password, textarea, `contenteditable`) and isn't a sign-in, sign-up, address, cart or checkout form;
-  3. a pagination or "show more" control that is a link (as in 1) or a button **outside any form**.
+  1. `act: "link"`: an `<a>` with a real `https:` `href` on one of the grant's sites, done as a plain navigation to that
+     address (never `javascript:`, `#`, `data:` or no `href`, never a click whose script could do something else);
+  2. `act: "select"` or `"check"`: a sort or filter control, a `<select>`, a checkbox or radio, or an ARIA `listbox`/`menu`
+     (a `button` with `aria-haspopup`, its items `option`, `menuitemradio` or `menuitem`), **whose form has no typed field**
+     (text, email, tel, password, textarea, `contenteditable`) and isn't a sign-in, sign-up, address, cart or checkout form;
+  3. `act: "page"`: a pagination or "show more" control that is a link (as in 1) or a button **outside any form**.
+- **A form's kind** is read from the form's or its landmark's accessible name and from its fields: a password field or an
+  `autocomplete` of `username`, `email`, `street-address`, `postal-code` or `cc-*` anywhere in it makes it a sign-in,
+  address or checkout form, whatever its words.
 - **Always refused, whatever the label:** a submit (`type=submit`, a button without a type inside a form,
-  `requestSubmit`); anything in a form with a typed field; anything whose name or nearby text says buy, add to cart or
-  basket, checkout, pay, order, subscribe, sign up, sign in, log out, delete, remove, confirm or accept, in the page's
-  language as well as English (the word list is in the vector); a consent banner's buttons (a person's choice, never a
-  taf's); any target on a page that pays; anything off the grant's sites, after redirects; a target from any read but the
-  latest.
+  `requestSubmit`); anything in a form with a typed field or of a refused kind; anything whose name, **or nearby text**
+  (its own list item, tile or `article`), contains a refused word, in the page's language as well as English (the lists
+  are in the vector: en, de, fr, es, ja); a consent banner's buttons (a person's choice, never a taf's); any target on a
+  page that pays; anything off the grant's sites, the final address after redirects included; a target from any read but
+  the latest.
+- **Two guards, as for acts today.** planque never sees the page, so it checks the step against the latest read before
+  it goes out: the ref is in that read, carries `act` of the step's kind, a link's `url` is on the grant's sites, and its
+  name hits no refused word (planque runs the same lists). The reader's own check, on the page itself, is the second.
+- **A view act answers with the read after it**, in the same call, with the resulting `url` and `in_address: false` when
+  the address didn't change (a sort done by script): a later open of that address won't show it, so the taf reads from
+  this answer. The hosted browser answers the same way.
 - **After any view act**, the next read still gives fields' roles and labels only.
-- **The Card** carries view acts as a line of its own, fingerprinted by the owner: "sort, filter and page lists on
-  <sites>; never sign in, buy or send what you typed". Without that line, a taf has `read_page`, `find` and plain opens only.
-
-**The vector** (`vectors/browser-read.json`), for both browsers: a product tile with name, price, seller and delivery; a
-search box with a typed value (label only); a card-number field without `autocomplete` (left out); a `contenteditable`
-with a draft (label only); a tile inside an open shadow root; each allowed view act once; each refused kind once, including
-a sort `<select>` in a form that also holds an email box, an "Add to cart" `<a href="#">`, a German "In den Warenkorb", a
-consent banner, an off-site link and a stale ref.
+- Opens, reads and view acts count toward the page budget per site as today; a view act that loads a new address is a
+  page.
 
 ## Masking
 
