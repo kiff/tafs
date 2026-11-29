@@ -1,0 +1,1 @@
+- **Move the check (Android).** When a version goes live but its check couldn't move off a removed connection, Versions now shows tafs cloud's words with a **Move the check** button. The button moves only the check and switches nothing. It goes once the check moves, and stays with the reason when the move fails again. As on the iPhone. [docs/android-app.md](docs/android-app.md)
