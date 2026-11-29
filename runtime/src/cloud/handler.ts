@@ -5776,7 +5776,7 @@ async function planCheckMove(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: nu
     const pins = (c: { vendor_pins?: unknown }) => JSON.stringify(c.vendor_pins ?? null);
     // The old read's connection already gone from the gateway (it was removed): its app and pins can't be read any more.
     // Then the read must be the vendor tool the old name carries (its job: `list_client_invoices` of
-    // `list_client_invoices_yhbp`), with no pins at all, so it never reads less narrowly than a pinned read did.
+    // `list_client_invoices_aaa1`), with no pins at all, so it never reads less narrowly than a pinned read did.
     const job = check.tool.replace(/_[a-z0-9]{4}\d{0,2}$/i, "").toLowerCase();
     const candidates = sameJobElsewhere(check.tool, conns.map((c) => c.name)).filter((name) => {
       const c = conns.find((x) => x.name === name)!;
@@ -5793,10 +5793,13 @@ async function planCheckMove(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: nu
     // (planque reuses a removed one's four letters), so the move is bound to the grant too, never to the name alone.
     const grant = typeof conn?.audience === "string" ? conn.audience.replace(/\/+$/, "").split("/").pop() ?? "" : "";
     if (!grant) return none("no_grant");
+    // Its name for people, as the gateway keeps it: the words the owner signs name the read, never a tool's raw name, so
+    // a read with no title moves nothing.
+    const title = typeof conn?.title === "string" ? conn.title.trim() : "";
+    if (!title) return none("no_title");
     const moved: Check = { ...check, tool: reads[0]! };
     delete (moved as { grant?: string }).grant;
-    const w = wordsIn(langOf(event));
-    return { moved, grant, onDial: dial !== undefined, words: `${w.dial_check}: ${typeof conn?.title === "string" && conn.title.trim() ? conn.title.trim() : reads[0]!}` };
+    return { moved, grant, onDial: dial !== undefined, words: `${wordsIn(langOf(event)).dial_check}: ${title}` };
   } catch {
     return none("read_failed");
   }
@@ -6069,7 +6072,7 @@ async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, d
     const plan = await planCheckMove(event, me, taf, n, await agentActionsInForce(event, taf, deps), deps);
     if (plan && (plan.moved.tool !== shownCheck.tool || plan.grant !== shownCheck.grant)) {
       throw new HTTPError(409, `the read version ${n}'s check would move to changed since it was shown: read the version again and install it`,
-        { code: "check_changed", words: wordsIn(langOf(event)).install_no_tool(n) });
+        { code: "check_changed", words: wordsIn(langOf(event)).install_check_changed(n) });
     }
     if (plan?.onDial) checked = await writeCheckMove(me, taf, n, plan, deps);
     else if (plan) { afterSwitch = plan; checked = true; } // its read was checked by planCheckMove

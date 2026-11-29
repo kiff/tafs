@@ -817,6 +817,7 @@ export const ro: Words = {
   trial_title: (n: number) => `Încearcă versiunea ${n}`,
   runs_title: "Rulările lui",
   install_no_tool: (n: number) => `Versiunea ${n} nu este instalată: verificarea ei programată citește ceva la care acum nu ajunge nicio conexiune a acestui taf. Rugați-l pe Coach să schimbe verificarea cu ceva ce taful poate citi, apoi instalați acea versiune.`,
+  install_check_changed: (n: number) => `Versiunea ${n} nu este instalată: ce ar citi verificarea ei s-a schimbat după ce ați văzut. Uitați-vă din nou la versiune, apoi instalați-o.`,
   install_not_a_read: (n: number) => `Versiunea ${n} nu este instalată: verificarea ei programată ar schimba ceva, iar o verificare poate doar citi. Rugați-l pe Coach să schimbe verificarea cu una care doar citește, apoi instalați acea versiune.`,
   coach_line_raw_result: "S-a terminat: pentru a vedea răspunsul, deschideți rularea lui.",
   runs_more: "Arătați toate rulările",
