@@ -111,7 +111,12 @@
     <string name="approval_request_kept">リクエストは保持されています。</string>
     <string name="approval_security_key_add">キーを追加</string>
     <string name="approval_security_key_add_enter_pin">追加するにはセキュリティキーのPINを入力してください。tafsは毎回PINを求め、保存することはありません。</string>
+    <string name="approval_security_key_add_later">キーは後で追加できます。スマートフォンの「アカウント › デバイス」から、このコンピュータをもう一度ペアリングしてください。</string>
+    <string name="approval_security_key_add_not_password">これはキー自体のPINで、tafsのパスワードではありません。</string>
+    <string name="approval_security_key_add_plug_in">追加するには、キーを差し込んでください。</string>
+    <string name="approval_security_key_add_skip">キーがない場合は、代わりにスマートフォンで承認してください。このコンピュータで承認が必要になると、スマートフォンが指紋または顔を求めます。</string>
     <string name="approval_security_key_add_title">このコンピュータにセキュリティキーを追加</string>
+    <string name="approval_security_key_add_what">セキュリティキーは、YubiKeyなどの小さなUSBキーで、このコンピュータでの承認に使います。使うかどうかは任意です。</string>
     <string name="approval_security_key_before">この操作にはセキュリティキーが必要です：%1$s。キーを差し込み、タッチして、PIN を入力してください。</string>
     <string name="approval_security_key_enter_pin">セキュリティキーのPINを入力してください。tafsは毎回PINを求め、保存することはありません。</string>
     <string name="approval_security_key_failed">セキュリティキーで署名できなかったため、何も承認されていません。リクエストは保持されています。準備ができたらもう一度承認してください。</string>
@@ -138,6 +143,7 @@
         <item quantity="other">キーがロックされるまで、あと%1$s回試せます。</item>
     </plurals>
     <string name="approval_security_key_unplugged">セキュリティキーが抜かれたため、何も承認されていません。リクエストは保持されています。準備ができたらもう一度承認してください。</string>
+    <string name="approval_security_key_use_phone">スマートフォンを使う</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="other">PINが違います。キーがロックされるまで、あと%1$s回試せます。</item>
     </plurals>
@@ -854,6 +860,17 @@
     <string name="coach_waiting_for_vendor">提供元のサインインページが開いた場合は、そこで完了してから戻ってください。</string>
     <string name="coach_what_conversation_about">この会話の内容</string>
     <string name="coach_will_work_like">はこのように動作します</string>
+    <string name="commerce_approve_on_your_phone">スマートフォンで承認</string>
+    <string name="commerce_photo_choose">写真を選択…</string>
+    <string name="commerce_photo_paste">写真をペースト</string>
+    <string name="commerce_photo_take">写真を撮る</string>
+    <string name="commerce_price_from">%1$sから</string>
+    <string name="commerce_price_was">以前の価格 %1$s</string>
+    <string name="commerce_seller_unstated">販売者がショップに記載されていません</string>
+    <string name="commerce_show_more">さらに%1$s件を表示</string>
+    <string name="commerce_still_checking">%1$sを確認中…</string>
+    <string name="commerce_unit_item">個</string>
+    <string name="commerce_unit_price">%2$s%3$sあたり%1$s</string>
     <string name="common_and_join">%1$sと%2$s</string>
     <string name="common_back">戻る</string>
     <string name="common_cancel">キャンセル</string>

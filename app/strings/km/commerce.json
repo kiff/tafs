@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "អនុម័តលើទូរសព្ទរបស់អ្នក",
+  "commerce.photo_choose": "ជ្រើសរើសរូបថត…",
+  "commerce.photo_paste": "បិទភ្ជាប់រូបថត",
+  "commerce.photo_take": "ថតរូប",
+  "commerce.price_from": "ចាប់ពី {price}",
+  "commerce.price_was": "មុន {price}",
+  "commerce.seller_unstated": "ហាងមិនបានបញ្ជាក់ថាអ្នកណាជាអ្នកលក់ទេ",
+  "commerce.show_more": "បង្ហាញ {count} ទៀត",
+  "commerce.still_checking": "នៅតែកំពុងពិនិត្យ {shops}…",
+  "commerce.unit.item": "ដុំ",
+  "commerce.unit_price": "{price} ក្នុងមួយ {quantity} {unit}"
+}

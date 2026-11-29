@@ -52,7 +52,12 @@
   "approval.request_kept": " Solicitarea se păstrează.",
   "approval.security_key.add": "Adăugați cheia",
   "approval.security_key.add_enter_pin": "Introduceți PIN-ul cheii de securitate pentru a o adăuga. tafs îl cere de fiecare dată și nu îl stochează niciodată.",
+  "approval.security_key.add_later": "Puteți adăuga o cheie mai târziu: asociați din nou acest computer de pe telefon, din Cont › Dispozitive.",
+  "approval.security_key.add_not_password": "Acesta este PIN-ul cheii, nu o parolă tafs.",
+  "approval.security_key.add_plug_in": "Conectați cheia pentru a o adăuga.",
+  "approval.security_key.add_skip": "Nu aveți cheie? Aprobați pe telefon: când acest computer are nevoie de acordul dvs., telefonul vă cere amprenta sau fața.",
   "approval.security_key.add_title": "Adăugați cheia de securitate pe acest computer",
+  "approval.security_key.add_what": "O cheie de securitate este o mică cheie USB, de exemplu o YubiKey, cu care aprobați pe acest computer. Este opțională.",
   "approval.security_key.before": "Aceasta are nevoie de cheia dvs. de securitate: {act}. Conectați-o, atingeți-o și introduceți PIN-ul ei.",
   "approval.security_key.enter_pin": "Introduceți PIN-ul cheii de securitate. tafs îl cere de fiecare dată și nu îl stochează niciodată.",
   "approval.security_key.failed": "Cheia de securitate nu a putut semna, așa că nu s-a aprobat nimic. Solicitarea se păstrează: aprobați din nou când sunteți gata.",
@@ -81,6 +86,7 @@
     "other": "Au mai rămas {count} de încercări până se blochează cheia."
   },
   "approval.security_key.unplugged": "Cheia de securitate a fost scoasă, așa că nu s-a aprobat nimic. Solicitarea se păstrează: aprobați din nou când sunteți gata.",
+  "approval.security_key.use_phone": "Folosesc telefonul",
   "approval.security_key.wrong_pin": {
     "one": "PIN greșit. A mai rămas {count} încercare până se blochează cheia.",
     "few": "PIN greșit. Au mai rămas {count} încercări până se blochează cheia.",

@@ -52,7 +52,12 @@
   "approval.request_kept": " İstek korunuyor.",
   "approval.security_key.add": "Anahtarı ekle",
   "approval.security_key.add_enter_pin": "Eklemek için güvenlik anahtarınızın PIN'ini girin. tafs her seferinde ister ve asla saklamaz.",
+  "approval.security_key.add_later": "Anahtarı daha sonra ekleyebilirsiniz: bu bilgisayarı telefonunuzdan, Hesap › Cihazlar bölümünde yeniden eşleyin.",
+  "approval.security_key.add_not_password": "Bu, anahtarın kendi PIN'idir; bir tafs parolası değildir.",
+  "approval.security_key.add_plug_in": "Eklemek için anahtarınızı takın.",
+  "approval.security_key.add_skip": "Anahtarınız yok mu? Bunun yerine telefonunuzda onaylayın: bu bilgisayarın onayınıza ihtiyacı olduğunda telefonunuz parmak izinizi ya da yüzünüzü ister.",
   "approval.security_key.add_title": "Güvenlik anahtarınızı bu bilgisayara ekleyin",
+  "approval.security_key.add_what": "Güvenlik anahtarı, bu bilgisayarda onay vermenizi sağlayan, YubiKey gibi küçük bir USB anahtardır. İsteğe bağlıdır.",
   "approval.security_key.before": "Bunun için güvenlik anahtarınız gerekir: {act}. Takın, dokunun ve PIN'ini girin.",
   "approval.security_key.enter_pin": "Güvenlik anahtarınızın PIN'ini girin. tafs her seferinde ister ve asla saklamaz.",
   "approval.security_key.failed": "Güvenlik anahtarı imzalayamadı, bu yüzden hiçbir şey onaylanmadı. İstek korunuyor: hazır olduğunuzda tekrar onaylayın.",
@@ -80,6 +85,7 @@
     "other": "Anahtar kilitlenmeden önce {count} deneme hakkı kaldı."
   },
   "approval.security_key.unplugged": "Güvenlik anahtarı çıkarıldı, bu yüzden hiçbir şey onaylanmadı. İstek korunuyor: hazır olduğunuzda tekrar onaylayın.",
+  "approval.security_key.use_phone": "Telefonumu kullan",
   "approval.security_key.wrong_pin": {
     "one": "Yanlış PIN. Anahtar kilitlenmeden önce {count} deneme hakkı kaldı.",
     "other": "Yanlış PIN. Anahtar kilitlenmeden önce {count} deneme hakkı kaldı."

@@ -52,7 +52,12 @@
   "approval.request_kept": " Prośba zostaje zachowana.",
   "approval.security_key.add": "Dodaj klucz",
   "approval.security_key.add_enter_pin": "Wpisz PIN swojego klucza bezpieczeństwa, aby go dodać. tafs pyta o niego za każdym razem i nigdy go nie zapisuje.",
+  "approval.security_key.add_later": "Klucz możesz dodać później: sparuj ten komputer ponownie z telefonu, w Konto › Urządzenia.",
+  "approval.security_key.add_not_password": "To własny PIN klucza, a nie hasło do tafs.",
+  "approval.security_key.add_plug_in": "Podłącz klucz, aby go dodać.",
+  "approval.security_key.add_skip": "Nie masz klucza? Zatwierdzaj na telefonie: gdy ten komputer potrzebuje Twojej zgody, telefon poprosi o odcisk palca albo twarz.",
   "approval.security_key.add_title": "Dodaj klucz bezpieczeństwa do tego komputera",
+  "approval.security_key.add_what": "Klucz bezpieczeństwa to mały klucz USB, na przykład YubiKey, którym zatwierdzasz na tym komputerze. Jest opcjonalny.",
   "approval.security_key.before": "Potrzebny jest Twój klucz bezpieczeństwa: {act}. Podłącz go, dotknij i wpisz jego PIN.",
   "approval.security_key.enter_pin": "Wpisz PIN swojego klucza bezpieczeństwa. tafs pyta o niego za każdym razem i nigdy go nie zapisuje.",
   "approval.security_key.failed": "Klucz bezpieczeństwa nie mógł podpisać, więc nic nie zostało zatwierdzone. Prośba zostaje zachowana: zatwierdź ją ponownie, kiedy zechcesz.",
@@ -82,6 +87,7 @@
     "other": "Zostało {count} próby, zanim klucz się zablokuje."
   },
   "approval.security_key.unplugged": "Klucz bezpieczeństwa został odłączony, więc nic nie zostało zatwierdzone. Prośba zostaje zachowana: zatwierdź ją ponownie, kiedy zechcesz.",
+  "approval.security_key.use_phone": "Użyj mojego telefonu",
   "approval.security_key.wrong_pin": {
     "one": "Zły PIN. Została {count} próba, zanim klucz się zablokuje.",
     "few": "Zły PIN. Zostały {count} próby, zanim klucz się zablokuje.",

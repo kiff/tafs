@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "Schváliť v telefóne",
+  "commerce.photo_choose": "Vybrať fotku…",
+  "commerce.photo_paste": "Vložiť fotku",
+  "commerce.photo_take": "Odfotiť",
+  "commerce.price_from": "od {price}",
+  "commerce.price_was": "predtým {price}",
+  "commerce.seller_unstated": "Obchod neuviedol, kto to predáva",
+  "commerce.show_more": "Zobraziť ďalšie: {count}",
+  "commerce.still_checking": "Ešte kontrolujem: {shops}…",
+  "commerce.unit.item": "ks",
+  "commerce.unit_price": "{price} za {quantity} {unit}"
+}

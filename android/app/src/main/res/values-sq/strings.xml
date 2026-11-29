@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" Kërkesa ruhet."</string>
     <string name="approval_security_key_add">Shtoni çelësin</string>
     <string name="approval_security_key_add_enter_pin">Futni PIN-in e çelësit tuaj të sigurisë për ta shtuar. tafs e kërkon çdo herë dhe nuk e ruan kurrë.</string>
+    <string name="approval_security_key_add_later">Mund ta shtoni një çelës më vonë: çiftojeni sërish këtë kompjuter nga telefoni juaj, te Llogaria › Pajisjet.</string>
+    <string name="approval_security_key_add_not_password">Ky është PIN-i i vetë çelësit, jo një fjalëkalim i tafs.</string>
+    <string name="approval_security_key_add_plug_in">Futni çelësin tuaj për ta shtuar.</string>
+    <string name="approval_security_key_add_skip">Nuk keni çelës? Miratoni më mirë në telefonin tuaj: kur ky kompjuter ka nevojë për miratimin tuaj, telefoni ju kërkon gjurmën e gishtit ose fytyrën.</string>
     <string name="approval_security_key_add_title">Shtoni çelësin tuaj të sigurisë në këtë kompjuter</string>
+    <string name="approval_security_key_add_what">Çelësi i sigurisë është një çelës i vogël USB, si një YubiKey, me të cilin miratoni në këtë kompjuter. Është opsional.</string>
     <string name="approval_security_key_before">Kjo kërkon çelësin tuaj të sigurisë: %1$s. Futeni, prekeni dhe shkruani PIN-in e tij.</string>
     <string name="approval_security_key_enter_pin">Futni PIN-in e çelësit tuaj të sigurisë. tafs e kërkon çdo herë dhe nuk e ruan kurrë.</string>
     <string name="approval_security_key_failed">Çelësi i sigurisë nuk mundi të nënshkruajë, ndaj asgjë nuk u miratua. Kërkesa ruhet: miratoni sërish kur të jeni gati.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Mbeten %1$s përpjekje para se çelësi të kyçet.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Çelësi i sigurisë u hoq, ndaj asgjë nuk u miratua. Kërkesa ruhet: miratoni sërish kur të jeni gati.</string>
+    <string name="approval_security_key_use_phone">Përdor telefonin tim</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">PIN i gabuar. Mbetet %1$s përpjekje para se çelësi të kyçet.</item>
         <item quantity="other">PIN i gabuar. Mbeten %1$s përpjekje para se çelësi të kyçet.</item>
@@ -887,6 +893,17 @@
     <string name="coach_waiting_for_vendor">Nëse u hap faqja e hyrjes së furnizuesit, përfundojeni atje dhe ktheheni.</string>
     <string name="coach_what_conversation_about">Për çfarë është kjo bisedë</string>
     <string name="coach_will_work_like">" do të punojë kështu"</string>
+    <string name="commerce_approve_on_your_phone">Miratoni në telefon</string>
+    <string name="commerce_photo_choose">Zgjidhni një foto…</string>
+    <string name="commerce_photo_paste">Ngjitni një foto</string>
+    <string name="commerce_photo_take">Bëni një foto</string>
+    <string name="commerce_price_from">nga %1$s</string>
+    <string name="commerce_price_was">më parë %1$s</string>
+    <string name="commerce_seller_unstated">Dyqani nuk tregoi kush e shet këtë</string>
+    <string name="commerce_show_more">Shfaq edhe %1$s</string>
+    <string name="commerce_still_checking">Ende po kontrollohet: %1$s…</string>
+    <string name="commerce_unit_item">copë</string>
+    <string name="commerce_unit_price">%1$s për %2$s %3$s</string>
     <string name="common_and_join">%1$s dhe %2$s</string>
     <string name="common_back">Prapa</string>
     <string name="common_cancel">Anuloni</string>

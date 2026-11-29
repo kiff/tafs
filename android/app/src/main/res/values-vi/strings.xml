@@ -111,7 +111,12 @@
     <string name="approval_request_kept">" Yêu cầu vẫn được giữ."</string>
     <string name="approval_security_key_add">Thêm khóa</string>
     <string name="approval_security_key_add_enter_pin">Hãy nhập PIN của khóa bảo mật để thêm nó. tafs hỏi mỗi lần và không bao giờ lưu nó.</string>
+    <string name="approval_security_key_add_later">Bạn có thể thêm khóa sau: ghép đôi lại máy tính này từ điện thoại, trong Tài khoản › Thiết bị.</string>
+    <string name="approval_security_key_add_not_password">Đây là mã PIN của chính khóa, không phải mật khẩu tafs.</string>
+    <string name="approval_security_key_add_plug_in">Cắm khóa của bạn vào để thêm.</string>
+    <string name="approval_security_key_add_skip">Không có khóa? Hãy phê duyệt trên điện thoại: khi máy tính này cần bạn đồng ý, điện thoại sẽ hỏi vân tay hoặc khuôn mặt của bạn.</string>
     <string name="approval_security_key_add_title">Thêm khóa bảo mật của bạn vào máy tính này</string>
+    <string name="approval_security_key_add_what">Khóa bảo mật là một khóa USB nhỏ, chẳng hạn YubiKey, dùng để phê duyệt trên máy tính này. Bạn có thể dùng hoặc không.</string>
     <string name="approval_security_key_before">Việc này cần khóa bảo mật của bạn: %1$s. Hãy cắm khóa, chạm vào khóa rồi nhập mã PIN của khóa.</string>
     <string name="approval_security_key_enter_pin">Hãy nhập PIN của khóa bảo mật. tafs hỏi mỗi lần và không bao giờ lưu nó.</string>
     <string name="approval_security_key_failed">Khóa bảo mật không thể ký nên không có gì được phê duyệt. Yêu cầu vẫn được giữ: hãy phê duyệt lại khi bạn sẵn sàng.</string>
@@ -138,6 +143,7 @@
         <item quantity="other">Còn %1$s lần thử trước khi khóa bị khóa.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Khóa bảo mật đã bị rút ra nên không có gì được phê duyệt. Yêu cầu vẫn được giữ: hãy phê duyệt lại khi bạn sẵn sàng.</string>
+    <string name="approval_security_key_use_phone">Dùng điện thoại của tôi</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="other">PIN sai. Còn %1$s lần thử trước khi khóa bị khóa.</item>
     </plurals>
@@ -854,6 +860,17 @@
     <string name="coach_waiting_for_vendor">Nếu trang đăng nhập của nhà cung cấp đã mở, hãy hoàn tất ở đó rồi quay lại.</string>
     <string name="coach_what_conversation_about">Cuộc trò chuyện này nói về gì</string>
     <string name="coach_will_work_like">" sẽ hoạt động như sau"</string>
+    <string name="commerce_approve_on_your_phone">Phê duyệt trên điện thoại</string>
+    <string name="commerce_photo_choose">Chọn ảnh…</string>
+    <string name="commerce_photo_paste">Dán ảnh</string>
+    <string name="commerce_photo_take">Chụp ảnh</string>
+    <string name="commerce_price_from">từ %1$s</string>
+    <string name="commerce_price_was">trước đây %1$s</string>
+    <string name="commerce_seller_unstated">Cửa hàng không nêu ai bán sản phẩm này</string>
+    <string name="commerce_show_more">Hiện thêm %1$s</string>
+    <string name="commerce_still_checking">Vẫn đang kiểm tra %1$s…</string>
+    <string name="commerce_unit_item">cái</string>
+    <string name="commerce_unit_price">%1$s cho %2$s %3$s</string>
     <string name="common_and_join">%1$s và %2$s</string>
     <string name="common_back">Quay lại</string>
     <string name="common_cancel">Hủy</string>

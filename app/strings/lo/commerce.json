@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "ອະນຸມັດໃນໂທລະສັບຂອງທ່ານ",
+  "commerce.photo_choose": "ເລືອກຮູບ…",
+  "commerce.photo_paste": "ວາງຮູບ",
+  "commerce.photo_take": "ຖ່າຍຮູບ",
+  "commerce.price_from": "ເລີ່ມຕົ້ນ {price}",
+  "commerce.price_was": "ເດີມ {price}",
+  "commerce.seller_unstated": "ຮ້ານບໍ່ໄດ້ລະບຸວ່າໃຜເປັນຜູ້ຂາຍ",
+  "commerce.show_more": "ສະແດງອີກ {count} ລາຍການ",
+  "commerce.still_checking": "ຍັງກວດສອບ {shops} ຢູ່…",
+  "commerce.unit.item": "ອັນ",
+  "commerce.unit_price": "{price} ຕໍ່ {quantity} {unit}"
+}

@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "Jóváhagyás a telefonodon",
+  "commerce.photo_choose": "Fotó kiválasztása…",
+  "commerce.photo_paste": "Fotó beillesztése",
+  "commerce.photo_take": "Fotó készítése",
+  "commerce.price_from": "{price}-tól",
+  "commerce.price_was": "korábban {price}",
+  "commerce.seller_unstated": "Az üzlet nem adta meg, ki árulja ezt",
+  "commerce.show_more": "Még {count} megjelenítése",
+  "commerce.still_checking": "Még ellenőrzés alatt: {shops}…",
+  "commerce.unit.item": "db",
+  "commerce.unit_price": "{price} / {quantity} {unit}"
+}

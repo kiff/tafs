@@ -114,7 +114,12 @@
     <string name="approval_request_kept">" Prośba zostaje zachowana."</string>
     <string name="approval_security_key_add">Dodaj klucz</string>
     <string name="approval_security_key_add_enter_pin">Wpisz PIN swojego klucza bezpieczeństwa, aby go dodać. tafs pyta o niego za każdym razem i nigdy go nie zapisuje.</string>
+    <string name="approval_security_key_add_later">Klucz możesz dodać później: sparuj ten komputer ponownie z telefonu, w Konto › Urządzenia.</string>
+    <string name="approval_security_key_add_not_password">To własny PIN klucza, a nie hasło do tafs.</string>
+    <string name="approval_security_key_add_plug_in">Podłącz klucz, aby go dodać.</string>
+    <string name="approval_security_key_add_skip">Nie masz klucza? Zatwierdzaj na telefonie: gdy ten komputer potrzebuje Twojej zgody, telefon poprosi o odcisk palca albo twarz.</string>
     <string name="approval_security_key_add_title">Dodaj klucz bezpieczeństwa do tego komputera</string>
+    <string name="approval_security_key_add_what">Klucz bezpieczeństwa to mały klucz USB, na przykład YubiKey, którym zatwierdzasz na tym komputerze. Jest opcjonalny.</string>
     <string name="approval_security_key_before">Potrzebny jest Twój klucz bezpieczeństwa: %1$s. Podłącz go, dotknij i wpisz jego PIN.</string>
     <string name="approval_security_key_enter_pin">Wpisz PIN swojego klucza bezpieczeństwa. tafs pyta o niego za każdym razem i nigdy go nie zapisuje.</string>
     <string name="approval_security_key_failed">Klucz bezpieczeństwa nie mógł podpisać, więc nic nie zostało zatwierdzone. Prośba zostaje zachowana: zatwierdź ją ponownie, kiedy zechcesz.</string>
@@ -144,6 +149,7 @@
         <item quantity="other">Zostało %1$s próby, zanim klucz się zablokuje.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Klucz bezpieczeństwa został odłączony, więc nic nie zostało zatwierdzone. Prośba zostaje zachowana: zatwierdź ją ponownie, kiedy zechcesz.</string>
+    <string name="approval_security_key_use_phone">Użyj mojego telefonu</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Zły PIN. Została %1$s próba, zanim klucz się zablokuje.</item>
         <item quantity="few">Zły PIN. Zostały %1$s próby, zanim klucz się zablokuje.</item>
@@ -953,6 +959,17 @@
     <string name="coach_waiting_for_vendor">Jeśli otworzyła się strona logowania dostawcy, dokończ tam i wróć.</string>
     <string name="coach_what_conversation_about">O czym jest ta rozmowa</string>
     <string name="coach_will_work_like">" będzie działać tak"</string>
+    <string name="commerce_approve_on_your_phone">Zatwierdź na telefonie</string>
+    <string name="commerce_photo_choose">Wybierz zdjęcie…</string>
+    <string name="commerce_photo_paste">Wklej zdjęcie</string>
+    <string name="commerce_photo_take">Zrób zdjęcie</string>
+    <string name="commerce_price_from">od %1$s</string>
+    <string name="commerce_price_was">wcześniej %1$s</string>
+    <string name="commerce_seller_unstated">Sklep nie podał, kto to sprzedaje</string>
+    <string name="commerce_show_more">Pokaż więcej: %1$s</string>
+    <string name="commerce_still_checking">Wciąż sprawdzam: %1$s…</string>
+    <string name="commerce_unit_item">szt.</string>
+    <string name="commerce_unit_price">%1$s za %2$s %3$s</string>
     <string name="common_and_join">%1$s i %2$s</string>
     <string name="common_back">Wstecz</string>
     <string name="common_cancel">Anuluj</string>

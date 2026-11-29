@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" Haýyş saklanýar."</string>
     <string name="approval_security_key_add">Açar goşuň</string>
     <string name="approval_security_key_add_enter_pin">Howpsuzlyk açaryňyzyň PIN-ini girizip, ony goşuň. tafs ony her gezek soraýar we hiç haçan saklamaýar.</string>
+    <string name="approval_security_key_add_later">Açary soňra goşup bilersiňiz: bu kompýuteri telefonyňyzdan, Hasap › Enjamlar bölüminde täzeden jübütläň.</string>
+    <string name="approval_security_key_add_not_password">Bu açaryň öz PIN-i, tafs paroly däl.</string>
+    <string name="approval_security_key_add_plug_in">Goşmak üçin açaryňyzy dakyň.</string>
+    <string name="approval_security_key_add_skip">Açaryňyz ýokmy? Ýerine telefonyňyzda tassyklaň: bu kompýutere razylygyňyz gerek bolanda, telefonyňyz barmak yzyňyzy ýa-da ýüzüňizi soraýar.</string>
     <string name="approval_security_key_add_title">Howpsuzlyk açaryňyzy bu kompýutere goşuň</string>
+    <string name="approval_security_key_add_what">Howpsuzlyk açary bu kompýuterde tassyklamak üçin ulanylýan, YubiKey ýaly kiçijik USB açardyr. Ol hökmany däl.</string>
     <string name="approval_security_key_before">Muňa howpsuzlyk açaryňyz gerek: %1$s. Ony dakyň, soňra oňa degiň we PIN-ini giriziň.</string>
     <string name="approval_security_key_enter_pin">Howpsuzlyk açaryňyzyň PIN-ini giriziň. tafs ony her gezek soraýar we hiç haçan saklamaýar.</string>
     <string name="approval_security_key_failed">Howpsuzlyk açary gol çekip bilmedi, şonuň üçin hiç zat tassyklanmady. Haýyş saklanýar: taýýar bolanyňyzda täzeden tassyklaň.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Açar gulplanýança %1$s synanyşyk galdy.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Howpsuzlyk açary çykaryldy, şonuň üçin hiç zat tassyklanmady. Haýyş saklanýar: taýýar bolanyňyzda täzeden tassyklaň.</string>
+    <string name="approval_security_key_use_phone">Telefonymy ulan</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Ýalňyş PIN. Açar gulplanýança %1$s synanyşyk galdy.</item>
         <item quantity="other">Ýalňyş PIN. Açar gulplanýança %1$s synanyşyk galdy.</item>
@@ -887,6 +893,17 @@
     <string name="coach_waiting_for_vendor">Eger üpjün edijiniň giriş sahypasy açylan bolsa, ony şol ýerde gutaryp gaýdyp geliň.</string>
     <string name="coach_what_conversation_about">Bu gürrüň näme hakda</string>
     <string name="coach_will_work_like">" şeýle işlär"</string>
+    <string name="commerce_approve_on_your_phone">Telefonyňyzda tassyklaň</string>
+    <string name="commerce_photo_choose">Surat saýlaň…</string>
+    <string name="commerce_photo_paste">Surat goýuň</string>
+    <string name="commerce_photo_take">Surat düşüriň</string>
+    <string name="commerce_price_from">%1$s başlap</string>
+    <string name="commerce_price_was">öň %1$s</string>
+    <string name="commerce_seller_unstated">Dükan muny kimiň satýandygyny görkezmedi</string>
+    <string name="commerce_show_more">Ýene %1$s görkez</string>
+    <string name="commerce_still_checking">Heniz barlanýar: %1$s…</string>
+    <string name="commerce_unit_item">sany</string>
+    <string name="commerce_unit_price">%2$s %3$s üçin %1$s</string>
     <string name="common_and_join">%1$s we %2$s</string>
     <string name="common_back">Yza</string>
     <string name="common_cancel">Goýbolsun</string>

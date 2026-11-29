@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" Het verzoek blijft bewaard."</string>
     <string name="approval_security_key_add">Sleutel toevoegen</string>
     <string name="approval_security_key_add_enter_pin">Voer de pincode van je beveiligingssleutel in om hem toe te voegen. tafs vraagt er elke keer om en bewaart hem nooit.</string>
+    <string name="approval_security_key_add_later">Je kunt later een sleutel toevoegen: koppel deze computer opnieuw vanaf je telefoon, via Account › Apparaten.</string>
+    <string name="approval_security_key_add_not_password">Dit is de eigen pincode van je sleutel, geen tafs-wachtwoord.</string>
+    <string name="approval_security_key_add_plug_in">Steek je sleutel erin om hem toe te voegen.</string>
+    <string name="approval_security_key_add_skip">Geen sleutel? Keur dan goed op je telefoon: als deze computer je akkoord nodig heeft, vraagt je telefoon om je vingerafdruk of gezicht.</string>
     <string name="approval_security_key_add_title">Je beveiligingssleutel aan deze computer toevoegen</string>
+    <string name="approval_security_key_add_what">Een beveiligingssleutel is een kleine usb-sleutel, zoals een YubiKey, waarmee je op deze computer goedkeurt. Hij is optioneel.</string>
     <string name="approval_security_key_before">Hiervoor heb je je beveiligingssleutel nodig: %1$s. Steek hem erin, raak hem aan en voer de pincode in.</string>
     <string name="approval_security_key_enter_pin">Voer de pincode van je beveiligingssleutel in. tafs vraagt er elke keer om en bewaart hem nooit.</string>
     <string name="approval_security_key_failed">De beveiligingssleutel kon niet ondertekenen, dus er is niets goedgekeurd. Het verzoek blijft bewaard: keur het goed wanneer je klaar bent.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Nog %1$s pogingen voordat de sleutel vergrendelt.</item>
     </plurals>
     <string name="approval_security_key_unplugged">De beveiligingssleutel is eruit gehaald, dus er is niets goedgekeurd. Het verzoek blijft bewaard: keur het goed wanneer je klaar bent.</string>
+    <string name="approval_security_key_use_phone">Mijn telefoon gebruiken</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Verkeerde pincode. Nog %1$s poging voordat de sleutel vergrendelt.</item>
         <item quantity="other">Verkeerde pincode. Nog %1$s pogingen voordat de sleutel vergrendelt.</item>
@@ -887,6 +893,17 @@
     <string name="coach_waiting_for_vendor">Als de inlogpagina van de leverancier is geopend, rond het daar af en kom terug.</string>
     <string name="coach_what_conversation_about">Waar dit gesprek over gaat</string>
     <string name="coach_will_work_like">" gaat zo werken"</string>
+    <string name="commerce_approve_on_your_phone">Goedkeuren op je telefoon</string>
+    <string name="commerce_photo_choose">Kies een foto…</string>
+    <string name="commerce_photo_paste">Foto plakken</string>
+    <string name="commerce_photo_take">Foto maken</string>
+    <string name="commerce_price_from">vanaf %1$s</string>
+    <string name="commerce_price_was">was %1$s</string>
+    <string name="commerce_seller_unstated">De winkel heeft niet vermeld wie dit verkoopt</string>
+    <string name="commerce_show_more">Nog %1$s tonen</string>
+    <string name="commerce_still_checking">Controleert %1$s nog…</string>
+    <string name="commerce_unit_item">stuk</string>
+    <string name="commerce_unit_price">%1$s per %2$s %3$s</string>
     <string name="common_and_join">%1$s en %2$s</string>
     <string name="common_back">Terug</string>
     <string name="common_cancel">Annuleren</string>

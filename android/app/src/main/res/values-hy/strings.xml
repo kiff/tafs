@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" Հարցումը պահպանվել է։"</string>
     <string name="approval_security_key_add">Ավելացնել բանալի</string>
     <string name="approval_security_key_add_enter_pin">Մուտքագրեք ձեր անվտանգության բանալու PIN-ը՝ այն ավելացնելու համար։ tafs-ը այն խնդրում է ամեն անգամ և երբեք չի պահում։</string>
+    <string name="approval_security_key_add_later">Բանալին կարող եք ավելացնել ավելի ուշ․ նորից զուգակցեք այս համակարգիչը ձեր հեռախոսից՝ Հաշիվ › Սարքեր բաժնում։</string>
+    <string name="approval_security_key_add_not_password">Սա հենց բանալու PIN-ն է, ոչ թե tafs-ի գաղտնաբառ։</string>
+    <string name="approval_security_key_add_plug_in">Ավելացնելու համար միացրեք ձեր բանալին։</string>
+    <string name="approval_security_key_add_skip">Բանալի չունե՞ք։ Փոխարենը հաստատեք ձեր հեռախոսով․ երբ այս համակարգչին ձեր համաձայնությունն է պետք, հեռախոսը խնդրում է ձեր մատնահետքը կամ դեմքը։</string>
     <string name="approval_security_key_add_title">Ավելացրեք ձեր անվտանգության բանալին այս համակարգչին</string>
+    <string name="approval_security_key_add_what">Անվտանգության բանալին փոքր USB բանալի է, օրինակ՝ YubiKey, որով հաստատում եք այս համակարգչում։ Այն պարտադիր չէ։</string>
     <string name="approval_security_key_before">Սրա համար պետք է ձեր անվտանգության բանալին՝ %1$s։ Միացրեք այն, հպեք և մուտքագրեք դրա PIN-ը։</string>
     <string name="approval_security_key_enter_pin">Մուտքագրեք ձեր անվտանգության բանալու PIN-ը։ tafs-ը այն խնդրում է ամեն անգամ և երբեք չի պահում։</string>
     <string name="approval_security_key_failed">Անվտանգության բանալին չկարողացավ ստորագրել, ուստի ոչինչ չհաստատվեց։ Հարցումը պահպանվել է․ հաստատեք նորից, երբ պատրաստ լինեք։</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Մնացել է %1$s փորձ՝ մինչև բանալու կողպումը։</item>
     </plurals>
     <string name="approval_security_key_unplugged">Անվտանգության բանալին անջատվեց, ուստի ոչինչ չհաստատվեց։ Հարցումը պահպանվել է․ հաստատեք նորից, երբ պատրաստ լինեք։</string>
+    <string name="approval_security_key_use_phone">Օգտագործել իմ հեռախոսը</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Սխալ PIN։ Մնացել է %1$s փորձ՝ մինչև բանալու կողպումը։</item>
         <item quantity="other">Սխալ PIN։ Մնացել է %1$s փորձ՝ մինչև բանալու կողպումը։</item>
@@ -887,6 +893,17 @@
     <string name="coach_waiting_for_vendor">Եթե մատակարարի մուտքի էջը բացվեց, ավարտեք այնտեղ և վերադարձեք։</string>
     <string name="coach_what_conversation_about">Ինչի մասին է այս զրույցը</string>
     <string name="coach_will_work_like">" կաշխատի այսպես"</string>
+    <string name="commerce_approve_on_your_phone">Հաստատել հեռախոսով</string>
+    <string name="commerce_photo_choose">Ընտրել լուսանկար…</string>
+    <string name="commerce_photo_paste">Տեղադրել լուսանկար</string>
+    <string name="commerce_photo_take">Լուսանկարել</string>
+    <string name="commerce_price_from">%1$s-ից</string>
+    <string name="commerce_price_was">նախկինում %1$s</string>
+    <string name="commerce_seller_unstated">Խանութը չի նշել, թե ով է սա վաճառում</string>
+    <string name="commerce_show_more">Ցույց տալ ևս %1$s</string>
+    <string name="commerce_still_checking">Դեռ ստուգվում է՝ %1$s…</string>
+    <string name="commerce_unit_item">հատ</string>
+    <string name="commerce_unit_price">%1$s %2$s %3$s-ի համար</string>
     <string name="common_and_join">%1$s և %2$s</string>
     <string name="common_back">Հետ</string>
     <string name="common_cancel">Հրաժարվել</string>

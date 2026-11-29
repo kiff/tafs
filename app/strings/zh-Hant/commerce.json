@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "在手機上核准",
+  "commerce.photo_choose": "選擇照片…",
+  "commerce.photo_paste": "貼上照片",
+  "commerce.photo_take": "拍照",
+  "commerce.price_from": "{price} 起",
+  "commerce.price_was": "原價 {price}",
+  "commerce.seller_unstated": "商店未說明賣家是誰",
+  "commerce.show_more": "再顯示 {count} 項",
+  "commerce.still_checking": "仍在檢查 {shops}…",
+  "commerce.unit.item": "件",
+  "commerce.unit_price": "每 {quantity} {unit} {price}"
+}

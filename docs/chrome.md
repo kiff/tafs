@@ -322,6 +322,29 @@ step = {id: "op_…", nonce, exp: <unix ms, at most 30 s ahead>, chrome_id, run,
 **The extension runs nothing that isn't planque's, for this Chrome, unexpired and new** (`protocol.checkStep`). A nonce
 is remembered for 10 minutes, in `chrome.storage.session`, so a step replayed after MV3 stops the service worker is still
 refused.
+
+## Steps
+
+**planque sends** `{type: "step", step, sig}`, where `sig` is its step key's signature over `step`:
+
+```
+step = {id: "op_…", nonce, exp: <unix ms, at most 30 s ahead>, chrome_id, run, taf, grant,
+        sites: ["shop.example", …], sites_signed: {sites, sig},        // sig: the phone's, tafs-chrome/sites/v1
+        sensitive_allowed?: [{site, sig}],                            // sig: the phone's, tafs-chrome/sensitive/v1
+        op: "open" | "read" | "act" | "hand" | "close",
+        url?,                          // open: a start URL or a link from the current read, already checked by planque
+        offset?,                       // read: a later window of the page's text (a whole number, 0 or more; default 0)
+        read_id?,                      // act, hand: the read it was planned from
+        hand?: {words, ref?},          // hand: what the person is asked to do in the page (a step handed to the person, below)
+        act?: {kind: "click" | "fill" | "select" | "check" | "press" | "scroll" | "back", ref?, value?, keys?, sealed?},
+        release?}                      // only with act.sealed: the phone's release
+```
+
+**A clock that is a little off.** The extension checks `exp` against its computer's clock, which drifts (one that doesn't sync can be a minute or more out), and a step checked against the wrong now would be refused whole. So the check has slack: `SKEW_MS` (60 s) either way, and when planque's welcome carries its own time (`now`, unix ms, within 2 minutes of this clock), the clock is read by that offset and the slack is `SKEW_KNOWN_MS` (5 s) (`protocol.js`, `clockOffset`). The welcome's proof covers the connection's nonces, not the time, so the offset only ever shifts the reading a little. A step is still signed, bound to this Chrome, and takes once: the slack widens how long its expiry reads as valid, never what it may do.
+
+**The extension runs nothing that isn't planque's, for this Chrome, unexpired and new** (`protocol.checkStep`). A nonce
+is remembered for 10 minutes, in `chrome.storage.session`, so a step replayed after MV3 stops the service worker is still
+refused.
 - **A run's sites are the phone's, never planque's word alone.** When the owner approves a grant, the phone signs its
   sites (`tafs-chrome/sites/v1` over `{chrome_id, grant, sites}`). A run's first step carries that as `sites_signed`, and
   its `sites` must lie within the signed list (`protocol.checkSites`, with the paired `phone_key`). Later steps can never
@@ -347,7 +370,8 @@ page = {read_id, url (no query or fragment), title, text (a window of ≤ 20 000
         offset?, more?, next_offset?,        // see "A page's text comes in windows"
         fields: [{ref, label, kind, value?, options?, masked?, disabled?}],
         controls: [{ref, label, submits, places_order?}], links: [{ref, label, url}],
-        payment_frame?, dialog?: {kind, text}, checkout?: {lines: [{item, quantity, price}], total, currency}}
+        payment_frame?, dialog?: {kind, text}, checkout?: {lines: [{item, quantity, price}], total, currency},
+        search?: {action, query_param}, offer?: {price?, currency?, availability?}, offset_past_end?}
 error = {code, detail?}      // detail never carries page text
 ```
 
@@ -359,6 +383,26 @@ error = {code, detail?}      // detail never carries page text
   - `payment_frame` is a payment provider's frame on the page.
   - With these facts, planque refuses a payment step before it reaches the extension, whose own check stays as the second
     guard.
+- **`search` is the shop's own search, as the page offers it:** a GET form on the page's own https site (the same
+  registrable domain: never a shared suffix such as `myshopify.com` or `co.uk`, whose subdomains are other people's) with
+  exactly one visible, named text or search box. With several such forms, only one that says it's a search (`role="search"`,
+  a search box, or a query's usual name such as `q`) counts; otherwise nothing is guessed. `action` is its address without
+  query or fragment, `query_param` the box's name. The taf builds a search address from it and opens it like any page, on
+  the grant's sites. The form is read, never filled or sent. A POST form, another site's, or one holding a password, card
+  or code field is left out. planque's own browser reports the same (`vectors/browser-search.json`).
+- **`text` includes what open shadow roots show** (web components, where a shop may draw its price), in document order,
+  slotted content through its slot. Closed roots stay unread. The field rules hold inside them too: after a hand-over, what
+  the person typed into an editable or a `role="textbox"` stays out of the read in every open root, nested ones included. Prices drawn by a stylesheet (`::before`), on a canvas or as
+  an image aren't text, and the taf says so rather than guess.
+- **`offer` is a product page's offer as its own structured data states it:** the page's schema.org `Product` with its
+  `offers`, or a top-level `Offer`, in JSON-LD (inside an `@graph` too). `price` is a plain decimal string as stated, given
+  only with `currency` (ISO 4217); `availability` is the last part of a schema.org `ItemAvailability` (`InStock`,
+  `OutOfStock`, `PreOrder`…). Nothing is guessed: offers at different prices (a product with options) give no price, a
+  range (`AggregateOffer`) or a `priceSpecification` isn't read, and with nothing stated `offer` is left out. It's shown as
+  "as the shop states"; the total a purchase binds is only a checkout's signed total. Cases: `vectors/browser-offer.json`,
+  which planque's own browser reads too.
+- **`offset_past_end`:** a read of the rest whose offset is at or past the end of the page's text as it is now (the page got
+  shorter since the read the offset came from). Its window is empty, and the taf reads again from the start.
 - **`checkout` is a checkout page as it shows itself,** read the way planque's own browser reads one, so the two agree on
   what the owner approves and what planque pays:
   - The total is one amount next to a "total" word (in the languages planque's own browser reads: English, German, French, Spanish, Italian, Dutch and Portuguese) in
@@ -386,6 +430,9 @@ error = {code, detail?}      // detail never carries page text
   A taf reads on, window by window, until it has what it was asked, and never tells the person how it reads, how much
   it read or a page's size (the tafs' shared instructions, `runtime/src/jobs.ts`; `a-browser-taf@7` for the tafs Coach
   sets up). At most it offers to read on about something the page covers.
+  It opens one page at a time, never several in one turn, and a `browser_busy` answer (nothing sent) is never a failure:
+  it waits the seconds given, then makes the same call once more (the shared instructions; kiff/agents also sends a
+  turn's calls to one connection in sequence and waits out a busy answer itself).
 - **A ref names one element for the life of the document** (`f`, `c`, `l` and a number; `page.js` `bind`). A read never
   renumbers what an earlier read named: an element keeps its ref while it's on the page and still what it was (its print:
   tag, type, name, label, words, target and row). One that goes leaves its number unused, one that changes gets a new number,
@@ -537,7 +584,10 @@ was done.
 - **The person closing a run's last tab is their Stop:** the run ends then, recorded as `stop` by `person` (a hand-over open is
   answered not now), and planque's next step on it is told `stopped`. Closing one of its tabs while another is left changes nothing.
 - **One step at a time in a run.** A step waits for the one before it in the same run, so two acts never overlap and a
-  read never lands in the middle of an act. Pause and Stop don't wait.
+  read never lands in the middle of an act. Pause and Stop don't wait. **A step whose turn comes after planque stopped
+  waiting for it** (planque waits 20 s of the 30 s a step's signature lives) **is never run**: it's answered `step_expired`.
+  So pages a taf sent at once, and that timed out while they waited in line, don't keep opening in the person's Chrome one
+  by one after the taf has moved on. A taf's browser calls should go one at a time anyway (one in flight per grant).
 - **A page Chrome restores from its back-forward cache commits with no request,** so the network fence never sees it. A
   committed main-frame page off the run's sites that the run's own work brought is sent to a blank page and recorded, as a
   navigation is. One the person brought (their Back, in a tab of the run's own or one of theirs it joined) moves nothing: the tab

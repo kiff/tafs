@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "휴대폰에서 승인",
+  "commerce.photo_choose": "사진 선택…",
+  "commerce.photo_paste": "사진 붙여넣기",
+  "commerce.photo_take": "사진 찍기",
+  "commerce.price_from": "{price}부터",
+  "commerce.price_was": "이전 {price}",
+  "commerce.seller_unstated": "판매자를 밝히지 않은 상점입니다",
+  "commerce.show_more": "{count}개 더 보기",
+  "commerce.still_checking": "{shops} 확인 중…",
+  "commerce.unit.item": "개",
+  "commerce.unit_price": "{quantity}{unit}당 {price}"
+}

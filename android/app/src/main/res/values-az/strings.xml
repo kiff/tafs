@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" Sorğu saxlanılıb."</string>
     <string name="approval_security_key_add">Açar əlavə et</string>
     <string name="approval_security_key_add_enter_pin">Əlavə etmək üçün təhlükəsizlik açarınızın PIN-ini daxil edin. tafs bunu hər dəfə istəyir və heç vaxt saxlamır.</string>
+    <string name="approval_security_key_add_later">Açarı sonra əlavə edə bilərsiniz: bu kompüteri telefonunuzdan, Hesab › Cihazlar bölməsində yenidən cütləşdirin.</string>
+    <string name="approval_security_key_add_not_password">Bu, açarın öz PIN-idir, tafs parolu deyil.</string>
+    <string name="approval_security_key_add_plug_in">Əlavə etmək üçün açarınızı taxın.</string>
+    <string name="approval_security_key_add_skip">Açarınız yoxdur? Əvəzində telefonunuzda təsdiq edin: bu kompüterə razılığınız lazım olanda telefonunuz barmaq izinizi və ya üzünüzü istəyir.</string>
     <string name="approval_security_key_add_title">Təhlükəsizlik açarınızı bu kompüterə əlavə edin</string>
+    <string name="approval_security_key_add_what">Təhlükəsizlik açarı bu kompüterdə təsdiq etdiyiniz, YubiKey kimi kiçik USB açardır. İstəyə bağlıdır.</string>
     <string name="approval_security_key_before">Bunun üçün təhlükəsizlik açarınız lazımdır: %1$s. Onu qoşun, toxunun və PIN-ini daxil edin.</string>
     <string name="approval_security_key_enter_pin">Təhlükəsizlik açarınızın PIN-ini daxil edin. tafs bunu hər dəfə istəyir və heç vaxt saxlamır.</string>
     <string name="approval_security_key_failed">Təhlükəsizlik açarı imzalaya bilmədi, ona görə heç nə təsdiqlənmədi. Sorğu saxlanılıb: hazır olanda yenidən təsdiq edin.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Açar kilidlənməzdən əvvəl %1$s cəhd qalıb.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Təhlükəsizlik açarı çıxarıldı, ona görə heç nə təsdiqlənmədi. Sorğu saxlanılıb: hazır olanda yenidən təsdiq edin.</string>
+    <string name="approval_security_key_use_phone">Telefonumdan istifadə et</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Yanlış PIN. Açar kilidlənməzdən əvvəl %1$s cəhd qalıb.</item>
         <item quantity="other">Yanlış PIN. Açar kilidlənməzdən əvvəl %1$s cəhd qalıb.</item>
@@ -887,6 +893,17 @@
     <string name="coach_waiting_for_vendor">Təchizatçının giriş səhifəsi açılıbsa, onu orada tamamlayın və qayıdın.</string>
     <string name="coach_what_conversation_about">Bu söhbət nə haqqındadır</string>
     <string name="coach_will_work_like">" belə işləyəcək"</string>
+    <string name="commerce_approve_on_your_phone">Telefonunuzda təsdiq edin</string>
+    <string name="commerce_photo_choose">Foto seçin…</string>
+    <string name="commerce_photo_paste">Foto yapışdırın</string>
+    <string name="commerce_photo_take">Foto çəkin</string>
+    <string name="commerce_price_from">%1$s-dan</string>
+    <string name="commerce_price_was">əvvəl %1$s</string>
+    <string name="commerce_seller_unstated">Mağaza bunu kimin satdığını göstərməyib</string>
+    <string name="commerce_show_more">Daha %1$s göstər</string>
+    <string name="commerce_still_checking">Hələ yoxlanılır: %1$s…</string>
+    <string name="commerce_unit_item">ədəd</string>
+    <string name="commerce_unit_price">%2$s %3$s üçün %1$s</string>
     <string name="common_and_join">%1$s və %2$s</string>
     <string name="common_back">Geri</string>
     <string name="common_cancel">Vaz keçin</string>

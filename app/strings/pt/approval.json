@@ -52,7 +52,12 @@
   "approval.request_kept": " O pedido fica guardado.",
   "approval.security_key.add": "Adicionar chave",
   "approval.security_key.add_enter_pin": "Introduza o PIN da sua chave de segurança para a adicionar. O tafs pede-o sempre e nunca o guarda.",
+  "approval.security_key.add_later": "Pode adicionar uma chave mais tarde: associe de novo este computador a partir do telemóvel, em Conta › Dispositivos.",
+  "approval.security_key.add_not_password": "Este é o PIN da própria chave, não uma palavra-passe do tafs.",
+  "approval.security_key.add_plug_in": "Ligue a sua chave para a adicionar.",
+  "approval.security_key.add_skip": "Sem chave? Aprove antes no telemóvel: quando este computador precisar do seu ok, o telemóvel pede a sua impressão digital ou o seu rosto.",
   "approval.security_key.add_title": "Adicionar a sua chave de segurança a este computador",
+  "approval.security_key.add_what": "Uma chave de segurança é uma pequena chave USB, como uma YubiKey, que aprova neste computador. É opcional.",
   "approval.security_key.before": "Isto precisa da sua chave de segurança: {act}. Ligue-a, toque nela e introduza o respetivo PIN.",
   "approval.security_key.enter_pin": "Introduza o PIN da sua chave de segurança. O tafs pede-o sempre e nunca o guarda.",
   "approval.security_key.failed": "A chave de segurança não conseguiu assinar, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto.",
@@ -80,6 +85,7 @@
     "other": "Restam {count} tentativas antes de a chave bloquear."
   },
   "approval.security_key.unplugged": "A chave de segurança foi desligada, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto.",
+  "approval.security_key.use_phone": "Usar o meu telemóvel",
   "approval.security_key.wrong_pin": {
     "one": "PIN errado. Resta {count} tentativa antes de a chave bloquear.",
     "other": "PIN errado. Restam {count} tentativas antes de a chave bloquear."

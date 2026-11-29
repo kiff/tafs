@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" La solicitud se conserva."</string>
     <string name="approval_security_key_add">Añadir llave</string>
     <string name="approval_security_key_add_enter_pin">Introduce el PIN de tu llave de seguridad para añadirla. tafs lo pide cada vez y nunca lo guarda.</string>
+    <string name="approval_security_key_add_later">Puedes añadir una llave más tarde: vuelve a vincular este ordenador desde tu teléfono, en Cuenta › Dispositivos.</string>
+    <string name="approval_security_key_add_not_password">Es el PIN propio de tu llave, no una contraseña de tafs.</string>
+    <string name="approval_security_key_add_plug_in">Conecta tu llave para añadirla.</string>
+    <string name="approval_security_key_add_skip">¿No tienes llave? Aprueba en tu teléfono: cuando este ordenador necesite tu visto bueno, tu teléfono te pedirá tu huella o tu cara.</string>
     <string name="approval_security_key_add_title">Añadir tu llave de seguridad a este ordenador</string>
+    <string name="approval_security_key_add_what">Una llave de seguridad es una pequeña llave USB, como una YubiKey, que aprueba en este ordenador. Es opcional.</string>
     <string name="approval_security_key_before">Esto necesita tu llave de seguridad: %1$s. Conéctala, tócala e introduce su PIN.</string>
     <string name="approval_security_key_enter_pin">Introduce el PIN de tu llave de seguridad. tafs lo pide cada vez y nunca lo guarda.</string>
     <string name="approval_security_key_failed">La llave de seguridad no pudo firmar, así que no se aprobó nada. La solicitud se conserva: vuelve a aprobar cuando quieras.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Quedan %1$s intentos antes de que la llave se bloquee.</item>
     </plurals>
     <string name="approval_security_key_unplugged">La llave de seguridad se desconectó, así que no se aprobó nada. La solicitud se conserva: vuelve a aprobar cuando quieras.</string>
+    <string name="approval_security_key_use_phone">Usar mi teléfono</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">PIN incorrecto. Queda %1$s intento antes de que la llave se bloquee.</item>
         <item quantity="other">PIN incorrecto. Quedan %1$s intentos antes de que la llave se bloquee.</item>
@@ -887,6 +893,17 @@
     <string name="coach_waiting_for_vendor">Si se abrió la página de inicio de sesión del proveedor, termina allí y vuelve.</string>
     <string name="coach_what_conversation_about">De qué trata esta conversación</string>
     <string name="coach_will_work_like">" funcionará así"</string>
+    <string name="commerce_approve_on_your_phone">Aprobar en tu teléfono</string>
+    <string name="commerce_photo_choose">Elegir una foto…</string>
+    <string name="commerce_photo_paste">Pegar una foto</string>
+    <string name="commerce_photo_take">Hacer una foto</string>
+    <string name="commerce_price_from">desde %1$s</string>
+    <string name="commerce_price_was">antes %1$s</string>
+    <string name="commerce_seller_unstated">La tienda no ha indicado quién lo vende</string>
+    <string name="commerce_show_more">Mostrar %1$s más</string>
+    <string name="commerce_still_checking">Aún comprobando %1$s…</string>
+    <string name="commerce_unit_item">unidad</string>
+    <string name="commerce_unit_price">%1$s por %2$s %3$s</string>
     <string name="common_and_join">%1$s y %2$s</string>
     <string name="common_back">Atrás</string>
     <string name="common_cancel">Cancelar</string>

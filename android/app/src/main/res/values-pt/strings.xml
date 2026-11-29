@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" O pedido fica guardado."</string>
     <string name="approval_security_key_add">Adicionar chave</string>
     <string name="approval_security_key_add_enter_pin">Introduza o PIN da sua chave de segurança para a adicionar. O tafs pede-o sempre e nunca o guarda.</string>
+    <string name="approval_security_key_add_later">Pode adicionar uma chave mais tarde: associe de novo este computador a partir do telemóvel, em Conta › Dispositivos.</string>
+    <string name="approval_security_key_add_not_password">Este é o PIN da própria chave, não uma palavra-passe do tafs.</string>
+    <string name="approval_security_key_add_plug_in">Ligue a sua chave para a adicionar.</string>
+    <string name="approval_security_key_add_skip">Sem chave? Aprove antes no telemóvel: quando este computador precisar do seu ok, o telemóvel pede a sua impressão digital ou o seu rosto.</string>
     <string name="approval_security_key_add_title">Adicionar a sua chave de segurança a este computador</string>
+    <string name="approval_security_key_add_what">Uma chave de segurança é uma pequena chave USB, como uma YubiKey, que aprova neste computador. É opcional.</string>
     <string name="approval_security_key_before">Isto precisa da sua chave de segurança: %1$s. Ligue-a, toque nela e introduza o respetivo PIN.</string>
     <string name="approval_security_key_enter_pin">Introduza o PIN da sua chave de segurança. O tafs pede-o sempre e nunca o guarda.</string>
     <string name="approval_security_key_failed">A chave de segurança não conseguiu assinar, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Restam %1$s tentativas antes de a chave bloquear.</item>
     </plurals>
     <string name="approval_security_key_unplugged">A chave de segurança foi desligada, por isso nada foi aprovado. O pedido fica guardado: aprove novamente quando estiver pronto.</string>
+    <string name="approval_security_key_use_phone">Usar o meu telemóvel</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">PIN errado. Resta %1$s tentativa antes de a chave bloquear.</item>
         <item quantity="other">PIN errado. Restam %1$s tentativas antes de a chave bloquear.</item>
@@ -887,6 +893,17 @@
     <string name="coach_waiting_for_vendor">Se a página de início de sessão do fornecedor abriu, conclua-o lá e volte.</string>
     <string name="coach_what_conversation_about">Sobre o que é esta conversa</string>
     <string name="coach_will_work_like">" vai funcionar assim"</string>
+    <string name="commerce_approve_on_your_phone">Aprovar no telemóvel</string>
+    <string name="commerce_photo_choose">Escolher uma foto…</string>
+    <string name="commerce_photo_paste">Colar uma foto</string>
+    <string name="commerce_photo_take">Tirar uma foto</string>
+    <string name="commerce_price_from">desde %1$s</string>
+    <string name="commerce_price_was">antes %1$s</string>
+    <string name="commerce_seller_unstated">A loja não indicou quem vende isto</string>
+    <string name="commerce_show_more">Mostrar mais %1$s</string>
+    <string name="commerce_still_checking">Ainda a verificar %1$s…</string>
+    <string name="commerce_unit_item">unidade</string>
+    <string name="commerce_unit_price">%1$s por %2$s %3$s</string>
     <string name="common_and_join">%1$s e %2$s</string>
     <string name="common_back">Voltar</string>
     <string name="common_cancel">Cancelar</string>

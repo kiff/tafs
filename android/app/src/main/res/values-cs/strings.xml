@@ -113,7 +113,12 @@
     <string name="approval_request_kept">" Žádost zůstává."</string>
     <string name="approval_security_key_add">Přidat klíč</string>
     <string name="approval_security_key_add_enter_pin">Pro přidání zadejte PIN bezpečnostního klíče. tafs se na něj zeptá pokaždé a nikdy ho neukládá.</string>
+    <string name="approval_security_key_add_later">Klíč můžete přidat později: znovu spárujte tento počítač z telefonu, v Účet › Zařízení.</string>
+    <string name="approval_security_key_add_not_password">Je to vlastní PIN klíče, ne heslo k tafs.</string>
+    <string name="approval_security_key_add_plug_in">Klíč přidáte, když ho připojíte.</string>
+    <string name="approval_security_key_add_skip">Nemáte klíč? Schvalujte v telefonu: když tento počítač potřebuje váš souhlas, telefon si řekne o otisk prstu nebo obličej.</string>
     <string name="approval_security_key_add_title">Přidejte svůj bezpečnostní klíč k tomuto počítači</string>
+    <string name="approval_security_key_add_what">Bezpečnostní klíč je malý USB klíč, třeba YubiKey, kterým na tomto počítači schvalujete. Je volitelný.</string>
     <string name="approval_security_key_before">K tomu je potřeba váš bezpečnostní klíč: %1$s. Připojte ho, dotkněte se ho a zadejte jeho PIN.</string>
     <string name="approval_security_key_enter_pin">Zadejte PIN bezpečnostního klíče. tafs se na něj zeptá pokaždé a nikdy ho neukládá.</string>
     <string name="approval_security_key_failed">Bezpečnostní klíč nemohl podepsat, takže se nic neschválilo. Žádost zůstává: schvalte znovu, až budete připraveni.</string>
@@ -142,6 +147,7 @@
         <item quantity="other">Do zamčení klíče zbývá %1$s pokusů.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Bezpečnostní klíč byl odpojen, takže se nic neschválilo. Žádost zůstává: schvalte znovu, až budete připraveni.</string>
+    <string name="approval_security_key_use_phone">Použít můj telefon</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Špatný PIN. Do zamčení klíče zbývá %1$s pokus.</item>
         <item quantity="few">Špatný PIN. Do zamčení klíče zbývají %1$s pokusy.</item>
@@ -920,6 +926,17 @@
     <string name="coach_waiting_for_vendor">Pokud se otevřela přihlašovací stránka dodavatele, dokončete to tam a vraťte se.</string>
     <string name="coach_what_conversation_about">O čem tento rozhovor je</string>
     <string name="coach_will_work_like">" bude pracovat takto"</string>
+    <string name="commerce_approve_on_your_phone">Schválit v telefonu</string>
+    <string name="commerce_photo_choose">Vybrat fotku…</string>
+    <string name="commerce_photo_paste">Vložit fotku</string>
+    <string name="commerce_photo_take">Vyfotit</string>
+    <string name="commerce_price_from">od %1$s</string>
+    <string name="commerce_price_was">dříve %1$s</string>
+    <string name="commerce_seller_unstated">Obchod neuvedl, kdo to prodává</string>
+    <string name="commerce_show_more">Zobrazit další: %1$s</string>
+    <string name="commerce_still_checking">Ještě kontroluji: %1$s…</string>
+    <string name="commerce_unit_item">ks</string>
+    <string name="commerce_unit_price">%1$s za %2$s %3$s</string>
     <string name="common_and_join">%1$s a %2$s</string>
     <string name="common_back">Zpět</string>
     <string name="common_cancel">Zrušit</string>

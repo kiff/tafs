@@ -52,7 +52,12 @@
   "approval.request_kept": " Permintaan tetap disimpan.",
   "approval.security_key.add": "Tambahkan kunci",
   "approval.security_key.add_enter_pin": "Masukkan PIN kunci keamanan Anda untuk menambahkannya. tafs memintanya setiap kali dan tidak pernah menyimpannya.",
+  "approval.security_key.add_later": "Anda dapat menambahkan kunci nanti: pasangkan lagi komputer ini dari ponsel Anda, di Akun › Perangkat.",
+  "approval.security_key.add_not_password": "Ini PIN milik kunci itu sendiri, bukan kata sandi tafs.",
+  "approval.security_key.add_plug_in": "Colokkan kunci Anda untuk menambahkannya.",
+  "approval.security_key.add_skip": "Tidak punya kunci? Setujui di ponsel Anda saja: saat komputer ini memerlukan persetujuan Anda, ponsel Anda meminta sidik jari atau wajah Anda.",
   "approval.security_key.add_title": "Tambahkan kunci keamanan Anda ke komputer ini",
+  "approval.security_key.add_what": "Kunci keamanan adalah kunci USB kecil, seperti YubiKey, untuk menyetujui di komputer ini. Kunci ini opsional.",
   "approval.security_key.before": "Ini memerlukan kunci keamanan Anda: {act}. Colokkan, sentuh, lalu masukkan PIN-nya.",
   "approval.security_key.enter_pin": "Masukkan PIN kunci keamanan Anda. tafs memintanya setiap kali dan tidak pernah menyimpannya.",
   "approval.security_key.failed": "Kunci keamanan tidak dapat menandatangani, jadi tidak ada yang disetujui. Permintaan tetap disimpan: setujui lagi saat Anda siap.",
@@ -79,6 +84,7 @@
     "other": "Sisa {count} percobaan sebelum kunci terkunci."
   },
   "approval.security_key.unplugged": "Kunci keamanan dicabut, jadi tidak ada yang disetujui. Permintaan tetap disimpan: setujui lagi saat Anda siap.",
+  "approval.security_key.use_phone": "Gunakan ponsel saya",
   "approval.security_key.wrong_pin": {
     "other": "PIN salah. Sisa {count} percobaan sebelum kunci terkunci."
   },

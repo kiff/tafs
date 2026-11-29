@@ -113,7 +113,12 @@
     <string name="approval_request_kept">" Užklausa išsaugota."</string>
     <string name="approval_security_key_add">Pridėti raktą</string>
     <string name="approval_security_key_add_enter_pin">Įveskite saugos rakto PIN, kad jį pridėtumėte. tafs jo prašo kaskart ir niekada jo nesaugo.</string>
+    <string name="approval_security_key_add_later">Raktą galite pridėti vėliau: dar kartą susiekite šį kompiuterį iš telefono, skiltyje Paskyra › Įrenginiai.</string>
+    <string name="approval_security_key_add_not_password">Tai paties rakto PIN kodas, o ne tafs slaptažodis.</string>
+    <string name="approval_security_key_add_plug_in">Kad pridėtumėte raktą, prijunkite jį.</string>
+    <string name="approval_security_key_add_skip">Neturite rakto? Tvirtinkite telefone: kai šiam kompiuteriui reikės jūsų sutikimo, telefonas paprašys piršto atspaudo arba veido.</string>
     <string name="approval_security_key_add_title">Pridėkite saugos raktą prie šio kompiuterio</string>
+    <string name="approval_security_key_add_what">Saugos raktas yra mažas USB raktas, pavyzdžiui, „YubiKey“, kuriuo tvirtinate šiame kompiuteryje. Jis neprivalomas.</string>
     <string name="approval_security_key_before">Tam reikia jūsų saugos rakto: %1$s. Prijunkite jį, palieskite ir įveskite jo PIN.</string>
     <string name="approval_security_key_enter_pin">Įveskite saugos rakto PIN. tafs jo prašo kaskart ir niekada jo nesaugo.</string>
     <string name="approval_security_key_failed">Saugos raktas negalėjo pasirašyti, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai būsite pasirengę.</string>
@@ -142,6 +147,7 @@
         <item quantity="other">Liko %1$s bandymų, kol raktas bus užrakintas.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Saugos raktas atjungtas, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai būsite pasirengę.</string>
+    <string name="approval_security_key_use_phone">Naudoti mano telefoną</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Neteisingas PIN. Liko %1$s bandymas, kol raktas bus užrakintas.</item>
         <item quantity="few">Neteisingas PIN. Liko %1$s bandymai, kol raktas bus užrakintas.</item>
@@ -920,6 +926,17 @@
     <string name="coach_waiting_for_vendor">Jei atsidarė teikėjo prisijungimo puslapis, užbaikite ten ir grįžkite.</string>
     <string name="coach_what_conversation_about">Apie ką šis pokalbis</string>
     <string name="coach_will_work_like">" dirbs taip"</string>
+    <string name="commerce_approve_on_your_phone">Patvirtinti telefone</string>
+    <string name="commerce_photo_choose">Pasirinkti nuotrauką…</string>
+    <string name="commerce_photo_paste">Įklijuoti nuotrauką</string>
+    <string name="commerce_photo_take">Fotografuoti</string>
+    <string name="commerce_price_from">nuo %1$s</string>
+    <string name="commerce_price_was">anksčiau %1$s</string>
+    <string name="commerce_seller_unstated">Parduotuvė nenurodė, kas tai parduoda</string>
+    <string name="commerce_show_more">Rodyti dar: %1$s</string>
+    <string name="commerce_still_checking">Dar tikrinama: %1$s…</string>
+    <string name="commerce_unit_item">vnt.</string>
+    <string name="commerce_unit_price">%1$s už %2$s %3$s</string>
     <string name="common_and_join">%1$s ir %2$s</string>
     <string name="common_back">Atgal</string>
     <string name="common_cancel">Atšaukti</string>

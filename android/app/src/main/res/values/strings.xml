@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" The request is kept."</string>
     <string name="approval_security_key_add">Add key</string>
     <string name="approval_security_key_add_enter_pin">Enter your security key\'s PIN to add it. tafs asks for it each time and never stores it.</string>
+    <string name="approval_security_key_add_later">You can add a key later: pair this computer again from your phone, in Account › Devices.</string>
+    <string name="approval_security_key_add_not_password">This is your key\'s own PIN, not a tafs password.</string>
+    <string name="approval_security_key_add_plug_in">Plug in your key to add it.</string>
+    <string name="approval_security_key_add_skip">No key? Approve on your phone instead: when this computer needs your OK, your phone asks for your fingerprint or face.</string>
     <string name="approval_security_key_add_title">Add your security key to this computer</string>
+    <string name="approval_security_key_add_what">A security key is a small USB key, such as a YubiKey, that approves things on this computer. It\'s optional.</string>
     <string name="approval_security_key_before">This needs your security key: %1$s. Plug it in, then touch it and enter its PIN.</string>
     <string name="approval_security_key_enter_pin">Enter your security key\'s PIN. tafs asks for it each time and never stores it.</string>
     <string name="approval_security_key_failed">The security key couldn\'t sign, so nothing was approved. The request is kept: approve again when you\'re ready.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">%1$s tries left before the key locks.</item>
     </plurals>
     <string name="approval_security_key_unplugged">The security key was unplugged, so nothing was approved. The request is kept: approve again when you\'re ready.</string>
+    <string name="approval_security_key_use_phone">Use my phone</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Wrong PIN. %1$s try left before the key locks.</item>
         <item quantity="other">Wrong PIN. %1$s tries left before the key locks.</item>
@@ -887,6 +893,17 @@
     <string name="coach_waiting_for_vendor">If the vendor\'s sign-in page opened, finish it there and come back.</string>
     <string name="coach_what_conversation_about">What this conversation is about</string>
     <string name="coach_will_work_like">" will work like this"</string>
+    <string name="commerce_approve_on_your_phone">Approve on your phone</string>
+    <string name="commerce_photo_choose">Choose a photo…</string>
+    <string name="commerce_photo_paste">Paste a photo</string>
+    <string name="commerce_photo_take">Take a photo</string>
+    <string name="commerce_price_from">from %1$s</string>
+    <string name="commerce_price_was">was %1$s</string>
+    <string name="commerce_seller_unstated">The shop didn\'t state who sells this</string>
+    <string name="commerce_show_more">Show %1$s more</string>
+    <string name="commerce_still_checking">Still checking %1$s…</string>
+    <string name="commerce_unit_item">item</string>
+    <string name="commerce_unit_price">%1$s per %2$s %3$s</string>
     <string name="common_and_join">%1$s and %2$s</string>
     <string name="common_back">Back</string>
     <string name="common_cancel">Cancel</string>

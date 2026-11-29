@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "Patvirtinti telefone",
+  "commerce.photo_choose": "Pasirinkti nuotrauką…",
+  "commerce.photo_paste": "Įklijuoti nuotrauką",
+  "commerce.photo_take": "Fotografuoti",
+  "commerce.price_from": "nuo {price}",
+  "commerce.price_was": "anksčiau {price}",
+  "commerce.seller_unstated": "Parduotuvė nenurodė, kas tai parduoda",
+  "commerce.show_more": "Rodyti dar: {count}",
+  "commerce.still_checking": "Dar tikrinama: {shops}…",
+  "commerce.unit.item": "vnt.",
+  "commerce.unit_price": "{price} už {quantity} {unit}"
+}

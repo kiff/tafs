@@ -52,7 +52,12 @@
   "approval.request_kept": " ຄຳຂໍຖືກເກັບໄວ້.",
   "approval.security_key.add": "ເພີ່ມກຸນແຈ",
   "approval.security_key.add_enter_pin": "ໃສ່ PIN ຂອງກຸນແຈຄວາມປອດໄພຂອງທ່ານເພື່ອເພີ່ມມັນ. tafs ຖາມທຸກຄັ້ງ ແລະ ບໍ່ເກັບມັນ.",
+  "approval.security_key.add_later": "ທ່ານສາມາດເພີ່ມກະແຈພາຍຫຼັງໄດ້: ຈັບຄູ່ຄອມພິວເຕີນີ້ອີກຄັ້ງຈາກໂທລະສັບຂອງທ່ານ ໃນ ບັນຊີ › ອຸປະກອນ.",
+  "approval.security_key.add_not_password": "ນີ້ແມ່ນ PIN ຂອງກະແຈເອງ ບໍ່ແມ່ນລະຫັດຜ່ານ tafs.",
+  "approval.security_key.add_plug_in": "ສຽບກະແຈຂອງທ່ານເພື່ອເພີ່ມມັນ.",
+  "approval.security_key.add_skip": "ບໍ່ມີກະແຈບໍ? ອະນຸມັດໃນໂທລະສັບແທນ: ເມື່ອຄອມພິວເຕີນີ້ຕ້ອງການການອະນຸຍາດຈາກທ່ານ ໂທລະສັບຂອງທ່ານຈະຂໍລາຍນິ້ວມື ຫຼື ໃບໜ້າຂອງທ່ານ.",
   "approval.security_key.add_title": "ເພີ່ມກຸນແຈຄວາມປອດໄພຂອງທ່ານໃນຄອມພິວເຕີນີ້",
+  "approval.security_key.add_what": "ກະແຈຄວາມປອດໄພແມ່ນກະແຈ USB ນ້ອຍໆ ເຊັ່ນ YubiKey ທີ່ໃຊ້ອະນຸມັດໃນຄອມພິວເຕີນີ້. ມັນບໍ່ບັງຄັບ.",
   "approval.security_key.before": "ສິ່ງນີ້ຕ້ອງການກຸນແຈຄວາມປອດໄພຂອງທ່ານ: {act}. ສຽບມັນ, ແຕະມັນ ແລ້ວໃສ່ PIN ຂອງມັນ.",
   "approval.security_key.enter_pin": "ໃສ່ PIN ຂອງກຸນແຈຄວາມປອດໄພຂອງທ່ານ. tafs ຖາມທຸກຄັ້ງ ແລະ ບໍ່ເກັບມັນ.",
   "approval.security_key.failed": "ກຸນແຈຄວາມປອດໄພລົງລາຍເຊັນບໍ່ໄດ້ ສະນັ້ນບໍ່ມີຫຍັງຖືກອະນຸມັດ. ຄຳຂໍຖືກເກັບໄວ້: ອະນຸມັດອີກເມື່ອທ່ານພ້ອມ.",
@@ -79,6 +84,7 @@
     "other": "ເຫຼືອ {count} ຄັ້ງກ່ອນກຸນແຈລັອກ."
   },
   "approval.security_key.unplugged": "ກຸນແຈຄວາມປອດໄພຖືກຖອດ ສະນັ້ນບໍ່ມີຫຍັງຖືກອະນຸມັດ. ຄຳຂໍຖືກເກັບໄວ້: ອະນຸມັດອີກເມື່ອທ່ານພ້ອມ.",
+  "approval.security_key.use_phone": "ໃຊ້ໂທລະສັບຂອງຂ້ອຍ",
   "approval.security_key.wrong_pin": {
     "other": "PIN ຜິດ. ເຫຼືອ {count} ຄັ້ງກ່ອນກຸນແຈລັອກ."
   },

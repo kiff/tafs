@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" Заявката се запазва."</string>
     <string name="approval_security_key_add">Добавяне на ключ</string>
     <string name="approval_security_key_add_enter_pin">Въведете ПИН кода на ключа за сигурност, за да го добавите. tafs го иска всеки път и никога не го съхранява.</string>
+    <string name="approval_security_key_add_later">Можете да добавите ключ по-късно: сдвоете отново този компютър от телефона си, в Акаунт › Устройства.</string>
+    <string name="approval_security_key_add_not_password">Това е ПИН кодът на самия ключ, а не парола за tafs.</string>
+    <string name="approval_security_key_add_plug_in">Включете ключа си, за да го добавите.</string>
+    <string name="approval_security_key_add_skip">Нямате ключ? Одобрявайте на телефона си: когато този компютър има нужда от съгласието ви, телефонът ви иска пръстов отпечатък или лице.</string>
     <string name="approval_security_key_add_title">Добавяне на ключа за сигурност към този компютър</string>
+    <string name="approval_security_key_add_what">Ключът за сигурност е малък USB ключ, например YubiKey, с който одобрявате на този компютър. Не е задължителен.</string>
     <string name="approval_security_key_before">За това е нужен вашият ключ за сигурност: %1$s. Включете го, докоснете го и въведете неговия ПИН код.</string>
     <string name="approval_security_key_enter_pin">Въведете ПИН кода на ключа за сигурност. tafs го иска всеки път и никога не го съхранява.</string>
     <string name="approval_security_key_failed">Ключът за сигурност не можа да подпише, така че нищо не беше одобрено. Заявката се запазва: одобрете отново, когато сте готови.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Остават %1$s опита, преди ключът да се заключи.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Ключът за сигурност беше изваден, така че нищо не беше одобрено. Заявката се запазва: одобрете отново, когато сте готови.</string>
+    <string name="approval_security_key_use_phone">Използване на телефона ми</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Грешен ПИН код. Остава %1$s опит, преди ключът да се заключи.</item>
         <item quantity="other">Грешен ПИН код. Остават %1$s опита, преди ключът да се заключи.</item>
@@ -887,6 +893,17 @@
     <string name="coach_waiting_for_vendor">Ако страницата за вход на доставчика се отвори, завършете там и се върнете.</string>
     <string name="coach_what_conversation_about">За какво е този разговор</string>
     <string name="coach_will_work_like">" ще работи така"</string>
+    <string name="commerce_approve_on_your_phone">Одобряване на телефона</string>
+    <string name="commerce_photo_choose">Избор на снимка…</string>
+    <string name="commerce_photo_paste">Поставяне на снимка</string>
+    <string name="commerce_photo_take">Заснемане на снимка</string>
+    <string name="commerce_price_from">от %1$s</string>
+    <string name="commerce_price_was">преди %1$s</string>
+    <string name="commerce_seller_unstated">Магазинът не е посочил кой продава това</string>
+    <string name="commerce_show_more">Показване на още %1$s</string>
+    <string name="commerce_still_checking">Още се проверява: %1$s…</string>
+    <string name="commerce_unit_item">бр.</string>
+    <string name="commerce_unit_price">%1$s за %2$s %3$s</string>
     <string name="common_and_join">%1$s и %2$s</string>
     <string name="common_back">Назад</string>
     <string name="common_cancel">Отказ</string>

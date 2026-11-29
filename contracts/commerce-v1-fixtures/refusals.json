@@ -1,0 +1,177 @@
+{
+  "example_data": true,
+  "note": "Example data: every product, shop, price and person here is made up, to draw the screen. Nothing here is real or moves money.",
+  "screen": "A refusal, plainly",
+  "about": "One refusal per code: what happened, whether money moved, and one next step.",
+  "refusals": [
+    {
+      "code": "shop_bot_check",
+      "words": "big-shop-d.example asked to check you're a person, so nothing more was read there.",
+      "money": "none",
+      "can_retry": false,
+      "next_steps": [
+        {
+          "kind": "open_in_your_chrome",
+          "label": "Open big-shop-d.example in my Chrome"
+        }
+      ],
+      "was_minor": null,
+      "now_minor": null,
+      "currency": null,
+      "card_window": null,
+      "limit_minor": null
+    },
+    {
+      "code": "total_changed",
+      "words": "tv-shop-a.example's total changed from €379.00 to €399.00, so nothing was paid. Approve the new total to go on.",
+      "money": "none",
+      "can_retry": true,
+      "next_steps": [
+        {
+          "kind": "approve_new_total",
+          "label": "Approve €399.00"
+        },
+        {
+          "kind": "find_similar",
+          "label": "Find another"
+        }
+      ],
+      "was_minor": 37900,
+      "now_minor": 39900,
+      "currency": "EUR",
+      "card_window": null,
+      "limit_minor": null
+    },
+    {
+      "code": "over_card_limit",
+      "words": "€379.00 is over the Card's €300.00 a week, so nothing was paid. You can raise the limit in KIFF.",
+      "money": "none",
+      "can_retry": false,
+      "next_steps": [
+        {
+          "kind": "raise_limit_in_kiff",
+          "label": "Raise the limit in KIFF"
+        }
+      ],
+      "was_minor": null,
+      "now_minor": null,
+      "currency": "EUR",
+      "card_window": "week",
+      "limit_minor": 30000
+    },
+    {
+      "code": "approval_expired",
+      "words": "This approval is too old, so nothing was paid. The checkout is read again before you approve.",
+      "money": "none",
+      "can_retry": true,
+      "next_steps": [
+        {
+          "kind": "read_checkout_again",
+          "label": "Read the checkout again"
+        }
+      ],
+      "was_minor": null,
+      "now_minor": null,
+      "currency": null,
+      "card_window": null,
+      "limit_minor": null
+    },
+    {
+      "code": "pay_not_described",
+      "words": "The approval is too old and the checkout can't be read again now. Nothing was charged.",
+      "money": "none",
+      "can_retry": false,
+      "next_steps": [
+        {
+          "kind": "read_checkout_again",
+          "label": "Try again later"
+        }
+      ],
+      "was_minor": null,
+      "now_minor": null,
+      "currency": null,
+      "card_window": null,
+      "limit_minor": null
+    },
+    {
+      "code": "out_of_stock",
+      "words": "tv-shop-a.example no longer has 55\" 4K LED TV, model A, so nothing was bought.",
+      "money": "none",
+      "can_retry": false,
+      "next_steps": [
+        {
+          "kind": "find_similar",
+          "label": "Find similar"
+        }
+      ],
+      "was_minor": null,
+      "now_minor": null,
+      "currency": null,
+      "card_window": null,
+      "limit_minor": null
+    },
+    {
+      "code": "currency_not_card",
+      "words": "shop-uk.example charges in GBP, not in your Card's EUR, so nothing was paid.",
+      "money": "none",
+      "can_retry": false,
+      "next_steps": [
+        {
+          "kind": "find_similar",
+          "label": "Find it in EUR"
+        }
+      ],
+      "was_minor": null,
+      "now_minor": null,
+      "currency": null,
+      "card_window": null,
+      "limit_minor": null
+    },
+    {
+      "code": "merchant",
+      "words": "The charge would go to OTHER PAYMENTS LTD, not tv-shop-a.example, so nothing was paid.",
+      "money": "none",
+      "can_retry": false,
+      "next_steps": [
+        {
+          "kind": "find_similar",
+          "label": "Find another"
+        }
+      ],
+      "was_minor": null,
+      "now_minor": null,
+      "currency": null,
+      "card_window": null,
+      "limit_minor": null
+    },
+    {
+      "code": "payment_unknown",
+      "words": "The payment was sent, but its outcome isn't known yet. Nothing is bought again until it settles.",
+      "money": "unknown",
+      "can_retry": false,
+      "next_steps": [
+        {
+          "kind": "wait",
+          "label": "Wait"
+        }
+      ],
+      "was_minor": null,
+      "now_minor": null,
+      "currency": null,
+      "card_window": null,
+      "limit_minor": null
+    },
+    {
+      "code": "test_mode",
+      "words": "Test mode: stopped before payment. Nothing was charged.",
+      "money": "none",
+      "can_retry": false,
+      "next_steps": [],
+      "was_minor": null,
+      "now_minor": null,
+      "currency": null,
+      "card_window": null,
+      "limit_minor": null
+    }
+  ]
+}

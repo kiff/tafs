@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "Goedkeuren op je telefoon",
+  "commerce.photo_choose": "Kies een foto…",
+  "commerce.photo_paste": "Foto plakken",
+  "commerce.photo_take": "Foto maken",
+  "commerce.price_from": "vanaf {price}",
+  "commerce.price_was": "was {price}",
+  "commerce.seller_unstated": "De winkel heeft niet vermeld wie dit verkoopt",
+  "commerce.show_more": "Nog {count} tonen",
+  "commerce.still_checking": "Controleert {shops} nog…",
+  "commerce.unit.item": "stuk",
+  "commerce.unit_price": "{price} per {quantity} {unit}"
+}

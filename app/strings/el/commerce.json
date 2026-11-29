@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "Έγκριση στο τηλέφωνό σου",
+  "commerce.photo_choose": "Επιλογή φωτογραφίας…",
+  "commerce.photo_paste": "Επικόλληση φωτογραφίας",
+  "commerce.photo_take": "Λήψη φωτογραφίας",
+  "commerce.price_from": "από {price}",
+  "commerce.price_was": "πριν {price}",
+  "commerce.seller_unstated": "Το κατάστημα δεν δήλωσε ποιος το πουλά",
+  "commerce.show_more": "Εμφάνιση {count} ακόμη",
+  "commerce.still_checking": "Ελέγχεται ακόμη: {shops}…",
+  "commerce.unit.item": "τεμ.",
+  "commerce.unit_price": "{price} ανά {quantity} {unit}"
+}

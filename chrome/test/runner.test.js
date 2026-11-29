@@ -542,6 +542,31 @@ test("a run's steps never overlap: the next waits for the one running", async ()
   c.gate = null;
 });
 
+test("a step whose turn comes after planque stopped waiting is never run: seven opens at once don't keep loading one by one", async () => {
+  const c = fakeChrome({ page: { read_id: "rd_x", url: "https://shop.example/", title: "t", text: "", fields: [], controls: [{ ref: "c1", label: "Save" }], links: [] } });
+  let t = 1_000_000;
+  const r = new Runner({ chrome: c, now: () => t, sleep: (ms) => (ms >= 20_000 ? new Promise(() => {}) : Promise.resolve()), paired: () => paired });
+  const opened = await r.handle(step());
+  let release;
+  c.gate = new Promise((res) => (release = res));
+  // The first waits on the page; six more arrive at once, each to be started within 20 s.
+  const first = r.handle(step({ op: "act", read_id: opened.page.read_id, act: { kind: "click", ref: "c1" } }), { startBy: t + 20_000 });
+  const queued = [1, 2, 3, 4, 5, 6].map(() => r.handle(step({ op: "read" }), { startBy: t + 20_000 }));
+  await new Promise((res) => setTimeout(res, 20));
+  const reads = () => c.calls.filter((x) => x[0] === "page" && x[1] === "read").length;
+  // The first takes longer than planque waits.
+  t += 25_000;
+  release();
+  assert.ok(!(await first).error, "the step that had started finishes");
+  const before = reads(); // the act reads its own page back as it ends
+  for (const answer of await Promise.all(queued)) assert.equal(answer.error && answer.error.code, "step_expired");
+  assert.equal(reads(), before, "none of the six read the page after planque stopped waiting");
+  // A step in time still runs, and a step with no deadline runs as before.
+  c.gate = null;
+  assert.ok((await r.handle(step({ op: "read" }), { startBy: t + 20_000 })).page);
+  assert.ok((await r.handle(step({ op: "read" }))).page);
+});
+
 test("a page off the run's sites that the run's own work commits in its own tab is sent to a blank page and recorded", async () => {
   const c = fakeChrome();
   const r = runner(c);

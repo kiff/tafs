@@ -113,7 +113,12 @@
     <string name="approval_request_kept">" Pieprasījums ir saglabāts."</string>
     <string name="approval_security_key_add">Pievienot atslēgu</string>
     <string name="approval_security_key_add_enter_pin">Ievadi savas drošības atslēgas PIN, lai to pievienotu. tafs to prasa katru reizi un nekad neglabā.</string>
+    <string name="approval_security_key_add_later">Atslēgu vari pievienot vēlāk: savieno pārī šo datoru vēlreiz no tālruņa, sadaļā Konts › Ierīces.</string>
+    <string name="approval_security_key_add_not_password">Tas ir pašas atslēgas PIN, nevis tafs parole.</string>
+    <string name="approval_security_key_add_plug_in">Pievieno atslēgu, lai to pievienotu.</string>
+    <string name="approval_security_key_add_skip">Nav atslēgas? Apstiprini tālrunī: kad šim datoram vajag tavu piekrišanu, tālrunis prasa pirksta nospiedumu vai seju.</string>
     <string name="approval_security_key_add_title">Pievieno savu drošības atslēgu šim datoram</string>
+    <string name="approval_security_key_add_what">Drošības atslēga ir neliela USB atslēga, piemēram, YubiKey, ar ko apstiprināt šajā datorā. Tā nav obligāta.</string>
     <string name="approval_security_key_before">Tam vajadzīga tava drošības atslēga: %1$s. Pievieno to, pieskaries tai un ievadi tās PIN.</string>
     <string name="approval_security_key_enter_pin">Ievadi savas drošības atslēgas PIN. tafs to prasa katru reizi un nekad neglabā.</string>
     <string name="approval_security_key_failed">Drošības atslēga nevarēja parakstīt, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad esi gatavs.</string>
@@ -142,6 +147,7 @@
         <item quantity="other">Līdz atslēgas bloķēšanai atlikuši %1$s mēģinājumi.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Drošības atslēga tika atvienota, tāpēc nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad esi gatavs.</string>
+    <string name="approval_security_key_use_phone">Izmantot manu tālruni</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="zero">Nepareizs PIN. Līdz atslēgas bloķēšanai atlikuši %1$s mēģinājumi.</item>
         <item quantity="one">Nepareizs PIN. Līdz atslēgas bloķēšanai atlicis %1$s mēģinājums.</item>
@@ -920,6 +926,17 @@
     <string name="coach_waiting_for_vendor">Ja atvērās nodrošinātāja pierakstīšanās lapa, pabeidz to tur un atgriezies.</string>
     <string name="coach_what_conversation_about">Par ko ir šī saruna</string>
     <string name="coach_will_work_like">" strādās šādi"</string>
+    <string name="commerce_approve_on_your_phone">Apstiprināt tālrunī</string>
+    <string name="commerce_photo_choose">Izvēlēties fotoattēlu…</string>
+    <string name="commerce_photo_paste">Ielīmēt fotoattēlu</string>
+    <string name="commerce_photo_take">Uzņemt fotoattēlu</string>
+    <string name="commerce_price_from">no %1$s</string>
+    <string name="commerce_price_was">iepriekš %1$s</string>
+    <string name="commerce_seller_unstated">Veikals nav norādījis, kas to pārdod</string>
+    <string name="commerce_show_more">Rādīt vēl: %1$s</string>
+    <string name="commerce_still_checking">Vēl pārbauda: %1$s…</string>
+    <string name="commerce_unit_item">gab.</string>
+    <string name="commerce_unit_price">%1$s par %2$s %3$s</string>
     <string name="common_and_join">%1$s un %2$s</string>
     <string name="common_back">Atpakaļ</string>
     <string name="common_cancel">Atcelt</string>

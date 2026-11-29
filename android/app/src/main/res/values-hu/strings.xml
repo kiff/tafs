@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" A kérés megmarad."</string>
     <string name="approval_security_key_add">Kulcs hozzáadása</string>
     <string name="approval_security_key_add_enter_pin">A hozzáadáshoz add meg a biztonsági kulcsod PIN-kódját. A tafs minden alkalommal kéri, és soha nem tárolja.</string>
+    <string name="approval_security_key_add_later">Kulcsot később is hozzáadhatsz: párosítsd újra ezt a számítógépet a telefonodról, a Fiók › Eszközök részben.</string>
+    <string name="approval_security_key_add_not_password">Ez magának a kulcsnak a PIN-kódja, nem tafs-jelszó.</string>
+    <string name="approval_security_key_add_plug_in">A hozzáadáshoz csatlakoztasd a kulcsodat.</string>
+    <string name="approval_security_key_add_skip">Nincs kulcsod? Hagyd jóvá a telefonodon: ha ennek a számítógépnek szüksége van az engedélyedre, a telefonod az ujjlenyomatodat vagy az arcodat kéri.</string>
     <string name="approval_security_key_add_title">A biztonsági kulcsod hozzáadása ehhez a számítógéphez</string>
+    <string name="approval_security_key_add_what">A biztonsági kulcs egy kis USB-kulcs, például egy YubiKey, amellyel ezen a számítógépen hagysz jóvá. Nem kötelező.</string>
     <string name="approval_security_key_before">Ehhez a biztonsági kulcsodra van szükség: %1$s. Csatlakoztasd, érintsd meg, és add meg a PIN-kódját.</string>
     <string name="approval_security_key_enter_pin">Add meg a biztonsági kulcsod PIN-kódját. A tafs minden alkalommal kéri, és soha nem tárolja.</string>
     <string name="approval_security_key_failed">A biztonsági kulcs nem tudott aláírni, így semmi sem lett jóváhagyva. A kérés megmarad: hagyd jóvá újra, ha készen állsz.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Még %1$s próbálkozás, mielőtt a kulcs zárolódik.</item>
     </plurals>
     <string name="approval_security_key_unplugged">A biztonsági kulcsot kihúzták, így semmi sem lett jóváhagyva. A kérés megmarad: hagyd jóvá újra, ha készen állsz.</string>
+    <string name="approval_security_key_use_phone">A telefonom használata</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Hibás PIN-kód. Még %1$s próbálkozás, mielőtt a kulcs zárolódik.</item>
         <item quantity="other">Hibás PIN-kód. Még %1$s próbálkozás, mielőtt a kulcs zárolódik.</item>
@@ -887,6 +893,17 @@
     <string name="coach_waiting_for_vendor">Ha megnyílt a szolgáltató bejelentkezési oldala, fejezd be ott, és gyere vissza.</string>
     <string name="coach_what_conversation_about">Miről szól ez a beszélgetés</string>
     <string name="coach_will_work_like">" így fog dolgozni"</string>
+    <string name="commerce_approve_on_your_phone">Jóváhagyás a telefonodon</string>
+    <string name="commerce_photo_choose">Fotó kiválasztása…</string>
+    <string name="commerce_photo_paste">Fotó beillesztése</string>
+    <string name="commerce_photo_take">Fotó készítése</string>
+    <string name="commerce_price_from">%1$s-tól</string>
+    <string name="commerce_price_was">korábban %1$s</string>
+    <string name="commerce_seller_unstated">Az üzlet nem adta meg, ki árulja ezt</string>
+    <string name="commerce_show_more">Még %1$s megjelenítése</string>
+    <string name="commerce_still_checking">Még ellenőrzés alatt: %1$s…</string>
+    <string name="commerce_unit_item">db</string>
+    <string name="commerce_unit_price">%1$s / %2$s %3$s</string>
     <string name="common_and_join">%1$s és %2$s</string>
     <string name="common_back">Vissza</string>
     <string name="common_cancel">Mégse</string>

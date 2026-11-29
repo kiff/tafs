@@ -37,6 +37,16 @@ Each failure says nothing was approved.
 When the computer is paired, the same sheet adds the key instead (`add_title`, `add_enter_pin`, `add`), and
 `pair_without` pairs the computer without one, as closing the sheet does.
 
+**The key is optional, and the adding sheet says so before it asks for anything** (the owner's feedback on the Mac,
+29 Nov; a rule for every app's optional security step: say what it is, that it's optional, and what happens if you
+skip it). Its lines, for each desktop app's next batch:
+- `add_what`: what a security key is, and that it's optional;
+- `add_skip`: what happens without one (the phone approves, with a fingerprint or face);
+- `use_phone`: the default button ("Use my phone"), which pairs without a key, as `pair_without` does;
+- `add_plug_in`: shown instead of the PIN field until a key is plugged in;
+- `add_not_password`: the PIN is the key's own, not a tafs password (there is none);
+- `add_later`: a key can be added later, by pairing the computer again from the phone (Account › Devices).
+
 ## What a passkey approval carries
 
 A passkey approves one exact request, or two requests signed together, never anything else.

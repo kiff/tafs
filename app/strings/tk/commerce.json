@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "Telefonyňyzda tassyklaň",
+  "commerce.photo_choose": "Surat saýlaň…",
+  "commerce.photo_paste": "Surat goýuň",
+  "commerce.photo_take": "Surat düşüriň",
+  "commerce.price_from": "{price} başlap",
+  "commerce.price_was": "öň {price}",
+  "commerce.seller_unstated": "Dükan muny kimiň satýandygyny görkezmedi",
+  "commerce.show_more": "Ýene {count} görkez",
+  "commerce.still_checking": "Heniz barlanýar: {shops}…",
+  "commerce.unit.item": "sany",
+  "commerce.unit_price": "{quantity} {unit} üçin {price}"
+}

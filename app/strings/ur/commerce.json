@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "اپنے فون پر منظور کریں",
+  "commerce.photo_choose": "تصویر منتخب کریں…",
+  "commerce.photo_paste": "تصویر پیسٹ کریں",
+  "commerce.photo_take": "تصویر لیں",
+  "commerce.price_from": "{price} سے شروع",
+  "commerce.price_was": "پہلے {price}",
+  "commerce.seller_unstated": "دکان نے نہیں بتایا کہ اسے کون بیچتا ہے",
+  "commerce.show_more": "مزید {count} دکھائیں",
+  "commerce.still_checking": "ابھی جانچ جاری ہے: {shops}…",
+  "commerce.unit.item": "عدد",
+  "commerce.unit_price": "فی {quantity} {unit} {price}"
+}

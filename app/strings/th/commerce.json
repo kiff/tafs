@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "อนุมัติบนโทรศัพท์ของคุณ",
+  "commerce.photo_choose": "เลือกรูปภาพ…",
+  "commerce.photo_paste": "วางรูปภาพ",
+  "commerce.photo_take": "ถ่ายรูป",
+  "commerce.price_from": "เริ่มต้น {price}",
+  "commerce.price_was": "เดิม {price}",
+  "commerce.seller_unstated": "ร้านค้าไม่ได้ระบุว่าใครเป็นผู้ขาย",
+  "commerce.show_more": "แสดงอีก {count} รายการ",
+  "commerce.still_checking": "ยังตรวจสอบ {shops} อยู่…",
+  "commerce.unit.item": "ชิ้น",
+  "commerce.unit_price": "{price} ต่อ {quantity} {unit}"
+}

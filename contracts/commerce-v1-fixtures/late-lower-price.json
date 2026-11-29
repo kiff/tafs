@@ -1,0 +1,96 @@
+{
+  "example_data": true,
+  "note": "Example data: every product, shop, price and person here is made up, to draw the screen. Nothing here is real or moves money.",
+  "screen": "A late, lower price",
+  "about": "The reply is done; a cheaper find arrives as its own card below, naming the card it beats. Cards #1 to #3 stay where they are.",
+  "search_id": "srch_ex_01",
+  "events": [
+    {
+      "id": "ev_011",
+      "kind": "late",
+      "shop_line": null,
+      "product": null,
+      "late": {
+        "search_id": "srch_ex_01",
+        "kind": "lower_price",
+        "product": {
+          "id": "prd_ex_c1",
+          "rank": null,
+          "title": "55\" 4K LED TV, model A",
+          "thumb_ref": "th_prd_ex_c1",
+          "image_refs": [],
+          "price_minor": 35900,
+          "currency": "EUR",
+          "price_from": false,
+          "prior_30d_minor": null,
+          "unit_price": null,
+          "shop": {
+            "name": "Tienda Ejemplo",
+            "domain": "tienda-c.example",
+            "country": "ES"
+          },
+          "seller": {
+            "legal_name": "Ejemplo SL",
+            "address": "Calle Ejemplo 3, 28001 Madrid, Spain",
+            "contact": "ayuda@tienda-c.example"
+          },
+          "returns_policy": "14 days to return it to the seller.",
+          "delivery": null,
+          "url": "https://www.tienda-c.example/p/prd_ex_c1",
+          "read_at": "2026-11-29T15:20:00Z",
+          "source": "signed_browser"
+        },
+        "beats_product_id": "prd_ex_a1",
+        "was_minor": 37900,
+        "words": "€20 less than #1"
+      }
+    },
+    {
+      "id": "ev_012",
+      "kind": "late",
+      "shop_line": null,
+      "product": null,
+      "late": {
+        "search_id": "srch_ex_01",
+        "kind": "more_found",
+        "product": {
+          "id": "prd_ex_c2",
+          "rank": null,
+          "title": "55\" 4K OLED TV, model D",
+          "thumb_ref": "th_prd_ex_c2",
+          "image_refs": [],
+          "price_minor": 59900,
+          "currency": "EUR",
+          "price_from": false,
+          "prior_30d_minor": null,
+          "unit_price": null,
+          "shop": {
+            "name": "Tienda Ejemplo",
+            "domain": "tienda-c.example",
+            "country": "ES"
+          },
+          "seller": {
+            "legal_name": "Ejemplo SL",
+            "address": "Calle Ejemplo 3, 28001 Madrid, Spain",
+            "contact": "ayuda@tienda-c.example"
+          },
+          "returns_policy": "14 days to return it to the seller.",
+          "delivery": null,
+          "url": "https://www.tienda-c.example/p/prd_ex_c2",
+          "read_at": "2026-11-29T15:20:00Z",
+          "source": "signed_browser"
+        },
+        "beats_product_id": null,
+        "was_minor": null,
+        "words": "Also found on tienda-c.example"
+      }
+    },
+    {
+      "id": "ev_013",
+      "kind": "done",
+      "shop_line": null,
+      "product": null,
+      "late": null
+    }
+  ]
+}

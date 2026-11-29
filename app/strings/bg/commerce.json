@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "Одобряване на телефона",
+  "commerce.photo_choose": "Избор на снимка…",
+  "commerce.photo_paste": "Поставяне на снимка",
+  "commerce.photo_take": "Заснемане на снимка",
+  "commerce.price_from": "от {price}",
+  "commerce.price_was": "преди {price}",
+  "commerce.seller_unstated": "Магазинът не е посочил кой продава това",
+  "commerce.show_more": "Показване на още {count}",
+  "commerce.still_checking": "Още се проверява: {shops}…",
+  "commerce.unit.item": "бр.",
+  "commerce.unit_price": "{price} за {quantity} {unit}"
+}

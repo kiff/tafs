@@ -1,0 +1,74 @@
+{
+  "example_data": true,
+  "note": "Example data: every product, shop, price and person here is made up, to draw the screen. Nothing here is real or moves money.",
+  "screen": "Product detail and the ask-first link",
+  "about": "GET /v1/products/{id}: more photos as KIFF refs (loaded only here), the legal seller apart from the shop, delivery, the shop's returns policy and its 30-day prior price. The link sheet names the shop's real domain and its full address before anything opens.",
+  "product": {
+    "id": "prd_ex_a1",
+    "rank": 1,
+    "title": "55\" 4K LED TV, model A",
+    "thumb_ref": "th_prd_ex_a1",
+    "image_refs": [
+      "img_ex_a1_1",
+      "img_ex_a1_2",
+      "img_ex_a1_3"
+    ],
+    "price_minor": 37900,
+    "currency": "EUR",
+    "price_from": false,
+    "prior_30d_minor": 39900,
+    "unit_price": null,
+    "shop": {
+      "name": "Example TV Shop",
+      "domain": "tv-shop-a.example",
+      "country": "DE"
+    },
+    "seller": {
+      "legal_name": "Example GmbH",
+      "address": "1 Example Street, 10115 Berlin, Germany",
+      "contact": "help@tv-shop-a.example"
+    },
+    "returns_policy": "30 days to return it to the seller, free return label.",
+    "delivery": {
+      "minor": 0,
+      "words": "Free delivery, 2 to 4 working days"
+    },
+    "url": "https://www.tv-shop-a.example/p/prd_ex_a1",
+    "read_at": "2026-11-29T15:20:00Z",
+    "source": "feed"
+  },
+  "seller_unstated": {
+    "id": "prd_ex_a4",
+    "rank": null,
+    "title": "55\" 4K LED TV, model E",
+    "thumb_ref": "th_prd_ex_a4",
+    "image_refs": [],
+    "price_minor": 39900,
+    "currency": "EUR",
+    "price_from": false,
+    "prior_30d_minor": null,
+    "unit_price": null,
+    "shop": {
+      "name": "Example TV Shop",
+      "domain": "tv-shop-a.example",
+      "country": "DE"
+    },
+    "seller": null,
+    "returns_policy": null,
+    "delivery": null,
+    "url": "https://www.tv-shop-a.example/p/prd_ex_a4",
+    "read_at": "2026-11-29T15:20:00Z",
+    "source": "feed"
+  },
+  "seller_unstated_note": {
+    "line": "commerce.seller_unstated",
+    "words_en": "The shop didn't state who sells this",
+    "about": "A product whose shop didn't state its seller or returns policy (rules.seller_unstated): the seller row says the shared line, the returns row isn't drawn."
+  },
+  "link_sheet": {
+    "title": "Open this link?",
+    "domain": "tv-shop-a.example",
+    "address": "https://www.tv-shop-a.example/p/prd_ex_a1",
+    "words": "It opens on tv-shop-a.example, in your browser."
+  }
+}

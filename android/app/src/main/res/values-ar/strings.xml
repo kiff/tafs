@@ -116,7 +116,12 @@
     <string name="approval_request_kept">" الطلب محفوظ."</string>
     <string name="approval_security_key_add">إضافة المفتاح</string>
     <string name="approval_security_key_add_enter_pin">أدخل رمز PIN الخاص بمفتاح الأمان لإضافته. يطلبه tafs في كل مرة ولا يخزنه أبدًا.</string>
+    <string name="approval_security_key_add_later">يمكنك إضافة مفتاح لاحقًا: اقرن هذا الكمبيوتر مرة أخرى من هاتفك، في الحساب › الأجهزة.</string>
+    <string name="approval_security_key_add_not_password">هذا رمز PIN الخاص بالمفتاح نفسه، وليس كلمة مرور لـ tafs.</string>
+    <string name="approval_security_key_add_plug_in">أدخل مفتاحك لإضافته.</string>
+    <string name="approval_security_key_add_skip">ليس لديك مفتاح؟ وافق على هاتفك بدلًا من ذلك: عندما يحتاج هذا الكمبيوتر إلى موافقتك، يطلب هاتفك بصمة إصبعك أو وجهك.</string>
     <string name="approval_security_key_add_title">أضف مفتاح الأمان إلى هذا الكمبيوتر</string>
+    <string name="approval_security_key_add_what">مفتاح الأمان مفتاح USB صغير، مثل YubiKey، توافق به على هذا الكمبيوتر. وهو اختياري.</string>
     <string name="approval_security_key_before">يتطلب هذا مفتاح الأمان الخاص بك: %1$s. وصّله ثم المسه وأدخل رمز PIN الخاص به.</string>
     <string name="approval_security_key_enter_pin">أدخل رمز PIN الخاص بمفتاح الأمان. يطلبه tafs في كل مرة ولا يخزنه أبدًا.</string>
     <string name="approval_security_key_failed">تعذّر على مفتاح الأمان التوقيع، فلم تتم الموافقة على شيء. الطلب محفوظ: وافق مرة أخرى عندما تكون مستعدًا.</string>
@@ -148,6 +153,7 @@
         <item quantity="other">تبقّت %1$s محاولة قبل قفل المفتاح.</item>
     </plurals>
     <string name="approval_security_key_unplugged">تم فصل مفتاح الأمان، فلم تتم الموافقة على شيء. الطلب محفوظ: وافق مرة أخرى عندما تكون مستعدًا.</string>
+    <string name="approval_security_key_use_phone">استخدام هاتفي</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="zero">رمز PIN خاطئ. لا محاولات متبقية قبل قفل المفتاح.</item>
         <item quantity="one">رمز PIN خاطئ. تبقّت محاولة واحدة قبل قفل المفتاح.</item>
@@ -1019,6 +1025,17 @@
     <string name="coach_waiting_for_vendor">إذا فُتحت صفحة تسجيل الدخول لدى المزوّد، فأكملها هناك ثم عُد.</string>
     <string name="coach_what_conversation_about">موضوع هذه المحادثة</string>
     <string name="coach_will_work_like">" سيعمل هكذا"</string>
+    <string name="commerce_approve_on_your_phone">وافق على هاتفك</string>
+    <string name="commerce_photo_choose">اختر صورة…</string>
+    <string name="commerce_photo_paste">الصق صورة</string>
+    <string name="commerce_photo_take">التقط صورة</string>
+    <string name="commerce_price_from">من %1$s</string>
+    <string name="commerce_price_was">كان %1$s</string>
+    <string name="commerce_seller_unstated">لم يذكر المتجر من يبيع هذا المنتج</string>
+    <string name="commerce_show_more">عرض %1$s أخرى</string>
+    <string name="commerce_still_checking">لا يزال التحقق جاريًا: %1$s…</string>
+    <string name="commerce_unit_item">قطعة</string>
+    <string name="commerce_unit_price">%1$s لكل %2$s %3$s</string>
     <string name="common_and_join">%1$s و%2$s</string>
     <string name="common_back">رجوع</string>
     <string name="common_cancel">إلغاء</string>

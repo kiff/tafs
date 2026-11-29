@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" La sol·licitud es conserva."</string>
     <string name="approval_security_key_add">Afegeix la clau</string>
     <string name="approval_security_key_add_enter_pin">Introdueix el PIN de la teva clau de seguretat per afegir-la. tafs el demana cada cop i mai no el desa.</string>
+    <string name="approval_security_key_add_later">Pots afegir una clau més endavant: torna a aparellar aquest ordinador des del telèfon, a Compte › Dispositius.</string>
+    <string name="approval_security_key_add_not_password">És el PIN de la mateixa clau, no una contrasenya de tafs.</string>
+    <string name="approval_security_key_add_plug_in">Connecta la clau per afegir-la.</string>
+    <string name="approval_security_key_add_skip">No tens clau? Aprova-ho al telèfon: quan aquest ordinador necessiti el teu vistiplau, el telèfon et demanarà l\'empremta o la cara.</string>
     <string name="approval_security_key_add_title">Afegeix la teva clau de seguretat a aquest ordinador</string>
+    <string name="approval_security_key_add_what">Una clau de seguretat és una petita clau USB, com una YubiKey, amb què aproves en aquest ordinador. És opcional.</string>
     <string name="approval_security_key_before">Això necessita la teva clau de seguretat: %1$s. Connecta-la, toca-la i introdueix el seu PIN.</string>
     <string name="approval_security_key_enter_pin">Introdueix el PIN de la teva clau de seguretat. tafs el demana cada cop i mai no el desa.</string>
     <string name="approval_security_key_failed">La clau de seguretat no ha pogut signar, així que no s\'ha aprovat res. La sol·licitud es conserva: torna a aprovar quan estiguis a punt.</string>
@@ -140,6 +145,7 @@
         <item quantity="other">Queden %1$s intents abans que la clau es bloquegi.</item>
     </plurals>
     <string name="approval_security_key_unplugged">La clau de seguretat s\'ha desconnectat, així que no s\'ha aprovat res. La sol·licitud es conserva: torna a aprovar quan estiguis a punt.</string>
+    <string name="approval_security_key_use_phone">Utilitza el meu telèfon</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">PIN incorrecte. Queda %1$s intent abans que la clau es bloquegi.</item>
         <item quantity="other">PIN incorrecte. Queden %1$s intents abans que la clau es bloquegi.</item>
@@ -887,6 +893,17 @@
     <string name="coach_waiting_for_vendor">Si s\'ha obert la pàgina d\'inici de sessió del proveïdor, acaba-la allà i torna.</string>
     <string name="coach_what_conversation_about">De què va aquesta conversa</string>
     <string name="coach_will_work_like">" funcionarà així"</string>
+    <string name="commerce_approve_on_your_phone">Aprova-ho al telèfon</string>
+    <string name="commerce_photo_choose">Tria una foto…</string>
+    <string name="commerce_photo_paste">Enganxa una foto</string>
+    <string name="commerce_photo_take">Fes una foto</string>
+    <string name="commerce_price_from">des de %1$s</string>
+    <string name="commerce_price_was">abans %1$s</string>
+    <string name="commerce_seller_unstated">La botiga no ha indicat qui ho ven</string>
+    <string name="commerce_show_more">Mostra\'n %1$s més</string>
+    <string name="commerce_still_checking">Encara s\'està comprovant %1$s…</string>
+    <string name="commerce_unit_item">unitat</string>
+    <string name="commerce_unit_price">%1$s per %2$s %3$s</string>
     <string name="common_and_join">%1$s i %2$s</string>
     <string name="common_back">Enrere</string>
     <string name="common_cancel">Cancel·la</string>

@@ -112,7 +112,12 @@
     <string name="approval_request_kept">" অনুরোধটি রাখা আছে।"</string>
     <string name="approval_security_key_add">কী যোগ করুন</string>
     <string name="approval_security_key_add_enter_pin">যোগ করতে আপনার সিকিউরিটি কী-র PIN দিন। tafs প্রতিবার এটি চায় এবং কখনও সংরক্ষণ করে না।</string>
+    <string name="approval_security_key_add_later">পরে কী যোগ করতে পারবেন: আপনার ফোন থেকে অ্যাকাউন্ট › ডিভাইস-এ গিয়ে এই কম্পিউটারটি আবার জোড়া লাগান।</string>
+    <string name="approval_security_key_add_not_password">এটি কী-টির নিজস্ব PIN, tafs-এর পাসওয়ার্ড নয়।</string>
+    <string name="approval_security_key_add_plug_in">যোগ করতে আপনার কী লাগান।</string>
+    <string name="approval_security_key_add_skip">কী নেই? এর বদলে আপনার ফোনে অনুমোদন করুন: এই কম্পিউটারে আপনার সম্মতি লাগলে আপনার ফোন আপনার আঙুলের ছাপ বা মুখ চাইবে।</string>
     <string name="approval_security_key_add_title">এই কম্পিউটারে আপনার সিকিউরিটি কী যোগ করুন</string>
+    <string name="approval_security_key_add_what">সিকিউরিটি কী হলো একটি ছোট USB কী, যেমন YubiKey, যা দিয়ে আপনি এই কম্পিউটারে অনুমোদন করেন। এটি ঐচ্ছিক।</string>
     <string name="approval_security_key_before">এর জন্য আপনার সিকিউরিটি কী লাগবে: %1$s। কী-টি লাগান, ছুঁয়ে দিন, তারপর এর PIN দিন।</string>
     <string name="approval_security_key_enter_pin">আপনার সিকিউরিটি কী-র PIN দিন। tafs প্রতিবার এটি চায় এবং কখনও সংরক্ষণ করে না।</string>
     <string name="approval_security_key_failed">সিকিউরিটি কী সই করতে পারেনি, তাই কিছু অনুমোদিত হয়নি। অনুরোধটি রাখা আছে: প্রস্তুত হলে আবার অনুমোদন করুন।</string>
@@ -140,6 +145,7 @@
         <item quantity="other">কী লক হওয়ার আগে আর %1$sটি চেষ্টা বাকি।</item>
     </plurals>
     <string name="approval_security_key_unplugged">সিকিউরিটি কী খুলে নেওয়া হয়েছে, তাই কিছু অনুমোদিত হয়নি। অনুরোধটি রাখা আছে: প্রস্তুত হলে আবার অনুমোদন করুন।</string>
+    <string name="approval_security_key_use_phone">আমার ফোন ব্যবহার করুন</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">ভুল PIN। কী লক হওয়ার আগে আর %1$sটি চেষ্টা বাকি।</item>
         <item quantity="other">ভুল PIN। কী লক হওয়ার আগে আর %1$sটি চেষ্টা বাকি।</item>
@@ -887,6 +893,17 @@
     <string name="coach_waiting_for_vendor">বিক্রেতার সাইন-ইন পাতা খুলে থাকলে সেখানে শেষ করে ফিরে আসুন।</string>
     <string name="coach_what_conversation_about">এই কথোপকথন কী নিয়ে</string>
     <string name="coach_will_work_like">" এভাবে কাজ করবে"</string>
+    <string name="commerce_approve_on_your_phone">আপনার ফোনে অনুমোদন করুন</string>
+    <string name="commerce_photo_choose">একটি ছবি বেছে নিন…</string>
+    <string name="commerce_photo_paste">একটি ছবি পেস্ট করুন</string>
+    <string name="commerce_photo_take">একটি ছবি তুলুন</string>
+    <string name="commerce_price_from">%1$s থেকে</string>
+    <string name="commerce_price_was">আগে %1$s</string>
+    <string name="commerce_seller_unstated">কে এটি বিক্রি করে, দোকান তা জানায়নি</string>
+    <string name="commerce_show_more">আরও %1$sটি দেখান</string>
+    <string name="commerce_still_checking">এখনও যাচাই চলছে: %1$s…</string>
+    <string name="commerce_unit_item">টি</string>
+    <string name="commerce_unit_price">প্রতি %2$s %3$s %1$s</string>
     <string name="common_and_join">%1$s ও %2$s</string>
     <string name="common_back">পেছনে</string>
     <string name="common_cancel">বাতিল করুন</string>

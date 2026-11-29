@@ -113,7 +113,12 @@
     <string name="approval_request_kept">" Solicitarea se păstrează."</string>
     <string name="approval_security_key_add">Adăugați cheia</string>
     <string name="approval_security_key_add_enter_pin">Introduceți PIN-ul cheii de securitate pentru a o adăuga. tafs îl cere de fiecare dată și nu îl stochează niciodată.</string>
+    <string name="approval_security_key_add_later">Puteți adăuga o cheie mai târziu: asociați din nou acest computer de pe telefon, din Cont › Dispozitive.</string>
+    <string name="approval_security_key_add_not_password">Acesta este PIN-ul cheii, nu o parolă tafs.</string>
+    <string name="approval_security_key_add_plug_in">Conectați cheia pentru a o adăuga.</string>
+    <string name="approval_security_key_add_skip">Nu aveți cheie? Aprobați pe telefon: când acest computer are nevoie de acordul dvs., telefonul vă cere amprenta sau fața.</string>
     <string name="approval_security_key_add_title">Adăugați cheia de securitate pe acest computer</string>
+    <string name="approval_security_key_add_what">O cheie de securitate este o mică cheie USB, de exemplu o YubiKey, cu care aprobați pe acest computer. Este opțională.</string>
     <string name="approval_security_key_before">Aceasta are nevoie de cheia dvs. de securitate: %1$s. Conectați-o, atingeți-o și introduceți PIN-ul ei.</string>
     <string name="approval_security_key_enter_pin">Introduceți PIN-ul cheii de securitate. tafs îl cere de fiecare dată și nu îl stochează niciodată.</string>
     <string name="approval_security_key_failed">Cheia de securitate nu a putut semna, așa că nu s-a aprobat nimic. Solicitarea se păstrează: aprobați din nou când sunteți gata.</string>
@@ -142,6 +147,7 @@
         <item quantity="other">Au mai rămas %1$s de încercări până se blochează cheia.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Cheia de securitate a fost scoasă, așa că nu s-a aprobat nimic. Solicitarea se păstrează: aprobați din nou când sunteți gata.</string>
+    <string name="approval_security_key_use_phone">Folosesc telefonul</string>
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">PIN greșit. A mai rămas %1$s încercare până se blochează cheia.</item>
         <item quantity="few">PIN greșit. Au mai rămas %1$s încercări până se blochează cheia.</item>
@@ -920,6 +926,17 @@
     <string name="coach_waiting_for_vendor">Dacă s-a deschis pagina de conectare a furnizorului, terminați acolo și reveniți.</string>
     <string name="coach_what_conversation_about">Despre ce e această conversație</string>
     <string name="coach_will_work_like">" va lucra astfel"</string>
+    <string name="commerce_approve_on_your_phone">Aprobați pe telefon</string>
+    <string name="commerce_photo_choose">Alegeți o fotografie…</string>
+    <string name="commerce_photo_paste">Lipiți o fotografie</string>
+    <string name="commerce_photo_take">Faceți o fotografie</string>
+    <string name="commerce_price_from">de la %1$s</string>
+    <string name="commerce_price_was">înainte %1$s</string>
+    <string name="commerce_seller_unstated">Magazinul nu a precizat cine vinde acest produs</string>
+    <string name="commerce_show_more">Afișați încă %1$s</string>
+    <string name="commerce_still_checking">Se verifică încă: %1$s…</string>
+    <string name="commerce_unit_item">buc.</string>
+    <string name="commerce_unit_price">%1$s pentru %2$s %3$s</string>
     <string name="common_and_join">%1$s și %2$s</string>
     <string name="common_back">Înapoi</string>
     <string name="common_cancel">Anulați</string>

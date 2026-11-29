@@ -242,8 +242,18 @@ enum Words {
             static var add: String { Words.line("approval.security_key.add") }
             /// Enter your security key's PIN to add it. tafs asks for it each time and never stores it.
             static var addEnterPin: String { Words.line("approval.security_key.add_enter_pin") }
+            /// You can add a key later: pair this computer again from your phone, in Account › Devices.
+            static var addLater: String { Words.line("approval.security_key.add_later") }
+            /// This is your key's own PIN, not a tafs password.
+            static var addNotPassword: String { Words.line("approval.security_key.add_not_password") }
+            /// Plug in your key to add it.
+            static var addPlugIn: String { Words.line("approval.security_key.add_plug_in") }
+            /// No key? Approve on your phone instead: when this computer needs your OK, your phone asks for your fingerprint or face.
+            static var addSkip: String { Words.line("approval.security_key.add_skip") }
             /// Add your security key to this computer
             static var addTitle: String { Words.line("approval.security_key.add_title") }
+            /// A security key is a small USB key, such as a YubiKey, that approves things on this computer. It's optional.
+            static var addWhat: String { Words.line("approval.security_key.add_what") }
             /// This needs your security key: {act}. Plug it in, then touch it and enter its PIN.
             static func before(act: String) -> String { Words.line("approval.security_key.before", act) }
             /// Enter your security key's PIN. tafs asks for it each time and never stores it.
@@ -292,6 +302,8 @@ enum Words {
             static func triesLeft(count: Int) -> String { Words.count("approval.security_key.tries_left", count) }
             /// The security key was unplugged, so nothing was approved. The request is kept: approve again when you're ready.
             static var unplugged: String { Words.line("approval.security_key.unplugged") }
+            /// Use my phone
+            static var usePhone: String { Words.line("approval.security_key.use_phone") }
             /// Wrong PIN. {count} tries left before the key locks.
             static func wrongPin(count: Int) -> String { Words.count("approval.security_key.wrong_pin", count) }
             /// Wrong PIN. Try again.
@@ -1703,6 +1715,32 @@ enum Words {
         static var whatConversationAbout: String { Words.line("coach.what_conversation_about") }
         ///  will work like this
         static var willWorkLike: String { Words.line("coach.will_work_like") }
+    }
+    enum Commerce {
+        /// Approve on your phone
+        static var approveOnYourPhone: String { Words.line("commerce.approve_on_your_phone") }
+        /// Choose a photo…
+        static var photoChoose: String { Words.line("commerce.photo_choose") }
+        /// Paste a photo
+        static var photoPaste: String { Words.line("commerce.photo_paste") }
+        /// Take a photo
+        static var photoTake: String { Words.line("commerce.photo_take") }
+        /// from {price}
+        static func priceFrom(price: String) -> String { Words.line("commerce.price_from", price) }
+        /// was {price}
+        static func priceWas(price: String) -> String { Words.line("commerce.price_was", price) }
+        /// The shop didn't state who sells this
+        static var sellerUnstated: String { Words.line("commerce.seller_unstated") }
+        /// Show {count} more
+        static func showMore(count: String) -> String { Words.line("commerce.show_more", count) }
+        /// Still checking {shops}…
+        static func stillChecking(shops: String) -> String { Words.line("commerce.still_checking", shops) }
+        enum Unit {
+            /// item
+            static var item: String { Words.line("commerce.unit.item") }
+        }
+        /// {price} per {quantity} {unit}
+        static func unitPrice(price: String, quantity: String, unit: String) -> String { Words.line("commerce.unit_price", price, quantity, unit) }
     }
     enum Common {
         /// {first} and {second}

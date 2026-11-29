@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "Kinnita telefonis",
+  "commerce.photo_choose": "Vali foto…",
+  "commerce.photo_paste": "Kleebi foto",
+  "commerce.photo_take": "Tee foto",
+  "commerce.price_from": "alates {price}",
+  "commerce.price_was": "varem {price}",
+  "commerce.seller_unstated": "Pood ei märkinud, kes seda müüb",
+  "commerce.show_more": "Näita veel {count}",
+  "commerce.still_checking": "Kontrollin veel: {shops}…",
+  "commerce.unit.item": "tk",
+  "commerce.unit_price": "{price} / {quantity} {unit}"
+}

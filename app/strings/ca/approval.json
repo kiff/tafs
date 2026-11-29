@@ -52,7 +52,12 @@
   "approval.request_kept": " La sol·licitud es conserva.",
   "approval.security_key.add": "Afegeix la clau",
   "approval.security_key.add_enter_pin": "Introdueix el PIN de la teva clau de seguretat per afegir-la. tafs el demana cada cop i mai no el desa.",
+  "approval.security_key.add_later": "Pots afegir una clau més endavant: torna a aparellar aquest ordinador des del telèfon, a Compte › Dispositius.",
+  "approval.security_key.add_not_password": "És el PIN de la mateixa clau, no una contrasenya de tafs.",
+  "approval.security_key.add_plug_in": "Connecta la clau per afegir-la.",
+  "approval.security_key.add_skip": "No tens clau? Aprova-ho al telèfon: quan aquest ordinador necessiti el teu vistiplau, el telèfon et demanarà l'empremta o la cara.",
   "approval.security_key.add_title": "Afegeix la teva clau de seguretat a aquest ordinador",
+  "approval.security_key.add_what": "Una clau de seguretat és una petita clau USB, com una YubiKey, amb què aproves en aquest ordinador. És opcional.",
   "approval.security_key.before": "Això necessita la teva clau de seguretat: {act}. Connecta-la, toca-la i introdueix el seu PIN.",
   "approval.security_key.enter_pin": "Introdueix el PIN de la teva clau de seguretat. tafs el demana cada cop i mai no el desa.",
   "approval.security_key.failed": "La clau de seguretat no ha pogut signar, així que no s'ha aprovat res. La sol·licitud es conserva: torna a aprovar quan estiguis a punt.",
@@ -80,6 +85,7 @@
     "other": "Queden {count} intents abans que la clau es bloquegi."
   },
   "approval.security_key.unplugged": "La clau de seguretat s'ha desconnectat, així que no s'ha aprovat res. La sol·licitud es conserva: torna a aprovar quan estiguis a punt.",
+  "approval.security_key.use_phone": "Utilitza el meu telèfon",
   "approval.security_key.wrong_pin": {
     "one": "PIN incorrecte. Queda {count} intent abans que la clau es bloquegi.",
     "other": "PIN incorrecte. Queden {count} intents abans que la clau es bloquegi."
