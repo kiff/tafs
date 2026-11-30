@@ -750,6 +750,8 @@ every purchase asking is the purchase rule's mode; and after the owner answers a
 something, Coach shows the rules again before any draft (`draft-the-card@59`).
 Each of a pay's limits is in its rules, each line kept on the Card: tafs cloud refuses a notice that keeps a pay's
 limit in the instructions or by the connection, or says a figure its rules don't carry (`draft-the-card@60`).
+The sum is never on the pay's Card, while its notice's rules carry every limit the owner gave, the amounts included,
+with the currency, and the notice says a purchase past any of them is refused (`draft-the-card@61`).
 
 ## Coach's own tools
 
