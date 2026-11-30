@@ -2828,8 +2828,8 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const w = await world(s, { draft: "drf_1" });
     /** Coach shows a rules notice, and the confirm that agrees to it; `agree` records the person's tap. */
     // The notice's words say each figure the tests' rules give: €5 a refund, €50 a day.
-    const rules = (id: string, list: unknown, agree = true, text = "Refunds over €5 each ask you, and are refused past €50 a day.") => {
-      w.agents.show(w.stored, { type: "notice", id, tone: "info", text, rules: list });
+    const rules = (id: string, list: unknown, agree = true, text = "Refunds over €5 each ask you, and are refused past €50 a day.", lines?: unknown[]) => {
+      w.agents.show(w.stored, { type: "notice", id, tone: "info", text, rules: list, ...(lines ? { lines } : {}) });
       w.agents.show(w.stored, { type: "confirm", id: `ok-${id}`, text: "Agree?", agrees: id, options: [{ value: "agree", label: "Agree" }, { value: "change", label: "Change something" }] });
       if (!agree) return;
       const list2 = w.agents.events.get(w.stored.session)!;
@@ -2881,6 +2881,60 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(String(r.answer)).toContain(`failed: "Pay a checkout" pays a checkout, so its limits are its grant's purchase rule, exactly as the owner agreed them: {"mode":"ask_each_time","per_purchase":500,"per_day":1500,"purchases_per_day":3}`);
       expect(off.s.checks).toEqual([]);
     }
+  });
+
+  // 30 Nov, a test purchase: the notice said "At most 3 purchases a day (in its instructions)", and the pay's rules had no
+  // count. A pay's limits are its Card's purchase rule: a line keeping one in the instructions or the connection is
+  // refused before anything is signed, and Coach hears to keep it on the Card with its figure in the pay's rules.
+  it("a checkout pay's limit kept in the instructions or by the connection is refused", async () => {
+    const payTools = [{ tool: "browse_pay", name: "browse_pay_k3", title: "Pay a checkout" }];
+    const money = [{ quantity: "sum(amount)", window: "call", limit: 500, over: "refuse" }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500, over: "refuse" }];
+    const asShown = [{ tool: "browse_pay", over: "ask", limits: money }];
+    const text = "Pay a checkout: every purchase asks you first. At most 5 EUR a purchase and 15 EUR a day in total. At most 3 purchases a day (in its instructions).";
+    const purchase = { mode: "ask_each_time", currency: "EUR", per_purchase: 500, per_day: 1500, categories: ["stationery_stores_office_and_school_supply_stores"] };
+    const cards = [{ id: "c2", subject: "refunds-x", domain: "gateway", on_exceed: "owner", grants: [{ action: "browse_pay_k3", opens: [{ class: "money" }], purchase }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }];
+    const money1 = { text: "At most 5 EUR a purchase and 15 EUR a day in total", kept: "card", tools: ["browse_pay"] };
+    for (const [count, where] of [
+      [{ text: "At most 3 purchases a day", kept: "instructions", tools: ["browse_pay"] }, "in its instructions"],
+      [{ text: "At most 3 purchases a day", kept: "instructions" }, "in its instructions"],
+      [{ text: "At most 3 purchases a day", kept: "connection", tools: ["browse_pay_k3"] }, "by the connection"],
+    ] as const) {
+      const off = await setUp("owner", payTools);
+      off.s.drafts.drf_1!.cards = cards;
+      off.rules("rules-1", asShown, true, text, [money1, count]);
+      const r = await off.tap();
+      expect(r).toMatchObject({ outcome: "answered" });
+      expect(String(r.answer)).toContain(`failed: the rules the owner agreed say "At most 3 purchases a day" is kept ${where}. "browse_pay`);
+      expect(String(r.answer)).toContain(`Show the rules again with that line kept on the Card (kept "card", no ending), and its figure in`);
+      expect(String(r.answer)).toContain("a day's purchases: count, calendar_day");
+      expect(off.s.checks).toEqual([]);
+    }
+    // The words drop the ending but the rules still lack the count: the Card's purchase rule wouldn't hold it, so the
+    // words promise a limit nothing holds. With lines, and with none (the whole text read as one line).
+    for (const lines of [[money1, { text: "At most 3 purchases a day", kept: "card", tools: ["browse_pay"] }], [money1, { text: "At most 3 purchases a day", kept: "card" }], undefined]) {
+      const off = await setUp("owner", payTools);
+      off.s.drafts.drf_1!.cards = cards;
+      off.rules("rules-1", asShown, true, "Pay a checkout: every purchase asks you first. At most 5 EUR a purchase and 15 EUR a day in total. At most 3 purchases a day.", lines);
+      const r = await off.tap();
+      expect(r).toMatchObject({ outcome: "answered" });
+      expect(String(r.answer)).toContain(`but 3 isn't a limit in "browse_pay"'s rules, so its purchase rule wouldn't hold it.`);
+      expect(off.s.checks).toEqual([]);
+    }
+    // Shown again as it should be: the count on the Card, in the pay's rules, and drafted as its purchase rule.
+    const fixed = await setUp("owner", payTools);
+    fixed.s.drafts.drf_1!.cards = [{ ...cards[0]!, grants: [{ action: "browse_pay_k3", opens: [{ class: "money" }], purchase: { ...purchase, purchases_per_day: 3 } }] }];
+    fixed.rules("rules-1", [{ tool: "browse_pay", over: "ask", limits: [...money, { quantity: "count", window: "calendar_day", limit: 3, over: "refuse" }] }], true,
+      "Pay a checkout: every purchase asks you first. At most 5 EUR a purchase and 15 EUR a day in total. At most 3 purchases a day.",
+      [money1, { text: "At most 3 purchases a day", kept: "card", tools: ["browse_pay"] }, { text: "It never enters a card number, a password or a code", kept: "instructions" }]);
+    expect(await fixed.tap()).toMatchObject({ outcome: "sign" });
+    // The other way: the count in the pay's rules, and words that don't say it, is a limit the owner never read.
+    const unsaid = await setUp("owner", payTools);
+    unsaid.s.drafts.drf_1!.cards = fixed.s.drafts.drf_1!.cards;
+    unsaid.rules("rules-1", [{ tool: "browse_pay", over: "ask", limits: [...money, { quantity: "count", window: "calendar_day", limit: 3, over: "refuse" }] }], true,
+      "Pay a checkout: every purchase asks you first. At most 5 EUR a purchase and 15 EUR a day in total.", [money1]);
+    const r = await unsaid.tap();
+    expect(String(r.answer)).toContain(`doesn't say every limit its rules give, so the owner never read them: browse_pay count calendar_day 3`);
+    expect(unsaid.s.checks).toEqual([]);
   });
 
   // Until KIFF's Card lines word a purchase rule, a pay that would buy within its limits without asking is signed only
