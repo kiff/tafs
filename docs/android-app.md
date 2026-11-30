@@ -1670,6 +1670,20 @@ switch decides, never the app. Account reads it when it opens (`AppModel.refresh
   access** confirmation shows those words before its usual line, above the button (`ConnectionRemovalText`,
   `connection-removal-words`). Nothing is refused: the owner reads what stops, then decides. No `removal`, blank words or
   another shape draws the confirmation as before, and an unused row keeps its own words (Android 156; iPhone and iPad follow).
+- **Or the phone scans the Chrome's code** ([chrome.md](chrome.md), "Pairing by QR"). **Scan the code in Chrome**
+  (`CHROME_QR_SCAN`) opens Google's code scanner (`scanPairingQr`), so the app asks for no camera permission, and **Type the
+  code instead** (`CHROME_QR_TYPE`) takes the 25 characters the side panel shows (also offered, with "tafs can't use the
+  camera", when no scanner opens). Either goes to `AppModel.claimChromeQr`. It reads the started Chrome, checks its proof
+  under the code's secret, claims with this phone's proof, and takes the claim only when it answers the Chrome that was read.
+  The sheet only draws the answer:
+  - **Claimed:** the match question ("Open the tafs side panel in your Chrome. Does it show K7Q2?", `CHROME_QR_MATCH`),
+    with "A web page showing a code isn't your side panel." Nothing is offered for a fingerprint before it.
+    - **Yes, it does** (`CHROME_QR_YES`) goes on to the same name, replace and confirm as a typed code's offer.
+    - **No** (`CHROME_QR_NO`) ends the pairing on planque (`cancelChromeQr`) and says nothing was paired.
+  - **Refused:** a code no Chrome shows now, a proof that doesn't hold, and a code that isn't one each have their own line,
+    and nothing is claimed.
+  - The typed code and the match question are kept off screenshots, as the phone's code is. Tests:
+    `ChromeQrSheetTest` (the screen) and `ChromesTest` (the claim). The iPhone follows.
 - **The phone shows the code.** `POST …/chromes/pairings` gives the lookup. The phone makes the 17-character secret itself (about 83 bits, so the proof planque keeps under it can't be tried offline), shown in groups of four (`K7QF-29XM-DPQR-STVW-XYZ2-3`)
   (`ChromePairing.newSecret`, `SecureRandom`) and never sends it. It shows `lookup-secret` with "Pair only a Chrome on a computer
   you're at", and while it does both the sheet's own window (`DriveSheet(secure = true)`) and the activity's are secure, so no screenshot, recents thumbnail or shared screen shows it (`ChromeSecureSheetTest`).
