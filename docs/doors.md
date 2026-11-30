@@ -258,6 +258,14 @@ screen: `SecureFlagPolicy.SecureOn` on the key's own dialog, `SecretWindowsTest`
 (`coachsDoorDraftIsDrawnFromTheBodyItSignsInCanonicalForm`, `approvingCoachsDoorDraftSignsExactlyItsBodyAndSendsThoseBytes`). Read again once a door was made
 from it, the card says tafs cloud's `draft_used` words as done (the ok colour, with no Approve), and a lapsed draft's
 `draft_lapsed` words as a problem (`aUsedDoorDraftReadsAsDoneNotAsAFailure`).
+**Every key it signs is drawn, or there's no card** (vectors/door-draft-keys.json, read by both phones). The whole `body` is
+signed, so `DoorDraft.read` gives no card, and so no Approve, when the body, its draft or a field carries a key the card doesn't
+draw (a key present with null counts), when a field can't be read (no name, a type other than string, number, boolean or enum,
+`max` off a string or not a positive whole number, `values` off an enum or not text, an enum without values), when `fields` or
+`outcomes` aren't lists of what they hold, when `text` isn't true or false, when the body's `draft_id` names another draft, or
+when it isn't an `api` door's. A string field's `max` is drawn ("order · string ≤ 40"). A key added to drafted doors later is
+drawn on every app first, with the vector, before tafs cloud sends it (`aDraftedDoorsBodyIsSignedOnlyWhenEveryKeyOfItIsDrawn`,
+iOS `testADraftedDoorsBodyIsSignedOnlyWhenEveryKeyOfItIsDrawn`).
 
 ### Setting up a deployment
 
