@@ -1670,6 +1670,11 @@ word is tafs cloud's; the app works out nothing: not which way, not "soon", not 
   is a new grant and Card, approved as any Card change. A site without its name is left out; a health without its line, a
   browsing without its way's title, or a switch without its button or ask isn't drawn, and the rest of the setup still
   reads.
+- **A route a site refused** ([api.md](api.md), "A route a site refused has no switch"): when `browsing` carries `refused`,
+  `BrowsingSection` draws its `words` as sent (`taf-browsing-refused`) and its sites, in the switch's place, and offers no
+  button. A `refused` in any shape but null takes the switch away, even one sent beside it, and even one with no words to
+  draw (`LenientBrowsing`). A site that isn't text or is blank is left out, and direction marks are taken out of the rest.
+  As the iPhone and the Mac do.
 
 ## Help: Chrome and the emailed code (Android follows)
 
