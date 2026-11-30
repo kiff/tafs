@@ -3492,6 +3492,12 @@ export interface ThreadHeld {
   invocation?: string;
 }
 
+/** Whether a card is a rules notice: a notice carrying the rules the owner agrees to (rules.ts). */
+function rulesNotice(component: unknown): boolean {
+  const c = component as { type?: unknown; rules?: unknown } | null | undefined;
+  return !!c && c.type === "notice" && Array.isArray(c.rules) && c.rules.length > 0;
+}
+
 /**
  * The thread as one ordered list, so neither app places or folds anything: messages and cards by
  * time, a card shown again (the same id in the same chat) replacing its earlier version in place, at
@@ -3507,8 +3513,11 @@ export function threadItems(messages: ThreadMessage[], components: ThreadCompone
     let n = named.get(base) ?? 0;
     const last = cards.get(n ? `${base}#${n}` : base);
     // The same card shown again in the chat replaces it, in a later run of the chat too, while it waits.
-    // Once answered, a card with its id is a new card, with no answer of the old one's.
-    if (last?.answer && !c.answer) named.set(base, ++n);
+    // Once answered, a card with its id is a new card, with no answer of the old one's. So is a rules notice shown again
+    // with other words or rules: it's another notice for the owner to agree to (rules.ts, rulesAgreement), so it sits at
+    // its own time, just above the confirm that agrees to it, never folded back to where the first one was (30 Nov: the
+    // apps drew a test purchase's re-shown rules far above their Agree, at the first showing's time).
+    if ((last?.answer && !c.answer) || (last && rulesNotice(c.component) && JSON.stringify(last.component) !== JSON.stringify(c.component))) named.set(base, ++n);
     const key = n ? `${base}#${n}` : base;
     c.key = key;
     const seen = cards.get(key);
@@ -4834,6 +4843,7 @@ function withRules(ctx: import("./approval.js").DecideContext, me: KIFFIdentity,
     ...ctx,
     rulesRequired: process.env.TAFS_RULES_REQUIRED === "on",
     rulesPerToTheLetter: process.env.TAFS_RULES_PER === "on",
+    payWithinLimits: process.env.TAFS_PAY_WITHIN_LIMITS === "on",
     rulesAgreement: async () => rulesAgreement((await conversation()).events),
     sessionStarted: async () => (await conversation()).session.started,
     askedHere: async (grant) => askedInSession((await conversation()).events, grant),
@@ -4853,6 +4863,7 @@ function withShownRules(ctx: import("./approval.js").DecideContext, events: Read
     ...ctx,
     rulesRequired: process.env.TAFS_RULES_REQUIRED === "on",
     rulesPerToTheLetter: process.env.TAFS_RULES_PER === "on",
+    payWithinLimits: process.env.TAFS_PAY_WITHIN_LIMITS === "on",
     rulesAgreement: async () => rulesAgreement(events),
   };
 }

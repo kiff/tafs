@@ -1090,6 +1090,26 @@ with nothing in it keeps Needs you. The sample draws its own brief (`-brief YES`
   taf's entries greyed and marked "removed". Its title is "Log" and it says "Read only · newest
   first" under the mission's name, both the shared catalog's (`mission.*`).
 
+## The rules Coach asks the owner to agree to
+
+A rules notice (`type: "notice"`) carries every rule in its `text`, one per line, in the owner's language, as tafs cloud
+words them (with `lines` or without), and the app draws that `text` under its title, as any notice. Its `rules` are data
+for tafs cloud's own checks, never drawn. A notice shown again with other words (Coach redrafting the rules under the
+same id) is drawn at its new time, right above the confirm that follows it, never left where the first one was
+(`SetupThread.fold`, as Android), and a confirm shown again moves to its new time too, so it stays under the rules shown
+with it. The confirm that agrees to it names it (`agrees: "<notice id>"`), and
+**offers its Agree only under that notice** (`SetupThread.mayAgree`): the newest card with that id at or before the
+confirm in the same conversation (the later in the thread, at the same time) must be the notice, with words. Coach can
+show an id again, and tafs cloud judges against the newest notice, so an older one with words never stands in for a newer
+one without. With no such notice (missing, empty, another conversation's, shown after it, or another kind of card under that
+id), the confirm shows its question and its other options ("Change something"), never Agree, and `AppModel.answer` sends
+no `agree` for it, so nothing is agreed blind and the owner can still get out of the card, as on the Mac.
+An option whose value is `agree` is offered only that way (`SetupThread.mayOffer`), whether or not its confirm names a
+notice: a confirm that offers `agree` with no `agrees` draws its other options and no Agree, and `AppModel.answer` sends no
+`agree` for it. tafs cloud counts an `agree` only under a rules notice shown before it; this is the second lock, the one the
+owner sees.
+As Android and the Mac. Test: `SetupTests.testAConfirmThatAgreesToRulesNeedsItsNoticeDrawnAbove`.
+
 ## Coach waiting
 
 A Coach chat paused on a card its person answers (an approval, a sign-in, questions, a confirm), as

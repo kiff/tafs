@@ -325,12 +325,35 @@ object CoachWords {
    * Folds components as the conversation lists them, oldest first: the latest version of each card ([ShownComponent.ref], never
    * the bare id: Coach can use one again in another conversation), at the time it first appeared. An earlier answer carries over
    * only to the same card: a new card under an id used before waits for its own answer.
+   *
+   * A notice shown again with other words is drawn at its new time, not the first one's: Coach shows the rules again under
+   * the same id once they change, and the confirm that agrees to them comes right after. Kept at the first time, the new
+   * rules were drawn far above, where the person never looked, and the confirm stood alone (30 Nov, run 1's Card: "Do you
+   * agree to these rules?" with no rules above it). Likewise a question or a confirm shown again later is a new showing, drawn
+   * at its new time with the server's answer for that showing, so "Change something" on the first is never the second's
+   * answer and its Agree sits under the rules shown again.
    */
+  /** Cards the owner answers once: shown again after an answer, they're asked again. */
+  private val ASKED_ONCE = setOf("confirm", "questions")
+
   fun fold(shown: List<ShownComponent>): List<ShownComponent> {
     val out = mutableListOf<ShownComponent>()
     for (s in shown) {
       val i = out.indexOfFirst { it.ref == s.ref }
-      if (i >= 0) out[i] = out[i].copy(component = s.component, answer = s.answer ?: out[i].answer?.takeIf { out[i].component == s.component }) else out += s
+      if (i < 0) {
+        out += s
+        continue
+      }
+      val changed = out[i].component != s.component
+      // A question or a confirm shown again, later: a new showing, whether or not the first was answered (Coach can redraft the
+      // rules before the owner taps), with the server's answer for this showing, as the iPhone and the Mac draw it.
+      val askedAgain = s.component.type in ASKED_ONCE && s.firstAt.isAfter(out[i].firstAt)
+      val moves = (changed && s.component.type == "notice") || askedAgain
+      out[i] = out[i].copy(
+        component = s.component,
+        answer = if (askedAgain) s.answer else s.answer ?: out[i].answer?.takeIf { !changed },
+        firstAt = if (moves) s.firstAt else out[i].firstAt,
+      )
     }
     return out
   }

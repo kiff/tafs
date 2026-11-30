@@ -402,6 +402,20 @@ things (`runtime/src/cloud/approval.ts`):
   A day's total of calls is drafted with `measure: effects` (`draft-the-card@43`): a call KIFF knows had no
   effect (the app refused it and did nothing, or it never left) gives its room back, which an attempts total never does.
   A money tool's amount limit stays a sum.
+  A browser's checkout pay (`browse_pay`, or KIFF's name for it with the grant's suffix) is the
+  exception: it declares no amount argument, since KIFF counts the checkout's signed total, so its
+  agreed figures are its grant's purchase rule, never sums or a count of its calls (`rules.ts`,
+  `payRulesOff`). Each call's amount is `per_purchase`, a day's amount `per_day`, a count a
+  calendar day `purchases_per_day`, a count in a rolling hour `purchases_per_hour`; a figure that
+  asks (or a count of 0 a day) makes it `ask_each_time`, else `within_limits`. A draft whose
+  purchase rule isn't exactly that, or that has a `per_action_max` on the pay or any total but
+  KIFF's count on a Card covering it, is answered `failed: …` with the purchase rule to draft
+  (`pay_purchase`, `pay_total`); a figure a purchase rule can't hold (an item's total, a week's)
+  is refused as such (`pay_rules_unheld`), never moved into the taf's instructions. The money
+  Cards, the count and the figure checks below leave a pay to it. Until KIFF's Card lines word a
+  purchase rule, a pay is signed only asking each time: one agreed or drafted to buy within its
+  limits is answered `pay_within_limits`, and Coach asks the owner whether each purchase asks
+  first (`TAFS_PAY_WITHIN_LIMITS=on` lifts it).
   A draft that limits one of the taf's write tools by its amount (a per-call cap or a total)
   and also counts its calls (`count`, a limit above 0), on the same Card or another, is
   answered `failed: …` too (`count_on_amount`), naming the tool, the count and its item if it
@@ -725,7 +739,12 @@ rather than reading a whole list page through: what's sorted first lands in the 
 (`a-browser-taf@16`). A job that reports pages gives each link a readable name, as a Markdown
 link (`a-browser-taf@17`). For the cheapest of a kind of thing, the shop's category with its filters
 (size, type) comes before a search by words, which mixes in accessories, and each item reported
-names its seller and whether it delivers (`a-browser-taf@18`).
+names its seller and whether it delivers (`a-browser-taf@18`). A taf that pays has its pay granted with KIFF's
+purchase rule: money opened, asked each time unless the owner gave limits for buying within them,
+the owner's categories and limits in minor units, and never a sum, since a pay declares no amount
+(`draft-the-card@58`, `a-browser-taf@19`). Its Card's total is KIFF's count, never a count of 0, since
+every purchase asking is the purchase rule's mode; and after the owner answers a rules notice with Change
+something, Coach shows the rules again before any draft (`draft-the-card@59`).
 
 ## Coach's own tools
 

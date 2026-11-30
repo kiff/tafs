@@ -220,7 +220,7 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
     const suffix = grantSuffix(g.id);
     for (const t of g.request.tools ?? []) {
       const name = fold(t.name || t.tool);
-      if (!name) continue;
+      if (!name || isCheckoutPay(t)) continue;
       const covering = cards.filter((raw) => covers(raw, name));
       if (!covering.length) continue;
       const shown = t.title || t.name || t.tool || name;
@@ -312,6 +312,106 @@ function covers(raw: unknown, name: string): boolean {
   return Array.isArray(card.grants) && card.grants.some((x) => fold((x as { action?: unknown }).action) === name);
 }
 
+/**
+ * A browser grant's checkout pay: planque's browse_pay, or KIFF's name for it (browse_pay and the grant's suffix). It
+ * declares no amount argument (KIFF counts the checkout's signed total), so its limits are never figures on an amount
+ * or a count of its calls: they are its grant's purchase rule (payRulesOff), and the money and figure checks leave it.
+ */
+export function isCheckoutPay(t: { name?: string; tool?: string }): boolean {
+  const pay = /^browse_pay(_[a-z0-9]+)?$/;
+  return pay.test(fold(t.tool)) || pay.test(fold(t.name));
+}
+
+/** A pay's purchase rule as the agreed rules give it: its mode and the limits the owner agreed, each in minor units or a count. */
+export interface PayPurchase {
+  mode: "ask_each_time" | "within_limits";
+  per_purchase?: number;
+  per_day?: number;
+  purchases_per_day?: number;
+  purchases_per_hour?: number;
+}
+
+/** Why a pay's drafted Cards aren't its agreed rules (payRulesOff). */
+export type PayOff =
+  | { kind: "missing"; tool: string }
+  | { kind: "unheld"; tool: string; limit: AgreedLimit }
+  | { kind: "total"; tool: string; quantity: string; window: string; limit: number }
+  | { kind: "purchase"; tool: string; want: PayPurchase }
+  | { kind: "within_limits"; tool: string };
+
+const PURCHASE_LIMITS = ["per_purchase", "per_day", "purchases_per_day", "purchases_per_hour"] as const;
+
+/**
+ * The first checkout pay whose drafted Cards aren't the purchase rule its agreed rules give, or undefined. An agreed
+ * figure maps to the pay's purchase rule (30 Nov, a test purchase: the rules check built sum(amount) Cards for a pay, which KIFF
+ * refused, and moved "3 purchases a day" into the taf's instructions): an amount for each call is per_purchase, a
+ * day's amount per_day, a count a calendar day purchases_per_day, a count in a rolling hour purchases_per_hour. A figure
+ * that asks (or a count of 0 a day, every purchase asks) makes it ask each time, else it buys within its limits. Any
+ * other figure (an item's total, a week's) is one a purchase rule can't hold: refused, never moved anywhere. The
+ * drafted purchase must be exactly that, with no other limit, no per_action_max on the pay, and no total on a Card
+ * covering it but KIFF's own count. Its currency and categories are the owner's words (Coach's skill and KIFF hold
+ * them), never a figure here. Unless `withinLimits` (false by default, so a caller that doesn't say so never allows it), a
+ * pay that would buy without asking (agreed or drafted so) is refused as such: only asking each time is signed.
+ */
+export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], withinLimits = false): PayOff | undefined {
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+  for (const g of grants) {
+    const suffix = grantSuffix(g.id);
+    for (const t of g.request.tools ?? []) {
+      const name = fold(t.name || t.tool);
+      if (!name || t.read_only || !isCheckoutPay(t)) continue;
+      const covering = cards.filter((raw) => covers(raw, name));
+      if (!covering.length) continue;
+      const tool = t.title || t.name || t.tool || name;
+      const rule = ruleOf(t, suffix, rules);
+      if (!rule) return { kind: "missing", tool };
+      let asks = rule.over === "ask";
+      const want: Omit<PayPurchase, "mode"> = {};
+      for (const l of rule.limits ?? []) {
+        const q = fold(l.quantity), w = fold(l.window);
+        if ((l.over ?? rule.over) === "ask") asks = true;
+        if (fold(l.per)) return { kind: "unheld", tool, limit: l };
+        if (q.startsWith("sum(") && w === "call") want.per_purchase = l.limit;
+        else if (q.startsWith("sum(") && w === "calendar_day") want.per_day = l.limit;
+        else if (q === "count" && w === "calendar_day" && l.limit === 0) asks = true;
+        else if (q === "count" && w === "calendar_day" && l.limit === KIFF_COUNT_A_DAY) continue;
+        else if (q === "count" && w === "calendar_day") want.purchases_per_day = l.limit;
+        else if (q === "count" && w === "rolling_1h") want.purchases_per_hour = l.limit;
+        else return { kind: "unheld", tool, limit: l };
+      }
+      const wanted: PayPurchase = { mode: asks ? "ask_each_time" : "within_limits", ...want };
+      // Until KIFF's Card lines word a purchase rule, a pay that buys without asking would have the owner sign its limits
+      // unseen: only asking each time is signed (withinLimits off), whatever was drafted.
+      const draftedWithin = covering.some((raw) => {
+        const grants = (raw as { grants?: unknown }).grants;
+        return Array.isArray(grants) && (grants as Array<{ action?: unknown; purchase?: { mode?: unknown } } | null>)
+          .some((x) => fold(x?.action) === name && x?.purchase?.mode === "within_limits");
+      });
+      if (!withinLimits && (wanted.mode === "within_limits" || draftedWithin)) return { kind: "within_limits", tool };
+      let drafted: Record<string, unknown> | undefined;
+      let grantsOnPay = 0;
+      for (const raw of covering) {
+        const card = raw as { grants?: unknown; aggregates?: unknown };
+        for (const x of (Array.isArray(card.grants) ? card.grants : []) as Array<{ action?: unknown; purchase?: unknown; per_action_max?: unknown }>) {
+          if (fold(x.action) !== name) continue;
+          grantsOnPay++;
+          if (Array.isArray(x.per_action_max) && x.per_action_max.length) return { kind: "purchase", tool, want: wanted };
+          if (x.purchase && typeof x.purchase === "object") drafted = x.purchase as Record<string, unknown>;
+        }
+        for (const a of (Array.isArray(card.aggregates) ? card.aggregates : []) as Array<{ quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown }>) {
+          const kiffs = fold(a.quantity) === "count" && fold(a.window) === "calendar_day" && !fold(a.per) && a.limit === KIFF_COUNT_A_DAY;
+          if (!kiffs) return { kind: "total", tool, quantity: String(a.quantity ?? ""), window: String(a.window ?? ""), limit: num(a.limit) };
+        }
+      }
+      if (grantsOnPay !== 1 || !drafted || drafted.mode !== wanted.mode) return { kind: "purchase", tool, want: wanted };
+      for (const k of PURCHASE_LIMITS) {
+        if (num(drafted[k]) !== (wanted[k] ?? 0)) return { kind: "purchase", tool, want: wanted };
+      }
+    }
+  }
+  return undefined;
+}
+
 /** A Card tafs cloud builds for a money tool: one action, the agreed figures, and what happens past them. */
 export interface MoneyCard {
   id: string;
@@ -354,7 +454,7 @@ export function cardsFromRules(grants: readonly ApprovalGrant[], rules: readonly
     const suffix = grantSuffix(g.id);
     for (const t of g.request.tools ?? []) {
       const action = (t.name || t.tool || "").trim();
-      if (!action || t.read_only || t.setup_reads || out.some((m) => fold(m.action) === fold(action))) continue;
+      if (!action || t.read_only || t.setup_reads || isCheckoutPay(t) || out.some((m) => fold(m.action) === fold(action))) continue;
       const rule = ruleOf(t, suffix, rules);
       if (!rule?.limits?.some((l) => summed(l.quantity))) continue;
       const tool = t.title || action;
@@ -660,7 +760,7 @@ export function rulesUnnamedFigures(grants: readonly ApprovalGrant[], cards: rea
   for (const g of grants) {
     for (const t of g.request.tools ?? []) {
       const name = fold(t.name || t.tool);
-      if (!name) continue;
+      if (!name || isCheckoutPay(t)) continue;
       const before = fold(t.tool || t.name);
       const rule = rules.find((r) => fold(r.tool) === before) ?? rules.find((r) => fold(r.tool) === name);
       if (!rule?.limits) continue;
