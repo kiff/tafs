@@ -1,0 +1,1 @@
+- **A browser connection reads as its site, exactly as granted (tafs cloud).** A taf's setup named a browser connection by its host, title-cased as if it were an app's name ("Shop.Example.Com" for shop.example.com). It now reads as its sites, lowercase and letter for letter.
