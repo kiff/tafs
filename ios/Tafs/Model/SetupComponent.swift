@@ -228,6 +228,14 @@ struct SetupThread: Equatable {
         guard let newest, newest.component.type == .notice else { return false }
         return !(newest.component.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
+
+    /// Whether a confirm may offer one of its options: an `agree` only under its rules notice (it must name one in
+    /// `agrees`, and `mayAgree` must hold), whatever else the confirm says, so no Agree is ever drawn over rules the owner
+    /// wasn't shown. Any other option as `mayAgree` says.
+    func mayOffer(_ option: String, on confirm: ShownComponent) -> Bool {
+        if option == "agree" { return confirm.component.agrees != nil && mayAgree(confirm) }
+        return mayAgree(confirm)
+    }
     /// The session Setup is at work in now, as tafs cloud says (kiff/tafs#58); nil when idle.
     var working: String?
     /// How the tasks Coach handed tafs went, waiting for Coach's next turn (kiff/tafs#206).

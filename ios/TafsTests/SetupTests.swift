@@ -2895,9 +2895,17 @@ final class SetupTests: XCTestCase {
         let sameTime = try shown(#"{"type":"notice","id":"rules-1","text":" "}"#, 5)
         thread.components = [try shown(#"{"type":"notice","id":"rules-1","# + words + "}", 5), sameTime, confirm]
         XCTAssertFalse(thread.mayAgree(confirm), "at the same time, the later card in the thread is the newer")
+        XCTAssertTrue(thread.mayOffer("agree", on: confirm))
+        XCTAssertTrue(thread.mayOffer("change", on: confirm))
+        // An `agree` is never offered without its notice, even on a confirm that names none: the other options are.
         let plain = try shown(#"{"type":"confirm","id":"c2","text":"Go on?","# + options + "}", 30)
         XCTAssertNil(plain.component.agrees)
         XCTAssertTrue(thread.mayAgree(plain), "a confirm that agrees to nothing is drawn as before")
+        XCTAssertFalse(thread.mayOffer("agree", on: plain), "no Agree on a confirm that names no rules notice")
+        XCTAssertTrue(thread.mayOffer("change", on: plain))
+        thread.components = [confirm]
+        XCTAssertFalse(thread.mayOffer("agree", on: confirm), "no Agree when its notice is missing")
+        XCTAssertFalse(thread.mayOffer("change", on: confirm), "nor any option on that card")
     }
 
     static func component(_ json: String) throws -> SetupComponent {

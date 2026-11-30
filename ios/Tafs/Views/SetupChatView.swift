@@ -1494,7 +1494,7 @@ struct SetupComponentView: View {
                 // (`SetupThread.mayAgree`): nothing is agreed blind. Without it, no option at all.
                 if model.setupThread.mayAgree(shown) {
                     WrapRow(spacing: 8) {
-                        ForEach(c.options ?? [], id: \.self) { option in
+                        ForEach((c.options ?? []).filter { model.setupThread.mayOffer($0.value, on: shown) }, id: \.self) { option in
                             Button(option.label) {
                                 Haptics.tap()
                                 Task { await model.answer(c, option.value) }

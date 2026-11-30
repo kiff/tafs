@@ -1100,7 +1100,10 @@ confirm in the same conversation (the later in the thread, at the same time) mus
 show an id again, and tafs cloud judges against the newest notice, so an older one with words never stands in for a newer
 one without. With no such notice (missing, empty, another conversation's, shown after it, or another kind of card under that
 id), the confirm shows its question and no option, and `AppModel.answer` sends nothing for it, so nothing is agreed blind.
-tafs cloud counts an `agree` only under a rules notice shown before it; this is the second lock, the one the owner sees.
+An option whose value is `agree` is offered only that way (`SetupThread.mayOffer`), whether or not its confirm names a
+notice: a confirm that offers `agree` with no `agrees` draws its other options and no Agree, and `AppModel.answer` sends no
+`agree` for it. tafs cloud counts an `agree` only under a rules notice shown before it; this is the second lock, the one the
+owner sees.
 As Android and the Mac. Test: `SetupTests.testAConfirmThatAgreesToRulesNeedsItsNoticeDrawnAbove`.
 
 ## Coach waiting
