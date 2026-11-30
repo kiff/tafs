@@ -491,15 +491,24 @@ enum KIFFMapping {
         a.unicodeScalars.lexicographicallyPrecedes(b.unicodeScalars)
     }
 
-    /// A Card view's lines in KIFF's own words, as the taf's page draws them: a single Card's as one block, a grouped
-    /// view's one block for each of its Cards (never merged); each line `visible`, blank ones and empty blocks left
-    /// out; nil when none is left.
+    /// A Card view's lines in KIFF's own words, as the taf's page draws them: a single Card's as one block; a grouped
+    /// view's one block for each of its Cards (never merged), and only when **every** Card it shows (`ids`) has its own,
+    /// else none, so one worded Card never stands in for the group and a Card's limits are never left out. Each line
+    /// `visible`, blank ones left out; nil when there's nothing to draw.
     static func signedLines(_ c: TafsCloud.HomeTaf.CardView) -> [[String]]? {
         let keep = { (lines: TafsCloud.HomeTaf.CardView.SignedLines?) -> [String] in
             (lines?.values ?? []).map(visible).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         }
-        let blocks = ([keep(c.lines)] + (c.cards?.values ?? []).map { keep($0.lines) }).filter { !$0.isEmpty }
-        return blocks.isEmpty ? nil : blocks
+        guard let ids = c.ids?.values, !ids.isEmpty else {
+            let single = keep(c.lines)
+            return single.isEmpty ? nil : [single]
+        }
+        var byID: [String: [String]] = [:]
+        for card in c.cards?.values ?? [] {
+            if let id = card.id { byID[id] = keep(card.lines) }
+        }
+        let blocks = ids.map { byID[$0] ?? [] }
+        return blocks.allSatisfy({ !$0.isEmpty }) ? blocks : nil
     }
 
     /// A line from KIFF, a vendor or a taf as the approval and the record draw it: no direction

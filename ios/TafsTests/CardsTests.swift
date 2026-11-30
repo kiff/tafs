@@ -61,18 +61,27 @@ final class CardsTests: XCTestCase {
                "calls":null,"lines":"not a list"},
               {"id":"draft","title":"Pay a checkout","environment":"","live":true,"active":true,"expires":null,"rules":[],"total":null,
                "calls":null,"ids":["c1","c2"],
-               "cards":[{"id":"c1","lines":["Buys: 1 purchase a day"]},{"id":"c2","lines":["Buys: 1 purchase a day"," "]},{"id":"c3","lines":[]},"odd"]}]}}],
+               "cards":[{"id":"c1","lines":["Buys: 1 purchase a day"]},{"id":"c2","lines":["Buys: 1 purchase a day"," "]},{"id":"c3","lines":[]},"odd"]},
+              {"id":"half","title":"Pay a checkout","environment":"","live":true,"active":true,"expires":null,"rules":[],"total":null,
+               "calls":null,"ids":["c1","c2"],"cards":[{"id":"c1","lines":["Buys: 1 purchase a day"]}]},
+              {"id":"single","title":"Pay a checkout","environment":"","live":true,"active":true,"expires":null,"rules":[],"total":null,
+               "calls":null,"cards":[{"id":"c9","lines":["Buys: 1 purchase a day"]}]}]}}],
          "others":[],"removing":[]}
         """#
         let home = try KIFFClient.decoder.decode(TafsCloud.Home.self, from: Data(json.utf8))
         let cards = try XCTUnwrap(KIFFMapping.taf(home.tafs[0], id: UUID(), owner: "You").kiffCards)
-        XCTAssertEqual(cards.map(\.id), ["buy", "old", "draft"], "a malformed lines field leaves the Card read")
+        XCTAssertEqual(cards.map(\.id), ["buy", "old", "draft", "half", "single"], "a malformed lines field leaves the Card read")
         XCTAssertEqual(cards[0].lines, [["May move money", "Buys: asks you each time \u{00B7} up to \u{20AC}5 a purchase \u{00B7} \u{20AC}15 a day \u{00B7} 3 a day",
                                          "Pays shop.example"]])
         XCTAssertNil(cards[1].lines, "lines of another shape are none")
         // A draft's several Cards shown as one: each Card's lines apart, the same line on each kept on each; a Card
         // with none, or an entry of another shape, adds no block.
         XCTAssertEqual(cards[2].lines, [["Buys: 1 purchase a day"], ["Buys: 1 purchase a day"]])
+        // A grouped view where one of its Cards has no KIFF lines: none drawn, so the app's words show every Card's limits,
+        // never one worded Card in place of the group.
+        XCTAssertNil(cards[3].lines, "one Card unworded: KIFF's blocks aren't drawn")
+        // No `ids`: a single Card, read from its own `lines` only (none here).
+        XCTAssertNil(cards[4].lines)
         // A grouped view's cards of another shape: none, and the view still read.
         let odd = try KIFFClient.decoder.decode(TafsCloud.HomeTaf.CardView.Grouped.self, from: Data(#"{"c1":1}"#.utf8))
         XCTAssertEqual(odd.values, [])

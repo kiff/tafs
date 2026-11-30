@@ -265,9 +265,11 @@ final class TafsCloud {
             /// A draft's several Cards shown as one: each Card's own lines in KIFF's words, never merged, so a
             /// limit on each reads on each. Nil for a single Card.
             var cards: Grouped? = nil
+            /// A grouped view's KIFF Card ids, every one it shows; nil for a single Card. Read leniently, as `lines`.
+            var ids: SignedLines? = nil
 
             enum CodingKeys: String, CodingKey {
-                case id, title, environment, live, active, expires, rules, total, calls, counted, lines, cards
+                case id, title, environment, live, active, expires, rules, total, calls, counted, lines, cards, ids
                 case eachItem = "each_item"
             }
 
