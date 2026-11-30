@@ -85,7 +85,10 @@ limits an action to some values (`resources`: who a mail may go to)**, on a new 
 or on one it retires. The app's own lines never word an opening or a scope, so `KIFFClient.draft` and `draftRaw` refuse
 such a draft, if it isn't signed yet, when it comes without KIFF's `lines` (`CardWordsMissing`). The card or the version
 then says "couldn't be read" with "KIFF's words for this Card are missing, so it can't be approved. Nothing was
-approved." (`approval.card_words_missing`), before any Face ID, as Android and the Mac do.
+approved." (`approval.card_words_missing`), before any Face ID, as Android and the Mac do. **Coach's own Cards**, which go
+to KIFF from tafs cloud's body and are never read back through `draft(id:)`, get the same check before the Face ID
+(`KIFFClient.cardsUnworded`): a Card in the body that opens or is scoped is signed only when the step drew KIFF's lines
+for it, Card for Card.
 
 Each taf has one `DoorsModel` (`AppModel.doors(for:)`), shared by Setup › Starts when and its chat,
 so a door's knocks sit in the chat at their own times (`ChatItem.knock`). A paired sender's

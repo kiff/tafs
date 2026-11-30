@@ -1562,6 +1562,31 @@ final class KIFFClient {
         return draft
     }
 
+    /// Coach's own Cards, as tafs cloud built the draft's body (`{"cards": […]}`), against the lines of KIFF's preview of
+    /// them that the step drew, Card for Card: a Card that opens a category or is scoped (`resources`) with none of KIFF's
+    /// lines drawn for it, or past the last Card drawn, is never signed. A body that doesn't read is never signed either.
+    /// These Cards go to KIFF without being read back through `draft(id:)`, so they're checked here before the Face ID,
+    /// as the drafts the phone reads are (`opensUnworded`), and as Android's and the Mac's.
+    static func cardsUnworded(body: Data, drawn: [[String]]) -> Bool {
+        guard let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any] else { return true }
+        guard let raw = object["cards"] else { return false }
+        guard let cards = raw as? [[String: Any]] else { return true }
+        for (i, card) in cards.enumerated() {
+            let grants = card["grants"] as? [[String: Any]] ?? []
+            let worded = grants.allSatisfy { grant in
+                let opens: Bool = {
+                    guard let o = grant["opens"], !(o is NSNull) else { return false }
+                    return (o as? [Any]).map { !$0.isEmpty } ?? true
+                }()
+                let scoped = grant["resources"].map { !($0 is NSNull) } ?? false
+                return !opens && !scoped
+            }
+            if worded { continue }
+            if i >= drawn.count || drawn[i].allSatisfy({ $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) { return true }
+        }
+        return false
+    }
+
     /// A draft refused because a Card opens a category KIFF sent no words for: its reason, in the owner's words,
     /// is what the card or the version says after "couldn't be read". Nothing was approved.
     struct CardWordsMissing: LocalizedError, Equatable {

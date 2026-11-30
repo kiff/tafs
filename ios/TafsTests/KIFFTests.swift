@@ -222,6 +222,28 @@ final class KIFFTests: XCTestCase {
         XCTAssertEqual(plainRead.lines, ["Refund a payment"])
     }
 
+    /// Coach's own Cards go to KIFF from tafs cloud's body, never read back through `draft(id:)`: a Card in the body that
+    /// opens a category or is scoped is signed only when the step drew KIFF's lines for it, Card for Card.
+    func testCoachsOwnCardThatOpensOrIsScopedIsSignedOnlyWithKIFFsLinesDrawn() throws {
+        func body(_ cards: [[String: Any]]) -> Data {
+            try! JSONSerialization.data(withJSONObject: ["agent_id": "setup", "label": "Coach", "cards": cards])
+        }
+        let reads: [String: Any] = ["id": "coach-reads", "grants": [["action": "tafs_state"] as [String: Any]]]
+        let opens: [String: Any] = ["id": "coach-desk", "grants": [["action": "door_send_d1", "opens": [["class": "irreversible"]]] as [String: Any]]]
+        let scoped: [String: Any] = ["id": "coach-desk", "grants": [["action": "door_answer_d1", "resources": ["parameter": "to", "values": ["a@desk.example"]] as [String: Any]] as [String: Any]]]
+        let words = [["Read your tafs"], ["Send an email · only to: a@desk.example", "May do what can't be undone"]]
+
+        XCTAssertFalse(KIFFClient.cardsUnworded(body: body([reads, opens]), drawn: words), "each Card drawn with KIFF's lines")
+        XCTAssertFalse(KIFFClient.cardsUnworded(body: body([reads]), drawn: [[]]), "a Card that opens nothing needs no lines of KIFF's")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: body([reads, opens]), drawn: [["Read your tafs"], []]), "an opening drawn with no lines")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: body([reads, scoped]), drawn: [["Read your tafs"], ["  "]]), "a scope drawn with blank lines")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: body([reads, opens]), drawn: [["Read your tafs"]]), "fewer Cards drawn than the body holds")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: body([["grants": [["action": "x", "opens": "irreversible"] as [String: Any]]] as [String: Any]]), drawn: [[]]), "an opening that isn't a list")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: Data("not json".utf8), drawn: words), "a body that doesn't read")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: Data(#"{"cards":{"x":1}}"#.utf8), drawn: words), "cards that aren't a list")
+        XCTAssertFalse(KIFFClient.cardsUnworded(body: body([["grants": [["action": "x", "opens": [] as [Any], "resources": NSNull()] as [String: Any]]] as [String: Any]]), drawn: [[]]), "an empty opening list and a null scope")
+    }
+
     func testDeviceSignInPendingThenToken() async throws {
         let client = makeClient()
         StubProtocol.responses["POST /v1/auth/device/start"] = (200, #"{"device_code":"dc","user_code":"ABCD-EFGH","verification_uri":"https://app.test/auth/device","verification_uri_complete":"https://app.test/auth/device?code=ABCD-EFGH","expires_in":600,"interval":5}"#)
