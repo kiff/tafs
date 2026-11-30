@@ -135,7 +135,7 @@ final class BrowserWaysTests: XCTestCase {
 
     /// A route a site refused (tafs cloud's `browsing.refused`) draws tafs cloud's line and its sites in the switch's place,
     /// with no switch, even one sent beside it: moving the taf to the owner's Chrome would get past the site's answer. A
-    /// refusal without words is none, and the switch reads as before.
+    /// refusal in any shape means no switch, even one with no words to draw; only a null refusal is none.
     func testARouteASiteRefusedOffersNoSwitch() throws {
         func browsing(_ extra: String) throws -> BrowserWays.Browsing {
             try decode(BrowserWays.Browsing.self, #"{"sites":["portal.example"],"way":"cloud","way_words":{"title":"Cloud browser","line":"l"}"# + extra + "}")
@@ -152,9 +152,14 @@ final class BrowserWaysTests: XCTestCase {
         let both = try browsing(sw + refused)
         XCTAssertNil(both.switchTo, "a refused route never offers the switch, even one sent with it")
         XCTAssertEqual(both.refused?.words, "This site refused automated browsing.")
-        let wordless = try browsing(sw + #","refused":{"sites":["portal.example"]}"#)
-        XCTAssertNil(wordless.refused, "a refusal with no words is none")
-        XCTAssertEqual(wordless.switchTo?.button, "Use your Chrome instead")
+        for shape in [#"{"sites":["portal.example"]}"#, #"{"words":""}"#, #"true"#, #"[]"#, #""yes""#] {
+            let odd = try browsing(sw + #","refused":"# + shape)
+            XCTAssertNil(odd.refused, "nothing to draw: \(shape)")
+            XCTAssertNil(odd.switchTo, "a refusal in any shape means no switch: \(shape)")
+        }
+        let none = try browsing(sw + #","refused":null"#)
+        XCTAssertNil(none.refused)
+        XCTAssertEqual(none.switchTo?.button, "Use your Chrome instead", "a null refusal is none")
     }
 
     /// planque's live sign-in view opens only on planque's own https origin: the same scheme, host and port, never a suffix.
