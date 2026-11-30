@@ -1,0 +1,3 @@
+• Las reglas de Coach aparecen ahora justo encima de la pregunta que te pide aceptarlas, y solo puedes aceptar cuando están ahí. Si no llegan, aún puedes cambiar algo.
+• Cuenta › Chrome: vincula un Chrome escaneando el código que muestra su panel lateral de tafs y comprueba que ambas pantallas muestran los mismos cuatro caracteres antes de tu huella.
+• Una línea de pago que la app no puede mostrar entera ya no se puede aprobar.

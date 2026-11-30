@@ -1,0 +1,3 @@
+• Coachs Regeln stehen jetzt direkt über der Frage, ob du ihnen zustimmst, und zustimmen kannst du erst, wenn sie da sind. Kommen sie nicht an, kannst du trotzdem etwas ändern.
+• Konto › Chrome: Kopple ein Chrome, indem du den Code scannst, den sein tafs-Seitenbereich zeigt, und prüfe vor deinem Fingerabdruck, dass beide Bildschirme dieselben vier Zeichen zeigen.
+• Eine Checkout-Zeile, die die App nicht vollständig zeigen kann, lässt sich nicht mehr genehmigen.

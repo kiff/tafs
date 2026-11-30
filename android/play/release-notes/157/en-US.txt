@@ -1,0 +1,3 @@
+• Coach's rules now show right above the question that asks you to agree to them, and you can agree only once they're there. If they don't come through, you can still change something instead.
+• Account › Chrome: pair a Chrome by scanning the code its tafs side panel shows, then check both screens show the same four characters before your fingerprint.
+• A checkout line the app can't show in full can no longer be approved.
