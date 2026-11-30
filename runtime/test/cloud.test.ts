@@ -4333,6 +4333,20 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(made.status).toBe(409);
     expect(String(made.body.error)).toContain(`this version's Card covering "browse_pay_vqdf" has a total of 6 on count per calendar_day.`);
     expect(w.agents.versions.get(`t_acme|${RAE}`)).toHaveLength(2);
+    // KIFF's answer with no list of Cards (not even null for none) is never a draft with no Card: 503 on every path, nothing done.
+    w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: "unread" } as never, drf_v3: { status: "draft", agent_id: "rae", cards: "unread" } as never };
+    for (const [path, body] of [["versions/2/switch", undefined], ["versions/2/try", undefined], ["versions", { note: "Buys up to 6 a day", draft: "drf_v3" }]] as const) {
+      const r = await call(w, "POST", `/v1/tafs/${RAE}/${path}`, { token: "ana", ...(body ? { body } : {}) });
+      expect(r.status, path).toBe(503);
+      expect(String(r.body.error), path).toContain("couldn't be read to check it");
+    }
+    w.account.drafts = { drf_v2: { status: "confirmed", agent_id: "rae", cards: "unread" } as never };
+    const unread = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana" });
+    expect(unread.status).toBe(503);
+    expect(String(unread.body.error)).toBe("version 2's Card couldn't be read to check it: try again");
+    expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
+    expect(w.agents.versions.get(`t_acme|${RAE}`)).toHaveLength(2);
+    expect(w.agents.versions.get(`t_acme|${RAE}`)?.find((v) => v.live)?.n).toBe(1);
     // KIFF's count alone, its purchases a day in the purchase rule: the switch begins.
     draft(kiffs);
     const ok = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });

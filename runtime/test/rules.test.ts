@@ -524,6 +524,10 @@ describe("payShapeOff", () => {
       .toEqual({ kind: "total", tool: "browse_pay", quantity: "count", window: "calendar_day", limit: 10000, per: "order_id" });
     expect(payShapeOff([{ grants: [{ action: "browse_checkout_vqdf" }, { action: "browse_pay_vqdf", per_action_max: [{ quantity: "amount", limit: 500 }] }], aggregates: [kiffs] }]))
       .toEqual({ kind: "per_action_max", tool: "browse_pay_vqdf" });
+    // A per_action_max in any other form is still a limit on the pay; none (absent, null or empty) is none.
+    expect(payShapeOff([{ grants: [{ action: "browse_pay_vqdf", per_action_max: { quantity: "amount", limit: 500 } }], aggregates: [kiffs] }]))
+      .toEqual({ kind: "per_action_max", tool: "browse_pay_vqdf" });
+    for (const none of [null, []]) expect(payShapeOff([{ grants: [{ action: "browse_pay_vqdf", per_action_max: none }], aggregates: [kiffs] }])).toBeUndefined();
     // Another tool's Card keeps its own totals; a Card that doesn't cover a pay says nothing, nor does a malformed one.
     expect(payShapeOff([{ grants: [{ action: "send_email_a1" }], aggregates: [{ quantity: "count", limit: 6, window: "calendar_day" }] }, null, { grants: "x" }])).toBeUndefined();
     expect(payShapeOff([{ grants: [{ action: "browse_payment_vqdf" }], aggregates: [{ quantity: "count", limit: 6, window: "calendar_day" }] }])).toBeUndefined();

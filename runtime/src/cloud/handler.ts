@@ -5658,7 +5658,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
       if (!d || !issued(d.status)) throw new HTTPError(409, "confirm this version's Card first");
       // A re-pointed Card confirmed in KIFF straight away is held to the same check as at try and switch.
       await keepsVersionTools(event, taf, version, draft, deps);
-      await payShapeHolds(event, n, draft, deps, d.cards ?? []);
+      await payShapeHolds(event, n, draft, deps, d.cards);
     } else {
       // No Card to confirm: a plain tap installs it only when nothing widens and the Cards hold every write, as
       // worked out now, never as the app read it; otherwise the install is the phone's signed act (versionSigned).
@@ -6032,7 +6032,7 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
     const d = await draftInfo(bearer(event), draft, deps.fetch, deps.kiffBase, (deps.now ?? (() => new Date()))());
     if (!d || d.agent !== taf.kiffAgent) throw new HTTPError(409, "that draft isn't this taf's");
     if (d.status !== "draft") throw new HTTPError(409, `that draft is ${d.status}: draft it again`);
-    await payShapeHolds(event, 0, draft, deps, d.cards ?? []);
+    await payShapeHolds(event, 0, draft, deps, d.cards);
   }
   // Its places, checked as the dial checks them: a taf place by this account's record (400 otherwise).
   // Its job's own instructions, rewritten in full (a taf with its own job): the paragraph every run reads first, a site list
@@ -6857,7 +6857,8 @@ function versionDraft(taf: Taf, version: AgentVersion): string | undefined {
  * Card reaches the owner through try, switch and install instead, so it is checked there, from the draft as KIFF shows
  * it, before the owner signs and again before it goes live (30 Nov, a test purchase: an improvement drafted "6 a day" as
  * the pay Card's count of calls, it was signed and installed, and the pay was refused once 6 calls were made). A draft
- * KIFF can't show is refused too: what the owner signs couldn't be checked.
+ * KIFF can't show is refused too: what the owner signs couldn't be checked. Cards a caller read already are used as they
+ * are; none read (KIFF's answer had no list of them) is read again, never taken for a draft with no Card.
  */
 async function payShapeHolds(event: HTTPEvent, n: number, draftID: string, deps: Deps, cards?: unknown[]): Promise<void> {
   const read = cards ?? (await draftInfo(bearer(event), draftID, deps.fetch, deps.kiffBase).catch(() => undefined))?.cards;

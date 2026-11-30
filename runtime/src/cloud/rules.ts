@@ -498,7 +498,9 @@ export function payShapeOff(cards: readonly unknown[]): PayShapeOff | undefined 
     const tool = String(pay.action);
     for (const g of pays) {
       if (!isCheckoutPay({ tool: typeof g?.action === "string" ? g.action : "" })) continue;
-      if (Array.isArray(g?.per_action_max) && g.per_action_max.length) return { kind: "per_action_max", tool: String(g.action) };
+      // Any per_action_max but none (absent, null or empty): one KIFF reads differently is still a limit on the pay.
+      const max = g?.per_action_max;
+      if (max !== undefined && max !== null && !(Array.isArray(max) && max.length === 0)) return { kind: "per_action_max", tool: String(g?.action) };
     }
     for (const a of (Array.isArray(card.aggregates) ? card.aggregates : []) as Array<{ quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown } | null>) {
       const kiffs = fold(a?.quantity) === "count" && fold(a?.window) === "calendar_day" && !fold(a?.per) && a?.limit === KIFF_COUNT_A_DAY;
