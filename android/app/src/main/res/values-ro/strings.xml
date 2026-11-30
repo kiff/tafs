@@ -79,6 +79,7 @@
     <string name="approval_cant_approve_none_enrolled">Aprobarea are nevoie de o amprentă pe acest telefon.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Senzorul de amprentă nu poate fi folosit acum. Încercați din nou peste câteva momente.</string>
     <string name="approval_cant_approve_unsupported">Acest telefon nu poate aproba. Aprobați de pe alt dispozitiv compatibil.</string>
+    <string name="approval_card_words_missing">Lipsește textul KIFF pentru acest Card, așa că nu poate fi aprobat. Nu s-a aprobat nimic.</string>
     <string name="approval_check_again">Verificați din nou</string>
     <string name="approval_check_timed_out">Timpul pentru verificarea amprentei a expirat. Încercați din nou.</string>
     <string name="approval_continue_without">Continuați fără aprobări</string>

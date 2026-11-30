@@ -169,6 +169,8 @@ enum Words {
             /// This phone can't approve. Approve from another supported device.
             static var unsupported: String { Words.line("approval.cant_approve.unsupported") }
         }
+        /// KIFF's words for this Card are missing, so it can't be approved. Nothing was approved.
+        static var cardWordsMissing: String { Words.line("approval.card_words_missing") }
         /// Check again
         static var checkAgain: String { Words.line("approval.check_again") }
         /// The fingerprint check timed out. Try again.

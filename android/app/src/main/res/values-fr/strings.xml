@@ -78,6 +78,7 @@
     <string name="approval_cant_approve_none_enrolled">Approuver nécessite une empreinte sur ce téléphone.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Le capteur d\'empreintes ne peut pas être utilisé pour le moment. Réessayez dans un instant.</string>
     <string name="approval_cant_approve_unsupported">Ce téléphone ne peut pas approuver. Approuvez depuis un autre appareil compatible.</string>
+    <string name="approval_card_words_missing">Les textes de KIFF pour cette Card sont manquants, elle ne peut donc pas être approuvée. Rien n\'a été approuvé.</string>
     <string name="approval_check_again">Vérifier à nouveau</string>
     <string name="approval_check_timed_out">La vérification de l\'empreinte a expiré. Réessayez.</string>
     <string name="approval_continue_without">Continuer sans approbations</string>

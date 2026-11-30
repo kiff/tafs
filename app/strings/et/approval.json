@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "Kinnitamiseks on selles telefonis vaja sõrmejälge.",
   "approval.cant_approve.temporarily_unavailable": "Sõrmejäljeandurit ei saa praegu kasutada. Proovi hetke pärast uuesti.",
   "approval.cant_approve.unsupported": "See telefon ei saa kinnitada. Kinnita mõnest teisest toetatud seadmest.",
+  "approval.card_words_missing": "KIFFi sõnad selle Cardi kohta puuduvad, seega ei saa seda kinnitada. Midagi ei kinnitatud.",
   "approval.check_again": "Kontrolli uuesti",
   "approval.check_timed_out": "Sõrmejälje kontrollimise aeg sai otsa. Proovi uuesti.",
   "approval.continue_without": "Edasi ilma kinnitusteta",

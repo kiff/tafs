@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "Tassyklamak üçin bu telefonda barmak yzy gerek.",
   "approval.cant_approve.temporarily_unavailable": "Barmak yzy datçigi häzir ulanylyp bilinmeýär. Birazdan täzeden synanyşyň.",
   "approval.cant_approve.unsupported": "Bu telefon tassyklap bilmeýär. Goldanýan başga enjamdan tassyklaň.",
+  "approval.card_words_missing": "Bu Card üçin KIFF-iň sözleri ýok, şonuň üçin ony tassyklap bolmaýar. Hiç zat tassyklanmady.",
   "approval.check_again": "Täzeden barlaň",
   "approval.check_timed_out": "Barmak yzy barlagynyň wagty gutardy. Täzeden synanyşyň.",
   "approval.continue_without": "Tassyklamasyz dowam ediň",

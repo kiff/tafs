@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "Persetujuan memerlukan sidik jari di ponsel ini.",
   "approval.cant_approve.temporarily_unavailable": "Sensor sidik jari tidak dapat digunakan saat ini. Coba lagi sebentar lagi.",
   "approval.cant_approve.unsupported": "Ponsel ini tidak dapat menyetujui. Setujui dari perangkat lain yang didukung.",
+  "approval.card_words_missing": "Kata-kata KIFF untuk Card ini tidak ada, jadi Card ini tidak dapat disetujui. Tidak ada yang disetujui.",
   "approval.check_again": "Periksa lagi",
   "approval.check_timed_out": "Pemeriksaan sidik jari kehabisan waktu. Coba lagi.",
   "approval.continue_without": "Lanjutkan tanpa persetujuan",

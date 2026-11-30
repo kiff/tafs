@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "Одобрувањето бара отисок на овој телефон.",
   "approval.cant_approve.temporarily_unavailable": "Сензорот за отисоци сега не може да се користи. Обиди се повторно за малку.",
   "approval.cant_approve.unsupported": "Овој телефон не може да одобрува. Одобри од друг поддржан уред.",
+  "approval.card_words_missing": "Зборовите на KIFF за оваа Card недостасуваат, па не може да се одобри. Ништо не е одобрено.",
   "approval.check_again": "Провери повторно",
   "approval.check_timed_out": "Проверката на отисокот истече. Обиди се повторно.",
   "approval.continue_without": "Продолжи без одобрувања",

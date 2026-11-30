@@ -78,6 +78,7 @@
     <string name="approval_cant_approve_none_enrolled">Aprovar requer uma impressão digital neste telefone.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Não é possível usar o sensor de impressões digitais neste momento. Tente novamente daqui a pouco.</string>
     <string name="approval_cant_approve_unsupported">Este telefone não pode aprovar. Aprove a partir de outro dispositivo compatível.</string>
+    <string name="approval_card_words_missing">Faltam as palavras do KIFF para este Card, por isso não pode ser aprovado. Nada foi aprovado.</string>
     <string name="approval_check_again">Verificar novamente</string>
     <string name="approval_check_timed_out">A verificação da impressão digital esgotou o tempo. Tente novamente.</string>
     <string name="approval_continue_without">Continuar sem aprovações</string>

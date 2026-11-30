@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "Miratimi kërkon një gjurmë gishti në këtë telefon.",
   "approval.cant_approve.temporarily_unavailable": "Sensori i gjurmës së gishtit nuk mund të përdoret tani. Provoni sërish pas pak.",
   "approval.cant_approve.unsupported": "Ky telefon nuk mund të miratojë. Miratoni nga një pajisje tjetër e mbështetur.",
+  "approval.card_words_missing": "Mungojnë fjalët e KIFF për këtë Card, prandaj nuk mund të miratohet. Asgjë nuk u miratua.",
   "approval.check_again": "Kontrolloni sërish",
   "approval.check_timed_out": "Koha për kontrollin e gjurmës së gishtit mbaroi. Provoni sërish.",
   "approval.continue_without": "Vazhdoni pa miratime",

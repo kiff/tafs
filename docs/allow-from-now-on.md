@@ -200,9 +200,11 @@ have gone out on its own").
     (`read_not_compared`): KIFF's `lines` and a grant's `title` are words, and the Card in force's `active`, `domain_id`
     and `hold_expiry_seconds` can't change through a draft this check signs;
   - **a grant's openings** (`opens`, K4: a category the Card opens) are compared among its terms (`DraftGrant.openTerms`), and
-    `opens` isn't among the keys `keysKnown` reads, so a draft that opens anything is never signed here until the apps
-    draw an opening in KIFF's words. Android also refuses a Coach version whose Card opens a category, before any
-    fingerprint ("Couldn't read this version's Card"), for the same reason;
+    `opens` isn't among the keys `keysKnown` reads, so a draft that opens anything is never signed here until the shared
+    key list (`vectors/agent-draft-keys.json`) names it, on every app at once. Everywhere else (Coach's setup, a version,
+    a trial), Android draws a Card that opens a category in KIFF's lines, which word the opening ("May do what can't be
+    undone"); one KIFF sent without them is refused when it's read, before anything is drawn or signed
+    (`KiffClient.draft`/`draftRaw`, `AgentDraft.opensUnworded`, `approval.card_words_missing`);
   - it signs the `version` it read.
 - One signature: the draft's confirm with the approval key KIFF names, with
   `hold: {id, accounting_version}` when the switch is on.

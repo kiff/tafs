@@ -79,6 +79,7 @@
     <string name="approval_cant_approve_none_enrolled">Tvirtinant šiame telefone reikia piršto atspaudo.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Piršto atspaudo jutiklio šiuo metu naudoti negalima. Netrukus bandykite dar kartą.</string>
     <string name="approval_cant_approve_unsupported">Šis telefonas negali tvirtinti. Tvirtinkite kitame palaikomame įrenginyje.</string>
+    <string name="approval_card_words_missing">Trūksta KIFF formuluotės šiai Card, todėl jos negalima patvirtinti. Niekas nepatvirtinta.</string>
     <string name="approval_check_again">Tikrinti dar kartą</string>
     <string name="approval_check_timed_out">Baigėsi piršto atspaudo patikros laikas. Bandykite dar kartą.</string>
     <string name="approval_continue_without">Tęsti be patvirtinimų</string>

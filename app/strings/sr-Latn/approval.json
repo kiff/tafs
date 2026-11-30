@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "Za odobravanje je potreban otisak prsta na ovom telefonu.",
   "approval.cant_approve.temporarily_unavailable": "Senzor otiska prsta trenutno nije moguće koristiti. Pokušajte ponovo za trenutak.",
   "approval.cant_approve.unsupported": "Ovaj telefon ne može da odobrava. Odobrite sa drugog podržanog uređaja.",
+  "approval.card_words_missing": "Nedostaju KIFF-ove reči za ovu Card, pa ne može da se odobri. Ništa nije odobreno.",
   "approval.check_again": "Proverite ponovo",
   "approval.check_timed_out": "Isteklo je vreme za proveru otiska prsta. Pokušajte ponovo.",
   "approval.continue_without": "Nastavite bez odobravanja",

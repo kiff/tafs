@@ -78,6 +78,7 @@
     <string name="approval_cant_approve_none_enrolled">Para aprobar se necesita una huella en este teléfono.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Ahora mismo no se puede usar el sensor de huellas. Vuelve a intentarlo en un momento.</string>
     <string name="approval_cant_approve_unsupported">Este teléfono no puede aprobar. Aprueba desde otro dispositivo compatible.</string>
+    <string name="approval_card_words_missing">Faltan las palabras de KIFF para esta Card, así que no se puede aprobar. No se aprobó nada.</string>
     <string name="approval_check_again">Comprobar de nuevo</string>
     <string name="approval_check_timed_out">Se agotó el tiempo de la comprobación de huella. Vuelve a intentarlo.</string>
     <string name="approval_continue_without">Continuar sin aprobaciones</string>
