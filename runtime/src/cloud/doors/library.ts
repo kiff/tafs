@@ -31,8 +31,8 @@ export const DOOR_LIBRARY: Readonly<Record<string, Readonly<Record<string, Libra
     fr: { subject: "Les achats", text: "Un achat n'est effectué que dans les limites fixées par le client, qui peut exiger d'approuver chacun." },
   },
   "no-password": {
-    en: { subject: "Passwords and codes", text: "No taf ever sees or keeps the customer's password or security codes. The customer signs in, or approves on their phone a sign-in saved in their own browser." },
-    fr: { subject: "Mots de passe et codes", text: "Aucun taf ne voit ni ne conserve jamais le mot de passe ou les codes de sécurité du client. Le client se connecte lui-même, ou approuve sur son téléphone une connexion enregistrée dans son propre navigateur." },
+    en: { subject: "Passwords", text: "A taf never sees a password field's value and never types a password: the customer signs in, or approves on their phone a sign-in saved in their own browser." },
+    fr: { subject: "Mots de passe", text: "Un taf ne voit jamais la valeur d'un champ de mot de passe et ne saisit jamais de mot de passe : le client se connecte lui-même, ou approuve sur son téléphone une connexion enregistrée dans son propre navigateur." },
   },
   "what-we-keep": {
     en: { subject: "What we keep", text: "What a task reads on your pages is kept only in that customer's own account, with card, password and code fields removed first. The customer's sign-in cookies are kept encrypted for that customer only, and deleted when they disconnect." },
