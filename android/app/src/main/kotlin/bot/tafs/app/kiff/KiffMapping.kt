@@ -220,6 +220,12 @@ object KiffMapping {
           calls = c.calls?.let { CardTotal(it.limit, it.used, window(it.window), it.extraRoom, it.baseLimit, it.roomWindowEnd, it.pendingText) },
           counted = c.counted.orEmpty().filter { it.lines.isNotEmpty() },
           eachItem = c.eachItem.orEmpty().filter { it.isNotBlank() },
+          // KIFF's own words for the Card in force, each line with no direction character, as the signing screens draw them.
+          kiffLines = c.lines.orEmpty().map(::visible),
+          // Several Cards shown as one: KIFF's lines only when they cover every Card of the view, so a Card without them is never
+          // drawn as if it had no limits; else the app's own words for all of them.
+          kiffCardLines = c.cards.orEmpty().takeIf { cs -> !c.ids.isNullOrEmpty() && c.ids.toSet() == cs.map { it.id }.toSet() }.orEmpty()
+            .map { it.lines.orEmpty().map(::visible) },
         )
       },
       used = h.card.used.mapNotNull { (action, a) -> amount(a)?.let { action to it } }.toMap(),

@@ -204,6 +204,8 @@ data class DraftGrant(
    * doesn't is never signed here (docs/allow-from-now-on.md).
    */
   val opens: List<kotlinx.serialization.json.JsonElement>? = null,
+  /** A purchase rule (KIFF's `purchase`): only KIFF's lines word it, so a grant with one needs them, as one that opens does. */
+  val purchase: kotlinx.serialization.json.JsonElement? = null,
 ) {
   /** Its openings as comparable text, each a canonical JSON object, in order. */
   val openTerms: List<String> get() = opens.orEmpty().map { Jcs.canonical(it) }.sorted()
@@ -402,7 +404,9 @@ data class AgentDraft(
   val opensUnworded: Boolean
     get() {
       fun unworded(lines: List<String>?, grants: List<DraftGrant>?) =
-        lines.isNullOrEmpty() && grants.orEmpty().any { !it.opens.isNullOrEmpty() || it.resources != null }
+        lines.isNullOrEmpty() && grants.orEmpty().any {
+          !it.opens.isNullOrEmpty() || it.resources != null || (it.purchase != null && it.purchase !is kotlinx.serialization.json.JsonNull)
+        }
       fun unworded(t: DraftTerms?) = t != null && unworded(t.kiffLines, t.grants)
       return cards.orEmpty().any { c -> unworded(c.kiffLines, c.grants) || unworded(c.current) } ||
         retires.orEmpty().any { unworded(it.current) }

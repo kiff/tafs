@@ -71,7 +71,49 @@ data class HomeCardView(
   val counted: List<CountedTool>? = null,
   /** Its totals for each item apart, in tafs cloud's words ("1 call in any 7 days for each invoice id"); none without any. */
   @SerialName("each_item") val eachItem: List<String>? = null,
+  /**
+   * The Card in force in KIFF's own words, as its owner signed it (what it opens, its purchase rule, its totals): drawn as sent in
+   * place of the app's words for its limits. Absent when KIFF sends none. Only text lines are kept.
+   */
+  @Serializable(with = TextLines::class) val lines: List<String>? = null,
+  /** Several Cards shown as one: each Card's own lines in KIFF's words, never merged. A Card without its id or lines is left out. */
+  @Serializable(with = EachCardLines::class) val cards: List<CardLinesView>? = null,
+  /** Several Cards shown as one: their ids, so the app can tell whether KIFF's lines cover every one of them. */
+  val ids: List<String>? = null,
 )
+
+/** One Card's own lines, in KIFF's words, within several shown as one. */
+@Serializable
+data class CardLinesView(val id: String = "", @Serializable(with = TextLines::class) val lines: List<String>? = null)
+
+/** A list of lines read one by one: a line that isn't text, or is blank, is left out; none left, none. */
+object TextLines : kotlinx.serialization.KSerializer<List<String>?> {
+  override val descriptor = kotlinx.serialization.json.JsonElement.serializer().descriptor
+  override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): List<String>? {
+    val e = (decoder as kotlinx.serialization.json.JsonDecoder).decodeJsonElement() as? kotlinx.serialization.json.JsonArray ?: return null
+    return e.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { p -> p.isString }?.content?.takeIf { s -> s.isNotBlank() } }
+      .ifEmpty { null }
+  }
+  override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: List<String>?) {
+    val j = encoder as kotlinx.serialization.json.JsonEncoder
+    j.encodeJsonElement(value?.let { v -> kotlinx.serialization.json.JsonArray(v.map { kotlinx.serialization.json.JsonPrimitive(it) }) } ?: kotlinx.serialization.json.JsonNull)
+  }
+}
+
+/** Each Card's lines read on its own: one with no id or no lines is left out; none left, none. */
+object EachCardLines : kotlinx.serialization.KSerializer<List<CardLinesView>?> {
+  override val descriptor = kotlinx.serialization.json.JsonElement.serializer().descriptor
+  override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): List<CardLinesView>? {
+    val d = decoder as kotlinx.serialization.json.JsonDecoder
+    val e = d.decodeJsonElement() as? kotlinx.serialization.json.JsonArray ?: return null
+    return e.mapNotNull { runCatching { d.json.decodeFromJsonElement(CardLinesView.serializer(), it) }.getOrNull() }
+      .filter { it.id.isNotBlank() && !it.lines.isNullOrEmpty() }.ifEmpty { null }
+  }
+  override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: List<CardLinesView>?) {
+    val j = encoder as kotlinx.serialization.json.JsonEncoder
+    j.encodeJsonElement(value?.let { j.json.encodeToJsonElement(kotlinx.serialization.builtins.ListSerializer(CardLinesView.serializer()), it) } ?: kotlinx.serialization.json.JsonNull)
+  }
+}
 
 /** One tool's "How this is counted": its title, and KIFF's lines for its profile, shown as they are. */
 @Serializable
