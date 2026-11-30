@@ -98,6 +98,8 @@ export const ar: Partial<Words> = {
   approval_reason_card: (taf) => `منح ${taf} الـ Card الخاصة به`,
   approval_reason_connect_unnamed: (vendor) => `توصيل ${vendor}`,
   approval_reason_card_unnamed: "منح الـ taf الـ Card الخاصة به",
+  approval_reason_no_app: (taf: string) => `إعداد ${taf} ليعمل من بابه فقط، بلا تطبيق ولا Card`,
+  approval_reason_no_app_unnamed: "إعداد الـ taf ليعمل من بابه فقط، بلا تطبيق ولا Card",
   work_needs_you_count: (n, form) => by(form, { one: "طلب واحد يحتاجك", two: "طلبان يحتاجانك", few: `${n} طلبات تحتاجك` }, `${n} طلبًا تحتاجك`),
   home_finish_setup: "إنهاء الإعداد",
   home_discard: "تجاهل",
