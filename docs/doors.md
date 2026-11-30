@@ -316,20 +316,25 @@ call:
 - **Once per KIFF operation:** the provider's idempotency key is the permit's operation, and its answer is kept, so a
   retry sends nothing more. To a paired address, the provider sends it as `outbound`, under its own caps (chutchut).
 
-**Connecting them (`send_connect`).** The owner gives a taf its two tools in one confirmation, the way Coach's connect
-step gives Coach's (`coach_tools_step`). The doors read (`GET /v1/tafs/{taf}/doors`) carries `send_connect` while the
-taf has an open email door and one of its tools isn't connected yet at this server:
+**Connecting them (`send_connect`).** The owner gives a taf its two tools and their Cards, the way Coach's connect step
+gives Coach's (`coach_tools_step`). The doors read (`GET /v1/tafs/{taf}/doors`) carries `send_connect` while the taf
+has an open email door and a tool isn't connected at this server yet, or a Card isn't in force:
 
-- **`body`:** the batch for KIFF's gateway (`POST /v1/connections/batch`), one connection per missing tool, named
-  `door_answer_<taf>` and `door_send_<taf>` (the taf's id, lowercase, letters and digits), at `/v1/doors/mcp` in verify
-  mode, with `op` as the idempotency argument and `to` as the resource argument, so a Card can scope who it reaches.
-- **`lines`:** one per tool in the batch, saying what it does, and **`words`** (`title`, `intro`, `other`): the step's
-  words in the person's language, English until a language has its own. Who each tool reaches and how many a day are
-  the Card's lines, which KIFF words.
+- **`connect`,** while a tool is missing: the batch for KIFF's gateway (`POST /v1/connections/batch`), one connection
+  per missing tool, named `door_answer_<taf>` and `door_send_<taf>` (the taf's id, lowercase, letters and digits), at
+  `/v1/doors/mcp` in verify mode, with `op` as the idempotency argument and `to` as the resource argument; and
+  `lines`, one per tool, saying what it does.
+- **`card`,** once both are connected: the draft of the Cards KIFF doesn't hold in force yet (`body`, for
+  `POST /v1/me/agent-drafts`, whose submit is the confirmation), with KIFF's own words for each (`cards`,
+  `card_title`). tafs cloud drafts them, never Coach, so what the step says holds: both open `irreversible` and hold
+  for the owner past their room; `door_answer`'s lists exactly the door's paired addresses on `to`, up to 10 a day;
+  `door_send`'s holds every call (a count of 0).
+- **`words`** (`title`, `intro`, `other`): the step's words in the person's language.
 
-It's read from KIFF each time: once both tools are connected here it's gone, and when KIFF doesn't answer the doors
-read without it. A same-named connection at another server doesn't count as connected. Only for a taf's managers,
-like the rest of the read, and only where the door's send is served.
+`door_answer` is offered only with 1 to 100 paired addresses, which its Card can list (KIFF's most on one scope);
+otherwise only `door_send`. It's read from KIFF each time: gone once both tools are connected and both Cards are in
+force, and when KIFF doesn't answer the doors read without it. A same-named connection at another server doesn't count
+as connected. Only for a taf's managers, like the rest of the read, and only where the door's send is served.
 
 ## Slack
 

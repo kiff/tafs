@@ -2,7 +2,7 @@ import { wordsIn } from "../src/cloud/words/index.js";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { sha256 } from "../src/cloud/jcs.js";
-import { type DoorSender, doorSendConnect, doorToolName, inReplyToRefusal, mailOf, serveDoorMCP, toRefusal } from "../src/cloud/doors/send.js";
+import { DOOR_ANSWER_PER_DAY, DOOR_SCOPE_MAX, type DoorSender, doorCardID, doorCardsDraft, doorSendConnect, doorToolName, inReplyToRefusal, mailOf, serveDoorMCP, toRefusal } from "../src/cloud/doors/send.js";
 import type { OutgoingEmail } from "../src/cloud/doors/email.js";
 import { doorKeys } from "../src/cloud/doors/model.js";
 import { type Deps, handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
@@ -224,30 +224,58 @@ describe("a door's own send, through tafs cloud (POST /v1/doors/mcp)", () => {
 
 describe("a door's own send: what the owner gives to connect it (send_connect)", () => {
   const URL = "https://tafs.test/v1/doors/mcp";
-  const desk = { id: "taf-de5c0000000000000000", name: "Permission desk" };
+  const desk = { id: "taf-de5c0000000000000000", name: "Permission desk", kiffAgent: "desk-ab12" };
+  const OPS = ["ops@vendor.example", "legal@vendor.example"];
+  const toolsOf = (c: { connections: unknown[] }) => (c.connections as Array<{ tool: string }>).map((x) => x.tool);
+
   it("offers each door tool not connected at this server, in verify mode, with to as what its Card scopes", () => {
-    const c = doorSendConnect(desk, URL, [])!;
-    expect(c.body.connections).toEqual([
+    const c = doorSendConnect(desk, URL, [], OPS)!;
+    expect(c.connect!.body.connections).toEqual([
       { name: "door_answer_de5c0000000000000000", url: URL, tool: "door_answer", mode: "verify", audience: URL, idempotency_argument: "op", resource_argument: "to" },
       { name: "door_send_de5c0000000000000000", url: URL, tool: "door_send", mode: "verify", audience: URL, idempotency_argument: "op", resource_argument: "to" },
     ]);
-    for (const n of (c.body.connections as Array<{ name: string }>).map((x) => x.name)) expect(n).toMatch(/^[A-Za-z][A-Za-z0-9_]{0,63}$/);
+    for (const n of (c.connect!.body.connections as Array<{ name: string }>).map((x) => x.name)) expect(n).toMatch(/^[A-Za-z][A-Za-z0-9_]{0,63}$/);
     expect(c.words.title).toBe("Let Permission desk write from its email door");
-    expect(c.lines).toHaveLength(2);
+    expect(c.connect!.lines).toHaveLength(2);
+    expect(c.cards).toBeUndefined();
   });
 
-  it("offers only what's missing here, never a same-named tool at another server, and nothing once both are connected", () => {
+  it("offers only what's missing here, never counts a same-named tool at another server, and names the Cards once both are connected", () => {
     const answer = { name: doorToolName("door_answer", desk.id), url: URL };
-    expect((doorSendConnect(desk, URL, [answer])!.body.connections as Array<{ tool: string }>).map((x) => x.tool)).toEqual(["door_send"]);
-    expect(doorSendConnect(desk, URL, [{ ...answer, url: "https://elsewhere.example/mcp" }])!.body.connections).toHaveLength(2);
-    expect(doorSendConnect(desk, URL, [answer, { name: doorToolName("door_send", desk.id), url: URL }])).toBeUndefined();
+    expect(toolsOf(doorSendConnect(desk, URL, [answer], OPS)!.connect!.body)).toEqual(["door_send"]);
+    expect(toolsOf(doorSendConnect(desk, URL, [{ ...answer, url: "https://elsewhere.example/mcp" }], OPS)!.connect!.body)).toEqual(["door_answer", "door_send"]);
+    const both = doorSendConnect(desk, URL, [answer, { name: doorToolName("door_send", desk.id), url: URL }], OPS)!;
+    expect(both.connect).toBeUndefined();
+    expect(both.cards).toEqual(["door_answer", "door_send"]);
+  });
+
+  it("offers door_answer only with addresses for its Card to list: none, or more than KIFF takes, leaves door_send alone", () => {
+    expect(toolsOf(doorSendConnect(desk, URL, [], [])!.connect!.body)).toEqual(["door_send"]);
+    const many = Array.from({ length: DOOR_SCOPE_MAX + 1 }, (_, i) => `p${i}@vendor.example`);
+    expect(toolsOf(doorSendConnect(desk, URL, [], many)!.connect!.body)).toEqual(["door_send"]);
+    expect(toolsOf(doorSendConnect(desk, URL, [], many.slice(0, DOOR_SCOPE_MAX))!.connect!.body)).toEqual(["door_answer", "door_send"]);
+  });
+
+  // The words say door_answer writes only to the addresses its Card lists, and anything else waits for the owner: the
+  // Cards are tafs cloud's, so that holds by construction, never by what Coach drafts.
+  it("drafts the Cards itself: door_answer scoped to the paired addresses and held past its room, door_send holding every call", () => {
+    const draft = doorCardsDraft(desk, OPS, ["door_answer", "door_send"]);
+    expect(draft).toEqual({ agent_id: "desk-ab12", label: "Permission desk", cards: [
+      { id: "door-answer-de5c0000000000000000", subject: "desk-ab12", domain: "gateway", on_exceed: "owner", hold_expiry: "10m",
+        grants: [{ action: "door_answer_de5c0000000000000000", opens: [{ class: "irreversible" }], resources: { parameter: "to", values: OPS } }],
+        aggregates: [{ quantity: "count", limit: DOOR_ANSWER_PER_DAY, window: "calendar_day" }] },
+      { id: "door-send-de5c0000000000000000", subject: "desk-ab12", domain: "gateway", on_exceed: "owner", hold_expiry: "10m",
+        grants: [{ action: "door_send_de5c0000000000000000", opens: [{ class: "irreversible" }] }],
+        aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] },
+    ] });
+    expect(doorCardsDraft(desk, OPS, ["door_send"]).cards).toHaveLength(1);
+    expect(doorCardID("door_answer", desk.id)).toBe("door-answer-de5c0000000000000000");
   });
 
   it("says it in the owner's words, the taf named in its own", () => {
     const fr = wordsIn("fr");
-    const c = doorSendConnect(desk, URL, [], fr)!;
+    const c = doorSendConnect(desk, URL, [], OPS, fr)!;
     expect(c.words).toEqual({ title: fr.ds_title("Permission desk"), intro: fr.ds_intro("Permission desk"), other: fr.ds_other });
-    expect(c.words.title).toContain("Permission desk");
-    expect(c.lines).toEqual([fr.ds_door_answer, fr.ds_door_send]);
+    expect(c.connect!.lines).toEqual([fr.ds_door_answer, fr.ds_door_send]);
   });
 });

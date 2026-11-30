@@ -49,7 +49,7 @@ import { maskedCodes } from "./page-codes.js";
 import { COACH_CARDS, COACH_LINES, coachCardsDraft, coachConnect, coachToolsPlan, coachToolsStep, type CoachCall, type CoachStore, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
 import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_WAIT_GRANT, driveWait, driveKeys, driveWaitKey, DriveError, drivePaused, type DriveRecap, driveRecaps, DriveRefusal, driveSteps, driveStream, type DriveTool, endDrive, endSaid, endWhyOf, END_WORDS, pauseDrive, putResult, resumeDrive, startDrive } from "./drive.js";
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
-import { doorSendConnect, serveDoorMCP } from "./doors/send.js";
+import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { libraryAnswer } from "./doors/library.js";
 import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent } from "./consent.js";
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
@@ -11213,16 +11213,27 @@ async function mcpRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
  * aren't connected at this server yet, the batch the owner gives in one confirmation, as Coach's connect step is, read
  * from KIFF each time. Nothing when they're connected, when it has no open email door, or when KIFF didn't answer.
  */
-async function doorSendConnectOf(event: HTTPEvent, taf: Taf, doors: ReadonlyArray<{ kind?: unknown; open?: unknown }>, deps: Deps): Promise<{ send_connect?: unknown }> {
+async function doorSendConnectOf(event: HTTPEvent, taf: Taf, doors: ReadonlyArray<{ kind?: unknown; open?: unknown; keys?: unknown }>, deps: Deps): Promise<{ send_connect?: unknown }> {
   // Offered only where POST /v1/doors/mcp answers: it needs Coach's store (the op claims) and an open email door.
-  if (!deps.coach || !doors.some((d) => d.kind === "email" && d.open === true)) return {};
+  const door = doors.find((d) => d.kind === "email" && d.open === true);
+  if (!deps.coach || !door) return {};
   const host = event.headers?.host ?? event.headers?.Host;
   const self = deps.publicURL ?? (host ? `https://${host}` : "");
   if (!self) return {};
+  // The addresses paired on the door, as POST /v1/doors/mcp binds them: door_answer's Card lists exactly these.
+  const paired = (Array.isArray(door.keys) ? door.keys : []).flatMap((k) => (k && typeof (k as { id?: unknown }).id === "string" ? [(k as { id: string }).id.toLowerCase()] : []));
+  const token = bearer(event);
+  const w = wordsIn(langOf(event));
   try {
-    const there = await gatewayConnections(bearer(event), deps.fetch, deps.kiffGateway);
-    const connect = doorSendConnect(taf, `${self}/v1/doors/mcp`, there, wordsIn(langOf(event)));
-    return connect ? { send_connect: connect } : {};
+    const step = doorSendConnect(taf, `${self}/v1/doors/mcp`, await gatewayConnections(token, deps.fetch, deps.kiffGateway), paired, w);
+    if (!step) return {};
+    if (step.connect) return { send_connect: { words: step.words, connect: step.connect } };
+    // Every tool connected: the Cards KIFF doesn't hold in force, worded by KIFF, never tafs cloud's copy.
+    const active = await activeCards(token, deps.fetch, deps.kiffBase);
+    const tools = (step.cards ?? []).filter((t) => !active.has(doorCardID(t, taf.id)));
+    if (!tools.length) return {};
+    const body = doorCardsDraft(taf, paired, tools);
+    return { send_connect: { words: step.words, card: { body, ...(await previewDraft(token, body, deps.fetch, deps.kiffBase)) } } };
   } catch (err) {
     console.error(`door send connect: KIFF didn't answer: ${(err as Error).message}`);
     return {};
