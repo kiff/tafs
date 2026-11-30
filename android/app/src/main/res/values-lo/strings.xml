@@ -1069,6 +1069,15 @@
     <string name="connect_through_provider">%1$s ເຂົ້າສູ່ລະບົບຜ່ານຜູ້ໃຫ້ບໍລິການການເຊື່ອມຕໍ່ຂອງມັນ. ເພື່ອເຂົ້າສູ່ລະບົບອີກ ໃຫ້ເອົາສິດເຂົ້າເຖິງອອກ ແລ້ວເຊື່ອມຕໍ່ມັນອີກ.</string>
     <string name="connect_used_by_many">ເກັບໄວ້: Card ຂອງ %1$s ໃຊ້ມັນ</string>
     <string name="connect_used_by_one">ເກັບໄວ້: Card ຂອງ %1$s ໃຊ້ມັນ</string>
+    <string name="connect_v2_apps">ແອັບ</string>
+    <string name="connect_v2_browsers">ໂປຣແກຣມທ່ອງເວັບ</string>
+    <string name="connect_v2_checking">ກຳລັງກວດວ່າສິດເຂົ້າເຖິງຖືກລຶບແລ້ວບໍ່…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="other">ແລະ ອີກ %1$s</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">ຍັງບໍ່ທັນຢືນຢັນ</string>
+    <string name="connect_v2_pick">ເລືອກການເຊື່ອມຕໍ່ ເພື່ອເບິ່ງເວັບໄຊ ແລະ taf ຂອງມັນ.</string>
+    <string name="connect_v2_removed">ລຶບສິດເຂົ້າເຖິງແລ້ວ</string>
     <string name="connect_which_taf">ອັນນີ້ສຳລັບ taf ໃດ?</string>
     <string name="connect_words_another_connection_than_one">ຄຳເວົ້າເຫຼົ່ານີ້ແມ່ນສຳລັບການເຊື່ອມຕໍ່ອື່ນທີ່ບໍ່ແມ່ນອັນທີ່ສະແດງ. ອະນຸມັດບໍ່ໄດ້.</string>
     <string name="connect_words_mismatch">ຄຳເວົ້າຂອງ KIFF ສຳລັບການເຊື່ອມຕໍ່ນີ້ກວດບໍ່ຜ່ານ (%1$s). ບໍ່ມີຫຍັງຖືກອະນຸມັດ.</string>

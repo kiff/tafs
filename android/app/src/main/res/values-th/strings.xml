@@ -1069,6 +1069,15 @@
     <string name="connect_through_provider">%1$s เข้าสู่ระบบผ่านผู้ให้บริการการเชื่อมต่อของมัน หากต้องการเข้าสู่ระบบอีกครั้ง ให้ถอนสิทธิ์เข้าถึงแล้วเชื่อมต่อใหม่</string>
     <string name="connect_used_by_many">เก็บไว้: Card ของ %1$s ใช้อยู่</string>
     <string name="connect_used_by_one">เก็บไว้: Card ของ %1$s ใช้อยู่</string>
+    <string name="connect_v2_apps">แอป</string>
+    <string name="connect_v2_browsers">เบราว์เซอร์</string>
+    <string name="connect_v2_checking">กำลังตรวจสอบว่านำสิทธิ์เข้าถึงออกแล้วหรือไม่…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="other">และอีก %1$s รายการ</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">ยังไม่ได้รับการยืนยัน</string>
+    <string name="connect_v2_pick">เลือกการเชื่อมต่อเพื่อดูเว็บไซต์และ taf ของการเชื่อมต่อนั้น</string>
+    <string name="connect_v2_removed">นำสิทธิ์เข้าถึงออกแล้ว</string>
     <string name="connect_which_taf">นี่สำหรับ taf ใด</string>
     <string name="connect_words_another_connection_than_one">ถ้อยคำเหล่านี้เป็นของการเชื่อมต่ออื่นที่ไม่ใช่รายการที่แสดง อนุมัติอะไรไม่ได้</string>
     <string name="connect_words_mismatch">ถ้อยคำของ KIFF สำหรับการเชื่อมต่อนี้ไม่ตรงกัน (%1$s) ยังไม่ได้อนุมัติอะไร</string>

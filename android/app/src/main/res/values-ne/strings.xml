@@ -1109,6 +1109,16 @@
     <string name="connect_through_provider">%1$s आफ्नो जडान प्रदायकमार्फत साइन इन गर्छ। फेरि साइन इन गर्न पहुँच हटाएर फेरि जडान गर्नुहोस्।</string>
     <string name="connect_used_by_many">राखियो: %1$s का Card ले यो प्रयोग गर्छन्</string>
     <string name="connect_used_by_one">राखियो: %1$s को Card ले यो प्रयोग गर्छ</string>
+    <string name="connect_v2_apps">एपहरू</string>
+    <string name="connect_v2_browsers">ब्राउजरहरू</string>
+    <string name="connect_v2_checking">पहुँच हटाइयो कि भनेर जाँच गर्दै…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">र थप %1$s</item>
+        <item quantity="other">र थप %1$s</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">अझै पुष्टि भएको छैन</string>
+    <string name="connect_v2_pick">यसका साइट र taf हेर्न एउटा जडान छान्नुहोस्।</string>
+    <string name="connect_v2_removed">पहुँच हटाइयो</string>
     <string name="connect_which_taf">यो कुन taf का लागि हो?</string>
     <string name="connect_words_another_connection_than_one">यी शब्द देखाइएको जडानभन्दा अर्कै जडानका हुन्। केही स्वीकृत गर्न सकिँदैन।</string>
     <string name="connect_words_mismatch">यो जडानका लागि KIFF का शब्द मेल खाँदैनन् (%1$s)। केही स्वीकृत भएन।</string>

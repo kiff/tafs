@@ -168,6 +168,16 @@
   "connect.through_provider": "{vendor} qoşulma provayderi vasitəsilə daxil olur. Yenidən daxil olmaq üçün girişi silin və yenidən qoşun.",
   "connect.used_by.many": "Saxlanılıb: bu taf-ların Card-ları ondan istifadə edir: {names}",
   "connect.used_by.one": "Saxlanılıb: Card: {name} ondan istifadə edir",
+  "connect.v2.apps": "Tətbiqlər",
+  "connect.v2.browsers": "Brauzerlər",
+  "connect.v2.checking": "Girişin silinib-silinmədiyi yoxlanılır…",
+  "connect.v2.more_sites": {
+    "one": "və daha {count}",
+    "other": "və daha {count}"
+  },
+  "connect.v2.not_confirmed": "Hələ təsdiqlənməyib",
+  "connect.v2.pick": "Saytlarını və taf-larını görmək üçün bir bağlantı seçin.",
+  "connect.v2.removed": "Giriş silindi",
   "connect.which_taf": "Bu hansı taf üçündür?",
   "connect.words_another_connection_than_one": "Bu sözlər göstərilən qoşulmadan başqa qoşulma üçündür. Heç nə təsdiqlənə bilməz.",
   "connect.words_mismatch": "KIFF-in bu qoşulma üçün sözləri yoxlamadan keçmir ({what}). Heç nə təsdiqlənmədi."

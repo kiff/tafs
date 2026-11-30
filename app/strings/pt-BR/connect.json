@@ -91,6 +91,8 @@
   "connect.taf_not_tafs_cloud_apps": "Este taf ainda não está no tafs cloud, por isso não é possível conectar apps para ele.",
   "connect.tafs_cloud_named_no_connection": "O tafs cloud não indicou nenhuma conexão para aprovar",
   "connect.through_provider": "{vendor} faz login através do seu fornecedor de conexão. Para fazer login de novo, remova o acesso e conecte-o novamente.",
+  "connect.v2.checking": "Verificando se o acesso foi removido…",
+  "connect.v2.pick": "Escolha uma conexão para ver os sites e tafs dela.",
   "connect.words_another_connection_than_one": "Estas palavras são para outra conexão que não a mostrada. Nada pode ser aprovado.",
   "connect.words_mismatch": "As palavras do KIFF para esta conexão não conferem ({what}). Nada foi aprovado."
 }

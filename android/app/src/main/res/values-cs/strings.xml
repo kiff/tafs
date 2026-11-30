@@ -1149,6 +1149,17 @@
     <string name="connect_through_provider">%1$s se přihlašuje přes svého poskytovatele připojení. Chcete-li se přihlásit znovu, odeberte přístup a připojte ho znovu.</string>
     <string name="connect_used_by_many">Ponecháno: používají ho Card tafů %1$s</string>
     <string name="connect_used_by_one">Ponecháno: používá ho Card tafu %1$s</string>
+    <string name="connect_v2_apps">Aplikace</string>
+    <string name="connect_v2_browsers">Prohlížeče</string>
+    <string name="connect_v2_checking">Ověřuje se, zda byl přístup odebrán…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">a %1$s další</item>
+        <item quantity="few">a %1$s další</item>
+        <item quantity="other">a %1$s dalších</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Zatím nepotvrzeno</string>
+    <string name="connect_v2_pick">Vyberte připojení a uvidíte jeho weby a tafy.</string>
+    <string name="connect_v2_removed">Přístup odebrán</string>
     <string name="connect_which_taf">Pro který taf to je?</string>
     <string name="connect_words_another_connection_than_one">Tato slova patří k jinému připojení, než je zobrazené. Nelze nic schválit.</string>
     <string name="connect_words_mismatch">Slova KIFF k tomuto připojení nesedí (%1$s). Nic se neschválilo.</string>

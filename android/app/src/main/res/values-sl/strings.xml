@@ -1189,6 +1189,18 @@
     <string name="connect_through_provider">%1$s se prijavi prek svojega ponudnika povezave. Za ponovno prijavo odstranite dostop in ga znova povežite.</string>
     <string name="connect_used_by_many">Obdržano: uporabljajo jo Card tafov %1$s</string>
     <string name="connect_used_by_one">Obdržano: uporablja jo Card tafa %1$s</string>
+    <string name="connect_v2_apps">Aplikacije</string>
+    <string name="connect_v2_browsers">Brskalniki</string>
+    <string name="connect_v2_checking">Preverjanje, ali je bil dostop odstranjen…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">in še %1$s</item>
+        <item quantity="two">in še %1$s</item>
+        <item quantity="few">in še %1$s</item>
+        <item quantity="other">in še %1$s</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Še ni potrjeno</string>
+    <string name="connect_v2_pick">Izberite povezavo, da vidite njena spletna mesta in tafe.</string>
+    <string name="connect_v2_removed">Dostop odstranjen</string>
     <string name="connect_which_taf">Za kateri taf je to?</string>
     <string name="connect_words_another_connection_than_one">Te besede so za drugo povezavo, kot je prikazana. Ničesar ni mogoče odobriti.</string>
     <string name="connect_words_mismatch">Besede KIFF za to povezavo se ne ujemajo (%1$s). Nič ni bilo odobreno.</string>

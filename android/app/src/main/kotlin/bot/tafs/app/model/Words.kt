@@ -1151,6 +1151,15 @@ object Words {
       fun many(names: String): String = Res.s(R.string.connect_used_by_many, names)
       fun one(name: String): String = Res.s(R.string.connect_used_by_one, name, Words.possessive(name))
     }
+    object V2 {
+      val apps: String get() = Res.s(R.string.connect_v2_apps)
+      val browsers: String get() = Res.s(R.string.connect_v2_browsers)
+      val checking: String get() = Res.s(R.string.connect_v2_checking)
+      fun moreSites(count: Int): String = Res.p(R.plurals.connect_v2_more_sites, count, Res.number(count))
+      val notConfirmed: String get() = Res.s(R.string.connect_v2_not_confirmed)
+      val pick: String get() = Res.s(R.string.connect_v2_pick)
+      val removed: String get() = Res.s(R.string.connect_v2_removed)
+    }
     val whichTaf: String get() = Res.s(R.string.connect_which_taf)
     val wordsAnotherConnectionThanOne: String get() = Res.s(R.string.connect_words_another_connection_than_one)
     fun wordsMismatch(what: String): String = Res.s(R.string.connect_words_mismatch, what)

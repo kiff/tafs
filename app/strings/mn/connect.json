@@ -168,6 +168,16 @@
   "connect.through_provider": "{vendor} холболтын үйлчилгээ үзүүлэгчээрээ дамжуулан нэвтэрдэг. Дахин нэвтрэхийн тулд хандах эрхийг хасаад дахин холбоно уу.",
   "connect.used_by.many": "Үлдээсэн: {names}-ийн Card-ууд ашигладаг",
   "connect.used_by.one": "Үлдээсэн: {name}-ийн Card ашигладаг",
+  "connect.v2.apps": "Аппууд",
+  "connect.v2.browsers": "Хөтчүүд",
+  "connect.v2.checking": "Хандалт хасагдсан эсэхийг шалгаж байна…",
+  "connect.v2.more_sites": {
+    "one": "болон өөр {count}",
+    "other": "болон өөр {count}"
+  },
+  "connect.v2.not_confirmed": "Хараахан баталгаажаагүй",
+  "connect.v2.pick": "Холболтын сайт болон taf-уудыг харахын тулд нэгийг сонгоно уу.",
+  "connect.v2.removed": "Хандалтыг хассан",
   "connect.which_taf": "Энэ аль taf-д зориулагдсан бэ?",
   "connect.words_another_connection_than_one": "Эдгээр үгс харуулсан холболтоос өөр холболтынх. Юу ч зөвшөөрч болохгүй.",
   "connect.words_mismatch": "Энэ холболтод зориулсан KIFF-ийн үгс таарахгүй байна ({what}). Юу ч зөвшөөрөгдсөнгүй."

@@ -161,6 +161,15 @@
   "connect.through_provider": "{vendor} ចូលតាមរយៈអ្នកផ្តល់ការតភ្ជាប់របស់វា។ ដើម្បីចូលម្តងទៀត សូមដកការចូលប្រើ ហើយភ្ជាប់វាម្តងទៀត។",
   "connect.used_by.many": "បានរក្សាទុក៖ Card របស់ {names} ប្រើវា",
   "connect.used_by.one": "បានរក្សាទុក៖ Card របស់ {name} ប្រើវា",
+  "connect.v2.apps": "កម្មវិធី",
+  "connect.v2.browsers": "កម្មវិធីរុករក",
+  "connect.v2.checking": "កំពុងពិនិត្យថាតើសិទ្ធិចូលប្រើត្រូវបានដកហើយឬនៅ…",
+  "connect.v2.more_sites": {
+    "other": "និង {count} ទៀត"
+  },
+  "connect.v2.not_confirmed": "មិនទាន់បានបញ្ជាក់នៅឡើយ",
+  "connect.v2.pick": "ជ្រើសរើសការតភ្ជាប់មួយ ដើម្បីមើលគេហទំព័រ និង taf របស់វា។",
+  "connect.v2.removed": "បានដកសិទ្ធិចូលប្រើហើយ",
   "connect.which_taf": "តើនេះសម្រាប់ taf មួយណា?",
   "connect.words_another_connection_than_one": "ពាក្យទាំងនេះសម្រាប់ការតភ្ជាប់ផ្សេងពីការតភ្ជាប់ដែលបានបង្ហាញ។ មិនអាចអនុម័តអ្វីបានទេ។",
   "connect.words_mismatch": "ពាក្យរបស់ KIFF សម្រាប់ការតភ្ជាប់នេះមិនត្រូវគ្នាទេ ({what})។ គ្មានអ្វីត្រូវបានអនុម័តទេ។"

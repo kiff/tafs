@@ -1109,6 +1109,16 @@
     <string name="connect_through_provider">%1$s meldet sich über seinen Verbindungsanbieter an. Um dich erneut anzumelden, entferne den Zugriff und verbinde es neu.</string>
     <string name="connect_used_by_many">Behalten: Die Cards von %1$s nutzen sie</string>
     <string name="connect_used_by_one">Behalten: %2$s Card nutzt sie</string>
+    <string name="connect_v2_apps">Apps</string>
+    <string name="connect_v2_browsers">Browser</string>
+    <string name="connect_v2_checking">Wird geprüft, ob der Zugriff entfernt wurde…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">und %1$s weitere</item>
+        <item quantity="other">und %1$s weitere</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Noch nicht bestätigt</string>
+    <string name="connect_v2_pick">Wähle eine Verbindung, um ihre Seiten und tafs zu sehen.</string>
+    <string name="connect_v2_removed">Zugriff entfernt</string>
     <string name="connect_which_taf">Für welchen taf ist das?</string>
     <string name="connect_words_another_connection_than_one">Diese Worte gehören zu einer anderen Verbindung als der angezeigten. Es kann nichts genehmigt werden.</string>
     <string name="connect_words_mismatch">KIFFs Worte zu dieser Verbindung lassen sich nicht bestätigen (%1$s). Es wurde nichts genehmigt.</string>

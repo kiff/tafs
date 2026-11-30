@@ -1109,6 +1109,16 @@
     <string name="connect_through_provider">%1$s meldt zich aan via zijn verbindingsprovider. Om je opnieuw aan te melden, trek je de toegang in en verbind je het opnieuw.</string>
     <string name="connect_used_by_many">Behouden: de Cards van %1$s gebruiken het</string>
     <string name="connect_used_by_one">Behouden: de Card van %1$s gebruikt het</string>
+    <string name="connect_v2_apps">Apps</string>
+    <string name="connect_v2_browsers">Browsers</string>
+    <string name="connect_v2_checking">Controleren of de toegang is verwijderd…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">en nog %1$s</item>
+        <item quantity="other">en nog %1$s</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Nog niet bevestigd</string>
+    <string name="connect_v2_pick">Kies een verbinding om de sites en tafs ervan te zien.</string>
+    <string name="connect_v2_removed">Toegang verwijderd</string>
     <string name="connect_which_taf">Voor welk taf is dit?</string>
     <string name="connect_words_another_connection_than_one">Deze woorden zijn voor een andere koppeling dan de getoonde. Er kan niets worden goedgekeurd.</string>
     <string name="connect_words_mismatch">De woorden van KIFF voor deze koppeling kloppen niet (%1$s). Er is niets goedgekeurd.</string>

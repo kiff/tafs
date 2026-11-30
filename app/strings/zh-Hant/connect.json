@@ -161,6 +161,15 @@
   "connect.through_provider": "{vendor} 透過它的連線供應商登入。若要重新登入，請移除存取權限後再重新連接。",
   "connect.used_by.many": "已保留：{names}的 Card 正在使用",
   "connect.used_by.one": "已保留：{name}的 Card 正在使用",
+  "connect.v2.apps": "App",
+  "connect.v2.browsers": "瀏覽器",
+  "connect.v2.checking": "正在確認存取權是否已移除…",
+  "connect.v2.more_sites": {
+    "other": "及其他 {count} 個"
+  },
+  "connect.v2.not_confirmed": "尚未確認",
+  "connect.v2.pick": "選擇一個連線，即可查看它的網站和 taf。",
+  "connect.v2.removed": "已移除存取權",
   "connect.which_taf": "這是為哪個 taf？",
   "connect.words_another_connection_than_one": "這些文字屬於另一個連線，而不是所顯示的這個。無法核准任何項目。",
   "connect.words_mismatch": "KIFF 針對此連線的文字驗證未通過（{what}）。未核准任何項目。"

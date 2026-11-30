@@ -168,6 +168,16 @@
   "connect.through_provider": "{vendor} се најавува преку својот давател на врски. За да се најавиш повторно, отстрани го пристапот и поврзи го одново.",
   "connect.used_by.many": "Задржано: го користат Card на {names}",
   "connect.used_by.one": "Задржано: го користи Card на {name}",
+  "connect.v2.apps": "Апликации",
+  "connect.v2.browsers": "Прелистувачи",
+  "connect.v2.checking": "Се проверува дали пристапот е отстранет…",
+  "connect.v2.more_sites": {
+    "one": "и уште {count}",
+    "other": "и уште {count}"
+  },
+  "connect.v2.not_confirmed": "Сè уште не е потврдено",
+  "connect.v2.pick": "Избери врска за да ги видиш нејзините сајтови и tafs.",
+  "connect.v2.removed": "Пристапот е отстранет",
   "connect.which_taf": "За кој taf е ова?",
   "connect.words_another_connection_than_one": "Овие зборови се за друга врска од прикажаната. Ништо не може да се одобри.",
   "connect.words_mismatch": "Зборовите на KIFF за оваа врска не се совпаѓаат ({what}). Ништо не е одобрено."

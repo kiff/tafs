@@ -161,6 +161,15 @@
   "connect.through_provider": "{vendor} masuk melalui penyedia koneksinya. Untuk masuk lagi, hapus akses lalu hubungkan kembali.",
   "connect.used_by.many": "Dipertahankan: Card milik {names} memakainya",
   "connect.used_by.one": "Dipertahankan: Card milik {name} memakainya",
+  "connect.v2.apps": "Aplikasi",
+  "connect.v2.browsers": "Browser",
+  "connect.v2.checking": "Memeriksa apakah akses sudah dihapus…",
+  "connect.v2.more_sites": {
+    "other": "dan {count} lainnya"
+  },
+  "connect.v2.not_confirmed": "Belum dikonfirmasi",
+  "connect.v2.pick": "Pilih koneksi untuk melihat situs dan tafs-nya.",
+  "connect.v2.removed": "Akses dihapus",
   "connect.which_taf": "Untuk taf yang mana ini?",
   "connect.words_another_connection_than_one": "Kata-kata ini untuk koneksi lain dari yang ditampilkan. Tidak ada yang dapat disetujui.",
   "connect.words_mismatch": "Kata-kata KIFF untuk koneksi ini tidak lolos pemeriksaan ({what}). Tidak ada yang disetujui."

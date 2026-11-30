@@ -168,6 +168,16 @@
   "connect.through_provider": "{vendor} inicia sessão através do seu fornecedor de ligação. Para iniciar sessão de novo, remova o acesso e ligue-o novamente.",
   "connect.used_by.many": "Mantida: os Cards de {names} usam-na",
   "connect.used_by.one": "Mantida: o Card de {name} usa-a",
+  "connect.v2.apps": "Apps",
+  "connect.v2.browsers": "Navegadores",
+  "connect.v2.checking": "A verificar se o acesso foi removido…",
+  "connect.v2.more_sites": {
+    "one": "e mais {count}",
+    "other": "e mais {count}"
+  },
+  "connect.v2.not_confirmed": "Ainda não confirmado",
+  "connect.v2.pick": "Escolha uma ligação para ver os seus sites e tafs.",
+  "connect.v2.removed": "Acesso removido",
   "connect.which_taf": "Para que taf é isto?",
   "connect.words_another_connection_than_one": "Estas palavras são para outra ligação que não a mostrada. Nada pode ser aprovado.",
   "connect.words_mismatch": "As palavras do KIFF para esta ligação não batem certo ({what}). Nada foi aprovado."

@@ -168,6 +168,16 @@
   "connect.through_provider": "Το {vendor} συνδέεται μέσω του παρόχου σύνδεσής του. Για να συνδεθείς ξανά, αφαίρεσε την πρόσβαση και σύνδεσέ το ξανά.",
   "connect.used_by.many": "Κρατήθηκε: τη χρησιμοποιούν οι Cards των {names}",
   "connect.used_by.one": "Κρατήθηκε: τη χρησιμοποιεί η Card του {name}",
+  "connect.v2.apps": "Εφαρμογές",
+  "connect.v2.browsers": "Προγράμματα περιήγησης",
+  "connect.v2.checking": "Έλεγχος αν αφαιρέθηκε η πρόσβαση…",
+  "connect.v2.more_sites": {
+    "one": "και {count} ακόμη",
+    "other": "και {count} ακόμη"
+  },
+  "connect.v2.not_confirmed": "Δεν επιβεβαιώθηκε ακόμη",
+  "connect.v2.pick": "Επίλεξε μια σύνδεση για να δεις τους ιστότοπους και τα tafs της.",
+  "connect.v2.removed": "Η πρόσβαση αφαιρέθηκε",
   "connect.which_taf": "Για ποιο taf είναι αυτό;",
   "connect.words_another_connection_than_one": "Αυτό το κείμενο αφορά άλλη σύνδεση από αυτή που εμφανίζεται. Δεν μπορεί να εγκριθεί τίποτα.",
   "connect.words_mismatch": "Το κείμενο της KIFF για αυτή τη σύνδεση δεν επαληθεύεται ({what}). Δεν εγκρίθηκε τίποτα."

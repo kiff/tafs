@@ -1109,6 +1109,16 @@
     <string name="connect_through_provider">%1$s logib sisse oma ühendusteenuse kaudu. Uuesti sisselogimiseks eemalda juurdepääs ja ühenda see uuesti.</string>
     <string name="connect_used_by_many">Alles hoitud: seda kasutavad nende tafide Cardid: %1$s</string>
     <string name="connect_used_by_one">Alles hoitud: tafi %1$s Card kasutab seda</string>
+    <string name="connect_v2_apps">Rakendused</string>
+    <string name="connect_v2_browsers">Brauserid</string>
+    <string name="connect_v2_checking">Kontrollin, kas juurdepääs eemaldati…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">ja veel %1$s</item>
+        <item quantity="other">ja veel %1$s</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Pole veel kinnitatud</string>
+    <string name="connect_v2_pick">Vali ühendus, et näha selle saite ja tafe.</string>
+    <string name="connect_v2_removed">Juurdepääs eemaldatud</string>
     <string name="connect_which_taf">Millise tafi jaoks see on?</string>
     <string name="connect_words_another_connection_than_one">Need sõnad on teise ühenduse kohta kui näidatu. Midagi ei saa kinnitada.</string>
     <string name="connect_words_mismatch">KIFFi sõnad selle ühenduse kohta ei pea paika (%1$s). Midagi ei kinnitatud.</string>

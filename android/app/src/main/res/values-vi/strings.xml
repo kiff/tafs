@@ -1069,6 +1069,15 @@
     <string name="connect_through_provider">%1$s đăng nhập qua nhà cung cấp kết nối của nó. Để đăng nhập lại, hãy gỡ quyền truy cập và kết nối lại.</string>
     <string name="connect_used_by_many">Đã giữ: Card của %1$s đang dùng nó</string>
     <string name="connect_used_by_one">Đã giữ: Card của %1$s đang dùng nó</string>
+    <string name="connect_v2_apps">Ứng dụng</string>
+    <string name="connect_v2_browsers">Trình duyệt</string>
+    <string name="connect_v2_checking">Đang kiểm tra xem quyền truy cập đã được gỡ chưa…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="other">và %1$s trang khác</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Chưa xác nhận</string>
+    <string name="connect_v2_pick">Chọn một kết nối để xem các trang web và taf của nó.</string>
+    <string name="connect_v2_removed">Đã gỡ quyền truy cập</string>
     <string name="connect_which_taf">Việc này dành cho taf nào?</string>
     <string name="connect_words_another_connection_than_one">Những lời này dành cho một kết nối khác với kết nối đang hiện. Không thể phê duyệt gì.</string>
     <string name="connect_words_mismatch">Lời của KIFF cho kết nối này không khớp (%1$s). Chưa phê duyệt gì.</string>

@@ -1149,6 +1149,17 @@
     <string name="connect_through_provider">%1$s prisijungia per savo ryšių teikėją. Norėdami prisijungti dar kartą, pašalinkite prieigą ir prijunkite iš naujo.</string>
     <string name="connect_used_by_many">Išlaikyta: ją naudoja šių taf Card: %1$s</string>
     <string name="connect_used_by_one">Išlaikyta: ją naudoja %1$s Card</string>
+    <string name="connect_v2_apps">Programos</string>
+    <string name="connect_v2_browsers">Naršyklės</string>
+    <string name="connect_v2_checking">Tikrinama, ar prieiga pašalinta…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">ir dar %1$s</item>
+        <item quantity="few">ir dar %1$s</item>
+        <item quantity="other">ir dar %1$s</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Dar nepatvirtinta</string>
+    <string name="connect_v2_pick">Pasirinkite ryšį, kad matytumėte jo svetaines ir taf.</string>
+    <string name="connect_v2_removed">Prieiga pašalinta</string>
     <string name="connect_which_taf">Kuriam taf tai skirta?</string>
     <string name="connect_words_another_connection_than_one">Ši formuluotė skirta kitam ryšiui, nei rodomas. Nieko negalima patvirtinti.</string>
     <string name="connect_words_mismatch">KIFF formuluotė šiam ryšiui nesutampa (%1$s). Niekas nepatvirtinta.</string>

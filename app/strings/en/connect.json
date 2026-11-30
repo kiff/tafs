@@ -168,6 +168,16 @@
   "connect.through_provider": "{vendor} signs in through its connection provider. To sign in again, remove access and connect it again.",
   "connect.used_by.many": "Kept: the Cards of {names} use it",
   "connect.used_by.one": "Kept: {name|possessive} Card uses it",
+  "connect.v2.apps": "Apps",
+  "connect.v2.browsers": "Browsers",
+  "connect.v2.checking": "Checking whether access was removed…",
+  "connect.v2.more_sites": {
+    "one": "and {count} more",
+    "other": "and {count} more"
+  },
+  "connect.v2.not_confirmed": "Not confirmed yet",
+  "connect.v2.pick": "Choose a connection to see its sites and tafs.",
+  "connect.v2.removed": "Access removed",
   "connect.which_taf": "Which taf is this for?",
   "connect.words_another_connection_than_one": "These words are for another connection than the one shown. Nothing can be approved.",
   "connect.words_mismatch": "KIFF's words for this connection don't check out ({what}). Nothing was approved."

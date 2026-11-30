@@ -175,6 +175,17 @@
   "connect.through_provider": "{vendor} נכנס דרך ספק החיבורים שלו. כדי להיכנס שוב, יש להסיר את הגישה ולחבר אותו מחדש.",
   "connect.used_by.many": "נשמר: ה-Card של {names} משתמשים בו",
   "connect.used_by.one": "נשמר: ה-Card של {name} משתמש בו",
+  "connect.v2.apps": "אפליקציות",
+  "connect.v2.browsers": "דפדפנים",
+  "connect.v2.checking": "בודק אם הגישה הוסרה…",
+  "connect.v2.more_sites": {
+    "one": "ועוד {count}",
+    "two": "ועוד {count}",
+    "other": "ועוד {count}"
+  },
+  "connect.v2.not_confirmed": "עדיין לא אושר",
+  "connect.v2.pick": "בחר חיבור כדי לראות את האתרים וה-tafs שלו.",
+  "connect.v2.removed": "הגישה הוסרה",
   "connect.which_taf": "בשביל איזה taf זה?",
   "connect.words_another_connection_than_one": "המילים האלה הן לחיבור אחר ממה שמוצג. אי אפשר לאשר שום דבר.",
   "connect.words_mismatch": "המילים של KIFF לחיבור הזה לא עומדות בבדיקה ({what}). שום דבר לא אושר."

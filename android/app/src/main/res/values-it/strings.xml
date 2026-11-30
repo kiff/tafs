@@ -1109,6 +1109,16 @@
     <string name="connect_through_provider">%1$s accede tramite il suo fornitore di connessione. Per accedere di nuovo, rimuovi l\'accesso e collegalo di nuovo.</string>
     <string name="connect_used_by_many">Mantenuto: lo usano le Card di %1$s</string>
     <string name="connect_used_by_one">Mantenuto: lo usa la Card di %1$s</string>
+    <string name="connect_v2_apps">App</string>
+    <string name="connect_v2_browsers">Browser</string>
+    <string name="connect_v2_checking">Verifica della rimozione dell\'accesso…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">e %1$s altro</item>
+        <item quantity="other">e altri %1$s</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Non ancora confermato</string>
+    <string name="connect_v2_pick">Scegli una connessione per vederne i siti e i tafs.</string>
+    <string name="connect_v2_removed">Accesso rimosso</string>
     <string name="connect_which_taf">Per quale taf è?</string>
     <string name="connect_words_another_connection_than_one">Queste parole sono per un collegamento diverso da quello mostrato. Non si può approvare nulla.</string>
     <string name="connect_words_mismatch">Le parole di KIFF per questo collegamento non tornano (%1$s). Non è stato approvato nulla.</string>

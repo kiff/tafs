@@ -175,6 +175,17 @@
   "connect.through_provider": "{vendor} se přihlašuje přes svého poskytovatele připojení. Chcete-li se přihlásit znovu, odeberte přístup a připojte ho znovu.",
   "connect.used_by.many": "Ponecháno: používají ho Card tafů {names}",
   "connect.used_by.one": "Ponecháno: používá ho Card tafu {name}",
+  "connect.v2.apps": "Aplikace",
+  "connect.v2.browsers": "Prohlížeče",
+  "connect.v2.checking": "Ověřuje se, zda byl přístup odebrán…",
+  "connect.v2.more_sites": {
+    "one": "a {count} další",
+    "few": "a {count} další",
+    "other": "a {count} dalších"
+  },
+  "connect.v2.not_confirmed": "Zatím nepotvrzeno",
+  "connect.v2.pick": "Vyberte připojení a uvidíte jeho weby a tafy.",
+  "connect.v2.removed": "Přístup odebrán",
   "connect.which_taf": "Pro který taf to je?",
   "connect.words_another_connection_than_one": "Tato slova patří k jinému připojení, než je zobrazené. Nelze nic schválit.",
   "connect.words_mismatch": "Slova KIFF k tomuto připojení nesedí ({what}). Nic se neschválilo."

@@ -2135,6 +2135,22 @@ enum Words {
             /// Kept: {name|possessive} Card uses it
             static func one(name: String) -> String { Words.line("connect.used_by.one", name, Words.possessive(name)) }
         }
+        enum V2 {
+            /// Apps
+            static var apps: String { Words.line("connect.v2.apps") }
+            /// Browsers
+            static var browsers: String { Words.line("connect.v2.browsers") }
+            /// Checking whether access was removed…
+            static var checking: String { Words.line("connect.v2.checking") }
+            /// and {count} more
+            static func moreSites(count: Int) -> String { Words.count("connect.v2.more_sites", count) }
+            /// Not confirmed yet
+            static var notConfirmed: String { Words.line("connect.v2.not_confirmed") }
+            /// Choose a connection to see its sites and tafs.
+            static var pick: String { Words.line("connect.v2.pick") }
+            /// Access removed
+            static var removed: String { Words.line("connect.v2.removed") }
+        }
         /// Which taf is this for?
         static var whichTaf: String { Words.line("connect.which_taf") }
         /// These words are for another connection than the one shown. Nothing can be approved.

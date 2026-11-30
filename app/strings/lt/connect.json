@@ -175,6 +175,17 @@
   "connect.through_provider": "{vendor} prisijungia per savo ryšių teikėją. Norėdami prisijungti dar kartą, pašalinkite prieigą ir prijunkite iš naujo.",
   "connect.used_by.many": "Išlaikyta: ją naudoja šių taf Card: {names}",
   "connect.used_by.one": "Išlaikyta: ją naudoja {name} Card",
+  "connect.v2.apps": "Programos",
+  "connect.v2.browsers": "Naršyklės",
+  "connect.v2.checking": "Tikrinama, ar prieiga pašalinta…",
+  "connect.v2.more_sites": {
+    "one": "ir dar {count}",
+    "few": "ir dar {count}",
+    "other": "ir dar {count}"
+  },
+  "connect.v2.not_confirmed": "Dar nepatvirtinta",
+  "connect.v2.pick": "Pasirinkite ryšį, kad matytumėte jo svetaines ir taf.",
+  "connect.v2.removed": "Prieiga pašalinta",
   "connect.which_taf": "Kuriam taf tai skirta?",
   "connect.words_another_connection_than_one": "Ši formuluotė skirta kitam ryšiui, nei rodomas. Nieko negalima patvirtinti.",
   "connect.words_mismatch": "KIFF formuluotė šiam ryšiui nesutampa ({what}). Niekas nepatvirtinta."

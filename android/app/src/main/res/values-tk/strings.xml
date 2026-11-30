@@ -1109,6 +1109,16 @@
     <string name="connect_through_provider">%1$s öz birikme üpjün edijisi arkaly girýär. Täzeden girmek üçin elýeterligi aýyryň we ony täzeden birikdiriň.</string>
     <string name="connect_used_by_many">Saklandy: %1$s Card-lary ony ulanýar</string>
     <string name="connect_used_by_one">Saklandy: %1$s üçin Card ony ulanýar</string>
+    <string name="connect_v2_apps">Programmalar</string>
+    <string name="connect_v2_browsers">Brauzerler</string>
+    <string name="connect_v2_checking">Elýeterliligiň aýrylandygy barlanýar…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">we ýene %1$s</item>
+        <item quantity="other">we ýene %1$s</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Entek tassyklanmady</string>
+    <string name="connect_v2_pick">Saýtlaryny we taf-laryny görmek üçin bir baglanyşyk saýlaň.</string>
+    <string name="connect_v2_removed">Elýeterlilik aýryldy</string>
     <string name="connect_which_taf">Bu haýsy taf üçin?</string>
     <string name="connect_words_another_connection_than_one">Bu sözler görkezilenden başga birikme üçin. Hiç zat tassyklanyp bilinmeýär.</string>
     <string name="connect_words_mismatch">Bu birikme üçin KIFF-iň sözleri gabat gelmeýär (%1$s). Hiç zat tassyklanmady.</string>

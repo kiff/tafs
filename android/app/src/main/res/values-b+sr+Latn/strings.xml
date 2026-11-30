@@ -1149,6 +1149,17 @@
     <string name="connect_through_provider">Aplikacija %1$s prijavljuje se preko svog pružatelja veze. Da se prijavite ponovo, uklonite pristup i povežite je ponovo.</string>
     <string name="connect_used_by_many">Zadržano: koriste ga Cardovi: %1$s</string>
     <string name="connect_used_by_one">Zadržano: koristi ga Card: %1$s</string>
+    <string name="connect_v2_apps">Aplikacije</string>
+    <string name="connect_v2_browsers">Pregledači</string>
+    <string name="connect_v2_checking">Proverava se da li je pristup uklonjen…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">i još %1$s</item>
+        <item quantity="few">i još %1$s</item>
+        <item quantity="other">i još %1$s</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Još nije potvrđeno</string>
+    <string name="connect_v2_pick">Izaberite vezu da vidite njene sajtove i tafove.</string>
+    <string name="connect_v2_removed">Pristup uklonjen</string>
     <string name="connect_which_taf">Za koji je to taf?</string>
     <string name="connect_words_another_connection_than_one">Ove reči odnose se na drugu vezu od prikazane. Ništa se ne može odobriti.</string>
     <string name="connect_words_mismatch">KIFF-ove reči za ovu vezu ne prolaze proveru (%1$s). Ništa nije odobreno.</string>

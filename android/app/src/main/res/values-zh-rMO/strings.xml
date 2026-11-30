@@ -1069,6 +1069,15 @@
     <string name="connect_through_provider">%1$s 透過它的連線供應商登入。若要重新登入，請移除存取權限後再重新連接。</string>
     <string name="connect_used_by_many">已保留：%1$s的 Card 正在使用</string>
     <string name="connect_used_by_one">已保留：%1$s的 Card 正在使用</string>
+    <string name="connect_v2_apps">App</string>
+    <string name="connect_v2_browsers">瀏覽器</string>
+    <string name="connect_v2_checking">正在確認存取權是否已移除…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="other">及其他 %1$s 個</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">尚未確認</string>
+    <string name="connect_v2_pick">選擇一個連線，即可查看它的網站和 taf。</string>
+    <string name="connect_v2_removed">已移除存取權</string>
     <string name="connect_which_taf">這是為哪個 taf？</string>
     <string name="connect_words_another_connection_than_one">這些文字屬於另一個連線，而不是所顯示的這個。無法核准任何項目。</string>
     <string name="connect_words_mismatch">KIFF 針對此連線的文字驗證未通過（%1$s）。未核准任何項目。</string>

@@ -1109,6 +1109,16 @@
     <string name="connect_through_provider">%1$s hyn përmes ofruesit të vet të lidhjes. Për të hyrë sërish, hiqni qasjen dhe lidheni sërish.</string>
     <string name="connect_used_by_many">Mbajtur: e përdorin Card-et e: %1$s</string>
     <string name="connect_used_by_one">Mbajtur: e përdor Card-i i: %1$s</string>
+    <string name="connect_v2_apps">Aplikacionet</string>
+    <string name="connect_v2_browsers">Shfletuesit</string>
+    <string name="connect_v2_checking">Po kontrollohet nëse qasja u hoq…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">dhe %1$s tjetër</item>
+        <item quantity="other">dhe %1$s të tjera</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Ende e pakonfirmuar</string>
+    <string name="connect_v2_pick">Zgjidhni një lidhje për të parë sajtet dhe tafs-et e saj.</string>
+    <string name="connect_v2_removed">Qasja u hoq</string>
     <string name="connect_which_taf">Për cilin taf është kjo?</string>
     <string name="connect_words_another_connection_than_one">Këto fjalë janë për një lidhje tjetër nga ajo e shfaqur. Asgjë nuk mund të miratohet.</string>
     <string name="connect_words_mismatch">Fjalët e KIFF për këtë lidhje nuk dalin të sakta (%1$s). Asgjë nuk u miratua.</string>

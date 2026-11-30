@@ -1109,6 +1109,16 @@
     <string name="connect_through_provider">%1$s اپنے کنکشن فراہم کنندہ کے ذریعے سائن اِن کرتا ہے۔ دوبارہ سائن اِن کرنے کے لیے رسائی ہٹائیں اور اسے دوبارہ جوڑیں۔</string>
     <string name="connect_used_by_many">رکھا گیا: %1$s کے Card اسے استعمال کرتے ہیں</string>
     <string name="connect_used_by_one">رکھا گیا: %1$s کا Card اسے استعمال کرتا ہے</string>
+    <string name="connect_v2_apps">ایپس</string>
+    <string name="connect_v2_browsers">براؤزرز</string>
+    <string name="connect_v2_checking">جانچ ہو رہی ہے کہ رسائی ہٹی یا نہیں…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">اور %1$s مزید</item>
+        <item quantity="other">اور %1$s مزید</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">ابھی تصدیق نہیں ہوئی</string>
+    <string name="connect_v2_pick">کسی کنکشن کی سائٹس اور tafs دیکھنے کے لیے اسے منتخب کریں۔</string>
+    <string name="connect_v2_removed">رسائی ہٹا دی گئی</string>
     <string name="connect_which_taf">یہ کس taf کے لیے ہے؟</string>
     <string name="connect_words_another_connection_than_one">یہ الفاظ دکھائے گئے کنکشن سے الگ کنکشن کے لیے ہیں۔ کچھ بھی منظور نہیں کیا جا سکتا۔</string>
     <string name="connect_words_mismatch">اس کنکشن کے لیے KIFF کے الفاظ جانچ میں پورے نہیں اترتے (%1$s)۔ کچھ منظور نہیں ہوا۔</string>

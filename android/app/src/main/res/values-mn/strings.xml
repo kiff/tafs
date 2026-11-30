@@ -1109,6 +1109,16 @@
     <string name="connect_through_provider">%1$s холболтын үйлчилгээ үзүүлэгчээрээ дамжуулан нэвтэрдэг. Дахин нэвтрэхийн тулд хандах эрхийг хасаад дахин холбоно уу.</string>
     <string name="connect_used_by_many">Үлдээсэн: %1$s-ийн Card-ууд ашигладаг</string>
     <string name="connect_used_by_one">Үлдээсэн: %1$s-ийн Card ашигладаг</string>
+    <string name="connect_v2_apps">Аппууд</string>
+    <string name="connect_v2_browsers">Хөтчүүд</string>
+    <string name="connect_v2_checking">Хандалт хасагдсан эсэхийг шалгаж байна…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">болон өөр %1$s</item>
+        <item quantity="other">болон өөр %1$s</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Хараахан баталгаажаагүй</string>
+    <string name="connect_v2_pick">Холболтын сайт болон taf-уудыг харахын тулд нэгийг сонгоно уу.</string>
+    <string name="connect_v2_removed">Хандалтыг хассан</string>
     <string name="connect_which_taf">Энэ аль taf-д зориулагдсан бэ?</string>
     <string name="connect_words_another_connection_than_one">Эдгээр үгс харуулсан холболтоос өөр холболтынх. Юу ч зөвшөөрч болохгүй.</string>
     <string name="connect_words_mismatch">Энэ холболтод зориулсан KIFF-ийн үгс таарахгүй байна (%1$s). Юу ч зөвшөөрөгдсөнгүй.</string>

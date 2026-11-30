@@ -1109,6 +1109,16 @@
     <string name="connect_through_provider">%1$s inicia sesión a través de su proveedor de conexión. Para volver a iniciar sesión, quita el acceso y vuelve a conectarlo.</string>
     <string name="connect_used_by_many">Conservada: la usan las Cards de %1$s</string>
     <string name="connect_used_by_one">Conservada: la usa la Card de %1$s</string>
+    <string name="connect_v2_apps">Apps</string>
+    <string name="connect_v2_browsers">Navegadores</string>
+    <string name="connect_v2_checking">Comprobando si se eliminó el acceso…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">y %1$s más</item>
+        <item quantity="other">y %1$s más</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Aún sin confirmar</string>
+    <string name="connect_v2_pick">Elige una conexión para ver sus sitios y tafs.</string>
+    <string name="connect_v2_removed">Acceso eliminado</string>
     <string name="connect_which_taf">¿Para qué taf es?</string>
     <string name="connect_words_another_connection_than_one">Estas palabras son para otra conexión distinta de la que se muestra. No se puede aprobar nada.</string>
     <string name="connect_words_mismatch">Las palabras de KIFF para esta conexión no cuadran (%1$s). No se aprobó nada.</string>

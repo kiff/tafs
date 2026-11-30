@@ -1109,6 +1109,16 @@
     <string name="connect_through_provider">%1$s-ը մուտք է գործում իր կապի մատակարարի միջոցով։ Նորից մուտք գործելու համար հեռացրեք հասանելիությունը և նորից միացրեք այն։</string>
     <string name="connect_used_by_many">Պահվեց․ օգտագործում են Card-երը՝ %1$s</string>
     <string name="connect_used_by_one">Պահվեց․ օգտագործում է Card-ը՝ %1$s</string>
+    <string name="connect_v2_apps">Հավելվածներ</string>
+    <string name="connect_v2_browsers">Դիտարկիչներ</string>
+    <string name="connect_v2_checking">Ստուգվում է՝ արդյոք մուտքը հեռացվել է…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">և ևս %1$s</item>
+        <item quantity="other">և ևս %1$s</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Դեռ հաստատված չէ</string>
+    <string name="connect_v2_pick">Ընտրեք կապ՝ դրա կայքերն ու tafs-ը տեսնելու համար։</string>
+    <string name="connect_v2_removed">Մուտքը հեռացվեց</string>
     <string name="connect_which_taf">Որ taf-ի համար է սա։</string>
     <string name="connect_words_another_connection_than_one">Այս բառերը մեկ այլ կապի համար են, քան ցուցադրվածը։ Ոչինչ չի կարող հաստատվել։</string>
     <string name="connect_words_mismatch">KIFF-ի բառերը այս կապի համար չեն հաստատվում (%1$s)։ Ոչինչ չհաստատվեց։</string>

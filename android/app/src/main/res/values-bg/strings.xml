@@ -1109,6 +1109,16 @@
     <string name="connect_through_provider">%1$s влиза чрез своя доставчик на връзки. За да влезете отново, премахнете достъпа и го свържете отново.</string>
     <string name="connect_used_by_many">Запазено: Cards на %1$s го използват</string>
     <string name="connect_used_by_one">Запазено: Card на %1$s го използва</string>
+    <string name="connect_v2_apps">Приложения</string>
+    <string name="connect_v2_browsers">Браузъри</string>
+    <string name="connect_v2_checking">Проверява се дали достъпът е премахнат…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">и още %1$s</item>
+        <item quantity="other">и още %1$s</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Още не е потвърдено</string>
+    <string name="connect_v2_pick">Изберете връзка, за да видите нейните сайтове и tafs.</string>
+    <string name="connect_v2_removed">Достъпът е премахнат</string>
     <string name="connect_which_taf">За кой taf е това?</string>
     <string name="connect_words_another_connection_than_one">Този текст е за друга връзка, а не за показаната. Нищо не може да бъде одобрено.</string>
     <string name="connect_words_mismatch">Текстът на KIFF за тази връзка не се потвърждава (%1$s). Нищо не беше одобрено.</string>

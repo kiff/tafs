@@ -161,6 +161,15 @@
   "connect.through_provider": "{vendor} đăng nhập qua nhà cung cấp kết nối của nó. Để đăng nhập lại, hãy gỡ quyền truy cập và kết nối lại.",
   "connect.used_by.many": "Đã giữ: Card của {names} đang dùng nó",
   "connect.used_by.one": "Đã giữ: Card của {name} đang dùng nó",
+  "connect.v2.apps": "Ứng dụng",
+  "connect.v2.browsers": "Trình duyệt",
+  "connect.v2.checking": "Đang kiểm tra xem quyền truy cập đã được gỡ chưa…",
+  "connect.v2.more_sites": {
+    "other": "và {count} trang khác"
+  },
+  "connect.v2.not_confirmed": "Chưa xác nhận",
+  "connect.v2.pick": "Chọn một kết nối để xem các trang web và taf của nó.",
+  "connect.v2.removed": "Đã gỡ quyền truy cập",
   "connect.which_taf": "Việc này dành cho taf nào?",
   "connect.words_another_connection_than_one": "Những lời này dành cho một kết nối khác với kết nối đang hiện. Không thể phê duyệt gì.",
   "connect.words_mismatch": "Lời của KIFF cho kết nối này không khớp ({what}). Chưa phê duyệt gì."

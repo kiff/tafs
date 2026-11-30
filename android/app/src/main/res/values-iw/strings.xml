@@ -1149,6 +1149,17 @@
     <string name="connect_through_provider">%1$s נכנס דרך ספק החיבורים שלו. כדי להיכנס שוב, יש להסיר את הגישה ולחבר אותו מחדש.</string>
     <string name="connect_used_by_many">נשמר: ה-Card של %1$s משתמשים בו</string>
     <string name="connect_used_by_one">נשמר: ה-Card של %1$s משתמש בו</string>
+    <string name="connect_v2_apps">אפליקציות</string>
+    <string name="connect_v2_browsers">דפדפנים</string>
+    <string name="connect_v2_checking">בודק אם הגישה הוסרה…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">ועוד %1$s</item>
+        <item quantity="two">ועוד %1$s</item>
+        <item quantity="other">ועוד %1$s</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">עדיין לא אושר</string>
+    <string name="connect_v2_pick">בחר חיבור כדי לראות את האתרים וה-tafs שלו.</string>
+    <string name="connect_v2_removed">הגישה הוסרה</string>
     <string name="connect_which_taf">בשביל איזה taf זה?</string>
     <string name="connect_words_another_connection_than_one">המילים האלה הן לחיבור אחר ממה שמוצג. אי אפשר לאשר שום דבר.</string>
     <string name="connect_words_mismatch">המילים של KIFF לחיבור הזה לא עומדות בבדיקה (%1$s). שום דבר לא אושר.</string>

@@ -1069,6 +1069,15 @@
     <string name="connect_through_provider">%1$s masuk melalui penyedia koneksinya. Untuk masuk lagi, hapus akses lalu hubungkan kembali.</string>
     <string name="connect_used_by_many">Dipertahankan: Card milik %1$s memakainya</string>
     <string name="connect_used_by_one">Dipertahankan: Card milik %1$s memakainya</string>
+    <string name="connect_v2_apps">Aplikasi</string>
+    <string name="connect_v2_browsers">Browser</string>
+    <string name="connect_v2_checking">Memeriksa apakah akses sudah dihapus…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="other">dan %1$s lainnya</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Belum dikonfirmasi</string>
+    <string name="connect_v2_pick">Pilih koneksi untuk melihat situs dan tafs-nya.</string>
+    <string name="connect_v2_removed">Akses dihapus</string>
     <string name="connect_which_taf">Untuk taf yang mana ini?</string>
     <string name="connect_words_another_connection_than_one">Kata-kata ini untuk koneksi lain dari yang ditampilkan. Tidak ada yang dapat disetujui.</string>
     <string name="connect_words_mismatch">Kata-kata KIFF untuk koneksi ini tidak lolos pemeriksaan (%1$s). Tidak ada yang disetujui.</string>

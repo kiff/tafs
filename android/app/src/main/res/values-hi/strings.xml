@@ -1109,6 +1109,16 @@
     <string name="connect_through_provider">%1$s अपने कनेक्शन प्रदाता के ज़रिए साइन इन करता है। फिर साइन इन करने के लिए पहुँच हटाएँ और उसे फिर जोड़ें।</string>
     <string name="connect_used_by_many">रखा गया: %1$s के Card इसका उपयोग करते हैं</string>
     <string name="connect_used_by_one">रखा गया: %1$s का Card इसका उपयोग करता है</string>
+    <string name="connect_v2_apps">ऐप्स</string>
+    <string name="connect_v2_browsers">ब्राउज़र</string>
+    <string name="connect_v2_checking">जाँच हो रही है कि पहुँच हटी या नहीं…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">और %1$s अन्य</item>
+        <item quantity="other">और %1$s अन्य</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">अभी पुष्टि नहीं हुई</string>
+    <string name="connect_v2_pick">किसी कनेक्शन की साइटें और taf देखने के लिए उसे चुनें।</string>
+    <string name="connect_v2_removed">पहुँच हटा दी गई</string>
     <string name="connect_which_taf">यह किस taf के लिए है?</string>
     <string name="connect_words_another_connection_than_one">ये शब्द दिखाए गए कनेक्शन से अलग कनेक्शन के लिए हैं। कुछ भी मंज़ूर नहीं किया जा सकता।</string>
     <string name="connect_words_mismatch">इस कनेक्शन के लिए KIFF के शब्द जाँच में खरे नहीं उतरते (%1$s)। कुछ मंज़ूर नहीं हुआ।</string>
