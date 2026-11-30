@@ -1,7 +1,7 @@
 import { createHash, createHmac } from "node:crypto";
 import { runInNewContext } from "node:vm";
 import { wordsIn } from "../src/cloud/words/index.js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { AgentsError, type Run } from "../src/cloud/agents.js";
 import { coachTool, type Deps, handle, type HTTPEvent, sweepHeld, sweepReplies, type Taf } from "../src/cloud/handler.js";
 import type { Device } from "../src/cloud/push.js";
@@ -11,7 +11,7 @@ import { APPS } from "../src/cloud/doors/apps.js";
 import { disclosureLines } from "../src/jobs.js";
 import { emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, parseReceived, type ReceivedEmail } from "../src/cloud/doors/email.js";
 import { doorKeys, type DoorSecrets, type DoorStore } from "../src/cloud/doors/model.js";
-import { signedWebhook, whatsappSigned } from "../src/cloud/doors/sign.js";
+import { signedWebhook, webhookRefusal, whatsappSigned } from "../src/cloud/doors/sign.js";
 import { cut, htmlText, ownText } from "../src/cloud/doors/text.js";
 import type { WhatsAppClient } from "../src/cloud/doors/whatsapp.js";
 import { fakeAgents, memoryAccounts, memoryCoach, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -828,6 +828,21 @@ describe("the email door", () => {
     expect(w.agents.runs).toHaveLength(0);
   });
 
+  it("logs which check refused a delivery, and nothing of what it carried", async () => {
+    const w = world();
+    await emailDoor(w);
+    const id = mail(w, {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      expect((await emailHook(w, id, { secret: `whsec_${Buffer.from("an old secret").toString("base64")}` })).status).toBe(401);
+      const line = warn.mock.calls.map((c) => c.join(" ")).find((l) => l.startsWith("email door refused:"));
+      expect(line).toMatch(/^email door refused: mismatch; agent "[^"]*"; id \w+$/);
+      expect(line).not.toContain("old secret");
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it("a closed door drops what comes in; a removed one frees its address", async () => {
     const w = world();
     await emailDoor(w);
@@ -1141,6 +1156,19 @@ describe("what a door keeps of a message", () => {
     expect(signedWebhook({ secret: "s", id: "i", timestamp: String(Math.floor(NOW.getTime() / 1000)), signature: `v1,bad v1,${sig}`, body, now: NOW })).toBe(true);
     expect(whatsappSigned("s", `sha256=${createHmac("sha256", "s").update(body).digest("hex")}`, body)).toBe(true);
     expect(whatsappSigned("s", "sha256=00", body)).toBe(false);
+  });
+
+  // 29 Nov: nine POSTs to the email door were refused 401 while chutchut sent nothing that day. The log now says which
+  // check refused each, so a sender still posting with an old secret shows, never the secret, signature, id or body.
+  it("says why a delivery's signature is refused", () => {
+    const body = "{}";
+    const ts = String(Math.floor(NOW.getTime() / 1000));
+    const sig = createHmac("sha256", "s").update(`msg_1.${ts}.${body}`).digest("base64");
+    const call = { secret: "s", id: "msg_1", timestamp: ts, signature: `v1,${sig}`, body, now: NOW };
+    expect(webhookRefusal(call)).toBeUndefined();
+    expect(webhookRefusal({ ...call, signature: "" })).toBe("unsigned");
+    expect(webhookRefusal({ ...call, timestamp: String(Number(ts) - 3600) })).toBe("stale");
+    expect(webhookRefusal({ ...call, secret: "an old secret" })).toBe("mismatch");
   });
 });
 
