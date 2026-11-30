@@ -153,6 +153,9 @@ question (“Clear 2 connections from removed tafs?”) and one Face ID or finge
 connection another taf's Card still uses is kept, and says so (“Kept: Chargebacks' Card
 uses it”). The line under them says how it went (“Cleared 1. Kept 1 for Chargebacks, whose
 Card uses it.”). When tafs can't tell which ones are still used, there's no Clear.
+When tafs couldn't read which tafs were removed, none are listed, and the app's connections say
+so in tafs cloud's words (“Removed tafs couldn't be read just now, so none are offered to clear.
+Try again later.”) where **From removed tafs** would be.
 
 How the apps build these lists is in [api.md](api.md#connect-apps),
 [ios-app.md](ios-app.md#connect-apps) and [android-app.md](android-app.md#connect-apps).
