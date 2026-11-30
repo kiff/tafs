@@ -60,6 +60,8 @@ describe("each Card on its own (kiff/tafs#211)", () => {
     expect(both.lines).toBeUndefined();
     expect(both.cards).toEqual([{ id: "buys", lines: ["May move money", "Buys: asks you each time · up to €5 a purchase · 3 purchases a day"] },
       { id: "reads-2", lines: ["May move money", "Up to 200 calls a day"] }]);
+    // One of them unworded: no cards at all, so the apps draw their own words for every Card, never one Card's lines alone.
+    expect(oneCard([cardView(buys), cardView(reads)]).cards).toBeUndefined();
   });
 
   it("gives a Card with no money total its calls and what it has used", () => {

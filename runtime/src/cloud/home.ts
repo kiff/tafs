@@ -133,7 +133,10 @@ export interface CardView {
    * each Card holds ("1 purchase a day") reads on each.
    */
   lines?: string[];
-  /** A draft's several Cards shown as one (ids): each Card's own lines, in KIFF's words, in the order they're shown. */
+  /**
+   * A draft's several Cards shown as one (ids): each Card's own lines, in KIFF's words, in the order they're shown. Sent
+   * only when KIFF worded every one of them; otherwise absent, and the apps draw their own words for all.
+   */
   cards?: { id: string; lines: string[] }[];
 }
 
@@ -532,7 +535,8 @@ export function oneCard(views: CardView[]): CardView {
     calls: views.find((v) => v.calls)?.calls ?? null,
     ...(counted.length ? { counted } : {}),
     ...(eachItem.length ? { each_item: eachItem } : {}),
-    ...(views.some((v) => v.lines?.length) ? { cards: views.filter((v) => v.lines?.length).map((v) => ({ id: v.id, lines: v.lines! })) } : {}),
+    // Only when KIFF worded every one of them: a Card without lines would vanish beside the worded ones, its limits unsaid.
+    ...(views.every((v) => v.lines?.length) ? { cards: views.map((v) => ({ id: v.id, lines: v.lines! })) } : {}),
     lines: undefined,
     ids: views.map((v) => v.id),
   };
