@@ -271,3 +271,57 @@ async function callOnce(name: unknown, rawArgs: unknown, token: string | undefin
   }
   return end(text(`Sent to ${mail.to} from ${sender.address}.`));
 }
+
+/** The door's two tools, as tafs cloud's own server names them. */
+export const DOOR_TOOL_NAMES = ["door_answer", "door_send"] as const;
+export type DoorTool = (typeof DOOR_TOOL_NAMES)[number];
+
+/**
+ * The owner's connect card's words, in English when the words have none in their language yet (keys `ds_*`). They say
+ * what each tool does, never who it writes to or how often: the taf's Card, drafted next, says that in KIFF's own lines.
+ */
+const CONNECT_WORDS = {
+  ds_title: (taf: string) => `Let ${taf} write from its email door`,
+  ds_intro: (taf: string) => `${taf} reads what its door receives. To write back, it needs two tools, each held by a Card you approve next.`,
+  ds_door_answer: "Answer: sends one of the fixed answers you approved, by its name, only to addresses its Card lists",
+  ds_door_send: "Send: sends a message it wrote, only once you approve that message",
+  ds_other: "A message to any other address waits for you.",
+};
+
+/**
+ * A taf's own name in KIFF for a door tool: the tool and the taf's id, so two tafs' doors never share a connection
+ * (KIFF's tool names: a letter, then up to 63 letters, digits or underscores). KIFF's permit names the server's tool
+ * (`door_answer`), so this server never sees the per-taf name.
+ */
+export function doorToolName(tool: DoorTool, tafID: string): string {
+  return `${tool}_${tafID.replace(/^taf-/, "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 40)}`;
+}
+
+/**
+ * What a taf with an open email door still needs connected to send first, for the owner to give in one confirmation
+ * (`send_connect`, docs/doors.md): the batch the phone signs and sends to KIFF as it is, and a line for each tool in
+ * the owner's words. Each connection is in verify mode at this server, with KIFF's operation id and `to` as its
+ * resource argument, so the taf's Card can scope who it writes to. Undefined when both are connected here already.
+ */
+export function doorSendConnect(taf: { id: string; name: string }, url: string, there: ReadonlyArray<{ name: string; url?: string }>, words: Record<string, unknown> = {}): { body: { connections: unknown[] }; lines: string[]; words: { title: string; intro: string; other: string } } | undefined {
+  const tafID = taf.id;
+  const missing = DOOR_TOOL_NAMES.filter((t) => !there.some((c) => c.name === doorToolName(t, tafID) && c.url === url));
+  if (!missing.length) return undefined;
+  const said = (key: keyof typeof CONNECT_WORDS): string => {
+    const w = words[key];
+    if (typeof w === "function") return String((w as (taf: string) => string)(taf.name));
+    if (typeof w === "string") return w;
+    const fallback = CONNECT_WORDS[key];
+    return typeof fallback === "function" ? fallback(taf.name) : fallback;
+  };
+  const line = (t: DoorTool) => said(t === "door_answer" ? "ds_door_answer" : "ds_door_send");
+  return {
+    words: { title: said("ds_title"), intro: said("ds_intro"), other: said("ds_other") },
+    body: {
+      connections: missing.map((t) => ({
+        name: doorToolName(t, tafID), url, tool: t, mode: "verify", audience: url, idempotency_argument: DOOR_OP, resource_argument: "to",
+      })),
+    },
+    lines: missing.map(line),
+  };
+}

@@ -2805,3 +2805,50 @@ describe("a held writer's card when the taf couldn't do it", () => {
     expect(cantDoWords(wordsIn("fr"), "needs_setup", "Refunds", "Ana", ["folder"]).setup).toBe("Ajouter à la configuration");
   });
 });
+
+describe("a door's own send: what the owner gives to connect it", () => {
+  /** The doors read, with KIFF's gateway answering the account's connections. */
+  function reading(w: World, connections: Array<{ name: string; url?: string }> | "down") {
+    const base = depsOf(w);
+    const deps: Deps = { ...base, fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/connections")) {
+        return connections === "down" ? new Response("{}", { status: 503 }) : new Response(JSON.stringify({ connections }), { status: 200 });
+      }
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    return async () => {
+      const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/doors`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", host: "tafs.example" } }, deps);
+      return JSON.parse(r.body) as Record<string, any>;
+    };
+  }
+  const MCP = "https://tafs.example/v1/doors/mcp";
+
+  it("offers the door tools the taf hasn't connected here, once it has an open email door", async () => {
+    const w = world();
+    w.consent = memoryCoach(w.now);
+    expect((await reading(w, [])()).send_connect).toBeUndefined();
+    await emailDoor(w, "ask");
+    const read = await reading(w, [])();
+    expect(read.send_connect.body.connections.map((c: { tool: string }) => c.tool)).toEqual(["door_answer", "door_send"]);
+    for (const c of read.send_connect.body.connections) expect(c).toMatchObject({ url: MCP, audience: MCP, mode: "verify", idempotency_argument: "op", resource_argument: "to" });
+    expect(read.send_connect.lines).toHaveLength(2);
+    expect(read.send_connect.words.title).toContain("Refunds");
+
+    const answer = read.send_connect.body.connections[0];
+    const half = await reading(w, [{ name: answer.name, url: MCP }])();
+    expect(half.send_connect.body.connections.map((c: { tool: string }) => c.tool)).toEqual(["door_send"]);
+    const both = await reading(w, read.send_connect.body.connections.map((c: { name: string }) => ({ name: c.name, url: MCP })))();
+    expect(both.send_connect).toBeUndefined();
+    expect(both.doors).toHaveLength(1);
+  });
+
+  it("offers nothing where the door's send isn't served, and the doors still read when KIFF doesn't answer", async () => {
+    const w = world();
+    await emailDoor(w, "ask");
+    expect((await reading(w, [])()).send_connect).toBeUndefined();
+    w.consent = memoryCoach(w.now);
+    const down = await reading(w, "down")();
+    expect(down.send_connect).toBeUndefined();
+    expect(down.doors).toHaveLength(1);
+  });
+});

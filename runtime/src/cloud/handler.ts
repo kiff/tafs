@@ -49,7 +49,7 @@ import { maskedCodes } from "./page-codes.js";
 import { COACH_CARDS, COACH_LINES, coachCardsDraft, coachConnect, coachToolsPlan, coachToolsStep, type CoachCall, type CoachStore, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
 import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_WAIT_GRANT, driveWait, driveKeys, driveWaitKey, DriveError, drivePaused, type DriveRecap, driveRecaps, DriveRefusal, driveSteps, driveStream, type DriveTool, endDrive, endSaid, endWhyOf, END_WORDS, pauseDrive, putResult, resumeDrive, startDrive } from "./drive.js";
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
-import { serveDoorMCP } from "./doors/send.js";
+import { doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { libraryAnswer } from "./doors/library.js";
 import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent } from "./consent.js";
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
@@ -11209,6 +11209,27 @@ async function mcpRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 }
 
 /**
+ * A taf's `send_connect` (docs/doors.md, "The door's own send"): when it has an open email door and its door tools
+ * aren't connected at this server yet, the batch the owner gives in one confirmation, as Coach's connect step is, read
+ * from KIFF each time. Nothing when they're connected, when it has no open email door, or when KIFF didn't answer.
+ */
+async function doorSendConnectOf(event: HTTPEvent, taf: Taf, doors: ReadonlyArray<{ kind?: unknown; open?: unknown }>, deps: Deps): Promise<{ send_connect?: unknown }> {
+  // Offered only where POST /v1/doors/mcp answers: it needs Coach's store (the op claims) and an open email door.
+  if (!deps.coach || !doors.some((d) => d.kind === "email" && d.open === true)) return {};
+  const host = event.headers?.host ?? event.headers?.Host;
+  const self = deps.publicURL ?? (host ? `https://${host}` : "");
+  if (!self) return {};
+  try {
+    const there = await gatewayConnections(bearer(event), deps.fetch, deps.kiffGateway);
+    const connect = doorSendConnect(taf, `${self}/v1/doors/mcp`, there, wordsIn(langOf(event)) as unknown as Record<string, unknown>);
+    return connect ? { send_connect: connect } : {};
+  } catch (err) {
+    console.error(`door send connect: KIFF didn't answer: ${(err as Error).message}`);
+    return {};
+  }
+}
+
+/**
  * POST /v1/doors/mcp: a door's own send (doors/send.ts), reached only through KIFF's gateway, each call with KIFF's
  * permit, as Coach's tools are. The permit's agent is a taf of the account; it sends only from that taf's open email
  * door, with its AI line on top.
@@ -12653,7 +12674,8 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
     // A taf's doors, their paired senders and who wrote are for the people who manage it.
     // Someone it's only shared with sees none (kiff/tafs#185): it's used, not overseen.
     if (!await managesTaf(event, me, taf, deps)) return { doors: [], apps: [], knocks: [] };
-    return await listDoors(ctx, owner, taf);
+    const list = await listDoors(ctx, owner, taf);
+    return { ...list, ...(await doorSendConnectOf(event, taf, list.doors, deps)) };
   }
   await needTaf(event, me, taf, deps);
   const body = parseBody(event);

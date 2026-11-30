@@ -1,7 +1,7 @@
 import { generateKeyPairSync, sign } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { sha256 } from "../src/cloud/jcs.js";
-import { type DoorSender, inReplyToRefusal, mailOf, serveDoorMCP, toRefusal } from "../src/cloud/doors/send.js";
+import { type DoorSender, doorSendConnect, doorToolName, inReplyToRefusal, mailOf, serveDoorMCP, toRefusal } from "../src/cloud/doors/send.js";
 import type { OutgoingEmail } from "../src/cloud/doors/email.js";
 import { doorKeys } from "../src/cloud/doors/model.js";
 import { type Deps, handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
@@ -218,5 +218,35 @@ describe("a door's own send, through tafs cloud (POST /v1/doors/mcp)", () => {
     const w = handlerWorld({ open: false });
     expect((await w.call("door_send", { to: "operator@desk.example", subject: "x", text: "Written by an AI agent on behalf of Kiff Agents OÜ.\n\nHi.", op: "op_h4" })).content[0]!.text).toMatch(/open email door/);
     expect(w.sent).toHaveLength(0);
+  });
+});
+
+describe("a door's own send: what the owner gives to connect it (send_connect)", () => {
+  const URL = "https://tafs.test/v1/doors/mcp";
+  const desk = { id: "taf-de5c0000000000000000", name: "Permission desk" };
+  it("offers each door tool not connected at this server, in verify mode, with to as what its Card scopes", () => {
+    const c = doorSendConnect(desk, URL, [])!;
+    expect(c.body.connections).toEqual([
+      { name: "door_answer_de5c0000000000000000", url: URL, tool: "door_answer", mode: "verify", audience: URL, idempotency_argument: "op", resource_argument: "to" },
+      { name: "door_send_de5c0000000000000000", url: URL, tool: "door_send", mode: "verify", audience: URL, idempotency_argument: "op", resource_argument: "to" },
+    ]);
+    for (const n of (c.body.connections as Array<{ name: string }>).map((x) => x.name)) expect(n).toMatch(/^[A-Za-z][A-Za-z0-9_]{0,63}$/);
+    expect(c.words.title).toBe("Let Permission desk write from its email door");
+    expect(c.lines).toHaveLength(2);
+  });
+
+  it("offers only what's missing here, never a same-named tool at another server, and nothing once both are connected", () => {
+    const answer = { name: doorToolName("door_answer", desk.id), url: URL };
+    expect((doorSendConnect(desk, URL, [answer])!.body.connections as Array<{ tool: string }>).map((x) => x.tool)).toEqual(["door_send"]);
+    expect(doorSendConnect(desk, URL, [{ ...answer, url: "https://elsewhere.example/mcp" }])!.body.connections).toHaveLength(2);
+    expect(doorSendConnect(desk, URL, [answer, { name: doorToolName("door_send", desk.id), url: URL }])).toBeUndefined();
+  });
+
+  it("says it in the owner's words when they have them, in English otherwise", () => {
+    const fr = { ds_title: (t: string) => `Laisser ${t} écrire depuis sa porte e-mail`, ds_door_answer: "Répondre : …" };
+    const c = doorSendConnect(desk, URL, [], fr)!;
+    expect(c.words.title).toBe("Laisser Permission desk écrire depuis sa porte e-mail");
+    expect(c.lines[0]).toBe("Répondre : …");
+    expect(c.lines[1]).toMatch(/^Send: /);
   });
 });

@@ -316,6 +316,21 @@ call:
 - **Once per KIFF operation:** the provider's idempotency key is the permit's operation, and its answer is kept, so a
   retry sends nothing more. To a paired address, the provider sends it as `outbound`, under its own caps (chutchut).
 
+**Connecting them (`send_connect`).** The owner gives a taf its two tools in one confirmation, the way Coach's connect
+step gives Coach's (`coach_tools_step`). The doors read (`GET /v1/tafs/{taf}/doors`) carries `send_connect` while the
+taf has an open email door and one of its tools isn't connected yet at this server:
+
+- **`body`:** the batch for KIFF's gateway (`POST /v1/connections/batch`), one connection per missing tool, named
+  `door_answer_<taf>` and `door_send_<taf>` (the taf's id, lowercase, letters and digits), at `/v1/doors/mcp` in verify
+  mode, with `op` as the idempotency argument and `to` as the resource argument, so a Card can scope who it reaches.
+- **`lines`:** one per tool in the batch, saying what it does, and **`words`** (`title`, `intro`, `other`): the step's
+  words in the person's language, English until a language has its own. Who each tool reaches and how many a day are
+  the Card's lines, which KIFF words.
+
+It's read from KIFF each time: once both tools are connected here it's gone, and when KIFF doesn't answer the doors
+read without it. A same-named connection at another server doesn't count as connected. Only for a taf's managers,
+like the rest of the read, and only where the door's send is served.
+
 ## Slack
 
 **What the owner does.** Connect the Slack bot for the taf from Connect apps: the connection
