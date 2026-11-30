@@ -182,6 +182,18 @@
   "connect.through_provider": "{vendor} se prijavi prek svojega ponudnika povezave. Za ponovno prijavo odstranite dostop in ga znova povežite.",
   "connect.used_by.many": "Obdržano: uporabljajo jo Card tafov {names}",
   "connect.used_by.one": "Obdržano: uporablja jo Card tafa {name}",
+  "connect.v2.apps": "Aplikacije",
+  "connect.v2.browsers": "Brskalniki",
+  "connect.v2.checking": "Preverjanje, ali je bil dostop odstranjen…",
+  "connect.v2.more_sites": {
+    "one": "in še {count}",
+    "two": "in še {count}",
+    "few": "in še {count}",
+    "other": "in še {count}"
+  },
+  "connect.v2.not_confirmed": "Še ni potrjeno",
+  "connect.v2.pick": "Izberite povezavo, da vidite njena spletna mesta in tafe.",
+  "connect.v2.removed": "Dostop odstranjen",
   "connect.which_taf": "Za kateri taf je to?",
   "connect.words_another_connection_than_one": "Te besede so za drugo povezavo, kot je prikazana. Ničesar ni mogoče odobriti.",
   "connect.words_mismatch": "Besede KIFF za to povezavo se ne ujemajo ({what}). Nič ni bilo odobreno."

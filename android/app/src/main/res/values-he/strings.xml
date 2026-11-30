@@ -882,6 +882,7 @@
     <string name="coach_result_see_version">צפייה בגרסה %1$s</string>
     <string name="coach_result_set_up">הוגדר · %1$s</string>
     <string name="coach_result_version_made">גרסה %1$s נוצרה.</string>
+    <string name="coach_rules_not_shown">הכללים לא הגיעו, ולכן עדיין אין למה להסכים.</string>
     <string name="coach_send_when_answer_done">שליחה כשהתשובה הזו תסתיים</string>
     <string name="coach_setting_up">מגדיר את %1$s…</string>
     <string name="coach_setup_changed_request_see_below">הגדרה שינתה את הבקשה הזו: ראו למטה</string>
@@ -1149,6 +1150,17 @@
     <string name="connect_through_provider">%1$s נכנס דרך ספק החיבורים שלו. כדי להיכנס שוב, יש להסיר את הגישה ולחבר אותו מחדש.</string>
     <string name="connect_used_by_many">נשמר: ה-Card של %1$s משתמשים בו</string>
     <string name="connect_used_by_one">נשמר: ה-Card של %1$s משתמש בו</string>
+    <string name="connect_v2_apps">אפליקציות</string>
+    <string name="connect_v2_browsers">דפדפנים</string>
+    <string name="connect_v2_checking">בודק אם הגישה הוסרה…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">ועוד %1$s</item>
+        <item quantity="two">ועוד %1$s</item>
+        <item quantity="other">ועוד %1$s</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">עדיין לא אושר</string>
+    <string name="connect_v2_pick">בחר חיבור כדי לראות את האתרים וה-tafs שלו.</string>
+    <string name="connect_v2_removed">הגישה הוסרה</string>
     <string name="connect_which_taf">בשביל איזה taf זה?</string>
     <string name="connect_words_another_connection_than_one">המילים האלה הן לחיבור אחר ממה שמוצג. אי אפשר לאשר שום דבר.</string>
     <string name="connect_words_mismatch">המילים של KIFF לחיבור הזה לא עומדות בבדיקה (%1$s). שום דבר לא אושר.</string>

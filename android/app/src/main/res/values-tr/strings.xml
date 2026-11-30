@@ -849,6 +849,7 @@
     <string name="coach_result_see_version">%1$s. sürümü gör</string>
     <string name="coach_result_set_up">Kuruldu · %1$s</string>
     <string name="coach_result_version_made">%1$s. sürüm oluşturuldu.</string>
+    <string name="coach_rules_not_shown">Kurallar ulaşmadı, bu yüzden henüz onaylanacak bir şey yok.</string>
     <string name="coach_send_when_answer_done">Bu yanıt bitince gönder</string>
     <string name="coach_setting_up">%1$s kuruluyor…</string>
     <string name="coach_setup_changed_request_see_below">Setup bu isteği değiştirdi: aşağıya bakın</string>
@@ -1109,6 +1110,16 @@
     <string name="connect_through_provider">%1$s, bağlantı sağlayıcısı üzerinden oturum açar. Tekrar oturum açmak için erişimi kaldırıp yeniden bağlayın.</string>
     <string name="connect_used_by_many">Korundu: şu Card\'lar kullanıyor: %1$s</string>
     <string name="connect_used_by_one">Korundu: şu Card kullanıyor: %1$s</string>
+    <string name="connect_v2_apps">Uygulamalar</string>
+    <string name="connect_v2_browsers">Tarayıcılar</string>
+    <string name="connect_v2_checking">Erişimin kaldırılıp kaldırılmadığı kontrol ediliyor…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">ve %1$s tane daha</item>
+        <item quantity="other">ve %1$s tane daha</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Henüz doğrulanmadı</string>
+    <string name="connect_v2_pick">Sitelerini ve taf\'larını görmek için bir bağlantı seçin.</string>
+    <string name="connect_v2_removed">Erişim kaldırıldı</string>
     <string name="connect_which_taf">Bu hangi taf için?</string>
     <string name="connect_words_another_connection_than_one">Bu sözler gösterilenden başka bir bağlantıya ait. Hiçbir şey onaylanamaz.</string>
     <string name="connect_words_mismatch">KIFF\'in bu bağlantı için sözleri doğrulanamadı (%1$s). Hiçbir şey onaylanmadı.</string>

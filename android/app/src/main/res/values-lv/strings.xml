@@ -882,6 +882,7 @@
     <string name="coach_result_see_version">Skatīt versiju %1$s</string>
     <string name="coach_result_set_up">Iestatīts · %1$s</string>
     <string name="coach_result_version_made">Versija %1$s ir izveidota.</string>
+    <string name="coach_rules_not_shown">Noteikumi nav saņemti, tāpēc vēl nav, kam piekrist.</string>
     <string name="coach_send_when_answer_done">Sūtīt, kad šī atbilde būs gatava</string>
     <string name="coach_setting_up">Iestata %1$s…</string>
     <string name="coach_setup_changed_request_see_below">Setup mainīja šo pieprasījumu: skaties zemāk</string>
@@ -1149,6 +1150,17 @@
     <string name="connect_through_provider">%1$s pierakstās caur savu savienojumu nodrošinātāju. Lai pierakstītos vēlreiz, noņem piekļuvi un pievieno to vēlreiz.</string>
     <string name="connect_used_by_many">Paturēts: to izmanto šo taf Card: %1$s</string>
     <string name="connect_used_by_one">Paturēts: to izmanto taf %1$s Card</string>
+    <string name="connect_v2_apps">Lietotnes</string>
+    <string name="connect_v2_browsers">Pārlūki</string>
+    <string name="connect_v2_checking">Pārbauda, vai piekļuve tika noņemta…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="zero">un vēl %1$s</item>
+        <item quantity="one">un vēl %1$s</item>
+        <item quantity="other">un vēl %1$s</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Vēl nav apstiprināts</string>
+    <string name="connect_v2_pick">Izvēlies savienojumu, lai redzētu tā vietnes un taf.</string>
+    <string name="connect_v2_removed">Piekļuve noņemta</string>
     <string name="connect_which_taf">Kuram taf tas ir?</string>
     <string name="connect_words_another_connection_than_one">Šis formulējums ir citam savienojumam, nevis parādītajam. Neko nevar apstiprināt.</string>
     <string name="connect_words_mismatch">KIFF formulējums šim savienojumam neatbilst pārbaudei (%1$s). Nekas netika apstiprināts.</string>

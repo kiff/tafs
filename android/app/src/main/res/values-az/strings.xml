@@ -849,6 +849,7 @@
     <string name="coach_result_see_version">%1$s versiyasına baxın</string>
     <string name="coach_result_set_up">Quraşdırıldı · %1$s</string>
     <string name="coach_result_version_made">%1$s versiyası hazırlandı.</string>
+    <string name="coach_rules_not_shown">Qaydalar gəlmədi, ona görə də hələ razılaşmalı heç nə yoxdur.</string>
     <string name="coach_send_when_answer_done">Bu cavab bitəndə göndərin</string>
     <string name="coach_setting_up">%1$s qurulur…</string>
     <string name="coach_setup_changed_request_see_below">Quraşdırma bu sorğunu dəyişdi: aşağıya baxın</string>
@@ -1109,6 +1110,16 @@
     <string name="connect_through_provider">%1$s qoşulma provayderi vasitəsilə daxil olur. Yenidən daxil olmaq üçün girişi silin və yenidən qoşun.</string>
     <string name="connect_used_by_many">Saxlanılıb: bu taf-ların Card-ları ondan istifadə edir: %1$s</string>
     <string name="connect_used_by_one">Saxlanılıb: Card: %1$s ondan istifadə edir</string>
+    <string name="connect_v2_apps">Tətbiqlər</string>
+    <string name="connect_v2_browsers">Brauzerlər</string>
+    <string name="connect_v2_checking">Girişin silinib-silinmədiyi yoxlanılır…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">və daha %1$s</item>
+        <item quantity="other">və daha %1$s</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Hələ təsdiqlənməyib</string>
+    <string name="connect_v2_pick">Saytlarını və taf-larını görmək üçün bir bağlantı seçin.</string>
+    <string name="connect_v2_removed">Giriş silindi</string>
     <string name="connect_which_taf">Bu hansı taf üçündür?</string>
     <string name="connect_words_another_connection_than_one">Bu sözlər göstərilən qoşulmadan başqa qoşulma üçündür. Heç nə təsdiqlənə bilməz.</string>
     <string name="connect_words_mismatch">KIFF-in bu qoşulma üçün sözləri yoxlamadan keçmir (%1$s). Heç nə təsdiqlənmədi.</string>

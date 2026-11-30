@@ -168,6 +168,16 @@
   "connect.through_provider": "{vendor}-ը մուտք է գործում իր կապի մատակարարի միջոցով։ Նորից մուտք գործելու համար հեռացրեք հասանելիությունը և նորից միացրեք այն։",
   "connect.used_by.many": "Պահվեց․ օգտագործում են Card-երը՝ {names}",
   "connect.used_by.one": "Պահվեց․ օգտագործում է Card-ը՝ {name}",
+  "connect.v2.apps": "Հավելվածներ",
+  "connect.v2.browsers": "Դիտարկիչներ",
+  "connect.v2.checking": "Ստուգվում է՝ արդյոք մուտքը հեռացվել է…",
+  "connect.v2.more_sites": {
+    "one": "և ևս {count}",
+    "other": "և ևս {count}"
+  },
+  "connect.v2.not_confirmed": "Դեռ հաստատված չէ",
+  "connect.v2.pick": "Ընտրեք կապ՝ դրա կայքերն ու tafs-ը տեսնելու համար։",
+  "connect.v2.removed": "Մուտքը հեռացվեց",
   "connect.which_taf": "Որ taf-ի համար է սա։",
   "connect.words_another_connection_than_one": "Այս բառերը մեկ այլ կապի համար են, քան ցուցադրվածը։ Ոչինչ չի կարող հաստատվել։",
   "connect.words_mismatch": "KIFF-ի բառերը այս կապի համար չեն հաստատվում ({what})։ Ոչինչ չհաստատվեց։"

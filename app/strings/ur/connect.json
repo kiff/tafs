@@ -168,6 +168,16 @@
   "connect.through_provider": "{vendor} اپنے کنکشن فراہم کنندہ کے ذریعے سائن اِن کرتا ہے۔ دوبارہ سائن اِن کرنے کے لیے رسائی ہٹائیں اور اسے دوبارہ جوڑیں۔",
   "connect.used_by.many": "رکھا گیا: {names} کے Card اسے استعمال کرتے ہیں",
   "connect.used_by.one": "رکھا گیا: {name} کا Card اسے استعمال کرتا ہے",
+  "connect.v2.apps": "ایپس",
+  "connect.v2.browsers": "براؤزرز",
+  "connect.v2.checking": "جانچ ہو رہی ہے کہ رسائی ہٹی یا نہیں…",
+  "connect.v2.more_sites": {
+    "one": "اور {count} مزید",
+    "other": "اور {count} مزید"
+  },
+  "connect.v2.not_confirmed": "ابھی تصدیق نہیں ہوئی",
+  "connect.v2.pick": "کسی کنکشن کی سائٹس اور tafs دیکھنے کے لیے اسے منتخب کریں۔",
+  "connect.v2.removed": "رسائی ہٹا دی گئی",
   "connect.which_taf": "یہ کس taf کے لیے ہے؟",
   "connect.words_another_connection_than_one": "یہ الفاظ دکھائے گئے کنکشن سے الگ کنکشن کے لیے ہیں۔ کچھ بھی منظور نہیں کیا جا سکتا۔",
   "connect.words_mismatch": "اس کنکشن کے لیے KIFF کے الفاظ جانچ میں پورے نہیں اترتے ({what})۔ کچھ منظور نہیں ہوا۔"

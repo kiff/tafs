@@ -196,6 +196,20 @@
   "connect.through_provider": "يسجّل {vendor} الدخول عبر مزوّد الاتصال الخاص به. لتسجيل الدخول مرة أخرى، أزل الوصول ثم اربطه من جديد.",
   "connect.used_by.many": "أُبقي: تستخدمه Cards الخاصة بـ {names}",
   "connect.used_by.one": "أُبقي: تستخدمه Card الخاصة بـ {name}",
+  "connect.v2.apps": "التطبيقات",
+  "connect.v2.browsers": "المتصفحات",
+  "connect.v2.checking": "جارٍ التحقق مما إذا كان الوصول قد أُزيل…",
+  "connect.v2.more_sites": {
+    "zero": "و{count} غيرها",
+    "one": "وموقع آخر",
+    "two": "وموقعان آخران",
+    "few": "و{count} مواقع أخرى",
+    "many": "و{count} موقعًا آخر",
+    "other": "و{count} موقع آخر"
+  },
+  "connect.v2.not_confirmed": "لم يتأكد بعد",
+  "connect.v2.pick": "اختر اتصالًا لترى مواقعه وtafs الخاصة به.",
+  "connect.v2.removed": "تمت إزالة الوصول",
   "connect.which_taf": "لأي taf هذا؟",
   "connect.words_another_connection_than_one": "هذه الكلمات لاتصال آخر غير المعروض. لا يمكن الموافقة على شيء.",
   "connect.words_mismatch": "كلمات KIFF لهذا الاتصال لا تجتاز التحقق ({what}). لم تتم الموافقة على شيء."

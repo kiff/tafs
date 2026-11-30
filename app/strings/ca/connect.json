@@ -168,6 +168,16 @@
   "connect.through_provider": "{vendor} inicia la sessió mitjançant el seu proveïdor de connexions. Per tornar a iniciar-la, treu l'accés i torna a connectar-lo.",
   "connect.used_by.many": "Conservat: l'usen els Cards de {names}",
   "connect.used_by.one": "Conservat: l'usa el Card de {name}",
+  "connect.v2.apps": "Apps",
+  "connect.v2.browsers": "Navegadors",
+  "connect.v2.checking": "S'està comprovant si s'ha eliminat l'accés…",
+  "connect.v2.more_sites": {
+    "one": "i {count} més",
+    "other": "i {count} més"
+  },
+  "connect.v2.not_confirmed": "Encara no confirmat",
+  "connect.v2.pick": "Tria una connexió per veure'n els llocs i els taf.",
+  "connect.v2.removed": "Accés eliminat",
   "connect.which_taf": "Per a quin taf és?",
   "connect.words_another_connection_than_one": "Aquestes paraules són d'una altra connexió que la mostrada. No es pot aprovar res.",
   "connect.words_mismatch": "Les paraules de KIFF per a aquesta connexió no quadren ({what}). No s'ha aprovat res."

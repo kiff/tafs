@@ -153,6 +153,7 @@
   "coach.result.see_version": "Version {version} ansehen",
   "coach.result.set_up": "Eingerichtet · {taf}",
   "coach.result.version_made": "Version {version} ist erstellt.",
+  "coach.rules_not_shown": "Die Regeln sind nicht angekommen, also gibt es noch nichts zuzustimmen.",
   "coach.send_when_answer_done": "Senden, wenn diese Antwort fertig ist",
   "coach.setting_up": "{name} wird eingerichtet…",
   "coach.setup_changed_request_see_below": "Setup hat diese Anfrage geändert: siehe unten",

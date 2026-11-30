@@ -56,6 +56,7 @@
   "coach.reading_kiff_words": "Lendo as palavras do KIFF para esta conexão…",
   "coach.reading_kiff_words_short": "Lendo as palavras do KIFF…",
   "coach.result.preparing": "Preparando a nova versão…",
+  "coach.rules_not_shown": "As regras não chegaram, então ainda não há nada para aceitar.",
   "coach.setting_up": "Configurando {name}…",
   "coach.shape.not_connected": "Não conectado",
   "coach.shape.sign_in_at": "Entrar em ",

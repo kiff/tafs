@@ -849,6 +849,7 @@
     <string name="coach_result_see_version">Види ја верзијата %1$s</string>
     <string name="coach_result_set_up">Поставен · %1$s</string>
     <string name="coach_result_version_made">Верзијата %1$s е направена.</string>
+    <string name="coach_rules_not_shown">Правилата не пристигнаа, па сè уште нема со што да се согласиш.</string>
     <string name="coach_send_when_answer_done">Испрати кога ќе заврши овој одговор</string>
     <string name="coach_setting_up">Се поставува %1$s…</string>
     <string name="coach_setup_changed_request_see_below">Конфигурација го промени ова барање: види подолу</string>
@@ -1109,6 +1110,16 @@
     <string name="connect_through_provider">%1$s се најавува преку својот давател на врски. За да се најавиш повторно, отстрани го пристапот и поврзи го одново.</string>
     <string name="connect_used_by_many">Задржано: го користат Card на %1$s</string>
     <string name="connect_used_by_one">Задржано: го користи Card на %1$s</string>
+    <string name="connect_v2_apps">Апликации</string>
+    <string name="connect_v2_browsers">Прелистувачи</string>
+    <string name="connect_v2_checking">Се проверува дали пристапот е отстранет…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">и уште %1$s</item>
+        <item quantity="other">и уште %1$s</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Сè уште не е потврдено</string>
+    <string name="connect_v2_pick">Избери врска за да ги видиш нејзините сајтови и tafs.</string>
+    <string name="connect_v2_removed">Пристапот е отстранет</string>
     <string name="connect_which_taf">За кој taf е ова?</string>
     <string name="connect_words_another_connection_than_one">Овие зборови се за друга врска од прикажаната. Ништо не може да се одобри.</string>
     <string name="connect_words_mismatch">Зборовите на KIFF за оваа врска не се совпаѓаат (%1$s). Ништо не е одобрено.</string>

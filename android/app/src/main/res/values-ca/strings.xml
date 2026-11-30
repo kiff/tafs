@@ -849,6 +849,7 @@
     <string name="coach_result_see_version">Mira la versió %1$s</string>
     <string name="coach_result_set_up">Configurat · %1$s</string>
     <string name="coach_result_version_made">La versió %1$s està feta.</string>
+    <string name="coach_rules_not_shown">Les regles no han arribat, així que encara no hi ha res a acceptar.</string>
     <string name="coach_send_when_answer_done">Envia quan aquesta resposta acabi</string>
     <string name="coach_setting_up">Configurant %1$s…</string>
     <string name="coach_setup_changed_request_see_below">Configuració ha canviat aquesta sol·licitud: mira a sota</string>
@@ -1109,6 +1110,16 @@
     <string name="connect_through_provider">%1$s inicia la sessió mitjançant el seu proveïdor de connexions. Per tornar a iniciar-la, treu l\'accés i torna a connectar-lo.</string>
     <string name="connect_used_by_many">Conservat: l\'usen els Cards de %1$s</string>
     <string name="connect_used_by_one">Conservat: l\'usa el Card de %1$s</string>
+    <string name="connect_v2_apps">Apps</string>
+    <string name="connect_v2_browsers">Navegadors</string>
+    <string name="connect_v2_checking">S\'està comprovant si s\'ha eliminat l\'accés…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">i %1$s més</item>
+        <item quantity="other">i %1$s més</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Encara no confirmat</string>
+    <string name="connect_v2_pick">Tria una connexió per veure\'n els llocs i els taf.</string>
+    <string name="connect_v2_removed">Accés eliminat</string>
     <string name="connect_which_taf">Per a quin taf és?</string>
     <string name="connect_words_another_connection_than_one">Aquestes paraules són d\'una altra connexió que la mostrada. No es pot aprovar res.</string>
     <string name="connect_words_mismatch">Les paraules de KIFF per a aquesta connexió no quadren (%1$s). No s\'ha aprovat res.</string>

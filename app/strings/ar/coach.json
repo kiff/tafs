@@ -153,6 +153,7 @@
   "coach.result.see_version": "عرض النسخة {version}",
   "coach.result.set_up": "تم الإعداد · {taf}",
   "coach.result.version_made": "تم إنشاء النسخة {version}.",
+  "coach.rules_not_shown": "لم تصل القواعد، لذا لا يوجد بعد ما توافق عليه.",
   "coach.send_when_answer_done": "أرسل عندما ينتهي هذا الرد",
   "coach.setting_up": "جارٍ إعداد {name}…",
   "coach.setup_changed_request_see_below": "غيّر Setup هذا الطلب: انظر أدناه",

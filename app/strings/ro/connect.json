@@ -175,6 +175,17 @@
   "connect.through_provider": "{vendor} se conectează prin furnizorul său de conexiune. Pentru a vă conecta din nou, eliminați accesul și conectați-l din nou.",
   "connect.used_by.many": "Păstrată: o folosesc Cardurile pentru {names}",
   "connect.used_by.one": "Păstrată: o folosește Cardul pentru {name}",
+  "connect.v2.apps": "Aplicații",
+  "connect.v2.browsers": "Browsere",
+  "connect.v2.checking": "Se verifică dacă accesul a fost eliminat…",
+  "connect.v2.more_sites": {
+    "one": "și încă {count}",
+    "few": "și încă {count}",
+    "other": "și încă {count}"
+  },
+  "connect.v2.not_confirmed": "Încă neconfirmat",
+  "connect.v2.pick": "Alegeți o conexiune pentru a vedea site-urile și tafurile ei.",
+  "connect.v2.removed": "Acces eliminat",
   "connect.which_taf": "Pentru ce taf este?",
   "connect.words_another_connection_than_one": "Acest text este pentru altă conexiune decât cea afișată. Nimic nu poate fi aprobat.",
   "connect.words_mismatch": "Textul KIFF pentru această conexiune nu se verifică ({what}). Nu s-a aprobat nimic."

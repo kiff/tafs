@@ -168,6 +168,16 @@
   "connect.through_provider": "{vendor} अपने कनेक्शन प्रदाता के ज़रिए साइन इन करता है। फिर साइन इन करने के लिए पहुँच हटाएँ और उसे फिर जोड़ें।",
   "connect.used_by.many": "रखा गया: {names} के Card इसका उपयोग करते हैं",
   "connect.used_by.one": "रखा गया: {name} का Card इसका उपयोग करता है",
+  "connect.v2.apps": "ऐप्स",
+  "connect.v2.browsers": "ब्राउज़र",
+  "connect.v2.checking": "जाँच हो रही है कि पहुँच हटी या नहीं…",
+  "connect.v2.more_sites": {
+    "one": "और {count} अन्य",
+    "other": "और {count} अन्य"
+  },
+  "connect.v2.not_confirmed": "अभी पुष्टि नहीं हुई",
+  "connect.v2.pick": "किसी कनेक्शन की साइटें और taf देखने के लिए उसे चुनें।",
+  "connect.v2.removed": "पहुँच हटा दी गई",
   "connect.which_taf": "यह किस taf के लिए है?",
   "connect.words_another_connection_than_one": "ये शब्द दिखाए गए कनेक्शन से अलग कनेक्शन के लिए हैं। कुछ भी मंज़ूर नहीं किया जा सकता।",
   "connect.words_mismatch": "इस कनेक्शन के लिए KIFF के शब्द जाँच में खरे नहीं उतरते ({what})। कुछ मंज़ूर नहीं हुआ।"

@@ -153,6 +153,7 @@
   "coach.result.see_version": "{version}. sürümü gör",
   "coach.result.set_up": "Kuruldu · {taf}",
   "coach.result.version_made": "{version}. sürüm oluşturuldu.",
+  "coach.rules_not_shown": "Kurallar ulaşmadı, bu yüzden henüz onaylanacak bir şey yok.",
   "coach.send_when_answer_done": "Bu yanıt bitince gönder",
   "coach.setting_up": "{name} kuruluyor…",
   "coach.setup_changed_request_see_below": "Setup bu isteği değiştirdi: aşağıya bakın",

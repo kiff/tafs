@@ -849,6 +849,7 @@
     <string name="coach_result_see_version">Voir la version %1$s</string>
     <string name="coach_result_set_up">Configuré · %1$s</string>
     <string name="coach_result_version_made">La version %1$s est créée.</string>
+    <string name="coach_rules_not_shown">Les règles ne sont pas arrivées, il n\'y a donc encore rien à accepter.</string>
     <string name="coach_send_when_answer_done">Envoyer quand cette réponse sera terminée</string>
     <string name="coach_setting_up">Configuration de %1$s…</string>
     <string name="coach_setup_changed_request_see_below">La Configuration a modifié cette demande : voir ci-dessous</string>
@@ -1109,6 +1110,16 @@
     <string name="connect_through_provider">%1$s se connecte via son fournisseur de connexion. Pour vous reconnecter, retirez l\'accès puis connectez-le à nouveau.</string>
     <string name="connect_used_by_many">Conservée : les Cards de %1$s l\'utilisent</string>
     <string name="connect_used_by_one">Conservée : la Card de %1$s l\'utilise</string>
+    <string name="connect_v2_apps">Apps</string>
+    <string name="connect_v2_browsers">Navigateurs</string>
+    <string name="connect_v2_checking">Vérification du retrait de l\'accès…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">et %1$s autre</item>
+        <item quantity="other">et %1$s autres</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Pas encore confirmé</string>
+    <string name="connect_v2_pick">Choisissez une connexion pour voir ses sites et ses tafs.</string>
+    <string name="connect_v2_removed">Accès retiré</string>
     <string name="connect_which_taf">Pour quel taf est-ce ?</string>
     <string name="connect_words_another_connection_than_one">Ces textes concernent une autre connexion que celle affichée. Rien ne peut être approuvé.</string>
     <string name="connect_words_mismatch">Les textes de KIFF pour cette connexion ne sont pas vérifiés (%1$s). Rien n\'a été approuvé.</string>

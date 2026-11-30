@@ -168,6 +168,16 @@
   "connect.through_provider": "{vendor} შედის თავისი კავშირის პროვაიდერის მეშვეობით. ხელახლა შესასვლელად ამოიღეთ წვდომა და დააკავშირეთ ხელახლა.",
   "connect.used_by.many": "შენარჩუნდა: იყენებენ Card-ები: {names}",
   "connect.used_by.one": "შენარჩუნდა: იყენებს Card: {name}",
+  "connect.v2.apps": "აპები",
+  "connect.v2.browsers": "ბრაუზერები",
+  "connect.v2.checking": "მოწმდება, მოიხსნა თუ არა წვდომა…",
+  "connect.v2.more_sites": {
+    "one": "და კიდევ {count}",
+    "other": "და კიდევ {count}"
+  },
+  "connect.v2.not_confirmed": "ჯერ არ დადასტურებულა",
+  "connect.v2.pick": "აირჩიეთ კავშირი, რომ ნახოთ მისი საიტები და tafs.",
+  "connect.v2.removed": "წვდომა მოხსნილია",
   "connect.which_taf": "რომელი taf-ისთვისაა ეს?",
   "connect.words_another_connection_than_one": "ეს სიტყვები სხვა კავშირისთვისაა, ვიდრე ნაჩვენები. არაფრის დამტკიცება შეუძლებელია.",
   "connect.words_mismatch": "KIFF-ის სიტყვები ამ კავშირისთვის არ დასტურდება ({what}). არაფერი დამტკიცებულა."

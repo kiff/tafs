@@ -161,6 +161,15 @@
   "connect.through_provider": "{vendor} เข้าสู่ระบบผ่านผู้ให้บริการการเชื่อมต่อของมัน หากต้องการเข้าสู่ระบบอีกครั้ง ให้ถอนสิทธิ์เข้าถึงแล้วเชื่อมต่อใหม่",
   "connect.used_by.many": "เก็บไว้: Card ของ {names} ใช้อยู่",
   "connect.used_by.one": "เก็บไว้: Card ของ {name} ใช้อยู่",
+  "connect.v2.apps": "แอป",
+  "connect.v2.browsers": "เบราว์เซอร์",
+  "connect.v2.checking": "กำลังตรวจสอบว่านำสิทธิ์เข้าถึงออกแล้วหรือไม่…",
+  "connect.v2.more_sites": {
+    "other": "และอีก {count} รายการ"
+  },
+  "connect.v2.not_confirmed": "ยังไม่ได้รับการยืนยัน",
+  "connect.v2.pick": "เลือกการเชื่อมต่อเพื่อดูเว็บไซต์และ taf ของการเชื่อมต่อนั้น",
+  "connect.v2.removed": "นำสิทธิ์เข้าถึงออกแล้ว",
   "connect.which_taf": "นี่สำหรับ taf ใด",
   "connect.words_another_connection_than_one": "ถ้อยคำเหล่านี้เป็นของการเชื่อมต่ออื่นที่ไม่ใช่รายการที่แสดง อนุมัติอะไรไม่ได้",
   "connect.words_mismatch": "ถ้อยคำของ KIFF สำหรับการเชื่อมต่อนี้ไม่ตรงกัน ({what}) ยังไม่ได้อนุมัติอะไร"

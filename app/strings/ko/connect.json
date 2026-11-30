@@ -161,6 +161,15 @@
   "connect.through_provider": "{vendor}은(는) 연결 제공업체를 통해 로그인합니다. 다시 로그인하려면 접근 권한을 삭제하고 다시 연결하세요.",
   "connect.used_by.many": "유지됨: {names}의 Card가 사용 중",
   "connect.used_by.one": "유지됨: {name}의 Card가 사용 중",
+  "connect.v2.apps": "앱",
+  "connect.v2.browsers": "브라우저",
+  "connect.v2.checking": "액세스가 삭제되었는지 확인하는 중…",
+  "connect.v2.more_sites": {
+    "other": "외 {count}개"
+  },
+  "connect.v2.not_confirmed": "아직 확인되지 않음",
+  "connect.v2.pick": "연결을 선택하면 해당 사이트와 taf가 표시됩니다.",
+  "connect.v2.removed": "액세스가 삭제되었습니다",
   "connect.which_taf": "어떤 taf를 위한 것인가요?",
   "connect.words_another_connection_than_one": "이 설명은 표시된 것과 다른 연결에 대한 것입니다. 승인할 수 없습니다.",
   "connect.words_mismatch": "이 연결에 대한 KIFF의 설명이 확인되지 않습니다({what}). 승인된 것은 없습니다."

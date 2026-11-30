@@ -1619,6 +1619,8 @@ enum Words {
             /// Version {version} is made.
             static func versionMade(version: String) -> String { Words.line("coach.result.version_made", version) }
         }
+        /// The rules didn't come through, so there's nothing to agree to yet.
+        static var rulesNotShown: String { Words.line("coach.rules_not_shown") }
         /// Send when this answer is done
         static var sendWhenAnswerDone: String { Words.line("coach.send_when_answer_done") }
         /// Setting up {name}…
@@ -2134,6 +2136,22 @@ enum Words {
             static func many(names: String) -> String { Words.line("connect.used_by.many", names) }
             /// Kept: {name|possessive} Card uses it
             static func one(name: String) -> String { Words.line("connect.used_by.one", name, Words.possessive(name)) }
+        }
+        enum V2 {
+            /// Apps
+            static var apps: String { Words.line("connect.v2.apps") }
+            /// Browsers
+            static var browsers: String { Words.line("connect.v2.browsers") }
+            /// Checking whether access was removed…
+            static var checking: String { Words.line("connect.v2.checking") }
+            /// and {count} more
+            static func moreSites(count: Int) -> String { Words.count("connect.v2.more_sites", count) }
+            /// Not confirmed yet
+            static var notConfirmed: String { Words.line("connect.v2.not_confirmed") }
+            /// Choose a connection to see its sites and tafs.
+            static var pick: String { Words.line("connect.v2.pick") }
+            /// Access removed
+            static var removed: String { Words.line("connect.v2.removed") }
         }
         /// Which taf is this for?
         static var whichTaf: String { Words.line("connect.which_taf") }

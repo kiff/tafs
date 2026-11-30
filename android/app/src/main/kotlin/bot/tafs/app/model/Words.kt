@@ -874,6 +874,7 @@ object Words {
       fun setUp(taf: String): String = Res.s(R.string.coach_result_set_up, taf)
       fun versionMade(version: String): String = Res.s(R.string.coach_result_version_made, version)
     }
+    val rulesNotShown: String get() = Res.s(R.string.coach_rules_not_shown)
     val sendWhenAnswerDone: String get() = Res.s(R.string.coach_send_when_answer_done)
     fun settingUp(name: String): String = Res.s(R.string.coach_setting_up, name)
     val setupChangedRequestSeeBelow: String get() = Res.s(R.string.coach_setup_changed_request_see_below)
@@ -1150,6 +1151,15 @@ object Words {
     object UsedBy {
       fun many(names: String): String = Res.s(R.string.connect_used_by_many, names)
       fun one(name: String): String = Res.s(R.string.connect_used_by_one, name, Words.possessive(name))
+    }
+    object V2 {
+      val apps: String get() = Res.s(R.string.connect_v2_apps)
+      val browsers: String get() = Res.s(R.string.connect_v2_browsers)
+      val checking: String get() = Res.s(R.string.connect_v2_checking)
+      fun moreSites(count: Int): String = Res.p(R.plurals.connect_v2_more_sites, count, Res.number(count))
+      val notConfirmed: String get() = Res.s(R.string.connect_v2_not_confirmed)
+      val pick: String get() = Res.s(R.string.connect_v2_pick)
+      val removed: String get() = Res.s(R.string.connect_v2_removed)
     }
     val whichTaf: String get() = Res.s(R.string.connect_which_taf)
     val wordsAnotherConnectionThanOne: String get() = Res.s(R.string.connect_words_another_connection_than_one)

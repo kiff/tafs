@@ -153,6 +153,7 @@
   "coach.result.see_version": "{version}-р хувилбарыг харах",
   "coach.result.set_up": "Тохируулсан · {taf}",
   "coach.result.version_made": "{version}-р хувилбар үүсгэгдсэн.",
+  "coach.rules_not_shown": "Дүрмүүд ирээгүй тул зөвшөөрөх зүйл одоогоор алга.",
   "coach.send_when_answer_done": "Энэ хариу дуусмагц илгээх",
   "coach.setting_up": "{name}-ийг тохируулж байна…",
   "coach.setup_changed_request_see_below": "Тохируулга энэ хүсэлтийг өөрчилсөн: доороос харна уу",

@@ -153,6 +153,7 @@
   "coach.result.see_version": "버전 {version} 보기",
   "coach.result.set_up": "설정됨 · {taf}",
   "coach.result.version_made": "버전 {version}을(를) 만들었습니다.",
+  "coach.rules_not_shown": "규칙이 전달되지 않아 아직 동의할 내용이 없습니다.",
   "coach.send_when_answer_done": "이 답변이 끝나면 보내기",
   "coach.setting_up": "{name} 설정하는 중…",
   "coach.setup_changed_request_see_below": "구성에서 이 요청을 바꿨습니다: 아래를 보세요",

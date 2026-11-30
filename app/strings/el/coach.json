@@ -153,6 +153,7 @@
   "coach.result.see_version": "Δες την έκδοση {version}",
   "coach.result.set_up": "Ρυθμίστηκε · {taf}",
   "coach.result.version_made": "Η έκδοση {version} δημιουργήθηκε.",
+  "coach.rules_not_shown": "Οι κανόνες δεν έφτασαν, οπότε δεν υπάρχει ακόμη κάτι για να συμφωνήσεις.",
   "coach.send_when_answer_done": "Αποστολή όταν ολοκληρωθεί αυτή η απάντηση",
   "coach.setting_up": "Ρύθμιση του {name}…",
   "coach.setup_changed_request_see_below": "Το Setup άλλαξε αυτό το αίτημα: δες παρακάτω",

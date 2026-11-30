@@ -175,6 +175,17 @@
   "connect.through_provider": "Aplikacija {vendor} prijavljuje se preko svog pružatelja veze. Da se prijavite ponovno, uklonite pristup i povežite je ponovno.",
   "connect.used_by.many": "Zadržano: koriste ga Cardovi: {names}",
   "connect.used_by.one": "Zadržano: koristi ga Card: {name}",
+  "connect.v2.apps": "Aplikacije",
+  "connect.v2.browsers": "Preglednici",
+  "connect.v2.checking": "Provjerava se je li pristup uklonjen…",
+  "connect.v2.more_sites": {
+    "one": "i još {count}",
+    "few": "i još {count}",
+    "other": "i još {count}"
+  },
+  "connect.v2.not_confirmed": "Još nije potvrđeno",
+  "connect.v2.pick": "Odaberite vezu da vidite njezina web-mjesta i tafove.",
+  "connect.v2.removed": "Pristup uklonjen",
   "connect.which_taf": "Za koji je to taf?",
   "connect.words_another_connection_than_one": "Ove riječi odnose se na drugu vezu od prikazane. Ništa se ne može odobriti.",
   "connect.words_mismatch": "KIFF-ove riječi za ovu vezu ne prolaze provjeru ({what}). Ništa nije odobreno."

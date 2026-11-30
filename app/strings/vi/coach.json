@@ -153,6 +153,7 @@
   "coach.result.see_version": "Xem phiên bản {version}",
   "coach.result.set_up": "Đã thiết lập · {taf}",
   "coach.result.version_made": "Phiên bản {version} đã được tạo.",
+  "coach.rules_not_shown": "Các quy tắc chưa đến, nên chưa có gì để đồng ý.",
   "coach.send_when_answer_done": "Gửi khi câu trả lời này xong",
   "coach.setting_up": "Đang thiết lập {name}…",
   "coach.setup_changed_request_see_below": "Cài đặt đã sửa yêu cầu này: xem bên dưới",

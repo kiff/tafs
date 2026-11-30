@@ -168,6 +168,16 @@
   "connect.through_provider": "{vendor} आफ्नो जडान प्रदायकमार्फत साइन इन गर्छ। फेरि साइन इन गर्न पहुँच हटाएर फेरि जडान गर्नुहोस्।",
   "connect.used_by.many": "राखियो: {names} का Card ले यो प्रयोग गर्छन्",
   "connect.used_by.one": "राखियो: {name} को Card ले यो प्रयोग गर्छ",
+  "connect.v2.apps": "एपहरू",
+  "connect.v2.browsers": "ब्राउजरहरू",
+  "connect.v2.checking": "पहुँच हटाइयो कि भनेर जाँच गर्दै…",
+  "connect.v2.more_sites": {
+    "one": "र थप {count}",
+    "other": "र थप {count}"
+  },
+  "connect.v2.not_confirmed": "अझै पुष्टि भएको छैन",
+  "connect.v2.pick": "यसका साइट र taf हेर्न एउटा जडान छान्नुहोस्।",
+  "connect.v2.removed": "पहुँच हटाइयो",
   "connect.which_taf": "यो कुन taf का लागि हो?",
   "connect.words_another_connection_than_one": "यी शब्द देखाइएको जडानभन्दा अर्कै जडानका हुन्। केही स्वीकृत गर्न सकिँदैन।",
   "connect.words_mismatch": "यो जडानका लागि KIFF का शब्द मेल खाँदैनन् ({what})। केही स्वीकृत भएन।"
