@@ -180,6 +180,7 @@ export const sl: Words = {
   browse_chrome_fact_blocked: "Banke in upravitelji gesel ostanejo blokirani, razen če vaš telefon dovoli vsakega posebej.",
   browse_chrome_paired: (name) => `Seznanjeno z ${name}`,
   browse_switch_to_chrome: "Namesto tega uporabite svoj Chrome",
+  browse_refused: "To spletno mesto je zavrnilo samodejno brskanje.",
   browse_switch_to_cloud: "Namesto tega uporabite brskalnik v oblaku",
   browse_switch_ask_chrome: (taf, site) => `Spremeni ${taf}, da za ${site} uporablja moj Chrome.`,
   browse_switch_ask_cloud: (taf, site) => `Spremeni ${taf}, da za ${site} uporablja brskalnik v oblaku.`,

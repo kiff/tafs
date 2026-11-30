@@ -180,6 +180,7 @@ export const lt: Words = {
   browse_chrome_fact_blocked: "Bankai ir slaptažodžių tvarkyklės lieka užblokuoti, nebent jūsų telefonas leidžia kiekvieną atskirai.",
   browse_chrome_paired: (name) => `Susieta su ${name}`,
   browse_switch_to_chrome: "Naudoti jūsų Chrome",
+  browse_refused: "Ši svetainė atsisakė automatinio naršymo.",
   browse_switch_to_cloud: "Naudoti debesies naršyklę",
   browse_switch_ask_chrome: (taf, site) => `Pakeisk ${taf}, kad svetainei ${site} naudotų mano Chrome.`,
   browse_switch_ask_cloud: (taf, site) => `Pakeisk ${taf}, kad svetainei ${site} naudotų debesies naršyklę.`,

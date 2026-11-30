@@ -186,6 +186,7 @@ export const pl: Words = {
   browse_chrome_fact_blocked: "Banki i menedżery haseł pozostają zablokowane, chyba że Twój telefon pozwoli na każdy z osobna.",
   browse_chrome_paired: (name) => `Sparowano z: ${name}`,
   browse_switch_to_chrome: "Użyj zamiast tego swojego Chrome",
+  browse_refused: "Ta strona odmówiła automatycznego przeglądania.",
   browse_switch_to_cloud: "Użyj zamiast tego przeglądarki w chmurze",
   browse_switch_ask_chrome: (taf, site) => `Chcę, żeby ${taf} korzystał z mojego Chrome dla ${site}.`,
   browse_switch_ask_cloud: (taf, site) => `Chcę, żeby ${taf} korzystał z przeglądarki w chmurze dla ${site}.`,

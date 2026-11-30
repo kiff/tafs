@@ -184,6 +184,7 @@ export const ko: Words = {
   browse_chrome_fact_blocked: "은행과 비밀번호 관리자는 휴대폰에서 각각 허용하지 않는 한 계속 차단됩니다.",
   browse_chrome_paired: (name) => `${name}와(과) 페어링됨`,
   browse_switch_to_chrome: "대신 내 Chrome 사용",
+  browse_refused: "이 사이트가 자동 탐색을 거부했습니다.",
   browse_switch_to_cloud: "대신 클라우드 브라우저 사용",
   browse_switch_ask_chrome: (taf, site) => `${taf}가 ${site}에서 내 Chrome을 쓰도록 바꿔 줘.`,
   browse_switch_ask_cloud: (taf, site) => `${taf}가 ${site}에서 클라우드 브라우저를 쓰도록 바꿔 줘.`,

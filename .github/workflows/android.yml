@@ -89,6 +89,13 @@ jobs:
         run: |
           ./gradlew :app:assembleRelease --stacktrace
           play/check_watch_link.sh app/build/outputs/apk/release/app-release-unsigned.apk
+      # The same release APK is the one started on an emulator (release-start): built once, tested as built.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-release-apk
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          retention-days: 3
+          if-no-files-found: error
       # K5 is on in every build for Play since the owner's yes (docs/onboarding.md): the onboarding and the sign-in inside tafs.
       - name: A release build has K5
         run: |
@@ -171,20 +178,38 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # The emulator's AVD and its boot snapshot, kept between runs: a cold boot costs 2 to 3 minutes. Made once on a miss.
+      - name: The emulator's AVD, cached
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-34-google_apis-x86_64-v1
+      - name: The emulator's AVD, made and its snapshot saved
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: echo "The AVD's snapshot is saved for the next runs."
       - name: UI tests on an emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 34
           target: google_apis
           arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           working-directory: android
-          # Then the release build, minified as Play gets it, started on the same emulator: R8 doesn't touch a debug build,
-          # and Android 144 closed at every launch on a constructor R8 removed (play/check_release_starts.sh).
-          script: |
-            ./gradlew :app:connectedDebugAndroidTest --stacktrace
-            ./gradlew :app:assembleRelease --stacktrace
-            bash play/check_release_starts.sh app/build/outputs/apk/release/app-release-unsigned.apk
+          # The release build is started on its own emulator (release-start), from the APK the test job built.
+          script: ./gradlew :app:connectedDebugAndroidTest --stacktrace
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
@@ -198,6 +223,65 @@ jobs:
           name: android-app-map
           path: android/app/build/outputs/connected_android_test_additional_output/**/app-map-android.json
           if-no-files-found: warn
+
+  # The release build, minified as Play gets it, started on an emulator: R8 doesn't touch a debug build, and Android 144
+  # closed at every launch on a constructor R8 removed (play/check_release_starts.sh). It's the APK the test job built,
+  # so what's started is what was tested; it runs beside the UI tests, not after them.
+  release-start:
+    needs: test
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Accept the SDK licences
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-release-apk
+          path: android/release-apk
+      # The emulator's AVD and its boot snapshot, kept between runs: a cold boot costs 2 to 3 minutes. Made once on a miss.
+      - name: The emulator's AVD, cached
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-34-google_apis-x86_64-v1
+      - name: The emulator's AVD, made and its snapshot saved
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: echo "The AVD's snapshot is saved for the next runs."
+      - name: The release build starts and stays up
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          working-directory: android
+          script: bash play/check_release_starts.sh release-apk/app-release-unsigned.apk
 
   # Whether this push to main raised versionCode: a release, built and sent to Play's internal track. The phone's and the
   # watch's are compared each on their own, so either one ships without the other.
@@ -234,9 +318,13 @@ jobs:
   # artifact: the repository is public, so Play holds the only copy.
   release:
     # By hand, or on a merge to main that raised versionCode, once the tests and the UI tests passed.
-    needs: [test, ui, version]
+    needs: [test, ui, release-start, version]
+    # One Play edit at a time, with the watch's release and Play status: a newer edit makes an open one expire.
+    concurrency:
+      group: play-edits
+      cancel-in-progress: false
     if: >-
-      !cancelled() && needs.test.result == 'success' && needs.ui.result == 'success' &&
+      !cancelled() && needs.test.result == 'success' && needs.ui.result == 'success' && needs.release-start.result == 'success' &&
       ((github.event_name == 'workflow_dispatch' && inputs.form != 'wear' && !inputs.k5) || needs.version.outputs.raised == 'true')
     # An internal release goes out on a merge to main that raises versionCode (or a manual run), with no reviewer to wait on:
     # CI, the reviews and the internal track are the guardrails. Promotion beyond internal (Play review) is the owner's, in Play.
@@ -328,6 +416,10 @@ jobs:
   # WEAR_UPLOAD is on: that needs the Wear OS form factor on the listing first, which is the owner's (docs/watch-wear.md).
   wear-release:
     needs: [test, version]
+    # One Play edit at a time, with the phone's release and Play status.
+    concurrency:
+      group: play-edits
+      cancel-in-progress: false
     if: >-
       !cancelled() && needs.test.result == 'success' &&
       ((github.event_name == 'workflow_dispatch' && inputs.form == 'wear' && !inputs.k5) || needs.version.outputs.wear_raised == 'true')

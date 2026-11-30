@@ -2,7 +2,7 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { anotherConnectionsTool, connectionsOfJob, connectionTail, grantSuffix, rulesAgreement, sameJobElsewhere } from "./rules.js";
+import { anotherConnectionsTool, connectionsOfJob, connectionTail, grantSuffix, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, sameJobElsewhere } from "./rules.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
@@ -5590,6 +5590,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     if (version.live) throw new HTTPError(409, "that version is live already");
     const draft = await trialDraftFor(event, me, taf, version, deps);
     await keepsVersionTools(event, taf, version, draft, deps);
+    await payShapeHolds(event, n, draft, deps);
     await oneNewConnectionPerApp(event, taf, n, draft, deps);
     // Its check reads a connection that's gone, and its Card names the same read on its new one: moved now, at the owner's
     // Try, before any install, so the version's dial (and Versions) says what it reads.
@@ -5620,6 +5621,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     await recordLiveCards(event, me, taf, state, deps);
     const draft = await draftFor(event, me, taf, version, again, deps);
     if (draft) await keepsVersionTools(event, taf, version, draft, deps);
+    if (draft) await payShapeHolds(event, n, draft, deps);
     if (draft) await oneNewConnectionPerApp(event, taf, n, draft, deps);
     // Drafted again for a switch under way: it waits for the new draft instead,
     // its mark kept, so no run starts in between.
@@ -5656,6 +5658,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
       if (!d || !issued(d.status)) throw new HTTPError(409, "confirm this version's Card first");
       // A re-pointed Card confirmed in KIFF straight away is held to the same check as at try and switch.
       await keepsVersionTools(event, taf, version, draft, deps);
+      await payShapeHolds(event, n, draft, deps, d.cards);
     } else {
       // No Card to confirm: a plain tap installs it only when nothing widens and the Cards hold every write, as
       // worked out now, never as the app read it; otherwise the install is the phone's signed act (versionSigned).
@@ -6029,6 +6032,7 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
     const d = await draftInfo(bearer(event), draft, deps.fetch, deps.kiffBase, (deps.now ?? (() => new Date()))());
     if (!d || d.agent !== taf.kiffAgent) throw new HTTPError(409, "that draft isn't this taf's");
     if (d.status !== "draft") throw new HTTPError(409, `that draft is ${d.status}: draft it again`);
+    await payShapeHolds(event, 0, draft, deps, d.cards);
   }
   // Its places, checked as the dial checks them: a taf place by this account's record (400 otherwise).
   // Its job's own instructions, rewritten in full (a taf with its own job): the paragraph every run reads first, a site list
@@ -6845,6 +6849,28 @@ function sameCards(a: CardRevision[], b: CardRevision[]): boolean {
 /** The draft a version's try and switch use: its re-pointed one (draftBy), else the one it was made with. */
 function versionDraft(taf: Taf, version: AgentVersion): string | undefined {
   return taf.draftBy?.[String(version.n)] ?? version.draft;
+}
+
+/**
+ * A version's Card holds a checkout pay to its purchase rule alone (rules.ts payShapeOff): no per_action_max on the pay
+ * and no total on its Card but KIFF's count. Approve refuses that shape from the agreed rules (payRulesOff); a version's
+ * Card reaches the owner through try, switch and install instead, so it is checked there, from the draft as KIFF shows
+ * it, before the owner signs and again before it goes live (30 Nov, a test purchase: an improvement drafted "6 a day" as
+ * the pay Card's count of calls, it was signed and installed, and the pay was refused once 6 calls were made). A draft
+ * KIFF can't show is refused too: what the owner signs couldn't be checked. Cards a caller read already are used as they
+ * are; none read (KIFF's answer had no list of them) is read again, never taken for a draft with no Card.
+ */
+async function payShapeHolds(event: HTTPEvent, n: number, draftID: string, deps: Deps, cards?: unknown[]): Promise<void> {
+  const read = cards ?? (await draftInfo(bearer(event), draftID, deps.fetch, deps.kiffBase).catch(() => undefined))?.cards;
+  if (!read) throw new HTTPError(503, `${n ? `version ${n}'s Card` : "this version's Card"} couldn't be read to check it: try again`);
+  const off = payShapeOff(read);
+  if (!off) return;
+  const its = n ? `version ${n}'s Card` : "this version's Card";
+  const how = `A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchase.purchases_per_hour), and its Card's only total is KIFF's count (count, ${KIFF_COUNT_A_DAY}, calendar_day, no per): the checkout's describe and its pay are each a call under that Card.`;
+  const what = off.kind === "per_action_max"
+    ? `${its} gives "${off.tool}" a per_action_max, and a pay declares no amount (KIFF counts the checkout's signed total).`
+    : `${its} covering "${off.tool}" has a total of ${off.limit} on ${off.quantity} per ${off.window || "no window"}${off.per ? ` for each ${off.per}` : ""}.`;
+  throw new HTTPError(409, `${what} ${how} Draft ${its} again that way, change nothing else, and show the new version.`, { code: "pay_total" });
 }
 
 /**
