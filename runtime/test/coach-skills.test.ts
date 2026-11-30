@@ -108,8 +108,9 @@ describe("Coach's skills, as files", () => {
       // the old Qonto connection, its own never called), or keeps both for another account (a second inbox).
       // connect-an-app at 2,510: a write that needs an id or a name the taf can't know is asked with the read that finds
       // it (a first append to "Sheet1" failed on an account whose tab is "Feuille 1"; a Qonto draft needs list_clients).
-      // draft-the-card at 2,850 (@61): a pay's sum is never on its Card, while its notice's rules carry every limit, the
-      // sums included, with the currency, and say past any the purchase is refused (run 1's @60 notice had the count alone).
+      // draft-the-card at 2,870 (@61): a pay's sum is never on its Card, while its notice's rules carry every limit, the
+      // sums included, with the currency, and say past any the purchase is refused (run 1's @60 notice had the count alone);
+      // the rule asks and each limit refuses, each figure written by itself (a rule over refuse read as within limits).
       // draft-the-card at 2,825 (@60): a pay's every limit is in its rules, each line kept on the Card, since its purchase rule
       // is drafted from them (a test purchase's notice said "3 purchases a day (in its instructions)" over rules with no count).
       // draft-the-card at 2,740 (@59): after Change something on a rules notice, the rules are shown again before any draft, and a
@@ -121,7 +122,7 @@ describe("Coach's skills, as files", () => {
       // finalises or sends and to whom, and refuses the send without them, or when the taf can also change clients.
       // a-browser-taf at 2,175 (@19: a pay's grant carries KIFF's purchase rule; @18: the category and its filters for the cheapest, and its seller and delivery; @17 adds how a taf names its links; @16: a list read by the shop's own sort); at 1,880: its Card names the grant's own tools (browse_open_4vxj; KIFF refused a Card naming
       // browse_open), and a taf opens one page at a time (seven opens at once stalled the owner's Chrome, 29 Nov).
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2030, "connect-an-app": 2520, "draft-the-card": 2850, "name-the-tools": 1980, "a-browser-taf": 2175 };
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2030, "connect-an-app": 2520, "draft-the-card": 2870, "name-the-tools": 1980, "a-browser-taf": 2175 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -208,7 +209,9 @@ describe("Coach's core", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
     // 30 Nov, run 1 again: on @60, "never a per_action_max or sum on it" read as the notice's rules too, and Coach dropped
     // the €5 and €15 from them. The sum is never on the Card; the notice's rules carry every limit, with the currency.
-    expect(body).toContain("Its notice rules carry every limit they gave, all of them, since the purchase rule is drafted from them (a purchase: sum(amount), call; a day's: sum(amount), calendar_day; purchases a day: count, calendar_day; an hour: count, rolling_1h; each over refuse), with its currency, each line kept card, no ending, saying past any the purchase is refused: a figure only the words give is held by nothing;");
+    // Then a rule set over refuse read as within limits (refused while that's off), and "a 4th purchase" and "(1)", "(2)"
+    // were figures no rule holds: the rule asks, each limit refuses, each figure by itself.
+    expect(body).toContain("Its notice rules carry every limit they gave, all of them, since the purchase rule is drafted from them (a purchase: sum(amount), call; a day's: sum(amount), calendar_day; purchases a day: count, calendar_day; an hour: count, rolling_1h; the rule over ask, each limit over refuse), with its currency, each line kept card, no ending, each figure in digits by itself (never \"a 4th\", no list numbers), saying past any the purchase is refused: a figure only the words give is held by nothing;");
     expect(body).toContain('tells the owner or how it words things) ends "(in its instructions)", never a pay\'s limit.');
   });
 
