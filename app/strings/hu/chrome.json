@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "Ezt a kódot nem olyan Chrome készítette, amelyet párosíthatsz. Semmi nem lett párosítva.",
   "chrome.pair_scan_body": "Nyisd meg a tafs oldalpanelt a Chrome-odban, majd irányítsd a kamerát a kódjára.",
   "chrome.pair_scan_title": "Kód beolvasása a Chrome-ban",
+  "chrome.pair_scanner_off": "A kódolvasó nem nyílt meg. Írd be inkább a kódot.",
   "chrome.pair_type_body": "Írd be az oldalpanelen látható 25 karaktert.",
   "chrome.pair_type_instead": "Kód beírása",
   "chrome.paired": "{name} párosítva.",

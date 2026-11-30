@@ -658,6 +658,7 @@
     <string name="chrome_pair_proof_failed">Ezt a kódot nem olyan Chrome készítette, amelyet párosíthatsz. Semmi nem lett párosítva.</string>
     <string name="chrome_pair_scan_body">Nyisd meg a tafs oldalpanelt a Chrome-odban, majd irányítsd a kamerát a kódjára.</string>
     <string name="chrome_pair_scan_title">Kód beolvasása a Chrome-ban</string>
+    <string name="chrome_pair_scanner_off">A kódolvasó nem nyílt meg. Írd be inkább a kódot.</string>
     <string name="chrome_pair_type_body">Írd be az oldalpanelen látható 25 karaktert.</string>
     <string name="chrome_pair_type_instead">Kód beírása</string>
     <string name="chrome_paired">%1$s párosítva.</string>

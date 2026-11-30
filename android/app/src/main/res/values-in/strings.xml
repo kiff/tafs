@@ -625,6 +625,7 @@
     <string name="chrome_pair_proof_failed">Kode ini tidak dibuat oleh Chrome yang dapat Anda pasangkan. Tidak ada yang dipasangkan.</string>
     <string name="chrome_pair_scan_body">Buka panel samping tafs di Chrome Anda, lalu arahkan kamera ke kodenya.</string>
     <string name="chrome_pair_scan_title">Pindai kode di Chrome</string>
+    <string name="chrome_pair_scanner_off">Pemindai kode tidak terbuka. Ketik kodenya saja.</string>
     <string name="chrome_pair_type_body">Ketik 25 karakter yang ditampilkan panel samping.</string>
     <string name="chrome_pair_type_instead">Ketik kode</string>
     <string name="chrome_paired">%1$s telah dipasangkan.</string>

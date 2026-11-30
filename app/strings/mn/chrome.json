@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "Энэ кодыг таны хослуулж болох Chrome үүсгээгүй. Юу ч хослуулаагүй.",
   "chrome.pair_scan_body": "Chrome-доо tafs-ын хажуугийн самбарыг нээгээд камераа түүний код руу чиглүүлнэ үү.",
   "chrome.pair_scan_title": "Chrome дахь кодыг уншуулах",
+  "chrome.pair_scanner_off": "Код уншигч нээгдсэнгүй. Оронд нь кодыг бичнэ үү.",
   "chrome.pair_type_body": "Хажуугийн самбарт харагдах 25 тэмдэгтийг бичнэ үү.",
   "chrome.pair_type_instead": "Кодыг бичих",
   "chrome.paired": "{name} хослогдсон.",

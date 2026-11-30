@@ -790,6 +790,7 @@
     <string name="chrome_pair_proof_failed">لم يُنشئ هذا الرمز Chrome يمكنك إقرانه. لم يُقرن شيء.</string>
     <string name="chrome_pair_scan_body">افتح لوحة tafs الجانبية في Chrome، ثم وجّه الكاميرا إلى رمزها.</string>
     <string name="chrome_pair_scan_title">امسح الرمز في Chrome</string>
+    <string name="chrome_pair_scanner_off">لم يُفتح ماسح الرموز. اكتب الرمز بدلًا من ذلك.</string>
     <string name="chrome_pair_type_body">اكتب الأحرف الـ 25 التي تعرضها اللوحة الجانبية.</string>
     <string name="chrome_pair_type_instead">اكتب الرمز بدلًا من ذلك</string>
     <string name="chrome_paired">تم إقران %1$s.</string>

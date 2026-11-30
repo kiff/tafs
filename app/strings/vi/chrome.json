@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "Mã này không phải do một Chrome bạn có thể ghép đôi tạo ra. Không có gì được ghép đôi.",
   "chrome.pair_scan_body": "Mở bảng bên tafs trong Chrome của bạn, rồi hướng camera vào mã của nó.",
   "chrome.pair_scan_title": "Quét mã trong Chrome",
+  "chrome.pair_scanner_off": "Trình quét mã không mở được. Hãy nhập mã thay thế.",
   "chrome.pair_type_body": "Nhập 25 ký tự mà bảng bên hiển thị.",
   "chrome.pair_type_instead": "Nhập mã",
   "chrome.paired": "{name} đã được ghép đôi.",

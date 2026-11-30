@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "Te kode ni ustvaril Chrome, ki ga lahko seznanite. Nič ni bilo seznanjeno.",
   "chrome.pair_scan_body": "V svojem Chromu odprite stransko ploščo tafs, nato usmerite kamero v njeno kodo.",
   "chrome.pair_scan_title": "Skenirajte kodo v Chromu",
+  "chrome.pair_scanner_off": "Bralnik kod se ni odprl. Namesto tega vpišite kodo.",
   "chrome.pair_type_body": "Vnesite 25 znakov, ki jih prikazuje stranska plošča.",
   "chrome.pair_type_instead": "Vnesi kodo",
   "chrome.paired": "{name} je seznanjen.",

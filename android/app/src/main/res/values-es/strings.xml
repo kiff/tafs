@@ -658,6 +658,7 @@
     <string name="chrome_pair_proof_failed">Este código no lo creó un Chrome que puedas vincular. No se vinculó nada.</string>
     <string name="chrome_pair_scan_body">Abre el panel lateral de tafs en tu Chrome y apunta la cámara a su código.</string>
     <string name="chrome_pair_scan_title">Escanear el código en Chrome</string>
+    <string name="chrome_pair_scanner_off">El escáner de códigos no se abrió. Escribe el código.</string>
     <string name="chrome_pair_type_body">Escribe los 25 caracteres que muestra el panel lateral.</string>
     <string name="chrome_pair_type_instead">Escribir el código</string>
     <string name="chrome_paired">%1$s está vinculado.</string>

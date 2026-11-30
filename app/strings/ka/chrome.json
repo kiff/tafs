@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "ეს კოდი არ შექმნილა Chrome-ის მიერ, რომლის დაწყვილებაც შეგიძლიათ. არაფერი დაწყვილებულა.",
   "chrome.pair_scan_body": "თქვენს Chrome-ში გახსენით tafs-ის გვერდითი პანელი და კამერა მის კოდს მიუშვირეთ.",
   "chrome.pair_scan_title": "დაასკანერეთ კოდი Chrome-ში",
+  "chrome.pair_scanner_off": "კოდის სკანერი არ გაიხსნა. სანაცვლოდ აკრიფეთ კოდი.",
   "chrome.pair_type_body": "აკრიფეთ 25 სიმბოლო, რომელსაც გვერდითი პანელი აჩვენებს.",
   "chrome.pair_type_instead": "კოდის აკრეფა",
   "chrome.paired": "{name} დაწყვილებულია.",

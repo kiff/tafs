@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "Deze code komt niet van een Chrome die je kunt koppelen. Er is niets gekoppeld.",
   "chrome.pair_scan_body": "Open het tafs-zijpaneel in je Chrome en richt de camera op de code.",
   "chrome.pair_scan_title": "Scan de code in Chrome",
+  "chrome.pair_scanner_off": "De codescanner ging niet open. Typ de code in plaats daarvan.",
   "chrome.pair_type_body": "Typ de 25 tekens die het zijpaneel toont.",
   "chrome.pair_type_instead": "Code typen",
   "chrome.paired": "{name} is gekoppeld.",

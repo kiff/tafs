@@ -724,6 +724,7 @@
     <string name="chrome_pair_proof_failed">Ten kod nie pochodzi z Chrome, który możesz powiązać. Nic nie zostało powiązane.</string>
     <string name="chrome_pair_scan_body">Otwórz panel boczny tafs w swoim Chrome, a potem skieruj aparat na jego kod.</string>
     <string name="chrome_pair_scan_title">Zeskanuj kod w Chrome</string>
+    <string name="chrome_pair_scanner_off">Skaner kodów się nie otworzył. Wpisz kod.</string>
     <string name="chrome_pair_type_body">Wpisz 25 znaków widocznych w panelu bocznym.</string>
     <string name="chrome_pair_type_instead">Wpisz kod</string>
     <string name="chrome_paired">%1$s jest powiązany.</string>

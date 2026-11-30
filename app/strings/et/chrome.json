@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "Seda koodi ei teinud Chrome, mida saad siduda. Midagi ei seotud.",
   "chrome.pair_scan_body": "Ava oma Chrome'is tafsi külgpaneel ja suuna kaamera selle koodile.",
   "chrome.pair_scan_title": "Skanni Chrome'i kood",
+  "chrome.pair_scanner_off": "Koodiskanner ei avanenud. Sisesta kood käsitsi.",
   "chrome.pair_type_body": "Sisesta 25 märki, mida külgpaneel näitab.",
   "chrome.pair_type_instead": "Sisesta kood",
   "chrome.paired": "{name} on seotud.",

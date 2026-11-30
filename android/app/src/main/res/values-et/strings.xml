@@ -658,6 +658,7 @@
     <string name="chrome_pair_proof_failed">Seda koodi ei teinud Chrome, mida saad siduda. Midagi ei seotud.</string>
     <string name="chrome_pair_scan_body">Ava oma Chrome\'is tafsi külgpaneel ja suuna kaamera selle koodile.</string>
     <string name="chrome_pair_scan_title">Skanni Chrome\'i kood</string>
+    <string name="chrome_pair_scanner_off">Koodiskanner ei avanenud. Sisesta kood käsitsi.</string>
     <string name="chrome_pair_type_body">Sisesta 25 märki, mida külgpaneel näitab.</string>
     <string name="chrome_pair_type_instead">Sisesta kood</string>
     <string name="chrome_paired">%1$s on seotud.</string>

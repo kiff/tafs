@@ -658,6 +658,7 @@
     <string name="chrome_pair_proof_failed">Энэ кодыг таны хослуулж болох Chrome үүсгээгүй. Юу ч хослуулаагүй.</string>
     <string name="chrome_pair_scan_body">Chrome-доо tafs-ын хажуугийн самбарыг нээгээд камераа түүний код руу чиглүүлнэ үү.</string>
     <string name="chrome_pair_scan_title">Chrome дахь кодыг уншуулах</string>
+    <string name="chrome_pair_scanner_off">Код уншигч нээгдсэнгүй. Оронд нь кодыг бичнэ үү.</string>
     <string name="chrome_pair_type_body">Хажуугийн самбарт харагдах 25 тэмдэгтийг бичнэ үү.</string>
     <string name="chrome_pair_type_instead">Кодыг бичих</string>
     <string name="chrome_paired">%1$s хослогдсон.</string>

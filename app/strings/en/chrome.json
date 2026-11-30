@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "This code wasn't made by a Chrome you can pair. Nothing was paired.",
   "chrome.pair_scan_body": "Open the tafs side panel in your Chrome, then point the camera at its code.",
   "chrome.pair_scan_title": "Scan the code in Chrome",
+  "chrome.pair_scanner_off": "The code scanner didn't open. Type the code instead.",
   "chrome.pair_type_body": "Type the 25 characters the side panel shows.",
   "chrome.pair_type_instead": "Type the code instead",
   "chrome.paired": "{name} is paired.",

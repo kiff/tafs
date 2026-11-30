@@ -625,6 +625,7 @@
     <string name="chrome_pair_proof_failed">這個代碼不是由您可配對的 Chrome 產生。未配對任何項目。</string>
     <string name="chrome_pair_scan_body">在您的 Chrome 中開啟 tafs 側邊面板，再將相機對準其中的代碼。</string>
     <string name="chrome_pair_scan_title">掃描 Chrome 中的代碼</string>
+    <string name="chrome_pair_scanner_off">條碼掃描器未開啟。請改為輸入代碼。</string>
     <string name="chrome_pair_type_body">輸入側邊面板顯示的 25 個字元。</string>
     <string name="chrome_pair_type_instead">改為輸入代碼</string>
     <string name="chrome_paired">%1$s 已配對。</string>

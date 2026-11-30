@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "Този код не е създаден от Chrome, който можете да сдвоите. Нищо не е сдвоено.",
   "chrome.pair_scan_body": "Отворете страничния панел на tafs в своя Chrome и насочете камерата към кода му.",
   "chrome.pair_scan_title": "Сканиране на кода в Chrome",
+  "chrome.pair_scanner_off": "Скенерът за кодове не се отвори. Въведете кода.",
   "chrome.pair_type_body": "Въведете 25-те знака, които показва страничният панел.",
   "chrome.pair_type_instead": "Въвеждане на кода",
   "chrome.paired": "{name} е сдвоен.",

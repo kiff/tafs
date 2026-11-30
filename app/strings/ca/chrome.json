@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "Aquest codi no l'ha creat un Chrome que puguis aparellar. No s'ha aparellat res.",
   "chrome.pair_scan_body": "Obre el tauler lateral de tafs al teu Chrome i apunta la càmera al seu codi.",
   "chrome.pair_scan_title": "Escaneja el codi a Chrome",
+  "chrome.pair_scanner_off": "L'escàner de codis no s'ha obert. Escriu el codi.",
   "chrome.pair_type_body": "Escriu els 25 caràcters que mostra el tauler lateral.",
   "chrome.pair_type_instead": "Escriu el codi",
   "chrome.paired": "{name} està aparellat.",
