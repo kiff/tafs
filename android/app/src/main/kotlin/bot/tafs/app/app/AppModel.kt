@@ -187,6 +187,10 @@ data class TafDoors(
   val replies: List<bot.tafs.app.kiff.HeldReply> = emptyList(),
   /** Writers the taf couldn't answer, held for the owner with nothing drafted (docs/doors.md). */
   val unanswered: List<bot.tafs.app.kiff.Unanswered> = emptyList(),
+  /** The door tools and their Cards still to give (`send_connect`), as tafs cloud last read them; null when nothing's to give. */
+  val sendConnect: bot.tafs.app.kiff.DoorSendConnect? = null,
+  /** Why giving them didn't go, in the app's or tafs cloud's words. */
+  val sendError: String? = null,
   val loaded: Boolean = false,
   val busy: Boolean = false,
   val error: String? = null,
@@ -6256,7 +6260,11 @@ class AppModel(
    * the report with KIFF and the service before Coach hears "approved". The phone never builds an approval's answer.
    */
   suspend fun approveCoach(c: SetupComponent, shownDigest: String?, shownDraft: String?, together: String? = null): Boolean {
-    val grantId = c.grant ?: return true
+    // A taf with no app (docs/chat.md): its card names KIFF's draft and no grant, and its Approve signs that draft alone. Only on
+    // tafs cloud's mark that it does (`signs.card`): a card that merely lacks a grant is never approved on that alone.
+    val noApp = isNoAppCard(c)
+    if (noApp && (c.signs?.card != true || together != null)) { note(c.id, VersionWords.OUT_OF_DATE_CARD); return true }
+    val grantId = c.grant ?: if (noApp) "" else return true
     val tenant = kiffTenant
     val cloudId = _state.value.coachCloudId
     if (_state.value.mode != Mode.kiff || !_state.value.sessionHasKey || tenant == null || cloudId == null || !_state.value.planqueReady) {
@@ -6270,7 +6278,7 @@ class AppModel(
     val shownSetup = (_state.value.coachComponents.lastOrNull { it.id == c.id && it.answer == null } ?: _state.value.coachComponents.lastOrNull { it.id == c.id })
       ?.session?.ifEmpty { null } ?: _state.value.coachChat
     val shownAsTap = CoachWords.approvesAsTap(c, _state.value.windowWords, _state.value.windowSetup, shownSetup)
-    _state.update { it.copy(connecting = grantId, coachNotes = it.coachNotes - c.id) }
+    _state.update { it.copy(connecting = if (noApp) noAppConnecting(c) else grantId, coachNotes = it.coachNotes - c.id) }
     connectAttempt = currentCoroutineContext()[Job]
     val generation = accountGeneration
     planque.tenant = tenant
@@ -6285,9 +6293,10 @@ class AppModel(
       // The read proof: planque shows the grant to tafs cloud only as this phone; it signs and grants nothing there.
       val proof = runCatching { planque.grantsReadProof(sign) }.getOrNull()
       // The words for the profile as it is now: an earlier profile's would name another digest, and tafs cloud refuses it.
-      val words = _state.value.grants.firstOrNull { it.id == grantId }?.let { _state.value.profileWordsFor(it) }
+      val words = if (noApp) null else _state.value.grants.firstOrNull { it.id == grantId }?.let { _state.value.profileWordsFor(it) }
       val ask = kotlinx.serialization.json.buildJsonObject {
-        put("grant", grantId)
+        // A taf with no app sends no grant key at all (never null or empty): tafs cloud reads its draft alone.
+        if (!noApp) put("grant", grantId)
         shownDigest?.let { put("shown_digest", it) }
         c.draft?.let { put("draft", it) }
         shownDraft?.let { put("shown_draft", it) }
@@ -6300,6 +6309,7 @@ class AppModel(
         // Card are never offered under one fingerprint the card didn't show.
         val drawsSigns = if (c.signs != null) listOf("signs") else emptyList()
         val can = when {
+          noApp -> emptyList()
           together != null -> listOf("key_and_cards") + drawsSigns
           // Not for a grant that uses the owner's own Chrome: its sites take the approval key's one signature behind the fingerprint.
           c.draft != null && sessionHasApprovalKey && !_state.value.approvalKeyLost && !ownChrome(grantId) -> listOf("tools_and_cards") + drawsSigns
@@ -6316,6 +6326,8 @@ class AppModel(
           val asked = decision.ask ?: return true
           // Asked for one signature and answered the two steps: nothing is signed here, and the key goes the two-step way.
           if (together != null && asked.step != "key_and_cards") return false
+          // A taf with no app signs its Card's draft and nothing else: no connection, no tools.
+          if (noApp && asked.step != "cards") { note(c.id, CoachWords.ASK_NOT_THIS_CARDS); return true }
           // The phone is the last check, not a signing service: it signs only the message this card implies, rebuilt from
           // what it holds (its own account, the card's grant or draft, the ask's digest or version), and refuses any other.
           // KIFF's words for the connection's profile, as the card showed them: the approve body carries their digests, or none.
@@ -8816,7 +8828,7 @@ class AppModel(
       try {
         val read = cloud.doors(cloudId)
         if (generation != accountGeneration) return
-        updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, loaded = true, error = null) }
+        updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, sendConnect = read.sendConnect, loaded = true, error = null) }
         return
       } catch (e: CancellationException) {
         throw e
@@ -8827,6 +8839,67 @@ class AppModel(
       }
     }
     if (generation == accountGeneration) updateDoors(tafId) { it.copy(error = Words.Door.notRead) }
+  }
+
+  /**
+   * Gives a taf its door tools, or their Cards (`send_connect`, docs/doors.md, "Connecting them"), as tafs cloud reads them from
+   * KIFF each time. The step is read again first: one that changed since it was drawn is drawn again and nothing is signed. Then
+   * the phone holds it to the step's words (DoorSendCheck, vectors/door-send-connect.json): the batch only for this taf's two
+   * tools in verify mode at this app's own tafs cloud, the Cards only as the step says (door_answer to exactly the door's paired
+   * addresses, door_send holding every call). Anything looser is refused with nothing signed. The batch goes to KIFF's gateway
+   * signed; the Cards' draft is submitted behind its own fingerprint. True once nothing's left to give.
+   */
+  suspend fun giveDoorTools(tafId: String): Boolean {
+    val cloudId = _state.value.taf(tafId)?.cloudId ?: return false
+    val tenant = kiffTenant ?: return false
+    if (_state.value.mode != Mode.kiff) return false
+    val generation = accountGeneration
+    val shown = doorsOf(tafId).sendConnect ?: return false
+    updateDoors(tafId) { it.copy(busy = true, sendError = null) }
+    try {
+      val read = cloud.doors(cloudId)
+      if (generation != accountGeneration) return false
+      updateDoors(tafId) { it.copy(doors = read.doors, sendConnect = read.sendConnect) }
+      val step = read.sendConnect ?: return true
+      if (step.connect?.body != shown.connect?.body || step.card?.body != shown.card?.body) {
+        updateDoors(tafId) { it.copy(sendError = VersionWords.OUT_OF_DATE_CARD) }
+        return false
+      }
+      val paired = read.doors.firstOrNull { it.kind == "email" && it.open }?.keys.orEmpty().map { it.id }
+      val ok = when {
+        step.connect != null -> bot.tafs.app.kiff.DoorSendCheck.connectOk(step.connect.body, cloud.baseUrl, cloudId)
+        step.card != null -> !step.card.unworded && bot.tafs.app.kiff.DoorSendCheck.cardOk(step.card.body, cloudId, tafId, paired)
+        else -> false
+      }
+      if (!ok) {
+        updateDoors(tafId) { it.copy(sendError = CoachWords.ASK_NOT_THIS_CARDS) }
+        return false
+      }
+      val signer = signer
+      kiff.tenant = tenant
+      kiff.setupSigner = { signer.signConfirmed(it) }
+      step.connect?.let { kiff.connectBatch(it.body) }
+      step.card?.let {
+        approvalReason = step.words.title
+        kiff.submitDraft(it.body)
+      }
+      if (generation != accountGeneration) return false
+      val after = cloud.doors(cloudId)
+      if (generation != accountGeneration) return false
+      updateDoors(tafId) { it.copy(doors = after.doors, sendConnect = after.sendConnect) }
+      return after.sendConnect == null
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: SignerException) {
+      if (generation == accountGeneration) notSigned(e, "").takeIf { it.isNotEmpty() }?.let { w -> updateDoors(tafId) { it.copy(sendError = w) } }
+      return false
+    } catch (e: Exception) {
+      if (generation == accountGeneration) updateDoors(tafId) { it.copy(sendError = ErrorWords.of(e)) }
+      return false
+    } finally {
+      kiff.setupSigner = null
+      if (generation == accountGeneration) updateDoors(tafId) { it.copy(busy = false) }
+    }
   }
 
   /** A change on tafs cloud that answers with the door: it replaces the one shown. */
@@ -10652,6 +10725,12 @@ class AppModel(
      * Whether an ask's step is what the card drew (`signs`): a card that showed its Card as signed takes only a step that signs
      * it (`cards`, `key_and_cards`, `tools_and_cards`); one that showed it as next, any other step. No mark: any step, as before.
      */
+    /** A taf with no app's approval card (docs/chat.md): KIFF's draft and no grant. */
+    fun isNoAppCard(c: SetupComponent): Boolean = c.type == "approval" && c.grant.isNullOrBlank() && !c.draft.isNullOrBlank()
+
+    /** What `connecting` holds while a no-app card's approval is under way: never a grant id, so no grant's card reads as busy. */
+    fun noAppConnecting(c: SetupComponent): String = "draft:" + c.draft
+
     fun stepMatchesMark(signsCard: Boolean?, step: String): Boolean =
       signsCard == null || signsCard == (step in setOf("cards", "key_and_cards", "tools_and_cards"))
     /** How long a live answer stands before a read saying nothing is at work clears it as ended. */
@@ -10715,6 +10794,8 @@ class AppModel(
     fun cardsWaiting(components: List<ShownComponent>, grants: List<Grant>): Set<String> =
       components.asSequence()
         .filter { it.answer == null && (it.component.type == "approval" || it.component.type == "sign_in") }
+        // A taf with no app's card names no grant and waits on none: its draft is read as any card's.
+        .filter { !isNoAppCard(it.component) }
         .filter { c -> c.component.grant.let { g -> g == null || grants.none { it.id == g } } }
         .map { it.component.id }
         .toSet()
