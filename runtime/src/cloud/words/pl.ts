@@ -117,6 +117,7 @@ export const pl: Words = {
   connect_again_fresh_done: (app: string) => `Połączenie z ${app} znów działa dzięki nowemu logowaniu. Każdy taf, który z niego korzystał, może znów z niego korzystać.`,
   connect_again_refused_words: (app: string, taf: string) => `${app} nie przyjmuje już tego logowania, więc ${taf} nie może z niego korzystać. Połącz ponownie, aby się zalogować.`,
   connect_again_shared_gone_words: (app: string, taf: string) => `${taf} korzystał z logowania do ${app} z połączenia, które zostało usunięte, więc nie może teraz korzystać z ${app}. Połącz ponownie, aby się zalogować.`,
+  connect_removed_unread: "Nie udało się teraz odczytać usuniętych tafs, więc żaden nie jest proponowany do wyczyszczenia. Spróbuj ponownie później.",
   connect_again_signed_out_words: (app: string, taf: string) => `Nastąpiło wylogowanie z ${app}, więc ${taf} nie może z niego korzystać. Połącz ponownie, aby się zalogować.`,
   connected_again_as: (app: string, account: string, tafs: string[], others = 0) => {
     const n = others, all = tafs.length + others;

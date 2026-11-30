@@ -238,6 +238,7 @@ export const ar: Partial<Words> = {
   connect_again_fresh_done: (app) => `${app} متصل مرة أخرى بتسجيل الدخول الجديد. يمكن لكل taf كان يستخدمه أن يستخدمه مرة أخرى.`,
   connect_again_refused_words: (app, taf) => `لم يعد ${app} يقبل تسجيل الدخول هذا، لذا لا يمكن لـ ${taf} استخدامه. وصّل مرة أخرى لتسجيل الدخول.`,
   connect_again_shared_gone_words: (app, taf) => `كان ${taf} يستخدم تسجيل دخول ${app} الخاص باتصال أُزيل، لذا لا يمكنه استخدام ${app} الآن. وصّل مرة أخرى لتسجيل الدخول.`,
+  connect_removed_unread: "تعذّرت قراءة tafs المحذوفة الآن، لذا لا يُعرض أيٌّ منها للمسح. حاول مرة أخرى لاحقًا.",
   connect_again_signed_out_words: (app, taf) => `سُجّل الخروج من ${app}، لذا لا يمكن لـ ${taf} استخدامه. وصّل مرة أخرى لتسجيل الدخول.`,
   connected_again_as: (app, account, tafs, others = 0) => {
     const all = tafs.length + others;

@@ -111,6 +111,7 @@ export const zhHant: Words = {
   connect_again_fresh_done: (app: string) => `${app} 已用新的登入重新連接。所有用過它的 taf 都能再次使用。`,
   connect_again_refused_words: (app: string, taf: string) => `${app} 不再接受這個登入，所以 ${taf} 無法使用它。請重新連接並登入。`,
   connect_again_shared_gone_words: (app: string, taf: string) => `${taf} 使用的是已移除的 ${app} 連線的登入，所以現在無法使用 ${app}。請重新連接並登入。`,
+  connect_removed_unread: "目前無法讀取已移除的 taf，因此沒有可清除的項目。請稍後再試。",
   connect_again_signed_out_words: (app: string, taf: string) => `${app} 已被登出，所以 ${taf} 無法使用它。請重新連接並登入。`,
   connected_again_as: (app: string, account: string, tafs: string[], others = 0) => {
     const n = others, all = tafs.length + others;

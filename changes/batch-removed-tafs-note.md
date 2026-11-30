@@ -1,0 +1,1 @@
+- **Connect apps words why it offers no removed tafs to clear (tafs cloud).** When KIFF's archived agents couldn't be read, the answer carries `removed_tafs_note` beside `removed_tafs_unread`: "Removed tafs couldn't be read just now, so none are offered to clear. Try again later.", in the request's language, for the apps to draw as sent.

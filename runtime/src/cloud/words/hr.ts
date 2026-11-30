@@ -111,6 +111,7 @@ export const hr: Words = {
   connect_again_fresh_done: (app: string) => `${app} je ponovno povezan s novom prijavom. Svaki taf koji ga je koristio može ga opet koristiti.`,
   connect_again_refused_words: (app: string, taf: string) => `${app} više ne prihvaća ovu prijavu pa ga taf ${taf} ne može koristiti. Povežite ga ponovno i prijavite se.`,
   connect_again_shared_gone_words: (app: string, taf: string) => `Taf ${taf} koristio je prijavu uklonjene veze ${app} pa sada ne može koristiti ${app}. Povežite ga ponovno i prijavite se.`,
+  connect_removed_unread: "Uklonjeni tafovi trenutačno se nisu mogli pročitati, pa nijedan nije ponuđen za čišćenje. Pokušajte ponovno kasnije.",
   connect_again_signed_out_words: (app: string, taf: string) => `${app} je odjavljen pa ga taf ${taf} ne može koristiti. Povežite ga ponovno i prijavite se.`,
   connected_again_as: (app: string, account: string, tafs: string[], others = 0) => {
     const n = others, all = tafs.length + others;

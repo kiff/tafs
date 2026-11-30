@@ -111,6 +111,7 @@ export const ro: Words = {
   connect_again_fresh_done: (app: string) => `${app} este conectat din nou cu noua autentificare. Fiecare taf care îl folosea îl poate folosi iar.`,
   connect_again_refused_words: (app: string, taf: string) => `${app} nu mai acceptă această autentificare, așa că taful ${taf} nu îl poate folosi. Conectați-l din nou și autentificați-vă.`,
   connect_again_shared_gone_words: (app: string, taf: string) => `Taful ${taf} folosea autentificarea unei conexiuni ${app} eliminate, așa că acum nu poate folosi ${app}. Conectați-l din nou și autentificați-vă.`,
+  connect_removed_unread: "Tafurile eliminate nu au putut fi citite acum, așa că niciunul nu este propus pentru curățare. Încercați din nou mai târziu.",
   connect_again_signed_out_words: (app: string, taf: string) => `${app} a fost deconectat, așa că taful ${taf} nu îl poate folosi. Conectați-l din nou și autentificați-vă.`,
   connected_again_as: (app: string, account: string, tafs: string[], others = 0) => {
     const n = others, all = tafs.length + others;

@@ -2555,6 +2555,8 @@ describe("Connect apps' removed tafs", () => {
       expect(got.body.apps).toHaveLength(1);
       expect(got.body.removed_tafs).toEqual([]);
       expect(got.body.removed_tafs_unread).toBe(true);
+      // The line the apps draw as sent, in tafs cloud's words: no app writes its own.
+      expect(got.body.removed_tafs_note).toBe("Removed tafs couldn't be read just now, so none are offered to clear. Try again later.");
     }
     expect((await connect(w, "ana", archived)).body).not.toHaveProperty("removed_tafs_unread");
   });

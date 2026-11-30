@@ -236,6 +236,7 @@ export const ur: Partial<Words> = {
   connect_again_fresh_done: (app) => `${app} نئے سائن ان پر دوبارہ منسلک ہے۔ ہر وہ taf جو اسے استعمال کرتا تھا، اسے دوبارہ استعمال کر سکتا ہے۔`,
   connect_again_refused_words: (app, taf) => `${app} اب یہ سائن ان قبول نہیں کرتی، اس لیے ${taf} اسے استعمال نہیں کر سکتا۔ سائن ان کے لیے دوبارہ منسلک کریں۔`,
   connect_again_shared_gone_words: (app, taf) => `${taf} ایک ہٹائے گئے کنکشن کا ${app} سائن ان استعمال کرتا تھا، اس لیے وہ اب ${app} استعمال نہیں کر سکتا۔ سائن ان کے لیے دوبارہ منسلک کریں۔`,
+  connect_removed_unread: "ہٹائے گئے tafs ابھی پڑھے نہیں جا سکے، اس لیے صاف کرنے کے لیے کوئی بھی پیش نہیں کیا گیا۔ بعد میں دوبارہ کوشش کریں۔",
   connect_again_signed_out_words: (app, taf) => `${app} سے سائن آؤٹ ہو گیا، اس لیے ${taf} اسے استعمال نہیں کر سکتا۔ سائن ان کے لیے دوبارہ منسلک کریں۔`,
   connected_again_as: (app, account, tafs, others = 0) => {
     const all = tafs.length + others;

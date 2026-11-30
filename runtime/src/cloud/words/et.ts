@@ -111,6 +111,7 @@ export const et: Words = {
   connect_again_fresh_done: (app: string) => `${app} on uuesti ühendatud uue sisselogimisega. Iga taf, mis seda kasutas, saab seda jälle kasutada.`,
   connect_again_refused_words: (app: string, taf: string) => `${app} ei võta seda sisselogimist enam vastu, seega taf ${taf} ei saa seda kasutada. Ühenda uuesti, et sisse logida.`,
   connect_again_shared_gone_words: (app: string, taf: string) => `Taf ${taf} kasutas eemaldatud ühenduse ${app} sisselogimist, seega ta ei saa praegu teenust ${app} kasutada. Ühenda uuesti, et sisse logida.`,
+  connect_removed_unread: "Eemaldatud tafe ei õnnestunud praegu lugeda, seega ei pakuta ühtegi puhastamiseks. Proovi hiljem uuesti.",
   connect_again_signed_out_words: (app: string, taf: string) => `${app} logiti välja, seega taf ${taf} ei saa seda kasutada. Ühenda uuesti, et sisse logida.`,
   connected_again_as: (app: string, account: string, tafs: string[], others = 0) => {
     const n = others, all = tafs.length + others;

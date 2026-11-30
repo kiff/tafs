@@ -111,6 +111,7 @@ export const tr: Words = {
   connect_again_fresh_done: (app: string) => `${app} yeni oturumla yeniden bağlandı. Onu kullanan her taf yine kullanabilir.`,
   connect_again_refused_words: (app: string, taf: string) => `${app} artık bu oturumu kabul etmiyor, bu yüzden ${taf} taf'ı onu kullanamıyor. Yeniden bağlayın ve oturum açın.`,
   connect_again_shared_gone_words: (app: string, taf: string) => `${taf} taf'ı kaldırılmış bir ${app} bağlantısının oturumunu kullanıyordu, bu yüzden şu an ${app} kullanamıyor. Yeniden bağlayın ve oturum açın.`,
+  connect_removed_unread: "Kaldırılan taf'lar şu anda okunamadı, bu yüzden temizlemek için hiçbiri sunulmuyor. Daha sonra yeniden deneyin.",
   connect_again_signed_out_words: (app: string, taf: string) => `${app} oturumu kapatıldı, bu yüzden ${taf} taf'ı onu kullanamıyor. Yeniden bağlayın ve oturum açın.`,
   connected_again_as: (app: string, account: string, tafs: string[], others = 0) => {
     const n = others, all = tafs.length + others;

@@ -115,6 +115,7 @@ export const ko: Words = {
   connect_again_fresh_done: (app: string) => `${app}이(가) 새 로그인으로 다시 연결되었습니다. 이를 사용하던 모든 taf가 다시 사용할 수 있습니다.`,
   connect_again_refused_words: (app: string, taf: string) => `${app}이(가) 더 이상 이 로그인을 받지 않아 ${taf}이(가) 사용할 수 없습니다. 다시 연결해 로그인하세요.`,
   connect_again_shared_gone_words: (app: string, taf: string) => `${taf}이(가) 제거된 연결의 ${app} 로그인을 사용하고 있었기 때문에 지금은 ${app}을(를) 사용할 수 없습니다. 다시 연결해 로그인하세요.`,
+  connect_removed_unread: "지금은 삭제된 taf를 읽을 수 없어 정리할 항목이 표시되지 않습니다. 나중에 다시 시도하세요.",
   connect_again_signed_out_words: (app: string, taf: string) => `${app}에서 로그아웃되어 ${taf}이(가) 사용할 수 없습니다. 다시 연결해 로그인하세요.`,
   connected_again_as: (app: string, account: string, tafs: string[], others = 0) => {
     const n = others, all = tafs.length + others;
