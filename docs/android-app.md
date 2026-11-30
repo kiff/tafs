@@ -253,11 +253,12 @@ Gradle needs a JDK 17 or later; Android Studio's own (`jbr`) does. The build use
 Android Gradle plugin 9.5 on Gradle 9.6.0, which the wrapper fetches and checks against its
 checksum; Android Studio needs to support that plugin version to open the project. On Windows,
 `gradlew.bat`. CI (`.github/workflows/android.yml`) runs the unit tests and the debug
-builds on every pull request that touches `android/`, and the UI tests on an emulator. After them, on the same
-emulator, it builds the release APK (minified by R8), signs it with the debug key, installs it and starts it
-(`play/check_release_starts.sh`), and fails if the app's process dies or the crash log names it: a debug build doesn't
-run R8, so only this catches code R8 removed that the app reaches by reflection at start (Android 144 closed at every
-launch that way). The UI
+builds on every pull request that touches `android/`, and the UI tests on an emulator. Beside them, the `release-start`
+job takes the release APK the `test` job built (minified by R8, the one artifact), signs it with the debug key, installs it on
+its own emulator and starts it (`play/check_release_starts.sh`), and fails if the app's process dies or the crash log names
+it: a debug build doesn't run R8, so only this catches code R8 removed that the app reaches by reflection at start (Android
+144 closed at every launch that way). A release goes to Play only after it passed. Both emulator jobs boot from a cached AVD
+snapshot (`avd-34-google_apis-x86_64-v1`), made once on a miss. The UI
 tests run in a debug-only `TestHostActivity` (`createStableComposeRule`), which takes configuration
 changes in place: on a just-booted emulator the system settles after the first test starts, and an
 ordinary activity recreated then would drop the test's screen ("No compose hierarchies found").
@@ -279,6 +280,12 @@ or on a merge to main that raises `versionCode` (the `version` job compares it w
 before), once `test` and `ui` passed, in the `android-release` environment. No reviewer is required: an
 internal release goes out on that merge, with CI, the reviews and the internal track as its
 guardrails. Promoting a release beyond internal (Play review) is the owner's, in Play.
+
+**One Play edit at a time.** On Play, a newer edit for the app makes an edit still open expire (on 30 Nov a status read cut
+159's upload: "This edit has expired"). The phone's release and the watch's share one concurrency group (`play-edits`, never
+cancelling a running one). Play status isn't in it, since a group keeps one waiting job and a third would cancel a waiting
+release. Instead it steps aside: while an Android run that can upload (a push to main or a run by hand) is queued or running,
+it opens no edit and says so, and the next run reads.
 
 **To Play's internal track, with no upload by hand.** Once the repository variable
 `PLAY_UPLOAD` is `on`, the release job sends the signed bundle to Play's **internal** track
