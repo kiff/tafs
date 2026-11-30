@@ -202,13 +202,18 @@ struct PairChromeView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(outcome == nil ? Words.Common.cancel : Words.Common.done) { dismiss() }
+                        .disabled(sending)
                 }
             }
         }
         .task { await run() }
+        // While the confirm is in flight (Face ID, then planque's confirm), the sheet stays: a swipe down then would end a
+        // claim the owner may just have signed.
+        .interactiveDismissDisabled(sending)
         .onDisappear {
-            // A claim from a code Chrome showed that the owner left unconfirmed ends now, not when it expires.
-            guard !paired else { return }
+            // A claim from a code Chrome showed that the owner left unconfirmed ends now, not when it expires. Never while a
+            // confirm is in flight: a cancel racing it could undo a pairing just signed (an unconfirmed claim ends by itself).
+            guard !paired, !sending else { return }
             let left = matching?.pairing ?? (pairing?.qr == true ? pairing : nil)
             if let left { Task { await model.cancelChromeQR(left) } }
         }
@@ -321,7 +326,8 @@ struct PairChromeView: View {
         }
         if typing {
             Text(Words.Chrome.pairTypeBody).scaledFont(15).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
-            DriveField(Words.Chrome.pairTypeBody, text: $typed)
+            // Chrome's 25 characters, with room for the dashes and stray spaces.
+            DriveField(Words.Chrome.pairTypeBody, text: Binding(get: { typed }, set: { typed = String($0.prefix(40)) }))
                 .textFieldStyle(.roundedBorder)
                 .font(.system(size: 20, weight: .semibold, design: .monospaced))
                 .textInputAutocapitalization(.characters)

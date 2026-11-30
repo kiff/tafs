@@ -27,7 +27,14 @@ final class ChromeQRPairingTests: XCTestCase {
             XCTAssertFalse(ChromePairing.QR.extensionProofHolds(code, chromeKey: phone, proof: try XCTUnwrap(f["extension_proof"] as? String)), "\(form): another key's proof")
             XCTAssertEqual(ChromePairing.QR.phoneProof(code, phoneKey: phone, chromeKey: chrome), f["phone_proof"] as? String, form)
             XCTAssertEqual(ChromePairing.QR.matchCode(code, chromeKey: chrome, phoneKey: phone), f["match_code"] as? String, form)
+            if let other = f["match_code_with_another_phone_key"] as? String {
+                // Another phone's key (the vector uses Chrome's own) gives another code: a swapped key shows on both screens.
+                XCTAssertEqual(ChromePairing.QR.matchCode(code, chromeKey: chrome, phoneKey: chrome), other, form)
+                XCTAssertNotEqual(other, f["match_code"] as? String, form)
+            }
         }
+        XCTAssertEqual(String(ChromePairing.alphabet), v["alphabet"] as? String, "the code alphabet")
+        XCTAssertEqual(String(ChromePairing.QR.matchAlphabet), v["match_alphabet"] as? String, "the match code's alphabet")
     }
 
     /// A pairing claimed from a code Chrome showed checks and proves with the QR forms, which bind the lookup; one the phone
