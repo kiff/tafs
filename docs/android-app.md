@@ -1424,7 +1424,8 @@ A connected app opens its connections by taf (`byTaf`), as on iPhone and iPad
 ([ios-app.md](ios-app.md#connect-apps)): one section per taf, those that need the owner first,
 the same rows with **Sign in again**, **Remove access** and **Cancel**, then **From removed tafs**
 with **Clear these connections** on tafs cloud's `used_by` (`AppModel.clearRemovedConnections`),
-one fingerprint for them all, and **Other connections** last.
+one fingerprint for them all, and **Other connections** last. When tafs cloud couldn't read the removed
+tafs, its `removed_tafs_note` is drawn as sent where **From removed tafs** would be (`removedUnreadNote`).
 
 **Ending access, in plain words** (`ConnectionWords.endButton`). A connected app's row says
 **Remove access**, and asks first, naming the taf it ends. For a key, the confirmation says the key

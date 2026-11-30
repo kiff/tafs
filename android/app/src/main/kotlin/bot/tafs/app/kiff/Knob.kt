@@ -217,6 +217,11 @@ data class ConnectApps(
    */
   @SerialName("removed_tafs") val removedTafs: List<RemovedTaf> = emptyList(),
   /**
+   * tafs cloud's line when it couldn't read the removed tafs (`removed_tafs_unread`), in the person's language: none are offered to
+   * clear then, and this says why, as sent (docs/api.md). Null when the read worked, or from a tafs cloud without it.
+   */
+  @SerialName("removed_tafs_note") val removedTafsNote: String? = null,
+  /**
    * How a taf uses websites, both ways at the account level (docs/api.md, "The two ways"), with or without a browser
    * connection: `cloud` and `chrome`, each in tafs cloud's words. Read one at a time; one without its title is left out.
    */

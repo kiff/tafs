@@ -178,6 +178,14 @@ fun byTaf(state: AppState, connections: List<bot.tafs.app.kiff.Grant>): ByTaf {
 }
 
 /**
+ * tafs cloud's line for an unread list of removed tafs (`removed_tafs_note`), as sent, where **From removed tafs** would be, when none
+ * are listed: so an unread list never reads as none (as iPhone and iPad draw it). Null when the read worked. The words are tafs
+ * cloud's; only where they go is the app's.
+ */
+fun removedUnreadNote(state: AppState, removed: List<bot.tafs.app.kiff.Grant>): String? =
+  state.connectApps?.removedTafsNote?.takeIf { it.isNotBlank() && removed.isEmpty() }
+
+/**
  * Connect apps (A1): tafs cloud's catalog, first as it orders it, then KIFF's own apps for Google, Microsoft and Slack. Each
  * row says whether it's connected; Connect starts one ([onConnect], only for someone who manages Cards). An app nobody listed
  * goes to Coach.
@@ -339,6 +347,8 @@ fun ConnectAppsSheet(
               }
             }
             }
+            // tafs cloud couldn't read the removed tafs: its line, where From removed tafs would be, so none reads as cleared.
+            removedUnreadNote(state, removed)?.let { Text(it, style = scaled(13, color = Theme.soft), modifier = Modifier.testTag(REMOVED_UNREAD)) }
             // Removed tafs' connections, as tafs cloud names them: no sign-in again and no Disconnect each, one action that clears them.
             if (removed.isNotEmpty()) {
               // What tafs cloud says of each: listed with the tafs whose Cards still use it, or not listed (its reads failed, or no
@@ -981,3 +991,6 @@ internal const val CONNECT_APPS_SHEET = "connect-apps-sheet"
 
 /** The owner's login at the vendor, asked before an app with `login` starts. */
 internal const val CONNECT_LOGIN_FIELD = "connect-login-field"
+
+/** tafs cloud's line for an unread list of removed tafs (`removed_tafs_note`), on an app's connections sheet. */
+internal const val REMOVED_UNREAD = "connect-removed-unread"

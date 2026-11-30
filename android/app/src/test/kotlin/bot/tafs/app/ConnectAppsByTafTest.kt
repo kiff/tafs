@@ -82,6 +82,25 @@ class ConnectAppsByTafTest {
     assertEquals(listOf("g1"), others.map { it.id })
   }
 
+  /**
+   * tafs cloud couldn't read the removed tafs (`removed_tafs_unread`): it names none, and says why in `removed_tafs_note`, in the
+   * person's language. The sheet draws that line as sent where From removed tafs would be (as iPhone and iPad, tafs#2440).
+   */
+  @Test fun anUnreadListOfRemovedTafsIsSaidInTafsCloudsWordsWhereTheRemovedWouldBe() {
+    val note = "Removed tafs couldn't be read just now, so none are offered to clear. Try again later."
+    val unread = KiffClient.json.decodeFromString<ConnectApps>("""{"apps":[],"removed_tafs":[],"removed_tafs_unread":true,"removed_tafs_note":"$note"}""")
+    assertEquals(note, unread.removedTafsNote)
+    val state = AppState(tafs = tafs, connectApps = unread, grants = listOf(g("g1", "gone-1"), g("g2", "refunds-1")))
+    val (_, removed, others) = byTaf(state, connectionsOf(state, stripe))
+    assertTrue("nothing is called removed on a guess", removed.isEmpty())
+    assertEquals(listOf("g1"), others.map { it.id })
+    assertEquals(note, bot.tafs.app.views.removedUnreadNote(state, removed))
+    // A blank note is none. A read that worked carries no note, and a tafs cloud from before it neither.
+    assertNull(bot.tafs.app.views.removedUnreadNote(state.copy(connectApps = unread.copy(removedTafsNote = " ")), removed))
+    assertNull(KiffClient.json.decodeFromString<ConnectApps>("""{"apps":[],"removed_tafs":[]}""").removedTafsNote)
+    assertNull(bot.tafs.app.views.removedUnreadNote(state.copy(connectApps = page()), removed))
+  }
+
   @Test fun aRemovedTafsConnectionIsNamedByThePlanqueKeeps() {
     assertEquals("Old refunds", g("g1", "gone-1", agentName = "Old refunds").agentName)
     assertNull(g("g1", "gone-1").agentName)
