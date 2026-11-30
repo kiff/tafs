@@ -42,6 +42,20 @@ describe("the two ways a taf browses", () => {
     expect(browsingOf({ name: "Mail" }, [mail])).toBeUndefined();
   });
 
+  // A taf that pays at checkouts runs in the hosted browser on purpose: in the owner's Chrome it would buy with their own
+  // card, outside its Card's purchase rule. It's never offered the switch to their Chrome; a taf in the cloud for another
+  // reason still is, and a refusal still says so.
+  it("never offers a taf that pays the switch to the owner's Chrome", () => {
+    const pays = browsingOf({ name: "Pens", browse: { way: "cloud", reason: "pays" } }, [cloud])!;
+    expect(pays.switch).toBeUndefined();
+    expect(pays.refused).toBeUndefined();
+    expect(pays.reason).toBe("pays");
+    expect(browsingOf({ name: "File invoices", browse: { way: "cloud", reason: "schedule", time: "08:00" } }, [cloud])!.switch!.words.button).toBe("Use your Chrome instead");
+    const refusedToo = browsingOf({ name: "Pens", browse: { way: "cloud", reason: "pays" } }, [{ ...cloud, browser_refused: [{ site: "supplier-portal.example" }] }])!;
+    expect(refusedToo).toMatchObject({ refused: { sites: ["supplier-portal.example"] } });
+    expect(refusedToo.switch).toBeUndefined();
+  });
+
   // A site that refused the hosted browser (a captcha, a bot check, an access-denied or empty page) stopped that route.
   // Moving the taf to the owner's Chrome would get past the site's answer: there's no switch, and the page says the site
   // refused, in the person's language, in the switch's place. One rule, in tafs cloud; the apps draw what comes.

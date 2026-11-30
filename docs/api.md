@@ -429,6 +429,9 @@ A browser connection works one of two ways, named by what the owner gets, never 
     sites. Moving the taf to
     the owner's Chrome would get past the site's answer. The apps draw `refused.words` as sent, with no button; Coach
     declines the move too (a-browser-taf@22). A `chrome` connection keeps its way back to the cloud browser.
+  - **A taf that pays has no switch at all.** A `cloud` connection whose taf's Coach reason is `pays` runs there on
+    purpose: in the owner's Chrome it would buy with their own card, outside its Card's purchase rule. So `browsing` carries
+    no `switch` for it (and `refused` when a site refused it).
 
 ### Coach's pick, and why
 

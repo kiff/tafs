@@ -69,9 +69,13 @@ export function browsingOf(taf: { name: string; browse?: Browse }, grants: Reado
   // A site that refused the hosted browser stopped that route: moving it to the owner's Chrome would get past the site's
   // answer, so there's no switch, and the taf page says the site refused, in the switch's place. One rule, here.
   const refused = way === "cloud" ? refusedSites(g, sites) : [];
+  // A taf that pays at checkouts runs in the hosted browser on purpose (reason pays): in the owner's Chrome it would buy
+  // with their own card, outside its Card's purchase rule. So it's never offered the switch to their Chrome.
+  const pays = way === "cloud" && taf.browse?.reason === "pays";
   return { sites, way, way_words: wayWords(way, lang),
     ...(pick ? { reason: pick.reason, why: reasonWords(pick, taf.name, lang), chosen_by: "coach" as const } : {}),
     ...(refused.length ? { refused: { words: w.browse_refused, sites: refused } }
+      : pays ? {}
       : { switch: way === "cloud"
         ? { words: { button: w.browse_switch_to_chrome }, ask: w.browse_switch_ask_chrome(taf.name, site) }
         : { words: { button: w.browse_switch_to_cloud }, ask: w.browse_switch_ask_cloud(taf.name, site) } }) };
