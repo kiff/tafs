@@ -237,6 +237,12 @@ struct SetupThread: Equatable {
         if option == "agree" { return confirm.component.agrees != nil && mayAgree(confirm) }
         return true
     }
+
+    /// Whether a confirm hides the Agree it offers (`mayOffer` says no): the card then says the rules didn't come through
+    /// (`coach.rules_not_shown`) above the options that stay, with Try again, so a missing Agree is never left unexplained.
+    func hidesAgree(_ confirm: ShownComponent) -> Bool {
+        (confirm.component.options ?? []).contains { $0.value == "agree" } && !mayOffer("agree", on: confirm)
+    }
     /// The session Setup is at work in now, as tafs cloud says (kiff/tafs#58); nil when idle.
     var working: String?
     /// How the tasks Coach handed tafs went, waiting for Coach's next turn (kiff/tafs#206).
