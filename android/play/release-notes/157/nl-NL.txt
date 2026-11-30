@@ -1,0 +1,3 @@
+• De regels van Coach staan nu direct boven de vraag of je ermee instemt, en je kunt pas instemmen als ze er staan. Komen ze niet door, dan kun je nog steeds iets wijzigen.
+• Account › Chrome: koppel een Chrome door de code te scannen die het tafs-zijpaneel toont, en controleer vóór je vingerafdruk dat beide schermen dezelfde vier tekens tonen.
+• Een afrekenregel die de app niet volledig kan tonen, kan niet meer worden goedgekeurd.

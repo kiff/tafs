@@ -1,0 +1,3 @@
+• Les règles de Coach s'affichent désormais au-dessus de la question qui vous demande votre accord, et vous ne pouvez accepter qu'une fois qu'elles sont là. Si elles n'arrivent pas, vous pouvez encore modifier quelque chose.
+• Compte › Chrome : associez un Chrome en scannant le code de son panneau latéral tafs, puis vérifiez que les deux écrans affichent les mêmes quatre caractères avant votre empreinte.
+• Une ligne de paiement que l'app ne peut pas afficher en entier ne peut plus être validée.
