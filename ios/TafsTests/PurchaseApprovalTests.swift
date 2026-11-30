@@ -59,7 +59,7 @@ final class PurchaseApprovalTests: XCTestCase {
                     "The name on your statement isn't known yet."]
         let withThem = KIFFMapping.held(try held(try approval(words {
             $0["bought_for"] = said[0]; $0["card"] = "\u{202E}" + said[1]; $0["statement"] = said[2]
-        }))), tafID: UUID())
+        })), tafID: UUID())
         let p = try XCTUnwrap(withThem.purchase)
         XCTAssertEqual([p.words.boughtFor, p.words.card, p.words.statement], said)
         let blank = KIFFMapping.held(try held(try approval(words { $0["bought_for"] = " "; $0["statement"] = said[2] })), tafID: UUID())
