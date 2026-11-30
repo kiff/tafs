@@ -78,6 +78,7 @@
     <string name="approval_cant_approve_none_enrolled">A jóváhagyáshoz ujjlenyomat kell ezen a telefonon.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Az ujjlenyomat-érzékelő most nem használható. Próbáld újra egy pillanat múlva.</string>
     <string name="approval_cant_approve_unsupported">Ez a telefon nem tud jóváhagyni. Hagyd jóvá egy másik támogatott eszközről.</string>
+    <string name="approval_card_words_missing">Hiányzik a KIFF szövege ehhez a Cardhoz, ezért nem hagyható jóvá. Semmi sem lett jóváhagyva.</string>
     <string name="approval_check_again">Ellenőrzés újra</string>
     <string name="approval_check_timed_out">Az ujjlenyomat-ellenőrzés időtúllépés miatt megszakadt. Próbáld újra.</string>
     <string name="approval_continue_without">Folytatás jóváhagyások nélkül</string>

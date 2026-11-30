@@ -820,7 +820,11 @@ tools are `to_give` (`coachToolsStep` in `coach.ts`):
   action alone, exactly one count a calendar day with a whole limit). On a mismatch there's no button, and the step says it
   changed. The model holds the rule too: Start and a later approval sign nothing that doesn't match, whatever the screen drew,
   and a later approval compares only the tools `in_draft`. The phone signs the very requests it read and showed, with no second
-  read. **No typing until it's approved:** on the Card step, Coach's box gives way to `locked` (or the app's own "Approve
+  read. **Coach's Cards are signed only as KIFF's preview words them** (`CoachCardDraft.unworded`, the iPhone's
+  `KIFFClient.cardsUnworded`; `CoachStartTest`, `CoachStartTogetherTest`): Start isn't offered and Give signs nothing, the
+  tools batch included, when fewer Cards are drawn with KIFF's lines than the body carries, when a Card that opens a category
+  or is scoped (`opens`, `resources`) is drawn without lines, or when an opening isn't a list. Give says "KIFF's words for this
+  Card are missing, so it can't be approved. Nothing was approved." (`approval.card_words_missing`). **No typing until it's approved:** on the Card step, Coach's box gives way to `locked` (or the app's own "Approve
   Coach's tools first, then you can write.", `coach.tools.write_after`, when none came: the box never opens without a line);
   once Coach exists, while its tools themselves are still to give, the box is the step's `row` (or "Coach's tools" when tafs
   cloud sends none), which opens the step; when only Cards for newer tools are missing, typing stays open. A phone with no

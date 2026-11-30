@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "การอนุมัติต้องมีลายนิ้วมือบนโทรศัพท์เครื่องนี้",
   "approval.cant_approve.temporarily_unavailable": "ตอนนี้ใช้เซนเซอร์ลายนิ้วมือไม่ได้ ลองอีกครั้งในอีกสักครู่",
   "approval.cant_approve.unsupported": "โทรศัพท์เครื่องนี้อนุมัติไม่ได้ ให้อนุมัติจากอุปกรณ์อื่นที่รองรับ",
+  "approval.card_words_missing": "ไม่มีถ้อยคำของ KIFF สำหรับ Card นี้ จึงอนุมัติไม่ได้ ยังไม่ได้อนุมัติอะไร",
   "approval.check_again": "ตรวจสอบอีกครั้ง",
   "approval.check_timed_out": "การตรวจลายนิ้วมือหมดเวลา ลองอีกครั้ง",
   "approval.continue_without": "ดำเนินการต่อโดยไม่มีการอนุมัติ",

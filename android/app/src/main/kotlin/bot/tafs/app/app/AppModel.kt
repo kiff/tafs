@@ -4189,6 +4189,12 @@ class AppModel(
       _state.update { it.copy(coachTools = tools, coachToolsError = VersionWords.OUT_OF_DATE_CARD) }
       return false
     }
+    // Coach's Cards are signed from the body as their preview draws them: a Card that opens a category or is scoped, with no
+    // lines of KIFF's for it, or one the preview leaves out, would be signed unread. Nothing is signed, the batch included.
+    if (tools.toGive && tools.card?.unworded == true) {
+      _state.update { it.copy(coachTools = tools, coachToolsError = Words.Approval.cardWordsMissing) }
+      return false
+    }
     _state.update { it.copy(coachTools = tools, coachToolsError = null) }
     when (tools.state) {
       "given" -> return true
@@ -8427,13 +8433,8 @@ class AppModel(
     val generation = accountGeneration
     kiff.tenant = tenant
     return try {
-      val draft = kiff.draft(id).takeIf { generation == accountGeneration }
-      // A Card that opens a category (K4) is one this phone can't draw yet: never shown as if it didn't, so never signed here.
-      if (draft != null && draft.cards.orEmpty().any { c -> c.grants.orEmpty().any { it.opens.orEmpty().isNotEmpty() } }) {
-        versionError(tafId, Words.Version.cardNotRead(why = Words.Coach.unknownAnswer))
-        return null
-      }
-      draft
+      // A Card that opens a category (K4) is drawn in KIFF's lines, which word the opening; without them, kiff.draft refuses it.
+      kiff.draft(id).takeIf { generation == accountGeneration }
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
