@@ -180,6 +180,7 @@ export const vi: Words = {
   browse_chrome_fact_blocked: "Ngân hàng và trình quản lý mật khẩu vẫn bị chặn, trừ khi điện thoại của bạn cho phép từng cái.",
   browse_chrome_paired: (name) => `Đã ghép nối với ${name}`,
   browse_switch_to_chrome: "Dùng Chrome của bạn thay thế",
+  browse_refused: "Trang này đã từ chối duyệt web tự động.",
   browse_switch_to_cloud: "Dùng trình duyệt đám mây thay thế",
   browse_switch_ask_chrome: (taf, site) => `Đổi ${taf} để dùng Chrome của tôi cho ${site}.`,
   browse_switch_ask_cloud: (taf, site) => `Đổi ${taf} để dùng trình duyệt đám mây cho ${site}.`,
