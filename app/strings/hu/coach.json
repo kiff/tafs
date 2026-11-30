@@ -153,6 +153,7 @@
   "coach.result.see_version": "A(z) {version}. verzió megtekintése",
   "coach.result.set_up": "Beállítva · {taf}",
   "coach.result.version_made": "A(z) {version}. verzió elkészült.",
+  "coach.rules_not_shown": "A szabályok nem érkeztek meg, így még nincs mihez hozzájárulni.",
   "coach.send_when_answer_done": "Küldés, amikor ez a válasz kész",
   "coach.setting_up": "{name} beállítása…",
   "coach.setup_changed_request_see_below": "A Setup módosította ezt a kérést: lásd lent",

@@ -882,6 +882,7 @@
     <string name="coach_result_see_version">Zobrazit verzi %1$s</string>
     <string name="coach_result_set_up">Nastaveno · %1$s</string>
     <string name="coach_result_version_made">Verze %1$s je vytvořená.</string>
+    <string name="coach_rules_not_shown">Pravidla nedorazila, takže zatím není s čím souhlasit.</string>
     <string name="coach_send_when_answer_done">Odeslat, až bude tato odpověď hotová</string>
     <string name="coach_setting_up">Nastavuji %1$s…</string>
     <string name="coach_setup_changed_request_see_below">Setup tuto žádost změnil: viz níže</string>

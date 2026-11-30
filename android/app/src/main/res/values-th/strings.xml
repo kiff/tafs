@@ -816,6 +816,7 @@
     <string name="coach_result_see_version">ดูเวอร์ชัน %1$s</string>
     <string name="coach_result_set_up">ตั้งค่าแล้ว · %1$s</string>
     <string name="coach_result_version_made">สร้างเวอร์ชัน %1$s แล้ว</string>
+    <string name="coach_rules_not_shown">ไม่ได้รับกฎ จึงยังไม่มีสิ่งใดให้ยอมรับ</string>
     <string name="coach_send_when_answer_done">ส่งเมื่อคำตอบนี้เสร็จ</string>
     <string name="coach_setting_up">กำลังตั้งค่า %1$s…</string>
     <string name="coach_setup_changed_request_see_below">การตั้งค่าเปลี่ยนคำขอนี้: ดูด้านล่าง</string>

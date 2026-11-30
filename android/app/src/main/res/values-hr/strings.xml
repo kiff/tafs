@@ -882,6 +882,7 @@
     <string name="coach_result_see_version">Pogledajte verziju %1$s</string>
     <string name="coach_result_set_up">Postavljeno · %1$s</string>
     <string name="coach_result_version_made">Verzija %1$s je izrađena.</string>
+    <string name="coach_rules_not_shown">Pravila nisu stigla, pa još nema s čime se složiti.</string>
     <string name="coach_send_when_answer_done">Pošaljite kad ovaj odgovor završi</string>
     <string name="coach_setting_up">Postavljanje: %1$s…</string>
     <string name="coach_setup_changed_request_see_below">Setup je promijenio ovaj zahtjev: vidi ispod</string>

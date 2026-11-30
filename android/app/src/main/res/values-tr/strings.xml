@@ -849,6 +849,7 @@
     <string name="coach_result_see_version">%1$s. sürümü gör</string>
     <string name="coach_result_set_up">Kuruldu · %1$s</string>
     <string name="coach_result_version_made">%1$s. sürüm oluşturuldu.</string>
+    <string name="coach_rules_not_shown">Kurallar ulaşmadı, bu yüzden henüz onaylanacak bir şey yok.</string>
     <string name="coach_send_when_answer_done">Bu yanıt bitince gönder</string>
     <string name="coach_setting_up">%1$s kuruluyor…</string>
     <string name="coach_setup_changed_request_see_below">Setup bu isteği değiştirdi: aşağıya bakın</string>

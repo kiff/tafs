@@ -816,6 +816,7 @@
     <string name="coach_result_see_version">버전 %1$s 보기</string>
     <string name="coach_result_set_up">설정됨 · %1$s</string>
     <string name="coach_result_version_made">버전 %1$s을(를) 만들었습니다.</string>
+    <string name="coach_rules_not_shown">규칙이 전달되지 않아 아직 동의할 내용이 없습니다.</string>
     <string name="coach_send_when_answer_done">이 답변이 끝나면 보내기</string>
     <string name="coach_setting_up">%1$s 설정하는 중…</string>
     <string name="coach_setup_changed_request_see_below">구성에서 이 요청을 바꿨습니다: 아래를 보세요</string>

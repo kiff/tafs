@@ -153,6 +153,7 @@
   "coach.result.see_version": "Poglej različico {version}",
   "coach.result.set_up": "Nastavljeno · {taf}",
   "coach.result.version_made": "Različica {version} je ustvarjena.",
+  "coach.rules_not_shown": "Pravila niso prispela, zato se še ni s čim strinjati.",
   "coach.send_when_answer_done": "Pošlji, ko bo ta odgovor končan",
   "coach.setting_up": "Nastavljam {name}…",
   "coach.setup_changed_request_see_below": "Setup je spremenil to zahtevo: glejte spodaj",

@@ -849,6 +849,7 @@
     <string name="coach_result_see_version">%1$s wersiýany görüň</string>
     <string name="coach_result_set_up">Guruldy · %1$s</string>
     <string name="coach_result_version_made">%1$s wersiýa edildi.</string>
+    <string name="coach_rules_not_shown">Düzgünler gelmedi, şonuň üçin entek ylalaşmaly zat ýok.</string>
     <string name="coach_send_when_answer_done">Bu jogap gutaranda iberiň</string>
     <string name="coach_setting_up">%1$s gurulýar…</string>
     <string name="coach_setup_changed_request_see_below">Setup bu haýyşy üýtgetdi: aşagy görüň</string>

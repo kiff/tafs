@@ -816,6 +816,7 @@
     <string name="coach_result_see_version">ເບິ່ງເວີຊັນ %1$s</string>
     <string name="coach_result_set_up">ຕັ້ງແລ້ວ · %1$s</string>
     <string name="coach_result_version_made">ສ້າງເວີຊັນ %1$s ແລ້ວ.</string>
+    <string name="coach_rules_not_shown">ກົດບໍ່ໄດ້ມາຮອດ ຈຶ່ງຍັງບໍ່ມີຫຍັງໃຫ້ຍອມຮັບ.</string>
     <string name="coach_send_when_answer_done">ສົ່ງເມື່ອຄຳຕອບນີ້ສຳເລັດ</string>
     <string name="coach_setting_up">ກຳລັງຕັ້ງ %1$s…</string>
     <string name="coach_setup_changed_request_see_below">ການຕັ້ງຄ່າປ່ຽນຄຳຂໍນີ້: ເບິ່ງຂ້າງລຸ່ມ</string>

@@ -816,6 +816,7 @@
     <string name="coach_result_see_version">មើលកំណែ %1$s</string>
     <string name="coach_result_set_up">បានរៀបចំ · %1$s</string>
     <string name="coach_result_version_made">កំណែ %1$s ត្រូវបានបង្កើត។</string>
+    <string name="coach_rules_not_shown">ច្បាប់មិនបានមកដល់ទេ ដូច្នេះមិនទាន់មានអ្វីត្រូវយល់ព្រមនៅឡើយ។</string>
     <string name="coach_send_when_answer_done">ផ្ញើនៅពេលចម្លើយនេះរួចរាល់</string>
     <string name="coach_setting_up">កំពុងរៀបចំ %1$s…</string>
     <string name="coach_setup_changed_request_see_below">ការរៀបចំបានផ្លាស់ប្តូរសំណើនេះ៖ មើលខាងក្រោម</string>

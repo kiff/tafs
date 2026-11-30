@@ -915,6 +915,7 @@
     <string name="coach_result_see_version">Poglej različico %1$s</string>
     <string name="coach_result_set_up">Nastavljeno · %1$s</string>
     <string name="coach_result_version_made">Različica %1$s je ustvarjena.</string>
+    <string name="coach_rules_not_shown">Pravila niso prispela, zato se še ni s čim strinjati.</string>
     <string name="coach_send_when_answer_done">Pošlji, ko bo ta odgovor končan</string>
     <string name="coach_setting_up">Nastavljam %1$s…</string>
     <string name="coach_setup_changed_request_see_below">Setup je spremenil to zahtevo: glejte spodaj</string>

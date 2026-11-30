@@ -816,6 +816,7 @@
     <string name="coach_result_see_version">查看版本 %1$s</string>
     <string name="coach_result_set_up">已設定 · %1$s</string>
     <string name="coach_result_version_made">版本 %1$s 已建立。</string>
+    <string name="coach_rules_not_shown">未收到規則，因此目前還沒有可同意的內容。</string>
     <string name="coach_send_when_answer_done">待此回覆完成後傳送</string>
     <string name="coach_setting_up">正在設定 %1$s…</string>
     <string name="coach_setup_changed_request_see_below">設定已變更此請求：請見下方</string>

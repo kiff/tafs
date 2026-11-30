@@ -849,6 +849,7 @@
     <string name="coach_result_see_version">সংস্করণ %1$s দেখুন</string>
     <string name="coach_result_set_up">সেট আপ · %1$s</string>
     <string name="coach_result_version_made">সংস্করণ %1$s তৈরি হয়েছে।</string>
+    <string name="coach_rules_not_shown">নিয়মগুলো আসেনি, তাই এখনো সম্মতি দেওয়ার মতো কিছু নেই।</string>
     <string name="coach_send_when_answer_done">এই উত্তর শেষ হলে পাঠান</string>
     <string name="coach_setting_up">%1$s সেট আপ করা হচ্ছে…</string>
     <string name="coach_setup_changed_request_see_below">সেটআপ এই অনুরোধ বদলেছে: নিচে দেখুন</string>

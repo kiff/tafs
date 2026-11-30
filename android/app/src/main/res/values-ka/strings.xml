@@ -849,6 +849,7 @@
     <string name="coach_result_see_version">ნახეთ ვერსია %1$s</string>
     <string name="coach_result_set_up">დაყენდა · %1$s</string>
     <string name="coach_result_version_made">ვერსია %1$s შეიქმნა.</string>
+    <string name="coach_rules_not_shown">წესები ვერ მოვიდა, ამიტომ ჯერ დასათანხმებელი არაფერია.</string>
     <string name="coach_send_when_answer_done">გააგზავნეთ, როცა ეს პასუხი დასრულდება</string>
     <string name="coach_setting_up">ყენდება %1$s…</string>
     <string name="coach_setup_changed_request_see_below">Setup-მა ეს მოთხოვნა შეცვალა: იხილეთ ქვემოთ</string>

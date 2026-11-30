@@ -208738,6 +208738,269 @@
         }
       }
     },
+    "coach.rules_not_shown": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تصل القواعد، لذا لا يوجد بعد ما توافق عليه."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qaydalar gəlmədi, ona görə də hələ razılaşmalı heç nə yoxdur."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Правилата не пристигнаха, така че все още няма с какво да се съгласите."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "নিয়মগুলো আসেনি, তাই এখনো সম্মতি দেওয়ার মতো কিছু নেই।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les regles no han arribat, així que encara no hi ha res a acceptar."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pravidla nedorazila, takže zatím není s čím souhlasit."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Regeln sind nicht angekommen, also gibt es noch nichts zuzustimmen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The rules didn't come through, so there's nothing to agree to yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las reglas no llegaron, así que todavía no hay nada que aceptar."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reeglid ei jõudnud kohale, seega pole veel millega nõustuda."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les règles ne sont pas arrivées, il n'y a donc encore rien à accepter."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הכללים לא הגיעו, ולכן עדיין אין למה להסכים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नियम नहीं पहुँचे, इसलिए अभी सहमति देने के लिए कुछ नहीं है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pravila nisu stigla, pa još nema s čime se složiti."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A szabályok nem érkeztek meg, így még nincs mihez hozzájárulni."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Կանոնները չհասան, ուստի դեռ համաձայնելու բան չկա։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aturannya tidak sampai, jadi belum ada yang perlu disetujui."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le regole non sono arrivate, quindi non c'è ancora nulla da accettare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ルールを受け取れなかったため、まだ同意するものはありません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "წესები ვერ მოვიდა, ამიტომ ჯერ დასათანხმებელი არაფერია."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ច្បាប់មិនបានមកដល់ទេ ដូច្នេះមិនទាន់មានអ្វីត្រូវយល់ព្រមនៅឡើយ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "규칙이 전달되지 않아 아직 동의할 내용이 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ກົດບໍ່ໄດ້ມາຮອດ ຈຶ່ງຍັງບໍ່ມີຫຍັງໃຫ້ຍອມຮັບ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taisyklės negautos, todėl kol kas nėra su kuo sutikti."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noteikumi nav saņemti, tāpēc vēl nav, kam piekrist."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Правилата не пристигнаа, па сè уште нема со што да се согласиш."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дүрмүүд ирээгүй тул зөвшөөрөх зүйл одоогоор алга."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नियमहरू आइपुगेनन्, त्यसैले अहिले सहमति दिनुपर्ने केही छैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De regels zijn niet doorgekomen, dus er is nog niets om mee in te stemmen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zasady nie dotarły, więc nie ma jeszcze na co się zgodzić."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As regras não chegaram, por isso ainda não há nada para aceitar."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As regras não chegaram, então ainda não há nada para aceitar."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regulile nu au ajuns, așa că încă nu este nimic de acceptat."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pravidlá neprišli, takže zatiaľ nie je s čím súhlasiť."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pravila niso prispela, zato se še ni s čim strinjati."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rregullat nuk mbërritën, prandaj ende nuk ka asgjë për të pranuar."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pravila nisu stigla, pa još nema sa čim da se složite."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่ได้รับกฎ จึงยังไม่มีสิ่งใดให้ยอมรับ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düzgünler gelmedi, şonuň üçin entek ylalaşmaly zat ýok."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurallar ulaşmadı, bu yüzden henüz onaylanacak bir şey yok."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قواعد نہیں پہنچے، اس لیے ابھی متفق ہونے کے لیے کچھ نہیں ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các quy tắc chưa đến, nên chưa có gì để đồng ý."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未收到規則，因此目前還沒有可同意的內容。"
+          }
+        }
+      }
+    },
     "coach.send_when_answer_done": {
       "extractionState": "manual",
       "localizations": {

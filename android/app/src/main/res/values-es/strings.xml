@@ -849,6 +849,7 @@
     <string name="coach_result_see_version">Ver la versión %1$s</string>
     <string name="coach_result_set_up">Configurado · %1$s</string>
     <string name="coach_result_version_made">La versión %1$s está creada.</string>
+    <string name="coach_rules_not_shown">Las reglas no llegaron, así que todavía no hay nada que aceptar.</string>
     <string name="coach_send_when_answer_done">Envía cuando termine esta respuesta</string>
     <string name="coach_setting_up">Configurando %1$s…</string>
     <string name="coach_setup_changed_request_see_below">Configuración cambió esta solicitud: mira abajo</string>

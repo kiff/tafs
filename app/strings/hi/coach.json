@@ -153,6 +153,7 @@
   "coach.result.see_version": "संस्करण {version} देखें",
   "coach.result.set_up": "सेट हुआ · {taf}",
   "coach.result.version_made": "संस्करण {version} बन गया।",
+  "coach.rules_not_shown": "नियम नहीं पहुँचे, इसलिए अभी सहमति देने के लिए कुछ नहीं है।",
   "coach.send_when_answer_done": "इस उत्तर के पूरा होने पर भेजें",
   "coach.setting_up": "{name} सेट हो रहा है…",
   "coach.setup_changed_request_see_below": "Setup ने यह अनुरोध बदला: नीचे देखें",

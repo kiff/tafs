@@ -882,6 +882,7 @@
     <string name="coach_result_see_version">Vedeți versiunea %1$s</string>
     <string name="coach_result_set_up">Configurat · %1$s</string>
     <string name="coach_result_version_made">Versiunea %1$s a fost creată.</string>
+    <string name="coach_rules_not_shown">Regulile nu au ajuns, așa că încă nu este nimic de acceptat.</string>
     <string name="coach_send_when_answer_done">Trimiteți când e gata acest răspuns</string>
     <string name="coach_setting_up">Se configurează %1$s…</string>
     <string name="coach_setup_changed_request_see_below">Setup a schimbat această solicitare: vedeți mai jos</string>

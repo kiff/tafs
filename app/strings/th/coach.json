@@ -153,6 +153,7 @@
   "coach.result.see_version": "ดูเวอร์ชัน {version}",
   "coach.result.set_up": "ตั้งค่าแล้ว · {taf}",
   "coach.result.version_made": "สร้างเวอร์ชัน {version} แล้ว",
+  "coach.rules_not_shown": "ไม่ได้รับกฎ จึงยังไม่มีสิ่งใดให้ยอมรับ",
   "coach.send_when_answer_done": "ส่งเมื่อคำตอบนี้เสร็จ",
   "coach.setting_up": "กำลังตั้งค่า {name}…",
   "coach.setup_changed_request_see_below": "การตั้งค่าเปลี่ยนคำขอนี้: ดูด้านล่าง",

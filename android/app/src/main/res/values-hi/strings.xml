@@ -849,6 +849,7 @@
     <string name="coach_result_see_version">संस्करण %1$s देखें</string>
     <string name="coach_result_set_up">सेट हुआ · %1$s</string>
     <string name="coach_result_version_made">संस्करण %1$s बन गया।</string>
+    <string name="coach_rules_not_shown">नियम नहीं पहुँचे, इसलिए अभी सहमति देने के लिए कुछ नहीं है।</string>
     <string name="coach_send_when_answer_done">इस उत्तर के पूरा होने पर भेजें</string>
     <string name="coach_setting_up">%1$s सेट हो रहा है…</string>
     <string name="coach_setup_changed_request_see_below">Setup ने यह अनुरोध बदला: नीचे देखें</string>

@@ -153,6 +153,7 @@
   "coach.result.see_version": "{version} versiyasına baxın",
   "coach.result.set_up": "Quraşdırıldı · {taf}",
   "coach.result.version_made": "{version} versiyası hazırlandı.",
+  "coach.rules_not_shown": "Qaydalar gəlmədi, ona görə də hələ razılaşmalı heç nə yoxdur.",
   "coach.send_when_answer_done": "Bu cavab bitəndə göndərin",
   "coach.setting_up": "{name} qurulur…",
   "coach.setup_changed_request_see_below": "Quraşdırma bu sorğunu dəyişdi: aşağıya baxın",

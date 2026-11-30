@@ -153,6 +153,7 @@
   "coach.result.see_version": "មើលកំណែ {version}",
   "coach.result.set_up": "បានរៀបចំ · {taf}",
   "coach.result.version_made": "កំណែ {version} ត្រូវបានបង្កើត។",
+  "coach.rules_not_shown": "ច្បាប់មិនបានមកដល់ទេ ដូច្នេះមិនទាន់មានអ្វីត្រូវយល់ព្រមនៅឡើយ។",
   "coach.send_when_answer_done": "ផ្ញើនៅពេលចម្លើយនេះរួចរាល់",
   "coach.setting_up": "កំពុងរៀបចំ {name}…",
   "coach.setup_changed_request_see_below": "ការរៀបចំបានផ្លាស់ប្តូរសំណើនេះ៖ មើលខាងក្រោម",

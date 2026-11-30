@@ -1619,6 +1619,8 @@ enum Words {
             /// Version {version} is made.
             static func versionMade(version: String) -> String { Words.line("coach.result.version_made", version) }
         }
+        /// The rules didn't come through, so there's nothing to agree to yet.
+        static var rulesNotShown: String { Words.line("coach.rules_not_shown") }
         /// Send when this answer is done
         static var sendWhenAnswerDone: String { Words.line("coach.send_when_answer_done") }
         /// Setting up {name}…

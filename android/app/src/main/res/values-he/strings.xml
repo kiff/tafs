@@ -882,6 +882,7 @@
     <string name="coach_result_see_version">צפייה בגרסה %1$s</string>
     <string name="coach_result_set_up">הוגדר · %1$s</string>
     <string name="coach_result_version_made">גרסה %1$s נוצרה.</string>
+    <string name="coach_rules_not_shown">הכללים לא הגיעו, ולכן עדיין אין למה להסכים.</string>
     <string name="coach_send_when_answer_done">שליחה כשהתשובה הזו תסתיים</string>
     <string name="coach_setting_up">מגדיר את %1$s…</string>
     <string name="coach_setup_changed_request_see_below">הגדרה שינתה את הבקשה הזו: ראו למטה</string>

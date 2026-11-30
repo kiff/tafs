@@ -882,6 +882,7 @@
     <string name="coach_result_see_version">Žiūrėti %1$s versiją</string>
     <string name="coach_result_set_up">Nustatyta · %1$s</string>
     <string name="coach_result_version_made">%1$s versija sukurta.</string>
+    <string name="coach_rules_not_shown">Taisyklės negautos, todėl kol kas nėra su kuo sutikti.</string>
     <string name="coach_send_when_answer_done">Siųsti, kai šis atsakymas bus baigtas</string>
     <string name="coach_setting_up">Nustatoma: %1$s…</string>
     <string name="coach_setup_changed_request_see_below">Setup pakeitė šią užklausą: žr. žemiau</string>

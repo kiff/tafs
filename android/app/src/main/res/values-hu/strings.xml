@@ -849,6 +849,7 @@
     <string name="coach_result_see_version">A(z) %1$s. verzió megtekintése</string>
     <string name="coach_result_set_up">Beállítva · %1$s</string>
     <string name="coach_result_version_made">A(z) %1$s. verzió elkészült.</string>
+    <string name="coach_rules_not_shown">A szabályok nem érkeztek meg, így még nincs mihez hozzájárulni.</string>
     <string name="coach_send_when_answer_done">Küldés, amikor ez a válasz kész</string>
     <string name="coach_setting_up">%1$s beállítása…</string>
     <string name="coach_setup_changed_request_see_below">A Setup módosította ezt a kérést: lásd lent</string>

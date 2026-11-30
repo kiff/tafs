@@ -153,6 +153,7 @@
   "coach.result.see_version": "ເບິ່ງເວີຊັນ {version}",
   "coach.result.set_up": "ຕັ້ງແລ້ວ · {taf}",
   "coach.result.version_made": "ສ້າງເວີຊັນ {version} ແລ້ວ.",
+  "coach.rules_not_shown": "ກົດບໍ່ໄດ້ມາຮອດ ຈຶ່ງຍັງບໍ່ມີຫຍັງໃຫ້ຍອມຮັບ.",
   "coach.send_when_answer_done": "ສົ່ງເມື່ອຄຳຕອບນີ້ສຳເລັດ",
   "coach.setting_up": "ກຳລັງຕັ້ງ {name}…",
   "coach.setup_changed_request_see_below": "ການຕັ້ງຄ່າປ່ຽນຄຳຂໍນີ້: ເບິ່ງຂ້າງລຸ່ມ",

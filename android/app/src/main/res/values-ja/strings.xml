@@ -816,6 +816,7 @@
     <string name="coach_result_see_version">バージョン%1$sを見る</string>
     <string name="coach_result_set_up">設定完了・%1$s</string>
     <string name="coach_result_version_made">バージョン%1$sを作成しました。</string>
+    <string name="coach_rules_not_shown">ルールを受け取れなかったため、まだ同意するものはありません。</string>
     <string name="coach_send_when_answer_done">この回答が終わったら送信</string>
     <string name="coach_setting_up">%1$sを設定しています…</string>
     <string name="coach_setup_changed_request_see_below">セットアップがこのリクエストを変更しました：下を参照</string>

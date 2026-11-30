@@ -981,6 +981,7 @@
     <string name="coach_result_see_version">عرض النسخة %1$s</string>
     <string name="coach_result_set_up">تم الإعداد · %1$s</string>
     <string name="coach_result_version_made">تم إنشاء النسخة %1$s.</string>
+    <string name="coach_rules_not_shown">لم تصل القواعد، لذا لا يوجد بعد ما توافق عليه.</string>
     <string name="coach_send_when_answer_done">أرسل عندما ينتهي هذا الرد</string>
     <string name="coach_setting_up">جارٍ إعداد %1$s…</string>
     <string name="coach_setup_changed_request_see_below">غيّر Setup هذا الطلب: انظر أدناه</string>

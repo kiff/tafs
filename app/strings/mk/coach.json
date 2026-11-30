@@ -153,6 +153,7 @@
   "coach.result.see_version": "Види ја верзијата {version}",
   "coach.result.set_up": "Поставен · {taf}",
   "coach.result.version_made": "Верзијата {version} е направена.",
+  "coach.rules_not_shown": "Правилата не пристигнаа, па сè уште нема со што да се согласиш.",
   "coach.send_when_answer_done": "Испрати кога ќе заврши овој одговор",
   "coach.setting_up": "Се поставува {name}…",
   "coach.setup_changed_request_see_below": "Конфигурација го промени ова барање: види подолу",

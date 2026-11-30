@@ -153,6 +153,7 @@
   "coach.result.see_version": "Zobrazit verzi {version}",
   "coach.result.set_up": "Nastaveno · {taf}",
   "coach.result.version_made": "Verze {version} je vytvořená.",
+  "coach.rules_not_shown": "Pravidla nedorazila, takže zatím není s čím souhlasit.",
   "coach.send_when_answer_done": "Odeslat, až bude tato odpověď hotová",
   "coach.setting_up": "Nastavuji {name}…",
   "coach.setup_changed_request_see_below": "Setup tuto žádost změnil: viz níže",

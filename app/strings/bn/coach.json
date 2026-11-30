@@ -153,6 +153,7 @@
   "coach.result.see_version": "সংস্করণ {version} দেখুন",
   "coach.result.set_up": "সেট আপ · {taf}",
   "coach.result.version_made": "সংস্করণ {version} তৈরি হয়েছে।",
+  "coach.rules_not_shown": "নিয়মগুলো আসেনি, তাই এখনো সম্মতি দেওয়ার মতো কিছু নেই।",
   "coach.send_when_answer_done": "এই উত্তর শেষ হলে পাঠান",
   "coach.setting_up": "{name} সেট আপ করা হচ্ছে…",
   "coach.setup_changed_request_see_below": "সেটআপ এই অনুরোধ বদলেছে: নিচে দেখুন",

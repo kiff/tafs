@@ -816,6 +816,7 @@
     <string name="coach_result_see_version">Xem phiên bản %1$s</string>
     <string name="coach_result_set_up">Đã thiết lập · %1$s</string>
     <string name="coach_result_version_made">Phiên bản %1$s đã được tạo.</string>
+    <string name="coach_rules_not_shown">Các quy tắc chưa đến, nên chưa có gì để đồng ý.</string>
     <string name="coach_send_when_answer_done">Gửi khi câu trả lời này xong</string>
     <string name="coach_setting_up">Đang thiết lập %1$s…</string>
     <string name="coach_setup_changed_request_see_below">Cài đặt đã sửa yêu cầu này: xem bên dưới</string>

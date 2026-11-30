@@ -882,6 +882,7 @@
     <string name="coach_result_see_version">Skatīt versiju %1$s</string>
     <string name="coach_result_set_up">Iestatīts · %1$s</string>
     <string name="coach_result_version_made">Versija %1$s ir izveidota.</string>
+    <string name="coach_rules_not_shown">Noteikumi nav saņemti, tāpēc vēl nav, kam piekrist.</string>
     <string name="coach_send_when_answer_done">Sūtīt, kad šī atbilde būs gatava</string>
     <string name="coach_setting_up">Iestata %1$s…</string>
     <string name="coach_setup_changed_request_see_below">Setup mainīja šo pieprasījumu: skaties zemāk</string>

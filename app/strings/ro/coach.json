@@ -153,6 +153,7 @@
   "coach.result.see_version": "Vedeți versiunea {version}",
   "coach.result.set_up": "Configurat · {taf}",
   "coach.result.version_made": "Versiunea {version} a fost creată.",
+  "coach.rules_not_shown": "Regulile nu au ajuns, așa că încă nu este nimic de acceptat.",
   "coach.send_when_answer_done": "Trimiteți când e gata acest răspuns",
   "coach.setting_up": "Se configurează {name}…",
   "coach.setup_changed_request_see_below": "Setup a schimbat această solicitare: vedeți mai jos",
