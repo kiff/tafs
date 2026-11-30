@@ -22,25 +22,29 @@ const sender: DoorSender = {
   line: LINE,
   lines: { fr: FR },
   answer: (id, lang) => (id === "ack" && lang === "fr" ? { subject: "Bien reçu", text: "Nous avons bien reçu votre message." } : undefined),
+  paired: ["operator@desk.example"],
 };
 
 let jti = 0;
-function permit(tool: string, args: Record<string, unknown>, over: { sub?: string; op?: string; jti?: string } = {}): string {
+function permit(tool: string, args: Record<string, unknown>, over: { sub?: string; op?: string; jti?: string; approval?: string | null } = {}): string {
   const enc = (v: unknown) => Buffer.from(JSON.stringify(v)).toString("base64url");
   const iat = Math.floor(NOW.getTime() / 1000);
   const h = enc({ alg: "Ed25519", typ: "kiff-permit+jwt", kid: "k1" });
   const c = enc({
     iss: ISSUER, aud: AUD, sub: over.sub ?? "agt_desk", iat, exp: iat + 60, jti: over.jti ?? `jti_${++jti}`,
-    authorization_details: [{ type: "https://kiff.dev/permits/tool-call", tenant: "t_desk", tool, args_sha256: sha256(args), op: over.op ?? (args.op as string) }],
+    authorization_details: [{ type: "https://kiff.dev/permits/tool-call", tenant: "t_desk", tool, args_sha256: sha256(args), op: over.op ?? (args.op as string),
+      // A written mail's permit comes from the owner's approval of its held call.
+      ...((over.approval === undefined ? (tool === "door_send" ? "hold_1" : null) : over.approval) ? { approval: over.approval ?? "hold_1" } : {}) }],
   });
   return `${h}.${c}.${sign(null, Buffer.from(`${h}.${c}`), privateKey).toString("base64url")}`;
 }
 
-function world() {
+function world(failSends = 0) {
   const sent: OutgoingEmail[] = [];
+  let failing = failSends;
   const cfg = {
     audience: AUD, issuer: ISSUER, keys, store: memoryCoach(() => NOW), now: () => NOW,
-    email: { received: async () => { throw new Error("unused"); }, send: async (e: OutgoingEmail) => { sent.push(e); } },
+    email: { received: async () => { throw new Error("unused"); }, send: async (e: OutgoingEmail) => { if (failing > 0) { failing -= 1; throw new Error("provider down"); } sent.push(e); } },
     senderOf: async (tenant: string, agent: string) => (tenant === "t_desk" && agent === "agt_desk" ? sender : undefined),
   };
   const call = async (tool: string, args: Record<string, unknown>, token = permit(tool, args)) => {
@@ -73,17 +77,30 @@ describe("a door's own send: what it sends to", () => {
 
   it("sends a library answer with the AI line on top, and refuses a language the library hasn't it in", () => {
     expect(mailOf("door_answer", { answer_id: "ack", lang: "fr", to: "operator@desk.example" }, sender).mail)
-      .toEqual({ to: "operator@desk.example", subject: "Bien reçu", text: `${FR}\n\nNous avons bien reçu votre message.` });
+      .toEqual({ to: "operator@desk.example", subject: "Bien reçu", text: `${FR}\n\nNous avons bien reçu votre message.`, outbound: true });
     expect(mailOf("door_answer", { answer_id: "ack", lang: "de", to: "operator@desk.example" }, sender).refused).toMatch(/has no answer "ack" in "de"/);
   });
 
   it("sends a written mail only with the AI line at the top, and no line break in its subject", () => {
     const ok = { to: "operator@desk.example", subject: "Votre demande", text: `${LINE}\n\nBonjour.` };
-    expect(mailOf("door_send", ok, sender).mail).toEqual(ok);
+    expect(mailOf("door_send", ok, sender).mail).toEqual({ ...ok, outbound: true });
     expect(mailOf("door_send", { ...ok, text: `${FR}\n\nBonjour.` }, sender).mail).toBeDefined();
     expect(mailOf("door_send", { ...ok, text: "Bonjour." }, sender).refused).toMatch(/AI line/);
     expect(mailOf("door_send", { ...ok, subject: "Hi\r\nBcc: someone@else.example" }, sender).refused).toMatch(/one line/);
     expect(mailOf("door_send", { ...ok, subject: "" }, sender).refused).toMatch(/1 to 200/);
+  });
+});
+
+describe("a door's own send: who it may reach, whatever the Card says", () => {
+  // A support Card lists no recipients (its customers can't be listed ahead), so tafs cloud binds `to` itself: a paired
+  // address gets an outbound mail; anyone else only a reply to their own message, which the provider sends only to that
+  // message's writer.
+  it("sends an outbound mail to a paired address, and only a reply to anyone else", () => {
+    const base = { answer_id: "ack", lang: "fr" };
+    expect(mailOf("door_answer", { ...base, to: "operator@desk.example" }, sender).mail?.outbound).toBe(true);
+    expect(mailOf("door_answer", { ...base, to: "customer@else.example" }, sender).refused).toMatch(/isn't paired on this door/);
+    const reply = mailOf("door_answer", { ...base, to: "customer@else.example", in_reply_to: "<m1@else.example>" }, sender).mail;
+    expect(reply).toMatchObject({ to: "customer@else.example", inReplyTo: "<m1@else.example>", outbound: false });
   });
 });
 
@@ -112,6 +129,26 @@ describe("a door's own send, through its server", () => {
     expect(w.sent).toHaveLength(1);
   });
 
+  // KIFF mints one permit per operation, so a send that failed is tried again under the same permit, and goes once.
+  it("sends a mail whose send failed once again under the same permit, and only once", async () => {
+    const w = world(1);
+    const token = permit("door_answer", { ...args, op: "op_r" });
+    expect((await w.call("door_answer", { ...args, op: "op_r" }, token)).content[0]!.text).toMatch(/try again/);
+    expect((await w.call("door_answer", { ...args, op: "op_r" }, token)).isError).toBe(false);
+    expect((await w.call("door_answer", { ...args, op: "op_r" }, token)).isError).toBe(false);
+    expect(w.sent).toHaveLength(1);
+  });
+
+  // A written mail's hold rests on KIFF's permit, not only on how the Card was drafted: no owner's approval, no mail.
+  it("sends a written mail only on the owner's approval of its held call", async () => {
+    const w = world();
+    const mail = { to: "operator@desk.example", subject: "Votre demande", text: `${LINE}\n\nBonjour.`, op: "op_w" };
+    expect((await w.call("door_send", mail, permit("door_send", mail, { approval: null }))).content[0]!.text).toMatch(/owner approved it/);
+    expect(w.sent).toHaveLength(0);
+    expect((await w.call("door_send", { ...mail, op: "op_w2" })).isError).toBe(false);
+    expect(w.sent).toHaveLength(1);
+  });
+
   it("sends only for a taf with an email door, and a fixed answer takes no words of the taf's", async () => {
     const w = world();
     expect((await w.call("door_answer", args, permit("door_answer", args, { sub: "agt_other" }))).content[0]!.text).toMatch(/open email door/);
@@ -137,7 +174,7 @@ describe("a door's own send, through tafs cloud (POST /v1/doors/mcp)", () => {
     const sent: OutgoingEmail[] = [];
     const tafs = memoryTafs();
     tafs.held.set(`${T}#${DESK}`, { id: DESK, name: "Permission desk", job: "custom", kiffAgent: "agt_desk", nameClaim: "c1", created: "2026-11-30T09:00:00Z", writesFor: "Kiff Agents OÜ" } as Taf);
-    const held = new Map<string, unknown>([[doorKeys.doors(T, DESK), { doors: [{ id: "email", kind: "email", app: "email", open: door.open, address: "permission-desk@tafs.example", route: "r1", keys: [], created: "2026-11-30T09:00:00Z" }] }]]);
+    const held = new Map<string, unknown>([[doorKeys.doors(T, DESK), { doors: [{ id: "email", kind: "email", app: "email", open: door.open, address: "permission-desk@tafs.example", route: "r1", keys: [{ id: "operator@desk.example", added: "2026-11-30T09:00:00Z" }], created: "2026-11-30T09:00:00Z" }] }]]);
     const store = {
       get: async (k: string) => held.get(k), put: async (k: string, v: unknown) => { held.set(k, v); }, create: async () => true, remove: async (k: string) => { held.delete(k); },
       bump: async () => true, swap: async () => true,
@@ -154,7 +191,7 @@ describe("a door's own send, through tafs cloud (POST /v1/doors/mcp)", () => {
       const iat = Math.floor(NOW.getTime() / 1000);
       const h = enc({ alg: "Ed25519", typ: "kiff-permit+jwt", kid: "k1" });
       const c = enc({ iss: ISSUER, aud: `https://${HOST}/v1/doors/mcp`, sub: "agt_desk", iat, exp: iat + 60, jti: `jti_h${++jti}`,
-        authorization_details: [{ type: "https://kiff.dev/permits/tool-call", tenant: T, tool, args_sha256: sha256(args), op: args.op }] });
+        authorization_details: [{ type: "https://kiff.dev/permits/tool-call", tenant: T, tool, args_sha256: sha256(args), op: args.op, ...(tool === "door_send" ? { approval: "hold_1" } : {}) }] });
       return `${h}.${c}.${sign(null, Buffer.from(`${h}.${c}`), privateKey).toString("base64url")}`;
     };
     const call = async (tool: string, args: Record<string, unknown>) => {

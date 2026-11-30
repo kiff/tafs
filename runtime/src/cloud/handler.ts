@@ -11231,7 +11231,8 @@ async function doorMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
       if (!taf) return undefined;
       const door = (await doorsOf(doors.store, tenant, taf.id)).find((d) => d.kind === "email" && d.open);
       if (!door) return undefined;
-      return { address: door.address, line: disclosureLine({ writesFor: taf.writesFor }), lines: disclosureLines({ writesFor: taf.writesFor }), answer: libraryAnswer };
+      return { address: door.address, line: disclosureLine({ writesFor: taf.writesFor }), lines: disclosureLines({ writesFor: taf.writesFor }), answer: libraryAnswer,
+        paired: door.keys.map((k) => k.id.toLowerCase()) };
     },
     now: deps.now ?? (() => new Date()), log: (msg, err) => console.error(`${msg}:`, err),
   });

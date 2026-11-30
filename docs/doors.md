@@ -294,22 +294,27 @@ KIFF in verify mode with `to` as their resource argument, as Coach's tools are, 
   (in that language, `disclosureLines`) are tafs cloud's. The library is empty until its first approved set, so until
   then every fixed answer is refused and goes to the owner.
 - **`door_send {to, subject, text, in_reply_to?}`** sends what the taf wrote, which starts with its AI line (kiff/agents
-  writes it in). Its Card holds every call for the owner.
+  writes it in). Its Card holds every call for the owner, and tafs cloud sends it only on a permit KIFF minted from the
+  owner's approval of that held call (its `approval`): a written mail never goes on a Card's room alone.
 
 What KIFF checks, before the call reaches tafs cloud: `to` against the Card's list (`resources` on `to`), and its count.
 Both tools are `irreversible` in KIFF's classes, so their Card opens `irreversible`. What tafs cloud checks, on every
 call:
 
-- **KIFF's permit for exactly these arguments, once** (`verifyPermit`): its audience, tool and arguments' hash, and its
-  id used once. A call without it, for other arguments or replayed, sends nothing.
+- **KIFF's permit for exactly these arguments** (`verifyPermit`): its audience, tool and arguments' hash. A call without
+  it, or for other arguments, sends nothing. Its id is used up once the call has ended: KIFF mints one permit per
+  operation, so a send that failed is tried again under the same permit, and the operation still sends once.
 - **The sender:** the permit's agent is a taf of the account with an open email door, and the mail goes from that door's
   address only. A taf without one sends nothing.
 - **`to` is one bare, lowercase ASCII address,** never rewritten, so the address KIFF matched is the one sent to. A name,
   angle brackets, a space, a comma, a capital, a list or a letter from another script is refused.
+- **Who it may reach, bound here whatever the Card says** (a support desk's Card lists no recipients): an address paired
+  on the door gets an outbound mail; anyone else only a reply to the message of theirs that `in_reply_to` names, which
+  the provider sends only to that message's writer, from the address it was written to.
 - **No header takes a line break:** `subject` is one line with no control character; `in_reply_to` is one Message-ID in
   angle brackets.
 - **Once per KIFF operation:** the provider's idempotency key is the permit's operation, and its answer is kept, so a
-  retry sends nothing more. The provider sends it as `outbound`, under its own caps (chutchut).
+  retry sends nothing more. To a paired address, the provider sends it as `outbound`, under its own caps (chutchut).
 
 ## Slack
 

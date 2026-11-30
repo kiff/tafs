@@ -11,9 +11,13 @@ import type { EmailProvider } from "./email.js";
  * - `door_send {to, subject, text, in_reply_to?}` sends what the taf wrote. Its Card holds every call for the owner.
  *
  * KIFF checks `to` against the Card's list before the call reaches here. Here, every call carries KIFF's permit for
- * exactly its arguments, once; the permit's agent must be a taf with an email door, and the mail goes from that door's
+ * exactly its arguments; the permit's agent must be a taf with an email door, and the mail goes from that door's
  * address only. `to` must be one bare lowercase address, never rewritten, so the address KIFF matched is the one sent
- * to. No header field takes a line break. The provider sends once per KIFF operation.
+ * to, and it's bound here too, whatever the Card says: a paired address of the door gets an outbound mail; anyone else
+ * only a reply to the message of theirs that `in_reply_to` names, which the provider sends only to that message's
+ * writer. `door_send` runs only on the owner's approval of its held call (the permit's `approval`). No header field
+ * takes a line break. The provider sends once per KIFF operation, and a send that failed can be tried again under the
+ * same permit.
  */
 
 /** The argument KIFF's gateway fills with the call's operation id, bound into its permit. */
@@ -47,6 +51,8 @@ export interface DoorSender {
   lines: Record<string, string>;
   /** The library's answer by id, in that language; undefined when the library doesn't have it in that language. */
   answer: (id: string, lang: string) => LibraryAnswer | undefined;
+  /** The addresses paired on the door, lowercase: these may get a mail that answers none of theirs. */
+  paired: readonly string[];
 }
 
 export interface DoorMCPConfig {
@@ -125,20 +131,24 @@ export function inReplyToRefusal(v: unknown): string | undefined {
 }
 
 /** The mail a call asks for, from the sender's own door, or why it's refused. */
-export function mailOf(tool: string, args: Record<string, unknown>, sender: DoorSender): { mail?: { to: string; subject: string; text: string; inReplyTo?: string }; refused?: string } {
+export function mailOf(tool: string, args: Record<string, unknown>, sender: DoorSender): { mail?: { to: string; subject: string; text: string; outbound: boolean; inReplyTo?: string }; refused?: string } {
   const refuse = (why: string) => ({ refused: why });
   const to = toRefusal(args.to);
   if (to) return refuse(to);
   const irt = inReplyToRefusal(args.in_reply_to);
   if (irt) return refuse(irt);
   const inReplyTo = args.in_reply_to as string | undefined;
+  // Bound here whatever the Card says (a support Card lists no recipients): someone not paired on the door only gets a
+  // reply to their own message, which the provider sends only to its writer.
+  const paired = sender.paired.includes(args.to as string);
+  if (!paired && !inReplyTo) return refuse("to isn't paired on this door, so it's only a reply to their own message: name it in in_reply_to");
   if (tool === "door_answer") {
     const id = args.answer_id;
     const lang = args.lang;
     if (typeof id !== "string" || typeof lang !== "string") return refuse("answer_id and lang are strings");
     const a = sender.answer(id, lang);
     if (!a) return refuse(`the door's library has no answer "${id}" in "${lang}": the owner answers this one`);
-    return { mail: { to: args.to as string, subject: a.subject, text: `${sender.lines[lang] ?? sender.line}\n\n${a.text}`, ...(inReplyTo ? { inReplyTo } : {}) } };
+    return { mail: { to: args.to as string, subject: a.subject, text: `${sender.lines[lang] ?? sender.line}\n\n${a.text}`, outbound: paired, ...(inReplyTo ? { inReplyTo } : {}) } };
   }
   const subject = args.subject;
   const text = args.text;
@@ -147,7 +157,7 @@ export function mailOf(tool: string, args: Record<string, unknown>, sender: Door
   if (s) return refuse(s);
   if (text.length === 0 || text.length > MAX_TEXT) return refuse(`text is 1 to ${MAX_TEXT} characters`);
   if (![sender.line, ...Object.values(sender.lines)].some((l) => text.startsWith(l))) return refuse("text starts with the taf's AI line, as it's written in at the top");
-  return { mail: { to: args.to as string, subject, text, ...(inReplyTo ? { inReplyTo } : {}) } };
+  return { mail: { to: args.to as string, subject, text, outbound: paired, ...(inReplyTo ? { inReplyTo } : {}) } };
 }
 
 interface RPC {
@@ -224,30 +234,40 @@ async function callOnce(name: unknown, rawArgs: unknown, token: string | undefin
     throw err;
   }
   if (a[DOOR_OP] !== p.op) return refused(`the permit's operation is not this call's ${DOOR_OP}`);
+  // A written mail goes only on the owner's approval of its held call: KIFF names it on the permit.
+  if (tool.name === "door_send" && !p.approval) return refused("a written mail goes only once its owner approved it, and this call wasn't held for them");
   const sender = await cfg.senderOf(p.tenant, p.subject);
   if (!sender) return refused("only a taf with an open email door sends from it");
   const opKey = `${p.tenant}#door-send#op#${p.op}`;
+  const jtiKey = `${p.tenant}#door-send#jti#${p.id}`;
   const kept = await cfg.store.get(opKey);
   if (kept !== undefined) return kept;
-  if (!(await cfg.store.once(`${p.tenant}#door-send#jti#${p.id}`, new Date(now.getTime() + JTI_KEPT_MS)))) return refused("this permit was used already");
-  const { mail, refused: why } = mailOf(tool.name, a, sender);
-  if (!mail) {
-    const answer = refused(why ?? "it can't be sent");
-    await cfg.store.put(opKey, answer, new Date(now.getTime() + OP_KEPT_MS));
-    return answer;
+  if ((await cfg.store.get(jtiKey)) !== undefined) return refused("this permit was used already");
+  // One send of the operation at a time. KIFF mints one permit per operation, so the permit is used up only once the
+  // call has ended: a send that failed is tried again under the same permit.
+  const claim = `${opKey}#claim`;
+  if (!(await cfg.store.once(claim, new Date(now.getTime() + OP_KEPT_MS)))) {
+    const answer = await cfg.store.get(opKey);
+    return answer ?? text("This send is already under way: ask again in a moment for how it went.", true);
   }
+  const end = async (answer: unknown) => {
+    await cfg.store.put(opKey, answer, new Date(now.getTime() + OP_KEPT_MS));
+    await cfg.store.put(jtiKey, true, new Date(now.getTime() + JTI_KEPT_MS));
+    return answer;
+  };
+  const { mail, refused: why } = mailOf(tool.name, a, sender);
+  if (!mail) return end(refused(why ?? "it can't be sent"));
   try {
     await cfg.email.send({
       from: sender.address, to: mail.to, subject: mail.subject, text: mail.text,
       ...(mail.inReplyTo ? { inReplyTo: mail.inReplyTo, references: mail.inReplyTo } : {}),
-      idempotencyKey: `door-send:${p.tenant}:${p.op}`, outbound: true,
+      idempotencyKey: `door-send:${p.tenant}:${p.op}`, ...(mail.outbound ? { outbound: true } : {}),
     });
   } catch (err) {
     cfg.log?.(`door ${tool.name} failed`, err);
-    // Not kept: a retry of the same operation tries again, and the provider sends it once.
+    // Nothing kept and the permit not used up: the same call tries again, and the provider sends it once.
+    await cfg.store.remove(claim).catch((e) => cfg.log?.("door send claim not freed", e));
     return text("tafs couldn't send that just now: try again in a moment. It's sent once, however often you ask.", true);
   }
-  const answer = text(`Sent to ${mail.to} from ${sender.address}.`);
-  await cfg.store.put(opKey, answer, new Date(now.getTime() + OP_KEPT_MS));
-  return answer;
+  return end(text(`Sent to ${mail.to} from ${sender.address}.`));
 }
