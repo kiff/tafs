@@ -108,6 +108,9 @@ class CoachStartTogetherTest {
     assertTrue("both worded", CoachStart.read(json(twoTitled.replace("""{"title":"Results"}""", """{"title":"Results","lines":["Read a taf's results"]}""")))!!.startable)
     // An opening that isn't a list isn't a Card KIFF drafted.
     assertFalse("opens not a list", CoachStart.read(json(start().replace("""[{"action":"tafs_state"}]""", """[{"action":"tafs_state","opens":"irreversible"}]""")))!!.startable)
+    // Nor grants that aren't a list of objects: never read as no grants, so never a Card that needs no words.
+    assertFalse("grants not a list", CoachStart.read(json(start().replace("""[{"action":"tafs_state"}]""", """{"action":"tafs_state"}""")))!!.startable)
+    assertFalse("a grant not an object", CoachStart.read(json(start().replace("""[{"action":"tafs_state"}]""", """["tafs_state"]""")))!!.startable)
     assertNull("one the app can't read is none", CoachStart.read(KiffClient.json.parseToJsonElement("[1]")))
   }
 

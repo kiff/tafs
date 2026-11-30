@@ -597,7 +597,7 @@ data class CoachCardDraft(
    *   so its Cards would no longer line up with the body's;
    * - a body Card has a grant that opens a category or is scoped to named values (`opens`, `resources`), and the Card drawn at
    *   its place has no lines (only KIFF's lines word an opening or a scope);
-   * - an opening isn't a list, or the body's Cards aren't a list of objects: not a Card KIFF drafted.
+   * - an opening isn't a list, or the body's Cards or a Card's grants aren't a list of objects: not a Card KIFF drafted.
    * The iPhone holds the same rule (`KIFFClient.cardsUnworded`).
    */
   val unworded: Boolean
@@ -607,7 +607,10 @@ data class CoachCardDraft(
       val drawn = words.map { it.second }
       if (drawn.count { lines -> lines.any { it.isNotBlank() } } < bodyCards.size) return true
       for ((i, card) in bodyCards.withIndex()) {
-        val grants = (card["grants"] as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { it as? kotlinx.serialization.json.JsonObject }
+        // Grants that aren't a list of objects aren't a Card KIFF drafted either: never read as no grants.
+        val listed = card["grants"]
+        if (listed != null && listed !is kotlinx.serialization.json.JsonNull && listed !is kotlinx.serialization.json.JsonArray) return true
+        val grants = (listed as? kotlinx.serialization.json.JsonArray).orEmpty().map { it as? kotlinx.serialization.json.JsonObject ?: return true }
         if (grants.any { g -> g["opens"].let { it != null && it !is kotlinx.serialization.json.JsonNull && it !is kotlinx.serialization.json.JsonArray } }) return true
         val needsWords = grants.any { g ->
           (g["opens"] as? kotlinx.serialization.json.JsonArray)?.isNotEmpty() == true || g["resources"].let { it != null && it !is kotlinx.serialization.json.JsonNull }
