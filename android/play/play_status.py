@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Reads where tafs stands on Google Play, for the owner's release board (docs/android-app.md, "Releases to Play"): each track
-(production, internal, the watch's), and on it each release's name, status and version codes. Nothing else is printed: no
+(production, internal, the watch's), and on it each release's name, status (with a staged rollout's share of users) and
+version codes. Nothing else is printed: no
 ids, no tokens, no countries' names.
 
 Read only, always. Play's API reads tracks only inside an edit, so this opens one, reads the tracks and deletes the edit
@@ -41,8 +42,16 @@ def call(method: str, url: str, token: str, body=None) -> dict:
         sys.exit(f"Play answered {e.code} while {step}")
 
 
+def share(r: dict) -> str:
+    """A staged rollout's share of users, as Play gives it (userFraction), while it's in progress or halted: "" otherwise."""
+    f = r.get("userFraction")
+    if r.get("status") not in ("inProgress", "halted") or isinstance(f, bool) or not isinstance(f, (int, float)) or not 0 < f <= 1:
+        return ""
+    return f" · {round(f * 100, 2):g}% of users"
+
+
 def lines(tracks: list) -> list:
-    """One line per release: track, release name, status, version codes. Only those."""
+    """One line per release: track, release name, status (with a staged rollout's share of users), version codes. Only those."""
     out = []
     for t in sorted(tracks, key=lambda t: t.get("track", "")):
         releases = t.get("releases") or []
@@ -50,7 +59,7 @@ def lines(tracks: list) -> list:
             out.append(f"{t.get('track', '?')}: no release")
         for r in releases:
             codes = ", ".join(str(c) for c in r.get("versionCodes") or []) or "-"
-            out.append(f"{t.get('track', '?')}: {r.get('name') or '(no name)'} · {r.get('status', '?')} · {codes}")
+            out.append(f"{t.get('track', '?')}: {r.get('name') or '(no name)'} · {r.get('status', '?')}{share(r)} · {codes}")
     return out
 
 
