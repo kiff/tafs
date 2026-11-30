@@ -167,7 +167,23 @@ data class DoorsRead(
   @Serializable(with = EachHeldReply::class) val replies: List<HeldReply> = emptyList(),
   /** Writers the taf couldn't answer, held for the owner with nothing drafted (docs/doors.md). */
   @Serializable(with = EachUnanswered::class) val unanswered: List<Unanswered> = emptyList(),
+  /** The door tools and their Cards still to give, while the taf has an open email door (docs/doors.md, "Connecting them"). */
+  @SerialName("send_connect") @Serializable(with = LenientSendConnect::class) val sendConnect: DoorSendConnect? = null,
 )
+
+/**
+ * A taf's door tools and their Cards for the owner to give (`send_connect`, docs/doors.md): while a tool isn't connected, the
+ * batch for KIFF's gateway with a line for each tool; once both are, the Cards' draft with KIFF's words for each. All in tafs
+ * cloud's and KIFF's words. The phone signs either only after [DoorSendCheck] holds it to the step's words.
+ */
+@Serializable
+data class DoorSendConnect(val words: SendWords = SendWords(), val connect: CoachConnect? = null, val card: CoachCardDraft? = null) {
+  @Serializable
+  data class SendWords(val title: String = "", val intro: String = "", val other: String = "")
+}
+
+/** Drawn only with its title, and either the batch or the Cards, never both: anything else reads as none. */
+object LenientSendConnect : LenientOne<DoorSendConnect>(DoorSendConnect.serializer(), { it.words.title.isNotBlank() && (it.connect != null) != (it.card != null) })
 
 /**
  * A reply a door's taf wrote to someone outside, held until the owner sends it: who it goes to, its subject, the exact [text]
