@@ -98,7 +98,7 @@ test("a show-more whose script opens a WebSocket answers sent_data, and the shop
   assert.equal(h.sites.hits.filter((x) => x.startsWith("shop.test /live")).length, before, "no handshake reached the shop");
 });
 
-for (const [name, button, path] of [["a dedicated worker", "Show live stock", "/live-worker"], ["a shared worker", "Show live offers", "/live-shared"]]) {
+for (const [name, button, path] of [["a dedicated worker", "Show live stock", "/live-worker"]]) {
   test(`a show-more whose script starts ${name} that opens a WebSocket answers sent_data, with no handshake at the shop (0.2.28)`, { skip }, async () => {
     const { run, page } = await opened("ws-" + path.slice(6));
     const before = h.sites.hits.filter((x) => x.startsWith("shop.test " + path)).length;
@@ -108,6 +108,15 @@ for (const [name, button, path] of [["a dedicated worker", "Show live stock", "/
     assert.equal(h.sites.hits.filter((x) => x.startsWith("shop.test " + path)).length, before, "no handshake reached the shop");
   });
 }
+
+// A limit, held so it's seen if it changes (docs/chrome.md, "what the fence can't stop"): Chrome shows a shared worker's
+// socket to no extension, so the fence neither blocks it nor sees it, and the act answers ok.
+test("a shared worker's WebSocket is outside the extension's fence: its handshake reaches the shop and the act answers ok (the limit)", { skip }, async () => {
+  const { run, page } = await opened("ws-shared-limit");
+  const r = await send({ op: "view", run, read_id: page.read_id, view: { ref: node(page, "button", "Show live offers").ref, kind: "page" } });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  await until(() => h.sites.hits.some((x) => x.startsWith("shop.test /live-shared")), "the shared worker's handshake");
+});
 
 test("after an open, a view act needs a read of the page first (0.2.28)", { skip }, async () => {
   const { run, page } = await opened("stale-open");

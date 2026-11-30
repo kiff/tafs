@@ -16,7 +16,7 @@ it changes all three.
 
 | File | What it does |
 |---|---|
-| `chrome/manifest.json` | MV3. Permissions at install: `storage`, `alarms`, `scripting`, `sidePanel`, `tabs`, `tabGroups`, `webNavigation`, `declarativeNetRequest` (to fence a run's tabs; it widens no access), `webRequest` (0.2.27, observing only: it tells the extension that its own fence stopped a page's send during a view act, so the act answers `sent_data`; it blocks and changes nothing, reads no body or header, and Chrome shows no warning for it), `notifications` (Chrome asks it of an extension that receives Web Push; the extension shows none, see "Waking the extension"). **Every https site at install** (`host_permissions: ["https://*/*"]`): one Chrome prompt when the extension is installed, never one per site (the owner's choice, 23 Nov; `chrome/store/test_manifest.py` pins it). No `debugger`, `downloads`, `cookies`, `history`, `webRequestBlocking` or `nativeMessaging`. |
+| `chrome/manifest.json` | MV3. Permissions at install: `storage`, `alarms`, `scripting`, `sidePanel`, `tabs`, `tabGroups`, `webNavigation`, `declarativeNetRequest` (to fence a run's tabs; it widens no access), `webRequest` (0.2.27, observing only: it tells the extension that its own fence stopped a page's send during a view act, so the act answers `sent_data`; it blocks and changes nothing, reads no body or header, and Chrome shows no warning for it), `notifications` (Chrome asks it of an extension that receives Web Push; the extension shows none, see "Waking the extension"). **Every https site at install** (`host_permissions: ["https://*/*", "wss://*/*"]`; `wss` is the same sites' socket scheme, from 0.2.28, so the view fence can see a socket it blocked): one Chrome prompt when the extension is installed, never one per site (the owner's choice, 23 Nov; `chrome/store/test_manifest.py` pins it). No `debugger`, `downloads`, `cookies`, `history`, `webRequestBlocking` or `nativeMessaging`. |
 | `chrome/src/sw.js` | The service worker: keeps the pairing, connects to planque when paired, runs what planque sends, answers the side panel. |
 | `chrome/src/relay.js` | The one connection to planque, always opened by the extension. Nothing connects in. |
 | `chrome/src/protocol.js` | Checks each step as planque's and signs each answer. |
@@ -891,9 +891,8 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
   run the page's own handlers, so words alone can't guard them. While one runs, the tab is fenced: the extension adds
   declarativeNetRequest session rules (it has no `debugger` permission) that block, on that tab, every request whose
   method isn't GET or HEAD and any new WebSocket; **and, for the site's own service worker (whose requests carry no tab,
-  `tabId: -1`), every request it starts from the grant's sites whose method isn't GET or HEAD, and any WebSocket a
-  shared or service worker of those sites opens** (0.2.28; a handshake is a GET), so a handler can't hand the send to its
-  worker. The run's fence already stops every page and frame off the grant's sites. The hosted browser
+  `tabId: -1`), every request it starts from the grant's sites whose method isn't GET or HEAD**, so a handler can't hand
+  the send to its worker. The run's fence already stops every page and frame off the grant's sites. The hosted browser
   intercepts the same in its own session.
   - **How the extension knows:** `webRequest`, observing only (no warning at install; `declarativeNetRequestFeedback`
     warns "Read your browsing history", and Chrome's documentation says it's meant for unpacked extensions). A listener on `onErrorOccurred` is added when the act starts and removed when its read
@@ -908,8 +907,10 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
     answers `refused_word`.
   - **What the fence can't stop**, so nothing relies on it: a `GET` with a side effect (a `GET` beacon; a link into a
     cart or checkout path is refused before it goes, `refused_word`), data on a WebSocket the page opened before the act,
-    and a send the page's handler schedules for later (a timer that posts after the act's read is taken and the fence
-    lifted). The word lists and the form's kind stay the guard
+    a send the page's handler schedules for later (a timer that posts after the act's read is taken and the fence
+    lifted), and **in the extension, a shared worker's sockets and requests**: Chrome shows them to no extension, so
+    neither its rules nor its listener reach them (measured on Chrome 150; the e2e holds the limit, so a Chrome that
+    closes it shows up). The hosted browser has no such limit: it takes `SharedWorker` away before any page script runs. The word lists and the form's kind stay the guard
     there.
   - The fence is lifted when the act's read is taken. A plain `menuitem` counts
   only inside a sort or filter menu (the menu's or its button's name is a sort or filter word, in the page's language);

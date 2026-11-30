@@ -50,10 +50,10 @@ function doneKey(run) {
 }
 
 /** How many fence rules a tab takes (`Runner.fence`), and their ids from a tab's first. */
-export const FENCE_RULES = 11 + SENSITIVE_LABELS_URLS.length;
-/** The ids, from a tab's first, of the rules a view act adds while it runs (`Runner.view`): the tab's sends, its site's workers'
- * sends (no tab), new WebSockets in the tab, and new WebSockets its site's workers open (no tab). */
-const VIEW_RULES = [7, 8, 9, 10];
+export const FENCE_RULES = 10 + SENSITIVE_LABELS_URLS.length;
+/** The ids, from a tab's first, of the rules a view act adds while it runs (`Runner.view`): the tab's sends, its site's service
+ * worker's sends, and new WebSockets. A shared worker's sockets Chrome shows to no extension (docs/chrome.md). */
+const VIEW_RULES = [7, 8, 9];
 /** Payment hosts: a blocked send to one fails a view act like a send to the shop (vectors/browser-read.json `payment_hosts`). */
 export const PAYMENT_HOSTS = ["stripe.com", "stripe.network", "paypal.com", "adyen.com", "braintreegateway.com", "checkout.com", "klarna.com", "pay.google.com", "mollie.com", "squareup.com", "apple-pay-gateway.apple.com", "pay.amazon.com", "payments.amazon.com", "pay-api.amazon.com"];
 /** Words in an address's path that mean a cart or checkout (vectors/browser-read.json `cart_paths`). */
@@ -334,7 +334,7 @@ export class Runner {
    *   5. block Chrome's own pages and the Web Store, which no grant opens, plain http, and any address with user info
    *      (`x@` before the host), which `refuseURL` refuses outright.
    * Their ids, from the tab's first (`fenceRange`): 0 block all, 1 the grant, 2 the sensitive sites, 3 the allowance, 4 Chrome's
-   * own pages, 5 http, 6 user info, 7 to 10 kept for a view act's send blocks (`view`), then one for each of the label patterns.
+   * own pages, 5 http, 6 user info, 7 to 9 kept for a view act's send blocks (`view`), then one for each of the label patterns.
    * A domain matches a site and its subdomains, as `within` does, so a grant of example.com never lets bank.example.com through,
    * nor google.com accounts.google.com. A pattern Chrome can't hold fails the fence, so the tab is never left unfenced
    * (`fenceFailed`). onBeforeNavigate stays as the record of a refused move and a backstop, not the guard.
@@ -358,7 +358,7 @@ export class Runner {
     rules.push({ id: ids[4], priority: 5, action: { type: "block" }, condition: { ...on, requestDomains: [...NEVER_OPENED] } });
     rules.push({ id: ids[5], priority: 5, action: { type: "block" }, condition: { ...on, regexFilter: "^http://" } });
     rules.push({ id: ids[6], priority: 5, action: { type: "block" }, condition: { ...on, regexFilter: USER_INFO } });
-    SENSITIVE_LABELS_URLS.forEach((regexFilter, i) => rules.push({ id: ids[11 + i], priority: 3, action: { type: "block" }, condition: { ...on, regexFilter } }));
+    SENSITIVE_LABELS_URLS.forEach((regexFilter, i) => rules.push({ id: ids[10 + i], priority: 3, action: { type: "block" }, condition: { ...on, regexFilter } }));
     await dnr.updateSessionRules({ removeRuleIds: ids, addRules: rules });
   }
 
@@ -1627,9 +1627,6 @@ export class Runner {
       { id: sendIds[0], priority: 10, action: { type: "block" }, condition: { tabIds: [tabId], ...sends } },
       ...(granted.length ? [{ id: sendIds[1], priority: 10, action: { type: "block" }, condition: { tabIds: [-1], initiatorDomains: granted, ...sends } }] : []),
       { id: sendIds[2], priority: 10, action: { type: "block" }, condition: { tabIds: [tabId], resourceTypes: ["websocket"] } },
-      // A shared or service worker's requests carry no tab (-1), and a WebSocket's handshake is a GET, so the worker send rule
-      // above doesn't see it: one started from the grant's sites is blocked here.
-      ...(granted.length ? [{ id: sendIds[3], priority: 10, action: { type: "block" }, condition: { tabIds: [-1], initiatorDomains: granted, resourceTypes: ["websocket"] } }] : []),
     ];
     // Observing only, and only while this act runs: no extraInfoSpec (no body, no headers), and nothing kept but whether a
     // send the fence stopped went to the run's sites or a payment host.
