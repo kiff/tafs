@@ -12,8 +12,10 @@ on:
 permissions:
   contents: read
 
+# One Play edit at a time, shared with the releases (android.yml's release and wear-release): on Play a newer edit for the
+# app makes the one still open expire, so a status read during an upload cut 159's (30 Nov, "This edit has expired").
 concurrency:
-  group: play-status
+  group: play-edits
   cancel-in-progress: false
 
 jobs:

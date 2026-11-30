@@ -281,6 +281,10 @@ before), once `test` and `ui` passed, in the `android-release` environment. No r
 internal release goes out on that merge, with CI, the reviews and the internal track as its
 guardrails. Promoting a release beyond internal (Play review) is the owner's, in Play.
 
+**One Play edit at a time.** On Play, a newer edit for the app makes an edit still open expire, so the phone's release, the
+watch's release and Play status share one concurrency group (`play-edits`, never cancelling a running one): a status read waits
+for an upload to finish (on 30 Nov one cut 159's, "This edit has expired").
+
 **To Play's internal track, with no upload by hand.** Once the repository variable
 `PLAY_UPLOAD` is `on`, the release job sends the signed bundle to Play's **internal** track
 (`android/play/play_internal.py`): one edit, the bundle, the internal track's release

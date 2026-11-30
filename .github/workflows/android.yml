@@ -319,6 +319,10 @@ jobs:
   release:
     # By hand, or on a merge to main that raised versionCode, once the tests and the UI tests passed.
     needs: [test, ui, release-start, version]
+    # One Play edit at a time, with the watch's release and Play status: a newer edit makes an open one expire.
+    concurrency:
+      group: play-edits
+      cancel-in-progress: false
     if: >-
       !cancelled() && needs.test.result == 'success' && needs.ui.result == 'success' && needs.release-start.result == 'success' &&
       ((github.event_name == 'workflow_dispatch' && inputs.form != 'wear' && !inputs.k5) || needs.version.outputs.raised == 'true')
@@ -412,6 +416,10 @@ jobs:
   # WEAR_UPLOAD is on: that needs the Wear OS form factor on the listing first, which is the owner's (docs/watch-wear.md).
   wear-release:
     needs: [test, version]
+    # One Play edit at a time, with the phone's release and Play status.
+    concurrency:
+      group: play-edits
+      cancel-in-progress: false
     if: >-
       !cancelled() && needs.test.result == 'success' &&
       ((github.event_name == 'workflow_dispatch' && inputs.form == 'wear' && !inputs.k5) || needs.version.outputs.wear_raised == 'true')
