@@ -1,13 +1,13 @@
 What to test in this build:
 
-1. Languages. tafs now speaks 40 languages. Set your phone to one (Settings, General, Language & Region), open tafs, and tell us any line that is still English or reads oddly. Arabic and Hebrew read right to left.
+1. Pairing a Chrome. Account, Chrome: enter the code your Chrome shows. Before Face ID, tafs asks whether the code matches the one in Chrome. Only if you see Chrome in Account.
 
-2. Signing in. The welcome's tick and Continue open KIFF's sign-in in a sheet inside tafs, with Apple, Google, GitHub and email with a password. It should never leave tafs for Safari.
+2. Connect apps. Connecting an app shows its new screens. When an app's rules can't be shown, a line says so where Agree would be, and there is nothing to agree to.
 
-3. Sign in with a code sent by email. Account, Sign-in: it is Off unless you turn it on. Turning it on opens KIFF's sign-in page, where you confirm it's you; turning it off happens in the app.
+3. Arabic, Hebrew and Urdu. Set your phone to one of them and open a taf's Card: its time windows, tool names and arrows should read right to left, in the right order.
 
-4. Chrome. Account, Chrome: Pair a Chrome shows a code with a Copy button, to type into the tafs extension in Chrome on your computer. Only if you see Chrome in Account.
+4. A taf's chat. Each step reads in tafs's own words, never a tool's name. A link opens on one tap, and a link from a page Coach read asks you first.
 
-5. Needs you and Home, as in the last build: nothing is approved or sent when you set a waiting chat aside.
+5. Test purchases. A test purchase's receipt shows in your Record, checked against KIFF's key. Purchases are test-only: no real money moves.
 
 Tell us anything that reads oddly, or any screen where you weren't sure what to do next.
