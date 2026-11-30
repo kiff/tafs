@@ -260,6 +260,8 @@ export const hr: Words = {
   approval_reason_card: (taf: string) => `Dajte tafu ${taf} njegov Card`,
   approval_reason_connect_unnamed: (vendor: string) => `Povežite ${vendor}`,
   approval_reason_card_unnamed: "Dajte tafu njegov Card",
+  approval_reason_no_app: (taf: string) => `Postavite taf ${taf} da radi samo sa svojih vrata, bez aplikacije i bez Carda`,
+  approval_reason_no_app_unnamed: "Postavite taf da radi samo sa svojih vrata, bez aplikacije i bez Carda",
   work_waiting_answer: "Čeka odgovor",
   work_waiting_event: (event: string) => `Čeka događaj aplikacije: ${event}`,
   work_done_at: (t: When) => `Gotovo ${at(t)}`,

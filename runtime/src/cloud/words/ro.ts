@@ -260,6 +260,8 @@ export const ro: Words = {
   approval_reason_card: (taf: string) => `Dați tafului ${taf} Cardul lui`,
   approval_reason_connect_unnamed: (vendor: string) => `Conectați ${vendor}`,
   approval_reason_card_unnamed: "Dați tafului Cardul lui",
+  approval_reason_no_app: (taf: string) => `Configurați taful ${taf} să lucreze doar de la ușa lui, fără aplicație și fără Card`,
+  approval_reason_no_app_unnamed: "Configurați taful să lucreze doar de la ușa lui, fără aplicație și fără Card",
   work_waiting_answer: "Așteaptă un răspuns",
   work_waiting_event: (event: string) => `Așteaptă evenimentul aplicației: ${event}`,
   work_done_at: (t: When) => `Gata ${at(t)}`,

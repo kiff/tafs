@@ -284,6 +284,9 @@ export const en = {
   approval_reason_card: (taf: string) => `Give ${taf} its Card`,
   approval_reason_connect_unnamed: (vendor: string) => `Connect ${vendor}`,
   approval_reason_card_unnamed: "Give the taf its Card",
+  // A taf with no app (a door-only taf): its agent, with no Card, confirmed as it is (approval.ts decideNoApp).
+  approval_reason_no_app: (taf: string) => `Set up ${taf} to work only from its door, with no app or Card`,
+  approval_reason_no_app_unnamed: "Set up the taf to work only from its door, with no app or Card",
   work_waiting_answer: "Waiting for an answer",
   work_waiting_event: (event: string) => `Waiting for the app's ${event} event`,
   work_done_at: (t: When) => `Done at ${bare(t)}`,

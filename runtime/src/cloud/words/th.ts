@@ -260,6 +260,8 @@ export const th: Words = {
   approval_reason_card: (taf: string) => `ให้ Card แก่ ${taf}`,
   approval_reason_connect_unnamed: (vendor: string) => `เชื่อมต่อ ${vendor}`,
   approval_reason_card_unnamed: "ให้ Card แก่ taf",
+  approval_reason_no_app: (taf: string) => `ตั้งค่า ${taf} ให้ทำงานผ่านประตูของมันเท่านั้น โดยไม่มีแอปและไม่มี Card`,
+  approval_reason_no_app_unnamed: "ตั้งค่า taf ให้ทำงานผ่านประตูของมันเท่านั้น โดยไม่มีแอปและไม่มี Card",
   work_waiting_answer: "รอคำตอบ",
   work_waiting_event: (event: string) => `รออีเวนต์ ${event} ของแอป`,
   work_done_at: (t: When) => `เสร็จ${at(t)}`,

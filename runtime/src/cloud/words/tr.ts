@@ -260,6 +260,8 @@ export const tr: Words = {
   approval_reason_card: (taf: string) => `${taf} taf'ına Card'ını ver`,
   approval_reason_connect_unnamed: (vendor: string) => `${vendor} uygulamasını bağla`,
   approval_reason_card_unnamed: "Taf'a Card'ını ver",
+  approval_reason_no_app: (taf: string) => `${taf} taf'ını uygulama ve Card olmadan yalnızca kapısından çalışacak şekilde kur`,
+  approval_reason_no_app_unnamed: "Taf'ı uygulama ve Card olmadan yalnızca kapısından çalışacak şekilde kur",
   work_waiting_answer: "Yanıt bekliyor",
   work_waiting_event: (event: string) => `Uygulamanın olayını bekliyor: ${event}`,
   work_done_at: (t: When) => `Bitti: ${at(t)}`,
