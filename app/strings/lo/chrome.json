@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "ລະຫັດນີ້ບໍ່ໄດ້ສ້າງໂດຍ Chrome ທີ່ທ່ານຈັບຄູ່ໄດ້. ບໍ່ມີຫຍັງຖືກຈັບຄູ່.",
   "chrome.pair_scan_body": "ເປີດແຖບດ້ານຂ້າງ tafs ໃນ Chrome ຂອງທ່ານ ແລ້ວຫັນກ້ອງໄປຫາລະຫັດຂອງມັນ.",
   "chrome.pair_scan_title": "ສະແກນລະຫັດໃນ Chrome",
+  "chrome.pair_scanner_off": "ເຄື່ອງສະແກນລະຫັດບໍ່ເປີດ. ພິມລະຫັດແທນ.",
   "chrome.pair_type_body": "ພິມ 25 ຕົວອັກສອນທີ່ແຖບດ້ານຂ້າງສະແດງ.",
   "chrome.pair_type_instead": "ພິມລະຫັດແທນ",
   "chrome.paired": "{name} ຖືກຈັບຄູ່ແລ້ວ.",

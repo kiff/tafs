@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "Ky kod nuk u krijua nga një Chrome që mund ta çiftoni. Asgjë nuk u çiftua.",
   "chrome.pair_scan_body": "Hapni panelin anësor të tafs në Chrome, pastaj drejtojeni kamerën nga kodi i tij.",
   "chrome.pair_scan_title": "Skanoni kodin në Chrome",
+  "chrome.pair_scanner_off": "Skaneri i kodeve nuk u hap. Shkruani kodin në vend të tij.",
   "chrome.pair_type_body": "Shkruani 25 karakteret që shfaq paneli anësor.",
   "chrome.pair_type_instead": "Shkruani kodin",
   "chrome.paired": "{name} është çiftuar.",

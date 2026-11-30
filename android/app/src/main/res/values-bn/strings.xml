@@ -658,6 +658,7 @@
     <string name="chrome_pair_proof_failed">এই কোডটি এমন কোনো Chrome তৈরি করেনি যা আপনি জোড়া লাগাতে পারেন। কিছুই জোড়া লাগানো হয়নি।</string>
     <string name="chrome_pair_scan_body">আপনার Chrome-এ tafs সাইড প্যানেল খুলুন, তারপর ক্যামেরা তার কোডের দিকে ধরুন।</string>
     <string name="chrome_pair_scan_title">Chrome-এর কোড স্ক্যান করুন</string>
+    <string name="chrome_pair_scanner_off">কোড স্ক্যানার খোলেনি। এর বদলে কোডটি লিখুন।</string>
     <string name="chrome_pair_type_body">সাইড প্যানেলে দেখানো ২৫টি অক্ষর লিখুন।</string>
     <string name="chrome_pair_type_instead">এর বদলে কোড লিখুন</string>
     <string name="chrome_paired">%1$s জোড়া লাগানো হয়েছে।</string>

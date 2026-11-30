@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "Bu kodu cütləşdirə biləcəyiniz Chrome yaratmayıb. Heç nə cütləşdirilmədi.",
   "chrome.pair_scan_body": "Chrome-unuzda tafs yan panelini açın, sonra kameranı onun koduna tutun.",
   "chrome.pair_scan_title": "Chrome-dakı kodu skan edin",
+  "chrome.pair_scanner_off": "Kod skaneri açılmadı. Əvəzində kodu yazın.",
   "chrome.pair_type_body": "Yan panelin göstərdiyi 25 simvolu yazın.",
   "chrome.pair_type_instead": "Kodu yazın",
   "chrome.paired": "{name} cütləşdi.",

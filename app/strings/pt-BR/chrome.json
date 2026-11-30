@@ -10,6 +10,7 @@
   "chrome.pair_proof_failed": "Este código não foi criado por um Chrome que você possa associar. Nada foi associado.",
   "chrome.pair_scan_body": "Abra o painel lateral do tafs no seu Chrome e aponte a câmera para o código.",
   "chrome.pair_scan_title": "Escanear o código no Chrome",
+  "chrome.pair_scanner_off": "O leitor de códigos não abriu. Digite o código.",
   "chrome.pair_type_body": "Digite os 25 caracteres que o painel lateral mostra.",
   "chrome.pair_type_instead": "Digitar o código",
   "chrome.profile_note": "O tafs trabalha em seu próprio perfil do Chrome. Faça login lá apenas nos sites que você quer que seus tafs usem.",

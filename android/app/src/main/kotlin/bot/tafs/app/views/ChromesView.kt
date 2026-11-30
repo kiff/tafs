@@ -288,8 +288,8 @@ fun ChromesSheet(
                     } catch (e: kotlinx.coroutines.CancellationException) {
                       throw e
                     } catch (_: Exception) {
-                      // No scanner here (the camera off, or Google's scanner missing): the code can still be typed.
-                      line = Words.Chrome.pairCameraOff
+                      // No scanner opened (Google's scanner missing or unavailable): the code can still be typed.
+                      line = Words.Chrome.pairScannerOff
                       typing = true
                       null
                     }

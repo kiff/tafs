@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "यह कोड किसी ऐसे Chrome ने नहीं बनाया जिसे आप जोड़ सकें। कुछ नहीं जोड़ा गया।",
   "chrome.pair_scan_body": "अपने Chrome में tafs साइड पैनल खोलें, फिर कैमरा उसके कोड की ओर करें।",
   "chrome.pair_scan_title": "Chrome में दिख रहा कोड स्कैन करें",
+  "chrome.pair_scanner_off": "कोड स्कैनर नहीं खुला। इसके बजाय कोड टाइप करें।",
   "chrome.pair_type_body": "साइड पैनल में दिख रहे 25 अक्षर लिखें।",
   "chrome.pair_type_instead": "इसके बजाय कोड लिखें",
   "chrome.paired": "{name} जुड़ गया।",

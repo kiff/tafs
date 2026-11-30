@@ -625,6 +625,7 @@
     <string name="chrome_pair_proof_failed">ລະຫັດນີ້ບໍ່ໄດ້ສ້າງໂດຍ Chrome ທີ່ທ່ານຈັບຄູ່ໄດ້. ບໍ່ມີຫຍັງຖືກຈັບຄູ່.</string>
     <string name="chrome_pair_scan_body">ເປີດແຖບດ້ານຂ້າງ tafs ໃນ Chrome ຂອງທ່ານ ແລ້ວຫັນກ້ອງໄປຫາລະຫັດຂອງມັນ.</string>
     <string name="chrome_pair_scan_title">ສະແກນລະຫັດໃນ Chrome</string>
+    <string name="chrome_pair_scanner_off">ເຄື່ອງສະແກນລະຫັດບໍ່ເປີດ. ພິມລະຫັດແທນ.</string>
     <string name="chrome_pair_type_body">ພິມ 25 ຕົວອັກສອນທີ່ແຖບດ້ານຂ້າງສະແດງ.</string>
     <string name="chrome_pair_type_instead">ພິມລະຫັດແທນ</string>
     <string name="chrome_paired">%1$s ຖືກຈັບຄູ່ແລ້ວ.</string>

@@ -658,6 +658,7 @@
     <string name="chrome_pair_proof_failed">Овој код не го направил Chrome што можеш да го спариш. Ништо не е спарено.</string>
     <string name="chrome_pair_scan_body">Отвори го страничниот панел на tafs во твојот Chrome, па насочи ја камерата кон неговиот код.</string>
     <string name="chrome_pair_scan_title">Скенирај го кодот во Chrome</string>
+    <string name="chrome_pair_scanner_off">Скенерот за кодови не се отвори. Наместо тоа, внеси го кодот.</string>
     <string name="chrome_pair_type_body">Внеси ги 25-те знаци што ги прикажува страничниот панел.</string>
     <string name="chrome_pair_type_instead">Внеси го кодот</string>
     <string name="chrome_paired">%1$s е спарен.</string>

@@ -691,6 +691,7 @@
     <string name="chrome_pair_proof_failed">Šo kodu neizveidoja Chrome, ko vari savienot pārī. Nekas netika savienots pārī.</string>
     <string name="chrome_pair_scan_body">Savā Chrome atver tafs sānu paneli un pavērs kameru pret tā kodu.</string>
     <string name="chrome_pair_scan_title">Skenēt kodu pārlūkā Chrome</string>
+    <string name="chrome_pair_scanner_off">Koda skeneris neatvērās. Ieraksti kodu.</string>
     <string name="chrome_pair_type_body">Ievadi 25 rakstzīmes, ko rāda sānu panelis.</string>
     <string name="chrome_pair_type_instead">Ievadīt kodu</string>
     <string name="chrome_paired">%1$s ir savienots pārī.</string>

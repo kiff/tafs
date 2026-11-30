@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "Ten kod nie pochodzi z Chrome, który możesz powiązać. Nic nie zostało powiązane.",
   "chrome.pair_scan_body": "Otwórz panel boczny tafs w swoim Chrome, a potem skieruj aparat na jego kod.",
   "chrome.pair_scan_title": "Zeskanuj kod w Chrome",
+  "chrome.pair_scanner_off": "Skaner kodów się nie otworzył. Wpisz kod.",
   "chrome.pair_type_body": "Wpisz 25 znaków widocznych w panelu bocznym.",
   "chrome.pair_type_instead": "Wpisz kod",
   "chrome.paired": "{name} jest powiązany.",

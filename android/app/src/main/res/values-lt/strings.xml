@@ -691,6 +691,7 @@
     <string name="chrome_pair_proof_failed">Šio kodo nesukūrė „Chrome“, kurį galite susieti. Niekas nesusieta.</string>
     <string name="chrome_pair_scan_body">Savo „Chrome“ atidarykite „tafs“ šoninį skydelį ir nukreipkite kamerą į jo kodą.</string>
     <string name="chrome_pair_scan_title">Nuskaitykite kodą „Chrome“</string>
+    <string name="chrome_pair_scanner_off">Kodų skaitytuvas neatsidarė. Įveskite kodą.</string>
     <string name="chrome_pair_type_body">Įveskite 25 simbolius, kuriuos rodo šoninis skydelis.</string>
     <string name="chrome_pair_type_instead">Įvesti kodą</string>
     <string name="chrome_paired">%1$s susieta.</string>

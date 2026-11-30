@@ -691,6 +691,7 @@
     <string name="chrome_pair_proof_failed">הקוד הזה לא נוצר על ידי Chrome שאפשר לצמד. שום דבר לא צומד.</string>
     <string name="chrome_pair_scan_body">יש לפתוח את החלונית הצדדית של tafs ב-Chrome שלך, ואז לכוון את המצלמה לקוד שלה.</string>
     <string name="chrome_pair_scan_title">סריקת הקוד ב-Chrome</string>
+    <string name="chrome_pair_scanner_off">סורק הקודים לא נפתח. הקלד את הקוד במקום.</string>
     <string name="chrome_pair_type_body">יש להקליד את 25 התווים שהחלונית הצדדית מציגה.</string>
     <string name="chrome_pair_type_instead">הקלדת הקוד במקום</string>
     <string name="chrome_paired">%1$s מוצמד.</string>

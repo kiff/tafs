@@ -691,6 +691,7 @@
     <string name="chrome_pair_proof_failed">Ovaj kod nije napravio Chrome koji možete da uparite. Ništa nije upareno.</string>
     <string name="chrome_pair_scan_body">U svom Chrome-u otvorite bočni panel tafs, zatim usmerite kameru ka njegovom kodu.</string>
     <string name="chrome_pair_scan_title">Skenirajte kod u Chrome-u</string>
+    <string name="chrome_pair_scanner_off">Čitač kodova se nije otvorio. Umesto toga unesite kod.</string>
     <string name="chrome_pair_type_body">Unesite 25 znakova koje prikazuje bočni panel.</string>
     <string name="chrome_pair_type_instead">Unesi kod</string>
     <string name="chrome_paired">%1$s je uparen.</string>

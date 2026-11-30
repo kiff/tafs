@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "Dieser Code stammt nicht von einem Chrome, das du koppeln kannst. Es wurde nichts gekoppelt.",
   "chrome.pair_scan_body": "Öffne die tafs-Seitenleiste in deinem Chrome und richte die Kamera auf ihren Code.",
   "chrome.pair_scan_title": "Code in Chrome scannen",
+  "chrome.pair_scanner_off": "Der Code-Scanner hat sich nicht geöffnet. Gib den Code stattdessen ein.",
   "chrome.pair_type_body": "Gib die 25 Zeichen ein, die die Seitenleiste zeigt.",
   "chrome.pair_type_instead": "Stattdessen den Code eingeben",
   "chrome.paired": "{name} ist gekoppelt.",

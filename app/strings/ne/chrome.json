@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "यो कोड तपाईंले जोड्न सक्ने Chrome ले बनाएको होइन। केही जोडिएन।",
   "chrome.pair_scan_body": "आफ्नो Chrome मा tafs साइड प्यानल खोल्नुहोस्, अनि क्यामेरा यसको कोडतिर फर्काउनुहोस्।",
   "chrome.pair_scan_title": "Chrome को कोड स्क्यान गर्नुहोस्",
+  "chrome.pair_scanner_off": "कोड स्क्यानर खुलेन। बरु कोड टाइप गर्नुहोस्।",
   "chrome.pair_type_body": "साइड प्यानलले देखाएका २५ अक्षर लेख्नुहोस्।",
   "chrome.pair_type_instead": "यसको सट्टा कोड लेख्नुहोस्",
   "chrome.paired": "{name} जोडिएको छ।",

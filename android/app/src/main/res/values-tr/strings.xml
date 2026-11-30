@@ -658,6 +658,7 @@
     <string name="chrome_pair_proof_failed">Bu kod, eşleştirebileceğiniz bir Chrome tarafından oluşturulmadı. Hiçbir şey eşleştirilmedi.</string>
     <string name="chrome_pair_scan_body">Chrome\'unuzda tafs yan panelini açın, sonra kamerayı onun koduna tutun.</string>
     <string name="chrome_pair_scan_title">Chrome\'daki kodu tarayın</string>
+    <string name="chrome_pair_scanner_off">Kod tarayıcı açılmadı. Bunun yerine kodu yazın.</string>
     <string name="chrome_pair_type_body">Yan panelin gösterdiği 25 karakteri yazın.</string>
     <string name="chrome_pair_type_instead">Kodu yaz</string>
     <string name="chrome_paired">%1$s eşleştirildi.</string>

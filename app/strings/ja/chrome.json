@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "このコードは、ペアリングできるChromeで作られたものではありません。何もペアリングされていません。",
   "chrome.pair_scan_body": "Chromeでtafsのサイドパネルを開き、カメラをそのコードに向けてください。",
   "chrome.pair_scan_title": "Chromeのコードをスキャン",
+  "chrome.pair_scanner_off": "コードスキャナーが開きませんでした。代わりにコードを入力してください。",
   "chrome.pair_type_body": "サイドパネルに表示された25文字を入力してください。",
   "chrome.pair_type_instead": "コードを入力",
   "chrome.paired": "{name}をペアリングしました。",

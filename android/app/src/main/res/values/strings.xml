@@ -658,6 +658,7 @@
     <string name="chrome_pair_proof_failed">This code wasn\'t made by a Chrome you can pair. Nothing was paired.</string>
     <string name="chrome_pair_scan_body">Open the tafs side panel in your Chrome, then point the camera at its code.</string>
     <string name="chrome_pair_scan_title">Scan the code in Chrome</string>
+    <string name="chrome_pair_scanner_off">The code scanner didn\'t open. Type the code instead.</string>
     <string name="chrome_pair_type_body">Type the 25 characters the side panel shows.</string>
     <string name="chrome_pair_type_instead">Type the code instead</string>
     <string name="chrome_paired">%1$s is paired.</string>

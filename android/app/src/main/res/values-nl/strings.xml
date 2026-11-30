@@ -658,6 +658,7 @@
     <string name="chrome_pair_proof_failed">Deze code komt niet van een Chrome die je kunt koppelen. Er is niets gekoppeld.</string>
     <string name="chrome_pair_scan_body">Open het tafs-zijpaneel in je Chrome en richt de camera op de code.</string>
     <string name="chrome_pair_scan_title">Scan de code in Chrome</string>
+    <string name="chrome_pair_scanner_off">De codescanner ging niet open. Typ de code in plaats daarvan.</string>
     <string name="chrome_pair_type_body">Typ de 25 tekens die het zijpaneel toont.</string>
     <string name="chrome_pair_type_instead">Code typen</string>
     <string name="chrome_paired">%1$s is gekoppeld.</string>

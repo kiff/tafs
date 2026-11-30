@@ -625,6 +625,7 @@
     <string name="chrome_pair_proof_failed">페어링할 수 있는 Chrome에서 만든 코드가 아닙니다. 아무것도 페어링되지 않았습니다.</string>
     <string name="chrome_pair_scan_body">Chrome에서 tafs 사이드 패널을 연 뒤 카메라를 그 코드에 맞추세요.</string>
     <string name="chrome_pair_scan_title">Chrome의 코드 스캔</string>
+    <string name="chrome_pair_scanner_off">코드 스캐너가 열리지 않았습니다. 대신 코드를 입력하세요.</string>
     <string name="chrome_pair_type_body">사이드 패널에 표시된 25자를 입력하세요.</string>
     <string name="chrome_pair_type_instead">대신 코드 입력</string>
     <string name="chrome_paired">%1$s이(가) 페어링되었습니다.</string>

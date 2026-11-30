@@ -1672,8 +1672,8 @@ switch decides, never the app. Account reads it when it opens (`AppModel.refresh
   another shape draws the confirmation as before, and an unused row keeps its own words (Android 156; iPhone and iPad follow).
 - **Or the phone scans the Chrome's code** ([chrome.md](chrome.md), "Pairing by QR"). **Scan the code in Chrome**
   (`CHROME_QR_SCAN`) opens Google's code scanner (`scanPairingQr`), so the app asks for no camera permission, and **Type the
-  code instead** (`CHROME_QR_TYPE`) takes the 25 characters the side panel shows (also offered, with "tafs can't use the
-  camera", when no scanner opens). Either goes to `AppModel.claimChromeQr`. It reads the started Chrome, checks its proof
+  code instead** (`CHROME_QR_TYPE`) takes the 25 characters the side panel shows (also offered, with "The code scanner didn't
+  open", when no scanner opens). Either goes to `AppModel.claimChromeQr`. It reads the started Chrome, checks its proof
   under the code's secret, claims with this phone's proof, and takes the claim only when it answers the Chrome that was read.
   The sheet only draws the answer:
   - **Claimed:** the match question ("Open the tafs side panel in your Chrome. Does it show K7Q2?", `CHROME_QR_MATCH`),

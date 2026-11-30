@@ -658,6 +658,7 @@
     <string name="chrome_pair_proof_failed">ეს კოდი არ შექმნილა Chrome-ის მიერ, რომლის დაწყვილებაც შეგიძლიათ. არაფერი დაწყვილებულა.</string>
     <string name="chrome_pair_scan_body">თქვენს Chrome-ში გახსენით tafs-ის გვერდითი პანელი და კამერა მის კოდს მიუშვირეთ.</string>
     <string name="chrome_pair_scan_title">დაასკანერეთ კოდი Chrome-ში</string>
+    <string name="chrome_pair_scanner_off">კოდის სკანერი არ გაიხსნა. სანაცვლოდ აკრიფეთ კოდი.</string>
     <string name="chrome_pair_type_body">აკრიფეთ 25 სიმბოლო, რომელსაც გვერდითი პანელი აჩვენებს.</string>
     <string name="chrome_pair_type_instead">კოდის აკრეფა</string>
     <string name="chrome_paired">%1$s დაწყვილებულია.</string>

@@ -124,10 +124,10 @@ class ChromeQrSheetTest {
 
   @Test fun aTypedCodeIsClaimedAsTypedAndNoScannerOffersTheTypedCode() {
     sheet(AppModel.ChromeQrOutcome.Claimed(claimed), scanFails = true)
-    // The scanner can't open: the camera line, and the typed code in its place.
+    // The scanner can't open: the scanner line, and the typed code in its place.
     compose.onNodeWithTag(CHROME_QR_SCAN).performClick()
     compose.waitForIdle()
-    compose.onNodeWithText(Words.Chrome.pairCameraOff).assertIsDisplayed()
+    compose.onNodeWithText(Words.Chrome.pairScannerOff).assertIsDisplayed()
     compose.onNodeWithTag(CHROME_QR_TYPED).performTextInput("K7QF-29XM-DPQR-STVW-XYZ2-3456-7")
     compose.onNodeWithTag(CHROME_QR_TYPED_GO).performClick()
     compose.waitForIdle()

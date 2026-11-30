@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "Šo kodu neizveidoja Chrome, ko vari savienot pārī. Nekas netika savienots pārī.",
   "chrome.pair_scan_body": "Savā Chrome atver tafs sānu paneli un pavērs kameru pret tā kodu.",
   "chrome.pair_scan_title": "Skenēt kodu pārlūkā Chrome",
+  "chrome.pair_scanner_off": "Koda skeneris neatvērās. Ieraksti kodu.",
   "chrome.pair_type_body": "Ievadi 25 rakstzīmes, ko rāda sānu panelis.",
   "chrome.pair_type_instead": "Ievadīt kodu",
   "chrome.paired": "{name} ir savienots pārī.",

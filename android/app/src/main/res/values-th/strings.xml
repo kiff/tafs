@@ -625,6 +625,7 @@
     <string name="chrome_pair_proof_failed">รหัสนี้ไม่ได้มาจาก Chrome ที่คุณจับคู่ได้ ไม่มีอะไรถูกจับคู่</string>
     <string name="chrome_pair_scan_body">เปิดแผงด้านข้าง tafs ใน Chrome ของคุณ แล้วหันกล้องไปที่รหัสของแผงนั้น</string>
     <string name="chrome_pair_scan_title">สแกนรหัสใน Chrome</string>
+    <string name="chrome_pair_scanner_off">ตัวสแกนโค้ดไม่เปิดขึ้น พิมพ์โค้ดแทน</string>
     <string name="chrome_pair_type_body">พิมพ์ 25 อักขระที่แผงด้านข้างแสดง</string>
     <string name="chrome_pair_type_instead">พิมพ์รหัสแทน</string>
     <string name="chrome_paired">จับคู่ %1$s แล้ว</string>

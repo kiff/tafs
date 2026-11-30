@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "Este código não foi criado por um Chrome que possa associar. Nada foi associado.",
   "chrome.pair_scan_body": "Abra o painel lateral do tafs no seu Chrome e aponte a câmara para o código.",
   "chrome.pair_scan_title": "Ler o código no Chrome",
+  "chrome.pair_scanner_off": "O leitor de códigos não abriu. Escreva o código.",
   "chrome.pair_type_body": "Escreva os 25 caracteres que o painel lateral mostra.",
   "chrome.pair_type_instead": "Escrever o código",
   "chrome.paired": "{name} está associado.",

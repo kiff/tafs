@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "Այս կոդը չի ստեղծել այնպիսի Chrome, որը կարող եք զուգակցել։ Ոչինչ չզուգակցվեց։",
   "chrome.pair_scan_body": "Ձեր Chrome-ում բացեք tafs-ի կողային վահանակը, ապա տեսախցիկն ուղղեք նրա կոդին։",
   "chrome.pair_scan_title": "Սկանավորեք կոդը Chrome-ում",
+  "chrome.pair_scanner_off": "Կոդի սկաները չբացվեց։ Փոխարենը մուտքագրեք կոդը։",
   "chrome.pair_type_body": "Մուտքագրեք կողային վահանակի ցույց տված 25 նիշը։",
   "chrome.pair_type_instead": "Մուտքագրել կոդը",
   "chrome.paired": "{name}-ը զուգակցված է։",

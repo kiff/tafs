@@ -658,6 +658,7 @@
     <string name="chrome_pair_proof_failed">Այս կոդը չի ստեղծել այնպիսի Chrome, որը կարող եք զուգակցել։ Ոչինչ չզուգակցվեց։</string>
     <string name="chrome_pair_scan_body">Ձեր Chrome-ում բացեք tafs-ի կողային վահանակը, ապա տեսախցիկն ուղղեք նրա կոդին։</string>
     <string name="chrome_pair_scan_title">Սկանավորեք կոդը Chrome-ում</string>
+    <string name="chrome_pair_scanner_off">Կոդի սկաները չբացվեց։ Փոխարենը մուտքագրեք կոդը։</string>
     <string name="chrome_pair_type_body">Մուտքագրեք կողային վահանակի ցույց տված 25 նիշը։</string>
     <string name="chrome_pair_type_instead">Մուտքագրել կոդը</string>
     <string name="chrome_paired">%1$s-ը զուգակցված է։</string>

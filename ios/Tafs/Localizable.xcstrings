@@ -158505,6 +158505,269 @@
         }
       }
     },
+    "chrome.pair_scanner_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُفتح ماسح الرموز. اكتب الرمز بدلًا من ذلك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod skaneri açılmadı. Əvəzində kodu yazın."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скенерът за кодове не се отвори. Въведете кода."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কোড স্ক্যানার খোলেনি। এর বদলে কোডটি লিখুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'escàner de codis no s'ha obert. Escriu el codi."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čtečka kódů se neotevřela. Zadejte kód ručně."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Code-Scanner hat sich nicht geöffnet. Gib den Code stattdessen ein."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The code scanner didn't open. Type the code instead."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El escáner de códigos no se abrió. Escribe el código."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koodiskanner ei avanenud. Sisesta kood käsitsi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le lecteur de code ne s'est pas ouvert. Saisissez plutôt le code."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סורק הקודים לא נפתח. הקלד את הקוד במקום."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोड स्कैनर नहीं खुला। इसके बजाय कोड टाइप करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čitač kodova nije se otvorio. Umjesto toga upišite kod."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A kódolvasó nem nyílt meg. Írd be inkább a kódot."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Կոդի սկաները չբացվեց։ Փոխարենը մուտքագրեք կոդը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pemindai kode tidak terbuka. Ketik kodenya saja."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo scanner di codici non si è aperto. Inserisci invece il codice."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コードスキャナーが開きませんでした。代わりにコードを入力してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "კოდის სკანერი არ გაიხსნა. სანაცვლოდ აკრიფეთ კოდი."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "កម្មវិធីស្កេនកូដមិនបានបើកទេ។ សូមវាយកូដជំនួសវិញ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "코드 스캐너가 열리지 않았습니다. 대신 코드를 입력하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເຄື່ອງສະແກນລະຫັດບໍ່ເປີດ. ພິມລະຫັດແທນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kodų skaitytuvas neatsidarė. Įveskite kodą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koda skeneris neatvērās. Ieraksti kodu."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скенерот за кодови не се отвори. Наместо тоа, внеси го кодот."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Код уншигч нээгдсэнгүй. Оронд нь кодыг бичнэ үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कोड स्क्यानर खुलेन। बरु कोड टाइप गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De codescanner ging niet open. Typ de code in plaats daarvan."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skaner kodów się nie otworzył. Wpisz kod."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O leitor de códigos não abriu. Escreva o código."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O leitor de códigos não abriu. Digite o código."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanerul de coduri nu s-a deschis. Introduceți codul."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čítačka kódov sa neotvorila. Zadajte kód ručne."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bralnik kod se ni odprl. Namesto tega vpišite kodo."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skaneri i kodeve nuk u hap. Shkruani kodin në vend të tij."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čitač kodova se nije otvorio. Umesto toga unesite kod."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตัวสแกนโค้ดไม่เปิดขึ้น พิมพ์โค้ดแทน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod skaneri açylmady. Onuň ýerine kody ýazyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod tarayıcı açılmadı. Bunun yerine kodu yazın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کوڈ اسکینر نہیں کھلا۔ اس کے بجائے کوڈ ٹائپ کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trình quét mã không mở được. Hãy nhập mã thay thế."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "條碼掃描器未開啟。請改為輸入代碼。"
+          }
+        }
+      }
+    },
     "chrome.pair_type_body": {
       "extractionState": "manual",
       "localizations": {

@@ -658,6 +658,7 @@
     <string name="chrome_pair_proof_failed">Dieser Code stammt nicht von einem Chrome, das du koppeln kannst. Es wurde nichts gekoppelt.</string>
     <string name="chrome_pair_scan_body">Öffne die tafs-Seitenleiste in deinem Chrome und richte die Kamera auf ihren Code.</string>
     <string name="chrome_pair_scan_title">Code in Chrome scannen</string>
+    <string name="chrome_pair_scanner_off">Der Code-Scanner hat sich nicht geöffnet. Gib den Code stattdessen ein.</string>
     <string name="chrome_pair_type_body">Gib die 25 Zeichen ein, die die Seitenleiste zeigt.</string>
     <string name="chrome_pair_type_instead">Stattdessen den Code eingeben</string>
     <string name="chrome_paired">%1$s ist gekoppelt.</string>
