@@ -118,7 +118,7 @@ final class CardStepTests: XCTestCase {
     func testStartsWordsMakeTheCardStepOnlyWhenComplete() {
         func start(_ words: String) -> TafsCloud.CoachStart? {
             TafsCloud.CoachStart.parse(Data("""
-            {"state":"to_give","scheme":"kiff.request.v1","agent_id":"setup","requests":[{"id":"draft","method":"POST","path":"/v1/me/agent-drafts","body":\(String(decoding: cards(), as: UTF8.self)),"cards":[{"title":"Coach's reads","lines":["500 a day"]}]}],"coach_tools_step":\(step),"words":\(words)}
+            {"state":"to_give","scheme":"kiff.request.v1","agent_id":"setup","requests":[{"id":"draft","method":"POST","path":"/v1/me/agent-drafts","body":\(String(decoding: cards(), as: UTF8.self)),"cards":[{"title":"Coach's reads","lines":["500 a day"]},{"title":"Coach's tasks","lines":["50 a day, each one asks you"]},{"title":"Coach's installs","lines":["Each one asks you"]}]}],"coach_tools_step":\(step),"words":\(words)}
             """.utf8))
         }
         let full = #"{"lead":"l","start":"Start","title":"Let Coach build tafs with you","lines":{"allows":"a","asks":"b","sign":"c","stop":"d"},"exact":"Exactly what you sign","buttons":{"fingerprint":"Approve with fingerprint","face":"Approve with face","passkey":"p"},"sign_passkey":"s","locked":"Approve this first, then you can write to Coach."}"#
