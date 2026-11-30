@@ -111,6 +111,7 @@ export const lv: Words = {
   connect_again_fresh_done: (app: string) => `${app} ir pievienots vēlreiz ar jauno pierakstīšanos. Katrs taf, kas to izmantoja, to atkal var izmantot.`,
   connect_again_refused_words: (app: string, taf: string) => `${app} vairs nepieņem šo pierakstīšanos, tāpēc taf ${taf} to nevar izmantot. Pievieno vēlreiz, lai pierakstītos.`,
   connect_again_shared_gone_words: (app: string, taf: string) => `Taf ${taf} izmantoja noņemta savienojuma ${app} pierakstīšanos, tāpēc tagad tas nevar izmantot ${app}. Pievieno vēlreiz, lai pierakstītos.`,
+  connect_removed_unread: "Noņemtos taf pašlaik neizdevās nolasīt, tāpēc neviens netiek piedāvāts notīrīšanai. Mēģini vēlāk vēlreiz.",
   connect_again_signed_out_words: (app: string, taf: string) => `${app} tika izrakstīts, tāpēc taf ${taf} to nevar izmantot. Pievieno vēlreiz, lai pierakstītos.`,
   connected_again_as: (app: string, account: string, tafs: string[], others = 0) => {
     const n = others, all = tafs.length + others;

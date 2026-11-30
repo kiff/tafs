@@ -111,6 +111,7 @@ export const id: Words = {
   connect_again_fresh_done: (app: string) => `${app} terhubung lagi dengan masuk yang baru. Setiap taf yang menggunakannya bisa menggunakannya lagi.`,
   connect_again_refused_words: (app: string, taf: string) => `${app} tidak lagi menerima masuk ini, jadi ${taf} tidak bisa menggunakannya. Hubungkan lagi dan masuk.`,
   connect_again_shared_gone_words: (app: string, taf: string) => `${taf} menggunakan masuk dari koneksi ${app} yang sudah dihapus, jadi sekarang tidak bisa menggunakan ${app}. Hubungkan lagi dan masuk.`,
+  connect_removed_unread: "Taf yang dihapus tidak dapat dibaca saat ini, jadi tidak ada yang ditawarkan untuk dibersihkan. Coba lagi nanti.",
   connect_again_signed_out_words: (app: string, taf: string) => `${app} telah dikeluarkan dari akun, jadi ${taf} tidak bisa menggunakannya. Hubungkan lagi dan masuk.`,
   connected_again_as: (app: string, account: string, tafs: string[], others = 0) => {
     const n = others, all = tafs.length + others;

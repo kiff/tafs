@@ -111,6 +111,7 @@ export const bg: Words = {
   connect_again_fresh_done: (app: string) => `${app} е свързан отново с новото влизане. Всеки taf, който го е използвал, пак може да го използва.`,
   connect_again_refused_words: (app: string, taf: string) => `${app} вече не приема това влизане, затова taf ${taf} не може да го използва. Свържете го отново и влезте.`,
   connect_again_shared_gone_words: (app: string, taf: string) => `Taf ${taf} използваше влизането на премахната връзка ${app}, затова сега не може да използва ${app}. Свържете го отново и влезте.`,
+  connect_removed_unread: "Премахнатите tafs не можаха да бъдат прочетени в момента, затова не се предлага нито един за почистване. Опитайте отново по-късно.",
   connect_again_signed_out_words: (app: string, taf: string) => `${app} беше изкаран от профила, затова taf ${taf} не може да го използва. Свържете го отново и влезте.`,
   connected_again_as: (app: string, account: string, tafs: string[], others = 0) => {
     const n = others, all = tafs.length + others;

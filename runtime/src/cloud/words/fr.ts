@@ -117,6 +117,7 @@ export const fr: Words = {
   connect_again_fresh_done: (app: string) => `${app} est de nouveau connecté avec la nouvelle connexion. Chaque taf qui l'utilisait peut à nouveau s'en servir.`,
   connect_again_refused_words: (app: string, taf: string) => `${app} n'accepte plus cet identifiant, donc ${taf} ne peut plus l'utiliser. Reconnectez-vous pour vous identifier.`,
   connect_again_shared_gone_words: (app: string, taf: string) => `${taf} utilisait l'identifiant ${app} d'une connexion qui a été retirée, donc il ne peut plus utiliser ${app}. Reconnectez-vous pour vous identifier.`,
+  connect_removed_unread: "Les tafs supprimés n'ont pas pu être lus pour l'instant, donc aucun n'est proposé au nettoyage. Réessayez plus tard.",
   connect_again_signed_out_words: (app: string, taf: string) => `${app} a été déconnecté, donc ${taf} ne peut plus l'utiliser. Reconnectez-vous pour vous identifier.`,
   connected_again_as: (app: string, account: string, tafs: string[], others = 0) => {
     const n = others, all = tafs.length + others;

@@ -98,6 +98,7 @@ export const ptBR: Words = {
   connect_again_fresh_done: (app: string) => `O ${app} voltou a estar conectado com o novo login. Cada taf que o usava pode voltar a usá-lo.`,
   connect_again_refused_words: (app: string, taf: string) => `O ${app} já não aceita este login, por isso ${taf} não pode usá-lo. Conecte novamente para entrar.`,
   connect_again_shared_gone_words: (app: string, taf: string) => `${taf} usava o login no ${app} de uma conexão que foi removida, por isso não pode usar o ${app} agora. Conecte novamente para entrar.`,
+  connect_removed_unread: "Não foi possível ler os tafs removidos agora, então nenhum é oferecido para limpar. Tente de novo mais tarde.",
   connect_again_signed_out_words: (app: string, taf: string) => `A sessão no ${app} foi terminada, por isso ${taf} não pode usá-lo. Conecte novamente para entrar.`,
   connected_again_as: (app: string, account: string, tafs: string[], others = 0) => {
     const n = others, all = tafs.length + others;

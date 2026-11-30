@@ -118,6 +118,7 @@ export const ja: Words = {
   connect_again_fresh_done: (app: string) => `${app}を新しいサインインで再接続しました。それを使っていたすべてのtafが再び使用できます。`,
   connect_again_refused_words: (app: string, taf: string) => `${app}がこのサインインを受け付けなくなったため、${taf}は使用できません。再接続してサインインしてください。`,
   connect_again_shared_gone_words: (app: string, taf: string) => `${taf}は削除された接続の${app}のサインインを使っていたため、現在${app}を使用できません。再接続してサインインしてください。`,
+  connect_removed_unread: "削除した taf を今は読み込めなかったため、消去の候補は表示されません。後でもう一度お試しください。",
   connect_again_signed_out_words: (app: string, taf: string) => `${app}からサインアウトされたため、${taf}は使用できません。再接続してサインインしてください。`,
   connected_again_as: (app: string, account: string, tafs: string[], others = 0) => {
     const n = others, all = tafs.length + others;

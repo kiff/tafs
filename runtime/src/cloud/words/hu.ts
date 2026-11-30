@@ -111,6 +111,7 @@ export const hu: Words = {
   connect_again_fresh_done: (app: string) => `A(z) ${app} újra csatlakoztatva az új bejelentkezéssel. Minden taf, amely használta, újra használhatja.`,
   connect_again_refused_words: (app: string, taf: string) => `A(z) ${app} már nem fogadja el ezt a bejelentkezést, ezért a(z) ${taf} taf nem tudja használni. Csatlakoztasd újra, és jelentkezz be.`,
   connect_again_shared_gone_words: (app: string, taf: string) => `A(z) ${taf} taf egy eltávolított ${app}-kapcsolat bejelentkezését használta, ezért most nem tudja használni a(z) ${app} alkalmazást. Csatlakoztasd újra, és jelentkezz be.`,
+  connect_removed_unread: "Az eltávolított tafokat most nem sikerült beolvasni, ezért egyet sem kínálunk törlésre. Próbáld újra később.",
   connect_again_signed_out_words: (app: string, taf: string) => `A(z) ${app} ki lett jelentkeztetve, ezért a(z) ${taf} taf nem tudja használni. Csatlakoztasd újra, és jelentkezz be.`,
   connected_again_as: (app: string, account: string, tafs: string[], others = 0) => {
     const n = others, all = tafs.length + others;

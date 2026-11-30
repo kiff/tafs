@@ -111,6 +111,7 @@ export const sl: Words = {
   connect_again_fresh_done: (app: string) => `${app} je spet povezan z novo prijavo. Vsak taf, ki ga je uporabljal, ga spet lahko uporablja.`,
   connect_again_refused_words: (app: string, taf: string) => `${app} te prijave ne sprejema več, zato ga taf ${taf} ne more uporabljati. Poveži ga znova in se prijavi.`,
   connect_again_shared_gone_words: (app: string, taf: string) => `Taf ${taf} je uporabljal prijavo odstranjene povezave ${app}, zato zdaj ne more uporabljati ${app}. Poveži ga znova in se prijavi.`,
+  connect_removed_unread: "Odstranjenih tafov trenutno ni bilo mogoče prebrati, zato nobeden ni ponujen za čiščenje. Poskusite znova pozneje.",
   connect_again_signed_out_words: (app: string, taf: string) => `${app} je bil odjavljen, zato ga taf ${taf} ne more uporabljati. Poveži ga znova in se prijavi.`,
   connected_again_as: (app: string, account: string, tafs: string[], others = 0) => {
     const n = others, all = tafs.length + others;
