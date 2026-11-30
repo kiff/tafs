@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fourteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@16", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@41", "did-this-happen@1", "draft-the-card@57", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@23", "set-up-a-taf@16", "the-dial@8", "the-tafs@2", "usage-and-plans@3"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@17", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@41", "did-this-happen@1", "draft-the-card@57", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@23", "set-up-a-taf@16", "the-dial@8", "the-tafs@2", "usage-and-plans@3"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -111,9 +111,9 @@ describe("Coach's skills, as files", () => {
       // connect-an-app at 2,520 and draft-the-card at 2,455: a Qonto invoice's finalise or send comes with get_client_invoice
       // and get_client, on its connection and its Card: KIFF reads both, as the taf, to show the owner what each send
       // finalises or sends and to whom, and refuses the send without them, or when the taf can also change clients.
-      // a-browser-taf at 1,960 (@16: a list read by the shop's own sort); at 1,880: its Card names the grant's own tools (browse_open_4vxj; KIFF refused a Card naming
+      // a-browser-taf at 2,085 (@17 adds how a taf names its links; @16: a list read by the shop's own sort); at 1,880: its Card names the grant's own tools (browse_open_4vxj; KIFF refused a Card naming
       // browse_open), and a taf opens one page at a time (seven opens at once stalled the owner's Chrome, 29 Nov).
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2030, "connect-an-app": 2520, "draft-the-card": 2455, "name-the-tools": 1980, "a-browser-taf": 1960 };
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2030, "connect-an-app": 2520, "draft-the-card": 2455, "name-the-tools": 1980, "a-browser-taf": 2085 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -620,6 +620,8 @@ describe("Coach's core", () => {
     expect(browser).toContain("A title says what the tool does, in the owner's language, as plainly as planque's own: \"Open a page\", \"Read a page\". Never a screenshot or a picture: reading a page keeps none.");
     expect(browser).toContain("Nothing it writes promises a screenshot or a picture of a page: reading a page keeps none; the taf opens a page and reads it.");
     expect(browser).not.toMatch(/take a screenshot|takes a screenshot|with a screenshot/i);
+    // A taf gave its links bare and percent-encoded, which no chat taps: its instructions name each link, as Markdown.
+    expect(browser).toContain("**The links it gives:** a job that reports a page (a price and where it is) says, in its instructions, to give each link with a readable name, from the page's own words (its title, the product's name, the words searched), as a Markdown link: [Shop: 55 inch TV](https://shop.example/search/55-inch-tv). Never a bare address, an address as its name, or %20 and other codes in a name, and no brackets, parentheses or line breaks in a name. The address is the page's own, exactly as the taf opened it or a read gave it.");
     // A browser request marked browse_open read_only, and asked again it copied the old grant's "take a screenshot" title:
     // no browser tool is read_only (each opens its page's address), and every request writes its tools anew.
     expect(browser).toContain("No browser tool is read_only, browse_read included: each opens the page at its address, and opening a page can act on a site.");
