@@ -132,5 +132,8 @@
   },
   "KIFF/PurchaseReceipt.swift": {
     "_6t9hrjlcGOCqoGUrOf95mAk6oW9Z8zEj1_rtj2c4Pg": "KIFF's pinned receipt key (kiff-receipts-1, raw Ed25519, base64url), never words"
+  },
+  "KIFF/ChromeQRPairing.swift": {
+    "TAFS-PAIR:1:": "the pairing QR's protocol prefix, matched and never shown"
   }
 }
