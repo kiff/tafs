@@ -260,6 +260,8 @@ export const bg: Words = {
   approval_reason_card: (taf: string) => `Дайте на taf ${taf} неговата Card`,
   approval_reason_connect_unnamed: (vendor: string) => `Свържете ${vendor}`,
   approval_reason_card_unnamed: "Дайте на taf неговата Card",
+  approval_reason_no_app: (taf: string) => `Настройте taf ${taf} да работи само от вратата си, без приложение и без Card`,
+  approval_reason_no_app_unnamed: "Настройте taf да работи само от вратата си, без приложение и без Card",
   work_waiting_answer: "Чака отговор",
   work_waiting_event: (event: string) => `Чака събитие на приложението: ${event}`,
   work_done_at: (t: When) => `Готово ${at(t)}`,

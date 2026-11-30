@@ -197,6 +197,8 @@ export const ptBR: Words = {
   approval_reason_card: (taf: string) => `Dar a ${taf} seu Card`,
   approval_reason_connect_unnamed: (vendor: string) => `Conectar ${vendor}`,
   approval_reason_card_unnamed: "Dar ao taf seu Card",
+  approval_reason_no_app: (taf: string) => `Configurar ${taf} para trabalhar só pela porta dele, sem app nem Card`,
+  approval_reason_no_app_unnamed: "Configurar o taf para trabalhar só pela porta dele, sem app nem Card",
   work_waiting_answer: "Aguardando uma resposta",
   work_waiting_event: (event) => `Aguardando o evento ${event} do app`,
   run_failed_error: "Parou em um erro. Nada foi feito depois disso.",

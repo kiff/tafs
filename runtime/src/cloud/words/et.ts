@@ -260,6 +260,8 @@ export const et: Words = {
   approval_reason_card: (taf: string) => `Anna tafile ${taf} selle Card`,
   approval_reason_connect_unnamed: (vendor: string) => `Ühenda ${vendor}`,
   approval_reason_card_unnamed: "Anna tafile selle Card",
+  approval_reason_no_app: (taf: string) => `Seadista taf ${taf} töötama ainult oma uksest, ilma rakenduse ja Cardita`,
+  approval_reason_no_app_unnamed: "Seadista taf töötama ainult oma uksest, ilma rakenduse ja Cardita",
   work_waiting_answer: "Ootab vastust",
   work_waiting_event: (event: string) => `Ootab rakenduse sündmust: ${event}`,
   work_done_at: (t: When) => `Valmis ${at(t)}`,

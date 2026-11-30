@@ -266,6 +266,8 @@ export const nl: Words = {
   approval_reason_card: (taf: string) => `${taf} zijn Card geven`,
   approval_reason_connect_unnamed: (vendor: string) => `${vendor} koppelen`,
   approval_reason_card_unnamed: "Het taf zijn Card geven",
+  approval_reason_no_app: (taf: string) => `${taf} zo instellen dat het alleen via zijn deur werkt, zonder app en zonder Card`,
+  approval_reason_no_app_unnamed: "Het taf zo instellen dat het alleen via zijn deur werkt, zonder app en zonder Card",
   work_waiting_answer: "Wacht op een antwoord",
   work_waiting_event: (event) => `Wacht op het ${event}-event van de app`,
   work_done_at: (t) => `Klaar ${at(t)}`,

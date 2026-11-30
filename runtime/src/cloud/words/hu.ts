@@ -260,6 +260,8 @@ export const hu: Words = {
   approval_reason_card: (taf: string) => `Card adása ennek: ${taf}`,
   approval_reason_connect_unnamed: (vendor: string) => `${vendor} csatlakoztatása`,
   approval_reason_card_unnamed: "Card adása a tafnak",
+  approval_reason_no_app: (taf: string) => `Beállítás: ${taf} csak az ajtaján keresztül dolgozik, alkalmazás és Card nélkül`,
+  approval_reason_no_app_unnamed: "Beállítás: a taf csak az ajtaján keresztül dolgozik, alkalmazás és Card nélkül",
   work_waiting_answer: "Válaszra vár",
   work_waiting_event: (event: string) => `Az alkalmazás eseményére vár: ${event}`,
   work_done_at: (t: When) => `Kész: ${at(t)}`,

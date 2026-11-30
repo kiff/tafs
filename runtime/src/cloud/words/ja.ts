@@ -267,6 +267,8 @@ export const ja: Words = {
   approval_reason_card: (taf: string) => `${taf}にCardを渡す`,
   approval_reason_connect_unnamed: (vendor: string) => `${vendor}を接続`,
   approval_reason_card_unnamed: "tafにCardを渡す",
+  approval_reason_no_app: (taf: string) => `${taf}を、アプリもCardも使わず窓口だけで働くよう設定する`,
+  approval_reason_no_app_unnamed: "tafを、アプリもCardも使わず窓口だけで働くよう設定する",
   work_waiting_answer: "回答を待っています",
   work_waiting_event: (event: string) => `アプリの${event}イベントを待っています`,
   work_done_at: (t: When) => `${at(t)}完了`,

@@ -260,6 +260,8 @@ export const id: Words = {
   approval_reason_card: (taf: string) => `Beri ${taf} Card-nya`,
   approval_reason_connect_unnamed: (vendor: string) => `Hubungkan ${vendor}`,
   approval_reason_card_unnamed: "Beri taf Card-nya",
+  approval_reason_no_app: (taf: string) => `Atur ${taf} agar bekerja hanya dari pintunya, tanpa aplikasi dan tanpa Card`,
+  approval_reason_no_app_unnamed: "Atur taf agar bekerja hanya dari pintunya, tanpa aplikasi dan tanpa Card",
   work_waiting_answer: "Menunggu jawaban",
   work_waiting_event: (event: string) => `Menunggu peristiwa aplikasi: ${event}`,
   work_done_at: (t: When) => `Selesai ${at(t)}`,

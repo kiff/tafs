@@ -264,6 +264,8 @@ export const ko: Words = {
   approval_reason_card: (taf: string) => `${taf}에 Card 주기`,
   approval_reason_connect_unnamed: (vendor: string) => `${vendor} 연결`,
   approval_reason_card_unnamed: "taf에 Card 주기",
+  approval_reason_no_app: (taf: string) => `${taf}을(를) 앱과 Card 없이 창구에서만 일하도록 설정`,
+  approval_reason_no_app_unnamed: "taf를 앱과 Card 없이 창구에서만 일하도록 설정",
   work_waiting_answer: "답변을 기다리는 중",
   work_waiting_event: (event: string) => `앱의 ${event} 이벤트를 기다리는 중`,
   work_done_at: (t: When) => `${at(t)} 완료`,

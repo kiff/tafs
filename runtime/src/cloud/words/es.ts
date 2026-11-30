@@ -266,6 +266,8 @@ export const es: Words = {
   approval_reason_card: (taf: string) => `Dar a ${taf} su Card`,
   approval_reason_connect_unnamed: (vendor: string) => `Conectar ${vendor}`,
   approval_reason_card_unnamed: "Dar al taf su Card",
+  approval_reason_no_app: (taf: string) => `Configurar ${taf} para que trabaje solo desde su puerta, sin app ni Card`,
+  approval_reason_no_app_unnamed: "Configurar el taf para que trabaje solo desde su puerta, sin app ni Card",
   work_waiting_answer: "Esperando una respuesta",
   work_waiting_event: (event) => `Esperando el evento ${event} de la app`,
   work_done_at: (t) => `Hecho ${at(t)}`,
