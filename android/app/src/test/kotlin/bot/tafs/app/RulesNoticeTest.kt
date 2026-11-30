@@ -16,6 +16,8 @@ import bot.tafs.app.kiff.agreedNoticeShown
 import bot.tafs.app.model.Res
 import bot.tafs.app.model.Words
 import bot.tafs.app.views.CONFIRM_NO_RULES
+import bot.tafs.app.views.CONFIRM_RULES_TRY_AGAIN
+import androidx.compose.ui.test.performClick
 import bot.tafs.app.views.CoachActions
 import bot.tafs.app.views.CoachCard
 import bot.tafs.app.views.NOTICE_TEXT
@@ -85,9 +87,34 @@ class RulesNoticeTest {
     compose.setContent { TafsTheme { CoachCard(thread[0], AppState(coachComponents = thread), actions) } }
     assertEquals(0, compose.onAllNodesWithText("Agree").fetchSemanticsNodes().size)
     compose.onNodeWithTag(CONFIRM_NO_RULES).assertIsDisplayed()
-    compose.onNodeWithText(Words.Error.ours).assertIsDisplayed()
+    compose.onNodeWithText(Words.Coach.rulesNotShown).assertIsDisplayed()
+    // A taf's own chat has no read of the thread to offer: no Try again there.
+    assertEquals(0, compose.onAllNodesWithTag(CONFIRM_RULES_TRY_AGAIN).fetchSemanticsNodes().size)
     // "Change something" agrees to nothing: it stays, the owner's way out of rules that didn't come through.
     compose.onNodeWithText("Change something").assertIsDisplayed()
+  }
+
+  /**
+   * Coach's chat reads its thread again: Try again, under the line, so Agree shows under the notice if it arrives. It says the
+   * rules didn't come through, never "nothing to agree to" beside a working Agree.
+   */
+  @Test fun inCoachsChatTheHeldBackConfirmOffersTryAgainWhichReadsTheThreadAgain() {
+    var reads = 0
+    val thread = listOf(shown(confirm))
+    compose.setContent { TafsTheme { CoachCard(thread[0], AppState(coachComponents = thread), CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}, rereadThread = { reads++ })) } }
+    compose.onNodeWithText(Words.Coach.rulesNotShown).assertIsDisplayed()
+    compose.onNodeWithTag(CONFIRM_RULES_TRY_AGAIN).assertIsDisplayed().performClick()
+    assertEquals(1, reads)
+    assertEquals(0, compose.onAllNodesWithText("Agree").fetchSemanticsNodes().size)
+    compose.onNodeWithText("Change something").assertIsDisplayed()
+  }
+
+  @Test fun underItsNoticeTheConfirmSaysNothingOfMissingRules() {
+    val thread = listOf(shown(notice), shown(confirm, at = "03:25"))
+    compose.setContent { TafsTheme { CoachCard(thread[1], AppState(coachComponents = thread), CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}, rereadThread = {})) } }
+    compose.onNodeWithText("Agree").assertIsDisplayed()
+    assertEquals(0, compose.onAllNodesWithText(Words.Coach.rulesNotShown).fetchSemanticsNodes().size)
+    assertEquals(0, compose.onAllNodesWithTag(CONFIRM_RULES_TRY_AGAIN).fetchSemanticsNodes().size)
   }
 
   @Test fun onlyTheNewestCardWithThatIdAboveTheConfirmCountsAndOnlyWithItsRules() {
