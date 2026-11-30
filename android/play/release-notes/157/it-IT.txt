@@ -1,0 +1,3 @@
+• Le regole di Coach ora compaiono subito sopra la domanda che ti chiede di accettarle, e puoi accettare solo quando ci sono. Se non arrivano, puoi comunque modificare qualcosa.
+• Account › Chrome: associa un Chrome scansionando il codice mostrato dal suo pannello laterale tafs, poi controlla che le due schermate mostrino gli stessi quattro caratteri prima dell'impronta.
+• Una riga di pagamento che l'app non può mostrare per intero non si può più approvare.

@@ -1,0 +1,3 @@
+• Zasady Coacha pokazują się teraz tuż nad pytaniem o zgodę na nie, a zgodzić się możesz dopiero, gdy są widoczne. Jeśli nie dotrą, nadal możesz coś zmienić.
+• Konto › Chrome: sparuj Chrome, skanując kod z jego panelu bocznego tafs, i przed odciskiem palca sprawdź, czy oba ekrany pokazują te same cztery znaki.
+• Pozycji płatności, której aplikacja nie może pokazać w całości, nie można już zatwierdzić.

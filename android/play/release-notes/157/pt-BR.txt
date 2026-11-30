@@ -1,0 +1,3 @@
+• As regras do Coach agora aparecem logo acima da pergunta que pede que você as aceite, e você só pode aceitar quando elas estão lá. Se não chegarem, você ainda pode mudar algo.
+• Conta › Chrome: conecte um Chrome lendo o código que o painel lateral do tafs mostra e confira se as duas telas mostram os mesmos quatro caracteres antes da sua digital.
+• Uma linha de pagamento que o app não consegue mostrar por inteiro não pode mais ser aprovada.
