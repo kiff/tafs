@@ -1,0 +1,2 @@
+• Se le regole di Coach non arrivano, ora l'app lo dice invece di proporre Accetta, e puoi riprovare.
+• Collega app: se i tafs rimossi non si possono leggere in quel momento, ora l'app lo dice invece di non mostrare nulla da pulire.

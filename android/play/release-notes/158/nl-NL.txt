@@ -1,0 +1,2 @@
+• Komen de regels van Coach niet door, dan zegt de app dat nu in plaats van Instemmen aan te bieden, en kun je het opnieuw proberen.
+• Apps koppelen: kunnen verwijderde tafs even niet worden gelezen, dan zegt de app dat nu in plaats van niets te tonen om op te ruimen.

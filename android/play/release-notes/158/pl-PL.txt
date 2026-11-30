@@ -1,0 +1,2 @@
+• Jeśli zasady Coacha nie dotrą, aplikacja mówi to teraz, zamiast pokazywać Zgadzam się, i możesz spróbować ponownie.
+• Połącz aplikacje: jeśli usuniętych tafów nie da się chwilowo odczytać, aplikacja mówi to teraz, zamiast nie pokazywać niczego do wyczyszczenia.
