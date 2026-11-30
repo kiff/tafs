@@ -153,6 +153,7 @@
   "coach.result.see_version": "ნახეთ ვერსია {version}",
   "coach.result.set_up": "დაყენდა · {taf}",
   "coach.result.version_made": "ვერსია {version} შეიქმნა.",
+  "coach.rules_not_shown": "წესები ვერ მოვიდა, ამიტომ ჯერ დასათანხმებელი არაფერია.",
   "coach.send_when_answer_done": "გააგზავნეთ, როცა ეს პასუხი დასრულდება",
   "coach.setting_up": "ყენდება {name}…",
   "coach.setup_changed_request_see_below": "Setup-მა ეს მოთხოვნა შეცვალა: იხილეთ ქვემოთ",

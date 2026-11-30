@@ -168,6 +168,16 @@
   "connect.through_provider": "{vendor} তার সংযোগ প্রদানকারীর মাধ্যমে সাইন ইন করে। আবার সাইন ইন করতে প্রবেশাধিকার সরান এবং আবার সংযুক্ত করুন।",
   "connect.used_by.many": "রাখা হয়েছে: {names}-এর Card এটি ব্যবহার করে",
   "connect.used_by.one": "রাখা হয়েছে: {name}-এর Card এটি ব্যবহার করে",
+  "connect.v2.apps": "অ্যাপ",
+  "connect.v2.browsers": "ব্রাউজার",
+  "connect.v2.checking": "অ্যাক্সেস সরানো হয়েছে কি না দেখা হচ্ছে…",
+  "connect.v2.more_sites": {
+    "one": "এবং আরও {count}টি",
+    "other": "এবং আরও {count}টি"
+  },
+  "connect.v2.not_confirmed": "এখনো নিশ্চিত হয়নি",
+  "connect.v2.pick": "একটি সংযোগ বেছে নিন, তার সাইট ও taf দেখতে।",
+  "connect.v2.removed": "অ্যাক্সেস সরানো হয়েছে",
   "connect.which_taf": "এটি কোন taf-এর জন্য?",
   "connect.words_another_connection_than_one": "এই কথাগুলো দেখানো সংযোগের নয়, অন্য সংযোগের। কিছুই অনুমোদন করা যায় না।",
   "connect.words_mismatch": "এই সংযোগের জন্য KIFF-এর কথা যাচাইয়ে টেকে না ({what})। কিছু অনুমোদিত হয়নি।"

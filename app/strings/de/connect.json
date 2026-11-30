@@ -168,6 +168,16 @@
   "connect.through_provider": "{vendor} meldet sich über seinen Verbindungsanbieter an. Um dich erneut anzumelden, entferne den Zugriff und verbinde es neu.",
   "connect.used_by.many": "Behalten: Die Cards von {names} nutzen sie",
   "connect.used_by.one": "Behalten: {name|possessive} Card nutzt sie",
+  "connect.v2.apps": "Apps",
+  "connect.v2.browsers": "Browser",
+  "connect.v2.checking": "Wird geprüft, ob der Zugriff entfernt wurde…",
+  "connect.v2.more_sites": {
+    "one": "und {count} weitere",
+    "other": "und {count} weitere"
+  },
+  "connect.v2.not_confirmed": "Noch nicht bestätigt",
+  "connect.v2.pick": "Wähle eine Verbindung, um ihre Seiten und tafs zu sehen.",
+  "connect.v2.removed": "Zugriff entfernt",
   "connect.which_taf": "Für welchen taf ist das?",
   "connect.words_another_connection_than_one": "Diese Worte gehören zu einer anderen Verbindung als der angezeigten. Es kann nichts genehmigt werden.",
   "connect.words_mismatch": "KIFFs Worte zu dieser Verbindung lassen sich nicht bestätigen ({what}). Es wurde nichts genehmigt."

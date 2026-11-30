@@ -816,6 +816,7 @@
     <string name="coach_result_see_version">មើលកំណែ %1$s</string>
     <string name="coach_result_set_up">បានរៀបចំ · %1$s</string>
     <string name="coach_result_version_made">កំណែ %1$s ត្រូវបានបង្កើត។</string>
+    <string name="coach_rules_not_shown">ច្បាប់មិនបានមកដល់ទេ ដូច្នេះមិនទាន់មានអ្វីត្រូវយល់ព្រមនៅឡើយ។</string>
     <string name="coach_send_when_answer_done">ផ្ញើនៅពេលចម្លើយនេះរួចរាល់</string>
     <string name="coach_setting_up">កំពុងរៀបចំ %1$s…</string>
     <string name="coach_setup_changed_request_see_below">ការរៀបចំបានផ្លាស់ប្តូរសំណើនេះ៖ មើលខាងក្រោម</string>
@@ -1069,6 +1070,15 @@
     <string name="connect_through_provider">%1$s ចូលតាមរយៈអ្នកផ្តល់ការតភ្ជាប់របស់វា។ ដើម្បីចូលម្តងទៀត សូមដកការចូលប្រើ ហើយភ្ជាប់វាម្តងទៀត។</string>
     <string name="connect_used_by_many">បានរក្សាទុក៖ Card របស់ %1$s ប្រើវា</string>
     <string name="connect_used_by_one">បានរក្សាទុក៖ Card របស់ %1$s ប្រើវា</string>
+    <string name="connect_v2_apps">កម្មវិធី</string>
+    <string name="connect_v2_browsers">កម្មវិធីរុករក</string>
+    <string name="connect_v2_checking">កំពុងពិនិត្យថាតើសិទ្ធិចូលប្រើត្រូវបានដកហើយឬនៅ…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="other">និង %1$s ទៀត</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">មិនទាន់បានបញ្ជាក់នៅឡើយ</string>
+    <string name="connect_v2_pick">ជ្រើសរើសការតភ្ជាប់មួយ ដើម្បីមើលគេហទំព័រ និង taf របស់វា។</string>
+    <string name="connect_v2_removed">បានដកសិទ្ធិចូលប្រើហើយ</string>
     <string name="connect_which_taf">តើនេះសម្រាប់ taf មួយណា?</string>
     <string name="connect_words_another_connection_than_one">ពាក្យទាំងនេះសម្រាប់ការតភ្ជាប់ផ្សេងពីការតភ្ជាប់ដែលបានបង្ហាញ។ មិនអាចអនុម័តអ្វីបានទេ។</string>
     <string name="connect_words_mismatch">ពាក្យរបស់ KIFF សម្រាប់ការតភ្ជាប់នេះមិនត្រូវគ្នាទេ (%1$s)។ គ្មានអ្វីត្រូវបានអនុម័តទេ។</string>

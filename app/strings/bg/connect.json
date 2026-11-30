@@ -168,6 +168,16 @@
   "connect.through_provider": "{vendor} влиза чрез своя доставчик на връзки. За да влезете отново, премахнете достъпа и го свържете отново.",
   "connect.used_by.many": "Запазено: Cards на {names} го използват",
   "connect.used_by.one": "Запазено: Card на {name} го използва",
+  "connect.v2.apps": "Приложения",
+  "connect.v2.browsers": "Браузъри",
+  "connect.v2.checking": "Проверява се дали достъпът е премахнат…",
+  "connect.v2.more_sites": {
+    "one": "и още {count}",
+    "other": "и още {count}"
+  },
+  "connect.v2.not_confirmed": "Още не е потвърдено",
+  "connect.v2.pick": "Изберете връзка, за да видите нейните сайтове и tafs.",
+  "connect.v2.removed": "Достъпът е премахнат",
   "connect.which_taf": "За кой taf е това?",
   "connect.words_another_connection_than_one": "Този текст е за друга връзка, а не за показаната. Нищо не може да бъде одобрено.",
   "connect.words_mismatch": "Текстът на KIFF за тази връзка не се потвърждава ({what}). Нищо не беше одобрено."

@@ -849,6 +849,7 @@
     <string name="coach_result_see_version">ნახეთ ვერსია %1$s</string>
     <string name="coach_result_set_up">დაყენდა · %1$s</string>
     <string name="coach_result_version_made">ვერსია %1$s შეიქმნა.</string>
+    <string name="coach_rules_not_shown">წესები ვერ მოვიდა, ამიტომ ჯერ დასათანხმებელი არაფერია.</string>
     <string name="coach_send_when_answer_done">გააგზავნეთ, როცა ეს პასუხი დასრულდება</string>
     <string name="coach_setting_up">ყენდება %1$s…</string>
     <string name="coach_setup_changed_request_see_below">Setup-მა ეს მოთხოვნა შეცვალა: იხილეთ ქვემოთ</string>
@@ -1109,6 +1110,16 @@
     <string name="connect_through_provider">%1$s შედის თავისი კავშირის პროვაიდერის მეშვეობით. ხელახლა შესასვლელად ამოიღეთ წვდომა და დააკავშირეთ ხელახლა.</string>
     <string name="connect_used_by_many">შენარჩუნდა: იყენებენ Card-ები: %1$s</string>
     <string name="connect_used_by_one">შენარჩუნდა: იყენებს Card: %1$s</string>
+    <string name="connect_v2_apps">აპები</string>
+    <string name="connect_v2_browsers">ბრაუზერები</string>
+    <string name="connect_v2_checking">მოწმდება, მოიხსნა თუ არა წვდომა…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">და კიდევ %1$s</item>
+        <item quantity="other">და კიდევ %1$s</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">ჯერ არ დადასტურებულა</string>
+    <string name="connect_v2_pick">აირჩიეთ კავშირი, რომ ნახოთ მისი საიტები და tafs.</string>
+    <string name="connect_v2_removed">წვდომა მოხსნილია</string>
     <string name="connect_which_taf">რომელი taf-ისთვისაა ეს?</string>
     <string name="connect_words_another_connection_than_one">ეს სიტყვები სხვა კავშირისთვისაა, ვიდრე ნაჩვენები. არაფრის დამტკიცება შეუძლებელია.</string>
     <string name="connect_words_mismatch">KIFF-ის სიტყვები ამ კავშირისთვის არ დასტურდება (%1$s). არაფერი დამტკიცებულა.</string>

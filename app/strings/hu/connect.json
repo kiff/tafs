@@ -168,6 +168,16 @@
   "connect.through_provider": "{vendor} a kapcsolatszolgáltatóján keresztül jelentkezik be. Az újbóli bejelentkezéshez szüntesd meg a hozzáférést, és csatlakoztasd újra.",
   "connect.used_by.many": "Megtartva: ezek Cardjai használják: {names}",
   "connect.used_by.one": "Megtartva: ennek a Cardja használja: {name}",
+  "connect.v2.apps": "Alkalmazások",
+  "connect.v2.browsers": "Böngészők",
+  "connect.v2.checking": "Ellenőrzés, hogy a hozzáférés eltávolításra került-e…",
+  "connect.v2.more_sites": {
+    "one": "és még {count}",
+    "other": "és még {count}"
+  },
+  "connect.v2.not_confirmed": "Még nincs megerősítve",
+  "connect.v2.pick": "Válassz egy kapcsolatot a webhelyei és tafjai megtekintéséhez.",
+  "connect.v2.removed": "Hozzáférés eltávolítva",
   "connect.which_taf": "Melyik tafhoz tartozik?",
   "connect.words_another_connection_than_one": "Ez a szöveg egy másik kapcsolathoz tartozik, mint a megjelenített. Semmi sem hagyható jóvá.",
   "connect.words_mismatch": "A KIFF szövege ehhez a kapcsolathoz nem stimmel ({what}). Semmi sem lett jóváhagyva."

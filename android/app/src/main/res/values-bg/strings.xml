@@ -849,6 +849,7 @@
     <string name="coach_result_see_version">Вижте версия %1$s</string>
     <string name="coach_result_set_up">Настроено · %1$s</string>
     <string name="coach_result_version_made">Версия %1$s е създадена.</string>
+    <string name="coach_rules_not_shown">Правилата не пристигнаха, така че все още няма с какво да се съгласите.</string>
     <string name="coach_send_when_answer_done">Изпращане, когато този отговор е готов</string>
     <string name="coach_setting_up">Настройване на %1$s…</string>
     <string name="coach_setup_changed_request_see_below">Setup промени тази заявка: вижте по-долу</string>
@@ -1109,6 +1110,16 @@
     <string name="connect_through_provider">%1$s влиза чрез своя доставчик на връзки. За да влезете отново, премахнете достъпа и го свържете отново.</string>
     <string name="connect_used_by_many">Запазено: Cards на %1$s го използват</string>
     <string name="connect_used_by_one">Запазено: Card на %1$s го използва</string>
+    <string name="connect_v2_apps">Приложения</string>
+    <string name="connect_v2_browsers">Браузъри</string>
+    <string name="connect_v2_checking">Проверява се дали достъпът е премахнат…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">и още %1$s</item>
+        <item quantity="other">и още %1$s</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Още не е потвърдено</string>
+    <string name="connect_v2_pick">Изберете връзка, за да видите нейните сайтове и tafs.</string>
+    <string name="connect_v2_removed">Достъпът е премахнат</string>
     <string name="connect_which_taf">За кой taf е това?</string>
     <string name="connect_words_another_connection_than_one">Този текст е за друга връзка, а не за показаната. Нищо не може да бъде одобрено.</string>
     <string name="connect_words_mismatch">Текстът на KIFF за тази връзка не се потвърждава (%1$s). Нищо не беше одобрено.</string>

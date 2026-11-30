@@ -153,6 +153,7 @@
   "coach.result.see_version": "Ver la versión {version}",
   "coach.result.set_up": "Configurado · {taf}",
   "coach.result.version_made": "La versión {version} está creada.",
+  "coach.rules_not_shown": "Las reglas no llegaron, así que todavía no hay nada que aceptar.",
   "coach.send_when_answer_done": "Envía cuando termine esta respuesta",
   "coach.setting_up": "Configurando {name}…",
   "coach.setup_changed_request_see_below": "Configuración cambió esta solicitud: mira abajo",

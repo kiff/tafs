@@ -981,6 +981,7 @@
     <string name="coach_result_see_version">عرض النسخة %1$s</string>
     <string name="coach_result_set_up">تم الإعداد · %1$s</string>
     <string name="coach_result_version_made">تم إنشاء النسخة %1$s.</string>
+    <string name="coach_rules_not_shown">لم تصل القواعد، لذا لا يوجد بعد ما توافق عليه.</string>
     <string name="coach_send_when_answer_done">أرسل عندما ينتهي هذا الرد</string>
     <string name="coach_setting_up">جارٍ إعداد %1$s…</string>
     <string name="coach_setup_changed_request_see_below">غيّر Setup هذا الطلب: انظر أدناه</string>
@@ -1269,6 +1270,20 @@
     <string name="connect_through_provider">يسجّل %1$s الدخول عبر مزوّد الاتصال الخاص به. لتسجيل الدخول مرة أخرى، أزل الوصول ثم اربطه من جديد.</string>
     <string name="connect_used_by_many">أُبقي: تستخدمه Cards الخاصة بـ %1$s</string>
     <string name="connect_used_by_one">أُبقي: تستخدمه Card الخاصة بـ %1$s</string>
+    <string name="connect_v2_apps">التطبيقات</string>
+    <string name="connect_v2_browsers">المتصفحات</string>
+    <string name="connect_v2_checking">جارٍ التحقق مما إذا كان الوصول قد أُزيل…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="zero">و%1$s غيرها</item>
+        <item quantity="one">وموقع آخر</item>
+        <item quantity="two">وموقعان آخران</item>
+        <item quantity="few">و%1$s مواقع أخرى</item>
+        <item quantity="many">و%1$s موقعًا آخر</item>
+        <item quantity="other">و%1$s موقع آخر</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">لم يتأكد بعد</string>
+    <string name="connect_v2_pick">اختر اتصالًا لترى مواقعه وtafs الخاصة به.</string>
+    <string name="connect_v2_removed">تمت إزالة الوصول</string>
     <string name="connect_which_taf">لأي taf هذا؟</string>
     <string name="connect_words_another_connection_than_one">هذه الكلمات لاتصال آخر غير المعروض. لا يمكن الموافقة على شيء.</string>
     <string name="connect_words_mismatch">كلمات KIFF لهذا الاتصال لا تجتاز التحقق (%1$s). لم تتم الموافقة على شيء.</string>

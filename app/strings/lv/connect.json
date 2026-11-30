@@ -175,6 +175,17 @@
   "connect.through_provider": "{vendor} pierakstās caur savu savienojumu nodrošinātāju. Lai pierakstītos vēlreiz, noņem piekļuvi un pievieno to vēlreiz.",
   "connect.used_by.many": "Paturēts: to izmanto šo taf Card: {names}",
   "connect.used_by.one": "Paturēts: to izmanto taf {name} Card",
+  "connect.v2.apps": "Lietotnes",
+  "connect.v2.browsers": "Pārlūki",
+  "connect.v2.checking": "Pārbauda, vai piekļuve tika noņemta…",
+  "connect.v2.more_sites": {
+    "zero": "un vēl {count}",
+    "one": "un vēl {count}",
+    "other": "un vēl {count}"
+  },
+  "connect.v2.not_confirmed": "Vēl nav apstiprināts",
+  "connect.v2.pick": "Izvēlies savienojumu, lai redzētu tā vietnes un taf.",
+  "connect.v2.removed": "Piekļuve noņemta",
   "connect.which_taf": "Kuram taf tas ir?",
   "connect.words_another_connection_than_one": "Šis formulējums ir citam savienojumam, nevis parādītajam. Neko nevar apstiprināt.",
   "connect.words_mismatch": "KIFF formulējums šim savienojumam neatbilst pārbaudei ({what}). Nekas netika apstiprināts."

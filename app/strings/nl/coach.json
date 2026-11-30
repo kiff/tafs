@@ -153,6 +153,7 @@
   "coach.result.see_version": "Versie {version} bekijken",
   "coach.result.set_up": "Ingesteld · {taf}",
   "coach.result.version_made": "Versie {version} is gemaakt.",
+  "coach.rules_not_shown": "De regels zijn niet doorgekomen, dus er is nog niets om mee in te stemmen.",
   "coach.send_when_answer_done": "Verzend zodra dit antwoord klaar is",
   "coach.setting_up": "{name} instellen…",
   "coach.setup_changed_request_see_below": "Setup heeft dit verzoek gewijzigd: zie hieronder",

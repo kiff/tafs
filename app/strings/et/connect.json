@@ -168,6 +168,16 @@
   "connect.through_provider": "{vendor} logib sisse oma ühendusteenuse kaudu. Uuesti sisselogimiseks eemalda juurdepääs ja ühenda see uuesti.",
   "connect.used_by.many": "Alles hoitud: seda kasutavad nende tafide Cardid: {names}",
   "connect.used_by.one": "Alles hoitud: tafi {name} Card kasutab seda",
+  "connect.v2.apps": "Rakendused",
+  "connect.v2.browsers": "Brauserid",
+  "connect.v2.checking": "Kontrollin, kas juurdepääs eemaldati…",
+  "connect.v2.more_sites": {
+    "one": "ja veel {count}",
+    "other": "ja veel {count}"
+  },
+  "connect.v2.not_confirmed": "Pole veel kinnitatud",
+  "connect.v2.pick": "Vali ühendus, et näha selle saite ja tafe.",
+  "connect.v2.removed": "Juurdepääs eemaldatud",
   "connect.which_taf": "Millise tafi jaoks see on?",
   "connect.words_another_connection_than_one": "Need sõnad on teise ühenduse kohta kui näidatu. Midagi ei saa kinnitada.",
   "connect.words_mismatch": "KIFFi sõnad selle ühenduse kohta ei pea paika ({what}). Midagi ei kinnitatud."

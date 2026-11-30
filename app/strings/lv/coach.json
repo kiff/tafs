@@ -153,6 +153,7 @@
   "coach.result.see_version": "Skatīt versiju {version}",
   "coach.result.set_up": "Iestatīts · {taf}",
   "coach.result.version_made": "Versija {version} ir izveidota.",
+  "coach.rules_not_shown": "Noteikumi nav saņemti, tāpēc vēl nav, kam piekrist.",
   "coach.send_when_answer_done": "Sūtīt, kad šī atbilde būs gatava",
   "coach.setting_up": "Iestata {name}…",
   "coach.setup_changed_request_see_below": "Setup mainīja šo pieprasījumu: skaties zemāk",

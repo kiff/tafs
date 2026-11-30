@@ -153,6 +153,7 @@
   "coach.result.see_version": "Mira la versió {version}",
   "coach.result.set_up": "Configurat · {taf}",
   "coach.result.version_made": "La versió {version} està feta.",
+  "coach.rules_not_shown": "Les regles no han arribat, així que encara no hi ha res a acceptar.",
   "coach.send_when_answer_done": "Envia quan aquesta resposta acabi",
   "coach.setting_up": "Configurant {name}…",
   "coach.setup_changed_request_see_below": "Configuració ha canviat aquesta sol·licitud: mira a sota",

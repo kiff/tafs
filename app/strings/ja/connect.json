@@ -161,6 +161,15 @@
   "connect.through_provider": "{vendor}は接続プロバイダーを通じてサインインします。もう一度サインインするには、アクセスを削除して再接続してください。",
   "connect.used_by.many": "保持：{names}のCardが使っています",
   "connect.used_by.one": "保持：{name}のCardが使っています",
+  "connect.v2.apps": "アプリ",
+  "connect.v2.browsers": "ブラウザ",
+  "connect.v2.checking": "アクセスが削除されたか確認しています…",
+  "connect.v2.more_sites": {
+    "other": "ほか{count}件"
+  },
+  "connect.v2.not_confirmed": "まだ確認できていません",
+  "connect.v2.pick": "接続を選ぶと、そのサイトとtafが表示されます。",
+  "connect.v2.removed": "アクセスを削除しました",
   "connect.which_taf": "どのtaf用ですか？",
   "connect.words_another_connection_than_one": "この説明は表示されている接続とは別の接続のものです。何も承認できません。",
   "connect.words_mismatch": "この接続に関するKIFFの説明が一致しません（{what}）。何も承認されていません。"

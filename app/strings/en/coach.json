@@ -153,6 +153,7 @@
   "coach.result.see_version": "See version {version}",
   "coach.result.set_up": "Set up · {taf}",
   "coach.result.version_made": "Version {version} is made.",
+  "coach.rules_not_shown": "The rules didn't come through, so there's nothing to agree to yet.",
   "coach.send_when_answer_done": "Send when this answer is done",
   "coach.setting_up": "Setting up {name}…",
   "coach.setup_changed_request_see_below": "Setup changed this request: see below",

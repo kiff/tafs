@@ -182,6 +182,18 @@
   "connect.through_provider": "{vendor} loguje się przez swojego dostawcę połączeń. Aby zalogować się ponownie, usuń dostęp i połącz go jeszcze raz.",
   "connect.used_by.many": "Zachowane: używają go Card tafs {names}",
   "connect.used_by.one": "Zachowane: używa go Card {name}",
+  "connect.v2.apps": "Aplikacje",
+  "connect.v2.browsers": "Przeglądarki",
+  "connect.v2.checking": "Sprawdzanie, czy dostęp został usunięty…",
+  "connect.v2.more_sites": {
+    "one": "i jeszcze {count}",
+    "few": "i jeszcze {count}",
+    "many": "i jeszcze {count}",
+    "other": "i jeszcze {count}"
+  },
+  "connect.v2.not_confirmed": "Jeszcze niepotwierdzone",
+  "connect.v2.pick": "Wybierz połączenie, aby zobaczyć jego witryny i tafs.",
+  "connect.v2.removed": "Dostęp usunięty",
   "connect.which_taf": "Dla którego tafa to jest?",
   "connect.words_another_connection_than_one": "Ten opis dotyczy innego połączenia niż pokazane. Nic nie można zatwierdzić.",
   "connect.words_mismatch": "Opis KIFF dla tego połączenia się nie zgadza ({what}). Nic nie zostało zatwierdzone."

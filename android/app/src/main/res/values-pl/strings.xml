@@ -915,6 +915,7 @@
     <string name="coach_result_see_version">Zobacz wersję %1$s</string>
     <string name="coach_result_set_up">Skonfigurowano · %1$s</string>
     <string name="coach_result_version_made">Wersja %1$s jest gotowa.</string>
+    <string name="coach_rules_not_shown">Zasady nie dotarły, więc nie ma jeszcze na co się zgodzić.</string>
     <string name="coach_send_when_answer_done">Wyślij, gdy ta odpowiedź się zakończy</string>
     <string name="coach_setting_up">Konfigurowanie: %1$s…</string>
     <string name="coach_setup_changed_request_see_below">Konfiguracja zmieniła tę prośbę: zobacz poniżej</string>
@@ -1189,6 +1190,18 @@
     <string name="connect_through_provider">%1$s loguje się przez swojego dostawcę połączeń. Aby zalogować się ponownie, usuń dostęp i połącz go jeszcze raz.</string>
     <string name="connect_used_by_many">Zachowane: używają go Card tafs %1$s</string>
     <string name="connect_used_by_one">Zachowane: używa go Card %1$s</string>
+    <string name="connect_v2_apps">Aplikacje</string>
+    <string name="connect_v2_browsers">Przeglądarki</string>
+    <string name="connect_v2_checking">Sprawdzanie, czy dostęp został usunięty…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">i jeszcze %1$s</item>
+        <item quantity="few">i jeszcze %1$s</item>
+        <item quantity="many">i jeszcze %1$s</item>
+        <item quantity="other">i jeszcze %1$s</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Jeszcze niepotwierdzone</string>
+    <string name="connect_v2_pick">Wybierz połączenie, aby zobaczyć jego witryny i tafs.</string>
+    <string name="connect_v2_removed">Dostęp usunięty</string>
     <string name="connect_which_taf">Dla którego tafa to jest?</string>
     <string name="connect_words_another_connection_than_one">Ten opis dotyczy innego połączenia niż pokazane. Nic nie można zatwierdzić.</string>
     <string name="connect_words_mismatch">Opis KIFF dla tego połączenia się nie zgadza (%1$s). Nic nie zostało zatwierdzone.</string>

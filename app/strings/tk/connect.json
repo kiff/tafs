@@ -168,6 +168,16 @@
   "connect.through_provider": "{vendor} öz birikme üpjün edijisi arkaly girýär. Täzeden girmek üçin elýeterligi aýyryň we ony täzeden birikdiriň.",
   "connect.used_by.many": "Saklandy: {names} Card-lary ony ulanýar",
   "connect.used_by.one": "Saklandy: {name} üçin Card ony ulanýar",
+  "connect.v2.apps": "Programmalar",
+  "connect.v2.browsers": "Brauzerler",
+  "connect.v2.checking": "Elýeterliligiň aýrylandygy barlanýar…",
+  "connect.v2.more_sites": {
+    "one": "we ýene {count}",
+    "other": "we ýene {count}"
+  },
+  "connect.v2.not_confirmed": "Entek tassyklanmady",
+  "connect.v2.pick": "Saýtlaryny we taf-laryny görmek üçin bir baglanyşyk saýlaň.",
+  "connect.v2.removed": "Elýeterlilik aýryldy",
   "connect.which_taf": "Bu haýsy taf üçin?",
   "connect.words_another_connection_than_one": "Bu sözler görkezilenden başga birikme üçin. Hiç zat tassyklanyp bilinmeýär.",
   "connect.words_mismatch": "Bu birikme üçin KIFF-iň sözleri gabat gelmeýär ({what}). Hiç zat tassyklanmady."

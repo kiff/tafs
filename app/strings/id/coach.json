@@ -153,6 +153,7 @@
   "coach.result.see_version": "Lihat versi {version}",
   "coach.result.set_up": "Disiapkan · {taf}",
   "coach.result.version_made": "Versi {version} dibuat.",
+  "coach.rules_not_shown": "Aturannya tidak sampai, jadi belum ada yang perlu disetujui.",
   "coach.send_when_answer_done": "Kirim saat jawaban ini selesai",
   "coach.setting_up": "Menyiapkan {name}…",
   "coach.setup_changed_request_see_below": "Setup mengubah permintaan ini: lihat di bawah",

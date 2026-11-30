@@ -882,6 +882,7 @@
     <string name="coach_result_see_version">Zobrazit verzi %1$s</string>
     <string name="coach_result_set_up">Nastaveno · %1$s</string>
     <string name="coach_result_version_made">Verze %1$s je vytvořená.</string>
+    <string name="coach_rules_not_shown">Pravidla nedorazila, takže zatím není s čím souhlasit.</string>
     <string name="coach_send_when_answer_done">Odeslat, až bude tato odpověď hotová</string>
     <string name="coach_setting_up">Nastavuji %1$s…</string>
     <string name="coach_setup_changed_request_see_below">Setup tuto žádost změnil: viz níže</string>
@@ -1149,6 +1150,17 @@
     <string name="connect_through_provider">%1$s se přihlašuje přes svého poskytovatele připojení. Chcete-li se přihlásit znovu, odeberte přístup a připojte ho znovu.</string>
     <string name="connect_used_by_many">Ponecháno: používají ho Card tafů %1$s</string>
     <string name="connect_used_by_one">Ponecháno: používá ho Card tafu %1$s</string>
+    <string name="connect_v2_apps">Aplikace</string>
+    <string name="connect_v2_browsers">Prohlížeče</string>
+    <string name="connect_v2_checking">Ověřuje se, zda byl přístup odebrán…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">a %1$s další</item>
+        <item quantity="few">a %1$s další</item>
+        <item quantity="other">a %1$s dalších</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Zatím nepotvrzeno</string>
+    <string name="connect_v2_pick">Vyberte připojení a uvidíte jeho weby a tafy.</string>
+    <string name="connect_v2_removed">Přístup odebrán</string>
     <string name="connect_which_taf">Pro který taf to je?</string>
     <string name="connect_words_another_connection_than_one">Tato slova patří k jinému připojení, než je zobrazené. Nelze nic schválit.</string>
     <string name="connect_words_mismatch">Slova KIFF k tomuto připojení nesedí (%1$s). Nic se neschválilo.</string>

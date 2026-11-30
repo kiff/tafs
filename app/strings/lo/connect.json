@@ -161,6 +161,15 @@
   "connect.through_provider": "{vendor} ເຂົ້າສູ່ລະບົບຜ່ານຜູ້ໃຫ້ບໍລິການການເຊື່ອມຕໍ່ຂອງມັນ. ເພື່ອເຂົ້າສູ່ລະບົບອີກ ໃຫ້ເອົາສິດເຂົ້າເຖິງອອກ ແລ້ວເຊື່ອມຕໍ່ມັນອີກ.",
   "connect.used_by.many": "ເກັບໄວ້: Card ຂອງ {names} ໃຊ້ມັນ",
   "connect.used_by.one": "ເກັບໄວ້: Card ຂອງ {name} ໃຊ້ມັນ",
+  "connect.v2.apps": "ແອັບ",
+  "connect.v2.browsers": "ໂປຣແກຣມທ່ອງເວັບ",
+  "connect.v2.checking": "ກຳລັງກວດວ່າສິດເຂົ້າເຖິງຖືກລຶບແລ້ວບໍ່…",
+  "connect.v2.more_sites": {
+    "other": "ແລະ ອີກ {count}"
+  },
+  "connect.v2.not_confirmed": "ຍັງບໍ່ທັນຢືນຢັນ",
+  "connect.v2.pick": "ເລືອກການເຊື່ອມຕໍ່ ເພື່ອເບິ່ງເວັບໄຊ ແລະ taf ຂອງມັນ.",
+  "connect.v2.removed": "ລຶບສິດເຂົ້າເຖິງແລ້ວ",
   "connect.which_taf": "ອັນນີ້ສຳລັບ taf ໃດ?",
   "connect.words_another_connection_than_one": "ຄຳເວົ້າເຫຼົ່ານີ້ແມ່ນສຳລັບການເຊື່ອມຕໍ່ອື່ນທີ່ບໍ່ແມ່ນອັນທີ່ສະແດງ. ອະນຸມັດບໍ່ໄດ້.",
   "connect.words_mismatch": "ຄຳເວົ້າຂອງ KIFF ສຳລັບການເຊື່ອມຕໍ່ນີ້ກວດບໍ່ຜ່ານ ({what}). ບໍ່ມີຫຍັງຖືກອະນຸມັດ."

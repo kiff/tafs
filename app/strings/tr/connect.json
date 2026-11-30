@@ -168,6 +168,16 @@
   "connect.through_provider": "{vendor}, bağlantı sağlayıcısı üzerinden oturum açar. Tekrar oturum açmak için erişimi kaldırıp yeniden bağlayın.",
   "connect.used_by.many": "Korundu: şu Card'lar kullanıyor: {names}",
   "connect.used_by.one": "Korundu: şu Card kullanıyor: {name}",
+  "connect.v2.apps": "Uygulamalar",
+  "connect.v2.browsers": "Tarayıcılar",
+  "connect.v2.checking": "Erişimin kaldırılıp kaldırılmadığı kontrol ediliyor…",
+  "connect.v2.more_sites": {
+    "one": "ve {count} tane daha",
+    "other": "ve {count} tane daha"
+  },
+  "connect.v2.not_confirmed": "Henüz doğrulanmadı",
+  "connect.v2.pick": "Sitelerini ve taf'larını görmek için bir bağlantı seçin.",
+  "connect.v2.removed": "Erişim kaldırıldı",
   "connect.which_taf": "Bu hangi taf için?",
   "connect.words_another_connection_than_one": "Bu sözler gösterilenden başka bir bağlantıya ait. Hiçbir şey onaylanamaz.",
   "connect.words_mismatch": "KIFF'in bu bağlantı için sözleri doğrulanamadı ({what}). Hiçbir şey onaylanmadı."

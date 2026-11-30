@@ -168,6 +168,16 @@
   "connect.through_provider": "{vendor} se connecte via son fournisseur de connexion. Pour vous reconnecter, retirez l'accès puis connectez-le à nouveau.",
   "connect.used_by.many": "Conservée : les Cards de {names} l'utilisent",
   "connect.used_by.one": "Conservée : la Card de {name} l'utilise",
+  "connect.v2.apps": "Apps",
+  "connect.v2.browsers": "Navigateurs",
+  "connect.v2.checking": "Vérification du retrait de l'accès…",
+  "connect.v2.more_sites": {
+    "one": "et {count} autre",
+    "other": "et {count} autres"
+  },
+  "connect.v2.not_confirmed": "Pas encore confirmé",
+  "connect.v2.pick": "Choisissez une connexion pour voir ses sites et ses tafs.",
+  "connect.v2.removed": "Accès retiré",
   "connect.which_taf": "Pour quel taf est-ce ?",
   "connect.words_another_connection_than_one": "Ces textes concernent une autre connexion que celle affichée. Rien ne peut être approuvé.",
   "connect.words_mismatch": "Les textes de KIFF pour cette connexion ne sont pas vérifiés ({what}). Rien n'a été approuvé."

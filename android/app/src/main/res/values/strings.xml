@@ -849,6 +849,7 @@
     <string name="coach_result_see_version">See version %1$s</string>
     <string name="coach_result_set_up">Set up · %1$s</string>
     <string name="coach_result_version_made">Version %1$s is made.</string>
+    <string name="coach_rules_not_shown">The rules didn\'t come through, so there\'s nothing to agree to yet.</string>
     <string name="coach_send_when_answer_done">Send when this answer is done</string>
     <string name="coach_setting_up">Setting up %1$s…</string>
     <string name="coach_setup_changed_request_see_below">Setup changed this request: see below</string>
@@ -1109,6 +1110,16 @@
     <string name="connect_through_provider">%1$s signs in through its connection provider. To sign in again, remove access and connect it again.</string>
     <string name="connect_used_by_many">Kept: the Cards of %1$s use it</string>
     <string name="connect_used_by_one">Kept: %2$s Card uses it</string>
+    <string name="connect_v2_apps">Apps</string>
+    <string name="connect_v2_browsers">Browsers</string>
+    <string name="connect_v2_checking">Checking whether access was removed…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">and %1$s more</item>
+        <item quantity="other">and %1$s more</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Not confirmed yet</string>
+    <string name="connect_v2_pick">Choose a connection to see its sites and tafs.</string>
+    <string name="connect_v2_removed">Access removed</string>
     <string name="connect_which_taf">Which taf is this for?</string>
     <string name="connect_words_another_connection_than_one">These words are for another connection than the one shown. Nothing can be approved.</string>
     <string name="connect_words_mismatch">KIFF\'s words for this connection don\'t check out (%1$s). Nothing was approved.</string>

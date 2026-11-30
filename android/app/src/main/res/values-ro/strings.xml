@@ -882,6 +882,7 @@
     <string name="coach_result_see_version">Vedeți versiunea %1$s</string>
     <string name="coach_result_set_up">Configurat · %1$s</string>
     <string name="coach_result_version_made">Versiunea %1$s a fost creată.</string>
+    <string name="coach_rules_not_shown">Regulile nu au ajuns, așa că încă nu este nimic de acceptat.</string>
     <string name="coach_send_when_answer_done">Trimiteți când e gata acest răspuns</string>
     <string name="coach_setting_up">Se configurează %1$s…</string>
     <string name="coach_setup_changed_request_see_below">Setup a schimbat această solicitare: vedeți mai jos</string>
@@ -1149,6 +1150,17 @@
     <string name="connect_through_provider">%1$s se conectează prin furnizorul său de conexiune. Pentru a vă conecta din nou, eliminați accesul și conectați-l din nou.</string>
     <string name="connect_used_by_many">Păstrată: o folosesc Cardurile pentru %1$s</string>
     <string name="connect_used_by_one">Păstrată: o folosește Cardul pentru %1$s</string>
+    <string name="connect_v2_apps">Aplicații</string>
+    <string name="connect_v2_browsers">Browsere</string>
+    <string name="connect_v2_checking">Se verifică dacă accesul a fost eliminat…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="one">și încă %1$s</item>
+        <item quantity="few">și încă %1$s</item>
+        <item quantity="other">și încă %1$s</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">Încă neconfirmat</string>
+    <string name="connect_v2_pick">Alegeți o conexiune pentru a vedea site-urile și tafurile ei.</string>
+    <string name="connect_v2_removed">Acces eliminat</string>
     <string name="connect_which_taf">Pentru ce taf este?</string>
     <string name="connect_words_another_connection_than_one">Acest text este pentru altă conexiune decât cea afișată. Nimic nu poate fi aprobat.</string>
     <string name="connect_words_mismatch">Textul KIFF pentru această conexiune nu se verifică (%1$s). Nu s-a aprobat nimic.</string>

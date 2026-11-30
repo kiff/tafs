@@ -168,6 +168,16 @@
   "connect.through_provider": "{vendor} meldt zich aan via zijn verbindingsprovider. Om je opnieuw aan te melden, trek je de toegang in en verbind je het opnieuw.",
   "connect.used_by.many": "Behouden: de Cards van {names} gebruiken het",
   "connect.used_by.one": "Behouden: de Card van {name} gebruikt het",
+  "connect.v2.apps": "Apps",
+  "connect.v2.browsers": "Browsers",
+  "connect.v2.checking": "Controleren of de toegang is verwijderd…",
+  "connect.v2.more_sites": {
+    "one": "en nog {count}",
+    "other": "en nog {count}"
+  },
+  "connect.v2.not_confirmed": "Nog niet bevestigd",
+  "connect.v2.pick": "Kies een verbinding om de sites en tafs ervan te zien.",
+  "connect.v2.removed": "Toegang verwijderd",
   "connect.which_taf": "Voor welk taf is dit?",
   "connect.words_another_connection_than_one": "Deze woorden zijn voor een andere koppeling dan de getoonde. Er kan niets worden goedgekeurd.",
   "connect.words_mismatch": "De woorden van KIFF voor deze koppeling kloppen niet ({what}). Er is niets goedgekeurd."

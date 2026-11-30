@@ -3530,6 +3530,7 @@ final class AppModel: ObservableObject {
             merged.byKey = shown.byKey || page.byKey
             // The removed tafs stay as the first page read them, with its proof: a further page only adds apps.
             merged.removedTafs = shown.removedTafs
+            merged.removedTafsNote = shown.removedTafsNote
             // The ways and the saved sign-ins are the account's, read with the first page: a further page only adds apps.
             merged.ways = shown.ways
             merged.savedSignIns = shown.savedSignIns

@@ -816,6 +816,7 @@
     <string name="coach_result_see_version">バージョン%1$sを見る</string>
     <string name="coach_result_set_up">設定完了・%1$s</string>
     <string name="coach_result_version_made">バージョン%1$sを作成しました。</string>
+    <string name="coach_rules_not_shown">ルールを受け取れなかったため、まだ同意するものはありません。</string>
     <string name="coach_send_when_answer_done">この回答が終わったら送信</string>
     <string name="coach_setting_up">%1$sを設定しています…</string>
     <string name="coach_setup_changed_request_see_below">セットアップがこのリクエストを変更しました：下を参照</string>
@@ -1069,6 +1070,15 @@
     <string name="connect_through_provider">%1$sは接続プロバイダーを通じてサインインします。もう一度サインインするには、アクセスを削除して再接続してください。</string>
     <string name="connect_used_by_many">保持：%1$sのCardが使っています</string>
     <string name="connect_used_by_one">保持：%1$sのCardが使っています</string>
+    <string name="connect_v2_apps">アプリ</string>
+    <string name="connect_v2_browsers">ブラウザ</string>
+    <string name="connect_v2_checking">アクセスが削除されたか確認しています…</string>
+    <plurals name="connect_v2_more_sites">
+        <item quantity="other">ほか%1$s件</item>
+    </plurals>
+    <string name="connect_v2_not_confirmed">まだ確認できていません</string>
+    <string name="connect_v2_pick">接続を選ぶと、そのサイトとtafが表示されます。</string>
+    <string name="connect_v2_removed">アクセスを削除しました</string>
     <string name="connect_which_taf">どのtaf用ですか？</string>
     <string name="connect_words_another_connection_than_one">この説明は表示されている接続とは別の接続のものです。何も承認できません。</string>
     <string name="connect_words_mismatch">この接続に関するKIFFの説明が一致しません（%1$s）。何も承認されていません。</string>

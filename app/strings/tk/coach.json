@@ -153,6 +153,7 @@
   "coach.result.see_version": "{version} wersiýany görüň",
   "coach.result.set_up": "Guruldy · {taf}",
   "coach.result.version_made": "{version} wersiýa edildi.",
+  "coach.rules_not_shown": "Düzgünler gelmedi, şonuň üçin entek ylalaşmaly zat ýok.",
   "coach.send_when_answer_done": "Bu jogap gutaranda iberiň",
   "coach.setting_up": "{name} gurulýar…",
   "coach.setup_changed_request_see_below": "Setup bu haýyşy üýtgetdi: aşagy görüň",
