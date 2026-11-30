@@ -1,0 +1,1 @@
+- **Android: a held purchase says who sells it, the Card it's under and what the statement will show.** The hold sheet draws KIFF's `bought_for` ("Sold by Test Pens, bought for you by tafs."), `card` and `statement` lines in its body, never behind Show more, in KIFF's words and language. Before, Android didn't read them.
