@@ -191,6 +191,7 @@ export const nl: Words = {
   browse_switch_ask_cloud: (taf, site) => `Ik wil dat ${taf} de cloudbrowser gebruikt voor ${site}.`,
   browse_reason_schedule: (taf, time) => `Coach koos de cloudbrowser omdat ${taf} om ${time} draait, wanneer je misschien weg bent.`,
   browse_reason_door: (taf) => `Coach koos de cloudbrowser omdat ${taf} berichten verwerkt zodra ze binnenkomen, wanneer je misschien weg bent.`,
+  browse_reason_pays: (taf) => `Coach koos de cloudbrowser omdat ${taf} bij het afrekenen voor je betaalt, nadat je elke aankoop hebt goedgekeurd. In je eigen Chrome zou je zelf betalen.`,
   browse_reason_signed_in: (taf) => `Coach koos je Chrome omdat ${taf} de logins nodig heeft die er al in staan.`,
   browse_reason_occasional: (taf) => `Coach koos je Chrome omdat ${taf} alleen draait als je erom vraagt.`,
   browse_health_signed_in_today: (time) => `Ingelogd · vandaag om ${time} gecontroleerd`,

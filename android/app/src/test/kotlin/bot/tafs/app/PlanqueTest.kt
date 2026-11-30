@@ -865,6 +865,26 @@ class PlanqueTest {
     assertNull("a read that worked clears why", m.state.value.draftErrors["dr_1"])
   }
 
+  // A door Card opens `irreversible`. Only KIFF's lines word that; without them the app's own would read as a Card that opens
+  // nothing, so Coach's card is refused before it's drawn, and Approve keeps waiting (it needs the draft).
+  @Test fun aCoachCardThatOpensACategoryWithoutKiffsLinesIsRefusedBeforeItsDrawn() = runTest {
+    reads()
+    val opens = """{"id":"dr_1","agent_id":"a1","status":"draft","version":"v3","label":"Desk",
+      "cards":[{"grants":[{"action":"door_send_d1","title":"Send an email","opens":[{"class":"irreversible"}]}]LINES}]}"""
+    transport.answer("GET /v1/me/agent-drafts/dr_1", 200, opens.replace("LINES", ""))
+    transport.answer("GET /v1/me/agent-drafts/dr_1", 200, opens.replace("LINES", ""","lines":["Send an email","May do what can't be undone"]"""))
+    val m = model()
+    m.loadDraft("dr_1")
+    assertNull(m.state.value.setupDrafts["dr_1"])
+    assertEquals(
+      "KIFF's draft of this Card couldn't be read. KIFF's words for this Card are missing, so it can't be approved. Nothing was approved.",
+      m.state.value.draftErrors["dr_1"],
+    )
+    m.loadDraft("dr_1")
+    assertEquals(listOf(listOf("Send an email", "May do what can't be undone")), m.state.value.setupDrafts.getValue("dr_1").cardLines)
+    assertNull(m.state.value.draftErrors["dr_1"])
+  }
+
   @Test fun aDraftThatChangedSinceItWasShownIsNotConfirmed() = runTest {
     reads()
     transport.answer(grants, 200, """{"grants":[${grant(status = "connected")}]}""")

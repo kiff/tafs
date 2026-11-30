@@ -565,8 +565,11 @@ class KiffClient(
 
   // MARK: Drafts and access
 
-  /** A draft as it is now: has someone confirmed it since it was submitted? */
-  suspend fun draft(id: String): AgentDraft = call("GET", "/v1/me/agent-drafts/${escaped(id)}")
+  /**
+   * A draft as it is now: has someone confirmed it since it was submitted? Every Card the phone draws before a confirmation is
+   * read here or by [draftRaw], so a Card that opens a category without KIFF's lines is refused here, once, for every path.
+   */
+  suspend fun draft(id: String): AgentDraft = worded(call("GET", "/v1/me/agent-drafts/${escaped(id)}"))
 
   /**
    * A draft and its bytes as KIFF sent them, for the check that reads every key of its Cards before the phone signs it
@@ -574,7 +577,17 @@ class KiffClient(
    */
   suspend fun draftRaw(id: String): Pair<AgentDraft, String> {
     val text = String(send("GET", "/v1/me/agent-drafts/${escaped(id)}"))
-    return json.decodeFromString<AgentDraft>(text.ifEmpty { "{}" }) to text
+    return worded(json.decodeFromString<AgentDraft>(text.ifEmpty { "{}" })) to text
+  }
+
+  /**
+   * [draft], refused when a Card opens a category and KIFF sent no lines for it ([AgentDraft.opensUnworded]): the app's own
+   * lines can't word an opening, so it would read as a Card that opens nothing. Said as KIFF's words missing, nothing approved.
+   * A draft signed already is read as it is: nothing more is signed on it, and its status is what the flows after it read.
+   */
+  private fun worded(draft: AgentDraft): AgentDraft {
+    if (!draft.signed && draft.opensUnworded) throw bot.tafs.app.model.OwnWords(Words.Approval.cardWordsMissing)
+    return draft
   }
 
   /**

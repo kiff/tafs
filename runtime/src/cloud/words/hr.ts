@@ -185,6 +185,7 @@ export const hr: Words = {
   browse_switch_ask_cloud: (taf, site) => `Promijeni ${taf} da za ${site} koristi preglednik u oblaku.`,
   browse_reason_schedule: (taf, time) => `Coach je odabrao preglednik u oblaku jer se ${taf} pokreće u ${time}, kad možda niste tu.`,
   browse_reason_door: (taf) => `Coach je odabrao preglednik u oblaku jer ${taf} obrađuje poruke čim stignu, i kad niste tu.`,
+  browse_reason_pays: (taf) => `Coach je odabrao preglednik u oblaku jer ${taf} plaća umjesto vas na blagajni, nakon što odobrite svaku kupnju. U svom Chromeu platili biste sami.`,
   browse_reason_signed_in: (taf) => `Coach je odabrao vaš Chrome jer ${taf} treba prijave koje su već u njemu.`,
   browse_reason_occasional: (taf) => `Coach je odabrao vaš Chrome jer se ${taf} pokreće samo kad vi zatražite.`,
   browse_health_signed_in_today: (time) => `Prijavljeni · provjereno danas u ${time}`,

@@ -191,6 +191,7 @@ export const pt: Words = {
   browse_switch_ask_cloud: (taf, site) => `Quero que ${taf} use o navegador na nuvem em ${site}.`,
   browse_reason_schedule: (taf, time) => `O Coach escolheu o navegador na nuvem porque ${taf} é executado às ${time}, quando pode não estar presente.`,
   browse_reason_door: (taf) => `O Coach escolheu o navegador na nuvem porque ${taf} trata as mensagens à medida que chegam, quando pode não estar presente.`,
+  browse_reason_pays: (taf) => `O Coach escolheu o navegador na nuvem porque ${taf} paga por si no checkout, depois de aprovar cada compra. No seu Chrome, pagaria você mesmo.`,
   browse_reason_signed_in: (taf) => `O Coach escolheu o seu Chrome porque ${taf} precisa das sessões que já lá estão.`,
   browse_reason_occasional: (taf) => `O Coach escolheu o seu Chrome porque ${taf} só é executado quando pede.`,
   browse_health_signed_in_today: (time) => `Sessão iniciada · verificada hoje às ${time}`,

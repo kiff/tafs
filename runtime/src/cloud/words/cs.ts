@@ -185,6 +185,7 @@ export const cs: Words = {
   browse_switch_ask_cloud: (taf, site) => `Změň ${taf}, aby pro ${site} používal cloudový prohlížeč.`,
   browse_reason_schedule: (taf, time) => `Coach zvolil cloudový prohlížeč, protože ${taf} běží v ${time}, kdy možná nebudete u počítače.`,
   browse_reason_door: (taf) => `Coach zvolil cloudový prohlížeč, protože ${taf} vyřizuje zprávy hned, jak přijdou, i když možná nebudete u počítače.`,
+  browse_reason_pays: (taf) => `Coach zvolil cloudový prohlížeč, protože ${taf} za vás platí u pokladny, až schválíte každý nákup. Ve vašem Chromu byste platili sami.`,
   browse_reason_signed_in: (taf) => `Coach zvolil váš Chrome, protože ${taf} potřebuje přihlášení, která už v něm máte.`,
   browse_reason_occasional: (taf) => `Coach zvolil váš Chrome, protože ${taf} běží jen tehdy, když o to požádáte.`,
   browse_health_signed_in_today: (time) => `Přihlášeno · zkontrolováno dnes v ${time}`,

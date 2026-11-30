@@ -1,0 +1,2 @@
+• Se as regras do Coach não chegarem, o app agora avisa em vez de mostrar Aceitar, e você pode tentar de novo.
+• Conectar apps: se os tafs removidos não puderem ser lidos naquele momento, o app agora avisa em vez de não mostrar nada para limpar.

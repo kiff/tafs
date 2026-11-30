@@ -74,9 +74,10 @@ export function browsingOf(taf: { name: string; browse?: Browse }, grants: Reado
 
 /**
  * Why Coach picked a way, as a code from a closed list, never Coach's sentence (docs/api.md, "Coach's pick, and why"):
- * each reason goes with one way. `schedule` names the time of the taf's first scheduled run (`time`, "HH:MM").
+ * each reason goes with one way. `schedule` names the time of the taf's first scheduled run (`time`, "HH:MM"). `pays`
+ * is a taf that pays at checkouts, asking the owner first each time: in their Chrome they'd pay themselves.
  */
-export const REASON_WAY = { schedule: "cloud", door: "cloud", signed_in: "chrome", occasional: "chrome" } as const satisfies Record<string, Way>;
+export const REASON_WAY = { schedule: "cloud", door: "cloud", pays: "cloud", signed_in: "chrome", occasional: "chrome" } as const satisfies Record<string, Way>;
 export type Reason = keyof typeof REASON_WAY;
 export interface Browse { way: Way; reason: Reason; time?: string }
 
@@ -104,6 +105,7 @@ export function reasonWords(b: Browse, taf: string, lang: Lang = "en"): string {
   switch (b.reason) {
     case "schedule": return w.browse_reason_schedule(taf, b.time ?? "");
     case "door": return w.browse_reason_door(taf);
+    case "pays": return w.browse_reason_pays(taf);
     case "signed_in": return w.browse_reason_signed_in(taf);
     case "occasional": return w.browse_reason_occasional(taf);
   }
