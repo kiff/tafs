@@ -786,6 +786,30 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(await ask()).toMatchObject({ outcome: "sign" });
   });
 
+  // A door's own send: its Cards are only send_connect's (doors/send.ts doorCardsDraft), so what the owner read on the
+  // taf's doors holds. A Coach draft that also covers a door tool, a looser door_send or a door_answer with no scope, is
+  // never signed, even when a door Card is in force already (the stray check lets an action in force through).
+  it("never signs a draft whose Cards cover a door tool: those Cards are only the ones given on the taf's doors", async () => {
+    const s = services();
+    s.grants = [grant({ status: "connected" }, { tools: [{ tool: "create_refund", name: "refund_charge", title: "Refund a charge" }] })];
+    const covered = { id: "c1", subject: "refunds-x", grants: [{ action: "refund_charge" }], on_exceed: "owner", aggregates: [] };
+    const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [covered] };
+    expect(await ask()).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    for (const action of ["door_send_de5c0000000000000000", " Door_Answer_de5c0000000000000000 "]) {
+      s.drafts.drf_1.cards = [covered, { id: "c2", subject: "refunds-x", grants: [{ action }], on_exceed: "refuse", aggregates: [{ quantity: "count", limit: 50, window: "calendar_day" }] }];
+      const r = await ask();
+      expect(r).toMatchObject({ outcome: "answered", note: WORDS.stray(action.trim()) });
+      // Coach hears why, then that the approval is closed and to draw a new one (a redraft code).
+      expect(r.answer.startsWith(`failed: a Card in the draft covers "${action.trim()}", a door's own send. Its Cards are only the ones the owner gives on the taf's doors in tafs, never a draft's, so it isn't signed. Draft it again without "${action.trim()}".`)).toBe(true);
+      expect(r.answer).toContain(REFUSAL_CLOSED);
+      expect(REDRAFT_CODES.has("door_tool")).toBe(true);
+    }
+    // A tool whose name only starts the same way is a vendor's, not a door's.
+    s.drafts.drf_1.cards = [{ ...covered, grants: [{ action: "refund_charge" }, { action: "door_sender_report" }] }];
+    expect((await ask()).answer ?? "").not.toMatch(/a door's own send/);
+  });
+
   // On #1067: every coverage check ran under `if (draft.cards)`, so a draft read without its Cards skipped them
   // all, and only an on-demand grant insisted on them. KIFF shows a draft with no Card as `cards: null`. Fail closed.
   it("a draft read without its Cards is never signed, whatever the grant: read again, every check runs or nothing is signed", async () => {
