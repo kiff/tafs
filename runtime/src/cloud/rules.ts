@@ -475,6 +475,39 @@ export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly un
   return undefined;
 }
 
+/** Why a drafted Card covering a checkout pay can't be signed, read from the draft alone (payShapeOff). */
+export type PayShapeOff =
+  | { kind: "total"; tool: string; quantity: string; window: string; limit: number; per?: string }
+  | { kind: "per_action_max"; tool: string };
+
+/**
+ * The first checkout pay a draft's Cards hold to anything but its purchase rule, read from the Cards alone, with no
+ * agreed rules: a per_action_max on the pay, or a total on a Card covering it other than KIFF's count (count,
+ * KIFF_COUNT_A_DAY, calendar_day, no per). The same shape payRulesOff refuses at Approve, for a path with no rules to
+ * read (a version's Card at try, switch and install). A pay's describe and its pay are each a call under that Card, so a
+ * count of its calls stops purchases before its purchase rule is read (30 Nov, a test purchase: "6 a day" drafted as
+ * the pay Card's count of calls, and the pay was refused once 6 calls were made).
+ */
+export function payShapeOff(cards: readonly unknown[]): PayShapeOff | undefined {
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+  for (const raw of cards) {
+    const card = (raw ?? {}) as { grants?: unknown; aggregates?: unknown };
+    const pays = (Array.isArray(card.grants) ? card.grants : []) as Array<{ action?: unknown; per_action_max?: unknown } | null>;
+    const pay = pays.find((g) => isCheckoutPay({ tool: typeof g?.action === "string" ? g.action : "" }));
+    if (!pay) continue;
+    const tool = String(pay.action);
+    for (const g of pays) {
+      if (!isCheckoutPay({ tool: typeof g?.action === "string" ? g.action : "" })) continue;
+      if (Array.isArray(g?.per_action_max) && g.per_action_max.length) return { kind: "per_action_max", tool: String(g.action) };
+    }
+    for (const a of (Array.isArray(card.aggregates) ? card.aggregates : []) as Array<{ quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown } | null>) {
+      const kiffs = fold(a?.quantity) === "count" && fold(a?.window) === "calendar_day" && !fold(a?.per) && a?.limit === KIFF_COUNT_A_DAY;
+      if (!kiffs) return { kind: "total", tool, quantity: String(a?.quantity ?? ""), window: String(a?.window ?? ""), limit: num(a?.limit), ...(fold(a?.per) ? { per: String(a?.per) } : {}) };
+    }
+  }
+  return undefined;
+}
+
 /** A Card tafs cloud builds for a money tool: one action, the agreed figures, and what happens past them. */
 export interface MoneyCard {
   id: string;
