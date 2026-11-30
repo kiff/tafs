@@ -52,6 +52,23 @@ final class PurchaseApprovalTests: XCTestCase {
         XCTAssertTrue(call.approvableOnce)
     }
 
+    /// Who sells it and who buys it, the Card it's under and what the statement will show (KIFF's `bought_for`, `card`,
+    /// `statement`): read as sent, direction characters out, a blank one as none. A hold without them reads as before.
+    func testWhoSellsItTheCardAndTheStatementAreReadAsSent() throws {
+        let said = ["Sold by Test Pens, bought for you by tafs.", "Under your Card \u{201C}Test shop buyer\u{201D}.",
+                    "The name on your statement isn't known yet."]
+        let withThem = KIFFMapping.held(try held(try approval(words {
+            $0["bought_for"] = said[0]; $0["card"] = "\u{202E}" + said[1]; $0["statement"] = said[2]
+        })), tafID: UUID())
+        let p = try XCTUnwrap(withThem.purchase)
+        XCTAssertEqual([p.words.boughtFor, p.words.card, p.words.statement], said)
+        let blank = KIFFMapping.held(try held(try approval(words { $0["bought_for"] = " "; $0["statement"] = said[2] })), tafID: UUID())
+        XCTAssertNil(try XCTUnwrap(blank.purchase).words.boughtFor, "a blank line is none")
+        XCTAssertNil(try XCTUnwrap(blank.purchase).words.card, "no card line when KIFF sends none")
+        let without = try XCTUnwrap(KIFFMapping.held(try held(try approval()), tafID: UUID()).purchase)
+        XCTAssertEqual([without.words.boughtFor, without.words.card, without.words.statement], [nil, nil, nil])
+    }
+
     /// The signed bytes are the contract's vector, byte for byte: kiff.answer.v1's lines, then the case's line.
     func testTheAnswerIsTheContractsVectorByteForByte() throws {
         let vector = try part("answer", "vector")
