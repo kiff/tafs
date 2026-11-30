@@ -95,6 +95,12 @@ data class SetupComponent(
   val loop: kotlinx.serialization.json.JsonElement? = null,
   val title: String? = null,
   val text: String? = null,
+  /**
+   * A confirm that agrees to a rules notice names it: its options are drawn only under that notice, drawn with its rules. A rules
+   * notice's rules are its `text`, every rule with where it's kept (tafs cloud writes it from its `lines`); `lines` and `rules`
+   * are data for tafs cloud's checks, never drawn.
+   */
+  val agrees: String? = null,
   /** info, success, warning or error. */
   val tone: String? = null,
   val steps: List<SetupStep>? = null,
@@ -731,3 +737,21 @@ data class SkippedFiring(
   val why: String = "",
   val words: String = "",
 )
+
+/** Whether a notice shows rules to agree to: its `text` has words. A title alone isn't rules. */
+fun SetupComponent.showsRules(): Boolean = !text.isNullOrBlank()
+
+/**
+ * Whether a confirm may offer its options: one that agrees to a rules notice only when that notice is drawn above it, in the
+ * same session of the thread, with its rules, so nothing is agreed to unseen (the S23 and a OnePlus, 30 Nov: "Do you agree to
+ * these rules?" with none drawn above it). A confirm that offers no `agree` and agrees to nothing is offered as it comes.
+ */
+fun agreedNoticeShown(confirm: ShownComponent, thread: List<ShownComponent>): Boolean {
+  // An Agree is never offered unseen: a confirm that offers `agree` and names no notice ties it to no rules, so it isn't offered.
+  val offersAgree = confirm.component.options.orEmpty().any { it.value == "agree" }
+  val id = confirm.component.agrees ?: return !offersAgree
+  // The newest card with that id in the same conversation, at or before the confirm: it must be the notice, with its rules.
+  val notice = thread.filter { it.session == confirm.session && it.component.id == id && !it.firstAt.isAfter(confirm.firstAt) }
+    .maxByOrNull { it.firstAt } ?: return false
+  return notice.component.type == "notice" && notice.component.showsRules()
+}

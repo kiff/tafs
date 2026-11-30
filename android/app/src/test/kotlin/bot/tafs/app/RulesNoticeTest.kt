@@ -1,0 +1,128 @@
+package bot.tafs.app
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.test.core.app.ApplicationProvider
+import bot.tafs.app.app.AppState
+import bot.tafs.app.design.TafsTheme
+import bot.tafs.app.kiff.KiffClient
+import bot.tafs.app.kiff.SetupComponent
+import bot.tafs.app.kiff.ShownComponent
+import bot.tafs.app.kiff.agreedNoticeShown
+import bot.tafs.app.model.Res
+import bot.tafs.app.model.Words
+import bot.tafs.app.views.CONFIRM_NO_RULES
+import bot.tafs.app.views.CoachActions
+import bot.tafs.app.views.CoachCard
+import bot.tafs.app.views.NOTICE_TEXT
+import java.time.Instant
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * A rules notice and the confirm that agrees to it (docs/coach.md; tafs cloud's shape, 30 Nov): the notice's `text` is every
+ * rule with where it's kept, and it's what's drawn (`lines` and `rules` are data for tafs cloud's checks). A confirm that agrees
+ * to rules offers its options only under that notice, drawn with its text: the S23 and a OnePlus, 30 Nov, showed "Do you agree
+ * to these rules?" with no rules above it.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], application = android.app.Application::class)
+class RulesNoticeTest {
+  @get:Rule val compose = createComposeRule()
+
+  @Before fun phone() {
+    RuntimeEnvironment.setQualifiers("en-w393dp-h852dp-xxhdpi")
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+  }
+
+  /** A rules notice in tafs cloud's shape: every rule in `text`, one a line; `lines` and `rules` beside it as data. */
+  private val rulesText = "Pay a checkout: every purchase asks you first. At most 5 EUR a purchase and 15 EUR a day in total. At most 3 purchases a day (in its instructions)."
+  private val notice = KiffClient.json.decodeFromString(SetupComponent.serializer(), """
+    {"type":"notice","id":"rules-1","title":"Your rules","text":"$rulesText","lines":[
+      {"text":"At most 5 EUR a purchase and 15 EUR a day in total","kept":"card"},
+      {"text":"At most 3 purchases a day","kept":"instructions"}],
+     "rules":[{"tool":"browse_pay","over":"refuse"}]}
+  """.trimIndent())
+  private val confirm = KiffClient.json.decodeFromString(SetupComponent.serializer(), """
+    {"type":"confirm","id":"agree-1","text":"Do you agree to these rules?","agrees":"rules-1",
+     "options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}
+  """.trimIndent())
+
+  private fun shown(c: SetupComponent, session: String = "s1", at: String = "03:22") = ShownComponent(Instant.parse("2026-11-30T$at:00Z"), session, "r1", c)
+  private val actions = CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {})
+
+  @Test fun theNoticeDrawsItsTextWithEveryRule() {
+    compose.setContent { TafsTheme { CoachCard(shown(notice), AppState(), actions) } }
+    compose.onNodeWithTag(NOTICE_TEXT).assertIsDisplayed()
+    compose.onNodeWithText(rulesText).assertIsDisplayed()
+    // Its lines are data, never drawn on their own (they lack the endings the text carries).
+    assertEquals(0, compose.onAllNodesWithText("At most 3 purchases a day").fetchSemanticsNodes().size)
+  }
+
+  @Test fun theConfirmOffersAgreeOnlyOnceItsNoticeShowsTheRules() {
+    val thread = listOf(shown(notice), shown(confirm, at = "03:25"))
+    compose.setContent { TafsTheme { CoachCard(thread[1], AppState(coachComponents = thread), actions) } }
+    compose.onNodeWithText("Agree").assertIsDisplayed()
+    assertEquals(0, compose.onAllNodesWithTag(CONFIRM_NO_RULES).fetchSemanticsNodes().size)
+  }
+
+  @Test fun withoutItsNoticeTheConfirmOffersNothing() {
+    val thread = listOf(shown(confirm))
+    compose.setContent { TafsTheme { CoachCard(thread[0], AppState(coachComponents = thread), actions) } }
+    assertEquals(0, compose.onAllNodesWithText("Agree").fetchSemanticsNodes().size)
+    compose.onNodeWithTag(CONFIRM_NO_RULES).assertIsDisplayed()
+    compose.onNodeWithText(Words.Error.ours).assertIsDisplayed()
+  }
+
+  @Test fun onlyTheNewestCardWithThatIdAboveTheConfirmCountsAndOnlyWithItsRules() {
+    val c = shown(confirm, at = "03:25")
+    val bare = notice.copy(text = null)
+    assertTrue("its notice above it", agreedNoticeShown(c, listOf(shown(notice), c)))
+    assertFalse("a title alone isn't rules", agreedNoticeShown(c, listOf(shown(bare), c)))
+    assertFalse("another conversation's notice", agreedNoticeShown(c, listOf(shown(notice, session = "s0"), c)))
+    assertFalse("another notice", agreedNoticeShown(c, listOf(shown(notice.copy(id = "rules-0")), c)))
+    assertFalse("a notice after the confirm", agreedNoticeShown(c, listOf(c, shown(notice, at = "03:26"))))
+    assertFalse("an older notice with words under a newer empty one", agreedNoticeShown(c, listOf(shown(notice, at = "02:40"), shown(bare, at = "03:22"), c)))
+    assertTrue("an older empty notice under a newer one with words", agreedNoticeShown(c, listOf(shown(bare, at = "02:40"), shown(notice, at = "03:22"), c)))
+  }
+
+  /** An Agree is never offered unseen: a confirm that offers `agree` and names no notice isn't offered at all. */
+  @Test fun aConfirmThatOffersAgreeButNamesNoNoticeOffersNothing() {
+    val unnamed = shown(confirm.copy(agrees = null), at = "03:25")
+    assertFalse(agreedNoticeShown(unnamed, listOf(shown(notice), unnamed)))
+    // A confirm with no agree among its options, naming nothing, is offered as it comes.
+    val plain = shown(confirm.copy(agrees = null, options = listOf(bot.tafs.app.kiff.SetupOption("yes", "Yes"))), at = "03:25")
+    assertTrue(agreedNoticeShown(plain, emptyList()))
+  }
+
+  /**
+   * A notice Coach shows again under the same id with other words moves to its new time, right above the confirm that agrees
+   * to it (30 Nov: the new rules were drawn at the first notice's time, far above, and the confirm stood alone).
+   */
+  @Test fun aNoticeShownAgainWithOtherWordsIsDrawnAtItsNewTime() {
+    val first = shown(notice.copy(text = "At most 5 EUR a purchase."), at = "02:40")
+    val again = shown(notice, at = "03:22")
+    val folded = bot.tafs.app.model.CoachWords.fold(listOf(first, again))
+    assertEquals(1, folded.size)
+    assertEquals(again.firstAt, folded.single().firstAt)
+    assertEquals(rulesText, folded.single().component.text)
+    // The same notice again, unchanged, stays where it first appeared; and a card of another kind keeps its first time.
+    assertEquals(first.firstAt, bot.tafs.app.model.CoachWords.fold(listOf(first, shown(first.component, at = "03:22"))).single().firstAt)
+    val ask = shown(confirm.copy(id = "ask-1", agrees = null), at = "02:40")
+    assertEquals(ask.firstAt, bot.tafs.app.model.CoachWords.fold(listOf(ask, shown(ask.component.copy(text = "Other"), at = "03:22"))).single().firstAt)
+  }
+}

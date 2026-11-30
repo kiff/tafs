@@ -1057,6 +1057,16 @@ finish, so nothing was connected. Try signing in again.", or "Gmail didn't open 
 wording for its card (Android 1.27.5; iPhone and iPad the same). The app decides nothing about whether it's needed. iPhone and iPad
 do the same.
 
+## Coach's rules and the Agree
+
+A rules notice (`type: notice`) is drawn with its title and its `text`, which holds every rule with where it's kept; its `lines`
+and `rules` are data for tafs cloud's checks and are never drawn (`NoticeCard`). A confirm that agrees to rules offers its
+options only when the newest card with the id it names in `agrees`, in the same conversation and at or before it, is that
+notice with its `text`; a confirm that offers `agree` but names no notice offers nothing (`agreedNoticeShown`). Otherwise it
+draws `Words.Error.ours` and no Agree, so nothing is agreed to unseen. A notice Coach shows again under the same id with
+other words is drawn at its new time, right above its confirm (`CoachWords.fold`); kept at the first one's time, the new
+rules were drawn far above and the confirm stood alone (30 Nov). Tests: `RulesNoticeTest`.
+
 ## Coach waiting
 
 A Coach chat paused on a card its person answers (an approval, a sign-in, questions) is in **Needs

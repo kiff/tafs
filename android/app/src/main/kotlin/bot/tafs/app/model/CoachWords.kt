@@ -325,12 +325,27 @@ object CoachWords {
    * Folds components as the conversation lists them, oldest first: the latest version of each card ([ShownComponent.ref], never
    * the bare id: Coach can use one again in another conversation), at the time it first appeared. An earlier answer carries over
    * only to the same card: a new card under an id used before waits for its own answer.
+   *
+   * A notice shown again with other words is drawn at its new time, not the first one's: Coach shows the rules again under
+   * the same id once they change, and the confirm that agrees to them comes right after. Kept at the first time, the new
+   * rules were drawn far above, where the person never looked, and the confirm stood alone (30 Nov, run 1's Card: "Do you
+   * agree to these rules?" with no rules above it).
    */
   fun fold(shown: List<ShownComponent>): List<ShownComponent> {
     val out = mutableListOf<ShownComponent>()
     for (s in shown) {
       val i = out.indexOfFirst { it.ref == s.ref }
-      if (i >= 0) out[i] = out[i].copy(component = s.component, answer = s.answer ?: out[i].answer?.takeIf { out[i].component == s.component }) else out += s
+      if (i < 0) {
+        out += s
+        continue
+      }
+      val changed = out[i].component != s.component
+      val moves = changed && s.component.type == "notice"
+      out[i] = out[i].copy(
+        component = s.component,
+        answer = s.answer ?: out[i].answer?.takeIf { !changed },
+        firstAt = if (moves) s.firstAt else out[i].firstAt,
+      )
     }
     return out
   }
