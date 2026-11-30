@@ -1,13 +1,13 @@
-What to test in this build:
+What to test in this build (iPhone, iPad and Mac):
 
-1. Pairing a Chrome. Account, Chrome: enter the code your Chrome shows. Before Face ID, tafs asks whether the code matches the one in Chrome. Only if you see Chrome in Account.
+1. Pairing a Chrome. Account, Chrome: enter the code your Chrome shows. tafs asks whether it matches the one in Chrome before you approve with Face ID, Touch ID or your password. Only if you see Chrome in Account.
 
-2. Connect apps. Connecting an app shows its new screens. When an app's rules can't be shown, a line says so where Agree would be, and there is nothing to agree to.
+2. A test purchase. A held purchase shows KIFF's words, with Approve once and Refuse. Afterwards its receipt is in your Record, checked against KIFF's key. Purchases are test-only: no real money moves.
 
-3. Arabic, Hebrew and Urdu. Set your phone to one of them and open a taf's Card: its time windows, tool names and arrows should read right to left, in the right order.
+3. Agreeing to an app's rules. Agree appears only under the rules shown. If the rules didn't come through, a line says so instead of Agree.
 
-4. A taf's chat. Each step reads in tafs's own words, never a tool's name. A link opens on one tap, and a link from a page Coach read asks you first.
+4. A taf's chat. Each step reads in tafs's own words, never a tool's name. A link opens in one tap or click, and a link from a page Coach read asks you first, showing its real address.
 
-5. Test purchases. A test purchase's receipt shows in your Record, checked against KIFF's key. Purchases are test-only: no real money moves.
+5. Arabic, Hebrew and Urdu. Use tafs in one of them and open a taf's Card: its time windows, tool names and arrows read right to left, in the right order.
 
 Tell us anything that reads oddly, or any screen where you weren't sure what to do next.
