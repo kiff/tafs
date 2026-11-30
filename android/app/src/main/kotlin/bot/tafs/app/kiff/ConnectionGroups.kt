@@ -161,8 +161,11 @@ object ConnectionGroups {
     data class Refused(val words: String) : Removal
     /** No answer by the deadline: "Checking whether access was removed…", and one plain read of the grant. */
     data object Checking : Removal
-    /** After that read the grant still reads connected: the removal may still be in flight, so "Not confirmed yet" and Try again, never "wasn't removed". */
-    data class NotConfirmed(val words: String) : Removal
+    /**
+     * After that read the grant still reads connected: the removal may still be in flight, so "Not confirmed yet" and Try again,
+     * never "wasn't removed". Its words are the app's own (`connect.v2.not_confirmed`), as on the Mac.
+     */
+    data object NotConfirmed : Removal
   }
 
   /** The deadline on the remove call (design §6): it starts once the approval is given and the call is sent. */
@@ -183,6 +186,5 @@ object ConnectionGroups {
   }
 
   /** After "checking", the one plain read of the grant: disconnected means removed; still connected is "not confirmed yet". */
-  fun afterCheck(stillConnected: Boolean, words: String): Removal =
-    if (stillConnected) Removal.NotConfirmed(words) else Removal.Removed(null)
+  fun afterCheck(stillConnected: Boolean): Removal = if (stillConnected) Removal.NotConfirmed else Removal.Removed(null)
 }

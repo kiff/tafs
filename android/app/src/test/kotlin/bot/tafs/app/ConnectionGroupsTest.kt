@@ -78,9 +78,9 @@ class ConnectionGroupsTest {
     assertEquals(Removal.Checking, ConnectionGroups.next(null))
     assertEquals(Removal.Checking, ConnectionGroups.next(RemoveAnswer.Unknown))
     // After that one read: disconnected is removed; still connected is "not confirmed yet", never "wasn't removed".
-    assertEquals(Removal.Removed(null), ConnectionGroups.afterCheck(stillConnected = false, words = "Not confirmed yet"))
-    assertEquals(Removal.NotConfirmed("Not confirmed yet"), ConnectionGroups.afterCheck(stillConnected = true, words = "Not confirmed yet"))
-    assertFalse(ConnectionGroups.afterCheck(true, "Not confirmed yet") is Removal.Refused)
+    assertEquals(Removal.Removed(null), ConnectionGroups.afterCheck(stillConnected = false))
+    assertEquals(Removal.NotConfirmed, ConnectionGroups.afterCheck(stillConnected = true))
+    assertFalse(ConnectionGroups.afterCheck(true) is Removal.Refused)
     assertEquals(20_000L, ConnectionGroups.REMOVE_DEADLINE_MS)
   }
 
