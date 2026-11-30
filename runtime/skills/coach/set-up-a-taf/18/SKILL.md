@@ -40,6 +40,13 @@ Sets up a new taf from the owner's words: understanding the job, the plan, check
 - Each approval is a new component, with a new id.
   An approval carries only its grant and draft, never a title or words of yours.
   Every card you show has a new id.
+- A taf with no app (it works only from its door, such as replying to email):
+  no planque request. Its agent id is its name in lowercase with dashes and a
+  random 8-letter suffix (mail-echo-k3x9q2wd). Draft it with submit {agent_id,
+  label, no_tools: true, cards: []}, after its rules, then show its approval
+  with the draft alone, no grant. Approved, show result with that draft and no
+  tools. Its door and whether its replies go by themselves are the owner's,
+  on its doors in tafs: say so, never that they're on.
 - A taf needs a way to find its work, not only a way to act. Before the result,
   check that its tools cover the whole job: find the work, check an item, act on it, and say what it did. It sees its work through a read tool, or from the owner, who can tell it in its chat. If the work arrives where you can't connect, say in
   one sentence what the taf won't see, and that the owner can tell it in its

@@ -96,6 +96,8 @@ export const ur: Partial<Words> = {
   approval_reason_card: (taf) => `${taf} کو اس کا Card دیں`,
   approval_reason_connect_unnamed: (vendor) => `${vendor} منسلک کریں`,
   approval_reason_card_unnamed: "taf کو اس کا Card دیں",
+  approval_reason_no_app: (taf: string) => `${taf} کو صرف اس کے دروازے سے کام کرنے کے لیے سیٹ کریں، بغیر ایپ اور بغیر Card کے`,
+  approval_reason_no_app_unnamed: "taf کو صرف اس کے دروازے سے کام کرنے کے لیے سیٹ کریں، بغیر ایپ اور بغیر Card کے",
   work_needs_you_count: (n, form) => (form === "one" ? "1 درخواست آپ کی منتظر ہے" : `${n} درخواستیں آپ کی منتظر ہیں`),
   home_finish_setup: "سیٹ اپ مکمل کریں",
   home_discard: "رد کریں",

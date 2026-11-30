@@ -2805,3 +2805,97 @@ describe("a held writer's card when the taf couldn't do it", () => {
     expect(cantDoWords(wordsIn("fr"), "needs_setup", "Refunds", "Ana", ["folder"]).setup).toBe("Ajouter à la configuration");
   });
 });
+
+describe("a door's own send: what the owner gives to connect it", () => {
+  /** The doors read, with KIFF answering the account's connections, its Cards in force and a draft's preview. */
+  function reading(w: World, connections: Array<{ name: string; url?: string }> | "down", active: string[] = [], previewed: unknown[] = []) {
+    const base = depsOf(w);
+    const deps: Deps = { ...base, fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/connections")) {
+        return connections === "down" ? new Response("{}", { status: 503 }) : new Response(JSON.stringify({ connections }), { status: 200 });
+      }
+      if (String(url).endsWith("/v1/me/mandates")) return new Response(JSON.stringify({ mandates: active.map((id) => ({ id, active: true })) }), { status: 200 });
+      if (String(url).endsWith("/v1/me/agent-drafts/preview")) {
+        const body = JSON.parse(String(init?.body)) as { cards: Array<{ id: string }> };
+        previewed.push(body);
+        return new Response(JSON.stringify({ card_title: "Refunds' Card", cards: body.cards.map((c) => ({ id: c.id, lines: [`KIFF's line for ${c.id}`] })) }), { status: 200 });
+      }
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    return async () => {
+      const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/doors`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", host: "tafs.example" } }, deps);
+      return JSON.parse(r.body) as Record<string, any>;
+    };
+  }
+  const MCP = "https://tafs.example/v1/doors/mcp";
+  const tools = (r: Record<string, any>) => r.send_connect.connect.body.connections.map((c: { tool: string }) => c.tool);
+  const here = (r: Record<string, any>) => r.send_connect.connect.body.connections.map((c: { name: string }) => ({ name: c.name, url: MCP }));
+
+  it("offers the door tools the taf hasn't connected here, once it has an open email door", async () => {
+    const w = world();
+    w.consent = memoryCoach(w.now);
+    expect((await reading(w, [])()).send_connect).toBeUndefined();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    const read = await reading(w, [])();
+    expect(tools(read)).toEqual(["door_answer", "door_send"]);
+    for (const c of read.send_connect.connect.body.connections) expect(c).toMatchObject({ url: MCP, audience: MCP, mode: "verify", idempotency_argument: "op", resource_argument: "to" });
+    expect(read.send_connect.connect.lines).toHaveLength(2);
+    expect(read.send_connect.words.title).toContain("Refunds");
+    expect(read.send_connect.card).toBeUndefined();
+    const half = await reading(w, [here(read)[0]])();
+    expect(tools(half)).toEqual(["door_send"]);
+  });
+
+  it("then drafts the door tools' Cards itself, door_answer listing exactly the door's paired addresses, until KIFF holds them", async () => {
+    const w = world();
+    w.consent = memoryCoach(w.now);
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    const connected = here(await reading(w, [])());
+    const previewed: unknown[] = [];
+    const read = await reading(w, connected, [], previewed)();
+    expect(read.send_connect.connect).toBeUndefined();
+    const { body, cards, card_title } = read.send_connect.card;
+    const paired = read.doors[0].keys.map((k: { id: string }) => k.id.toLowerCase());
+    expect(paired).toContain("ben@partner.example");
+    expect(body.cards.map((c: { id: string }) => c.id)).toEqual(connected.map((c: { name: string }) => c.name.replace(/_/g, "-")));
+    expect(body.cards[0].grants[0]).toEqual({ action: connected[0].name, opens: [{ class: "irreversible" }], resources: { parameter: "to", values: paired } });
+    expect(body.cards[1]).toMatchObject({ on_exceed: "owner", aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] });
+    expect(body.cards[1].grants[0].resources).toBeUndefined();
+    // KIFF's own words for the Cards, never tafs cloud's copy.
+    expect(previewed).toEqual([body]);
+    expect(cards[0].lines).toEqual([`KIFF's line for ${body.cards[0].id}`]);
+    expect(card_title).toBe("Refunds' Card");
+    // One Card in force: only the other is drafted. Both: nothing is offered.
+    expect((await reading(w, connected, [body.cards[0].id])()).send_connect.card.body.cards.map((c: { id: string }) => c.id)).toEqual([body.cards[1].id]);
+    const done = await reading(w, connected, body.cards.map((c: { id: string }) => c.id))();
+    expect(done.send_connect).toBeUndefined();
+    expect(done.doors).toHaveLength(1);
+  });
+
+  it("counts a tool as connected only at this server, and offers nothing for a closed email door", async () => {
+    const w = world();
+    w.consent = memoryCoach(w.now);
+    await emailDoor(w, "ask");
+    const names = (await reading(w, [])()).send_connect.connect.body.connections.map((c: { name: string }) => c.name);
+    // The same names at another server aren't this taf's door tools: both are still offered, here.
+    const elsewhere = await reading(w, names.map((name: string) => ({ name, url: "https://elsewhere.example/v1/doors/mcp" })))();
+    expect(elsewhere.send_connect.connect.body.connections.map((c: { tool: string; url: string }) => [c.tool, c.url])).toEqual(names.map((_: string, i: number) => [["door_answer", "door_send"][i], MCP]));
+    // A paused door sends nothing, so nothing is offered for it.
+    expect((await send(w, "PATCH", `/v1/tafs/${REFUNDS}/doors/email`, { token: "ana", body: { open: false } })).status).toBe(200);
+    const closed = await reading(w, [])();
+    expect(closed.doors[0].open).toBe(false);
+    expect(closed.send_connect).toBeUndefined();
+  });
+
+  it("offers nothing where the door's send isn't served, and the doors still read when KIFF doesn't answer", async () => {
+    const w = world();
+    await emailDoor(w, "ask");
+    expect((await reading(w, [])()).send_connect).toBeUndefined();
+    w.consent = memoryCoach(w.now);
+    const down = await reading(w, "down")();
+    expect(down.send_connect).toBeUndefined();
+    expect(down.doors).toHaveLength(1);
+  });
+});

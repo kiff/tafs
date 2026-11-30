@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Mandate, RELEVANT_WINDOW_MS, cardView, headlineOf, isLive, relevantNow, summary, windowWords } from "../src/cloud/home.js";
+import { type Mandate, RELEVANT_WINDOW_MS, cardView, oneCard, headlineOf, isLive, relevantNow, summary, windowWords } from "../src/cloud/home.js";
 import { LANGUAGES } from "../src/cloud/words/index.js";
 
 describe("a taf's Card summary", () => {
@@ -46,6 +46,22 @@ describe("each Card on its own (kiff/tafs#211)", () => {
     expect(v).toMatchObject({ id: "live", title: "Refund a payment", environment: "production", live: true, active: true, calls: null });
     expect(v.total).toEqual({ limit: { minor: 80000, unit: "EUR", scale: 2 }, used: { minor: 18000, unit: "EUR", scale: 2 }, window: "calendar_day", window_words: { each: "a day", now: "today" } });
     expect(v.rules.map((r) => r.label)).toEqual(["Refund a payment"]);
+  });
+
+  // The Card in force in KIFF's own words, its purchase rule included, as KIFF sends them: the apps draw these as they
+  // draw a draft's, never "10,000 calls a day" alone (30 Nov, run 1's Card read as if it had no purchase rule).
+  it("carries KIFF's own lines for a Card in force, as sent, and each of a draft's several Cards its own", () => {
+    const buys: Mandate = { ...reads, id: "buys", lines: ["May move money", "Buys: asks you each time · up to €5 a purchase · 3 purchases a day", "", 7 as unknown as string] };
+    expect(cardView(buys).lines).toEqual(["May move money", "Buys: asks you each time · up to €5 a purchase · 3 purchases a day"]);
+    expect(cardView(reads).lines).toBeUndefined();
+    const other: Mandate = { ...reads, id: "reads-2", lines: ["May move money", "Up to 200 calls a day"] };
+    // A draft's several Cards shown as one: each keeps its own lines, never merged, so a line both hold reads on each.
+    const both = oneCard([cardView(buys), cardView(other)]);
+    expect(both.lines).toBeUndefined();
+    expect(both.cards).toEqual([{ id: "buys", lines: ["May move money", "Buys: asks you each time · up to €5 a purchase · 3 purchases a day"] },
+      { id: "reads-2", lines: ["May move money", "Up to 200 calls a day"] }]);
+    // One of them unworded: no cards at all, so the apps draw their own words for every Card, never one Card's lines alone.
+    expect(oneCard([cardView(buys), cardView(reads)]).cards).toBeUndefined();
   });
 
   it("gives a Card with no money total its calls and what it has used", () => {
