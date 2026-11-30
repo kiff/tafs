@@ -1162,6 +1162,16 @@ async function redraftRefusal(ask: ApprovalAsk, vendor: string, ctx: DecideConte
     answer: `failed: ${vendor}'s Card was approved earlier in this conversation (draft ${noted.draft}), so no second draft over it is approved here. If something in it is wrong, tell the owner what, plainly, and stop: it changes later as a new version. Otherwise hand the taf over with the draft they approved.` };
 }
 
+/** Whether an agent is a removed taf's; undefined when that can't be read (never "not removed" on a failed read). */
+async function removedOrUnread(ctx: DecideContext, agent: string, askedOn?: string): Promise<boolean | undefined> {
+  if (!ctx.removedAgent) return false;
+  try {
+    return await ctx.removedAgent(agent, askedOn);
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * An approval that would sign over the wrong agent is refused before anything is signed: a grant asked for a taf
  * that was removed (its connection still held), or a Card drafted for another agent than the grant's. 14 Nov: one
@@ -1172,7 +1182,10 @@ async function agentRefusal(ask: ApprovalAsk, grant: ApprovalGrant, vendor: stri
   const W = approvalWords(ctx.lang);
   const agent = typeof grant.request.agent === "string" ? grant.request.agent : "";
   const askedOn = typeof (grant.request as { created_at?: unknown }).created_at === "string" ? (grant.request as { created_at: string }).created_at : undefined;
-  if (agent && ctx.removedAgent && await ctx.removedAgent(agent, askedOn).catch(() => false)) {
+  // A read of the archived agents that fails is never "not removed": nothing is signed until it reads.
+  const removed = agent ? await removedOrUnread(ctx, agent, askedOn) : false;
+  if (removed === undefined) return { outcome: "read_again", note: W.cardsUnread, code: "removed_unread" };
+  if (removed) {
     return { outcome: "answered", note: W.removedTafsConnection(vendor), code: "removed_taf",
       answer: `failed: this ${vendor} connection was asked for a taf that was removed, so it can't be approved for another; request ${vendor} again for this taf (reuse its sign-in with a new request), never this grant` };
   }
@@ -1426,7 +1439,9 @@ async function decideNoApp(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
   if (!draft.cards) return { outcome: "read_again", note: W.cardsUnread, code: "cards_unread" };
   // Its agent: one KIFF names, and never a removed taf's (the grant path's agentRefusal, for a taf with no grant).
   if (!draft.agent) return { outcome: "answered", answer: `failed: KIFF's draft ${ask.draft} names no agent`, note: W.noDraft, code: "no_agent" };
-  if (ctx.removedAgent && await ctx.removedAgent(draft.agent).catch(() => false)) {
+  const removed = await removedOrUnread(ctx, draft.agent);
+  if (removed === undefined) return { outcome: "read_again", note: W.cardsUnread, code: "removed_unread" };
+  if (removed) {
     return { outcome: "answered", answer: "failed: this draft is for a taf that was removed, so it can't be approved: draft the new taf under a new agent id", note: W.outOfDate, code: "removed_taf" };
   }
   if (draft.cards.length) {

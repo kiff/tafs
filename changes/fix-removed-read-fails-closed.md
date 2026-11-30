@@ -1,0 +1,1 @@
+- **An approval waits when KIFF's list of removed tafs can't be read.** Both approval paths check that the taf being approved wasn't removed, but a failed read of that list counted as "not removed", so the approval went on. Now a failed read answers "read again" on both paths, the one with an app grant and the one for a taf with no app, and nothing is signed until the list reads.
