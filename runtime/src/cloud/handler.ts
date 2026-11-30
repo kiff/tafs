@@ -11221,7 +11221,7 @@ async function doorSendConnectOf(event: HTTPEvent, taf: Taf, doors: ReadonlyArra
   if (!self) return {};
   try {
     const there = await gatewayConnections(bearer(event), deps.fetch, deps.kiffGateway);
-    const connect = doorSendConnect(taf, `${self}/v1/doors/mcp`, there, wordsIn(langOf(event)) as unknown as Record<string, unknown>);
+    const connect = doorSendConnect(taf, `${self}/v1/doors/mcp`, there, wordsIn(langOf(event)));
     return connect ? { send_connect: connect } : {};
   } catch (err) {
     console.error(`door send connect: KIFF didn't answer: ${(err as Error).message}`);

@@ -1,3 +1,4 @@
+import { wordsIn } from "../src/cloud/words/index.js";
 import { generateKeyPairSync, sign } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { sha256 } from "../src/cloud/jcs.js";
@@ -242,11 +243,11 @@ describe("a door's own send: what the owner gives to connect it (send_connect)",
     expect(doorSendConnect(desk, URL, [answer, { name: doorToolName("door_send", desk.id), url: URL }])).toBeUndefined();
   });
 
-  it("says it in the owner's words when they have them, in English otherwise", () => {
-    const fr = { ds_title: (t: string) => `Laisser ${t} écrire depuis sa porte e-mail`, ds_door_answer: "Répondre : …" };
+  it("says it in the owner's words, the taf named in its own", () => {
+    const fr = wordsIn("fr");
     const c = doorSendConnect(desk, URL, [], fr)!;
-    expect(c.words.title).toBe("Laisser Permission desk écrire depuis sa porte e-mail");
-    expect(c.lines[0]).toBe("Répondre : …");
-    expect(c.lines[1]).toMatch(/^Send: /);
+    expect(c.words).toEqual({ title: fr.ds_title("Permission desk"), intro: fr.ds_intro("Permission desk"), other: fr.ds_other });
+    expect(c.words.title).toContain("Permission desk");
+    expect(c.lines).toEqual([fr.ds_door_answer, fr.ds_door_send]);
   });
 });

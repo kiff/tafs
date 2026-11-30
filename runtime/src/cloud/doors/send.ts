@@ -1,6 +1,7 @@
 import type { CoachStore } from "../coach.js";
 import { type Keys, PERMIT_HEADER, type Permit, PermitError, verifyPermit } from "../permit.js";
 import type { EmailProvider } from "./email.js";
+import { en, type Words } from "../words/en.js";
 
 /**
  * A door's own send (docs/doors.md, "The door's own send"): mail from a taf's email door to someone who didn't write to
@@ -280,13 +281,7 @@ export type DoorTool = (typeof DOOR_TOOL_NAMES)[number];
  * The owner's connect card's words, in English when the words have none in their language yet (keys `ds_*`). They say
  * what each tool does, never who it writes to or how often: the taf's Card, drafted next, says that in KIFF's own lines.
  */
-const CONNECT_WORDS = {
-  ds_title: (taf: string) => `Let ${taf} write from its email door`,
-  ds_intro: (taf: string) => `${taf} reads what its door receives. To write back, it needs two tools, each held by a Card you approve next.`,
-  ds_door_answer: "Answer: sends one of the fixed answers you approved, by its name, only to addresses its Card lists",
-  ds_door_send: "Send: sends a message it wrote, only once you approve that message",
-  ds_other: "A message to any other address waits for you.",
-};
+type ConnectWords = Pick<Words, "ds_title" | "ds_intro" | "ds_door_answer" | "ds_door_send" | "ds_other">;
 
 /**
  * A taf's own name in KIFF for a door tool: the tool and the taf's id, so two tafs' doors never share a connection
@@ -303,20 +298,13 @@ export function doorToolName(tool: DoorTool, tafID: string): string {
  * the owner's words. Each connection is in verify mode at this server, with KIFF's operation id and `to` as its
  * resource argument, so the taf's Card can scope who it writes to. Undefined when both are connected here already.
  */
-export function doorSendConnect(taf: { id: string; name: string }, url: string, there: ReadonlyArray<{ name: string; url?: string }>, words: Record<string, unknown> = {}): { body: { connections: unknown[] }; lines: string[]; words: { title: string; intro: string; other: string } } | undefined {
+export function doorSendConnect(taf: { id: string; name: string }, url: string, there: ReadonlyArray<{ name: string; url?: string }>, w: ConnectWords = en): { body: { connections: unknown[] }; lines: string[]; words: { title: string; intro: string; other: string } } | undefined {
   const tafID = taf.id;
   const missing = DOOR_TOOL_NAMES.filter((t) => !there.some((c) => c.name === doorToolName(t, tafID) && c.url === url));
   if (!missing.length) return undefined;
-  const said = (key: keyof typeof CONNECT_WORDS): string => {
-    const w = words[key];
-    if (typeof w === "function") return String((w as (taf: string) => string)(taf.name));
-    if (typeof w === "string") return w;
-    const fallback = CONNECT_WORDS[key];
-    return typeof fallback === "function" ? fallback(taf.name) : fallback;
-  };
-  const line = (t: DoorTool) => said(t === "door_answer" ? "ds_door_answer" : "ds_door_send");
+  const line = (t: DoorTool) => (t === "door_answer" ? w.ds_door_answer : w.ds_door_send);
   return {
-    words: { title: said("ds_title"), intro: said("ds_intro"), other: said("ds_other") },
+    words: { title: w.ds_title(taf.name), intro: w.ds_intro(taf.name), other: w.ds_other },
     body: {
       connections: missing.map((t) => ({
         name: doorToolName(t, tafID), url, tool: t, mode: "verify", audience: url, idempotency_argument: DOOR_OP, resource_argument: "to",
