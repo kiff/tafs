@@ -180,6 +180,7 @@ export const tr: Words = {
   browse_chrome_fact_blocked: "Telefonunuz her birine ayrı ayrı izin vermedikçe bankalar ve parola yöneticileri engelli kalır.",
   browse_chrome_paired: (name) => `${name} ile eşlendi`,
   browse_switch_to_chrome: "Bunun yerine Chrome'unuzu kullanın",
+  browse_refused: "Bu site otomatik gezinmeyi reddetti.",
   browse_switch_to_cloud: "Bunun yerine bulut tarayıcıyı kullanın",
   browse_switch_ask_chrome: (taf, site) => `${taf} taf'ını ${site} için Chrome'umu kullanacak şekilde değiştir.`,
   browse_switch_ask_cloud: (taf, site) => `${taf} taf'ını ${site} için bulut tarayıcıyı kullanacak şekilde değiştir.`,

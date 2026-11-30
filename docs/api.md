@@ -420,6 +420,18 @@ A browser connection works one of two ways, named by what the owner gets, never 
     on a `cloud` connection, "Use the cloud browser instead" on a `chrome` one. `ask` is tafs cloud's words for Coach ("Change File invoices to use my Chrome for supplier-portal.example.").
   - The button is an `ask_coach`: it opens Coach on the taf with `ask` written in, as an `ask_coach` card does. Coach makes
     the new version with the new grant (improve-a-taf).
+  - **A route a site refused has no switch.** When planque reports a site of a `cloud` connection refused its hosted
+    browser (the grant's `browser_refused: [{site, at, why}]`, `why` one of `captcha`, `bot_check`, `denied`, `empty`),
+    `browsing` carries no `switch` and carries `refused: {words, sites}` in its place: the line, in the person's
+    language ("This site refused automated browsing."), and the refused sites, never empty. Any report counts, in any
+    shape: a host the grant lists by another name (`www.`, a checkout host) or an entry with no readable site still
+    stops the switch; `sites` names the grant's own refused sites first, then the other hosts reported, else the grant's
+    sites. Moving the taf to
+    the owner's Chrome would get past the site's answer. The apps draw `refused.words` as sent, with no button; Coach
+    declines the move too (a-browser-taf@22). A `chrome` connection keeps its way back to the cloud browser.
+  - **A taf that pays has no switch at all.** A `cloud` connection whose taf's Coach reason is `pays` runs there on
+    purpose: in the owner's Chrome it would buy with their own card, outside its Card's purchase rule. So `browsing` carries
+    no `switch` for it (and `refused` when a site refused it).
 
 ### Coach's pick, and why
 

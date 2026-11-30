@@ -180,6 +180,7 @@ export const id: Words = {
   browse_chrome_fact_blocked: "Bank dan pengelola kata sandi tetap diblokir kecuali ponsel Anda mengizinkan masing-masing.",
   browse_chrome_paired: (name) => `Tersambung dengan ${name}`,
   browse_switch_to_chrome: "Gunakan Chrome Anda sebagai gantinya",
+  browse_refused: "Situs ini menolak penjelajahan otomatis.",
   browse_switch_to_cloud: "Gunakan browser cloud sebagai gantinya",
   browse_switch_ask_chrome: (taf, site) => `Ubah ${taf} agar memakai Chrome saya untuk ${site}.`,
   browse_switch_ask_cloud: (taf, site) => `Ubah ${taf} agar memakai browser cloud untuk ${site}.`,
