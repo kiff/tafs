@@ -1,0 +1,1 @@
+- **Commerce v1: an unstated seller or returns policy:** `seller` and `returns_policy` may be null when the shop doesn't state them; the apps say "The shop didn't state who sells this" and still allow Approve. [docs/commerce.md](docs/commerce.md)

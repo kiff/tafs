@@ -228,6 +228,13 @@ class SharedWords(unittest.TestCase):
                 digits = "".join(str(unicodedata.digit(c)) if c.isdigit() else " " for c in line).split()
                 self.assertIn(want, digits, f"{lang} {key}: Solo's {want} credits")
 
+    def test_khmer_writes_western_digits_as_the_apps_format_them(self):
+        # docs/languages.md: Khmer's numbers are Western digits. Every app formats a Khmer count and date with 0–9 (km's
+        # default numbering), so a Khmer digit in a line would put two digit systems on one screen.
+        for key, line in self.lines["km"].items():
+            for text in generate.forms_of(line):
+                self.assertFalse(any("០" <= c <= "៩" for c in text), f"km {key}: write 0–9, not Khmer digits")
+
     def test_a_right_to_left_language_writes_its_menu_arrows_pointing_left(self):
         # "→" doesn't mirror with the text direction, so an Arabic or Hebrew line writes "←" where English writes "→".
         # "‹" and "›" do mirror, and stay as English writes them.

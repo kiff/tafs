@@ -11,6 +11,7 @@
   "pair.new_code": "Hiện mã mới",
   "pair.passkey_why_body": "Nó nằm lại trên {device} này và được mở bằng: {biometry}. Nhờ nó, {device} này phê duyệt các hành động của tafs của bạn, và không có gì được phê duyệt nếu thiếu bạn. Windows sẽ hỏi khuôn mặt, vân tay hoặc PIN của bạn tiếp theo.",
   "pair.passkey_why_go": "Tạo khóa truy cập",
+  "pair.passkey_why_optional": "Không bắt buộc. Không có nó, {device} này vẫn hiện các taf của bạn, và bạn phê duyệt trên điện thoại.",
   "pair.passkey_why_title": "Tạo khóa truy cập cho {device} này",
   "pair.refused_key_registered": "Điện thoại của bạn cho biết {device} này đã được ghép với tài khoản của bạn. Hãy hiện mã mới và quét lại.",
   "pair.refused_other": "Điện thoại của bạn không thể thêm {device} này. Hãy hiện mã mới và quét lại.",

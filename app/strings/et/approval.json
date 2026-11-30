@@ -57,6 +57,7 @@
   "approval.security_key.add_plug_in": "Lisamiseks ühenda oma võti.",
   "approval.security_key.add_skip": "Võtit pole? Kinnita hoopis telefonis: kui see arvuti vajab sinu nõusolekut, küsib telefon sinu sõrmejälge või nägu.",
   "approval.security_key.add_title": "Lisa oma turvavõti sellesse arvutisse",
+  "approval.security_key.add_title_optional": "Turvavõti sellele arvutile (valikuline)",
   "approval.security_key.add_what": "Turvavõti on väike USB-võti, näiteks YubiKey, millega selles arvutis kinnitad. See on valikuline.",
   "approval.security_key.before": "See vajab sinu turvavõtit: {act}. Ühenda see, puuduta seda ja sisesta selle PIN.",
   "approval.security_key.enter_pin": "Sisesta oma turvavõtme PIN-kood. tafs küsib seda iga kord ega salvesta seda kunagi.",

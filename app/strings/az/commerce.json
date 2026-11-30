@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "Telefonunuzda təsdiq edin",
+  "commerce.photo_choose": "Foto seçin…",
+  "commerce.photo_paste": "Foto yapışdırın",
+  "commerce.photo_take": "Foto çəkin",
+  "commerce.price_from": "{price}-dan",
+  "commerce.price_was": "əvvəl {price}",
+  "commerce.seller_unstated": "Mağaza bunu kimin satdığını göstərməyib",
+  "commerce.show_more": "Daha {count} göstər",
+  "commerce.still_checking": "Hələ yoxlanılır: {shops}…",
+  "commerce.unit.item": "ədəd",
+  "commerce.unit_price": "{quantity} {unit} üçün {price}"
+}

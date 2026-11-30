@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "Aprobați pe telefon",
+  "commerce.photo_choose": "Alegeți o fotografie…",
+  "commerce.photo_paste": "Lipiți o fotografie",
+  "commerce.photo_take": "Faceți o fotografie",
+  "commerce.price_from": "de la {price}",
+  "commerce.price_was": "înainte {price}",
+  "commerce.seller_unstated": "Magazinul nu a precizat cine vinde acest produs",
+  "commerce.show_more": "Afișați încă {count}",
+  "commerce.still_checking": "Se verifică încă: {shops}…",
+  "commerce.unit.item": "buc.",
+  "commerce.unit_price": "{price} pentru {quantity} {unit}"
+}

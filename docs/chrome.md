@@ -16,7 +16,7 @@ it changes all three.
 
 | File | What it does |
 |---|---|
-| `chrome/manifest.json` | MV3. Permissions at install: `storage`, `alarms`, `scripting`, `sidePanel`, `tabs`, `tabGroups`, `webNavigation`, `declarativeNetRequest` (to fence a run's tabs; it widens no access), `notifications` (Chrome asks it of an extension that receives Web Push; the extension shows none, see "Waking the extension"). **Every https site at install** (`host_permissions: ["https://*/*"]`): one Chrome prompt when the extension is installed, never one per site (the owner's choice, 23 Nov; `chrome/store/test_manifest.py` pins it). No `debugger`, `downloads`, `cookies`, `history`, `webRequest` or `nativeMessaging`. |
+| `chrome/manifest.json` | MV3. Permissions at install: `storage`, `alarms`, `scripting`, `sidePanel`, `tabs`, `tabGroups`, `webNavigation`, `declarativeNetRequest` (to fence a run's tabs; it widens no access), `webRequest` (0.2.27, observing only: it tells the extension that its own fence stopped a page's send during a view act, so the act answers `sent_data`; it blocks and changes nothing, reads no body or header, and Chrome shows no warning for it), `notifications` (Chrome asks it of an extension that receives Web Push; the extension shows none, see "Waking the extension"). **Every https site at install** (`host_permissions: ["https://*/*"]`): one Chrome prompt when the extension is installed, never one per site (the owner's choice, 23 Nov; `chrome/store/test_manifest.py` pins it). No `debugger`, `downloads`, `cookies`, `history`, `webRequestBlocking` or `nativeMessaging`. |
 | `chrome/src/sw.js` | The service worker: keeps the pairing, connects to planque when paired, runs what planque sends, answers the side panel. |
 | `chrome/src/relay.js` | The one connection to planque, always opened by the extension. Nothing connects in. |
 | `chrome/src/protocol.js` | Checks each step as planque's and signs each answer. |
@@ -140,6 +140,55 @@ to Coach (§ "Coach in the side panel") through tafs cloud's own routes. tafs ne
 - **The session reads and chats only.** KIFF refuses it every approval route (`403 view_only`). It's kept in IndexedDB
   with the pairing, and unpairing ends it with its own bearer (`/v1/auth/device/logout`).
 
+## Pairing by QR: Chrome shows, the phone scans (being built)
+
+Typing a 25-character code from the phone into Chrome was the hard part of pairing. So the side panel shows a QR, and the
+owner's phone scans it **from inside tafs** (Account › Chrome › Pair a Chrome); a camera app's scan opens nothing. The
+secret still never reaches planque. What's new is that Chrome starts the pairing, which would let a phishing page show its
+own Chrome's QR, so **both screens show a match code** and the phone asks "Does your Chrome show K7Q2?" before the
+fingerprint. The owner's own side panel shows no code for someone else's Chrome. Vectors: `vectors/chrome-qr-pairing.json`
+(written apart in Python); the extension's side is `chrome/src/qrpair.js` and `chrome/src/qr.js`.
+
+1. **Chrome makes a lookup and a secret `S`**, both in the code alphabet (`23456789ABCDEFGHJKMNPQRSTVWXYZ`, no look-alikes):
+   13 + 27 characters (about 64 and 132 bits) for a QR, 8 + 17 (about 40 and 83 bits) for the typed fallback. Chrome picks
+   the lookup itself, because its proof binds it.
+2. **Chrome starts it**, unsigned: `POST /v1/extension/pairings` with `{lookup, key, proof, version, manifest_hash, browser,
+   os, profile_id, one_touch, one_touch_proof, kiff_offer}`, where `proof` is HMAC(S, `tafs-chrome/qr-ext-proof/v1` ‖ 0 ‖
+   key SPKI ‖ lookup ‖ kiff_offer) and `one_touch_proof` is a typed code's, under `S`. planque answers **201**, **409** (the
+   lookup is taken: Chrome makes another), **403** (not a listed build) or **429**. An unclaimed lookup lives 2 minutes.
+   Nothing reaches an account until a phone claims it.
+3. **The QR** says `TAFS-PAIR:1:<lookup>.<S>` (QR's alphanumeric characters only: a version 3 code). The panel makes a new
+   one every minute, with a new lookup and `S` and the same key, for ten minutes, then offers "Show a new code". The typed
+   fallback shows the lookup and `S` together in groups of four, for a phone that can't scan.
+4. **The phone reads, then claims it.** First, signed and claiming nothing: `GET /v1/accounts/{t}/chromes/pairings/{lookup}/chrome`
+   (**200** with exactly `key`, `proof`, `browser`, `os` and `kiff_offer`; one **404** for a code that's unknown, expired,
+   claimed or of another shape; limited as claims are). The phone checks Chrome's proof with `S` before anything else, so
+   planque, which never has `S`, can't put another key there unseen. Then it claims, signed:
+   `POST /v1/accounts/{t}/chromes/pairings/{lookup}/claim` with its key and `phone_proof`
+   = HMAC(S, `tafs-chrome/qr-phone-proof/v1` ‖ 0 ‖ phone key ‖ SHA-256(Chrome's key) ‖ lookup). planque binds the lookup to
+   the account once and answers Chrome's key, proof, browser, os and KIFF offer. The phone takes the claim only when that
+   answer is the Chrome it read, byte for byte (key, proof and KIFF offer); anything else ends the pairing.
+   Claims are rate-limited per account and per address.
+5. **Both screens show the match code**: HMAC(S, `tafs-chrome/match/v1` ‖ 0 ‖ Chrome's SPKI ‖ phone key ‖ lookup), its
+   first 8 bytes as four big-endian 16-bit numbers, each mod 29, in the code alphabet without S. Chrome reads the claim from
+   `GET /v1/extension/pairings/{lookup}?key=…` (**200** `{claimed: true, phone_key, phone_proof}`), checks the phone's proof,
+   and shows the code. The phone asks "Open the tafs side panel in your Chrome. Does it show K7Q2?". **No** ends the
+   pairing (planque forgets the lookup: Chrome reads **410**).
+6. **The person at the Chrome says yes too.** With the match code the side panel shows **Pair** and **Cancel**, asking
+   "Pair this Chrome? Only if your phone is asking about this same code right now", the one check a stranger can't fake:
+   anyone who saw the QR (a shared screen, a call, a photo) holds `S` and could claim and confirm from their own account
+   with equal codes, but then the owner's own phone asks about no code. When planque names the claiming account, it's
+   that account's **verified sign-in address, in full** (a masked one is easy to look like), and the question names it
+   with the same condition. Cancel ends the pairing (`/refused`).
+7. **Yes on the phone, then the fingerprint**, confirms as a typed code does (`…/confirm`), with the QR `phone_proof`.
+   Chrome takes the confirmation only once Pair was pressed in it, only for the phone key it showed the code for, checks
+   the phone's signature itself, and is paired.
+8. **Afterwards** every device on the account is told "Chrome on Mac was paired", with Remove on the notice (the phones).
+
+The typed code from the phone ("Pairing: it starts on the phone") stays **the panel's default** until the phones' apps
+scan a QR; "Show the code to scan" starts one. It's also what the panel shows whenever planque doesn't know the QR start
+(404).
+
 ## Your Chrome (design, for the owner's read; not built yet)
 
 What the owner lives with: a browser connection is on one of their Chromes, they can see which, and pairing again, unpairing
@@ -249,11 +298,15 @@ a dead connection), and the apps (the replace choice at pairing, the Chrome on e
   (`userVisibleOnly: false`, from Chrome 121), which is why the manifest asks `notifications`: Chrome asks it of an extension that receives push, and warns at install.
   **The extension never shows a notification**, and the push carries no data. On Chrome before 121 the subscribe is refused and the extension
   falls back to its alarm. Unpairing drops the subscription. At 10,000 users it costs nothing idle: one push per run start.
-- **`manifest_hash`** is the SHA-256 of the installed `manifest.json`, as the Chrome Web Store serves it, written as **64
-  lower-case hex characters** in the pairing and in the relay's `hello` alike (not base64url, which every other value in this
-  protocol uses). The release workflow writes each released build's hash into planque's allowlist in the same form
-  (`chrome-builds.txt`), and planque looks a build up by the text it is sent. `manifestHashOf` in `chrome/src/crypto.js` is
-  the one place it is made.
+- **`manifest_hash`** names the build: the SHA-256 of the manifest's canonical JSON (RFC 8785, `chrome/src/jcs.js`)
+  without `key` and `update_url`, written as **64 lower-case hex characters** in the pairing and in the relay's `hello`
+  alike (not base64url, which every other value in this protocol uses). The Chrome Web Store adds `update_url` to the
+  manifest it serves, and Chrome adds the listing's `key` at install and rewrites the file in its own form, so the file's
+  bytes differ between the zip and an install; the canonical name doesn't. `chrome/store/package.py` prints it from the zip
+  (`build name`), so a release's allowlist line (`chrome-builds.txt`) is known before the store has the build, and planque
+  looks a build up by the text it is sent. `manifestHashOf` in `chrome/src/crypto.js` is the one place the extension makes
+  it. Builds up to 0.2.24 sent the raw file's SHA-256, so their lines stay as they are (0.2.24: the zip's and the store
+  install's).
 
 ## Steps
 
@@ -263,10 +316,14 @@ a dead connection), and the apps (the replace choice at pairing, the Chrome on e
 step = {id: "op_…", nonce, exp: <unix ms, at most 30 s ahead>, chrome_id, run, taf, grant,
         sites: ["shop.example", …], sites_signed: {sites, sig},        // sig: the phone's, tafs-chrome/sites/v1
         sensitive_allowed?: [{site, sig}],                            // sig: the phone's, tafs-chrome/sensitive/v1
-        op: "open" | "read" | "act" | "hand" | "close",
+        op: "open" | "read" | "act" | "hand" | "close" | "read_page" | "find" | "view",
         url?,                          // open: a start URL or a link from the current read, already checked by planque
         offset?,                       // read: a later window of the page's text (a whole number, 0 or more; default 0)
-        read_id?,                      // act, hand: the read it was planned from
+        ref?, from?, from_print?, max_elements?,   // read_page (0.2.27): one subtree, or on from a read's next_ref and
+                                                   // next_print; never both
+        query?,                        // find (0.2.27): a role word and the page's own words, at most 200 characters
+        view?: {ref, kind: "link" | "select" | "check" | "page", choose?},   // view (0.2.27): "The structured read" below
+        read_id?,                      // act, hand: the read it was planned from; view: the latest structured read
         hand?: {words, ref?},          // hand: what the person is asked to do in the page (a step handed to the person, below)
         act?: {kind: "click" | "fill" | "select" | "check" | "press" | "scroll" | "back", ref?, value?, keys?, sealed?},
         release?}                      // only with act.sealed: the phone's release
@@ -302,7 +359,8 @@ page = {read_id, url (no query or fragment), title, text (a window of ≤ 20 000
         offset?, more?, next_offset?,        // see "A page's text comes in windows"
         fields: [{ref, label, kind, value?, options?, masked?, disabled?}],
         controls: [{ref, label, submits, places_order?}], links: [{ref, label, url}],
-        payment_frame?, dialog?: {kind, text}, checkout?: {lines: [{item, quantity, price}], total, currency}}
+        payment_frame?, dialog?: {kind, text}, checkout?: {lines: [{item, quantity, price}], total, currency},
+        search?: {action, query_param}, offer?: {price?, currency?, availability?}, offset_past_end?}
 error = {code, detail?}      // detail never carries page text
 ```
 
@@ -314,6 +372,26 @@ error = {code, detail?}      // detail never carries page text
   - `payment_frame` is a payment provider's frame on the page.
   - With these facts, planque refuses a payment step before it reaches the extension, whose own check stays as the second
     guard.
+- **`search` is the shop's own search, as the page offers it:** a GET form on the page's own https site (the same
+  registrable domain: never a shared suffix such as `myshopify.com` or `co.uk`, whose subdomains are other people's) with
+  exactly one visible, named text or search box. With several such forms, only one that says it's a search (`role="search"`,
+  a search box, or a query's usual name such as `q`) counts; otherwise nothing is guessed. `action` is its address without
+  query or fragment, `query_param` the box's name. The taf builds a search address from it and opens it like any page, on
+  the grant's sites. The form is read, never filled or sent. A POST form, another site's, or one holding a password, card
+  or code field is left out. planque's own browser reports the same (`vectors/browser-search.json`).
+- **`text` includes what open shadow roots show** (web components, where a shop may draw its price), in document order,
+  slotted content through its slot. Closed roots stay unread. The field rules hold inside them too: after a hand-over, what
+  the person typed into an editable or a `role="textbox"` stays out of the read in every open root, nested ones included. Prices drawn by a stylesheet (`::before`), on a canvas or as
+  an image aren't text, and the taf says so rather than guess.
+- **`offer` is a product page's offer as its own structured data states it:** the page's schema.org `Product` with its
+  `offers`, or a top-level `Offer`, in JSON-LD (inside an `@graph` too). `price` is a plain decimal string as stated, given
+  only with `currency` (ISO 4217); `availability` is the last part of a schema.org `ItemAvailability` (`InStock`,
+  `OutOfStock`, `PreOrder`…). Nothing is guessed: offers at different prices (a product with options) give no price, a
+  range (`AggregateOffer`) or a `priceSpecification` isn't read, and with nothing stated `offer` is left out. It's shown as
+  "as the shop states"; the total a purchase binds is only a checkout's signed total. Cases: `vectors/browser-offer.json`,
+  which planque's own browser reads too.
+- **`offset_past_end`:** a read of the rest whose offset is at or past the end of the page's text as it is now (the page got
+  shorter since the read the offset came from). Its window is empty, and the taf reads again from the start.
 - **`checkout` is a checkout page as it shows itself,** read the way planque's own browser reads one, so the two agree on
   what the owner approves and what planque pays:
   - The total is one amount next to a "total" word (in the languages planque's own browser reads: English, German, French, Spanish, Italian, Dutch and Portuguese) in
@@ -341,6 +419,9 @@ error = {code, detail?}      // detail never carries page text
   A taf reads on, window by window, until it has what it was asked, and never tells the person how it reads, how much
   it read or a page's size (the tafs' shared instructions, `runtime/src/jobs.ts`; `a-browser-taf@7` for the tafs Coach
   sets up). At most it offers to read on about something the page covers.
+  It opens one page at a time, never several in one turn, and a `browser_busy` answer (nothing sent) is never a failure:
+  it waits the seconds given, then makes the same call once more (the shared instructions; kiff/agents also sends a
+  turn's calls to one connection in sequence and waits out a busy answer itself).
 - **A ref names one element for the life of the document** (`f`, `c`, `l` and a number; `page.js` `bind`). A read never
   renumbers what an earlier read named: an element keeps its ref while it's on the page and still what it was (its print:
   tag, type, name, label, words, target and row). One that goes leaves its number unused, one that changes gets a new number,
@@ -714,6 +795,129 @@ gone, still open), and goes on in a tab of the run's own; the run can't join one
   of them is what proves a taf works, and their words never say more than who works there (never that the page is safe). The
   side panel (the toolbar's tafs button opens it), the toolbar's badge and the tab's group are what a page can't draw: the
   panel's Stop is the one to trust.
+
+## The structured read (0.2.27)
+
+A read gives the page **as a structure, not a text dump**: what a person finds with a screen reader, each element with its
+role and its name, so a product tile is one item with its price, seller and delivery, and a long page is never cut in the
+middle of one. The same spec holds for planque's hosted browser; one shared vector (`vectors/browser-read.json`) is read
+by both. The plain-text read stays, as an option for an article, never the default.
+
+### `read_page {ref?, from?, from_print?, max_elements?}`
+
+Answers `{read_id, url, title, tree, more?, next_ref?, next_print?}`. `ref` reads one subtree; `from` and `from_print`
+take a read's `next_ref` and `next_print` and go on from there; a step carries `ref` or the pair, never both.
+
+- **A node is exactly `{ref, role, name, url?, children?, act?}`**, and nothing else: planque decodes a read strictly and
+  drops one with any other key, so a value can never arrive under a new name. A `text` node has a ref too (its element's
+  path and the run's place, `e1.2t0`); it's never a view act's target.
+  - `role`: the element's ARIA role (explicit, else implicit). **Plain text gets `text`**: a text run that is no element's
+    name of its own (a tile's "288,– €", "Sold by …") is a `text` node, **kept inside its tile**, in document order.
+  - `name`: the accessible name (`aria-labelledby`, `aria-label`, the content, `alt`, `title`), trimmed to 300 characters.
+    **It never includes an embedded field's value:** the name computation skips the embedded-control step (AccName's
+    "embedded control": a textbox's value, a combobox's or listbox's selected option, a range's value text) for every field
+    role, so `<label><input type=checkbox> Gift wrap for <input value="Anna Schmidt"></label>` names the checkbox
+    "Gift wrap for".
+  - `url`: a link's address.
+  - `act`: set only on a node a view act may target, every line of the allow-list below holding: `"link"`, `"select"`
+    (a sort or filter `<select>`, or an ARIA `listbox`/`menu` whose options are chosen), `"check"`, or `"page"`. planque
+    checks a view act against it (below).
+- **Refs are stable for the same page:** a ref is made from the node's place in document order (its path), never from a
+  per-tab counter, so `read_page {from: next_ref}` after a reload (the hosted browser keeps no tab between calls) goes on
+  from the same node. A page that changed since answers `page_changed`, never another node under the same ref: a ref
+  that no longer exists does, and so does `from` whose node isn't the one the read named. **`next_print`** is that
+  node's print, FNV-1a (32 bits, as 8 lower-case hex digits) over the UTF-8 of, for it and each node under it in
+  document order, its role, a line feed, its name as given and a line feed (a list item has no name of its own, so its
+  content is what tells it apart); `from_print` must equal the print of the node now at `from`. So a list that gained or lost an item above the
+  cut (a sponsored tile, a re-sort) answers `page_changed` instead of skipping items or giving some twice.
+- **Limited by elements, and by bytes:** the default read starts at the main content (`<main>` or `role="main"`, else the
+  body) and gives at most **200** elements (a caller may ask up to 400); `read_page {ref}` reads one subtree, up to 1,000.
+  An answer also stops at **64 KB**. Either way, `more: true` and `next_ref` say where the next read starts: the first node
+  not given, which may be inside a list. A long list is given in part, cut between whole items; an item (a list item, a
+  tile, a row) comes whole with its children and is never cut, and a read with `from` gives the containers around it
+  again, holding only what's after it. **An item bigger than a whole read is given whole** when it's the first thing
+  the read would give, past either limit, so a read is never empty and the next one always moves on. Hidden elements are left out, and open shadow roots are in
+  (slotted content through its slot).
+- **Fields give their role and label, never their value.** `textbox`, `searchbox`, `combobox`, `spinbutton`, `slider` and
+  anything `contenteditable` give `{ref, role, name}` with the label as `name`, and **a field has no children**: no text
+  of a `<textarea>` or an editable, whatever its runs. **A `<select>` or listbox gives its options
+  as `{ref, role: "option", name}` children, never which one is selected** (no `selected`, `aria-selected` or
+  `aria-checked` state on a field's options): a view act names the option to choose. **Where the choices can be the
+  person's own** (saved addresses, cards): in a form of a refused kind (sign-in, sign-up, address, cart or checkout, by
+  the same test as view acts), or anywhere, form or not, on a page that pays or whose path is a cart or checkout one
+  (`cart_paths`), a `<select>`, an ARIA `listbox`, `menu` or `radiogroup` gives `{ref, role, name}` and no options, and
+  a radio button isn't given at all (its label is the choice). No view act may choose one there anyway. Password, card and one-time-code
+  fields (`kindOf`, as today) aren't given at all. After a hand-over, editables in every open root are left out.
+- **Masking:** every `name` goes through `mask.js`'s `maskText` and every `url` through `maskURL`, the same two functions
+  as today's read; the hosted browser masks with the same rules (the vector proves one masked name and one masked URL).
+
+### `find {query}`
+
+Answers `{read_id, matches: [{ref, role, name}]}`: at most 20 nodes, best first, whose role matches a role word in the
+query (`link`, `button`, `select`/`sort`/`filter`, `option`, `tile`/`listitem`/`article`, `heading`) and whose name shares
+the query's other words. It matches **the page's own words**, never a translation, so a taf searches a German page in
+German ("55 Zoll"), and never a field's value. The vector has queries with their expected refs and order, one that matches
+nothing included.
+
+### View acts
+
+They change what a page shows and send nothing the person wrote: open a link, choose a sort, tick a filter, page a list.
+**A grant carries them as an operation of its own, `view`**, beside open, read and act, signed by the phone when the owner
+fingerprints the Card's view-acts line ("sort, filter and page lists on <sites>; never sign in, buy or send what you
+typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
+
+**A view act runs only when every line holds**, else it's refused with nothing done and the reason given:
+- **Allowed targets, and only these:**
+  1. `act: "link"`: an `<a>` with a real `https:` `href` on one of the grant's sites, done as a plain navigation to that
+     address (never `javascript:`, `#`, `data:` or no `href`, never a click whose script could do something else);
+  2. `act: "select"` or `"check"`: a sort or filter control, a `<select>`, a checkbox or radio, or an ARIA `listbox`/`menu`
+     (a `button` with `aria-haspopup`, its items `option`, `menuitemradio` or `menuitem`), **whose form has no typed field**
+     (text, email, tel, password, textarea, `contenteditable`) and isn't a sign-in, sign-up, address, cart or checkout form;
+  3. `act: "page"`: a pagination or "show more" control that is a link (as in 1) or a button **outside any form**.
+- **A form's kind** is read from the form's or its landmark's accessible name and from its fields: a password field or an
+  `autocomplete` of `username`, `email`, `street-address`, `postal-code` or `cc-*` anywhere in it makes it a sign-in,
+  address or checkout form, whatever its words.
+- **Always refused, whatever the label:** a submit (`type=submit`, a button without a type inside a form,
+  `requestSubmit`); anything in a form with a typed field or of a refused kind; anything whose name, **or nearby text**
+  (its own list item, tile or `article`), contains a refused word, in the page's language as well as English (the lists
+  are in the vector: en, de, fr, es, ja); a consent banner's buttons (a person's choice, never a taf's); any target on a
+  page that pays; anything off the grant's sites, the final address after redirects included; a target from any read but
+  the latest.
+- **Two guards, as for acts today.** planque never sees the page, so it checks the step against the latest read before
+  it goes out: the ref is in that read, carries `act` of the step's kind, a link's `url` is on the grant's sites, and its
+  name hits no refused word (planque runs the same lists). The reader's own check, on the page itself, is the second.
+- **A scripted view act sends nothing.** Choosing a sort or a filter, ticking a box, a "show more" button and an ARIA menu
+  run the page's own handlers, so words alone can't guard them. While one runs, the tab is fenced: the extension adds
+  declarativeNetRequest session rules (it has no `debugger` permission) that block, on that tab, every request whose
+  method isn't GET or HEAD and any new WebSocket; **and, for the site's own service worker (whose requests carry no tab,
+  `tabId: -1`), every request it starts from the grant's sites whose method isn't GET or HEAD**, so a handler can't hand
+  the send to its worker. The run's fence already stops every page and frame off the grant's sites. The hosted browser
+  intercepts the same in its own session.
+  - **How the extension knows:** `webRequest`, observing only (no warning at install; `declarativeNetRequestFeedback`
+    warns "Read your browsing history", and Chrome's documentation says it's meant for unpacked extensions). A listener on `onErrorOccurred` is added when the act starts and removed when its read
+    is taken, filtered to the run's tab (and `-1`), with no `extraInfoSpec`: it reads a blocked request's method, host
+    and error, and keeps only whether one was refused. Nothing of it is stored, logged or sent. Without that signal, a
+    view act is refused before it runs (`browser_unavailable`); it never answers as if it had succeeded.
+  - **What counts:** a blocked request with a body **to the grant's sites, or to a payment host** (the vector's
+    `payment_hosts`) answers `sent_data`, and a page off the sites `off_site`, with nothing done on the shop. A tracker's
+    blocked beacon elsewhere is blocked all the same, and doesn't fail the act.
+  - **After a `select` or `page` act,** an address whose path holds a cart or checkout word (the vector's `cart_paths`)
+    answers `refused_word`.
+  - **What the fence can't stop**, so nothing relies on it: a `GET` with a side effect (a `GET` beacon; a link into a
+    cart or checkout path is refused before it goes, `refused_word`), data on a WebSocket the page opened before the act,
+    and a send the page's handler schedules for later (a timer that posts after the act's read is taken and the fence
+    lifted). The word lists and the form's kind stay the guard
+    there.
+  - The fence is lifted when the act's read is taken. A plain `menuitem` counts
+  only inside a sort or filter menu (the menu's or its button's name is a sort or filter word, in the page's language);
+  any other menu item is refused (`not_a_view`).
+- **A view act answers with the read after it**, in the same call, with the resulting `url` and `in_address: false` when
+  the address didn't change (a sort done by script): a later open of that address won't show it, so the taf reads from
+  this answer. The hosted browser answers the same way.
+- **After any view act**, the next read still gives fields' roles and labels only.
+- **The page budget per site** isn't enforced yet, in the extension or in planque. Once it lands, opens, reads and view
+  acts count toward it; a view act that loads a new address is a page, and a read with `from` is a read of the same page,
+  not a new one.
 
 ## Masking
 

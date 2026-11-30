@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "अपने फ़ोन पर मंज़ूर करें",
+  "commerce.photo_choose": "फ़ोटो चुनें…",
+  "commerce.photo_paste": "फ़ोटो पेस्ट करें",
+  "commerce.photo_take": "फ़ोटो लें",
+  "commerce.price_from": "{price} से शुरू",
+  "commerce.price_was": "पहले {price}",
+  "commerce.seller_unstated": "दुकान ने नहीं बताया कि इसे कौन बेचता है",
+  "commerce.show_more": "{count} और दिखाएँ",
+  "commerce.still_checking": "अब भी जाँच जारी है: {shops}…",
+  "commerce.unit.item": "नग",
+  "commerce.unit_price": "प्रति {quantity} {unit} {price}"
+}

@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "スマートフォンで承認",
+  "commerce.photo_choose": "写真を選択…",
+  "commerce.photo_paste": "写真をペースト",
+  "commerce.photo_take": "写真を撮る",
+  "commerce.price_from": "{price}から",
+  "commerce.price_was": "以前の価格 {price}",
+  "commerce.seller_unstated": "販売者がショップに記載されていません",
+  "commerce.show_more": "さらに{count}件を表示",
+  "commerce.still_checking": "{shops}を確認中…",
+  "commerce.unit.item": "個",
+  "commerce.unit_price": "{quantity}{unit}あたり{price}"
+}

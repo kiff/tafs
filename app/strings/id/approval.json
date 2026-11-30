@@ -57,6 +57,7 @@
   "approval.security_key.add_plug_in": "Colokkan kunci Anda untuk menambahkannya.",
   "approval.security_key.add_skip": "Tidak punya kunci? Setujui di ponsel Anda saja: saat komputer ini memerlukan persetujuan Anda, ponsel Anda meminta sidik jari atau wajah Anda.",
   "approval.security_key.add_title": "Tambahkan kunci keamanan Anda ke komputer ini",
+  "approval.security_key.add_title_optional": "Kunci keamanan untuk komputer ini (opsional)",
   "approval.security_key.add_what": "Kunci keamanan adalah kunci USB kecil, seperti YubiKey, untuk menyetujui di komputer ini. Kunci ini opsional.",
   "approval.security_key.before": "Ini memerlukan kunci keamanan Anda: {act}. Colokkan, sentuh, lalu masukkan PIN-nya.",
   "approval.security_key.enter_pin": "Masukkan PIN kunci keamanan Anda. tafs memintanya setiap kali dan tidak pernah menyimpannya.",

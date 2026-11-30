@@ -57,6 +57,7 @@
   "approval.security_key.add_plug_in": "Goşmak üçin açaryňyzy dakyň.",
   "approval.security_key.add_skip": "Açaryňyz ýokmy? Ýerine telefonyňyzda tassyklaň: bu kompýutere razylygyňyz gerek bolanda, telefonyňyz barmak yzyňyzy ýa-da ýüzüňizi soraýar.",
   "approval.security_key.add_title": "Howpsuzlyk açaryňyzy bu kompýutere goşuň",
+  "approval.security_key.add_title_optional": "Bu kompýuter üçin howpsuzlyk açary (hökmany däl)",
   "approval.security_key.add_what": "Howpsuzlyk açary bu kompýuterde tassyklamak üçin ulanylýan, YubiKey ýaly kiçijik USB açardyr. Ol hökmany däl.",
   "approval.security_key.before": "Muňa howpsuzlyk açaryňyz gerek: {act}. Ony dakyň, soňra oňa degiň we PIN-ini giriziň.",
   "approval.security_key.enter_pin": "Howpsuzlyk açaryňyzyň PIN-ini giriziň. tafs ony her gezek soraýar we hiç haçan saklamaýar.",

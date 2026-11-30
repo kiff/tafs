@@ -1,0 +1,13 @@
+{
+  "commerce.approve_on_your_phone": "Утсан дээрээ батлах",
+  "commerce.photo_choose": "Зураг сонгох…",
+  "commerce.photo_paste": "Зураг буулгах",
+  "commerce.photo_take": "Зураг авах",
+  "commerce.price_from": "{price}-с эхлэн",
+  "commerce.price_was": "өмнө {price}",
+  "commerce.seller_unstated": "Дэлгүүр үүнийг хэн зардгийг заагаагүй",
+  "commerce.show_more": "Дахиад {count}-г харуулах",
+  "commerce.still_checking": "Шалгаж байна: {shops}…",
+  "commerce.unit.item": "ширхэг",
+  "commerce.unit_price": "{quantity} {unit} тутамд {price}"
+}

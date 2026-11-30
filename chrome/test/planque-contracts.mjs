@@ -59,7 +59,7 @@ export function connectionsAsPlanque(live, dir = DIR) {
  * A step's own fields, which differ by op or by case (a sensitive site's allowance): never taken from planque's one step into
  * another, and never required of it.
  */
-export const STEP_OP_FIELDS = Object.freeze(["op", "url", "read_id", "act", "hand", "offset", "sensitive_allowed"]);
+export const STEP_OP_FIELDS = Object.freeze(["op", "url", "read_id", "act", "hand", "offset", "sensitive_allowed", "ref", "from", "from_print", "max_elements", "query", "view"]);
 
 /**
  * A step's body as planque signs it: planque's step's other fields (its envelope) under [live], whose op fields are its own

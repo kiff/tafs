@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { LABEL, sign, verify, newKeyPair, publicSPKI, b64u, hmac, sha256, concat, signingBytes, requestsMessage } from "../src/crypto.js";
 import { profileId } from "../src/store.js";
 import { Nonces, checkStep, clockOffset, result, hello, checkWelcome, checkRelease, checkAllowances, MAX_AHEAD_MS, MAX_OFFSET_MS, SKEW_MS, SKEW_KNOWN_MS } from "../src/protocol.js";
-import { parseCode, offer, checkConfirmation, extensionProof, oneTouchProof, postOffer, readCarried, ALPHABET, hex } from "../src/pairing.js";
+import { parseCode, groupCode, offer, checkConfirmation, extensionProof, oneTouchProof, postOffer, readCarried, ALPHABET, hex } from "../src/pairing.js";
 import { checkSites } from "../src/protocol.js";
 import { Relay, readConnections, MAX_RESULT_BYTES, cutPages } from "../src/relay.js";
 
@@ -90,7 +90,7 @@ test("every op the runner runs is an op a signed step may carry", async () => {
   const src = readFileSync(new URL("../src/runner.js", import.meta.url), "utf8");
   const body = src.slice(src.indexOf("async dispatch(run, step)"));
   const ops = [...body.slice(0, body.indexOf("default:")).matchAll(/case "([a-z_]+)":/g)].map((m) => m[1]);
-  assert.deepEqual([...ops].sort(), ["act", "close", "hand", "open", "read"]);
+  assert.deepEqual([...ops].sort(), ["act", "close", "find", "hand", "open", "read", "read_page", "view"]);
   const p = await planque();
   const ctx = { planqueKey: p.key, chromeId: "chr_1", nonces: new Nonces(() => NOW), now: NOW };
   for (const op of ops) {
@@ -877,4 +877,20 @@ test("planque's answer to a run's state goes to the run states, and is never tak
   assert.deepEqual(heard.map((m) => [m.type, m.code]), [["run_state_kept", undefined], ["run_state_refused", "run_stopped"]]);
   assert.equal(handled.length, 0);
   relay.close(); // its keepalive timer would hold the test process open
+});
+
+test("the code field groups what's typed or pasted as the phone shows it, and the grouped code reads the same", () => {
+  assert.equal(groupCode("k7qf29xmdpqrstvwxyz23"), "K7QF-29XM-DPQR-STVW-XYZ2-3");
+  assert.equal(groupCode(" K7QF 29XM-DPQR  stvw xyz2 3 "), "K7QF-29XM-DPQR-STVW-XYZ2-3");
+  assert.equal(groupCode("K7Q"), "K7Q");
+  assert.equal(groupCode(""), "");
+  assert.equal(groupCode("K7QF-"), "K7QF", "a dash typed at a group's end is added again by the next character");
+  // A mistyped character stays where it is, and the code is refused, not silently fixed.
+  assert.equal(groupCode("K7QO29XM"), "K7QO-29XM");
+  assert.equal(parseCode(groupCode("k7qo29xmdpqrstvwxyz23")), null);
+  for (const typed of ["k7qf29xmdpqrstvwxyz23", "K7QF-29XM-DPQR-STVW-XYZ2-3", "k7qf 29xm dpqr stvw xyz2 3"]) {
+    assert.deepEqual(parseCode(groupCode(typed)), { lookup: "K7QF", secret: "29XMDPQRSTVWXYZ23" }, typed);
+  }
+  // Pasting far too much is cut, never grows the field without end.
+  assert.ok(groupCode("A".repeat(500)).length < 40);
 });

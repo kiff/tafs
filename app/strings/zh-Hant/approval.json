@@ -57,6 +57,7 @@
   "approval.security_key.add_plug_in": "插入金鑰即可新增。",
   "approval.security_key.add_skip": "沒有金鑰嗎？請改在手機上核准：這部電腦需要您同意時，手機會要求您的指紋或臉部。",
   "approval.security_key.add_title": "將您的安全金鑰新增至這部電腦",
+  "approval.security_key.add_title_optional": "這部電腦的安全金鑰（選用）",
   "approval.security_key.add_what": "安全金鑰是一種小型 USB 金鑰（例如 YubiKey），可在這部電腦上核准。是否使用由您決定。",
   "approval.security_key.before": "這需要您的安全金鑰：{act}。請插入金鑰、觸碰它，並輸入 PIN。",
   "approval.security_key.enter_pin": "請輸入安全金鑰的 PIN。tafs 每次都會詢問，且不會儲存。",

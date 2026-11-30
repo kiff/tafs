@@ -29,6 +29,16 @@ export function parseCode(text) {
 }
 
 /**
+ * The code as the field shows it while it's typed or pasted: capitals in groups of four ("K7QF-29XM-DPQR-…"), whatever
+ * spaces or dashes came with it, as the phone shows it. Characters outside the code's alphabet stay, so a mistyped one is
+ * seen where it is; `parseCode` then says it isn't a code.
+ */
+export function groupCode(text) {
+  const s = String(text || "").toUpperCase().replace(/[\s-]/g, "").slice(0, LOOKUP_LENGTH + SECRET_LENGTH + 4);
+  return (s.match(/.{1,4}/g) || []).join("-");
+}
+
+/**
  * The extension's proof of its key, and of its KIFF offer when it sends one, under the secret:
  * HMAC(secret, ext label ‖ key ‖ the KIFF offer's text). So planque can swap neither key.
  */
@@ -90,18 +100,22 @@ export async function postOffer(fetchFn, url, body) {
  * Whether the phone's answer to our offer is the paired phone's, for our key, under the code's secret. The answer is
  * `{pairing, chrome_id, name, phone_key, phone_proof, phone_sig}`; on success, `{chromeId, name, phoneKey}`.
  */
-export async function checkConfirmation(secret, keyPair, answer) {
+export async function checkConfirmation(secret, keyPair, answer, { phoneProofOK } = {}) {
   if (!answer || typeof answer !== "object") return null;
   const { pairing, chrome_id: chromeId, name, phone_key: phoneKey, phone_proof: phoneProof, phone_sig: phoneSig } = answer;
   if (![pairing, chromeId, name, phoneKey, phoneProof, phoneSig].every((v) => typeof v === "string" && v)) return null;
   const spki = await publicSPKI(keyPair.publicKey);
   const ours = await sha256(spki);
-  let expected;
-  try {
-    expected = await hmac(secret, LABEL.phoneProof, concat(fromB64u(phoneKey), ours));
-    if (!sameBytes(expected, fromB64u(phoneProof))) return null;
-  } catch {
-    return null;
+  // A QR pairing's phone proof also binds the lookup (qrpair.js), so its check is passed in; a typed code's is this one.
+  if (phoneProofOK) {
+    if (!(await phoneProofOK(phoneKey, phoneProof))) return null;
+  } else {
+    try {
+      const expected = await hmac(secret, LABEL.phoneProof, concat(fromB64u(phoneKey), ours));
+      if (!sameBytes(expected, fromB64u(phoneProof))) return null;
+    } catch {
+      return null;
+    }
   }
   const body = { pairing, chrome_key_sha256: hex(ours), name, phone_key: phoneKey, phone_proof: phoneProof };
   // A re-pairing's carried connections (docs/chrome.md "Your Chrome" 1) are inside what the phone signed, so they join the

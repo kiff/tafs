@@ -11,6 +11,7 @@
   "pair.new_code": "顯示新代碼",
   "pair.passkey_why_body": "它會留在這部{device}上，並受{biometry}保護。有了它，這部{device}就能核准您的 taf 的動作，且沒有您就不會核准任何項目。接下來 Windows 會要求您提供臉部、指紋或 PIN。",
   "pair.passkey_why_go": "建立密碼金鑰",
+  "pair.passkey_why_optional": "這是選用的。沒有它，這部{device}仍會顯示您的 taf，而您在手機上核准。",
   "pair.passkey_why_title": "為這部{device}建立密碼金鑰",
   "pair.refused_key_registered": "您的手機表示這部{device}已與您的帳號配對。請顯示新代碼後再掃描一次。",
   "pair.refused_other": "您的手機無法新增這部{device}。請顯示新代碼後再掃描一次。",

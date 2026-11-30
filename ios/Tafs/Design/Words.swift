@@ -252,6 +252,8 @@ enum Words {
             static var addSkip: String { Words.line("approval.security_key.add_skip") }
             /// Add your security key to this computer
             static var addTitle: String { Words.line("approval.security_key.add_title") }
+            /// A security key for this computer (optional)
+            static var addTitleOptional: String { Words.line("approval.security_key.add_title_optional") }
             /// A security key is a small USB key, such as a YubiKey, that approves things on this computer. It's optional.
             static var addWhat: String { Words.line("approval.security_key.add_what") }
             /// This needs your security key: {act}. Plug it in, then touch it and enter its PIN.
@@ -1189,10 +1191,34 @@ enum Words {
         static var onlyYours: String { Words.line("chrome.only_yours") }
         /// Pair a Chrome
         static var pair: String { Words.line("chrome.pair") }
+        /// tafs can't use the camera. Allow it in Settings, or type the code.
+        static var pairCameraOff: String { Words.line("chrome.pair_camera_off") }
+        /// Chrome no longer shows that code. Show a new code, then scan it.
+        static var pairCodeGone: String { Words.line("chrome.pair_code_gone") }
+        /// Nothing was paired. To try again, show a new code in Chrome.
+        static var pairEnded: String { Words.line("chrome.pair_ended") }
+        /// No
+        static var pairMatchNo: String { Words.line("chrome.pair_match_no") }
+        /// A web page showing a code isn't your side panel.
+        static var pairMatchNotPage: String { Words.line("chrome.pair_match_not_page") }
+        /// Open the tafs side panel in your Chrome. Does it show {code}?
+        static func pairMatchQuestion(code: String) -> String { Words.line("chrome.pair_match_question", code) }
+        /// Yes, it does
+        static var pairMatchYes: String { Words.line("chrome.pair_match_yes") }
         /// Pairing couldn't start: {why}
         static func pairNotStarted(why: String) -> String { Words.line("chrome.pair_not_started", why) }
         /// Pair {name} with your tafs
         static func pairPrompt(name: String) -> String { Words.line("chrome.pair_prompt", name) }
+        /// This code wasn't made by a Chrome you can pair. Nothing was paired.
+        static var pairProofFailed: String { Words.line("chrome.pair_proof_failed") }
+        /// Open the tafs side panel in your Chrome, then point the camera at its code.
+        static var pairScanBody: String { Words.line("chrome.pair_scan_body") }
+        /// Scan the code in Chrome
+        static var pairScanTitle: String { Words.line("chrome.pair_scan_title") }
+        /// Type the 25 characters the side panel shows.
+        static var pairTypeBody: String { Words.line("chrome.pair_type_body") }
+        /// Type the code instead
+        static var pairTypeInstead: String { Words.line("chrome.pair_type_instead") }
         /// {name} is paired.
         static func paired(name: String) -> String { Words.line("chrome.paired", name) }
         /// tafs works in its own Chrome profile. Sign in there only to the sites you want your tafs to use.
@@ -1691,6 +1717,32 @@ enum Words {
         static var whatConversationAbout: String { Words.line("coach.what_conversation_about") }
         ///  will work like this
         static var willWorkLike: String { Words.line("coach.will_work_like") }
+    }
+    enum Commerce {
+        /// Approve on your phone
+        static var approveOnYourPhone: String { Words.line("commerce.approve_on_your_phone") }
+        /// Choose a photo…
+        static var photoChoose: String { Words.line("commerce.photo_choose") }
+        /// Paste a photo
+        static var photoPaste: String { Words.line("commerce.photo_paste") }
+        /// Take a photo
+        static var photoTake: String { Words.line("commerce.photo_take") }
+        /// from {price}
+        static func priceFrom(price: String) -> String { Words.line("commerce.price_from", price) }
+        /// was {price}
+        static func priceWas(price: String) -> String { Words.line("commerce.price_was", price) }
+        /// The shop didn't state who sells this
+        static var sellerUnstated: String { Words.line("commerce.seller_unstated") }
+        /// Show {count} more
+        static func showMore(count: String) -> String { Words.line("commerce.show_more", count) }
+        /// Still checking {shops}…
+        static func stillChecking(shops: String) -> String { Words.line("commerce.still_checking", shops) }
+        enum Unit {
+            /// item
+            static var item: String { Words.line("commerce.unit.item") }
+        }
+        /// {price} per {quantity} {unit}
+        static func unitPrice(price: String, quantity: String, unit: String) -> String { Words.line("commerce.unit_price", price, quantity, unit) }
     }
     enum Common {
         /// {first} and {second}
@@ -3231,6 +3283,8 @@ enum Words {
         static func passkeyWhyBody(device: String, biometry: String) -> String { Words.line("pair.passkey_why_body", device, biometry, Words.demonstrative(device)) }
         /// Make the passkey
         static var passkeyWhyGo: String { Words.line("pair.passkey_why_go") }
+        /// It's optional. Without it, this {device} still shows your tafs, and you approve on your phone.
+        static func passkeyWhyOptional(device: String) -> String { Words.line("pair.passkey_why_optional", device, Words.demonstrative(device)) }
         /// Make a passkey for this {device}
         static func passkeyWhyTitle(device: String) -> String { Words.line("pair.passkey_why_title", device, Words.demonstrative(device)) }
         /// Your phone says this {device} is already paired with your account. Show a new code and scan it again.

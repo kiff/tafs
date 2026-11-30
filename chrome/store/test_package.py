@@ -69,5 +69,25 @@ class PackageTest(unittest.TestCase):
         self.assertEqual(package.problems(), [])
 
 
+class BuildName(unittest.TestCase):
+    FIXTURES = Path(__file__).resolve().parent.parent / "test" / "fixtures"
+
+    def test_the_zip_the_stores_package_and_an_install_have_one_name_the_extensions(self):
+        # The same value chrome/test/core.test.js pins for the extension's own manifestHashOf.
+        want = "7115c37c947222f0ee2a356c3ce381c8da0cb61b99973857eaa8a0dd15a69d40"
+        for name in ("uploaded", "store-package", "installed"):
+            raw = (self.FIXTURES / f"manifest-0.2.24-{name}.json").read_bytes()
+            self.assertEqual(package.build_name(raw), want, name)
+
+    def test_anything_else_in_the_manifest_changes_the_name(self):
+        m = json.loads((self.FIXTURES / "manifest-0.2.24-uploaded.json").read_bytes())
+        m["permissions"].append("history")
+        self.assertNotEqual(package.build_name(json.dumps(m).encode()), package.build_name((self.FIXTURES / "manifest-0.2.24-uploaded.json").read_bytes()))
+
+    def test_a_manifest_canonical_json_would_write_differently_is_refused(self):
+        with self.assertRaises(ValueError):
+            package.build_name(b'{"version": "1", "x": 1.5}')
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -77,11 +77,29 @@ export async function sha256(data) {
 }
 
 /**
- * A released build's name for planque's allowlist: the SHA-256 of `manifest.json`'s bytes as 64 lower-case hex characters,
- * which is how planque's `chrome-builds.txt` writes it and how it looks a build up (it compares the text as sent).
+ * The fields the Chrome Web Store adds to a manifest (`update_url`) and Chrome adds at install (`key`): never part of a
+ * build's name, so the uploaded zip, the store's package and an installed Chrome all name a build alike.
+ */
+export const MANIFEST_ADDED = Object.freeze(["key", "update_url"]);
+
+/**
+ * A released build's name for planque's allowlist: the SHA-256 of the manifest's canonical JSON (RFC 8785) without the
+ * fields the store and Chrome add, as 64 lower-case hex characters, which is how planque's `chrome-builds.txt` writes it
+ * and how it looks a build up (it compares the text as sent). Chrome rewrites an installed manifest in its own form (sorted
+ * keys, its own spacing), so the file's bytes differ per install; its canonical JSON doesn't. `chrome/store/package.py`
+ * prints the same value from the zip, so a release's line is known before the store has it. Null for bytes that aren't a
+ * JSON object.
  */
 export async function manifestHashOf(bytes) {
-  return [...(await sha256(bytes))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  let manifest;
+  try {
+    manifest = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch {
+    return null;
+  }
+  if (!manifest || typeof manifest !== "object" || Array.isArray(manifest)) return null;
+  for (const k of MANIFEST_ADDED) delete manifest[k];
+  return [...(await sha256(new TextEncoder().encode(canonical(manifest))))].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export async function sign(privateKey, label, body) {

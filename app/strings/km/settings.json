@@ -16,7 +16,7 @@
   "settings.delete_account.connections_left": "taf របស់អ្នកត្រូវបានលុប ប៉ុន្តែការតភ្ជាប់របស់អ្នកមិនទាន់ត្រូវបានលុបទេ។ {why}",
   "settings.delete_account.deleting": "កំពុងលុប…",
   "settings.delete_account.goes_cards": "Card និងកូនសោ",
-  "settings.delete_account.goes_records": "កំណត់ត្រា KIFF បន្ទាប់ពី ៣០ ថ្ងៃ",
+  "settings.delete_account.goes_records": "កំណត់ត្រា KIFF បន្ទាប់ពី 30 ថ្ងៃ",
   "settings.delete_account.goes_sign_ins": "ការចូលកម្មវិធី",
   "settings.delete_account.goes_tafs": "taf ការដំណើរការ ការសន្ទនា និងកំណត់ត្រា",
   "settings.delete_account.kiff_not_deleted": "taf និងការតភ្ជាប់របស់អ្នកត្រូវបានលុប ប៉ុន្តែ KIFF មិនបានលុបគណនីទេ។ {why}",

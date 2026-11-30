@@ -46,8 +46,20 @@ planque's allowlist keeps). `--check` only checks that every file the manifest n
 package. `.github/workflows/chrome-package.yml` runs both, builds twice and compares, and keeps the zip as the run's artifact.
 It holds no key and uploads nothing: **the upload and the submission are the owner's.**
 
-**One thing to settle before the hash goes in planque's allowlist.** The extension sends the SHA-256 of the `manifest.json`
-it is running (`chrome/src/sw.js`). The Chrome Web Store re-packages an upload and, as far as I know, adds fields to the
-manifest it serves (an `update_url`), so the hash a Store install sends may differ from the zip's. It is not knowable
-from the zip: the first Store build is installed (a private or trusted-testers listing) and the hash read from what planque
-refuses it with, or from the extension, and that value is what is allowlisted. Confirm this on the first install.
+**The build's name, for planque's allowlist.** The extension names its build by the SHA-256 of its manifest's canonical
+JSON (RFC 8785), without `key` and `update_url` (`manifestHashOf` in `chrome/src/crypto.js`). The Chrome Web Store adds
+`update_url` to the manifest it serves, and Chrome adds the listing's `key` at install and rewrites the file in its own
+form. So the file's bytes differ between the zip and an install (0.2.24: `14aaac2d…` uploaded, `675bf200…` in the store's
+package, `8f391012…` installed), but the name doesn't (`7115c37c…`, `chrome/test/fixtures`). From 0.2.25 on, a release's
+line is known from the zip.
+
+**At each release:**
+1. Run `package.py` and take its `build name` line.
+2. Add `<build name> <version>` to planque's `deploy/chrome-builds.txt`, in a planque PR with two reviews, before the store
+   publishes the version.
+3. Once the store's package is out, check that it names the same build. Download it from the store's update endpoint
+   (`clients2.google.com/service/update2/crx`, the listing's id), take `manifest.json` from the CRX, and run `build_name` on
+   it. A store change that alters the name is caught here, before an owner's pairing is refused for it.
+
+Releases up to 0.2.24 sent the file's raw SHA-256, so their lines stay as they are: 0.2.24's zip and installed hashes are
+both listed.

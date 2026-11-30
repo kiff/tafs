@@ -407,4 +407,53 @@ class ChromesTest {
     assertEquals(1, transport.requestsTo("DELETE /v1/accounts/t_01/chromes/chr_1").size)
     assertEquals(emptyList<String>(), m.state.value.chromes?.map { it.name })
   }
+
+  /**
+   * Pairing by QR (docs/chrome.md, "Pairing by QR"): the phone reads the Chrome behind the code, claiming nothing, and checks its
+   * proof under the QR's secret before it claims with its own proof over that key. A proof under another secret claims
+   * nothing; a claim whose offer isn't the Chrome that was read ends the pairing.
+   */
+  @Test fun aQrCodeIsReadAndItsProofCheckedBeforeThePhoneClaimsWithItsOwnProof() = runTest {
+    val m = model()
+    val code = bot.tafs.app.kiff.ChromeQrPairing.Code("K7QF29XMDPQRT", "23456789ABCDEFGHJKMNPQRSTVW")
+    val text = "TAFS-PAIR:1:${code.lookup}.${code.secret}"
+    val readIt = "GET /v1/accounts/t_01/chromes/pairings/${code.lookup}/chrome"
+    val claim = "POST /v1/accounts/t_01/chromes/pairings/${code.lookup}/claim"
+    val cancel = "DELETE /v1/accounts/t_01/chromes/pairings/pr_1"
+    val chromeKey = extension.public.encoded
+    fun proof(secret: String, key: ByteArray = chromeKey) = ChromePairing.base64Url(
+      ChromePairing.hmac(secret, bot.tafs.app.kiff.ChromeQrPairing.EXTENSION_PROOF_LABEL, key + code.lookup.toByteArray()))
+    fun chrome(key: ByteArray = chromeKey, proof: String = proof(code.secret)) =
+      """{"key":"${ChromePairing.base64Url(key)}","proof":"$proof","browser":"Chrome 150","os":"macOS 15"}"""
+
+    // No Chrome shows that code now: nothing is claimed.
+    transport.answer(readIt, 404, """{"error":"no Chrome shows that code now"}""")
+    assertEquals(AppModel.ChromeQrOutcome.Gone, m.claimChromeQr(text))
+    // The proof isn't under the QR's secret (planque, or another Chrome, put a key there): nothing is claimed.
+    transport.answer(readIt, 200, chrome(proof = proof("Z".repeat(27))))
+    assertEquals(AppModel.ChromeQrOutcome.ProofFailed, m.claimChromeQr(text))
+    assertTrue(transport.requestsTo(claim).isEmpty())
+
+    // The proof holds: the claim carries this phone's proof over that Chrome's key, and the match code follows.
+    transport.answer(readIt, 200, chrome())
+    transport.answer(claim, 200, """{"pairing":"pr_1","status":"waiting_for_phone",${chrome().drop(1)}""")
+    val claimed = m.claimChromeQr(text)
+    assertTrue("$claimed", claimed is AppModel.ChromeQrOutcome.Claimed)
+    val phoneKey = signer.approvalPublicKeyDER
+    val sent = KiffClient.json.parseToJsonElement(String(transport.requestsTo(claim).single().body!!)).jsonObject
+    assertEquals(bot.tafs.app.kiff.ChromeQrPairing.phoneProof(code, phoneKey, chromeKey), sent["phone_proof"]!!.jsonPrimitive.content)
+    assertEquals(ChromePairing.base64Url(phoneKey), sent["phone_key"]!!.jsonPrimitive.content)
+    assertEquals(bot.tafs.app.kiff.ChromeQrPairing.matchCode(code, chromeKey, phoneKey), (claimed as AppModel.ChromeQrOutcome.Claimed).claimed.match)
+    assertTrue(transport.requestsTo(cancel).isEmpty())
+
+    // The claim answers another Chrome than the one read: the pairing is ended, and no match code is shown.
+    val other = KeyPairGenerator.getInstance("EC").apply { initialize(ECGenParameterSpec("secp256r1")) }.generateKeyPair().public.encoded
+    transport.answer(readIt, 200, chrome())
+    transport.answer(claim, 200, """{"pairing":"pr_1","status":"waiting_for_phone",${chrome(key = other, proof = proof(code.secret, other)).drop(1)}""")
+    transport.answer(cancel, 200, "{}")
+    assertEquals(AppModel.ChromeQrOutcome.ProofFailed, m.claimChromeQr(text))
+    assertEquals(1, transport.requestsTo(cancel).size)
+    // The QR's secret never left the phone.
+    assertTrue((transport.requestsTo(readIt) + transport.requestsTo(claim)).none { String(it.body ?: ByteArray(0)).contains(code.secret) || it.url.contains(code.secret) })
+  }
 }

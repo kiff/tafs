@@ -57,6 +57,7 @@
   "approval.security_key.add_plug_in": "A hozzáadáshoz csatlakoztasd a kulcsodat.",
   "approval.security_key.add_skip": "Nincs kulcsod? Hagyd jóvá a telefonodon: ha ennek a számítógépnek szüksége van az engedélyedre, a telefonod az ujjlenyomatodat vagy az arcodat kéri.",
   "approval.security_key.add_title": "A biztonsági kulcsod hozzáadása ehhez a számítógéphez",
+  "approval.security_key.add_title_optional": "Biztonsági kulcs ehhez a számítógéphez (nem kötelező)",
   "approval.security_key.add_what": "A biztonsági kulcs egy kis USB-kulcs, például egy YubiKey, amellyel ezen a számítógépen hagysz jóvá. Nem kötelező.",
   "approval.security_key.before": "Ehhez a biztonsági kulcsodra van szükség: {act}. Csatlakoztasd, érintsd meg, és add meg a PIN-kódját.",
   "approval.security_key.enter_pin": "Add meg a biztonsági kulcsod PIN-kódját. A tafs minden alkalommal kéri, és soha nem tárolja.",

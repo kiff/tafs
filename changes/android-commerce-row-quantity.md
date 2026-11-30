@@ -1,0 +1,1 @@
+- **Android: a checkout row's quantity must be text (Android).** A row of `lines` or `charges` whose `quantity` is a number, null or an object is now undrawable, so there's no Approve, as on the Mac. Before, an object quantity was signed but not drawn. See [Commerce](docs/commerce.md).
