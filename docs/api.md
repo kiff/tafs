@@ -435,6 +435,7 @@ away, gets `cloud`. A taf that needs the sign-ins already in the owner's Chrome,
   |---|---|---|
   | `schedule` | `cloud` | "Coach chose the cloud browser because {taf} runs at {time}, when you may be away." ({time}: its first scheduled run) |
   | `door` | `cloud` | "Coach chose the cloud browser because {taf} works on messages as they come, when you may be away." |
+  | `pays` | `cloud` | "Coach chose the cloud browser because {taf} pays at checkouts for you, after you approve each purchase. In your Chrome, you'd pay yourself." |
   | `signed_in` | `chrome` | "Coach chose your Chrome because {taf} needs the sign-ins already in it." |
   | `occasional` | `chrome` | "Coach chose your Chrome because {taf} runs only when you ask." |
 

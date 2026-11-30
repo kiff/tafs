@@ -192,6 +192,7 @@ export const ja: Words = {
   browse_switch_ask_cloud: (taf, site) => `${taf} が ${site} でクラウドブラウザを使うように変更して。`,
   browse_reason_schedule: (taf, time) => `${taf} は ${time} に実行され、その時あなたが不在かもしれないため、Coach はクラウドブラウザを選びました。`,
   browse_reason_door: (taf) => `${taf} はメッセージが届くたびに対応し、あなたが不在のこともあるため、Coach はクラウドブラウザを選びました。`,
+  browse_reason_pays: (taf) => `${taf} はあなたが各購入を承認した後、あなたの代わりに会計で支払うため、Coach はクラウドブラウザを選びました。あなたの Chrome では、ご自身で支払うことになります。`,
   browse_reason_signed_in: (taf) => `${taf} は Chrome にすでにあるサインインを使うため、Coach はあなたの Chrome を選びました。`,
   browse_reason_occasional: (taf) => `${taf} はあなたが頼んだときだけ実行されるため、Coach はあなたの Chrome を選びました。`,
   browse_health_signed_in_today: (time) => `サインイン中 · 今日 ${time} に確認`,
