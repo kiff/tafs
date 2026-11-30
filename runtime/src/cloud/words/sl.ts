@@ -902,6 +902,7 @@ export const sl: Words = {
   card_step_exact: "Natanko to, kar podpisujete",
   card_step_give_fingerprint: "Odobri s prstnim odtisom",
   card_step_give_face: "Odobri z obrazom",
+  chat_continued: "Nadaljevanje po premoru: taf še vedno vidi zadnja sporočila zgoraj.",
   chat_delete_item: "Izbriši pogovor",
   chat_delete_confirm_title: "Želite izbrisati ta pogovor?",
   chat_delete_confirm_body: "Njegova sporočila in datoteke, ki ste jih dodali, se zdaj trajno izbrišejo. Kar je taf shranil v »Kaj si zapomni«, ostane, dokler tega ne odstranite. Kar je že narejeno, ostane narejeno, in to še vedno vidite v »Dnevnik«.",

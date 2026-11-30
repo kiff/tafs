@@ -278,6 +278,7 @@ export const ptBR: Words = {
   card_step_exact: "Exatamente o que você assina",
   card_step_give_fingerprint: "Aprovar com impressão digital",
   card_step_give_face: "Aprovar com o rosto",
+  chat_continued: "Retomada depois de uma pausa: o taf ainda vê as últimas mensagens acima.",
   chat_delete_item: "Excluir conversa",
   chat_delete_confirm_title: "Excluir esta conversa?",
   chat_delete_confirm_body: "As mensagens e os arquivos que você adicionou são excluídos agora, para sempre. O que um taf salvou em \"O que recorda\" fica até você remover. O que já foi feito continua feito, e você ainda pode ver no Registro.",

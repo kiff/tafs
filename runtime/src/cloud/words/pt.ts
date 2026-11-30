@@ -909,6 +909,7 @@ export const pt: Words = {
   card_step_exact: "Exatamente o que assina",
   card_step_give_fingerprint: "Aprovar com impressão digital",
   card_step_give_face: "Aprovar com o rosto",
+  chat_continued: "Retomada após uma pausa: o taf continua a ver as últimas mensagens acima.",
   chat_delete_item: "Eliminar conversa",
   chat_delete_confirm_title: "Eliminar esta conversa?",
   chat_delete_confirm_body: "As mensagens e os ficheiros que adicionou são eliminados agora, para sempre. O que um taf guardou em «O que recorda» fica até o remover. O que já foi feito continua feito, e pode continuar a vê-lo no Registo.",

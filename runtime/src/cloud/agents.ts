@@ -270,6 +270,8 @@ export interface Run {
   requester?: Requester;
   /** The run opened its session: a requester's live chat had gone quiet, or none was asked for. */
   new_session?: boolean;
+  /** The quiet chat a live message's new session follows on from (kiff/agents#727): its runs read that chat's last turns. */
+  follows?: string;
   /**
    * Where its work stands when its status alone doesn't say (docs/reliability.md): "retrying", a run that stopped
    * while it worked and waits for restart `try` of `of` at `next_at`; "needs_you", one past its last, with `reason`.

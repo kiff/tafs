@@ -909,6 +909,7 @@ export const nl: Words = {
   card_step_exact: "Precies wat je ondertekent",
   card_step_give_fingerprint: "Goedkeuren met vingerafdruk",
   card_step_give_face: "Goedkeuren met gezicht",
+  chat_continued: "Verder na een pauze: het taf ziet de laatste berichten hierboven nog.",
   chat_delete_item: "Gesprek verwijderen",
   chat_delete_confirm_title: "Dit gesprek verwijderen?",
   chat_delete_confirm_body: "De berichten en de bestanden die je hebt toegevoegd, worden nu definitief verwijderd. Wat een taf in 'Wat het onthoudt' heeft opgeslagen, blijft tot je het weghaalt. Wat al gedaan is, blijft gedaan, en je ziet het nog in je Logboek.",

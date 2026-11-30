@@ -902,6 +902,7 @@ export const hr: Words = {
   card_step_exact: "Točno ono što potpisujete",
   card_step_give_fingerprint: "Odobri otiskom prsta",
   card_step_give_face: "Odobri licem",
+  chat_continued: "Nastavak nakon stanke: taf i dalje vidi posljednje poruke iznad.",
   chat_delete_item: "Izbriši razgovor",
   chat_delete_confirm_title: "Izbrisati ovaj razgovor?",
   chat_delete_confirm_body: "Njegove poruke i datoteke koje ste dodali sada se trajno brišu. Ono što je taf spremio u „Što pamti“ ostaje dok to ne uklonite. Ono što je već učinjeno ostaje učinjeno i i dalje to vidite u „Zapisnik“.",

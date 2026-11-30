@@ -902,6 +902,7 @@ export const cs: Words = {
   card_step_exact: "Přesně to, co podepisujete",
   card_step_give_fingerprint: "Schválit otiskem prstu",
   card_step_give_face: "Schválit obličejem",
+  chat_continued: "Pokračování po pauze: taf stále vidí poslední zprávy výše.",
   chat_delete_item: "Smazat konverzaci",
   chat_delete_confirm_title: "Smazat tuto konverzaci?",
   chat_delete_confirm_body: "Její zprávy a soubory, které jste do ní přidali, se teď smažou natrvalo. Co si taf uložil do „Co si pamatuje“, zůstane, dokud to neodstraníte. Co už se udělalo, zůstává hotové a stále to uvidíte v „Záznam“.",

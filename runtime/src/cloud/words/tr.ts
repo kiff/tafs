@@ -902,6 +902,7 @@ export const tr: Words = {
   card_step_exact: "Tam olarak imzaladığınız şey",
   card_step_give_fingerprint: "Parmak iziyle onayla",
   card_step_give_face: "Yüzle onayla",
+  chat_continued: "Bir aradan sonra devam: taf yukarıdaki son mesajları hâlâ görebiliyor.",
   chat_delete_item: "Sohbeti sil",
   chat_delete_confirm_title: "Bu sohbet silinsin mi?",
   chat_delete_confirm_body: "Mesajları ve eklediğiniz dosyalar şimdi kalıcı olarak silinir. Bir taf'ın \"Hatırladıkları\" bölümüne kaydettikleri, siz kaldırana kadar kalır. Yapılmış olanlar yapılmış olarak kalır ve bunları Kayıt'ta görmeye devam edersiniz.",
