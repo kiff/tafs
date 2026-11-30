@@ -48,6 +48,7 @@ describe("Coach's pick of the way", () => {
   it("takes a way with a reason that goes with it, and the time for a schedule", () => {
     expect(browseOf({ way: "cloud", reason: "schedule", time: "08:00" })).toEqual({ way: "cloud", reason: "schedule", time: "08:00" });
     expect(browseOf({ way: "cloud", reason: "door" })).toEqual({ way: "cloud", reason: "door" });
+    expect(browseOf({ way: "cloud", reason: "pays" })).toEqual({ way: "cloud", reason: "pays" });
     expect(browseOf({ way: "chrome", reason: "signed_in", time: "08:00" })).toEqual({ way: "chrome", reason: "signed_in" });
     expect(browseOf(undefined)).toBeUndefined();
   });
@@ -56,6 +57,7 @@ describe("Coach's pick of the way", () => {
     expect(() => browseOf({ way: "hosted", reason: "door" })).toThrow(/way is "cloud"/);
     expect(() => browseOf({ way: "cloud", reason: "Because it runs at night." })).toThrow(/never your own words/);
     expect(() => browseOf({ way: "chrome", reason: "schedule", time: "08:00" })).toThrow(/goes with cloud, not chrome/);
+    expect(() => browseOf({ way: "chrome", reason: "pays" })).toThrow(/goes with cloud, not chrome/);
     expect(() => browseOf({ way: "cloud", reason: "schedule" })).toThrow(/HH:MM/);
     expect(() => browseOf({ way: "cloud", reason: "schedule", time: "8am" })).toThrow(/HH:MM/);
   });
@@ -63,6 +65,7 @@ describe("Coach's pick of the way", () => {
   it("words each reason in tafs cloud's words", () => {
     expect(reasonWords({ way: "cloud", reason: "schedule", time: "08:00" }, "File invoices")).toBe("Coach chose the cloud browser because File invoices runs at 08:00, when you may be away.");
     expect(reasonWords({ way: "chrome", reason: "occasional" }, "Month end")).toBe("Coach chose your Chrome because Month end runs only when you ask.");
+    expect(reasonWords({ way: "cloud", reason: "pays" }, "Test shop buyer")).toBe("Coach chose the cloud browser because Test shop buyer pays at checkouts for you, after you approve each purchase. In your Chrome, you'd pay yourself.");
   });
 
   it("shows the reason on the taf's setup only while it's for the way its grant has", () => {

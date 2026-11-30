@@ -73,9 +73,27 @@ describe("the rules the owner agreed, from the conversation (rules.ts)", () => {
 
   it("a notice whose rules can't be read whole carries none", () => {
     const tooMany = Array.from({ length: RULES_MAX + 1 }, (_, i) => ({ tool: `t${i}`, over: "refuse" }));
-    for (const bad of [tooMany, [{ tool: "x", over: "maybe" }], [{ tool: "", over: "ask" }], "refund", []]) {
+    for (const bad of [tooMany, [{ tool: "x", over: "maybe" }], [{ tool: "", over: "ask" }], "refund"]) {
       expect(rulesAgreement([notice("n1", bad), confirm("c1", "n1"), answered("c1", "agree")])).toEqual({ state: "none" });
     }
+  });
+
+  // 30 Nov, a taf with no tools (a door that answers mail by itself): its rules notice had nothing to list, so the
+  // confirm under it named no notice, and an Agree that names nothing is never offered. An empty list is the rules of a
+  // taf with no tools: the owner agrees to the words they read, and to no tool.
+  it("an empty list is a taf with no tools' rules: agreed by name, and still no tool", () => {
+    const agreed = rulesAgreement([notice("n1", []), confirm("c1", "n1"), answered("c1", "agree")]);
+    expect(agreed).toEqual({ state: "agreed", notice: "n1", rules: [], text: "The rules", connection: [] });
+    expect(rulesAgreement([notice("n1", []), confirm("c1", "n1")])).toEqual({ state: "unagreed", notice: "n1" });
+    // A write after it was never agreed: the draft that covers it is refused, as with any rules that don't name it.
+    const g = grantOf("g1", [tool("send_reply", "k3")]);
+    expect(rulesMismatch([g], [card("send_reply_k3", "owner")], [])).toEqual({ kind: "missing", tool: "send reply" });
+    // A read too: the owner agreed to a taf with no tools, so a Card for any tool was never agreed. After rules that
+    // name a tool, reads stay open as before.
+    const reads = grantOf("g2", [tool("browse_read", "k1", { read_only: true }), tool("setup_list", "k1", { setup_reads: true })]);
+    expect(rulesMismatch([reads], [card("browse_read_k1", "refuse")], [])).toEqual({ kind: "missing", tool: "browse read" });
+    expect(rulesMismatch([reads], [card("setup_list_k1", "refuse")], [])).toEqual({ kind: "missing", tool: "setup list" });
+    expect(rulesMismatch([reads], [card("browse_read_k1", "refuse")], [{ tool: "send_reply", over: "ask" }])).toBeUndefined();
   });
 });
 

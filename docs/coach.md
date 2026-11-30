@@ -242,7 +242,10 @@ then shows its plan. Then, each step behind the owner's yes:
    five minutes later had nothing.
    Every schedule checks first: each firing makes that read without the model, and the
    AI runs only when it lists something new, so a quiet schedule costs nothing. `first:
-   "all"` makes the first check hand the queue already there. Before the result, Coach
+   "all"` makes the first check hand the queue already there. Once the owner approves the Card and
+   nothing else waits, Coach shows the result that turn (`set-up-a-taf@17`): until the result hands
+   the taf over, its draft is confirmed and unclaimed, which is never a reason to stop; only after a
+   failed result does that state mean the taf didn't start. Before the result, Coach
    sizes the job (`set-up-a-taf@6`): it makes the check's read once itself, with its
    arguments, `limit 1` and the total where the vendor gives one, and never hands over a
    check it hasn't seen read; with more than 50 items waiting, or no total, it bounds the
@@ -430,7 +433,9 @@ things (`runtime/src/cloud/approval.ts`):
   **The rules the owner agreed, as data** (`rules.ts`). A rules `notice` may carry, beside its
   lines, `rules: [{tool, over: "ask" | "refuse"}]`: one entry per tool the draft will cover, at
   most 64, `tool` as planque names it before KIFF's suffix (`send_reply`, not `send_reply_k3f9`),
-  since the rules are agreed before the tools are declared. The `confirm` that agrees to them
+  since the rules are agreed before the tools are declared. A taf with no tools (a door that answers
+  by itself) has `rules: []`: the owner agrees to the notice's words and to no tool, so a Card
+  covering a write after it is still refused as never agreed. The `confirm` that agrees to them
   names it (`agrees: "<notice id>"`), and the owner agrees by tapping its option `agree`. The
   apps draw both cards as before and ignore the fields. At the check, tafs cloud reads the card's
   conversation with the person's access and takes the newest agreement: only the person's own
@@ -747,6 +752,12 @@ every purchase asking is the purchase rule's mode; and after the owner answers a
 something, Coach shows the rules again before any draft (`draft-the-card@59`).
 Each of a pay's limits is in its rules, each line kept on the Card: tafs cloud refuses a notice that keeps a pay's
 limit in the instructions or by the connection, or says a figure its rules don't carry (`draft-the-card@60`).
+The sum is never on the pay's Card, while its notice's rules carry every limit the owner gave, the amounts included,
+with the currency, and the notice says a purchase past any of them is refused (`draft-the-card@61`).
+The rules name every write the draft covers, a browser's page tools (`browse_open`, `browse_act`) too, so a draft over
+a write the rules left out is never offered (`rules_missing`); a write the owner gave no limit for is refused past KIFF's
+count, which the notice says KIFF adds. A taf with no tools has `rules: []`, and its confirm agrees to that notice
+(`draft-the-card@62`).
 
 ## Coach's own tools
 

@@ -202,6 +202,7 @@ export const en = {
   browse_switch_ask_cloud: (taf: string, site: string) => `Change ${taf} to use the cloud browser for ${site}.`,
   browse_reason_schedule: (taf: string, time: string) => `Coach chose the cloud browser because ${taf} runs at ${time}, when you may be away.`,
   browse_reason_door: (taf: string) => `Coach chose the cloud browser because ${taf} works on messages as they come, when you may be away.`,
+  browse_reason_pays: (taf: string) => `Coach chose the cloud browser because ${taf} pays at checkouts for you, after you approve each purchase. In your Chrome, you'd pay yourself.`,
   browse_reason_signed_in: (taf: string) => `Coach chose your Chrome because ${taf} needs the sign-ins already in it.`,
   browse_reason_occasional: (taf: string) => `Coach chose your Chrome because ${taf} runs only when you ask.`,
   browse_health_signed_in_today: (time: string) => `Signed in · checked today ${time}`,

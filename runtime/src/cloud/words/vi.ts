@@ -185,6 +185,7 @@ export const vi: Words = {
   browse_switch_ask_cloud: (taf, site) => `Đổi ${taf} để dùng trình duyệt đám mây cho ${site}.`,
   browse_reason_schedule: (taf, time) => `Coach chọn trình duyệt đám mây vì ${taf} chạy lúc ${time}, khi có thể bạn không có mặt.`,
   browse_reason_door: (taf) => `Coach chọn trình duyệt đám mây vì ${taf} xử lý tin nhắn ngay khi đến, khi có thể bạn không có mặt.`,
+  browse_reason_pays: (taf) => `Coach chọn trình duyệt đám mây vì ${taf} thanh toán thay bạn khi thanh toán đơn hàng, sau khi bạn duyệt từng giao dịch mua. Trong Chrome của bạn, bạn sẽ tự thanh toán.`,
   browse_reason_signed_in: (taf) => `Coach chọn Chrome của bạn vì ${taf} cần các phiên đăng nhập đã có trong đó.`,
   browse_reason_occasional: (taf) => `Coach chọn Chrome của bạn vì ${taf} chỉ chạy khi bạn yêu cầu.`,
   browse_health_signed_in_today: (time) => `Đã đăng nhập · kiểm tra hôm nay lúc ${time}`,
