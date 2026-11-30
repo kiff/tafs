@@ -3643,8 +3643,9 @@ describe("two approval cards in one read: each card's mark is what its tap asks 
 // cards path settles it once KIFF says it's issued. Nothing with a scope or a limit is signed this way.
 describe("a taf with no app: its agent, with no Card, approved as it is", () => {
   const DOOR = { status: "draft", version: "v1", agent_id: "mail-echo", label: "Mail echo", cards: [] as unknown[] };
-  const asked = async (s: Services, body: Record<string, unknown> = { draft: "drf_door", shown_draft: "v1" }) => {
-    const w = await world(s, { draft: "drf_door" });
+  // The tapped card: a draft and no grant (world's default grant is removed), unless a test says otherwise.
+  const asked = async (s: Services, body: Record<string, unknown> = { draft: "drf_door", shown_draft: "v1" }, card: Record<string, unknown> = { grant: undefined, draft: "drf_door" }) => {
+    const w = await world(s, card);
     return { w, r: await w.call("POST", ASK, body) };
   };
 
@@ -3684,6 +3685,27 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
     down.drafts.drf_door = { ...DOOR };
     down.grantsDown = 503;
     expect((await asked(down)).r.body).toMatchObject({ outcome: "read_again" });
+    // The draft is the tapped card's own, on a card with no grant: another card's draft, a card with a grant, or another
+    // conversation's draft is never signed, whatever KIFF holds for it.
+    for (const [name, card] of [
+      ["another card's draft", { grant: undefined, draft: "drf_other" }],
+      ["a card with a grant", { draft: "drf_door" }],
+      ["a card with no draft", { grant: undefined }],
+    ] as const) {
+      const s = services();
+      s.drafts.drf_door = { ...DOOR };
+      const { r } = await asked(s, undefined, card);
+      expect(r.body.outcome, name).toBe("answered");
+      expect(String(r.body.answer), name).toMatch(/^failed: this approval names a draft that isn't its card's own/);
+    }
+    // Its agent: one KIFF names, and never a removed taf's.
+    const removed = services();
+    removed.drafts.drf_door = { ...DOOR };
+    removed.agents = [{ id: "mail-echo", archived_at: "2026-11-13T20:26:00Z" }];
+    expect(String((await asked(removed)).r.body.answer)).toMatch(/^failed: this draft is for a taf that was removed/);
+    const nameless = services();
+    nameless.drafts.drf_door = { ...DOOR, agent_id: undefined };
+    expect(String((await asked(nameless)).r.body.answer)).toMatch(/^failed: KIFF's draft drf_door names no agent/);
     // Without a grant, the draft and the version it showed are both needed: anything less is the old 400.
     expect((await asked(services(), { draft: "drf_door" })).r.status).toBe(400);
     expect((await asked(services(), { grant: "", draft: "drf_door", shown_draft: "v1" })).r.status).toBe(400);

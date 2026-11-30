@@ -744,6 +744,11 @@ export function uncoveredTool(grant: ApprovalGrant, cards: unknown[], inForce: S
 export interface ApprovalAsk {
   /** The card's planque grant; "" for a taf with no app, whose draft is an agent with no Card (decideNoApp). */
   grant: string;
+  /**
+   * What the tapped card itself carries, as tafs cloud read it from the conversation (never the phone's word): with no
+   * grant, the ask's draft must be the card's own, on a card with no grant.
+   */
+  card?: { draft?: string; grant?: string };
   shown_digest?: string;
   draft?: string;
   shown_draft?: string;
@@ -1409,12 +1414,21 @@ export async function decide(ask: ApprovalAsk, ctx: DecideContext): Promise<Deci
 async function decideNoApp(ask: ApprovalAsk, ctx: DecideContext): Promise<Decision> {
   const W = approvalWords(ctx.lang);
   if (!ask.draft || !ask.shown_draft) return { outcome: "answered", answer: "failed: an approval with no app names its draft and the version it showed", note: W.noDraft, code: "no_draft" };
+  // The draft is the tapped card's own, on a card with no grant: never another card's draft, nor another conversation's.
+  if (!ask.card || ask.card.grant || ask.card.draft !== ask.draft) {
+    return { outcome: "answered", answer: "failed: this approval names a draft that isn't its card's own: show an approval with the taf's own draft", note: W.outOfDate, code: "other_draft" };
+  }
   const draft = await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
   if (!draft) return { outcome: "answered", answer: `failed: KIFF has no draft ${ask.draft} on this account`, note: W.noDraft, code: "no_draft" };
   if (issued(draft.status)) return { outcome: "answered", answer: "already approved: the taf is set up with no app", note: W.alreadyApproved, code: "already_approved" };
   if (draft.status !== "draft") return { outcome: "answered", answer: `failed: the draft is ${draft.status}`, note: W.draftIs(draft.status), code: "draft_status" };
   if (!draft.version || draft.version !== ask.shown_draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
   if (!draft.cards) return { outcome: "read_again", note: W.cardsUnread, code: "cards_unread" };
+  // Its agent: one KIFF names, and never a removed taf's (the grant path's agentRefusal, for a taf with no grant).
+  if (!draft.agent) return { outcome: "answered", answer: `failed: KIFF's draft ${ask.draft} names no agent`, note: W.noDraft, code: "no_agent" };
+  if (ctx.removedAgent && await ctx.removedAgent(draft.agent).catch(() => false)) {
+    return { outcome: "answered", answer: "failed: this draft is for a taf that was removed, so it can't be approved: draft the new taf under a new agent id", note: W.outOfDate, code: "removed_taf" };
+  }
   if (draft.cards.length) {
     return { outcome: "answered", answer: `failed: the draft ${ask.draft} has Cards, so it's a taf with an app: show its approval with its connection (grant), never as a taf with no app.`, note: W.noGrant, code: "no_app_has_cards" };
   }
