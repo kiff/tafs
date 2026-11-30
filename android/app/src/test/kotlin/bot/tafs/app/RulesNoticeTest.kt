@@ -80,12 +80,14 @@ class RulesNoticeTest {
     assertEquals(0, compose.onAllNodesWithTag(CONFIRM_NO_RULES).fetchSemanticsNodes().size)
   }
 
-  @Test fun withoutItsNoticeTheConfirmOffersNothing() {
+  @Test fun withoutItsNoticeTheConfirmOffersNoAgreeButKeepsTheWayOut() {
     val thread = listOf(shown(confirm))
     compose.setContent { TafsTheme { CoachCard(thread[0], AppState(coachComponents = thread), actions) } }
     assertEquals(0, compose.onAllNodesWithText("Agree").fetchSemanticsNodes().size)
     compose.onNodeWithTag(CONFIRM_NO_RULES).assertIsDisplayed()
     compose.onNodeWithText(Words.Error.ours).assertIsDisplayed()
+    // "Change something" agrees to nothing: it stays, the owner's way out of rules that didn't come through.
+    compose.onNodeWithText("Change something").assertIsDisplayed()
   }
 
   @Test fun onlyTheNewestCardWithThatIdAboveTheConfirmCountsAndOnlyWithItsRules() {
@@ -124,5 +126,28 @@ class RulesNoticeTest {
     assertEquals(first.firstAt, bot.tafs.app.model.CoachWords.fold(listOf(first, shown(first.component, at = "03:22"))).single().firstAt)
     val ask = shown(confirm.copy(id = "ask-1", agrees = null), at = "02:40")
     assertEquals(ask.firstAt, bot.tafs.app.model.CoachWords.fold(listOf(ask, shown(ask.component.copy(text = "Other"), at = "03:22"))).single().firstAt)
+  }
+
+  /**
+   * The retry's path: the first agree-1 answered "Change something", then Coach shows the rules and agree-1 again. The second
+   * agree-1 is a new showing, at its new time with no answer, so its Agree is there to tap under the new rules.
+   */
+  @Test fun aConfirmAnsweredThenShownAgainIsAskedAgainAtItsNewTime() {
+    val answered = shown(confirm, at = "03:25").copy(answer = bot.tafs.app.kiff.CardAnswer(words = "Change something"))
+    val again = shown(confirm, at = "03:54")
+    val folded = bot.tafs.app.model.CoachWords.fold(listOf(answered, again)).single()
+    assertEquals(again.firstAt, folded.firstAt)
+    assertEquals(null, folded.answer)
+    // The same answered card read again (still answered) stays where it was, with its answer.
+    val same = bot.tafs.app.model.CoachWords.fold(listOf(answered, answered.copy(firstAt = again.firstAt))).single()
+    assertEquals(answered.firstAt, same.firstAt)
+    assertEquals("Change something", same.answer?.words)
+  }
+
+  @Test fun onATieInTimeTheLaterCardInTheThreadDecides() {
+    val c = shown(confirm, at = "03:25")
+    val bare = notice.copy(text = null)
+    assertFalse(agreedNoticeShown(c, listOf(shown(notice, at = "03:22"), shown(bare, at = "03:22"), c)))
+    assertTrue(agreedNoticeShown(c, listOf(shown(bare, at = "03:22"), shown(notice, at = "03:22"), c)))
   }
 }

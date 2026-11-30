@@ -716,8 +716,10 @@ private fun ConfirmCard(c: SetupComponent, answered: String?, error: String?, on
     if (answered != null) {
       Text(answered, style = scaled(13, FontWeight.Medium, Theme.dim))
     } else if (!agreeable) {
-      // It agrees to rules this phone didn't draw: no option, so they're never agreed to unseen.
+      // It agrees to rules this phone didn't draw: no Agree, so they're never agreed to unseen. Its other answers ("Change
+      // something") agree to nothing, so they stay: the owner's way out, as on the Mac and the iPhone.
       Text(Words.Error.ours, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(CONFIRM_NO_RULES))
+      options.filter { it.value != "agree" }.forEach { option -> OutlineButton(option.label, { onAnswer("confirm", c.id, option.value) }, Modifier.fillMaxWidth()) }
     } else {
       options.forEach { option -> OutlineButton(option.label, { onAnswer("confirm", c.id, option.value) }, Modifier.fillMaxWidth()) }
     }

@@ -751,7 +751,8 @@ fun agreedNoticeShown(confirm: ShownComponent, thread: List<ShownComponent>): Bo
   val offersAgree = confirm.component.options.orEmpty().any { it.value == "agree" }
   val id = confirm.component.agrees ?: return !offersAgree
   // The newest card with that id in the same conversation, at or before the confirm: it must be the notice, with its rules.
+  // On a tie in time, the later one in the thread (sortedBy keeps thread order for equal times).
   val notice = thread.filter { it.session == confirm.session && it.component.id == id && !it.firstAt.isAfter(confirm.firstAt) }
-    .maxByOrNull { it.firstAt } ?: return false
+    .sortedBy { it.firstAt }.lastOrNull() ?: return false
   return notice.component.type == "notice" && notice.component.showsRules()
 }

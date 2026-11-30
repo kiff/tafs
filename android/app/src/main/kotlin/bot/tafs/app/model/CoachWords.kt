@@ -329,8 +329,13 @@ object CoachWords {
    * A notice shown again with other words is drawn at its new time, not the first one's: Coach shows the rules again under
    * the same id once they change, and the confirm that agrees to them comes right after. Kept at the first time, the new
    * rules were drawn far above, where the person never looked, and the confirm stood alone (30 Nov, run 1's Card: "Do you
-   * agree to these rules?" with no rules above it).
+   * agree to these rules?" with no rules above it). Likewise a question or a confirm answered once and shown again, unanswered
+   * and later, is a new showing: drawn at its new time with no answer, so "Change something" on the first is never the
+   * second's answer and its Agree stays to tap.
    */
+  /** Cards the owner answers once: shown again after an answer, they're asked again. */
+  private val ASKED_ONCE = setOf("confirm", "questions")
+
   fun fold(shown: List<ShownComponent>): List<ShownComponent> {
     val out = mutableListOf<ShownComponent>()
     for (s in shown) {
@@ -340,10 +345,11 @@ object CoachWords {
         continue
       }
       val changed = out[i].component != s.component
-      val moves = changed && s.component.type == "notice"
+      val askedAgain = s.component.type in ASKED_ONCE && out[i].answer != null && s.answer == null && s.firstAt.isAfter(out[i].firstAt)
+      val moves = (changed && s.component.type == "notice") || askedAgain
       out[i] = out[i].copy(
         component = s.component,
-        answer = s.answer ?: out[i].answer?.takeIf { !changed },
+        answer = s.answer ?: out[i].answer?.takeIf { !changed && !askedAgain },
         firstAt = if (moves) s.firstAt else out[i].firstAt,
       )
     }
