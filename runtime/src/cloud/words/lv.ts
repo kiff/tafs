@@ -260,6 +260,8 @@ export const lv: Words = {
   approval_reason_card: (taf: string) => `Dot taf ${taf} tā Card`,
   approval_reason_connect_unnamed: (vendor: string) => `Pievienot ${vendor}`,
   approval_reason_card_unnamed: "Dot taf tā Card",
+  approval_reason_no_app: (taf: string) => `Iestatīt taf ${taf} strādāt tikai no savām durvīm, bez lietotnes un bez Card`,
+  approval_reason_no_app_unnamed: "Iestatīt taf strādāt tikai no savām durvīm, bez lietotnes un bez Card",
   work_waiting_answer: "Gaida atbildi",
   work_waiting_event: (event: string) => `Gaida lietotnes notikumu: ${event}`,
   work_done_at: (t: When) => `Gatavs ${at(t)}`,

@@ -260,6 +260,8 @@ export const vi: Words = {
   approval_reason_card: (taf: string) => `Cấp cho ${taf} Card của nó`,
   approval_reason_connect_unnamed: (vendor: string) => `Kết nối ${vendor}`,
   approval_reason_card_unnamed: "Cấp cho taf Card của nó",
+  approval_reason_no_app: (taf: string) => `Thiết lập ${taf} chỉ làm việc qua cửa của nó, không có ứng dụng và không có Card`,
+  approval_reason_no_app_unnamed: "Thiết lập taf chỉ làm việc qua cửa của nó, không có ứng dụng và không có Card",
   work_waiting_answer: "Đang chờ câu trả lời",
   work_waiting_event: (event: string) => `Đang chờ sự kiện của ứng dụng: ${event}`,
   work_done_at: (t: When) => `Xong lúc ${at(t)}`,

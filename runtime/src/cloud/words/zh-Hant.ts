@@ -260,6 +260,8 @@ export const zhHant: Words = {
   approval_reason_card: (taf: string) => `給 ${taf} 它的 Card`,
   approval_reason_connect_unnamed: (vendor: string) => `連接 ${vendor}`,
   approval_reason_card_unnamed: "給 taf 它的 Card",
+  approval_reason_no_app: (taf: string) => `將 ${taf} 設定為只從它的門工作，不使用 App，也沒有 Card`,
+  approval_reason_no_app_unnamed: "將 taf 設定為只從它的門工作，不使用 App，也沒有 Card",
   work_waiting_answer: "等待回覆",
   work_waiting_event: (event: string) => `等待應用程式的 ${event} 事件`,
   work_done_at: (t: When) => `完成於 ${at(t)}`,
