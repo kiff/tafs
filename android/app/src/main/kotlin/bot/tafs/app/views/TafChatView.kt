@@ -750,6 +750,14 @@ private fun MessageBody(
       if (message.answers != null) Text(Chat.ANSWERED_CARD, style = scaled(12, color = Theme.dim))
       MessageTime(message)
     }
+  } else if (message.kind == ChatMessage.Kind.note) {
+    // tafs cloud's own line in the thread (`note`): quiet, centred and whole, with no bubble and no actions, as sent.
+    Text(
+      message.text,
+      style = scaled(12, color = Theme.dim),
+      textAlign = TextAlign.Center,
+      modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).testTag("chat-note"),
+    )
   } else if (message.kind == ChatMessage.Kind.kickoff) {
     // A run's kickoff shows as a small note, not a bubble.
     Text(

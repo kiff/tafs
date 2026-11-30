@@ -437,6 +437,11 @@ data class WireChatMessage(
   val refused: WireRefused? = null,
   /** Coach's answer from a turn that read a page in the person's Chrome: its links ask before they open (docs/chat.md). */
   @kotlinx.serialization.SerialName("page_turn") val pageTurn: Boolean? = null,
+  /**
+   * tafs cloud's own line in the thread, not the taf's words ("Continued after a break: …", the week-one note): drawn as a
+   * quiet line, with no bubble and no actions (docs/chat.md).
+   */
+  val note: Boolean? = null,
 )
 
 /** A refused connection's lines, each tafs cloud's words: the step's, the server's reason ("Why: …"), and what to do next. */

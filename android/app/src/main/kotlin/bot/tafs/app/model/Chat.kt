@@ -122,7 +122,10 @@ data class ChatMessage(
   val text: String,
   /** "pending" while it is on its way; "sample" for the sample's own. */
   val session: String,
-  /** A run's kickoff shows as a small note, not a bubble. */
+  /**
+   * A run's kickoff shows as a small note, not a bubble. A [Kind.note] is tafs cloud's own line in the thread (`note: true`:
+   * the week-one note, "Continued after a break: …"), drawn quiet and whole, and never read as the taf's answer.
+   */
   val kind: Kind = Kind.message,
   /** What the taf did before writing it: how long it worked, and the tools it called. Null for a message written without any. */
   val work: Work? = null,
@@ -150,7 +153,7 @@ data class ChatMessage(
   val pageTurn: Boolean = false,
 ) {
   enum class From { owner, taf }
-  enum class Kind { kickoff, message }
+  enum class Kind { kickoff, message, note }
 
   /**
    * A taf's message is the same message while its text grows, so its id leaves its words out. An owner's is tafs cloud's id
