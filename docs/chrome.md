@@ -908,9 +908,10 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
   - **What the fence can't stop**, so nothing relies on it: a `GET` with a side effect (a `GET` beacon; a link into a
     cart or checkout path is refused before it goes, `refused_word`), data on a WebSocket the page opened before the act,
     a send the page's handler schedules for later (a timer that posts after the act's read is taken and the fence
-    lifted), and **in the extension, a shared worker's sockets and requests**: Chrome shows them to no extension, so
-    neither its rules nor its listener reach them (measured on Chrome 150; the e2e holds the limit, so a Chrome that
-    closes it shows up). The hosted browser has no such limit: it takes `SharedWorker` away before any page script runs. The word lists and the form's kind stay the guard
+    lifted), and **in the extension, data a worker the page started sends on its own socket (a shared worker's, which
+    Chrome doesn't tie to the tab)**, whether the page started it before the act or during it: Chrome shows a shared
+    worker's sockets and requests to no extension, so neither its rules nor its listener reach them (measured on Chrome
+    150; the e2e holds the limit, so a Chrome that closes it shows up). The hosted browser has no such limit: it takes `SharedWorker` away before any page script runs. The word lists and the form's kind stay the guard
     there.
   - The fence is lifted when the act's read is taken. A plain `menuitem` counts
   only inside a sort or filter menu (the menu's or its button's name is a sort or filter word, in the page's language);
