@@ -27,7 +27,8 @@ field, **`purchase`**: the contract's `approval.value`, `{case_id, version, dige
   - when it buys (`buys_now`);
   - who sells it and who buys it (`bought_for`), the Card it's bought under (`card`, when the Card has a name) and what
     the statement will show, or that it isn't known yet (`statement`): in the body, never behind Show more, since they're
-    read before approving. Android draws each one KIFF sends, and nothing where it sends none;
+    read before approving. Android and the Mac draw them under the delivery address, each one KIFF sends, and
+    nothing where it sends none;
   - the Card's `reason`, as the badge (else the hold's own `reason_text`, KIFF's too);
   - `nothing_until`, in place of the app's "Nothing is sent until you answer".
 

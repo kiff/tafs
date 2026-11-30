@@ -547,10 +547,10 @@ private fun Answers(
 
 /**
  * A held purchase's face, every line in KIFF's words (contracts/purchase.json, `approval`): the shop, the total large with its note
- * and the delivery address under it, the items and charges behind Show more, closed each time the card is drawn, then the price
- * rule, what the card allows and when it buys, then who sells it and buys it, the Card it's bought under and what the statement
- * will show, all in the body, never behind Show more (KIFF's `bought_for`, `card`, `statement`). The answer signs the case's
- * version, so approving with the lines closed approves exactly those lines.
+ * and the delivery address under it, then who sells it and buys it, the Card it's bought under and what the statement will show
+ * (KIFF's `bought_for`, `card`, `statement`, never behind Show more), the items and charges behind Show more, closed each time the
+ * card is drawn, then the price rule, what the card allows and when it buys. The answer signs the case's version, so approving
+ * with the lines closed approves exactly those lines.
  */
 @Composable
 internal fun PurchaseFace(p: bot.tafs.app.model.PurchaseApproval) {
@@ -562,6 +562,9 @@ internal fun PurchaseFace(p: bot.tafs.app.model.PurchaseApproval) {
     Text(w.total, style = scaled(44, FontWeight.Bold, Theme.ink, display = true))
     w.totalNote?.let { Text(it, style = scaled(13, color = Theme.soft)) }
     Text(w.delivery, style = scaled(14, color = Theme.ink))
+    // Who sells it and who buys it, the Card it's under, and what the statement will show: under the delivery line, as the Mac
+    // draws them, read before approving, so never folded.
+    listOfNotNull(w.boughtFor, w.card, w.statement).forEach { Text(it, style = scaled(14, color = Theme.ink), modifier = Modifier.testTag("purchase-said")) }
     if (w.lines.isNotEmpty() || w.charges.isNotEmpty()) {
       Text(
         (if (open) w.showLess else w.showMore) ?: if (open) Words.NeedsYou.detailsOpen else Words.NeedsYou.detailsClosed,
@@ -587,8 +590,6 @@ internal fun PurchaseFace(p: bot.tafs.app.model.PurchaseApproval) {
       }
     }
     listOfNotNull(w.priceRule, w.grant, w.buysNow).forEach { Text(it, style = scaled(14, color = Theme.ink)) }
-    // Who sells it and who buys it, the Card it's under, and what the statement will show: read before approving, so never folded.
-    listOfNotNull(w.boughtFor, w.card, w.statement).forEach { Text(it, style = scaled(14, color = Theme.ink), modifier = Modifier.testTag("purchase-said")) }
   }
 }
 
