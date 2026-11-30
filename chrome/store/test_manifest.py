@@ -16,7 +16,8 @@ FORBIDDEN = {"debugger", "downloads", "cookies", "history", "bookmarks", "webReq
 
 class TheManifest(unittest.TestCase):
     def test_asks_for_every_https_site_at_install_and_no_other_host(self):
-        self.assertEqual(MANIFEST.get("host_permissions"), ["https://*/*"])
+        # wss is the same sites' socket scheme (0.2.28): it lets the view fence see a socket it blocked. Never ws:// or http.
+        self.assertEqual(MANIFEST.get("host_permissions"), ["https://*/*", "wss://*/*"])
         self.assertNotIn("optional_host_permissions", MANIFEST, "no per-site Allow any more")
         self.assertNotIn("content_scripts", MANIFEST, "no script is injected by Chrome on its own; a run's tab alone is read")
 

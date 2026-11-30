@@ -17,7 +17,8 @@ test("the extension that ships is production's, with production's pinned key, an
   assert.equal(ENVIRONMENTS.production.api, "https://planque.kiff.dev");
   assert.equal(ENVIRONMENTS.production.relay, "wss://relay.planque.kiff.dev");
   const manifest = JSON.parse(readFileSync(join(SOURCE, "manifest.json"), "utf8"));
-  assert.deepEqual(manifest.host_permissions, ["https://*/*"], "no http host in the shipped manifest");
+  // Every https site, and its secure socket scheme for the view fence (0.2.28): never http, ws or a test host.
+  assert.deepEqual(manifest.host_permissions, ["https://*/*", "wss://*/*"], "no http, ws or test host in the shipped manifest");
 });
 
 test("the test build rewrites only its copy", () => {
