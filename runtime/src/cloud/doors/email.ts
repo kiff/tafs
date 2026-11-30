@@ -43,6 +43,12 @@ export interface OutgoingEmail {
    * send, so nothing is added there.
    */
   notice?: boolean;
+  /**
+   * A door's own send (doors/send.ts): a taf's mail from its door to an address KIFF's Card allowed, answering no
+   * message of theirs, or one in its thread. Asked for by name of a self-hosted provider, which sends it under its own
+   * caps, apart from replies and notices (chutchut's `outbound`). Resend takes any send.
+   */
+  outbound?: boolean;
 }
 
 export interface EmailProvider {
@@ -96,6 +102,7 @@ export function emailProvider(apiKey: string, doFetch: Fetch = fetch, base = API
           from: e.from, to: [e.to], subject: e.subject, text: e.text,
           ...(e.inReplyTo ? { headers: { "In-Reply-To": e.inReplyTo, References: e.references || e.inReplyTo } } : {}),
           ...(e.notice && base !== API ? { notice: true } : {}),
+          ...(e.outbound && base !== API ? { outbound: true } : {}),
         }),
       });
       if (!res.ok) throw new EmailError(res.status, `the email provider answered ${res.status}`);
