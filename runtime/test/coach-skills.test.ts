@@ -126,7 +126,7 @@ describe("Coach's skills, as files", () => {
       // with no tools has rules: [], agreed (a test purchase's second draft, 30 Nov, refused for "Open a page").
       // a-browser-taf at 2,185 (@20: a taf that pays at checkouts runs in the hosted browser, browse reason pays; a test purchase, 30 Nov, forced a chat taf that pays to reason door); at 2,175 (@19: a pay's grant carries KIFF's purchase rule; @18: the category and its filters for the cheapest, and its seller and delivery; @17 adds how a taf names its links; @16: a list read by the shop's own sort); at 1,880: its Card names the grant's own tools (browse_open_4vxj; KIFF refused a Card naming
       // browse_open), and a taf opens one page at a time (seven opens at once stalled the owner's Chrome, 29 Nov).
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2065, "connect-an-app": 2520, "draft-the-card": 2910, "name-the-tools": 1980, "a-browser-taf": 2270 };
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2065, "connect-an-app": 2520, "draft-the-card": 2910, "name-the-tools": 1980, "a-browser-taf": 2320 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -719,6 +719,7 @@ describe("Coach's core", () => {
     const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
     expect(body).toContain("**A site that refuses it** (a captcha, a bot check, an access-denied or empty page) stops that route");
     expect(body).toContain("Never move it, or propose moving it, to the owner's Chrome to get past a refusal, and never retry the site another way.");
+    expect(body).toContain("Asked to anyway, say the site refused automated browsing and switching to their Chrome doesn't change that; the ways forward are the site's own permission, or the owner doing it by hand.");
     expect(body).toContain("A site's robots.txt allowing it is not the site's permission.");
   });
 
