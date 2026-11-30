@@ -739,7 +739,9 @@ link (`a-browser-taf@17`). For the cheapest of a kind of thing, the shop's categ
 names its seller and whether it delivers (`a-browser-taf@18`). A taf that pays has its pay granted with KIFF's
 purchase rule: money opened, asked each time unless the owner gave limits for buying within them,
 the owner's categories and limits in minor units, and never a sum, since a pay declares no amount
-(`draft-the-card@58`, `a-browser-taf@19`).
+(`draft-the-card@58`, `a-browser-taf@19`). Its Card's total is KIFF's count, never a count of 0, since
+every purchase asking is the purchase rule's mode; and after the owner answers a rules notice with Change
+something, Coach shows the rules again before any draft (`draft-the-card@59`).
 
 ## Coach's own tools
 
