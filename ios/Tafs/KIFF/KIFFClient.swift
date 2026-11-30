@@ -1481,11 +1481,12 @@ final class KIFFClient {
         /// Past a limit, the call asks the owner first: the lines say so.
         var asksPastLimits: Bool { onExceed == "owner" }
 
-        /// The Card opens a category of call (irreversible, delete or money) and KIFF sent no words for it. The app's
-        /// own lines never word an opening, so drawn from them the owner would sign what can't be undone, or what
-        /// moves money, without reading that it does. Such a draft is never shown or signed (`KIFFClient.draft`).
+        /// The Card opens a category of call (irreversible, delete or money), or limits an action to some values
+        /// (`resources`: the recipients a mail may go to), and KIFF sent no words for it. The app's own lines never word
+        /// an opening or a scope, so drawn from them the owner would sign what can't be undone, what moves money, or
+        /// who a taf may write to, without reading it. Such a draft is never shown or signed (`KIFFClient.draft`).
         var opensUnworded: Bool {
-            (kiffLines ?? []).isEmpty && (grants ?? []).contains { !($0.opens ?? []).isEmpty }
+            (kiffLines ?? []).isEmpty && (grants ?? []).contains { !($0.opens ?? []).isEmpty || $0.resources != nil }
         }
 
         /// The lines the owner approves, in their words (kiff/tafs#94): "Refund a payment: up

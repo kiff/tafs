@@ -206,6 +206,14 @@ final class KIFFTests: XCTestCase {
         let signed = try await client.draft(id: "dr_o")
         XCTAssertTrue(signed.signed && signed.opensUnworded && !signed.refusedUnworded)
 
+        // A Card scoped to some values (its recipients) and opening nothing is read the same way: only in KIFF's words.
+        let scoped = #"{"id":"dr_s","agent_id":"desk-1","status":"draft","version":"v1","cards":[{"grants":[{"action":"door_answer_d1","title":"Answer with a fixed text","resources":{"parameter":"to","values":["sandbox-operator@desk.example"]}}]}]}"#
+        StubProtocol.responses["GET /v1/me/agent-drafts/dr_s"] = (200, scoped)
+        do {
+            _ = try await client.draft(id: "dr_s")
+            XCTFail("a Card scoped to its recipients was read without KIFF's words for them")
+        } catch is KIFFClient.CardWordsMissing {}
+
         // A Card that opens nothing is read as before, in the app's own words when KIFF sends none.
         let plain = #"{"id":"dr_p","agent_id":"refunds-1","status":"draft","version":"v1","cards":[{"grants":[{"action":"stripe_refund","title":"Refund a payment","opens":[]}]}]}"#
         StubProtocol.responses["GET /v1/me/agent-drafts/dr_p"] = (200, plain)
