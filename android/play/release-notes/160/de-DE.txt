@@ -1,0 +1,3 @@
+• Eine geltende Card wird jetzt in KIFFs eigenen Worten gezeigt, samt ihrer Kaufregel.
+• Wenn der Chat eines tafs nach einer Pause weitergeht, sagt das ein dezenter Hinweis. Solche Hinweise erscheinen nicht mehr als Worte des tafs.
+• Lehnt eine Website den Browser des tafs ab, sagt die App das jetzt, statt einen Wechsel anzubieten.

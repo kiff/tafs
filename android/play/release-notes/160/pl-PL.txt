@@ -1,0 +1,3 @@
+• Obowiązująca Card jest teraz pokazywana słowami KIFF, razem z jej regułą zakupów.
+• Gdy czat tafa wraca po przerwie, informuje o tym dyskretna notatka, a takie notatki nie są już pokazywane jako słowa tafa.
+• Gdy strona odrzuca przeglądarkę tafa, aplikacja teraz o tym mówi, zamiast proponować zmianę.

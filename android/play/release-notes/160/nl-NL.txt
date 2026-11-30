@@ -1,0 +1,3 @@
+• Een geldende Card wordt nu in KIFF's eigen woorden getoond, met de aankoopregel erbij.
+• Gaat de chat van een taf na een pauze verder, dan meldt een rustige notitie dat, en zulke notities verschijnen niet meer als woorden van de taf.
+• Weigert een site de browser van de taf, dan zegt de app dat nu in plaats van een wissel aan te bieden.
