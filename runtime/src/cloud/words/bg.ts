@@ -185,6 +185,7 @@ export const bg: Words = {
   browse_switch_ask_cloud: (taf, site) => `Промени ${taf} да използва облачния браузър за ${site}.`,
   browse_reason_schedule: (taf, time) => `Coach избра облачния браузър, защото ${taf} се изпълнява в ${time}, когато може да не сте наоколо.`,
   browse_reason_door: (taf) => `Coach избра облачния браузър, защото ${taf} обработва съобщенията, щом пристигнат, когато може да не сте наоколо.`,
+  browse_reason_pays: (taf) => `Coach избра облачния браузър, защото ${taf} плаща вместо вас при плащане в магазина, след като одобрите всяка покупка. Във вашия Chrome бихте платили сами.`,
   browse_reason_signed_in: (taf) => `Coach избра вашия Chrome, защото ${taf} се нуждае от влизанията, които вече са в него.`,
   browse_reason_occasional: (taf) => `Coach избра вашия Chrome, защото ${taf} се изпълнява само когато поискате.`,
   browse_health_signed_in_today: (time) => `Влезли сте · проверено днес в ${time}`,

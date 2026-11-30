@@ -291,6 +291,7 @@ export const he: Partial<Words> = {
   browse_switch_ask_cloud: (taf, site) => `לשנות את ${taf} כך שישתמש בדפדפן הענן עבור ${site}.`,
   browse_reason_schedule: (taf, time) => `Coach בחר בדפדפן הענן כי ${taf} רץ ב-${time}, כשייתכן שלא תהיה ליד המחשב.`,
   browse_reason_door: (taf) => `Coach בחר בדפדפן הענן כי ${taf} מטפל בהודעות כשהן מגיעות, כשייתכן שלא תהיה ליד המחשב.`,
+  browse_reason_pays: (taf) => `Coach בחר בדפדפן הענן כי ${taf} משלם בשבילך בקופה, אחרי שאישרת כל רכישה. ב-Chrome שלך היית משלם בעצמך.`,
   browse_reason_signed_in: (taf) => `Coach בחר ב-Chrome שלך כי ${taf} צריך את ההתחברויות שכבר נמצאות בו.`,
   browse_reason_occasional: (taf) => `Coach בחר ב-Chrome שלך כי ${taf} רץ רק כשמבקשים.`,
   browse_health_signed_in_today: (time) => `מחובר · נבדק היום ב-${time}`,

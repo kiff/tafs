@@ -116,7 +116,9 @@ describe("Setup's definition on kiff/agents", () => {
     expect(COACH_TEXT).toContain("no taf exists: say so in one sentence");
     expect(COACH_TEXT).toContain("never submit a second draft for that agent");
     expect(COACH_TEXT).toContain("For any other reason, say what failed and ask\n  the owner what to do");
-    expect(COACH_TEXT).toContain("confirmed but not claimed means the taf didn't start");
+    // Only after a failed result: between an approved Card and the hand-over, the draft is confirmed and unclaimed too
+    // (set-up-a-taf@17).
+    expect(COACH_TEXT).toContain("Only after a failed result does a confirmed, unclaimed draft mean the taf didn't start.");
   });
 
   it("writes its closing message as text, never as a component", () => {

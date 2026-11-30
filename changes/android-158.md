@@ -1,0 +1,1 @@
+- **Android 158 (1.58.0):** when the rules a Coach card asks you to agree to don't come through, it says so plainly ("The rules didn't come through, so there's nothing to agree to yet."), with Try again in Coach's chat; Change something stays. Connect apps says when the removed tafs couldn't be read, instead of showing nothing to clear. Wear OS stays 0.4.11.
