@@ -725,7 +725,7 @@ private fun ConfirmCard(c: SetupComponent, answered: String?, error: String?, on
       // It agrees to rules this phone didn't draw: no Agree, so they're never agreed to unseen, and the card says so, under its
       // question. Try again reads the thread again, so Agree shows under the notice if it arrives. Its other answers ("Change
       // something") agree to nothing, so they stay: the owner's way out. As on the Mac and the iPhone.
-      Text(Words.Coach.rulesNotShown, style = scaled(13, color = Theme.soft), modifier = Modifier.testTag(CONFIRM_NO_RULES))
+      Text(Words.Coach.rulesNotShown, style = scaled(14, color = Theme.amberText), modifier = Modifier.testTag(CONFIRM_NO_RULES))
       onTryAgain?.let { retry ->
         Text(Words.Common.tryAgain, style = scaled(15, FontWeight.SemiBold, Theme.amberText),
           modifier = Modifier.heightIn(min = 44.dp).confirms().tapping { retry() }.testTag(CONFIRM_RULES_TRY_AGAIN).padding(top = 10.dp))
