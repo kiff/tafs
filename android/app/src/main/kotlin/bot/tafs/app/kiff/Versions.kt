@@ -393,14 +393,16 @@ data class AgentDraft(
   val signedCard: Boolean get() = signed && noTools != true
 
   /**
-   * A Card that opens a category (K4: irreversible, delete, money) and comes without KIFF's own lines: a new Card's terms, the
-   * terms in force it revises, or a Card it retires. Only KIFF's lines word an opening ("May do what can't be undone"); the
-   * app's own lines don't, so drawn here it would read as a Card that opens nothing. [KiffClient.draft] refuses such a draft
-   * before anything is drawn or signed.
+   * A Card that opens a category (K4: irreversible, delete, money) or is scoped to named values (`resources`: "only to: …"),
+   * and comes without KIFF's own lines: a new Card's terms, the terms in force it revises, or a Card it retires. Only KIFF's
+   * lines word an opening ("May do what can't be undone") or a scope; the app's own lines don't, so drawn here it would read
+   * as a Card that opens nothing, or that may act on anything. [KiffClient.draft] refuses such a draft before anything is
+   * drawn or signed. The name is the iPhone's and the Mac's, for the same rule.
    */
   val opensUnworded: Boolean
     get() {
-      fun unworded(lines: List<String>?, grants: List<DraftGrant>?) = lines.isNullOrEmpty() && grants.orEmpty().any { !it.opens.isNullOrEmpty() }
+      fun unworded(lines: List<String>?, grants: List<DraftGrant>?) =
+        lines.isNullOrEmpty() && grants.orEmpty().any { !it.opens.isNullOrEmpty() || it.resources != null }
       fun unworded(t: DraftTerms?) = t != null && unworded(t.kiffLines, t.grants)
       return cards.orEmpty().any { c -> unworded(c.kiffLines, c.grants) || unworded(c.current) } ||
         retires.orEmpty().any { unworded(it.current) }

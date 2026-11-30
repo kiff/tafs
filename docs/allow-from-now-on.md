@@ -204,7 +204,8 @@ have gone out on its own").
     key list (`vectors/agent-draft-keys.json`) names it, on every app at once. Everywhere else (Coach's setup, a version,
     a trial), Android draws a Card that opens a category in KIFF's lines, which word the opening ("May do what can't be
     undone"); one KIFF sent without them is refused when it's read, before anything is drawn or signed
-    (`KiffClient.draft`/`draftRaw`, `AgentDraft.opensUnworded`, `approval.card_words_missing`);
+    (`KiffClient.draft`/`draftRaw`, `AgentDraft.opensUnworded`, `approval.card_words_missing`). A Card scoped to named
+    values (`resources`) needs KIFF's lines the same way, here too, since only they say "only to: …";
   - it signs the `version` it read.
 - One signature: the draft's confirm with the approval key KIFF names, with
   `hold: {id, accounting_version}` when the switch is on.

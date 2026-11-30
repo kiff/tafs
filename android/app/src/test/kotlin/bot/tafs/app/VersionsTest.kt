@@ -292,6 +292,10 @@ class VersionsTest {
     val retires = """{"id":"dr_1","status":"draft","version":"v3","cards":[],"retires":[{"id":"c9","current":{"grants":[{"action":"door_send_d1","opens":[{"class":"irreversible"}]}]LINES}}]}"""
     assertTrue(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(retires.replace("LINES", "")).opensUnworded)
     assertFalse(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(retires.replace("LINES", ""","lines":["Send an email","May do what can't be undone"]""")).opensUnworded)
+    // A Card scoped to named values says whom only in KIFF's lines: without them, the app's own would read as acting on anything.
+    val scoped = """{"id":"dr_1","status":"draft","version":"v3","cards":[{"grants":[{"action":"read_rows","resources":{"parameter":"spreadsheet_id","values":["1AbC"]}}]LINES}]}"""
+    assertTrue(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(scoped.replace("LINES", "")).opensUnworded)
+    assertFalse(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(scoped.replace("LINES", ""","lines":["Read rows · only when spreadsheet_id is 1AbC"]""")).opensUnworded)
     // Signed already: read as it is, since nothing more is signed on it.
     assertFalse(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(doorDraft(lines = null).replace("\"status\":\"draft\"", "\"status\":\"confirmed\"")).let { !it.signed && it.opensUnworded })
   }
