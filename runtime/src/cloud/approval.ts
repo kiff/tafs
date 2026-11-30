@@ -1103,8 +1103,9 @@ export interface DecideContext {
   tafName?: (agent?: string) => Promise<string | undefined>;
   /**
    * Whether an agent is a removed taf's (connections.ts `removedAgent`): archived in KIFF, or the other form of an
-   * archived agent's name, and no live taf runs as it. Unset, or unable to read, it says no: nothing is refused on a
-   * read that failed.
+   * archived agent's name, and no live taf runs as it. Unset, it says no. **A read that fails must throw, never answer
+   * false:** the callers (removedOrUnread) take a throw as unread and answer read_again, so nothing is signed until it reads.
+   * A wiring that catches inside would bring back the fail-open.
    */
   removedAgent?: (agent: string, askedOn?: string) => Promise<boolean>;
   /**
@@ -1190,7 +1191,14 @@ async function agentRefusal(ask: ApprovalAsk, grant: ApprovalGrant, vendor: stri
       answer: `failed: this ${vendor} connection was asked for a taf that was removed, so it can't be approved for another; request ${vendor} again for this taf (reuse its sign-in with a new request), never this grant` };
   }
   if (ask.draft && agent) {
-    const draft = await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now).catch(() => undefined);
+    // A draft that can't be read is never "the same taf": nothing is signed until it reads (a later read of the Cards
+    // doesn't compare the agent again).
+    let draft: Awaited<ReturnType<typeof draftInfo>>;
+    try {
+      draft = await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
+    } catch {
+      return { outcome: "read_again", note: W.cardsUnread, code: "draft_unread" };
+    }
     if (draft?.agent && draft.agent !== agent) {
       return { outcome: "answered", note: W.otherTafsConnection(vendor), code: "other_taf",
         answer: `failed: the Card draft is for another taf than this ${vendor} connection's; show an approval with this taf's own grant and its draft` };

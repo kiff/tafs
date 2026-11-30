@@ -3736,4 +3736,17 @@ describe("a failed read of the archived agents never lets an approval through", 
     noApp.agentsDown = undefined;
     expect(await ask()).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
   });
+  // The grant path's other-taf check reads the draft's agent: a draft that can't be read is never taken as this taf's.
+  it("reads again when the draft's agent can't be read on the grant path, and never signs another taf's Card", async () => {
+    const s = services();
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "someone-else", cards: ONE_CARD };
+    s.draftDown = 503;
+    const w = await world(s, { draft: "drf_1" });
+    const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
+    expect(r.body).toMatchObject({ outcome: "read_again" });
+    s.draftDown = undefined;
+    const again = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
+    expect(again.body.outcome).toBe("answered");
+    expect(String(again.body.answer)).toMatch(/^failed: the Card draft is for another taf/);
+  });
 });
