@@ -212,18 +212,21 @@ struct SetupThread: Equatable {
     var messages: [TafsCloud.ChatMessage] = []
     var components: [ShownComponent] = []
 
-    /// Whether a confirm may offer its options: one that agrees to a rules notice (`agrees`) only when that notice is drawn
-    /// in the same conversation, above it, with words (a non-empty `text`, where tafs cloud writes every rule). Otherwise
-    /// nothing is agreed blind: the card says the rules didn't come through, and offers no Agree. A confirm that agrees to
-    /// nothing is drawn as before. The same check as Android's and the Mac's; tafs cloud counts an `agree` only under a
-    /// rules notice shown before it, so this is the second lock, the one the owner sees.
+    /// Whether a confirm may offer its options: one that agrees to a rules notice (`agrees`) only when the **newest** card
+    /// with that id, shown at or before the confirm in the same conversation, is a notice drawn with words (a non-empty
+    /// `text`, where tafs cloud writes every rule). Coach can show an id again, and tafs cloud judges the agreement against
+    /// the newest notice with it, so an older one with words never stands in for a newer one without. Otherwise nothing is
+    /// agreed blind: the card offers no Agree. A confirm that agrees to nothing is drawn as before. The same check as
+    /// Android's and the Mac's; tafs cloud counts an `agree` only under a rules notice shown before it, so this is the
+    /// second lock, the one the owner sees.
     func mayAgree(_ confirm: ShownComponent) -> Bool {
         guard let notice = confirm.component.agrees else { return true }
-        return components.contains {
-            $0.session == confirm.session && $0.component.type == .notice && $0.component.id == notice
-                && $0.firstAt <= confirm.firstAt
-                && !($0.component.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        }
+        // The thread's order breaks a tie in time: the later card is the newer.
+        let newest = components.enumerated()
+            .filter { $0.element.session == confirm.session && $0.element.component.id == notice && $0.element.firstAt <= confirm.firstAt }
+            .max { ($0.element.firstAt, $0.offset) < ($1.element.firstAt, $1.offset) }?.element
+        guard let newest, newest.component.type == .notice else { return false }
+        return !(newest.component.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
     /// The session Setup is at work in now, as tafs cloud says (kiff/tafs#58); nil when idle.
     var working: String?

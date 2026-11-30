@@ -2886,6 +2886,15 @@ final class SetupTests: XCTestCase {
         }
         thread.components = [try shown(#"{"type":"notice","id":"rules-1","title":"Its rules","# + words + "}", 5), confirm]
         XCTAssertTrue(thread.mayAgree(confirm), "under its notice, with words")
+        // Coach shows the id again with no words: the newest notice is judged, as tafs cloud judges it, never an older one.
+        let emptyAgain = try shown(#"{"type":"notice","id":"rules-1","title":"Its rules","text":""}"#, 8)
+        thread.components = [try shown(#"{"type":"notice","id":"rules-1","# + words + "}", 5), emptyAgain, confirm]
+        XCTAssertFalse(thread.mayAgree(confirm), "an older notice with words never stands in for a newer one without")
+        thread.components = [try shown(#"{"type":"notice","id":"rules-1","text":""}"#, 5), try shown(#"{"type":"notice","id":"rules-1","# + words + "}", 8), confirm]
+        XCTAssertTrue(thread.mayAgree(confirm), "the newest notice, with words")
+        let sameTime = try shown(#"{"type":"notice","id":"rules-1","text":" "}"#, 5)
+        thread.components = [try shown(#"{"type":"notice","id":"rules-1","# + words + "}", 5), sameTime, confirm]
+        XCTAssertFalse(thread.mayAgree(confirm), "at the same time, the later card in the thread is the newer")
         let plain = try shown(#"{"type":"confirm","id":"c2","text":"Go on?","# + options + "}", 30)
         XCTAssertNil(plain.component.agrees)
         XCTAssertTrue(thread.mayAgree(plain), "a confirm that agrees to nothing is drawn as before")

@@ -1095,8 +1095,10 @@ with nothing in it keeps Needs you. The sample draws its own brief (`-brief YES`
 A rules notice (`type: "notice"`) carries every rule in its `text`, one per line, in the owner's language, as tafs cloud
 words them (with `lines` or without), and the app draws that `text` under its title, as any notice. Its `rules` are data
 for tafs cloud's own checks, never drawn. The confirm that agrees to it names it (`agrees: "<notice id>"`), and
-**offers its options only under that notice** (`SetupThread.mayAgree`): drawn above it in the same conversation, with
-words. With no such notice (missing, empty, another conversation's, shown after it, or another kind of card under that
+**offers its options only under that notice** (`SetupThread.mayAgree`): the newest card with that id at or before the
+confirm in the same conversation (the later in the thread, at the same time) must be the notice, with words. Coach can
+show an id again, and tafs cloud judges against the newest notice, so an older one with words never stands in for a newer
+one without. With no such notice (missing, empty, another conversation's, shown after it, or another kind of card under that
 id), the confirm shows its question and no option, and `AppModel.answer` sends nothing for it, so nothing is agreed blind.
 tafs cloud counts an `agree` only under a rules notice shown before it; this is the second lock, the one the owner sees.
 As Android and the Mac. Test: `SetupTests.testAConfirmThatAgreesToRulesNeedsItsNoticeDrawnAbove`.
