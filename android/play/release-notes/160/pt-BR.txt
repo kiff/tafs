@@ -1,3 +1,3 @@
 • Um Card em vigor agora é mostrado com as próprias palavras do KIFF, incluindo sua regra de compra.
-• Quando o chat de um taf continua após uma pausa, uma nota discreta avisa, e essas notas não aparecem mais como palavras do taf.
+• As notas do tafs cloud no chat de um taf agora aparecem como notas, nunca como palavras do taf.
 • Se um site recusa o navegador do taf, o app agora avisa em vez de oferecer uma troca.

@@ -1,3 +1,3 @@
 • A Card in force is now shown in KIFF's own words, its purchase rule included.
-• When a taf's chat carries on after a break, a quiet note says so, and such notes are no longer shown as the taf's own words.
+• Notes from tafs cloud in a taf's chat are now shown as notes, never as the taf's own words.
 • A site that refuses the taf's browser now says so, instead of offering a switch.
