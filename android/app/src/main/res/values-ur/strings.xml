@@ -78,6 +78,7 @@
     <string name="approval_cant_approve_none_enrolled">منظور کرنے کے لیے اس فون پر فنگر پرنٹ چاہیے۔</string>
     <string name="approval_cant_approve_temporarily_unavailable">فنگر پرنٹ سینسر ابھی استعمال نہیں ہو سکتا۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔</string>
     <string name="approval_cant_approve_unsupported">یہ فون منظور نہیں کر سکتا۔ کسی اور معاون آلے سے منظور کریں۔</string>
+    <string name="approval_card_words_missing">اس Card کے لیے KIFF کے الفاظ موجود نہیں، اس لیے اسے منظور نہیں کیا جا سکتا۔ کچھ منظور نہیں ہوا۔</string>
     <string name="approval_check_again">دوبارہ جانچیں</string>
     <string name="approval_check_timed_out">فنگر پرنٹ کی جانچ کا وقت ختم ہو گیا۔ دوبارہ کوشش کریں۔</string>
     <string name="approval_continue_without">منظوریوں کے بغیر جاری رکھیں</string>

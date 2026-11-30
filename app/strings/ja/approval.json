@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "承認するには、このスマートフォンに指紋を登録する必要があります。",
   "approval.cant_approve.temporarily_unavailable": "指紋センサーは現在使用できません。少し待ってからもう一度お試しください。",
   "approval.cant_approve.unsupported": "このスマートフォンでは承認できません。対応している別のデバイスから承認してください。",
+  "approval.card_words_missing": "このCardに関するKIFFの説明がないため、承認できません。何も承認されていません。",
   "approval.check_again": "もう一度確認",
   "approval.check_timed_out": "指紋の確認がタイムアウトしました。もう一度お試しください。",
   "approval.continue_without": "承認なしで続ける",

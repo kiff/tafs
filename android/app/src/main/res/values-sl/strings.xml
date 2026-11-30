@@ -80,6 +80,7 @@
     <string name="approval_cant_approve_none_enrolled">Odobritev potrebuje prstni odtis v tem telefonu.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Bralnika prstnih odtisov trenutno ni mogoče uporabiti. Poskusite čez trenutek.</string>
     <string name="approval_cant_approve_unsupported">Ta telefon ne more odobravati. Odobrite z druge podprte naprave.</string>
+    <string name="approval_card_words_missing">Besede KIFF za to Card manjkajo, zato je ni mogoče odobriti. Nič ni bilo odobreno.</string>
     <string name="approval_check_again">Preveri znova</string>
     <string name="approval_check_timed_out">Čas za preverjanje prstnega odtisa je potekel. Poskusite znova.</string>
     <string name="approval_continue_without">Nadaljuj brez odobritev</string>

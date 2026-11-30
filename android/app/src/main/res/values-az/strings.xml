@@ -78,6 +78,7 @@
     <string name="approval_cant_approve_none_enrolled">Təsdiq üçün bu telefonda barmaq izi lazımdır.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Barmaq izi sensoru hazırda istifadə oluna bilmir. Bir azdan yenidən cəhd edin.</string>
     <string name="approval_cant_approve_unsupported">Bu telefon təsdiq edə bilmir. Başqa dəstəklənən cihazdan təsdiq edin.</string>
+    <string name="approval_card_words_missing">KIFF-in bu Card üçün sözləri yoxdur, ona görə də təsdiqlənə bilməz. Heç nə təsdiqlənmədi.</string>
     <string name="approval_check_again">Yenidən yoxlayın</string>
     <string name="approval_check_timed_out">Barmaq izi yoxlamasının vaxtı bitdi. Yenidən cəhd edin.</string>
     <string name="approval_continue_without">Təsdiqlər olmadan davam edin</string>

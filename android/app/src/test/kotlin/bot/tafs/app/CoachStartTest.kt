@@ -227,6 +227,52 @@ class CoachStartTest {
     assertEquals(1, transport.requestsTo("POST /v1/connections/batch").size)
   }
 
+  /**
+   * Coach's Cards are signed from tafs cloud's body as the preview draws them, never read back through KiffClient.draft. So a body
+   * Card that opens a category or is scoped needs KIFF's lines in the preview, and a Card the preview leaves out is never signed:
+   * nothing goes, the batch included, and no fingerprint is asked.
+   */
+  @Test fun coachsCardThatOpensOrIsScopedWithoutKiffsLinesOrLeftOutOfThePreviewIsNeverSigned() = runTest {
+    val opens = cardBody.replace("""[{"action":"version_install"}]""", """[{"action":"version_install","opens":[{"class":"irreversible"}]}]""")
+    val scoped = cardBody.replace("""[{"action":"version_install"}]""", """[{"action":"version_install","resources":{"parameter":"version","values":["3"]}}]""")
+    val two = cardBody.replace("""]}]}""", """]},{"id":"coach-other","subject":"setup-acme","domain":"gateway","on_exceed":"owner","grants":[{"action":"taf_results"}],"aggregates":[{"quantity":"count","limit":0,"window":"calendar_day"}]}]}""")
+    val cases = listOf(
+      "opens, a title alone" to """{"state":"to_give","card":{"body":$opens,"card_title":"Coach","cards":[{"title":"Install a version"}]}}""",
+      "scoped, empty lines" to """{"state":"to_give","card":{"body":$scoped,"card_title":"Coach","cards":[{"title":"Install a version","lines":[]}]}}""",
+      "two Cards, one drawn" to """{"state":"to_give","card":{"body":$two,"card_title":"Coach","cards":[{"title":"Install a version","lines":["Always asks you"]}]}}""",
+    )
+    for ((name, tools) in cases) {
+      transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$tools}""")
+      transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$tools}""")
+    }
+    reads()
+    val m = model()
+    for ((name, _) in cases) {
+      m.loadCoach()
+      assertFalse(name, m.giveCoachTools())
+      assertEquals(name, bot.tafs.app.model.Words.Approval.cardWordsMissing, m.state.value.coachToolsError)
+    }
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/connections/batch").isEmpty())
+    assertTrue(auth.asked.isEmpty())
+  }
+
+  @Test fun coachsCardThatOpensACategoryIsGivenWhenKiffsLinesWordIt() = runTest {
+    val opens = cardBody.replace("""[{"action":"version_install"}]""", """[{"action":"version_install","opens":[{"class":"irreversible"}]}]""")
+    val tools = """{"state":"to_give","card":{"body":$opens,"card_title":"Coach","cards":[{"title":"Install a version","lines":["Always asks you","May do what can't be undone"]}]}}"""
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$tools}""")
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":$tools}""")
+    transport.answer("GET /v1/setup", 200, """{"setup":$coach,"tools":{"state":"given"}}""")
+    transport.answer("POST /v1/me/agent-drafts", 200, """{"id":"dr_c","status":"confirmed"}""")
+    transport.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[]}""")
+    reads()
+    val m = model()
+    m.loadCoach()
+    assertTrue(m.giveCoachTools())
+    assertEquals(KiffClient.json.parseToJsonElement(opens), KiffClient.json.parseToJsonElement(String(transport.requestsTo("POST /v1/me/agent-drafts").single().body!!)))
+    assertEquals("Give Coach its Card", auth.asked.last())
+  }
+
   @Test fun aBatchThatChangedSinceTheStepWasShownSignsNothingAndDrawsTheStepAgain() = runTest {
     reads()
     val more = connectBody.replace("\"connections\":[", "\"connections\":[{\"name\":\"tafs_send\",\"url\":\"https://cloud.tafs.kiff.dev/v1/mcp\",\"tool\":\"tafs_send\"},")

@@ -20621,6 +20621,269 @@
         }
       }
     },
+    "approval.card_words_missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كلمات KIFF لهذه Card مفقودة، لذا لا يمكن الموافقة عليها. لم تتم الموافقة على شيء."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-in bu Card üçün sözləri yoxdur, ona görə də təsdiqlənə bilməz. Heç nə təsdiqlənmədi."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текстът на KIFF за тази Card липсва, затова тя не може да бъде одобрена. Нищо не беше одобрено."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই Card-এর জন্য KIFF-এর কথা নেই, তাই এটি অনুমোদন করা যাবে না। কিছু অনুমোদিত হয়নি।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falten les paraules de KIFF per a aquest Card, així que no es pot aprovar. No s'ha aprovat res."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slova KIFF k této Card chybí, takže ji nelze schválit. Nic se neschválilo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFFs Worte zu dieser Card fehlen, deshalb kann sie nicht genehmigt werden. Es wurde nichts genehmigt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF's words for this Card are missing, so it can't be approved. Nothing was approved."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faltan las palabras de KIFF para esta Card, así que no se puede aprobar. No se aprobó nada."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFFi sõnad selle Cardi kohta puuduvad, seega ei saa seda kinnitada. Midagi ei kinnitatud."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les textes de KIFF pour cette Card sont manquants, elle ne peut donc pas être approuvée. Rien n'a été approuvé."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המילים של KIFF ל-Card הזה חסרות, ולכן אי אפשר לאשר אותו. שום דבר לא אושר."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस Card के लिए KIFF के शब्द नहीं हैं, इसलिए इसे मंज़ूर नहीं किया जा सकता। कुछ मंज़ूर नहीं हुआ।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nedostaju KIFF-ove riječi za ovu Card, pa se ne može odobriti. Ništa nije odobreno."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiányzik a KIFF szövege ehhez a Cardhoz, ezért nem hagyható jóvá. Semmi sem lett jóváhagyva."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KIFF-ի բառերը այս Card-ի համար բացակայում են, ուստի այն չի կարող հաստատվել։ Ոչինչ չհաստատվեց։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kata-kata KIFF untuk Card ini tidak ada, jadi Card ini tidak dapat disetujui. Tidak ada yang disetujui."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mancano le parole di KIFF per questa Card, quindi non può essere approvata. Non è stato approvato nulla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このCardに関するKIFFの説明がないため、承認できません。何も承認されていません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამ Card-ისთვის KIFF-ის სიტყვები აკლია, ამიტომ მისი დამტკიცება შეუძლებელია. არაფერი დამტკიცებულა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មិនមានពាក្យរបស់ KIFF សម្រាប់ Card នេះទេ ដូច្នេះមិនអាចអនុម័តបានទេ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Card에 대한 KIFF의 설명이 없어 승인할 수 없습니다. 승인된 것은 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ບໍ່ມີຄຳເວົ້າຂອງ KIFF ສຳລັບ Card ນີ້ ຈຶ່ງອະນຸມັດບໍ່ໄດ້. ບໍ່ມີຫຍັງຖືກອະນຸມັດ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trūksta KIFF formuluotės šiai Card, todėl jos negalima patvirtinti. Niekas nepatvirtinta."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trūkst KIFF formulējuma šai Card, tāpēc to nevar apstiprināt. Nekas netika apstiprināts."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зборовите на KIFF за оваа Card недостасуваат, па не може да се одобри. Ништо не е одобрено."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ Card-д зориулсан KIFF-ийн үг алга тул зөвшөөрөх боломжгүй. Юу ч зөвшөөрөгдсөнгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो Card का लागि KIFF का शब्द छैनन्, त्यसैले यसलाई स्वीकृत गर्न सकिँदैन। केही स्वीकृत भएन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De woorden van KIFF voor deze Card ontbreken, dus hij kan niet worden goedgekeurd. Er is niets goedgekeurd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brakuje opisu KIFF dla tej Card, więc nie można jej zatwierdzić. Nic nie zostało zatwierdzone."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faltam as palavras do KIFF para este Card, por isso não pode ser aprovado. Nada foi aprovado."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As palavras do KIFF para este Card estão faltando, então ele não pode ser aprovado. Nada foi aprovado."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lipsește textul KIFF pentru acest Card, așa că nu poate fi aprobat. Nu s-a aprobat nimic."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slová KIFF k tejto Card chýbajú, takže ju nemožno schváliť. Nič sa neschválilo."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Besede KIFF za to Card manjkajo, zato je ni mogoče odobriti. Nič ni bilo odobreno."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mungojnë fjalët e KIFF për këtë Card, prandaj nuk mund të miratohet. Asgjë nuk u miratua."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nedostaju KIFF-ove reči za ovu Card, pa ne može da se odobri. Ništa nije odobreno."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่มีถ้อยคำของ KIFF สำหรับ Card นี้ จึงอนุมัติไม่ได้ ยังไม่ได้อนุมัติอะไร"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Card üçin KIFF-iň sözleri ýok, şonuň üçin ony tassyklap bolmaýar. Hiç zat tassyklanmady."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Card için KIFF'in sözleri eksik, bu yüzden onaylanamaz. Hiçbir şey onaylanmadı."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس Card کے لیے KIFF کے الفاظ موجود نہیں، اس لیے اسے منظور نہیں کیا جا سکتا۔ کچھ منظور نہیں ہوا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thiếu lời của KIFF cho Card này, nên không thể phê duyệt. Chưa phê duyệt gì."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缺少 KIFF 針對此 Card 的文字，因此無法核准。未核准任何項目。"
+          }
+        }
+      }
+    },
     "approval.check_again": {
       "extractionState": "manual",
       "localizations": {

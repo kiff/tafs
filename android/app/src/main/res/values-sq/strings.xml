@@ -78,6 +78,7 @@
     <string name="approval_cant_approve_none_enrolled">Miratimi kërkon një gjurmë gishti në këtë telefon.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Sensori i gjurmës së gishtit nuk mund të përdoret tani. Provoni sërish pas pak.</string>
     <string name="approval_cant_approve_unsupported">Ky telefon nuk mund të miratojë. Miratoni nga një pajisje tjetër e mbështetur.</string>
+    <string name="approval_card_words_missing">Mungojnë fjalët e KIFF për këtë Card, prandaj nuk mund të miratohet. Asgjë nuk u miratua.</string>
     <string name="approval_check_again">Kontrolloni sërish</string>
     <string name="approval_check_timed_out">Koha për kontrollin e gjurmës së gishtit mbaroi. Provoni sërish.</string>
     <string name="approval_continue_without">Vazhdoni pa miratime</string>
