@@ -2848,7 +2848,7 @@ test("a view act blocks the tab's sends, its site's worker's and new sockets whi
   assert.equal(out.page.in_address, false);
   const [added] = viewRules(c);
   const rules = added[1].addRules;
-  assert.deepEqual(rules.map((x) => x.condition.tabIds[0] === -1 ? "worker" : x.condition.resourceTypes ? "socket" : "tab"), ["tab", "worker", "socket"]);
+  assert.deepEqual(rules.map((x) => (x.condition.tabIds[0] === -1 ? "worker " : "tab ") + (x.condition.resourceTypes ? "socket" : "sends")), ["tab sends", "worker sends", "tab socket"]);
   assert.deepEqual(rules[0].condition.excludedRequestMethods, ["get", "head"]);
   assert.deepEqual(rules[0].condition.excludedResourceTypes, [], "every type, the page's own address too");
   assert.deepEqual(rules[1].condition.initiatorDomains, ["shop.example"]);
@@ -2931,4 +2931,32 @@ test("read_page takes from only with its print, and ref or from, never both", as
   assert.equal((await bad({ from: "e0.3", from_print: "XYZ" })).code, "bad_step", "not a print");
   assert.equal((await bad({ ref: "e0", from: "e0.3", from_print: "0123abcd" })).code, "bad_step", "both");
   assert.equal(await bad({ from: "e0.3", from_print: "0123abcd" }), undefined);
+});
+
+test("a WebSocket the fence stopped during a view act is a send, wherever it went (0.2.28)", async () => {
+  for (const [d, code] of [
+    [{ url: "wss://tracker.example/live", method: "GET", type: "websocket", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }, "sent_data"],
+    [{ url: "wss://shop.example/live", method: "GET", type: "websocket", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }, "sent_data"],
+    [{ url: "https://tracker.example/pixel.gif", method: "GET", type: "image", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100 }, undefined],
+  ]) {
+    const c = fakeChrome();
+    const { r, read } = await viewRun(c);
+    c.blocked = [d];
+    const out = await r.handle(view(read, { ref: "e0", kind: "select", choose: "Price" }));
+    assert.equal(out.error && out.error.code, code, d.url);
+  }
+});
+
+test("after an open or an act, a view act needs a structured read of the page first (0.2.28)", async () => {
+  for (const between of [{ op: "open", url: "https://shop.example/tv" }, { op: "act", read_id: "x", act: { kind: "click", ref: "c1" } }]) {
+    const c = fakeChrome();
+    const { r, read } = await viewRun(c);
+    await r.handle(step({ id: "b" + Math.random(), ...between }));
+    const out = await r.handle(view(read, { ref: "e1", kind: "link" }));
+    assert.equal(out.error.code, "page_changed", between.op);
+    assert.ok(!c.calls.some((x) => x[0] === "page" && x[1] === "viewAct"), "nothing reached the page");
+    const again = await r.handle(step({ id: "rp" + Math.random(), op: "read_page" }));
+    const ok = await r.handle(view(again.page, { ref: "e1", kind: "link" }));
+    assert.equal(ok.error, undefined, JSON.stringify(ok.error));
+  }
 });

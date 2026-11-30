@@ -16,7 +16,7 @@ it changes all three.
 
 | File | What it does |
 |---|---|
-| `chrome/manifest.json` | MV3. Permissions at install: `storage`, `alarms`, `scripting`, `sidePanel`, `tabs`, `tabGroups`, `webNavigation`, `declarativeNetRequest` (to fence a run's tabs; it widens no access), `webRequest` (0.2.27, observing only: it tells the extension that its own fence stopped a page's send during a view act, so the act answers `sent_data`; it blocks and changes nothing, reads no body or header, and Chrome shows no warning for it), `notifications` (Chrome asks it of an extension that receives Web Push; the extension shows none, see "Waking the extension"). **Every https site at install** (`host_permissions: ["https://*/*"]`): one Chrome prompt when the extension is installed, never one per site (the owner's choice, 23 Nov; `chrome/store/test_manifest.py` pins it). No `debugger`, `downloads`, `cookies`, `history`, `webRequestBlocking` or `nativeMessaging`. |
+| `chrome/manifest.json` | MV3. Permissions at install: `storage`, `alarms`, `scripting`, `sidePanel`, `tabs`, `tabGroups`, `webNavigation`, `declarativeNetRequest` (to fence a run's tabs; it widens no access), `webRequest` (0.2.28, the first store release with it; observing only: it tells the extension that its own fence stopped a page's send during a view act, so the act answers `sent_data`; it blocks and changes nothing, reads no body or header, and Chrome shows no warning for it), `notifications` (Chrome asks it of an extension that receives Web Push; the extension shows none, see "Waking the extension"). **Every https site at install** (`host_permissions: ["https://*/*", "wss://*/*"]`; `wss` is the same sites' socket scheme, from 0.2.28, so the view fence can see a socket it blocked): one Chrome prompt when the extension is installed, never one per site (the owner's choice, 23 Nov; `chrome/store/test_manifest.py` pins it). No `debugger`, `downloads`, `cookies`, `history`, `webRequestBlocking` or `nativeMessaging`. |
 | `chrome/src/sw.js` | The service worker: keeps the pairing, connects to planque when paired, runs what planque sends, answers the side panel. |
 | `chrome/src/relay.js` | The one connection to planque, always opened by the extension. Nothing connects in. |
 | `chrome/src/protocol.js` | Checks each step as planque's and signs each answer. |
@@ -882,7 +882,8 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
   (its own list item, tile or `article`), contains a refused word, in the page's language as well as English (the lists
   are in the vector: en, de, fr, es, ja); a consent banner's buttons (a person's choice, never a taf's); any target on a
   page that pays; anything off the grant's sites, the final address after redirects included; a target from any read but
-  the latest.
+  the latest. An open, an act or a hand-over forgets the latest structured read (0.2.28), since it can move or change the
+  page: a view act after one needs a new `read_page` first, and answers `page_changed` until then.
 - **Two guards, as for acts today.** planque never sees the page, so it checks the step against the latest read before
   it goes out: the ref is in that read, carries `act` of the step's kind, a link's `url` is on the grant's sites, and its
   name hits no refused word (planque runs the same lists). The reader's own check, on the page itself, is the second.
@@ -900,13 +901,18 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
     view act is refused before it runs (`browser_unavailable`); it never answers as if it had succeeded.
   - **What counts:** a blocked request with a body **to the grant's sites, or to a payment host** (the vector's
     `payment_hosts`) answers `sent_data`, and a page off the sites `off_site`, with nothing done on the shop. A tracker's
-    blocked beacon elsewhere is blocked all the same, and doesn't fail the act.
+    blocked beacon elsewhere is blocked all the same, and doesn't fail the act. **A new WebSocket is a send wherever it
+    goes** (0.2.28): what it would carry isn't seen, so it's blocked and the act answers `sent_data`, in both browsers.
   - **After a `select` or `page` act,** an address whose path holds a cart or checkout word (the vector's `cart_paths`)
     answers `refused_word`.
   - **What the fence can't stop**, so nothing relies on it: a `GET` with a side effect (a `GET` beacon; a link into a
     cart or checkout path is refused before it goes, `refused_word`), data on a WebSocket the page opened before the act,
-    and a send the page's handler schedules for later (a timer that posts after the act's read is taken and the fence
-    lifted). The word lists and the form's kind stay the guard
+    a send the page's handler schedules for later (a timer that posts after the act's read is taken and the fence
+    lifted), and **in the extension, data a worker the page started sends on its own socket (a shared worker's, which
+    Chrome doesn't tie to the tab)**, whether the page started it before the act or during it: Chrome doesn't show an
+    extension the sockets a shared worker opens, so neither its rules nor its listener reach them (its other requests
+    are blocked like the tab's, and answer `sent_data`) (measured on Chrome
+    150; the e2e holds the limit, so a Chrome that closes it shows up). The hosted browser has no such limit: it takes `SharedWorker` away before any page script runs. The word lists and the form's kind stay the guard
     there.
   - The fence is lifted when the act's read is taken. A plain `menuitem` counts
   only inside a sort or filter menu (the menu's or its button's name is a sort or filter word, in the page's language);
