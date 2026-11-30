@@ -41,6 +41,26 @@ describe("the two ways a taf browses", () => {
       ask: "Change Month end to use the cloud browser for books.example." });
     expect(browsingOf({ name: "Mail" }, [mail])).toBeUndefined();
   });
+
+  // A site that refused the hosted browser (a captcha, a bot check, an access-denied or empty page) stopped that route.
+  // Moving the taf to the owner's Chrome would get past the site's answer: there's no switch, and the page says the site
+  // refused, in the person's language, in the switch's place. One rule, in tafs cloud; the apps draw what comes.
+  it("offers no switch to the owner's Chrome on a route a site refused, and says so in its place", () => {
+    const two: GrantView = { ...cloud, request: { agent: "files", browser: { sites: ["supplier-portal.example", "rail.example"] } } };
+    const refusedOne = { ...two, browser_refused: [{ site: "Rail.example", at: "2026-11-30T14:00:00Z", why: "captcha" }, { site: "rail.example", why: "empty" }] };
+    const b = browsingOf({ name: "File invoices" }, [refusedOne])!;
+    expect(b.switch).toBeUndefined();
+    expect(b.refused).toEqual({ words: "This site refused automated browsing.", sites: ["rail.example"] });
+    expect(browsingOf({ name: "File invoices" }, [refusedOne], "fr")!.refused!.words).toBe("Ce site a refusé la navigation automatisée.");
+    // Nothing refused, a refusal of a site the route doesn't have, or an unreadable report: the switch as before.
+    for (const g of [two, { ...two, browser_refused: [{ site: "elsewhere.example" }] }, { ...two, browser_refused: [{ site: 7 }, null] as unknown as GrantView["browser_refused"] }]) {
+      const back = browsingOf({ name: "File invoices" }, [g])!;
+      expect(back.refused).toBeUndefined();
+      expect(back.switch!.words.button).toBe("Use your Chrome instead");
+    }
+    // A route already in the owner's Chrome keeps its way back to the cloud browser: the rule is about getting past a refusal.
+    expect(browsingOf({ name: "Month end" }, [{ ...chrome, browser_refused: [{ site: "books.example" }] }])!.switch!.words.button).toBe("Use the cloud browser instead");
+  });
 });
 
 // Coach's pick is a code from a closed list, worded by tafs cloud, never Coach's own sentence on an owner's row.

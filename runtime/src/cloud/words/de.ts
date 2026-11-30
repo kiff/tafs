@@ -186,6 +186,7 @@ export const de: Words = {
   browse_chrome_fact_blocked: "Banken und Passwortmanager bleiben gesperrt, außer dein Telefon erlaubt jede einzeln.",
   browse_chrome_paired: (name) => `Gekoppelt mit ${name}`,
   browse_switch_to_chrome: "Stattdessen dein Chrome nutzen",
+  browse_refused: "Diese Website hat automatisiertes Browsen abgelehnt.",
   browse_switch_to_cloud: "Stattdessen den Cloud-Browser nutzen",
   browse_switch_ask_chrome: (taf, site) => `Ich möchte, dass ${taf} für ${site} mein Chrome nutzt.`,
   browse_switch_ask_cloud: (taf, site) => `Ich möchte, dass ${taf} für ${site} den Cloud-Browser nutzt.`,

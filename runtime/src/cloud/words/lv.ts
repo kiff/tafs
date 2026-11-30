@@ -180,6 +180,7 @@ export const lv: Words = {
   browse_chrome_fact_blocked: "Bankas un paroļu pārvaldnieki paliek bloķēti, ja vien tavs tālrunis neatļauj katru atsevišķi.",
   browse_chrome_paired: (name) => `Savienots pārī ar ${name}`,
   browse_switch_to_chrome: "Izmantot savu Chrome",
+  browse_refused: "Šī vietne atteica automatizētu pārlūkošanu.",
   browse_switch_to_cloud: "Izmantot mākoņa pārlūku",
   browse_switch_ask_chrome: (taf, site) => `Mainīt ${taf}, lai vietnē ${site} tas izmantotu manu Chrome.`,
   browse_switch_ask_cloud: (taf, site) => `Mainīt ${taf}, lai vietnē ${site} tas izmantotu mākoņa pārlūku.`,

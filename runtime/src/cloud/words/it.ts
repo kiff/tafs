@@ -186,6 +186,7 @@ export const it: Words = {
   browse_chrome_fact_blocked: "Banche e gestori di password restano bloccati, a meno che il tuo telefono non li consenta uno per uno.",
   browse_chrome_paired: (name) => `Associata a ${name}`,
   browse_switch_to_chrome: "Usa invece il tuo Chrome",
+  browse_refused: "Questo sito ha rifiutato la navigazione automatizzata.",
   browse_switch_to_cloud: "Usa invece il browser cloud",
   browse_switch_ask_chrome: (taf, site) => `Vorrei che ${taf} usasse il mio Chrome per ${site}.`,
   browse_switch_ask_cloud: (taf, site) => `Vorrei che ${taf} usasse il browser cloud per ${site}.`,

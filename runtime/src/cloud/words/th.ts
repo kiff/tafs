@@ -180,6 +180,7 @@ export const th: Words = {
   browse_chrome_fact_blocked: "ธนาคารและตัวจัดการรหัสผ่านยังถูกบล็อก เว้นแต่โทรศัพท์ของคุณอนุญาตทีละรายการ",
   browse_chrome_paired: (name) => `จับคู่กับ ${name} แล้ว`,
   browse_switch_to_chrome: "ใช้ Chrome ของคุณแทน",
+  browse_refused: "เว็บไซต์นี้ปฏิเสธการท่องเว็บอัตโนมัติ",
   browse_switch_to_cloud: "ใช้เบราว์เซอร์บนคลาวด์แทน",
   browse_switch_ask_chrome: (taf, site) => `เปลี่ยน ${taf} ให้ใช้ Chrome ของฉันสำหรับ ${site}`,
   browse_switch_ask_cloud: (taf, site) => `เปลี่ยน ${taf} ให้ใช้เบราว์เซอร์บนคลาวด์สำหรับ ${site}`,

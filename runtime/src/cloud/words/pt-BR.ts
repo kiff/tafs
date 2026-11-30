@@ -455,4 +455,5 @@ export const ptBR: Words = {
   sheet_receipt: (vendor) => `${vendor} conectado · chave …{last4}`,
   sheet_done: (vendor, readOnly) => (readOnly ? `${vendor} está conectado (só leitura)` : `${vendor} está conectado`),
   watch_ask: { accepted: "Enviado · {name} já recebeu", working: "{name} está respondendo", done: "Concluído", no_taf: "Nenhum taf o aceitou", failed: "Não funcionou" },
+  browse_refused: "Este site recusou a navegação automatizada.",
 };

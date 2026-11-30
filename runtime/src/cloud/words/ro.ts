@@ -180,6 +180,7 @@ export const ro: Words = {
   browse_chrome_fact_blocked: "Băncile și managerii de parole rămân blocați, dacă telefonul dvs. nu permite fiecare în parte.",
   browse_chrome_paired: (name) => `Asociat cu ${name}`,
   browse_switch_to_chrome: "Folosiți Chrome-ul dvs. în schimb",
+  browse_refused: "Acest site a refuzat navigarea automatizată.",
   browse_switch_to_cloud: "Folosiți browserul în cloud în schimb",
   browse_switch_ask_chrome: (taf, site) => `Schimbă ${taf} să folosească Chrome-ul meu pentru ${site}.`,
   browse_switch_ask_cloud: (taf, site) => `Schimbă ${taf} să folosească browserul în cloud pentru ${site}.`,

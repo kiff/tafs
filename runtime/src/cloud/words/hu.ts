@@ -180,6 +180,7 @@ export const hu: Words = {
   browse_chrome_fact_blocked: "A bankok és jelszókezelők zárolva maradnak, hacsak a telefonod egyenként nem engedélyezi őket.",
   browse_chrome_paired: (name) => `Párosítva: ${name}`,
   browse_switch_to_chrome: "Használd inkább a Chrome-odat",
+  browse_refused: "Ez az oldal elutasította az automatizált böngészést.",
   browse_switch_to_cloud: "Használd inkább a felhőalapú böngészőt",
   browse_switch_ask_chrome: (taf, site) => `Állítsd át a(z) ${taf} tafot, hogy a(z) ${site} oldalon a Chrome-omat használja.`,
   browse_switch_ask_cloud: (taf, site) => `Állítsd át a(z) ${taf} tafot, hogy a(z) ${site} oldalon a felhőalapú böngészőt használja.`,

@@ -54,8 +54,9 @@ export function waysView(grants: ReadonlyArray<Pick<GrantView, "provider" | "req
  * for that way, and the other way's button, an `ask_coach` with tafs cloud's words for Coach. Undefined for a taf that
  * doesn't browse.
  */
-export function browsingOf(taf: { name: string; browse?: Browse }, grants: ReadonlyArray<Pick<GrantView, "provider" | "request" | "status">>, lang: Lang = "en"): {
-  sites: string[]; way: Way; way_words: { title: string; line: string }; reason?: Reason; why?: string; chosen_by?: "coach"; switch: { words: { button: string }; ask: string };
+export function browsingOf(taf: { name: string; browse?: Browse }, grants: ReadonlyArray<Pick<GrantView, "provider" | "request" | "status" | "browser_refused">>, lang: Lang = "en"): {
+  sites: string[]; way: Way; way_words: { title: string; line: string }; reason?: Reason; why?: string; chosen_by?: "coach";
+  switch?: { words: { button: string }; ask: string }; refused?: { words: string; sites: string[] };
 } | undefined {
   const g = grants.find((x) => wayOf(x) && x.status === "connected") ?? grants.find((x) => wayOf(x));
   if (!g) return undefined;
@@ -65,11 +66,22 @@ export function browsingOf(taf: { name: string; browse?: Browse }, grants: Reado
   const site = sites.join(", ");
   // Coach's reason, only when it's for the way the grant has: a pick the owner changed since says nothing.
   const pick = taf.browse && taf.browse.way === way ? taf.browse : undefined;
+  // A site that refused the hosted browser stopped that route: moving it to the owner's Chrome would get past the site's
+  // answer, so there's no switch, and the taf page says the site refused, in the switch's place. One rule, here.
+  const refused = way === "cloud" ? refusedSites(g, sites) : [];
   return { sites, way, way_words: wayWords(way, lang),
     ...(pick ? { reason: pick.reason, why: reasonWords(pick, taf.name, lang), chosen_by: "coach" as const } : {}),
-    switch: way === "cloud"
-      ? { words: { button: w.browse_switch_to_chrome }, ask: w.browse_switch_ask_chrome(taf.name, site) }
-      : { words: { button: w.browse_switch_to_cloud }, ask: w.browse_switch_ask_cloud(taf.name, site) } };
+    ...(refused.length ? { refused: { words: w.browse_refused, sites: refused } }
+      : { switch: way === "cloud"
+        ? { words: { button: w.browse_switch_to_chrome }, ask: w.browse_switch_ask_chrome(taf.name, site) }
+        : { words: { button: w.browse_switch_to_cloud }, ask: w.browse_switch_ask_cloud(taf.name, site) } }) };
+}
+
+/** The grant's sites planque reports refused its hosted browser (GrantView.browser_refused), each once, in the grant's order. */
+function refusedSites(g: Pick<GrantView, "browser_refused">, sites: readonly string[]): string[] {
+  const said = new Set((Array.isArray(g.browser_refused) ? g.browser_refused : [])
+    .flatMap((r) => (r && typeof r.site === "string" ? [r.site.trim().toLowerCase()] : [])));
+  return sites.filter((s) => said.has(s.toLowerCase()));
 }
 
 /**

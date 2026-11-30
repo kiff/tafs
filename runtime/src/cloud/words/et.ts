@@ -180,6 +180,7 @@ export const et: Words = {
   browse_chrome_fact_blocked: "Pangad ja paroolihaldurid jäävad blokeerituks, kui su telefon igaühte eraldi ei luba.",
   browse_chrome_paired: (name) => `Seotud: ${name}`,
   browse_switch_to_chrome: "Kasuta hoopis oma Chrome'i",
+  browse_refused: "See sait keeldus automaatsest sirvimisest.",
   browse_switch_to_cloud: "Kasuta hoopis pilvebrauserit",
   browse_switch_ask_chrome: (taf, site) => `Muuda ${taf} nii, et see kasutaks saidi ${site} jaoks minu Chrome'i.`,
   browse_switch_ask_cloud: (taf, site) => `Muuda ${taf} nii, et see kasutaks saidi ${site} jaoks pilvebrauserit.`,

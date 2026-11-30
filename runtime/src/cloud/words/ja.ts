@@ -187,6 +187,7 @@ export const ja: Words = {
   browse_chrome_fact_blocked: "銀行とパスワード管理サービスは、スマートフォンで個別に許可しない限りブロックされたままです。",
   browse_chrome_paired: (name) => `${name} とペアリング済み`,
   browse_switch_to_chrome: "代わりに Chrome を使う",
+  browse_refused: "このサイトは自動ブラウジングを拒否しました。",
   browse_switch_to_cloud: "代わりにクラウドブラウザを使う",
   browse_switch_ask_chrome: (taf, site) => `${taf} が ${site} で私の Chrome を使うように変更して。`,
   browse_switch_ask_cloud: (taf, site) => `${taf} が ${site} でクラウドブラウザを使うように変更して。`,

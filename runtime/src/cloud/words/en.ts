@@ -197,6 +197,8 @@ export const en = {
   browse_chrome_fact_blocked: "Banks and password managers stay blocked unless your phone allows each one.",
   browse_chrome_paired: (name: string) => `Paired with ${name}`,
   browse_switch_to_chrome: "Use your Chrome instead",
+  // A cloud route a site refused (captcha, bot check, denied, empty page): said in the switch's place (browse.ts).
+  browse_refused: "This site refused automated browsing.",
   browse_switch_to_cloud: "Use the cloud browser instead",
   browse_switch_ask_chrome: (taf: string, site: string) => `Change ${taf} to use my Chrome for ${site}.`,
   browse_switch_ask_cloud: (taf: string, site: string) => `Change ${taf} to use the cloud browser for ${site}.`,

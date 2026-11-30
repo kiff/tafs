@@ -180,6 +180,7 @@ export const zhHant: Words = {
   browse_chrome_fact_blocked: "除非您的手機逐一允許，否則銀行和密碼管理工具仍會被封鎖。",
   browse_chrome_paired: (name) => `已與 ${name} 配對`,
   browse_switch_to_chrome: "改用您的 Chrome",
+  browse_refused: "此網站拒絕了自動瀏覽。",
   browse_switch_to_cloud: "改用雲端瀏覽器",
   browse_switch_ask_chrome: (taf, site) => `把 ${taf} 改成在 ${site} 使用我的 Chrome。`,
   browse_switch_ask_cloud: (taf, site) => `把 ${taf} 改成在 ${site} 使用雲端瀏覽器。`,
