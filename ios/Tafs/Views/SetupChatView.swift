@@ -1490,8 +1490,10 @@ struct SetupComponentView: View {
                 OutcomeLine(text: (c.text ?? Words.Coach.Questions.theQuestion) + " · " + chosen, tone: Theme.ok)
             } else {
                 Text(c.text ?? "").scaledFont(15).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                // An Agree only under its confirm's rules notice, drawn with its words (`SetupThread.mayOffer`): nothing is
+                // agreed blind. Its other options ("Change something") always stay, so the owner can get out of the card.
                 WrapRow(spacing: 8) {
-                    ForEach(c.options ?? [], id: \.self) { option in
+                    ForEach((c.options ?? []).filter { model.setupThread.mayOffer($0.value, on: shown) }, id: \.self) { option in
                         Button(option.label) {
                             Haptics.tap()
                             Task { await model.answer(c, option.value) }

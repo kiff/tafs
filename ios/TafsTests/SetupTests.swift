@@ -2860,6 +2860,155 @@ final class SetupTests: XCTestCase {
         XCTAssertTrue(OutcomeLine(text: "Declined").detail.isEmpty, "the line alone, as before")
     }
 
+    /// A confirm that agrees to rules (`agrees`) offers its options only under that rules notice, drawn above it in the
+    /// same conversation with words: never with no notice, an empty one, another conversation's, one shown after it, or a
+    /// card of another kind under that id. A confirm that agrees to nothing is drawn as before.
+    func testAConfirmThatAgreesToRulesNeedsItsNoticeDrawnAbove() throws {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        func shown(_ json: String, _ at: TimeInterval, session: String = "s1") throws -> ShownComponent {
+            ShownComponent(firstAt: t0.addingTimeInterval(at), session: session, run: "r1", component: try SetupTests.component(json))
+        }
+        let options = #""options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]"#
+        let confirm = try shown(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","text":"Do you agree to these rules?","# + options + "}", 10)
+        XCTAssertEqual(confirm.component.agrees, "rules-1")
+        let words = #""text":"At most 3 purchases a day (in its instructions)""#
+        var thread = SetupThread()
+        let cases: [(String, [ShownComponent])] = [
+            ("no notice", [confirm]),
+            ("a notice with no words", [try shown(#"{"type":"notice","id":"rules-1","title":"Its rules","text":"  "}"#, 5), confirm]),
+            ("another conversation's notice", [try shown(#"{"type":"notice","id":"rules-1","# + words + "}", 5, session: "s2"), confirm]),
+            ("a notice shown after it", [try shown(#"{"type":"notice","id":"rules-1","# + words + "}", 20), confirm]),
+            ("another kind of card under that id", [try shown(#"{"type":"confirm","id":"rules-1","# + words + "}", 5), confirm]),
+        ]
+        for (why, components) in cases {
+            thread.components = components
+            XCTAssertFalse(thread.mayAgree(confirm), why)
+        }
+        thread.components = [try shown(#"{"type":"notice","id":"rules-1","title":"Its rules","# + words + "}", 5), confirm]
+        XCTAssertTrue(thread.mayAgree(confirm), "under its notice, with words")
+        // Coach shows the id again with no words: the newest notice is judged, as tafs cloud judges it, never an older one.
+        let emptyAgain = try shown(#"{"type":"notice","id":"rules-1","title":"Its rules","text":""}"#, 8)
+        thread.components = [try shown(#"{"type":"notice","id":"rules-1","# + words + "}", 5), emptyAgain, confirm]
+        XCTAssertFalse(thread.mayAgree(confirm), "an older notice with words never stands in for a newer one without")
+        thread.components = [try shown(#"{"type":"notice","id":"rules-1","text":""}"#, 5), try shown(#"{"type":"notice","id":"rules-1","# + words + "}", 8), confirm]
+        XCTAssertTrue(thread.mayAgree(confirm), "the newest notice, with words")
+        let sameTime = try shown(#"{"type":"notice","id":"rules-1","text":" "}"#, 5)
+        thread.components = [try shown(#"{"type":"notice","id":"rules-1","# + words + "}", 5), sameTime, confirm]
+        XCTAssertFalse(thread.mayAgree(confirm), "at the same time, the later card in the thread is the newer")
+        thread.components = [try shown(#"{"type":"notice","id":"rules-1","title":"Its rules","# + words + "}", 5), confirm]
+        XCTAssertTrue(thread.mayOffer("agree", on: confirm), "under its notice, with words")
+        XCTAssertTrue(thread.mayOffer("change", on: confirm))
+        // An `agree` is never offered without its notice, even on a confirm that names none: the other options are.
+        let plain = try shown(#"{"type":"confirm","id":"c2","text":"Go on?","# + options + "}", 30)
+        XCTAssertNil(plain.component.agrees)
+        XCTAssertTrue(thread.mayAgree(plain), "a confirm that agrees to nothing is drawn as before")
+        XCTAssertFalse(thread.mayOffer("agree", on: plain), "no Agree on a confirm that names no rules notice")
+        XCTAssertTrue(thread.mayOffer("change", on: plain))
+        thread.components = [confirm]
+        XCTAssertFalse(thread.mayOffer("agree", on: confirm), "no Agree when its notice is missing")
+        XCTAssertTrue(thread.mayOffer("change", on: confirm), "its other options stay, so the owner can get out of the card")
+    }
+
+    /// Coach shows the rules again under the same id once they change, then the confirm that agrees to them: the notice
+    /// moves to its new time, so it's drawn right above that confirm and its Agree, never far up the thread. A notice shown
+    /// again with the same words, or any other card shown again, stays where it first appeared.
+    func testARulesNoticeShownAgainWithOtherWordsMovesToItsNewTime() throws {
+        func at(_ s: Int) -> Date { Date(timeIntervalSince1970: 1_800_000_000 + Double(s)) }
+        let first = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €50 a purchase"}"#)
+        let again = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase"}"#)
+        let plan = try SetupTests.component(#"{"type":"steps","id":"plan","steps":[{"label":"Read","status":"done"}]}"#)
+        let confirm = try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","text":"Do you agree to these rules?","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#)
+        let folded = SetupThread.fold([
+            TafsCloud.Shown(at: at(1), session: "s1", run: "r1", component: first),
+            TafsCloud.Shown(at: at(2), session: "s1", run: "r1", component: plan),
+            TafsCloud.Shown(at: at(3), session: "s1", run: "r1", component: first),
+            TafsCloud.Shown(at: at(4), session: "s1", run: "r1", component: plan),
+            TafsCloud.Shown(at: at(9), session: "s1", run: "r2", component: again),
+            TafsCloud.Shown(at: at(10), session: "s1", run: "r2", component: confirm),
+        ])
+        let notice = try XCTUnwrap(folded.first { $0.ref == "s1#rules-1" })
+        XCTAssertEqual(notice.firstAt, at(9), "other words: drawn at the new time")
+        XCTAssertEqual(notice.component.text, "At most €5 a purchase")
+        XCTAssertEqual(folded.first { $0.ref == "s1#plan" }?.firstAt, at(2), "any other card shown again stays where it was")
+        XCTAssertEqual(SetupThread.fold([
+            TafsCloud.Shown(at: at(1), session: "s1", run: "r1", component: first),
+            TafsCloud.Shown(at: at(3), session: "s1", run: "r1", component: first),
+        ]).first?.firstAt, at(1), "the same words: it stays")
+        var thread = SetupThread()
+        thread.components = folded
+        let shown = try XCTUnwrap(folded.first { $0.ref == "s1#agree-1" })
+        XCTAssertTrue(thread.mayOffer("agree", on: shown), "its notice is the newest, right above it, with words")
+        let items = thread.items.compactMap { item -> String? in if case .component(let c) = item { return c.ref }; return nil }
+        XCTAssertEqual(Array(items.suffix(2)), ["s1#rules-1", "s1#agree-1"], "the rules are drawn right above the confirm")
+    }
+
+    /// Coach redrafts the rules before the owner answered and shows its confirm again, unanswered: the same key, so the
+    /// same card, but it moves to its new time, under the rules shown again, and offers Agree there.
+    func testARulesConfirmShownAgainUnansweredMovesUnderTheRulesShownAgain() throws {
+        func at(_ s: Int) -> Date { Date(timeIntervalSince1970: 1_800_000_000 + Double(s)) }
+        let first = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase, 3 a day"}"#)
+        let again = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase and €15 a day"}"#)
+        let confirm = try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","waits":"owner","text":"Do you agree to these rules?","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#)
+        for keyed in [true, false] {
+            let folded = SetupThread.fold([
+                TafsCloud.Shown(at: at(1), session: "s1", run: "r1", component: first, key: keyed ? "s1#rules-1" : nil),
+                TafsCloud.Shown(at: at(2), session: "s1", run: "r1", component: confirm, key: keyed ? "s1#agree-1" : nil),
+                TafsCloud.Shown(at: at(9), session: "s1", run: "r2", component: again, key: keyed ? "s1#rules-1" : nil),
+                TafsCloud.Shown(at: at(10), session: "s1", run: "r2", component: confirm, key: keyed ? "s1#agree-1" : nil),
+            ])
+            XCTAssertEqual(folded.count, 2)
+            let shown = try XCTUnwrap(folded.first { $0.component.id == "agree-1" })
+            XCTAssertEqual(shown.firstAt, at(10), "the confirm moved to its new time")
+            var thread = SetupThread()
+            thread.components = folded
+            XCTAssertTrue(thread.mayOffer("agree", on: shown), "under the rules shown again, with words")
+        }
+    }
+
+    /// Run 1's retry, with tafs cloud's keys (`threadItems`: a card shown again after its earlier showing was answered is a
+    /// new card, `<session>#<id>#1`): the old confirm answered "Change something", the rules shown again with other words,
+    /// then the same confirm again. The new confirm waits at its own time, under the moved notice, with no answer of the
+    /// old one's, and offers Agree; the old one keeps its answer.
+    func testTheRetrysConfirmIsANewCardUnderTheRulesShownAgain() throws {
+        func at(_ s: Int) -> Date { Date(timeIntervalSince1970: 1_800_000_000 + Double(s)) }
+        let first = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase, 3 a day"}"#)
+        let again = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase and €15 a day"}"#)
+        let confirm = try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","waits":"owner","text":"Do you agree to these rules?","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#)
+        let changed = TafsCloud.CardAnswer(words: "Change something")
+        let folded = SetupThread.fold([
+            TafsCloud.Shown(at: at(1), session: "s1", run: "r1", component: first, key: "s1#rules-1"),
+            TafsCloud.Shown(at: at(2), session: "s1", run: "r1", component: confirm, answer: changed, key: "s1#agree-1"),
+            TafsCloud.Shown(at: at(9), session: "s1", run: "r2", component: again, key: "s1#rules-1"),
+            TafsCloud.Shown(at: at(10), session: "s1", run: "r2", component: confirm, key: "s1#agree-1#1"),
+        ])
+        XCTAssertEqual(folded.map(\.ref), ["s1#rules-1", "s1#agree-1", "s1#agree-1#1"])
+        let old = try XCTUnwrap(folded.first { $0.ref == "s1#agree-1" })
+        let new = try XCTUnwrap(folded.first { $0.ref == "s1#agree-1#1" })
+        XCTAssertNotNil(old.answer, "the old confirm keeps its answer")
+        XCTAssertNil(new.answer, "the new one waits")
+        XCTAssertEqual(new.firstAt, at(10))
+        XCTAssertEqual(folded.first?.firstAt, at(9), "the rules moved to their new time")
+        var thread = SetupThread()
+        thread.components = folded
+        XCTAssertTrue(thread.mayOffer("agree", on: new), "the newest notice, right above it, with words")
+        XCTAssertFalse(thread.mayOffer("agree", on: old), "the old confirm is above the rules it would agree to")
+    }
+
+    /// A rules notice as tafs cloud returns it, with `rules` entries carrying fields the app doesn't know (`title`,
+    /// `currency`, `limits`), `lines` and `lang`, reads whole: the app never draws `rules` or `lines`, so nothing in them can
+    /// keep the notice's `text` off the screen. Its confirm's `agrees` reads too.
+    func testARulesNoticeReadsWholeWhateverItsRulesCarry() throws {
+        let notice = try SetupTests.component(#"""
+        {"type":"notice","id":"rules-1","tone":"info","title":"Its rules","text":"At most €5 a purchase (KIFF adds it)\nAt most 3 purchases a day (in its instructions)",
+         "rules":[{"tool":"browse_pay","over":"ask","title":"Pay a checkout","currency":"EUR","limits":[{"quantity":"amount","window":"call","limit":500,"over":"ask"}]}],
+         "lines":[{"text":"At most €5 a purchase","kept":"kiff","tools":["browse_pay"],"what":"per_purchase"}],"lang":"en","waits":"none","future_field":{"a":1}}
+        """#)
+        XCTAssertEqual(notice.type, .notice)
+        XCTAssertEqual(notice.text, "At most €5 a purchase (KIFF adds it)\nAt most 3 purchases a day (in its instructions)")
+        let confirm = try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","waits":"owner","text":"Do you agree to these rules?","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#)
+        XCTAssertEqual(confirm.agrees, "rules-1")
+    }
+
     static func component(_ json: String) throws -> SetupComponent {
         try JSONDecoder().decode(SetupComponent.self, from: Data(json.utf8))
     }
