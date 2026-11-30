@@ -37,6 +37,19 @@ export function signedWebhook(opts: {
   });
 }
 
+/**
+ * Why signedWebhook refuses a call, for the log: `unsigned` (no id, timestamp or signature), `stale` (the timestamp isn't
+ * a number within the tolerance), or `mismatch` (signed, but not with this secret: another sender, or an old secret);
+ * undefined when it holds. Never the secret, the signature or the body.
+ */
+export function webhookRefusal(opts: Parameters<typeof signedWebhook>[0]): "unsigned" | "stale" | "mismatch" | undefined {
+  if (signedWebhook(opts)) return undefined;
+  if (!opts.id || !opts.timestamp || !opts.signature) return "unsigned";
+  const ts = Number(opts.timestamp);
+  if (!Number.isInteger(ts) || Math.abs(opts.now.getTime() / 1000 - ts) > TOLERANCE_SECONDS) return "stale";
+  return "mismatch";
+}
+
 /** WhatsApp's: "sha256=<hex>" of the raw body, with the app's secret. */
 export function whatsappSigned(appSecret: string, header: string, body: string): boolean {
   if (!appSecret || !header.startsWith("sha256=")) return false;

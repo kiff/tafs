@@ -2854,6 +2854,35 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(off.s.checks).toEqual([]);
   });
 
+  // 30 Nov, a test purchase: the owner agreed "each purchase asks me first, at most €5 a purchase, €15 a day, 3 purchases a
+  // day" for a browser taf's checkout pay. The approval decision holds the drafted purchase rule to exactly those figures
+  // (payRulesOff): a pay is out of every older money check, so this is the one check between an agreed €5 and a wider one
+  // KIFF would accept.
+  it("a checkout pay's Card is signed only with the purchase rule the owner agreed", async () => {
+    const payTools = [{ tool: "browse_checkout", name: "browse_checkout_k3", title: "Read a checkout" },
+      { tool: "browse_pay", name: "browse_pay_k3", title: "Pay a checkout" }];
+    const payRules = [{ tool: "browse_checkout", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] },
+      { tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }, { quantity: "count", window: "calendar_day", limit: 3 }] }];
+    const text = "Reads up to 20 checkouts a day. Each purchase asks you first: at most €5 a purchase, €15 a day in total, and 3 purchases a day.";
+    const agreed = { mode: "ask_each_time", currency: "EUR", per_purchase: 500, per_day: 1500, purchases_per_day: 3, categories: ["stationery_stores_office_and_school_supply_stores"] };
+    const draft = (purchase: Record<string, unknown>) => [
+      { id: "c1", subject: "refunds-x", domain: "gateway", on_exceed: "owner", grants: [{ action: "browse_checkout_k3" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 20 }] },
+      { id: "c2", subject: "refunds-x", domain: "gateway", on_exceed: "owner", grants: [{ action: "browse_pay_k3", opens: [{ class: "money" }], purchase }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }];
+    const exact = await setUp("owner", payTools);
+    exact.s.drafts.drf_1!.cards = draft(agreed);
+    exact.rules("rules-1", payRules, true, text);
+    expect(await exact.tap()).toMatchObject({ outcome: "sign" });
+    for (const wider of [{ ...agreed, per_purchase: 50000 }, { ...agreed, per_day: undefined }]) {
+      const off = await setUp("owner", payTools);
+      off.s.drafts.drf_1!.cards = draft(wider);
+      off.rules("rules-1", payRules, true, text);
+      const r = await off.tap();
+      expect(r).toMatchObject({ outcome: "answered" });
+      expect(String(r.answer)).toContain(`failed: "Pay a checkout" pays a checkout, so its limits are its grant's purchase rule, exactly as the owner agreed them: {"mode":"ask_each_time","per_purchase":500,"per_day":1500,"purchases_per_day":3}`);
+      expect(off.s.checks).toEqual([]);
+    }
+  });
+
   // Eval 45028072347: the e2e confirms drafts through the check route, which read no conversation, so a draft the phone's
   // read refuses for its rules (a confirm skipped, a notice with no figures) was signed, and the grader failed the run.
   // The e2e runs Coach's conversation itself, so it shows the route its events, read by the chat read's own rule.
