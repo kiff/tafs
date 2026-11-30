@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "Phê duyệt cần có vân tay trên điện thoại này.",
   "approval.cant_approve.temporarily_unavailable": "Hiện không dùng được cảm biến vân tay. Hãy thử lại sau giây lát.",
   "approval.cant_approve.unsupported": "Điện thoại này không thể phê duyệt. Hãy phê duyệt từ một thiết bị được hỗ trợ khác.",
+  "approval.card_words_missing": "Thiếu lời của KIFF cho Card này, nên không thể phê duyệt. Chưa phê duyệt gì.",
   "approval.check_again": "Kiểm tra lại",
   "approval.check_timed_out": "Việc kiểm tra vân tay đã hết thời gian. Hãy thử lại.",
   "approval.continue_without": "Tiếp tục không cần phê duyệt",

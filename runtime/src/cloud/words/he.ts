@@ -96,6 +96,8 @@ export const he: Partial<Words> = {
   approval_reason_card: (taf) => `מתן ה-Card ל-${taf}`,
   approval_reason_connect_unnamed: (vendor) => `חיבור ${vendor}`,
   approval_reason_card_unnamed: "מתן ה-Card ל-taf",
+  approval_reason_no_app: (taf: string) => `הגדרת ${taf} לעבודה מהדלת שלו בלבד, בלי אפליקציה ובלי Card`,
+  approval_reason_no_app_unnamed: "הגדרת ה-taf לעבודה מהדלת שלו בלבד, בלי אפליקציה ובלי Card",
   work_needs_you_count: (n, form) => (form === "one" ? "בקשה אחת ממתינה לך" : `${n} בקשות ממתינות לך`),
   home_finish_setup: "סיום ההגדרה",
   home_discard: "ביטול",

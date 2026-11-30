@@ -286,6 +286,9 @@ export const en = {
   approval_reason_card: (taf: string) => `Give ${taf} its Card`,
   approval_reason_connect_unnamed: (vendor: string) => `Connect ${vendor}`,
   approval_reason_card_unnamed: "Give the taf its Card",
+  // A taf with no app (a door-only taf): its agent, with no Card, confirmed as it is (approval.ts decideNoApp).
+  approval_reason_no_app: (taf: string) => `Set up ${taf} to work only from its door, with no app or Card`,
+  approval_reason_no_app_unnamed: "Set up the taf to work only from its door, with no app or Card",
   work_waiting_answer: "Waiting for an answer",
   work_waiting_event: (event: string) => `Waiting for the app's ${event} event`,
   work_done_at: (t: When) => `Done at ${bare(t)}`,
@@ -981,6 +984,12 @@ export const en = {
   cts_up_to_asks: (n: string) => `Up to ${n} a day; after that, each one waits for you.`,
   cts_up_to_shared: (n: string, other: string) => `Up to ${n} a day, counted with “${other}”.`,
   cts_always_asks: "Each one waits for your approval.",
+  // A taf's door tools to connect (doors/send.ts, send_connect): the step's title, intro and a line per tool.
+  ds_title: (taf: string) => `Let ${taf} write from its email door`,
+  ds_intro: (taf: string) => `${taf} reads what its door receives. To write back, it needs two tools, each under a Card you approve next.`,
+  ds_door_answer: "Answer: sends one of the fixed answers you approved, by its name, only to addresses its Card lists.",
+  ds_door_send: "Send: sends a message it wrote, only once you approve that message.",
+  ds_other: "A message to any other address waits for you.",
   // The guidance before Coach's first approval (its Cards): what it allows, what still waits, what the approval signs, how to stop.
   // The tools and limits under it come from the Cards themselves (coachToolsStep). The app picks the button by its biometric:
   // an approval is never signed with the screen lock or a passcode, so there is no passcode button. A computer approves with a

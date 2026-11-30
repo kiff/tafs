@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "Approuver nécessite une empreinte sur ce téléphone.",
   "approval.cant_approve.temporarily_unavailable": "Le capteur d'empreintes ne peut pas être utilisé pour le moment. Réessayez dans un instant.",
   "approval.cant_approve.unsupported": "Ce téléphone ne peut pas approuver. Approuvez depuis un autre appareil compatible.",
+  "approval.card_words_missing": "Les textes de KIFF pour cette Card sont manquants, elle ne peut donc pas être approuvée. Rien n'a été approuvé.",
   "approval.check_again": "Vérifier à nouveau",
   "approval.check_timed_out": "La vérification de l'empreinte a expiré. Réessayez.",
   "approval.continue_without": "Continuer sans approbations",

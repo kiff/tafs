@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "Zum Genehmigen braucht dieses Telefon einen Fingerabdruck.",
   "approval.cant_approve.temporarily_unavailable": "Der Fingerabdrucksensor kann gerade nicht verwendet werden. Versuch es gleich noch einmal.",
   "approval.cant_approve.unsupported": "Dieses Telefon kann nicht genehmigen. Genehmige auf einem anderen unterstützten Gerät.",
+  "approval.card_words_missing": "KIFFs Worte zu dieser Card fehlen, deshalb kann sie nicht genehmigt werden. Es wurde nichts genehmigt.",
   "approval.check_again": "Erneut prüfen",
   "approval.check_timed_out": "Zeitüberschreitung bei der Fingerabdruckprüfung. Versuch es erneut.",
   "approval.continue_without": "Ohne Genehmigungen fortfahren",

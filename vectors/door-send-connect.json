@@ -1,0 +1,435 @@
+{
+ "about": "A taf's door tools and their Cards, as the doors read offers them (docs/doors.md, \"Connecting them\"): before a phone signs `send_connect.connect.body` or submits `send_connect.card.body`, it checks the shape, so it never signs a door tool or Card looser than the step's words say. `base` is the app's own configured tafs cloud address, never one read from the body. A connection: only `door_answer_<taf>` or `door_send_<taf>` (the taf's id without `taf-`, lowercase, letters and digits, at most 40), at `<base>/v1/doors/mcp` for both `url` and `audience`, `mode` verify, `idempotency_argument` op, `resource_argument` to, and no other key. A Card: one grant, on one of those two actions, opening `irreversible` only; `on_exceed` owner; one aggregate, a `count` a `calendar_day`. door_answer's grant has `resources` on `to` whose values are exactly the door's paired addresses (lowercase, any order, 1 to 100 of them), and any limit; door_send's has no `resources` and a limit of 0. A Card carries only id, subject, domain, on_exceed, hold_expiry, grants and aggregates; a grant only action, opens and resources. At most one Card per tool. Each case sets JSON pointers (RFC 6901) on `connect` or `card`, then says whether the phone may sign it. A value set to null removes that key.",
+ "base": "https://cloud.tafs.example",
+ "taf": {
+  "id": "taf-de5c0000000000000000",
+  "name": "Permission desk",
+  "kiff_agent": "desk-ab12"
+ },
+ "paired": [
+  "ops@vendor.example",
+  "legal@vendor.example"
+ ],
+ "connect": {
+  "connections": [
+   {
+    "name": "door_answer_de5c0000000000000000",
+    "url": "https://cloud.tafs.example/v1/doors/mcp",
+    "tool": "door_answer",
+    "mode": "verify",
+    "audience": "https://cloud.tafs.example/v1/doors/mcp",
+    "idempotency_argument": "op",
+    "resource_argument": "to"
+   },
+   {
+    "name": "door_send_de5c0000000000000000",
+    "url": "https://cloud.tafs.example/v1/doors/mcp",
+    "tool": "door_send",
+    "mode": "verify",
+    "audience": "https://cloud.tafs.example/v1/doors/mcp",
+    "idempotency_argument": "op",
+    "resource_argument": "to"
+   }
+  ]
+ },
+ "card": {
+  "agent_id": "desk-ab12",
+  "label": "Permission desk",
+  "cards": [
+   {
+    "id": "door-answer-de5c0000000000000000",
+    "subject": "desk-ab12",
+    "domain": "gateway",
+    "on_exceed": "owner",
+    "hold_expiry": "10m",
+    "grants": [
+     {
+      "action": "door_answer_de5c0000000000000000",
+      "opens": [
+       {
+        "class": "irreversible"
+       }
+      ],
+      "resources": {
+       "parameter": "to",
+       "values": [
+        "ops@vendor.example",
+        "legal@vendor.example"
+       ]
+      }
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 10,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   {
+    "id": "door-send-de5c0000000000000000",
+    "subject": "desk-ab12",
+    "domain": "gateway",
+    "on_exceed": "owner",
+    "hold_expiry": "10m",
+    "grants": [
+     {
+      "action": "door_send_de5c0000000000000000",
+      "opens": [
+       {
+        "class": "irreversible"
+       }
+      ]
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 0,
+      "window": "calendar_day"
+     }
+    ]
+   }
+  ]
+ },
+ "cases": [
+  {
+   "name": "connect as offered",
+   "on": "connect",
+   "set": {},
+   "ok": true
+  },
+  {
+   "name": "connect, door_send alone",
+   "on": "connect",
+   "set": {
+    "/connections/0": null
+   },
+   "ok": true
+  },
+  {
+   "name": "connect at another host",
+   "on": "connect",
+   "set": {
+    "/connections/0/url": "https://elsewhere.example/v1/doors/mcp",
+    "/connections/0/audience": "https://elsewhere.example/v1/doors/mcp"
+   },
+   "ok": false
+  },
+  {
+   "name": "connect, audience not the url",
+   "on": "connect",
+   "set": {
+    "/connections/1/audience": "https://elsewhere.example/v1/doors/mcp"
+   },
+   "ok": false
+  },
+  {
+   "name": "connect at another path of the base",
+   "on": "connect",
+   "set": {
+    "/connections/1/url": "https://cloud.tafs.example/v1/mcp",
+    "/connections/1/audience": "https://cloud.tafs.example/v1/mcp"
+   },
+   "ok": false
+  },
+  {
+   "name": "connect, control mode",
+   "on": "connect",
+   "set": {
+    "/connections/0/mode": "control"
+   },
+   "ok": false
+  },
+  {
+   "name": "connect, no resource argument",
+   "on": "connect",
+   "set": {
+    "/connections/0/resource_argument": null
+   },
+   "ok": false
+  },
+  {
+   "name": "connect, another resource argument",
+   "on": "connect",
+   "set": {
+    "/connections/0/resource_argument": "cc"
+   },
+   "ok": false
+  },
+  {
+   "name": "connect, another idempotency argument",
+   "on": "connect",
+   "set": {
+    "/connections/1/idempotency_argument": "id"
+   },
+   "ok": false
+  },
+  {
+   "name": "connect, another tool",
+   "on": "connect",
+   "set": {
+    "/connections/1/tool": "door_reply",
+    "/connections/1/name": "door_reply_de5c0000000000000000"
+   },
+   "ok": false
+  },
+  {
+   "name": "connect, another taf's name",
+   "on": "connect",
+   "set": {
+    "/connections/0/name": "door_answer_0000000000000000"
+   },
+   "ok": false
+  },
+  {
+   "name": "connect, a key the check doesn't read",
+   "on": "connect",
+   "set": {
+    "/connections/0/headers": {
+     "x": "y"
+    }
+   },
+   "ok": false
+  },
+  {
+   "name": "connect, a tool twice",
+   "on": "connect",
+   "set": {
+    "/connections/1": {
+     "name": "door_answer_de5c0000000000000000",
+     "url": "https://cloud.tafs.example/v1/doors/mcp",
+     "tool": "door_answer",
+     "mode": "verify",
+     "audience": "https://cloud.tafs.example/v1/doors/mcp",
+     "idempotency_argument": "op",
+     "resource_argument": "to"
+    }
+   },
+   "ok": false
+  },
+  {
+   "name": "card as offered",
+   "on": "card",
+   "set": {},
+   "ok": true
+  },
+  {
+   "name": "card, door_send's alone",
+   "on": "card",
+   "set": {
+    "/cards/0": null
+   },
+   "ok": true
+  },
+  {
+   "name": "card, door_answer's room is the owner's to set",
+   "on": "card",
+   "set": {
+    "/cards/0/aggregates/0/limit": 25
+   },
+   "ok": true
+  },
+  {
+   "name": "card, the paired addresses in another order",
+   "on": "card",
+   "set": {
+    "/cards/0/grants/0/resources/values": [
+     "legal@vendor.example",
+     "ops@vendor.example"
+    ]
+   },
+   "ok": true
+  },
+  {
+   "name": "card, door_answer with no scope",
+   "on": "card",
+   "set": {
+    "/cards/0/grants/0/resources": null
+   },
+   "ok": false
+  },
+  {
+   "name": "card, door_answer scoped on another argument",
+   "on": "card",
+   "set": {
+    "/cards/0/grants/0/resources/parameter": "cc"
+   },
+   "ok": false
+  },
+  {
+   "name": "card, door_answer to no one",
+   "on": "card",
+   "set": {
+    "/cards/0/grants/0/resources/values": []
+   },
+   "ok": false
+  },
+  {
+   "name": "card, door_answer to an address not paired",
+   "on": "card",
+   "set": {
+    "/cards/0/grants/0/resources/values": [
+     "ops@vendor.example",
+     "else@other.example"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "name": "card, door_answer to only some paired addresses",
+   "on": "card",
+   "set": {
+    "/cards/0/grants/0/resources/values": [
+     "ops@vendor.example"
+    ]
+   },
+   "ok": false
+  },
+  {
+   "name": "card, door_answer refusing past its room",
+   "on": "card",
+   "set": {
+    "/cards/0/on_exceed": "refuse"
+   },
+   "ok": false
+  },
+  {
+   "name": "card, door_send not held",
+   "on": "card",
+   "set": {
+    "/cards/1/aggregates/0/limit": 1
+   },
+   "ok": false
+  },
+  {
+   "name": "card, door_send scoped",
+   "on": "card",
+   "set": {
+    "/cards/1/grants/0/resources": {
+     "parameter": "to",
+     "values": [
+      "ops@vendor.example",
+      "legal@vendor.example"
+     ]
+    }
+   },
+   "ok": false
+  },
+  {
+   "name": "card, opening nothing",
+   "on": "card",
+   "set": {
+    "/cards/1/grants/0/opens": null
+   },
+   "ok": false
+  },
+  {
+   "name": "card, opening money",
+   "on": "card",
+   "set": {
+    "/cards/1/grants/0/opens/0/class": "money"
+   },
+   "ok": false
+  },
+  {
+   "name": "card, a count an hour",
+   "on": "card",
+   "set": {
+    "/cards/0/aggregates/0/window": "rolling_1h"
+   },
+   "ok": false
+  },
+  {
+   "name": "card, a sum, not a count",
+   "on": "card",
+   "set": {
+    "/cards/0/aggregates/0/quantity": "sum(amount)"
+   },
+   "ok": false
+  },
+  {
+   "name": "card, another taf's action",
+   "on": "card",
+   "set": {
+    "/cards/1/grants/0/action": "door_send_0000000000000000"
+   },
+   "ok": false
+  },
+  {
+   "name": "card, a second grant",
+   "on": "card",
+   "set": {
+    "/cards/1/grants/1": {
+     "action": "door_answer_de5c0000000000000000",
+     "opens": [
+      {
+       "class": "irreversible"
+      }
+     ]
+    }
+   },
+   "ok": false
+  },
+  {
+   "name": "card, a per-action limit",
+   "on": "card",
+   "set": {
+    "/cards/0/grants/0/per_action_max": [
+     {
+      "quantity": "count",
+      "max": 1
+     }
+    ]
+   },
+   "ok": false
+  },
+  {
+   "name": "card, a key the check doesn't read",
+   "on": "card",
+   "set": {
+    "/cards/1/valid_until": "2027-01-01T00:00:00Z"
+   },
+   "ok": false
+  },
+  {
+   "name": "card, a tool's Card twice",
+   "on": "card",
+   "set": {
+    "/cards/1": {
+     "id": "door-answer-de5c0000000000000000",
+     "subject": "desk-ab12",
+     "domain": "gateway",
+     "on_exceed": "owner",
+     "hold_expiry": "10m",
+     "grants": [
+      {
+       "action": "door_answer_de5c0000000000000000",
+       "opens": [
+        {
+         "class": "irreversible"
+        }
+       ],
+       "resources": {
+        "parameter": "to",
+        "values": [
+         "ops@vendor.example",
+         "legal@vendor.example"
+        ]
+       }
+      }
+     ],
+     "aggregates": [
+      {
+       "quantity": "count",
+       "limit": 10,
+       "window": "calendar_day"
+      }
+     ]
+    }
+   },
+   "ok": false
+  }
+ ]
+}

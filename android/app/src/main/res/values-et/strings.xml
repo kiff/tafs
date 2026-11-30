@@ -78,6 +78,7 @@
     <string name="approval_cant_approve_none_enrolled">Kinnitamiseks on selles telefonis vaja sõrmejälge.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Sõrmejäljeandurit ei saa praegu kasutada. Proovi hetke pärast uuesti.</string>
     <string name="approval_cant_approve_unsupported">See telefon ei saa kinnitada. Kinnita mõnest teisest toetatud seadmest.</string>
+    <string name="approval_card_words_missing">KIFFi sõnad selle Cardi kohta puuduvad, seega ei saa seda kinnitada. Midagi ei kinnitatud.</string>
     <string name="approval_check_again">Kontrolli uuesti</string>
     <string name="approval_check_timed_out">Sõrmejälje kontrollimise aeg sai otsa. Proovi uuesti.</string>
     <string name="approval_continue_without">Edasi ilma kinnitusteta</string>

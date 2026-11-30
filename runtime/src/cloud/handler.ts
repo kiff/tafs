@@ -49,7 +49,7 @@ import { maskedCodes } from "./page-codes.js";
 import { COACH_CARDS, COACH_LINES, coachCardsDraft, coachConnect, coachToolsPlan, coachToolsStep, type CoachCall, type CoachStore, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
 import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_WAIT_GRANT, driveWait, driveKeys, driveWaitKey, DriveError, drivePaused, type DriveRecap, driveRecaps, DriveRefusal, driveSteps, driveStream, type DriveTool, endDrive, endSaid, endWhyOf, END_WORDS, pauseDrive, putResult, resumeDrive, startDrive } from "./drive.js";
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
-import { serveDoorMCP } from "./doors/send.js";
+import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { libraryAnswer } from "./doors/library.js";
 import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent } from "./consent.js";
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
@@ -4923,6 +4923,8 @@ async function approvalAskRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, co
   const card = approval ?? signIn;
   if (!card) throw new HTTPError(404, "no card of yours by that id");
   const kind = approval ? "approval" : "sign_in";
+  // What the tapped card carries, read here, never the phone's word: an approval with no grant is held to its card's own draft.
+  if (approval) ask.card = { ...(approval.draft ? { draft: approval.draft } : {}), ...(approval.grant ? { grant: approval.grant } : {}) };
   const coded = await decideCoded(ask, withRules({ ...ctx, session: card.session }, me, card.session, deps)).catch((err) => {
     console.log(approvalAskLine(component, kind, ask, { outcome: "error", code: errorCode(err) }));
     return approvalFailure(err);
@@ -5070,21 +5072,24 @@ function approvalFailure(err: unknown): never {
  * The card a person's chat showed with this id (and type, when given): the latest, in the
  * chat named, else in the chats the thread shows. Only their own chats are read.
  */
-async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string } | undefined> {
+async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; draft?: string; grant?: string } | undefined> {
   if (!id) return undefined;
   const picked = session ? [await ownChat(me, taf, session, deps)] :
     (await agentsCall(() => deps.agents.sessions(me.tenantID, taf.id, CHAT.sessionsScanned, ownerKey(me))))
       .filter((s) => phoneChat(s) && !s.archived).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, CHAT.chatsInThread);
-  let found: { session: string; run: string; time: string } | undefined;
+  let found: { session: string; run: string; time: string; draft?: string; grant?: string } | undefined;
   for (const s of picked) {
     const read = await deps.agents.session(me.tenantID, s.id, ownerKey(me)).catch(() => undefined);
     for (const e of read?.events ?? []) {
-      const c = (e.kind === "component" ? e.body : undefined) as { id?: unknown; type?: unknown } | undefined;
+      const c = (e.kind === "component" ? e.body : undefined) as { id?: unknown; type?: unknown; draft?: unknown; grant?: unknown } | undefined;
       if (c?.id !== id || (type && c.type !== type)) continue;
-      if (!found || e.time >= found.time) found = { session: s.id, run: e.run, time: e.time };
+      if (!found || e.time >= found.time) {
+        found = { session: s.id, run: e.run, time: e.time,
+          ...(typeof c.draft === "string" ? { draft: c.draft } : {}), ...(typeof c.grant === "string" && c.grant ? { grant: c.grant } : {}) };
+      }
     }
   }
-  return found && { session: found.session, run: found.run };
+  return found && { session: found.session, run: found.run, ...(found.draft ? { draft: found.draft } : {}), ...(found.grant ? { grant: found.grant } : {}) };
 }
 
 /**
@@ -11209,6 +11214,38 @@ async function mcpRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 }
 
 /**
+ * A taf's `send_connect` (docs/doors.md, "The door's own send"): when it has an open email door and its door tools
+ * aren't connected at this server yet, the batch the owner gives in one confirmation, as Coach's connect step is, read
+ * from KIFF each time. Nothing when they're connected, when it has no open email door, or when KIFF didn't answer.
+ */
+async function doorSendConnectOf(event: HTTPEvent, taf: Taf, doors: ReadonlyArray<{ kind?: unknown; open?: unknown; keys?: unknown }>, deps: Deps): Promise<{ send_connect?: unknown }> {
+  // Offered only where POST /v1/doors/mcp answers: it needs Coach's store (the op claims) and an open email door.
+  const door = doors.find((d) => d.kind === "email" && d.open === true);
+  if (!deps.coach || !door) return {};
+  const host = event.headers?.host ?? event.headers?.Host;
+  const self = deps.publicURL ?? (host ? `https://${host}` : "");
+  if (!self) return {};
+  // The addresses paired on the door, as POST /v1/doors/mcp binds them: door_answer's Card lists exactly these.
+  const paired = (Array.isArray(door.keys) ? door.keys : []).flatMap((k) => (k && typeof (k as { id?: unknown }).id === "string" ? [(k as { id: string }).id.toLowerCase()] : []));
+  const token = bearer(event);
+  const w = wordsIn(langOf(event));
+  try {
+    const step = doorSendConnect(taf, `${self}/v1/doors/mcp`, await gatewayConnections(token, deps.fetch, deps.kiffGateway), paired, w);
+    if (!step) return {};
+    if (step.connect) return { send_connect: { words: step.words, connect: step.connect } };
+    // Every tool connected: the Cards KIFF doesn't hold in force, worded by KIFF, never tafs cloud's copy.
+    const active = await activeCards(token, deps.fetch, deps.kiffBase);
+    const tools = (step.cards ?? []).filter((t) => !active.has(doorCardID(t, taf.id)));
+    if (!tools.length) return {};
+    const body = doorCardsDraft(taf, paired, tools);
+    return { send_connect: { words: step.words, card: { body, ...(await previewDraft(token, body, deps.fetch, deps.kiffBase)) } } };
+  } catch (err) {
+    console.error(`door send connect: KIFF didn't answer: ${(err as Error).message}`);
+    return {};
+  }
+}
+
+/**
  * POST /v1/doors/mcp: a door's own send (doors/send.ts), reached only through KIFF's gateway, each call with KIFF's
  * permit, as Coach's tools are. The permit's agent is a taf of the account; it sends only from that taf's open email
  * door, with its AI line on top.
@@ -12653,7 +12690,8 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
     // A taf's doors, their paired senders and who wrote are for the people who manage it.
     // Someone it's only shared with sees none (kiff/tafs#185): it's used, not overseen.
     if (!await managesTaf(event, me, taf, deps)) return { doors: [], apps: [], knocks: [] };
-    return await listDoors(ctx, owner, taf);
+    const list = await listDoors(ctx, owner, taf);
+    return { ...list, ...(await doorSendConnectOf(event, taf, list.doors, deps)) };
   }
   await needTaf(event, me, taf, deps);
   const body = parseBody(event);

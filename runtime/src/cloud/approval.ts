@@ -1,3 +1,4 @@
+import { coveredDoorTool } from "./doors/send.js";
 import { grantSuffix, isCheckoutPay, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection } from "./rules.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
 /**
@@ -74,7 +75,7 @@ export interface ApprovalGrant {
  */
 export const REDRAFT_CODES: ReadonlySet<string> = new Set(["rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "on_demand", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
   "rules_on_exceed", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
-  "pay_purchase", "pay_total", "pay_rules_unheld", "pay_within_limits", "pay_line_kept"]);
+  "pay_purchase", "pay_total", "pay_rules_unheld", "pay_within_limits", "pay_line_kept", "door_tool"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
 /**
  * Said with every refusal for rules not agreed: nothing waits for the owner until Coach shows the rules, so Coach shows
@@ -188,6 +189,10 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   // Coach drafts one rather than the card asking the same draft again (#1067).
   if (!draft.cards) return { outcome: "read_again", note: W.cardsUnread, code: "cards_unread" };
   if (!draft.cards.length) return { outcome: "answered", answer: `failed: the Card draft ${draftID} has no Card, so nothing in it covers the taf's tools and it isn't signed. Draft it again with a Card over each tool the taf's connections give it.`, note: W.noCard, code: "no_card" };
+  // A door's own send (doors/send.ts): its Cards are only send_connect's, given on the taf's doors in tafs, so what the
+  // owner read there holds. A Card here over a door tool, even one in force, isn't signed, whatever else it covers.
+  const door = coveredDoorTool(draft.cards);
+  if (door) return { outcome: "answered", answer: `failed: a Card in the draft covers "${door}", a door's own send. Its Cards are only the ones the owner gives on the taf's doors in tafs, never a draft's, so it isn't signed. Draft it again without "${door}".`, note: W.stray(door), code: "door_tool" };
   // An app set up on demand (kiff/planque#87), or one not yet proved on the managed route (kiff/planque#457), asks for
   // every change: a draft that lets one of its writes run outright isn't signed, and Coach hears why, so the default
   // holds here, not only in its words.
@@ -742,7 +747,13 @@ export function uncoveredTool(grant: ApprovalGrant, cards: unknown[], inForce: S
 
 /** What the phone sends with Approve: the card's grant and what it rendered. */
 export interface ApprovalAsk {
+  /** The card's planque grant; "" for a taf with no app, whose draft is an agent with no Card (decideNoApp). */
   grant: string;
+  /**
+   * What the tapped card itself carries, as tafs cloud read it from the conversation (never the phone's word): with no
+   * grant, the ask's draft must be the card's own, on a card with no grant.
+   */
+  card?: { draft?: string; grant?: string };
   shown_digest?: string;
   draft?: string;
   shown_draft?: string;
@@ -869,6 +880,7 @@ export function approvalWords(lang: Lang = "en") {
     failed: (why?: string) => w.approval_failed(why ?? w.approval_failed_default),
     reasonConnect: (vendor: string, taf?: string) => (taf ? w.approval_reason_connect(vendor, taf) : w.approval_reason_connect_unnamed(vendor)),
     reasonCard: (taf?: string) => (taf ? w.approval_reason_card(taf) : w.approval_reason_card_unnamed),
+    reasonNoApp: (taf?: string) => (taf ? w.approval_reason_no_app(taf) : w.approval_reason_no_app_unnamed),
   };
 }
 
@@ -967,8 +979,12 @@ const APPROVABLE = new Set(["pending", "approved", "signed_in", "needs_reconnect
 /** Reads what the phone sends with Approve, refusing what isn't an ask. */
 export function askOf(body: Record<string, unknown>): ApprovalAsk {
   const grant = typeof body.grant === "string" ? body.grant.trim() : "";
-  if (!ID.test(grant)) throw new ApprovalError(400, "send the card's grant");
   const str = (v: unknown) => (typeof v === "string" && v.length <= 256 ? v : undefined);
+  // A taf with no app: no grant, only the draft of its agent with no Card, and the version the card showed.
+  if (body.grant === undefined && str(body.draft) && str(body.shown_draft)) {
+    return { grant: "", draft: str(body.draft), shown_draft: str(body.shown_draft) };
+  }
+  if (!ID.test(grant)) throw new ApprovalError(400, "send the card's grant");
   const words = body.words && typeof body.words === "object" ? (body.words as Record<string, unknown>) : undefined;
   const ask: ApprovalAsk = { grant };
   if (str(body.shown_digest)) ask.shown_digest = str(body.shown_digest);
@@ -1092,8 +1108,9 @@ export interface DecideContext {
   tafName?: (agent?: string) => Promise<string | undefined>;
   /**
    * Whether an agent is a removed taf's (connections.ts `removedAgent`): archived in KIFF, or the other form of an
-   * archived agent's name, and no live taf runs as it. Unset, or unable to read, it says no: nothing is refused on a
-   * read that failed.
+   * archived agent's name, and no live taf runs as it. Unset, it says no. **A read that fails must throw, never answer
+   * false:** the callers (removedOrUnread) take a throw as unread and answer read_again, so nothing is signed until it reads.
+   * A wiring that catches inside would bring back the fail-open.
    */
   removedAgent?: (agent: string, askedOn?: string) => Promise<boolean>;
   /**
@@ -1151,6 +1168,16 @@ async function redraftRefusal(ask: ApprovalAsk, vendor: string, ctx: DecideConte
     answer: `failed: ${vendor}'s Card was approved earlier in this conversation (draft ${noted.draft}), so no second draft over it is approved here. If something in it is wrong, tell the owner what, plainly, and stop: it changes later as a new version. Otherwise hand the taf over with the draft they approved.` };
 }
 
+/** Whether an agent is a removed taf's; undefined when that can't be read (never "not removed" on a failed read). */
+async function removedOrUnread(ctx: DecideContext, agent: string, askedOn?: string): Promise<boolean | undefined> {
+  if (!ctx.removedAgent) return false;
+  try {
+    return await ctx.removedAgent(agent, askedOn);
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * An approval that would sign over the wrong agent is refused before anything is signed: a grant asked for a taf
  * that was removed (its connection still held), or a Card drafted for another agent than the grant's. 14 Nov: one
@@ -1161,12 +1188,22 @@ async function agentRefusal(ask: ApprovalAsk, grant: ApprovalGrant, vendor: stri
   const W = approvalWords(ctx.lang);
   const agent = typeof grant.request.agent === "string" ? grant.request.agent : "";
   const askedOn = typeof (grant.request as { created_at?: unknown }).created_at === "string" ? (grant.request as { created_at: string }).created_at : undefined;
-  if (agent && ctx.removedAgent && await ctx.removedAgent(agent, askedOn).catch(() => false)) {
+  // A read of the archived agents that fails is never "not removed": nothing is signed until it reads.
+  const removed = agent ? await removedOrUnread(ctx, agent, askedOn) : false;
+  if (removed === undefined) return { outcome: "read_again", note: W.cardsUnread, code: "removed_unread" };
+  if (removed) {
     return { outcome: "answered", note: W.removedTafsConnection(vendor), code: "removed_taf",
       answer: `failed: this ${vendor} connection was asked for a taf that was removed, so it can't be approved for another; request ${vendor} again for this taf (reuse its sign-in with a new request), never this grant` };
   }
   if (ask.draft && agent) {
-    const draft = await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now).catch(() => undefined);
+    // A draft that can't be read is never "the same taf": nothing is signed until it reads (a later read of the Cards
+    // doesn't compare the agent again).
+    let draft: Awaited<ReturnType<typeof draftInfo>>;
+    try {
+      draft = await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
+    } catch {
+      return { outcome: "read_again", note: W.cardsUnread, code: "draft_unread" };
+    }
     if (draft?.agent && draft.agent !== agent) {
       return { outcome: "answered", note: W.otherTafsConnection(vendor), code: "other_taf",
         answer: `failed: the Card draft is for another taf than this ${vendor} connection's; show an approval with this taf's own grant and its draft` };
@@ -1394,10 +1431,65 @@ export async function decide(ask: ApprovalAsk, ctx: DecideContext): Promise<Deci
 }
 
 /**
+ * The approval of a taf with no app (a door-only taf): its draft is an agent with no Card (KIFF's no_tools), which the
+ * owner confirms as it is, signed like any Card draft (`tafs.cards.v1|tenant|draft|version`). Signed only when KIFF
+ * shows that draft, at the version the card showed, with no Card at all; planque holds no grant for its agent (a taf
+ * with an app is approved with its grant, never this way); and the rules the owner agreed in the conversation, if any
+ * were shown, are agreed. Nothing with a scope or a limit is signed here: there's none to sign.
+ */
+async function decideNoApp(ask: ApprovalAsk, ctx: DecideContext): Promise<Decision> {
+  const W = approvalWords(ctx.lang);
+  if (!ask.draft || !ask.shown_draft) return { outcome: "answered", answer: "failed: an approval with no app names its draft and the version it showed", note: W.noDraft, code: "no_draft" };
+  // The draft is the tapped card's own, on a card with no grant: never another card's draft, nor another conversation's.
+  if (!ask.card || ask.card.grant || ask.card.draft !== ask.draft) {
+    return { outcome: "answered", answer: "failed: this approval names a draft that isn't its card's own: show an approval with the taf's own draft", note: W.outOfDate, code: "other_draft" };
+  }
+  const draft = await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
+  if (!draft) return { outcome: "answered", answer: `failed: KIFF has no draft ${ask.draft} on this account`, note: W.noDraft, code: "no_draft" };
+  if (issued(draft.status)) return { outcome: "answered", answer: "already approved: the taf is set up with no app", note: W.alreadyApproved, code: "already_approved" };
+  if (draft.status !== "draft") return { outcome: "answered", answer: `failed: the draft is ${draft.status}`, note: W.draftIs(draft.status), code: "draft_status" };
+  if (!draft.version || draft.version !== ask.shown_draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+  if (!draft.cards) return { outcome: "read_again", note: W.cardsUnread, code: "cards_unread" };
+  // Its agent: one KIFF names, and never a removed taf's (the grant path's agentRefusal, for a taf with no grant).
+  if (!draft.agent) return { outcome: "answered", answer: `failed: KIFF's draft ${ask.draft} names no agent`, note: W.noDraft, code: "no_agent" };
+  const removed = await removedOrUnread(ctx, draft.agent);
+  if (removed === undefined) return { outcome: "read_again", note: W.cardsUnread, code: "removed_unread" };
+  if (removed) {
+    return { outcome: "answered", answer: "failed: this draft is for a taf that was removed, so it can't be approved: draft the new taf under a new agent id", note: W.outOfDate, code: "removed_taf" };
+  }
+  if (draft.cards.length) {
+    return { outcome: "answered", answer: `failed: the draft ${ask.draft} has Cards, so it's a taf with an app: show its approval with its connection (grant), never as a taf with no app.`, note: W.noGrant, code: "no_app_has_cards" };
+  }
+  // A taf with an app is approved with its grant: an agent planque holds a grant for is never approved with no app.
+  let grants: ApprovalGrant[];
+  try {
+    grants = await readGrants(ctx.planqueBase, ctx.tenant, ctx.proof, ctx.fetch);
+  } catch {
+    return { outcome: "read_again", note: W.cardsUnread, code: "grants_unread" };
+  }
+  if (grants.some((g) => g.request?.agent === draft.agent)) {
+    return { outcome: "answered", answer: `failed: planque holds a connection for this taf's agent, so it's a taf with an app: show its approval with that connection (grant).`, note: W.noGrant, code: "no_app_has_grant" };
+  }
+  if (ctx.rulesAgreement) {
+    let agreement: RulesAgreement | undefined;
+    try { agreement = await ctx.rulesAgreement(); } catch { agreement = undefined; }
+    if (!agreement) return { outcome: "read_again", note: W.cardsUnread, code: "rules_unread" };
+    if (agreement.state === "unagreed") return { outcome: "answered", answer: unagreedAnswer(agreement.notice), note: W.rulesUnagreed, code: "rules_unagreed" };
+  }
+  const id = ctx.newID();
+  const key = draft.confirmKey ?? "critical";
+  const pending: Pending = { step: "cards", grant: "", vendor: "", draft: ask.draft, version: draft.version, made: ctx.now.toISOString(), key };
+  await ctx.store.put(keyOf(ctx.tenant, ctx.taf, ctx.component, id), pending, new Date(ctx.now.getTime() + ASK_KEPT_MS));
+  return { outcome: "sign", ask: { id, step: "cards", message: `tafs.cards.v1|${ctx.tenant}|${ask.draft}|${draft.version}`,
+    reason: W.reasonNoApp(await nameOf(ctx, draft.agent, draft.label, undefined)), key, kiff: { draft: ask.draft, version: draft.version } } };
+}
+
+/**
  * decide, with every answer's reason code kept: for the log of each Approve tap (handler.ts approvalAskLine), never for an
  * app's answer, which decide strips.
  */
 export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise<Decision> {
+  if (!ask.grant) return decideNoApp(ask, ctx);
   const W = approvalWords(ctx.lang);
   const grants = await readGrants(ctx.planqueBase, ctx.tenant, ctx.proof, ctx.fetch);
   const grant = grants.find((g) => g.id === ask.grant);

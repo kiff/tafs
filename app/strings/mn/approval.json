@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "Зөвшөөрөхөд энэ утсан дээр хурууны хээ шаардлагатай.",
   "approval.cant_approve.temporarily_unavailable": "Хурууны хээний мэдрэгчийг яг одоо ашиглах боломжгүй. Түр хүлээгээд дахин оролдоно уу.",
   "approval.cant_approve.unsupported": "Энэ утас зөвшөөрч чадахгүй. Дэмжигдсэн өөр төхөөрөмжөөс зөвшөөрнө үү.",
+  "approval.card_words_missing": "Энэ Card-д зориулсан KIFF-ийн үг алга тул зөвшөөрөх боломжгүй. Юу ч зөвшөөрөгдсөнгүй.",
   "approval.check_again": "Дахин шалгах",
   "approval.check_timed_out": "Хурууны хээний шалгалтын хугацаа хэтэрсэн. Дахин оролдоно уу.",
   "approval.continue_without": "Зөвшөөрөлгүйгээр үргэлжлүүлэх",

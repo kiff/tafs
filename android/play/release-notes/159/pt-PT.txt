@@ -1,0 +1,1 @@
+• Um Card que pode gastar dinheiro ou fazer algo irreversível é agora mostrado com as próprias palavras do KIFF antes de o aprovar. Se faltarem as palavras do KIFF, a app avisa em vez de propor "Aprovar".
