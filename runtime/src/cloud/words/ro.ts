@@ -887,7 +887,7 @@ export const ro: Words = {
   cts_up_to_shared: (n: string, other: string) => `Până la ${n} pe zi, numărate împreună cu „${other}”.`,
   cts_always_asks: "Fiecare așteaptă aprobarea dvs.",
   ds_title: (taf: string) => `Lăsați-l pe ${taf} să scrie de la ușa lui de e-mail`,
-  ds_intro: (taf: string) => `${taf} citește ce primește ușa lui. Ca să răspundă, are nevoie de două instrumente, fiecare ținut de un Card pe care îl aprobați în pasul următor.`,
+  ds_intro: (taf: string) => `${taf} citește ce primește ușa lui. Ca să răspundă, are nevoie de două instrumente, fiecare sub un Card pe care îl aprobați în pasul următor.`,
   ds_door_answer: "Răspunde: trimite unul dintre răspunsurile fixe pe care le-ați aprobat, după numele lui, doar la adresele pe care le enumeră Cardul lui.",
   ds_door_send: "Trimite: trimite un mesaj scris de el, doar după ce aprobați acel mesaj.",
   ds_other: "Un mesaj către orice altă adresă vă așteaptă.",

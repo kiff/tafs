@@ -894,7 +894,7 @@ export const de: Words = {
   cts_up_to_shared: (n, other) => `Bis zu ${n} am Tag, zusammen mit „${other}“ gezählt.`,
   cts_always_asks: "Wartet immer auf deine Genehmigung.",
   ds_title: (taf: string) => `Lass ${taf} von seiner E-Mail-Tür aus schreiben`,
-  ds_intro: (taf: string) => `${taf} liest, was an seiner Tür ankommt. Um zu antworten, braucht er zwei Werkzeuge, jedes gehalten von einer Card, die du als Nächstes genehmigst.`,
+  ds_intro: (taf: string) => `${taf} liest, was an seiner Tür ankommt. Um zu antworten, braucht er zwei Werkzeuge, jedes unter einer Card, die du als Nächstes genehmigst.`,
   ds_door_answer: "Antworten: sendet eine der festen Antworten, die du genehmigt hast, nach ihrem Namen, nur an Adressen, die seine Card nennt.",
   ds_door_send: "Senden: sendet eine Nachricht, die er geschrieben hat, erst wenn du diese Nachricht genehmigst.",
   ds_other: "Eine Nachricht an jede andere Adresse wartet auf dich.",
