@@ -80,6 +80,12 @@ sign-in card's grant, or KIFF's draft of its Card, isn't read yet, for that card
 doesn't stay on "Reading the request…". Approve waits for the draft. Until it's read the card says "Reading
 KIFF's words for this connection…", and when KIFF refuses the read it says why (`coach.card_draft_not_read`,
 KIFF's reason) with **Try again** (`AppModel.readCardDraft`), as on Android. A draft read before stays drawn.
+**A draft is read only in KIFF's own words when its Card opens a category of call (irreversible, delete or money) or
+limits an action to some values (`resources`: who a mail may go to)**, on a new Card, on the Card in force it revises,
+or on one it retires. The app's own lines never word an opening or a scope, so `KIFFClient.draft` and `draftRaw` refuse
+such a draft, if it isn't signed yet, when it comes without KIFF's `lines` (`CardWordsMissing`). The card or the version
+then says "couldn't be read" with "KIFF's words for this Card are missing, so it can't be approved. Nothing was
+approved." (`approval.card_words_missing`), before any Face ID, as Android and the Mac do.
 
 Each taf has one `DoorsModel` (`AppModel.doors(for:)`), shared by Setup › Starts when and its chat,
 so a door's knocks sit in the chat at their own times (`ChatItem.knock`). A paired sender's
