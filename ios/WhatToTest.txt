@@ -1,8 +1,8 @@
 What to test in this build (iPhone, iPad and Mac):
 
-1. Pairing a Chrome. Account, Chrome: enter the code your Chrome shows. tafs asks whether it matches the one in Chrome before you approve with Face ID, Touch ID or your password. Only if you see Chrome in Account.
+1. Pairing a Chrome. Account, Chrome: enter the code your Chrome shows. tafs asks whether it matches the one in Chrome before you approve with Face ID or Touch ID. Only if you see Chrome in Account.
 
-2. A test purchase. A held purchase shows KIFF's words, with Approve once and Refuse. Afterwards its receipt is in your Record, checked against KIFF's key. Purchases are test-only: no real money moves.
+2. A test purchase, only if one is held for your account. It shows KIFF's words, with Approve once and Refuse. Afterwards its receipt is in your Record, checked against KIFF's key. Purchases are test-only: no real money moves.
 
 3. Agreeing to an app's rules. Agree appears only under the rules shown. If the rules didn't come through, a line says so instead of Agree.
 
