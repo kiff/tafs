@@ -211,7 +211,10 @@ the connection's text. tafs cloud marks it on Coach's approval component in the 
 (`connection: {done: true, words: "Qonto is connected (read only)"}`), and the apps draw only
 that line and Its Card. Only a connection planque shows `connected` is marked: one signed in whose tools
 wait (`listed`), or one asking for more tools again (`pending`), isn't, and its mark goes, so its card
-shows what it asks, never "connected" twice for two asks (`noteConnected`).
+shows what it asks, never "connected" twice for two asks (`noteConnected`). The mark names the app as the
+card does (planque's title, the app's name, its vendor: a browser grant's sites), never its server's address, and
+each read of a connected grant rewrites it (`refreshConnected`), so one kept before planque renamed a grant heals on
+its next read. A mark that names a cloud's host (a worker's address under `on.aws`) is never drawn.
 
 ## Lanes
 

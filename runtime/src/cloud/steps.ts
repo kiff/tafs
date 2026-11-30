@@ -9,6 +9,11 @@ import { type Lang, wordsIn } from "./words/index.js";
 const VENDORS: Record<string, string> = { "stripe.com": "Stripe", "shopify.com": "Shopify", "paypal.com": "PayPal", "hubspot.com": "HubSpot" };
 
 /** The vendor's name from its MCP server's URL, or "" when the host doesn't name one (a cloud function's URL). */
+/** Whether host is a function's or a cloud's own (a worker's address under `on.aws`): it names the cloud, never an app. */
+export function cloudHost(host: string): boolean {
+  return /(^|\.)(amazonaws\.com|on\.aws|cloudfunctions\.net|run\.app|vercel\.app|herokuapp\.com|workers\.dev|fly\.dev)$/.test(host.trim().toLowerCase());
+}
+
 export function vendorName(server: unknown): string {
   if (typeof server !== "string") return "";
   let host: string;
@@ -18,7 +23,7 @@ export function vendorName(server: unknown): string {
   const site = labels.slice(-2).join(".");
   if (VENDORS[site]) return VENDORS[site]!;
   // A function's or a cloud's own URL names the cloud, not the vendor.
-  if (/(^|\.)(amazonaws\.com|on\.aws|cloudfunctions\.net|run\.app|vercel\.app|herokuapp\.com|workers\.dev|fly\.dev)$/.test(host)) return "";
+  if (cloudHost(host)) return "";
   const name = labels.at(-2) ?? "";
   return /^[a-z][a-z0-9-]{1,30}$/.test(name) ? name.charAt(0).toUpperCase() + name.slice(1) : "";
 }

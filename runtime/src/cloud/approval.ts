@@ -907,8 +907,18 @@ async function noteConnected(store: CoachStore, tenant: string, grant: ApprovalG
     await store.remove(connectedKey(tenant, grant.id)).catch(() => undefined);
     return;
   }
-  const note: Connected = { vendor: vendorOf(grant), read_only: readsOnly(grant) };
+  // The app as the approval card names it (planque's title, the app's name, its vendor), never its server's address: a
+  // browser grant's server is its worker, and the note outlives the grant's words for 30 days.
+  const note: Connected = { vendor: appLabel(grant), read_only: readsOnly(grant) };
   await store.put(connectedKey(tenant, grant.id), note, new Date(now.getTime() + CONNECTED_KEPT_MS)).catch(() => undefined);
+}
+
+/**
+ * Rewrites the note of each grant read connected, so one kept before planque named a grant differently (a browser grant
+ * by its worker's host, before it was named by its sites) takes the grant's words on its next read. Never fails a read.
+ */
+export async function refreshConnected(store: CoachStore, tenant: string, grants: ApprovalGrant[], now: Date): Promise<void> {
+  await Promise.all(grants.filter((g) => g.status === "connected").map((g) => noteConnected(store, tenant, g, now).catch(() => undefined)));
 }
 
 /** The grants planque shows this phone, read with the proof the phone signed and tafs cloud forwards unchanged. */
