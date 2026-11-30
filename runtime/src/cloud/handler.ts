@@ -3495,10 +3495,10 @@ export interface ThreadHeld {
   invocation?: string;
 }
 
-/** Whether a card is a rules notice: a notice carrying the rules the owner agrees to (rules.ts). */
+/** Whether a card is a rules notice: a notice carrying the rules the owner agrees to, none for a taf with no tools (rules.ts). */
 function rulesNotice(component: unknown): boolean {
   const c = component as { type?: unknown; rules?: unknown } | null | undefined;
-  return !!c && c.type === "notice" && Array.isArray(c.rules) && c.rules.length > 0;
+  return !!c && c.type === "notice" && Array.isArray(c.rules);
 }
 
 /**

@@ -145,9 +145,14 @@ interface Event { kind?: string; run?: string; body?: unknown }
 
 const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
 
-/** A notice's rules, when it carries a list tafs cloud can read whole; undefined for any other component. */
+/**
+ * A notice's rules, when it carries a list tafs cloud can read whole; undefined for any other component. An empty list
+ * is the rules of a taf with no tools: nothing is limited, and the owner's Agree names the words they read (a door's
+ * automatic replies, its caps), never nothing. It agrees to no tool, so a Card that covers a write after it is still
+ * refused as one the owner never agreed (`missing`). A notice with no `rules` at all isn't a rules notice.
+ */
 function rulesOf(c: Record<string, unknown>): AgreedRule[] | undefined {
-  if (c.type !== "notice" || !Array.isArray(c.rules) || c.rules.length === 0 || c.rules.length > RULES_MAX) return undefined;
+  if (c.type !== "notice" || !Array.isArray(c.rules) || c.rules.length > RULES_MAX) return undefined;
   const out: AgreedRule[] = [];
   for (const r of c.rules as unknown[]) {
     const { tool, over } = (r ?? {}) as { tool?: unknown; over?: unknown };
