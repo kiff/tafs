@@ -712,6 +712,22 @@ Ask Coach, Needs you's "Change the limit in Coach" (changing a limit is changing
 taf's page (`openCoachOn`), which for anyone else opens Coach as it was, never on the taf. The request sheet's **Try the reply now**
 is the door reply's alone. A `taf` live update reads it again where the page has.
 
+**A taf's door tools and their Cards** (`send_connect`, docs/doors.md, "Connecting them"; `SendConnectStep` under the doors in
+Setup › Starts when): while the taf has an open email door and its two door tools or their Cards aren't given yet, tafs cloud's
+step is drawn in its own words (title, why, what any other address does) with a line for each tool to connect, or each Card in
+KIFF's own lines. One button, **Approve with your fingerprint** (the app's own words: tafs cloud sends none for it yet), gives it
+(`AppModel.giveDoorTools`). The step is read again first, and one that changed since it was drawn is drawn again with nothing
+signed. Then the phone holds it to the step's words (`DoorSendCheck`, against the shared `vectors/door-send-connect.json`, 34
+cases):
+- the batch only for this taf's `door_answer_<taf>`/`door_send_<taf>`, in verify mode at **this app's own** tafs cloud's
+  `/v1/doors/mcp`, `op` and `to`, and no other key;
+- the Cards only as the step says: one grant each, opening `irreversible` alone, held for the owner past their room, one count a
+  calendar day; door_answer to exactly the open email door's paired addresses, door_send with no scope and a count of 0.
+
+Anything looser is refused with nothing signed. The batch goes to KIFF's gateway signed (`connectBatch`), and the Cards' draft is
+submitted behind its own fingerprint (`submitDraft`), whose prompt is the step's title. A Card the step can't word
+(`unworded`) isn't offered (`DoorSendCheckTest`, `DoorSendConnectTest`).
+
 **Its health** ([reliability.md](reliability.md#its-health); `HealthLines`, `TafWork.health`)
 shows under the summary line. An idle taf's summary line is its first reason, and health's first
 line is that reason followed by what to do, so the summary line is left out when it begins health's

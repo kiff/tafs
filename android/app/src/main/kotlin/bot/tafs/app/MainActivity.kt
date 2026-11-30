@@ -647,6 +647,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       connectApp = { showingConnectApps = true },
       // Add to the setup, for a writer the taf couldn't answer because it needs a folder or a sheet: Improve, pre-filled.
       addToSetup = model::askCoachAbout,
+      giveDoorTools = model::giveDoorTools,
       dismissError = model::dismissDoorsError,
       loadKnob = model::loadKnob,
       runNow = { taf -> model.runNow(taf); model.loadKnob(taf) },

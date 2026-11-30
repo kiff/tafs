@@ -118,6 +118,8 @@ class DoorActions(
   val connectApp: (() -> Unit)? = null,
   /** Add to the setup: the taf's Improve in Coach, with tafs cloud's need in the message box (taf, words). Nothing is sent. */
   val addToSetup: ((String, String) -> Unit)? = null,
+  /** The taf's door tools, or their Cards (`send_connect`), given behind the fingerprint (taf). */
+  val giveDoorTools: suspend (String) -> Boolean = { false },
 )
 
 /**
@@ -159,6 +161,7 @@ fun DoorsList(taf: Taf, state: AppState, actions: DoorActions, myEmail: String?)
     }
   }
   doors.error?.let { Text(it, style = scaled(13, color = Theme.no)) }
+  doors.sendConnect?.let { step -> SendConnectStep(step, doors.busy, doors.sendError) { scope.launch { actions.giveDoorTools(taf.id) } } }
 
   editing?.let { id -> doors.doors.firstOrNull { it.id == id } }?.let { door ->
     @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -213,6 +216,36 @@ fun DoorsList(taf: Taf, state: AppState, actions: DoorActions, myEmail: String?)
       dismissButton = { TextButton({ removing = null }) { Text(Words.Common.cancel, color = Theme.soft) } },
       containerColor = Theme.panel,
     )
+  }
+}
+
+/**
+ * A taf's door tools and their Cards to give (`send_connect`, docs/doors.md, "Connecting them"), all in tafs cloud's and KIFF's
+ * words: the step's title and why, then a line for each tool to connect, or each Card in KIFF's own lines, and what any other
+ * address does. One button gives it behind the fingerprint; the app decides nothing about what's offered.
+ */
+@Composable
+internal fun SendConnectStep(step: bot.tafs.app.kiff.DoorSendConnect, busy: Boolean, error: String?, give: () -> Unit) {
+  Column(Modifier.fillMaxWidth().testTag("send-connect"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Text(step.words.title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
+    if (step.words.intro.isNotBlank()) Text(step.words.intro, style = scaled(13, color = Theme.soft))
+    step.connect?.lines?.forEach { Text("\u00b7 $it", style = scaled(13, color = Theme.ink)) }
+    step.card?.let { card ->
+      card.cardTitle?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, FontWeight.SemiBold, Theme.ink)) }
+      card.words.forEach { (title, lines) ->
+        if (title.isNotBlank()) Text(title, style = scaled(13, FontWeight.SemiBold, Theme.ink))
+        lines.forEach { Text(it, style = scaled(13, color = Theme.ink)) }
+      }
+    }
+    if (step.words.other.isNotBlank()) Text(step.words.other, style = scaled(13, color = Theme.dim))
+    bot.tafs.app.design.PrimaryButton(
+      Words.Approval.approveWith(bot.tafs.app.design.LocalBiometry.current),
+      give,
+      enabled = !busy && step.card?.unworded != true,
+      modifier = Modifier.confirms().testTag("send-connect-give"),
+    )
+    if (step.card?.unworded == true) Text(Words.Approval.cardWordsMissing, style = scaled(13, color = Theme.no))
+    error?.let { Text(it, style = scaled(13, color = Theme.no)) }
   }
 }
 

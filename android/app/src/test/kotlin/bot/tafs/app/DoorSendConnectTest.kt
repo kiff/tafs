@@ -1,0 +1,149 @@
+package bot.tafs.app
+
+import bot.tafs.app.app.AppModel
+import bot.tafs.app.kiff.InMemorySecretStore
+import bot.tafs.app.kiff.KiffClient
+import bot.tafs.app.kiff.TafsCloud
+import java.time.Instant
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * A taf's door tools and their Cards (`send_connect`, docs/doors.md, "Connecting them"): drawn in tafs cloud's and KIFF's words,
+ * read again before anything is signed, held to the step's words (DoorSendCheck), and given as tafs cloud reads them: the batch
+ * to KIFF's gateway, the Cards' draft to KIFF, nothing built by the phone.
+ */
+class DoorSendConnectTest {
+  private val transport = FakeTransport()
+  private val secrets = InMemorySecretStore()
+  private val t0 = Instant.parse("2026-11-30T18:00:00Z")
+  private val id = "taf-de5c0000000000000000"
+  private val doors = "GET /v1/tafs/$id/doors"
+  private val url = TafsCloud.DEFAULT_URL + "/v1/doors/mcp"
+  private val me = """{"tenant_id":"t_01","tenant_slug":"acme","tenant_display_name":"Acme Pay","email":"you@company.example"}"""
+  private val home =
+    """{"tafs":[{"id":"$id","name":"Permission desk","kiff_agent":"desk-ab12","color":1,"state":"idle","card":{"ids":["c1"],"active":true}}],
+        "others":[],"removing":[],"doors_offered":["email"]}"""
+  private val door =
+    """{"id":"door_1","app":"email","kind":"email","label":"Email","open":true,"address":"desk@tafs.example","proof":"proven",
+        "keys":[{"id":"ops@vendor.example","name":"Ops"},{"id":"legal@vendor.example","name":"Legal"}]}"""
+  private val words =
+    """{"title":"Let Permission desk write from its email door","intro":"It needs two tools.","other":"A message to any other address waits for you."}"""
+
+  private fun connection(tool: String, at: String = url) =
+    """{"name":"${tool}_de5c0000000000000000","url":"$at","tool":"$tool","mode":"verify","audience":"$at","idempotency_argument":"op","resource_argument":"to"}"""
+
+  private fun connect(at: String = url) =
+    """{"words":$words,"connect":{"body":{"connections":[${connection("door_answer", at)},${connection("door_send", at)}]},"lines":["Answer","Send"]}}"""
+
+  private fun answerCard(values: String = """["ops@vendor.example","legal@vendor.example"]""") =
+    """{"id":"door-answer-de5c0000000000000000","subject":"desk-ab12","domain":"gateway","on_exceed":"owner","hold_expiry":"10m",
+        "grants":[{"action":"door_answer_de5c0000000000000000","opens":[{"class":"irreversible"}],"resources":{"parameter":"to","values":$values}}],
+        "aggregates":[{"quantity":"count","limit":10,"window":"calendar_day"}]}"""
+
+  private val sendCard =
+    """{"id":"door-send-de5c0000000000000000","subject":"desk-ab12","domain":"gateway","on_exceed":"owner","hold_expiry":"10m",
+        "grants":[{"action":"door_send_de5c0000000000000000","opens":[{"class":"irreversible"}]}],
+        "aggregates":[{"quantity":"count","limit":0,"window":"calendar_day"}]}"""
+
+  private fun card(answer: String = answerCard()) =
+    """{"words":$words,"card":{"body":{"agent_id":"desk-ab12","label":"Permission desk","cards":[$answer,$sendCard]},
+        "card_title":"Permission desk's Cards","cards":[{"title":"Answer","lines":["Answers only ops@ and legal@","10 a day"]},{"title":"Send","lines":["Each message asks you first"]}]}}"""
+
+  private fun read(step: String?) = """{"doors":[$door],"apps":[],"knocks":[]""" + (step?.let { ""","send_connect":$it""" } ?: "") + "}"
+
+  private fun reads() {
+    transport.answer("GET /v1/me", 200, me)
+    transport.answer("GET /v1/home", 200, home)
+    transport.answer("GET /v1/me/card-exceptions", 200, """{"exceptions":[]}""")
+    transport.answer("GET /v1/me/activity", 200, """{"calls":[]}""")
+    transport.answer("GET /v1/me/access", 200, """{"agents":{"desk-ab12":{"use":true,"oversee":true,"manage":true}}}""")
+  }
+
+  private suspend fun model(): AppModel {
+    secrets.save("at_1", AppModel.TOKEN)
+    secrets.save("t_01", AppModel.TENANT)
+    secrets.save("1", AppModel.KEYED)
+    return testModel(transport = transport, secrets = secrets, clock = { t0 }, start = false).also { it.restore() }
+  }
+
+  private fun bodyOf(key: String) = KiffClient.json.parseToJsonElement(String(transport.requestsTo(key).single().body!!)) as JsonObject
+
+  @Test fun aStepIsReadOnlyWithItsTitleAndEitherTheBatchOrTheCardsNeverBoth() {
+    fun step(json: String) = KiffClient.json.decodeFromString<bot.tafs.app.kiff.DoorsRead>(read(json)).sendConnect
+    assertNotNull(step(connect()))
+    assertNotNull(step(card()))
+    assertNull("no title", step(connect().replace("Let Permission desk write from its email door", "")))
+    assertNull("both", step("""{"words":$words,"connect":{"body":{"connections":[]}},"card":{"body":{}}}"""))
+    assertNull("neither", step("""{"words":$words}"""))
+    assertNull("not an object", step("\"yes\""))
+    assertNull(KiffClient.json.decodeFromString<bot.tafs.app.kiff.DoorsRead>(read(null)).sendConnect)
+  }
+
+  @Test fun theBatchIsReadAgainCheckedAndSentAsTafsCloudReadsIt() = runTest {
+    reads()
+    transport.answer(doors, 200, read(connect()))
+    transport.answer(doors, 200, read(connect()))
+    transport.answer("POST /v1/connections/batch", 200)
+    transport.answer(doors, 200, read(card()))
+    val m = model()
+    m.loadDoors("desk-ab12")
+    assertNotNull(m.state.value.doors["desk-ab12"]?.sendConnect?.connect)
+    assertFalse("the Cards are still to give", m.giveDoorTools("desk-ab12"))
+    assertEquals(
+      KiffClient.json.parseToJsonElement("""{"connections":[${connection("door_answer")},${connection("door_send")}]}"""),
+      bodyOf("POST /v1/connections/batch"),
+    )
+    assertNotNull(m.state.value.doors["desk-ab12"]?.sendConnect?.card)
+    assertNull(m.state.value.doors["desk-ab12"]?.sendError)
+  }
+
+  @Test fun theCardsAreSubmittedAsTafsCloudDraftedThem() = runTest {
+    reads()
+    transport.answer(doors, 200, read(card()))
+    transport.answer(doors, 200, read(card()))
+    transport.answer("POST /v1/me/agent-drafts", 200, """{"id":"drf_1","agent_id":"desk-ab12","status":"confirmed","version":"v1"}""")
+    transport.answer(doors, 200, read(null))
+    val m = model()
+    m.loadDoors("desk-ab12")
+    assertTrue(m.giveDoorTools("desk-ab12"))
+    assertEquals("desk-ab12", (bodyOf("POST /v1/me/agent-drafts")["agent_id"] as JsonPrimitive).content)
+    assertNull(m.state.value.doors["desk-ab12"]?.sendConnect)
+  }
+
+  /** Anything looser than the step's words is refused, with nothing sent: another host, or a Card to an address not paired. */
+  @Test fun aStepLooserThanItsWordsIsNeverSigned() = runTest {
+    for (step in listOf(connect(at = "https://elsewhere.example/v1/doors/mcp"), card(answerCard("""["ops@vendor.example","else@other.example"]""")))) {
+      transport.reset()
+      reads()
+      transport.answer(doors, 200, read(step))
+      val m = model()
+      m.loadDoors("desk-ab12")
+      assertFalse(m.giveDoorTools("desk-ab12"))
+      assertTrue(transport.requestsTo("POST /v1/connections/batch").isEmpty())
+      assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+      assertEquals(bot.tafs.app.model.CoachWords.ASK_NOT_THIS_CARDS, m.state.value.doors["desk-ab12"]?.sendError)
+    }
+  }
+
+  /** A step that changed since it was drawn is drawn again, and nothing is signed: the yes was to what was read. */
+  @Test fun aStepThatChangedSinceItWasShownSignsNothing() = runTest {
+    reads()
+    transport.answer(doors, 200, read(connect()))
+    transport.answer(doors, 200, read(card()))
+    val m = model()
+    m.loadDoors("desk-ab12")
+    assertFalse(m.giveDoorTools("desk-ab12"))
+    assertTrue(transport.requestsTo("POST /v1/connections/batch").isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+    assertEquals(bot.tafs.app.model.VersionWords.OUT_OF_DATE_CARD, m.state.value.doors["desk-ab12"]?.sendError)
+    assertNotNull("drawn again", m.state.value.doors["desk-ab12"]?.sendConnect?.card)
+  }
+}
