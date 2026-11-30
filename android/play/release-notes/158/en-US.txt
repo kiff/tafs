@@ -1,0 +1,2 @@
+• If the rules Coach asks you to agree to don't come through, the card now says so plainly, and Try again reads them again. Change something stays.
+• Connect apps: when tafs couldn't read which tafs were removed, an app's connections say so, instead of showing nothing to clear.
