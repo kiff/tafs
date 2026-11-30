@@ -258,6 +258,14 @@ screen: `SecureFlagPolicy.SecureOn` on the key's own dialog, `SecretWindowsTest`
 (`coachsDoorDraftIsDrawnFromTheBodyItSignsInCanonicalForm`, `approvingCoachsDoorDraftSignsExactlyItsBodyAndSendsThoseBytes`). Read again once a door was made
 from it, the card says tafs cloud's `draft_used` words as done (the ok colour, with no Approve), and a lapsed draft's
 `draft_lapsed` words as a problem (`aUsedDoorDraftReadsAsDoneNotAsAFailure`).
+**Every key it signs is drawn, or there's no card** (vectors/door-draft-keys.json, read by both phones). The whole `body` is
+signed, so `DoorDraft.read` gives no card, and so no Approve, when the body, its draft or a field carries a key the card doesn't
+draw (a key present with null counts), when a field can't be read (no name, a type other than string, number, boolean or enum,
+`max` off a string or not a positive whole number, `values` off an enum or not text, an enum without values), when `fields` or
+`outcomes` aren't lists of what they hold, when `text` isn't true or false, when the body's `draft_id` names another draft, or
+when it isn't an `api` door's. A string field's `max` is drawn ("order · string ≤ 40"). A key added to drafted doors later is
+drawn on every app first, with the vector, before tafs cloud sends it (`aDraftedDoorsBodyIsSignedOnlyWhenEveryKeyOfItIsDrawn`,
+iOS `testADraftedDoorsBodyIsSignedOnlyWhenEveryKeyOfItIsDrawn`).
 
 ### Setting up a deployment
 
@@ -315,6 +323,29 @@ call:
   angle brackets.
 - **Once per KIFF operation:** the provider's idempotency key is the permit's operation, and its answer is kept, so a
   retry sends nothing more. To a paired address, the provider sends it as `outbound`, under its own caps (chutchut).
+
+**Connecting them (`send_connect`).** The owner gives a taf its two tools and their Cards, the way Coach's connect step
+gives Coach's (`coach_tools_step`). The doors read (`GET /v1/tafs/{taf}/doors`) carries `send_connect` while the taf
+has an open email door and a tool isn't connected at this server yet, or a Card isn't in force:
+
+- **`connect`,** while a tool is missing: the batch for KIFF's gateway (`POST /v1/connections/batch`), one connection
+  per missing tool, named `door_answer_<taf>` and `door_send_<taf>` (the taf's id, lowercase, letters and digits), at
+  `/v1/doors/mcp` in verify mode, with `op` as the idempotency argument and `to` as the resource argument; and
+  `lines`, one per tool, saying what it does.
+- **`card`,** once both are connected: the draft of the Cards KIFF doesn't hold in force yet (`body`, for
+  `POST /v1/me/agent-drafts`, whose submit is the confirmation), with KIFF's own words for each (`cards`,
+  `card_title`). tafs cloud drafts them, never Coach, so what the step says holds: both open `irreversible` and hold
+  for the owner past their room; `door_answer`'s lists exactly the door's paired addresses on `to`, up to 10 a day;
+  `door_send`'s holds every call (a count of 0).
+- **`words`** (`title`, `intro`, `other`): the step's words in the person's language.
+
+`door_answer` is offered only with 1 to 100 paired addresses, which its Card can list (KIFF's most on one scope);
+otherwise only `door_send`. It's read from KIFF each time: gone once both tools are connected and both Cards are in
+force, and when KIFF doesn't answer the doors read without it. A same-named connection at another server doesn't count
+as connected. Only for a taf's managers, like the rest of the read, and only where the door's send is served.
+Only this draft covers a door tool: an approval in tafs refuses a Coach draft whose Cards cover any `door_answer_…` or
+`door_send_…`, even one in force already (`door_tool`, a redraft), so no second Card holds a door tool looser than
+the step said.
 
 ## Slack
 

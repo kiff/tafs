@@ -1,3 +1,4 @@
+import { coveredDoorTool } from "./doors/send.js";
 import { grantSuffix, isCheckoutPay, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection } from "./rules.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
 /**
@@ -74,7 +75,7 @@ export interface ApprovalGrant {
  */
 export const REDRAFT_CODES: ReadonlySet<string> = new Set(["rules_unpinned", "no_card", "vendor_name", "stray", "uncovered", "uncovered_elsewhere", "on_demand", "lifetime_cap", "lifetime_sum", "day_total_twice", "count_on_amount",
   "rules_on_exceed", "rules_missing", "rules_figures", "rules_unagreed_figure", "rules_unagreed", "rules_required", "rules_unsaid", "money_cards", "money_rules",
-  "pay_purchase", "pay_total", "pay_rules_unheld", "pay_within_limits", "pay_line_kept"]);
+  "pay_purchase", "pay_total", "pay_rules_unheld", "pay_within_limits", "pay_line_kept", "door_tool"]);
 /** The refusals Coach mends by having the owner agree to the rules first, then drafting again. */
 /**
  * Said with every refusal for rules not agreed: nothing waits for the owner until Coach shows the rules, so Coach shows
@@ -188,6 +189,10 @@ async function cardsChecked(ask: ApprovalAsk, draftID: string, grant: ApprovalGr
   // Coach drafts one rather than the card asking the same draft again (#1067).
   if (!draft.cards) return { outcome: "read_again", note: W.cardsUnread, code: "cards_unread" };
   if (!draft.cards.length) return { outcome: "answered", answer: `failed: the Card draft ${draftID} has no Card, so nothing in it covers the taf's tools and it isn't signed. Draft it again with a Card over each tool the taf's connections give it.`, note: W.noCard, code: "no_card" };
+  // A door's own send (doors/send.ts): its Cards are only send_connect's, given on the taf's doors in tafs, so what the
+  // owner read there holds. A Card here over a door tool, even one in force, isn't signed, whatever else it covers.
+  const door = coveredDoorTool(draft.cards);
+  if (door) return { outcome: "answered", answer: `failed: a Card in the draft covers "${door}", a door's own send. Its Cards are only the ones the owner gives on the taf's doors in tafs, never a draft's, so it isn't signed. Draft it again without "${door}".`, note: W.stray(door), code: "door_tool" };
   // An app set up on demand (kiff/planque#87), or one not yet proved on the managed route (kiff/planque#457), asks for
   // every change: a draft that lets one of its writes run outright isn't signed, and Coach hears why, so the default
   // holds here, not only in its words.

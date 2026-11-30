@@ -1,0 +1,1 @@
+• Een Card die geld kan uitgeven of iets onomkeerbaars kan doen, wordt nu in KIFF's eigen woorden getoond voordat je hem goedkeurt. Ontbreken KIFF's woorden, dan zegt de app dat in plaats van 'Goedkeuren' aan te bieden.

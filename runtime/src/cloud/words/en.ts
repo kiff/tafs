@@ -197,6 +197,8 @@ export const en = {
   browse_chrome_fact_blocked: "Banks and password managers stay blocked unless your phone allows each one.",
   browse_chrome_paired: (name: string) => `Paired with ${name}`,
   browse_switch_to_chrome: "Use your Chrome instead",
+  // A cloud route a site refused (captcha, bot check, denied, empty page): said in the switch's place (browse.ts).
+  browse_refused: "This site refused automated browsing.",
   browse_switch_to_cloud: "Use the cloud browser instead",
   browse_switch_ask_chrome: (taf: string, site: string) => `Change ${taf} to use my Chrome for ${site}.`,
   browse_switch_ask_cloud: (taf: string, site: string) => `Change ${taf} to use the cloud browser for ${site}.`,
@@ -982,6 +984,12 @@ export const en = {
   cts_up_to_asks: (n: string) => `Up to ${n} a day; after that, each one waits for you.`,
   cts_up_to_shared: (n: string, other: string) => `Up to ${n} a day, counted with “${other}”.`,
   cts_always_asks: "Each one waits for your approval.",
+  // A taf's door tools to connect (doors/send.ts, send_connect): the step's title, intro and a line per tool.
+  ds_title: (taf: string) => `Let ${taf} write from its email door`,
+  ds_intro: (taf: string) => `${taf} reads what its door receives. To write back, it needs two tools, each under a Card you approve next.`,
+  ds_door_answer: "Answer: sends one of the fixed answers you approved, by its name, only to addresses its Card lists.",
+  ds_door_send: "Send: sends a message it wrote, only once you approve that message.",
+  ds_other: "A message to any other address waits for you.",
   // The guidance before Coach's first approval (its Cards): what it allows, what still waits, what the approval signs, how to stop.
   // The tools and limits under it come from the Cards themselves (coachToolsStep). The app picks the button by its biometric:
   // an approval is never signed with the screen lock or a passcode, so there is no passcode button. A computer approves with a
