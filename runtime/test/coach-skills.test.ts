@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fourteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@20", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@41", "did-this-happen@1", "draft-the-card@61", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@23", "set-up-a-taf@17", "the-dial@8", "the-tafs@2", "usage-and-plans@3"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@21", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@41", "did-this-happen@1", "draft-the-card@61", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@23", "set-up-a-taf@17", "the-dial@8", "the-tafs@2", "usage-and-plans@3"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -124,7 +124,7 @@ describe("Coach's skills, as files", () => {
       // finalises or sends and to whom, and refuses the send without them, or when the taf can also change clients.
       // a-browser-taf at 2,185 (@20: a taf that pays at checkouts runs in the hosted browser, browse reason pays; a test purchase, 30 Nov, forced a chat taf that pays to reason door); at 2,175 (@19: a pay's grant carries KIFF's purchase rule; @18: the category and its filters for the cheapest, and its seller and delivery; @17 adds how a taf names its links; @16: a list read by the shop's own sort); at 1,880: its Card names the grant's own tools (browse_open_4vxj; KIFF refused a Card naming
       // browse_open), and a taf opens one page at a time (seven opens at once stalled the owner's Chrome, 29 Nov).
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2065, "connect-an-app": 2520, "draft-the-card": 2870, "name-the-tools": 1980, "a-browser-taf": 2185 };
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2065, "connect-an-app": 2520, "draft-the-card": 2870, "name-the-tools": 1980, "a-browser-taf": 2270 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -706,6 +706,15 @@ describe("Coach's core", () => {
     expect(body).toContain("Card approved, nothing else waiting: show result that turn. Its draft stays confirmed and unclaimed until then, never a reason to stop.");
     expect(body).toContain("Only after a failed result does a confirmed, unclaimed draft mean the taf didn't start.");
     expect(body).not.toContain("once they answer. A draft that's confirmed but not claimed means the taf didn't start.");
+  });
+
+  // A site that refuses the hosted browser (a captcha, a bot check, an empty page) stops that route: Coach never moves the
+  // taf to the owner's Chrome to get past it, nor proposes to, and a robots.txt allow isn't the site's permission.
+  it("stops at a site that refuses the hosted browser, and never moves the taf to the owner's Chrome to get past it", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("**A site that refuses it** (a captcha, a bot check, an access-denied or empty page) stops that route");
+    expect(body).toContain("Never move it, or propose moving it, to the owner's Chrome to get past a refusal, and never retry the site another way.");
+    expect(body).toContain("A site's robots.txt allowing it is not the site's permission.");
   });
 
   // 30 Nov, a test purchase: a taf the owner asks in its chat, which pays at checkouts in the hosted browser, had no
