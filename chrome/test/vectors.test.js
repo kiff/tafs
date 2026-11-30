@@ -101,7 +101,8 @@ test("every step planque signs is taken by checkStep, and its ops are exactly th
   const src = readFileSync(new URL("../src/runner.js", import.meta.url), "utf8");
   const body = src.slice(src.indexOf("async dispatch(run, step)"));
   const ops = [...body.slice(0, body.indexOf("default:")).matchAll(/case "([a-z_]+)":/g)].map((x) => x[1]);
-  assert.deepEqual(relay.steps.map((m) => m.body.op).sort(), [...ops].sort());
+  // Every op has a step in the vector (read_page has two: one subtree, and on from a read's next_ref), and none other.
+  assert.deepEqual([...new Set(relay.steps.map((m) => m.body.op))].sort(), [...ops].sort());
 });
 
 test("the extension's answers sign exactly the vector's bodies: a page, a refusal, handed, and the person's Done and Not now", async () => {
