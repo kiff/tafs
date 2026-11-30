@@ -185,6 +185,7 @@ export const id: Words = {
   browse_switch_ask_cloud: (taf, site) => `Ubah ${taf} agar memakai browser cloud untuk ${site}.`,
   browse_reason_schedule: (taf, time) => `Coach memilih browser cloud karena ${taf} berjalan pukul ${time}, saat Anda mungkin sedang tidak ada.`,
   browse_reason_door: (taf) => `Coach memilih browser cloud karena ${taf} memproses pesan begitu masuk, saat Anda mungkin sedang tidak ada.`,
+  browse_reason_pays: (taf) => `Coach memilih browser cloud karena ${taf} membayar untuk Anda saat checkout, setelah Anda menyetujui setiap pembelian. Di Chrome Anda, Anda akan membayar sendiri.`,
   browse_reason_signed_in: (taf) => `Coach memilih Chrome Anda karena ${taf} memerlukan info masuk yang sudah ada di dalamnya.`,
   browse_reason_occasional: (taf) => `Coach memilih Chrome Anda karena ${taf} hanya berjalan saat Anda memintanya.`,
   browse_health_signed_in_today: (time) => `Masuk · diperiksa hari ini pukul ${time}`,

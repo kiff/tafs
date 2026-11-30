@@ -185,6 +185,7 @@ export const zhHant: Words = {
   browse_switch_ask_cloud: (taf, site) => `把 ${taf} 改成在 ${site} 使用雲端瀏覽器。`,
   browse_reason_schedule: (taf, time) => `Coach 選了雲端瀏覽器，因為 ${taf} 在 ${time} 執行，那時您可能不在。`,
   browse_reason_door: (taf) => `Coach 選了雲端瀏覽器，因為 ${taf} 會在訊息一到就處理，那時您可能不在。`,
+  browse_reason_pays: (taf) => `Coach 選了雲端瀏覽器，因為 ${taf} 會在您核准每筆購買後，於結帳時替您付款。在您的 Chrome 中，您需要自己付款。`,
   browse_reason_signed_in: (taf) => `Coach 選了您的 Chrome，因為 ${taf} 需要裡面既有的登入資訊。`,
   browse_reason_occasional: (taf) => `Coach 選了您的 Chrome，因為 ${taf} 只在您要求時執行。`,
   browse_health_signed_in_today: (time) => `已登入 · 今天 ${time} 檢查`,
