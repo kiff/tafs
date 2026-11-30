@@ -723,7 +723,9 @@ a skill states only what's live. A job that wants items from a list (the cheapes
 uses the shop's own sort and filters, from its search address or the sort links its read gives,
 rather than reading a whole list page through: what's sorted first lands in the first part
 (`a-browser-taf@16`). A job that reports pages gives each link a readable name, as a Markdown
-link (`a-browser-taf@17`).
+link (`a-browser-taf@17`). For the cheapest of a kind of thing, the shop's category with its filters
+(size, type) comes before a search by words, which mixes in accessories, and each item reported
+names its seller and whether it delivers (`a-browser-taf@18`).
 
 ## Coach's own tools
 
