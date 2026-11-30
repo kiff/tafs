@@ -104,6 +104,29 @@ class ChatKiffTest {
     assertEquals(listOf(false, true, false), m.messages().map { it.pageTurn })
   }
 
+  /**
+   * tafs cloud's own line in the thread (`note: true`: "Continued after a break: …" where a chat that went quiet carries on, the
+   * week-one note) is a note, whatever its kind: never the taf's words, so it never ends the wait for the taf's answer.
+   */
+  @Test fun aNoteInTheThreadIsANoteNotTheTafsWords() = runTest {
+    readsOf()
+    val continued = """{"id":"continued.s2","at":"2026-10-28T08:40:00Z","from":"taf","kind":"continued","text":"Continued after a break: the taf can still see the last messages above.","session":"s2","note":true}"""
+    transport.answer(conversation, 200, thread(owner("buy the pens", "2026-10-28T08:00:00Z"), taf("Done.", "2026-10-28T08:00:05Z"),
+      continued, owner("buy them again", "2026-10-28T08:40:00Z", session = "s2"),
+      // An owner's line marked as a note stays the owner's message: only tafs cloud's own line is a note.
+      """{"at":"2026-10-28T08:40:01Z","from":"owner","text":"hi","session":"s2","note":true}"""))
+    val m = model()
+    m.loadChat("refunds-1")
+    assertEquals(
+      listOf(ChatMessage.Kind.message, ChatMessage.Kind.message, ChatMessage.Kind.note, ChatMessage.Kind.message, ChatMessage.Kind.message),
+      m.messages().map { it.kind },
+    )
+    assertEquals("Continued after a break: the taf can still see the last messages above.", m.messages()[2].text)
+    // A chat's files go under its last answer from the taf, never under the note: the new chat has no answer yet.
+    val items = m.messages().map { ChatItem.Message(it) }
+    assertEquals(mapOf("s1" to 1), bot.tafs.app.model.Chat.lastAnswers(items))
+  }
+
   /** A taf hands a setting to Coach with an `ask_coach` card (kiff/tafs#476, gap 15): it's in its chat at its time, and no other card is. */
   @Test fun aTafsAskCoachCardIsInItsChatAndNoOtherCardIs() = runTest {
     readsOf()

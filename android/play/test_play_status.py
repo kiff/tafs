@@ -55,6 +55,21 @@ class PlayStatus(unittest.TestCase):
             "wear:internal: no release",
         ], out)
 
+    def test_a_staged_rollout_says_its_share_of_users(self):
+        self.assertEqual([
+            "production: 160 (1.60.0) · inProgress · 10% of users · 160",
+            "production: 159 (1.59.0) · halted · 2.5% of users · 159",
+            "production: 158 (1.58.0) · completed · 158",
+        ], p.lines([{"track": "production", "releases": [
+            {"name": "160 (1.60.0)", "status": "inProgress", "userFraction": 0.1, "versionCodes": ["160"]},
+            {"name": "159 (1.59.0)", "status": "halted", "userFraction": 0.025, "versionCodes": ["159"]},
+            # A share on a completed release says nothing.
+            {"name": "158 (1.58.0)", "status": "completed", "userFraction": 0.5, "versionCodes": ["158"]},
+        ]}]))
+        # Anything but a fraction of users in (0, 1] says nothing.
+        for odd in (None, True, "0.1", 0, -0.2, 1.5, float("nan")):
+            self.assertEqual("", p.share({"status": "inProgress", "userFraction": odd}), odd)
+
     def test_only_track_name_status_and_codes_are_printed(self):
         text = "\n".join(p.lines(p.read("tok")))
         self.assertNotIn("edit_1", text)

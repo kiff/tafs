@@ -586,6 +586,8 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
     when {
       state.approvalKeyLost -> ApprovalKeyLine()
       !state.planqueReady -> Text(CoachWords.NOT_CONNECTABLE, style = scaled(14, color = Theme.soft))
+      // A taf with no app: KIFF's draft and no grant, so there's no connection to draw, only its Card.
+      bot.tafs.app.app.AppModel.isNoAppCard(c) -> NoAppApproval(c, draft, state, actions, busy, setup)
       // Still not drawable a minute after the phone began reading it again: said, with Try again, never "Reading…" for ever.
       grant == null && c.id in state.cardsNotRead ->
         DraftNotRead(Words.Connect.approveNotRead(why = state.connectionsError ?: Words.Error.onOurSide)) { actions.retryCards() }
@@ -834,6 +836,46 @@ internal fun windowWordsFor(c: SetupComponent, windowWords: String?, windowSetup
  */
 internal fun approvalHeld(state: AppState, grantId: String?): Boolean =
   state.connecting != null && (state.connecting == grantId || !state.vendorPageLeft)
+
+/**
+ * A taf with no app's approval (docs/chat.md): it works only from its door, so its card names KIFF's draft and no grant. What's
+ * drawn is KIFF's draft as read, and Approve signs that draft alone (`tafs.cards.v1`). It's offered only on tafs cloud's mark that
+ * the fingerprint signs the Card (`signs.card == true`), with the draft read and holding no Card: unmarked, marked `false`, or a
+ * draft with a Card, and there's no Approve, only Decline. The app infers nothing from the missing grant.
+ */
+@Composable
+private fun NoAppApproval(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft?, state: AppState, actions: CoachActions, busy: Boolean, setup: String?) {
+  val id = c.draft ?: return
+  when {
+    draft != null -> DraftCardsView(draft)
+    state.draftErrors[id] != null -> DraftNotRead(state.draftErrors.getValue(id)) { actions.loadDraft(id) }
+    else -> Text(CoachWords.READING_KIFF_WORDS, style = scaled(13, color = Theme.soft))
+  }
+  val offered = noAppOffered(c, draft)
+  val readiness = LocalApprovalReadiness.current
+  if (offered && readiness != bot.tafs.app.model.ApprovalReadiness.Ready) ApprovalsUnavailable(readiness)
+  val biometry = LocalBiometry.current
+  val windowWords = windowWordsFor(c, state.windowWords, state.windowSetup, setup)
+  Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    if (offered && readiness == bot.tafs.app.model.ApprovalReadiness.Ready) OutlineButton(
+      when {
+        state.connecting == bot.tafs.app.app.AppModel.noAppConnecting(c) -> state.connectStep ?: Words.Approval.approving
+        windowWords != null -> Words.Approval.approve
+        else -> Words.Approval.approveWith(biometry)
+      },
+      { actions.approve(c, null, draft?.version) },
+      Modifier.weight(1f).confirms().testTag("no-app-approve-" + c.id),
+      enabled = !busy,
+    )
+    OutlineButton(Words.Coach.Approval.decline, { actions.answer("approval", c.id, "declined") }, Modifier.weight(1f), color = Theme.no, enabled = !busy)
+  }
+  windowWords?.takeIf { offered && state.connecting == null }?.let { Text(it, style = scaled(12, color = Theme.dim)) }
+}
+
+/** Whether a no-app card offers Approve: tafs cloud's mark that it signs the Card, and KIFF's draft read at a version, with no Card. */
+internal fun noAppOffered(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft?): Boolean =
+  c.signs?.card == true && c.signs?.nothingToSign != true && draft != null && !draft.signed && draft.version.isNotBlank() &&
+    draft.cards?.isEmpty() == true
 
 /** Back in tafs with no link from the vendor's page: the same page again (planque takes it until its approve expires). */
 @Composable

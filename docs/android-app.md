@@ -279,7 +279,11 @@ and counts in its own band, from 400,000,001 (docs/watch-wear.md, Versions).
 or on a merge to main that raises `versionCode` (the `version` job compares it with the commit
 before), once `test` and `ui` passed, in the `android-release` environment. No reviewer is required: an
 internal release goes out on that merge, with CI, the reviews and the internal track as its
-guardrails. Promoting a release beyond internal (Play review) is the owner's, in Play.
+guardrails. Promoting a release beyond internal (Play review) is the owner's, in Play. **A promote to production
+is a staged rollout by default**: Play's staged rollout for a share of users (10% to start), raised in steps while
+Android vitals' crash and ANR rates hold, and halted in Play when they don't (a halt stops new installs; anyone who has
+it keeps it until the next version). A rollout to everyone at once is the exception, said with the promote. Play
+status shows the share while a rollout is under way or halted.
 
 **One Play edit at a time.** On Play, a newer edit for the app makes an edit still open expire (on 30 Nov a status read cut
 159's upload: "This edit has expired"). The phone's release and the watch's share one concurrency group (`play-edits`, never
@@ -318,7 +322,7 @@ than the build's commits nothing.
 - **Where tafs stands on Play, read only** (`.github/workflows/play-status.yml`, by hand and at 06:17 and 17:17 UTC, beside
   the App Store's `store-status.yml`): `android/play/play_status.py` opens an edit, reads every track and deletes the edit
   unsaved, so nothing is uploaded, changed or sent for review, and managed publishing never sees it. It prints one line per
-  release (track, release name, status, version codes) to the run's summary, and nothing else: no ids, tokens or countries.
+  release (track, release name, status, a staged rollout's share of users, version codes) to the run's summary, and nothing else: no ids, tokens or countries.
   It can make only those three calls, by their exact shape, and the file never names Play's save call: the job checks that
   with a grep before any token exists, and `test_play_status.py` checks it too. Same workload identity as the uploads.
 - **The Wear OS watch** has its own release job (`wear-release`), track (`wear:internal`) and variable (`WEAR_UPLOAD`),
@@ -659,6 +663,16 @@ to say, in `status_words`. On the taf's Card tab its
 connection says the same, with **Sign in again**: one approval, then the vendor's own page
 (`AppModel.reconnect`), and "Connected" only once planque answers connected.
 
+**A Card in force in KIFF's own words** (tafs cloud's `CardView.lines`, from KIFF's mandates read): the Card tab draws the
+front Card's limits from KIFF's lines when it sends them, as its owner signed it: what it opens and its purchase rule
+("Buys: asks you each time · up to €5.00 a purchase · …"). They're drawn as sent (`KiffCardLines`), each line `visible`, in
+place of the app's words for its limits (`CardLines`). Several Cards shown as one (`cards[].lines`) keep a block per Card,
+never merged, so a limit each Card holds reads on each, and only when `ids` is there and its Cards are exactly `cards`' ids;
+a top-level `lines` is read only for a single Card (no `ids`). It's all or nothing, so no Card is drawn with fewer limits than
+it has: any line that isn't text makes its whole list absent, and any Card of `cards` that doesn't read, or has no id or no
+line left once direction characters are out, makes the group's. Blank lines are left out. Without KIFF's lines, the page is as before (`TafCard.kiffBlocks`, `KiffCardLinesTest`). As the iPhone
+(tafs#2473) and the Mac do.
+
 A change of a kind the app doesn't know is ignored; coming back to the app reads everything
 again. Opening a chat no longer reads it on a timer: a run at work is followed on its stream, and
 the timer is left only where nothing else tells the phone (a trial's chat, a run whose stream
@@ -711,6 +725,22 @@ it** (`AppState.mayAskCoachAbout`), as on the iPad: this Ask Coach, a health lin
 Ask Coach, Needs you's "Change the limit in Coach" (changing a limit is changing the taf's Card), and the bar's Coach on the
 taf's page (`openCoachOn`), which for anyone else opens Coach as it was, never on the taf. The request sheet's **Try the reply now**
 is the door reply's alone. A `taf` live update reads it again where the page has.
+
+**A taf's door tools and their Cards** (`send_connect`, docs/doors.md, "Connecting them"; `SendConnectStep` under the doors in
+Setup › Starts when): while the taf has an open email door and its two door tools or their Cards aren't given yet, tafs cloud's
+step is drawn in its own words (title, why, what any other address does) with a line for each tool to connect, or each Card in
+KIFF's own lines. One button, **Approve with your fingerprint** (the app's own words: tafs cloud sends none for it yet), gives it
+(`AppModel.giveDoorTools`). The step is read again first, and one that changed since it was drawn is drawn again with nothing
+signed. Then the phone holds it to the step's words (`DoorSendCheck`, against the shared `vectors/door-send-connect.json`, 34
+cases):
+- the batch only for this taf's `door_answer_<taf>`/`door_send_<taf>`, in verify mode at **this app's own** tafs cloud's
+  `/v1/doors/mcp`, `op` and `to`, and no other key;
+- the Cards only as the step says: one grant each, opening `irreversible` alone, held for the owner past their room, one count a
+  calendar day; door_answer to exactly the open email door's paired addresses, door_send with no scope and a count of 0.
+
+Anything looser is refused with nothing signed. The batch goes to KIFF's gateway signed (`connectBatch`), and the Cards' draft is
+submitted behind its own fingerprint (`submitDraft`), whose prompt is the step's title. A Card the step can't word
+(`unworded`) isn't offered (`DoorSendCheckTest`, `DoorSendConnectTest`).
 
 **Its health** ([reliability.md](reliability.md#its-health); `HealthLines`, `TafWork.health`)
 shows under the summary line. An idle taf's summary line is its first reason, and health's first
@@ -1391,6 +1421,16 @@ that disagrees with the mark is never signed (`AppModel.stepMatchesMark`): `card
 "What you're asked to approve changed since it was shown. Read it again, then approve." and the thread
 is read again. No mark: any step.
 iPhone and iPad draw it the same way.
+
+**A taf with no app** (docs/chat.md, tafs cloud's `markNoApp`): a taf that works only from its door has an
+approval card with KIFF's draft and no grant (`AppModel.isNoAppCard`). There's no connection to draw, so the card
+draws only KIFF's draft (`NoAppApproval`, `DraftCardsView`). It offers Approve only on tafs cloud's mark that the
+fingerprint signs the Card (`signs.card == true`, not `takes: "none"`), with the draft read at a version and holding no Card
+(`noAppOffered`). Unmarked, `card: false`, a draft with a Card or one not read yet: Decline only. The app never treats
+a missing grant as "no app". Approve sends `{draft, shown_draft, session}` with **no `grant` key**, nothing in `can`, and
+signs only a `cards` step for that draft at the version shown (`tafs.cards.v1`, `expectedApprovalMessage`); any other
+step is refused before a prompt. Such a card waits on no planque grant (`cardsWaiting` leaves it out), so it never
+sits on "Reading what it asks for…". As the Mac (tafs-macos#330) does.
 
 **One fingerprint for a key and its Card** (`kiff.requests.v1`, docs/secure-connection.md). From
 Coach's card with a Card's draft, on a phone with an approval key, the key sheet's button asks tafs

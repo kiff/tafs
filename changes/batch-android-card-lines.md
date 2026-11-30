@@ -1,0 +1,1 @@
+- **Android: a Card in force reads in KIFF's own words.** The Card tab draws the Card's limits from KIFF's lines when tafs cloud sends them, its purchase rule included, a block per Card and never merged, in place of the app's own words. Without them it's as before. [docs/android-app.md](../docs/android-app.md)
