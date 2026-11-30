@@ -433,7 +433,9 @@ things (`runtime/src/cloud/approval.ts`):
   **The rules the owner agreed, as data** (`rules.ts`). A rules `notice` may carry, beside its
   lines, `rules: [{tool, over: "ask" | "refuse"}]`: one entry per tool the draft will cover, at
   most 64, `tool` as planque names it before KIFF's suffix (`send_reply`, not `send_reply_k3f9`),
-  since the rules are agreed before the tools are declared. The `confirm` that agrees to them
+  since the rules are agreed before the tools are declared. A taf with no tools (a door that answers
+  by itself) has `rules: []`: the owner agrees to the notice's words and to no tool, so a Card
+  covering a write after it is still refused as never agreed. The `confirm` that agrees to them
   names it (`agrees: "<notice id>"`), and the owner agrees by tapping its option `agree`. The
   apps draw both cards as before and ignore the fields. At the check, tafs cloud reads the card's
   conversation with the person's access and takes the newest agreement: only the person's own
