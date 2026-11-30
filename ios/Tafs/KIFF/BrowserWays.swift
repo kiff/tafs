@@ -99,15 +99,35 @@ enum BrowserWays {
     }
 
     /// How a taf uses websites, on its setup (`browsing`): its sites, its way and the way's words, Coach's reason in tafs
-    /// cloud's words (`why`), and the other way's button, an ask to Coach (`switch`).
+    /// cloud's words (`why`), and the other way's button, an ask to Coach (`switch`); or, on a route a site refused, tafs
+    /// cloud's line for that in the button's place (`refused`), and no button.
     struct Browsing: Decodable, Equatable, Sendable {
         let sites: [String]
         let way: String
         let wayWords: WayWords
         /// Coach's reason, in tafs cloud's words ("Coach chose the cloud browser because File invoices runs at 8:00, …").
         let why: String?
-        /// The other way's button: its words, and what it writes in Coach's box (`ask`); nil when tafs cloud offers none.
+        /// The other way's button: its words, and what it writes in Coach's box (`ask`); nil when tafs cloud offers none,
+        /// and always on a refused route.
         let switchTo: Switch?
+        /// A site refused this route's browser (a captcha, a bot check, an access-denied or empty page): tafs cloud's line,
+        /// drawn as sent, and the sites. Moving the taf to the owner's Chrome would get past the site's answer, so a refused
+        /// route never offers the switch, even one sent with it.
+        let refused: Refused?
+
+        struct Refused: Decodable, Equatable, Sendable {
+            let words: String
+            let sites: [String]
+            enum CodingKeys: String, CodingKey { case words, sites }
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                guard let words = BrowserWays.text(c, .words) else {
+                    throw DecodingError.dataCorruptedError(forKey: .words, in: c, debugDescription: "a refusal with no words")
+                }
+                self.words = words
+                sites = (((try? c.decodeIfPresent([String].self, forKey: .sites)) ?? nil) ?? []).compactMap(BrowserWays.shown)
+            }
+        }
 
         struct Switch: Decodable, Equatable, Sendable {
             let button: String
@@ -125,7 +145,7 @@ enum BrowserWays {
             }
         }
 
-        enum CodingKeys: String, CodingKey { case sites, way, wayWords = "way_words", why, switchTo = "switch" }
+        enum CodingKeys: String, CodingKey { case sites, way, wayWords = "way_words", why, switchTo = "switch", refused }
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             guard let way = BrowserWays.text(c, .way), BrowserWays.known(way) else {
@@ -135,7 +155,8 @@ enum BrowserWays {
             wayWords = try c.decode(WayWords.self, forKey: .wayWords)
             sites = (((try? c.decodeIfPresent([String].self, forKey: .sites)) ?? nil) ?? []).compactMap(BrowserWays.shown)
             why = BrowserWays.text(c, .why)
-            switchTo = (try? c.decodeIfPresent(Switch.self, forKey: .switchTo)) ?? nil
+            refused = (try? c.decodeIfPresent(Refused.self, forKey: .refused)) ?? nil
+            switchTo = refused == nil ? ((try? c.decodeIfPresent(Switch.self, forKey: .switchTo)) ?? nil) : nil
         }
     }
 

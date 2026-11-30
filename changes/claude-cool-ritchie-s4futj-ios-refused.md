@@ -1,0 +1,1 @@
+- **iPhone: a route a site refused offers no switch to the owner's Chrome.** When tafs cloud's `browsing` carries `refused` (a captcha, a bot check, an access-denied or empty page), the taf's setup draws its line and the refused sites as sent, in place of "Use your Chrome instead", and never offers that button, even one sent beside it. Without `refused`, it reads as before.
