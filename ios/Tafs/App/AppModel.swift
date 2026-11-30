@@ -1465,7 +1465,93 @@ final class AppModel: ObservableObject {
         let pairing: String
         let lookup: String
         let secret: String
+        /// A code Chrome showed and this phone claimed (docs/chrome.md, "Pairing by QR"), whose proofs also bind the lookup.
+        var qr = false
         var code: String { ChromePairing.code(lookup: lookup, secret: secret) }
+
+        /// Whether `proof` is the extension's own over `key` and its offer, under this pairing's secret (and lookup, for a
+        /// code Chrome showed).
+        func extensionProofHolds(key: Data, proof: String, kiffOffer: String) -> Bool {
+            qr ? ChromePairing.QR.extensionProofHolds(ChromePairing.QR.Code(lookup: lookup, secret: secret), chromeKey: key, proof: proof, kiffOffer: kiffOffer)
+                : ChromePairing.extensionProofHolds(secret: secret, key: key, proof: proof, kiffOffer: kiffOffer)
+        }
+
+        /// This phone's proof of its key and the extension's: the form for a code Chrome showed binds the lookup too.
+        func phoneProof(phoneKey: Data, chromeKey: Data) -> String {
+            qr ? ChromePairing.QR.phoneProof(ChromePairing.QR.Code(lookup: lookup, secret: secret), phoneKey: phoneKey, chromeKey: chromeKey)
+                : ChromePairing.phoneProof(secret: secret, phoneKey: phoneKey, chromeKey: chromeKey)
+        }
+    }
+
+    /// A pairing claimed from a code Chrome showed, whose extension proved its key: the match code to ask the owner about,
+    /// and the offer.
+    struct ChromeQRClaimed: Equatable {
+        let pairing: ChromePairingInProgress
+        let offer: PlanqueClient.ChromeOffer
+        let match: String
+    }
+
+    /// What a code Chrome showed led to: the match question, or why not.
+    enum ChromeQROutcome: Equatable {
+        case claimed(ChromeQRClaimed)
+        /// The text isn't a pairing code of ours (a URL, another version, a typo).
+        case notACode
+        /// No Chrome shows that code now (expired, or claimed already).
+        case gone
+        /// The extension's proof didn't hold: nothing was paired.
+        case proofFailed
+        case failed(String)
+    }
+
+    /// Claims the pairing a Chrome shows, from its typed code or a QR's text (docs/chrome.md, "Pairing by QR"), as Android's
+    /// `claimChromeQr`. First the Chrome behind the code is read, claiming nothing, and its proof checked under the code's
+    /// secret, which planque never sees, so planque can't swap the key unseen. Then the claim, with this phone's proof over
+    /// that key; the claim's offer must be the Chrome that was read, byte for byte, or the pairing ends. Only then is the
+    /// match code worked out, for the owner to compare with the side panel's before Face ID.
+    func claimChromeQR(_ text: String, typed: Bool) async -> ChromeQROutcome {
+        guard let code = typed ? ChromePairing.QR.code(typed: String(text.prefix(40))) : ChromePairing.QR.code(qr: text) else { return .notACode }
+        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant else { return .failed(Words.Error.ours) }
+        // Only the approval key pairs a Chrome, as with the phone's own code.
+        let phoneKey = signer.approvalPublicKeyDER
+        guard !phoneKey.isEmpty else { return .failed(Words.Approval.viewOnly) }
+        let signer = self.signer
+        planque.tenant = tenant
+        planque.signer = { try signer.signConfirmed($0) }
+        defer { planque.signer = nil }
+        func failed(_ error: Error) -> ChromeQROutcome {
+            if let e = error as? PlanqueClient.PlanqueError, case .server(404, _, _) = e { return .gone }
+            return .failed("\(error.localizedDescription)")
+        }
+        let read: PlanqueClient.ChromeOffer
+        do { read = try await planque.readStartedChrome(lookup: code.lookup) } catch { return failed(error) }
+        let unclaimed = ChromePairingInProgress(pairing: "", lookup: code.lookup, secret: code.secret, qr: true)
+        guard let chromeKey = ChromePairing.base64URLDecoded(read.key),
+              unclaimed.extensionProofHolds(key: chromeKey, proof: read.proof, kiffOffer: read.kiffOffer),
+              Self.chromeKIFFDevice(read) != nil else { return .proofFailed }
+        let claimed: PlanqueClient.ChromePairingClaimed
+        do {
+            claimed = try await planque.claimChromePairing(lookup: code.lookup, phoneKey: ChromePairing.base64URL(phoneKey),
+                                                           phoneProof: unclaimed.phoneProof(phoneKey: phoneKey, chromeKey: chromeKey))
+        } catch {
+            return failed(error)
+        }
+        let p = ChromePairingInProgress(pairing: claimed.pairing, lookup: code.lookup, secret: code.secret, qr: true)
+        guard let offer = claimed.state.offer, offer.key == read.key, offer.proof == read.proof, offer.kiffOffer == read.kiffOffer else {
+            try? await planque.cancelChromePairing(p.pairing)
+            return .proofFailed
+        }
+        return .claimed(ChromeQRClaimed(pairing: p, offer: offer, match: ChromePairing.QR.matchCode(code, chromeKey: chromeKey, phoneKey: phoneKey)))
+    }
+
+    /// Ends a claimed pairing from a code Chrome showed: the owner said the codes differ, or left before confirming. Best
+    /// effort; it ends on planque by itself too.
+    func cancelChromeQR(_ p: ChromePairingInProgress) async {
+        guard p.qr, let tenant = kiffTenant else { return }
+        let signer = self.signer
+        planque.tenant = tenant
+        planque.signer = { try signer.signConfirmed($0) }
+        defer { planque.signer = nil }
+        try? await planque.cancelChromePairing(p.pairing)
     }
 
     func openChromePairing() async -> ChromePairingInProgress? {
@@ -1514,7 +1600,7 @@ final class AppModel: ObservableObject {
         case "waiting_for_phone":
             // Another extension that used the lookup can't prove its key: it doesn't have the secret.
             guard let offer = state.offer, let key = ChromePairing.base64URLDecoded(offer.key),
-                  ChromePairing.extensionProofHolds(secret: p.secret, key: key, proof: offer.proof, kiffOffer: offer.kiffOffer),
+                  p.extensionProofHolds(key: key, proof: offer.proof, kiffOffer: offer.kiffOffer),
                   Self.chromeKIFFDevice(offer) != nil else { return .refused }
             return .offered(offer)
         case "contested", "confirmed":
@@ -1535,13 +1621,18 @@ final class AppModel: ObservableObject {
                        replacing old: PlanqueClient.Chrome? = nil, shown: [ChromePairing.Carried] = []) async -> Bool {
         guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant,
               let chromeKey = ChromePairing.base64URLDecoded(offer.key),
-              ChromePairing.extensionProofHolds(secret: p.secret, key: chromeKey, proof: offer.proof, kiffOffer: offer.kiffOffer),
+              p.extensionProofHolds(key: chromeKey, proof: offer.proof, kiffOffer: offer.kiffOffer),
               let kiffDevice = Self.chromeKIFFDevice(offer) else { return false }
         let gen = accountGeneration
         let name = ChromePairing.name(typed, browser: Words.Chrome.browserOn(browser: offer.browser, system: offer.os))
         let phoneKey = signer.approvalPublicKeyDER
         guard !phoneKey.isEmpty else { return false }
         var confirmation = ChromePairing.confirmation(secret: p.secret, chromeKey: chromeKey, name: name, phoneKey: phoneKey)
+        // A code Chrome showed: this phone's proof is the one that binds the lookup too, as the claim's was.
+        if p.qr {
+            confirmation = ChromePairing.Confirmation(chromeKeySHA256: confirmation.chromeKeySHA256, name: confirmation.name,
+                                                      phoneKey: confirmation.phoneKey, phoneProof: p.phoneProof(phoneKey: phoneKey, chromeKey: chromeKey))
+        }
         // Replacing a Chrome ("Your Chrome" 1): the connections on it move, read again just now so the owner signs what is live,
         // and the fingerprint signs them inside the pairing the extension checks. With nothing chosen, nothing moves.
         if let picked = old {

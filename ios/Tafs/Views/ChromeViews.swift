@@ -161,6 +161,12 @@ struct ChromesView: View {
 /// Pairing a Chrome (docs/chrome.md, "Pairing"): the phone shows a code whose last six characters only it knows, the owner
 /// types it into Chrome, and the phone shows that Chrome only once its proof holds under that secret. Then the owner names
 /// it, and Face ID or Touch ID signs. Nothing is paired from the code alone.
+///
+/// Or the other way ("Pairing by QR"): Chrome shows a code, and the owner types it here (**Type the code instead**). The
+/// model reads the Chrome behind it, checks its proof and claims it; the sheet then asks the match question (the four
+/// characters the side panel shows), and only **Yes, it does** goes on to the same name and confirm. **No** ends the
+/// pairing on planque. A claim the owner leaves unconfirmed is ended when the sheet closes. As Android's sheet; scanning the
+/// QR waits for the camera's words.
 struct PairChromeView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
@@ -171,6 +177,14 @@ struct PairChromeView: View {
     @State private var sending = false
     /// The paired Chrome this one replaces ("Your Chrome" 1), by id; none is "a new Chrome".
     @State private var replacingID: String?
+    /// A code Chrome showed: the typed field while it's open, a claim waiting for the match question, and the line that says
+    /// why a code didn't lead to one.
+    @State private var typing = false
+    @State private var typed = ""
+    @State private var claiming = false
+    @State private var matching: AppModel.ChromeQRClaimed?
+    @State private var qrLine: String?
+    @State private var paired = false
 
     private var replacing: PlanqueClient.Chrome? { model.chromes?.first { $0.id == replacingID } }
 
@@ -192,6 +206,12 @@ struct PairChromeView: View {
             }
         }
         .task { await run() }
+        .onDisappear {
+            // A claim from a code Chrome showed that the owner left unconfirmed ends now, not when it expires.
+            guard !paired else { return }
+            let left = matching?.pairing ?? (pairing?.qr == true ? pairing : nil)
+            if let left { Task { await model.cancelChromeQR(left) } }
+        }
     }
 
     @ViewBuilder private var content: some View {
@@ -199,6 +219,37 @@ struct PairChromeView: View {
             Text(outcome).scaledFont(17, weight: .semibold).foregroundColor(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("chrome.outcome")
+        } else if let m = matching {
+            // The match question: the owner compares the four characters with the side panel's before anything is signed.
+            VStack(alignment: .leading, spacing: 14) {
+                Text(Words.Chrome.pairMatchQuestion(code: m.match)).scaledFont(17, weight: .semibold).foregroundColor(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(m.match)
+                    .font(.system(size: 34, weight: .bold, design: .monospaced))
+                    .foregroundColor(Theme.ink)
+                    .accessibilityIdentifier("chrome.qr.match")
+                Text(Words.Chrome.offeredSays(browser: m.offer.browser, system: m.offer.os)).scaledFont(14).foregroundColor(Theme.soft)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(Words.Chrome.pairMatchNotPage).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    Task { await matched(m) }
+                } label: {
+                    Text(Words.Chrome.pairMatchYes).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .confirming()
+                .accessibilityIdentifier("chrome.qr.yes")
+                Button {
+                    matching = nil
+                    outcome = Words.Chrome.pairEnded
+                    Task { await model.cancelChromeQR(m.pairing) }
+                } label: {
+                    Text(Words.Chrome.pairMatchNo).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(OutlineButtonStyle())
+                .accessibilityIdentifier("chrome.qr.no")
+            }
         } else if case .offered(let offer) = step {
             VStack(alignment: .leading, spacing: 14) {
                 Text(Words.Chrome.offeredTitle).scaledFont(22, weight: .bold, design: .rounded).foregroundColor(Theme.ink)
@@ -253,6 +304,7 @@ struct PairChromeView: View {
                     ProgressView()
                     Text(Words.Chrome.waiting).scaledFont(14).foregroundColor(Theme.dim)
                 }
+                typedCode
             }
         } else if let error = model.chromesError {
             Text(error).scaledFont(15).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
@@ -261,13 +313,74 @@ struct PairChromeView: View {
         }
     }
 
+    /// The other way: the code Chrome's side panel shows, typed here (Chrome's 25 characters).
+    @ViewBuilder private var typedCode: some View {
+        if let qrLine {
+            Text(qrLine).scaledFont(14).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("chrome.qr.line")
+        }
+        if typing {
+            Text(Words.Chrome.pairTypeBody).scaledFont(15).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+            DriveField(Words.Chrome.pairTypeBody, text: $typed)
+                .textFieldStyle(.roundedBorder)
+                .font(.system(size: 20, weight: .semibold, design: .monospaced))
+                .textInputAutocapitalization(.characters)
+                .autocorrectionDisabled()
+                .accessibilityIdentifier("chrome.qr.typed")
+            Button {
+                Task { await claimTyped() }
+            } label: {
+                Text(Words.Common.next).frame(maxWidth: .infinity)
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .disabled(claiming || typed.trimmingCharacters(in: .whitespaces).isEmpty)
+            .confirming()
+            .accessibilityIdentifier("chrome.qr.typed.go")
+        } else {
+            Button(Words.Chrome.pairTypeInstead) { typing = true; qrLine = nil }
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("chrome.qr.type")
+        }
+    }
+
+    /// Claims the typed code: the match question, or the line that says why not. The model decides; this draws.
+    private func claimTyped() async {
+        claiming = true
+        defer { claiming = false }
+        qrLine = nil
+        switch await model.claimChromeQR(typed, typed: true) {
+        case .claimed(let claimed):
+            matching = claimed
+            typing = false
+            typed = ""
+        case .notACode:
+            qrLine = Words.Chrome.pairTypeBody
+        case .gone:
+            qrLine = Words.Chrome.pairCodeGone
+        case .proofFailed:
+            qrLine = Words.Chrome.pairProofFailed
+        case .failed(let why):
+            qrLine = Words.Chrome.pairNotStarted(why: why)
+        }
+    }
+
+    /// The owner said the codes match: on to the same name, replace and confirm as an offer from the phone's own code.
+    private func matched(_ m: AppModel.ChromeQRClaimed) async {
+        await model.refreshChromes()
+        replacingID = ChromeReplace.preselect(offer: m.offer, chromes: model.chromes ?? [])?.id
+        pairing = m.pairing
+        step = .offered(m.offer)
+        matching = nil
+    }
+
     /// Opens the pairing, then reads it every 3 seconds until an extension's proof holds, or it ends.
     private func run() async {
         guard pairing == nil, let opened = await model.openChromePairing() else { return }
         pairing = opened
         for _ in 0..<200 {
             try? await Task.sleep(nanoseconds: 3_000_000_000)
-            if Task.isCancelled { return }
+            // A code Chrome showed took over (a claim, or its match question): the phone's own code is left to expire.
+            if Task.isCancelled || matching != nil || pairing?.qr == true { return }
             let next = await model.chromePairingStep(opened)
             switch next {
             case .waiting:
@@ -297,6 +410,7 @@ struct PairChromeView: View {
         // What the sheet showed moving: the confirm signs this list and no other.
         let shown = replacing.map { ChromeReplace.carried(from: $0, in: model.grants, phoneKey: model.approvalPublicKey) } ?? []
         if await model.confirmChrome(pairing, offer: offer, name: name, replacing: replacing, shown: shown) {
+            paired = true
             outcome = Words.Chrome.paired(name: named)
         } else if let error = model.chromesError {
             outcome = error

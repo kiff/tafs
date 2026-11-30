@@ -1283,6 +1283,21 @@ Account › **Chrome** (`ChromesView`) lists the Chromes paired to the account, 
   `r‖s`) and `tenant`, `signed_at` and `kiff_request_sha256`, from which the extension rebuilds it. Otherwise (an older
   extension, or a flag whose proof doesn't hold) the same Face ID makes today's two signatures (`pairChromeTwice`), and the
   confirm carries none of the three.
+- **Or Chrome shows the code** ([chrome.md](chrome.md), "Pairing by QR"). On the code sheet, **Type the code instead**
+  (`chrome.qr.type`) takes the 25 characters Chrome's side panel shows (any case, with or without the dashes:
+  `ChromePairing.QR.code(typed:)`). `AppModel.claimChromeQR` then does what Android's `claimChromeQr` does:
+  - it reads the started Chrome, claiming nothing (`GET …/chromes/pairings/{lookup}/chrome`, signed), and checks its proof
+    under the code's secret with the QR form, which binds the lookup (`ChromePairing.QR.extensionProofHolds`);
+  - it claims with this phone's approval key and its QR proof over that Chrome's key (`POST …/claim`), and takes the claim
+    only when its offer is the Chrome it read, byte for byte; anything else ends it (`DELETE …/chromes/pairings/{id}`).
+  - **Claimed:** the match question ("Does it show K7Q2?", `chrome.qr.match`) with "A web page showing a code isn't your side
+    panel". Nothing is offered for Face ID before it. **Yes, it does** (`chrome.qr.yes`) goes on to the same name, replace and
+    confirm as the phone's own code, whose confirmation carries the QR form of this phone's proof
+    (`ChromePairingInProgress.phoneProof`). **No** (`chrome.qr.no`) ends the pairing and says nothing was paired.
+  - **Refused:** a code that isn't one, a code no Chrome shows now, and a proof that doesn't hold each have their own line,
+    and nothing is claimed. A claim left unconfirmed when the sheet closes is ended then, not when it expires.
+  - **No scanner yet:** scanning the QR needs the camera, and so a camera line in the privacy pages first. Typing works
+    with no permission. Android scans with Google's scanner, which needs none.
 - **Unpair** is signed by this phone, with no prompt, since it takes power away. The extension wipes itself at its
   next connect.
 - **Approving a grant for the owner's own Chrome** (`browser.driver` = `extension` in the grant's request, read in
@@ -1296,7 +1311,9 @@ Account › **Chrome** (`ChromesView`) lists the Chromes paired to the account, 
 - **Tests:** `ChromePairingTests` (the shared vectors, a refused proof, raw `r‖s`, the sites signature over the vector's
   bytes, the refused cases, the approve body's field), and `PlanqueTests`' Chrome tests (the row only once planque offers
   it, an offer shown only on its proof, the confirmation's proof and signature verified; one-touch: one signature over both
-  that KIFF and the extension both check, and today's two when the flag's proof doesn't hold).
+  that KIFF and the extension both check, and today's two when the flag's proof doesn't hold). Pairing from Chrome's code:
+  `ChromeQRPairingTests` (the shared QR vectors, a code read only from its own text, and a claimed pairing's QR proofs) and
+  `PlanqueTests.testAQRPairingReadsClaimsAndCancelsSigned`.
 
 ### The sign-in screen
 

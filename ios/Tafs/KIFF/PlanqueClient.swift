@@ -869,6 +869,48 @@ final class PlanqueClient {
         try await send("GET", "chromes/pairings/\(escaped(id))", body: Optional<[String: String]>.none)
     }
 
+    /// Reads the Chrome behind a code Chrome shows, before claiming it (docs/chrome.md, "Pairing by QR"): its key, proof,
+    /// browser, system and KIFF offer, so the phone checks the extension's proof under the code's secret and makes its own
+    /// proof over that key. It claims nothing. 404 for a code no Chrome shows now (unknown, expired or claimed: planque
+    /// answers them alike). As Android's `readStartedChrome`.
+    func readStartedChrome(lookup: String) async throws -> ChromeOffer {
+        struct Read: Decodable {
+            let key: String?
+            let proof: String?
+            let browser: String?
+            let os: String?
+            let kiffOffer: String?
+            enum CodingKeys: String, CodingKey { case key, proof, browser, os, kiffOffer = "kiff_offer" }
+        }
+        let data = try await raw("GET", "chromes/pairings/\(escaped(lookup))/chrome", body: nil)
+        guard let read = try? JSONDecoder().decode(Read.self, from: data), let key = read.key, let proof = read.proof else {
+            throw PlanqueError.server(status: 502, message: Words.Error.ours)
+        }
+        return ChromeOffer(key: key, browser: read.browser ?? "", os: read.os ?? "", proof: proof, kiffOffer: read.kiffOffer ?? "")
+    }
+
+    /// A pairing this phone claimed from a code Chrome showed: its id, and its state with the extension's offer.
+    struct ChromePairingClaimed: Equatable {
+        let pairing: String
+        let state: ChromePairingState
+    }
+
+    /// Claims the pairing behind a code Chrome shows, with this phone's approval key and its proof under the code's secret.
+    func claimChromePairing(lookup: String, phoneKey: String, phoneProof: String) async throws -> ChromePairingClaimed {
+        let body = try JSONEncoder().encode(["phone_key": phoneKey, "phone_proof": phoneProof])
+        let data = try await raw("POST", "chromes/pairings/\(escaped(lookup))/claim", body: body)
+        struct Claimed: Decodable { let pairing: String? }
+        guard let id = (try? JSONDecoder().decode(Claimed.self, from: data))?.pairing, !id.isEmpty else {
+            throw PlanqueError.server(status: 502, message: Words.Error.ours)
+        }
+        return ChromePairingClaimed(pairing: id, state: try KIFFClient.decoder.decode(ChromePairingState.self, from: data))
+    }
+
+    /// Ends a claimed pairing before its confirm: the owner said the codes differ, or left.
+    func cancelChromePairing(_ id: String) async throws {
+        _ = try await raw("DELETE", "chromes/pairings/\(escaped(id))", body: nil)
+    }
+
     func confirmChromePairing(_ id: String, _ confirmation: ChromePairing.Confirmation) async throws {
         _ = try await raw("POST", "chromes/pairings/\(escaped(id))/confirm", body: try JSONEncoder().encode(confirmation))
     }

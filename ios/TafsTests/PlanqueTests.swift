@@ -350,6 +350,37 @@ final class PlanqueTests: XCTestCase {
         XCTAssertNotNil(StubProtocol.sent.last?.value(forHTTPHeaderField: "Planque-Device-Signature"))
     }
 
+    /// Pairing from a code Chrome shows: the Chrome behind it is a signed read that claims nothing, the claim a signed POST
+    /// with this phone's key and proof, and a cancel a signed DELETE; a read with no key or proof is refused, never guessed.
+    func testAQRPairingReadsClaimsAndCancelsSigned() async throws {
+        let (_, planque, _) = clients()
+        planque.tenant = "t_01"
+        planque.signer = { _ in "sig" }
+        planque.deviceID = "dev_phone01"
+        StubProtocol.responses["GET /v1/accounts/t_01/chromes/pairings/K7QF29XM/chrome"] =
+            (200, #"{"key":"a2V5","proof":"cHJvb2Y","browser":"Chrome 150","os":"macOS 15","kiff_offer":""}"#)
+        let read = try await planque.readStartedChrome(lookup: "K7QF29XM")
+        XCTAssertEqual(read.key, "a2V5")
+        XCTAssertEqual(read.proof, "cHJvb2Y")
+        XCTAssertEqual(read.browser, "Chrome 150")
+        XCTAssertEqual(StubProtocol.sent.last?.httpMethod, "GET")
+        StubProtocol.responses["POST /v1/accounts/t_01/chromes/pairings/K7QF29XM/claim"] =
+            (200, #"{"pairing":"pr_1","status":"waiting_for_phone","key":"a2V5","proof":"cHJvb2Y","browser":"Chrome 150","os":"macOS 15"}"#)
+        let claimed = try await planque.claimChromePairing(lookup: "K7QF29XM", phoneKey: "cGs", phoneProof: "cHA")
+        XCTAssertEqual(claimed.pairing, "pr_1")
+        XCTAssertEqual(claimed.state.offer?.key, "a2V5")
+        XCTAssertEqual(body(StubProtocol.sent.last) as? [String: String], ["phone_key": "cGs", "phone_proof": "cHA"])
+        StubProtocol.responses["DELETE /v1/accounts/t_01/chromes/pairings/pr_1"] = (200, "{}")
+        try await planque.cancelChromePairing("pr_1")
+        XCTAssertEqual(StubProtocol.sent.last?.httpMethod, "DELETE")
+        XCTAssertEqual(StubProtocol.sent.filter { $0.value(forHTTPHeaderField: "Planque-Device-Signature") == nil }.count, 0)
+        StubProtocol.responses["GET /v1/accounts/t_01/chromes/pairings/BADBADBA/chrome"] = (200, #"{"browser":"Chrome 150"}"#)
+        do {
+            _ = try await planque.readStartedChrome(lookup: "BADBADBA")
+            XCTFail("a read with no key or proof was taken")
+        } catch {}
+    }
+
     /// A device KIFF knows names itself in each signature (kiff/planque#10), and still sends
     /// its key at enrolment for a planque from before that.
     func testADeviceKIFFKnowsSignsWithItsID() async throws {
