@@ -172,8 +172,8 @@ describe("a door's own send, through tafs cloud (POST /v1/doors/mcp)", () => {
     expect(ok.isError, ok.content[0]!.text).toBe(false);
     expect(w.sent).toEqual([expect.objectContaining({ from: "permission-desk@tafs.example", to: "operator@desk.example", outbound: true })]);
     expect((await w.call("door_send", { to: "operator@desk.example", subject: "x", text: "Bonjour.", op: "op_h2" })).content[0]!.text).toMatch(/AI line/);
-    // The library is empty until its first approved set: every fixed answer goes to the owner.
-    expect((await w.call("door_answer", { answer_id: "ack", lang: "en", to: "operator@desk.example", op: "op_h3" })).content[0]!.text).toMatch(/has no answer "ack"/);
+    // An id the library doesn't have (a card question has none, on purpose) goes to the owner.
+    expect((await w.call("door_answer", { answer_id: "card-question", lang: "en", to: "operator@desk.example", op: "op_h3" })).content[0]!.text).toMatch(/has no answer "card-question"/);
     expect(w.sent).toHaveLength(1);
   });
 
