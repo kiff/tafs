@@ -39,8 +39,12 @@ export interface LibraryAnswer {
 export interface DoorSender {
   /** The door's own address: every mail goes from it, and from nothing else. */
   address: string;
-  /** The taf's AI line, which every mail from it starts with. */
-  disclosure: string;
+  /**
+   * The taf's AI line, which every mail from it starts with: `line` by default, `lines` in each language it has one in
+   * (kiff/agents writes the one in a message's language at its top).
+   */
+  line: string;
+  lines: Record<string, string>;
   /** The library's answer by id, in that language; undefined when the library doesn't have it in that language. */
   answer: (id: string, lang: string) => LibraryAnswer | undefined;
 }
@@ -134,7 +138,7 @@ export function mailOf(tool: string, args: Record<string, unknown>, sender: Door
     if (typeof id !== "string" || typeof lang !== "string") return refuse("answer_id and lang are strings");
     const a = sender.answer(id, lang);
     if (!a) return refuse(`the door's library has no answer "${id}" in "${lang}": the owner answers this one`);
-    return { mail: { to: args.to as string, subject: a.subject, text: `${sender.disclosure}\n\n${a.text}`, ...(inReplyTo ? { inReplyTo } : {}) } };
+    return { mail: { to: args.to as string, subject: a.subject, text: `${sender.lines[lang] ?? sender.line}\n\n${a.text}`, ...(inReplyTo ? { inReplyTo } : {}) } };
   }
   const subject = args.subject;
   const text = args.text;
@@ -142,7 +146,7 @@ export function mailOf(tool: string, args: Record<string, unknown>, sender: Door
   const s = headerRefusal("subject", subject, MAX_SUBJECT);
   if (s) return refuse(s);
   if (text.length === 0 || text.length > MAX_TEXT) return refuse(`text is 1 to ${MAX_TEXT} characters`);
-  if (!text.startsWith(sender.disclosure)) return refuse("text starts with the taf's AI line, as it's written in at the top");
+  if (![sender.line, ...Object.values(sender.lines)].some((l) => text.startsWith(l))) return refuse("text starts with the taf's AI line, as it's written in at the top");
   return { mail: { to: args.to as string, subject, text, ...(inReplyTo ? { inReplyTo } : {}) } };
 }
 

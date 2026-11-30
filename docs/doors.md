@@ -283,6 +283,34 @@ Nothing here is on until the deployment sets it up. tafs cloud reads:
 - `DOORS_WHATSAPP_REGION`: where WhatsApp stores a number's message content, set at
   its registration.
 
+## The door's own send
+
+A taf with an email door can write first, not only answer: to an address its Card allows, from the door's own address,
+through KIFF. Two tools on tafs cloud's own small MCP server (`POST /v1/doors/mcp`, `doors/send.ts`), registered with
+KIFF in verify mode with `to` as their resource argument, as Coach's tools are, but as the taf's own:
+
+- **`door_answer {answer_id, lang, to, in_reply_to?}`** sends a fixed answer from the door's library (`doors/library.ts`)
+  by id, in a language the library has it in. The taf writes no words: the subject, the text and the AI line on top
+  (in that language, `disclosureLines`) are tafs cloud's. The library is empty until its first approved set, so until
+  then every fixed answer is refused and goes to the owner.
+- **`door_send {to, subject, text, in_reply_to?}`** sends what the taf wrote, which starts with its AI line (kiff/agents
+  writes it in). Its Card holds every call for the owner.
+
+What KIFF checks, before the call reaches tafs cloud: `to` against the Card's list (`resources` on `to`), and its count.
+Both tools are `irreversible` in KIFF's classes, so their Card opens `irreversible`. What tafs cloud checks, on every
+call:
+
+- **KIFF's permit for exactly these arguments, once** (`verifyPermit`): its audience, tool and arguments' hash, and its
+  id used once. A call without it, for other arguments or replayed, sends nothing.
+- **The sender:** the permit's agent is a taf of the account with an open email door, and the mail goes from that door's
+  address only. A taf without one sends nothing.
+- **`to` is one bare, lowercase ASCII address,** never rewritten, so the address KIFF matched is the one sent to. A name,
+  angle brackets, a space, a comma, a capital, a list or a letter from another script is refused.
+- **No header takes a line break:** `subject` is one line with no control character; `in_reply_to` is one Message-ID in
+  angle brackets.
+- **Once per KIFF operation:** the provider's idempotency key is the permit's operation, and its answer is kept, so a
+  retry sends nothing more. The provider sends it as `outbound`, under its own caps (chutchut).
+
 ## Slack
 
 **What the owner does.** Connect the Slack bot for the taf from Connect apps: the connection
