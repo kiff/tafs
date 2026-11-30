@@ -56,9 +56,13 @@ class PublicText(unittest.TestCase):
             self.assertEqual(run(clean, clean).returncode, 1, "a second file is refused, never read as a path")
 
     def test_the_working_names_are_all_known(self):
-        # A service's name that is also an infrastructure id here (tafs-cloud) isn't listed: the code names it on purpose.
         for name in ["-".join(["knowledge", "graph"]), "-".join(["integrations", "prover"]), "-".join(["qa", "review"])]:
             self.assertIsNotNone(public_text.named(f"as {name} said"), name)
+        # A service's name that is also an infrastructure id here: a pull request's text can't carry it, the code can.
+        service = "-".join(["tafs", "cloud"])
+        self.assertIsNotNone(public_text.named(f"as {service} said", in_text=True))
+        self.assertIsNone(public_text.named(f"--ids {service} "))
+        self.assertTrue(public_text.in_text([f"Thanks {service} for the read"]))
 
     def test_ordinary_words_are_left(self):
         for line in ["2:05 PM", "AM/PM", "var lane: UInt64 = 0", "the owner's rule: approve on your phone",

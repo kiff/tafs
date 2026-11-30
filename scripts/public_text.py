@@ -41,20 +41,25 @@ KEEP = {
 SKIP_DIRS = ("changes/",)
 
 
-def named(line):
+# Names a pull request's text must not carry, though the code may: a service's name that is also an infrastructure id here.
+TEXT_NAMES = {"6661e32e60209123"}
+
+
+def named(line, in_text=False):
     """What in a line names a thread, a lane, its manager or a dated rule; None when nothing does."""
     said = SAID.search(line)
     if said:
         return said.group()
     for w in WORD.finditer(line.lower()):
-        if hashlib.sha256(w.group().encode()).hexdigest()[:16] in NAMES:
+        h = hashlib.sha256(w.group().encode()).hexdigest()[:16]
+        if h in NAMES or (in_text and h in TEXT_NAMES):
             return w.group()
     return None
 
 
 def in_text(lines):
     """What a pull request's title, body or review says (read from stdin by --text): each line that names us, numbered."""
-    return [f"line {n}: {line.strip()[:160]}" for n, line in enumerate(lines, 1) if named(line)]
+    return [f"line {n}: {line.strip()[:160]}" for n, line in enumerate(lines, 1) if named(line, in_text=True)]
 
 
 def main():
