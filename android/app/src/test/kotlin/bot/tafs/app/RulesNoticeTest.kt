@@ -124,8 +124,8 @@ class RulesNoticeTest {
     assertEquals(rulesText, folded.single().component.text)
     // The same notice again, unchanged, stays where it first appeared; and a card of another kind keeps its first time.
     assertEquals(first.firstAt, bot.tafs.app.model.CoachWords.fold(listOf(first, shown(first.component, at = "03:22"))).single().firstAt)
-    val ask = shown(confirm.copy(id = "ask-1", agrees = null), at = "02:40")
-    assertEquals(ask.firstAt, bot.tafs.app.model.CoachWords.fold(listOf(ask, shown(ask.component.copy(text = "Other"), at = "03:22"))).single().firstAt)
+    val approval = shown(confirm.copy(type = "approval", id = "approval-card-1", agrees = null, options = null), at = "02:40")
+    assertEquals(approval.firstAt, bot.tafs.app.model.CoachWords.fold(listOf(approval, shown(approval.component.copy(text = "Other"), at = "03:22"))).single().firstAt)
   }
 
   /**
@@ -138,10 +138,16 @@ class RulesNoticeTest {
     val folded = bot.tafs.app.model.CoachWords.fold(listOf(answered, again)).single()
     assertEquals(again.firstAt, folded.firstAt)
     assertEquals(null, folded.answer)
-    // The same answered card read again (still answered) stays where it was, with its answer.
-    val same = bot.tafs.app.model.CoachWords.fold(listOf(answered, answered.copy(firstAt = again.firstAt))).single()
+    // The same card read again at its own time stays where it was, with its answer.
+    val same = bot.tafs.app.model.CoachWords.fold(listOf(answered, answered)).single()
     assertEquals(answered.firstAt, same.firstAt)
     assertEquals("Change something", same.answer?.words)
+    // Shown again unanswered before the owner tapped (Coach redrafted the rules): it moves too, under the rules shown again.
+    val unanswered = shown(confirm, at = "03:25")
+    val redrafted = bot.tafs.app.model.CoachWords.fold(listOf(shown(notice, at = "03:22"), unanswered, shown(notice.copy(text = rulesText + " "), at = "03:54"), shown(confirm, at = "03:55")))
+    val c = redrafted.single { it.component.type == "confirm" }
+    assertEquals(Instant.parse("2026-11-30T03:55:00Z"), c.firstAt)
+    assertTrue(agreedNoticeShown(c, redrafted))
   }
 
   @Test fun onATieInTimeTheLaterCardInTheThreadDecides() {

@@ -329,9 +329,9 @@ object CoachWords {
    * A notice shown again with other words is drawn at its new time, not the first one's: Coach shows the rules again under
    * the same id once they change, and the confirm that agrees to them comes right after. Kept at the first time, the new
    * rules were drawn far above, where the person never looked, and the confirm stood alone (30 Nov, run 1's Card: "Do you
-   * agree to these rules?" with no rules above it). Likewise a question or a confirm answered once and shown again, unanswered
-   * and later, is a new showing: drawn at its new time with no answer, so "Change something" on the first is never the
-   * second's answer and its Agree stays to tap.
+   * agree to these rules?" with no rules above it). Likewise a question or a confirm shown again later is a new showing, drawn
+   * at its new time with the server's answer for that showing, so "Change something" on the first is never the second's
+   * answer and its Agree sits under the rules shown again.
    */
   /** Cards the owner answers once: shown again after an answer, they're asked again. */
   private val ASKED_ONCE = setOf("confirm", "questions")
@@ -345,11 +345,13 @@ object CoachWords {
         continue
       }
       val changed = out[i].component != s.component
-      val askedAgain = s.component.type in ASKED_ONCE && out[i].answer != null && s.answer == null && s.firstAt.isAfter(out[i].firstAt)
+      // A question or a confirm shown again, later: a new showing, whether or not the first was answered (Coach can redraft the
+      // rules before the owner taps), with the server's answer for this showing, as the iPhone and the Mac draw it.
+      val askedAgain = s.component.type in ASKED_ONCE && s.firstAt.isAfter(out[i].firstAt)
       val moves = (changed && s.component.type == "notice") || askedAgain
       out[i] = out[i].copy(
         component = s.component,
-        answer = s.answer ?: out[i].answer?.takeIf { !changed && !askedAgain },
+        answer = if (askedAgain) s.answer else s.answer ?: out[i].answer?.takeIf { !changed },
         firstAt = if (moves) s.firstAt else out[i].firstAt,
       )
     }
