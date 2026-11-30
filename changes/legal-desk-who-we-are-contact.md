@@ -1,0 +1,1 @@
+- **The permission desk's "who we are" answer also says how to reach a person (tafs cloud).** The first message to an operator is this one fixed answer, so it now ends with "A person at Kiff Agents OÜ reads every decision, and you can reach one by replying to this address.", in English and French. A test pins the name, the registry code and the contact line in every language.

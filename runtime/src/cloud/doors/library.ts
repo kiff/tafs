@@ -15,8 +15,8 @@ export const DOOR_LIBRARY: Readonly<Record<string, Readonly<Record<string, Libra
     fr: { subject: "Bien reçu", text: "Bien reçu, merci. Nous vous répondons rapidement." },
   },
   "who-we-are": {
-    en: { subject: "Who we are", text: "tafs is made by Kiff Agents OÜ, registry code 17372313, a company registered in Estonia." },
-    fr: { subject: "Qui nous sommes", text: "tafs est édité par Kiff Agents OÜ, numéro d'immatriculation 17372313, une société immatriculée en Estonie." },
+    en: { subject: "Who we are", text: "tafs is made by Kiff Agents OÜ, registry code 17372313, a company registered in Estonia. A person at Kiff Agents OÜ reads every decision, and you can reach one by replying to this address." },
+    fr: { subject: "Qui nous sommes", text: "tafs est édité par Kiff Agents OÜ, numéro d'immatriculation 17372313, une société immatriculée en Estonie. Une personne de Kiff Agents OÜ lit chaque décision, et vous pouvez la joindre en répondant à cette adresse." },
   },
   "what-a-taf-does": {
     en: { subject: "What a taf does", text: "A taf is a business's assistant. It does routine work only within limits the business sets, such as searching for and booking travel." },
