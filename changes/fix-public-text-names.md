@@ -1,0 +1,1 @@
+- **The public-text check reads a text file it's given, and knows three more working names.** `scripts/public_text.py --text FILE` checks that file instead of passing over it; anything more after `--text` is refused. One test comment that named a reviewer and a date now says the rule alone. No app or service changes.

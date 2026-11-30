@@ -38,6 +38,28 @@ class PublicText(unittest.TestCase):
         passed = run(f"## Change\n\nA failed turn says why.\n\n{footer}\n")
         self.assertEqual((passed.returncode, passed.stdout.strip()), (0, "clean"))
 
+    def test_a_text_file_is_read_and_a_third_argument_refused(self):
+        """--text FILE checks that file's text, never the tree; --text with more than one file is refused."""
+        script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "public_text.py")
+        lane = "-".join(["integrations", "prover"])
+        with tempfile.TemporaryDirectory() as d:
+            planted, clean = os.path.join(d, "planted.md"), os.path.join(d, "clean.md")
+            with open(planted, "w", encoding="utf-8") as f:
+                f.write(f"## Change\n\nAs {lane} said.\n")
+            with open(clean, "w", encoding="utf-8") as f:
+                f.write("## Change\n\nThe rule itself.\n")
+            run = lambda *a: subprocess.run([sys.executable, script, "--text", *a], capture_output=True, text=True)
+            failed = run(planted)
+            self.assertEqual(failed.returncode, 1)
+            self.assertIn("line 3:", failed.stdout)
+            self.assertEqual(run(clean).returncode, 0)
+            self.assertEqual(run(clean, clean).returncode, 1, "a second file is refused, never read as a path")
+
+    def test_the_working_names_are_all_known(self):
+        # A service's name that is also an infrastructure id here (tafs-cloud) isn't listed: the code names it on purpose.
+        for name in ["-".join(["knowledge", "graph"]), "-".join(["integrations", "prover"]), "-".join(["qa", "review"])]:
+            self.assertIsNotNone(public_text.named(f"as {name} said"), name)
+
     def test_ordinary_words_are_left(self):
         for line in ["2:05 PM", "AM/PM", "var lane: UInt64 = 0", "the owner's rule: approve on your phone",
                      "dashlane.com", "a PM2.5 reading", "a read on the same connection)"]:

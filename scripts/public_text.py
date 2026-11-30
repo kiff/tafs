@@ -6,6 +6,8 @@ one: printf %s NAME | sha256sum | cut -c1-16. GitHub logins stay only where they
 
 Run from the repository's root: `python3 scripts/public_text.py`. It prints each line it finds and exits 1, else "clean".
 `--text` checks what's on stdin instead: a pull request's title, body or review (.github/workflows/public-text-pr.yml).
+`--text FILE` checks that file's text. Anything more after `--text` is refused, so a text is never passed over by being
+taken for a path.
 """
 
 import hashlib
@@ -18,6 +20,7 @@ NAMES = set("""
 afb42e3f1a4bce7e d419916f176e52d3 bd184cdc7aea9ef8 ab63a9b276c86bec 2ad06b22b301f873 3c00d0a9d4c2eb08
 018a7f9527b114ab 94c6cdf43ac3f929 4a25962615e31ac6 53dd1be914bd441c f66e74c6b8883a1f 3726111e555e250c
 d184eb5cf606a3eb d1cac6ef5a9ddbd1 a74b534355e685fc ea0edce134693c74 cb722454717333e5 6ce2da740ecd217f
+21f4f8f2bc86bc89 f7e70b38b6f58885 fd4341df4c430ac6
 """.split())
 MONTH = r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*"
 SAID = re.compile(
@@ -55,8 +58,16 @@ def in_text(lines):
 
 
 def main():
-    if sys.argv[1:] == ["--text"]:
-        found = in_text(sys.stdin.read().splitlines())
+    if sys.argv[1:2] == ["--text"]:
+        if len(sys.argv) > 3:
+            print("--text takes stdin or one file, nothing more")
+            return 1
+        if len(sys.argv) == 3:
+            with open(sys.argv[2], encoding="utf-8") as f:
+                text = f.read()
+        else:
+            text = sys.stdin.read()
+        found = in_text(text.splitlines())
         if found:
             print("This pull request's text names a thread, a lane, its manager or a dated rule; say what changed and why:")
             print("\n".join(found))

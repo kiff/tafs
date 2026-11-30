@@ -497,7 +497,7 @@ describe("Coach's core", () => {
   // the taf will do, and never describes a sign-in's access itself, either way. The skill holds no app and no scope.
   // Eval 44806446879 (plan words, Sheets in French, run 3): Coach offered "Il lira seulement des plages de cellules", a
   // narrowing of what the connection can do. Narrowing is a claim in any language (ne … que, -만, だけ), not a word list.
-  // integrations-prover's runs on 20 Nov: Notion's sign-in passed its 15 minutes twice; GitHub's page named the owner's
+  // In test runs: Notion's sign-in passed its 15 minutes twice; GitHub's page named the owner's
   // own account for a test; "partly signed in" got a second sign-in that changed nothing; a read sign-in was offered to a
   // taf that creates events (connect-an-app@31).
   it("never narrows what a connection can do, says the sign-in's clock and account, and never signs in again for a tool it lacks", () => {
