@@ -95,8 +95,11 @@ class ConnectAppsByTafTest {
     assertTrue("nothing is called removed on a guess", removed.isEmpty())
     assertEquals(listOf("g1"), others.map { it.id })
     assertEquals(note, bot.tafs.app.views.removedUnreadNote(state, removed))
-    // A blank note is none. A read that worked carries no note, and a tafs cloud from before it neither.
-    assertNull(bot.tafs.app.views.removedUnreadNote(state.copy(connectApps = unread.copy(removedTafsNote = " ")), removed))
+    // A blank note is none, and one that isn't text is none too, never the page. A read that worked carries no note, and a
+    // tafs cloud from before it neither.
+    assertNull(KiffClient.json.decodeFromString<ConnectApps>("""{"apps":[],"removed_tafs_note":"  "}""").removedTafsNote)
+    assertNull(KiffClient.json.decodeFromString<ConnectApps>("""{"apps":[],"removed_tafs_note":7}""").removedTafsNote)
+    assertNull(KiffClient.json.decodeFromString<ConnectApps>("""{"apps":[],"removed_tafs_note":{"en":"x"}}""").removedTafsNote)
     assertNull(KiffClient.json.decodeFromString<ConnectApps>("""{"apps":[],"removed_tafs":[]}""").removedTafsNote)
     assertNull(bot.tafs.app.views.removedUnreadNote(state.copy(connectApps = page()), removed))
   }

@@ -183,7 +183,7 @@ fun byTaf(state: AppState, connections: List<bot.tafs.app.kiff.Grant>): ByTaf {
  * cloud's; only where they go is the app's.
  */
 fun removedUnreadNote(state: AppState, removed: List<bot.tafs.app.kiff.Grant>): String? =
-  state.connectApps?.removedTafsNote?.takeIf { it.isNotBlank() && removed.isEmpty() }
+  state.connectApps?.removedTafsNote?.takeIf { removed.isEmpty() }
 
 /**
  * Connect apps (A1): tafs cloud's catalog, first as it orders it, then KIFF's own apps for Google, Microsoft and Slack. Each

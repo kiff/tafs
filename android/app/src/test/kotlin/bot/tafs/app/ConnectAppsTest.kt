@@ -293,6 +293,18 @@ class ConnectAppsTest {
     assertNull("the last page", m.state.value.connectApps!!.nextCursor)
   }
 
+  /** A further page only adds apps: the first page's line for an unread list of removed tafs stays, as on iPhone and iPad. */
+  @Test fun aFurtherPageKeepsTheFirstPagesLineForUnreadRemovedTafs() = runTest {
+    val m = model()
+    val note = "Removed tafs couldn't be read just now, so none are offered to clear. Try again later."
+    transport.answer("GET /v1/connect/apps", 200, """{"apps":[{"entry":"notion@1","title":"Notion"}],"removed_tafs":[],"removed_tafs_unread":true,"removed_tafs_note":"$note","next_cursor":"p2"}""")
+    m.loadConnectApps()
+    transport.answer("GET /v1/connect/apps", 200, """{"apps":[{"entry":"connector:composio:outlook","title":"Outlook"}]}""")
+    m.loadMoreConnectApps()
+    assertEquals(listOf("Notion", "Outlook"), m.state.value.connectApps!!.apps.map { it.title })
+    assertEquals(note, m.state.value.connectApps!!.removedTafsNote)
+  }
+
   @Test fun aListThatCantBeReadIsSaidInWords() = runTest {
     val m = model()
     transport.answer(apps, 503, """{"error":"down"}""")
