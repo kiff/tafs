@@ -57,6 +57,8 @@ class ChromeQrSheetTest {
   private val asked = mutableListOf<Pair<String, Boolean>>()
   private val cancelled = mutableListOf<String>()
   private val abandoned = mutableListOf<String>()
+  /** A confirm that waits until the test completes it, so a close can land while it's in flight. */
+  private var confirming: kotlinx.coroutines.CompletableDeferred<Boolean>? = null
 
   /** What the model answers the next claim; a test may change it between scans. */
   private var answer: AppModel.ChromeQrOutcome = AppModel.ChromeQrOutcome.Gone
@@ -70,7 +72,7 @@ class ChromeQrSheetTest {
           refresh = {},
           open = { null },
           step = { AppModel.ChromePairingStep.Waiting },
-          confirm = { _, _, _, _, _ -> false },
+          confirm = { _, _, _, _, _ -> confirming?.await() ?: false },
           moves = { emptyList() },
           remove = {},
           onClose = {},
@@ -172,5 +174,21 @@ class ChromeQrSheetTest {
     compose.onNodeWithText(Words.Common.done).performClick()
     compose.waitForIdle()
     assertEquals(emptyList<String>(), abandoned)
+  }
+
+  /** A close while the confirm is in flight abandons nothing: the confirm may already have reached planque. */
+  @Test fun closingWhileTheConfirmIsInFlightAbandonsNothing() {
+    confirming = kotlinx.coroutines.CompletableDeferred()
+    sheet(AppModel.ChromeQrOutcome.Claimed(claimed))
+    compose.onNodeWithTag(CHROME_QR_SCAN).performClick()
+    compose.waitForIdle()
+    compose.onNodeWithTag(CHROME_QR_YES).performClick()
+    compose.waitForIdle()
+    compose.onNodeWithTag(CHROME_CONFIRM).performClick()
+    compose.waitForIdle()
+    compose.onNodeWithText(Words.Common.done).performClick()
+    compose.waitForIdle()
+    assertEquals(emptyList<String>(), abandoned)
+    confirming?.complete(true)
   }
 }

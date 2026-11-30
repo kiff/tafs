@@ -147,9 +147,10 @@ fun ChromesSheet(
   }
   // The sheet is its own window: the code's secret is kept off it too, not only off the activity behind.
   // Closing with a QR pairing claimed and not confirmed (at the match question, or after Yes) ends it on planque, rather
-  // than leaving its code held there until it expires.
+  // than leaving its code held there until it expires. Not while a confirm is in flight: it may already have reached planque,
+  // and a cancel racing it could undo a pairing the owner just signed. That claim ends on its own if the confirm didn't land.
   val close = {
-    (matching?.pairing ?: pairing?.takeIf { it.qr })?.let(abandonQr)
+    if (!busy) (matching?.pairing ?: pairing?.takeIf { it.qr })?.let(abandonQr)
     onClose()
   }
   DriveSheet(onDismissRequest = close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Theme.background, secure = secret) {
