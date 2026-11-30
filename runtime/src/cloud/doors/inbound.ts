@@ -4,7 +4,7 @@ import { type AnsweredEvent, arrive, claimAnswered, type DoorsContext, EARLY_EVE
 import { type Arrival, doorKeys } from "./model.js";
 import { anyHeld, hold, type HeldEvent, replayHeld, waitsToStart } from "./hold.js";
 import { emailArrival } from "./email.js";
-import { signedWebhook, whatsappSigned } from "./sign.js";
+import { signedWebhook, webhookRefusal, whatsappSigned } from "./sign.js";
 import { signupPage, whatsappArrivals } from "./whatsapp.js";
 
 /**
@@ -40,11 +40,18 @@ export async function inbound(req: Inbound, ctx: DoorsContext): Promise<InboundR
   const cfg = await ctx.doors.config();
   if (req.path === "/v1/doors/email" && req.method === "POST") {
     if (!cfg.email || !cfg.emailDomain || !cfg.emailWebhookSecret) return fail(404, "not found");
-    const signed = signedWebhook({
+    const call = {
       secret: cfg.emailWebhookSecret, id: req.header("svix-id"), timestamp: req.header("svix-timestamp"),
       signature: req.header("svix-signature"), body: req.body, now: ctx.now,
-    });
-    if (!signed) return fail(401, "the signature doesn't hold");
+    };
+    const refused = webhookRefusal(call);
+    if (refused) {
+      // Which check refused it, and who says they sent it, so a sender still posting with an old secret shows in the log:
+      // the user agent and the id's scheme (its part before "_"), never the secret, the signature, the id or the body.
+      const scheme = /^([A-Za-z]{1,8})_/.exec(call.id)?.[1] ?? (call.id ? "other" : "none");
+      console.warn(`email door refused: ${refused}; agent ${JSON.stringify((req.header("user-agent") || "none").slice(0, 60))}; id ${scheme}`);
+      return fail(401, "the signature doesn't hold");
+    }
     const event = parse(req.body) as { type?: unknown; data?: { email_id?: unknown } } | undefined;
     if (event?.type !== "email.received" || typeof event.data?.email_id !== "string") return ok({ ignored: true });
     let outcome: Outcome | "not_ours";
