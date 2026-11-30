@@ -93,6 +93,21 @@ class CoachStartTogetherTest {
     assertFalse("a request to another route is never signed", CoachStart.read(json(start(draftPath = "/v1/me/agents")))!!.startable)
     assertFalse("a scheme it doesn't know", CoachStart.read(json(start().replace("kiff.requests.v1", "kiff.requests.v9")))!!.startable)
     assertFalse("never Cards without KIFF's words", CoachStart.read(json(start().replace(""""cards":[{"title":"Reads","lines":["See your tafs, up to 500 a day"]}]""", """"cards":[]""")))!!.startable)
+    // A Card that opens a category or is scoped is read only in KIFF's lines: drawn as a title alone, it's never started.
+    val opens = start().replace("""[{"action":"tafs_state"}]""", """[{"action":"tafs_state","opens":[{"class":"irreversible"}]}]""")
+    assertTrue("worded", CoachStart.read(json(opens))!!.startable)
+    assertFalse("opens, a title alone", CoachStart.read(json(opens.replace(""""lines":["See your tafs, up to 500 a day"]""", """"lines":[]""")))!!.startable)
+    val scoped = start().replace("""[{"action":"tafs_state"}]""", """[{"action":"tafs_state","resources":{"parameter":"taf","values":["t1"]}}]""")
+    assertFalse("scoped, a title alone", CoachStart.read(json(scoped.replace(""""lines":["See your tafs, up to 500 a day"]""", """"lines":[]""")))!!.startable)
+    // A Card the preview leaves out is never signed either.
+    val two = start().replace("""{"id":"coach-reads","grants":[{"action":"tafs_state"}]}""", """{"id":"coach-reads","grants":[{"action":"tafs_state"}]},{"id":"coach-more","grants":[{"action":"taf_results"}]}""")
+    assertFalse("two Cards, one drawn", CoachStart.read(json(two))!!.startable)
+    // Two drawn, but one as a title alone: fewer Cards with KIFF's lines than the body carries, whatever they grant.
+    val twoTitled = two.replace(""""cards":[{"title":"Reads","lines":["See your tafs, up to 500 a day"]}]""", """"cards":[{"title":"Reads","lines":["See your tafs, up to 500 a day"]},{"title":"Results"}]""")
+    assertFalse("two drawn, one without lines", CoachStart.read(json(twoTitled))!!.startable)
+    assertTrue("both worded", CoachStart.read(json(twoTitled.replace("""{"title":"Results"}""", """{"title":"Results","lines":["Read a taf's results"]}""")))!!.startable)
+    // An opening that isn't a list isn't a Card KIFF drafted.
+    assertFalse("opens not a list", CoachStart.read(json(start().replace("""[{"action":"tafs_state"}]""", """[{"action":"tafs_state","opens":"irreversible"}]""")))!!.startable)
     assertNull("one the app can't read is none", CoachStart.read(KiffClient.json.parseToJsonElement("[1]")))
   }
 

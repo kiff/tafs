@@ -4189,6 +4189,12 @@ class AppModel(
       _state.update { it.copy(coachTools = tools, coachToolsError = VersionWords.OUT_OF_DATE_CARD) }
       return false
     }
+    // Coach's Cards are signed from the body as their preview draws them: a Card that opens a category or is scoped, with no
+    // lines of KIFF's for it, or one the preview leaves out, would be signed unread. Nothing is signed, the batch included.
+    if (tools.toGive && tools.card?.unworded == true) {
+      _state.update { it.copy(coachTools = tools, coachToolsError = Words.Approval.cardWordsMissing) }
+      return false
+    }
     _state.update { it.copy(coachTools = tools, coachToolsError = null) }
     when (tools.state) {
       "given" -> return true
