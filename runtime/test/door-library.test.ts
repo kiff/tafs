@@ -35,6 +35,15 @@ describe("the door's library", () => {
     expect(libraryAnswer("card-question", "en")).toBeUndefined();
   });
 
+  it("names the company and its registry code in who-we-are, in every language", () => {
+    // The first message to an operator says who writes: the legal name and the registry code, from the register.
+    for (const lang of LANGS) {
+      const a = libraryAnswer("who-we-are", lang);
+      expect(a?.text, lang).toContain("Kiff Agents OÜ");
+      expect(a?.text, lang).toContain("17372313");
+    }
+  });
+
   it("refuses a language it doesn't have", () => {
     expect(libraryAnswer("ack", "en")?.text).toBe("Received, thank you. We'll answer shortly.");
     expect(libraryAnswer("ack", "de")).toBeUndefined();
