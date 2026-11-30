@@ -611,6 +611,41 @@ class PlanqueClient(
   /** Opens a pairing: its id, and the four characters of the code planque looks it up by. */
   suspend fun openChromePairing(): ChromePairingOpened = decode(raw("POST", "chromes/pairings", "{}".toByteArray()))
 
+  /**
+   * Claims the pairing a Chrome started and showed as a QR (docs/chrome.md, "Pairing by QR"), by its lookup: this phone's key
+   * and its proof under the QR's secret. planque answers the pairing's id and the extension's key, proof and offer, which the
+   * phone checks before showing the match code. 404 for a code no Chrome shows now.
+   */
+  suspend fun claimChromePairing(lookup: String, phoneKey: String, phoneProof: String): ChromePairingClaimed {
+    val body = KiffClient.json.encodeToString(JsonObject.serializer(), JsonObject(mapOf("phone_key" to JsonPrimitive(phoneKey), "phone_proof" to JsonPrimitive(phoneProof)))).toByteArray()
+    val bytes = raw("POST", "chromes/pairings/${escaped(lookup)}/claim", body)
+    val id = (KiffClient.json.parseToJsonElement(String(bytes)).jsonObject["pairing"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+      ?: throw PlanqueError.Server(502, Words.Error.ours)
+    return ChromePairingClaimed(id, ChromePairingState.read(bytes))
+  }
+
+  /**
+   * Reads the Chrome behind a QR code before claiming it (docs/chrome.md, "Pairing by QR"): its key, proof, browser, system and
+   * KIFF offer, so the phone can check the extension's proof under the QR's secret and make its own proof over that key. It
+   * claims nothing. 404 for a code no Chrome shows now (unknown, expired or claimed: planque answers them alike).
+   */
+  suspend fun readStartedChrome(lookup: String): ChromeOffer {
+    val o = KiffClient.json.parseToJsonElement(String(raw("GET", "chromes/pairings/${escaped(lookup)}/chrome", null))).jsonObject
+    fun text(name: String) = (o[name] as? JsonPrimitive)?.takeIf { it.isString }?.content
+    return ChromeOffer(
+      key = text("key") ?: throw PlanqueError.Server(502, Words.Error.ours),
+      browser = text("browser").orEmpty(),
+      os = text("os").orEmpty(),
+      proof = text("proof") ?: throw PlanqueError.Server(502, Words.Error.ours),
+      kiffOffer = text("kiff_offer").orEmpty(),
+    )
+  }
+
+  /** Ends a claimed pairing before its confirm: the owner said the codes differ, or stopped. */
+  suspend fun cancelChromePairing(pairing: String) {
+    raw("DELETE", "chromes/pairings/${escaped(pairing)}", null)
+  }
+
   /** A pairing as planque has it: `waiting_for_chrome`, `waiting_for_phone` with the extension's offer, or `confirmed`. 404 once expired. */
   suspend fun chromePairing(id: String): ChromePairingState = ChromePairingState.read(raw("GET", "chromes/pairings/${escaped(id)}", null))
 
@@ -943,6 +978,9 @@ data class ChromeOffer(
 
 /** The one-touch fields planque's confirm carries and relays to the extension (all three or none): docs/chrome.md "Your Chrome" 5. */
 data class ChromeTogether(val tenant: String, val signedAt: String, val kiffRequestSha256: String)
+
+/** A QR pairing this phone claimed: its id, and planque's state with the extension's offer. */
+data class ChromePairingClaimed(val pairing: String, val state: ChromePairingState)
 
 /** A pairing's state, with the extension's offer once it sent one. */
 data class ChromePairingState(val status: String, val offer: ChromeOffer? = null) {

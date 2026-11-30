@@ -160,9 +160,14 @@ fingerprint. The owner's own side panel shows no code for someone else's Chrome.
 3. **The QR** says `TAFS-PAIR:1:<lookup>.<S>` (QR's alphanumeric characters only: a version 3 code). The panel makes a new
    one every minute, with a new lookup and `S` and the same key, for ten minutes, then offers "Show a new code". The typed
    fallback shows the lookup and `S` together in groups of four, for a phone that can't scan.
-4. **The phone claims it**, signed: `POST /v1/accounts/{t}/chromes/pairings/{lookup}/claim` with its key and `phone_proof`
+4. **The phone reads, then claims it.** First, signed and claiming nothing: `GET /v1/accounts/{t}/chromes/pairings/{lookup}/chrome`
+   (**200** with exactly `key`, `proof`, `browser`, `os` and `kiff_offer`; one **404** for a code that's unknown, expired,
+   claimed or of another shape; limited as claims are). The phone checks Chrome's proof with `S` before anything else, so
+   planque, which never has `S`, can't put another key there unseen. Then it claims, signed:
+   `POST /v1/accounts/{t}/chromes/pairings/{lookup}/claim` with its key and `phone_proof`
    = HMAC(S, `tafs-chrome/qr-phone-proof/v1` ‖ 0 ‖ phone key ‖ SHA-256(Chrome's key) ‖ lookup). planque binds the lookup to
-   the account once and answers Chrome's key, proof, browser, os and KIFF offer; the phone checks Chrome's proof with `S`.
+   the account once and answers Chrome's key, proof, browser, os and KIFF offer. The phone takes the claim only when that
+   answer is the Chrome it read, byte for byte (key, proof and KIFF offer); anything else ends the pairing.
    Claims are rate-limited per account and per address.
 5. **Both screens show the match code**: HMAC(S, `tafs-chrome/match/v1` ‖ 0 ‖ Chrome's SPKI ‖ phone key ‖ lookup), its
    first 8 bytes as four big-endian 16-bit numbers, each mod 29, in the code alphabet without S. Chrome reads the claim from
