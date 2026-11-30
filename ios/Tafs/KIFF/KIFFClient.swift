@@ -1568,7 +1568,7 @@ final class KIFFClient {
     /// is never signed either.
     /// These Cards go to KIFF without being read back through `draft(id:)`, so they're checked here before the Face ID,
     /// as the drafts the phone reads are (`opensUnworded`), and as Android's and the Mac's.
-    static func cardsUnworded(body: Data, drawn: [[String]]) -> Bool {
+    nonisolated static func cardsUnworded(body: Data, drawn: [[String]]) -> Bool {
         guard let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any] else { return true }
         guard let raw = object["cards"] else { return false }
         guard let cards = raw as? [[String: Any]] else { return true }
