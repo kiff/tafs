@@ -2895,7 +2895,8 @@ final class SetupTests: XCTestCase {
         let sameTime = try shown(#"{"type":"notice","id":"rules-1","text":" "}"#, 5)
         thread.components = [try shown(#"{"type":"notice","id":"rules-1","# + words + "}", 5), sameTime, confirm]
         XCTAssertFalse(thread.mayAgree(confirm), "at the same time, the later card in the thread is the newer")
-        XCTAssertTrue(thread.mayOffer("agree", on: confirm))
+        thread.components = [try shown(#"{"type":"notice","id":"rules-1","title":"Its rules","# + words + "}", 5), confirm]
+        XCTAssertTrue(thread.mayOffer("agree", on: confirm), "under its notice, with words")
         XCTAssertTrue(thread.mayOffer("change", on: confirm))
         // An `agree` is never offered without its notice, even on a confirm that names none: the other options are.
         let plain = try shown(#"{"type":"confirm","id":"c2","text":"Go on?","# + options + "}", 30)
