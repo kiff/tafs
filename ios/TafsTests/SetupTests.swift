@@ -2909,6 +2909,21 @@ final class SetupTests: XCTestCase {
         XCTAssertFalse(thread.mayOffer("change", on: confirm), "nor any option on that card")
     }
 
+    /// A rules notice as tafs cloud returns it, with `rules` entries carrying fields the app doesn't know (`title`,
+    /// `currency`, `limits`), `lines` and `lang`, reads whole: the app never draws `rules` or `lines`, so nothing in them can
+    /// keep the notice's `text` off the screen. Its confirm's `agrees` reads too.
+    func testARulesNoticeReadsWholeWhateverItsRulesCarry() throws {
+        let notice = try SetupTests.component(#"""
+        {"type":"notice","id":"rules-1","tone":"info","title":"Its rules","text":"At most €5 a purchase (KIFF adds it)\nAt most 3 purchases a day (in its instructions)",
+         "rules":[{"tool":"browse_pay","over":"ask","title":"Pay a checkout","currency":"EUR","limits":[{"quantity":"amount","window":"call","limit":500,"over":"ask"}]}],
+         "lines":[{"text":"At most €5 a purchase","kept":"kiff","tools":["browse_pay"],"what":"per_purchase"}],"lang":"en","waits":"none","future_field":{"a":1}}
+        """#)
+        XCTAssertEqual(notice.type, .notice)
+        XCTAssertEqual(notice.text, "At most €5 a purchase (KIFF adds it)\nAt most 3 purchases a day (in its instructions)")
+        let confirm = try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","waits":"owner","text":"Do you agree to these rules?","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#)
+        XCTAssertEqual(confirm.agrees, "rules-1")
+    }
+
     static func component(_ json: String) throws -> SetupComponent {
         try JSONDecoder().decode(SetupComponent.self, from: Data(json.utf8))
     }
