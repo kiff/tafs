@@ -12,10 +12,11 @@ on:
 permissions:
   contents: read
 
-# One Play edit at a time, shared with the releases (android.yml's release and wear-release): on Play a newer edit for the
-# app makes the one still open expire, so a status read during an upload cut 159's (30 Nov, "This edit has expired").
+# A read never cuts an upload: on Play a newer edit for the app makes the one still open expire (a status read during 159's
+# upload did, 30 Nov). The releases share their own group (android.yml's play-edits); a read isn't in it, since a group keeps
+# one waiting job and a third would cancel a waiting release. Instead the read steps aside while an Android release may run.
 concurrency:
-  group: play-edits
+  group: play-status
   cancel-in-progress: false
 
 jobs:
@@ -27,6 +28,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      actions: read
       id-token: write
     defaults:
       run:
@@ -41,7 +43,26 @@ jobs:
             exit 1
           fi
           python3 -m unittest play/test_play_status.py
+      # Steps aside while an Android run that can upload (a push to main or a run by hand) is queued or running: its release
+      # job may have a Play edit open. Nothing is read and no edit is opened; the next run reads.
+      - name: No Android upload under way
+        id: busy
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          n=0
+          for status in queued in_progress waiting requested pending; do
+            c=$(gh api "repos/$REPO/actions/workflows/android.yml/runs?status=$status&per_page=50"               --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")] | length')
+            n=$((n + c))
+          done
+          if [ "$n" -gt 0 ]; then
+            echo "busy=true" >> "$GITHUB_OUTPUT"
+            echo "An Android run that can upload is under way ($n): Play isn't read now, so its edit isn't cut. The next run reads." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
       - id: google
+        if: steps.busy.outputs.busy != 'true'
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
         with:
           workload_identity_provider: ${{ vars.PLAY_WIF_PROVIDER }}
@@ -50,6 +71,7 @@ jobs:
           access_token_scopes: https://www.googleapis.com/auth/androidpublisher
           create_credentials_file: false
       - name: Play's tracks
+        if: steps.busy.outputs.busy != 'true'
         env:
           PLAY_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
         run: python3 play/play_status.py | tee -a "$GITHUB_STEP_SUMMARY"
