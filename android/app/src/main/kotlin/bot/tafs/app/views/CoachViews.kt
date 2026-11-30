@@ -483,6 +483,11 @@ class CoachActions(
   val loadDraft: suspend (String) -> Unit = {},
   /** Reads Coach's thread again for a card that couldn't be read: its Try again ([AppModel.retryCards]). */
   val retryCards: () -> Unit = {},
+  /**
+   * Reads this thread again, for a confirm whose rules didn't come through: its Try again, so the notice shows if it arrives (Coach's
+   * chat, [AppModel.retryCards]). Null where there's no such read (a taf's own chat): then no Try again is offered.
+   */
+  val rereadThread: (() -> Unit)? = null,
   /** A taf's dial, read again; and Coach's dial draft made live (the version switch), both by taf id. */
   val loadKnob: suspend (String) -> Unit = {},
   val confirmKnob: suspend (String) -> Boolean = { false },
@@ -508,6 +513,7 @@ class CoachActions(
 /** A notice's text, and a confirm held back because the rules it agrees to weren't drawn. */
 const val NOTICE_TEXT = "notice-text"
 const val CONFIRM_NO_RULES = "confirm-no-rules"
+const val CONFIRM_RULES_TRY_AGAIN = "confirm-rules-try-again"
 
 /** One of Coach's cards in its thread. What grants authority is read from planque and KIFF, and signed there. */
 @Composable
@@ -524,7 +530,7 @@ fun CoachCard(shown: ShownComponent, state: AppState, actions: CoachActions) {
     "confirm" -> {
       // Its notice from the same thread: Coach's setup chat or a taf's own (a confirm that agrees to rules needs them drawn).
       val thread = state.coachComponents + state.tafCards.values.flatten()
-      ConfirmCard(c, answered, error, actions.answer, agreeable = bot.tafs.app.kiff.agreedNoticeShown(shown, thread))
+      ConfirmCard(c, answered, error, actions.answer, agreeable = bot.tafs.app.kiff.agreedNoticeShown(shown, thread), onTryAgain = actions.rereadThread)
     }
     "questions" -> QuestionsCard(c, answered, error, actions.answer)
     "approval" -> ApprovalCard(c, shown.session.ifEmpty { null } ?: state.coachChat, state, answered, error, actions, settled = shown.answer?.answer)
@@ -707,7 +713,7 @@ private fun NoticeCard(c: SetupComponent) {
 
 /** A choice between a few answers: once chosen, its buttons go quiet and say what was picked. */
 @Composable
-private fun ConfirmCard(c: SetupComponent, answered: String?, error: String?, onAnswer: (String, String, String) -> Unit, agreeable: Boolean = true) {
+private fun ConfirmCard(c: SetupComponent, answered: String?, error: String?, onAnswer: (String, String, String) -> Unit, agreeable: Boolean = true, onTryAgain: (() -> Unit)? = null) {
   Panel(stroke = Theme.amber.copy(alpha = 0.45f)) {
     c.title?.let { Text(it, style = scaled(15, FontWeight.SemiBold, Theme.ink)) }
     c.text?.let { Text(it, style = scaled(14, color = Theme.soft)) }
@@ -715,10 +721,15 @@ private fun ConfirmCard(c: SetupComponent, answered: String?, error: String?, on
     error?.let { Text(it, style = scaled(13, color = Theme.no)) }
     if (answered != null) {
       Text(answered, style = scaled(13, FontWeight.Medium, Theme.dim))
-    } else if (!agreeable) {
-      // It agrees to rules this phone didn't draw: no Agree, so they're never agreed to unseen. Its other answers ("Change
-      // something") agree to nothing, so they stay: the owner's way out, as on the Mac and the iPhone.
-      Text(Words.Error.ours, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(CONFIRM_NO_RULES))
+    } else if (!agreeable && options.any { it.value == "agree" }) {
+      // It agrees to rules this phone didn't draw: no Agree, so they're never agreed to unseen, and the card says so, under its
+      // question. Try again reads the thread again, so Agree shows under the notice if it arrives. Its other answers ("Change
+      // something") agree to nothing, so they stay: the owner's way out. As on the Mac and the iPhone.
+      Text(Words.Coach.rulesNotShown, style = scaled(14, color = Theme.amberText), modifier = Modifier.testTag(CONFIRM_NO_RULES))
+      onTryAgain?.let { retry ->
+        Text(Words.Common.tryAgain, style = scaled(15, FontWeight.SemiBold, Theme.amberText),
+          modifier = Modifier.heightIn(min = 44.dp).confirms().tapping { retry() }.testTag(CONFIRM_RULES_TRY_AGAIN).padding(top = 10.dp))
+      }
       options.filter { it.value != "agree" }.forEach { option -> OutlineButton(option.label, { onAnswer("confirm", c.id, option.value) }, Modifier.fillMaxWidth()) }
     } else {
       options.forEach { option -> OutlineButton(option.label, { onAnswer("confirm", c.id, option.value) }, Modifier.fillMaxWidth()) }

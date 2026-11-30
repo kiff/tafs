@@ -766,6 +766,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         loadProfileWords = { model.readProfileWords(it) },
         loadDraft = model::loadDraft,
         retryCards = model::retryCards,
+        rereadThread = model::retryCards,
         loadKnob = model::loadKnob,
         confirmKnob = model::confirmKnobChange,
         approveDrive = model::approveDrive,

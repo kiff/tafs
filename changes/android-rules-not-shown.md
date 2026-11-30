@@ -1,0 +1,1 @@
+- **Android: a Coach confirm that can't offer Agree says why:** when the rules it agrees to didn't come through, the card says "The rules didn't come through, so there's nothing to agree to yet.", in your language, with **Try again** in Coach's chat to read them again. Change something stays.
