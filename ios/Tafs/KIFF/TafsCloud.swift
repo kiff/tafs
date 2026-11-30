@@ -2617,6 +2617,9 @@ final class TafsCloud {
             guard state == "to_give", let draft, draft.method == "POST", draft.path == "/v1/me/agent-drafts", !draft.gateway else { return false }
             // Never Cards the person hasn't read in KIFF's own words.
             guard !draft.cards.isEmpty else { return false }
+            // Nor a Card that opens a category or is scoped without KIFF's lines drawn for it: Start isn't offered, so no
+            // Face ID is asked for a start that can't happen (`startCoachTogether` still refuses it, the second lock).
+            guard !KIFFClient.cardsUnworded(body: draft.body, drawn: draft.cards.map(\.lines)) else { return false }
             if let connect { return together && connect.method == "POST" && connect.path == "/v1/connections/batch" && connect.gateway }
             return scheme == "kiff.request.v1"
         }
