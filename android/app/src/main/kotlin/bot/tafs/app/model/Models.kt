@@ -255,7 +255,13 @@ data class TafCard(
   val counted: List<bot.tafs.app.kiff.CountedTool> = emptyList(),
   /** Its totals for each item apart, as tafs cloud says them: each item has its own count, so none shows a used or left. */
   val eachItem: List<String> = emptyList(),
+  /** The Card in force in KIFF's own words, as its owner signed it, its purchase rule included; empty when KIFF sends none. */
+  val kiffLines: List<String> = emptyList(),
+  /** Several Cards shown as one: each Card's own lines in KIFF's words, in order, never merged. */
+  val kiffCardLines: List<List<String>> = emptyList(),
 ) {
+  /** KIFF's words for this Card in force, a block per Card: what's drawn in place of the app's words for its limits. */
+  val kiffBlocks: List<List<String>> get() = if (kiffLines.isNotEmpty()) listOf(kiffLines) else kiffCardLines
   /** The pill on the face: the environment it's scoped to ("TEST"); nothing for a Card that acts for real. */
   val environmentLabel: String? get() = if (live || environment.isEmpty()) null else environment.uppercase()
 

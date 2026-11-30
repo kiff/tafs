@@ -253,11 +253,12 @@ Gradle needs a JDK 17 or later; Android Studio's own (`jbr`) does. The build use
 Android Gradle plugin 9.5 on Gradle 9.6.0, which the wrapper fetches and checks against its
 checksum; Android Studio needs to support that plugin version to open the project. On Windows,
 `gradlew.bat`. CI (`.github/workflows/android.yml`) runs the unit tests and the debug
-builds on every pull request that touches `android/`, and the UI tests on an emulator. After them, on the same
-emulator, it builds the release APK (minified by R8), signs it with the debug key, installs it and starts it
-(`play/check_release_starts.sh`), and fails if the app's process dies or the crash log names it: a debug build doesn't
-run R8, so only this catches code R8 removed that the app reaches by reflection at start (Android 144 closed at every
-launch that way). The UI
+builds on every pull request that touches `android/`, and the UI tests on an emulator. Beside them, the `release-start`
+job takes the release APK the `test` job built (minified by R8, the one artifact), signs it with the debug key, installs it on
+its own emulator and starts it (`play/check_release_starts.sh`), and fails if the app's process dies or the crash log names
+it: a debug build doesn't run R8, so only this catches code R8 removed that the app reaches by reflection at start (Android
+144 closed at every launch that way). A release goes to Play only after it passed. Both emulator jobs boot from a cached AVD
+snapshot (`avd-34-google_apis-x86_64-v1`), made once on a miss. The UI
 tests run in a debug-only `TestHostActivity` (`createStableComposeRule`), which takes configuration
 changes in place: on a just-booted emulator the system settles after the first test starts, and an
 ordinary activity recreated then would drop the test's screen ("No compose hierarchies found").
@@ -283,6 +284,12 @@ is a staged rollout by default**: Play's staged rollout for a share of users (10
 Android vitals' crash and ANR rates hold, and halted in Play when they don't (a halt stops new installs; anyone who has
 it keeps it until the next version). A rollout to everyone at once is the exception, said with the promote. Play
 status shows the share while a rollout is under way or halted.
+
+**One Play edit at a time.** On Play, a newer edit for the app makes an edit still open expire (on 30 Nov a status read cut
+159's upload: "This edit has expired"). The phone's release and the watch's share one concurrency group (`play-edits`, never
+cancelling a running one). Play status isn't in it, since a group keeps one waiting job and a third would cancel a waiting
+release. Instead it steps aside: while an Android run that can upload (a push to main or a run by hand) is queued or running,
+it opens no edit and says so, and the next run reads.
 
 **To Play's internal track, with no upload by hand.** Once the repository variable
 `PLAY_UPLOAD` is `on`, the release job sends the signed bundle to Play's **internal** track
@@ -656,6 +663,16 @@ to say, in `status_words`. On the taf's Card tab its
 connection says the same, with **Sign in again**: one approval, then the vendor's own page
 (`AppModel.reconnect`), and "Connected" only once planque answers connected.
 
+**A Card in force in KIFF's own words** (tafs cloud's `CardView.lines`, from KIFF's mandates read): the Card tab draws the
+front Card's limits from KIFF's lines when it sends them, as its owner signed it: what it opens and its purchase rule
+("Buys: asks you each time · up to €5.00 a purchase · …"). They're drawn as sent (`KiffCardLines`), each line `visible`, in
+place of the app's words for its limits (`CardLines`). Several Cards shown as one (`cards[].lines`) keep a block per Card,
+never merged, so a limit each Card holds reads on each, and only when `ids` is there and its Cards are exactly `cards`' ids;
+a top-level `lines` is read only for a single Card (no `ids`). It's all or nothing, so no Card is drawn with fewer limits than
+it has: any line that isn't text makes its whole list absent, and any Card of `cards` that doesn't read, or has no id or no
+line left once direction characters are out, makes the group's. Blank lines are left out. Without KIFF's lines, the page is as before (`TafCard.kiffBlocks`, `KiffCardLinesTest`). As the iPhone
+(tafs#2473) and the Mac do.
+
 A change of a kind the app doesn't know is ignored; coming back to the app reads everything
 again. Opening a chat no longer reads it on a timer: a run at work is followed on its stream, and
 the timer is left only where nothing else tells the phone (a trial's chat, a run whose stream
@@ -708,6 +725,22 @@ it** (`AppState.mayAskCoachAbout`), as on the iPad: this Ask Coach, a health lin
 Ask Coach, Needs you's "Change the limit in Coach" (changing a limit is changing the taf's Card), and the bar's Coach on the
 taf's page (`openCoachOn`), which for anyone else opens Coach as it was, never on the taf. The request sheet's **Try the reply now**
 is the door reply's alone. A `taf` live update reads it again where the page has.
+
+**A taf's door tools and their Cards** (`send_connect`, docs/doors.md, "Connecting them"; `SendConnectStep` under the doors in
+Setup › Starts when): while the taf has an open email door and its two door tools or their Cards aren't given yet, tafs cloud's
+step is drawn in its own words (title, why, what any other address does) with a line for each tool to connect, or each Card in
+KIFF's own lines. One button, **Approve with your fingerprint** (the app's own words: tafs cloud sends none for it yet), gives it
+(`AppModel.giveDoorTools`). The step is read again first, and one that changed since it was drawn is drawn again with nothing
+signed. Then the phone holds it to the step's words (`DoorSendCheck`, against the shared `vectors/door-send-connect.json`, 34
+cases):
+- the batch only for this taf's `door_answer_<taf>`/`door_send_<taf>`, in verify mode at **this app's own** tafs cloud's
+  `/v1/doors/mcp`, `op` and `to`, and no other key;
+- the Cards only as the step says: one grant each, opening `irreversible` alone, held for the owner past their room, one count a
+  calendar day; door_answer to exactly the open email door's paired addresses, door_send with no scope and a count of 0.
+
+Anything looser is refused with nothing signed. The batch goes to KIFF's gateway signed (`connectBatch`), and the Cards' draft is
+submitted behind its own fingerprint (`submitDraft`), whose prompt is the step's title. A Card the step can't word
+(`unworded`) isn't offered (`DoorSendCheckTest`, `DoorSendConnectTest`).
 
 **Its health** ([reliability.md](reliability.md#its-health); `HealthLines`, `TafWork.health`)
 shows under the summary line. An idle taf's summary line is its first reason, and health's first
@@ -1389,6 +1422,16 @@ that disagrees with the mark is never signed (`AppModel.stepMatchesMark`): `card
 is read again. No mark: any step.
 iPhone and iPad draw it the same way.
 
+**A taf with no app** (docs/chat.md, tafs cloud's `markNoApp`): a taf that works only from its door has an
+approval card with KIFF's draft and no grant (`AppModel.isNoAppCard`). There's no connection to draw, so the card
+draws only KIFF's draft (`NoAppApproval`, `DraftCardsView`). It offers Approve only on tafs cloud's mark that the
+fingerprint signs the Card (`signs.card == true`, not `takes: "none"`), with the draft read at a version and holding no Card
+(`noAppOffered`). Unmarked, `card: false`, a draft with a Card or one not read yet: Decline only. The app never treats
+a missing grant as "no app". Approve sends `{draft, shown_draft, session}` with **no `grant` key**, nothing in `can`, and
+signs only a `cards` step for that draft at the version shown (`tafs.cards.v1`, `expectedApprovalMessage`); any other
+step is refused before a prompt. Such a card waits on no planque grant (`cardsWaiting` leaves it out), so it never
+sits on "Reading what it asks for…". As the Mac (tafs-macos#330) does.
+
 **One fingerprint for a key and its Card** (`kiff.requests.v1`, docs/secure-connection.md). From
 Coach's card with a Card's draft, on a phone with an approval key, the key sheet's button asks tafs
 cloud for the step with `can: ["key_and_cards"]` (`AppModel.approveCoachWithKey`). When tafs cloud
@@ -1674,6 +1717,11 @@ word is tafs cloud's; the app works out nothing: not which way, not "soon", not 
   is a new grant and Card, approved as any Card change. A site without its name is left out; a health without its line, a
   browsing without its way's title, or a switch without its button or ask isn't drawn, and the rest of the setup still
   reads.
+- **A route a site refused** ([api.md](api.md), "A route a site refused has no switch"): when `browsing` carries `refused`,
+  `BrowsingSection` draws its `words` as sent (`taf-browsing-refused`) and its sites, in the switch's place, and offers no
+  button. A `refused` in any shape but null takes the switch away, even one sent beside it, and even one with no words to
+  draw (`LenientBrowsing`). A site that isn't text or is blank is left out, and direction marks are taken out of the rest.
+  As the iPhone and the Mac do.
 
 ## Help: Chrome and the emailed code (Android follows)
 

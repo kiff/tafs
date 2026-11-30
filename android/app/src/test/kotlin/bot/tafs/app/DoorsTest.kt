@@ -380,6 +380,45 @@ class DoorsTest {
     assertTrue(String(withId.body), String(withId.body).endsWith(""","draft_id":"draft-0123456789abcdef","kind":"api"}"""))
   }
 
+  /** Sets one RFC 6901 pointer's value in a JSON document, creating its last key. */
+  private fun setAt(doc: kotlinx.serialization.json.JsonElement, path: List<String>, value: kotlinx.serialization.json.JsonElement): kotlinx.serialization.json.JsonElement {
+    if (path.isEmpty()) return value
+    val key = path.first()
+    if (doc is kotlinx.serialization.json.JsonArray) {
+      val i = key.toInt()
+      return kotlinx.serialization.json.JsonArray(doc.mapIndexed { n, v -> if (n == i) setAt(v, path.drop(1), value) else v })
+    }
+    val o = (doc as? kotlinx.serialization.json.JsonObject).orEmpty().toMutableMap()
+    o[key] = setAt(o[key] ?: kotlinx.serialization.json.JsonNull, path.drop(1), value)
+    return kotlinx.serialization.json.JsonObject(o)
+  }
+
+  /**
+   * The shared vector (vectors/door-draft-keys.json, which iOS and the desktops read too), over tafs cloud's own draft pinned in
+   * contracts/: this app's keys are the vector's, and each case is drawn and signable, or not, as it says. The whole `body` is
+   * signed, so a key the card doesn't draw, or a field it can't read, gives no card and no Approve.
+   */
+  @Test fun aDraftedDoorsBodyIsSignedOnlyWhenEveryKeyOfItIsDrawn() {
+    val vector = KiffClient.json.parseToJsonElement(java.io.File("../../vectors/door-draft-keys.json").readText()).jsonObject
+    val keys = vector.getValue("keys").jsonObject.mapValues { (_, v) -> (v as kotlinx.serialization.json.JsonArray).map { it.jsonPrimitive.content }.toSet() }
+    val D = bot.tafs.app.kiff.DoorDraft
+    assertEquals(keys.getValue("body"), D.BODY_KEYS)
+    assertEquals(keys.getValue("draft"), D.DRAFT_KEYS)
+    assertEquals(keys.getValue("field"), D.FIELD_KEYS)
+    assertEquals((vector.getValue("field_types") as kotlinx.serialization.json.JsonArray).map { it.jsonPrimitive.content }.toSet(), D.FIELD_TYPES)
+    val contract = KiffClient.json.parseToJsonElement(java.io.File("../../" + vector.getValue("contract").jsonPrimitive.content).readText()).jsonObject
+    val cases = (vector.getValue("cases") as kotlinx.serialization.json.JsonArray).map { it.jsonObject }
+    assertTrue(cases.size > 20)
+    for (c in cases) {
+      var answer: kotlinx.serialization.json.JsonElement = contract.getValue("answer")
+      for ((pointer, value) in c.getValue("set").jsonObject) answer = setAt(answer, pointer.split("/").drop(1), value)
+      val ok = c.getValue("ok").jsonPrimitive.content.toBooleanStrict()
+      assertEquals(c.getValue("name").jsonPrimitive.content, ok, D.read(answer.toString()) != null)
+    }
+    // An enum with an empty list of values has nothing to choose from: no card.
+    assertNull(D.read(setAt(contract.getValue("answer"), listOf("body", "draft", "fields", "1", "values"), kotlinx.serialization.json.JsonArray(emptyList())).toString()))
+  }
+
   @Test fun approvingCoachsDoorDraftSignsExactlyItsBodyAndSendsThoseBytes() = runTest {
     reads()
     transport.answer(doors, 200, doorsBody(doors = apiDoorJson, knocks = ""))

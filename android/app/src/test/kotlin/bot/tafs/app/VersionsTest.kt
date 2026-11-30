@@ -292,6 +292,11 @@ class VersionsTest {
     val retires = """{"id":"dr_1","status":"draft","version":"v3","cards":[],"retires":[{"id":"c9","current":{"grants":[{"action":"door_send_d1","opens":[{"class":"irreversible"}]}]LINES}}]}"""
     assertTrue(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(retires.replace("LINES", "")).opensUnworded)
     assertFalse(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(retires.replace("LINES", ""","lines":["Send an email","May do what can't be undone"]""")).opensUnworded)
+    // A grant with a purchase rule and no opening: only KIFF's lines word the rule, so without them it's refused too.
+    val buys = """{"id":"dr_1","status":"draft","version":"v3","cards":[{"grants":[{"action":"browse_pay","purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500}}]LINES}]}"""
+    assertTrue(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(buys.replace("LINES", "")).opensUnworded)
+    assertFalse(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(buys.replace("LINES", ""","lines":["Buys: asks you each time · up to €5 a purchase"]""")).opensUnworded)
+    assertFalse("a null rule is none", KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(buys.replace("{\"mode\":\"ask_each_time\",\"currency\":\"EUR\",\"per_purchase\":500}", "null").replace("LINES", "")).opensUnworded)
     // A Card scoped to named values says whom only in KIFF's lines: without them, the app's own would read as acting on anything.
     val scoped = """{"id":"dr_1","status":"draft","version":"v3","cards":[{"grants":[{"action":"read_rows","resources":{"parameter":"spreadsheet_id","values":["1AbC"]}}]LINES}]}"""
     assertTrue(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(scoped.replace("LINES", "")).opensUnworded)
