@@ -10294,6 +10294,10 @@ final class AppModel: ObservableObject {
         setupUnsent.removeAll { SetupThread.Answer($0.text)?.id == component.id }
         guard let s = setupTaf, let value = Self.answerValue(component.type, text) else { return }
         let ref = cardRef(component.id)
+        // A confirm that agrees to rules is answered only under its rules notice, drawn with its words: the card offers no
+        // option otherwise, and nothing else answers it for the owner (`SetupThread.mayAgree`).
+        if component.type == .confirm, component.agrees != nil,
+           !(setupThread.components.last(where: { $0.ref == ref }).map { setupThread.mayAgree($0) } ?? false) { return }
         answered.insert(ref)
         cardNotes[component.id] = nil
         let session = setupThread.components.last { $0.ref == ref }?.session

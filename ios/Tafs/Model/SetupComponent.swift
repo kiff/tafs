@@ -138,6 +138,10 @@ struct SetupComponent: Decodable, Equatable {
     /// words, in the reader's language, drawn above the card's buttons, so no card stands under a line that says
     /// the sign-in changes nothing. None from a tafs cloud that doesn't say, or one of another shape.
     var wider: Wider? = nil
+    /// On a confirm, the id of the rules notice it agrees to (`agrees`, docs/coach.md "The rules the owner agreed"). Its
+    /// options are offered only under that notice (`SetupThread.mayAgree`), so the owner never agrees to rules they
+    /// weren't shown.
+    var agrees: String? = nil
 
     struct Wider: Decodable, Hashable {
         var words: String?
@@ -161,7 +165,7 @@ struct SetupComponent: Decodable, Equatable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case type, id, title, text, tone, steps, options, questions, grant, draft, service, taf, tools, yes, no, note, version, waits, connection, signs, wider
+        case type, id, title, text, tone, steps, options, questions, grant, draft, service, taf, tools, yes, no, note, version, waits, connection, signs, wider, agrees
         case tafID = "taf_id", draftID = "draft_id"
     }
 
@@ -207,6 +211,20 @@ extension SetupThread {
 struct SetupThread: Equatable {
     var messages: [TafsCloud.ChatMessage] = []
     var components: [ShownComponent] = []
+
+    /// Whether a confirm may offer its options: one that agrees to a rules notice (`agrees`) only when that notice is drawn
+    /// in the same conversation, above it, with words (a non-empty `text`, where tafs cloud writes every rule). Otherwise
+    /// nothing is agreed blind: the card says the rules didn't come through, and offers no Agree. A confirm that agrees to
+    /// nothing is drawn as before. The same check as Android's and the Mac's; tafs cloud counts an `agree` only under a
+    /// rules notice shown before it, so this is the second lock, the one the owner sees.
+    func mayAgree(_ confirm: ShownComponent) -> Bool {
+        guard let notice = confirm.component.agrees else { return true }
+        return components.contains {
+            $0.session == confirm.session && $0.component.type == .notice && $0.component.id == notice
+                && $0.firstAt <= confirm.firstAt
+                && !($0.component.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+    }
     /// The session Setup is at work in now, as tafs cloud says (kiff/tafs#58); nil when idle.
     var working: String?
     /// How the tasks Coach handed tafs went, waiting for Coach's next turn (kiff/tafs#206).

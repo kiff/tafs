@@ -2860,6 +2860,37 @@ final class SetupTests: XCTestCase {
         XCTAssertTrue(OutcomeLine(text: "Declined").detail.isEmpty, "the line alone, as before")
     }
 
+    /// A confirm that agrees to rules (`agrees`) offers its options only under that rules notice, drawn above it in the
+    /// same conversation with words: never with no notice, an empty one, another conversation's, one shown after it, or a
+    /// card of another kind under that id. A confirm that agrees to nothing is drawn as before.
+    func testAConfirmThatAgreesToRulesNeedsItsNoticeDrawnAbove() throws {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        func shown(_ json: String, _ at: TimeInterval, session: String = "s1") throws -> ShownComponent {
+            ShownComponent(firstAt: t0.addingTimeInterval(at), session: session, run: "r1", component: try SetupTests.component(json))
+        }
+        let options = #""options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]"#
+        let confirm = try shown(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","text":"Do you agree to these rules?","# + options + "}", 10)
+        XCTAssertEqual(confirm.component.agrees, "rules-1")
+        let words = #""text":"At most 3 purchases a day (in its instructions)""#
+        var thread = SetupThread()
+        let cases: [(String, [ShownComponent])] = [
+            ("no notice", [confirm]),
+            ("a notice with no words", [try shown(#"{"type":"notice","id":"rules-1","title":"Its rules","text":"  "}"#, 5), confirm]),
+            ("another conversation's notice", [try shown(#"{"type":"notice","id":"rules-1","# + words + "}", 5, session: "s2"), confirm]),
+            ("a notice shown after it", [try shown(#"{"type":"notice","id":"rules-1","# + words + "}", 20), confirm]),
+            ("another kind of card under that id", [try shown(#"{"type":"confirm","id":"rules-1","# + words + "}", 5), confirm]),
+        ]
+        for (why, components) in cases {
+            thread.components = components
+            XCTAssertFalse(thread.mayAgree(confirm), why)
+        }
+        thread.components = [try shown(#"{"type":"notice","id":"rules-1","title":"Its rules","# + words + "}", 5), confirm]
+        XCTAssertTrue(thread.mayAgree(confirm), "under its notice, with words")
+        let plain = try shown(#"{"type":"confirm","id":"c2","text":"Go on?","# + options + "}", 30)
+        XCTAssertNil(plain.component.agrees)
+        XCTAssertTrue(thread.mayAgree(plain), "a confirm that agrees to nothing is drawn as before")
+    }
+
     static func component(_ json: String) throws -> SetupComponent {
         try JSONDecoder().decode(SetupComponent.self, from: Data(json.utf8))
     }
