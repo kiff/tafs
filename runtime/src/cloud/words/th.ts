@@ -111,6 +111,7 @@ export const th: Words = {
   connect_again_fresh_done: (app: string) => `เชื่อมต่อ ${app} อีกครั้งด้วยการเข้าสู่ระบบใหม่แล้ว ทุก taf ที่เคยใช้กลับมาใช้ได้อีก`,
   connect_again_refused_words: (app: string, taf: string) => `${app} ไม่รับการเข้าสู่ระบบนี้อีกต่อไป ${taf} จึงใช้ไม่ได้ เชื่อมต่ออีกครั้งแล้วเข้าสู่ระบบ`,
   connect_again_shared_gone_words: (app: string, taf: string) => `${taf} ใช้การเข้าสู่ระบบของการเชื่อมต่อ ${app} ที่ถูกลบไปแล้ว จึงใช้ ${app} ไม่ได้ในตอนนี้ เชื่อมต่ออีกครั้งแล้วเข้าสู่ระบบ`,
+  connect_removed_unread: "ขณะนี้อ่าน taf ที่ลบไปแล้วไม่ได้ จึงไม่มีรายการให้ล้าง โปรดลองอีกครั้งในภายหลัง",
   connect_again_signed_out_words: (app: string, taf: string) => `${app} ถูกออกจากระบบ ${taf} จึงใช้ไม่ได้ เชื่อมต่ออีกครั้งแล้วเข้าสู่ระบบ`,
   connected_again_as: (app: string, account: string, tafs: string[], others = 0) => {
     const n = others, all = tafs.length + others;

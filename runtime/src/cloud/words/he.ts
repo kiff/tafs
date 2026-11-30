@@ -236,6 +236,7 @@ export const he: Partial<Words> = {
   connect_again_fresh_done: (app) => `${app} מחובר שוב עם ההתחברות החדשה. כל taf שהשתמש בו יכול להשתמש בו שוב.`,
   connect_again_refused_words: (app, taf) => `${app} כבר לא מקבל את ההתחברות הזו, ולכן ${taf} לא יכול להשתמש בו. יש להתחבר מחדש.`,
   connect_again_shared_gone_words: (app, taf) => `${taf} השתמש בהתחברות ל-${app} של חיבור שהוסר, ולכן הוא לא יכול להשתמש ב-${app} עכשיו. יש להתחבר מחדש.`,
+  connect_removed_unread: "לא ניתן היה לקרוא כרגע את ה-tafs שהוסרו, ולכן אף אחד מהם לא מוצע לניקוי. נסה שוב מאוחר יותר.",
   connect_again_signed_out_words: (app, taf) => `נעשתה התנתקות מ-${app}, ולכן ${taf} לא יכול להשתמש בו. יש להתחבר מחדש.`,
   connected_again_as: (app, account, tafs, others = 0) => {
     const all = tafs.length + others;

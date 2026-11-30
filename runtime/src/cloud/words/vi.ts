@@ -111,6 +111,7 @@ export const vi: Words = {
   connect_again_fresh_done: (app: string) => `${app} đã được kết nối lại bằng phiên đăng nhập mới. Mọi taf từng dùng nó lại dùng được.`,
   connect_again_refused_words: (app: string, taf: string) => `${app} không còn chấp nhận phiên đăng nhập này nên ${taf} không dùng được nó. Hãy kết nối lại và đăng nhập.`,
   connect_again_shared_gone_words: (app: string, taf: string) => `${taf} dùng phiên đăng nhập của một kết nối ${app} đã bị gỡ nên hiện không dùng được ${app}. Hãy kết nối lại và đăng nhập.`,
+  connect_removed_unread: "Hiện không đọc được các taf đã xóa, nên không có taf nào được đề xuất để dọn. Hãy thử lại sau.",
   connect_again_signed_out_words: (app: string, taf: string) => `${app} đã bị đăng xuất nên ${taf} không dùng được nó. Hãy kết nối lại và đăng nhập.`,
   connected_again_as: (app: string, account: string, tafs: string[], others = 0) => {
     const n = others, all = tafs.length + others;

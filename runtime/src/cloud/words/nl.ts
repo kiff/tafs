@@ -117,6 +117,7 @@ export const nl: Words = {
   connect_again_fresh_done: (app: string) => `${app} is weer verbonden met de nieuwe aanmelding. Elke taf die het gebruikte, kan het weer gebruiken.`,
   connect_again_refused_words: (app: string, taf: string) => `${app} accepteert deze aanmelding niet meer, dus ${taf} kan het niet gebruiken. Verbind opnieuw om je aan te melden.`,
   connect_again_shared_gone_words: (app: string, taf: string) => `${taf} gebruikte de ${app}-aanmelding van een koppeling die is verwijderd en kan ${app} daarom nu niet gebruiken. Verbind opnieuw om je aan te melden.`,
+  connect_removed_unread: "Verwijderde tafs konden nu niet worden gelezen, dus er wordt er geen aangeboden om op te ruimen. Probeer het later opnieuw.",
   connect_again_signed_out_words: (app: string, taf: string) => `${app} is afgemeld, dus ${taf} kan het niet gebruiken. Verbind opnieuw om je aan te melden.`,
   connected_again_as: (app: string, account: string, tafs: string[], others = 0) => {
     const n = others, all = tafs.length + others;

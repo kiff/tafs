@@ -111,6 +111,7 @@ export const cs: Words = {
   connect_again_fresh_done: (app: string) => `${app} je znovu připojen s novým přihlášením. Každý taf, který ho používal, ho zase může používat.`,
   connect_again_refused_words: (app: string, taf: string) => `${app} už toto přihlášení nepřijímá, takže ho taf ${taf} nemůže používat. Připoj ho znovu a přihlas se.`,
   connect_again_shared_gone_words: (app: string, taf: string) => `Taf ${taf} používal přihlášení odebraného připojení ${app}, takže teď ${app} používat nemůže. Připoj ho znovu a přihlas se.`,
+  connect_removed_unread: "Odebrané tafy se teď nepodařilo načíst, takže žádný není nabídnut k vyčištění. Zkuste to později znovu.",
   connect_again_signed_out_words: (app: string, taf: string) => `${app} byl odhlášen, takže ho taf ${taf} nemůže používat. Připoj ho znovu a přihlas se.`,
   connected_again_as: (app: string, account: string, tafs: string[], others = 0) => {
     const n = others, all = tafs.length + others;

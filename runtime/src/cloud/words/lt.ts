@@ -111,6 +111,7 @@ export const lt: Words = {
   connect_again_fresh_done: (app: string) => `${app} vėl prijungta naujuoju prisijungimu. Kiekvienas ją naudojęs taf vėl gali ją naudoti.`,
   connect_again_refused_words: (app: string, taf: string) => `${app} nebepriima šio prisijungimo, todėl taf ${taf} jo naudoti negali. Prijunkite iš naujo, kad prisijungtumėte.`,
   connect_again_shared_gone_words: (app: string, taf: string) => `Taf ${taf} naudojo pašalinto ryšio ${app} prisijungimą, todėl dabar negali naudoti ${app}. Prijunkite iš naujo, kad prisijungtumėte.`,
+  connect_removed_unread: "Šiuo metu nepavyko nuskaityti pašalintų taf, todėl nė vienas nesiūlomas išvalyti. Bandykite vėliau.",
   connect_again_signed_out_words: (app: string, taf: string) => `${app} buvo atjungta, todėl taf ${taf} jos naudoti negali. Prijunkite iš naujo, kad prisijungtumėte.`,
   connected_again_as: (app: string, account: string, tafs: string[], others = 0) => {
     const n = others, all = tafs.length + others;
