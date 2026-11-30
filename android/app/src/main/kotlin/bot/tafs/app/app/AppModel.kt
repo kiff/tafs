@@ -4687,6 +4687,14 @@ class AppModel(
   }
 
   /**
+   * Ends a claimed QR pairing the owner left (they closed the sheet before confirming), in the model's own scope: the sheet's
+   * scope ends with it. Without this the claim held its code on planque until it expired.
+   */
+  fun abandonChromeQr(p: ChromePairingInProgress) {
+    scope.launch { cancelChromeQr(p) }
+  }
+
+  /**
    * Opens a pairing, or says why it couldn't. A phone without an approval key can't pair: its other key signs with no prompt,
    * so it could never be what opens a sealed value (the Keystore, not the app, would have to ask for the finger).
    */

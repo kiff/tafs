@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "Este código no lo creó un Chrome que puedas vincular. No se vinculó nada.",
   "chrome.pair_scan_body": "Abre el panel lateral de tafs en tu Chrome y apunta la cámara a su código.",
   "chrome.pair_scan_title": "Escanear el código en Chrome",
+  "chrome.pair_scanner_off": "El escáner de códigos no se abrió. Escribe el código.",
   "chrome.pair_type_body": "Escribe los 25 caracteres que muestra el panel lateral.",
   "chrome.pair_type_instead": "Escribir el código",
   "chrome.paired": "{name} está vinculado.",

@@ -661,6 +661,7 @@ object Words {
     val pairProofFailed: String get() = Res.s(R.string.chrome_pair_proof_failed)
     val pairScanBody: String get() = Res.s(R.string.chrome_pair_scan_body)
     val pairScanTitle: String get() = Res.s(R.string.chrome_pair_scan_title)
+    val pairScannerOff: String get() = Res.s(R.string.chrome_pair_scanner_off)
     val pairTypeBody: String get() = Res.s(R.string.chrome_pair_type_body)
     val pairTypeInstead: String get() = Res.s(R.string.chrome_pair_type_instead)
     fun paired(name: String): String = Res.s(R.string.chrome_paired, name)

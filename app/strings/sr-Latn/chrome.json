@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "Ovaj kod nije napravio Chrome koji možete da uparite. Ništa nije upareno.",
   "chrome.pair_scan_body": "U svom Chrome-u otvorite bočni panel tafs, zatim usmerite kameru ka njegovom kodu.",
   "chrome.pair_scan_title": "Skenirajte kod u Chrome-u",
+  "chrome.pair_scanner_off": "Čitač kodova se nije otvorio. Umesto toga unesite kod.",
   "chrome.pair_type_body": "Unesite 25 znakova koje prikazuje bočni panel.",
   "chrome.pair_type_instead": "Unesi kod",
   "chrome.paired": "{name} je uparen.",

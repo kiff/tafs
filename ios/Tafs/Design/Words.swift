@@ -1215,6 +1215,8 @@ enum Words {
         static var pairScanBody: String { Words.line("chrome.pair_scan_body") }
         /// Scan the code in Chrome
         static var pairScanTitle: String { Words.line("chrome.pair_scan_title") }
+        /// The code scanner didn't open. Type the code instead.
+        static var pairScannerOff: String { Words.line("chrome.pair_scanner_off") }
         /// Type the 25 characters the side panel shows.
         static var pairTypeBody: String { Words.line("chrome.pair_type_body") }
         /// Type the code instead

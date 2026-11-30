@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "Acest cod nu a fost creat de un Chrome pe care îl puteți asocia. Nu s-a asociat nimic.",
   "chrome.pair_scan_body": "Deschideți panoul lateral tafs în Chrome, apoi îndreptați camera spre codul lui.",
   "chrome.pair_scan_title": "Scanați codul din Chrome",
+  "chrome.pair_scanner_off": "Scanerul de coduri nu s-a deschis. Introduceți codul.",
   "chrome.pair_type_body": "Introduceți cele 25 de caractere afișate de panoul lateral.",
   "chrome.pair_type_instead": "Introduceți codul",
   "chrome.paired": "{name} este asociat.",

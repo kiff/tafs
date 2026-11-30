@@ -658,6 +658,7 @@
     <string name="chrome_pair_proof_failed">Bu kody goşalap biljek Chrome-yňyz döretmedi. Hiç zat goşalanmady.</string>
     <string name="chrome_pair_scan_body">Chrome-yňyzda tafs gapdal panelini açyň, soňra kamerany onuň koduna tutuň.</string>
     <string name="chrome_pair_scan_title">Chrome-daky kody skanirläň</string>
+    <string name="chrome_pair_scanner_off">Kod skaneri açylmady. Onuň ýerine kody ýazyň.</string>
     <string name="chrome_pair_type_body">Gapdal paneliň görkezýän 25 nyşanyny ýazyň.</string>
     <string name="chrome_pair_type_instead">Kody ýaz</string>
     <string name="chrome_paired">%1$s goşalandy.</string>

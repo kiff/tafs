@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "یہ کوڈ کسی ایسے Chrome نے نہیں بنایا جسے آپ جوڑ سکیں۔ کچھ نہیں جوڑا گیا۔",
   "chrome.pair_scan_body": "اپنے Chrome میں tafs کا سائیڈ پینل کھولیں، پھر کیمرا اس کے کوڈ کی طرف کریں۔",
   "chrome.pair_scan_title": "Chrome میں دکھا کوڈ اسکین کریں",
+  "chrome.pair_scanner_off": "کوڈ اسکینر نہیں کھلا۔ اس کے بجائے کوڈ ٹائپ کریں۔",
   "chrome.pair_type_body": "سائیڈ پینل میں دکھے 25 حروف لکھیں۔",
   "chrome.pair_type_instead": "اس کی بجائے کوڈ لکھیں",
   "chrome.paired": "{name} جڑ گیا ہے۔",

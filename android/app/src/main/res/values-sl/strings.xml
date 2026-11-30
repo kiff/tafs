@@ -724,6 +724,7 @@
     <string name="chrome_pair_proof_failed">Te kode ni ustvaril Chrome, ki ga lahko seznanite. Nič ni bilo seznanjeno.</string>
     <string name="chrome_pair_scan_body">V svojem Chromu odprite stransko ploščo tafs, nato usmerite kamero v njeno kodo.</string>
     <string name="chrome_pair_scan_title">Skenirajte kodo v Chromu</string>
+    <string name="chrome_pair_scanner_off">Bralnik kod se ni odprl. Namesto tega vpišite kodo.</string>
     <string name="chrome_pair_type_body">Vnesite 25 znakov, ki jih prikazuje stranska plošča.</string>
     <string name="chrome_pair_type_instead">Vnesi kodo</string>
     <string name="chrome_paired">%1$s je seznanjen.</string>

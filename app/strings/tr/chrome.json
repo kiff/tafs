@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "Bu kod, eşleştirebileceğiniz bir Chrome tarafından oluşturulmadı. Hiçbir şey eşleştirilmedi.",
   "chrome.pair_scan_body": "Chrome'unuzda tafs yan panelini açın, sonra kamerayı onun koduna tutun.",
   "chrome.pair_scan_title": "Chrome'daki kodu tarayın",
+  "chrome.pair_scanner_off": "Kod tarayıcı açılmadı. Bunun yerine kodu yazın.",
   "chrome.pair_type_body": "Yan panelin gösterdiği 25 karakteri yazın.",
   "chrome.pair_type_instead": "Kodu yaz",
   "chrome.paired": "{name} eşleştirildi.",

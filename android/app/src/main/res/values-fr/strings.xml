@@ -658,6 +658,7 @@
     <string name="chrome_pair_proof_failed">Ce code ne vient pas d\'un Chrome que vous pouvez associer. Rien n\'a été associé.</string>
     <string name="chrome_pair_scan_body">Ouvrez le panneau latéral tafs dans votre Chrome, puis pointez l\'appareil photo vers son code.</string>
     <string name="chrome_pair_scan_title">Scanner le code dans Chrome</string>
+    <string name="chrome_pair_scanner_off">Le lecteur de code ne s\'est pas ouvert. Saisissez plutôt le code.</string>
     <string name="chrome_pair_type_body">Saisissez les 25 caractères affichés par le panneau latéral.</string>
     <string name="chrome_pair_type_instead">Saisir le code plutôt</string>
     <string name="chrome_paired">%1$s est associé.</string>

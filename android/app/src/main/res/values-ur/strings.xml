@@ -658,6 +658,7 @@
     <string name="chrome_pair_proof_failed">یہ کوڈ کسی ایسے Chrome نے نہیں بنایا جسے آپ جوڑ سکیں۔ کچھ نہیں جوڑا گیا۔</string>
     <string name="chrome_pair_scan_body">اپنے Chrome میں tafs کا سائیڈ پینل کھولیں، پھر کیمرا اس کے کوڈ کی طرف کریں۔</string>
     <string name="chrome_pair_scan_title">Chrome میں دکھا کوڈ اسکین کریں</string>
+    <string name="chrome_pair_scanner_off">کوڈ اسکینر نہیں کھلا۔ اس کے بجائے کوڈ ٹائپ کریں۔</string>
     <string name="chrome_pair_type_body">سائیڈ پینل میں دکھے 25 حروف لکھیں۔</string>
     <string name="chrome_pair_type_instead">اس کی بجائے کوڈ لکھیں</string>
     <string name="chrome_paired">%1$s جڑ گیا ہے۔</string>

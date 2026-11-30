@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "הקוד הזה לא נוצר על ידי Chrome שאפשר לצמד. שום דבר לא צומד.",
   "chrome.pair_scan_body": "יש לפתוח את החלונית הצדדית של tafs ב-Chrome שלך, ואז לכוון את המצלמה לקוד שלה.",
   "chrome.pair_scan_title": "סריקת הקוד ב-Chrome",
+  "chrome.pair_scanner_off": "סורק הקודים לא נפתח. הקלד את הקוד במקום.",
   "chrome.pair_type_body": "יש להקליד את 25 התווים שהחלונית הצדדית מציגה.",
   "chrome.pair_type_instead": "הקלדת הקוד במקום",
   "chrome.paired": "{name} מוצמד.",

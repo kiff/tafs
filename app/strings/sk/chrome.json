@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "Tento kód nevytvoril Chrome, ktorý môžete spárovať. Nič sa nespárovalo.",
   "chrome.pair_scan_body": "Vo svojom Chrome otvorte bočný panel tafs a namierte fotoaparát na jeho kód.",
   "chrome.pair_scan_title": "Naskenujte kód v Chrome",
+  "chrome.pair_scanner_off": "Čítačka kódov sa neotvorila. Zadajte kód ručne.",
   "chrome.pair_type_body": "Zadajte 25 znakov, ktoré zobrazuje bočný panel.",
   "chrome.pair_type_instead": "Zadať kód",
   "chrome.paired": "{name} je spárovaný.",

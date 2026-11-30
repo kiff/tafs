@@ -691,6 +691,7 @@
     <string name="chrome_pair_proof_failed">Acest cod nu a fost creat de un Chrome pe care îl puteți asocia. Nu s-a asociat nimic.</string>
     <string name="chrome_pair_scan_body">Deschideți panoul lateral tafs în Chrome, apoi îndreptați camera spre codul lui.</string>
     <string name="chrome_pair_scan_title">Scanați codul din Chrome</string>
+    <string name="chrome_pair_scanner_off">Scanerul de coduri nu s-a deschis. Introduceți codul.</string>
     <string name="chrome_pair_type_body">Introduceți cele 25 de caractere afișate de panoul lateral.</string>
     <string name="chrome_pair_type_instead">Introduceți codul</string>
     <string name="chrome_paired">%1$s este asociat.</string>

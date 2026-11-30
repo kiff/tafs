@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "Kode ini tidak dibuat oleh Chrome yang dapat Anda pasangkan. Tidak ada yang dipasangkan.",
   "chrome.pair_scan_body": "Buka panel samping tafs di Chrome Anda, lalu arahkan kamera ke kodenya.",
   "chrome.pair_scan_title": "Pindai kode di Chrome",
+  "chrome.pair_scanner_off": "Pemindai kode tidak terbuka. Ketik kodenya saja.",
   "chrome.pair_type_body": "Ketik 25 karakter yang ditampilkan panel samping.",
   "chrome.pair_type_instead": "Ketik kode",
   "chrome.paired": "{name} telah dipasangkan.",

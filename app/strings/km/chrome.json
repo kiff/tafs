@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "លេខកូដនេះមិនមែនបង្កើតដោយ Chrome ដែលអ្នកអាចផ្គូផ្គងបានទេ។ គ្មានអ្វីត្រូវបានផ្គូផ្គងទេ។",
   "chrome.pair_scan_body": "បើកផ្ទាំងចំហៀង tafs ក្នុង Chrome របស់អ្នក រួចតម្រង់កាមេរ៉ាទៅលេខកូដរបស់វា។",
   "chrome.pair_scan_title": "ស្កេនលេខកូដក្នុង Chrome",
+  "chrome.pair_scanner_off": "កម្មវិធីស្កេនកូដមិនបានបើកទេ។ សូមវាយកូដជំនួសវិញ។",
   "chrome.pair_type_body": "វាយតួអក្សរ 25 ដែលផ្ទាំងចំហៀងបង្ហាញ។",
   "chrome.pair_type_instead": "វាយលេខកូដជំនួសវិញ",
   "chrome.paired": "{name} ត្រូវបានផ្គូផ្គង។",

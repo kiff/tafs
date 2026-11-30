@@ -14,7 +14,10 @@ class ChromeSecureSheetTest {
   private fun text(f: String) = File(sources, f).readText().replace("\r\n", "\n")
 
   @Test fun theCodesSheetIsASecureWindow() {
-    assertTrue("the Chrome sheet asks for a secure window while a code shows", "secure = pairing != null" in text("views/ChromesView.kt"))
+    val chromes = text("views/ChromesView.kt")
+    // Secure while any secret or check shows: the phone's code, a typed code from Chrome, or the match question.
+    assertTrue("what counts as secret on the Chrome sheet", "val secret = pairing != null || matching != null || typing" in chromes)
+    assertTrue("the Chrome sheet asks for a secure window while one shows", "secure = secret" in chromes)
     val windows = text("drive/DriveWindows.kt")
     assertTrue("DriveSheet hands it to the sheet's own window", "securePolicy = if (secure) androidx.compose.ui.window.SecureFlagPolicy.SecureOn" in windows)
     assertTrue("and the activity's window too, for a sheet drawn beside the sidebar", "FLAG_SECURE" in text("views/ChromesView.kt"))

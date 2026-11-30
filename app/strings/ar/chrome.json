@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "لم يُنشئ هذا الرمز Chrome يمكنك إقرانه. لم يُقرن شيء.",
   "chrome.pair_scan_body": "افتح لوحة tafs الجانبية في Chrome، ثم وجّه الكاميرا إلى رمزها.",
   "chrome.pair_scan_title": "امسح الرمز في Chrome",
+  "chrome.pair_scanner_off": "لم يُفتح ماسح الرموز. اكتب الرمز بدلًا من ذلك.",
   "chrome.pair_type_body": "اكتب الأحرف الـ 25 التي تعرضها اللوحة الجانبية.",
   "chrome.pair_type_instead": "اكتب الرمز بدلًا من ذلك",
   "chrome.paired": "تم إقران {name}.",

@@ -625,6 +625,7 @@
     <string name="chrome_pair_proof_failed">このコードは、ペアリングできるChromeで作られたものではありません。何もペアリングされていません。</string>
     <string name="chrome_pair_scan_body">Chromeでtafsのサイドパネルを開き、カメラをそのコードに向けてください。</string>
     <string name="chrome_pair_scan_title">Chromeのコードをスキャン</string>
+    <string name="chrome_pair_scanner_off">コードスキャナーが開きませんでした。代わりにコードを入力してください。</string>
     <string name="chrome_pair_type_body">サイドパネルに表示された25文字を入力してください。</string>
     <string name="chrome_pair_type_instead">コードを入力</string>
     <string name="chrome_paired">%1$sをペアリングしました。</string>

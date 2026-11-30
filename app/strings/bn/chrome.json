@@ -27,6 +27,7 @@
   "chrome.pair_proof_failed": "এই কোডটি এমন কোনো Chrome তৈরি করেনি যা আপনি জোড়া লাগাতে পারেন। কিছুই জোড়া লাগানো হয়নি।",
   "chrome.pair_scan_body": "আপনার Chrome-এ tafs সাইড প্যানেল খুলুন, তারপর ক্যামেরা তার কোডের দিকে ধরুন।",
   "chrome.pair_scan_title": "Chrome-এর কোড স্ক্যান করুন",
+  "chrome.pair_scanner_off": "কোড স্ক্যানার খোলেনি। এর বদলে কোডটি লিখুন।",
   "chrome.pair_type_body": "সাইড প্যানেলে দেখানো ২৫টি অক্ষর লিখুন।",
   "chrome.pair_type_instead": "এর বদলে কোড লিখুন",
   "chrome.paired": "{name} জোড়া লাগানো হয়েছে।",

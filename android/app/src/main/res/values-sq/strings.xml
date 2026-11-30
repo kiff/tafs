@@ -658,6 +658,7 @@
     <string name="chrome_pair_proof_failed">Ky kod nuk u krijua nga një Chrome që mund ta çiftoni. Asgjë nuk u çiftua.</string>
     <string name="chrome_pair_scan_body">Hapni panelin anësor të tafs në Chrome, pastaj drejtojeni kamerën nga kodi i tij.</string>
     <string name="chrome_pair_scan_title">Skanoni kodin në Chrome</string>
+    <string name="chrome_pair_scanner_off">Skaneri i kodeve nuk u hap. Shkruani kodin në vend të tij.</string>
     <string name="chrome_pair_type_body">Shkruani 25 karakteret që shfaq paneli anësor.</string>
     <string name="chrome_pair_type_instead">Shkruani kodin</string>
     <string name="chrome_paired">%1$s është çiftuar.</string>
