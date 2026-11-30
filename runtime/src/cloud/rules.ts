@@ -287,7 +287,9 @@ export function rulesMismatch(grants: readonly ApprovalGrant[], cards: readonly 
       const shown = t.title || t.name || t.tool || name;
       const rule = ruleOf(t, suffix, rules);
       if (!rule) {
-        if (!t.read_only && !t.setup_reads) return { kind: "missing", tool: shown };
+        // Reads are open, except after rules that agree to no tool at all (`rules: []`, a taf with no tools): the owner
+        // was told the taf has none, so a Card for any tool, a read too, was never agreed.
+        if ((!t.read_only && !t.setup_reads) || rules.length === 0) return { kind: "missing", tool: shown };
         continue;
       }
       for (const raw of covering) {

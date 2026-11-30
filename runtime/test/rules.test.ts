@@ -88,6 +88,12 @@ describe("the rules the owner agreed, from the conversation (rules.ts)", () => {
     // A write after it was never agreed: the draft that covers it is refused, as with any rules that don't name it.
     const g = grantOf("g1", [tool("send_reply", "k3")]);
     expect(rulesMismatch([g], [card("send_reply_k3", "owner")], [])).toEqual({ kind: "missing", tool: "send reply" });
+    // A read too: the owner agreed to a taf with no tools, so a Card for any tool was never agreed. After rules that
+    // name a tool, reads stay open as before.
+    const reads = grantOf("g2", [tool("browse_read", "k1", { read_only: true }), tool("setup_list", "k1", { setup_reads: true })]);
+    expect(rulesMismatch([reads], [card("browse_read_k1", "refuse")], [])).toEqual({ kind: "missing", tool: "browse read" });
+    expect(rulesMismatch([reads], [card("setup_list_k1", "refuse")], [])).toEqual({ kind: "missing", tool: "setup list" });
+    expect(rulesMismatch([reads], [card("browse_read_k1", "refuse")], [{ tool: "send_reply", over: "ask" }])).toBeUndefined();
   });
 });
 
