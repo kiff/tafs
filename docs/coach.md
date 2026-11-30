@@ -412,7 +412,10 @@ things (`runtime/src/cloud/approval.ts`):
   KIFF's count on a Card covering it, is answered `failed: …` with the purchase rule to draft
   (`pay_purchase`, `pay_total`); a figure a purchase rule can't hold (an item's total, a week's)
   is refused as such (`pay_rules_unheld`), never moved into the taf's instructions. The money
-  Cards, the count and the figure checks below leave a pay to it.
+  Cards, the count and the figure checks below leave a pay to it. Until KIFF's Card lines word a
+  purchase rule, a pay is signed only asking each time: one agreed or drafted to buy within its
+  limits is answered `pay_within_limits`, and Coach asks the owner whether each purchase asks
+  first (`TAFS_PAY_WITHIN_LIMITS=on` lifts it).
   A draft that limits one of the taf's write tools by its amount (a per-call cap or a total)
   and also counts its calls (`count`, a limit above 0), on the same Card or another, is
   answered `failed: …` too (`count_on_amount`), naming the tool, the count and its item if it
