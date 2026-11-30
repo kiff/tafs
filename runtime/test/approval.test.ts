@@ -51,6 +51,8 @@ interface Services {
   mandates: unknown[] | number;
   /** The account's agents, as KIFF lists them (GET /v1/me/agents); none, as a test that doesn't say. */
   agents?: Array<{ id: string; archived_at?: string }>;
+  /** KIFF's agents read fails with this status. */
+  agentsDown?: number;
   /** KIFF's draft read failing (a status), as when it's slow past the chat's read. */
   draftDown?: number;
   /** How long planque takes to answer the grants read, as when it's slow past the chat's read (27 Nov: 1.8 to 4 s). */
@@ -84,7 +86,10 @@ function net(s: Services) {
       s.checks.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
       return s.signed === true ? new Response(JSON.stringify({ signed: true, grant: "dg_1", grant_until: "2026-10-16T12:01:30Z", ...(s.signedKey ? { key: s.signedKey } : {}), ...(s.signedWindow ? { window: s.signedWindow } : {}) }), { status: 200 }) : new Response(JSON.stringify({ error: s.signedCode ?? "no" }), { status: s.signed });
     }
-    if (url.endsWith("/v1/me/agents") && s.agents) return new Response(JSON.stringify({ agents: s.agents }), { status: 200 });
+    if (url.endsWith("/v1/me/agents")) {
+      if (s.agentsDown) return new Response("{}", { status: s.agentsDown });
+      return new Response(JSON.stringify({ agents: s.agents ?? [] }), { status: 200 });
+    }
     if (url.endsWith("/v1/me/mandates")) {
       return typeof s.mandates === "number" ? new Response("{}", { status: s.mandates }) : new Response(JSON.stringify({ mandates: s.mandates }), { status: 200 });
     }
@@ -3709,5 +3714,39 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
     // Without a grant, the draft and the version it showed are both needed: anything less is the old 400.
     expect((await asked(services(), { draft: "drf_door" })).r.status).toBe(400);
     expect((await asked(services(), { grant: "", draft: "drf_door", shown_draft: "v1" })).r.status).toBe(400);
+  });
+});
+
+// A removed taf's agent is never approved over, and a read of KIFF's archived agents that fails is never "not removed":
+// on either path (a grant's, or a taf with no app) nothing is signed until it reads; the card is read again.
+describe("a failed read of the archived agents never lets an approval through", () => {
+  it("reads again on the grant path and on a taf with no app, and signs once the read answers", async () => {
+    const grantPath = services();
+    grantPath.agentsDown = 503;
+    const g = await (await world(grantPath)).call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
+    expect(g.body).toMatchObject({ outcome: "read_again" });
+    grantPath.agentsDown = undefined;
+    expect((await (await world(grantPath)).call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) })).body).toMatchObject({ outcome: "sign" });
+
+    const noApp = services();
+    noApp.drafts.drf_door = { status: "draft", version: "v1", agent_id: "mail-echo", label: "Mail echo", cards: [] };
+    noApp.agentsDown = 503;
+    const ask = async () => (await (await world(noApp, { grant: undefined, draft: "drf_door" })).call("POST", ASK, { draft: "drf_door", shown_draft: "v1" })).body;
+    expect(await ask()).toMatchObject({ outcome: "read_again" });
+    noApp.agentsDown = undefined;
+    expect(await ask()).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+  });
+  // The grant path's other-taf check reads the draft's agent: a draft that can't be read is never taken as this taf's.
+  it("reads again when the draft's agent can't be read on the grant path, and never signs another taf's Card", async () => {
+    const s = services();
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "someone-else", cards: ONE_CARD };
+    s.draftDown = 503;
+    const w = await world(s, { draft: "drf_1" });
+    const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
+    expect(r.body).toMatchObject({ outcome: "read_again" });
+    s.draftDown = undefined;
+    const again = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
+    expect(again.body.outcome).toBe("answered");
+    expect(String(again.body.answer)).toMatch(/^failed: the Card draft is for another taf/);
   });
 });
