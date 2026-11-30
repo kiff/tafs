@@ -1392,6 +1392,16 @@ that disagrees with the mark is never signed (`AppModel.stepMatchesMark`): `card
 is read again. No mark: any step.
 iPhone and iPad draw it the same way.
 
+**A taf with no app** (docs/chat.md, tafs cloud's `markNoApp`): a taf that works only from its door has an
+approval card with KIFF's draft and no grant (`AppModel.isNoAppCard`). There's no connection to draw, so the card
+draws only KIFF's draft (`NoAppApproval`, `DraftCardsView`). It offers Approve only on tafs cloud's mark that the
+fingerprint signs the Card (`signs.card == true`, not `takes: "none"`), with the draft read at a version and holding no Card
+(`noAppOffered`). Unmarked, `card: false`, a draft with a Card or one not read yet: Decline only. The app never treats
+a missing grant as "no app". Approve sends `{draft, shown_draft, session}` with **no `grant` key**, nothing in `can`, and
+signs only a `cards` step for that draft at the version shown (`tafs.cards.v1`, `expectedApprovalMessage`); any other
+step is refused before a prompt. Such a card waits on no planque grant (`cardsWaiting` leaves it out), so it never
+sits on "Reading what it asks for…". As the Mac (tafs-macos#330) does.
+
 **One fingerprint for a key and its Card** (`kiff.requests.v1`, docs/secure-connection.md). From
 Coach's card with a Card's draft, on a phone with an approval key, the key sheet's button asks tafs
 cloud for the step with `can: ["key_and_cards"]` (`AppModel.approveCoachWithKey`). When tafs cloud
