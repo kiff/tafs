@@ -1359,8 +1359,12 @@ final class KIFFClient {
         }
         /// Every Card's lines in one list (`cardLines`).
         var lines: [String] { cardLines.flatMap { $0 } }
-        /// One of its Cards opens a category KIFF didn't word (`DraftCard.opensUnworded`).
-        var opensUnworded: Bool { (cards ?? []).contains { $0.opensUnworded } }
+        /// A Card the owner reads opens a category KIFF didn't word: one of its Cards (`DraftCard.opensUnworded`),
+        /// the Card in force one revises, read as "now", or a Card it retires. As the Mac's.
+        var opensUnworded: Bool {
+            (cards ?? []).contains { $0.opensUnworded || $0.current?.opensUnworded == true }
+                || (retires ?? []).contains { $0.current?.opensUnworded == true }
+        }
 
         /// "Refunds assistant's Card": the name it was submitted with, never its agent id
         /// (kiff/tafs#94).
@@ -1467,6 +1471,8 @@ final class KIFFClient {
                 case subject, subjects, domain, environment, location, validFrom = "valid_from", validUntil = "valid_until"
             }
             var lines: [String] { DraftCard(grants: grants, aggregates: aggregates, onExceed: onExceed, kiffLines: kiffLines).lines }
+            /// These terms open a category KIFF didn't word (`DraftCard.opensUnworded`).
+            var opensUnworded: Bool { DraftCard(grants: grants, aggregates: aggregates, onExceed: onExceed, kiffLines: kiffLines).opensUnworded }
         }
 
         /// Past a limit, the call asks the owner first: the lines say so.

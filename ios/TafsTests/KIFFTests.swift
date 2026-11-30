@@ -184,6 +184,23 @@ final class KIFFTests: XCTestCase {
                            ["GET /v1/me/agent-drafts/dr_o", "GET /v1/me/agent-drafts/dr_o"])
         }
 
+        // The Card in force a draft revises, read as "now", and a Card it retires are read the same way.
+        let revising = #"{"id":"dr_r","agent_id":"desk-1","status":"draft","version":"v2","cards":[{"revises":"c1","grants":[{"action":"door_answer_d1","title":"Answer with a fixed text"}],"lines":["Answer with a fixed text"],"current":{"id":"c1","grants":[\#(grant)]}}]}"#
+        let retiring = #"{"id":"dr_t","agent_id":"desk-1","status":"draft","version":"v3","cards":[],"retires":[{"id":"c1","current":{"id":"c1","grants":[\#(grant)]}}]}"#
+        for (id, body) in [("dr_r", revising), ("dr_t", retiring)] {
+            StubProtocol.responses["GET /v1/me/agent-drafts/\(id)"] = (200, body)
+            do {
+                _ = try await client.draft(id: id)
+                XCTFail("\(id): a Card the owner reads opens a category without KIFF's words")
+            } catch is KIFFClient.CardWordsMissing {}
+            let worded = body.replacingOccurrences(of: #""current":{"id":"c1","grants":[\#(grant)]}"#,
+                                                   with: #""current":{"id":"c1","grants":[\#(grant)],"lines":["Send an email","May do what can't be undone"]}"#)
+            XCTAssertNotEqual(worded, body)
+            StubProtocol.responses["GET /v1/me/agent-drafts/\(id)"] = (200, worded)
+            let read = try await client.draft(id: id)
+            XCTAssertFalse(read.opensUnworded, id)
+        }
+
         // A Card that opens nothing is read as before, in the app's own words when KIFF sends none.
         let plain = #"{"id":"dr_p","agent_id":"refunds-1","status":"draft","version":"v1","cards":[{"grants":[{"action":"stripe_refund","title":"Refund a payment","opens":[]}]}]}"#
         StubProtocol.responses["GET /v1/me/agent-drafts/dr_p"] = (200, plain)
