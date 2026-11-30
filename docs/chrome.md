@@ -910,7 +910,8 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
     a send the page's handler schedules for later (a timer that posts after the act's read is taken and the fence
     lifted), and **in the extension, data a worker the page started sends on its own socket (a shared worker's, which
     Chrome doesn't tie to the tab)**, whether the page started it before the act or during it: Chrome shows a shared
-    worker's sockets and requests to no extension, so neither its rules nor its listener reach them (measured on Chrome
+    worker's WebSockets to no extension, so neither its rules nor its listener reach them (its other sends are blocked
+    and answer `sent_data`, as a page's) (measured on Chrome
     150; the e2e holds the limit, so a Chrome that closes it shows up). The hosted browser has no such limit: it takes `SharedWorker` away before any page script runs. The word lists and the form's kind stay the guard
     there.
   - The fence is lifted when the act's read is taken. A plain `menuitem` counts
