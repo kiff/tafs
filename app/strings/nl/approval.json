@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "Goedkeuren vereist een vingerafdruk op deze telefoon.",
   "approval.cant_approve.temporarily_unavailable": "De vingerafdruksensor kan nu niet worden gebruikt. Probeer het zo opnieuw.",
   "approval.cant_approve.unsupported": "Deze telefoon kan niet goedkeuren. Keur goed vanaf een ander ondersteund apparaat.",
+  "approval.card_words_missing": "De woorden van KIFF voor deze Card ontbreken, dus hij kan niet worden goedgekeurd. Er is niets goedgekeurd.",
   "approval.check_again": "Opnieuw controleren",
   "approval.check_timed_out": "De vingerafdrukcontrole is verlopen. Probeer het opnieuw.",
   "approval.continue_without": "Doorgaan zonder goedkeuringen",

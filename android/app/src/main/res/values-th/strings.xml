@@ -77,6 +77,7 @@
     <string name="approval_cant_approve_none_enrolled">การอนุมัติต้องมีลายนิ้วมือบนโทรศัพท์เครื่องนี้</string>
     <string name="approval_cant_approve_temporarily_unavailable">ตอนนี้ใช้เซนเซอร์ลายนิ้วมือไม่ได้ ลองอีกครั้งในอีกสักครู่</string>
     <string name="approval_cant_approve_unsupported">โทรศัพท์เครื่องนี้อนุมัติไม่ได้ ให้อนุมัติจากอุปกรณ์อื่นที่รองรับ</string>
+    <string name="approval_card_words_missing">ไม่มีถ้อยคำของ KIFF สำหรับ Card นี้ จึงอนุมัติไม่ได้ ยังไม่ได้อนุมัติอะไร</string>
     <string name="approval_check_again">ตรวจสอบอีกครั้ง</string>
     <string name="approval_check_timed_out">การตรวจลายนิ้วมือหมดเวลา ลองอีกครั้ง</string>
     <string name="approval_continue_without">ดำเนินการต่อโดยไม่มีการอนุมัติ</string>

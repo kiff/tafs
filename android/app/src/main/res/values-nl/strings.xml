@@ -78,6 +78,7 @@
     <string name="approval_cant_approve_none_enrolled">Goedkeuren vereist een vingerafdruk op deze telefoon.</string>
     <string name="approval_cant_approve_temporarily_unavailable">De vingerafdruksensor kan nu niet worden gebruikt. Probeer het zo opnieuw.</string>
     <string name="approval_cant_approve_unsupported">Deze telefoon kan niet goedkeuren. Keur goed vanaf een ander ondersteund apparaat.</string>
+    <string name="approval_card_words_missing">De woorden van KIFF voor deze Card ontbreken, dus hij kan niet worden goedgekeurd. Er is niets goedgekeurd.</string>
     <string name="approval_check_again">Opnieuw controleren</string>
     <string name="approval_check_timed_out">De vingerafdrukcontrole is verlopen. Probeer het opnieuw.</string>
     <string name="approval_continue_without">Doorgaan zonder goedkeuringen</string>

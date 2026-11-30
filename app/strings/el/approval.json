@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "Η έγκριση χρειάζεται δακτυλικό αποτύπωμα σε αυτό το τηλέφωνο.",
   "approval.cant_approve.temporarily_unavailable": "Ο αισθητήρας δακτυλικών αποτυπωμάτων δεν μπορεί να χρησιμοποιηθεί αυτή τη στιγμή. Δοκίμασε ξανά σε λίγο.",
   "approval.cant_approve.unsupported": "Αυτό το τηλέφωνο δεν μπορεί να εγκρίνει. Έγκρινε από άλλη υποστηριζόμενη συσκευή.",
+  "approval.card_words_missing": "Λείπει το κείμενο της KIFF για αυτή την Card, οπότε δεν μπορεί να εγκριθεί. Δεν εγκρίθηκε τίποτα.",
   "approval.check_again": "Έλεγξε ξανά",
   "approval.check_timed_out": "Ο έλεγχος δακτυλικού αποτυπώματος έληξε. Δοκίμασε ξανά.",
   "approval.continue_without": "Συνέχεια χωρίς εγκρίσεις",

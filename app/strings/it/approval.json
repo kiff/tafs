@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "Per approvare serve un'impronta su questo telefono.",
   "approval.cant_approve.temporarily_unavailable": "Il sensore di impronte non può essere usato ora. Riprova tra un attimo.",
   "approval.cant_approve.unsupported": "Questo telefono non può approvare. Approva da un altro dispositivo supportato.",
+  "approval.card_words_missing": "Mancano le parole di KIFF per questa Card, quindi non può essere approvata. Non è stato approvato nulla.",
   "approval.check_again": "Controlla di nuovo",
   "approval.check_timed_out": "Il controllo dell'impronta è scaduto. Riprova.",
   "approval.continue_without": "Continua senza approvazioni",

@@ -79,6 +79,7 @@
     <string name="approval_cant_approve_none_enrolled">Schválenie potrebuje v tomto telefóne odtlačok prsta.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Snímač odtlačkov teraz nemožno použiť. Skúste to o chvíľu.</string>
     <string name="approval_cant_approve_unsupported">Tento telefón nemôže schvaľovať. Schváľte z iného podporovaného zariadenia.</string>
+    <string name="approval_card_words_missing">Slová KIFF k tejto Card chýbajú, takže ju nemožno schváliť. Nič sa neschválilo.</string>
     <string name="approval_check_again">Skontrolovať znova</string>
     <string name="approval_check_timed_out">Čas na overenie odtlačku vypršal. Skúste to znova.</string>
     <string name="approval_continue_without">Pokračovať bez schvaľovania</string>
