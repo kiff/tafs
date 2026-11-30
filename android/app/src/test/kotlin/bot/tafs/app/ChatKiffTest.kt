@@ -122,6 +122,9 @@ class ChatKiffTest {
       m.messages().map { it.kind },
     )
     assertEquals("Continued after a break: the taf can still see the last messages above.", m.messages()[2].text)
+    // A chat's files go under its last answer from the taf, never under the note: the new chat has no answer yet.
+    val items = m.messages().map { ChatItem.Message(it) }
+    assertEquals(mapOf("s1" to 1), bot.tafs.app.model.Chat.lastAnswers(items))
   }
 
   /** A taf hands a setting to Coach with an `ask_coach` card (kiff/tafs#476, gap 15): it's in its chat at its time, and no other card is. */

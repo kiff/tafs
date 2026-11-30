@@ -181,8 +181,7 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
   // Files, behind its switch: a chat's files go under its last answer, by the chat's session.
   val filesOn = LocalFiles.current != null
   val lastAnswer = remember(items, filesOn) {
-    if (!filesOn) emptyMap() else items.withIndex().filter { (it.value as? ChatItem.Message)?.message?.from == bot.tafs.app.model.ChatMessage.From.taf }
-      .associate { (it.value as ChatItem.Message).message.session to it.index }
+    if (!filesOn) emptyMap() else Chat.lastAnswers(items)
   }
   val thinking = state.thinking(tafId)
   // Someone without a key wrote through a door (docs/doors.md): the owner decides here.

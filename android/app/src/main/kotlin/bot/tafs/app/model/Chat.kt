@@ -383,9 +383,17 @@ object Chat {
    * The live answer's key: the key its words will have once they're in the thread, the run's next message; [fallback] until the
    * stream names the run.
    */
+  /**
+   * Each chat's last answer from the taf, by session: where that chat's files go. The taf's own answers only: tafs cloud's
+   * note lines (`note`) aren't the taf's, so files never sit under one.
+   */
+  fun lastAnswers(items: List<ChatItem>): Map<String, Int> =
+    items.withIndex().filter { (it.value as? ChatItem.Message)?.message?.let { m -> m.from == ChatMessage.From.taf && m.kind != ChatMessage.Kind.note } == true }
+      .associate { (it.value as ChatItem.Message).message.session to it.index }
+
   fun liveKey(items: List<ChatItem>, live: LiveAnswer?, fallback: String): String {
     val run = live?.run ?: return fallback
-    val written = items.count { (it as? ChatItem.Message)?.message?.let { m -> m.from == ChatMessage.From.taf && m.serverId?.let(::runOf) == run } == true }
+    val written = items.count { (it as? ChatItem.Message)?.message?.let { m -> m.from == ChatMessage.From.taf && m.kind != ChatMessage.Kind.note && m.serverId?.let(::runOf) == run } == true }
     return "t|$run|$written"
   }
 
