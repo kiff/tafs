@@ -1397,6 +1397,15 @@ final class KIFFClient {
             /// until opened. Read only to know a Card opens something: the app never words an opening itself, so a
             /// Card that opens one is shown, and signed, only in KIFF's own words (`DraftCard.opensUnworded`).
             var opens: [Opening]?
+            /// A purchase rule on the grant (KIFF's `purchase`: what it may buy, how often, asking each time or not). Read only
+            /// to know it's there: the app never words a purchase rule itself, so a Card with one is shown, and signed, only
+            /// in KIFF's own words, as an opening is (`DraftCard.opensUnworded`).
+            var purchase: Present?
+            /// A term read only for being there: any value but null.
+            struct Present: Decodable, Equatable {
+                init() {}
+                init(from decoder: Decoder) throws {}
+            }
             /// One opening: its class, and when set, only for calls whose `argument` is `value`.
             struct Opening: Decodable, Equatable {
                 let kind: String
@@ -1405,7 +1414,7 @@ final class KIFFClient {
                 enum CodingKeys: String, CodingKey { case kind = "class", argument, value }
             }
             enum CodingKeys: String, CodingKey {
-                case action, title, perActionMax = "per_action_max", resources, entityStates = "entity_states", nextSteps = "next_steps", opens
+                case action, title, perActionMax = "per_action_max", resources, entityStates = "entity_states", nextSteps = "next_steps", opens, purchase
             }
         }
         struct Aggregate: Decodable, Equatable {
@@ -1481,12 +1490,12 @@ final class KIFFClient {
         /// Past a limit, the call asks the owner first: the lines say so.
         var asksPastLimits: Bool { onExceed == "owner" }
 
-        /// The Card opens a category of call (irreversible, delete or money), or limits an action to some values
-        /// (`resources`: the recipients a mail may go to), and KIFF sent no words for it. The app's own lines never word
+        /// The Card opens a category of call (irreversible, delete or money), limits an action to some values
+        /// (`resources`: the recipients a mail may go to), or carries a purchase rule, and KIFF sent no words for it. The app's own lines never word
         /// an opening or a scope, so drawn from them the owner would sign what can't be undone, what moves money, or
         /// who a taf may write to, without reading it. Such a draft is never shown or signed (`KIFFClient.draft`).
         var opensUnworded: Bool {
-            (kiffLines ?? []).isEmpty && (grants ?? []).contains { !($0.opens ?? []).isEmpty || $0.resources != nil }
+            (kiffLines ?? []).isEmpty && (grants ?? []).contains { !($0.opens ?? []).isEmpty || $0.resources != nil || $0.purchase != nil }
         }
 
         /// The lines the owner approves, in their words (kiff/tafs#94): "Refund a payment: up

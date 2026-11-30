@@ -214,6 +214,18 @@ final class KIFFTests: XCTestCase {
             XCTFail("a Card scoped to its recipients was read without KIFF's words for them")
         } catch is KIFFClient.CardWordsMissing {}
 
+        // A grant with a purchase rule and no opening (KIFF refuses such a Card today) is read the same way: only in KIFF's
+        // words, never as a plain action with its purchase rule left out.
+        let buys = #"{"id":"dr_b","agent_id":"buyer-1","status":"draft","version":"v1","cards":[{"grants":[{"action":"browse_pay_h1","title":"Pay a checkout","purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500}}]}]}"#
+        StubProtocol.responses["GET /v1/me/agent-drafts/dr_b"] = (200, buys)
+        do {
+            _ = try await client.draft(id: "dr_b")
+            XCTFail("a Card with a purchase rule was read without KIFF's words for it")
+        } catch is KIFFClient.CardWordsMissing {}
+        StubProtocol.responses["GET /v1/me/agent-drafts/dr_b"] = (200, buys.replacingOccurrences(of: #""purchase":{"#, with: #""purchase":null,"x":{"#))
+        let noRule = try await client.draft(id: "dr_b")
+        XCTAssertFalse(noRule.opensUnworded, "a null purchase rule is none")
+
         // A Card that opens nothing is read as before, in the app's own words when KIFF sends none.
         let plain = #"{"id":"dr_p","agent_id":"refunds-1","status":"draft","version":"v1","cards":[{"grants":[{"action":"stripe_refund","title":"Refund a payment","opens":[]}]}]}"#
         StubProtocol.responses["GET /v1/me/agent-drafts/dr_p"] = (200, plain)
