@@ -1117,7 +1117,10 @@ there, never in the owner's Chrome; with paying off, no browse_pay, no browse_ch
 page with browse_read), no currency, and rules with no payment line, that rule coming before the one for a
 browser that pays; the owner signs in to a site in "this browser's" live view in the app, never "your
 Chrome", and no other step is handed over (planque refuses a hand-over off the owner's Chrome); and the
-paired Chrome is picked only for a taf in the owner's Chrome (kiff/tafs#2238). A request from the watch
+paired Chrome is picked only for a taf in the owner's Chrome (kiff/tafs#2238). A site that refuses the hosted browser (a captcha, a bot
+check, an access-denied or empty page) stops that route: Coach says so, and never moves the taf to the owner's
+Chrome to get past it, nor proposes it, nor retries the site another way; a robots.txt allow is not the site's
+permission (`a-browser-taf@21`). Nothing in tafs moves a taf's way on its own: the way is the grant's (`browse.ts`). A request from the watch
 opens a conversation of its own with one skill, `ask-a-taf`, named-only: only tafs cloud's signed
 watch route loads it, never a message's text, Coach's map doesn't list it, and that conversation reads
 no other skill and is offered only `tafs_state`, `taf_task` and `read_skill` ([watch-ask.md](watch-ask.md)).
