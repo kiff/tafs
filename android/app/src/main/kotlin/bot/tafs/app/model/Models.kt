@@ -611,6 +611,12 @@ data class PurchaseWords(
   val reason: String? = null,
   /** The fingerprint prompt's words: what the owner confirms ("Buy from Papeterie Lumière · €84.20"). */
   val prompt: String,
+  /** Who sells it and who buys it, KIFF's `bought_for` ("Sold by Test Pens, bought for you by tafs."). */
+  val boughtFor: String? = null,
+  /** The Card it's bought under, KIFF's `card`, when the Card has a name ("Under your Card "Test shop buyer"."). */
+  val card: String? = null,
+  /** What the owner's statement will show, KIFF's `statement`, or that it isn't known yet: never guessed. */
+  val statement: String? = null,
 )
 
 @Serializable
