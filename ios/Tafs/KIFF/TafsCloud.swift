@@ -259,10 +259,57 @@ final class TafsCloud {
             var counted: [Counted]? = nil
             /// Its totals for each item apart, in tafs cloud's words; nil without any.
             var eachItem: [String]? = nil
+            /// The Card in force in KIFF's own words, as its owner signed it: what it opens, its purchase rule, its
+            /// totals, as KIFF's mandates read sends them. Nil from a tafs cloud or a KIFF that sends none.
+            var lines: SignedLines? = nil
+            /// A draft's several Cards shown as one: each Card's own lines in KIFF's words, never merged, so a
+            /// limit on each reads on each. Nil for a single Card.
+            var cards: Grouped? = nil
 
             enum CodingKeys: String, CodingKey {
-                case id, title, environment, live, active, expires, rules, total, calls, counted
+                case id, title, environment, live, active, expires, rules, total, calls, counted, lines, cards
                 case eachItem = "each_item"
+            }
+
+            /// A grouped view's Cards, read leniently: a field of another shape is none, never the view unread.
+            struct Grouped: Decodable, Equatable {
+                let values: [OneCard]
+                init(values: [OneCard]) { self.values = values }
+                init(from decoder: Decoder) throws { values = (try? [OneCard](from: decoder)) ?? [] }
+            }
+
+            /// One Card of a grouped view: its id and its lines.
+            struct OneCard: Decodable, Equatable {
+                var id: String? = nil
+                var lines: SignedLines? = nil
+                init(id: String? = nil, lines: SignedLines? = nil) { self.id = id; self.lines = lines }
+                /// Read leniently, as its lines are: an entry of another shape is a Card with none.
+                init(from decoder: Decoder) throws {
+                    guard let c = try? decoder.container(keyedBy: CodingKeys.self) else { return }
+                    id = try? c.decodeIfPresent(String.self, forKey: .id)
+                    lines = try? c.decodeIfPresent(SignedLines.self, forKey: .lines)
+                }
+                enum CodingKeys: String, CodingKey { case id, lines }
+            }
+
+            /// KIFF's lines, read leniently: a line that isn't text is left out, and a field of another shape is
+            /// none, so a Card is never left unread for them.
+            struct SignedLines: Decodable, Equatable {
+                let values: [String]
+                init(values: [String]) { self.values = values }
+                init(from decoder: Decoder) throws {
+                    var out: [String] = []
+                    if var list = try? decoder.unkeyedContainer() {
+                        while !list.isAtEnd {
+                            // A null, a number or an object is read past and dropped: each step moves the list on.
+                            if (try? list.decodeNil()) == true { continue }
+                            if let line = try? list.decode(String.self) { out.append(line) } else if (try? list.decode(Skip.self)) == nil { break }
+                        }
+                    }
+                    values = out
+                }
+                /// Any one value, read and dropped: the list moves past it.
+                private struct Skip: Decodable { init(from decoder: Decoder) throws {} }
             }
         }
 

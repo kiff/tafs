@@ -45,6 +45,39 @@ final class CardsTests: XCTestCase {
         XCTAssertNil(cards[0].eachItem)
     }
 
+    /// The Card in force in KIFF's own words, as its owner signed it (its purchase rule included), as tafs cloud
+    /// passes them on (`cards[].lines`): kept as sent but `visible` (no direction character), a blank line or one
+    /// that isn't text left out. A field of another shape is none, and the Card is still read.
+    func testTheCardInForceCarriesKIFFsLines() throws {
+        let json = #"""
+        {"tafs":[{"id":"taf-1","name":"Pens","job":"buys pens","kiff_agent":"pens","status":"active","next_run":null,"last_run":null,
+          "color":1,"state":"working","waiting":0,
+          "card":{"ids":["buy","old"],"active":true,"expires":null,"tools":["Pay a checkout"],"rules":[],"used":{},"usage_unknown":[],
+            "cards":[
+              {"id":"buy","title":"Pay a checkout","environment":"","live":true,"active":true,"expires":null,"rules":[],"total":null,
+               "calls":{"limit":10000,"used":null,"window":"day"},
+               "lines":["May move money",null,{"x":1},"Buys: asks you each time · up to €5 a purchase · €15 a day · 3 a day",7," ","‮Pays shop.example"]},
+              {"id":"old","title":"Pay a checkout","environment":"","live":true,"active":false,"expires":null,"rules":[],"total":null,
+               "calls":null,"lines":"not a list"},
+              {"id":"draft","title":"Pay a checkout","environment":"","live":true,"active":true,"expires":null,"rules":[],"total":null,
+               "calls":null,"ids":["c1","c2"],
+               "cards":[{"id":"c1","lines":["Buys: 1 purchase a day"]},{"id":"c2","lines":["Buys: 1 purchase a day"," "]},{"id":"c3","lines":[]},"odd"]}]}}],
+         "others":[],"removing":[]}
+        """#
+        let home = try KIFFClient.decoder.decode(TafsCloud.Home.self, from: Data(json.utf8))
+        let cards = try XCTUnwrap(KIFFMapping.taf(home.tafs[0], id: UUID(), owner: "You").kiffCards)
+        XCTAssertEqual(cards.map(\.id), ["buy", "old", "draft"], "a malformed lines field leaves the Card read")
+        XCTAssertEqual(cards[0].lines, [["May move money", "Buys: asks you each time \u{00B7} up to \u{20AC}5 a purchase \u{00B7} \u{20AC}15 a day \u{00B7} 3 a day",
+                                         "Pays shop.example"]])
+        XCTAssertNil(cards[1].lines, "lines of another shape are none")
+        // A draft's several Cards shown as one: each Card's lines apart, the same line on each kept on each; a Card
+        // with none, or an entry of another shape, adds no block.
+        XCTAssertEqual(cards[2].lines, [["Buys: 1 purchase a day"], ["Buys: 1 purchase a day"]])
+        // A grouped view's cards of another shape: none, and the view still read.
+        let odd = try KIFFClient.decoder.decode(TafsCloud.HomeTaf.CardView.Grouped.self, from: Data(#"{"c1":1}"#.utf8))
+        XCTAssertEqual(odd.values, [])
+    }
+
     func testTheBigFigureIsWhatIsLeft() {
         let card = TafCard(id: "c", title: "Refunds", rules: [CardRule(action: "refund", label: "Refunds", perAction: eur(5000))],
                            total: CardTotal(limit: eur(80000), used: eur(18000), window: .day))

@@ -142,7 +142,8 @@ enum KIFFMapping {
                     calls: c.calls.map { CardTotal(limit: $0.limit, used: $0.used, window: window($0.window, $0.windowWords),
                                                    extra: $0.extraRoom, base: $0.baseLimit, roomEnds: $0.roomWindowEnd, pending: $0.pendingText) },
                     counted: c.counted?.map { CardCounted(tool: $0.tool, title: $0.title, lines: $0.lines) },
-                    eachItem: c.eachItem?.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty })
+                    eachItem: c.eachItem?.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty },
+                    lines: signedLines(c))
         }
         taf.doors = h.doors
         taf.avatarRim = h.avatarRim
@@ -488,6 +489,17 @@ enum KIFFMapping {
     /// Keys in Unicode code point order, the same on every app (a dictionary keeps no order of its own).
     static func codePointOrder(_ a: String, _ b: String) -> Bool {
         a.unicodeScalars.lexicographicallyPrecedes(b.unicodeScalars)
+    }
+
+    /// A Card view's lines in KIFF's own words, as the taf's page draws them: a single Card's as one block, a grouped
+    /// view's one block for each of its Cards (never merged); each line `visible`, blank ones and empty blocks left
+    /// out; nil when none is left.
+    static func signedLines(_ c: TafsCloud.HomeTaf.CardView) -> [[String]]? {
+        let keep = { (lines: TafsCloud.HomeTaf.CardView.SignedLines?) -> [String] in
+            (lines?.values ?? []).map(visible).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        }
+        let blocks = ([keep(c.lines)] + (c.cards?.values ?? []).map { keep($0.lines) }).filter { !$0.isEmpty }
+        return blocks.isEmpty ? nil : blocks
     }
 
     /// A line from KIFF, a vendor or a taf as the approval and the record draw it: no direction
