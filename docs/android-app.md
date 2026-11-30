@@ -279,7 +279,11 @@ and counts in its own band, from 400,000,001 (docs/watch-wear.md, Versions).
 or on a merge to main that raises `versionCode` (the `version` job compares it with the commit
 before), once `test` and `ui` passed, in the `android-release` environment. No reviewer is required: an
 internal release goes out on that merge, with CI, the reviews and the internal track as its
-guardrails. Promoting a release beyond internal (Play review) is the owner's, in Play.
+guardrails. Promoting a release beyond internal (Play review) is the owner's, in Play. **A promote to production
+is a staged rollout by default**: Play's staged rollout for a share of users (10% to start), raised in steps while
+Android vitals' crash and ANR rates hold, and halted in Play when they don't (a halt stops new installs; anyone who has
+it keeps it until the next version). A rollout to everyone at once is the exception, said with the promote. Play
+status shows the share while a rollout is under way or halted.
 
 **One Play edit at a time.** On Play, a newer edit for the app makes an edit still open expire (on 30 Nov a status read cut
 159's upload: "This edit has expired"). The phone's release and the watch's share one concurrency group (`play-edits`, never
@@ -318,7 +322,7 @@ than the build's commits nothing.
 - **Where tafs stands on Play, read only** (`.github/workflows/play-status.yml`, by hand and at 06:17 and 17:17 UTC, beside
   the App Store's `store-status.yml`): `android/play/play_status.py` opens an edit, reads every track and deletes the edit
   unsaved, so nothing is uploaded, changed or sent for review, and managed publishing never sees it. It prints one line per
-  release (track, release name, status, version codes) to the run's summary, and nothing else: no ids, tokens or countries.
+  release (track, release name, status, a staged rollout's share of users, version codes) to the run's summary, and nothing else: no ids, tokens or countries.
   It can make only those three calls, by their exact shape, and the file never names Play's save call: the job checks that
   with a grep before any token exists, and `test_play_status.py` checks it too. Same workload identity as the uploads.
 - **The Wear OS watch** has its own release job (`wear-release`), track (`wear:internal`) and variable (`WEAR_UPLOAD`),
