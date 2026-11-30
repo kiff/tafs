@@ -242,6 +242,9 @@ final class KIFFTests: XCTestCase {
         XCTAssertTrue(KIFFClient.cardsUnworded(body: body([reads, scoped]), drawn: [["Read your tafs"], ["  "]]), "a scope drawn with blank lines")
         XCTAssertTrue(KIFFClient.cardsUnworded(body: body([reads, opens]), drawn: [["Read your tafs"]]), "fewer Cards drawn than the body holds")
         XCTAssertTrue(KIFFClient.cardsUnworded(body: body([["grants": [["action": "x", "opens": "irreversible"] as [String: Any]]] as [String: Any]]), drawn: [["A line"]]), "an opening that isn't a list")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: body([["grants": ["action": "door_send_d1", "opens": [["class": "irreversible"]]] as [String: Any]] as [String: Any]]), drawn: [["A line"]]),
+                      "grants that aren't a list: never read as no grants")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: body([["grants": ["door_send_d1"]] as [String: Any]]), drawn: [["A line"]]), "a grant that isn't an object")
         XCTAssertTrue(KIFFClient.cardsUnworded(body: Data("not json".utf8), drawn: words), "a body that doesn't read")
         XCTAssertTrue(KIFFClient.cardsUnworded(body: Data(#"{"cards":{"x":1}}"#.utf8), drawn: words), "cards that aren't a list")
         XCTAssertFalse(KIFFClient.cardsUnworded(body: body([["grants": [["action": "x", "opens": [] as [Any], "resources": NSNull()] as [String: Any]]] as [String: Any]]), drawn: [["A line"]]), "an empty opening list and a null scope")

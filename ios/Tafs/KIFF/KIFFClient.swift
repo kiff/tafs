@@ -1577,7 +1577,13 @@ final class KIFFClient {
         let readable = drawn.filter { lines in lines.contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
         if readable.count < cards.count { return true }
         for (i, card) in cards.enumerated() {
-            let grants = card["grants"] as? [[String: Any]] ?? []
+            // Grants that aren't a list of objects aren't a Card KIFF drafted: never read as no grants, so never a Card
+            // that needs no words.
+            var grants: [[String: Any]] = []
+            if let listed = card["grants"], !(listed is NSNull) {
+                guard let objects = listed as? [[String: Any]] else { return true }
+                grants = objects
+            }
             // An opening that isn't a list isn't a Card KIFF drafted: nothing is signed.
             if grants.contains(where: { g in g["opens"].map { !($0 is NSNull) && !($0 is [Any]) } ?? false }) { return true }
             let worded = grants.allSatisfy { grant in
