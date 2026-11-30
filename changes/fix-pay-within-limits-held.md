@@ -1,0 +1,1 @@
+- **A taf that buys is signed only asking each time, for now (tafs cloud).** Until KIFF's Card shows a purchase rule's limits, a Card that would let a taf buy within its limits without asking is refused, and Coach asks the owner whether each purchase asks them first. `TAFS_PAY_WITHIN_LIMITS=on` lifts it once the Card shows them. See [docs/coach.md](../docs/coach.md).

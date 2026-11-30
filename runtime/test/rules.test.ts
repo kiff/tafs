@@ -464,7 +464,7 @@ describe("a checkout pay's rules are its purchase rule", () => {
       card({ mode: "within_limits" }), // every purchase asks, as agreed
       card({ purchase: undefined } as never).map((c, i) => (i === 1 ? { ...c, grants: [{ action: "browse_pay_vqdf", per_action_max: [{ quantity: "sum(amount)", max: 500 }] }] } : c)),
     ]) {
-      expect(payRulesOff([grant], cards, agreed)).toEqual({ kind: "purchase", tool: "browse_pay_vqdf", want });
+      expect(payRulesOff([grant], cards, agreed, true)).toEqual({ kind: "purchase", tool: "browse_pay_vqdf", want });
     }
     // A count of the pay's calls on its Card, in place of purchases_per_day.
     expect(payRulesOff([grant], card({}, [{ quantity: "count", limit: 3, window: "calendar_day" }]), agreed)).toEqual(
@@ -474,12 +474,24 @@ describe("a checkout pay's rules are its purchase rule", () => {
 
   it("maps the hour's count and buying within limits, and refuses a figure a purchase rule can't hold", () => {
     const within: AgreedRule[] = [{ tool: "browse_pay", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }, { quantity: "count", window: "rolling_1h", limit: 2 }] }];
-    expect(payRulesOff([grant], card({ mode: "within_limits", purchases_per_day: undefined, purchases_per_hour: 2 }), within)).toBeUndefined();
+    expect(payRulesOff([grant], card({ mode: "within_limits", purchases_per_day: undefined, purchases_per_hour: 2 }), within, true)).toBeUndefined();
     const weekly: AgreedRule[] = [{ tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "rolling_7d", limit: 5000 }] }];
     expect(payRulesOff([grant], card(), weekly)).toEqual({ kind: "unheld", tool: "browse_pay_vqdf", limit: weekly[0]!.limits![0] });
     // Every purchase asks (a count of 0 a day) is the mode, never a limit.
     const everyOne: AgreedRule[] = [{ tool: "browse_pay", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 0, over: "ask" }, { quantity: "sum(amount)", window: "call", limit: 500, over: "refuse" }] }];
     expect(payRulesOff([grant], card({ per_day: undefined, purchases_per_day: undefined }), everyOne)).toBeUndefined();
+    // Off by default: a caller that doesn't allow buying unasked never does.
+    expect(payRulesOff([grant], card({ mode: "within_limits", purchases_per_day: undefined, purchases_per_hour: 2 }), within)).toEqual({ kind: "within_limits", tool: "browse_pay_vqdf" });
     expect(payRulesOff([grant], card(), [])).toEqual({ kind: "missing", tool: "browse_pay_vqdf" });
+  });
+
+  // Until KIFF's Card lines word a purchase rule, a pay that buys without asking would be signed with its limits unseen:
+  // with within limits off (TAFS_PAY_WITHIN_LIMITS unset), only asking each time is signed, agreed or drafted.
+  it("signs only asking each time while within limits is off", () => {
+    const within: AgreedRule[] = [{ tool: "browse_pay", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }, { quantity: "count", window: "calendar_day", limit: 3 }] }];
+    expect(payRulesOff([grant], card({ mode: "within_limits" }), within, false)).toEqual({ kind: "within_limits", tool: "browse_pay_vqdf" });
+    expect(payRulesOff([grant], card({ mode: "within_limits" }), agreed, false)).toEqual({ kind: "within_limits", tool: "browse_pay_vqdf" });
+    expect(payRulesOff([grant], card(), agreed, false)).toBeUndefined();
+    expect(payRulesOff([grant], card({ mode: "within_limits" }), within, true)).toBeUndefined();
   });
 });

@@ -336,7 +336,8 @@ export type PayOff =
   | { kind: "missing"; tool: string }
   | { kind: "unheld"; tool: string; limit: AgreedLimit }
   | { kind: "total"; tool: string; quantity: string; window: string; limit: number }
-  | { kind: "purchase"; tool: string; want: PayPurchase };
+  | { kind: "purchase"; tool: string; want: PayPurchase }
+  | { kind: "within_limits"; tool: string };
 
 const PURCHASE_LIMITS = ["per_purchase", "per_day", "purchases_per_day", "purchases_per_hour"] as const;
 
@@ -349,9 +350,10 @@ const PURCHASE_LIMITS = ["per_purchase", "per_day", "purchases_per_day", "purcha
  * other figure (an item's total, a week's) is one a purchase rule can't hold: refused, never moved anywhere. The
  * drafted purchase must be exactly that, with no other limit, no per_action_max on the pay, and no total on a Card
  * covering it but KIFF's own count. Its currency and categories are the owner's words (Coach's skill and KIFF hold
- * them), never a figure here.
+ * them), never a figure here. Unless `withinLimits` (false by default, so a caller that doesn't say so never allows it), a
+ * pay that would buy without asking (agreed or drafted so) is refused as such: only asking each time is signed.
  */
-export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[]): PayOff | undefined {
+export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly unknown[], rules: readonly AgreedRule[], withinLimits = false): PayOff | undefined {
   const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
   for (const g of grants) {
     const suffix = grantSuffix(g.id);
@@ -378,6 +380,14 @@ export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly un
         else return { kind: "unheld", tool, limit: l };
       }
       const wanted: PayPurchase = { mode: asks ? "ask_each_time" : "within_limits", ...want };
+      // Until KIFF's Card lines word a purchase rule, a pay that buys without asking would have the owner sign its limits
+      // unseen: only asking each time is signed (withinLimits off), whatever was drafted.
+      const draftedWithin = covering.some((raw) => {
+        const grants = (raw as { grants?: unknown }).grants;
+        return Array.isArray(grants) && (grants as Array<{ action?: unknown; purchase?: { mode?: unknown } } | null>)
+          .some((x) => fold(x?.action) === name && x?.purchase?.mode === "within_limits");
+      });
+      if (!withinLimits && (wanted.mode === "within_limits" || draftedWithin)) return { kind: "within_limits", tool };
       let drafted: Record<string, unknown> | undefined;
       let grantsOnPay = 0;
       for (const raw of covering) {
