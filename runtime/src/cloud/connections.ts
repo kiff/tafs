@@ -190,6 +190,15 @@ export function connectionLines(conns: AccountConnection[], tafs: Map<string, st
 }
 
 /**
+ * The line saying Qonto isn't available on the account (qontoOffered): Coach never proposes it, nor a sign-in to it,
+ * and a job that matches payouts to the bank reads a statement the owner exports and attaches instead. None where it's
+ * offered.
+ */
+export function qontoLine(offered: boolean): string[] {
+  return offered ? [] : ["- Qonto: not available on this account yet: never propose it or a sign-in to it. To match payouts to the bank, the owner exports a statement from their bank and attaches it in the taf's chat; the taf reads only that file."];
+}
+
+/**
  * The line about the owner's own Chrome, while planque offers a taf in one: the paired Chromes by name, or that none
  * is paired yet. None while it isn't offered (`connect-an-app`'s browser lines read it; a-browser-taf).
  */

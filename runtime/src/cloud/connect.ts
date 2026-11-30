@@ -51,6 +51,28 @@ export interface Proof {
 export const NEEDS_SETUP_WORDS = "Needs setting up first. Ask tafs to enable it.";
 
 /** planque didn't answer as it should: the apps are told planque can't be reached. */
+/**
+ * Whether the account may connect Qonto: `TAFS_QONTO_ACCOUNTS` lists the accounts it's offered to (the owner's, at
+ * launch), separated by ";" (infra/aws.sh refuses a ",", which would split the Lambda's environment), or "off" for none; unset, it's offered as before. Elsewhere it isn't listed to start, isn't
+ * started, its recipes aren't offered, and Coach is told it isn't available. planque refuses it too: this is what tafs
+ * shows, not the only lock.
+ */
+export function qontoOffered(tenant?: string): boolean {
+  const v = (process.env.TAFS_QONTO_ACCOUNTS ?? "").trim();
+  if (!v) return true;
+  if (v === "off" || !tenant) return false;
+  return v.split(/[;,\s]+/).filter(Boolean).includes(tenant);
+}
+
+/** Whether a catalog entry or vendor is Qonto's: its vendor, or its entry's slug ("qonto@1", "connector:x:qonto"). */
+export function isQonto(entry: string, vendor = ""): boolean {
+  const slug = (entry.split(":").pop() ?? "").replace(/@\d+$/, "");
+  return [slug, vendor].some((k) => k.toLowerCase().replace(/[\s._-]+/g, "") === "qonto");
+}
+
+/** What an account Qonto isn't offered to hears when it asks to connect it. */
+export const QONTO_NOT_OFFERED = "Qonto isn't available on this account yet";
+
 export class ConnectError extends Error {
   constructor(readonly status: number, message: string) {
     super(message);
@@ -137,6 +159,8 @@ export async function listApps(fetchFn: Fetch, base: string, tenant: string, bea
     const state = e.state === "connected" || e.state === "needs_reconnect" || e.state === "signed_in" || e.state === "needs_setup" ? e.state : "available";
     if (typeof e.entry !== "string" || !ENTRY.test(e.entry) || typeof e.title !== "string" || !how) continue;
     const vendor = typeof e.vendor === "string" ? e.vendor : e.title;
+    // Not offered to this account: never listed to start. One it already has stays, so the owner can see and remove it.
+    if (state === "available" && !qontoOffered(tenant) && isQonto(e.entry, vendor)) continue;
     apps.push({
       entry: e.entry, vendor, title: e.title, ...displayName(e.entry, vendor, e.title),
       ...(typeof e.icon === "string" && e.icon.startsWith("https://") ? { icon: e.icon } : {}),
@@ -232,6 +256,7 @@ function ordered(apps: CatalogApp[], q: string): CatalogApp[] {
  */
 export async function startApp(fetchFn: Fetch, base: string, tenant: string, bearer: string, entry: string, agent: string, agentName?: string, login?: string): Promise<{ grant: unknown; needs_key?: true }> {
   if (!ENTRY.test(entry)) throw new ConnectError(404, "no such app in the catalog");
+  if (!qontoOffered(tenant) && isQonto(entry)) throw new ConnectError(400, QONTO_NOT_OFFERED);
   if (login !== undefined && !validLogin(login)) throw new ConnectError(400, "login is one email address: no space, colon, slash or other character");
   const got = await call(fetchFn, `${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/catalog/${encodeURIComponent(entry)}/grants`, bearer,
     // The taf's name, one line, for the words the owner reads and signs ("Connect Gmail for Refunds").
