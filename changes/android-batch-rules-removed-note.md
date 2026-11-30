@@ -1,0 +1,1 @@
+- **Connect apps on Android says why no removed tafs are offered to clear:** when tafs cloud couldn't read the removed tafs, an app's connections show its line ("Removed tafs couldn't be read just now, so none are offered to clear. Try again later."), in your language, where From removed tafs would be, as on iPhone, iPad and Mac.

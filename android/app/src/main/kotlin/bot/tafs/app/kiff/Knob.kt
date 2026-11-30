@@ -217,6 +217,12 @@ data class ConnectApps(
    */
   @SerialName("removed_tafs") val removedTafs: List<RemovedTaf> = emptyList(),
   /**
+   * tafs cloud's line when it couldn't read the removed tafs (`removed_tafs_unread`), in the person's language: none are offered to
+   * clear then, and this says why, as sent (docs/api.md). Read leniently, so one that isn't text never fails the page; see
+   * [removedTafsNote].
+   */
+  @SerialName("removed_tafs_note") val removedTafsNoteRead: kotlinx.serialization.json.JsonElement? = null,
+  /**
    * How a taf uses websites, both ways at the account level (docs/api.md, "The two ways"), with or without a browser
    * connection: `cloud` and `chrome`, each in tafs cloud's words. Read one at a time; one without its title is left out.
    */
@@ -224,6 +230,10 @@ data class ConnectApps(
   /** Each cloud connection's saved sign-in, per site, with its health in tafs cloud's words (docs/api.md, "Sign-in health"). */
   @SerialName("saved_sign_ins") @Serializable(with = EachSavedSignIn::class) val savedSignIns: List<SavedSignIn> = emptyList(),
 ) {
+  /** tafs cloud's line for an unread list of removed tafs, trimmed: null when absent, blank or not text. */
+  val removedTafsNote: String? get() = (removedTafsNoteRead as? kotlinx.serialization.json.JsonPrimitive)
+    ?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() }
+
   /** A cloud connection's saved sign-in on one site: the tafs that use it, its health, and the action that signs in again. */
   @Serializable
   data class SavedSignIn(
