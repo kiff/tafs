@@ -1,0 +1,1 @@
+- **Connections v2 on the phone, first part (Android).** The phone reads Account › Connect apps as tafs cloud will send it: grouped by browser, then by taf, each site once, with the server's identity line and words. It's behind a flag, on the design's example data, until tafs cloud sends the groups. Nothing changes on screen yet.
