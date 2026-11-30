@@ -428,7 +428,7 @@ describe("what happens past each figure (over on a limit)", () => {
 // 30 Nov, a test purchase: the owner agreed "each purchase asks me first, at most 5 EUR a purchase, 15 EUR a day, 3 purchases a
 // day" for a browser taf's checkout pay. The rules check built sum(amount) Cards for the pay, which KIFF refuses (a pay
 // declares no amount: KIFF counts the checkout's signed total), and the 3 a day went into the taf's instructions. A pay's
-// agreed figures are its grant's purchase rule (qa-kiff's mapping): each call's amount per_purchase, a day's per_day,
+// agreed figures are its grant's purchase rule: each call's amount per_purchase, a day's per_day,
 // a count a day purchases_per_day, in any hour purchases_per_hour, asking each time when a figure asks.
 describe("a checkout pay's rules are its purchase rule", () => {
   const grant = { id: "grt_vqdfaaaa", request: { tools: [{ tool: "browse_checkout", name: "browse_checkout_vqdf", read_only: false }, { tool: "browse_pay", name: "browse_pay_vqdf", read_only: false }] } } as unknown as ApprovalGrant;
