@@ -99,6 +99,7 @@ object Words {
       val temporarilyUnavailable: String get() = Res.s(R.string.approval_cant_approve_temporarily_unavailable)
       val unsupported: String get() = Res.s(R.string.approval_cant_approve_unsupported)
     }
+    val cardWordsMissing: String get() = Res.s(R.string.approval_card_words_missing)
     val checkAgain: String get() = Res.s(R.string.approval_check_again)
     val checkTimedOut: String get() = Res.s(R.string.approval_check_timed_out)
     val continueWithout: String get() = Res.s(R.string.approval_continue_without)

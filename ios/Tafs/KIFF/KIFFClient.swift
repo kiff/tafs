@@ -1365,6 +1365,9 @@ final class KIFFClient {
             (cards ?? []).contains { $0.opensUnworded || $0.current?.opensUnworded == true }
                 || (retires ?? []).contains { $0.current?.opensUnworded == true }
         }
+        /// A draft not yet signed whose Cards open a category KIFF didn't word: it's never drawn or signed. One already
+        /// signed is read as it is (its status, its Cards issued): nothing is signed from it again. As Android's.
+        var refusedUnworded: Bool { opensUnworded && !signed }
 
         /// "Refunds assistant's Card": the name it was submitted with, never its agent id
         /// (kiff/tafs#94).
@@ -1554,7 +1557,7 @@ final class KIFFClient {
     /// setup, a version's switch, a trial, or allow from now on. As Android's and the Mac's.
     func draft(id: String) async throws -> AgentDraft {
         let draft: AgentDraft = try await send("GET", "/v1/me/agent-drafts/\(escaped(id))")
-        if draft.opensUnworded { throw CardWordsMissing() }
+        if draft.refusedUnworded { throw CardWordsMissing() }
         return draft
     }
 
@@ -1569,7 +1572,7 @@ final class KIFFClient {
     func draftRaw(id: String) async throws -> (draft: AgentDraft, raw: Data) {
         let raw: RawBody = try await send("GET", "/v1/me/agent-drafts/\(escaped(id))")
         let draft = try Self.decoder.decode(AgentDraft.self, from: raw.data)
-        if draft.opensUnworded { throw CardWordsMissing() }
+        if draft.refusedUnworded { throw CardWordsMissing() }
         return (draft, raw.data)
     }
 

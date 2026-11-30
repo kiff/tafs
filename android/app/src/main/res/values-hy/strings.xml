@@ -78,6 +78,7 @@
     <string name="approval_cant_approve_none_enrolled">Հաստատման համար այս հեռախոսում մատնահետք է պետք։</string>
     <string name="approval_cant_approve_temporarily_unavailable">Մատնահետքի սենսորը հիմա հնարավոր չէ օգտագործել։ Փորձեք մի պահ անց։</string>
     <string name="approval_cant_approve_unsupported">Այս հեռախոսը չի կարող հաստատել։ Հաստատեք մեկ այլ աջակցվող սարքից։</string>
+    <string name="approval_card_words_missing">KIFF-ի բառերը այս Card-ի համար բացակայում են, ուստի այն չի կարող հաստատվել։ Ոչինչ չհաստատվեց։</string>
     <string name="approval_check_again">Ստուգեք նորից</string>
     <string name="approval_check_timed_out">Մատնահետքի ստուգման ժամանակը սպառվեց։ Փորձեք նորից։</string>
     <string name="approval_continue_without">Շարունակեք առանց հաստատումների</string>

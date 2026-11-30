@@ -201,6 +201,11 @@ final class KIFFTests: XCTestCase {
             XCTAssertFalse(read.opensUnworded, id)
         }
 
+        // A draft already signed is read as it is, so its status still reads: nothing is signed from it again.
+        StubProtocol.responses["GET /v1/me/agent-drafts/dr_o"] = (200, draft("").replacingOccurrences(of: #""status":"draft""#, with: #""status":"confirmed""#))
+        let signed = try await client.draft(id: "dr_o")
+        XCTAssertTrue(signed.signed && signed.opensUnworded && !signed.refusedUnworded)
+
         // A Card that opens nothing is read as before, in the app's own words when KIFF sends none.
         let plain = #"{"id":"dr_p","agent_id":"refunds-1","status":"draft","version":"v1","cards":[{"grants":[{"action":"stripe_refund","title":"Refund a payment","opens":[]}]}]}"#
         StubProtocol.responses["GET /v1/me/agent-drafts/dr_p"] = (200, plain)

@@ -79,6 +79,7 @@
     <string name="approval_cant_approve_none_enrolled">האישור דורש טביעת אצבע בטלפון הזה.</string>
     <string name="approval_cant_approve_temporarily_unavailable">חיישן טביעת האצבע לא זמין כרגע. יש לנסות שוב בעוד רגע.</string>
     <string name="approval_cant_approve_unsupported">הטלפון הזה לא יכול לאשר. יש לאשר מהתקן נתמך אחר.</string>
+    <string name="approval_card_words_missing">המילים של KIFF ל-Card הזה חסרות, ולכן אי אפשר לאשר אותו. שום דבר לא אושר.</string>
     <string name="approval_check_again">בדיקה חוזרת</string>
     <string name="approval_check_timed_out">הזמן של בדיקת טביעת האצבע אזל. יש לנסות שוב.</string>
     <string name="approval_continue_without">המשך בלי אישורים</string>

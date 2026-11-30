@@ -78,6 +78,7 @@
     <string name="approval_cant_approve_none_enrolled">Approving needs a fingerprint on this phone.</string>
     <string name="approval_cant_approve_temporarily_unavailable">The fingerprint sensor can\'t be used just now. Try again in a moment.</string>
     <string name="approval_cant_approve_unsupported">This phone can\'t approve. Approve from another supported device.</string>
+    <string name="approval_card_words_missing">KIFF\'s words for this Card are missing, so it can\'t be approved. Nothing was approved.</string>
     <string name="approval_check_again">Check again</string>
     <string name="approval_check_timed_out">The fingerprint check timed out. Try again.</string>
     <string name="approval_continue_without">Continue without approvals</string>

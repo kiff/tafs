@@ -78,6 +78,7 @@
     <string name="approval_cant_approve_none_enrolled">Tassyklamak üçin bu telefonda barmak yzy gerek.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Barmak yzy datçigi häzir ulanylyp bilinmeýär. Birazdan täzeden synanyşyň.</string>
     <string name="approval_cant_approve_unsupported">Bu telefon tassyklap bilmeýär. Goldanýan başga enjamdan tassyklaň.</string>
+    <string name="approval_card_words_missing">Bu Card üçin KIFF-iň sözleri ýok, şonuň üçin ony tassyklap bolmaýar. Hiç zat tassyklanmady.</string>
     <string name="approval_check_again">Täzeden barlaň</string>
     <string name="approval_check_timed_out">Barmak yzy barlagynyň wagty gutardy. Täzeden synanyşyň.</string>
     <string name="approval_continue_without">Tassyklamasyz dowam ediň</string>

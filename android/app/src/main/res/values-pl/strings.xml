@@ -80,6 +80,7 @@
     <string name="approval_cant_approve_none_enrolled">Zatwierdzenie wymaga odcisku palca na tym telefonie.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Czytnika linii papilarnych nie można teraz użyć. Spróbuj ponownie za chwilę.</string>
     <string name="approval_cant_approve_unsupported">Ten telefon nie może zatwierdzać. Zatwierdź na innym obsługiwanym urządzeniu.</string>
+    <string name="approval_card_words_missing">Brakuje opisu KIFF dla tej Card, więc nie można jej zatwierdzić. Nic nie zostało zatwierdzone.</string>
     <string name="approval_check_again">Sprawdź ponownie</string>
     <string name="approval_check_timed_out">Upłynął limit czasu sprawdzania odcisku palca. Spróbuj ponownie.</string>
     <string name="approval_continue_without">Kontynuuj bez zatwierdzeń</string>
