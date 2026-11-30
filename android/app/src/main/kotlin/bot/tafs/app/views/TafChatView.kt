@@ -181,8 +181,7 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
   // Files, behind its switch: a chat's files go under its last answer, by the chat's session.
   val filesOn = LocalFiles.current != null
   val lastAnswer = remember(items, filesOn) {
-    if (!filesOn) emptyMap() else items.withIndex().filter { (it.value as? ChatItem.Message)?.message?.from == bot.tafs.app.model.ChatMessage.From.taf }
-      .associate { (it.value as ChatItem.Message).message.session to it.index }
+    if (!filesOn) emptyMap() else Chat.lastAnswers(items)
   }
   val thinking = state.thinking(tafId)
   // Someone without a key wrote through a door (docs/doors.md): the owner decides here.
@@ -750,6 +749,14 @@ private fun MessageBody(
       if (message.answers != null) Text(Chat.ANSWERED_CARD, style = scaled(12, color = Theme.dim))
       MessageTime(message)
     }
+  } else if (message.kind == ChatMessage.Kind.note) {
+    // tafs cloud's own line in the thread (`note`): quiet, centred and whole, with no bubble and no actions, as sent.
+    Text(
+      message.text,
+      style = scaled(12, color = Theme.dim),
+      textAlign = TextAlign.Center,
+      modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).testTag("chat-note"),
+    )
   } else if (message.kind == ChatMessage.Kind.kickoff) {
     // A run's kickoff shows as a small note, not a bubble.
     Text(

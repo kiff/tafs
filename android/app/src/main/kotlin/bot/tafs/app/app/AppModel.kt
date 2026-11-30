@@ -3140,7 +3140,7 @@ class AppModel(
       // The wait ends once tafs cloud says the taf is at work, once it answered after the owner wrote, or after
       // two minutes with no sign.
       val since = s.chatAwaiting[tafId]
-      val answered = since != null && thread.messages.any { it.from == ChatMessage.From.taf && it.at >= since }
+      val answered = since != null && thread.messages.any { it.from == ChatMessage.From.taf && it.kind != ChatMessage.Kind.note && it.at >= since }
       val settled = since != null && (thread.working != null || answered || java.time.Duration.between(since, now) > java.time.Duration.ofSeconds(120))
       // Coach handed the taf over and said its last words: its run is done, whatever the stream still holds open. Stop goes
       // (kiff/tafs#476); tafs cloud's `working` still says if a run is at work.
