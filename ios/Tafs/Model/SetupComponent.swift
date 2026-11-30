@@ -544,13 +544,15 @@ struct SetupThread: Equatable {
     /// appeared. A notice shown again with other words is drawn at its new time, not the first
     /// one's: Coach shows the rules again under the same id once they change, and the confirm
     /// that agrees to them comes right after. Kept at the first time, the new rules were drawn
-    /// far above, where the owner never looked, and the confirm stood alone. The same as Android's.
+    /// far above, where the owner never looked, and the confirm stood alone. A confirm shown again
+    /// moves to its new time too, so a rules confirm shown again with its rules stays under them,
+    /// answered or not. (After an answer, tafs cloud's key makes it a new card anyway.)
     static func fold(_ shown: [TafsCloud.Shown]) -> [ShownComponent] {
         var out: [ShownComponent] = []
         for s in shown {
             let ref = s.key ?? ShownComponent.ref(s.session, s.component.id)
             if let i = out.firstIndex(where: { $0.ref == ref }) {
-                if s.component.type == .notice, s.component != out[i].component {
+                if s.component.type == .confirm || (s.component.type == .notice && s.component != out[i].component) {
                     out[i] = ShownComponent(firstAt: s.at, session: out[i].session, run: s.run, component: s.component, answer: s.answer, key: out[i].key)
                     continue
                 }

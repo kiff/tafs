@@ -2942,6 +2942,29 @@ final class SetupTests: XCTestCase {
         XCTAssertEqual(Array(items.suffix(2)), ["s1#rules-1", "s1#agree-1"], "the rules are drawn right above the confirm")
     }
 
+    /// Coach redrafts the rules before the owner answered and shows its confirm again, unanswered: the same key, so the
+    /// same card, but it moves to its new time, under the rules shown again, and offers Agree there.
+    func testARulesConfirmShownAgainUnansweredMovesUnderTheRulesShownAgain() throws {
+        func at(_ s: Int) -> Date { Date(timeIntervalSince1970: 1_800_000_000 + Double(s)) }
+        let first = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase, 3 a day"}"#)
+        let again = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase and €15 a day"}"#)
+        let confirm = try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","waits":"owner","text":"Do you agree to these rules?","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#)
+        for keyed in [true, false] {
+            let folded = SetupThread.fold([
+                TafsCloud.Shown(at: at(1), session: "s1", run: "r1", component: first, key: keyed ? "s1#rules-1" : nil),
+                TafsCloud.Shown(at: at(2), session: "s1", run: "r1", component: confirm, key: keyed ? "s1#agree-1" : nil),
+                TafsCloud.Shown(at: at(9), session: "s1", run: "r2", component: again, key: keyed ? "s1#rules-1" : nil),
+                TafsCloud.Shown(at: at(10), session: "s1", run: "r2", component: confirm, key: keyed ? "s1#agree-1" : nil),
+            ])
+            XCTAssertEqual(folded.count, 2)
+            let shown = try XCTUnwrap(folded.first { $0.component.id == "agree-1" })
+            XCTAssertEqual(shown.firstAt, at(10), "the confirm moved to its new time")
+            var thread = SetupThread()
+            thread.components = folded
+            XCTAssertTrue(thread.mayOffer("agree", on: shown), "under the rules shown again, with words")
+        }
+    }
+
     /// Run 1's retry, with tafs cloud's keys (`threadItems`: a card shown again after its earlier showing was answered is a
     /// new card, `<session>#<id>#1`): the old confirm answered "Change something", the rules shown again with other words,
     /// then the same confirm again. The new confirm waits at its own time, under the moved notice, with no answer of the
