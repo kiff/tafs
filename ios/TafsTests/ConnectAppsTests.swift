@@ -112,6 +112,18 @@ final class ConnectAppsTests: XCTestCase {
         XCTAssertEqual(StubProtocol.sent.last?.value(forHTTPHeaderField: "Planque-Device-Signature"), "t=1,v1=read")
     }
 
+    /// When tafs cloud couldn't read the removed tafs, its line comes with the empty list and reads as sent; a blank or
+    /// missing one is nil, and one the app can't read never fails the page.
+    func testTheRemovedTafsNoteReadsAsSent() throws {
+        let decode = { (json: String) in try JSONDecoder().decode(TafsCloud.ConnectApps.self, from: Data(json.utf8)) }
+        let unread = try decode(#"{"apps":[],"removed_tafs":[],"removed_tafs_unread":true,"removed_tafs_note":"Removed tafs couldn't be read just now, so none are offered to clear. Try again later."}"#)
+        XCTAssertEqual(unread.removedTafsNote, "Removed tafs couldn't be read just now, so none are offered to clear. Try again later.")
+        XCTAssertTrue(unread.removedTafs.isEmpty)
+        XCTAssertNil(try decode(#"{"apps":[],"removed_tafs":[]}"#).removedTafsNote)
+        XCTAssertNil(try decode(#"{"apps":[],"removed_tafs_note":"  "}"#).removedTafsNote)
+        XCTAssertNil(try decode(#"{"apps":[],"removed_tafs_note":7}"#).removedTafsNote, "a note it can't read is none, never the page")
+    }
+
     /// An app whose key goes with the owner's login (Zendesk's): `login` reads as sent, and only a `true` one counts.
     func testLoginReadsAsSent() throws {
         let json = #"{"apps":[{"entry":"zendesk@1","how":"key","login":true},{"entry":"holded@1","how":"key","login":"yes"},{"entry":"gmail"}],"by_key":true}"#

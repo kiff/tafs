@@ -671,6 +671,11 @@ struct AppConnectionsView: View {
                     Text(ConnectionGroupWords.fromRemoved)
                 }
             }
+            // tafs cloud couldn't read the removed tafs: its line says so, so no empty section reads as "none".
+            if groups.removed.isEmpty, let unread = model.connectApps?.removedTafsNote {
+                Text(unread).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("connect.removed-unread")
+            }
             if let note = model.clearNote {
                 Text(note).scaledFont(13).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("connect.clear-note")
