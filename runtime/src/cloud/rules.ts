@@ -36,7 +36,7 @@ export interface AgreedRule { tool: string; over: "ask" | "refuse"; limits?: Agr
 /** What the conversation says of the rules: none shown, agreed (the newest agreement's), or shown and not agreed. */
 export type RulesAgreement =
   | { state: "none" }
-  | { state: "agreed"; notice: string; rules: AgreedRule[]; text: string; connection: ConnectionLine[] }
+  | { state: "agreed"; notice: string; rules: AgreedRule[]; text: string; connection: ConnectionLine[]; payLineOff?: PayLineOff }
   | { state: "unagreed"; notice: string };
 
 /**
@@ -56,6 +56,62 @@ function connectionLinesOf(c: Record<string, unknown>): ConnectionLine[] {
     out.push({ text: typeof line.text === "string" ? line.text : "", tools });
   }
   return out;
+}
+
+/**
+ * A line of an agreed rules notice that promises a checkout pay's limit nothing will hold: kept in its instructions or by
+ * the connection (`kept`), or a figure the pay's rules don't carry (`figure`), so the Card's purchase rule won't either.
+ */
+export interface PayLineOff { text: string; tool: string; kept?: "instructions" | "connection"; figure?: number }
+
+/** Each number the text writes, with every value its separators allow (as numbersIn reads them), one entry per number. */
+function numbersWritten(text: string): number[][] {
+  const out: number[][] = [];
+  for (const m of text.matchAll(/\d(?:[\d\s.,\u00a0\u202f']*\d)?/g)) {
+    const raw = m[0].replace(/[\s\u00a0\u202f']/g, "");
+    const values = new Set<number>();
+    const add = (v: string) => { const n = Number(v); if (Number.isFinite(n)) values.add(n); };
+    const last = Math.max(raw.lastIndexOf(","), raw.lastIndexOf("."));
+    if (last >= 0) add(raw.slice(0, last).replace(/[.,]/g, "") + "." + raw.slice(last + 1));
+    add(raw.replace(/[.,]/g, ""));
+    out.push([...values]);
+  }
+  return out;
+}
+
+/**
+ * The first line of a notice whose rules have a checkout pay that says the pay's limit is kept anywhere but its Card, or
+ * says a figure its rules don't carry. A pay's limits are its grant's purchase rule, drafted from the rules' data
+ * (payRulesOff), so a figure only the words give is held by nothing (30 Nov, a test purchase: "At most 3 purchases a day
+ * (in its instructions)", with no count in the pay's rules). A line names the pay by its tools; a line naming no tool
+ * is held to every rule's figures, and a notice with no lines is read as one such line. KIFF's own count, and a line
+ * KIFF keeps, say KIFF's figure, not the owner's.
+ */
+function payLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[]): PayLineOff | undefined {
+  const pay = rules.find((r) => isCheckoutPay({ tool: r.tool }));
+  if (!pay) return undefined;
+  const figures = (list: readonly AgreedRule[]) => new Set(list.flatMap((r) => (r.limits ?? []).flatMap((l) => [l.limit, l.limit / 100])));
+  const own = figures([pay]);
+  const any = figures(rules).add(KIFF_COUNT_A_DAY);
+  const lines: unknown[] = Array.isArray(c.lines) ? c.lines : [{ text: typeof c.text === "string" ? c.text : "", kept: "card" }];
+  for (const l of lines) {
+    const line = (l ?? {}) as Record<string, unknown>;
+    const text = typeof line.text === "string" ? line.text : "";
+    const tools = Array.isArray(line.tools) ? line.tools.filter((t): t is string => typeof t === "string" && t.trim() !== "") : [];
+    const named = tools.find((t) => isCheckoutPay({ tool: t }));
+    if (tools.length && !named) continue;
+    const tool = named ?? pay.tool;
+    const written = numbersWritten(text);
+    if (line.kept === "instructions" || line.kept === "connection") {
+      if (named || written.length) return { text, tool, kept: line.kept };
+      continue;
+    }
+    if (line.kept === "kiff") continue;
+    const held = named ? own : any;
+    const figure = written.find((values) => !values.some((v) => held.has(v)));
+    if (figure) return { text, tool, figure: figure[figure.length - 1] };
+  }
+  return undefined;
 }
 
 /**
@@ -161,9 +217,9 @@ function limitsOf(given: unknown): AgreedLimit[] | undefined {
  * rules notice shown after the one it agreed (another id, or the same id with other rules or other lines) leaves it unagreed.
  */
 export function rulesAgreement(events: readonly Event[]): RulesAgreement {
-  const notices = new Map<string, { rules: AgreedRule[]; at: number; text: string; connection: ConnectionLine[]; lines: string }>();
+  const notices = new Map<string, { rules: AgreedRule[]; at: number; text: string; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff }>();
   const confirms: Array<{ run: string; id: string; agrees?: string }> = [];
-  let agreed: { notice: string; rules: AgreedRule[]; shownAt: number; text: string; connection: ConnectionLine[]; lines: string } | undefined;
+  let agreed: { notice: string; rules: AgreedRule[]; shownAt: number; text: string; connection: ConnectionLine[]; lines: string; payLineOff?: PayLineOff } | undefined;
   let newest: { id: string; rules: AgreedRule[]; at: number; lines: string } | undefined;
   events.forEach((e, at) => {
     const body = (e.body ?? {}) as Record<string, unknown>;
@@ -173,7 +229,7 @@ export function rulesAgreement(events: readonly Event[]): RulesAgreement {
       const rules = rulesOf(body);
       if (rules) {
         const lines = linesKeyOf(body);
-        notices.set(id, { rules, at, text: typeof body.text === "string" ? body.text : "", connection: connectionLinesOf(body), lines });
+        notices.set(id, { rules, at, text: typeof body.text === "string" ? body.text : "", connection: connectionLinesOf(body), lines, payLineOff: payLineOffOf(body, rules) });
         newest = { id, rules, at, lines };
       } else if (body.type === "notice") notices.delete(id);
       if (body.type === "confirm") confirms.push({ run: e.run ?? "", id, ...(typeof body.agrees === "string" && body.agrees ? { agrees: body.agrees } : {}) });
@@ -184,12 +240,12 @@ export function rulesAgreement(events: readonly Event[]): RulesAgreement {
     // The run's latest confirm by that id, as the thread places an answer.
     const card = confirms.findLast((c) => c.run === (e.run ?? "") && c.id === body.id);
     const notice = card?.agrees ? notices.get(card.agrees) : undefined;
-    if (card?.agrees && notice) agreed = { notice: card.agrees, rules: notice.rules, shownAt: notice.at, text: notice.text, connection: notice.connection, lines: notice.lines };
+    if (card?.agrees && notice) agreed = { notice: card.agrees, rules: notice.rules, shownAt: notice.at, text: notice.text, connection: notice.connection, lines: notice.lines, payLineOff: notice.payLineOff };
   });
   if (!newest) return { state: "none" };
   if (!agreed) return { state: "unagreed", notice: newest.id };
   const shownAfter = newest.at > agreed.shownAt && !(newest.id === agreed.notice && sameRules(newest.rules, agreed.rules) && newest.lines === agreed.lines);
-  return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, rules: agreed.rules, text: agreed.text, connection: agreed.connection };
+  return shownAfter ? { state: "unagreed", notice: newest.id } : { state: "agreed", notice: agreed.notice, rules: agreed.rules, text: agreed.text, connection: agreed.connection, ...(agreed.payLineOff ? { payLineOff: agreed.payLineOff } : {}) };
 }
 
 function sameRules(a: AgreedRule[], b: AgreedRule[]): boolean {

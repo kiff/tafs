@@ -745,6 +745,8 @@ the owner's categories and limits in minor units, and never a sum, since a pay d
 (`draft-the-card@58`, `a-browser-taf@19`). Its Card's total is KIFF's count, never a count of 0, since
 every purchase asking is the purchase rule's mode; and after the owner answers a rules notice with Change
 something, Coach shows the rules again before any draft (`draft-the-card@59`).
+Each of a pay's limits is in its rules, each line kept on the Card: tafs cloud refuses a notice that keeps a pay's
+limit in the instructions or by the connection, or says a figure its rules don't carry (`draft-the-card@60`).
 
 ## Coach's own tools
 
