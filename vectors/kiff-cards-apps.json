@@ -1,0 +1,72 @@
+{
+  "about": "What every tafs app does with each Card case in kiff-cards.json (a byte copy of kiff/cloud's contract/testdata/cards.json), as Coach submits it, with no KIFF lines: \"draws\" (the app words it itself), \"refused\" with the named rule it refuses by (only KIFF's own words may show it), or \"kiff_refuses\" (KIFF refuses the Card, so no app sees it). Every case has an entry: a new KIFF case fails the Contract check until each app's outcome is written here. Each app's test decodes the case's card with its real draft decoder and applies its real rule. A Card an app draws carries only terms it reads: a term KIFF adds to one fails each app's test by the rule unknown_card_term.",
+  "cases": {
+    "purchases": {
+      "apps": "refused",
+      "rule": "card_words_missing",
+      "why": "only in KIFF's own words: it opens a category of call (money, delete, irreversible), so an app never words it; without KIFF's lines the app refuses it"
+    },
+    "money_tool": {
+      "apps": "draws",
+      "why": "draws: the app words it itself (no category opened, no scope)"
+    },
+    "read_only": {
+      "apps": "draws",
+      "why": "draws: the app words it itself (no category opened, no scope)"
+    },
+    "empty_action": {
+      "apps": "kiff_refuses",
+      "why": "KIFF refuses this Card (400), so it never reaches an app"
+    },
+    "undeclared_action": {
+      "apps": "kiff_refuses",
+      "why": "KIFF refuses this Card (400), so it never reaches an app"
+    },
+    "pay_sum": {
+      "apps": "kiff_refuses",
+      "why": "KIFF refuses this Card (400), so it never reaches an app"
+    },
+    "pay_without_money": {
+      "apps": "kiff_refuses",
+      "why": "KIFF refuses this Card (400), so it never reaches an app"
+    },
+    "money_counted_only": {
+      "apps": "kiff_refuses",
+      "why": "KIFF refuses this Card (400), so it never reaches an app"
+    },
+    "decimal_money_tool": {
+      "apps": "draws",
+      "why": "draws: the app words it itself (no category opened, no scope)"
+    },
+    "managed_delete": {
+      "apps": "refused",
+      "rule": "card_words_missing",
+      "why": "only in KIFF's own words: it opens a category of call (money, delete, irreversible), so an app never words it; without KIFF's lines the app refuses it"
+    },
+    "amount_from_lookup": {
+      "apps": "draws",
+      "why": "draws: the app words it itself (no category opened, no scope)"
+    },
+    "unit_from_lookup": {
+      "apps": "draws",
+      "why": "draws: the app words it itself (no category opened, no scope)"
+    },
+    "generic_path_tool": {
+      "apps": "draws",
+      "why": "draws: the app words it itself (no category opened, no scope)"
+    },
+    "hosted_act": {
+      "apps": "refused",
+      "rule": "card_words_missing",
+      "why": "only in KIFF's own words: it opens a category of call (money, delete, irreversible), so an app never words it; without KIFF's lines the app refuses it"
+    },
+    "chrome_relay_tool": {
+      "apps": "draws",
+      "why": "draws: the app words it itself (no category opened, no scope)"
+    },
+    "updated_relay_tool": {
+      "apps": "draws",
+      "why": "draws: the app words it itself (no category opened, no scope)"
+    }
+  }
+}

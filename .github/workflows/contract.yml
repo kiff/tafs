@@ -12,9 +12,9 @@ name: Contract
 on:
   push:
     branches: [main]
-    paths: ["contracts/**", ".github/workflows/contract.yml"]
+    paths: ["contracts/**", "vectors/kiff-cards*.json", ".github/workflows/contract.yml"]
   pull_request:
-    paths: ["contracts/**", ".github/workflows/contract.yml"]
+    paths: ["contracts/**", "vectors/kiff-cards*.json", ".github/workflows/contract.yml"]
   schedule:
     - cron: "41 2 * * *"
   workflow_dispatch:
@@ -70,5 +70,56 @@ jobs:
           set -euo pipefail
           if ! diff <(jq -S . contracts/coach-result-fields.json) <(jq -S . agents-copy.json); then
             echo "::error::contracts/coach-result-fields.json differs from kiff/agents' tool/show/testdata/tafs-result-fields.json: one side of a change is missing"
+            exit 1
+          fi
+
+  # KIFF's Card contract (vectors/kiff-cards.json, a byte copy of kiff/cloud's contract/testdata/cards.json) and what
+  # every app does with each case (vectors/kiff-cards-apps.json). The same pair rule as above: on a pull request, kiff/cloud's
+  # main matches this pull request's base copy or its own; on main, nightly and by hand, it must equal. And every case
+  # has the apps' outcome, and no other, so a Card term KIFF adds fails here before any app can be shown it unread.
+  kiff-cards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: kiff/cloud's Card cases, from its main
+        run: |
+          set -euo pipefail
+          url=https://raw.githubusercontent.com/kiff/cloud/main/contract/testdata/cards.json
+          if ! curl -sfL --retry 3 --max-time 20 "$url" -o kiff-copy.json; then
+            echo "::error::kiff/cloud's contract/testdata/cards.json couldn't be read: nothing to compare with"
+            exit 1
+          fi
+      - name: Every case has the apps' outcome, and no other
+        run: |
+          set -euo pipefail
+          diff <(jq -r '.cases[].id' vectors/kiff-cards.json | sort) <(jq -r '.cases | keys[]' vectors/kiff-cards-apps.json | sort) || {
+            echo "::error::vectors/kiff-cards-apps.json must name every case of vectors/kiff-cards.json, and only those"; exit 1; }
+          bad=$(jq -r '.cases | to_entries[] | select((.value.apps | IN("draws", "refused", "kiff_refuses") | not) or (.value.apps == "refused" and (.value.rule // "") == "")) | .key' vectors/kiff-cards-apps.json)
+          if [ -n "$bad" ]; then echo "::error::an outcome no app knows, or a refusal with no rule: $bad"; exit 1; fi
+      - name: On a pull request, kiff/cloud's main matches this pull request's base, or its own copy
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          same() { diff -q <(jq -S . "$1") <(jq -S . "$2") > /dev/null; }
+          if same vectors/kiff-cards.json kiff-copy.json; then exit 0; fi
+          if git show "$BASE:vectors/kiff-cards.json" > base-copy.json 2>/dev/null && same base-copy.json kiff-copy.json; then
+            echo "::notice::kiff/cloud's main has the Card cases main has here: this pull request's copy changes ahead of it"
+            exit 0
+          fi
+          diff <(jq -S . vectors/kiff-cards.json) <(jq -S . kiff-copy.json) || true
+          echo "::error::vectors/kiff-cards.json matches neither kiff/cloud's main nor this pull request's base: copy kiff/cloud's contract/testdata/cards.json again, and write each new case's outcome in vectors/kiff-cards-apps.json"
+          exit 1
+      - name: On main, every night and by hand, the copy equals kiff/cloud's main
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          if ! diff <(jq -S . vectors/kiff-cards.json) <(jq -S . kiff-copy.json); then
+            echo "::error::vectors/kiff-cards.json differs from kiff/cloud's contract/testdata/cards.json: copy it again, with each new case's outcome"
             exit 1
           fi
