@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "تتطلب الموافقة بصمة على هذا الهاتف.",
   "approval.cant_approve.temporarily_unavailable": "لا يمكن استخدام مستشعر البصمة الآن. حاول مرة أخرى بعد قليل.",
   "approval.cant_approve.unsupported": "لا يستطيع هذا الهاتف الموافقة. وافق من جهاز آخر مدعوم.",
+  "approval.card_words_missing": "كلمات KIFF لهذه Card مفقودة، لذا لا يمكن الموافقة عليها. لم تتم الموافقة على شيء.",
   "approval.check_again": "التحقق مرة أخرى",
   "approval.check_timed_out": "انتهت مهلة التحقق من البصمة. حاول مرة أخرى.",
   "approval.continue_without": "المتابعة بدون موافقات",
