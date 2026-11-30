@@ -108,14 +108,14 @@ describe("Coach's skills, as files", () => {
       // the old Qonto connection, its own never called), or keeps both for another account (a second inbox).
       // connect-an-app at 2,510: a write that needs an id or a name the taf can't know is asked with the read that finds
       // it (a first append to "Sheet1" failed on an account whose tab is "Feuille 1"; a Qonto draft needs list_clients).
-      // draft-the-card at 2,620 (@58): a browser's pay is granted with KIFF's purchase rule, never a sum, since it declares no amount
+      // draft-the-card at 2,675 (@58): a browser's pay is granted with KIFF's purchase rule, never a sum, since it declares no amount, its currency and kinds of shop the owner's, asked, never picked
       // (a buying Card limited by sum(amount) was refused, and the offer that followed put the limits in the taf's instructions, 30 Nov).
       // connect-an-app at 2,520 and draft-the-card at 2,455: a Qonto invoice's finalise or send comes with get_client_invoice
       // and get_client, on its connection and its Card: KIFF reads both, as the taf, to show the owner what each send
       // finalises or sends and to whom, and refuses the send without them, or when the taf can also change clients.
       // a-browser-taf at 2,175 (@19: a pay's grant carries KIFF's purchase rule; @18: the category and its filters for the cheapest, and its seller and delivery; @17 adds how a taf names its links; @16: a list read by the shop's own sort); at 1,880: its Card names the grant's own tools (browse_open_4vxj; KIFF refused a Card naming
       // browse_open), and a taf opens one page at a time (seven opens at once stalled the owner's Chrome, 29 Nov).
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2030, "connect-an-app": 2520, "draft-the-card": 2620, "name-the-tools": 1980, "a-browser-taf": 2175 };
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2030, "connect-an-app": 2520, "draft-the-card": 2675, "name-the-tools": 1980, "a-browser-taf": 2175 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -187,6 +187,10 @@ describe("Coach's core", () => {
     expect(body).toContain("A browser's pay (browse_pay_…) declares no amount (KIFF counts the checkout's signed total), so never a per_action_max or sum on it.");
     expect(body).toContain('Its grant: opens [{class: "money"}], purchase {mode: ask_each_time');
     expect(body).toContain("and only their limits: per_purchase, per_day, purchases_per_day, purchases_per_hour, in minor units (€5 is 500)}");
+    // The owner's alone, never a default: the currency, and the kinds of shop (KIFF needs 1 to 20; a model left to pick one would
+    // put the example on every shop's Card).
+    expect(body).toContain("currency: the one they gave, never a guess");
+    expect(body).toContain("if they named none, ask which kinds of shop and draft nothing until they answer, never one of your own");
     expect(body).toContain("Refused, quote KIFF and stop: never a buying Card without it, or a limit in the instructions.");
   });
 
