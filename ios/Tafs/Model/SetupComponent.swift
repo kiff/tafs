@@ -138,6 +138,10 @@ struct SetupComponent: Decodable, Equatable {
     /// words, in the reader's language, drawn above the card's buttons, so no card stands under a line that says
     /// the sign-in changes nothing. None from a tafs cloud that doesn't say, or one of another shape.
     var wider: Wider? = nil
+    /// On a confirm, the id of the rules notice it agrees to (`agrees`, docs/coach.md "The rules the owner agreed"). Its
+    /// Agree is offered only under that notice (`SetupThread.mayAgree`), so the owner never agrees to rules they weren't
+    /// shown.
+    var agrees: String? = nil
 
     struct Wider: Decodable, Hashable {
         var words: String?
@@ -161,7 +165,7 @@ struct SetupComponent: Decodable, Equatable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case type, id, title, text, tone, steps, options, questions, grant, draft, service, taf, tools, yes, no, note, version, waits, connection, signs, wider
+        case type, id, title, text, tone, steps, options, questions, grant, draft, service, taf, tools, yes, no, note, version, waits, connection, signs, wider, agrees
         case tafID = "taf_id", draftID = "draft_id"
     }
 
@@ -207,6 +211,32 @@ extension SetupThread {
 struct SetupThread: Equatable {
     var messages: [TafsCloud.ChatMessage] = []
     var components: [ShownComponent] = []
+
+    /// Whether a confirm may offer its options: one that agrees to a rules notice (`agrees`) only when the **newest** card
+    /// with that id, shown at or before the confirm in the same conversation, is a notice drawn with words (a non-empty
+    /// `text`, where tafs cloud writes every rule). Coach can show an id again, and tafs cloud judges the agreement against
+    /// the newest notice with it, so an older one with words never stands in for a newer one without. Otherwise nothing is
+    /// agreed blind: the card offers no Agree (`mayOffer`). A confirm that agrees to nothing is drawn as before. The same check as
+    /// Android's and the Mac's; tafs cloud counts an `agree` only under a rules notice shown before it, so this is the
+    /// second lock, the one the owner sees.
+    func mayAgree(_ confirm: ShownComponent) -> Bool {
+        guard let notice = confirm.component.agrees else { return true }
+        // The thread's order breaks a tie in time: the later card is the newer.
+        let newest = components.enumerated()
+            .filter { $0.element.session == confirm.session && $0.element.component.id == notice && $0.element.firstAt <= confirm.firstAt }
+            .max { ($0.element.firstAt, $0.offset) < ($1.element.firstAt, $1.offset) }?.element
+        guard let newest, newest.component.type == .notice else { return false }
+        return !(newest.component.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// Whether a confirm may offer one of its options: an `agree` only under its rules notice (it must name one in
+    /// `agrees`, and `mayAgree` must hold), whatever else the confirm says, so no Agree is ever drawn over rules the owner
+    /// wasn't shown. Any other option ("Change something") is always offered: it agrees to nothing, and it's how the owner
+    /// gets out of a card whose rules didn't come through. The same as the Mac's.
+    func mayOffer(_ option: String, on confirm: ShownComponent) -> Bool {
+        if option == "agree" { return confirm.component.agrees != nil && mayAgree(confirm) }
+        return true
+    }
     /// The session Setup is at work in now, as tafs cloud says (kiff/tafs#58); nil when idle.
     var working: String?
     /// How the tasks Coach handed tafs went, waiting for Coach's next turn (kiff/tafs#206).
@@ -511,12 +541,21 @@ struct SetupThread: Equatable {
 
     /// Folds components as the conversation lists them, oldest first: the latest version of
     /// each card (`ref`, never the bare id: Coach can use one again), at the time it first
-    /// appeared.
+    /// appeared. A notice shown again with other words is drawn at its new time, not the first
+    /// one's: Coach shows the rules again under the same id once they change, and the confirm
+    /// that agrees to them comes right after. Kept at the first time, the new rules were drawn
+    /// far above, where the owner never looked, and the confirm stood alone. A confirm shown again
+    /// moves to its new time too, so a rules confirm shown again with its rules stays under them,
+    /// answered or not. (After an answer, tafs cloud's key makes it a new card anyway.)
     static func fold(_ shown: [TafsCloud.Shown]) -> [ShownComponent] {
         var out: [ShownComponent] = []
         for s in shown {
             let ref = s.key ?? ShownComponent.ref(s.session, s.component.id)
             if let i = out.firstIndex(where: { $0.ref == ref }) {
+                if s.component.type == .confirm || (s.component.type == .notice && s.component != out[i].component) {
+                    out[i] = ShownComponent(firstAt: s.at, session: out[i].session, run: s.run, component: s.component, answer: s.answer, key: out[i].key)
+                    continue
+                }
                 out[i].component = s.component
                 // tafs cloud puts an answer on the latest card with its id: a card shown again waits anew.
                 out[i].answer = s.answer

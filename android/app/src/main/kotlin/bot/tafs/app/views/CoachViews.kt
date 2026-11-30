@@ -505,6 +505,10 @@ class CoachActions(
   val endpoint: (bot.tafs.app.kiff.Door) -> String = { it.address },
 )
 
+/** A notice's text, and a confirm held back because the rules it agrees to weren't drawn. */
+const val NOTICE_TEXT = "notice-text"
+const val CONFIRM_NO_RULES = "confirm-no-rules"
+
 /** One of Coach's cards in its thread. What grants authority is read from planque and KIFF, and signed there. */
 @Composable
 fun CoachCard(shown: ShownComponent, state: AppState, actions: CoachActions) {
@@ -517,7 +521,11 @@ fun CoachCard(shown: ShownComponent, state: AppState, actions: CoachActions) {
   val error = state.cardErrors[key]
   when (c.type) {
     "notice" -> NoticeCard(c)
-    "confirm" -> ConfirmCard(c, answered, error, actions.answer)
+    "confirm" -> {
+      // Its notice from the same thread: Coach's setup chat or a taf's own (a confirm that agrees to rules needs them drawn).
+      val thread = state.coachComponents + state.tafCards.values.flatten()
+      ConfirmCard(c, answered, error, actions.answer, agreeable = bot.tafs.app.kiff.agreedNoticeShown(shown, thread))
+    }
     "questions" -> QuestionsCard(c, answered, error, actions.answer)
     "approval" -> ApprovalCard(c, shown.session.ifEmpty { null } ?: state.coachChat, state, answered, error, actions, settled = shown.answer?.answer)
     "sign_in" -> SignInCard(c, state, answered, error, actions)
@@ -692,13 +700,14 @@ private fun toneColor(tone: String?): Color = when (tone) {
 private fun NoticeCard(c: SetupComponent) {
   Panel(stroke = toneColor(c.tone).copy(alpha = 0.4f)) {
     c.title?.let { Text(it, style = scaled(15, FontWeight.SemiBold, Theme.ink)) }
-    c.text?.let { Text(it, style = scaled(14, color = Theme.soft)) }
+    // A rules notice's text is every rule, one a line, with where each is kept: what the owner agrees to.
+    c.text?.let { Text(it, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(NOTICE_TEXT)) }
   }
 }
 
 /** A choice between a few answers: once chosen, its buttons go quiet and say what was picked. */
 @Composable
-private fun ConfirmCard(c: SetupComponent, answered: String?, error: String?, onAnswer: (String, String, String) -> Unit) {
+private fun ConfirmCard(c: SetupComponent, answered: String?, error: String?, onAnswer: (String, String, String) -> Unit, agreeable: Boolean = true) {
   Panel(stroke = Theme.amber.copy(alpha = 0.45f)) {
     c.title?.let { Text(it, style = scaled(15, FontWeight.SemiBold, Theme.ink)) }
     c.text?.let { Text(it, style = scaled(14, color = Theme.soft)) }
@@ -706,6 +715,11 @@ private fun ConfirmCard(c: SetupComponent, answered: String?, error: String?, on
     error?.let { Text(it, style = scaled(13, color = Theme.no)) }
     if (answered != null) {
       Text(answered, style = scaled(13, FontWeight.Medium, Theme.dim))
+    } else if (!agreeable) {
+      // It agrees to rules this phone didn't draw: no Agree, so they're never agreed to unseen. Its other answers ("Change
+      // something") agree to nothing, so they stay: the owner's way out, as on the Mac and the iPhone.
+      Text(Words.Error.ours, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(CONFIRM_NO_RULES))
+      options.filter { it.value != "agree" }.forEach { option -> OutlineButton(option.label, { onAnswer("confirm", c.id, option.value) }, Modifier.fillMaxWidth()) }
     } else {
       options.forEach { option -> OutlineButton(option.label, { onAnswer("confirm", c.id, option.value) }, Modifier.fillMaxWidth()) }
     }

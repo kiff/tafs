@@ -2883,6 +2883,36 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     }
   });
 
+  // Until KIFF's Card lines word a purchase rule, a pay that would buy within its limits without asking is signed only
+  // with TAFS_PAY_WITHIN_LIMITS=on: unset, the approval decision refuses it and nothing is signed.
+  it("a checkout pay that buys within its limits is signed only with within limits on", async () => {
+    const payTools = [{ tool: "browse_checkout", name: "browse_checkout_k3", title: "Read a checkout" },
+      { tool: "browse_pay", name: "browse_pay_k3", title: "Pay a checkout" }];
+    const payRules = [{ tool: "browse_checkout", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] },
+      { tool: "browse_pay", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }, { quantity: "count", window: "calendar_day", limit: 3 }] }];
+    const text = "Reads up to 20 checkouts a day. Buys on its own, refused past €5 a purchase, €15 a day in total, and 3 purchases a day.";
+    const within = { mode: "within_limits", currency: "EUR", per_purchase: 500, per_day: 1500, purchases_per_day: 3, categories: ["stationery_stores_office_and_school_supply_stores"] };
+    const draft = [
+      { id: "c1", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "browse_checkout_k3" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 20 }] },
+      { id: "c2", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "browse_pay_k3", opens: [{ class: "money" }], purchase: within }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }];
+    try {
+      const held = await setUp("refuse", payTools);
+      held.s.drafts.drf_1!.cards = draft;
+      held.rules("rules-1", payRules, true, text);
+      const r = await held.tap();
+      expect(r).toMatchObject({ outcome: "answered" });
+      expect(String(r.answer)).toContain(`failed: the rules the owner agreed let "Pay a checkout" buy within its limits without asking, and KIFF's Card doesn't show a purchase rule's limits yet`);
+      expect(held.s.checks).toEqual([]);
+      process.env.TAFS_PAY_WITHIN_LIMITS = "on";
+      const allowed = await setUp("refuse", payTools);
+      allowed.s.drafts.drf_1!.cards = draft;
+      allowed.rules("rules-1", payRules, true, text);
+      expect(await allowed.tap()).toMatchObject({ outcome: "sign" });
+    } finally {
+      delete process.env.TAFS_PAY_WITHIN_LIMITS;
+    }
+  });
+
   // Eval 45028072347: the e2e confirms drafts through the check route, which read no conversation, so a draft the phone's
   // read refuses for its rules (a confirm skipped, a notice with no figures) was signed, and the grader failed the run.
   // The e2e runs Coach's conversation itself, so it shows the route its events, read by the chat read's own rule.

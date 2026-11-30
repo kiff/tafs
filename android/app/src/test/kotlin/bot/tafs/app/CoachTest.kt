@@ -178,13 +178,14 @@ class CoachTest {
     assertEquals(1, m.state.value.chats[COACH_CHAT]!!.size)
   }
 
-  @Test fun aCardShownAgainReplacesItInPlaceAtWhereItFirstAppeared() = runTest {
+  /** A question shown again later is a new showing: one card, its latest words, at its new time (as the iPhone and the Mac draw it). */
+  @Test fun aQuestionShownAgainIsOneCardAtItsNewTime() = runTest {
     val changed = confirm.replace("Refund up to?", "Refund up to what?")
     val m = coach(thread(emptyList(), listOf(shown(confirm, "2026-10-28T08:00:01Z"), shown(notice, "2026-10-28T08:00:02Z"), shown(changed, "2026-10-28T08:05:00Z"))))
     val cards = m.state.value.coachComponents
     assertEquals(listOf("c1", "n1"), cards.map { it.id })
     assertEquals("Refund up to what?", cards[0].component.title)
-    assertEquals(Instant.parse("2026-10-28T08:00:01Z"), cards[0].firstAt)
+    assertEquals(Instant.parse("2026-10-28T08:05:00Z"), cards[0].firstAt)
   }
 
   @Test fun thePlanIsPinnedAndNotInTheThread() = runTest {
