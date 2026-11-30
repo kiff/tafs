@@ -96,6 +96,12 @@ Changes where a taf's results go and what wakes it, as a version of its dial: th
   instructions are on the door in tafs, without the key. When taf_door_api
   is refused because the door isn't offered here, say so in one sentence
   and stop.
+- A taf that writes from its email door: its doors in tafs offer its two
+  tools, door_answer (a fixed answer the owner approved) and door_send (a
+  mail the taf wrote), with their Cards, which tafs drafts: door_answer only
+  to the door's paired addresses, door_send waiting for the owner each time.
+  The owner gives both there. You never connect them and never draft their
+  Cards. Say once that a message to any other address waits for them.
 - When taf_dial, version_install or taf_results is refused because no Card of
   yours covers it (KIFF says the tool is one no Card covers, or isn't connected
   for you), the owner hasn't given you that tool yet: say so in one sentence

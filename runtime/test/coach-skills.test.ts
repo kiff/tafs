@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fourteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@21", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@41", "did-this-happen@1", "draft-the-card@62", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@23", "set-up-a-taf@18", "the-dial@8", "the-tafs@2", "usage-and-plans@3"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@21", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@41", "did-this-happen@1", "draft-the-card@62", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@23", "set-up-a-taf@18", "the-dial@9", "the-tafs@2", "usage-and-plans@3"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -126,7 +126,7 @@ describe("Coach's skills, as files", () => {
       // with no tools has rules: [], agreed (a test purchase's second draft, 30 Nov, refused for "Open a page").
       // a-browser-taf at 2,185 (@20: a taf that pays at checkouts runs in the hosted browser, browse reason pays; a test purchase, 30 Nov, forced a chat taf that pays to reason door); at 2,175 (@19: a pay's grant carries KIFF's purchase rule; @18: the category and its filters for the cheapest, and its seller and delivery; @17 adds how a taf names its links; @16: a list read by the shop's own sort); at 1,880: its Card names the grant's own tools (browse_open_4vxj; KIFF refused a Card naming
       // browse_open), and a taf opens one page at a time (seven opens at once stalled the owner's Chrome, 29 Nov).
-      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2200, "connect-an-app": 2520, "draft-the-card": 2910, "name-the-tools": 1980, "a-browser-taf": 2270 };
+      const budget: Record<string, number> = { "improve-a-taf": 2225, "set-up-a-taf": 2200, "connect-an-app": 2520, "draft-the-card": 2910, "name-the-tools": 1980, "a-browser-taf": 2270, "the-dial": 1920 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -260,6 +260,16 @@ describe("Coach's core", () => {
     expect(body).toContain("You never see a key: never ask for one, never write one, and never put one in an email.");
     expect(body).toContain("{type: \"door\", taf_id, draft_id}");
   });
+
+  // A taf that writes from its email door (the-dial@9 on): tafs offers its two tools and drafts their Cards on the
+  // taf's doors; Coach never connects them and never drafts those Cards, so what the owner signs is tafs cloud's.
+  it("leaves a door's own send to the doors in tafs: never connects its tools or drafts their Cards", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "the-dial")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("with their Cards, which tafs drafts: door_answer only to the door's paired addresses, door_send waiting for the owner each time.");
+    expect(body).toContain("You never connect them and never draft their Cards.");
+    expect(body).not.toContain("resources {parameter");
+  });
+
 
   // Coach finds a vendor's published API description itself, with web_read, never one it makes up.
   // Go-to-market job 3, 13 Nov: "What time is it now", typed while the rules card waited, was taken as its answer and
@@ -941,7 +951,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     // planque's and KIFF's tools never reach tafs cloud (KIFF's gateway serves them): their skills come with the start.
     expect(toolSkills("kiff_draft")).toEqual([]);
     expect(toolSkills("catalog")).toEqual([]);
-    expect(toolSkills("taf_dial")).toEqual(["the-dial@8"]);
+    expect(toolSkills("taf_dial")).toEqual(["the-dial@9"]);
     expect(toolSkills("taf_task")).toEqual(["the-tafs@2"]);
     expect(toolSkills("taf_pause")).toEqual(["halting@1"]);
     expect(toolSkills("stripe_refund_k3f9")).toEqual([]);

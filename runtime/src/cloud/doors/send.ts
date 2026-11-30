@@ -1,6 +1,7 @@
 import type { CoachStore } from "../coach.js";
 import { type Keys, PERMIT_HEADER, type Permit, PermitError, verifyPermit } from "../permit.js";
 import type { EmailProvider } from "./email.js";
+import { en, type Words } from "../words/en.js";
 
 /**
  * A door's own send (docs/doors.md, "The door's own send"): mail from a taf's email door to someone who didn't write to
@@ -270,4 +271,99 @@ async function callOnce(name: unknown, rawArgs: unknown, token: string | undefin
     return text("tafs couldn't send that just now: try again in a moment. It's sent once, however often you ask.", true);
   }
   return end(text(`Sent to ${mail.to} from ${sender.address}.`));
+}
+
+/** The door's two tools, as tafs cloud's own server names them. */
+export const DOOR_TOOL_NAMES = ["door_answer", "door_send"] as const;
+export type DoorTool = (typeof DOOR_TOOL_NAMES)[number];
+
+/**
+ * The owner's connect card's words, in English when the words have none in their language yet (keys `ds_*`). They say
+ * what each tool does, never who it writes to or how often: the taf's Card, drafted next, says that in KIFF's own lines.
+ */
+type ConnectWords = Pick<Words, "ds_title" | "ds_intro" | "ds_door_answer" | "ds_door_send" | "ds_other">;
+
+/**
+ * A taf's own name in KIFF for a door tool: the tool and the taf's id, so two tafs' doors never share a connection
+ * (KIFF's tool names: a letter, then up to 63 letters, digits or underscores). KIFF's permit names the server's tool
+ * (`door_answer`), so this server never sees the per-taf name.
+ */
+export function doorToolName(tool: DoorTool, tafID: string): string {
+  return `${tool}_${tafID.replace(/^taf-/, "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 40)}`;
+}
+
+/** A door tool's name in KIFF, any taf's (doorToolName), as KIFF matches an action: ignoring case and spaces around it. */
+const DOOR_ACTION = /^door_(?:answer|send)_[a-z0-9]{1,40}$/;
+
+/**
+ * The first door tool a draft's Cards cover, if any. Only send_connect's own draft (doorCardsDraft) covers a door tool:
+ * a Card Coach drafts over one could hold it looser than the step's words say, so an approval refuses it.
+ */
+export function coveredDoorTool(cards: readonly unknown[]): string | undefined {
+  for (const c of cards) {
+    const grants = c && typeof c === "object" ? (c as { grants?: unknown }).grants : undefined;
+    for (const g of Array.isArray(grants) ? grants : []) {
+      const action = g && typeof g === "object" ? (g as { action?: unknown }).action : undefined;
+      if (typeof action === "string" && DOOR_ACTION.test(action.trim().toLowerCase())) return action.trim();
+    }
+  }
+  return undefined;
+}
+
+/** KIFF's most values on one scope (`mandate.MaxResourceValues`): past it, door_answer's Card couldn't list them. */
+export const DOOR_SCOPE_MAX = 100;
+/** door_answer's sends a day, to start (the desk's P8): past it, each one waits for the owner. */
+export const DOOR_ANSWER_PER_DAY = 10;
+
+/** A door tool's Card id on the account, one per taf: KIFF finds an account's Cards by id. */
+export function doorCardID(tool: DoorTool, tafID: string): string {
+  return doorToolName(tool, tafID).replace(/_/g, "-");
+}
+
+/**
+ * The door tools' Cards, as tafs cloud drafts them for the owner to approve, never Coach: both open `irreversible` and
+ * hold past their room for the owner. door_answer reaches only the door's paired addresses (`resources` on `to`), up to
+ * DOOR_ANSWER_PER_DAY a day; door_send holds every call (a count of 0). So the step's words hold by construction.
+ */
+export function doorCardsDraft(taf: { id: string; name: string; kiffAgent: string }, paired: readonly string[], tools: readonly DoorTool[]): { agent_id: string; label: string; cards: unknown[] } {
+  return {
+    agent_id: taf.kiffAgent,
+    label: taf.name,
+    cards: tools.map((t) => ({
+      id: doorCardID(t, taf.id), subject: taf.kiffAgent, domain: "gateway", on_exceed: "owner", hold_expiry: "10m",
+      grants: [{ action: doorToolName(t, taf.id), opens: [{ class: "irreversible" }],
+        ...(t === "door_answer" ? { resources: { parameter: "to", values: [...paired] } } : {}) }],
+      aggregates: [{ quantity: "count", limit: t === "door_answer" ? DOOR_ANSWER_PER_DAY : 0, window: "calendar_day" }],
+    })),
+  };
+}
+
+/** The door tools a taf can be given: door_answer only with 1 to DOOR_SCOPE_MAX paired addresses for its Card to list. */
+export function doorToolsFor(paired: readonly string[]): DoorTool[] {
+  return paired.length >= 1 && paired.length <= DOOR_SCOPE_MAX ? ["door_answer", "door_send"] : ["door_send"];
+}
+
+/**
+ * What a taf with an open email door still needs to send first, for the owner to give (`send_connect`, docs/doors.md),
+ * as Coach's connect step gives Coach's tools: `connect`, the batch the phone signs and sends to KIFF as it is, with a
+ * line for each tool in the owner's words, while a tool isn't connected here; then, once both are, `cards`: the door
+ * tools' Cards it doesn't hold in force (doorCardsDraft), whose draft the phone signs and submits, worded by KIFF. Each
+ * connection is in verify mode at this server, with KIFF's operation id and `to` as its resource argument. With every
+ * tool connected, `cards` names the tools whose Cards the caller drafts, leaving out those KIFF holds in force.
+ */
+export function doorSendConnect(taf: { id: string; name: string }, url: string, there: ReadonlyArray<{ name: string; url?: string }>, paired: readonly string[], w: ConnectWords = en): { connect?: { body: { connections: unknown[] }; lines: string[] }; cards?: DoorTool[]; words: { title: string; intro: string; other: string } } | undefined {
+  const tools = doorToolsFor(paired);
+  const missing = tools.filter((t) => !there.some((c) => c.name === doorToolName(t, taf.id) && c.url === url));
+  const words = { title: w.ds_title(taf.name), intro: w.ds_intro(taf.name), other: w.ds_other };
+  if (!missing.length) return { cards: tools, words };
+  const line = (t: DoorTool) => (t === "door_answer" ? w.ds_door_answer : w.ds_door_send);
+  return {
+    words,
+    connect: {
+      body: { connections: missing.map((t) => ({
+        name: doorToolName(t, taf.id), url, tool: t, mode: "verify", audience: url, idempotency_argument: DOOR_OP, resource_argument: "to",
+      })) },
+      lines: missing.map(line),
+    },
+  };
 }
