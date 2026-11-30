@@ -1,0 +1,13 @@
+name: Probe macos-26
+# One job on the hosted macos-26 image, to see whether it gets a runner at all.
+on:
+  push:
+    branches: [probe-macos-26]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - run: sw_vers && uname -m && ls /Applications | grep -i xcode
