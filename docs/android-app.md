@@ -656,8 +656,10 @@ connection says the same, with **Sign in again**: one approval, then the vendor'
 front Card's limits from KIFF's lines when it sends them, as its owner signed it: what it opens and its purchase rule
 ("Buys: asks you each time · up to €5.00 a purchase · …"). They're drawn as sent (`KiffCardLines`), each line `visible`, in
 place of the app's words for its limits (`CardLines`). Several Cards shown as one (`cards[].lines`) keep a block per Card,
-never merged, so a limit each Card holds reads on each. A line that isn't text, or is blank, is left out, and a block with no
-id or lines too. Without KIFF's lines, the page is as before (`TafCard.kiffBlocks`, `KiffCardLinesTest`). As the iPhone
+never merged, so a limit each Card holds reads on each, and only when `ids` is there and its Cards are exactly `cards`' ids;
+a top-level `lines` is read only for a single Card (no `ids`). It's all or nothing, so no Card is drawn with fewer limits than
+it has: any line that isn't text makes its whole list absent, and any Card of `cards` that doesn't read, or has no id or no
+line left once direction characters are out, makes the group's. Blank lines are left out. Without KIFF's lines, the page is as before (`TafCard.kiffBlocks`, `KiffCardLinesTest`). As the iPhone
 (tafs#2473) and the Mac do.
 
 A change of a kind the app doesn't know is ignored; coming back to the app reads everything

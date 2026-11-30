@@ -43,7 +43,7 @@ class KiffCardLinesTest {
     KiffMapping.taf(KiffClient.json.decodeFromString<Home>(home(card)).tafs.single(), "You").kiffCards!!.single()
 
   private val buying = """{"id":"c1","title":"Pay","environment":"","live":true,"active":true,"rules":[],
-    "lines":["May move money","Buys: asks you each time · up to €5.00 a purchase · €15.00 a day · 3 purchases a day","",7,null,"$rlo Pay a checkout"]}"""
+    "lines":["May move money","Buys: asks you each time · up to €5.00 a purchase · €15.00 a day · 3 purchases a day","","$rlo","$rlo Pay a checkout"]}"""
 
   @Test fun aBuyingCardInForceReadsInKiffsWordsWithItsPurchaseRule() {
     val card = cardOf(buying)
@@ -54,10 +54,39 @@ class KiffCardLinesTest {
     assertTrue("no direction character reaches the screen", card.kiffBlocks.flatten().none { it.contains(rlo) })
   }
 
+  /** A line that isn't text: the whole list is absent, so the app's own words show every limit, never a Card minus one line. */
+  @Test fun aLineThatIsntTextMeansNoneOfKiffsLines() {
+    for (odd in listOf("7", "null", "{}", "[\"x\"]", "true")) {
+      val card = """{"id":"c1","title":"Pay","environment":"","live":true,"active":true,"rules":[],"lines":["May move money",$odd,"3 purchases a day"]}"""
+      assertTrue(odd, cardOf(card).kiffBlocks.isEmpty())
+      val grouped = """{"id":"c1","title":"Pay","environment":"","live":true,"active":true,"rules":[],"ids":["c1","c2"],
+        "cards":[{"id":"c1","lines":["1 purchase a day"]},{"id":"c2","lines":["1 purchase a day",$odd]}]}"""
+      assertTrue("group, $odd", cardOf(grouped).kiffBlocks.isEmpty())
+    }
+  }
+
+  /** Several Cards shown as one never draw a top-level `lines` as the whole group's: each Card's own, or the app's words. */
+  @Test fun aTopLevelLinesNeverStandsForAGroup() {
+    val both = """{"id":"c1","title":"Pay","environment":"","live":true,"active":true,"rules":[],"ids":["c1","c2"],"lines":["May move money"],
+      "cards":[{"id":"c1","lines":["1 purchase a day"]},{"id":"c2","lines":["2 purchases a day"]}]}"""
+    assertEquals(listOf(listOf("1 purchase a day"), listOf("2 purchases a day")), cardOf(both).kiffBlocks)
+    val linesOnly = """{"id":"c1","title":"Pay","environment":"","live":true,"active":true,"rules":[],"ids":["c1","c2"],"lines":["May move money"]}"""
+    assertTrue(cardOf(linesOnly).kiffBlocks.isEmpty())
+    // A Card of the group whose only line is a direction character has no line left: none of the group is drawn in KIFF's words.
+    val blank = """{"id":"c1","title":"Pay","environment":"","live":true,"active":true,"rules":[],"ids":["c1","c2"],
+      "cards":[{"id":"c1","lines":["1 purchase a day"]},{"id":"c2","lines":["$rlo"]}]}"""
+    assertTrue(cardOf(blank).kiffBlocks.isEmpty())
+  }
+
   @Test fun severalCardsShownAsOneKeepEachCardsLinesApart() {
     val grouped = """{"id":"c1","title":"Pay","environment":"","live":true,"active":true,"rules":[],"ids":["c1","c2"],
-      "cards":[{"id":"c1","lines":["1 purchase a day"]},{"id":"c2","lines":["1 purchase a day"]},{"id":"","lines":["x"]},{"id":"c3","lines":[]},7]}"""
+      "cards":[{"id":"c1","lines":["1 purchase a day"]},{"id":"c2","lines":["1 purchase a day"]}]}"""
     assertEquals(listOf(listOf("1 purchase a day"), listOf("1 purchase a day")), cardOf(grouped).kiffBlocks)
+    // Any Card of the list that doesn't read whole (no id, no lines, not a Card): none of KIFF's lines for the group.
+    for (odd in listOf("""{"id":"","lines":["x"]}""", """{"id":"c3","lines":[]}""", "7")) {
+      val withOdd = grouped.replace("]}]}", "]},$odd]}")
+      assertTrue(odd, cardOf(withOdd).kiffBlocks.isEmpty())
+    }
   }
 
   /** Several Cards shown as one, where KIFF words only some: the app's own words for all, never a Card drawn as if it had no limits. */
