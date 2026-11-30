@@ -1,0 +1,1 @@
+- **A taf with no app's approval card says it signs the Card.** Its card (a draft and no grant) carried no mark, so the apps that offer Approve only by the mark offered nothing on it. Now it's marked `card: true` when Approve would sign it, `takes: none` when tafs cloud would answer it, and left unmarked when its draft or the removed tafs can't be read.

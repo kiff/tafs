@@ -677,6 +677,19 @@ Approve signs nothing is marked `{"card": false, "takes": "none"}`: `decide` ans
 or a signed-in one with no draft, already approved or nothing new; a connection past approving). No app names the
 fingerprint over it. An app that doesn't know `"none"` draws the card as before.
 
+**A taf with no app's approval card is marked by the same rule.** Its card carries its draft and no grant
+(`decideNoApp`, a taf that works only from its door). It's marked `{card: true, takes}` only when `decide` would ask
+the `cards` step now:
+- KIFF's draft is waiting, with a version and no Card;
+- its agent isn't a removed taf's, and planque holds no grant for it;
+- its chat's rules notice is agreed.
+
+`takes` follows its draft's `confirm_key`, as for any Card. A card `decide` would answer (a Card on the draft, a grant
+for its agent, a removed taf, already approved) is marked `{card: false, takes: "none"}`. When the draft, its Cards or
+the removed tafs can't be read within the 1.5 s, the card is left unmarked, so no app offers Approve on it. The apps
+offer Approve on a card with a draft and no grant only on `card: true`, and its ask is the `cards` step for the draft
+and version they drew (`markNoApp`, `noAppSigns`).
+
 ## Coming back to a run at work
 
 When the owner leaves the chat or the app and comes back while a run works, the app

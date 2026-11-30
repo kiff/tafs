@@ -1432,6 +1432,16 @@ export async function decide(ask: ApprovalAsk, ctx: DecideContext): Promise<Deci
  * with an app is approved with its grant, never this way); and the rules the owner agreed in the conversation, if any
  * were shown, are agreed. Nothing with a scope or a limit is signed here: there's none to sign.
  */
+/**
+ * Whether decideNoApp would ask the `cards` step for this draft, from what's already read: the draft waiting with a
+ * version, its Cards read and none, an agent that isn't a removed taf's, and no planque grant for that agent. For the
+ * card's mark (handler.ts markNoApp); decide reads each again at the tap, with the version shown and the chat's rules.
+ */
+export function noAppSigns(draft: { status: string; agent: string; version?: string; cards?: unknown[] }, removed: boolean, grants: ApprovalGrant[]): boolean {
+  return draft.status === "draft" && !!draft.version && Array.isArray(draft.cards) && draft.cards.length === 0 && !!draft.agent && !removed &&
+    !grants.some((g) => g.request?.agent === draft.agent);
+}
+
 async function decideNoApp(ask: ApprovalAsk, ctx: DecideContext): Promise<Decision> {
   const W = approvalWords(ctx.lang);
   if (!ask.draft || !ask.shown_draft) return { outcome: "answered", answer: "failed: an approval with no app names its draft and the version it showed", note: W.noDraft, code: "no_draft" };

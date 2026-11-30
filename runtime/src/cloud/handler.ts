@@ -77,7 +77,7 @@ import { tafPurpose } from "./taf-purpose.js";
 import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
-import { CARD_NEXT, ApprovalError, earlierConnectionAnswer, earlierConnectionOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkSigned, type Connected, connectedKey, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
+import { CARD_NEXT, ApprovalError, earlierConnectionAnswer, earlierConnectionOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkSigned, type Connected, connectedKey, decideCoded, readGrants, noAppSigns, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -3839,9 +3839,15 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     typeof (c.component as { grant?: unknown }).grant === "string");
   const waiting = naming("approval");
   const signIns = naming("sign_in");
-  if (!waiting.length && !signIns.length) return;
+  // A taf with no app: an approval card with its draft and no grant (decideNoApp).
+  const noApp = components.filter((c) => {
+    const card = c.component as { type?: unknown; grant?: unknown; draft?: unknown } | undefined;
+    return !c.answer && card?.type === "approval" && !(typeof card.grant === "string" && card.grant) && typeof card.draft === "string" && card.draft !== "";
+  });
+  if (!waiting.length && !signIns.length && !noApp.length) return;
   const grants = await grantsForMarks(me, proof, deps);
   if (!grants) return;
+  await markNoApp(event, me, noApp, grants, deps, agreements);
   markWider([...waiting, ...signIns], grants, langOf(event));
   const can = (new URLSearchParams(event.rawQueryString ?? "").get("can") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
   const flags = readFlags();
@@ -3915,6 +3921,34 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     }
     const takes = takesOf(step, confirmKey);
     c.component = { ...card, signs: { ...signsOf(step, draft, lang, grant), ...(takes ? { takes } : {}) } };
+  }
+}
+
+/**
+ * A taf with no app's approval card (its draft, no grant) says what its fingerprint signs too: `{card: true, takes}` only
+ * when decideNoApp would ask the `cards` step now (noAppSigns: the draft waiting with a version, read with no Card, an
+ * agent that isn't a removed taf's and that planque holds no grant for, and its chat's rules agreed). Then the apps offer
+ * Approve on it as on any card that signs the Card. One decide would answer is marked `{card: false, takes: "none"}`.
+ * Anything unread in time (the draft, the archived agents) leaves it unmarked, and the apps offer nothing: never "not
+ * removed" on a failed read. The version shown is the phone's to hold (decide reads it again at the tap).
+ */
+async function markNoApp(event: HTTPEvent, me: KIFFIdentity, cards: ThreadComponent[], grants: ApprovalGrant[], deps: Deps, agreements?: Map<string, ReturnType<typeof rulesAgreement>>): Promise<void> {
+  for (const c of cards) {
+    const card = c.component as { draft: string };
+    const info = await within(draftInfo(bearer(event), card.draft, deps.fetch, deps.kiffBase), SIGNS_READ_MS).catch(() => undefined);
+    // The draft, or its Cards, unread in time: left unmarked (decide reads again: cards_unread).
+    if (!info || (info.status === "draft" && !Array.isArray(info.cards))) continue;
+    const removed = info.agent
+      ? await within((async () => {
+        const [archived, tafs] = await Promise.all([readArchived(bearer(event), deps.fetch, deps.kiffBase), deps.tafs.list(me.tenantID)]);
+        return removedAgent(info.agent, archived, new Set(tafs.filter((t) => !t.removing && t.kiffAgent).map((t) => t.kiffAgent)));
+      })(), SIGNS_READ_MS).catch(() => undefined)
+      : false;
+    if (removed === undefined) continue;
+    const agreement = agreements?.get(c.session);
+    const signs = noAppSigns(info, removed, grants) && agreement?.state !== "unagreed";
+    const takes = signs ? takesOf("cards", info.confirmKey ?? "critical") : undefined;
+    c.component = { ...card, signs: signs ? { card: true, ...(takes ? { takes } : {}) } : { card: false, takes: "none" } } as ThreadComponent["component"];
   }
 }
 

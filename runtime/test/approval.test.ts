@@ -3715,6 +3715,49 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
     expect((await asked(services(), { draft: "drf_door" })).r.status).toBe(400);
     expect((await asked(services(), { grant: "", draft: "drf_door", shown_draft: "v1" })).r.status).toBe(400);
   });
+  // The card says beforehand what Approve signs, by decide's own rule: the Card (card: true) only when decide would ask the
+  // cards step now; nothing to sign (takes: none) when decide would answer it; unmarked when something can't be read.
+  it("marks the card card: true exactly when decide asks the cards step, and never on a read that fails", async () => {
+    const mark = async (s: Services) => {
+      const w = await world(s, { grant: undefined, draft: "drf_door" });
+      const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+      expect(chat.status).toBe(200);
+      const signs = (chat.body.components as Array<{ component: { id?: string; signs?: unknown } }>).find((c) => c.component.id === "a1")?.component.signs;
+      const r = await w.call("POST", ASK, { draft: "drf_door", shown_draft: "v1" });
+      return { signs, outcome: r.body.outcome };
+    };
+    const ready = services();
+    ready.drafts.drf_door = { ...DOOR };
+    expect(await mark(ready)).toEqual({ signs: { card: true, takes: "fingerprint" }, outcome: "sign" });
+    const window = services();
+    window.drafts.drf_door = { ...DOOR, confirm_key: "window" } as Services["drafts"][string];
+    expect((await mark(window)).signs).toEqual({ card: true, takes: "tap" });
+    const card = { id: "c1", subject: "mail-echo", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: [] };
+    for (const [name, change] of [
+      ["a draft with a Card", (s: Services) => { s.drafts.drf_door = { ...DOOR, cards: [card] }; }],
+      ["an agent planque holds a grant for", (s: Services) => { s.drafts.drf_door = { ...DOOR, agent_id: "refunds-x" }; s.grants = [grant()]; }],
+      ["a removed taf's agent", (s: Services) => { s.drafts.drf_door = { ...DOOR }; s.agents = [{ id: "mail-echo", archived_at: "2026-11-13T20:26:00Z" }]; }],
+      ["a draft already approved", (s: Services) => { s.drafts.drf_door = { ...DOOR, status: "confirmed" }; }],
+      ["a draft that names no agent", (s: Services) => { s.drafts.drf_door = { ...DOOR, agent_id: undefined }; }],
+    ] as const) {
+      const s = services();
+      change(s);
+      const got = await mark(s);
+      expect(got.signs, name).toEqual({ card: false, takes: "none" });
+      expect(got.outcome, name).toBe("answered");
+    }
+    // A read that fails marks nothing, so no app offers Approve: never "not removed", never "no Card".
+    for (const [name, change] of [
+      ["the archived agents unread", (s: Services) => { s.drafts.drf_door = { ...DOOR }; s.agentsDown = 503; }],
+      ["the draft's Cards unread", (s: Services) => { s.drafts.drf_door = { ...DOOR, cards: undefined }; }],
+    ] as const) {
+      const s = services();
+      change(s);
+      const got = await mark(s);
+      expect(got.signs, name).toBeUndefined();
+      expect(got.outcome, name).toBe("read_again");
+    }
+  });
 });
 
 // A removed taf's agent is never approved over, and a read of KIFF's archived agents that fails is never "not removed":
