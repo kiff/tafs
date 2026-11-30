@@ -1,0 +1,2 @@
+• Si les règles de Coach n'arrivent pas, l'app le dit désormais au lieu de proposer « Accepter », et vous pouvez réessayer.
+• Connecter des apps : si les tafs supprimés ne peuvent pas être lus pour l'instant, l'app le dit désormais au lieu de n'afficher rien à nettoyer.

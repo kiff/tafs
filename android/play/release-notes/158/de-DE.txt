@@ -1,0 +1,2 @@
+• Kommen Coachs Regeln nicht an, sagt die App das jetzt, statt „Zustimmen“ anzubieten, und du kannst es erneut versuchen.
+• Apps verbinden: Können entfernte tafs gerade nicht gelesen werden, sagt die App das jetzt, statt nichts zum Bereinigen zu zeigen.
