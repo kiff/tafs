@@ -146,6 +146,52 @@ final class KIFFTests: XCTestCase {
         return KIFFClient(baseURL: URL(string: "https://api.test")!, token: "dev_token", session: URLSession(configuration: config))
     }
 
+    /// A Card that opens a category of call (irreversible, delete or money) is read only with KIFF's own words for it:
+    /// the app's lines never word an opening, so drawn from them the owner would sign what can't be undone without
+    /// reading that it can't. Without KIFF's lines the draft is refused where every path reads it, before any Face ID,
+    /// with words that say nothing was approved; with them, it's read and drawn in KIFF's words, as on Android and the Mac.
+    func testACardThatOpensACategoryIsReadOnlyInKIFFsWords() async throws {
+        let client = makeClient()
+        let grant = #"{"action":"door_send_d1","title":"Send an email","opens":[{"class":"irreversible"}],"resources":{"parameter":"to","values":["sandbox-operator@desk.example"]}}"#
+        func draft(_ lines: String) -> String {
+            #"{"id":"dr_o","agent_id":"desk-1","status":"draft","version":"v1","cards":[{"grants":[\#(grant)],"on_exceed":"owner"\#(lines)}]}"#
+        }
+        let worded = #","lines":["Send an email · only to: sandbox-operator@desk.example","May do what can't be undone"]"#
+
+        StubProtocol.responses["GET /v1/me/agent-drafts/dr_o"] = (200, draft(worded))
+        let read = try await client.draft(id: "dr_o")
+        XCTAssertFalse(read.opensUnworded)
+        XCTAssertEqual(read.lines, ["Send an email · only to: sandbox-operator@desk.example", "May do what can't be undone"])
+        XCTAssertEqual(read.cards?.first?.grants?.first?.opens, [.init(kind: "irreversible")])
+        let raw = try await client.draftRaw(id: "dr_o")
+        XCTAssertFalse(raw.draft.opensUnworded)
+
+        // No lines, or an empty list of them: refused by both reads, and nothing else is asked of KIFF.
+        for lines in ["", #","lines":[]"#] {
+            StubProtocol.responses["GET /v1/me/agent-drafts/dr_o"] = (200, draft(lines))
+            StubProtocol.sent = []
+            do {
+                _ = try await client.draft(id: "dr_o")
+                XCTFail("a Card that opens a category was read without KIFF's words (\(lines))")
+            } catch let refused as KIFFClient.CardWordsMissing {
+                XCTAssertEqual(refused.errorDescription, Words.Approval.cardWordsMissing)
+            }
+            do {
+                _ = try await client.draftRaw(id: "dr_o")
+                XCTFail("allow from now on read a Card that opens a category without KIFF's words (\(lines))")
+            } catch is KIFFClient.CardWordsMissing {}
+            XCTAssertEqual(StubProtocol.sent.map { "\($0.httpMethod ?? "") \($0.url?.path ?? "")" },
+                           ["GET /v1/me/agent-drafts/dr_o", "GET /v1/me/agent-drafts/dr_o"])
+        }
+
+        // A Card that opens nothing is read as before, in the app's own words when KIFF sends none.
+        let plain = #"{"id":"dr_p","agent_id":"refunds-1","status":"draft","version":"v1","cards":[{"grants":[{"action":"stripe_refund","title":"Refund a payment","opens":[]}]}]}"#
+        StubProtocol.responses["GET /v1/me/agent-drafts/dr_p"] = (200, plain)
+        let plainRead = try await client.draft(id: "dr_p")
+        XCTAssertFalse(plainRead.opensUnworded)
+        XCTAssertEqual(plainRead.lines, ["Refund a payment"])
+    }
+
     func testDeviceSignInPendingThenToken() async throws {
         let client = makeClient()
         StubProtocol.responses["POST /v1/auth/device/start"] = (200, #"{"device_code":"dc","user_code":"ABCD-EFGH","verification_uri":"https://app.test/auth/device","verification_uri_complete":"https://app.test/auth/device?code=ABCD-EFGH","expires_in":600,"interval":5}"#)

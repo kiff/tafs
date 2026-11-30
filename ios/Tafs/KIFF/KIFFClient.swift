@@ -1359,6 +1359,8 @@ final class KIFFClient {
         }
         /// Every Card's lines in one list (`cardLines`).
         var lines: [String] { cardLines.flatMap { $0 } }
+        /// One of its Cards opens a category KIFF didn't word (`DraftCard.opensUnworded`).
+        var opensUnworded: Bool { (cards ?? []).contains { $0.opensUnworded } }
 
         /// "Refunds assistant's Card": the name it was submitted with, never its agent id
         /// (kiff/tafs#94).
@@ -1384,8 +1386,19 @@ final class KIFFClient {
             var resources: Resources?
             var entityStates: [String]?
             var nextSteps: [String]?
+            /// The categories of call the grant opens (KIFF's `opens`: irreversible, delete or money), each refused
+            /// until opened. Read only to know a Card opens something: the app never words an opening itself, so a
+            /// Card that opens one is shown, and signed, only in KIFF's own words (`DraftCard.opensUnworded`).
+            var opens: [Opening]?
+            /// One opening: its class, and when set, only for calls whose `argument` is `value`.
+            struct Opening: Decodable, Equatable {
+                let kind: String
+                var argument: String?
+                var value: String?
+                enum CodingKeys: String, CodingKey { case kind = "class", argument, value }
+            }
             enum CodingKeys: String, CodingKey {
-                case action, title, perActionMax = "per_action_max", resources, entityStates = "entity_states", nextSteps = "next_steps"
+                case action, title, perActionMax = "per_action_max", resources, entityStates = "entity_states", nextSteps = "next_steps", opens
             }
         }
         struct Aggregate: Decodable, Equatable {
@@ -1459,6 +1472,13 @@ final class KIFFClient {
         /// Past a limit, the call asks the owner first: the lines say so.
         var asksPastLimits: Bool { onExceed == "owner" }
 
+        /// The Card opens a category of call (irreversible, delete or money) and KIFF sent no words for it. The app's
+        /// own lines never word an opening, so drawn from them the owner would sign what can't be undone, or what
+        /// moves money, without reading that it does. Such a draft is never shown or signed (`KIFFClient.draft`).
+        var opensUnworded: Bool {
+            (kiffLines ?? []).isEmpty && (grants ?? []).contains { !($0.opens ?? []).isEmpty }
+        }
+
         /// The lines the owner approves, in their words (kiff/tafs#94): "Refund a payment: up
         /// to €100.00 each", "€1,000.00 in total a day", "20 calls a day"; on a Card that asks
         /// past its limits, "…; more asks you first", "…, then it asks you", and a count of 0
@@ -1523,16 +1543,28 @@ final class KIFFClient {
         return try await send("POST", "/v1/me/agent-drafts", body: Body(agentID: agentID, label: label))
     }
 
-    /// A draft as it is now: has someone confirmed it since it was submitted?
+    /// A draft as it is now: has someone confirmed it since it was submitted? One whose Card opens a category
+    /// without KIFF's words for it is refused here (`CardWordsMissing`), so no path draws or signs it: Coach's
+    /// setup, a version's switch, a trial, or allow from now on. As Android's and the Mac's.
     func draft(id: String) async throws -> AgentDraft {
-        try await send("GET", "/v1/me/agent-drafts/\(escaped(id))")
+        let draft: AgentDraft = try await send("GET", "/v1/me/agent-drafts/\(escaped(id))")
+        if draft.opensUnworded { throw CardWordsMissing() }
+        return draft
+    }
+
+    /// A draft refused because a Card opens a category KIFF sent no words for: its reason, in the owner's words,
+    /// is what the card or the version says after "couldn't be read". Nothing was approved.
+    struct CardWordsMissing: LocalizedError, Equatable {
+        var errorDescription: String? { Words.Approval.cardWordsMissing }
     }
 
     /// A draft and its bytes as KIFF sent them, for the check that reads every key of its Cards before the phone signs it
     /// (`HoldAllow.keysKnown`, docs/allow-from-now-on.md).
     func draftRaw(id: String) async throws -> (draft: AgentDraft, raw: Data) {
         let raw: RawBody = try await send("GET", "/v1/me/agent-drafts/\(escaped(id))")
-        return (try Self.decoder.decode(AgentDraft.self, from: raw.data), raw.data)
+        let draft = try Self.decoder.decode(AgentDraft.self, from: raw.data)
+        if draft.opensUnworded { throw CardWordsMissing() }
+        return (draft, raw.data)
     }
 
     /// Confirms a draft another agent submitted, exactly the version the owner was shown:
