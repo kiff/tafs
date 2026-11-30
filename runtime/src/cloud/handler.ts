@@ -2337,6 +2337,9 @@ async function zoneFromPhone(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Pr
   const phone = (header(event, "x-time-zone") ?? "").trim();
   // Only someone who manages the tafs, as for Coach's start: a member KIFF won't let set it would ask on every read.
   if (!phone || !deps.coach || !me.capabilities.includes("cards.manage") || (me.timeZone ?? "UTC") !== "UTC" || phone === "UTC" || !validZone(phone)) return {};
+  // A device's session (a phone's or a computer's) sets an account setting only with its key's signature, which tafs
+  // cloud can't give: KIFF refuses the unsigned PUT every time (its phone policy), so it isn't sent. The apps ask.
+  if (me.deviceSession) return {};
   try {
     if (await deps.coach.get(zoneFromPhoneKey(me.tenantID))) return {};
     if ((await deps.tafs.list(me.tenantID)).some((t) => !t.removing)) return {};
@@ -12720,7 +12723,7 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
       const saved = await savedSignIns(event, me, (await reads())?.grants ?? [], deps);
       const granted = (await reads())?.grants;
       if (granted && me.capabilities.includes("cards.manage")) await syncSignIn(me, await deps.tafs.list(me.tenantID).catch(() => []), granted, deps);
-      return { ...listed, apps, ways, ...(saved.length ? { saved_sign_ins: saved } : {}), removed_tafs: removed };
+      return { ...listed, apps, ways, ...(saved.length ? { saved_sign_ins: saved } : {}), removed_tafs: removed.removed, ...(removed.unread ? { removed_tafs_unread: true } : {}) };
     }
     if (parts.length === 4 && method === "POST") {
       need(me, "cards.manage");
@@ -12955,8 +12958,8 @@ export interface RemovedGrant { grant: string; used_by: Array<{ taf: string; nam
  * says so. Without the proof, or when planque's grants or KIFF's Cards can't be read, there's no `grants`: the
  * apps offer no Clear on a removed taf that has none.
  */
-async function removedTafs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, reads: () => Promise<ProofReads | undefined> = () => proofReads(event, me, deps)): Promise<Array<{ agent: string; removed_at: string; grants?: RemovedGrant[] }>> {
-  if (!me.capabilities.includes("cards.manage")) return [];
+async function removedTafs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, reads: () => Promise<ProofReads | undefined> = () => proofReads(event, me, deps)): Promise<{ removed: Array<{ agent: string; removed_at: string; grants?: RemovedGrant[] }>; unread?: true }> {
+  if (!me.capabilities.includes("cards.manage")) return { removed: [] };
   let removed: Array<{ agent: string; removed_at: string }>;
   let records: Taf[];
   try {
@@ -12967,19 +12970,19 @@ async function removedTafs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, reads
       .sort((a, b) => b.removed_at.localeCompare(a.removed_at) || a.agent.localeCompare(b.agent));
   } catch (err) {
     console.error(`connect apps: removed tafs for ${me.tenantID}: ${(err as Error).message}`);
-    return [];
+    return { removed: [], unread: true };
   }
-  if (!removed.length) return removed;
+  if (!removed.length) return { removed };
   try {
     const got = await reads();
-    if (!got) return removed;
+    if (!got) return { removed };
     const { grants, cards } = got;
     const live = records.filter((t) => !t.removing && t.job !== SETUP_JOB && t.kiffAgent);
-    return removed.map((r) => ({ ...r, grants: grants.filter((g) => g.request?.agent === r.agent && g.status !== "disconnected" && g.status !== "failed")
-      .map((g) => ({ grant: g.id, used_by: tafsUsing(g, live, cards) })) }));
+    return { removed: removed.map((r) => ({ ...r, grants: grants.filter((g) => g.request?.agent === r.agent && g.status !== "disconnected" && g.status !== "failed")
+      .map((g) => ({ grant: g.id, used_by: tafsUsing(g, live, cards) })) })) };
   } catch (err) {
     console.error(`connect apps: removed tafs' connections for ${me.tenantID}: ${(err as Error).message}`);
-    return removed;
+    return { removed };
   }
 }
 

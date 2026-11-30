@@ -284,7 +284,7 @@ function depsOf(w: World): Deps {
     apns: { send: async (d, n) => { w.pushed.push({ token: d.token, n }); return "sent" as const; } },
     forward: async () => undefined,
     sleep: async () => undefined,
-    fetch: kiff({ ana: ME, viewer: VIEWER, owner: OWNER, ana_paris: { ...ME, time_zone: "Europe/Paris" }, ana_co: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company" }, ana_me: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal" }, viewer_paris: { ...VIEWER, time_zone: "Europe/Paris" }, key_rae: AGENT_KEY, key_other: { ...AGENT_KEY, tenant_id: "t_other" }, key_unbound: { ...AGENT_KEY, agent_id: "" }, key_setup: { ...AGENT_KEY, agent_id: "setup-acme", capabilities: [] } }, w.drafts, w.claimed, w.account,
+    fetch: kiff({ ana: ME, viewer: VIEWER, owner: OWNER, ana_paris: { ...ME, time_zone: "Europe/Paris" }, ana_device: { ...ME, device_session: true }, ana_co: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company" }, ana_me: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal" }, viewer_paris: { ...VIEWER, time_zone: "Europe/Paris" }, key_rae: AGENT_KEY, key_other: { ...AGENT_KEY, tenant_id: "t_other" }, key_unbound: { ...AGENT_KEY, agent_id: "" }, key_setup: { ...AGENT_KEY, agent_id: "setup-acme", capabilities: [] } }, w.drafts, w.claimed, w.account,
       () => [...[...w.tafs.held.values()].map((t) => t.kiffAgent), ...w.account.mandates.map((m) => m.subject), ...w.account.held.map((h) => h.subject)]),
     newID: () => w.newIDs.shift() ?? "taf-ffffffffffffffffffff",
     events: {
@@ -2543,14 +2543,20 @@ describe("Connect apps' removed tafs", () => {
   it("lists none for someone who can't manage Cards, or when KIFF's agents can't be read", async () => {
     const w = world();
     const archived = agents([{ id: "old-refunds", archived_at: "2026-11-07T20:00:00Z" }]);
-    expect((await connect(w, "viewer", archived)).body.removed_tafs).toEqual([]);
-    // Nothing is offered to clear on a guess: the catalog still comes, with no removed tafs.
-    for (const down of [() => new Response("{}", { status: 500 }), () => new Response(JSON.stringify({ error: "no" }), { status: 200 })]) {
+    const viewer = await connect(w, "viewer", archived);
+    expect(viewer.body.removed_tafs).toEqual([]);
+    expect(viewer.body).not.toHaveProperty("removed_tafs_unread");
+    // Nothing is offered to clear on a guess: the catalog still comes, with no removed tafs, and says it couldn't read
+    // them (a phone's session that KIFF refused the read, 29 Nov), so the apps never show an empty list as none.
+    for (const down of [() => new Response("{}", { status: 500 }), () => new Response(JSON.stringify({ error: "no" }), { status: 200 }),
+      () => new Response(JSON.stringify({ error: "phone_session_forbidden" }), { status: 403 })]) {
       const got = await connect(w, "ana", down);
       expect(got.status).toBe(200);
       expect(got.body.apps).toHaveLength(1);
       expect(got.body.removed_tafs).toEqual([]);
+      expect(got.body.removed_tafs_unread).toBe(true);
     }
+    expect((await connect(w, "ana", archived)).body).not.toHaveProperty("removed_tafs_unread");
   });
 });
 
@@ -9216,6 +9222,18 @@ describe("the first run", () => {
     // Set once: a later read, or another phone's zone, changes nothing here; a later mismatch is the apps' question.
     expect((await k.send("GET", "/v1/setup", { "X-Time-Zone": "America/New_York" })).body).not.toHaveProperty("time_zone");
     expect(k.put).toEqual(["Europe/Paris"]);
+  });
+
+  // KIFF sets an account setting from a device's session only with its key's signature (29 Nov: every unsigned PUT
+  // from a phone was refused, and logged). tafs cloud can't sign for the device, so it never sends one: the apps ask.
+  it("never sets the zone from a device's session, which KIFF takes only signed", async () => {
+    const w = world();
+    w.tafs.held.delete(`t_acme#${RAE}`);
+    const k = withKIFF(w);
+    const r = await k.send("GET", "/v1/setup", { "X-Time-Zone": "Europe/Paris", Authorization: "Bearer ana_device" });
+    expect(r.status).toBe(200);
+    expect(r.body).not.toHaveProperty("time_zone");
+    expect(k.put).toEqual([]);
   });
 
   it("leaves the zone alone for an account with a taf, a zone that isn't one, or a person KIFF won't let set it", async () => {
