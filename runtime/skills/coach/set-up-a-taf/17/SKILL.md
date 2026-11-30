@@ -50,6 +50,8 @@ Sets up a new taf from the owner's words: understanding the job, the plan, check
   they're about), set unscheduled on the result's taf: it works from its chat. Never ask
   the owner for a server address, a URL or anything technical to connect. Never
   call a taf ready when it can only act.
+- Card approved, nothing else waiting: show result that turn. Its draft
+  stays confirmed and unclaimed until then, never a reason to stop.
 - When all is connected, show result: the taf (its agent id, name, job, summary: one short line on what this taf does, in the owner's
   language, never the job's general words, the draft the owner confirmed), its text (never empty): one sentence on what was
   set up, and tools: the tools' names in KIFF as planque's status lists them,
@@ -91,7 +93,7 @@ Sets up a new taf from the owner's words: understanding the job, the plan, check
   never submit a second draft for that agent.
   Name taken: show result again, same agent and draft.
   For any other reason, say what failed and ask
-  the owner what to do; show result again only once they answer. A draft that's confirmed but not claimed means the taf didn't start.
+  the owner what to do; show result again only once they answer. Only after a failed result does a confirmed, unclaimed draft mean the taf didn't start.
 
 ## Verification
 
