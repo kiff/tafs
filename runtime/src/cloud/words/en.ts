@@ -125,6 +125,8 @@ export const en = {
   /** A signed-out connection, worded by the cause planque kept: the vendor stopped taking the sign-in, a removed connection's shared sign-in, and any other cause or none ("expired" stays connect_again_words, for a sign-in that really ran out). */
   connect_again_refused_words: (app: string, taf: string) => `${app} no longer takes this sign-in, so ${taf} can't use it. Connect again to sign in.`,
   connect_again_shared_gone_words: (app: string, taf: string) => `${taf} used the ${app} sign-in of a connection that was removed, so it can't use ${app} now. Connect again to sign in.`,
+  /** Connect apps' line when KIFF's archived agents couldn't be read (`removed_tafs_unread`): nothing is offered to clear. */
+  connect_removed_unread: "Removed tafs couldn't be read just now, so none are offered to clear. Try again later.",
   connect_again_signed_out_words: (app: string, taf: string) => `${app} was signed out, so ${taf} can't use it. Connect again to sign in.`,
   connected_again_as: (app: string, account: string, tafs: string[], others = 0) => {
     const n = others, all = tafs.length + others;

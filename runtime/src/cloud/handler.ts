@@ -12723,7 +12723,7 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
       const saved = await savedSignIns(event, me, (await reads())?.grants ?? [], deps);
       const granted = (await reads())?.grants;
       if (granted && me.capabilities.includes("cards.manage")) await syncSignIn(me, await deps.tafs.list(me.tenantID).catch(() => []), granted, deps);
-      return { ...listed, apps, ways, ...(saved.length ? { saved_sign_ins: saved } : {}), removed_tafs: removed.removed, ...(removed.unread ? { removed_tafs_unread: true } : {}) };
+      return { ...listed, apps, ways, ...(saved.length ? { saved_sign_ins: saved } : {}), removed_tafs: removed.removed, ...(removed.unread ? { removed_tafs_unread: true, removed_tafs_note: wordsIn(langOf(event)).connect_removed_unread } : {}) };
     }
     if (parts.length === 4 && method === "POST") {
       need(me, "cards.manage");
