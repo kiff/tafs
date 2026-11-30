@@ -292,6 +292,24 @@ export function doorToolName(tool: DoorTool, tafID: string): string {
   return `${tool}_${tafID.replace(/^taf-/, "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 40)}`;
 }
 
+/** A door tool's name in KIFF, any taf's (doorToolName), as KIFF matches an action: ignoring case and spaces around it. */
+const DOOR_ACTION = /^door_(?:answer|send)_[a-z0-9]{1,40}$/;
+
+/**
+ * The first door tool a draft's Cards cover, if any. Only send_connect's own draft (doorCardsDraft) covers a door tool:
+ * a Card Coach drafts over one could hold it looser than the step's words say, so an approval refuses it.
+ */
+export function coveredDoorTool(cards: readonly unknown[]): string | undefined {
+  for (const c of cards) {
+    const grants = c && typeof c === "object" ? (c as { grants?: unknown }).grants : undefined;
+    for (const g of Array.isArray(grants) ? grants : []) {
+      const action = g && typeof g === "object" ? (g as { action?: unknown }).action : undefined;
+      if (typeof action === "string" && DOOR_ACTION.test(action.trim().toLowerCase())) return action.trim();
+    }
+  }
+  return undefined;
+}
+
 /** KIFF's most values on one scope (`mandate.MaxResourceValues`): past it, door_answer's Card couldn't list them. */
 export const DOOR_SCOPE_MAX = 100;
 /** door_answer's sends a day, to start (the desk's P8): past it, each one waits for the owner. */

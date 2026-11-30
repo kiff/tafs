@@ -335,6 +335,9 @@ has an open email door and a tool isn't connected at this server yet, or a Card 
 otherwise only `door_send`. It's read from KIFF each time: gone once both tools are connected and both Cards are in
 force, and when KIFF doesn't answer the doors read without it. A same-named connection at another server doesn't count
 as connected. Only for a taf's managers, like the rest of the read, and only where the door's send is served.
+Only this draft covers a door tool: an approval in tafs refuses a Coach draft whose Cards cover any `door_answer_…` or
+`door_send_…`, even one in force already (`door_tool`, a redraft), so no second Card holds a door tool looser than
+the step said.
 
 ## Slack
 
