@@ -1682,6 +1682,8 @@ switch decides, never the app. Account reads it when it opens (`AppModel.refresh
     - **No** (`CHROME_QR_NO`) ends the pairing on planque (`cancelChromeQr`) and says nothing was paired.
   - **Refused:** a code no Chrome shows now, a proof that doesn't hold, and a code that isn't one each have their own line,
     and nothing is claimed.
+  - **Closing the sheet** with a claimed code not yet confirmed (at the match question, or after Yes) ends it on planque
+    (`abandonChromeQr`, in the model's scope), rather than leaving its code held until it expires.
   - The typed code and the match question are kept off screenshots, as the phone's code is. Tests:
     `ChromeQrSheetTest` (the screen) and `ChromesTest` (the claim). The iPhone follows.
 - **The phone shows the code.** `POST …/chromes/pairings` gives the lookup. The phone makes the 17-character secret itself (about 83 bits, so the proof planque keeps under it can't be tried offline), shown in groups of four (`K7QF-29XM-DPQR-STVW-XYZ2-3`)

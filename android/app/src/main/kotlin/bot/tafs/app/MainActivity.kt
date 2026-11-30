@@ -1136,7 +1136,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         state, refresh = { model.refreshChromes(); model.refreshConnections() }, open = model::openChromePairing, step = model::chromePairingStep,
         confirm = model::confirmChrome, moves = model::chromeMoves, remove = model::removeChrome, onClose = { showingChromes = false; showingSettings = true },
         // Pairing by QR: Google's scanner, as for a computer's QR, so the app asks for no camera permission.
-        claimQr = model::claimChromeQr, cancelQr = model::cancelChromeQr,
+        claimQr = model::claimChromeQr, cancelQr = model::cancelChromeQr, abandonQr = model::abandonChromeQr,
         scan = drivingActivity?.let { activity -> { bot.tafs.app.app.scanPairingQr(activity) } },
       )
     }
