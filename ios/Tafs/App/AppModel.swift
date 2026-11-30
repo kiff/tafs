@@ -2531,6 +2531,14 @@ final class AppModel: ObservableObject {
             coachToolsError = Words.Version.outOfDateCard
             return false
         }
+        // Coach's Cards are signed from the body as their preview draws them: a Card that opens a category or is scoped
+        // with none of KIFF's lines drawn for it, or one the preview leaves out, is never signed (`KIFFClient.cardsUnworded`).
+        // Refused here, before the Face ID and before the batch goes in, as Android's Give: nothing of the step is sent.
+        let drafts = [tools.together?.draft.map { ($0.body, $0.cards.map(\.lines)) }, tools.card.map { ($0.body, $0.cards.map(\.lines)) }]
+        if drafts.compactMap({ $0 }).contains(where: { KIFFClient.cardsUnworded(body: $0.0, drawn: $0.1) }) {
+            coachToolsError = Words.Approval.cardWordsMissing
+            return false
+        }
         // The one confirmation: it gives Coach its Cards, and the connections go under it.
         do {
             // The sheet says why it asks: the Card bounds what Coach can do. A Mac's Touch ID continues its own "tafs is trying to".
