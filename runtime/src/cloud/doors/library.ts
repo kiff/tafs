@@ -23,12 +23,12 @@ export const DOOR_LIBRARY: Readonly<Record<string, Readonly<Record<string, Libra
     fr: { subject: "Ce que fait un taf", text: "Un taf est l'assistant d'une entreprise. Il effectue des tâches courantes, uniquement dans les limites fixées par l'entreprise, comme rechercher et réserver un voyage." },
   },
   "pace-and-place": {
-    en: { subject: "How and where it works", text: "It works at a person's pace, one page at a time, from a browser we run in the European Union (Ireland), and only for customers signed in to their own account with you." },
-    fr: { subject: "Comment et d'où il travaille", text: "Il travaille au rythme d'une personne, une page à la fois, depuis un navigateur que nous exploitons dans l'Union européenne (Irlande), et uniquement pour des clients connectés à leur propre compte chez vous." },
+    en: { subject: "How and where it works", text: "It works at a person's pace, one page at a time, from a browser we run in the European Union (Ireland) or from the customer's own browser, and only on the customer's instruction." },
+    fr: { subject: "Comment et d'où il travaille", text: "Il travaille au rythme d'une personne, une page à la fois, depuis un navigateur que nous exploitons dans l'Union européenne (Irlande) ou depuis le propre navigateur du client, et uniquement sur instruction du client." },
   },
   "purchases-approved": {
-    en: { subject: "Purchases", text: "Every purchase waits for the customer's own approval before it is made." },
-    fr: { subject: "Les achats", text: "Chaque achat attend l'accord du client lui-même avant d'être effectué." },
+    en: { subject: "Purchases", text: "A purchase is made only within limits the customer has set, and the customer can require approving each one." },
+    fr: { subject: "Les achats", text: "Un achat n'est effectué que dans les limites fixées par le client, qui peut exiger d'approuver chacun." },
   },
   "no-password": {
     en: { subject: "Passwords and codes", text: "tafs never sees or types the customer's password or security codes: the customer signs in themselves." },
