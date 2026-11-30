@@ -891,8 +891,9 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
   run the page's own handlers, so words alone can't guard them. While one runs, the tab is fenced: the extension adds
   declarativeNetRequest session rules (it has no `debugger` permission) that block, on that tab, every request whose
   method isn't GET or HEAD and any new WebSocket; **and, for the site's own service worker (whose requests carry no tab,
-  `tabId: -1`), every request it starts from the grant's sites whose method isn't GET or HEAD**, so a handler can't hand
-  the send to its worker. The run's fence already stops every page and frame off the grant's sites. The hosted browser
+  `tabId: -1`), every request it starts from the grant's sites whose method isn't GET or HEAD, and any WebSocket a
+  shared or service worker of those sites opens** (0.2.28; a handshake is a GET), so a handler can't hand the send to its
+  worker. The run's fence already stops every page and frame off the grant's sites. The hosted browser
   intercepts the same in its own session.
   - **How the extension knows:** `webRequest`, observing only (no warning at install; `declarativeNetRequestFeedback`
     warns "Read your browsing history", and Chrome's documentation says it's meant for unpacked extensions). A listener on `onErrorOccurred` is added when the act starts and removed when its read

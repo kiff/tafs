@@ -171,10 +171,10 @@ export async function inWorker(h, func, arg) {
 }
 
 /** How many fence rules a run's tab holds here (runner.js `fence`): every one but the allowance's, as no grant here allows a sensitive site,
- * and the three send blocks, which a view act adds only while it runs. */
+ * and the four send blocks, which a view act adds only while it runs. */
 export { FENCE_RULES } from "../src/runner.js";
 import { FENCE_RULES as ALL_RULES } from "../src/runner.js";
-export const RULES_PER_TAB = ALL_RULES - 4;
+export const RULES_PER_TAB = ALL_RULES - 5;
 
 /** Chrome's declarativeNetRequest session rules, as the service worker reads them: the fences of the runs' tabs. */
 export function sessionRules(h) {

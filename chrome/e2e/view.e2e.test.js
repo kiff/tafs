@@ -98,6 +98,17 @@ test("a show-more whose script opens a WebSocket answers sent_data, and the shop
   assert.equal(h.sites.hits.filter((x) => x.startsWith("shop.test /live")).length, before, "no handshake reached the shop");
 });
 
+for (const [name, button, path] of [["a dedicated worker", "Show live stock", "/live-worker"], ["a shared worker", "Show live offers", "/live-shared"]]) {
+  test(`a show-more whose script starts ${name} that opens a WebSocket answers sent_data, with no handshake at the shop (0.2.28)`, { skip }, async () => {
+    const { run, page } = await opened("ws-" + path.slice(6));
+    const before = h.sites.hits.filter((x) => x.startsWith("shop.test " + path)).length;
+    const r = await send({ op: "view", run, read_id: page.read_id, view: { ref: node(page, "button", button).ref, kind: "page" } });
+    assert.equal(r.ok, false);
+    assert.equal(r.error.code, "sent_data");
+    assert.equal(h.sites.hits.filter((x) => x.startsWith("shop.test " + path)).length, before, "no handshake reached the shop");
+  });
+}
+
 test("after an open, a view act needs a read of the page first (0.2.28)", { skip }, async () => {
   const { run, page } = await opened("stale-open");
   await send({ op: "open", run, url: h.sites.url("shop.test", "/view?page=2") });

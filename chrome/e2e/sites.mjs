@@ -61,7 +61,12 @@ const VIEW = (port, pageNo) => page("TVs", `<main><h1>TVs</h1><p id="order">Orde
 <a id="next" href="/view?page=${pageNo + 1}">Next page</a>
 <button id="more" type="button" onclick="location.href = 'https://other.test:${port}/?from=view'">Show more</button>
 <button id="cart" type="button">In den Warenkorb</button>
-<button id="live" type="button" onclick="window.__ws = new WebSocket('wss://shop.test:${port}/live'); document.getElementById('order').textContent = 'Live'">Show live prices</button></main>`);
+<button id="live" type="button" onclick="window.__ws = new WebSocket('wss://shop.test:${port}/live'); document.getElementById('order').textContent = 'Live'">Show live prices</button>
+<button id="live-worker" type="button" onclick="window.__w = new Worker('/ws-worker.js')">Show live stock</button>
+<button id="live-shared" type="button" onclick="window.__s = new SharedWorker('/ws-shared.js')">Show live offers</button></main>`);
+
+/** A worker that opens a WebSocket to the shop as soon as it starts: dedicated (in the tab) or shared (no tab, -1). */
+const WS_WORKER = (port, path) => `new WebSocket("wss://shop.test:${port}${path}");`;
 
 /** What only the person's own page holds, before a run joins their tab: a read or a result that carries it has read their page. */
 export const PERSON_WORDS = "Private notes the person had open";
@@ -322,6 +327,10 @@ export class FixtureSites {
     }
     if (path === "/here") {
       res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }).end(page("Here", `<h1>${host}</h1><p>${TARGET_WORDS}</p>`));
+      return;
+    }
+    if (host === "shop.test" && (path === "/ws-worker.js" || path === "/ws-shared.js")) {
+      res.writeHead(200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-store" }).end(WS_WORKER(this.port, path === "/ws-worker.js" ? "/live-worker" : "/live-shared"));
       return;
     }
     if (host === "shop.test" && path === "/redirect") {
