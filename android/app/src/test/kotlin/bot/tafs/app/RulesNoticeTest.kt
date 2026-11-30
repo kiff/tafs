@@ -117,6 +117,15 @@ class RulesNoticeTest {
     assertEquals(0, compose.onAllNodesWithTag(CONFIRM_RULES_TRY_AGAIN).fetchSemanticsNodes().size)
   }
 
+  /** A confirm that names a notice it doesn't have but offers no Agree hides nothing, so it says nothing: its options as they come. */
+  @Test fun aConfirmThatOffersNoAgreeSaysNothingOfMissingRules() {
+    val noAgree = shown(confirm.copy(options = listOf(bot.tafs.app.kiff.SetupOption("change", "Change something"))))
+    compose.setContent { TafsTheme { CoachCard(noAgree, AppState(coachComponents = listOf(noAgree)), CoachActions(answer = { _, _, _ -> }, approve = { _, _, _ -> }, cancelSignIn = {}, rereadThread = {})) } }
+    compose.onNodeWithText("Change something").assertIsDisplayed()
+    assertEquals(0, compose.onAllNodesWithTag(CONFIRM_NO_RULES).fetchSemanticsNodes().size)
+    assertEquals(0, compose.onAllNodesWithTag(CONFIRM_RULES_TRY_AGAIN).fetchSemanticsNodes().size)
+  }
+
   @Test fun onlyTheNewestCardWithThatIdAboveTheConfirmCountsAndOnlyWithItsRules() {
     val c = shown(confirm, at = "03:25")
     val bare = notice.copy(text = null)

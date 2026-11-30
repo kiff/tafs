@@ -721,7 +721,7 @@ private fun ConfirmCard(c: SetupComponent, answered: String?, error: String?, on
     error?.let { Text(it, style = scaled(13, color = Theme.no)) }
     if (answered != null) {
       Text(answered, style = scaled(13, FontWeight.Medium, Theme.dim))
-    } else if (!agreeable) {
+    } else if (!agreeable && options.any { it.value == "agree" }) {
       // It agrees to rules this phone didn't draw: no Agree, so they're never agreed to unseen, and the card says so, under its
       // question. Try again reads the thread again, so Agree shows under the notice if it arrives. Its other answers ("Change
       // something") agree to nothing, so they stay: the owner's way out. As on the Mac and the iPhone.
