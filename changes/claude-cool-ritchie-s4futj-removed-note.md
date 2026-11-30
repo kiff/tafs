@@ -1,0 +1,1 @@
+- **iPhone: Connect apps says when removed tafs couldn't be read (iPhone).** When tafs cloud couldn't read the removed tafs, the iPhone draws its line (`removed_tafs_note`) where From removed tafs would be, as Android and the Mac do, so an empty list never reads as none. ([docs/ios-app.md](../docs/ios-app.md), Connect apps)

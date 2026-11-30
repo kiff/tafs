@@ -504,6 +504,9 @@ extension TafsCloud {
         /// removed taf. Only for someone who manages Cards; empty otherwise, or from a tafs
         /// cloud without it.
         var removedTafs: [RemovedTaf] = []
+        /// tafs cloud's line when it couldn't read the removed tafs (`removed_tafs_note`, beside `removed_tafs_unread`), in
+        /// the owner's language, drawn as sent: the empty `removed_tafs` then means "not read", never "none". nil otherwise.
+        var removedTafsNote: String?
         /// Coach can draft a vendor that isn't listed.
         var byKey = false
         /// The managed provider this page lists apps of, and its next page's cursor: none on
@@ -516,11 +519,13 @@ extension TafsCloud {
         /// Each saved sign-in of a `cloud` connection, one per connection and site, with its health and Sign in again
         /// (docs/api.md, "Sign-in health"): each read on its own, so one that doesn't read never hides the rest.
         var savedSignIns: [BrowserWays.SavedSignIn] = []
-        enum CodingKeys: String, CodingKey { case apps, removedTafs = "removed_tafs", byKey = "by_key", provider, nextCursor = "next_cursor", ways, savedSignIns = "saved_sign_ins" }
+        enum CodingKeys: String, CodingKey { case apps, removedTafs = "removed_tafs", removedTafsNote = "removed_tafs_note", byKey = "by_key", provider, nextCursor = "next_cursor", ways, savedSignIns = "saved_sign_ins" }
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             apps = try c.decodeIfPresent([App].self, forKey: .apps) ?? []
             removedTafs = try c.decodeIfPresent([RemovedTaf].self, forKey: .removedTafs) ?? []
+            let note = (try? c.decodeIfPresent(String.self, forKey: .removedTafsNote))?.trimmingCharacters(in: .whitespacesAndNewlines)
+            removedTafsNote = note?.isEmpty == false ? note : nil
             byKey = try c.decodeIfPresent(Bool.self, forKey: .byKey) ?? false
             provider = try c.decodeIfPresent(String.self, forKey: .provider)
             nextCursor = try c.decodeIfPresent(String.self, forKey: .nextCursor)
