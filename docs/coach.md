@@ -725,7 +725,10 @@ rather than reading a whole list page through: what's sorted first lands in the 
 (`a-browser-taf@16`). A job that reports pages gives each link a readable name, as a Markdown
 link (`a-browser-taf@17`). For the cheapest of a kind of thing, the shop's category with its filters
 (size, type) comes before a search by words, which mixes in accessories, and each item reported
-names its seller and whether it delivers (`a-browser-taf@18`).
+names its seller and whether it delivers (`a-browser-taf@18`). A taf that pays has its pay granted with KIFF's
+purchase rule: money opened, asked each time unless the owner gave limits for buying within them,
+the owner's categories and limits in minor units, and never a sum, since a pay declares no amount
+(`draft-the-card@58`, `a-browser-taf@19`).
 
 ## Coach's own tools
 
