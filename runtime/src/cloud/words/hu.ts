@@ -185,6 +185,7 @@ export const hu: Words = {
   browse_switch_ask_cloud: (taf, site) => `Állítsd át a(z) ${taf} tafot, hogy a(z) ${site} oldalon a felhőalapú böngészőt használja.`,
   browse_reason_schedule: (taf, time) => `A Coach a felhőalapú böngészőt választotta, mert a(z) ${taf} ${time}-kor fut, amikor lehet, hogy nem vagy ott.`,
   browse_reason_door: (taf) => `A Coach a felhőalapú böngészőt választotta, mert a(z) ${taf} azonnal foglalkozik az érkező üzenetekkel, akkor is, ha nem vagy ott.`,
+  browse_reason_pays: (taf) => `A Coach a felhőalapú böngészőt választotta, mert a(z) ${taf} fizet helyetted a pénztárnál, miután jóváhagytál minden vásárlást. A saját Chrome-odban magad fizetnél.`,
   browse_reason_signed_in: (taf) => `A Coach a Chrome-odat választotta, mert a(z) ${taf} a benne már meglévő bejelentkezéseket használja.`,
   browse_reason_occasional: (taf) => `A Coach a Chrome-odat választotta, mert a(z) ${taf} csak akkor fut, ha kéred.`,
   browse_health_signed_in_today: (time) => `Bejelentkezve · ma ${time}-kor ellenőrizve`,

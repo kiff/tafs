@@ -291,6 +291,7 @@ export const ur: Partial<Words> = {
   browse_switch_ask_cloud: (taf, site) => `${taf} کو ${site} کے لیے کلاؤڈ براؤزر استعمال کرنے پر بدلیں۔`,
   browse_reason_schedule: (taf, time) => `Coach نے کلاؤڈ براؤزر چنا کیونکہ ${taf} ${time} پر چلتا ہے، جب آپ شاید موجود نہ ہوں۔`,
   browse_reason_door: (taf) => `Coach نے کلاؤڈ براؤزر چنا کیونکہ ${taf} پیغامات آتے ہی ان پر کام کرتا ہے، جب آپ شاید موجود نہ ہوں۔`,
+  browse_reason_pays: (taf) => `Coach نے کلاؤڈ براؤزر چنا کیونکہ ${taf} ہر خریداری آپ کی منظوری کے بعد چیک آؤٹ پر آپ کی طرف سے ادائیگی کرتا ہے۔ آپ کے Chrome میں آپ خود ادائیگی کرتے۔`,
   browse_reason_signed_in: (taf) => `Coach نے آپ کا Chrome چنا کیونکہ ${taf} کو اس میں پہلے سے موجود سائن انز کی ضرورت ہے۔`,
   browse_reason_occasional: (taf) => `Coach نے آپ کا Chrome چنا کیونکہ ${taf} صرف آپ کے کہنے پر چلتا ہے۔`,
   browse_health_signed_in_today: (time) => `سائن ان · آج ${time} پر چیک کیا`,
