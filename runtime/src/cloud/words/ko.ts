@@ -189,6 +189,7 @@ export const ko: Words = {
   browse_switch_ask_cloud: (taf, site) => `${taf}가 ${site}에서 클라우드 브라우저를 쓰도록 바꿔 줘.`,
   browse_reason_schedule: (taf, time) => `${taf}이(가) ${time}에 실행되고 그때 자리에 없을 수 있어서 Coach가 클라우드 브라우저를 선택했습니다.`,
   browse_reason_door: (taf) => `${taf}이(가) 메시지가 오는 대로 처리하고 그때 자리에 없을 수 있어서 Coach가 클라우드 브라우저를 선택했습니다.`,
+  browse_reason_pays: (taf) => `${taf}이(가) 구매마다 승인을 받은 뒤 결제 단계에서 대신 결제하므로 Coach가 클라우드 브라우저를 선택했습니다. 내 Chrome에서는 직접 결제하게 됩니다.`,
   browse_reason_signed_in: (taf) => `${taf}에 Chrome에 이미 있는 로그인이 필요해서 Coach가 내 Chrome을 선택했습니다.`,
   browse_reason_occasional: (taf) => `${taf}이(가) 요청할 때만 실행되어서 Coach가 내 Chrome을 선택했습니다.`,
   browse_health_signed_in_today: (time) => `로그인됨 · 오늘 ${time}에 확인`,

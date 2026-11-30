@@ -143,6 +143,7 @@ export const ptBR: Words = {
   browse_switch_ask_cloud: (taf, site) => `Quero que ${taf} use o navegador na nuvem em ${site}.`,
   browse_reason_schedule: (taf, time) => `O Coach escolheu o navegador na nuvem porque ${taf} é executado às ${time}, quando você pode não estar presente.`,
   browse_reason_door: (taf) => `O Coach escolheu o navegador na nuvem porque ${taf} cuida das mensagens assim que chegam, quando você pode não estar presente.`,
+  browse_reason_pays: (taf) => `O Coach escolheu o navegador na nuvem porque ${taf} paga por você no checkout, depois que você aprova cada compra. No seu Chrome, você pagaria por conta própria.`,
   browse_reason_signed_in: (taf) => `O Coach escolheu o seu Chrome porque ${taf} precisa dos logins que já estão nele.`,
   browse_reason_occasional: (taf) => `O Coach escolheu o seu Chrome porque ${taf} só é executado quando você pede.`,
   browse_health_signed_in_today: (time) => `Conectado · verificado hoje às ${time}`,

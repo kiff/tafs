@@ -185,6 +185,7 @@ export const et: Words = {
   browse_switch_ask_cloud: (taf, site) => `Muuda ${taf} nii, et see kasutaks saidi ${site} jaoks pilvebrauserit.`,
   browse_reason_schedule: (taf, time) => `Coach valis pilvebrauseri, sest ${taf} käivitub kell ${time}, kui sa ei pruugi kohal olla.`,
   browse_reason_door: (taf) => `Coach valis pilvebrauseri, sest ${taf} tegeleb sõnumitega kohe, kui need saabuvad, ka siis, kui sa ei ole kohal.`,
+  browse_reason_pays: (taf) => `Coach valis pilvebrauseri, sest ${taf} maksab kassas sinu eest pärast seda, kui oled iga ostu heaks kiitnud. Sinu Chrome'is maksaksid ise.`,
   browse_reason_signed_in: (taf) => `Coach valis sinu Chrome'i, sest ${taf} vajab sinna juba salvestatud sisselogimisi.`,
   browse_reason_occasional: (taf) => `Coach valis sinu Chrome'i, sest ${taf} käivitub ainult siis, kui sa seda palud.`,
   browse_health_signed_in_today: (time) => `Sisse logitud · kontrollitud täna kell ${time}`,

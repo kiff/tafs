@@ -293,6 +293,7 @@ export const ar: Partial<Words> = {
   browse_switch_ask_cloud: (taf, site) => `غيّر ${taf} ليستخدم المتصفح السحابي لـ ${site}.`,
   browse_reason_schedule: (taf, time) => `اختار Coach المتصفح السحابي لأن ${taf} يعمل في ${time}، حين قد تكون بعيدًا.`,
   browse_reason_door: (taf) => `اختار Coach المتصفح السحابي لأن ${taf} يعمل على الرسائل فور وصولها، حين قد تكون بعيدًا.`,
+  browse_reason_pays: (taf) => `اختار Coach المتصفح السحابي لأن ${taf} يدفع عنك عند الدفع في المتاجر، بعد أن توافق على كل عملية شراء. أما في Chrome الخاص بك، فستدفع بنفسك.`,
   browse_reason_signed_in: (taf) => `اختار Coach Chrome الخاص بك لأن ${taf} يحتاج تسجيلات الدخول الموجودة فيه.`,
   browse_reason_occasional: (taf) => `اختار Coach Chrome الخاص بك لأن ${taf} يعمل فقط عندما تطلب.`,
   browse_health_signed_in_today: (time) => `تم تسجيل الدخول · فُحص اليوم ${time}`,

@@ -185,6 +185,7 @@ export const th: Words = {
   browse_switch_ask_cloud: (taf, site) => `เปลี่ยน ${taf} ให้ใช้เบราว์เซอร์บนคลาวด์สำหรับ ${site}`,
   browse_reason_schedule: (taf, time) => `Coach เลือกเบราว์เซอร์บนคลาวด์ เพราะ ${taf} ทำงานตอน ${time} ซึ่งคุณอาจไม่อยู่`,
   browse_reason_door: (taf) => `Coach เลือกเบราว์เซอร์บนคลาวด์ เพราะ ${taf} จัดการข้อความทันทีที่เข้ามา แม้คุณไม่อยู่`,
+  browse_reason_pays: (taf) => `Coach เลือกเบราว์เซอร์บนคลาวด์ เพราะ ${taf} ชำระเงินแทนคุณตอนชำระเงิน หลังจากที่คุณอนุมัติการซื้อแต่ละครั้ง ส่วนใน Chrome ของคุณ คุณจะต้องชำระเงินเอง`,
   browse_reason_signed_in: (taf) => `Coach เลือก Chrome ของคุณ เพราะ ${taf} ต้องใช้การลงชื่อเข้าใช้ที่มีอยู่แล้วใน Chrome`,
   browse_reason_occasional: (taf) => `Coach เลือก Chrome ของคุณ เพราะ ${taf} ทำงานเฉพาะเมื่อคุณขอ`,
   browse_health_signed_in_today: (time) => `ลงชื่อเข้าใช้อยู่ · ตรวจวันนี้ ${time}`,
