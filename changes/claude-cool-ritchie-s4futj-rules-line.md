@@ -1,0 +1,1 @@
+- **iPhone: a hidden Agree says why (iPhone).** When a Coach card offers Agree but its rules aren't shown above it, the card now says "The rules didn't come through, so there's nothing to agree to yet." above the options that stay, with Try again, which reads the chat again. ([docs/ios-app.md](../docs/ios-app.md), "The rules Coach asks the owner to agree to")

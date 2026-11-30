@@ -2994,6 +2994,32 @@ final class SetupTests: XCTestCase {
         XCTAssertFalse(thread.mayOffer("agree", on: old), "the old confirm is above the rules it would agree to")
     }
 
+    /// A confirm that offers Agree and hides it says why (`hidesAgree`): its notice missing, empty, or none named. One that
+    /// shows its Agree, or offers none, says nothing.
+    func testAConfirmThatHidesItsAgreeSaysTheRulesDidntComeThrough() throws {
+        func at(_ s: Int) -> Date { Date(timeIntervalSince1970: 1_800_000_000 + Double(s)) }
+        func shown(_ json: String, _ t: Int) throws -> ShownComponent {
+            ShownComponent(firstAt: at(t), session: "s1", run: "r1", component: try SetupTests.component(json))
+        }
+        let options = #""options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]"#
+        let confirm = try shown(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","text":"Do you agree to these rules?","#+options+"}", 10)
+        let notice = try shown(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase"}"#, 5)
+        let empty = try shown(#"{"type":"notice","id":"rules-1","text":"  "}"#, 5)
+        let unnamed = try shown(#"{"type":"confirm","id":"agree-2","text":"Agree?","#+options+"}", 10)
+        let plain = try shown(#"{"type":"confirm","id":"go","text":"Go on?","options":[{"value":"yes","label":"Yes"}]}"#, 10)
+        var thread = SetupThread()
+        thread.components = [notice, confirm]
+        XCTAssertFalse(thread.hidesAgree(confirm), "under its notice, with words: Agree shows, nothing to say")
+        thread.components = [confirm]
+        XCTAssertTrue(thread.hidesAgree(confirm), "its notice missing")
+        thread.components = [empty, confirm]
+        XCTAssertTrue(thread.hidesAgree(confirm), "its notice empty")
+        thread.components = [notice, unnamed]
+        XCTAssertTrue(thread.hidesAgree(unnamed), "an Agree that names no notice")
+        thread.components = [plain]
+        XCTAssertFalse(thread.hidesAgree(plain), "a confirm that offers no Agree says nothing")
+    }
+
     /// A rules notice as tafs cloud returns it, with `rules` entries carrying fields the app doesn't know (`title`,
     /// `currency`, `limits`), `lines` and `lang`, reads whole: the app never draws `rules` or `lines`, so nothing in them can
     /// keep the notice's `text` off the screen. Its confirm's `agrees` reads too.

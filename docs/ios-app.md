@@ -1106,7 +1106,7 @@ id), the confirm shows its question and its other options ("Change something"), 
 no `agree` for it, so nothing is agreed blind and the owner can still get out of the card, as on the Mac.
 An option whose value is `agree` is offered only that way (`SetupThread.mayOffer`), whether or not its confirm names a
 notice: a confirm that offers `agree` with no `agrees` draws its other options and no Agree, and `AppModel.answer` sends no
-`agree` for it. tafs cloud counts an `agree` only under a rules notice shown before it; this is the second lock, the one the
+`agree` for it. Whenever a confirm hides the Agree it offers (`SetupThread.hidesAgree`), it says so above the options that stay: "The rules didn't come through, so there's nothing to agree to yet." (`coach.rules_not_shown`), with **Try again**, which reads the thread again so an Agree appears under the notice once it arrives. tafs cloud counts an `agree` only under a rules notice shown before it; this is the second lock, the one the
 owner sees.
 As Android and the Mac. Test: `SetupTests.testAConfirmThatAgreesToRulesNeedsItsNoticeDrawnAbove`.
 

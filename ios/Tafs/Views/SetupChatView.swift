@@ -1492,6 +1492,19 @@ struct SetupComponentView: View {
                 Text(c.text ?? "").scaledFont(15).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                 // An Agree only under its confirm's rules notice, drawn with its words (`SetupThread.mayOffer`): nothing is
                 // agreed blind. Its other options ("Change something") always stay, so the owner can get out of the card.
+                if model.setupThread.hidesAgree(shown) {
+                    // The Agree it offers is hidden: say why, and read the thread again in case the rules arrive.
+                    Text(Words.Coach.rulesNotShown).scaledFont(14).foregroundColor(Theme.amberText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("coach.rules-not-shown." + c.id)
+                    Button(Words.Common.tryAgain) {
+                        Haptics.tap()
+                        Task { await model.loadSetupThread() }
+                    }
+                    .scaledFont(14, weight: .semibold).foregroundColor(Theme.amberText)
+                    .buttonStyle(.borderless)
+                    .accessibilityIdentifier("coach.rules-try-again." + c.id)
+                }
                 WrapRow(spacing: 8) {
                     ForEach((c.options ?? []).filter { model.setupThread.mayOffer($0.value, on: shown) }, id: \.self) { option in
                         Button(option.label) {
