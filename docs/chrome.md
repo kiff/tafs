@@ -16,7 +16,7 @@ it changes all three.
 
 | File | What it does |
 |---|---|
-| `chrome/manifest.json` | MV3. Permissions at install: `storage`, `alarms`, `scripting`, `sidePanel`, `tabs`, `tabGroups`, `webNavigation`, `declarativeNetRequest` (to fence a run's tabs; it widens no access), `notifications` (Chrome asks it of an extension that receives Web Push; the extension shows none, see "Waking the extension"). **Every https site at install** (`host_permissions: ["https://*/*"]`): one Chrome prompt when the extension is installed, never one per site (the owner's choice, 23 Nov; `chrome/store/test_manifest.py` pins it). No `debugger`, `downloads`, `cookies`, `history`, `webRequest` or `nativeMessaging`. |
+| `chrome/manifest.json` | MV3. Permissions at install: `storage`, `alarms`, `scripting`, `sidePanel`, `tabs`, `tabGroups`, `webNavigation`, `declarativeNetRequest` (to fence a run's tabs; it widens no access), `webRequest` (0.2.27, observing only: it tells the extension that its own fence stopped a page's send during a view act, so the act answers `sent_data`; it blocks and changes nothing, reads no body or header, and Chrome shows no warning for it), `notifications` (Chrome asks it of an extension that receives Web Push; the extension shows none, see "Waking the extension"). **Every https site at install** (`host_permissions: ["https://*/*"]`): one Chrome prompt when the extension is installed, never one per site (the owner's choice, 23 Nov; `chrome/store/test_manifest.py` pins it). No `debugger`, `downloads`, `cookies`, `history`, `webRequestBlocking` or `nativeMessaging`. |
 | `chrome/src/sw.js` | The service worker: keeps the pairing, connects to planque when paired, runs what planque sends, answers the side panel. |
 | `chrome/src/relay.js` | The one connection to planque, always opened by the extension. Nothing connects in. |
 | `chrome/src/protocol.js` | Checks each step as planque's and signs each answer. |
@@ -311,10 +311,14 @@ a dead connection), and the apps (the replace choice at pairing, the Chrome on e
 step = {id: "op_…", nonce, exp: <unix ms, at most 30 s ahead>, chrome_id, run, taf, grant,
         sites: ["shop.example", …], sites_signed: {sites, sig},        // sig: the phone's, tafs-chrome/sites/v1
         sensitive_allowed?: [{site, sig}],                            // sig: the phone's, tafs-chrome/sensitive/v1
-        op: "open" | "read" | "act" | "hand" | "close",
+        op: "open" | "read" | "act" | "hand" | "close" | "read_page" | "find" | "view",
         url?,                          // open: a start URL or a link from the current read, already checked by planque
         offset?,                       // read: a later window of the page's text (a whole number, 0 or more; default 0)
-        read_id?,                      // act, hand: the read it was planned from
+        ref?, from?, from_print?, max_elements?,   // read_page (0.2.27): one subtree, or on from a read's next_ref and
+                                                   // next_print; never both
+        query?,                        // find (0.2.27): a role word and the page's own words, at most 200 characters
+        view?: {ref, kind: "link" | "select" | "check" | "page", choose?},   // view (0.2.27): "The structured read" below
+        read_id?,                      // act, hand: the read it was planned from; view: the latest structured read
         hand?: {words, ref?},          // hand: what the person is asked to do in the page (a step handed to the person, below)
         act?: {kind: "click" | "fill" | "select" | "check" | "press" | "scroll" | "back", ref?, value?, keys?, sealed?},
         release?}                      // only with act.sealed: the phone's release
@@ -787,7 +791,7 @@ gone, still open), and goes on in a tab of the run's own; the run can't join one
   side panel (the toolbar's tafs button opens it), the toolbar's badge and the tab's group are what a page can't draw: the
   panel's Stop is the one to trust.
 
-## The structured read (0.2.27, being built; a draft for review)
+## The structured read (0.2.27)
 
 A read gives the page **as a structure, not a text dump**: what a person finds with a screen reader, each element with its
 role and its name, so a product tile is one item with its price, seller and delivery, and a long page is never cut in the
@@ -833,9 +837,11 @@ take a read's `next_ref` and `next_print` and go on from there; a step carries `
   anything `contenteditable` give `{ref, role, name}` with the label as `name`, and **a field has no children**: no text
   of a `<textarea>` or an editable, whatever its runs. **A `<select>` or listbox gives its options
   as `{ref, role: "option", name}` children, never which one is selected** (no `selected`, `aria-selected` or
-  `aria-checked` state on a field's options): a view act names the option to choose. **In a form of a refused kind**
-  (sign-in, sign-up, address, cart or checkout, by the same test as view acts), a select gives `{ref, role, name}` and no
-  options: there they can be the person's own (saved addresses, cards), and no view act may choose one anyway. Password, card and one-time-code
+  `aria-checked` state on a field's options): a view act names the option to choose. **Where the choices can be the
+  person's own** (saved addresses, cards): in a form of a refused kind (sign-in, sign-up, address, cart or checkout, by
+  the same test as view acts), or anywhere, form or not, on a page that pays or whose path is a cart or checkout one
+  (`cart_paths`), a `<select>`, an ARIA `listbox`, `menu` or `radiogroup` gives `{ref, role, name}` and no options, and
+  a radio button isn't given at all (its label is the choice). No view act may choose one there anyway. Password, card and one-time-code
   fields (`kindOf`, as today) aren't given at all. After a hand-over, editables in every open root are left out.
 - **Masking:** every `name` goes through `mask.js`'s `maskText` and every `url` through `maskURL`, the same two functions
   as today's read; the hosted browser masks with the same rules (the vector proves one masked name and one masked URL).
@@ -892,8 +898,10 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
     blocked beacon elsewhere is blocked all the same, and doesn't fail the act.
   - **After a `select` or `page` act,** an address whose path holds a cart or checkout word (the vector's `cart_paths`)
     answers `refused_word`.
-  - **What the fence can't stop**, so nothing relies on it: a `GET` with a side effect (`/cart/add?sku=…`, a `GET`
-    beacon), and data on a WebSocket the page opened before the act. The word lists and the form's kind stay the guard
+  - **What the fence can't stop**, so nothing relies on it: a `GET` with a side effect (a `GET` beacon; a link into a
+    cart or checkout path is refused before it goes, `refused_word`), data on a WebSocket the page opened before the act,
+    and a send the page's handler schedules for later (a timer that posts after the act's read is taken and the fence
+    lifted). The word lists and the form's kind stay the guard
     there.
   - The fence is lifted when the act's read is taken. A plain `menuitem` counts
   only inside a sort or filter menu (the menu's or its button's name is a sort or filter word, in the page's language);

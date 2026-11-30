@@ -90,7 +90,7 @@ test("every op the runner runs is an op a signed step may carry", async () => {
   const src = readFileSync(new URL("../src/runner.js", import.meta.url), "utf8");
   const body = src.slice(src.indexOf("async dispatch(run, step)"));
   const ops = [...body.slice(0, body.indexOf("default:")).matchAll(/case "([a-z_]+)":/g)].map((m) => m[1]);
-  assert.deepEqual([...ops].sort(), ["act", "close", "hand", "open", "read"]);
+  assert.deepEqual([...ops].sort(), ["act", "close", "find", "hand", "open", "read", "read_page", "view"]);
   const p = await planque();
   const ctx = { planqueKey: p.key, chromeId: "chr_1", nonces: new Nonces(() => NOW), now: NOW };
   for (const op of ops) {
