@@ -2906,7 +2906,7 @@ final class SetupTests: XCTestCase {
         XCTAssertTrue(thread.mayOffer("change", on: plain))
         thread.components = [confirm]
         XCTAssertFalse(thread.mayOffer("agree", on: confirm), "no Agree when its notice is missing")
-        XCTAssertFalse(thread.mayOffer("change", on: confirm), "nor any option on that card")
+        XCTAssertTrue(thread.mayOffer("change", on: confirm), "its other options stay, so the owner can get out of the card")
     }
 
     /// A rules notice as tafs cloud returns it, with `rules` entries carrying fields the app doesn't know (`title`,

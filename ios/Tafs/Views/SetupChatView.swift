@@ -1490,25 +1490,23 @@ struct SetupComponentView: View {
                 OutcomeLine(text: (c.text ?? Words.Coach.Questions.theQuestion) + " · " + chosen, tone: Theme.ok)
             } else {
                 Text(c.text ?? "").scaledFont(15).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
-                // A confirm that agrees to rules offers its options only under that rules notice, drawn with its words
-                // (`SetupThread.mayAgree`): nothing is agreed blind. Without it, no option at all.
-                if model.setupThread.mayAgree(shown) {
-                    WrapRow(spacing: 8) {
-                        ForEach((c.options ?? []).filter { model.setupThread.mayOffer($0.value, on: shown) }, id: \.self) { option in
-                            Button(option.label) {
-                                Haptics.tap()
-                                Task { await model.answer(c, option.value) }
-                            }
-                            .scaledFont(14)
-                            .foregroundColor(Theme.ink)
-                            .padding(.horizontal, 14).padding(.vertical, 9)
-                            .background(Theme.panel)
-                            .overlay(Capsule().stroke(Theme.ink.opacity(0.18)))
-                            .clipShape(Capsule())
-                            // Setup at work doesn't stop a tap: the answer waits for it (kiff/tafs#236, item 2).
-                            .disabled(model.isAnswered(c))
-                            .opacity(model.isAnswered(c) ? 0.45 : 1)
+                // An Agree only under its confirm's rules notice, drawn with its words (`SetupThread.mayOffer`): nothing is
+                // agreed blind. Its other options ("Change something") always stay, so the owner can get out of the card.
+                WrapRow(spacing: 8) {
+                    ForEach((c.options ?? []).filter { model.setupThread.mayOffer($0.value, on: shown) }, id: \.self) { option in
+                        Button(option.label) {
+                            Haptics.tap()
+                            Task { await model.answer(c, option.value) }
                         }
+                        .scaledFont(14)
+                        .foregroundColor(Theme.ink)
+                        .padding(.horizontal, 14).padding(.vertical, 9)
+                        .background(Theme.panel)
+                        .overlay(Capsule().stroke(Theme.ink.opacity(0.18)))
+                        .clipShape(Capsule())
+                        // Setup at work doesn't stop a tap: the answer waits for it (kiff/tafs#236, item 2).
+                        .disabled(model.isAnswered(c))
+                        .opacity(model.isAnswered(c) ? 0.45 : 1)
                     }
                 }
                 CardNote(id: c.id)

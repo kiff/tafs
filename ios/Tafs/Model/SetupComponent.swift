@@ -139,8 +139,8 @@ struct SetupComponent: Decodable, Equatable {
     /// the sign-in changes nothing. None from a tafs cloud that doesn't say, or one of another shape.
     var wider: Wider? = nil
     /// On a confirm, the id of the rules notice it agrees to (`agrees`, docs/coach.md "The rules the owner agreed"). Its
-    /// options are offered only under that notice (`SetupThread.mayAgree`), so the owner never agrees to rules they
-    /// weren't shown.
+    /// Agree is offered only under that notice (`SetupThread.mayAgree`), so the owner never agrees to rules they weren't
+    /// shown.
     var agrees: String? = nil
 
     struct Wider: Decodable, Hashable {
@@ -216,7 +216,7 @@ struct SetupThread: Equatable {
     /// with that id, shown at or before the confirm in the same conversation, is a notice drawn with words (a non-empty
     /// `text`, where tafs cloud writes every rule). Coach can show an id again, and tafs cloud judges the agreement against
     /// the newest notice with it, so an older one with words never stands in for a newer one without. Otherwise nothing is
-    /// agreed blind: the card offers no Agree. A confirm that agrees to nothing is drawn as before. The same check as
+    /// agreed blind: the card offers no Agree (`mayOffer`). A confirm that agrees to nothing is drawn as before. The same check as
     /// Android's and the Mac's; tafs cloud counts an `agree` only under a rules notice shown before it, so this is the
     /// second lock, the one the owner sees.
     func mayAgree(_ confirm: ShownComponent) -> Bool {
@@ -231,10 +231,11 @@ struct SetupThread: Equatable {
 
     /// Whether a confirm may offer one of its options: an `agree` only under its rules notice (it must name one in
     /// `agrees`, and `mayAgree` must hold), whatever else the confirm says, so no Agree is ever drawn over rules the owner
-    /// wasn't shown. Any other option as `mayAgree` says.
+    /// wasn't shown. Any other option ("Change something") is always offered: it agrees to nothing, and it's how the owner
+    /// gets out of a card whose rules didn't come through. The same as the Mac's.
     func mayOffer(_ option: String, on confirm: ShownComponent) -> Bool {
         if option == "agree" { return confirm.component.agrees != nil && mayAgree(confirm) }
-        return mayAgree(confirm)
+        return true
     }
     /// The session Setup is at work in now, as tafs cloud says (kiff/tafs#58); nil when idle.
     var working: String?
