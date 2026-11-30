@@ -52,8 +52,15 @@ describe("the two ways a taf browses", () => {
     expect(b.switch).toBeUndefined();
     expect(b.refused).toEqual({ words: "This site refused automated browsing.", sites: ["rail.example"] });
     expect(browsingOf({ name: "File invoices" }, [refusedOne], "fr")!.refused!.words).toBe("Ce site a refusé la navigation automatisée.");
-    // Nothing refused, a refusal of a site the route doesn't have, or an unreadable report: the switch as before.
-    for (const g of [two, { ...two, browser_refused: [{ site: "elsewhere.example" }] }, { ...two, browser_refused: [{ site: 7 }, null] as unknown as GrantView["browser_refused"] }]) {
+    // Any report stops the switch, whatever its shape, and names a site: a host the grant lists by another name, or an
+    // entry with no readable site (then the grant's own sites). Only no report at all leaves the switch.
+    const refusedAs = (report: unknown) => browsingOf({ name: "File invoices" }, [{ ...two, browser_refused: report as GrantView["browser_refused"] }])!;
+    expect(refusedAs([{ site: "www.rail.example" }])).toMatchObject({ refused: { sites: ["www.rail.example"] } });
+    expect(refusedAs([{ site: 7 }, null])).toMatchObject({ refused: { sites: ["supplier-portal.example", "rail.example"] } });
+    expect(refusedAs({ site: "rail.example" })).toMatchObject({ refused: { sites: ["rail.example"] } });
+    expect(refusedAs([{ site: "checkout.rail.example" }, { site: "RAIL.example" }]).refused!.sites).toEqual(["rail.example", "checkout.rail.example"]);
+    for (const report of [[{ site: "www.rail.example" }], [{ site: 7 }, null], { site: "rail.example" }]) expect(refusedAs(report).switch).toBeUndefined();
+    for (const g of [two, { ...two, browser_refused: [] }]) {
       const back = browsingOf({ name: "File invoices" }, [g])!;
       expect(back.refused).toBeUndefined();
       expect(back.switch!.words.button).toBe("Use your Chrome instead");

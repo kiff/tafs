@@ -77,11 +77,21 @@ export function browsingOf(taf: { name: string; browse?: Browse }, grants: Reado
         : { words: { button: w.browse_switch_to_cloud }, ask: w.browse_switch_ask_cloud(taf.name, site) } }) };
 }
 
-/** The grant's sites planque reports refused its hosted browser (GrantView.browser_refused), each once, in the grant's order. */
+/**
+ * The sites planque reports refused its hosted browser (GrantView.browser_refused), for the taf page to name: never
+ * empty when there's a report. Any report means the route was refused, whatever its shape: a refused host the grant
+ * lists by another name (www., a checkout host) or an entry with no readable site still stops the switch. The grant's
+ * own sites it names come first, in its order; then any other host named; else, the grant's sites.
+ */
 function refusedSites(g: Pick<GrantView, "browser_refused">, sites: readonly string[]): string[] {
-  const said = new Set((Array.isArray(g.browser_refused) ? g.browser_refused : [])
-    .flatMap((r) => (r && typeof r.site === "string" ? [r.site.trim().toLowerCase()] : [])));
-  return sites.filter((s) => said.has(s.toLowerCase()));
+  const report = Array.isArray(g.browser_refused) ? g.browser_refused : g.browser_refused === undefined || g.browser_refused === null ? [] : [g.browser_refused];
+  if (!report.length) return [];
+  const named = [...new Set(report.flatMap((r) => (r && typeof r === "object" && typeof (r as { site?: unknown }).site === "string"
+    ? [((r as { site: string }).site).trim().toLowerCase()].filter(Boolean) : [])))];
+  const own = sites.filter((s) => named.includes(s.toLowerCase()));
+  const others = named.filter((n) => !sites.some((s) => s.toLowerCase() === n));
+  const out = [...own, ...others];
+  return out.length ? out : [...sites];
 }
 
 /**

@@ -423,7 +423,10 @@ A browser connection works one of two ways, named by what the owner gets, never 
   - **A route a site refused has no switch.** When planque reports a site of a `cloud` connection refused its hosted
     browser (the grant's `browser_refused: [{site, at, why}]`, `why` one of `captcha`, `bot_check`, `denied`, `empty`),
     `browsing` carries no `switch` and carries `refused: {words, sites}` in its place: the line, in the person's
-    language ("This site refused automated browsing."), and the refused sites, in the grant's order. Moving the taf to
+    language ("This site refused automated browsing."), and the refused sites, never empty. Any report counts, in any
+    shape: a host the grant lists by another name (`www.`, a checkout host) or an entry with no readable site still
+    stops the switch; `sites` names the grant's own refused sites first, then the other hosts reported, else the grant's
+    sites. Moving the taf to
     the owner's Chrome would get past the site's answer. The apps draw `refused.words` as sent, with no button; Coach
     declines the move too (a-browser-taf@22). A `chrome` connection keeps its way back to the cloud browser.
 
