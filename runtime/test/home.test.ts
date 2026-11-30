@@ -50,12 +50,16 @@ describe("each Card on its own (kiff/tafs#211)", () => {
 
   // The Card in force in KIFF's own words, its purchase rule included, as KIFF sends them: the apps draw these as they
   // draw a draft's, never "10,000 calls a day" alone (30 Nov, run 1's Card read as if it had no purchase rule).
-  it("carries KIFF's own lines for a Card in force, as sent, and a draft's several Cards' lines together", () => {
+  it("carries KIFF's own lines for a Card in force, as sent, and each of a draft's several Cards its own", () => {
     const buys: Mandate = { ...reads, id: "buys", lines: ["May move money", "Buys: asks you each time · up to €5 a purchase · 3 purchases a day", "", 7 as unknown as string] };
     expect(cardView(buys).lines).toEqual(["May move money", "Buys: asks you each time · up to €5 a purchase · 3 purchases a day"]);
     expect(cardView(reads).lines).toBeUndefined();
     const other: Mandate = { ...reads, id: "reads-2", lines: ["May move money", "Up to 200 calls a day"] };
-    expect(oneCard([cardView(buys), cardView(other)]).lines).toEqual(["May move money", "Buys: asks you each time · up to €5 a purchase · 3 purchases a day", "Up to 200 calls a day"]);
+    // A draft's several Cards shown as one: each keeps its own lines, never merged, so a line both hold reads on each.
+    const both = oneCard([cardView(buys), cardView(other)]);
+    expect(both.lines).toBeUndefined();
+    expect(both.cards).toEqual([{ id: "buys", lines: ["May move money", "Buys: asks you each time · up to €5 a purchase · 3 purchases a day"] },
+      { id: "reads-2", lines: ["May move money", "Up to 200 calls a day"] }]);
   });
 
   it("gives a Card with no money total its calls and what it has used", () => {
