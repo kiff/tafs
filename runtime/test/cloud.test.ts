@@ -190,7 +190,8 @@ function kiff(byToken: Record<string, object>, drafts: Drafts, claimed: string[]
     if (draft) {
       if (!byToken[token]) return new Response("{}", { status: 401 });
       const d = account.drafts?.[decodeURIComponent(draft[1]!)];
-      return d ? new Response(JSON.stringify({ id: draft[1], ...(typeof d === "string" ? { status: d } : d) }), { status: 200 }) : new Response("{}", { status: 404 });
+      // As KIFF shows a draft: its cards always, null for none.
+      return d ? new Response(JSON.stringify({ id: draft[1], cards: null, ...(typeof d === "string" ? { status: d } : d) }), { status: 200 }) : new Response("{}", { status: 404 });
     }
     if (url.endsWith("/v1/me/did-this-happen")) {
       if (!byToken[token]) return new Response("{}", { status: 401 });
@@ -4289,6 +4290,68 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     // The new connection alone: the switch begins.
     w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_bbb2" }, { action: "create_client_invoice_bbb2" }] }] } };
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" })).status).toBe(200);
+  });
+
+  // 30 Nov, a test purchase: an improvement drafted "6 a day" as the pay Card's count of calls; it was signed and
+  // installed, and the pay was refused once 6 calls were made. A version's Card is held to a pay's shape as Approve holds it.
+  it("refuses a version whose Card counts a checkout pay's calls, at making, try, switch and install, and switches one held to its purchase rule", async () => {
+    const w = twoVersions();
+    const purchase = { mode: "ask_each_time", currency: "EUR", per_purchase: 500, per_day: 1500, purchases_per_day: 6, categories: ["stationery_stores_office_and_school_supply_stores"] };
+    const payCard = (aggregates: unknown[], pay: Record<string, unknown> = {}) => [
+      { grants: [{ action: "browse_checkout_vqdf" }], aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day" }] },
+      { grants: [{ action: "browse_pay_vqdf", opens: [{ class: "money" }], purchase, ...pay }], aggregates },
+    ];
+    const counted = payCard([{ quantity: "count", limit: 6, window: "calendar_day" }]);
+    const kiffs = payCard([{ quantity: "count", limit: 10000, window: "calendar_day" }]);
+    const draft = (cards: unknown[], status = "draft") => { w.account.drafts = { drf_v2: { status, agent_id: "rae", cards } as never }; };
+    draft(counted);
+    const sw = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
+    expect(sw.status).toBe(409);
+    expect(sw.body.code).toBe("pay_total");
+    expect(String(sw.body.error)).toBe(`version 2's Card covering "browse_pay_vqdf" has a total of 6 on count per calendar_day. A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchase.purchases_per_hour), and its Card's only total is KIFF's count (count, 10000, calendar_day, no per): the checkout's describe and its pay are each a call under that Card. Draft version 2's Card again that way, change nothing else, and show the new version.`);
+    expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).body.code).toBe("pay_total");
+    // KIFF's count beside another total, a count per item, or a per_action_max on the pay: each refused.
+    for (const cards of [
+      payCard([{ quantity: "count", limit: 10000, window: "calendar_day" }, { quantity: "count", limit: 6, window: "calendar_day" }]),
+      payCard([{ quantity: "count", limit: 10000, window: "calendar_day", per: "order_id" }]),
+      payCard([{ quantity: "sum(amount)", limit: 1500, window: "calendar_day" }]),
+      payCard([{ quantity: "count", limit: 10000, window: "calendar_day" }], { per_action_max: [{ quantity: "amount", limit: 500 }] }),
+    ]) {
+      draft(cards);
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" })).body.code, JSON.stringify(cards)).toBe("pay_total");
+    }
+    // Confirmed in KIFF already (signed elsewhere): it doesn't go live either.
+    draft(counted, "confirmed");
+    const live = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana" });
+    expect(live.status).toBe(409);
+    expect(live.body.code).toBe("pay_total");
+    expect(w.agents.versions.get(`t_acme|${RAE}`)?.find((v) => v.live)?.n).toBe(1);
+    // Made with the owner's session: refused before the version is made.
+    w.account.drafts = { drf_v3: { status: "draft", agent_id: "rae", cards: counted } as never };
+    const made = await call(w, "POST", `/v1/tafs/${RAE}/versions`, { token: "ana", body: { note: "Buys up to 6 a day", draft: "drf_v3" } });
+    expect(made.status).toBe(409);
+    expect(String(made.body.error)).toContain(`this version's Card covering "browse_pay_vqdf" has a total of 6 on count per calendar_day.`);
+    expect(w.agents.versions.get(`t_acme|${RAE}`)).toHaveLength(2);
+    // KIFF's answer with no list of Cards (not even null for none) is never a draft with no Card: 503 on every path, nothing done.
+    w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: "unread" } as never, drf_v3: { status: "draft", agent_id: "rae", cards: "unread" } as never };
+    for (const [path, body] of [["versions/2/switch", undefined], ["versions/2/try", undefined], ["versions", { note: "Buys up to 6 a day", draft: "drf_v3" }]] as const) {
+      const r = await call(w, "POST", `/v1/tafs/${RAE}/${path}`, { token: "ana", ...(body ? { body } : {}) });
+      expect(r.status, path).toBe(503);
+      expect(String(r.body.error), path).toContain("couldn't be read to check it");
+    }
+    w.account.drafts = { drf_v2: { status: "confirmed", agent_id: "rae", cards: "unread" } as never };
+    const unread = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana" });
+    expect(unread.status).toBe(503);
+    expect(String(unread.body.error)).toBe("version 2's Card couldn't be read to check it: try again");
+    expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
+    expect(w.agents.versions.get(`t_acme|${RAE}`)).toHaveLength(2);
+    expect(w.agents.versions.get(`t_acme|${RAE}`)?.find((v) => v.live)?.n).toBe(1);
+    // KIFF's count alone, its purchases a day in the purchase rule: the switch begins.
+    draft(kiffs);
+    const ok = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
+    expect(ok.status).toBe(200);
+    expect(ok.body.switching).toMatchObject({ n: 2, draft: "drf_v2" });
   });
 
   // The re-pointed Card is a new revision the owner signs: exactly the version's tools and limits on the new connection.
