@@ -144,7 +144,7 @@ extension TafsCloud {
         }
 
         /// One field, read whole, or nil: a name and a known type; `max` a string's positive whole number of characters,
-        /// and `values` an enum's list of text, each only on its own type.
+        /// and `values` an enum's list of text, never empty, each only on its own type.
         private static func field(_ value: JCS.Value) -> Field? {
             guard case .object(let o) = value, Set(o.keys).isSubset(of: fieldKeys),
                   let name = o["name"]?.string, !name.isEmpty, let type = o["type"]?.string, fieldTypes.contains(type) else { return nil }
@@ -160,6 +160,7 @@ extension TafsCloud {
                     guard let v = item.string else { return nil }
                     values.append(v)
                 }
+                guard !values.isEmpty else { return nil }
                 field.values = values
             } else if type == "enum" {
                 return nil
