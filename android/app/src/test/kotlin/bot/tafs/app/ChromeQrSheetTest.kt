@@ -56,6 +56,7 @@ class ChromeQrSheetTest {
 
   private val asked = mutableListOf<Pair<String, Boolean>>()
   private val cancelled = mutableListOf<String>()
+  private val abandoned = mutableListOf<String>()
 
   /** What the model answers the next claim; a test may change it between scans. */
   private var answer: AppModel.ChromeQrOutcome = AppModel.ChromeQrOutcome.Gone
@@ -76,6 +77,7 @@ class ChromeQrSheetTest {
           claimQr = { text, typed -> asked += text to typed; answer },
           cancelQr = { cancelled += it.pairing },
           scan = { if (scanFails) error("no scanner") else scanned },
+          abandonQr = { abandoned += it.pairing },
         )
       }
     }
@@ -140,5 +142,35 @@ class ChromeQrSheetTest {
     compose.onNodeWithTag(CHROME_QR_TYPE).performClick()
     compose.waitForIdle()
     compose.onNodeWithTag(CHROME_QR_TYPED).assertIsDisplayed()
+  }
+
+  /** Closing the sheet with a claimed code not yet confirmed ends it on planque, at the match question or after Yes. */
+  @Test fun closingTheSheetOnAClaimedCodeEndsIt() {
+    sheet(AppModel.ChromeQrOutcome.Claimed(claimed))
+    compose.onNodeWithTag(CHROME_QR_SCAN).performClick()
+    compose.waitForIdle()
+    compose.onNodeWithText(Words.Common.done).performClick()
+    compose.waitForIdle()
+    assertEquals(listOf("pr_1"), abandoned)
+  }
+
+  @Test fun closingAfterYesBeforeTheConfirmEndsItToo() {
+    sheet(AppModel.ChromeQrOutcome.Claimed(claimed))
+    compose.onNodeWithTag(CHROME_QR_SCAN).performClick()
+    compose.waitForIdle()
+    compose.onNodeWithTag(CHROME_QR_YES).performClick()
+    compose.waitForIdle()
+    compose.onNodeWithText(Words.Common.done).performClick()
+    compose.waitForIdle()
+    assertEquals(listOf("pr_1"), abandoned)
+  }
+
+  @Test fun closingWithNothingClaimedEndsNothing() {
+    sheet(AppModel.ChromeQrOutcome.Gone)
+    compose.onNodeWithTag(CHROME_QR_SCAN).performClick()
+    compose.waitForIdle()
+    compose.onNodeWithText(Words.Common.done).performClick()
+    compose.waitForIdle()
+    assertEquals(emptyList<String>(), abandoned)
   }
 }

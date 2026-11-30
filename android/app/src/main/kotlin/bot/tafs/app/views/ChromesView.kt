@@ -94,6 +94,8 @@ fun ChromesSheet(
   claimQr: suspend (String, Boolean) -> AppModel.ChromeQrOutcome = { _, _ -> AppModel.ChromeQrOutcome.NotACode },
   cancelQr: suspend (ChromePairingInProgress) -> Unit = {},
   scan: (suspend () -> String?)? = null,
+  // Ends a claimed QR pairing the sheet is closed on, in the model's scope (the sheet's ends with it).
+  abandonQr: (ChromePairingInProgress) -> Unit = {},
 ) {
   val scope = rememberCoroutineScope()
   var pairing by remember { mutableStateOf<ChromePairingInProgress?>(null) }
@@ -144,11 +146,17 @@ fun ChromesSheet(
     onDispose { activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
   }
   // The sheet is its own window: the code's secret is kept off it too, not only off the activity behind.
-  DriveSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Theme.background, secure = secret) {
+  // Closing with a QR pairing claimed and not confirmed (at the match question, or after Yes) ends it on planque, rather
+  // than leaving its code held there until it expires.
+  val close = {
+    (matching?.pairing ?: pairing?.takeIf { it.qr })?.let(abandonQr)
+    onClose()
+  }
+  DriveSheet(onDismissRequest = close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Theme.background, secure = secret) {
     Column(Modifier.fillMaxSize().navigationBarsPadding().testTag(CHROMES_SHEET)) {
       Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         Text(Words.Chrome.title, style = scaled(28, FontWeight.Bold, Theme.ink, display = true))
-        Text(Words.Common.done, style = scaled(17, FontWeight.SemiBold, Theme.amber), modifier = Modifier.heightIn(min = 44.dp).tapping(onClick = onClose).padding(top = 8.dp))
+        Text(Words.Common.done, style = scaled(17, FontWeight.SemiBold, Theme.amber), modifier = Modifier.heightIn(min = 44.dp).tapping(onClick = close).padding(top = 8.dp))
       }
       Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         state.chromesError?.let { Panel { Text(it, style = scaled(14, color = Theme.no)) } }

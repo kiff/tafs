@@ -1,0 +1,1 @@
+- **Android: closing the Chrome sheet mid-pairing ends the pairing (Android).** If you close Account › Chrome after scanning a Chrome's code but before confirming, the pairing ends on planque at once instead of waiting to expire. ([docs/android-app.md](../docs/android-app.md), "Pairing a Chrome")
