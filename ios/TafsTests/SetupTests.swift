@@ -2909,6 +2909,39 @@ final class SetupTests: XCTestCase {
         XCTAssertTrue(thread.mayOffer("change", on: confirm), "its other options stay, so the owner can get out of the card")
     }
 
+    /// Coach shows the rules again under the same id once they change, then the confirm that agrees to them: the notice
+    /// moves to its new time, so it's drawn right above that confirm and its Agree, never far up the thread. A notice shown
+    /// again with the same words, or any other card shown again, stays where it first appeared.
+    func testARulesNoticeShownAgainWithOtherWordsMovesToItsNewTime() throws {
+        func at(_ s: Int) -> Date { Date(timeIntervalSince1970: 1_800_000_000 + Double(s)) }
+        let first = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €50 a purchase"}"#)
+        let again = try SetupTests.component(#"{"type":"notice","id":"rules-1","text":"At most €5 a purchase"}"#)
+        let plan = try SetupTests.component(#"{"type":"steps","id":"plan","steps":[{"label":"Read","status":"done"}]}"#)
+        let confirm = try SetupTests.component(#"{"type":"confirm","id":"agree-1","agrees":"rules-1","text":"Do you agree to these rules?","options":[{"value":"agree","label":"Agree"},{"value":"change","label":"Change something"}]}"#)
+        let folded = SetupThread.fold([
+            TafsCloud.Shown(at: at(1), session: "s1", run: "r1", component: first),
+            TafsCloud.Shown(at: at(2), session: "s1", run: "r1", component: plan),
+            TafsCloud.Shown(at: at(3), session: "s1", run: "r1", component: first),
+            TafsCloud.Shown(at: at(4), session: "s1", run: "r1", component: plan),
+            TafsCloud.Shown(at: at(9), session: "s1", run: "r2", component: again),
+            TafsCloud.Shown(at: at(10), session: "s1", run: "r2", component: confirm),
+        ])
+        let notice = try XCTUnwrap(folded.first { $0.ref == "s1#rules-1" })
+        XCTAssertEqual(notice.firstAt, at(9), "other words: drawn at the new time")
+        XCTAssertEqual(notice.component.text, "At most €5 a purchase")
+        XCTAssertEqual(folded.first { $0.ref == "s1#plan" }?.firstAt, at(2), "any other card shown again stays where it was")
+        XCTAssertEqual(SetupThread.fold([
+            TafsCloud.Shown(at: at(1), session: "s1", run: "r1", component: first),
+            TafsCloud.Shown(at: at(3), session: "s1", run: "r1", component: first),
+        ]).first?.firstAt, at(1), "the same words: it stays")
+        var thread = SetupThread()
+        thread.components = folded
+        let shown = try XCTUnwrap(folded.first { $0.ref == "s1#agree-1" })
+        XCTAssertTrue(thread.mayOffer("agree", on: shown), "its notice is the newest, right above it, with words")
+        let items = thread.items.compactMap { item -> String? in if case .component(let c) = item { return c.ref }; return nil }
+        XCTAssertEqual(Array(items.suffix(2)), ["s1#rules-1", "s1#agree-1"], "the rules are drawn right above the confirm")
+    }
+
     /// A rules notice as tafs cloud returns it, with `rules` entries carrying fields the app doesn't know (`title`,
     /// `currency`, `limits`), `lines` and `lang`, reads whole: the app never draws `rules` or `lines`, so nothing in them can
     /// keep the notice's `text` off the screen. Its confirm's `agrees` reads too.

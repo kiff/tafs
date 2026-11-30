@@ -541,12 +541,19 @@ struct SetupThread: Equatable {
 
     /// Folds components as the conversation lists them, oldest first: the latest version of
     /// each card (`ref`, never the bare id: Coach can use one again), at the time it first
-    /// appeared.
+    /// appeared. A notice shown again with other words is drawn at its new time, not the first
+    /// one's: Coach shows the rules again under the same id once they change, and the confirm
+    /// that agrees to them comes right after. Kept at the first time, the new rules were drawn
+    /// far above, where the owner never looked, and the confirm stood alone. The same as Android's.
     static func fold(_ shown: [TafsCloud.Shown]) -> [ShownComponent] {
         var out: [ShownComponent] = []
         for s in shown {
             let ref = s.key ?? ShownComponent.ref(s.session, s.component.id)
             if let i = out.firstIndex(where: { $0.ref == ref }) {
+                if s.component.type == .notice, s.component != out[i].component {
+                    out[i] = ShownComponent(firstAt: s.at, session: out[i].session, run: s.run, component: s.component, answer: s.answer, key: out[i].key)
+                    continue
+                }
                 out[i].component = s.component
                 // tafs cloud puts an answer on the latest card with its id: a card shown again waits anew.
                 out[i].answer = s.answer

@@ -1094,7 +1094,9 @@ with nothing in it keeps Needs you. The sample draws its own brief (`-brief YES`
 
 A rules notice (`type: "notice"`) carries every rule in its `text`, one per line, in the owner's language, as tafs cloud
 words them (with `lines` or without), and the app draws that `text` under its title, as any notice. Its `rules` are data
-for tafs cloud's own checks, never drawn. The confirm that agrees to it names it (`agrees: "<notice id>"`), and
+for tafs cloud's own checks, never drawn. A notice shown again with other words (Coach redrafting the rules under the
+same id) is drawn at its new time, right above the confirm that follows it, never left where the first one was
+(`SetupThread.fold`, as Android). The confirm that agrees to it names it (`agrees: "<notice id>"`), and
 **offers its Agree only under that notice** (`SetupThread.mayAgree`): the newest card with that id at or before the
 confirm in the same conversation (the later in the thread, at the same time) must be the notice, with words. Coach can
 show an id again, and tafs cloud judges against the newest notice, so an older one with words never stands in for a newer
