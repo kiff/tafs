@@ -234,14 +234,17 @@ final class KIFFTests: XCTestCase {
         let words = [["Read your tafs"], ["Send an email · only to: a@desk.example", "May do what can't be undone"]]
 
         XCTAssertFalse(KIFFClient.cardsUnworded(body: body([reads, opens]), drawn: words), "each Card drawn with KIFF's lines")
-        XCTAssertFalse(KIFFClient.cardsUnworded(body: body([reads]), drawn: [[]]), "a Card that opens nothing needs no lines of KIFF's")
+        XCTAssertFalse(KIFFClient.cardsUnworded(body: body([reads]), drawn: [["Read your tafs"]]), "a Card that opens nothing, drawn")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: body([opens, reads]), drawn: [["Read your tafs"]]),
+                      "a preview that dropped the opening Card: the next Card's lines never stand in for it")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: body([reads, reads]), drawn: [["Read your tafs"]]), "fewer Cards drawn than signed, whatever they grant")
         XCTAssertTrue(KIFFClient.cardsUnworded(body: body([reads, opens]), drawn: [["Read your tafs"], []]), "an opening drawn with no lines")
         XCTAssertTrue(KIFFClient.cardsUnworded(body: body([reads, scoped]), drawn: [["Read your tafs"], ["  "]]), "a scope drawn with blank lines")
         XCTAssertTrue(KIFFClient.cardsUnworded(body: body([reads, opens]), drawn: [["Read your tafs"]]), "fewer Cards drawn than the body holds")
-        XCTAssertTrue(KIFFClient.cardsUnworded(body: body([["grants": [["action": "x", "opens": "irreversible"] as [String: Any]]] as [String: Any]]), drawn: [[]]), "an opening that isn't a list")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: body([["grants": [["action": "x", "opens": "irreversible"] as [String: Any]]] as [String: Any]]), drawn: [["A line"]]), "an opening that isn't a list")
         XCTAssertTrue(KIFFClient.cardsUnworded(body: Data("not json".utf8), drawn: words), "a body that doesn't read")
         XCTAssertTrue(KIFFClient.cardsUnworded(body: Data(#"{"cards":{"x":1}}"#.utf8), drawn: words), "cards that aren't a list")
-        XCTAssertFalse(KIFFClient.cardsUnworded(body: body([["grants": [["action": "x", "opens": [] as [Any], "resources": NSNull()] as [String: Any]]] as [String: Any]]), drawn: [[]]), "an empty opening list and a null scope")
+        XCTAssertFalse(KIFFClient.cardsUnworded(body: body([["grants": [["action": "x", "opens": [] as [Any], "resources": NSNull()] as [String: Any]]] as [String: Any]]), drawn: [["A line"]]), "an empty opening list and a null scope")
     }
 
     func testDeviceSignInPendingThenToken() async throws {

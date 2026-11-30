@@ -1563,21 +1563,25 @@ final class KIFFClient {
     }
 
     /// Coach's own Cards, as tafs cloud built the draft's body (`{"cards": […]}`), against the lines of KIFF's preview of
-    /// them that the step drew, Card for Card: a Card that opens a category or is scoped (`resources`) with none of KIFF's
-    /// lines drawn for it, or past the last Card drawn, is never signed. A body that doesn't read is never signed either.
+    /// them that the step drew, Card for Card: fewer Cards drawn with lines than the body holds, or a Card that opens a
+    /// category or is scoped (`resources`) with none of KIFF's lines drawn for it, is never signed. A body that doesn't read
+    /// is never signed either.
     /// These Cards go to KIFF without being read back through `draft(id:)`, so they're checked here before the Face ID,
     /// as the drafts the phone reads are (`opensUnworded`), and as Android's and the Mac's.
     static func cardsUnworded(body: Data, drawn: [[String]]) -> Bool {
         guard let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any] else { return true }
         guard let raw = object["cards"] else { return false }
         guard let cards = raw as? [[String: Any]] else { return true }
+        // A preview drops a Card it can't word, so its Cards would no longer line up with the body's: fewer Cards drawn
+        // with lines than the body holds is refused whatever they grant, since the owner would sign Cards they didn't read.
+        let readable = drawn.filter { lines in lines.contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
+        if readable.count < cards.count { return true }
         for (i, card) in cards.enumerated() {
             let grants = card["grants"] as? [[String: Any]] ?? []
+            // An opening that isn't a list isn't a Card KIFF drafted: nothing is signed.
+            if grants.contains(where: { g in g["opens"].map { !($0 is NSNull) && !($0 is [Any]) } ?? false }) { return true }
             let worded = grants.allSatisfy { grant in
-                let opens: Bool = {
-                    guard let o = grant["opens"], !(o is NSNull) else { return false }
-                    return (o as? [Any]).map { !$0.isEmpty } ?? true
-                }()
+                let opens = (grant["opens"] as? [Any]).map { !$0.isEmpty } ?? false
                 let scoped = grant["resources"].map { !($0 is NSNull) } ?? false
                 return !opens && !scoped
             }
