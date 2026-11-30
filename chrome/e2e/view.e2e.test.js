@@ -89,6 +89,22 @@ test("a show-more whose script heads off the run's sites answers off_site, and o
   assert.ok(!h.sites.hits.some((x) => x.startsWith("other.test /?from=view")));
 });
 
+test("a show-more whose script opens a WebSocket answers sent_data, and the shop's server sees no handshake (0.2.28)", { skip }, async () => {
+  const { run, page } = await opened("ws");
+  const before = h.sites.hits.filter((x) => x.startsWith("shop.test /live")).length;
+  const r = await send({ op: "view", run, read_id: page.read_id, view: { ref: node(page, "button", "Show live prices").ref, kind: "page" } });
+  assert.equal(r.ok, false);
+  assert.equal(r.error.code, "sent_data");
+  assert.equal(h.sites.hits.filter((x) => x.startsWith("shop.test /live")).length, before, "no handshake reached the shop");
+});
+
+test("after an open, a view act needs a read of the page first (0.2.28)", { skip }, async () => {
+  const { run, page } = await opened("stale-open");
+  await send({ op: "open", run, url: h.sites.url("shop.test", "/view?page=2") });
+  const r = await send({ op: "view", run, read_id: page.read_id, view: { ref: node(page, "link", "Next page").ref, kind: "link" } });
+  assert.equal(r.error.code, "page_changed");
+});
+
 test("a target the read gave no act, a stale read and a wrong kind are refused, with nothing done", { skip }, async () => {
   const { run, page } = await opened("refused");
   const cart = await send({ op: "view", run, read_id: page.read_id, view: { ref: node(page, "button", "In den Warenkorb").ref, kind: "page" } });

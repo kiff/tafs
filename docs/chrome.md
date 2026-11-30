@@ -882,7 +882,8 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
   (its own list item, tile or `article`), contains a refused word, in the page's language as well as English (the lists
   are in the vector: en, de, fr, es, ja); a consent banner's buttons (a person's choice, never a taf's); any target on a
   page that pays; anything off the grant's sites, the final address after redirects included; a target from any read but
-  the latest.
+  the latest. An open, an act or a hand-over forgets the latest structured read (0.2.28), since it can move or change the
+  page: a view act after one needs a new `read_page` first, and answers `page_changed` until then.
 - **Two guards, as for acts today.** planque never sees the page, so it checks the step against the latest read before
   it goes out: the ref is in that read, carries `act` of the step's kind, a link's `url` is on the grant's sites, and its
   name hits no refused word (planque runs the same lists). The reader's own check, on the page itself, is the second.
@@ -900,7 +901,8 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
     view act is refused before it runs (`browser_unavailable`); it never answers as if it had succeeded.
   - **What counts:** a blocked request with a body **to the grant's sites, or to a payment host** (the vector's
     `payment_hosts`) answers `sent_data`, and a page off the sites `off_site`, with nothing done on the shop. A tracker's
-    blocked beacon elsewhere is blocked all the same, and doesn't fail the act.
+    blocked beacon elsewhere is blocked all the same, and doesn't fail the act. **A new WebSocket is a send wherever it
+    goes** (0.2.28): what it would carry isn't seen, so it's blocked and the act answers `sent_data`, in both browsers.
   - **After a `select` or `page` act,** an address whose path holds a cart or checkout word (the vector's `cart_paths`)
     answers `refused_word`.
   - **What the fence can't stop**, so nothing relies on it: a `GET` with a side effect (a `GET` beacon; a link into a

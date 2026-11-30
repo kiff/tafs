@@ -1004,6 +1004,12 @@ export class Runner {
     // run's. Its next read, act or hand-over is refused, until it opens a page, in a tab of its own.
     if (run.taken.size && ["read", "act", "hand", "read_page", "find", "view"].includes(step.op)) return { error: { code: "given_back" } };
     if (step.op === "open") run.taken.clear();
+    // A view act is planned from a structured read of the page as it is: an open, an act or a hand-over can move or change
+    // it, so the latest one is forgotten and a view act needs a read of the page first (page_changed until then).
+    if (["open", "act", "hand"].includes(step.op)) {
+      run.treeRead = null;
+      run.treeActs = null;
+    }
     switch (step.op) {
       case "open":
         return this.open(run, step.url);
@@ -1626,7 +1632,14 @@ export class Runner {
     // send the fence stopped went to the run's sites or a payment host.
     let sent = false;
     const onBlocked = (d) => {
-      if (!/ERR_BLOCKED_BY_CLIENT/.test(String(d.error || "")) || /^(GET|HEAD)$/i.test(d.method || "")) return;
+      if (!/ERR_BLOCKED_BY_CLIENT/.test(String(d.error || ""))) return;
+      // A new WebSocket the fence stopped is a send, wherever it went: what it would carry isn't seen (as the hosted
+      // browser answers, 0.2.28).
+      if (d.type === "websocket") {
+        sent = true;
+        return;
+      }
+      if (/^(GET|HEAD)$/i.test(d.method || "")) return;
       let host = "";
       try {
         host = new URL(d.url).hostname;

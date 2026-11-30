@@ -60,7 +60,8 @@ const VIEW = (port, pageNo) => page("TVs", `<main><h1>TVs</h1><p id="order">Orde
 <ul aria-label="Products"><li><span>TV ${pageNo}A</span> <span>288 €</span></li><li><span>TV ${pageNo}B</span> <span>319 €</span></li></ul>
 <a id="next" href="/view?page=${pageNo + 1}">Next page</a>
 <button id="more" type="button" onclick="location.href = 'https://other.test:${port}/?from=view'">Show more</button>
-<button id="cart" type="button">In den Warenkorb</button></main>`);
+<button id="cart" type="button">In den Warenkorb</button>
+<button id="live" type="button" onclick="window.__ws = new WebSocket('wss://shop.test:${port}/live'); document.getElementById('order').textContent = 'Live'">Show live prices</button></main>`);
 
 /** What only the person's own page holds, before a run joins their tab: a read or a result that carries it has read their page. */
 export const PERSON_WORDS = "Private notes the person had open";
