@@ -253,11 +253,12 @@ Gradle needs a JDK 17 or later; Android Studio's own (`jbr`) does. The build use
 Android Gradle plugin 9.5 on Gradle 9.6.0, which the wrapper fetches and checks against its
 checksum; Android Studio needs to support that plugin version to open the project. On Windows,
 `gradlew.bat`. CI (`.github/workflows/android.yml`) runs the unit tests and the debug
-builds on every pull request that touches `android/`, and the UI tests on an emulator. After them, on the same
-emulator, it builds the release APK (minified by R8), signs it with the debug key, installs it and starts it
-(`play/check_release_starts.sh`), and fails if the app's process dies or the crash log names it: a debug build doesn't
-run R8, so only this catches code R8 removed that the app reaches by reflection at start (Android 144 closed at every
-launch that way). The UI
+builds on every pull request that touches `android/`, and the UI tests on an emulator. Beside them, the `release-start`
+job takes the release APK the `test` job built (minified by R8, the one artifact), signs it with the debug key, installs it on
+its own emulator and starts it (`play/check_release_starts.sh`), and fails if the app's process dies or the crash log names
+it: a debug build doesn't run R8, so only this catches code R8 removed that the app reaches by reflection at start (Android
+144 closed at every launch that way). A release goes to Play only after it passed. Both emulator jobs boot from a cached AVD
+snapshot (`avd-34-google_apis-x86_64-v1`), made once on a miss. The UI
 tests run in a debug-only `TestHostActivity` (`createStableComposeRule`), which takes configuration
 changes in place: on a just-booted emulator the system settles after the first test starts, and an
 ordinary activity recreated then would drop the test's screen ("No compose hierarchies found").
@@ -279,6 +280,12 @@ or on a merge to main that raises `versionCode` (the `version` job compares it w
 before), once `test` and `ui` passed, in the `android-release` environment. No reviewer is required: an
 internal release goes out on that merge, with CI, the reviews and the internal track as its
 guardrails. Promoting a release beyond internal (Play review) is the owner's, in Play.
+
+**One Play edit at a time.** On Play, a newer edit for the app makes an edit still open expire (on 30 Nov a status read cut
+159's upload: "This edit has expired"). The phone's release and the watch's share one concurrency group (`play-edits`, never
+cancelling a running one). Play status isn't in it, since a group keeps one waiting job and a third would cancel a waiting
+release. Instead it steps aside: while an Android run that can upload (a push to main or a run by hand) is queued or running,
+it opens no edit and says so, and the next run reads.
 
 **To Play's internal track, with no upload by hand.** Once the repository variable
 `PLAY_UPLOAD` is `on`, the release job sends the signed bundle to Play's **internal** track
@@ -1401,6 +1408,16 @@ that disagrees with the mark is never signed (`AppModel.stepMatchesMark`): `card
 is read again. No mark: any step.
 iPhone and iPad draw it the same way.
 
+**A taf with no app** (docs/chat.md, tafs cloud's `markNoApp`): a taf that works only from its door has an
+approval card with KIFF's draft and no grant (`AppModel.isNoAppCard`). There's no connection to draw, so the card
+draws only KIFF's draft (`NoAppApproval`, `DraftCardsView`). It offers Approve only on tafs cloud's mark that the
+fingerprint signs the Card (`signs.card == true`, not `takes: "none"`), with the draft read at a version and holding no Card
+(`noAppOffered`). Unmarked, `card: false`, a draft with a Card or one not read yet: Decline only. The app never treats
+a missing grant as "no app". Approve sends `{draft, shown_draft, session}` with **no `grant` key**, nothing in `can`, and
+signs only a `cards` step for that draft at the version shown (`tafs.cards.v1`, `expectedApprovalMessage`); any other
+step is refused before a prompt. Such a card waits on no planque grant (`cardsWaiting` leaves it out), so it never
+sits on "Reading what it asks for…". As the Mac (tafs-macos#330) does.
+
 **One fingerprint for a key and its Card** (`kiff.requests.v1`, docs/secure-connection.md). From
 Coach's card with a Card's draft, on a phone with an approval key, the key sheet's button asks tafs
 cloud for the step with `can: ["key_and_cards"]` (`AppModel.approveCoachWithKey`). When tafs cloud
@@ -1686,6 +1703,11 @@ word is tafs cloud's; the app works out nothing: not which way, not "soon", not 
   is a new grant and Card, approved as any Card change. A site without its name is left out; a health without its line, a
   browsing without its way's title, or a switch without its button or ask isn't drawn, and the rest of the setup still
   reads.
+- **A route a site refused** ([api.md](api.md), "A route a site refused has no switch"): when `browsing` carries `refused`,
+  `BrowsingSection` draws its `words` as sent (`taf-browsing-refused`) and its sites, in the switch's place, and offers no
+  button. A `refused` in any shape but null takes the switch away, even one sent beside it, and even one with no words to
+  draw (`LenientBrowsing`). A site that isn't text or is blank is left out, and direction marks are taken out of the rest.
+  As the iPhone and the Mac do.
 
 ## Help: Chrome and the emailed code (Android follows)
 

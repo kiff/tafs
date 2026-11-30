@@ -180,6 +180,7 @@ export const sk: Words = {
   browse_chrome_fact_blocked: "Banky a správcovia hesiel zostávajú zablokovaní, kým každého z nich nepovolí váš telefón.",
   browse_chrome_paired: (name) => `Spárované s ${name}`,
   browse_switch_to_chrome: "Použiť namiesto toho váš Chrome",
+  browse_refused: "Tento web odmietol automatizované prehliadanie.",
   browse_switch_to_cloud: "Použiť namiesto toho cloudový prehliadač",
   browse_switch_ask_chrome: (taf, site) => `Zmeň ${taf}, aby pre ${site} používal môj Chrome.`,
   browse_switch_ask_cloud: (taf, site) => `Zmeň ${taf}, aby pre ${site} používal cloudový prehliadač.`,

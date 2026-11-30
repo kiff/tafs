@@ -186,6 +186,7 @@ export const nl: Words = {
   browse_chrome_fact_blocked: "Banken en wachtwoordmanagers blijven geblokkeerd, tenzij je telefoon ze een voor een toestaat.",
   browse_chrome_paired: (name) => `Gekoppeld aan ${name}`,
   browse_switch_to_chrome: "Toch je Chrome gebruiken",
+  browse_refused: "Deze site heeft geautomatiseerd browsen geweigerd.",
   browse_switch_to_cloud: "Toch de cloudbrowser gebruiken",
   browse_switch_ask_chrome: (taf, site) => `Ik wil dat ${taf} mijn Chrome gebruikt voor ${site}.`,
   browse_switch_ask_cloud: (taf, site) => `Ik wil dat ${taf} de cloudbrowser gebruikt voor ${site}.`,

@@ -180,6 +180,7 @@ export const bg: Words = {
   browse_chrome_fact_blocked: "Банките и мениджърите на пароли остават блокирани, освен ако телефонът ви не разреши всеки от тях.",
   browse_chrome_paired: (name) => `Сдвоено с ${name}`,
   browse_switch_to_chrome: "Използвайте вашия Chrome вместо това",
+  browse_refused: "Този сайт отказа автоматизираното сърфиране.",
   browse_switch_to_cloud: "Използвайте облачния браузър вместо това",
   browse_switch_ask_chrome: (taf, site) => `Промени ${taf} да използва моя Chrome за ${site}.`,
   browse_switch_ask_cloud: (taf, site) => `Промени ${taf} да използва облачния браузър за ${site}.`,
