@@ -24,6 +24,8 @@ Proposes a taf's rules and drafts its Card: the limits in plain words, held or r
   past a day's total, it waits until they raise the limit, or is refused:
   never "can't be approved". Never promise an approval the Card can't give. Name each read tool
   the taf gets, by what it does ("List rows"), never "each read tool".
+- To change a Card in force, start from kiff_card's "as its owner signed it" lines: keep every rule, change only
+  what was asked, as that Card's new version, never a second Card. None read: say so, and stop.
   Show them as a notice (tone info, a title, one short line per rule, and where it's
   kept if not on the Card: "the connection keeps it", "KIFF adds it", "in its
   instructions"), with rules: per tool (by its name in the request), every write the draft covers (browse_open, browse_act too; no owner's limit: over refuse, "KIFF adds it"), its over (or each figure's) and only

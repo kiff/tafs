@@ -126,6 +126,11 @@ export interface CardView {
   each_item?: string[];
   /** The KIFF Cards it shows as one, when it's a draft's several (grouped): what this Card is, all of it. */
   ids?: string[];
+  /**
+   * The Card in force in KIFF's own words, as its owner signed it: what it opens, its purchase rule, its totals, as KIFF's
+   * mandates read sends them (`lines`). The apps draw these as sent, as they draw a draft's; absent when KIFF sends none.
+   */
+  lines?: string[];
 }
 
 /**
@@ -172,6 +177,8 @@ export interface Mandate {
     unit_missing?: { tools?: string[] | null; connected?: boolean | null } | null;
   }[] | null;
   active: boolean;
+  /** The Card in KIFF's own words, as its owner signed it, its purchase rule included. */
+  lines?: string[] | null;
   valid_until?: string | null;
   revoked_at?: string | null;
   on_exceed?: string | null;
@@ -451,10 +458,13 @@ export function cardView(m: Mandate, lang: Lang = "en"): CardView {
     return [{ tool: c.tool, title, lines }];
   });
   const each_item = (m.aggregates ?? []).filter((a) => a.per).map((a) => eachItemWords(a, lang));
+  // KIFF's own lines, passed through as sent: only strings, never empty ones.
+  const signed = (m.lines ?? []).filter((l): l is string => typeof l === "string" && l.trim() !== "");
   return {
     id: m.id, title: m.title?.trim() || lines[0]?.label || "No actions yet", environment, live: isLive(environment),
     active: m.active, expires: m.valid_until ?? null, rules: lines, total, calls, ...(counted.length ? { counted } : {}),
     ...(each_item.length ? { each_item } : {}),
+    ...(signed.length ? { lines: signed } : {}),
   };
 }
 
@@ -518,6 +528,7 @@ export function oneCard(views: CardView[]): CardView {
     calls: views.find((v) => v.calls)?.calls ?? null,
     ...(counted.length ? { counted } : {}),
     ...(eachItem.length ? { each_item: eachItem } : {}),
+    ...(views.some((v) => v.lines?.length) ? { lines: [...new Set(views.flatMap((v) => v.lines ?? []))] } : {}),
     ids: views.map((v) => v.id),
   };
 }
