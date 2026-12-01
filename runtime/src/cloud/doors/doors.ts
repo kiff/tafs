@@ -645,7 +645,8 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       try {
         await cfg.email.send({
           from: `${taf.name.replace(/[<>"\n]/g, "")} <${from}>`, to: owner,
-          subject: ow.door_mail_answered_subject(oneLine(taf.name, HELD_MAIL.nameChars), oneLine(reply.name || reply.to, HELD_MAIL.nameChars)),
+          // The writer's name or address, inactive in the subject too: a phone's preview or a client may link it there.
+          subject: ow.door_mail_answered_subject(oneLine(taf.name, HELD_MAIL.nameChars), defang(oneLine(reply.name || reply.to, HELD_MAIL.nameChars))),
           // What a stranger steered the taf into writing is never live in the owner's inbox: the sent text, the
           // writer's name and subject have their links, domains and addresses inactive, as a held reply's (defang).
           text: `${ow.door_mail_answered_body(taf.name, defang(oneLine(reply.name || reply.to, HELD_MAIL.nameChars)), reply.subject ? ow.door_mail_about(defang(oneLine(reply.subject, HELD_MAIL.subjectChars))) : "")}\n\n${defang(text)}`,
@@ -716,7 +717,7 @@ async function mailOwnerHeld(ctx: DoorsContext, cfg: DoorsConfig, tenant: string
         ? w.door_mail_held_concern(taf.name, who, about, concerns.map((c) => concernWords(w, c)).join(w.door_mail_reasons_join))
         : `${w.door_mail_held_text(taf.name, who, about)}\n\n${defang(text)}`;
     await cfg.email.send({
-      from: `${taf.name.replace(/[<>"\n]/g, "")} <${door.address}>`, to: owner, subject: w.door_mail_held_subject(oneLine(taf.name, HELD_MAIL.nameChars), name),
+      from: `${taf.name.replace(/[<>"\n]/g, "")} <${door.address}>`, to: owner, subject: w.door_mail_held_subject(oneLine(taf.name, HELD_MAIL.nameChars), who),
       text: body, idempotencyKey: hash("door-owner-held", ref), notice: true,
     });
   } catch (err) {

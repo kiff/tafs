@@ -3092,6 +3092,8 @@ describe("a door that answers any proven sender", () => {
     const told = w.outbox.find((o) => o.to === "ana@acme.example")!;
     expect(told.text).toContain("a reply to Pay at evil[.]example now");
     expect(told.text).not.toMatch(/evil\.example/);
+    // The subject too: a phone's preview or a client may link an address there.
+    expect(told.subject).toBe("Refunds: a reply to Pay at evil[.]example now is waiting for you");
   });
 
   it("mails only why a reply held for a concern waits, never its text", async () => {
@@ -3155,6 +3157,7 @@ describe("a door that answers any proven sender", () => {
     await emailHook(w, mail(w, { from: "Ben at pay.evil.example <ben@partner.example>", subject: "See shop.evil.example" }));
     await finish(w, w.agents.runs.find((x) => x.agent === REFUNDS)!, "Confirm at https://evil.example/x or evil.example/y.");
     const copy = w.outbox.find((o) => o.to === "ana@acme.example")!;
+    expect(copy.subject).not.toMatch(/evil\.example/);
     expect(copy.text).toContain("hxxps://evil[.]example/x");
     expect(copy.text).not.toMatch(/https?:\/\//i);
     expect(copy.text).not.toMatch(/evil\.example/i);
