@@ -100,7 +100,7 @@ struct BrandEditView: View {
             }
             Section(w.fields["footer"] ?? "") {
                 ForEach(draft.footer.keys.sorted(), id: \.self) { lang in
-                    TextField(lang, text: Binding(get: { draft.footer[lang] ?? "" }, set: { draft.footer[lang] = $0 }))
+                    DriveField(lang, text: Binding(get: { draft.footer[lang] ?? "" }, set: { draft.footer[lang] = $0 }))
                         .accessibilityLabel("\(w.fields["footer"] ?? "") \(lang)")
                 }
                 let unused = brand.limits.languages.filter { draft.footer[$0] == nil }
@@ -118,8 +118,8 @@ struct BrandEditView: View {
             Section {
                 ForEach($draft.links) { $link in
                     VStack(alignment: .leading, spacing: 6) {
-                        TextField(w.fields["links"] ?? "", text: $link.label)
-                        TextField("https://", text: $link.url)
+                        DriveField(w.fields["links"] ?? "", text: $link.label)
+                        DriveField("https://", text: $link.url)
                             .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                         if let remove = w.actions["link_remove"] {
                             Button(remove, role: .destructive) { draft.links.removeAll { $0.id == link.id } }
@@ -184,14 +184,14 @@ struct BrandEditView: View {
 
     private func field(_ key: String, _ text: Binding<String>, help: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            TextField(w.fields[key] ?? "", text: text).accessibilityIdentifier("brand.field.\(key)")
+            DriveField(w.fields[key] ?? "", text: text).accessibilityIdentifier("brand.field.\(key)")
             if let help { Text(help).scaledFont(13).foregroundColor(Theme.dim) }
         }
     }
 
     private func colourField(_ key: String, _ hex: Binding<String>) -> some View {
         HStack {
-            TextField(w.fields[key] ?? "", text: hex)
+            DriveField(w.fields[key] ?? "", text: hex)
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
                 .scaledFont(15, design: .monospaced)
             if let colour = BrandView.colour(hex.wrappedValue.lowercased()) {
@@ -321,10 +321,12 @@ struct BrandSignSheet: View {
                 Section {
                     Text(check.prompt).scaledFont(15, weight: .semibold).fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("brand.sign-prompt")
-                    Button(Words.Approval.approve) { Task { await approve() } }
-                        .buttonStyle(PrimaryButtonStyle())
-                        .disabled(!Self.approvable(check, logoVerified: logoVerified, busy: busy))
-                        .accessibilityIdentifier("brand.sign-approve")
+                    ApprovalGate {
+                        Button(Words.Approval.approve) { Task { await approve() } }
+                            .buttonStyle(PrimaryButtonStyle())
+                            .disabled(!Self.approvable(check, logoVerified: logoVerified, busy: busy))
+                            .accessibilityIdentifier("brand.sign-approve")
+                    }
                     Text(Words.Coach.approvingAsks(biometry: "\(Biometry.name)")).scaledFont(12).foregroundColor(Theme.dim)
                 }
             }
