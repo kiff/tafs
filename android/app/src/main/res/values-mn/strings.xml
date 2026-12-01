@@ -1072,6 +1072,12 @@
     <string name="connect_opening_sign_in">Нэвтрэх хуудсыг нээж байна…</string>
     <string name="connect_other_connections">Бусад холболт</string>
     <string name="connect_other_connections_stay_connected_no">" %1$s-ийг ашигладаг бусад taf-ууд хандах эрхээ хадгална. Хэрэв тэнд ижил бүртгэлийг өөр taf ашиглахгүй бол нэвтрэлт %2$s дээр хүчингүй болно; үгүй бол сүүлчийнх нь хасагдахад."</string>
+    <string name="connect_picked_change">Хандах файлуудаа сонгох</string>
+    <string name="connect_picked_changing">Файл сонгож байна…</string>
+    <string name="connect_picked_not_opened">Файл сонгох хуудас нээгдсэнгүй. Юу ч өөрчлөгдсөнгүй.</string>
+    <string name="connect_picked_nothing_picked">Файл сонгоогүй. Юу ч өөрчлөгдсөнгүй.</string>
+    <string name="connect_picked_reaches">Зөвхөн эдгээрт хандана: %1$s</string>
+    <string name="connect_picked_sign">%1$s-д зөвхөн эдгээрт хандахыг зөвшөөрөх: %2$s</string>
     <string name="connect_profile_words_not_read">Энэ холболтод зориулсан KIFF-ийн үгсийг уншиж чадсангүй. %1$s</string>
     <string name="connect_profile_words_unread">Энэ холболтод зориулсан KIFF-ийн үгсийг хараахан уншаагүй байна. Юу ч зөвшөөрөгдсөнгүй.</string>
     <string name="connect_prompt_connect">%1$s-ийг %2$s-д холбох</string>

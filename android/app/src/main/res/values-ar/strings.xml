@@ -1232,6 +1232,12 @@
     <string name="connect_opening_sign_in">جارٍ فتح تسجيل الدخول…</string>
     <string name="connect_other_connections">اتصالات أخرى</string>
     <string name="connect_other_connections_stay_connected_no">" تحتفظ بقية tafs التي تستخدم %1$s بوصولها. وإن لم يستخدم أي taf آخر الحساب نفسه هناك، يُلغى تسجيل الدخول لدى %2$s؛ وإلا فعند إزالة آخرها."</string>
+    <string name="connect_picked_change">اختر الملفات التي يصل إليها</string>
+    <string name="connect_picked_changing">جارٍ اختيار الملفات…</string>
+    <string name="connect_picked_not_opened">لم تُفتح صفحة اختيار الملفات. لم يتغير شيء.</string>
+    <string name="connect_picked_nothing_picked">لم يتم اختيار أي ملفات. لم يتغير شيء.</string>
+    <string name="connect_picked_reaches">يصل فقط إلى: %1$s</string>
+    <string name="connect_picked_sign">السماح لـ %1$s بالوصول فقط إلى: %2$s</string>
     <string name="connect_profile_words_not_read">تعذّرت قراءة كلمات KIFF لهذا الاتصال. %1$s</string>
     <string name="connect_profile_words_unread">لم تُقرأ كلمات KIFF لهذا الاتصال بعد. لم تتم الموافقة على شيء.</string>
     <string name="connect_prompt_connect">ربط %1$s بـ %2$s</string>

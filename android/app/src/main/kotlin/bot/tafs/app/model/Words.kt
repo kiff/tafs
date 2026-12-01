@@ -1106,6 +1106,14 @@ object Words {
     val openingSignIn: String get() = Res.s(R.string.connect_opening_sign_in)
     val otherConnections: String get() = Res.s(R.string.connect_other_connections)
     fun otherConnectionsStayConnectedNo(vendor: String, vendor2: String): String = Res.s(R.string.connect_other_connections_stay_connected_no, vendor, vendor2)
+    object Picked {
+      val change: String get() = Res.s(R.string.connect_picked_change)
+      val changing: String get() = Res.s(R.string.connect_picked_changing)
+      val notOpened: String get() = Res.s(R.string.connect_picked_not_opened)
+      val nothingPicked: String get() = Res.s(R.string.connect_picked_nothing_picked)
+      fun reaches(files: String): String = Res.s(R.string.connect_picked_reaches, files)
+      fun sign(app: String, files: String): String = Res.s(R.string.connect_picked_sign, app, files)
+    }
     fun profileWordsNotRead(why: String): String = Res.s(R.string.connect_profile_words_not_read, why)
     val profileWordsUnread: String get() = Res.s(R.string.connect_profile_words_unread)
     object Prompt {

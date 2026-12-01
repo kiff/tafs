@@ -1072,6 +1072,12 @@
     <string name="connect_opening_sign_in">Се отвора најавата…</string>
     <string name="connect_other_connections">Други врски</string>
     <string name="connect_other_connections_stay_connected_no">" Другите tafови што го користат %1$s го задржуваат пристапот. Ако ниеден друг taf не ја користи истата сметка таму, најавата се отповикува кај %2$s; инаку, кога ќе се отстрани последниот."</string>
+    <string name="connect_picked_change">Изберете до кои датотеки пристапува</string>
+    <string name="connect_picked_changing">Се избираат датотеки…</string>
+    <string name="connect_picked_not_opened">Страницата за избор на датотеки не се отвори. Ништо не се промени.</string>
+    <string name="connect_picked_nothing_picked">Не е избрана ниедна датотека. Ништо не се промени.</string>
+    <string name="connect_picked_reaches">Пристапува само до: %1$s</string>
+    <string name="connect_picked_sign">Дозволете %1$s да пристапува само до: %2$s</string>
     <string name="connect_profile_words_not_read">Зборовите на KIFF за оваа врска не можеа да се прочитаат. %1$s</string>
     <string name="connect_profile_words_unread">Зборовите на KIFF за оваа врска сè уште не се прочитани. Ништо не е одобрено.</string>
     <string name="connect_prompt_connect">Поврзи %1$s со %2$s</string>
