@@ -1,0 +1,3 @@
+• When Approve doesn't go through on a Coach step, the reason now shows above the button, not hidden under it.
+• On the screens where you approve a Card, hidden characters in a name can no longer change how an amount beside it reads.
+• "Allow this from now on" checks everything a Card opens before you approve it.
