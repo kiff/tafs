@@ -1,0 +1,1 @@
+- The Play status board notes, under any completed production release, that Play's API reads a release in review the same as a live one, so "completed" there never stands for live on its own.
