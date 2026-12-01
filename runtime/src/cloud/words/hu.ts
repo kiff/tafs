@@ -419,6 +419,7 @@ export const hu: Words = {
   refusal_halted_account: "A fiókod le van állítva: egyik tafod sem fut, a Coach sem, amíg újra nem engedélyezed.",
   work_paused: "Szüneteltetve",
   work_from_chat: "A csevegéséből dolgozik",
+  work_from_doors: "Az ajtóiból és a csevegéséből dolgozik",
   work_next_run: (t: When) => `Következő futás: ${at(t)}`,
   work_last_done: (t: When) => `Utoljára kész: ${at(t)}`,
   work_nothing_yet: "Még semmi",

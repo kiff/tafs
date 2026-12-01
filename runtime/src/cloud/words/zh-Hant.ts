@@ -419,6 +419,7 @@ export const zhHant: Words = {
   refusal_halted_account: "您的帳號已停止：在恢復之前，您的任何 taf 都不會執行，包括 Coach。",
   work_paused: "已暫停",
   work_from_chat: "從它的對話中作業",
+  work_from_doors: "從它的門和對話中作業",
   work_next_run: (t: When) => `下次執行 ${at(t)}`,
   work_last_done: (t: When) => `上次完成 ${at(t)}`,
   work_nothing_yet: "目前沒有",

@@ -419,6 +419,7 @@ export const bg: Words = {
   refusal_halted_account: "Вашият акаунт е спрян: никой от вашите taf, включително Coach, не работи, докато не бъде възобновен.",
   work_paused: "На пауза",
   work_from_chat: "Работи от своя чат",
+  work_from_doors: "Работи от своите врати и своя чат",
   work_next_run: (t: When) => `Следващо изпълнение ${at(t)}`,
   work_last_done: (t: When) => `Последно готово ${at(t)}`,
   work_nothing_yet: "Още нищо",
