@@ -4,11 +4,12 @@
   "keys": {
     "card": ["id", "revises", "current", "unchanged", "grants", "aggregates", "on_exceed", "lines", "subject", "subjects", "domain", "environment", "location", "valid_from", "valid_until", "hold_expiry", "revoked_at"],
     "current": ["id", "grants", "aggregates", "on_exceed", "lines", "subject", "subjects", "domain", "environment", "location", "valid_from", "valid_until", "active", "domain_id", "hold_expiry_seconds"],
-    "grant": ["action", "title", "per_action_max", "resources", "entity_states", "next_steps"],
+    "grant": ["action", "title", "per_action_max", "resources", "entity_states", "next_steps", "opens"],
     "cap": ["quantity", "quantity_of", "max", "unit", "scale"],
     "total": ["quantity", "quantity_of", "limit", "window", "unit", "scale", "measure", "per"],
     "resources": ["parameter", "values"],
-    "quantity_of": ["kind", "parameter"]
+    "quantity_of": ["kind", "parameter"],
+    "opening": ["class", "argument", "value"]
   },
   "read_not_compared": {
     "lines": "KIFF's words for the Card, shown to the person: never a term",
@@ -39,6 +40,11 @@
     { "name": "grants that aren't a list", "set": { "/cards/0/grants": { "action": "refund" } }, "ok": false },
     { "name": "a Card that isn't an object", "set": { "/cards/0": "rae-refund" }, "ok": false },
     { "name": "a key of the draft itself, not a Card's", "set": { "/review_hint": "new" }, "ok": true },
-    { "name": "a Card in force no longer live: read, not compared", "set": { "/cards/0/current/active": false }, "ok": true }
+    { "name": "a Card in force no longer live: read, not compared", "set": { "/cards/0/current/active": false }, "ok": true },
+    { "name": "an opening of one class", "set": { "/cards/0/grants/0/opens": [{ "class": "money" }] }, "ok": true },
+    { "name": "an opening with an argument and a value", "set": { "/cards/0/grants/0/opens": [{ "class": "category", "argument": "mcc", "value": "5411" }] }, "ok": true },
+    { "name": "a key an opening doesn't have", "set": { "/cards/0/grants/0/opens": [{ "class": "money", "limit": 5 }] }, "ok": false },
+    { "name": "openings that aren't a list", "set": { "/cards/0/grants/0/opens": { "class": "money" } }, "ok": false },
+    { "name": "an opening that isn't an object", "set": { "/cards/0/grants/0/opens": ["money"] }, "ok": false }
   ]
 }
