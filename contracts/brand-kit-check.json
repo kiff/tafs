@@ -66,7 +66,7 @@
         "acme.example",
         "play.google.com"
       ],
-      "prompt": "Use this brand kit? Mail from your tafs will come from \"Acme support\" and link to acme.example, play.google.com only."
+      "prompt": "Use this brand kit? Mail from your tafs will come from \"Acme support\", with these links of its own: acme.example, play.google.com."
     }
   }
 }

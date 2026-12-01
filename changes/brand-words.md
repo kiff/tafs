@@ -1,0 +1,1 @@
+- tafs cloud: Account > Brand's buttons, signing lines and the line for a kit the app can't show, from tafs cloud in every language, and the day a kit was signed written in your language and time zone.

@@ -1,5 +1,5 @@
 {
-  "about": "GET /v1/brand once a kit is signed (Account > Brand). Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "about": "GET /v1/brand once a kit is signed (Account > Brand). The logo's url is a tafs cloud route, read with the session's bearer token like every route, never a plain image URL. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
   "answer": {
     "kit": {
       "version": 1,
@@ -65,7 +65,8 @@
       },
       "kit_sha256": "00f61da91422458b37a1155b39d4b8cc34f18aec55e35375ed88eca7b0e95bc7",
       "signed": {
-        "at": "2026-12-01T12:00:00.000Z"
+        "at": "2026-12-01T12:00:00.000Z",
+        "words": "Signed Dec 1, 2026 · version 1"
       }
     },
     "own_hosts": [
@@ -154,7 +155,21 @@
         "links": "Links to your own site or an app store page only. They're part of what you sign.",
         "logo": "A PNG or a JPEG. tafs draws it again as a PNG, so only the picture is kept.",
         "sign": "Signing makes this kit the look of every mail your tafs send."
-      }
+      },
+      "actions": {
+        "edit": "Change the brand kit",
+        "check": "Check and sign",
+        "logo_add": "Add a logo",
+        "logo_change": "Change the logo",
+        "logo_remove": "Remove the logo",
+        "link_add": "Add a link",
+        "link_remove": "Remove",
+        "footer_add": "Add a footer in another language"
+      },
+      "sign_heading": "What you sign",
+      "sign_footers": "Footers, in every language you sign",
+      "sign_hosts": "The links in your brand kit",
+      "unread": "tafs couldn't show your brand kit here. Your mail still uses the last one you signed. Try again later."
     }
   }
 }

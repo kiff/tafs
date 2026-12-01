@@ -1098,8 +1098,17 @@ export const de: Words = {
       logo: "Ein PNG oder ein JPEG. tafs zeichnet es neu als PNG, sodass nur das Bild erhalten bleibt.",
       sign: "Wenn du signierst, wird dieses Kit zum Aussehen jeder Mail, die deine tafs senden.",
     },
+    actions: {
+      edit: "Markenkit ändern", check: "Prüfen und signieren", logo_add: "Logo hinzufügen", logo_change: "Logo ändern",
+      logo_remove: "Logo entfernen", link_add: "Link hinzufügen", link_remove: "Entfernen", footer_add: "Fußzeile in einer anderen Sprache hinzufügen",
+    },
+    sign_heading: "Was du signierst",
+    sign_footers: "Fußzeilen, in jeder Sprache, die du signierst",
+    sign_hosts: "Die Links in deinem Markenkit",
+    unread: "tafs konnte dein Markenkit hier nicht anzeigen. Deine Mail verwendet weiter das zuletzt signierte. Versuch es später noch einmal.",
+    signed_line: (date: string, version: number) => `Signiert am ${date} · Version ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Dieses Markenkit verwenden? Mail von deinen tafs kommt dann von „${name}“${hosts.length ? ` und verlinkt nur auf ${hosts.join(", ")}` : ", ohne Links"}.`,
+      `Dieses Markenkit verwenden? Mail von deinen tafs kommt dann von „${name}“${hosts.length ? `, mit diesen eigenen Links: ${hosts.join(", ")}` : ", ohne eigene Links"}.`,
     refused: {
       field_missing: (field: string) => `Füll das Feld „${field}“ aus.`,
       too_long: (field: string, max: number) => `Das Feld „${field}“ ist zu lang: höchstens ${max} Zeichen.`,

@@ -1098,8 +1098,17 @@ export const es: Words = {
       logo: "Un PNG o un JPEG. tafs lo vuelve a dibujar como PNG, así que solo se conserva la imagen.",
       sign: "Al firmarlo, este kit pasa a ser el aspecto de todo correo que envíen tus tafs.",
     },
+    actions: {
+      edit: "Cambiar el kit de marca", check: "Revisar y firmar", logo_add: "Añadir un logotipo", logo_change: "Cambiar el logotipo",
+      logo_remove: "Eliminar el logotipo", link_add: "Añadir un enlace", link_remove: "Eliminar", footer_add: "Añadir un pie en otro idioma",
+    },
+    sign_heading: "Lo que firmas",
+    sign_footers: "Pies, en cada idioma que firmas",
+    sign_hosts: "Los enlaces de tu kit de marca",
+    unread: "tafs no pudo mostrar aquí tu kit de marca. Tu correo sigue usando el último que firmaste. Vuelve a intentarlo más tarde.",
+    signed_line: (date: string, version: number) => `Firmado el ${date} · versión ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `¿Usar este kit de marca? El correo de tus tafs vendrá de «${name}»${hosts.length ? ` y solo enlazará a ${hosts.join(", ")}` : ", sin enlaces"}.`,
+      `¿Usar este kit de marca? El correo de tus tafs vendrá de «${name}»${hosts.length ? `, con estos enlaces propios: ${hosts.join(", ")}` : ", sin enlaces propios"}.`,
     refused: {
       field_missing: (field: string) => `Rellena el campo «${field}».`,
       too_long: (field: string, max: number) => `El campo «${field}» es demasiado largo: como máximo ${max} caracteres.`,

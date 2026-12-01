@@ -1089,8 +1089,17 @@ export const sk: Words = {
       logo: "PNG alebo JPEG. tafs ho znova vykreslí ako PNG, takže zostane len samotný obrázok.",
       sign: "Podpisom sa táto sada stane vzhľadom každého e-mailu, ktorý vaše tafy pošlú.",
     },
+    actions: {
+      edit: "Zmeniť sadu značky", check: "Skontrolovať a podpísať", logo_add: "Pridať logo", logo_change: "Zmeniť logo",
+      logo_remove: "Odstrániť logo", link_add: "Pridať odkaz", link_remove: "Odstrániť", footer_add: "Pridať pätu v inom jazyku",
+    },
+    sign_heading: "Čo podpisujete",
+    sign_footers: "Päty v každom jazyku, ktorý podpisujete",
+    sign_hosts: "Odkazy vo vašej sade značky",
+    unread: "tafs tu nemohol zobraziť vašu sadu značky. Vaša pošta naďalej používa poslednú, ktorú ste podpísali. Skúste to neskôr znova.",
+    signed_line: (date: string, version: number) => `Podpísané ${date} · verzia ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Použiť túto sadu značky? Pošta od vašich tafov bude od „${name}“${hosts.length ? ` a bude odkazovať len na ${hosts.join(", ")}` : ", bez odkazov"}.`,
+      `Použiť túto sadu značky? Pošta od vašich tafov bude od „${name}“${hosts.length ? `, s týmito vlastnými odkazmi: ${hosts.join(", ")}` : ", bez vlastných odkazov"}.`,
     refused: {
       field_missing: (field: string) => `Vyplňte pole „${field}“.`,
       too_long: (field: string, max: number) => `Pole „${field}“ je príliš dlhé: najviac ${max} znakov.`,

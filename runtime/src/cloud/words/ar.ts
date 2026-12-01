@@ -1089,8 +1089,17 @@ export const ar: Partial<Words> = {
       logo: "صورة PNG أو JPEG. يعيد tafs رسمها بصيغة PNG، فلا يُحتفظ إلا بالصورة.",
       sign: "بالتوقيع تصبح هذه المجموعة مظهر كل بريد ترسله الـ tafs الخاصة بك.",
     },
+    actions: {
+      edit: "تغيير مجموعة العلامة التجارية", check: "التحقق والتوقيع", logo_add: "إضافة شعار", logo_change: "تغيير الشعار",
+      logo_remove: "إزالة الشعار", link_add: "إضافة رابط", link_remove: "إزالة", footer_add: "إضافة سطر تذييل بلغة أخرى",
+    },
+    sign_heading: "ما توقّعه",
+    sign_footers: "سطور التذييل، بكل لغة توقّعها",
+    sign_hosts: "الروابط في مجموعة علامتك التجارية",
+    unread: "تعذّر على tafs عرض مجموعة العلامة التجارية الخاصة بك هنا. لا يزال بريدك يستخدم آخر مجموعة وقّعتها. حاول مرة أخرى لاحقًا.",
+    signed_line: (date: string, version: number) => `وُقّعت في ${date} · الإصدار ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `هل تستخدم مجموعة العلامة التجارية هذه؟ سيأتي بريد الـ tafs الخاصة بك من «${name}»${hosts.length ? ` ولن يتضمن روابط إلا إلى ${hosts.join(", ")}` : "، من دون روابط"}.`,
+      `هل تستخدم مجموعة العلامة التجارية هذه؟ سيأتي بريد الـ tafs الخاصة بك من «${name}»${hosts.length ? `، مع روابطها الخاصة هذه: ${hosts.join(", ")}` : "، من دون روابط خاصة بها"}.`,
     refused: {
       field_missing: (field: string) => `املأ حقل «${field}».`,
       too_long: (field: string, max: number) => `حقل «${field}» طويل جدًا: ${max} حرفًا على الأكثر.`,

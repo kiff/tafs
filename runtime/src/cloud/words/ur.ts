@@ -1087,8 +1087,17 @@ export const ur: Partial<Words> = {
       logo: "ایک PNG یا JPEG۔ tafs اسے دوبارہ PNG کے طور پر بناتا ہے، اس لیے صرف تصویر رکھی جاتی ہے۔",
       sign: "دستخط کرنے سے یہ کٹ آپ کے tafs کی بھیجی ہر ای میل کی شکل بن جاتی ہے۔",
     },
+    actions: {
+      edit: "برانڈ کٹ بدلیں", check: "چیک کریں اور دستخط کریں", logo_add: "لوگو شامل کریں", logo_change: "لوگو بدلیں",
+      logo_remove: "لوگو ہٹائیں", link_add: "لنک شامل کریں", link_remove: "ہٹائیں", footer_add: "کسی اور زبان میں فوٹر شامل کریں",
+    },
+    sign_heading: "جس پر آپ دستخط کرتے ہیں",
+    sign_footers: "فوٹر، ہر اس زبان میں جس پر آپ دستخط کرتے ہیں",
+    sign_hosts: "آپ کی برانڈ کٹ کے لنکس",
+    unread: "tafs یہاں آپ کی برانڈ کٹ نہیں دکھا سکا۔ آپ کی ای میل اب بھی وہی کٹ استعمال کرتی ہے جس پر آپ نے آخری بار دستخط کیے تھے۔ بعد میں دوبارہ کوشش کریں۔",
+    signed_line: (date: string, version: number) => `${date} کو دستخط شدہ · ورژن ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `یہ برانڈ کٹ استعمال کریں؟ آپ کے tafs کی ای میل "${name}" کی طرف سے آئے گی${hosts.length ? ` اور صرف ${hosts.join(", ")} کے لنک دے گی` : "، بغیر کسی لنک کے"}۔`,
+      `یہ برانڈ کٹ استعمال کریں؟ آپ کے tafs کی ای میل "${name}" کی طرف سے آئے گی${hosts.length ? `، کٹ کے اپنے ان لنکس کے ساتھ: ${hosts.join(", ")}` : "، کٹ کے اپنے کسی لنک کے بغیر"}۔`,
     refused: {
       field_missing: (field: string) => `خانہ "${field}" پُر کریں۔`,
       too_long: (field: string, max: number) => `خانہ "${field}" بہت لمبا ہے: زیادہ سے زیادہ ${max} حروف۔`,
