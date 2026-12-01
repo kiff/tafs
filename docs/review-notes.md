@@ -22,7 +22,7 @@ How to try it
 
 In-app purchases to review: Solo (a monthly subscription, with its credits included each month) and credit packs of 500, 1,500 and 5,000 (consumable, never expire). With the demo account: Account > Plan > Plan & usage, then Add credits for the packs, or Choose a plan > Solo. Restore Purchases is on the Solo screen. A run of a taf uses credits for the AI it used.
 
-Widget: the app's widget is a Live Activity. When a taf holds an action for approval, its countdown shows on the Lock Screen and in the Dynamic Island, and tapping it opens Needs you. There is no Home Screen widget. On Apple Watch, the watch app adds a complication and a Smart Stack widget.
+Widget: on iPhone, the app's widget is a Live Activity. When a taf holds an action for approval, its countdown shows on the Lock Screen and in the Dynamic Island, and tapping it opens Needs you. There is no Home Screen widget. On Apple Watch, the watch app adds a complication and a Smart Stack widget. The Mac app has no widget.
 
 AI and data: Coach and a taf's work use the Claude AI model, made by Anthropic and run for us by Anthropic or one of the cloud providers listed at kiff.dev/subprocessors, which marks the one in use (now Amazon Web Services, in the EU). Nothing is sent before the person signs in, and nothing goes to the AI until they allow it on the AI consent screen. Whichever company runs it uses what it gets to answer and deletes it within 30 days, unless it's flagged as breaking that company's usage rules or the law requires keeping it; what tafs itself keeps, and for how long, is on the Privacy page. The Terms and the Privacy Policy are linked on the sign-in screen and in Settings. Sample mode sends nothing.
 
