@@ -280,7 +280,9 @@ export function requestOf(r: Run, zone: string, now: Date, sent: Sent[] = [], ag
   const last = sent.find((s) => s.run === r.id);
   const deliveries: RequestView["deliveries"] = last ? [{
     place: "door_reply" as const, state: last.status,
-    line: last.status === "sent" ? w.work_replied_at(at(last.at)) : w.work_reply_not_sent(last.why ?? w.work_provider_refused),
+    // A reply held for the owner (replies `ask`, a concern, or a writer the taf couldn't answer) was never sent to the
+    // provider: it waits for them, and never reads as a refusal.
+    line: last.status === "sent" ? w.work_replied_at(at(last.at)) : last.status === "held" ? w.act_held : w.work_reply_not_sent(last.why ?? w.work_provider_refused),
     ...(last.status === "not_sent" && again.has(r.id) ? { send_again: true as const } : {}),
   }] : [];
   deliveries.push(...own);

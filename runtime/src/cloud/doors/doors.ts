@@ -429,13 +429,21 @@ async function tellOwner(ctx: DoorsContext, tenant: string, taf: Taf, words: (w:
       if (!bodies.has(lang)) bodies.set(lang, words(wordsIn(lang)));
       return bodies.get(lang)!;
     };
-    await Promise.all(devices.filter((d: Device) => (d.manages ?? d.answers) === true).map((d: Device) => sendNotification(ctx.apns, d, {
-      preference: about === "knock" ? "needs_you" : about === "not_sent" ? "not_sent" : "answered",
+    const preference = about === "knock" ? "needs_you" : about === "not_sent" ? "not_sent" : "answered";
+    const managing = devices.filter((d: Device) => (d.manages ?? d.answers) === true);
+    const results = await Promise.all(managing.map((d: Device) => sendNotification(ctx.apns, d, {
+      preference,
       kind: "alert",
       // Every door alert opens the taf (`open`, `taf_id`, read by both apps); a knock's also names the knock.
       payload: { aps: { alert: { title: taf.name, body: bodyFor(d) }, ...apsFor(levelOf(about === "knock" ? "hold" : "run_ended", false)) }, open: "taf", taf_id: taf.id, ...(about === "knock" ? { door_knock: { taf: taf.id, knock } } : {}) },
       collapseID: knock.slice(0, 64),
-    }).catch(() => "failed")));
+    }).catch(() => "failed" as const)));
+    // One line per alert, so a phone that saw nothing can be traced: how many devices the account has, how many manage
+    // the taf, how many turned this kind off, and what each push service answered. Never a token or a name.
+    const off = managing.filter((d: Device) => d.alerts === false || d.kinds?.[preference] === false).length;
+    console.log(JSON.stringify({ event: "door_alert", tenant, taf: taf.id, about, devices: devices.length, managing: managing.length, off,
+      sent: results.filter((r) => r === "sent").length - off, gone: results.filter((r) => r === "gone").length, failed: results.filter((r) => r === "failed").length,
+      platforms: [...new Set(managing.map((d: Device) => d.platform ?? "ios"))] }));
   } catch (err) {
     console.error("door alert not sent:", err instanceof Error ? err.message : "error");
   }
@@ -637,7 +645,8 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       try {
         await cfg.email.send({
           from: `${taf.name.replace(/[<>"\n]/g, "")} <${from}>`, to: owner,
-          subject: ow.door_mail_answered_subject(oneLine(taf.name, HELD_MAIL.nameChars), oneLine(reply.name || reply.to, HELD_MAIL.nameChars)),
+          // The writer's name or address, inactive in the subject too: a phone's preview or a client may link it there.
+          subject: ow.door_mail_answered_subject(oneLine(taf.name, HELD_MAIL.nameChars), defang(oneLine(reply.name || reply.to, HELD_MAIL.nameChars))),
           // What a stranger steered the taf into writing is never live in the owner's inbox: the sent text, the
           // writer's name and subject have their links, domains and addresses inactive, as a held reply's (defang).
           text: `${ow.door_mail_answered_body(taf.name, defang(oneLine(reply.name || reply.to, HELD_MAIL.nameChars)), reply.subject ? ow.door_mail_about(defang(oneLine(reply.subject, HELD_MAIL.subjectChars))) : "")}\n\n${defang(text)}`,
@@ -708,7 +717,7 @@ async function mailOwnerHeld(ctx: DoorsContext, cfg: DoorsConfig, tenant: string
         ? w.door_mail_held_concern(taf.name, who, about, concerns.map((c) => concernWords(w, c)).join(w.door_mail_reasons_join))
         : `${w.door_mail_held_text(taf.name, who, about)}\n\n${defang(text)}`;
     await cfg.email.send({
-      from: `${taf.name.replace(/[<>"\n]/g, "")} <${door.address}>`, to: owner, subject: w.door_mail_held_subject(oneLine(taf.name, HELD_MAIL.nameChars), name),
+      from: `${taf.name.replace(/[<>"\n]/g, "")} <${door.address}>`, to: owner, subject: w.door_mail_held_subject(oneLine(taf.name, HELD_MAIL.nameChars), who),
       text: body, idempotencyKey: hash("door-owner-held", ref), notice: true,
     });
   } catch (err) {

@@ -462,6 +462,26 @@ describe("the email door", () => {
     expect(alerts.map((p) => p.token).sort()).toEqual(["phone1", "phone3"]);
   });
 
+  // 1 Dec, KIFF support: a knock and a held reply reached no phone, and nothing said why. Each door alert now writes one
+  // line: the account's devices, those that manage, those that turned the kind off, and what the push service answered.
+  it("logs each door alert's reach, never a device's token", async () => {
+    const w = world();
+    w.devices.push({ token: "phone3", environment: "production", subject: "u_bo", answers: true, manages: true, kinds: { needs_you: false }, at: NOW.toISOString() });
+    w.devices.push({ token: "phone4", environment: "production", subject: "u_cy", answers: true, manages: false, at: NOW.toISOString() });
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    try {
+      await emailDoor(w);
+      await emailHook(w, mail(w, { from: "Ana Lima <ana@northwind.example>", text: "Refund my order 4471 now." }));
+      const lines = log.mock.calls.map((c) => String(c[0])).filter((l) => l.includes('"door_alert"'));
+      expect(lines).toHaveLength(1);
+      expect(JSON.parse(lines[0]!)).toMatchObject({ event: "door_alert", tenant: "t_acme", taf: REFUNDS, about: "knock", devices: w.devices.length, managing: 2, off: 1, sent: 1, gone: 0, failed: 0 });
+      for (const d of w.devices) expect(lines[0]).not.toContain(d.token);
+      expect(lines[0]).not.toContain("northwind");
+    } finally {
+      log.mockRestore();
+    }
+  });
+
   it("a spoofed From counts as unpaired, and its sender can't be paired from it", async () => {
     const w = world();
     await emailDoor(w);
@@ -3072,6 +3092,8 @@ describe("a door that answers any proven sender", () => {
     const told = w.outbox.find((o) => o.to === "ana@acme.example")!;
     expect(told.text).toContain("a reply to Pay at evil[.]example now");
     expect(told.text).not.toMatch(/evil\.example/);
+    // The subject too: a phone's preview or a client may link an address there.
+    expect(told.subject).toBe("Refunds: a reply to Pay at evil[.]example now is waiting for you");
   });
 
   it("mails only why a reply held for a concern waits, never its text", async () => {
@@ -3135,6 +3157,7 @@ describe("a door that answers any proven sender", () => {
     await emailHook(w, mail(w, { from: "Ben at pay.evil.example <ben@partner.example>", subject: "See shop.evil.example" }));
     await finish(w, w.agents.runs.find((x) => x.agent === REFUNDS)!, "Confirm at https://evil.example/x or evil.example/y.");
     const copy = w.outbox.find((o) => o.to === "ana@acme.example")!;
+    expect(copy.subject).not.toMatch(/evil\.example/);
     expect(copy.text).toContain("hxxps://evil[.]example/x");
     expect(copy.text).not.toMatch(/https?:\/\//i);
     expect(copy.text).not.toMatch(/evil\.example/i);
