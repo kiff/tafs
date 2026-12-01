@@ -1097,6 +1097,7 @@ export const id: Words = {
     sign_footers: "Baris kaki, dalam setiap bahasa yang Anda tanda tangani",
     sign_hosts: "Tautan di kit merek Anda",
     unread: "tafs tidak bisa menampilkan kit merek Anda di sini. Email Anda tetap memakai kit terakhir yang Anda tanda tangani. Coba lagi nanti.",
+    check_unread: "tafs tidak bisa memeriksa kit merek ini di sini, jadi tidak ada yang ditandatangani. Coba lagi nanti.",
     signed_line: (date: string, version: number) => `Ditandatangani ${date} · versi ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
       `Gunakan kit merek ini? Email dari taf Anda akan berasal dari “${name}”${hosts.length ? `, dengan tautan miliknya sendiri ini: ${hosts.join(", ")}` : ", tanpa tautan miliknya sendiri"}.`,

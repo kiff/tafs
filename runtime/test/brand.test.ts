@@ -120,9 +120,23 @@ describe("a brand kit's fields", () => {
       expect("refused" in out && out.refused.code, JSON.stringify(b).slice(0, 120)).toBe(code);
     }
   });
-  it("keeps the joiners some scripts need and a single direction mark", () => {
-    const ZWNJ = String.fromCharCode(0x200c), RLM = String.fromCharCode(0x200f);
-    expect("fields" in ok({ ...KIT, footer: { en: `mi${ZWNJ}khaham`, ar: `${RLM}KIFF` } })).toBe(true);
+  it("keeps the joiners some scripts need", () => {
+    const ZWNJ = String.fromCharCode(0x200c), ZWJ = String.fromCharCode(0x200d);
+    expect("fields" in ok({ ...KIT, footer: { en: `mi${ZWNJ}khaham`, ar: `KI${ZWJ}FF` } })).toBe(true);
+  });
+  it("refuses a single direction mark, which the apps take out before they draw and never sign", () => {
+    for (const mark of [0x200e, 0x200f, 0x061c]) {
+      const c = String.fromCharCode(mark);
+      for (const [b, field] of [
+        [{ ...KIT, company: { ...KIT.company, legal_name: `${c}Acme` } }, "company.legal_name"],
+        [{ ...KIT, footer: { ...KIT.footer, ar: `KIFF${c}` } }, "footer.ar"],
+        [{ ...KIT, links: [{ label: `Pri${c}vacy`, url: "https://acme.example/privacy" }] }, "links.0.label"],
+        [{ ...KIT, links: [{ label: "Privacy", url: `https://acme.example/pri${c}vacy` }] }, "links.0.url"],
+      ] as const) {
+        const out = ok(b);
+        expect("refused" in out && out.refused, `U+${mark.toString(16)} in ${field}`).toEqual({ code: "hidden_characters", field });
+      }
+    }
   });
   it("hashes the JCS form, keys sorted and nothing the server adds, so every app gets the same hash", () => {
     const out = ok(KIT);
@@ -207,6 +221,7 @@ describe("Account > Brand", () => {
     // Every button and line the screen draws comes with the read, so no app writes its own.
     expect(read.words.actions.check).toBe("Check and sign");
     expect(read.words.unread).toMatch(/still uses the last one you signed/);
+    expect(read.words.check_unread).toMatch(/nothing was signed/);
     expect((await w.call("GET", "/v1/brand", undefined, { lang: "fr" })).body.kit.signed.words).toMatch(/^.+ 1 déc\. 2026 · .+ 1$/);
     expect(read.kit.links[0]).toEqual({ label: "Privacy", url: "https://acme.example/privacy", host_ascii: "acme.example", host: "acme.example" });
     contract("brand-kit", "GET /v1/brand once a kit is signed (Account > Brand). The logo's url is a tafs cloud route, read with the session's bearer token like every route, never a plain image URL.", read);

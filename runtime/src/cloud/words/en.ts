@@ -1218,6 +1218,7 @@ export const en = {
     sign_footers: "Footers, in every language you sign",
     sign_hosts: "The links in your brand kit",
     unread: "tafs couldn't show your brand kit here. Your mail still uses the last one you signed. Try again later.",
+    check_unread: "tafs couldn't check this brand kit here, so nothing was signed. Try again later.",
     signed_line: (date: string, version: number) => `Signed ${date} · version ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
       `Use this brand kit? Mail from your tafs will come from "${name}"${hosts.length ? `, with these links of its own: ${hosts.join(", ")}` : ", with no links of its own"}.`,

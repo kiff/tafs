@@ -63,11 +63,12 @@ export type KitRefusal =
  * the controls that reorder a span of text (direction embeddings, overrides and isolates), and invisible ones: a soft
  * hyphen, the combining grapheme joiner, the Hangul fillers, the Mongolian vowel separator, a zero-width space, a word
  * joiner and the invisible operators, variation selectors, the BOM, the interlinear annotation marks, and the tag
- * characters (an invisible way to write words a model reads). A field holding one is refused, so what is drawn, kept
- * and signed is the same. The joiners some scripts need (U+200C, U+200D) and the single direction marks (U+200E,
- * U+200F, U+061C) stay: they reorder nothing beyond themselves.
+ * characters (an invisible way to write words a model reads), and the single direction marks (U+200E, U+200F,
+ * U+061C): the apps take every direction character out before they draw a line, so a field holding one would be drawn
+ * as other text than it's signed as, and the apps never sign it. A field holding one is refused, so what is drawn, kept
+ * and signed is the same. The joiners some scripts need (U+200C, U+200D) stay: they draw nothing and move nothing.
  */
-const HIDDEN = /[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u115f\u1160\u180e\u200b\u2028-\u202e\u2060-\u2064\u2066-\u2069\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff9-\ufffb\u{e0000}-\u{e007f}]/u;
+const HIDDEN = /[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u061c\u115f\u1160\u180e\u200b\u200e\u200f\u2028-\u202e\u2060-\u2064\u2066-\u2069\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff9-\ufffb\u{e0000}-\u{e007f}]/u;
 
 /** A colour as the kit keeps it: `#rrggbb`, lower case. */
 const COLOUR = /^#[0-9a-f]{6}$/;
