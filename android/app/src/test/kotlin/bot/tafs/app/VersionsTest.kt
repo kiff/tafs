@@ -305,6 +305,21 @@ class VersionsTest {
     assertFalse(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(doorDraft(lines = null).replace("\"status\":\"draft\"", "\"status\":\"confirmed\"")).let { !it.signed && it.opensUnworded })
   }
 
+  /**
+   * KIFF's lines on a signing screen are drawn as the Card in force draws them: no direction character (U+202E and the rest), so
+   * a name in a line can't reorder how an amount beside it reads, and a line left blank dropped. Lines that are only blanks or
+   * direction marks are none: a Card that moves money is then refused as unworded, never signed with nothing drawn.
+   */
+  @Test fun kiffsDraftLinesAreDrawnWithNoDirectionCharacter() {
+    val card = """{"id":"dr_d","status":"draft","version":"v1","cards":[{"grants":[{"action":"browse_pay_h1","title":"Pay a checkout","opens":[{"class":"money"}],"purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500}}],"lines":LINES}]}"""
+    val shown = KiffClient.json.decodeFromString<AgentDraft>(card.replace("LINES", """["May move money","Buys: up to €5 a purchase at \u202eelpmaxe.pohs\u202c"," ","\u2066\u2069"]"""))
+    assertFalse(shown.opensUnworded)
+    assertEquals(listOf(listOf("May move money", "Buys: up to €5 a purchase at elpmaxe.pohs")), shown.cardLines)
+    assertFalse(shown.cardLines.flatten().joinToString("").codePoints().anyMatch { bot.tafs.app.kiff.KiffMapping.isDirection(it) })
+    val blank = KiffClient.json.decodeFromString<AgentDraft>(card.replace("LINES", """[" ","\u202e"]"""))
+    assertTrue("a Card that moves money with no line of KIFF's to draw", blank.opensUnworded)
+  }
+
   @Test fun aVersionWithACardIsConfirmedInKiffByTheApprovalKeyOnTheDraftTheOwnerSawThenMadeLive() = runTest {
     reads()
     transport.answer(switch2, 200, switching("dr_1"))
