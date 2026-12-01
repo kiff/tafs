@@ -704,10 +704,13 @@ final class PlanqueTests: XCTestCase {
             XCTAssertEqual(cancels.count, callback == nil ? 1 : 0, callback ?? "closed")
             if let cancel = cancels.first {
                 XCTAssertEqual(cancel.httpBody.flatMap { String(data: $0, encoding: .utf8) }, "{}")
-                // The device key alone, never a window's: `v1`, and no `w=`.
+                // The device key alone, never a window's: a `v1` field and no `w` field. The header's own fields are read,
+                // never its text, since a base64 signature can hold "w=" by chance (a comma never).
                 let header = try XCTUnwrap(cancel.value(forHTTPHeaderField: "Planque-Device-Signature"))
-                XCTAssertTrue(header.contains(",v1="), header)
-                XCTAssertFalse(header.contains("w="), header)
+                let fields = Set(header.split(separator: ",").compactMap { $0.split(separator: "=", maxSplits: 1).first.map(String.init) })
+                XCTAssertTrue(fields.contains("v1"), header)
+                XCTAssertFalse(fields.contains("w"), header)
+                XCTAssertFalse(fields.contains("v2"), header)
             }
             XCTAssertTrue(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/confirm").isEmpty)
             Keychain.delete(AppModel.planqueAccount)
