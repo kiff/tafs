@@ -142,6 +142,11 @@ class ConnectAgainTest {
     m.cancelConnecting()
     testScheduler.advanceUntilIdle()
     assertTrue(attempt.isCompleted)
+    // The Cancel goes out on the model's own scope (viewModelScope), off this test's scheduler: wait for it in real time, at most
+    // 5 s, so a late send passes and a send that never comes still fails.
+    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+      kotlinx.coroutines.withTimeout(5_000) { while (transport.requestsTo(cancelSignIn).isEmpty()) kotlinx.coroutines.delay(10) }
+    }
     val sent = transport.requestsTo(cancelSignIn).single()
     val header = sent.headers.getValue("Planque-Device-Signature")
     assertTrue(header, header.contains(",v1=") && !header.contains(",w="))
