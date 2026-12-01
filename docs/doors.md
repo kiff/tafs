@@ -55,6 +55,10 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   one reply. Set both with `PATCH /v1/tafs/{taf}/doors/{door}` `{replies?: "ask"|"auto", proven_senders?:
   boolean}`, by someone who manages the taf: turning either on is signed on the phone, as an `api` door's
   steps are; turning either off isn't. The doors list carries both on each door.
+  **On Android**, an email door that proves who writes shows each as a switch on its screen (Setup › Starts when ›
+  Edit), drawn only with tafs cloud's `words.proven_senders` / `words.replies` (`{title, line, on_prompt}`), all
+  three present: no switch in the app's own words. On asks for the fingerprint in `on_prompt`, signed over exactly
+  the `PATCH` sent; off is a tap (`AppModel.setDoorAnswers`, `DoorAnswersScreenTest`, `DoorsTest`). The iPhone follows.
 - The door itself only ever writes to the key who wrote, in the same thread. Writing
   to anyone else is the taf's own action, through KIFF, under its Card, like any
   other tool call.

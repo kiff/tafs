@@ -113,7 +113,24 @@ data class DoorText(
   @SerialName("pair_hint") val pairHint: String? = null,
   /** Pairing from a sender's own message, when that's the door's way: said on its panel. */
   @SerialName("pair_from_knock") val pairFromKnock: String? = null,
+  /** An email door that proves who writes: tafs cloud's lines for "answers anyone proven" and "sends its replies by itself". */
+  @SerialName("proven_senders") val provenSenders: DoorSettingText? = null,
+  val replies: DoorSettingText? = null,
 )
+
+/**
+ * One of a door's answer settings, in tafs cloud's words: its name, what turning it on does, and the fingerprint prompt's words
+ * when it's turned on. The switch is drawn only with all three: no setting that lets a taf write to strangers is drawn in the
+ * app's own words.
+ */
+@Serializable
+data class DoorSettingText(
+  val title: String = "",
+  val line: String = "",
+  @SerialName("on_prompt") val onPrompt: String = "",
+) {
+  val whole: Boolean get() = title.isNotBlank() && line.isNotBlank() && onPrompt.isNotBlank()
+}
 
 /** An app a door can open on here. */
 @Serializable
