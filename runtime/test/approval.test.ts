@@ -3683,7 +3683,8 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
     s.drafts.drf_door = { ...DOOR };
     const { w, r } = await asked(s);
     expect(r.body).toMatchObject({ outcome: "sign", ask: { step: "cards", message: "tafs.cards.v1|t_acme|drf_door|v1", kiff: { draft: "drf_door", version: "v1" } } });
-    expect((r.body.ask as { reason: string }).reason).toBe("Set up Mail echo to work only from its door, with no app or Card");
+    // The prompt says what the card said, and nothing about a door the taf may not have.
+    expect((r.body.ask as { reason: string }).reason).toBe("Set up Mail echo");
     const id = (r.body.ask as { id: string }).id;
     s.drafts.drf_door = { ...DOOR, status: "confirmed" };
     const rep = await w.call("POST", `${ASK}/${id}`, { result: "confirmed" }, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" });
