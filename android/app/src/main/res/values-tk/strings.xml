@@ -1221,6 +1221,7 @@
     <string name="door_door_removed">Bu gapy aýryldy.</string>
     <string name="door_doors_turn_pick_press_open">Gapylar · saýlamak üçin öwüriň, açmak üçin basyň</string>
     <string name="door_footer">Islendik adam gapa ýazyp biler. Diňe siziň goşalaýan adamlaryňyz %1$s-a iş berip biler, galan zady Card kesgitleýär.</string>
+    <string name="door_held_reason_unread">Bu programmanyň okap bilmedik sebäbi bilen saklandy. Ibermezden öň jogaby barlaň.</string>
     <string name="door_hi_like_back_order">Salam, T-3001 sargydy boýunça $15 yzyna gaýtarylmagyny isleýärin.</string>
     <string name="door_ignore">Äsgermäň</string>
     <string name="door_key_foot">%1$s. Habar diňe şeýle bolanda olaryňky hasaplanýar; galan adamlar kakýar.</string>

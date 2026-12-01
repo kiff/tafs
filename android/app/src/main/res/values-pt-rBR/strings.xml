@@ -1221,6 +1221,7 @@
     <string name="door_door_removed">Esta porta foi removida.</string>
     <string name="door_doors_turn_pick_press_open">Portas · gire para escolher, pressione para abrir</string>
     <string name="door_footer">Qualquer pessoa pode escrever para uma porta. Só as pessoas que associar podem dar trabalho a %1$s, e o seu Card decide o resto.</string>
+    <string name="door_held_reason_unread">Retida por um motivo que este app não conseguiu ler. Confira a resposta antes de enviar.</string>
     <string name="door_hi_like_back_order">Olá, gostaria de receber de volta US$ 15 do pedido T-3001.</string>
     <string name="door_ignore">Ignorar</string>
     <string name="door_key_foot">%1$s. Uma mensagem só conta como dessa pessoa quando isso se verifica; qualquer outra pessoa faz um pedido de contato.</string>

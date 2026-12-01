@@ -91,6 +91,7 @@
   "door.door_removed": "This door was removed.",
   "door.doors_turn_pick_press_open": "Doors · turn to pick, press to open",
   "door.footer": "Anyone can write to a door. Only people you pair can give {taf} work, and its Card decides the rest.",
+  "door.held_reason_unread": "Held for a reason this app couldn't read. Check the reply before you send it.",
   "door.hi_like_back_order": "Hi, I'd like $15 back on order T-3001.",
   "door.ignore": "Ignore",
   "door.key.foot": "{how}. A message counts as theirs only when that holds; anyone else knocks.",

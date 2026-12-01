@@ -1173,6 +1173,7 @@
     <string name="door_door_removed">Pintu ini telah dihapus.</string>
     <string name="door_doors_turn_pick_press_open">Pintu · putar untuk memilih, tekan untuk membuka</string>
     <string name="door_footer">Siapa pun dapat menulis ke sebuah pintu. Hanya orang yang Anda pasangkan yang dapat memberi %1$s pekerjaan, dan Card-nya menentukan sisanya.</string>
+    <string name="door_held_reason_unread">Ditahan karena alasan yang tidak bisa dibaca aplikasi ini. Periksa balasan sebelum mengirimnya.</string>
     <string name="door_hi_like_back_order">Halo, saya ingin pengembalian $15 untuk pesanan T-3001.</string>
     <string name="door_ignore">Abaikan</string>
     <string name="door_key_foot">%1$s. Sebuah pesan dihitung sebagai milik mereka hanya saat itu berlaku; selain itu mengetuk.</string>

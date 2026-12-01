@@ -1221,6 +1221,7 @@
     <string name="door_door_removed">Ez az ajtó el lett távolítva.</string>
     <string name="door_doors_turn_pick_press_open">Ajtók · forgasd a kiválasztáshoz, nyomd meg a megnyitáshoz</string>
     <string name="door_footer">Egy ajtóra bárki írhat. Csak az általad párosított emberek adhatnak munkát neki (%1$s), a többit a Cardja dönti el.</string>
+    <string name="door_held_reason_unread">Olyan okból tartottuk vissza, amelyet ez az app nem tudott beolvasni. Küldés előtt ellenőrizd a választ.</string>
     <string name="door_hi_like_back_order">Üdv, szeretnék 15 dollárt visszakapni a T-3001-es rendelésből.</string>
     <string name="door_ignore">Figyelmen kívül hagyás</string>
     <string name="door_key_foot">%1$s. Egy üzenet csak akkor számít az övének, ha ez teljesül; bárki más csak kopog.</string>

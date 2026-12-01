@@ -84,6 +84,7 @@
   "door.door_removed": "Cửa này đã được gỡ.",
   "door.doors_turn_pick_press_open": "Cửa · xoay để chọn, nhấn để mở",
   "door.footer": "Ai cũng có thể viết tới một cửa. Chỉ những người bạn ghép đôi mới giao việc được cho {taf}, và Card của nó quyết định phần còn lại.",
+  "door.held_reason_unread": "Bị giữ lại vì một lý do mà ứng dụng này không đọc được. Hãy kiểm tra câu trả lời trước khi gửi.",
   "door.hi_like_back_order": "Xin chào, tôi muốn được hoàn lại 15 đô la cho đơn T-3001.",
   "door.ignore": "Bỏ qua",
   "door.key.foot": "{how}. Một tin nhắn chỉ được tính là của họ khi điều đó đúng; còn lại chỉ là gõ cửa.",
