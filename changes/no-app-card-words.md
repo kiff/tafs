@@ -1,0 +1,1 @@
+- tafs cloud: approving a taf that uses no app now says what you approve: its name, and that it works from its chat and its doors only, with no app connected and no Card. Before, the card showed nothing to read.

@@ -289,6 +289,10 @@ export const en = {
   // A taf with no app (a door-only taf): its agent, with no Card, confirmed as it is (approval.ts decideNoApp).
   approval_reason_no_app: (taf: string) => `Set up ${taf} to work only from its door, with no app or Card`,
   approval_reason_no_app_unnamed: "Set up the taf to work only from its door, with no app or Card",
+  // A taf with no app's approval card, before the fingerprint: what is approved, since there's no grant to draw.
+  approval_no_app_title: (taf: string) => `Set up ${taf}`,
+  approval_no_app_title_unnamed: "Set up the taf",
+  approval_no_app_text: "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
   work_waiting_answer: "Waiting for an answer",
   work_waiting_event: (event: string) => `Waiting for the app's ${event} event`,
   work_done_at: (t: When) => `Done at ${bare(t)}`,
