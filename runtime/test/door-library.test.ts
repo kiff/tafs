@@ -35,23 +35,23 @@ describe("the door's library", () => {
     expect(libraryAnswer("card-question", "en")).toBeUndefined();
   });
 
-  it("never promises that a person reads every decision, nor names who answers a reply, in any entry", () => {
-    // Every taf's door serves this library, and a reply reaches that business's door, not Kiff Agents OÜ; a door
-    // also answers within its Card on its own. So no entry promises a person reads every decision, or that a reply
-    // reaches a person at Kiff Agents OÜ.
+  it("never promises that a person reads every decision, or that a reply reaches a person, in any entry", () => {
+    // Every taf's door serves this library. A reply reaches the taf (a paired sender) or that business's owner, never
+    // Kiff Agents OÜ, and a door answers within its Card on its own. So no entry promises a person reads every
+    // decision or answers a reply: a person at Kiff Agents OÜ is reached at support@kiff.dev.
     for (const [id, byLang] of Object.entries(DOOR_LIBRARY)) {
       for (const [lang, a] of Object.entries(byLang)) {
         expect(a.text, `${id} ${lang}`).not.toMatch(/every decision|chaque décision/i);
-        expect(a.text, `${id} ${lang}`).not.toMatch(/person at Kiff Agents|personne de Kiff Agents/i);
+        expect(a.text, `${id} ${lang}`).not.toMatch(/a person (can answer|reads)|personne (peut vous répondre|lit)|reach a person by replying|joindre une personne en répondant/i);
       }
     }
   });
 
   it("names the company, its registry code and a human contact in who-we-are, in every language", () => {
     // The first message to an operator is who-we-are alone, so it says who writes (the legal name and the registry
-    // code, from the register) and how to reach a person. It promises no more than that: never that a person reads
-    // every decision.
-    const reply: Record<string, RegExp> = { en: /a person.* by replying to this address/i, fr: /une personne.* en répondant à cette adresse/i };
+    // code, from the register) and where a person at Kiff Agents OÜ is reached: support@kiff.dev, true on every
+    // taf's door.
+    const reply: Record<string, RegExp> = { en: /a person at Kiff Agents OÜ, write to support@kiff\.dev/i, fr: /une personne de Kiff Agents OÜ, écrivez à support@kiff\.dev/i };
     for (const lang of LANGS) {
       const a = libraryAnswer("who-we-are", lang);
       expect(a?.text, lang).toContain("Kiff Agents OÜ");
