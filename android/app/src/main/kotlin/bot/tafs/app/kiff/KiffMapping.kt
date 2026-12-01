@@ -492,8 +492,11 @@ object KiffMapping {
   fun visibleLines(text: String): String =
     text.replace("\r\n", "\n").split('\n').joinToString("\n") { visible(it) }
 
-  /** KIFF's lines as drawn: direction characters out, then a line left blank by that dropped. */
-  private fun shownLines(lines: List<String>?): List<String> = lines.orEmpty().map(::visible).filter { it.isNotBlank() }
+  /**
+   * KIFF's lines as drawn: direction characters out, then a line left blank by that dropped. The Card in force and every
+   * signing screen (a draft's Cards, Coach's Cards, versions to allow) read KIFF's lines through this alone.
+   */
+  fun shownLines(lines: List<String>?): List<String> = lines.orEmpty().map(::visible).filter { it.isNotBlank() }
 
   /** The invisible characters that set or override a line's direction. */
   fun isDirection(c: Int): Boolean = c in 0x202A..0x202E || c in 0x2066..0x2069 || c == 0x200E || c == 0x200F || c == 0x061C

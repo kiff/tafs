@@ -1,0 +1,1 @@
+- tafs cloud: a taf with no app (one that only answers its doors) reads as working on Home, not "Stopped"; an email door that answers any proven sender says so on its line; and with "Email me" on, a reply held for you is mailed to you too, saying nothing was sent, with its links inactive or, for a reply held over a concern, only why it waits ([docs/doors.md](../docs/doors.md)).

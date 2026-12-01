@@ -9421,6 +9421,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     readUnsure(bearer(event), deps.fetch, deps.kiffBase).catch(() => undefined),
   ]);
   const { cards, waiting } = byHolder(kiff.mandates, kiff.held);
+  // The agents KIFF lists any Card for, revoked or ended included: a taf with none at all is a taf with no app (stateOf).
+  const everCarded = new Set(kiff.mandates.map((m) => m.subject));
   const all = records.filter((t) => !t.removing && t.job !== SETUP_JOB)
     .sort((a, b) => a.created.localeCompare(b.created) || a.id.localeCompare(b.id));
   // A taf keeps the colour it got at its start. One started before colours takes
@@ -9487,7 +9489,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     // Its job in words, for the taf's page (kiff/tafs#167), not its Cards' count: what Coach said this taf does, else its
     // job's fixed line. A taf Coach made on the nearest job (a cancel saver on refunds) never shows another job's line.
     const words = tafPurpose(t, jobMaybe(t));
-    const state = halts[i] && card.active ? "halted" : stateOf(card, held, v.status === "paused" ? "paused" : "active");
+    const state = halts[i] && card.active ? "halted" : stateOf(card, held, v.status === "paused" ? "paused" : "active", !everCarded.has(t.kiffAgent));
     const runs = recent[i];
     const health = runs && fired[i] ? healthOf(runs, fired[i]!, now) : undefined;
     const work = runs ? summaryOf(runs, { paused: v.status === "paused", halted: halts[i] === true, unscheduled: t.unscheduled === true, next: v.next_run, fired: fired[i] ?? [], checkApp: checkAppOf(checkConns, t.kiffAgent) }, me.timeZone ?? "UTC", now, langOf(event), health, deadLines(dead[i] ?? [], t.name, langOf(event))) : undefined;

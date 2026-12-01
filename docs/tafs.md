@@ -188,7 +188,7 @@ A taf's state (`stateOf`):
 | State | When |
 |---|---|
 | waiting | a call of it is held for the owner |
-| stopped | it has no active Card |
+| stopped | it has no active Card, though KIFF lists one for it (revoked or ended). A taf with no app, for which KIFF lists no Card at all, reads by its schedule (working or paused): it answers its doors and calls no tool (`stateOf` in `home.ts`) |
 | paused | its schedule is off |
 | working | otherwise, for a taf tafs cloud runs |
 | idle | an agent with a Card that tafs doesn't run |

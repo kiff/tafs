@@ -8280,7 +8280,7 @@ final class AppModel: ObservableObject {
                 return grant.marked(connected: true)
             }
             vendorSignedIn = true
-            let back = try await vendorSignIn.signIn(at: signInURL)
+            let back = try await signInAtVendor(signInURL, grantID: grant.id)
             guard let signedIn = PlanqueClient.signedIn(from: back), signedIn.grant == grant.id, signedIn.tenant == tenant else {
                 lastError = Words.Connect.noConfirmationCode(vendor: "\(grant.vendor)")
                 return nil
@@ -11127,6 +11127,19 @@ final class AppModel: ObservableObject {
 
     /// planque's answer to an approve, followed to where it ends: a sign-in it holds confirmed with
     /// its one-use code, or the vendor's sign-in made and confirmed. Connected only once planque says so.
+    /// A grant's sign-in on the vendor's page. When the owner cancels it there, planque ends that sign-in too
+    /// (`POST …/grants/{grant}/sign-in/cancel`, kiff/planque#604), so its link can't finish later and hold a token nobody
+    /// confirmed. Only the owner's Cancel sends it: a sign-in that never came back sends nothing. If the call fails, the
+    /// step closes as before and the link lapses by itself, so the failure isn't shown.
+    private func signInAtVendor(_ url: URL, grantID: String) async throws -> URL {
+        do {
+            return try await vendorSignIn.signIn(at: url)
+        } catch VendorSignIn.SignInError.cancelled {
+            try? await planque.cancelSignIn(grantID: grantID)
+            throw VendorSignIn.SignInError.cancelled
+        }
+    }
+
     private func connectedAfter(_ approved: PlanqueClient.Approved, grantID: String, tenant: String, gen: Int) async throws -> Came {
         guard let signInURL = approved.signInURL else {
             // A fresh sign-in planque holds for this phone to confirm, with its one-use code:
@@ -11139,7 +11152,7 @@ final class AppModel: ObservableObject {
             // planque already holds the sign-in: approving connected it, with no second sign-in.
             return approved.status == "connected" || approved.status == "listed" ? Came(result: approved.status) : Came(result: "not_connected", status: approved.status)
         }
-        let back = try await vendorSignIn.signIn(at: signInURL)
+        let back = try await signInAtVendor(signInURL, grantID: grantID)
         guard let signedIn = PlanqueClient.signedIn(from: back), signedIn.grant == grantID, signedIn.tenant == tenant else { return Came(result: "no_code") }
         guard gen == accountGeneration else { return Came(result: "failed", why: "the account changed") }
         // Back from the vendor: connected only once planque says so, never because the page closed.
