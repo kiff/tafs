@@ -127,6 +127,8 @@ extension TafsCloud {
             var signHosts: String? = nil
             /// What the screen says when tafs cloud's kit can't be shown here (`kitUnread`).
             var unread: String? = nil
+            /// What the edit screen says when a check came back that the phone can't sign (not `signable`): nothing was signed.
+            var checkUnread: String? = nil
         }
 
         /// The last signed kit; none when there is none (mail stays plain) or when it can't be read (`kitUnread`).
@@ -206,7 +208,8 @@ extension TafsCloud {
             return Words(title: v["title"]?.string, none: v["none"]?.string,
                          fields: stringMap(v["fields"]), help: stringMap(v["help"]), actions: stringMap(v["actions"]),
                          signHeading: v["sign_heading"]?.string, signFooters: v["sign_footers"]?.string,
-                         signHosts: v["sign_hosts"]?.string, unread: v["unread"]?.string)
+                         signHosts: v["sign_hosts"]?.string, unread: v["unread"]?.string,
+                         checkUnread: v["check_unread"]?.string)
         }
     }
 
