@@ -1073,4 +1073,38 @@ export const vi: Words = {
   ai_consent_paused_not_given: "Đã tạm dừng: việc dùng AI cho các lần chạy của taf này đã bị rút lại. Nó tiếp tục khi được cho phép lại, hoặc một người quản lý taf tiếp quản.",
   ai_consent_paused_left: "Đã tạm dừng: người có sự đồng ý dùng AI mà các lần chạy của nó đã dùng không còn trong tài khoản. Nó tiếp tục khi một người quản lý taf tiếp quản.",
   watch_ask: { accepted: "Đã gửi · {name} đã nhận", working: "{name} đang trả lời", done: "Xong", no_taf: "Không taf nào nhận", failed: "Không được" },
+  brand: {
+    title: "Thương hiệu",
+    none: "Chưa có bộ thương hiệu. Thư từ các taf của bạn là văn bản thuần cho đến khi bạn ký một bộ.",
+    fields: {
+      name: "Tên người gửi", signature: "Chữ ký", legal_name: "Tên công ty", registry: "Mã số đăng ký", address: "Địa chỉ",
+      vat: "Mã số VAT", footer: "Dòng chân trang", accent: "Màu nhấn", ink: "Màu chữ", links: "Liên kết", logo: "Logo",
+    },
+    help: {
+      name: "Thư từ các taf của bạn được gửi dưới tên ai. Thư được gửi từ địa chỉ tafs của bạn cho đến khi tên miền riêng của bạn được xác minh.",
+      links: "Chỉ liên kết đến trang web của chính bạn hoặc một trang trong cửa hàng ứng dụng. Chúng là một phần của những gì bạn ký.",
+      logo: "Một tệp PNG hoặc JPEG. tafs vẽ lại thành PNG, nên chỉ giữ lại hình ảnh.",
+      sign: "Khi bạn ký, bộ này trở thành giao diện của mọi thư mà các taf của bạn gửi.",
+    },
+    sign_prompt: (name: string, hosts: string[]) =>
+      `Dùng bộ thương hiệu này? Thư từ các taf của bạn sẽ được gửi từ “${name}”${hosts.length ? ` và chỉ liên kết đến ${hosts.join(", ")}` : ", không có liên kết"}.`,
+    refused: {
+      field_missing: (field: string) => `Hãy điền “${field}”.`,
+      too_long: (field: string, max: number) => `“${field}” quá dài: tối đa ${max} ký tự.`,
+      hidden_characters: (field: string) => `“${field}” có một ký tự bạn không thấy được, chẳng hạn dấu định hướng. Hãy gõ lại.`,
+      colour: (field: string) => `Hãy viết “${field}” dưới dạng # và sáu chữ số thập lục phân, như #ff9a1a.`,
+      contrast: "Màu nhấn và màu chữ quá gần nhau để đọc màu này trên màu kia. Hãy chọn một màu sáng hơn hoặc tối hơn.",
+      too_many_links: (max: number) => `Tối đa ${max} liên kết.`,
+      link: (url: string) => `${url} không phải liên kết tafs dùng được: nó phải bắt đầu bằng https:// và không có mật khẩu hay cổng.`,
+      link_host: (host: string) => `${host} không phải trang web của chính bạn hay một trang trong cửa hàng ứng dụng, nên thư của bạn không thể liên kết đến đó.`,
+      footer_language: (lang: string) => `tafs không viết bằng “${lang}”.`,
+      logo_type: "Logo phải là PNG hoặc JPEG.",
+      logo_bytes: (mb: number) => `Logo lớn hơn ${mb} MB.`,
+      logo_pixels: (px: number) => `Logo có một cạnh lớn hơn ${px} pixel.`,
+      logo_unknown: "Logo đó không được tải lên tài khoản này. Hãy tải lên lại.",
+      changed: "Bộ này đã thay đổi kể từ khi bạn đọc. Hãy đọc lại, rồi ký.",
+      signed: "Bộ thương hiệu chỉ thay đổi bằng vân tay của bạn.",
+      manage: "Chỉ những người quản lý các taf của tài khoản mới có thể thay đổi bộ thương hiệu của nó.",
+    },
+  },
 };

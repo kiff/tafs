@@ -51,6 +51,7 @@ const ARGS: Record<string, unknown[][]> = {
     ["Gmail", "ana@example.com", ["Rae"], 2], ["Gmail", "ana@example.com", [], 1], ["Gmail", "ana@example.com", ["Rae"], 5]],
   brief_by: [[{ hm: "12:00" }], [{ hm: "12:00", day: "Fri" }]],
   removal_stays: [["Stripe", ["Chargebacks"]], ["Stripe", ["Chargebacks", "Refunds"]]],
+  "brand.sign_prompt": [["Acme support", ["acme.example", "play.google.com"]], ["Acme support", []]],
 };
 
 /** Each word filled in: a string, or a function's answer for sample values. */
@@ -58,7 +59,8 @@ function sample(v: unknown, key = ""): string[] {
   if (typeof v === "string") return [v];
   if (Array.isArray(v)) return v.flatMap((x) => sample(x, key));
   // A group of lines (a Card's window words): each of its lines, in order.
-  if (v && typeof v === "object") return Object.values(v).flatMap((x) => sample(x, key));
+  // A nested line takes its own sample arguments when it has them ("brand.sign_prompt"), else its group's.
+  if (v && typeof v === "object") return Object.entries(v).flatMap(([k, x]) => sample(x, ARGS[`${key}.${k}`] ? `${key}.${k}` : key));
   if (typeof v !== "function") return [];
   const f = v as (...a: unknown[]) => string;
   if (ARGS[key]) return ARGS[key].map((a) => f(...a));

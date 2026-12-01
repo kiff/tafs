@@ -1081,4 +1081,38 @@ export const ja: Words = {
   ai_consent_paused_not_given: "一時停止中：このtafの実行についてのAIの使用が撤回されました。再び許可されるか、tafsを管理する人がこのtafを引き継ぐと再開します。",
   ai_consent_paused_left: "一時停止中：このtafの実行で使われていたAIの同意をした人は、もうアカウントにいません。tafsを管理する人がこのtafを引き継ぐと再開します。",
   watch_ask: { accepted: "送信済み・{name}が受け取りました", working: "{name}が回答しています", done: "完了", no_taf: "受け取ったtafはありません", failed: "うまくいきませんでした" },
+  brand: {
+    title: "ブランド",
+    none: "ブランドキットはまだありません。署名するまで、tafsからのメールはプレーンテキストです。",
+    fields: {
+      name: "差出人名", signature: "メール署名", legal_name: "会社名", registry: "登記番号", address: "住所",
+      vat: "VAT番号", footer: "フッター行", accent: "アクセントカラー", ink: "文字色", links: "リンク", logo: "ロゴ",
+    },
+    help: {
+      name: "tafsからのメールの差出人です。独自ドメインが確認されるまでは、tafsのアドレスから送信されます。",
+      links: "自分のサイトまたはアプリストアのページへのリンクのみです。リンクも署名する内容に含まれます。",
+      logo: "PNGまたはJPEG。tafsがPNGとして描き直すため、画像だけが残ります。",
+      sign: "署名すると、このキットがtafsから送るすべてのメールの見た目になります。",
+    },
+    sign_prompt: (name: string, hosts: string[]) =>
+      `このブランドキットを使いますか？ tafsからのメールは「${name}」から届き${hosts.length ? `、${hosts.join(", ")} にのみリンクします` : "、リンクは含みません"}。`,
+    refused: {
+      field_missing: (field: string) => `「${field}」を入力してください。`,
+      too_long: (field: string, max: number) => `「${field}」が長すぎます。${max}文字以内にしてください。`,
+      hidden_characters: (field: string) => `「${field}」に、方向マークなどの見えない文字が含まれています。もう一度入力してください。`,
+      colour: (field: string) => `「${field}」は#と16進数6桁で入力してください（例：#ff9a1a）。`,
+      contrast: "アクセントカラーと文字色が近すぎて、重ねると読めません。もっと明るい色か暗い色を選んでください。",
+      too_many_links: (max: number) => `リンクは${max}個までです。`,
+      link: (url: string) => `${url} はtafsで使えるリンクではありません。https:// で始まり、パスワードやポートを含まないものにしてください。`,
+      link_host: (host: string) => `${host} は自分のサイトでもアプリストアのページでもないため、メールからリンクできません。`,
+      footer_language: (lang: string) => `tafsは「${lang}」では書きません。`,
+      logo_type: "ロゴはPNGまたはJPEGにしてください。",
+      logo_bytes: (mb: number) => `ロゴが${mb} MBを超えています。`,
+      logo_pixels: (px: number) => `ロゴの一辺が${px}ピクセルを超えています。`,
+      logo_unknown: "そのロゴはこのアカウントにアップロードされたものではありません。もう一度アップロードしてください。",
+      changed: "読んだ後にキットが変更されました。もう一度読んでから署名してください。",
+      signed: "ブランドキットは指紋でのみ変更できます。",
+      manage: "ブランドキットを変更できるのは、このアカウントのtafsを管理する人だけです。",
+    },
+  },
 };

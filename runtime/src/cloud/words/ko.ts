@@ -1078,4 +1078,38 @@ export const ko: Words = {
   ai_consent_paused_not_given: "일시 중지됨: 이 taf의 실행에 대한 AI 사용이 철회되었습니다. 다시 허용되거나, tafs를 관리하는 사람이 이 taf를 넘겨받으면 계속됩니다.",
   ai_consent_paused_left: "일시 중지됨: 이 taf의 실행에 쓰인 AI 동의를 한 사람이 더 이상 계정에 없습니다. tafs를 관리하는 사람이 이 taf를 넘겨받으면 계속됩니다.",
   watch_ask: { accepted: "보냄 · {name}이(가) 받음", working: "{name}이(가) 답하는 중", done: "완료", no_taf: "맡은 taf가 없습니다", failed: "처리되지 않았습니다" },
+  brand: {
+    title: "브랜드",
+    none: "아직 브랜드 키트가 없습니다. 키트에 서명하기 전까지 내 tafs가 보내는 메일은 일반 텍스트입니다.",
+    fields: {
+      name: "보낸 사람 이름", signature: "메일 서명", legal_name: "회사명", registry: "등록 번호", address: "주소",
+      vat: "VAT 번호", footer: "바닥글 줄", accent: "강조 색상", ink: "텍스트 색상", links: "링크", logo: "로고",
+    },
+    help: {
+      name: "내 tafs가 보내는 메일의 보낸 사람입니다. 내 도메인이 확인될 때까지는 tafs 주소에서 보냅니다.",
+      links: "내 사이트나 앱 스토어 페이지로 가는 링크만 넣을 수 있습니다. 링크도 서명하는 내용에 포함됩니다.",
+      logo: "PNG 또는 JPEG. tafs가 PNG로 다시 그리므로 그림만 남습니다.",
+      sign: "서명하면 이 키트가 내 tafs가 보내는 모든 메일의 모양이 됩니다.",
+    },
+    sign_prompt: (name: string, hosts: string[]) =>
+      `이 브랜드 키트를 사용할까요? 내 tafs의 메일은 “${name}” 이름으로 보내며${hosts.length ? ` ${hosts.join(", ")}에만 링크합니다` : " 링크는 넣지 않습니다"}.`,
+    refused: {
+      field_missing: (field: string) => `“${field}” 항목을 입력하세요.`,
+      too_long: (field: string, max: number) => `“${field}” 항목이 너무 깁니다. 최대 ${max}자입니다.`,
+      hidden_characters: (field: string) => `“${field}” 항목에 방향 표시 같은 보이지 않는 문자가 있습니다. 다시 입력하세요.`,
+      colour: (field: string) => `“${field}” 항목은 # 뒤에 16진수 6자리로 쓰세요(예: #ff9a1a).`,
+      contrast: "강조 색상과 텍스트 색상이 너무 비슷해서 서로 겹치면 읽을 수 없습니다. 더 밝거나 더 어두운 색을 고르세요.",
+      too_many_links: (max: number) => `링크는 최대 ${max}개입니다.`,
+      link: (url: string) => `${url}은(는) tafs가 사용할 수 있는 링크가 아닙니다. https://로 시작하고 비밀번호나 포트가 없어야 합니다.`,
+      link_host: (host: string) => `${host}은(는) 내 사이트나 앱 스토어 페이지가 아니므로 메일에서 링크할 수 없습니다.`,
+      footer_language: (lang: string) => `tafs는 “${lang}”(으)로 쓰지 않습니다.`,
+      logo_type: "로고는 PNG 또는 JPEG여야 합니다.",
+      logo_bytes: (mb: number) => `로고가 ${mb} MB보다 큽니다.`,
+      logo_pixels: (px: number) => `로고의 한 변이 ${px}픽셀보다 큽니다.`,
+      logo_unknown: "그 로고는 이 계정에 업로드된 것이 아닙니다. 다시 업로드하세요.",
+      changed: "읽은 뒤 키트가 바뀌었습니다. 다시 읽은 뒤 서명하세요.",
+      signed: "브랜드 키트는 내 지문으로만 바뀝니다.",
+      manage: "계정의 tafs를 관리하는 사람만 브랜드 키트를 바꿀 수 있습니다.",
+    },
+  },
 };
