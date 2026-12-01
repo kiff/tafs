@@ -3299,7 +3299,7 @@ describe("a door that answers any proven sender", () => {
         "Visit www.evil.example@ today", "evil.example@ now", "evil.example@x", "evil.example@@acme.example", "evil.example.@", "evil.example+@",
         "http://[2001:db8::1]/", "https://[::1]:8443/x", "http://1.2.3.4/", "http://3232235777/", "https:///x",
         "acme.example%2eevil%2eexample", "https://acme.example%2eevil%2eexample/", "acme.example\\@evil.example", "acme.example&evil.example",
-        "acme.example=evil", "acme.example\u00adevil.example"]) {
+        "acme.example=evil", "acme.example\u00adevil.example", "javascript://acme.example/%0aalert(1)", "ftp://acme.example/f", "x-app://acme.example"]) {
         const r = await strangerRun(`Here you go. ${bad}`);
         expect(r.sent, bad).toBe(false);
         expect(r.held, bad).toHaveLength(1);

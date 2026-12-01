@@ -77,9 +77,10 @@ export function hostsIn(text: string, writer = ""): string[] {
   const add = (h: string) => { const host = h.replace(/^\.+|\.+$/g, ""); if (host && !out.includes(host)) out.push(host); };
   // A link's host is everything after its userinfo up to the path, its port dropped; one that can't be read (an IP
   // literal in brackets, nothing at all) is "?", never allowed.
-  for (const m of lower.matchAll(/[a-z][a-z0-9+.-]*:\/\/(?:[^@\s/?#]*@)?([^\s/?#)(<>"']*)/g)) {
-    const host = m[1]!.replace(/:\d*$/, "");
-    add(/^[a-z0-9.-]+$/.test(host) && host.replace(/\./g, "") ? host : "?");
+  // Only an http(s) link is read for its host: any other scheme's (javascript://, ftp://, a made-up one) is "?".
+  for (const m of lower.matchAll(/([a-z][a-z0-9+.-]*):\/\/(?:[^@\s/?#]*@)?([^\s/?#)(<>"']*)/g)) {
+    const host = m[2]!.replace(/:\d*$/, "");
+    add(/^https?$/.test(m[1]!) && /^[a-z0-9.-]+$/.test(host) && host.replace(/\./g, "") ? host : "?");
   }
   for (const m of lower.matchAll(/[a-z0-9._%+-]+@([^\s@<>()"',;:/?#]+\.[^\s@<>()"',;:/?#]+)/g)) if (m[0].replace(/\.+$/, "") !== own) add(m[1]!);
   // Not an address's local part ("john.doe@acme.example"): skipped only when a whole address follows, so "evil.com@",
