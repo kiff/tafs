@@ -419,6 +419,7 @@ export const sk: Words = {
   refusal_halted_account: "Tvoj účet je zastavený: žiadny z tvojich tafov, vrátane Coacha, nebeží, kým sa nepovolí.",
   work_paused: "Pozastavené",
   work_from_chat: "Pracuje zo svojho chatu",
+  work_from_doors: "Pracuje zo svojich dverí a svojho chatu",
   work_next_run: (t: When) => `Ďalšie spustenie ${at(t)}`,
   work_last_done: (t: When) => `Naposledy hotovo ${at(t)}`,
   work_nothing_yet: "Zatiaľ nič",

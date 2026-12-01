@@ -426,6 +426,7 @@ export const ja: Words = {
   refusal_halted_account: "アカウントが遮断されています：再開するまで、Coachを含め、どのtafも実行されません。",
   work_paused: "一時停止中",
   work_from_chat: "チャットから動作",
+  work_from_doors: "窓口とチャットから動作",
   work_next_run: (t: When) => `次回の実行 ${bare(t)}`,
   work_last_done: (t: When) => `前回の完了 ${bare(t)}`,
   work_nothing_yet: "まだありません",

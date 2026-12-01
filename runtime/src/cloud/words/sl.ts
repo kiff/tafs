@@ -419,6 +419,7 @@ export const sl: Words = {
   refusal_halted_account: "Tvoj račun je ustavljen: noben tvoj taf, vključno s Coachem, ne teče, dokler ni nadaljevan.",
   work_paused: "Začasno ustavljeno",
   work_from_chat: "Dela iz svojega klepeta",
+  work_from_doors: "Dela iz svojih vrat in svojega klepeta",
   work_next_run: (t: When) => `Naslednji zagon ${at(t)}`,
   work_last_done: (t: When) => `Nazadnje opravljeno ${at(t)}`,
   work_nothing_yet: "Zaenkrat nič",

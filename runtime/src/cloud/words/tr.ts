@@ -419,6 +419,7 @@ export const tr: Words = {
   refusal_halted_account: "Hesabınız durduruldu: devam ettirilene kadar Coach dahil hiçbir taf'ınız çalışmaz.",
   work_paused: "Duraklatıldı",
   work_from_chat: "Sohbetinden çalışıyor",
+  work_from_doors: "Kapılarından ve sohbetinden çalışıyor",
   work_next_run: (t: When) => `Sonraki çalıştırma: ${at(t)}`,
   work_last_done: (t: When) => `Son bitiş: ${at(t)}`,
   work_nothing_yet: "Henüz bir şey yok",

@@ -423,6 +423,7 @@ export const ko: Words = {
   refusal_halted_account: "내 계정이 차단되었습니다: 재개할 때까지 Coach를 포함해 어떤 taf도 실행되지 않습니다.",
   work_paused: "일시 중지됨",
   work_from_chat: "채팅에서 작동",
+  work_from_doors: "창구와 채팅에서 작동",
   work_next_run: (t: When) => `다음 실행 ${bare(t)}`,
   work_last_done: (t: When) => `마지막 완료 ${bare(t)}`,
   work_nothing_yet: "아직 없음",
