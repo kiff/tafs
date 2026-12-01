@@ -1,0 +1,1 @@
+• Eine Card, die Geld ausgeben oder etwas Unwiderrufliches tun kann, wird jetzt in KIFFs eigenen Worten gezeigt, bevor du sie genehmigst. Fehlen KIFFs Worte dafür, sagt die App das, statt „Genehmigen“ anzubieten.

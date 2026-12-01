@@ -440,7 +440,8 @@ internal fun ConnectedSiteRow(grant: String, site: bot.tafs.app.kiff.ConnectedSi
 
 /**
  * How the taf uses websites, all in tafs cloud's words: the way, why Coach chose it, and the other way's button, which opens Coach on
- * the taf with tafs cloud's ask written in (nothing is sent). The button shows only to someone who may ask Coach about the taf.
+ * the taf with tafs cloud's ask written in (nothing is sent). The button shows only to someone who may ask Coach about the taf. On a
+ * route a site refused, tafs cloud's line and the refused sites take the button's place, and there's no button.
  */
 @Composable
 internal fun BrowsingSection(browsing: bot.tafs.app.kiff.Browsing, onSwitch: ((String) -> Unit)?) {
@@ -449,6 +450,12 @@ internal fun BrowsingSection(browsing: bot.tafs.app.kiff.Browsing, onSwitch: ((S
     Text(way.title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
     if (way.line.isNotBlank()) Text(way.line, style = scaled(13, color = Theme.soft))
     if (browsing.why.isNotBlank()) Text(browsing.why, style = scaled(13, color = Theme.dim))
+    val refused = browsing.refused
+    if (refused != null) {
+      // A site refused this route: tafs cloud's line and the sites, in the switch's place, with no button.
+      Text(refused.words, style = scaled(13, color = Theme.ink), modifier = Modifier.testTag("taf-browsing-refused"))
+      if (refused.sites.isNotEmpty()) Text(refused.sites.joinToString(", "), style = scaled(13, color = Theme.soft))
+    }
     val switch = browsing.switch
     if (switch != null && onSwitch != null) {
       TextButton({ onSwitch(switch.ask) }, Modifier.testTag("taf-browsing-switch")) { Text(switch.words.button, color = Theme.amberText) }

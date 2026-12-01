@@ -786,6 +786,30 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(await ask()).toMatchObject({ outcome: "sign" });
   });
 
+  // A door's own send: its Cards are only send_connect's (doors/send.ts doorCardsDraft), so what the owner read on the
+  // taf's doors holds. A Coach draft that also covers a door tool, a looser door_send or a door_answer with no scope, is
+  // never signed, even when a door Card is in force already (the stray check lets an action in force through).
+  it("never signs a draft whose Cards cover a door tool: those Cards are only the ones given on the taf's doors", async () => {
+    const s = services();
+    s.grants = [grant({ status: "connected" }, { tools: [{ tool: "create_refund", name: "refund_charge", title: "Refund a charge" }] })];
+    const covered = { id: "c1", subject: "refunds-x", grants: [{ action: "refund_charge" }], on_exceed: "owner", aggregates: [] };
+    const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [covered] };
+    expect(await ask()).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    for (const action of ["door_send_de5c0000000000000000", " Door_Answer_de5c0000000000000000 "]) {
+      s.drafts.drf_1.cards = [covered, { id: "c2", subject: "refunds-x", grants: [{ action }], on_exceed: "refuse", aggregates: [{ quantity: "count", limit: 50, window: "calendar_day" }] }];
+      const r = await ask();
+      expect(r).toMatchObject({ outcome: "answered", note: WORDS.stray(action.trim()) });
+      // Coach hears why, then that the approval is closed and to draw a new one (a redraft code).
+      expect(r.answer.startsWith(`failed: a Card in the draft covers "${action.trim()}", a door's own send. Its Cards are only the ones the owner gives on the taf's doors in tafs, never a draft's, so it isn't signed. Draft it again without "${action.trim()}".`)).toBe(true);
+      expect(r.answer).toContain(REFUSAL_CLOSED);
+      expect(REDRAFT_CODES.has("door_tool")).toBe(true);
+    }
+    // A tool whose name only starts the same way is a vendor's, not a door's.
+    s.drafts.drf_1.cards = [{ ...covered, grants: [{ action: "refund_charge" }, { action: "door_sender_report" }] }];
+    expect((await ask()).answer ?? "").not.toMatch(/a door's own send/);
+  });
+
   // On #1067: every coverage check ran under `if (draft.cards)`, so a draft read without its Cards skipped them
   // all, and only an on-demand grant insisted on them. KIFF shows a draft with no Card as `cards: null`. Fail closed.
   it("a draft read without its Cards is never signed, whatever the grant: read again, every check runs or nothing is signed", async () => {
@@ -3665,6 +3689,35 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
     const rep = await w.call("POST", `${ASK}/${id}`, { result: "confirmed" }, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" });
     expect(rep.body).toMatchObject({ outcome: "answered", answer: "approved" });
     expect(w.told()).toMatchObject({ answer: "approved" });
+  });
+
+  // The phones sign a card with no grant only on tafs cloud's mark: the chat marks it as Approve would take it.
+  it("marks the card as Approve would take it: the draft to sign, or nothing", async () => {
+    const signsOf = async (s: Services) => {
+      const w = await world(s, { grant: undefined, draft: "drf_door" });
+      const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+      return (chat.body.components as Array<{ component: { id?: string; signs?: unknown } }>).find((c) => c.component.id === "a1")?.component.signs;
+    };
+    const ok = services();
+    ok.drafts.drf_door = { ...DOOR };
+    expect(await signsOf(ok)).toEqual({ card: true, takes: "fingerprint" });
+    const window = services();
+    window.drafts.drf_door = { ...DOOR, confirm_key: "window" } as Services["drafts"][string];
+    expect(await signsOf(window)).toEqual({ card: true, takes: "tap" });
+    const card = { id: "c1", subject: "mail-echo", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: [] };
+    for (const [name, draft, grants] of [
+      ["a draft with a Card", { ...DOOR, cards: [card] }, []],
+      ["an agent planque holds a grant for", { ...DOOR, agent_id: "refunds-x" }, [grant()]],
+      ["a draft already confirmed", { ...DOOR, status: "confirmed" }, []],
+      ["its Cards unread", { ...DOOR, cards: undefined }, []],
+      ["no agent", { ...DOOR, agent_id: undefined }, []],
+      ["no draft at KIFF", undefined, []],
+    ] as const) {
+      const s = services();
+      if (draft) s.drafts.drf_door = draft as Services["drafts"][string];
+      s.grants = [...grants];
+      expect(await signsOf(s), name).toEqual({ card: false, takes: "none" });
+    }
   });
 
   it("never signs a draft with a Card, for an agent planque holds a grant for, at another version, or unread", async () => {

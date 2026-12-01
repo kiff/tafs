@@ -70,12 +70,19 @@ struct Purchase: Hashable, Codable {
         var buysNow: String?
         var nothingUntil: String?
         var reason: String?
+        /// Who sells it and who buys it ("Sold by Test Pens, bought for you by tafs."), the Card it's bought under (when the
+        /// Card has a name), and what the owner's statement will show, or that it isn't known yet: KIFF's words, read before
+        /// approving, so drawn in the body, never behind Show more.
+        var boughtFor: String?
+        var card: String?
+        var statement: String?
         /// What the approval prompt names: the shop and the total.
         let prompt: String
 
         enum CodingKeys: String, CodingKey {
             case title, subtitle, total, totalNote = "total_note", delivery, showMore = "show_more", showLess = "show_less"
             case lines, charges, priceRule = "price_rule", grant, buysNow = "buys_now", nothingUntil = "nothing_until", reason, prompt
+            case boughtFor = "bought_for", card, statement
         }
 
         init(from decoder: Decoder) throws {
@@ -103,6 +110,9 @@ struct Purchase: Hashable, Codable {
             buysNow = text(.buysNow)
             nothingUntil = text(.nothingUntil)
             reason = text(.reason)
+            boughtFor = text(.boughtFor)
+            card = text(.card)
+            statement = text(.statement)
             // A list that doesn't read is refused whole: the open list must be every line the case signs, never part of it.
             lines = try (c.decodeIfPresent([Line].self, forKey: .lines) ?? []).map {
                 Line(name: KIFFMapping.visible($0.name), quantity: $0.quantity.map(KIFFMapping.visible), amount: KIFFMapping.visible($0.amount))

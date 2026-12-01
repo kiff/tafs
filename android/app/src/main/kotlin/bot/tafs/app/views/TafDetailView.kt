@@ -468,8 +468,10 @@ private fun CardTab(taf: Taf, issuer: String, actions: TafActions, front: String
   Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
     CardStack(cards, issuer, Theme.tafColor(taf.colorIndex), front, onFront, revoked = taf.card.revoked)
   }
-  // All of the front Card's limits: the face shows the main one.
-  CardLines(shown?.rules ?: emptyList())
+  // All of the front Card's limits: in KIFF's own words when it sends them (what it opens, its purchase rule, its totals), a block
+  // per Card and never merged; else the app's, from the rules. The face shows the main one.
+  val kiff = shown?.kiffBlocks.orEmpty()
+  if (kiff.isNotEmpty()) KiffCardLines(kiff) else CardLines(shown?.rules ?: emptyList())
   // Its totals for each item apart ("1 call in any 7 days for each invoice id"), as tafs cloud says them.
   shown?.eachItem?.forEach { Text(it, style = scaled(14, color = Theme.ink), modifier = Modifier.fillMaxWidth()) }
   // How this is counted: KIFF's lines for each tool's profile, as approved, under its limits.

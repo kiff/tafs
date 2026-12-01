@@ -19,9 +19,11 @@ export interface ReceivedEmail {
   messageID: string;
   text: string | null;
   html: string | null;
-  /** Threading headers only: References and In-Reply-To. */
+  /** Threading headers: References and In-Reply-To. */
   references: string;
   inReplyTo: string;
+  /** Set: a header says a machine sent it (`automaticHeaders`). Nothing else of the headers is kept. */
+  auto: boolean;
   attachments: number;
   /** The sender check, computed by the receiving server, not read from the message. */
   auth: { spf: string; dkim: string; dmarc: string } | null;
@@ -131,10 +133,30 @@ export function parseReceived(raw: unknown): ReceivedEmail {
     html: typeof r.html === "string" ? r.html : null,
     references: header("references"),
     inReplyTo: header("in-reply-to"),
+    auto: automaticHeaders(header),
     attachments: Array.isArray(r.attachments) ? r.attachments.filter((a) => (a as { content_disposition?: unknown })?.content_disposition !== "inline").length : 0,
     auth: auth && typeof auth === "object" ? { spf: s(auth.spf), dkim: s(auth.dkim), dmarc: s(auth.dmarc) } : null,
     created: s(r.created_at),
   };
+}
+
+/**
+ * Whether a header says a machine sent the mail (RFC 3834's Auto-Submitted other than "no"; Precedence bulk, list or
+ * junk; a mailing list's List-Id or List-Unsubscribe; a bounce's empty Return-Path). Such mail is never answered on its
+ * own, so an auto-reply and a door never write to each other.
+ */
+export function automaticHeaders(header: (name: string) => string): boolean {
+  const submitted = header("auto-submitted").trim().toLowerCase();
+  if (submitted && !/^no\b/.test(submitted)) return true;
+  if (/^(bulk|list|junk)\b/.test(header("precedence").trim().toLowerCase())) return true;
+  if (header("list-id").trim() || header("list-unsubscribe").trim()) return true;
+  return header("return-path").replace(/\s/g, "") === "<>";
+}
+
+/** Whether an address is a machine's by its name: a bounce's or a no-reply sender's. */
+export function automaticAddress(addr: string): boolean {
+  const local = addr.slice(0, addr.lastIndexOf("@")).toLowerCase();
+  return /^(mailer-daemon|postmaster)$/.test(local) || /^(do-?not-?reply|no-?reply|no_reply|noreply)([+._-].*)?$/.test(local);
 }
 
 /**
@@ -175,6 +197,7 @@ export function emailArrival(e: ReceivedEmail, domain: string): Arrival | undefi
     ...(displayName(e.from) ? { name: displayName(e.from) } : {}),
     proven,
     ...(spoofed ? { spoofed } : {}),
+    ...(e.auto || automaticAddress(from) ? { auto: true } : {}),
     ...(e.subject ? { subject: e.subject.slice(0, 300) } : {}),
     text: body,
     attachments: e.attachments,
