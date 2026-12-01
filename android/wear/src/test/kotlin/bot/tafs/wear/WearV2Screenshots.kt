@@ -24,6 +24,7 @@ import bot.tafs.watchlink.WatchReply
 import com.github.takahirom.roborazzi.captureRoboImage
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,8 +55,17 @@ class WearV2Screenshots(private val size: String, private val dp: Int, private v
     Res.install(ApplicationProvider.getApplicationContext())
     compose.setContent { WatchTheme { Box(Modifier.fillMaxSize().background(Color.Black)) { content() } } }
     val fit = ROUND_FIT
+    val drawn = compose.onRoot().captureToImage().asAndroidBitmap()
     if (fit == null) compose.onRoot().captureRoboImage(File(repo, "android/play/wear-screenshots-v2/$size/$name.png").path)
-    else roundFace(compose.onRoot().captureToImage().asAndroidBitmap(), File(fit, "$size-font$font/$name.png"))
+    else roundFace(drawn, File(fit, "$size-font$font/$name.png"))
+    // Wear OS app quality (Play rejected 0.4.0 for a line cut at a round face's sides): nothing is drawn past the face's edge
+    // along its sides, at rest, at this size and font. The top and foot are left out: a list's next row showing there is how
+    // a watch says there's more, beside the scroll indicator.
+    // Held at the default font size, which is Play's case ("When the default font size is selected"), on every face. At the
+    // largest font a tall card's corners can reach past the edge at the list's fold, under its text; that's printed, not held.
+    val past = pastTheSides(drawn)
+    if (font == 1f) assertTrue("$name at $size, font $font: $past pixels drawn past the round face's sides", past <= SIDE_SLACK)
+    else if (past > SIDE_SLACK) println("round fit: $name at $size, font $font: $past pixels past the sides")
     assertEquals(language, Res.language)
   }
 
@@ -203,6 +213,26 @@ class WearV2Screenshots(private val size: String, private val dp: Int, private v
     fun sizes(): List<Array<Any>> =
       if (ROUND_FIT == null) listOf(arrayOf<Any>("40mm", 198, 1f), arrayOf<Any>("44mm", 225, 1f))
       else listOf("small" to 192, "40mm" to 198, "44mm" to 225).flatMap { (n, d) -> listOf(arrayOf<Any>(n, d, 1f), arrayOf<Any>(n, d, LARGEST_FONT)) }
+
+    /** Anti-aliasing at the circle's edge: a few pixels of a shape's own curve, never a word or a control. */
+    const val SIDE_SLACK = 12
+
+    /**
+     * How many pixels are drawn (not the black ground) outside a round face's circle in its side band, the middle 60 % of its
+     * height, where a line or a button cut by the edge loses its ends.
+     */
+    fun pastTheSides(drawn: android.graphics.Bitmap): Int {
+      val r = drawn.width / 2f
+      var past = 0
+      for (y in (drawn.height * 0.2f).toInt() until (drawn.height * 0.8f).toInt()) for (x in 0 until drawn.width) {
+        val dx = x + 0.5f - r
+        val dy = y + 0.5f - drawn.height / 2f
+        if (dx * dx + dy * dy <= r * r) continue
+        val c = drawn.getPixel(x, y)
+        if (android.graphics.Color.red(c) > 8 || android.graphics.Color.green(c) > 8 || android.graphics.Color.blue(c) > 8) past++
+      }
+      return past
+    }
 
     /**
      * The screen as a round face shows it: what lies outside the face's circle is shaded red, so a line or button cut at the edge
