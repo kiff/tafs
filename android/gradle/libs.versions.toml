@@ -26,7 +26,7 @@ junit = "4.13.2"
 robolectric = "4.17"
 # Robolectric 4.17's Android 15 (SDK 35) jar, the one every test runs on (`@Config(sdk = [35])`). A new Robolectric or SDK
 # changes it; offline, a jar that doesn't match fails every Robolectric test at once, never quietly.
-robolectric-android-all = "15-robolectric-13954326-i7"
+robolectric-android-all = "17-robolectric-16653203-i7"
 roborazzi = "1.77.0"
 kotlin = "2.4.21"
 nav3Core = "1.0.1"
