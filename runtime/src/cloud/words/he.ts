@@ -1042,4 +1042,5 @@ export const he: Partial<Words> = {
   ai_consent_paused_not_given: "מושהה: השימוש ב-AI להפעלות של ה-taf הזה בוטל. הוא ימשיך ברגע שיאושר שוב, או שמישהו שמנהל tafs ייקח עליו אחריות.",
   ai_consent_paused_left: "מושהה: האדם שההפעלות שלו השתמשו בהסכמה שלו ל-AI כבר לא בחשבון. הוא ימשיך ברגע שמישהו שמנהל tafs ייקח עליו אחריות.",
   watch_ask: { accepted: "נשלח · {name} קיבל את זה", working: "{name} עונה", done: "בוצע", no_taf: "אף taf לא לקח את זה", failed: "זה לא עבד" },
+  work_from_doors: "עובד מהדלתות ומהשיחה שלו",
 };

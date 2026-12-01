@@ -5289,13 +5289,13 @@ async function keepLanguage(tenant: string, lang: Lang, deps: Deps): Promise<voi
   }
 }
 
-/** The account's language tafs cloud keeps; English until one is seen. */
 /** Whether a taf has an open door: with no schedule, its work line says it works from its doors. False when unread. */
 async function openDoor(deps: Deps, tenant: string, taf: string): Promise<boolean> {
   if (!deps.doors) return false;
   return doorsOf(deps.doors.store, tenant, taf).then((ds) => ds.some((d) => d.open), () => false);
 }
 
+/** The account's language tafs cloud keeps; English until one is seen. */
 async function languageKept(tenant: string, deps: Deps): Promise<Lang> {
   const v = await deps.coach?.get(languageKey(tenant)).catch(() => undefined);
   return typeof v === "string" && (LANGUAGES as readonly string[]).includes(v) ? (v as Lang) : "en";
