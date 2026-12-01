@@ -6758,7 +6758,16 @@ class AppModel(
    * the card stayed on "Opening the sign-in…".
    */
   fun cancelConnecting() {
-    if (_state.value.vendorPageOpen) vendorSignIn.cancel() else connectAttempt?.cancel()
+    if (!_state.value.vendorPageOpen) { connectAttempt?.cancel(); return }
+    // The vendor's page is open: its link stays good at planque for its whole life (60 minutes) unless planque hears the Cancel, and
+    // a page finished after it would hold a token nobody asked for (1 Dec). So planque is told, signed by the device key alone, as
+    // a disconnect is; a timeout or Open again never sends it. A Cancel planque didn't hear leaves its confirm window as the backstop.
+    val grant = _state.value.connecting?.takeIf { id -> _state.value.grants.any { it.id == id } }
+    vendorSignIn.cancel()
+    if (grant != null) {
+      val signer = signer
+      scope.launch { runCatching { planque.cancelSignIn(grant) { signer.signConfirmed(it) } } }
+    }
   }
 
   /** The card says "finish it there" only while the vendor's page is actually open: an approval that reuses a sign-in opens none. */
