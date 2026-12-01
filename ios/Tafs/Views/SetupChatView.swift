@@ -1850,7 +1850,8 @@ struct SetupApproval: View {
     }
 
     private func card(_ state: AppModel.CardState, _ grant: PlanqueClient.Grant?) -> some View {
-        let draft = component.draft.flatMap { model.setupDrafts[$0] }
+        // A taf with no app draws tafs cloud's checked words, never KIFF's draft as a Card (it has none).
+        let draft = component.isNoApp ? nil : component.draft.flatMap { model.setupDrafts[$0] }
         let connected = grant?.connected ?? false
         // Connected first (contract 5): signed in, and Setup reads what the vendor offers.
         let listed = grant?.listed ?? false
@@ -1946,7 +1947,7 @@ struct SetupApproval: View {
             // The taf's Card as this fingerprint signs it, or, by tafs cloud's mark (`signs`), as the one
             // approved next: under its words and dimmed, never as if signed now. Marked next with no
             // words, it isn't drawn.
-            if !component.isNoApp, let draft, draft.cards != nil, !(component.signs?.cardNext == true && component.signs?.words == nil) {
+            if let draft, draft.cards != nil, !(component.signs?.cardNext == true && component.signs?.words == nil) {
                 let next = component.signs?.cardNext == true
                 VStack(alignment: .leading, spacing: 6) {
                     if next, let words = component.signs?.words {

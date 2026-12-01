@@ -10491,6 +10491,8 @@ final class AppModel: ObservableObject {
     }
 
     private func approveAsked(_ component: SetupComponent, shown: String?, shownDraft: String?) async {
+        // A view-only session approves nothing: say why on the card, before any Face ID or Touch ID.
+        if mode == .kiff && approvalViewOnly { cardNotes[component.id] = approvalKeyLostWords; return }
         // A taf with no app (docs/api.md): its card names KIFF's draft and no grant, and its Approve signs that draft alone,
         // only on tafs cloud's mark and words (`noAppWords`) and at the version they were read at. A card that merely lacks a
         // grant is never approved on that alone. As Android's `approveCoach`.
@@ -10499,8 +10501,6 @@ final class AppModel: ObservableObject {
         if noApp && noAppWords == nil { cardNotes[component.id] = Words.Version.outOfDateCard; return }
         let shownDraft = noAppWords?.draftVersion ?? shownDraft
         guard let grantID = noApp ? component.draft.map({ "draft:\($0)" }) : component.grant, let s = setupTaf else { return }
-        // A view-only session approves nothing: say why on the card, before any Face ID or Touch ID.
-        if mode == .kiff && approvalViewOnly { cardNotes[component.id] = approvalKeyLostWords; return }
         lastError = nil
         shownTermsChanged = false
         cardNotes[component.id] = nil
