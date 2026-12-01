@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { baseLanguage, coverage, FULL_LANGUAGES, LANGUAGES, languageFrom, ownerLanguageIn, ownerLanguageLine, PARTIAL_LANGUAGES, plural, PRIORITY_PREFIXES, withLanguage, withZone, wordsIn, writtenIn } from "../src/cloud/words/index.js";
+import { baseLanguage, coverage, FULL_LANGUAGES, LANGUAGES, languageFrom, ownerLanguageIn, ownerLanguageLine, PARTIAL_LANGUAGES, plural, WHOLE_PARTIAL_LANGUAGES, PRIORITY_PREFIXES, withLanguage, withZone, wordsIn, writtenIn } from "../src/cloud/words/index.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { legalLinks } from "../src/cloud/sheet.js";
 import { jobById, systemPrompt } from "../src/jobs.js";
@@ -441,5 +441,18 @@ describe("Brazilian Portuguese, pt-BR over pt (docs/languages.md, Regional varia
   it("opens pt's legal pages: kiff.dev serves them per language, not per region", () => {
     expect(legalLinks("pt-BR")).toEqual({ terms: "https://kiff.dev/pt/terms", privacy: "https://kiff.dev/pt/privacy" });
     expect(legalLinks("pt")).toEqual(legalLinks("pt-BR"));
+  });
+});
+
+// Arabic, Hebrew and Urdu were written in full (an owner's Arabic review found English lines) and are kept so while they
+// stay partial for their recipes: a new line that leaves one of them reading English fails here (1 Dec: the door switches,
+// the owner mails and Home's door line had reached none of the three).
+describe("the partial languages written in full", () => {
+  it("have every line", () => {
+    for (const lang of WHOLE_PARTIAL_LANGUAGES) {
+      const own = writtenIn(lang) as Record<string, unknown>;
+      expect(Object.keys(en).filter((k) => own[k] === undefined), lang).toEqual([]);
+      expect(coverage(lang), lang).toBe(1);
+    }
   });
 });

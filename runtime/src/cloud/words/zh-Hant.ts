@@ -897,7 +897,7 @@ export const zhHant: Words = {
   cts_up_to_shared: (n: string, other: string) => `每天最多 ${n}，與「${other}」合併計算。`,
   cts_always_asks: "每一項都等您核准。",
   ds_title: (taf: string) => `讓 ${taf} 從它的電子郵件門寫信`,
-  ds_intro: (taf: string) => `${taf} 會讀取它的門收到的內容。要回信，它需要兩個工具，每個都受您接下來核准的 Card 限制。`,
+  ds_intro: (taf: string) => `${taf} 會讀取它的門收到的內容。要主動先寫信，它需要兩個工具，每個都受您接下來核准的 Card 限制。`,
   ds_door_answer: "回覆：依名稱寄出您核准過的固定回覆之一，只寄到它的 Card 列出的地址。",
   ds_door_send: "寄送：寄出它自己寫的訊息，但只在您核准該訊息之後。",
   ds_other: "寄往任何其他地址的訊息都會等您處理。",

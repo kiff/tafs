@@ -897,7 +897,7 @@ export const id: Words = {
   cts_up_to_shared: (n: string, other: string) => `Hingga ${n} sehari, dihitung bersama “${other}”.`,
   cts_always_asks: "Masing-masing menunggu persetujuan Anda.",
   ds_title: (taf: string) => `Biarkan ${taf} menulis dari pintu emailnya`,
-  ds_intro: (taf: string) => `${taf} membaca apa yang diterima pintunya. Untuk membalas, ${taf} memerlukan dua alat, masing-masing dibatasi Card yang Anda setujui berikutnya.`,
+  ds_intro: (taf: string) => `${taf} membaca apa yang diterima pintunya. Untuk menulis lebih dulu, ${taf} memerlukan dua alat, masing-masing dibatasi Card yang Anda setujui berikutnya.`,
   ds_door_answer: "Jawab: mengirim salah satu jawaban tetap yang Anda setujui, berdasarkan namanya, hanya ke alamat yang tercantum di Card-nya.",
   ds_door_send: "Kirim: mengirim pesan yang ditulisnya, hanya setelah Anda menyetujui pesan itu.",
   ds_other: "Pesan ke alamat lain mana pun menunggu Anda.",

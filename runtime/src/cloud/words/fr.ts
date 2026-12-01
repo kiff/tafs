@@ -904,7 +904,7 @@ export const fr: Words = {
   cts_up_to_shared: (n, other) => `Jusqu'à ${n} par jour, comptés avec « ${other} ».`,
   cts_always_asks: "Attend toujours votre approbation.",
   ds_title: (taf: string) => `Laisser ${taf} écrire depuis sa porte e-mail`,
-  ds_intro: (taf: string) => `${taf} lit ce que reçoit sa porte. Pour répondre, il lui faut deux outils, chacun sous une Card que vous approuvez ensuite.`,
+  ds_intro: (taf: string) => `${taf} lit ce que reçoit sa porte. Pour écrire en premier, il lui faut deux outils, chacun sous une Card que vous approuvez ensuite.`,
   ds_door_answer: "Répondre : envoie l'une des réponses fixes que vous avez approuvées, par son nom, uniquement aux adresses que liste sa Card.",
   ds_door_send: "Envoyer : envoie un message qu'il a écrit, uniquement une fois que vous avez approuvé ce message.",
   ds_other: "Un message vers toute autre adresse vous attend.",

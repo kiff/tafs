@@ -897,7 +897,7 @@ export const lt: Words = {
   cts_up_to_shared: (n: string, other: string) => `Iki ${n} per dieną, skaičiuojama kartu su „${other}“.`,
   cts_always_asks: "Kiekvienas laukia jūsų patvirtinimo.",
   ds_title: (taf: string) => `Leiskite ${taf} rašyti iš savo el. pašto durų`,
-  ds_intro: (taf: string) => `${taf} skaito, ką gauna jo durys. Kad atsakytų, jam reikia dviejų įrankių, kurių kiekvieną riboja Card, kurią patvirtinsite toliau.`,
+  ds_intro: (taf: string) => `${taf} skaito, ką gauna jo durys. Kad parašytų pirmas, jam reikia dviejų įrankių, kurių kiekvieną riboja Card, kurią patvirtinsite toliau.`,
   ds_door_answer: "Atsakyti: siunčia vieną iš jūsų patvirtintų nustatytų atsakymų pagal jo pavadinimą, tik adresais, kuriuos nurodo jo Card.",
   ds_door_send: "Siųsti: siunčia jo parašytą žinutę tik tada, kai patvirtinate tą žinutę.",
   ds_other: "Žinutė bet kuriuo kitu adresu laukia jūsų.",

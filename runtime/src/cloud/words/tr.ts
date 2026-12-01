@@ -897,7 +897,7 @@ export const tr: Words = {
   cts_up_to_shared: (n: string, other: string) => `Günde en fazla ${n}, “${other}” ile birlikte sayılır.`,
   cts_always_asks: "Her biri onayınızı bekler.",
   ds_title: (taf: string) => `${taf} e-posta kapısından yazsın`,
-  ds_intro: (taf: string) => `${taf}, kapısına gelenleri okur. Yanıt yazmak için iki araca ihtiyacı var; her biri bir sonraki adımda onaylayacağınız bir Card ile sınırlıdır.`,
+  ds_intro: (taf: string) => `${taf}, kapısına gelenleri okur. İlk yazan olmak için iki araca ihtiyacı var; her biri bir sonraki adımda onaylayacağınız bir Card ile sınırlıdır.`,
   ds_door_answer: "Yanıtla: onayladığınız sabit yanıtlardan birini adıyla, yalnızca Card'ında listelenen adreslere gönderir.",
   ds_door_send: "Gönder: yazdığı bir mesajı, yalnızca siz o mesajı onayladıktan sonra gönderir.",
   ds_other: "Başka herhangi bir adrese giden mesaj sizi bekler.",

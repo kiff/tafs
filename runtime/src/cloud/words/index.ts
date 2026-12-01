@@ -68,6 +68,11 @@ export const FULL_LANGUAGES = ["en", "de", "fr", "es", "it", "pt", "nl", "pl", "
  */
 export const PARTIAL_LANGUAGES = ["ar", "el", "sr-Latn", "sq", "ka", "hy", "az", "bn", "he", "ca", "mk", "mn", "ne", "km", "lo",
   "tk", "hi", "ur"] as const;
+/**
+ * The partial languages written in full (docs/languages.md): kept partial only until their recipes are written, they
+ * have every line, and a test fails a new line that leaves any of them reading English.
+ */
+export const WHOLE_PARTIAL_LANGUAGES = ["ar", "he", "ur"] as const satisfies readonly (typeof PARTIAL_LANGUAGES)[number][];
 export const LANGUAGES = [...FULL_LANGUAGES, ...PARTIAL_LANGUAGES] as const;
 export type Lang = (typeof LANGUAGES)[number];
 type PartialLang = (typeof PARTIAL_LANGUAGES)[number];

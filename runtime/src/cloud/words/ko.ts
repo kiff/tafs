@@ -901,7 +901,7 @@ export const ko: Words = {
   cts_up_to_shared: (n: string, other: string) => `하루 최대 ${n}회, “${other}”과(와) 합산.`,
   cts_always_asks: "하나하나 내 승인을 기다립니다.",
   ds_title: (taf: string) => `${taf}이(가) 이메일 창구에서 답장하게 하기`,
-  ds_intro: (taf: string) => `${taf}은(는) 창구로 오는 메시지를 읽습니다. 답장하려면 도구 두 개가 필요하며, 각 도구는 다음에 승인하는 Card의 범위 안에서만 작동합니다.`,
+  ds_intro: (taf: string) => `${taf}은(는) 창구로 오는 메시지를 읽습니다. 먼저 메시지를 보내려면 도구 두 개가 필요하며, 각 도구는 다음에 승인하는 Card의 범위 안에서만 작동합니다.`,
   ds_door_answer: "답변: 승인한 고정 답변 중 하나를 이름으로 골라, Card에 적힌 주소로만 보냅니다.",
   ds_door_send: "보내기: 직접 쓴 메시지를, 그 메시지를 승인한 뒤에만 보냅니다.",
   ds_other: "다른 주소로 가는 메시지는 나를 기다립니다.",
