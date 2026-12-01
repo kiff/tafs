@@ -10787,7 +10787,7 @@ class AppModel(
      */
     fun noAppApprovable(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft?): NoAppWords? {
       val words = noAppWords(c) ?: return null
-      if (draft == null || draft.id.isNotBlank() && draft.id != c.draft) return null
+      if (draft == null || draft.id != c.draft) return null
       if (draft.signed || draft.cards?.isEmpty() != true || draft.version.isBlank() || draft.version != words.draftVersion) return null
       return words
     }
