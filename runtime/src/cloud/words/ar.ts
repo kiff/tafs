@@ -483,6 +483,7 @@ export const ar: Partial<Words> = {
   refusal_halted_account: "حسابك موقوف: لا يعمل أي من الـ tafs الخاصة بك، ولا Coach، حتى يُستأنف.",
   work_paused: "متوقف مؤقتًا",
   work_from_chat: "يعمل من محادثته",
+  work_from_doors: "يعمل من أبوابه ومحادثته",
   work_last_done: (t) => `آخر تنفيذ في ${bare(t)}`,
   work_nothing_yet: "لا شيء بعد",
   code_ai_unavailable: "مزوّد الذكاء الاصطناعي لدينا لا يخدمنا الآن، لذا توقف هذا ولم يستخدم أيًّا من أرصدتك. المشكلة من جهتنا لا من جهتك: حاول مرة أخرى بعد قليل.",
@@ -1044,5 +1045,4 @@ export const ar: Partial<Words> = {
   ai_consent_paused_not_given: "متوقف مؤقتًا: سُحبت موافقة استخدام الذكاء الاصطناعي لتشغيلات هذا الـ taf. يتابع حالما يُسمح بذلك مرة أخرى، أو يتولاه شخص يدير الـ tafs.",
   ai_consent_paused_left: "متوقف مؤقتًا: الشخص الذي استخدمت تشغيلاته موافقته على الذكاء الاصطناعي لم يعد في الحساب. يتابع حالما يتولاه شخص يدير الـ tafs.",
   watch_ask: { accepted: "أُرسل · {name} استلمه", working: "{name} يردّ", done: "تم", no_taf: "لم يتولّه أي taf", failed: "لم ينجح ذلك" },
-  work_from_doors: "يعمل من أبوابه ومحادثته",
 };

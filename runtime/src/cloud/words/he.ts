@@ -481,6 +481,7 @@ export const he: Partial<Words> = {
   refusal_halted_account: "החשבון שלך מושבת: אף אחד מה-tafs שלך לא רץ, כולל Coach, עד שיחודש.",
   work_paused: "מושהה",
   work_from_chat: "עובד מהשיחה שלו",
+  work_from_doors: "עובד מהדלתות ומהשיחה שלו",
   work_last_done: (t) => `בוצע לאחרונה ב-${bare(t)}`,
   work_nothing_yet: "עדיין כלום",
   code_ai_unavailable: "ספק ה-AI שלנו לא משרת אותנו כרגע, ולכן זה נעצר ולא השתמש באף אחד מהקרדיטים שלך. הבעיה אצלנו, לא אצלך: יש לנסות שוב קצת מאוחר יותר.",
@@ -1042,5 +1043,4 @@ export const he: Partial<Words> = {
   ai_consent_paused_not_given: "מושהה: השימוש ב-AI להפעלות של ה-taf הזה בוטל. הוא ימשיך ברגע שיאושר שוב, או שמישהו שמנהל tafs ייקח עליו אחריות.",
   ai_consent_paused_left: "מושהה: האדם שההפעלות שלו השתמשו בהסכמה שלו ל-AI כבר לא בחשבון. הוא ימשיך ברגע שמישהו שמנהל tafs ייקח עליו אחריות.",
   watch_ask: { accepted: "נשלח · {name} קיבל את זה", working: "{name} עונה", done: "בוצע", no_taf: "אף taf לא לקח את זה", failed: "זה לא עבד" },
-  work_from_doors: "עובד מהדלתות ומהשיחה שלו",
 };
