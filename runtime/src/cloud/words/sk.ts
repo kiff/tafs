@@ -909,7 +909,7 @@ export const sk: Words = {
   cts_up_to_shared: (n: string, other: string) => `Až ${n} denne, počítané spolu s „${other}“.`,
   cts_always_asks: "Každé čaká na vaše schválenie.",
   ds_title: (taf: string) => `Nechajte ${taf} písať zo svojich e-mailových dverí`,
-  ds_intro: (taf: string) => `${taf} číta, čo príde do jeho dverí. Aby mohol odpovedať, potrebuje dva nástroje, každý obmedzený Card, ktorú schválite v ďalšom kroku.`,
+  ds_intro: (taf: string) => `${taf} číta, čo príde do jeho dverí. Aby mohol písať ako prvý, potrebuje dva nástroje, každý obmedzený Card, ktorú schválite v ďalšom kroku.`,
   ds_door_answer: "Odpovedať: pošle jednu z pevných odpovedí, ktoré ste schválili, podľa jej názvu, len na adresy, ktoré uvádza jeho Card.",
   ds_door_send: "Odoslať: pošle správu, ktorú napísal, až keď túto správu schválite.",
   ds_other: "Správa na akúkoľvek inú adresu čaká na vás.",

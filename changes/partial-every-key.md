@@ -1,0 +1,1 @@
+- tafs cloud: Arabic, Hebrew and Urdu have every line again (the door's two switches, the door-tools step and the browse-refused line no longer read English), a test keeps those three whole, and the door-tools step says in every language that its tools are for writing first, since a door's own reply needs no tool ([docs/languages.md](../docs/languages.md)).

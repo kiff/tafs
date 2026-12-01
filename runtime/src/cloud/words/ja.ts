@@ -916,7 +916,7 @@ export const ja: Words = {
   cts_up_to_shared: (n: string, other: string) => `1日最大${n}回（「${other}」と合算）。`,
   cts_always_asks: "1回ごとにあなたの承認を待ちます。",
   ds_title: (taf: string) => `${taf}にメール窓口から返信させる`,
-  ds_intro: (taf: string) => `${taf}は窓口に届いたものを読みます。返信するにはツールが2つ必要で、それぞれ次に承認するCardの範囲でだけ動きます。`,
+  ds_intro: (taf: string) => `${taf}は窓口に届いたものを読みます。自分から先に書くにはツールが2つ必要で、それぞれ次に承認するCardの範囲でだけ動きます。`,
   ds_door_answer: "回答：承認済みの定型回答のひとつを名前で選び、Cardに記載されたアドレスにだけ送ります。",
   ds_door_send: "送信：自分で書いたメッセージを、そのメッセージをあなたが承認したときにだけ送ります。",
   ds_other: "ほかのアドレスへのメッセージは、あなたを待ちます。",

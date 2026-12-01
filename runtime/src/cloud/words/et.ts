@@ -909,7 +909,7 @@ export const et: Words = {
   cts_up_to_shared: (n: string, other: string) => `Kuni ${n} päevas, loetuna koos tööriistaga „${other}”.`,
   cts_always_asks: "Iga üks ootab sinu kinnitust.",
   ds_title: (taf: string) => `Lase ${taf} kirjutada oma e-posti uksest`,
-  ds_intro: (taf: string) => `${taf} loeb, mis tema uksele tuleb. Vastamiseks vajab ta kahte tööriista, kumbki Cardi all, mille sa järgmisena kinnitad.`,
+  ds_intro: (taf: string) => `${taf} loeb, mis tema uksele tuleb. Et ise esimesena kirjutada, vajab ta kahte tööriista, kumbki Cardi all, mille sa järgmisena kinnitad.`,
   ds_door_answer: "Vasta: saadab ühe sinu kinnitatud kindlatest vastustest selle nime järgi ainult aadressidele, mis tema Card loetleb.",
   ds_door_send: "Saada: saadab tema kirjutatud sõnumi alles siis, kui sa selle sõnumi kinnitad.",
   ds_other: "Sõnum mis tahes muule aadressile ootab sind.",

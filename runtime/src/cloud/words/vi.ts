@@ -909,7 +909,7 @@ export const vi: Words = {
   cts_up_to_shared: (n: string, other: string) => `Tối đa ${n} mỗi ngày, tính chung với “${other}”.`,
   cts_always_asks: "Từng cái chờ bạn phê duyệt.",
   ds_title: (taf: string) => `Để ${taf} viết từ cửa email của nó`,
-  ds_intro: (taf: string) => `${taf} đọc những gì cửa của nó nhận được. Để trả lời, nó cần hai công cụ, mỗi công cụ bị giới hạn bởi một Card mà bạn phê duyệt ở bước tiếp theo.`,
+  ds_intro: (taf: string) => `${taf} đọc những gì cửa của nó nhận được. Để tự viết trước, nó cần hai công cụ, mỗi công cụ bị giới hạn bởi một Card mà bạn phê duyệt ở bước tiếp theo.`,
   ds_door_answer: "Trả lời: gửi một trong các câu trả lời cố định bạn đã phê duyệt, theo tên của nó, chỉ đến những địa chỉ mà Card của nó liệt kê.",
   ds_door_send: "Gửi: gửi một tin nhắn nó đã viết, chỉ sau khi bạn phê duyệt tin nhắn đó.",
   ds_other: "Tin nhắn gửi đến bất kỳ địa chỉ nào khác sẽ chờ bạn.",

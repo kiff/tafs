@@ -1,3 +1,4 @@
+import { withCommit } from "./commit.js";
 import { watchAskOn } from "./watch-ask.js";
 import { deviceItem, deviceOf } from "./push-store.js";
 import { type AttributeValue, ConditionalCheckFailedException, DeleteItemCommand, DynamoDBClient, GetItemCommand, PutItemCommand, ScanCommand, UpdateItemCommand } from "@aws-sdk/client-dynamodb";
@@ -786,8 +787,9 @@ export async function handler(event: HTTPEvent | UpgradeEvent | SweepEvent): Pro
       throw new Error(`the upgrade couldn't list the tafs: ${upgradeFailure(err)}`);
     }
   }
-  return handle(event, deps());
+  return withCommit(await handle(event, deps()));
 }
+
 
 /**
  * The runtime's streaming API (Node.js Lambda response streaming), on the
@@ -804,7 +806,7 @@ declare const awslambda: {
 };
 
 async function streamed(event: HTTPEvent, out: ResponseStream): Promise<void> {
-  const r = await handleStream(event, deps());
+  const r = withCommit(await handleStream(event, deps()));
   const body = awslambda.HttpResponseStream.from(out, { statusCode: r.statusCode, headers: r.headers });
   try {
     for await (const chunk of r.body) body.write(chunk);

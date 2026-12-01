@@ -909,7 +909,7 @@ export const lv: Words = {
   cts_up_to_shared: (n: string, other: string) => `Līdz ${n} dienā, skaitot kopā ar „${other}”.`,
   cts_always_asks: "Katrs gaida tavu apstiprinājumu.",
   ds_title: (taf: string) => `Ļauj ${taf} rakstīt no tā e-pasta durvīm`,
-  ds_intro: (taf: string) => `${taf} lasa, ko saņem tā durvis. Lai atbildētu, tam vajag divus rīkus, un katru no tiem ierobežo Card, ko tu apstiprināsi nākamo.`,
+  ds_intro: (taf: string) => `${taf} lasa, ko saņem tā durvis. Lai rakstītu pirmais, tam vajag divus rīkus, un katru no tiem ierobežo Card, ko tu apstiprināsi nākamo.`,
   ds_door_answer: "Atbildēt: nosūta vienu no tevis apstiprinātajām noteiktajām atbildēm pēc tās nosaukuma, tikai uz adresēm, ko norāda tā Card.",
   ds_door_send: "Sūtīt: nosūta tā uzrakstītu ziņu tikai tad, kad tu šo ziņu apstiprini.",
   ds_other: "Ziņa uz jebkuru citu adresi gaida tevi.",

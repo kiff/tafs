@@ -909,7 +909,7 @@ export const hu: Words = {
   cts_up_to_shared: (n: string, other: string) => `Naponta legfeljebb ${n}, a(z) „${other}” eszközzel együtt számolva.`,
   cts_always_asks: "Mindegyik a jóváhagyásodra vár.",
   ds_title: (taf: string) => `Hadd írjon ${taf} az e-mail-ajtajából`,
-  ds_intro: (taf: string) => `${taf} elolvassa, ami az ajtajára érkezik. A válaszhoz két eszköz kell neki, mindkettőt egy Card köti, amelyet ezután hagysz jóvá.`,
+  ds_intro: (taf: string) => `${taf} elolvassa, ami az ajtajára érkezik. Ahhoz, hogy elsőként írjon, két eszköz kell neki, mindkettőt egy Card köti, amelyet ezután hagy jóvá.`,
   ds_door_answer: "Válasz: elküldi az általad jóváhagyott rögzített válaszok egyikét a neve alapján, csak a Cardjában felsorolt címekre.",
   ds_door_send: "Küldés: elküld egy általa írt üzenetet, de csak miután jóváhagytad azt az üzenetet.",
   ds_other: "Bármely más címre szóló üzenet rád vár.",
