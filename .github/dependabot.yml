@@ -14,6 +14,10 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
+    ignore:
+      # The Android runtime the Robolectric tests load for `@Config(sdk = [35])`, pinned so they run offline. It moves
+      # only together with the app's targetSdk and the tests' @Config, as one change: a newer one alone fails every test.
+      - dependency-name: org.robolectric:android-all-instrumented
   - package-ecosystem: npm
     directory: /runtime
     schedule:
