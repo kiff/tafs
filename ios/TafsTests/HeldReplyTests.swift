@@ -45,6 +45,21 @@ final class HeldReplyTests: XCTestCase {
         XCTAssertNil(r.unanswered.first?.words.setup)
     }
 
+    /// Why a reply waits, in tafs cloud's words, is read with it and drawn before Send: each line with no direction
+    /// character, blank or odd entries left out, and a malformed list never loses the reply.
+    func testAHeldReplyCarriesWhyItWaits() throws {
+        func reply(_ concerns: String) throws -> TafsCloud.HeldReply? {
+            let json = #"{"doors":[],"apps":[],"knocks":[],"replies":[{"run":"run_1","door":"email","to":"Ben","text":"\#(Self.text)","at":"2026-11-29T05:00:00Z","text_sha256":"\#(Self.hash)",\#(Self.words)\#(concerns)}]}"#
+            return try KIFFClient.decoder.decode(TafsCloud.Doors.self, from: Data(json.utf8)).replies.first
+        }
+        let held = try XCTUnwrap(reply(#","concerns":["it links a site this door doesn't allow (kiff-login.example)","\u202eevil\u2066 host"," ",7]"#))
+        XCTAssertEqual(held.concerns, ["it links a site this door doesn't allow (kiff-login.example)", "evil host"])
+        XCTAssertEqual(try reply("")?.concerns, [], "held because the door holds every reply: no reason")
+        let odd = try XCTUnwrap(reply(#","concerns":"kiff-login.example""#), "a malformed list never hides the reply")
+        XCTAssertEqual(odd.concerns, [])
+        XCTAssertEqual(odd.text, Self.text)
+    }
+
     func testHashesAndBodiesAreTheExactBytesSigned() {
         XCTAssertEqual(TafsCloud.textSHA256(Self.text), Self.hash)
         XCTAssertEqual(String(decoding: TafsCloud.sendReplyBody(textSHA256: Self.hash), as: UTF8.self),

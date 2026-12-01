@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// A reply the taf wrote to someone outside that tafs cloud held for the owner (docs/doors.md, "Answering someone
-/// outside"): tafs cloud's line, the subject, the exact text that would go, and Send and Don't send, every word tafs
-/// cloud's. Send signs over tafs cloud's hash of the text drawn, behind Face ID with tafs cloud's prompt.
+/// outside"): tafs cloud's line, why it was held (`concerns`), the subject, the exact text that would go, and Send and
+/// Don't send, every word tafs cloud's. Send signs over tafs cloud's hash of the text drawn, behind Face ID with tafs cloud's prompt.
 struct HeldReplyCard: View {
     let reply: TafsCloud.HeldReply
     @ObservedObject var doors: DoorsModel
@@ -11,6 +11,12 @@ struct HeldReplyCard: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(reply.words.line)
                 .scaledFont(14, weight: .semibold).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+            // Why it waits, in tafs cloud's words, before the text and Send: one tap would send what they name.
+            ForEach(Array(reply.concerns.enumerated()), id: \.offset) { _, concern in
+                Text(concern)
+                    .scaledFont(13, weight: .semibold).foregroundColor(Theme.amberText).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("held-reply-concern")
+            }
             if let subject = reply.subject, !subject.isEmpty {
                 Text(subject).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
             }

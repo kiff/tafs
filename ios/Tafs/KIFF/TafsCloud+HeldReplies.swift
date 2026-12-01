@@ -25,9 +25,25 @@ extension TafsCloud {
         let at: String
         let textSHA256: String
         let words: Words
+        /// Why tafs cloud held it, in the person's language ("it links a site this door doesn't allow (kiff-login.example)"),
+        /// one line each, for the owner to read before Send: none when it was held only because the door holds every reply.
+        var concernList: ConcernList? = nil
         var id: String { run }
 
-        enum CodingKeys: String, CodingKey { case run, door, to, subject, text, at, words, textSHA256 = "text_sha256" }
+        /// The reasons as drawn: each with no direction character, blank ones left out.
+        var concerns: [String] { concernList?.lines ?? [] }
+
+        enum CodingKeys: String, CodingKey { case run, door, to, subject, text, at, words, textSHA256 = "text_sha256", concernList = "concerns" }
+    }
+
+    /// A held reply's reasons, read leniently: anything but a list of lines is none, and never loses the reply itself.
+    struct ConcernList: Decodable, Equatable {
+        var lines: [String] = []
+        init(lines: [String] = []) { self.lines = lines }
+        init(from decoder: Decoder) throws {
+            let raw = (try? decoder.singleValueContainer().decode([LenientItem<String>].self))?.compactMap(\.value) ?? []
+            lines = raw.map { KIFFMapping.visible($0).trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        }
     }
 
     /// A writer the taf couldn't answer: nothing was drafted, so the owner answers in their own words, ignores it, connects
