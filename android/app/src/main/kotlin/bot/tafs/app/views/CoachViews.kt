@@ -328,12 +328,13 @@ private fun StartScreen(state: AppState, start: bot.tafs.app.kiff.CoachStart, ch
     // tafs cloud's line about what starting asks, only when it sends one: the app's own ("asks for your fingerprint once") was
     // drawn after tafs cloud stopped sending it, and no longer held.
     words?.does?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(12, color = Theme.dim)) }
+    // Why the last tap didn't start Coach, above the button: under it, inside this capped scroll, it was off screen.
+    StepError(state)
     bot.tafs.app.design.PrimaryButton(
       if (state.startingCoach) Words.Common.starting else words?.start?.ifBlank { null } ?: Words.Coach.start,
       { scope.launch { chats.giveTools() } },
       enabled = !state.startingCoach, modifier = Modifier.confirms(),
     )
-    (state.coachToolsError ?: state.coachStartError ?: state.chatErrors[COACH_CHAT])?.let { Text(it, style = scaled(13, color = Theme.no)) }
   }
 }
 
@@ -380,6 +381,9 @@ private fun CardStepScreen(state: AppState, start: bot.tafs.app.kiff.CoachStart,
         lines.forEach { Text(it, style = scaled(13, color = Theme.soft)) }
       }
     }
+    // Why the last Approve didn't go ("Sign in with KIFF again…"), above the button: under it, inside this capped scroll, it was
+    // drawn off screen and Approve looked like it did nothing.
+    StepError(state)
     if (start.cardStepSigns) {
       bot.tafs.app.design.PrimaryButton(
         if (state.startingCoach) Words.Common.starting else words.give(biometry),
@@ -390,7 +394,14 @@ private fun CardStepScreen(state: AppState, start: bot.tafs.app.kiff.CoachStart,
       // Shown = signed failed: no signature is asked for what the list doesn't match.
       Text(bot.tafs.app.model.VersionWords.OUT_OF_DATE_CARD, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(CARD_STEP_CHANGED))
     }
-    (state.coachToolsError ?: state.coachStartError ?: state.chatErrors[COACH_CHAT])?.let { Text(it, style = scaled(13, color = Theme.no)) }
+  }
+}
+
+/** Why Coach's Start or Card step didn't go, drawn above its button. */
+@Composable
+private fun StepError(state: AppState) {
+  (state.coachToolsError ?: state.coachStartError ?: state.chatErrors[COACH_CHAT])?.let {
+    Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(CARD_STEP_ERROR))
   }
 }
 
@@ -399,6 +410,7 @@ const val CARD_STEP = "card_step"
 const val CARD_STEP_EXACT = "card_step_exact"
 const val CARD_STEP_GIVE = "card_step_give"
 const val CARD_STEP_CHANGED = "card_step_changed"
+const val CARD_STEP_ERROR = "card_step_error"
 
 /** Before Coach is started on this account, on a phone that can't approve yet: what it is for, and why it can't start. */
 @Composable
