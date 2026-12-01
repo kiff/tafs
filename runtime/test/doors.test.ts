@@ -3031,6 +3031,26 @@ describe("a door that answers any proven sender", () => {
     expect((await emailHook(w, mail(w, { from: "Lea <lea@customer.example>" }))).body).toEqual({ outcome: "run" });
   });
 
+  // The apps draw each switch only with tafs cloud's lines (never their own): an email door that proves who writes
+  // carries them, in the person's language; a door that can't prove who writes carries none.
+  it("carries each setting's words for the apps' switches", async () => {
+    const w = world();
+    await emailDoor(w, "ask");
+    const en = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors[0].words;
+    expect(en.proven_senders).toEqual({ title: "Answers anyone proven",
+      line: "Mail from someone you haven't paired runs the taf when their address is proven. Automatic mail never does, and each address gets at most 3 a day.",
+      on_prompt: "Let this taf answer anyone whose address is proven" });
+    expect(en.replies).toEqual({ title: "Sends its replies by itself",
+      line: "Replies go out without waiting for you. A reply that names your setup still waits.", on_prompt: "Let this taf send its replies by itself" });
+    const fr = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", headers: { "Accept-Language": "fr" } })).body.doors[0].words;
+    expect(fr.replies.title).toBe("Envoie ses réponses lui-même");
+    expect(fr.proven_senders.on_prompt).toBe("Autoriser ce taf à répondre à toute adresse vérifiée");
+    // A door that can't prove who writes: no switch to draw.
+    await changeDoors(w.store, "t_acme", REFUNDS, (doors) => doors.map((d) => ({ ...d, kind: "whatsapp" as const, app: "whatsapp" })));
+    const wa = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors[0];
+    expect(wa?.words?.proven_senders).toBeUndefined();
+  });
+
   it("is only for an email door", async () => {
     const w = world();
     await emailDoor(w, "ask");
