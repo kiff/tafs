@@ -1,4 +1,5 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
+import { crc32, deflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { contrast, jcs, jpegSize, kitFieldsOf, kitSHA256, kitForm, linkAllowed, pngSize, type KitFields } from "../src/cloud/brand.js";
 import { type Deps, handle, type HTTPEvent } from "../src/cloud/handler.js";
@@ -25,6 +26,19 @@ const KIT = {
   links: [{ label: "Privacy", url: "https://acme.example/privacy" }, { label: "App", url: "https://play.google.com/store/apps/details?id=example.acme" }],
   logo_sha256: "",
 };
+
+/** A PNG of raw RGB rows, as an encoder writes one: signature, IHDR, one IDAT, IEND. */
+function pngOf(w: number, h: number, rgb: Buffer): Buffer {
+  const chunk = (type: string, data: Buffer) => {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type, "latin1"), data]);
+    const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(body) >>> 0);
+    return Buffer.concat([len, body, crc]);
+  };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;
+  const rows = Buffer.concat(Array.from({ length: h }, (_, y) => Buffer.concat([Buffer.from([0]), rgb.subarray(y * w * 3, (y + 1) * w * 3)])));
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(rows)), chunk("IEND", Buffer.alloc(0))]);
+}
 
 function world(opts: { sign?: "ok" | "critical_key_required"; doorOwner?: string | null } = {}) {
   const coach = memoryCoach();
@@ -138,7 +152,7 @@ describe("Account > Brand", () => {
     expect(r.status).toBe(200);
     expect(r.body.kit).toBeNull();
     expect(r.body.own_hosts).toEqual(["acme.example"]);
-    expect(r.body.limits.logo).toEqual({ types: ["image/png", "image/jpeg"], max_bytes: 1048576, max_px: 512, source_max_px: 4096 });
+    expect(r.body.limits.logo).toEqual({ types: ["image/png", "image/jpeg"], max_bytes: 1048576, max_px: 512, source_max_px: 4096, drawn_max_bytes: 307200 });
     expect(r.body.words.fields.vat).toBe("VAT number");
     // Whoever reads it, the account's own site is its door owner's domain, not theirs.
     expect((await w.call("GET", "/v1/brand", undefined, { token: "ot" })).body.own_hosts).toEqual(["acme.example"]);
@@ -168,7 +182,7 @@ describe("Account > Brand", () => {
     // The vector every app recomputes: these fields, their exact JCS form, and its hash.
     expect(r.body.kit_sha256).toBe(createHash("sha256").update(r.body.jcs, "utf8").digest("hex"));
     contract("brand-kit-check", "POST /v1/brand/check: the request's fields, then the answer: the signed form (exactly the object hashed), its exact JCS form, which each app rebuilds from what it drew, its SHA-256 to sign, the hosts and the prompt.", { request: vector, answer: r.body });
-    expect(r.body.prompt).toBe('Use this brand kit? Mail from your tafs will come from "Acme support" and link to acme.example, play.google.com only.');
+    expect(r.body.prompt).toBe('Use this brand kit? Mail from your tafs will come from "Acme support", with these links of its own: acme.example, play.google.com.');
     const out = kitFieldsOf(vector, ["acme.example"], LANGUAGES);
     expect("fields" in out && r.body.kit_sha256).toBe("fields" in out ? kitSHA256(out.fields) : "");
     expect((await w.call("GET", "/v1/brand")).body.kit).toBeNull();
@@ -189,9 +203,13 @@ describe("Account > Brand", () => {
     // KIFF was asked whether the approval key signed this method, path and body.
     expect(w.asked).toEqual([expect.objectContaining({ method: "PUT", uri: "/v1/brand", signature: "t=2026-12-01T12:00:00Z,v1=sig" })]);
     const read = (await w.call("GET", "/v1/brand")).body;
-    expect(read.kit).toMatchObject({ version: 1, name: "Acme support", kit_sha256: sha, signed: { at: "2026-12-01T12:00:00.000Z" }, logo: null });
+    expect(read.kit).toMatchObject({ version: 1, name: "Acme support", kit_sha256: sha, signed: { at: "2026-12-01T12:00:00.000Z", words: "Signed Dec 1, 2026 · version 1" }, logo: null });
+    // Every button and line the screen draws comes with the read, so no app writes its own.
+    expect(read.words.actions.check).toBe("Check and sign");
+    expect(read.words.unread).toMatch(/still uses the last one you signed/);
+    expect((await w.call("GET", "/v1/brand", undefined, { lang: "fr" })).body.kit.signed.words).toMatch(/^.+ 1 déc\. 2026 · .+ 1$/);
     expect(read.kit.links[0]).toEqual({ label: "Privacy", url: "https://acme.example/privacy", host_ascii: "acme.example", host: "acme.example" });
-    contract("brand-kit", "GET /v1/brand once a kit is signed (Account > Brand).", read);
+    contract("brand-kit", "GET /v1/brand once a kit is signed (Account > Brand). The logo's url is a tafs cloud route, read with the session's bearer token like every route, never a plain image URL.", read);
   });
 
   it("refuses a kit the device key signed, as KIFF says", async () => {
@@ -235,6 +253,17 @@ describe("Account > Brand", () => {
     expect(big.body).toMatchObject({ width: 512, height: 256 });
   }, 20_000);
 
+  it("refuses a logo whose drawn PNG is heavier than the mail provider carries", async () => {
+    const w = world();
+    // 512 x 512 of noise: under the upload's 1 MB, but drawn again it can't be compressed below 300 KB.
+    const noisy = pngOf(512, 512, randomBytes(512 * 512 * 3));
+    expect(noisy.length).toBeLessThan(1024 * 1024);
+    const r = await w.call("POST", "/v1/brand/logo", { data: noisy.toString("base64") });
+    expect(r).toMatchObject({ status: 400, body: { code: "brand_logo_drawn_bytes", error: "The logo is larger than 300 kB." } });
+    // Each language writes the size in its own unit, never a decimal tail.
+    expect((await w.call("POST", "/v1/brand/logo", { data: noisy.toString("base64") }, { lang: "fr" })).body.error).toBe(`Le logo dépasse 300${String.fromCharCode(0x202f)}ko.`);
+  }, 20_000);
+
   it("refuses an upload that isn't a PNG or a JPEG, or is too heavy, and a logo the account didn't upload", async () => {
     const w = world();
     const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
@@ -243,7 +272,7 @@ describe("Account > Brand", () => {
     const refusedField = await w.call("POST", "/v1/brand/check", { ...KIT, colours: { accent: "#777777", ink: "#888888" } });
     expect(refusedField).toMatchObject({ status: 400, body: { code: "brand_contrast" } });
     contract("brand-kit-refused", "Two refusals as the apps show them: a kit's field (POST /v1/brand/check) and a logo (POST /v1/brand/logo), each an error line in the person's language and its code.", { field: refusedField.body, logo: refusedLogo.body });
-    expect(await w.call("POST", "/v1/brand/logo", { data: Buffer.alloc(1024 * 1024 + 1).toString("base64") })).toMatchObject({ status: 400, body: { code: "brand_logo_bytes" } });
+    expect(await w.call("POST", "/v1/brand/logo", { data: Buffer.alloc(1024 * 1024 + 1).toString("base64") })).toMatchObject({ status: 400, body: { code: "brand_logo_bytes", error: "The logo is larger than 1 MB." } });
     const unknown = { ...KIT, logo_sha256: "a".repeat(64) };
     const sha = (await w.call("POST", "/v1/brand/check", unknown)).body.kit_sha256 as string;
     expect(await w.call("PUT", "/v1/brand", { ...unknown, kit_sha256: sha }, { signed: true })).toMatchObject({ status: 400, body: { code: "brand_logo_unknown" } });

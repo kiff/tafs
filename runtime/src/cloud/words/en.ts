@@ -289,6 +289,10 @@ export const en = {
   // A taf with no app (a door-only taf): its agent, with no Card, confirmed as it is (approval.ts decideNoApp).
   approval_reason_no_app: (taf: string) => `Set up ${taf} to work only from its door, with no app or Card`,
   approval_reason_no_app_unnamed: "Set up the taf to work only from its door, with no app or Card",
+  // A taf with no app's approval card, before the fingerprint: what is approved, since there's no grant to draw.
+  approval_no_app_title: (taf: string) => `Set up ${taf}`,
+  approval_no_app_title_unnamed: "Set up the taf",
+  approval_no_app_text: "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
   work_waiting_answer: "Waiting for an answer",
   work_waiting_event: (event: string) => `Waiting for the app's ${event} event`,
   work_done_at: (t: When) => `Done at ${bare(t)}`,
@@ -1206,8 +1210,17 @@ export const en = {
       logo: "A PNG or a JPEG. tafs draws it again as a PNG, so only the picture is kept.",
       sign: "Signing makes this kit the look of every mail your tafs send.",
     },
+    actions: {
+      edit: "Change the brand kit", check: "Check and sign", logo_add: "Add a logo", logo_change: "Change the logo",
+      logo_remove: "Remove the logo", link_add: "Add a link", link_remove: "Remove", footer_add: "Add a footer in another language",
+    },
+    sign_heading: "What you sign",
+    sign_footers: "Footers, in every language you sign",
+    sign_hosts: "The links in your brand kit",
+    unread: "tafs couldn't show your brand kit here. Your mail still uses the last one you signed. Try again later.",
+    signed_line: (date: string, version: number) => `Signed ${date} · version ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Use this brand kit? Mail from your tafs will come from "${name}"${hosts.length ? ` and link to ${hosts.join(", ")} only` : ", with no links"}.`,
+      `Use this brand kit? Mail from your tafs will come from "${name}"${hosts.length ? `, with these links of its own: ${hosts.join(", ")}` : ", with no links of its own"}.`,
     refused: {
       field_missing: (field: string) => `Fill in ${field}.`,
       too_long: (field: string, max: number) => `${field} is too long: at most ${max} characters.`,
@@ -1219,7 +1232,7 @@ export const en = {
       link_host: (host: string) => `${host} isn't your own site or an app store page, so your mail can't link to it.`,
       footer_language: (lang: string) => `tafs doesn't write in "${lang}".`,
       logo_type: "The logo must be a PNG or a JPEG.",
-      logo_bytes: (mb: number) => `The logo is larger than ${mb} MB.`,
+      logo_bytes: (size: string) => `The logo is larger than ${size}.`,
       logo_pixels: (px: number) => `The logo is larger than ${px} pixels on a side.`,
       logo_unknown: "That logo isn't one uploaded to this account. Upload it again.",
       changed: "The kit changed since you read it. Read it again, then sign.",
