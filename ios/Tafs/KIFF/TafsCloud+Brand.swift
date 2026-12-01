@@ -29,10 +29,11 @@ extension TafsCloud {
             }
         }
 
-        /// The kit's logo on tafs cloud's own host: a PNG drawn again from what was uploaded.
+        /// The kit's logo, by the SHA-256 that's signed: a PNG tafs cloud drew again from what was uploaded. It's read only
+        /// from `/v1/brand/logo/<sha256>` (`BrandView.logoPath`); the `url` tafs cloud sends beside it isn't kept, since it
+        /// isn't signed.
         struct Logo: Equatable {
             let sha256: String
-            let url: String
             var width: Int? = nil
             var height: Int? = nil
         }
@@ -180,8 +181,8 @@ extension TafsCloud {
             }
             var logo: Logo? = nil
             if let lv = v["logo"], lv != .null {
-                guard let s = lv["sha256"]?.string, let url = lv["url"]?.string else { return nil }
-                logo = Logo(sha256: s, url: url, width: int(lv["width"]), height: int(lv["height"]))
+                guard let s = lv["sha256"]?.string else { return nil }
+                logo = Logo(sha256: s, width: int(lv["width"]), height: int(lv["height"]))
             }
             return Kit(version: int(v["version"]), name: name, signature: signature,
                        company: Company(legalName: legal, registry: registry, address: address, vat: vat),
@@ -227,6 +228,46 @@ extension TafsCloud {
             return Brand.sha256(signedForm) == kitSHA256
         }
 
+        /// The https hosts of `signed_form`'s links, lower case, each once, in the order the links first name them: what
+        /// the kit's mail will link to, as tafs cloud lists them (`kitHosts`). None when a link isn't an https URL with a host.
+        var formHosts: [String]? {
+            var hosts: [String] = []
+            for link in signedForm["links"]?.array ?? [] {
+                guard let url = link["url"]?.string.flatMap(URL.init(string:)), url.scheme == "https",
+                      let host = url.host?.lowercased(), !host.isEmpty else { return nil }
+                if !hosts.contains(host) { hosts.append(host) }
+            }
+            return hosts
+        }
+
+        /// May be signed: `consistent`, and the prompt and hosts Face ID shows are tied to what's signed. `hosts_ascii` is
+        /// exactly the form's link hosts, in order; the prompt names the sender and every host; and no line of the form or
+        /// the prompt holds a character `visible` would change. A check that fails any of these is never drawn or signed,
+        /// so a prompt can't name one site over a form that links to another.
+        var signable: Bool {
+            guard consistent, let hosts = formHosts, hostsASCII.map({ $0.lowercased() }) == hosts,
+                  let name = signedForm["name"]?.string, !name.isEmpty, prompt.contains(name),
+                  hosts.allSatisfy({ prompt.contains($0) }) else { return false }
+            return (Self.lines(signedForm) + [prompt]).allSatisfy { KIFFMapping.visible($0) == $0 }
+        }
+
+        /// What `PUT /v1/brand` sends: the signed form's members and `kit_sha256` beside them, as exact JCS bytes, which
+        /// the approval key signs over.
+        func putBody() throws -> Data {
+            guard case .object(var members) = signedForm else { throw TafsCloud.CloudError(status: 0, message: Words.Error.badPath) }
+            members["kit_sha256"] = .string(kitSHA256)
+            return try JCS.canonical(.object(members))
+        }
+
+        static func lines(_ value: JCS.Value) -> [String] {
+            switch value {
+            case .string(let s): return [s]
+            case .array(let a): return a.flatMap { lines($0) }
+            case .object(let o): return o.values.flatMap { lines($0) }
+            default: return []
+            }
+        }
+
         /// Read from the check's answer; none for one missing a part, or whose prompt or hosts can't be drawn.
         static func read(_ data: Data) throws -> BrandCheck? {
             let answer = try JCS.parse(data)
@@ -258,6 +299,34 @@ extension TafsCloud {
 
     func brand() async throws -> Brand {
         try Brand.read(try await sendData("GET", "/v1/brand", body: Optional<[String: String]>.none))
+    }
+
+    /// A logo tafs cloud drew again from what was uploaded: its SHA-256 (64 lowercase hex, or the answer isn't taken) and size.
+    struct UploadedLogo: Equatable {
+        let sha256: String
+        let width: Int?
+        let height: Int?
+    }
+
+    /// `POST /v1/brand/logo`: the picked PNG or JPEG, as base64. Kept a day unless a signed kit names it.
+    func uploadBrandLogo(_ data: Data) async throws -> UploadedLogo {
+        let answer = try JCS.parse(try await sendData("POST", "/v1/brand/logo", body: ["data": data.base64EncodedString()]))
+        guard let sha = answer["sha256"]?.string, sha.utf8.count == 64,
+              sha.utf8.allSatisfy({ (0x30...0x39).contains($0) || (0x61...0x66).contains($0) }) else {
+            throw CloudError(status: 0, message: Words.Error.badPath)
+        }
+        return UploadedLogo(sha256: sha, width: int(answer["width"]), height: int(answer["height"]))
+    }
+
+    /// `PUT /v1/brand`, signed: only a check that's `signable`, its body built here (`putBody`), and `sign` makes the
+    /// `KIFF-Device-Signature` over `PUT`, the path and those exact bytes with the approval key (Face ID or Touch ID). A
+    /// cancelled signature sends nothing. Answers the kit as read again afterwards.
+    func putBrand(_ check: BrandCheck, sign: (_ method: String, _ path: String, _ body: Data) async throws -> String) async throws -> Brand {
+        guard check.signable else { throw CloudError(status: 0, message: Words.Error.badPath) }
+        let body = try check.putBody()
+        let signature = try await sign("PUT", "/v1/brand", body)
+        _ = try await sendData("PUT", "/v1/brand", body: KIFFClient.RawJSON(data: body), headers: ["KIFF-Device-Signature": signature])
+        return try await brand()
     }
 
     /// The fields as drawn, checked: never kept. Sent as their exact bytes.

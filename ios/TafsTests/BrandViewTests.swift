@@ -60,4 +60,43 @@ final class BrandViewTests: XCTestCase {
         XCTAssertTrue(TafsCloud.sameOrigin(URL(string: "https://CLOUD.test/v1/brand")!, as: base))
         XCTAssertFalse(TafsCloud.sameOrigin(URL(string: "//elsewhere.example/x", relativeTo: base)!, as: base))
     }
+
+    /// Signing sends exactly the bytes signed, with the approval key's header, to tafs cloud; a check that isn't signable is
+    /// never offered to `sign` and nothing is sent.
+    func testAKitIsPutOnlyAsSignedAndOnlyWhenSignable() async throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("contracts/brand-kit-check.json")
+        let vector = try XCTUnwrap(try JCS.parse(Data(contentsOf: url))["answer"]?["answer"])
+        let check = try XCTUnwrap(try TafsCloud.BrandCheck.read(try JCS.canonical(vector)))
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        let cloud = TafsCloud(baseURL: URL(string: "https://cloud.test")!, token: "kiff_dev_x", session: URLSession(configuration: config))
+        StubProtocol.responses["PUT /v1/brand"] = (200, #"{"kit":null}"#)
+        StubProtocol.responses["GET /v1/brand"] = (200, #"{"kit":null,"own_hosts":[],"limits":{},"words":{}}"#)
+        StubProtocol.sent = []
+        var signed: [(String, String, Data)] = []
+        _ = try await cloud.putBrand(check) { method, path, body in
+            signed.append((method, path, body))
+            return "t=2026-12-01T12:00:00Z,v1=sig"
+        }
+        XCTAssertEqual(signed.count, 1)
+        XCTAssertEqual(signed.first?.0, "PUT")
+        XCTAssertEqual(signed.first?.1, "/v1/brand")
+        let put = try XCTUnwrap(StubProtocol.sent.first { $0.httpMethod == "PUT" })
+        XCTAssertEqual(put.value(forHTTPHeaderField: "KIFF-Device-Signature"), "t=2026-12-01T12:00:00Z,v1=sig")
+        XCTAssertEqual(put.httpBody, signed.first?.2, "the bytes signed are the bytes sent")
+
+        // Not signable (a host that isn't the form's): never signed, nothing sent.
+        guard case .object(var a) = vector else { return XCTFail() }
+        a["hosts_ascii"] = .array([.string("evil.example"), .string("play.google.com")])
+        let elsewhere = try XCTUnwrap(try TafsCloud.BrandCheck.read(try JCS.canonical(.object(a))))
+        StubProtocol.sent = []
+        var asked = false
+        do {
+            _ = try await cloud.putBrand(elsewhere) { _, _, _ in asked = true; return "x" }
+            XCTFail("an unsignable check was put")
+        } catch {}
+        XCTAssertFalse(asked)
+        XCTAssertTrue(StubProtocol.sent.isEmpty)
+    }
 }
