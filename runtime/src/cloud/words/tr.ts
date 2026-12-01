@@ -1111,7 +1111,7 @@ export const tr: Words = {
       link_host: (host: string) => `${host} ne kendi siteniz ne de bir uygulama mağazası sayfası, bu yüzden postalarınız ona bağlantı veremez.`,
       footer_language: (lang: string) => `tafs “${lang}” dilinde yazmıyor.`,
       logo_type: "Logo bir PNG veya JPEG olmalı.",
-      logo_bytes: (mb: number) => `Logo, ${mb} MB sınırından büyük.`,
+      logo_bytes: (size: string) => `Logo, ${size} sınırından büyük.`,
       logo_pixels: (px: number) => `Logonun bir kenarı ${px} pikselden büyük.`,
       logo_unknown: "Bu logo bu hesaba yüklenmemiş. Yeniden yükleyin.",
       changed: "Kit, okuduğunuzdan beri değişti. Yeniden okuyun, sonra imzalayın.",

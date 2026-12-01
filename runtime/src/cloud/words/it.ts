@@ -1120,7 +1120,7 @@ export const it: Words = {
       link_host: (host: string) => `${host} non è il tuo sito né una pagina di uno store di app, quindi le tue mail non possono contenere link a questo sito.`,
       footer_language: (lang: string) => `tafs non scrive in «${lang}».`,
       logo_type: "Il logo deve essere un PNG o un JPEG.",
-      logo_bytes: (mb: number) => `Il logo supera ${mb} MB.`,
+      logo_bytes: (size: string) => `Il logo supera ${size}.`,
       logo_pixels: (px: number) => `Il logo supera ${px} pixel su un lato.`,
       logo_unknown: "Quel logo non è stato caricato in questo account. Caricalo di nuovo.",
       changed: "Il kit è cambiato da quando l'hai letto. Rileggilo, poi firma.",

@@ -1111,7 +1111,7 @@ export const vi: Words = {
       link_host: (host: string) => `${host} không phải trang web của chính bạn hay một trang trong cửa hàng ứng dụng, nên thư của bạn không thể liên kết đến đó.`,
       footer_language: (lang: string) => `tafs không viết bằng “${lang}”.`,
       logo_type: "Logo phải là PNG hoặc JPEG.",
-      logo_bytes: (mb: number) => `Logo lớn hơn ${mb} MB.`,
+      logo_bytes: (size: string) => `Logo lớn hơn ${size}.`,
       logo_pixels: (px: number) => `Logo có một cạnh lớn hơn ${px} pixel.`,
       logo_unknown: "Logo đó không được tải lên tài khoản này. Hãy tải lên lại.",
       changed: "Bộ này đã thay đổi kể từ khi bạn đọc. Hãy đọc lại, rồi ký.",

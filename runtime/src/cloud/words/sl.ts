@@ -1111,7 +1111,7 @@ export const sl: Words = {
       link_host: (host: string) => `${host} ni vaše lastno spletno mesto ali stran v trgovini z aplikacijami, zato vaša pošta ne more vsebovati povezave nanj.`,
       footer_language: (lang: string) => `tafs ne piše v jeziku „${lang}“.`,
       logo_type: "Logotip mora biti PNG ali JPEG.",
-      logo_bytes: (mb: number) => `Logotip je večji od ${mb} MB.`,
+      logo_bytes: (size: string) => `Logotip je večji od ${size}.`,
       logo_pixels: (px: number) => `Logotip ima na eni stranici več kot ${px} slikovnih pik.`,
       logo_unknown: "Ta logotip ni bil naložen v ta račun. Naložite ga znova.",
       changed: "Komplet se je od prikaza spremenil. Preberite ga znova in nato podpišite.",

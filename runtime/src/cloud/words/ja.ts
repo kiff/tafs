@@ -1119,7 +1119,7 @@ export const ja: Words = {
       link_host: (host: string) => `${host} は自分のサイトでもアプリストアのページでもないため、メールからリンクできません。`,
       footer_language: (lang: string) => `tafsは「${lang}」では書きません。`,
       logo_type: "ロゴはPNGまたはJPEGにしてください。",
-      logo_bytes: (mb: number) => `ロゴが${mb} MBを超えています。`,
+      logo_bytes: (size: string) => `ロゴが${size}を超えています。`,
       logo_pixels: (px: number) => `ロゴの一辺が${px}ピクセルを超えています。`,
       logo_unknown: "そのロゴはこのアカウントにアップロードされたものではありません。もう一度アップロードしてください。",
       changed: "読んだ後にキットが変更されました。もう一度読んでから署名してください。",

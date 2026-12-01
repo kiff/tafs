@@ -6,6 +6,8 @@ import { type Lang, type Words, wordsIn } from "../words/index.js";
 import type { AgentsAPI, ResultPlace, Taf, Tafs } from "../handler.js";
 import { APPS, type DoorApp } from "./apps.js";
 import { type EmailProvider, replySubject } from "./email.js";
+import type { Kit } from "../brand.js";
+import { type Drawn, ownerMail, replyMail } from "../mail.js";
 import { API_DOOR, type APIDraft, type APIField, type APIKey, type Arrival, DOOR, type Door, doorKeys, type HeldReply, type DoorSecrets, type DoorStore, type Key, type Knock, NEEDS, type Need, type Reply, type Sent, whatsappSecretName } from "./model.js";
 import { cut } from "./text.js";
 import { newPIN, type WhatsAppClient } from "./whatsapp.js";
@@ -56,6 +58,18 @@ export interface DoorsContext {
   lang?: Lang;
   /** The account's kept language, for what tafs cloud mails its owner; English without it. */
   ownerLang?: (tenant: string) => Promise<Lang>;
+  /** The account's signed brand kit and its logo (PNG, base64), for the mail layout (mail.ts); none: plain mail. */
+  brand?: (tenant: string) => Promise<{ kit: Kit; logo?: string } | undefined>;
+}
+
+/** The account's signed brand kit, or none: a kit that can't be read leaves the mail plain, never unsent. */
+async function brandOf(ctx: DoorsContext, tenant: string): Promise<{ kit: Kit; logo?: string } | undefined> {
+  return ctx.brand ? ctx.brand(tenant).catch(() => undefined) : undefined;
+}
+
+/** A drawn mail's parts for the provider: its text, and with a kit its HTML and logo. */
+function drawnParts(d: Drawn, brand: { logo?: string } | undefined): { text: string; html?: string; logo?: string } {
+  return { text: d.text, ...(d.html ? { html: d.html } : {}), ...(d.html && d.logo && brand?.logo ? { logo: brand.logo } : {}) };
 }
 
 export class DoorError extends Error {
@@ -715,13 +729,19 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       const who = defang(oneLine(reply.name || reply.to, HELD_MAIL.nameChars), live);
       const about = reply.subject ? ow.door_mail_about(defang(oneLine(reply.subject, HELD_MAIL.subjectChars), live)) : "";
       try {
+        // What a stranger steered the taf into writing is never live in the owner's inbox: the sent text, the writer's
+        // name and subject have their links, domains and addresses on other hosts inactive, as a held reply's. In the
+        // account's brand kit when it has one (mail.ts), what waits on top.
+        const brand = await brandOf(ctx, tenant);
+        const drawn = ownerMail(brand?.kit, await ownerLangOf(ctx, tenant), {
+          state: `${waits ? `${ow.door_mail_held_partial(taf.name, who, about)}\n\n` : ""}${ow.door_mail_answered_body(taf.name, who, about)}`,
+          waits, ...(waits ? { label: ow.act_held } : {}), sent: defang(text, live), live: live.hosts,
+        });
         await cfg.email.send({
-          from: `${taf.name.replace(/[<>"\n]/g, "")} <${from}>`, to: owner,
+          from: `${(brand?.kit.name || taf.name).replace(/[<>"\n]/g, "")} <${from}>`, to: owner,
           // The writer's name or address, inactive in the subject too: a phone's preview or a client may link it there.
           subject: waits ? ow.door_mail_waiting_subject(name, who) : ow.door_mail_answered_subject(name, who),
-          // What a stranger steered the taf into writing is never live in the owner's inbox: the sent text, the
-          // writer's name and subject have their links, domains and addresses on other hosts inactive, as a held reply's.
-          text: `${waits ? `${ow.door_mail_held_partial(taf.name, who, about)}\n\n` : ""}${ow.door_mail_answered_body(taf.name, who, about)}\n\n${defang(text, live)}`,
+          ...drawnParts(drawn, brand),
           idempotencyKey: hash("door-owner", ref), notice: true,
         });
         done.add(place);
@@ -786,14 +806,19 @@ async function mailOwnerHeld(ctx: DoorsContext, cfg: DoorsConfig, tenant: string
     // In the body, the writer's name and subject are theirs too: inactive as their text is.
     const who = defang(name, live);
     const about = reply.subject ? w.door_mail_about(defang(oneLine(reply.subject, HELD_MAIL.subjectChars), live)) : "";
-    const body = !text
+    // A held reply's text is mailed only when nothing but the door's ask held it; a concern's, never.
+    const state = !text
       ? w.door_mail_held_cant(taf.name, who, about)
       : concerns.length
-        ? w.door_mail_held_concern(taf.name, who, about, concerns.map((c) => concernWords(w, c)).join(w.door_mail_reasons_join))
-        : `${w.door_mail_held_text(taf.name, who, about)}\n\n${defang(text, live)}`;
+        // A reason naming the off-list host names it inactive: it's the host a stranger steered the taf toward.
+        ? w.door_mail_held_concern(taf.name, who, about, concerns.map((c) => concernWords(w, c.code === "off_list_link" ? { ...c, host: defang(c.host) } : c)).join(w.door_mail_reasons_join))
+        : w.door_mail_held_text(taf.name, who, about);
+    const held = text && !concerns.length ? defang(text, live) : undefined;
+    const brand = await brandOf(ctx, tenant);
+    const drawn = ownerMail(brand?.kit, await ownerLangOf(ctx, tenant), { state, waits: true, label: w.act_held, ...(held ? { sent: held } : {}), live: live.hosts });
     await cfg.email.send({
-      from: `${taf.name.replace(/[<>"\n]/g, "")} <${door.address}>`, to: owner, subject: w.door_mail_held_subject(oneLine(taf.name, HELD_MAIL.nameChars), who),
-      text: body, idempotencyKey: hash("door-owner-held", ref), notice: true,
+      from: `${(brand?.kit.name || taf.name).replace(/[<>"\n]/g, "")} <${door.address}>`, to: owner, subject: w.door_mail_held_subject(oneLine(taf.name, HELD_MAIL.nameChars), who),
+      ...drawnParts(drawn, brand), idempotencyKey: hash("door-owner-held", ref), notice: true,
     });
   } catch (err) {
     console.error("owner email of a held reply not sent:", err instanceof Error ? err.message : "error");
@@ -1121,8 +1146,15 @@ async function sendReply(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, ta
   try {
     if (door.kind === "email") {
       if (!cfg.email) return notSent("email isn't set up");
+      // In the account's brand kit when it has one: the AI line first, the words as the reply check judged them, links
+      // only to the owner's own site (mail.ts). Without one, the text as it is.
+      const brand = await brandOf(ctx, tenant);
+      const [disclosure = "", ...rest] = text.split("\n\n");
+      const drawn = brand
+        ? replyMail(brand.kit, await ownerLangOf(ctx, tenant), { disclosure, body: rest.join("\n\n"), live: await ownerHosts(ctx.doors.store, tenant, taf.id, door) })
+        : { text };
       await cfg.email.send({
-        from: `${taf.name.replace(/[<>"\n]/g, "")} <${door.address}>`, to: reply.to, subject: replySubject(reply.subject), text,
+        from: `${(brand?.kit.name || taf.name).replace(/[<>"\n]/g, "")} <${door.address}>`, to: reply.to, subject: replySubject(reply.subject), ...drawnParts(drawn, brand),
         ...(reply.thread.message_id ? { inReplyTo: reply.thread.message_id, references: reply.thread.references } : {}),
         idempotencyKey: hash("door-reply", ref),
       });
