@@ -1,0 +1,133 @@
+import CryptoKit
+import SwiftUI
+
+/// Account › Brand (docs/api.md, "The account"): the account's signed brand kit, as tafs cloud reads it, in tafs cloud's
+/// words. Every label, heading and line comes with the read (`TafsCloud.Brand.Words`): the app writes none of its own.
+/// What's drawn is exactly what was signed (`Brand.Kit.readable`): a kit that isn't is said to be unread, never drawn.
+/// Changing and signing a kit come in the next step, on the same read.
+struct BrandView: View {
+    @EnvironmentObject private var model: AppModel
+    let brand: TafsCloud.Brand
+    /// The logo, once its bytes are read and hash to the signed `logo_sha256`; never another picture.
+    @State private var logo: UIImage?
+
+    var body: some View {
+        List {
+            if let kit = brand.kit {
+                kitSections(kit)
+            } else if let line = brand.kitUnread ? brand.words.unread : brand.words.none {
+                Section {
+                    Text(line).scaledFont(15).foregroundColor(brand.kitUnread ? Theme.no : Theme.soft)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier(brand.kitUnread ? "brand.unread" : "brand.none")
+                }
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .pageColumn(PageWidth.reading)
+        .screenBackground()
+        .navigationTitle(brand.words.title ?? "")
+        .task(id: brand.kit?.logo?.sha256) { await readLogo() }
+    }
+
+    @ViewBuilder private func kitSections(_ kit: TafsCloud.Brand.Kit) -> some View {
+        let w = brand.words
+        Section {
+            if kit.logo != nil, let logo {
+                Image(uiImage: logo).resizable().scaledToFit().frame(maxHeight: 96)
+                    .accessibilityLabel(w.fields["logo"] ?? "")
+                    .accessibilityIdentifier("brand.logo")
+            }
+            row(w.fields["name"], kit.name)
+            row(w.fields["signature"], kit.signature)
+            if let signed = kit.signedWords {
+                Text(signed).scaledFont(13).foregroundColor(Theme.dim).accessibilityIdentifier("brand.signed")
+            }
+        }
+        Section {
+            row(w.fields["legal_name"], kit.company.legalName)
+            row(w.fields["registry"], kit.company.registry)
+            row(w.fields["address"], kit.company.address)
+            row(w.fields["vat"], kit.company.vat)
+        }
+        // Every language's footer, since the signature covers them all.
+        Section(w.fields["footer"] ?? "") {
+            ForEach(kit.footer.keys.sorted(), id: \.self) { lang in
+                row(lang, kit.footer[lang] ?? "")
+            }
+        }
+        Section {
+            colourRow(w.fields["accent"], kit.accent)
+            colourRow(w.fields["ink"], kit.ink)
+        }
+        if !kit.links.isEmpty {
+            // Each link by its label and the host its signed URL names, in ASCII: never another form of it.
+            Section(w.fields["links"] ?? "") {
+                ForEach(Array(kit.links.enumerated()), id: \.offset) { _, link in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(link.label).scaledFont(15).foregroundColor(Theme.ink)
+                        Text(link.hostASCII).scaledFont(13, design: .monospaced).foregroundColor(Theme.soft)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                if let help = w.help["links"] { Text(help).scaledFont(13).foregroundColor(Theme.dim) }
+            }
+        }
+    }
+
+    @ViewBuilder private func row(_ label: String?, _ value: String) -> some View {
+        if !value.isEmpty {
+            LabeledContent(label ?? "", value: value)
+        }
+    }
+
+    @ViewBuilder private func colourRow(_ label: String?, _ hex: String) -> some View {
+        LabeledContent(label ?? "") {
+            HStack(spacing: 8) {
+                if let colour = Self.colour(hex) {
+                    RoundedRectangle(cornerRadius: 4).fill(colour).frame(width: 20, height: 20)
+                        .overlay(RoundedRectangle(cornerRadius: 4).stroke(Theme.line))
+                }
+                Text(hex).scaledFont(14, design: .monospaced)
+            }
+        }
+    }
+
+    /// A kit colour (`#rrggbb`, as tafs cloud keeps it), or none for any other shape.
+    static func colour(_ hex: String) -> Color? {
+        guard hex.count == 7, hex.hasPrefix("#"), let v = UInt32(hex.dropFirst(), radix: 16) else { return nil }
+        return Color(red: Double((v >> 16) & 0xff) / 255, green: Double((v >> 8) & 0xff) / 255, blue: Double(v & 0xff) / 255)
+    }
+
+    /// The logo from tafs cloud's own route, with the session (contracts/brand-kit.json): drawn only when its bytes hash to
+    /// the signed `logo_sha256`, so the picture shown is the one signed.
+    private func readLogo() async {
+        logo = nil
+        guard let signed = brand.kit?.logo,
+              let data = try? await model.cloud.sendData("GET", signed.url, body: Optional<[String: String]>.none),
+              Self.logoMatches(data, sha256: signed.sha256) else { return }
+        logo = UIImage(data: data)
+    }
+
+    static func logoMatches(_ data: Data, sha256: String) -> Bool {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined() == sha256.lowercased()
+    }
+}
+
+/// The Brand row in Account: shown once tafs cloud's read gives its title, and opens the kit as read.
+struct BrandRow: View {
+    @EnvironmentObject private var model: AppModel
+    @State private var brand: TafsCloud.Brand?
+
+    var body: some View {
+        Group {
+            if let brand, let title = brand.words.title {
+                NavigationLink { BrandView(brand: brand).environmentObject(model) } label: {
+                    LabeledContent(title, value: brand.kit?.name ?? "")
+                }
+                .accessibilityIdentifier("settings.brand")
+            }
+        }
+        .task(id: model.kiffTenant) { brand = try? await model.cloud.brand() }
+    }
+}
