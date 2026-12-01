@@ -13394,7 +13394,7 @@ async function brandRoute(event: HTTPEvent, method: string, parts: string[], me:
       own_hosts: own,
       limits: { ...BRAND, languages: [...LANGUAGES] },
       words: { title: w.title, none: w.none, fields: w.fields, help: w.help, actions: w.actions, sign_heading: w.sign_heading,
-        sign_footers: w.sign_footers, sign_hosts: w.sign_hosts, unread: w.unread },
+        sign_footers: w.sign_footers, sign_hosts: w.sign_hosts, unread: w.unread, check_unread: w.check_unread },
     };
   }
   const checked = (body: Record<string, unknown>) => {
