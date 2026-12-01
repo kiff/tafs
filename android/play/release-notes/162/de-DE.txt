@@ -1,3 +1,3 @@
-• Eine E-Mail-Tür, die prüfen kann, wer schreibt, hat jetzt zwei Schalter: jeder nachgewiesenen Adresse antworten und Antworten selbst senden. Beide einzuschalten braucht Ihren Fingerabdruck.
+• Eine E-Mail-Tür, die prüfen kann, wer schreibt, hat jetzt zwei Schalter: jedem mit bestätigter Adresse antworten und Antworten selbst senden. Beide einzuschalten braucht deinen Fingerabdruck.
 • Abbrechen auf der Anmeldeseite einer App beendet diese Anmeldung jetzt, sodass ihr Link später nichts mehr abschließen kann.
-• Wird eine Änderung an einer Tür abgelehnt, steht der Grund jetzt dort, wo Sie getippt haben.
+• Wird eine Änderung an einer Tür abgelehnt, steht der Grund jetzt dort, wo du getippt hast.

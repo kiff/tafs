@@ -1,3 +1,3 @@
-• Een e-maildeur die kan bewijzen wie schrijft heeft nu twee schakelaars: elk bewezen adres beantwoorden, en zelf antwoorden versturen. Een van beide aanzetten vraagt je vingerafdruk.
+• Een e-maildeur die kan bewijzen wie schrijft heeft nu twee schakelaars: elk bevestigd adres beantwoorden, en zelf antwoorden versturen. Een van beide aanzetten vraagt je vingerafdruk.
 • Annuleren op de inlogpagina van een app beëindigt die inlog nu, zodat de link later niets meer kan afronden.
 • Als een wijziging aan een deur wordt geweigerd, staat de reden nu waar je tikte.

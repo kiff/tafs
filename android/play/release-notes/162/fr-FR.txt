@@ -1,3 +1,3 @@
-• Une porte e-mail qui peut prouver qui écrit a désormais deux interrupteurs : répondre à toute adresse prouvée, et envoyer ses réponses d'elle-même. Activer l'un ou l'autre demande votre empreinte.
+• Une porte e-mail qui peut prouver qui écrit a désormais deux interrupteurs : répondre à toute adresse vérifiée, et envoyer ses réponses d'elle-même. Activer l'un ou l'autre demande votre empreinte.
 • Annuler sur la page de connexion d'une app met désormais fin à cette connexion : son lien ne peut plus aboutir plus tard.
 • Quand une modification d'une porte est refusée, la raison s'affiche désormais là où vous avez touché.
