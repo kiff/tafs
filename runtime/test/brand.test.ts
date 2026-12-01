@@ -257,7 +257,7 @@ describe("Account > Brand", () => {
     const r = await w.call("POST", "/v1/brand/logo", { data: noisy.toString("base64") });
     expect(r).toMatchObject({ status: 400, body: { code: "brand_logo_drawn_bytes", error: "The logo is larger than 300 kB." } });
     // Each language writes the size in its own unit, never a decimal tail.
-    expect((await w.call("POST", "/v1/brand/logo", { data: noisy.toString("base64") }, { lang: "fr" })).body.error).toBe("Le logo dépasse 300 ko.");
+    expect((await w.call("POST", "/v1/brand/logo", { data: noisy.toString("base64") }, { lang: "fr" })).body.error).toBe(`Le logo dépasse 300${String.fromCharCode(0x202f)}ko.`);
   }, 20_000);
 
   it("refuses an upload that isn't a PNG or a JPEG, or is too heavy, and a logo the account didn't upload", async () => {
