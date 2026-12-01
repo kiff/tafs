@@ -802,7 +802,7 @@ export const hu: Words = {
   door_proven_line: "Egy nem párosított személy levele elindítja a tafot, ha a címe igazolt. Automatikus levél soha, és címenként legfeljebb napi 3.",
   door_proven_prompt: "Engedélyezi, hogy ez a taf bárkinek válaszoljon igazolt címmel",
   door_replies_title: "Magától küldi a válaszokat",
-  door_replies_line: "A válaszok anélkül mennek el, hogy Önre várnának. A beállításait említő válasz továbbra is vár.",
+  door_replies_line: "A válaszok anélkül mennek el, hogy Önre várnának. Az a válasz, amely dokumentumra hivatkozik, vagy alkalmazást vagy másik feladót említ, továbbra is vár.",
   door_replies_prompt: "Engedélyezi, hogy ez a taf magától küldje a válaszokat",
   door_api_label: "Másik alkalmazásból",
   door_api_how: "Az alkalmazásod kulcsa",

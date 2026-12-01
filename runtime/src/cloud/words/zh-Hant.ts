@@ -802,7 +802,7 @@ export const zhHant: Words = {
   door_proven_line: "您尚未配對的人寄來的郵件，在其地址驗證後會啟動 taf。自動郵件一律不會，且每個地址每天最多 3 次。",
   door_proven_prompt: "允許此 taf 回覆任何已驗證的地址",
   door_replies_title: "自行傳送回覆",
-  door_replies_line: "回覆會直接寄出，不等您確認。提及您設定的回覆仍會等待。",
+  door_replies_line: "回覆會直接寄出，不等您確認。含有文件連結，或提及應用程式或其他寄件者的回覆，仍會等待。",
   door_replies_prompt: "允許此 taf 自行傳送回覆",
   door_api_label: "來自其他應用程式",
   door_api_how: "您應用程式的金鑰",

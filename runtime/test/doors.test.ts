@@ -3037,11 +3037,11 @@ describe("a door that answers any proven sender", () => {
     const w = world();
     await emailDoor(w, "ask");
     const en = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors[0].words;
-    expect(en.proven_senders).toEqual({ title: "Answers anyone proven",
+    expect(en.proven_senders).toEqual({ title: "Answers any proven address",
       line: "Mail from someone you haven't paired runs the taf when their address is proven. Automatic mail never does, and each address gets at most 3 a day.",
       on_prompt: "Let this taf answer anyone whose address is proven" });
     expect(en.replies).toEqual({ title: "Sends its replies by itself",
-      line: "Replies go out without waiting for you. A reply that names your setup still waits.", on_prompt: "Let this taf send its replies by itself" });
+      line: "Replies go out without waiting for you. A reply that links a document, names an app or names another sender still waits.", on_prompt: "Let this taf send its replies by itself" });
     const fr = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", headers: { "Accept-Language": "fr" } })).body.doors[0].words;
     expect(fr.replies.title).toBe("Envoie ses réponses lui-même");
     expect(fr.proven_senders.on_prompt).toBe("Autoriser ce taf à répondre à toute adresse vérifiée");

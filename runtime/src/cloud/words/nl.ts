@@ -807,7 +807,7 @@ export const nl: Words = {
   door_proven_line: "Mail van iemand die je niet hebt gekoppeld start de taf als het adres bevestigd is. Automatische mail nooit, en elk adres hoogstens 3 keer per dag.",
   door_proven_prompt: "Deze taf elk bevestigd adres laten beantwoorden",
   door_replies_title: "Verstuurt antwoorden zelf",
-  door_replies_line: "Antwoorden gaan weg zonder op jou te wachten. Een antwoord dat je instellingen noemt, wacht nog steeds.",
+  door_replies_line: "Antwoorden gaan weg zonder op jou te wachten. Een antwoord dat naar een document linkt of een app of een andere afzender noemt, wacht nog steeds.",
   door_replies_prompt: "Deze taf antwoorden zelf laten versturen",
   door_api_label: "Vanuit een andere applicatie",
   door_api_how: "De sleutel van je applicatie",

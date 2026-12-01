@@ -802,7 +802,7 @@ export const lt: Words = {
   door_proven_line: "Laiškas nuo žmogaus, kurio nesusiejote, paleidžia taf, kai adresas patvirtintas. Automatiniai laiškai niekada, o kiekvienas adresas – ne daugiau kaip 3 kartus per dieną.",
   door_proven_prompt: "Leisti šiam taf atsakyti bet kuriam patvirtintam adresui",
   door_replies_title: "Atsakymus siunčia pats",
-  door_replies_line: "Atsakymai išsiunčiami jūsų nelaukiant. Atsakymas, kuriame minima jūsų sąranka, vis tiek laukia.",
+  door_replies_line: "Atsakymai išsiunčiami jūsų nelaukiant. Atsakymas, kuriame yra nuoroda į dokumentą arba minima programa ar kitas siuntėjas, vis tiek laukia.",
   door_replies_prompt: "Leisti šiam taf pačiam siųsti atsakymus",
   door_api_label: "Iš kitos programos",
   door_api_how: "Jūsų programos raktas",

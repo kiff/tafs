@@ -802,7 +802,7 @@ export const et: Words = {
   door_proven_line: "Kiri kelleltki, keda sa pole sidunud, käivitab tafi, kui aadress on kinnitatud. Automaatkiri mitte kunagi ja iga aadress kõige rohkem 3 korda päevas.",
   door_proven_prompt: "Luba sellel tafil vastata igale kinnitatud aadressile",
   door_replies_title: "Saadab vastused ise",
-  door_replies_line: "Vastused lähevad välja sind ootamata. Vastus, mis nimetab sinu seadistust, ootab endiselt.",
+  door_replies_line: "Vastused lähevad välja sind ootamata. Vastus, mis viitab dokumendile või nimetab rakendust või teist saatjat, ootab endiselt.",
   door_replies_prompt: "Luba sellel tafil vastused ise saata",
   door_api_label: "Teisest rakendusest",
   door_api_how: "Sinu rakenduse võti",

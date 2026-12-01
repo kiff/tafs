@@ -807,7 +807,7 @@ export const es: Words = {
   door_proven_line: "Un correo de alguien que no has vinculado pone en marcha el taf cuando su dirección está verificada. Nunca el correo automático, y como mucho 3 al día por dirección.",
   door_proven_prompt: "Permitir que este taf responda a cualquier dirección verificada",
   door_replies_title: "Envía sus respuestas por sí mismo",
-  door_replies_line: "Las respuestas salen sin esperarte. Una respuesta que menciona tu configuración sigue esperando.",
+  door_replies_line: "Las respuestas salen sin esperarte. Una respuesta que enlaza un documento o menciona una app u otro remitente sigue esperando.",
   door_replies_prompt: "Permitir que este taf envíe sus respuestas por sí mismo",
   door_api_label: "Desde otra aplicación",
   door_api_how: "La clave de tu aplicación",

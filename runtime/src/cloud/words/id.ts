@@ -802,7 +802,7 @@ export const id: Words = {
   door_proven_line: "Email dari orang yang belum Anda pasangkan menjalankan taf jika alamatnya terverifikasi. Email otomatis tidak pernah, dan setiap alamat paling banyak 3 kali sehari.",
   door_proven_prompt: "Izinkan taf ini membalas setiap alamat yang terverifikasi",
   door_replies_title: "Mengirim balasan sendiri",
-  door_replies_line: "Balasan terkirim tanpa menunggu Anda. Balasan yang menyebut pengaturan Anda tetap menunggu.",
+  door_replies_line: "Balasan terkirim tanpa menunggu Anda. Balasan yang menautkan dokumen, atau menyebut aplikasi atau pengirim lain, tetap menunggu.",
   door_replies_prompt: "Izinkan taf ini mengirim balasan sendiri",
   door_api_label: "Dari aplikasi lain",
   door_api_how: "Kunci aplikasi Anda",

@@ -802,7 +802,7 @@ export const ro: Words = {
   door_proven_line: "Un e-mail de la cineva pe care nu l-ați asociat pornește taf-ul când adresa este verificată. Niciodată e-mailurile automate și cel mult 3 pe zi pentru fiecare adresă.",
   door_proven_prompt: "Permiteți acestui taf să răspundă oricărei adrese verificate",
   door_replies_title: "Trimite singur răspunsurile",
-  door_replies_line: "Răspunsurile pleacă fără să vă aștepte. Un răspuns care vă menționează configurarea încă așteaptă.",
+  door_replies_line: "Răspunsurile pleacă fără să vă aștepte. Un răspuns care conține un link către un document sau menționează o aplicație ori alt expeditor încă așteaptă.",
   door_replies_prompt: "Permiteți acestui taf să trimită singur răspunsurile",
   door_api_label: "Dintr-o altă aplicație",
   door_api_how: "Cheia aplicației dvs.",

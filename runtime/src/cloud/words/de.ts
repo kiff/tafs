@@ -807,7 +807,7 @@ export const de: Words = {
   door_proven_line: "Mail von jemandem, den du nicht gekoppelt hast, startet den taf, wenn die Adresse bestätigt ist. Automatische Mail nie, und jede Adresse höchstens 3-mal am Tag.",
   door_proven_prompt: "Diesem taf erlauben, jedem mit bestätigter Adresse zu antworten",
   door_replies_title: "Sendet Antworten selbst",
-  door_replies_line: "Antworten gehen raus, ohne auf dich zu warten. Eine Antwort, die dein Setup nennt, wartet weiter.",
+  door_replies_line: "Antworten gehen raus, ohne auf dich zu warten. Eine Antwort, die ein Dokument verlinkt oder eine App oder einen anderen Absender nennt, wartet weiter.",
   door_replies_prompt: "Diesem taf erlauben, Antworten selbst zu senden",
   door_api_label: "Aus einer anderen Anwendung",
   door_api_how: "Der Schlüssel deiner Anwendung",
