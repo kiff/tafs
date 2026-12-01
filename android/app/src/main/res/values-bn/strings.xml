@@ -1221,6 +1221,7 @@
     <string name="door_door_removed">এই দরজা সরানো হয়েছে।</string>
     <string name="door_doors_turn_pick_press_open">দরজা · বাছতে ঘোরান, খুলতে চাপুন</string>
     <string name="door_footer">যে কেউ একটি দরজায় লিখতে পারে। শুধু আপনার জোড়া লাগানো লোকেরাই %1$s-কে কাজ দিতে পারে, বাকিটা এর Card ঠিক করে।</string>
+    <string name="door_held_reason_unread">এমন এক কারণে আটকে রাখা হয়েছে যা এই অ্যাপ পড়তে পারেনি। পাঠানোর আগে উত্তরটি দেখে নিন।</string>
     <string name="door_hi_like_back_order">হ্যালো, অর্ডার T-3001-এ ১৫ ডলার ফেরত চাই।</string>
     <string name="door_ignore">উপেক্ষা করুন</string>
     <string name="door_key_foot">%1$s। বার্তা শুধু তখনই তাদের বলে গণ্য হয় যখন এটি ঠিক থাকে; আর কেউ কড়া নাড়ে।</string>

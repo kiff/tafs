@@ -54,9 +54,17 @@ final class HeldReplyTests: XCTestCase {
         }
         let held = try XCTUnwrap(reply(#","concerns":["it links a site this door doesn't allow (kiff-login.example)","\u202eevil\u2066 host"," ",7]"#))
         XCTAssertEqual(held.concerns, ["it links a site this door doesn't allow (kiff-login.example)", "evil host"])
-        XCTAssertEqual(try reply("")?.concerns, [], "held because the door holds every reply: no reason")
+        XCTAssertTrue(held.concernsUnread, "a blank entry and a number were sent as reasons: the card says one couldn't be read")
+        let plain = try XCTUnwrap(reply(""))
+        XCTAssertEqual(plain.concerns, [], "held because the door holds every reply: no reason")
+        XCTAssertFalse(plain.concernsUnread)
+        let none = try XCTUnwrap(reply(#","concerns":[]"#))
+        XCTAssertFalse(none.concernsUnread)
+        let read = try XCTUnwrap(reply(#","concerns":["it links a site this door doesn't allow (kiff-login.example)"]"#))
+        XCTAssertFalse(read.concernsUnread)
         let odd = try XCTUnwrap(reply(#","concerns":"kiff-login.example""#), "a malformed list never hides the reply")
         XCTAssertEqual(odd.concerns, [])
+        XCTAssertTrue(odd.concernsUnread, "reasons that couldn't be read never look like none")
         XCTAssertEqual(odd.text, Self.text)
     }
 

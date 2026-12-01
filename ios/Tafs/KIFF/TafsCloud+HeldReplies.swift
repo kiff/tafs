@@ -32,6 +32,9 @@ extension TafsCloud {
 
         /// The reasons as drawn: each with no direction character, blank ones left out.
         var concerns: [String] { concernList?.lines ?? [] }
+        /// tafs cloud gave reasons this app couldn't read (not a list of lines, or an entry that isn't one): the card says
+        /// so, so it never looks like a reply held only because its door holds every reply.
+        var concernsUnread: Bool { concernList?.unread ?? false }
 
         enum CodingKeys: String, CodingKey { case run, door, to, subject, text, at, words, textSHA256 = "text_sha256", concernList = "concerns" }
     }
@@ -39,10 +42,17 @@ extension TafsCloud {
     /// A held reply's reasons, read leniently: anything but a list of lines is none, and never loses the reply itself.
     struct ConcernList: Decodable, Equatable {
         var lines: [String] = []
-        init(lines: [String] = []) { self.lines = lines }
+        /// Something was sent that isn't a list of lines, or an entry in it isn't a line with words.
+        var unread = false
+        init(lines: [String] = [], unread: Bool = false) { self.lines = lines; self.unread = unread }
         init(from decoder: Decoder) throws {
-            let raw = (try? decoder.singleValueContainer().decode([LenientItem<String>].self))?.compactMap(\.value) ?? []
-            lines = raw.map { KIFFMapping.visible($0).trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+            guard let raw = try? decoder.singleValueContainer().decode([LenientItem<String>].self) else {
+                unread = true
+                return
+            }
+            let read = raw.compactMap(\.value).map { KIFFMapping.visible($0).trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+            lines = read
+            unread = read.count < raw.count
         }
     }
 

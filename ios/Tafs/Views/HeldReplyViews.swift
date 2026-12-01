@@ -17,6 +17,11 @@ struct HeldReplyCard: View {
                     .scaledFont(13, weight: .semibold).foregroundColor(Theme.amberText).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("held-reply-concern")
             }
+            if reply.concernsUnread {
+                Text(Words.Door.heldReasonUnread)
+                    .scaledFont(13, weight: .semibold).foregroundColor(Theme.amberText).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("held-reply-concern-unread")
+            }
             if let subject = reply.subject, !subject.isEmpty {
                 Text(subject).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
             }

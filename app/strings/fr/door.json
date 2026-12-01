@@ -91,6 +91,7 @@
   "door.door_removed": "Cette porte a été supprimée.",
   "door.doors_turn_pick_press_open": "Portes · tournez pour choisir, appuyez pour ouvrir",
   "door.footer": "Tout le monde peut écrire à une porte. Seules les personnes que vous associez peuvent donner du travail à {taf}, et sa Card décide du reste.",
+  "door.held_reason_unread": "Retenue pour une raison que cette app n'a pas pu lire. Vérifiez la réponse avant de l'envoyer.",
   "door.hi_like_back_order": "Bonjour, j'aimerais être remboursé de 15 $ sur la commande T-3001.",
   "door.ignore": "Ignorer",
   "door.key.foot": "{how}. Un message n'est considéré comme le sien que si c'est le cas ; toute autre personne fait une demande d'accès.",
