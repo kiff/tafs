@@ -6263,7 +6263,10 @@ class AppModel(
     // A taf with no app (docs/chat.md): its card names KIFF's draft and no grant, and its Approve signs that draft alone. Only on
     // tafs cloud's mark that it does (`signs.card`): a card that merely lacks a grant is never approved on that alone.
     val noApp = isNoAppCard(c)
-    if (noApp && (c.signs?.card != true || together != null)) { note(c.id, VersionWords.OUT_OF_DATE_CARD); return true }
+    // And only under tafs cloud's checked words and KIFF's draft as this phone read it, agreeing: no words drawn, no signature.
+    val noAppWords = if (noApp) noAppApprovable(c, c.draft?.let { _state.value.setupDrafts[it] }) else null
+    if (noApp && (noAppWords == null || together != null)) { note(c.id, VersionWords.OUT_OF_DATE_CARD); return true }
+    @Suppress("NAME_SHADOWING") val shownDraft = noAppWords?.draftVersion ?: shownDraft
     val grantId = c.grant ?: if (noApp) "" else return true
     val tenant = kiffTenant
     val cloudId = _state.value.coachCloudId
@@ -10765,6 +10768,30 @@ class AppModel(
     /** A taf with no app's approval card (docs/chat.md): KIFF's draft and no grant. */
     fun isNoAppCard(c: SetupComponent): Boolean = c.type == "approval" && c.grant.isNullOrBlank() && !c.draft.isNullOrBlank()
 
+    /**
+     * What a taf with no app's approval says it approves, as tafs cloud checked it: its `title` ("Set up ...") and `text`, only on
+     * its mark that this fingerprint signs the draft (`signs.card`) and with the draft's version it read (`draft_version`). tafs
+     * cloud drops any other words such a card came with, and the phone draws only these, with no direction character. None, and
+     * the card offers no Approve: no words drawn, no signature. As the iPhone's `SetupComponent.noAppWords`.
+     */
+    fun noAppWords(c: SetupComponent): NoAppWords? {
+      if (!isNoAppCard(c) || c.signs?.card != true || c.signs?.nothingToSign == true) return null
+      fun line(s: String?): String? = s?.let { bot.tafs.app.kiff.KiffMapping.visible(it).trim() }?.takeIf { it.isNotEmpty() }
+      return NoAppWords(line(c.title) ?: return null, line(c.text) ?: return null, line(c.draftVersion) ?: return null)
+    }
+
+    /**
+     * What a no-app card is approved under, or none: both checks, neither alone. tafs cloud's checked words ([noAppWords]), and
+     * KIFF's draft as this phone read it, the card's own, unsigned, holding no Card (read, not unknown) and at the words' version.
+     * So the "no Card" the fingerprint approves is never vouched for by the words' writer only. As the iPhone's `noAppApprovable`.
+     */
+    fun noAppApprovable(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft?): NoAppWords? {
+      val words = noAppWords(c) ?: return null
+      if (draft == null || draft.id != c.draft) return null
+      if (draft.signed || draft.cards?.isEmpty() != true || draft.version.isBlank() || draft.version != words.draftVersion) return null
+      return words
+    }
+
     /** What `connecting` holds while a no-app card's approval is under way: never a grant id, so no grant's card reads as busy. */
     fun noAppConnecting(c: SetupComponent): String = "draft:" + c.draft
 
@@ -10831,8 +10858,9 @@ class AppModel(
     fun cardsWaiting(components: List<ShownComponent>, grants: List<Grant>): Set<String> =
       components.asSequence()
         .filter { it.answer == null && (it.component.type == "approval" || it.component.type == "sign_in") }
-        // A taf with no app's card names no grant and waits on none: its draft is read as any card's.
-        .filter { !isNoAppCard(it.component) }
+        // A taf with no app's card names no grant and waits on none, once tafs cloud gave it its words: without them it's read
+        // again, and a minute on it says it couldn't be read, as any card does.
+        .filter { !isNoAppCard(it.component) || noAppWords(it.component) == null }
         .filter { c -> c.component.grant.let { g -> g == null || grants.none { it.id == g } } }
         .map { it.component.id }
         .toSet()
@@ -11024,3 +11052,6 @@ internal fun endpointOn(base: String, address: String): String {
 
 /** A path an endpoint may keep: unreserved characters only, so nothing in it means anything to a shell. */
 private val PLAIN_PATH = Regex("^/[A-Za-z0-9/_.~-]*$")
+
+/** A taf with no app's approval, in tafs cloud's checked words ([AppModel.noAppWords]): what its one fingerprint approves. */
+data class NoAppWords(val title: String, val text: String, val draftVersion: String)
