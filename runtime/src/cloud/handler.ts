@@ -37,7 +37,7 @@ import { sheetOf, takesKey } from "./sheet.js";
 import { type CoachState, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
 import { connectsOf, galleryFor, type GalleryView, iconsFor, noRecipes, recipesFor, type RecipesView, suggestionWords, type Suggestions, welcomeVideo, withApps } from "./recipes.js";
 import { logoFor, type LogoDeps, nameLogos, reencode as reencodeLogo } from "./logos.js";
-import { BRAND, brandKeys, fitted, hostsOf, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
+import { BRAND, brandKeys, fitted, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
 import { late, lateAlert, oldestWaiting, PROMISE_MAX_HOURS, waitingView } from "./waiting.js";
 import { extensionOrigin, extensionPreflight, withExtensionCORS } from "./extension-cors.js";
 import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, TRIGGER_KEYS, TriggerError, type Trigger } from "./triggers.js";
@@ -13296,10 +13296,21 @@ function kitRefused(r: KitRefusal, lang: Lang): never {
   throw new HTTPError(400, words, { code: `brand_${r.code}`, ...("field" in r ? { field: r.field } : {}) });
 }
 
-/** The hosts an account's kit may link to: the mail domain of the person who manages it, unless it's a shared one. */
-function ownHostsOf(me: KIFFIdentity): string[] {
-  const host = (me.email ?? "").slice((me.email ?? "").lastIndexOf("@") + 1).toLowerCase().replace(/\.+$/, "");
-  return host && host.includes(".") && !SHARED_MAIL_HOSTS.has(host) ? [host] : [];
+/**
+ * The hosts an account's kit may link to: the mail domains of its email doors' paired owners, the same source the reply
+ * check's allowed sites come from (`ownerHosts` in doors.ts), never the signed-in person's own. A shared mail host is no
+ * one's site; with no email door, there is none, and a kit links only to store pages.
+ */
+async function ownHostsOf(me: KIFFIdentity, deps: Deps): Promise<string[]> {
+  if (!deps.doors) return [];
+  const store = deps.doors.store;
+  const hosts = new Set<string>();
+  for (const taf of await deps.tafs.list(me.tenantID)) {
+    const owner = (await doorsOf(store, me.tenantID, taf.id)).find((d) => d.kind === "email")?.keys.find((k) => k.auto)?.id ?? "";
+    const host = owner.slice(owner.lastIndexOf("@") + 1).toLowerCase().replace(/\.+$/, "");
+    if (host.includes(".") && !SHARED_MAIL_HOSTS.has(host)) hosts.add(host);
+  }
+  return [...hosts].sort();
 }
 
 /**
@@ -13320,16 +13331,17 @@ async function brandRoute(event: HTTPEvent, method: string, parts: string[], me:
   const kept = new Date(now.getTime() + BRAND_KEPT_MS);
   const manage = () => { if (!me.capabilities.includes("cards.manage")) throw new HTTPError(403, w.refused.manage, { code: "brand_manage" }); };
   const kit = (await store.get(brandKeys.kit(me.tenantID))) as Kit | undefined;
+  const own = await ownHostsOf(me, deps);
   if (parts.length === 2 && method === "GET") {
     return {
       kit: kit ? kitView(kit) : null,
-      own_hosts: ownHostsOf(me),
+      own_hosts: own,
       limits: { ...BRAND, languages: [...LANGUAGES] },
       words: { title: w.title, none: w.none, fields: w.fields, help: w.help },
     };
   }
   const checked = (body: Record<string, unknown>) => {
-    const out = kitFieldsOf(body, ownHostsOf(me), LANGUAGES);
+    const out = kitFieldsOf(body, own, LANGUAGES);
     if ("refused" in out) kitRefused(out.refused, lang);
     return out.fields;
   };
@@ -13337,7 +13349,7 @@ async function brandRoute(event: HTTPEvent, method: string, parts: string[], me:
     manage();
     const fields = checked(parseBody(event));
     const hosts = kitHosts(fields);
-    return { kit_sha256: kitSHA256(fields), hosts_ascii: hosts, prompt: w.sign_prompt(fields.name, hosts) };
+    return { jcs: jcs(kitForm(fields)), kit_sha256: kitSHA256(fields), hosts_ascii: hosts, prompt: w.sign_prompt(fields.name, hosts) };
   }
   if (parts.length === 2 && method === "PUT") {
     manage();

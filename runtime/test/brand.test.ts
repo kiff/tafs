@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { contrast, jcs, jpegSize, kitFieldsOf, kitSHA256, kitForm, linkAllowed, pngSize, type KitFields } from "../src/cloud/brand.js";
 import { type Deps, handle, type HTTPEvent } from "../src/cloud/handler.js";
 import { LANGUAGES } from "../src/cloud/words/index.js";
-import { memoryCoach } from "./fakes.js";
+import { memoryCoach, memoryTafs } from "./fakes.js";
 import { contract } from "./contract.js";
 
 // A 40x20 PNG with a text chunk and bytes after its end, a 40x20 JPEG, and a 1200x600 PNG: the uploads a person makes.
@@ -13,7 +13,8 @@ const BIG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAABLAAAAJYCAIAAAD9hIhNAAANTklEQVR
 
 const OWNER = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"], email: "ana@acme.example" };
 const VIEWER = { ...OWNER, subject: "u_vi", capabilities: ["read"] };
-const GMAIL = { ...OWNER, subject: "u_gi", email: "gi@gmail.com" };
+// A second manager on another domain: the kit's links still come from the account's doors, never from who signs.
+const OTHER_DOMAIN = { ...OWNER, subject: "u_ot", email: "ot@elsewhere.example" };
 
 /** A kit as an app sends it, its fields only. */
 const KIT = {
@@ -25,8 +26,17 @@ const KIT = {
   logo_sha256: "",
 };
 
-function world(opts: { sign?: "ok" | "critical_key_required" } = {}) {
+function world(opts: { sign?: "ok" | "critical_key_required"; doorOwner?: string | null } = {}) {
   const coach = memoryCoach();
+  // The account's taf with an email door, paired with its owner (the doors' ownerHosts source).
+  const tafs = memoryTafs();
+  const held = new Map<string, unknown>();
+  const owner = opts.doorOwner === undefined ? "ana@acme.example" : opts.doorOwner;
+  if (owner !== null) {
+    tafs.held.set("t_acme#taf-support", { id: "taf-support", name: "Support", job: "support", kiffAgent: "support", nameClaim: "c", created: "2026-11-01T00:00:00Z" } as never);
+    held.set("t_acme#doors#taf-support", { doors: [{ id: "email", kind: "email", app: "email", address: "support@tafs.example", open: true, keys: [{ id: owner, auto: true, added: "2026-11-01T00:00:00Z" }] }] });
+  }
+  const doorStore = { get: async (k: string) => structuredClone(held.get(k)) };
   const asked: Array<Record<string, unknown>> = [];
   const fetch = (async (url: string, init?: RequestInit) => {
     const u = String(url);
@@ -36,10 +46,10 @@ function world(opts: { sign?: "ok" | "critical_key_required" } = {}) {
       // The device key's signature, or the approval key's: KIFF says which.
       return new Response(JSON.stringify({ signed: true, key: opts.sign === "critical_key_required" ? "device" : "critical" }), { status: 200 });
     }
-    const me = ({ ana: OWNER, vi: VIEWER, gi: GMAIL } as Record<string, object>)[token];
+    const me = ({ ana: OWNER, vi: VIEWER, ot: OTHER_DOMAIN } as Record<string, object>)[token];
     return me ? new Response(JSON.stringify(me), { status: 200 }) : new Response("{}", { status: 401 });
   }) as typeof fetch;
-  const deps = { coach, fetch, now: () => new Date("2026-12-01T12:00:00Z") } as unknown as Deps;
+  const deps = { coach, fetch, tafs, doors: { store: doorStore }, now: () => new Date("2026-12-01T12:00:00Z") } as unknown as Deps;
   const call = async (method: string, path: string, body?: unknown, o: { token?: string; signed?: boolean; lang?: string } = {}) => {
     const event: HTTPEvent = { rawPath: path, requestContext: { http: { method } },
       headers: { Authorization: `Bearer ${o.token ?? "ana"}`, ...(o.signed ? { "kiff-device-signature": "t=2026-12-01T12:00:00Z,v1=sig" } : {}), ...(o.lang ? { "accept-language": o.lang } : {}) },
@@ -125,8 +135,20 @@ describe("Account > Brand", () => {
     expect(r.body.own_hosts).toEqual(["acme.example"]);
     expect(r.body.limits.logo).toEqual({ types: ["image/png", "image/jpeg"], max_bytes: 1048576, max_px: 512, source_max_px: 4096 });
     expect(r.body.words.fields.vat).toBe("VAT number");
-    // A shared mail host is no one's own site: no link but a store page.
-    expect((await w.call("GET", "/v1/brand", undefined, { token: "gi" })).body.own_hosts).toEqual([]);
+    // Whoever reads it, the account's own site is its door owner's domain, not theirs.
+    expect((await w.call("GET", "/v1/brand", undefined, { token: "ot" })).body.own_hosts).toEqual(["acme.example"]);
+    // A shared mail host is no one's own site, and with no email door there's none: no link but a store page.
+    expect((await world({ doorOwner: "ana@gmail.com" }).call("GET", "/v1/brand")).body.own_hosts).toEqual([]);
+    expect((await world({ doorOwner: null }).call("GET", "/v1/brand")).body.own_hosts).toEqual([]);
+  });
+
+  it("refuses a second manager's own site as a link, and agrees with the first on the same kit's hash", async () => {
+    const w = world();
+    const theirs = await w.call("POST", "/v1/brand/check", { ...KIT, links: [{ label: "x", url: "https://elsewhere.example/" }] }, { token: "ot" });
+    expect(theirs).toMatchObject({ status: 400, body: { code: "brand_link_host" } });
+    const a = (await w.call("POST", "/v1/brand/check", KIT)).body;
+    const b = (await w.call("POST", "/v1/brand/check", KIT, { token: "ot" })).body;
+    expect(b).toEqual(a);
   });
 
   it("checks a kit, gives the hash to sign and the prompt naming its hosts, and keeps nothing", async () => {
@@ -134,6 +156,9 @@ describe("Account > Brand", () => {
     const r = await w.call("POST", "/v1/brand/check", KIT);
     expect(r.status).toBe(200);
     expect(r.body.hosts_ascii).toEqual(["acme.example", "play.google.com"]);
+    // The vector every app recomputes: these fields, their exact JCS form, and its hash.
+    expect(r.body.kit_sha256).toBe(createHash("sha256").update(r.body.jcs, "utf8").digest("hex"));
+    contract("brand-kit-check", "POST /v1/brand/check: the request's fields, then the answer: the exact JCS form each app must rebuild from what it drew, its SHA-256 to sign, the hosts and the prompt.", { request: KIT, answer: r.body });
     expect(r.body.prompt).toBe('Use this brand kit? Mail from your tafs will come from "Acme support" and link to acme.example, play.google.com only.');
     const out = kitFieldsOf(KIT, ["acme.example"], LANGUAGES);
     expect("fields" in out && r.body.kit_sha256).toBe("fields" in out ? kitSHA256(out.fields) : "");
@@ -175,6 +200,7 @@ describe("Account > Brand", () => {
     const fr = await w.call("POST", "/v1/brand/check", { ...KIT, links: [{ label: "x", url: "https://evil.example/" }] }, { lang: "fr" });
     expect(fr.status).toBe(400);
     expect(fr.body.code).toBe("brand_link_host");
+    expect(fr.body.error).toContain("evil.example");
   });
 
   it("draws an uploaded logo again as a PNG of its pixels only, fitted to 512 a side", async () => {
@@ -198,7 +224,11 @@ describe("Account > Brand", () => {
   it("refuses an upload that isn't a PNG or a JPEG, or is too heavy, and a logo the account didn't upload", async () => {
     const w = world();
     const svg = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
-    expect(await w.call("POST", "/v1/brand/logo", { data: svg.toString("base64") })).toMatchObject({ status: 400, body: { code: "brand_logo_type" } });
+    const refusedLogo = await w.call("POST", "/v1/brand/logo", { data: svg.toString("base64") });
+    expect(refusedLogo).toMatchObject({ status: 400, body: { code: "brand_logo_type" } });
+    const refusedField = await w.call("POST", "/v1/brand/check", { ...KIT, colours: { accent: "#777777", ink: "#888888" } });
+    expect(refusedField).toMatchObject({ status: 400, body: { code: "brand_contrast" } });
+    contract("brand-kit-refused", "Two refusals as the apps show them: a kit's field (POST /v1/brand/check) and a logo (POST /v1/brand/logo), each an error line in the person's language and its code.", { field: refusedField.body, logo: refusedLogo.body });
     expect(await w.call("POST", "/v1/brand/logo", { data: Buffer.alloc(1024 * 1024 + 1).toString("base64") })).toMatchObject({ status: 400, body: { code: "brand_logo_bytes" } });
     const unknown = { ...KIT, logo_sha256: "a".repeat(64) };
     const sha = (await w.call("POST", "/v1/brand/check", unknown)).body.kit_sha256 as string;
