@@ -448,6 +448,11 @@ the watch's builds. The phone counts up by one from 1 (docs/android-app.md, Vers
 counts up by one from 400,000,001** (`android/wear/build.gradle.kts`), so the two never meet. Its `versionName` is its own
 (`0.x` until it's on Play).
 
+**400,000,017 (0.4.12)** answers Play's round-screen rejection of 0.4.0 (26 Nov, Wear app quality) in full: lists 8 % in
+from the sides, an Inbox line's Dismiss in its own row, and the screenshot test holding the face's sides and top at the default
+font on 192, 198 and 225 dp ("Every screen that scrolls…" below), with Khmer's Western digits. Its notes are 0.4.11's, all still
+true. For Play's production review with the listing's tile line.
+
 **400,000,006 (0.4.1)** is the owner's Watch Coach build (the mockup approved 19 Nov): W2 (Sent stays until the answer), W3
 (the answer you can't miss), W4 (Ask Coach as one conversation), W7 (colour by meaning), W8 and W9 (round screens, Send at the
 foot), the crown on the answer, no amount in the alert, TalkBack's "Coach: …" and the page back on the microphone after a
@@ -820,8 +825,9 @@ watch doesn't know is shown as Open on phone, never guessed at.
   (192 dp) and the Galaxy Watch 5's two (198 and 225 dp), at the default and the largest font size (1.24), with what falls outside
   the face shaded red, and the recording screen in French and Hindi too: `./gradlew :wear:testDebugUnitTest --tests 'bot.tafs.wear.WearV2Screenshots' -PwearRoundFit=<folder>`. **It fails a screen** (from 0.4.12; Play rejected 0.4.0 on 26 Nov for a top line cut at a round face's sides) that draws anything
   past the face's sides at the default font size, the middle 60 % of its height, on every face (`pastTheSides`, at most
-  `SIDE_SLACK` pixels of a curve's anti-aliasing); a list's next row at the top or foot is left out, as it's how a watch says
-  there's more. At the largest font, a tall card's corners can reach past the edge at the list's fold under its text: that's
+  `SIDE_SLACK` pixels of a curve's anti-aliasing), or past its top, the top 20 % (`pastTheTop`, where Play's own example was);
+  a list's next row at the foot is left out, as it's how a watch says there's more, and so are a taf's chat's earlier turns
+  above, since it opens at its latest (`peeksAbove`). At the largest font, a tall card's corners can reach past the edge at the list's fold under its text: that's
   printed, not held. Every `WearV2Screenshots` run holds it at the Galaxy Watch 5's two faces; `-PwearRoundFit` adds 192 dp and
   the largest font.
 - **Refuse and Halt from the wrist** are signed by the phone with its signing key and no prompt of its own, as a

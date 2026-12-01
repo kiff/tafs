@@ -48,7 +48,7 @@ class WearV2Screenshots(private val size: String, private val dp: Int, private v
 
   private val repo = File(System.getProperty("tafs.repo") ?: "../..")
 
-  private fun shot(name: String, language: String = "en", content: @Composable () -> Unit) {
+  private fun shot(name: String, language: String = "en", peeksAbove: Boolean = false, content: @Composable () -> Unit) {
     // xhdpi: twice the dp in pixels, 396 and 450.
     RuntimeEnvironment.setQualifiers("$language-w${dp}dp-h${dp}dp-round-watch-xhdpi")
     RuntimeEnvironment.setFontScale(font)
@@ -66,6 +66,11 @@ class WearV2Screenshots(private val size: String, private val dp: Int, private v
     val past = pastTheSides(drawn)
     if (font == 1f) assertTrue("$name at $size, font $font: $past pixels drawn past the round face's sides", past <= SIDE_SLACK)
     else if (past > SIDE_SLACK) println("round fit: $name at $size, font $font: $past pixels past the sides")
+    // The top band too, where Play's own example was (the recording screen's top line): nothing past the face there at the
+    // default font, but on a list that opens at its end ([peeksAbove], a taf's chat at its latest turn), whose earlier rows show
+    // above, as a list's next row shows at its foot.
+    val above = pastTheTop(drawn)
+    if (font == 1f && !peeksAbove) assertTrue("$name at $size, font $font: $above pixels drawn past the round face's top", above <= SIDE_SLACK)
     assertEquals(language, Res.language)
   }
 
@@ -168,7 +173,7 @@ class WearV2Screenshots(private val size: String, private val dp: Int, private v
   }
 
   /** A taf's chat (row 44, B): its last turns, then the send bar, a round keyboard and a round microphone, and a quick reply. */
-  @Test fun aTafsChat() = shot("15-taf-chat") {
+  @Test fun aTafsChat() = shot("15-taf-chat", peeksAbove = true) {
     val chat = WatchModel.TafChat(WatchModel.TafChat.History.Read(listOf(
       bot.tafs.watchlink.ChatLine("m1", mine = true, at = "2026-11-19T20:00:00Z", text = "Anything late today?"),
       bot.tafs.watchlink.ChatLine("m2", mine = false, at = "2026-11-19T20:00:05Z", text = "Two parcels, both reshipped."),
@@ -225,6 +230,20 @@ class WearV2Screenshots(private val size: String, private val dp: Int, private v
       val r = drawn.width / 2f
       var past = 0
       for (y in (drawn.height * 0.2f).toInt() until (drawn.height * 0.8f).toInt()) for (x in 0 until drawn.width) {
+        val dx = x + 0.5f - r
+        val dy = y + 0.5f - drawn.height / 2f
+        if (dx * dx + dy * dy <= r * r) continue
+        val c = drawn.getPixel(x, y)
+        if (android.graphics.Color.red(c) > 8 || android.graphics.Color.green(c) > 8 || android.graphics.Color.blue(c) > 8) past++
+      }
+      return past
+    }
+
+    /** How many pixels are drawn outside a round face's circle in its top band, the top 20 % of its height. */
+    fun pastTheTop(drawn: android.graphics.Bitmap): Int {
+      val r = drawn.width / 2f
+      var past = 0
+      for (y in 0 until (drawn.height * 0.2f).toInt()) for (x in 0 until drawn.width) {
         val dx = x + 0.5f - r
         val dy = y + 0.5f - drawn.height / 2f
         if (dx * dx + dy * dy <= r * r) continue
