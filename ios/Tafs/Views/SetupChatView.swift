@@ -1775,9 +1775,12 @@ struct SetupApproval: View {
 
     /// Whether the card offers Approve at all: always, but for a taf with no app, which offers it only under tafs cloud's
     /// checked words (`noAppWords`). Without them it says it couldn't be read, with Decline and no Approve.
-    static func offersApprove(_ component: SetupComponent) -> Bool {
-        !component.isNoApp || component.noAppWords != nil
+    static func offersApprove(_ component: SetupComponent, kiffDraft: KIFFClient.AgentDraft?) -> Bool {
+        !component.isNoApp || component.noAppApprovable(draft: kiffDraft) != nil
     }
+
+    /// KIFF's draft as this phone read it, for a no-app card's second check (`noAppApprovable`).
+    private var kiffDraft: KIFFClient.AgentDraft? { component.draft.flatMap { model.setupDrafts[$0] } }
 
     /// Whether this card's connection is approved by giving its key: planque says it takes one
     /// (`request.kind` "api_key"), and it isn't connected yet. The card then opens the key sheet
@@ -1927,6 +1930,20 @@ struct SetupApproval: View {
                     Text(words.text).scaledFont(15).foregroundColor(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("approval.no-app-text")
+                    // Approve waits for KIFF's own draft to agree (`noAppApprovable`): said, never a silent missing button.
+                    if component.noAppApprovable(draft: kiffDraft) == nil, let id = component.draft, !replaced, !answered {
+                        if let why = model.setupDraftErrors[id] {
+                            Text(Words.Coach.cardDraftNotRead(why: why))
+                                .scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
+                            Button(Words.Common.tryAgain) { Task { await model.readCardDraft(id) } }
+                                .scaledFont(13, weight: .semibold, relativeTo: .footnote)
+                        } else if kiffDraft == nil {
+                            Text(Words.Coach.readingKiffWords).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.dim)
+                        } else {
+                            Text(Words.Version.outOfDateCard).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
                 }
             } else {
                 // Redrawn every few seconds, so a card still unread a minute after it was shown says so.
@@ -2009,7 +2026,7 @@ struct SetupApproval: View {
                         .buttonStyle(OutlineButtonStyle())
                     // A taf with no app offers Approve only under tafs cloud's checked words: no words drawn, no
                     // signature offered, only Decline.
-                    if Self.offersApprove(component) {
+                    if Self.offersApprove(component, kiffDraft: kiffDraft) {
                     ApprovalGate {
                         // A connection approved with its key: the key is given on its own sheet, full
                         // screen, never typed in the chat. This button only opens it.
