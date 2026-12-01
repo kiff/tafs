@@ -531,6 +531,40 @@ class PlanqueClient(
     return decode(response.body)
   }
 
+  /**
+   * Confirms [grantId]'s vendor sign-in with its one-use [code], signed by the approval key behind its own fingerprint ([signApproval]
+   * builds the message only once the person approved, so its signed time is theirs). Never inside an approval window: the window
+   * ended when the vendor's page took the screen, and a confirm signed in it is refused. planque's confirm is a routine route, which
+   * the approval key always passes (kiff/tafs#494).
+   */
+  suspend fun confirmWithApprovalKey(grantId: String, code: String, signApproval: suspend (built: () -> ByteArray) -> String): Grant {
+    val account = tenant ?: throw PlanqueError.NotSigning
+    val device = deviceId ?: deviceLoader?.invoke()?.also { if (tenant == account) deviceId = it } ?: throw PlanqueError.NoDevice
+    val uri = "/v1/accounts/${escaped(account)}/grants/${escaped(grantId)}/confirm"
+    val sentBody = body("confirm" to code)
+    var signedAt = ""
+    val signature = signApproval {
+      signedAt = signingTime.next()
+      message(baseUrl, account, "POST", uri, sentBody, signedAt)
+    }
+    val sent = linkedMapOf(
+      "Accept" to "application/json",
+      "User-Agent" to "tafs-android",
+      "Accept-Language" to KiffClient.screenLanguage(),
+      "X-Time-Zone" to java.time.ZoneId.systemDefault().id,
+      "Content-Type" to "application/json",
+      "Planque-Device-Signature" to "t=$signedAt,v1=$signature,d=$device",
+    )
+    val response = transport.send(HttpRequest("POST", baseUrl.trimEnd('/') + uri, sent, sentBody))
+    if (response.status !in 200..299) {
+      val fields = runCatching { KiffClient.json.parseToJsonElement(String(response.body)).jsonObject }.getOrNull()
+      val code = runCatching { fields?.get("code")?.jsonPrimitive?.content }.getOrNull()
+      val words = runCatching { (fields?.get("words") as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() } }.getOrNull()
+      throw PlanqueError.Server(response.status, Words.Error.connectionAnswered(status = response.status.toString()), code, words)
+    }
+    return decode(response.body)
+  }
+
   /** Confirms the vendor sign-in with the code it handed back to the app. Only the phone that approved can, within 15 minutes; then planque registers the tools in KIFF. */
   suspend fun confirm(grantId: String, code: String): Grant =
     decode(raw("POST", "grants/${escaped(grantId)}/confirm", body("confirm" to code)))
