@@ -68,7 +68,6 @@ import bot.tafs.app.design.scaled
 import bot.tafs.app.kiff.Door
 import bot.tafs.app.kiff.DoorApp
 import bot.tafs.app.kiff.DoorKey
-import bot.tafs.app.kiff.KiffMapping
 import bot.tafs.app.kiff.Knock
 import bot.tafs.app.model.DoorMark
 import bot.tafs.app.model.DoorNames
