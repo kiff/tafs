@@ -3790,6 +3790,14 @@ const SIGNS_READ_MS = 1500;
  * person's cards were last marked from (`grantsForMarks`), when there are any from the last 10 minutes.
  */
 async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, agreements?: Map<string, ReturnType<typeof rulesAgreement>>): Promise<void> {
+  // A no-app approval card draws only tafs cloud's checked words (markNoApp): whatever it came with goes on every read,
+  // with the phone's proof or without.
+  for (const c of components) {
+    const card = c.component as { type?: unknown; grant?: unknown; title?: unknown; text?: unknown } | undefined;
+    if (card?.type !== "approval" || card.grant) continue;
+    const { title: _title, text: _text, ...rest } = card;
+    c.component = rest as ThreadComponent["component"];
+  }
   await markSteps(event, me, taf, components, deps, agreements);
   // After the marks: a precheck on this read may have kept a waiting app's note (other_app_first), and that app's card,
   // shown without the draft, is answered on this same read rather than the next (two cards drawn in one second).
@@ -3944,15 +3952,36 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
  * agent), with the key KIFF names for it; else nothing to sign (`takes: "none"`), and a tap reads it again or is answered.
  * The draft unread in time is nothing to sign, never a guess.
  */
+/**
+ * A taf with no app's approval cards, marked as Approve would take them, and, when signable, saying what they approve.
+ * Coach shows such a card with its draft alone, and an app draws an approval from its grant's words: with no grant the
+ * card read empty. So the same read that marks it signable gives its words, and only then: its title, the draft's own
+ * label ("Set up {taf}"), and its text, only what that read checked (KIFF's draft holds no Card, planque holds no grant
+ * for its agent). `draft_version` is that read's version: Approve's `shown_draft`, which decide checks against KIFF's
+ * current one. A title or text the card came with is dropped whatever it says; a draft that can't be read, or has a Card
+ * or a grant, leaves the card with no words at all.
+ */
 async function markNoApp(event: HTTPEvent, cards: ThreadComponent[], grants: ApprovalGrant[], deps: Deps): Promise<void> {
+  const w = wordsIn(langOf(event));
   for (const c of cards) {
-    const card = c.component as { draft: string };
+    const { title: _title, text: _text, ...card } = c.component as { draft: string; title?: unknown; text?: unknown };
     const info = await within(draftInfo(bearer(event), card.draft, deps.fetch, deps.kiffBase), SIGNS_READ_MS).catch(() => undefined);
     const signs = !!info && info.status === "draft" && !!info.version && !!info.agent && Array.isArray(info.cards) && info.cards.length === 0 &&
       !grants.some((g) => g.request?.agent === info.agent);
     const takes = signs ? takesOf("cards", info!.confirmKey ?? "critical") : "none";
-    c.component = { ...card, signs: { card: signs, takes } } as ThreadComponent["component"];
+    const label = shownLabel(info?.label);
+    // Only tafs cloud's checked words are drawn over the fingerprint: any title or text the card came with (the model's) goes.
+    const words = signs
+      ? { title: label ? w.approval_no_app_title(label) : w.approval_no_app_title_unnamed, text: w.approval_no_app_text, draft_version: info!.version }
+      : {};
+    c.component = { ...card, ...words, signs: { card: signs, takes } } as ThreadComponent["component"];
   }
+}
+
+/** A draft's label as a card shows it: one line, no control or direction character, at most 60 characters; "" for none. */
+function shownLabel(label: string | undefined): string {
+  const flat = (label ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/gu, " ").replace(/\s+/g, " ").trim();
+  return [...flat].length > 60 ? `${[...flat].slice(0, 59).join("").trimEnd()}…` : flat;
 }
 
 /**

@@ -105,9 +105,9 @@ struct ChromesView: View {
                 ForEach(model.chromes ?? []) { chrome in
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(chrome.name).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+                            Text(chrome.shownName).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
                             if let browser = chrome.browser, let os = chrome.os {
-                                Text(Words.Chrome.browserOn(browser: browser, system: os)).scaledFont(13).foregroundColor(Theme.dim)
+                                Text(Words.Chrome.browserOn(browser: KIFFMapping.visible(browser), system: KIFFMapping.visible(os))).scaledFont(13).foregroundColor(Theme.dim)
                             }
                             let used = ChromeConnections.sites(of: chrome.connections ?? [])
                             if !used.isEmpty {
@@ -141,7 +141,7 @@ struct ChromesView: View {
         .task { await model.refreshChromes() }
         .refreshable { await model.refreshChromes() }
         .sheet(isPresented: $pairing, onDismiss: { Task { await model.refreshChromes() } }) { PairChromeView() }
-        .confirmationDialog(removing.map { Words.Chrome.removeNamed(name: $0.name) } ?? "",
+        .confirmationDialog(removing.map { Words.Chrome.removeNamed(name: $0.shownName) } ?? "",
                             isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
                             titleVisibility: .visible) {
             Button(Words.Chrome.remove, role: .destructive) {
@@ -267,7 +267,7 @@ struct PairChromeView: View {
                     // Re-pairing replaces, never adds: the pick starts on the Chrome this one most likely replaces.
                     Picker(Words.Chrome.replaceTitle, selection: $replacingID) {
                         Text(Words.Chrome.replaceNone).tag(String?.none)
-                        ForEach(chromes) { chrome in Text(chrome.name).tag(Optional(chrome.id)) }
+                        ForEach(chromes) { chrome in Text(chrome.shownName).tag(Optional(chrome.id)) }
                     }
                     .accessibilityIdentifier("chrome.replace")
                     if let old = replacing {

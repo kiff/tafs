@@ -880,7 +880,8 @@ export function approvalWords(lang: Lang = "en") {
     failed: (why?: string) => w.approval_failed(why ?? w.approval_failed_default),
     reasonConnect: (vendor: string, taf?: string) => (taf ? w.approval_reason_connect(vendor, taf) : w.approval_reason_connect_unnamed(vendor)),
     reasonCard: (taf?: string) => (taf ? w.approval_reason_card(taf) : w.approval_reason_card_unnamed),
-    reasonNoApp: (taf?: string) => (taf ? w.approval_reason_no_app(taf) : w.approval_reason_no_app_unnamed),
+    // The fingerprint prompt says what the card said: the taf's name, never a door it may not have (a chat-only taf).
+    reasonNoApp: (taf?: string) => (taf ? w.approval_no_app_title(taf) : w.approval_no_app_title_unnamed),
   };
 }
 

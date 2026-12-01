@@ -1,0 +1,1 @@
+- tafs cloud: Email me never says a door's reply was answered when it didn't go (the provider refused it, or the door was removed), and a reply that was only the owner's marker is mailed as one the taf couldn't answer ([docs/doors.md](../docs/doors.md)).
