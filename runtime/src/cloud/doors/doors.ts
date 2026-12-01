@@ -11,7 +11,7 @@ import { cut } from "./text.js";
 import { newPIN, type WhatsAppClient } from "./whatsapp.js";
 import { apsFor, levelOf } from "../levels.js";
 import { eventLog, logEvent } from "../events.js";
-import { type Concern, concernsOf, concernWords } from "./guard.js";
+import { type Concern, concernsOf, concernWords, hostsIn } from "./guard.js";
 import { DISCLOSURE_LINE, disclosureLine, disclosureLineFor, disclosureLines } from "../../jobs.js";
 import { anyHeld, hold, replayHeld, waitsForCredits, waitsToStart } from "./hold.js";
 
@@ -702,14 +702,16 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       const from = (await doorsOf(store, tenant, taf.id)).find((d) => d.kind === "email")?.address;
       if (!from) { done.add(place); continue; }
       const ow = wordsIn(await ownerLangOf(ctx, tenant));
+      // The owner's own site and the writer's address stay as written; any other host is inactive (defang).
+      const live = { hosts: door ? await ownerHosts(store, tenant, taf.id, door) : [], writer: reply.to };
       try {
         await cfg.email.send({
           from: `${taf.name.replace(/[<>"\n]/g, "")} <${from}>`, to: owner,
           // The writer's name or address, inactive in the subject too: a phone's preview or a client may link it there.
-          subject: ow.door_mail_answered_subject(oneLine(taf.name, HELD_MAIL.nameChars), defang(oneLine(reply.name || reply.to, HELD_MAIL.nameChars))),
+          subject: ow.door_mail_answered_subject(oneLine(taf.name, HELD_MAIL.nameChars), defang(oneLine(reply.name || reply.to, HELD_MAIL.nameChars), live)),
           // What a stranger steered the taf into writing is never live in the owner's inbox: the sent text, the
-          // writer's name and subject have their links, domains and addresses inactive, as a held reply's (defang).
-          text: `${ow.door_mail_answered_body(taf.name, defang(oneLine(reply.name || reply.to, HELD_MAIL.nameChars)), reply.subject ? ow.door_mail_about(defang(oneLine(reply.subject, HELD_MAIL.subjectChars))) : "")}\n\n${defang(text)}`,
+          // writer's name and subject have their links, domains and addresses on other hosts inactive, as a held reply's.
+          text: `${ow.door_mail_answered_body(taf.name, defang(oneLine(reply.name || reply.to, HELD_MAIL.nameChars), live), reply.subject ? ow.door_mail_about(defang(oneLine(reply.subject, HELD_MAIL.subjectChars), live)) : "")}\n\n${defang(text, live)}`,
           idempotencyKey: hash("door-owner", ref), notice: true,
         });
         done.add(place);
@@ -755,7 +757,8 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
  *
  * What a stranger's mail shaped never reaches the owner's inbox live: a reply held for a concern (a link, an app, another
  * sender) carries only its reasons, which are tafs cloud's own words, and "open the tafs app"; any other held text, and
- * the writer's name and subject in the body, have every link and domain defanged (`defang`). The writer's name and
+ * the writer's name and subject in the body, have every link and domain on another host than the owner's defanged
+ * (`defang`), the writer's own address kept as written. The writer's name and
  * subject are one line, cut short (`oneLine`).
  */
 async function mailOwnerHeld(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: Taf, reply: Reply, ref: string, text: string, concerns: readonly Concern[], partial = false): Promise<void> {
@@ -768,16 +771,18 @@ async function mailOwnerHeld(ctx: DoorsContext, cfg: DoorsConfig, tenant: string
     if (!owner || owner === reply.to) return;
     const w = wordsIn(await ownerLangOf(ctx, tenant));
     const name = oneLine(reply.name || reply.to, HELD_MAIL.nameChars);
+    // The owner's own site and the writer's address stay as written; any other host is inactive.
+    const live = { hosts: await ownerHosts(store, tenant, taf.id, door), writer: reply.to };
     // In the body, the writer's name and subject are theirs too: inactive as their text is.
-    const who = defang(name);
-    const about = reply.subject ? w.door_mail_about(defang(oneLine(reply.subject, HELD_MAIL.subjectChars))) : "";
+    const who = defang(name, live);
+    const about = reply.subject ? w.door_mail_about(defang(oneLine(reply.subject, HELD_MAIL.subjectChars), live)) : "";
     const body = partial
       ? w.door_mail_held_partial(taf.name, who, about)
       : !text
       ? w.door_mail_held_cant(taf.name, who, about)
       : concerns.length
         ? w.door_mail_held_concern(taf.name, who, about, concerns.map((c) => concernWords(w, c)).join(w.door_mail_reasons_join))
-        : `${w.door_mail_held_text(taf.name, who, about)}\n\n${defang(text)}`;
+        : `${w.door_mail_held_text(taf.name, who, about)}\n\n${defang(text, live)}`;
     await cfg.email.send({
       from: `${taf.name.replace(/[<>"\n]/g, "")} <${door.address}>`, to: owner, subject: partial ? w.door_mail_answered_subject(oneLine(taf.name, HELD_MAIL.nameChars), who) : w.door_mail_held_subject(oneLine(taf.name, HELD_MAIL.nameChars), who),
       text: body, idempotencyKey: hash("door-owner-held", ref), notice: true,
@@ -805,11 +810,48 @@ export function oneLine(s: string, max: number): string {
  * Text a stranger's mail shaped, made inactive for a mail client: a scheme becomes `hxxp`/`hxxps` (and any other
  * `scheme://` loses its colon), and every dot of a domain (a word, dots, and a letters-only ending) becomes `[.]`, so
  * neither a link nor a bare domain or address is turned into one.
+ *
+ * What the owner stands behind stays as written (`live`): a link, domain or address on one of `hosts` (each with its
+ * subdomains), and the writer's own address, which only starts a mail to them. A link stays live only when it's
+ * http(s), its host is plain (no userinfo, no backslash) and every host in it is allowed; anything else is inactive.
  */
-export function defang(text: string): string {
-  return text
+export function defang(text: string, live: { hosts?: readonly string[]; writer?: string } = {}): string {
+  const hosts = (live.hosts ?? []).map((h) => h.toLowerCase());
+  const writer = (live.writer ?? "").toLowerCase();
+  const allowed = (h: string) => hosts.some((a) => h === a || h.endsWith(`.${a}`));
+  const inactive = (s: string) => s
     .replace(/\b([a-z][a-z0-9+.-]*):\/\//gi, (_m, scheme: string) => (/^https?$/i.test(scheme) ? `${scheme.replace(/t/gi, "x")}://` : `${scheme}[:]//`))
     .replace(/\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/gi, (domain) => domain.replace(/\./g, "[.]"));
+  if (!hosts.length && !writer) return inactive(text);
+  const keeps = (token: string): boolean => {
+    const t = token.toLowerCase();
+    if (/^[a-z][a-z0-9+.-]*:\/\//.test(t)) {
+      if (!/^https?:\/\//.test(t) || /^[a-z]+:\/\/[^/?#]*[@\\]/.test(t)) return false;
+    } else if (t.includes("@")) {
+      return t.replace(/\.+$/, "") === writer || allowed(t.slice(t.lastIndexOf("@") + 1).replace(/\.+$/, ""));
+    }
+    try {
+      const named = hostsIn(token);
+      return named.length > 0 && named.every(allowed);
+    } catch {
+      return false;
+    }
+  };
+  return text.replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s<>"']*|[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}\b|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/gi,
+    (token) => (keeps(token) ? token : inactive(token)));
+}
+
+/**
+ * A taf's answer as plain text, for a reply sent as text and for the owner's copy: Markdown's emphasis (`**x**`,
+ * `__x__`) and heading marks go, and a link `[text](url)` reads `text (url)` (just the url when they're the same), so
+ * the link's target is in the text the content check reads. A list's `- ` stays.
+ */
+export function plainText(s: string): string {
+  return s
+    .replace(/!?\[([^\]\n]*)\]\(\s*([^()\s]+)\s*\)/g, (_m, t: string, u: string) => (t.trim() && t.trim() !== u ? `${t.trim()} (${u})` : u))
+    .replace(/^[ \t]{0,3}#{1,6}[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/gm, "$1")
+    .replace(/\*\*(?=\S)([^\n]*?\S)\*\*/g, "$1")
+    .replace(/(?<![\p{L}\p{N}_])__(?=\S)([^\n]*?\S)__(?![\p{L}\p{N}_])/gu, "$1");
 }
 
 /** Whether a door holds this reply for the owner: every reply but one to the owner's own address, unless set to auto. */
@@ -1045,7 +1087,7 @@ export function replyText(taf: Taf, r: Run, reply: Pick<Reply, "attachments" | "
   if (reply.attachments) notes.push(`I read only the text of your message; I didn't open its ${reply.attachments === 1 ? "attachment" : `${reply.attachments} attachments`}.`);
   if (reply.cut) notes.push(`Your message was long, so I read its first ${DOOR.maxChars.toLocaleString("en")} characters.`);
   // The owner's marker never reaches the writer, wherever the taf put it: with nothing else said, nothing of it remains.
-  const body = withoutDisclosure(answer.replace(FOR_OWNER_ANY, "").replace(/\n{3,}/g, "\n\n").trim() || "Done. I have nothing to add.", taf.writesFor);
+  const body = withoutDisclosure(plainText(answer.replace(FOR_OWNER_ANY, "")).replace(/\n{3,}/g, "\n\n").trim() || "Done. I have nothing to add.", taf.writesFor);
   return [disclosureLineFor({ writesFor: taf.writesFor }, body), body, ...(notes.length ? [notes.join(" ")] : [])].join("\n\n");
 }
 
