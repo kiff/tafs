@@ -1111,7 +1111,7 @@ export const cs: Words = {
       link_host: (host: string) => `${host} není váš vlastní web ani stránka v obchodě s aplikacemi, takže na něj vaše pošta nemůže odkazovat.`,
       footer_language: (lang: string) => `tafs nepíše v jazyce „${lang}“.`,
       logo_type: "Logo musí být PNG nebo JPEG.",
-      logo_bytes: (mb: number) => `Logo je větší než ${mb} MB.`,
+      logo_bytes: (size: string) => `Logo je větší než ${size}.`,
       logo_pixels: (px: number) => `Logo má na jedné straně víc než ${px} pixelů.`,
       logo_unknown: "Toto logo nebylo nahráno do tohoto účtu. Nahrajte ho znovu.",
       changed: "Sada se od zobrazení změnila. Přečtěte si ji znovu a pak podepište.",

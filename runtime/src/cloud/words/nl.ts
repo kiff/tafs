@@ -1120,7 +1120,7 @@ export const nl: Words = {
       link_host: (host: string) => `${host} is niet je eigen site of een pagina in een appstore, dus je mail kan er niet naar linken.`,
       footer_language: (lang: string) => `tafs schrijft niet in ‘${lang}’.`,
       logo_type: "Het logo moet een PNG of een JPEG zijn.",
-      logo_bytes: (mb: number) => `Het logo is groter dan ${mb} MB.`,
+      logo_bytes: (size: string) => `Het logo is groter dan ${size}.`,
       logo_pixels: (px: number) => `Het logo is aan een zijde groter dan ${px} pixels.`,
       logo_unknown: "Dat logo is niet naar dit account geüpload. Upload het opnieuw.",
       changed: "De kit is veranderd sinds je hem las. Lees hem opnieuw en onderteken dan.",

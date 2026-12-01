@@ -1111,7 +1111,7 @@ export const ar: Partial<Words> = {
       link_host: (host: string) => `${host} ليس موقعك الخاص ولا صفحة في متجر تطبيقات، لذا لا يمكن أن يتضمن بريدك رابطًا إليه.`,
       footer_language: (lang: string) => `لا يكتب tafs باللغة «${lang}».`,
       logo_type: "يجب أن يكون الشعار بصيغة PNG أو JPEG.",
-      logo_bytes: (mb: number) => `حجم الشعار أكبر من ${mb} MB.`,
+      logo_bytes: (size: string) => `حجم الشعار أكبر من ${size}.`,
       logo_pixels: (px: number) => `أحد أضلاع الشعار أكبر من ${px} بكسل.`,
       logo_unknown: "هذا الشعار لم يُرفع إلى هذا الحساب. ارفعه مرة أخرى.",
       changed: "تغيّرت المجموعة منذ قرأتها. اقرأها مرة أخرى، ثم وقّع.",

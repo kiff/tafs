@@ -1111,7 +1111,7 @@ export const zhHant: Words = {
       link_host: (host: string) => `${host} 不是您自己的網站或應用程式商店頁面，因此您的郵件無法連結到它。`,
       footer_language: (lang: string) => `tafs 不以「${lang}」撰寫。`,
       logo_type: "標誌必須是 PNG 或 JPEG。",
-      logo_bytes: (mb: number) => `標誌大於 ${mb} MB。`,
+      logo_bytes: (size: string) => `標誌大於 ${size}。`,
       logo_pixels: (px: number) => `標誌的某一邊大於 ${px} 像素。`,
       logo_unknown: "這個標誌不是上傳到此帳號的。請重新上傳。",
       changed: "套件在您閱讀後已變更。請重新閱讀，再簽署。",

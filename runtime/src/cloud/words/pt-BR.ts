@@ -496,7 +496,7 @@ export const ptBR: Words = {
       link_host: (host: string) => `${host} não é seu próprio site nem uma página de loja de aplicativos, então seu e-mail não pode ter links para ele.`,
       footer_language: (lang: string) => `O tafs não escreve em “${lang}”.`,
       logo_type: "O logotipo precisa ser um PNG ou um JPEG.",
-      logo_bytes: (mb: number) => `O logotipo tem mais de ${mb} MB.`,
+      logo_bytes: (size: string) => `O logotipo tem mais de ${size}.`,
       logo_pixels: (px: number) => `O logotipo tem mais de ${px} pixels em um dos lados.`,
       logo_unknown: "Esse logotipo não foi enviado para esta conta. Envie-o de novo.",
       changed: "O kit mudou desde que você o leu. Leia-o de novo e depois assine.",

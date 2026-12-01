@@ -1120,7 +1120,7 @@ export const pl: Words = {
       link_host: (host: string) => `${host} to nie Twoja własna witryna ani strona w sklepie z aplikacjami, więc Twoja poczta nie może zawierać linku do niej.`,
       footer_language: (lang: string) => `tafs nie pisze w języku „${lang}”.`,
       logo_type: "Logo musi być plikiem PNG lub JPEG.",
-      logo_bytes: (mb: number) => `Logo jest większe niż ${mb} MB.`,
+      logo_bytes: (size: string) => `Logo jest większe niż ${size}.`,
       logo_pixels: (px: number) => `Logo ma ponad ${px} pikseli na jednym boku.`,
       logo_unknown: "To logo nie zostało przesłane na to konto. Prześlij je ponownie.",
       changed: "Zestaw zmienił się od chwili wyświetlenia. Przeczytaj go ponownie, a potem podpisz.",

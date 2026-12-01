@@ -1111,7 +1111,7 @@ export const hr: Words = {
       link_host: (host: string) => `${host} nije vaše vlastito web-mjesto ni stranica trgovine aplikacija, pa vaša pošta ne može sadržavati poveznicu na njega.`,
       footer_language: (lang: string) => `tafs ne piše na jeziku „${lang}“.`,
       logo_type: "Logotip mora biti PNG ili JPEG.",
-      logo_bytes: (mb: number) => `Logotip je veći od ${mb} MB.`,
+      logo_bytes: (size: string) => `Logotip je veći od ${size}.`,
       logo_pixels: (px: number) => `Logotip je na jednoj stranici veći od ${px} piksela.`,
       logo_unknown: "Taj logotip nije prenesen na ovaj račun. Prenesite ga ponovno.",
       changed: "Komplet se promijenio otkad je prikazan. Pročitajte ga ponovno, pa potpišite.",

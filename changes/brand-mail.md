@@ -1,0 +1,1 @@
+- tafs cloud: with a signed brand kit, a door's email replies and the mails about them come in your own look: your logo inside the mail, your name, signature, footer, company and links, with the AI line first and links only to your own site. Without a kit nothing changes ([docs/doors.md](../docs/doors.md)).

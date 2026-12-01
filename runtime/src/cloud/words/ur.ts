@@ -1109,7 +1109,7 @@ export const ur: Partial<Words> = {
       link_host: (host: string) => `${host} نہ آپ کی اپنی سائٹ ہے نہ کسی ایپ اسٹور کا صفحہ، اس لیے آپ کی ای میل اس کا لنک نہیں دے سکتی۔`,
       footer_language: (lang: string) => `tafs "${lang}" میں نہیں لکھتا۔`,
       logo_type: "لوگو PNG یا JPEG ہونا چاہیے۔",
-      logo_bytes: (mb: number) => `لوگو ${mb} MB سے بڑا ہے۔`,
+      logo_bytes: (size: string) => `لوگو ${size} سے بڑا ہے۔`,
       logo_pixels: (px: number) => `لوگو کی کوئی ایک سائیڈ ${px} پکسل سے بڑی ہے۔`,
       logo_unknown: "یہ لوگو اس اکاؤنٹ پر اپ لوڈ نہیں کیا گیا۔ اسے دوبارہ اپ لوڈ کریں۔",
       changed: "آپ کے پڑھنے کے بعد کٹ بدل گئی ہے۔ اسے دوبارہ پڑھیں، پھر دستخط کریں۔",
