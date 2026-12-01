@@ -547,6 +547,8 @@ class PlanqueClient(
       signedAt = signingTime.next()
       message(baseUrl, account, "POST", uri, sentBody, signedAt)
     }
+    // A signer that never built the message signed nothing of this request's: nothing is sent.
+    if (signedAt.isEmpty()) throw PlanqueError.NotSigning
     val sent = linkedMapOf(
       "Accept" to "application/json",
       "User-Agent" to "tafs-android",
@@ -558,9 +560,9 @@ class PlanqueClient(
     val response = transport.send(HttpRequest("POST", baseUrl.trimEnd('/') + uri, sent, sentBody))
     if (response.status !in 200..299) {
       val fields = runCatching { KiffClient.json.parseToJsonElement(String(response.body)).jsonObject }.getOrNull()
-      val code = runCatching { fields?.get("code")?.jsonPrimitive?.content }.getOrNull()
+      val refusal = runCatching { fields?.get("code")?.jsonPrimitive?.content }.getOrNull()
       val words = runCatching { (fields?.get("words") as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.takeIf { it.isNotEmpty() } }.getOrNull()
-      throw PlanqueError.Server(response.status, Words.Error.connectionAnswered(status = response.status.toString()), code, words)
+      throw PlanqueError.Server(response.status, Words.Error.connectionAnswered(status = response.status.toString()), refusal, words)
     }
     return decode(response.body)
   }

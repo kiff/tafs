@@ -252,6 +252,20 @@ class ApprovalWindowTest {
     assertEquals("the window the step rode is left as it was for the step's own calls", window, planque.window)
   }
 
+  @Test fun aConfirmWhoseSignerNeverBuiltTheMessageSendsNothing() = runTest {
+    val planque = PlanqueClient(transport, "https://planque.example").also {
+      it.tenant = "t_01"
+      it.deviceId = "dev_phone"
+    }
+    try {
+      planque.confirmWithApprovalKey("g1", "c0de") { "approval" }
+      fail("refused")
+    } catch (e: PlanqueError.NotSigning) {
+      // nothing signed over this request
+    }
+    assertTrue(transport.requestsTo("POST /v1/accounts/t_01/grants/g1/confirm").isEmpty())
+  }
+
   @Test fun planqueSignsInTheWindowItIsGivenAndSaysWhenItEnded() = runTest {
     val planque = PlanqueClient(transport, "https://planque.example").also {
       it.tenant = "t_01"
