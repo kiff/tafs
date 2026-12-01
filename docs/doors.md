@@ -44,9 +44,11 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   an address, or a word with a letter outside ASCII, read before and after NFKC; `hxxp`, `[.]` and spaced dots undone)
   holds it for the owner as `off_list_link`, never sent (`hostsIn`, `concernsOf` in `guard.ts`). The writer's own
   address is allowed. A paired sender's reply isn't checked. Replies go as plain text, and the taf is told to write no
-  Markdown. **A reply that leaves part of the question for a person** ends with the line `TAFS_FOR_OWNER` (the door's
+  Markdown; what it writes anyway is flattened before anything reads it, the check included (`plainText`: `**x**` and
+  `__x__` lose their marks, a heading its `#`, and a link `[text](url)` reads `text (url)`). **A reply that leaves part of the question for a person** ends with the line `TAFS_FOR_OWNER` (the door's
   instruction says so): it's stripped wherever and however it's written, the rest goes to the writer, and their message
-  waits for the owner as a can't-do does (`cant_do: "partial"`, Needs you, the managing phones, desk@ by Email me). The
+  waits for the owner as a can't-do does (`cant_do: "partial"`, Needs you, the managing phones). desk@ (Email me) gets
+  one mail for the case once the reply went, "… is waiting for you": what waits for them on top, then what was sent. The
   request reads "Replied at … · Waiting for you". A reply that's only the marker sends nothing and waits. While it's on, the door's `words.state` says so after
   who starts work, in the switch's own line (`door_proven_line`). A sender who isn't paired runs as a key does, in
   their own thread and session, never the owner's chat or another sender's, and the reply goes to them only,
@@ -132,7 +134,9 @@ A taf's results go to the places set for it (`PUT /v1/tafs/{id}/results`):
   the taf. Nothing a stranger's mail shaped is live in it: a reply held over a concern (a link, an
   app, another sender) is mailed with only why it waits, never its text; any other held text, and
   the writer's name and subject, have their links, domains and addresses made inactive
-  (`hxxps://`, `[.]`, `defang`); and the name and subject are one line, cut short (`oneLine`).
+  (`hxxps://`, `[.]`, `defang`), except what the owner stands behind: their own mail domain and its subdomains (a
+  plain http(s) link whose every host is theirs, with no userinfo), and the writer's own address, stay as written;
+  and the name and subject are one line, cut short (`oneLine`).
   Both owner mails, answered and held, are written in the account's kept language (English without one), from
   `door_mail_*` in each language's words; the reasons a reply was held are codes (`concernsOf` in `guard.ts`) worded
   there too (`door_concern_*`), so the apps' `concerns` on a held reply are in the person's language as well.

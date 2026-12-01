@@ -1,0 +1,1 @@
+- iPhone: a connection's words from tafs cloud and planque (Connect apps' rows, "used by" names, a connection's health line, its action buttons) carry no direction character, as every other line from a server.

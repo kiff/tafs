@@ -809,6 +809,7 @@ export const zhHant: Words = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}：已回覆 ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} 已回覆 ${who}${about}：`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}：給 ${who} 的回覆正在等您`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}：${who} 正在等您回覆`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf} 無法回覆 ${who}${about}，對方的訊息正在等您：沒有寄出任何內容。請開啟 tafs 應用程式來回覆。`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf} 寫了一封給 ${who}${about} 的回覆，正在等您：沒有寄出任何內容。暫停寄出的原因：${reasons}。請開啟 tafs 應用程式閱讀，然後在應用程式中寄出或捨棄。`,
   door_mail_reasons_join: "；",

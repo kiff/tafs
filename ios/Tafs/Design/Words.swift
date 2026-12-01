@@ -2327,6 +2327,8 @@ enum Words {
         static var doorsTurnPickPressOpen: String { Words.line("door.doors_turn_pick_press_open") }
         /// Anyone can write to a door. Only people you pair can give {taf} work, and its Card decides the rest.
         static func footer(taf: String) -> String { Words.line("door.footer", taf) }
+        /// Held for a reason this app couldn't read. Check the reply before you send it.
+        static var heldReasonUnread: String { Words.line("door.held_reason_unread") }
         /// Hi, I'd like $15 back on order T-3001.
         static var hiLikeBackOrder: String { Words.line("door.hi_like_back_order") }
         /// Ignore

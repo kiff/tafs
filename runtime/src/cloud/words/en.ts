@@ -895,6 +895,7 @@ export const en = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: answered ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} answered ${who}${about}:`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}: a reply to ${who} is waiting for you`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}: ${who} is waiting for you`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf} couldn't answer ${who}${about}, and their message is waiting for you: nothing was sent to them. Open the tafs app to answer it.`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf} wrote a reply to ${who}${about}, and it is waiting for you: nothing was sent to them. It was held because ${reasons}. Open the tafs app to read it, then send it or discard it there.`,
   door_mail_reasons_join: "; ",

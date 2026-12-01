@@ -809,6 +809,7 @@ export const bg: Words = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: отговор до ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} отговори на ${who}${about}:`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}: отговор до ${who} ви чака`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}: ${who} чака отговор от вас`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf} не можа да отговори на ${who}${about} и съобщението чака вас: нищо не е изпратено. Отворете приложението tafs, за да отговорите.`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf} написа отговор до ${who}${about} и той ви чака: нищо не е изпратено. Задържан е по тази причина: ${reasons}. Отворете приложението tafs, за да го прочетете, и там го изпратете или отхвърлете.`,
   door_mail_reasons_join: "; ",

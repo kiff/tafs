@@ -1269,6 +1269,7 @@
     <string name="door_door_removed">Tieto dvere boli odstránené.</string>
     <string name="door_doors_turn_pick_press_open">Dvere · otočením vyberte, stlačením otvorte</string>
     <string name="door_footer">Na dvere môže písať ktokoľvek. Prácu %1$s môžu dávať len ľudia, ktorých spárujete, a o zvyšku rozhoduje jeho Card.</string>
+    <string name="door_held_reason_unread">Zadržané z dôvodu, ktorý táto aplikácia nedokázala prečítať. Pred odoslaním odpoveď skontrolujte.</string>
     <string name="door_hi_like_back_order">Dobrý deň, chcel by som vrátiť 15 $ za objednávku T-3001.</string>
     <string name="door_ignore">Ignorovať</string>
     <string name="door_key_foot">%1$s. Správa sa počíta za ich, len keď to platí; ktokoľvek iný len klope.</string>

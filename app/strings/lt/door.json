@@ -98,6 +98,7 @@
   "door.door_removed": "Šios durys pašalintos.",
   "door.doors_turn_pick_press_open": "Durys · pasukite, kad pasirinktumėte, paspauskite, kad atidarytumėte",
   "door.footer": "Į duris gali rašyti bet kas. Darbą {taf} gali duoti tik jūsų susieti žmonės, o visa kita lemia jo Card.",
+  "door.held_reason_unread": "Sulaikyta dėl priežasties, kurios ši programa negalėjo perskaityti. Prieš siųsdami patikrinkite atsakymą.",
   "door.hi_like_back_order": "Sveiki, norėčiau susigrąžinti 15 $ už užsakymą T-3001.",
   "door.ignore": "Ignoruoti",
   "door.key.foot": "{how}. Žinutė laikoma jų tik tada, kai tai patvirtinama; visi kiti tik beldžiasi.",

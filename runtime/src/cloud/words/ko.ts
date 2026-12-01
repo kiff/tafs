@@ -813,6 +813,7 @@ export const ko: Words = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: ${who}에게 답장했습니다`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf}이(가) ${who}에게 답장했습니다${about}:`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}: ${who}에게 보낼 답장이 기다리고 있습니다`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}: ${who}이(가) 답장을 기다리고 있습니다`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf}이(가) ${who}에게 답하지 못했습니다${about}. 메시지가 기다리고 있으며, 아무것도 보내지 않았습니다. 답하려면 tafs 앱을 여세요.`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf}이(가) ${who}에게 보낼 답장을 썼습니다${about}. 답장이 기다리고 있으며, 아무것도 보내지 않았습니다. 보류된 이유: ${reasons}. tafs 앱을 열어 읽은 다음 그곳에서 보내거나 폐기하세요.`,
   door_mail_reasons_join: "; ",

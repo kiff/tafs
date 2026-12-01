@@ -809,6 +809,7 @@ export const hu: Words = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: válasz elküldve ${who} részére`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} választ küldött ${who} részére${about}:`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}: egy válasz ${who} részére Önre vár`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}: ${who} az Ön válaszára vár`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf} nem tudott válaszolni ${who} részére${about}, és az üzenet Önre vár: semmi sem ment el. A válaszhoz nyissa meg a tafs alkalmazást.`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf} választ írt ${who} részére${about}, és az Önre vár: semmi sem ment el. A visszatartás oka: ${reasons}. Nyissa meg a tafs alkalmazást, olvassa el, majd ott küldje el vagy vesse el.`,
   door_mail_reasons_join: "; ",

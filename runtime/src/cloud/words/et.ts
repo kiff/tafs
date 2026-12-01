@@ -809,6 +809,7 @@ export const et: Words = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: vastas saajale ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} vastas saajale ${who}${about}:`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}: vastus saajale ${who} ootab sind`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}: ${who} ootab sinu vastust`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf} ei saanud vastata saajale ${who}${about} ja sõnum ootab sind: midagi ei saadetud. Vastamiseks ava tafsi rakendus.`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf} kirjutas vastuse saajale ${who}${about} ja see ootab sind: midagi ei saadetud. Kinni peetud, sest ${reasons}. Ava tafsi rakendus, loe vastus läbi ning saada see seal ära või loobu sellest.`,
   door_mail_reasons_join: "; ",

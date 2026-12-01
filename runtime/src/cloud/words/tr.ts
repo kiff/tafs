@@ -809,6 +809,7 @@ export const tr: Words = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: ${who} için yanıt gönderildi`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf}, ${who} için yanıt gönderdi${about}:`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}: ${who} için bir yanıt sizi bekliyor`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}: ${who} yanıtınızı bekliyor`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf}, ${who} için yanıt veremedi${about} ve mesaj sizi bekliyor: hiçbir şey gönderilmedi. Yanıtlamak için tafs uygulamasını açın.`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf}, ${who} için bir yanıt yazdı${about} ve yanıt sizi bekliyor: hiçbir şey gönderilmedi. Bekletilme nedeni: ${reasons}. Okumak için tafs uygulamasını açın, sonra orada gönderin ya da vazgeçin.`,
   door_mail_reasons_join: "; ",

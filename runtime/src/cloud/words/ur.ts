@@ -586,6 +586,7 @@ export const ur: Partial<Words> = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: ${who} کو جواب دیا`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} نے ${who} کو جواب دیا${about}:`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}: ${who} کے لیے ایک جواب آپ کا منتظر ہے`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}: ${who} آپ کے جواب کا منتظر ہے`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf} ${who} کو جواب نہیں دے سکا${about}، اور پیغام آپ کا منتظر ہے: کچھ نہیں بھیجا گیا۔ جواب دینے کے لیے tafs ایپ کھولیں۔`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf} نے ${who} کے لیے جواب لکھا${about}، اور یہ آپ کا منتظر ہے: کچھ نہیں بھیجا گیا۔ روکنے کی وجہ: ${reasons}۔ اسے پڑھنے کے لیے tafs ایپ کھولیں، پھر وہیں اسے بھیجیں یا رد کریں۔`,
   door_mail_reasons_join: "؛ ",

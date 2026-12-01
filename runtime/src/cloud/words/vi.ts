@@ -809,6 +809,7 @@ export const vi: Words = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: đã trả lời ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} đã trả lời ${who}${about}:`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}: một thư trả lời cho ${who} đang chờ bạn`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}: ${who} đang chờ bạn trả lời`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf} không thể trả lời ${who}${about}, và tin nhắn đang chờ bạn: chưa có gì được gửi đi. Hãy mở ứng dụng tafs để trả lời.`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf} đã viết thư trả lời cho ${who}${about}, và thư đang chờ bạn: chưa có gì được gửi đi. Lý do thư bị giữ lại: ${reasons}. Hãy mở ứng dụng tafs để đọc, rồi gửi hoặc bỏ thư ở đó.`,
   door_mail_reasons_join: "; ",

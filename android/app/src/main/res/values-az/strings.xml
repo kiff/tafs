@@ -1221,6 +1221,7 @@
     <string name="door_door_removed">Bu qapı silindi.</string>
     <string name="door_doors_turn_pick_press_open">Qapılar · seçmək üçün çevirin, açmaq üçün basın</string>
     <string name="door_footer">Qapıya hər kəs yaza bilər. Yalnız cütləşdirdiyiniz insanlar %1$s taf-ına iş verə bilər, qalanını isə Card-ı müəyyən edir.</string>
+    <string name="door_held_reason_unread">Bu tətbiqin oxuya bilmədiyi bir səbəbdən saxlanılıb. Göndərməzdən əvvəl cavabı yoxlayın.</string>
     <string name="door_hi_like_back_order">Salam, T-3001 sifarişi üzrə 15 $ geri almaq istəyirəm.</string>
     <string name="door_ignore">Nəzərə almayın</string>
     <string name="door_key_foot">%1$s. Mesaj yalnız bu şərt ödənəndə onlarınkı sayılır; başqası döyür.</string>
