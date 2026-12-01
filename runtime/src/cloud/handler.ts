@@ -3849,9 +3849,16 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     typeof (c.component as { grant?: unknown }).grant === "string");
   const waiting = naming("approval");
   const signIns = naming("sign_in");
-  if (!waiting.length && !signIns.length) return;
+  // A taf with no app's approval names its draft alone (kiff/agents' show tool), and Approve signs it as a Cards step
+  // (decideNoApp): marked so, or the phones, which sign such a card only on tafs cloud's mark, never approve it.
+  const noApp = components.filter((c) => {
+    const card = c.component as { type?: unknown; grant?: unknown; draft?: unknown } | undefined;
+    return !c.answer && card?.type === "approval" && !card.grant && typeof card.draft === "string" && card.draft !== "";
+  });
+  if (!waiting.length && !signIns.length && !noApp.length) return;
   const grants = await grantsForMarks(me, proof, deps);
   if (!grants) return;
+  await markNoApp(event, noApp, grants, deps);
   markWider([...waiting, ...signIns], grants, langOf(event));
   const can = (new URLSearchParams(event.rawQueryString ?? "").get("can") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
   const flags = readFlags();
@@ -3925,6 +3932,23 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     }
     const takes = takesOf(step, confirmKey);
     c.component = { ...card, signs: { ...signsOf(step, draft, lang, grant), ...(takes ? { takes } : {}) } };
+  }
+}
+
+/**
+ * A taf with no app's approval cards, marked as Approve would take them: `signs: {card: true, takes}` where decideNoApp
+ * would sign the draft (KIFF shows it unconfirmed, with a version and no Card at all, and planque holds no grant for its
+ * agent), with the key KIFF names for it; else nothing to sign (`takes: "none"`), and a tap reads it again or is answered.
+ * The draft unread in time is nothing to sign, never a guess.
+ */
+async function markNoApp(event: HTTPEvent, cards: ThreadComponent[], grants: ApprovalGrant[], deps: Deps): Promise<void> {
+  for (const c of cards) {
+    const card = c.component as { draft: string };
+    const info = await within(draftInfo(bearer(event), card.draft, deps.fetch, deps.kiffBase), SIGNS_READ_MS).catch(() => undefined);
+    const signs = !!info && info.status === "draft" && !!info.version && !!info.agent && Array.isArray(info.cards) && info.cards.length === 0 &&
+      !grants.some((g) => g.request?.agent === info.agent);
+    const takes = signs ? takesOf("cards", info!.confirmKey ?? "critical") : "none";
+    c.component = { ...card, signs: { card: signs, takes } } as ThreadComponent["component"];
   }
 }
 

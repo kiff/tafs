@@ -1,0 +1,3 @@
+• Een geldende Card wordt nu in KIFF's eigen woorden getoond, met de aankoopregel erbij.
+• Notities van tafs cloud in de chat van het taf verschijnen nu als notities, nooit als woorden van het taf.
+• Weigert een site de browser van het taf, dan zegt de app dat nu in plaats van een wissel aan te bieden.
