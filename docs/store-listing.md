@@ -129,15 +129,15 @@ Privacy: https://kiff.dev/privacy
 
 **Title** (28/30): tafs: AI Agents for Business
 
-**Short description** (71/80): Hand off refunds, disputes and invoices to AI agents. You keep control.
+**Short description** (68/80): Hand off refunds, invoices and leads to AI agents. You keep control.
 
-**Full description** (2884/4000):
+**Full description** (2682/4000):
 
 ```
 They taf. You kiff.
 Automate your business without giving up control.
 
-Every day the same jobs pile up. A refund left overnight can turn into a chargeback, with a fee you may pay even if you win. A dispute nobody answers in time is lost. Late payers stay late. A lead that waits a day buys elsewhere.
+Every day the same jobs pile up. A refund left overnight can turn into a chargeback, with a fee you may pay even if you win. Late payers stay late. A lead that waits a day buys elsewhere.
 
 With tafs, you hand those jobs off. Tell Coach the job in your own words, or pick a ready-made one. Coach, the AI assistant in tafs, connects your apps and builds a taf: an AI agent, or AI teammate, that does that job every day, so you spend your time on the work you actually enjoy.
 
@@ -146,10 +146,9 @@ Every taf works within a Card you sign: what it does on its own, what it asks yo
 
 JOBS YOU CAN HAND OFF TODAY
 • No refund waits overnight: answers refund requests from the support queue and refunds within the Card, for example up to €150 each and €2,000 a day.
-• Stop losing disputes you could win: answers card disputes with the order, delivery proof and the customer's messages before the deadline.
 • Get paid without chasing: reminds customers of overdue invoices on a schedule and moves no money.
 • Never lose a lead to a slow reply: turns each new form entry into a deal and sends a first reply within the hour.
-• Stop answering "where is my order?": answers order questions from the shop and passes anything about money to you.
+• Tell customers before they ask: warns them when a parcel runs late. Reships wait for your yes.
 More come ready: bookings, receipts and keeping customers who cancel. Every limit is yours to change.
 
 WHAT YOU SEE
@@ -229,15 +228,15 @@ Datenschutz: https://kiff.dev/de/privacy
 
 **Title** (27/30): tafs: KI-Agenten für Firmen
 
-**Short description** (79/80): KI-Agenten für Erstattungen, Streitfälle und Rechnungen. Du hast die Kontrolle.
+**Short description** (73/80): KI-Agenten für Erstattungen, Rechnungen und Leads. Du hast die Kontrolle.
 
-**Full description** (3444/4000):
+**Full description** (3164/4000):
 
 ```
 They taf. You kiff.
 Automatisiere dein Unternehmen, ohne die Kontrolle abzugeben.
 
-Jeden Tag stapeln sich dieselben Aufgaben. Eine Erstattung, die über Nacht liegen bleibt, kann zur Rückbuchung werden, mit einer Gebühr, die du womöglich sogar zahlst, wenn du gewinnst. Ein Streitfall, den niemand rechtzeitig beantwortet, ist verloren. Wer spät zahlt, zahlt weiter spät. Ein Lead, der einen Tag wartet, kauft woanders.
+Jeden Tag stapeln sich dieselben Aufgaben. Eine Erstattung, die über Nacht liegen bleibt, kann zur Rückbuchung werden, mit einer Gebühr, die du womöglich sogar zahlst, wenn du gewinnst. Wer spät zahlt, zahlt weiter spät. Ein Lead, der einen Tag wartet, kauft woanders.
 
 Mit tafs gibst du diese Aufgaben ab. Sag Coach die Aufgabe in deinen eigenen Worten oder wähle eine fertige. Coach, der KI-Assistent in tafs, verbindet deine Apps und baut einen taf: einen KI-Agenten oder KI-Kollegen, der diese Aufgabe jeden Tag erledigt. So bleibt dir Zeit für die Arbeit, die dir wirklich Freude macht.
 
@@ -246,10 +245,9 @@ Jeder taf arbeitet mit einer Card, die du unterschreibst: was er selbst macht, w
 
 AUFGABEN, DIE DU HEUTE ABGEBEN KANNST
 • Keine Erstattung wartet über Nacht: beantwortet Erstattungsanfragen aus dem Support und erstattet innerhalb der Card, zum Beispiel bis 150 € pro Fall und 2.000 € am Tag.
-• Verlier keine Streitfälle mehr, die du gewinnen könntest: beantwortet Kartenstreitfälle vor der Frist mit der Bestellung, dem Liefernachweis und den Nachrichten des Kunden.
 • Werde bezahlt, ohne hinterherzulaufen: erinnert Kunden nach Plan an überfällige Rechnungen und bewegt kein Geld.
 • Verlier keinen Lead mehr an eine langsame Antwort: macht aus jedem neuen Formulareintrag einen Deal und schickt innerhalb einer Stunde eine erste Antwort.
-• Schluss mit „Wo ist meine Bestellung?“: beantwortet Fragen zu Bestellungen mit Blick in den Shop und gibt alles, was Geld betrifft, an dich weiter.
+• Sag es Kunden, bevor sie fragen: warnt sie, wenn sich ein Paket verspätet. Ein Neuversand wartet auf dein Ja.
 Weitere gibt es auch fertig: Termine, Belege und Kunden halten, die kündigen. Jedes Limit kannst du ändern.
 
 WAS DU SIEHST
@@ -329,15 +327,15 @@ Confidentialité: https://kiff.dev/fr/privacy
 
 **Title** (29/30): tafs : agents IA d'entreprise
 
-**Short description** (76/80): Confiez remboursements, litiges et factures à des agents IA. Gardez la main.
+**Short description** (78/80): Confiez remboursements, factures et prospects à des agents IA. Gardez la main.
 
-**Full description** (3554/4000):
+**Full description** (3296/4000):
 
 ```
 They taf. You kiff.
 Automatisez votre entreprise sans perdre le contrôle.
 
-Chaque jour, les mêmes tâches s'accumulent. Un remboursement laissé jusqu'au lendemain peut devenir une rétrofacturation, avec des frais que vous payez parfois même si vous gagnez. Un litige auquel personne ne répond à temps est perdu. Les mauvais payeurs restent en retard. Un prospect qui attend un jour achète ailleurs.
+Chaque jour, les mêmes tâches s'accumulent. Un remboursement laissé jusqu'au lendemain peut devenir une rétrofacturation, avec des frais que vous payez parfois même si vous gagnez. Les mauvais payeurs restent en retard. Un prospect qui attend un jour achète ailleurs.
 
 Avec tafs, vous confiez ces tâches. Décrivez la tâche à Coach avec vos mots, ou choisissez-en une toute prête. Coach, l'assistant IA de tafs, connecte vos apps et construit un taf : un agent IA, ou coéquipier IA, qui fait cette tâche chaque jour. Vous gardez votre temps pour le travail qui vous plaît vraiment.
 
@@ -346,10 +344,9 @@ Chaque taf travaille avec une Card que vous signez : ce qu'il fait seul, ce qu'i
 
 DES TÂCHES À CONFIER DÈS AUJOURD'HUI
 • Aucun remboursement n'attend jusqu'au lendemain : répond aux demandes de remboursement du support et rembourse dans les limites de la Card, par exemple jusqu'à 150 € chacun et 2 000 € par jour.
-• Arrêtez de perdre des litiges que vous pourriez gagner : répond aux litiges sur carte avant l'échéance avec la commande, la preuve de livraison et les messages du client.
 • Soyez payé sans relancer : relance les clients pour les factures en retard selon un calendrier et ne déplace aucun argent.
 • Ne perdez plus un prospect à cause d'une réponse lente : transforme chaque nouvelle entrée de formulaire en affaire et envoie une première réponse dans l'heure.
-• Fini le « où est ma commande ? » : répond aux questions sur les commandes en consultant la boutique, et vous transmet tout ce qui touche à l'argent.
+• Prévenez les clients avant qu'ils ne demandent : les avertit quand un colis est en retard. Un renvoi attend votre oui.
 D'autres sont prêtes aussi : rendez-vous, justificatifs et clients à retenir quand ils résilient. Vous pouvez changer chaque limite.
 
 CE QUE VOUS VOYEZ
@@ -429,15 +426,15 @@ Privacidad: https://kiff.dev/es/privacy
 
 **Title** (30/30): tafs: agentes IA para empresas
 
-**Short description** (78/80): Delega reembolsos, disputas y facturas en agentes de IA. Tú tienes el control.
+**Short description** (79/80): Delega reembolsos, facturas y contactos en agentes de IA. Tú tienes el control.
 
-**Full description** (3252/4000):
+**Full description** (3006/4000):
 
 ```
 They taf. You kiff.
 Automatiza tu negocio sin perder el control.
 
-Cada día se acumulan las mismas tareas. Un reembolso que espera hasta mañana puede acabar en un contracargo, con una comisión que quizá pagues aunque ganes. Una disputa que nadie responde a tiempo se pierde. Quien paga tarde sigue pagando tarde. Un lead que espera un día compra en otra parte.
+Cada día se acumulan las mismas tareas. Un reembolso que espera hasta mañana puede acabar en un contracargo, con una comisión que quizá pagues aunque ganes. Quien paga tarde sigue pagando tarde. Un lead que espera un día compra en otra parte.
 
 Con tafs, delegas esas tareas. Cuéntale a Coach la tarea con tus palabras o elige una ya hecha. Coach, el asistente de IA de tafs, conecta tus apps y crea un taf: un agente de IA, o compañero de IA, que hace esa tarea cada día. Así dedicas tu tiempo al trabajo que de verdad te gusta.
 
@@ -446,10 +443,9 @@ Cada taf trabaja con una Card que tú firmas: lo que hace por su cuenta, lo que 
 
 TAREAS QUE PUEDES DELEGAR HOY
 • Ningún reembolso espera hasta mañana: responde las solicitudes de reembolso del servicio de atención y reembolsa dentro de la Card, por ejemplo hasta 150 € cada uno y 2.000 € al día.
-• Deja de perder disputas que podrías ganar: responde las disputas de tarjeta antes del plazo con el pedido, la prueba de entrega y los mensajes del cliente.
 • Cobra sin perseguir a nadie: recuerda a los clientes sus facturas vencidas según un calendario y no mueve dinero.
 • No pierdas ni un contacto por responder tarde: convierte cada nueva entrada del formulario en una oportunidad y envía una primera respuesta en menos de una hora.
-• Deja de responder «¿dónde está mi pedido?»: responde las preguntas sobre pedidos consultando la tienda y te pasa todo lo que tenga que ver con dinero.
+• Avisa a los clientes antes de que pregunten: les avisa cuando un paquete va con retraso. Un reenvío espera tu sí.
 Vienen más ya listas: reservas, recibos y retener a clientes que cancelan. Cada límite lo puedes cambiar tú.
 
 LO QUE VES
@@ -529,15 +525,15 @@ Privacy: https://kiff.dev/it/privacy
 
 **Title** (27/30): tafs: agenti IA per aziende
 
-**Short description** (79/80): Affida rimborsi, contestazioni e fatture ad agenti IA. Il controllo resta a te.
+**Short description** (74/80): Affida rimborsi, fatture e contatti ad agenti IA. Il controllo resta a te.
 
-**Full description** (3377/4000):
+**Full description** (3116/4000):
 
 ```
 They taf. You kiff.
 Automatizza la tua attività senza rinunciare al controllo.
 
-Ogni giorno si accumulano le stesse attività. Un rimborso lasciato fino a domani può diventare un chargeback, con una commissione che potresti pagare anche se vinci. Una contestazione a cui nessuno risponde in tempo è persa. Chi paga in ritardo continua a farlo. Un lead che aspetta un giorno compra altrove.
+Ogni giorno si accumulano le stesse attività. Un rimborso lasciato fino a domani può diventare un chargeback, con una commissione che potresti pagare anche se vinci. Chi paga in ritardo continua a farlo. Un lead che aspetta un giorno compra altrove.
 
 Con tafs, affidi queste attività. Descrivi l'attività a Coach con parole tue, o scegline una pronta. Coach, l'assistente IA di tafs, collega le tue app e crea un taf: un agente IA, o collega IA, che fa quell'attività ogni giorno. Così dedichi il tuo tempo al lavoro che ti piace davvero.
 
@@ -546,10 +542,9 @@ Ogni taf lavora con una Card che firmi tu: cosa fa da solo, cosa ti chiede prima
 
 ATTIVITÀ DA AFFIDARE GIÀ OGGI
 • Nessun rimborso aspetta fino a domani: risponde alle richieste di rimborso dall'assistenza e rimborsa nei limiti della Card, per esempio fino a 150 € ciascuno e 2.000 € al giorno.
-• Smetti di perdere contestazioni che potresti vincere: risponde alle contestazioni sulle carte entro la scadenza con l'ordine, la prova di consegna e i messaggi del cliente.
 • Fatti pagare senza rincorrere nessuno: ricorda ai clienti le fatture scadute secondo un calendario e non muove denaro.
 • Non perdere più un contatto per una risposta lenta: trasforma ogni nuova compilazione del modulo in un'opportunità e invia una prima risposta entro un'ora.
-• Basta rispondere a «dov'è il mio ordine?»: risponde alle domande sugli ordini controllando il negozio e ti passa tutto ciò che riguarda i soldi.
+• Avvisa i clienti prima che chiedano: li avverte quando un pacco è in ritardo. Una nuova spedizione aspetta il tuo sì.
 Altre sono già pronte: prenotazioni, ricevute e trattenere i clienti che disdicono. Ogni limite lo puoi cambiare tu.
 
 COSA VEDI
@@ -629,15 +624,15 @@ Privacidade: https://kiff.dev/pt/privacy
 
 **Title** (30/30): tafs: agentes IA para empresas
 
-**Short description** (74/80): Entregue reembolsos, disputas e faturas a agentes de IA. O controlo é seu.
+**Short description** (75/80): Entregue reembolsos, faturas e contactos a agentes de IA. O controlo é seu.
 
-**Full description** (3335/4000):
+**Full description** (3082/4000):
 
 ```
 They taf. You kiff.
 Automatize o seu negócio sem perder o controlo.
 
-Todos os dias acumulam-se as mesmas tarefas. Um reembolso que fica para o dia seguinte pode acabar num estorno, com uma taxa que pode pagar mesmo que ganhe. Uma disputa a que ninguém responde a tempo está perdida. Quem paga tarde continua a pagar tarde. Um contacto que espera um dia compra noutro lado.
+Todos os dias acumulam-se as mesmas tarefas. Um reembolso que fica para o dia seguinte pode acabar num estorno, com uma taxa que pode pagar mesmo que ganhe. Quem paga tarde continua a pagar tarde. Um contacto que espera um dia compra noutro lado.
 
 Com tafs, entrega essas tarefas. Diga ao Coach a tarefa por palavras suas, ou escolha uma já pronta. O Coach, o assistente de IA do tafs, liga as suas apps e cria um taf: um agente de IA, ou colega de IA, que faz essa tarefa todos os dias. Assim dedica o seu tempo ao trabalho de que realmente gosta.
 
@@ -646,10 +641,9 @@ Cada taf trabalha com um Card que assina: o que faz sozinho, o que lhe pergunta 
 
 TAREFAS QUE PODE ENTREGAR HOJE
 • Nenhum reembolso fica para amanhã: responde aos pedidos de reembolso do apoio ao cliente e reembolsa dentro do Card, por exemplo até 150 € cada e 2000 € por dia.
-• Deixe de perder disputas que podia ganhar: responde às disputas de cartão dentro do prazo com a encomenda, a prova de entrega e as mensagens do cliente.
 • Receba sem andar atrás de ninguém: lembra os clientes das faturas em atraso segundo um calendário e não movimenta dinheiro.
 • Nunca perca um contacto por responder tarde: transforma cada novo preenchimento do formulário numa oportunidade e envia uma primeira resposta em menos de uma hora.
-• Deixe de responder a «onde está a minha encomenda?»: responde às perguntas sobre encomendas consultando a loja e passa-lhe tudo o que envolva dinheiro.
+• Avise os clientes antes de perguntarem: avisa-os quando uma encomenda se atrasa. Um reenvio aguarda o seu sim.
 Há mais prontas: marcações, recibos e manter clientes que cancelam. Cada limite pode ser alterado por si.
 
 O QUE VÊ
@@ -856,15 +850,15 @@ Privacy: https://kiff.dev/nl/privacy
 
 **Title** (30/30): tafs: AI-agents voor bedrijven
 
-**Short description** (79/80): Geef terugbetalingen, geschillen en facturen aan AI-agents. Jij houdt controle.
+**Short description** (74/80): Geef terugbetalingen, facturen en leads aan AI-agents. Jij houdt controle.
 
-**Full description** (3384/4000):
+**Full description** (3108/4000):
 
 ```
 They taf. You kiff.
 Automatiseer je bedrijf zonder de controle uit handen te geven.
 
-Elke dag stapelen dezelfde taken zich op. Een terugbetaling die een nacht blijft liggen, kan een terugboeking worden, met kosten die je soms ook betaalt als je wint. Een geschil dat niemand op tijd beantwoordt, is verloren. Wie laat betaalt, blijft laat betalen. Een lead die een dag wacht, koopt ergens anders.
+Elke dag stapelen dezelfde taken zich op. Een terugbetaling die een nacht blijft liggen, kan een terugboeking worden, met kosten die je soms ook betaalt als je wint. Wie laat betaalt, blijft laat betalen. Een lead die een dag wacht, koopt ergens anders.
 
 Met tafs geef je die taken uit handen. Vertel Coach de taak in je eigen woorden, of kies een kant-en-klare. Coach, de AI-assistent in tafs, koppelt je apps en bouwt een taf: een AI-agent, of AI-collega, die die taak elke dag doet. Zo houd je tijd over voor het werk dat je echt leuk vindt.
 
@@ -873,10 +867,9 @@ Elk taf werkt met een Card die jij ondertekent: wat het zelf doet, wat het je ee
 
 TAKEN DIE JE VANDAAG UIT HANDEN KUNT GEVEN
 • Geen terugbetaling wacht tot morgen: beantwoordt terugbetalingsverzoeken uit de helpdesk en betaalt terug binnen de Card, bijvoorbeeld tot € 150 per stuk en € 2.000 per dag.
-• Verlies geen geschillen meer die je kunt winnen: beantwoordt kaartgeschillen voor de deadline met de bestelling, het afleverbewijs en de berichten van de klant.
 • Krijg betaald zonder achter mensen aan te gaan: herinnert klanten volgens een schema aan achterstallige facturen en verplaatst geen geld.
 • Verlies nooit meer een lead door een trage reactie: maakt van elke nieuwe formulierinzending een deal en stuurt binnen een uur een eerste antwoord.
-• Nooit meer „waar is mijn bestelling?” beantwoorden: beantwoordt vragen over bestellingen door in de winkel te kijken en geeft alles wat met geld te maken heeft aan jou door.
+• Vertel het klanten voordat ze het vragen: waarschuwt ze als een pakket te laat is. Opnieuw verzenden wacht op jouw ja.
 Er zijn er meer kant-en-klaar: afspraken, bonnetjes en klanten behouden die opzeggen. Elke limiet kun je zelf aanpassen.
 
 WAT JE ZIET
@@ -956,15 +949,15 @@ Prywatność: https://kiff.dev/pl/privacy
 
 **Title** (24/30): tafs: agenci AI dla firm
 
-**Short description** (70/80): Oddaj zwroty, spory i faktury agentom AI. Kontrola zostaje przy Tobie.
+**Short description** (70/80): Oddaj zwroty, faktury i leady agentom AI. Kontrola zostaje przy Tobie.
 
-**Full description** (3291/4000):
+**Full description** (3033/4000):
 
 ```
 They taf. You kiff.
 Automatyzuj firmę, nie oddając kontroli.
 
-Codziennie piętrzą się te same zadania. Zwrot, który czeka do jutra, może skończyć się obciążeniem zwrotnym, z opłatą, którą możesz zapłacić nawet po wygranej. Spór, na który nikt nie odpowie na czas, przepada. Kto płaci z opóźnieniem, dalej płaci z opóźnieniem. Lead, który czeka dzień, kupuje gdzie indziej.
+Codziennie piętrzą się te same zadania. Zwrot, który czeka do jutra, może skończyć się obciążeniem zwrotnym, z opłatą, którą możesz zapłacić nawet po wygranej. Kto płaci z opóźnieniem, dalej płaci z opóźnieniem. Lead, który czeka dzień, kupuje gdzie indziej.
 
 Z tafs oddajesz te zadania. Opisz Coachowi zadanie własnymi słowami albo wybierz gotowe. Coach, asystent AI w tafs, łączy Twoje aplikacje i tworzy tafa: agenta AI, czyli współpracownika AI, który codziennie wykonuje to zadanie. Ty poświęcasz czas pracy, którą naprawdę lubisz.
 
@@ -973,10 +966,9 @@ Każdy taf działa według Card, którą podpisujesz: co robi sam, o co najpierw
 
 ZADANIA, KTÓRE ODDASZ JUŻ DZIŚ
 • Żaden zwrot nie czeka do jutra: odpowiada na prośby o zwrot z helpdesku i zwraca pieniądze w ramach Card, na przykład do 150 € każdy i 2000 € dziennie.
-• Przestań przegrywać spory, które możesz wygrać: odpowiada na spory kartowe przed terminem, dołączając zamówienie, dowód dostawy i wiadomości klienta.
 • Dostawaj pieniądze bez ganiania za nikim: przypomina klientom o zaległych fakturach według harmonogramu i nie przelewa pieniędzy.
 • Nie trać leadów przez wolną odpowiedź: z każdego nowego zgłoszenia z formularza tworzy szansę sprzedaży i wysyła pierwszą odpowiedź w ciągu godziny.
-• Koniec z odpowiadaniem na „gdzie jest moje zamówienie?”: odpowiada na pytania o zamówienia, sprawdzając sklep, a wszystko, co dotyczy pieniędzy, przekazuje Tobie.
+• Uprzedź klientów, zanim zapytają: ostrzega ich, gdy paczka się spóźnia. Ponowna wysyłka czeka na Twoje tak.
 Kolejne są gotowe: rezerwacje, paragony i zatrzymywanie klientów, którzy rezygnują. Każdy limit możesz zmienić.
 
 CO WIDZISZ
@@ -1061,15 +1053,15 @@ tafs 서비스 약관: https://kiff.dev/ko/terms
 
 **Title** (22/30): tafs: 비즈니스를 위한 AI 에이전트
 
-**Short description** (46/80): 환불, 분쟁, 청구서 업무를 AI 에이전트에게 맡기세요. 통제는 계속 내가 합니다.
+**Short description** (49/80): 환불, 청구서, 잠재 고객 업무를 AI 에이전트에게 맡기세요. 통제는 계속 내가 합니다.
 
-**Full description** (1759/4000):
+**Full description** (1662/4000):
 
 ```
 They taf. You kiff.
 통제권을 내려놓지 않고 비즈니스를 자동화하세요.
 
-매일 같은 업무가 쌓입니다. 하룻밤 방치된 환불 요청은 지불 거절(차지백)로 이어질 수 있고, 이기더라도 수수료를 내야 할 수 있습니다. 제때 답하지 않은 분쟁은 지게 됩니다. 늦게 내는 고객은 계속 늦게 냅니다. 하루를 기다린 잠재 고객은 다른 곳에서 구매합니다.
+매일 같은 업무가 쌓입니다. 하룻밤 방치된 환불 요청은 지불 거절(차지백)로 이어질 수 있고, 이기더라도 수수료를 내야 할 수 있습니다. 늦게 내는 고객은 계속 늦게 냅니다. 하루를 기다린 잠재 고객은 다른 곳에서 구매합니다.
 
 tafs로 이런 업무를 맡기세요. Coach에게 업무를 내 말로 설명하거나, 준비된 업무를 고르세요. tafs의 AI 어시스턴트인 Coach가 내 앱을 연결하고 taf를 만듭니다. taf는 그 업무를 매일 처리하는 AI 에이전트, 곧 AI 팀원입니다. 덕분에 나는 정말 좋아하는 일에 시간을 쓸 수 있습니다.
 
@@ -1078,10 +1070,9 @@ tafs로 이런 업무를 맡기세요. Coach에게 업무를 내 말로 설명�
 
 지금 맡길 수 있는 업무
 • 환불을 하룻밤 묵히지 않기: 고객 지원 대기열의 환불 요청에 답하고 Card 범위 안에서 환불합니다(예: 건당 최대 150유로, 하루 최대 2,000유로).
-• 이길 수 있는 분쟁은 지키기: 기한 전에 주문 내역, 배송 증빙, 고객 메시지를 갖춰 카드 분쟁에 답합니다.
 • 독촉 없이 대금 받기: 연체된 청구서를 일정에 따라 고객에게 알리며, 돈은 옮기지 않습니다.
 • 느린 답장으로 잠재 고객을 놓치지 않기: 새 양식 제출을 거래로 등록하고 한 시간 안에 첫 답장을 보냅니다.
-• "주문이 어디 있나요?"에 더는 답하지 않기: 쇼핑몰 정보로 주문 문의에 답하고, 돈에 관한 일은 나에게 넘깁니다.
+• 고객이 묻기 전에 알리기: 택배가 늦어지면 고객에게 알립니다. 재발송은 내 승인을 기다립니다.
 예약, 영수증, 해지하려는 고객 붙잡기 등 더 많은 업무가 준비되어 있습니다. 모든 한도는 내가 바꿀 수 있습니다.
 
 내가 보는 것
@@ -1166,15 +1157,15 @@ tafs利用規約: https://kiff.dev/ja/terms
 
 **Title** (20/30): tafs: ビジネス向けAIエージェント
 
-**Short description** (43/80): 返金、カードの異議申し立て、請求書の仕事をAIエージェントにまかせて、主導権は自分に。
+**Short description** (37/80): 返金、請求書、見込み客の仕事をAIエージェントにまかせて、主導権は自分に。
 
-**Full description** (1634/4000):
+**Full description** (1534/4000):
 
 ```
 They taf. You kiff.
 コントロールを手放さずに、ビジネスを自動化。
 
-毎日、同じ仕事がたまっていきます。一晩放置した返金依頼はチャージバックにつながることがあり、勝っても手数料を払うことになるかもしれません。期限までに誰も答えなかった異議申し立ては負けになります。支払いの遅いお客様は遅いままです。1日待たされた見込み客は、ほかで購入します。
+毎日、同じ仕事がたまっていきます。一晩放置した返金依頼はチャージバックにつながることがあり、勝っても手数料を払うことになるかもしれません。支払いの遅いお客様は遅いままです。1日待たされた見込み客は、ほかで購入します。
 
 tafsなら、こうした仕事をまかせられます。Coachに仕事を自分の言葉で伝えるか、用意された仕事を選ぶだけ。tafsのAIアシスタントであるCoachがアプリを接続し、tafを作ります。tafはその仕事を毎日こなすAIエージェント、つまりAIのチームメイトです。本当に好きな仕事に時間を使えるようになります。
 
@@ -1183,10 +1174,9 @@ tafsなら、こうした仕事をまかせられます。Coachに仕事を自�
 
 今日からまかせられる仕事
 • 返金を一晩待たせない：サポートの受付から返金依頼に答え、Cardの範囲内で返金します（例：1件あたり最大150ユーロ、1日最大2,000ユーロ）。
-• 勝てるはずの異議申し立てを落とさない：期限前に、注文、配送の証明、お客様とのメッセージをそろえてカードの異議申し立てに答えます。
 • 催促せずに支払いを受ける：期限を過ぎた請求書を予定に沿ってお客様に知らせます。お金は動かしません。
 • 返信の遅れで見込み客を逃さない：新しいフォーム送信を商談として登録し、1時間以内に最初の返信を送ります。
-• 「注文はどこ？」に答えるのをやめる：ショップの情報で注文の質問に答え、お金に関することは回してくれます。
+• 聞かれる前にお客様へ伝える：荷物が遅れているとき、お客様に知らせます。再発送は承認を待ちます。
 予約、領収書、解約しようとするお客様の引き留めなども用意されています。上限はすべて自分で変えられます。
 
 見られること
@@ -1218,15 +1208,15 @@ local price. It goes into Play Console when this market opens. The App Store's e
 
 **Title** (30/30): tafs: agentes IA para empresas
 
-**Short description** (78/80): Delega reembolsos, disputas y facturas en agentes de IA. Tú tienes el control.
+**Short description** (79/80): Delega reembolsos, facturas y contactos en agentes de IA. Tú tienes el control.
 
-**Full description** (3279/4000):
+**Full description** (3022/4000):
 
 ```
 They taf. You kiff.
 Automatiza tu negocio sin perder el control.
 
-Cada día se acumulan las mismas tareas. Un reembolso que espera hasta mañana puede terminar en un contracargo, con una comisión que quizá pagues aunque ganes. Una disputa que nadie responde a tiempo se pierde. Quien paga tarde sigue pagando tarde. Un lead que espera un día compra en otro lado.
+Cada día se acumulan las mismas tareas. Un reembolso que espera hasta mañana puede terminar en un contracargo, con una comisión que quizá pagues aunque ganes. Quien paga tarde sigue pagando tarde. Un lead que espera un día compra en otro lado.
 
 Con tafs, delegas esas tareas. Cuéntale a Coach la tarea con tus palabras o elige una ya lista. Coach, el asistente de IA de tafs, conecta tus apps y crea un taf: un agente de IA, o compañero de IA, que hace esa tarea todos los días. Así dedicas tu tiempo al trabajo que de verdad te gusta.
 
@@ -1235,10 +1225,9 @@ Cada taf trabaja con una Card que tú firmas: lo que hace por su cuenta, lo que 
 
 TAREAS QUE PUEDES DELEGAR HOY
 • Ningún reembolso espera hasta mañana: responde las solicitudes de reembolso de atención al cliente y reembolsa dentro de la Card, por ejemplo hasta 150 euros cada uno y 2000 euros al día.
-• Deja de perder disputas que podrías ganar: responde las disputas de tarjeta antes del plazo con el pedido, el comprobante de entrega y los mensajes del cliente.
 • Cobra sin perseguir a nadie: recuerda a los clientes sus facturas vencidas según un calendario y no mueve dinero.
 • No pierdas ni un contacto por responder tarde: convierte cada nuevo envío del formulario en una oportunidad y manda una primera respuesta en menos de una hora.
-• Deja de responder “¿dónde está mi pedido?”: responde las preguntas sobre pedidos consultando la tienda y te pasa todo lo que tenga que ver con dinero.
+• Avisa a los clientes antes de que pregunten: les avisa cuando un envío se retrasa. Un reenvío espera tu sí.
 Vienen más ya listas: reservas, recibos y retener a clientes que cancelan. Cada límite lo puedes cambiar tú.
 
 LO QUE VES
@@ -1270,15 +1259,15 @@ charges the local price. It goes into Play Console when this market opens. The A
 
 **Title** (30/30): tafs: agentes IA para empresas
 
-**Short description** (73/80): Delegue reembolsos, disputas e faturas a agentes de IA. O controle é seu.
+**Short description** (73/80): Delegue reembolsos, faturas e contatos a agentes de IA. O controle é seu.
 
-**Full description** (3349/4000):
+**Full description** (3089/4000):
 
 ```
 They taf. You kiff.
 Automatize seu negócio sem perder o controle.
 
-Todo dia as mesmas tarefas se acumulam. Um reembolso que fica para o dia seguinte pode virar um chargeback, com uma taxa que você talvez pague mesmo ganhando. Uma disputa que ninguém responde a tempo está perdida. Quem paga atrasado continua pagando atrasado. Um contato que espera um dia compra em outro lugar.
+Todo dia as mesmas tarefas se acumulam. Um reembolso que fica para o dia seguinte pode virar um chargeback, com uma taxa que você talvez pague mesmo ganhando. Quem paga atrasado continua pagando atrasado. Um contato que espera um dia compra em outro lugar.
 
 Com o tafs, você delega essas tarefas. Conte ao Coach a tarefa com suas palavras ou escolha uma já pronta. O Coach, o assistente de IA do tafs, conecta seus apps e cria um taf: um agente de IA, ou colega de IA, que faz essa tarefa todos os dias. Assim você dedica seu tempo ao trabalho de que realmente gosta.
 
@@ -1287,10 +1276,9 @@ Cada taf trabalha com um Card que você assina: o que ele faz sozinho, o que per
 
 TAREFAS QUE VOCÊ PODE DELEGAR HOJE
 • Nenhum reembolso fica para amanhã: responde aos pedidos de reembolso do atendimento ao cliente e reembolsa dentro do Card, por exemplo até 150 euros cada e 2.000 euros por dia.
-• Pare de perder disputas que você poderia ganhar: responde às disputas de cartão dentro do prazo com o pedido, o comprovante de entrega e as mensagens do cliente.
 • Receba sem correr atrás de ninguém: lembra os clientes das faturas em atraso seguindo um cronograma e não movimenta dinheiro.
 • Nunca perca um contato por responder tarde: transforma cada novo envio do formulário em uma oportunidade e manda uma primeira resposta em menos de uma hora.
-• Pare de responder “cadê meu pedido?”: responde às perguntas sobre pedidos consultando a loja e passa para você tudo o que envolve dinheiro.
+• Avise os clientes antes que perguntem: avisa quando uma entrega atrasa. Um reenvio espera seu sim.
 Há mais prontas: agendamentos, recibos e reter clientes que cancelam. Você pode alterar cada limite.
 
 O QUE VOCÊ VÊ
