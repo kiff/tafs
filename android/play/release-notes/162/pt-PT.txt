@@ -1,0 +1,3 @@
+• Uma porta de e-mail que consegue comprovar quem escreve tem agora dois interruptores: responder a qualquer endereço comprovado e enviar as respostas sozinha. Ativar qualquer um pede a sua impressão digital.
+• Cancelar na página de início de sessão de uma app termina agora essa sessão, pelo que a ligação não pode ser concluída mais tarde.
+• Quando uma alteração a uma porta é recusada, o motivo aparece agora onde tocou.
