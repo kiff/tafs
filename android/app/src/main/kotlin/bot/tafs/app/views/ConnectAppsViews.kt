@@ -320,7 +320,7 @@ fun ConnectAppsSheet(
                 Column(Modifier.weight(1f)) {
                   Text(ConnectAppsWords.rowTitle(app.displayName, g), style = scaled(16, FontWeight.SemiBold, Theme.ink))
                   misplaced?.let { Text(Words.Connect.misplaced(taf = it.name, app = app.displayName), style = scaled(13, color = Theme.amberText)) }
-                  g.statusWords?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, color = Theme.dim)) }
+                  g.statusWords?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(13, color = Theme.dim)) }
                   ConnectAppsWords.alsoOnCards(state, g)?.let { Text(it, style = scaled(13, color = Theme.soft)) }
                   // Its last failed call, in KIFF's words (gap 13), and how to fix the connection.
                   bot.tafs.app.model.ConnectionWords.lastFailure(g, state.record)?.let { Text(it, style = scaled(13, color = Theme.no)) }
@@ -360,8 +360,8 @@ fun ConnectAppsSheet(
                 Column {
                   Text(ConnectAppsWords.rowTitle(app.displayName, g), style = scaled(16, FontWeight.SemiBold, Theme.ink))
                   // The removed taf it was made for, by the name planque keeps.
-                  g.agentName?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, color = Theme.soft)) }
-                  g.statusWords?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, color = Theme.dim)) }
+                  g.agentName?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(13, color = Theme.soft)) }
+                  g.statusWords?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(13, color = Theme.dim)) }
                   listed[g.id]?.usedBy?.let { users -> bot.tafs.app.model.ConnectionWords.usedBy(users.map { it.name }) }?.let { Text(it, style = scaled(13, color = Theme.soft)) }
                 }
               }
@@ -403,7 +403,7 @@ fun ConnectAppsSheet(
               }
               act?.let { go ->
                 Text(
-                  if (a.how == "approve" && state.connecting == live.id) state.connectStep ?: a.words else a.words,
+                  bot.tafs.app.kiff.KiffMapping.visible(if (a.how == "approve" && state.connecting == live.id) state.connectStep ?: a.words else a.words),
                   style = scaled(15, FontWeight.SemiBold, if (a.how == "delete") Theme.no else Theme.amberText),
                   modifier = Modifier.heightIn(min = 44.dp).confirms().tapping(enabled = state.connecting == null) { go() }.padding(top = 6.dp),
                 )
@@ -429,7 +429,7 @@ fun ConnectAppsSheet(
             connectionChromeLine(g)?.let { Text(it, style = scaled(14, color = Theme.soft)) }
             others.forEach { c ->
               Text(
-                c.name,
+                bot.tafs.app.kiff.KiffMapping.visible(c.name),
                 style = scaled(16, FontWeight.SemiBold, if (moving) Theme.dim else Theme.amberText),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).testTag("$CONNECTION_CHROME-${c.id}").confirms().tapping(enabled = !moving) {
                   moving = true
@@ -454,10 +454,10 @@ fun ConnectAppsSheet(
       DriveAlert(
         onDismissRequest = { confirmingRemove = null },
         containerColor = Theme.panel,
-        title = { Text(a.words) },
-        text = { a.stops?.takeIf { it.isNotBlank() }?.let { Text(it) } },
+        title = { Text(bot.tafs.app.kiff.KiffMapping.visible(a.words)) },
+        text = { a.stops?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it)) } },
         confirmButton = {
-          androidx.compose.material3.TextButton({ confirmingRemove = null; detail = null; onDisconnect?.invoke(g.id) }, modifier = Modifier.confirms()) { Text(a.words, color = Theme.no) }
+          androidx.compose.material3.TextButton({ confirmingRemove = null; detail = null; onDisconnect?.invoke(g.id) }, modifier = Modifier.confirms()) { Text(bot.tafs.app.kiff.KiffMapping.visible(a.words), color = Theme.no) }
         },
         dismissButton = { androidx.compose.material3.TextButton({ confirmingRemove = null }) { Text(Words.Common.cancel, color = Theme.soft) } },
       )
@@ -954,7 +954,7 @@ fun usedBy(state: AppState, app: ConnectApps.App): List<String> =
 internal fun connectionChromeLine(g: bot.tafs.app.kiff.Grant): String? {
   val b = g.request.browser ?: return null
   if (b.driver != bot.tafs.app.kiff.GrantBrowser.EXTENSION) return null
-  return b.chromeName?.trim()?.takeIf { it.isNotEmpty() }?.let { Words.Chrome.heldIn(name = it) }
+  return b.chromeName?.let { bot.tafs.app.kiff.KiffMapping.visible(it) }?.trim()?.takeIf { it.isNotEmpty() }?.let { Words.Chrome.heldIn(name = it) }
 }
 
 /** The account's paired Chromes a connection can be moved to: every one but the Chrome it runs in now, in planque's order. */
