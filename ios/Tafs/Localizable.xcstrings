@@ -299962,7 +299962,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "因此 App 無法讀取的原因而暫留。傳送前請先檢查回覆。"
+            "value": "由於此 App 無法讀取的原因而暫留。傳送前請先檢查回覆。"
           }
         }
       }
