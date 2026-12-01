@@ -154,6 +154,8 @@ final class PlanqueClient {
                 var sites: [String]?
                 /// That Chrome's name as it was paired, as planque sets it.
                 var chromeName: String?
+                /// `chromeName` as drawn ("held in"): through `visible`, nil when blank.
+                var shownChromeName: String? { Grant.shown(chromeName) }
                 enum CodingKeys: String, CodingKey { case driver, chrome, sites, chromeName = "chrome_name" }
             }
             var browser: Browser? = nil
@@ -337,7 +339,15 @@ final class PlanqueClient {
         /// The signed-out connection in planque's words, which name the cause; before planque sends them, the app's
         /// plain "Signed out · sign in again", true whoever signed it out (not "by {vendor}": a sibling's removal does too).
         var signedOutWords: String {
-            statusWords.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 } ?? Words.Connect.Status.signedOutPlain
+            shownStatusWords ?? Words.Connect.Status.signedOutPlain
+        }
+        /// planque's status words as drawn: through `visible` (no direction character), nil when blank.
+        var shownStatusWords: String? { Self.shown(statusWords) }
+        /// The taf it was made for, by the name planque keeps, as drawn: through `visible`, nil when blank.
+        var shownAgentName: String? { Self.shown(agentName) }
+        /// A server's words for a row: `visible`, and none when nothing's left. The value itself stays as sent.
+        static func shown(_ text: String?) -> String? {
+            text.map(KIFFMapping.visible).flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
         }
         /// A sign-in planque holds that no taf uses yet: the owner can see and end it.
         var holdsSignIn: Bool { listed || (status == "pending" && signedIn == true) }
@@ -688,7 +698,10 @@ final class PlanqueClient {
     /// extension reported.
     struct Chrome: Decodable, Equatable, Identifiable {
         let id: String
+        /// As paired and signed: kept as sent, since a re-pairing's signature names it.
         let name: String
+        /// `name` as drawn: through `visible`, so no direction character reaches a menu or a row.
+        var shownName: String { KIFFMapping.visible(name) }
         var browser: String?
         var os: String?
         var pairedAt: Date?

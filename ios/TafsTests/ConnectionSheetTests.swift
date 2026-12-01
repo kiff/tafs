@@ -234,6 +234,20 @@ final class ConnectionSheetTests: XCTestCase {
         XCTAssertEqual(health.words, "Works since 09:00")
         let action = try KIFFClient.decoder.decode(PlanqueClient.Grant.Action.self, from: Data(#"{"id":"remove","words":"Re\u202emove","how":"delete","stops":"\u202eRefunds stop"}"#.utf8))
         XCTAssertEqual([action.id, action.words, action.how, action.stops], ["remove", "Remove", "delete", "Refunds stop"])
+
+        // A grant's status words and agent name, and a browser grant's Chrome, as their rows draw them; the values stay as sent.
+        let request = #"{"server":"https://mcp.stripe.com","agent":"refunds-1","tools":[],"browser":{"driver":"extension","chrome":"c1","chrome_name":"Office \u202eChrome"}}"#
+        let json = #"{"id":"g1","status":"connected","status_words":"Signed \u202eout","agent_name":"Ref\u2066unds\u2069","text":"","digest":"d","vendor":"Stripe","request":\#(request),"events":[]}"#
+        let grant = try KIFFClient.decoder.decode(PlanqueClient.Grant.self, from: Data(json.utf8))
+        XCTAssertEqual(grant.shownStatusWords, "Signed out")
+        XCTAssertEqual(grant.shownAgentName, "Refunds")
+        XCTAssertEqual(grant.signedOutWords, "Signed out")
+        XCTAssertEqual(grant.request.browser?.shownChromeName, "Office Chrome")
+        XCTAssertNil(PlanqueClient.Grant.shown("\u{202E}"), "only a direction mark: none")
+        // A paired Chrome's name is drawn clean on "move to", and kept as paired, since a re-pairing's signature names it.
+        let chrome = try KIFFClient.decoder.decode(PlanqueClient.Chrome.self, from: Data(#"{"id":"c2","name":"Home \u202eMac"}"#.utf8))
+        XCTAssertEqual(chrome.shownName, "Home Mac")
+        XCTAssertEqual(chrome.name.unicodeScalars.filter { $0.value == 0x202E }.count, 1)
     }
 
     /// Only the server's word puts a connection under removed: a taf merely missing from this
