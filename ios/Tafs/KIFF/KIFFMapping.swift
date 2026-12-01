@@ -121,9 +121,17 @@ enum KIFFMapping {
         case "paused": taf.state = .paused; taf.now = Words.Taf.State.paused
         // Halted, by itself or with the whole account: it reads so everywhere (kiff/tafs#236, item 13).
         case "halted": taf.state = .halted; taf.now = Words.Taf.Now.halted
-        // A taf with no schedule isn't at work until it's told something in its chat
-        // (kiff/tafs#138, item 55): it reads as ready, not running.
-        case "working" where h.unscheduled == true: taf.state = .idle; taf.now = Words.Taf.Now.worksFromChat
+        // A taf with no schedule isn't at work until it's told something (kiff/tafs#138, item 55): it reads as ready,
+        // not running, in tafs cloud's line ("Works from its doors and its chat" for one with an open door), the app's
+        // own only where it sends none.
+        case "working" where h.unscheduled == true:
+            taf.state = .idle
+            if let line = h.work?.line, !line.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                taf.now = visible(line)
+                taf.workLine = visible(line)
+            } else {
+                taf.now = Words.Taf.Now.worksFromChat
+            }
         // tafs cloud's words when it sent them ("Next run Mon 08:00", with the day): a bare time read
         // as tomorrow. The app's own only from a tafs cloud that sends none.
         case "working": taf.state = .working
