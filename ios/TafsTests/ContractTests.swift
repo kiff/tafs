@@ -306,6 +306,39 @@ final class ContractTests: XCTestCase {
         XCTAssertNil(try TafsCloud.BrandCheck.read(try JCS.canonical(.object(answer))), "a host that isn't ASCII")
     }
 
+    /// Face ID's prompt and hosts are tied to the form it signs: the vector is signable; hosts that aren't the form's, a prompt
+    /// that leaves a host or the sender out, or a form link that isn't https are never signed. The PUT body is the form's
+    /// members with `kit_sha256` beside them.
+    func testABrandCheckIsSignedOnlyWhenItsPromptAndHostsAreTheForms() throws {
+        let sent = try XCTUnwrap(try brandAnswer("brand-kit-check.json")["answer"])
+        let check = try XCTUnwrap(try TafsCloud.BrandCheck.read(try JCS.canonical(sent)))
+        XCTAssertEqual(check.formHosts, ["acme.example", "play.google.com"])
+        XCTAssertTrue(check.signable)
+
+        guard case .object(let answer) = sent else { return XCTFail() }
+        func variant(_ change: (inout [String: JCS.Value]) -> Void) throws -> TafsCloud.BrandCheck? {
+            var a = answer
+            change(&a)
+            return try TafsCloud.BrandCheck.read(try JCS.canonical(.object(a)))
+        }
+        let elsewhere = try XCTUnwrap(try variant { $0["hosts_ascii"] = .array([.string("evil.example"), .string("play.google.com")]) })
+        XCTAssertFalse(elsewhere.signable, "a host that isn't the form's link")
+        let reordered = try XCTUnwrap(try variant { $0["hosts_ascii"] = .array([.string("play.google.com"), .string("acme.example")]) })
+        XCTAssertFalse(reordered.signable, "the form's hosts, in its order")
+        let silent = try XCTUnwrap(try variant { $0["prompt"] = .string("Use this brand kit? Mail will come from \"Acme support\".") })
+        XCTAssertFalse(silent.signable, "a prompt that leaves the hosts out")
+        let nameless = try XCTUnwrap(try variant { $0["prompt"] = .string("Use this brand kit? It links to acme.example, play.google.com.") })
+        XCTAssertFalse(nameless.signable, "a prompt that leaves the sender out")
+        let hidden = try XCTUnwrap(try variant { $0["prompt"] = .string((check.prompt) + "\u{202E}") })
+        XCTAssertFalse(hidden.signable, "a prompt with a direction character")
+
+        let body = try JCS.parse(try check.putBody())
+        XCTAssertEqual(body["kit_sha256"]?.string, check.kitSHA256)
+        guard case .object(var members) = body else { return XCTFail() }
+        members["kit_sha256"] = nil
+        XCTAssertEqual(JCS.Value.object(members), check.signedForm, "the form's members, as signed, and nothing more")
+    }
+
     /// The two refusals as the screen shows them: tafs cloud's words and its `brand_*` code.
     func testBrandRefusalsReadAsTafsCloudSendsThem() throws {
         let refused = try brandAnswer("brand-kit-refused.json")
