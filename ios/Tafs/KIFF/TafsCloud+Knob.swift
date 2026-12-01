@@ -432,9 +432,10 @@ extension TafsCloud {
                 how = try c.decodeIfPresent(String.self, forKey: .how) ?? "oauth"
                 state = try c.decodeIfPresent(String.self, forKey: .state) ?? "available"
                 grant = try c.decodeIfPresent(String.self, forKey: .grant)
+                // tafs cloud's words through `visible`, as every other line of theirs: no direction character reaches a row.
                 func words(_ k: CodingKeys) -> String? {
                     ((try? c.decodeIfPresent(String.self, forKey: k)) ?? nil)
-                        .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap { $0.isEmpty ? nil : $0 }
+                        .map { KIFFMapping.visible($0).trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap { $0.isEmpty ? nil : $0 }
                 }
                 name = words(.name)
                 subtitle = words(.subtitle)
@@ -445,7 +446,7 @@ extension TafsCloud {
                 connectedFlag = ((try? c.decodeIfPresent(Bool.self, forKey: .connectedFlag)) ?? nil) ?? false
                 // [{taf, name}], each by tafs cloud's name; anything else reads as none sent.
                 usedBy = ((try? c.decodeIfPresent([Named].self, forKey: .usedBy)) ?? nil)?
-                    .compactMap { $0.name?.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+                    .compactMap { $0.name.map { KIFFMapping.visible($0).trimmingCharacters(in: .whitespacesAndNewlines) } }.filter { !$0.isEmpty }
                 // A list it can't read is none sent: every taf you manage, as before, never a guess from half a list.
                 neededBy = ((try? c.decodeIfPresent([UsedBy].self, forKey: .neededBy)) ?? nil)?.filter { !$0.taf.isEmpty }
                 misplaced = ((try? c.decodeIfPresent([Misplaced].self, forKey: .misplaced)) ?? nil) ?? []
@@ -475,7 +476,7 @@ extension TafsCloud {
             init(from decoder: Decoder) throws {
                 let c = try decoder.container(keyedBy: CodingKeys.self)
                 taf = try c.decodeIfPresent(String.self, forKey: .taf) ?? ""
-                name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+                name = KIFFMapping.visible(try c.decodeIfPresent(String.self, forKey: .name) ?? "")
             }
         }
         /// A removed taf's live connection, with the live tafs whose Cards still use it: Clear keeps those.
