@@ -6668,6 +6668,18 @@ class AppModel(
     _state.update { it.copy(windowWords = null, windowSetup = null) }
   }
 
+  /**
+   * The confirm after the vendor's page: the approval window this step opened ended when that page took the screen (the window
+   * closes on leaving, `wentToBackground`), so a confirm signed in it is refused, and asking again would start a new sign-in. It
+   * asks for its own fingerprint, in [reason]'s words (the step's own: "Connect Stripe to Refunds"), and the approval key signs
+   * it. A step that rode no window, or a phone with no approval key, confirms as before.
+   */
+  private suspend fun confirmAfterVendor(grantId: String, code: String, reason: String): bot.tafs.app.kiff.Grant {
+    if (planque.window == null || signer.approvalPublicKeyDER.isEmpty()) return planque.confirm(grantId, code)
+    val signer = signer
+    return planque.confirmWithApprovalKey(grantId, code) { built -> signer.signApproval(reason, built) }
+  }
+
   /** Whether [grantId] uses the owner's own Chrome, as this phone holds the grant. */
   private fun ownChrome(grantId: String): Boolean = _state.value.grants.firstOrNull { it.id == grantId }?.request?.usesOwnChrome == true
 
@@ -6703,7 +6715,7 @@ class AppModel(
           else {
             // Back from the vendor: connected only once planque says so, never because the page closed.
             _state.update { it.copy(connectStep = CoachWords.CHECKING_SIGN_IN) }
-            val connected = planque.confirm(p.grant, signedIn.code)
+            val connected = confirmAfterVendor(p.grant, signedIn.code, asked.reason)
             if (connected.connected || connected.listed) Came.Of("connected") else Came.Of("failed", why = "the sign-in came back, but the connection is ${connected.status}")
           }
         }

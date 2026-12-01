@@ -228,6 +228,44 @@ class ApprovalWindowTest {
     assertTrue(header, header.contains(",v1=dev"))
   }
 
+  /**
+   * A confirm after the vendor's page is signed by the approval key behind its own fingerprint, never in the window the step rode:
+   * that window ended when the vendor's page took the screen (1 Dec, a Stripe confirm refused four times as "device key short of
+   * the route"). `v1`, no `w=`, the signature over planque's message for exactly this request, timed when the person approved.
+   */
+  @Test fun aConfirmWithTheApprovalKeyIsSignedOutsideAnyWindow() = runTest {
+    val planque = PlanqueClient(transport, "https://planque.example").also {
+      it.tenant = "t_01"
+      it.deviceId = "dev_phone"
+      it.signer = { "dev" }
+      it.window = window
+    }
+    transport.answer("POST /v1/accounts/t_01/grants/g1/confirm", 200, """{"id":"g1","status":"connected","vendor":"Stripe"}""")
+    var built: ByteArray? = null
+    planque.confirmWithApprovalKey("g1", "c0de") { build -> built = build(); "approval" }
+    val sent = transport.requestsTo("POST /v1/accounts/t_01/grants/g1/confirm").single()
+    val header = sent.headers["Planque-Device-Signature"]!!
+    assertTrue(header, Regex("^t=[^,]+,v1=approval,d=dev_phone$").matches(header))
+    val at = header.substringAfter("t=").substringBefore(",")
+    val expected = PlanqueClient.messageWindow("https://planque.example", "t_01", "POST", "/v1/accounts/t_01/grants/g1/confirm", sent.body!!, at, null)
+    assertTrue("signed over this request's own message", expected.contentEquals(built))
+    assertEquals("the window the step rode is left as it was for the step's own calls", window, planque.window)
+  }
+
+  @Test fun aConfirmWhoseSignerNeverBuiltTheMessageSendsNothing() = runTest {
+    val planque = PlanqueClient(transport, "https://planque.example").also {
+      it.tenant = "t_01"
+      it.deviceId = "dev_phone"
+    }
+    try {
+      planque.confirmWithApprovalKey("g1", "c0de") { "approval" }
+      fail("refused")
+    } catch (e: PlanqueError.NotSigning) {
+      // nothing signed over this request
+    }
+    assertTrue(transport.requestsTo("POST /v1/accounts/t_01/grants/g1/confirm").isEmpty())
+  }
+
   @Test fun planqueSignsInTheWindowItIsGivenAndSaysWhenItEnded() = runTest {
     val planque = PlanqueClient(transport, "https://planque.example").also {
       it.tenant = "t_01"
