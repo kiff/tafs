@@ -11156,7 +11156,7 @@ final class AppModel: ObservableObject {
             guard let tenant = kiffTenant else { throw PlanqueClient.PlanqueError.server(status: 401, message: Words.SignIn.againToSign) }
             let words = Words.Connect.Picked.sign(app: vendor ?? held?.vendor ?? "", files: PlanqueClient.Grant.shownTitles(files))
             connectStep = words
-            _ = try await signer.sign(Data("tafs.picked.v1|\(tenant)|\(grantID)|\(files.map(\.id).joined(separator: ","))".utf8), reason: words)
+            _ = try await signer.sign(Data("tafs.picked.v1|\(tenant)|\(grantID)|\(files.map(\.id).joined(separator: ","))".utf8), reason: words, grants: true)
         }
         return try await planque.confirm(grantID: grantID, code: code, picked: files?.map(\.id))
     }
@@ -11177,7 +11177,7 @@ final class AppModel: ObservableObject {
         let gen = accountGeneration
         let ask = Words.Connect.Picked.change
         do {
-            _ = try await signer.sign(Data("tafs.picking.v1|\(tenant)|\(grant.id)".utf8), reason: ask)
+            _ = try await signer.sign(Data("tafs.picking.v1|\(tenant)|\(grant.id)".utf8), reason: ask, grants: true)
         } catch { return false }
         guard gen == accountGeneration else { return false }
         let signer = self.signer
@@ -11212,7 +11212,7 @@ final class AppModel: ObservableObject {
         let ids = files.map(\.id)
         let reason = Words.Connect.Picked.sign(app: grant.vendor, files: PlanqueClient.Grant.shownTitles(files))
         do {
-            _ = try await signer.sign(Data("tafs.picked.v1|\(tenant)|\(grant.id)|\(ids.joined(separator: ","))".utf8), reason: reason)
+            _ = try await signer.sign(Data("tafs.picked.v1|\(tenant)|\(grant.id)|\(ids.joined(separator: ","))".utf8), reason: reason, grants: true)
         } catch { return false }
         guard gen == accountGeneration else { return false }
         planque.signer = { try signer.signConfirmed($0) }

@@ -29,6 +29,14 @@ final class FaceIDSigner: ApprovalSigning {
         quiet.append(String(decoding: message, as: UTF8.self))
         return "signature"
     }
+
+    /// The prompts that took Face ID or Touch ID only (`grants`), since what they sign widens what a taf can reach.
+    var granting: [String] = []
+
+    func sign(_ message: Data, reason: String, grants: Bool) async throws -> String {
+        if grants { granting.append(String(decoding: message, as: UTF8.self)) }
+        return try await sign(message, reason: reason)
+    }
 }
 
 /// The vendor's sign-in page, played by the test: it answers with `callback`.
@@ -688,6 +696,7 @@ final class PlanqueTests: XCTestCase {
         XCTAssertEqual(connected?.status, "connected", model.lastError ?? "")
         XCTAssertEqual(signer.prompts.count, 2, "the approval's Face ID, then one naming the files")
         XCTAssertEqual(signer.prompts.last, "tafs.picked.v1|t_01|g_01|sh_b,sh_a")
+        XCTAssertTrue(signer.granting.contains("tafs.picked.v1|t_01|g_01|sh_b,sh_a"), "Face ID only: no passcode signs the files")
         XCTAssertEqual(signer.reasons.last, Words.Connect.Picked.sign(app: "Stripe", files: "Leads, Budget"))
         let confirm = body(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/confirm").first)
         XCTAssertEqual(confirm["confirm"] as? String, "c0de")
@@ -744,6 +753,7 @@ final class PlanqueTests: XCTestCase {
         XCTAssertTrue(changed, model.pickedErrors["g_01"] ?? "")
         XCTAssertEqual(vendor.opened, [URL(string: "https://planque.test/oauth/pick#k=key1")!])
         XCTAssertEqual(signer.prompts, ["tafs.picking.v1|t_01|g_01", "tafs.picked.v1|t_01|g_01|sh_c,sh_a"])
+        XCTAssertEqual(signer.granting, signer.prompts, "both prompts take Face ID only")
         XCTAssertEqual(signer.reasons, [Words.Connect.Picked.change, Words.Connect.Picked.sign(app: "Stripe", files: "Q4 plan, Budget")])
         XCTAssertEqual(body(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/picked").first)["picked"] as? [String], ["sh_c", "sh_a"])
         for request in sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/picking") + sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/picked") {
