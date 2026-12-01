@@ -814,7 +814,7 @@ export const pl: Words = {
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} wysłał odpowiedź do ${who}${about}:`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}: odpowiedź do ${who} czeka na Ciebie`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf} nie mógł odpowiedzieć ${who}${about}, a wiadomość czeka na Ciebie: nic nie zostało wysłane. Otwórz aplikację tafs, aby odpowiedzieć.`,
-  door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf} napisał odpowiedź do ${who}${about} i czeka ona na Ciebie: nic nie zostało wysłane. Jest oczekujące z tego powodu: ${reasons}. Otwórz aplikację tafs, aby ją przeczytać, a potem wyślij ją lub odrzuć.`,
+  door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf} napisał odpowiedź do ${who}${about} i czeka ona na Ciebie: nic nie zostało wysłane. Pozostaje oczekująca. Powód: ${reasons}. Otwórz aplikację tafs, aby ją przeczytać, a potem wyślij ją lub odrzuć.`,
   door_mail_reasons_join: "; ",
   door_mail_held_text: (taf: string, who: string, about: string) => `${taf} napisał odpowiedź do ${who}${about} i czeka ona na Ciebie: nic nie zostało wysłane. Wyślij ją lub odrzuć w aplikacji tafs. Jej tekst, z nieaktywnymi linkami i adresami:`,
   door_concern_doc_link: "zawiera link do dokumentu lub folderu",

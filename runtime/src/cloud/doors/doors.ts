@@ -638,7 +638,9 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
         await cfg.email.send({
           from: `${taf.name.replace(/[<>"\n]/g, "")} <${from}>`, to: owner,
           subject: ow.door_mail_answered_subject(oneLine(taf.name, HELD_MAIL.nameChars), oneLine(reply.name || reply.to, HELD_MAIL.nameChars)),
-          text: `${ow.door_mail_answered_body(taf.name, oneLine(reply.name || reply.to, HELD_MAIL.nameChars), reply.subject ? ow.door_mail_about(oneLine(reply.subject, HELD_MAIL.subjectChars)) : "")}\n\n${text}`,
+          // What a stranger steered the taf into writing is never live in the owner's inbox: the sent text, the
+          // writer's name and subject have their links, domains and addresses inactive, as a held reply's (defang).
+          text: `${ow.door_mail_answered_body(taf.name, defang(oneLine(reply.name || reply.to, HELD_MAIL.nameChars)), reply.subject ? ow.door_mail_about(defang(oneLine(reply.subject, HELD_MAIL.subjectChars))) : "")}\n\n${defang(text)}`,
           idempotencyKey: hash("door-owner", ref), notice: true,
         });
         done.add(place);

@@ -3111,6 +3111,22 @@ describe("a door that answers any proven sender", () => {
     expect(answered.text.endsWith("Refunded.")).toBe(true);
   });
 
+  // The answer that went was steered by a stranger's mail too: its copy to the owner has no live link either.
+  it("mails the owner's copy of an answer that went with its links and domains inactive", async () => {
+    const w = world();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await send(w, "PUT", `/v1/tafs/${REFUNDS}/results`, { token: "ana", body: { places: ["door_reply", "owner_email"] } });
+    await emailHook(w, mail(w, { from: "Ben at pay.evil.example <ben@partner.example>", subject: "See shop.evil.example" }));
+    await finish(w, w.agents.runs.find((x) => x.agent === REFUNDS)!, "Confirm at https://evil.example/x or evil.example/y.");
+    const copy = w.outbox.find((o) => o.to === "ana@acme.example")!;
+    expect(copy.text).toContain("hxxps://evil[.]example/x");
+    expect(copy.text).not.toMatch(/https?:\/\//i);
+    expect(copy.text).not.toMatch(/evil\.example/i);
+    // The writer got what the taf wrote, as it was.
+    expect(w.outbox.find((o) => o.to === "ben@partner.example")!.text).toContain("https://evil.example/x");
+  });
+
   it("mails nothing about a held reply when Email me is off", async () => {
     const w = world();
     await emailDoor(w, "ask");

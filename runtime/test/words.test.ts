@@ -362,6 +362,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
       uruchomienie: ["uruchomienia", "uruchomieniu"], // "nie rozpoczęto uruchomienia", "przy następnym uruchomieniu"
       "próba": ["próbę"], // "uruchom wersję jako próbę"
       "połączenie": ["połączenia"], // "tekst KIFF dla tego połączenia", "stan połączenia"
+      oczekujące: ["oczekująca"], // a held reply (odpowiedź) is feminine: "Pozostaje oczekująca"
     },
   };
 
