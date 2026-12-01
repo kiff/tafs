@@ -245,7 +245,7 @@ final class ConnectionSheetTests: XCTestCase {
         XCTAssertEqual(grant.request.browser?.shownChromeName, "Office Chrome")
         XCTAssertNil(PlanqueClient.Grant.shown("\u{202E}"), "only a direction mark: none")
         // A paired Chrome's name is drawn clean on "move to", and kept as paired, since a re-pairing's signature names it.
-        let chrome = try KIFFClient.decoder.decode(PlanqueClient.Chrome.self, from: Data(#"{"id":"c2","name":"Home \u202eMac"}"#.utf8))
+        let chrome = try KIFFClient.decoder.decode(PlanqueClient.Chrome.self, from: Data(#"{"chrome_id":"c2","name":"Home \u202eMac"}"#.utf8))
         XCTAssertEqual(chrome.shownName, "Home Mac")
         XCTAssertEqual(chrome.name.unicodeScalars.filter { $0.value == 0x202E }.count, 1)
     }
