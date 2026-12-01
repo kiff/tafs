@@ -419,6 +419,7 @@ export const lv: Words = {
   refusal_halted_account: "Tavs konts ir apturēts: neviens tavs taf, ieskaitot Coach, nedarbojas, kamēr tas netiek atsākts.",
   work_paused: "Iepauzēts",
   work_from_chat: "Strādā no savas tērzēšanas",
+  work_from_doors: "Strādā no savām durvīm un tērzēšanas",
   work_next_run: (t: When) => `Nākamā izpilde ${at(t)}`,
   work_last_done: (t: When) => `Pēdējo reizi izdarīts ${at(t)}`,
   work_nothing_yet: "Pagaidām nekā",

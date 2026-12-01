@@ -419,6 +419,7 @@ export const th: Words = {
   refusal_halted_account: "บัญชีของคุณถูกหยุดไว้: ไม่มี taf ของคุณทำงานเลย รวมถึง Coach จนกว่าจะเปิดต่อ",
   work_paused: "หยุดชั่วคราวแล้ว",
   work_from_chat: "ทำงานจากแชตของมัน",
+  work_from_doors: "ทำงานจากประตูและแชตของมัน",
   work_next_run: (t: When) => `การรันถัดไป${at(t)}`,
   work_last_done: (t: When) => `เสร็จครั้งล่าสุด${at(t)}`,
   work_nothing_yet: "ยังไม่มี",

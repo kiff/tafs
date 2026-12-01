@@ -94,6 +94,26 @@ final class AllowFromNowOnTests: XCTestCase {
         XCTAssertTrue(try signs(Self.draft()))
     }
 
+    /// An opening (K4) is a term: a draft that opens what the Card in force doesn't, or opens it otherwise, isn't what was
+    /// offered. The same opening kept as it is, in any order, is (Android's `aDraftThatOpensACategoryTheOfferDidntNameIsntSigned`).
+    func testADraftThatOpensWhatTheOfferDidntNameIsntSigned() throws {
+        func refund(_ cap: String, opens: String?) -> String {
+            let plain = Self.refund(cap)
+            guard let opens else { return plain }
+            return String(plain.dropLast()) + #","opens":\#(opens)}"#
+        }
+        let money = #"[{"class":"money"}]"#
+        XCTAssertTrue(try signs(Self.card("\(Self.g)[\(refund(Self.raised, opens: nil))]", "\(Self.g)[\(refund(Self.cap, opens: nil))]")), "as offered")
+        XCTAssertFalse(try signs(Self.card("\(Self.g)[\(refund(Self.raised, opens: money))]", "\(Self.g)[\(refund(Self.cap, opens: nil))]")), "an opening filled")
+        XCTAssertTrue(try signs(Self.card("\(Self.g)[\(refund(Self.raised, opens: money))]", "\(Self.g)[\(refund(Self.cap, opens: money))]")), "kept")
+        let two = #"[{"class":"category","argument":"mcc","value":"5411"},{"class":"money"}]"#
+        let twoSwapped = #"[{"class":"money"},{"class":"category","argument":"mcc","value":"5411"}]"#
+        XCTAssertTrue(try signs(Self.card("\(Self.g)[\(refund(Self.raised, opens: twoSwapped))]", "\(Self.g)[\(refund(Self.cap, opens: two))]")), "the same, in another order")
+        let otherValue = #"[{"class":"category","argument":"mcc","value":"5999"},{"class":"money"}]"#
+        XCTAssertFalse(try signs(Self.card("\(Self.g)[\(refund(Self.raised, opens: otherValue))]", "\(Self.g)[\(refund(Self.cap, opens: two))]")), "another value")
+        XCTAssertFalse(try signs(Self.card("\(Self.g)[\(refund(Self.raised, opens: nil))]", "\(Self.g)[\(refund(Self.cap, opens: money))]")), "an opening dropped is a change too")
+    }
+
     func testAnotherFigureAnotherCardARetiredCardOrANewCardIsNotWhatWasOffered() throws {
         XCTAssertFalse(try signs(Self.draft(max: 50000)), "another figure")
         let other = #",{"revises":"c2","grants":[{"action":"list_charges"}],"current":{"grants":[{"action":"list_charges"},{"action":"create_refund"}]}}"#

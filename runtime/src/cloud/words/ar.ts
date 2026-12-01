@@ -484,6 +484,7 @@ export const ar: Partial<Words> = {
   refusal_halted_account: "حسابك موقوف: لا يعمل أي من الـ tafs الخاصة بك، ولا Coach، حتى يُستأنف.",
   work_paused: "متوقف مؤقتًا",
   work_from_chat: "يعمل من محادثته",
+  work_from_doors: "يعمل من أبوابه ومحادثته",
   work_last_done: (t) => `آخر تنفيذ في ${bare(t)}`,
   work_nothing_yet: "لا شيء بعد",
   code_ai_unavailable: "مزوّد الذكاء الاصطناعي لدينا لا يخدمنا الآن، لذا توقف هذا ولم يستخدم أيًّا من أرصدتك. المشكلة من جهتنا لا من جهتك: حاول مرة أخرى بعد قليل.",

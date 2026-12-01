@@ -61,6 +61,10 @@ describe("a taf's work, as both apps show it", () => {
     // Halted comes before anything; a taf with no schedule says it works from its chat; one with a schedule, its next run.
     expect(summaryOf([run({ status: "RUNNING" })], { halted: true }, "UTC", NOW)).toEqual({ status: "halted", line: "Halted · resume it from Halt", needs_you: 0 });
     expect(summaryOf([], { unscheduled: true }, "UTC", NOW).line).toBe("Works from its chat");
+    // With an open door, its doors start it too (1 Dec: a support inbox read "Works from its chat").
+    expect(summaryOf([], { unscheduled: true, doors: true }, "UTC", NOW).line).toBe("Works from its doors and its chat");
+    // A schedule says its next run, door or not.
+    expect(summaryOf([], { doors: true, next: "2026-10-23T09:00:00Z" }, "UTC", NOW).line).not.toContain("doors");
     expect(summaryOf([], { next: "2026-10-31T07:00:00Z" }, "Europe/Tallinn", NOW).line).toBe("Next run Sat 09:00");
   });
 

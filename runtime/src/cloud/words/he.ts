@@ -482,6 +482,7 @@ export const he: Partial<Words> = {
   refusal_halted_account: "החשבון שלך מושבת: אף אחד מה-tafs שלך לא רץ, כולל Coach, עד שיחודש.",
   work_paused: "מושהה",
   work_from_chat: "עובד מהשיחה שלו",
+  work_from_doors: "עובד מהדלתות ומהשיחה שלו",
   work_last_done: (t) => `בוצע לאחרונה ב-${bare(t)}`,
   work_nothing_yet: "עדיין כלום",
   code_ai_unavailable: "ספק ה-AI שלנו לא משרת אותנו כרגע, ולכן זה נעצר ולא השתמש באף אחד מהקרדיטים שלך. הבעיה אצלנו, לא אצלך: יש לנסות שוב קצת מאוחר יותר.",

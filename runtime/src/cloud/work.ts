@@ -18,6 +18,8 @@ export type WorkStatus = "halted" | "needs_you" | "retrying" | "working" | "wait
 /** What else says where a taf stands: halted, its schedule off, no schedule at all, its next run. */
 export interface TafNow {
   paused?: boolean; halted?: boolean; unscheduled?: boolean; next?: string | null; fired?: Fired[];
+  /** It has an open door: with no schedule, it works from its doors as well as its chat. */
+  doors?: boolean;
   /** The app its check reads, by its connection's own name (connections.ts checkAppOf): its lines name it, else "the app". */
   checkApp?: string;
 }
@@ -336,7 +338,7 @@ export function requestOf(r: Run, zone: string, now: Date, sent: Sent[] = [], ag
 /** `dead`: the lines of its hand-offs the receiving taf didn't finish (delivery.ts), each one the managers' to send again. */
 export function summaryOf(runs: Run[], how: boolean | TafNow, zone: string, now: Date, lang: Lang = "en", health?: Health, dead: string[] = []): WorkSummary {
   const w = wordsIn(lang);
-  const { paused = false, halted = false, unscheduled = false, next = null, fired = [], checkApp } = typeof how === "boolean" ? { paused: how } as TafNow : how;
+  const { paused = false, halted = false, unscheduled = false, next = null, fired = [], checkApp, doors = false } = typeof how === "boolean" ? { paused: how } as TafNow : how;
   // Halted stops everything, its holds included: that comes first.
   if (halted) return { status: "halted", line: w.work_halted, needs_you: 0 };
   const recent = runs.filter((r) => now.getTime() - Date.parse(r.updated) < NEEDS_YOU_DAYS * 86_400_000);
@@ -370,7 +372,7 @@ export function summaryOf(runs: Run[], how: boolean | TafNow, zone: string, now:
   if (ended && !unscheduled && (ended.status === "ERROR" || (ended.stop && ended.stop !== "answered"))) {
     return { status: "idle", line: requestOf(ended, zone, now, [], undefined, [], lang).line, needs_you: 0, attention: true };
   }
-  if (unscheduled) return { status: "idle", line: w.work_from_chat, needs_you: 0 };
+  if (unscheduled) return { status: "idle", line: doors ? w.work_from_doors : w.work_from_chat, needs_you: 0 };
   if (next) return { status: "idle", line: w.work_next_run(whenIn(next, zone, now, lang)), needs_you: 0 };
   const last = runs.find((r) => r.status === "COMPLETED");
   // The last one cut off at a cap says so, as its request does.

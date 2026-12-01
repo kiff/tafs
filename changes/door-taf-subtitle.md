@@ -1,0 +1,1 @@
+- tafs cloud: a taf with no schedule and an open door reads "Works from its doors and its chat" on Home and its work page, not "Works from its chat".

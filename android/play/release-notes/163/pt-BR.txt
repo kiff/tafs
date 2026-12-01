@@ -1,0 +1,3 @@
+• Quando "Aprovar" não dá certo em uma etapa do Coach, o motivo agora aparece acima do botão, e não escondido embaixo.
+• Nas telas em que você aprova um Card, caracteres ocultos em um nome não podem mais mudar como um valor ao lado é lido.
+• "Permitir a partir de agora" verifica tudo o que um Card abre antes de você aprová-lo.

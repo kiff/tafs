@@ -1,0 +1,3 @@
+• Wenn „Genehmigen“ bei einem Schritt von Coach nicht durchgeht, steht der Grund jetzt über der Schaltfläche statt verdeckt darunter.
+• Auf den Bildschirmen, auf denen du eine Card genehmigst, können versteckte Zeichen in einem Namen nicht mehr verändern, wie ein Betrag daneben gelesen wird.
+• „Ab jetzt erlauben“ prüft alles, was eine Card öffnet, bevor du sie genehmigst.

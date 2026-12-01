@@ -425,6 +425,7 @@ export const fr: Words = {
   refusal_halted_account: "Votre compte est bloqué : aucun de vos tafs ne tourne, Coach compris, jusqu'à ce qu'il soit repris.",
   work_paused: "En pause",
   work_from_chat: "Travaille depuis son chat",
+  work_from_doors: "Travaille depuis ses portes et son chat",
   work_next_run: (t) => `Prochaine exécution ${at(t)}`,
   work_last_done: (t) => `Dernière exécution terminée ${at(t)}`,
   work_nothing_yet: "Rien pour l'instant",

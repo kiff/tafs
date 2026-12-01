@@ -419,6 +419,7 @@ export const id: Words = {
   refusal_halted_account: "Akun Anda dihentikan: tidak ada taf Anda yang berjalan, termasuk Coach, sampai dilanjutkan.",
   work_paused: "Dijeda",
   work_from_chat: "Bekerja dari obrolannya",
+  work_from_doors: "Bekerja dari pintu dan obrolannya",
   work_next_run: (t: When) => `Proses berikutnya ${at(t)}`,
   work_last_done: (t: When) => `Terakhir selesai ${at(t)}`,
   work_nothing_yet: "Belum ada",
