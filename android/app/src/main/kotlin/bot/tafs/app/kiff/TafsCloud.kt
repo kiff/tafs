@@ -1020,6 +1020,13 @@ class TafsCloud(
     send("DELETE", path, extra = mapOf("KIFF-Device-Signature" to signature))
   }
 
+  /**
+   * The door's answer settings (`replies`, `proven_senders`): [body] as [doorAnswersBody] built it. Turning either on carries the
+   * person's signature over exactly this request ([signature]); turning them off carries none.
+   */
+  suspend fun setDoorAnswers(path: String, body: ByteArray, signature: String?): Door =
+    door(KiffClient.json.decodeFromString<DoorResponse>(String(send("PATCH", path, body, signature?.let { mapOf("KIFF-Device-Signature" to it) } ?: emptyMap()))))
+
   /** Opening a paused `api` door again re-admits its caller, so it's signed, as a new key is. */
   suspend fun reopenApiDoor(path: String, signature: String): Door =
     door(KiffClient.json.decodeFromString<DoorResponse>(String(send("PATCH", path, REOPEN_BODY, mapOf("KIFF-Device-Signature" to signature)))))
