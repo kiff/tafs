@@ -1,0 +1,3 @@
+• An email door that can prove who writes now has two switches: answer any proven address, and send its replies by itself. Turning either on takes your fingerprint.
+• Cancel on an app's sign-in page now ends that sign-in, so its link can't finish later.
+• When a change to a door is refused, the reason now shows where you tapped.
