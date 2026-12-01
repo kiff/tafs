@@ -396,7 +396,8 @@ private fun ScalingLazyListScope.keptInboxPage(inbox: List<InboxItem>, calls: Li
     line(Words.Watch.inboxEmpty)
     return
   }
-  for (entry in inbox) item {
+  for (entry in inbox) {
+    item {
     val call = if (entry.kind == InboxItem.Kind.HELD) calls?.firstOrNull { it.holdId == entry.ref } else null
     // A held call Needs you still holds opens whole (step vi), where Refuse and Approve on your phone are; tapping reads the line.
     Card(onClick = { act.openItem(entry); call?.let(openCall) }, modifier = Modifier.fillMaxWidth().testTag(INBOX_ITEM + entry.id)) {
@@ -417,9 +418,12 @@ private fun ScalingLazyListScope.keptInboxPage(inbox: List<InboxItem>, calls: Li
             call.amount?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
           }
         }
-        Button(onClick = { act.dismissItem(entry.id) }, modifier = Modifier.fillMaxWidth(), colors = neutralButton(onCard = true)) { Text(Words.Watch.dismiss) }
       }
     }
+    }
+    // Dismiss is its own row under the line, as every other button on the watch: inside the card it made the card reach the
+    // round face's narrow foot, where its corners were cut (Wear OS app quality, round screens).
+    item { Button(onClick = { act.dismissItem(entry.id) }, modifier = Modifier.fillMaxWidth().testTag(INBOX_DISMISS + entry.id), colors = neutralButton()) { Text(Words.Watch.dismiss) } }
   }
   if (inbox.any { it.read }) item { Button(onClick = act.clearRead, modifier = Modifier.fillMaxWidth(), colors = neutralButton()) { Text(Words.Watch.clearRead) } }
 }
@@ -427,6 +431,7 @@ private fun ScalingLazyListScope.keptInboxPage(inbox: List<InboxItem>, calls: Li
 /** Test tags for an Inbox line and its unread dot, by the line's id. */
 internal const val INBOX_ITEM = "inbox-item:"
 internal const val UNREAD_DOT = "unread-dot:"
+internal const val INBOX_DISMISS = "inbox-dismiss:"
 
 /** Each taf with its state, and nothing else: a tap opens its page; halting is in the menu and in a taf's settings. */
 private fun ScalingLazyListScope.tafsPage(shown: WatchModel.Shown.Read, act: Actions) {
