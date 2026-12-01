@@ -1092,11 +1092,11 @@ export const et: Words = {
     },
     sign_heading: "Mida sa allkirjastad",
     sign_footers: "Jalused igas keeles, mille sa allkirjastad",
-    sign_hosts: "Sinu kirjad lingivad ainult nendele saitidele",
+    sign_hosts: "Sinu brändikomplekti lingid",
     unread: "tafs ei saanud sinu brändikomplekti siin näidata. Sinu kirjad kasutavad endiselt viimast, mille sa allkirjastasid. Proovi hiljem uuesti.",
     signed_line: (date: string, version: number) => `Allkirjastatud ${date} · versioon ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Kas kasutada seda brändikomplekti? Sinu tafide kirjad tulevad siis saatjalt „${name}”${hosts.length ? ` ja lingivad ainult aadressidele ${hosts.join(", ")}` : ", ilma linkideta"}.`,
+      `Kas kasutada seda brändikomplekti? Sinu tafide kirjad tulevad siis saatjalt „${name}”${hosts.length ? `, nende enda linkidega: ${hosts.join(", ")}` : ", ilma enda linkideta"}.`,
     refused: {
       field_missing: (field: string) => `Täida väli „${field}”.`,
       too_long: (field: string, max: number) => `Väli „${field}” on liiga pikk: kõige rohkem ${max} märki.`,

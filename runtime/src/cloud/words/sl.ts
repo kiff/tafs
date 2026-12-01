@@ -1092,11 +1092,11 @@ export const sl: Words = {
     },
     sign_heading: "Kaj podpisujete",
     sign_footers: "Noge v vsakem jeziku, ki ga podpisujete",
-    sign_hosts: "Vaša pošta bo vsebovala povezave samo na ta spletna mesta",
+    sign_hosts: "Povezave v vašem kompletu znamke",
     unread: "tafs tukaj ni mogel prikazati vašega kompleta znamke. Vaša pošta še vedno uporablja zadnjega, ki ste ga podpisali. Poskusite znova pozneje.",
     signed_line: (date: string, version: number) => `Podpisano ${date} · različica ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Želite uporabiti ta komplet znamke? Pošta vaših tafov bo prihajala od „${name}“${hosts.length ? ` in bo vsebovala povezave samo na ${hosts.join(", ")}` : ", brez povezav"}.`,
+      `Želite uporabiti ta komplet znamke? Pošta vaših tafov bo prihajala od „${name}“${hosts.length ? `, s temi lastnimi povezavami: ${hosts.join(", ")}` : ", brez lastnih povezav"}.`,
     refused: {
       field_missing: (field: string) => `Izpolnite polje „${field}“.`,
       too_long: (field: string, max: number) => `Polje „${field}“ je predolgo: največ ${max} znakov.`,

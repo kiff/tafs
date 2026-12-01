@@ -1101,11 +1101,11 @@ export const nl: Words = {
     },
     sign_heading: "Wat je ondertekent",
     sign_footers: "Voetteksten, in elke taal die je ondertekent",
-    sign_hosts: "Je mail linkt alleen naar deze sites",
+    sign_hosts: "De links in je merkkit",
     unread: "tafs kon je merkkit hier niet tonen. Je mail gebruikt nog steeds de laatste die je ondertekende. Probeer het later opnieuw.",
     signed_line: (date: string, version: number) => `Ondertekend op ${date} · versie ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Deze merkkit gebruiken? Mail van je tafs komt dan van ‘${name}’${hosts.length ? ` en linkt alleen naar ${hosts.join(", ")}` : ", zonder links"}.`,
+      `Deze merkkit gebruiken? Mail van je tafs komt dan van ‘${name}’${hosts.length ? `, met deze eigen links: ${hosts.join(", ")}` : ", zonder eigen links"}.`,
     refused: {
       field_missing: (field: string) => `Vul het veld ‘${field}’ in.`,
       too_long: (field: string, max: number) => `Het veld ‘${field}’ is te lang: hoogstens ${max} tekens.`,

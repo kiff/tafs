@@ -1092,11 +1092,11 @@ export const hu: Words = {
     },
     sign_heading: "Amit aláírsz",
     sign_footers: "Láblécek, minden nyelven, amelyen aláírsz",
-    sign_hosts: "A leveleid csak ezekre a webhelyekre linkelnek",
+    sign_hosts: "A márkacsomagod linkjei",
     unread: "A tafs nem tudta itt megjeleníteni a márkacsomagodat. A leveleid továbbra is az utoljára aláírt csomagot használják. Próbáld újra később.",
     signed_line: (date: string, version: number) => `Aláírva: ${date} · ${version}. verzió`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Használod ezt a márkacsomagot? A tafjaid levelei innen érkeznek: „${name}”${hosts.length ? `, és csak ide linkelnek: ${hosts.join(", ")}` : ", linkek nélkül"}.`,
+      `Használod ezt a márkacsomagot? A tafjaid levelei innen érkeznek: „${name}”${hosts.length ? `, ezekkel a saját linkekkel: ${hosts.join(", ")}` : ", saját linkek nélkül"}.`,
     refused: {
       field_missing: (field: string) => `Töltsd ki a(z) „${field}” mezőt.`,
       too_long: (field: string, max: number) => `A(z) „${field}” mező túl hosszú: legfeljebb ${max} karakter.`,

@@ -168,7 +168,7 @@ describe("Account > Brand", () => {
     // The vector every app recomputes: these fields, their exact JCS form, and its hash.
     expect(r.body.kit_sha256).toBe(createHash("sha256").update(r.body.jcs, "utf8").digest("hex"));
     contract("brand-kit-check", "POST /v1/brand/check: the request's fields, then the answer: the signed form (exactly the object hashed), its exact JCS form, which each app rebuilds from what it drew, its SHA-256 to sign, the hosts and the prompt.", { request: vector, answer: r.body });
-    expect(r.body.prompt).toBe('Use this brand kit? Mail from your tafs will come from "Acme support" and link to acme.example, play.google.com only.');
+    expect(r.body.prompt).toBe('Use this brand kit? Mail from your tafs will come from "Acme support", with these links of its own: acme.example, play.google.com.');
     const out = kitFieldsOf(vector, ["acme.example"], LANGUAGES);
     expect("fields" in out && r.body.kit_sha256).toBe("fields" in out ? kitSHA256(out.fields) : "");
     expect((await w.call("GET", "/v1/brand")).body.kit).toBeNull();

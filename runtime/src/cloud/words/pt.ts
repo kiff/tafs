@@ -1101,11 +1101,11 @@ export const pt: Words = {
     },
     sign_heading: "O que assina",
     sign_footers: "Rodapés, em cada língua que assina",
-    sign_hosts: "O seu e-mail só terá ligações para estes sites",
+    sign_hosts: "As ligações do seu kit de marca",
     unread: "O tafs não conseguiu mostrar aqui o seu kit de marca. O seu e-mail continua a usar o último que assinou. Tente novamente mais tarde.",
     signed_line: (date: string, version: number) => `Assinado a ${date} · versão ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Usar este kit de marca? O e-mail dos seus tafs virá de «${name}»${hosts.length ? ` e só terá ligações para ${hosts.join(", ")}` : ", sem ligações"}.`,
+      `Usar este kit de marca? O e-mail dos seus tafs virá de «${name}»${hosts.length ? `, com estas ligações próprias: ${hosts.join(", ")}` : ", sem ligações próprias"}.`,
     refused: {
       field_missing: (field: string) => `Preencha o campo «${field}».`,
       too_long: (field: string, max: number) => `O campo «${field}» é demasiado longo: no máximo ${max} caracteres.`,

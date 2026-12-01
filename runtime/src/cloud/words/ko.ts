@@ -1097,11 +1097,11 @@ export const ko: Words = {
     },
     sign_heading: "서명하는 내용",
     sign_footers: "서명하는 각 언어의 바닥글",
-    sign_hosts: "내 메일은 이 사이트에만 링크합니다",
+    sign_hosts: "내 브랜드 키트의 링크",
     unread: "tafs가 여기에 브랜드 키트를 표시하지 못했습니다. 내 메일은 마지막으로 서명한 키트를 계속 사용합니다. 나중에 다시 시도하세요.",
     signed_line: (date: string, version: number) => `${date} 서명 · 버전 ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `이 브랜드 키트를 사용할까요? 내 tafs의 메일은 “${name}” 이름으로 보내며${hosts.length ? ` ${hosts.join(", ")}에만 링크합니다` : " 링크는 넣지 않습니다"}.`,
+      `이 브랜드 키트를 사용할까요? 내 tafs의 메일은 “${name}” 이름으로 보내며${hosts.length ? `, 키트 자체 링크는 다음과 같습니다: ${hosts.join(", ")}` : ", 키트 자체 링크는 없습니다"}.`,
     refused: {
       field_missing: (field: string) => `“${field}” 항목을 입력하세요.`,
       too_long: (field: string, max: number) => `“${field}” 항목이 너무 깁니다. 최대 ${max}자입니다.`,

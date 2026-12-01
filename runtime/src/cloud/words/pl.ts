@@ -1101,11 +1101,11 @@ export const pl: Words = {
     },
     sign_heading: "Co podpisujesz",
     sign_footers: "Stopki w każdym języku, który podpisujesz",
-    sign_hosts: "Twoja poczta będzie zawierać linki tylko do tych witryn",
+    sign_hosts: "Linki w Twoim zestawie marki",
     unread: "tafs nie mógł tu wyświetlić Twojego zestawu marki. Twoja poczta nadal używa ostatniego zestawu podpisanego przez Ciebie. Spróbuj ponownie później.",
     signed_line: (date: string, version: number) => `Podpisano ${date} · wersja ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Użyć tego zestawu marki? Poczta od Twoich tafów będzie przychodzić od „${name}”${hosts.length ? ` i zawierać linki tylko do ${hosts.join(", ")}` : ", bez linków"}.`,
+      `Użyć tego zestawu marki? Poczta od Twoich tafów będzie przychodzić od „${name}”${hosts.length ? `, z tymi własnymi linkami: ${hosts.join(", ")}` : ", bez własnych linków"}.`,
     refused: {
       field_missing: (field: string) => `Wypełnij pole „${field}”.`,
       too_long: (field: string, max: number) => `Pole „${field}” jest za długie: najwyżej ${max} znaków.`,

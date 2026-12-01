@@ -1092,11 +1092,11 @@ export const hr: Words = {
     },
     sign_heading: "Što potpisujete",
     sign_footers: "Podnožja, na svakom jeziku koji potpisujete",
-    sign_hosts: "Vaša pošta sadržavat će poveznice samo na ova web-mjesta",
+    sign_hosts: "Poveznice u vašem kompletu brenda",
     unread: "tafs ovdje nije mogao prikazati vaš komplet brenda. Vaša pošta i dalje koristi zadnji koji ste potpisali. Pokušajte ponovno kasnije.",
     signed_line: (date: string, version: number) => `Potpisano ${date} · verzija ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Koristiti ovaj komplet brenda? Pošta vaših tafova stizat će od „${name}“${hosts.length ? ` i sadržavati poveznice samo na ${hosts.join(", ")}` : ", bez poveznica"}.`,
+      `Koristiti ovaj komplet brenda? Pošta vaših tafova stizat će od „${name}“${hosts.length ? `, s ovim vlastitim poveznicama: ${hosts.join(", ")}` : ", bez vlastitih poveznica"}.`,
     refused: {
       field_missing: (field: string) => `Ispunite polje „${field}“.`,
       too_long: (field: string, max: number) => `Polje „${field}“ predugo je: najviše ${max} znakova.`,

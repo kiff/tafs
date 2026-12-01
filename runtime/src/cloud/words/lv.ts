@@ -1092,11 +1092,11 @@ export const lv: Words = {
     },
     sign_heading: "Ko tu paraksti",
     sign_footers: "Kājenes katrā valodā, ko tu paraksti",
-    sign_hosts: "Tavās vēstulēs būs saites tikai uz šīm vietnēm",
+    sign_hosts: "Saites tavā zīmola komplektā",
     unread: "tafs šeit nevarēja parādīt tavu zīmola komplektu. Tavas vēstules joprojām izmanto pēdējo, ko tu parakstīji. Mēģini vēlāk vēlreiz.",
     signed_line: (date: string, version: number) => `Parakstīts ${date} · versija ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Izmantot šo zīmola komplektu? Tavu taf vēstules nāks no „${name}”${hosts.length ? ` un saturēs saites tikai uz ${hosts.join(", ")}` : ", bez saitēm"}.`,
+      `Izmantot šo zīmola komplektu? Tavu taf vēstules nāks no „${name}”${hosts.length ? `, ar šīm savām saitēm: ${hosts.join(", ")}` : ", bez savām saitēm"}.`,
     refused: {
       field_missing: (field: string) => `Aizpildi lauku „${field}”.`,
       too_long: (field: string, max: number) => `Lauks „${field}” ir par garu: ne vairāk kā ${max} rakstzīmes.`,

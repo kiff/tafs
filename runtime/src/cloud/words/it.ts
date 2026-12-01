@@ -1101,11 +1101,11 @@ export const it: Words = {
     },
     sign_heading: "Cosa firmi",
     sign_footers: "Piè di pagina, in ogni lingua che firmi",
-    sign_hosts: "Le tue mail conterranno link solo a questi siti",
+    sign_hosts: "I link del tuo kit del brand",
     unread: "tafs non è riuscito a mostrare qui il tuo kit del brand. Le tue mail usano ancora l'ultimo che hai firmato. Riprova più tardi.",
     signed_line: (date: string, version: number) => `Firmato il ${date} · versione ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Usare questo kit del brand? Le mail dei tuoi tafs arriveranno da «${name}»${hosts.length ? ` e conterranno link solo a ${hosts.join(", ")}` : ", senza link"}.`,
+      `Usare questo kit del brand? Le mail dei tuoi tafs arriveranno da «${name}»${hosts.length ? `, con questi link propri: ${hosts.join(", ")}` : ", senza link propri"}.`,
     refused: {
       field_missing: (field: string) => `Compila il campo «${field}».`,
       too_long: (field: string, max: number) => `Il campo «${field}» è troppo lungo: al massimo ${max} caratteri.`,

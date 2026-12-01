@@ -1092,11 +1092,11 @@ export const cs: Words = {
     },
     sign_heading: "Co podepisujete",
     sign_footers: "Zápatí ve všech jazycích, které podepisujete",
-    sign_hosts: "Vaše pošta bude odkazovat jen na tyto weby",
+    sign_hosts: "Odkazy ve vaší sadě značky",
     unread: "tafs tu nemohl zobrazit vaši sadu značky. Vaše pošta dál používá poslední, kterou jste podepsali. Zkuste to později znovu.",
     signed_line: (date: string, version: number) => `Podepsáno ${date} · verze ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Použít tuto sadu značky? Pošta od vašich tafů bude od „${name}“${hosts.length ? ` a bude odkazovat jen na ${hosts.join(", ")}` : ", bez odkazů"}.`,
+      `Použít tuto sadu značky? Pošta od vašich tafů bude od „${name}“${hosts.length ? `, s těmito vlastními odkazy: ${hosts.join(", ")}` : ", bez vlastních odkazů"}.`,
     refused: {
       field_missing: (field: string) => `Vyplňte pole „${field}“.`,
       too_long: (field: string, max: number) => `Pole „${field}“ je příliš dlouhé: nejvýše ${max} znaků.`,

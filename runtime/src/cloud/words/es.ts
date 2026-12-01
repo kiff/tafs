@@ -1101,11 +1101,11 @@ export const es: Words = {
     },
     sign_heading: "Lo que firmas",
     sign_footers: "Pies, en cada idioma que firmas",
-    sign_hosts: "Tu correo solo enlazará a estos sitios",
+    sign_hosts: "Los enlaces de tu kit de marca",
     unread: "tafs no pudo mostrar aquí tu kit de marca. Tu correo sigue usando el último que firmaste. Vuelve a intentarlo más tarde.",
     signed_line: (date: string, version: number) => `Firmado el ${date} · versión ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `¿Usar este kit de marca? El correo de tus tafs vendrá de «${name}»${hosts.length ? ` y solo enlazará a ${hosts.join(", ")}` : ", sin enlaces"}.`,
+      `¿Usar este kit de marca? El correo de tus tafs vendrá de «${name}»${hosts.length ? `, con estos enlaces propios: ${hosts.join(", ")}` : ", sin enlaces propios"}.`,
     refused: {
       field_missing: (field: string) => `Rellena el campo «${field}».`,
       too_long: (field: string, max: number) => `El campo «${field}» es demasiado largo: como máximo ${max} caracteres.`,

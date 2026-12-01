@@ -1092,11 +1092,11 @@ export const zhHant: Words = {
     },
     sign_heading: "您簽署的內容",
     sign_footers: "您簽署的每種語言的頁尾",
-    sign_hosts: "您的郵件只會連結到這些網站",
+    sign_hosts: "您品牌套件中的連結",
     unread: "tafs 無法在這裡顯示您的品牌套件。您的郵件仍使用您最後簽署的套件。請稍後再試。",
     signed_line: (date: string, version: number) => `簽署於 ${date} · 第 ${version} 版`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `要使用這個品牌套件嗎？您的 taf 寄出的郵件將來自「${name}」${hosts.length ? `，並且只連結到 ${hosts.join(", ")}` : "，不含任何連結"}。`,
+      `要使用這個品牌套件嗎？您的 taf 寄出的郵件將來自「${name}」${hosts.length ? `，套件本身的連結如下：${hosts.join(", ")}` : "，套件本身不含連結"}。`,
     refused: {
       field_missing: (field: string) => `請填寫「${field}」。`,
       too_long: (field: string, max: number) => `「${field}」太長：最多 ${max} 個字元。`,

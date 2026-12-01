@@ -1092,11 +1092,11 @@ export const vi: Words = {
     },
     sign_heading: "Những gì bạn ký",
     sign_footers: "Chân trang, bằng mọi ngôn ngữ bạn ký",
-    sign_hosts: "Thư của bạn sẽ chỉ liên kết đến các trang này",
+    sign_hosts: "Các liên kết trong bộ thương hiệu của bạn",
     unread: "tafs không thể hiển thị bộ thương hiệu của bạn ở đây. Thư của bạn vẫn dùng bộ bạn ký gần nhất. Hãy thử lại sau.",
     signed_line: (date: string, version: number) => `Đã ký ngày ${date} · phiên bản ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Dùng bộ thương hiệu này? Thư từ các taf của bạn sẽ được gửi từ “${name}”${hosts.length ? ` và chỉ liên kết đến ${hosts.join(", ")}` : ", không có liên kết"}.`,
+      `Dùng bộ thương hiệu này? Thư từ các taf của bạn sẽ được gửi từ “${name}”${hosts.length ? `, với các liên kết riêng của bộ này: ${hosts.join(", ")}` : ", không có liên kết riêng"}.`,
     refused: {
       field_missing: (field: string) => `Hãy điền “${field}”.`,
       too_long: (field: string, max: number) => `“${field}” quá dài: tối đa ${max} ký tự.`,

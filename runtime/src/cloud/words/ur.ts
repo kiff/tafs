@@ -1090,11 +1090,11 @@ export const ur: Partial<Words> = {
     },
     sign_heading: "جس پر آپ دستخط کرتے ہیں",
     sign_footers: "فوٹر، ہر اس زبان میں جس پر آپ دستخط کرتے ہیں",
-    sign_hosts: "آپ کی ای میل صرف ان سائٹس کے لنک دے گی",
+    sign_hosts: "آپ کی برانڈ کٹ کے لنکس",
     unread: "tafs یہاں آپ کی برانڈ کٹ نہیں دکھا سکا۔ آپ کی ای میل اب بھی وہی کٹ استعمال کرتی ہے جس پر آپ نے آخری بار دستخط کیے تھے۔ بعد میں دوبارہ کوشش کریں۔",
     signed_line: (date: string, version: number) => `${date} کو دستخط شدہ · ورژن ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `یہ برانڈ کٹ استعمال کریں؟ آپ کے tafs کی ای میل "${name}" کی طرف سے آئے گی${hosts.length ? ` اور صرف ${hosts.join(", ")} کے لنک دے گی` : "، بغیر کسی لنک کے"}۔`,
+      `یہ برانڈ کٹ استعمال کریں؟ آپ کے tafs کی ای میل "${name}" کی طرف سے آئے گی${hosts.length ? `، کٹ کے اپنے ان لنکس کے ساتھ: ${hosts.join(", ")}` : "، کٹ کے اپنے کسی لنک کے بغیر"}۔`,
     refused: {
       field_missing: (field: string) => `خانہ "${field}" پُر کریں۔`,
       too_long: (field: string, max: number) => `خانہ "${field}" بہت لمبا ہے: زیادہ سے زیادہ ${max} حروف۔`,

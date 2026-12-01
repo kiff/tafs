@@ -1092,11 +1092,11 @@ export const lt: Words = {
     },
     sign_heading: "Ką pasirašote",
     sign_footers: "Poraštės kiekviena kalba, kuria pasirašote",
-    sign_hosts: "Jūsų laiškuose bus nuorodos tik į šias svetaines",
+    sign_hosts: "Nuorodos jūsų prekės ženklo rinkinyje",
     unread: "tafs negalėjo čia parodyti jūsų prekės ženklo rinkinio. Jūsų laiškai vis dar naudoja paskutinį jūsų pasirašytą rinkinį. Bandykite vėliau.",
     signed_line: (date: string, version: number) => `Pasirašyta ${date} · versija ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Naudoti šį prekės ženklo rinkinį? Jūsų taf laiškai bus siunčiami nuo „${name}“${hosts.length ? ` ir turės nuorodas tik į ${hosts.join(", ")}` : ", be nuorodų"}.`,
+      `Naudoti šį prekės ženklo rinkinį? Jūsų taf laiškai bus siunčiami nuo „${name}“${hosts.length ? `, su šiomis savo nuorodomis: ${hosts.join(", ")}` : ", be savų nuorodų"}.`,
     refused: {
       field_missing: (field: string) => `Užpildykite lauką „${field}“.`,
       too_long: (field: string, max: number) => `Laukas „${field}“ per ilgas: ne daugiau kaip ${max} simbolių.`,

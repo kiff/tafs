@@ -1090,11 +1090,11 @@ export const he: Partial<Words> = {
     },
     sign_heading: "על מה חותמים",
     sign_footers: "כותרות תחתונות, בכל שפה שעליה חותמים",
-    sign_hosts: "הדואר שלך יקשר רק לאתרים האלה",
+    sign_hosts: "הקישורים בערכת המותג שלך",
     unread: "tafs לא הצליח להציג כאן את ערכת המותג שלך. הדואר שלך עדיין משתמש בערכה האחרונה שנחתמה. יש לנסות שוב מאוחר יותר.",
     signed_line: (date: string, version: number) => `נחתם ב-${date} · גרסה ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `להשתמש בערכת המותג הזו? דואר מה-tafs שלך יגיע מ„${name}“${hosts.length ? ` ויקשר רק אל ${hosts.join(", ")}` : ", בלי קישורים"}.`,
+      `להשתמש בערכת המותג הזו? דואר מה-tafs שלך יגיע מ„${name}“${hosts.length ? `, עם הקישורים האלה משלה: ${hosts.join(", ")}` : ", בלי קישורים משלה"}.`,
     refused: {
       field_missing: (field: string) => `יש למלא את השדה „${field}“.`,
       too_long: (field: string, max: number) => `השדה „${field}“ ארוך מדי: עד ${max} תווים.`,

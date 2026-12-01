@@ -1092,11 +1092,11 @@ export const th: Words = {
     },
     sign_heading: "สิ่งที่คุณลงนาม",
     sign_footers: "ส่วนท้ายในทุกภาษาที่คุณลงนาม",
-    sign_hosts: "อีเมลของคุณจะลิงก์ไปยังเว็บไซต์เหล่านี้เท่านั้น",
+    sign_hosts: "ลิงก์ในชุดแบรนด์ของคุณ",
     unread: "tafs แสดงชุดแบรนด์ของคุณที่นี่ไม่ได้ อีเมลของคุณยังคงใช้ชุดล่าสุดที่คุณลงนาม โปรดลองอีกครั้งในภายหลัง",
     signed_line: (date: string, version: number) => `ลงนามเมื่อ ${date} · เวอร์ชัน ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `ใช้ชุดแบรนด์นี้ไหม อีเมลจาก taf ของคุณจะมาจาก “${name}”${hosts.length ? ` และลิงก์ไปยัง ${hosts.join(", ")} เท่านั้น` : " โดยไม่มีลิงก์"}`,
+      `ใช้ชุดแบรนด์นี้ไหม อีเมลจาก taf ของคุณจะมาจาก “${name}”${hosts.length ? ` พร้อมลิงก์ของชุดแบรนด์เอง: ${hosts.join(", ")}` : " โดยไม่มีลิงก์ของชุดแบรนด์เอง"}`,
     refused: {
       field_missing: (field: string) => `โปรดกรอก “${field}”`,
       too_long: (field: string, max: number) => `“${field}” ยาวเกินไป: ได้ไม่เกิน ${max} ตัวอักษร`,
