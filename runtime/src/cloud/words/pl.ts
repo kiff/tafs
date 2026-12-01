@@ -1106,6 +1106,7 @@ export const pl: Words = {
     sign_footers: "Stopki w każdym języku, który podpisujesz",
     sign_hosts: "Linki w Twoim zestawie marki",
     unread: "tafs nie mógł tu wyświetlić Twojego zestawu marki. Twoja poczta nadal używa ostatniego zestawu podpisanego przez Ciebie. Spróbuj ponownie później.",
+    check_unread: "tafs nie mógł tu sprawdzić tego zestawu marki, więc nic nie zostało podpisane. Spróbuj ponownie później.",
     signed_line: (date: string, version: number) => `Podpisano ${date} · wersja ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
       `Użyć tego zestawu marki? Poczta od Twoich tafów będzie przychodzić od „${name}”${hosts.length ? `, z tymi własnymi linkami: ${hosts.join(", ")}` : ", bez własnych linków"}.`,

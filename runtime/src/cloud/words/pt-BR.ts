@@ -482,6 +482,7 @@ export const ptBR: Words = {
     sign_footers: "Rodapés, em cada idioma que você assina",
     sign_hosts: "Os links do seu kit de marca",
     unread: "O tafs não conseguiu mostrar seu kit de marca aqui. Seu e-mail continua usando o último que você assinou. Tente de novo mais tarde.",
+    check_unread: "O tafs não conseguiu verificar este kit de marca aqui, então nada foi assinado. Tente de novo mais tarde.",
     signed_line: (date: string, version: number) => `Assinado em ${date} · versão ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
       `Usar este kit de marca? O e-mail dos seus tafs virá de “${name}”${hosts.length ? `, com estes links próprios: ${hosts.join(", ")}` : ", sem links próprios"}.`,

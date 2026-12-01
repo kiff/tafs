@@ -1097,6 +1097,7 @@ export const tr: Words = {
     sign_footers: "Alt bilgiler, imzaladığınız her dilde",
     sign_hosts: "Marka kitinizdeki bağlantılar",
     unread: "tafs marka kitinizi burada gösteremedi. Postalarınız hâlâ son imzaladığınız kiti kullanıyor. Daha sonra yeniden deneyin.",
+    check_unread: "tafs bu marka kitini burada kontrol edemedi, bu yüzden hiçbir şey imzalanmadı. Daha sonra yeniden deneyin.",
     signed_line: (date: string, version: number) => `${date} tarihinde imzalandı · sürüm ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
       `Bu marka kiti kullanılsın mı? Taf'larınızdan gelen postalar “${name}” adıyla gelecek${hosts.length ? `, kitin kendi bağlantıları: ${hosts.join(", ")}` : ", kitin kendi bağlantısı olmadan"}.`,

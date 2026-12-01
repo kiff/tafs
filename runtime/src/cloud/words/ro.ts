@@ -1097,6 +1097,7 @@ export const ro: Words = {
     sign_footers: "Subsoluri, în fiecare limbă pe care o semnați",
     sign_hosts: "Linkurile din kitul dvs. de brand",
     unread: "tafs nu a putut afișa aici kitul dvs. de brand. E-mailurile dvs. folosesc în continuare ultimul kit pe care l-ați semnat. Încercați din nou mai târziu.",
+    check_unread: "tafs nu a putut verifica aici acest kit de brand, așa că nu s-a semnat nimic. Încercați din nou mai târziu.",
     signed_line: (date: string, version: number) => `Semnat pe ${date} · versiunea ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
       `Folosiți acest kit de brand? E-mailurile tafurilor dvs. vor veni de la „${name}”${hosts.length ? `, cu aceste linkuri proprii: ${hosts.join(", ")}` : ", fără linkuri proprii"}.`,

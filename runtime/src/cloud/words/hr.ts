@@ -1097,6 +1097,7 @@ export const hr: Words = {
     sign_footers: "Podnožja, na svakom jeziku koji potpisujete",
     sign_hosts: "Poveznice u vašem kompletu brenda",
     unread: "tafs ovdje nije mogao prikazati vaš komplet brenda. Vaša pošta i dalje koristi zadnji koji ste potpisali. Pokušajte ponovno kasnije.",
+    check_unread: "tafs ovdje nije mogao provjeriti ovaj komplet brenda, pa ništa nije potpisano. Pokušajte ponovno kasnije.",
     signed_line: (date: string, version: number) => `Potpisano ${date} · verzija ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
       `Koristiti ovaj komplet brenda? Pošta vaših tafova stizat će od „${name}“${hosts.length ? `, s ovim vlastitim poveznicama: ${hosts.join(", ")}` : ", bez vlastitih poveznica"}.`,

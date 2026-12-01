@@ -1106,6 +1106,7 @@ export const nl: Words = {
     sign_footers: "Voetteksten, in elke taal die je ondertekent",
     sign_hosts: "De links in je merkkit",
     unread: "tafs kon je merkkit hier niet tonen. Je mail gebruikt nog steeds de laatste die je ondertekende. Probeer het later opnieuw.",
+    check_unread: "tafs kon deze merkkit hier niet controleren, dus er is niets ondertekend. Probeer het later opnieuw.",
     signed_line: (date: string, version: number) => `Ondertekend op ${date} · versie ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
       `Deze merkkit gebruiken? Mail van je tafs komt dan van ‘${name}’${hosts.length ? `, met deze eigen links: ${hosts.join(", ")}` : ", zonder eigen links"}.`,
