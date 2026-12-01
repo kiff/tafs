@@ -838,7 +838,8 @@ export function defang(text: string, live: { hosts?: readonly string[]; writer?:
     }
   };
   return text.replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s<>"']*|[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}\b|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/gi,
-    (token) => (keeps(token) ? token : inactive(token)));
+    // A token followed directly by "%" may decode into another host (`%2e`): never kept.
+    (token, at: number, all: string) => (all[at + token.length] !== "%" && keeps(token) ? token : inactive(token)));
 }
 
 /**

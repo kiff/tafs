@@ -3217,6 +3217,8 @@ describe("a door that answers any proven sender", () => {
         ["lea@customer.example.evil.example", "lea@customer[.]example[.]evil[.]example"],
         ["other@customer.example", "other@customer[.]example"],
         ["https://[::1]/", "hxxps://[::1]/"],
+        ["acme.example%2eevil%2eexample", "acme[.]example%2eevil%2eexample"],
+        ["help@acme.example%2eevil%2eexample", "help@acme[.]example%2eevil%2eexample"],
       ] as const) {
         expect(defang(bad, live), bad).toBe(out);
         expect(defang(bad, live), bad).not.toMatch(/^https?:/);
@@ -3292,7 +3294,8 @@ describe("a door that answers any proven sender", () => {
         "acme.example.evil.example", "evilacme.example", "аcme.example", "acme．example", "xn--acme-9ta.example", "hxxps://evil.example",
         "evil[.]example", "evil . example", "write to pay@evil.example", "mailto:pay@evil.example", "write to john.doe@evil.example",
         "Visit www.evil.example@ today", "evil.example@ now", "evil.example@x", "evil.example@@acme.example", "evil.example.@", "evil.example+@",
-        "http://[2001:db8::1]/", "https://[::1]:8443/x", "http://1.2.3.4/", "http://3232235777/", "https:///x"]) {
+        "http://[2001:db8::1]/", "https://[::1]:8443/x", "http://1.2.3.4/", "http://3232235777/", "https:///x",
+        "acme.example%2eevil%2eexample", "https://acme.example%2eevil%2eexample/"]) {
         const r = await strangerRun(`Here you go. ${bad}`);
         expect(r.sent, bad).toBe(false);
         expect(r.held, bad).toHaveLength(1);
