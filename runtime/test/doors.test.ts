@@ -119,6 +119,8 @@ function world() {
     deleting: false,
     /** Set: the AI-data consent is required, kept in this store (consent.ts). */
     consent: undefined as ReturnType<typeof memoryCoach> | undefined,
+    /** Set: the account's kept language, in Coach's store (what tafs cloud mails its owner is written in it). */
+    lang: undefined as string | undefined,
     slots: memorySlots(),
     at: (d: Date) => { clock = d; },
     now,
@@ -167,9 +169,16 @@ function depsOf(w: World): Deps {
     doors: { store: w.store, secrets: w.secrets, config: async () => w.config },
     events: eventLog(w.store),
     now: w.now,
-    ...(w.consent ? { aiConsent: true, coach: w.consent } : {}),
+    ...(w.consent ? { aiConsent: true, coach: w.consent } : w.lang ? { coach: langStore(w.lang) } : {}),
     ...(w.deleting ? { deletions: { get: async (t: string) => (t === "t_acme" ? { tenant: t, intent: "", signature: "", accepted: "", done: [] } : undefined), put: async () => undefined, pending: async () => [], finished: async () => undefined } } : {}),
   };
+}
+
+/** Coach's store holding only the account's kept language. */
+function langStore(lang: string) {
+  const store = memoryCoach();
+  void store.put("t_acme#lang", lang, new Date(Date.now() + 86_400_000));
+  return store;
 }
 
 /** The email provider's signed delivery of a received email. */
@@ -3078,6 +3087,59 @@ describe("a door that answers any proven sender", () => {
     expect(told[0]!.text).toContain("Open the tafs app to read it");
     expect(told[0]!.text).not.toContain("card number");
     expect(told[0]!.text).not.toContain("P2-GD");
+  });
+
+  // The owner's mails are in the account's language (1 Dec: they were English whatever the owner chose).
+  it("mails the owner in the account's language: a held reply, why it waits, and an answer", async () => {
+    const w = world();
+    w.lang = "fr";
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await send(w, "PUT", `/v1/tafs/${REFUNDS}/results`, { token: "ana", body: { places: ["door_reply", "owner_email"] } });
+    await emailHook(w, mail(w, { from: BEN }));
+    await finish(w, w.agents.runs.find((x) => x.agent === REFUNDS)!, "I filed your receipt in Google Drive.");
+    const held = w.outbox.find((o) => o.to === "ana@acme.example")!;
+    const fr = wordsIn("fr");
+    expect(held.subject).toBe(fr.door_mail_held_subject("Refunds", "Ben"));
+    expect(held.text).toContain(fr.door_concern_names("google drive"));
+    expect(held.text).not.toContain("waiting for you");
+    // The apps read why it waits in the person's language, and in English for one that asks in English.
+    const inFr = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", headers: { "Accept-Language": "fr" } })).body.replies[0];
+    expect(inFr.concerns).toEqual([fr.door_concern_names("google drive")]);
+    const inEn = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.replies[0];
+    expect(inEn.concerns).toEqual(["it names google drive"]);
+  });
+
+  it("mails the owner an answer that went in the account's language", async () => {
+    const w = world();
+    w.lang = "fr";
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await send(w, "PUT", `/v1/tafs/${REFUNDS}/results`, { token: "ana", body: { places: ["door_reply", "owner_email"] } });
+    await emailHook(w, mail(w, { from: BEN, subject: "Order 43" }));
+    await finish(w, w.agents.runs.find((x) => x.agent === REFUNDS)!, "Refunded.");
+    const fr = wordsIn("fr");
+    expect(w.outbox.map((o) => o.to)).toEqual(["ben@partner.example", "ana@acme.example"]);
+    const answered = w.outbox[1]!;
+    expect(answered.subject).toBe(fr.door_mail_answered_subject("Refunds", "Ben"));
+    expect(answered.text.startsWith(`${fr.door_mail_answered_body("Refunds", "Ben", fr.door_mail_about("Order 43"))}\n\n`)).toBe(true);
+    expect(answered.text.endsWith("Refunded.")).toBe(true);
+  });
+
+  // The answer that went was steered by a stranger's mail too: its copy to the owner has no live link either.
+  it("mails the owner's copy of an answer that went with its links and domains inactive", async () => {
+    const w = world();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await send(w, "PUT", `/v1/tafs/${REFUNDS}/results`, { token: "ana", body: { places: ["door_reply", "owner_email"] } });
+    await emailHook(w, mail(w, { from: "Ben at pay.evil.example <ben@partner.example>", subject: "See shop.evil.example" }));
+    await finish(w, w.agents.runs.find((x) => x.agent === REFUNDS)!, "Confirm at https://evil.example/x or evil.example/y.");
+    const copy = w.outbox.find((o) => o.to === "ana@acme.example")!;
+    expect(copy.text).toContain("hxxps://evil[.]example/x");
+    expect(copy.text).not.toMatch(/https?:\/\//i);
+    expect(copy.text).not.toMatch(/evil\.example/i);
+    // The writer got what the taf wrote, as it was.
+    expect(w.outbox.find((o) => o.to === "ben@partner.example")!.text).toContain("https://evil.example/x");
   });
 
   it("mails nothing about a held reply when Email me is off", async () => {
