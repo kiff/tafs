@@ -84,10 +84,10 @@ export function hostsIn(text: string, writer = ""): string[] {
   for (const m of lower.matchAll(/[a-z0-9._%+-]+@([^\s@<>()"',;:/?#]+\.[^\s@<>()"',;:/?#]+)/g)) if (m[0].replace(/\.+$/, "") !== own) add(m[1]!);
   // Not an address's local part ("john.doe@acme.example"): skipped only when a whole address follows, so "evil.com@",
   // "evil.com@x" or "evil.com@@acme.example" is still a host; the address's domain is read with the address.
-  // A host followed directly by "%" can't be read: a percent-encoded dot ("acme.example%2eevil%2eexample") decodes into
-  // another host where a link is opened.
+  // A host followed by anything a host can't end with ("%": "acme.example%2eevil%2eexample" decodes into another
+  // host where a link is opened; a backslash; any other sign) can't be read.
   for (const m of lower.matchAll(/(?<![@a-z0-9.-])((?:[a-z0-9-]+\.)+[a-z]{2,})\b(?![a-z0-9._%+-]*@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b)/g)) {
-    add(lower[m.index! + m[0].length] === "%" ? "?" : m[1]!);
+    add(hostEnds(lower, m.index! + m[0].length) ? m[1]! : "?");
   }
   // A host-like word with anything outside ASCII, read before normalizing (a fullwidth dot, a Cyrillic letter, a
   // look-alike): never one of the allowed hosts, whatever it looks like. Its last label has a letter, so a price
@@ -97,6 +97,15 @@ export function hostsIn(text: string, writer = ""): string[] {
     if (/[^\x00-\x7f]/.test(word) && /[.\u3002\uff0e\uff61][^.\u3002\uff0e\uff61\s\d]*[^\d.\s\u3002\uff0e\uff61][^.\s]*$/.test(word)) add(word);
   }
   return out;
+}
+
+/**
+ * Whether a host that ends at `at` in `text` ends there for a link opener too: the text ends, or a space, a path, query,
+ * fragment or port sign, or a sentence's punctuation or closing quote follows. Anything else ("%", a backslash, "&",
+ * "=", a letter outside ASCII) may run on into the host, so the host can't be read.
+ */
+export function hostEnds(text: string, at: number): boolean {
+  return at >= text.length || /[\s/?#:.,;!)\]}>"'*<(\u201d\u2019\u00bb]/.test(text[at]!);
 }
 
 /** A concern in a language's words. The apps' names are product names, never translated. */

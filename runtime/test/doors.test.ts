@@ -3204,7 +3204,8 @@ describe("a door that answers any proven sender", () => {
     it("keeps a link live only when it's plain http(s) and every host in it is the owner's", () => {
       const live = { hosts: ["acme.example"], writer: "lea@customer.example" };
       for (const ok of ["https://acme.example/x", "http://www.acme.example:8080/a?b=1#c", "acme.example", "desk.acme.example/help", "help@acme.example",
-        "lea@customer.example", "Lea.", "€12.50"]) {
+        "lea@customer.example", "Lea.", "€12.50", "See acme.example.", "(acme.example)", "\"acme.example\", acme.example; acme.example!", "\u201cacme.example\u201d",
+        "acme.example:8080/x", "acme.example/x?y#z"]) {
         expect(defang(ok, live), ok).toBe(ok);
       }
       for (const [bad, out] of [
@@ -3219,6 +3220,8 @@ describe("a door that answers any proven sender", () => {
         ["https://[::1]/", "hxxps://[::1]/"],
         ["acme.example%2eevil%2eexample", "acme[.]example%2eevil%2eexample"],
         ["help@acme.example%2eevil%2eexample", "help@acme[.]example%2eevil%2eexample"],
+        ["acme.example\\evil", "acme[.]example\\evil"],
+        ["acme.example\u00adevil", "acme[.]example\u00adevil"],
       ] as const) {
         expect(defang(bad, live), bad).toBe(out);
         expect(defang(bad, live), bad).not.toMatch(/^https?:/);
@@ -3285,7 +3288,7 @@ describe("a door that answers any proven sender", () => {
     };
     it("sends one that names only the owner's site, its subdomains and addresses, or the writer", async () => {
       for (const ok of ["See https://acme.example/help, or www.acme.example/pricing.", "https://acme.example:443/help", "Write to help@acme.example or lea@customer.example.", "Solo is €12.50 a month. Done. Thanks.",
-        "Write to john.doe@acme.example."]) {
+        "Write to john.doe@acme.example.", "(see acme.example), 'acme.example'; acme.example: acme.example!"]) {
         expect((await strangerRun(ok)).sent, ok).toBe(true);
       }
     });
@@ -3295,7 +3298,8 @@ describe("a door that answers any proven sender", () => {
         "evil[.]example", "evil . example", "write to pay@evil.example", "mailto:pay@evil.example", "write to john.doe@evil.example",
         "Visit www.evil.example@ today", "evil.example@ now", "evil.example@x", "evil.example@@acme.example", "evil.example.@", "evil.example+@",
         "http://[2001:db8::1]/", "https://[::1]:8443/x", "http://1.2.3.4/", "http://3232235777/", "https:///x",
-        "acme.example%2eevil%2eexample", "https://acme.example%2eevil%2eexample/"]) {
+        "acme.example%2eevil%2eexample", "https://acme.example%2eevil%2eexample/", "acme.example\\@evil.example", "acme.example&evil.example",
+        "acme.example=evil", "acme.example\u00adevil.example"]) {
         const r = await strangerRun(`Here you go. ${bad}`);
         expect(r.sent, bad).toBe(false);
         expect(r.held, bad).toHaveLength(1);

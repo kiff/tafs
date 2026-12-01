@@ -11,7 +11,7 @@ import { cut } from "./text.js";
 import { newPIN, type WhatsAppClient } from "./whatsapp.js";
 import { apsFor, levelOf } from "../levels.js";
 import { eventLog, logEvent } from "../events.js";
-import { type Concern, concernsOf, concernWords, hostsIn } from "./guard.js";
+import { type Concern, concernsOf, concernWords, hostEnds, hostsIn } from "./guard.js";
 import { DISCLOSURE_LINE, disclosureLine, disclosureLineFor, disclosureLines } from "../../jobs.js";
 import { anyHeld, hold, replayHeld, waitsForCredits, waitsToStart } from "./hold.js";
 
@@ -838,8 +838,8 @@ export function defang(text: string, live: { hosts?: readonly string[]; writer?:
     }
   };
   return text.replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s<>"']*|[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}\b|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/gi,
-    // A token followed directly by "%" may decode into another host (`%2e`): never kept.
-    (token, at: number, all: string) => (all[at + token.length] !== "%" && keeps(token) ? token : inactive(token)));
+    // A token followed by anything a host can't end with ("%2e" decodes into another host) is never kept.
+    (token, at: number, all: string) => (hostEnds(all, at + token.length) && keeps(token) ? token : inactive(token)));
 }
 
 /**
