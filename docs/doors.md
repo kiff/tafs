@@ -37,6 +37,29 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   Pair makes the sender a key for their next message, never this one. That message
   still waits (`paired: true`), and the apps show it as "Paired · Do it or Ignore this
   message", not as a stranger waiting on the owner.
+- **A door that answers any proven sender** (`proven_senders`, an email door only, off unless set): an inbox
+  that answers whoever writes, such as a support address. A sender who isn't paired runs as a key does, in
+  their own thread and session, never the owner's chat or another sender's, and the reply goes to them only,
+  when all of these hold; anything else is a knock, held for the owner as above:
+  - the door proves the mail is theirs (DMARC passed; a DMARC fail is spoofed; a From naming several mailboxes
+    proves none);
+  - it isn't a machine's: no `Auto-Submitted` other than `no`, no `Precedence: bulk|list|junk`, no `List-Id`
+    or `List-Unsubscribe`, no empty `Return-Path`, and a From that isn't `mailer-daemon`, `postmaster` or a
+    no-reply address. So an auto-responder and the door never write to each other;
+  - the day's runs for such senders are within 3 for that sender and 30 for the door. Past either, a knock;
+    past the door's 10 a day for anyone not paired, dropped, as below.
+
+  The taf's message says the writer isn't paired and only their address is proven, and to answer about their
+  own message only. Whether its replies wait for the owner is the door's `replies`: `ask` (the default) holds
+  each, `auto` sends each on its own (the content check still holds one that names the setup). One message,
+  one reply. Set both with `PATCH /v1/tafs/{taf}/doors/{door}` `{replies?: "ask"|"auto", proven_senders?:
+  boolean}`, by someone who manages the taf: turning either on is signed on the phone, as an `api` door's
+  steps are; turning either off isn't. The doors list carries both on each door, and an email door that proves
+  who writes carries each one's lines in `words.proven_senders` and `words.replies` (`{title, line, on_prompt}`,
+  in the person's language): the apps draw a switch for each only with those lines, never their own.
+  **On Android**, each shows as a switch on the door's screen (Setup › Starts when › Edit), only with all three
+  lines present. On asks for the fingerprint in `on_prompt`, signed over exactly the `PATCH` sent; off is a tap
+  (`AppModel.setDoorAnswers`, `DoorAnswersScreenTest`, `DoorsTest`). The iPhone follows.
 - The door itself only ever writes to the key who wrote, in the same thread. Writing
   to anyone else is the taf's own action, through KIFF, under its Card, like any
   other tool call.

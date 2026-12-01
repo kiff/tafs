@@ -9,8 +9,8 @@ import type { DoorsConfig } from "../src/cloud/doors/doors.js";
 import { CANT_DO, changeDoors, doorMessage, localPart, parseDoorMessage, replyText } from "../src/cloud/doors/doors.js";
 import { APPS } from "../src/cloud/doors/apps.js";
 import { disclosureLines } from "../src/jobs.js";
-import { emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, parseReceived, type ReceivedEmail } from "../src/cloud/doors/email.js";
-import { doorKeys, type DoorSecrets, type DoorStore } from "../src/cloud/doors/model.js";
+import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, parseReceived, type ReceivedEmail } from "../src/cloud/doors/email.js";
+import { DOOR, doorKeys, type DoorSecrets, type DoorStore } from "../src/cloud/doors/model.js";
 import { signedWebhook, webhookRefusal, whatsappSigned } from "../src/cloud/doors/sign.js";
 import { cut, htmlText, ownText } from "../src/cloud/doors/text.js";
 import type { WhatsAppClient } from "../src/cloud/doors/whatsapp.js";
@@ -184,12 +184,12 @@ function emailHook(w: World, emailID: string, opts: { secret?: string; at?: Date
 
 let n = 0;
 /** An email in the provider's inbox, to the taf's address; returns its id. */
-function mail(w: World, opts: { from?: string; to?: string; text?: string | null; html?: string; dmarc?: string; dkim?: string; subject?: string; messageID?: string; references?: string; attachments?: number }) {
+function mail(w: World, opts: { from?: string; to?: string; text?: string | null; html?: string; dmarc?: string; dkim?: string; subject?: string; messageID?: string; references?: string; attachments?: number; headers?: Record<string, string> }) {
   const id = `em-${++n}`;
   w.inbox.set(id, parseReceived({
     id, from: opts.from ?? "Ana <ana@acme.example>", to: [opts.to ?? "refunds@tafs.example"], subject: opts.subject ?? "Order 4471",
     message_id: opts.messageID ?? `<${id}@mail.acme.example>`, text: opts.text === undefined ? "Please refund order 4471, charged twice." : opts.text,
-    html: opts.html ?? null, headers: opts.references ? { references: opts.references } : {},
+    html: opts.html ?? null, headers: { ...(opts.references ? { references: opts.references } : {}), ...opts.headers },
     attachments: Array.from({ length: opts.attachments ?? 0 }, (_, i) => ({ id: `a${i}`, filename: `f${i}.pdf`, content_disposition: "attachment" })),
     authentication: { spf: "pass", dkim: opts.dkim ?? "pass", dmarc: opts.dmarc ?? "pass" },
     created_at: w.now().toISOString(),
@@ -2897,5 +2897,181 @@ describe("a door's own send: what the owner gives to connect it", () => {
     const down = await reading(w, "down")();
     expect(down.send_connect).toBeUndefined();
     expect(down.doors).toHaveLength(1);
+  });
+});
+
+// A support inbox answers whoever writes, not only paired senders: a door set to answer any proven sender runs for one
+// whose mail it proves is theirs, as for a key, in their own thread, with the reply to them only. Anything not proven,
+// spoofed or a machine's, and anyone past the day's runs (each sender's, and the door's), knocks: held for the owner.
+describe("a door that answers any proven sender", () => {
+  const SIGNED = { "kiff-device-signature": "t=2026-10-24T09:00:00Z,v1=sig" };
+  function signing(w: World) {
+    const base = depsOf(w);
+    const deps: Deps = { ...base, fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me/device-signature")) return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+      return (base.fetch as typeof fetch)(url, init);
+    }) as typeof fetch };
+    return async (method: string, path: string, body: unknown, headers: Record<string, string> = {}) => {
+      const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: "Bearer ana", ...headers }, body: JSON.stringify(body) }, deps);
+      return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> };
+    };
+  }
+  const DOOR_PATH = `/v1/tafs/${REFUNDS}/doors/email`;
+  async function supportDoor(w: World) {
+    await emailDoor(w, "ask");
+    const r = await signing(w)("PATCH", DOOR_PATH, { replies: "auto", proven_senders: true }, SIGNED);
+    expect(r.status).toBe(200);
+    expect(r.body.door).toMatchObject({ replies: "auto", proven_senders: true });
+  }
+  const knocks = async (w: World) => (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.knocks as unknown[];
+
+  it("is off unless set, and turning it on takes the phone's signature", async () => {
+    const w = world();
+    const door = await emailDoor(w, "ask");
+    expect(door).toMatchObject({ replies: "ask", proven_senders: false });
+    // Off: a proven stranger knocks.
+    expect((await emailHook(w, mail(w, { from: "Lea <lea@customer.example>" }))).body).toEqual({ outcome: "knock" });
+    // Unsigned, nothing changes, either way of answering on its own.
+    for (const body of [{ proven_senders: true }, { replies: "auto" }, { replies: "auto", proven_senders: true }]) {
+      expect((await send(w, "PATCH", DOOR_PATH, { token: "ana", body })).status).toBeGreaterThanOrEqual(400);
+    }
+    expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors[0]).toMatchObject({ replies: "ask", proven_senders: false });
+    // Someone who only uses the taf can't, signed or not; nor another account.
+    expect((await send(w, "PATCH", DOOR_PATH, { token: "viewer", body: { proven_senders: false } })).status).toBe(403);
+    expect((await send(w, "PATCH", DOOR_PATH, { token: "max", body: { proven_senders: false } })).status).toBe(404);
+    // What it takes is checked.
+    const call = signing(w);
+    expect((await call("PATCH", DOOR_PATH, { proven_senders: "yes" }, SIGNED)).status).toBe(400);
+    expect((await call("PATCH", DOOR_PATH, { replies: "always" }, SIGNED)).status).toBe(400);
+    expect((await call("PATCH", DOOR_PATH, { proven_senders: true, open: false }, SIGNED)).status).toBe(400);
+    // Signed, it's on; turning it off needs no signature.
+    expect((await call("PATCH", DOOR_PATH, { proven_senders: true }, SIGNED)).body.door).toMatchObject({ replies: "ask", proven_senders: true });
+    expect((await send(w, "PATCH", DOOR_PATH, { token: "ana", body: { proven_senders: false, replies: "ask" } })).body.door).toMatchObject({ replies: "ask", proven_senders: false });
+    expect((await emailHook(w, mail(w, { from: "Lea <lea@customer.example>" }))).body).toEqual({ outcome: "knock" });
+  });
+
+  it("runs for a proven sender in their own thread, and sends the reply to them only", async () => {
+    const w = world();
+    await supportDoor(w);
+    expect((await emailHook(w, mail(w, { from: "Lea <lea@customer.example>", subject: "My invoice" }))).body).toEqual({ outcome: "run" });
+    expect((await emailHook(w, mail(w, { from: "Tom <tom@other-customer.example>", subject: "Login" }))).body).toEqual({ outcome: "run" });
+    expect(await knocks(w)).toEqual([]);
+    const runOf = (who: string) => w.agents.runs.find((r) => r.agent === REFUNDS && (w.agents.events.get(r.session)![0]!.body as { text: string }).text.includes(who));
+    const lea = runOf("lea@customer.example");
+    const tom = runOf("tom@other-customer.example");
+    // Each sender's own session, never the owner's chat or each other's.
+    expect(lea!.session).not.toBe(tom!.session);
+    const input = (w.agents.events.get(lea!.session)![0]!.body as { text: string }).text;
+    expect(input).toContain("to someone outside the company who wrote to this address, not paired by the owner (only their address is proven): answer what they ask within your job, about their own message only");
+    expect(input).not.toContain("whom the owner lets give you work");
+    await finish(w, lea!, "Your invoice is attached to your account page.");
+    expect(w.outbox).toHaveLength(1);
+    expect(w.outbox[0]).toMatchObject({ to: "lea@customer.example", subject: "Re: My invoice" });
+    expect(Object.keys(w.outbox[0]!).sort()).toEqual(["from", "idempotencyKey", "inReplyTo", "references", "subject", "text", "to"]);
+    // One reply for one message: the run's note again sends nothing more.
+    const notify = w.agents.notified.get(lea!.id)!;
+    await send(w, "POST", "/v1/runs/ended", { body: { run: lea!.id, agent: lea!.agent, status: "COMPLETED", ref: notify.ref } });
+    expect(w.outbox.filter((o) => o.to === "lea@customer.example")).toHaveLength(1);
+  });
+
+  it("holds the reply for the owner while replies are ask", async () => {
+    const w = world();
+    await emailDoor(w, "ask");
+    expect((await signing(w)("PATCH", DOOR_PATH, { proven_senders: true }, SIGNED)).status).toBe(200);
+    expect((await emailHook(w, mail(w, { from: "Lea <lea@customer.example>" }))).body).toEqual({ outcome: "run" });
+    await finish(w, w.agents.runs.find((r) => r.agent === REFUNDS)!, "Done.");
+    expect(w.outbox).toHaveLength(0);
+    expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.replies).toHaveLength(1);
+  });
+
+  it("never runs for mail it can't prove, or that says it's spoofed", async () => {
+    const w = world();
+    await supportDoor(w);
+    expect((await emailHook(w, mail(w, { from: "Lea <lea@customer.example>", dmarc: "fail" }))).body).toEqual({ outcome: "knock" });
+    expect((await emailHook(w, mail(w, { from: "Lea <lea@customer.example>", dmarc: "none" }))).body).toEqual({ outcome: "knock" });
+    expect((await emailHook(w, mail(w, { from: "Lea <lea@customer.example>, Tom <tom@other-customer.example>" }))).body).toEqual({ outcome: "knock" });
+    expect(w.agents.runs).toHaveLength(0);
+    expect(await knocks(w)).toHaveLength(3);
+  });
+
+  it("never runs for a machine's mail, so two auto-responders get no reply", async () => {
+    const w = world();
+    await supportDoor(w);
+    const machines: Array<{ from?: string; headers?: Record<string, string> }> = [
+      { headers: { "Auto-Submitted": "auto-replied" } }, { headers: { "auto-submitted": "auto-generated" } },
+      { headers: { Precedence: "bulk" } }, { headers: { Precedence: "list" } }, { headers: { precedence: "junk" } },
+      { headers: { "List-Id": "<news.customer.example>" } }, { headers: { "List-Unsubscribe": "<mailto:leave@customer.example>" } },
+      { headers: { "Return-Path": "<>" } },
+      { from: "MAILER-DAEMON@customer.example" }, { from: "postmaster@customer.example" }, { from: "noreply@customer.example" },
+      { from: "no-reply@customer.example" }, { from: "no_reply@customer.example" }, { from: "Billing <donotreply@customer.example>" },
+      { from: "no-reply-billing@customer.example" },
+    ];
+    // Strangers' messages past the door's day for anyone not paired are dropped, as before: the rest come the next day.
+    for (const [i, m] of machines.entries()) {
+      if (i === DOOR.othersPerDay) w.at(new Date(NOW.getTime() + 24 * 3600_000));
+      expect((await emailHook(w, mail(w, { from: m.from ?? "Lea <lea@customer.example>", ...(m.headers ? { headers: m.headers } : {}) }))).body, JSON.stringify(m)).toEqual({ outcome: "knock" });
+    }
+    expect(w.agents.runs).toHaveLength(0);
+    expect(w.outbox).toHaveLength(0);
+    // A person's mail that says it isn't automatic, or names no machine, runs.
+    expect((await emailHook(w, mail(w, { from: "Lea <lea@customer.example>", headers: { "Auto-Submitted": "no", Precedence: "first-class" } }))).body).toEqual({ outcome: "run" });
+    expect((await emailHook(w, mail(w, { from: "Noreen <noreen@customer.example>" }))).body).toEqual({ outcome: "run" });
+  });
+
+  it("runs at most 3 a day for one sender and 30 in all; past them, a knock, and the next day runs again", async () => {
+    const w = world();
+    await supportDoor(w);
+    for (let i = 0; i < 3; i++) expect((await emailHook(w, mail(w, { from: "Lea <lea@customer.example>" }))).body).toEqual({ outcome: "run" });
+    expect((await emailHook(w, mail(w, { from: "Lea <lea@customer.example>" }))).body).toEqual({ outcome: "knock" });
+    // Another sender still runs; the door's 30 in all counts Lea's 3.
+    for (let i = 0; i < 27; i++) expect((await emailHook(w, mail(w, { from: `c${i}@customer.example` }))).body, `sender ${i}`).toEqual({ outcome: "run" });
+    expect((await emailHook(w, mail(w, { from: "late@customer.example" }))).body).toEqual({ outcome: "knock" });
+    expect(w.agents.runs.filter((r) => r.agent === REFUNDS)).toHaveLength(30);
+    w.at(new Date(NOW.getTime() + 24 * 3600_000));
+    expect((await emailHook(w, mail(w, { from: "Lea <lea@customer.example>" }))).body).toEqual({ outcome: "run" });
+  });
+
+  // The apps draw each switch only with tafs cloud's lines (never their own): an email door that proves who writes
+  // carries them, in the person's language; a door that can't prove who writes carries none.
+  it("carries each setting's words for the apps' switches", async () => {
+    const w = world();
+    await emailDoor(w, "ask");
+    const en = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors[0].words;
+    expect(en.proven_senders).toEqual({ title: "Answers any proven address",
+      line: "Mail from someone you haven't paired runs the taf when their address is proven. Automatic mail never does, and each address gets at most 3 a day.",
+      on_prompt: "Let this taf answer anyone whose address is proven" });
+    expect(en.replies).toEqual({ title: "Sends its replies by itself",
+      line: "Replies go out without waiting for you. A reply that links a document, names an app or names another sender still waits.", on_prompt: "Let this taf send its replies by itself" });
+    const fr = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana", headers: { "Accept-Language": "fr" } })).body.doors[0].words;
+    expect(fr.replies.title).toBe("Envoie ses réponses lui-même");
+    expect(fr.proven_senders.on_prompt).toBe("Autoriser ce taf à répondre à toute adresse vérifiée");
+    // A door that can't prove who writes: no switch to draw.
+    await changeDoors(w.store, "t_acme", REFUNDS, (doors) => doors.map((d) => ({ ...d, kind: "whatsapp" as const, app: "whatsapp" })));
+    const wa = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors[0];
+    expect(wa?.words?.proven_senders).toBeUndefined();
+  });
+
+  it("is only for an email door", async () => {
+    const w = world();
+    await emailDoor(w, "ask");
+    await changeDoors(w.store, "t_acme", REFUNDS, (doors) => doors.map((d) => ({ ...d, kind: "whatsapp" as const })));
+    expect((await signing(w)("PATCH", DOOR_PATH, { proven_senders: true }, SIGNED)).status).toBe(409);
+  });
+
+  it("reads a machine's mail from its headers and address, and keeps no other header", () => {
+    const h = (o: Record<string, string>) => (name: string) => o[name] ?? "";
+    expect(automaticHeaders(h({}))).toBe(false);
+    expect(automaticHeaders(h({ "auto-submitted": "no" }))).toBe(false);
+    expect(automaticHeaders(h({ "auto-submitted": "No (comment)" }))).toBe(false);
+    expect(automaticHeaders(h({ "auto-submitted": "auto-notified" }))).toBe(true);
+    expect(automaticHeaders(h({ precedence: "Bulk" }))).toBe(true);
+    expect(automaticHeaders(h({ precedence: "normal" }))).toBe(false);
+    expect(automaticHeaders(h({ "return-path": " < > " }))).toBe(true);
+    expect(automaticHeaders(h({ "return-path": "<lea@customer.example>" }))).toBe(false);
+    for (const a of ["mailer-daemon@x.example", "Postmaster@x.example", "noreply@x.example", "no-reply+abc@x.example", "do-not-reply@x.example"]) expect(automaticAddress(a), a).toBe(true);
+    for (const a of ["lea@x.example", "noreen@x.example", "reply@x.example", "postmasters@x.example", "noreplyx@x.example"]) expect(automaticAddress(a), a).toBe(false);
+    const e = parseReceived({ id: "1", from: "a@x.example", headers: { "List-Id": "<l.x.example>", "X-Other": "kept?" } });
+    expect(e.auto).toBe(true);
+    expect(JSON.stringify(e)).not.toContain("kept?");
   });
 });

@@ -323,6 +323,10 @@ than the build's commits nothing.
   the App Store's `store-status.yml`): `android/play/play_status.py` opens an edit, reads every track and deletes the edit
   unsaved, so nothing is uploaded, changed or sent for review, and managed publishing never sees it. It prints one line per
   release (track, release name, status, a staged rollout's share of users, version codes) to the run's summary, and nothing else: no ids, tokens or countries.
+  Under any **completed production release** (the phone's or `wear:production`) it adds one note: a release sent for review reads
+  `completed` in Play's tracks API, the same as a live one, so "completed" there never means live on its own; Play Console's
+  Publishing overview says which. Wear 0.4.0 read `completed` on `wear:production` from 22 to 26 Nov while it was in review,
+  and Google rejected it.
   It can make only those three calls, by their exact shape, and the file never names Play's save call: the job checks that
   with a grep before any token exists, and `test_play_status.py` checks it too. Same workload identity as the uploads.
 - **The Wear OS watch** has its own release job (`wear-release`), track (`wear:internal`) and variable (`WEAR_UPLOAD`),

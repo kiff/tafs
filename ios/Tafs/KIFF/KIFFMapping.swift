@@ -142,7 +142,8 @@ enum KIFFMapping {
                     calls: c.calls.map { CardTotal(limit: $0.limit, used: $0.used, window: window($0.window, $0.windowWords),
                                                    extra: $0.extraRoom, base: $0.baseLimit, roomEnds: $0.roomWindowEnd, pending: $0.pendingText) },
                     counted: c.counted?.map { CardCounted(tool: $0.tool, title: $0.title, lines: $0.lines) },
-                    eachItem: c.eachItem?.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty })
+                    eachItem: c.eachItem?.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty },
+                    lines: signedLines(c))
         }
         taf.doors = h.doors
         taf.avatarRim = h.avatarRim
@@ -488,6 +489,28 @@ enum KIFFMapping {
     /// Keys in Unicode code point order, the same on every app (a dictionary keeps no order of its own).
     static func codePointOrder(_ a: String, _ b: String) -> Bool {
         a.unicodeScalars.lexicographicallyPrecedes(b.unicodeScalars)
+    }
+
+    /// A Card view's lines in KIFF's own words, as the taf's page draws them: a single Card's as one block; a grouped
+    /// view's one block for each of its Cards (never merged), and only when **every** Card it shows (`ids`) has its own,
+    /// else none, so one worded Card never stands in for the group and a Card's limits are never left out. Each line
+    /// `visible`, blank ones left out; nil when there's nothing to draw.
+    static func signedLines(_ c: TafsCloud.HomeTaf.CardView) -> [[String]]? {
+        let keep = { (lines: TafsCloud.HomeTaf.CardView.SignedLines?) -> [String] in
+            (lines?.values ?? []).map(visible).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        }
+        if c.ids == nil && c.cards == nil {
+            let single = keep(c.lines)
+            return single.isEmpty ? nil : [single]
+        }
+        // A grouped view whose ids are missing or unreadable: none, never its top-level lines in the group's place.
+        guard let ids = c.ids?.values, !ids.isEmpty else { return nil }
+        var byID: [String: [String]] = [:]
+        for card in c.cards?.values ?? [] {
+            if let id = card.id { byID[id] = keep(card.lines) }
+        }
+        let blocks = ids.map { byID[$0] ?? [] }
+        return blocks.allSatisfy({ !$0.isEmpty }) ? blocks : nil
     }
 
     /// A line from KIFF, a vendor or a taf as the approval and the record draw it: no direction
