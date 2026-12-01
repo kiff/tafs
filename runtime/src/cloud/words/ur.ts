@@ -894,6 +894,7 @@ export const ur: Partial<Words> = {
   card_step_exact: "بالکل وہی جس پر آپ دستخط کرتے ہیں",
   card_step_give_fingerprint: "فنگر پرنٹ سے منظور کریں",
   card_step_give_face: "چہرے سے منظور کریں",
+  chat_continued: "وقفے کے بعد جاری: taf اب بھی اوپر کے آخری پیغامات دیکھ سکتا ہے۔",
   chat_delete_item: "گفتگو حذف کریں",
   chat_delete_confirm_title: "یہ گفتگو حذف کریں؟",
   chat_delete_confirm_body: "اس کے پیغامات اور اس میں شامل کی گئی آپ کی فائلیں ابھی، ہمیشہ کے لیے حذف ہو جاتی ہیں۔ کسی taf نے \"جو اسے یاد ہے\" میں جو محفوظ کیا وہ آپ کے ہٹانے تک رہتا ہے۔ جو ہو چکا وہ ہو چکا، اور آپ اسے اب بھی اپنے Record میں دیکھ سکتے ہیں۔",

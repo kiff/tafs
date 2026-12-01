@@ -909,6 +909,7 @@ export const fr: Words = {
   card_step_exact: "Exactement ce que vous signez",
   card_step_give_fingerprint: "Approuver avec l'empreinte",
   card_step_give_face: "Approuver avec le visage",
+  chat_continued: "Reprise après une pause : le taf voit toujours les derniers messages ci-dessus.",
   chat_delete_item: "Supprimer la conversation",
   chat_delete_confirm_title: "Supprimer cette conversation ?",
   chat_delete_confirm_body: "Ses messages et les fichiers que vous y avez ajoutés sont supprimés maintenant, définitivement. Ce qu'un taf a enregistré dans « Ce dont il se souvient » reste jusqu'à ce que vous le retiriez. Ce qui a déjà été fait reste fait, et vous le voyez toujours dans le Registre.",

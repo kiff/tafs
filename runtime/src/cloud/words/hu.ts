@@ -902,6 +902,7 @@ export const hu: Words = {
   card_step_exact: "Pontosan, amit aláírsz",
   card_step_give_fingerprint: "Jóváhagyás ujjlenyomattal",
   card_step_give_face: "Jóváhagyás arccal",
+  chat_continued: "Folytatás szünet után: a taf továbbra is látja a fenti utolsó üzeneteket.",
   chat_delete_item: "Beszélgetés törlése",
   chat_delete_confirm_title: "Törlöd ezt a beszélgetést?",
   chat_delete_confirm_body: "Az üzenetei és a hozzáadott fájljaid most véglegesen törlődnek. Amit egy taf a „Mire emlékszik” részbe mentett, megmarad, amíg el nem távolítod. Ami már megtörtént, az megtörtént, és továbbra is látod a Naplóban.",

@@ -909,6 +909,7 @@ export const de: Words = {
   card_step_exact: "Genau das, was du signierst",
   card_step_give_fingerprint: "Mit Fingerabdruck genehmigen",
   card_step_give_face: "Mit Gesicht genehmigen",
+  chat_continued: "Nach einer Pause fortgesetzt: Der taf sieht die letzten Nachrichten oben weiterhin.",
   chat_delete_item: "Unterhaltung löschen",
   chat_delete_confirm_title: "Diese Unterhaltung löschen?",
   chat_delete_confirm_body: "Ihre Nachrichten und die Dateien, die du hinzugefügt hast, werden jetzt endgültig gelöscht. Was ein taf unter „Woran er sich erinnert“ gespeichert hat, bleibt, bis du es entfernst. Was schon erledigt ist, bleibt erledigt, und du siehst es weiter im Protokoll.",

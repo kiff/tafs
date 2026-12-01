@@ -902,6 +902,7 @@ export const id: Words = {
   card_step_exact: "Persis yang Anda tanda tangani",
   card_step_give_fingerprint: "Setujui dengan sidik jari",
   card_step_give_face: "Setujui dengan wajah",
+  chat_continued: "Dilanjutkan setelah jeda: taf masih bisa melihat pesan terakhir di atas.",
   chat_delete_item: "Hapus percakapan",
   chat_delete_confirm_title: "Hapus percakapan ini?",
   chat_delete_confirm_body: "Pesan-pesannya dan file yang Anda tambahkan dihapus sekarang, untuk selamanya. Apa yang disimpan taf di \"Yang diingatnya\" tetap ada sampai Anda menghapusnya. Apa yang sudah dilakukan tetap terjadi, dan Anda masih bisa melihatnya di Catatan.",

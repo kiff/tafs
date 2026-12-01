@@ -902,6 +902,7 @@ export const vi: Words = {
   card_step_exact: "Đúng những gì bạn ký",
   card_step_give_fingerprint: "Phê duyệt bằng vân tay",
   card_step_give_face: "Phê duyệt bằng khuôn mặt",
+  chat_continued: "Tiếp tục sau một quãng nghỉ: taf vẫn thấy các tin nhắn gần nhất ở trên.",
   chat_delete_item: "Xóa cuộc trò chuyện",
   chat_delete_confirm_title: "Xóa cuộc trò chuyện này?",
   chat_delete_confirm_body: "Các tin nhắn và tệp bạn đã thêm sẽ bị xóa ngay, vĩnh viễn. Những gì taf đã lưu trong \"Điều nó nhớ\" vẫn còn cho đến khi bạn xóa. Những gì đã làm vẫn giữ nguyên, và bạn vẫn xem được trong Sổ ghi.",

@@ -896,6 +896,7 @@ export const ar: Partial<Words> = {
   card_step_exact: "بالضبط ما توقّعه",
   card_step_give_fingerprint: "الموافقة بالبصمة",
   card_step_give_face: "الموافقة بالوجه",
+  chat_continued: "استُؤنفت بعد توقف: لا يزال الـ taf يرى آخر الرسائل أعلاه.",
   chat_delete_item: "حذف المحادثة",
   chat_delete_confirm_title: "حذف هذه المحادثة؟",
   chat_delete_confirm_body: "تُحذف رسائلها والملفات التي أضفتها إليها الآن، نهائيًا. ما حفظه taf في «ما يتذكره» يبقى حتى تزيله. ما تم بالفعل يبقى منجزًا، ولا يزال بإمكانك رؤيته في سجلّك.",

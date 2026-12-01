@@ -902,6 +902,7 @@ export const zhHant: Words = {
   card_step_exact: "您簽署的確切內容",
   card_step_give_fingerprint: "以指紋核准",
   card_step_give_face: "以臉孔核准",
+  chat_continued: "暫停後繼續：taf 仍看得到上方最近的訊息。",
   chat_delete_item: "刪除對話",
   chat_delete_confirm_title: "要刪除這段對話嗎？",
   chat_delete_confirm_body: "其中的訊息和您新增的檔案會立即永久刪除。taf 儲存在「它記得的事」中的內容會保留，直到您移除。已經完成的事不會撤銷，您仍可在「紀錄」中查看。",

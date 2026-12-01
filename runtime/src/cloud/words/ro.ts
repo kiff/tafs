@@ -902,6 +902,7 @@ export const ro: Words = {
   card_step_exact: "Exact ce semnați",
   card_step_give_fingerprint: "Aprobați cu amprenta",
   card_step_give_face: "Aprobați cu fața",
+  chat_continued: "Continuare după o pauză: taful vede în continuare ultimele mesaje de mai sus.",
   chat_delete_item: "Ștergeți conversația",
   chat_delete_confirm_title: "Ștergeți această conversație?",
   chat_delete_confirm_body: "Mesajele ei și fișierele pe care le-ați adăugat sunt șterse acum, definitiv. Ce a salvat un taf în „Ce își amintește” rămâne până când îl eliminați. Ce s-a făcut deja rămâne făcut și îl vedeți în continuare în Jurnal.",
