@@ -1,0 +1,1 @@
+- Android 164 (1.64.0): a taf with no app's approval says what it approves and offers no fingerprint without it; a reply held for you shows why it waits; Home says when a taf works from its doors and its chat; hidden characters can't change how health lines, fix buttons or connected apps read.
