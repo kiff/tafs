@@ -305,9 +305,11 @@ internal fun HeldReplyCard(reply: bot.tafs.app.kiff.HeldReply, busy: Boolean, se
     Text(words.line, style = scaled(14, FontWeight.SemiBold, Theme.ink))
     // Why it waits, in tafs cloud's words, before the text and Send (one tap would send what they name): a site, an id or a person
     // the reply names. Drawn with no direction character, since a host in it came from the reply. As the iPhone draws them.
-    reply.concerns.map { KiffMapping.visible(it).trim() }.filter { it.isNotBlank() }.forEach {
+    reply.concerns.forEach {
       Text(it, style = scaled(13, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag("reply-concern"))
     }
+    // A reason tafs cloud sent that this build couldn't read: said, so it never reads as held only because the door asks first.
+    if (reply.heldConcerns.unread) Text(Words.Door.heldReasonUnread, style = scaled(13, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag("reply-concern-unread"))
     reply.subject?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, FontWeight.Medium, Theme.soft)) }
     // The exact text: what Send signs the hash of, and all that goes.
     androidx.compose.foundation.text.selection.SelectionContainer {
