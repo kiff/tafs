@@ -1,0 +1,1 @@
+- Android: a reply held for the owner says why it waits (a site the door does not allow, a file id, another sender), in tafs cloud's words.
