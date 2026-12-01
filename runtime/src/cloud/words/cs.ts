@@ -1076,4 +1076,38 @@ export const cs: Words = {
   ai_consent_paused_not_given: "Pozastaveno: použití AI pro běhy tohoto tafu bylo odvoláno. Pokračuje, jakmile se znovu povolí nebo ho převezme někdo, kdo spravuje tafy.",
   ai_consent_paused_left: "Pozastaveno: osoba, jejíhož souhlasu s AI jeho běhy používaly, už na účtu není. Pokračuje, jakmile ho převezme někdo, kdo spravuje tafy.",
   watch_ask: { accepted: "Odesláno · {name} to má", working: "{name} odpovídá", done: "Hotovo", no_taf: "Žádný taf to nepřevzal", failed: "To se nepovedlo" },
+  brand: {
+    title: "Značka",
+    none: "Zatím žádná sada značky. Pošta od vašich tafů je prostý text, dokud nějakou nepodepíšete.",
+    fields: {
+      name: "Jméno odesílatele", signature: "Podpis", legal_name: "Název firmy", registry: "Registrační číslo", address: "Adresa",
+      vat: "DIČ", footer: "Řádek zápatí", accent: "Barva zvýraznění", ink: "Barva textu", links: "Odkazy", logo: "Logo",
+    },
+    help: {
+      name: "Od koho je pošta od vašich tafů. Odchází z vaší adresy tafs, dokud nebude ověřena vaše vlastní doména.",
+      links: "Jen odkazy na váš vlastní web nebo stránku v obchodě s aplikacemi. Jsou součástí toho, co podepisujete.",
+      logo: "PNG nebo JPEG. tafs ho znovu vykreslí jako PNG, takže zůstane jen samotný obrázek.",
+      sign: "Podpisem se tato sada stane vzhledem každého e-mailu, který vaše tafy odešlou.",
+    },
+    sign_prompt: (name: string, hosts: string[]) =>
+      `Použít tuto sadu značky? Pošta od vašich tafů bude od „${name}“${hosts.length ? ` a bude odkazovat jen na ${hosts.join(", ")}` : ", bez odkazů"}.`,
+    refused: {
+      field_missing: (field: string) => `Vyplňte pole „${field}“.`,
+      too_long: (field: string, max: number) => `Pole „${field}“ je příliš dlouhé: nejvýše ${max} znaků.`,
+      hidden_characters: (field: string) => `Pole „${field}“ obsahuje znak, který není vidět, například značku směru. Napište text znovu.`,
+      colour: (field: string) => `Zadejte pole „${field}“ jako # a šest šestnáctkových číslic, např. #ff9a1a.`,
+      contrast: "Barva zvýraznění a barva textu jsou si příliš blízko, aby šla jedna číst na druhé. Zvolte světlejší nebo tmavší.",
+      too_many_links: (max: number) => `Nejvýše ${max} odkazů.`,
+      link: (url: string) => `${url} není odkaz, který tafs může použít: musí začínat https:// a nesmí obsahovat heslo ani port.`,
+      link_host: (host: string) => `${host} není váš vlastní web ani stránka v obchodě s aplikacemi, takže na něj vaše pošta nemůže odkazovat.`,
+      footer_language: (lang: string) => `tafs nepíše v jazyce „${lang}“.`,
+      logo_type: "Logo musí být PNG nebo JPEG.",
+      logo_bytes: (mb: number) => `Logo je větší než ${mb} MB.`,
+      logo_pixels: (px: number) => `Logo má na jedné straně víc než ${px} pixelů.`,
+      logo_unknown: "Toto logo nebylo nahráno do tohoto účtu. Nahrajte ho znovu.",
+      changed: "Sada se od zobrazení změnila. Přečtěte si ji znovu a pak podepište.",
+      signed: "Sada značky se mění jen vaším otiskem prstu.",
+      manage: "Sadu značky mohou měnit jen ti, kdo spravují tafy účtu.",
+    },
+  },
 };

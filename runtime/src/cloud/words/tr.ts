@@ -1076,4 +1076,38 @@ export const tr: Words = {
   ai_consent_paused_not_given: "Duraklatıldı: bu taf'ın çalıştırmaları için yapay zekâ kullanımı geri çekildi. Yeniden izin verildiğinde ya da taf'ları yöneten biri devraldığında devam eder.",
   ai_consent_paused_left: "Duraklatıldı: çalıştırmalarının yapay zekâ onayını kullandığı kişi artık hesapta değil. Taf'ları yöneten biri devraldığında devam eder.",
   watch_ask: { accepted: "Gönderildi · {name} aldı", working: "{name} yanıtlıyor", done: "Tamam", no_taf: "Hiçbir taf almadı", failed: "Olmadı" },
+  brand: {
+    title: "Marka",
+    none: "Henüz marka kiti yok. Taf'larınızdan gelen postalar, bir kit imzalayana kadar düz metindir.",
+    fields: {
+      name: "Gönderen adı", signature: "İmza", legal_name: "Şirket adı", registry: "Sicil numarası", address: "Adres",
+      vat: "KDV numarası", footer: "Alt bilgi satırı", accent: "Vurgu rengi", ink: "Metin rengi", links: "Bağlantılar", logo: "Logo",
+    },
+    help: {
+      name: "Taf'larınızdan gelen postaların kimden geldiği. Kendi alan adınız doğrulanana kadar tafs adresinizden gönderilir.",
+      links: "Yalnızca kendi sitenize veya bir uygulama mağazası sayfasına bağlantılar. İmzaladığınız şeyin parçasıdırlar.",
+      logo: "Bir PNG veya JPEG. tafs onu PNG olarak yeniden çizer, böylece yalnızca resim korunur.",
+      sign: "İmzaladığınızda bu kit, taf'larınızın gönderdiği her postanın görünümü olur.",
+    },
+    sign_prompt: (name: string, hosts: string[]) =>
+      `Bu marka kiti kullanılsın mı? Taf'larınızdan gelen postalar “${name}” adıyla gelecek${hosts.length ? ` ve yalnızca ${hosts.join(", ")} adreslerine bağlantı verecek` : ", bağlantı içermeyecek"}.`,
+    refused: {
+      field_missing: (field: string) => `“${field}” alanını doldurun.`,
+      too_long: (field: string, max: number) => `“${field}” alanı çok uzun: en fazla ${max} karakter.`,
+      hidden_characters: (field: string) => `“${field}” alanında göremediğiniz bir karakter var, örneğin bir yön işareti. Yeniden yazın.`,
+      colour: (field: string) => `“${field}” alanını # ve altı onaltılık basamakla yazın, örneğin #ff9a1a.`,
+      contrast: "Vurgu ve metin renkleri birbirine çok yakın, biri diğerinin üzerinde okunamıyor. Daha açık veya daha koyu bir renk seçin.",
+      too_many_links: (max: number) => `En fazla ${max} bağlantı.`,
+      link: (url: string) => `${url}, tafs'ın kullanabileceği bir bağlantı değil: https:// ile başlamalı ve parola ya da bağlantı noktası içermemeli.`,
+      link_host: (host: string) => `${host} ne kendi siteniz ne de bir uygulama mağazası sayfası, bu yüzden postalarınız ona bağlantı veremez.`,
+      footer_language: (lang: string) => `tafs “${lang}” dilinde yazmıyor.`,
+      logo_type: "Logo bir PNG veya JPEG olmalı.",
+      logo_bytes: (mb: number) => `Logo, ${mb} MB sınırından büyük.`,
+      logo_pixels: (px: number) => `Logonun bir kenarı ${px} pikselden büyük.`,
+      logo_unknown: "Bu logo bu hesaba yüklenmemiş. Yeniden yükleyin.",
+      changed: "Kit, okuduğunuzdan beri değişti. Yeniden okuyun, sonra imzalayın.",
+      signed: "Bir marka kiti yalnızca parmak izinizle değişir.",
+      manage: "Marka kitini yalnızca hesabın taf'larını yöneten kişiler değiştirebilir.",
+    },
+  },
 };

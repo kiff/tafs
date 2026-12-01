@@ -1076,4 +1076,38 @@ export const lv: Words = {
   ai_consent_paused_not_given: "Apturēts: MI izmantošana šī taf izpildēm tika atsaukta. Tas turpināsies, kad tā tiks atļauta atkal vai kāds, kas pārvalda taf, to pārņems.",
   ai_consent_paused_left: "Apturēts: cilvēka, kura MI piekrišanu tā izpildes izmantoja, vairs nav kontā. Tas turpināsies, kad kāds, kas pārvalda taf, to pārņems.",
   watch_ask: { accepted: "Nosūtīts · {name} to saņēma", working: "{name} atbild", done: "Izdarīts", no_taf: "Neviens taf to nepieņēma", failed: "Tas neizdevās" },
+  brand: {
+    title: "Zīmols",
+    none: "Zīmola komplekta vēl nav. Tavu taf vēstules ir vienkāršs teksts, līdz tu kādu paraksti.",
+    fields: {
+      name: "Sūtītāja vārds", signature: "Paraksts", legal_name: "Uzņēmuma nosaukums", registry: "Reģistrācijas numurs", address: "Adrese",
+      vat: "PVN numurs", footer: "Kājenes rindiņa", accent: "Akcenta krāsa", ink: "Teksta krāsa", links: "Saites", logo: "Logotips",
+    },
+    help: {
+      name: "No kā nāk tavu taf vēstules. Tās tiek sūtītas no tavas tafs adreses, līdz tavs domēns ir apstiprināts.",
+      links: "Tikai saites uz tavu vietni vai lietotņu veikala lapu. Tās ir daļa no tā, ko tu paraksti.",
+      logo: "PNG vai JPEG. tafs to uzzīmē no jauna kā PNG, tāpēc paliek tikai attēls.",
+      sign: "Kad tu paraksti, šis komplekts kļūst par katras vēstules izskatu, ko sūta tavi taf.",
+    },
+    sign_prompt: (name: string, hosts: string[]) =>
+      `Izmantot šo zīmola komplektu? Tavu taf vēstules nāks no „${name}”${hosts.length ? ` un saturēs saites tikai uz ${hosts.join(", ")}` : ", bez saitēm"}.`,
+    refused: {
+      field_missing: (field: string) => `Aizpildi lauku „${field}”.`,
+      too_long: (field: string, max: number) => `Lauks „${field}” ir par garu: ne vairāk kā ${max} rakstzīmes.`,
+      hidden_characters: (field: string) => `Laukā „${field}” ir rakstzīme, ko tu nevari redzēt, piemēram, virziena zīme. Ievadi to vēlreiz.`,
+      colour: (field: string) => `Ieraksti lauku „${field}” kā # un sešus heksadecimālus ciparus, piemēram, #ff9a1a.`,
+      contrast: "Akcenta krāsa un teksta krāsa ir pārāk līdzīgas, lai vienu varētu lasīt uz otras. Izvēlies gaišāku vai tumšāku.",
+      too_many_links: (max: number) => `Ne vairāk kā ${max} saites.`,
+      link: (url: string) => `${url} nav saite, ko tafs var izmantot: tai jāsākas ar https:// un tajā nedrīkst būt paroles vai porta.`,
+      link_host: (host: string) => `${host} nav tava vietne vai lietotņu veikala lapa, tāpēc tavās vēstulēs nevar būt saites uz to.`,
+      footer_language: (lang: string) => `tafs neraksta valodā „${lang}”.`,
+      logo_type: "Logotipam jābūt PNG vai JPEG.",
+      logo_bytes: (mb: number) => `Logotips ir lielāks par ${mb} MB.`,
+      logo_pixels: (px: number) => `Logotips kādā malā ir lielāks par ${px} pikseļiem.`,
+      logo_unknown: "Šis logotips nav augšupielādēts šajā kontā. Augšupielādē to vēlreiz.",
+      changed: "Komplekts ir mainījies kopš tā izlasīšanas. Izlasi to vēlreiz un tad paraksti.",
+      signed: "Zīmola komplekts mainās tikai ar tavu pirksta nospiedumu.",
+      manage: "Zīmola komplektu var mainīt tikai tie, kas pārvalda konta taf.",
+    },
+  },
 };

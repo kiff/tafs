@@ -238,6 +238,26 @@ export function render(input: string | { png: Uint8Array }, opts: { ms?: number;
 }
 
 /**
+ * A brand kit's logo drawn again as a PNG of `w` × `h` (brand.ts): the upload, a PNG or a JPEG already sized, in the
+ * same worker as the app logos, stopped after RENDER_MS. What comes back holds only pixels.
+ */
+export function reencode(raster: Uint8Array, mime: "image/png" | "image/jpeg", size: { w: number; h: number }, opts: { ms?: number; worker?: URL } = {}): Promise<Uint8Array> {
+  const files = rendererFiles();
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(opts.worker ?? files.worker, { workerData: { raster, mime, w: size.w, h: size.h, wasm: files.wasm }, resourceLimits: { maxOldGenerationSizeMb: 128 } });
+    const timer = setTimeout(() => { void worker.terminate(); reject(new Error("the drawing took too long")); }, opts.ms ?? RENDER_MS);
+    worker.once("message", (m: { png?: Uint8Array; error?: string }) => {
+      clearTimeout(timer);
+      void worker.terminate();
+      if (m.png) resolve(new Uint8Array(m.png));
+      else reject(new Error(m.error ?? "the drawing failed"));
+    });
+    worker.once("error", (err) => { clearTimeout(timer); reject(err); });
+    worker.once("exit", (code) => { clearTimeout(timer); if (code !== 0) reject(new Error(`the drawing stopped (${code})`)); });
+  });
+}
+
+/**
  * Whether an address may be reached: not private, loopback, link-local (the metadata service among them),
  * shared, documentation, benchmarking, multicast or reserved; an IPv4 address mapped or translated into IPv6
  * is judged as itself.

@@ -1076,4 +1076,38 @@ export const sl: Words = {
   ai_consent_paused_not_given: "Začasno ustavljeno: uporaba UI za izvajanja tega tafa je bila preklicana. Nadaljuje, ko je spet dovoljena ali ga prevzame nekdo, ki upravlja tafe.",
   ai_consent_paused_left: "Začasno ustavljeno: osebe, katere soglasje za UI so uporabljala njegova izvajanja, ni več v računu. Nadaljuje, ko ga prevzame nekdo, ki upravlja tafe.",
   watch_ask: { accepted: "Poslano · {name} ga ima", working: "{name} odgovarja", done: "Opravljeno", no_taf: "Noben taf ga ni prevzel", failed: "To ni uspelo" },
+  brand: {
+    title: "Znamka",
+    none: "Kompleta znamke še ni. Pošta vaših tafov je navadno besedilo, dokler ne podpišete kompleta.",
+    fields: {
+      name: "Ime pošiljatelja", signature: "Podpis", legal_name: "Ime podjetja", registry: "Matična številka", address: "Naslov",
+      vat: "ID za DDV", footer: "Vrstica noge", accent: "Barva poudarka", ink: "Barva besedila", links: "Povezave", logo: "Logotip",
+    },
+    help: {
+      name: "Od koga je pošta vaših tafov. Pošilja se z vašega naslova tafs, dokler vaša lastna domena ni preverjena.",
+      links: "Samo povezave na vaše lastno spletno mesto ali stran v trgovini z aplikacijami. So del tega, kar podpišete.",
+      logo: "PNG ali JPEG. tafs ga znova nariše kot PNG, zato ostane samo slika.",
+      sign: "S podpisom ta komplet postane videz vsake pošte, ki jo pošljejo vaši tafi.",
+    },
+    sign_prompt: (name: string, hosts: string[]) =>
+      `Želite uporabiti ta komplet znamke? Pošta vaših tafov bo prihajala od „${name}“${hosts.length ? ` in bo vsebovala povezave samo na ${hosts.join(", ")}` : ", brez povezav"}.`,
+    refused: {
+      field_missing: (field: string) => `Izpolnite polje „${field}“.`,
+      too_long: (field: string, max: number) => `Polje „${field}“ je predolgo: največ ${max} znakov.`,
+      hidden_characters: (field: string) => `Polje „${field}“ vsebuje znak, ki ga ni videti, na primer oznako smeri. Vnesite besedilo znova.`,
+      colour: (field: string) => `Vnesite polje „${field}“ kot # in šest šestnajstiških števk, npr. #ff9a1a.`,
+      contrast: "Barva poudarka in barva besedila sta si preveč podobni, da bi se ena brala na drugi. Izberite svetlejšo ali temnejšo.",
+      too_many_links: (max: number) => `Največ ${max} povezav.`,
+      link: (url: string) => `${url} ni povezava, ki jo tafs lahko uporabi: začeti se mora s https:// in ne sme imeti gesla ali vrat.`,
+      link_host: (host: string) => `${host} ni vaše lastno spletno mesto ali stran v trgovini z aplikacijami, zato vaša pošta ne more vsebovati povezave nanj.`,
+      footer_language: (lang: string) => `tafs ne piše v jeziku „${lang}“.`,
+      logo_type: "Logotip mora biti PNG ali JPEG.",
+      logo_bytes: (mb: number) => `Logotip je večji od ${mb} MB.`,
+      logo_pixels: (px: number) => `Logotip ima na eni stranici več kot ${px} slikovnih pik.`,
+      logo_unknown: "Ta logotip ni bil naložen v ta račun. Naložite ga znova.",
+      changed: "Komplet se je od prikaza spremenil. Preberite ga znova in nato podpišite.",
+      signed: "Komplet znamke se spremeni samo z vašim prstnim odtisom.",
+      manage: "Komplet znamke lahko spremenijo samo tisti, ki upravljajo tafe računa.",
+    },
+  },
 };

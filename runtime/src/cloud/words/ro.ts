@@ -1076,4 +1076,38 @@ export const ro: Words = {
   ai_consent_paused_not_given: "Pus pe pauză: folosirea IA pentru rulările acestui taf a fost retrasă. Continuă când este permisă din nou sau când îl preia cineva care gestionează tafuri.",
   ai_consent_paused_left: "Pus pe pauză: persoana al cărei consimțământ IA l-au folosit rulările lui nu mai este în cont. Continuă când îl preia cineva care gestionează tafuri.",
   watch_ask: { accepted: "Trimis · {name} îl are", working: "{name} răspunde", done: "Făcut", no_taf: "Niciun taf nu l-a preluat", failed: "Nu a mers" },
+  brand: {
+    title: "Brand",
+    none: "Încă nu există un kit de brand. E-mailurile tafurilor dvs. sunt text simplu până când semnați unul.",
+    fields: {
+      name: "Numele expeditorului", signature: "Semnătură", legal_name: "Denumirea firmei", registry: "Număr de înregistrare", address: "Adresă",
+      vat: "Cod de TVA", footer: "Rând de subsol", accent: "Culoare de accent", ink: "Culoarea textului", links: "Linkuri", logo: "Logo",
+    },
+    help: {
+      name: "De la cine vin e-mailurile tafurilor dvs. Se trimit de la adresa dvs. tafs până când domeniul dvs. propriu este verificat.",
+      links: "Doar linkuri către site-ul dvs. propriu sau către o pagină dintr-un magazin de aplicații. Fac parte din ceea ce semnați.",
+      logo: "Un PNG sau un JPEG. tafs îl redesenează ca PNG, așa că se păstrează doar imaginea.",
+      sign: "Prin semnare, acest kit devine aspectul fiecărui e-mail trimis de tafurile dvs.",
+    },
+    sign_prompt: (name: string, hosts: string[]) =>
+      `Folosiți acest kit de brand? E-mailurile tafurilor dvs. vor veni de la „${name}”${hosts.length ? ` și vor conține linkuri doar către ${hosts.join(", ")}` : ", fără linkuri"}.`,
+    refused: {
+      field_missing: (field: string) => `Completați câmpul „${field}”.`,
+      too_long: (field: string, max: number) => `Câmpul „${field}” este prea lung: cel mult ${max} de caractere.`,
+      hidden_characters: (field: string) => `Câmpul „${field}” conține un caracter care nu se vede, cum ar fi un marcaj de direcție. Scrieți textul din nou.`,
+      colour: (field: string) => `Scrieți câmpul „${field}” ca # și șase cifre hexazecimale, de exemplu #ff9a1a.`,
+      contrast: "Culoarea de accent și cea a textului sunt prea apropiate ca să se citească una pe cealaltă. Alegeți una mai deschisă sau mai închisă.",
+      too_many_links: (max: number) => `Cel mult ${max} linkuri.`,
+      link: (url: string) => `${url} nu este un link pe care tafs îl poate folosi: trebuie să înceapă cu https:// și să nu aibă parolă sau port.`,
+      link_host: (host: string) => `${host} nu este site-ul dvs. propriu sau o pagină dintr-un magazin de aplicații, așa că e-mailurile dvs. nu pot conține linkuri către el.`,
+      footer_language: (lang: string) => `tafs nu scrie în „${lang}”.`,
+      logo_type: "Logoul trebuie să fie un PNG sau un JPEG.",
+      logo_bytes: (mb: number) => `Logoul are mai mult de ${mb} MB.`,
+      logo_pixels: (px: number) => `Logoul are mai mult de ${px} de pixeli pe o latură.`,
+      logo_unknown: "Acel logo nu a fost încărcat în acest cont. Încărcați-l din nou.",
+      changed: "Kitul s-a schimbat de când l-ați citit. Citiți-l din nou, apoi semnați.",
+      signed: "Un kit de brand se schimbă doar cu amprenta dvs.",
+      manage: "Doar persoanele care gestionează tafurile contului îi pot schimba kitul de brand.",
+    },
+  },
 };

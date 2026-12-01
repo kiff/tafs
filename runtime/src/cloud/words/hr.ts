@@ -1076,4 +1076,38 @@ export const hr: Words = {
   ai_consent_paused_not_given: "Pauzirano: korištenje UI-ja za izvođenja ovog tafa povučeno je. Nastavlja kad se ponovno dopusti ili ga preuzme netko tko upravlja tafovima.",
   ai_consent_paused_left: "Pauzirano: osoba čiju su UI privolu koristila njegova izvođenja više nije na računu. Nastavlja kad ga preuzme netko tko upravlja tafovima.",
   watch_ask: { accepted: "Poslano · {name} ga ima", working: "{name} odgovara", done: "Gotovo", no_taf: "Nijedan taf ga nije preuzeo", failed: "To nije uspjelo" },
+  brand: {
+    title: "Brend",
+    none: "Još nema kompleta brenda. Pošta vaših tafova običan je tekst dok ne potpišete komplet.",
+    fields: {
+      name: "Ime pošiljatelja", signature: "Potpis", legal_name: "Naziv tvrtke", registry: "Matični broj", address: "Adresa",
+      vat: "PDV broj", footer: "Redak podnožja", accent: "Boja naglaska", ink: "Boja teksta", links: "Poveznice", logo: "Logotip",
+    },
+    help: {
+      name: "Od koga stiže pošta vaših tafova. Šalje se s vaše tafs adrese dok vaša vlastita domena ne bude potvrđena.",
+      links: "Samo poveznice na vaše vlastito web-mjesto ili stranicu trgovine aplikacija. Dio su onoga što potpisujete.",
+      logo: "PNG ili JPEG. tafs ga ponovno iscrtava kao PNG, pa ostaje samo slika.",
+      sign: "Potpisom ovaj komplet postaje izgled svake pošte koju vaši tafovi šalju.",
+    },
+    sign_prompt: (name: string, hosts: string[]) =>
+      `Koristiti ovaj komplet brenda? Pošta vaših tafova stizat će od „${name}“${hosts.length ? ` i sadržavati poveznice samo na ${hosts.join(", ")}` : ", bez poveznica"}.`,
+    refused: {
+      field_missing: (field: string) => `Ispunite polje „${field}“.`,
+      too_long: (field: string, max: number) => `Polje „${field}“ predugo je: najviše ${max} znakova.`,
+      hidden_characters: (field: string) => `Polje „${field}“ sadrži znak koji se ne vidi, poput oznake smjera. Upišite tekst ponovno.`,
+      colour: (field: string) => `Upišite polje „${field}“ kao # i šest heksadecimalnih znamenki, npr. #ff9a1a.`,
+      contrast: "Boja naglaska i boja teksta preslične su da bi se jedna čitala na drugoj. Odaberite svjetliju ili tamniju.",
+      too_many_links: (max: number) => `Najviše ${max} poveznica.`,
+      link: (url: string) => `${url} nije poveznica koju tafs može koristiti: mora počinjati s https:// i ne smije imati lozinku ni priključak.`,
+      link_host: (host: string) => `${host} nije vaše vlastito web-mjesto ni stranica trgovine aplikacija, pa vaša pošta ne može sadržavati poveznicu na njega.`,
+      footer_language: (lang: string) => `tafs ne piše na jeziku „${lang}“.`,
+      logo_type: "Logotip mora biti PNG ili JPEG.",
+      logo_bytes: (mb: number) => `Logotip je veći od ${mb} MB.`,
+      logo_pixels: (px: number) => `Logotip je na jednoj stranici veći od ${px} piksela.`,
+      logo_unknown: "Taj logotip nije prenesen na ovaj račun. Prenesite ga ponovno.",
+      changed: "Komplet se promijenio otkad je prikazan. Pročitajte ga ponovno, pa potpišite.",
+      signed: "Komplet brenda mijenja se samo vašim otiskom prsta.",
+      manage: "Komplet brenda mogu mijenjati samo oni koji upravljaju tafovima računa.",
+    },
+  },
 };

@@ -1076,4 +1076,38 @@ export const et: Words = {
   ai_consent_paused_not_given: "Peatatud: tehisintellekti kasutus selle tafi käivituste jaoks võeti tagasi. See jätkub, kui see uuesti lubatakse või keegi, kes tafe haldab, selle üle võtab.",
   ai_consent_paused_left: "Peatatud: inimene, kelle tehisintellekti nõusolekut selle käivitused kasutasid, pole enam kontol. See jätkub, kui keegi, kes tafe haldab, selle üle võtab.",
   watch_ask: { accepted: "Saadetud · {name} sai selle kätte", working: "{name} vastab", done: "Valmis", no_taf: "Ükski taf ei võtnud seda vastu", failed: "See ei õnnestunud" },
+  brand: {
+    title: "Bränd",
+    none: "Brändikomplekti veel pole. Sinu tafide kirjad on lihttekst, kuni sa mõne allkirjastad.",
+    fields: {
+      name: "Saatja nimi", signature: "Allkiri", legal_name: "Ettevõtte nimi", registry: "Registrikood", address: "Aadress",
+      vat: "KMKR-number", footer: "Jaluse rida", accent: "Rõhuvärv", ink: "Teksti värv", links: "Lingid", logo: "Logo",
+    },
+    help: {
+      name: "Kellelt sinu tafide kirjad tulevad. Need saadetakse sinu tafs-aadressilt, kuni sinu oma domeen on kinnitatud.",
+      links: "Ainult lingid sinu oma saidile või rakenduste poe lehele. Need on osa sellest, mida sa allkirjastad.",
+      logo: "PNG või JPEG. tafs joonistab selle uuesti PNG-na, nii et alles jääb ainult pilt.",
+      sign: "Allkirjastamisel saab sellest komplektist iga kirja välimus, mille sinu tafid saadavad.",
+    },
+    sign_prompt: (name: string, hosts: string[]) =>
+      `Kas kasutada seda brändikomplekti? Sinu tafide kirjad tulevad siis saatjalt „${name}”${hosts.length ? ` ja lingivad ainult aadressidele ${hosts.join(", ")}` : ", ilma linkideta"}.`,
+    refused: {
+      field_missing: (field: string) => `Täida väli „${field}”.`,
+      too_long: (field: string, max: number) => `Väli „${field}” on liiga pikk: kõige rohkem ${max} märki.`,
+      hidden_characters: (field: string) => `Väljal „${field}” on märk, mida sa ei näe, näiteks suunamärk. Sisesta see uuesti.`,
+      colour: (field: string) => `Kirjuta väli „${field}” kujul # ja kuus kuueteistkümnendnumbrit, näiteks #ff9a1a.`,
+      contrast: "Rõhuvärv ja teksti värv on liiga sarnased, et üht teisel lugeda. Vali heledam või tumedam.",
+      too_many_links: (max: number) => `Kõige rohkem ${max} linki.`,
+      link: (url: string) => `${url} ei ole link, mida tafs saab kasutada: see peab algama https:// ja ei tohi sisaldada parooli ega porti.`,
+      link_host: (host: string) => `${host} ei ole sinu oma sait ega rakenduste poe leht, seega ei saa sinu kirjad sellele linkida.`,
+      footer_language: (lang: string) => `tafs ei kirjuta keeles „${lang}”.`,
+      logo_type: "Logo peab olema PNG või JPEG.",
+      logo_bytes: (mb: number) => `Logo on suurem kui ${mb} MB.`,
+      logo_pixels: (px: number) => `Logo on ühelt küljelt suurem kui ${px} pikslit.`,
+      logo_unknown: "Seda logo ei ole sellele kontole üles laaditud. Laadi see uuesti üles.",
+      changed: "Komplekt muutus pärast seda, kui sa selle läbi lugesid. Loe see uuesti läbi ja allkirjasta siis.",
+      signed: "Brändikomplekt muutub ainult sinu sõrmejäljega.",
+      manage: "Brändikomplekti saavad muuta ainult need, kes haldavad konto tafe.",
+    },
+  },
 };

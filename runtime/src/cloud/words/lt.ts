@@ -1076,4 +1076,38 @@ export const lt: Words = {
   ai_consent_paused_not_given: "Pristabdyta: DI naudojimas šio taf paleidimams buvo atšauktas. Jis tęsis, kai bus leista iš naujo arba kas nors, valdantis taf, jį perims.",
   ai_consent_paused_left: "Pristabdyta: asmens, kurio DI sutikimu naudojosi jo paleidimai, paskyroje nebėra. Jis tęsis, kai kas nors, valdantis taf, jį perims.",
   watch_ask: { accepted: "Išsiųsta · {name} jį gavo", working: "{name} atsako", done: "Atlikta", no_taf: "Joks taf jo nepriėmė", failed: "Nepavyko" },
+  brand: {
+    title: "Prekės ženklas",
+    none: "Prekės ženklo rinkinio dar nėra. Jūsų taf laiškai yra paprastas tekstas, kol nepasirašysite rinkinio.",
+    fields: {
+      name: "Siuntėjo vardas", signature: "Parašas", legal_name: "Įmonės pavadinimas", registry: "Registro kodas", address: "Adresas",
+      vat: "PVM kodas", footer: "Poraštės eilutė", accent: "Akcento spalva", ink: "Teksto spalva", links: "Nuorodos", logo: "Logotipas",
+    },
+    help: {
+      name: "Nuo ko ateina jūsų taf laiškai. Jie siunčiami iš jūsų tafs adreso, kol bus patvirtintas jūsų domenas.",
+      links: "Tik nuorodos į jūsų svetainę arba programėlių parduotuvės puslapį. Jos yra dalis to, ką pasirašote.",
+      logo: "PNG arba JPEG. tafs jį nupiešia iš naujo kaip PNG, todėl lieka tik paveikslėlis.",
+      sign: "Pasirašius šis rinkinys tampa kiekvieno jūsų taf siunčiamo laiško išvaizda.",
+    },
+    sign_prompt: (name: string, hosts: string[]) =>
+      `Naudoti šį prekės ženklo rinkinį? Jūsų taf laiškai bus siunčiami nuo „${name}“${hosts.length ? ` ir turės nuorodas tik į ${hosts.join(", ")}` : ", be nuorodų"}.`,
+    refused: {
+      field_missing: (field: string) => `Užpildykite lauką „${field}“.`,
+      too_long: (field: string, max: number) => `Laukas „${field}“ per ilgas: ne daugiau kaip ${max} simbolių.`,
+      hidden_characters: (field: string) => `Lauke „${field}“ yra simbolis, kurio nematote, pavyzdžiui, krypties žymė. Įveskite tekstą iš naujo.`,
+      colour: (field: string) => `Įrašykite lauką „${field}“ kaip # ir šešis šešioliktainius skaitmenis, pvz., #ff9a1a.`,
+      contrast: "Akcento ir teksto spalvos per panašios, kad vieną būtų galima skaityti ant kitos. Pasirinkite šviesesnę arba tamsesnę.",
+      too_many_links: (max: number) => `Ne daugiau kaip ${max} nuorodų.`,
+      link: (url: string) => `${url} nėra nuoroda, kurią tafs gali naudoti: ji turi prasidėti https:// ir neturėti slaptažodžio ar prievado.`,
+      link_host: (host: string) => `${host} nėra jūsų svetainė ar programėlių parduotuvės puslapis, todėl jūsų laiškai negali į jį nurodyti.`,
+      footer_language: (lang: string) => `tafs nerašo kalba „${lang}“.`,
+      logo_type: "Logotipas turi būti PNG arba JPEG.",
+      logo_bytes: (mb: number) => `Logotipas didesnis nei ${mb} MB.`,
+      logo_pixels: (px: number) => `Logotipo kraštinė didesnė nei ${px} pikselių.`,
+      logo_unknown: "Šis logotipas nebuvo įkeltas į šią paskyrą. Įkelkite jį dar kartą.",
+      changed: "Rinkinys pasikeitė nuo to laiko, kai buvo parodytas. Perskaitykite jį dar kartą ir tada pasirašykite.",
+      signed: "Prekės ženklo rinkinys keičiamas tik jūsų piršto atspaudu.",
+      manage: "Prekės ženklo rinkinį gali keisti tik tie, kurie valdo paskyros taf.",
+    },
+  },
 };

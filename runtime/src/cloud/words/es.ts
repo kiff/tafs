@@ -1085,4 +1085,38 @@ export const es: Words = {
   ai_consent_paused_left: "En pausa: la persona cuyo permiso de IA usaban sus ejecuciones ya no está en la cuenta. Sigue en cuanto alguien que gestiona los tafs se haga cargo.",
   // A request from the watch, by its state (docs/watch-ask.md): the watch shows and says these.
   watch_ask: { accepted: "Enviado · {name} lo tiene", working: "{name} está respondiendo", done: "Hecho", no_taf: "Ningún taf lo ha aceptado", failed: "No ha funcionado" },
+  brand: {
+    title: "Marca",
+    none: "Aún no hay kit de marca. El correo de tus tafs es texto sin formato hasta que firmes uno.",
+    fields: {
+      name: "Nombre del remitente", signature: "Firma", legal_name: "Razón social", registry: "Número de registro", address: "Dirección",
+      vat: "Número de IVA", footer: "Línea del pie", accent: "Color de acento", ink: "Color del texto", links: "Enlaces", logo: "Logotipo",
+    },
+    help: {
+      name: "De quién es el correo de tus tafs. Se envía desde tu dirección de tafs hasta que se verifique tu propio dominio.",
+      links: "Solo enlaces a tu propio sitio o a una página de una tienda de aplicaciones. Forman parte de lo que firmas.",
+      logo: "Un PNG o un JPEG. tafs lo vuelve a dibujar como PNG, así que solo se conserva la imagen.",
+      sign: "Al firmarlo, este kit pasa a ser el aspecto de todo correo que envíen tus tafs.",
+    },
+    sign_prompt: (name: string, hosts: string[]) =>
+      `¿Usar este kit de marca? El correo de tus tafs vendrá de «${name}»${hosts.length ? ` y solo enlazará a ${hosts.join(", ")}` : ", sin enlaces"}.`,
+    refused: {
+      field_missing: (field: string) => `Rellena el campo «${field}».`,
+      too_long: (field: string, max: number) => `El campo «${field}» es demasiado largo: como máximo ${max} caracteres.`,
+      hidden_characters: (field: string) => `El campo «${field}» tiene un carácter que no se ve, como una marca de dirección. Vuelve a escribirlo.`,
+      colour: (field: string) => `Escribe el campo «${field}» como # y seis dígitos hexadecimales, por ejemplo #ff9a1a.`,
+      contrast: "Los colores de acento y del texto son demasiado parecidos para leer uno sobre otro. Elige uno más claro o más oscuro.",
+      too_many_links: (max: number) => `Como máximo ${max} enlaces.`,
+      link: (url: string) => `${url} no es un enlace que tafs pueda usar: debe empezar por https:// y no tener contraseña ni puerto.`,
+      link_host: (host: string) => `${host} no es tu propio sitio ni una página de una tienda de aplicaciones, así que tu correo no puede enlazarlo.`,
+      footer_language: (lang: string) => `tafs no escribe en «${lang}».`,
+      logo_type: "El logotipo debe ser un PNG o un JPEG.",
+      logo_bytes: (mb: number) => `El logotipo pesa más de ${mb} MB.`,
+      logo_pixels: (px: number) => `El logotipo mide más de ${px} píxeles por un lado.`,
+      logo_unknown: "Ese logotipo no se subió a esta cuenta. Vuelve a subirlo.",
+      changed: "El kit cambió desde que lo leíste. Vuelve a leerlo y luego fírmalo.",
+      signed: "Un kit de marca solo cambia con tu huella digital.",
+      manage: "Solo quienes gestionan los tafs de la cuenta pueden cambiar su kit de marca.",
+    },
+  },
 };

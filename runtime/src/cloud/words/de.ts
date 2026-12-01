@@ -1085,4 +1085,38 @@ export const de: Words = {
   ai_consent_paused_left: "Pausiert: Die Person, deren KI-Erlaubnis die Läufe nutzten, ist nicht mehr im Konto. Er läuft weiter, sobald jemand, der tafs verwaltet, ihn übernimmt.",
   // A request from the watch, by its state (docs/watch-ask.md): the watch shows and says these.
   watch_ask: { accepted: "Gesendet · {name} hat es", working: "{name} antwortet", done: "Erledigt", no_taf: "Kein taf hat es übernommen", failed: "Das hat nicht geklappt" },
+  brand: {
+    title: "Marke",
+    none: "Noch kein Markenkit. Mail von deinen tafs ist reiner Text, bis du eins signierst.",
+    fields: {
+      name: "Absendername", signature: "Signatur", legal_name: "Firmenname", registry: "Registernummer", address: "Adresse",
+      vat: "USt-IdNr.", footer: "Fußzeile", accent: "Akzentfarbe", ink: "Textfarbe", links: "Links", logo: "Logo",
+    },
+    help: {
+      name: "Von wem Mail von deinen tafs kommt. Sie wird von deiner tafs-Adresse gesendet, bis deine eigene Domain bestätigt ist.",
+      links: "Nur Links zu deiner eigenen Website oder einer App-Store-Seite. Sie sind Teil dessen, was du signierst.",
+      logo: "Ein PNG oder ein JPEG. tafs zeichnet es neu als PNG, sodass nur das Bild erhalten bleibt.",
+      sign: "Wenn du signierst, wird dieses Kit zum Aussehen jeder Mail, die deine tafs senden.",
+    },
+    sign_prompt: (name: string, hosts: string[]) =>
+      `Dieses Markenkit verwenden? Mail von deinen tafs kommt dann von „${name}“${hosts.length ? ` und verlinkt nur auf ${hosts.join(", ")}` : ", ohne Links"}.`,
+    refused: {
+      field_missing: (field: string) => `Füll das Feld „${field}“ aus.`,
+      too_long: (field: string, max: number) => `Das Feld „${field}“ ist zu lang: höchstens ${max} Zeichen.`,
+      hidden_characters: (field: string) => `Das Feld „${field}“ enthält ein Zeichen, das du nicht sehen kannst, etwa eine Richtungsmarke. Gib es noch einmal ein.`,
+      colour: (field: string) => `Gib das Feld „${field}“ als # und sechs Hexziffern an, etwa #ff9a1a.`,
+      contrast: "Akzent- und Textfarbe liegen zu nah beieinander, um die eine auf der anderen zu lesen. Wähl eine hellere oder eine dunklere.",
+      too_many_links: (max: number) => `Höchstens ${max} Links.`,
+      link: (url: string) => `${url} ist kein Link, den tafs verwenden kann: Er muss mit https:// beginnen und darf kein Passwort und keinen Port enthalten.`,
+      link_host: (host: string) => `${host} ist weder deine eigene Website noch eine App-Store-Seite, deshalb kann deine Mail nicht darauf verlinken.`,
+      footer_language: (lang: string) => `tafs schreibt nicht in „${lang}“.`,
+      logo_type: "Das Logo muss ein PNG oder ein JPEG sein.",
+      logo_bytes: (mb: number) => `Das Logo ist größer als ${mb} MB.`,
+      logo_pixels: (px: number) => `Das Logo ist an einer Seite größer als ${px} Pixel.`,
+      logo_unknown: "Dieses Logo wurde nicht in dieses Konto hochgeladen. Lade es noch einmal hoch.",
+      changed: "Das Kit hat sich geändert, seit du es gelesen hast. Lies es noch einmal, dann signiere.",
+      signed: "Ein Markenkit änderst du nur mit deinem Fingerabdruck.",
+      manage: "Nur wer die tafs des Kontos verwaltet, kann sein Markenkit ändern.",
+    },
+  },
 };
