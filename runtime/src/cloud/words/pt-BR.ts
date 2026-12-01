@@ -471,6 +471,15 @@ export const ptBR: Words = {
       logo: "Um PNG ou um JPEG. O tafs o redesenha como PNG, então só a imagem é mantida.",
       sign: "Ao assinar, este kit passa a ser a aparência de todo e-mail que seus tafs enviam.",
     },
+    actions: {
+      edit: "Alterar o kit de marca", check: "Verificar e assinar", logo_add: "Adicionar um logotipo", logo_change: "Alterar o logotipo",
+      logo_remove: "Remover o logotipo", link_add: "Adicionar um link", link_remove: "Remover", footer_add: "Adicionar um rodapé em outro idioma",
+    },
+    sign_heading: "O que você assina",
+    sign_footers: "Rodapés, em cada idioma que você assina",
+    sign_hosts: "Seu e-mail só terá links para estes sites",
+    unread: "O tafs não conseguiu mostrar seu kit de marca aqui. Seu e-mail continua usando o último que você assinou. Tente de novo mais tarde.",
+    signed_line: (date: string, version: number) => `Assinado em ${date} · versão ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
       `Usar este kit de marca? O e-mail dos seus tafs virá de “${name}”${hosts.length ? ` e só terá links para ${hosts.join(", ")}` : ", sem links"}.`,
     refused: {

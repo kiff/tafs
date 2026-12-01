@@ -1095,6 +1095,15 @@ export const fr: Words = {
       logo: "Un PNG ou un JPEG. tafs le redessine en PNG, de sorte que seule l'image est conservée.",
       sign: "Signer ce kit en fait l'apparence de chaque e-mail que vos tafs envoient.",
     },
+    actions: {
+      edit: "Modifier le kit de marque", check: "Vérifier et signer", logo_add: "Ajouter un logo", logo_change: "Modifier le logo",
+      logo_remove: "Supprimer le logo", link_add: "Ajouter un lien", link_remove: "Supprimer", footer_add: "Ajouter un pied de page dans une autre langue",
+    },
+    sign_heading: "Ce que vous signez",
+    sign_footers: "Pieds de page, dans chaque langue que vous signez",
+    sign_hosts: "Vos e-mails ne contiendront de liens que vers ces sites",
+    unread: "tafs n'a pas pu afficher votre kit de marque ici. Vos e-mails utilisent toujours le dernier que vous avez signé. Réessayez plus tard.",
+    signed_line: (date: string, version: number) => `Signé le ${date} · version ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
       `Utiliser ce kit de marque ? Les e-mails de vos tafs viendront de « ${name} »${hosts.length ? ` et ne contiendront de liens que vers ${hosts.join(", ")}` : ", sans aucun lien"}.`,
     refused: {

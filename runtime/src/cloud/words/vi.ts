@@ -1086,6 +1086,15 @@ export const vi: Words = {
       logo: "Một tệp PNG hoặc JPEG. tafs vẽ lại thành PNG, nên chỉ giữ lại hình ảnh.",
       sign: "Khi bạn ký, bộ này trở thành giao diện của mọi thư mà các taf của bạn gửi.",
     },
+    actions: {
+      edit: "Thay đổi bộ thương hiệu", check: "Kiểm tra và ký", logo_add: "Thêm logo", logo_change: "Thay đổi logo",
+      logo_remove: "Gỡ logo", link_add: "Thêm liên kết", link_remove: "Gỡ", footer_add: "Thêm chân trang bằng ngôn ngữ khác",
+    },
+    sign_heading: "Những gì bạn ký",
+    sign_footers: "Chân trang, bằng mọi ngôn ngữ bạn ký",
+    sign_hosts: "Thư của bạn sẽ chỉ liên kết đến các trang này",
+    unread: "tafs không thể hiển thị bộ thương hiệu của bạn ở đây. Thư của bạn vẫn dùng bộ bạn ký gần nhất. Hãy thử lại sau.",
+    signed_line: (date: string, version: number) => `Đã ký ngày ${date} · phiên bản ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
       `Dùng bộ thương hiệu này? Thư từ các taf của bạn sẽ được gửi từ “${name}”${hosts.length ? ` và chỉ liên kết đến ${hosts.join(", ")}` : ", không có liên kết"}.`,
     refused: {

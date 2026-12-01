@@ -1086,6 +1086,15 @@ export const zhHant: Words = {
       logo: "PNG 或 JPEG。tafs 會重新繪製為 PNG，因此只保留圖片本身。",
       sign: "簽署後，這個套件就會成為您的 taf 寄出的每封郵件的外觀。",
     },
+    actions: {
+      edit: "更改品牌套件", check: "檢查並簽署", logo_add: "新增標誌", logo_change: "更改標誌",
+      logo_remove: "移除標誌", link_add: "新增連結", link_remove: "移除", footer_add: "新增其他語言的頁尾",
+    },
+    sign_heading: "您簽署的內容",
+    sign_footers: "您簽署的每種語言的頁尾",
+    sign_hosts: "您的郵件只會連結到這些網站",
+    unread: "tafs 無法在這裡顯示您的品牌套件。您的郵件仍使用您最後簽署的套件。請稍後再試。",
+    signed_line: (date: string, version: number) => `簽署於 ${date} · 第 ${version} 版`,
     sign_prompt: (name: string, hosts: string[]) =>
       `要使用這個品牌套件嗎？您的 taf 寄出的郵件將來自「${name}」${hosts.length ? `，並且只連結到 ${hosts.join(", ")}` : "，不含任何連結"}。`,
     refused: {

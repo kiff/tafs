@@ -13267,6 +13267,15 @@ async function gallery(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<
   return galleryFor(catalog, lang, { manages, live: tafs.live, suggestions: suggestions.show, ...(manages ? { running: tafs.running } : {}) }, logos, connects);
 }
 
+/** The day a kit was signed, as the person reads it: their language and their account's zone ("Dec 1, 2026", "1 déc. 2026"). */
+function signedDay(at: string, lang: Lang, zone?: string): string {
+  try {
+    return new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeZone: zone || "UTC" }).format(new Date(at));
+  } catch {
+    return new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(at));
+  }
+}
+
 /** The brand kit's view: what the apps draw, the hosts in both forms, and the logo on tafs cloud's own host. */
 function kitView(kit: Kit) {
   return {
@@ -13335,10 +13344,11 @@ async function brandRoute(event: HTTPEvent, method: string, parts: string[], me:
   const own = await ownHostsOf(me, deps);
   if (parts.length === 2 && method === "GET") {
     return {
-      kit: kit ? kitView(kit) : null,
+      kit: kit ? { ...kitView(kit), signed: { at: kit.signed.at, words: w.signed_line(signedDay(kit.signed.at, lang, me.timeZone), kit.version) } } : null,
       own_hosts: own,
       limits: { ...BRAND, languages: [...LANGUAGES] },
-      words: { title: w.title, none: w.none, fields: w.fields, help: w.help },
+      words: { title: w.title, none: w.none, fields: w.fields, help: w.help, actions: w.actions, sign_heading: w.sign_heading,
+        sign_footers: w.sign_footers, sign_hosts: w.sign_hosts, unread: w.unread },
     };
   }
   const checked = (body: Record<string, unknown>) => {

@@ -1084,6 +1084,15 @@ export const he: Partial<Words> = {
       logo: "קובץ PNG או JPEG. tafs מצייר אותו מחדש כ-PNG, כך שנשמרת רק התמונה.",
       sign: "החתימה הופכת את הערכה הזו למראה של כל דואר שה-tafs שלך שולחים.",
     },
+    actions: {
+      edit: "שינוי ערכת המותג", check: "בדיקה וחתימה", logo_add: "הוספת לוגו", logo_change: "שינוי הלוגו",
+      logo_remove: "הסרת הלוגו", link_add: "הוספת קישור", link_remove: "הסרה", footer_add: "הוספת כותרת תחתונה בשפה אחרת",
+    },
+    sign_heading: "על מה חותמים",
+    sign_footers: "כותרות תחתונות, בכל שפה שעליה חותמים",
+    sign_hosts: "הדואר שלך יקשר רק לאתרים האלה",
+    unread: "tafs לא הצליח להציג כאן את ערכת המותג שלך. הדואר שלך עדיין משתמש בערכה האחרונה שנחתמה. יש לנסות שוב מאוחר יותר.",
+    signed_line: (date: string, version: number) => `נחתם ב-${date} · גרסה ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
       `להשתמש בערכת המותג הזו? דואר מה-tafs שלך יגיע מ„${name}“${hosts.length ? ` ויקשר רק אל ${hosts.join(", ")}` : ", בלי קישורים"}.`,
     refused: {

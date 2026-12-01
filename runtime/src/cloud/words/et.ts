@@ -1086,6 +1086,15 @@ export const et: Words = {
       logo: "PNG või JPEG. tafs joonistab selle uuesti PNG-na, nii et alles jääb ainult pilt.",
       sign: "Allkirjastamisel saab sellest komplektist iga kirja välimus, mille sinu tafid saadavad.",
     },
+    actions: {
+      edit: "Muuda brändikomplekti", check: "Kontrolli ja allkirjasta", logo_add: "Lisa logo", logo_change: "Muuda logo",
+      logo_remove: "Eemalda logo", link_add: "Lisa link", link_remove: "Eemalda", footer_add: "Lisa jalus teises keeles",
+    },
+    sign_heading: "Mida sa allkirjastad",
+    sign_footers: "Jalused igas keeles, mille sa allkirjastad",
+    sign_hosts: "Sinu kirjad lingivad ainult nendele saitidele",
+    unread: "tafs ei saanud sinu brändikomplekti siin näidata. Sinu kirjad kasutavad endiselt viimast, mille sa allkirjastasid. Proovi hiljem uuesti.",
+    signed_line: (date: string, version: number) => `Allkirjastatud ${date} · versioon ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
       `Kas kasutada seda brändikomplekti? Sinu tafide kirjad tulevad siis saatjalt „${name}”${hosts.length ? ` ja lingivad ainult aadressidele ${hosts.join(", ")}` : ", ilma linkideta"}.`,
     refused: {

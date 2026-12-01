@@ -1095,6 +1095,15 @@ export const de: Words = {
       logo: "Ein PNG oder ein JPEG. tafs zeichnet es neu als PNG, sodass nur das Bild erhalten bleibt.",
       sign: "Wenn du signierst, wird dieses Kit zum Aussehen jeder Mail, die deine tafs senden.",
     },
+    actions: {
+      edit: "Markenkit ändern", check: "Prüfen und signieren", logo_add: "Logo hinzufügen", logo_change: "Logo ändern",
+      logo_remove: "Logo entfernen", link_add: "Link hinzufügen", link_remove: "Entfernen", footer_add: "Fußzeile in einer anderen Sprache hinzufügen",
+    },
+    sign_heading: "Was du signierst",
+    sign_footers: "Fußzeilen, in jeder Sprache, die du signierst",
+    sign_hosts: "Deine Mail verlinkt nur auf diese Websites",
+    unread: "tafs konnte dein Markenkit hier nicht anzeigen. Deine Mail verwendet weiter das zuletzt signierte. Versuch es später noch einmal.",
+    signed_line: (date: string, version: number) => `Signiert am ${date} · Version ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
       `Dieses Markenkit verwenden? Mail von deinen tafs kommt dann von „${name}“${hosts.length ? ` und verlinkt nur auf ${hosts.join(", ")}` : ", ohne Links"}.`,
     refused: {

@@ -1094,6 +1094,15 @@ export const ja: Words = {
       logo: "PNGまたはJPEG。tafsがPNGとして描き直すため、画像だけが残ります。",
       sign: "署名すると、このキットがtafsから送るすべてのメールの見た目になります。",
     },
+    actions: {
+      edit: "ブランドキットを変更", check: "確認して署名", logo_add: "ロゴを追加", logo_change: "ロゴを変更",
+      logo_remove: "ロゴを削除", link_add: "リンクを追加", link_remove: "削除", footer_add: "別の言語のフッターを追加",
+    },
+    sign_heading: "署名する内容",
+    sign_footers: "署名する各言語のフッター",
+    sign_hosts: "メールはこれらのサイトにのみリンクします",
+    unread: "tafsはここにブランドキットを表示できませんでした。メールには、最後に署名したキットが引き続き使われます。後でもう一度お試しください。",
+    signed_line: (date: string, version: number) => `${date}に署名 · バージョン${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
       `このブランドキットを使いますか？ tafsからのメールは「${name}」から届き${hosts.length ? `、${hosts.join(", ")} にのみリンクします` : "、リンクは含みません"}。`,
     refused: {
