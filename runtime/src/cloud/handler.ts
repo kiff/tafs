@@ -12720,7 +12720,7 @@ function doorContext(deps: Deps): DoorsContext {
     },
   };
   return { doors: deps.doors, tafs: deps.tafs, agents, push: deps.push, apns: deps.apns, now: deps.now?.() ?? new Date(),
-    ownerLang: (tenant: string) => languageKept(tenant, deps) };
+    ownerLang: (tenant: string) => languageKept(tenant, deps), brand: (tenant: string) => signedBrand(tenant, deps) };
 }
 
 /**
@@ -13265,6 +13265,15 @@ async function gallery(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<
   const all = recipesFor(catalog, lang, manages, connects).recipes;
   const logos = await nameLogos(deps.coach, iconsFor(all, catalog), new Date());
   return galleryFor(catalog, lang, { manages, live: tafs.live, suggestions: suggestions.show, ...(manages ? { running: tafs.running } : {}) }, logos, connects);
+}
+
+/** The account's signed brand kit and its logo (PNG, base64), for the mail layout; none without a signed kit. */
+async function signedBrand(tenant: string, deps: Deps): Promise<{ kit: Kit; logo?: string } | undefined> {
+  if (!deps.coach) return undefined;
+  const kit = (await deps.coach.get(brandKeys.kit(tenant))) as Kit | undefined;
+  if (!kit) return undefined;
+  const logo = kit.logo_sha256 ? ((await deps.coach.get(brandKeys.logo(tenant, kit.logo_sha256))) as { png?: string } | undefined)?.png : undefined;
+  return { kit, ...(logo ? { logo } : {}) };
 }
 
 /** The brand kit's view: what the apps draw, the hosts in both forms, and the logo on tafs cloud's own host. */

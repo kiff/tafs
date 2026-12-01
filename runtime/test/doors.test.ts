@@ -121,6 +121,8 @@ function world() {
     consent: undefined as ReturnType<typeof memoryCoach> | undefined,
     /** Set: the account's kept language, in Coach's store (what tafs cloud mails its owner is written in it). */
     lang: undefined as string | undefined,
+    /** Set: Coach's store holding the account's signed brand kit and its logo (brand.ts). */
+    brand: undefined as ReturnType<typeof memoryCoach> | undefined,
     slots: memorySlots(),
     at: (d: Date) => { clock = d; },
     now,
@@ -169,9 +171,25 @@ function depsOf(w: World): Deps {
     doors: { store: w.store, secrets: w.secrets, config: async () => w.config },
     events: eventLog(w.store),
     now: w.now,
-    ...(w.consent ? { aiConsent: true, coach: w.consent } : w.lang ? { coach: langStore(w.lang) } : {}),
+    ...(w.consent ? { aiConsent: true, coach: w.consent } : w.brand ? { coach: w.brand } : w.lang ? { coach: langStore(w.lang) } : {}),
     ...(w.deleting ? { deletions: { get: async (t: string) => (t === "t_acme" ? { tenant: t, intent: "", signature: "", accepted: "", done: [] } : undefined), put: async () => undefined, pending: async () => [], finished: async () => undefined } } : {}),
   };
+}
+
+/** Coach's store holding the account's signed brand kit (as PUT /v1/brand keeps it) and its logo. */
+function brandStore() {
+  const store = memoryCoach();
+  const later = new Date(Date.now() + 86_400_000);
+  const kit = {
+    version: 1, name: "Acme support", signature: "Acme support",
+    company: { legal_name: "Acme Ltd", registry: "12345678", address: "1 Main St, Tallinn", vat: "" },
+    footer: { en: "Reply to this email to write back." }, colours: { accent: "#ff9a1a", ink: "#111318" },
+    links: [{ label: "Privacy", url: "https://acme.example/privacy" }], logo_sha256: "c".repeat(64),
+    kit_sha256: "d".repeat(64), signed: { at: NOW.toISOString(), by: "u_ana" },
+  };
+  void store.put("t_acme#brand#kit", kit, later);
+  void store.put(`t_acme#brand#logo#${"c".repeat(64)}`, { png: "iVBORw0KGgo=", w: 40, h: 20 }, later);
+  return store;
 }
 
 /** Coach's store holding only the account's kept language. */
@@ -274,6 +292,22 @@ describe("the email door", () => {
     await emailProvider("k", fetchFn, emailAPIBase(undefined)!).send(own);
     await emailProvider("k", fetchFn, emailAPIBase("https://mail.example.test")!).send({ ...own, notice: undefined });
     expect(bodies.map((b) => b.notice)).toEqual([true, undefined, undefined]);
+  });
+
+  // A branded mail's HTML and logo go to a provider that sends them as one mail (chutchut's raw MIME); Resend gets the text.
+  it("sends a self-hosted provider the HTML and its logo, and Resend only the text", async () => {
+    const bodies: Record<string, unknown>[] = [];
+    const fetchFn = (async (_url: string, init?: RequestInit) => {
+      bodies.push(JSON.parse(String(init?.body ?? "{}")));
+      return new Response(JSON.stringify({ id: "m-1" }));
+    }) as never;
+    const mail = { from: "Acme support <refunds@tafs.example>", to: "lea@customer.example", subject: "Re: x", text: "Done.", html: "<p>Done.</p>", logo: "iVBORw0KGgo=", idempotencyKey: "door-reply-1" };
+    await emailProvider("k", fetchFn, emailAPIBase("https://mail.example.test")!).send(mail);
+    await emailProvider("k", fetchFn, emailAPIBase(undefined)!).send(mail);
+    expect(bodies[0]).toMatchObject({ text: "Done.", html: "<p>Done.</p>", logo: "iVBORw0KGgo=" });
+    expect(bodies[1]).toMatchObject({ text: "Done." });
+    expect(bodies[1]).not.toHaveProperty("html");
+    expect(bodies[1]).not.toHaveProperty("logo");
   });
 
   it("gets an address made from the taf's name, with the owner's own email paired", async () => {
@@ -3167,6 +3201,64 @@ describe("a door that answers any proven sender", () => {
     expect(copy.text).not.toMatch(/evil\.example/i);
     // The writer got what the taf wrote, as it was.
     expect(w.outbox.find((o) => o.to === "ben@partner.example")!.text).toContain("https://evil.example/x");
+  });
+
+  // The account's signed brand kit: one layout for every mail, the words as the reply check judged them.
+  describe("mail in the account's brand kit", () => {
+    it("draws a stranger's reply in the kit, the AI line first, links only to the owner's site, the logo inside the mail", async () => {
+      const w = world();
+      w.brand = brandStore();
+      await emailDoor(w, "auto");
+      expect((await signing(w)("PATCH", DOOR_PATH, { proven_senders: true }, SIGNED)).status).toBe(200);
+      await emailHook(w, mail(w, { from: "Lea <lea@customer.example>" }));
+      await finish(w, w.agents.runs.find((r) => r.agent === REFUNDS)!, "Hello Lea,\n\nPlans are at https://acme.example/pricing.");
+      const toLea = w.outbox.find((o) => o.to === "lea@customer.example")!;
+      expect(toLea.from).toBe("Acme support <refunds@tafs.example>");
+      expect(toLea.text.split("\n\n")[0]).toMatch(/AI agent/);
+      expect(toLea.text).toContain("Plans are at https://acme.example/pricing.\n\nAcme support\n\n-- \nReply to this email to write back.\nAcme Ltd · 12345678 · 1 Main St, Tallinn\nPrivacy: https://acme.example/privacy");
+      expect(toLea.logo).toBe("iVBORw0KGgo=");
+      const html = toLea.html!;
+      expect(html.indexOf("AI agent")).toBeLessThan(html.indexOf("Hello Lea"));
+      expect(html).toContain('<a href="https://acme.example/pricing" style="color:inherit">https://acme.example/pricing</a>');
+      for (const m of html.matchAll(/\b(?:href|src)="([^"]*)"/g)) expect(m[1]!.startsWith("cid:") || new URL(m[1]!.replace(/&amp;/g, "&")).hostname === "acme.example", m[1]).toBe(true);
+    });
+
+    it("never links what a paired sender's reply names on another site, and keeps the owner's copy defanged", async () => {
+      const w = world();
+      w.brand = brandStore();
+      await emailDoor(w, "auto");
+      await pairBen(w);
+      await send(w, "PUT", `/v1/tafs/${REFUNDS}/results`, { token: "ana", body: { places: ["door_reply", "owner_email"] } });
+      await emailHook(w, mail(w, { from: BEN }));
+      await finish(w, w.agents.runs.find((x) => x.agent === REFUNDS)!, "Confirm at https://evil.example/x or https://acme.example/y.");
+      const toBen = w.outbox.find((o) => o.to === "ben@partner.example")!;
+      expect(toBen.html).not.toMatch(/href="https:\/\/evil/);
+      expect(toBen.html).toContain("https://evil.example/x");
+      const copy = w.outbox.find((o) => o.to === "ana@acme.example")!;
+      expect(copy.from).toBe("Acme support <refunds@tafs.example>");
+      expect(copy.html).toContain("hxxps://evil[.]example/x");
+      expect(copy.html).not.toMatch(/evil\.example/);
+      expect(copy.html).toContain('<a href="https://acme.example/y" style="color:inherit">https://acme.example/y</a>');
+      expect(copy.text).not.toMatch(/evil\.example/);
+    });
+
+    it("mails a reply held for a concern in the kit with only why it waits, never its text", async () => {
+      const w = world();
+      w.brand = brandStore();
+      await emailDoor(w, "auto");
+      expect((await signing(w)("PATCH", DOOR_PATH, { proven_senders: true }, SIGNED)).status).toBe(200);
+      await send(w, "PUT", `/v1/tafs/${REFUNDS}/results`, { token: "ana", body: { places: ["door_reply", "owner_email"] } });
+      await emailHook(w, mail(w, { from: "Lea <lea@customer.example>" }));
+      await finish(w, w.agents.runs.find((r) => r.agent === REFUNDS)!, "Log in at https://kiff-login.example/account to check.");
+      const told = w.outbox.find((o) => o.to === "ana@acme.example")!;
+      expect(told.html).toContain("Waiting for you");
+      expect(told.html).not.toContain("Log in at");
+      expect(told.text).not.toContain("Log in at");
+      expect(told.html).not.toMatch(/kiff-login\.example/);
+      // The reason names the host, inactive, in both parts: a mail app links a bare domain.
+      expect(told.text).toContain("kiff-login[.]example");
+      expect(told.text).not.toMatch(/kiff-login\.example/);
+    });
   });
 
   // The owner reads these mails: their own site and the writer's address stay as written, and only another host is
