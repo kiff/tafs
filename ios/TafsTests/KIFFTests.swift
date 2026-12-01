@@ -234,6 +234,29 @@ final class KIFFTests: XCTestCase {
         XCTAssertEqual(plainRead.lines, ["Refund a payment"])
     }
 
+    /// KIFF's lines are drawn on the signing screens as the Card in force draws them: no direction character (U+202E and
+    /// the rest), so a name in a line can't reorder how an amount beside it reads, and a line left blank dropped. Lines that
+    /// are all blank are none: a Card that opens a category is then refused as unworded, never signed with nothing drawn.
+    func testKIFFsDraftLinesAreDrawnWithNoDirectionCharacter() async throws {
+        let client = makeClient()
+        let grant = #"{"action":"browse_pay_h1","title":"Pay a checkout","opens":[{"class":"money"}],"purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500}}"#
+        func draft(_ lines: String) -> String {
+            #"{"id":"dr_d","agent_id":"buyer-1","status":"draft","version":"v1","cards":[{"grants":[\#(grant)],"lines":\#(lines)}]}"#
+        }
+        StubProtocol.responses["GET /v1/me/agent-drafts/dr_d"] = (200, draft(#"["May move money","Buys: up to €5 a purchase at \u202eelpmaxe.pohs\u202c"," ","\u2066\u2069"]"#))
+        let read = try await client.draft(id: "dr_d")
+        XCTAssertFalse(read.opensUnworded)
+        XCTAssertEqual(read.lines, ["May move money", "Buys: up to €5 a purchase at elpmaxe.pohs"])
+        XCTAssertFalse(read.lines.joined().unicodeScalars.contains { FileText.isDirection($0) })
+
+        // Only blank or direction-only lines: none, so the Card that moves money is refused, before any Face ID.
+        StubProtocol.responses["GET /v1/me/agent-drafts/dr_d"] = (200, draft(#"[" ","\u202e"]"#))
+        do {
+            _ = try await client.draft(id: "dr_d")
+            XCTFail("a Card that moves money was read with no line of KIFF's to draw")
+        } catch is KIFFClient.CardWordsMissing {}
+    }
+
     /// Coach's own Cards go to KIFF from tafs cloud's body, never read back through `draft(id:)`: a Card in the body that
     /// opens a category or is scoped is signed only when the step drew KIFF's lines for it, Card for Card.
     func testCoachsOwnCardThatOpensOrIsScopedIsSignedOnlyWithKIFFsLinesDrawn() throws {
