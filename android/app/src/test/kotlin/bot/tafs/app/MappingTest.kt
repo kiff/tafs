@@ -402,6 +402,9 @@ class MappingTest {
     assertEquals(TafState.idle to "Works from its chat", named("Chatty").let { it.state to it.now })
     // A door taf with no schedule: tafs cloud's line says it works from its doors too, and it's drawn as sent.
     assertEquals(TafState.idle to "Works from its doors and its chat", named("Support").let { it.state to it.now })
+    // The same line on its Runs panel; none for a taf tafs cloud sends no line for.
+    assertEquals("Works from its doors and its chat", named("Support").workLine)
+    assertEquals(null, named("Chatty").workLine)
     assertEquals(TafState.idle to "Acting under KIFF", named("Idle").let { it.state to it.now })
     assertEquals(TafState.revoked to "Card not active", named("Stopped").let { it.state to it.now })
     assertEquals(TafState.working to "Running", named("Running").let { it.state to it.now })

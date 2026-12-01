@@ -201,6 +201,7 @@ object KiffMapping {
       nextRun = h.nextRun,
       nextRunWords = h.nextRunWords?.takeIf { it.isNotBlank() }?.let(::visible),
       worksFromChat = h.unscheduled == true,
+      workLine = h.work?.line?.takeIf { h.unscheduled == true && it.isNotBlank() }?.let(::visible),
       results = h.results,
       timeZoneWords = h.timeZoneWords,
       scheduleTimeZoneWords = h.scheduleTimeZoneWords,
