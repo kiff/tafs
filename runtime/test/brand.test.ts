@@ -255,7 +255,9 @@ describe("Account > Brand", () => {
     const noisy = pngOf(512, 512, randomBytes(512 * 512 * 3));
     expect(noisy.length).toBeLessThan(1024 * 1024);
     const r = await w.call("POST", "/v1/brand/logo", { data: noisy.toString("base64") });
-    expect(r).toMatchObject({ status: 400, body: { code: "brand_logo_drawn_bytes" } });
+    expect(r).toMatchObject({ status: 400, body: { code: "brand_logo_drawn_bytes", error: "The logo is larger than 300 kB." } });
+    // Each language writes the size in its own unit, never a decimal tail.
+    expect((await w.call("POST", "/v1/brand/logo", { data: noisy.toString("base64") }, { lang: "fr" })).body.error).toBe("Le logo dépasse 300 ko.");
   }, 20_000);
 
   it("refuses an upload that isn't a PNG or a JPEG, or is too heavy, and a logo the account didn't upload", async () => {
@@ -266,7 +268,7 @@ describe("Account > Brand", () => {
     const refusedField = await w.call("POST", "/v1/brand/check", { ...KIT, colours: { accent: "#777777", ink: "#888888" } });
     expect(refusedField).toMatchObject({ status: 400, body: { code: "brand_contrast" } });
     contract("brand-kit-refused", "Two refusals as the apps show them: a kit's field (POST /v1/brand/check) and a logo (POST /v1/brand/logo), each an error line in the person's language and its code.", { field: refusedField.body, logo: refusedLogo.body });
-    expect(await w.call("POST", "/v1/brand/logo", { data: Buffer.alloc(1024 * 1024 + 1).toString("base64") })).toMatchObject({ status: 400, body: { code: "brand_logo_bytes" } });
+    expect(await w.call("POST", "/v1/brand/logo", { data: Buffer.alloc(1024 * 1024 + 1).toString("base64") })).toMatchObject({ status: 400, body: { code: "brand_logo_bytes", error: "The logo is larger than 1 MB." } });
     const unknown = { ...KIT, logo_sha256: "a".repeat(64) };
     const sha = (await w.call("POST", "/v1/brand/check", unknown)).body.kit_sha256 as string;
     expect(await w.call("PUT", "/v1/brand", { ...unknown, kit_sha256: sha }, { signed: true })).toMatchObject({ status: 400, body: { code: "brand_logo_unknown" } });

@@ -13267,6 +13267,12 @@ async function gallery(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<
   return galleryFor(catalog, lang, { manages, live: tafs.live, suggestions: suggestions.show, ...(manages ? { running: tafs.running } : {}) }, logos, connects);
 }
 
+/** A size in bytes as each language writes it: whole megabytes from 1 MB up, else whole kilobytes ("300 kB", "300 Ko"). */
+function sizeIn(bytes: number, lang: Lang): string {
+  const mb = bytes >= 1024 * 1024;
+  return new Intl.NumberFormat(lang, { style: "unit", unit: mb ? "megabyte" : "kilobyte", maximumFractionDigits: 0 }).format(bytes / (mb ? 1024 * 1024 : 1024));
+}
+
 /** The account's signed brand kit and its logo (PNG, base64), for the mail layout; none without a signed kit. */
 async function signedBrand(tenant: string, deps: Deps): Promise<{ kit: Kit; logo?: string } | undefined> {
   if (!deps.coach) return undefined;
@@ -13394,7 +13400,7 @@ async function brandRoute(event: HTTPEvent, method: string, parts: string[], me:
     manage();
     const data = parseBody(event).data;
     const bytes = typeof data === "string" ? Buffer.from(data, "base64") : Buffer.alloc(0);
-    if (bytes.length > BRAND.logo.max_bytes) throw new HTTPError(400, w.refused.logo_bytes(BRAND.logo.max_bytes / (1024 * 1024)), { code: "brand_logo_bytes" });
+    if (bytes.length > BRAND.logo.max_bytes) throw new HTTPError(400, w.refused.logo_bytes(sizeIn(BRAND.logo.max_bytes, lang)), { code: "brand_logo_bytes" });
     const raw = new Uint8Array(bytes);
     const mime = logoType(raw);
     const size = mime === "image/png" ? pngSize(raw) : mime === "image/jpeg" ? jpegSize(raw) : undefined;
@@ -13403,7 +13409,7 @@ async function brandRoute(event: HTTPEvent, method: string, parts: string[], me:
     const fit = fitted(size);
     const png = await reencodeLogo(raw, mime, fit).catch(() => { throw new HTTPError(400, w.refused.logo_type, { code: "brand_logo_type" }); });
     // The mail provider carries a logo of at most this many bytes: a larger one drawn would leave every mail unsent.
-    if (png.length > BRAND.logo.drawn_max_bytes) throw new HTTPError(400, w.refused.logo_bytes(BRAND.logo.drawn_max_bytes / (1024 * 1024)), { code: "brand_logo_drawn_bytes" });
+    if (png.length > BRAND.logo.drawn_max_bytes) throw new HTTPError(400, w.refused.logo_bytes(sizeIn(BRAND.logo.drawn_max_bytes, lang)), { code: "brand_logo_drawn_bytes" });
     const sha = createHash("sha256").update(png).digest("hex");
     // Kept a day unless a signed kit names it: an upload nobody signs goes on its own.
     await store.put(brandKeys.logo(me.tenantID, sha), { png: Buffer.from(png).toString("base64"), w: fit.w, h: fit.h }, new Date(now.getTime() + 24 * 3600_000));

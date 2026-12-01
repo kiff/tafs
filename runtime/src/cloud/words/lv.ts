@@ -1099,7 +1099,7 @@ export const lv: Words = {
       link_host: (host: string) => `${host} nav tava vietne vai lietotņu veikala lapa, tāpēc tavās vēstulēs nevar būt saites uz to.`,
       footer_language: (lang: string) => `tafs neraksta valodā „${lang}”.`,
       logo_type: "Logotipam jābūt PNG vai JPEG.",
-      logo_bytes: (mb: number) => `Logotips ir lielāks par ${mb} MB.`,
+      logo_bytes: (size: string) => `Logotips ir lielāks par ${size}.`,
       logo_pixels: (px: number) => `Logotips kādā malā ir lielāks par ${px} pikseļiem.`,
       logo_unknown: "Šis logotips nav augšupielādēts šajā kontā. Augšupielādē to vēlreiz.",
       changed: "Komplekts ir mainījies kopš tā izlasīšanas. Izlasi to vēlreiz un tad paraksti.",

@@ -1108,7 +1108,7 @@ export const fr: Words = {
       link_host: (host: string) => `${host} n'est ni votre propre site ni une page de boutique d'applications, donc vos e-mails ne peuvent pas contenir de lien vers lui.`,
       footer_language: (lang: string) => `tafs n'écrit pas en « ${lang} ».`,
       logo_type: "Le logo doit être un PNG ou un JPEG.",
-      logo_bytes: (mb: number) => `Le logo dépasse ${mb} MB.`,
+      logo_bytes: (size: string) => `Le logo dépasse ${size}.`,
       logo_pixels: (px: number) => `Le logo dépasse ${px} pixels sur un côté.`,
       logo_unknown: "Ce logo n'a pas été importé dans ce compte. Importez-le à nouveau.",
       changed: "Le kit a changé depuis que vous l'avez lu. Relisez-le, puis signez.",

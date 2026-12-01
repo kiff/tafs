@@ -1104,7 +1104,7 @@ export const ko: Words = {
       link_host: (host: string) => `${host}은(는) 내 사이트나 앱 스토어 페이지가 아니므로 메일에서 링크할 수 없습니다.`,
       footer_language: (lang: string) => `tafs는 “${lang}”(으)로 쓰지 않습니다.`,
       logo_type: "로고는 PNG 또는 JPEG여야 합니다.",
-      logo_bytes: (mb: number) => `로고가 ${mb} MB보다 큽니다.`,
+      logo_bytes: (size: string) => `로고가 ${size}보다 큽니다.`,
       logo_pixels: (px: number) => `로고의 한 변이 ${px}픽셀보다 큽니다.`,
       logo_unknown: "그 로고는 이 계정에 업로드된 것이 아닙니다. 다시 업로드하세요.",
       changed: "읽은 뒤 키트가 바뀌었습니다. 다시 읽은 뒤 서명하세요.",

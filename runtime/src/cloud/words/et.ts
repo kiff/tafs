@@ -1099,7 +1099,7 @@ export const et: Words = {
       link_host: (host: string) => `${host} ei ole sinu oma sait ega rakenduste poe leht, seega ei saa sinu kirjad sellele linkida.`,
       footer_language: (lang: string) => `tafs ei kirjuta keeles „${lang}”.`,
       logo_type: "Logo peab olema PNG või JPEG.",
-      logo_bytes: (mb: number) => `Logo on suurem kui ${mb} MB.`,
+      logo_bytes: (size: string) => `Logo on suurem kui ${size}.`,
       logo_pixels: (px: number) => `Logo on ühelt küljelt suurem kui ${px} pikslit.`,
       logo_unknown: "Seda logo ei ole sellele kontole üles laaditud. Laadi see uuesti üles.",
       changed: "Komplekt muutus pärast seda, kui sa selle läbi lugesid. Loe see uuesti läbi ja allkirjasta siis.",

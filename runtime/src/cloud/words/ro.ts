@@ -1099,7 +1099,7 @@ export const ro: Words = {
       link_host: (host: string) => `${host} nu este site-ul dvs. propriu sau o pagină dintr-un magazin de aplicații, așa că e-mailurile dvs. nu pot conține linkuri către el.`,
       footer_language: (lang: string) => `tafs nu scrie în „${lang}”.`,
       logo_type: "Logoul trebuie să fie un PNG sau un JPEG.",
-      logo_bytes: (mb: number) => `Logoul are mai mult de ${mb} MB.`,
+      logo_bytes: (size: string) => `Logoul are mai mult de ${size}.`,
       logo_pixels: (px: number) => `Logoul are mai mult de ${px} de pixeli pe o latură.`,
       logo_unknown: "Acel logo nu a fost încărcat în acest cont. Încărcați-l din nou.",
       changed: "Kitul s-a schimbat de când l-ați citit. Citiți-l din nou, apoi semnați.",

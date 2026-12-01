@@ -1099,7 +1099,7 @@ export const sk: Words = {
       link_host: (host: string) => `${host} nie je váš vlastný web ani stránka v obchode s aplikáciami, takže naň vaša pošta nemôže odkazovať.`,
       footer_language: (lang: string) => `tafs nepíše v jazyku „${lang}“.`,
       logo_type: "Logo musí byť PNG alebo JPEG.",
-      logo_bytes: (mb: number) => `Logo je väčšie ako ${mb} MB.`,
+      logo_bytes: (size: string) => `Logo je väčšie ako ${size}.`,
       logo_pixels: (px: number) => `Logo má na jednej strane viac ako ${px} pixelov.`,
       logo_unknown: "Toto logo nebolo nahrané do tohto účtu. Nahrajte ho znova.",
       changed: "Sada sa od zobrazenia zmenila. Prečítajte si ju znova a potom podpíšte.",

@@ -1219,7 +1219,7 @@ export const en = {
       link_host: (host: string) => `${host} isn't your own site or an app store page, so your mail can't link to it.`,
       footer_language: (lang: string) => `tafs doesn't write in "${lang}".`,
       logo_type: "The logo must be a PNG or a JPEG.",
-      logo_bytes: (mb: number) => `The logo is larger than ${mb} MB.`,
+      logo_bytes: (size: string) => `The logo is larger than ${size}.`,
       logo_pixels: (px: number) => `The logo is larger than ${px} pixels on a side.`,
       logo_unknown: "That logo isn't one uploaded to this account. Upload it again.",
       changed: "The kit changed since you read it. Read it again, then sign.",

@@ -1108,7 +1108,7 @@ export const de: Words = {
       link_host: (host: string) => `${host} ist weder deine eigene Website noch eine App-Store-Seite, deshalb kann deine Mail nicht darauf verlinken.`,
       footer_language: (lang: string) => `tafs schreibt nicht in „${lang}“.`,
       logo_type: "Das Logo muss ein PNG oder ein JPEG sein.",
-      logo_bytes: (mb: number) => `Das Logo ist größer als ${mb} MB.`,
+      logo_bytes: (size: string) => `Das Logo ist größer als ${size}.`,
       logo_pixels: (px: number) => `Das Logo ist an einer Seite größer als ${px} Pixel.`,
       logo_unknown: "Dieses Logo wurde nicht in dieses Konto hochgeladen. Lade es noch einmal hoch.",
       changed: "Das Kit hat sich geändert, seit du es gelesen hast. Lies es noch einmal, dann signiere.",

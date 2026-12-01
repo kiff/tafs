@@ -1108,7 +1108,7 @@ export const es: Words = {
       link_host: (host: string) => `${host} no es tu propio sitio ni una página de una tienda de aplicaciones, así que tu correo no puede enlazarlo.`,
       footer_language: (lang: string) => `tafs no escribe en «${lang}».`,
       logo_type: "El logotipo debe ser un PNG o un JPEG.",
-      logo_bytes: (mb: number) => `El logotipo pesa más de ${mb} MB.`,
+      logo_bytes: (size: string) => `El logotipo pesa más de ${size}.`,
       logo_pixels: (px: number) => `El logotipo mide más de ${px} píxeles por un lado.`,
       logo_unknown: "Ese logotipo no se subió a esta cuenta. Vuelve a subirlo.",
       changed: "El kit cambió desde que lo leíste. Vuelve a leerlo y luego fírmalo.",

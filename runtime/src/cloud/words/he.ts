@@ -1097,7 +1097,7 @@ export const he: Partial<Words> = {
       link_host: (host: string) => `${host} אינו האתר שלך או דף בחנות אפליקציות, ולכן הדואר שלך לא יכול לקשר אליו.`,
       footer_language: (lang: string) => `tafs לא כותב ב„${lang}“.`,
       logo_type: "הלוגו חייב להיות PNG או JPEG.",
-      logo_bytes: (mb: number) => `הלוגו גדול מ-${mb} MB.`,
+      logo_bytes: (size: string) => `הלוגו גדול מ-${size}.`,
       logo_pixels: (px: number) => `הלוגו גדול מ-${px} פיקסלים באחד הצדדים.`,
       logo_unknown: "הלוגו הזה לא הועלה לחשבון הזה. יש להעלות אותו שוב.",
       changed: "הערכה השתנתה מאז שנקראה. יש לקרוא אותה שוב ואז לחתום.",

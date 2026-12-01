@@ -1099,7 +1099,7 @@ export const lt: Words = {
       link_host: (host: string) => `${host} nėra jūsų svetainė ar programėlių parduotuvės puslapis, todėl jūsų laiškai negali į jį nurodyti.`,
       footer_language: (lang: string) => `tafs nerašo kalba „${lang}“.`,
       logo_type: "Logotipas turi būti PNG arba JPEG.",
-      logo_bytes: (mb: number) => `Logotipas didesnis nei ${mb} MB.`,
+      logo_bytes: (size: string) => `Logotipas didesnis nei ${size}.`,
       logo_pixels: (px: number) => `Logotipo kraštinė didesnė nei ${px} pikselių.`,
       logo_unknown: "Šis logotipas nebuvo įkeltas į šią paskyrą. Įkelkite jį dar kartą.",
       changed: "Rinkinys pasikeitė nuo to laiko, kai buvo parodytas. Perskaitykite jį dar kartą ir tada pasirašykite.",

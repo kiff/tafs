@@ -1099,7 +1099,7 @@ export const hu: Words = {
       link_host: (host: string) => `${host} nem a saját webhelyed és nem alkalmazásbolti oldal, ezért a leveleid nem linkelhetnek rá.`,
       footer_language: (lang: string) => `A tafs nem ír ezen a nyelven: „${lang}”.`,
       logo_type: "A logónak PNG-nek vagy JPEG-nek kell lennie.",
-      logo_bytes: (mb: number) => `A logó nagyobb, mint ${mb} MB.`,
+      logo_bytes: (size: string) => `A logó nagyobb, mint ${size}.`,
       logo_pixels: (px: number) => `A logó valamelyik oldala nagyobb, mint ${px} pixel.`,
       logo_unknown: "Ezt a logót nem ebbe a fiókba töltötték fel. Töltsd fel újra.",
       changed: "A csomag megváltozott, mióta elolvastad. Olvasd el újra, majd írd alá.",

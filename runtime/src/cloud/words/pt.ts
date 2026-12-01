@@ -1108,7 +1108,7 @@ export const pt: Words = {
       link_host: (host: string) => `${host} não é o seu próprio site nem uma página de uma loja de aplicações, por isso o seu e-mail não pode ter ligações para ele.`,
       footer_language: (lang: string) => `O tafs não escreve em «${lang}».`,
       logo_type: "O logótipo tem de ser um PNG ou um JPEG.",
-      logo_bytes: (mb: number) => `O logótipo tem mais de ${mb} MB.`,
+      logo_bytes: (size: string) => `O logótipo tem mais de ${size}.`,
       logo_pixels: (px: number) => `O logótipo tem mais de ${px} píxeis num dos lados.`,
       logo_unknown: "Esse logótipo não foi carregado nesta conta. Carregue-o novamente.",
       changed: "O kit mudou desde que o leu. Leia-o novamente e depois assine.",

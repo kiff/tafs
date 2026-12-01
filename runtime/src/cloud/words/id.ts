@@ -1099,7 +1099,7 @@ export const id: Words = {
       link_host: (host: string) => `${host} bukan situs Anda sendiri atau halaman toko aplikasi, jadi email Anda tidak bisa menautkannya.`,
       footer_language: (lang: string) => `tafs tidak menulis dalam “${lang}”.`,
       logo_type: "Logo harus berupa PNG atau JPEG.",
-      logo_bytes: (mb: number) => `Logo lebih besar dari ${mb} MB.`,
+      logo_bytes: (size: string) => `Logo lebih besar dari ${size}.`,
       logo_pixels: (px: number) => `Salah satu sisi logo lebih dari ${px} piksel.`,
       logo_unknown: "Logo itu tidak diunggah ke akun ini. Unggah lagi.",
       changed: "Kit berubah sejak Anda membacanya. Baca lagi, lalu tanda tangani.",
