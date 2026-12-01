@@ -2518,7 +2518,7 @@ class PlanqueTest {
     val sent = transport.requestsTo(confirm).single()
     assertEquals("c0de", bodyOf(sent).getValue("confirm").jsonPrimitive.content)
     val header = sent.headers.getValue("Planque-Device-Signature")
-    assertTrue(header, header.contains(",v1=") && !header.contains("w="))
+    assertTrue(header, header.contains(",v1=") && !header.contains(",w="))
     val at = header.substringAfter("t=").substringBefore(",")
     val message = PlanqueClient.message("https://planque.kiff.dev", "t_01", "POST", "/v1/accounts/t_01/grants/g1/confirm", sent.body!!, at)
     assertTrue("the approval key signed it", verifies(signer.approvalPublicKeyDER, message, header.substringAfter("v1=").substringBefore(",")))
