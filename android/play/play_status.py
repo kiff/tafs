@@ -60,7 +60,22 @@ def lines(tracks: list) -> list:
         for r in releases:
             codes = ", ".join(str(c) for c in r.get("versionCodes") or []) or "-"
             out.append(f"{t.get('track', '?')}: {r.get('name') or '(no name)'} · {r.get('status', '?')}{share(r)} · {codes}")
+    if any(production(t) and any(r.get("status") == "completed" for r in t.get("releases") or []) for t in tracks):
+        out.append(IN_REVIEW_NOTE)
     return out
+
+
+# Play's tracks API shows a production release that was sent for review as completed, the same as one that passed review
+# and is live: Wear 0.4.0 read "completed" here from 22 to 26 Nov while Google reviewed it, then rejected it. Only Play
+# Console's Publishing overview says which, so the board says so under any completed production release.
+IN_REVIEW_NOTE = ("note: a completed production release may still be in Google's review or rejected; Play's API reads them the "
+                  "same as live. Publishing overview in Play Console says which.")
+
+
+def production(track: dict) -> bool:
+    """The phone's production track or another form factor's (wear:production)."""
+    name = track.get("track", "")
+    return name == "production" or name.endswith(":production")
 
 
 def read(token: str) -> list:

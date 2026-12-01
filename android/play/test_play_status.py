@@ -53,6 +53,7 @@ class PlayStatus(unittest.TestCase):
             "internal: 131 (1.42.0) · completed · 131",
             "production: 128 (1.41.3) · completed · 128",
             "wear:internal: no release",
+            p.IN_REVIEW_NOTE,
         ], out)
 
     def test_a_staged_rollout_says_its_share_of_users(self):
@@ -60,6 +61,7 @@ class PlayStatus(unittest.TestCase):
             "production: 160 (1.60.0) · inProgress · 10% of users · 160",
             "production: 159 (1.59.0) · halted · 2.5% of users · 159",
             "production: 158 (1.58.0) · completed · 158",
+            p.IN_REVIEW_NOTE,
         ], p.lines([{"track": "production", "releases": [
             {"name": "160 (1.60.0)", "status": "inProgress", "userFraction": 0.1, "versionCodes": ["160"]},
             {"name": "159 (1.59.0)", "status": "halted", "userFraction": 0.025, "versionCodes": ["159"]},
@@ -69,6 +71,18 @@ class PlayStatus(unittest.TestCase):
         # Anything but a fraction of users in (0, 1] says nothing.
         for odd in (None, True, "0.1", 0, -0.2, 1.5, float("nan")):
             self.assertEqual("", p.share({"status": "inProgress", "userFraction": odd}), odd)
+
+    def test_a_completed_production_release_is_never_read_as_live_alone(self):
+        # Wear 0.4.0 read "completed" on wear:production for four days while Google reviewed it, then rejected it.
+        wear = p.lines([{"track": "wear:production", "releases": [{"name": "0.4.0", "status": "completed", "versionCodes": ["400000005"]}]}])
+        self.assertEqual(["wear:production: 0.4.0 · completed · 400000005", p.IN_REVIEW_NOTE], wear)
+        self.assertIn("review", p.IN_REVIEW_NOTE)
+        # Only under a completed production release: internal tracks and an empty production say nothing more.
+        self.assertNotIn(p.IN_REVIEW_NOTE, p.lines([
+            {"track": "internal", "releases": [{"name": "160", "status": "completed", "versionCodes": ["160"]}]},
+            {"track": "wear:production"},
+            {"track": "production", "releases": [{"name": "160", "status": "inProgress", "userFraction": 0.1, "versionCodes": ["160"]}]},
+        ]))
 
     def test_only_track_name_status_and_codes_are_printed(self):
         text = "\n".join(p.lines(p.read("tok")))
