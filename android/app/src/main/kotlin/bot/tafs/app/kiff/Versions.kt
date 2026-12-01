@@ -288,6 +288,13 @@ data class DraftCard(
   /** Past a limit, the call asks the owner first: the lines say so, as KIFF's own words do. */
   val asksPastLimits: Boolean get() = onExceed == "owner"
 
+  /**
+   * KIFF's lines as the signing screens draw them ([KiffMapping.shownLines]): no direction character, so a shop's or payee's
+   * name in a line can't reorder how an amount beside it reads at the moment of signing, and a line left blank dropped. Lines
+   * that are all blank are none: the Card is then worded by the app, or refused as unworded ([AgentDraft.opensUnworded]).
+   */
+  val kiffShown: List<String> get() = KiffMapping.shownLines(kiffLines)
+
   val isUnchanged: Boolean get() = unchanged == true && current != null
 
   /**
@@ -304,7 +311,7 @@ data class DraftCard(
    * suffix) reads as its name, once when the terms are the same, and by its terms when they differ: never an id.
    */
   fun lines(alike: Set<String>): List<String> {
-    kiffLines?.takeIf { it.isNotEmpty() }?.let { return it }
+    kiffShown.takeIf { it.isNotEmpty() }?.let { return it }
     val out = mutableListOf<String>()
     for (g in grants.orEmpty()) {
       val name = KiffMapping.name(g.action, g.title)
@@ -403,8 +410,9 @@ data class AgentDraft(
    */
   val opensUnworded: Boolean
     get() {
+      // KIFF's lines as drawn: blank or direction-only lines are no words, so they never stand in for an opening's.
       fun unworded(lines: List<String>?, grants: List<DraftGrant>?) =
-        lines.isNullOrEmpty() && grants.orEmpty().any {
+        KiffMapping.shownLines(lines).isEmpty() && grants.orEmpty().any {
           !it.opens.isNullOrEmpty() || it.resources != null || (it.purchase != null && it.purchase !is kotlinx.serialization.json.JsonNull)
         }
       fun unworded(t: DraftTerms?) = t != null && unworded(t.kiffLines, t.grants)
