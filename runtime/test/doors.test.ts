@@ -3184,7 +3184,7 @@ describe("a door that answers any proven sender", () => {
       return { sent: toLea.length === 1, held, text: toLea[0]?.text ?? "" };
     };
     it("sends one that names only the owner's site, its subdomains and addresses, or the writer", async () => {
-      for (const ok of ["See https://acme.example/help, or www.acme.example/pricing.", "Write to help@acme.example or lea@customer.example.", "Solo is €12.50 a month. Done. Thanks.",
+      for (const ok of ["See https://acme.example/help, or www.acme.example/pricing.", "https://acme.example:443/help", "Write to help@acme.example or lea@customer.example.", "Solo is €12.50 a month. Done. Thanks.",
         "Write to john.doe@acme.example."]) {
         expect((await strangerRun(ok)).sent, ok).toBe(true);
       }
@@ -3193,7 +3193,8 @@ describe("a door that answers any proven sender", () => {
       for (const bad of ["Pay here: https://evil.example/x", "[acme.example/pricing](https://evil.example)", "https://acme.example@evil.example/",
         "acme.example.evil.example", "evilacme.example", "аcme.example", "acme．example", "xn--acme-9ta.example", "hxxps://evil.example",
         "evil[.]example", "evil . example", "write to pay@evil.example", "mailto:pay@evil.example", "write to john.doe@evil.example",
-        "Visit www.evil.example@ today", "evil.example@ now", "evil.example@x", "evil.example@@acme.example", "evil.example.@"]) {
+        "Visit www.evil.example@ today", "evil.example@ now", "evil.example@x", "evil.example@@acme.example", "evil.example.@", "evil.example+@",
+        "http://[2001:db8::1]/", "https://[::1]:8443/x", "http://1.2.3.4/", "http://3232235777/", "https:///x"]) {
         const r = await strangerRun(`Here you go. ${bad}`);
         expect(r.sent, bad).toBe(false);
         expect(r.held, bad).toHaveLength(1);
