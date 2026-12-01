@@ -114,6 +114,54 @@ class ConnectAgainTest {
     assertEquals("nothing else asked of planque", 0, transport.requestsTo(confirm).size)
   }
 
+  /** A vendor's page that stays open until the owner's Cancel ends it, as the Custom Tab's wait does. */
+  private class WaitingSignIn : VendorSignIn {
+    private val back = kotlinx.coroutines.CompletableDeferred<String>()
+    override suspend fun signIn(url: String): String = back.await()
+    override fun cancel() { back.completeExceptionally(VendorSignInCancelled()) }
+  }
+
+  private val cancelSignIn = "POST /v1/accounts/t_01/grants/g1/sign-in/cancel"
+
+  /**
+   * The owner's Cancel while the vendor's page is open tells planque, so the page's link connects nothing if it's finished later
+   * (1 Dec: a Cancel that ended only the phone's wait left Stripe's link live, and its sign-in came back unasked). Signed by the
+   * device key alone, as a disconnect is, with no prompt and no window; nothing is confirmed.
+   */
+  @Test fun cancelOnTheVendorsPageEndsTheSignInAtPlanqueToo() = kotlinx.coroutines.test.runTest {
+    reads("{$connectAgain}")
+    transport.answer(grants, 200, """{"grants":[${grant("needs_reconnect")}]}""")
+    transport.answer(approve, 200, """{"status":"approved","sign_in_url":"https://accounts.example/oauth?x=1"}""")
+    transport.answer(cancelSignIn, 200, grant("needs_reconnect"))
+    val m = model(WaitingSignIn())
+    m.refresh()
+    m.loadTafSetup("mail-1")
+    val attempt = launch { m.connectAgain("mail-1") }
+    testScheduler.runCurrent()
+    assertTrue("the vendor's page is open", m.state.value.vendorPageOpen)
+    m.cancelConnecting()
+    testScheduler.advanceUntilIdle()
+    assertTrue(attempt.isCompleted)
+    val sent = transport.requestsTo(cancelSignIn).single()
+    val header = sent.headers.getValue("Planque-Device-Signature")
+    assertTrue(header, header.contains(",v1=") && !header.contains(",w="))
+    assertEquals("nothing confirmed", 0, transport.requestsTo(confirm).size)
+  }
+
+  /** A sign-in that comes back, and a Cancel before the vendor's page opens, never tell planque to cancel anything. */
+  @Test fun onlyCancelOnAnOpenVendorsPageEndsTheSignInAtPlanque() = kotlinx.coroutines.test.runTest {
+    reads("{$connectAgain}")
+    transport.answer(grants, 200, """{"grants":[${grant("needs_reconnect")}]}""")
+    transport.answer(approve, 200, """{"status":"approved","sign_in_url":"https://accounts.example/oauth?x=1"}""")
+    transport.answer(confirm, 200, grant("connected"))
+    val m = model()
+    m.refresh()
+    m.loadTafSetup("mail-1")
+    m.connectAgain("mail-1")
+    assertEquals(1, transport.requestsTo(confirm).size)
+    assertTrue(transport.requestsTo(cancelSignIn).isEmpty())
+  }
+
   // planque can't sign it in again on its old account (`reconnect: fresh`): a new sign-in brings back every connection signed out
   // on it. The tap goes to connect-fresh straight away, never to an approve planque would refuse first; confirm is as before.
   @Test fun aFreshConnectAgainStartsANewSignInNeverAReconnectFirst() = runTest {
