@@ -702,7 +702,13 @@ final class PlanqueTests: XCTestCase {
             XCTAssertNil(connected, callback ?? "closed")
             let cancels = sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/sign-in/cancel")
             XCTAssertEqual(cancels.count, callback == nil ? 1 : 0, callback ?? "closed")
-            if let cancel = cancels.first { XCTAssertEqual(cancel.httpBody.flatMap { String(data: $0, encoding: .utf8) }, "{}") }
+            if let cancel = cancels.first {
+                XCTAssertEqual(cancel.httpBody.flatMap { String(data: $0, encoding: .utf8) }, "{}")
+                // The device key alone, never a window's: `v1`, and no `w=`.
+                let header = try XCTUnwrap(cancel.value(forHTTPHeaderField: "Planque-Device-Signature"))
+                XCTAssertTrue(header.contains(",v1="), header)
+                XCTAssertFalse(header.contains("w="), header)
+            }
             XCTAssertTrue(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/confirm").isEmpty)
             Keychain.delete(AppModel.planqueAccount)
         }

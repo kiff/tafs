@@ -609,9 +609,11 @@ final class PlanqueClient {
 
     /// Ends a sign-in the owner cancelled on the vendor's page (kiff/planque#604): every link planque gave for it is
     /// refused from then on, a sign-in nobody confirmed is revoked at the vendor, and a connected grant keeps its
-    /// connection. Signed as a disconnect is, with an empty object.
+    /// connection. Signed by the device key alone with an empty object (`v1`, as a disconnect outside a step): never
+    /// with an approval window's id, even when the owner cancels in the middle of a windowed step, since passing the
+    /// signer keeps `raw` from using the window.
     func cancelSignIn(grantID: String) async throws {
-        _ = try await raw("POST", "grants/\(escaped(grantID))/sign-in/cancel", body: Data("{}".utf8))
+        _ = try await raw("POST", "grants/\(escaped(grantID))/sign-in/cancel", body: Data("{}".utf8), signer: signer)
     }
 
     /// Removes the grant's tools from KIFF and revokes its token at the vendor.
