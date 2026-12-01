@@ -1773,6 +1773,12 @@ struct SetupApproval: View {
         return Words.Coach.approvingAsks(biometry: "\(Biometry.name)")
     }
 
+    /// Whether the card offers Approve at all: always, but for a taf with no app, which offers it only under tafs cloud's
+    /// checked words (`noAppWords`). Without them it says it couldn't be read, with Decline and no Approve.
+    static func offersApprove(_ component: SetupComponent) -> Bool {
+        !component.isNoApp || component.noAppWords != nil
+    }
+
     /// Whether this card's connection is approved by giving its key: planque says it takes one
     /// (`request.kind` "api_key"), and it isn't connected yet. The card then opens the key sheet
     /// and holds no field itself. Once connected, the card is approved as any other.
@@ -1910,6 +1916,17 @@ struct SetupApproval: View {
                             .scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
                     }
                 }
+            } else if let words = component.noAppWords {
+                // A taf with no app: nothing of planque's to draw, so tafs cloud's checked words say what this
+                // fingerprint approves ("Set up …", no app and no Card). Only these: never words the card came with.
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(words.title).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("approval.no-app-title")
+                    Text(words.text).scaledFont(15).foregroundColor(Theme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("approval.no-app-text")
+                }
             } else {
                 // Redrawn every few seconds, so a card still unread a minute after it was shown says so.
                 TimelineView(.periodic(from: .now, by: 5)) { _ in
@@ -1929,7 +1946,7 @@ struct SetupApproval: View {
             // The taf's Card as this fingerprint signs it, or, by tafs cloud's mark (`signs`), as the one
             // approved next: under its words and dimmed, never as if signed now. Marked next with no
             // words, it isn't drawn.
-            if let draft, draft.cards != nil, !(component.signs?.cardNext == true && component.signs?.words == nil) {
+            if !component.isNoApp, let draft, draft.cards != nil, !(component.signs?.cardNext == true && component.signs?.words == nil) {
                 let next = component.signs?.cardNext == true
                 VStack(alignment: .leading, spacing: 6) {
                     if next, let words = component.signs?.words {
@@ -1947,7 +1964,7 @@ struct SetupApproval: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Theme.raised)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            } else if let id = component.draft, draft == nil, !replaced, !answered {
+            } else if !component.isNoApp, let id = component.draft, draft == nil, !replaced, !answered {
                 // The Card isn't read yet, so Approve waits. Said, never a blank: KIFF's reason with
                 // Try again when it wouldn't give it, as on Android. It's read again while the card waits.
                 if let why = model.setupDraftErrors[id] {
@@ -1989,6 +2006,9 @@ struct SetupApproval: View {
                 HStack(spacing: 10) {
                     Button(Words.Coach.Approval.decline) { Task { await model.answer(component, "declined") } }
                         .buttonStyle(OutlineButtonStyle())
+                    // A taf with no app offers Approve only under tafs cloud's checked words: no words drawn, no
+                    // signature offered, only Decline.
+                    if Self.offersApprove(component) {
                     ApprovalGate {
                         // A connection approved with its key: the key is given on its own sheet, full
                         // screen, never typed in the chat. This button only opens it.
@@ -2002,8 +2022,9 @@ struct SetupApproval: View {
                         }
                         .buttonStyle(PrimaryButtonStyle())
                         // A card with the taf's Card waits until that Card is read and drawn above: what's signed is seen first.
-                        .disabled(grant == nil || (!connected && !(grant?.digestMatches ?? false)) || (component.draft != nil && draft == nil) || (connected && draft == nil)
-                                  || (!connected && grant.map { $0.profile != nil && model.shownWords(for: $0) == nil } ?? false))
+                        // A taf with no app is offered Approve only with its words drawn above (`offersApprove`).
+                        .disabled(!component.isNoApp && (grant == nil || (!connected && !(grant?.digestMatches ?? false)) || (component.draft != nil && draft == nil) || (connected && draft == nil)
+                                  || (!connected && grant.map { $0.profile != nil && model.shownWords(for: $0) == nil } ?? false)))
                         .fullScreenCover(isPresented: $givingKey) {
                             if let grant {
                                 // Once the key is given there, the card is approved as any other: tafs cloud
@@ -2014,6 +2035,7 @@ struct SetupApproval: View {
                                 .environmentObject(model)
                             }
                         }
+                    }
                     }
                 }
                 .disabled(busy || (answered && !state.isFailure))
