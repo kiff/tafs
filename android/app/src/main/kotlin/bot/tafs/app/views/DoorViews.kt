@@ -68,6 +68,7 @@ import bot.tafs.app.design.scaled
 import bot.tafs.app.kiff.Door
 import bot.tafs.app.kiff.DoorApp
 import bot.tafs.app.kiff.DoorKey
+import bot.tafs.app.kiff.KiffMapping
 import bot.tafs.app.kiff.Knock
 import bot.tafs.app.model.DoorMark
 import bot.tafs.app.model.DoorNames
@@ -303,6 +304,11 @@ internal fun HeldReplyCard(reply: bot.tafs.app.kiff.HeldReply, busy: Boolean, se
   Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag("reply-" + reply.run)) {
     Text(words.line, style = scaled(14, FontWeight.SemiBold, Theme.ink))
     reply.subject?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, FontWeight.Medium, Theme.soft)) }
+    // Why it waits, in tafs cloud's words: a site, an id or a person the reply names. Drawn with no direction character, since a
+    // host in it came from the reply.
+    reply.concerns.map { KiffMapping.visible(it) }.filter { it.isNotBlank() }.forEach {
+      Text(it, style = scaled(13, color = Theme.amberText), modifier = Modifier.testTag("reply-concern"))
+    }
     // The exact text: what Send signs the hash of, and all that goes.
     androidx.compose.foundation.text.selection.SelectionContainer {
       Text(reply.text, style = scaled(14, color = Theme.ink), modifier = Modifier.testTag("reply-text"))

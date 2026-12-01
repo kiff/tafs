@@ -7,6 +7,7 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonArray
@@ -228,6 +229,12 @@ data class HeldReply(
   @SerialName("text_sha256") val textSha256: String,
   /** tafs cloud's words for it, in the person's language; absent from a tafs cloud before them. */
   val words: HeldReplyWords? = null,
+  /**
+   * Why it waits, in tafs cloud's words and the person's language (a link to a site the door doesn't allow, a file id, another
+   * sender): one line each, absent when it waits only because the door's replies ask first. Read one by one: a line that isn't text
+   * is left out, never the reply.
+   */
+  @Serializable(with = EachLine::class) val concerns: List<String> = emptyList(),
 )
 
 /** tafs cloud's words for a held reply: its line, the two buttons, the fingerprint's prompt, and what a changed reply says. */
@@ -295,6 +302,7 @@ internal object EachDoorApp : EachReadable<DoorApp>(DoorApp.serializer())
 internal object EachKnock : EachReadable<Knock>(Knock.serializer())
 internal object EachHeldReply : EachReadable<HeldReply>(HeldReply.serializer())
 internal object EachUnanswered : EachReadable<Unanswered>(Unanswered.serializer())
+internal object EachLine : EachReadable<String>(String.serializer())
 
 @Serializable
 internal data class DoorResponse(val door: Door)
