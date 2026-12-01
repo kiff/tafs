@@ -1,0 +1,4 @@
+• Przy zatwierdzaniu tafa bez połączonej aplikacji widać teraz, co to oznacza: nie może działać w żadnej aplikacji ani przesuwać pieniędzy.
+• Taf, który pracuje ze swoich drzwi i czatu, teraz to pokazuje.
+• Wstrzymana dla Ciebie odpowiedź pokazuje teraz, dlaczego czeka, zanim ją wyślesz.
+• Ukryte znaki nie mogą już zmienić tego, jak czyta się wiersze stanu tafa, jego przyciski naprawy ani Twoje połączone aplikacje.

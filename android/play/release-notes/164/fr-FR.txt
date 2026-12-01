@@ -1,0 +1,4 @@
+• Quand vous approuvez un taf sans app connectée, il est désormais indiqué ce que cela veut dire : il ne peut agir dans aucune app ni déplacer d'argent.
+• Un taf qui travaille depuis ses portes et son chat le dit désormais.
+• Une réponse retenue pour vous indique désormais pourquoi elle attend, avant que vous l'envoyiez.
+• Des caractères cachés ne peuvent plus changer la façon dont se lisent l'état d'un taf, ses boutons de correction ou vos apps connectées.

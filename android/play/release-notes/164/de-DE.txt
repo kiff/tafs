@@ -1,0 +1,4 @@
+• Genehmigst du einen taf ohne verbundene App, steht jetzt dabei, was das heißt: Er kann in keiner App handeln und kein Geld bewegen.
+• Ein taf, der über seine Türen und seinen Chat arbeitet, sagt das jetzt auch.
+• Eine für dich zurückgehaltene Antwort zeigt jetzt, warum sie wartet, bevor du sie sendest.
+• Versteckte Zeichen können nicht mehr verändern, wie die Zustandszeilen eines taf, seine Reparatur-Schaltflächen oder deine verbundenen Apps gelesen werden.
