@@ -662,7 +662,7 @@ internal fun SavedSignInRow(saved: ConnectApps.SavedSignIn, onSignIn: ((String) 
         val usedBy = saved.usedByWords?.trim()?.takeIf { it.isNotEmpty() }
         // "used by …" wraps as one piece, never mid-phrase.
         Text(bot.tafs.app.kiff.KiffMapping.visible(listOfNotNull(saved.health.words.line, usedBy?.replace(' ', ' ')).joinToString(" · ")), style = scaled(13, FontWeight.Medium, tone))
-        if (usedBy == null && saved.usedBy.isNotEmpty()) Text(bot.tafs.app.model.Res.list(saved.usedBy), style = scaled(12, color = Theme.dim))
+        if (usedBy == null && saved.usedBy.isNotEmpty()) Text(bot.tafs.app.kiff.KiffMapping.visible(bot.tafs.app.model.Res.list(saved.usedBy)), style = scaled(12, color = Theme.dim))
       }
       if (saved.health.words.why.isNotBlank()) {
         androidx.compose.material3.Icon(
@@ -746,17 +746,17 @@ private fun AppRow(
         }
       } else {
         Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(tileColor(app.displayName)), contentAlignment = Alignment.Center) {
-          Text(app.displayName.take(1).uppercase(), style = scaled(15, FontWeight.ExtraBold, Color.White))
+          Text(bot.tafs.app.kiff.KiffMapping.visible(app.displayName).take(1).uppercase(), style = scaled(15, FontWeight.ExtraBold, Color.White))
         }
       }
       // Its name alone, tafs cloud's, with what this entry of it is under it when sent ("Qonto" / "Invoicing: reads, …"): the
       // provider's own id for it means nothing to a person; an app not set up yet says so under it.
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(app.displayName, style = scaled(15, FontWeight.SemiBold, if (app.needsSetup) Theme.soft else Theme.ink))
-        app.subtitle?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, color = Theme.soft), maxLines = 2) }
-        app.words?.takeIf { app.needsSetup && it.isNotBlank() }?.let { Text(it, style = scaled(13, color = Theme.soft)) }
+        Text(bot.tafs.app.kiff.KiffMapping.visible(app.displayName), style = scaled(15, FontWeight.SemiBold, if (app.needsSetup) Theme.soft else Theme.ink))
+        app.subtitle?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(13, color = Theme.soft), maxLines = 2) }
+        app.words?.takeIf { app.needsSetup && it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(13, color = Theme.soft)) }
         // The second line, as on iPhone and iPad: tafs cloud's own when it sends it; else the same words put together here.
-        if (!app.needsSetup) Text(ConnectAppsWords.secondLine(app, usedBy), style = scaled(12, color = Theme.dim), maxLines = 2)
+        if (!app.needsSetup) Text(bot.tafs.app.kiff.KiffMapping.visible(ConnectAppsWords.secondLine(app, usedBy)), style = scaled(12, color = Theme.dim), maxLines = 2)
       }
       when {
         // A removal on its way: said, never "Connected", until planque answered and the list was read again.

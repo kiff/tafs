@@ -1,1 +1,1 @@
-- Android: in Connect apps, a connection's health line, its Why?, its status, its taf's name, its action words (and what removing it stops) and its Chrome's name are drawn with no direction character, as every other line from tafs cloud and planque.
+- Android: in Connect apps, a connection's health line, its Why?, its status, its taf's name, its action words (and what removing it stops), its Chrome's name, and each app's name, subtitle and second line in the list are drawn with no direction character, as every other line from tafs cloud and planque.
