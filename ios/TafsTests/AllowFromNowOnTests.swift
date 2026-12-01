@@ -112,6 +112,12 @@ final class AllowFromNowOnTests: XCTestCase {
         let otherValue = #"[{"class":"category","argument":"mcc","value":"5999"},{"class":"money"}]"#
         XCTAssertFalse(try signs(Self.card("\(Self.g)[\(refund(Self.raised, opens: otherValue))]", "\(Self.g)[\(refund(Self.cap, opens: two))]")), "another value")
         XCTAssertFalse(try signs(Self.card("\(Self.g)[\(refund(Self.raised, opens: nil))]", "\(Self.g)[\(refund(Self.cap, opens: money))]")), "an opening dropped is a change too")
+        // Free text in a field never moves a boundary: "a|b" + "c" is not "a" + "b|c", and an empty field isn't a missing one.
+        let left = #"[{"class":"category","argument":"a|b","value":"c"}]"#
+        let right = #"[{"class":"category","argument":"a","value":"b|c"}]"#
+        XCTAssertFalse(try signs(Self.card("\(Self.g)[\(refund(Self.raised, opens: left))]", "\(Self.g)[\(refund(Self.cap, opens: right))]")), "a field boundary moved inside the text")
+        XCTAssertFalse(try signs(Self.card("\(Self.g)[\(refund(Self.raised, opens: #"[{"class":"money","argument":""}]"#))]", "\(Self.g)[\(refund(Self.cap, opens: money))]")), "an empty argument isn't a missing one")
+        XCTAssertTrue(try signs(Self.card("\(Self.g)[\(refund(Self.raised, opens: left))]", "\(Self.g)[\(refund(Self.cap, opens: left))]")), "the same text, the same opening")
     }
 
     func testAnotherFigureAnotherCardARetiredCardOrANewCardIsNotWhatWasOffered() throws {
