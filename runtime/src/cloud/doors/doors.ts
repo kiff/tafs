@@ -632,7 +632,8 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
   for (const place of taf ? placesOf(taf) : ["door_reply" as const]) {
     if (done.has(place)) continue;
     if (place === "door_reply") {
-      if (!taf || !door || !app) { await stamp({ ...base, status: "not_sent", why: "the door was removed" }); done.add(place); continue; }
+      // Not sent: no copy says it was ("Email me" reads "answered" only for a reply that went).
+      if (!taf || !door || !app) { await stamp({ ...base, status: "not_sent", why: "the door was removed" }); done.add(place); done.add("owner_email"); continue; }
       // A taf that couldn't do what was asked drafts nothing to its writer, whatever the door's replies say: their
       // message waits for the owner, who connects an app, answers in their own words, or ignores it.
       const { why: cantDoWhy, needs } = cantDo(r);
@@ -660,7 +661,8 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
         await holdReply(ctx, tenant, taf, { ref, reply: { ...reply, run: runID }, text: "", at: ctx.now.toISOString(), cant_do: "partial" });
         await stamp({ ...base, status: "held" });
         await tellOwner(ctx, tenant, taf, (w) => cantDoLine(w, "partial", taf.name, reply.name || reply.to), `reply-${ref}`, "knock");
-        await mailOwnerHeld(ctx, cfg, tenant, taf, reply, ref, "", [], true);
+        // Nothing went: the owner's mail says so, as a can't-do's does, never "answered".
+        await mailOwnerHeld(ctx, cfg, tenant, taf, reply, ref, "", []);
         for (const p of placesOf(taf)) done.add(p);
         break;
       }
@@ -687,6 +689,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
         await stamp(out.sent);
       }
       done.add(place);
+      if (out.sent.status !== "sent") done.add("owner_email");
     } else if (place === "app") {
       // The alert says what happened, never the taf's words: only once the door's reply went out. While
       // that reply waits for its next try the alert waits with it, and one given up on is said below.
@@ -701,9 +704,10 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       if (!taf || !owner || owner === reply.to || !cfg.email) { done.add(place); continue; }
       const from = (await doorsOf(store, tenant, taf.id)).find((d) => d.kind === "email")?.address;
       if (!from) { done.add(place); continue; }
-      // Answered in part: one mail for the case, once the reply went (it says what was sent), what waits on top.
+      // Once the reply went: the mail says what was sent (one the door's provider refused is marked done above).
+      if (taf && placesOf(taf).includes("door_reply") && !done.has("door_reply")) continue;
+      // Answered in part: one mail for the case, what waits on top.
       const waits = forOwner(r);
-      if (waits && taf && placesOf(taf).includes("door_reply") && !done.has("door_reply")) continue;
       const ow = wordsIn(await ownerLangOf(ctx, tenant));
       // The owner's own site and the writer's address stay as written; any other host is inactive (defang).
       const live = { hosts: door ? await ownerHosts(store, tenant, taf.id, door) : [], writer: reply.to };
@@ -767,7 +771,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
  * (`defang`), the writer's own address kept as written. The writer's name and
  * subject are one line, cut short (`oneLine`).
  */
-async function mailOwnerHeld(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: Taf, reply: Reply, ref: string, text: string, concerns: readonly Concern[], partial = false): Promise<void> {
+async function mailOwnerHeld(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: Taf, reply: Reply, ref: string, text: string, concerns: readonly Concern[]): Promise<void> {
   if (!placesOf(taf).includes("owner_email") || !cfg.email) return;
   const { store } = ctx.doors;
   try {
@@ -782,15 +786,13 @@ async function mailOwnerHeld(ctx: DoorsContext, cfg: DoorsConfig, tenant: string
     // In the body, the writer's name and subject are theirs too: inactive as their text is.
     const who = defang(name, live);
     const about = reply.subject ? w.door_mail_about(defang(oneLine(reply.subject, HELD_MAIL.subjectChars), live)) : "";
-    const body = partial
-      ? w.door_mail_held_partial(taf.name, who, about)
-      : !text
+    const body = !text
       ? w.door_mail_held_cant(taf.name, who, about)
       : concerns.length
         ? w.door_mail_held_concern(taf.name, who, about, concerns.map((c) => concernWords(w, c)).join(w.door_mail_reasons_join))
         : `${w.door_mail_held_text(taf.name, who, about)}\n\n${defang(text, live)}`;
     await cfg.email.send({
-      from: `${taf.name.replace(/[<>"\n]/g, "")} <${door.address}>`, to: owner, subject: partial ? w.door_mail_answered_subject(oneLine(taf.name, HELD_MAIL.nameChars), who) : w.door_mail_held_subject(oneLine(taf.name, HELD_MAIL.nameChars), who),
+      from: `${taf.name.replace(/[<>"\n]/g, "")} <${door.address}>`, to: owner, subject: w.door_mail_held_subject(oneLine(taf.name, HELD_MAIL.nameChars), who),
       text: body, idempotencyKey: hash("door-owner-held", ref), notice: true,
     });
   } catch (err) {
