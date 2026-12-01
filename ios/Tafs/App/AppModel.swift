@@ -10497,7 +10497,8 @@ final class AppModel: ObservableObject {
         // only on tafs cloud's mark and words (`noAppWords`) and at the version they were read at. A card that merely lacks a
         // grant is never approved on that alone. As Android's `approveCoach`.
         let noApp = component.isNoApp
-        let noAppWords = component.noAppWords
+        // tafs cloud's words and this phone's own read of KIFF's draft must agree: no Card, unsigned, at the words' version.
+        let noAppWords = component.noAppApprovable(draft: component.draft.flatMap { setupDrafts[$0] })
         if noApp && noAppWords == nil { cardNotes[component.id] = Words.Version.outOfDateCard; return }
         let shownDraft = noAppWords?.draftVersion ?? shownDraft
         guard let grantID = noApp ? component.draft.map({ "draft:\($0)" }) : component.grant, let s = setupTaf else { return }

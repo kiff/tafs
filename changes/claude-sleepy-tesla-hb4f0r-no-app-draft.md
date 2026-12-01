@@ -1,0 +1,1 @@
+- **iPhone: a taf with no app is approved only when KIFF's own draft agrees.** Besides tafs cloud's checked words, the phone reads KIFF's draft itself and offers Approve only when it holds no Card, isn't signed yet and is at the version the words were read at. Until then the card says it's reading KIFF's words, or why it couldn't, with Try again. See [Coach](docs/coach.md).

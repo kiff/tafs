@@ -1070,7 +1070,21 @@ final class SetupTests: XCTestCase {
         XCTAssertTrue(card.isNoApp)
         XCTAssertEqual(card.noAppWords?.title, "Set up Mailecho", "no direction character")
         XCTAssertEqual(card.noAppWords?.draftVersion, "v7")
-        XCTAssertTrue(SetupApproval.offersApprove(card))
+        // Approve takes two sources: tafs cloud's words, and this phone's own read of KIFF's draft agreeing with them.
+        func kiffDraft(_ fields: String) throws -> KIFFClient.AgentDraft {
+            try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(#"{"id":"d_09","agent_id":"mail-echo",\#(fields)}"#.utf8))
+        }
+        let agrees = try kiffDraft(#""status":"draft","version":"v7","no_tools":true,"cards":[]"#)
+        XCTAssertFalse(SetupApproval.offersApprove(card, kiffDraft: nil), "tafs cloud's words alone: no Approve")
+        XCTAssertTrue(SetupApproval.offersApprove(card, kiffDraft: agrees))
+        for (why, fields) in [
+            ("a Card in KIFF's draft", #""status":"draft","version":"v7","no_tools":true,"cards":[{"grants":[{"action":"send_mail"}]}]"#),
+            ("Cards not read", #""status":"draft","version":"v7","no_tools":true"#),
+            ("another version", #""status":"draft","version":"v8","no_tools":true,"cards":[]"#),
+            ("already signed", #""status":"confirmed","version":"v7","no_tools":true,"cards":[]"#),
+        ] {
+            XCTAssertFalse(SetupApproval.offersApprove(card, kiffDraft: try kiffDraft(fields)), why)
+        }
         let unsignable = [
             #"{"type":"approval","id":"set-up","draft":"d_09","title":"Set up Mail echo","text":"Approve"}"#,
             #"{"type":"approval","id":"set-up","draft":"d_09","signs":{"card":false,"takes":"none"},"draft_version":"v7","title":"Set up Mail echo","text":"Approve"}"#,
@@ -1081,13 +1095,13 @@ final class SetupTests: XCTestCase {
         for json in unsignable {
             let c = try SetupTests.component(json)
             XCTAssertNil(c.noAppWords, json)
-            XCTAssertFalse(SetupApproval.offersApprove(c), "no words drawn, no Approve: \(json)")
+            XCTAssertFalse(SetupApproval.offersApprove(c, kiffDraft: agrees), "no words drawn, no Approve: \(json)")
         }
         // A card with a grant isn't a no-app card, and offers Approve as before.
         let withGrant = try SetupTests.component(#"{"type":"approval","id":"c","grant":"g_01","draft":"d_09","signs":{"card":true},"draft_version":"v7","title":"T","text":"X"}"#)
         XCTAssertFalse(withGrant.isNoApp)
         XCTAssertNil(withGrant.noAppWords)
-        XCTAssertTrue(SetupApproval.offersApprove(withGrant))
+        XCTAssertTrue(SetupApproval.offersApprove(withGrant, kiffDraft: nil))
 
         let signer = FaceIDSigner()
         let model = await model(signer: signer)
@@ -1102,6 +1116,17 @@ final class SetupTests: XCTestCase {
         XCTAssertTrue(sent("POST", "cloud.test", "/v1/tafs/taf-setup/components/set-up/approval").isEmpty)
         XCTAssertTrue(signer.prompts.isEmpty)
         XCTAssertEqual(model.cardNotes["set-up"], Words.Version.outOfDateCard)
+
+        // tafs cloud's words, but KIFF's draft not read on this phone: nothing asked, nothing signed.
+        StubProtocol.sent = []
+        await model.approve(card, shown: nil, shownDraft: nil)
+        XCTAssertTrue(sent("POST", "cloud.test", "/v1/tafs/taf-setup/components/set-up/approval").isEmpty, "KIFF's draft not yet read")
+        XCTAssertTrue(signer.prompts.isEmpty)
+
+        // KIFF's draft read, agreeing: no Card, unsigned, at the words' version.
+        StubProtocol.responses["GET /v1/me/agent-drafts/d_09"] = (200, #"{"id":"d_09","agent_id":"mail-echo","status":"draft","version":"v7","no_tools":true,"cards":[]}"#)
+        let read = await model.readCardDraft("d_09")
+        XCTAssertTrue(read)
 
         // tafs cloud asks for a connection on it: never signed.
         StubProtocol.responses["POST /v1/tafs/taf-setup/components/set-up/approval"] = (200, #"{"outcome":"sign","ask":{"id":"ask_9","step":"connect","message":"tafs.connect.v1|t_01|g_01|\#(PlanqueTests.digest)","reason":"Connect","planque":{"grant":"g_01","body":{"digest":"\#(PlanqueTests.digest)"}}}}"#)

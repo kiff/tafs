@@ -190,6 +190,15 @@ struct SetupComponent: Decodable, Equatable {
         let draftVersion: String
     }
 
+    /// The words a no-app card may be approved under: tafs cloud's checked words, and the phone's own read of KIFF's draft
+    /// agreeing with them, unsigned, holding no Card, at the very version the words were read at (`draft_version`). Two
+    /// sources, so a "no Card" the fingerprint approves is never vouched for by tafs cloud alone. None, and no Approve.
+    func noAppApprovable(draft: KIFFClient.AgentDraft?) -> NoAppWords? {
+        guard let words = noAppWords, let draft, draft.id == self.draft, !draft.signed,
+              draft.version == words.draftVersion, draft.cards?.isEmpty == true else { return nil }
+        return words
+    }
+
     var noAppWords: NoAppWords? {
         guard isNoApp, signs?.card == true else { return nil }
         func line(_ s: String?) -> String? {
