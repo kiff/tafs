@@ -1226,6 +1226,12 @@ class PlanqueTest {
   }
 
   /** A taf with no app's card (docs/chat.md): KIFF's draft and no grant, marked by tafs cloud as signing the Card, or not. */
+  /** KIFF's draft for a no-app card, read into the model as the thread's read does: unsigned, no Card, at [version]. */
+  private suspend fun readNoAppDraft(m: AppModel, version: String = "v3", cards: String = "[]") {
+    transport.answer("GET /v1/me/agent-drafts/dr_1", 200, """{"id":"dr_1","agent_id":"mail-echo","status":"draft","version":"$version","cards":$cards}""")
+    m.loadDraft("dr_1")
+  }
+
   private fun noAppCard(signs: String?, words: Boolean = true) = approvalComponent().copy(
     grant = null, draft = "dr_1",
     signsRead = signs?.let { KiffClient.json.parseToJsonElement(it) },
@@ -1248,6 +1254,7 @@ class PlanqueTest {
     transport.answer(reportRoute, 200, """{"outcome":"answered","answer":"approved","session":"s1","run":"r1"}""")
     val m = model()
     coachWithCard(m)
+    readNoAppDraft(m)
     m.approveCoach(noAppCard("""{"card":true,"takes":"fingerprint"}"""), null, "v3")
     val ask = bodyOf(transport.requestsTo(askRoute).single())
     assertFalse("no grant key, not even null", ask.containsKey("grant"))
@@ -1282,6 +1289,7 @@ class PlanqueTest {
     transport.answer(askRoute, 200, """{"outcome":"sign","ask":{"id":"ask_1","step":"connect","message":"tafs.connect.v1|t_01|g1|$digest","reason":"Connect Stripe","planque":{"grant":"g1","body":{"digest":"$digest"}}}}""")
     val m = model()
     coachWithCard(m)
+    readNoAppDraft(m)
     m.approveCoach(noAppCard("""{"card":true,"takes":"fingerprint"}"""), null, "v3")
     assertTrue(auth.asked.isEmpty())
     assertTrue(transport.requestsTo(approve).isEmpty())
@@ -1298,18 +1306,26 @@ class PlanqueTest {
     val shown = { c: bot.tafs.app.kiff.SetupComponent -> bot.tafs.app.kiff.ShownComponent(java.time.Instant.EPOCH, "s1", "r1", c) }
     assertTrue(AppModel.cardsWaiting(listOf(shown(marked)), emptyList()).isEmpty())
     assertEquals(setOf("a1"), AppModel.cardsWaiting(listOf(shown(noAppCard("""{"card":true,"takes":"fingerprint"}""", words = false))), emptyList()))
-    val words = bot.tafs.app.views.noAppOffered(marked)!!
+    // KIFF's draft as this phone read it: unsigned, no Card, at the words' version.
+    val read = KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>("""{"id":"dr_1","agent_id":"mail-echo","status":"draft","version":"v3","cards":[]}""")
+    val words = bot.tafs.app.views.noAppOffered(marked, read)!!
     assertEquals("Set up Mail echo", words.title)
     assertEquals("v3", words.draftVersion)
-    assertNull("no mark", bot.tafs.app.views.noAppOffered(noAppCard(null)))
-    assertNull("marked false", bot.tafs.app.views.noAppOffered(noAppCard("""{"card":false}""")))
-    assertNull("nothing to sign", bot.tafs.app.views.noAppOffered(noAppCard("""{"card":true,"takes":"none"}""")))
-    assertNull("no words", bot.tafs.app.views.noAppOffered(noAppCard("""{"card":true,"takes":"fingerprint"}""", words = false)))
-    assertNull("no text", bot.tafs.app.views.noAppOffered(marked.copy(text = " ")))
-    assertNull("no version", bot.tafs.app.views.noAppOffered(marked.copy(draftVersion = "")))
-    assertNull("a grant: not a no-app card", bot.tafs.app.views.noAppOffered(marked.copy(grant = "g1")))
+    assertNull("no mark", bot.tafs.app.views.noAppOffered(noAppCard(null), read))
+    assertNull("marked false", bot.tafs.app.views.noAppOffered(noAppCard("""{"card":false}"""), read))
+    assertNull("nothing to sign", bot.tafs.app.views.noAppOffered(noAppCard("""{"card":true,"takes":"none"}"""), read))
+    assertNull("no words", bot.tafs.app.views.noAppOffered(noAppCard("""{"card":true,"takes":"fingerprint"}""", words = false), read))
+    assertNull("no text", bot.tafs.app.views.noAppOffered(marked.copy(text = " "), read))
+    assertNull("no version", bot.tafs.app.views.noAppOffered(marked.copy(draftVersion = ""), read))
+    assertNull("a grant: not a no-app card", bot.tafs.app.views.noAppOffered(marked.copy(grant = "g1"), read))
+    // The phone's own read of KIFF's draft, which the words alone never replace.
+    assertNull("draft not read", bot.tafs.app.views.noAppOffered(marked, null))
+    assertNull("Cards unread", bot.tafs.app.views.noAppOffered(marked, read.copy(cards = null)))
+    assertNull("a Card in the draft", bot.tafs.app.views.noAppOffered(marked, KiffClient.json.decodeFromString(draft)))
+    assertNull("already confirmed", bot.tafs.app.views.noAppOffered(marked, read.copy(status = "confirmed")))
+    assertNull("another version", bot.tafs.app.views.noAppOffered(marked, read.copy(version = "v4")))
     // A direction mark in the words is drawn without it.
-    assertEquals("Set up Mail echo", bot.tafs.app.views.noAppOffered(marked.copy(title = "Set up Mail \u202Eecho"))!!.title)
+    assertEquals("Set up Mail echo", bot.tafs.app.views.noAppOffered(marked.copy(title = "Set up Mail \u202Eecho"), read)!!.title)
   }
 
   /** Without tafs cloud's checked words (the card customer zero met on 163), Approve asks nothing and signs nothing. */
@@ -1323,6 +1339,30 @@ class PlanqueTest {
     assertEquals(bot.tafs.app.model.VersionWords.OUT_OF_DATE_CARD, m.state.value.coachNotes["a1"])
   }
 
+  /** The words alone never sign: KIFF's draft as this phone read it must agree, or nothing is asked or signed. */
+  @Test fun aNoAppCardWhoseDraftDisagreesAsksNothing() = runTest {
+    for ((version, cards) in listOf("v4" to "[]", "v3" to """[{"grants":[{"action":"create_refund_repg","title":"Refund a payment"}]}]""")) {
+      reads()
+      val m = model()
+      coachWithCard(m)
+      readNoAppDraft(m, version, cards)
+      m.approveCoach(noAppCard("""{"card":true,"takes":"fingerprint"}"""), null, "v3")
+      assertTrue("$version $cards", transport.requestsTo(askRoute).isEmpty())
+      assertTrue("$version $cards", auth.asked.isEmpty())
+      assertEquals(bot.tafs.app.model.VersionWords.OUT_OF_DATE_CARD, m.state.value.coachNotes["a1"])
+    }
+  }
+
+  /** Nor before KIFF's draft is read at all. */
+  @Test fun aNoAppCardWithItsDraftUnreadAsksNothing() = runTest {
+    reads()
+    val m = model()
+    coachWithCard(m)
+    m.approveCoach(noAppCard("""{"card":true,"takes":"fingerprint"}"""), null, "v3")
+    assertTrue(transport.requestsTo(askRoute).isEmpty())
+    assertTrue(auth.asked.isEmpty())
+  }
+
   /** Approve sends the version tafs cloud read the words at, whatever version the screen passed. */
   @Test fun aNoAppCardApprovesAtTheVersionItsWordsWereReadAt() = runTest {
     reads()
@@ -1330,6 +1370,7 @@ class PlanqueTest {
     transport.answer(askRoute, 500, """{"error":"stop here"}""")
     val m = model()
     coachWithCard(m)
+    readNoAppDraft(m)
     m.approveCoach(noAppCard("""{"card":true,"takes":"fingerprint"}"""), null, "v1")
     assertEquals("v3", bodyOf(transport.requestsTo(askRoute).single()).getValue("shown_draft").jsonPrimitive.content)
   }

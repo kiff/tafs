@@ -601,7 +601,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
       state.approvalKeyLost -> ApprovalKeyLine()
       !state.planqueReady -> Text(CoachWords.NOT_CONNECTABLE, style = scaled(14, color = Theme.soft))
       // A taf with no app: KIFF's draft and no grant, so there's no connection to draw, only its Card.
-      bot.tafs.app.app.AppModel.isNoAppCard(c) -> NoAppApproval(c, state, actions, busy, setup)
+      bot.tafs.app.app.AppModel.isNoAppCard(c) -> NoAppApproval(c, draft, state, actions, busy, setup)
       // Still not drawable a minute after the phone began reading it again: said, with Try again, never "Reading…" for ever.
       grant == null && c.id in state.cardsNotRead ->
         DraftNotRead(Words.Connect.approveNotRead(why = state.connectionsError ?: Words.Error.onOurSide)) { actions.retryCards() }
@@ -858,44 +858,61 @@ internal fun approvalHeld(state: AppState, grantId: String?): Boolean =
  * draft with a Card, and there's no Approve, only Decline. The app infers nothing from the missing grant.
  */
 @Composable
-private fun NoAppApproval(c: SetupComponent, state: AppState, actions: CoachActions, busy: Boolean, setup: String?) {
+private fun NoAppApproval(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft?, state: AppState, actions: CoachActions, busy: Boolean, setup: String?) {
   // A taf with no app: nothing of planque's to draw, so tafs cloud's checked words say what this fingerprint approves ("Set up ...",
   // no app and no Card). Only these, never words the card came with; without them, no Approve (docs/chat.md).
-  val words = noAppOffered(c)
+  val words = bot.tafs.app.app.AppModel.noAppWords(c)
   when {
     words != null -> {
       Text(words.title, style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag(NO_APP_TITLE))
       Text(words.text, style = scaled(14, color = Theme.ink), modifier = Modifier.testTag(NO_APP_TEXT))
+      // And the phone's own read of KIFF's draft, which the fingerprint signs: until it's read, or if it isn't what the words say
+      // (a Card, signed already, another version), no Approve.
+      val id = c.draft
+      when {
+        id == null -> Unit
+        draft == null && state.draftErrors[id] != null -> DraftNotRead(state.draftErrors.getValue(id)) { actions.loadDraft(id) }
+        draft == null -> Text(CoachWords.READING_KIFF_WORDS, style = scaled(13, color = Theme.soft))
+        noAppOffered(c, draft) == null -> Text(bot.tafs.app.model.VersionWords.OUT_OF_DATE_CARD, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(NO_APP_DRAFT_DIFFERS))
+      }
     }
     // Still without its words a minute after the phone began reading it again: said, with Try again, never "Reading..." for ever.
     c.id in state.cardsNotRead -> DraftNotRead(Words.Connect.approveNotRead(why = state.connectionsError ?: Words.Error.onOurSide)) { actions.retryCards() }
     else -> Text(Words.Connect.readingAsks, style = scaled(14, color = Theme.soft))
   }
+  // Approve only under both: tafs cloud's checked words and KIFF's draft as this phone read it, at the same version.
+  val offered = noAppOffered(c, draft)
   val readiness = LocalApprovalReadiness.current
-  if (words != null && readiness != bot.tafs.app.model.ApprovalReadiness.Ready) ApprovalsUnavailable(readiness)
+  if (offered != null && readiness != bot.tafs.app.model.ApprovalReadiness.Ready) ApprovalsUnavailable(readiness)
   val biometry = LocalBiometry.current
   val windowWords = windowWordsFor(c, state.windowWords, state.windowSetup, setup)
   Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-    if (words != null && readiness == bot.tafs.app.model.ApprovalReadiness.Ready) OutlineButton(
+    if (offered != null && readiness == bot.tafs.app.model.ApprovalReadiness.Ready) OutlineButton(
       when {
         state.connecting == bot.tafs.app.app.AppModel.noAppConnecting(c) -> state.connectStep ?: Words.Approval.approving
         windowWords != null -> Words.Approval.approve
         else -> Words.Approval.approveWith(biometry)
       },
-      { actions.approve(c, null, words.draftVersion) },
+      { actions.approve(c, null, offered.draftVersion) },
       Modifier.weight(1f).confirms().testTag("no-app-approve-" + c.id),
       enabled = !busy,
     )
     OutlineButton(Words.Coach.Approval.decline, { actions.answer("approval", c.id, "declined") }, Modifier.weight(1f), color = Theme.no, enabled = !busy)
   }
-  windowWords?.takeIf { words != null && state.connecting == null }?.let { Text(it, style = scaled(12, color = Theme.dim)) }
+  windowWords?.takeIf { offered != null && state.connecting == null }?.let { Text(it, style = scaled(12, color = Theme.dim)) }
 }
 
 internal const val NO_APP_TITLE = "approval.no-app-title"
 internal const val NO_APP_TEXT = "approval.no-app-text"
+internal const val NO_APP_DRAFT_DIFFERS = "approval.no-app-draft-differs"
 
-/** What a no-app card offers Approve under: tafs cloud's checked words, or none, and then no Approve. */
-internal fun noAppOffered(c: SetupComponent): bot.tafs.app.app.NoAppWords? = bot.tafs.app.app.AppModel.noAppWords(c)
+/**
+ * What a no-app card offers Approve under, or none, and then no Approve. Both checks, neither alone: tafs cloud's checked words
+ * (its mark, a title, a text and the version it read), and KIFF's draft as this phone read it, unsigned, holding no Card and at
+ * that same version. So the "no Card" the fingerprint approves is never vouched for by the words' writer only.
+ */
+internal fun noAppOffered(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft?): bot.tafs.app.app.NoAppWords? =
+  bot.tafs.app.app.AppModel.noAppApprovable(c, draft)
 
 /** Back in tafs with no link from the vendor's page: the same page again (planque takes it until its approve expires). */
 @Composable

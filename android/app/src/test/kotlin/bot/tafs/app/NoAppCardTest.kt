@@ -47,7 +47,17 @@ class NoAppCardTest {
     """{"type":"approval","id":"ap1","draft":"dr_1","signs":{"card":true,"takes":"fingerprint"}$extra}""",
   )
 
-  private fun draw(c: SetupComponent, state: AppState = AppState(mode = Mode.kiff, ready = true, planqueReady = true), onApprove: (String?) -> Unit = {}) {
+  /** KIFF's draft as the phone read it: unsigned, no Card, at [version]. */
+  private fun read(version: String = "v7", cards: String = "[]", status: String = "draft") = KiffClient.json.decodeFromString(
+    bot.tafs.app.kiff.AgentDraft.serializer(),
+    """{"id":"dr_1","agent_id":"email-replies","status":"$status","version":"$version","cards":$cards}""",
+  )
+
+  private fun state(draft: bot.tafs.app.kiff.AgentDraft? = read(), notRead: Set<String> = emptySet()) =
+    AppState(mode = Mode.kiff, ready = true, planqueReady = true, cardsNotRead = notRead,
+      setupDrafts = draft?.let { mapOf("dr_1" to it) } ?: emptyMap())
+
+  private fun draw(c: SetupComponent, state: AppState = state(), onApprove: (String?) -> Unit = {}) {
     Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
     compose.setContent {
       TafsTheme {
@@ -98,9 +108,32 @@ class NoAppCardTest {
 
   /** Still without its words a minute on: said, with Try again, and still no Approve. */
   @Test fun aCardStillWithoutItsWordsSaysItCouldntBeRead() {
-    draw(card(""), AppState(mode = Mode.kiff, ready = true, planqueReady = true, cardsNotRead = setOf("ap1")))
+    draw(card(""), state(notRead = setOf("ap1")))
     compose.onAllNodesWithText(Words.Connect.readingAsks).assertCountEquals(0)
     compose.onAllNodesWithTag("no-app-approve-ap1").assertCountEquals(0)
     compose.onNodeWithText(Words.Coach.Approval.decline).assertExists()
+  }
+
+  /**
+   * Both checks, neither alone: with tafs cloud's words, Approve still waits for KIFF's draft as this phone reads it, unsigned,
+   * with no Card, at the words' version. A draft that says otherwise offers nothing to sign.
+   */
+  @Test fun theWordsAloneAreNotEnoughWithoutKiffsDraftRead() {
+    draw(card(""","title":"$title","text":"$text","draft_version":"v7""""), state(draft = null))
+    compose.onNodeWithText(title).assertExists()
+    compose.onAllNodesWithTag("no-app-approve-ap1").assertCountEquals(0)
+  }
+
+  @Test fun aDraftWithACardIsNeverApprovedUnderNoCardWords() {
+    draw(card(""","title":"$title","text":"$text","draft_version":"v7""""),
+      state(read(cards = """[{"grants":[{"action":"create_refund_repg","title":"Refund a payment"}]}]""")))
+    compose.onAllNodesWithTag("no-app-approve-ap1").assertCountEquals(0)
+    compose.onNodeWithTag(bot.tafs.app.views.NO_APP_DRAFT_DIFFERS).assertExists()
+  }
+
+  @Test fun aDraftAtAnotherVersionIsNeverApproved() {
+    draw(card(""","title":"$title","text":"$text","draft_version":"v7""""), state(read(version = "v8")))
+    compose.onAllNodesWithTag("no-app-approve-ap1").assertCountEquals(0)
+    compose.onNodeWithTag(bot.tafs.app.views.NO_APP_DRAFT_DIFFERS).assertExists()
   }
 }

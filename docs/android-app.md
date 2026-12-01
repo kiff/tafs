@@ -1431,7 +1431,7 @@ and no grant (`AppModel.isNoAppCard`). There's no connection to draw, so the car
 (`AppModel.noAppWords`, `NoAppApproval`): its `title` ("Set up {taf}") and `text` ("No app is connected and it has no Card,
 so it can't act in any app or move money…"), each through `KiffMapping.visible`. They count only with tafs cloud's mark that
 the fingerprint signs the draft (`signs.card == true`, not `takes: "none"`) and the `draft_version` that read was at; any
-title or text the card came with is never drawn, and the card's own title isn't drawn above them. **No words, no Approve:**
+title or text the card came with is never drawn, and the card's own title isn't drawn above them. **Both checks, neither alone:** Approve also needs KIFF's draft as this phone read it, the card's own, unsigned, holding no Card and at the words' `draft_version` (`AppModel.noAppApprovable`); until it's read the card says so, and a draft that disagrees reads as out of date, with no Approve. **No words, no Approve:**
 without all three, the card offers Decline only, says "Reading what it asks for…", and a minute on, that it couldn't be read,
 with Try again (`cardsWaiting` keeps such a card until its words come; `approveCoach` refuses it too, before any prompt).
 The app never treats a missing grant as "no app". Approve sends `{draft, shown_draft, session}` with **no `grant` key**,
