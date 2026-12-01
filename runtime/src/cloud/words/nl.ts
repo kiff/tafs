@@ -269,6 +269,9 @@ export const nl: Words = {
   approval_reason_card_unnamed: "Het taf zijn Card geven",
   approval_reason_no_app: (taf: string) => `${taf} zo instellen dat het alleen via zijn deur werkt, zonder app en zonder Card`,
   approval_reason_no_app_unnamed: "Het taf zo instellen dat het alleen via zijn deur werkt, zonder app en zonder Card",
+  approval_no_app_title: (taf: string) => `${taf} instellen`,
+  approval_no_app_title_unnamed: "Het taf instellen",
+  approval_no_app_text: "Er is geen app gekoppeld en het heeft geen Card, dus het kan in geen enkele app iets doen of geld verplaatsen. Keur goed om het in te stellen.",
   work_waiting_answer: "Wacht op een antwoord",
   work_waiting_event: (event) => `Wacht op het ${event}-event van de app`,
   work_done_at: (t) => `Klaar ${at(t)}`,
@@ -1082,4 +1085,38 @@ export const nl: Words = {
   ai_consent_paused_left: "Gepauzeerd: de persoon wiens AI-toestemming de runs gebruikten, hoort niet meer bij het account. Het gaat verder zodra iemand die tafs beheert het overneemt.",
   // A request from the watch, by its state (docs/watch-ask.md): the watch shows and says these.
   watch_ask: { accepted: "Verstuurd · {name} heeft het", working: "{name} antwoordt", done: "Klaar", no_taf: "Geen taf heeft het opgepakt", failed: "Dat is niet gelukt" },
+  brand: {
+    title: "Merk",
+    none: "Nog geen merkkit. Mail van je tafs is platte tekst tot je er een ondertekent.",
+    fields: {
+      name: "Naam afzender", signature: "Handtekening", legal_name: "Bedrijfsnaam", registry: "Registratienummer", address: "Adres",
+      vat: "Btw-nummer", footer: "Voettekstregel", accent: "Accentkleur", ink: "Tekstkleur", links: "Links", logo: "Logo",
+    },
+    help: {
+      name: "Van wie mail van je tafs komt. Die wordt verstuurd vanaf je tafs-adres tot je eigen domein bevestigd is.",
+      links: "Alleen links naar je eigen site of een pagina in een appstore. Ze horen bij wat je ondertekent.",
+      logo: "Een PNG of een JPEG. tafs tekent het opnieuw als PNG, zodat alleen de afbeelding overblijft.",
+      sign: "Door te ondertekenen wordt deze kit het uiterlijk van elke mail die je tafs versturen.",
+    },
+    sign_prompt: (name: string, hosts: string[]) =>
+      `Deze merkkit gebruiken? Mail van je tafs komt dan van ‘${name}’${hosts.length ? ` en linkt alleen naar ${hosts.join(", ")}` : ", zonder links"}.`,
+    refused: {
+      field_missing: (field: string) => `Vul het veld ‘${field}’ in.`,
+      too_long: (field: string, max: number) => `Het veld ‘${field}’ is te lang: hoogstens ${max} tekens.`,
+      hidden_characters: (field: string) => `Het veld ‘${field}’ bevat een teken dat je niet kunt zien, zoals een richtingsteken. Typ het opnieuw.`,
+      colour: (field: string) => `Schrijf het veld ‘${field}’ als # en zes hexadecimale cijfers, zoals #ff9a1a.`,
+      contrast: "De accent- en tekstkleur liggen te dicht bij elkaar om de ene op de andere te lezen. Kies een lichtere of een donkerdere.",
+      too_many_links: (max: number) => `Hoogstens ${max} links.`,
+      link: (url: string) => `${url} is geen link die tafs kan gebruiken: hij moet met https:// beginnen en geen wachtwoord of poort bevatten.`,
+      link_host: (host: string) => `${host} is niet je eigen site of een pagina in een appstore, dus je mail kan er niet naar linken.`,
+      footer_language: (lang: string) => `tafs schrijft niet in ‘${lang}’.`,
+      logo_type: "Het logo moet een PNG of een JPEG zijn.",
+      logo_bytes: (mb: number) => `Het logo is groter dan ${mb} MB.`,
+      logo_pixels: (px: number) => `Het logo is aan een zijde groter dan ${px} pixels.`,
+      logo_unknown: "Dat logo is niet naar dit account geüpload. Upload het opnieuw.",
+      changed: "De kit is veranderd sinds je hem las. Lees hem opnieuw en onderteken dan.",
+      signed: "Een merkkit verander je alleen met je vingerafdruk.",
+      manage: "Alleen wie de tafs van het account beheert, kan de merkkit ervan wijzigen.",
+    },
+  },
 };

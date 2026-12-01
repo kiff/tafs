@@ -84,6 +84,7 @@
   "door.door_removed": "這扇門已移除。",
   "door.doors_turn_pick_press_open": "門 · 旋轉以選擇，按下以開啟",
   "door.footer": "任何人都可以寫信到門。只有您配對的人才能交付工作給 {taf}，其餘由它的 Card 決定。",
+  "door.held_reason_unread": "由於此 App 無法讀取的原因而暫留。傳送前請先檢查回覆。",
   "door.hi_like_back_order": "您好，我想要為訂單 T-3001 退回 15 美元。",
   "door.ignore": "忽略",
   "door.key.foot": "{how}。只有在這個條件成立時，訊息才算是他們的；其他人只是敲門。",

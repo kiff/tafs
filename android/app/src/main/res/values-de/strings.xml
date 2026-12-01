@@ -1221,6 +1221,7 @@
     <string name="door_door_removed">Diese Tür wurde entfernt.</string>
     <string name="door_doors_turn_pick_press_open">Türen · drehen zum Wählen, drücken zum Öffnen</string>
     <string name="door_footer">Jeder kann an eine Tür schreiben. Nur Personen, die du koppelst, können %1$s Arbeit geben, und seine Card entscheidet den Rest.</string>
+    <string name="door_held_reason_unread">Aus einem Grund zurückgehalten, den diese App nicht lesen konnte. Prüfe die Antwort, bevor du sie sendest.</string>
     <string name="door_hi_like_back_order">Hallo, ich hätte gern 15 $ für Bestellung T-3001 zurück.</string>
     <string name="door_ignore">Ignorieren</string>
     <string name="door_key_foot">%1$s. Eine Nachricht gilt nur dann als ihre, wenn das zutrifft; alle anderen klopfen an.</string>

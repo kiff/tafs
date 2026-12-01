@@ -1,0 +1,160 @@
+{
+  "about": "GET /v1/brand once a kit is signed (Account > Brand). Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "kit": {
+      "version": 1,
+      "name": "Acme support",
+      "signature": "Acme support",
+      "company": {
+        "legal_name": "Acme Ltd",
+        "registry": "12345678",
+        "address": "1 Main St, Tallinn, Estonia",
+        "vat": "EE100000000"
+      },
+      "footer": {
+        "en": "Reply to this email to write back.",
+        "fr": "Répondez à cet e-mail pour nous écrire."
+      },
+      "colours": {
+        "accent": "#ff9a1a",
+        "ink": "#111318"
+      },
+      "links": [
+        {
+          "label": "Privacy",
+          "url": "https://acme.example/privacy",
+          "host_ascii": "acme.example",
+          "host": "acme.example"
+        },
+        {
+          "label": "App",
+          "url": "https://play.google.com/store/apps/details?id=example.acme",
+          "host_ascii": "play.google.com",
+          "host": "play.google.com"
+        }
+      ],
+      "logo": null,
+      "signed_form": {
+        "name": "Acme support",
+        "signature": "Acme support",
+        "company": {
+          "legal_name": "Acme Ltd",
+          "registry": "12345678",
+          "address": "1 Main St, Tallinn, Estonia",
+          "vat": "EE100000000"
+        },
+        "footer": {
+          "en": "Reply to this email to write back.",
+          "fr": "Répondez à cet e-mail pour nous écrire."
+        },
+        "colours": {
+          "accent": "#ff9a1a",
+          "ink": "#111318"
+        },
+        "links": [
+          {
+            "label": "Privacy",
+            "url": "https://acme.example/privacy"
+          },
+          {
+            "label": "App",
+            "url": "https://play.google.com/store/apps/details?id=example.acme"
+          }
+        ],
+        "logo_sha256": ""
+      },
+      "kit_sha256": "00f61da91422458b37a1155b39d4b8cc34f18aec55e35375ed88eca7b0e95bc7",
+      "signed": {
+        "at": "2026-12-01T12:00:00.000Z"
+      }
+    },
+    "own_hosts": [
+      "acme.example"
+    ],
+    "limits": {
+      "name_chars": 40,
+      "signature_chars": 120,
+      "line_chars": 200,
+      "links_max": 4,
+      "label_chars": 30,
+      "logo": {
+        "types": [
+          "image/png",
+          "image/jpeg"
+        ],
+        "max_bytes": 1048576,
+        "max_px": 512,
+        "source_max_px": 4096
+      },
+      "languages": [
+        "en",
+        "de",
+        "fr",
+        "es",
+        "it",
+        "pt",
+        "nl",
+        "pl",
+        "pt-BR",
+        "ko",
+        "ja",
+        "et",
+        "lt",
+        "lv",
+        "cs",
+        "sk",
+        "sl",
+        "hu",
+        "ro",
+        "bg",
+        "hr",
+        "tr",
+        "id",
+        "vi",
+        "th",
+        "zh-Hant",
+        "ar",
+        "el",
+        "sr-Latn",
+        "sq",
+        "ka",
+        "hy",
+        "az",
+        "bn",
+        "he",
+        "ca",
+        "mk",
+        "mn",
+        "ne",
+        "km",
+        "lo",
+        "tk",
+        "hi",
+        "ur"
+      ]
+    },
+    "words": {
+      "title": "Brand",
+      "none": "No brand kit yet. Mail from your tafs is plain text until you sign one.",
+      "fields": {
+        "name": "Sender name",
+        "signature": "Signature",
+        "legal_name": "Company name",
+        "registry": "Registry code",
+        "address": "Address",
+        "vat": "VAT number",
+        "footer": "Footer line",
+        "accent": "Accent colour",
+        "ink": "Text colour",
+        "links": "Links",
+        "logo": "Logo"
+      },
+      "help": {
+        "name": "Who mail from your tafs is from. It's sent from your tafs address until your own domain is verified.",
+        "links": "Links to your own site or an app store page only. They're part of what you sign.",
+        "logo": "A PNG or a JPEG. tafs draws it again as a PNG, so only the picture is kept.",
+        "sign": "Signing makes this kit the look of every mail your tafs send."
+      }
+    }
+  }
+}

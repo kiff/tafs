@@ -91,6 +91,7 @@
   "door.door_removed": "Kjo portë u hoq.",
   "door.doors_turn_pick_press_open": "Portat · ktheni për të zgjedhur, shtypni për të hapur",
   "door.footer": "Çdokush mund të shkruajë te një portë. Vetëm njerëzit që çiftoni mund t'i japin {taf} punë, dhe Card-i i tij vendos pjesën tjetër.",
+  "door.held_reason_unread": "U mbajt për një arsye që ky aplikacion nuk mundi ta lexonte. Kontrollo përgjigjen para se ta dërgosh.",
   "door.hi_like_back_order": "Përshëndetje, do të doja 15 $ prapa për porosinë T-3001.",
   "door.ignore": "Shpërfilleni",
   "door.key.foot": "{how}. Një mesazh numërohet si i tyre vetëm kur kjo vlen; çdo tjetër troket.",

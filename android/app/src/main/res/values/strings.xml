@@ -1221,6 +1221,7 @@
     <string name="door_door_removed">This door was removed.</string>
     <string name="door_doors_turn_pick_press_open">Doors · turn to pick, press to open</string>
     <string name="door_footer">Anyone can write to a door. Only people you pair can give %1$s work, and its Card decides the rest.</string>
+    <string name="door_held_reason_unread">Held for a reason this app couldn\'t read. Check the reply before you send it.</string>
     <string name="door_hi_like_back_order">Hi, I\'d like $15 back on order T-3001.</string>
     <string name="door_ignore">Ignore</string>
     <string name="door_key_foot">%1$s. A message counts as theirs only when that holds; anyone else knocks.</string>

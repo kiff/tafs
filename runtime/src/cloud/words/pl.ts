@@ -269,6 +269,9 @@ export const pl: Words = {
   approval_reason_card_unnamed: "Daj tafowi jego Card",
   approval_reason_no_app: (taf: string) => `Skonfiguruj ${taf}, by działał tylko przez swoje drzwi, bez aplikacji i bez Card`,
   approval_reason_no_app_unnamed: "Skonfiguruj tafa, by działał tylko przez swoje drzwi, bez aplikacji i bez Card",
+  approval_no_app_title: (taf: string) => `Skonfiguruj ${taf}`,
+  approval_no_app_title_unnamed: "Skonfiguruj tafa",
+  approval_no_app_text: "Nie jest połączona żadna aplikacja i nie ma Card, więc nie może działać w żadnej aplikacji ani przesuwać pieniędzy. Zatwierdź, aby go skonfigurować.",
   work_waiting_answer: "Czeka na odpowiedź",
   work_waiting_event: (event) => `Czeka na zdarzenie ${event} z aplikacji`,
   work_done_at: (t) => `Gotowe ${at(t)}`,
@@ -1082,4 +1085,38 @@ export const pl: Words = {
   ai_consent_paused_left: "Wstrzymane: osoba, której zgody na AI używały jego uruchomienia, nie należy już do konta. Ruszy, gdy ktoś, kto zarządza tafami, go przejmie.",
   // A request from the watch, by its state (docs/watch-ask.md): the watch shows and says these.
   watch_ask: { accepted: "Wysłano · dotarło do: {name}", working: "{name} odpowiada", done: "Gotowe", no_taf: "Żaden taf tego nie przyjął", failed: "To się nie udało" },
+  brand: {
+    title: "Marka",
+    none: "Nie ma jeszcze zestawu marki. Poczta od Twoich tafów to zwykły tekst, dopóki nie podpiszesz zestawu.",
+    fields: {
+      name: "Nazwa nadawcy", signature: "Podpis", legal_name: "Nazwa firmy", registry: "Numer rejestrowy", address: "Adres",
+      vat: "Numer VAT", footer: "Linia stopki", accent: "Kolor akcentu", ink: "Kolor tekstu", links: "Linki", logo: "Logo",
+    },
+    help: {
+      name: "Od kogo jest poczta od Twoich tafów. Wychodzi z Twojego adresu tafs, dopóki Twoja własna domena nie zostanie zweryfikowana.",
+      links: "Tylko linki do Twojej własnej witryny lub strony w sklepie z aplikacjami. Są częścią tego, co podpisujesz.",
+      logo: "PNG lub JPEG. tafs rysuje je od nowa jako PNG, więc zostaje tylko sam obraz.",
+      sign: "Po podpisaniu ten zestaw nadaje wygląd każdej wiadomości, którą wysyłają Twoje tafs.",
+    },
+    sign_prompt: (name: string, hosts: string[]) =>
+      `Użyć tego zestawu marki? Poczta od Twoich tafów będzie przychodzić od „${name}”${hosts.length ? ` i zawierać linki tylko do ${hosts.join(", ")}` : ", bez linków"}.`,
+    refused: {
+      field_missing: (field: string) => `Wypełnij pole „${field}”.`,
+      too_long: (field: string, max: number) => `Pole „${field}” jest za długie: najwyżej ${max} znaków.`,
+      hidden_characters: (field: string) => `Pole „${field}” zawiera znak, którego nie widać, np. znak kierunku. Wpisz je ponownie.`,
+      colour: (field: string) => `Wpisz wartość pola „${field}” jako # i sześć cyfr szesnastkowych, np. #ff9a1a.`,
+      contrast: "Kolor akcentu i kolor tekstu są zbyt podobne, by czytać jeden na drugim. Wybierz jaśniejszy lub ciemniejszy.",
+      too_many_links: (max: number) => `Liczba linków: najwyżej ${max}.`,
+      link: (url: string) => `${url} to nie link, którego tafs może użyć: musi zaczynać się od https:// i nie mieć hasła ani portu.`,
+      link_host: (host: string) => `${host} to nie Twoja własna witryna ani strona w sklepie z aplikacjami, więc Twoja poczta nie może zawierać linku do niej.`,
+      footer_language: (lang: string) => `tafs nie pisze w języku „${lang}”.`,
+      logo_type: "Logo musi być plikiem PNG lub JPEG.",
+      logo_bytes: (mb: number) => `Logo jest większe niż ${mb} MB.`,
+      logo_pixels: (px: number) => `Logo ma ponad ${px} pikseli na jednym boku.`,
+      logo_unknown: "To logo nie zostało przesłane na to konto. Prześlij je ponownie.",
+      changed: "Zestaw zmienił się od chwili wyświetlenia. Przeczytaj go ponownie, a potem podpisz.",
+      signed: "Zmiana zestawu marki wymaga Twojego odcisku palca.",
+      manage: "Tylko osoby, które zarządzają tafami konta, mogą zmienić jego zestaw marki.",
+    },
+  },
 };
