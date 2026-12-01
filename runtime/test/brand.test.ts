@@ -221,6 +221,7 @@ describe("Account > Brand", () => {
     // Every button and line the screen draws comes with the read, so no app writes its own.
     expect(read.words.actions.check).toBe("Check and sign");
     expect(read.words.unread).toMatch(/still uses the last one you signed/);
+    expect(read.words.check_unread).toMatch(/nothing was signed/);
     expect((await w.call("GET", "/v1/brand", undefined, { lang: "fr" })).body.kit.signed.words).toMatch(/^.+ 1 déc\. 2026 · .+ 1$/);
     expect(read.kit.links[0]).toEqual({ label: "Privacy", url: "https://acme.example/privacy", host_ascii: "acme.example", host: "acme.example" });
     contract("brand-kit", "GET /v1/brand once a kit is signed (Account > Brand). The logo's url is a tafs cloud route, read with the session's bearer token like every route, never a plain image URL.", read);

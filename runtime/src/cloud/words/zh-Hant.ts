@@ -1097,6 +1097,7 @@ export const zhHant: Words = {
     sign_footers: "您簽署的每種語言的頁尾",
     sign_hosts: "您品牌套件中的連結",
     unread: "tafs 無法在這裡顯示您的品牌套件。您的郵件仍使用您最後簽署的套件。請稍後再試。",
+    check_unread: "tafs 無法在這裡檢查這個品牌套件，因此沒有簽署任何內容。請稍後再試。",
     signed_line: (date: string, version: number) => `簽署於 ${date} · 第 ${version} 版`,
     sign_prompt: (name: string, hosts: string[]) =>
       `要使用這個品牌套件嗎？您的 taf 寄出的郵件將來自「${name}」${hosts.length ? `，套件本身的連結如下：${hosts.join(", ")}` : "，套件本身不含連結"}。`,

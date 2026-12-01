@@ -1105,6 +1105,7 @@ export const ja: Words = {
     sign_footers: "署名する各言語のフッター",
     sign_hosts: "ブランドキットのリンク",
     unread: "tafsはここにブランドキットを表示できませんでした。メールには、最後に署名したキットが引き続き使われます。後でもう一度お試しください。",
+    check_unread: "tafsはここでこのブランドキットを確認できなかったため、何も署名されていません。後でもう一度お試しください。",
     signed_line: (date: string, version: number) => `${date}に署名 · バージョン${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
       `このブランドキットを使いますか？ tafsからのメールは「${name}」から届き${hosts.length ? `、キット独自のリンクは次のとおりです：${hosts.join(", ")}` : "、キット独自のリンクはありません"}。`,

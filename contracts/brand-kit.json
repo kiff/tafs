@@ -170,7 +170,8 @@
       "sign_heading": "What you sign",
       "sign_footers": "Footers, in every language you sign",
       "sign_hosts": "The links in your brand kit",
-      "unread": "tafs couldn't show your brand kit here. Your mail still uses the last one you signed. Try again later."
+      "unread": "tafs couldn't show your brand kit here. Your mail still uses the last one you signed. Try again later.",
+      "check_unread": "tafs couldn't check this brand kit here, so nothing was signed. Try again later."
     }
   }
 }

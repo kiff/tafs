@@ -1106,6 +1106,7 @@ export const es: Words = {
     sign_footers: "Pies, en cada idioma que firmas",
     sign_hosts: "Los enlaces de tu kit de marca",
     unread: "tafs no pudo mostrar aquí tu kit de marca. Tu correo sigue usando el último que firmaste. Vuelve a intentarlo más tarde.",
+    check_unread: "tafs no pudo comprobar aquí este kit de marca, así que no se firmó nada. Vuelve a intentarlo más tarde.",
     signed_line: (date: string, version: number) => `Firmado el ${date} · versión ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
       `¿Usar este kit de marca? El correo de tus tafs vendrá de «${name}»${hosts.length ? `, con estos enlaces propios: ${hosts.join(", ")}` : ", sin enlaces propios"}.`,

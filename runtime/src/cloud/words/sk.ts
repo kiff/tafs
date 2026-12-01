@@ -1097,6 +1097,7 @@ export const sk: Words = {
     sign_footers: "Päty v každom jazyku, ktorý podpisujete",
     sign_hosts: "Odkazy vo vašej sade značky",
     unread: "tafs tu nemohol zobraziť vašu sadu značky. Vaša pošta naďalej používa poslednú, ktorú ste podpísali. Skúste to neskôr znova.",
+    check_unread: "tafs tu nemohol skontrolovať túto sadu značky, takže nič nebolo podpísané. Skúste to neskôr znova.",
     signed_line: (date: string, version: number) => `Podpísané ${date} · verzia ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
       `Použiť túto sadu značky? Pošta od vašich tafov bude od „${name}“${hosts.length ? `, s týmito vlastnými odkazmi: ${hosts.join(", ")}` : ", bez vlastných odkazov"}.`,

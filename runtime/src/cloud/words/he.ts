@@ -1095,6 +1095,7 @@ export const he: Partial<Words> = {
     sign_footers: "כותרות תחתונות, בכל שפה שעליה חותמים",
     sign_hosts: "הקישורים בערכת המותג שלך",
     unread: "tafs לא הצליח להציג כאן את ערכת המותג שלך. הדואר שלך עדיין משתמש בערכה האחרונה שנחתמה. יש לנסות שוב מאוחר יותר.",
+    check_unread: "tafs לא הצליח לבדוק כאן את ערכת המותג הזו, ולכן שום דבר לא נחתם. יש לנסות שוב מאוחר יותר.",
     signed_line: (date: string, version: number) => `נחתם ב-${date} · גרסה ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
       `להשתמש בערכת המותג הזו? דואר מה-tafs שלך יגיע מ„${name}“${hosts.length ? `, עם הקישורים האלה משלה: ${hosts.join(", ")}` : ", בלי קישורים משלה"}.`,

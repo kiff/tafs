@@ -1097,6 +1097,7 @@ export const hu: Words = {
     sign_footers: "Láblécek, minden nyelven, amelyen aláírsz",
     sign_hosts: "A márkacsomagod linkjei",
     unread: "A tafs nem tudta itt megjeleníteni a márkacsomagodat. A leveleid továbbra is az utoljára aláírt csomagot használják. Próbáld újra később.",
+    check_unread: "A tafs nem tudta itt ellenőrizni ezt a márkacsomagot, ezért semmi sem lett aláírva. Próbáld újra később.",
     signed_line: (date: string, version: number) => `Aláírva: ${date} · ${version}. verzió`,
     sign_prompt: (name: string, hosts: string[]) =>
       `Használod ezt a márkacsomagot? A tafjaid levelei innen érkeznek: „${name}”${hosts.length ? `, ezekkel a saját linkekkel: ${hosts.join(", ")}` : ", saját linkek nélkül"}.`,

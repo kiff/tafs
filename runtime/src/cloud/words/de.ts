@@ -1106,6 +1106,7 @@ export const de: Words = {
     sign_footers: "Fußzeilen, in jeder Sprache, die du signierst",
     sign_hosts: "Die Links in deinem Markenkit",
     unread: "tafs konnte dein Markenkit hier nicht anzeigen. Deine Mail verwendet weiter das zuletzt signierte. Versuch es später noch einmal.",
+    check_unread: "tafs konnte dieses Markenkit hier nicht prüfen, daher wurde nichts signiert. Versuch es später noch einmal.",
     signed_line: (date: string, version: number) => `Signiert am ${date} · Version ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
       `Dieses Markenkit verwenden? Mail von deinen tafs kommt dann von „${name}“${hosts.length ? `, mit diesen eigenen Links: ${hosts.join(", ")}` : ", ohne eigene Links"}.`,
