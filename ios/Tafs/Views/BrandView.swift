@@ -99,14 +99,22 @@ struct BrandView: View {
         return Color(red: Double((v >> 16) & 0xff) / 255, green: Double((v >> 8) & 0xff) / 255, blue: Double(v & 0xff) / 255)
     }
 
-    /// The logo from tafs cloud's own route, with the session (contracts/brand-kit.json): drawn only when its bytes hash to
-    /// the signed `logo_sha256`, so the picture shown is the one signed.
+    /// The logo from tafs cloud's own route, with the session (contracts/brand-kit.json): its path is built from the signed
+    /// `logo_sha256`, never the `url` sent beside it (which isn't signed), and it's drawn only when its bytes hash to that
+    /// same value, so the picture shown is the one signed and the session goes nowhere else.
     private func readLogo() async {
         logo = nil
-        guard let signed = brand.kit?.logo,
-              let data = try? await model.cloud.sendData("GET", signed.url, body: Optional<[String: String]>.none),
-              Self.logoMatches(data, sha256: signed.sha256) else { return }
+        guard let sha = brand.kit?.logo?.sha256, let path = Self.logoPath(sha),
+              let data = try? await model.cloud.sendData("GET", path, body: Optional<[String: String]>.none),
+              Self.logoMatches(data, sha256: sha) else { return }
         logo = UIImage(data: data)
+    }
+
+    /// tafs cloud's route for a signed logo: `/v1/brand/logo/` and its SHA-256 as 64 lowercase hex digits; none for any
+    /// other value, so nothing taken from an answer becomes a path.
+    static func logoPath(_ sha256: String) -> String? {
+        guard sha256.utf8.count == 64, sha256.utf8.allSatisfy({ (0x30...0x39).contains($0) || (0x61...0x66).contains($0) }) else { return nil }
+        return "/v1/brand/logo/\(sha256)"
     }
 
     static func logoMatches(_ data: Data, sha256: String) -> Bool {
