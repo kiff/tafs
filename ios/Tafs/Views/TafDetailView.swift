@@ -556,8 +556,9 @@ struct RunsPanel: View {
             Panel {
                 Eyebrow(text: Words.Taf.runs)
                 if cloud.worksFromChat {
-                    // Its tools can't find its work by themselves (kiff/tafs#138): no schedule.
-                    Text(Words.Taf.worksFromChat)
+                    // Its tools can't find its work by themselves (kiff/tafs#138): no schedule. tafs cloud's line says where
+                    // its work comes from (its doors and its chat); the app's own only where it sends none.
+                    Text(model.taf(tafID)?.workLine ?? Words.Taf.worksFromChat)
                         .scaledFont(15).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                 } else {
                     // tafs cloud's words, with the day when it isn't today; the app's own only when it sends none.

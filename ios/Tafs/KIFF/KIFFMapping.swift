@@ -128,6 +128,7 @@ enum KIFFMapping {
             taf.state = .idle
             if let line = h.work?.line, !line.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 taf.now = visible(line)
+                taf.workLine = visible(line)
             } else {
                 taf.now = Words.Taf.Now.worksFromChat
             }

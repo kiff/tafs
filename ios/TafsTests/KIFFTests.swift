@@ -568,7 +568,10 @@ final class KIFFTests: XCTestCase {
         let doors = try taf(#""work":{"status":"idle","line":"Works from its doors and its \u202echat"},"#)
         XCTAssertEqual(doors.state, .idle)
         XCTAssertEqual(doors.now, "Works from its doors and its chat", "tafs cloud's line, with no direction character")
-        XCTAssertEqual(try taf(#""work":{"status":"idle","line":"  "},"#).now, Words.Taf.Now.worksFromChat, "a blank line is none")
+        XCTAssertEqual(doors.workLine, "Works from its doors and its chat", "the same line for its Activity's runs")
+        let blank = try taf(#""work":{"status":"idle","line":"  "},"#)
+        XCTAssertEqual(blank.now, Words.Taf.Now.worksFromChat, "a blank line is none")
+        XCTAssertNil(blank.workLine, "so its runs say the app's own words")
     }
 }
 

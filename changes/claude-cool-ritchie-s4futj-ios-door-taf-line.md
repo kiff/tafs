@@ -1,1 +1,1 @@
-- iPhone: a taf with no schedule shows tafs cloud's own line on Home, so one with an open door reads "Works from its doors and its chat" instead of the app's "Works from its chat". The app's words show only where tafs cloud sends none.
+- iPhone: a taf with no schedule shows tafs cloud's own line on Home and on its Activity's runs, so one with an open door reads "Works from its doors and its chat" instead of the app's "Works from its chat". The app's words show only where tafs cloud sends none.

@@ -411,6 +411,9 @@ struct Taf: Identifiable, Hashable, Codable {
     /// halted, needs its owner, is working, retrying, waiting or paused says that instead, so
     /// this is nil.
     var healthNow: String? = nil
+    /// A taf with no schedule: tafs cloud's line for where its work comes from (`work.line`, "Works from its doors and its
+    /// chat" for one with an open door), drawn on Home and on its Activity's runs; nil where tafs cloud sends none.
+    var workLine: String? = nil
     /// Another agent whose setup stopped partway: a tap opens Coach's chat where it stopped,
     /// and its line says tafs cloud's words for it (docs/tafs.md).
     var finish: TafsCloud.HomeTaf.Finish? = nil
