@@ -13273,7 +13273,8 @@ function kitView(kit: Kit) {
     version: kit.version, name: kit.name, signature: kit.signature, company: kit.company, footer: kit.footer, colours: kit.colours,
     links: kit.links.map((l) => ({ ...l, ...hostsOf(l.url) })),
     logo: kit.logo_sha256 ? { sha256: kit.logo_sha256, url: `/v1/brand/logo/${kit.logo_sha256}` } : null,
-    kit_sha256: kit.kit_sha256, signed: { at: kit.signed.at },
+    // The exact object hashed: each app rebuilds kit_sha256 from it with no rule of its own.
+    signed_form: kitForm(kit), kit_sha256: kit.kit_sha256, signed: { at: kit.signed.at },
   };
 }
 
@@ -13349,7 +13350,7 @@ async function brandRoute(event: HTTPEvent, method: string, parts: string[], me:
     manage();
     const fields = checked(parseBody(event));
     const hosts = kitHosts(fields);
-    return { jcs: jcs(kitForm(fields)), kit_sha256: kitSHA256(fields), hosts_ascii: hosts, prompt: w.sign_prompt(fields.name, hosts) };
+    return { signed_form: kitForm(fields), jcs: jcs(kitForm(fields)), kit_sha256: kitSHA256(fields), hosts_ascii: hosts, prompt: w.sign_prompt(fields.name, hosts) };
   }
   if (parts.length === 2 && method === "PUT") {
     manage();

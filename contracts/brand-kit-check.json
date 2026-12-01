@@ -1,9 +1,9 @@
 {
-  "about": "POST /v1/brand/check: the request's fields, then the answer: the exact JCS form each app must rebuild from what it drew, its SHA-256 to sign, the hosts and the prompt. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "about": "POST /v1/brand/check: the request's fields, then the answer: the signed form (exactly the object hashed), its exact JCS form, which each app rebuilds from what it drew, its SHA-256 to sign, the hosts and the prompt. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
   "answer": {
     "request": {
       "name": "Acme support",
-      "signature": "Acme support",
+      "signature": "Acme \"support\" \\ team",
       "company": {
         "legal_name": "Acme Ltd",
         "registry": "12345678",
@@ -31,8 +31,37 @@
       "logo_sha256": ""
     },
     "answer": {
-      "jcs": "{\"colours\":{\"accent\":\"#ff9a1a\",\"ink\":\"#111318\"},\"company\":{\"address\":\"1 Main St, Tallinn, Estonia\",\"legal_name\":\"Acme Ltd\",\"registry\":\"12345678\",\"vat\":\"EE100000000\"},\"footer\":{\"en\":\"Reply to this email to write back.\",\"fr\":\"Répondez à cet e-mail pour nous écrire.\"},\"links\":[{\"label\":\"Privacy\",\"url\":\"https://acme.example/privacy\"},{\"label\":\"App\",\"url\":\"https://play.google.com/store/apps/details?id=example.acme\"}],\"logo_sha256\":\"\",\"name\":\"Acme support\",\"signature\":\"Acme support\"}",
-      "kit_sha256": "00f61da91422458b37a1155b39d4b8cc34f18aec55e35375ed88eca7b0e95bc7",
+      "signed_form": {
+        "name": "Acme support",
+        "signature": "Acme \"support\" \\ team",
+        "company": {
+          "legal_name": "Acme Ltd",
+          "registry": "12345678",
+          "address": "1 Main St, Tallinn, Estonia",
+          "vat": "EE100000000"
+        },
+        "footer": {
+          "en": "Reply to this email to write back.",
+          "fr": "Répondez à cet e-mail pour nous écrire."
+        },
+        "colours": {
+          "accent": "#ff9a1a",
+          "ink": "#111318"
+        },
+        "links": [
+          {
+            "label": "Privacy",
+            "url": "https://acme.example/privacy"
+          },
+          {
+            "label": "App",
+            "url": "https://play.google.com/store/apps/details?id=example.acme"
+          }
+        ],
+        "logo_sha256": ""
+      },
+      "jcs": "{\"colours\":{\"accent\":\"#ff9a1a\",\"ink\":\"#111318\"},\"company\":{\"address\":\"1 Main St, Tallinn, Estonia\",\"legal_name\":\"Acme Ltd\",\"registry\":\"12345678\",\"vat\":\"EE100000000\"},\"footer\":{\"en\":\"Reply to this email to write back.\",\"fr\":\"Répondez à cet e-mail pour nous écrire.\"},\"links\":[{\"label\":\"Privacy\",\"url\":\"https://acme.example/privacy\"},{\"label\":\"App\",\"url\":\"https://play.google.com/store/apps/details?id=example.acme\"}],\"logo_sha256\":\"\",\"name\":\"Acme support\",\"signature\":\"Acme \\\"support\\\" \\\\ team\"}",
+      "kit_sha256": "88fc8125f27f8f293dd7a30506f030d69dbf98e17f665effda81dd860e250e19",
       "hosts_ascii": [
         "acme.example",
         "play.google.com"

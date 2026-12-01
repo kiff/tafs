@@ -83,6 +83,11 @@ describe("a brand kit's fields", () => {
       [{ ...KIT, signature: `Acme${RLO}gnp.exe` }, "hidden_characters"],
       [{ ...KIT, company: { ...KIT.company, vat: `EE1${ZWSP}00` } }, "hidden_characters"],
       [{ ...KIT, footer: { en: `line${NL}two` } }, "hidden_characters"],
+      // Tag characters spell words a model reads and a person can't see.
+      [{ ...KIT, signature: `Acme${String.fromCodePoint(0xe0049, 0xe0067, 0xe006e)}` }, "hidden_characters"],
+      [{ ...KIT, signature: `Ac${String.fromCharCode(0x034f)}me` }, "hidden_characters"],
+      [{ ...KIT, signature: `Acme${String.fromCharCode(0x3164)}` }, "hidden_characters"],
+      [{ ...KIT, signature: `Acme${String.fromCharCode(0xfff9)}x${String.fromCharCode(0xfffb)}` }, "hidden_characters"],
       [{ ...KIT, colours: { accent: "orange", ink: "#111318" } }, "colour"],
       [{ ...KIT, colours: { accent: "#777777", ink: "#888888" } }, "contrast"],
       [{ ...KIT, links: Array(5).fill(KIT.links[0]) }, "too_many_links"],
@@ -153,14 +158,18 @@ describe("Account > Brand", () => {
 
   it("checks a kit, gives the hash to sign and the prompt naming its hosts, and keeps nothing", async () => {
     const w = world();
-    const r = await w.call("POST", "/v1/brand/check", KIT);
+    // A quote and a backslash in one field, so every app's JCS is proven on escaped characters.
+    const vector = { ...KIT, signature: 'Acme "support" \\ team' };
+    const r = await w.call("POST", "/v1/brand/check", vector);
+    expect(r.body.jcs).toContain('"signature":"Acme \\"support\\" \\\\ team"');
+    expect(r.body.signed_form.signature).toBe('Acme "support" \\ team');
     expect(r.status).toBe(200);
     expect(r.body.hosts_ascii).toEqual(["acme.example", "play.google.com"]);
     // The vector every app recomputes: these fields, their exact JCS form, and its hash.
     expect(r.body.kit_sha256).toBe(createHash("sha256").update(r.body.jcs, "utf8").digest("hex"));
-    contract("brand-kit-check", "POST /v1/brand/check: the request's fields, then the answer: the exact JCS form each app must rebuild from what it drew, its SHA-256 to sign, the hosts and the prompt.", { request: KIT, answer: r.body });
+    contract("brand-kit-check", "POST /v1/brand/check: the request's fields, then the answer: the signed form (exactly the object hashed), its exact JCS form, which each app rebuilds from what it drew, its SHA-256 to sign, the hosts and the prompt.", { request: vector, answer: r.body });
     expect(r.body.prompt).toBe('Use this brand kit? Mail from your tafs will come from "Acme support" and link to acme.example, play.google.com only.');
-    const out = kitFieldsOf(KIT, ["acme.example"], LANGUAGES);
+    const out = kitFieldsOf(vector, ["acme.example"], LANGUAGES);
     expect("fields" in out && r.body.kit_sha256).toBe("fields" in out ? kitSHA256(out.fields) : "");
     expect((await w.call("GET", "/v1/brand")).body.kit).toBeNull();
   });
@@ -195,7 +204,12 @@ describe("Account > Brand", () => {
   it("lets only the people who manage the account's tafs change it, in their language", async () => {
     const w = world();
     expect(await w.call("POST", "/v1/brand/check", KIT, { token: "vi" })).toMatchObject({ status: 403, body: { code: "brand_manage" } });
-    expect(await w.call("POST", "/v1/brand/logo", { data: PNG.toString("base64") }, { token: "vi" })).toMatchObject({ status: 403 });
+    expect(await w.call("POST", "/v1/brand/logo", { data: PNG.toString("base64") }, { token: "vi" })).toMatchObject({ status: 403, body: { code: "brand_manage" } });
+    // A valid signature proves a person, not that they may manage: still refused, and KIFF isn't even asked.
+    const sha = (await w.call("POST", "/v1/brand/check", KIT)).body.kit_sha256 as string;
+    expect(await w.call("PUT", "/v1/brand", { ...KIT, kit_sha256: sha }, { token: "vi", signed: true })).toMatchObject({ status: 403, body: { code: "brand_manage" } });
+    expect(w.asked).toHaveLength(0);
+    expect((await w.call("GET", "/v1/brand")).body.kit).toBeNull();
     expect((await w.call("GET", "/v1/brand", undefined, { token: "vi" })).status).toBe(200);
     const fr = await w.call("POST", "/v1/brand/check", { ...KIT, links: [{ label: "x", url: "https://evil.example/" }] }, { lang: "fr" });
     expect(fr.status).toBe(400);
