@@ -1,0 +1,1 @@
+- iPhone: a paired Chrome's name (the Chromes list, its remove dialog, the re-pairing picker, the error lines and the Face ID prompt for moving a connection to it) and its browser and system words carry no direction character.

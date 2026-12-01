@@ -15,7 +15,7 @@ export const BRAND = {
   line_chars: 200,
   links_max: 4,
   label_chars: 30,
-  logo: { types: ["image/png", "image/jpeg"], max_bytes: 1024 * 1024, max_px: 512, source_max_px: 4096 },
+  logo: { types: ["image/png", "image/jpeg"], max_bytes: 1024 * 1024, max_px: 512, source_max_px: 4096, drawn_max_bytes: 300 * 1024 },
 } as const;
 
 /** Store pages a kit may link to on any account: an app's listing, by host and path. */

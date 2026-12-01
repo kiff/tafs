@@ -137,6 +137,13 @@ A taf's results go to the places set for it (`PUT /v1/tafs/{id}/results`):
   (`hxxps://`, `[.]`, `defang`), except what the owner stands behind: their own mail domain and its subdomains (a
   plain http(s) link whose every host is theirs, with no userinfo), and the writer's own address, stay as written;
   and the name and subject are one line, cut short (`oneLine`).
+  **In the account's brand kit** (Account > Brand, signed; `mail.ts`), a door's email reply and both owner mails are
+  drawn in one layout, the same code for every account: the kit's logo inside the mail (`cid:logo`, never a URL) and
+  name, the AI line first in both parts, the words as the reply check judged them (escaped, never markup; a link only
+  for the owner's own site, its text equal to its target), the kit's signature, footer, company and links last. The
+  From's name is the kit's. The plain text comes first and says the same; a provider that sends only text (Resend)
+  gets the text, as before. Without a signed kit nothing changes. A held reason naming an off-list host names it
+  inactive.
   Both owner mails, answered and held, are written in the account's kept language (English without one), from
   `door_mail_*` in each language's words; the reasons a reply was held are codes (`concernsOf` in `guard.ts`) worded
   there too (`door_concern_*`), so the apps' `concerns` on a held reply are in the person's language as well.

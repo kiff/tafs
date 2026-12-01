@@ -51,6 +51,10 @@ export interface OutgoingEmail {
    * caps, apart from replies and notices (chutchut's `outbound`). Resend takes any send.
    */
   outbound?: boolean;
+  /** The same words drawn in the account's brand kit (mail.ts), sent after the text; only to a self-hosted provider. */
+  html?: string;
+  /** The HTML's logo, a PNG in base64, sent as a part of the mail named `logo`. */
+  logo?: string;
 }
 
 export interface EmailProvider {
@@ -105,6 +109,9 @@ export function emailProvider(apiKey: string, doFetch: Fetch = fetch, base = API
           ...(e.inReplyTo ? { headers: { "In-Reply-To": e.inReplyTo, References: e.references || e.inReplyTo } } : {}),
           ...(e.notice && base !== API ? { notice: true } : {}),
           ...(e.outbound && base !== API ? { outbound: true } : {}),
+          // A branded mail goes as HTML with its logo inside the mail only through a provider that sends it as one
+          // (chutchut's raw MIME); through Resend it goes as its text, as before.
+          ...(e.html && base !== API ? { html: e.html, ...(e.logo ? { logo: e.logo } : {}) } : {}),
         }),
       });
       if (!res.ok) throw new EmailError(res.status, `the email provider answered ${res.status}`);
