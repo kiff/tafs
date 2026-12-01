@@ -218,6 +218,13 @@ final class ContractTests: XCTestCase {
         XCTAssertTrue(brand.limits.languages.contains("zh-Hant"))
         XCTAssertEqual(brand.words.fields["vat"], "VAT number")
         XCTAssertNotNil(brand.words.help["sign"])
+        XCTAssertEqual(brand.words.actions["check"], "Check and sign")
+        XCTAssertEqual(brand.words.actions.count, 8, "every button the screen draws")
+        XCTAssertNotNil(brand.words.signHeading)
+        XCTAssertNotNil(brand.words.signFooters)
+        XCTAssertNotNil(brand.words.signHosts)
+        XCTAssertTrue(brand.words.unread?.contains("last one you signed") ?? false)
+        XCTAssertEqual(kit.signedWords, "Signed Dec 1, 2026 · version 1")
 
         // A kit whose signed form was changed after it was hashed: unread, never drawn as the kit mail uses.
         guard case .object(var answer) = try brandAnswer("brand-kit.json"), case .object(var k)? = answer["kit"],

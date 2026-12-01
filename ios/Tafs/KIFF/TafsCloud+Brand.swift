@@ -53,6 +53,9 @@ extension TafsCloud {
             let signedForm: JCS.Value
             let kitSHA256: String
             let signedAt: String?
+            /// tafs cloud's line for when it was signed and its version, in the person's language and the account's zone
+            /// ("Signed Dec 1, 2026 · version 1"): drawn as sent, never formatted here.
+            var signedWords: String? = nil
 
             /// The phone's own recompute: SHA-256 of `signed_form`'s JCS form is `kit_sha256`. A kit for which it isn't is
             /// shown as unread, never as the kit the mail uses.
@@ -110,12 +113,19 @@ extension TafsCloud {
             var languages: [String] = []
         }
 
-        /// Every label and help line the screen draws, in the person's language.
+        /// Every label, help line, button and heading the screen draws, in the person's language: the app writes none.
         struct Words: Equatable {
             var title: String? = nil
             var none: String? = nil
             var fields: [String: String] = [:]
             var help: [String: String] = [:]
+            /// The buttons: `edit`, `check`, `logo_add`, `logo_change`, `logo_remove`, `link_add`, `link_remove`, `footer_add`.
+            var actions: [String: String] = [:]
+            var signHeading: String? = nil
+            var signFooters: String? = nil
+            var signHosts: String? = nil
+            /// What the screen says when tafs cloud's kit can't be shown here (`kitUnread`).
+            var unread: String? = nil
         }
 
         /// The last signed kit; none when there is none (mail stays plain) or when it can't be read (`kitUnread`).
@@ -176,7 +186,8 @@ extension TafsCloud {
             return Kit(version: int(v["version"]), name: name, signature: signature,
                        company: Company(legalName: legal, registry: registry, address: address, vat: vat),
                        footer: footer, accent: accent, ink: ink, links: links, logo: logo,
-                       signedForm: signedForm, kitSHA256: sha, signedAt: v["signed"]?["at"]?.string)
+                       signedForm: signedForm, kitSHA256: sha, signedAt: v["signed"]?["at"]?.string,
+                       signedWords: v["signed"]?["words"]?.string)
         }
 
         private static func limits(_ v: JCS.Value?) -> Limits {
@@ -192,7 +203,9 @@ extension TafsCloud {
         private static func words(_ v: JCS.Value?) -> Words {
             guard let v else { return Words() }
             return Words(title: v["title"]?.string, none: v["none"]?.string,
-                         fields: stringMap(v["fields"]), help: stringMap(v["help"]))
+                         fields: stringMap(v["fields"]), help: stringMap(v["help"]), actions: stringMap(v["actions"]),
+                         signHeading: v["sign_heading"]?.string, signFooters: v["sign_footers"]?.string,
+                         signHosts: v["sign_hosts"]?.string, unread: v["unread"]?.string)
         }
     }
 
