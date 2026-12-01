@@ -447,6 +447,8 @@ data class Taf(
   val nextRunWords: String? = null,
   /** It works from its chat: no schedule runs it, so there's nothing to run now or pause (kiff/tafs#138). */
   val worksFromChat: Boolean = false,
+  /** tafs cloud's line for a taf with no schedule ("Works from its doors and its chat"), drawn on its Runs panel in place of the app's own. */
+  val workLine: String? = null,
   /** Where its results go, of tafs' own places, as tafs cloud lists them; none listed, only its door's reply. */
   val results: List<String> = emptyList(),
   /** The clock its times are in, as tafs cloud says it: "Times in Europe/Paris". */

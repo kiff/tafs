@@ -171,8 +171,10 @@ object KiffMapping {
       h.work?.status == "waiting_on_app" -> taf.copy(state = TafState.idle, now = visible(h.work.line))
       // Something went wrong first (a failed check, its health, a run stopped or failed): tafs cloud's line, never "Working".
       h.work?.attention == true && h.work.line.isNotBlank() -> taf.copy(state = TafState.idle, now = visible(h.work.line))
-      // A taf with no schedule isn't at work until it's told something in its chat (kiff/tafs#138, item 55).
-      h.state == "working" && h.unscheduled == true -> taf.copy(state = TafState.idle, now = Words.Taf.Now.worksFromChat)
+      // A taf with no schedule isn't at work until it's told something (kiff/tafs#138, item 55): tafs cloud's line says where
+      // from ("Works from its doors and its chat" for one with an open door), the app's own only where it sends none.
+      h.state == "working" && h.unscheduled == true ->
+        taf.copy(state = TafState.idle, now = h.work?.line?.takeIf { it.isNotBlank() }?.let(::visible) ?: Words.Taf.Now.worksFromChat)
       h.state == "working" -> taf.copy(
         state = TafState.working,
         // tafs cloud's words, with the day when it isn't today; the app's own format only where an older tafs cloud sends none.
@@ -199,6 +201,7 @@ object KiffMapping {
       nextRun = h.nextRun,
       nextRunWords = h.nextRunWords?.takeIf { it.isNotBlank() }?.let(::visible),
       worksFromChat = h.unscheduled == true,
+      workLine = h.work?.line?.takeIf { h.unscheduled == true && it.isNotBlank() }?.let(::visible),
       results = h.results,
       timeZoneWords = h.timeZoneWords,
       scheduleTimeZoneWords = h.scheduleTimeZoneWords,

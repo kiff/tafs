@@ -517,7 +517,8 @@ internal fun RunsPanel(taf: Taf, inFlight: Boolean, actions: TafActions, quiet: 
   Panel {
     Eyebrow(Words.Taf.runs)
     if (taf.worksFromChat) {
-      Text(Words.Taf.worksFromChat, style = scaled(15, color = Theme.ink))
+      // tafs cloud's line ("Works from its doors and its chat"), the app's own sentence only where it sends none.
+      Text(taf.workLine ?: Words.Taf.worksFromChat, style = scaled(15, color = Theme.ink))
     } else {
       // tafs cloud's words for the next run, with its day ("Next run Mon 08:00"); the app's own format only where an older tafs cloud
       // sends none.
