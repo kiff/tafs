@@ -419,6 +419,7 @@ export const lt: Words = {
   refusal_halted_account: "Tavo paskyra sustabdyta: nė vienas tavo taf, įskaitant Coach, neveikia, kol ji neatnaujinta.",
   work_paused: "Pristabdyta",
   work_from_chat: "Dirba iš savo pokalbio",
+  work_from_doors: "Dirba iš savo durų ir pokalbio",
   work_next_run: (t: When) => `Kitas vykdymas ${at(t)}`,
   work_last_done: (t: When) => `Paskutinį kartą atlikta ${at(t)}`,
   work_nothing_yet: "Kol kas nieko",

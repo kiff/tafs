@@ -419,6 +419,7 @@ export const vi: Words = {
   refusal_halted_account: "Tài khoản của bạn đã bị dừng: không taf nào của bạn chạy, kể cả Coach, cho đến khi nó được tiếp tục.",
   work_paused: "Đã tạm dừng",
   work_from_chat: "Làm việc từ cuộc trò chuyện của nó",
+  work_from_doors: "Làm việc từ các cửa và cuộc trò chuyện của nó",
   work_next_run: (t: When) => `Lượt chạy tiếp theo lúc ${at(t)}`,
   work_last_done: (t: When) => `Xong lần cuối lúc ${at(t)}`,
   work_nothing_yet: "Chưa có gì",

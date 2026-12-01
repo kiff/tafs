@@ -683,6 +683,40 @@ final class PlanqueTests: XCTestCase {
         }
     }
 
+    /// The owner's Cancel on the vendor's page ends that sign-in at planque too (kiff/planque#604), once, so its link
+    /// can't finish later. A sign-in that comes back, even for another grant, sends no cancel. A cancel planque refuses
+    /// changes nothing on screen: the step closes as before.
+    func testCancellingOnTheVendorsPageEndsTheSignInAtPlanque() async throws {
+        for (callback, refused) in [(nil, false), (nil, true), ("tafs://planque/signed-in?tenant=t_01&grant=g_other&confirm=c0de", false)] as [(String?, Bool)] {
+            let signer = FaceIDSigner()
+            let vendor = StubVendor()
+            let model = await model(signer: signer, vendor: vendor)
+            model.planqueSetUp(for: "t_01")
+            StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(grantJSON())]}"#)
+            StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/approve"] = (200, #"{"status":"approved","sign_in_url":"https://access.stripe.com/a","expires_at":"2026-10-17T10:15:00Z"}"#)
+            StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/sign-in/cancel"] = refused ? (404, #"{"error":"not found"}"#) : (200, grantJSON())
+            if let callback { vendor.callback = URL(string: callback) } else { vendor.cancel = true }
+            StubProtocol.sent = []
+
+            let connected = await model.connect(grantID: "g_01", shown: Self.digest)
+            XCTAssertNil(connected, callback ?? "closed")
+            let cancels = sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/sign-in/cancel")
+            XCTAssertEqual(cancels.count, callback == nil ? 1 : 0, callback ?? "closed")
+            if let cancel = cancels.first {
+                XCTAssertEqual(cancel.httpBody.flatMap { String(data: $0, encoding: .utf8) }, "{}")
+                // The device key alone, never a window's: a `v1` field and no `w` field. The header's own fields are read,
+                // never its text, since a base64 signature can hold "w=" by chance (a comma never).
+                let header = try XCTUnwrap(cancel.value(forHTTPHeaderField: "Planque-Device-Signature"))
+                let fields = Set(header.split(separator: ",").compactMap { $0.split(separator: "=", maxSplits: 1).first.map(String.init) })
+                XCTAssertTrue(fields.contains("v1"), header)
+                XCTAssertFalse(fields.contains("w"), header)
+                XCTAssertFalse(fields.contains("v2"), header)
+            }
+            XCTAssertTrue(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/confirm").isEmpty)
+            Keychain.delete(AppModel.planqueAccount)
+        }
+    }
+
     /// The second approval: the vendor is connected, so one Face ID confirms only the
     /// taf's draft, the version shown; planque isn't asked again.
     func testConnectedGrantConfirmsOnlyTheDraft() async throws {

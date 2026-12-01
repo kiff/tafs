@@ -994,6 +994,21 @@ describe("knocks and keys", () => {
     expect(home.body.limits).toEqual({ text: 2000, trial_idle_days: 7 });
   });
 
+  // A taf with no schedule and an open door works from its doors too (1 Dec: a support inbox read "Works from its chat").
+  it("says a taf with no schedule works from its doors while one is open, on Home and its work page", async () => {
+    const w = world();
+    w.tafs.held.set(`t_acme#${REFUNDS}`, { ...w.tafs.held.get(`t_acme#${REFUNDS}`)!, unscheduled: true });
+    const line = async () => ({
+      home: (await send(w, "GET", "/v1/home", { token: "ana" })).body.tafs.find((t: { id: string }) => t.id === REFUNDS).work?.line,
+      page: (await send(w, "GET", `/v1/tafs/${REFUNDS}/work`, { token: "ana" })).body.summary.line,
+    });
+    expect(await line()).toEqual({ home: "Works from its chat", page: "Works from its chat" });
+    await emailDoor(w);
+    expect(await line()).toEqual({ home: "Works from its doors and its chat", page: "Works from its doors and its chat" });
+    await send(w, "PATCH", `/v1/tafs/${REFUNDS}/doors/email`, { token: "ana", body: { open: false } });
+    expect(await line()).toEqual({ home: "Works from its chat", page: "Works from its chat" });
+  });
+
   it("removing the taf removes its doors", async () => {
     const w = world();
     await emailDoor(w);

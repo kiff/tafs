@@ -425,6 +425,7 @@ export const de: Words = {
   refusal_halted_account: "Dein Konto ist angehalten: keiner deiner tafs läuft, auch Coach nicht, bis es fortgesetzt wird.",
   work_paused: "Pausiert",
   work_from_chat: "Arbeitet über seinen Chat",
+  work_from_doors: "Arbeitet über seine Türen und seinen Chat",
   work_next_run: (t) => `Nächster Lauf ${at(t)}`,
   work_last_done: (t) => `Zuletzt erledigt ${at(t)}`,
   work_nothing_yet: "Noch nichts",

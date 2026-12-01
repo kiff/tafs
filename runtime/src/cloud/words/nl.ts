@@ -425,6 +425,7 @@ export const nl: Words = {
   refusal_halted_account: "Je account is stilgezet: geen van je tafs draait, ook Coach niet, tot het wordt hervat.",
   work_paused: "Gepauzeerd",
   work_from_chat: "Werkt vanuit de chat",
+  work_from_doors: "Werkt vanuit de deuren en de chat",
   work_next_run: (t) => `Volgende run ${at(t)}`,
   work_last_done: (t) => `Laatst klaar ${at(t)}`,
   work_nothing_yet: "Nog niets",

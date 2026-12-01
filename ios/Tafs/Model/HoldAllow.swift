@@ -74,6 +74,9 @@ enum HoldAllow {
             var scope: [String]
             var states: [String]
             var nextSteps: [String]
+            /// What it opens (K4), each as "class|argument|value", sorted: an opening is a term, so a draft that opens
+            /// what the Card in force doesn't is not what was offered.
+            var opens: [String] = []
         }
         struct Total: Hashable {
             var quantity: String; var limit: Int64; var window: String; var unit: String?; var scale: Int?
@@ -115,6 +118,7 @@ enum HoldAllow {
                 var g = g
                 g.caps = g.caps.sorted { Self.capKey($0) < Self.capKey($1) }
                 g.scope = g.scope.sorted()
+                g.opens = g.opens.sorted()
                 return g
             }.sorted { Self.grantKey($0) < Self.grantKey($1) }
             self.totals = totals.sorted { Self.totalKey($0) < Self.totalKey($1) }
@@ -143,7 +147,8 @@ enum HoldAllow {
         private static func grants(_ grants: [KIFFClient.DraftCard.Grant]?) -> [Grant] {
             (grants ?? []).map { g in
                 Grant(action: g.action, caps: (g.perActionMax ?? []).map { Cap(quantity: $0.quantity, max: $0.max, unit: $0.unit, scale: $0.scale) },
-                      scopeOf: g.resources?.parameter, scope: g.resources?.values ?? [], states: g.entityStates ?? [], nextSteps: g.nextSteps ?? [])
+                      scopeOf: g.resources?.parameter, scope: g.resources?.values ?? [], states: g.entityStates ?? [], nextSteps: g.nextSteps ?? [],
+                      opens: (g.opens ?? []).map { "\($0.kind)|\($0.argument ?? "")|\($0.value ?? "")" })
             }
         }
 
@@ -163,7 +168,7 @@ enum HoldAllow {
 
         private static func capKey(_ c: Cap) -> String { "\(c.quantity)|\(c.unit ?? "")|\(c.max)|\(c.scale.map(String.init) ?? "")" }
         private static func grantKey(_ g: Grant) -> String {
-            "\(g.action)|\(g.caps.map(capKey).joined(separator: ";"))|\(g.scopeOf ?? "")|\(g.scope.joined(separator: ","))|\(g.states.joined(separator: ","))|\(g.nextSteps.joined(separator: ","))"
+            "\(g.action)|\(g.caps.map(capKey).joined(separator: ";"))|\(g.scopeOf ?? "")|\(g.scope.joined(separator: ","))|\(g.states.joined(separator: ","))|\(g.nextSteps.joined(separator: ","))|\(g.opens.joined(separator: ";"))"
         }
         private static func totalKey(_ t: Total) -> String {
             "\(t.quantity)|\(t.window)|\(t.per)|\(t.measure)|\(t.unit ?? "")|\(t.limit)|\(t.scale.map(String.init) ?? "")"
@@ -237,11 +242,12 @@ enum HoldAllow {
                  "environment", "location", "valid_from", "valid_until", "hold_expiry", "revoked_at"],
         "current": ["id", "grants", "aggregates", "on_exceed", "lines", "subject", "subjects", "domain", "environment", "location",
                     "valid_from", "valid_until", "active", "domain_id", "hold_expiry_seconds"],
-        "grant": ["action", "title", "per_action_max", "resources", "entity_states", "next_steps"],
+        "grant": ["action", "title", "per_action_max", "resources", "entity_states", "next_steps", "opens"],
         "cap": ["quantity", "quantity_of", "max", "unit", "scale"],
         "total": ["quantity", "quantity_of", "limit", "window", "unit", "scale", "measure", "per"],
         "resources": ["parameter", "values"],
         "quantity_of": ["kind", "parameter"],
+        "opening": ["class", "argument", "value"],
     ]
 
     /// "Allow this from now on", its second half: every key of each of the draft's Cards, as KIFF sent them, is one this
@@ -279,6 +285,7 @@ enum HoldAllow {
         func grant(_ v: Any) -> Bool {
             guard let g = only(v, "grant") else { return false }
             return list(g["per_action_max"], cap) && (absent(g["resources"]) || only(g["resources"], "resources") != nil)
+                && list(g["opens"]) { only($0, "opening") != nil }
         }
         func terms(_ t: [String: Any]) -> Bool { list(t["grants"], grant) && list(t["aggregates"], total) }
         return list(root["cards"]) { v in

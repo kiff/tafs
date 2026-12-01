@@ -453,6 +453,8 @@ export const en = {
   refusal_halted_account: "Your account is halted: none of your tafs runs, Coach included, until it's resumed.",
   work_paused: "Paused",
   work_from_chat: "Works from its chat",
+  // A taf with no schedule and an open door: its doors start it too.
+  work_from_doors: "Works from its doors and its chat",
   work_next_run: (t: When) => `Next run ${bare(t)}`,
   work_last_done: (t: When) => `Last done at ${bare(t)}`,
   work_nothing_yet: "Nothing yet",

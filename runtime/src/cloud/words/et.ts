@@ -419,6 +419,7 @@ export const et: Words = {
   refusal_halted_account: "Sinu konto on peatatud: ükski sinu tafidest ei tööta, Coach kaasa arvatud, kuni see jätkub.",
   work_paused: "Pausil",
   work_from_chat: "Töötab oma vestlusest",
+  work_from_doors: "Töötab oma ustest ja vestlusest",
   work_next_run: (t: When) => `Järgmine käivitus ${at(t)}`,
   work_last_done: (t: When) => `Viimati tehtud ${at(t)}`,
   work_nothing_yet: "Veel mitte midagi",

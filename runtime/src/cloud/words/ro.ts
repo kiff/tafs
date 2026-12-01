@@ -419,6 +419,7 @@ export const ro: Words = {
   refusal_halted_account: "Contul dvs. este oprit: niciunul dintre tafurile dvs., Coach inclus, nu rulează până nu este reluat.",
   work_paused: "Întrerupt",
   work_from_chat: "Lucrează din conversația lui",
+  work_from_doors: "Lucrează din ușile și conversația lui",
   work_next_run: (t: When) => `Următoarea rulare ${at(t)}`,
   work_last_done: (t: When) => `Ultima oară gata ${at(t)}`,
   work_nothing_yet: "Încă nimic",
