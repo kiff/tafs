@@ -639,6 +639,14 @@ class PlanqueClient(
   /** Removes the grant's tools from KIFF and revokes its token at the vendor. */
   suspend fun disconnect(grantId: String): Grant = decode(raw("DELETE", "grants/${escaped(grantId)}", null))
 
+  /**
+   * The owner's Cancel on a sign-in under way (`POST …/grants/{id}/sign-in/cancel`): planque refuses every link issued before it,
+   * revokes a sign-in that came back and nobody confirmed, and leaves a working connection as it is. It takes authority away, so the
+   * device key alone signs it ([signedBy], no prompt), never inside a window.
+   */
+  suspend fun cancelSignIn(grantId: String, signedBy: (ByteArray) -> String): Grant =
+    decode(raw("POST", "grants/${escaped(grantId)}/sign-in/cancel", "{}".toByteArray(), signedBy))
+
   // Chrome (docs/chrome.md, "Pairing"), as iOS's PlanqueClient.
 
   /** The Chromes paired to the account. planque answers 404 while it doesn't offer them, and the app then shows nothing. */

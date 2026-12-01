@@ -1,0 +1,1 @@
+• Al conectar una app con Coach, la conexión ahora termina cuando vuelves de su página de inicio de sesión: una huella más la confirma.

@@ -1,6 +1,8 @@
 package bot.tafs.app.views
 
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import bot.tafs.app.design.tapping
 import bot.tafs.app.model.Words
 import bot.tafs.app.drive.confirms
@@ -120,6 +122,11 @@ class DoorActions(
   val addToSetup: ((String, String) -> Unit)? = null,
   /** The taf's door tools, or their Cards (`send_connect`), given behind the fingerprint (taf). */
   val giveDoorTools: suspend (String) -> Boolean = { false },
+  /**
+   * An email door's answer settings (taf, door, replies, proven senders, the fingerprint's words): on behind the fingerprint, off a
+   * tap. Only one of the two is given at a time.
+   */
+  val setAnswers: suspend (String, Door, String?, Boolean?, String) -> Unit = { _, _, _, _, _ -> },
 )
 
 /**
@@ -176,6 +183,8 @@ fun DoorsList(taf: Taf, state: AppState, actions: DoorActions, myEmail: String?)
       ) {
         if (door.kind == "api" && bot.tafs.app.kiff.ApiDoorFeature.on) ApiDoorPanels(taf, door, doors, actions.api, onRemove = { removing = door })
         else DoorPanels(taf, door, doors, myEmail, actions, onPair = { pairing = door }, onRemove = { removing = door })
+        // What the door's service refused (a switch, open, unpair), in the sheet where it was tapped: the list's own line is under it.
+        doors.error?.let { Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(DOOR_SHEET_ERROR)) }
         Text(DoorWords.footer(taf.name), style = scaled(13, color = Theme.dim))
       }
     }
@@ -411,7 +420,55 @@ private fun DoorPanels(taf: Taf, door: Door, doors: TafDoors, myEmail: String?, 
     }
     Text(Words.Door.removeDoor, style = scaled(14, FontWeight.Medium, Theme.no), modifier = Modifier.heightIn(min = 44.dp).confirms().tapping(onClick = onRemove).padding(top = 8.dp))
   }
+  DoorAnswers(taf, door, doors.busy, actions)
 }
+
+/**
+ * An email door's answer settings (docs/doors.md): "answers anyone proven" and "sends its replies by itself", each a switch drawn
+ * only with tafs cloud's words for it ([DoorSettingText.whole]). On asks for the fingerprint in tafs cloud's prompt; off is a tap.
+ */
+@Composable
+internal fun DoorAnswers(taf: Taf, door: Door, busy: Boolean, actions: DoorActions) {
+  if (door.kind != "email" || door.proof != "proven") return
+  val proven = door.words?.provenSenders?.takeIf { it.whole }
+  val replies = door.words?.replies?.takeIf { it.whole }
+  if (proven == null && replies == null) return
+  val scope = rememberCoroutineScope()
+  Panel {
+    proven?.let { w ->
+      DoorSettingRow(w, door.provenSenders, busy, Modifier.testTag(DOOR_PROVEN_SENDERS)) { on ->
+        scope.launch { actions.setAnswers(taf.id, door, null, on, w.onPrompt) }
+      }
+    }
+    replies?.let { w ->
+      DoorSettingRow(w, door.replies == "auto", busy, Modifier.testTag(DOOR_REPLIES_AUTO)) { on ->
+        scope.launch { actions.setAnswers(taf.id, door, if (on) "auto" else "ask", null, w.onPrompt) }
+      }
+    }
+  }
+}
+
+@Composable
+private fun DoorSettingRow(words: bot.tafs.app.kiff.DoorSettingText, on: Boolean, busy: Boolean, modifier: Modifier, change: (Boolean) -> Unit) {
+  Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      Text(words.title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
+      Text(words.line, style = scaled(13, color = Theme.soft))
+    }
+    Switch(
+      checked = on,
+      onCheckedChange = change,
+      enabled = !busy,
+      colors = SwitchDefaults.colors(checkedTrackColor = Theme.ok),
+      modifier = modifier.semantics { contentDescription = words.title },
+    )
+  }
+}
+
+/** Test tags for an email door's two answer switches, and for what its service refused, drawn in the door's own sheet. */
+const val DOOR_PROVEN_SENDERS = "door-proven-senders"
+const val DOOR_SHEET_ERROR = "door-sheet-error"
+const val DOOR_REPLIES_AUTO = "door-replies-auto"
 
 /** A door's app, as a small round badge: filled while open. */
 @Composable

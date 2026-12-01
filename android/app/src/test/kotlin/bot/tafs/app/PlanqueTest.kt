@@ -2819,4 +2819,21 @@ class PlanqueTest {
     assertEquals(bot.tafs.app.model.Words.Error.changed, bot.tafs.app.model.ErrorWords.of(PlanqueError.Server(409, "x")))
     assertEquals("Stripe said no.", bot.tafs.app.model.ErrorWords.of(PlanqueError.Server(409, "x", code = "connect_failed", words = "Stripe said no.")))
   }
+  /**
+   * A Cancel on the vendor's page in the middle of a step that holds an approval window: the device key alone signs it (`v1`),
+   * never as a tap in the window (`v2`, `w=`), and the window stays for the step's other calls.
+   */
+  @Test fun aSignInCancelInsideAnApprovalWindowIsSignedByTheDeviceKeyAlone() = kotlinx.coroutines.test.runTest {
+    val p = planque().also {
+      it.signer = { "window-tap" }
+      it.window = "win_abcdefghijklmnopqrstuvwxyz"
+    }
+    transport.answer("POST /v1/accounts/t_01/grants/g1/sign-in/cancel", 200, grant(status = "needs_reconnect"))
+    p.cancelSignIn("g1") { "device-alone" }
+    val sent = transport.requestsTo("POST /v1/accounts/t_01/grants/g1/sign-in/cancel").single()
+    val header = sent.headers.getValue("Planque-Device-Signature")
+    assertTrue(header, Regex("^t=[^,]+,v1=device-alone,d=dev_1$").matches(header))
+    assertEquals("{}", String(sent.body!!))
+    assertEquals("win_abcdefghijklmnopqrstuvwxyz", p.window)
+  }
 }

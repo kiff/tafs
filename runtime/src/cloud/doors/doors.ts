@@ -1002,7 +1002,11 @@ export function apiDoorView(d: Door, today = { keys: 0, others: 0 }, lang: Lang 
  * What the door's page says, in words the apps show as they are: where it stands, what a tap on
  * it does, and that its settings (keys and limits) are below. So neither app writes its own.
  */
-export function doorWords(d: Door, app: DoorApp | undefined, today = { keys: 0, others: 0 }, lang: Lang = "en"): { state: string; tap: string; settings: string; pair_hint?: string; pair_from_knock?: string } {
+/** A door setting's lines, as the apps draw its switch: its title, what it does, and the fingerprint prompt to turn it on. */
+export interface DoorSettingWords { title: string; line: string; on_prompt: string }
+
+export function doorWords(d: Door, app: DoorApp | undefined, today = { keys: 0, others: 0 }, lang: Lang = "en"): { state: string; tap: string; settings: string; pair_hint?: string; pair_from_knock?: string;
+  proven_senders?: DoorSettingWords; replies?: DoorSettingWords } {
   const w = wordsIn(lang);
   const name = w.door_name(app?.id ?? d.app, app?.label ?? d.app);
   const state = !d.open
@@ -1017,6 +1021,12 @@ export function doorWords(d: Door, app: DoorApp | undefined, today = { keys: 0, 
     settings: w.door_settings,
     ...(app?.proof === "proven" ? { pair_hint: said!.pairHint } : {}),
     ...(app?.proof === "proven" && said?.pairFromKnock ? { pair_from_knock: said.pairFromKnock } : {}),
+    // An email door that proves who writes has the two settings (setAnswers): the apps draw a switch for each only
+    // with these lines, never their own, since each lets the taf write to people outside by itself.
+    ...(d.kind === "email" && app?.proof === "proven" ? {
+      proven_senders: { title: w.door_proven_title, line: w.door_proven_line, on_prompt: w.door_proven_prompt },
+      replies: { title: w.door_replies_title, line: w.door_replies_line, on_prompt: w.door_replies_prompt },
+    } : {}),
   };
 }
 

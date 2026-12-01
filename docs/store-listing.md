@@ -1313,6 +1313,8 @@ Privacidade: https://kiff.dev/pt/tafs/privacy
 
 The Android app ships 43 languages; the 12 above have both stores' listings. These 32 have the Google Play listing only, written from the English Play section with each language's own words from the app (`values-*`) and [languages.md](languages.md). Same rules as above: the same claims, ≤ 30 / 80 / 4,000, figures and euro amounts the language's way, and each language's own kiff.dev pages for the terms and privacy (`kiff.dev/<lang>/tafs/…`, Serbian `sr`, Traditional Chinese `zh`). The plans link stays `kiff.dev/tafs`, which isn't translated into these languages yet.
 
+Each heading's code is Play's own for that listing language (Play Console, Store presence, "Manage translations"), so a paste by the language's name in Console and a write by code through the Play API land in the same place. Play has no Turkmen listing, so on Play the 32 are 31: a phone in Turkmen sees the English listing. Its section is kept for the day Play adds the language.
+
 ### Arabic (ar) · Google Play `ar`
 
 **Title** (30/30): tafs: وكلاء ذكاء اصطناعي لعملك
@@ -1356,7 +1358,7 @@ Solo، مع 500 رصيد شهريًا، وحزم أرصدة لا تنتهي صل
 الخصوصية: https://kiff.dev/ar/tafs/privacy
 ```
 
-### Azerbaijani (az) · Google Play `az`
+### Azerbaijani (az) · Google Play `az-AZ`
 
 **Title** (30/30): tafs: Biznes üçün Sİ agentləri
 
@@ -1442,7 +1444,7 @@ Solo, с 500 кредита на месец, и пакети кредити, к�
 Поверителност: https://kiff.dev/bg/tafs/privacy
 ```
 
-### Bengali (bn) · Google Play `bn`
+### Bengali (bn) · Google Play `bn-BD`, named Bangla
 
 **Title** (28/30): tafs: ব্যবসার জন্য AI এজেন্ট
 
@@ -1528,7 +1530,7 @@ Condicions de tafs: https://kiff.dev/ca/tafs/terms
 Privadesa: https://kiff.dev/ca/tafs/privacy
 ```
 
-### Czech (cs) · Google Play `cs`
+### Czech (cs) · Google Play `cs-CZ`
 
 **Title** (25/30): tafs: AI agenti pro firmy
 
@@ -1657,7 +1659,7 @@ Solo, עם 500 קרדיטים בחודש, וחבילות קרדיטים שאף �
 פרטיות: https://kiff.dev/he/tafs/privacy
 ```
 
-### Hindi (hi) · Google Play `hi`
+### Hindi (hi) · Google Play `hi-IN`
 
 **Title** (29/30): tafs: बिज़नेस के लिए AI एजेंट
 
@@ -1743,7 +1745,7 @@ Uvjeti korištenja tafs: https://kiff.dev/hr/tafs/terms
 Privatnost: https://kiff.dev/hr/tafs/privacy
 ```
 
-### Hungarian (hu) · Google Play `hu`
+### Hungarian (hu) · Google Play `hu-HU`
 
 **Title** (26/30): tafs: AI-ügynökök cégeknek
 
@@ -1786,7 +1788,7 @@ A tafs feltételei: https://kiff.dev/hu/tafs/terms
 Adatvédelem: https://kiff.dev/hu/tafs/privacy
 ```
 
-### Armenian (hy) · Google Play `hy`
+### Armenian (hy) · Google Play `hy-AM`
 
 **Title** (28/30): tafs: Բիզնեսի AI գործակալներ
 
@@ -1872,7 +1874,7 @@ Ketentuan tafs: https://kiff.dev/id/tafs/terms
 Privasi: https://kiff.dev/id/tafs/privacy
 ```
 
-### Georgian (ka) · Google Play `ka`
+### Georgian (ka) · Google Play `ka-GE`
 
 **Title** (30/30): tafs: AI აგენტები ბიზნესისთვის
 
@@ -1915,7 +1917,7 @@ tafs-ის პირობები: https://kiff.dev/ka/tafs/terms
 კონფიდენციალურობა: https://kiff.dev/ka/tafs/privacy
 ```
 
-### Khmer (km) · Google Play `km`
+### Khmer (km) · Google Play `km-KH`
 
 **Title** (28/30): tafs: ភ្នាក់ងារ AI អាជីវកម្ម
 
@@ -1958,7 +1960,7 @@ Solo ជាមួយ 500 ក្រេឌីតក្នុងមួយខែ ន
 ឯកជនភាព៖ https://kiff.dev/km/tafs/privacy
 ```
 
-### Lao (lo) · Google Play `lo`
+### Lao (lo) · Google Play `lo-LA`
 
 **Title** (28/30): tafs: ຕົວແທນ AI ສຳລັບທຸລະກິດ
 
@@ -2087,7 +2089,7 @@ tafs noteikumi: https://kiff.dev/lv/tafs/terms
 Privātums: https://kiff.dev/lv/tafs/privacy
 ```
 
-### Macedonian (mk) · Google Play `mk`
+### Macedonian (mk) · Google Play `mk-MK`
 
 **Title** (25/30): tafs: AI агенти за бизнис
 
@@ -2130,7 +2132,7 @@ Solo, со 500 кредити месечно, и пакети кредити ш�
 Приватност: https://kiff.dev/mk/tafs/privacy
 ```
 
-### Mongolian (mn) · Google Play `mn`
+### Mongolian (mn) · Google Play `mn-MN`
 
 **Title** (27/30): tafs: Бизнесийн AI агентууд
 
@@ -2173,7 +2175,7 @@ tafs-ийн нөхцөл: https://kiff.dev/mn/tafs/terms
 Нууцлал: https://kiff.dev/mn/tafs/privacy
 ```
 
-### Nepali (ne) · Google Play `ne`
+### Nepali (ne) · Google Play `ne-NP`
 
 **Title** (30/30): tafs: व्यवसायका लागि AI एजेन्ट
 
@@ -2474,7 +2476,9 @@ Solo พร้อม 500 เครดิตต่อเดือน และแ
 ความเป็นส่วนตัว: https://kiff.dev/th/tafs/privacy
 ```
 
-### Turkmen (tk) · Google Play `tk (if Play Console lists it; otherwise this language reads English on Play)`
+### Turkmen (tk) · not on Google Play
+
+Play offers no Turkmen listing (its list of store listing languages has none), so this text isn't on Play. Kept for when it is.
 
 **Title** (29/30): tafs: Biznes üçin AI agentler
 
@@ -2517,7 +2521,7 @@ tafs şertleri: https://kiff.dev/tk/tafs/terms
 Gizlinlik: https://kiff.dev/tk/tafs/privacy
 ```
 
-### Turkish (tr) · Google Play `tr`
+### Turkish (tr) · Google Play `tr-TR`
 
 **Title** (29/30): tafs: İşletmelere YZ ajanları
 
@@ -2646,7 +2650,7 @@ Solo, với 500 tín dụng mỗi tháng, và các gói tín dụng không bao g
 Quyền riêng tư: https://kiff.dev/vi/tafs/privacy
 ```
 
-### Traditional Chinese (zh-Hant) · Google Play `zh-TW and zh-HK`
+### Traditional Chinese (zh-Hant) · Google Play `zh-TW` and `zh-HK`
 
 **Title** (13/30): tafs：企業 AI 代理
 

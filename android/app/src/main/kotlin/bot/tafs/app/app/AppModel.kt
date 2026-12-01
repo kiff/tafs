@@ -6758,7 +6758,16 @@ class AppModel(
    * the card stayed on "Opening the sign-in…".
    */
   fun cancelConnecting() {
-    if (_state.value.vendorPageOpen) vendorSignIn.cancel() else connectAttempt?.cancel()
+    if (!_state.value.vendorPageOpen) { connectAttempt?.cancel(); return }
+    // The vendor's page is open: its link stays good at planque for its whole life (60 minutes) unless planque hears the Cancel, and
+    // a page finished after it would hold a token nobody asked for (1 Dec). So planque is told, signed by the device key alone, as
+    // a disconnect is; a timeout or Open again never sends it. A Cancel planque didn't hear leaves its confirm window as the backstop.
+    val grant = _state.value.connecting?.takeIf { id -> _state.value.grants.any { it.id == id } }
+    vendorSignIn.cancel()
+    if (grant != null) {
+      val signer = signer
+      scope.launch { runCatching { planque.cancelSignIn(grant) { signer.signConfirmed(it) } } }
+    }
   }
 
   /** The card says "finish it there" only while the vendor's page is actually open: an approval that reuses a sign-in opens none. */
@@ -8952,6 +8961,22 @@ class AppModel(
     // An `api` door opens again only signed ([reopenApiDoor]): pausing it is always safe.
     if (door.kind == "api" && open) return
     doorWork(tafId) { cloud.setDoorOpen(it, door.id, open) }
+  }
+
+  /**
+   * The email door's answer settings (docs/doors.md): "answers anyone whose address is proven" (`proven_senders`) and "replies go by
+   * themselves" (`replies: auto`). Turning either on lets the taf write to someone outside with no one reading first, so it's signed
+   * over the exact request behind its own fingerprint, in [reason]'s words (tafs cloud's); turning them off is a tap. Only on an
+   * email door that can prove who writes; tafs cloud decides the rest and answers with the door as it now is.
+   */
+  suspend fun setDoorAnswers(tafId: String, door: Door, replies: String? = null, provenSenders: Boolean? = null, reason: String) {
+    val cloudId = _state.value.taf(tafId)?.cloudId
+    if (_state.value.mode != Mode.kiff || cloudId == null || door.kind != "email" || door.proof != "proven") return
+    if (replies == null && provenSenders == null) return
+    val path = cloud.doorPath(cloudId, door.id)
+    val body = bot.tafs.app.kiff.doorAnswersBody(replies, provenSenders)
+    val signature = if (bot.tafs.app.kiff.doorAnswersWidens(replies, provenSenders)) signDoor(tafId, "PATCH", path, body, reason) ?: return else null
+    doorWork(tafId) { cloud.setDoorAnswers(path, body, signature) }
   }
 
   // MARK: A door "From another application" (`api`, docs/doors.md): New key, Revoke, open again and Remove, each signed

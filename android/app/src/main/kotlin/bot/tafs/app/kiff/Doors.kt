@@ -59,6 +59,13 @@ data class Door(
   /** Today's messages from anyone else, and their own cap. */
   @SerialName("others_today") val othersToday: Int? = null,
   @SerialName("others_limit") val othersLimit: Int? = null,
+  /**
+   * How the door answers (tafs cloud's `replies`): "ask" holds each reply to someone outside for the owner, "auto" sends it on
+   * its own. Read as tafs cloud sends it: only "auto" sends by itself, so anything else is drawn as held.
+   */
+  val replies: String = "ask",
+  /** Whether a proven sender who isn't paired starts work, as a key does (`proven_senders`): email doors only. */
+  @SerialName("proven_senders") val provenSenders: Boolean = false,
   /** tafs cloud's words for the door, shown as they are: where it stands, what a tap on it does, and where its settings are. */
   val words: DoorText? = null,
   /** A Slack or Telegram door's bot connection, a Slack door's channel, and planque's subscription: removing the door removes that subscription first. */
@@ -106,7 +113,24 @@ data class DoorText(
   @SerialName("pair_hint") val pairHint: String? = null,
   /** Pairing from a sender's own message, when that's the door's way: said on its panel. */
   @SerialName("pair_from_knock") val pairFromKnock: String? = null,
+  /** An email door that proves who writes: tafs cloud's lines for "answers anyone proven" and "sends its replies by itself". */
+  @SerialName("proven_senders") val provenSenders: DoorSettingText? = null,
+  val replies: DoorSettingText? = null,
 )
+
+/**
+ * One of a door's answer settings, in tafs cloud's words: its name, what turning it on does, and the fingerprint prompt's words
+ * when it's turned on. The switch is drawn only with all three: no setting that lets a taf write to strangers is drawn in the
+ * app's own words.
+ */
+@Serializable
+data class DoorSettingText(
+  val title: String = "",
+  val line: String = "",
+  @SerialName("on_prompt") val onPrompt: String = "",
+) {
+  val whole: Boolean get() = title.isNotBlank() && line.isNotBlank() && onPrompt.isNotBlank()
+}
 
 /** An app a door can open on here. */
 @Serializable
@@ -363,3 +387,16 @@ class DoorDraft(val id: String, val draft: Draft, val body: ByteArray) {
 /** The door an approved draft opened, and its first key, shown in this one answer only. */
 @Serializable
 data class AddedApiDoor(val door: Door, val key: IssuedKey)
+
+/** The door's answer settings, as sent to tafs cloud's `PATCH …/doors/{door}`: only the fields that change. */
+fun doorAnswersBody(replies: String? = null, provenSenders: Boolean? = null): ByteArray {
+  val fields = buildList {
+    replies?.let { add("\"replies\":\"$it\"") }
+    provenSenders?.let { add("\"proven_senders\":$it") }
+  }
+  return fields.joinToString(",", "{", "}").toByteArray()
+}
+
+/** Turning either setting on lets the taf answer someone outside with no one reading first: the fingerprint signs it. */
+fun doorAnswersWidens(replies: String?, provenSenders: Boolean?): Boolean = replies == "auto" || provenSenders == true
+
