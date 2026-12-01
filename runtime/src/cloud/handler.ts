@@ -13372,8 +13372,10 @@ async function ownHostsOf(me: KIFFIdentity, deps: Deps): Promise<string[]> {
 /**
  * Account > Brand (brand.ts, docs/api.md):
  *   GET  /v1/brand                 the signed kit (or null), the limits as data, and every word the screen draws
- *   POST /v1/brand/check           {fields}: checked, never kept: the kit_sha256 to recompute and sign, its hosts and the prompt
- *   PUT  /v1/brand                 {fields, kit_sha256}, signed with the approval key: the kit every mail uses from now on
+ *   POST /v1/brand/check           the kit's fields as the body's own members (no wrapper): checked, never kept: the
+ *                                  kit_sha256 to recompute and sign, its hosts and the prompt
+ *   PUT  /v1/brand                 the check's signed_form with kit_sha256 beside its members, one object (no wrapper),
+ *                                  signed with the approval key over those exact bytes: the kit every mail uses from now on
  *   POST /v1/brand/logo            {data: base64}: a PNG or JPEG drawn again as a PNG, kept for a day unless a signed kit names it
  *   GET  /v1/brand/logo/{sha256}   that PNG, for the account's own apps
  * Anyone on the account reads it; only the people who manage its tafs change it, and only with the approval key.
