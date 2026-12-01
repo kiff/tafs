@@ -189,6 +189,24 @@ final class SetupTests: XCTestCase {
         return #"{"setup":null,"tools":null,"start":{"state":"to_give","scheme":"\#(pair ? "kiff.requests.v1" : "kiff.request.v1")","agent_id":"setup","requests":[\#(pair ? connect + "," : "")\#(draft)],"coach_tools_step":\#(step)}}"#
     }
 
+    /// A first start whose Card opens a category with no KIFF lines drawn for it isn't offered: Start would take the
+    /// Face ID for a start that can't happen. With KIFF's lines drawn, it is, the pair and the draft alone alike.
+    func testAFirstStartWhoseCardOpensWithoutKIFFsLinesIsNotStartable() throws {
+        let plain = #"{"title":"Coach's reads"}"#
+        let opens = #"{"title":"Coach's desk","grants":[{"action":"door_send_d1","opens":[{"class":"irreversible"}]}]}"#
+        let lines = #"["See your tafs, up to 500 a day"]"#
+        for pair in [true, false] {
+            let worded = Self.startJSON(pair: pair).replacingOccurrences(of: plain, with: opens)
+            XCTAssertNotEqual(worded, Self.startJSON(pair: pair))
+            XCTAssertTrue(try XCTUnwrap(TafsCloud.CoachStart.read(Data(worded.utf8))).startable, "drawn in KIFF's lines")
+            let unworded = worded.replacingOccurrences(of: lines, with: "[]")
+            XCTAssertNotEqual(unworded, worded)
+            let start = try XCTUnwrap(TafsCloud.CoachStart.read(Data(unworded.utf8)))
+            XCTAssertFalse(start.startable, "an opening with no lines drawn: Start isn't offered")
+            XCTAssertFalse(start.oneScreen)
+        }
+    }
+
     /// tafs cloud's first start reads as sent: the two requests with their bodies' own bytes, the
     /// step's words, and whether the phone may sign it. Anything but the routes it names is no start.
     func testCoachsFirstStartReadsAsTafsCloudSendsIt() throws {

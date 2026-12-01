@@ -2531,6 +2531,14 @@ final class AppModel: ObservableObject {
             coachToolsError = Words.Version.outOfDateCard
             return false
         }
+        // Coach's Cards are signed from the body as their preview draws them: a Card that opens a category or is scoped
+        // with none of KIFF's lines drawn for it, or one the preview leaves out, is never signed (`KIFFClient.cardsUnworded`).
+        // Refused here, before the Face ID and before the batch goes in, as Android's Give: nothing of the step is sent.
+        let drafts = [tools.together?.draft.map { ($0.body, $0.cards.map(\.lines)) }, tools.card.map { ($0.body, $0.cards.map(\.lines)) }]
+        if drafts.compactMap({ $0 }).contains(where: { KIFFClient.cardsUnworded(body: $0.0, drawn: $0.1) }) {
+            coachToolsError = Words.Approval.cardWordsMissing
+            return false
+        }
         // The one confirmation: it gives Coach its Cards, and the connections go under it.
         do {
             // The sheet says why it asks: the Card bounds what Coach can do. A Mac's Touch ID continues its own "tafs is trying to".
@@ -2549,6 +2557,7 @@ final class AppModel: ObservableObject {
             // tafs cloud's pair (kiff/tafs#881): the batch and Coach's Cards under this one Face ID,
             // signed once by the approval key. Coach exists, so nothing is claimed after it.
             if let pair = tools.together, let connect = pair.connect, let draft = pair.draft, !approvalKeyUnheld {
+                if KIFFClient.cardsUnworded(body: draft.body, drawn: draft.cards.map(\.lines)) { throw KIFFClient.CardWordsMissing() }
                 _ = try await sendTogether(connect, draft, tenant: tenant, gen: gen)
                 guard gen == accountGeneration else { return false }
                 await loadCoachTools()
@@ -2568,7 +2577,10 @@ final class AppModel: ObservableObject {
                     return false
                 }
             }
-            if let card = tools.card { try await kiff.submitDraft(card.body) }
+            if let card = tools.card {
+                if KIFFClient.cardsUnworded(body: card.body, drawn: card.cards.map(\.lines)) { throw KIFFClient.CardWordsMissing() }
+                try await kiff.submitDraft(card.body)
+            }
         } catch {
             if gen == accountGeneration { coachToolsError = Words.Coach.toolsNotGiven(why: error.localizedDescription) }
             return false
@@ -9608,6 +9620,7 @@ final class AppModel: ObservableObject {
 
     private func startCoachTogether(_ start: TafsCloud.CoachStart, tenant: String, gen: Int) async throws -> TafsCloud.CloudTaf? {
         guard let draftRequest = start.draft else { return nil }
+        if KIFFClient.cardsUnworded(body: draftRequest.body, drawn: draftRequest.cards.map(\.lines)) { throw KIFFClient.CardWordsMissing() }
         let draft: KIFFClient.AgentDraft
         if start.together, let connectRequest = start.connect {
             guard let sent = try await sendTogether(connectRequest, draftRequest, tenant: tenant, gen: gen) else { return nil }
