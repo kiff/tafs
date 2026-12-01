@@ -1,3 +1,4 @@
+import type { Concern } from "./guard.js";
 /**
  * A taf's doors: the places where work reaches it from outside the app, with
  * the answer going back through the same door: an email address, and a
@@ -224,8 +225,10 @@ export interface HeldReply {
   reply: Reply;
   text: string;
   at: string;
-  /** What the content check found, for the owner (guard.ts): why it couldn't go on its own. */
+  /** What the content check found, for the owner (guard.ts): why it couldn't go on its own, in English. */
   concerns?: string[];
+  /** The same as codes (guard.ts `Concern`), so each reader gets them in their language. */
+  concern_codes?: Concern[];
   /**
    * The taf couldn't do what was asked, as it said with CANT_DO and a reason (`no_app`: the app it needs isn't
    * connected; `other`: no tool for it, something failed, or no reason given), or its run stopped before an answer

@@ -124,6 +124,9 @@ A taf's results go to the places set for it (`PUT /v1/tafs/{id}/results`):
   app, another sender) is mailed with only why it waits, never its text; any other held text, and
   the writer's name and subject, have their links, domains and addresses made inactive
   (`hxxps://`, `[.]`, `defang`); and the name and subject are one line, cut short (`oneLine`).
+  Both owner mails, answered and held, are written in the account's kept language (English without one), from
+  `door_mail_*` in each language's words; the reasons a reply was held are codes (`concernsOf` in `guard.ts`) worded
+  there too (`door_concern_*`), so the apps' `concerns` on a held reply are in the person's language as well.
 
 Each place is sent once (`settle` in `doors.ts`). A place that fails is tried again alone on the
 same waits as the door's reply, so a reply already sent isn't sent again while the owner's email

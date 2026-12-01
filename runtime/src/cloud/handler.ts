@@ -12710,7 +12710,8 @@ function doorContext(deps: Deps): DoorsContext {
       return deps.agents.startRun(tenant, ...rest);
     },
   };
-  return { doors: deps.doors, tafs: deps.tafs, agents, push: deps.push, apns: deps.apns, now: deps.now?.() ?? new Date() };
+  return { doors: deps.doors, tafs: deps.tafs, agents, push: deps.push, apns: deps.apns, now: deps.now?.() ?? new Date(),
+    ownerLang: (tenant: string) => languageKept(tenant, deps) };
 }
 
 /**

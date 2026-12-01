@@ -11,7 +11,7 @@ import { cut } from "./text.js";
 import { newPIN, type WhatsAppClient } from "./whatsapp.js";
 import { apsFor, levelOf } from "../levels.js";
 import { eventLog, logEvent } from "../events.js";
-import { replyConcerns } from "./guard.js";
+import { type Concern, concernsOf, concernWords } from "./guard.js";
 import { DISCLOSURE_LINE, disclosureLine, disclosureLineFor, disclosureLines } from "../../jobs.js";
 import { anyHeld, hold, replayHeld, waitsForCredits, waitsToStart } from "./hold.js";
 
@@ -54,6 +54,8 @@ export interface DoorsContext {
   now: Date;
   /** The person's language, when a request names one (docs/languages.md): a door's page is written in it. */
   lang?: Lang;
+  /** The account's kept language, for what tafs cloud mails its owner; English without it. */
+  ownerLang?: (tenant: string) => Promise<Lang>;
 }
 
 export class DoorError extends Error {
@@ -603,9 +605,10 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       // A reply to someone outside waits for the owner, as the door's replies say (ask, the default): kept with
       // the exact text, said in the chat and to the owner's phones, and nothing else goes until they send it.
       // A door set to reply on its own still holds a reply the content check flags (guard.ts).
-      const concerns = replyConcerns(text, { to: reply.to, others: door.keys.map((k) => k.id) });
+      const concerns = concernsOf(text, { to: reply.to, others: door.keys.map((k) => k.id) });
       if (holdsReply(door, reply) || concerns.length > 0) {
-        await holdReply(ctx, tenant, taf, { ref, reply: { ...reply, run: runID }, text, at: ctx.now.toISOString(), ...(concerns.length ? { concerns } : {}) });
+        await holdReply(ctx, tenant, taf, { ref, reply: { ...reply, run: runID }, text, at: ctx.now.toISOString(),
+          ...(concerns.length ? { concerns: concerns.map((c) => concernWords(wordsIn("en"), c)), concern_codes: concerns } : {}) });
         await stamp({ ...base, status: "held" });
         await tellOwner(ctx, tenant, taf, (w) => w.door_reply_waiting(reply.name || reply.to, taf.name), `reply-${ref}`, "knock");
         await mailOwnerHeld(ctx, cfg, tenant, taf, reply, ref, text, concerns);
@@ -630,10 +633,12 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       if (!taf || !owner || owner === reply.to || !cfg.email) { done.add(place); continue; }
       const from = (await doorsOf(store, tenant, taf.id)).find((d) => d.kind === "email")?.address;
       if (!from) { done.add(place); continue; }
+      const ow = wordsIn(await ownerLangOf(ctx, tenant));
       try {
         await cfg.email.send({
-          from: `${taf.name.replace(/[<>"\n]/g, "")} <${from}>`, to: owner, subject: `${taf.name}: answered ${reply.name || reply.to}`,
-          text: `${taf.name} answered ${reply.name || reply.to}${reply.subject ? ` about "${reply.subject}"` : ""}:\n\n${text}`,
+          from: `${taf.name.replace(/[<>"\n]/g, "")} <${from}>`, to: owner,
+          subject: ow.door_mail_answered_subject(oneLine(taf.name, HELD_MAIL.nameChars), oneLine(reply.name || reply.to, HELD_MAIL.nameChars)),
+          text: `${ow.door_mail_answered_body(taf.name, oneLine(reply.name || reply.to, HELD_MAIL.nameChars), reply.subject ? ow.door_mail_about(oneLine(reply.subject, HELD_MAIL.subjectChars)) : "")}\n\n${text}`,
           idempotencyKey: hash("door-owner", ref), notice: true,
         });
         done.add(place);
@@ -682,7 +687,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
  * the writer's name and subject in the body, have every link and domain defanged (`defang`). The writer's name and
  * subject are one line, cut short (`oneLine`).
  */
-async function mailOwnerHeld(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: Taf, reply: Reply, ref: string, text: string, concerns: readonly string[]): Promise<void> {
+async function mailOwnerHeld(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: Taf, reply: Reply, ref: string, text: string, concerns: readonly Concern[]): Promise<void> {
   if (!placesOf(taf).includes("owner_email") || !cfg.email) return;
   const { store } = ctx.doors;
   try {
@@ -690,22 +695,28 @@ async function mailOwnerHeld(ctx: DoorsContext, cfg: DoorsConfig, tenant: string
     if (!door) return;
     const owner = door.keys.find((k) => k.auto)?.id ?? (await ownerEmailOf(store, tenant, reply.taf));
     if (!owner || owner === reply.to) return;
+    const w = wordsIn(await ownerLangOf(ctx, tenant));
     const name = oneLine(reply.name || reply.to, HELD_MAIL.nameChars);
     // In the body, the writer's name and subject are theirs too: inactive as their text is.
     const who = defang(name);
-    const about = reply.subject ? ` about "${defang(oneLine(reply.subject, HELD_MAIL.subjectChars))}"` : "";
+    const about = reply.subject ? w.door_mail_about(defang(oneLine(reply.subject, HELD_MAIL.subjectChars))) : "";
     const body = !text
-      ? `${taf.name} couldn't answer ${who}${about}, and their message is waiting for you: nothing was sent to them. Open the tafs app to answer it.`
+      ? w.door_mail_held_cant(taf.name, who, about)
       : concerns.length
-        ? `${taf.name} wrote a reply to ${who}${about}, and it is waiting for you: nothing was sent to them. It was held because ${concerns.join("; ")}. Open the tafs app to read it, then send it or discard it there.`
-        : `${taf.name} wrote a reply to ${who}${about}, and it is waiting for you: nothing was sent to them. Send it or discard it in the tafs app. Its text, with links and addresses left inactive:\n\n${defang(text)}`;
+        ? w.door_mail_held_concern(taf.name, who, about, concerns.map((c) => concernWords(w, c)).join(w.door_mail_reasons_join))
+        : `${w.door_mail_held_text(taf.name, who, about)}\n\n${defang(text)}`;
     await cfg.email.send({
-      from: `${taf.name.replace(/[<>"\n]/g, "")} <${door.address}>`, to: owner, subject: `${oneLine(taf.name, HELD_MAIL.nameChars)}: a reply to ${name} is waiting for you`,
+      from: `${taf.name.replace(/[<>"\n]/g, "")} <${door.address}>`, to: owner, subject: w.door_mail_held_subject(oneLine(taf.name, HELD_MAIL.nameChars), name),
       text: body, idempotencyKey: hash("door-owner-held", ref), notice: true,
     });
   } catch (err) {
     console.error("owner email of a held reply not sent:", err instanceof Error ? err.message : "error");
   }
+}
+
+/** The owner's language for what tafs cloud mails them: the account's kept language, else English. */
+async function ownerLangOf(ctx: DoorsContext, tenant: string): Promise<Lang> {
+  return ctx.ownerLang ? ctx.ownerLang(tenant).catch(() => "en" as const) : "en";
 }
 
 /** How long a name and a subject run in the owner's mail about a held reply. */
@@ -1142,7 +1153,8 @@ export async function listDoors(ctx: DoorsContext, owner: Owner, taf: Taf) {
     text_sha256: textSHA256(h.text),
     // Every line the apps draw for it, in the person's language, the notification's own among them.
     words: heldReplyWords(w, taf.name, h.reply.name || h.reply.to),
-    ...(h.concerns?.length ? { concerns: h.concerns } : {}),
+    // Why it waits, in the person's language; a reply held before the codes were kept, as it was kept.
+    ...(h.concern_codes?.length ? { concerns: h.concern_codes.map((c) => concernWords(w, c)) } : h.concerns?.length ? { concerns: h.concerns } : {}),
   }));
   // The writers the taf couldn't answer, apart from the replies (whose every item has a text to send): nothing
   // drafted, so the owner answers in their own words (Send signs their text's hash) or ignores it, and connects an
