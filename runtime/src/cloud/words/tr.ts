@@ -1089,8 +1089,17 @@ export const tr: Words = {
       logo: "Bir PNG veya JPEG. tafs onu PNG olarak yeniden çizer, böylece yalnızca resim korunur.",
       sign: "İmzaladığınızda bu kit, taf'larınızın gönderdiği her postanın görünümü olur.",
     },
+    actions: {
+      edit: "Marka kitini değiştir", check: "Kontrol et ve imzala", logo_add: "Logo ekle", logo_change: "Logoyu değiştir",
+      logo_remove: "Logoyu kaldır", link_add: "Bağlantı ekle", link_remove: "Kaldır", footer_add: "Başka bir dilde alt bilgi ekle",
+    },
+    sign_heading: "İmzaladıklarınız",
+    sign_footers: "Alt bilgiler, imzaladığınız her dilde",
+    sign_hosts: "Marka kitinizdeki bağlantılar",
+    unread: "tafs marka kitinizi burada gösteremedi. Postalarınız hâlâ son imzaladığınız kiti kullanıyor. Daha sonra yeniden deneyin.",
+    signed_line: (date: string, version: number) => `${date} tarihinde imzalandı · sürüm ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Bu marka kiti kullanılsın mı? Taf'larınızdan gelen postalar “${name}” adıyla gelecek${hosts.length ? ` ve yalnızca ${hosts.join(", ")} adreslerine bağlantı verecek` : ", bağlantı içermeyecek"}.`,
+      `Bu marka kiti kullanılsın mı? Taf'larınızdan gelen postalar “${name}” adıyla gelecek${hosts.length ? `, kitin kendi bağlantıları: ${hosts.join(", ")}` : ", kitin kendi bağlantısı olmadan"}.`,
     refused: {
       field_missing: (field: string) => `“${field}” alanını doldurun.`,
       too_long: (field: string, max: number) => `“${field}” alanı çok uzun: en fazla ${max} karakter.`,

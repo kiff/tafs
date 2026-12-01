@@ -182,7 +182,7 @@ describe("Account > Brand", () => {
     // The vector every app recomputes: these fields, their exact JCS form, and its hash.
     expect(r.body.kit_sha256).toBe(createHash("sha256").update(r.body.jcs, "utf8").digest("hex"));
     contract("brand-kit-check", "POST /v1/brand/check: the request's fields, then the answer: the signed form (exactly the object hashed), its exact JCS form, which each app rebuilds from what it drew, its SHA-256 to sign, the hosts and the prompt.", { request: vector, answer: r.body });
-    expect(r.body.prompt).toBe('Use this brand kit? Mail from your tafs will come from "Acme support" and link to acme.example, play.google.com only.');
+    expect(r.body.prompt).toBe('Use this brand kit? Mail from your tafs will come from "Acme support", with these links of its own: acme.example, play.google.com.');
     const out = kitFieldsOf(vector, ["acme.example"], LANGUAGES);
     expect("fields" in out && r.body.kit_sha256).toBe("fields" in out ? kitSHA256(out.fields) : "");
     expect((await w.call("GET", "/v1/brand")).body.kit).toBeNull();
@@ -203,9 +203,13 @@ describe("Account > Brand", () => {
     // KIFF was asked whether the approval key signed this method, path and body.
     expect(w.asked).toEqual([expect.objectContaining({ method: "PUT", uri: "/v1/brand", signature: "t=2026-12-01T12:00:00Z,v1=sig" })]);
     const read = (await w.call("GET", "/v1/brand")).body;
-    expect(read.kit).toMatchObject({ version: 1, name: "Acme support", kit_sha256: sha, signed: { at: "2026-12-01T12:00:00.000Z" }, logo: null });
+    expect(read.kit).toMatchObject({ version: 1, name: "Acme support", kit_sha256: sha, signed: { at: "2026-12-01T12:00:00.000Z", words: "Signed Dec 1, 2026 · version 1" }, logo: null });
+    // Every button and line the screen draws comes with the read, so no app writes its own.
+    expect(read.words.actions.check).toBe("Check and sign");
+    expect(read.words.unread).toMatch(/still uses the last one you signed/);
+    expect((await w.call("GET", "/v1/brand", undefined, { lang: "fr" })).body.kit.signed.words).toMatch(/^.+ 1 déc\. 2026 · .+ 1$/);
     expect(read.kit.links[0]).toEqual({ label: "Privacy", url: "https://acme.example/privacy", host_ascii: "acme.example", host: "acme.example" });
-    contract("brand-kit", "GET /v1/brand once a kit is signed (Account > Brand).", read);
+    contract("brand-kit", "GET /v1/brand once a kit is signed (Account > Brand). The logo's url is a tafs cloud route, read with the session's bearer token like every route, never a plain image URL.", read);
   });
 
   it("refuses a kit the device key signed, as KIFF says", async () => {

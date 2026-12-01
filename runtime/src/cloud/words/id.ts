@@ -1089,8 +1089,17 @@ export const id: Words = {
       logo: "PNG atau JPEG. tafs menggambarnya ulang sebagai PNG, jadi hanya gambarnya yang disimpan.",
       sign: "Dengan ditandatangani, kit ini menjadi tampilan setiap email yang dikirim taf Anda.",
     },
+    actions: {
+      edit: "Ubah kit merek", check: "Periksa dan tanda tangani", logo_add: "Tambah logo", logo_change: "Ubah logo",
+      logo_remove: "Hapus logo", link_add: "Tambah tautan", link_remove: "Hapus", footer_add: "Tambah baris kaki dalam bahasa lain",
+    },
+    sign_heading: "Yang Anda tanda tangani",
+    sign_footers: "Baris kaki, dalam setiap bahasa yang Anda tanda tangani",
+    sign_hosts: "Tautan di kit merek Anda",
+    unread: "tafs tidak bisa menampilkan kit merek Anda di sini. Email Anda tetap memakai kit terakhir yang Anda tanda tangani. Coba lagi nanti.",
+    signed_line: (date: string, version: number) => `Ditandatangani ${date} · versi ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Gunakan kit merek ini? Email dari taf Anda akan berasal dari “${name}”${hosts.length ? ` dan hanya menautkan ke ${hosts.join(", ")}` : ", tanpa tautan"}.`,
+      `Gunakan kit merek ini? Email dari taf Anda akan berasal dari “${name}”${hosts.length ? `, dengan tautan miliknya sendiri ini: ${hosts.join(", ")}` : ", tanpa tautan miliknya sendiri"}.`,
     refused: {
       field_missing: (field: string) => `Isi kolom “${field}”.`,
       too_long: (field: string, max: number) => `Kolom “${field}” terlalu panjang: paling banyak ${max} karakter.`,

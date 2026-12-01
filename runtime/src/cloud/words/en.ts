@@ -1210,8 +1210,17 @@ export const en = {
       logo: "A PNG or a JPEG. tafs draws it again as a PNG, so only the picture is kept.",
       sign: "Signing makes this kit the look of every mail your tafs send.",
     },
+    actions: {
+      edit: "Change the brand kit", check: "Check and sign", logo_add: "Add a logo", logo_change: "Change the logo",
+      logo_remove: "Remove the logo", link_add: "Add a link", link_remove: "Remove", footer_add: "Add a footer in another language",
+    },
+    sign_heading: "What you sign",
+    sign_footers: "Footers, in every language you sign",
+    sign_hosts: "The links in your brand kit",
+    unread: "tafs couldn't show your brand kit here. Your mail still uses the last one you signed. Try again later.",
+    signed_line: (date: string, version: number) => `Signed ${date} · version ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Use this brand kit? Mail from your tafs will come from "${name}"${hosts.length ? ` and link to ${hosts.join(", ")} only` : ", with no links"}.`,
+      `Use this brand kit? Mail from your tafs will come from "${name}"${hosts.length ? `, with these links of its own: ${hosts.join(", ")}` : ", with no links of its own"}.`,
     refused: {
       field_missing: (field: string) => `Fill in ${field}.`,
       too_long: (field: string, max: number) => `${field} is too long: at most ${max} characters.`,

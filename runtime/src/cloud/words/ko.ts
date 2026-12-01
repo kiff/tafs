@@ -1094,8 +1094,17 @@ export const ko: Words = {
       logo: "PNG 또는 JPEG. tafs가 PNG로 다시 그리므로 그림만 남습니다.",
       sign: "서명하면 이 키트가 내 tafs가 보내는 모든 메일의 모양이 됩니다.",
     },
+    actions: {
+      edit: "브랜드 키트 변경", check: "확인 후 서명", logo_add: "로고 추가", logo_change: "로고 변경",
+      logo_remove: "로고 삭제", link_add: "링크 추가", link_remove: "삭제", footer_add: "다른 언어로 바닥글 추가",
+    },
+    sign_heading: "서명하는 내용",
+    sign_footers: "서명하는 각 언어의 바닥글",
+    sign_hosts: "내 브랜드 키트의 링크",
+    unread: "tafs가 여기에 브랜드 키트를 표시하지 못했습니다. 내 메일은 마지막으로 서명한 키트를 계속 사용합니다. 나중에 다시 시도하세요.",
+    signed_line: (date: string, version: number) => `${date} 서명 · 버전 ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `이 브랜드 키트를 사용할까요? 내 tafs의 메일은 “${name}” 이름으로 보내며${hosts.length ? ` ${hosts.join(", ")}에만 링크합니다` : " 링크는 넣지 않습니다"}.`,
+      `이 브랜드 키트를 사용할까요? 내 tafs의 메일은 “${name}” 이름으로 보내며${hosts.length ? `, 키트 자체 링크는 다음과 같습니다: ${hosts.join(", ")}` : ", 키트 자체 링크는 없습니다"}.`,
     refused: {
       field_missing: (field: string) => `“${field}” 항목을 입력하세요.`,
       too_long: (field: string, max: number) => `“${field}” 항목이 너무 깁니다. 최대 ${max}자입니다.`,
