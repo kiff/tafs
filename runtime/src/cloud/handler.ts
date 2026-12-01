@@ -13272,8 +13272,10 @@ async function signedBrand(tenant: string, deps: Deps): Promise<{ kit: Kit; logo
   if (!deps.coach) return undefined;
   const kit = (await deps.coach.get(brandKeys.kit(tenant))) as Kit | undefined;
   if (!kit) return undefined;
-  const logo = kit.logo_sha256 ? ((await deps.coach.get(brandKeys.logo(tenant, kit.logo_sha256))) as { png?: string } | undefined)?.png : undefined;
-  return { kit, ...(logo ? { logo } : {}) };
+  const png = kit.logo_sha256 ? ((await deps.coach.get(brandKeys.logo(tenant, kit.logo_sha256))) as { png?: string } | undefined)?.png : undefined;
+  // A logo the provider wouldn't carry (or one gone) leaves the mail without it, never unsent: drawn with no image.
+  const logo = png && Buffer.from(png, "base64").length <= BRAND.logo.drawn_max_bytes ? png : undefined;
+  return logo ? { kit, logo } : { kit: { ...kit, logo_sha256: "" } };
 }
 
 /** The brand kit's view: what the apps draw, the hosts in both forms, and the logo on tafs cloud's own host. */
@@ -13400,6 +13402,8 @@ async function brandRoute(event: HTTPEvent, method: string, parts: string[], me:
     if (size.w > BRAND.logo.source_max_px || size.h > BRAND.logo.source_max_px) throw new HTTPError(400, w.refused.logo_pixels(BRAND.logo.source_max_px), { code: "brand_logo_pixels" });
     const fit = fitted(size);
     const png = await reencodeLogo(raw, mime, fit).catch(() => { throw new HTTPError(400, w.refused.logo_type, { code: "brand_logo_type" }); });
+    // The mail provider carries a logo of at most this many bytes: a larger one drawn would leave every mail unsent.
+    if (png.length > BRAND.logo.drawn_max_bytes) throw new HTTPError(400, w.refused.logo_bytes(BRAND.logo.drawn_max_bytes / (1024 * 1024)), { code: "brand_logo_drawn_bytes" });
     const sha = createHash("sha256").update(png).digest("hex");
     // Kept a day unless a signed kit names it: an upload nobody signs goes on its own.
     await store.put(brandKeys.logo(me.tenantID, sha), { png: Buffer.from(png).toString("base64"), w: fit.w, h: fit.h }, new Date(now.getTime() + 24 * 3600_000));

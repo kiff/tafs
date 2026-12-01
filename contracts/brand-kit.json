@@ -84,7 +84,8 @@
         ],
         "max_bytes": 1048576,
         "max_px": 512,
-        "source_max_px": 4096
+        "source_max_px": 4096,
+        "drawn_max_bytes": 307200
       },
       "languages": [
         "en",

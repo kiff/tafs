@@ -1,4 +1,5 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
+import { crc32, deflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { contrast, jcs, jpegSize, kitFieldsOf, kitSHA256, kitForm, linkAllowed, pngSize, type KitFields } from "../src/cloud/brand.js";
 import { type Deps, handle, type HTTPEvent } from "../src/cloud/handler.js";
@@ -25,6 +26,19 @@ const KIT = {
   links: [{ label: "Privacy", url: "https://acme.example/privacy" }, { label: "App", url: "https://play.google.com/store/apps/details?id=example.acme" }],
   logo_sha256: "",
 };
+
+/** A PNG of raw RGB rows, as an encoder writes one: signature, IHDR, one IDAT, IEND. */
+function pngOf(w: number, h: number, rgb: Buffer): Buffer {
+  const chunk = (type: string, data: Buffer) => {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type, "latin1"), data]);
+    const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(body) >>> 0);
+    return Buffer.concat([len, body, crc]);
+  };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2;
+  const rows = Buffer.concat(Array.from({ length: h }, (_, y) => Buffer.concat([Buffer.from([0]), rgb.subarray(y * w * 3, (y + 1) * w * 3)])));
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(rows)), chunk("IEND", Buffer.alloc(0))]);
+}
 
 function world(opts: { sign?: "ok" | "critical_key_required"; doorOwner?: string | null } = {}) {
   const coach = memoryCoach();
@@ -138,7 +152,7 @@ describe("Account > Brand", () => {
     expect(r.status).toBe(200);
     expect(r.body.kit).toBeNull();
     expect(r.body.own_hosts).toEqual(["acme.example"]);
-    expect(r.body.limits.logo).toEqual({ types: ["image/png", "image/jpeg"], max_bytes: 1048576, max_px: 512, source_max_px: 4096 });
+    expect(r.body.limits.logo).toEqual({ types: ["image/png", "image/jpeg"], max_bytes: 1048576, max_px: 512, source_max_px: 4096, drawn_max_bytes: 307200 });
     expect(r.body.words.fields.vat).toBe("VAT number");
     // Whoever reads it, the account's own site is its door owner's domain, not theirs.
     expect((await w.call("GET", "/v1/brand", undefined, { token: "ot" })).body.own_hosts).toEqual(["acme.example"]);
@@ -233,6 +247,15 @@ describe("Account > Brand", () => {
     expect(jpg.body).toMatchObject({ width: 40, height: 20 });
     const big = await w.call("POST", "/v1/brand/logo", { data: BIG.toString("base64") });
     expect(big.body).toMatchObject({ width: 512, height: 256 });
+  }, 20_000);
+
+  it("refuses a logo whose drawn PNG is heavier than the mail provider carries", async () => {
+    const w = world();
+    // 512 x 512 of noise: under the upload's 1 MB, but drawn again it can't be compressed below 300 KB.
+    const noisy = pngOf(512, 512, randomBytes(512 * 512 * 3));
+    expect(noisy.length).toBeLessThan(1024 * 1024);
+    const r = await w.call("POST", "/v1/brand/logo", { data: noisy.toString("base64") });
+    expect(r).toMatchObject({ status: 400, body: { code: "brand_logo_drawn_bytes" } });
   }, 20_000);
 
   it("refuses an upload that isn't a PNG or a JPEG, or is too heavy, and a logo the account didn't upload", async () => {

@@ -3223,6 +3223,20 @@ describe("a door that answers any proven sender", () => {
       for (const m of html.matchAll(/\b(?:href|src)="([^"]*)"/g)) expect(m[1]!.startsWith("cid:") || new URL(m[1]!.replace(/&amp;/g, "&")).hostname === "acme.example", m[1]).toBe(true);
     });
 
+    it("sends the mail without its logo, never unsent, when the logo is heavier than the provider carries", async () => {
+      const w = world();
+      w.brand = brandStore();
+      await w.brand.put(`t_acme#brand#logo#${"c".repeat(64)}`, { png: Buffer.alloc(300 * 1024 + 1).toString("base64") }, new Date(Date.now() + 86_400_000));
+      await emailDoor(w, "auto");
+      expect((await signing(w)("PATCH", DOOR_PATH, { proven_senders: true }, SIGNED)).status).toBe(200);
+      await emailHook(w, mail(w, { from: "Lea <lea@customer.example>" }));
+      await finish(w, w.agents.runs.find((r) => r.agent === REFUNDS)!, "Done.");
+      const toLea = w.outbox.find((o) => o.to === "lea@customer.example")!;
+      expect(toLea.html).toContain("Acme support");
+      expect(toLea.html).not.toContain("cid:logo");
+      expect(toLea).not.toHaveProperty("logo");
+    });
+
     it("never links what a paired sender's reply names on another site, and keeps the owner's copy defanged", async () => {
       const w = world();
       w.brand = brandStore();
