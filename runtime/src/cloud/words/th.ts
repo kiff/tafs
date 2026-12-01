@@ -263,6 +263,9 @@ export const th: Words = {
   approval_reason_card_unnamed: "ให้ Card แก่ taf",
   approval_reason_no_app: (taf: string) => `ตั้งค่า ${taf} ให้ทำงานผ่านประตูของมันเท่านั้น โดยไม่มีแอปและไม่มี Card`,
   approval_reason_no_app_unnamed: "ตั้งค่า taf ให้ทำงานผ่านประตูของมันเท่านั้น โดยไม่มีแอปและไม่มี Card",
+  approval_no_app_title: (taf: string) => `ตั้งค่า ${taf}`,
+  approval_no_app_title_unnamed: "ตั้งค่า taf",
+  approval_no_app_text: "ไม่มีแอปที่เชื่อมต่อและไม่มี Card จึงทำอะไรในแอปใดไม่ได้และเคลื่อนย้ายเงินไม่ได้ อนุมัติเพื่อตั้งค่า",
   work_waiting_answer: "รอคำตอบ",
   work_waiting_event: (event: string) => `รออีเวนต์ ${event} ของแอป`,
   work_done_at: (t: When) => `เสร็จ${at(t)}`,
@@ -1086,8 +1089,17 @@ export const th: Words = {
       logo: "ไฟล์ PNG หรือ JPEG tafs จะวาดใหม่เป็น PNG จึงเก็บไว้เฉพาะรูปภาพ",
       sign: "การลงนามทำให้ชุดนี้เป็นรูปลักษณ์ของอีเมลทุกฉบับที่ taf ของคุณส่ง",
     },
+    actions: {
+      edit: "เปลี่ยนชุดแบรนด์", check: "ตรวจสอบและลงนาม", logo_add: "เพิ่มโลโก้", logo_change: "เปลี่ยนโลโก้",
+      logo_remove: "ลบโลโก้", link_add: "เพิ่มลิงก์", link_remove: "ลบ", footer_add: "เพิ่มส่วนท้ายในภาษาอื่น",
+    },
+    sign_heading: "สิ่งที่คุณลงนาม",
+    sign_footers: "ส่วนท้ายในทุกภาษาที่คุณลงนาม",
+    sign_hosts: "ลิงก์ในชุดแบรนด์ของคุณ",
+    unread: "tafs แสดงชุดแบรนด์ของคุณที่นี่ไม่ได้ อีเมลของคุณยังคงใช้ชุดล่าสุดที่คุณลงนาม โปรดลองอีกครั้งในภายหลัง",
+    signed_line: (date: string, version: number) => `ลงนามเมื่อ ${date} · เวอร์ชัน ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `ใช้ชุดแบรนด์นี้ไหม อีเมลจาก taf ของคุณจะมาจาก “${name}”${hosts.length ? ` และลิงก์ไปยัง ${hosts.join(", ")} เท่านั้น` : " โดยไม่มีลิงก์"}`,
+      `ใช้ชุดแบรนด์นี้ไหม อีเมลจาก taf ของคุณจะมาจาก “${name}”${hosts.length ? ` พร้อมลิงก์ของชุดแบรนด์เอง: ${hosts.join(", ")}` : " โดยไม่มีลิงก์ของชุดแบรนด์เอง"}`,
     refused: {
       field_missing: (field: string) => `โปรดกรอก “${field}”`,
       too_long: (field: string, max: number) => `“${field}” ยาวเกินไป: ได้ไม่เกิน ${max} ตัวอักษร`,

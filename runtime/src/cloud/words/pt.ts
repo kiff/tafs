@@ -269,6 +269,9 @@ export const pt: Words = {
   approval_reason_card_unnamed: "Dar ao taf o seu Card",
   approval_reason_no_app: (taf: string) => `Configurar ${taf} para trabalhar só a partir da sua porta, sem app nem Card`,
   approval_reason_no_app_unnamed: "Configurar o taf para trabalhar só a partir da sua porta, sem app nem Card",
+  approval_no_app_title: (taf: string) => `Configurar ${taf}`,
+  approval_no_app_title_unnamed: "Configurar o taf",
+  approval_no_app_text: "Nenhuma app está ligada e não tem Card, por isso não pode agir em nenhuma app nem movimentar dinheiro. Aprove para o configurar.",
   work_waiting_answer: "À espera de uma resposta",
   work_waiting_event: (event) => `À espera do evento ${event} da app`,
   work_done_at: (t) => `Concluído ${at(t)}`,
@@ -1095,8 +1098,17 @@ export const pt: Words = {
       logo: "Um PNG ou um JPEG. O tafs volta a desenhá-lo como PNG, por isso só a imagem é mantida.",
       sign: "Ao assiná-lo, este kit passa a ser o aspeto de todos os e-mails que os seus tafs enviam.",
     },
+    actions: {
+      edit: "Alterar o kit de marca", check: "Verificar e assinar", logo_add: "Adicionar um logótipo", logo_change: "Alterar o logótipo",
+      logo_remove: "Remover o logótipo", link_add: "Adicionar uma ligação", link_remove: "Remover", footer_add: "Adicionar um rodapé noutra língua",
+    },
+    sign_heading: "O que assina",
+    sign_footers: "Rodapés, em cada língua que assina",
+    sign_hosts: "As ligações do seu kit de marca",
+    unread: "O tafs não conseguiu mostrar aqui o seu kit de marca. O seu e-mail continua a usar o último que assinou. Tente novamente mais tarde.",
+    signed_line: (date: string, version: number) => `Assinado a ${date} · versão ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Usar este kit de marca? O e-mail dos seus tafs virá de «${name}»${hosts.length ? ` e só terá ligações para ${hosts.join(", ")}` : ", sem ligações"}.`,
+      `Usar este kit de marca? O e-mail dos seus tafs virá de «${name}»${hosts.length ? `, com estas ligações próprias: ${hosts.join(", ")}` : ", sem ligações próprias"}.`,
     refused: {
       field_missing: (field: string) => `Preencha o campo «${field}».`,
       too_long: (field: string, max: number) => `O campo «${field}» é demasiado longo: no máximo ${max} caracteres.`,

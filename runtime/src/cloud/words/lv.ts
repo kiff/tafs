@@ -263,6 +263,9 @@ export const lv: Words = {
   approval_reason_card_unnamed: "Dot taf tā Card",
   approval_reason_no_app: (taf: string) => `Iestatīt taf ${taf} strādāt tikai no savām durvīm, bez lietotnes un bez Card`,
   approval_reason_no_app_unnamed: "Iestatīt taf strādāt tikai no savām durvīm, bez lietotnes un bez Card",
+  approval_no_app_title: (taf: string) => `Iestatīt taf ${taf}`,
+  approval_no_app_title_unnamed: "Iestatīt taf",
+  approval_no_app_text: "Nav savienotas lietotnes un nav Card, tāpēc tas nevar darboties nevienā lietotnē un kustināt naudu. Apstiprini, lai to iestatītu.",
   work_waiting_answer: "Gaida atbildi",
   work_waiting_event: (event: string) => `Gaida lietotnes notikumu: ${event}`,
   work_done_at: (t: When) => `Gatavs ${at(t)}`,
@@ -1086,8 +1089,17 @@ export const lv: Words = {
       logo: "PNG vai JPEG. tafs to uzzīmē no jauna kā PNG, tāpēc paliek tikai attēls.",
       sign: "Kad tu paraksti, šis komplekts kļūst par katras vēstules izskatu, ko sūta tavi taf.",
     },
+    actions: {
+      edit: "Mainīt zīmola komplektu", check: "Pārbaudīt un parakstīt", logo_add: "Pievienot logotipu", logo_change: "Mainīt logotipu",
+      logo_remove: "Noņemt logotipu", link_add: "Pievienot saiti", link_remove: "Noņemt", footer_add: "Pievienot kājeni citā valodā",
+    },
+    sign_heading: "Ko tu paraksti",
+    sign_footers: "Kājenes katrā valodā, ko tu paraksti",
+    sign_hosts: "Saites tavā zīmola komplektā",
+    unread: "tafs šeit nevarēja parādīt tavu zīmola komplektu. Tavas vēstules joprojām izmanto pēdējo, ko tu parakstīji. Mēģini vēlāk vēlreiz.",
+    signed_line: (date: string, version: number) => `Parakstīts ${date} · versija ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Izmantot šo zīmola komplektu? Tavu taf vēstules nāks no „${name}”${hosts.length ? ` un saturēs saites tikai uz ${hosts.join(", ")}` : ", bez saitēm"}.`,
+      `Izmantot šo zīmola komplektu? Tavu taf vēstules nāks no „${name}”${hosts.length ? `, ar šīm savām saitēm: ${hosts.join(", ")}` : ", bez savām saitēm"}.`,
     refused: {
       field_missing: (field: string) => `Aizpildi lauku „${field}”.`,
       too_long: (field: string, max: number) => `Lauks „${field}” ir par garu: ne vairāk kā ${max} rakstzīmes.`,

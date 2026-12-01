@@ -98,6 +98,9 @@ export const ur: Partial<Words> = {
   approval_reason_card_unnamed: "taf کو اس کا Card دیں",
   approval_reason_no_app: (taf: string) => `${taf} کو صرف اس کے دروازے سے کام کرنے کے لیے سیٹ کریں، بغیر ایپ اور بغیر Card کے`,
   approval_reason_no_app_unnamed: "taf کو صرف اس کے دروازے سے کام کرنے کے لیے سیٹ کریں، بغیر ایپ اور بغیر Card کے",
+  approval_no_app_title: (taf: string) => `${taf} سیٹ کریں`,
+  approval_no_app_title_unnamed: "taf سیٹ کریں",
+  approval_no_app_text: "کوئی ایپ منسلک نہیں اور اس کا کوئی Card نہیں، اس لیے یہ کسی ایپ میں کچھ نہیں کر سکتا اور نہ پیسے منتقل کر سکتا ہے۔ سیٹ کرنے کے لیے منظور کریں۔",
   work_needs_you_count: (n, form) => (form === "one" ? "1 درخواست آپ کی منتظر ہے" : `${n} درخواستیں آپ کی منتظر ہیں`),
   home_finish_setup: "سیٹ اپ مکمل کریں",
   home_discard: "رد کریں",
@@ -1084,8 +1087,17 @@ export const ur: Partial<Words> = {
       logo: "ایک PNG یا JPEG۔ tafs اسے دوبارہ PNG کے طور پر بناتا ہے، اس لیے صرف تصویر رکھی جاتی ہے۔",
       sign: "دستخط کرنے سے یہ کٹ آپ کے tafs کی بھیجی ہر ای میل کی شکل بن جاتی ہے۔",
     },
+    actions: {
+      edit: "برانڈ کٹ بدلیں", check: "چیک کریں اور دستخط کریں", logo_add: "لوگو شامل کریں", logo_change: "لوگو بدلیں",
+      logo_remove: "لوگو ہٹائیں", link_add: "لنک شامل کریں", link_remove: "ہٹائیں", footer_add: "کسی اور زبان میں فوٹر شامل کریں",
+    },
+    sign_heading: "جس پر آپ دستخط کرتے ہیں",
+    sign_footers: "فوٹر، ہر اس زبان میں جس پر آپ دستخط کرتے ہیں",
+    sign_hosts: "آپ کی برانڈ کٹ کے لنکس",
+    unread: "tafs یہاں آپ کی برانڈ کٹ نہیں دکھا سکا۔ آپ کی ای میل اب بھی وہی کٹ استعمال کرتی ہے جس پر آپ نے آخری بار دستخط کیے تھے۔ بعد میں دوبارہ کوشش کریں۔",
+    signed_line: (date: string, version: number) => `${date} کو دستخط شدہ · ورژن ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `یہ برانڈ کٹ استعمال کریں؟ آپ کے tafs کی ای میل "${name}" کی طرف سے آئے گی${hosts.length ? ` اور صرف ${hosts.join(", ")} کے لنک دے گی` : "، بغیر کسی لنک کے"}۔`,
+      `یہ برانڈ کٹ استعمال کریں؟ آپ کے tafs کی ای میل "${name}" کی طرف سے آئے گی${hosts.length ? `، کٹ کے اپنے ان لنکس کے ساتھ: ${hosts.join(", ")}` : "، کٹ کے اپنے کسی لنک کے بغیر"}۔`,
     refused: {
       field_missing: (field: string) => `خانہ "${field}" پُر کریں۔`,
       too_long: (field: string, max: number) => `خانہ "${field}" بہت لمبا ہے: زیادہ سے زیادہ ${max} حروف۔`,

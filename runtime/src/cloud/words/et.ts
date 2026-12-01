@@ -263,6 +263,9 @@ export const et: Words = {
   approval_reason_card_unnamed: "Anna tafile selle Card",
   approval_reason_no_app: (taf: string) => `Seadista taf ${taf} töötama ainult oma uksest, ilma rakenduse ja Cardita`,
   approval_reason_no_app_unnamed: "Seadista taf töötama ainult oma uksest, ilma rakenduse ja Cardita",
+  approval_no_app_title: (taf: string) => `Seadista taf ${taf}`,
+  approval_no_app_title_unnamed: "Seadista taf",
+  approval_no_app_text: "Ühtegi rakendust pole ühendatud ja tal pole Cardi, seega ei saa ta üheski rakenduses tegutseda ega raha liigutada. Kinnita, et see seadistada.",
   work_waiting_answer: "Ootab vastust",
   work_waiting_event: (event: string) => `Ootab rakenduse sündmust: ${event}`,
   work_done_at: (t: When) => `Valmis ${at(t)}`,
@@ -1086,8 +1089,17 @@ export const et: Words = {
       logo: "PNG või JPEG. tafs joonistab selle uuesti PNG-na, nii et alles jääb ainult pilt.",
       sign: "Allkirjastamisel saab sellest komplektist iga kirja välimus, mille sinu tafid saadavad.",
     },
+    actions: {
+      edit: "Muuda brändikomplekti", check: "Kontrolli ja allkirjasta", logo_add: "Lisa logo", logo_change: "Muuda logo",
+      logo_remove: "Eemalda logo", link_add: "Lisa link", link_remove: "Eemalda", footer_add: "Lisa jalus teises keeles",
+    },
+    sign_heading: "Mida sa allkirjastad",
+    sign_footers: "Jalused igas keeles, mille sa allkirjastad",
+    sign_hosts: "Sinu brändikomplekti lingid",
+    unread: "tafs ei saanud sinu brändikomplekti siin näidata. Sinu kirjad kasutavad endiselt viimast, mille sa allkirjastasid. Proovi hiljem uuesti.",
+    signed_line: (date: string, version: number) => `Allkirjastatud ${date} · versioon ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Kas kasutada seda brändikomplekti? Sinu tafide kirjad tulevad siis saatjalt „${name}”${hosts.length ? ` ja lingivad ainult aadressidele ${hosts.join(", ")}` : ", ilma linkideta"}.`,
+      `Kas kasutada seda brändikomplekti? Sinu tafide kirjad tulevad siis saatjalt „${name}”${hosts.length ? `, nende enda linkidega: ${hosts.join(", ")}` : ", ilma enda linkideta"}.`,
     refused: {
       field_missing: (field: string) => `Täida väli „${field}”.`,
       too_long: (field: string, max: number) => `Väli „${field}” on liiga pikk: kõige rohkem ${max} märki.`,

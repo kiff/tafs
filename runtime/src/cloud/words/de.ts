@@ -269,6 +269,9 @@ export const de: Words = {
   approval_reason_card_unnamed: "Dem taf seine Card geben",
   approval_reason_no_app: (taf: string) => `${taf} so einrichten, dass er nur über seine Tür arbeitet, ohne App und ohne Card`,
   approval_reason_no_app_unnamed: "Den taf so einrichten, dass er nur über seine Tür arbeitet, ohne App und ohne Card",
+  approval_no_app_title: (taf: string) => `${taf} einrichten`,
+  approval_no_app_title_unnamed: "Den taf einrichten",
+  approval_no_app_text: "Keine App ist verbunden und er hat keine Card, also kann er in keiner App handeln und kein Geld bewegen. Zum Einrichten genehmigen.",
   work_waiting_answer: "Wartet auf eine Antwort",
   work_waiting_event: (event) => `Wartet auf das Ereignis ${event} der App`,
   work_done_at: (t) => `Erledigt ${at(t)}`,
@@ -1095,8 +1098,17 @@ export const de: Words = {
       logo: "Ein PNG oder ein JPEG. tafs zeichnet es neu als PNG, sodass nur das Bild erhalten bleibt.",
       sign: "Wenn du signierst, wird dieses Kit zum Aussehen jeder Mail, die deine tafs senden.",
     },
+    actions: {
+      edit: "Markenkit ändern", check: "Prüfen und signieren", logo_add: "Logo hinzufügen", logo_change: "Logo ändern",
+      logo_remove: "Logo entfernen", link_add: "Link hinzufügen", link_remove: "Entfernen", footer_add: "Fußzeile in einer anderen Sprache hinzufügen",
+    },
+    sign_heading: "Was du signierst",
+    sign_footers: "Fußzeilen, in jeder Sprache, die du signierst",
+    sign_hosts: "Die Links in deinem Markenkit",
+    unread: "tafs konnte dein Markenkit hier nicht anzeigen. Deine Mail verwendet weiter das zuletzt signierte. Versuch es später noch einmal.",
+    signed_line: (date: string, version: number) => `Signiert am ${date} · Version ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Dieses Markenkit verwenden? Mail von deinen tafs kommt dann von „${name}“${hosts.length ? ` und verlinkt nur auf ${hosts.join(", ")}` : ", ohne Links"}.`,
+      `Dieses Markenkit verwenden? Mail von deinen tafs kommt dann von „${name}“${hosts.length ? `, mit diesen eigenen Links: ${hosts.join(", ")}` : ", ohne eigene Links"}.`,
     refused: {
       field_missing: (field: string) => `Füll das Feld „${field}“ aus.`,
       too_long: (field: string, max: number) => `Das Feld „${field}“ ist zu lang: höchstens ${max} Zeichen.`,

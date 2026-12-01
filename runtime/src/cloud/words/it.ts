@@ -269,6 +269,9 @@ export const it: Words = {
   approval_reason_card_unnamed: "Dai al taf la sua Card",
   approval_reason_no_app: (taf: string) => `Configura ${taf} perché lavori solo dalla sua porta, senza app né Card`,
   approval_reason_no_app_unnamed: "Configura il taf perché lavori solo dalla sua porta, senza app né Card",
+  approval_no_app_title: (taf: string) => `Configura ${taf}`,
+  approval_no_app_title_unnamed: "Configura il taf",
+  approval_no_app_text: "Nessuna app è collegata e non ha una Card, quindi non può agire in nessuna app né muovere denaro. Approva per configurarlo.",
   work_waiting_answer: "In attesa di una risposta",
   work_waiting_event: (event) => `In attesa dell'evento ${event} dell'app`,
   work_done_at: (t) => `Fatto ${at(t)}`,
@@ -1095,8 +1098,17 @@ export const it: Words = {
       logo: "Un PNG o un JPEG. tafs lo ridisegna come PNG, così resta solo l'immagine.",
       sign: "Firmandolo, questo kit diventa l'aspetto di ogni mail inviata dai tuoi tafs.",
     },
+    actions: {
+      edit: "Modifica il kit del brand", check: "Controlla e firma", logo_add: "Aggiungi un logo", logo_change: "Modifica il logo",
+      logo_remove: "Rimuovi il logo", link_add: "Aggiungi un link", link_remove: "Rimuovi", footer_add: "Aggiungi un piè di pagina in un'altra lingua",
+    },
+    sign_heading: "Cosa firmi",
+    sign_footers: "Piè di pagina, in ogni lingua che firmi",
+    sign_hosts: "I link del tuo kit del brand",
+    unread: "tafs non è riuscito a mostrare qui il tuo kit del brand. Le tue mail usano ancora l'ultimo che hai firmato. Riprova più tardi.",
+    signed_line: (date: string, version: number) => `Firmato il ${date} · versione ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Usare questo kit del brand? Le mail dei tuoi tafs arriveranno da «${name}»${hosts.length ? ` e conterranno link solo a ${hosts.join(", ")}` : ", senza link"}.`,
+      `Usare questo kit del brand? Le mail dei tuoi tafs arriveranno da «${name}»${hosts.length ? `, con questi link propri: ${hosts.join(", ")}` : ", senza link propri"}.`,
     refused: {
       field_missing: (field: string) => `Compila il campo «${field}».`,
       too_long: (field: string, max: number) => `Il campo «${field}» è troppo lungo: al massimo ${max} caratteri.`,

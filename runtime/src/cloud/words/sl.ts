@@ -263,6 +263,9 @@ export const sl: Words = {
   approval_reason_card_unnamed: "Daj tafu njegov Card",
   approval_reason_no_app: (taf: string) => `Nastavi taf ${taf}, da dela samo prek svojih vrat, brez aplikacije in brez Card`,
   approval_reason_no_app_unnamed: "Nastavi taf, da dela samo prek svojih vrat, brez aplikacije in brez Card",
+  approval_no_app_title: (taf: string) => `Nastavi taf ${taf}`,
+  approval_no_app_title_unnamed: "Nastavi taf",
+  approval_no_app_text: "Nobena aplikacija ni povezana in nima Card, zato ne more delovati v nobeni aplikaciji niti premikati denarja. Odobrite, da ga nastavite.",
   work_waiting_answer: "Čaka na odgovor",
   work_waiting_event: (event: string) => `Čaka na dogodek aplikacije: ${event}`,
   work_done_at: (t: When) => `Opravljeno ${at(t)}`,
@@ -1086,8 +1089,17 @@ export const sl: Words = {
       logo: "PNG ali JPEG. tafs ga znova nariše kot PNG, zato ostane samo slika.",
       sign: "S podpisom ta komplet postane videz vsake pošte, ki jo pošljejo vaši tafi.",
     },
+    actions: {
+      edit: "Spremeni komplet znamke", check: "Preveri in podpiši", logo_add: "Dodaj logotip", logo_change: "Spremeni logotip",
+      logo_remove: "Odstrani logotip", link_add: "Dodaj povezavo", link_remove: "Odstrani", footer_add: "Dodaj nogo v drugem jeziku",
+    },
+    sign_heading: "Kaj podpisujete",
+    sign_footers: "Noge v vsakem jeziku, ki ga podpisujete",
+    sign_hosts: "Povezave v vašem kompletu znamke",
+    unread: "tafs tukaj ni mogel prikazati vašega kompleta znamke. Vaša pošta še vedno uporablja zadnjega, ki ste ga podpisali. Poskusite znova pozneje.",
+    signed_line: (date: string, version: number) => `Podpisano ${date} · različica ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Želite uporabiti ta komplet znamke? Pošta vaših tafov bo prihajala od „${name}“${hosts.length ? ` in bo vsebovala povezave samo na ${hosts.join(", ")}` : ", brez povezav"}.`,
+      `Želite uporabiti ta komplet znamke? Pošta vaših tafov bo prihajala od „${name}“${hosts.length ? `, s temi lastnimi povezavami: ${hosts.join(", ")}` : ", brez lastnih povezav"}.`,
     refused: {
       field_missing: (field: string) => `Izpolnite polje „${field}“.`,
       too_long: (field: string, max: number) => `Polje „${field}“ je predolgo: največ ${max} znakov.`,

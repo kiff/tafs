@@ -263,6 +263,9 @@ export const hu: Words = {
   approval_reason_card_unnamed: "Card adása a tafnak",
   approval_reason_no_app: (taf: string) => `Beállítás: ${taf} csak az ajtaján keresztül dolgozik, alkalmazás és Card nélkül`,
   approval_reason_no_app_unnamed: "Beállítás: a taf csak az ajtaján keresztül dolgozik, alkalmazás és Card nélkül",
+  approval_no_app_title: (taf: string) => `Beállítás: ${taf}`,
+  approval_no_app_title_unnamed: "Beállítás: a taf",
+  approval_no_app_text: "Nincs csatlakoztatott alkalmazás, és nincs Cardja, így egyetlen alkalmazásban sem tud műveletet végezni, és pénzt sem mozgathat. Hagyd jóvá a beállításhoz.",
   work_waiting_answer: "Válaszra vár",
   work_waiting_event: (event: string) => `Az alkalmazás eseményére vár: ${event}`,
   work_done_at: (t: When) => `Kész: ${at(t)}`,
@@ -1086,8 +1089,17 @@ export const hu: Words = {
       logo: "Egy PNG vagy egy JPEG. A tafs újrarajzolja PNG-ként, így csak maga a kép marad meg.",
       sign: "Az aláírással ez a csomag lesz minden olyan levél megjelenése, amelyet a tafjaid küldenek.",
     },
+    actions: {
+      edit: "A márkacsomag módosítása", check: "Ellenőrzés és aláírás", logo_add: "Logó hozzáadása", logo_change: "A logó módosítása",
+      logo_remove: "A logó eltávolítása", link_add: "Link hozzáadása", link_remove: "Eltávolítás", footer_add: "Lábléc hozzáadása egy másik nyelven",
+    },
+    sign_heading: "Amit aláírsz",
+    sign_footers: "Láblécek, minden nyelven, amelyen aláírsz",
+    sign_hosts: "A márkacsomagod linkjei",
+    unread: "A tafs nem tudta itt megjeleníteni a márkacsomagodat. A leveleid továbbra is az utoljára aláírt csomagot használják. Próbáld újra később.",
+    signed_line: (date: string, version: number) => `Aláírva: ${date} · ${version}. verzió`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Használod ezt a márkacsomagot? A tafjaid levelei innen érkeznek: „${name}”${hosts.length ? `, és csak ide linkelnek: ${hosts.join(", ")}` : ", linkek nélkül"}.`,
+      `Használod ezt a márkacsomagot? A tafjaid levelei innen érkeznek: „${name}”${hosts.length ? `, ezekkel a saját linkekkel: ${hosts.join(", ")}` : ", saját linkek nélkül"}.`,
     refused: {
       field_missing: (field: string) => `Töltsd ki a(z) „${field}” mezőt.`,
       too_long: (field: string, max: number) => `A(z) „${field}” mező túl hosszú: legfeljebb ${max} karakter.`,

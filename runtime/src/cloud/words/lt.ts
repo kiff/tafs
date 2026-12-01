@@ -263,6 +263,9 @@ export const lt: Words = {
   approval_reason_card_unnamed: "Suteikti taf jo Card",
   approval_reason_no_app: (taf: string) => `Nustatyti taf ${taf} dirbti tik per savo duris, be programėlės ir be Card`,
   approval_reason_no_app_unnamed: "Nustatyti taf dirbti tik per savo duris, be programėlės ir be Card",
+  approval_no_app_title: (taf: string) => `Nustatyti taf ${taf}`,
+  approval_no_app_title_unnamed: "Nustatyti taf",
+  approval_no_app_text: "Neprijungta jokia programėlė ir neturi Card, todėl negali veikti jokioje programėlėje ir judinti pinigų. Patvirtinkite, kad jį nustatytumėte.",
   work_waiting_answer: "Laukia atsakymo",
   work_waiting_event: (event: string) => `Laukia programėlės įvykio: ${event}`,
   work_done_at: (t: When) => `Atlikta ${at(t)}`,
@@ -1086,8 +1089,17 @@ export const lt: Words = {
       logo: "PNG arba JPEG. tafs jį nupiešia iš naujo kaip PNG, todėl lieka tik paveikslėlis.",
       sign: "Pasirašius šis rinkinys tampa kiekvieno jūsų taf siunčiamo laiško išvaizda.",
     },
+    actions: {
+      edit: "Keisti prekės ženklo rinkinį", check: "Patikrinti ir pasirašyti", logo_add: "Pridėti logotipą", logo_change: "Keisti logotipą",
+      logo_remove: "Pašalinti logotipą", link_add: "Pridėti nuorodą", link_remove: "Pašalinti", footer_add: "Pridėti poraštę kita kalba",
+    },
+    sign_heading: "Ką pasirašote",
+    sign_footers: "Poraštės kiekviena kalba, kuria pasirašote",
+    sign_hosts: "Nuorodos jūsų prekės ženklo rinkinyje",
+    unread: "tafs negalėjo čia parodyti jūsų prekės ženklo rinkinio. Jūsų laiškai vis dar naudoja paskutinį jūsų pasirašytą rinkinį. Bandykite vėliau.",
+    signed_line: (date: string, version: number) => `Pasirašyta ${date} · versija ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Naudoti šį prekės ženklo rinkinį? Jūsų taf laiškai bus siunčiami nuo „${name}“${hosts.length ? ` ir turės nuorodas tik į ${hosts.join(", ")}` : ", be nuorodų"}.`,
+      `Naudoti šį prekės ženklo rinkinį? Jūsų taf laiškai bus siunčiami nuo „${name}“${hosts.length ? `, su šiomis savo nuorodomis: ${hosts.join(", ")}` : ", be savų nuorodų"}.`,
     refused: {
       field_missing: (field: string) => `Užpildykite lauką „${field}“.`,
       too_long: (field: string, max: number) => `Laukas „${field}“ per ilgas: ne daugiau kaip ${max} simbolių.`,

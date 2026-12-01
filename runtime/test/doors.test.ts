@@ -3402,6 +3402,26 @@ describe("a door that answers any proven sender", () => {
       expect(r.toLea).toHaveLength(0);
       expect(r.doors.unanswered).toEqual([expect.objectContaining({ cant_do: "partial" })]);
       expect(r.work.requests[0].deliveries[0]).toMatchObject({ state: "held", line: "Waiting for you" });
+      // Nothing went, so the owner's one mail says it couldn't answer, never "answered".
+      expect(r.toAna).toHaveLength(1);
+      expect(r.toAna[0]!.subject).toBe("Refunds: a reply to Lea is waiting for you");
+      expect(r.toAna[0]!.text).toContain("Refunds couldn't answer Lea about \"Plans\"");
+      expect(r.toAna[0]!.text).not.toMatch(/answered/);
+    });
+    it("mails the owner no answered copy of a reply the door's provider refused", async () => {
+      for (const reply of ["Solo is €12.50 a month.", "Solo is €12.50 a month. KIFF's team will look at the rest.\nTAFS_FOR_OWNER"]) {
+        const w = world();
+        await emailDoor(w, "auto");
+        expect((await signing(w)("PATCH", DOOR_PATH, { proven_senders: true }, SIGNED)).status).toBe(200);
+        await send(w, "PUT", `/v1/tafs/${REFUNDS}/results`, { token: "ana", body: { places: ["door_reply", "owner_email"] } });
+        await emailHook(w, mail(w, { from: "Lea <lea@customer.example>", subject: "Plans" }));
+        const sendEmail = w.config.email!.send;
+        w.config.email!.send = async (e) => { if (e.to === "lea@customer.example") throw Object.assign(new Error("refused"), { status: 400 }); return sendEmail(e); };
+        await finish(w, w.agents.runs.find((r) => r.agent === REFUNDS)!, reply);
+        expect(w.outbox, reply).toHaveLength(0);
+        const work = (await send(w, "GET", `/v1/tafs/${REFUNDS}/work`, { token: "ana" })).body;
+        expect(work.requests[0].deliveries[0], reply).toMatchObject({ place: "door_reply", state: "not_sent" });
+      }
     });
   });
 

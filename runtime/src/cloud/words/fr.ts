@@ -269,6 +269,9 @@ export const fr: Words = {
   approval_reason_card_unnamed: "Donner sa Card au taf",
   approval_reason_no_app: (taf: string) => `Configurer ${taf} pour qu'il travaille uniquement depuis sa porte, sans app ni Card`,
   approval_reason_no_app_unnamed: "Configurer le taf pour qu'il travaille uniquement depuis sa porte, sans app ni Card",
+  approval_no_app_title: (taf: string) => `Configurer ${taf}`,
+  approval_no_app_title_unnamed: "Configurer le taf",
+  approval_no_app_text: "Aucune app n'est connectée et il n'a pas de Card : il ne peut donc agir dans aucune app ni déplacer d'argent. Approuvez pour le configurer.",
   work_waiting_answer: "En attente d'une réponse",
   work_waiting_event: (event) => `En attente de l'événement ${event} de l'app`,
   work_done_at: (t) => `Terminé ${at(t)}`,
@@ -1095,8 +1098,17 @@ export const fr: Words = {
       logo: "Un PNG ou un JPEG. tafs le redessine en PNG, de sorte que seule l'image est conservée.",
       sign: "Signer ce kit en fait l'apparence de chaque e-mail que vos tafs envoient.",
     },
+    actions: {
+      edit: "Modifier le kit de marque", check: "Vérifier et signer", logo_add: "Ajouter un logo", logo_change: "Modifier le logo",
+      logo_remove: "Supprimer le logo", link_add: "Ajouter un lien", link_remove: "Supprimer", footer_add: "Ajouter un pied de page dans une autre langue",
+    },
+    sign_heading: "Ce que vous signez",
+    sign_footers: "Pieds de page, dans chaque langue que vous signez",
+    sign_hosts: "Les liens de votre kit de marque",
+    unread: "tafs n'a pas pu afficher votre kit de marque ici. Vos e-mails utilisent toujours le dernier que vous avez signé. Réessayez plus tard.",
+    signed_line: (date: string, version: number) => `Signé le ${date} · version ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Utiliser ce kit de marque ? Les e-mails de vos tafs viendront de « ${name} »${hosts.length ? ` et ne contiendront de liens que vers ${hosts.join(", ")}` : ", sans aucun lien"}.`,
+      `Utiliser ce kit de marque ? Les e-mails de vos tafs viendront de « ${name} »${hosts.length ? `, avec ces liens qui lui sont propres : ${hosts.join(", ")}` : ", sans lien qui lui soit propre"}.`,
     refused: {
       field_missing: (field: string) => `Remplissez le champ « ${field} ».`,
       too_long: (field: string, max: number) => `Le champ « ${field} » est trop long : ${max} caractères au plus.`,

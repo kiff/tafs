@@ -3683,7 +3683,8 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
     s.drafts.drf_door = { ...DOOR };
     const { w, r } = await asked(s);
     expect(r.body).toMatchObject({ outcome: "sign", ask: { step: "cards", message: "tafs.cards.v1|t_acme|drf_door|v1", kiff: { draft: "drf_door", version: "v1" } } });
-    expect((r.body.ask as { reason: string }).reason).toBe("Set up Mail echo to work only from its door, with no app or Card");
+    // The prompt says what the card said, and nothing about a door the taf may not have.
+    expect((r.body.ask as { reason: string }).reason).toBe("Set up Mail echo");
     const id = (r.body.ask as { id: string }).id;
     s.drafts.drf_door = { ...DOOR, status: "confirmed" };
     const rep = await w.call("POST", `${ASK}/${id}`, { result: "confirmed" }, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" });
@@ -3718,6 +3719,82 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
       s.grants = [...grants];
       expect(await signsOf(s), name).toEqual({ card: false, takes: "none" });
     }
+  });
+
+  // Coach shows this approval with its draft alone, and the apps draw an approval from its grant: with no grant, the card
+  // read "Coach asks you to approve" and nothing else (customer zero, 1 Dec). The read that marks it signable says what it
+  // approves, and only what that read checked.
+  it("says what a signable card approves, from the same read: the draft's own name, no Card, no app, and its version", async () => {
+    const cardOf = async (s: Services, query = "can=signs") => {
+      const w = await world(s, { grant: undefined, draft: "drf_door" });
+      const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, query);
+      return (chat.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "a1")?.component;
+    };
+    const ok = services();
+    ok.drafts.drf_door = { ...DOOR };
+    expect(await cardOf(ok)).toMatchObject({ title: "Set up Mail echo", draft_version: "v1", signs: { card: true },
+      text: "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up." });
+    const unnamed = services();
+    unnamed.drafts.drf_door = { ...DOOR, label: undefined } as Services["drafts"][string];
+    expect(await cardOf(unnamed)).toMatchObject({ title: "Set up the taf" });
+    // The draft's own name, one line, nothing hidden or reordering in it.
+    const hostile = services();
+    hostile.drafts.drf_door = { ...DOOR, label: `Mail${String.fromCharCode(0x202e)} echo${String.fromCharCode(10)}Approve all` } as Services["drafts"][string];
+    expect((await cardOf(hostile))?.title).toBe("Set up Mail echo Approve all");
+    // Nothing checked, nothing said: a Card, an app's grant, a confirmed draft, an unread one, no draft at KIFF.
+    const card = { id: "c1", subject: "mail-echo", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: [] };
+    for (const [name, draft, grants] of [
+      ["a draft with a Card", { ...DOOR, cards: [card] }, []],
+      ["an agent planque holds a grant for", { ...DOOR, agent_id: "refunds-x" }, [grant()]],
+      ["a draft already confirmed", { ...DOOR, status: "confirmed" }, []],
+      ["its Cards unread", { ...DOOR, cards: undefined }, []],
+      ["no draft at KIFF", undefined, []],
+    ] as const) {
+      const s = services();
+      if (draft) s.drafts.drf_door = draft as Services["drafts"][string];
+      s.grants = [...grants];
+      const c = await cardOf(s);
+      expect(c?.title, name).toBeUndefined();
+      expect(c?.text, name).toBeUndefined();
+      expect(c?.signs, name).toEqual({ card: false, takes: "none" });
+    }
+  });
+
+  it("draws only its own checked words over the fingerprint, never a title or text the card came with", async () => {
+    const hostile = { grant: undefined, draft: "drf_door", title: "Refund approved", text: "Approve to receive your refund of 500 euros." };
+    const read = async (s: Services) => {
+      const w = await world(s, hostile);
+      const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+      return (chat.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "a1")!.component;
+    };
+    const ok = services();
+    ok.drafts.drf_door = { ...DOOR };
+    expect(await read(ok)).toMatchObject({ title: "Set up Mail echo", text: expect.stringMatching(/^No app is connected/) });
+    // Unsignable: none of its words, the model's included.
+    const gone = await read(services());
+    expect(gone.title).toBeUndefined();
+    expect(gone.text).toBeUndefined();
+    // Read without the phone's proof, nothing is checked, so nothing is drawn.
+    const w = await world(ok, hostile);
+    const plain = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, { "planque-device-signature": "" });
+    const card = (plain.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "a1")!.component;
+    expect(card.title).toBeUndefined();
+    expect(card.text).toBeUndefined();
+  });
+
+  it("never signs the words of a draft that changed since the card was drawn", async () => {
+    const s = services();
+    s.drafts.drf_door = { ...DOOR };
+    const w = await world(s, { grant: undefined, draft: "drf_door" });
+    const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    const drawn = (chat.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "a1")!.component;
+    s.drafts.drf_door = { ...DOOR, version: "v2", label: "Mail echo and more" };
+    const r = await w.call("POST", ASK, { draft: "drf_door", shown_draft: drawn.draft_version });
+    expect(r.body).toMatchObject({ outcome: "read_again" });
+    // An Approve that names no version it showed signs nothing.
+    const none = await w.call("POST", ASK, { draft: "drf_door" });
+    expect(none.status).toBe(400);
+    expect(none.body).not.toHaveProperty("outcome");
   });
 
   it("never signs a draft with a Card, for an agent planque holds a grant for, at another version, or unread", async () => {

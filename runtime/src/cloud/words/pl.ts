@@ -269,6 +269,9 @@ export const pl: Words = {
   approval_reason_card_unnamed: "Daj tafowi jego Card",
   approval_reason_no_app: (taf: string) => `Skonfiguruj ${taf}, by działał tylko przez swoje drzwi, bez aplikacji i bez Card`,
   approval_reason_no_app_unnamed: "Skonfiguruj tafa, by działał tylko przez swoje drzwi, bez aplikacji i bez Card",
+  approval_no_app_title: (taf: string) => `Skonfiguruj ${taf}`,
+  approval_no_app_title_unnamed: "Skonfiguruj tafa",
+  approval_no_app_text: "Nie jest połączona żadna aplikacja i nie ma Card, więc nie może działać w żadnej aplikacji ani przesuwać pieniędzy. Zatwierdź, aby go skonfigurować.",
   work_waiting_answer: "Czeka na odpowiedź",
   work_waiting_event: (event) => `Czeka na zdarzenie ${event} z aplikacji`,
   work_done_at: (t) => `Gotowe ${at(t)}`,
@@ -1095,8 +1098,17 @@ export const pl: Words = {
       logo: "PNG lub JPEG. tafs rysuje je od nowa jako PNG, więc zostaje tylko sam obraz.",
       sign: "Po podpisaniu ten zestaw nadaje wygląd każdej wiadomości, którą wysyłają Twoje tafs.",
     },
+    actions: {
+      edit: "Zmień zestaw marki", check: "Sprawdź i podpisz", logo_add: "Dodaj logo", logo_change: "Zmień logo",
+      logo_remove: "Usuń logo", link_add: "Dodaj link", link_remove: "Usuń", footer_add: "Dodaj stopkę w innym języku",
+    },
+    sign_heading: "Co podpisujesz",
+    sign_footers: "Stopki w każdym języku, który podpisujesz",
+    sign_hosts: "Linki w Twoim zestawie marki",
+    unread: "tafs nie mógł tu wyświetlić Twojego zestawu marki. Twoja poczta nadal używa ostatniego zestawu podpisanego przez Ciebie. Spróbuj ponownie później.",
+    signed_line: (date: string, version: number) => `Podpisano ${date} · wersja ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Użyć tego zestawu marki? Poczta od Twoich tafów będzie przychodzić od „${name}”${hosts.length ? ` i zawierać linki tylko do ${hosts.join(", ")}` : ", bez linków"}.`,
+      `Użyć tego zestawu marki? Poczta od Twoich tafów będzie przychodzić od „${name}”${hosts.length ? `, z tymi własnymi linkami: ${hosts.join(", ")}` : ", bez własnych linków"}.`,
     refused: {
       field_missing: (field: string) => `Wypełnij pole „${field}”.`,
       too_long: (field: string, max: number) => `Pole „${field}” jest za długie: najwyżej ${max} znaków.`,

@@ -263,6 +263,9 @@ export const vi: Words = {
   approval_reason_card_unnamed: "Cấp cho taf Card của nó",
   approval_reason_no_app: (taf: string) => `Thiết lập ${taf} chỉ làm việc qua cửa của nó, không có ứng dụng và không có Card`,
   approval_reason_no_app_unnamed: "Thiết lập taf chỉ làm việc qua cửa của nó, không có ứng dụng và không có Card",
+  approval_no_app_title: (taf: string) => `Thiết lập ${taf}`,
+  approval_no_app_title_unnamed: "Thiết lập taf",
+  approval_no_app_text: "Không có ứng dụng nào được kết nối và nó không có Card, nên nó không thể thao tác trong ứng dụng nào hay chuyển tiền. Hãy phê duyệt để thiết lập.",
   work_waiting_answer: "Đang chờ câu trả lời",
   work_waiting_event: (event: string) => `Đang chờ sự kiện của ứng dụng: ${event}`,
   work_done_at: (t: When) => `Xong lúc ${at(t)}`,
@@ -1086,8 +1089,17 @@ export const vi: Words = {
       logo: "Một tệp PNG hoặc JPEG. tafs vẽ lại thành PNG, nên chỉ giữ lại hình ảnh.",
       sign: "Khi bạn ký, bộ này trở thành giao diện của mọi thư mà các taf của bạn gửi.",
     },
+    actions: {
+      edit: "Thay đổi bộ thương hiệu", check: "Kiểm tra và ký", logo_add: "Thêm logo", logo_change: "Thay đổi logo",
+      logo_remove: "Gỡ logo", link_add: "Thêm liên kết", link_remove: "Gỡ", footer_add: "Thêm chân trang bằng ngôn ngữ khác",
+    },
+    sign_heading: "Những gì bạn ký",
+    sign_footers: "Chân trang, bằng mọi ngôn ngữ bạn ký",
+    sign_hosts: "Các liên kết trong bộ thương hiệu của bạn",
+    unread: "tafs không thể hiển thị bộ thương hiệu của bạn ở đây. Thư của bạn vẫn dùng bộ bạn ký gần nhất. Hãy thử lại sau.",
+    signed_line: (date: string, version: number) => `Đã ký ngày ${date} · phiên bản ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `Dùng bộ thương hiệu này? Thư từ các taf của bạn sẽ được gửi từ “${name}”${hosts.length ? ` và chỉ liên kết đến ${hosts.join(", ")}` : ", không có liên kết"}.`,
+      `Dùng bộ thương hiệu này? Thư từ các taf của bạn sẽ được gửi từ “${name}”${hosts.length ? `, với các liên kết riêng của bộ này: ${hosts.join(", ")}` : ", không có liên kết riêng"}.`,
     refused: {
       field_missing: (field: string) => `Hãy điền “${field}”.`,
       too_long: (field: string, max: number) => `“${field}” quá dài: tối đa ${max} ký tự.`,

@@ -98,6 +98,9 @@ export const he: Partial<Words> = {
   approval_reason_card_unnamed: "מתן ה-Card ל-taf",
   approval_reason_no_app: (taf: string) => `הגדרת ${taf} לעבודה מהדלת שלו בלבד, בלי אפליקציה ובלי Card`,
   approval_reason_no_app_unnamed: "הגדרת ה-taf לעבודה מהדלת שלו בלבד, בלי אפליקציה ובלי Card",
+  approval_no_app_title: (taf: string) => `הגדרת ${taf}`,
+  approval_no_app_title_unnamed: "הגדרת ה-taf",
+  approval_no_app_text: "אין אפליקציה מחוברת ואין לו Card, ולכן הוא לא יכול לפעול באף אפליקציה או להזיז כסף. אשר כדי להגדיר אותו.",
   work_needs_you_count: (n, form) => (form === "one" ? "בקשה אחת ממתינה לך" : `${n} בקשות ממתינות לך`),
   home_finish_setup: "סיום ההגדרה",
   home_discard: "ביטול",
@@ -1084,8 +1087,17 @@ export const he: Partial<Words> = {
       logo: "קובץ PNG או JPEG. tafs מצייר אותו מחדש כ-PNG, כך שנשמרת רק התמונה.",
       sign: "החתימה הופכת את הערכה הזו למראה של כל דואר שה-tafs שלך שולחים.",
     },
+    actions: {
+      edit: "שינוי ערכת המותג", check: "בדיקה וחתימה", logo_add: "הוספת לוגו", logo_change: "שינוי הלוגו",
+      logo_remove: "הסרת הלוגו", link_add: "הוספת קישור", link_remove: "הסרה", footer_add: "הוספת כותרת תחתונה בשפה אחרת",
+    },
+    sign_heading: "על מה חותמים",
+    sign_footers: "כותרות תחתונות, בכל שפה שעליה חותמים",
+    sign_hosts: "הקישורים בערכת המותג שלך",
+    unread: "tafs לא הצליח להציג כאן את ערכת המותג שלך. הדואר שלך עדיין משתמש בערכה האחרונה שנחתמה. יש לנסות שוב מאוחר יותר.",
+    signed_line: (date: string, version: number) => `נחתם ב-${date} · גרסה ${version}`,
     sign_prompt: (name: string, hosts: string[]) =>
-      `להשתמש בערכת המותג הזו? דואר מה-tafs שלך יגיע מ„${name}“${hosts.length ? ` ויקשר רק אל ${hosts.join(", ")}` : ", בלי קישורים"}.`,
+      `להשתמש בערכת המותג הזו? דואר מה-tafs שלך יגיע מ„${name}“${hosts.length ? `, עם הקישורים האלה משלה: ${hosts.join(", ")}` : ", בלי קישורים משלה"}.`,
     refused: {
       field_missing: (field: string) => `יש למלא את השדה „${field}“.`,
       too_long: (field: string, max: number) => `השדה „${field}“ ארוך מדי: עד ${max} תווים.`,
