@@ -1495,7 +1495,14 @@ final class KIFFClient {
         /// an opening or a scope, so drawn from them the owner would sign what can't be undone, what moves money, or
         /// who a taf may write to, without reading it. Such a draft is never shown or signed (`KIFFClient.draft`).
         var opensUnworded: Bool {
-            (kiffLines ?? []).isEmpty && (grants ?? []).contains { !($0.opens ?? []).isEmpty || $0.resources != nil || $0.purchase != nil }
+            kiffShown.isEmpty && (grants ?? []).contains { !($0.opens ?? []).isEmpty || $0.resources != nil || $0.purchase != nil }
+        }
+
+        /// KIFF's lines as the signing screens draw them: `visible` (no direction character, so a name in a line can't
+        /// reorder how an amount beside it looks; any other control character a space), and a line left blank dropped.
+        /// Lines that are all blank count as none, so the Card is worded by the app, or refused as unworded.
+        var kiffShown: [String] {
+            (kiffLines ?? []).map(KIFFMapping.visible).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         }
 
         /// The lines the owner approves, in their words (kiff/tafs#94): "Refund a payment: up
@@ -1521,7 +1528,8 @@ final class KIFFClient {
         /// The lines, where a grant whose name is in `alike` (from every Card the owner reads
         /// together) adds its action in words.
         func lines(alike: Set<String>) -> [String] {
-            if let kiffLines, !kiffLines.isEmpty { return kiffLines }
+            let shown = kiffShown
+            if !shown.isEmpty { return shown }
             var out: [String] = []
             for g in grants ?? [] {
                 let name = KIFFMapping.name(g.action, title: g.title)

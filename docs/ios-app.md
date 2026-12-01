@@ -88,7 +88,11 @@ then says "couldn't be read" with "KIFF's words for this Card are missing, so it
 approved." (`approval.card_words_missing`), before any Face ID, as Android and the Mac do. **Coach's own Cards**, which go
 to KIFF from tafs cloud's body and are never read back through `draft(id:)`, get the same check before the Face ID
 (`KIFFClient.cardsUnworded`): fewer Cards drawn with KIFF's lines than the body holds is never signed, nor a Card in
-the body that opens or is scoped without KIFF's lines drawn for it, Card for Card.
+the body that opens or is scoped without KIFF's lines drawn for it, Card for Card. **KIFF's lines are drawn as the Card
+in force draws them** (`DraftCard.kiffShown`, `KIFFMapping.visible`): no direction character (U+202A–U+202E,
+U+2066–U+2069, U+200E, U+200F, U+061C), so a name in a line can't reorder how an amount beside it reads, any other
+control character a space, and a line left blank dropped. Lines that are all blank count as none, so such a Card is
+refused as unworded, never signed with nothing drawn.
 
 Each taf has one `DoorsModel` (`AppModel.doors(for:)`), shared by Setup › Starts when and its chat,
 so a door's knocks sit in the chat at their own times (`ChatItem.knock`). A paired sender's
