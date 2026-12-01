@@ -270,6 +270,48 @@ class DoorsTest {
 
   private fun signedHeader(key: String) = sent(key).single().headers["KIFF-Device-Signature"]
 
+  /**
+   * The email door's answer settings (docs/doors.md): turning "answers anyone proven" or "replies go by themselves" on lets the taf
+   * write to someone outside with no one reading first, so it's signed over exactly the request sent; turning them off is a tap.
+   * The door as tafs cloud answers it replaces the one shown.
+   */
+  @Test fun anEmailDoorsAnswerSettingsAreSignedOnAndATapOff() = runTest {
+    reads()
+    transport.answer(doors, 200, doorsBody())
+    val on = doorJson.replace("\"open\":true", "\"open\":true,\"proven_senders\":true,\"replies\":\"auto\"")
+    transport.answer("PATCH $base/door_1", 200, """{"door":$on}""")
+    transport.answer("PATCH $base/door_1", 200, """{"door":$doorJson}""")
+    val m = model()
+    m.loadDoors("refunds-1")
+    val door = m.state.value.doors["refunds-1"]!!.doors.single()
+    assertFalse("off unless set", door.provenSenders)
+    assertEquals("ask", door.replies)
+    m.setDoorAnswers("refunds-1", door, replies = "auto", provenSenders = true, reason = "Let Refunds answer anyone whose address is proven")
+    val first = sent("PATCH $base/door_1")
+    assertEquals("""{"replies":"auto","proven_senders":true}""", String(first.single().body!!))
+    assertTrue(signedHeader("PATCH $base/door_1")!!.contains(",v1="))
+    val shown = m.state.value.doors["refunds-1"]!!.doors.single()
+    assertTrue(shown.provenSenders)
+    assertEquals("auto", shown.replies)
+    // Off: a tap, never signed.
+    m.setDoorAnswers("refunds-1", shown, replies = "ask", provenSenders = false, reason = "unused")
+    val second = sent("PATCH $base/door_1").last()
+    assertEquals("""{"replies":"ask","proven_senders":false}""", String(second.body!!))
+    assertNull(second.headers["KIFF-Device-Signature"])
+    assertFalse(m.state.value.doors["refunds-1"]!!.doors.single().provenSenders)
+  }
+
+  /** Only an email door that can prove who writes takes them: an `api` door's PATCH is never sent from here. */
+  @Test fun theAnswerSettingsGoOnlyToAProvenEmailDoorAndNeverUnsigned() = runTest {
+    reads()
+    transport.answer(doors, 200, doorsBody(doors = apiDoorJson, knocks = ""))
+    val m = model()
+    m.loadDoors("refunds-1")
+    val api = m.state.value.doors["refunds-1"]!!.doors.single()
+    m.setDoorAnswers("refunds-1", api, provenSenders = true, reason = "x")
+    assertTrue(sent("PATCH $base/door_ord7").isEmpty())
+  }
+
   @Test fun anApiDoorsNewKeyIsSignedOverItsBodyAndShownOnce() = runTest {
     reads()
     transport.answer(doors, 200, doorsBody(doors = apiDoorJson, knocks = ""))

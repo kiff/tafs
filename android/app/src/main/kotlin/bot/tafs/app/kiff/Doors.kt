@@ -59,6 +59,13 @@ data class Door(
   /** Today's messages from anyone else, and their own cap. */
   @SerialName("others_today") val othersToday: Int? = null,
   @SerialName("others_limit") val othersLimit: Int? = null,
+  /**
+   * How the door answers (tafs cloud's `replies`): "ask" holds each reply to someone outside for the owner, "auto" sends it on
+   * its own. Read as tafs cloud sends it: only "auto" sends by itself, so anything else is drawn as held.
+   */
+  val replies: String = "ask",
+  /** Whether a proven sender who isn't paired starts work, as a key does (`proven_senders`): email doors only. */
+  @SerialName("proven_senders") val provenSenders: Boolean = false,
   /** tafs cloud's words for the door, shown as they are: where it stands, what a tap on it does, and where its settings are. */
   val words: DoorText? = null,
   /** A Slack or Telegram door's bot connection, a Slack door's channel, and planque's subscription: removing the door removes that subscription first. */
@@ -363,3 +370,16 @@ class DoorDraft(val id: String, val draft: Draft, val body: ByteArray) {
 /** The door an approved draft opened, and its first key, shown in this one answer only. */
 @Serializable
 data class AddedApiDoor(val door: Door, val key: IssuedKey)
+
+/** The door's answer settings, as sent to tafs cloud's `PATCH …/doors/{door}`: only the fields that change. */
+fun doorAnswersBody(replies: String? = null, provenSenders: Boolean? = null): ByteArray {
+  val fields = buildList {
+    replies?.let { add("\"replies\":\"$it\"") }
+    provenSenders?.let { add("\"proven_senders\":$it") }
+  }
+  return fields.joinToString(",", "{", "}").toByteArray()
+}
+
+/** Turning either setting on lets the taf answer someone outside with no one reading first: the fingerprint signs it. */
+fun doorAnswersWidens(replies: String?, provenSenders: Boolean?): Boolean = replies == "auto" || provenSenders == true
+

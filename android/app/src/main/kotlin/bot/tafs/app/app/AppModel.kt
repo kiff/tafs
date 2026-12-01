@@ -8954,6 +8954,22 @@ class AppModel(
     doorWork(tafId) { cloud.setDoorOpen(it, door.id, open) }
   }
 
+  /**
+   * The email door's answer settings (docs/doors.md): "answers anyone whose address is proven" (`proven_senders`) and "replies go by
+   * themselves" (`replies: auto`). Turning either on lets the taf write to someone outside with no one reading first, so it's signed
+   * over the exact request behind its own fingerprint, in [reason]'s words (tafs cloud's); turning them off is a tap. Only on an
+   * email door that can prove who writes; tafs cloud decides the rest and answers with the door as it now is.
+   */
+  suspend fun setDoorAnswers(tafId: String, door: Door, replies: String? = null, provenSenders: Boolean? = null, reason: String) {
+    val cloudId = _state.value.taf(tafId)?.cloudId
+    if (_state.value.mode != Mode.kiff || cloudId == null || door.kind != "email" || door.proof != "proven") return
+    if (replies == null && provenSenders == null) return
+    val path = cloud.doorPath(cloudId, door.id)
+    val body = bot.tafs.app.kiff.doorAnswersBody(replies, provenSenders)
+    val signature = if (bot.tafs.app.kiff.doorAnswersWidens(replies, provenSenders)) signDoor(tafId, "PATCH", path, body, reason) ?: return else null
+    doorWork(tafId) { cloud.setDoorAnswers(path, body, signature) }
+  }
+
   // MARK: A door "From another application" (`api`, docs/doors.md): New key, Revoke, open again and Remove, each signed
 
   /** The fingerprint over the exact request, as a taf's removal is signed; null where it wasn't given (the door says why). */
