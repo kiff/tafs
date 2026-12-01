@@ -1673,7 +1673,8 @@ final class TafsCloud {
             let wordsSHA256: String
             enum CodingKeys: String, CodingKey { case profileSHA256 = "profile_sha256", wordsSHA256 = "words_sha256" }
         }
-        let grant: String
+        /// planque's grant; none for a taf with no app, whose Approve names its draft alone and sends no `grant` key.
+        let grant: String?
         var shownDigest: String? = nil
         var draft: String? = nil
         var shownDraft: String? = nil
