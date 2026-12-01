@@ -903,7 +903,7 @@ export const pl: Words = {
   cts_up_to_shared: (n, other) => `Do ${n} dziennie, liczone razem z „${other}”.`,
   cts_always_asks: "Zawsze czeka na Twoje zatwierdzenie.",
   ds_title: (taf: string) => `Pozwól ${taf} pisać ze swoich drzwi e-mail`,
-  ds_intro: (taf: string) => `${taf} czyta to, co trafia do jego drzwi. Aby odpisać, potrzebuje dwóch narzędzi, każde objęte Card, którą zatwierdzisz w następnym kroku.`,
+  ds_intro: (taf: string) => `${taf} czyta to, co trafia do jego drzwi. Aby napisać jako pierwszy, potrzebuje dwóch narzędzi, każde objęte Card, którą zatwierdzisz w następnym kroku.`,
   ds_door_answer: "Odpowiedz: wysyła jedną ze stałych odpowiedzi, które zatwierdziłeś, po jej nazwie, tylko na adresy wymienione w jego Card.",
   ds_door_send: "Wyślij: wysyła wiadomość, którą napisał, dopiero gdy zatwierdzisz tę wiadomość.",
   ds_other: "Wiadomość na każdy inny adres czeka na Ciebie.",

@@ -992,7 +992,7 @@ export const en = {
   cts_always_asks: "Each one waits for your approval.",
   // A taf's door tools to connect (doors/send.ts, send_connect): the step's title, intro and a line per tool.
   ds_title: (taf: string) => `Let ${taf} write from its email door`,
-  ds_intro: (taf: string) => `${taf} reads what its door receives. To write back, it needs two tools, each under a Card you approve next.`,
+  ds_intro: (taf: string) => `${taf} reads what its door receives. To write first, it needs two tools, each under a Card you approve next.`,
   ds_door_answer: "Answer: sends one of the fixed answers you approved, by its name, only to addresses its Card lists.",
   ds_door_send: "Send: sends a message it wrote, only once you approve that message.",
   ds_other: "A message to any other address waits for you.",

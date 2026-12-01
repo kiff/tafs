@@ -896,7 +896,7 @@ export const hr: Words = {
   cts_up_to_shared: (n: string, other: string) => `Do ${n} dnevno, brojeno zajedno s „${other}“.`,
   cts_always_asks: "Svaki čeka vaše odobrenje.",
   ds_title: (taf: string) => `Neka ${taf} piše sa svojih vrata za e-poštu`,
-  ds_intro: (taf: string) => `${taf} čita ono što stigne na njegova vrata. Da bi odgovarao, treba mu dva alata, svaki ograničen Cardom koji odobravate u sljedećem koraku.`,
+  ds_intro: (taf: string) => `${taf} čita ono što stigne na njegova vrata. Da bi pisao prvi, treba mu dva alata, svaki ograničen Cardom koji odobravate u sljedećem koraku.`,
   ds_door_answer: "Odgovori: šalje jedan od stalnih odgovora koje ste odobrili, po njegovu nazivu, samo na adrese koje navodi njegov Card.",
   ds_door_send: "Pošalji: šalje poruku koju je napisao, tek kad odobrite tu poruku.",
   ds_other: "Poruka na bilo koju drugu adresu čeka vas.",

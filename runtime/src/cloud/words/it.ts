@@ -903,7 +903,7 @@ export const it: Words = {
   cts_up_to_shared: (n, other) => `Fino a ${n} al giorno, contati insieme a «${other}».`,
   cts_always_asks: "Aspetta sempre la tua approvazione.",
   ds_title: (taf: string) => `Lascia che ${taf} scriva dalla sua porta email`,
-  ds_intro: (taf: string) => `${taf} legge ciò che riceve la sua porta. Per rispondere, gli servono due strumenti, ciascuno legato a una Card che approvi subito dopo.`,
+  ds_intro: (taf: string) => `${taf} legge ciò che riceve la sua porta. Per scrivere per primo, gli servono due strumenti, ciascuno legato a una Card che approvi subito dopo.`,
   ds_door_answer: "Rispondere: invia una delle risposte fisse che hai approvato, per nome, solo agli indirizzi che la sua Card elenca.",
   ds_door_send: "Inviare: invia un messaggio che ha scritto, solo dopo che hai approvato quel messaggio.",
   ds_other: "Un messaggio a qualsiasi altro indirizzo aspetta te.",

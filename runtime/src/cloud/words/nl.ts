@@ -903,7 +903,7 @@ export const nl: Words = {
   cts_up_to_shared: (n, other) => `Tot ${n} per dag, samen geteld met ‘${other}’.`,
   cts_always_asks: "Wacht altijd op je goedkeuring.",
   ds_title: (taf: string) => `Laat ${taf} schrijven vanuit zijn e-maildeur`,
-  ds_intro: (taf: string) => `${taf} leest wat zijn deur ontvangt. Om terug te schrijven, heeft hij twee tools nodig, elk gebonden aan een Card die je hierna goedkeurt.`,
+  ds_intro: (taf: string) => `${taf} leest wat zijn deur ontvangt. Om zelf als eerste te schrijven, heeft hij twee tools nodig, elk gebonden aan een Card die je hierna goedkeurt.`,
   ds_door_answer: "Antwoorden: stuurt een van de vaste antwoorden die je hebt goedgekeurd, op naam, alleen naar adressen die zijn Card noemt.",
   ds_door_send: "Versturen: stuurt een bericht dat hij schreef, pas zodra je dat bericht goedkeurt.",
   ds_other: "Een bericht naar elk ander adres wacht op jou.",
