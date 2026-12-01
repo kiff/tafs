@@ -814,6 +814,7 @@ export const nl: Words = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: ${who} beantwoord`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} heeft ${who}${about} beantwoord:`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}: een antwoord aan ${who} wacht op je`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}: ${who} wacht op je antwoord`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf} kon ${who}${about} niet beantwoorden, en het bericht wacht op je: er is niets verstuurd. Open de tafs-app om te antwoorden.`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf} schreef een antwoord aan ${who}${about}, en het wacht op je: er is niets verstuurd. Het is vastgehouden. Reden: ${reasons}. Open de tafs-app om het te lezen en verstuur of verwerp het daar.`,
   door_mail_reasons_join: "; ",

@@ -814,6 +814,7 @@ export const pt: Words = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: respondeu a ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} respondeu a ${who}${about}:`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}: uma resposta a ${who} aguarda por si`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}: ${who} aguarda a sua resposta`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf} não conseguiu responder a ${who}${about}, e a mensagem aguarda por si: nada foi enviado. Abra a app tafs para responder.`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf} escreveu uma resposta a ${who}${about}, e ela aguarda por si: nada foi enviado. Ficou retida. Motivo: ${reasons}. Abra a app tafs para a ler e, aí, envie-a ou descarte-a.`,
   door_mail_reasons_join: "; ",

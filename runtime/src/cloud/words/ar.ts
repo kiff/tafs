@@ -588,6 +588,7 @@ export const ar: Partial<Words> = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: تم الرد على ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `ردّ ${taf} على ${who}${about}:`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}: رد إلى ${who} ينتظرك`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}: ${who} بانتظار ردك`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `لم يتمكن ${taf} من الرد على ${who}${about}، والرسالة تنتظرك: لم يُرسل أي شيء. افتح تطبيق tafs للرد عليها.`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `كتب ${taf} ردًا إلى ${who}${about}، وهو ينتظرك: لم يُرسل أي شيء. سبب الاحتجاز: ${reasons}. افتح تطبيق tafs لقراءته، ثم أرسله أو تجاهله هناك.`,
   door_mail_reasons_join: "؛ ",

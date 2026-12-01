@@ -809,6 +809,7 @@ export const lv: Words = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: atbildēts ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} atbildēja ${who}${about}:`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}: atbilde ${who} gaida tevi`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}: ${who} gaida tavu atbildi`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf} nevarēja atbildēt ${who}${about}, un ziņa gaida tevi: nekas netika nosūtīts. Atver lietotni tafs, lai atbildētu.`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf} uzrakstīja atbildi ${who}${about}, un tā gaida tevi: nekas netika nosūtīts. Aizturēšanas iemesls: ${reasons}. Atver lietotni tafs, lai to izlasītu, un tur to nosūti vai atmet.`,
   door_mail_reasons_join: "; ",

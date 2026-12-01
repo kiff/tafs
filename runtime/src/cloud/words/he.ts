@@ -586,6 +586,7 @@ export const he: Partial<Words> = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: נשלחה תשובה ל-${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} ענה ל-${who}${about}:`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}: תשובה ל-${who} ממתינה לך`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}: ${who} ממתין לתשובתך`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf} לא הצליח לענות ל-${who}${about}, וההודעה ממתינה לך: שום דבר לא נשלח. פתח את אפליקציית tafs כדי לענות.`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf} כתב תשובה ל-${who}${about}, והיא ממתינה לך: שום דבר לא נשלח. סיבת העיכוב: ${reasons}. פתח את אפליקציית tafs כדי לקרוא אותה, ושם שלח אותה או בטל אותה.`,
   door_mail_reasons_join: "; ",

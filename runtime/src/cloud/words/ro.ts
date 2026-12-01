@@ -809,6 +809,7 @@ export const ro: Words = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: a răspuns către ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} a răspuns către ${who}${about}:`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}: un răspuns pentru ${who} vă așteaptă`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}: ${who} așteaptă răspunsul dvs.`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf} nu a putut răspunde către ${who}${about}, iar mesajul vă așteaptă: nu s-a trimis nimic. Deschideți aplicația tafs pentru a răspunde.`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf} a scris un răspuns pentru ${who}${about}, iar acesta vă așteaptă: nu s-a trimis nimic. Motivul reținerii: ${reasons}. Deschideți aplicația tafs pentru a-l citi, apoi trimiteți-l sau renunțați la el acolo.`,
   door_mail_reasons_join: "; ",
