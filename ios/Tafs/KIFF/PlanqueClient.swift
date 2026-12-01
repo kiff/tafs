@@ -607,6 +607,13 @@ final class PlanqueClient {
         _ = try await raw("DELETE", "grants/\(escaped(grantID))/triggers/\(escaped(trigger))", body: nil)
     }
 
+    /// Ends a sign-in the owner cancelled on the vendor's page (kiff/planque#604): every link planque gave for it is
+    /// refused from then on, a sign-in nobody confirmed is revoked at the vendor, and a connected grant keeps its
+    /// connection. Signed as a disconnect is, with an empty object.
+    func cancelSignIn(grantID: String) async throws {
+        _ = try await raw("POST", "grants/\(escaped(grantID))/sign-in/cancel", body: Data("{}".utf8))
+    }
+
     /// Removes the grant's tools from KIFF and revokes its token at the vendor.
     func disconnect(grantID: String) async throws -> Grant {
         try await send("DELETE", "grants/\(escaped(grantID))", body: Optional<[String: String]>.none)
