@@ -666,7 +666,8 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       }
       if (holdsReply(door, reply) || concerns.length > 0) {
         await holdReply(ctx, tenant, taf, { ref, reply: { ...reply, run: runID }, text, at: ctx.now.toISOString(),
-          ...(concerns.length ? { concerns: concerns.map((c) => concernWords(wordsIn("en"), c)), concern_codes: concerns } : {}) });
+          ...(concerns.length ? { concerns: concerns.map((c) => concernWords(wordsIn("en"), c)), concern_codes: concerns } : {}),
+          ...(partial ? { partial: true as const } : {}) });
         await stamp({ ...base, status: "held" });
         await tellOwner(ctx, tenant, taf, (w) => w.door_reply_waiting(reply.name || reply.to, taf.name), `reply-${ref}`, "knock");
         await mailOwnerHeld(ctx, cfg, tenant, taf, reply, ref, text, concerns);
@@ -908,9 +909,17 @@ export async function answerHeldReply(ctx: DoorsContext, owner: Owner, taf: Taf,
     if (!door || !app) throw new DoorError(409, "the door this reply goes through was removed");
     // A fresh idempotency key: this send is the owner's, made once, now.
     const out = await sendReply(ctx, cfg, owner.tenant, taf, door, held.reply, text, `${held.ref}:sent`);
-    await stamp(out.sent);
     state = out.sent.status;
-    if (out.retry) throw new DoorError(503, "the door's provider didn't take it just now; try again");
+    if (out.retry) { await stamp(out.sent); throw new DoorError(503, "the door's provider didn't take it just now; try again"); }
+    if (held.partial && !held.cant_do && out.sent.status === "sent") {
+      // The taf's reply, held and now sent by the owner, left part of what was asked for them: the message still
+      // waits, as it would have had it gone on its own.
+      await stamp({ ...out.sent, waits: true });
+      await store.put(key, { ref: held.ref, reply: held.reply, text: "", at: ctx.now.toISOString(), cant_do: "partial" } satisfies HeldReply, addDays(ctx.now, DOOR.replyDays));
+      await tellChange(owner.tenant, "taf", taf.id, { push: ctx.push, apns: ctx.apns });
+      return { run, state };
+    }
+    await stamp(out.sent);
   }
   await store.remove(key);
   await update<{ runs: string[] }>(store, doorKeys.heldReplies(owner.tenant, taf.id), (read) => ({ runs: (read?.runs ?? []).filter((r) => r !== run) }), addDays(ctx.now, DOOR.replyDays));
@@ -1035,8 +1044,8 @@ export function replyText(taf: Taf, r: Run, reply: Pick<Reply, "attachments" | "
   const notes: string[] = [];
   if (reply.attachments) notes.push(`I read only the text of your message; I didn't open its ${reply.attachments === 1 ? "attachment" : `${reply.attachments} attachments`}.`);
   if (reply.cut) notes.push(`Your message was long, so I read its first ${DOOR.maxChars.toLocaleString("en")} characters.`);
-  // The owner's marker never reaches the writer, wherever the taf put it.
-  const body = withoutDisclosure(answer.replace(FOR_OWNER_ANY, "").replace(/\n{3,}/g, "\n\n").trim() || answer, taf.writesFor);
+  // The owner's marker never reaches the writer, wherever the taf put it: with nothing else said, nothing of it remains.
+  const body = withoutDisclosure(answer.replace(FOR_OWNER_ANY, "").replace(/\n{3,}/g, "\n\n").trim() || "Done. I have nothing to add.", taf.writesFor);
   return [disclosureLineFor({ writesFor: taf.writesFor }, body), body, ...(notes.length ? [notes.join(" ")] : [])].join("\n\n");
 }
 

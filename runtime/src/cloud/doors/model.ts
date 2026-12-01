@@ -231,6 +231,8 @@ export interface HeldReply {
   concerns?: string[];
   /** The same as codes (guard.ts `Concern`), so each reader gets them in their language. */
   concern_codes?: Concern[];
+  /** The taf left part of what was asked for the owner (FOR_OWNER): once the owner sends this reply, the message still waits. */
+  partial?: true;
   /**
    * The taf couldn't do what was asked, as it said with CANT_DO and a reason (`no_app`: the app it needs isn't
    * connected; `other`: no tool for it, something failed, or no reason given), or its run stopped before an answer
