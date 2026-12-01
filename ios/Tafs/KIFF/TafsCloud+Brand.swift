@@ -14,12 +14,19 @@ extension TafsCloud {
             let vat: String
         }
 
-        /// A link as the kit keeps it: the host as read and in ASCII (punycode), so a prompt names it as it resolves.
+        /// A link as signed: its label and URL, and its host in ASCII (punycode), which is the signed URL's own host. The
+        /// screen draws that host only, never the Unicode form tafs cloud sends beside it, so a link can't be drawn as one
+        /// site and signed to another.
         struct Link: Equatable {
             let label: String
             let url: String
             let hostASCII: String
-            let host: String
+
+            /// The signed URL's host, lower case, as it resolves: https only.
+            var urlHost: String? {
+                guard let u = URL(string: url), u.scheme == "https", let h = u.host, !h.isEmpty else { return nil }
+                return h.lowercased()
+            }
         }
 
         /// The kit's logo on tafs cloud's own host: a PNG drawn again from what was uploaded.
@@ -66,19 +73,23 @@ extension TafsCloud {
                 ])
             }
 
+            /// Every link's host is its signed URL's own.
+            var hostsSigned: Bool { links.allSatisfy { $0.urlHost != nil && $0.urlHost == $0.hostASCII.lowercased() } }
+
             /// Every line the screen draws, hosts included.
             var drawnLines: [String] {
                 var lines: [String] = [name, signature, company.legalName, company.registry, company.address, company.vat, accent, ink]
                 lines.append(contentsOf: Array(footer.keys))
                 lines.append(contentsOf: Array(footer.values))
-                for link in links { lines.append(contentsOf: [link.label, link.url, link.hostASCII, link.host]) }
+                for link in links { lines.append(contentsOf: [link.label, link.url, link.hostASCII]) }
                 return lines
             }
 
-            /// Readable as the kit the mail uses: its hash rebuilds, what's drawn is exactly what was hashed, and no line
+            /// Readable as the kit the mail uses: its hash rebuilds, what's drawn is exactly what was hashed, each link's host
+            /// is its signed URL's, and no line
             /// holds a character `visible` would change (tafs cloud refuses them when a kit is signed, so one here is never drawn).
             var readable: Bool {
-                hashMatches && drawnForm == signedForm && drawnLines.allSatisfy { KIFFMapping.visible($0) == $0 }
+                hashMatches && drawnForm == signedForm && hostsSigned && drawnLines.allSatisfy { KIFFMapping.visible($0) == $0 }
             }
         }
 
@@ -154,9 +165,8 @@ extension TafsCloud {
             }
             var links: [Link] = []
             for l in v["links"]?.array ?? [] {
-                guard let label = l["label"]?.string, let url = l["url"]?.string,
-                      let ascii = l["host_ascii"]?.string, let host = l["host"]?.string else { return nil }
-                links.append(Link(label: label, url: url, hostASCII: ascii, host: host))
+                guard let label = l["label"]?.string, let url = l["url"]?.string, let ascii = l["host_ascii"]?.string else { return nil }
+                links.append(Link(label: label, url: url, hostASCII: ascii))
             }
             var logo: Logo? = nil
             if let lv = v["logo"], lv != .null {

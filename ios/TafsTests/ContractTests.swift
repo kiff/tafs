@@ -209,6 +209,7 @@ final class ContractTests: XCTestCase {
         XCTAssertEqual(kit.company.vat, "EE100000000")
         XCTAssertEqual(kit.footer["fr"], "Répondez à cet e-mail pour nous écrire.")
         XCTAssertEqual(kit.links.map(\.hostASCII), ["acme.example", "play.google.com"])
+        XCTAssertEqual(kit.links.map(\.urlHost), ["acme.example", "play.google.com"], "each host is its signed URL's")
         XCTAssertNil(kit.logo)
         XCTAssertEqual(brand.ownHosts, ["acme.example"])
         XCTAssertEqual(brand.limits.logoTypes, ["image/png", "image/jpeg"])
@@ -237,6 +238,17 @@ final class ContractTests: XCTestCase {
             XCTAssertNil(drawnElsewhere.kit, "drawn \(change.0) isn't the signed one")
             XCTAssertTrue(drawnElsewhere.kitUnread)
         }
+
+        // A link whose host is sent as another site than its signed URL's: unread, never drawn as that site.
+        guard case .object(var a4) = try brandAnswer("brand-kit.json"), case .object(var k4)? = a4["kit"],
+              case .array(var links4)? = k4["links"], case .object(var first)? = links4.first else { return XCTFail() }
+        first["host_ascii"] = .string("evil.example")
+        links4[0] = .object(first)
+        k4["links"] = .array(links4)
+        a4["kit"] = .object(k4)
+        let elsewhere = try TafsCloud.Brand.read(try JCS.canonical(.object(a4)))
+        XCTAssertNil(elsewhere.kit, "a host that isn't the signed URL's")
+        XCTAssertTrue(elsewhere.kitUnread)
 
         // A direction character in a line, hashed and drawn alike: never drawn.
         guard case .object(var a) = try brandAnswer("brand-kit.json"), case .object(var k3)? = a["kit"],
