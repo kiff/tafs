@@ -344,6 +344,8 @@ days count, of its last 10 runs that ended and its schedule's last 20 times.
   - `coach` opens Coach with `say` in its message box, to narrow what the taf reads, so each piece fits one run.
   - `credits` opens Plan & usage: "Add credits" for someone with `billing.manage`, "Ask an admin for credits" for anyone else.
   - A line with no fix has none, and an app that reads only `lines` sees what it always did.
+  - The apps draw each line and each fix's `words` with no direction character, as every line from tafs cloud
+    (Android `HealthLines` through `KiffMapping.visible`, `HealthLinesScreenTest`).
 - **Never counted:** a skip for a halt or a version switch; a run paused for its
   owner; a run its owner stopped; a run already shown as needing them or as retrying; and an
   outcome this code doesn't know.
