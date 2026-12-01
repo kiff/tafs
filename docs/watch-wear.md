@@ -294,7 +294,7 @@ dismissed state, an ask to one taf, alerts per taf), flipped as each lands.
 lists and each ask that ended (Coach's or a taf's answer) is one line of the Inbox, newest first, kept on the watch until it's
 dismissed: its taf, its words, and a blue dot while it's unread. An answer opens its result card (from the line alone if the app
 was put away since), which reads it; a held call shows what it wants, and its amount, while Needs you still holds it, and a tap reads it and opens
-it whole (step vi), where Refuse and Approve on your phone are; else it says "Already answered, or it ended.". Each line has **Dismiss**, and
+it whole (step vi), where Refuse and Approve on your phone are; else it says "Already answered, or it ended.". Each line has **Dismiss**, its own row under the line (inside the line's card until 0.4.12, which made the card reach the face's narrow foot), and
 **Clear read** takes every read line away; either stays taken away while the phone still lists the line (its id is kept, and
 dropped once the phone no longer lists it), so a read never brings it back; a lock clears the lines but keeps those bare ids, so a dismissed line doesn't come back
 unread after it. **When the Inbox can't be kept** (locked, or no screen lock), nothing is stored and the page shows what the
@@ -447,6 +447,11 @@ The watch shares the phone's package, and Play needs every `versionCode` on the 
 the watch's builds. The phone counts up by one from 1 (docs/android-app.md, Versions). **The watch has its own band: it
 counts up by one from 400,000,001** (`android/wear/build.gradle.kts`), so the two never meet. Its `versionName` is its own
 (`0.x` until it's on Play).
+
+**400,000,017 (0.4.12)** answers Play's round-screen rejection of 0.4.0 (26 Nov, Wear app quality) in full: lists 8 % in
+from the sides, an Inbox line's Dismiss in its own row, and the screenshot test holding the face's sides and top at the default
+font on 192, 198 and 225 dp ("Every screen that scrolls…" below), with Khmer's Western digits. Its notes are 0.4.11's, all still
+true. For Play's production review with the listing's tile line.
 
 **400,000,006 (0.4.1)** is the owner's Watch Coach build (the mockup approved 19 Nov): W2 (Sent stays until the answer), W3
 (the answer you can't miss), W4 (Ask Coach as one conversation), W7 (colour by meaning), W8 and W9 (round screens, Send at the
@@ -808,7 +813,7 @@ watch doesn't know is shown as Open on phone, never guessed at.
 
 - **Every screen that scrolls shows where you are, and fits a round face** (0.4.11; Wear OS app quality; parity row 34). Each list is a
   `WatchList`: Wear's `ScreenScaffold` draws its scroll indicator at the edge, and the list is held in from the face's edge, the
-  sides at 5.2 % of the width and the top and foot at 10 % of the height unless the screen sets its own (`roundPadding`). Screens
+  sides at 8 % of the width (5.2 % until 0.4.12, which let cards and chips reach past the curve) and the top and foot at 10 % of the height unless the screen sets its own (`roundPadding`). Screens
   laid out as one piece (Not sure it arrived, Not sent, Transcribing, Deleted: `Centered`) stay centred while they fit, and at a
   large font size open at their top and scroll (crown or swipe), with the indicator. Paged screens (the main pages, a taf's chat,
   page and settings) show their page dots, and their lists stop above them (`PAGE_DOTS_ROOM`), so no line rests under a dot;
@@ -818,7 +823,13 @@ watch doesn't know is shown as Open on phone, never guessed at.
   (`stateLine`, in the style it's drawn in, against `roomAt`, 6 dp clear of the curve each side, and bounded to that room): where it won't fit, in a longer language or at a large font size,
   it's "● Recording" alone. The seconds left show under the button, and TalkBack reads the limit in full. The **round-fit check** draws every screen of `WearV2Screenshots` at Play's smallest round face
   (192 dp) and the Galaxy Watch 5's two (198 and 225 dp), at the default and the largest font size (1.24), with what falls outside
-  the face shaded red, and the recording screen in French and Hindi too: `./gradlew :wear:testDebugUnitTest --tests 'bot.tafs.wear.WearV2Screenshots' -PwearRoundFit=<folder>`.
+  the face shaded red, and the recording screen in French and Hindi too: `./gradlew :wear:testDebugUnitTest --tests 'bot.tafs.wear.WearV2Screenshots' -PwearRoundFit=<folder>`. **It fails a screen** (from 0.4.12; Play rejected 0.4.0 on 26 Nov for a top line cut at a round face's sides) that draws anything
+  past the face's sides at the default font size, the middle 60 % of its height, on every face (`pastTheSides`, at most
+  `SIDE_SLACK` pixels of a curve's anti-aliasing), or past its top, the top 20 % (`pastTheTop`, where Play's own example was);
+  a list's next row at the foot is left out, as it's how a watch says there's more, and so are a taf's chat's earlier turns
+  above, since it opens at its latest (`peeksAbove`). At the largest font, a tall card's corners can reach past the edge at the list's fold under its text: that's
+  printed, not held. Every `WearV2Screenshots` run holds it at the Galaxy Watch 5's two faces; `-PwearRoundFit` adds 192 dp and
+  the largest font.
 - **Refuse and Halt from the wrist** are signed by the phone with its signing key and no prompt of its own, as a
   notification's Refuse on iPhone: they only take authority away. The phone acts only on a message from the paired watch
   running this app, and the watch sends one only while it has a screen lock and is unlocked; otherwise it says to set one

@@ -894,6 +894,7 @@ export const he: Partial<Words> = {
   card_step_exact: "בדיוק על מה חותמים",
   card_step_give_fingerprint: "אישור בטביעת אצבע",
   card_step_give_face: "אישור בזיהוי פנים",
+  chat_continued: "המשך אחרי הפסקה: ה-taf עדיין רואה את ההודעות האחרונות שלמעלה.",
   chat_delete_item: "מחיקת השיחה",
   chat_delete_confirm_title: "למחוק את השיחה הזו?",
   chat_delete_confirm_body: "ההודעות שלה והקבצים שהוספת אליה נמחקים עכשיו, לתמיד. כל מה ש-taf שמר ב„מה שהוא זוכר“ נשאר עד שתסיר אותו. מה שכבר בוצע נשאר בוצע, ועדיין אפשר לראות אותו ב-Record שלך.",

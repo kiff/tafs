@@ -902,6 +902,7 @@ export const et: Words = {
   card_step_exact: "Täpselt see, mida allkirjastad",
   card_step_give_fingerprint: "Kinnita sõrmejäljega",
   card_step_give_face: "Kinnita näoga",
+  chat_continued: "Jätkub pärast pausi: taf näeb endiselt ülal olevaid viimaseid sõnumeid.",
   chat_delete_item: "Kustuta vestlus",
   chat_delete_confirm_title: "Kas kustutada see vestlus?",
   chat_delete_confirm_body: "Selle sõnumid ja failid, mille sa lisasid, kustutatakse nüüd jäädavalt. See, mille taf salvestas jaotisesse „Mida see mäletab“, jääb alles, kuni sa selle eemaldad. Mis on juba tehtud, jääb tehtuks ja näed seda endiselt jaotises Logi.",

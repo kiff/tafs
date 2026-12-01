@@ -909,6 +909,7 @@ export const ja: Words = {
   card_step_exact: "署名する内容そのもの",
   card_step_give_fingerprint: "指紋で承認",
   card_step_give_face: "顔で承認",
+  chat_continued: "間が空いたあとの続きです：tafは上の最近のメッセージを引き続き見られます。",
   chat_delete_item: "会話を削除",
   chat_delete_confirm_title: "この会話を削除しますか？",
   chat_delete_confirm_body: "メッセージと、あなたが追加したファイルは、今すぐ完全に削除されます。tafが「覚えていること」に保存した内容は、あなたが削除するまで残ります。すでに行われたことは取り消されず、「記録」で引き続き確認できます。",

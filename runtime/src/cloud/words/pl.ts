@@ -909,6 +909,7 @@ export const pl: Words = {
   card_step_exact: "Dokładnie to, co podpisujesz",
   card_step_give_fingerprint: "Zatwierdź odciskiem palca",
   card_step_give_face: "Zatwierdź twarzą",
+  chat_continued: "Kontynuacja po przerwie: taf nadal widzi ostatnie wiadomości powyżej.",
   chat_delete_item: "Usuń rozmowę",
   chat_delete_confirm_title: "Usunąć tę rozmowę?",
   chat_delete_confirm_body: "Jej wiadomości i pliki dodane przez Ciebie zostaną teraz usunięte na zawsze. To, co taf zapisał w „Co pamięta”, zostaje, dopóki tego nie usuniesz. To, co już zrobiono, pozostaje zrobione i nadal zobaczysz to w Rejestrze.",

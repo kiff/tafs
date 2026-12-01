@@ -66,7 +66,7 @@ internal fun roundPadding(width: Dp, height: Dp, top: Dp? = null, bottom: Dp? = 
 internal val PAGE_DOTS_ROOM: Dp = 20.dp
 
 /** Wear's list margin on a round face, as a share of its width. */
-internal const val SIDE_SHARE = 0.052f
+internal const val SIDE_SHARE = 0.08f
 
 /** The room above the first item and under the last, as a share of the height, where a round face is narrowest. */
 internal const val END_SHARE = 0.1f

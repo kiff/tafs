@@ -3107,7 +3107,8 @@ export interface ThreadMessage {
   id: string;
   at: string;
   from: "owner" | "taf";
-  kind: "kickoff" | "message";
+  /** `continued`: the first item of a chat that follows on from one that went quiet (keepContinued), tafs cloud's words, with `note`. */
+  kind: "kickoff" | "message" | "continued";
   text: string;
   session: string;
   /**
@@ -3239,9 +3240,18 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
   const usage: ThreadUsage | undefined = taf.job === SETUP_JOB ? { turns: 0, tokens_in: 0, cache_read_tokens: 0, cost_micro_usd: 0 } : undefined;
   /** Each chat's rules agreement, from the events read here: an approval over a Card waits on it (rulesFirst). */
   const agreements = new Map<string, ReturnType<typeof rulesAgreement>>();
+  // Each chat that follows on from one that went quiet (keepContinued): its first item is tafs cloud's line saying so.
+  const continued = new Map(await Promise.all(read.filter((r) => r && r.session.kind === "chat").map(async (r) => {
+    const kept = deps.coach ? await deps.coach.get(continuedKey(me.tenantID, r!.session.id)).catch(() => undefined) as { at?: unknown } | undefined : undefined;
+    return [r!.session.id, typeof kept?.at === "string" ? kept.at : undefined] as const;
+  })));
   for (const r of read) {
     if (!r) continue;
     agreements.set(r.session.id, rulesAgreement(r.events));
+    const carried = continued.get(r.session.id);
+    if (carried) {
+      messages.push({ id: `continued.${r.session.id}`, at: carried, from: "taf", kind: "continued", text: wordsIn(lang).chat_continued, session: r.session.id, note: true });
+    }
     if (usage) {
       for (const e of r.events) {
         if (e.kind !== "usage") continue;
@@ -3839,9 +3849,16 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     typeof (c.component as { grant?: unknown }).grant === "string");
   const waiting = naming("approval");
   const signIns = naming("sign_in");
-  if (!waiting.length && !signIns.length) return;
+  // A taf with no app's approval names its draft alone (kiff/agents' show tool), and Approve signs it as a Cards step
+  // (decideNoApp): marked so, or the phones, which sign such a card only on tafs cloud's mark, never approve it.
+  const noApp = components.filter((c) => {
+    const card = c.component as { type?: unknown; grant?: unknown; draft?: unknown } | undefined;
+    return !c.answer && card?.type === "approval" && !card.grant && typeof card.draft === "string" && card.draft !== "";
+  });
+  if (!waiting.length && !signIns.length && !noApp.length) return;
   const grants = await grantsForMarks(me, proof, deps);
   if (!grants) return;
+  await markNoApp(event, noApp, grants, deps);
   markWider([...waiting, ...signIns], grants, langOf(event));
   const can = (new URLSearchParams(event.rawQueryString ?? "").get("can") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
   const flags = readFlags();
@@ -3915,6 +3932,23 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     }
     const takes = takesOf(step, confirmKey);
     c.component = { ...card, signs: { ...signsOf(step, draft, lang, grant), ...(takes ? { takes } : {}) } };
+  }
+}
+
+/**
+ * A taf with no app's approval cards, marked as Approve would take them: `signs: {card: true, takes}` where decideNoApp
+ * would sign the draft (KIFF shows it unconfirmed, with a version and no Card at all, and planque holds no grant for its
+ * agent), with the key KIFF names for it; else nothing to sign (`takes: "none"`), and a tap reads it again or is answered.
+ * The draft unread in time is nothing to sign, never a guess.
+ */
+async function markNoApp(event: HTTPEvent, cards: ThreadComponent[], grants: ApprovalGrant[], deps: Deps): Promise<void> {
+  for (const c of cards) {
+    const card = c.component as { draft: string };
+    const info = await within(draftInfo(bearer(event), card.draft, deps.fetch, deps.kiffBase), SIGNS_READ_MS).catch(() => undefined);
+    const signs = !!info && info.status === "draft" && !!info.version && !!info.agent && Array.isArray(info.cards) && info.cards.length === 0 &&
+      !grants.some((g) => g.request?.agent === info.agent);
+    const takes = signs ? takesOf("cards", info!.confirmKey ?? "critical") : "none";
+    c.component = { ...card, signs: { card: signs, takes } } as ThreadComponent["component"];
   }
 }
 
@@ -5527,6 +5561,7 @@ async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: 
   const told = notify ?? await tafChatNotify(event, me, taf, deps);
   const began = deps.now?.() ?? new Date();
   const run = await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, input, at, ai, told));
+  if (at.live) await keepContinued(me.tenantID, run, deps);
   // Only a run this send started read the page: a card's answer went on in its own run, without it.
   const read = page && startedBy(run, began) ? page.host : undefined;
   if (read) await keepPageRead(me, run.id, read, deps);
@@ -7887,6 +7922,24 @@ async function granted(event: HTTPEvent, agent: string, at: RunAt, deps: Deps): 
 }
 
 /** Whether the run opened its chat: a reopened chat never, a new one always, a live one as kiff/agents says. */
+/** Where tafs cloud keeps that a chat follows on from a quiet one, and when its first run began (keepContinued). */
+export const continuedKey = (tenant: string, session: string) => `${tenant}#continued#${session}`;
+/** How long that's kept: past any chat the thread still shows. */
+export const CONTINUED_KEPT_MS = 90 * 24 * 3600_000;
+
+/**
+ * A live message that opened a chat following on from one that went quiet (kiff/agents' `follows`): kept, so the thread
+ * starts that chat with tafs cloud's line saying the taf has the last messages above (chat_continued). To the person it's
+ * one chat; the taf reads those messages (kiff/agents#727). Any other new chat (the first, or after an archive) gets none.
+ * A write that fails loses only the line.
+ */
+async function keepContinued(tenant: string, run: { session?: unknown; new_session?: unknown; follows?: unknown; created?: unknown }, deps: Deps): Promise<void> {
+  if (!deps.coach || run.new_session !== true || typeof run.follows !== "string" || !run.follows || typeof run.session !== "string" || !run.session) return;
+  const at = typeof run.created === "string" && run.created ? run.created : (deps.now?.() ?? new Date()).toISOString();
+  const now = deps.now?.() ?? new Date();
+  await deps.coach.put(continuedKey(tenant, run.session), { at, follows: run.follows }, new Date(now.getTime() + CONTINUED_KEPT_MS)).catch(() => undefined);
+}
+
 function newSession(at: RunAt, run: Run): boolean {
   if (at.session) return false;
   return at.live ? run.new_session === true : true;
@@ -8319,6 +8372,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
         first = await run.next();
         timing.mark("first_event");
         if (!first.done && first.value.event === "run") await tellTafChat(me.tenantID, me.subject, taf, deps);
+        if (!first.done && first.value.event === "run" && at.live) await keepContinued(me.tenantID, (first.value.data ?? {}) as Record<string, unknown>, deps);
         // Only a run this send started read the page (startedBy): a card's answer goes on in its own run, without it.
         const started = first.done || first.value.event !== "run" ? undefined : first.value.data as { id?: unknown; created?: unknown } | undefined;
         if (page && started && typeof started.id === "string" && startedBy(started, began)) {

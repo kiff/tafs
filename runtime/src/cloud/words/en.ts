@@ -1006,6 +1006,7 @@ export const en = {
   // Deleting a conversation (DELETE /v1/tafs/{id}/chats/{session}): sent with the chats list, so the failed line is on the phone
   // when the network fails; chat_delete_busy is the 409's. Only what the delete removes: messages and attachments, not
   // delivered files, what it remembers, or the record of what was done.
+  chat_continued: "Continued after a break: the taf can still see the last messages above.",
   chat_delete_item: "Delete conversation",
   chat_delete_confirm_title: "Delete this conversation?",
   chat_delete_confirm_body: "Its messages and the files you added to it are deleted now, for good. Anything a taf saved in “What it remembers” stays until you remove it. What was already done stays done, and you can still see it in your Record.",

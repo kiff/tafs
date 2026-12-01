@@ -906,6 +906,7 @@ export const ko: Words = {
   card_step_exact: "내가 서명하는 내용 그대로",
   card_step_give_fingerprint: "지문으로 승인",
   card_step_give_face: "얼굴로 승인",
+  chat_continued: "잠시 멈췄다가 이어집니다: taf는 위의 최근 메시지를 계속 볼 수 있습니다.",
   chat_delete_item: "대화 삭제",
   chat_delete_confirm_title: "이 대화를 삭제할까요?",
   chat_delete_confirm_body: "메시지와 내가 추가한 파일은 지금 영구적으로 삭제됩니다. taf가 '기억하는 것'에 저장한 내용은 내가 지울 때까지 남습니다. 이미 한 일은 그대로이며, '기록'에서 계속 볼 수 있습니다.",

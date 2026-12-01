@@ -902,6 +902,7 @@ export const lt: Words = {
   card_step_exact: "Tiksliai tai, ką pasirašote",
   card_step_give_fingerprint: "Patvirtinti piršto atspaudu",
   card_step_give_face: "Patvirtinti veidu",
+  chat_continued: "Tęsiama po pertraukos: taf vis dar mato paskutines žinutes viršuje.",
   chat_delete_item: "Ištrinti pokalbį",
   chat_delete_confirm_title: "Ištrinti šį pokalbį?",
   chat_delete_confirm_body: "Jo žinutės ir failai, kuriuos pridėjote, dabar ištrinami visam laikui. Tai, ką taf išsaugojo skiltyje „Ką jis prisimena“, lieka, kol to nepašalinsite. Kas jau padaryta, lieka padaryta, ir tai vis dar matysite skiltyje „Žurnalas“.",

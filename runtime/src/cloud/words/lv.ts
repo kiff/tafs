@@ -902,6 +902,7 @@ export const lv: Words = {
   card_step_exact: "Tieši tas, ko tu paraksti",
   card_step_give_fingerprint: "Apstiprināt ar pirksta nospiedumu",
   card_step_give_face: "Apstiprināt ar seju",
+  chat_continued: "Turpināts pēc pārtraukuma: taf joprojām redz pēdējās ziņas augstāk.",
   chat_delete_item: "Dzēst sarunu",
   chat_delete_confirm_title: "Vai dzēst šo sarunu?",
   chat_delete_confirm_body: "Tās ziņas un faili, ko tu pievienoji, tagad tiek dzēsti uz visiem laikiem. Tas, ko taf saglabāja sadaļā “Ko tas atceras”, paliek, līdz tu to noņem. Kas jau izdarīts, paliek izdarīts, un tu to joprojām redzi sadaļā “Žurnāls”.",
