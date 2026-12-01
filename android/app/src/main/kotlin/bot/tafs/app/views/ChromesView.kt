@@ -215,7 +215,7 @@ fun ChromesSheet(
               // replaces, starting on the same profile, else the one alike; with none picked it's a new Chrome, as before.
               if (paired.isNotEmpty()) {
                 Text(Words.Chrome.replaceTitle, style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.padding(top = 4.dp))
-                paired.forEach { c -> ReplaceRow(c.name, selected = replacing?.id == c.id, enabled = !busy, tag = "$CHROME_REPLACE-${c.id}") { picked = c.id; touched = true } }
+                paired.forEach { c -> ReplaceRow(bot.tafs.app.kiff.KiffMapping.visible(c.name), selected = replacing?.id == c.id, enabled = !busy, tag = "$CHROME_REPLACE-${c.id}") { picked = c.id; touched = true } }
                 ReplaceRow(Words.Chrome.replaceNone, selected = replacing == null, enabled = !busy, tag = CHROME_REPLACE_NONE) { picked = null; touched = true }
                 replacing?.let { old ->
                   // What moves is what this phone signed for the old Chrome, checked with its own key; the rest ends with it.
@@ -274,7 +274,7 @@ fun ChromesSheet(
               Panel {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                   Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(chrome.name, style = scaled(15, FontWeight.SemiBold, Theme.ink))
+                    Text(bot.tafs.app.kiff.KiffMapping.visible(chrome.name), style = scaled(15, FontWeight.SemiBold, Theme.ink))
                     if (!chrome.browser.isNullOrBlank()) Text(Words.Chrome.browserOn(browser = chrome.browser, system = chrome.os.orEmpty()), style = scaled(13, color = Theme.dim))
                     // What it's used for ("Your Chrome" 4): the sites of the connections planque lists on it.
                     bot.tafs.app.kiff.chromeSites(chrome.connections).takeIf { it.isNotEmpty() }?.let { Text(Words.Chrome.usedFor(sites = it), style = scaled(13, color = Theme.soft)) }

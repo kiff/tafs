@@ -1,3 +1,4 @@
+import { wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it } from "vitest";
 import type { Run, SessionEvent } from "../src/cloud/agents.js";
 import { fromOf, requestDetail } from "../src/cloud/request.js";
@@ -25,6 +26,22 @@ describe("a request, step by step", () => {
       ["Reply not delivered", "Reply not sent: the email provider was down", "failed"],
       ["Done", "23:42", "done"],
     ]);
+  });
+
+  // 1 Dec, KIFF support: a reply held for the owner read "Reply not sent: the provider didn't take it", though nothing had
+  // gone to the provider. It waits for the owner, as a step and on the work line, in the person's language.
+  it("says a reply held for the owner waits for them, never that the provider refused it", () => {
+    const held = [{ run: "run_1", door: "d", app: "email", status: "held" as const, at: "2026-11-02T22:42:20Z" }];
+    const d = requestDetail(run, [], held, "Europe/Paris", now, new Map());
+    const step = d.steps.find((s) => s.label === "Waiting for you")!;
+    expect(step).toMatchObject({ line: "Waiting for you", state: "waiting" });
+    expect(JSON.stringify(d.steps)).not.toContain("provider");
+    expect(JSON.stringify(d.steps)).not.toContain("Reply not");
+    const fr = requestDetail(run, [], held, "Europe/Paris", now, new Map(), undefined, [], "fr");
+    expect(fr.steps.some((s) => s.label === wordsIn("fr").act_held && s.state === "waiting")).toBe(true);
+    // A reply the provider did refuse still says so, with its reason.
+    const refused = requestDetail(run, [], [{ ...held[0]!, status: "not_sent", why: "the email provider was down" }], "Europe/Paris", now, new Map());
+    expect(refused.steps.find((s) => s.label === "Reply not delivered")).toMatchObject({ line: "Reply not sent: the email provider was down", state: "failed" });
   });
 
   it("is written in the person's language: the steps, the times and where it came from; KIFF's titles and the provider's words as they are", () => {

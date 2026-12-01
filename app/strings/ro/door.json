@@ -98,6 +98,7 @@
   "door.door_removed": "Această ușă a fost eliminată.",
   "door.doors_turn_pick_press_open": "Uși · rotiți pentru a alege, apăsați pentru a deschide",
   "door.footer": "Oricine poate scrie la o ușă. Doar persoanele pe care le asociați îi pot da lui {taf} de lucru, iar Cardul său decide restul.",
+  "door.held_reason_unread": "Reținut dintr-un motiv pe care această aplicație nu l-a putut citi. Verifică răspunsul înainte de a-l trimite.",
   "door.hi_like_back_order": "Bună, aș vrea 15 $ înapoi pentru comanda T-3001.",
   "door.ignore": "Ignorați",
   "door.key.foot": "{how}. Un mesaj contează ca al lor doar când asta e adevărat; oricine altcineva bate la ușă.",

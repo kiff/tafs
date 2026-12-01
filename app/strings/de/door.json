@@ -91,6 +91,7 @@
   "door.door_removed": "Diese Tür wurde entfernt.",
   "door.doors_turn_pick_press_open": "Türen · drehen zum Wählen, drücken zum Öffnen",
   "door.footer": "Jeder kann an eine Tür schreiben. Nur Personen, die du koppelst, können {taf} Arbeit geben, und seine Card entscheidet den Rest.",
+  "door.held_reason_unread": "Aus einem Grund zurückgehalten, den diese App nicht lesen konnte. Prüfe die Antwort, bevor du sie sendest.",
   "door.hi_like_back_order": "Hallo, ich hätte gern 15 $ für Bestellung T-3001 zurück.",
   "door.ignore": "Ignorieren",
   "door.key.foot": "{how}. Eine Nachricht gilt nur dann als ihre, wenn das zutrifft; alle anderen klopfen an.",

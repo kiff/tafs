@@ -1173,6 +1173,7 @@
     <string name="door_door_removed">ประตูนี้ถูกนำออกแล้ว</string>
     <string name="door_doors_turn_pick_press_open">ประตู · หมุนเพื่อเลือก กดเพื่อเปิด</string>
     <string name="door_footer">ใครก็เขียนถึงประตูได้ เฉพาะผู้ที่คุณจับคู่เท่านั้นที่มอบงานให้ %1$s ได้ และ Card ของมันตัดสินส่วนที่เหลือ</string>
+    <string name="door_held_reason_unread">ถูกพักไว้ด้วยเหตุผลที่แอปนี้อ่านไม่ได้ โปรดตรวจคำตอบก่อนส่ง</string>
     <string name="door_hi_like_back_order">สวัสดี ฉันอยากได้เงินคืน 15 ดอลลาร์สำหรับออเดอร์ T-3001</string>
     <string name="door_ignore">เพิกเฉย</string>
     <string name="door_key_foot">%1$s ข้อความจะนับว่าเป็นของพวกเขาก็ต่อเมื่อเงื่อนไขนั้นเป็นจริง นอกนั้นเป็นเพียงการเคาะประตู</string>

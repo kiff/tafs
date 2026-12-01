@@ -468,6 +468,7 @@ export const ptBR: Words = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: respondeu ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} respondeu ${who}${about}:`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}: uma resposta para ${who} está esperando você`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}: ${who} está esperando sua resposta`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf} não conseguiu responder ${who}${about}, e a mensagem está esperando você: nada foi enviado. Abra o app tafs para responder.`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf} escreveu uma resposta para ${who}${about}, e ela está esperando você: nada foi enviado. Ficou retida. Motivo: ${reasons}. Abra o app tafs para ler e, lá, envie ou descarte a resposta.`,
   door_mail_reasons_join: "; ",
@@ -476,4 +477,7 @@ export const ptBR: Words = {
   door_concern_file_id: "contém algo que parece o ID de um arquivo ou de uma pasta",
   door_concern_names: (apps: string) => `menciona ${apps}`,
   door_concern_other_sender: "menciona outra pessoa que escreve para este taf",
+  door_concern_off_list_link: (host: string) => `tem um link para um site que esta porta não permite (${host})`,
+  door_cant_do_partial: (taf: string, who: string) => `${taf} respondeu parte do que ${who} perguntou. O resto está esperando você aqui.`,
+  door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} respondeu parte do que ${who} perguntou${about}. O resto está esperando você: abra o app tafs para responder.`,
 };

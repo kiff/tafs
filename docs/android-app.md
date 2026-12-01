@@ -2091,7 +2091,7 @@ on the left.
   amount or an answer: a held call's summary, reason and Details (payee, IBAN…), the record's entries, a Card's title and
   rule labels, KIFF's lines on every signing screen (a draft's Cards, Coach's Cards, versions to allow: `DraftCard.kiffShown`, as
   the Card in force's `shownLines`; lines left blank by that are none, so a Card that opens something is refused unworded),
-  a notification's title and body, and the watch's Needs you; and every line `KiffMapping` builds from a server
+  a connection's health line and its Why? (Connect apps, a site's row), a notification's title and body, and the watch's Needs you; and every line `KiffMapping` builds from a server
   value: a vendor's quoted message, a tool's or vendor's name in words, and a taf's name, job and status lines. So a payee name can't make an amount or an IBAN
   beside it look reordered. Any other control character is a space; right-to-left letters stay (as iOS's #1547).
 - **A value inside a right-to-left line is set apart** (`Res.isolated`): in Arabic, Hebrew and the other right-to-left

@@ -1255,6 +1255,7 @@ object Words {
     val doorRemoved: String get() = Res.s(R.string.door_door_removed)
     val doorsTurnPickPressOpen: String get() = Res.s(R.string.door_doors_turn_pick_press_open)
     fun footer(taf: String): String = Res.s(R.string.door_footer, taf)
+    val heldReasonUnread: String get() = Res.s(R.string.door_held_reason_unread)
     val hiLikeBackOrder: String get() = Res.s(R.string.door_hi_like_back_order)
     val ignore: String get() = Res.s(R.string.door_ignore)
     object Key {
