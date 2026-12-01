@@ -548,6 +548,27 @@ final class KIFFTests: XCTestCase {
         """#
         let taf = try KIFFClient.decoder.decode(TafsCloud.HomeTaf.self, from: Data(json.utf8))
         XCTAssertEqual(taf.cloudTaf?.worksFromChat, true)
+        // Home's line is the app's own only where tafs cloud sends none.
+        let mapped = KIFFMapping.taf(taf, id: UUID(), owner: "You")
+        XCTAssertEqual(mapped.state, .idle)
+        XCTAssertEqual(mapped.now, Words.Taf.Now.worksFromChat)
+    }
+
+    /// A taf with no schedule reads tafs cloud's own line on Home ("Works from its doors and its chat" for one with an
+    /// open door), never the app's "Works from its chat" over it; a blank line falls back to the app's.
+    func testATafWithNoScheduleReadsTafsCloudsLine() throws {
+        func taf(_ work: String) throws -> Taf {
+            let json = #"""
+            {"id":"taf-3","name":"Support","job":"support","unscheduled":true,"kiff_agent":"support-k1","status":"active","next_run":null,"last_run":null,
+             "color":1,"state":"working","waiting":0,\#(work)
+             "card":{"ids":["m1"],"active":true,"expires":null,"tools":[],"rules":[],"used":{},"usage_unknown":[]}}
+            """#
+            return KIFFMapping.taf(try KIFFClient.decoder.decode(TafsCloud.HomeTaf.self, from: Data(json.utf8)), id: UUID(), owner: "You")
+        }
+        let doors = try taf(#""work":{"status":"idle","line":"Works from its doors and its \u202echat"},"#)
+        XCTAssertEqual(doors.state, .idle)
+        XCTAssertEqual(doors.now, "Works from its doors and its chat", "tafs cloud's line, with no direction character")
+        XCTAssertEqual(try taf(#""work":{"status":"idle","line":"  "},"#).now, Words.Taf.Now.worksFromChat, "a blank line is none")
     }
 }
 
