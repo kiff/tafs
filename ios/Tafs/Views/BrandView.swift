@@ -4,15 +4,27 @@ import SwiftUI
 /// Account › Brand (docs/api.md, "The account"): the account's signed brand kit, as tafs cloud reads it, in tafs cloud's
 /// words. Every label, heading and line comes with the read (`TafsCloud.Brand.Words`): the app writes none of its own.
 /// What's drawn is exactly what was signed (`Brand.Kit.readable`): a kit that isn't is said to be unread, never drawn.
-/// Changing and signing a kit come in the next step, on the same read.
+/// Changing and signing a kit open from here (`BrandEditView`), on the same read.
 struct BrandView: View {
     @EnvironmentObject private var model: AppModel
-    let brand: TafsCloud.Brand
+    /// The kit as read, and as read again once a new one is signed here.
+    @State private var brand: TafsCloud.Brand
+
+    init(brand: TafsCloud.Brand) {
+        _brand = State(initialValue: brand)
+    }
     /// The logo, once its bytes are read and hash to the signed `logo_sha256`; never another picture.
     @State private var logo: UIImage?
 
     var body: some View {
         List {
+            // Changing and signing the kit: for the people who manage the account's tafs, in tafs cloud's words.
+            if model.canManageCards, let edit = brand.words.actions["edit"] {
+                Section {
+                    NavigationLink(edit) { BrandEditView(brand: brand) { brand = $0 }.environmentObject(model) }
+                        .accessibilityIdentifier("brand.edit")
+                }
+            }
             if let kit = brand.kit {
                 kitSections(kit)
             } else if let line = brand.kitUnread ? brand.words.unread : brand.words.none {
