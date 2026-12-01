@@ -1226,9 +1226,13 @@ class PlanqueTest {
   }
 
   /** A taf with no app's card (docs/chat.md): KIFF's draft and no grant, marked by tafs cloud as signing the Card, or not. */
-  private fun noAppCard(signs: String?) = approvalComponent().copy(
+  private fun noAppCard(signs: String?, words: Boolean = true) = approvalComponent().copy(
     grant = null, draft = "dr_1",
     signsRead = signs?.let { KiffClient.json.parseToJsonElement(it) },
+    // tafs cloud's checked words, given with its mark: what the card draws and Approve signs under (docs/api.md).
+    title = if (words) "Set up Mail echo" else null,
+    text = if (words) "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up." else null,
+    draftVersion = if (words) "v3" else null,
   )
 
   /**
@@ -1285,21 +1289,49 @@ class PlanqueTest {
     assertEquals(bot.tafs.app.model.CoachWords.ASK_NOT_THIS_CARDS, m.state.value.coachNotes["a1"])
   }
 
-  /** A no-app card waits on no planque grant, so it never sits on "Reading what it asks for…"; it's offered only as its rule says. */
-  @Test fun aNoAppCardWaitsOnNoGrantAndIsOfferedOnlyOnTheMark() {
-    val shown = bot.tafs.app.kiff.ShownComponent(java.time.Instant.EPOCH, "s1", "r1", noAppCard("""{"card":true,"takes":"fingerprint"}"""))
-    assertTrue(AppModel.cardsWaiting(listOf(shown), emptyList()).isEmpty())
-    val read = KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>("""{"id":"dr_1","agent_id":"mail-echo","status":"draft","version":"v3","cards":[]}""")
+  /**
+   * A no-app card waits on no planque grant once tafs cloud gave it its words, and is offered only under them: its mark, a title,
+   * a text and the draft version they were read at. Without them it's read again like any card, and offers nothing to sign.
+   */
+  @Test fun aNoAppCardIsOfferedOnlyUnderTafsCloudsCheckedWords() {
     val marked = noAppCard("""{"card":true,"takes":"fingerprint"}""")
-    assertTrue(bot.tafs.app.views.noAppOffered(marked, read))
-    assertFalse("no mark", bot.tafs.app.views.noAppOffered(noAppCard(null), read))
-    assertFalse("marked false", bot.tafs.app.views.noAppOffered(noAppCard("""{"card":false}"""), read))
-    assertFalse("nothing to sign", bot.tafs.app.views.noAppOffered(noAppCard("""{"card":true,"takes":"none"}"""), read))
-    assertFalse("draft not read", bot.tafs.app.views.noAppOffered(marked, null))
-    assertFalse("Cards unread", bot.tafs.app.views.noAppOffered(marked, read.copy(cards = null)))
-    assertFalse("a Card in the draft", bot.tafs.app.views.noAppOffered(marked, KiffClient.json.decodeFromString(draft)))
-    assertFalse("already confirmed", bot.tafs.app.views.noAppOffered(marked, read.copy(status = "confirmed")))
-    assertFalse("no version", bot.tafs.app.views.noAppOffered(marked, read.copy(version = "")))
+    val shown = { c: bot.tafs.app.kiff.SetupComponent -> bot.tafs.app.kiff.ShownComponent(java.time.Instant.EPOCH, "s1", "r1", c) }
+    assertTrue(AppModel.cardsWaiting(listOf(shown(marked)), emptyList()).isEmpty())
+    assertEquals(setOf("a1"), AppModel.cardsWaiting(listOf(shown(noAppCard("""{"card":true,"takes":"fingerprint"}""", words = false))), emptyList()))
+    val words = bot.tafs.app.views.noAppOffered(marked)!!
+    assertEquals("Set up Mail echo", words.title)
+    assertEquals("v3", words.draftVersion)
+    assertNull("no mark", bot.tafs.app.views.noAppOffered(noAppCard(null)))
+    assertNull("marked false", bot.tafs.app.views.noAppOffered(noAppCard("""{"card":false}""")))
+    assertNull("nothing to sign", bot.tafs.app.views.noAppOffered(noAppCard("""{"card":true,"takes":"none"}""")))
+    assertNull("no words", bot.tafs.app.views.noAppOffered(noAppCard("""{"card":true,"takes":"fingerprint"}""", words = false)))
+    assertNull("no text", bot.tafs.app.views.noAppOffered(marked.copy(text = " ")))
+    assertNull("no version", bot.tafs.app.views.noAppOffered(marked.copy(draftVersion = "")))
+    assertNull("a grant: not a no-app card", bot.tafs.app.views.noAppOffered(marked.copy(grant = "g1")))
+    // A direction mark in the words is drawn without it.
+    assertEquals("Set up Mail echo", bot.tafs.app.views.noAppOffered(marked.copy(title = "Set up Mail \u202Eecho"))!!.title)
+  }
+
+  /** Without tafs cloud's checked words (the card customer zero met on 163), Approve asks nothing and signs nothing. */
+  @Test fun aNoAppCardWithoutItsWordsAsksNothing() = runTest {
+    reads()
+    val m = model()
+    coachWithCard(m)
+    m.approveCoach(noAppCard("""{"card":true,"takes":"fingerprint"}""", words = false), null, "v3")
+    assertTrue(transport.requestsTo(askRoute).isEmpty())
+    assertTrue(auth.asked.isEmpty())
+    assertEquals(bot.tafs.app.model.VersionWords.OUT_OF_DATE_CARD, m.state.value.coachNotes["a1"])
+  }
+
+  /** Approve sends the version tafs cloud read the words at, whatever version the screen passed. */
+  @Test fun aNoAppCardApprovesAtTheVersionItsWordsWereReadAt() = runTest {
+    reads()
+    transport.answer(grants, 200, """{"grants":[]}""")
+    transport.answer(askRoute, 500, """{"error":"stop here"}""")
+    val m = model()
+    coachWithCard(m)
+    m.approveCoach(noAppCard("""{"card":true,"takes":"fingerprint"}"""), null, "v1")
+    assertEquals("v3", bodyOf(transport.requestsTo(askRoute).single()).getValue("shown_draft").jsonPrimitive.content)
   }
 
   @Test fun aMessageThatIsntThisCardsIsRefusedBeforeAnyPrompt() = runTest {

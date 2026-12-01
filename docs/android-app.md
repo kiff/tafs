@@ -1426,15 +1426,17 @@ that disagrees with the mark is never signed (`AppModel.stepMatchesMark`): `card
 is read again. No mark: any step.
 iPhone and iPad draw it the same way.
 
-**A taf with no app** (docs/chat.md, tafs cloud's `markNoApp`): a taf that works only from its door has an
-approval card with KIFF's draft and no grant (`AppModel.isNoAppCard`). There's no connection to draw, so the card
-draws only KIFF's draft (`NoAppApproval`, `DraftCardsView`). It offers Approve only on tafs cloud's mark that the
-fingerprint signs the Card (`signs.card == true`, not `takes: "none"`), with the draft read at a version and holding no Card
-(`noAppOffered`). Unmarked, `card: false`, a draft with a Card or one not read yet: Decline only. The app never treats
-a missing grant as "no app". Approve sends `{draft, shown_draft, session}` with **no `grant` key**, nothing in `can`, and
-signs only a `cards` step for that draft at the version shown (`tafs.cards.v1`, `expectedApprovalMessage`); any other
-step is refused before a prompt. Such a card waits on no planque grant (`cardsWaiting` leaves it out), so it never
-sits on "Reading what it asks for…". As the Mac (tafs-macos#330) does.
+**A taf with no app** (docs/chat.md, tafs cloud's `markNoApp`): a taf with no app has an approval card with KIFF's draft
+and no grant (`AppModel.isNoAppCard`). There's no connection to draw, so the card draws **only tafs cloud's checked words**
+(`AppModel.noAppWords`, `NoAppApproval`): its `title` ("Set up {taf}") and `text` ("No app is connected and it has no Card,
+so it can't act in any app or move money…"), each through `KiffMapping.visible`. They count only with tafs cloud's mark that
+the fingerprint signs the draft (`signs.card == true`, not `takes: "none"`) and the `draft_version` that read was at; any
+title or text the card came with is never drawn, and the card's own title isn't drawn above them. **No words, no Approve:**
+without all three, the card offers Decline only, says "Reading what it asks for…", and a minute on, that it couldn't be read,
+with Try again (`cardsWaiting` keeps such a card until its words come; `approveCoach` refuses it too, before any prompt).
+The app never treats a missing grant as "no app". Approve sends `{draft, shown_draft, session}` with **no `grant` key**,
+`shown_draft` being the words' `draft_version`, nothing in `can`, and signs only a `cards` step for that draft
+(`tafs.cards.v1`, `expectedApprovalMessage`); any other step is refused before a prompt. As the iPhone (tafs#2539) does.
 
 **One fingerprint for a key and its Card** (`kiff.requests.v1`, docs/secure-connection.md). From
 Coach's card with a Card's draft, on a phone with an approval key, the key sheet's button asks tafs

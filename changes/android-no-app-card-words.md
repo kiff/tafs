@@ -1,0 +1,1 @@
+- Android: a taf with no app's approval card says what it approves in tafs cloud's checked words, and without them offers no fingerprint, only Decline.

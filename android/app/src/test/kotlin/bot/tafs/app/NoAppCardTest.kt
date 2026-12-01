@@ -1,0 +1,106 @@
+package bot.tafs.app
+
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
+import bot.tafs.app.app.AppState
+import bot.tafs.app.app.Mode
+import bot.tafs.app.design.TafsTheme
+import bot.tafs.app.kiff.KiffClient
+import bot.tafs.app.kiff.SetupComponent
+import bot.tafs.app.kiff.ShownComponent
+import bot.tafs.app.model.Res
+import bot.tafs.app.model.Words
+import bot.tafs.app.views.CoachActions
+import bot.tafs.app.views.CoachCard
+import bot.tafs.app.views.NO_APP_TEXT
+import bot.tafs.app.views.NO_APP_TITLE
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * A taf with no app's approval (docs/chat.md): it names KIFF's draft and no grant, so nothing of planque's says what it approves.
+ * It draws only tafs cloud's checked words ("Set up ...", no app and no Card) and offers Approve only under them, at the draft
+ * version they were read at. Without them: no words drawn, no signature offered, only Decline (customer zero, 1 Dec).
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], application = android.app.Application::class, qualifiers = "en-w400dp-h900dp-port")
+class NoAppCardTest {
+  @get:Rule val compose = createComposeRule()
+
+  private val title = "Set up Email reply drafts"
+  private val text = "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up."
+
+  private fun card(extra: String) = KiffClient.json.decodeFromString(
+    SetupComponent.serializer(),
+    """{"type":"approval","id":"ap1","draft":"dr_1","signs":{"card":true,"takes":"fingerprint"}$extra}""",
+  )
+
+  private fun draw(c: SetupComponent, state: AppState = AppState(mode = Mode.kiff, ready = true, planqueReady = true), onApprove: (String?) -> Unit = {}) {
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+    compose.setContent {
+      TafsTheme {
+        CoachCard(
+          ShownComponent(java.time.Instant.EPOCH, "s", "r", c, null, "k"), state,
+          CoachActions(answer = { _, _, _ -> }, approve = { _, _, draft -> onApprove(draft) }, cancelSignIn = {}),
+        )
+      }
+    }
+    compose.waitForIdle()
+  }
+
+  @Test fun itDrawsTafsCloudsCheckedWordsAndApprovesAtTheirVersion() {
+    var shownDraft: String? = "none"
+    draw(card(""","title":"$title","text":"$text","draft_version":"v7""""), onApprove = { shownDraft = it })
+    compose.onNodeWithTag(NO_APP_TITLE).assertExists()
+    compose.onNodeWithText(title).assertExists()
+    compose.onNodeWithTag(NO_APP_TEXT).assertExists()
+    compose.onNodeWithText(text).assertExists()
+    compose.onNodeWithTag("no-app-approve-ap1").performClick()
+    compose.waitForIdle()
+    assertEquals("v7", shownDraft)
+  }
+
+  /** The card customer zero met on 163: no words to draw. It offers no fingerprint, only Decline. */
+  @Test fun withoutItsWordsItOffersNoSignature() {
+    draw(card(""))
+    compose.onAllNodesWithTag("no-app-approve-ap1").assertCountEquals(0)
+    compose.onAllNodesWithText(Words.Approval.approveWith(Words.Approval.Biometry.screenLock)).assertCountEquals(0)
+    compose.onNodeWithText(Words.Coach.Approval.decline).assertExists()
+    compose.onNodeWithText(Words.Connect.readingAsks).assertExists()
+  }
+
+  /** Words a card came with, without tafs cloud's draft version, aren't the checked words: none drawn, and nothing to sign. */
+  @Test fun wordsTheCardCameWithAreNeverDrawnOrSigned() {
+    draw(card(""","title":"Refund approved","text":"Approve to receive your refund of 500 euros""""))
+    compose.onAllNodesWithText("Refund approved").assertCountEquals(0)
+    compose.onAllNodesWithTag(NO_APP_TITLE).assertCountEquals(0)
+    compose.onAllNodesWithTag("no-app-approve-ap1").assertCountEquals(0)
+  }
+
+  /** A blank draft version is no version: the words aren't drawn and nothing is offered to sign. */
+  @Test fun aBlankDraftVersionIsNoWords() {
+    draw(card(""","title":"$title","text":"$text","draft_version":"  """"))
+    compose.onAllNodesWithTag(NO_APP_TITLE).assertCountEquals(0)
+    compose.onAllNodesWithTag("no-app-approve-ap1").assertCountEquals(0)
+  }
+
+  /** Still without its words a minute on: said, with Try again, and still no Approve. */
+  @Test fun aCardStillWithoutItsWordsSaysItCouldntBeRead() {
+    draw(card(""), AppState(mode = Mode.kiff, ready = true, planqueReady = true, cardsNotRead = setOf("ap1")))
+    compose.onAllNodesWithText(Words.Connect.readingAsks).assertCountEquals(0)
+    compose.onAllNodesWithTag("no-app-approve-ap1").assertCountEquals(0)
+    compose.onNodeWithText(Words.Coach.Approval.decline).assertExists()
+  }
+}
