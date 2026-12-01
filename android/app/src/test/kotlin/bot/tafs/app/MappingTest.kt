@@ -299,6 +299,8 @@ class MappingTest {
       {"id":"taf_3","name":"Deploys","kiff_agent":"deploys-1","color":4,"state":"waiting","waiting":2,"card":{"ids":["c4"],"active":true,"tools":[],"rules":[]}},
       {"id":"taf_4","name":"Billing","kiff_agent":"billing-1","color":5,"state":"halted","card":{"ids":["c5"],"active":true}},
       {"id":"taf_5","name":"Chatty","kiff_agent":"chatty-1","color":0,"state":"working","unscheduled":true,"card":{"ids":["c6"],"active":true}},
+      {"id":"taf_13","name":"Support","kiff_agent":"support-1","color":0,"state":"working","unscheduled":true,"card":{"ids":[],"active":false},
+       "work":{"status":"idle","line":"Works from its doors and its chat","needs_you":0}},
       {"id":"taf_6","name":"Idle","kiff_agent":"idle-1","color":1,"state":"idle","card":{"ids":["c7"],"active":true}},
       {"id":"taf_7","name":"Stopped","kiff_agent":"stopped-1","color":1,"state":"stopped","card":{"ids":[],"active":false}},
       {"id":"taf_8","name":"Running","kiff_agent":"running-1","color":1,"state":"working","card":{"ids":["c8"],"active":true}},
@@ -398,6 +400,8 @@ class MappingTest {
     assertEquals(TafState.halted to "Halted · resume it from Halt", named("Billing").let { it.state to it.now })
     // A taf with no schedule isn't at work until it's told something in its chat.
     assertEquals(TafState.idle to "Works from its chat", named("Chatty").let { it.state to it.now })
+    // A door taf with no schedule: tafs cloud's line says it works from its doors too, and it's drawn as sent.
+    assertEquals(TafState.idle to "Works from its doors and its chat", named("Support").let { it.state to it.now })
     assertEquals(TafState.idle to "Acting under KIFF", named("Idle").let { it.state to it.now })
     assertEquals(TafState.revoked to "Card not active", named("Stopped").let { it.state to it.now })
     assertEquals(TafState.working to "Running", named("Running").let { it.state to it.now })
@@ -452,7 +456,7 @@ class MappingTest {
 
   @Test fun theHomeListHoldsRemovalsAndIgnoresWhatItDoesNotUse() {
     val h = home(homeJson)
-    assertEquals(10, h.tafs.size)
+    assertEquals(11, h.tafs.size)
     assertEquals(listOf("taf_9"), h.removing.map { it.id })
   }
 

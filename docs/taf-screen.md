@@ -50,7 +50,9 @@ Each tab has one job.
 - **Its schedule**: when it runs ("Every 4 hours, 9:00–17:00") and the next run in the
   account's time zone. **−** and **+** move it to the next choice tafs cloud offers. Under
   it, **If it is still working when the next start comes**: **Skip it** or **Run after**.
-  A taf that works from its chat has no schedule.
+  A taf that works from its chat has no schedule. Its line on Home is tafs cloud's (`work.line`:
+  "Works from its doors and its chat" for one with an open door); Android writes its own "Works from its
+  chat" only where tafs cloud sends none (`KiffMapping.taf`, `MappingTest`).
 - **App events**: each event a connected app can wake it on, with its filter in words. One
   that needs you shows **Approve**: you approve its exact filters with Face ID, Touch ID or
   your fingerprint, and only then does the app start telling the taf. An approved one shows
