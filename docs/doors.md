@@ -54,7 +54,9 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   each, `auto` sends each on its own (the content check still holds one that names the setup). One message,
   one reply. Set both with `PATCH /v1/tafs/{taf}/doors/{door}` `{replies?: "ask"|"auto", proven_senders?:
   boolean}`, by someone who manages the taf: turning either on is signed on the phone, as an `api` door's
-  steps are; turning either off isn't. The doors list carries both on each door.
+  steps are; turning either off isn't. The doors list carries both on each door, and an email door that proves
+  who writes carries each one's lines in `words.proven_senders` and `words.replies` (`{title, line, on_prompt}`,
+  in the person's language): the apps draw a switch for each only with those lines, never their own.
 - The door itself only ever writes to the key who wrote, in the same thread. Writing
   to anyone else is the taf's own action, through KIFF, under its Card, like any
   other tool call.
