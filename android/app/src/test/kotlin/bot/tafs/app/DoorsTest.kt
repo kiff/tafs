@@ -27,6 +27,7 @@ import org.junit.Test
  */
 class DoorsTest {
   private val transport = FakeTransport()
+  private val signer = softwareSigner()
   private val secrets = InMemorySecretStore()
   private val t0 = Instant.parse("2026-10-28T09:00:00Z")
   private val doors = "GET /v1/tafs/taf_1/doors"
@@ -68,7 +69,7 @@ class DoorsTest {
     secrets.save("at_1", AppModel.TOKEN)
     secrets.save("t_01", AppModel.TENANT)
     secrets.save("1", AppModel.KEYED)
-    return testModel(transport = transport, secrets = secrets, clock = { t0 }, start = false).also { it.restore() }
+    return testModel(transport = transport, secrets = secrets, signer = signer, clock = { t0 }, start = false).also { it.restore() }
   }
 
   private fun sent(key: String) = transport.requestsTo(key)
@@ -289,7 +290,14 @@ class DoorsTest {
     m.setDoorAnswers("refunds-1", door, replies = "auto", provenSenders = true, reason = "Let Refunds answer anyone whose address is proven")
     val first = sent("PATCH $base/door_1")
     assertEquals("""{"replies":"auto","proven_senders":true}""", String(first.single().body!!))
-    assertTrue(signedHeader("PATCH $base/door_1")!!.contains(",v1="))
+    // The approval key signed exactly this request: kiff.request.v1 over its method, path and the body sent.
+    val header = signedHeader("PATCH $base/door_1")!!
+    val at = header.substringAfter("t=").substringBefore(",")
+    val message = bot.tafs.app.kiff.KiffClient.requestMessage("t_01", "PATCH", "$base/door_1", first.single().body!!, at)
+    val key = java.security.KeyFactory.getInstance("EC").generatePublic(java.security.spec.X509EncodedKeySpec(signer.approvalPublicKeyDER))
+    assertTrue("the approval key signed it", java.security.Signature.getInstance("SHA256withECDSA").run {
+      initVerify(key); update(message); verify(java.util.Base64.getDecoder().decode(header.substringAfter("v1=").substringBefore(",")))
+    })
     val shown = m.state.value.doors["refunds-1"]!!.doors.single()
     assertTrue(shown.provenSenders)
     assertEquals("auto", shown.replies)
