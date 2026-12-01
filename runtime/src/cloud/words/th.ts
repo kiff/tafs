@@ -809,6 +809,7 @@ export const th: Words = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: ตอบ ${who} แล้ว`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} ตอบ ${who}${about} แล้ว:`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}: คำตอบถึง ${who} รอคุณอยู่`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}: ${who} กำลังรอคำตอบจากคุณ`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf} ตอบ ${who}${about} ไม่ได้ และข้อความรอคุณอยู่ ยังไม่มีอะไรถูกส่งออกไป เปิดแอป tafs เพื่อตอบ`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf} เขียนคำตอบถึง ${who}${about} และคำตอบนั้นรอคุณอยู่ ยังไม่มีอะไรถูกส่งออกไป เหตุผลที่ระงับไว้: ${reasons} เปิดแอป tafs เพื่ออ่าน แล้วส่งหรือทิ้งคำตอบในแอป`,
   door_mail_reasons_join: "; ",

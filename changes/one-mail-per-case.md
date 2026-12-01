@@ -1,0 +1,1 @@
+- tafs cloud: when a door's taf answers part of a question and leaves the rest for you, Email me sends one mail for the case, with what waits for you on top and what was sent below, instead of two ([docs/doors.md](../docs/doors.md)).

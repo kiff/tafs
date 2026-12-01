@@ -809,6 +809,7 @@ export const id: Words = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: membalas ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} membalas ${who}${about}:`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}: balasan untuk ${who} menunggu Anda`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}: ${who} menunggu balasan Anda`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf} tidak dapat membalas ${who}${about}, dan pesannya menunggu Anda: tidak ada yang dikirim. Buka aplikasi tafs untuk membalasnya.`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf} menulis balasan untuk ${who}${about}, dan balasan itu menunggu Anda: tidak ada yang dikirim. Balasan ditahan karena ${reasons}. Buka aplikasi tafs untuk membacanya, lalu kirim atau buang di sana.`,
   door_mail_reasons_join: "; ",

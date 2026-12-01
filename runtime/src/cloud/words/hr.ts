@@ -809,6 +809,7 @@ export const hr: Words = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: odgovoreno pošiljatelju ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} je odgovorio pošiljatelju ${who}${about}:`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}: odgovor za ${who} čeka vas`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}: ${who} čeka vaš odgovor`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf} nije mogao odgovoriti pošiljatelju ${who}${about}, a poruka vas čeka: ništa nije poslano. Otvorite aplikaciju tafs da biste odgovorili.`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf} je napisao odgovor za ${who}${about} i on vas čeka: ništa nije poslano. Zadržan je iz ovog razloga: ${reasons}. Otvorite aplikaciju tafs da ga pročitate, a zatim ga ondje pošaljite ili odbacite.`,
   door_mail_reasons_join: "; ",

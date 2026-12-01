@@ -816,6 +816,7 @@ export const ja: Words = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}：${who}に返信しました`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf}が${who}${about}に返信しました：`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}：${who}への返信があなたを待っています`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}：${who}があなたの返信を待っています`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf}は${who}${about}に返信できませんでした。メッセージはあなたを待っています。相手には何も送信されていません。返信するには tafs アプリを開いてください。`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf}が${who}${about}への返信を書きました。返信はあなたを待っています。相手には何も送信されていません。保留された理由：${reasons}。tafs アプリを開いて内容を確認し、そこで送信するか破棄してください。`,
   door_mail_reasons_join: "、",

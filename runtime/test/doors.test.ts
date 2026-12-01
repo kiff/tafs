@@ -3334,7 +3334,14 @@ describe("a door that answers any proven sender", () => {
       expect(r.toLea[0]!.text).not.toMatch(/for[\s_-]*owner/i);
       expect(r.doors.unanswered).toEqual([expect.objectContaining({ cant_do: "partial" })]);
       expect(r.doors.unanswered[0].words.line).toBe("Refunds answered part of what Lea asked. The rest waits here for you.");
-      expect(r.toAna.map((m) => m.text).join("\n")).toContain("Refunds answered part of what Lea asked about \"Plans\". The rest is waiting for you");
+      // One mail for the case: what waits for the owner on top, then what was sent.
+      expect(r.toAna).toHaveLength(1);
+      expect(r.toAna[0]!.subject).toBe("Refunds: Lea is waiting for you");
+      const [top, answered, ...sent] = r.toAna[0]!.text.split("\n\n");
+      expect(top).toBe("Refunds answered part of what Lea asked about \"Plans\". The rest is waiting for you: open the tafs app to answer it.");
+      expect(answered).toBe("Refunds answered Lea about \"Plans\":");
+      expect(sent.join("\n\n")).toBe(r.toLea[0]!.text);
+      expect(r.toAna[0]!.text).not.toMatch(/for[\s_-]*owner/i);
       expect(r.work.requests[0].deliveries[0]).toMatchObject({ place: "door_reply", state: "sent", waits: true });
       expect(r.work.requests[0].deliveries[0].line).toMatch(/^Replied at .+ · Waiting for you$/);
     });
@@ -3344,7 +3351,31 @@ describe("a door that answers any proven sender", () => {
         expect(r.toLea, reply).toHaveLength(1);
         expect(r.toLea[0]!.text, reply).not.toMatch(/tafs[\s_-]*for[\s_-]*owner/i);
         expect(r.doors.unanswered, reply).toHaveLength(1);
+        expect(r.toAna, reply).toHaveLength(1);
       }
+    });
+    it("mails the owner about a partial answer only once the reply went", async () => {
+      const w = world();
+      await emailDoor(w, "auto");
+      expect((await signing(w)("PATCH", DOOR_PATH, { proven_senders: true }, SIGNED)).status).toBe(200);
+      await send(w, "PUT", `/v1/tafs/${REFUNDS}/results`, { token: "ana", body: { places: ["owner_email", "door_reply"] } });
+      await emailHook(w, mail(w, { from: "Lea <lea@customer.example>", subject: "Plans" }));
+      const sendEmail = w.config.email!.send;
+      let down = 1;
+      w.config.email!.send = async (e) => { if (e.to === "lea@customer.example" && down-- > 0) throw Object.assign(new Error("down"), { status: 503 }); return sendEmail(e); };
+      await finish(w, w.agents.runs.find((r) => r.agent === REFUNDS)!, "Solo is €12.50 a month. KIFF's team will look at the rest.\nTAFS_FOR_OWNER");
+      // The reply waits for its next try, and so does the owner's mail, which says what was sent.
+      expect(w.outbox).toHaveLength(0);
+      w.at(new Date(NOW.getTime() + 6 * 60_000));
+      await sweepReplies(depsOf(w));
+      expect(w.outbox.map((o) => o.to)).toEqual(["lea@customer.example", "ana@acme.example"]);
+      expect(w.outbox[1]!.subject).toBe("Refunds: Lea is waiting for you");
+    });
+    it("sends the owner one mail only once the reply went, and the answered copy alone when nothing waits", async () => {
+      const r = await partialRun("Solo is €12.50 a month.");
+      expect(r.toAna).toHaveLength(1);
+      expect(r.toAna[0]!.subject).toBe("Refunds: answered Lea");
+      expect(r.toAna[0]!.text.startsWith("Refunds answered Lea about \"Plans\":\n\n")).toBe(true);
     });
     it("keeps the message waiting once the owner sends a held reply that left part for them", async () => {
       const w = world();

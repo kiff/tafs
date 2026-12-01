@@ -809,6 +809,7 @@ export const lt: Words = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: atsakyta ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} atsakė ${who}${about}:`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}: atsakymas ${who} laukia jūsų`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}: ${who} laukia jūsų atsakymo`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf} negalėjo atsakyti ${who}${about}, o žinutė laukia jūsų: nieko neišsiųsta. Atidarykite programėlę tafs, kad atsakytumėte.`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf} parašė atsakymą ${who}${about}, ir jis laukia jūsų: nieko neišsiųsta. Sulaikymo priežastis: ${reasons}. Atidarykite programėlę tafs, perskaitykite jį ir ten išsiųskite arba atmeskite.`,
   door_mail_reasons_join: "; ",

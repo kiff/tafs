@@ -809,6 +809,7 @@ export const cs: Words = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: odpověď pro ${who} odeslána`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} odpověděl ${who}${about}:`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}: odpověď pro ${who} na vás čeká`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}: ${who} čeká na vaši odpověď`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf} nemohl odpovědět ${who}${about} a zpráva na vás čeká: nic nebylo odesláno. Otevřete aplikaci tafs a odpovězte.`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf} napsal odpověď pro ${who}${about} a ta na vás čeká: nic nebylo odesláno. Byla zadržena z tohoto důvodu: ${reasons}. Otevřete aplikaci tafs, přečtěte si ji a tam ji odešlete, nebo zahoďte.`,
   door_mail_reasons_join: "; ",

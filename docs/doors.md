@@ -47,7 +47,8 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   Markdown; what it writes anyway is flattened before anything reads it, the check included (`plainText`: `**x**` and
   `__x__` lose their marks, a heading its `#`, and a link `[text](url)` reads `text (url)`). **A reply that leaves part of the question for a person** ends with the line `TAFS_FOR_OWNER` (the door's
   instruction says so): it's stripped wherever and however it's written, the rest goes to the writer, and their message
-  waits for the owner as a can't-do does (`cant_do: "partial"`, Needs you, the managing phones, desk@ by Email me). The
+  waits for the owner as a can't-do does (`cant_do: "partial"`, Needs you, the managing phones). desk@ (Email me) gets
+  one mail for the case once the reply went, "… is waiting for you": what waits for them on top, then what was sent. The
   request reads "Replied at … · Waiting for you". A reply that's only the marker sends nothing and waits. While it's on, the door's `words.state` says so after
   who starts work, in the switch's own line (`door_proven_line`). A sender who isn't paired runs as a key does, in
   their own thread and session, never the owner's chat or another sender's, and the reply goes to them only,

@@ -682,7 +682,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
         await holdReply(ctx, tenant, taf, { ref, reply: { ...reply, run: runID }, text: "", at: ctx.now.toISOString(), cant_do: "partial" });
         await stamp({ ...out.sent, waits: true });
         await tellOwner(ctx, tenant, taf, (w) => cantDoLine(w, "partial", taf.name, reply.name || reply.to), `reply-${ref}`, "knock");
-        await mailOwnerHeld(ctx, cfg, tenant, taf, reply, ref, "", [], true);
+        // The owner's mail ("Email me") is one for the case, below: what waits for them on top, then what was sent.
       } else {
         await stamp(out.sent);
       }
@@ -701,17 +701,23 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       if (!taf || !owner || owner === reply.to || !cfg.email) { done.add(place); continue; }
       const from = (await doorsOf(store, tenant, taf.id)).find((d) => d.kind === "email")?.address;
       if (!from) { done.add(place); continue; }
+      // Answered in part: one mail for the case, once the reply went (it says what was sent), what waits on top.
+      const waits = forOwner(r);
+      if (waits && taf && placesOf(taf).includes("door_reply") && !done.has("door_reply")) continue;
       const ow = wordsIn(await ownerLangOf(ctx, tenant));
       // The owner's own site and the writer's address stay as written; any other host is inactive (defang).
       const live = { hosts: door ? await ownerHosts(store, tenant, taf.id, door) : [], writer: reply.to };
+      const name = oneLine(taf.name, HELD_MAIL.nameChars);
+      const who = defang(oneLine(reply.name || reply.to, HELD_MAIL.nameChars), live);
+      const about = reply.subject ? ow.door_mail_about(defang(oneLine(reply.subject, HELD_MAIL.subjectChars), live)) : "";
       try {
         await cfg.email.send({
           from: `${taf.name.replace(/[<>"\n]/g, "")} <${from}>`, to: owner,
           // The writer's name or address, inactive in the subject too: a phone's preview or a client may link it there.
-          subject: ow.door_mail_answered_subject(oneLine(taf.name, HELD_MAIL.nameChars), defang(oneLine(reply.name || reply.to, HELD_MAIL.nameChars), live)),
+          subject: waits ? ow.door_mail_waiting_subject(name, who) : ow.door_mail_answered_subject(name, who),
           // What a stranger steered the taf into writing is never live in the owner's inbox: the sent text, the
           // writer's name and subject have their links, domains and addresses on other hosts inactive, as a held reply's.
-          text: `${ow.door_mail_answered_body(taf.name, defang(oneLine(reply.name || reply.to, HELD_MAIL.nameChars), live), reply.subject ? ow.door_mail_about(defang(oneLine(reply.subject, HELD_MAIL.subjectChars), live)) : "")}\n\n${defang(text, live)}`,
+          text: `${waits ? `${ow.door_mail_held_partial(taf.name, who, about)}\n\n` : ""}${ow.door_mail_answered_body(taf.name, who, about)}\n\n${defang(text, live)}`,
           idempotencyKey: hash("door-owner", ref), notice: true,
         });
         done.add(place);
