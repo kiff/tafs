@@ -1173,6 +1173,7 @@
     <string name="door_door_removed">이 창구는 삭제되었습니다.</string>
     <string name="door_doors_turn_pick_press_open">창구 · 돌려서 고르고 눌러서 열기</string>
     <string name="door_footer">누구나 창구로 연락할 수 있습니다. 내가 등록한 사람만 %1$s에게 작업을 맡길 수 있고, 나머지는 Card가 정합니다.</string>
+    <string name="door_held_reason_unread">이 앱이 읽지 못한 이유로 보류되었습니다. 보내기 전에 답장을 확인하세요.</string>
     <string name="door_hi_like_back_order">안녕하세요, 주문 T-3001에서 $15 환불받고 싶어요.</string>
     <string name="door_ignore">무시</string>
     <string name="door_key_foot">%1$s. 이것이 확인될 때만 그 사람의 메시지로 봅니다. 그 밖의 사람은 노크만 합니다.</string>

@@ -1221,6 +1221,7 @@
     <string name="door_door_removed">Энэ хаалгыг хассан.</string>
     <string name="door_doors_turn_pick_press_open">Хаалгууд · сонгохын тулд эргүүл, нээхийн тулд дар</string>
     <string name="door_footer">Хаалганд хэн ч бичиж болно. Зөвхөн таны хослуулсан хүмүүс %1$s-д ажил өгч чадах бөгөөд үлдсэнийг нь түүний Card шийднэ.</string>
+    <string name="door_held_reason_unread">Энэ апп уншиж чадаагүй шалтгаанаар түр барьсан. Илгээхээсээ өмнө хариугаа шалгана уу.</string>
     <string name="door_hi_like_back_order">Сайн байна уу, T-3001 захиалгын $15-ыг буцаан авмаар байна.</string>
     <string name="door_ignore">Үл тоох</string>
     <string name="door_key_foot">%1$s. Үүнд таарсан тохиолдолд л мессеж тэдний гэж тооцогдоно; бусад нь зөвхөн тогшино.</string>

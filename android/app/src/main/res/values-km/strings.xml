@@ -1173,6 +1173,7 @@
     <string name="door_door_removed">ទ្វារនេះត្រូវបានដកចេញ។</string>
     <string name="door_doors_turn_pick_press_open">ទ្វារ · បង្វិលដើម្បីជ្រើសរើស ចុចដើម្បីបើក</string>
     <string name="door_footer">អ្នកណាក៏អាចសរសេរទៅទ្វារបាន។ មានតែអ្នកដែលអ្នកផ្គូផ្គងប៉ុណ្ណោះដែលអាចផ្តល់ការងារឱ្យ %1$s ហើយ Card របស់វាសម្រេចរឿងដែលនៅសល់។</string>
+    <string name="door_held_reason_unread">ត្រូវបានរក្សាទុកដោយសារមូលហេតុដែលកម្មវិធីនេះមិនអាចអានបាន។ សូមពិនិត្យចម្លើយមុនពេលផ្ញើ។</string>
     <string name="door_hi_like_back_order">សួស្តី ខ្ញុំចង់បាន $15 ត្រឡប់មកវិញសម្រាប់ការបញ្ជាទិញ T-3001។</string>
     <string name="door_ignore">មិនអើពើ</string>
     <string name="door_key_foot">%1$s។ សារត្រូវបានរាប់ជារបស់ពួកគេ តែនៅពេលនោះពិត; អ្នកផ្សេងទៀតគ្រាន់តែគោះ។</string>

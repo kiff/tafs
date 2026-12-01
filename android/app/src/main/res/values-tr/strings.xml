@@ -1221,6 +1221,7 @@
     <string name="door_door_removed">Bu kapı kaldırıldı.</string>
     <string name="door_doors_turn_pick_press_open">Kapılar · seçmek için çevirin, açmak için basın</string>
     <string name="door_footer">Bir kapıya herkes yazabilir. %1$s taf\'ına yalnızca eşleştirdiğiniz kişiler iş verebilir, gerisine Card\'ı karar verir.</string>
+    <string name="door_held_reason_unread">Bu uygulamanın okuyamadığı bir nedenle bekletildi. Göndermeden önce yanıtı kontrol edin.</string>
     <string name="door_hi_like_back_order">Merhaba, T-3001 numaralı siparişin 15 $ iadesini istiyorum.</string>
     <string name="door_ignore">Yoksay</string>
     <string name="door_key_foot">%1$s. Bir mesaj yalnızca bu geçerliyse onlardan sayılır; başka herkes kapıyı çalar.</string>

@@ -91,6 +91,7 @@
   "door.door_removed": "Ez az ajtó el lett távolítva.",
   "door.doors_turn_pick_press_open": "Ajtók · forgasd a kiválasztáshoz, nyomd meg a megnyitáshoz",
   "door.footer": "Egy ajtóra bárki írhat. Csak az általad párosított emberek adhatnak munkát neki ({taf}), a többit a Cardja dönti el.",
+  "door.held_reason_unread": "Olyan okból tartottuk vissza, amelyet ez az app nem tudott beolvasni. Küldés előtt ellenőrizd a választ.",
   "door.hi_like_back_order": "Üdv, szeretnék 15 dollárt visszakapni a T-3001-es rendelésből.",
   "door.ignore": "Figyelmen kívül hagyás",
   "door.key.foot": "{how}. Egy üzenet csak akkor számít az övének, ha ez teljesül; bárki más csak kopog.",
