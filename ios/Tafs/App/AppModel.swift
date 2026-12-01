@@ -1772,7 +1772,7 @@ final class AppModel: ObservableObject {
         planque.signer = { try signer.signConfirmed($0) }
         defer { planque.signer = nil }
         do { try await planque.removeChrome(chrome.id) } catch {
-            chromesError = Words.Common.didntGoThrough(what: "\(Words.Chrome.removeNamed(name: chrome.name))", why: "\(error.localizedDescription)")
+            chromesError = Words.Common.didntGoThrough(what: "\(Words.Chrome.removeNamed(name: chrome.shownName))", why: "\(error.localizedDescription)")
             return
         }
         await refreshChromes()
@@ -1788,12 +1788,12 @@ final class AppModel: ObservableObject {
         let signer = self.signer
         // The sites signed again are the ones this phone's own signature verifies for the Chrome it uses now, never what planque says.
         guard let sites = ChromeSwitch.signedSites(of: grant, phoneKey: signer.approvalPublicKeyDER) else {
-            chromesError = Words.Common.didntGoThrough(what: "\(Words.Chrome.switchPrompt(name: chrome.name))",
+            chromesError = Words.Common.didntGoThrough(what: "\(Words.Chrome.switchPrompt(name: chrome.shownName))",
                                                        why: "\(PlanqueClient.PlanqueError.digestMismatch.localizedDescription)")
             return false
         }
         let gen = accountGeneration
-        let reason = Words.Chrome.switchPrompt(name: chrome.name)
+        let reason = Words.Chrome.switchPrompt(name: chrome.shownName)
         let signature: String
         do {
             let der = try await signer.signApproval(try ChromePairing.switchBytes(to: chrome.id, grant: grant.id, sites: sites), reason: reason)
