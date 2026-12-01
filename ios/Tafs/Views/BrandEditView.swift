@@ -160,7 +160,7 @@ struct BrandEditView: View {
         }
         .sheet(isPresented: $signing) {
             if let check {
-                BrandSignSheet(check: check, words: w, busy: busy) { await sign(check) }
+                BrandSignSheet(check: check, words: w, busy: busy) { await sign(check) }.environmentObject(model)
             }
         }
     }
@@ -227,7 +227,7 @@ struct BrandEditView: View {
         do {
             guard let answer = try await model.cloud.brandCheck(draft.fields), answer.signable else {
                 // A check the phone can't rebuild, or whose prompt or hosts aren't its form's: nothing is offered to sign.
-                line = w.checkUnread ?? w.unread
+                line = w.checkUnread
                 return
             }
             check = answer
@@ -253,14 +253,20 @@ struct BrandEditView: View {
 }
 
 /// What a brand kit's signature covers, drawn from tafs cloud's `signed_form` (never what was typed), before Face ID: the
-/// sender, signature and company lines, every language's footer, the colours, the hosts the mail will link to (ASCII), and
-/// tafs cloud's prompt, word for word. Approve is offered only for a check that's `signable`.
+/// sender, signature and company lines, the logo itself (verified against `logo_sha256`), the colours, every link by its
+/// label and URL, every language's footer, the hosts the mail will link to (ASCII), and tafs cloud's prompt, word for
+/// word. Approve is offered only for a check that's `signable` with its logo verified.
 struct BrandSignSheet: View {
+    @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
     let check: TafsCloud.BrandCheck
     let words: TafsCloud.Brand.Words
     let busy: Bool
     let approve: () async -> Void
+    /// The signed logo, drawn only once its bytes hash to the form's `logo_sha256`.
+    @State private var logo: UIImage?
+    /// Whether what the logo shows is verified: no logo, or one whose bytes hash to the signed value.
+    @State private var logoVerified = false
 
     var body: some View {
         NavigationStack {
@@ -274,9 +280,29 @@ struct BrandSignSheet: View {
                     line("vat", check.signedForm["company"]?["vat"]?.string)
                     line("accent", check.signedForm["colours"]?["accent"]?.string)
                     line("ink", check.signedForm["colours"]?["ink"]?.string)
-                    if let sha = check.signedForm["logo_sha256"]?.string, !sha.isEmpty {
-                        LabeledContent(words.fields["logo"] ?? "", value: String(sha.prefix(12)))
-                            .scaledFont(13, design: .monospaced)
+                    // The logo itself, as signed: drawn only from bytes that hash to `logo_sha256`, never its hash alone.
+                    if Self.logoSHA(check.signedForm) != nil {
+                        LabeledContent(words.fields["logo"] ?? "") {
+                            if let logo {
+                                Image(uiImage: logo).resizable().scaledToFit().frame(maxHeight: 64)
+                                    .accessibilityIdentifier("brand.sign-logo")
+                            } else {
+                                ProgressView()
+                            }
+                        }
+                    }
+                }
+                // Every signed link, by its label and URL, as it goes into each mail.
+                if let links = check.signedForm["links"]?.array, !links.isEmpty {
+                    Section(words.fields["links"] ?? "") {
+                        ForEach(Array(links.enumerated()), id: \.offset) { _, link in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(link["label"]?.string ?? "").scaledFont(15)
+                                Text(link["url"]?.string ?? "").scaledFont(13, design: .monospaced).foregroundColor(Theme.soft)
+                            }
+                            .accessibilityElement(children: .combine)
+                            .accessibilityIdentifier("brand.sign-link")
+                        }
                     }
                 }
                 // The signature covers every language's footer, so each is listed.
@@ -297,13 +323,37 @@ struct BrandSignSheet: View {
                         .accessibilityIdentifier("brand.sign-prompt")
                     Button(Words.Approval.approve) { Task { await approve() } }
                         .buttonStyle(PrimaryButtonStyle())
-                        .disabled(busy || !check.signable)
+                        .disabled(!Self.approvable(check, logoVerified: logoVerified, busy: busy))
                         .accessibilityIdentifier("brand.sign-approve")
                     Text(Words.Coach.approvingAsks(biometry: "\(Biometry.name)")).scaledFont(12).foregroundColor(Theme.dim)
                 }
             }
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(Words.Common.cancel) { dismiss() } } }
+            .task(id: Self.logoSHA(check.signedForm)) { await readLogo() }
         }
+    }
+
+    /// Approve is offered only for a check that's `signable`, whose logo (if any) is drawn from verified bytes.
+    static func approvable(_ check: TafsCloud.BrandCheck, logoVerified: Bool, busy: Bool) -> Bool {
+        !busy && check.signable && logoVerified
+    }
+
+    /// The signed form's logo hash, or none for a kit with no logo.
+    static func logoSHA(_ form: JCS.Value) -> String? {
+        guard let sha = form["logo_sha256"]?.string, !sha.isEmpty else { return nil }
+        return sha
+    }
+
+    /// Reads the signed logo by its hash only (`BrandView.logoPath`) and keeps it only when its bytes hash to that value.
+    private func readLogo() async {
+        logo = nil
+        guard let sha = Self.logoSHA(check.signedForm) else { logoVerified = true; return }
+        logoVerified = false
+        guard let path = BrandView.logoPath(sha),
+              let data = try? await model.cloud.sendData("GET", path, body: Optional<[String: String]>.none),
+              BrandView.logoMatches(data, sha256: sha), let image = UIImage(data: data) else { return }
+        logo = image
+        logoVerified = true
     }
 
     @ViewBuilder private func line(_ key: String, _ value: String?) -> some View {

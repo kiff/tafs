@@ -44,4 +44,18 @@ final class BrandEditTests: XCTestCase {
         XCTAssertEqual(BrandEditView.refusalLine(refused), refused.words)
         XCTAssertEqual(BrandEditView.refusalLine(TafsCloud.CloudError(status: 500, message: "down")), "down")
     }
+
+    /// Approve is offered only for a signable check whose logo, if it has one, was drawn from verified bytes.
+    func testApproveWaitsForASignableCheckAndAVerifiedLogo() throws {
+        let vector = try XCTUnwrap(try answer("brand-kit-check.json")["answer"])
+        let check = try XCTUnwrap(try TafsCloud.BrandCheck.read(try JCS.canonical(vector)))
+        XCTAssertNil(BrandSignSheet.logoSHA(check.signedForm), "the vector has no logo")
+        XCTAssertTrue(BrandSignSheet.approvable(check, logoVerified: true, busy: false))
+        XCTAssertFalse(BrandSignSheet.approvable(check, logoVerified: false, busy: false), "a logo not yet verified")
+        XCTAssertFalse(BrandSignSheet.approvable(check, logoVerified: true, busy: true))
+        guard case .object(var a) = vector else { return XCTFail() }
+        a["hosts_ascii"] = .array([.string("evil.example"), .string("play.google.com")])
+        let elsewhere = try XCTUnwrap(try TafsCloud.BrandCheck.read(try JCS.canonical(.object(a))))
+        XCTAssertFalse(BrandSignSheet.approvable(elsewhere, logoVerified: true, busy: false), "not signable")
+    }
 }
