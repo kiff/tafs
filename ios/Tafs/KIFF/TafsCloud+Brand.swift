@@ -1,0 +1,227 @@
+import CryptoKit
+import Foundation
+
+/// Account > Brand (docs/api.md, contracts/brand-kit*.json): the account's brand kit as tafs cloud keeps it, read leniently,
+/// and the check before it's signed. The phone hashes by no rule of its own: `signed_form` is exactly the object tafs cloud
+/// hashed, and the phone recomputes `kit_sha256` as SHA-256 of its JCS form (RFC 8785, `JCS`), so Face ID approves only what
+/// was drawn. As Android and the Mac, on the same contract files.
+extension TafsCloud {
+    struct Brand: Equatable {
+        struct Company: Equatable {
+            let legalName: String
+            let registry: String
+            let address: String
+            let vat: String
+        }
+
+        /// A link as the kit keeps it: the host as read and in ASCII (punycode), so a prompt names it as it resolves.
+        struct Link: Equatable {
+            let label: String
+            let url: String
+            let hostASCII: String
+            let host: String
+        }
+
+        /// The kit's logo on tafs cloud's own host: a PNG drawn again from what was uploaded.
+        struct Logo: Equatable {
+            let sha256: String
+            let url: String
+            var width: Int? = nil
+            var height: Int? = nil
+        }
+
+        /// The last signed kit.
+        struct Kit: Equatable {
+            let version: Int?
+            let name: String
+            let signature: String
+            let company: Company
+            /// Each footer line, by language code.
+            let footer: [String: String]
+            let accent: String
+            let ink: String
+            let links: [Link]
+            let logo: Logo?
+            /// Exactly the object tafs cloud hashed.
+            let signedForm: JCS.Value
+            let kitSHA256: String
+            let signedAt: String?
+
+            /// The phone's own recompute: SHA-256 of `signed_form`'s JCS form is `kit_sha256`. A kit for which it isn't is
+            /// shown as unread, never as the kit the mail uses.
+            var hashMatches: Bool { Brand.sha256(signedForm) == kitSHA256 }
+        }
+
+        /// The caps and the logo's types, bytes and pixels, as data: the screen draws them, it holds none of its own.
+        struct Limits: Equatable {
+            var nameChars: Int? = nil
+            var signatureChars: Int? = nil
+            var lineChars: Int? = nil
+            var linksMax: Int? = nil
+            var labelChars: Int? = nil
+            var logoTypes: [String] = []
+            var logoMaxBytes: Int? = nil
+            var logoMaxPx: Int? = nil
+            var logoSourceMaxPx: Int? = nil
+            /// The drawn PNG's cap, when tafs cloud gives it.
+            var logoDrawnMaxBytes: Int? = nil
+            /// The languages a footer line may be written in.
+            var languages: [String] = []
+        }
+
+        /// Every label and help line the screen draws, in the person's language.
+        struct Words: Equatable {
+            var title: String? = nil
+            var none: String? = nil
+            var fields: [String: String] = [:]
+            var help: [String: String] = [:]
+        }
+
+        /// The last signed kit; none when there is none (mail stays plain) or when it can't be read (`kitUnread`).
+        let kit: Kit?
+        /// tafs cloud sent a kit this app can't read, or one whose hash doesn't recompute: said, never drawn as "no kit".
+        let kitUnread: Bool
+        let ownHosts: [String]
+        let limits: Limits
+        let words: Words
+
+        /// Read from `GET /v1/brand`, leniently: a field of another shape is none, and a kit missing a part it needs is
+        /// unread, never a kit with blanks.
+        static func read(_ data: Data) throws -> Brand {
+            let answer = try JCS.parse(data)
+            let kitValue = answer["kit"]
+            var kitUnread = false
+            var kit: Kit? = nil
+            if let kitValue, kitValue != .null {
+                kit = Self.kit(kitValue)
+                kitUnread = kit == nil || kit?.hashMatches != true
+                if kitUnread { kit = nil }
+            }
+            return Brand(kit: kit, kitUnread: kitUnread, ownHosts: strings(answer["own_hosts"]),
+                         limits: limits(answer["limits"]), words: words(answer["words"]))
+        }
+
+        /// SHA-256 of a value's JCS form, in lowercase hex; none for a value JCS refuses.
+        static func sha256(_ value: JCS.Value) -> String? {
+            guard let bytes = try? JCS.canonical(value) else { return nil }
+            return SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+        }
+
+        private static func kit(_ v: JCS.Value) -> Kit? {
+            guard let name = v["name"]?.string, let signature = v["signature"]?.string,
+                  let c = v["company"], let legal = c["legal_name"]?.string, let registry = c["registry"]?.string,
+                  let address = c["address"]?.string, let vat = c["vat"]?.string,
+                  let accent = v["colours"]?["accent"]?.string, let ink = v["colours"]?["ink"]?.string,
+                  let signedForm = v["signed_form"], case .object = signedForm,
+                  let sha = v["kit_sha256"]?.string else { return nil }
+            var footer: [String: String] = [:]
+            if case .object(let lines)? = v["footer"] {
+                for (lang, line) in lines {
+                    guard let text = line.string else { return nil }
+                    footer[lang] = text
+                }
+            }
+            var links: [Link] = []
+            for l in v["links"]?.array ?? [] {
+                guard let label = l["label"]?.string, let url = l["url"]?.string,
+                      let ascii = l["host_ascii"]?.string, let host = l["host"]?.string else { return nil }
+                links.append(Link(label: label, url: url, hostASCII: ascii, host: host))
+            }
+            var logo: Logo? = nil
+            if let lv = v["logo"], lv != .null {
+                guard let s = lv["sha256"]?.string, let url = lv["url"]?.string else { return nil }
+                logo = Logo(sha256: s, url: url, width: int(lv["width"]), height: int(lv["height"]))
+            }
+            return Kit(version: int(v["version"]), name: name, signature: signature,
+                       company: Company(legalName: legal, registry: registry, address: address, vat: vat),
+                       footer: footer, accent: accent, ink: ink, links: links, logo: logo,
+                       signedForm: signedForm, kitSHA256: sha, signedAt: v["signed"]?["at"]?.string)
+        }
+
+        private static func limits(_ v: JCS.Value?) -> Limits {
+            guard let v else { return Limits() }
+            let logo = v["logo"]
+            return Limits(nameChars: int(v["name_chars"]), signatureChars: int(v["signature_chars"]),
+                          lineChars: int(v["line_chars"]), linksMax: int(v["links_max"]), labelChars: int(v["label_chars"]),
+                          logoTypes: strings(logo?["types"]), logoMaxBytes: int(logo?["max_bytes"]),
+                          logoMaxPx: int(logo?["max_px"]), logoSourceMaxPx: int(logo?["source_max_px"]),
+                          logoDrawnMaxBytes: int(logo?["drawn_max_bytes"]), languages: strings(v["languages"]))
+        }
+
+        private static func words(_ v: JCS.Value?) -> Words {
+            guard let v else { return Words() }
+            return Words(title: v["title"]?.string, none: v["none"]?.string,
+                         fields: stringMap(v["fields"]), help: stringMap(v["help"]))
+        }
+    }
+
+    /// `POST /v1/brand/check`: the fields checked and never kept. What the phone asks Face ID for: `prompt`, over
+    /// `kit_sha256`, once it has rebuilt both from `signed_form` itself (`consistent`).
+    struct BrandCheck: Equatable {
+        /// Exactly the object to hash and sign, as tafs cloud normalised it (a colour in lowercase, say): what the
+        /// sheet draws before Face ID, so what's drawn is what's signed.
+        let signedForm: JCS.Value
+        let jcs: String
+        let kitSHA256: String
+        let hostsASCII: [String]
+        let prompt: String
+
+        /// The phone's own check: `jcs` is `signed_form`'s JCS form, byte for byte, and `kit_sha256` is its SHA-256. A
+        /// check for which either fails is never signed.
+        var consistent: Bool {
+            guard let bytes = try? JCS.canonical(signedForm), Data(jcs.utf8) == bytes else { return false }
+            return Brand.sha256(signedForm) == kitSHA256
+        }
+
+        /// Read from the check's answer; none for one missing a part, or whose prompt or hosts can't be drawn.
+        static func read(_ data: Data) throws -> BrandCheck? {
+            let answer = try JCS.parse(data)
+            guard let form = answer["signed_form"], case .object = form, let jcs = answer["jcs"]?.string,
+                  let sha = answer["kit_sha256"]?.string, let prompt = answer["prompt"]?.string,
+                  !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                  case .array(let hosts)? = answer["hosts_ascii"] else { return nil }
+            var ascii: [String] = []
+            for h in hosts {
+                // A host in a prompt is drawn as it resolves: ASCII only (punycode for any other).
+                guard let s = h.string, !s.isEmpty, s.unicodeScalars.allSatisfy({ $0.isASCII && $0.value > 0x20 && $0.value < 0x7f }) else { return nil }
+                ascii.append(s)
+            }
+            return BrandCheck(signedForm: form, jcs: jcs, kitSHA256: sha, hostsASCII: ascii, prompt: prompt)
+        }
+    }
+
+    /// A refusal tafs cloud writes for the brand kit (`brand_*`): its words and code, as the screen shows them.
+    struct BrandRefusal: Equatable {
+        let error: String
+        let code: String
+
+        static func read(_ data: Data) -> BrandRefusal? {
+            guard let v = try? JCS.parse(data), let error = v["error"]?.string, let code = v["code"]?.string,
+                  code.hasPrefix("brand_") else { return nil }
+            return BrandRefusal(error: error, code: code)
+        }
+    }
+
+    func brand() async throws -> Brand {
+        try Brand.read(try await sendData("GET", "/v1/brand", body: Optional<[String: String]>.none))
+    }
+
+    /// The fields as drawn, checked: never kept. Sent as their exact bytes.
+    func brandCheck(_ fields: JCS.Value) async throws -> BrandCheck? {
+        try BrandCheck.read(try await sendData("POST", "/v1/brand/check", body: KIFFClient.RawJSON(data: try JCS.canonical(fields))))
+    }
+}
+
+private func int(_ v: JCS.Value?) -> Int? {
+    guard case .number(let literal)? = v else { return nil }
+    return Int(literal)
+}
+
+private func strings(_ v: JCS.Value?) -> [String] {
+    (v?.array ?? []).compactMap(\.string)
+}
+
+private func stringMap(_ v: JCS.Value?) -> [String: String] {
+    guard case .object(let o)? = v else { return [:] }
+    return o.compactMapValues(\.string)
+}
