@@ -16,6 +16,11 @@ import bot.tafs.app.model.Card
 import bot.tafs.app.model.Taf
 import bot.tafs.app.views.DOOR_PROVEN_SENDERS
 import bot.tafs.app.views.DOOR_REPLIES_AUTO
+import bot.tafs.app.views.DOOR_SHEET_ERROR
+import bot.tafs.app.views.DoorsList
+import bot.tafs.app.app.AppState
+import bot.tafs.app.app.TafDoors
+import androidx.compose.ui.test.assertTextEquals
 import bot.tafs.app.views.DoorActions
 import bot.tafs.app.views.DoorAnswers
 import org.junit.Assert.assertEquals
@@ -83,5 +88,16 @@ class DoorAnswersScreenTest {
   @Test fun aDoorThatCantProveWhoWritesHasNoSwitch() {
     draw(door(DoorText(provenSenders = proven, replies = replies)).copy(proof = "none"))
     compose.onAllNodesWithTag(DOOR_PROVEN_SENDERS).assertCountEquals(0)
+  }
+
+  /** A switch the door's service refused says so in the door's own sheet, where it was tapped, not only in the list under it. */
+  @Test fun aRefusalShowsInTheDoorsOwnSheet() {
+    val refused = "This phone and the server didn't understand each other."
+    val state = AppState(doors = mapOf(taf.id to TafDoors(doors = listOf(door(DoorText(provenSenders = proven, replies = replies))), loaded = true, error = refused)))
+    compose.setContent { TafsTheme { androidx.compose.foundation.layout.Column { DoorsList(taf, state, actions, "you@example.com") } } }
+    compose.onAllNodesWithTag(DOOR_SHEET_ERROR).assertCountEquals(0)
+    compose.onNodeWithText(bot.tafs.app.model.SetupWords.EDIT).performClick()
+    compose.waitForIdle()
+    compose.onNodeWithTag(DOOR_SHEET_ERROR).assertTextEquals(refused)
   }
 }

@@ -59,7 +59,9 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   in the person's language): the apps draw a switch for each only with those lines, never their own.
   **On Android**, each shows as a switch on the door's screen (Setup › Starts when › Edit), only with all three
   lines present. On asks for the fingerprint in `on_prompt`, signed over exactly the `PATCH` sent; off is a tap
-  (`AppModel.setDoorAnswers`, `DoorAnswersScreenTest`, `DoorsTest`). The iPhone follows.
+  (`AppModel.setDoorAnswers`, `DoorAnswersScreenTest`, `DoorsTest`). What tafs cloud refuses (a switch, the door's open
+  switch, an unpair) shows in red in that door's own sheet, where it was tapped (`DOOR_SHEET_ERROR`), as well as on
+  "Starts when" under it. The iPhone follows.
 - The door itself only ever writes to the key who wrote, in the same thread. Writing
   to anyone else is the taf's own action, through KIFF, under its Card, like any
   other tool call.

@@ -183,6 +183,8 @@ fun DoorsList(taf: Taf, state: AppState, actions: DoorActions, myEmail: String?)
       ) {
         if (door.kind == "api" && bot.tafs.app.kiff.ApiDoorFeature.on) ApiDoorPanels(taf, door, doors, actions.api, onRemove = { removing = door })
         else DoorPanels(taf, door, doors, myEmail, actions, onPair = { pairing = door }, onRemove = { removing = door })
+        // What the door's service refused (a switch, open, unpair), in the sheet where it was tapped: the list's own line is under it.
+        doors.error?.let { Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(DOOR_SHEET_ERROR)) }
         Text(DoorWords.footer(taf.name), style = scaled(13, color = Theme.dim))
       }
     }
@@ -463,8 +465,9 @@ private fun DoorSettingRow(words: bot.tafs.app.kiff.DoorSettingText, on: Boolean
   }
 }
 
-/** Test tags for an email door's two answer switches. */
+/** Test tags for an email door's two answer switches, and for what its service refused, drawn in the door's own sheet. */
 const val DOOR_PROVEN_SENDERS = "door-proven-senders"
+const val DOOR_SHEET_ERROR = "door-sheet-error"
 const val DOOR_REPLIES_AUTO = "door-replies-auto"
 
 /** A door's app, as a small round badge: filled while open. */
