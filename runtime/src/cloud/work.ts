@@ -52,7 +52,7 @@ export interface RequestView {
   /** What it used, from KIFF's usage record (credits.ts, runCredits), ready to draw; absent until KIFF counts it, or when the record can't be read. */
   credits?: RunCredits;
   /** Where its result went: the door's reply as far as tafs cloud sent it, and each place of the taf's own (delivery.ts). */
-  deliveries: Array<{ place: "door_reply"; state: Sent["status"]; line: string; send_again?: true } | DeliveryView>;
+  deliveries: Array<{ place: "door_reply"; state: Sent["status"]; line: string; send_again?: true; waits?: true } | DeliveryView>;
 }
 
 /**
@@ -282,7 +282,10 @@ export function requestOf(r: Run, zone: string, now: Date, sent: Sent[] = [], ag
     place: "door_reply" as const, state: last.status,
     // A reply held for the owner (replies `ask`, a concern, or a writer the taf couldn't answer) was never sent to the
     // provider: it waits for them, and never reads as a refusal.
-    line: last.status === "sent" ? w.work_replied_at(at(last.at)) : last.status === "held" ? w.act_held : w.work_reply_not_sent(last.why ?? w.work_provider_refused),
+    // Answered in part (FOR_OWNER): the reply went, and the rest still waits for the owner.
+    line: last.status === "sent" ? (last.waits ? `${w.work_replied_at(at(last.at))} · ${w.act_held}` : w.work_replied_at(at(last.at)))
+      : last.status === "held" ? w.act_held : w.work_reply_not_sent(last.why ?? w.work_provider_refused),
+    ...(last.waits ? { waits: true as const } : {}),
     ...(last.status === "not_sent" && again.has(r.id) ? { send_again: true as const } : {}),
   }] : [];
   deliveries.push(...own);

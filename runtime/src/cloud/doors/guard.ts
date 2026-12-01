@@ -24,10 +24,16 @@ export interface GuardContext {
   to: string;
   /** Everyone else paired with the taf's doors. */
   others: string[];
+  /**
+   * The sites a reply may name, by host (each with its subdomains): set for a reply to a sender who isn't paired, where
+   * a stranger's mail could steer the taf into naming another site. Any other host the reply names (a link, a bare
+   * domain, an address) is a concern. Unset: no host is checked.
+   */
+  allowHosts?: readonly string[];
 }
 
 /** Why a reply can't go on its own: a code, worded in each language by `concernWords`. */
-export type Concern = { code: "doc_link" | "file_id" | "other_sender" } | { code: "names"; apps: string[] };
+export type Concern = { code: "doc_link" | "file_id" | "other_sender" } | { code: "names"; apps: string[] } | { code: "off_list_link"; host: string };
 
 /** Why a reply can't go on its own, or none: each a reason for the owner, never sent to the writer. */
 export function concernsOf(text: string, ctx: GuardContext): Concern[] {
@@ -40,16 +46,56 @@ export function concernsOf(text: string, ctx: GuardContext): Concern[] {
   const to = ctx.to.toLowerCase();
   const others = ctx.others.map((o) => o.toLowerCase()).filter((o) => o && o !== to && lower.includes(o));
   if (others.length) out.push({ code: "other_sender" });
+  if (ctx.allowHosts) {
+    // Fails closed: a text that can't be read for its hosts is held, never sent.
+    let off: string | undefined;
+    try {
+      off = hostsIn(text, to).find((h) => !ctx.allowHosts!.some((a) => h === a || h.endsWith(`.${a}`)));
+    } catch {
+      off = "?";
+    }
+    if (off) out.push({ code: "off_list_link", host: off });
+  }
+  return out;
+}
+
+/**
+ * Every host a text names, lowercase, in order, once each: a link's (any scheme, past any userinfo, its target whatever
+ * its text says), an address's, and a bare domain's (a word, dots, and a letters-only ending). The writer's own address
+ * isn't counted. The text is NFKC-normalized first (a fullwidth dot is a dot), and the usual ways of writing a link
+ * that isn't one (`hxxp`, `[.]`, `(.)`, a dot with spaces on both sides) are undone, so they're checked too. A word
+ * with a dot and any letter outside ASCII (a Cyrillic "і" in a host, a punycode look-alike's display) is a host that
+ * never matches an allowed one, so it's held.
+ */
+export function hostsIn(text: string, writer = ""): string[] {
+  const lower = text.normalize("NFKC").toLowerCase()
+    .replace(/\bhxxp(s?):\/\//g, "http$1://")
+    .replace(/\s*(?:\[\.\]|\(\.\)|\{\.\}|\[dot\]|\(dot\))\s*/g, ".")
+    .replace(/(?<=[a-z0-9])\s+\.\s+(?=[a-z0-9])/g, ".");
+  const own = writer.toLowerCase();
+  const out: string[] = [];
+  const add = (h: string) => { const host = h.replace(/^\.+|\.+$/g, ""); if (host && !out.includes(host)) out.push(host); };
+  for (const m of lower.matchAll(/[a-z][a-z0-9+.-]*:\/\/(?:[^@\s/?#]*@)?([^\s/?#:\]\[)(<>"']+)/g)) add(m[1]!);
+  for (const m of lower.matchAll(/[a-z0-9._%+-]+@([^\s@<>()"',;:/?#]+\.[^\s@<>()"',;:/?#]+)/g)) if (m[0].replace(/\.+$/, "") !== own) add(m[1]!);
+  for (const m of lower.matchAll(/(?<![@a-z0-9.-])((?:[a-z0-9-]+\.)+[a-z]{2,})\b/g)) add(m[1]!);
+  // A host-like word with anything outside ASCII, read before normalizing (a fullwidth dot, a Cyrillic letter, a
+  // look-alike): never one of the allowed hosts, whatever it looks like. Its last label has a letter, so a price
+  // ("€12.50") isn't one.
+  for (const raw of text.toLowerCase().split(/[\s<>()"',;]+/)) {
+    const word = raw.replace(/[.!?:。．]+$/, "");
+    if (/[^\x00-\x7f]/.test(word) && /[.\u3002\uff0e\uff61][^.\u3002\uff0e\uff61\s\d]*[^\d.\s\u3002\uff0e\uff61][^.\s]*$/.test(word)) add(word);
+  }
   return out;
 }
 
 /** A concern in a language's words. The apps' names are product names, never translated. */
-export function concernWords(w: Pick<Words, "door_concern_doc_link" | "door_concern_file_id" | "door_concern_names" | "door_concern_other_sender">, c: Concern): string {
+export function concernWords(w: Pick<Words, "door_concern_doc_link" | "door_concern_file_id" | "door_concern_names" | "door_concern_other_sender" | "door_concern_off_list_link">, c: Concern): string {
   switch (c.code) {
     case "doc_link": return w.door_concern_doc_link;
     case "file_id": return w.door_concern_file_id;
     case "names": return w.door_concern_names(c.apps.join(", "));
     case "other_sender": return w.door_concern_other_sender;
+    case "off_list_link": return w.door_concern_off_list_link(c.host);
   }
 }
 

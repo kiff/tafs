@@ -127,6 +127,40 @@ function appOf(_cfg: DoorsConfig, id: string): DoorApp | undefined {
 export const CANT_DO = "TAFS_CANT_DO";
 
 /**
+ * The line a door's taf ends a reply with when it answered part of what was asked and left the rest for a person
+ * (it says someone will follow up): the reply goes, and the writer's message still waits for the owner. Matched
+ * wherever it is, in any case and with spaces or dashes for its underscores, and never sent to the writer.
+ */
+export const FOR_OWNER = "TAFS_FOR_OWNER";
+const FOR_OWNER_ANY = /tafs[\s_-]*for[\s_-]*owner/gi;
+
+/** Whether a door's run left part of what was asked for the owner (FOR_OWNER in its answer). */
+export function forOwner(r: Pick<Run, "status" | "stop" | "output">): boolean {
+  return r.status === "COMPLETED" && (!r.stop || r.stop === "answered") && new RegExp(FOR_OWNER_ANY.source, "i").test(r.output ?? "");
+}
+
+/** What a door's run said for its writer, without the owner's marker: empty when it said nothing else. */
+function replyBody(r: Pick<Run, "output">): string {
+  return (r.output ?? "").replace(FOR_OWNER_ANY, "").trim();
+}
+
+/** The mail hosts many people share: an owner's address there names no site of theirs, so a door allows none. */
+const SHARED_MAIL_HOSTS = new Set(["gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com", "msn.com", "yahoo.com",
+  "icloud.com", "me.com", "mac.com", "aol.com", "proton.me", "protonmail.com", "gmx.com", "gmx.net", "gmx.de", "web.de",
+  "mail.com", "yandex.com", "yandex.ru", "zoho.com", "fastmail.com", "tutanota.com", "free.fr", "orange.fr", "laposte.net"]);
+
+/**
+ * The sites a reply to a sender who isn't paired may name: the owner's own mail domain and its subdomains, the one
+ * site the owner stands behind. None when the owner's address is on a shared mail host or isn't known: then a reply
+ * that names any site waits for the owner.
+ */
+async function ownerHosts(store: DoorStore, tenant: string, taf: string, door: Door): Promise<string[]> {
+  const owner = door.keys.find((k) => k.auto)?.id ?? (await ownerEmailOf(store, tenant, taf));
+  const host = owner?.slice(owner.lastIndexOf("@") + 1).toLowerCase().replace(/\.+$/, "");
+  return host && host.includes(".") && !SHARED_MAIL_HOSTS.has(host) ? [host] : [];
+}
+
+/**
  * Why a door's run can't answer its writer, or undefined when it answered: the taf said CANT_DO (`no_app`), or the run
  * stopped before an answer, failed or was stopped (`unfinished`). Either way nothing is drafted to the writer.
  */
@@ -181,7 +215,7 @@ export function doorMessage(app: DoorApp, a: Arrival, text: string, notes: strin
   // message is a knock, never a run). So the taf does what they ask within its job, reads included, and
   // answers with what they asked for. What went wrong is only "not now", never an error, a tool, an id or how anything
   // is connected.
-  const back = `your answer goes back by ${app.label.toLowerCase()} to ${whom}${paired ? ", in plain words" : ""}; say what you can do for them in terms of the job (orders, invoices, delivery dates), never the apps, folders, sheets, files, mailboxes, Card, limits or other people behind it, unless they need one to act (a link they were given); tafs puts the line saying an AI agent wrote it above your answer, so never write it yourself; if you can't do what they ask (the app it needs isn't connected, you need something only the owner can give, you have no tool for it, or something failed), don't answer them: answer with the one line ${CANT_DO} followed by why, no_app (the app it needs isn't connected), needs_setup (you need something only the owner can give) followed by what, any of ${NEEDS.join(", ")}, no_tool or failed, and nothing else, and tafs asks the owner while they get nothing`;
+  const back = `your answer goes back by ${app.label.toLowerCase()} to ${whom}${paired ? ", in plain words" : ""}; say what you can do for them in terms of the job (orders, invoices, delivery dates), never the apps, folders, sheets, files, mailboxes, Card, limits or other people behind it, unless they need one to act (a link they were given); tafs puts the line saying an AI agent wrote it above your answer, so never write it yourself; if you can't do what they ask (the app it needs isn't connected, you need something only the owner can give, you have no tool for it, or something failed), don't answer them: answer with the one line ${CANT_DO} followed by why, no_app (the app it needs isn't connected), needs_setup (you need something only the owner can give) followed by what, any of ${NEEDS.join(", ")}, no_tool or failed, and nothing else, and tafs asks the owner while they get nothing; write plain text, with no Markdown (no asterisks, hash marks or bracketed links); if your answer leaves part of what they ask for a person (you tell them someone will look at it or follow up), end it with the line ${FOR_OWNER}, which they never see, and tafs keeps their message waiting for the owner`;
   const subject = a.subject ? `Subject: ${a.subject}\n\n` : "";
   return `[door ${app.id} · from ${who.replace(/[\]\n]/g, " ")} · ${back}${botReply(a)}]\n\n${subject}${text}${notes.length ? `\n\n(${notes.join(" ")})` : ""}`;
 }
@@ -613,7 +647,23 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       // A reply to someone outside waits for the owner, as the door's replies say (ask, the default): kept with
       // the exact text, said in the chat and to the owner's phones, and nothing else goes until they send it.
       // A door set to reply on its own still holds a reply the content check flags (guard.ts).
-      const concerns = concernsOf(text, { to: reply.to, others: door.keys.map((k) => k.id) });
+      // A writer who isn't paired (a proven stranger) is answered with no site but the owner's own: a link, a bare
+      // domain or an address on another host waits for the owner (guard.ts), so a stranger's mail can't steer the
+      // taf into sending one from the door.
+      const paired = door.keys.some((k) => k.id === reply.to);
+      const concerns = concernsOf(text, { to: reply.to, others: door.keys.map((k) => k.id),
+        ...(paired ? {} : { allowHosts: await ownerHosts(store, tenant, taf.id, door) }) });
+      // Part of what was asked is left for a person (FOR_OWNER): with nothing else to say, it waits as a can't-do;
+      // else the reply goes and the message still waits for the owner, below.
+      const partial = forOwner(r);
+      if (partial && !replyBody(r)) {
+        await holdReply(ctx, tenant, taf, { ref, reply: { ...reply, run: runID }, text: "", at: ctx.now.toISOString(), cant_do: "partial" });
+        await stamp({ ...base, status: "held" });
+        await tellOwner(ctx, tenant, taf, (w) => cantDoLine(w, "partial", taf.name, reply.name || reply.to), `reply-${ref}`, "knock");
+        await mailOwnerHeld(ctx, cfg, tenant, taf, reply, ref, "", [], true);
+        for (const p of placesOf(taf)) done.add(p);
+        break;
+      }
       if (holdsReply(door, reply) || concerns.length > 0) {
         await holdReply(ctx, tenant, taf, { ref, reply: { ...reply, run: runID }, text, at: ctx.now.toISOString(),
           ...(concerns.length ? { concerns: concerns.map((c) => concernWords(wordsIn("en"), c)), concern_codes: concerns } : {}) });
@@ -625,7 +675,16 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
       }
       const out = await sendReply(ctx, cfg, tenant, taf, door, { ...reply, run: runID }, text, ref);
       if (out.retry) { retry = true; sent = out.sent; continue; }
-      await stamp(out.sent);
+      if (partial && out.sent.status === "sent") {
+        // Answered in part: the writer has the reply, and their message waits for the owner, as a can't-do does, so
+        // the case isn't done and someone is told (Needs you, the managing phones, desk@ by "Email me").
+        await holdReply(ctx, tenant, taf, { ref, reply: { ...reply, run: runID }, text: "", at: ctx.now.toISOString(), cant_do: "partial" });
+        await stamp({ ...out.sent, waits: true });
+        await tellOwner(ctx, tenant, taf, (w) => cantDoLine(w, "partial", taf.name, reply.name || reply.to), `reply-${ref}`, "knock");
+        await mailOwnerHeld(ctx, cfg, tenant, taf, reply, ref, "", [], true);
+      } else {
+        await stamp(out.sent);
+      }
       done.add(place);
     } else if (place === "app") {
       // The alert says what happened, never the taf's words: only once the door's reply went out. While
@@ -698,7 +757,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
  * the writer's name and subject in the body, have every link and domain defanged (`defang`). The writer's name and
  * subject are one line, cut short (`oneLine`).
  */
-async function mailOwnerHeld(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: Taf, reply: Reply, ref: string, text: string, concerns: readonly Concern[]): Promise<void> {
+async function mailOwnerHeld(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: Taf, reply: Reply, ref: string, text: string, concerns: readonly Concern[], partial = false): Promise<void> {
   if (!placesOf(taf).includes("owner_email") || !cfg.email) return;
   const { store } = ctx.doors;
   try {
@@ -711,13 +770,15 @@ async function mailOwnerHeld(ctx: DoorsContext, cfg: DoorsConfig, tenant: string
     // In the body, the writer's name and subject are theirs too: inactive as their text is.
     const who = defang(name);
     const about = reply.subject ? w.door_mail_about(defang(oneLine(reply.subject, HELD_MAIL.subjectChars))) : "";
-    const body = !text
+    const body = partial
+      ? w.door_mail_held_partial(taf.name, who, about)
+      : !text
       ? w.door_mail_held_cant(taf.name, who, about)
       : concerns.length
         ? w.door_mail_held_concern(taf.name, who, about, concerns.map((c) => concernWords(w, c)).join(w.door_mail_reasons_join))
         : `${w.door_mail_held_text(taf.name, who, about)}\n\n${defang(text)}`;
     await cfg.email.send({
-      from: `${taf.name.replace(/[<>"\n]/g, "")} <${door.address}>`, to: owner, subject: w.door_mail_held_subject(oneLine(taf.name, HELD_MAIL.nameChars), who),
+      from: `${taf.name.replace(/[<>"\n]/g, "")} <${door.address}>`, to: owner, subject: partial ? w.door_mail_answered_subject(oneLine(taf.name, HELD_MAIL.nameChars), who) : w.door_mail_held_subject(oneLine(taf.name, HELD_MAIL.nameChars), who),
       text: body, idempotencyKey: hash("door-owner-held", ref), notice: true,
     });
   } catch (err) {
@@ -776,6 +837,7 @@ export function heldReplyWords(w: Words, taf: string, who: string) {
 /** The line Needs you says for a writer a taf couldn't answer: for `needs_setup`, what it needs in KIFF's own nouns. */
 export function cantDoLine(w: Words, why: NonNullable<HeldReply["cant_do"]>, taf: string, who: string, needs?: readonly Need[]): string {
   if (why === "needs_setup") return needs?.length ? w.door_cant_do_needs(taf, who, needs.map((n) => w[`door_need_${n}`])) : w.door_cant_do_setup(taf, who);
+  if (why === "partial") return w.door_cant_do_partial(taf, who);
   return why === "no_app" ? w.door_cant_do(taf, who) : why === "unfinished" ? w.door_cant_finish(taf, who) : w.door_cant_do_other(taf, who);
 }
 
@@ -973,7 +1035,8 @@ export function replyText(taf: Taf, r: Run, reply: Pick<Reply, "attachments" | "
   const notes: string[] = [];
   if (reply.attachments) notes.push(`I read only the text of your message; I didn't open its ${reply.attachments === 1 ? "attachment" : `${reply.attachments} attachments`}.`);
   if (reply.cut) notes.push(`Your message was long, so I read its first ${DOOR.maxChars.toLocaleString("en")} characters.`);
-  const body = withoutDisclosure(answer, taf.writesFor);
+  // The owner's marker never reaches the writer, wherever the taf put it.
+  const body = withoutDisclosure(answer.replace(FOR_OWNER_ANY, "").replace(/\n{3,}/g, "\n\n").trim() || answer, taf.writesFor);
   return [disclosureLineFor({ writesFor: taf.writesFor }, body), body, ...(notes.length ? [notes.join(" ")] : [])].join("\n\n");
 }
 

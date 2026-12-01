@@ -38,7 +38,16 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   still waits (`paired: true`), and the apps show it as "Paired · Do it or Ignore this
   message", not as a stranger waiting on the owner.
 - **A door that answers any proven sender** (`proven_senders`, an email door only, off unless set): an inbox
-  that answers whoever writes, such as a support address. While it's on, the door's `words.state` says so after
+  that answers whoever writes, such as a support address. **A reply to a sender who isn't paired names no site but
+  the owner's own:** the owner's mail domain and its subdomains (none when it's a shared mail host such as gmail.com, or
+  unknown). Any other host it names (a link of any scheme, past any userinfo and whatever its text says, a bare domain,
+  an address, or a word with a letter outside ASCII, read before and after NFKC; `hxxp`, `[.]` and spaced dots undone)
+  holds it for the owner as `off_list_link`, never sent (`hostsIn`, `concernsOf` in `guard.ts`). The writer's own
+  address is allowed. A paired sender's reply isn't checked. Replies go as plain text, and the taf is told to write no
+  Markdown. **A reply that leaves part of the question for a person** ends with the line `TAFS_FOR_OWNER` (the door's
+  instruction says so): it's stripped wherever and however it's written, the rest goes to the writer, and their message
+  waits for the owner as a can't-do does (`cant_do: "partial"`, Needs you, the managing phones, desk@ by Email me). The
+  request reads "Replied at … · Waiting for you". A reply that's only the marker sends nothing and waits. While it's on, the door's `words.state` says so after
   who starts work, in the switch's own line (`door_proven_line`). A sender who isn't paired runs as a key does, in
   their own thread and session, never the owner's chat or another sender's, and the reply goes to them only,
   when all of these hold; anything else is a knock, held for the owner as above:

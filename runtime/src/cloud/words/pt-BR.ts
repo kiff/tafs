@@ -476,4 +476,7 @@ export const ptBR: Words = {
   door_concern_file_id: "contém algo que parece o ID de um arquivo ou de uma pasta",
   door_concern_names: (apps: string) => `menciona ${apps}`,
   door_concern_other_sender: "menciona outra pessoa que escreve para este taf",
+  door_concern_off_list_link: (host: string) => `tem um link para um site que esta porta não permite (${host})`,
+  door_cant_do_partial: (taf: string, who: string) => `${taf} respondeu parte do que ${who} perguntou. O resto está esperando você aqui.`,
+  door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} respondeu parte do que ${who} perguntou${about}. O resto está esperando você: abra o app tafs para responder.`,
 };

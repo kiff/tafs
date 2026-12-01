@@ -1,0 +1,1 @@
+- tafs cloud: a door's reply to someone who isn't paired names no site but your own (any other link waits for you), and a reply that leaves part of the question for a person keeps their message waiting for you, in every language ([docs/doors.md](../docs/doors.md)).

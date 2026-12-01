@@ -214,6 +214,8 @@ export interface Sent {
   status: "sent" | "not_sent" | "held";
   why?: string;
   at: string;
+  /** Sent, and part of what was asked still waits for the owner (the taf said FOR_OWNER): the case isn't done. */
+  waits?: true;
 }
 
 /**
@@ -236,7 +238,7 @@ export interface HeldReply {
    * connects an app, for `no_app`), and the writer gets nothing until then. `needs_setup`: it needs something only the
    * owner can give, of the kinds in `needs` when it named any.
    */
-  cant_do?: "no_app" | "needs_setup" | "other" | "unfinished";
+  cant_do?: "no_app" | "needs_setup" | "other" | "unfinished" | "partial";
   /** For `needs_setup`, what the taf needs from the owner, from a closed list: never its own words. */
   needs?: Need[];
 }
