@@ -183,7 +183,7 @@ struct SetupComponent: Decodable, Equatable {
     /// What a no-app approval says it approves, as tafs cloud checked it: its `title` ("Set up …") and `text`, only
     /// on its mark that this fingerprint signs the draft (`signs.card: true`) and with the draft's version it read.
     /// tafs cloud drops any other words a card came with, and the phone draws only these, with no direction
-    /// character. None, and the card offers no Approve: no words drawn, no signature (the owner's 1 Dec run).
+    /// character. None, and the card offers no Approve: no words drawn, no signature.
     struct NoAppWords: Equatable {
         let title: String
         let text: String

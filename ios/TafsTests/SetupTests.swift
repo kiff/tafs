@@ -1062,7 +1062,7 @@ final class SetupTests: XCTestCase {
     /// A taf with no app (docs/api.md): its card names KIFF's draft and no grant. It says what it approves only in tafs
     /// cloud's checked words, on its mark that this fingerprint signs the draft, and only then is Approve offered. With no
     /// words, nothing is asked or signed. Approve sends no grant key and the draft's version tafs cloud read, signs only
-    /// the draft's `cards` step, and refuses any other step. As Android's `approveCoach` (the owner's 1 Dec run).
+    /// the draft's `cards` step, and refuses any other step. As Android's `approveCoach`.
     func testANoAppCardIsApprovedOnlyUnderTafsCloudsCheckedWords() async throws {
         // Its words: only on the mark, with a title, a text and the draft's version, drawn with no direction character.
         let marked = #"{"type":"approval","id":"set-up","draft":"d_09","signs":{"card":true,"takes":"fingerprint"},"draft_version":"v7","title":"Set up Mail\u202Eecho","text":"No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up."}"#
