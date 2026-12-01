@@ -1,0 +1,1 @@
+- **iPhone and iPad: a held purchase says who sells it, the Card it's under and what the statement will show.** The hold sheet reads KIFF's `bought_for`, `card` and `statement` and draws them under the delivery address, never behind Show more, in KIFF's words and language, as Android and the Mac do. Before, the iPhone didn't read them.

@@ -1,0 +1,1 @@
+- **Mac testers read what to test.** The Mac's TestFlight builds now carry the same "What to Test" as the iPhone's (`ios/WhatToTest.txt`), set on the Mac build itself, never on an iPhone build with the same number. See [the Mac app](docs/mac-app.md).

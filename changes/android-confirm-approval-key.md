@@ -1,0 +1,1 @@
+- Android: a connection approved in Coach confirms its sign-in with its own fingerprint once you're back from the app's page. Before, the confirm was refused because the approval window had closed while the page was open, and Coach kept asking to approve again.

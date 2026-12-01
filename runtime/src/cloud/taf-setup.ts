@@ -20,6 +20,11 @@ export interface GrantView {
   request: { agent: string; server?: string; tools?: Array<{ tool: string; name?: string; title?: string; setup_reads?: boolean }>;
     /** A browser grant's limits, as the owner approved them (kiff/planque#86): its sites, and `driver: "extension"` for their own Chrome. */
     browser?: { sites?: string[]; driver?: string; chrome_name?: string } };
+  /**
+   * A browser grant's sites that refused planque's hosted browser (a captcha, a bot check, an access-denied or empty page),
+   * as planque reports them, until the site's own permission is recorded. Absent: none, or an older planque.
+   */
+  browser_refused?: Array<{ site?: unknown; at?: unknown; why?: unknown }>;
   /** The connection's tools as KIFF names them, once planque has connected them: the Card's actions. */
   tools?: string[];
   /**

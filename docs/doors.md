@@ -37,6 +37,26 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   Pair makes the sender a key for their next message, never this one. That message
   still waits (`paired: true`), and the apps show it as "Paired · Do it or Ignore this
   message", not as a stranger waiting on the owner.
+- **A door that answers any proven sender** (`proven_senders`, an email door only, off unless set): an inbox
+  that answers whoever writes, such as a support address. A sender who isn't paired runs as a key does, in
+  their own thread and session, never the owner's chat or another sender's, and the reply goes to them only,
+  when all of these hold; anything else is a knock, held for the owner as above:
+  - the door proves the mail is theirs (DMARC passed; a DMARC fail is spoofed; a From naming several mailboxes
+    proves none);
+  - it isn't a machine's: no `Auto-Submitted` other than `no`, no `Precedence: bulk|list|junk`, no `List-Id`
+    or `List-Unsubscribe`, no empty `Return-Path`, and a From that isn't `mailer-daemon`, `postmaster` or a
+    no-reply address. So an auto-responder and the door never write to each other;
+  - the day's runs for such senders are within 3 for that sender and 30 for the door. Past either, a knock;
+    past the door's 10 a day for anyone not paired, dropped, as below.
+
+  The taf's message says the writer isn't paired and only their address is proven, and to answer about their
+  own message only. Whether its replies wait for the owner is the door's `replies`: `ask` (the default) holds
+  each, `auto` sends each on its own (the content check still holds one that names the setup). One message,
+  one reply. Set both with `PATCH /v1/tafs/{taf}/doors/{door}` `{replies?: "ask"|"auto", proven_senders?:
+  boolean}`, by someone who manages the taf: turning either on is signed on the phone, as an `api` door's
+  steps are; turning either off isn't. The doors list carries both on each door, and an email door that proves
+  who writes carries each one's lines in `words.proven_senders` and `words.replies` (`{title, line, on_prompt}`,
+  in the person's language): the apps draw a switch for each only with those lines, never their own.
 - The door itself only ever writes to the key who wrote, in the same thread. Writing
   to anyone else is the taf's own action, through KIFF, under its Card, like any
   other tool call.
@@ -258,6 +278,14 @@ screen: `SecureFlagPolicy.SecureOn` on the key's own dialog, `SecretWindowsTest`
 (`coachsDoorDraftIsDrawnFromTheBodyItSignsInCanonicalForm`, `approvingCoachsDoorDraftSignsExactlyItsBodyAndSendsThoseBytes`). Read again once a door was made
 from it, the card says tafs cloud's `draft_used` words as done (the ok colour, with no Approve), and a lapsed draft's
 `draft_lapsed` words as a problem (`aUsedDoorDraftReadsAsDoneNotAsAFailure`).
+**Every key it signs is drawn, or there's no card** (vectors/door-draft-keys.json, read by both phones). The whole `body` is
+signed, so `DoorDraft.read` gives no card, and so no Approve, when the body, its draft or a field carries a key the card doesn't
+draw (a key present with null counts), when a field can't be read (no name, a type other than string, number, boolean or enum,
+`max` off a string or not a positive whole number, `values` off an enum or not text, an enum without values), when `fields` or
+`outcomes` aren't lists of what they hold, when `text` isn't true or false, when the body's `draft_id` names another draft, or
+when it isn't an `api` door's. A string field's `max` is drawn ("order · string ≤ 40"). A key added to drafted doors later is
+drawn on every app first, with the vector, before tafs cloud sends it (`aDraftedDoorsBodyIsSignedOnlyWhenEveryKeyOfItIsDrawn`,
+iOS `testADraftedDoorsBodyIsSignedOnlyWhenEveryKeyOfItIsDrawn`).
 
 ### Setting up a deployment
 
@@ -315,6 +343,29 @@ call:
   angle brackets.
 - **Once per KIFF operation:** the provider's idempotency key is the permit's operation, and its answer is kept, so a
   retry sends nothing more. To a paired address, the provider sends it as `outbound`, under its own caps (chutchut).
+
+**Connecting them (`send_connect`).** The owner gives a taf its two tools and their Cards, the way Coach's connect step
+gives Coach's (`coach_tools_step`). The doors read (`GET /v1/tafs/{taf}/doors`) carries `send_connect` while the taf
+has an open email door and a tool isn't connected at this server yet, or a Card isn't in force:
+
+- **`connect`,** while a tool is missing: the batch for KIFF's gateway (`POST /v1/connections/batch`), one connection
+  per missing tool, named `door_answer_<taf>` and `door_send_<taf>` (the taf's id, lowercase, letters and digits), at
+  `/v1/doors/mcp` in verify mode, with `op` as the idempotency argument and `to` as the resource argument; and
+  `lines`, one per tool, saying what it does.
+- **`card`,** once both are connected: the draft of the Cards KIFF doesn't hold in force yet (`body`, for
+  `POST /v1/me/agent-drafts`, whose submit is the confirmation), with KIFF's own words for each (`cards`,
+  `card_title`). tafs cloud drafts them, never Coach, so what the step says holds: both open `irreversible` and hold
+  for the owner past their room; `door_answer`'s lists exactly the door's paired addresses on `to`, up to 10 a day;
+  `door_send`'s holds every call (a count of 0).
+- **`words`** (`title`, `intro`, `other`): the step's words in the person's language.
+
+`door_answer` is offered only with 1 to 100 paired addresses, which its Card can list (KIFF's most on one scope);
+otherwise only `door_send`. It's read from KIFF each time: gone once both tools are connected and both Cards are in
+force, and when KIFF doesn't answer the doors read without it. A same-named connection at another server doesn't count
+as connected. Only for a taf's managers, like the rest of the read, and only where the door's send is served.
+Only this draft covers a door tool: an approval in tafs refuses a Coach draft whose Cards cover any `door_answer_…` or
+`door_send_…`, even one in force already (`door_tool`, a redraft), so no second Card holds a door tool looser than
+the step said.
 
 ## Slack
 

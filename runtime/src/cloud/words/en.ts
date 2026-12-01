@@ -197,6 +197,8 @@ export const en = {
   browse_chrome_fact_blocked: "Banks and password managers stay blocked unless your phone allows each one.",
   browse_chrome_paired: (name: string) => `Paired with ${name}`,
   browse_switch_to_chrome: "Use your Chrome instead",
+  // A cloud route a site refused (captcha, bot check, denied, empty page): said in the switch's place (browse.ts).
+  browse_refused: "This site refused automated browsing.",
   browse_switch_to_cloud: "Use the cloud browser instead",
   browse_switch_ask_chrome: (taf: string, site: string) => `Change ${taf} to use my Chrome for ${site}.`,
   browse_switch_ask_cloud: (taf: string, site: string) => `Change ${taf} to use the cloud browser for ${site}.`,
@@ -284,6 +286,9 @@ export const en = {
   approval_reason_card: (taf: string) => `Give ${taf} its Card`,
   approval_reason_connect_unnamed: (vendor: string) => `Connect ${vendor}`,
   approval_reason_card_unnamed: "Give the taf its Card",
+  // A taf with no app (a door-only taf): its agent, with no Card, confirmed as it is (approval.ts decideNoApp).
+  approval_reason_no_app: (taf: string) => `Set up ${taf} to work only from its door, with no app or Card`,
+  approval_reason_no_app_unnamed: "Set up the taf to work only from its door, with no app or Card",
   work_waiting_answer: "Waiting for an answer",
   work_waiting_event: (event: string) => `Waiting for the app's ${event} event`,
   work_done_at: (t: When) => `Done at ${bare(t)}`,
@@ -876,6 +881,12 @@ export const en = {
   door_tap_close: (door: string) => `Tap to close the ${door} door.`,
   door_tap_open: (door: string) => `Tap to open the ${door} door.`,
   door_settings: "Paired senders and today's limits are below.",
+  door_proven_title: "Answers any proven address",
+  door_proven_line: "Mail from someone you haven't paired runs the taf when their address is proven. Automatic mail never does, and each address gets at most 3 a day.",
+  door_proven_prompt: "Let this taf answer anyone whose address is proven",
+  door_replies_title: "Sends its replies by itself",
+  door_replies_line: "Replies go out without waiting for you. A reply that links a document, names an app or names another sender still waits.",
+  door_replies_prompt: "Let this taf send its replies by itself",
   door_api_label: "From another application",
   door_api_how: "Your application's key",
   door_api_state_open: "Open: an application with one of its keys can hand this taf work.",
@@ -979,6 +990,12 @@ export const en = {
   cts_up_to_asks: (n: string) => `Up to ${n} a day; after that, each one waits for you.`,
   cts_up_to_shared: (n: string, other: string) => `Up to ${n} a day, counted with “${other}”.`,
   cts_always_asks: "Each one waits for your approval.",
+  // A taf's door tools to connect (doors/send.ts, send_connect): the step's title, intro and a line per tool.
+  ds_title: (taf: string) => `Let ${taf} write from its email door`,
+  ds_intro: (taf: string) => `${taf} reads what its door receives. To write back, it needs two tools, each under a Card you approve next.`,
+  ds_door_answer: "Answer: sends one of the fixed answers you approved, by its name, only to addresses its Card lists.",
+  ds_door_send: "Send: sends a message it wrote, only once you approve that message.",
+  ds_other: "A message to any other address waits for you.",
   // The guidance before Coach's first approval (its Cards): what it allows, what still waits, what the approval signs, how to stop.
   // The tools and limits under it come from the Cards themselves (coachToolsStep). The app picks the button by its biometric:
   // an approval is never signed with the screen lock or a passcode, so there is no passcode button. A computer approves with a
@@ -995,6 +1012,7 @@ export const en = {
   // Deleting a conversation (DELETE /v1/tafs/{id}/chats/{session}): sent with the chats list, so the failed line is on the phone
   // when the network fails; chat_delete_busy is the 409's. Only what the delete removes: messages and attachments, not
   // delivered files, what it remembers, or the record of what was done.
+  chat_continued: "Continued after a break: the taf can still see the last messages above.",
   chat_delete_item: "Delete conversation",
   chat_delete_confirm_title: "Delete this conversation?",
   chat_delete_confirm_body: "Its messages and the files you added to it are deleted now, for good. Anything a taf saved in “What it remembers” stays until you remove it. What was already done stays done, and you can still see it in your Record.",

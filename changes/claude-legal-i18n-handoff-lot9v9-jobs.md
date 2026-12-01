@@ -1,0 +1,1 @@
+- **Google Play listing: only jobs a new customer can set up today.** In every language, the full description no longer offers card disputes or answering "where is my order?" (neither is in the job gallery yet); late parcels takes the second slot, and the short description names refunds, invoices and leads. See [docs/store-listing.md](../docs/store-listing.md).

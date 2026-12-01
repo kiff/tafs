@@ -122,7 +122,10 @@ data class ChatMessage(
   val text: String,
   /** "pending" while it is on its way; "sample" for the sample's own. */
   val session: String,
-  /** A run's kickoff shows as a small note, not a bubble. */
+  /**
+   * A run's kickoff shows as a small note, not a bubble. A [Kind.note] is tafs cloud's own line in the thread (`note: true`:
+   * the week-one note, "Continued after a break: …"), drawn quiet and whole, and never read as the taf's answer.
+   */
   val kind: Kind = Kind.message,
   /** What the taf did before writing it: how long it worked, and the tools it called. Null for a message written without any. */
   val work: Work? = null,
@@ -150,7 +153,7 @@ data class ChatMessage(
   val pageTurn: Boolean = false,
 ) {
   enum class From { owner, taf }
-  enum class Kind { kickoff, message }
+  enum class Kind { kickoff, message, note }
 
   /**
    * A taf's message is the same message while its text grows, so its id leaves its words out. An owner's is tafs cloud's id
@@ -380,9 +383,17 @@ object Chat {
    * The live answer's key: the key its words will have once they're in the thread, the run's next message; [fallback] until the
    * stream names the run.
    */
+  /**
+   * Each chat's last answer from the taf, by session: where that chat's files go. The taf's own answers only: tafs cloud's
+   * note lines (`note`) aren't the taf's, so files never sit under one.
+   */
+  fun lastAnswers(items: List<ChatItem>): Map<String, Int> =
+    items.withIndex().filter { (it.value as? ChatItem.Message)?.message?.let { m -> m.from == ChatMessage.From.taf && m.kind != ChatMessage.Kind.note } == true }
+      .associate { (it.value as ChatItem.Message).message.session to it.index }
+
   fun liveKey(items: List<ChatItem>, live: LiveAnswer?, fallback: String): String {
     val run = live?.run ?: return fallback
-    val written = items.count { (it as? ChatItem.Message)?.message?.let { m -> m.from == ChatMessage.From.taf && m.serverId?.let(::runOf) == run } == true }
+    val written = items.count { (it as? ChatItem.Message)?.message?.let { m -> m.from == ChatMessage.From.taf && m.kind != ChatMessage.Kind.note && m.serverId?.let(::runOf) == run } == true }
     return "t|$run|$written"
   }
 

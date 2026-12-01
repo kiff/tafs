@@ -155,6 +155,19 @@ class AscBetaTest < Minitest::Test
     refute asc.calls.any? { |_, p, _| p.include?("betaTesters") }, "no tester is invited"
   end
 
+  def test_the_mac_build_is_found_by_its_platform_never_an_iphone_build_of_the_same_number
+    asc = FakeASC.new
+    # An older iPhone build 7 answers the number alone; the Mac's build 7 answers only with the platform.
+    asc.on("get", "/v1/builds?filter[app]=app1&filter[version]=7&filter[preReleaseVersion.platform]=MAC_OS", 200,
+           { "data" => [{ "id" => "m7", "attributes" => { "processingState" => "VALID" } }] })
+    asc.on("get", "/v1/builds/m7/betaBuildLocalizations", 200, { "data" => [] })
+    out = run_with(asc, { "BUILD_NUMBER" => "7", "WHAT_TO_TEST_ONLY" => "1", "WHAT_TO_TEST" => "Try the Mac.", "PLATFORM" => "MAC_OS" })
+    assert_includes out, "build 7: what to test set"
+    created = asc.calls.find { |m, p, _| m == "post" && p == "/v1/betaBuildLocalizations" }
+    assert_equal "m7", created[2][:data][:relationships][:build][:data][:id], "the Mac's build, not the iPhone's b7"
+    refute asc.calls.any? { |_, p, _| p == "/v1/builds?filter[app]=app1&filter[version]=7" }, "never asked by number alone"
+  end
+
   def test_what_to_test_only_without_text_fails
     err = assert_raises(AscBeta::Failure) { run_with(FakeASC.new, { "BUILD_NUMBER" => "7", "WHAT_TO_TEST_ONLY" => "1", "WHAT_TO_TEST" => "  " }) }
     assert_includes err.message, "WHAT_TO_TEST is empty"

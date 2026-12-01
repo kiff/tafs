@@ -1,0 +1,1 @@
+- Android 161 (1.61.0): connecting an app through Coach finishes when you come back from its sign-in page, with one more fingerprint to confirm it.

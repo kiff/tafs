@@ -1,0 +1,1 @@
+• Ao ligar uma app através do Coach, a ligação termina agora quando volta da página de início de sessão: mais uma impressão digital confirma-a.

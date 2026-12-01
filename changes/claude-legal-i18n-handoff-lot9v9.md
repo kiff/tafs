@@ -1,0 +1,1 @@
+- **TestFlight (iPhone, iPad and Mac): What to Test describes this build.** Pairing a Chrome, a held test purchase and its receipt, Agree only under the rules shown, a taf's chat and its links, and Arabic, Hebrew and Urdu right to left. It no longer points testers at the 22 Nov build. See [docs/release-notes.md](../docs/release-notes.md).

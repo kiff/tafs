@@ -1,0 +1,1 @@
+• Connecting an app through Coach now finishes when you come back from its sign-in page: one more fingerprint confirms it.

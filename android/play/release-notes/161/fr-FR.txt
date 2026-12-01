@@ -1,0 +1,1 @@
+• Quand Coach connecte une app, la connexion se termine désormais à votre retour de sa page de connexion : une empreinte de plus la confirme.

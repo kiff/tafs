@@ -93,7 +93,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     return s;
   };
   /** Where a requester's run goes, as kiff/agents decides it: the session, its owner's, and whether it opened it. */
-  const place = (tenant: string, agent: string, at: RunAt): { session: string; opened: boolean } => {
+  const place = (tenant: string, agent: string, at: RunAt): { session: string; opened: boolean; follows?: string } => {
     const owner = at.requester ? `${at.requester.kind}:${at.requester.id}` : "";
     // A door's senders have their door's own daily caps in tafs cloud; a person and an
     // agent asking on its own have the flood guard.
@@ -111,6 +111,12 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       const latest = sessions.filter((x) => x.tenant === tenant && x.agent === agent && x.owner === owner && x.kind === "chat" && !x.only)
         .sort((a, b) => b.updated.localeCompare(a.updated))[0];
       if (latest && !latest.archived && now().getTime() - Date.parse(latest.updated) < 30 * 60_000) return { session: latest.id, opened: false };
+      // Quiet, not put away: the new chat follows on from it (kiff/agents#727).
+      if (latest && !latest.archived) {
+        const opened = openSession(tenant, agent, "chat");
+        opened.owner = owner;
+        return { session: opened.id, opened: true, follows: latest.id };
+      }
     }
     const opened = openSession(tenant, agent, "chat");
     if (owner) opened.owner = owner;
@@ -454,8 +460,9 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       if (keyed) return keyed;
       if (cardWaits.run) { const waiting = cardWaits.run; cardWaits.run = undefined; return waiting; }
       const attached = take(tenant, agent, at);
-      const { session, opened } = place(tenant, agent, at);
+      const { session, opened, follows } = place(tenant, agent, at);
       const run = newRun(tenant, agent, session, "owner", input, undefined, attached);
+      if (follows) run.follows = follows;
       if (at.requester) run.requester = { ...at.requester };
       if (at.source) run.source = at.source;
       if (at.outcomes?.length) (run as { outcomes?: string[] }).outcomes = [...at.outcomes];
@@ -491,8 +498,9 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
         return;
       }
       const attached = take(tenant, agent, at);
-      const { session, opened } = place(tenant, agent, at);
+      const { session, opened, follows } = place(tenant, agent, at);
       const r = newRun(tenant, agent, session, "owner", input, undefined, attached);
+      if (follows) r.follows = follows;
       if (at.requester) r.requester = { ...at.requester };
       if (at.source && at.dedupKey) r.source = at.source;
       if (at.aside) asides.set(r.id, { aside: at.aside, tools: [...(at.asideTools ?? [])] });

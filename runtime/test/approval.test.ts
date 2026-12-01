@@ -51,6 +51,8 @@ interface Services {
   mandates: unknown[] | number;
   /** The account's agents, as KIFF lists them (GET /v1/me/agents); none, as a test that doesn't say. */
   agents?: Array<{ id: string; archived_at?: string }>;
+  /** KIFF's agents read fails with this status. */
+  agentsDown?: number;
   /** KIFF's draft read failing (a status), as when it's slow past the chat's read. */
   draftDown?: number;
   /** How long planque takes to answer the grants read, as when it's slow past the chat's read (27 Nov: 1.8 to 4 s). */
@@ -84,7 +86,10 @@ function net(s: Services) {
       s.checks.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
       return s.signed === true ? new Response(JSON.stringify({ signed: true, grant: "dg_1", grant_until: "2026-10-16T12:01:30Z", ...(s.signedKey ? { key: s.signedKey } : {}), ...(s.signedWindow ? { window: s.signedWindow } : {}) }), { status: 200 }) : new Response(JSON.stringify({ error: s.signedCode ?? "no" }), { status: s.signed });
     }
-    if (url.endsWith("/v1/me/agents") && s.agents) return new Response(JSON.stringify({ agents: s.agents }), { status: 200 });
+    if (url.endsWith("/v1/me/agents")) {
+      if (s.agentsDown) return new Response("{}", { status: s.agentsDown });
+      return new Response(JSON.stringify({ agents: s.agents ?? [] }), { status: 200 });
+    }
     if (url.endsWith("/v1/me/mandates")) {
       return typeof s.mandates === "number" ? new Response("{}", { status: s.mandates }) : new Response(JSON.stringify({ mandates: s.mandates }), { status: 200 });
     }
@@ -779,6 +784,30 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     s.mandates = [{ id: "c0", subject: "refunds-x", active: true, grants: [{ action: "list_charges_noyy" }] }];
     s.drafts.drf_1.cards = [others[0], others[1], reads("list_charges"), others[2]];
     expect(await ask()).toMatchObject({ outcome: "sign" });
+  });
+
+  // A door's own send: its Cards are only send_connect's (doors/send.ts doorCardsDraft), so what the owner read on the
+  // taf's doors holds. A Coach draft that also covers a door tool, a looser door_send or a door_answer with no scope, is
+  // never signed, even when a door Card is in force already (the stray check lets an action in force through).
+  it("never signs a draft whose Cards cover a door tool: those Cards are only the ones given on the taf's doors", async () => {
+    const s = services();
+    s.grants = [grant({ status: "connected" }, { tools: [{ tool: "create_refund", name: "refund_charge", title: "Refund a charge" }] })];
+    const covered = { id: "c1", subject: "refunds-x", grants: [{ action: "refund_charge" }], on_exceed: "owner", aggregates: [] };
+    const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [covered] };
+    expect(await ask()).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    for (const action of ["door_send_de5c0000000000000000", " Door_Answer_de5c0000000000000000 "]) {
+      s.drafts.drf_1.cards = [covered, { id: "c2", subject: "refunds-x", grants: [{ action }], on_exceed: "refuse", aggregates: [{ quantity: "count", limit: 50, window: "calendar_day" }] }];
+      const r = await ask();
+      expect(r).toMatchObject({ outcome: "answered", note: WORDS.stray(action.trim()) });
+      // Coach hears why, then that the approval is closed and to draw a new one (a redraft code).
+      expect(r.answer.startsWith(`failed: a Card in the draft covers "${action.trim()}", a door's own send. Its Cards are only the ones the owner gives on the taf's doors in tafs, never a draft's, so it isn't signed. Draft it again without "${action.trim()}".`)).toBe(true);
+      expect(r.answer).toContain(REFUSAL_CLOSED);
+      expect(REDRAFT_CODES.has("door_tool")).toBe(true);
+    }
+    // A tool whose name only starts the same way is a vendor's, not a door's.
+    s.drafts.drf_1.cards = [{ ...covered, grants: [{ action: "refund_charge" }, { action: "door_sender_report" }] }];
+    expect((await ask()).answer ?? "").not.toMatch(/a door's own send/);
   });
 
   // On #1067: every coverage check ran under `if (draft.cards)`, so a draft read without its Cards skipped them
@@ -3634,5 +3663,143 @@ describe("two approval cards in one read: each card's mark is what its tap asks 
     expect(card(r, "a1")?.component.signs?.card).toBe(true);
     const tap = await w.call("POST", ASK, { grant: "g_1", shown_digest: mailbox().digest, draft: "drf_1", shown_draft: "v3", can: ["key_and_cards", "tools_and_cards"] });
     expect(tap.body).toMatchObject({ outcome: "sign", ask: { step: "key_and_cards" } });
+  });
+});
+
+// A taf with no app (a door-only taf, such as Mail echo): its draft is an agent with no Card (KIFF's no_tools), which the
+// owner confirms as it is. Its Approve names the draft and no grant. tafs cloud signs it like any Card draft, only when
+// KIFF shows that draft at the version shown with no Card at all and planque holds no grant for its agent; the report's
+// cards path settles it once KIFF says it's issued. Nothing with a scope or a limit is signed this way.
+describe("a taf with no app: its agent, with no Card, approved as it is", () => {
+  const DOOR = { status: "draft", version: "v1", agent_id: "mail-echo", label: "Mail echo", cards: [] as unknown[] };
+  // The tapped card: a draft and no grant (world's default grant is removed), unless a test says otherwise.
+  const asked = async (s: Services, body: Record<string, unknown> = { draft: "drf_door", shown_draft: "v1" }, card: Record<string, unknown> = { grant: undefined, draft: "drf_door" }) => {
+    const w = await world(s, card);
+    return { w, r: await w.call("POST", ASK, body) };
+  };
+
+  it("signs the draft of an agent with no Card and no planque grant, and Coach hears approved once KIFF issued it", async () => {
+    const s = services();
+    s.drafts.drf_door = { ...DOOR };
+    const { w, r } = await asked(s);
+    expect(r.body).toMatchObject({ outcome: "sign", ask: { step: "cards", message: "tafs.cards.v1|t_acme|drf_door|v1", kiff: { draft: "drf_door", version: "v1" } } });
+    expect((r.body.ask as { reason: string }).reason).toBe("Set up Mail echo to work only from its door, with no app or Card");
+    const id = (r.body.ask as { id: string }).id;
+    s.drafts.drf_door = { ...DOOR, status: "confirmed" };
+    const rep = await w.call("POST", `${ASK}/${id}`, { result: "confirmed" }, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" });
+    expect(rep.body).toMatchObject({ outcome: "answered", answer: "approved" });
+    expect(w.told()).toMatchObject({ answer: "approved" });
+  });
+
+  // The phones sign a card with no grant only on tafs cloud's mark: the chat marks it as Approve would take it.
+  it("marks the card as Approve would take it: the draft to sign, or nothing", async () => {
+    const signsOf = async (s: Services) => {
+      const w = await world(s, { grant: undefined, draft: "drf_door" });
+      const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+      return (chat.body.components as Array<{ component: { id?: string; signs?: unknown } }>).find((c) => c.component.id === "a1")?.component.signs;
+    };
+    const ok = services();
+    ok.drafts.drf_door = { ...DOOR };
+    expect(await signsOf(ok)).toEqual({ card: true, takes: "fingerprint" });
+    const window = services();
+    window.drafts.drf_door = { ...DOOR, confirm_key: "window" } as Services["drafts"][string];
+    expect(await signsOf(window)).toEqual({ card: true, takes: "tap" });
+    const card = { id: "c1", subject: "mail-echo", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: [] };
+    for (const [name, draft, grants] of [
+      ["a draft with a Card", { ...DOOR, cards: [card] }, []],
+      ["an agent planque holds a grant for", { ...DOOR, agent_id: "refunds-x" }, [grant()]],
+      ["a draft already confirmed", { ...DOOR, status: "confirmed" }, []],
+      ["its Cards unread", { ...DOOR, cards: undefined }, []],
+      ["no agent", { ...DOOR, agent_id: undefined }, []],
+      ["no draft at KIFF", undefined, []],
+    ] as const) {
+      const s = services();
+      if (draft) s.drafts.drf_door = draft as Services["drafts"][string];
+      s.grants = [...grants];
+      expect(await signsOf(s), name).toEqual({ card: false, takes: "none" });
+    }
+  });
+
+  it("never signs a draft with a Card, for an agent planque holds a grant for, at another version, or unread", async () => {
+    const card = { id: "c1", subject: "mail-echo", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: [] };
+    for (const [name, draft, grants, code] of [
+      ["a draft with a Card", { ...DOOR, cards: [card] }, [grant()], /^failed: the draft drf_door has Cards, so it's a taf with an app/],
+      ["an agent planque holds a grant for", { ...DOOR, agent_id: "refunds-x" }, [grant()], /^failed: planque holds a connection for this taf's agent/],
+    ] as const) {
+      const s = services();
+      s.drafts.drf_door = draft as Services["drafts"][string];
+      s.grants = [...grants];
+      const { r } = await asked(s);
+      expect(r.body.outcome, name).toBe("answered");
+      expect(String(r.body.answer), name).toMatch(code);
+    }
+    const other = services();
+    other.drafts.drf_door = { ...DOOR, version: "v2" };
+    expect((await asked(other)).r.body).toMatchObject({ outcome: "read_again" });
+    const unread = services();
+    unread.drafts.drf_door = { ...DOOR, cards: undefined };
+    expect((await asked(unread)).r.body).toMatchObject({ outcome: "read_again" });
+    const down = services();
+    down.drafts.drf_door = { ...DOOR };
+    down.grantsDown = 503;
+    expect((await asked(down)).r.body).toMatchObject({ outcome: "read_again" });
+    // The draft is the tapped card's own, on a card with no grant: another card's draft, a card with a grant, or another
+    // conversation's draft is never signed, whatever KIFF holds for it.
+    for (const [name, card] of [
+      ["another card's draft", { grant: undefined, draft: "drf_other" }],
+      ["a card with a grant", { draft: "drf_door" }],
+      ["a card with no draft", { grant: undefined }],
+    ] as const) {
+      const s = services();
+      s.drafts.drf_door = { ...DOOR };
+      const { r } = await asked(s, undefined, card);
+      expect(r.body.outcome, name).toBe("answered");
+      expect(String(r.body.answer), name).toMatch(/^failed: this approval names a draft that isn't its card's own/);
+    }
+    // Its agent: one KIFF names, and never a removed taf's.
+    const removed = services();
+    removed.drafts.drf_door = { ...DOOR };
+    removed.agents = [{ id: "mail-echo", archived_at: "2026-11-13T20:26:00Z" }];
+    expect(String((await asked(removed)).r.body.answer)).toMatch(/^failed: this draft is for a taf that was removed/);
+    const nameless = services();
+    nameless.drafts.drf_door = { ...DOOR, agent_id: undefined };
+    expect(String((await asked(nameless)).r.body.answer)).toMatch(/^failed: KIFF's draft drf_door names no agent/);
+    // Without a grant, the draft and the version it showed are both needed: anything less is the old 400.
+    expect((await asked(services(), { draft: "drf_door" })).r.status).toBe(400);
+    expect((await asked(services(), { grant: "", draft: "drf_door", shown_draft: "v1" })).r.status).toBe(400);
+  });
+});
+
+// A removed taf's agent is never approved over, and a read of KIFF's archived agents that fails is never "not removed":
+// on either path (a grant's, or a taf with no app) nothing is signed until it reads; the card is read again.
+describe("a failed read of the archived agents never lets an approval through", () => {
+  it("reads again on the grant path and on a taf with no app, and signs once the read answers", async () => {
+    const grantPath = services();
+    grantPath.agentsDown = 503;
+    const g = await (await world(grantPath)).call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
+    expect(g.body).toMatchObject({ outcome: "read_again" });
+    grantPath.agentsDown = undefined;
+    expect((await (await world(grantPath)).call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) })).body).toMatchObject({ outcome: "sign" });
+
+    const noApp = services();
+    noApp.drafts.drf_door = { status: "draft", version: "v1", agent_id: "mail-echo", label: "Mail echo", cards: [] };
+    noApp.agentsDown = 503;
+    const ask = async () => (await (await world(noApp, { grant: undefined, draft: "drf_door" })).call("POST", ASK, { draft: "drf_door", shown_draft: "v1" })).body;
+    expect(await ask()).toMatchObject({ outcome: "read_again" });
+    noApp.agentsDown = undefined;
+    expect(await ask()).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+  });
+  // The grant path's other-taf check reads the draft's agent: a draft that can't be read is never taken as this taf's.
+  it("reads again when the draft's agent can't be read on the grant path, and never signs another taf's Card", async () => {
+    const s = services();
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "someone-else", cards: ONE_CARD };
+    s.draftDown = 503;
+    const w = await world(s, { draft: "drf_1" });
+    const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
+    expect(r.body).toMatchObject({ outcome: "read_again" });
+    s.draftDown = undefined;
+    const again = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
+    expect(again.body.outcome).toBe("answered");
+    expect(String(again.body.answer)).toMatch(/^failed: the Card draft is for another taf/);
   });
 });

@@ -1225,6 +1225,83 @@ class PlanqueTest {
     assertTrue(transport.requestsTo(answerRoute).isEmpty())
   }
 
+  /** A taf with no app's card (docs/chat.md): KIFF's draft and no grant, marked by tafs cloud as signing the Card, or not. */
+  private fun noAppCard(signs: String?) = approvalComponent().copy(
+    grant = null, draft = "dr_1",
+    signsRead = signs?.let { KiffClient.json.parseToJsonElement(it) },
+  )
+
+  /**
+   * A taf with no app is approved on its draft alone: the ask names the draft and the version shown and carries no grant key at
+   * all, the fingerprint signs only the Cards step for that draft, and KIFF's draft is confirmed. planque is never asked to approve.
+   */
+  @Test fun aNoAppCardSignsItsDraftAloneAndSendsNoGrant() = runTest {
+    reads()
+    // planque answers, holding no grant for this taf: there's no app to connect.
+    transport.answer(grants, 200, """{"grants":[]}""")
+    transport.answer(askRoute, 200, """{"outcome":"sign","ask":{"id":"ask_1","step":"cards","message":"tafs.cards.v1|t_01|dr_1|v3","reason":"Set up Mail echo to work only from its door, with no app or Card","kiff":{"draft":"dr_1","version":"v3"}}}""")
+    transport.answer("POST /v1/me/agent-drafts/dr_1/confirm", 200, """{"id":"dr_1","agent_id":"mail-echo","status":"confirmed","version":"v3","cards":[]}""")
+    transport.answer(reportRoute, 200, """{"outcome":"answered","answer":"approved","session":"s1","run":"r1"}""")
+    val m = model()
+    coachWithCard(m)
+    m.approveCoach(noAppCard("""{"card":true,"takes":"fingerprint"}"""), null, "v3")
+    val ask = bodyOf(transport.requestsTo(askRoute).single())
+    assertFalse("no grant key, not even null", ask.containsKey("grant"))
+    assertEquals("dr_1", ask.getValue("draft").jsonPrimitive.content)
+    assertEquals("v3", ask.getValue("shown_draft").jsonPrimitive.content)
+    assertFalse("nothing else is asked for", ask.containsKey("can"))
+    assertEquals(listOf("Set up Mail echo to work only from its door, with no app or Card"), auth.asked)
+    assertEquals("v3", bodyOf(transport.requestsTo("POST /v1/me/agent-drafts/dr_1/confirm").single()).getValue("version").jsonPrimitive.content)
+    assertTrue(transport.requestsTo(approve).isEmpty())
+    assertEquals("confirmed", bodyOf(transport.requestsTo(reportRoute).single()).getValue("result").jsonPrimitive.content)
+    assertNull(m.state.value.connecting)
+  }
+
+  /** Without tafs cloud's mark that it signs the Card, a card that only lacks a grant is never approved: nothing is asked or signed. */
+  @Test fun aNoAppCardWithoutTheMarkAsksNothing() = runTest {
+    for (signs in listOf(null, """{"card":false,"takes":"none"}""", """{"card":false}""")) {
+      reads()
+      val m = model()
+      coachWithCard(m)
+      m.approveCoach(noAppCard(signs), null, "v3")
+      assertTrue("$signs", transport.requestsTo(askRoute).isEmpty())
+      assertTrue("$signs", auth.asked.isEmpty())
+      assertEquals("$signs", bot.tafs.app.model.VersionWords.OUT_OF_DATE_CARD, m.state.value.coachNotes["a1"])
+    }
+  }
+
+  /** A no-app card signs its draft's Cards step and nothing else: a connection or tools step asked of it is refused before any prompt. */
+  @Test fun aNoAppCardRefusesAnyStepButItsCards() = runTest {
+    reads()
+    // planque answers, holding no grant for this taf: there's no app to connect.
+    transport.answer(grants, 200, """{"grants":[]}""")
+    transport.answer(askRoute, 200, """{"outcome":"sign","ask":{"id":"ask_1","step":"connect","message":"tafs.connect.v1|t_01|g1|$digest","reason":"Connect Stripe","planque":{"grant":"g1","body":{"digest":"$digest"}}}}""")
+    val m = model()
+    coachWithCard(m)
+    m.approveCoach(noAppCard("""{"card":true,"takes":"fingerprint"}"""), null, "v3")
+    assertTrue(auth.asked.isEmpty())
+    assertTrue(transport.requestsTo(approve).isEmpty())
+    assertTrue(transport.requestsTo(reportRoute).isEmpty())
+    assertEquals(bot.tafs.app.model.CoachWords.ASK_NOT_THIS_CARDS, m.state.value.coachNotes["a1"])
+  }
+
+  /** A no-app card waits on no planque grant, so it never sits on "Reading what it asks for…"; it's offered only as its rule says. */
+  @Test fun aNoAppCardWaitsOnNoGrantAndIsOfferedOnlyOnTheMark() {
+    val shown = bot.tafs.app.kiff.ShownComponent(java.time.Instant.EPOCH, "s1", "r1", noAppCard("""{"card":true,"takes":"fingerprint"}"""))
+    assertTrue(AppModel.cardsWaiting(listOf(shown), emptyList()).isEmpty())
+    val read = KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>("""{"id":"dr_1","agent_id":"mail-echo","status":"draft","version":"v3","cards":[]}""")
+    val marked = noAppCard("""{"card":true,"takes":"fingerprint"}""")
+    assertTrue(bot.tafs.app.views.noAppOffered(marked, read))
+    assertFalse("no mark", bot.tafs.app.views.noAppOffered(noAppCard(null), read))
+    assertFalse("marked false", bot.tafs.app.views.noAppOffered(noAppCard("""{"card":false}"""), read))
+    assertFalse("nothing to sign", bot.tafs.app.views.noAppOffered(noAppCard("""{"card":true,"takes":"none"}"""), read))
+    assertFalse("draft not read", bot.tafs.app.views.noAppOffered(marked, null))
+    assertFalse("Cards unread", bot.tafs.app.views.noAppOffered(marked, read.copy(cards = null)))
+    assertFalse("a Card in the draft", bot.tafs.app.views.noAppOffered(marked, KiffClient.json.decodeFromString(draft)))
+    assertFalse("already confirmed", bot.tafs.app.views.noAppOffered(marked, read.copy(status = "confirmed")))
+    assertFalse("no version", bot.tafs.app.views.noAppOffered(marked, read.copy(version = "")))
+  }
+
   @Test fun aMessageThatIsntThisCardsIsRefusedBeforeAnyPrompt() = runTest {
     // tafs cloud names the message; the phone rebuilds it from what it holds and refuses any other: another grant, another
     // account, another draft, or a message of another kind behind a plausible prompt.
@@ -2404,6 +2481,48 @@ class PlanqueTest {
     // The report is signed as it always was (v1), and KIFF's words for the next tap are read again.
     assertTrue(transport.requestsTo(reportRoute).single().headers.getValue("KIFF-Device-Signature").contains(",v1="))
     assertEquals("No fingerprint for the next 4 minutes", m.state.value.windowWords)
+  }
+
+  /**
+   * The vendor's page takes the screen, and leaving drops the window the step rode (`wentToBackground`). Back with the code, the
+   * confirm asks for its own fingerprint, in the step's words, and the approval key signs it outside any window: planque's routine
+   * route takes that, where a confirm in the closed window was refused four times on 1 Dec, each retry starting a new sign-in.
+   */
+  @Test fun aConfirmAfterTheVendorsPageIsSignedWithTheApprovalKeyNotTheClosedWindow() = runTest {
+    reads()
+    transport.answer(grants, 200, """{"grants":[${grant()}]}""")
+    transport.answer(askRoute, 200, signConnectInWindow())
+    transport.answer("POST /v1/me/window", 201, windowOpened)
+    transport.answer("POST /v1/me/window/$win/close", 200, """{"window":{"id":"$win","open":false}}""")
+    transport.answer(approve, 200, """{"status":"approved","sign_in_url":"https://mcp.stripe.com/oauth?x=1"}""")
+    transport.answer(confirm, 200, grant("g1", "connected"))
+    transport.answer(reportRoute, 200, """{"outcome":"answered","answer":"approved","session":"s1","run":"r1"}""")
+    lateinit var m: AppModel
+    val stripe = object : VendorSignIn {
+      override suspend fun signIn(url: String): String {
+        // The vendor's page in front: the app went to the background, and its window with it.
+        m.wentToBackground()
+        m.cameToForeground()
+        return "tafs://planque/signed-in?tenant=t_01&grant=g1&confirm=c0de"
+      }
+    }
+    m = model(stripe)
+    coachWithCard(m)
+    transport.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[],"components":[]}""")
+    m.approveCoach(approvalComponent(), digest, null)
+    // The approve went as a tap in the window; the window closed on leaving; the approve isn't made again.
+    val approved = transport.requestsTo(approve).single().headers.getValue("Planque-Device-Signature")
+    assertTrue(approved, approved.contains(",v2=") && approved.contains(",w=$win,"))
+    // Two fingerprints, both in the step's words: the window's, then the confirm's own.
+    assertEquals(listOf("Connect Stripe to Refunds", "Connect Stripe to Refunds"), auth.fingerprints)
+    val sent = transport.requestsTo(confirm).single()
+    assertEquals("c0de", bodyOf(sent).getValue("confirm").jsonPrimitive.content)
+    val header = sent.headers.getValue("Planque-Device-Signature")
+    assertTrue(header, header.contains(",v1=") && !header.contains(",w="))
+    val at = header.substringAfter("t=").substringBefore(",")
+    val message = PlanqueClient.message("https://planque.kiff.dev", "t_01", "POST", "/v1/accounts/t_01/grants/g1/confirm", sent.body!!, at)
+    assertTrue("the approval key signed it", verifies(signer.approvalPublicKeyDER, message, header.substringAfter("v1=").substringBefore(",")))
+    assertEquals("connected", bodyOf(transport.requestsTo(reportRoute).single()).getValue("result").jsonPrimitive.content)
   }
 
   @Test fun aSecondWindowAskInsideTheWindowAsksNoFingerprint() = runTest {

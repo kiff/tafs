@@ -169,13 +169,17 @@ export function cantDo(r: Pick<Run, "status" | "stop" | "output">): { why: HeldR
  * shows the message without that line (`parseDoorMessage`), stamped with its
  * door.
  */
-export function doorMessage(app: DoorApp, a: Arrival, text: string, notes: string[]): string {
+export function doorMessage(app: DoorApp, a: Arrival, text: string, notes: string[], paired = true): string {
   const who = a.name ? `${a.name} <${a.from}>` : a.from;
+  // On a door that answers any proven sender, someone not paired is whoever wrote to it: their address is proven,
+  // nothing more, so the taf answers them about their own message only.
+  const whom = paired ? "someone outside the company whom the owner lets give you work: do what they ask within your job, reading what it needs, and answer with what they asked for"
+    : "someone outside the company who wrote to this address, not paired by the owner (only their address is proven): answer what they ask within your job, about their own message only, in plain words";
   // The sender is outside the account, but paired: the owner lets them give this taf work (a stranger's
   // message is a knock, never a run). So the taf does what they ask within its job, reads included, and
   // answers with what they asked for. What went wrong is only "not now", never an error, a tool, an id or how anything
   // is connected.
-  const back = `your answer goes back by ${app.label.toLowerCase()} to someone outside the company whom the owner lets give you work: do what they ask within your job, reading what it needs, and answer with what they asked for, in plain words; say what you can do for them in terms of the job (orders, invoices, delivery dates), never the apps, folders, sheets, files, mailboxes, Card, limits or other people behind it, unless they need one to act (a link they were given); tafs puts the line saying an AI agent wrote it above your answer, so never write it yourself; if you can't do what they ask (the app it needs isn't connected, you need something only the owner can give, you have no tool for it, or something failed), don't answer them: answer with the one line ${CANT_DO} followed by why, no_app (the app it needs isn't connected), needs_setup (you need something only the owner can give) followed by what, any of ${NEEDS.join(", ")}, no_tool or failed, and nothing else, and tafs asks the owner while they get nothing`;
+  const back = `your answer goes back by ${app.label.toLowerCase()} to ${whom}${paired ? ", in plain words" : ""}; say what you can do for them in terms of the job (orders, invoices, delivery dates), never the apps, folders, sheets, files, mailboxes, Card, limits or other people behind it, unless they need one to act (a link they were given); tafs puts the line saying an AI agent wrote it above your answer, so never write it yourself; if you can't do what they ask (the app it needs isn't connected, you need something only the owner can give, you have no tool for it, or something failed), don't answer them: answer with the one line ${CANT_DO} followed by why, no_app (the app it needs isn't connected), needs_setup (you need something only the owner can give) followed by what, any of ${NEEDS.join(", ")}, no_tool or failed, and nothing else, and tafs asks the owner while they get nothing`;
   const subject = a.subject ? `Subject: ${a.subject}\n\n` : "";
   return `[door ${app.id} · from ${who.replace(/[\]\n]/g, " ")} · ${back}${botReply(a)}]\n\n${subject}${text}${notes.length ? `\n\n(${notes.join(" ")})` : ""}`;
 }
@@ -263,12 +267,15 @@ export async function arrive(a: Arrival, ctx: DoorsContext): Promise<Outcome> {
     const key = app.proof === "proven" && a.proven && door.keys.some((k) => k.id === a.from);
     // The owner's own sign-in email, proven: their message, in their own chat (kiff/tafs#423).
     const own = key ? door.keys.find((k) => k.id === a.from && k.auto && k.subject)?.subject : undefined;
+    // A door that answers any proven sender (a support inbox): one who isn't paired runs as a key does when the door
+    // proves the mail is theirs, it isn't a machine's, and they and the door are within the day's runs; else a knock.
+    const proven = !key && await provenRuns(ctx, tenant, taf.id, door, app, a);
     const who = key ? "keys" : "others";
-    if (!(await store.bump(doorKeys.day(tenant, taf.id, door.id, day(ctx.now), who), key ? DOOR.keysPerDay : DOOR.othersPerDay, addDays(ctx.now, 2)))) {
+    if (!proven && !(await store.bump(doorKeys.day(tenant, taf.id, door.id, day(ctx.now), who), key ? DOOR.keysPerDay : DOOR.othersPerDay, addDays(ctx.now, 2)))) {
       await countDropped(ctx, tenant, taf, door, app, who);
       return "resting";
     }
-    if (!key) {
+    if (!key && !proven) {
       await addKnock(ctx, tenant, taf, door, app, a);
       return "knock";
     }
@@ -297,13 +304,26 @@ export async function arrive(a: Arrival, ctx: DoorsContext): Promise<Outcome> {
   }
 }
 
+/**
+ * Whether a sender who isn't paired runs on this door: it answers any proven sender, the door proves who writes and
+ * proved it's them, nothing says the mail is spoofed or a machine's, and their day's runs and the door's are within
+ * `DOOR.provenPerSender` and `DOOR.provenPerDay`. Each yes counts toward both; a no counts nothing more.
+ */
+async function provenRuns(ctx: DoorsContext, tenant: string, taf: string, door: Door, app: DoorApp, a: Arrival): Promise<boolean> {
+  if (door.provenSenders !== true || app.proof !== "proven" || !a.proven || a.spoofed || a.auto) return false;
+  const { store } = ctx.doors;
+  const today = day(ctx.now);
+  if (!(await store.bump(doorKeys.daySender(tenant, taf, door.id, today, hash(door.id, a.from)), DOOR.provenPerSender, addDays(ctx.now, 2)))) return false;
+  return store.bump(doorKeys.day(tenant, taf, door.id, today, "proven"), DOOR.provenPerDay, addDays(ctx.now, 2));
+}
+
 export async function startDoorRun(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: Taf, door: Door, app: DoorApp, a: Arrival, started: () => void, owner?: string): Promise<void> {
   const { store } = ctx.doors;
   const { text, cut: wasCut } = cut(a.text || "(no text)");
   const notes: string[] = [];
   if (a.attachments) notes.push(`It had ${a.attachments} attachment${a.attachments === 1 ? "" : "s"}; only its text was read.`);
   if (wasCut) notes.push(`It was cut at ${DOOR.maxChars.toLocaleString("en")} characters.`);
-  const input = owner ? ownerDoorMessage(app, a, text, notes) : doorMessage(app, a, text, notes);
+  const input = owner ? ownerDoorMessage(app, a, text, notes) : doorMessage(app, a, text, notes, door.keys.some((k) => k.id === a.from));
   // A thread is its sender's: the root is the sender's to write, so another's root never opens their chat.
   const threadKey = doorKeys.thread(tenant, taf.id, door.id, hash(a.from, a.threadKey));
   const prior = (await store.get(threadKey)) as { session?: string } | undefined;
@@ -937,6 +957,7 @@ export function doorView(d: Door, app: DoorApp | undefined, today = { keys: 0, o
     keys: app?.proof === "proven" ? d.keys.map((k) => ({ id: k.id, ...(k.name ? { name: k.name } : {}), auto: k.auto === true })) : [],
     today: today.keys, limit: DOOR.keysPerDay, resting: today.keys >= DOOR.keysPerDay,
     others_today: today.others, others_limit: DOOR.othersPerDay,
+    replies: d.replies ?? "ask", proven_senders: d.provenSenders === true,
     words: doorWords(d, app, today, lang),
     // A Slack door names its connection, channel and planque subscription, for the app to undo it with the door.
     ...(d.kind === "slack" ? { grant: d.grant, channel: d.channel, ...(d.trigger ? { trigger: d.trigger } : {}) } : {}),
@@ -981,7 +1002,11 @@ export function apiDoorView(d: Door, today = { keys: 0, others: 0 }, lang: Lang 
  * What the door's page says, in words the apps show as they are: where it stands, what a tap on
  * it does, and that its settings (keys and limits) are below. So neither app writes its own.
  */
-export function doorWords(d: Door, app: DoorApp | undefined, today = { keys: 0, others: 0 }, lang: Lang = "en"): { state: string; tap: string; settings: string; pair_hint?: string; pair_from_knock?: string } {
+/** A door setting's lines, as the apps draw its switch: its title, what it does, and the fingerprint prompt to turn it on. */
+export interface DoorSettingWords { title: string; line: string; on_prompt: string }
+
+export function doorWords(d: Door, app: DoorApp | undefined, today = { keys: 0, others: 0 }, lang: Lang = "en"): { state: string; tap: string; settings: string; pair_hint?: string; pair_from_knock?: string;
+  proven_senders?: DoorSettingWords; replies?: DoorSettingWords } {
   const w = wordsIn(lang);
   const name = w.door_name(app?.id ?? d.app, app?.label ?? d.app);
   const state = !d.open
@@ -996,6 +1021,12 @@ export function doorWords(d: Door, app: DoorApp | undefined, today = { keys: 0, 
     settings: w.door_settings,
     ...(app?.proof === "proven" ? { pair_hint: said!.pairHint } : {}),
     ...(app?.proof === "proven" && said?.pairFromKnock ? { pair_from_knock: said.pairFromKnock } : {}),
+    // An email door that proves who writes has the two settings (setAnswers): the apps draw a switch for each only
+    // with these lines, never their own, since each lets the taf write to people outside by itself.
+    ...(d.kind === "email" && app?.proof === "proven" ? {
+      proven_senders: { title: w.door_proven_title, line: w.door_proven_line, on_prompt: w.door_proven_prompt },
+      replies: { title: w.door_replies_title, line: w.door_replies_line, on_prompt: w.door_replies_prompt },
+    } : {}),
   };
 }
 
@@ -1187,6 +1218,26 @@ async function withDoor(ctx: DoorsContext, owner: Owner, taf: Taf, id: string, c
 export async function setOpen(ctx: DoorsContext, owner: Owner, taf: Taf, id: string, open: boolean) {
   const cfg = await ctx.doors.config();
   const d = await withDoor(ctx, owner, taf, id, (door, doors) => doors.map((x) => (x.id === door.id ? { ...x, open } : x)));
+  return { door: doorView(d!, appOf(cfg, d!.app), await todayOf(ctx.doors.store, owner.tenant, taf.id, id, ctx.now), ctx.lang) };
+}
+
+/**
+ * How a door answers, set by someone who manages the taf: `replies` ("ask" holds each reply to someone outside for the
+ * owner, "auto" sends it on its own) and `proven_senders` (whether any proven sender who isn't paired runs, as a key
+ * does; email only, where the door also tells a machine's mail). Turning either on is the handler's signed step.
+ */
+export async function setAnswers(ctx: DoorsContext, owner: Owner, taf: Taf, id: string, body: Record<string, unknown>) {
+  const cfg = await ctx.doors.config();
+  const replies = body.replies;
+  const provenSenders = body.proven_senders;
+  if (replies !== undefined && replies !== "ask" && replies !== "auto") throw new DoorError(400, "replies is ask or auto");
+  if (provenSenders !== undefined && typeof provenSenders !== "boolean") throw new DoorError(400, "proven_senders is true or false");
+  const d = await withDoor(ctx, owner, taf, id, (door, doors) => {
+    if (provenSenders === true && (door.kind !== "email" || appOf(cfg, door.app)?.proof !== "proven")) throw new DoorError(409, "only an email door answers any proven sender");
+    return doors.map((x) => (x.id === door.id ? {
+      ...x, ...(replies !== undefined ? { replies } : {}), ...(provenSenders !== undefined ? { provenSenders } : {}),
+    } : x));
+  });
   return { door: doorView(d!, appOf(cfg, d!.app), await todayOf(ctx.doors.store, owner.tenant, taf.id, id, ctx.now), ctx.lang) };
 }
 
