@@ -3192,7 +3192,8 @@ describe("a door that answers any proven sender", () => {
     it("holds one that names any other site, however it's written, and says which", async () => {
       for (const bad of ["Pay here: https://evil.example/x", "[acme.example/pricing](https://evil.example)", "https://acme.example@evil.example/",
         "acme.example.evil.example", "evilacme.example", "аcme.example", "acme．example", "xn--acme-9ta.example", "hxxps://evil.example",
-        "evil[.]example", "evil . example", "write to pay@evil.example", "mailto:pay@evil.example", "write to john.doe@evil.example"]) {
+        "evil[.]example", "evil . example", "write to pay@evil.example", "mailto:pay@evil.example", "write to john.doe@evil.example",
+        "Visit www.evil.example@ today", "evil.example@ now", "evil.example@x", "evil.example@@acme.example", "evil.example.@"]) {
         const r = await strangerRun(`Here you go. ${bad}`);
         expect(r.sent, bad).toBe(false);
         expect(r.held, bad).toHaveLength(1);

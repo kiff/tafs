@@ -77,8 +77,9 @@ export function hostsIn(text: string, writer = ""): string[] {
   const add = (h: string) => { const host = h.replace(/^\.+|\.+$/g, ""); if (host && !out.includes(host)) out.push(host); };
   for (const m of lower.matchAll(/[a-z][a-z0-9+.-]*:\/\/(?:[^@\s/?#]*@)?([^\s/?#:\]\[)(<>"']+)/g)) add(m[1]!);
   for (const m of lower.matchAll(/[a-z0-9._%+-]+@([^\s@<>()"',;:/?#]+\.[^\s@<>()"',;:/?#]+)/g)) if (m[0].replace(/\.+$/, "") !== own) add(m[1]!);
-  // Not an address's local part ("john.doe@…"): its domain is read with the address.
-  for (const m of lower.matchAll(/(?<![@a-z0-9.-])((?:[a-z0-9-]+\.)+[a-z]{2,})\b(?![a-z0-9._%+-]*@)/g)) add(m[1]!);
+  // Not an address's local part ("john.doe@acme.example"): skipped only when a whole address follows, so "evil.com@",
+  // "evil.com@x" or "evil.com@@acme.example" is still a host; the address's domain is read with the address.
+  for (const m of lower.matchAll(/(?<![@a-z0-9.-])((?:[a-z0-9-]+\.)+[a-z]{2,})\b(?![a-z0-9._%+-]*@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b)/g)) add(m[1]!);
   // A host-like word with anything outside ASCII, read before normalizing (a fullwidth dot, a Cyrillic letter, a
   // look-alike): never one of the allowed hosts, whatever it looks like. Its last label has a letter, so a price
   // ("€12.50") isn't one.
