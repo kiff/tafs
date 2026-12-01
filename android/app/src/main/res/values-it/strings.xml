@@ -1227,6 +1227,7 @@
     <string name="door_door_removed">Questa porta è stata rimossa.</string>
     <string name="door_doors_turn_pick_press_open">Porte · ruota per scegliere, premi per aprire</string>
     <string name="door_footer">Chiunque può scrivere a una porta. Solo le persone che associ possono dare lavoro a %1$s, e la sua Card decide il resto.</string>
+    <string name="door_held_reason_unread">Trattenuta per un motivo che questa app non è riuscita a leggere. Controlla la risposta prima di inviarla.</string>
     <string name="door_hi_like_back_order">Ciao, vorrei un rimborso di 15 $ sull\'ordine T-3001.</string>
     <string name="door_ignore">Ignora</string>
     <string name="door_key_foot">%1$s. Un messaggio conta come suo solo se questo è vero; per chiunque altro è una bussata.</string>

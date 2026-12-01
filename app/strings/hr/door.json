@@ -98,6 +98,7 @@
   "door.door_removed": "Ova su vrata uklonjena.",
   "door.doors_turn_pick_press_open": "Vrata · okrenite za odabir, pritisnite za otvaranje",
   "door.footer": "Na vrata može pisati svatko. Samo ljudi koje uparite mogu tafu {taf} davati posao, a ostalo odlučuje njegov Card.",
+  "door.held_reason_unread": "Zadržano iz razloga koji ova aplikacija nije mogla pročitati. Provjerite odgovor prije slanja.",
   "door.hi_like_back_order": "Bok, htio bih natrag 15 $ za narudžbu T-3001.",
   "door.ignore": "Zanemarite",
   "door.key.foot": "{how}. Poruka se računa kao njihova samo kad to vrijedi; svi ostali kucaju.",

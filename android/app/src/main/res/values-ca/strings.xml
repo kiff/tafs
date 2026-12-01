@@ -1227,6 +1227,7 @@
     <string name="door_door_removed">Aquesta porta s\'ha eliminat.</string>
     <string name="door_doors_turn_pick_press_open">Portes · gira per triar, prem per obrir</string>
     <string name="door_footer">Qualsevol persona pot escriure a una porta. Només les persones que aparelles poden donar feina a %1$s, i el seu Card decideix la resta.</string>
+    <string name="door_held_reason_unread">Retinguda per un motiu que aquesta app no ha pogut llegir. Revisa la resposta abans d\'enviar-la.</string>
     <string name="door_hi_like_back_order">Hola, voldria que em tornessin 15 $ de la comanda T-3001.</string>
     <string name="door_ignore">Ignora</string>
     <string name="door_key_foot">%1$s. Un missatge només compta com a seu quan això es compleix; la resta de gent només truca.</string>

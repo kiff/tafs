@@ -7,12 +7,14 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNames
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -228,7 +230,40 @@ data class HeldReply(
   @SerialName("text_sha256") val textSha256: String,
   /** tafs cloud's words for it, in the person's language; absent from a tafs cloud before them. */
   val words: HeldReplyWords? = null,
-)
+  /**
+   * Why it waits, in tafs cloud's words and the person's language (a link to a site the door doesn't allow, a file id, another
+   * sender): one line each, absent when it waits only because the door's replies ask first. Read leniently: what isn't a line is
+   * left out and marked [HeldConcerns.unread], never the reply.
+   */
+  @SerialName("concerns") @Serializable(with = HeldConcernsReader::class) val heldConcerns: HeldConcerns = HeldConcerns(),
+) {
+  /** The reasons as drawn: each with no direction character, blank ones left out. */
+  val concerns: List<String> get() = heldConcerns.lines
+}
+
+/**
+ * A held reply's reasons as read: its lines, and whether tafs cloud sent something this build couldn't read (not a list of lines,
+ * or an entry that isn't a line with words), so the card says so and never looks like a reply held only because its door holds
+ * every reply. As the iPhone reads them.
+ */
+data class HeldConcerns(val lines: List<String> = emptyList(), val unread: Boolean = false)
+
+internal object HeldConcernsReader : KSerializer<HeldConcerns> {
+  private val list = ListSerializer(String.serializer())
+  override val descriptor = list.descriptor
+
+  override fun deserialize(decoder: Decoder): HeldConcerns {
+    val json = decoder as? JsonDecoder ?: return HeldConcerns(list.deserialize(decoder))
+    val element = json.decodeJsonElement()
+    if (element is JsonNull) return HeldConcerns()
+    val array = element as? JsonArray ?: return HeldConcerns(unread = true)
+    val lines = array.mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content }
+      .map { KiffMapping.visible(it).trim() }.filter { it.isNotEmpty() }
+    return HeldConcerns(lines, unread = lines.size < array.size)
+  }
+
+  override fun serialize(encoder: Encoder, value: HeldConcerns) = list.serialize(encoder, value.lines)
+}
 
 /** tafs cloud's words for a held reply: its line, the two buttons, the fingerprint's prompt, and what a changed reply says. */
 @Serializable

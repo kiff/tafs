@@ -812,7 +812,7 @@ struct AppConnectionsView: View {
         if let also = model.alsoOnCards(g) {
             Text(also).scaledFont(13).foregroundColor(Theme.soft)
         }
-        if let words = g.statusWords, !words.isEmpty {
+        if let words = g.shownStatusWords {
             Text(words).scaledFont(13).foregroundColor(Theme.dim)
         } else if g.waitingSignIn {
             Text(ConnectionFixWords.waiting(g.vendor)).scaledFont(13).foregroundColor(Theme.dim)
@@ -829,10 +829,10 @@ struct AppConnectionsView: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(g.name ?? app.displayName)
                 .scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
-            if let name = g.agentName, !name.trimmingCharacters(in: .whitespaces).isEmpty {
+            if let name = g.shownAgentName {
                 Text(name).scaledFont(13).foregroundColor(Theme.soft)
             }
-            if let words = g.statusWords, !words.isEmpty {
+            if let words = g.shownStatusWords {
                 Text(words).scaledFont(13).foregroundColor(Theme.dim)
             }
             if let kept = usedBy.flatMap({ ConnectionGroupWords.usedBy($0.map(\.name)) }) {
@@ -1394,7 +1394,7 @@ struct ConnectionDetailView: View {
     /// The Chrome this connection runs in, and the choice of another one ("Your Chrome" 2 and 4): moving signs its sites for that Chrome
     /// under one Face ID; its sites and Card stay.
     @ViewBuilder private func chromeSection(_ g: PlanqueClient.Grant) -> some View {
-        let name = g.request.browser?.chromeName ?? ""
+        let name = g.request.browser?.shownChromeName ?? ""
         let move = model.canManageCards ? ChromeSwitch.action(of: g) : nil
         let others = ChromeSwitch.others(for: g, in: model.chromes ?? [])
         if !name.isEmpty || (move != nil && !others.isEmpty) {
@@ -1406,7 +1406,7 @@ struct ConnectionDetailView: View {
                 if let move, !others.isEmpty {
                     Menu {
                         ForEach(others) { chrome in
-                            Button(chrome.name) { moveTo(chrome, g) }
+                            Button(chrome.shownName) { moveTo(chrome, g) }
                         }
                     } label: {
                         Text(move.words)

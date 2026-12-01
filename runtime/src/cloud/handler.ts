@@ -36,7 +36,8 @@ import { type CatalogApp, ConnectError, listApps, type Proof, startApp, validLog
 import { sheetOf, takesKey } from "./sheet.js";
 import { type CoachState, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
 import { connectsOf, galleryFor, type GalleryView, iconsFor, noRecipes, recipesFor, type RecipesView, suggestionWords, type Suggestions, welcomeVideo, withApps } from "./recipes.js";
-import { logoFor, type LogoDeps, nameLogos } from "./logos.js";
+import { logoFor, type LogoDeps, nameLogos, reencode as reencodeLogo } from "./logos.js";
+import { BRAND, brandKeys, fitted, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
 import { late, lateAlert, oldestWaiting, PROMISE_MAX_HOURS, waitingView } from "./waiting.js";
 import { extensionOrigin, extensionPreflight, withExtensionCORS } from "./extension-cors.js";
 import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, TRIGGER_KEYS, TriggerError, type Trigger } from "./triggers.js";
@@ -55,7 +56,7 @@ import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiCon
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { attachWhys, coachGuard, CONNECTION_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
-import { addAPIDoor, addDoor, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, placesOf, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair } from "./doors/doors.js";
+import { addAPIDoor, addDoor, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, placesOf, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
 import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn } from "./doors/api.js";
 import { type APIDraft, doorKeys } from "./doors/model.js";
@@ -170,6 +171,7 @@ import { chromeBegan, chromeMayCall, chromeOf, chromeRunChats, chromeRunsOf, mar
  *   GET  /v1/tafs/{id}/estimate         its likely credits a month, from its own runs, a trial's or our tests', in one line (docs/api.md, "A taf's estimate")
  *   POST /v1/tafs/{id}/attachments      {media_type, name, size, sha256}: a file the person will attach, and where to upload it (kiff/tafs#209)
  *   GET  /v1/tafs/{id}/attachments/{att}  a file the person attached, with a download URL for a minute: only their own
+ *   GET  /v1/brand                      the account's signed brand kit, its limits and words; POST /v1/brand/check, PUT /v1/brand (signed), POST /v1/brand/logo, GET /v1/brand/logo/{sha256} (brand.ts)
  *   GET  /v1/files                      ?taf=&run=&chat=&after=: the files the account's tafs delivered, newest first, each with its taf's name
  *   GET  /v1/files/{id}                 one, with its start as plain text (preview): for everyone on the account
  *   GET  /v1/files/{id}/download        a URL to its bytes for a minute, served as an attachment of its checked type
@@ -798,6 +800,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   }
   if (parts[1] === "calendar" && parts.length === 2 && method === "GET") return calendar(event, await person(event, deps), deps);
   if (parts[1] === "files") return filesRoute(event, method, parts, await person(event, deps), deps);
+  if (parts[1] === "brand") return brandRoute(event, method, parts, await person(event, deps), deps);
   if (parts[1] === "record" && method === "GET") return recordRoute(event, parts, await person(event, deps), deps);
   if (parts[1] === "record" && parts.length === 4 && parts[3] === "report" && method === "POST") return paymentReportRoute(event, parts[2]!, await person(event, deps), deps);
   if (parts[1] === "halt" && parts.length === 2) return haltRoute(event, method, await person(event, deps), undefined, deps);
@@ -13262,6 +13265,150 @@ async function gallery(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<
   const all = recipesFor(catalog, lang, manages, connects).recipes;
   const logos = await nameLogos(deps.coach, iconsFor(all, catalog), new Date());
   return galleryFor(catalog, lang, { manages, live: tafs.live, suggestions: suggestions.show, ...(manages ? { running: tafs.running } : {}) }, logos, connects);
+}
+
+/** The brand kit's view: what the apps draw, the hosts in both forms, and the logo on tafs cloud's own host. */
+function kitView(kit: Kit) {
+  return {
+    version: kit.version, name: kit.name, signature: kit.signature, company: kit.company, footer: kit.footer, colours: kit.colours,
+    links: kit.links.map((l) => ({ ...l, ...hostsOf(l.url) })),
+    logo: kit.logo_sha256 ? { sha256: kit.logo_sha256, url: `/v1/brand/logo/${kit.logo_sha256}` } : null,
+    // The exact object hashed: each app rebuilds kit_sha256 from it with no rule of its own.
+    signed_form: kitForm(kit), kit_sha256: kit.kit_sha256, signed: { at: kit.signed.at },
+  };
+}
+
+/** A refusal of a kit, in the person's language, with its code: the apps show the words as they come. */
+function kitRefused(r: KitRefusal, lang: Lang): never {
+  const w = wordsIn(lang).brand;
+  const label = (field: string) => {
+    const key = field.replace(/^company\./, "").replace(/^colours\./, "").replace(/^footer\..*$/, "footer").replace(/^links\..*$/, "links") as keyof typeof w.fields;
+    return w.fields[key] ?? field;
+  };
+  const words = r.code === "field_missing" ? w.refused.field_missing(label(r.field))
+    : r.code === "too_long" ? w.refused.too_long(label(r.field), r.max)
+    : r.code === "hidden_characters" ? w.refused.hidden_characters(label(r.field))
+    : r.code === "colour" ? w.refused.colour(label(r.field))
+    : r.code === "contrast" ? w.refused.contrast
+    : r.code === "too_many_links" ? w.refused.too_many_links(r.max)
+    : r.code === "link" ? w.refused.link(r.url)
+    : r.code === "link_host" ? w.refused.link_host(r.host)
+    : w.refused.footer_language(r.lang);
+  throw new HTTPError(400, words, { code: `brand_${r.code}`, ...("field" in r ? { field: r.field } : {}) });
+}
+
+/**
+ * The hosts an account's kit may link to: the mail domains of its email doors' paired owners, the same source the reply
+ * check's allowed sites come from (`ownerHosts` in doors.ts), never the signed-in person's own. A shared mail host is no
+ * one's site; with no email door, there is none, and a kit links only to store pages.
+ */
+async function ownHostsOf(me: KIFFIdentity, deps: Deps): Promise<string[]> {
+  if (!deps.doors) return [];
+  const store = deps.doors.store;
+  const hosts = new Set<string>();
+  for (const taf of await deps.tafs.list(me.tenantID)) {
+    const owner = (await doorsOf(store, me.tenantID, taf.id)).find((d) => d.kind === "email")?.keys.find((k) => k.auto)?.id ?? "";
+    const host = owner.slice(owner.lastIndexOf("@") + 1).toLowerCase().replace(/\.+$/, "");
+    if (host.includes(".") && !SHARED_MAIL_HOSTS.has(host)) hosts.add(host);
+  }
+  return [...hosts].sort();
+}
+
+/**
+ * Account > Brand (brand.ts, docs/api.md):
+ *   GET  /v1/brand                 the signed kit (or null), the limits as data, and every word the screen draws
+ *   POST /v1/brand/check           {fields}: checked, never kept: the kit_sha256 to recompute and sign, its hosts and the prompt
+ *   PUT  /v1/brand                 {fields, kit_sha256}, signed with the approval key: the kit every mail uses from now on
+ *   POST /v1/brand/logo            {data: base64}: a PNG or JPEG drawn again as a PNG, kept for a day unless a signed kit names it
+ *   GET  /v1/brand/logo/{sha256}   that PNG, for the account's own apps
+ * Anyone on the account reads it; only the people who manage its tafs change it, and only with the approval key.
+ */
+async function brandRoute(event: HTTPEvent, method: string, parts: string[], me: KIFFIdentity, deps: Deps): Promise<unknown> {
+  const store = deps.coach;
+  if (!store) throw new HTTPError(503, "the brand kit isn't available here");
+  const lang = langOf(event);
+  const w = wordsIn(lang).brand;
+  const now = deps.now?.() ?? new Date();
+  const kept = new Date(now.getTime() + BRAND_KEPT_MS);
+  const manage = () => { if (!me.capabilities.includes("cards.manage")) throw new HTTPError(403, w.refused.manage, { code: "brand_manage" }); };
+  const kit = (await store.get(brandKeys.kit(me.tenantID))) as Kit | undefined;
+  const own = await ownHostsOf(me, deps);
+  if (parts.length === 2 && method === "GET") {
+    return {
+      kit: kit ? kitView(kit) : null,
+      own_hosts: own,
+      limits: { ...BRAND, languages: [...LANGUAGES] },
+      words: { title: w.title, none: w.none, fields: w.fields, help: w.help },
+    };
+  }
+  const checked = (body: Record<string, unknown>) => {
+    const out = kitFieldsOf(body, own, LANGUAGES);
+    if ("refused" in out) kitRefused(out.refused, lang);
+    return out.fields;
+  };
+  if (parts.length === 3 && parts[2] === "check" && method === "POST") {
+    manage();
+    const fields = checked(parseBody(event));
+    const hosts = kitHosts(fields);
+    return { signed_form: kitForm(fields), jcs: jcs(kitForm(fields)), kit_sha256: kitSHA256(fields), hosts_ascii: hosts, prompt: w.sign_prompt(fields.name, hosts) };
+  }
+  if (parts.length === 2 && method === "PUT") {
+    manage();
+    const body = parseBody(event);
+    const fields = checked(body);
+    // What the owner signs is what's kept: the hash their app worked out from the kit it drew.
+    if (body.kit_sha256 !== kitSHA256(fields)) throw new HTTPError(409, w.refused.changed, { code: "brand_changed" });
+    if (fields.logo_sha256 && !(await store.get(brandKeys.logo(me.tenantID, fields.logo_sha256)))) {
+      throw new HTTPError(400, w.refused.logo_unknown, { code: "brand_logo_unknown" });
+    }
+    const { signature, passkey } = signedBy(event);
+    if (!signature && !passkey) throw new HTTPError(403, w.refused.signed, { code: "signature_required" });
+    // The approval key, behind the screen lock, each time (or a computer's passkey): never the device key or a window.
+    await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang,
+      signed: { method: "PUT", uri: event.rawPath, body: rawBody(event), signature, passkey } }, "approval").catch((err) => {
+      if (err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, w.refused.signed, { code: "critical_key_required" });
+      return approvalFailure(err);
+    });
+    const next: Kit = { ...kitForm(fields), version: (kit?.version ?? 0) + 1, kit_sha256: kitSHA256(fields), signed: { at: now.toISOString(), by: me.subject } };
+    if (next.logo_sha256) {
+      const logo = await store.get(brandKeys.logo(me.tenantID, next.logo_sha256));
+      await store.put(brandKeys.logo(me.tenantID, next.logo_sha256), logo, kept);
+    }
+    await store.put(brandKeys.version(me.tenantID, next.version), next, kept);
+    await store.put(brandKeys.kit(me.tenantID), next, kept);
+    console.log(JSON.stringify({ event: "brand_signed", version: next.version, kit_sha256: next.kit_sha256, hosts: kitHosts(next) }));
+    return { kit: kitView(next) };
+  }
+  if (parts.length === 3 && parts[2] === "logo" && method === "POST") {
+    manage();
+    const data = parseBody(event).data;
+    const bytes = typeof data === "string" ? Buffer.from(data, "base64") : Buffer.alloc(0);
+    if (bytes.length > BRAND.logo.max_bytes) throw new HTTPError(400, w.refused.logo_bytes(BRAND.logo.max_bytes / (1024 * 1024)), { code: "brand_logo_bytes" });
+    const raw = new Uint8Array(bytes);
+    const mime = logoType(raw);
+    const size = mime === "image/png" ? pngSize(raw) : mime === "image/jpeg" ? jpegSize(raw) : undefined;
+    if (!mime || !size || !(size.w > 0) || !(size.h > 0)) throw new HTTPError(400, w.refused.logo_type, { code: "brand_logo_type" });
+    if (size.w > BRAND.logo.source_max_px || size.h > BRAND.logo.source_max_px) throw new HTTPError(400, w.refused.logo_pixels(BRAND.logo.source_max_px), { code: "brand_logo_pixels" });
+    const fit = fitted(size);
+    const png = await reencodeLogo(raw, mime, fit).catch(() => { throw new HTTPError(400, w.refused.logo_type, { code: "brand_logo_type" }); });
+    const sha = createHash("sha256").update(png).digest("hex");
+    // Kept a day unless a signed kit names it: an upload nobody signs goes on its own.
+    await store.put(brandKeys.logo(me.tenantID, sha), { png: Buffer.from(png).toString("base64"), w: fit.w, h: fit.h }, new Date(now.getTime() + 24 * 3600_000));
+    return { sha256: sha, url: `/v1/brand/logo/${sha}`, width: fit.w, height: fit.h };
+  }
+  if (parts.length === 4 && parts[2] === "logo" && method === "GET") {
+    const sha = parts[3] ?? "";
+    if (!/^[0-9a-f]{64}$/.test(sha)) throw new HTTPError(404, "no logo");
+    const logo = (await store.get(brandKeys.logo(me.tenantID, sha))) as { png?: string } | undefined;
+    if (!logo?.png) throw new HTTPError(404, "no logo");
+    return new PageResponse({
+      statusCode: 200,
+      headers: { "content-type": "image/png", "cache-control": "private, max-age=604800, immutable", "x-content-type-options": "nosniff" },
+      body: logo.png,
+      isBase64Encoded: true,
+    });
+  }
+  throw new HTTPError(404, "not found");
 }
 
 /**

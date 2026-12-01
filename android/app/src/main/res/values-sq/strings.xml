@@ -1227,6 +1227,7 @@
     <string name="door_door_removed">Kjo portë u hoq.</string>
     <string name="door_doors_turn_pick_press_open">Portat · ktheni për të zgjedhur, shtypni për të hapur</string>
     <string name="door_footer">Çdokush mund të shkruajë te një portë. Vetëm njerëzit që çiftoni mund t\'i japin %1$s punë, dhe Card-i i tij vendos pjesën tjetër.</string>
+    <string name="door_held_reason_unread">U mbajt për një arsye që ky aplikacion nuk mundi ta lexonte. Kontrollo përgjigjen para se ta dërgosh.</string>
     <string name="door_hi_like_back_order">Përshëndetje, do të doja 15 $ prapa për porosinë T-3001.</string>
     <string name="door_ignore">Shpërfilleni</string>
     <string name="door_key_foot">%1$s. Një mesazh numërohet si i tyre vetëm kur kjo vlen; çdo tjetër troket.</string>

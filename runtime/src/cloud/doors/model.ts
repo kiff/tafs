@@ -214,6 +214,8 @@ export interface Sent {
   status: "sent" | "not_sent" | "held";
   why?: string;
   at: string;
+  /** Sent, and part of what was asked still waits for the owner (the taf said FOR_OWNER): the case isn't done. */
+  waits?: true;
 }
 
 /**
@@ -229,6 +231,8 @@ export interface HeldReply {
   concerns?: string[];
   /** The same as codes (guard.ts `Concern`), so each reader gets them in their language. */
   concern_codes?: Concern[];
+  /** The taf left part of what was asked for the owner (FOR_OWNER): once the owner sends this reply, the message still waits. */
+  partial?: true;
   /**
    * The taf couldn't do what was asked, as it said with CANT_DO and a reason (`no_app`: the app it needs isn't
    * connected; `other`: no tool for it, something failed, or no reason given), or its run stopped before an answer
@@ -236,7 +240,7 @@ export interface HeldReply {
    * connects an app, for `no_app`), and the writer gets nothing until then. `needs_setup`: it needs something only the
    * owner can give, of the kinds in `needs` when it named any.
    */
-  cant_do?: "no_app" | "needs_setup" | "other" | "unfinished";
+  cant_do?: "no_app" | "needs_setup" | "other" | "unfinished" | "partial";
   /** For `needs_setup`, what the taf needs from the owner, from a closed list: never its own words. */
   needs?: Need[];
 }

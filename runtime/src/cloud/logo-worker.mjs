@@ -18,6 +18,18 @@ function pngSize(bytes) {
 try {
   await initWasm(readFileSync(workerData.wasm));
   const options = { font: { loadSystemFonts: false }, imageRendering: 0, shapeRendering: 2, textRendering: 1 };
+  // A brand kit's logo (brand.ts): the uploaded PNG or JPEG drawn again, at its fitted size, on nothing, as a fresh
+  // PNG. Only its pixels survive: no metadata, no chunk, nothing appended after the image.
+  if (workerData.raster !== undefined) {
+    const { w, h, mime } = workerData;
+    const b64 = Buffer.from(new Uint8Array(workerData.raster)).toString("base64");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
+      `<image width="${w}" height="${h}" preserveAspectRatio="none" href="data:${mime};base64,${b64}"/></svg>`;
+    const drawn = new Resvg(svg, options).render();
+    if (drawn.width !== w || drawn.height !== h) throw new Error("the logo drew at another size");
+    parentPort.postMessage({ png: drawn.asPng() });
+    process.exit(0);
+  }
   const px = workerData.px, inner = Math.round(px * INNER);
   let logo, w, h;
   if (workerData.svg !== undefined) {

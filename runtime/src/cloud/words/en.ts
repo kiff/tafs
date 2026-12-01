@@ -895,6 +895,7 @@ export const en = {
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: answered ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} answered ${who}${about}:`,
   door_mail_held_subject: (taf: string, who: string) => `${taf}: a reply to ${who} is waiting for you`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}: ${who} is waiting for you`,
   door_mail_held_cant: (taf: string, who: string, about: string) => `${taf} couldn't answer ${who}${about}, and their message is waiting for you: nothing was sent to them. Open the tafs app to answer it.`,
   door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf} wrote a reply to ${who}${about}, and it is waiting for you: nothing was sent to them. It was held because ${reasons}. Open the tafs app to read it, then send it or discard it there.`,
   door_mail_reasons_join: "; ",
@@ -903,6 +904,10 @@ export const en = {
   door_concern_file_id: "it carries what looks like a file or folder id",
   door_concern_names: (apps: string) => `it names ${apps}`,
   door_concern_other_sender: "it names someone else who writes to this taf",
+  door_concern_off_list_link: (host: string) => `it links a site this door doesn't allow (${host})`,
+  // A door's reply that answered part of what was asked and left the rest for a person (the taf said FOR_OWNER).
+  door_cant_do_partial: (taf: string, who: string) => `${taf} answered part of what ${who} asked. The rest waits here for you.`,
+  door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} answered part of what ${who} asked${about}. The rest is waiting for you: open the tafs app to answer it.`,
   door_api_label: "From another application",
   door_api_how: "Your application's key",
   door_api_state_open: "Open: an application with one of its keys can hand this taf work.",
@@ -1187,6 +1192,41 @@ export const en = {
   ai_consent_paused_left: "Paused: the person whose AI consent its runs used is no longer on the account. It goes on once someone who manages tafs takes it over.",
   // A request from the watch, by its state (docs/watch-ask.md): the watch shows and says these.
   watch_ask: { accepted: "Sent · {name} has it", working: "{name} is answering", done: "Done", no_taf: "No taf took it", failed: "That didn't work" },
+  // The brand kit (brand.ts, Account > Brand): every label, help line, refusal and the signing prompt the apps draw.
+  brand: {
+    title: "Brand",
+    none: "No brand kit yet. Mail from your tafs is plain text until you sign one.",
+    fields: {
+      name: "Sender name", signature: "Signature", legal_name: "Company name", registry: "Registry code", address: "Address",
+      vat: "VAT number", footer: "Footer line", accent: "Accent colour", ink: "Text colour", links: "Links", logo: "Logo",
+    },
+    help: {
+      name: "Who mail from your tafs is from. It's sent from your tafs address until your own domain is verified.",
+      links: "Links to your own site or an app store page only. They're part of what you sign.",
+      logo: "A PNG or a JPEG. tafs draws it again as a PNG, so only the picture is kept.",
+      sign: "Signing makes this kit the look of every mail your tafs send.",
+    },
+    sign_prompt: (name: string, hosts: string[]) =>
+      `Use this brand kit? Mail from your tafs will come from "${name}"${hosts.length ? ` and link to ${hosts.join(", ")} only` : ", with no links"}.`,
+    refused: {
+      field_missing: (field: string) => `Fill in ${field}.`,
+      too_long: (field: string, max: number) => `${field} is too long: at most ${max} characters.`,
+      hidden_characters: (field: string) => `${field} holds a character you can't see, such as a direction mark. Type it again.`,
+      colour: (field: string) => `Write ${field} as # and six hex digits, like #ff9a1a.`,
+      contrast: "The accent and text colours are too close to read one on the other. Choose a lighter or a darker one.",
+      too_many_links: (max: number) => `At most ${max} links.`,
+      link: (url: string) => `${url} isn't a link tafs can use: it must start with https:// and have no password or port.`,
+      link_host: (host: string) => `${host} isn't your own site or an app store page, so your mail can't link to it.`,
+      footer_language: (lang: string) => `tafs doesn't write in "${lang}".`,
+      logo_type: "The logo must be a PNG or a JPEG.",
+      logo_bytes: (mb: number) => `The logo is larger than ${mb} MB.`,
+      logo_pixels: (px: number) => `The logo is larger than ${px} pixels on a side.`,
+      logo_unknown: "That logo isn't one uploaded to this account. Upload it again.",
+      changed: "The kit changed since you read it. Read it again, then sign.",
+      signed: "A brand kit changes only with your fingerprint.",
+      manage: "Only the people who manage the account's tafs can change its brand kit.",
+    },
+  },
 };
 
 /** How a connection is made, as planque's grant says: Composio's managed sign-in, tafs's own app at the vendor, or a key. */

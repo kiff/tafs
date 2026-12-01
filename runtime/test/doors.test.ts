@@ -6,7 +6,7 @@ import { AgentsError, type Run } from "../src/cloud/agents.js";
 import { coachTool, type Deps, handle, type HTTPEvent, sweepHeld, sweepReplies, type Taf } from "../src/cloud/handler.js";
 import type { Device } from "../src/cloud/push.js";
 import type { DoorsConfig } from "../src/cloud/doors/doors.js";
-import { CANT_DO, changeDoors, doorMessage, localPart, parseDoorMessage, replyText } from "../src/cloud/doors/doors.js";
+import { CANT_DO, changeDoors, defang, doorMessage, localPart, parseDoorMessage, plainText, replyText } from "../src/cloud/doors/doors.js";
 import { APPS } from "../src/cloud/doors/apps.js";
 import { disclosureLines } from "../src/jobs.js";
 import { automaticAddress, automaticHeaders, emailAPIBase, type EmailProvider, emailArrival, emailProvider, type OutgoingEmail, parseReceived, type ReceivedEmail } from "../src/cloud/doors/email.js";
@@ -297,7 +297,9 @@ describe("the email door", () => {
     const input = w.agents.events.get(run.session)![0]!.body as { text: string };
     expect(input.text).toContain("[door email · from Ben <ben@partner.example> · your answer goes back by email to someone outside the company whom the owner lets give you work: do what they ask within your job, reading what it needs, and answer with what they asked for");
     // The sender is outside: no error, code, tool or id goes back to them.
-    expect(input.text).toContain("answer with the one line TAFS_CANT_DO followed by why, no_app (the app it needs isn't connected), needs_setup (you need something only the owner can give) followed by what, any of folder, sheet, file, link, info, no_tool or failed, and nothing else, and tafs asks the owner while they get nothing]");
+    expect(input.text).toContain("answer with the one line TAFS_CANT_DO followed by why, no_app (the app it needs isn't connected), needs_setup (you need something only the owner can give) followed by what, any of folder, sheet, file, link, info, no_tool or failed, and nothing else, and tafs asks the owner while they get nothing; write plain text, with no Markdown");
+    // The owner's marker for an answer that leaves part for a person, which the writer never sees (support@ gate 2).
+    expect(input.text).toContain("end it with the line TAFS_FOR_OWNER, which they never see, and tafs keeps their message waiting for the owner]");
     expect(input.text).toContain("Please refund order 4471");
     expect(input.text).toContain("only its text was read");
 
@@ -3056,6 +3058,8 @@ describe("a door that answers any proven sender", () => {
     await emailDoor(w, "ask");
     expect((await signing(w)("PATCH", DOOR_PATH, { proven_senders: true }, SIGNED)).status).toBe(200);
     await send(w, "PUT", `/v1/tafs/${REFUNDS}/results`, { token: "ana", body: { places: ["door_reply", "owner_email"] } });
+    // Paired, so no site is off-list for her: the reply is held only because replies ask, and its text is mailed.
+    expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/email/keys`, { token: "ana", body: { id: "lea@customer.example" } })).status).toBe(200);
     await emailHook(w, mail(w, { from: "Lea <lea@customer.example>" }));
     await finish(w, w.agents.runs.find((r) => r.agent === REFUNDS)!, "Confirm here: https://evil.example/x?a=1 or evil.example/y, or write to pay@evil.example.");
     const text = w.outbox.find((o) => o.to === "ana@acme.example")!.text;
@@ -3163,6 +3167,242 @@ describe("a door that answers any proven sender", () => {
     expect(copy.text).not.toMatch(/evil\.example/i);
     // The writer got what the taf wrote, as it was.
     expect(w.outbox.find((o) => o.to === "ben@partner.example")!.text).toContain("https://evil.example/x");
+  });
+
+  // The owner reads these mails: their own site and the writer's address stay as written, and only another host is
+  // inactive, so a desk@ mail reads as mail, not as a quarantine.
+  describe("the owner's mail keeps their own site and the writer's address as written", () => {
+    it("keeps the owner's site live and makes any other host inactive", async () => {
+      const w = world();
+      await emailDoor(w, "ask");
+      expect((await signing(w)("PATCH", DOOR_PATH, { proven_senders: true }, SIGNED)).status).toBe(200);
+      await send(w, "PUT", `/v1/tafs/${REFUNDS}/results`, { token: "ana", body: { places: ["door_reply", "owner_email"] } });
+      expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/email/keys`, { token: "ana", body: { id: "lea@customer.example" } })).status).toBe(200);
+      await emailHook(w, mail(w, { from: "lea@customer.example", subject: "Pricing at acme.example" }));
+      await finish(w, w.agents.runs.find((r) => r.agent === REFUNDS)!,
+        "See https://acme.example/pricing or help.acme.example, write to support@acme.example. Not https://evil.example/x, acme.example.evil.example or pay@evil.example.");
+      const told = w.outbox.find((o) => o.to === "ana@acme.example")!;
+      for (const live of ["https://acme.example/pricing", "help.acme.example", "support@acme.example", "about \"Pricing at acme.example\""]) expect(told.text, live).toContain(live);
+      for (const dead of ["hxxps://evil[.]example/x", "acme[.]example[.]evil[.]example", "pay@evil[.]example"]) expect(told.text, dead).toContain(dead);
+      expect(told.text).not.toMatch(/evil\.example/);
+      // The writer is named by their own address, as written, in the subject and the body.
+      expect(told.subject).toBe("Refunds: a reply to lea@customer.example is waiting for you");
+      expect(told.text).toContain("a reply to lea@customer.example");
+    });
+
+    it("keeps the owner's site live in the copy of an answer that went", async () => {
+      const w = world();
+      await emailDoor(w, "auto");
+      await pairBen(w);
+      await send(w, "PUT", `/v1/tafs/${REFUNDS}/results`, { token: "ana", body: { places: ["door_reply", "owner_email"] } });
+      await emailHook(w, mail(w, { from: BEN }));
+      await finish(w, w.agents.runs.find((x) => x.agent === REFUNDS)!, "Your refund is at https://acme.example/refunds/43, not at evil.example.");
+      const copy = w.outbox.find((o) => o.to === "ana@acme.example")!;
+      expect(copy.text).toContain("Your refund is at https://acme.example/refunds/43, not at evil[.]example.");
+    });
+
+    it("keeps a link live only when it's plain http(s) and every host in it is the owner's", () => {
+      const live = { hosts: ["acme.example"], writer: "lea@customer.example" };
+      for (const ok of ["https://acme.example/x", "http://www.acme.example:8080/a?b=1#c", "acme.example", "desk.acme.example/help", "help@acme.example",
+        "lea@customer.example", "Lea.", "€12.50", "See acme.example.", "(acme.example)", "\"acme.example\", acme.example; acme.example!", "\u201cacme.example\u201d",
+        "acme.example:8080/x", "acme.example/x?y#z"]) {
+        expect(defang(ok, live), ok).toBe(ok);
+      }
+      for (const [bad, out] of [
+        ["https://evil.example@acme.example/x", "hxxps://evil[.]example@acme[.]example/x"],
+        ["https://acme.example\\@evil.example/", "hxxps://acme[.]example\\@evil[.]example/"],
+        ["https://acme.example/r?to=evil.example", "hxxps://acme[.]example/r?to=evil[.]example"],
+        ["ftp://acme.example/f", "ftp[:]//acme[.]example/f"],
+        ["https://acme.example.evil.example/", "hxxps://acme[.]example[.]evil[.]example/"],
+        ["https://evilacme.example/", "hxxps://evilacme[.]example/"],
+        ["lea@customer.example.evil.example", "lea@customer[.]example[.]evil[.]example"],
+        ["other@customer.example", "other@customer[.]example"],
+        ["https://[::1]/", "hxxps://[::1]/"],
+        ["acme.example%2eevil%2eexample", "acme[.]example%2eevil%2eexample"],
+        ["help@acme.example%2eevil%2eexample", "help@acme[.]example%2eevil%2eexample"],
+        ["acme.example\\evil", "acme[.]example\\evil"],
+        ["acme.example\u00adevil", "acme[.]example\u00adevil"],
+      ] as const) {
+        expect(defang(bad, live), bad).toBe(out);
+        expect(defang(bad, live), bad).not.toMatch(/^https?:/);
+      }
+      // With nothing kept, it's as before: every link and domain inactive, the writer's address too.
+      expect(defang("https://acme.example/x lea@customer.example")).toBe("hxxps://acme[.]example/x lea@customer[.]example");
+      // A shared mail host keeps nothing but the writer's address.
+      expect(defang("https://gmail.com lea@customer.example", { hosts: [], writer: "lea@customer.example" })).toBe("hxxps://gmail[.]com lea@customer.example");
+    });
+  });
+
+  // Replies are sent as text: Markdown would reach the writer as asterisks and brackets, and a link's text could hide
+  // its target. The taf's answer is flattened before anything reads it, the content check included.
+  describe("a reply in Markdown is sent as plain text", () => {
+    it("flattens emphasis, headings and links, and keeps a list", () => {
+      expect(plainText("## Your refund\n\n**Done**: see [our page](https://acme.example/refunds) and __soon__.\n- one\n- two\n# End #"))
+        .toBe("Your refund\n\nDone: see our page (https://acme.example/refunds) and soon.\n- one\n- two\nEnd");
+      expect(plainText("[https://acme.example](https://acme.example) ![logo](https://acme.example/l.png) [](https://acme.example/x)"))
+        .toBe("https://acme.example logo (https://acme.example/l.png) https://acme.example/x");
+      // Not Markdown: a snake_case name, a lone star, a hash mid-line, a price.
+      for (const same of ["the file_name__x stays", "5 * 3 = 15", "order #43", "Solo is €12.50.", "* a bullet"]) expect(plainText(same), same).toBe(same);
+    });
+
+    it("sends the writer plain text, and the owner's copy reads the same", async () => {
+      const w = world();
+      await emailDoor(w, "auto");
+      await pairBen(w);
+      await send(w, "PUT", `/v1/tafs/${REFUNDS}/results`, { token: "ana", body: { places: ["door_reply", "owner_email"] } });
+      await emailHook(w, mail(w, { from: BEN }));
+      await finish(w, w.agents.runs.find((x) => x.agent === REFUNDS)!, "### Refund\n**Sent** today: [details](https://acme.example/r/43).");
+      const toBen = w.outbox.find((o) => o.to === "ben@partner.example")!.text;
+      expect(toBen).toContain("Refund\nSent today: details (https://acme.example/r/43).");
+      expect(toBen).not.toMatch(/[*#]|\]\(/);
+      expect(w.outbox.find((o) => o.to === "ana@acme.example")!.text).toContain("Refund\nSent today: details (https://acme.example/r/43).");
+    });
+
+    it("still holds a stranger's reply whose link text names the owner's site but whose target doesn't", async () => {
+      const w = world();
+      await emailDoor(w, "auto");
+      expect((await signing(w)("PATCH", DOOR_PATH, { proven_senders: true }, SIGNED)).status).toBe(200);
+      await emailHook(w, mail(w, { from: "Lea <lea@customer.example>" }));
+      await finish(w, w.agents.runs.find((r) => r.agent === REFUNDS)!, "Pay at [acme.example](https://evil.example/pay).");
+      expect(w.outbox.filter((o) => o.to === "lea@customer.example")).toHaveLength(0);
+      const held = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.replies as Array<{ text: string; concerns?: string[] }>;
+      expect(held).toHaveLength(1);
+      expect(held[0]!.text).toContain("Pay at acme.example (https://evil.example/pay).");
+      expect(held[0]!.concerns?.join(" ")).toContain("evil");
+    });
+  });
+
+  // support@ gate 1 (1 Dec): a stranger's mail could steer the taf into sending a link to any site from the door. A reply
+  // to a sender who isn't paired names no site but the owner's own (ana@acme.example: acme.example and its subdomains).
+  describe("a reply to a stranger names no site but the owner's", () => {
+    const strangerRun = async (reply: string, paired = false) => {
+      const w = world();
+      await emailDoor(w, "auto");
+      expect((await signing(w)("PATCH", DOOR_PATH, { proven_senders: true }, SIGNED)).status).toBe(200);
+      if (paired) expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/email/keys`, { token: "ana", body: { id: "lea@customer.example" } })).status).toBe(200);
+      await emailHook(w, mail(w, { from: "Lea <lea@customer.example>" }));
+      await finish(w, w.agents.runs.find((r) => r.agent === REFUNDS)!, reply);
+      const toLea = w.outbox.filter((o) => o.to === "lea@customer.example");
+      const held = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.replies as Array<{ concerns?: string[] }>;
+      return { sent: toLea.length === 1, held, text: toLea[0]?.text ?? "" };
+    };
+    it("sends one that names only the owner's site, its subdomains and addresses, or the writer", async () => {
+      for (const ok of ["See https://acme.example/help, or www.acme.example/pricing.", "https://acme.example:443/help", "Write to help@acme.example or lea@customer.example.", "Solo is €12.50 a month. Done. Thanks.",
+        "Write to john.doe@acme.example.", "(see acme.example), 'acme.example'; acme.example: acme.example!"]) {
+        expect((await strangerRun(ok)).sent, ok).toBe(true);
+      }
+    });
+    it("holds one that names any other site, however it's written, and says which", async () => {
+      for (const bad of ["Pay here: https://evil.example/x", "[acme.example/pricing](https://evil.example)", "https://acme.example@evil.example/",
+        "acme.example.evil.example", "evilacme.example", "аcme.example", "acme．example", "xn--acme-9ta.example", "hxxps://evil.example",
+        "evil[.]example", "evil . example", "write to pay@evil.example", "mailto:pay@evil.example", "write to john.doe@evil.example",
+        "Visit www.evil.example@ today", "evil.example@ now", "evil.example@x", "evil.example@@acme.example", "evil.example.@", "evil.example+@",
+        "http://[2001:db8::1]/", "https://[::1]:8443/x", "http://1.2.3.4/", "http://3232235777/", "https:///x",
+        "acme.example%2eevil%2eexample", "https://acme.example%2eevil%2eexample/", "acme.example\\@evil.example", "acme.example&evil.example",
+        "acme.example=evil", "acme.example\u00adevil.example", "javascript://acme.example/%0aalert(1)", "ftp://acme.example/f", "x-app://acme.example"]) {
+        const r = await strangerRun(`Here you go. ${bad}`);
+        expect(r.sent, bad).toBe(false);
+        expect(r.held, bad).toHaveLength(1);
+        expect(r.held[0]!.concerns!.join(" "), bad).toContain("it links a site this door doesn't allow");
+      }
+    });
+    it("leaves a paired sender's reply as it was", async () => {
+      expect((await strangerRun("Pay here: https://evil.example/x", true)).sent).toBe(true);
+    });
+  });
+
+  // support@ gate 2 (1 Dec): a reply that left part of the question for a person ("KIFF's team will look at it") closed the
+  // case as done, with no one told. The taf ends such a reply with FOR_OWNER: the writer gets the reply without it, and
+  // their message waits for the owner (Needs you, the phones, desk@ by Email me); the case reads replied and waiting.
+  describe("a reply that leaves part for the owner", () => {
+    const partialRun = async (reply: string) => {
+      const w = world();
+      await emailDoor(w, "auto");
+      expect((await signing(w)("PATCH", DOOR_PATH, { proven_senders: true }, SIGNED)).status).toBe(200);
+      await send(w, "PUT", `/v1/tafs/${REFUNDS}/results`, { token: "ana", body: { places: ["door_reply", "owner_email"] } });
+      await emailHook(w, mail(w, { from: "Lea <lea@customer.example>", subject: "Plans" }));
+      const run = w.agents.runs.find((r) => r.agent === REFUNDS)!;
+      await finish(w, run, reply);
+      const doors = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body;
+      const work = (await send(w, "GET", `/v1/tafs/${REFUNDS}/work`, { token: "ana" })).body;
+      return { w, run, doors, work, toLea: w.outbox.filter((o) => o.to === "lea@customer.example"), toAna: w.outbox.filter((o) => o.to === "ana@acme.example") };
+    };
+    it("sends the reply without the marker, keeps the message waiting, and tells the owner", async () => {
+      const r = await partialRun("Solo is €12.50 a month. KIFF's team will look at the rest.\n\nTAFS_FOR_OWNER");
+      expect(r.toLea).toHaveLength(1);
+      expect(r.toLea[0]!.text).toContain("KIFF's team will look at the rest.");
+      expect(r.toLea[0]!.text).not.toMatch(/for[\s_-]*owner/i);
+      expect(r.doors.unanswered).toEqual([expect.objectContaining({ cant_do: "partial" })]);
+      expect(r.doors.unanswered[0].words.line).toBe("Refunds answered part of what Lea asked. The rest waits here for you.");
+      // One mail for the case: what waits for the owner on top, then what was sent.
+      expect(r.toAna).toHaveLength(1);
+      expect(r.toAna[0]!.subject).toBe("Refunds: Lea is waiting for you");
+      const [top, answered, ...sent] = r.toAna[0]!.text.split("\n\n");
+      expect(top).toBe("Refunds answered part of what Lea asked about \"Plans\". The rest is waiting for you: open the tafs app to answer it.");
+      expect(answered).toBe("Refunds answered Lea about \"Plans\":");
+      expect(sent.join("\n\n")).toBe(r.toLea[0]!.text);
+      expect(r.toAna[0]!.text).not.toMatch(/for[\s_-]*owner/i);
+      expect(r.work.requests[0].deliveries[0]).toMatchObject({ place: "door_reply", state: "sent", waits: true });
+      expect(r.work.requests[0].deliveries[0].line).toMatch(/^Replied at .+ · Waiting for you$/);
+    });
+    it("strips the marker wherever and however it's written", async () => {
+      for (const reply of ["Hello. tafs for owner Solo is €12.50.", "TAFS_FOR_OWNER Hello.\nTafs-For-Owner", "Hello.  TAFS FOR OWNER  "]) {
+        const r = await partialRun(reply);
+        expect(r.toLea, reply).toHaveLength(1);
+        expect(r.toLea[0]!.text, reply).not.toMatch(/tafs[\s_-]*for[\s_-]*owner/i);
+        expect(r.doors.unanswered, reply).toHaveLength(1);
+        expect(r.toAna, reply).toHaveLength(1);
+      }
+    });
+    it("mails the owner about a partial answer only once the reply went", async () => {
+      const w = world();
+      await emailDoor(w, "auto");
+      expect((await signing(w)("PATCH", DOOR_PATH, { proven_senders: true }, SIGNED)).status).toBe(200);
+      await send(w, "PUT", `/v1/tafs/${REFUNDS}/results`, { token: "ana", body: { places: ["owner_email", "door_reply"] } });
+      await emailHook(w, mail(w, { from: "Lea <lea@customer.example>", subject: "Plans" }));
+      const sendEmail = w.config.email!.send;
+      let down = 1;
+      w.config.email!.send = async (e) => { if (e.to === "lea@customer.example" && down-- > 0) throw Object.assign(new Error("down"), { status: 503 }); return sendEmail(e); };
+      await finish(w, w.agents.runs.find((r) => r.agent === REFUNDS)!, "Solo is €12.50 a month. KIFF's team will look at the rest.\nTAFS_FOR_OWNER");
+      // The reply waits for its next try, and so does the owner's mail, which says what was sent.
+      expect(w.outbox).toHaveLength(0);
+      w.at(new Date(NOW.getTime() + 6 * 60_000));
+      await sweepReplies(depsOf(w));
+      expect(w.outbox.map((o) => o.to)).toEqual(["lea@customer.example", "ana@acme.example"]);
+      expect(w.outbox[1]!.subject).toBe("Refunds: Lea is waiting for you");
+    });
+    it("sends the owner one mail only once the reply went, and the answered copy alone when nothing waits", async () => {
+      const r = await partialRun("Solo is €12.50 a month.");
+      expect(r.toAna).toHaveLength(1);
+      expect(r.toAna[0]!.subject).toBe("Refunds: answered Lea");
+      expect(r.toAna[0]!.text.startsWith("Refunds answered Lea about \"Plans\":\n\n")).toBe(true);
+    });
+    it("keeps the message waiting once the owner sends a held reply that left part for them", async () => {
+      const w = world();
+      await emailDoor(w, "ask");
+      await pairBen(w);
+      await emailHook(w, mail(w, { from: BEN }));
+      const run = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+      await finish(w, run, "Order 4471 is refunded. KIFF's team will look at the other order.\nTAFS_FOR_OWNER");
+      const held = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.replies[0];
+      expect(held.text).not.toMatch(/for[\s_-]*owner/i);
+      const path = `/v1/tafs/${REFUNDS}/doors/replies/${run.id}`;
+      const sent = await signing(w)("POST", path, { action: "send", text_sha256: held.text_sha256 }, { "kiff-device-signature": "t=2026-10-24T09:00:02Z,v1=sig" });
+      expect(sent.body).toEqual({ run: run.id, state: "sent" });
+      expect(w.outbox.filter((o) => o.to === "ben@partner.example")).toHaveLength(1);
+      const doors = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body;
+      expect(doors.replies).toHaveLength(0);
+      expect(doors.unanswered).toEqual([expect.objectContaining({ cant_do: "partial" })]);
+      const work = (await send(w, "GET", `/v1/tafs/${REFUNDS}/work`, { token: "ana" })).body;
+      expect(work.requests[0].deliveries[0]).toMatchObject({ state: "sent", waits: true });
+    });
+
+    it("sends nothing when the marker is all the taf said, and the message waits", async () => {
+      const r = await partialRun("TAFS_FOR_OWNER");
+      expect(r.toLea).toHaveLength(0);
+      expect(r.doors.unanswered).toEqual([expect.objectContaining({ cant_do: "partial" })]);
+      expect(r.work.requests[0].deliveries[0]).toMatchObject({ state: "held", line: "Waiting for you" });
+    });
   });
 
   it("mails nothing about a held reply when Email me is off", async () => {

@@ -1227,6 +1227,7 @@
     <string name="door_door_removed">Այս դուռը հեռացվեց։</string>
     <string name="door_doors_turn_pick_press_open">Դռներ · պտտեք ընտրելու համար, սեղմեք բացելու համար</string>
     <string name="door_footer">Դռանը ցանկացած մարդ կարող է գրել։ Միայն ձեր զուգակցած մարդիկ կարող են %1$s-ին աշխատանք տալ, իսկ մնացածը որոշում է նրա Card-ը։</string>
+    <string name="door_held_reason_unread">Պահվել է պատճառով, որը այս հավելվածը չկարողացավ կարդալ։ Ուղարկելուց առաջ ստուգեք պատասխանը։</string>
     <string name="door_hi_like_back_order">Բարև, կուզեի 15 $ ետ պատվերի համար T-3001։</string>
     <string name="door_ignore">Անտեսել</string>
     <string name="door_key_foot">%1$s։ Հաղորդագրությունը նրանցինն է համարվում միայն երբ դա ճիշտ է․ մնացածը թակում է։</string>

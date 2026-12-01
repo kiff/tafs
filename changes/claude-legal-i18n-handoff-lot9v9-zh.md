@@ -1,0 +1,1 @@
+- Traditional Chinese: a held reply's fallback line reads "由於此 App 無法讀取的原因而暫留", so it no longer starts with 因此 ("therefore").

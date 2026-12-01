@@ -1227,6 +1227,7 @@
     <string name="door_door_removed">Тази врата беше премахната.</string>
     <string name="door_doors_turn_pick_press_open">Врати · завъртете, за да изберете, натиснете, за да отворите</string>
     <string name="door_footer">Всеки може да пише на врата. Само хората, които сдвоите, могат да дават работа на %1$s, а неговата Card решава останалото.</string>
+    <string name="door_held_reason_unread">Задържан по причина, която това приложение не можа да прочете. Проверете отговора, преди да го изпратите.</string>
     <string name="door_hi_like_back_order">Здравейте, бих искал 15 $ обратно за поръчка T-3001.</string>
     <string name="door_ignore">Пренебрегване</string>
     <string name="door_key_foot">%1$s. Съобщение се счита за тяхно само когато това е вярно; всеки друг чука.</string>

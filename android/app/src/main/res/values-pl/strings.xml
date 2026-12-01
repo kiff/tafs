@@ -1323,6 +1323,7 @@
     <string name="door_door_removed">Te drzwi zostały usunięte.</string>
     <string name="door_doors_turn_pick_press_open">Drzwi · obróć, aby wybrać, naciśnij, aby otworzyć</string>
     <string name="door_footer">Każdy może pisać do drzwi. Tylko osoby, które powiążesz, mogą zlecać pracę %1$s, a o reszcie decyduje jego Card.</string>
+    <string name="door_held_reason_unread">Wstrzymana z powodu, którego ta aplikacja nie mogła odczytać. Sprawdź odpowiedź przed wysłaniem.</string>
     <string name="door_hi_like_back_order">Dzień dobry, proszę o zwrot 15 $ za zamówienie T-3001.</string>
     <string name="door_ignore">Zignoruj</string>
     <string name="door_key_foot">%1$s. Wiadomość liczy się jako ich tylko wtedy, gdy to się zgadza; każdy inny puka.</string>

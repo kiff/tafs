@@ -1323,6 +1323,7 @@
     <string name="door_door_removed">Ta vrata so bila odstranjena.</string>
     <string name="door_doors_turn_pick_press_open">Vrata · zavrtite za izbiro, pritisnite za odpiranje</string>
     <string name="door_footer">Na vrata lahko piše vsakdo. Samo ljudje, ki jih seznanite, lahko %1$s dajo delo, o ostalem pa odloča njegova Card.</string>
+    <string name="door_held_reason_unread">Zadržano iz razloga, ki ga ta aplikacija ni mogla prebrati. Pred pošiljanjem preverite odgovor.</string>
     <string name="door_hi_like_back_order">Pozdravljeni, rad bi vračilo 15 $ za naročilo T-3001.</string>
     <string name="door_ignore">Prezri</string>
     <string name="door_key_foot">%1$s. Sporočilo šteje za njihovo samo, ko to drži; vsi drugi samo potrkajo.</string>

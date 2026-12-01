@@ -1179,6 +1179,7 @@
     <string name="door_door_removed">ປະຕູນີ້ຖືກເອົາອອກແລ້ວ.</string>
     <string name="door_doors_turn_pick_press_open">ປະຕູ · ໝຸນເພື່ອເລືອກ, ກົດເພື່ອເປີດ</string>
     <string name="door_footer">ທຸກຄົນຂຽນຫາປະຕູໄດ້. ມີແຕ່ຄົນທີ່ທ່ານຈັບຄູ່ທີ່ມອບວຽກໃຫ້ %1$s ໄດ້, ແລະ Card ຂອງມັນຕັດສິນສ່ວນທີ່ເຫຼືອ.</string>
+    <string name="door_held_reason_unread">ຖືກພັກໄວ້ດ້ວຍເຫດຜົນທີ່ແອັບນີ້ອ່ານບໍ່ໄດ້. ກະລຸນາກວດຄຳຕອບກ່ອນສົ່ງ.</string>
     <string name="door_hi_like_back_order">ສະບາຍດີ, ຂ້ອຍຢາກໄດ້ເງິນຄືນ $15 ສຳລັບຄຳສັ່ງຊື້ T-3001.</string>
     <string name="door_ignore">ບໍ່ສົນໃຈ</string>
     <string name="door_key_foot">%1$s. ຂໍ້ຄວາມນັບວ່າເປັນຂອງເຂົາເຈົ້າເມື່ອສິ່ງນັ້ນເປັນຈິງເທົ່ານັ້ນ; ຄົນອື່ນເຄາະ.</string>

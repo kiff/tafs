@@ -301282,6 +301282,269 @@
         }
       }
     },
+    "door.held_reason_unread": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مُحتجز لسبب لم يتمكن هذا التطبيق من قراءته. راجع الرد قبل إرساله."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu tətbiqin oxuya bilmədiyi bir səbəbdən saxlanılıb. Göndərməzdən əvvəl cavabı yoxlayın."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Задържан по причина, която това приложение не можа да прочете. Проверете отговора, преди да го изпратите."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এমন এক কারণে আটকে রাখা হয়েছে যা এই অ্যাপ পড়তে পারেনি। পাঠানোর আগে উত্তরটি দেখে নিন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retinguda per un motiu que aquesta app no ha pogut llegir. Revisa la resposta abans d'enviar-la."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadrženo z důvodu, který tato aplikace nedokázala přečíst. Před odesláním odpověď zkontrolujte."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus einem Grund zurückgehalten, den diese App nicht lesen konnte. Prüfe die Antwort, bevor du sie sendest."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Held for a reason this app couldn't read. Check the reply before you send it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retenida por un motivo que esta app no pudo leer. Revisa la respuesta antes de enviarla."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peeti kinni põhjusel, mida see rakendus lugeda ei suutnud. Kontrolli vastust enne saatmist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retenue pour une raison que cette app n'a pas pu lire. Vérifiez la réponse avant de l'envoyer."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "התשובה הוחזקה מסיבה שהאפליקציה לא הצליחה לקרוא. כדאי לבדוק אותה לפני השליחה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ऐसे कारण से रोका गया है जिसे यह ऐप पढ़ नहीं सका। भेजने से पहले जवाब जाँच लें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadržano iz razloga koji ova aplikacija nije mogla pročitati. Provjerite odgovor prije slanja."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olyan okból tartottuk vissza, amelyet ez az app nem tudott beolvasni. Küldés előtt ellenőrizd a választ."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Պահվել է պատճառով, որը այս հավելվածը չկարողացավ կարդալ։ Ուղարկելուց առաջ ստուգեք պատասխանը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ditahan karena alasan yang tidak bisa dibaca aplikasi ini. Periksa balasan sebelum mengirimnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trattenuta per un motivo che questa app non è riuscita a leggere. Controlla la risposta prima di inviarla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアプリが読み取れなかった理由で保留されました。送信する前に返信を確認してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "შეჩერებულია მიზეზით, რომლის წაკითხვაც ამ აპმა ვერ შეძლო. გაგზავნამდე გადაამოწმეთ პასუხი."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ត្រូវបានរក្សាទុកដោយសារមូលហេតុដែលកម្មវិធីនេះមិនអាចអានបាន។ សូមពិនិត្យចម្លើយមុនពេលផ្ញើ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 앱이 읽지 못한 이유로 보류되었습니다. 보내기 전에 답장을 확인하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຖືກພັກໄວ້ດ້ວຍເຫດຜົນທີ່ແອັບນີ້ອ່ານບໍ່ໄດ້. ກະລຸນາກວດຄຳຕອບກ່ອນສົ່ງ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sulaikyta dėl priežasties, kurios ši programa negalėjo perskaityti. Prieš siųsdami patikrinkite atsakymą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aizturēta iemesla dēļ, ko šī lietotne nevarēja nolasīt. Pirms sūtīšanas pārbaudiet atbildi."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Задржано од причина што оваа апликација не можеше да ја прочита. Проверете го одговорот пред да го испратите."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ апп уншиж чадаагүй шалтгаанаар түр барьсан. Илгээхээсээ өмнө хариугаа шалгана уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो एपले पढ्न नसकेको कारणले रोकिएको छ। पठाउनुअघि जवाफ जाँच्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tegengehouden om een reden die deze app niet kon lezen. Controleer het antwoord voordat je het verstuurt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wstrzymana z powodu, którego ta aplikacja nie mogła odczytać. Sprawdź odpowiedź przed wysłaniem."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retida por um motivo que esta app não conseguiu ler. Verifique a resposta antes de a enviar."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retida por um motivo que este app não conseguiu ler. Confira a resposta antes de enviar."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reținut dintr-un motiv pe care această aplicație nu l-a putut citi. Verifică răspunsul înainte de a-l trimite."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadržané z dôvodu, ktorý táto aplikácia nedokázala prečítať. Pred odoslaním odpoveď skontrolujte."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadržano iz razloga, ki ga ta aplikacija ni mogla prebrati. Pred pošiljanjem preverite odgovor."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U mbajt për një arsye që ky aplikacion nuk mundi ta lexonte. Kontrollo përgjigjen para se ta dërgosh."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadržano iz razloga koji ova aplikacija nije mogla da pročita. Proverite odgovor pre slanja."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ถูกพักไว้ด้วยเหตุผลที่แอปนี้อ่านไม่ได้ โปรดตรวจคำตอบก่อนส่ง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu programmanyň okap bilmedik sebäbi bilen saklandy. Ibermezden öň jogaby barlaň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu uygulamanın okuyamadığı bir nedenle bekletildi. Göndermeden önce yanıtı kontrol edin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ایسی وجہ سے روکا گیا جسے یہ ایپ پڑھ نہ سکی۔ بھیجنے سے پہلے جواب دیکھ لیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bị giữ lại vì một lý do mà ứng dụng này không đọc được. Hãy kiểm tra câu trả lời trước khi gửi."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由於此 App 無法讀取的原因而暫留。傳送前請先檢查回覆。"
+          }
+        }
+      }
+    },
     "door.hi_like_back_order": {
       "extractionState": "manual",
       "localizations": {
