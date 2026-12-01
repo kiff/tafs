@@ -86,6 +86,8 @@ export function requestDetail(r: Run, events: SessionEvent[], sent: Sent[], zone
   steps.length = 0;
   steps.push(...folded);
   for (const d of view.deliveries) {
+    // A reply held for the owner was never handed to the provider: it waits for them, not a delivery that failed.
+    if (d.place === "door_reply" && d.state === "held") { steps.push({ label: w.act_held, line: d.line, state: "waiting" }); continue; }
     if (d.place === "door_reply") { steps.push({ label: d.state === "sent" ? w.step_replied : w.step_reply_not_delivered, line: d.line, state: d.state === "sent" ? "done" : "failed" }); continue; }
     // The taf's own places (delivery.ts): delivered, handed on, trying again, or not delivered.
     const label = d.state === "sent" ? w.step_delivered : d.state === "handed" ? w.step_handed : d.state === "retrying" ? w.step_delivering : w.step_not_delivered;

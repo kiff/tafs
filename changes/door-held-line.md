@@ -1,0 +1,1 @@
+- tafs cloud: a door reply held for you reads "Waiting for you" on the request and its steps, never "Reply not sent: the provider didn't take it", and each door alert logs how many phones it reached ([docs/doors.md](../docs/doors.md)).
