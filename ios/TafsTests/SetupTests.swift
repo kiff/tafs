@@ -1059,6 +1059,74 @@ final class SetupTests: XCTestCase {
         Keychain.delete(AppModel.planqueAccount)
     }
 
+    /// A taf with no app (docs/api.md): its card names KIFF's draft and no grant. It says what it approves only in tafs
+    /// cloud's checked words, on its mark that this fingerprint signs the draft, and only then is Approve offered. With no
+    /// words, nothing is asked or signed. Approve sends no grant key and the draft's version tafs cloud read, signs only
+    /// the draft's `cards` step, and refuses any other step. As Android's `approveCoach`.
+    func testANoAppCardIsApprovedOnlyUnderTafsCloudsCheckedWords() async throws {
+        // Its words: only on the mark, with a title, a text and the draft's version, drawn with no direction character.
+        let marked = #"{"type":"approval","id":"set-up","draft":"d_09","signs":{"card":true,"takes":"fingerprint"},"draft_version":"v7","title":"Set up Mail\u202Eecho","text":"No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up."}"#
+        let card = try SetupTests.component(marked)
+        XCTAssertTrue(card.isNoApp)
+        XCTAssertEqual(card.noAppWords?.title, "Set up Mailecho", "no direction character")
+        XCTAssertEqual(card.noAppWords?.draftVersion, "v7")
+        XCTAssertTrue(SetupApproval.offersApprove(card))
+        let unsignable = [
+            #"{"type":"approval","id":"set-up","draft":"d_09","title":"Set up Mail echo","text":"Approve"}"#,
+            #"{"type":"approval","id":"set-up","draft":"d_09","signs":{"card":false,"takes":"none"},"draft_version":"v7","title":"Set up Mail echo","text":"Approve"}"#,
+            #"{"type":"approval","id":"set-up","draft":"d_09","signs":{"card":true},"draft_version":"v7","title":"Set up Mail echo","text":"  "}"#,
+            #"{"type":"approval","id":"set-up","draft":"d_09","signs":{"card":true},"title":"Set up Mail echo","text":"No app."}"#,
+            #"{"type":"approval","id":"set-up","draft":"d_09","signs":{"card":true}}"#,
+        ]
+        for json in unsignable {
+            let c = try SetupTests.component(json)
+            XCTAssertNil(c.noAppWords, json)
+            XCTAssertFalse(SetupApproval.offersApprove(c), "no words drawn, no Approve: \(json)")
+        }
+        // A card with a grant isn't a no-app card, and offers Approve as before.
+        let withGrant = try SetupTests.component(#"{"type":"approval","id":"c","grant":"g_01","draft":"d_09","signs":{"card":true},"draft_version":"v7","title":"T","text":"X"}"#)
+        XCTAssertFalse(withGrant.isNoApp)
+        XCTAssertNil(withGrant.noAppWords)
+        XCTAssertTrue(SetupApproval.offersApprove(withGrant))
+
+        let signer = FaceIDSigner()
+        let model = await model(signer: signer)
+        model.planqueSetUp(for: "t_01")
+        StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[]}"#)
+        await model.loadSetup()
+
+        // No words: nothing asked of tafs cloud, nothing signed, and the card says it's out of date.
+        StubProtocol.sent = []
+        await model.approve(try SetupTests.component(unsignable[0]), shown: nil, shownDraft: "v7")
+        XCTAssertTrue(sent("POST", "cloud.test", "/v1/tafs/taf-setup/components/set-up/approval").isEmpty)
+        XCTAssertTrue(signer.prompts.isEmpty)
+        XCTAssertEqual(model.cardNotes["set-up"], Words.Version.outOfDateCard)
+
+        // tafs cloud asks for a connection on it: never signed.
+        StubProtocol.responses["POST /v1/tafs/taf-setup/components/set-up/approval"] = (200, #"{"outcome":"sign","ask":{"id":"ask_9","step":"connect","message":"tafs.connect.v1|t_01|g_01|\#(PlanqueTests.digest)","reason":"Connect","planque":{"grant":"g_01","body":{"digest":"\#(PlanqueTests.digest)"}}}}"#)
+        await model.approve(card, shown: nil, shownDraft: nil)
+        XCTAssertTrue(signer.prompts.isEmpty, "a no-app card signs its draft and nothing else")
+        XCTAssertEqual(model.cardNotes["set-up"], AppModel.askNotThisCards)
+
+        // Signed: no grant key, the version tafs cloud read, one Face ID over the draft's message, KIFF's confirm, the report.
+        StubProtocol.responses["POST /v1/tafs/taf-setup/components/set-up/approval"] = (200, #"{"outcome":"sign","ask":{"id":"ask_10","step":"cards","message":"tafs.cards.v1|t_01|d_09|v7","reason":"Set up Mail echo","key":"critical","kiff":{"draft":"d_09","version":"v7"}}}"#)
+        StubProtocol.responses["POST /v1/tafs/taf-setup/components/set-up/approval/ask_10"] = (200, #"{"outcome":"answered","answer":"approved","session":"s1","run":"r1"}"#)
+        StubProtocol.responses["POST /v1/me/agent-drafts/d_09/confirm"] = (200, #"{"id":"d_09","agent_id":"mail-echo","status":"confirmed","version":"v7","no_tools":true}"#)
+        StubProtocol.sent = []
+        await model.approve(card, shown: nil, shownDraft: "v1")
+        let asked = body(sent("POST", "cloud.test", "/v1/tafs/taf-setup/components/set-up/approval").last)
+        XCTAssertNil(asked["grant"], "no grant key at all")
+        XCTAssertEqual(asked["draft"] as? String, "d_09")
+        XCTAssertEqual(asked["shown_draft"] as? String, "v7", "the version tafs cloud read for the words drawn")
+        XCTAssertNil(asked["can"])
+        XCTAssertEqual(signer.prompts, ["tafs.cards.v1|t_01|d_09|v7"])
+        XCTAssertEqual(body(sent("POST", "api.test", "/v1/me/agent-drafts/d_09/confirm").last)["version"] as? String, "v7")
+        XCTAssertEqual(body(sent("POST", "cloud.test", "/v1/tafs/taf-setup/components/set-up/approval/ask_10").last)["result"] as? String, "confirmed")
+        XCTAssertNil(model.connecting)
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
     /// planque holds a fresh sign-in and answers the approval `signed_in` with no link and a one-use
     /// `confirm` code (the account's Google sign-in, say): this phone confirms it with that code,
     /// then reports what planque says, `listed`, with no second sign-in. Unconfirmed, planque would

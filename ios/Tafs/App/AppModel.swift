@@ -10270,6 +10270,9 @@ final class AppModel: ObservableObject {
 
     /// Whether a card's grant isn't read yet: it names none, or planque hasn't listed it.
     private func grantUnread(_ c: SetupComponent) -> Bool {
+        // A taf with no app has no grant to read: tafs cloud's checked words are its reading. Without them it still waits,
+        // and a minute on it says it couldn't be read, with no Approve.
+        if c.isNoApp { return c.noAppWords == nil }
         guard let g = c.grant else { return true }
         return !grants.contains { $0.id == g }
     }
@@ -10488,9 +10491,16 @@ final class AppModel: ObservableObject {
     }
 
     private func approveAsked(_ component: SetupComponent, shown: String?, shownDraft: String?) async {
-        guard let grantID = component.grant, let s = setupTaf else { return }
         // A view-only session approves nothing: say why on the card, before any Face ID or Touch ID.
         if mode == .kiff && approvalViewOnly { cardNotes[component.id] = approvalKeyLostWords; return }
+        // A taf with no app (docs/api.md): its card names KIFF's draft and no grant, and its Approve signs that draft alone,
+        // only on tafs cloud's mark and words (`noAppWords`) and at the version they were read at. A card that merely lacks a
+        // grant is never approved on that alone. As Android's `approveCoach`.
+        let noApp = component.isNoApp
+        let noAppWords = component.noAppWords
+        if noApp && noAppWords == nil { cardNotes[component.id] = Words.Version.outOfDateCard; return }
+        let shownDraft = noAppWords?.draftVersion ?? shownDraft
+        guard let grantID = noApp ? component.draft.map({ "draft:\($0)" }) : component.grant, let s = setupTaf else { return }
         lastError = nil
         shownTermsChanged = false
         cardNotes[component.id] = nil
@@ -10515,14 +10525,15 @@ final class AppModel: ObservableObject {
         do {
             // The read proof: planque shows the grant to tafs cloud only as this phone; it signs and grants nothing there.
             let proof = try? await planque.grantsReadProof(signedBy: { try signer.signConfirmed($0) })
-            let words = grants.first { $0.id == grantID }.flatMap { shownWords(for: $0) }
+            let words = noApp ? nil : grants.first { $0.id == grantID }.flatMap { shownWords(for: $0) }
             // With the taf's Card drafted and drawn on the card (its lines, at the version shown), the phone can sign
             // the tools added to a connected app and that Card together; tafs cloud asks for it only when that's on,
             // and otherwise answers as before. A Card the card didn't draw is never signed with the tools.
             let drawn = component.draft.flatMap { setupDrafts[$0] }
-            let can: [String]? = Self.cardDrawn(drawn, shownDraft: shownDraft) ? [RequestsTogether.toolsAndCards, RequestsTogether.signs] : nil
+            let can: [String]? = !noApp && Self.cardDrawn(drawn, shownDraft: shownDraft) ? [RequestsTogether.toolsAndCards, RequestsTogether.signs] : nil
+            // A taf with no app sends no grant key at all (never null or empty): tafs cloud reads its draft alone.
             let decision = try await cloud.approval(s.id, component: component.id, body: .init(
-                grant: grantID, shownDigest: shown, draft: component.draft, shownDraft: shownDraft,
+                grant: noApp ? nil : grantID, shownDigest: noApp ? nil : shown, draft: component.draft, shownDraft: shownDraft,
                 words: words.map { .init(profileSHA256: $0.profileSHA256, wordsSHA256: $0.wordsSHA256) }, session: session,
                 can: can), proof: proof)
             guard gen == accountGeneration else { return }
@@ -10536,6 +10547,11 @@ final class AppModel: ObservableObject {
                 if let id = component.draft, let draft = try? await kiff.draft(id: id), gen == accountGeneration { setupDrafts[id] = draft }
             case "sign":
                 guard let ask = decision.ask else { return }
+                // A taf with no app signs its draft and nothing else: no connection, no tools.
+                if noApp && ask.step != "cards" {
+                    cardNotes[component.id] = Self.askNotThisCards
+                    return
+                }
                 // What the card said this fingerprint signs (tafs cloud's mark, read with the thread) must be what
                 // it signs now: the Card drawn as signed and only the connection asked, or the Card drawn as next
                 // and asked now, is out of date. Nothing is signed, and the card is read again.
