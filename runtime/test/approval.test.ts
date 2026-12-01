@@ -3691,6 +3691,35 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
     expect(w.told()).toMatchObject({ answer: "approved" });
   });
 
+  // The phones sign a card with no grant only on tafs cloud's mark: the chat marks it as Approve would take it.
+  it("marks the card as Approve would take it: the draft to sign, or nothing", async () => {
+    const signsOf = async (s: Services) => {
+      const w = await world(s, { grant: undefined, draft: "drf_door" });
+      const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+      return (chat.body.components as Array<{ component: { id?: string; signs?: unknown } }>).find((c) => c.component.id === "a1")?.component.signs;
+    };
+    const ok = services();
+    ok.drafts.drf_door = { ...DOOR };
+    expect(await signsOf(ok)).toEqual({ card: true, takes: "fingerprint" });
+    const window = services();
+    window.drafts.drf_door = { ...DOOR, confirm_key: "window" } as Services["drafts"][string];
+    expect(await signsOf(window)).toEqual({ card: true, takes: "tap" });
+    const card = { id: "c1", subject: "mail-echo", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: [] };
+    for (const [name, draft, grants] of [
+      ["a draft with a Card", { ...DOOR, cards: [card] }, []],
+      ["an agent planque holds a grant for", { ...DOOR, agent_id: "refunds-x" }, [grant()]],
+      ["a draft already confirmed", { ...DOOR, status: "confirmed" }, []],
+      ["its Cards unread", { ...DOOR, cards: undefined }, []],
+      ["no agent", { ...DOOR, agent_id: undefined }, []],
+      ["no draft at KIFF", undefined, []],
+    ] as const) {
+      const s = services();
+      if (draft) s.drafts.drf_door = draft as Services["drafts"][string];
+      s.grants = [...grants];
+      expect(await signsOf(s), name).toEqual({ card: false, takes: "none" });
+    }
+  });
+
   it("never signs a draft with a Card, for an agent planque holds a grant for, at another version, or unread", async () => {
     const card = { id: "c1", subject: "mail-echo", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: [] };
     for (const [name, draft, grants, code] of [
