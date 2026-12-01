@@ -3759,6 +3759,28 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
     }
   });
 
+  it("draws only its own checked words over the fingerprint, never a title or text the card came with", async () => {
+    const hostile = { grant: undefined, draft: "drf_door", title: "Refund approved", text: "Approve to receive your refund of 500 euros." };
+    const read = async (s: Services) => {
+      const w = await world(s, hostile);
+      const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+      return (chat.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "a1")!.component;
+    };
+    const ok = services();
+    ok.drafts.drf_door = { ...DOOR };
+    expect(await read(ok)).toMatchObject({ title: "Set up Mail echo", text: expect.stringMatching(/^No app is connected/) });
+    // Unsignable: none of its words, the model's included.
+    const gone = await read(services());
+    expect(gone.title).toBeUndefined();
+    expect(gone.text).toBeUndefined();
+    // Read without the phone's proof, nothing is checked, so nothing is drawn.
+    const w = await world(ok, hostile);
+    const plain = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, { "planque-device-signature": "" });
+    const card = (plain.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "a1")!.component;
+    expect(card.title).toBeUndefined();
+    expect(card.text).toBeUndefined();
+  });
+
   it("never signs the words of a draft that changed since the card was drawn", async () => {
     const s = services();
     s.drafts.drf_door = { ...DOOR };
