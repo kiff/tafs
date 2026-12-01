@@ -1,0 +1,1 @@
+• Wenn Coach eine App verbindet, wird die Verbindung jetzt abgeschlossen, sobald du von der Anmeldeseite zurückkommst: ein weiterer Fingerabdruck bestätigt sie.
