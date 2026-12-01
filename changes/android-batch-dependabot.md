@@ -1,1 +1,1 @@
-- Dependabot no longer proposes a newer Robolectric Android runtime on its own: it moves only with the app's target SDK and the tests' SDK.
+- Dependabot no longer proposes a newer Robolectric Android runtime on its own: it moves only with the SDK the tests run on.
