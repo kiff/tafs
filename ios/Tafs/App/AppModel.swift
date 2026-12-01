@@ -11142,7 +11142,7 @@ final class AppModel: ObservableObject {
 
     /// Confirms a vendor sign-in with its one-use code. For an app that reaches only the files the owner picks, the sign-in
     /// came back through planque's picker page: the list is read first, and the files picked for this sign-in
-    /// (`pickedForSignIn`) are signed with the code, exactly those, while the step names them. planque connects only with
+    /// (`pickedForSignIn`) are signed with the code, exactly those, under a Face ID whose prompt names them. planque connects only with
     /// exactly the files picked. For any other app the list read finds none, and the confirm is as it always was.
     private func confirmSignIn(grantID: String, vendor: String?, code: String) async throws -> PlanqueClient.Grant {
         await refreshConnections()
@@ -11151,7 +11151,12 @@ final class AppModel: ObservableObject {
         let before = connectStep
         defer { connectStep = before }
         if let files {
-            connectStep = Words.Connect.Picked.sign(app: vendor ?? held?.vendor ?? "", files: PlanqueClient.Grant.shownTitles(files))
+            // The approval's Face ID came before the pick, so it named no file: this one names exactly the files signed,
+            // as a change's does. Cancelled, nothing is confirmed, and planque revokes the sign-in when its time is up.
+            guard let tenant = kiffTenant else { throw PlanqueClient.PlanqueError.server(status: 401, message: Words.SignIn.againToSign) }
+            let words = Words.Connect.Picked.sign(app: vendor ?? held?.vendor ?? "", files: PlanqueClient.Grant.shownTitles(files))
+            connectStep = words
+            _ = try await signer.sign(Data("tafs.picked.v1|\(tenant)|\(grantID)|\(files.map(\.id).joined(separator: ","))".utf8), reason: words)
         }
         return try await planque.confirm(grantID: grantID, code: code, picked: files?.map(\.id))
     }

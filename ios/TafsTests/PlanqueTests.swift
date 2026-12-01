@@ -665,8 +665,8 @@ final class PlanqueTests: XCTestCase {
         XCTAssertNil(read.pickedForChange)
     }
 
-    /// A Sheets sign-in comes back through planque's picker page: the phone reads the files picked for it and signs exactly
-    /// those with the confirm, and the step names them.
+    /// A Sheets sign-in comes back through planque's picker page: the phone reads the files picked for it, and a Face ID
+    /// whose prompt names them signs exactly those with the confirm.
     func testASheetsSignInSignsExactlyTheFilesPicked() async throws {
         let signer = FaceIDSigner()
         let vendor = StubVendor()
@@ -686,11 +686,37 @@ final class PlanqueTests: XCTestCase {
 
         let connected = await model.connect(grantID: "g_01", shown: Self.digest)
         XCTAssertEqual(connected?.status, "connected", model.lastError ?? "")
-        XCTAssertEqual(signer.prompts.count, 1, "no Face ID beyond the approval's")
+        XCTAssertEqual(signer.prompts.count, 2, "the approval's Face ID, then one naming the files")
+        XCTAssertEqual(signer.prompts.last, "tafs.picked.v1|t_01|g_01|sh_b,sh_a")
+        XCTAssertEqual(signer.reasons.last, Words.Connect.Picked.sign(app: "Stripe", files: "Leads, Budget"))
         let confirm = body(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/confirm").first)
         XCTAssertEqual(confirm["confirm"] as? String, "c0de")
         XCTAssertEqual(confirm["picked"] as? [String], ["sh_b", "sh_a"], "exactly the files picked, as planque keeps them")
         XCTAssertTrue(steps.contains(Words.Connect.Picked.sign(app: "Stripe", files: "Leads, Budget")), "\(steps)")
+        XCTAssertNil(model.planque.signer)
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// The Face ID naming the files picked is cancelled: nothing is confirmed, and nothing is connected.
+    func testASheetsSignInWhoseFilesAreNotSignedConfirmsNothing() async throws {
+        let signer = FaceIDSigner()
+        let vendor = StubVendor()
+        let model = await model(signer: signer, vendor: vendor)
+        model.planqueSetUp(for: "t_01")
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(grantJSON())]}"#)
+        StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/approve"] = (200, #"{"status":"approved","sign_in_url":"https://accounts.google.com/o/oauth2/v2/auth?x=1","expires_at":"2026-12-01T12:15:00Z"}"#)
+        StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/confirm"] = (200, grantJSON(status: "connected"))
+        vendor.callback = URL(string: "tafs://planque/signed-in?tenant=t_01&grant=g_01&confirm=c0de")
+        let picking = pickedGrantJSON(status: "signed_in", #""picking":{"files":[{"id":"sh_a","title":"Budget"}],"by":"2026-12-01T12:15:00Z"}"#)
+        vendor.meanwhile = {
+            StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(picking)]}"#)
+            signer.throwing = LAError(.userCancel)
+        }
+        StubProtocol.sent = []
+
+        let connected = await model.connect(grantID: "g_01", shown: Self.digest)
+        XCTAssertNil(connected)
+        XCTAssertTrue(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/confirm").isEmpty, "no file signed, nothing confirmed")
         XCTAssertNil(model.planque.signer)
         Keychain.delete(AppModel.planqueAccount)
     }
