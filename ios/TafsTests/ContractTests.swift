@@ -224,6 +224,7 @@ final class ContractTests: XCTestCase {
         XCTAssertNotNil(brand.words.signFooters)
         XCTAssertNotNil(brand.words.signHosts)
         XCTAssertTrue(brand.words.unread?.contains("last one you signed") ?? false)
+        XCTAssertTrue(brand.words.checkUnread?.contains("nothing was signed") ?? false, "the edit screen's line for a check it can't sign")
         XCTAssertEqual(kit.signedWords, "Signed Dec 1, 2026 · version 1")
 
         // A kit whose signed form was changed after it was hashed: unread, never drawn as the kit mail uses.
