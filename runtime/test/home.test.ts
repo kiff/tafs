@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Mandate, RELEVANT_WINDOW_MS, cardView, oneCard, headlineOf, isLive, relevantNow, summary, windowWords } from "../src/cloud/home.js";
+import { type Mandate, RELEVANT_WINDOW_MS, cardView, oneCard, headlineOf, isLive, relevantNow, stateOf, summary, windowWords } from "../src/cloud/home.js";
 import { LANGUAGES } from "../src/cloud/words/index.js";
 
 describe("a taf's Card summary", () => {
@@ -313,5 +313,25 @@ describe("a refund's €50 cap on each call, on its refused Card and its held on
   it("a held line with a cap of its own keeps it", () => {
     const own: Mandate = { ...held, grants: [{ action: "create_refund", title: "Refund a charge", per_action_max: [{ ...cap, max: 500 }] }] };
     expect(summary([refused, own]).rules.map((r) => r.per_action?.minor ?? null)).toEqual([5000, 500]);
+  });
+});
+
+// A taf with no app (approved with no Card: it answers its doors and calls no tool) read "Stopped" on Home, though its door
+// runs it (1 Dec, KIFF support). Only a taf tafs cloud runs, with no Card at all, reads by its run; one whose Cards ended
+// (KIFF lists them) still reads stopped, and so does an agent tafs cloud doesn't run.
+describe("a taf's state with no active Card", () => {
+  const ended = summary([{ id: "mnd_1", subject: "agt_1", status: "revoked", revoked_at: "2026-10-19T10:00:00Z", active: false, grants: [] } as unknown as Mandate], "en");
+  const none = summary([], "en");
+  it("reads by its run when KIFF lists no Card for it at all", () => {
+    expect(stateOf(none, 0, "active", true)).toBe("working");
+    expect(stateOf(none, 0, "paused", true)).toBe("paused");
+    expect(stateOf(none, 2, "active", true)).toBe("waiting");
+  });
+  it("still reads stopped once a Card it had was revoked, or for an agent tafs cloud doesn't run", () => {
+    // The summary drops a revoked Card, so it looks like none: only KIFF's own list (noCards false) tells them apart.
+    expect(ended.active).toBe(false);
+    expect(stateOf(ended, 0, "active", false)).toBe("stopped");
+    expect(stateOf(ended, 0, "active")).toBe("stopped");
+    expect(stateOf(none, 0, null, true)).toBe("stopped");
   });
 });

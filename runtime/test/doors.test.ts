@@ -2984,6 +2984,48 @@ describe("a door that answers any proven sender", () => {
     expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.replies).toHaveLength(1);
   });
 
+  // KIFF support's desk is the owner's mail (1 Dec): a held reply was told only to a phone that manages the taf, so with
+  // "Email me" on, it reaches the owner's address too, with the held text, and the writer still gets nothing.
+  it("mails a held reply to the owner when Email me is on, and nothing to the writer", async () => {
+    const w = world();
+    await emailDoor(w, "ask");
+    expect((await signing(w)("PATCH", DOOR_PATH, { proven_senders: true }, SIGNED)).status).toBe(200);
+    await send(w, "PUT", `/v1/tafs/${REFUNDS}/results`, { token: "ana", body: { places: ["door_reply", "owner_email"] } });
+    expect((await emailHook(w, mail(w, { from: "Lea <lea@customer.example>" }))).body).toEqual({ outcome: "run" });
+    const run = w.agents.runs.find((r) => r.agent === REFUNDS)!;
+    await finish(w, run, "Your refund of 12 euros is on its way.");
+    expect(w.outbox.map((o) => o.to)).toEqual(["ana@acme.example"]);
+    const told = w.outbox[0]!;
+    expect(told.subject).toBe("Refunds: a reply to Lea is waiting for you");
+    expect(told.text).toContain("nothing was sent to them");
+    expect(told.text).toContain("Your refund of 12 euros is on its way.");
+    expect(told.text).not.toMatch(/https?:\/\//);
+    expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.replies).toHaveLength(1);
+    // The run's note again mails nothing more.
+    await finish(w, run, "Your refund of 12 euros is on its way.");
+    expect(w.outbox).toHaveLength(1);
+  });
+
+  it("mails nothing about a held reply when Email me is off", async () => {
+    const w = world();
+    await emailDoor(w, "ask");
+    expect((await signing(w)("PATCH", DOOR_PATH, { proven_senders: true }, SIGNED)).status).toBe(200);
+    await emailHook(w, mail(w, { from: "Lea <lea@customer.example>" }));
+    await finish(w, w.agents.runs.find((r) => r.agent === REFUNDS)!, "Done.");
+    expect(w.outbox).toHaveLength(0);
+  });
+
+  it("says on the door's line that anyone proven starts work, only while that's on", async () => {
+    const w = world();
+    await emailDoor(w, "ask");
+    const line = async () => (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors[0].words.state as string;
+    expect(await line()).not.toContain("their address is proven");
+    expect((await signing(w)("PATCH", DOOR_PATH, { proven_senders: true }, SIGNED)).status).toBe(200);
+    expect(await line()).toMatch(/^Open: messages from you and paired senders to .+ start work\. Mail from someone you haven't paired runs the taf when their address is proven\./);
+    expect((await send(w, "PATCH", DOOR_PATH, { token: "ana", body: { proven_senders: false } })).status).toBe(200);
+    expect(await line()).not.toContain("their address is proven");
+  });
+
   it("never runs for mail it can't prove, or that says it's spoofed", async () => {
     const w = world();
     await supportDoor(w);

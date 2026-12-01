@@ -2189,6 +2189,16 @@ describe("the home list", () => {
     expect(stopped.card).toMatchObject({ ids: [], active: false, rules: [] });
   });
 
+  // A taf with no app (approved with no Card: KIFF holds none for it, ended or not) answers its doors and calls no tool, so
+  // it reads by its schedule, never stopped (1 Dec, KIFF support read "Stopped" while its door ran it).
+  it("says a taf with no Card at all reads by its schedule, not stopped", async () => {
+    const w = world();
+    w.account.mandates = [];
+    expect((await call(w, "GET", "/v1/home", { token: "ana" })).body.tafs[0].state).toBe("working");
+    await call(w, "POST", `/v1/tafs/${RAE}/pause`, { token: "ana" });
+    expect((await call(w, "GET", "/v1/home", { token: "ana" })).body.tafs[0].state).toBe("paused");
+  });
+
   it("says halted while the taf or its account is halted, over its schedule and holds (kiff/tafs#236, item 13)", async () => {
     const w = world();
     w.account.mandates = [raeCard];

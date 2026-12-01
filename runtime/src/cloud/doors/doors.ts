@@ -596,6 +596,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
         await holdReply(ctx, tenant, taf, { ref, reply: { ...reply, run: runID }, text: "", at: ctx.now.toISOString(), cant_do: cantDoWhy, ...(needs ? { needs } : {}) });
         await stamp({ ...base, status: "held" });
         await tellOwner(ctx, tenant, taf, (w) => cantDoLine(w, cantDoWhy, taf.name, reply.name || reply.to, needs), `reply-${ref}`, "knock");
+        await mailOwnerHeld(ctx, cfg, tenant, taf, reply, ref, "");
         for (const p of placesOf(taf)) done.add(p);
         break;
       }
@@ -607,6 +608,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
         await holdReply(ctx, tenant, taf, { ref, reply: { ...reply, run: runID }, text, at: ctx.now.toISOString(), ...(concerns.length ? { concerns } : {}) });
         await stamp({ ...base, status: "held" });
         await tellOwner(ctx, tenant, taf, (w) => w.door_reply_waiting(reply.name || reply.to, taf.name), `reply-${ref}`, "knock");
+        await mailOwnerHeld(ctx, cfg, tenant, taf, reply, ref, text);
         for (const p of placesOf(taf)) done.add(p);
         break;
       }
@@ -667,6 +669,35 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
     }
   }
   await forgetReply(ctx, tenant, reply.taf, ref);
+}
+
+/**
+ * A held reply, told by mail too when the taf's results include "Email me" (`owner_email`): the owner whose desk is
+ * their mail sees what waits, not only a phone that manages the taf. The mail goes only to the owner's own address,
+ * from the door's, says nothing was sent to the writer, and carries the held text (none when the taf couldn't answer).
+ * It sends nothing to the writer and offers no way to send: Send is the apps', behind the fingerprint. Best effort,
+ * once per reply: the hold stands whatever the mail does.
+ */
+async function mailOwnerHeld(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: Taf, reply: Reply, ref: string, text: string): Promise<void> {
+  if (!placesOf(taf).includes("owner_email") || !cfg.email) return;
+  const { store } = ctx.doors;
+  try {
+    const doors = await doorsOf(store, tenant, taf.id);
+    const owner = doors.flatMap((d) => d.keys).find((k) => k.auto)?.id ?? (await ownerEmailOf(store, tenant, reply.taf));
+    const from = doors.find((d) => d.kind === "email")?.address;
+    if (!owner || owner === reply.to || !from) return;
+    const who = reply.name || reply.to;
+    const about = reply.subject ? ` about "${reply.subject}"` : "";
+    await cfg.email.send({
+      from: `${taf.name.replace(/[<>"\n]/g, "")} <${from}>`, to: owner, subject: `${taf.name}: a reply to ${who} is waiting for you`,
+      text: text
+        ? `${taf.name} wrote a reply to ${who}${about}, and it is waiting for you: nothing was sent to them. Send it or discard it in the tafs app.\n\n${text}`
+        : `${taf.name} couldn't answer ${who}${about}, and their message is waiting for you: nothing was sent to them. Open the tafs app to answer it.`,
+      idempotencyKey: hash("door-owner-held", ref), notice: true,
+    });
+  } catch (err) {
+    console.error("owner email of a held reply not sent:", err instanceof Error ? err.message : "error");
+  }
 }
 
 /** Whether a door holds this reply for the owner: every reply but one to the owner's own address, unless set to auto. */
@@ -1015,8 +1046,10 @@ export function doorWords(d: Door, app: DoorApp | undefined, today = { keys: 0, 
       ? w.door_state_resting(DOOR.keysPerDay)
       : w.door_state_open(d.address);
   const said = app ? appWords(app, lang) : undefined;
+  // An email door that answers any proven sender says so where it says who starts work, in the switch's own line.
+  const proven = d.open && d.kind === "email" && app?.proof === "proven" && d.provenSenders === true;
   return {
-    state,
+    state: proven ? `${state} ${w.door_proven_line}` : state,
     tap: d.open ? w.door_tap_close(name) : w.door_tap_open(name),
     settings: w.door_settings,
     ...(app?.proof === "proven" ? { pair_hint: said!.pairHint } : {}),
