@@ -211,6 +211,9 @@ describe("Account > Brand", () => {
     // A hash of other fields: what the app drew isn't what it sends.
     const changed = await w.call("PUT", "/v1/brand", { ...KIT, signature: "Acme", kit_sha256: sha }, { signed: true });
     expect(changed).toMatchObject({ status: 409, body: { code: "brand_changed" } });
+    // The fields under a wrapper: one shape only, the members at the top level, so this reads as a kit with no name.
+    const wrapped = await w.call("PUT", "/v1/brand", { fields: KIT, kit_sha256: sha }, { signed: true });
+    expect(wrapped).toMatchObject({ status: 400, body: { code: "brand_field_missing", field: "name" } });
     expect(w.asked).toHaveLength(0);
     const put = await w.call("PUT", "/v1/brand", { ...KIT, kit_sha256: sha }, { signed: true });
     expect(put.status).toBe(200);
