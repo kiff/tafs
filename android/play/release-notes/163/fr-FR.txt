@@ -1,0 +1,3 @@
+• Quand « Approuver » n'aboutit pas à une étape de Coach, la raison s'affiche désormais au-dessus du bouton, au lieu d'être cachée dessous.
+• Sur les écrans où vous approuvez une Card, des caractères cachés dans un nom ne peuvent plus changer la façon dont se lit un montant à côté.
+• « Autoriser désormais » vérifie tout ce qu'une Card ouvre avant que vous l'approuviez.
