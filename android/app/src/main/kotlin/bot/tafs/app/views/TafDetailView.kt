@@ -711,13 +711,14 @@ internal fun HealthLines(health: bot.tafs.app.kiff.TafHealth, canUseCoach: Boole
   }
   Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
     health.lines.forEachIndexed { i, line ->
-      Text(line, style = scaled(14, FontWeight.SemiBold, color))
+      // tafs cloud's words, drawn with no direction character (KiffMapping.visible), as every other line from it.
+      Text(bot.tafs.app.kiff.KiffMapping.visible(line), style = scaled(14, FontWeight.SemiBold, color))
       health.fixFor(i)?.takeIf { it.words.isNotBlank() }?.let { fix ->
         when (fix.kind) {
           "coach" -> fix.say?.takeIf { canUseCoach && it.isNotBlank() }?.let { say ->
-            OutlineButton(fix.words, { onCoach(say) }, Modifier.fillMaxWidth())
+            OutlineButton(bot.tafs.app.kiff.KiffMapping.visible(fix.words), { onCoach(say) }, Modifier.fillMaxWidth())
           }
-          "credits" -> OutlineButton(fix.words, onPlan, Modifier.fillMaxWidth())
+          "credits" -> OutlineButton(bot.tafs.app.kiff.KiffMapping.visible(fix.words), onPlan, Modifier.fillMaxWidth())
           else -> Unit
         }
       }
