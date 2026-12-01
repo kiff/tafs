@@ -216,6 +216,15 @@ struct SetupChatView: View {
     /// stop it; then the plain list, each tool with its limit; then KIFF's own words for the Cards under "Exactly what you
     /// sign", folded. Its one button signs what's drawn, and only when the plain list is exactly what the draft signs
     /// (`CardStepCheck`): otherwise there's no button, and the step says it changed.
+    /// Why Coach's Start or Card step didn't go, drawn above its button, outside the scroll (docs/coach.md, "Coach's tools step").
+    @ViewBuilder private var stepError: some View {
+        if let error = model.coachToolsError ?? model.setupError ?? model.lastError {
+            Text(error).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("coach-step-error")
+        }
+    }
+
     private func cardStepScreen(_ start: TafsCloud.CoachStart, _ words: TafsCloud.CoachStart.Words) -> some View {
         let signs = start.cardStepSigns
         return VStack(alignment: .leading, spacing: 12) {
@@ -233,13 +242,13 @@ struct SetupChatView: View {
                     if !signs {
                         Text(Words.Version.outOfDateCard).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
                             .fixedSize(horizontal: false, vertical: true)
-                    } else if let error = model.coachToolsError ?? model.setupError ?? model.lastError {
-                        Text(error).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
-                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            // Why the last Approve didn't go, right above the button and outside the scroll: at the list's end it could be off
+            // screen, and Approve looked like it did nothing.
+            if signs { stepError }
             if signs {
                 // The one confirmation: the person's, never a drive's. A phone that can't approve yet reads why instead.
                 ApprovalGate {
@@ -272,13 +281,10 @@ struct SetupChatView: View {
                     Text(words.lead).scaledFont(16).foregroundColor(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     CoachToolsGiven(tools: start.tools, start: true)
-                    if let error = model.coachToolsError ?? model.setupError ?? model.lastError {
-                        Text(error).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            stepError
             if !model.setupHanded || model.approvalBlocked {
                 // The one confirmation: the person's, never a drive's. A phone that can't approve
                 // yet reads why in the button's place.
