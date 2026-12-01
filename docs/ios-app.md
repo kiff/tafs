@@ -305,7 +305,8 @@ the app in sample mode.
     (`visible`, blank lines left out) in place of the app's words for its limits, as a draft's are on the signing
     screens. A draft's several Cards shown as one keep each Card's lines apart, and are drawn in KIFF's words only when
     every Card it shows (`ids`) has its own; else the app's words show them all, so no Card's limits are left out. Without
-    them, the Card reads as before. A line, or a field, of another shape is left out, and the Card is still read.
+    them, the Card reads as before. All or nothing: a list with any entry that isn't text, or a field of another
+    shape, is none (the app's words show), never the Card minus a line; the Card is still read.
   - **Settings' Plan card** (`PlanRow`) shows `plan_line` in `plan_tone`'s colour, and
     **Home** (`PlanLine`) shows `home_line` when it's set. Both are read with each refresh.
   - **A chat, Coach or Run now refused for credits** (409 `credits_used_up`, `limit_reached` or

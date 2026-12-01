@@ -499,10 +499,12 @@ enum KIFFMapping {
         let keep = { (lines: TafsCloud.HomeTaf.CardView.SignedLines?) -> [String] in
             (lines?.values ?? []).map(visible).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         }
-        guard let ids = c.ids?.values, !ids.isEmpty else {
+        if c.ids == nil && c.cards == nil {
             let single = keep(c.lines)
             return single.isEmpty ? nil : [single]
         }
+        // A grouped view whose ids are missing or unreadable: none, never its top-level lines in the group's place.
+        guard let ids = c.ids?.values, !ids.isEmpty else { return nil }
         var byID: [String: [String]] = [:]
         for card in c.cards?.values ?? [] {
             if let id = card.id { byID[id] = keep(card.lines) }

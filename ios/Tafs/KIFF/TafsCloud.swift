@@ -265,7 +265,7 @@ final class TafsCloud {
             /// A draft's several Cards shown as one: each Card's own lines in KIFF's words, never merged, so a
             /// limit on each reads on each. Nil for a single Card.
             var cards: Grouped? = nil
-            /// A grouped view's KIFF Card ids, every one it shows; nil for a single Card. Read leniently, as `lines`.
+            /// A grouped view's KIFF Card ids, every one it shows; nil for a single Card. All or nothing, as `lines`.
             var ids: SignedLines? = nil
 
             enum CodingKeys: String, CodingKey {
@@ -294,24 +294,13 @@ final class TafsCloud {
                 enum CodingKeys: String, CodingKey { case id, lines }
             }
 
-            /// KIFF's lines, read leniently: a line that isn't text is left out, and a field of another shape is
-            /// none, so a Card is never left unread for them.
+            /// KIFF's lines, all or nothing: a list where every entry is text, else none (an entry that isn't text,
+            /// or a field of another shape), so the app's own words show and a Card is never drawn with one of its
+            /// lines left out. The Card itself is still read.
             struct SignedLines: Decodable, Equatable {
                 let values: [String]
                 init(values: [String]) { self.values = values }
-                init(from decoder: Decoder) throws {
-                    var out: [String] = []
-                    if var list = try? decoder.unkeyedContainer() {
-                        while !list.isAtEnd {
-                            // A null, a number or an object is read past and dropped: each step moves the list on.
-                            if (try? list.decodeNil()) == true { continue }
-                            if let line = try? list.decode(String.self) { out.append(line) } else if (try? list.decode(Skip.self)) == nil { break }
-                        }
-                    }
-                    values = out
-                }
-                /// Any one value, read and dropped: the list moves past it.
-                private struct Skip: Decodable { init(from decoder: Decoder) throws {} }
+                init(from decoder: Decoder) throws { values = (try? [String](from: decoder)) ?? [] }
             }
         }
 
