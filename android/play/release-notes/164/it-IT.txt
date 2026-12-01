@@ -1,0 +1,4 @@
+• Quando approvi un taf senza app collegate, ora è indicato cosa significa: non può agire in nessuna app né muovere denaro.
+• Un taf che lavora dalle sue porte e dalla sua chat ora lo indica.
+• Una risposta trattenuta per te ora mostra perché aspetta, prima che tu la invii.
+• I caratteri nascosti non possono più cambiare il modo in cui si leggono le righe di stato di un taf, i suoi pulsanti di correzione o le tue app collegate.
