@@ -303,12 +303,12 @@ internal fun HeldReplyCard(reply: bot.tafs.app.kiff.HeldReply, busy: Boolean, se
   val scope = rememberCoroutineScope()
   Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag("reply-" + reply.run)) {
     Text(words.line, style = scaled(14, FontWeight.SemiBold, Theme.ink))
-    reply.subject?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, FontWeight.Medium, Theme.soft)) }
-    // Why it waits, in tafs cloud's words: a site, an id or a person the reply names. Drawn with no direction character, since a
-    // host in it came from the reply.
-    reply.concerns.map { KiffMapping.visible(it) }.filter { it.isNotBlank() }.forEach {
-      Text(it, style = scaled(13, color = Theme.amberText), modifier = Modifier.testTag("reply-concern"))
+    // Why it waits, in tafs cloud's words, before the text and Send (one tap would send what they name): a site, an id or a person
+    // the reply names. Drawn with no direction character, since a host in it came from the reply. As the iPhone draws them.
+    reply.concerns.map { KiffMapping.visible(it).trim() }.filter { it.isNotBlank() }.forEach {
+      Text(it, style = scaled(13, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag("reply-concern"))
     }
+    reply.subject?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, FontWeight.Medium, Theme.soft)) }
     // The exact text: what Send signs the hash of, and all that goes.
     androidx.compose.foundation.text.selection.SelectionContainer {
       Text(reply.text, style = scaled(14, color = Theme.ink), modifier = Modifier.testTag("reply-text"))
