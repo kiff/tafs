@@ -1,0 +1,13 @@
+{
+  "about": "Two refusals as the apps show them: a kit's field (POST /v1/brand/check) and a logo (POST /v1/brand/logo), each an error line in the person's language and its code. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "field": {
+      "error": "The accent and text colours are too close to read one on the other. Choose a lighter or a darker one.",
+      "code": "brand_contrast"
+    },
+    "logo": {
+      "error": "The logo must be a PNG or a JPEG.",
+      "code": "brand_logo_type"
+    }
+  }
+}

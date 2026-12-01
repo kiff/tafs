@@ -145,7 +145,7 @@ function replyBody(r: Pick<Run, "output">): string {
 }
 
 /** The mail hosts many people share: an owner's address there names no site of theirs, so a door allows none. */
-const SHARED_MAIL_HOSTS = new Set(["gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com", "msn.com", "yahoo.com",
+export const SHARED_MAIL_HOSTS = new Set(["gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com", "msn.com", "yahoo.com",
   "icloud.com", "me.com", "mac.com", "aol.com", "proton.me", "protonmail.com", "gmx.com", "gmx.net", "gmx.de", "web.de",
   "mail.com", "yandex.com", "yandex.ru", "zoho.com", "fastmail.com", "tutanota.com", "free.fr", "orange.fr", "laposte.net"]);
 

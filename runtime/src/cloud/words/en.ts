@@ -1192,6 +1192,41 @@ export const en = {
   ai_consent_paused_left: "Paused: the person whose AI consent its runs used is no longer on the account. It goes on once someone who manages tafs takes it over.",
   // A request from the watch, by its state (docs/watch-ask.md): the watch shows and says these.
   watch_ask: { accepted: "Sent · {name} has it", working: "{name} is answering", done: "Done", no_taf: "No taf took it", failed: "That didn't work" },
+  // The brand kit (brand.ts, Account > Brand): every label, help line, refusal and the signing prompt the apps draw.
+  brand: {
+    title: "Brand",
+    none: "No brand kit yet. Mail from your tafs is plain text until you sign one.",
+    fields: {
+      name: "Sender name", signature: "Signature", legal_name: "Company name", registry: "Registry code", address: "Address",
+      vat: "VAT number", footer: "Footer line", accent: "Accent colour", ink: "Text colour", links: "Links", logo: "Logo",
+    },
+    help: {
+      name: "Who mail from your tafs is from. It's sent from your tafs address until your own domain is verified.",
+      links: "Links to your own site or an app store page only. They're part of what you sign.",
+      logo: "A PNG or a JPEG. tafs draws it again as a PNG, so only the picture is kept.",
+      sign: "Signing makes this kit the look of every mail your tafs send.",
+    },
+    sign_prompt: (name: string, hosts: string[]) =>
+      `Use this brand kit? Mail from your tafs will come from "${name}"${hosts.length ? ` and link to ${hosts.join(", ")} only` : ", with no links"}.`,
+    refused: {
+      field_missing: (field: string) => `Fill in ${field}.`,
+      too_long: (field: string, max: number) => `${field} is too long: at most ${max} characters.`,
+      hidden_characters: (field: string) => `${field} holds a character you can't see, such as a direction mark. Type it again.`,
+      colour: (field: string) => `Write ${field} as # and six hex digits, like #ff9a1a.`,
+      contrast: "The accent and text colours are too close to read one on the other. Choose a lighter or a darker one.",
+      too_many_links: (max: number) => `At most ${max} links.`,
+      link: (url: string) => `${url} isn't a link tafs can use: it must start with https:// and have no password or port.`,
+      link_host: (host: string) => `${host} isn't your own site or an app store page, so your mail can't link to it.`,
+      footer_language: (lang: string) => `tafs doesn't write in "${lang}".`,
+      logo_type: "The logo must be a PNG or a JPEG.",
+      logo_bytes: (mb: number) => `The logo is larger than ${mb} MB.`,
+      logo_pixels: (px: number) => `The logo is larger than ${px} pixels on a side.`,
+      logo_unknown: "That logo isn't one uploaded to this account. Upload it again.",
+      changed: "The kit changed since you read it. Read it again, then sign.",
+      signed: "A brand kit changes only with your fingerprint.",
+      manage: "Only the people who manage the account's tafs can change its brand kit.",
+    },
+  },
 };
 
 /** How a connection is made, as planque's grant says: Composio's managed sign-in, tafs's own app at the vendor, or a key. */
