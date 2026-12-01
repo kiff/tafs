@@ -38,7 +38,8 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   still waits (`paired: true`), and the apps show it as "Paired · Do it or Ignore this
   message", not as a stranger waiting on the owner.
 - **A door that answers any proven sender** (`proven_senders`, an email door only, off unless set): an inbox
-  that answers whoever writes, such as a support address. A sender who isn't paired runs as a key does, in
+  that answers whoever writes, such as a support address. While it's on, the door's `words.state` says so after
+  who starts work, in the switch's own line (`door_proven_line`). A sender who isn't paired runs as a key does, in
   their own thread and session, never the owner's chat or another sender's, and the reply goes to them only,
   when all of these hold; anything else is a knock, held for the owner as above:
   - the door proves the mail is theirs (DMARC passed; a DMARC fail is spoofed; a From naming several mailboxes
@@ -114,7 +115,15 @@ A taf's results go to the places set for it (`PUT /v1/tafs/{id}/results`):
   reply waits for its retry, the alert waits too. If the reply is given up on, the alert says it
   wasn't sent and that it can be sent again from the taf.
 - **`owner_email`:** an email to the owner, at the address their email door pairs, with the
-  taf's answer. It isn't sent when the owner wrote the message, since they get the reply.
+  taf's answer. It isn't sent when the owner wrote the message, since they get the reply. A reply
+  that's **held** for the owner (replies `ask`, a reply the content check flags, or a writer the taf
+  couldn't answer) is mailed too: "a reply to … is waiting for you", saying nothing was sent to the
+  writer. It offers no way to send: Send is the apps', behind the fingerprint (`mailOwnerHeld` in
+  `doors.ts`). So an owner whose desk is their mail sees what waits, not only a phone that manages
+  the taf. Nothing a stranger's mail shaped is live in it: a reply held over a concern (a link, an
+  app, another sender) is mailed with only why it waits, never its text; any other held text, and
+  the writer's name and subject, have their links, domains and addresses made inactive
+  (`hxxps://`, `[.]`, `defang`); and the name and subject are one line, cut short (`oneLine`).
 
 Each place is sent once (`settle` in `doors.ts`). A place that fails is tried again alone on the
 same waits as the door's reply, so a reply already sent isn't sent again while the owner's email

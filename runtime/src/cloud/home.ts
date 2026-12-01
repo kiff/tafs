@@ -576,11 +576,15 @@ export function summary(cards: Mandate[], lang: Lang = "en", together: string[][
 /**
  * A holder's state: waiting while a call of it is held, stopped without an
  * active Card, then paused or working for a taf tafs cloud runs, idle for an
- * agent it doesn't.
+ * agent it doesn't. A taf tafs cloud runs that KIFF lists no Card for at all,
+ * revoked or ended included (`noCards`, from KIFF's mandates before the
+ * summary drops the ones not in force), is a taf with no app: approved with no
+ * Card, it answers its doors and calls no tool, so it isn't stopped. A taf
+ * whose Card was revoked or ended still reads stopped.
  */
-export function stateOf(card: CardSummary, held: number, run: "paused" | "active" | null): HomeState {
+export function stateOf(card: CardSummary, held: number, run: "paused" | "active" | null, noCards = false): HomeState {
   if (held > 0) return "waiting";
-  if (!card.active) return "stopped";
+  if (!card.active && !(run !== null && noCards)) return "stopped";
   if (run === null) return "idle";
   return run === "paused" ? "paused" : "working";
 }

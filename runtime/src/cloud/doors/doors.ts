@@ -596,6 +596,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
         await holdReply(ctx, tenant, taf, { ref, reply: { ...reply, run: runID }, text: "", at: ctx.now.toISOString(), cant_do: cantDoWhy, ...(needs ? { needs } : {}) });
         await stamp({ ...base, status: "held" });
         await tellOwner(ctx, tenant, taf, (w) => cantDoLine(w, cantDoWhy, taf.name, reply.name || reply.to, needs), `reply-${ref}`, "knock");
+        await mailOwnerHeld(ctx, cfg, tenant, taf, reply, ref, "", []);
         for (const p of placesOf(taf)) done.add(p);
         break;
       }
@@ -607,6 +608,7 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
         await holdReply(ctx, tenant, taf, { ref, reply: { ...reply, run: runID }, text, at: ctx.now.toISOString(), ...(concerns.length ? { concerns } : {}) });
         await stamp({ ...base, status: "held" });
         await tellOwner(ctx, tenant, taf, (w) => w.door_reply_waiting(reply.name || reply.to, taf.name), `reply-${ref}`, "knock");
+        await mailOwnerHeld(ctx, cfg, tenant, taf, reply, ref, text, concerns);
         for (const p of placesOf(taf)) done.add(p);
         break;
       }
@@ -667,6 +669,63 @@ async function settle(ctx: DoorsContext, tenant: string, ref: string, noted?: st
     }
   }
   await forgetReply(ctx, tenant, reply.taf, ref);
+}
+
+/**
+ * A held reply, told by mail too when the taf's results include "Email me" (`owner_email`): the owner whose desk is
+ * their mail sees what waits, not only a phone that manages the taf. The mail goes only to the owner's own address (the
+ * email door's paired owner, else the account's), from the door's, says nothing was sent to the writer, and offers no
+ * way to send: Send is the apps', behind the fingerprint. Best effort, once per reply: the hold stands whatever the mail does.
+ *
+ * What a stranger's mail shaped never reaches the owner's inbox live: a reply held for a concern (a link, an app, another
+ * sender) carries only its reasons, which are tafs cloud's own words, and "open the tafs app"; any other held text, and
+ * the writer's name and subject in the body, have every link and domain defanged (`defang`). The writer's name and
+ * subject are one line, cut short (`oneLine`).
+ */
+async function mailOwnerHeld(ctx: DoorsContext, cfg: DoorsConfig, tenant: string, taf: Taf, reply: Reply, ref: string, text: string, concerns: readonly string[]): Promise<void> {
+  if (!placesOf(taf).includes("owner_email") || !cfg.email) return;
+  const { store } = ctx.doors;
+  try {
+    const door = (await doorsOf(store, tenant, taf.id)).find((d) => d.kind === "email");
+    if (!door) return;
+    const owner = door.keys.find((k) => k.auto)?.id ?? (await ownerEmailOf(store, tenant, reply.taf));
+    if (!owner || owner === reply.to) return;
+    const name = oneLine(reply.name || reply.to, HELD_MAIL.nameChars);
+    // In the body, the writer's name and subject are theirs too: inactive as their text is.
+    const who = defang(name);
+    const about = reply.subject ? ` about "${defang(oneLine(reply.subject, HELD_MAIL.subjectChars))}"` : "";
+    const body = !text
+      ? `${taf.name} couldn't answer ${who}${about}, and their message is waiting for you: nothing was sent to them. Open the tafs app to answer it.`
+      : concerns.length
+        ? `${taf.name} wrote a reply to ${who}${about}, and it is waiting for you: nothing was sent to them. It was held because ${concerns.join("; ")}. Open the tafs app to read it, then send it or discard it there.`
+        : `${taf.name} wrote a reply to ${who}${about}, and it is waiting for you: nothing was sent to them. Send it or discard it in the tafs app. Its text, with links and addresses left inactive:\n\n${defang(text)}`;
+    await cfg.email.send({
+      from: `${taf.name.replace(/[<>"\n]/g, "")} <${door.address}>`, to: owner, subject: `${oneLine(taf.name, HELD_MAIL.nameChars)}: a reply to ${name} is waiting for you`,
+      text: body, idempotencyKey: hash("door-owner-held", ref), notice: true,
+    });
+  } catch (err) {
+    console.error("owner email of a held reply not sent:", err instanceof Error ? err.message : "error");
+  }
+}
+
+/** How long a name and a subject run in the owner's mail about a held reply. */
+const HELD_MAIL = { nameChars: 60, subjectChars: 80 } as const;
+
+/** Text from outside as one line for a mail: no control or line-separator character, spaces collapsed, cut at max. */
+export function oneLine(s: string, max: number): string {
+  const flat = s.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim();
+  return flat.length > max ? `${flat.slice(0, max - 1).trimEnd()}…` : flat;
+}
+
+/**
+ * Text a stranger's mail shaped, made inactive for a mail client: a scheme becomes `hxxp`/`hxxps` (and any other
+ * `scheme://` loses its colon), and every dot of a domain (a word, dots, and a letters-only ending) becomes `[.]`, so
+ * neither a link nor a bare domain or address is turned into one.
+ */
+export function defang(text: string): string {
+  return text
+    .replace(/\b([a-z][a-z0-9+.-]*):\/\//gi, (_m, scheme: string) => (/^https?$/i.test(scheme) ? `${scheme.replace(/t/gi, "x")}://` : `${scheme}[:]//`))
+    .replace(/\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b/gi, (domain) => domain.replace(/\./g, "[.]"));
 }
 
 /** Whether a door holds this reply for the owner: every reply but one to the owner's own address, unless set to auto. */
@@ -1015,8 +1074,10 @@ export function doorWords(d: Door, app: DoorApp | undefined, today = { keys: 0, 
       ? w.door_state_resting(DOOR.keysPerDay)
       : w.door_state_open(d.address);
   const said = app ? appWords(app, lang) : undefined;
+  // An email door that answers any proven sender says so where it says who starts work, in the switch's own line.
+  const proven = d.open && d.kind === "email" && app?.proof === "proven" && d.provenSenders === true;
   return {
-    state,
+    state: proven ? `${state} ${w.door_proven_line}` : state,
     tap: d.open ? w.door_tap_close(name) : w.door_tap_open(name),
     settings: w.door_settings,
     ...(app?.proof === "proven" ? { pair_hint: said!.pairHint } : {}),
