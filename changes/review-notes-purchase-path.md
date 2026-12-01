@@ -1,0 +1,1 @@
+- **App Review notes name where the purchases and the widget are.** The iPhone, iPad and Mac notes now give the path to Solo and the credit packs (Account > Plan > Plan & usage) and say the widget is a Live Activity on the Lock Screen and in the Dynamic Island, with the watch's complication and Smart Stack widget. See [App Review notes](docs/review-notes.md).
