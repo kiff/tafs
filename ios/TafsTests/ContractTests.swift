@@ -332,6 +332,18 @@ final class ContractTests: XCTestCase {
         let hidden = try XCTUnwrap(try variant { $0["prompt"] = .string((check.prompt) + "\u{202E}") })
         XCTAssertFalse(hidden.signable, "a prompt with a direction character")
 
+        // Two links on one host: the host is named once, as tafs cloud's `kitHosts` lists it, and the check is still signable.
+        guard case .object(var form) = check.signedForm, case .array(var links)? = form["links"] else { return XCTFail() }
+        links.append(.object(["label": .string("Terms"), "url": .string("https://acme.example/terms")]))
+        form["links"] = .array(links)
+        let twice = try XCTUnwrap(try variant {
+            $0["signed_form"] = .object(form)
+            $0["jcs"] = .string(String(decoding: try! JCS.canonical(.object(form)), as: UTF8.self))
+            $0["kit_sha256"] = .string(TafsCloud.Brand.sha256(.object(form))!)
+        })
+        XCTAssertEqual(twice.formHosts, ["acme.example", "play.google.com"], "each host once, in the links' order")
+        XCTAssertTrue(twice.signable, "two links on one host can still be signed")
+
         let body = try JCS.parse(try check.putBody())
         XCTAssertEqual(body["kit_sha256"]?.string, check.kitSHA256)
         guard case .object(var members) = body else { return XCTFail() }

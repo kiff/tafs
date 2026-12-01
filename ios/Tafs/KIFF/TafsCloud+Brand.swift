@@ -228,14 +228,14 @@ extension TafsCloud {
             return Brand.sha256(signedForm) == kitSHA256
         }
 
-        /// The https hosts of `signed_form`'s links, in order, lower case: what the kit's mail will link to. None when a
-        /// link isn't an https URL with a host.
+        /// The https hosts of `signed_form`'s links, lower case, each once, in the order the links first name them: what
+        /// the kit's mail will link to, as tafs cloud lists them (`kitHosts`). None when a link isn't an https URL with a host.
         var formHosts: [String]? {
             var hosts: [String] = []
             for link in signedForm["links"]?.array ?? [] {
                 guard let url = link["url"]?.string.flatMap(URL.init(string:)), url.scheme == "https",
                       let host = url.host?.lowercased(), !host.isEmpty else { return nil }
-                hosts.append(host)
+                if !hosts.contains(host) { hosts.append(host) }
             }
             return hosts
         }
