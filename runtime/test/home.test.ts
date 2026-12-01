@@ -335,3 +335,21 @@ describe("a taf's state with no active Card", () => {
     expect(stateOf(none, 0, null, true)).toBe("stopped");
   });
 });
+
+// The owner's mail about a held reply (doors.ts): a stranger's name or subject is one short line, and their text's links
+// and domains are inactive.
+describe("text from outside in the owner's mail", () => {
+  it("is one line, with no control character, cut short", async () => {
+    const { oneLine } = await import("../src/cloud/doors/doors.js");
+    expect(oneLine("x\r\nBcc: a@b.example", 60)).toBe("x Bcc: a@b.example");
+    expect(oneLine("a\u2028b\u0007c\u0085d", 60)).toBe("a b c d");
+    const long = oneLine("n".repeat(500), 60);
+    expect(long).toHaveLength(60);
+    expect(long.endsWith("…")).toBe(true);
+  });
+  it("has no live link, bare domain or address", async () => {
+    const { defang } = await import("../src/cloud/doors/doors.js");
+    expect(defang("see https://evil.example/x and HTTP://a.example, ftp://b.example, www.c.example, d@e.example; 12.50 EUR"))
+      .toBe("see hxxps://evil[.]example/x and HxxP://a[.]example, ftp[:]//b[.]example, www[.]c[.]example, d@e[.]example; 12.50 EUR");
+  });
+});

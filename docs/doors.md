@@ -117,10 +117,13 @@ A taf's results go to the places set for it (`PUT /v1/tafs/{id}/results`):
 - **`owner_email`:** an email to the owner, at the address their email door pairs, with the
   taf's answer. It isn't sent when the owner wrote the message, since they get the reply. A reply
   that's **held** for the owner (replies `ask`, a reply the content check flags, or a writer the taf
-  couldn't answer) is mailed too: "a reply to … is waiting for you", with the held text (none when
-  the taf couldn't answer), saying nothing was sent to the writer. It offers no way to send: Send
-  is the apps', behind the fingerprint (`mailOwnerHeld` in `doors.ts`). So an owner whose desk is
-  their mail sees what waits, not only a phone that manages the taf.
+  couldn't answer) is mailed too: "a reply to … is waiting for you", saying nothing was sent to the
+  writer. It offers no way to send: Send is the apps', behind the fingerprint (`mailOwnerHeld` in
+  `doors.ts`). So an owner whose desk is their mail sees what waits, not only a phone that manages
+  the taf. Nothing a stranger's mail shaped is live in it: a reply held over a concern (a link, an
+  app, another sender) is mailed with only why it waits, never its text; any other held text, and
+  the writer's name and subject, have their links, domains and addresses made inactive
+  (`hxxps://`, `[.]`, `defang`); and the name and subject are one line, cut short (`oneLine`).
 
 Each place is sent once (`settle` in `doors.ts`). A place that fails is tried again alone on the
 same waits as the door's reply, so a reply already sent isn't sent again while the owner's email
