@@ -112,6 +112,14 @@ final class AllowFromNowOnTests: XCTestCase {
         let otherValue = #"[{"class":"category","argument":"mcc","value":"5999"},{"class":"money"}]"#
         XCTAssertFalse(try signs(Self.card("\(Self.g)[\(refund(Self.raised, opens: otherValue))]", "\(Self.g)[\(refund(Self.cap, opens: two))]")), "another value")
         XCTAssertFalse(try signs(Self.card("\(Self.g)[\(refund(Self.raised, opens: nil))]", "\(Self.g)[\(refund(Self.cap, opens: money))]")), "an opening dropped is a change too")
+        // Two openings that a joined string would read alike, across its "|": another opening, never the same.
+        let joinedA = #"[{"class":"category","argument":"a|b","value":"c"}]"#
+        let joinedB = #"[{"class":"category","argument":"a","value":"b|c"}]"#
+        XCTAssertFalse(try signs(Self.card("\(Self.g)[\(refund(Self.raised, opens: joinedA))]", "\(Self.g)[\(refund(Self.cap, opens: joinedB))]")), "a | in an argument or a value")
+        XCTAssertTrue(try signs(Self.card("\(Self.g)[\(refund(Self.raised, opens: joinedA))]", "\(Self.g)[\(refund(Self.cap, opens: joinedA))]")), "the same one, kept")
+        // An opening with no argument isn't one with an empty argument.
+        let bare = #"[{"class":"money"}]"#, empty = #"[{"class":"money","argument":""}]"#
+        XCTAssertFalse(try signs(Self.card("\(Self.g)[\(refund(Self.raised, opens: empty))]", "\(Self.g)[\(refund(Self.cap, opens: bare))]")), "absent and empty differ")
     }
 
     func testAnotherFigureAnotherCardARetiredCardOrANewCardIsNotWhatWasOffered() throws {

@@ -1,0 +1,1 @@
+- iPhone: "Allow this from now on" compares a Card's openings as JSON arrays, so two openings that differ only across a "|" in an argument or a value never read as the same one. An opening with no argument is also no longer the same as one with an empty argument.

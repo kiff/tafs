@@ -74,8 +74,8 @@ enum HoldAllow {
             var scope: [String]
             var states: [String]
             var nextSteps: [String]
-            /// What it opens (K4), each as "class|argument|value", sorted: an opening is a term, so a draft that opens
-            /// what the Card in force doesn't is not what was offered.
+            /// What it opens (K4), each as its JSON array `["class","argument","value"]` (`openingKey`), sorted: an opening is
+            /// a term, so a draft that opens what the Card in force doesn't is not what was offered.
             var opens: [String] = []
         }
         struct Total: Hashable {
@@ -148,8 +148,19 @@ enum HoldAllow {
             (grants ?? []).map { g in
                 Grant(action: g.action, caps: (g.perActionMax ?? []).map { Cap(quantity: $0.quantity, max: $0.max, unit: $0.unit, scale: $0.scale) },
                       scopeOf: g.resources?.parameter, scope: g.resources?.values ?? [], states: g.entityStates ?? [], nextSteps: g.nextSteps ?? [],
-                      opens: (g.opens ?? []).map { "\($0.kind)|\($0.argument ?? "")|\($0.value ?? "")" })
+                      opens: (g.opens ?? []).map(openingKey))
             }
+        }
+
+        /// One opening as the compare reads it: a JSON array of its class, argument and value, absent ones as null. A
+        /// joined string would read two openings alike across the joiner (`{argument:"a|b",value:"c"}` and
+        /// `{argument:"a",value:"b|c"}`) and sign a draft that opens something else; an array never does. One that can't be
+        /// written (never, for strings) matches nothing, so the draft isn't signed.
+        static func openingKey(_ o: KIFFClient.DraftCard.Grant.Opening) -> String {
+            let parts: [Any] = [o.kind, o.argument ?? NSNull(), o.value ?? NSNull()]
+            guard let data = try? JSONSerialization.data(withJSONObject: parts),
+                  let key = String(data: data, encoding: .utf8) else { return "unreadable " + UUID().uuidString }
+            return key
         }
 
         private static func totals(_ aggregates: [KIFFClient.DraftCard.Aggregate]?) -> [Total] {
