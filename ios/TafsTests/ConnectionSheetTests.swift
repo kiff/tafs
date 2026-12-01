@@ -218,6 +218,24 @@ final class ConnectionSheetTests: XCTestCase {
         XCTAssertEqual(Set(listed.keys), ["g2", "g6"])
     }
 
+    /// A connection's words from tafs cloud and planque are read through `visible`, as every other line drawn from a server:
+    /// no direction character reaches Connect apps' rows, a "used by" name, a health line or an action's button.
+    func testConnectionWordsCarryNoDirectionCharacter() throws {
+        let apps = try KIFFClient.decoder.decode(TafsCloud.ConnectApps.self, from: Data(#"""
+        {"apps":[{"entry":"stripe","name":"Str\u202eipe","subtitle":"Refunds \u2066x\u2069","line":"Sign in \u202e· Connected","whose":"Yours\u200f",
+                  "used_by":[{"taf":"taf_1","name":"Ref\u202eunds"}]}],
+         "removed_tafs":[{"agent":"gone-1","grants":[{"grant":"g6","used_by":[{"taf":"taf_9","name":"Charge\u202ebacks"}]}]}]}
+        """#.utf8))
+        let app = try XCTUnwrap(apps.apps.first)
+        let shown = [app.name, app.subtitle, app.line, app.whose].compactMap { $0 } + (app.usedBy ?? [])
+            + (apps.removedTafs.first?.grants?.first?.usedBy.map(\.name) ?? [])
+        XCTAssertEqual(shown, ["Stripe", "Refunds x", "Sign in · Connected", "Yours", "Refunds", "Chargebacks"])
+        let health = try KIFFClient.decoder.decode(PlanqueClient.Grant.Health.self, from: Data(#"{"state":"working","ok":true,"words":"Works \u202esince 09:00"}"#.utf8))
+        XCTAssertEqual(health.words, "Works since 09:00")
+        let action = try KIFFClient.decoder.decode(PlanqueClient.Grant.Action.self, from: Data(#"{"id":"remove","words":"Re\u202emove","how":"delete","stops":"\u202eRefunds stop"}"#.utf8))
+        XCTAssertEqual([action.id, action.words, action.how, action.stops], ["remove", "Remove", "delete", "Refunds stop"])
+    }
+
     /// Only the server's word puts a connection under removed: a taf merely missing from this
     /// person's list stays under Other connections.
     func testOnlyTafsCloudsFlagPutsAConnectionUnderRemoved() throws {
