@@ -2483,6 +2483,48 @@ class PlanqueTest {
     assertEquals("No fingerprint for the next 4 minutes", m.state.value.windowWords)
   }
 
+  /**
+   * The vendor's page takes the screen, and leaving drops the window the step rode (`wentToBackground`). Back with the code, the
+   * confirm asks for its own fingerprint, in the step's words, and the approval key signs it outside any window: planque's routine
+   * route takes that, where a confirm in the closed window was refused four times on 1 Dec, each retry starting a new sign-in.
+   */
+  @Test fun aConfirmAfterTheVendorsPageIsSignedWithTheApprovalKeyNotTheClosedWindow() = runTest {
+    reads()
+    transport.answer(grants, 200, """{"grants":[${grant()}]}""")
+    transport.answer(askRoute, 200, signConnectInWindow())
+    transport.answer("POST /v1/me/window", 201, windowOpened)
+    transport.answer("POST /v1/me/window/$win/close", 200, """{"window":{"id":"$win","open":false}}""")
+    transport.answer(approve, 200, """{"status":"approved","sign_in_url":"https://mcp.stripe.com/oauth?x=1"}""")
+    transport.answer(confirm, 200, grant("g1", "connected"))
+    transport.answer(reportRoute, 200, """{"outcome":"answered","answer":"approved","session":"s1","run":"r1"}""")
+    lateinit var m: AppModel
+    val stripe = object : VendorSignIn {
+      override suspend fun signIn(url: String): String {
+        // The vendor's page in front: the app went to the background, and its window with it.
+        m.wentToBackground()
+        m.cameToForeground()
+        return "tafs://planque/signed-in?tenant=t_01&grant=g1&confirm=c0de"
+      }
+    }
+    m = model(stripe)
+    coachWithCard(m)
+    transport.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[],"components":[]}""")
+    m.approveCoach(approvalComponent(), digest, null)
+    // The approve went as a tap in the window; the window closed on leaving; the approve isn't made again.
+    val approved = transport.requestsTo(approve).single().headers.getValue("Planque-Device-Signature")
+    assertTrue(approved, approved.contains(",v2=") && approved.contains(",w=$win,"))
+    // Two fingerprints, both in the step's words: the window's, then the confirm's own.
+    assertEquals(listOf("Connect Stripe to Refunds", "Connect Stripe to Refunds"), auth.fingerprints)
+    val sent = transport.requestsTo(confirm).single()
+    assertEquals("c0de", bodyOf(sent).getValue("confirm").jsonPrimitive.content)
+    val header = sent.headers.getValue("Planque-Device-Signature")
+    assertTrue(header, header.contains(",v1=") && !header.contains(",w="))
+    val at = header.substringAfter("t=").substringBefore(",")
+    val message = PlanqueClient.message("https://planque.kiff.dev", "t_01", "POST", "/v1/accounts/t_01/grants/g1/confirm", sent.body!!, at)
+    assertTrue("the approval key signed it", verifies(signer.approvalPublicKeyDER, message, header.substringAfter("v1=").substringBefore(",")))
+    assertEquals("connected", bodyOf(transport.requestsTo(reportRoute).single()).getValue("result").jsonPrimitive.content)
+  }
+
   @Test fun aSecondWindowAskInsideTheWindowAsksNoFingerprint() = runTest {
     reads()
     transport.answer(grants, 200, """{"grants":[${grant()}]}""")
