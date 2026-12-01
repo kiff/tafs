@@ -389,7 +389,7 @@ fun ConnectAppsSheet(
         title = { Text(live.title?.takeIf { it.isNotBlank() } ?: ConnectAppsWords.rowTitle(app0(state, live), live), style = scaled(20, FontWeight.Bold, Theme.ink)) },
         text = {
           Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            live.health?.words?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(15, FontWeight.SemiBold, if (live.health?.ok == true) Theme.ok else Theme.amberText)) }
+            live.health?.words?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(15, FontWeight.SemiBold, if (live.health?.ok == true) Theme.ok else Theme.amberText)) }
             connectionChromeLine(live)?.let { Text(it, style = scaled(14, color = Theme.soft)) }
             live.usedBy?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() }?.let { bot.tafs.app.model.ConnectionWords.usedBy(it) }?.let { Text(it, style = scaled(14, color = Theme.soft)) }
             state.coachNotes[live.id]?.let { Text(it, style = scaled(13, color = Theme.no)) }
@@ -661,12 +661,12 @@ internal fun SavedSignInRow(saved: ConnectApps.SavedSignIn, onSignIn: ((String) 
         // names listed under, as before.
         val usedBy = saved.usedByWords?.trim()?.takeIf { it.isNotEmpty() }
         // "used by …" wraps as one piece, never mid-phrase.
-        Text(listOfNotNull(saved.health.words.line, usedBy?.replace(' ', ' ')).joinToString(" · "), style = scaled(13, FontWeight.Medium, tone))
+        Text(bot.tafs.app.kiff.KiffMapping.visible(listOfNotNull(saved.health.words.line, usedBy?.replace(' ', ' ')).joinToString(" · ")), style = scaled(13, FontWeight.Medium, tone))
         if (usedBy == null && saved.usedBy.isNotEmpty()) Text(bot.tafs.app.model.Res.list(saved.usedBy), style = scaled(12, color = Theme.dim))
       }
       if (saved.health.words.why.isNotBlank()) {
         androidx.compose.material3.Icon(
-          androidx.compose.ui.res.painterResource(bot.tafs.app.R.drawable.ic_info), contentDescription = saved.health.words.why, tint = Theme.dim,
+          androidx.compose.ui.res.painterResource(bot.tafs.app.R.drawable.ic_info), contentDescription = bot.tafs.app.kiff.KiffMapping.visible(saved.health.words.why), tint = Theme.dim,
           modifier = Modifier.size(44.dp).tapping { why = !why }.padding(12.dp).testTag("saved-sign-in-why"),
         )
       }
@@ -679,7 +679,7 @@ internal fun SavedSignInRow(saved: ConnectApps.SavedSignIn, onSignIn: ((String) 
         Text(action, style = scaled(14, FontWeight.SemiBold, if (needsYou) Theme.amberText else Theme.soft), modifier = Modifier.heightIn(min = 44.dp).tapping { onSignIn(saved.grant) }.wrapContentHeight())
       }
     }
-    if (why) Text(saved.health.words.why, style = scaled(12, color = Theme.dim), modifier = Modifier.padding(start = 48.dp, top = 4.dp))
+    if (why) Text(bot.tafs.app.kiff.KiffMapping.visible(saved.health.words.why), style = scaled(12, color = Theme.dim), modifier = Modifier.padding(start = 48.dp, top = 4.dp))
   }
 }
 
@@ -978,7 +978,7 @@ internal fun DescribedConnectionRow(g: bot.tafs.app.kiff.Grant, app: String, sta
   ) {
     Text(g.title?.takeIf { it.isNotBlank() } ?: ConnectAppsWords.rowTitle(app, g), style = scaled(16, FontWeight.SemiBold, Theme.ink))
     g.usedBy?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() }?.let { bot.tafs.app.model.ConnectionWords.usedBy(it) }?.let { Text(it, style = scaled(13, color = Theme.soft)) }
-    g.health?.words?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, color = if (g.health?.ok == true) Theme.dim else Theme.amberText)) }
+    g.health?.words?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(13, color = if (g.health?.ok == true) Theme.dim else Theme.amberText)) }
     state.coachNotes[g.id]?.let { Text(it, style = scaled(13, color = Theme.no)) }
   }
 }

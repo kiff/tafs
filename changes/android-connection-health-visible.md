@@ -1,0 +1,1 @@
+- Android: a connection's health line and its Why? are drawn with no direction character, as every other line from tafs cloud.

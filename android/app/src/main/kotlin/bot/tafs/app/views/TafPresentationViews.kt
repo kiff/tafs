@@ -432,8 +432,8 @@ internal fun ConnectedSiteRow(grant: String, site: bot.tafs.app.kiff.ConnectedSi
   Column(Modifier.fillMaxWidth().testTag("connection-site-" + grant + "-" + site.site)) {
     Text(site.site, style = scaled(15, FontWeight.SemiBold, Theme.ink))
     site.health?.let { health ->
-      Text(health.words.line, style = scaled(13, color = if (health.needsYou) Theme.amberText else Theme.soft))
-      if (health.needsYou && health.words.why.isNotBlank()) Text(health.words.why, style = scaled(12, color = Theme.dim))
+      Text(bot.tafs.app.kiff.KiffMapping.visible(health.words.line), style = scaled(13, color = if (health.needsYou) Theme.amberText else Theme.soft))
+      if (health.needsYou && health.words.why.isNotBlank()) Text(bot.tafs.app.kiff.KiffMapping.visible(health.words.why), style = scaled(12, color = Theme.dim))
     }
   }
 }
