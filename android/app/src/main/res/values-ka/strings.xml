@@ -1072,6 +1072,12 @@
     <string name="connect_opening_sign_in">იხსნება შესვლა…</string>
     <string name="connect_other_connections">სხვა კავშირები</string>
     <string name="connect_other_connections_stay_connected_no">" სხვა taf-ები, რომლებიც %1$s-ს იყენებენ, წვდომას ინარჩუნებენ. თუ სხვა taf იმავე ანგარიშს იქ არ იყენებს, შესვლა უქმდება %2$s-თან; სხვაგვარად, როცა ბოლო ამოიღება."</string>
+    <string name="connect_picked_change">აირჩიეთ ფაილები, რომლებზეც წვდომა აქვს</string>
+    <string name="connect_picked_changing">ფაილების არჩევა…</string>
+    <string name="connect_picked_not_opened">ფაილების არჩევის გვერდი არ გაიხსნა. არაფერი შეცვლილა.</string>
+    <string name="connect_picked_nothing_picked">ფაილი არ აირჩიეთ. არაფერი შეცვლილა.</string>
+    <string name="connect_picked_reaches">წვდომა აქვს მხოლოდ: %1$s</string>
+    <string name="connect_picked_sign">%1$s-ს მიეცით წვდომა მხოლოდ: %2$s</string>
     <string name="connect_profile_words_not_read">KIFF-ის სიტყვები ამ კავშირისთვის ვერ წაიკითხა. %1$s</string>
     <string name="connect_profile_words_unread">KIFF-ის სიტყვები ამ კავშირისთვის ჯერ წაკითხული არ არის. არაფერი დამტკიცებულა.</string>
     <string name="connect_prompt_connect">დააკავშირეთ %1$s და %2$s</string>

@@ -1072,6 +1072,12 @@
     <string name="connect_opening_sign_in">সাইন-ইন খোলা হচ্ছে…</string>
     <string name="connect_other_connections">অন্যান্য সংযোগ</string>
     <string name="connect_other_connections_stay_connected_no">" %1$s ব্যবহার করে এমন অন্য taf তাদের প্রবেশাধিকার রাখে। সেখানে একই অ্যাকাউন্ট অন্য কোনো taf ব্যবহার না করলে %2$s-এ সাইন-ইন প্রত্যাহার করা হয়; নইলে শেষটি সরানোর সময়।"</string>
+    <string name="connect_picked_change">কোন ফাইলে পৌঁছাবে তা বেছে নিন</string>
+    <string name="connect_picked_changing">ফাইল বাছাই হচ্ছে…</string>
+    <string name="connect_picked_not_opened">ফাইল বাছাইয়ের পাতা খোলেনি। কিছুই বদলায়নি।</string>
+    <string name="connect_picked_nothing_picked">কোনো ফাইল বাছাই করা হয়নি। কিছুই বদলায়নি।</string>
+    <string name="connect_picked_reaches">শুধু এগুলোতে পৌঁছায়: %1$s</string>
+    <string name="connect_picked_sign">%1$s-কে শুধু এগুলোতে পৌঁছাতে দিন: %2$s</string>
     <string name="connect_profile_words_not_read">এই সংযোগের জন্য KIFF-এর কথা পড়া যায়নি। %1$s</string>
     <string name="connect_profile_words_unread">এই সংযোগের জন্য KIFF-এর কথা এখনও পড়া হয়নি। কিছু অনুমোদিত হয়নি।</string>
     <string name="connect_prompt_connect">%1$s %2$s-এর সঙ্গে সংযুক্ত করুন</string>

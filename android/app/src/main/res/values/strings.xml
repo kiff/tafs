@@ -1072,6 +1072,12 @@
     <string name="connect_opening_sign_in">Opening the sign-in…</string>
     <string name="connect_other_connections">Other connections</string>
     <string name="connect_other_connections_stay_connected_no">" Other tafs that use %1$s keep their access. If no other taf uses the same account there, the sign-in is revoked at %2$s; otherwise, when the last one is removed."</string>
+    <string name="connect_picked_change">Choose which files it reaches</string>
+    <string name="connect_picked_changing">Choosing files…</string>
+    <string name="connect_picked_not_opened">The page to pick files didn\'t open. Nothing changed.</string>
+    <string name="connect_picked_nothing_picked">No files were picked. Nothing changed.</string>
+    <string name="connect_picked_reaches">Reaches only: %1$s</string>
+    <string name="connect_picked_sign">Let %1$s reach only: %2$s</string>
     <string name="connect_profile_words_not_read">KIFF\'s words for this connection couldn\'t be read. %1$s</string>
     <string name="connect_profile_words_unread">KIFF\'s words for this connection aren\'t read yet. Nothing was approved.</string>
     <string name="connect_prompt_connect">Connect %1$s to %2$s</string>

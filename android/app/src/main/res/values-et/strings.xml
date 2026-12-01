@@ -1072,6 +1072,12 @@
     <string name="connect_opening_sign_in">Sisselogimise avamine…</string>
     <string name="connect_other_connections">Muud ühendused</string>
     <string name="connect_other_connections_stay_connected_no">" Teised tafid, mis kasutavad teenust %1$s, säilitavad oma juurdepääsu. Kui ükski teine taf ei kasuta seal sama kontot, tühistatakse sisselogimine teenuses %2$s; vastasel juhul siis, kui viimane neist eemaldatakse."</string>
+    <string name="connect_picked_change">Vali failid, millele see ligi pääseb</string>
+    <string name="connect_picked_changing">Failide valimine…</string>
+    <string name="connect_picked_not_opened">Failide valimise leht ei avanenud. Midagi ei muutunud.</string>
+    <string name="connect_picked_nothing_picked">Ühtegi faili ei valitud. Midagi ei muutunud.</string>
+    <string name="connect_picked_reaches">Pääseb ligi ainult: %1$s</string>
+    <string name="connect_picked_sign">Luba rakendusel %1$s ligi pääseda ainult: %2$s</string>
     <string name="connect_profile_words_not_read">KIFFi sõnu selle ühenduse kohta ei õnnestunud lugeda. %1$s</string>
     <string name="connect_profile_words_unread">KIFFi sõnu selle ühenduse kohta pole veel loetud. Midagi ei kinnitatud.</string>
     <string name="connect_prompt_connect">Ühenda %1$s agendile %2$s</string>

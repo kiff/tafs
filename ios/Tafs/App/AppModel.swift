@@ -8252,7 +8252,7 @@ final class AppModel: ObservableObject {
                 if approved.status == "signed_in", let code = approved.confirmCode {
                     connectStep = Words.Coach.checkingSignIn
                     defer { connectStep = nil }
-                    let confirmed = try await inWindow { try await planque.confirm(grantID: grant.id, code: code) }
+                    let confirmed = try await inWindow { try await self.confirmSignIn(grantID: grant.id, vendor: grant.vendor, code: code) }
                     await refreshConnections()
                     guard gen == accountGeneration else { return nil }
                     guard confirmed.connected || confirmed.listed else {
@@ -8290,7 +8290,7 @@ final class AppModel: ObservableObject {
             // never because the page closed.
             connectStep = Words.Coach.checkingSignIn
             defer { connectStep = nil }
-            connected = try await inWindow { try await planque.confirm(grantID: grant.id, code: signedIn.code) }
+            connected = try await inWindow { try await self.confirmSignIn(grantID: grant.id, vendor: grant.vendor, code: signedIn.code) }
         } catch VendorSignIn.SignInError.cancelled {
             lastError = Words.Connect.signInClosedNothingConnected
             await refreshConnections()
@@ -11140,12 +11140,95 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Confirms a vendor sign-in with its one-use code. For an app that reaches only the files the owner picks, the sign-in
+    /// came back through planque's picker page: the list is read first, and the files picked for this sign-in
+    /// (`pickedForSignIn`) are signed with the code, exactly those, while the step names them. planque connects only with
+    /// exactly the files picked. For any other app the list read finds none, and the confirm is as it always was.
+    private func confirmSignIn(grantID: String, vendor: String?, code: String) async throws -> PlanqueClient.Grant {
+        await refreshConnections()
+        let held = grants.first(where: { $0.id == grantID })
+        let files = held?.pickedForSignIn
+        let before = connectStep
+        defer { connectStep = before }
+        if let files {
+            connectStep = Words.Connect.Picked.sign(app: vendor ?? held?.vendor ?? "", files: PlanqueClient.Grant.shownTitles(files))
+        }
+        return try await planque.confirm(grantID: grantID, code: code, picked: files?.map(\.id))
+    }
+
+    /// The connection whose picked files are being changed, from its first Face ID until it's read again.
+    @Published private(set) var changingPicked: String?
+    /// Why a change of a connection's picked files didn't go through, by grant; cleared on the next try.
+    @Published private(set) var pickedErrors: [String: String] = [:]
+
+    /// Changes which files a connection that reaches only picked files can act on. One Face ID asks planque for its picker
+    /// page; the owner picks there and closes it. A second Face ID, whose prompt names exactly the files picked, signs them,
+    /// and they replace the connection's. Until then the old files stay. Closing the page without picking changes nothing.
+    @discardableResult
+    func changePicked(_ grant: PlanqueClient.Grant) async -> Bool {
+        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant, grant.picksFiles, grant.connected, changingPicked == nil else { return false }
+        if approvalViewOnly { pickedErrors[grant.id] = approvalKeyLostWords; return false }
+        pickedErrors[grant.id] = nil
+        let gen = accountGeneration
+        let ask = Words.Connect.Picked.change
+        do {
+            _ = try await signer.sign(Data("tafs.picking.v1|\(tenant)|\(grant.id)".utf8), reason: ask)
+        } catch { return false }
+        guard gen == accountGeneration else { return false }
+        let signer = self.signer
+        planque.tenant = tenant
+        changingPicked = grant.id
+        defer { changingPicked = nil }
+        let link: URL
+        planque.signer = { try signer.signConfirmed($0) }
+        do {
+            link = try await planque.askPicking(grantID: grant.id)
+        } catch {
+            planque.signer = nil
+            pickedErrors[grant.id] = Words.Common.didntGoThrough(what: "\(ask)", why: "\(error.localizedDescription)")
+            return false
+        }
+        planque.signer = nil
+        // The page says to come back once the files are picked: closing it is how the owner does.
+        do {
+            _ = try await vendorSignIn.signIn(at: link)
+        } catch VendorSignIn.SignInError.cancelled {
+        } catch {
+            pickedErrors[grant.id] = Words.Common.didntGoThrough(what: "\(ask)", why: "\(error.localizedDescription)")
+            return false
+        }
+        guard gen == accountGeneration else { return false }
+        await refreshConnections()
+        guard gen == accountGeneration else { return false }
+        guard let files = grants.first(where: { $0.id == grant.id })?.pickedForChange else {
+            pickedErrors[grant.id] = Words.Connect.Picked.nothingPicked
+            return false
+        }
+        let ids = files.map(\.id)
+        let reason = Words.Connect.Picked.sign(app: grant.vendor, files: PlanqueClient.Grant.shownTitles(files))
+        do {
+            _ = try await signer.sign(Data("tafs.picked.v1|\(tenant)|\(grant.id)|\(ids.joined(separator: ","))".utf8), reason: reason)
+        } catch { return false }
+        guard gen == accountGeneration else { return false }
+        planque.signer = { try signer.signConfirmed($0) }
+        defer { planque.signer = nil }
+        do {
+            _ = try await planque.setPicked(grantID: grant.id, picked: ids)
+        } catch {
+            pickedErrors[grant.id] = Words.Common.didntGoThrough(what: "\(reason)", why: "\(error.localizedDescription)")
+            await refreshConnections()
+            return false
+        }
+        await refreshConnections()
+        return true
+    }
+
     private func connectedAfter(_ approved: PlanqueClient.Approved, grantID: String, tenant: String, gen: Int) async throws -> Came {
         guard let signInURL = approved.signInURL else {
             // A fresh sign-in planque holds for this phone to confirm, with its one-use code:
             // confirmed here, then reported as planque answers it (unconfirmed, it's revoked).
             if approved.status == "signed_in", let code = approved.confirmCode {
-                let confirmed = try await planque.confirm(grantID: grantID, code: code)
+                let confirmed = try await confirmSignIn(grantID: grantID, vendor: nil, code: code)
                 return confirmed.connected || confirmed.listed ? Came(result: confirmed.status == "listed" ? "listed" : "connected")
                     : Came(result: "not_connected", status: confirmed.status)
             }
@@ -11157,7 +11240,7 @@ final class AppModel: ObservableObject {
         guard gen == accountGeneration else { return Came(result: "failed", why: "the account changed") }
         // Back from the vendor: connected only once planque says so, never because the page closed.
         connectStep = Words.Coach.checkingSignIn
-        let connected = try await planque.confirm(grantID: grantID, code: signedIn.code)
+        let connected = try await confirmSignIn(grantID: grantID, vendor: nil, code: signedIn.code)
         return connected.connected || connected.listed ? Came(result: "connected") : Came(result: "failed", why: Words.Connect.signCameBackConnection(status: "\(connected.status)"))
     }
 

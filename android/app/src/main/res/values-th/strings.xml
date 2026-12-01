@@ -1032,6 +1032,12 @@
     <string name="connect_opening_sign_in">กำลังเปิดหน้าเข้าสู่ระบบ…</string>
     <string name="connect_other_connections">การเชื่อมต่ออื่น ๆ</string>
     <string name="connect_other_connections_stay_connected_no">" taf อื่นที่ใช้ %1$s ยังคงมีสิทธิ์เข้าถึง หากไม่มี taf อื่นใช้บัญชีเดียวกันที่นั่น การเข้าสู่ระบบจะถูกเพิกถอนที่ %2$s มิฉะนั้นจะถูกเพิกถอนเมื่อ taf สุดท้ายถูกนำออก"</string>
+    <string name="connect_picked_change">เลือกไฟล์ที่เข้าถึงได้</string>
+    <string name="connect_picked_changing">กำลังเลือกไฟล์…</string>
+    <string name="connect_picked_not_opened">หน้าเลือกไฟล์ไม่เปิดขึ้น ไม่มีอะไรเปลี่ยนแปลง</string>
+    <string name="connect_picked_nothing_picked">ไม่ได้เลือกไฟล์ใด ไม่มีอะไรเปลี่ยนแปลง</string>
+    <string name="connect_picked_reaches">เข้าถึงได้เฉพาะ: %1$s</string>
+    <string name="connect_picked_sign">ให้ %1$s เข้าถึงได้เฉพาะ: %2$s</string>
     <string name="connect_profile_words_not_read">อ่านถ้อยคำของ KIFF สำหรับการเชื่อมต่อนี้ไม่ได้ %1$s</string>
     <string name="connect_profile_words_unread">ยังไม่ได้อ่านถ้อยคำของ KIFF สำหรับการเชื่อมต่อนี้ ยังไม่ได้อนุมัติอะไร</string>
     <string name="connect_prompt_connect">เชื่อมต่อ %1$s กับ %2$s</string>

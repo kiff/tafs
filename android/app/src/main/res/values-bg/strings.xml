@@ -1072,6 +1072,12 @@
     <string name="connect_opening_sign_in">Отваряне на входа…</string>
     <string name="connect_other_connections">Други връзки</string>
     <string name="connect_other_connections_stay_connected_no">" Другите tafs, които използват %1$s, запазват достъпа си. Ако никой друг taf не използва същия акаунт там, входът се оттегля в %2$s; иначе — когато бъде премахнат последният."</string>
+    <string name="connect_picked_change">Изберете до кои файлове има достъп</string>
+    <string name="connect_picked_changing">Избиране на файлове…</string>
+    <string name="connect_picked_not_opened">Страницата за избор на файлове не се отвори. Нищо не е променено.</string>
+    <string name="connect_picked_nothing_picked">Не са избрани файлове. Нищо не е променено.</string>
+    <string name="connect_picked_reaches">Има достъп само до: %1$s</string>
+    <string name="connect_picked_sign">Разрешете на %1$s достъп само до: %2$s</string>
     <string name="connect_profile_words_not_read">Текстът на KIFF за тази връзка не можа да бъде прочетен. %1$s</string>
     <string name="connect_profile_words_unread">Текстът на KIFF за тази връзка още не е прочетен. Нищо не беше одобрено.</string>
     <string name="connect_prompt_connect">Свързване на %1$s с %2$s</string>

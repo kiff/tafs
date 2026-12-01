@@ -1032,6 +1032,12 @@
     <string name="connect_opening_sign_in">Đang mở trang đăng nhập…</string>
     <string name="connect_other_connections">Các kết nối khác</string>
     <string name="connect_other_connections_stay_connected_no">" Các taf khác dùng %1$s vẫn giữ quyền truy cập. Nếu không taf nào khác dùng cùng tài khoản đó, việc đăng nhập sẽ bị thu hồi tại %2$s; nếu không, nó bị thu hồi khi taf cuối cùng bị gỡ."</string>
+    <string name="connect_picked_change">Chọn các tệp mà nó truy cập</string>
+    <string name="connect_picked_changing">Đang chọn tệp…</string>
+    <string name="connect_picked_not_opened">Trang chọn tệp đã không mở. Không có gì thay đổi.</string>
+    <string name="connect_picked_nothing_picked">Chưa chọn tệp nào. Không có gì thay đổi.</string>
+    <string name="connect_picked_reaches">Chỉ truy cập: %1$s</string>
+    <string name="connect_picked_sign">Cho phép %1$s chỉ truy cập: %2$s</string>
     <string name="connect_profile_words_not_read">Không thể đọc lời của KIFF cho kết nối này. %1$s</string>
     <string name="connect_profile_words_unread">Lời của KIFF cho kết nối này chưa được đọc. Chưa phê duyệt gì.</string>
     <string name="connect_prompt_connect">Kết nối %1$s với %2$s</string>

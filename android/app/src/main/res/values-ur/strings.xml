@@ -1072,6 +1072,12 @@
     <string name="connect_opening_sign_in">سائن اِن کھل رہا ہے…</string>
     <string name="connect_other_connections">دیگر کنکشنز</string>
     <string name="connect_other_connections_stay_connected_no">" %1$s استعمال کرنے والے باقی taf اپنی رسائی رکھتے ہیں۔ اگر کوئی اور taf وہاں وہی اکاؤنٹ استعمال نہ کرے، تو سائن اِن %2$s پر منسوخ ہو جاتا ہے؛ ورنہ آخری کے ہٹنے پر۔"</string>
+    <string name="connect_picked_change">منتخب کریں کہ یہ کن فائلوں تک پہنچے</string>
+    <string name="connect_picked_changing">فائلیں منتخب ہو رہی ہیں…</string>
+    <string name="connect_picked_not_opened">فائلیں منتخب کرنے کا صفحہ نہیں کھلا۔ کچھ نہیں بدلا۔</string>
+    <string name="connect_picked_nothing_picked">کوئی فائل منتخب نہیں ہوئی۔ کچھ نہیں بدلا۔</string>
+    <string name="connect_picked_reaches">صرف ان تک رسائی ہے: %1$s</string>
+    <string name="connect_picked_sign">%1$s کو صرف ان تک رسائی دیں: %2$s</string>
     <string name="connect_profile_words_not_read">اس کنکشن کے لیے KIFF کے الفاظ پڑھے نہیں جا سکے۔ %1$s</string>
     <string name="connect_profile_words_unread">اس کنکشن کے لیے KIFF کے الفاظ ابھی پڑھے نہیں گئے۔ کچھ منظور نہیں ہوا۔</string>
     <string name="connect_prompt_connect">%1$s کو %2$s سے جوڑیں</string>

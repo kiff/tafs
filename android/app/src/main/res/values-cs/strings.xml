@@ -1112,6 +1112,12 @@
     <string name="connect_opening_sign_in">Otevírám přihlášení…</string>
     <string name="connect_other_connections">Další připojení</string>
     <string name="connect_other_connections_stay_connected_no">" Ostatní tafy, které používají %1$s, si přístup nechají. Pokud tam stejný účet nepoužívá žádný jiný taf, přihlášení se u %2$s odvolá; jinak až po odstranění posledního."</string>
+    <string name="connect_picked_change">Vybrat soubory, ke kterým má přístup</string>
+    <string name="connect_picked_changing">Vybírání souborů…</string>
+    <string name="connect_picked_not_opened">Stránka pro výběr souborů se neotevřela. Nic se nezměnilo.</string>
+    <string name="connect_picked_nothing_picked">Nebyly vybrány žádné soubory. Nic se nezměnilo.</string>
+    <string name="connect_picked_reaches">Má přístup jen k: %1$s</string>
+    <string name="connect_picked_sign">Povolit %1$s přístup jen k: %2$s</string>
     <string name="connect_profile_words_not_read">Slova KIFF k tomuto připojení se nepodařilo načíst. %1$s</string>
     <string name="connect_profile_words_unread">Slova KIFF k tomuto připojení ještě nejsou načtená. Nic se neschválilo.</string>
     <string name="connect_prompt_connect">Připojit %1$s k %2$s</string>

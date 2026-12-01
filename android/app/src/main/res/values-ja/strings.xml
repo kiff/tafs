@@ -1032,6 +1032,12 @@
     <string name="connect_opening_sign_in">サインインを開いています…</string>
     <string name="connect_other_connections">その他の接続</string>
     <string name="connect_other_connections_stay_connected_no">%1$sを使う他のtafはアクセスを保持します。同じアカウントを使う他のtafがなければ、%2$sでサインインが取り消されます。あれば、最後のtafを外したときに取り消されます。</string>
+    <string name="connect_picked_change">アクセスするファイルを選ぶ</string>
+    <string name="connect_picked_changing">ファイルを選んでいます…</string>
+    <string name="connect_picked_not_opened">ファイルを選ぶページが開きませんでした。何も変更されていません。</string>
+    <string name="connect_picked_nothing_picked">ファイルが選ばれませんでした。何も変更されていません。</string>
+    <string name="connect_picked_reaches">アクセスできるファイル：%1$s</string>
+    <string name="connect_picked_sign">%1$sがアクセスできるのは次のファイルのみ：%2$s</string>
     <string name="connect_profile_words_not_read">この接続に関するKIFFの説明を読み込めませんでした。%1$s</string>
     <string name="connect_profile_words_unread">この接続に関するKIFFの説明はまだ読み込まれていません。何も承認されていません。</string>
     <string name="connect_prompt_connect">%1$sを%2$sに接続</string>

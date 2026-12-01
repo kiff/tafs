@@ -1112,6 +1112,12 @@
     <string name="connect_opening_sign_in">Otvaranje prijave…</string>
     <string name="connect_other_connections">Ostale veze</string>
     <string name="connect_other_connections_stay_connected_no">" Ostali tafovi koji koriste aplikaciju %1$s zadržavaju svoj pristup. Ako nijedan drugi taf tamo ne koristi isti račun, prijava se opoziva kod pružatelja %2$s; inače, kad se ukloni zadnji."</string>
+    <string name="connect_picked_change">Odaberi datoteke kojima pristupa</string>
+    <string name="connect_picked_changing">Odabir datoteka…</string>
+    <string name="connect_picked_not_opened">Stranica za odabir datoteka nije se otvorila. Ništa se nije promijenilo.</string>
+    <string name="connect_picked_nothing_picked">Nije odabrana nijedna datoteka. Ništa se nije promijenilo.</string>
+    <string name="connect_picked_reaches">Pristupa samo: %1$s</string>
+    <string name="connect_picked_sign">Dopusti da %1$s pristupa samo: %2$s</string>
     <string name="connect_profile_words_not_read">KIFF-ove riječi za ovu vezu nije bilo moguće pročitati. %1$s</string>
     <string name="connect_profile_words_unread">KIFF-ove riječi za ovu vezu još nisu pročitane. Ništa nije odobreno.</string>
     <string name="connect_prompt_connect">Povežite %1$s s: %2$s</string>

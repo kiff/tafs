@@ -1,3 +1,4 @@
+import Combine
 import CryptoKit
 import LocalAuthentication
 import XCTest
@@ -627,12 +628,132 @@ final class PlanqueTests: XCTestCase {
 
         // planque's requests, in order (KIFF's device read goes to its own host).
         let order = StubProtocol.sent.filter { $0.url?.host == "planque.test" }.map { "\($0.httpMethod ?? "") \($0.url?.path ?? "")" }
-        XCTAssertEqual(Array(order.prefix(3)), ["GET /v1/accounts/t_01/grants", "POST /v1/accounts/t_01/grants/g_01/approve",
-                                                "POST /v1/accounts/t_01/grants/g_01/confirm"])
+        // The list is read again before the confirm, for files picked with this sign-in: Stripe picks none.
+        XCTAssertEqual(Array(order.prefix(4)), ["GET /v1/accounts/t_01/grants", "POST /v1/accounts/t_01/grants/g_01/approve",
+                                                "GET /v1/accounts/t_01/grants", "POST /v1/accounts/t_01/grants/g_01/confirm"])
+        XCTAssertNil(body(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/confirm").first)["picked"], "no files picked, none signed")
         XCTAssertEqual(body(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/confirm").first)["confirm"] as? String, "c0de")
         XCTAssertTrue(sent("GET", "api.test", "/v1/me/agent-drafts/d_01").isEmpty, "no draft before its tools are connected")
         XCTAssertTrue(sent("POST", "api.test", "/v1/me/agent-drafts/d_01/confirm").isEmpty)
         XCTAssertNil(model.kiff.setupSigner)
+        XCTAssertNil(model.planque.signer)
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    // MARK: Files the owner picks (Google Sheets, drive.file)
+
+    /// A grant for an app that reaches only picked files, as planque lists it: `status` and the given fields after it.
+    private func pickedGrantJSON(status: String, _ fields: String) -> String {
+        grantJSON(status: status).replacingOccurrences(of: #""status":"\#(status)","#, with: #""status":"\#(status)",\#(fields),"#)
+    }
+
+    /// Picked files are read leniently and drawn with no direction character; an entry with no id is no file, and a
+    /// grant with none, such as a Sheets connection approved before picks, offers no change.
+    func testPickedFilesReadLenientlyAndDrawWithoutDirectionCharacters() throws {
+        let json = pickedGrantJSON(status: "connected", #""picked":[{"id":"sh_1","title":"Budget \u202e2026"},{"title":"no id"},{"id":"sh_2","title":"\u2066\u2069"}],"picking":{"files":[{"id":"sh_3","title":"Leads"},{"x":1}],"by":"2026-12-01T12:00:00Z","change":true}"#)
+        let grant = try KIFFClient.decoder.decode(PlanqueClient.Grant.self, from: Data(json.utf8))
+        XCTAssertTrue(grant.picksFiles)
+        XCTAssertEqual(grant.picked?.map(\.shownTitle), ["Budget 2026", "sh_2"], "no direction character; the id when no title is left; no entry without an id")
+        XCTAssertEqual(grant.pickedForChange?.map(\.id), ["sh_3"])
+        XCTAssertNil(grant.pickedForSignIn, "a change's files are never signed with a sign-in")
+        let plain = try KIFFClient.decoder.decode(PlanqueClient.Grant.self, from: Data(grantJSON(status: "connected").utf8))
+        XCTAssertFalse(plain.picksFiles)
+        XCTAssertNil(plain.pickedForSignIn)
+        let bad = pickedGrantJSON(status: "connected", #""picked":"sh_1","picking":7"#)
+        let read = try KIFFClient.decoder.decode(PlanqueClient.Grant.self, from: Data(bad.utf8))
+        XCTAssertFalse(read.picksFiles, "a malformed pick never loses the list, and is no file")
+        XCTAssertNil(read.pickedForChange)
+    }
+
+    /// A Sheets sign-in comes back through planque's picker page: the phone reads the files picked for it and signs exactly
+    /// those with the confirm, and the step names them.
+    func testASheetsSignInSignsExactlyTheFilesPicked() async throws {
+        let signer = FaceIDSigner()
+        let vendor = StubVendor()
+        let model = await model(signer: signer, vendor: vendor)
+        model.planqueSetUp(for: "t_01")
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(grantJSON())]}"#)
+        StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/approve"] = (200, #"{"status":"approved","sign_in_url":"https://accounts.google.com/o/oauth2/v2/auth?x=1","expires_at":"2026-12-01T12:15:00Z"}"#)
+        StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/confirm"] = (200, grantJSON(status: "connected"))
+        vendor.callback = URL(string: "tafs://planque/signed-in?tenant=t_01&grant=g_01&confirm=c0de")
+        // Back from the picker page: planque's list holds the files picked for this sign-in.
+        let picking = pickedGrantJSON(status: "signed_in", #""picking":{"files":[{"id":"sh_b","title":"Leads"},{"id":"sh_a","title":"Budget"}],"by":"2026-12-01T12:15:00Z"}"#)
+        vendor.meanwhile = { StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(picking)]}"#) }
+        var steps: [String] = []
+        let watch = model.$connectStep.sink { if let s = $0 { steps.append(s) } }
+        defer { watch.cancel() }
+        StubProtocol.sent = []
+
+        let connected = await model.connect(grantID: "g_01", shown: Self.digest)
+        XCTAssertEqual(connected?.status, "connected", model.lastError ?? "")
+        XCTAssertEqual(signer.prompts.count, 1, "no Face ID beyond the approval's")
+        let confirm = body(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/confirm").first)
+        XCTAssertEqual(confirm["confirm"] as? String, "c0de")
+        XCTAssertEqual(confirm["picked"] as? [String], ["sh_b", "sh_a"], "exactly the files picked, as planque keeps them")
+        XCTAssertTrue(steps.contains(Words.Connect.Picked.sign(app: "Stripe", files: "Leads, Budget")), "\(steps)")
+        XCTAssertNil(model.planque.signer)
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// Changing the picked files: one Face ID for planque's picker page, opened only when it's planque's own; once it's
+    /// closed, a second Face ID whose prompt names exactly the files picked signs them.
+    func testChangingPickedFilesSignsExactlyTheNewPick() async throws {
+        let signer = FaceIDSigner()
+        let vendor = StubVendor()
+        let model = await model(signer: signer, vendor: vendor)
+        model.planqueSetUp(for: "t_01")
+        let connected = pickedGrantJSON(status: "connected", #""picked":[{"id":"sh_a","title":"Budget"}]"#)
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(connected)]}"#)
+        _ = await model.refreshConnections()
+        let grant = try XCTUnwrap(model.grants.first)
+        XCTAssertTrue(grant.picksFiles)
+        StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/picking"] = (200, #"{"pick_url":"https://planque.test/oauth/pick#k=key1","pick_by":"2026-12-01T12:15:00Z"}"#)
+        StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/picked"] = (200, connected)
+        let picked = pickedGrantJSON(status: "connected", #""picked":[{"id":"sh_a","title":"Budget"}],"picking":{"files":[{"id":"sh_c","title":"Q4 \u202eplan"},{"id":"sh_a","title":"Budget"}],"by":"2026-12-01T12:15:00Z","change":true}"#)
+        vendor.cancel = true
+        vendor.meanwhile = { StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(picked)]}"#) }
+        StubProtocol.sent = []
+
+        let changed = await model.changePicked(grant)
+        XCTAssertTrue(changed, model.pickedErrors["g_01"] ?? "")
+        XCTAssertEqual(vendor.opened, [URL(string: "https://planque.test/oauth/pick#k=key1")!])
+        XCTAssertEqual(signer.prompts, ["tafs.picking.v1|t_01|g_01", "tafs.picked.v1|t_01|g_01|sh_c,sh_a"])
+        XCTAssertEqual(signer.reasons, [Words.Connect.Picked.change, Words.Connect.Picked.sign(app: "Stripe", files: "Q4 plan, Budget")])
+        XCTAssertEqual(body(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/picked").first)["picked"] as? [String], ["sh_c", "sh_a"])
+        for request in sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/picking") + sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/picked") {
+            XCTAssertNotNil(request.value(forHTTPHeaderField: "Planque-Device-Signature"))
+        }
+        XCTAssertNil(model.planque.signer, "nothing signs afterwards")
+        XCTAssertNil(model.changingPicked)
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// A picker link anywhere but planque's own page is never opened; a page closed with nothing picked signs nothing.
+    func testAChangeOpensOnlyPlanquesPageAndSignsNothingUnpicked() async throws {
+        let signer = FaceIDSigner()
+        let vendor = StubVendor()
+        let model = await model(signer: signer, vendor: vendor)
+        model.planqueSetUp(for: "t_01")
+        let connected = pickedGrantJSON(status: "connected", #""picked":[{"id":"sh_a","title":"Budget"}]"#)
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(connected)]}"#)
+        _ = await model.refreshConnections()
+        let grant = try XCTUnwrap(model.grants.first)
+        vendor.cancel = true
+        for elsewhere in ["https://evil.test/oauth/pick#k=key1", "https://planque.test/oauth/other#k=key1", "https://planque.test/oauth/pick?next=x#k=key1", "http://planque.test/oauth/pick#k=key1"] {
+            StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/picking"] = (200, #"{"pick_url":"\#(elsewhere)"}"#)
+            let changed = await model.changePicked(grant)
+            XCTAssertFalse(changed, elsewhere)
+            XCTAssertTrue(vendor.opened.isEmpty, elsewhere)
+            XCTAssertNotNil(model.pickedErrors["g_01"], elsewhere)
+        }
+        StubProtocol.responses["POST /v1/accounts/t_01/grants/g_01/picking"] = (200, #"{"pick_url":"https://planque.test/oauth/pick#k=key2"}"#)
+        signer.prompts = []
+        let changed = await model.changePicked(grant)
+        XCTAssertFalse(changed)
+        XCTAssertEqual(vendor.opened.count, 1)
+        XCTAssertEqual(model.pickedErrors["g_01"], Words.Connect.Picked.nothingPicked)
+        XCTAssertEqual(signer.prompts, ["tafs.picking.v1|t_01|g_01"], "no second Face ID with nothing picked")
+        XCTAssertTrue(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/picked").isEmpty)
         XCTAssertNil(model.planque.signer)
         Keychain.delete(AppModel.planqueAccount)
     }

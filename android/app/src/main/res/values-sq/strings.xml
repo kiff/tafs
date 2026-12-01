@@ -1072,6 +1072,12 @@
     <string name="connect_opening_sign_in">Po hapet hyrja…</string>
     <string name="connect_other_connections">Lidhje të tjera</string>
     <string name="connect_other_connections_stay_connected_no">" Tafs-et e tjerë që përdorin %1$s e mbajnë qasjen e tyre. Nëse asnjë taf tjetër nuk përdor të njëjtën llogari aty, hyrja revokohet te %2$s; përndryshe, kur të hiqet i fundit."</string>
+    <string name="connect_picked_change">Zgjidh skedarët ku ka qasje</string>
+    <string name="connect_picked_changing">Po zgjidhen skedarët…</string>
+    <string name="connect_picked_not_opened">Faqja për zgjedhjen e skedarëve nuk u hap. Asgjë nuk ndryshoi.</string>
+    <string name="connect_picked_nothing_picked">Nuk u zgjodh asnjë skedar. Asgjë nuk ndryshoi.</string>
+    <string name="connect_picked_reaches">Ka qasje vetëm te: %1$s</string>
+    <string name="connect_picked_sign">Lejo që %1$s të ketë qasje vetëm te: %2$s</string>
     <string name="connect_profile_words_not_read">Fjalët e KIFF për këtë lidhje nuk u lexuan dot. %1$s</string>
     <string name="connect_profile_words_unread">Fjalët e KIFF për këtë lidhje nuk janë lexuar ende. Asgjë nuk u miratua.</string>
     <string name="connect_prompt_connect">Lidhni %1$s me %2$s</string>

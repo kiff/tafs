@@ -1072,6 +1072,12 @@
     <string name="connect_opening_sign_in">Abrindo o login…</string>
     <string name="connect_other_connections">Outras conexões</string>
     <string name="connect_other_connections_stay_connected_no">" Os outros tafs que usam %1$s mantêm o seu acesso. Se nenhum outro taf usar a mesma conta, o login é revogado em %2$s; caso contrário, quando o último for removido."</string>
+    <string name="connect_picked_change">Escolher quais arquivos ele acessa</string>
+    <string name="connect_picked_changing">Escolhendo arquivos…</string>
+    <string name="connect_picked_not_opened">A página para escolher arquivos não abriu. Nada mudou.</string>
+    <string name="connect_picked_nothing_picked">Nenhum arquivo foi escolhido. Nada mudou.</string>
+    <string name="connect_picked_reaches">Acessa só: %1$s</string>
+    <string name="connect_picked_sign">Permitir que %1$s acesse só: %2$s</string>
     <string name="connect_profile_words_not_read">Não foi possível ler as palavras do KIFF para esta conexão. %1$s</string>
     <string name="connect_profile_words_unread">As palavras do KIFF para esta conexão ainda não foram lidas. Nada foi aprovado.</string>
     <string name="connect_prompt_connect">Conectar %1$s a %2$s</string>

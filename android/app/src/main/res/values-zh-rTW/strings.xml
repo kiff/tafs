@@ -1032,6 +1032,12 @@
     <string name="connect_opening_sign_in">正在開啟登入…</string>
     <string name="connect_other_connections">其他連線</string>
     <string name="connect_other_connections_stay_connected_no">" 其他使用 %1$s 的 taf 仍保有存取權限。若沒有其他 taf 在該處使用同一個帳號，登入會在 %2$s 撤銷；否則會在最後一個被移除時撤銷。"</string>
+    <string name="connect_picked_change">選擇可存取的檔案</string>
+    <string name="connect_picked_changing">正在選擇檔案…</string>
+    <string name="connect_picked_not_opened">選擇檔案的頁面沒有開啟。沒有任何變更。</string>
+    <string name="connect_picked_nothing_picked">未選擇任何檔案。沒有任何變更。</string>
+    <string name="connect_picked_reaches">只能存取：%1$s</string>
+    <string name="connect_picked_sign">只允許 %1$s 存取：%2$s</string>
     <string name="connect_profile_words_not_read">無法讀取 KIFF 針對此連線的文字。%1$s</string>
     <string name="connect_profile_words_unread">尚未讀取 KIFF 針對此連線的文字。未核准任何項目。</string>
     <string name="connect_prompt_connect">將 %1$s 連接到 %2$s</string>

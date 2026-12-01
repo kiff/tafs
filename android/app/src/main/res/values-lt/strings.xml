@@ -1112,6 +1112,12 @@
     <string name="connect_opening_sign_in">Atidaromas prisijungimas…</string>
     <string name="connect_other_connections">Kiti ryšiai</string>
     <string name="connect_other_connections_stay_connected_no">" Kiti %1$s naudojantys taf išlaiko savo prieigą. Jei joks kitas taf nenaudoja tos pačios paskyros ten, prisijungimas atšaukiamas %2$s pusėje; kitu atveju – kai pašalinamas paskutinis."</string>
+    <string name="connect_picked_change">Pasirinkti, kuriuos failus pasiekia</string>
+    <string name="connect_picked_changing">Renkami failai…</string>
+    <string name="connect_picked_not_opened">Failų pasirinkimo puslapis neatsidarė. Niekas nepasikeitė.</string>
+    <string name="connect_picked_nothing_picked">Failų nepasirinkta. Niekas nepasikeitė.</string>
+    <string name="connect_picked_reaches">Pasiekia tik: %1$s</string>
+    <string name="connect_picked_sign">Leisti %1$s pasiekti tik: %2$s</string>
     <string name="connect_profile_words_not_read">Nepavyko nuskaityti KIFF formuluotės šiam ryšiui. %1$s</string>
     <string name="connect_profile_words_unread">KIFF formuluotė šiam ryšiui dar neperskaityta. Niekas nepatvirtinta.</string>
     <string name="connect_prompt_connect">Prijungti %1$s prie %2$s</string>

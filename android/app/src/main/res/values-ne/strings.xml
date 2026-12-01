@@ -1072,6 +1072,12 @@
     <string name="connect_opening_sign_in">साइन इन खोलिँदैछ…</string>
     <string name="connect_other_connections">अन्य जडानहरू</string>
     <string name="connect_other_connections_stay_connected_no">" %1$s प्रयोग गर्ने अन्य taf ले आफ्नो पहुँच राख्छन्। त्यहाँ उही खाता अर्को कुनै taf ले प्रयोग गर्दैन भने साइन इन %2$s मा रद्द हुन्छ; अन्यथा, अन्तिम हटाइँदा।"</string>
+    <string name="connect_picked_change">पहुँच हुने फाइलहरू छान्नुहोस्</string>
+    <string name="connect_picked_changing">फाइलहरू छानिँदै…</string>
+    <string name="connect_picked_not_opened">फाइल छान्ने पृष्ठ खुलेन। केही परिवर्तन भएन।</string>
+    <string name="connect_picked_nothing_picked">कुनै फाइल छानिएन। केही परिवर्तन भएन।</string>
+    <string name="connect_picked_reaches">यी मात्र पहुँचमा छन्: %1$s</string>
+    <string name="connect_picked_sign">%1$s लाई यी मात्र पहुँच दिनुहोस्: %2$s</string>
     <string name="connect_profile_words_not_read">यो जडानका लागि KIFF का शब्द पढ्न सकिएन। %1$s</string>
     <string name="connect_profile_words_unread">यो जडानका लागि KIFF का शब्द अझै पढिएका छैनन्। केही स्वीकृत भएन।</string>
     <string name="connect_prompt_connect">%1$s लाई %2$s सँग जडान गर्नुहोस्</string>

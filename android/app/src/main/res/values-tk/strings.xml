@@ -1072,6 +1072,12 @@
     <string name="connect_opening_sign_in">Giriş açylýar…</string>
     <string name="connect_other_connections">Beýleki birikmeler</string>
     <string name="connect_other_connections_stay_connected_no">" %1$s-y ulanýan beýleki taf-lar elýeterligini saklaýar. Eger başga hiç bir taf şol ýerdäki şol bir hasaby ulanmasa, giriş %2$s-da ýatyrylýar; ýogsa soňky aýrylanda."</string>
+    <string name="connect_picked_change">Haýsy faýllara ýetjekdigini saýlaň</string>
+    <string name="connect_picked_changing">Faýllar saýlanýar…</string>
+    <string name="connect_picked_not_opened">Faýl saýlamak sahypasy açylmady. Hiç zat üýtgemedi.</string>
+    <string name="connect_picked_nothing_picked">Hiç bir faýl saýlanmady. Hiç zat üýtgemedi.</string>
+    <string name="connect_picked_reaches">Diňe şulara ýetýär: %1$s</string>
+    <string name="connect_picked_sign">%1$s diňe şulara ýetsin: %2$s</string>
     <string name="connect_profile_words_not_read">Bu birikme üçin KIFF-iň sözleri okalyp bilinmedi. %1$s</string>
     <string name="connect_profile_words_unread">Bu birikme üçin KIFF-iň sözleri heniz okalmady. Hiç zat tassyklanmady.</string>
     <string name="connect_prompt_connect">%1$s-y %2$s-a birikdiriň</string>
