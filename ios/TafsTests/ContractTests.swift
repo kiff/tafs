@@ -203,6 +203,7 @@ final class ContractTests: XCTestCase {
         let kit = try XCTUnwrap(brand.kit, "brand-kit.json: no kit read")
         XCTAssertFalse(brand.kitUnread)
         XCTAssertTrue(kit.hashMatches, "SHA-256 of signed_form's JCS form is kit_sha256")
+        XCTAssertEqual(kit.drawnForm, kit.signedForm, "what's drawn is exactly what was hashed")
         XCTAssertEqual(kit.kitSHA256, "00f61da91422458b37a1155b39d4b8cc34f18aec55e35375ed88eca7b0e95bc7")
         XCTAssertEqual(kit.name, "Acme support")
         XCTAssertEqual(kit.company.vat, "EE100000000")
@@ -226,6 +227,29 @@ final class ContractTests: XCTestCase {
         let changed = try TafsCloud.Brand.read(try JCS.canonical(.object(answer)))
         XCTAssertNil(changed.kit)
         XCTAssertTrue(changed.kitUnread)
+
+        // What's drawn differs from what was hashed (a top-level name, a link's label): unread, though the hash rebuilds.
+        for change in [("name", JCS.Value.string("Someone else")), ("links", JCS.Value.array([]))] {
+            guard case .object(var a) = try brandAnswer("brand-kit.json"), case .object(var k2)? = a["kit"] else { return XCTFail() }
+            k2[change.0] = change.1
+            a["kit"] = .object(k2)
+            let drawnElsewhere = try TafsCloud.Brand.read(try JCS.canonical(.object(a)))
+            XCTAssertNil(drawnElsewhere.kit, "drawn \(change.0) isn't the signed one")
+            XCTAssertTrue(drawnElsewhere.kitUnread)
+        }
+
+        // A direction character in a line, hashed and drawn alike: never drawn.
+        guard case .object(var a) = try brandAnswer("brand-kit.json"), case .object(var k3)? = a["kit"],
+              case .object(var f3)? = k3["signed_form"] else { return XCTFail() }
+        let reordered = "Acme\u{202E} support"
+        k3["name"] = .string(reordered)
+        f3["name"] = .string(reordered)
+        k3["signed_form"] = .object(f3)
+        k3["kit_sha256"] = .string(try XCTUnwrap(TafsCloud.Brand.sha256(.object(f3))))
+        a["kit"] = .object(k3)
+        let hidden = try TafsCloud.Brand.read(try JCS.canonical(.object(a)))
+        XCTAssertNil(hidden.kit)
+        XCTAssertTrue(hidden.kitUnread)
 
         // No kit: none, and not unread.
         answer["kit"] = .null

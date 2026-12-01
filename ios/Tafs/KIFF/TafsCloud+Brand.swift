@@ -50,6 +50,36 @@ extension TafsCloud {
             /// The phone's own recompute: SHA-256 of `signed_form`'s JCS form is `kit_sha256`. A kit for which it isn't is
             /// shown as unread, never as the kit the mail uses.
             var hashMatches: Bool { Brand.sha256(signedForm) == kitSHA256 }
+
+            /// What the screen draws, as the form it would sign: every member, and nothing more. The drawn kit is the
+            /// signed one only when this equals `signed_form` exactly.
+            var drawnForm: JCS.Value {
+                .object([
+                    "name": .string(name),
+                    "signature": .string(signature),
+                    "company": .object(["legal_name": .string(company.legalName), "registry": .string(company.registry),
+                                        "address": .string(company.address), "vat": .string(company.vat)]),
+                    "footer": .object(footer.mapValues { .string($0) }),
+                    "colours": .object(["accent": .string(accent), "ink": .string(ink)]),
+                    "links": .array(links.map { .object(["label": .string($0.label), "url": .string($0.url)]) }),
+                    "logo_sha256": .string(logo?.sha256 ?? ""),
+                ])
+            }
+
+            /// Every line the screen draws, hosts included.
+            var drawnLines: [String] {
+                var lines: [String] = [name, signature, company.legalName, company.registry, company.address, company.vat, accent, ink]
+                lines.append(contentsOf: Array(footer.keys))
+                lines.append(contentsOf: Array(footer.values))
+                for link in links { lines.append(contentsOf: [link.label, link.url, link.hostASCII, link.host]) }
+                return lines
+            }
+
+            /// Readable as the kit the mail uses: its hash rebuilds, what's drawn is exactly what was hashed, and no line
+            /// holds a character `visible` would change (tafs cloud refuses them when a kit is signed, so one here is never drawn).
+            var readable: Bool {
+                hashMatches && drawnForm == signedForm && drawnLines.allSatisfy { KIFFMapping.visible($0) == $0 }
+            }
         }
 
         /// The caps and the logo's types, bytes and pixels, as data: the screen draws them, it holds none of its own.
@@ -79,7 +109,8 @@ extension TafsCloud {
 
         /// The last signed kit; none when there is none (mail stays plain) or when it can't be read (`kitUnread`).
         let kit: Kit?
-        /// tafs cloud sent a kit this app can't read, or one whose hash doesn't recompute: said, never drawn as "no kit".
+        /// tafs cloud sent a kit this app can't read, one whose hash doesn't rebuild, or one whose drawn members aren't
+        /// exactly what was hashed: said, never drawn as "no kit" nor as the kit the mail uses.
         let kitUnread: Bool
         let ownHosts: [String]
         let limits: Limits
@@ -94,7 +125,7 @@ extension TafsCloud {
             var kit: Kit? = nil
             if let kitValue, kitValue != .null {
                 kit = Self.kit(kitValue)
-                kitUnread = kit == nil || kit?.hashMatches != true
+                kitUnread = kit?.readable != true
                 if kitUnread { kit = nil }
             }
             return Brand(kit: kit, kitUnread: kitUnread, ownHosts: strings(answer["own_hosts"]),
