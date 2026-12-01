@@ -1072,6 +1072,12 @@
     <string name="connect_opening_sign_in">Obrint l\'inici de sessió…</string>
     <string name="connect_other_connections">Altres connexions</string>
     <string name="connect_other_connections_stay_connected_no">" Els altres taf que fan servir %1$s conserven l\'accés. Si cap altre taf hi fa servir el mateix compte, l\'inici de sessió es revoca a %2$s; si no, quan s\'elimini l\'últim."</string>
+    <string name="connect_picked_change">Tria a quins fitxers accedeix</string>
+    <string name="connect_picked_changing">S\'estan triant fitxers…</string>
+    <string name="connect_picked_not_opened">La pàgina per triar fitxers no s\'ha obert. No ha canviat res.</string>
+    <string name="connect_picked_nothing_picked">No s\'ha triat cap fitxer. No ha canviat res.</string>
+    <string name="connect_picked_reaches">Només hi accedeix: %1$s</string>
+    <string name="connect_picked_sign">Permet que %1$s accedeixi només a: %2$s</string>
     <string name="connect_profile_words_not_read">No s\'han pogut llegir les paraules de KIFF per a aquesta connexió. %1$s</string>
     <string name="connect_profile_words_unread">Encara no s\'han llegit les paraules de KIFF per a aquesta connexió. No s\'ha aprovat res.</string>
     <string name="connect_prompt_connect">Connecta %1$s a %2$s</string>

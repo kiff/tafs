@@ -76,6 +76,28 @@ mailbox, the field settings. That's the app asking for what the connection could
 so you don't have to reconnect each time a taf's job grows. It isn't what a taf may do.
 What a taf does is decided action by action by its Card.
 
+### Google Sheets: only the spreadsheets you pick
+
+Google Sheets is the exception: its sign-in asks only for the files you use with tafs
+(Google's `drive.file`), not all your spreadsheets.
+
+1. **The pick.** After you sign in to Google, planque's page opens Google's own picker in the
+   same sheet, showing spreadsheets only. Nothing is connected until you pick.
+2. **Your Face ID names them.** Back in the app, Face ID asks "Let Google Sheets reach only:
+   Budget, Leads", with exactly the spreadsheets you picked. That signature confirms the
+   sign-in with those files and no others. Cancel it and nothing is connected.
+3. **Every call names one of them.** A taf's read or new row must be on a spreadsheet you
+   picked, or planque sends nothing to Google, whatever the Card allows.
+4. **The connection's screen** says "Reaches only: …", by the spreadsheets' titles.
+5. **Choose which files it reaches** changes them:
+   - one Face ID opens planque's picker page (the app opens only planque's own page);
+   - you pick, then close the page;
+   - a second Face ID names exactly the new files and signs them.
+   Until that second Face ID, the old files stay. If nothing was picked, nothing changes.
+
+A Sheets connection made before this keeps its earlier sign-in and works as it did until you
+connect Sheets again. The iPhone has this now; Android follows with the same steps and words.
+
 ## App events: a taf that wakes on something in an app
 
 A taf can start when something happens in a connected app: a new deal, a new ticket, a

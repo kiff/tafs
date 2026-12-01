@@ -1152,6 +1152,12 @@
     <string name="connect_opening_sign_in">Otwieranie logowania…</string>
     <string name="connect_other_connections">Inne połączenia</string>
     <string name="connect_other_connections_stay_connected_no">" Inne tafy, które używają %1$s, zachowują dostęp. Jeśli żaden inny taf nie używa tego samego konta, logowanie zostanie cofnięte w %2$s; w przeciwnym razie, gdy usuniesz ostatni."</string>
+    <string name="connect_picked_change">Wybierz pliki, do których ma dostęp</string>
+    <string name="connect_picked_changing">Wybieranie plików…</string>
+    <string name="connect_picked_not_opened">Strona wyboru plików się nie otworzyła. Nic się nie zmieniło.</string>
+    <string name="connect_picked_nothing_picked">Nie wybrano żadnych plików. Nic się nie zmieniło.</string>
+    <string name="connect_picked_reaches">Ma dostęp tylko do: %1$s</string>
+    <string name="connect_picked_sign">Zezwól %1$s na dostęp tylko do: %2$s</string>
     <string name="connect_profile_words_not_read">Nie udało się odczytać opisu KIFF dla tego połączenia. %1$s</string>
     <string name="connect_profile_words_unread">Opis KIFF dla tego połączenia nie został jeszcze odczytany. Nic nie zostało zatwierdzone.</string>
     <string name="connect_prompt_connect">Połącz %1$s z %2$s</string>

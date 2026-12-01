@@ -231,7 +231,70 @@ final class PlanqueClient {
         /// were signed for. planque's list gives them ("Your Chrome" 1); the phone verifies the first before it carries anything.
         var chromeSitesSig: String?
         var chromeSitesCarried: String?
-        enum CodingKeys: String, CodingKey { case id, status, statusWords = "status_words", text, terms, digest, request, account, title, usedBy = "used_by", health, actions, tools, reason, events, signedIn = "signed_in", heldUntil = "held_until", vendorName = "vendor", entry, provider, agentName = "agent_name", reconnect, chromeSitesSig = "chrome_sites_sig", chromeSitesCarried = "chrome_sites_carried" }
+        /// For an app that reaches only the files the owner picks (Google Sheets, `drive.file`): the files it may act on,
+        /// as planque keeps them, and a pick waiting for this phone's signature. None for any other app, and none for a
+        /// Sheets connection approved before picks, which keeps its old sign-in until it's connected anew.
+        var pickedList: PickedList? = nil
+        var picking: Picking? = nil
+        var picked: [PickedFile]? { pickedList?.files }
+        enum CodingKeys: String, CodingKey { case id, status, statusWords = "status_words", text, terms, digest, request, account, title, usedBy = "used_by", health, actions, tools, reason, events, signedIn = "signed_in", heldUntil = "held_until", vendorName = "vendor", entry, provider, agentName = "agent_name", reconnect, chromeSitesSig = "chrome_sites_sig", chromeSitesCarried = "chrome_sites_carried", pickedList = "picked", picking }
+
+        /// One picked file: its id at the vendor, what a call names, and the vendor's title, which planque read with the
+        /// connection's own token and made one line. Read leniently: an entry with no id is no file.
+        struct PickedFile: Decodable, Equatable, Identifiable {
+            var id = ""
+            var title = ""
+            /// The title as drawn, with no direction character; the id when there's no title left.
+            var shownTitle: String {
+                let shown = KIFFMapping.visible(title).trimmingCharacters(in: .whitespacesAndNewlines)
+                return shown.isEmpty ? id : shown
+            }
+            enum CodingKeys: String, CodingKey { case id, title }
+            init(id: String, title: String = "") { self.id = id; self.title = title }
+            init(from decoder: Decoder) throws {
+                guard let c = try? decoder.container(keyedBy: CodingKeys.self) else { return }
+                id = ((try? c.decodeIfPresent(String.self, forKey: .id)) ?? nil) ?? ""
+                title = ((try? c.decodeIfPresent(String.self, forKey: .title)) ?? nil) ?? ""
+            }
+        }
+
+        /// The files picked, read leniently: anything but a list is none, and an entry with no id is no file.
+        struct PickedList: Decodable, Equatable {
+            var files: [PickedFile] = []
+            init(files: [PickedFile] = []) { self.files = files }
+            init(from decoder: Decoder) throws {
+                files = ((try? decoder.singleValueContainer().decode([PickedFile].self)) ?? []).filter { !$0.id.isEmpty }
+            }
+        }
+
+        /// A pick the owner made on planque's picker page, waiting for this phone to sign exactly its files: for a new
+        /// sign-in, with the confirm; for a change of a connected grant's files (`change`), on its own.
+        struct Picking: Decodable, Equatable {
+            var files: [PickedFile] = []
+            var change = false
+            enum CodingKeys: String, CodingKey { case files, change }
+            init(files: [PickedFile] = [], change: Bool = false) { self.files = files; self.change = change }
+            init(from decoder: Decoder) throws {
+                guard let c = try? decoder.container(keyedBy: CodingKeys.self) else { return }
+                files = (((try? c.decodeIfPresent([PickedFile].self, forKey: .files)) ?? nil) ?? []).filter { !$0.id.isEmpty }
+                change = ((try? c.decodeIfPresent(Bool.self, forKey: .change)) ?? nil) ?? false
+            }
+        }
+
+        /// It reaches only the files the owner picked, and has some: its row lists them and offers to change them.
+        var picksFiles: Bool { !(picked ?? []).isEmpty }
+        /// The files picked for this sign-in, waiting to be signed with its confirm; none for any other sign-in.
+        var pickedForSignIn: [PickedFile]? {
+            guard let picking, !picking.change, !picking.files.isEmpty else { return nil }
+            return picking.files
+        }
+        /// The files a change picked, waiting to be signed on their own.
+        var pickedForChange: [PickedFile]? {
+            guard let picking, picking.change, !picking.files.isEmpty else { return nil }
+            return picking.files
+        }
+        /// Files as one line, by their titles, in the order planque keeps them.
+        static func shownTitles(_ files: [PickedFile]) -> String { files.map(\.shownTitle).joined(separator: ", ") }
 
         /// The vendor, as the owner knows it: its server's host.
         /// The vendor's name, as planque gives it: what its server calls itself, else its
@@ -558,8 +621,40 @@ final class PlanqueClient {
 
     /// Confirms the vendor sign-in with the code it handed back to the app. Only the phone
     /// that approved can, within planque's sign-in window (60 minutes); then planque registers the tools in KIFF.
-    func confirm(grantID: String, code: String) async throws -> Grant {
-        try await send("POST", "grants/\(escaped(grantID))/confirm", body: ["confirm": code])
+    ///
+    /// For an app that reaches only the files the owner picks, `picked` is the ids of the files picked for this sign-in,
+    /// as planque's list holds them (`pickedForSignIn`), signed with the code: planque connects only with exactly those.
+    /// For any other app it's left out.
+    func confirm(grantID: String, code: String, picked: [String]? = nil) async throws -> Grant {
+        struct Body: Encodable {
+            let confirm: String
+            let picked: [String]?
+        }
+        let picked = picked?.isEmpty == false ? picked : nil
+        return try await send("POST", "grants/\(escaped(grantID))/confirm", body: Body(confirm: code, picked: picked))
+    }
+
+    /// Asks planque for its picker page, to change which files a connected grant reaches: a link to planque's own page
+    /// (`/oauth/pick`), with its one-use key in the fragment. Nothing changes until the files picked there are signed
+    /// (`setPicked`). A link anywhere else is refused, never opened.
+    func askPicking(grantID: String) async throws -> URL {
+        struct Answer: Decodable {
+            let pickURL: String
+            enum CodingKeys: String, CodingKey { case pickURL = "pick_url" }
+        }
+        let answer: Answer = try await send("POST", "grants/\(escaped(grantID))/picking", body: [String: String]())
+        guard let url = URL(string: answer.pickURL), ownsPickLink(url) else { throw PlanqueError.server(status: 502, message: Words.Connect.Picked.notOpened) }
+        return url
+    }
+
+    /// planque's own picker page: its scheme and host, the path `/oauth/pick`, no query.
+    func ownsPickLink(_ url: URL) -> Bool {
+        url.scheme == baseURL.scheme && url.host == baseURL.host && url.port == baseURL.port && url.path == "/oauth/pick" && url.query == nil
+    }
+
+    /// Signs exactly the files a change picked (`pickedForChange`), which then replace the grant's.
+    func setPicked(grantID: String, picked: [String]) async throws -> Grant {
+        try await send("POST", "grants/\(escaped(grantID))/picked", body: ["picked": picked])
     }
 
     /// A Slack channel a Slack bot connection can see: setup metadata, never a message.

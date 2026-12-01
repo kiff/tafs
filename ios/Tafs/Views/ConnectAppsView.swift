@@ -1317,12 +1317,20 @@ struct ConnectionDetailView: View {
                     if let used = g.usedBy, !used.isEmpty {
                         Text(Words.Connect.Apps.usedBy(tafs: used.joined(separator: ", "))).scaledFont(14).foregroundColor(Theme.soft)
                     }
+                    if g.picksFiles, let files = g.picked {
+                        Text(Words.Connect.Picked.reaches(files: PlanqueClient.Grant.shownTitles(files))).scaledFont(14).foregroundColor(Theme.soft)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("connect.picked")
+                    }
                     if let failed = model.lastFailure(g) {
                         Text(failed).scaledFont(13).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 if g.request.browser?.driver == "extension" {
                     chromeSection(g)
+                }
+                if model.canManageCards, g.picksFiles, g.connected {
+                    pickedSection(g)
                 }
                 let actions = (g.actions ?? []).filter(\.known).filter { $0.id != PlanqueClient.Grant.Action.useAnotherChrome }
                 if model.canManageCards, !actions.isEmpty {
@@ -1362,6 +1370,24 @@ struct ConnectionDetailView: View {
             Button(Words.Common.cancel, role: .cancel) { asking = nil }
         } message: { action in
             if let stops = action.stops { Text(stops) }
+        }
+    }
+
+    /// The files a connection that reaches only picked files can act on, changed: planque's picker page, then one Face ID
+    /// naming exactly the files picked. The old files stay until then.
+    @ViewBuilder private func pickedSection(_ g: PlanqueClient.Grant) -> some View {
+        Section {
+            Button {
+                Task { await model.changePicked(g) }
+            } label: {
+                Text(model.changingPicked == g.id ? Words.Connect.Picked.changing : Words.Connect.Picked.change)
+            }
+            .disabled(model.connecting != nil || model.changingPicked != nil || busy)
+            .confirming()
+            .accessibilityIdentifier("connect.picked.change")
+            if let why = model.pickedErrors[g.id] {
+                Text(why).scaledFont(13).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 

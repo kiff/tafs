@@ -1032,6 +1032,12 @@
     <string name="connect_opening_sign_in">ກຳລັງເປີດການເຂົ້າສູ່ລະບົບ…</string>
     <string name="connect_other_connections">ການເຊື່ອມຕໍ່ອື່ນ</string>
     <string name="connect_other_connections_stay_connected_no">" taf ອື່ນທີ່ໃຊ້ %1$s ຍັງມີສິດເຂົ້າເຖິງ. ຖ້າບໍ່ມີ taf ອື່ນໃຊ້ບັນຊີດຽວກັນຢູ່ບ່ອນນັ້ນ ການເຂົ້າສູ່ລະບົບຖືກຖອນທີ່ %2$s; ບໍ່ດັ່ງນັ້ນ, ເມື່ອອັນສຸດທ້າຍຖືກເອົາອອກ."</string>
+    <string name="connect_picked_change">ເລືອກໄຟລ໌ທີ່ມັນເຂົ້າເຖິງໄດ້</string>
+    <string name="connect_picked_changing">ກຳລັງເລືອກໄຟລ໌…</string>
+    <string name="connect_picked_not_opened">ໜ້າເລືອກໄຟລ໌ບໍ່ໄດ້ເປີດ. ບໍ່ມີຫຍັງປ່ຽນແປງ.</string>
+    <string name="connect_picked_nothing_picked">ບໍ່ໄດ້ເລືອກໄຟລ໌ໃດ. ບໍ່ມີຫຍັງປ່ຽນແປງ.</string>
+    <string name="connect_picked_reaches">ເຂົ້າເຖິງໄດ້ສະເພາະ: %1$s</string>
+    <string name="connect_picked_sign">ໃຫ້ %1$s ເຂົ້າເຖິງໄດ້ສະເພາະ: %2$s</string>
     <string name="connect_profile_words_not_read">ອ່ານຄຳເວົ້າຂອງ KIFF ສຳລັບການເຊື່ອມຕໍ່ນີ້ບໍ່ໄດ້. %1$s</string>
     <string name="connect_profile_words_unread">ຍັງບໍ່ໄດ້ອ່ານຄຳເວົ້າຂອງ KIFF ສຳລັບການເຊື່ອມຕໍ່ນີ້. ບໍ່ມີຫຍັງຖືກອະນຸມັດ.</string>
     <string name="connect_prompt_connect">ເຊື່ອມຕໍ່ %1$s ກັບ %2$s</string>

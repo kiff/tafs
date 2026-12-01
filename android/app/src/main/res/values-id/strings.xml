@@ -1032,6 +1032,12 @@
     <string name="connect_opening_sign_in">Membuka proses masuk…</string>
     <string name="connect_other_connections">Koneksi lain</string>
     <string name="connect_other_connections_stay_connected_no">" Taf lain yang memakai %1$s tetap memiliki aksesnya. Jika tidak ada taf lain yang memakai akun yang sama di sana, proses masuk dicabut di %2$s; jika tidak, saat yang terakhir dihapus."</string>
+    <string name="connect_picked_change">Pilih file yang dijangkaunya</string>
+    <string name="connect_picked_changing">Memilih file…</string>
+    <string name="connect_picked_not_opened">Halaman untuk memilih file tidak terbuka. Tidak ada yang berubah.</string>
+    <string name="connect_picked_nothing_picked">Tidak ada file yang dipilih. Tidak ada yang berubah.</string>
+    <string name="connect_picked_reaches">Hanya menjangkau: %1$s</string>
+    <string name="connect_picked_sign">Izinkan %1$s hanya menjangkau: %2$s</string>
     <string name="connect_profile_words_not_read">Kata-kata KIFF untuk koneksi ini tidak dapat dibaca. %1$s</string>
     <string name="connect_profile_words_unread">Kata-kata KIFF untuk koneksi ini belum dibaca. Tidak ada yang disetujui.</string>
     <string name="connect_prompt_connect">Hubungkan %1$s ke %2$s</string>

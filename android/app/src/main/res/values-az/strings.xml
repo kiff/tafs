@@ -1072,6 +1072,12 @@
     <string name="connect_opening_sign_in">Giriş açılır…</string>
     <string name="connect_other_connections">Digər qoşulmalar</string>
     <string name="connect_other_connections_stay_connected_no">" %1$s istifadə edən digər taf-lar girişlərini saxlayır. Orada eyni hesabdan başqa taf istifadə etmirsə, %2$s saytında giriş ləğv edilir; əks halda sonuncu silinəndə."</string>
+    <string name="connect_picked_change">Çatacağı faylları seçin</string>
+    <string name="connect_picked_changing">Fayllar seçilir…</string>
+    <string name="connect_picked_not_opened">Fayl seçmə səhifəsi açılmadı. Heç nə dəyişmədi.</string>
+    <string name="connect_picked_nothing_picked">Heç bir fayl seçilmədi. Heç nə dəyişmədi.</string>
+    <string name="connect_picked_reaches">Yalnız bunlara çatır: %1$s</string>
+    <string name="connect_picked_sign">%1$s yalnız bunlara çata bilsin: %2$s</string>
     <string name="connect_profile_words_not_read">KIFF-in bu qoşulma üçün sözləri oxuna bilmədi. %1$s</string>
     <string name="connect_profile_words_unread">KIFF-in bu qoşulma üçün sözləri hələ oxunmayıb. Heç nə təsdiqlənmədi.</string>
     <string name="connect_prompt_connect">%1$s xidmətini %2$s ilə qoşun</string>
