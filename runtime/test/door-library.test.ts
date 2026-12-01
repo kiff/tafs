@@ -35,17 +35,28 @@ describe("the door's library", () => {
     expect(libraryAnswer("card-question", "en")).toBeUndefined();
   });
 
+  it("never promises that a person reads every decision, nor names who answers a reply, in any entry", () => {
+    // Every taf's door serves this library, and a reply reaches that business's door, not Kiff Agents OÜ; a door
+    // also answers within its Card on its own. So no entry promises a person reads every decision, or that a reply
+    // reaches a person at Kiff Agents OÜ.
+    for (const [id, byLang] of Object.entries(DOOR_LIBRARY)) {
+      for (const [lang, a] of Object.entries(byLang)) {
+        expect(a.text, `${id} ${lang}`).not.toMatch(/every decision|chaque décision/i);
+        expect(a.text, `${id} ${lang}`).not.toMatch(/person at Kiff Agents|personne de Kiff Agents/i);
+      }
+    }
+  });
+
   it("names the company, its registry code and a human contact in who-we-are, in every language", () => {
     // The first message to an operator is who-we-are alone, so it says who writes (the legal name and the registry
     // code, from the register) and how to reach a person. It promises no more than that: never that a person reads
     // every decision.
-    const reply: Record<string, RegExp> = { en: /a person .* by replying to this address/i, fr: /une personne .* en répondant à cette adresse/i };
+    const reply: Record<string, RegExp> = { en: /a person.* by replying to this address/i, fr: /une personne.* en répondant à cette adresse/i };
     for (const lang of LANGS) {
       const a = libraryAnswer("who-we-are", lang);
       expect(a?.text, lang).toContain("Kiff Agents OÜ");
       expect(a?.text, lang).toContain("17372313");
       expect(a?.text, lang).toMatch(reply[lang]!);
-      expect(a?.text, lang).not.toMatch(/every decision|chaque décision/i);
     }
   });
 

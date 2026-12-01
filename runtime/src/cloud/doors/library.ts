@@ -15,8 +15,8 @@ export const DOOR_LIBRARY: Readonly<Record<string, Readonly<Record<string, Libra
     fr: { subject: "Bien reçu", text: "Bien reçu, merci. Nous vous répondons rapidement." },
   },
   "who-we-are": {
-    en: { subject: "Who we are", text: "tafs is made by Kiff Agents OÜ, registry code 17372313, a company registered in Estonia. You can reach a person at Kiff Agents OÜ by replying to this address." },
-    fr: { subject: "Qui nous sommes", text: "tafs est édité par Kiff Agents OÜ, numéro d'immatriculation 17372313, une société immatriculée en Estonie. Vous pouvez joindre une personne de Kiff Agents OÜ en répondant à cette adresse." },
+    en: { subject: "Who we are", text: "tafs is made by Kiff Agents OÜ, registry code 17372313, a company registered in Estonia. You can reach a person by replying to this address." },
+    fr: { subject: "Qui nous sommes", text: "tafs est édité par Kiff Agents OÜ, numéro d'immatriculation 17372313, une société immatriculée en Estonie. Vous pouvez joindre une personne en répondant à cette adresse." },
   },
   "what-a-taf-does": {
     en: { subject: "What a taf does", text: "A taf is a business's assistant. It does routine work only within limits the business sets, such as searching for and booking travel." },
@@ -39,8 +39,8 @@ export const DOOR_LIBRARY: Readonly<Record<string, Readonly<Record<string, Libra
     fr: { subject: "Ce que nous conservons", text: "Ce qu'une tâche lit sur vos pages n'est conservé que dans le compte de ce client, après suppression des champs de carte, de mot de passe et de code. Les cookies de connexion du client sont conservés chiffrés pour ce seul client, et supprimés quand il se déconnecte." },
   },
   "contact": {
-    en: { subject: "How to reach us", text: "Please reply to this address; a person reads every decision." },
-    fr: { subject: "Nous joindre", text: "Merci de répondre à cette adresse ; une personne lit chaque décision." },
+    en: { subject: "How to reach us", text: "Please reply to this address; a person can answer." },
+    fr: { subject: "Nous joindre", text: "Merci de répondre à cette adresse ; une personne peut vous répondre." },
   },
   "follow-up-1": {
     en: { subject: "Following up: permission for tafs", text: "We're following up on our earlier request for permission for tafs to work on your site. Could you tell us whether you grant it, and on what terms? If the answer is no, a short reply is enough, and tafs will stay off your site." },
