@@ -567,12 +567,14 @@ above. The app shows the words. Builds from before this show `words` as for any 
     - **A deferred change** buys nothing now: the row shows KIFF's `change_note` and KIFF hears of
       it from Play. `current` stays KIFF's, read again after every purchase.
     - **Manage** stays: Play's own subscriptions page, and KIFF's `change_note` beside each other
-      plan there (`changesPlanHere`). KIFF's `billed_elsewhere` comes with every store-billed plan,
-      so on a plan Google Play bills Android never draws it: someone who doesn't manage billing
-      sees the list with no control. A row that doesn't read is left out, never the store, and
-      KIFF's words go through `visible`. Tests: `PlansTest`, `TierBuyTest`.
-  - A plan another store bills shows KIFF's `billed_elsewhere` and no control. The Mac shows the
-    plans the same way, with no control at all.
+      plan there (`changesPlanHere`). Someone who doesn't manage billing sees the list with no
+      control. A row that doesn't read is left out, never the store, and KIFF's words go through
+      `visible`. Tests: `PlansTest`, `TierBuyTest`.
+  - KIFF sends `billed_elsewhere` for every plan a store bills, whichever app reads it, so neither
+    phone draws it on a plan its own store bills: there, whoever manages billing gets **Manage** in
+    its place (the App Store on iPhone and iPad, Google Play on Android), and nobody else is shown a
+    line naming the app they're in. A plan the other store bills shows KIFF's `billed_elsewhere` and
+    no control. The Mac shows the plans with no control at all.
 
 ### Under the hood
 

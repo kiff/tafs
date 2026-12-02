@@ -45,6 +45,7 @@ export const lv: Words = {
   coach_waiting_clear_no: "Paturēt",
   setup_card_not_approved: (taf: string) => `${taf} vēl nav iestatīts: tā Card nav apstiprināta. Apstiprini to, lai pabeigtu.`,
   setup_not_approved: (taf: string) => `${taf} vēl nav iestatīts: tas nav apstiprināts. Apstiprini to, lai pabeigtu.`,
+  approval_no_app_old_iphone: "Šī tafs versija iPhone nevar apstiprināt taf bez lietotnes. Apstiprini to tafs lietotnē Android ierīcē.",
   doing_show: "Rādu tev kartīti…",
   doing_results: "Iestatu, kurp iet rezultāti…",
   doing_memory: "Pārlasu tā piezīmes…",

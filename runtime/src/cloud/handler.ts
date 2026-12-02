@@ -55,7 +55,7 @@ import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doo
 import { libraryAnswer } from "./doors/library.js";
 import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent } from "./consent.js";
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
-import { attachWhys, coachGuard, CONNECTION_TOOL, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
+import { attachWhys, coachGuard, CONNECTION_TOOL, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
 import { addAPIDoor, addDoor, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, placesOf, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
@@ -79,7 +79,7 @@ import { tafPurpose } from "./taf-purpose.js";
 import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
-import { CARD_NEXT, ApprovalError, earlierConnectionAnswer, earlierConnectionOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkSigned, type Connected, connectedKey, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
+import { CARD_NEXT, ApprovalError, earlierConnectionAnswer, earlierConnectionOnRead, rulesFirstAnswer, type ApprovalGrant, REDRAFT_CODES, unagreedRefusal, askOf, askedInSession, toolsAddedInSession, checkDraft, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, readGrants, withoutCode, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -1014,6 +1014,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
         const [only, titles] = await Promise.all([ownChat(me, taf, id, deps), titlesOf(event, me, taf, deps)]);
         const { messages, components, held, drives, sessions, agreements } = await conversation(me, taf, deps, only, false, titles, langOf(event), seen.runs);
         await markSigns(event, me, taf, components, deps, agreements);
+        lineForOldIPhones(event, components, messages);
         const latest = await latestRun(me, taf, sessions, deps, langOf(event), seen.runs);
         return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: null, ...(latest.failed ? { failed: latest.failed } : {}) };
       }
@@ -1282,6 +1283,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const { messages, components, held, drives, sessions, usage, agreements } = await conversation(me, posted ? { ...taf, weekOne: posted } : taf, deps, undefined, doors, titles, langOf(event));
     await handOverShown(me.tenantID, taf, components, deps);
     await markSigns(event, me, taf, components, deps, agreements);
+    lineForOldIPhones(event, components, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
     return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), ...(await coachLines(me, taf, deps)), ...(doors ? await openKnocks(me, taf, deps) : {}) };
@@ -1293,6 +1295,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const { messages, components, held, drives, sessions, usage, agreements } = await conversation(me, taf, deps, only, false, titles, langOf(event));
     await handOverShown(me.tenantID, taf, components, deps);
     await markSigns(event, me, taf, components, deps, agreements);
+    lineForOldIPhones(event, components, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
     return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), ...(await coachLines(me, taf, deps)) };
@@ -3772,7 +3775,9 @@ async function markConnected(tenant: string, components: ThreadComponent[], deps
     if (card?.type !== "approval" || typeof card.grant !== "string" || !card.grant) continue;
     if (!notes.has(card.grant)) notes.set(card.grant, deps.coach.get(connectedKey(tenant, card.grant)).catch(() => undefined));
     const note = (await notes.get(card.grant)) as Connected | undefined;
-    if (!note || typeof note.vendor !== "string") continue;
+    // A note that names a cloud's host (a browser grant's worker, kept before planque named the grant by its sites) is
+    // never drawn: the card keeps its own connection words until the grant's next read rewrites the note.
+    if (!note || typeof note.vendor !== "string" || cloudHost(note.vendor)) continue;
     c.component = { ...card, connection: { done: true, words: w.sheet_done(note.vendor, note.read_only === true) } };
   }
 }
@@ -3803,6 +3808,44 @@ async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   // After the marks: a precheck on this read may have kept a waiting app's note (other_app_first), and that app's card,
   // shown without the draft, is answered on this same read rather than the next (two cards drawn in one second).
   await refuseSplitApprovals(event, me, taf, components, deps).catch((err) => console.error(`split approval: ${(err as Error).message}`));
+}
+
+/**
+ * The first iPhone build that can approve a taf with no app (tafs#2539). iPhone 1.0, build 4280 (on sale since 2 Dec), takes
+ * Approve only on a card that names a grant, so a no-app card reads "Reading the request…", then that it couldn't be read,
+ * for good: no mark or words of ours reach it.
+ */
+export const NO_APP_IPHONE_FROM = 4281;
+
+/**
+ * The iPhone (or iPad, or Mac Catalyst) build a request comes from, read from the system's own User-Agent,
+ * `Tafs/<build> CFNetwork/… Darwin/…`: the app sets none of its own on tafs cloud's calls. Undefined for any other client
+ * (Android, the Mac app's "tafs-macos", a browser), so they never read the line below.
+ */
+export function iphoneBuild(userAgent: string | undefined): number | undefined {
+  const m = /^tafs\/(\d{1,9}) CFNetwork\//i.exec(userAgent ?? "");
+  return m ? Number(m[1]) : undefined;
+}
+
+/**
+ * On an iPhone build that can't approve a taf with no app, each open no-app card (a draft and no grant, unanswered) is
+ * followed by one line of tafs cloud's, in the person's language, saying so and where it can be approved. A note in the
+ * chat, nothing more: no card changes, nothing is marked or signed, and every other reader gets the chat as it was.
+ */
+export function lineForOldIPhones(event: HTTPEvent, components: ThreadComponent[], messages: ThreadMessage[]): void {
+  const build = iphoneBuild(event.headers?.["user-agent"]);
+  if (build === undefined || build >= NO_APP_IPHONE_FROM) return;
+  const text = wordsIn(langOf(event)).approval_no_app_old_iphone;
+  for (const c of components) {
+    const card = c.component as { type?: unknown; grant?: unknown; draft?: unknown; id?: unknown } | undefined;
+    if (c.answer || card?.type !== "approval" || card.grant || typeof card.draft !== "string" || card.draft === "") continue;
+    const at = new Date(Date.parse(c.at) + 1).toISOString();
+    if (Number.isNaN(Date.parse(at))) continue;
+    const line: ThreadMessage = { id: `${c.run}.${c.seq}.old-iphone`, at, from: "taf", kind: "message", text, session: c.session, note: true };
+    if (messages.some((m) => m.id === line.id)) continue;
+    const after = messages.findIndex((m) => m.at > at);
+    messages.splice(after === -1 ? messages.length : after, 0, line);
+  }
 }
 
 /**
@@ -3870,6 +3913,8 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   if (!waiting.length && !signIns.length && !noApp.length) return;
   const grants = await grantsForMarks(me, proof, deps);
   if (!grants) return;
+  // Each connected grant's note takes its words now (planque's, as the cards name the app), so a stale one heals.
+  if (deps.coach) await refreshConnected(deps.coach, me.tenantID, grants.filter((g) => [...waiting, ...signIns].some((c) => (c.component as { grant: string }).grant === g.id)), deps.now?.() ?? new Date());
   await markNoApp(event, noApp, grants, deps);
   markWider([...waiting, ...signIns], grants, langOf(event));
   const can = (new URLSearchParams(event.rawQueryString ?? "").get("can") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
