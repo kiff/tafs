@@ -34,6 +34,8 @@ sealed interface PurchaseOutcome {
   data object Cancelled : PurchaseOutcome
   /** Waiting on something outside the app (a payment that clears later): it arrives later. */
   data object Pending : PurchaseOutcome
+  /** A change of plan Play makes at the next renewal (a downgrade): nothing more is bought now; KIFF hears of it from Play. */
+  data object Scheduled : PurchaseOutcome
   /** Bought, but KIFF hasn't recorded it yet: it's sent again at the next launch. */
   data class NotRecorded(val why: String) : PurchaseOutcome
   /** KIFF refused it for good, such as a test purchase on a real account: finished, with nothing added. */
@@ -49,14 +51,38 @@ sealed interface PurchaseOutcome {
 /** Google Play, as the app uses it. [PlayBillingStore] is the Billing Library's; tests use their own. */
 interface PlayStore {
   suspend fun products(ids: List<String>): List<StoreProduct>
-  /** Buys a product for the account [accountToken] names. Null when cancelled or pending; which, [Bought.pending] says. */
-  suspend fun purchase(id: String, accountToken: String): Bought
+  /**
+   * Buys a product for the account [accountToken] names. Null when cancelled or pending; which, [Bought.pending] says. With
+   * [change], it replaces the subscription [PlanChange.oldToken] names, in the replacement mode KIFF sent (a change of plan).
+   */
+  suspend fun purchase(id: String, accountToken: String, change: PlanChange? = null): Bought
+
+  /**
+   * The purchase token of this Google account's current subscription to [productId], bought for the account [accountToken]
+   * names (Play's `obfuscatedAccountId`): the only token a change of plan replaces. None when Play lists no such purchase.
+   */
+  suspend fun currentSubscription(productId: String, accountToken: String): String? = null
   /** Purchases Play reports while the app runs: one that cleared later, renewals, purchases made on another device. */
   val updates: Flow<StorePurchase>
   /** Purchases not finished yet, such as one KIFF didn't record before the app closed: also what Restore brings back. */
   suspend fun unfinished(): List<StorePurchase>
 
-  data class Bought(val purchase: StorePurchase?, val pending: Boolean = false)
+  data class Bought(val purchase: StorePurchase?, val pending: Boolean = false, val scheduled: Boolean = false)
+}
+
+/** A change of plan: the current subscription's token, and the replacement mode, Play's own constant for KIFF's word. */
+data class PlanChange(val oldToken: String, val mode: Int)
+
+/**
+ * KIFF's `google_replacement` as Play's replacement mode, one to one: `charge_full_price` (a full new paid period now) and
+ * `deferred` (at the next renewal). Any other word, or none, is no mode: then no change is offered, never a default.
+ */
+object Replacement {
+  fun mode(kiff: String?): Int? = when (kiff) {
+    "charge_full_price" -> com.android.billingclient.api.BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.CHARGE_FULL_PRICE
+    "deferred" -> com.android.billingclient.api.BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.DEFERRED
+    else -> null
+  }
 }
 
 /**
@@ -106,10 +132,11 @@ class Purchases(private val store: PlayStore) {
   }
 
   /** Buys a product for the account, answering a member's request when there is one. */
-  suspend fun buy(id: String, accountToken: String, requestId: String? = null): PurchaseOutcome {
+  suspend fun buy(id: String, accountToken: String, requestId: String? = null, change: PlanChange? = null): PurchaseOutcome {
     _buying.value = id
     try {
-      val bought = store.purchase(id, accountToken)
+      val bought = store.purchase(id, accountToken, change)
+      if (bought.scheduled) return PurchaseOutcome.Scheduled
       val purchase = bought.purchase ?: return if (bought.pending) PurchaseOutcome.Pending else PurchaseOutcome.Cancelled
       return deliver(purchase, requestId)
     } catch (e: CancellationException) {
@@ -119,6 +146,15 @@ class Purchases(private val store: PlayStore) {
     } finally {
       _buying.value = null
     }
+  }
+
+  /** This account's current subscription to [productId], as Play lists it: none when Play lists none, or couldn't say. */
+  suspend fun currentSubscription(productId: String, accountToken: String): String? = try {
+    store.currentSubscription(productId, accountToken)
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 
   /** Sends the purchases not finished yet: once signed in, at each launch and sign-in. */
@@ -207,7 +243,7 @@ class Purchases(private val store: PlayStore) {
 /** No Google Play: the sample, tests that don't buy, and a build with Play Billing off. */
 object NoPlayStore : PlayStore {
   override suspend fun products(ids: List<String>): List<StoreProduct> = emptyList()
-  override suspend fun purchase(id: String, accountToken: String): PlayStore.Bought = PlayStore.Bought(null)
+  override suspend fun purchase(id: String, accountToken: String, change: PlanChange?): PlayStore.Bought = PlayStore.Bought(null)
   override val updates: Flow<StorePurchase> = kotlinx.coroutines.flow.emptyFlow()
   override suspend fun unfinished(): List<StorePurchase> = emptyList()
 }

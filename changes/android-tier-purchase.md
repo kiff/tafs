@@ -1,0 +1,1 @@
+- **Android buys Solo Plus and Solo Max through Google Play.** From no plan, each is its own button with Play's price and terms. On a plan Google Play bills, a change replaces the current subscription in the mode KIFF sends: an upgrade starts now, a downgrade at the next renewal. Only where KIFF offers the tiers, to whoever manages billing (docs/accounts.md).

@@ -587,6 +587,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       refreshUsage = model::refreshUsage,
       buy = { model.buy(it) },
       restorePurchases = model::restorePurchases,
+      buyPlan = model::buyPlan,
       askForPack = model::askForPack,
       withdrawRequest = model::withdrawRequest,
       approveRequest = { product, request -> model.buy(product, request) },

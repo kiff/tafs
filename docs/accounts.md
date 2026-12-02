@@ -548,20 +548,34 @@ above. The app shows the words. Builds from before this show `words` as for any 
   - **iPhone and iPad buy a plan first-hand, from no plan.** Where Solo is offered, tafs cloud's
     balance offers the tiers (`buy.tiers`, KIFF's `can_buy.tiers`, only its own `true`) and KIFF
     sells more than Solo (it lists its plans, marks none as the account's, and names an App Store
-    product for each: `Store.offered`, `AppModel.plansOffered`), Solo's screen offers each plan in KIFF's name and line, at the App
-    Store's price, with its own button and its terms naming the plan
-    (`billing.plan_subscription_one_charged_your`); the purchase is recorded as Solo's is. Plus and
-    Max are in Solo's subscription group, so an account already on a plan changes it on Apple's own
-    page: on a plan the App Store bills, someone who manages billing gets **Manage**, Apple's own
+    product for each: `Store.offered`, `AppModel.plansOffered`), Solo's screen offers each plan in
+    KIFF's name and line, at the App Store's price, with its own button and its terms naming the
+    plan (`billing.plan_subscription_one_charged_your`); the purchase is recorded as Solo's is. Plus
+    and Max are in Solo's subscription group, so an account already on a plan changes it on Apple's
+    own page: on a plan the App Store bills, someone who manages billing gets **Manage**, Apple's own
     Subscriptions page, where a change between plans Apple sells beside Solo is made. KIFF's
     `change_note` is drawn beside each other plan there, and only there.
-  - **Android buys no tier in the app either.** On a plan Google Play bills, someone who manages
-    billing gets **Manage**, Play's own subscriptions page, where a change between plans is made,
-    and KIFF's `change_note` beside each other plan there, and only there (`PlansPanel`,
-    `changesPlanHere`). KIFF's `billed_elsewhere` comes with every store-billed plan, so on a plan
-    Google Play bills Android never draws it: someone who doesn't manage billing sees the list with
-    no control. A row that doesn't read is left out, never the store, and KIFF's words go through
-    `visible`. Tests: `PlansTest`.
+  - **Android buys Solo Plus and Solo Max through Google Play** (`AppModel.buyPlan`, `planBuyable`,
+    the one rule the rows and the purchase both follow). A plan's row is its button, with Play's
+    price, Play's terms (as under Solo's button) and the Terms of Use and Privacy Policy links, only
+    while the balance offers the tiers (`buy.tiers`), to someone who manages billing, for a product
+    Play lists now. The product is always the row's own `google_product`, bought for the account's
+    `app_account_token` and sent to KIFF before Play is told, as every purchase.
+    - **From no plan** KIFF lists the plans with none marked (`UsageStore.choices`): Plus and Max
+      are bought first-hand. Solo stays Solo's own button, above.
+    - **On a plan Google Play bills,** a change replaces the current subscription with
+      `setOldPurchaseToken`, in KIFF's `google_replacement` read one to one (`Replacement.mode`):
+      `charge_full_price` (a new paid period now) or `deferred` (at the next renewal). Any other
+      word, or none, offers no change: never a default mode. The old token is the one Play lists
+      for the current plan's product **and this account** (`obfuscatedAccountId`), never another
+      KIFF account's on the same Google account; when Play lists none, the row says Play couldn't
+      tell and nothing is bought.
+    - **A deferred change** buys nothing now: the row shows KIFF's `change_note` and KIFF hears of
+      it from Play. `current` stays KIFF's, read again after every purchase.
+    - **Manage** stays: Play's own subscriptions page, and KIFF's `change_note` beside each other
+      plan there (`changesPlanHere`). Someone who doesn't manage billing sees the list with no
+      control. A row that doesn't read is left out, never the store, and KIFF's words go through
+      `visible`. Tests: `PlansTest`, `TierBuyTest`.
   - KIFF sends `billed_elsewhere` for every plan a store bills, whichever app reads it, so neither
     phone draws it on a plan its own store bills: there, whoever manages billing gets **Manage** in
     its place (the App Store on iPhone and iPad, Google Play on Android), and nobody else is shown a
