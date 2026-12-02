@@ -9,6 +9,11 @@ name: Upgrade
 # changed (a digest on its record), since each write costs its next run a
 # fresh prompt cache.
 #
+# The owner's go (owner_go, .github/upgrade-owner-go.sh): the owner's decision on the thread lets a run write
+# definitions the latest Eval didn't measure, for exactly the sources it names (owner_go_paths) and no others. The one who
+# dispatches it gates it, on a PM post that quotes the owner: owner_go carries the owner's words, in quotes, and the time,
+# and only a login in the OWNER_GO_ACTORS repository variable may dispatch it. Run it dry first and post the record.
+#
 # The log is public: it shows counts per outcome and job, and failures by kind
 # (tafs cloud keeps the full messages in its own log), never an account or a
 # taf.
@@ -31,6 +36,14 @@ on:
         description: "Only the test accounts (the UPGRADE_TEST_TENANTS secret), with or without an Eval on these definitions: no other account is written"
         type: boolean
         default: false
+      owner_go:
+        description: "Only with the owner's decision on the thread, as the PM relayed it: the owner's words in double quotes and their time (HH:MM), 300 characters at most. The latest Eval is read as a report (blank: the gate stands)"
+        type: string
+        default: ""
+      owner_go_paths:
+        description: "With owner_go: the definition sources the owner decided to roll out, space-separated (a skill's directory, lock.json, a file). Any other source changed since the measured ref holds the whole run"
+        type: string
+        default: ""
       eval_report_only:
         description: "Only with the owner's go on the thread, before launch (until 28 Nov 2026): \"<the latest completed Eval run id> <reason>\", that run read as a report, not a gate (blank: the gate stands)"
         type: string
@@ -58,6 +71,11 @@ jobs:
           RULE_B_RUN: ${{ inputs.rule_b_run }}
           OWNER_OVERRIDE: ${{ inputs.owner_override }}
           EVAL_REPORT_ONLY: ${{ inputs.eval_report_only }}
+          OWNER_GO: ${{ inputs.owner_go }}
+          OWNER_GO_PATHS: ${{ inputs.owner_go_paths }}
+          # Who may dispatch a go: logins, set once by the owner or the PM. Unset, no one may.
+          OWNER_GO_ACTORS: ${{ vars.OWNER_GO_ACTORS }}
+          ACTOR: ${{ github.actor }}
         run: |
           set -euo pipefail
           # An Eval job's log, as GitHub serves it. Not through gh: its newer releases refuse a response holding the
@@ -151,6 +169,16 @@ jobs:
             echo "Eval as a report (the owner's go before launch): run $run_id concluded $conclusion. Reason: $reason" | tee -a "$GITHUB_STEP_SUMMARY"
             conclusion=success
           fi
+          # The owner's go: the Eval is a report, and the sources it didn't measure are written only as the owner named
+          # them (.github/upgrade-owner-go.sh, tested in upgrade-gate.yml). Any other changed source holds the whole run.
+          if [ -n "$OWNER_GO" ]; then
+            git diff --no-renames --name-only "$ref" HEAD -- $sources > go.paths
+            bash .github/upgrade-owner-go.sh "$OWNER_GO" "$OWNER_GO_PATHS" "$RULE_B_RUN$OWNER_OVERRIDE$EVAL_REPORT_ONLY" "$sources" go.paths "$ACTOR" "$OWNER_GO_ACTORS" > go.record
+            { echo "Eval as a report (the owner's go): run $run_id concluded $conclusion, measuring kiff/tafs@${ref:0:12}."
+              cat go.record; } | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "evaluated=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [ "$conclusion" = success ] && git diff --quiet "$ref" HEAD -- $sources; then
             echo "evaluated=true" >> "$GITHUB_OUTPUT"
           else
@@ -192,9 +220,9 @@ jobs:
             echo "::error::$(jq -r .errorMessage out.json)"
             exit 1
           fi
-          echo "dry run: $DRY_RUN"
+          echo "dry run: $DRY_RUN" | tee -a "$GITHUB_STEP_SUMMARY"
           # Per job too: the nightly measures Chargebacks and Setup (kiff/agents#111's setup
           # case) only, so a change to another job's text shows here as that job's "would write".
-          jq -r '.upgraded | group_by(.outcome) | map("\(.[0].outcome): \(length)" + (if .[0].outcome == "current" then "" else " (" + (group_by(.job) | map("\(.[0].job) \(length)") | join(", ")) + ")" end)) | .[]' out.json
+          jq -r '.upgraded | group_by(.outcome) | map("\(.[0].outcome): \(length)" + (if .[0].outcome == "current" then "" else " (" + (group_by(.job) | map("\(.[0].job) \(length)") | join(", ")) + ")" end)) | .[]' out.json | tee -a "$GITHUB_STEP_SUMMARY"
           jq -r '.upgraded | map(select(.outcome == "failed")) | group_by(.error) | map("failed (\(length)), \(.[0].job): \(.[0].error | gsub("taf-[A-Za-z0-9]+"; "taf-…"))") | .[]' out.json
           if jq -e '.upgraded | any(.outcome == "failed")' out.json >/dev/null; then exit 1; fi
