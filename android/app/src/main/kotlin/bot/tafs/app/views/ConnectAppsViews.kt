@@ -320,7 +320,7 @@ fun ConnectAppsSheet(
                 Column(Modifier.weight(1f)) {
                   Text(ConnectAppsWords.rowTitle(app.displayName, g), style = scaled(16, FontWeight.SemiBold, Theme.ink))
                   misplaced?.let { Text(Words.Connect.misplaced(taf = it.name, app = app.displayName), style = scaled(13, color = Theme.amberText)) }
-                  g.statusWords?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, color = Theme.dim)) }
+                  g.statusWords?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(13, color = Theme.dim)) }
                   ConnectAppsWords.alsoOnCards(state, g)?.let { Text(it, style = scaled(13, color = Theme.soft)) }
                   // Its last failed call, in KIFF's words (gap 13), and how to fix the connection.
                   bot.tafs.app.model.ConnectionWords.lastFailure(g, state.record)?.let { Text(it, style = scaled(13, color = Theme.no)) }
@@ -360,8 +360,8 @@ fun ConnectAppsSheet(
                 Column {
                   Text(ConnectAppsWords.rowTitle(app.displayName, g), style = scaled(16, FontWeight.SemiBold, Theme.ink))
                   // The removed taf it was made for, by the name planque keeps.
-                  g.agentName?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, color = Theme.soft)) }
-                  g.statusWords?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, color = Theme.dim)) }
+                  g.agentName?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(13, color = Theme.soft)) }
+                  g.statusWords?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(13, color = Theme.dim)) }
                   listed[g.id]?.usedBy?.let { users -> bot.tafs.app.model.ConnectionWords.usedBy(users.map { it.name }) }?.let { Text(it, style = scaled(13, color = Theme.soft)) }
                 }
               }
@@ -389,7 +389,7 @@ fun ConnectAppsSheet(
         title = { Text(live.title?.takeIf { it.isNotBlank() } ?: ConnectAppsWords.rowTitle(app0(state, live), live), style = scaled(20, FontWeight.Bold, Theme.ink)) },
         text = {
           Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            live.health?.words?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(15, FontWeight.SemiBold, if (live.health?.ok == true) Theme.ok else Theme.amberText)) }
+            live.health?.words?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(15, FontWeight.SemiBold, if (live.health?.ok == true) Theme.ok else Theme.amberText)) }
             connectionChromeLine(live)?.let { Text(it, style = scaled(14, color = Theme.soft)) }
             live.usedBy?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() }?.let { bot.tafs.app.model.ConnectionWords.usedBy(it) }?.let { Text(it, style = scaled(14, color = Theme.soft)) }
             state.coachNotes[live.id]?.let { Text(it, style = scaled(13, color = Theme.no)) }
@@ -403,7 +403,7 @@ fun ConnectAppsSheet(
               }
               act?.let { go ->
                 Text(
-                  if (a.how == "approve" && state.connecting == live.id) state.connectStep ?: a.words else a.words,
+                  bot.tafs.app.kiff.KiffMapping.visible(if (a.how == "approve" && state.connecting == live.id) state.connectStep ?: a.words else a.words),
                   style = scaled(15, FontWeight.SemiBold, if (a.how == "delete") Theme.no else Theme.amberText),
                   modifier = Modifier.heightIn(min = 44.dp).confirms().tapping(enabled = state.connecting == null) { go() }.padding(top = 6.dp),
                 )
@@ -429,7 +429,7 @@ fun ConnectAppsSheet(
             connectionChromeLine(g)?.let { Text(it, style = scaled(14, color = Theme.soft)) }
             others.forEach { c ->
               Text(
-                c.name,
+                bot.tafs.app.kiff.KiffMapping.visible(c.name),
                 style = scaled(16, FontWeight.SemiBold, if (moving) Theme.dim else Theme.amberText),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).testTag("$CONNECTION_CHROME-${c.id}").confirms().tapping(enabled = !moving) {
                   moving = true
@@ -454,10 +454,10 @@ fun ConnectAppsSheet(
       DriveAlert(
         onDismissRequest = { confirmingRemove = null },
         containerColor = Theme.panel,
-        title = { Text(a.words) },
-        text = { a.stops?.takeIf { it.isNotBlank() }?.let { Text(it) } },
+        title = { Text(bot.tafs.app.kiff.KiffMapping.visible(a.words)) },
+        text = { a.stops?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it)) } },
         confirmButton = {
-          androidx.compose.material3.TextButton({ confirmingRemove = null; detail = null; onDisconnect?.invoke(g.id) }, modifier = Modifier.confirms()) { Text(a.words, color = Theme.no) }
+          androidx.compose.material3.TextButton({ confirmingRemove = null; detail = null; onDisconnect?.invoke(g.id) }, modifier = Modifier.confirms()) { Text(bot.tafs.app.kiff.KiffMapping.visible(a.words), color = Theme.no) }
         },
         dismissButton = { androidx.compose.material3.TextButton({ confirmingRemove = null }) { Text(Words.Common.cancel, color = Theme.soft) } },
       )
@@ -661,12 +661,12 @@ internal fun SavedSignInRow(saved: ConnectApps.SavedSignIn, onSignIn: ((String) 
         // names listed under, as before.
         val usedBy = saved.usedByWords?.trim()?.takeIf { it.isNotEmpty() }
         // "used by …" wraps as one piece, never mid-phrase.
-        Text(listOfNotNull(saved.health.words.line, usedBy?.replace(' ', ' ')).joinToString(" · "), style = scaled(13, FontWeight.Medium, tone))
-        if (usedBy == null && saved.usedBy.isNotEmpty()) Text(bot.tafs.app.model.Res.list(saved.usedBy), style = scaled(12, color = Theme.dim))
+        Text(bot.tafs.app.kiff.KiffMapping.visible(listOfNotNull(saved.health.words.line, usedBy?.replace(' ', ' ')).joinToString(" · ")), style = scaled(13, FontWeight.Medium, tone))
+        if (usedBy == null && saved.usedBy.isNotEmpty()) Text(bot.tafs.app.kiff.KiffMapping.visible(bot.tafs.app.model.Res.list(saved.usedBy)), style = scaled(12, color = Theme.dim))
       }
       if (saved.health.words.why.isNotBlank()) {
         androidx.compose.material3.Icon(
-          androidx.compose.ui.res.painterResource(bot.tafs.app.R.drawable.ic_info), contentDescription = saved.health.words.why, tint = Theme.dim,
+          androidx.compose.ui.res.painterResource(bot.tafs.app.R.drawable.ic_info), contentDescription = bot.tafs.app.kiff.KiffMapping.visible(saved.health.words.why), tint = Theme.dim,
           modifier = Modifier.size(44.dp).tapping { why = !why }.padding(12.dp).testTag("saved-sign-in-why"),
         )
       }
@@ -679,7 +679,7 @@ internal fun SavedSignInRow(saved: ConnectApps.SavedSignIn, onSignIn: ((String) 
         Text(action, style = scaled(14, FontWeight.SemiBold, if (needsYou) Theme.amberText else Theme.soft), modifier = Modifier.heightIn(min = 44.dp).tapping { onSignIn(saved.grant) }.wrapContentHeight())
       }
     }
-    if (why) Text(saved.health.words.why, style = scaled(12, color = Theme.dim), modifier = Modifier.padding(start = 48.dp, top = 4.dp))
+    if (why) Text(bot.tafs.app.kiff.KiffMapping.visible(saved.health.words.why), style = scaled(12, color = Theme.dim), modifier = Modifier.padding(start = 48.dp, top = 4.dp))
   }
 }
 
@@ -746,17 +746,17 @@ private fun AppRow(
         }
       } else {
         Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(tileColor(app.displayName)), contentAlignment = Alignment.Center) {
-          Text(app.displayName.take(1).uppercase(), style = scaled(15, FontWeight.ExtraBold, Color.White))
+          Text(bot.tafs.app.kiff.KiffMapping.visible(app.displayName).take(1).uppercase(), style = scaled(15, FontWeight.ExtraBold, Color.White))
         }
       }
       // Its name alone, tafs cloud's, with what this entry of it is under it when sent ("Qonto" / "Invoicing: reads, …"): the
       // provider's own id for it means nothing to a person; an app not set up yet says so under it.
       Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(app.displayName, style = scaled(15, FontWeight.SemiBold, if (app.needsSetup) Theme.soft else Theme.ink))
-        app.subtitle?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, color = Theme.soft), maxLines = 2) }
-        app.words?.takeIf { app.needsSetup && it.isNotBlank() }?.let { Text(it, style = scaled(13, color = Theme.soft)) }
+        Text(bot.tafs.app.kiff.KiffMapping.visible(app.displayName), style = scaled(15, FontWeight.SemiBold, if (app.needsSetup) Theme.soft else Theme.ink))
+        app.subtitle?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(13, color = Theme.soft), maxLines = 2) }
+        app.words?.takeIf { app.needsSetup && it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(13, color = Theme.soft)) }
         // The second line, as on iPhone and iPad: tafs cloud's own when it sends it; else the same words put together here.
-        if (!app.needsSetup) Text(ConnectAppsWords.secondLine(app, usedBy), style = scaled(12, color = Theme.dim), maxLines = 2)
+        if (!app.needsSetup) Text(bot.tafs.app.kiff.KiffMapping.visible(ConnectAppsWords.secondLine(app, usedBy)), style = scaled(12, color = Theme.dim), maxLines = 2)
       }
       when {
         // A removal on its way: said, never "Connected", until planque answered and the list was read again.
@@ -954,7 +954,7 @@ fun usedBy(state: AppState, app: ConnectApps.App): List<String> =
 internal fun connectionChromeLine(g: bot.tafs.app.kiff.Grant): String? {
   val b = g.request.browser ?: return null
   if (b.driver != bot.tafs.app.kiff.GrantBrowser.EXTENSION) return null
-  return b.chromeName?.trim()?.takeIf { it.isNotEmpty() }?.let { Words.Chrome.heldIn(name = it) }
+  return b.chromeName?.let { bot.tafs.app.kiff.KiffMapping.visible(it) }?.trim()?.takeIf { it.isNotEmpty() }?.let { Words.Chrome.heldIn(name = it) }
 }
 
 /** The account's paired Chromes a connection can be moved to: every one but the Chrome it runs in now, in planque's order. */
@@ -978,7 +978,7 @@ internal fun DescribedConnectionRow(g: bot.tafs.app.kiff.Grant, app: String, sta
   ) {
     Text(g.title?.takeIf { it.isNotBlank() } ?: ConnectAppsWords.rowTitle(app, g), style = scaled(16, FontWeight.SemiBold, Theme.ink))
     g.usedBy?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() }?.let { bot.tafs.app.model.ConnectionWords.usedBy(it) }?.let { Text(it, style = scaled(13, color = Theme.soft)) }
-    g.health?.words?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, color = if (g.health?.ok == true) Theme.dim else Theme.amberText)) }
+    g.health?.words?.takeIf { it.isNotBlank() }?.let { Text(bot.tafs.app.kiff.KiffMapping.visible(it), style = scaled(13, color = if (g.health?.ok == true) Theme.dim else Theme.amberText)) }
     state.coachNotes[g.id]?.let { Text(it, style = scaled(13, color = Theme.no)) }
   }
 }

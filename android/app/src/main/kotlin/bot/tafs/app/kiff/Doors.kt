@@ -7,11 +7,17 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonDecoder
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNames
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 
 // A taf's doors (docs/doors.md): where work reaches it from outside the app, with the answer going back the same way.
 // tafs cloud keeps them; the phone opens, pairs and closes them with the owner's session. Read leniently: a field
@@ -55,6 +61,13 @@ data class Door(
   /** Today's messages from anyone else, and their own cap. */
   @SerialName("others_today") val othersToday: Int? = null,
   @SerialName("others_limit") val othersLimit: Int? = null,
+  /**
+   * How the door answers (tafs cloud's `replies`): "ask" holds each reply to someone outside for the owner, "auto" sends it on
+   * its own. Read as tafs cloud sends it: only "auto" sends by itself, so anything else is drawn as held.
+   */
+  val replies: String = "ask",
+  /** Whether a proven sender who isn't paired starts work, as a key does (`proven_senders`): email doors only. */
+  @SerialName("proven_senders") val provenSenders: Boolean = false,
   /** tafs cloud's words for the door, shown as they are: where it stands, what a tap on it does, and where its settings are. */
   val words: DoorText? = null,
   /** A Slack or Telegram door's bot connection, a Slack door's channel, and planque's subscription: removing the door removes that subscription first. */
@@ -102,7 +115,24 @@ data class DoorText(
   @SerialName("pair_hint") val pairHint: String? = null,
   /** Pairing from a sender's own message, when that's the door's way: said on its panel. */
   @SerialName("pair_from_knock") val pairFromKnock: String? = null,
+  /** An email door that proves who writes: tafs cloud's lines for "answers anyone proven" and "sends its replies by itself". */
+  @SerialName("proven_senders") val provenSenders: DoorSettingText? = null,
+  val replies: DoorSettingText? = null,
 )
+
+/**
+ * One of a door's answer settings, in tafs cloud's words: its name, what turning it on does, and the fingerprint prompt's words
+ * when it's turned on. The switch is drawn only with all three: no setting that lets a taf write to strangers is drawn in the
+ * app's own words.
+ */
+@Serializable
+data class DoorSettingText(
+  val title: String = "",
+  val line: String = "",
+  @SerialName("on_prompt") val onPrompt: String = "",
+) {
+  val whole: Boolean get() = title.isNotBlank() && line.isNotBlank() && onPrompt.isNotBlank()
+}
 
 /** An app a door can open on here. */
 @Serializable
@@ -167,7 +197,23 @@ data class DoorsRead(
   @Serializable(with = EachHeldReply::class) val replies: List<HeldReply> = emptyList(),
   /** Writers the taf couldn't answer, held for the owner with nothing drafted (docs/doors.md). */
   @Serializable(with = EachUnanswered::class) val unanswered: List<Unanswered> = emptyList(),
+  /** The door tools and their Cards still to give, while the taf has an open email door (docs/doors.md, "Connecting them"). */
+  @SerialName("send_connect") @Serializable(with = LenientSendConnect::class) val sendConnect: DoorSendConnect? = null,
 )
+
+/**
+ * A taf's door tools and their Cards for the owner to give (`send_connect`, docs/doors.md): while a tool isn't connected, the
+ * batch for KIFF's gateway with a line for each tool; once both are, the Cards' draft with KIFF's words for each. All in tafs
+ * cloud's and KIFF's words. The phone signs either only after [DoorSendCheck] holds it to the step's words.
+ */
+@Serializable
+data class DoorSendConnect(val words: SendWords = SendWords(), val connect: CoachConnect? = null, val card: CoachCardDraft? = null) {
+  @Serializable
+  data class SendWords(val title: String = "", val intro: String = "", val other: String = "")
+}
+
+/** Drawn only with its title, and either the batch or the Cards, never both: anything else reads as none. */
+object LenientSendConnect : LenientOne<DoorSendConnect>(DoorSendConnect.serializer(), { it.words.title.isNotBlank() && (it.connect != null) != (it.card != null) })
 
 /**
  * A reply a door's taf wrote to someone outside, held until the owner sends it: who it goes to, its subject, the exact [text]
@@ -184,7 +230,40 @@ data class HeldReply(
   @SerialName("text_sha256") val textSha256: String,
   /** tafs cloud's words for it, in the person's language; absent from a tafs cloud before them. */
   val words: HeldReplyWords? = null,
-)
+  /**
+   * Why it waits, in tafs cloud's words and the person's language (a link to a site the door doesn't allow, a file id, another
+   * sender): one line each, absent when it waits only because the door's replies ask first. Read leniently: what isn't a line is
+   * left out and marked [HeldConcerns.unread], never the reply.
+   */
+  @SerialName("concerns") @Serializable(with = HeldConcernsReader::class) val heldConcerns: HeldConcerns = HeldConcerns(),
+) {
+  /** The reasons as drawn: each with no direction character, blank ones left out. */
+  val concerns: List<String> get() = heldConcerns.lines
+}
+
+/**
+ * A held reply's reasons as read: its lines, and whether tafs cloud sent something this build couldn't read (not a list of lines,
+ * or an entry that isn't a line with words), so the card says so and never looks like a reply held only because its door holds
+ * every reply. As the iPhone reads them.
+ */
+data class HeldConcerns(val lines: List<String> = emptyList(), val unread: Boolean = false)
+
+internal object HeldConcernsReader : KSerializer<HeldConcerns> {
+  private val list = ListSerializer(String.serializer())
+  override val descriptor = list.descriptor
+
+  override fun deserialize(decoder: Decoder): HeldConcerns {
+    val json = decoder as? JsonDecoder ?: return HeldConcerns(list.deserialize(decoder))
+    val element = json.decodeJsonElement()
+    if (element is JsonNull) return HeldConcerns()
+    val array = element as? JsonArray ?: return HeldConcerns(unread = true)
+    val lines = array.mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content }
+      .map { KiffMapping.visible(it).trim() }.filter { it.isNotEmpty() }
+    return HeldConcerns(lines, unread = lines.size < array.size)
+  }
+
+  override fun serialize(encoder: Encoder, value: HeldConcerns) = list.serialize(encoder, value.lines)
+}
 
 /** tafs cloud's words for a held reply: its line, the two buttons, the fingerprint's prompt, and what a changed reply says. */
 @Serializable
@@ -275,39 +354,67 @@ data class WireDoorMark(
  * the owner approves exactly what they see (as iOS's `DoorDraft`).
  */
 class DoorDraft(val id: String, val draft: Draft, val body: ByteArray) {
-  /** One field the application sends: its name, its type, and for a choice its values. */
+  /** One field the application sends: its name, its type, a string's most characters, and for a choice its values. */
   @Serializable
-  data class Field(val name: String, val type: String = "", val values: List<String>? = null)
+  data class Field(val name: String, val type: String = "", val values: List<String>? = null, val max: Long? = null)
 
   /** The application's name, the fields it sends, what the taf does with them, what it gets back, and whether its own words go back. */
   data class Draft(val name: String, val fields: List<Field>, val job: String, val outcomes: List<String>, val text: Boolean)
 
-  @Serializable
-  private data class Raw(
-    val name: String? = null,
-    @Serializable(with = EachField::class) val fields: List<Field> = emptyList(),
-    val job: String? = null,
-    val outcomes: List<String> = emptyList(),
-    val text: Boolean = false,
-  )
-
-  private object EachField : EachReadable<Field>(Field.serializer())
-
   companion object {
-    /** Read from tafs cloud's answer; null for one with no draft, a body that isn't an `api` door's, or a draft with no name or job. */
+    /** The only keys a drafted door's signed `body`, its `draft` and each field may carry (vectors/door-draft-keys.json). */
+    val BODY_KEYS = setOf("kind", "draft_id", "draft")
+    val DRAFT_KEYS = setOf("name", "fields", "job", "outcomes", "text")
+    val FIELD_KEYS = setOf("name", "type", "max", "values")
+    val FIELD_TYPES = setOf("string", "number", "boolean", "enum")
+
+    /**
+     * Read from tafs cloud's answer, from `body` alone. The whole body is signed, so every key of it is drawn or nothing is:
+     * null (no card, no Approve) for a body, draft or field with a key the card doesn't draw (null counts as a value), a field
+     * it can't read (no name, an unknown type, `max` off a string or not a positive whole number, `values` off an enum or not
+     * text, an enum without values), `fields` or `outcomes` that aren't lists of what they hold, `text` that isn't true or false,
+     * a body that names another draft, one that isn't an `api` door's, or a draft with no name or job.
+     */
     fun read(json: String): DoorDraft? {
-      val answer = runCatching { KiffClient.json.parseToJsonElement(json) }.getOrNull() as? kotlinx.serialization.json.JsonObject ?: return null
-      val id = (answer["draft_id"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content ?: return null
-      val body = answer["body"] as? kotlinx.serialization.json.JsonObject ?: return null
-      if ((body["kind"] as? kotlinx.serialization.json.JsonPrimitive)?.content != "api") return null
-      val drawn = body["draft"] as? kotlinx.serialization.json.JsonObject ?: return null
-      val raw = runCatching { KiffClient.json.decodeFromJsonElement(Raw.serializer(), drawn) }.getOrNull() ?: return null
-      val name = raw.name?.trim().orEmpty()
-      val job = raw.job?.trim().orEmpty()
+      val answer = runCatching { KiffClient.json.parseToJsonElement(json) }.getOrNull() as? JsonObject ?: return null
+      val id = text(answer["draft_id"]) ?: return null
+      val body = answer["body"] as? JsonObject ?: return null
+      if (!BODY_KEYS.containsAll(body.keys) || text(body["kind"]) != "api") return null
+      if ("draft_id" in body && text(body["draft_id"]) != id) return null
+      val drawn = body["draft"] as? JsonObject ?: return null
+      if (!DRAFT_KEYS.containsAll(drawn.keys)) return null
+      val name = text(drawn["name"])?.trim().orEmpty()
+      val job = text(drawn["job"])?.trim().orEmpty()
       if (name.isEmpty() || job.isEmpty()) return null
+      val fields = listOf(drawn, "fields") { field(it) } ?: return null
+      val outcomes = listOf(drawn, "outcomes") { text(it) } ?: return null
+      val said = drawn["text"]
+      val words = if (said == null) false else ((said as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull ?: return null)
       // RFC 8785: what's signed, and the same bytes sent.
       val canonical = Jcs.canonical(body).toByteArray(Charsets.UTF_8)
-      return DoorDraft(id, Draft(name, raw.fields, job, raw.outcomes, raw.text), canonical)
+      return DoorDraft(id, Draft(name, fields, job, outcomes, words), canonical)
+    }
+
+    private fun text(e: JsonElement?): String? = (e as? JsonPrimitive)?.takeIf { it.isString }?.content
+
+    /** A key that may be left out, else a list each of whose items [each] reads: one it can't is no list at all. */
+    private fun <T> listOf(o: JsonObject, key: String, each: (JsonElement) -> T?): List<T>? {
+      val e = o[key] ?: return emptyList()
+      return (e as? JsonArray)?.map { each(it) ?: return null }
+    }
+
+    private fun field(e: JsonElement): Field? {
+      val o = e as? JsonObject ?: return null
+      if (!FIELD_KEYS.containsAll(o.keys)) return null
+      val name = text(o["name"])?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+      val type = text(o["type"])?.takeIf { it in FIELD_TYPES } ?: return null
+      val max = o["max"]?.let { m ->
+        if (type != "string") return null
+        (m as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toLongOrNull()?.takeIf { it > 0 } ?: return null
+      }
+      val values = o["values"]?.let { v -> if (type != "enum") return null; listOf(o, "values") { text(it) } ?: return null }
+      if (type == "enum" && values.isNullOrEmpty()) return null
+      return Field(name, type, values, max)
     }
   }
 }
@@ -315,3 +422,16 @@ class DoorDraft(val id: String, val draft: Draft, val body: ByteArray) {
 /** The door an approved draft opened, and its first key, shown in this one answer only. */
 @Serializable
 data class AddedApiDoor(val door: Door, val key: IssuedKey)
+
+/** The door's answer settings, as sent to tafs cloud's `PATCH …/doors/{door}`: only the fields that change. */
+fun doorAnswersBody(replies: String? = null, provenSenders: Boolean? = null): ByteArray {
+  val fields = buildList {
+    replies?.let { add("\"replies\":\"$it\"") }
+    provenSenders?.let { add("\"proven_senders\":$it") }
+  }
+  return fields.joinToString(",", "{", "}").toByteArray()
+}
+
+/** Turning either setting on lets the taf answer someone outside with no one reading first: the fingerprint signs it. */
+fun doorAnswersWidens(replies: String?, provenSenders: Boolean?): Boolean = replies == "auto" || provenSenders == true
+

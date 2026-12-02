@@ -1,0 +1,1 @@
+- **Android 164's release notes**, in the 11 languages of the Play listing: the no-app approval card, a door taf's line, why a held reply waits, and hidden characters in health and connection lines.

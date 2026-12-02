@@ -1,0 +1,1 @@
+- **The permission desk's "who we are" answer names the company's registry code (tafs cloud).** It now reads "tafs is made by Kiff Agents OÜ, registry code 17372313, a company registered in Estonia.", in English and French, so the first message to an operator says exactly who writes. A test pins the name and the code in every language.

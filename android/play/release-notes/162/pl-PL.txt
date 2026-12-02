@@ -1,0 +1,3 @@
+• Drzwi e-mail, które mogą potwierdzić nadawcę, mają teraz dwa przełączniki: odpowiadaj na każdy potwierdzony adres i wysyłaj odpowiedzi samodzielnie. Włączenie któregokolwiek wymaga Twojego odcisku palca.
+• Anulowanie na stronie logowania aplikacji kończy teraz to logowanie, więc jego link nie może zostać dokończony później.
+• Gdy zmiana drzwi zostanie odrzucona, powód pojawia się teraz tam, gdzie dotknięto.

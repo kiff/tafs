@@ -79,6 +79,7 @@
     <string name="approval_cant_approve_none_enrolled">Apstiprināšanai šajā tālrunī vajag pirksta nospiedumu.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Pirkstu nospiedumu sensoru pašlaik nevar izmantot. Pēc brīža mēģini vēlreiz.</string>
     <string name="approval_cant_approve_unsupported">Šis tālrunis nevar apstiprināt. Apstiprini citā atbalstītā ierīcē.</string>
+    <string name="approval_card_words_missing">Trūkst KIFF formulējuma šai Card, tāpēc to nevar apstiprināt. Nekas netika apstiprināts.</string>
     <string name="approval_check_again">Pārbaudīt vēlreiz</string>
     <string name="approval_check_timed_out">Pirksta nospieduma pārbaudei beidzās laiks. Mēģini vēlreiz.</string>
     <string name="approval_continue_without">Turpināt bez apstiprinājumiem</string>
@@ -1111,6 +1112,12 @@
     <string name="connect_opening_sign_in">Atver pierakstīšanos…</string>
     <string name="connect_other_connections">Citi savienojumi</string>
     <string name="connect_other_connections_stay_connected_no">" Citi taf, kas izmanto %1$s, patur savu piekļuvi. Ja neviens cits taf tur neizmanto to pašu kontu, pierakstīšanās %2$s tiek atsaukta; citādi – kad tiek noņemts pēdējais."</string>
+    <string name="connect_picked_change">Izvēlēties, kuriem failiem tas piekļūst</string>
+    <string name="connect_picked_changing">Izvēlas failus…</string>
+    <string name="connect_picked_not_opened">Failu izvēles lapa neatvērās. Nekas nemainījās.</string>
+    <string name="connect_picked_nothing_picked">Neviens fails netika izvēlēts. Nekas nemainījās.</string>
+    <string name="connect_picked_reaches">Piekļūst tikai: %1$s</string>
+    <string name="connect_picked_sign">Ļaut %1$s piekļūt tikai: %2$s</string>
     <string name="connect_profile_words_not_read">KIFF formulējumu šim savienojumam nevarēja nolasīt. %1$s</string>
     <string name="connect_profile_words_unread">KIFF formulējums šim savienojumam vēl nav nolasīts. Nekas netika apstiprināts.</string>
     <string name="connect_prompt_connect">Pievienot %1$s aģentam %2$s</string>
@@ -1268,6 +1275,7 @@
     <string name="door_door_removed">Šīs durvis tika noņemtas.</string>
     <string name="door_doors_turn_pick_press_open">Durvis · pagriez, lai izvēlētos, nospied, lai atvērtu</string>
     <string name="door_footer">Uz durvīm var rakstīt ikviens. Tikai tie, ko tu savieno pārī, var dot %1$s darbu, un pārējo nosaka tā Card.</string>
+    <string name="door_held_reason_unread">Aizturēta iemesla dēļ, ko šī lietotne nevarēja nolasīt. Pirms sūtīšanas pārbaudiet atbildi.</string>
     <string name="door_hi_like_back_order">Sveiki, vēlos atpakaļ 15 $ par pasūtījumu T-3001.</string>
     <string name="door_ignore">Ignorēt</string>
     <string name="door_key_foot">%1$s. Ziņa tiek uzskatīta par viņu ziņu tikai tad, ja tas izpildās; visi pārējie klauvē.</string>

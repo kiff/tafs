@@ -91,6 +91,7 @@
   "door.door_removed": "Bu kapı kaldırıldı.",
   "door.doors_turn_pick_press_open": "Kapılar · seçmek için çevirin, açmak için basın",
   "door.footer": "Bir kapıya herkes yazabilir. {taf} taf'ına yalnızca eşleştirdiğiniz kişiler iş verebilir, gerisine Card'ı karar verir.",
+  "door.held_reason_unread": "Bu uygulamanın okuyamadığı bir nedenle bekletildi. Göndermeden önce yanıtı kontrol edin.",
   "door.hi_like_back_order": "Merhaba, T-3001 numaralı siparişin 15 $ iadesini istiyorum.",
   "door.ignore": "Yoksay",
   "door.key.foot": "{how}. Bir mesaj yalnızca bu geçerliyse onlardan sayılır; başka herkes kapıyı çalar.",

@@ -65,6 +65,12 @@ describe("a door's words", () => {
       state: "Open: messages from you and paired senders to refunds@tafs.example start work.",
       tap: "Tap to close the email door.",
       settings: "Paired senders and today's limits are below.",
+      // An email door that proves who writes: its two settings' lines, for the apps' switches.
+      proven_senders: { title: "Answers any proven address",
+        line: "Mail from someone you haven't paired runs the taf when their address is proven. Automatic mail never does, and each address gets at most 3 a day.",
+        on_prompt: "Let this taf answer anyone whose address is proven" },
+      replies: { title: "Sends its replies by itself", line: "Replies go out without waiting for you. A reply that links a document, names an app or names another sender still waits.",
+        on_prompt: "Let this taf send its replies by itself" },
     });
     expect(doorWords({ ...door, open: false }, app).tap).toBe("Tap to open the email door.");
   });

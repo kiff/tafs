@@ -1,0 +1,3 @@
+• Quando «Approva» non va a buon fine in un passaggio di Coach, il motivo ora appare sopra il pulsante, non nascosto sotto.
+• Nelle schermate in cui approvi una Card, i caratteri nascosti in un nome non possono più cambiare il modo in cui si legge un importo accanto.
+• «Consenti d'ora in poi» controlla tutto ciò che una Card apre prima che tu la approvi.

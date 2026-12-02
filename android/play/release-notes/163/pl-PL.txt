@@ -1,0 +1,3 @@
+• Gdy „Zatwierdź” nie przejdzie na kroku Coacha, powód jest teraz widoczny nad przyciskiem, a nie ukryty pod nim.
+• Na ekranach, na których zatwierdzasz Card, ukryte znaki w nazwie nie mogą już zmienić tego, jak czyta się kwotę obok.
+• „Zezwalaj od teraz” sprawdza wszystko, co otwiera Card, zanim ją zatwierdzisz.

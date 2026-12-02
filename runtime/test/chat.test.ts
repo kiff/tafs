@@ -80,6 +80,41 @@ async function jobRun(w: World, at: Date, report: string) {
 }
 
 describe("conversation", () => {
+  // 30 Nov: a chat quiet for half an hour opened a new one with none of the earlier messages, and the taf had lost the shop's
+  // page the person had given. kiff/agents now carries the quiet chat's last turns (kiff/agents#727); the thread says so,
+  // first in the new chat, in tafs cloud's words.
+  it("starts a chat that follows on from a quiet one with tafs cloud's line, and no other chat", async () => {
+    const w = world();
+    w.at(new Date(NOW.getTime() - 2 * 3600_000));
+    const first = await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "Buy pens at https://shop.example/pens" } });
+    expect(first.body.new_session).toBe(true);
+    w.at(NOW);
+    const next = await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "Buy again" } });
+    expect(next.body.new_session).toBe(true);
+    expect(next.body.session).not.toBe(first.body.session);
+    const r = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" });
+    const shown = r.body.messages.map((m: { from: string; kind: string; text: string; session: string; note?: boolean }) => [m.from, m.kind, m.text, m.session === next.body.session, m.note ?? false]);
+    expect(shown).toEqual([
+      ["owner", "message", "Buy pens at https://shop.example/pens", false, false],
+      ["taf", "continued", "Continued after a break: the taf can still see the last messages above.", true, true],
+      ["owner", "message", "Buy again", true, false],
+    ]);
+    const marker = r.body.messages[1];
+    expect(marker).toMatchObject({ id: `continued.${next.body.session}`, from: "taf", kind: "continued", session: next.body.session });
+    expect(marker.at <= r.body.messages[2].at).toBe(true);
+    // In the reader's language, as tafs cloud words it.
+    const fr = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana", headers: { "accept-language": "fr" } });
+    expect(fr.body.messages[1].text).toBe("Reprise après une pause : le taf voit toujours les derniers messages ci-dessus.");
+    // Going on in that chat adds no second line; a chat after one put away has none.
+    w.agents.sessions.find((x) => x.id === next.body.session)!.archived = true;
+    w.at(new Date(NOW.getTime() + 60_000));
+    const fresh = await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "Hello" } });
+    expect(fresh.body.new_session).toBe(true);
+    w.agents.sessions.find((x) => x.id === next.body.session)!.archived = false;
+    const after = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" });
+    expect(after.body.messages.filter((m: { kind: string }) => m.kind === "continued").map((m: { session: string }) => m.session)).toEqual([next.body.session]);
+  });
+
   it("reads the taf's runs and chats, oldest first, with each run's instruction marked", async () => {
     const w = world();
     const run = await jobRun(w, new Date(NOW.getTime() - 3 * 3600_000), "Refunded 3 orders.");

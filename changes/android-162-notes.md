@@ -1,0 +1,1 @@
+- Android 162's release notes name the answer switch in the app's own words in German, French, Spanish, Portuguese and Dutch, and German uses du as the app does.

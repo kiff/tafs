@@ -79,6 +79,7 @@
     <string name="approval_cant_approve_none_enrolled">Aprobarea are nevoie de o amprentă pe acest telefon.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Senzorul de amprentă nu poate fi folosit acum. Încercați din nou peste câteva momente.</string>
     <string name="approval_cant_approve_unsupported">Acest telefon nu poate aproba. Aprobați de pe alt dispozitiv compatibil.</string>
+    <string name="approval_card_words_missing">Lipsește textul KIFF pentru acest Card, așa că nu poate fi aprobat. Nu s-a aprobat nimic.</string>
     <string name="approval_check_again">Verificați din nou</string>
     <string name="approval_check_timed_out">Timpul pentru verificarea amprentei a expirat. Încercați din nou.</string>
     <string name="approval_continue_without">Continuați fără aprobări</string>
@@ -1111,6 +1112,12 @@
     <string name="connect_opening_sign_in">Se deschide conectarea…</string>
     <string name="connect_other_connections">Alte conexiuni</string>
     <string name="connect_other_connections_stay_connected_no">" Celelalte tafuri care folosesc %1$s își păstrează accesul. Dacă niciun alt taf nu folosește același cont acolo, conectarea este revocată la %2$s; altfel, când este eliminat ultimul."</string>
+    <string name="connect_picked_change">Alege fișierele la care are acces</string>
+    <string name="connect_picked_changing">Se aleg fișierele…</string>
+    <string name="connect_picked_not_opened">Pagina de alegere a fișierelor nu s-a deschis. Nu s-a schimbat nimic.</string>
+    <string name="connect_picked_nothing_picked">Nu a fost ales niciun fișier. Nu s-a schimbat nimic.</string>
+    <string name="connect_picked_reaches">Are acces doar la: %1$s</string>
+    <string name="connect_picked_sign">Permite ca %1$s să aibă acces doar la: %2$s</string>
     <string name="connect_profile_words_not_read">Textul KIFF pentru această conexiune nu a putut fi citit. %1$s</string>
     <string name="connect_profile_words_unread">Textul KIFF pentru această conexiune nu a fost citit încă. Nu s-a aprobat nimic.</string>
     <string name="connect_prompt_connect">Conectați %1$s la %2$s</string>
@@ -1268,6 +1275,7 @@
     <string name="door_door_removed">Această ușă a fost eliminată.</string>
     <string name="door_doors_turn_pick_press_open">Uși · rotiți pentru a alege, apăsați pentru a deschide</string>
     <string name="door_footer">Oricine poate scrie la o ușă. Doar persoanele pe care le asociați îi pot da lui %1$s de lucru, iar Cardul său decide restul.</string>
+    <string name="door_held_reason_unread">Reținut dintr-un motiv pe care această aplicație nu l-a putut citi. Verifică răspunsul înainte de a-l trimite.</string>
     <string name="door_hi_like_back_order">Bună, aș vrea 15 $ înapoi pentru comanda T-3001.</string>
     <string name="door_ignore">Ignorați</string>
     <string name="door_key_foot">%1$s. Un mesaj contează ca al lor doar când asta e adevărat; oricine altcineva bate la ușă.</string>

@@ -95,6 +95,50 @@ class BrowsingSetupTest {
     compose.onNodeWithTag("taf-browsing-switch").assertDoesNotExist()
   }
 
+  private fun browsing(extra: String) = KiffClient.json.decodeFromString<TafSetup>(
+    """{"browsing":{"sites":["portal.example"],"way":"cloud","way_words":{"title":"Cloud browser","line":"l"}$extra}}""",
+  ).browsing!!
+  private val sw = ""","switch":{"words":{"button":"Use your Chrome instead"},"ask":"Change File invoices to use my Chrome for portal.example."}"""
+  private val refused = ""","refused":{"words":"This site refused automated browsing.","sites":["portal.example"]}"""
+
+  /** docs/api.md, "A route a site refused has no switch": tafs cloud's line and the sites in the switch's place, never the button. */
+  @Test fun aRouteASiteRefusedReadsItsLineAndNeverTheSwitch() {
+    val plain = browsing(sw)
+    assertNull(plain.refused)
+    assertEquals("Use your Chrome instead", plain.switch?.words?.button)
+    val stopped = browsing(refused)
+    assertEquals("This site refused automated browsing.", stopped.refused?.words)
+    assertEquals(listOf("portal.example"), stopped.refused?.sites)
+    assertNull(stopped.switch)
+    val both = browsing(sw + refused)
+    assertNull("a refused route never offers the switch, even one sent with it", both.switch)
+    assertEquals("This site refused automated browsing.", both.refused?.words)
+    // A refusal in any shape stops the switch, even one with nothing to draw.
+    for (shape in listOf("""{"sites":["portal.example"]}""", """{"words":""}""", """{"words":7}""", "true", "[]", "\"yes\"", "{}")) {
+      val odd = browsing(sw + ""","refused":$shape""")
+      assertNull("nothing to draw: $shape", odd.refused)
+      assertNull("no switch: $shape", odd.switch)
+      assertEquals("Cloud browser", odd.wayWords?.title)
+    }
+    // Only null, or no refused at all, keeps the switch.
+    assertEquals("Use your Chrome instead", browsing(sw + ""","refused":null""").switch?.words?.button)
+    // Sites read one by one: one that isn't text or is blank is left out, direction marks go, and the line still shows.
+    val mixed = browsing(""","refused":{"words":"This site refused automated browsing.","sites":["${"\u202E"}portal.example",7,"  ",null,{"site":"x"},"www.portal.example"]}""")
+    assertEquals(listOf("portal.example", "www.portal.example"), mixed.refused?.sites)
+    val noSites = browsing(""","refused":{"words":"This site refused automated browsing.","sites":"portal.example"}""")
+    assertEquals(emptyList<String>(), noSites.refused?.sites)
+  }
+
+  @Test fun aRefusedRouteDrawsTheLineAndSitesWithNoButton() {
+    val asked = mutableListOf<String>()
+    compose.setContent { TafsTheme { BrowsingSection(browsing(sw + refused), onSwitch = { asked += it }) } }
+    compose.onNodeWithTag("taf-browsing-refused").assertIsDisplayed()
+    compose.onNodeWithText("This site refused automated browsing.").assertIsDisplayed()
+    compose.onNodeWithText("portal.example").assertIsDisplayed()
+    compose.onNodeWithTag("taf-browsing-switch").assertDoesNotExist()
+    assertTrue(asked.isEmpty())
+  }
+
   @Test fun aSiteThatNeedsYouSaysWhyAndOneSignedInDoesNot() {
     val sites = KiffClient.json.decodeFromString<TafSetup>(setup).connections[0].sites
     compose.setContent { TafsTheme { androidx.compose.foundation.layout.Column { sites.take(2).forEach { ConnectedSiteRow("g_7", it) } } } }

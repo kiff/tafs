@@ -1,0 +1,1 @@
+- **Brand kit: one more line, `check_unread` (tafs cloud).** When tafs couldn't check a brand kit, the apps draw tafs cloud's "tafs couldn't check this brand kit here, so nothing was signed. Try again later." in all 29 languages, instead of writing their own.

@@ -19,9 +19,11 @@ export interface ReceivedEmail {
   messageID: string;
   text: string | null;
   html: string | null;
-  /** Threading headers only: References and In-Reply-To. */
+  /** Threading headers: References and In-Reply-To. */
   references: string;
   inReplyTo: string;
+  /** Set: a header says a machine sent it (`automaticHeaders`). Nothing else of the headers is kept. */
+  auto: boolean;
   attachments: number;
   /** The sender check, computed by the receiving server, not read from the message. */
   auth: { spf: string; dkim: string; dmarc: string } | null;
@@ -43,6 +45,16 @@ export interface OutgoingEmail {
    * send, so nothing is added there.
    */
   notice?: boolean;
+  /**
+   * A door's own send (doors/send.ts): a taf's mail from its door to an address KIFF's Card allowed, answering no
+   * message of theirs, or one in its thread. Asked for by name of a self-hosted provider, which sends it under its own
+   * caps, apart from replies and notices (chutchut's `outbound`). Resend takes any send.
+   */
+  outbound?: boolean;
+  /** The same words drawn in the account's brand kit (mail.ts), sent after the text; only to a self-hosted provider. */
+  html?: string;
+  /** The HTML's logo, a PNG in base64, sent as a part of the mail named `logo`. */
+  logo?: string;
 }
 
 export interface EmailProvider {
@@ -96,6 +108,10 @@ export function emailProvider(apiKey: string, doFetch: Fetch = fetch, base = API
           from: e.from, to: [e.to], subject: e.subject, text: e.text,
           ...(e.inReplyTo ? { headers: { "In-Reply-To": e.inReplyTo, References: e.references || e.inReplyTo } } : {}),
           ...(e.notice && base !== API ? { notice: true } : {}),
+          ...(e.outbound && base !== API ? { outbound: true } : {}),
+          // A branded mail goes as HTML with its logo inside the mail only through a provider that sends it as one
+          // (chutchut's raw MIME); through Resend it goes as its text, as before.
+          ...(e.html && base !== API ? { html: e.html, ...(e.logo ? { logo: e.logo } : {}) } : {}),
         }),
       });
       if (!res.ok) throw new EmailError(res.status, `the email provider answered ${res.status}`);
@@ -124,10 +140,30 @@ export function parseReceived(raw: unknown): ReceivedEmail {
     html: typeof r.html === "string" ? r.html : null,
     references: header("references"),
     inReplyTo: header("in-reply-to"),
+    auto: automaticHeaders(header),
     attachments: Array.isArray(r.attachments) ? r.attachments.filter((a) => (a as { content_disposition?: unknown })?.content_disposition !== "inline").length : 0,
     auth: auth && typeof auth === "object" ? { spf: s(auth.spf), dkim: s(auth.dkim), dmarc: s(auth.dmarc) } : null,
     created: s(r.created_at),
   };
+}
+
+/**
+ * Whether a header says a machine sent the mail (RFC 3834's Auto-Submitted other than "no"; Precedence bulk, list or
+ * junk; a mailing list's List-Id or List-Unsubscribe; a bounce's empty Return-Path). Such mail is never answered on its
+ * own, so an auto-reply and a door never write to each other.
+ */
+export function automaticHeaders(header: (name: string) => string): boolean {
+  const submitted = header("auto-submitted").trim().toLowerCase();
+  if (submitted && !/^no\b/.test(submitted)) return true;
+  if (/^(bulk|list|junk)\b/.test(header("precedence").trim().toLowerCase())) return true;
+  if (header("list-id").trim() || header("list-unsubscribe").trim()) return true;
+  return header("return-path").replace(/\s/g, "") === "<>";
+}
+
+/** Whether an address is a machine's by its name: a bounce's or a no-reply sender's. */
+export function automaticAddress(addr: string): boolean {
+  const local = addr.slice(0, addr.lastIndexOf("@")).toLowerCase();
+  return /^(mailer-daemon|postmaster)$/.test(local) || /^(do-?not-?reply|no-?reply|no_reply|noreply)([+._-].*)?$/.test(local);
 }
 
 /**
@@ -168,6 +204,7 @@ export function emailArrival(e: ReceivedEmail, domain: string): Arrival | undefi
     ...(displayName(e.from) ? { name: displayName(e.from) } : {}),
     proven,
     ...(spoofed ? { spoofed } : {}),
+    ...(e.auto || automaticAddress(from) ? { auto: true } : {}),
     ...(e.subject ? { subject: e.subject.slice(0, 300) } : {}),
     text: body,
     attachments: e.attachments,

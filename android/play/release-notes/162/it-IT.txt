@@ -1,0 +1,3 @@
+• Una porta email che può verificare chi scrive ora ha due interruttori: rispondere a qualsiasi indirizzo verificato e inviare da sola le risposte. Attivarne uno richiede la tua impronta.
+• Annullare nella pagina di accesso di un'app ora chiude quell'accesso, così il suo link non può completarsi più tardi.
+• Quando una modifica a una porta viene rifiutata, il motivo ora appare dove hai toccato.

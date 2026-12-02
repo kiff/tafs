@@ -1,0 +1,1 @@
+- Android: on Coach's first step, the reason an Approve didn't go (such as "Sign in with KIFF again to approve from this phone.") is now shown above the button. It was drawn under the button, off screen, so Approve looked like it did nothing.

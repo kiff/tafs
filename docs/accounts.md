@@ -539,6 +539,18 @@ above. The app shows the words. Builds from before this show `words` as for any 
 - **Manage** opens the store's own subscriptions page. The app never links to buying outside the
   store. An account moved from Solo to Company is billed by KIFF. The app says when the Solo bought
   in a store still renews, and offers to cancel it there.
+- **Solo Plus and Solo Max** (`store.plans`, `store.plans_words`,
+  [contracts/kiff-usage-plans.json](../contracts/kiff-usage-plans.json)): Plan & usage lists KIFF's
+  plans only when KIFF sends more than Solo and marks exactly one as the account's (`current`), so
+  nothing shows while the `solo_tiers` switch is off.
+  - Each plan is drawn in KIFF's `name` and `line`, with the current one marked as KIFF marks it,
+    and KIFF's `no_rollover` line below. The app never decides the plan.
+  - **iPhone and iPad buy no tier in the app.** On a plan the App Store bills, someone who manages
+    billing gets **Manage**, Apple's own Subscriptions page, where a change between plans Apple
+    sells beside Solo is made. KIFF's `change_note` is drawn beside each other plan there, and only
+    there.
+  - A plan another store bills shows KIFF's `billed_elsewhere` and no control. The Mac shows the
+    plans the same way, with no control at all.
 
 ### Under the hood
 

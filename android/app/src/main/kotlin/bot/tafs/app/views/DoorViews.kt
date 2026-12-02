@@ -1,6 +1,8 @@
 package bot.tafs.app.views
 
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import bot.tafs.app.design.tapping
 import bot.tafs.app.model.Words
 import bot.tafs.app.drive.confirms
@@ -118,6 +120,13 @@ class DoorActions(
   val connectApp: (() -> Unit)? = null,
   /** Add to the setup: the taf's Improve in Coach, with tafs cloud's need in the message box (taf, words). Nothing is sent. */
   val addToSetup: ((String, String) -> Unit)? = null,
+  /** The taf's door tools, or their Cards (`send_connect`), given behind the fingerprint (taf). */
+  val giveDoorTools: suspend (String) -> Boolean = { false },
+  /**
+   * An email door's answer settings (taf, door, replies, proven senders, the fingerprint's words): on behind the fingerprint, off a
+   * tap. Only one of the two is given at a time.
+   */
+  val setAnswers: suspend (String, Door, String?, Boolean?, String) -> Unit = { _, _, _, _, _ -> },
 )
 
 /**
@@ -159,6 +168,7 @@ fun DoorsList(taf: Taf, state: AppState, actions: DoorActions, myEmail: String?)
     }
   }
   doors.error?.let { Text(it, style = scaled(13, color = Theme.no)) }
+  doors.sendConnect?.let { step -> SendConnectStep(step, doors.busy, doors.sendError) { scope.launch { actions.giveDoorTools(taf.id) } } }
 
   editing?.let { id -> doors.doors.firstOrNull { it.id == id } }?.let { door ->
     @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -173,6 +183,8 @@ fun DoorsList(taf: Taf, state: AppState, actions: DoorActions, myEmail: String?)
       ) {
         if (door.kind == "api" && bot.tafs.app.kiff.ApiDoorFeature.on) ApiDoorPanels(taf, door, doors, actions.api, onRemove = { removing = door })
         else DoorPanels(taf, door, doors, myEmail, actions, onPair = { pairing = door }, onRemove = { removing = door })
+        // What the door's service refused (a switch, open, unpair), in the sheet where it was tapped: the list's own line is under it.
+        doors.error?.let { Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(DOOR_SHEET_ERROR)) }
         Text(DoorWords.footer(taf.name), style = scaled(13, color = Theme.dim))
       }
     }
@@ -213,6 +225,36 @@ fun DoorsList(taf: Taf, state: AppState, actions: DoorActions, myEmail: String?)
       dismissButton = { TextButton({ removing = null }) { Text(Words.Common.cancel, color = Theme.soft) } },
       containerColor = Theme.panel,
     )
+  }
+}
+
+/**
+ * A taf's door tools and their Cards to give (`send_connect`, docs/doors.md, "Connecting them"), all in tafs cloud's and KIFF's
+ * words: the step's title and why, then a line for each tool to connect, or each Card in KIFF's own lines, and what any other
+ * address does. One button gives it behind the fingerprint; the app decides nothing about what's offered.
+ */
+@Composable
+internal fun SendConnectStep(step: bot.tafs.app.kiff.DoorSendConnect, busy: Boolean, error: String?, give: () -> Unit) {
+  Column(Modifier.fillMaxWidth().testTag("send-connect"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Text(step.words.title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
+    if (step.words.intro.isNotBlank()) Text(step.words.intro, style = scaled(13, color = Theme.soft))
+    step.connect?.lines?.forEach { Text("\u00b7 $it", style = scaled(13, color = Theme.ink)) }
+    step.card?.let { card ->
+      card.cardTitle?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, FontWeight.SemiBold, Theme.ink)) }
+      card.words.forEach { (title, lines) ->
+        if (title.isNotBlank()) Text(title, style = scaled(13, FontWeight.SemiBold, Theme.ink))
+        lines.forEach { Text(it, style = scaled(13, color = Theme.ink)) }
+      }
+    }
+    if (step.words.other.isNotBlank()) Text(step.words.other, style = scaled(13, color = Theme.dim))
+    bot.tafs.app.design.PrimaryButton(
+      Words.Approval.approveWith(bot.tafs.app.design.LocalBiometry.current),
+      give,
+      enabled = !busy && step.card?.unworded != true,
+      modifier = Modifier.confirms().testTag("send-connect-give"),
+    )
+    if (step.card?.unworded == true) Text(Words.Approval.cardWordsMissing, style = scaled(13, color = Theme.no))
+    error?.let { Text(it, style = scaled(13, color = Theme.no)) }
   }
 }
 
@@ -260,6 +302,13 @@ internal fun HeldReplyCard(reply: bot.tafs.app.kiff.HeldReply, busy: Boolean, se
   val scope = rememberCoroutineScope()
   Panel(stroke = Theme.amber.copy(alpha = 0.45f), modifier = Modifier.testTag("reply-" + reply.run)) {
     Text(words.line, style = scaled(14, FontWeight.SemiBold, Theme.ink))
+    // Why it waits, in tafs cloud's words, before the text and Send (one tap would send what they name): a site, an id or a person
+    // the reply names. Drawn with no direction character, since a host in it came from the reply. As the iPhone draws them.
+    reply.concerns.forEach {
+      Text(it, style = scaled(13, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag("reply-concern"))
+    }
+    // A reason tafs cloud sent that this build couldn't read: said, so it never reads as held only because the door asks first.
+    if (reply.heldConcerns.unread) Text(Words.Door.heldReasonUnread, style = scaled(13, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.testTag("reply-concern-unread"))
     reply.subject?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(13, FontWeight.Medium, Theme.soft)) }
     // The exact text: what Send signs the hash of, and all that goes.
     androidx.compose.foundation.text.selection.SelectionContainer {
@@ -378,7 +427,55 @@ private fun DoorPanels(taf: Taf, door: Door, doors: TafDoors, myEmail: String?, 
     }
     Text(Words.Door.removeDoor, style = scaled(14, FontWeight.Medium, Theme.no), modifier = Modifier.heightIn(min = 44.dp).confirms().tapping(onClick = onRemove).padding(top = 8.dp))
   }
+  DoorAnswers(taf, door, doors.busy, actions)
 }
+
+/**
+ * An email door's answer settings (docs/doors.md): "answers anyone proven" and "sends its replies by itself", each a switch drawn
+ * only with tafs cloud's words for it ([DoorSettingText.whole]). On asks for the fingerprint in tafs cloud's prompt; off is a tap.
+ */
+@Composable
+internal fun DoorAnswers(taf: Taf, door: Door, busy: Boolean, actions: DoorActions) {
+  if (door.kind != "email" || door.proof != "proven") return
+  val proven = door.words?.provenSenders?.takeIf { it.whole }
+  val replies = door.words?.replies?.takeIf { it.whole }
+  if (proven == null && replies == null) return
+  val scope = rememberCoroutineScope()
+  Panel {
+    proven?.let { w ->
+      DoorSettingRow(w, door.provenSenders, busy, Modifier.testTag(DOOR_PROVEN_SENDERS)) { on ->
+        scope.launch { actions.setAnswers(taf.id, door, null, on, w.onPrompt) }
+      }
+    }
+    replies?.let { w ->
+      DoorSettingRow(w, door.replies == "auto", busy, Modifier.testTag(DOOR_REPLIES_AUTO)) { on ->
+        scope.launch { actions.setAnswers(taf.id, door, if (on) "auto" else "ask", null, w.onPrompt) }
+      }
+    }
+  }
+}
+
+@Composable
+private fun DoorSettingRow(words: bot.tafs.app.kiff.DoorSettingText, on: Boolean, busy: Boolean, modifier: Modifier, change: (Boolean) -> Unit) {
+  Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      Text(words.title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
+      Text(words.line, style = scaled(13, color = Theme.soft))
+    }
+    Switch(
+      checked = on,
+      onCheckedChange = change,
+      enabled = !busy,
+      colors = SwitchDefaults.colors(checkedTrackColor = Theme.ok),
+      modifier = modifier.semantics { contentDescription = words.title },
+    )
+  }
+}
+
+/** Test tags for an email door's two answer switches, and for what its service refused, drawn in the door's own sheet. */
+const val DOOR_PROVEN_SENDERS = "door-proven-senders"
+const val DOOR_SHEET_ERROR = "door-sheet-error"
+const val DOOR_REPLIES_AUTO = "door-replies-auto"
 
 /** A door's app, as a small round badge: filled while open. */
 @Composable

@@ -37,6 +37,43 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   Pair makes the sender a key for their next message, never this one. That message
   still waits (`paired: true`), and the apps show it as "Paired · Do it or Ignore this
   message", not as a stranger waiting on the owner.
+- **A door that answers any proven sender** (`proven_senders`, an email door only, off unless set): an inbox
+  that answers whoever writes, such as a support address. **A reply to a sender who isn't paired names no site but
+  the owner's own:** the owner's mail domain and its subdomains (none when it's a shared mail host such as gmail.com, or
+  unknown). Any other host it names (a link of any scheme, past any userinfo and whatever its text says, a bare domain,
+  an address, or a word with a letter outside ASCII, read before and after NFKC; `hxxp`, `[.]` and spaced dots undone)
+  holds it for the owner as `off_list_link`, never sent (`hostsIn`, `concernsOf` in `guard.ts`). The writer's own
+  address is allowed. A paired sender's reply isn't checked. Replies go as plain text, and the taf is told to write no
+  Markdown; what it writes anyway is flattened before anything reads it, the check included (`plainText`: `**x**` and
+  `__x__` lose their marks, a heading its `#`, and a link `[text](url)` reads `text (url)`). **A reply that leaves part of the question for a person** ends with the line `TAFS_FOR_OWNER` (the door's
+  instruction says so): it's stripped wherever and however it's written, the rest goes to the writer, and their message
+  waits for the owner as a can't-do does (`cant_do: "partial"`, Needs you, the managing phones). desk@ (Email me) gets
+  one mail for the case once the reply went, "… is waiting for you": what waits for them on top, then what was sent. The
+  request reads "Replied at … · Waiting for you". A reply that's only the marker sends nothing and waits. While it's on, the door's `words.state` says so after
+  who starts work, in the switch's own line (`door_proven_line`). A sender who isn't paired runs as a key does, in
+  their own thread and session, never the owner's chat or another sender's, and the reply goes to them only,
+  when all of these hold; anything else is a knock, held for the owner as above:
+  - the door proves the mail is theirs (DMARC passed; a DMARC fail is spoofed; a From naming several mailboxes
+    proves none);
+  - it isn't a machine's: no `Auto-Submitted` other than `no`, no `Precedence: bulk|list|junk`, no `List-Id`
+    or `List-Unsubscribe`, no empty `Return-Path`, and a From that isn't `mailer-daemon`, `postmaster` or a
+    no-reply address. So an auto-responder and the door never write to each other;
+  - the day's runs for such senders are within 3 for that sender and 30 for the door. Past either, a knock;
+    past the door's 10 a day for anyone not paired, dropped, as below.
+
+  The taf's message says the writer isn't paired and only their address is proven, and to answer about their
+  own message only. Whether its replies wait for the owner is the door's `replies`: `ask` (the default) holds
+  each, `auto` sends each on its own (the content check still holds one that names the setup). One message,
+  one reply. Set both with `PATCH /v1/tafs/{taf}/doors/{door}` `{replies?: "ask"|"auto", proven_senders?:
+  boolean}`, by someone who manages the taf: turning either on is signed on the phone, as an `api` door's
+  steps are; turning either off isn't. The doors list carries both on each door, and an email door that proves
+  who writes carries each one's lines in `words.proven_senders` and `words.replies` (`{title, line, on_prompt}`,
+  in the person's language): the apps draw a switch for each only with those lines, never their own.
+  **On Android**, each shows as a switch on the door's screen (Setup › Starts when › Edit), only with all three
+  lines present. On asks for the fingerprint in `on_prompt`, signed over exactly the `PATCH` sent; off is a tap
+  (`AppModel.setDoorAnswers`, `DoorAnswersScreenTest`, `DoorsTest`). What tafs cloud refuses (a switch, the door's open
+  switch, an unpair) shows in red in that door's own sheet, where it was tapped (`DOOR_SHEET_ERROR`), as well as on
+  "Starts when" under it. The iPhone follows.
 - The door itself only ever writes to the key who wrote, in the same thread. Writing
   to anyone else is the taf's own action, through KIFF, under its Card, like any
   other tool call.
@@ -89,7 +126,27 @@ A taf's results go to the places set for it (`PUT /v1/tafs/{id}/results`):
   reply waits for its retry, the alert waits too. If the reply is given up on, the alert says it
   wasn't sent and that it can be sent again from the taf.
 - **`owner_email`:** an email to the owner, at the address their email door pairs, with the
-  taf's answer. It isn't sent when the owner wrote the message, since they get the reply.
+  taf's answer. It isn't sent when the owner wrote the message, since they get the reply. A reply
+  that's **held** for the owner (replies `ask`, a reply the content check flags, or a writer the taf
+  couldn't answer) is mailed too: "a reply to … is waiting for you", saying nothing was sent to the
+  writer. It offers no way to send: Send is the apps', behind the fingerprint (`mailOwnerHeld` in
+  `doors.ts`). So an owner whose desk is their mail sees what waits, not only a phone that manages
+  the taf. Nothing a stranger's mail shaped is live in it: a reply held over a concern (a link, an
+  app, another sender) is mailed with only why it waits, never its text; any other held text, and
+  the writer's name and subject, have their links, domains and addresses made inactive
+  (`hxxps://`, `[.]`, `defang`), except what the owner stands behind: their own mail domain and its subdomains (a
+  plain http(s) link whose every host is theirs, with no userinfo), and the writer's own address, stay as written;
+  and the name and subject are one line, cut short (`oneLine`).
+  **In the account's brand kit** (Account > Brand, signed; `mail.ts`), a door's email reply and both owner mails are
+  drawn in one layout, the same code for every account: the kit's logo inside the mail (`cid:logo`, never a URL) and
+  name, the AI line first in both parts, the words as the reply check judged them (escaped, never markup; a link only
+  for the owner's own site, its text equal to its target), the kit's signature, footer, company and links last. The
+  From's name is the kit's. The plain text comes first and says the same; a provider that sends only text (Resend)
+  gets the text, as before. Without a signed kit nothing changes. A held reason naming an off-list host names it
+  inactive.
+  Both owner mails, answered and held, are written in the account's kept language (English without one), from
+  `door_mail_*` in each language's words; the reasons a reply was held are codes (`concernsOf` in `guard.ts`) worded
+  there too (`door_concern_*`), so the apps' `concerns` on a held reply are in the person's language as well.
 
 Each place is sent once (`settle` in `doors.ts`). A place that fails is tried again alone on the
 same waits as the door's reply, so a reply already sent isn't sent again while the owner's email
@@ -258,6 +315,14 @@ screen: `SecureFlagPolicy.SecureOn` on the key's own dialog, `SecretWindowsTest`
 (`coachsDoorDraftIsDrawnFromTheBodyItSignsInCanonicalForm`, `approvingCoachsDoorDraftSignsExactlyItsBodyAndSendsThoseBytes`). Read again once a door was made
 from it, the card says tafs cloud's `draft_used` words as done (the ok colour, with no Approve), and a lapsed draft's
 `draft_lapsed` words as a problem (`aUsedDoorDraftReadsAsDoneNotAsAFailure`).
+**Every key it signs is drawn, or there's no card** (vectors/door-draft-keys.json, read by both phones). The whole `body` is
+signed, so `DoorDraft.read` gives no card, and so no Approve, when the body, its draft or a field carries a key the card doesn't
+draw (a key present with null counts), when a field can't be read (no name, a type other than string, number, boolean or enum,
+`max` off a string or not a positive whole number, `values` off an enum or not text, an enum without values), when `fields` or
+`outcomes` aren't lists of what they hold, when `text` isn't true or false, when the body's `draft_id` names another draft, or
+when it isn't an `api` door's. A string field's `max` is drawn ("order · string ≤ 40"). A key added to drafted doors later is
+drawn on every app first, with the vector, before tafs cloud sends it (`aDraftedDoorsBodyIsSignedOnlyWhenEveryKeyOfItIsDrawn`,
+iOS `testADraftedDoorsBodyIsSignedOnlyWhenEveryKeyOfItIsDrawn`).
 
 ### Setting up a deployment
 
@@ -282,6 +347,62 @@ Nothing here is on until the deployment sets it up. tafs cloud reads:
   sends only replies otherwise. Resend gets no such field.
 - `DOORS_WHATSAPP_REGION`: where WhatsApp stores a number's message content, set at
   its registration.
+
+## The door's own send
+
+A taf with an email door can write first, not only answer: to an address its Card allows, from the door's own address,
+through KIFF. Two tools on tafs cloud's own small MCP server (`POST /v1/doors/mcp`, `doors/send.ts`), registered with
+KIFF in verify mode with `to` as their resource argument, as Coach's tools are, but as the taf's own:
+
+- **`door_answer {answer_id, lang, to, in_reply_to?}`** sends a fixed answer from the door's library (`doors/library.ts`)
+  by id, in a language the library has it in. The taf writes no words: the subject, the text and the AI line on top
+  (in that language, `disclosureLines`) are tafs cloud's. The library is empty until its first approved set, so until
+  then every fixed answer is refused and goes to the owner.
+- **`door_send {to, subject, text, in_reply_to?}`** sends what the taf wrote, which starts with its AI line (kiff/agents
+  writes it in). Its Card holds every call for the owner, and tafs cloud sends it only on a permit KIFF minted from the
+  owner's approval of that held call (its `approval`): a written mail never goes on a Card's room alone.
+
+What KIFF checks, before the call reaches tafs cloud: `to` against the Card's list (`resources` on `to`), and its count.
+Both tools are `irreversible` in KIFF's classes, so their Card opens `irreversible`. What tafs cloud checks, on every
+call:
+
+- **KIFF's permit for exactly these arguments** (`verifyPermit`): its audience, tool and arguments' hash. A call without
+  it, or for other arguments, sends nothing. Its id is used up once the call has ended: KIFF mints one permit per
+  operation, so a send that failed is tried again under the same permit, and the operation still sends once.
+- **The sender:** the permit's agent is a taf of the account with an open email door, and the mail goes from that door's
+  address only. A taf without one sends nothing.
+- **`to` is one bare, lowercase ASCII address,** never rewritten, so the address KIFF matched is the one sent to. A name,
+  angle brackets, a space, a comma, a capital, a list or a letter from another script is refused.
+- **Who it may reach, bound here whatever the Card says** (a support desk's Card lists no recipients): an address paired
+  on the door gets an outbound mail; anyone else only a reply to the message of theirs that `in_reply_to` names, which
+  the provider sends only to that message's writer, from the address it was written to.
+- **No header takes a line break:** `subject` is one line with no control character; `in_reply_to` is one Message-ID in
+  angle brackets.
+- **Once per KIFF operation:** the provider's idempotency key is the permit's operation, and its answer is kept, so a
+  retry sends nothing more. To a paired address, the provider sends it as `outbound`, under its own caps (chutchut).
+
+**Connecting them (`send_connect`).** The owner gives a taf its two tools and their Cards, the way Coach's connect step
+gives Coach's (`coach_tools_step`). The doors read (`GET /v1/tafs/{taf}/doors`) carries `send_connect` while the taf
+has an open email door and a tool isn't connected at this server yet, or a Card isn't in force:
+
+- **`connect`,** while a tool is missing: the batch for KIFF's gateway (`POST /v1/connections/batch`), one connection
+  per missing tool, named `door_answer_<taf>` and `door_send_<taf>` (the taf's id, lowercase, letters and digits), at
+  `/v1/doors/mcp` in verify mode, with `op` as the idempotency argument and `to` as the resource argument; and
+  `lines`, one per tool, saying what it does.
+- **`card`,** once both are connected: the draft of the Cards KIFF doesn't hold in force yet (`body`, for
+  `POST /v1/me/agent-drafts`, whose submit is the confirmation), with KIFF's own words for each (`cards`,
+  `card_title`). tafs cloud drafts them, never Coach, so what the step says holds: both open `irreversible` and hold
+  for the owner past their room; `door_answer`'s lists exactly the door's paired addresses on `to`, up to 10 a day;
+  `door_send`'s holds every call (a count of 0).
+- **`words`** (`title`, `intro`, `other`): the step's words in the person's language.
+
+`door_answer` is offered only with 1 to 100 paired addresses, which its Card can list (KIFF's most on one scope);
+otherwise only `door_send`. It's read from KIFF each time: gone once both tools are connected and both Cards are in
+force, and when KIFF doesn't answer the doors read without it. A same-named connection at another server doesn't count
+as connected. Only for a taf's managers, like the rest of the read, and only where the door's send is served.
+Only this draft covers a door tool: an approval in tafs refuses a Coach draft whose Cards cover any `door_answer_…` or
+`door_send_…`, even one in force already (`door_tool`, a redraft), so no second Card holds a door tool looser than
+the step said.
 
 ## Slack
 

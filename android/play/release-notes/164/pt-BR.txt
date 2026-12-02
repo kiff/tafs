@@ -1,0 +1,4 @@
+• Ao aprovar um taf sem nenhum app conectado, agora aparece o que isso significa: ele não pode agir em nenhum app nem movimentar dinheiro.
+• Um taf que trabalha a partir das suas portas e do seu chat agora indica isso.
+• Uma resposta retida para você agora mostra por que está esperando, antes de você enviá-la.
+• Caracteres ocultos não podem mais mudar como são lidas as linhas de estado de um taf, seus botões de correção ou seus apps conectados.

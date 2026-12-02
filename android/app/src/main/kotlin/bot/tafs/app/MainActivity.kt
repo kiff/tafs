@@ -543,6 +543,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   var deletingAccount by rememberSaveable { mutableStateOf(false) }
   var showingDevices by rememberSaveable { mutableStateOf(false) }
   var showingChromes by rememberSaveable { mutableStateOf(false) }
+  var showingBrand by rememberSaveable { mutableStateOf(false) }
   // Files (docs/android-app.md, Files), over tafs cloud's routes.
   val files = remember { bot.tafs.app.files.FilesModel(model.filesStore, bot.tafs.app.model.ErrorWords::of) }
   val filesShowing = files.state.collectAsState().value.showing
@@ -647,6 +648,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       connectApp = { showingConnectApps = true },
       // Add to the setup, for a writer the taf couldn't answer because it needs a folder or a sheet: Improve, pre-filled.
       addToSetup = model::askCoachAbout,
+      giveDoorTools = model::giveDoorTools,
+      setAnswers = { taf, door, replies, proven, reason -> model.setDoorAnswers(taf, door, replies, proven, reason) },
       dismissError = model::dismissDoorsError,
       loadKnob = model::loadKnob,
       runNow = { taf -> model.runNow(taf); model.loadKnob(taf) },
@@ -1120,6 +1123,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         onFocused = { settingsFocus = null },
         onFiles = { showingSettings = false; filesFromAccount = true; files.show() },
         onChromes = { showingSettings = false; showingChromes = true },
+        onBrand = { showingSettings = false; showingBrand = true },
+        onLoadBrand = { scope.launch { model.loadBrand() } },
         onLoadChromes = { scope.launch { model.refreshChromes() } },
         onLoadCodeSignIn = { scope.launch { model.loadCodeSignIn() } },
         onCodeSignInOff = { scope.launch { model.turnCodeSignInOff() } },
@@ -1130,6 +1135,12 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
     if (showingPeople) PeopleGroupsSheet(state, people, onClose = { showingPeople = false })
     if (!wide && filesShowing) {
       bot.tafs.app.views.FilesSheet(files, onClose = { files.close(); if (filesFromAccount) showingSettings = true; filesFromAccount = false }, seeInChat = filesSeeInChat)
+    }
+    if (showingBrand) {
+      bot.tafs.app.views.BrandSheet(
+        state.brand, canManage = state.canManageCards, load = { model.loadBrand() }, check = model::checkBrand, upload = model::uploadBrandLogo,
+        logo = model::brandLogo, sign = model::signBrand, onClose = { showingBrand = false; showingSettings = true },
+      )
     }
     if (showingChromes) {
       bot.tafs.app.views.ChromesSheet(

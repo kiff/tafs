@@ -1,0 +1,2 @@
+• Si las reglas de Coach no llegan, la app ahora lo dice en lugar de ofrecer Aceptar, y puedes volver a intentarlo.
+• Conectar apps: si los tafs eliminados no se pueden leer en ese momento, la app ahora lo indica en lugar de no mostrar nada para limpiar.

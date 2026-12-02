@@ -1,0 +1,1 @@
+- tafs cloud: a card Coach wrote wrong and sends again right away reads as not made in the chat, never as a failed step.

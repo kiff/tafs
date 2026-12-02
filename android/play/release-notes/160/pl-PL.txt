@@ -1,0 +1,3 @@
+• Obowiązująca Card jest teraz pokazywana słowami KIFF, razem z jej regułą zakupów.
+• Notatki tafs cloud w czacie tafa są teraz pokazywane jako notatki, nigdy jako słowa tafa.
+• Gdy strona odrzuca przeglądarkę tafa, aplikacja teraz o tym mówi, zamiast proponować zmianę.

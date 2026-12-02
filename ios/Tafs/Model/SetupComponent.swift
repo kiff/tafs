@@ -87,6 +87,10 @@ struct SetupComponent: Decodable, Equatable {
     var tafID: String? = nil
     /// A door card's draft (Coach's `taf_door_api`), read from tafs cloud by this id: the card carries no words of Coach's.
     var draftID: String? = nil
+    /// On a taf with no app's approval (a `draft`, no `grant`), the version of KIFF's draft that tafs cloud read when it
+    /// gave the card its words (`draft_version`, docs/api.md): what Approve sends as `shown_draft`, so a draft changed
+    /// since is read again, never approved under the old card's words.
+    var draftVersion: String? = nil
     /// The run pauses on this card: `owner` (the owner's answer) or `service` (a service's). None: the run
     /// goes on past it (kiff/agents' cards from before this say nothing, and the card's type decides).
     var waits: String? = nil
@@ -166,7 +170,43 @@ struct SetupComponent: Decodable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case type, id, title, text, tone, steps, options, questions, grant, draft, service, taf, tools, yes, no, note, version, waits, connection, signs, wider, agrees
-        case tafID = "taf_id", draftID = "draft_id"
+        case tafID = "taf_id", draftID = "draft_id", draftVersion = "draft_version"
+    }
+
+    /// An approval for a taf with no app (docs/api.md): it names KIFF's draft and no grant, so nothing of planque's
+    /// says what it approves. As Android's `isNoAppCard`.
+    var isNoApp: Bool {
+        type == .approval && (grant ?? "").trimmingCharacters(in: .whitespaces).isEmpty
+            && !(draft ?? "").trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    /// What a no-app approval says it approves, as tafs cloud checked it: its `title` ("Set up …") and `text`, only
+    /// on its mark that this fingerprint signs the draft (`signs.card: true`) and with the draft's version it read.
+    /// tafs cloud drops any other words a card came with, and the phone draws only these, with no direction
+    /// character. None, and the card offers no Approve: no words drawn, no signature.
+    struct NoAppWords: Equatable {
+        let title: String
+        let text: String
+        let draftVersion: String
+    }
+
+    /// The words a no-app card may be approved under: tafs cloud's checked words, and the phone's own read of KIFF's draft
+    /// agreeing with them, unsigned, holding no Card, at the very version the words were read at (`draft_version`). Two
+    /// sources, so a "no Card" the fingerprint approves is never vouched for by tafs cloud alone. None, and no Approve.
+    func noAppApprovable(draft: KIFFClient.AgentDraft?) -> NoAppWords? {
+        guard let words = noAppWords, let draft, draft.id == self.draft, !draft.signed,
+              draft.version == words.draftVersion, draft.cards?.isEmpty == true else { return nil }
+        return words
+    }
+
+    var noAppWords: NoAppWords? {
+        guard isNoApp, signs?.card == true else { return nil }
+        func line(_ s: String?) -> String? {
+            let v = KIFFMapping.visible(s ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            return v.isEmpty ? nil : v
+        }
+        guard let title = line(title), let text = line(text), let version = line(draftVersion) else { return nil }
+        return NoAppWords(title: title, text: text, draftVersion: version)
     }
 
     /// Where a sign-in goes, as the app shows it: from the card's service, never from

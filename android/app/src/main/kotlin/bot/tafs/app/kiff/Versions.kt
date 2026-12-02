@@ -204,6 +204,8 @@ data class DraftGrant(
    * doesn't is never signed here (docs/allow-from-now-on.md).
    */
   val opens: List<kotlinx.serialization.json.JsonElement>? = null,
+  /** A purchase rule (KIFF's `purchase`): only KIFF's lines word it, so a grant with one needs them, as one that opens does. */
+  val purchase: kotlinx.serialization.json.JsonElement? = null,
 ) {
   /** Its openings as comparable text, each a canonical JSON object, in order. */
   val openTerms: List<String> get() = opens.orEmpty().map { Jcs.canonical(it) }.sorted()
@@ -286,6 +288,13 @@ data class DraftCard(
   /** Past a limit, the call asks the owner first: the lines say so, as KIFF's own words do. */
   val asksPastLimits: Boolean get() = onExceed == "owner"
 
+  /**
+   * KIFF's lines as the signing screens draw them ([KiffMapping.shownLines]): no direction character, so a shop's or payee's
+   * name in a line can't reorder how an amount beside it reads at the moment of signing, and a line left blank dropped. Lines
+   * that are all blank are none: the Card is then worded by the app, or refused as unworded ([AgentDraft.opensUnworded]).
+   */
+  val kiffShown: List<String> get() = KiffMapping.shownLines(kiffLines)
+
   val isUnchanged: Boolean get() = unchanged == true && current != null
 
   /**
@@ -302,7 +311,7 @@ data class DraftCard(
    * suffix) reads as its name, once when the terms are the same, and by its terms when they differ: never an id.
    */
   fun lines(alike: Set<String>): List<String> {
-    kiffLines?.takeIf { it.isNotEmpty() }?.let { return it }
+    kiffShown.takeIf { it.isNotEmpty() }?.let { return it }
     val out = mutableListOf<String>()
     for (g in grants.orEmpty()) {
       val name = KiffMapping.name(g.action, g.title)
@@ -391,6 +400,25 @@ data class AgentDraft(
 
   /** Signed, and with a Card to name: what a signed approval's folded line names and lists. */
   val signedCard: Boolean get() = signed && noTools != true
+
+  /**
+   * A Card that opens a category (K4: irreversible, delete, money) or is scoped to named values (`resources`: "only to: …"),
+   * and comes without KIFF's own lines: a new Card's terms, the terms in force it revises, or a Card it retires. Only KIFF's
+   * lines word an opening ("May do what can't be undone") or a scope; the app's own lines don't, so drawn here it would read
+   * as a Card that opens nothing, or that may act on anything. [KiffClient.draft] refuses such a draft before anything is
+   * drawn or signed. The name is the iPhone's and the Mac's, for the same rule.
+   */
+  val opensUnworded: Boolean
+    get() {
+      // KIFF's lines as drawn: blank or direction-only lines are no words, so they never stand in for an opening's.
+      fun unworded(lines: List<String>?, grants: List<DraftGrant>?) =
+        KiffMapping.shownLines(lines).isEmpty() && grants.orEmpty().any {
+          !it.opens.isNullOrEmpty() || it.resources != null || (it.purchase != null && it.purchase !is kotlinx.serialization.json.JsonNull)
+        }
+      fun unworded(t: DraftTerms?) = t != null && unworded(t.kiffLines, t.grants)
+      return cards.orEmpty().any { c -> unworded(c.kiffLines, c.grants) || unworded(c.current) } ||
+        retires.orEmpty().any { unworded(it.current) }
+    }
 
   /** Whether KIFF approved held call [id] with this confirm, so it's answered already. */
   fun approvedHold(id: String): Boolean = hold?.id == id && hold.status == "approved"

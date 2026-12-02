@@ -382,7 +382,7 @@ object CoachWords {
     val result = components.filter { it.component.type == "result" && it.answer?.at != null && (session == null || it.session == session) }
       .maxByOrNull { it.answer!!.at!! } ?: return false
     val answeredAt = result.answer!!.at!!
-    if (messages.none { it.from == ChatMessage.From.taf && it.session == result.session && it.at > answeredAt }) return false
+    if (messages.none { it.from == ChatMessage.From.taf && it.kind != ChatMessage.Kind.note && it.session == result.session && it.at > answeredAt }) return false
     return messages.none { it.from == ChatMessage.From.owner && it.at > answeredAt }
   }
 
@@ -403,7 +403,7 @@ object CoachWords {
       // wrote after the answer stay below it. Coach's message is dated when it was written, after the card appeared.
       val nextOwner = messages.firstOrNull { it.from == ChatMessage.From.owner && it.at > c.firstAt }?.at
       val end = listOfNotNull(nextOwner, c.answer?.at).minOrNull()
-      val after = messages.filter { it.from == ChatMessage.From.taf && it.session == c.session && it.at >= c.firstAt && (end == null || it.at < end) }
+      val after = messages.filter { it.from == ChatMessage.From.taf && it.kind != ChatMessage.Kind.note && it.session == c.session && it.at >= c.firstAt && (end == null || it.at < end) }
       return after.lastOrNull()?.at ?: c.firstAt
     }
     val placed = messages.map { ChatItem.Message(it) as ChatItem to it.at } +

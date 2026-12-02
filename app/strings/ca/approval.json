@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "Aprovar necessita una empremta en aquest telèfon.",
   "approval.cant_approve.temporarily_unavailable": "El sensor d'empremtes no es pot utilitzar ara mateix. Torna-ho a provar d'aquí a una estona.",
   "approval.cant_approve.unsupported": "Aquest telèfon no pot aprovar. Aprova des d'un altre dispositiu compatible.",
+  "approval.card_words_missing": "Falten les paraules de KIFF per a aquest Card, així que no es pot aprovar. No s'ha aprovat res.",
   "approval.check_again": "Torna a comprovar",
   "approval.check_timed_out": "S'ha esgotat el temps de la comprovació de l'empremta. Torna-ho a provar.",
   "approval.continue_without": "Continua sense aprovacions",

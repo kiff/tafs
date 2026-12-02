@@ -266,6 +266,25 @@ final class CoachToolsTests: XCTestCase {
         XCTAssertEqual(model.coachToolsError, Words.Version.outOfDateCard)
     }
 
+    /// A Coach Card that opens a category, drawn with none of KIFF's lines, is never given: the step asks no Face ID and
+    /// sends nothing, neither the batch nor the Cards, and says KIFF's words are missing. As Android's Give.
+    func testACardThatOpensWithoutKIFFsLinesIsGivenNothingAndAsksNoFaceID() async throws {
+        let signer = FaceIDSigner()
+        let opening = Self.read(state: "to_give")
+            .replacingOccurrences(of: #""cards":[{"id":"coach-checks","on_exceed":"refuse"}]"#,
+                                  with: #""cards":[{"id":"coach-desk","on_exceed":"owner","grants":[{"action":"door_send_d1","opens":[{"class":"irreversible"}]}]}]"#)
+            .replacingOccurrences(of: #""cards":[{"title":"Prüfungen","lines":["200 am Tag"]},{"nothing":true}]"#,
+                                  with: #""cards":[{"title":"Schreibtisch","lines":[]}]"#)
+        XCTAssertNotEqual(opening, Self.read(state: "to_give"))
+        let model = await model(opening, signer: signer)
+        StubProtocol.sent = []
+        let given = await model.giveCoachTools()
+        XCTAssertFalse(given)
+        XCTAssertTrue(signer.prompts.isEmpty, "no Face ID for a Card that can't be given")
+        XCTAssertTrue(StubProtocol.sent.filter { $0.httpMethod == "POST" }.isEmpty, "nothing sent, the batch included")
+        XCTAssertEqual(model.coachToolsError, Words.Approval.cardWordsMissing)
+    }
+
     /// The bytes compared are the bodies alone: words the step reads differently don't stop a Give.
     func testOnlyTheSignedBytesAreCompared() throws {
         let a = try XCTUnwrap(TafsCloud.CoachTools.read(Data(Self.read(state: "to_give").utf8)))

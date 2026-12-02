@@ -1,0 +1,39 @@
+{
+  "about": "Coach's drafted API door (docs/doors.md): the owner signs tafs cloud's whole `body` as bytes (`POST …/doors`), so an app draws every key of it or signs nothing. `keys` lists, by object, the only keys a body may carry; `field_types` the only types. A field's `max` (a string's most characters, a positive whole number) is drawn on a string only, and its `values` (text) on an enum only, which must have them. `outcomes` are text and `text` is true or false. A key that's present with null is a value like any other, and is refused where it doesn't belong. A `draft_id` in the body names the draft read. What's drawn is read from `body`, never from the copy beside it. Each case sets JSON pointers (RFC 6901) on the answer in contracts/doors-api-draft.json, then says whether the app may draw and sign it (`ok`).",
+  "contract": "contracts/doors-api-draft.json",
+  "keys": {
+    "body": ["kind", "draft_id", "draft"],
+    "draft": ["name", "fields", "job", "outcomes", "text"],
+    "field": ["name", "type", "max", "values"]
+  },
+  "field_types": ["string", "number", "boolean", "enum"],
+  "cases": [
+    { "name": "tafs cloud's draft as it is", "set": {}, "ok": true },
+    { "name": "the copy beside the body changed: never what's drawn", "set": { "/draft/name": "Something else" }, "ok": true },
+    { "name": "a string field with no max", "set": { "/body/draft/fields/0": { "name": "order", "type": "string" } }, "ok": true },
+    { "name": "a number field", "set": { "/body/draft/fields/0": { "name": "count", "type": "number" } }, "ok": true },
+    { "name": "no fields, no outcomes, no text", "set": { "/body/draft": { "name": "Order system", "job": "Check the return" } }, "ok": true },
+    { "name": "a key the body doesn't have (the first key's name)", "set": { "/body/key_name": "Ops" }, "ok": false },
+    { "name": "another key the body doesn't have", "set": { "/body/note": "x" }, "ok": false },
+    { "name": "a key the draft doesn't have", "set": { "/body/draft/auth": "none" }, "ok": false },
+    { "name": "a key a field doesn't have", "set": { "/body/draft/fields/0/required": true }, "ok": false },
+    { "name": "a key the draft doesn't have, null", "set": { "/body/draft/auth": null }, "ok": false },
+    { "name": "a field that isn't an object", "set": { "/body/draft/fields/1": 7 }, "ok": false },
+    { "name": "fields that aren't a list", "set": { "/body/draft/fields": { "order": "string" } }, "ok": false },
+    { "name": "a type that isn't one", "set": { "/body/draft/fields/0/type": "date" }, "ok": false },
+    { "name": "a field with no name", "set": { "/body/draft/fields/0/name": "" }, "ok": false },
+    { "name": "a max on an enum", "set": { "/body/draft/fields/1/max": 3 }, "ok": false },
+    { "name": "a max of zero", "set": { "/body/draft/fields/0/max": 0 }, "ok": false },
+    { "name": "a max that's text", "set": { "/body/draft/fields/0/max": "40" }, "ok": false },
+    { "name": "a max that isn't whole", "set": { "/body/draft/fields/0/max": 40.5 }, "ok": false },
+    { "name": "values on a string", "set": { "/body/draft/fields/0/values": ["a"] }, "ok": false },
+    { "name": "an enum with null values", "set": { "/body/draft/fields/1/values": null }, "ok": false },
+    { "name": "an enum's value that isn't text", "set": { "/body/draft/fields/1/values/0": 1 }, "ok": false },
+    { "name": "an outcome that isn't text", "set": { "/body/draft/outcomes/0": 3 }, "ok": false },
+    { "name": "outcomes that aren't a list", "set": { "/body/draft/outcomes": "refunded" }, "ok": false },
+    { "name": "text that isn't true or false", "set": { "/body/draft/text": "no" }, "ok": false },
+    { "name": "the body names another draft", "set": { "/body/draft_id": "draft-other" }, "ok": false },
+    { "name": "a blank name", "set": { "/body/draft/name": " " }, "ok": false },
+    { "name": "another kind of door", "set": { "/body/kind": "email" }, "ok": false }
+  ]
+}

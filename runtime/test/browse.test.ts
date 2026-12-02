@@ -41,6 +41,47 @@ describe("the two ways a taf browses", () => {
       ask: "Change Month end to use the cloud browser for books.example." });
     expect(browsingOf({ name: "Mail" }, [mail])).toBeUndefined();
   });
+
+  // A taf that pays at checkouts runs in the hosted browser on purpose: in the owner's Chrome it would buy with their own
+  // card, outside its Card's purchase rule. It's never offered the switch to their Chrome; a taf in the cloud for another
+  // reason still is, and a refusal still says so.
+  it("never offers a taf that pays the switch to the owner's Chrome", () => {
+    const pays = browsingOf({ name: "Pens", browse: { way: "cloud", reason: "pays" } }, [cloud])!;
+    expect(pays.switch).toBeUndefined();
+    expect(pays.refused).toBeUndefined();
+    expect(pays.reason).toBe("pays");
+    expect(browsingOf({ name: "File invoices", browse: { way: "cloud", reason: "schedule", time: "08:00" } }, [cloud])!.switch!.words.button).toBe("Use your Chrome instead");
+    const refusedToo = browsingOf({ name: "Pens", browse: { way: "cloud", reason: "pays" } }, [{ ...cloud, browser_refused: [{ site: "supplier-portal.example" }] }])!;
+    expect(refusedToo).toMatchObject({ refused: { sites: ["supplier-portal.example"] } });
+    expect(refusedToo.switch).toBeUndefined();
+  });
+
+  // A site that refused the hosted browser (a captcha, a bot check, an access-denied or empty page) stopped that route.
+  // Moving the taf to the owner's Chrome would get past the site's answer: there's no switch, and the page says the site
+  // refused, in the person's language, in the switch's place. One rule, in tafs cloud; the apps draw what comes.
+  it("offers no switch to the owner's Chrome on a route a site refused, and says so in its place", () => {
+    const two: GrantView = { ...cloud, request: { agent: "files", browser: { sites: ["supplier-portal.example", "rail.example"] } } };
+    const refusedOne = { ...two, browser_refused: [{ site: "Rail.example", at: "2026-11-30T14:00:00Z", why: "captcha" }, { site: "rail.example", why: "empty" }] };
+    const b = browsingOf({ name: "File invoices" }, [refusedOne])!;
+    expect(b.switch).toBeUndefined();
+    expect(b.refused).toEqual({ words: "This site refused automated browsing.", sites: ["rail.example"] });
+    expect(browsingOf({ name: "File invoices" }, [refusedOne], "fr")!.refused!.words).toBe("Ce site a refusé la navigation automatisée.");
+    // Any report stops the switch, whatever its shape, and names a site: a host the grant lists by another name, or an
+    // entry with no readable site (then the grant's own sites). Only no report at all leaves the switch.
+    const refusedAs = (report: unknown) => browsingOf({ name: "File invoices" }, [{ ...two, browser_refused: report as GrantView["browser_refused"] }])!;
+    expect(refusedAs([{ site: "www.rail.example" }])).toMatchObject({ refused: { sites: ["www.rail.example"] } });
+    expect(refusedAs([{ site: 7 }, null])).toMatchObject({ refused: { sites: ["supplier-portal.example", "rail.example"] } });
+    expect(refusedAs({ site: "rail.example" })).toMatchObject({ refused: { sites: ["rail.example"] } });
+    expect(refusedAs([{ site: "checkout.rail.example" }, { site: "RAIL.example" }]).refused!.sites).toEqual(["rail.example", "checkout.rail.example"]);
+    for (const report of [[{ site: "www.rail.example" }], [{ site: 7 }, null], { site: "rail.example" }]) expect(refusedAs(report).switch).toBeUndefined();
+    for (const g of [two, { ...two, browser_refused: [] }]) {
+      const back = browsingOf({ name: "File invoices" }, [g])!;
+      expect(back.refused).toBeUndefined();
+      expect(back.switch!.words.button).toBe("Use your Chrome instead");
+    }
+    // A route already in the owner's Chrome keeps its way back to the cloud browser: the rule is about getting past a refusal.
+    expect(browsingOf({ name: "Month end" }, [{ ...chrome, browser_refused: [{ site: "books.example" }] }])!.switch!.words.button).toBe("Use the cloud browser instead");
+  });
 });
 
 // Coach's pick is a code from a closed list, worded by tafs cloud, never Coach's own sentence on an owner's row.
@@ -48,6 +89,7 @@ describe("Coach's pick of the way", () => {
   it("takes a way with a reason that goes with it, and the time for a schedule", () => {
     expect(browseOf({ way: "cloud", reason: "schedule", time: "08:00" })).toEqual({ way: "cloud", reason: "schedule", time: "08:00" });
     expect(browseOf({ way: "cloud", reason: "door" })).toEqual({ way: "cloud", reason: "door" });
+    expect(browseOf({ way: "cloud", reason: "pays" })).toEqual({ way: "cloud", reason: "pays" });
     expect(browseOf({ way: "chrome", reason: "signed_in", time: "08:00" })).toEqual({ way: "chrome", reason: "signed_in" });
     expect(browseOf(undefined)).toBeUndefined();
   });
@@ -56,6 +98,7 @@ describe("Coach's pick of the way", () => {
     expect(() => browseOf({ way: "hosted", reason: "door" })).toThrow(/way is "cloud"/);
     expect(() => browseOf({ way: "cloud", reason: "Because it runs at night." })).toThrow(/never your own words/);
     expect(() => browseOf({ way: "chrome", reason: "schedule", time: "08:00" })).toThrow(/goes with cloud, not chrome/);
+    expect(() => browseOf({ way: "chrome", reason: "pays" })).toThrow(/goes with cloud, not chrome/);
     expect(() => browseOf({ way: "cloud", reason: "schedule" })).toThrow(/HH:MM/);
     expect(() => browseOf({ way: "cloud", reason: "schedule", time: "8am" })).toThrow(/HH:MM/);
   });
@@ -63,6 +106,7 @@ describe("Coach's pick of the way", () => {
   it("words each reason in tafs cloud's words", () => {
     expect(reasonWords({ way: "cloud", reason: "schedule", time: "08:00" }, "File invoices")).toBe("Coach chose the cloud browser because File invoices runs at 08:00, when you may be away.");
     expect(reasonWords({ way: "chrome", reason: "occasional" }, "Month end")).toBe("Coach chose your Chrome because Month end runs only when you ask.");
+    expect(reasonWords({ way: "cloud", reason: "pays" }, "Test shop buyer")).toBe("Coach chose the cloud browser because Test shop buyer pays at checkouts for you, after you approve each purchase. In your Chrome, you'd pay yourself.");
   });
 
   it("shows the reason on the taf's setup only while it's for the way its grant has", () => {

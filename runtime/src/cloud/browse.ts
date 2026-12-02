@@ -54,8 +54,9 @@ export function waysView(grants: ReadonlyArray<Pick<GrantView, "provider" | "req
  * for that way, and the other way's button, an `ask_coach` with tafs cloud's words for Coach. Undefined for a taf that
  * doesn't browse.
  */
-export function browsingOf(taf: { name: string; browse?: Browse }, grants: ReadonlyArray<Pick<GrantView, "provider" | "request" | "status">>, lang: Lang = "en"): {
-  sites: string[]; way: Way; way_words: { title: string; line: string }; reason?: Reason; why?: string; chosen_by?: "coach"; switch: { words: { button: string }; ask: string };
+export function browsingOf(taf: { name: string; browse?: Browse }, grants: ReadonlyArray<Pick<GrantView, "provider" | "request" | "status" | "browser_refused">>, lang: Lang = "en"): {
+  sites: string[]; way: Way; way_words: { title: string; line: string }; reason?: Reason; why?: string; chosen_by?: "coach";
+  switch?: { words: { button: string }; ask: string }; refused?: { words: string; sites: string[] };
 } | undefined {
   const g = grants.find((x) => wayOf(x) && x.status === "connected") ?? grants.find((x) => wayOf(x));
   if (!g) return undefined;
@@ -65,18 +66,44 @@ export function browsingOf(taf: { name: string; browse?: Browse }, grants: Reado
   const site = sites.join(", ");
   // Coach's reason, only when it's for the way the grant has: a pick the owner changed since says nothing.
   const pick = taf.browse && taf.browse.way === way ? taf.browse : undefined;
+  // A site that refused the hosted browser stopped that route: moving it to the owner's Chrome would get past the site's
+  // answer, so there's no switch, and the taf page says the site refused, in the switch's place. One rule, here.
+  const refused = way === "cloud" ? refusedSites(g, sites) : [];
+  // A taf that pays at checkouts runs in the hosted browser on purpose (reason pays): in the owner's Chrome it would buy
+  // with their own card, outside its Card's purchase rule. So it's never offered the switch to their Chrome.
+  const pays = way === "cloud" && taf.browse?.reason === "pays";
   return { sites, way, way_words: wayWords(way, lang),
     ...(pick ? { reason: pick.reason, why: reasonWords(pick, taf.name, lang), chosen_by: "coach" as const } : {}),
-    switch: way === "cloud"
-      ? { words: { button: w.browse_switch_to_chrome }, ask: w.browse_switch_ask_chrome(taf.name, site) }
-      : { words: { button: w.browse_switch_to_cloud }, ask: w.browse_switch_ask_cloud(taf.name, site) } };
+    ...(refused.length ? { refused: { words: w.browse_refused, sites: refused } }
+      : pays ? {}
+      : { switch: way === "cloud"
+        ? { words: { button: w.browse_switch_to_chrome }, ask: w.browse_switch_ask_chrome(taf.name, site) }
+        : { words: { button: w.browse_switch_to_cloud }, ask: w.browse_switch_ask_cloud(taf.name, site) } }) };
+}
+
+/**
+ * The sites planque reports refused its hosted browser (GrantView.browser_refused), for the taf page to name: never
+ * empty when there's a report. Any report means the route was refused, whatever its shape: a refused host the grant
+ * lists by another name (www., a checkout host) or an entry with no readable site still stops the switch. The grant's
+ * own sites it names come first, in its order; then any other host named; else, the grant's sites.
+ */
+function refusedSites(g: Pick<GrantView, "browser_refused">, sites: readonly string[]): string[] {
+  const report = Array.isArray(g.browser_refused) ? g.browser_refused : g.browser_refused === undefined || g.browser_refused === null ? [] : [g.browser_refused];
+  if (!report.length) return [];
+  const named = [...new Set(report.flatMap((r) => (r && typeof r === "object" && typeof (r as { site?: unknown }).site === "string"
+    ? [((r as { site: string }).site).trim().toLowerCase()].filter(Boolean) : [])))];
+  const own = sites.filter((s) => named.includes(s.toLowerCase()));
+  const others = named.filter((n) => !sites.some((s) => s.toLowerCase() === n));
+  const out = [...own, ...others];
+  return out.length ? out : [...sites];
 }
 
 /**
  * Why Coach picked a way, as a code from a closed list, never Coach's sentence (docs/api.md, "Coach's pick, and why"):
- * each reason goes with one way. `schedule` names the time of the taf's first scheduled run (`time`, "HH:MM").
+ * each reason goes with one way. `schedule` names the time of the taf's first scheduled run (`time`, "HH:MM"). `pays`
+ * is a taf that pays at checkouts, asking the owner first each time: in their Chrome they'd pay themselves.
  */
-export const REASON_WAY = { schedule: "cloud", door: "cloud", signed_in: "chrome", occasional: "chrome" } as const satisfies Record<string, Way>;
+export const REASON_WAY = { schedule: "cloud", door: "cloud", pays: "cloud", signed_in: "chrome", occasional: "chrome" } as const satisfies Record<string, Way>;
 export type Reason = keyof typeof REASON_WAY;
 export interface Browse { way: Way; reason: Reason; time?: string }
 
@@ -104,6 +131,7 @@ export function reasonWords(b: Browse, taf: string, lang: Lang = "en"): string {
   switch (b.reason) {
     case "schedule": return w.browse_reason_schedule(taf, b.time ?? "");
     case "door": return w.browse_reason_door(taf);
+    case "pays": return w.browse_reason_pays(taf);
     case "signed_in": return w.browse_reason_signed_in(taf);
     case "occasional": return w.browse_reason_occasional(taf);
   }

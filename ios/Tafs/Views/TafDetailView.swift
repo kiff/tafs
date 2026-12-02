@@ -403,8 +403,26 @@ struct TafDetailView: View {
         CardStack(cards: cards, issuedBy: model.issuer(of: taf), color: Theme.tafColor(taf.colorIndex),
                   revoked: taf.card.revoked, front: $frontCard)
             .frame(maxWidth: .infinity)
-        // All of the front Card's limits: the face shows the main one.
-        CardLines(rules: shown?.rules ?? [])
+        // All of the front Card's limits: the face shows the main one. In KIFF's own words when tafs cloud sends
+        // them, as its owner signed it (its purchase rule included), drawn as sent, as a draft's are on the
+        // signing screens; otherwise the app's words for its rules.
+        if let blocks = shown?.lines, !blocks.isEmpty {
+            // One block for each KIFF Card it shows, apart, so a limit on each reads on each.
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(Array(block.enumerated()), id: \.offset) { _, line in
+                            Text(line).scaledFont(14).foregroundColor(Theme.ink)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+            }
+            .accessibilityIdentifier("card-signed-lines")
+        } else {
+            CardLines(rules: shown?.rules ?? [])
+        }
         // Its totals for each item apart ("1 call in any 7 days for each invoice id"), as tafs cloud says them.
         ForEach(shown?.eachItem ?? [], id: \.self) { line in
             Text(line).scaledFont(14).foregroundColor(Theme.ink)
@@ -538,8 +556,9 @@ struct RunsPanel: View {
             Panel {
                 Eyebrow(text: Words.Taf.runs)
                 if cloud.worksFromChat {
-                    // Its tools can't find its work by themselves (kiff/tafs#138): no schedule.
-                    Text(Words.Taf.worksFromChat)
+                    // Its tools can't find its work by themselves (kiff/tafs#138): no schedule. tafs cloud's line says where
+                    // its work comes from (its doors and its chat); the app's own only where it sends none.
+                    Text(model.taf(tafID)?.workLine ?? Words.Taf.worksFromChat)
                         .scaledFont(15).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                 } else {
                     // tafs cloud's words, with the day when it isn't today; the app's own only when it sends none.

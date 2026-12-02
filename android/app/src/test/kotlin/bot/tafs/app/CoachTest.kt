@@ -411,5 +411,7 @@ class CoachTest {
     assertFalse(CoachWords.handedOver(listOf(asked, closing), listOf(result), "s2"))
     // Coach's words in another session don't count.
     assertFalse(CoachWords.handedOver(listOf(asked, closing.copy(session = "s9")), listOf(result), null))
+    // tafs cloud's own line (a note) after the answer isn't Coach speaking: still at work.
+    assertFalse(CoachWords.handedOver(listOf(asked, closing.copy(kind = ChatMessage.Kind.note)), listOf(result), "s1"))
   }
 }

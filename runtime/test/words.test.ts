@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { baseLanguage, coverage, FULL_LANGUAGES, LANGUAGES, languageFrom, ownerLanguageIn, ownerLanguageLine, PARTIAL_LANGUAGES, plural, PRIORITY_PREFIXES, withLanguage, withZone, wordsIn, writtenIn } from "../src/cloud/words/index.js";
+import { baseLanguage, coverage, FULL_LANGUAGES, LANGUAGES, languageFrom, ownerLanguageIn, ownerLanguageLine, PARTIAL_LANGUAGES, plural, WHOLE_PARTIAL_LANGUAGES, PRIORITY_PREFIXES, withLanguage, withZone, wordsIn, writtenIn } from "../src/cloud/words/index.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { legalLinks } from "../src/cloud/sheet.js";
 import { jobById, systemPrompt } from "../src/jobs.js";
@@ -51,14 +51,17 @@ const ARGS: Record<string, unknown[][]> = {
     ["Gmail", "ana@example.com", ["Rae"], 2], ["Gmail", "ana@example.com", [], 1], ["Gmail", "ana@example.com", ["Rae"], 5]],
   brief_by: [[{ hm: "12:00" }], [{ hm: "12:00", day: "Fri" }]],
   removal_stays: [["Stripe", ["Chargebacks"]], ["Stripe", ["Chargebacks", "Refunds"]]],
+  "brand.sign_prompt": [["Acme support", ["acme.example", "play.google.com"]], ["Acme support", []]],
+  "brand.refused.logo_bytes": [["300 kB"]],
 };
 
 /** Each word filled in: a string, or a function's answer for sample values. */
-function sample(v: unknown, key = ""): string[] {
+function sample(v: unknown, key = "", path = key): string[] {
   if (typeof v === "string") return [v];
-  if (Array.isArray(v)) return v.flatMap((x) => sample(x, key));
+  if (Array.isArray(v)) return v.flatMap((x) => sample(x, key, path));
   // A group of lines (a Card's window words): each of its lines, in order.
-  if (v && typeof v === "object") return Object.values(v).flatMap((x) => sample(x, key));
+  // A nested line takes its own sample arguments when it has them ("brand.sign_prompt"), else its group's.
+  if (v && typeof v === "object") return Object.entries(v).flatMap(([k, x]) => sample(x, ARGS[`${path}.${k}`] ? `${path}.${k}` : key, `${path}.${k}`));
   if (typeof v !== "function") return [];
   const f = v as (...a: unknown[]) => string;
   if (ARGS[key]) return ARGS[key].map((a) => f(...a));
@@ -140,7 +143,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
   const SAME_AS_ENGLISH: Record<string, string[]> = {
     // "Company" is a plan name, kept in every language (docs/languages.md); the seats around it are translated.
     // "25 min" and "5 h" are written alike in most of the eight (Dutch writes "5 u", Polish "5 godz.").
-    all: ["cr_company", "waiting_minutes", "waiting_hours", "doing_titled", "sheet_sha", "your_turn_ask"], // your_turn_ask: the taf's own words in the language's quotes, “…” in many; doing_titled: the tool's own title and "…"; sheet_sha: "SHA-256" is its name everywhere
+    all: ["cr_company", "waiting_minutes", "waiting_hours", "doing_titled", "sheet_sha", "your_turn_ask", "door_mail_reasons_join"], // door_mail_reasons_join: "; " joins the reasons in most languages; your_turn_ask: the taf's own words in the language's quotes, “…” in many; doing_titled: the tool's own title and "…"; sheet_sha: "SHA-256" is its name everywhere
     de: ["push_credits_title", "dial_app", "sheet_details"], // "Credits" is the German term in the glossary; "App" and "Details" are German too
     fr: ["cr_actions", "dial_app", "setup_notes", "setup_actions"], // "action", "actions", "note", "notes" and "App" are French words too
     es: ["dial_app"], // "App" is used as is
@@ -362,6 +365,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
       uruchomienie: ["uruchomienia", "uruchomieniu"], // "nie rozpoczęto uruchomienia", "przy następnym uruchomieniu"
       "próba": ["próbę"], // "uruchom wersję jako próbę"
       "połączenie": ["połączenia"], // "tekst KIFF dla tego połączenia", "stan połączenia"
+      oczekujące: ["oczekująca"], // a held reply (odpowiedź) is feminine: "Pozostaje oczekująca"
     },
   };
 
@@ -441,5 +445,18 @@ describe("Brazilian Portuguese, pt-BR over pt (docs/languages.md, Regional varia
   it("opens pt's legal pages: kiff.dev serves them per language, not per region", () => {
     expect(legalLinks("pt-BR")).toEqual({ terms: "https://kiff.dev/pt/terms", privacy: "https://kiff.dev/pt/privacy" });
     expect(legalLinks("pt")).toEqual(legalLinks("pt-BR"));
+  });
+});
+
+// Arabic, Hebrew and Urdu were written in full (an owner's Arabic review found English lines) and are kept so while they
+// stay partial for their recipes: a new line that leaves one of them reading English fails here (1 Dec: the door switches,
+// the owner mails and Home's door line had reached none of the three).
+describe("the partial languages written in full", () => {
+  it("have every line", () => {
+    for (const lang of WHOLE_PARTIAL_LANGUAGES) {
+      const own = writtenIn(lang) as Record<string, unknown>;
+      expect(Object.keys(en).filter((k) => own[k] === undefined), lang).toEqual([]);
+      expect(coverage(lang), lang).toBe(1);
+    }
   });
 });

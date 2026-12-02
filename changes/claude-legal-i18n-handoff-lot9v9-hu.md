@@ -1,0 +1,1 @@
+- Hungarian: the door's lines and the owner mails now speak to the owner as te, the way the rest of the Hungarian app does. They used to mix in the formal Ön.

@@ -78,6 +78,7 @@
     <string name="approval_cant_approve_none_enrolled">Одобрувањето бара отисок на овој телефон.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Сензорот за отисоци сега не може да се користи. Обиди се повторно за малку.</string>
     <string name="approval_cant_approve_unsupported">Овој телефон не може да одобрува. Одобри од друг поддржан уред.</string>
+    <string name="approval_card_words_missing">Зборовите на KIFF за оваа Card недостасуваат, па не може да се одобри. Ништо не е одобрено.</string>
     <string name="approval_check_again">Провери повторно</string>
     <string name="approval_check_timed_out">Проверката на отисокот истече. Обиди се повторно.</string>
     <string name="approval_continue_without">Продолжи без одобрувања</string>
@@ -1071,6 +1072,12 @@
     <string name="connect_opening_sign_in">Се отвора најавата…</string>
     <string name="connect_other_connections">Други врски</string>
     <string name="connect_other_connections_stay_connected_no">" Другите tafови што го користат %1$s го задржуваат пристапот. Ако ниеден друг taf не ја користи истата сметка таму, најавата се отповикува кај %2$s; инаку, кога ќе се отстрани последниот."</string>
+    <string name="connect_picked_change">Изберете до кои датотеки пристапува</string>
+    <string name="connect_picked_changing">Се избираат датотеки…</string>
+    <string name="connect_picked_not_opened">Страницата за избор на датотеки не се отвори. Ништо не се промени.</string>
+    <string name="connect_picked_nothing_picked">Не е избрана ниедна датотека. Ништо не се промени.</string>
+    <string name="connect_picked_reaches">Пристапува само до: %1$s</string>
+    <string name="connect_picked_sign">Дозволете %1$s да пристапува само до: %2$s</string>
     <string name="connect_profile_words_not_read">Зборовите на KIFF за оваа врска не можеа да се прочитаат. %1$s</string>
     <string name="connect_profile_words_unread">Зборовите на KIFF за оваа врска сè уште не се прочитани. Ништо не е одобрено.</string>
     <string name="connect_prompt_connect">Поврзи %1$s со %2$s</string>
@@ -1220,6 +1227,7 @@
     <string name="door_door_removed">Овие врата се отстранети.</string>
     <string name="door_doors_turn_pick_press_open">Врати · врти за да избереш, притисни за да отвориш</string>
     <string name="door_footer">Секој може да пишува на врата. Само луѓето што ги спаруваш можат да му дадат работа на %1$s, а неговиот Card одлучува за остатокот.</string>
+    <string name="door_held_reason_unread">Задржано од причина што оваа апликација не можеше да ја прочита. Проверете го одговорот пред да го испратите.</string>
     <string name="door_hi_like_back_order">Здраво, би сакал да ми се вратат 15 $ за нарачката T-3001.</string>
     <string name="door_ignore">Игнорирај</string>
     <string name="door_key_foot">%1$s. Пораката се брои како нивна само кога тоа важи; секој друг само тропа.</string>

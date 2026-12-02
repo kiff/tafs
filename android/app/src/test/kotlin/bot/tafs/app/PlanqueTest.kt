@@ -865,6 +865,26 @@ class PlanqueTest {
     assertNull("a read that worked clears why", m.state.value.draftErrors["dr_1"])
   }
 
+  // A door Card opens `irreversible`. Only KIFF's lines word that; without them the app's own would read as a Card that opens
+  // nothing, so Coach's card is refused before it's drawn, and Approve keeps waiting (it needs the draft).
+  @Test fun aCoachCardThatOpensACategoryWithoutKiffsLinesIsRefusedBeforeItsDrawn() = runTest {
+    reads()
+    val opens = """{"id":"dr_1","agent_id":"a1","status":"draft","version":"v3","label":"Desk",
+      "cards":[{"grants":[{"action":"door_send_d1","title":"Send an email","opens":[{"class":"irreversible"}]}]LINES}]}"""
+    transport.answer("GET /v1/me/agent-drafts/dr_1", 200, opens.replace("LINES", ""))
+    transport.answer("GET /v1/me/agent-drafts/dr_1", 200, opens.replace("LINES", ""","lines":["Send an email","May do what can't be undone"]"""))
+    val m = model()
+    m.loadDraft("dr_1")
+    assertNull(m.state.value.setupDrafts["dr_1"])
+    assertEquals(
+      "KIFF's draft of this Card couldn't be read. KIFF's words for this Card are missing, so it can't be approved. Nothing was approved.",
+      m.state.value.draftErrors["dr_1"],
+    )
+    m.loadDraft("dr_1")
+    assertEquals(listOf(listOf("Send an email", "May do what can't be undone")), m.state.value.setupDrafts.getValue("dr_1").cardLines)
+    assertNull(m.state.value.draftErrors["dr_1"])
+  }
+
   @Test fun aDraftThatChangedSinceItWasShownIsNotConfirmed() = runTest {
     reads()
     transport.answer(grants, 200, """{"grants":[${grant(status = "connected")}]}""")
@@ -1203,6 +1223,156 @@ class PlanqueTest {
     assertTrue(transport.requestsTo(approve).isEmpty())
     assertEquals("confirmed", bodyOf(transport.requestsTo(reportRoute).single()).getValue("result").jsonPrimitive.content)
     assertTrue(transport.requestsTo(answerRoute).isEmpty())
+  }
+
+  /** A taf with no app's card (docs/chat.md): KIFF's draft and no grant, marked by tafs cloud as signing the Card, or not. */
+  /** KIFF's draft for a no-app card, read into the model as the thread's read does: unsigned, no Card, at [version]. */
+  private suspend fun readNoAppDraft(m: AppModel, version: String = "v3", cards: String = "[]") {
+    transport.answer("GET /v1/me/agent-drafts/dr_1", 200, """{"id":"dr_1","agent_id":"mail-echo","status":"draft","version":"$version","cards":$cards}""")
+    m.loadDraft("dr_1")
+  }
+
+  private fun noAppCard(signs: String?, words: Boolean = true) = approvalComponent().copy(
+    grant = null, draft = "dr_1",
+    signsRead = signs?.let { KiffClient.json.parseToJsonElement(it) },
+    // tafs cloud's checked words, given with its mark: what the card draws and Approve signs under (docs/api.md).
+    title = if (words) "Set up Mail echo" else null,
+    text = if (words) "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up." else null,
+    draftVersion = if (words) "v3" else null,
+  )
+
+  /**
+   * A taf with no app is approved on its draft alone: the ask names the draft and the version shown and carries no grant key at
+   * all, the fingerprint signs only the Cards step for that draft, and KIFF's draft is confirmed. planque is never asked to approve.
+   */
+  @Test fun aNoAppCardSignsItsDraftAloneAndSendsNoGrant() = runTest {
+    reads()
+    // planque answers, holding no grant for this taf: there's no app to connect.
+    transport.answer(grants, 200, """{"grants":[]}""")
+    transport.answer(askRoute, 200, """{"outcome":"sign","ask":{"id":"ask_1","step":"cards","message":"tafs.cards.v1|t_01|dr_1|v3","reason":"Set up Mail echo to work only from its door, with no app or Card","kiff":{"draft":"dr_1","version":"v3"}}}""")
+    transport.answer("POST /v1/me/agent-drafts/dr_1/confirm", 200, """{"id":"dr_1","agent_id":"mail-echo","status":"confirmed","version":"v3","cards":[]}""")
+    transport.answer(reportRoute, 200, """{"outcome":"answered","answer":"approved","session":"s1","run":"r1"}""")
+    val m = model()
+    coachWithCard(m)
+    readNoAppDraft(m)
+    m.approveCoach(noAppCard("""{"card":true,"takes":"fingerprint"}"""), null, "v3")
+    val ask = bodyOf(transport.requestsTo(askRoute).single())
+    assertFalse("no grant key, not even null", ask.containsKey("grant"))
+    assertEquals("dr_1", ask.getValue("draft").jsonPrimitive.content)
+    assertEquals("v3", ask.getValue("shown_draft").jsonPrimitive.content)
+    assertFalse("nothing else is asked for", ask.containsKey("can"))
+    assertEquals(listOf("Set up Mail echo to work only from its door, with no app or Card"), auth.asked)
+    assertEquals("v3", bodyOf(transport.requestsTo("POST /v1/me/agent-drafts/dr_1/confirm").single()).getValue("version").jsonPrimitive.content)
+    assertTrue(transport.requestsTo(approve).isEmpty())
+    assertEquals("confirmed", bodyOf(transport.requestsTo(reportRoute).single()).getValue("result").jsonPrimitive.content)
+    assertNull(m.state.value.connecting)
+  }
+
+  /** Without tafs cloud's mark that it signs the Card, a card that only lacks a grant is never approved: nothing is asked or signed. */
+  @Test fun aNoAppCardWithoutTheMarkAsksNothing() = runTest {
+    for (signs in listOf(null, """{"card":false,"takes":"none"}""", """{"card":false}""")) {
+      reads()
+      val m = model()
+      coachWithCard(m)
+      m.approveCoach(noAppCard(signs), null, "v3")
+      assertTrue("$signs", transport.requestsTo(askRoute).isEmpty())
+      assertTrue("$signs", auth.asked.isEmpty())
+      assertEquals("$signs", bot.tafs.app.model.VersionWords.OUT_OF_DATE_CARD, m.state.value.coachNotes["a1"])
+    }
+  }
+
+  /** A no-app card signs its draft's Cards step and nothing else: a connection or tools step asked of it is refused before any prompt. */
+  @Test fun aNoAppCardRefusesAnyStepButItsCards() = runTest {
+    reads()
+    // planque answers, holding no grant for this taf: there's no app to connect.
+    transport.answer(grants, 200, """{"grants":[]}""")
+    transport.answer(askRoute, 200, """{"outcome":"sign","ask":{"id":"ask_1","step":"connect","message":"tafs.connect.v1|t_01|g1|$digest","reason":"Connect Stripe","planque":{"grant":"g1","body":{"digest":"$digest"}}}}""")
+    val m = model()
+    coachWithCard(m)
+    readNoAppDraft(m)
+    m.approveCoach(noAppCard("""{"card":true,"takes":"fingerprint"}"""), null, "v3")
+    assertTrue(auth.asked.isEmpty())
+    assertTrue(transport.requestsTo(approve).isEmpty())
+    assertTrue(transport.requestsTo(reportRoute).isEmpty())
+    assertEquals(bot.tafs.app.model.CoachWords.ASK_NOT_THIS_CARDS, m.state.value.coachNotes["a1"])
+  }
+
+  /**
+   * A no-app card waits on no planque grant once tafs cloud gave it its words, and is offered only under them: its mark, a title,
+   * a text and the draft version they were read at. Without them it's read again like any card, and offers nothing to sign.
+   */
+  @Test fun aNoAppCardIsOfferedOnlyUnderTafsCloudsCheckedWords() {
+    val marked = noAppCard("""{"card":true,"takes":"fingerprint"}""")
+    val shown = { c: bot.tafs.app.kiff.SetupComponent -> bot.tafs.app.kiff.ShownComponent(java.time.Instant.EPOCH, "s1", "r1", c) }
+    assertTrue(AppModel.cardsWaiting(listOf(shown(marked)), emptyList()).isEmpty())
+    assertEquals(setOf("a1"), AppModel.cardsWaiting(listOf(shown(noAppCard("""{"card":true,"takes":"fingerprint"}""", words = false))), emptyList()))
+    // KIFF's draft as this phone read it: unsigned, no Card, at the words' version.
+    val read = KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>("""{"id":"dr_1","agent_id":"mail-echo","status":"draft","version":"v3","cards":[]}""")
+    val words = bot.tafs.app.views.noAppOffered(marked, read)!!
+    assertEquals("Set up Mail echo", words.title)
+    assertEquals("v3", words.draftVersion)
+    assertNull("no mark", bot.tafs.app.views.noAppOffered(noAppCard(null), read))
+    assertNull("marked false", bot.tafs.app.views.noAppOffered(noAppCard("""{"card":false}"""), read))
+    assertNull("nothing to sign", bot.tafs.app.views.noAppOffered(noAppCard("""{"card":true,"takes":"none"}"""), read))
+    assertNull("no words", bot.tafs.app.views.noAppOffered(noAppCard("""{"card":true,"takes":"fingerprint"}""", words = false), read))
+    assertNull("no text", bot.tafs.app.views.noAppOffered(marked.copy(text = " "), read))
+    assertNull("no version", bot.tafs.app.views.noAppOffered(marked.copy(draftVersion = ""), read))
+    assertNull("a grant: not a no-app card", bot.tafs.app.views.noAppOffered(marked.copy(grant = "g1"), read))
+    // The phone's own read of KIFF's draft, which the words alone never replace.
+    assertNull("draft not read", bot.tafs.app.views.noAppOffered(marked, null))
+    assertNull("Cards unread", bot.tafs.app.views.noAppOffered(marked, read.copy(cards = null)))
+    assertNull("a Card in the draft", bot.tafs.app.views.noAppOffered(marked, KiffClient.json.decodeFromString(draft)))
+    assertNull("already confirmed", bot.tafs.app.views.noAppOffered(marked, read.copy(status = "confirmed")))
+    assertNull("another version", bot.tafs.app.views.noAppOffered(marked, read.copy(version = "v4")))
+    // A direction mark in the words is drawn without it.
+    assertEquals("Set up Mail echo", bot.tafs.app.views.noAppOffered(marked.copy(title = "Set up Mail \u202Eecho"), read)!!.title)
+  }
+
+  /** Without tafs cloud's checked words (the card customer zero met on 163), Approve asks nothing and signs nothing. */
+  @Test fun aNoAppCardWithoutItsWordsAsksNothing() = runTest {
+    reads()
+    val m = model()
+    coachWithCard(m)
+    m.approveCoach(noAppCard("""{"card":true,"takes":"fingerprint"}""", words = false), null, "v3")
+    assertTrue(transport.requestsTo(askRoute).isEmpty())
+    assertTrue(auth.asked.isEmpty())
+    assertEquals(bot.tafs.app.model.VersionWords.OUT_OF_DATE_CARD, m.state.value.coachNotes["a1"])
+  }
+
+  /** The words alone never sign: KIFF's draft as this phone read it must agree, or nothing is asked or signed. */
+  @Test fun aNoAppCardWhoseDraftDisagreesAsksNothing() = runTest {
+    for ((version, cards) in listOf("v4" to "[]", "v3" to """[{"grants":[{"action":"create_refund_repg","title":"Refund a payment"}]}]""")) {
+      reads()
+      val m = model()
+      coachWithCard(m)
+      readNoAppDraft(m, version, cards)
+      m.approveCoach(noAppCard("""{"card":true,"takes":"fingerprint"}"""), null, "v3")
+      assertTrue("$version $cards", transport.requestsTo(askRoute).isEmpty())
+      assertTrue("$version $cards", auth.asked.isEmpty())
+      assertEquals(bot.tafs.app.model.VersionWords.OUT_OF_DATE_CARD, m.state.value.coachNotes["a1"])
+    }
+  }
+
+  /** Nor before KIFF's draft is read at all. */
+  @Test fun aNoAppCardWithItsDraftUnreadAsksNothing() = runTest {
+    reads()
+    val m = model()
+    coachWithCard(m)
+    m.approveCoach(noAppCard("""{"card":true,"takes":"fingerprint"}"""), null, "v3")
+    assertTrue(transport.requestsTo(askRoute).isEmpty())
+    assertTrue(auth.asked.isEmpty())
+  }
+
+  /** Approve sends the version tafs cloud read the words at, whatever version the screen passed. */
+  @Test fun aNoAppCardApprovesAtTheVersionItsWordsWereReadAt() = runTest {
+    reads()
+    transport.answer(grants, 200, """{"grants":[]}""")
+    transport.answer(askRoute, 500, """{"error":"stop here"}""")
+    val m = model()
+    coachWithCard(m)
+    readNoAppDraft(m)
+    m.approveCoach(noAppCard("""{"card":true,"takes":"fingerprint"}"""), null, "v1")
+    assertEquals("v3", bodyOf(transport.requestsTo(askRoute).single()).getValue("shown_draft").jsonPrimitive.content)
   }
 
   @Test fun aMessageThatIsntThisCardsIsRefusedBeforeAnyPrompt() = runTest {
@@ -2386,6 +2556,48 @@ class PlanqueTest {
     assertEquals("No fingerprint for the next 4 minutes", m.state.value.windowWords)
   }
 
+  /**
+   * The vendor's page takes the screen, and leaving drops the window the step rode (`wentToBackground`). Back with the code, the
+   * confirm asks for its own fingerprint, in the step's words, and the approval key signs it outside any window: planque's routine
+   * route takes that, where a confirm in the closed window was refused four times on 1 Dec, each retry starting a new sign-in.
+   */
+  @Test fun aConfirmAfterTheVendorsPageIsSignedWithTheApprovalKeyNotTheClosedWindow() = runTest {
+    reads()
+    transport.answer(grants, 200, """{"grants":[${grant()}]}""")
+    transport.answer(askRoute, 200, signConnectInWindow())
+    transport.answer("POST /v1/me/window", 201, windowOpened)
+    transport.answer("POST /v1/me/window/$win/close", 200, """{"window":{"id":"$win","open":false}}""")
+    transport.answer(approve, 200, """{"status":"approved","sign_in_url":"https://mcp.stripe.com/oauth?x=1"}""")
+    transport.answer(confirm, 200, grant("g1", "connected"))
+    transport.answer(reportRoute, 200, """{"outcome":"answered","answer":"approved","session":"s1","run":"r1"}""")
+    lateinit var m: AppModel
+    val stripe = object : VendorSignIn {
+      override suspend fun signIn(url: String): String {
+        // The vendor's page in front: the app went to the background, and its window with it.
+        m.wentToBackground()
+        m.cameToForeground()
+        return "tafs://planque/signed-in?tenant=t_01&grant=g1&confirm=c0de"
+      }
+    }
+    m = model(stripe)
+    coachWithCard(m)
+    transport.answer("GET /v1/tafs/setup_1/conversation", 200, """{"messages":[],"components":[]}""")
+    m.approveCoach(approvalComponent(), digest, null)
+    // The approve went as a tap in the window; the window closed on leaving; the approve isn't made again.
+    val approved = transport.requestsTo(approve).single().headers.getValue("Planque-Device-Signature")
+    assertTrue(approved, approved.contains(",v2=") && approved.contains(",w=$win,"))
+    // Two fingerprints, both in the step's words: the window's, then the confirm's own.
+    assertEquals(listOf("Connect Stripe to Refunds", "Connect Stripe to Refunds"), auth.fingerprints)
+    val sent = transport.requestsTo(confirm).single()
+    assertEquals("c0de", bodyOf(sent).getValue("confirm").jsonPrimitive.content)
+    val header = sent.headers.getValue("Planque-Device-Signature")
+    assertTrue(header, header.contains(",v1=") && !header.contains(",w="))
+    val at = header.substringAfter("t=").substringBefore(",")
+    val message = PlanqueClient.message("https://planque.kiff.dev", "t_01", "POST", "/v1/accounts/t_01/grants/g1/confirm", sent.body!!, at)
+    assertTrue("the approval key signed it", verifies(signer.approvalPublicKeyDER, message, header.substringAfter("v1=").substringBefore(",")))
+    assertEquals("connected", bodyOf(transport.requestsTo(reportRoute).single()).getValue("result").jsonPrimitive.content)
+  }
+
   @Test fun aSecondWindowAskInsideTheWindowAsksNoFingerprint() = runTest {
     reads()
     transport.answer(grants, 200, """{"grants":[${grant()}]}""")
@@ -2679,5 +2891,22 @@ class PlanqueTest {
     assertEquals(bot.tafs.app.model.Words.Error.down, bot.tafs.app.model.ErrorWords.of(failed))
     assertEquals(bot.tafs.app.model.Words.Error.changed, bot.tafs.app.model.ErrorWords.of(PlanqueError.Server(409, "x")))
     assertEquals("Stripe said no.", bot.tafs.app.model.ErrorWords.of(PlanqueError.Server(409, "x", code = "connect_failed", words = "Stripe said no.")))
+  }
+  /**
+   * A Cancel on the vendor's page in the middle of a step that holds an approval window: the device key alone signs it (`v1`),
+   * never as a tap in the window (`v2`, `w=`), and the window stays for the step's other calls.
+   */
+  @Test fun aSignInCancelInsideAnApprovalWindowIsSignedByTheDeviceKeyAlone() = kotlinx.coroutines.test.runTest {
+    val p = planque().also {
+      it.signer = { "window-tap" }
+      it.window = "win_abcdefghijklmnopqrstuvwxyz"
+    }
+    transport.answer("POST /v1/accounts/t_01/grants/g1/sign-in/cancel", 200, grant(status = "needs_reconnect"))
+    p.cancelSignIn("g1") { "device-alone" }
+    val sent = transport.requestsTo("POST /v1/accounts/t_01/grants/g1/sign-in/cancel").single()
+    val header = sent.headers.getValue("Planque-Device-Signature")
+    assertTrue(header, Regex("^t=[^,]+,v1=device-alone,d=dev_1$").matches(header))
+    assertEquals("{}", String(sent.body!!))
+    assertEquals("win_abcdefghijklmnopqrstuvwxyz", p.window)
   }
 }

@@ -295,9 +295,12 @@ internal fun copyKeyForAMinute(context: android.content.Context, key: String, af
   }
 }
 
-/** A field the application sends, as a developer reads it: its name, then its choices or its type (as iOS's `APIDoorText.field`). */
+/**
+ * A field the application sends, as a developer reads it: its name, then its choices, or its type and a string's most characters
+ * (as iOS's `APIDoorText.field`). Every key the draft signs for it is drawn here.
+ */
 internal fun draftField(field: bot.tafs.app.kiff.DoorDraft.Field): String =
-  field.name + " \u00b7 " + (field.values?.takeIf { it.isNotEmpty() }?.joinToString(" | ") ?: field.type)
+  field.name + " \u00b7 " + (field.values?.joinToString(" | ") ?: (field.type + (field.max?.let { " \u2264 $it" } ?: "")))
 
 internal const val DOOR_DRAFT_APPROVE = "door.draft.approve"
 

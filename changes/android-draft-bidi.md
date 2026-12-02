@@ -1,0 +1,1 @@
+- Android: KIFF's words for a Card being signed are drawn with no direction character, as the Card in force's already are, and a Card whose lines are only blanks is refused as unworded.

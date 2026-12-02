@@ -1,0 +1,3 @@
+• Als Goedkeuren bij een stap van Coach niet lukt, staat de reden nu boven de knop in plaats van verstopt eronder.
+• Op de schermen waar je een Card goedkeurt, kunnen verborgen tekens in een naam niet meer veranderen hoe een bedrag ernaast gelezen wordt.
+• 'Voortaan toestaan' controleert alles wat een Card opent voordat je de Card goedkeurt.

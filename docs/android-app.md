@@ -253,11 +253,12 @@ Gradle needs a JDK 17 or later; Android Studio's own (`jbr`) does. The build use
 Android Gradle plugin 9.5 on Gradle 9.6.0, which the wrapper fetches and checks against its
 checksum; Android Studio needs to support that plugin version to open the project. On Windows,
 `gradlew.bat`. CI (`.github/workflows/android.yml`) runs the unit tests and the debug
-builds on every pull request that touches `android/`, and the UI tests on an emulator. After them, on the same
-emulator, it builds the release APK (minified by R8), signs it with the debug key, installs it and starts it
-(`play/check_release_starts.sh`), and fails if the app's process dies or the crash log names it: a debug build doesn't
-run R8, so only this catches code R8 removed that the app reaches by reflection at start (Android 144 closed at every
-launch that way). The UI
+builds on every pull request that touches `android/`, and the UI tests on an emulator. Beside them, the `release-start`
+job takes the release APK the `test` job built (minified by R8, the one artifact), signs it with the debug key, installs it on
+its own emulator and starts it (`play/check_release_starts.sh`), and fails if the app's process dies or the crash log names
+it: a debug build doesn't run R8, so only this catches code R8 removed that the app reaches by reflection at start (Android
+144 closed at every launch that way). A release goes to Play only after it passed. Both emulator jobs boot from a cached AVD
+snapshot (`avd-34-google_apis-x86_64-v1`), made once on a miss. The UI
 tests run in a debug-only `TestHostActivity` (`createStableComposeRule`), which takes configuration
 changes in place: on a just-booted emulator the system settles after the first test starts, and an
 ordinary activity recreated then would drop the test's screen ("No compose hierarchies found").
@@ -278,7 +279,17 @@ and counts in its own band, from 400,000,001 (docs/watch-wear.md, Versions).
 or on a merge to main that raises `versionCode` (the `version` job compares it with the commit
 before), once `test` and `ui` passed, in the `android-release` environment. No reviewer is required: an
 internal release goes out on that merge, with CI, the reviews and the internal track as its
-guardrails. Promoting a release beyond internal (Play review) is the owner's, in Play.
+guardrails. Promoting a release beyond internal (Play review) is the owner's, in Play. **A promote to production
+is a staged rollout by default**: Play's staged rollout for a share of users (10% to start), raised in steps while
+Android vitals' crash and ANR rates hold, and halted in Play when they don't (a halt stops new installs; anyone who has
+it keeps it until the next version). A rollout to everyone at once is the exception, said with the promote. Play
+status shows the share while a rollout is under way or halted.
+
+**One Play edit at a time.** On Play, a newer edit for the app makes an edit still open expire (on 30 Nov a status read cut
+159's upload: "This edit has expired"). The phone's release and the watch's share one concurrency group (`play-edits`, never
+cancelling a running one). Play status isn't in it, since a group keeps one waiting job and a third would cancel a waiting
+release. Instead it steps aside: while an Android run that can upload (a push to main or a run by hand) is queued or running,
+it opens no edit and says so, and the next run reads.
 
 **To Play's internal track, with no upload by hand.** Once the repository variable
 `PLAY_UPLOAD` is `on`, the release job sends the signed bundle to Play's **internal** track
@@ -311,7 +322,11 @@ than the build's commits nothing.
 - **Where tafs stands on Play, read only** (`.github/workflows/play-status.yml`, by hand and at 06:17 and 17:17 UTC, beside
   the App Store's `store-status.yml`): `android/play/play_status.py` opens an edit, reads every track and deletes the edit
   unsaved, so nothing is uploaded, changed or sent for review, and managed publishing never sees it. It prints one line per
-  release (track, release name, status, version codes) to the run's summary, and nothing else: no ids, tokens or countries.
+  release (track, release name, status, a staged rollout's share of users, version codes) to the run's summary, and nothing else: no ids, tokens or countries.
+  Under any **completed production release** (the phone's or `wear:production`) it adds one note: a release sent for review reads
+  `completed` in Play's tracks API, the same as a live one, so "completed" there never means live on its own; Play Console's
+  Publishing overview says which. Wear 0.4.0 read `completed` on `wear:production` from 22 to 26 Nov while it was in review,
+  and Google rejected it.
   It can make only those three calls, by their exact shape, and the file never names Play's save call: the job checks that
   with a grep before any token exists, and `test_play_status.py` checks it too. Same workload identity as the uploads.
 - **The Wear OS watch** has its own release job (`wear-release`), track (`wear:internal`) and variable (`WEAR_UPLOAD`),
@@ -652,6 +667,16 @@ to say, in `status_words`. On the taf's Card tab its
 connection says the same, with **Sign in again**: one approval, then the vendor's own page
 (`AppModel.reconnect`), and "Connected" only once planque answers connected.
 
+**A Card in force in KIFF's own words** (tafs cloud's `CardView.lines`, from KIFF's mandates read): the Card tab draws the
+front Card's limits from KIFF's lines when it sends them, as its owner signed it: what it opens and its purchase rule
+("Buys: asks you each time · up to €5.00 a purchase · …"). They're drawn as sent (`KiffCardLines`), each line `visible`, in
+place of the app's words for its limits (`CardLines`). Several Cards shown as one (`cards[].lines`) keep a block per Card,
+never merged, so a limit each Card holds reads on each, and only when `ids` is there and its Cards are exactly `cards`' ids;
+a top-level `lines` is read only for a single Card (no `ids`). It's all or nothing, so no Card is drawn with fewer limits than
+it has: any line that isn't text makes its whole list absent, and any Card of `cards` that doesn't read, or has no id or no
+line left once direction characters are out, makes the group's. Blank lines are left out. Without KIFF's lines, the page is as before (`TafCard.kiffBlocks`, `KiffCardLinesTest`). As the iPhone
+(tafs#2473) and the Mac do.
+
 A change of a kind the app doesn't know is ignored; coming back to the app reads everything
 again. Opening a chat no longer reads it on a timer: a run at work is followed on its stream, and
 the timer is left only where nothing else tells the phone (a trial's chat, a run whose stream
@@ -704,6 +729,22 @@ it** (`AppState.mayAskCoachAbout`), as on the iPad: this Ask Coach, a health lin
 Ask Coach, Needs you's "Change the limit in Coach" (changing a limit is changing the taf's Card), and the bar's Coach on the
 taf's page (`openCoachOn`), which for anyone else opens Coach as it was, never on the taf. The request sheet's **Try the reply now**
 is the door reply's alone. A `taf` live update reads it again where the page has.
+
+**A taf's door tools and their Cards** (`send_connect`, docs/doors.md, "Connecting them"; `SendConnectStep` under the doors in
+Setup › Starts when): while the taf has an open email door and its two door tools or their Cards aren't given yet, tafs cloud's
+step is drawn in its own words (title, why, what any other address does) with a line for each tool to connect, or each Card in
+KIFF's own lines. One button, **Approve with your fingerprint** (the app's own words: tafs cloud sends none for it yet), gives it
+(`AppModel.giveDoorTools`). The step is read again first, and one that changed since it was drawn is drawn again with nothing
+signed. Then the phone holds it to the step's words (`DoorSendCheck`, against the shared `vectors/door-send-connect.json`, 34
+cases):
+- the batch only for this taf's `door_answer_<taf>`/`door_send_<taf>`, in verify mode at **this app's own** tafs cloud's
+  `/v1/doors/mcp`, `op` and `to`, and no other key;
+- the Cards only as the step says: one grant each, opening `irreversible` alone, held for the owner past their room, one count a
+  calendar day; door_answer to exactly the open email door's paired addresses, door_send with no scope and a count of 0.
+
+Anything looser is refused with nothing signed. The batch goes to KIFF's gateway signed (`connectBatch`), and the Cards' draft is
+submitted behind its own fingerprint (`submitDraft`), whose prompt is the step's title. A Card the step can't word
+(`unworded`) isn't offered (`DoorSendCheckTest`, `DoorSendConnectTest`).
 
 **Its health** ([reliability.md](reliability.md#its-health); `HealthLines`, `TafWork.health`)
 shows under the summary line. An idle taf's summary line is its first reason, and health's first
@@ -1353,6 +1394,14 @@ cloud marks each waiting approval card with `signs: {card, words?}` (read lenien
   `CARD_GRANT_READ_DELAYS`: 3 s apart for a minute, then 10 s, ten minutes in all), and a read KIFF refused or
   didn't answer says so on the card in KIFF's reason, with **Try again** (`AppModel.loadDraft`,
   `AppState.draftErrors`, `coach.card_draft_not_read`). It used to stay on "Reading KIFF's words…".
+  A Card that opens a category (K4: irreversible, delete, money; every door Card opens `irreversible`) or is scoped to
+  named values (`resources`: "only to: …") is drawn only in KIFF's lines, which word the opening ("May do what can't be
+  undone") and the scope. The app's own lines, for a KIFF that sends none, can't, so such a draft without them (a new
+  Card, the terms in force it revises, or a Card it retires) is refused when it's
+  read, on every path that draws a Card before a confirmation (Coach's setup, a version, a trial): "KIFF's words for
+  this Card are missing, so it can't be approved. Nothing was approved." (`KiffClient.draft`/`draftRaw`,
+  `AgentDraft.opensUnworded`, `approval.card_words_missing`; `VersionsTest`, `PlanqueTest`). A draft signed already is
+  read as it is. A version whose Card opens a category, with KIFF's lines, is drawn and signed like any other.
 - `card: false`: the Card's lines, dimmed, under tafs cloud's `words` ("Its Card: you approve it next"), never
   under its own title as if signed now; with no `words`, not drawn.
 
@@ -1376,6 +1425,18 @@ that disagrees with the mark is never signed (`AppModel.stepMatchesMark`): `card
 "What you're asked to approve changed since it was shown. Read it again, then approve." and the thread
 is read again. No mark: any step.
 iPhone and iPad draw it the same way.
+
+**A taf with no app** (docs/chat.md, tafs cloud's `markNoApp`): a taf with no app has an approval card with KIFF's draft
+and no grant (`AppModel.isNoAppCard`). There's no connection to draw, so the card draws **only tafs cloud's checked words**
+(`AppModel.noAppWords`, `NoAppApproval`): its `title` ("Set up {taf}") and `text` ("No app is connected and it has no Card,
+so it can't act in any app or move money…"), each through `KiffMapping.visible`. They count only with tafs cloud's mark that
+the fingerprint signs the draft (`signs.card == true`, not `takes: "none"`) and the `draft_version` that read was at; any
+title or text the card came with is never drawn, and the card's own title isn't drawn above them. **Both checks, neither alone:** Approve also needs KIFF's draft as this phone read it, the card's own, unsigned, holding no Card and at the words' `draft_version` (`AppModel.noAppApprovable`); until it's read the card says so, and a draft that disagrees reads as out of date, with no Approve. **No words, no Approve:**
+without all three, the card offers Decline only, says "Reading what it asks for…", and a minute on, that it couldn't be read,
+with Try again (`cardsWaiting` keeps such a card until its words come; `approveCoach` refuses it too, before any prompt).
+The app never treats a missing grant as "no app". Approve sends `{draft, shown_draft, session}` with **no `grant` key**,
+`shown_draft` being the words' `draft_version`, nothing in `can`, and signs only a `cards` step for that draft
+(`tafs.cards.v1`, `expectedApprovalMessage`); any other step is refused before a prompt. As the iPhone (tafs#2539) does.
 
 **One fingerprint for a key and its Card** (`kiff.requests.v1`, docs/secure-connection.md). From
 Coach's card with a Card's draft, on a phone with an approval key, the key sheet's button asks tafs
@@ -1662,6 +1723,11 @@ word is tafs cloud's; the app works out nothing: not which way, not "soon", not 
   is a new grant and Card, approved as any Card change. A site without its name is left out; a health without its line, a
   browsing without its way's title, or a switch without its button or ask isn't drawn, and the rest of the setup still
   reads.
+- **A route a site refused** ([api.md](api.md), "A route a site refused has no switch"): when `browsing` carries `refused`,
+  `BrowsingSection` draws its `words` as sent (`taf-browsing-refused`) and its sites, in the switch's place, and offers no
+  button. A `refused` in any shape but null takes the switch away, even one sent beside it, and even one with no words to
+  draw (`LenientBrowsing`). A site that isn't text or is blank is left out, and direction marks are taken out of the rest.
+  As the iPhone and the Mac do.
 
 ## Help: Chrome and the emailed code (Android follows)
 
@@ -2025,7 +2091,9 @@ on the left.
 - **No direction character from a server reaches an approval** (`KiffMapping.visible`): U+202A–U+202E, U+2066–U+2069,
   U+200E/U+200F and U+061C are taken out of what KIFF, a vendor, a taf or tafs cloud sends, wherever it's drawn beside an
   amount or an answer: a held call's summary, reason and Details (payee, IBAN…), the record's entries, a Card's title and
-  rule labels, a notification's title and body, and the watch's Needs you; and every line `KiffMapping` builds from a server
+  rule labels, KIFF's lines on every signing screen (a draft's Cards, Coach's Cards, versions to allow: `DraftCard.kiffShown`, as
+  the Card in force's `shownLines`; lines left blank by that are none, so a Card that opens something is refused unworded),
+  a connection's health line and its Why? (Connect apps, a site's row), a notification's title and body, and the watch's Needs you; and every line `KiffMapping` builds from a server
   value: a vendor's quoted message, a tool's or vendor's name in words, and a taf's name, job and status lines. So a payee name can't make an amount or an IBAN
   beside it look reordered. Any other control character is a space; right-to-left letters stay (as iOS's #1547).
 - **A value inside a right-to-left line is set apart** (`Res.isolated`): in Arabic, Hebrew and the other right-to-left
@@ -2304,7 +2372,7 @@ The API contracts and recent-run history bound are in [api.md](api.md).
 
 ### A vendor sign-in left in its tab
 
-The vendor's sign-in opens in a Custom Tab, from tafs's own screen and in tafs's task (`BrowserVendorSignIn.attach`), and the app waits for planque to send the owner back (`tafs://planque/signed-in`), which also closes the tab. An owner who leaves for another app mid-way (an authenticator, for a code) and comes back to tafs from Recents comes back to the vendor's page. Coming back from the launcher's icon, or after closing the tab, the app is in front with no link: Android closes a tab above tafs's screen there, since that screen is `singleTask`. After a short grace (`VendorWait.RETURN_GRACE_MS`, for a link that arrives just after the resume), the sign-in is marked left (`VendorSignIn.left`, `AppState.vendorPageLeft`), never dropped: the card offers **Open Gmail's sign-in again** and **Cancel**. Open again never opens the same link: a vendor's link is single-use once its sign-in reached planque, so the page would only say it was used. It ends the wait on that page quietly, with nothing answered to Coach or reported to tafs cloud (`VendorSignInReplaced`, `Came.Replaced`), and runs the card's approval again, one fingerprint (`AppModel.reopenSignIn`). Planque decides from there: a grant it holds signed in answers `signed_in` with its confirm code, and the phone confirms it with no page, as any held sign-in; any other gets a fresh link, opened as the first was (Android 1.29.4). Only with no approval to run again does it open the same page. While it's left, other approvals wait behind it, as they do while any sign-in is open, until the owner reopens the page, taps Cancel, or 60 minutes end the wait as a closed sign-in (`SIGN_IN_WINDOW_MS`, as long as planque's sign-in link works); the card then offers the sign-in again. Only a resume after the tab took the screen counts: the fingerprint dialog before the tab opens doesn't (Android 1.27.10; before it, a resume with no link closed the sign-in, with Google's page still waiting). **The tab gone** (closed with back or its ✕, or closed above tafs's screen by the launcher) marks the sign-in left even when no resume was seen: the tab opens for a result (`MainActivity.vendorTab`), which comes back once the tab is gone, never while it's still there behind another app, and with no link within the grace the card or Connect apps' sheet offers Open again and Cancel (`VendorWait.closed`). It's never left on "Approving…" with no way back (Android 1.30.1; before, a closed tab could leave it there). **A sign-in that starts with tafs off the screen** counts as left too: the owner pressed Home after the fingerprint, while the approval was still on its way, so the tab opened with tafs in the background (or Android blocked it) and no pause of tafs's own followed. Back in tafs, after the same grace, the card offers Open again and Cancel (`VendorWait.start`, which reads whether tafs is paused), never "Opening the sign-in…" with Cancel alone.
+The vendor's sign-in opens in a Custom Tab, from tafs's own screen and in tafs's task (`BrowserVendorSignIn.attach`), and the app waits for planque to send the owner back (`tafs://planque/signed-in`), which also closes the tab. An owner who leaves for another app mid-way (an authenticator, for a code) and comes back to tafs from Recents comes back to the vendor's page. Coming back from the launcher's icon, or after closing the tab, the app is in front with no link: Android closes a tab above tafs's screen there, since that screen is `singleTask`. After a short grace (`VendorWait.RETURN_GRACE_MS`, for a link that arrives just after the resume), the sign-in is marked left (`VendorSignIn.left`, `AppState.vendorPageLeft`), never dropped: the card offers **Open Gmail's sign-in again** and **Cancel**. Open again never opens the same link: a vendor's link is single-use once its sign-in reached planque, so the page would only say it was used. It ends the wait on that page quietly, with nothing answered to Coach or reported to tafs cloud (`VendorSignInReplaced`, `Came.Replaced`), and runs the card's approval again, one fingerprint (`AppModel.reopenSignIn`). Planque decides from there: a grant it holds signed in answers `signed_in` with its confirm code, and the phone confirms it with no page, as any held sign-in; any other gets a fresh link, opened as the first was (Android 1.29.4). Only with no approval to run again does it open the same page. **Cancel while the vendor's page is open ends the sign-in at planque too** (`POST …/grants/{id}/sign-in/cancel`, `PlanqueClient.cancelSignIn`, signed by the device key alone with no prompt, as a disconnect is): every link planque issued before it connects nothing, and a sign-in that came back and nobody confirmed is revoked. Before it, Cancel ended only the phone's wait, so the page's link stayed good for its 60 minutes. A timeout or Open again sends nothing, and a Cancel planque didn't hear leaves its confirm window as the backstop (`ConnectAgainTest`). While it's left, other approvals wait behind it, as they do while any sign-in is open, until the owner reopens the page, taps Cancel, or 60 minutes end the wait as a closed sign-in (`SIGN_IN_WINDOW_MS`, as long as planque's sign-in link works); the card then offers the sign-in again. Only a resume after the tab took the screen counts: the fingerprint dialog before the tab opens doesn't (Android 1.27.10; before it, a resume with no link closed the sign-in, with Google's page still waiting). **The tab gone** (closed with back or its ✕, or closed above tafs's screen by the launcher) marks the sign-in left even when no resume was seen: the tab opens for a result (`MainActivity.vendorTab`), which comes back once the tab is gone, never while it's still there behind another app, and with no link within the grace the card or Connect apps' sheet offers Open again and Cancel (`VendorWait.closed`). It's never left on "Approving…" with no way back (Android 1.30.1; before, a closed tab could leave it there). **A sign-in that starts with tafs off the screen** counts as left too: the owner pressed Home after the fingerprint, while the approval was still on its way, so the tab opened with tafs in the background (or Android blocked it) and no pause of tafs's own followed. Back in tafs, after the same grace, the card offers Open again and Cancel (`VendorWait.start`, which reads whether tafs is paused), never "Opening the sign-in…" with Cancel alone.
 **Cancel ends the sign-in wherever it is** (`AppModel.cancelConnecting`). While the vendor's page waits, its wait ends as a closed sign-in, as before. Before that (the approval still on its way, the fingerprint asked, or a request that never came back), the attempt itself ends: the card goes back to its sign-in, nothing is answered to Coach, and it can be started again. Before, Cancel there did nothing, and the card stayed on "Opening the sign-in…".
 Coming back to tafs before finishing also ends that sign-in, and a link the tab sends later is dropped, with nothing connected: start it again from the card. With tafs and the tab side by side, tafs may never pause, and the wait keeps its 15 minutes.
 
@@ -2319,3 +2387,40 @@ recent sign-in, which a device session never passes; the setting is read again w
 (`ON_RESUME`). When KIFF can't send codes (`available` false) the section says so and offers nothing. A read KIFF refuses (any answer but 404) shows the section with "Couldn't load this setting" and why, never nothing. As iOS's
 ([ios-app.md](ios-app.md)). Tests: `CodeSignInTest` (the answer read, a 404 shows nothing, off sent with the session alone and
 never on, a refusal said in the person's words with the setting kept).
+
+## Account › Brand: the brand kit
+
+Account › Brand (`BrandSheet`, `BrandViews.kt`; the model in `kiff/Brand.kt`) shows the account's brand kit as `GET /v1/brand`
+reads it ([api.md](api.md), [contract](../contracts/brand-kit.json)), lets a manager change it, and signs it, as the iPhone's
+`BrandView`, `BrandEditView` and `BrandSignSheet` do, on the same contract files. The row under Your account shows once the
+read gives its title (`AppState.brand`, read when Account opens), with the signed kit's sender name. Every label, help line,
+button and heading is tafs cloud's (`words`); only Approve, Cancel and the fingerprint line are the app's own.
+
+- **What's drawn is what was signed.** The phone rebuilds `kit_sha256` as SHA-256 of `signed_form`'s JCS form (RFC 8785,
+  `Jcs`), and draws the kit only when that matches, when the fields it draws are exactly `signed_form`'s members, when each
+  link's `host_ascii` is its signed URL's own https host, and when no line holds a character `visible` would change
+  (`Brand.Kit.readable`). Otherwise it shows tafs cloud's `unread` line, never the kit and never "no kit". A link is drawn by its
+  label and its ASCII host, never the Unicode form sent beside it.
+- **The logo** is read only from `/v1/brand/logo/<sha256>`, a path built from the signed hash (64 lowercase hex, or nothing),
+  never from the `url` sent beside it, and drawn only from bytes that hash to that value. The check is made where the bytes are
+  read (`TafsCloud.brandLogo`) and again where they're drawn.
+- **Changing it.** The fields start from the signed kit (unchanged, they are exactly `signed_form`). A logo is picked with
+  Android's photo picker and uploaded (`POST /v1/brand/logo`), read up to tafs cloud's byte cap plus one, so tafs cloud's own
+  words refuse a bigger one. Each colour has a **swatch** beside its hex field that opens a picker (hue, saturation,
+  brightness), as the iPhone's `ColorPicker` does; picking writes `#rrggbb`, lowercase, into the same field, so what's checked
+  and signed is the hex drawn, and the field stays editable. **Check and sign** sends the fields as their exact JCS bytes to
+  `POST /v1/brand/check`.
+- **Signing.** The sign step draws tafs cloud's `signed_form` (normalised, a colour in lowercase, say), never what was typed:
+  every line, the logo from verified bytes, each link's label and URL, every language's footer, the hosts in ASCII, and the
+  prompt word for word. Approve is offered only when the check is **signable** (`BrandCheck.signable`): `jcs` is the form's
+  JCS form byte for byte and `kit_sha256` its hash; `hosts_ascii` is exactly the form's https link hosts, each once, in order;
+  the prompt names the sender and every host; no line holds a direction character. With a logo, Approve waits until its bytes
+  are verified. Otherwise the screen shows `check_unread` and nothing is signed. Approve signs `kiff.request.v1` over `PUT
+  /v1/brand` and the exact body (the form's members with `kit_sha256`, as JCS bytes) with the approval key behind the
+  fingerprint, with the prompt as its reason, as a taf's removal is signed. A closed prompt sends nothing. tafs cloud's
+  refusals (`brand_*`) show in its words.
+
+Tests: `BrandTest` (the contract read, every unread case, the check rebuilt byte for byte, signable and not, the PUT body, the
+logo path and bytes, the bytes signed are the bytes sent) and `BrandSheetTest` (drawn in tafs cloud's words with ASCII hosts,
+unread, the sign step, a check that can't be signed, Approve waiting for the logo's verified bytes) and `BrandPickerTest` (a
+hex through the picker comes back unchanged, and a picked colour is the hex sent to the check).

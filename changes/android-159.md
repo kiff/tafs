@@ -1,0 +1,1 @@
+- **Android 159 (1.59.0):** a Card that can spend money or do something that can't be undone is shown in KIFF's own words before you approve it; with KIFF's words missing, the app says so instead of offering Approve (tafs#2446). [docs/android-app.md](../docs/android-app.md)

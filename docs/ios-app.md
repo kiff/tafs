@@ -80,6 +80,19 @@ sign-in card's grant, or KIFF's draft of its Card, isn't read yet, for that card
 doesn't stay on "Reading the request…". Approve waits for the draft. Until it's read the card says "Reading
 KIFF's words for this connection…", and when KIFF refuses the read it says why (`coach.card_draft_not_read`,
 KIFF's reason) with **Try again** (`AppModel.readCardDraft`), as on Android. A draft read before stays drawn.
+**A draft is read only in KIFF's own words when its Card opens a category of call (irreversible, delete or money) or
+limits an action to some values (`resources`: who a mail may go to)**, on a new Card, on the Card in force it revises,
+or on one it retires. The app's own lines never word an opening or a scope, so `KIFFClient.draft` and `draftRaw` refuse
+such a draft, if it isn't signed yet, when it comes without KIFF's `lines` (`CardWordsMissing`). The card or the version
+then says "couldn't be read" with "KIFF's words for this Card are missing, so it can't be approved. Nothing was
+approved." (`approval.card_words_missing`), before any Face ID, as Android and the Mac do. **Coach's own Cards**, which go
+to KIFF from tafs cloud's body and are never read back through `draft(id:)`, get the same check before the Face ID
+(`KIFFClient.cardsUnworded`): fewer Cards drawn with KIFF's lines than the body holds is never signed, nor a Card in
+the body that opens or is scoped without KIFF's lines drawn for it, Card for Card. **KIFF's lines are drawn as the Card
+in force draws them** (`DraftCard.kiffShown`, `KIFFMapping.visible`): no direction character (U+202A–U+202E,
+U+2066–U+2069, U+200E, U+200F, U+061C), so a name in a line can't reorder how an amount beside it reads, any other
+control character a space, and a line left blank dropped. Lines that are all blank count as none, so such a Card is
+refused as unworded, never signed with nothing drawn.
 
 Each taf has one `DoorsModel` (`AppModel.doors(for:)`), shared by Setup › Starts when and its chat,
 so a door's knocks sit in the chat at their own times (`ChatItem.knock`). A paired sender's
@@ -300,6 +313,13 @@ the app in sample mode.
     while packs are on sale, with the request lines both apps share.
   - **A taf's Usage row** (its Card tab, for those who manage it) opens its credits this period,
     its runs (`TafCreditsView`), as on Android.
+  - **A Card in force reads in KIFF's own words** when tafs cloud sends them (`cards[].lines`, KIFF's mandates
+    read): what it opens and its purchase rule ("Buys: asks you each time · up to €5 a purchase · …"), drawn as sent
+    (`visible`, blank lines left out) in place of the app's words for its limits, as a draft's are on the signing
+    screens. A draft's several Cards shown as one keep each Card's lines apart, and are drawn in KIFF's words only when
+    every Card it shows (`ids`) has its own; else the app's words show them all, so no Card's limits are left out. Without
+    them, the Card reads as before. All or nothing: a list with any entry that isn't text, or a field of another
+    shape, is none (the app's words show), never the Card minus a line; the Card is still read.
   - **Settings' Plan card** (`PlanRow`) shows `plan_line` in `plan_tone`'s colour, and
     **Home** (`PlanLine`) shows `home_line` when it's set. Both are read with each refresh.
   - **A chat, Coach or Run now refused for credits** (409 `credits_used_up`, `limit_reached` or
@@ -1762,3 +1782,35 @@ Installing a version with no Card to confirm used to ask Face ID every time, for
   - every other `change` signs the POST;
   - the lenient read;
   - the signed request carries the check, and a signed install sends exactly the bytes it signed (JSONEncoder doesn't promise the same key order twice, so the body is never encoded again).
+
+## Account › Brand: changing the kit
+
+Account › Brand › Change (`BrandEditView`) keeps who the mail is from apart from how it looks: one section holds the sender's
+name, signature and company lines, the next the logo and the two colours, then each language's footer and the links. Each
+field draws tafs cloud's help line under it when `words.help` gives one for its key.
+
+- **A colour** is its hex, as tafs cloud keeps and signs it, with the system colour picker beside it on the same value.
+  Picking writes `#rrggbb` into the field (sRGB, lowercase, no opacity; `BrandEditView.hex`), so what's checked and signed
+  is always the hex drawn. A colour outside sRGB (Display P3) is clamped to sRGB. A hex that isn't one shows the picker on
+  black until a colour is picked or typed.
+- **Where each part shows:** under each field, tafs cloud's `words.where` line (the sender name, the signature, the
+  company lines, the footer, each colour, the logo) and, under each link, `words.where.slots`.
+- **Named links** (a kit's shape 2, [contract](../contracts/brand-kit-v2.json)): the website, privacy policy, terms and
+  support page, each an `https://` field with the URL keyboard; the support email, with the email keyboard; and one other
+  link, by its label and URL. A slot is sent only when something's typed in it; half an other link is sent as typed, for
+  tafs cloud to refuse in its words.
+  - **The check** signs only when `hosts_ascii` is exactly the slots' own hosts, once each, in tafs cloud's order: each
+    page's https host and the support email's domain (ASCII only; `Brand.emailDomain`). A slot this app doesn't know is
+    never signed.
+  - **The sign sheet** lists every signed slot by its name and value, the other link by its signed label.
+  - **A kit signed in the earlier form** (shape 1, free links) is drawn as signed, with tafs cloud's `reshape` line above
+    it; Change starts with no links, since they have no slot, and the sign sheet shows exactly what the new form signs.
+  - **A kit in a form this app doesn't know**, or whose slot names another host than its value's own, is unread: never
+    drawn half.
+- **The preview** (`POST /v1/brand/preview`): the draft drawn as the real mail, read again about a second after the last
+  change, under tafs cloud's `preview.title` and `preview.note`. `MailPreviewView` draws tafs cloud's HTML with JavaScript
+  off, a content rule list blocking every URL but `data:` (compiled before anything loads), and a navigation delegate that
+  lets through only its own load and cancels every link, form and redirect. A draft tafs cloud refuses shows its words
+  where the preview was.
+- **Signing** is unchanged: the sheet draws tafs cloud's `signed_form`, never the fields as typed, and Approve shows only for
+  a check the phone rebuilt (`BrandCheck.signable`).

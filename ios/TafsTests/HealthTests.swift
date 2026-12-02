@@ -15,6 +15,21 @@ final class HealthTests: XCTestCase {
         try KIFFClient.decoder.decode(TafsCloud.Health.self, from: Data(json.utf8))
     }
 
+    /// tafs cloud's health lines and its fixes' words are read through `visible`, as every other line of theirs: no
+    /// direction character reaches the taf's health panel or its Home row. No line is dropped for it, so each fix still points
+    /// at the line it was sent for.
+    func testHealthWordsCarryNoDirectionCharacter() throws {
+        let read = try health(#"""
+        {"level":"at_risk","lines":["\u2066\u2069","Its bank \u202esigning\u202c needs you"],
+         "fixes":[{"line":1,"kind":"coach","words":"Ask \u202eCoach","say":"x"}]}
+        """#)
+        XCTAssertEqual(read.lines, ["", "Its bank signing needs you"], "the lines stay where they were")
+        XCTAssertEqual(read.fixes.first?.words, "Ask Coach")
+        XCTAssertEqual(read.fixes.first?.line, 1, "the fix still points at its line")
+        let drawn = (read.lines + read.fixes.map(\.words)).joined()
+        XCTAssertFalse(drawn.unicodeScalars.contains { FileText.isDirection($0) })
+    }
+
     /// The work page reads the health with its lines and fixes, and the skipped list says why
     /// in tafs cloud's words, for the new reasons too.
     func testTheWorkReadsItsHealthAndItsFixes() throws {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { countOnAmountWrite, type ApprovalGrant } from "../src/cloud/approval.js";
-import { type AgreedRule, cardsFromRules, isCheckoutPay, LIMITS_MAX, payRulesOff, RULES_MAX, grantSuffix, readsCountDropped, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid } from "../src/cloud/rules.js";
+import { type AgreedRule, cardsFromRules, isCheckoutPay, LIMITS_MAX, payRulesOff, RULES_MAX, grantSuffix, readsCountDropped, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff } from "../src/cloud/rules.js";
 
 /** A conversation's events, as kiff/agents records them, in order. */
 const notice = (id: string, rules: unknown, run = "r1") => ({ kind: "component", run, body: { type: "notice", id, tone: "info", text: "The rules", rules } });
@@ -73,9 +73,27 @@ describe("the rules the owner agreed, from the conversation (rules.ts)", () => {
 
   it("a notice whose rules can't be read whole carries none", () => {
     const tooMany = Array.from({ length: RULES_MAX + 1 }, (_, i) => ({ tool: `t${i}`, over: "refuse" }));
-    for (const bad of [tooMany, [{ tool: "x", over: "maybe" }], [{ tool: "", over: "ask" }], "refund", []]) {
+    for (const bad of [tooMany, [{ tool: "x", over: "maybe" }], [{ tool: "", over: "ask" }], "refund"]) {
       expect(rulesAgreement([notice("n1", bad), confirm("c1", "n1"), answered("c1", "agree")])).toEqual({ state: "none" });
     }
+  });
+
+  // 30 Nov, a taf with no tools (a door that answers mail by itself): its rules notice had nothing to list, so the
+  // confirm under it named no notice, and an Agree that names nothing is never offered. An empty list is the rules of a
+  // taf with no tools: the owner agrees to the words they read, and to no tool.
+  it("an empty list is a taf with no tools' rules: agreed by name, and still no tool", () => {
+    const agreed = rulesAgreement([notice("n1", []), confirm("c1", "n1"), answered("c1", "agree")]);
+    expect(agreed).toEqual({ state: "agreed", notice: "n1", rules: [], text: "The rules", connection: [] });
+    expect(rulesAgreement([notice("n1", []), confirm("c1", "n1")])).toEqual({ state: "unagreed", notice: "n1" });
+    // A write after it was never agreed: the draft that covers it is refused, as with any rules that don't name it.
+    const g = grantOf("g1", [tool("send_reply", "k3")]);
+    expect(rulesMismatch([g], [card("send_reply_k3", "owner")], [])).toEqual({ kind: "missing", tool: "send reply" });
+    // A read too: the owner agreed to a taf with no tools, so a Card for any tool was never agreed. After rules that
+    // name a tool, reads stay open as before.
+    const reads = grantOf("g2", [tool("browse_read", "k1", { read_only: true }), tool("setup_list", "k1", { setup_reads: true })]);
+    expect(rulesMismatch([reads], [card("browse_read_k1", "refuse")], [])).toEqual({ kind: "missing", tool: "browse read" });
+    expect(rulesMismatch([reads], [card("setup_list_k1", "refuse")], [])).toEqual({ kind: "missing", tool: "setup list" });
+    expect(rulesMismatch([reads], [card("browse_read_k1", "refuse")], [{ tool: "send_reply", over: "ask" }])).toBeUndefined();
   });
 });
 
@@ -493,5 +511,25 @@ describe("a checkout pay's rules are its purchase rule", () => {
     expect(payRulesOff([grant], card({ mode: "within_limits" }), agreed, false)).toEqual({ kind: "within_limits", tool: "browse_pay_vqdf" });
     expect(payRulesOff([grant], card(), agreed, false)).toBeUndefined();
     expect(payRulesOff([grant], card({ mode: "within_limits" }), within, true)).toBeUndefined();
+  });
+});
+
+describe("payShapeOff", () => {
+  const kiffs = { quantity: "count", limit: 10000, window: "calendar_day" };
+  it("reads a pay's Card from the draft alone: KIFF's count is its only total, and the pay has no per_action_max", () => {
+    expect(payShapeOff([{ grants: [{ action: "browse_pay_vqdf", purchase: { mode: "ask_each_time" } }], aggregates: [kiffs] }])).toBeUndefined();
+    expect(payShapeOff([{ grants: [{ action: "browse_pay_vqdf" }], aggregates: [{ quantity: "count", limit: 6, window: "calendar_day" }] }]))
+      .toEqual({ kind: "total", tool: "browse_pay_vqdf", quantity: "count", window: "calendar_day", limit: 6 });
+    expect(payShapeOff([{ grants: [{ action: "browse_pay" }], aggregates: [{ ...kiffs, per: "order_id" }] }]))
+      .toEqual({ kind: "total", tool: "browse_pay", quantity: "count", window: "calendar_day", limit: 10000, per: "order_id" });
+    expect(payShapeOff([{ grants: [{ action: "browse_checkout_vqdf" }, { action: "browse_pay_vqdf", per_action_max: [{ quantity: "amount", limit: 500 }] }], aggregates: [kiffs] }]))
+      .toEqual({ kind: "per_action_max", tool: "browse_pay_vqdf" });
+    // A per_action_max in any other form is still a limit on the pay; none (absent, null or empty) is none.
+    expect(payShapeOff([{ grants: [{ action: "browse_pay_vqdf", per_action_max: { quantity: "amount", limit: 500 } }], aggregates: [kiffs] }]))
+      .toEqual({ kind: "per_action_max", tool: "browse_pay_vqdf" });
+    for (const none of [null, []]) expect(payShapeOff([{ grants: [{ action: "browse_pay_vqdf", per_action_max: none }], aggregates: [kiffs] }])).toBeUndefined();
+    // Another tool's Card keeps its own totals; a Card that doesn't cover a pay says nothing, nor does a malformed one.
+    expect(payShapeOff([{ grants: [{ action: "send_email_a1" }], aggregates: [{ quantity: "count", limit: 6, window: "calendar_day" }] }, null, { grants: "x" }])).toBeUndefined();
+    expect(payShapeOff([{ grants: [{ action: "browse_payment_vqdf" }], aggregates: [{ quantity: "count", limit: 6, window: "calendar_day" }] }])).toBeUndefined();
   });
 });

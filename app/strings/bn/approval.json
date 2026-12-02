@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "অনুমোদনের জন্য এই ফোনে আঙুলের ছাপ লাগে।",
   "approval.cant_approve.temporarily_unavailable": "আঙুলের ছাপ সেন্সর এখন ব্যবহার করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।",
   "approval.cant_approve.unsupported": "এই ফোন অনুমোদন করতে পারে না। অন্য কোনো সমর্থিত ডিভাইস থেকে অনুমোদন করুন।",
+  "approval.card_words_missing": "এই Card-এর জন্য KIFF-এর কথা নেই, তাই এটি অনুমোদন করা যাবে না। কিছু অনুমোদিত হয়নি।",
   "approval.check_again": "আবার যাচাই করুন",
   "approval.check_timed_out": "আঙুলের ছাপ যাচাইয়ের সময় শেষ হয়েছে। আবার চেষ্টা করুন।",
   "approval.continue_without": "অনুমোদন ছাড়া চালিয়ে যান",

@@ -812,7 +812,7 @@ struct AppConnectionsView: View {
         if let also = model.alsoOnCards(g) {
             Text(also).scaledFont(13).foregroundColor(Theme.soft)
         }
-        if let words = g.statusWords, !words.isEmpty {
+        if let words = g.shownStatusWords {
             Text(words).scaledFont(13).foregroundColor(Theme.dim)
         } else if g.waitingSignIn {
             Text(ConnectionFixWords.waiting(g.vendor)).scaledFont(13).foregroundColor(Theme.dim)
@@ -829,10 +829,10 @@ struct AppConnectionsView: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(g.name ?? app.displayName)
                 .scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
-            if let name = g.agentName, !name.trimmingCharacters(in: .whitespaces).isEmpty {
+            if let name = g.shownAgentName {
                 Text(name).scaledFont(13).foregroundColor(Theme.soft)
             }
-            if let words = g.statusWords, !words.isEmpty {
+            if let words = g.shownStatusWords {
                 Text(words).scaledFont(13).foregroundColor(Theme.dim)
             }
             if let kept = usedBy.flatMap({ ConnectionGroupWords.usedBy($0.map(\.name)) }) {
@@ -1317,12 +1317,20 @@ struct ConnectionDetailView: View {
                     if let used = g.usedBy, !used.isEmpty {
                         Text(Words.Connect.Apps.usedBy(tafs: used.joined(separator: ", "))).scaledFont(14).foregroundColor(Theme.soft)
                     }
+                    if g.picksFiles, let files = g.picked {
+                        Text(Words.Connect.Picked.reaches(files: PlanqueClient.Grant.shownTitles(files))).scaledFont(14).foregroundColor(Theme.soft)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("connect.picked")
+                    }
                     if let failed = model.lastFailure(g) {
                         Text(failed).scaledFont(13).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 if g.request.browser?.driver == "extension" {
                     chromeSection(g)
+                }
+                if model.canManageCards, g.picksFiles, g.connected {
+                    pickedSection(g)
                 }
                 let actions = (g.actions ?? []).filter(\.known).filter { $0.id != PlanqueClient.Grant.Action.useAnotherChrome }
                 if model.canManageCards, !actions.isEmpty {
@@ -1365,10 +1373,28 @@ struct ConnectionDetailView: View {
         }
     }
 
+    /// The files a connection that reaches only picked files can act on, changed: planque's picker page, then one Face ID
+    /// naming exactly the files picked. The old files stay until then.
+    @ViewBuilder private func pickedSection(_ g: PlanqueClient.Grant) -> some View {
+        Section {
+            Button {
+                Task { await model.changePicked(g) }
+            } label: {
+                Text(model.changingPicked == g.id ? Words.Connect.Picked.changing : Words.Connect.Picked.change)
+            }
+            .disabled(model.connecting != nil || model.changingPicked != nil || busy)
+            .confirming()
+            .accessibilityIdentifier("connect.picked.change")
+            if let why = model.pickedErrors[g.id] {
+                Text(why).scaledFont(13).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
     /// The Chrome this connection runs in, and the choice of another one ("Your Chrome" 2 and 4): moving signs its sites for that Chrome
     /// under one Face ID; its sites and Card stay.
     @ViewBuilder private func chromeSection(_ g: PlanqueClient.Grant) -> some View {
-        let name = g.request.browser?.chromeName ?? ""
+        let name = g.request.browser?.shownChromeName ?? ""
         let move = model.canManageCards ? ChromeSwitch.action(of: g) : nil
         let others = ChromeSwitch.others(for: g, in: model.chromes ?? [])
         if !name.isEmpty || (move != nil && !others.isEmpty) {
@@ -1380,7 +1406,7 @@ struct ConnectionDetailView: View {
                 if let move, !others.isEmpty {
                     Menu {
                         ForEach(others) { chrome in
-                            Button(chrome.name) { moveTo(chrome, g) }
+                            Button(chrome.shownName) { moveTo(chrome, g) }
                         }
                     } label: {
                         Text(move.words)

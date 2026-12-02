@@ -80,6 +80,7 @@
     <string name="approval_cant_approve_none_enrolled">Odobritev potrebuje prstni odtis v tem telefonu.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Bralnika prstnih odtisov trenutno ni mogoče uporabiti. Poskusite čez trenutek.</string>
     <string name="approval_cant_approve_unsupported">Ta telefon ne more odobravati. Odobrite z druge podprte naprave.</string>
+    <string name="approval_card_words_missing">Besede KIFF za to Card manjkajo, zato je ni mogoče odobriti. Nič ni bilo odobreno.</string>
     <string name="approval_check_again">Preveri znova</string>
     <string name="approval_check_timed_out">Čas za preverjanje prstnega odtisa je potekel. Poskusite znova.</string>
     <string name="approval_continue_without">Nadaljuj brez odobritev</string>
@@ -1151,6 +1152,12 @@
     <string name="connect_opening_sign_in">Odpiram prijavo…</string>
     <string name="connect_other_connections">Druge povezave</string>
     <string name="connect_other_connections_stay_connected_no">" Drugi tafi, ki uporabljajo %1$s, obdržijo dostop. Če istega računa tam ne uporablja noben drug taf, se prijava pri %2$s odvzame; sicer ko je odstranjen zadnji."</string>
+    <string name="connect_picked_change">Izberi datoteke, do katerih dostopa</string>
+    <string name="connect_picked_changing">Izbiranje datotek…</string>
+    <string name="connect_picked_not_opened">Stran za izbiro datotek se ni odprla. Nič se ni spremenilo.</string>
+    <string name="connect_picked_nothing_picked">Nobena datoteka ni bila izbrana. Nič se ni spremenilo.</string>
+    <string name="connect_picked_reaches">Dostopa samo do: %1$s</string>
+    <string name="connect_picked_sign">Dovoli %1$s dostop samo do: %2$s</string>
     <string name="connect_profile_words_not_read">Besed KIFF za to povezavo ni bilo mogoče prebrati. %1$s</string>
     <string name="connect_profile_words_unread">Besede KIFF za to povezavo še niso prebrane. Nič ni bilo odobreno.</string>
     <string name="connect_prompt_connect">Poveži %1$s z %2$s</string>
@@ -1316,6 +1323,7 @@
     <string name="door_door_removed">Ta vrata so bila odstranjena.</string>
     <string name="door_doors_turn_pick_press_open">Vrata · zavrtite za izbiro, pritisnite za odpiranje</string>
     <string name="door_footer">Na vrata lahko piše vsakdo. Samo ljudje, ki jih seznanite, lahko %1$s dajo delo, o ostalem pa odloča njegova Card.</string>
+    <string name="door_held_reason_unread">Zadržano iz razloga, ki ga ta aplikacija ni mogla prebrati. Pred pošiljanjem preverite odgovor.</string>
     <string name="door_hi_like_back_order">Pozdravljeni, rad bi vračilo 15 $ za naročilo T-3001.</string>
     <string name="door_ignore">Prezri</string>
     <string name="door_key_foot">%1$s. Sporočilo šteje za njihovo samo, ko to drži; vsi drugi samo potrkajo.</string>
