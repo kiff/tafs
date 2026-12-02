@@ -2406,7 +2406,10 @@ button and heading is tafs cloud's (`words`); only Approve, Cancel and the finge
   read (`TafsCloud.brandLogo`) and again where they're drawn.
 - **Changing it.** The fields start from the signed kit (unchanged, they are exactly `signed_form`). A logo is picked with
   Android's photo picker and uploaded (`POST /v1/brand/logo`), read up to tafs cloud's byte cap plus one, so tafs cloud's own
-  words refuse a bigger one. **Check and sign** sends the fields as their exact JCS bytes to `POST /v1/brand/check`.
+  words refuse a bigger one. Each colour has a **swatch** beside its hex field that opens a picker (hue, saturation,
+  brightness), as the iPhone's `ColorPicker` does; picking writes `#rrggbb`, lowercase, into the same field, so what's checked
+  and signed is the hex drawn, and the field stays editable. **Check and sign** sends the fields as their exact JCS bytes to
+  `POST /v1/brand/check`.
 - **Signing.** The sign step draws tafs cloud's `signed_form` (normalised, a colour in lowercase, say), never what was typed:
   every line, the logo from verified bytes, each link's label and URL, every language's footer, the hosts in ASCII, and the
   prompt word for word. Approve is offered only when the check is **signable** (`BrandCheck.signable`): `jcs` is the form's
@@ -2419,4 +2422,5 @@ button and heading is tafs cloud's (`words`); only Approve, Cancel and the finge
 
 Tests: `BrandTest` (the contract read, every unread case, the check rebuilt byte for byte, signable and not, the PUT body, the
 logo path and bytes, the bytes signed are the bytes sent) and `BrandSheetTest` (drawn in tafs cloud's words with ASCII hosts,
-unread, the sign step, a check that can't be signed, Approve waiting for the logo's verified bytes).
+unread, the sign step, a check that can't be signed, Approve waiting for the logo's verified bytes) and `BrandPickerTest` (a
+hex through the picker comes back unchanged, and a picked colour is the hex sent to the check).
