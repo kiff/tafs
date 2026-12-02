@@ -1256,23 +1256,6 @@ struct MemoryPanel: View {
     }
 }
 
-/// A Card drawn from its lines, as one Card: a draft's, before KIFF issued it.
-struct CardFace: View {
-    let name: String
-    let rules: [CardRule]
-    let issuedBy: String
-    let expires: Date?
-    let color: Color
-    /// What each rule has used this window, as KIFF says: the face shows what's left.
-    var used: [String: Money] = [:]
-    var revoked = false
-
-    var body: some View {
-        TafCardFace(card: TafCard.merged(id: "draft", title: name, rules: rules, expires: expires, active: !revoked, used: used),
-                    issuedBy: issuedBy, color: color, revoked: revoked)
-    }
-}
-
 /// A Card drawn as a card (kiff/tafs#211): a payment card's shape at a set size, never the
 /// full width; what's left is the big figure, the other limits small lines under it.
 struct TafCardFace: View {

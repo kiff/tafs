@@ -370,7 +370,7 @@ the app in sample mode.
 - **Account › Alerts** (`NotificationSettingsView`): two lock-screen examples, Alerts on this
   device (Turn on alerts while off), Sound (off and greyed while alerts are off, its choice
   kept), and What alerts you, read-only, drawn only with something in it; "A taf answered
-  someone" lists the tafs whose results include `app` (`CloudTaf.alertsPhones`). Turn on alerts,
+  someone" lists tafs cloud's `phoneAlerts.answering.tafs`. Turn on alerts,
   here and in the offer of alerts, asks for notifications and no Face ID: KIFF's alert target is
   signed by the device key, which needs no prompt (`turnOnAlerts`, `AlertsTests`).
 - **The AI-data consent** (`AIConsentView`, `TafsCloud+AIConsent.swift`; docs/accounts.md, "Your data and the AI"): a

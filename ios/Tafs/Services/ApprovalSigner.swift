@@ -224,8 +224,6 @@ final class ApprovalSigner: ApprovalSigning {
 
     var approvalPublicKeyDER: Data { approvalPublic }
 
-    var usesSecureEnclave: Bool { enclaveKey != nil }
-
     var publicKeyDER: Data {
         enclaveKey?.publicKey.derRepresentation ?? softwareKey?.publicKey.derRepresentation ?? Data()
     }

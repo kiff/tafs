@@ -122,7 +122,7 @@ object DriveInput {
    */
   fun admit(event: KeyEvent): Boolean {
     if (!driving || acting > 0) return true
-    if (KeyEvent.isMediaSessionKey(event.keyCode) || event.keyCode in VOLUME_KEYS) return true
+    if (event.keyCode in MEDIA_KEYS || event.keyCode in VOLUME_KEYS) return true
     if (event.action == KeyEvent.ACTION_DOWN) {
       if (event.keyCode == KeyEvent.KEYCODE_BACK) personsInput("owner_took_over") else personsTouch()
     }
@@ -130,6 +130,16 @@ object DriveInput {
   }
 
   private val VOLUME_KEYS = setOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE)
+
+  /**
+   * The media keys, as `KeyEvent.isMediaSessionKey` lists them. That call is public only from Android 12 (API 31), and the app
+   * runs from Android 11, where calling it isn't safe; so the list is kept here, and a test holds it to the platform's.
+   */
+  internal val MEDIA_KEYS = setOf(
+    KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+    KeyEvent.KEYCODE_HEADSETHOOK, KeyEvent.KEYCODE_MEDIA_STOP, KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_PREVIOUS,
+    KeyEvent.KEYCODE_MEDIA_REWIND, KeyEvent.KEYCODE_MEDIA_RECORD, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD,
+  )
 
   // MARK: The app's windows
 

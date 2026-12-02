@@ -1,0 +1,1 @@
+- An email arriving at a door with an id tafs cloud can't read is logged by the id's shape (its length and kinds of characters), never the id, so the log says what it was (tafs cloud).

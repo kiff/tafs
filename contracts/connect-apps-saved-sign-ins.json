@@ -1,0 +1,79 @@
+{
+  "about": "GET /v1/connect/apps for someone who manages the account's Cards, with saved_sign_ins: one row per site a tafs browser connection keeps a sign-in for, with the tafs that use it and its health (one needs the owner soon, one stopped). Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "apps": [],
+    "by_key": false,
+    "ways": [
+      {
+        "way": "cloud",
+        "words": {
+          "title": "Cloud browser",
+          "line": "Works while your computer is off.",
+          "facts": [
+            "A fresh browser for each run, only on the sites you allow.",
+            "You sign in once, in a live view. Your password is never kept."
+          ]
+        }
+      },
+      {
+        "way": "chrome",
+        "words": {
+          "title": "Chrome extension",
+          "line": "Works in your Chrome, where you're signed in.",
+          "facts": [
+            "Uses the sign-ins already in your Chrome. Your passwords stay there.",
+            "Banks and password managers stay blocked unless your phone allows each one."
+          ],
+          "status": "Paired with Work laptop"
+        }
+      }
+    ],
+    "saved_sign_ins": [
+      {
+        "grant": "grt_cloud",
+        "site": "portal.example",
+        "used_by": [
+          "Rae"
+        ],
+        "used_by_words": "used by Rae",
+        "health": {
+          "state": "needs_you_soon",
+          "checked_at": "2026-11-28T06:00:00.000Z",
+          "needs_you_by": "2026-11-30T06:00:00.000Z",
+          "words": {
+            "line": "Needs you by Mon 30 Nov",
+            "why": "At 06:00, tafs opened one page of the site with your saved sign-in, without clicking anything. The site set your saved sign-in to end on 30 Nov."
+          }
+        },
+        "sign_in": {
+          "title": "Sign in to a site",
+          "words": "You sign in yourself, in a live view of the taf's browser. What you type goes to the site, never to the taf. Tap Done when you're in."
+        }
+      },
+      {
+        "grant": "grt_cloud",
+        "site": "shop.example",
+        "used_by": [
+          "Rae"
+        ],
+        "used_by_words": "used by Rae",
+        "health": {
+          "state": "stopped",
+          "checked_at": "2026-11-28T06:55:00.000Z",
+          "needs_you_by": "2026-11-28T06:55:00.000Z",
+          "words": {
+            "line": "Stopped working at 06:55",
+            "why": "At 06:55, tafs opened one page of the site with your saved sign-in, without clicking anything. The site asked to sign in again."
+          }
+        },
+        "sign_in": {
+          "title": "Sign in to a site",
+          "words": "You sign in yourself, in a live view of the taf's browser. What you type goes to the site, never to the taf. Tap Done when you're in."
+        }
+      }
+    ],
+    "removed_tafs": [],
+    "removed_tafs_unread": true,
+    "removed_tafs_note": "Removed tafs couldn't be read just now, so none are offered to clear. Try again later."
+  }
+}

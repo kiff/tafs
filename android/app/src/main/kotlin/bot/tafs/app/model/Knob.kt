@@ -111,9 +111,6 @@ object KnobWords {
   /** The face's top line for a chosen stop: "WHEN · SLACK". */
   fun chosen(ring: KnobRing, stop: KnobStop): String = "${ring.name} · ${stop.label}".uppercase()
 
-  /** A held call's top line on the face: KIFF's summary of it, as it is ("REFUND ORDER #4409"); the app shortens nothing. */
-  fun heldTop(call: HeldCall): String = call.proposed.summary.trim().uppercase()
-
   /** How TalkBack reads a stop: "Slack, When, open". */
   fun spoken(ring: KnobRing, stop: KnobStop): String = listOfNotNull(stop.label, ring.name, stop.state?.lowercase()).joinToString(", ")
 }

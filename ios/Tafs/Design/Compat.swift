@@ -14,11 +14,6 @@ extension View {
         scrollContentBackground(.hidden)
     }
 
-    /// A screen that covers the whole screen, with nothing behind it showing (kiff/tafs#206 6.10).
-    @ViewBuilder func fullCover<Content: View>(isPresented: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> some View {
-        fullScreenCover(isPresented: isPresented, content: content)
-    }
-
     /// Dragging the chat down puts the keyboard away.
     @ViewBuilder func dismissesKeyboardInteractively() -> some View {
         scrollDismissesKeyboard(.interactively)

@@ -253,8 +253,10 @@ Gradle needs a JDK 17 or later; Android Studio's own (`jbr`) does. The build use
 Android Gradle plugin 9.5 on Gradle 9.6.0, which the wrapper fetches and checks against its
 checksum; Android Studio needs to support that plugin version to open the project. On Windows,
 `gradlew.bat`. CI (`.github/workflows/android.yml`) runs the unit tests and the debug
-builds on every pull request that touches `android/`, and the UI tests on an emulator. Beside them, the `release-start`
-job takes the release APK the `test` job built (minified by R8, the one artifact), signs it with the debug key, installs it on
+builds on every pull request that touches `android/`, and the UI tests on emulators, in two shards side by side
+(`ui-shard`, AndroidJUnitRunner's `numShards`/`shardIndex`), with one `ui` check that passes only when both did. Beside them,
+`release-build` makes the unsigned release build and checks it keeps the watch's link and K5, and the `release-start`
+job takes the release APK that job built (minified by R8, the one artifact), signs it with the debug key, installs it on
 its own emulator and starts it (`play/check_release_starts.sh`), and fails if the app's process dies or the crash log names
 it: a debug build doesn't run R8, so only this catches code R8 removed that the app reaches by reflection at start (Android
 144 closed at every launch that way). A release goes to Play only after it passed. Both emulator jobs boot from a cached AVD
@@ -275,11 +277,12 @@ one with fixes only. Every Android batch pull request says its `versionName`. Th
 at 1.0 (versionCode 40), and 1.1 (43) is its first feature release since. The Wear OS watch shares the package
 and counts in its own band, from 400,000,001 (docs/watch-wear.md, Versions).
 
-**Releases** are signed bundles for Google Play, built by `android.yml`'s release job by hand,
-or on a merge to main that raises `versionCode` (the `version` job compares it with the commit
+**Releases** are signed bundles for Google Play, built by `android.yml`'s release job by hand from main
+with `release` on, or on a merge to main that raises `versionCode` (the `version` job compares it with the commit
 before), once `test` and `ui` passed, in the `android-release` environment. No reviewer is required: an
 internal release goes out on that merge, with CI, the reviews and the internal track as its
-guardrails. Promoting a release beyond internal (Play review) is the owner's, in Play. **A promote to production
+guardrails. **A run by hand only tests unless it asks:** `release` is off by default, and the release jobs run only on
+`refs/heads/main`, so a run started to test a branch or a pull request never builds a bundle or reaches Play. Promoting a release beyond internal (Play review) is the owner's, in Play. **A promote to production
 is a staged rollout by default**: Play's staged rollout for a share of users (10% to start), raised in steps while
 Android vitals' crash and ANR rates hold, and halted in Play when they don't (a halt stops new installs; anyone who has
 it keeps it until the next version). A rollout to everyone at once is the exception, said with the promote. Play
@@ -2191,7 +2194,7 @@ that doesn't match fails every Robolectric test at once.
 ## The app map
 
 `AppMapWalkTest` (a UI test, run with the others by `connectedDebugAndroidTest` in the
-workflow's `ui` job) walks every screen in app/routes.json. It launches `MainActivity`, starts
+workflow's `ui-shard` jobs, in whichever shard gets it) walks every screen in app/routes.json. It launches `MainActivity`, starts
 the sample on the app's one `AppModel` (`TafsApplication.model`), and for each `AppRoute` calls `open(path)` with
 `{taf}` filled by the sample's first taf. Between routes it goes back to Home: back closes any
 sheet or dialog, then the `tafs` route clears the rest. For each route it records `opened`
@@ -2202,7 +2205,7 @@ when the sample lacks that, else `signed_in_only`.
 
 The walk writes `{generated_by, mode: "sample", routes: [...]}`, sorted by route, as
 `app-map-android.json` in the connected run's additional test output (CI keeps it as the
-`android-app-map` artifact) and to logcat (tag `AppMap`, between `APP MAP BEGIN` and
+`android-app-map-<shard>` artifact of the shard that ran it) and to logcat (tag `AppMap`, between `APP MAP BEGIN` and
 `APP MAP END`). It fails when a route that opens doesn't show its title, or when the walk
 differs from the committed `app/map/android.json`, packed as the UI tests' asset. A change
 to what a screen opens in the sample updates that file with it: the failure prints the
