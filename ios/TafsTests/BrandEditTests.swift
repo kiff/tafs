@@ -11,13 +11,26 @@ final class BrandEditTests: XCTestCase {
         return try XCTUnwrap(try JCS.parse(Data(contentsOf: url))["answer"])
     }
 
-    /// A draft from the signed kit sends back exactly the signed form's members: changing nothing and checking gives the
-    /// same kit_sha256.
+    /// A draft from the signed kit (named links) sends back exactly the signed form's members: changing nothing and
+    /// checking gives the same kit_sha256.
     func testADraftFromTheSignedKitSendsItsSignedForm() throws {
-        let brand = try TafsCloud.Brand.read(try JCS.canonical(try answer("brand-kit.json")))
+        let brand = try TafsCloud.Brand.read(try JCS.canonical(try answer("brand-kit-v2.json")))
         let kit = try XCTUnwrap(brand.kit)
         XCTAssertEqual(BrandDraft(kit).fields, kit.signedForm, "unchanged, the draft is the form that was signed")
         XCTAssertEqual(TafsCloud.Brand.sha256(BrandDraft(kit).fields), kit.kitSHA256)
+    }
+
+    /// A draft from a kit signed in the earlier form keeps every field but its links, which have no slot: the new form
+    /// starts with none, and the sign sheet shows exactly what it signs.
+    func testADraftFromAnEarlierKitKeepsEverythingButItsLinks() throws {
+        let brand = try TafsCloud.Brand.read(try JCS.canonical(try answer("brand-kit.json")))
+        let kit = try XCTUnwrap(brand.kit)
+        XCTAssertEqual(kit.shape, 1)
+        guard case .object(var drawn) = BrandDraft(kit).fields, case .object(var signed) = kit.signedForm else { return XCTFail() }
+        XCTAssertEqual(drawn["links"], .object([:]))
+        drawn["links"] = nil
+        signed["links"] = nil
+        XCTAssertEqual(drawn, signed)
     }
 
     /// A first kit starts empty, with no logo, and every member present for tafs cloud to check.
@@ -26,7 +39,7 @@ final class BrandEditTests: XCTestCase {
         guard case .object(let o) = draft.fields else { return XCTFail() }
         XCTAssertEqual(Set(o.keys), ["name", "signature", "company", "footer", "colours", "links", "logo_sha256"])
         XCTAssertEqual(o["logo_sha256"]?.string, "")
-        XCTAssertEqual(o["links"]?.array?.count, 0)
+        XCTAssertEqual(o["links"], .object([:]), "named links, each absent while empty")
     }
 
     /// The sign sheet lists every footer of the signed form, in a stable order, as signed.
