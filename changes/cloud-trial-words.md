@@ -1,1 +1,1 @@
-- When a version can't be tried because its Card can't be got ready, the app now says why ("This taf has no Card to try version 2 under.", "KIFF couldn't prepare a Card for version 2.", "Version 2's Card draft is gone…") instead of "It changed in the meantime".
+- When a version can't be tried because its Card can't be got ready, the app now says why ("This taf has no Card to try version 2 under.", "KIFF couldn't prepare a Card for version 2. Ask Coach to look at it.", "Version 2's Card draft is gone…") instead of "It changed in the meantime".
