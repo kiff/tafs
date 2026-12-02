@@ -1792,6 +1792,6 @@ field draws tafs cloud's help line under it when `words.help` gives one for its 
 - **A colour** is its hex, as tafs cloud keeps and signs it, with the system colour picker beside it on the same value.
   Picking writes `#rrggbb` into the field (sRGB, lowercase, no opacity; `BrandEditView.hex`), so what's checked and signed
   is always the hex drawn. A colour outside sRGB (Display P3) is clamped to sRGB. A hex that isn't one shows the picker on
-  black until a colour is picked or typed. Android draws the same swatch and picker (`android-app.md`).
+  black until a colour is picked or typed.
 - **Signing** is unchanged: the sheet draws tafs cloud's `signed_form`, never the fields as typed, and Approve shows only for
   a check the phone rebuilt (`BrandCheck.signable`).
