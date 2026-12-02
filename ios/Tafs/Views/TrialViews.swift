@@ -79,8 +79,9 @@ struct TrialStartSheet: View {
                             } else if let changed = model.changedVersionCards[tafID], changed.id == draft?.id {
                                 // Changed since it was shown: the new terms, to read again.
                                 draft = changed
-                            } else if cardless != nil, model.cardlessTry(tafID, version: version.n) == nil {
-                                // Shown with no Card, and Try now names one: read again, its Card shown before Face ID.
+                            } else if (cardless != nil) != (model.cardlessTry(tafID, version: version.n) != nil) {
+                                // Try now answers otherwise than the sheet showed (a Card, or none): read again, so
+                                // what starts is what's on screen, and a Card is shown before Face ID.
                                 await read()
                             }
                         }
