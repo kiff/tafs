@@ -427,10 +427,11 @@ the spend limit, which the samples here leave out:
   (`billing.manage`) in the store. `solo` is set on an account with no plan billed, and `packs`
   while Solo runs. The products and their store ids come from KIFF's usage read (`store`).
   - `tiers` is KIFF's `can_buy.tiers`, passed through as it is: Solo Plus and Solo Max may be
-    bought from no plan, or changed to in the store that bills the plan. KIFF sets it only while
-    `solo_tiers` is on, on no plan or Solo, and on a plan a store bills only while that store's
-    `tier_changes_*` switch is on. Anything but KIFF's `true`, or a KIFF from before tiers, is
-    `false`; the tiers alone still make `buy` an offer.
+    bought from no plan, or changed to in the store that bills the plan. KIFF sets it while
+    `solo_tiers` is on, on no plan or Solo, for someone who manages billing. Whether a store-billed
+    plan can be changed in the app is KIFF's per-row `change` and replacement mode, which it sends
+    only while that store's `tier_changes_*` switch is on. Anything but KIFF's `true`, or a KIFF
+    from before tiers, is `false`; the tiers alone still make `buy` an offer.
     [contracts/tafs-balance-buy-tiers.json](../contracts/tafs-balance-buy-tiers.json) pins it.
   - `first_month` is the First month pack, which an account buys once. It's offered only while
     Solo runs, among the packs, as `{ready: true, words: null}`. It's `null` otherwise: before a

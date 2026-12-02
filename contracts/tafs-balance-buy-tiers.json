@@ -1,5 +1,5 @@
 {
-  "about": "GET /v1/usage/balance's balance.buy for someone who manages billing on Solo, Google Play billing it, with KIFF's tiers on: tafs cloud passes KIFF's can_buy.tiers through as buy.tiers, unchanged. KIFF sets can_buy.tiers only while solo_tiers is on, on no plan or Solo, and, on a plan a store bills, only while that store's tier_changes switch is on.",
+  "about": "GET /v1/usage/balance's balance.buy for someone who manages billing on Solo, Google Play billing it, with KIFF's tiers on: tafs cloud passes KIFF's can_buy.tiers through as buy.tiers, unchanged. KIFF sets can_buy.tiers while solo_tiers is on, on no plan or Solo, for someone who manages billing; whether a store-billed plan can be changed in the app is the per-row change KIFF sends.",
   "kiff": { "can_buy": { "solo": false, "packs": true, "once": false, "tiers": true } },
   "answer": {
     "solo": false,
