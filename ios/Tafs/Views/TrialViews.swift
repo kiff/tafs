@@ -1,7 +1,9 @@
 import SwiftUI
 
 /// Before a trial starts (kiff/tafs#173): what the version changes, the Card it runs under,
-/// and what trying it means for the live taf. One Face ID starts it.
+/// and what trying it means for the live taf. One Face ID starts it. A version tried with no
+/// Card of its own (a taf that works only from its doors) shows tafs cloud's lines instead,
+/// and starts with no Face ID: there is nothing to confirm in KIFF.
 struct TrialStartSheet: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
@@ -11,6 +13,8 @@ struct TrialStartSheet: View {
     var onStarted: (UUID) -> Void = { _ in }
     @State private var draft: KIFFClient.AgentDraft?
     @State private var loaded = false
+    /// Tried with no Card, as tafs cloud's Try said: its lines, never the app's, which speak of a Card of its own.
+    @State private var cardless: [String]?
 
     var body: some View {
         NavStack {
@@ -19,14 +23,27 @@ struct TrialStartSheet: View {
                     Text(version.note.map { Words.Version.tryNumberNote(version: "\(version.n)", note: $0) } ?? Words.Version.tryNumber(version: "\(version.n)"))
                         .scaledFont(17, weight: .semibold).foregroundColor(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    Panel {
-                        Eyebrow(text: Words.Version.whileTrying)
-                        line(Words.Version.WhileYouTry.chat(n: "\(version.n)"))
-                        line(Words.Version.WhileYouTry.liveKeepsWorking)
-                        line(Words.Version.WhileYouTry.countsFromZero)
-                        line(Words.Version.WhileYouTry.ends)
+                    if let cardless {
+                        if !cardless.isEmpty {
+                            Panel {
+                                Eyebrow(text: Words.Version.whileTrying)
+                                ForEach(Array(cardless.enumerated()), id: \.offset) { line($0.element) }
+                            }
+                        }
+                    } else {
+                        Panel {
+                            Eyebrow(text: Words.Version.whileTrying)
+                            line(Words.Version.WhileYouTry.chat(n: "\(version.n)"))
+                            line(Words.Version.WhileYouTry.liveKeepsWorking)
+                            line(Words.Version.WhileYouTry.countsFromZero)
+                            line(Words.Version.WhileYouTry.ends)
+                        }
                     }
-                    if let draft, draft.cards != nil {
+                    if cardless != nil {
+                        if let error = model.trialErrors[tafID] {
+                            Text(error).scaledFont(13).foregroundColor(Theme.no)
+                        }
+                    } else if let draft, draft.cards != nil {
                         Eyebrow(text: Words.Card.itsCard)
                         DraftCardsView(draft: draft)
                         ApprovalNotice()
@@ -51,7 +68,8 @@ struct TrialStartSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(model.trialBusy.contains(tafID) ? Words.Common.starting : Words.Version.startTrying) {
-                        guard let shown = draft?.version else { return }
+                        // No Card to read and confirm: nothing was shown to sign ("").
+                        guard let shown = cardless != nil ? "" : draft?.version else { return }
                         Task {
                             // Started: its chat opens at once (kiff/tafs#247); later it opens from
                             // Versions, the taf's header and the menu.
@@ -61,18 +79,30 @@ struct TrialStartSheet: View {
                             } else if let changed = model.changedVersionCards[tafID], changed.id == draft?.id {
                                 // Changed since it was shown: the new terms, to read again.
                                 draft = changed
+                            } else if cardless != nil, model.cardlessTry(tafID, version: version.n) == nil {
+                                // Shown with no Card, and Try now names one: read again, its Card shown before Face ID.
+                                await read()
                             }
                         }
                     }
-                    .disabled(draft?.cards == nil || model.trialBusy.contains(tafID) || model.approvalBlocked)
+                    .disabled((cardless == nil && (draft?.cards == nil || model.approvalBlocked)) || model.trialBusy.contains(tafID))
                 }
             }
         }
         .task {
             model.trialErrors[tafID] = nil
-            draft = await model.trialCard(version, of: tafID)
-            loaded = true
+            await read()
         }
+    }
+
+    /// Try's answer: the trial Card's draft, or no Card with tafs cloud's lines.
+    private func read() async {
+        let error = model.trialErrors[tafID]
+        draft = await model.trialCard(version, of: tafID)
+        cardless = draft == nil ? model.cardlessTry(tafID, version: version.n) : nil
+        // Why it was read again stays said.
+        if model.trialErrors[tafID] == nil { model.trialErrors[tafID] = error }
+        loaded = true
     }
 
     private func line(_ text: String) -> some View {
@@ -140,19 +170,31 @@ struct TrialScreen: View {
             if let changed = trial.changed {
                 Text(Words.Version.Guide.whatsNew(changed: "\(changed)")).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
             }
-            if let tryWith = trial.`try` {
-                Text(Words.Version.Guide.tryWith(tryWith: "\(tryWith)")).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+            if trial.isCardless {
+                // A trial with no Card: what it is, in tafs cloud's words, never the app's line about a Card of its own.
+                ForEach(Array((trial.words ?? []).enumerated()), id: \.offset) { i, line in
+                    Text(line).scaledFont(i == 0 ? 14 : 13).foregroundColor(i == 0 ? Theme.ink : Theme.soft).fixedSize(horizontal: false, vertical: true)
+                }
             } else {
-                Text(Words.Version.Guide.giveTask(name: "\(name)"))
-                    .scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                guideLines(trial, name: name)
             }
-            Text([Words.Version.Guide.keepsWorking(name: "\(name)"),
-                  trial.ends.map { Words.Version.Guide.trialEnds(date: "\($0.shown(date: .abbreviated, time: .omitted))") },
-                  Words.Version.Guide.installOrBack].compactMap { $0 }.joined(separator: " "))
-                .scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private func guideLines(_ trial: TafsCloud.OpenTrial, name: String) -> some View {
+        if let tryWith = trial.`try` {
+            Text(Words.Version.Guide.tryWith(tryWith: "\(tryWith)")).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+        } else {
+            Text(Words.Version.Guide.giveTask(name: "\(name)"))
+                .scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+        }
+        Text([Words.Version.Guide.keepsWorking(name: "\(name)"),
+              trial.ends.map { Words.Version.Guide.trialEnds(date: "\($0.shown(date: .abbreviated, time: .omitted))") },
+              Words.Version.Guide.installOrBack].compactMap { $0 }.joined(separator: " "))
+            .scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
     }
 
     private func bar(_ trial: TafsCloud.OpenTrial, name: String) -> some View {
@@ -173,7 +215,8 @@ struct TrialScreen: View {
                     .confirmationDialog(Words.Version.goBackTitle, isPresented: $confirmBack, titleVisibility: .visible) {
                         Button(Words.Version.goBack, role: .destructive) { Task { if await model.goBackFromTrial(tafID) { ended() } } }
                     } message: {
-                        Text(Words.Version.goBackBody(version: "\(trial.n)", taf: "\(name)"))
+                        Text(trial.isCardless ? Words.Version.goBackBodyCardless(version: "\(trial.n)", taf: "\(name)")
+                                              : Words.Version.goBackBody(version: "\(trial.n)", taf: "\(name)"))
                     }
                 Button(busy ? Words.Version.working : Words.Version.install) { confirmInstall = true }
                     .buttonStyle(OutlineButtonStyle())
@@ -184,7 +227,7 @@ struct TrialScreen: View {
                     } message: {
                         // What its check will read once installed, when that moves onto a new connection (tafs cloud's
                         // words from its Try), read before Face ID.
-                        Text(Words.Version.installBody(version: "\(trial.n)")
+                        Text((trial.isCardless ? Words.Version.installBodyCardless(version: "\(trial.n)") : Words.Version.installBody(version: "\(trial.n)"))
                              + (model.trialChecks[tafID].flatMap { $0.n == trial.n ? "\n\n" + $0.moved.words : nil } ?? ""))
                     }
             }
