@@ -338,7 +338,7 @@ reached KIFF or the tool, so it isn't a failure. The step ends `not_made` and sh
 "not made · read first" with a ↩ mark; made again, it's one row with its tries; not made
 again, it stays in the list. A connection call the connection server refused for how Coach
 wrote it (its order, "read the catalog before…", or its shape, "reusing … takes agent, agent_name and
-tools: [] alone", a missing grant id), or a tool Coach named that the catalog doesn't hold by that name ("has no tool named …", "lists no tool named …"), ends `not_made` too, never "Coach couldn't connect …" in red:
+tools: [] alone", a missing grant id, a request that names none of server, api, entry or reuse, "request needs one of server …" or "a taf with no app needs no connection …"), or a tool Coach named that the catalog doesn't hold by that name ("has no tool named …", "lists no tool named …"), ends `not_made` too, never "Coach couldn't connect …" in red:
 nothing was made, and Coach asks again. A reread of the thread says the same (the kept reason is marked
 `not_made`).
 
