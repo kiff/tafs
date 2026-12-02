@@ -84,7 +84,7 @@ class ProfileWordsLangTest {
       val w = JsonObject(golden.getValue("words").jsonObject + ("lang" to lang))
       return JsonObject(golden + ("words" to w) + ("words_sha256" to JsonPrimitive(ProfileWords.digest(w))))
     }
-    for (bad in listOf(JsonPrimitive(""), JsonPrimitive(1), JsonPrimitive("fr\"x"), JsonPrimitive("fr00e9"), JsonPrimitive("FR"), JsonObject(emptyMap()))) {
+    for (bad in listOf(JsonPrimitive(""), JsonPrimitive(1), JsonPrimitive("fr\"x"), JsonPrimitive("fr\u00e9"), JsonPrimitive("FR"), JsonObject(emptyMap()))) {
       assertTrue("$bad", runCatching { ProfileWords.checked(profile, answer(bad)) }.exceptionOrNull() is ProfileWords.Mismatch)
     }
   }

@@ -622,8 +622,9 @@ the phone already checks covers it. Before the owner approves:
   probation and a vendor that isn't pinned are in amber.
 
 **Approve** waits until the words are on screen, and approving signs `kiff_profile`
-(`profile_sha256`, `words_sha256`, and `words_lang` for words not in English) into planque's approve body, so one signature covers the
-connection, the profile and the words. Words that don't check out are said ("KIFF's words for
+(`profile_sha256`, `words_sha256`, and `words_lang` when the words were read in a language other
+than English, `?lang=`) into planque's approve body, so one signature covers the connection, the
+profile and the words in the language shown. Words that don't check out are said ("KIFF's words for
 this connection don't check out…"), and nothing can be approved. The words are read once per
 profile, not per connection: tools added to an approved connection change its profile under the
 same grant id, so the words read for the earlier profile aren't shown or signed, and the new
