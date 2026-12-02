@@ -50,7 +50,6 @@ export interface Proof {
 /** What an app that needs setting up says in place of Connect. */
 export const NEEDS_SETUP_WORDS = "Needs setting up first. Ask tafs to enable it.";
 
-/** planque didn't answer as it should: the apps are told planque can't be reached. */
 /**
  * Whether the account may connect Qonto: `TAFS_QONTO_ACCOUNTS` lists the accounts it's offered to (the owner's, at
  * launch), separated by ";" (infra/aws.sh refuses a ",", which would split the Lambda's environment), or "off" for none; unset, it's offered as before. Elsewhere it isn't listed to start, isn't
@@ -64,10 +63,15 @@ export function qontoOffered(tenant?: string): boolean {
   return v.split(/[;,\s]+/).filter(Boolean).includes(tenant);
 }
 
-/** Whether a catalog entry or vendor is Qonto's: its vendor, or its entry's slug ("qonto@1", "connector:x:qonto"). */
+/**
+ * Whether a catalog entry or vendor is Qonto's: its vendor, or its entry's slug by its first segment, as planque's catalog
+ * names them ("qonto-key@1", "qonto-key@2", "qonto-sandbox@1", "connector:x:qonto"). Another app whose name only starts
+ * with the letters ("qontobank@1") isn't.
+ */
 export function isQonto(entry: string, vendor = ""): boolean {
   const slug = (entry.split(":").pop() ?? "").replace(/@\d+$/, "");
-  return [slug, vendor].some((k) => k.toLowerCase().replace(/[\s._-]+/g, "") === "qonto");
+  const first = slug.split(/[-_.\s]/)[0] ?? "";
+  return first.toLowerCase() === "qonto" || vendor.toLowerCase().replace(/[\s._-]+/g, "") === "qonto";
 }
 
 /** What an account Qonto isn't offered to hears when it asks to connect it. */

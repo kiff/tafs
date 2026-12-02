@@ -40,6 +40,9 @@ describe("Qonto, offered to the owner's account only", () => {
   it("knows Qonto by its vendor or its entry's slug, and nothing else", () => {
     expect([isQonto("qonto@1"), isQonto("connector:pd:qonto"), isQonto("x@1", "Qonto"), isQonto("x", "q onto")]).toEqual([true, true, true, true]);
     expect([isQonto("qontobank@1"), isQonto("stripe@1", "Stripe")]).toEqual([false, false]);
+    // planque's catalog's own entries for Qonto (deploy/catalog.json), with no vendor beside them, as startApp gets them.
+    expect(["qonto-key@1", "qonto-key@2", "qonto-sandbox@1"].map((e) => isQonto(e))).toEqual([true, true, true]);
+    expect(["qontobank-key@1", "my-qonto@1", "quonto@1"].map((e) => isQonto(e))).toEqual([false, false, false]);
   });
 
   it("isn't listed to start on another account, but one it has already stays listed, to see and remove", async () => {
@@ -56,6 +59,10 @@ describe("Qonto, offered to the owner's account only", () => {
     vi.stubEnv("TAFS_QONTO_ACCOUNTS", OWNER);
     const { fetchFn, asked } = catalog([]);
     await expect(startApp(fetchFn, PLANQUE, CUSTOMER, "tok", "qonto@1", "refunds-x")).rejects.toEqual(new ConnectError(400, QONTO_NOT_OFFERED));
+    // A direct start of the catalog's real entries is refused there too, before planque is asked.
+    for (const entry of ["qonto-key@1", "qonto-key@2", "qonto-sandbox@1"]) {
+      await expect(startApp(fetchFn, PLANQUE, CUSTOMER, "tok", entry, "refunds-x"), entry).rejects.toEqual(new ConnectError(400, QONTO_NOT_OFFERED));
+    }
     expect(asked).toEqual([]);
     expect(await startApp(fetchFn, PLANQUE, OWNER, "tok", "qonto@1", "refunds-x")).toEqual({ grant: { id: "g_1" } });
     expect(await startApp(fetchFn, PLANQUE, CUSTOMER, "tok", "stripe@1", "refunds-x")).toEqual({ grant: { id: "g_1" } });
