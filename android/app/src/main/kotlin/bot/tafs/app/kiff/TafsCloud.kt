@@ -918,6 +918,10 @@ class TafsCloud(
   suspend fun brandCheck(fields: kotlinx.serialization.json.JsonObject): BrandCheck? =
     BrandCheck.read(send("POST", "/v1/brand/check", Jcs.canonical(fields).toByteArray(Charsets.UTF_8)))
 
+  /** The draft as real mail draws it, never kept: sent as the fields' exact bytes, as the check is. */
+  suspend fun brandPreview(fields: kotlinx.serialization.json.JsonObject): BrandPreview =
+    BrandPreview.read(send("POST", "/v1/brand/preview", Jcs.canonical(fields).toByteArray(Charsets.UTF_8))) ?: throw CloudError(0, Words.Error.badPath)
+
   /** `POST /v1/brand/logo`: the picked PNG or JPEG, as base64. Kept a day unless a signed kit names it. */
   suspend fun uploadBrandLogo(bytes: ByteArray): UploadedLogo {
     val answer = KiffClient.json.parseToJsonElement(String(send("POST", "/v1/brand/logo",

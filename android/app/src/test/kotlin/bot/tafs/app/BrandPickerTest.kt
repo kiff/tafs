@@ -63,7 +63,7 @@ class BrandPickerTest {
     compose.setContent {
       TafsTheme {
         BrandSheet(brand, canManage = true, load = {}, check = { sent = it; null as BrandCheck? },
-          upload = { UploadedLogo("ab".repeat(32), null, null) }, logo = { null }, sign = { brand }, onClose = {})
+          upload = { UploadedLogo("ab".repeat(32), null, null) }, logo = { null }, sign = { brand }, onClose = {}, preview = { throw AssertionError("no preview in this test") })
       }
     }
     compose.onNodeWithTag(BRAND_EDIT).performClick()
