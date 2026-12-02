@@ -228,7 +228,7 @@ export const tr: Words = {
   approval_drive_key: "Coach'un uygulamayı kullanmasına izin vermek parmak izinizi gerektirir. Hiçbir şey başlamadı; parmak izinizle tekrar onaylayın.",
   remove_signed: "Cihazınızdan kaldırın: bir taf'ı kaldırmak her seferinde ekran kilidinizi ister. Hiçbir şey kaldırılmadı.",
   version_signed: "Cihazınızdan yükleyin: bu sürüm ekran kilidinizi ister. Hiçbir şey yüklenmedi.",
-  version_card_not_prepared: (n: number) => `KIFF, ${n}. sürüm için bir Card hazırlayamadı.`,
+  version_card_not_prepared: (n: number) => `KIFF, ${n}. sürüm için bir Card hazırlayamadı. Coach'tan buna bakmasını isteyin.`,
   version_no_cards_to_try: (n: number) => `Bu taf'ın ${n}. sürümü denemek için Card'ı yok.`,
   version_card_draft_gone: (n: number) => `${n}. sürümün Card taslağı artık yok. Coach'tan taf'ı yeniden iyileştirmesini isteyin.`,
   approval_window_closed: "Onay süreniz doldu. Hiçbir şey onaylanmadı; parmak izinizle tekrar onaylayın.",

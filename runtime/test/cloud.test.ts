@@ -4262,7 +4262,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       refused.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "list_invoices_live" }] } as never];
       refused.account.restoreRefused = { status, error: "an open draft already holds this agent" };
       const t = await call(refused, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" });
-      expect(t, String(status)).toMatchObject({ status: 409, body: { code: "card_not_prepared", words: "KIFF couldn't prepare a Card for version 2." } });
+      expect(t, String(status)).toMatchObject({ status: 409, body: { code: "card_not_prepared", words: "KIFF couldn't prepare a Card for version 2. Ask Coach to look at it." } });
       expect(String(t.body.error)).toContain("an open draft already holds this agent");
     }
   });

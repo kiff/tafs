@@ -228,7 +228,7 @@ export const zhHant: Words = {
   approval_drive_key: "讓 Coach 操作應用程式需要您的指紋。尚未開始任何操作；請用指紋再次核准。",
   remove_signed: "請從您的裝置移除它：移除 taf 每次都需要您的螢幕鎖定。尚未移除任何東西。",
   version_signed: "請從您的裝置安裝：此版本需要您的螢幕鎖定。尚未安裝任何東西。",
-  version_card_not_prepared: (n: number) => `KIFF 無法為第 ${n} 版準備 Card。`,
+  version_card_not_prepared: (n: number) => `KIFF 無法為第 ${n} 版準備 Card。請 Coach 查看。`,
   version_no_cards_to_try: (n: number) => `這個 taf 沒有可用來試用第 ${n} 版的 Card。`,
   version_card_draft_gone: (n: number) => `第 ${n} 版的 Card 草稿已不存在。請 Coach 再次改進這個 taf。`,
   approval_window_closed: "您的核准時段已結束。未核准任何內容；請用指紋再次核准。",

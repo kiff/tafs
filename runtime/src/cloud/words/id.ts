@@ -228,7 +228,7 @@ export const id: Words = {
   approval_drive_key: "Mengizinkan Coach mengendalikan aplikasi memerlukan sidik jari Anda. Belum ada yang dimulai; setujui lagi dengan sidik jari Anda.",
   remove_signed: "Hapus dari perangkat Anda: menghapus taf selalu meminta kunci layar Anda. Tidak ada yang dihapus.",
   version_signed: "Pasang dari perangkat Anda: versi ini meminta kunci layar Anda. Tidak ada yang dipasang.",
-  version_card_not_prepared: (n: number) => `KIFF tidak dapat menyiapkan Card untuk versi ${n}.`,
+  version_card_not_prepared: (n: number) => `KIFF tidak dapat menyiapkan Card untuk versi ${n}. Minta Coach untuk memeriksanya.`,
   version_no_cards_to_try: (n: number) => `Taf ini tidak punya Card untuk mencoba versi ${n}.`,
   version_card_draft_gone: (n: number) => `Draf Card versi ${n} sudah tidak ada. Minta Coach untuk memperbaiki taf ini lagi.`,
   approval_window_closed: "Jendela persetujuan Anda telah berakhir. Tidak ada yang disetujui; setujui lagi dengan sidik jari Anda.",

@@ -228,7 +228,7 @@ export const lt: Words = {
   approval_drive_key: "Kad Coach valdytų programėlę, reikia jūsų piršto antspaudo. Niekas neprasidėjo; patvirtinkite dar kartą savo piršto antspaudu.",
   remove_signed: "Pašalinkite jį iš savo įrenginio: taf pašalinimas kaskart prašo jūsų ekrano užrakto. Nieko nepašalinta.",
   version_signed: "Įdiekite ją iš savo įrenginio: ši versija prašo jūsų ekrano užrakto. Nieko neįdiegta.",
-  version_card_not_prepared: (n: number) => `KIFF nepavyko paruošti Card ${n} versijai.`,
+  version_card_not_prepared: (n: number) => `KIFF nepavyko paruošti Card ${n} versijai. Paprašykite Coach tai patikrinti.`,
   version_no_cards_to_try: (n: number) => `Šis taf neturi Card, pagal kurią būtų galima išbandyti ${n} versiją.`,
   version_card_draft_gone: (n: number) => `${n} versijos Card juodraščio nebėra. Paprašykite Coach dar kartą patobulinti taf.`,
   approval_window_closed: "Jūsų patvirtinimo laikas baigėsi. Niekas nebuvo patvirtinta; patvirtinkite dar kartą savo piršto antspaudu.",

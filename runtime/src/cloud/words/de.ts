@@ -234,7 +234,7 @@ export const de: Words = {
   approval_drive_key: "Damit Coach die App bedienen darf, braucht es deinen Fingerabdruck. Nichts wurde gestartet; genehmige es erneut mit deinem Fingerabdruck.",
   remove_signed: "Entferne ihn auf deinem Gerät: Das Entfernen eines taf fragt jedes Mal nach deiner Displaysperre. Nichts wurde entfernt.",
   version_signed: "Installiere sie auf deinem Gerät: Diese Version fragt nach deiner Displaysperre. Nichts wurde installiert.",
-  version_card_not_prepared: (n: number) => `KIFF konnte keine Card für Version ${n} vorbereiten.`,
+  version_card_not_prepared: (n: number) => `KIFF konnte keine Card für Version ${n} vorbereiten. Du kannst Coach fragen, sich das anzusehen.`,
   version_no_cards_to_try: (n: number) => `Dieser taf hat keine Card, unter der Version ${n} ausprobiert werden kann.`,
   version_card_draft_gone: (n: number) => `Der Card-Entwurf von Version ${n} ist weg. Du kannst Coach fragen, den taf noch einmal zu verbessern.`,
   approval_window_closed: "Das Zeitfenster für die Genehmigung ist abgelaufen. Es wurde nichts genehmigt; genehmige es erneut mit deinem Fingerabdruck.",

@@ -335,7 +335,7 @@ export const ur: Partial<Words> = {
   each_item_name: (key) => ({ payment_intent: "ادائیگی", payment: "ادائیگی", charge: "چارج", invoice: "انوائس", customer: "گاہک", order: "آرڈر", subscription: "سبسکرپشن", refund: "رقم کی واپسی" } as Record<string, string>)[key] ?? "آئٹم",
   remove_signed: "اسے اپنی ڈیوائس سے ہٹائیں: taf ہٹانے کے لیے ہر بار آپ کا اسکرین لاک درکار ہے۔ کچھ نہیں ہٹایا گیا۔",
   version_signed: "اسے اپنی ڈیوائس سے انسٹال کریں: اس ورژن کے لیے آپ کا اسکرین لاک درکار ہے۔ کچھ انسٹال نہیں ہوا۔",
-  version_card_not_prepared: (n: number) => `KIFF ورژن ${n} کے لیے Card تیار نہیں کر سکا۔`,
+  version_card_not_prepared: (n: number) => `KIFF ورژن ${n} کے لیے Card تیار نہیں کر سکا۔ Coach سے اسے دیکھنے کو کہیں۔`,
   version_no_cards_to_try: (n: number) => `اس taf کے پاس کوئی Card نہیں جس کے تحت ورژن ${n} آزمایا جا سکے۔`,
   version_card_draft_gone: (n: number) => `ورژن ${n} کا Card مسودہ اب موجود نہیں۔ Coach سے taf کو دوبارہ بہتر کرنے کو کہیں۔`,
   apps_method_sign_in: "سائن ان کریں",

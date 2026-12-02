@@ -234,7 +234,7 @@ export const pl: Words = {
   approval_drive_key: "Pozwolenie Coachowi na obsługę aplikacji wymaga odcisku palca. Nic się nie rozpoczęło; zatwierdź ponownie odciskiem palca.",
   remove_signed: "Usuń go na urządzeniu: usunięcie tafa za każdym razem wymaga blokady ekranu. Nic nie zostało usunięte.",
   version_signed: "Zainstaluj ją na urządzeniu: ta wersja wymaga blokady ekranu. Nic nie zostało zainstalowane.",
-  version_card_not_prepared: (n: number) => `KIFF nie mógł przygotować Card dla wersji ${n}.`,
+  version_card_not_prepared: (n: number) => `KIFF nie mógł przygotować Card dla wersji ${n}. Poproś Coacha, aby to sprawdził.`,
   version_no_cards_to_try: (n: number) => `Ten taf nie ma żadnej Card, w ramach której można wypróbować wersję ${n}.`,
   version_card_draft_gone: (n: number) => `Szkic Card dla wersji ${n} już nie istnieje. Poproś Coacha, aby ponownie ulepszył tafa.`,
   approval_window_closed: "Czas na zatwierdzenie minął. Nic nie zostało zatwierdzone; zatwierdź ponownie odciskiem palca.",

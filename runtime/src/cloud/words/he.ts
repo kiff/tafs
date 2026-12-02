@@ -335,7 +335,7 @@ export const he: Partial<Words> = {
   each_item_name: (key) => ({ payment_intent: "תשלום", payment: "תשלום", charge: "חיוב", invoice: "חשבונית", customer: "לקוח", order: "הזמנה", subscription: "מנוי", refund: "החזר" } as Record<string, string>)[key] ?? "פריט",
   remove_signed: "יש להסיר אותו מהמכשיר שלך: הסרת taf דורשת את נעילת המסך שלך בכל פעם. שום דבר לא הוסר.",
   version_signed: "יש להתקין אותה מהמכשיר שלך: הגרסה הזו דורשת את נעילת המסך שלך. שום דבר לא הותקן.",
-  version_card_not_prepared: (n: number) => `KIFF לא הצליחה להכין Card לגרסה ${n}.`,
+  version_card_not_prepared: (n: number) => `KIFF לא הצליחה להכין Card לגרסה ${n}. אפשר לבקש מ-Coach לבדוק את זה.`,
   version_no_cards_to_try: (n: number) => `ל-taf הזה אין Card שאפשר לנסות תחתיה את גרסה ${n}.`,
   version_card_draft_gone: (n: number) => `טיוטת ה-Card של גרסה ${n} כבר לא קיימת. אפשר לבקש מ-Coach לשפר שוב את ה-taf.`,
   apps_method_sign_in: "התחברות",

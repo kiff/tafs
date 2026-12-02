@@ -234,7 +234,7 @@ export const fr: Words = {
   approval_drive_key: "Laisser Coach piloter l'app demande votre empreinte digitale. Rien n'a démarré ; approuvez à nouveau avec votre empreinte digitale.",
   remove_signed: "Supprimez-le depuis votre appareil : supprimer un taf demande chaque fois le verrouillage de l'écran. Rien n'a été supprimé.",
   version_signed: "Installez-la depuis votre appareil : cette version demande le verrouillage de l'écran. Rien n'a été installé.",
-  version_card_not_prepared: (n: number) => `KIFF n'a pas pu préparer de Card pour la version ${n}.`,
+  version_card_not_prepared: (n: number) => `KIFF n'a pas pu préparer de Card pour la version ${n}. Vous pouvez demander à Coach de regarder.`,
   version_no_cards_to_try: (n: number) => `Ce taf n'a aucune Card sous laquelle essayer la version ${n}.`,
   version_card_draft_gone: (n: number) => `Le brouillon de Card de la version ${n} n'existe plus. Vous pouvez demander à Coach d'améliorer à nouveau le taf.`,
   approval_window_closed: "Le délai d'approbation est terminé. Rien n'a été approuvé ; approuvez à nouveau avec votre empreinte digitale.",

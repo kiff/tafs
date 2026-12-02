@@ -228,7 +228,7 @@ export const cs: Words = {
   approval_drive_key: "Aby Coach mohl ovládat aplikaci, je potřeba váš otisk prstu. Nic nezačalo; schvalte znovu otiskem prstu.",
   remove_signed: "Odeber ho ze svého zařízení: odebrání tafu pokaždé vyžaduje zámek obrazovky. Nic nebylo odebráno.",
   version_signed: "Nainstaluj ji ze svého zařízení: tato verze vyžaduje zámek obrazovky. Nic nebylo nainstalováno.",
-  version_card_not_prepared: (n: number) => `KIFF nemohl připravit Card pro verzi ${n}.`,
+  version_card_not_prepared: (n: number) => `KIFF nemohl připravit Card pro verzi ${n}. Požádejte Coache, aby se na to podíval.`,
   version_no_cards_to_try: (n: number) => `Tento taf nemá žádnou Card, pod kterou by šlo verzi ${n} vyzkoušet.`,
   version_card_draft_gone: (n: number) => `Koncept Card verze ${n} už neexistuje. Požádejte Coache, aby taf znovu vylepšil.`,
   approval_window_closed: "Vaše okno pro schválení skončilo. Nic nebylo schváleno; schvalte znovu otiskem prstu.",
