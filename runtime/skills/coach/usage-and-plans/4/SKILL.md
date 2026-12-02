@@ -17,8 +17,8 @@ kiff.dev and Plan & usage say it:
   nothing. A trial of a new version, and a run that failed on our side, aren't
   counted. A run whose call KIFF refused still used its AI, so it counts.
 - **Solo**, for one person: €12.49 a month, VAT included, with 500 credits each
-  period. If you subscribed before 2 December 2026, you keep the price you
-  signed up at until you cancel. It's bought in the tafs app, through the App Store or Google Play,
+  period. A subscription bought before 2 December 2026 keeps the price it was
+  bought at. It's bought in the tafs app, through the App Store or Google Play,
   renews every month until cancelled, and is cancelled in the store's
   subscriptions. There's no free trial: an account pays from its first day.
 - **Packs** add credits on Solo and never expire. They're bought in the tafs
