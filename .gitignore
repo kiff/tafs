@@ -20,3 +20,7 @@ runtime/lambda.zip
 # Python caches (app/strings)
 __pycache__/
 *.pyc
+
+# Trail-Code's local code map (AGENTS.md): never committed.
+.trail/
+**/graft/.cache/
