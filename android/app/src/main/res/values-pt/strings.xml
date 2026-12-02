@@ -514,6 +514,7 @@
     <string name="chat_delete">Eliminar</string>
     <string name="chat_edit">Editar</string>
     <string name="chat_edit_and_send">Editar e enviar</string>
+    <string name="chat_empty_cardless">Pergunte a %1$s o que fez, ou diga-lhe o que fazer de outra forma. Enquanto o experimenta, a KIFF recusa todas as ações que tenta, e nada é enviado.</string>
     <string name="chat_empty_named">Pergunte a %1$s o que fez, ou diga-lhe o que fazer de outra forma. Fica sempre dentro do seu Card. Uma chamada que precise da sua aprovação, de um chat ou de uma execução agendada, também aparece aqui.</string>
     <string name="chat_empty_unnamed">Pergunte-lhe o que fez, ou diga-lhe o que fazer de outra forma. Fica sempre dentro do seu Card. Uma chamada que precise da sua aprovação, de um chat ou de uma execução agendada, também aparece aqui.</string>
     <string name="chat_export_not_what_tafs_cloud">A exportação não corresponde ao que o tafs cloud envia.</string>

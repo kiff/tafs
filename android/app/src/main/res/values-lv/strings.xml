@@ -540,6 +540,7 @@
     <string name="chat_delete">Dzēst</string>
     <string name="chat_edit">Rediģēt</string>
     <string name="chat_edit_and_send">Rediģēt un sūtīt</string>
+    <string name="chat_empty_cardless">Pajautā, ko %1$s izdarīja, vai pasaki, ko darīt citādi. Kamēr izmēģini, KIFF noraida katru darbību, ko tas mēģina, un nekas netiek nosūtīts.</string>
     <string name="chat_empty_named">Pajautā, ko %1$s izdarīja, vai pasaki, ko darīt citādi. Tas darbojas Card ietvaros. Šeit parādās arī izsaukums, kas jāapstiprina tev, no sarunas vai ieplānotas palaišanas.</string>
     <string name="chat_empty_unnamed">Pajautā, ko tas izdarīja, vai pasaki, ko darīt citādi. Tas darbojas Card ietvaros. Šeit parādās arī izsaukums, kas jāapstiprina tev, no sarunas vai ieplānotas palaišanas.</string>
     <string name="chat_export_not_what_tafs_cloud">Eksports neatbilst tam, ko sūta tafs cloud.</string>

@@ -123842,10 +123842,262 @@
     "chat.empty_cardless": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسأل %1$@ عمّا فعله، أو قل له ما الذي يفعله بشكل مختلف. أثناء التجربة، ترفض KIFF كل إجراء يحاوله، ولا يُرسل أي شيء."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-dan nə etdiyini soruşun və ya ona başqa cür nə edəcəyini deyin. Siz sınayarkən KIFF onun cəhd etdiyi hər əməliyyatı rədd edir və heç nə göndərilmir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попитайте %1$@ какво е направил или му кажете какво да прави различно. Докато го изпробвате, KIFF отказва всяко действие, което той опита, и нищо не се изпраща."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-কে জিজ্ঞেস করুন সে কী করেছে, অথবা তাকে বলুন অন্যভাবে কী করতে হবে। আপনি পরীক্ষা করার সময় KIFF তার প্রতিটি চেষ্টা করা কাজ প্রত্যাখ্যান করে, আর কিছুই পাঠানো হয় না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregunta a %1$@ què ha fet, o digues-li què ha de fer diferent. Mentre el proves, KIFF rebutja cada acció que intenta i no s'envia res."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeptejte se %1$@, co udělal, nebo mu řekněte, co dělat jinak. Během zkoušení KIFF odmítne každou akci, o kterou se pokusí, a nic se neodešle."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frag %1$@, was er getan hat, oder sag ihm, was er anders machen soll. Während du ihn testest, lehnt KIFF jede Aktion ab, die er versucht, und nichts wird gesendet."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Ask %1$@ what it did, or tell it what to do differently. While you try it, KIFF refuses every action it tries, and nothing is sent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregunta a %1$@ qué hizo, o dile qué hacer de otra forma. Mientras lo pruebas, KIFF rechaza cada acción que intenta, y no se envía nada."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Küsi tafilt %1$@, mida see tegi, või ütle, mida teha teisiti. Proovimise ajal keeldub KIFF igast toimingust, mida see proovib, ja midagi ei saadeta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demandez à %1$@ ce qu'il a fait, ou dites-lui quoi faire autrement. Pendant l'essai, KIFF refuse chaque action qu'il tente, et rien n'est envoyé."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אפשר לשאול את %1$@ מה הוא עשה, או להגיד לו מה לעשות אחרת. בזמן הניסיון, KIFF דוחה כל פעולה שהוא מנסה, ושום דבר לא נשלח."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ से पूछें कि उसने क्या किया, या उससे कहें कि अलग तरह से क्या करे। जब तक आप इसे आज़मा रहे हैं, KIFF इसकी हर कोशिश की गई कार्रवाई अस्वीकार करता है, और कुछ भी नहीं भेजा जाता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pitajte taf %1$@ što je napravio ili mu recite da radi drugačije. Dok ga isprobavate, KIFF odbija svaku radnju koju pokuša i ništa se ne šalje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kérdezd meg a(z) %1$@ tafot, mit csinált, vagy mondd meg neki, mit csináljon másképp. Amíg kipróbálod, a KIFF minden műveletét elutasítja, és semmi nem megy ki."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հարցրեք %1$@-ին, թե ինչ արեց, կամ ասեք, թե ինչ անի այլ կերպ։ Մինչ փորձարկում եք, KIFF-ը մերժում է նրա փորձած յուրաքանչյուր գործողություն, և ոչինչ չի ուղարկվում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanyakan kepada %1$@ apa yang dilakukannya, atau katakan apa yang harus dilakukannya secara berbeda. Selama Anda mencobanya, KIFF menolak setiap tindakan yang dicobanya, dan tidak ada yang dikirim."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiedi a %1$@ cosa ha fatto, o digli cosa fare diversamente. Mentre lo provi, KIFF rifiuta ogni azione che tenta, e non viene inviato nulla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@に何をしたか尋ねたり、やり方を変えるよう伝えたりできます。試している間、KIFFは試みられたアクションをすべて拒否し、何も送信されません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ჰკითხეთ %1$@-ს, რა გააკეთა, ან უთხარით, რა გააკეთოს სხვანაირად. სანამ სცდით, KIFF უარყოფს ყველა მოქმედებას, რომელსაც ის ცდილობს, და არაფერი იგზავნება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "សួរ %1$@ ថាវាបានធ្វើអ្វី ឬប្រាប់វាឱ្យធ្វើអ្វីខុសពីនេះ។ ពេលអ្នកសាកល្បង KIFF បដិសេធរាល់សកម្មភាពដែលវាព្យាយាម ហើយគ្មានអ្វីត្រូវបានផ្ញើទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@에게 무엇을 했는지 묻거나, 다르게 할 일을 알려 주세요. 시험하는 동안 KIFF는 시도하는 모든 작업을 거부하며, 아무것도 보내지 않습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຖາມ %1$@ ວ່າມັນເຮັດຫຍັງ ຫຼື ບອກມັນໃຫ້ເຮັດຕ່າງອອກໄປ. ໃນຂະນະທີ່ທ່ານທົດລອງ, KIFF ປະຕິເສດທຸກການກະທຳທີ່ມັນພະຍາຍາມ ແລະ ບໍ່ມີຫຍັງຖືກສົ່ງ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paklauskite %1$@, ką jis padarė, arba pasakykite, ką daryti kitaip. Kol bandote, KIFF atmeta kiekvieną jo bandomą veiksmą, ir niekas neišsiunčiama."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pajautā, ko %1$@ izdarīja, vai pasaki, ko darīt citādi. Kamēr izmēģini, KIFF noraida katru darbību, ko tas mēģina, un nekas netiek nosūtīts."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прашај го %1$@ што направил, или кажи му што да направи поинаку. Додека го пробуваш, KIFF го одбива секое дејство што го пробува, и ништо не се испраќа."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-аас юу хийснийг асууж, эсвэл өөрөөр юу хийхийг хэлээрэй. Таныг туршиж байх хооронд KIFF түүний оролдсон үйлдэл бүрийг татгалзаж, юу ч илгээгдэхгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ले के गर्‍यो सोध्नुहोस्, वा के फरक रूपमा गर्नुपर्छ भन्नुहोस्। तपाईंले परीक्षण गर्दा KIFF ले यसले प्रयास गरेको हरेक कार्य अस्वीकार गर्छ, र केही पनि पठाइँदैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vraag %1$@ wat het heeft gedaan, of zeg wat het anders moet doen. Terwijl je het probeert, weigert KIFF elke actie die het probeert, en er wordt niets verzonden."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapytaj %1$@, co zrobił, albo powiedz mu, co ma robić inaczej. Gdy go wypróbowujesz, KIFF odrzuca każdą akcję, którą próbuje wykonać, i nic nie zostaje wysłane."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pergunte a %1$@ o que fez, ou diga-lhe o que fazer de outra forma. Enquanto o experimenta, a KIFF recusa todas as ações que tenta, e nada é enviado."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pergunte a %1$@ o que fez, ou diga o que fazer de outro jeito. Enquanto você testa, a KIFF recusa todas as ações que ele tenta, e nada é enviado."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Întrebați-l pe %1$@ ce a făcut sau spuneți-i ce să facă altfel. Cât timp îl încercați, KIFF refuză fiecare acțiune pe care o încearcă și nu se trimite nimic."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opýtajte sa %1$@, čo urobil, alebo mu povedzte, čo robiť inak. Počas skúšania KIFF odmietne každú akciu, o ktorú sa pokúsi, a nič sa neodošle."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vprašajte %1$@, kaj je naredil, ali mu povejte, kaj naj naredi drugače. Med preizkusom KIFF zavrne vsako dejanje, ki ga poskusi, in nič se ne pošlje."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pyetni %1$@ çfarë bëri, ose tregojini çfarë të bëjë ndryshe. Ndërsa e provoni, KIFF refuzon çdo veprim që ai provon, dhe nuk dërgohet asgjë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pitajte taf %1$@ šta je napravio ili mu recite da radi drugačije. Dok ga isprobavate, KIFF odbija svaku radnju koju pokuša i ništa se ne šalje."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ถาม %1$@ ว่ามันทำอะไรไป หรือบอกให้ทำต่างออกไป ระหว่างที่คุณทดลอง KIFF ปฏิเสธทุกการกระทำที่มันพยายามทำ และไม่มีอะไรถูกส่ง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-dan näme edendigini soraň, ýa-da oňa başgaça etmegi aýdyň. Siz synap görýärkäňiz, KIFF onuň synanyşýan her hereketini ret edýär, we hiç zat iberilmeýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ taf'ına ne yaptığını sorun veya neyi farklı yapması gerektiğini söyleyin. Siz denerken KIFF denediği her eylemi reddeder ve hiçbir şey gönderilmez."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ سے پوچھیں کہ اس نے کیا کیا، یا اسے کہیں کہ مختلف طرح سے کیا کرے۔ جب آپ اسے آزما رہے ہوں، KIFF اس کی ہر کوشش کردہ کارروائی رد کرتا ہے، اور کچھ نہیں بھیجا جاتا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hãy hỏi %1$@ nó đã làm gì, hoặc bảo nó làm khác đi. Trong lúc bạn thử, KIFF từ chối mọi hành động mà nó thử, và không có gì được gửi."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詢問 %1$@ 它做了什麼，或告訴它該換個方式做。試用期間，KIFF 會拒絕它嘗試的每個動作，不會傳送任何內容。"
           }
         }
       }

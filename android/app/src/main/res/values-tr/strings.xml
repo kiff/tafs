@@ -514,6 +514,7 @@
     <string name="chat_delete">Sil</string>
     <string name="chat_edit">Düzenle</string>
     <string name="chat_edit_and_send">Düzenle ve gönder</string>
+    <string name="chat_empty_cardless">%1$s taf\'ına ne yaptığını sorun veya neyi farklı yapması gerektiğini söyleyin. Siz denerken KIFF denediği her eylemi reddeder ve hiçbir şey gönderilmez.</string>
     <string name="chat_empty_named">%1$s taf\'ına ne yaptığını sorun veya neyi farklı yapması gerektiğini söyleyin. Card\'ının içinde kalır. Onaylamanızı gerektiren bir çağrı, bir sohbetten veya zamanlanmış bir çalıştırmadan, burada da görünür.</string>
     <string name="chat_empty_unnamed">Ne yaptığını sorun veya neyi farklı yapması gerektiğini söyleyin. Card\'ının içinde kalır. Onaylamanızı gerektiren bir çağrı, bir sohbetten veya zamanlanmış bir çalıştırmadan, burada da görünür.</string>
     <string name="chat_export_not_what_tafs_cloud">Dışa aktarma, tafs cloud\'un gönderdiği şey değil.</string>

@@ -514,6 +514,7 @@
     <string name="chat_delete">Silin</string>
     <string name="chat_edit">Redaktə edin</string>
     <string name="chat_edit_and_send">Redaktə edin və göndərin</string>
+    <string name="chat_empty_cardless">%1$s-dan nə etdiyini soruşun və ya ona başqa cür nə edəcəyini deyin. Siz sınayarkən KIFF onun cəhd etdiyi hər əməliyyatı rədd edir və heç nə göndərilmir.</string>
     <string name="chat_empty_named">%1$s-dan nə etdiyini soruşun və ya ona başqa cür nə edəcəyini deyin. O, Card-ının daxilində qalır. Onun təsdiqinizi tələb etdiyi çağırış, söhbətdən və ya planlaşdırılmış işdən, burada da görünür.</string>
     <string name="chat_empty_unnamed">Ondan nə etdiyini soruşun və ya ona başqa cür nə edəcəyini deyin. O, Card-ının daxilində qalır. Onun təsdiqinizi tələb etdiyi çağırış, söhbətdən və ya planlaşdırılmış işdən, burada da görünür.</string>
     <string name="chat_export_not_what_tafs_cloud">İxrac tafs cloud-un göndərdiyi şey deyil.</string>

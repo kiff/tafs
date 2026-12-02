@@ -540,6 +540,7 @@
     <string name="chat_delete">מחיקה</string>
     <string name="chat_edit">עריכה</string>
     <string name="chat_edit_and_send">עריכה ושליחה</string>
+    <string name="chat_empty_cardless">אפשר לשאול את %1$s מה הוא עשה, או להגיד לו מה לעשות אחרת. בזמן הניסיון, KIFF דוחה כל פעולה שהוא מנסה, ושום דבר לא נשלח.</string>
     <string name="chat_empty_named">אפשר לשאול את %1$s מה הוא עשה, או להגיד לו מה לעשות אחרת. הוא נשאר בתוך ה-Card שלו. קריאה שהוא צריך שתאשר, משיחה או מריצה מתוזמנת, מופיעה גם כאן.</string>
     <string name="chat_empty_unnamed">אפשר לשאול אותו מה הוא עשה, או להגיד לו מה לעשות אחרת. הוא נשאר בתוך ה-Card שלו. קריאה שהוא צריך שתאשר, משיחה או מריצה מתוזמנת, מופיעה גם כאן.</string>
     <string name="chat_export_not_what_tafs_cloud">הייצוא הוא לא מה ש-tafs cloud שולח.</string>

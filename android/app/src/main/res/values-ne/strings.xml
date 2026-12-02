@@ -514,6 +514,7 @@
     <string name="chat_delete">मेट्नुहोस्</string>
     <string name="chat_edit">सम्पादन गर्नुहोस्</string>
     <string name="chat_edit_and_send">सम्पादन गरेर पठाउनुहोस्</string>
+    <string name="chat_empty_cardless">%1$s ले के गर्‍यो सोध्नुहोस्, वा के फरक रूपमा गर्नुपर्छ भन्नुहोस्। तपाईंले परीक्षण गर्दा KIFF ले यसले प्रयास गरेको हरेक कार्य अस्वीकार गर्छ, र केही पनि पठाइँदैन।</string>
     <string name="chat_empty_named">%1$s ले के गर्‍यो सोध्नुहोस्, वा के फरक रूपमा गर्नुपर्छ भन्नुहोस्। यो आफ्नो Card भित्रै रहन्छ। च्याट वा तय गरिएको चलाइबाट तपाईंको स्वीकृति चाहिने कल यहाँ पनि देखिन्छ।</string>
     <string name="chat_empty_unnamed">यसले के गर्‍यो सोध्नुहोस्, वा के फरक रूपमा गर्नुपर्छ भन्नुहोस्। यो आफ्नो Card भित्रै रहन्छ। च्याट वा तय गरिएको चलाइबाट तपाईंको स्वीकृति चाहिने कल यहाँ पनि देखिन्छ।</string>
     <string name="chat_export_not_what_tafs_cloud">निर्यात tafs cloud ले पठाउने कुरा होइन।</string>

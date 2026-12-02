@@ -514,6 +514,7 @@
     <string name="chat_delete">Kustuta</string>
     <string name="chat_edit">Muuda</string>
     <string name="chat_edit_and_send">Muuda ja saada</string>
+    <string name="chat_empty_cardless">Küsi tafilt %1$s, mida see tegi, või ütle, mida teha teisiti. Proovimise ajal keeldub KIFF igast toimingust, mida see proovib, ja midagi ei saadeta.</string>
     <string name="chat_empty_named">Küsi tafilt %1$s, mida see tegi, või ütle, mida teha teisiti. See jääb oma Cardi piiresse. Siin on ka päring, mille see vajab sinult kinnitamiseks, olgu vestlusest või ajastatud käivitusest.</string>
     <string name="chat_empty_unnamed">Küsi temalt, mida see tegi, või ütle, mida teha teisiti. See jääb oma Cardi piiresse. Siin on ka päring, mille see vajab sinult kinnitamiseks, olgu vestlusest või ajastatud käivitusest.</string>
     <string name="chat_export_not_what_tafs_cloud">Eksport ei vasta sellele, mida tafs cloud saadab.</string>

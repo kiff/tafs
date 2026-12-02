@@ -488,6 +488,7 @@
     <string name="chat_delete">刪除</string>
     <string name="chat_edit">編輯</string>
     <string name="chat_edit_and_send">編輯並傳送</string>
+    <string name="chat_empty_cardless">詢問 %1$s 它做了什麼，或告訴它該換個方式做。試用期間，KIFF 會拒絕它嘗試的每個動作，不會傳送任何內容。</string>
     <string name="chat_empty_named">詢問 %1$s 它做了什麼，或告訴它該換個方式做。它會留在它的 Card 範圍內。需要您核准的呼叫，不論來自對話或排程執行，也會顯示在這裡。</string>
     <string name="chat_empty_unnamed">詢問它做了什麼，或告訴它該換個方式做。它會留在它的 Card 範圍內。需要您核准的呼叫，不論來自對話或排程執行，也會顯示在這裡。</string>
     <string name="chat_export_not_what_tafs_cloud">此匯出內容不是 tafs cloud 傳送的內容。</string>

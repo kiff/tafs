@@ -514,6 +514,7 @@
     <string name="chat_delete">हटाएँ</string>
     <string name="chat_edit">संपादित करें</string>
     <string name="chat_edit_and_send">संपादित करके भेजें</string>
+    <string name="chat_empty_cardless">%1$s से पूछें कि उसने क्या किया, या उससे कहें कि अलग तरह से क्या करे। जब तक आप इसे आज़मा रहे हैं, KIFF इसकी हर कोशिश की गई कार्रवाई अस्वीकार करता है, और कुछ भी नहीं भेजा जाता।</string>
     <string name="chat_empty_named">%1$s से पूछें कि उसने क्या किया, या उससे कहें कि अलग तरह से क्या करे। वह अपने Card के भीतर रहता है। जिस कॉल पर उसे आपकी मंज़ूरी चाहिए, चैट या निर्धारित रन से, वह भी यहाँ दिखती है।</string>
     <string name="chat_empty_unnamed">उससे पूछें कि उसने क्या किया, या उससे कहें कि अलग तरह से क्या करे। वह अपने Card के भीतर रहता है। जिस कॉल पर उसे आपकी मंज़ूरी चाहिए, चैट या निर्धारित रन से, वह भी यहाँ दिखती है।</string>
     <string name="chat_export_not_what_tafs_cloud">निर्यात वह नहीं है जो tafs cloud भेजता है।</string>

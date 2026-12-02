@@ -514,6 +514,7 @@
     <string name="chat_delete">Verwijderen</string>
     <string name="chat_edit">Bewerken</string>
     <string name="chat_edit_and_send">Bewerken en verzenden</string>
+    <string name="chat_empty_cardless">Vraag %1$s wat het heeft gedaan, of zeg wat het anders moet doen. Terwijl je het probeert, weigert KIFF elke actie die het probeert, en er wordt niets verzonden.</string>
     <string name="chat_empty_named">Vraag %1$s wat het heeft gedaan, of zeg wat het anders moet doen. Het blijft binnen zijn Card. Een aanroep die je moet goedkeuren, uit een chat of een geplande run, verschijnt hier ook.</string>
     <string name="chat_empty_unnamed">Vraag wat het heeft gedaan, of zeg wat het anders moet doen. Het blijft binnen zijn Card. Een aanroep die je moet goedkeuren, uit een chat of een geplande run, verschijnt hier ook.</string>
     <string name="chat_export_not_what_tafs_cloud">De export is niet wat tafs cloud verstuurt.</string>

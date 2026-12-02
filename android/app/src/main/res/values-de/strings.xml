@@ -514,6 +514,7 @@
     <string name="chat_delete">Löschen</string>
     <string name="chat_edit">Bearbeiten</string>
     <string name="chat_edit_and_send">Bearbeiten und senden</string>
+    <string name="chat_empty_cardless">Frag %1$s, was er getan hat, oder sag ihm, was er anders machen soll. Während du ihn testest, lehnt KIFF jede Aktion ab, die er versucht, und nichts wird gesendet.</string>
     <string name="chat_empty_named">Frag %1$s, was er getan hat, oder sag ihm, was er anders machen soll. Er bleibt innerhalb seiner Card. Ein Aufruf, den du genehmigen musst, aus einem Chat oder einem geplanten Lauf, erscheint auch hier.</string>
     <string name="chat_empty_unnamed">Frag ihn, was er getan hat, oder sag ihm, was er anders machen soll. Er bleibt innerhalb seiner Card. Ein Aufruf, den du genehmigen musst, aus einem Chat oder einem geplanten Lauf, erscheint auch hier.</string>
     <string name="chat_export_not_what_tafs_cloud">Der Export entspricht nicht dem, was tafs cloud sendet.</string>

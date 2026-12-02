@@ -540,6 +540,7 @@
     <string name="chat_delete">Ištrinti</string>
     <string name="chat_edit">Redaguoti</string>
     <string name="chat_edit_and_send">Redaguoti ir siųsti</string>
+    <string name="chat_empty_cardless">Paklauskite %1$s, ką jis padarė, arba pasakykite, ką daryti kitaip. Kol bandote, KIFF atmeta kiekvieną jo bandomą veiksmą, ir niekas neišsiunčiama.</string>
     <string name="chat_empty_named">Paklauskite %1$s, ką jis padarė, arba pasakykite, ką daryti kitaip. Jis neperžengia savo Card ribų. Čia rodoma ir užklausa, kurią turite patvirtinti, iš pokalbio ar suplanuoto paleidimo.</string>
     <string name="chat_empty_unnamed">Paklauskite jo, ką jis padarė, arba pasakykite, ką daryti kitaip. Jis neperžengia savo Card ribų. Čia rodoma ir užklausa, kurią turite patvirtinti, iš pokalbio ar suplanuoto paleidimo.</string>
     <string name="chat_export_not_what_tafs_cloud">Eksportas nėra tai, ką siunčia tafs cloud.</string>

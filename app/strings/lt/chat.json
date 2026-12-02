@@ -15,6 +15,7 @@
   "chat.delete": "Ištrinti",
   "chat.edit": "Redaguoti",
   "chat.edit_and_send": "Redaguoti ir siųsti",
+  "chat.empty_cardless": "Paklauskite {taf}, ką jis padarė, arba pasakykite, ką daryti kitaip. Kol bandote, KIFF atmeta kiekvieną jo bandomą veiksmą, ir niekas neišsiunčiama.",
   "chat.empty_named": "Paklauskite {taf}, ką jis padarė, arba pasakykite, ką daryti kitaip. Jis neperžengia savo Card ribų. Čia rodoma ir užklausa, kurią turite patvirtinti, iš pokalbio ar suplanuoto paleidimo.",
   "chat.empty_unnamed": "Paklauskite jo, ką jis padarė, arba pasakykite, ką daryti kitaip. Jis neperžengia savo Card ribų. Čia rodoma ir užklausa, kurią turite patvirtinti, iš pokalbio ar suplanuoto paleidimo.",
   "chat.export_not_what_tafs_cloud": "Eksportas nėra tai, ką siunčia tafs cloud.",

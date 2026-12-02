@@ -488,6 +488,7 @@
     <string name="chat_delete">삭제</string>
     <string name="chat_edit">편집</string>
     <string name="chat_edit_and_send">편집하고 보내기</string>
+    <string name="chat_empty_cardless">%1$s에게 무엇을 했는지 묻거나, 다르게 할 일을 알려 주세요. 시험하는 동안 KIFF는 시도하는 모든 작업을 거부하며, 아무것도 보내지 않습니다.</string>
     <string name="chat_empty_named">%1$s에게 무엇을 했는지 묻거나, 다르게 할 일을 알려 주세요. Card 안에서만 일합니다. 채팅이나 예약 실행에서 내 승인이 필요한 호출도 여기에 표시됩니다.</string>
     <string name="chat_empty_unnamed">무엇을 했는지 묻거나, 다르게 할 일을 알려 주세요. Card 안에서만 일합니다. 채팅이나 예약 실행에서 내 승인이 필요한 호출도 여기에 표시됩니다.</string>
     <string name="chat_export_not_what_tafs_cloud">내보낸 내용이 tafs cloud가 보내는 것과 다릅니다.</string>

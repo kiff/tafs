@@ -514,6 +514,7 @@
     <string name="chat_delete">حذف کریں</string>
     <string name="chat_edit">ایڈٹ کریں</string>
     <string name="chat_edit_and_send">ایڈٹ کر کے بھیجیں</string>
+    <string name="chat_empty_cardless">%1$s سے پوچھیں کہ اس نے کیا کیا، یا اسے کہیں کہ مختلف طرح سے کیا کرے۔ جب آپ اسے آزما رہے ہوں، KIFF اس کی ہر کوشش کردہ کارروائی رد کرتا ہے، اور کچھ نہیں بھیجا جاتا۔</string>
     <string name="chat_empty_named">%1$s سے پوچھیں کہ اس نے کیا کیا، یا اسے کہیں کہ مختلف طرح سے کیا کرے۔ وہ اپنے Card کے اندر رہتا ہے۔ جس کال پر اسے آپ کی منظوری چاہیے، چیٹ یا مقررہ رن سے، وہ بھی یہاں دکھائی دیتی ہے۔</string>
     <string name="chat_empty_unnamed">اس سے پوچھیں کہ اس نے کیا کیا، یا اسے کہیں کہ مختلف طرح سے کیا کرے۔ وہ اپنے Card کے اندر رہتا ہے۔ جس کال پر اسے آپ کی منظوری چاہیے، چیٹ یا مقررہ رن سے، وہ بھی یہاں دکھائی دیتی ہے۔</string>
     <string name="chat_export_not_what_tafs_cloud">ایکسپورٹ وہ نہیں ہے جو tafs cloud بھیجتا ہے۔</string>

@@ -488,6 +488,7 @@
     <string name="chat_delete">ลบ</string>
     <string name="chat_edit">แก้ไข</string>
     <string name="chat_edit_and_send">แก้ไขและส่ง</string>
+    <string name="chat_empty_cardless">ถาม %1$s ว่ามันทำอะไรไป หรือบอกให้ทำต่างออกไป ระหว่างที่คุณทดลอง KIFF ปฏิเสธทุกการกระทำที่มันพยายามทำ และไม่มีอะไรถูกส่ง</string>
     <string name="chat_empty_named">ถาม %1$s ว่ามันทำอะไรไป หรือบอกให้ทำต่างออกไป มันอยู่ใน Card ของมันเสมอ การเรียกที่ต้องให้คุณอนุมัติ จากแชตหรือการทำงานตามกำหนดการ จะแสดงที่นี่ด้วย</string>
     <string name="chat_empty_unnamed">ถามมันว่ามันทำอะไรไป หรือบอกให้ทำต่างออกไป มันอยู่ใน Card ของมันเสมอ การเรียกที่ต้องให้คุณอนุมัติ จากแชตหรือการทำงานตามกำหนดการ จะแสดงที่นี่ด้วย</string>
     <string name="chat_export_not_what_tafs_cloud">ไฟล์ส่งออกไม่ใช่สิ่งที่ tafs cloud ส่งมา</string>

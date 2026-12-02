@@ -514,6 +514,7 @@
     <string name="chat_delete">Elimina</string>
     <string name="chat_edit">Modifica</string>
     <string name="chat_edit_and_send">Modifica e invia</string>
+    <string name="chat_empty_cardless">Chiedi a %1$s cosa ha fatto, o digli cosa fare diversamente. Mentre lo provi, KIFF rifiuta ogni azione che tenta, e non viene inviato nulla.</string>
     <string name="chat_empty_named">Chiedi a %1$s cosa ha fatto, o digli cosa fare diversamente. Resta entro la sua Card. Anche una chiamata che deve farti approvare, da una chat o da un\'esecuzione pianificata, compare qui.</string>
     <string name="chat_empty_unnamed">Chiedigli cosa ha fatto, o digli cosa fare diversamente. Resta entro la sua Card. Anche una chiamata che deve farti approvare, da una chat o da un\'esecuzione pianificata, compare qui.</string>
     <string name="chat_export_not_what_tafs_cloud">L\'esportazione non corrisponde a ciò che invia tafs cloud.</string>

@@ -618,6 +618,7 @@
     <string name="chat_delete">حذف</string>
     <string name="chat_edit">تعديل</string>
     <string name="chat_edit_and_send">تعديل وإرسال</string>
+    <string name="chat_empty_cardless">اسأل %1$s عمّا فعله، أو قل له ما الذي يفعله بشكل مختلف. أثناء التجربة، ترفض KIFF كل إجراء يحاوله، ولا يُرسل أي شيء.</string>
     <string name="chat_empty_named">اسأل %1$s عمّا فعله، أو قل له ما الذي يفعله بشكل مختلف. يبقى ضمن الـ Card الخاصة به. وأي استدعاء يحتاج موافقتك، من محادثة أو تشغيل مجدول، يظهر هنا أيضًا.</string>
     <string name="chat_empty_unnamed">اسأله عمّا فعله، أو قل له ما الذي يفعله بشكل مختلف. يبقى ضمن الـ Card الخاصة به. وأي استدعاء يحتاج موافقتك، من محادثة أو تشغيل مجدول، يظهر هنا أيضًا.</string>
     <string name="chat_export_not_what_tafs_cloud">التصدير ليس ما يرسله tafs cloud.</string>

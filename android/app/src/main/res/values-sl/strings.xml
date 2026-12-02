@@ -566,6 +566,7 @@
     <string name="chat_delete">Izbriši</string>
     <string name="chat_edit">Uredi</string>
     <string name="chat_edit_and_send">Uredi in pošlji</string>
+    <string name="chat_empty_cardless">Vprašajte %1$s, kaj je naredil, ali mu povejte, kaj naj naredi drugače. Med preizkusom KIFF zavrne vsako dejanje, ki ga poskusi, in nič se ne pošlje.</string>
     <string name="chat_empty_named">Vprašajte %1$s, kaj je naredil, ali mu povejte, kaj naj naredi drugače. Ostane znotraj svoje Card. Tu se prikaže tudi klic, ki ga morate odobriti, iz klepeta ali načrtovanega zagona.</string>
     <string name="chat_empty_unnamed">Vprašajte ga, kaj je naredil, ali mu povejte, kaj naj naredi drugače. Ostane znotraj svoje Card. Tu se prikaže tudi klic, ki ga morate odobriti, iz klepeta ali načrtovanega zagona.</string>
     <string name="chat_export_not_what_tafs_cloud">Izvoz ni to, kar pošlje tafs cloud.</string>

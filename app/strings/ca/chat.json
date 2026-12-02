@@ -15,6 +15,7 @@
   "chat.delete": "Elimina",
   "chat.edit": "Edita",
   "chat.edit_and_send": "Edita i envia",
+  "chat.empty_cardless": "Pregunta a {taf} què ha fet, o digues-li què ha de fer diferent. Mentre el proves, KIFF rebutja cada acció que intenta i no s'envia res.",
   "chat.empty_named": "Pregunta a {taf} què ha fet, o digues-li què ha de fer diferent. Es manté dins del seu Card. Una crida que necessita que aprovis, d'un xat o d'una execució programada, també apareix aquí.",
   "chat.empty_unnamed": "Pregunta-li què ha fet, o digues-li què ha de fer diferent. Es manté dins del seu Card. Una crida que necessita que aprovis, d'un xat o d'una execució programada, també apareix aquí.",
   "chat.export_not_what_tafs_cloud": "L'exportació no és el que envia tafs cloud.",

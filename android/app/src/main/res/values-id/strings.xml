@@ -488,6 +488,7 @@
     <string name="chat_delete">Hapus</string>
     <string name="chat_edit">Ubah</string>
     <string name="chat_edit_and_send">Ubah dan kirim</string>
+    <string name="chat_empty_cardless">Tanyakan kepada %1$s apa yang dilakukannya, atau katakan apa yang harus dilakukannya secara berbeda. Selama Anda mencobanya, KIFF menolak setiap tindakan yang dicobanya, dan tidak ada yang dikirim.</string>
     <string name="chat_empty_named">Tanyakan kepada %1$s apa yang dilakukannya, atau katakan apa yang harus dilakukannya secara berbeda. Ia tetap berada dalam Card-nya. Panggilan yang memerlukan persetujuan Anda, dari obrolan atau eksekusi terjadwal, juga muncul di sini.</string>
     <string name="chat_empty_unnamed">Tanyakan apa yang dilakukannya, atau katakan apa yang harus dilakukannya secara berbeda. Ia tetap berada dalam Card-nya. Panggilan yang memerlukan persetujuan Anda, dari obrolan atau eksekusi terjadwal, juga muncul di sini.</string>
     <string name="chat_export_not_what_tafs_cloud">Ekspor ini bukan yang dikirim tafs cloud.</string>
