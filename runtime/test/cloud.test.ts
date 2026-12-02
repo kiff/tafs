@@ -40,6 +40,8 @@ type Drafts = Record<string, { secret: string; key: string; agent: string; statu
 interface Account {
   /** KIFF's answer to GET /v1/me/agent-drafts when it fails. */
   waitingDraftsStatus?: number;
+  /** KIFF's answer to the held calls' read alone when it fails (the Cards still read). */
+  exceptionsStatus?: number;
   /** KIFF's refusal of POST /v1/me/agent-drafts/restore, with its reason, when a test gives one. */
   restoreRefused?: { status: number; error: string };
   mandates: Mandate[]; held: Held[]; calls?: ActivityCall[];
@@ -208,6 +210,7 @@ function kiff(byToken: Record<string, object>, drafts: Drafts, claimed: string[]
         return new Response(JSON.stringify({ error: "asked one at a time" }), { status: 503 });
       }
       if (account.status) return new Response(JSON.stringify({ error: "down" }), { status: account.status });
+      if (account.exceptionsStatus && url.includes("card-exceptions")) return new Response(JSON.stringify({ error: "down" }), { status: account.exceptionsStatus });
       return new Response(JSON.stringify(url.includes("mandates") ? { mandates: account.mandates } : { exceptions: account.held }), { status: 200 });
     }
     const claim = /\/v1\/agent-drafts\/([^/]+)\/claim$/.exec(url);
@@ -4267,6 +4270,41 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     }
   });
 
+  // 2 Dec: a Card read that failed was answered as "This taf has no Card". A failed read now says so (503), the Cards are
+  // read without the held calls, and a Card KIFF keeps no revision of is named in the log.
+  it("tells a failed read of the taf's Cards from a taf with none, at Try it and at install", async () => {
+    const withCard = (extra: Record<string, unknown> = {}) => {
+      const w = world();
+      w.agents.versions.set(`t_acme|${RAE}`, [
+        { n: 1, note: "Started by Setup", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+        { n: 2, note: "Answers in the sender's language", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false },
+      ]);
+      w.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "list_invoices_live" }] } as never];
+      Object.assign(w.account, extra);
+      return w;
+    };
+    const unread = { status: 503, body: { code: "cards_unread", words: "This taf's Cards couldn't be read just now. Try again in a moment." } };
+    const logged: string[] = [];
+    const spy = vi.spyOn(console, "error").mockImplementation((...a: unknown[]) => { logged.push(a.map(String).join(" ")); });
+    try {
+      // KIFF's Cards can't be read: said as a failed read, never as "no Card".
+      const down = withCard({ status: 503 });
+      expect(await call(down, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).toMatchObject(unread);
+      // A Card KIFF keeps no revision of: a retry won't help, so it's the Card not prepared (ask Coach), and the log names it.
+      const norev = withCard({ revisions: { card_live: 0 } });
+      expect(await call(norev, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).toMatchObject({ status: 409,
+        body: { code: "card_not_prepared", words: "KIFF couldn't prepare a Card for version 2. Ask Coach to look at it." } });
+      expect(logged.some((l) => l.includes("card_live"))).toBe(true);
+      // The held calls can't be read, the Cards can: the trial's draft is prepared from the live Card.
+      const held = withCard({ exceptionsStatus: 503 });
+      const t = await call(held, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" });
+      expect(t.status).toBe(200);
+      expect(held.account.restored).toEqual([expect.objectContaining({ agent_id: "rae", revisions: [{ id: "card_live", revision: 1 }] })]);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it("dates version 1 when the taf was set up, not when kiff/agents first wrote it down", async () => {
     const w = world();
     // kiff/agents records version 1 only when a second is made, at the same moment.
@@ -5220,6 +5258,14 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const direct = await call(w, "POST", `/v1/tafs/${RAE}/versions/1/live`, { token: "ana" });
     expect(direct.status).toBe(409);
     expect(String(direct.body.error)).toContain("need restoring first");
+    expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(2);
+    // The live Cards can't be read: said as that, never "need restoring". KIFF down is a failed read (try again); a Card
+    // KIFF keeps no revision of is the Card not prepared (ask Coach).
+    w.account.status = 503;
+    expect(await call(w, "POST", `/v1/tafs/${RAE}/versions/1/live`, { token: "ana" })).toMatchObject({ status: 503, body: { code: "cards_unread" } });
+    w.account.status = undefined;
+    w.account.revisions = { card_rae: 0 };
+    expect(await call(w, "POST", `/v1/tafs/${RAE}/versions/1/live`, { token: "ana" })).toMatchObject({ status: 409, body: { code: "card_not_prepared" } });
     expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(2);
     // The Cards are at the revisions it ran under already: a plain switch.
     w.account.revisions = { card_rae: 1 };

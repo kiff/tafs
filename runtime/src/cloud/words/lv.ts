@@ -231,6 +231,7 @@ export const lv: Words = {
   version_card_not_prepared: (n: number) => `KIFF nevarēja sagatavot Card versijai ${n}. Palūdz Coach to apskatīt.`,
   version_no_cards_to_try: (n: number) => `Šim taf nav neviena Card, ar kuru izmēģināt versiju ${n}.`,
   version_card_draft_gone: (n: number) => `Versijas ${n} Card melnraksts vairs nav pieejams. Palūdz Coach vēlreiz uzlabot taf.`,
+  cards_unread: "Šī taf Card pašlaik neizdevās nolasīt. Mēģini vēlreiz pēc brīža.",
   approval_window_closed: "Tava apstiprināšanas laika logs ir beidzies. Nekas netika apstiprināts; apstiprini vēlreiz ar savu pirksta nospiedumu.",
   approval_sign_missing: "Tas netika parakstīts šajā ierīcē, tāpēc nekas netika darīts. Mēģini vēlreiz šeit.",
   approval_sign_both: "Tas atnāca parakstīts divreiz, ar piekļuves atslēgu un ierīces atslēgu, tāpēc nekas netika darīts. Mēģini vēlreiz šeit.",

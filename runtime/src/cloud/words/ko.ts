@@ -235,6 +235,7 @@ export const ko: Words = {
   version_card_not_prepared: (n: number) => `KIFF가 버전 ${n}의 Card를 준비하지 못했습니다. Coach에게 확인해 달라고 요청하세요.`,
   version_no_cards_to_try: (n: number) => `이 taf에는 버전 ${n}을(를) 시험할 Card가 없습니다.`,
   version_card_draft_gone: (n: number) => `버전 ${n}의 Card 초안이 없어졌습니다. Coach에게 taf를 다시 개선해 달라고 요청하세요.`,
+  cards_unread: "지금은 이 taf의 Card를 읽을 수 없습니다. 잠시 후 다시 시도하세요.",
   approval_window_closed: "승인 가능 시간이 끝났습니다. 승인된 것은 없습니다. 지문으로 다시 승인하세요.",
   approval_sign_missing: "이 기기에서 서명되지 않아 아무것도 하지 않았습니다. 여기서 다시 시도하세요.",
   approval_sign_both: "패스키와 기기 키로 두 번 서명되어 아무것도 하지 않았습니다. 여기서 다시 시도하세요.",

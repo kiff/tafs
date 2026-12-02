@@ -231,6 +231,7 @@ export const vi: Words = {
   version_card_not_prepared: (n: number) => `KIFF không thể chuẩn bị Card cho phiên bản ${n}. Hãy nhờ Coach xem giúp.`,
   version_no_cards_to_try: (n: number) => `Taf này không có Card nào để thử phiên bản ${n}.`,
   version_card_draft_gone: (n: number) => `Bản nháp Card của phiên bản ${n} không còn nữa. Hãy nhờ Coach cải thiện taf lại.`,
+  cards_unread: "Hiện không đọc được các Card của taf này. Hãy thử lại sau giây lát.",
   approval_window_closed: "Thời gian phê duyệt của bạn đã hết. Chưa có gì được phê duyệt; hãy phê duyệt lại bằng vân tay.",
   approval_sign_missing: "Mục này không được ký trên thiết bị này, nên chưa có gì được thực hiện. Hãy thử lại tại đây.",
   approval_sign_both: "Mục này được ký hai lần, bằng khóa truy cập và khóa thiết bị, nên chưa có gì được thực hiện. Hãy thử lại tại đây.",

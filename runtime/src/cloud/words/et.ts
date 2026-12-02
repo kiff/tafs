@@ -231,6 +231,7 @@ export const et: Words = {
   version_card_not_prepared: (n: number) => `KIFF ei saanud versiooni ${n} jaoks Cardi ette valmistada. Palu Coachil seda vaadata.`,
   version_no_cards_to_try: (n: number) => `Sellel tafil pole Cardi, mille all versiooni ${n} proovida.`,
   version_card_draft_gone: (n: number) => `Versiooni ${n} Cardi mustand on kadunud. Palu Coachil tafi uuesti parandada.`,
+  cards_unread: "Selle tafi Carde ei saanud praegu lugeda. Proovi hetke pärast uuesti.",
   approval_window_closed: "Sinu kinnitusaken on lõppenud. Midagi ei kinnitatud; kinnita see uuesti oma sõrmejäljega.",
   approval_sign_missing: "Seda ei allkirjastatud selles seadmes, seega midagi ei tehtud. Proovi siin uuesti.",
   approval_sign_both: "See tuli allkirjastatuna kaks korda, pääsuvõtme ja seadmevõtmega, seega midagi ei tehtud. Proovi siin uuesti.",

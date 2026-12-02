@@ -254,6 +254,7 @@ export const en = {
   version_card_not_prepared: (n: number) => `KIFF couldn't prepare a Card for version ${n}. Ask Coach to look at it.`,
   version_no_cards_to_try: (n: number) => `This taf has no Card to try version ${n} under.`,
   version_card_draft_gone: (n: number) => `Version ${n}'s Card draft is gone. Ask Coach to improve the taf again.`,
+  cards_unread: "This taf's Cards couldn't be read just now. Try again in a moment.",
   approval_window_closed: "Your approval window has ended. Nothing was approved; approve it again with your fingerprint.",
   /** KIFF's refusal of a device's signature (POST /v1/me/device-signature), by its code: said of this device, whichever it is, never "this phone". */
   approval_sign_missing: "This wasn't signed on this device, so nothing was done. Try again here.",

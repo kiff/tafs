@@ -231,6 +231,7 @@ export const sk: Words = {
   version_card_not_prepared: (n: number) => `KIFF nemohol pripraviť Card pre verziu ${n}. Požiadajte Coacha, aby sa na to pozrel.`,
   version_no_cards_to_try: (n: number) => `Tento taf nemá žiadnu Card, pod ktorou by sa dala verzia ${n} vyskúšať.`,
   version_card_draft_gone: (n: number) => `Koncept Card verzie ${n} už neexistuje. Požiadajte Coacha, aby taf znova vylepšil.`,
+  cards_unread: "Cardy tohto tafu sa teraz nepodarilo načítať. Skúste to o chvíľu znova.",
   approval_window_closed: "Vaše okno na schválenie skončilo. Nič nebolo schválené; schváľte znova odtlačkom prsta.",
   approval_sign_missing: "Toto nebolo podpísané na tomto zariadení, takže nič nebolo vykonané. Skúste to znova tu.",
   approval_sign_both: "Toto prišlo podpísané dvakrát, prístupovým kľúčom aj kľúčom zariadenia, takže nič nebolo vykonané. Skúste to znova tu.",

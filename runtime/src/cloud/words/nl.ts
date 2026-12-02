@@ -237,6 +237,7 @@ export const nl: Words = {
   version_card_not_prepared: (n: number) => `KIFF kon geen Card voorbereiden voor versie ${n}. Je kunt Coach vragen ernaar te kijken.`,
   version_no_cards_to_try: (n: number) => `Dit taf heeft geen Card om versie ${n} onder te proberen.`,
   version_card_draft_gone: (n: number) => `Het Card-concept van versie ${n} bestaat niet meer. Je kunt Coach vragen het taf opnieuw te verbeteren.`,
+  cards_unread: "De Cards van dit taf konden nu niet worden gelezen. Probeer het zo opnieuw.",
   approval_window_closed: "De tijd om goed te keuren is voorbij. Er is niets goedgekeurd; keur het opnieuw goed met je vingerafdruk.",
   approval_sign_missing: "Dit is niet op dit apparaat ondertekend, dus er is niets gedaan. Je kunt het hier opnieuw proberen.",
   approval_sign_both: "Dit kwam twee keer ondertekend binnen, met een passkey en een apparaatsleutel, dus er is niets gedaan. Je kunt het hier opnieuw proberen.",
