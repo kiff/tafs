@@ -188,7 +188,7 @@ class BrandSlotsTest {
     compose.setContent {
       TafsTheme {
         BrandSheet(brand, canManage = true, load = {}, check = check, upload = { UploadedLogo("ab".repeat(32), null, null) },
-          logo = { null }, sign = { brand }, onClose = {})
+          logo = { null }, sign = { brand }, onClose = {}, preview = { throw AssertionError("no preview in this test") })
       }
     }
     compose.waitForIdle()

@@ -183,7 +183,8 @@ fun BrandSheet(
   logo: suspend (String) -> ByteArray?,
   sign: suspend (BrandCheck) -> Brand,
   onClose: () -> Unit,
-  preview: suspend (JsonObject) -> BrandPreview = { throw CloudError(0, Words.Error.badPath) },
+  /** tafs cloud's preview of the draft as real mail; required, so its refusals are always tafs cloud's own words. */
+  preview: suspend (JsonObject) -> BrandPreview,
 ) {
   var editing by remember { mutableStateOf(false) }
   var signing by remember { mutableStateOf<BrandCheck?>(null) }
