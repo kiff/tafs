@@ -25,7 +25,7 @@ class Check(unittest.TestCase):
                 self.assertEqual(len(changelog.check(changed, "a/b")), 1)
 
     def test_a_fragment_whose_name_says_an_internal_name_fails(self):
-        # public_text.named's own example of a name it refuses, joined into a file name as a lane's would be.
+        # public_text.named's own example of a name it refuses, joined into a file name as an internal name's would be.
         with unittest.mock.patch("public_text.named", side_effect=lambda w: w if w == "inner-name" else None):
             errors = changelog.check([("A", "changes/claude-inner-name-x1y2.md")], "claude/inner-name-x1y2")
         self.assertTrue(any("public_text" in e for e in errors), errors)

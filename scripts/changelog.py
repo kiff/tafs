@@ -42,7 +42,7 @@ def fragment_name(branch: str) -> str:
 
 def name_says(path: str) -> str | None:
     """What in a fragment's file name the public tree mustn't say (public_text.named), or None. A name's parts are
-    joined by "-", as a lane's own name may be, so every run of them is read."""
+    joined by "-", as an internal name may be, so every run of them is read."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import public_text
 
