@@ -260,7 +260,7 @@
     <string name="billing_team_on_web">kiff.dev\'de Company\'ye geçin</string>
     <string name="billing_terms_use">Kullanım Şartları</string>
     <string name="billing_test_purchase_credits">Test satın almaları bu hesaba kredi eklemez.</string>
-    <string name="billing_tier_on_web">kiff.dev\'de %1$s\'ye geçin</string>
+    <string name="billing_tier_on_web">kiff.dev\'de %1$s planına geçin</string>
     <string name="billing_try_free">%1$s ücretsiz dene</string>
     <string name="billing_what_credits">Kredilerin ne işe yaradığı</string>
     <string name="brief_decisions">Kararlar</string>
