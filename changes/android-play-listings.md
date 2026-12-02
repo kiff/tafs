@@ -1,0 +1,1 @@
+- **Play status also reads the store listing's languages:** `play-status.yml` now prints `listing: N languages: …`, the language codes only, with no listing text, from the same read-only edit. See [Android app](docs/android-app.md).

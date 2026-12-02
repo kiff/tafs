@@ -2,11 +2,11 @@
 """
 Reads where tafs stands on Google Play, for the owner's release board (docs/android-app.md, "Releases to Play"): each track
 (production, internal, the watch's), and on it each release's name, status (with a staged rollout's share of users) and
-version codes. Nothing else is printed: no
-ids, no tokens, no countries' names.
+version codes; and the languages the store listing is in, by their codes. Nothing else is printed: no
+ids, no tokens, no countries' names, no listing text.
 
-Read only, always. Play's API reads tracks only inside an edit, so this opens one, reads the tracks and deletes the edit
-unsaved: nothing is uploaded, changed or sent for review, and managed publishing never sees it. This file never names
+Read only, always. Play's API reads tracks and listings only inside an edit, so this opens one, reads them and deletes
+the edit unsaved: nothing is uploaded, changed or sent for review, and managed publishing never sees it. This file never names
 Play's save call, and the workflow fails if it ever does (`.github/workflows/play-status.yml`).
 
   play_status.py           prints the tracks, one line per release
@@ -23,8 +23,11 @@ import urllib.request
 
 PACKAGE = "dev.kiff.tafs"
 API = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/" + PACKAGE
-# The only calls this script makes, by their exact shape: open an edit, read its tracks, delete it.
-ALLOWED = (("POST", re.compile(r"^/edits$")), ("GET", re.compile(r"^/edits/[^/:?]+/tracks$")), ("DELETE", re.compile(r"^/edits/[^/:?]+$")))
+# The only calls this script makes, by their exact shape: open an edit, read its tracks and its listings, delete it.
+ALLOWED = (("POST", re.compile(r"^/edits$")), ("GET", re.compile(r"^/edits/[^/:?]+/tracks$")),
+           ("GET", re.compile(r"^/edits/[^/:?]+/listings$")), ("DELETE", re.compile(r"^/edits/[^/:?]+$")))
+# A listing's language as Play names it (en-US, es-419, zh-TW, iw-IL): only a code that looks like one is printed.
+LANGUAGE = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$")
 
 
 def call(method: str, url: str, token: str, body=None) -> dict:
@@ -38,7 +41,8 @@ def call(method: str, url: str, token: str, body=None) -> dict:
             return json.loads(r.read().decode() or "{}")
     except urllib.error.HTTPError as e:
         # The log is public: the step and Play's status code only, never a path with an id, Play's own words or the token.
-        step = {"POST": "opening the edit", "GET": "reading the tracks", "DELETE": "deleting the edit"}[method]
+        step = {"POST": "opening the edit", "GET": "reading the listings" if path.endswith("/listings") else "reading the tracks",
+                "DELETE": "deleting the edit"}[method]
         sys.exit(f"Play answered {e.code} while {step}")
 
 
@@ -78,10 +82,19 @@ def production(track: dict) -> bool:
     return name == "production" or name.endswith(":production")
 
 
-def read(token: str) -> list:
+def languages(listings: list) -> str:
+    """The store listing's languages, by their codes alone and sorted: never a title, description or anything else."""
+    codes = sorted({str(x.get("language")) for x in listings if isinstance(x, dict) and LANGUAGE.match(str(x.get("language", "")))})
+    return f"listing: {len(codes)} languages: {', '.join(codes) or '-'}"
+
+
+def read(token: str) -> tuple:
+    """The tracks, and the store listing's entries, from one edit that is deleted unsaved."""
     edit = call("POST", f"{API}/edits", token, body={})["id"]
     try:
-        return call("GET", f"{API}/edits/{edit}/tracks", token).get("tracks") or []
+        tracks = call("GET", f"{API}/edits/{edit}/tracks", token).get("tracks") or []
+        listings = call("GET", f"{API}/edits/{edit}/listings", token).get("listings") or []
+        return tracks, listings
     finally:
         # Unsaved, always: the edit only held the read.
         call("DELETE", f"{API}/edits/{edit}", token)
@@ -91,8 +104,10 @@ def main() -> None:
     token = os.environ.get("PLAY_ACCESS_TOKEN", "")
     if not token:
         sys.exit("PLAY_ACCESS_TOKEN is empty: run this from the workflow, signed in with workload identity")
-    for line in lines(read(token)):
+    tracks, listings = read(token)
+    for line in lines(tracks):
         print(line)
+    print(languages(listings))
 
 
 if __name__ == "__main__":

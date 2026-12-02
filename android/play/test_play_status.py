@@ -17,6 +17,13 @@ class PlayStatus(unittest.TestCase):
             {"track": "internal", "releases": [{"name": "131 (1.42.0)", "status": "completed", "versionCodes": ["131"]}]},
             {"track": "wear:internal", "releases": []},
         ]}
+        listings = {"listings": [
+            {"language": "en-US", "title": "tafs", "fullDescription": "Hand a job to a taf."},
+            {"language": "de-DE", "title": "tafs", "shortDescription": "Aufgaben abgeben"},
+            {"language": "es-419", "title": "tafs"},
+            # Anything that isn't a language code is never printed.
+            {"language": "edit_1 secret"}, {"title": "no language"}, "not a listing",
+        ]}
 
         class Answer:
             def __init__(self, body):
@@ -37,6 +44,8 @@ class PlayStatus(unittest.TestCase):
             self.calls.append((req.get_method(), path))
             if req.get_method() == "POST":
                 return Answer({"id": "edit_1"})
+            if req.get_method() == "GET" and path.endswith("/listings"):
+                return Answer(listings)
             if req.get_method() == "GET":
                 return Answer(tracks)
             return Answer({})
@@ -47,8 +56,11 @@ class PlayStatus(unittest.TestCase):
         p.urllib.request.urlopen = self.real_urlopen
 
     def test_it_opens_an_edit_reads_the_tracks_and_deletes_the_edit_unsaved(self):
-        out = p.lines(p.read("tok"))
-        self.assertEqual([("POST", "/edits"), ("GET", "/edits/edit_1/tracks"), ("DELETE", "/edits/edit_1")], self.calls)
+        tracks, listings = p.read("tok")
+        out = p.lines(tracks)
+        self.assertEqual([("POST", "/edits"), ("GET", "/edits/edit_1/tracks"), ("GET", "/edits/edit_1/listings"), ("DELETE", "/edits/edit_1")], self.calls)
+        self.assertEqual("listing: 3 languages: de-DE, en-US, es-419", p.languages(listings))
+        self.assertEqual("listing: 0 languages: -", p.languages([]))
         self.assertEqual([
             "internal: 131 (1.42.0) · completed · 131",
             "production: 128 (1.41.3) · completed · 128",
@@ -85,16 +97,26 @@ class PlayStatus(unittest.TestCase):
         ]))
 
     def test_only_track_name_status_and_codes_are_printed(self):
-        text = "\n".join(p.lines(p.read("tok")))
+        tracks, listings = p.read("tok")
+        text = "\n".join(p.lines(tracks) + [p.languages(listings)])
         self.assertNotIn("edit_1", text)
         self.assertNotIn("FR", text)
         self.assertNotIn("tok", text)
+        # The listing's text never: only its languages' codes.
+        self.assertNotIn("Hand a job", text)
+        self.assertNotIn("Aufgaben", text)
+        self.assertNotIn("secret", text)
 
     def test_it_refuses_any_call_but_the_three_reads(self):
         with self.assertRaises(SystemExit):
             p.call("POST", f"{p.API}/edits/edit_1:validate", "tok")
         with self.assertRaises(SystemExit):
             p.call("PUT", f"{p.API}/edits/edit_1/tracks/internal", "tok", body={})
+        # A listing is read, never written: not one language's, nor its images.
+        with self.assertRaises(SystemExit):
+            p.call("PUT", f"{p.API}/edits/edit_1/listings/en-US", "tok", body={})
+        with self.assertRaises(SystemExit):
+            p.call("GET", f"{p.API}/edits/edit_1/listings/en-US/phoneScreenshots", "tok")
         self.assertEqual([], self.calls)
 
     def test_the_edit_is_deleted_even_when_the_read_fails(self):
