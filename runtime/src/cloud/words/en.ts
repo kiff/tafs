@@ -250,6 +250,10 @@ export const en = {
   // A taf's removal unsigned, or signed without the screen lock, once signing is required (handler.ts, removalSigned).
   remove_signed: "Remove it from your device: removing a taf asks for your screen lock each time. Nothing was removed.",
   version_signed: "Install it from your device: this version asks for your screen lock. Nothing was installed.",
+  // A version's Card couldn't be got ready to try or install it: said on the refusal, which both apps show.
+  version_card_not_prepared: (n: number) => `KIFF couldn't prepare a Card for version ${n}.`,
+  version_no_cards_to_try: (n: number) => `This taf has no Card to try version ${n} under.`,
+  version_card_draft_gone: (n: number) => `Version ${n}'s Card draft is gone. Ask Coach to improve the taf again.`,
   approval_window_closed: "Your approval window has ended. Nothing was approved; approve it again with your fingerprint.",
   /** KIFF's refusal of a device's signature (POST /v1/me/device-signature), by its code: said of this device, whichever it is, never "this phone". */
   approval_sign_missing: "This wasn't signed on this device, so nothing was done. Try again here.",

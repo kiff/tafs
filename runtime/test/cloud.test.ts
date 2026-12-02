@@ -4234,6 +4234,25 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect((r.body.versions as Array<{ by_words?: string }>).map((v) => v.by_words)).toEqual(["By Coach mode", "By Coach mode"]);
   });
 
+  // 2 Dec: Try it on a version that changed no Card answered a bare 409, and the app could only say "It changed in the
+  // meantime". Each way a version's Card can't be got ready now says why, in the person's words, beside its code.
+  it("says in words why a version's Card can't be got ready to try", async () => {
+    // A version with no Card draft of its own, and no live Card to try it under.
+    const none = world();
+    none.agents.versions.set(`t_acme|${RAE}`, [
+      { n: 1, note: "Started by Setup", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+      { n: 2, note: "Answers in the sender's language", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false },
+    ]);
+    const bare = await call(none, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" });
+    expect(bare).toMatchObject({ status: 409, body: { code: "no_cards", words: "This taf has no Card to try version 2 under." } });
+    expect(String(bare.body.error)).toBe("this taf has no Cards to try a version under");
+    // A version whose own Card draft is gone at KIFF.
+    const gone = twoVersions();
+    gone.account.drafts = {};
+    const r = await call(gone, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" });
+    expect(r).toMatchObject({ status: 409, body: { code: "draft_gone", words: "Version 2's Card draft is gone. Ask Coach to improve the taf again." } });
+  });
+
   it("dates version 1 when the taf was set up, not when kiff/agents first wrote it down", async () => {
     const w = world();
     // kiff/agents records version 1 only when a second is made, at the same moment.
