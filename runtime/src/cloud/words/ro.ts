@@ -43,6 +43,8 @@ export const ro: Words = {
   coach_waiting_clear_title: (n: number) => `Încheiați ${n} conversații Coach în așteptare?`,
   coach_waiting_clear_text: "Nu se aprobă și nu se trimite nimic. Fiecare conversație se încheie, iar o conexiune cerută de ea pe care nu o folosește niciun taf este retrasă.",
   coach_waiting_clear_no: "Păstrați-le",
+  setup_card_not_approved: (taf: string) => `${taf} nu este încă configurat: Cardul său nu a fost aprobat. Aprobați-l pentru a termina.`,
+  setup_not_approved: (taf: string) => `${taf} nu este încă configurat: nu a fost aprobat. Aprobați-l pentru a termina.`,
   doing_show: "Vă arăt un card…",
   doing_results: "Stabilesc unde ajung rezultatele…",
   doing_memory: "Parcurg notițele lui…",

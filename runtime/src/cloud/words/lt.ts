@@ -43,6 +43,8 @@ export const lt: Words = {
   coach_waiting_clear_title: (n: number) => `Baigti ${n} laukiančius Coach pokalbius?`,
   coach_waiting_clear_text: "Niekas nepatvirtinama ir nesiunčiama. Kiekvienas pokalbis baigiamas, o jo prašytas ryšys, kurio nenaudoja joks taf, atšaukiamas.",
   coach_waiting_clear_no: "Palikti",
+  setup_card_not_approved: (taf: string) => `${taf} dar nenustatytas: jo Card nepatvirtinta. Patvirtinkite ją, kad baigtumėte.`,
+  setup_not_approved: (taf: string) => `${taf} dar nenustatytas: jis nepatvirtintas. Patvirtinkite jį, kad baigtumėte.`,
   doing_show: "Rodau jums kortelę…",
   doing_results: "Nustatau, kur keliauja rezultatai…",
   doing_memory: "Peržiūriu jo užrašus…",

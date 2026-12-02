@@ -225,14 +225,19 @@ class BrandTest {
   }
 
   /** A draft from the signed kit sends back exactly the signed form's members: changing nothing and checking gives the same kit_sha256. */
-  @Test fun aDraftFromTheSignedKitSendsItsSignedForm() {
+  /**
+   * A draft from a kit signed with a list of links (shape 1) keeps every other field as signed; its links start as empty named
+   * slots, since a list doesn't fit them (words.reshape says to sign again). A first draft has every member, links as slots.
+   */
+  @Test fun aDraftFromAShapeOneKitKeepsItsFieldsAndStartsTheSlotsEmpty() {
     val kit = Brand.read(bytes(answer("brand-kit.json"))).kit!!
-    assertEquals("unchanged, the draft is the form that was signed", kit.signedForm, BrandDraft.of(kit).fields)
-    assertEquals(kit.kitSha256, Brand.sha256(BrandDraft.of(kit).fields))
+    val fields = BrandDraft.of(kit).fields
+    assertEquals("everything but the links is the form that was signed", JsonObject(kit.signedForm - "links"), JsonObject(fields - "links"))
+    assertEquals(JsonObject(emptyMap()), fields["links"])
     val first = BrandDraft.of(null).fields
     assertEquals(setOf("name", "signature", "company", "footer", "colours", "links", "logo_sha256"), first.keys)
     assertEquals("", (first["logo_sha256"] as JsonPrimitive).content)
-    assertEquals(0, (first["links"] as JsonArray).size)
+    assertEquals(JsonObject(emptyMap()), first["links"])
   }
 
   @Test fun approveWaitsForASignableCheckAndAVerifiedLogo() {

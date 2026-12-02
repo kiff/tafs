@@ -1,0 +1,1 @@
+- Android: Plan & usage lists Solo, Solo Plus and Solo Max in KIFF's words once KIFF offers them, with your plan marked; on a plan Google Play bills, whoever manages billing changes it on Play's own page ([accounts.md](docs/accounts.md)).

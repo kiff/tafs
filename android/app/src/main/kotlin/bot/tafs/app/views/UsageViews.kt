@@ -73,6 +73,7 @@ fun UsageSheet(state: AppState, actions: AccountActions, onClose: () -> Unit) {
     }
     BalancePanel(state, actions)
     val usage = state.usage
+    if (state.mode == Mode.kiff) usage?.let { PlansPanel(it, state.managesBilling) }
     if (usage != null && state.offersPurchases) BuyPanel(usage, state, actions)
     if (state.mode == Mode.kiff) usage?.let { UsageWords.billingLine(it) }?.let { line ->
       Panel {
@@ -126,6 +127,50 @@ internal fun BalancePanel(state: AppState, actions: AccountActions) {
       }
       state.raiseError?.let { Text(it, style = scaled(13, color = Theme.no)) }
     }
+  }
+}
+
+const val USAGE_PLANS = "usage.plans"
+const val USAGE_PLANS_MANAGE = "usage.plans-manage"
+const val USAGE_PLANS_ELSEWHERE = "usage.plans-billed-elsewhere"
+
+/** Whether this phone changes the plan: someone who manages billing, on a plan Google Play bills, through Play's own page. */
+internal fun changesPlanHere(usage: Usage, managesBilling: Boolean): Boolean = managesBilling && usage.billing?.source == "google"
+
+/** A plan's change note, drawn only beside a plan other than the current one, and only where this phone changes the plan. */
+internal fun planChangeNote(plan: bot.tafs.app.kiff.StorePlan, changesHere: Boolean): String? = plan.changeNote.takeIf { changesHere && !plan.current }
+
+/**
+ * The Solo plans, once KIFF's tiers are on ([bot.tafs.app.kiff.UsageStore.tiers]): each in KIFF's name and line, the one the account
+ * is on marked as KIFF marks it, then KIFF's no-rollover line. Nothing is bought here. On a plan Google Play bills, whoever manages
+ * billing gets Manage, Play's own subscriptions page, where a change between plans is made, and KIFF's note beside each other plan;
+ * a plan another store bills shows KIFF's line saying where, and no control. KIFF sends that line for every store-billed plan,
+ * whichever app reads it, so on a plan Google Play bills it's never drawn here: it would tell someone who can't change the plan to
+ * change it in the app they're in. As the iPhone's (#2567, #2576) and the Mac's plan lines.
+ */
+@Composable
+internal fun PlansPanel(usage: Usage, managesBilling: Boolean) {
+  val store = usage.store ?: return
+  val tiers = store.tiers
+  if (tiers.isEmpty()) return
+  val changesHere = changesPlanHere(usage, managesBilling)
+  val uri = LocalUriHandler.current
+  Panel(Modifier.testTag(USAGE_PLANS)) {
+    tiers.forEach { plan ->
+      Row(Modifier.fillMaxWidth().testTag("usage.plan.${plan.id}"), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(if (plan.current) "●" else "○", style = scaled(15, color = if (plan.current) Theme.ok else Theme.dim))
+        Column(Modifier.weight(1f)) {
+          Text(plan.name, style = scaled(15, if (plan.current) FontWeight.SemiBold else FontWeight.Normal, Theme.ink))
+          Text(plan.line, style = scaled(14, color = Theme.soft))
+          planChangeNote(plan, changesHere)?.let { Text(it, style = scaled(13, color = Theme.dim)) }
+        }
+      }
+    }
+    store.noRollover?.let { Text(it, style = scaled(13, color = Theme.soft)) }
+    if (changesHere) {
+      Text(Words.Usage.manage, style = scaled(15, FontWeight.SemiBold, Theme.amberText),
+        modifier = Modifier.testTag(USAGE_PLANS_MANAGE).tapping { uri.openUri(Purchases.MANAGE_SUBSCRIPTIONS) }.padding(vertical = 6.dp))
+    } else if (usage.billing?.source != "google") store.billedElsewhere?.let { Text(it, style = scaled(13, color = Theme.soft), modifier = Modifier.testTag(USAGE_PLANS_ELSEWHERE)) }
   }
 }
 

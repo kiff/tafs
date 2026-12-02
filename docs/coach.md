@@ -268,9 +268,10 @@ then shows its plan. Then, each step behind the owner's yes:
    result isn't answered at first: it waits, and the taf is made once they
    approve, with the next note, chat read or sweep: the sweep tries a waiting hand-over every 5 minutes for
    its first hour, then on the deletions' backoff, so no one need open the app. Each try is logged. Still
-   unapproved 15 minutes after the run paused on it, nothing is asking for that Card, so the result is answered in plain words (`{failed: "The
-   Card for <taf> was never approved, so <taf> isn't set up yet: approve its Card to finish"}`), and Coach
-   asks for the Card. The app starts nothing itself
+   unapproved 15 minutes after the run paused on it, nothing is asking for that Card, so the result is answered in plain words, in the account's
+   language (`{failed: "<taf> isn't set up yet: its Card wasn't approved. Approve it to finish."}`, `setup_card_not_approved`;
+   a result naming no tools is a taf with no app, which has no Card: "<taf> isn't set up yet: it wasn't approved.
+   Approve it to finish.", `setup_not_approved`), and Coach asks for the approval. The app starts nothing itself
    (Android: `CoachWords.handOver`, `HandOverCard`; for a taf set up that isn't listed yet it reads the list
    again, and, while Home doesn't list it, up to 3 more times 3 seconds apart (`AppModel.SET_UP_READS`), so the
    card never stays on "Setting up…" until a pull, Android 1.27.6). The iPhone app reads the list again once.

@@ -152,6 +152,16 @@ describe("a taf's server-composed setup", () => {
     }
     expect(lines("es")[3]).toContain("Toca Hecho");
   });
+  // A browser connection reads as its sites, as granted: a host, lowercase, letter for letter. 30 Nov: a test shop's host
+  // read "Dx7jqb5aqxlyxvoiwoyiuysxxi0hmimy.Lambda Url.Eu West 1.On.Aws", title-cased as if it were an app's name.
+  it("names a browser connection by its sites, exactly as granted, never title-cased", () => {
+    const host = "dx7jqb5aqxlyxvoiwoyiuysxxi0hmimy.lambda-url.eu-west-1.on.aws";
+    const shop = { ...grant, provider: "browser", vendor: host, request: { agent: "agent-example", browser: { sites: [host] } } };
+    expect(appDisplayName(shop)).toBe(host);
+    expect(appDisplayName({ ...shop, request: { agent: "agent-example", browser: { sites: ["Shop.Example", " rail.example "] } } })).toBe("shop.example, rail.example");
+    expect(appDisplayName({ ...shop, request: { agent: "agent-example", browser: {} } })).toBe(host);
+    expect(appDisplayName({ ...grant, vendor: "Example Suite" })).toBe("Example Suite");
+  });
   it("keeps vendor-supplied display names and removes a server-id suffix only at the source", () => {
     expect(appDisplayName({ ...grant, vendor: "Example Suite" })).toBe("Example Suite");
     expect(appDisplayName(grant)).toBe("Example");
