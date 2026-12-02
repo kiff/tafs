@@ -2417,8 +2417,9 @@ button and heading is tafs cloud's (`words`); only Approve, Cancel and the finge
   signed (`kit.shape`): a shape 2 kit's slots are drawn by name with their host in ASCII (the support email as its address), and
   each slot's host must be its own value's (a page's URL, the email's domain) or the kit is unread. A kit signed with a list of
   links (shape 1) is drawn as signed with `words.reshape`, saying to sign again; its draft starts with the slots empty. An
-  unknown shape is unread. The check's hosts follow tafs cloud's slot order: the pages, the support email's domain, then the
-  other link.
+  unknown shape is unread. The check's hosts follow tafs cloud's slot order: the pages, the support email's domain (exactly one
+  `@` and an ASCII domain), then the other link. A key in the form's links outside the six slots, or an Other link with more than
+  its label and URL, would be signed but not drawn, so such a check is never signable.
 - **Preview.** "How your mail looks" (`words.preview`) sends the draft to `POST /v1/brand/preview` as its exact bytes and draws
   the reply a customer gets in a web view that can only draw: no script (`javaScriptEnabled` false), no network or file loads
   (`blockNetworkLoads`, no file or content access), and every link refused (`shouldOverrideUrlLoading` true). The logo comes

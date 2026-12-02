@@ -108,8 +108,8 @@ data class Brand(
     }
 
     data class Email(val address: String, val hostAscii: String) {
-      /** The address's domain, lower case: the host it's signed under. */
-      val domain: String get() = if ('@' in address) address.substringAfterLast('@').lowercase() else ""
+      /** The address's domain, lower case: the host it's signed under; "" for an address that isn't one. */
+      val domain: String get() = emailDomain(address) ?: ""
     }
 
     /** The page slots that are present, by slot id, in mail's order. */
@@ -234,6 +234,14 @@ data class Brand(
 
     internal fun isSha256(s: String): Boolean = s.length == 64 && s.all { it in '0'..'9' || it in 'a'..'f' }
 
+    /** An address's domain, lower case, as the host it's signed under: exactly one `@`, a local part, and an ASCII domain; none otherwise. */
+    internal fun emailDomain(address: String): String? {
+      if (address.count { it == '@' } != 1) return null
+      val (local, domain) = address.split('@')
+      if (local.isEmpty() || domain.isEmpty() || !domain.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == '.' || it == '-' }) return null
+      return httpsHost("https://$domain")
+    }
+
     /** An `https` URL's host, lower case; none for another scheme, no host, or a URL that doesn't parse. */
     internal fun httpsHost(url: String): String? = runCatching {
       val u = java.net.URI(url)
@@ -353,15 +361,16 @@ data class BrandCheck(
     get() {
       val hosts = mutableListOf<String>()
       (signedForm["links"] as? JsonObject)?.let { slots ->
-        // Shape 2, in tafs cloud's order: the page slots, the support email's domain, then the other link.
+        // Shape 2, in tafs cloud's order: the page slots, the support email's domain, then the other link. A key outside the six,
+        // or an other link with more than its label and URL, would be signed but not drawn: never signable.
+        if (!SLOT_KEYS.containsAll(slots.keys)) return null
+        slots["other"]?.let { if (it !is JsonObject || !setOf("label", "url").containsAll(it.keys)) return null }
         for (key in listOf("website", "privacy", "terms", "support")) {
           val v = slots[key] ?: continue
           hosts += Brand.httpsHost(string(v) ?: return null) ?: return null
         }
         slots["support_email"]?.let { e ->
-          val address = string(e) ?: return null
-          if ('@' !in address) return null
-          hosts += Brand.httpsHost("https://" + address.substringAfterLast('@').lowercase()) ?: return null
+          hosts += Brand.emailDomain(string(e) ?: return null) ?: return null
         }
         slots["other"]?.let { e ->
           hosts += Brand.httpsHost(string((e as? JsonObject)?.get("url")) ?: return null) ?: return null
@@ -425,6 +434,9 @@ data class BrandCheck(
     }
 
   companion object {
+    /** Shape 2's slots, the only keys a signed form's links may hold. */
+    val SLOT_KEYS = setOf("website", "privacy", "terms", "support", "support_email", "other")
+
     fun lines(value: JsonElement): List<String> = when (value) {
       is JsonPrimitive -> if (value.isString) listOf(value.content) else emptyList()
       is JsonArray -> value.flatMap { lines(it) }

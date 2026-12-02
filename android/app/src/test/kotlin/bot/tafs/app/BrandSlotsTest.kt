@@ -122,6 +122,26 @@ class BrandSlotsTest {
     assertFalse(reordered.signable)
   }
 
+  /** Whatever the links hold beyond the six slots would be signed but never drawn: such a check is never signed. */
+  @Test fun aKeyOutsideTheSlotsIsNeverSigned() {
+    val answer = answer("brand-kit-v2-check.json")["answer"]!!.jsonObject
+    fun withLinks(links: JsonObject): BrandCheck {
+      val form = answer["signed_form"]!!.jsonObject.with("links", links)
+      return BrandCheck.read(bytes(answer.with("signed_form", form).with("jcs", JsonPrimitive(Jcs.canonical(form)))
+        .with("kit_sha256", JsonPrimitive(Brand.sha256(form)!!))))!!
+    }
+    val links = answer["signed_form"]!!.jsonObject["links"]!!.jsonObject
+    val extra = withLinks(links.with("careers", JsonPrimitive("https://elsewhere.example/jobs")))
+    assertTrue("consistent, so only the slot rule refuses it", extra.consistent)
+    assertNull(extra.formHosts)
+    assertFalse(extra.signable)
+    val otherExtra = withLinks(links.with("other", links["other"]!!.jsonObject.with("note", JsonPrimitive("x"))))
+    assertNull("an other link with more than its label and URL", otherExtra.formHosts)
+    for (bad in listOf("a@b@acme.example", "@acme.example", "support@", "support@acme.exämple")) {
+      assertNull(bad, withLinks(links.with("support_email", JsonPrimitive(bad))).formHosts)
+    }
+  }
+
   /** The draft as typed is exactly the contract's request, and a draft from the signed shape 2 kit is its signed form. */
   @Test fun theDraftSendsTheContractsRequest() {
     val request = answer("brand-kit-v2-check.json")["request"]!!.jsonObject
