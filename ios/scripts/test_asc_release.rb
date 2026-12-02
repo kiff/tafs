@@ -123,3 +123,102 @@ class AscReleaseTest < Minitest::Test
     assert_equal "App Store Connect answered 409 at submitting (STATE_ERROR)", err.message
   end
 end
+
+class AscPrepareTest < Minitest::Test
+  APP = "/v1/apps?filter[bundleId]=bot.tafs.app"
+  VERSION = "/v1/apps/SECRET-APP/appStoreVersions?filter[platform]=IOS&filter[versionString]=1.1"
+  BUILD = "/v1/builds?filter[app]=SECRET-APP&filter[version]=4792&filter[preReleaseVersion.version]=1.1&filter[preReleaseVersion.platform]=IOS"
+  NEWS = { "en-US" => "Plus and Max", "fr-FR" => "Plus et Max" }.freeze
+
+  # A fake App Store Connect for prepare: an existing version (or none), a build, and the version's localizations.
+  def fake(existing: nil, processing: "VALID", locales: %w[en-US fr-FR de-DE], keeps: true)
+    calls = []
+    v = { "release" => existing ? "AFTER_APPROVAL" : nil, "build" => nil, "news" => {} }
+    api = lambda do |method, path, _label = nil, body = nil, _ok = []|
+      calls << [method, path, body]
+      case "#{method} #{path}"
+      when "get #{APP}" then [200, { "data" => [{ "id" => "SECRET-APP" }] }]
+      when "get #{VERSION}" then [200, { "data" => existing ? [{ "id" => "SECRET-V", "attributes" => { "appStoreState" => existing } }] : [] }]
+      when "post /v1/appStoreVersions" then v["release"] = body[:data][:attributes][:releaseType]; [201, { "data" => { "id" => "SECRET-V" } }]
+      when "patch /v1/appStoreVersions/SECRET-V" then v["release"] = body[:data][:attributes][:releaseType] if keeps; [200, {}]
+      when "get #{BUILD}" then [200, { "data" => processing ? [{ "id" => "SECRET-B", "attributes" => { "processingState" => processing } }] : [] }]
+      when "patch /v1/appStoreVersions/SECRET-V/relationships/build" then v["build"] = "4792"; [204, {}]
+      when "get /v1/appStoreVersions/SECRET-V/appStoreVersionLocalizations?limit=50"
+        [200, { "data" => locales.map { |l| { "id" => "SECRET-L-#{l}", "attributes" => { "locale" => l, "whatsNew" => v["news"][l] } } } }]
+      when %r{\Apatch /v1/appStoreVersionLocalizations/SECRET-L-(.+)\z}
+        v["news"][Regexp.last_match(1)] = body[:data][:attributes][:whatsNew] if keeps; [200, {}]
+      when "get /v1/appStoreVersions/SECRET-V"
+        [200, { "data" => { "attributes" => { "releaseType" => v["release"], "appStoreState" => "PREPARE_FOR_SUBMISSION" } } }]
+      when "get /v1/appStoreVersions/SECRET-V/build"
+        [200, { "data" => v["build"] && { "attributes" => { "version" => v["build"] } } }]
+      else raise "unexpected #{method} #{path}"
+      end
+    end
+    [api, calls]
+  end
+
+  def prep(api, build: "4792", news: NEWS)
+    out = StringIO.new
+    AscRelease.run(api, "prepare", "IOS", "1.1", "1.1", build: build, whats_new: news, out: out)
+    out.string
+  end
+
+  def writes(calls)
+    calls.reject { |m, _, _| m == "get" }.map { |m, p, _| "#{m} #{p}" }
+  end
+
+  def test_prepare_makes_the_version_manual_attaches_the_build_and_sets_whats_new
+    api, calls = fake
+    text = prep(api)
+    assert_includes text, "iPhone and iPad 1.1 (build 4792): prepared, release type MANUAL, What's New in en-US, fr-FR"
+    made = calls.find { |m, p, _| m == "post" && p == "/v1/appStoreVersions" }
+    assert_equal "MANUAL", made[2][:data][:attributes][:releaseType]
+    assert_includes writes(calls), "patch /v1/appStoreVersionLocalizations/SECRET-L-fr-FR"
+    refute_includes writes(calls), "patch /v1/appStoreVersionLocalizations/SECRET-L-de-DE"
+  end
+
+  def test_prepare_takes_a_version_still_being_prepared_and_sets_it_manual
+    api, calls = fake(existing: "PREPARE_FOR_SUBMISSION")
+    prep(api)
+    refute_includes writes(calls), "post /v1/appStoreVersions"
+    assert_includes writes(calls), "patch /v1/appStoreVersions/SECRET-V"
+  end
+
+  def test_prepare_never_touches_a_version_past_preparation
+    api, calls = fake(existing: "WAITING_FOR_REVIEW")
+    assert_raises(AscRelease::Failure) { prep(api) }
+    assert_empty writes(calls)
+  end
+
+  def test_prepare_attaches_only_a_valid_build
+    [nil, "PROCESSING"].each do |state|
+      api, calls = fake(processing: state)
+      assert_raises(AscRelease::Failure) { prep(api) }
+      refute(writes(calls).any? { |w| w.include?("relationships/build") || w.include?("Localizations") })
+    end
+  end
+
+  def test_prepare_stops_before_any_whats_new_when_a_locale_is_missing
+    api, calls = fake(locales: %w[en-US])
+    err = assert_raises(AscRelease::Failure) { prep(api) }
+    assert_match(/no fr-FR localization: no What's New was set/, err.message)
+    refute(writes(calls).any? { |w| w.include?("Localizations") })
+  end
+
+  def test_prepare_fails_when_its_writes_dont_read_back
+    api, = fake(keeps: false)
+    assert_raises(AscRelease::Failure) { prep(api) }
+  end
+
+  def test_prepare_needs_a_build_number_and_some_whats_new
+    api, calls = fake
+    assert_raises(AscRelease::Failure) { prep(api, build: "latest") }
+    assert_raises(AscRelease::Failure) { prep(api, news: {}) }
+    assert_empty writes(calls)
+  end
+
+  def test_prepare_prints_no_id
+    api, = fake
+    refute_match(/SECRET/, prep(api))
+  end
+end

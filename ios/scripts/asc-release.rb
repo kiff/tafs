@@ -6,8 +6,12 @@
 #
 #   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH  the API key
 #   ruby asc-release.rb release|submit IOS|MAC_OS <version> <confirm>
+#   ruby asc-release.rb prepare IOS|MAC_OS <version> <confirm> <build> <what's new folder>
 #
 # release  the version must be PENDING_DEVELOPER_RELEASE; it sends the release request, then reads the state back.
+# prepare  makes the version (releaseType MANUAL from the start), or takes it if it's still PREPARE_FOR_SUBMISSION, attaches
+#          the TestFlight build named by its number (VALID only), sets What's New in each locale from <folder>/<locale>.txt,
+#          then reads all three back; a locale the version has no localization for stops it before any What's New is set.
 # submit   the version must be PREPARE_FOR_SUBMISSION with a build; it sets releaseType MANUAL,
 #          reads it back (and stops unless it's MANUAL), then submits the version for review (in a new submission, or an open one holding nothing else) and reads the state back.
 #
@@ -31,8 +35,8 @@ module AscRelease
 
   # api.(method, path, label, body = nil, ok = []) → [status, data]. `label` names the step in words, because a failure is
   # printed to a public log and a path holds ids.
-  def run(api, action, platform, version, confirm, out: $stdout)
-    raise Failure, "the action is release or submit" unless %w[release submit].include?(action)
+  def run(api, action, platform, version, confirm, build: nil, whats_new: {}, out: $stdout)
+    raise Failure, "the action is release, submit or prepare" unless %w[release submit prepare].include?(action)
     raise Failure, "the platform is IOS or MAC_OS" unless PLATFORMS.key?(platform)
     raise Failure, "the version reads like 1.0.1" unless version.to_s.match?(/\A\d+(\.\d+){1,2}\z/)
     raise Failure, "the confirmation doesn't match the version: nothing was done" unless confirm.to_s == version.to_s
@@ -40,6 +44,7 @@ module AscRelease
     app = api.("get", "/v1/apps?filter[bundleId]=#{BUNDLE_ID}", "the app")[1]["data"]&.first or raise Failure, "no app #{BUNDLE_ID}"
     app_id = app["id"]
     versions = api.("get", "/v1/apps/#{app_id}/appStoreVersions?filter[platform]=#{platform}&filter[versionString]=#{version}", "the version")[1]["data"] || []
+    return prepare(api, app_id, platform, version, build, whats_new, versions.first, out) if action == "prepare"
     v = versions.first or raise Failure, "no #{PLATFORMS[platform]} version #{version} in App Store Connect"
     state = v.dig("attributes", "appStoreState").to_s
     label = "#{PLATFORMS[platform]} #{version}"
@@ -86,6 +91,50 @@ module AscRelease
     out.puts "#{label}: now #{now || "unknown"}"
   end
 
+  # Makes or takes the version, attaches the build, sets What's New, and reads all three back. Prints no id.
+  def prepare(api, app_id, platform, version, build, whats_new, existing, out)
+    label = "#{PLATFORMS[platform]} #{version}"
+    raise Failure, "the build is its number, like 4792" unless build.to_s.match?(/\A\d{1,9}\z/)
+    raise Failure, "no What's New for #{version}: nothing was prepared" if whats_new.empty?
+    if existing
+      state = existing.dig("attributes", "appStoreState").to_s
+      raise Failure, "#{label} is #{state}, not PREPARE_FOR_SUBMISSION: nothing was changed" unless SUBMITTABLE.include?(state)
+      vid = existing["id"]
+      api.("patch", "/v1/appStoreVersions/#{vid}", "setting manual release",
+           { data: { type: "appStoreVersions", id: vid, attributes: { releaseType: "MANUAL" } } })
+    else
+      vid = api.("post", "/v1/appStoreVersions", "making the version",
+                 { data: { type: "appStoreVersions", attributes: { platform: platform, versionString: version, releaseType: "MANUAL" },
+                           relationships: { app: { data: { type: "apps", id: app_id } } } } })[1].dig("data", "id")
+    end
+    found = api.("get", "/v1/builds?filter[app]=#{app_id}&filter[version]=#{build}&filter[preReleaseVersion.version]=#{version}" \
+                 "&filter[preReleaseVersion.platform]=#{platform}", "the build")[1]["data"] || []
+    b = found.first or raise Failure, "no build #{build} of #{label} in TestFlight: no build attached"
+    processing = b.dig("attributes", "processingState")
+    raise Failure, "build #{build} is #{processing}, not VALID: no build attached" unless processing == "VALID"
+    api.("patch", "/v1/appStoreVersions/#{vid}/relationships/build", "attaching the build", { data: { type: "builds", id: b["id"] } })
+
+    locs = (api.("get", "/v1/appStoreVersions/#{vid}/appStoreVersionLocalizations?limit=50", "the version's languages")[1]["data"] || [])
+             .to_h { |l| [l.dig("attributes", "locale"), l["id"]] }
+    missing = whats_new.keys - locs.keys
+    raise Failure, "#{label} has no #{missing.sort.join(", ")} localization: no What's New was set" unless missing.empty?
+    whats_new.each do |locale, text|
+      api.("patch", "/v1/appStoreVersionLocalizations/#{locs[locale]}", "What's New (#{locale})",
+           { data: { type: "appStoreVersionLocalizations", id: locs[locale], attributes: { whatsNew: text } } })
+    end
+
+    back = api.("get", "/v1/appStoreVersions/#{vid}", "the version after")[1].dig("data", "attributes") || {}
+    raise Failure, "#{label}'s release type reads #{back["releaseType"].inspect}, not MANUAL" unless back["releaseType"] == "MANUAL"
+    attached = api.("get", "/v1/appStoreVersions/#{vid}/build", "the build after", nil, [404])[1].dig("data", "attributes", "version")
+    raise Failure, "#{label}'s build reads #{attached.inspect}, not #{build}" unless attached.to_s == build.to_s
+    now = (api.("get", "/v1/appStoreVersions/#{vid}/appStoreVersionLocalizations?limit=50", "What's New after")[1]["data"] || [])
+            .to_h { |l| [l.dig("attributes", "locale"), l.dig("attributes", "whatsNew").to_s] }
+    wrong = whats_new.keys.reject { |l| now[l].to_s.strip == whats_new[l].strip }
+    raise Failure, "What's New reads differently in #{wrong.sort.join(", ")}" unless wrong.empty?
+    out.puts "#{label} (build #{build}): prepared, release type MANUAL, What's New in #{whats_new.keys.sort.join(", ")}"
+    out.puts "#{label}: now #{back["appStoreState"] || "unknown"}"
+  end
+
   # Raises for a refusal whose status isn't in `ok`. The message names the step and Apple's error *codes* only: never the
   # path (it holds ids) or Apple's detail (it can echo an id, or the key's issuer).
   def check(status, data, label, ok = [])
@@ -123,7 +172,17 @@ if $PROGRAM_NAME == __FILE__
     [status, data]
   end
   begin
-    AscRelease.run(api, *ARGV.first(4))
+    action, platform, version, confirm, build, folder = ARGV
+    whats_new = {}
+    if action == "prepare"
+      raise AscRelease::Failure, "no What's New folder" unless folder && File.directory?(folder)
+      Dir.glob(File.join(folder, "*.txt")).sort.each do |f|
+        locale = File.basename(f, ".txt")
+        raise AscRelease::Failure, "a What's New file isn't named by its locale" unless locale.match?(/\A[a-z]{2,3}(-[A-Za-z]{2,4})?\z/)
+        whats_new[locale] = File.read(f, encoding: "UTF-8").strip
+      end
+    end
+    AscRelease.run(api, action, platform, version, confirm, build: build, whats_new: whats_new)
   rescue AscRelease::Failure => e
     abort e.message
   rescue StandardError => e

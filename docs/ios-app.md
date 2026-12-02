@@ -1725,6 +1725,10 @@ tested against canned answers (`test_asc_status.rb`, in `ios.yml`'s tests).
 does the two steps that otherwise need someone signed in to App Store Connect. It's `ios/scripts/asc-release.rb`, tested against
 canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
 
+- **`prepare`:** makes the version with `releaseType: MANUAL` from the start (or takes one still `PREPARE_FOR_SUBMISSION`),
+  attaches the TestFlight build named by its number (`VALID` only), and sets What's New in each locale from
+  `ios/store/whats-new/<version>/<locale>.txt` (App Store Connect's locale codes), then reads all three back. A locale the version
+  has no localization for stops it before any What's New is set. Screenshots stay in App Store Connect.
 - **`release`:** a version Apple approved and manual release held (`PENDING_DEVELOPER_RELEASE`) goes live. Any other state stops
   with the state, and nothing is sent.
 - **`submit`:** a staged version (`PREPARE_FOR_SUBMISSION`, with a build) gets `releaseType: MANUAL`, read back before anything
