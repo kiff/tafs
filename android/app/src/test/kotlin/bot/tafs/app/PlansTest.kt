@@ -120,6 +120,15 @@ class PlansTest {
     compose.onAllNodesWithText("Your new monthly credits start now.").assertCountEquals(0)
   }
 
+  /** Someone who doesn't manage billing, on a plan Google Play bills: the list, with no control and never KIFF's "change it in the tafs app on Android". */
+  @Test fun onPlaySomeoneWhoDoesntManageBillingGetsNoControlAndNoLine() {
+    draw(usage("google"), managesBilling = false)
+    compose.onNodeWithText("Solo Plus").assertExists()
+    compose.onAllNodesWithTag(USAGE_PLANS_MANAGE).assertCountEquals(0)
+    compose.onAllNodesWithTag(USAGE_PLANS_ELSEWHERE).assertCountEquals(0)
+    compose.onAllNodesWithText("Your new monthly credits start now.").assertCountEquals(0)
+  }
+
   @Test fun withTheTiersOffNothingIsDrawn() {
     draw(usage(store = """{"google_solo_product":"s","plans":[{"id":"solo","name":"Solo","line":"500","current":true}]}"""), managesBilling = true)
     compose.onAllNodesWithTag(USAGE_PLANS).assertCountEquals(0)

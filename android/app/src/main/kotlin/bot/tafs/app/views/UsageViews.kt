@@ -144,7 +144,9 @@ internal fun planChangeNote(plan: bot.tafs.app.kiff.StorePlan, changesHere: Bool
  * The Solo plans, once KIFF's tiers are on ([bot.tafs.app.kiff.UsageStore.tiers]): each in KIFF's name and line, the one the account
  * is on marked as KIFF marks it, then KIFF's no-rollover line. Nothing is bought here. On a plan Google Play bills, whoever manages
  * billing gets Manage, Play's own subscriptions page, where a change between plans is made, and KIFF's note beside each other plan;
- * a plan another store bills shows KIFF's line saying where, and no control. As the iPhone's (#2567) and the Mac's plan lines.
+ * a plan another store bills shows KIFF's line saying where, and no control. KIFF sends that line for every store-billed plan,
+ * whichever app reads it, so on a plan Google Play bills it's never drawn here: it would tell someone who can't change the plan to
+ * change it in the app they're in. As the iPhone's (#2567, #2576) and the Mac's plan lines.
  */
 @Composable
 internal fun PlansPanel(usage: Usage, managesBilling: Boolean) {
@@ -168,7 +170,7 @@ internal fun PlansPanel(usage: Usage, managesBilling: Boolean) {
     if (changesHere) {
       Text(Words.Usage.manage, style = scaled(15, FontWeight.SemiBold, Theme.amberText),
         modifier = Modifier.testTag(USAGE_PLANS_MANAGE).tapping { uri.openUri(Purchases.MANAGE_SUBSCRIPTIONS) }.padding(vertical = 6.dp))
-    } else store.billedElsewhere?.let { Text(it, style = scaled(13, color = Theme.soft), modifier = Modifier.testTag(USAGE_PLANS_ELSEWHERE)) }
+    } else if (usage.billing?.source != "google") store.billedElsewhere?.let { Text(it, style = scaled(13, color = Theme.soft), modifier = Modifier.testTag(USAGE_PLANS_ELSEWHERE)) }
   }
 }
 
