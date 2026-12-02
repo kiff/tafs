@@ -2,6 +2,7 @@
 #   ruby ios/scripts/test_asc_release.rb
 require "minitest/autorun"
 require "stringio"
+require "yaml"
 require_relative "asc-release"
 
 class AscReleaseTest < Minitest::Test
@@ -121,5 +122,24 @@ class AscReleaseTest < Minitest::Test
   def test_a_refusal_names_the_step_and_codes_never_the_path
     err = assert_raises(AscRelease::Failure) { AscRelease.check(409, { "errors" => [{ "code" => "STATE_ERROR", "detail" => "SECRET-V" }] }, "submitting") }
     assert_equal "App Store Connect answered 409 at submitting (STATE_ERROR)", err.message
+  end
+end
+
+class StoreReleaseWorkflowTest < Minitest::Test
+  WORKFLOW = File.expand_path("../../.github/workflows/store-release.yml", __dir__)
+
+  # A step that pipes the script's output must fail when the script does: bash with pipefail, never `sh` or bare `bash -e`.
+  def test_every_piped_step_fails_with_the_command_it_pipes
+    flow = YAML.safe_load(File.read(WORKFLOW), aliases: true)
+    flow["jobs"].each do |name, job|
+      default = job.dig("defaults", "run", "shell")
+      (job["steps"] || []).each do |step|
+        run = step["run"].to_s
+        next unless run.gsub("||", "").include?("|")
+        shell = step["shell"] || default
+        assert_equal "bash", shell, "#{name} / #{step["name"]}: a piped step runs in bash (GitHub adds -o pipefail)"
+        assert_includes run, "set -o pipefail", "#{name} / #{step["name"]}: says pipefail itself too"
+      end
+    end
   end
 end

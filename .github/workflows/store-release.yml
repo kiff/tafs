@@ -41,6 +41,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: apple-release
+    # Every step runs in bash with pipefail: a refused run piped into tee must fail the job, never go green.
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: The inputs, checked before any key is written
         env:
@@ -76,6 +80,7 @@ jobs:
           VERSION: ${{ inputs.version }}
           CONFIRM: ${{ inputs.confirm }}
         run: |
+          set -o pipefail
           ruby ios/scripts/asc-release.rb "$MODE" "$PLATFORM" "$VERSION" "$CONFIRM" | tee "$RUNNER_TEMP/release.txt"
           { echo '```'; cat "$RUNNER_TEMP/release.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
