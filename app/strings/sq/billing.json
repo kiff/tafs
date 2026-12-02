@@ -77,6 +77,7 @@
   "billing.team_on_web": "Merrni Company në kiff.dev",
   "billing.terms_use": "Kushtet e përdorimit",
   "billing.test_purchase_credits": "Blerjet provë nuk shtojnë kredite në këtë llogari.",
+  "billing.tier_on_web": "Merrni {plan} në kiff.dev",
   "billing.try_free": "Provoni falas: {trial}",
   "billing.what_credits": "Për çfarë shërbejnë kreditet"
 }

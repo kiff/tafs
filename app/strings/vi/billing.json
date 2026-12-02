@@ -73,6 +73,7 @@
   "billing.team_on_web": "Đăng ký Company trên kiff.dev",
   "billing.terms_use": "Điều khoản sử dụng",
   "billing.test_purchase_credits": "Giao dịch mua thử không cộng tín dụng vào tài khoản này.",
+  "billing.tier_on_web": "Đăng ký {plan} trên kiff.dev",
   "billing.try_free": "Dùng thử miễn phí {trial}",
   "billing.what_credits": "Tín dụng dùng để làm gì"
 }

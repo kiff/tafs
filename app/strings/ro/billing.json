@@ -81,6 +81,7 @@
   "billing.team_on_web": "Obțineți Company pe kiff.dev",
   "billing.terms_use": "Condiții de utilizare",
   "billing.test_purchase_credits": "Achizițiile de test nu adaugă credite la acest cont.",
+  "billing.tier_on_web": "Obțineți {plan} pe kiff.dev",
   "billing.try_free": "Încercați gratuit {trial}",
   "billing.what_credits": "La ce servesc creditele"
 }

@@ -73,6 +73,7 @@
   "billing.team_on_web": "在 kiff.dev 取得 Company",
   "billing.terms_use": "使用條款",
   "billing.test_purchase_credits": "測試購買不會為此帳號增加點數。",
+  "billing.tier_on_web": "在 kiff.dev 取得 {plan}",
   "billing.try_free": "免費試用{trial}",
   "billing.what_credits": "點數的用途"
 }

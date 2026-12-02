@@ -260,6 +260,7 @@
     <string name="billing_team_on_web">Aconsegueix Company a kiff.dev</string>
     <string name="billing_terms_use">Condicions d\'ús</string>
     <string name="billing_test_purchase_credits">Les compres de prova no afegeixen crèdits a aquest compte.</string>
+    <string name="billing_tier_on_web">Aconsegueix %1$s a kiff.dev</string>
     <string name="billing_try_free">Prova %1$s gratis</string>
     <string name="billing_what_credits">Per a què serveixen els crèdits</string>
     <string name="brief_decisions">Decisions</string>

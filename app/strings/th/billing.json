@@ -73,6 +73,7 @@
   "billing.team_on_web": "รับ Company ที่ kiff.dev",
   "billing.terms_use": "ข้อกำหนดการใช้งาน",
   "billing.test_purchase_credits": "การซื้อทดสอบไม่เพิ่มเครดิตให้บัญชีนี้",
+  "billing.tier_on_web": "รับ {plan} ที่ kiff.dev",
   "billing.try_free": "ลองใช้ฟรี {trial}",
   "billing.what_credits": "เครดิตใช้ทำอะไร"
 }

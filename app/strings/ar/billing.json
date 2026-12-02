@@ -93,6 +93,7 @@
   "billing.team_on_web": "احصل على Company من kiff.dev",
   "billing.terms_use": "شروط الاستخدام",
   "billing.test_purchase_credits": "لا تضيف عمليات الشراء التجريبية أرصدة إلى هذا الحساب.",
+  "billing.tier_on_web": "احصل على {plan} من kiff.dev",
   "billing.try_free": "جرّب مجانًا: {trial}",
   "billing.what_credits": "فيم تُستخدم الأرصدة"
 }

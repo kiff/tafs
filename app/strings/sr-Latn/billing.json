@@ -81,6 +81,7 @@
   "billing.team_on_web": "Nabavite Company na kiff.dev",
   "billing.terms_use": "Uslovi korišćenja",
   "billing.test_purchase_credits": "Probne kupovine ne dodaju kredite na ovaj nalog.",
+  "billing.tier_on_web": "Nabavite {plan} na kiff.dev",
   "billing.try_free": "Probajte besplatno: {trial}",
   "billing.what_credits": "Za šta služe krediti"
 }

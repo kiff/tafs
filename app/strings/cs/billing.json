@@ -81,6 +81,7 @@
   "billing.team_on_web": "Získat Company na kiff.dev",
   "billing.terms_use": "Podmínky použití",
   "billing.test_purchase_credits": "Testovací nákupy k tomuto účtu nepřidávají kredity.",
+  "billing.tier_on_web": "Získat {plan} na kiff.dev",
   "billing.try_free": "Vyzkoušet {trial} zdarma",
   "billing.what_credits": "K čemu jsou kredity"
 }

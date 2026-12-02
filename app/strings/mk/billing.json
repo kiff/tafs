@@ -77,6 +77,7 @@
   "billing.team_on_web": "Земи Company на kiff.dev",
   "billing.terms_use": "Услови за користење",
   "billing.test_purchase_credits": "Пробните купувања не додаваат кредити на оваа сметка.",
+  "billing.tier_on_web": "Земи {plan} на kiff.dev",
   "billing.try_free": "Пробај {trial} бесплатно",
   "billing.what_credits": "За што служат кредитите"
 }

@@ -73,6 +73,7 @@
   "billing.team_on_web": "Dapatkan Company di kiff.dev",
   "billing.terms_use": "Ketentuan Penggunaan",
   "billing.test_purchase_credits": "Pembelian uji coba tidak menambahkan kredit ke akun ini.",
+  "billing.tier_on_web": "Dapatkan {plan} di kiff.dev",
   "billing.try_free": "Coba gratis {trial}",
   "billing.what_credits": "Kegunaan kredit"
 }

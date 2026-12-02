@@ -519,6 +519,8 @@ enum Words {
         static var termsUse: String { Words.line("billing.terms_use") }
         /// Test purchases don't add credits to this account.
         static var testPurchaseCredits: String { Words.line("billing.test_purchase_credits") }
+        /// Get {plan} on kiff.dev
+        static func tierOnWeb(plan: String) -> String { Words.line("billing.tier_on_web", plan) }
         /// Try {trial} free
         static func tryFree(trial: String) -> String { Words.line("billing.try_free", trial) }
         /// What the credits are for

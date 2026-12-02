@@ -81,6 +81,7 @@
   "billing.team_on_web": "Gauti Company svetainėje kiff.dev",
   "billing.terms_use": "Naudojimo sąlygos",
   "billing.test_purchase_credits": "Bandomieji pirkiniai neprideda kreditų prie šios paskyros.",
+  "billing.tier_on_web": "Gauti {plan} svetainėje kiff.dev",
   "billing.try_free": "Išbandyti nemokamai: {trial}",
   "billing.what_credits": "Kam skirti kreditai"
 }

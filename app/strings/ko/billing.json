@@ -73,6 +73,7 @@
   "billing.team_on_web": "kiff.dev에서 Company 시작하기",
   "billing.terms_use": "이용 약관",
   "billing.test_purchase_credits": "테스트 구매는 이 계정에 크레딧을 추가하지 않습니다.",
+  "billing.tier_on_web": "kiff.dev에서 {plan} 시작하기",
   "billing.try_free": "{trial} 무료 체험",
   "billing.what_credits": "크레딧의 용도"
 }

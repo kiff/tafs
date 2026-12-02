@@ -253,6 +253,7 @@
     <string name="billing_team_on_web">យក Company នៅ kiff.dev</string>
     <string name="billing_terms_use">លក្ខខណ្ឌប្រើប្រាស់</string>
     <string name="billing_test_purchase_credits">ការទិញសាកល្បងមិនបន្ថែមក្រេឌីតទៅគណនីនេះទេ។</string>
+    <string name="billing_tier_on_web">យក %1$s នៅ kiff.dev</string>
     <string name="billing_try_free">សាកល្បងឥតគិតថ្លៃ %1$s</string>
     <string name="billing_what_credits">ក្រេឌីតសម្រាប់អ្វី</string>
     <string name="brief_decisions">ការសម្រេចចិត្ត</string>

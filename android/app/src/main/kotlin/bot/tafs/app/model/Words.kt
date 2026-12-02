@@ -285,6 +285,7 @@ object Words {
     val teamOnWeb: String get() = Res.s(R.string.billing_team_on_web)
     val termsUse: String get() = Res.s(R.string.billing_terms_use)
     val testPurchaseCredits: String get() = Res.s(R.string.billing_test_purchase_credits)
+    fun tierOnWeb(plan: String): String = Res.s(R.string.billing_tier_on_web, plan)
     fun tryFree(trial: String): String = Res.s(R.string.billing_try_free, trial)
     val whatCredits: String get() = Res.s(R.string.billing_what_credits)
   }

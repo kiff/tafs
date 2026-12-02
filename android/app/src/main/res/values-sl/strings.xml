@@ -274,6 +274,7 @@
     <string name="billing_team_on_web">Pridobi Company na kiff.dev</string>
     <string name="billing_terms_use">Pogoji uporabe</string>
     <string name="billing_test_purchase_credits">Testni nakupi temu računu ne dodajo kreditov.</string>
+    <string name="billing_tier_on_web">Pridobi %1$s na kiff.dev</string>
     <string name="billing_try_free">Preizkusi %1$s brezplačno</string>
     <string name="billing_what_credits">Za kaj so krediti</string>
     <string name="brief_decisions">Odločitve</string>

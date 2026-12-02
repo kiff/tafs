@@ -260,6 +260,7 @@
     <string name="billing_team_on_web">kiff.dev-এ Company নিন</string>
     <string name="billing_terms_use">ব্যবহারের শর্তাবলী</string>
     <string name="billing_test_purchase_credits">পরীক্ষামূলক কেনাকাটা এই অ্যাকাউন্টে ক্রেডিট যোগ করে না।</string>
+    <string name="billing_tier_on_web">kiff.dev-এ %1$s নিন</string>
     <string name="billing_try_free">%1$s বিনামূল্যে চেষ্টা করুন</string>
     <string name="billing_what_credits">ক্রেডিট কীসের জন্য</string>
     <string name="brief_decisions">সিদ্ধান্ত</string>

@@ -267,6 +267,7 @@
     <string name="billing_team_on_web">Získať Company na kiff.dev</string>
     <string name="billing_terms_use">Podmienky používania</string>
     <string name="billing_test_purchase_credits">Testovacie nákupy k tomuto účtu nepridávajú kredity.</string>
+    <string name="billing_tier_on_web">Získať %1$s na kiff.dev</string>
     <string name="billing_try_free">Vyskúšať %1$s zadarmo</string>
     <string name="billing_what_credits">Na čo sú kredity</string>
     <string name="brief_decisions">Rozhodnutia</string>

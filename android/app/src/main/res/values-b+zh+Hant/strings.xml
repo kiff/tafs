@@ -253,6 +253,7 @@
     <string name="billing_team_on_web">在 kiff.dev 取得 Company</string>
     <string name="billing_terms_use">使用條款</string>
     <string name="billing_test_purchase_credits">測試購買不會為此帳號增加點數。</string>
+    <string name="billing_tier_on_web">在 kiff.dev 取得 %1$s</string>
     <string name="billing_try_free">免費試用%1$s</string>
     <string name="billing_what_credits">點數的用途</string>
     <string name="brief_decisions">待決事項</string>
