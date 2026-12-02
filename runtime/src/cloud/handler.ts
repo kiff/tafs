@@ -37,7 +37,7 @@ import { sheetOf, takesKey } from "./sheet.js";
 import { type CoachState, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
 import { connectsOf, galleryFor, type GalleryView, iconsFor, noRecipes, recipesFor, type RecipesView, suggestionWords, type Suggestions, welcomeVideo, withApps } from "./recipes.js";
 import { logoFor, type LogoDeps, nameLogos, reencode as reencodeLogo } from "./logos.js";
-import { BRAND, brandKeys, fitted, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
+import { BRAND, brandKeys, fitted, LOGO_DRAWN_STEPS_PX, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
 import { late, lateAlert, oldestWaiting, PROMISE_MAX_HOURS, waitingView } from "./waiting.js";
 import { extensionOrigin, extensionPreflight, withExtensionCORS } from "./extension-cors.js";
 import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, TRIGGER_KEYS, TriggerError, type Trigger } from "./triggers.js";
@@ -13453,9 +13453,16 @@ async function brandRoute(event: HTTPEvent, method: string, parts: string[], me:
     const size = mime === "image/png" ? pngSize(raw) : mime === "image/jpeg" ? jpegSize(raw) : undefined;
     if (!mime || !size || !(size.w > 0) || !(size.h > 0)) throw new HTTPError(400, w.refused.logo_type, { code: "brand_logo_type" });
     if (size.w > BRAND.logo.source_max_px || size.h > BRAND.logo.source_max_px) throw new HTTPError(400, w.refused.logo_pixels(BRAND.logo.source_max_px), { code: "brand_logo_pixels" });
-    const fit = fitted(size);
-    const png = await reencodeLogo(raw, mime, fit).catch(() => { throw new HTTPError(400, w.refused.logo_type, { code: "brand_logo_type" }); });
-    // The mail provider carries a logo of at most this many bytes: a larger one drawn would leave every mail unsent.
+    // The mail provider carries a logo of at most drawn_max_bytes: a larger one drawn would leave every mail unsent. A logo
+    // drawn too heavy at 512 is drawn again smaller (mail draws it at 36 px, the apps at under 100), down to 256 px,
+    // so a site's own logo is never refused for its size alone (a site's 512 px PNG drawn at 310 kB, 2 Dec).
+    let fit = fitted(size);
+    let png: Uint8Array = new Uint8Array(0);
+    for (const max of [BRAND.logo.max_px, ...LOGO_DRAWN_STEPS_PX]) {
+      fit = fitted(size, max);
+      png = await reencodeLogo(raw, mime, fit).catch(() => { throw new HTTPError(400, w.refused.logo_type, { code: "brand_logo_type" }); });
+      if (png.length <= BRAND.logo.drawn_max_bytes) break;
+    }
     if (png.length > BRAND.logo.drawn_max_bytes) throw new HTTPError(400, w.refused.logo_bytes(sizeIn(BRAND.logo.drawn_max_bytes, lang)), { code: "brand_logo_drawn_bytes" });
     const sha = createHash("sha256").update(png).digest("hex");
     // Kept a day unless a signed kit names it: an upload nobody signs goes on its own.

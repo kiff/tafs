@@ -271,16 +271,20 @@ describe("Account > Brand", () => {
     expect(big.body).toMatchObject({ width: 512, height: 256 });
   }, 20_000);
 
-  it("refuses a logo whose drawn PNG is heavier than the mail provider carries", async () => {
+  it("draws a logo too heavy at 512 px again smaller, under what the mail provider carries, never refusing it for its size alone", async () => {
     const w = world();
-    // 512 x 512 of noise: under the upload's 1 MB, but drawn again it can't be compressed below 300 KB.
+    // 512 x 512 of noise: under the upload's 1 MB, but drawn again at 512 it can't be compressed below 300 KB (a site's own
+    // detailed logo, 2 Dec, was refused this way). At 384 it is still too heavy; at 256 it fits.
     const noisy = pngOf(512, 512, randomBytes(512 * 512 * 3));
     expect(noisy.length).toBeLessThan(1024 * 1024);
     const r = await w.call("POST", "/v1/brand/logo", { data: noisy.toString("base64") });
-    expect(r).toMatchObject({ status: 400, body: { code: "brand_logo_drawn_bytes", error: "The logo is larger than 300 kB." } });
-    // Each language writes the size in its own unit, never a decimal tail.
-    expect((await w.call("POST", "/v1/brand/logo", { data: noisy.toString("base64") }, { lang: "fr" })).body.error).toBe(`Le logo dépasse 300${String.fromCharCode(0x202f)}ko.`);
-  }, 20_000);
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({ width: 256, height: 256 });
+    const got = await w.call("GET", `/v1/brand/logo/${r.body.sha256}`);
+    const bytes = Buffer.from(got.raw.body, "base64");
+    expect(pngSize(bytes)).toEqual({ w: 256, h: 256 });
+    expect(bytes.length).toBeLessThanOrEqual(300 * 1024);
+  }, 30_000);
 
   it("refuses an upload that isn't a PNG or a JPEG, or is too heavy, and a logo the account didn't upload", async () => {
     const w = world();

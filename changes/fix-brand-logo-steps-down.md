@@ -1,0 +1,1 @@
+- tafs cloud: a brand kit logo too heavy to draw at 512 px is drawn smaller instead of refused, so a site's own detailed logo goes in.
