@@ -297,6 +297,7 @@ export const en = {
   approval_no_app_title: (taf: string) => `Set up ${taf}`,
   approval_no_app_title_unnamed: "Set up the taf",
   approval_no_app_text: "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
+  approval_no_app_old_iphone: "This version of tafs for iPhone can't approve a taf with no app yet. Approve it in tafs on Android, or in tafs for iPhone once it updates.",
   work_waiting_answer: "Waiting for an answer",
   work_waiting_event: (event: string) => `Waiting for the app's ${event} event`,
   work_done_at: (t: When) => `Done at ${bare(t)}`,
