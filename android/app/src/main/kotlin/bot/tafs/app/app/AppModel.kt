@@ -4098,8 +4098,10 @@ class AppModel(
     val draftRequest = start.draft ?: return false
     if (_state.value.startingCoach) return false
     // Shown = signed (docs/coach.md, "Coach's tools step"): once tafs cloud sends the Card step, its plain list must be exactly
-    // what the draft signs ([bot.tafs.app.kiff.CardStepCheck]), whatever the screen drew. Otherwise nothing is signed.
-    if (start.words?.title?.isNotBlank() == true && !start.cardStepSigns) {
+    // what the draft signs ([bot.tafs.app.kiff.CardStepCheck]), whatever the screen drew, and the tools batch signed with it
+    // must connect only the step's tools, as Coach's own control server here ([bot.tafs.app.kiff.CardStepCheck.batchMatches]).
+    // Otherwise nothing is signed.
+    if (start.words?.title?.isNotBlank() == true && (!start.cardStepSigns || !start.batchSigns(cloud.mcpUrl))) {
       failed(VersionWords.OUT_OF_DATE_CARD)
       return false
     }
@@ -4236,6 +4238,11 @@ class AppModel(
     val draftBody = tools.card?.body
     val step = tools.step
     if (tools.toGive && draftBody != null && step != null && step.marksDraft && !bot.tafs.app.kiff.CardStepCheck.matches(step, draftBody, "")) {
+      _state.update { it.copy(coachTools = tools, coachToolsError = VersionWords.OUT_OF_DATE_CARD) }
+      return false
+    }
+    // And its tools batch, held to the same step once it's marked: only the step's tools, as Coach's own control server here.
+    if (tools.toGive && !tools.batchSigns(cloud.mcpUrl)) {
       _state.update { it.copy(coachTools = tools, coachToolsError = VersionWords.OUT_OF_DATE_CARD) }
       return false
     }
