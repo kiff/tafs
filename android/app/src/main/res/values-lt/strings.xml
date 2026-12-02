@@ -79,6 +79,7 @@
     <string name="approval_cant_approve_none_enrolled">Tvirtinant šiame telefone reikia piršto atspaudo.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Piršto atspaudo jutiklio šiuo metu naudoti negalima. Netrukus bandykite dar kartą.</string>
     <string name="approval_cant_approve_unsupported">Šis telefonas negali tvirtinti. Tvirtinkite kitame palaikomame įrenginyje.</string>
+    <string name="approval_card_words_missing">Trūksta KIFF formuluotės šiai Card, todėl jos negalima patvirtinti. Niekas nepatvirtinta.</string>
     <string name="approval_check_again">Tikrinti dar kartą</string>
     <string name="approval_check_timed_out">Baigėsi piršto atspaudo patikros laikas. Bandykite dar kartą.</string>
     <string name="approval_continue_without">Tęsti be patvirtinimų</string>
@@ -1111,6 +1112,12 @@
     <string name="connect_opening_sign_in">Atidaromas prisijungimas…</string>
     <string name="connect_other_connections">Kiti ryšiai</string>
     <string name="connect_other_connections_stay_connected_no">" Kiti %1$s naudojantys taf išlaiko savo prieigą. Jei joks kitas taf nenaudoja tos pačios paskyros ten, prisijungimas atšaukiamas %2$s pusėje; kitu atveju – kai pašalinamas paskutinis."</string>
+    <string name="connect_picked_change">Pasirinkti, kuriuos failus pasiekia</string>
+    <string name="connect_picked_changing">Renkami failai…</string>
+    <string name="connect_picked_not_opened">Failų pasirinkimo puslapis neatsidarė. Niekas nepasikeitė.</string>
+    <string name="connect_picked_nothing_picked">Failų nepasirinkta. Niekas nepasikeitė.</string>
+    <string name="connect_picked_reaches">Pasiekia tik: %1$s</string>
+    <string name="connect_picked_sign">Leisti %1$s pasiekti tik: %2$s</string>
     <string name="connect_profile_words_not_read">Nepavyko nuskaityti KIFF formuluotės šiam ryšiui. %1$s</string>
     <string name="connect_profile_words_unread">KIFF formuluotė šiam ryšiui dar neperskaityta. Niekas nepatvirtinta.</string>
     <string name="connect_prompt_connect">Prijungti %1$s prie %2$s</string>
@@ -1268,6 +1275,7 @@
     <string name="door_door_removed">Šios durys pašalintos.</string>
     <string name="door_doors_turn_pick_press_open">Durys · pasukite, kad pasirinktumėte, paspauskite, kad atidarytumėte</string>
     <string name="door_footer">Į duris gali rašyti bet kas. Darbą %1$s gali duoti tik jūsų susieti žmonės, o visa kita lemia jo Card.</string>
+    <string name="door_held_reason_unread">Sulaikyta dėl priežasties, kurios ši programa negalėjo perskaityti. Prieš siųsdami patikrinkite atsakymą.</string>
     <string name="door_hi_like_back_order">Sveiki, norėčiau susigrąžinti 15 $ už užsakymą T-3001.</string>
     <string name="door_ignore">Ignoruoti</string>
     <string name="door_key_foot">%1$s. Žinutė laikoma jų tik tada, kai tai patvirtinama; visi kiti tik beldžiasi.</string>

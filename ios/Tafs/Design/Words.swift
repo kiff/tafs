@@ -169,6 +169,8 @@ enum Words {
             /// This phone can't approve. Approve from another supported device.
             static var unsupported: String { Words.line("approval.cant_approve.unsupported") }
         }
+        /// KIFF's words for this Card are missing, so it can't be approved. Nothing was approved.
+        static var cardWordsMissing: String { Words.line("approval.card_words_missing") }
         /// Check again
         static var checkAgain: String { Words.line("approval.check_again") }
         /// The fingerprint check timed out. Try again.
@@ -2051,6 +2053,20 @@ enum Words {
         static var otherConnections: String { Words.line("connect.other_connections") }
         ///  Other tafs that use {vendor} keep their access. If no other taf uses the same account there, the sign-in is revoked at {vendor_2}; otherwise, when the last one is removed.
         static func otherConnectionsStayConnectedNo(vendor: String, vendor2: String) -> String { Words.line("connect.other_connections_stay_connected_no", vendor, vendor2) }
+        enum Picked {
+            /// Choose which files it reaches
+            static var change: String { Words.line("connect.picked.change") }
+            /// Choosing files…
+            static var changing: String { Words.line("connect.picked.changing") }
+            /// The page to pick files didn't open. Nothing changed.
+            static var notOpened: String { Words.line("connect.picked.not_opened") }
+            /// No files were picked. Nothing changed.
+            static var nothingPicked: String { Words.line("connect.picked.nothing_picked") }
+            /// Reaches only: {files}
+            static func reaches(files: String) -> String { Words.line("connect.picked.reaches", files) }
+            /// Let {app} reach only: {files}
+            static func sign(app: String, files: String) -> String { Words.line("connect.picked.sign", app, files) }
+        }
         /// KIFF's words for this connection couldn't be read. {why}
         static func profileWordsNotRead(why: String) -> String { Words.line("connect.profile_words_not_read", why) }
         /// KIFF's words for this connection aren't read yet. Nothing was approved.
@@ -2325,6 +2341,8 @@ enum Words {
         static var doorsTurnPickPressOpen: String { Words.line("door.doors_turn_pick_press_open") }
         /// Anyone can write to a door. Only people you pair can give {taf} work, and its Card decides the rest.
         static func footer(taf: String) -> String { Words.line("door.footer", taf) }
+        /// Held for a reason this app couldn't read. Check the reply before you send it.
+        static var heldReasonUnread: String { Words.line("door.held_reason_unread") }
         /// Hi, I'd like $15 back on order T-3001.
         static var hiLikeBackOrder: String { Words.line("door.hi_like_back_order") }
         /// Ignore

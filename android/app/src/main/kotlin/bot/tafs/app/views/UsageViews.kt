@@ -73,6 +73,7 @@ fun UsageSheet(state: AppState, actions: AccountActions, onClose: () -> Unit) {
     }
     BalancePanel(state, actions)
     val usage = state.usage
+    if (state.mode == Mode.kiff) usage?.let { PlansPanel(it, state.managesBilling, state, actions) }
     if (usage != null && state.offersPurchases) BuyPanel(usage, state, actions)
     if (state.mode == Mode.kiff) usage?.let { UsageWords.billingLine(it) }?.let { line ->
       Panel {
@@ -126,6 +127,79 @@ internal fun BalancePanel(state: AppState, actions: AccountActions) {
       }
       state.raiseError?.let { Text(it, style = scaled(13, color = Theme.no)) }
     }
+  }
+}
+
+const val USAGE_PLANS = "usage.plans"
+const val USAGE_PLANS_MANAGE = "usage.plans-manage"
+const val USAGE_PLANS_ELSEWHERE = "usage.plans-billed-elsewhere"
+const val USAGE_PLANS_LEGAL = "usage.plans-legal"
+
+/** Whether this phone changes the plan: someone who manages billing, on a plan Google Play bills, through Play's own page. */
+internal fun changesPlanHere(usage: Usage, managesBilling: Boolean): Boolean = managesBilling && usage.billing?.source == "google"
+
+/** A plan's change note, drawn only beside a plan other than the current one, and only where this phone changes the plan. */
+internal fun planChangeNote(plan: bot.tafs.app.kiff.StorePlan, changesHere: Boolean): String? = plan.changeNote.takeIf { changesHere && !plan.current }
+
+/**
+ * The Solo plans, once KIFF's tiers are on ([bot.tafs.app.kiff.UsageStore.tiers]): each in KIFF's name and line, the one the account
+ * is on marked as KIFF marks it, then KIFF's no-rollover line. Nothing is bought here. On a plan Google Play bills, whoever manages
+ * billing gets Manage, Play's own subscriptions page, where a change between plans is made, and KIFF's note beside each other plan;
+ * a plan another store bills shows KIFF's line saying where, and no control. KIFF sends that line for every store-billed plan,
+ * whichever app reads it, so on a plan Google Play bills it's never drawn here: it would tell someone who can't change the plan to
+ * change it in the app they're in. As the iPhone's (#2567, #2576) and the Mac's plan lines.
+ */
+@Composable
+internal fun PlansPanel(usage: Usage, managesBilling: Boolean, state: AppState? = null, actions: AccountActions? = null) {
+  val store = usage.store ?: return
+  val offersTiers = state?.balance?.balance?.offers("tiers") == true
+  // The account's plans, one marked; or, with no plan and the tiers offered to whoever manages billing, the plans to choose from.
+  val tiers = store.tiers.ifEmpty { if (offersTiers && managesBilling) store.choices else emptyList() }
+  if (tiers.isEmpty()) return
+  val changesHere = changesPlanHere(usage, managesBilling)
+  val uri = LocalUriHandler.current
+  val scope = rememberCoroutineScope()
+  val listed = state?.storeProducts?.keys ?: emptySet()
+  Panel(Modifier.testTag(USAGE_PLANS)) {
+    tiers.forEach { plan ->
+      val buyable = state != null && actions != null && bot.tafs.app.kiff.planBuyable(plan, usage, managesBilling, offersTiers, listed)
+      val product = plan.googleProduct
+      // A row that buys is the button, with Play's price, as the packs' rows are; the others only read.
+      Row(
+        Modifier.fillMaxWidth().testTag("usage.plan.${plan.id}")
+          .then(if (buyable) Modifier.heightIn(min = 48.dp).confirms().tapping(enabled = state?.buying == null) { scope.launch { actions?.buyPlan?.invoke(plan.id) } } else Modifier),
+        verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
+        Text(if (plan.current) "●" else "○", style = scaled(15, color = if (plan.current) Theme.ok else Theme.dim))
+        Column(Modifier.weight(1f)) {
+          Text(plan.name, style = scaled(15, if (plan.current) FontWeight.SemiBold else FontWeight.Normal, Theme.ink))
+          Text(plan.line, style = scaled(14, color = Theme.soft))
+          planChangeNote(plan, changesHere)?.let { Text(it, style = scaled(13, color = Theme.dim)) }
+          // Play's terms, as under Solo's button: Play's price and period, and a trial only where Play lists one.
+          if (buyable && product != null) state?.storeProducts?.get(product)?.let { p ->
+            Text(UsageWords.soloTerms(p.price, p.period, p.freeTrial), style = scaled(13, color = Theme.soft), modifier = Modifier.testTag("usage.plan-terms.${plan.id}"))
+          }
+        }
+        if (buyable && product != null) Text(
+          if (state?.buying == product) Words.Usage.buying else state?.storeProducts?.get(product)?.price.orEmpty(),
+          style = scaled(15, FontWeight.SemiBold, if (state?.buying == null) Theme.amberText else Theme.dim),
+          modifier = Modifier.padding(start = 8.dp).testTag("usage.plan-buy.${plan.id}"),
+        )
+      }
+      if (state != null && actions != null && product != null) PurchaseNoteLine(state, product, actions)
+    }
+    // A plan bought here: the Terms of Use and Privacy Policy beside its terms, as under Solo's button.
+    if (state != null && actions != null && tiers.any { bot.tafs.app.kiff.planBuyable(it, usage, managesBilling, offersTiers, listed) }) {
+      Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.testTag(USAGE_PLANS_LEGAL)) {
+        Text(bot.tafs.app.model.Legal.label(Words.Settings.terms), style = scaled(13, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.tapping { uri.openUri(bot.tafs.app.model.Legal.terms()) }.padding(vertical = 6.dp))
+        Text(bot.tafs.app.model.Legal.label(Words.Settings.privacyPolicy), style = scaled(13, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.tapping { uri.openUri(bot.tafs.app.model.Legal.privacy()) }.padding(vertical = 6.dp))
+      }
+    }
+    store.noRollover?.let { Text(it, style = scaled(13, color = Theme.soft)) }
+    if (changesHere) {
+      Text(Words.Usage.manage, style = scaled(15, FontWeight.SemiBold, Theme.amberText),
+        modifier = Modifier.testTag(USAGE_PLANS_MANAGE).tapping { uri.openUri(Purchases.MANAGE_SUBSCRIPTIONS) }.padding(vertical = 6.dp))
+    } else if (usage.billing?.source != "google") store.billedElsewhere?.let { Text(it, style = scaled(13, color = Theme.soft), modifier = Modifier.testTag(USAGE_PLANS_ELSEWHERE)) }
   }
 }
 

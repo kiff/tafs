@@ -79,6 +79,7 @@
     <string name="approval_cant_approve_none_enrolled">Schválenie potrebuje v tomto telefóne odtlačok prsta.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Snímač odtlačkov teraz nemožno použiť. Skúste to o chvíľu.</string>
     <string name="approval_cant_approve_unsupported">Tento telefón nemôže schvaľovať. Schváľte z iného podporovaného zariadenia.</string>
+    <string name="approval_card_words_missing">Slová KIFF k tejto Card chýbajú, takže ju nemožno schváliť. Nič sa neschválilo.</string>
     <string name="approval_check_again">Skontrolovať znova</string>
     <string name="approval_check_timed_out">Čas na overenie odtlačku vypršal. Skúste to znova.</string>
     <string name="approval_continue_without">Pokračovať bez schvaľovania</string>
@@ -1111,6 +1112,12 @@
     <string name="connect_opening_sign_in">Otváram prihlásenie…</string>
     <string name="connect_other_connections">Ďalšie pripojenia</string>
     <string name="connect_other_connections_stay_connected_no">" Ostatné tafy, ktoré používajú %1$s, si prístup nechajú. Ak tam rovnaký účet nepoužíva žiadny iný taf, prihlásenie sa u %2$s odvolá; inak až po odstránení posledného."</string>
+    <string name="connect_picked_change">Vybrať súbory, ku ktorým má prístup</string>
+    <string name="connect_picked_changing">Vyberajú sa súbory…</string>
+    <string name="connect_picked_not_opened">Stránka na výber súborov sa neotvorila. Nič sa nezmenilo.</string>
+    <string name="connect_picked_nothing_picked">Neboli vybrané žiadne súbory. Nič sa nezmenilo.</string>
+    <string name="connect_picked_reaches">Má prístup len k: %1$s</string>
+    <string name="connect_picked_sign">Povoliť %1$s prístup len k: %2$s</string>
     <string name="connect_profile_words_not_read">Slová KIFF k tomuto pripojeniu sa nepodarilo načítať. %1$s</string>
     <string name="connect_profile_words_unread">Slová KIFF k tomuto pripojeniu ešte nie sú načítané. Nič sa neschválilo.</string>
     <string name="connect_prompt_connect">Pripojiť %1$s k %2$s</string>
@@ -1268,6 +1275,7 @@
     <string name="door_door_removed">Tieto dvere boli odstránené.</string>
     <string name="door_doors_turn_pick_press_open">Dvere · otočením vyberte, stlačením otvorte</string>
     <string name="door_footer">Na dvere môže písať ktokoľvek. Prácu %1$s môžu dávať len ľudia, ktorých spárujete, a o zvyšku rozhoduje jeho Card.</string>
+    <string name="door_held_reason_unread">Zadržané z dôvodu, ktorý táto aplikácia nedokázala prečítať. Pred odoslaním odpoveď skontrolujte.</string>
     <string name="door_hi_like_back_order">Dobrý deň, chcel by som vrátiť 15 $ za objednávku T-3001.</string>
     <string name="door_ignore">Ignorovať</string>
     <string name="door_key_foot">%1$s. Správa sa počíta za ich, len keď to platí; ktokoľvek iný len klope.</string>

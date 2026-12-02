@@ -1,0 +1,1 @@
+• Als Coach een app koppelt, wordt de koppeling nu afgerond zodra je terugkomt van de inlogpagina: één extra vingerafdruk bevestigt hem.

@@ -78,6 +78,7 @@
     <string name="approval_cant_approve_none_enrolled">स्वीकृत गर्न यो फोनमा फिंगरप्रिन्ट चाहिन्छ।</string>
     <string name="approval_cant_approve_temporarily_unavailable">फिंगरप्रिन्ट सेन्सर अहिले प्रयोग गर्न सकिँदैन। केही बेरमा फेरि प्रयास गर्नुहोस्।</string>
     <string name="approval_cant_approve_unsupported">यो फोनले स्वीकृत गर्न सक्दैन। अर्को समर्थित उपकरणबाट स्वीकृत गर्नुहोस्।</string>
+    <string name="approval_card_words_missing">यो Card का लागि KIFF का शब्द छैनन्, त्यसैले यसलाई स्वीकृत गर्न सकिँदैन। केही स्वीकृत भएन।</string>
     <string name="approval_check_again">फेरि जाँच्नुहोस्</string>
     <string name="approval_check_timed_out">फिंगरप्रिन्ट जाँचको समय सकियो। फेरि प्रयास गर्नुहोस्।</string>
     <string name="approval_continue_without">स्वीकृतिविना जारी राख्नुहोस्</string>
@@ -1071,6 +1072,12 @@
     <string name="connect_opening_sign_in">साइन इन खोलिँदैछ…</string>
     <string name="connect_other_connections">अन्य जडानहरू</string>
     <string name="connect_other_connections_stay_connected_no">" %1$s प्रयोग गर्ने अन्य taf ले आफ्नो पहुँच राख्छन्। त्यहाँ उही खाता अर्को कुनै taf ले प्रयोग गर्दैन भने साइन इन %2$s मा रद्द हुन्छ; अन्यथा, अन्तिम हटाइँदा।"</string>
+    <string name="connect_picked_change">पहुँच हुने फाइलहरू छान्नुहोस्</string>
+    <string name="connect_picked_changing">फाइलहरू छानिँदै…</string>
+    <string name="connect_picked_not_opened">फाइल छान्ने पृष्ठ खुलेन। केही परिवर्तन भएन।</string>
+    <string name="connect_picked_nothing_picked">कुनै फाइल छानिएन। केही परिवर्तन भएन।</string>
+    <string name="connect_picked_reaches">यी मात्र पहुँचमा छन्: %1$s</string>
+    <string name="connect_picked_sign">%1$s लाई यी मात्र पहुँच दिनुहोस्: %2$s</string>
     <string name="connect_profile_words_not_read">यो जडानका लागि KIFF का शब्द पढ्न सकिएन। %1$s</string>
     <string name="connect_profile_words_unread">यो जडानका लागि KIFF का शब्द अझै पढिएका छैनन्। केही स्वीकृत भएन।</string>
     <string name="connect_prompt_connect">%1$s लाई %2$s सँग जडान गर्नुहोस्</string>
@@ -1220,6 +1227,7 @@
     <string name="door_door_removed">यो ढोका हटाइयो।</string>
     <string name="door_doors_turn_pick_press_open">ढोकाहरू · छान्न घुमाउनुहोस्, खोल्न थिच्नुहोस्</string>
     <string name="door_footer">ढोकामा जोसुकैले लेख्न सक्छ। तपाईंले जोडेका मानिसहरूले मात्र %1$s लाई काम दिन सक्छन्, र बाँकी यसको Card ले निर्णय गर्छ।</string>
+    <string name="door_held_reason_unread">यो एपले पढ्न नसकेको कारणले रोकिएको छ। पठाउनुअघि जवाफ जाँच्नुहोस्।</string>
     <string name="door_hi_like_back_order">नमस्ते, अर्डर T-3001 को $१५ फिर्ता चाहन्छु।</string>
     <string name="door_ignore">बेवास्ता गर्नुहोस्</string>
     <string name="door_key_foot">%1$s। यो लागू हुँदा मात्र सन्देश उनीहरूको मानिन्छ; अरू जोसुकैले ढकढक मात्र गर्छन्।</string>

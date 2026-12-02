@@ -20,6 +20,11 @@ export interface GrantView {
   request: { agent: string; server?: string; tools?: Array<{ tool: string; name?: string; title?: string; setup_reads?: boolean }>;
     /** A browser grant's limits, as the owner approved them (kiff/planque#86): its sites, and `driver: "extension"` for their own Chrome. */
     browser?: { sites?: string[]; driver?: string; chrome_name?: string } };
+  /**
+   * A browser grant's sites that refused planque's hosted browser (a captcha, a bot check, an access-denied or empty page),
+   * as planque reports them, until the site's own permission is recorded. Absent: none, or an older planque.
+   */
+  browser_refused?: Array<{ site?: unknown; at?: unknown; why?: unknown }>;
   /** The connection's tools as KIFF names them, once planque has connected them: the Card's actions. */
   tools?: string[];
   /**
@@ -94,6 +99,13 @@ export async function setupGrants(base: string, tenant: string, proof: string, n
 /** App names are resolved here. Server ids never become labels on either phone. */
 export function appDisplayName(grant: GrantView, lang: Lang = "en"): string {
   const vendor = grant.vendor ?? "";
+  // A browser connection is its sites, as the owner granted them: a host, lowercase and letter for letter, never
+  // title-cased as if it were an app's name ("Dx7….Lambda Url.Eu West 1.On.Aws", 30 Nov).
+  if (grant.provider === "browser") {
+    const sites = (grant.request.browser?.sites ?? []).filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim().toLowerCase());
+    if (sites.length) return sites.join(", ");
+    if (vendor.trim()) return vendor.trim().toLowerCase();
+  }
   if (/[A-Z]/.test(vendor) && !/[-_]mcp(?:[-_]|$)/i.test(vendor)) return vendor;
   const fromHost = vendorName(grant.request.server);
   if (fromHost) return fromHost;

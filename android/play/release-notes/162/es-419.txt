@@ -1,0 +1,3 @@
+• Una puerta de correo que puede comprobar quién escribe ahora tiene dos interruptores: responder a cualquier dirección verificada y enviar sus respuestas por sí sola. Activar cualquiera pide tu huella.
+• Cancelar en la página de inicio de sesión de una app ahora termina ese inicio de sesión, así que su enlace no puede completarse después.
+• Cuando se rechaza un cambio en una puerta, el motivo ahora aparece donde tocaste.

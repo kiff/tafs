@@ -3,7 +3,7 @@ import { withReplyLanguage, wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentsError, readEvents } from "../src/cloud/agents.js";
 import { handle, handleStream, heldLine, type HTTPEvent, MAX_NOTE, noteWords, preToolLines, SETUP_JOB, type Taf, waitsOf, withLine, wordsOnRefusedCards } from "../src/cloud/handler.js";
-import { stepWhyKey } from "../src/cloud/steps.js";
+import { stepWhyKey, type StepWhys } from "../src/cloud/steps.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"] };
@@ -430,6 +430,41 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(steps).toEqual([{ call_id: "c1", status: "not_made" }]);
     expect(r.raw).not.toContain("couldn't connect");
     expect(r.raw).not.toContain("takes agent");
+  });
+
+  it("ends Coach's own card refused as written as not made, never red, and never shows the refusal (customer zero, 2 Dec)", async () => {
+    const w = world();
+    const refusal = "result result-1: a new taf carries the job you drafted with the owner (taf.kickoff, taf.instructions, taf.cron or taf.unscheduled); leave taf.job out";
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "show", input: { type: "result", id: "result-1", taf: { job: "support" } } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: refusal, is_error: true } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "show", input: { type: "result", id: "result-2" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "shown: result result-2" } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Set up email reply drafts" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    expect(steps).toEqual([{ call_id: "c1", status: "not_made" }, { call_id: "c2", status: "done" }]);
+    expect(r.raw).not.toContain("leave taf.job out");
+  });
+
+  it("ends a connection request refused for naming no way to connect as not made, never a failed sign-in (2 Dec)", async () => {
+    // A taf with no app: Coach asked with a name alone, and the connection tool refused it before asking anything.
+    const w = world();
+    const refusal = "request needs one of server (an MCP server), api (a REST vendor by its key), entry (an app from search, such as connector:composio:gmail) or reuse (a connected grant whose sign-in to use), not two, and either name (a new taf's agent) or agent (an id already made); and tools, unless you connect first or name an entry";
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "request", name: "follow-ups" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: refusal, is_error: true } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "show", input: { type: "result", id: "result-1" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "shown: result result-1" } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Every Friday, remind me to send follow-ups" } });
+    expect(r.events.filter((e) => e.event === "step").map((e) => e.data)).toEqual([{ call_id: "c1", status: "not_made" }, { call_id: "c2", status: "done" }]);
+    expect(r.raw).not.toContain("request needs one of");
+    // Kept not made, with no refused lines: the thread's read draws no "The sign-in didn't finish" notice either.
+    await new Promise((f) => setTimeout(f, 0));
+    const kept = await w.coach.get(stepWhyKey("t_acme", r.events[0]!.data.run as string)) as StepWhys;
+    expect(kept).toEqual([expect.objectContaining({ call: "c1", tool: "planque", not_made: true })]);
+    expect(kept[0]!.refused).toBeUndefined();
   });
 
   it("never shows a connection request Coach corrected as failed, nor the connection server's refusal (owner's phone, 12 Nov)", async () => {

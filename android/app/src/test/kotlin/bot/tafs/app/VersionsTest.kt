@@ -19,6 +19,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -230,6 +231,93 @@ class VersionsTest {
     assertEquals("https://api.kiff.dev/v1/me/agent-drafts/dr_1", sent(draftGet).single().url)
     assertTrue(auth.asked.isEmpty())
     assertTrue(sent(draftConfirm).isEmpty())
+  }
+
+  // MARK: A Card that opens a category (K4)
+
+  /** A door Card as KIFF drafts it: it opens `irreversible`, and its scope is one address. [lines] null: KIFF sent none. */
+  private fun doorDraft(lines: String? = """["Send an email · only to: sandbox-operator@desk.kiff.dev","May do what can't be undone"]""", currentOpens: Boolean = false, currentLines: String? = null) =
+    """{"id":"dr_1","agent_id":"refunds-1","status":"draft","version":"v3","label":"Refunds",
+        "cards":[{"grants":[{"action":"door_send_d1","title":"Send an email","opens":[{"class":"irreversible"}],
+                             "resources":{"parameter":"to","values":["sandbox-operator@desk.kiff.dev"]}}]
+                  ${lines?.let { ""","lines":$it""" } ?: ""}
+                  ${if (currentOpens) ""","revises":"c1","current":{"grants":[{"action":"door_send_d1","opens":[{"class":"irreversible"}]}]${currentLines?.let { ""","lines":$it""" } ?: ""}}""" else ""}}]}"""
+
+  @Test fun aVersionWhoseCardOpensACategoryIsDrawnInKiffsLinesWhichSayIt() = runTest {
+    reads()
+    transport.answer(switch2, 200, switching("dr_1"))
+    transport.answer(draftGet, 200, doorDraft())
+    val m = model()
+    val version = Version(2, "n", "setup", t0, false, "dr_1")
+    m.prepareSwitch(version, "refunds-1")
+    val card = m.versionCard(version, "refunds-1")!!
+    assertEquals(listOf(listOf("Send an email · only to: sandbox-operator@desk.kiff.dev", "May do what can't be undone")), card.cardLines)
+    assertNull(m.state.value.versionErrors["refunds-1"])
+  }
+
+  @Test fun aVersionWhoseCardOpensACategoryWithoutKiffsLinesIsRefusedBeforeAnySignature() = runTest {
+    reads()
+    transport.answer(switch2, 200, switching("dr_1"))
+    transport.answer(draftGet, 200, doorDraft(lines = null))
+    val m = model()
+    val version = Version(2, "n", "setup", t0, false, "dr_1")
+    m.prepareSwitch(version, "refunds-1")
+    assertNull(m.versionCard(version, "refunds-1"))
+    assertEquals(
+      "Couldn't read this version's Card. KIFF's words for this Card are missing, so it can't be approved. Nothing was approved.",
+      m.state.value.versionErrors["refunds-1"],
+    )
+    // And the switch itself reads the draft again before signing: refused there too, with no fingerprint and no confirm.
+    assertFalse(m.useVersion(version, "refunds-1", shownDraft = "v3"))
+    assertTrue(auth.asked.isEmpty())
+    assertTrue(sent(draftConfirm).isEmpty())
+  }
+
+  @Test fun aRevisedCardWhoseTermsNowOpenACategoryWithoutKiffsLinesIsRefusedToo() = runTest {
+    reads()
+    transport.answer(switch2, 200, switching("dr_1"))
+    transport.answer(draftGet, 200, doorDraft(currentOpens = true))
+    val m = model()
+    val version = Version(2, "n", "setup", t0, false, "dr_1")
+    m.prepareSwitch(version, "refunds-1")
+    assertNull("the Card in force reads as opening nothing", m.versionCard(version, "refunds-1"))
+    transport.answer(draftGet, 200, doorDraft(currentOpens = true, currentLines = """["Send an email","May do what can't be undone"]"""))
+    assertNotNull("both worded by KIFF", m.versionCard(version, "refunds-1"))
+  }
+
+  @Test fun aCardThatOpensNothingNeedsNoLinesOfKiffs() {
+    assertFalse(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(draft()).opensUnworded)
+    assertTrue(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(doorDraft(lines = null)).opensUnworded)
+    // A Card it retires is drawn from its terms too: one that opens a category needs KIFF's lines, like any other.
+    val retires = """{"id":"dr_1","status":"draft","version":"v3","cards":[],"retires":[{"id":"c9","current":{"grants":[{"action":"door_send_d1","opens":[{"class":"irreversible"}]}]LINES}}]}"""
+    assertTrue(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(retires.replace("LINES", "")).opensUnworded)
+    assertFalse(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(retires.replace("LINES", ""","lines":["Send an email","May do what can't be undone"]""")).opensUnworded)
+    // A grant with a purchase rule and no opening: only KIFF's lines word the rule, so without them it's refused too.
+    val buys = """{"id":"dr_1","status":"draft","version":"v3","cards":[{"grants":[{"action":"browse_pay","purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500}}]LINES}]}"""
+    assertTrue(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(buys.replace("LINES", "")).opensUnworded)
+    assertFalse(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(buys.replace("LINES", ""","lines":["Buys: asks you each time · up to €5 a purchase"]""")).opensUnworded)
+    assertFalse("a null rule is none", KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(buys.replace("{\"mode\":\"ask_each_time\",\"currency\":\"EUR\",\"per_purchase\":500}", "null").replace("LINES", "")).opensUnworded)
+    // A Card scoped to named values says whom only in KIFF's lines: without them, the app's own would read as acting on anything.
+    val scoped = """{"id":"dr_1","status":"draft","version":"v3","cards":[{"grants":[{"action":"read_rows","resources":{"parameter":"spreadsheet_id","values":["1AbC"]}}]LINES}]}"""
+    assertTrue(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(scoped.replace("LINES", "")).opensUnworded)
+    assertFalse(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(scoped.replace("LINES", ""","lines":["Read rows · only when spreadsheet_id is 1AbC"]""")).opensUnworded)
+    // Signed already: read as it is, since nothing more is signed on it.
+    assertFalse(KiffClient.json.decodeFromString<bot.tafs.app.kiff.AgentDraft>(doorDraft(lines = null).replace("\"status\":\"draft\"", "\"status\":\"confirmed\"")).let { !it.signed && it.opensUnworded })
+  }
+
+  /**
+   * KIFF's lines on a signing screen are drawn as the Card in force draws them: no direction character (U+202E and the rest), so
+   * a name in a line can't reorder how an amount beside it reads, and a line left blank dropped. Lines that are only blanks or
+   * direction marks are none: a Card that moves money is then refused as unworded, never signed with nothing drawn.
+   */
+  @Test fun kiffsDraftLinesAreDrawnWithNoDirectionCharacter() {
+    val card = """{"id":"dr_d","status":"draft","version":"v1","cards":[{"grants":[{"action":"browse_pay_h1","title":"Pay a checkout","opens":[{"class":"money"}],"purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500}}],"lines":LINES}]}"""
+    val shown = KiffClient.json.decodeFromString<AgentDraft>(card.replace("LINES", """["May move money","Buys: up to €5 a purchase at \u202eelpmaxe.pohs\u202c"," ","\u2066\u2069"]"""))
+    assertFalse(shown.opensUnworded)
+    assertEquals(listOf(listOf("May move money", "Buys: up to €5 a purchase at elpmaxe.pohs")), shown.cardLines)
+    assertFalse(shown.cardLines.flatten().joinToString("").codePoints().anyMatch { bot.tafs.app.kiff.KiffMapping.isDirection(it) })
+    val blank = KiffClient.json.decodeFromString<AgentDraft>(card.replace("LINES", """[" ","\u202e"]"""))
+    assertTrue("a Card that moves money with no line of KIFF's to draw", blank.opensUnworded)
   }
 
   @Test fun aVersionWithACardIsConfirmedInKiffByTheApprovalKeyOnTheDraftTheOwnerSawThenMadeLive() = runTest {

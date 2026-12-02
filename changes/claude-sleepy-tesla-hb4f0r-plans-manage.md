@@ -1,0 +1,1 @@
+- **Plan & usage on iPhone and iPad offers Manage on a plan the App Store bills,** once KIFF lists Solo Plus and Solo Max, instead of KIFF's line telling you to change it in the app you're already in. ([accounts.md](docs/accounts.md#in-the-apps))

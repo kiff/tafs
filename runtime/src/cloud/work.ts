@@ -18,6 +18,8 @@ export type WorkStatus = "halted" | "needs_you" | "retrying" | "working" | "wait
 /** What else says where a taf stands: halted, its schedule off, no schedule at all, its next run. */
 export interface TafNow {
   paused?: boolean; halted?: boolean; unscheduled?: boolean; next?: string | null; fired?: Fired[];
+  /** It has an open door: with no schedule, it works from its doors as well as its chat. */
+  doors?: boolean;
   /** The app its check reads, by its connection's own name (connections.ts checkAppOf): its lines name it, else "the app". */
   checkApp?: string;
 }
@@ -50,7 +52,7 @@ export interface RequestView {
   /** What it used, from KIFF's usage record (credits.ts, runCredits), ready to draw; absent until KIFF counts it, or when the record can't be read. */
   credits?: RunCredits;
   /** Where its result went: the door's reply as far as tafs cloud sent it, and each place of the taf's own (delivery.ts). */
-  deliveries: Array<{ place: "door_reply"; state: Sent["status"]; line: string; send_again?: true } | DeliveryView>;
+  deliveries: Array<{ place: "door_reply"; state: Sent["status"]; line: string; send_again?: true; waits?: true } | DeliveryView>;
 }
 
 /**
@@ -278,7 +280,12 @@ export function requestOf(r: Run, zone: string, now: Date, sent: Sent[] = [], ag
   const last = sent.find((s) => s.run === r.id);
   const deliveries: RequestView["deliveries"] = last ? [{
     place: "door_reply" as const, state: last.status,
-    line: last.status === "sent" ? w.work_replied_at(at(last.at)) : w.work_reply_not_sent(last.why ?? w.work_provider_refused),
+    // A reply held for the owner (replies `ask`, a concern, or a writer the taf couldn't answer) was never sent to the
+    // provider: it waits for them, and never reads as a refusal.
+    // Answered in part (FOR_OWNER): the reply went, and the rest still waits for the owner.
+    line: last.status === "sent" ? (last.waits ? `${w.work_replied_at(at(last.at))} · ${w.act_held}` : w.work_replied_at(at(last.at)))
+      : last.status === "held" ? w.act_held : w.work_reply_not_sent(last.why ?? w.work_provider_refused),
+    ...(last.waits ? { waits: true as const } : {}),
     ...(last.status === "not_sent" && again.has(r.id) ? { send_again: true as const } : {}),
   }] : [];
   deliveries.push(...own);
@@ -336,7 +343,7 @@ export function requestOf(r: Run, zone: string, now: Date, sent: Sent[] = [], ag
 /** `dead`: the lines of its hand-offs the receiving taf didn't finish (delivery.ts), each one the managers' to send again. */
 export function summaryOf(runs: Run[], how: boolean | TafNow, zone: string, now: Date, lang: Lang = "en", health?: Health, dead: string[] = []): WorkSummary {
   const w = wordsIn(lang);
-  const { paused = false, halted = false, unscheduled = false, next = null, fired = [], checkApp } = typeof how === "boolean" ? { paused: how } as TafNow : how;
+  const { paused = false, halted = false, unscheduled = false, next = null, fired = [], checkApp, doors = false } = typeof how === "boolean" ? { paused: how } as TafNow : how;
   // Halted stops everything, its holds included: that comes first.
   if (halted) return { status: "halted", line: w.work_halted, needs_you: 0 };
   const recent = runs.filter((r) => now.getTime() - Date.parse(r.updated) < NEEDS_YOU_DAYS * 86_400_000);
@@ -370,7 +377,7 @@ export function summaryOf(runs: Run[], how: boolean | TafNow, zone: string, now:
   if (ended && !unscheduled && (ended.status === "ERROR" || (ended.stop && ended.stop !== "answered"))) {
     return { status: "idle", line: requestOf(ended, zone, now, [], undefined, [], lang).line, needs_you: 0, attention: true };
   }
-  if (unscheduled) return { status: "idle", line: w.work_from_chat, needs_you: 0 };
+  if (unscheduled) return { status: "idle", line: doors ? w.work_from_doors : w.work_from_chat, needs_you: 0 };
   if (next) return { status: "idle", line: w.work_next_run(whenIn(next, zone, now, lang)), needs_you: 0 };
   const last = runs.find((r) => r.status === "COMPLETED");
   // The last one cut off at a cap says so, as its request does.

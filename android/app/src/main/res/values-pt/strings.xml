@@ -78,6 +78,7 @@
     <string name="approval_cant_approve_none_enrolled">Aprovar requer uma impressão digital neste telefone.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Não é possível usar o sensor de impressões digitais neste momento. Tente novamente daqui a pouco.</string>
     <string name="approval_cant_approve_unsupported">Este telefone não pode aprovar. Aprove a partir de outro dispositivo compatível.</string>
+    <string name="approval_card_words_missing">Faltam as palavras do KIFF para este Card, por isso não pode ser aprovado. Nada foi aprovado.</string>
     <string name="approval_check_again">Verificar novamente</string>
     <string name="approval_check_timed_out">A verificação da impressão digital esgotou o tempo. Tente novamente.</string>
     <string name="approval_continue_without">Continuar sem aprovações</string>
@@ -1071,6 +1072,12 @@
     <string name="connect_opening_sign_in">A abrir o início de sessão…</string>
     <string name="connect_other_connections">Outras ligações</string>
     <string name="connect_other_connections_stay_connected_no">" Os outros tafs que usam %1$s mantêm o seu acesso. Se nenhum outro taf usar a mesma conta, o início de sessão é revogado em %2$s; caso contrário, quando o último for removido."</string>
+    <string name="connect_picked_change">Escolher a que ficheiros acede</string>
+    <string name="connect_picked_changing">A escolher ficheiros…</string>
+    <string name="connect_picked_not_opened">A página para escolher ficheiros não abriu. Nada mudou.</string>
+    <string name="connect_picked_nothing_picked">Não foi escolhido nenhum ficheiro. Nada mudou.</string>
+    <string name="connect_picked_reaches">Só acede a: %1$s</string>
+    <string name="connect_picked_sign">Permitir que %1$s aceda só a: %2$s</string>
     <string name="connect_profile_words_not_read">Não foi possível ler as palavras do KIFF para esta ligação. %1$s</string>
     <string name="connect_profile_words_unread">As palavras do KIFF para esta ligação ainda não foram lidas. Nada foi aprovado.</string>
     <string name="connect_prompt_connect">Ligar %1$s a %2$s</string>
@@ -1220,6 +1227,7 @@
     <string name="door_door_removed">Esta porta foi removida.</string>
     <string name="door_doors_turn_pick_press_open">Portas · rode para escolher, prima para abrir</string>
     <string name="door_footer">Qualquer pessoa pode escrever para uma porta. Só as pessoas que associar podem dar trabalho a %1$s, e o seu Card decide o resto.</string>
+    <string name="door_held_reason_unread">Retida por um motivo que esta app não conseguiu ler. Verifique a resposta antes de a enviar.</string>
     <string name="door_hi_like_back_order">Olá, gostaria de receber de volta 15 $ da encomenda T-3001.</string>
     <string name="door_ignore">Ignorar</string>
     <string name="door_key_foot">%1$s. Uma mensagem só conta como dessa pessoa quando isso se verifica; qualquer outra pessoa faz um pedido de contacto.</string>

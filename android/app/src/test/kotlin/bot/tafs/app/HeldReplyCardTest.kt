@@ -59,6 +59,47 @@ class HeldReplyCardTest {
     assertEquals(listOf("discard", "send"), pressed)
   }
 
+  @Test fun aReplyHeldOverAConcernSaysWhyInTafsCloudsWords() {
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+    // As tafs cloud sends it: the reasons in the person's language, one not text (left out), and a host carrying a direction mark.
+    val read = KiffClient.json.decodeFromString<bot.tafs.app.kiff.DoorsRead>(
+      """{"replies":[{"run":"run_8","door":"door_1","to":"Ana","text":"Is it ours?","at":"2026-12-01T11:25:30Z","text_sha256":"${"b".repeat(64)}",
+        "words":{"line":"KIFF support wrote a reply to Ana. It waits for you to send it.","send":"Send","discard":"Don't send","prompt":"Send it","changed":"It changed."},
+        "concerns":["it links a site this door doesn't allow (kiff-login.\u202Eexample)",7]}]}""",
+    )
+    val held = read.replies.single()
+    // Drawn with no direction character; the entry that isn't text is left out, and said.
+    assertEquals(listOf("it links a site this door doesn't allow (kiff-login.example)"), held.concerns)
+    assertEquals(true, held.heldConcerns.unread)
+    compose.setContent { TafsTheme { HeldReplyCard(held, busy = false, send = { true }, discard = { true }) } }
+    compose.onAllNodesWithTag("reply-concern").assertCountEquals(1)
+    compose.onNodeWithText("it links a site this door doesn't allow (kiff-login.example)").assertExists()
+    compose.onNodeWithTag("reply-concern-unread").assertExists()
+    compose.onNodeWithText(bot.tafs.app.model.Words.Door.heldReasonUnread).assertExists()
+  }
+
+  @Test fun reasonsThatArentAListSayTheyCouldntBeRead() {
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+    val read = KiffClient.json.decodeFromString<bot.tafs.app.kiff.DoorsRead>(
+      """{"replies":[{"run":"run_9","door":"door_1","to":"Ana","text":"Hi","at":"2026-12-01T11:25:30Z","text_sha256":"${"c".repeat(64)}",
+        "words":{"line":"KIFF support wrote a reply to Ana. It waits for you to send it.","send":"Send","discard":"Don't send","prompt":"Send it","changed":"It changed."},
+        "concerns":{"code":"off_list_link"}}]}""",
+    )
+    val held = read.replies.single()
+    assertEquals(emptyList<String>(), held.concerns)
+    assertEquals(true, held.heldConcerns.unread)
+    compose.setContent { TafsTheme { HeldReplyCard(held, busy = false, send = { true }, discard = { true }) } }
+    compose.onAllNodesWithTag("reply-concern").assertCountEquals(0)
+    compose.onNodeWithTag("reply-concern-unread").assertExists()
+  }
+
+  @Test fun aReplyHeldOnlyBecauseRepliesAskFirstHasNoReasonLine() {
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+    compose.setContent { TafsTheme { HeldReplyCard(reply, busy = false, send = { true }, discard = { true }) } }
+    compose.onAllNodesWithTag("reply-concern").assertCountEquals(0)
+    compose.onAllNodesWithTag("reply-concern-unread").assertCountEquals(0)
+  }
+
   @Test fun needsYouListsATafWithAHeldReplyInItsOwnLine() {
     Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
     val taf = KiffMapping.taf(

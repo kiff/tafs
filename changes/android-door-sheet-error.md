@@ -1,0 +1,1 @@
+- Android: when tafs cloud refuses a change to a door (one of its switches, opening or closing it, an unpair), the refusal now shows in the door's own sheet, where you tapped, instead of hidden under it.

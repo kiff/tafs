@@ -11,6 +11,7 @@
 #   BETA_CONTACT                              "First:Last:phone:email", for Beta App Review (secret)
 #   BETA_FEEDBACK_EMAIL                       where testers' feedback goes (secret)
 #   WHAT_TO_TEST                              this build's "What to Test" (ios/WhatToTest.txt)
+#   PLATFORM                                  MAC_OS for the Mac build, whose numbers can repeat an iPhone build's (else any)
 # This repository is public: no email or account detail is written here.
 #   ruby asc-beta.rb
 #
@@ -147,15 +148,18 @@ module AscBeta
     number = env.fetch("BUILD_NUMBER")
     what = env["WHAT_TO_TEST"].to_s.strip
     raise Failure, "WHAT_TO_TEST is empty" if what.empty?
-    build = processed(api, app_id, number, out, wait)
+    build = processed(api, app_id, number, out, wait, env["PLATFORM"])
     what_to_test(api, build, number, what, out)
   end
 
   # The build numbered `number`, once App Store Connect has processed it; a failure past 30 minutes or when it's refused.
-  def processed(api, app_id, number, out, wait)
+  # With a platform (MAC_OS), only that platform's build of that number: the Mac's numbers are its own run's and can
+  # equal an older iPhone build's.
+  def processed(api, app_id, number, out, wait, platform = nil)
     build = nil
+    only = platform.to_s.strip.empty? ? "" : "&filter[preReleaseVersion.platform]=#{platform.strip}"
     60.times do
-      build = (api.("get", "/v1/builds?filter[app]=#{app_id}&filter[version]=#{number}")[1]["data"] || []).first
+      build = (api.("get", "/v1/builds?filter[app]=#{app_id}&filter[version]=#{number}#{only}")[1]["data"] || []).first
       state = build && build.dig("attributes", "processingState")
       break if state == "VALID"
       raise Failure, "build #{number} is #{state}" if %w[FAILED INVALID].include?(state)

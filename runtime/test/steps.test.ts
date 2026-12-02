@@ -112,6 +112,31 @@ describe("why a step failed, in the owner's words (kiff/tafs#476, gap 9)", () =>
     expect(attachWhys([{ tool: "planque", error: true as const }], real)).toEqual([{ tool: "planque", error: true, failed: true, why: "Coach couldn't connect the app yet" }]);
   });
 
+  it("reads Coach's own card refused as written as not made, a run kept before this included, and other tools' failures as failed", () => {
+    // Customer zero, 2 Dec: the result card sent with taf.job, refused, and sent again 2 s later. Its turn kept no reason.
+    expect(attachWhys([{ tool: "show", error: true as const }, { tool: "show" }], [])).toEqual([{ tool: "show", not_made: true }, { tool: "show" }]);
+    const kept = [{ call: "c1", tool: "show", why: "a new taf carries the job you drafted with the owner; leave taf.job out", not_made: true as const }];
+    expect(attachWhys([{ tool: "show", error: true as const }], kept)).toEqual([{ tool: "show", not_made: true }]);
+    expect(attachWhys([{ tool: "gmail_send", error: true as const }], [])).toEqual([{ tool: "gmail_send", error: true, failed: true }]);
+  });
+
+  it("reads a connection request refused for naming no way to connect as not made, never a sign-in that didn't finish", () => {
+    // 2 Dec, a taf with no app: Coach asked with a name alone, and the connection tool refused it before asking anything.
+    const refusal = "request needs one of server (an MCP server), api (a REST vendor by its key), entry (an app from search, such as connector:composio:gmail) or reuse (a connected grant whose sign-in to use), not two, and either name (a new taf's agent) or agent (an id already made); and tools, unless you connect first or name an entry";
+    expect(coachGuard(refusal)).toBe(true);
+    // The connection tool's own words for the same request since it names the taf with no app, kept shortened as well.
+    const noApp = "Nothing was sent: a taf with no app needs no connection, so never request one for it. Draft it with kiff_draft submit {agent_id: \"follow-ups-k7q3x9xz\", label, no_tools: true, cards: []} and show an approval with its draft alone. A taf that calls an app requests it with one of server, api, entry or reuse.";
+    expect(coachGuard(noApp)).toBe(true);
+    expect(coachGuard(whyOf(noApp))).toBe(true);
+    const s = new Steps();
+    s.call("planque", { action: "request", name: "follow-ups" }, "c1");
+    expect(s.connectionRefusal("c1", refusal)).toBeUndefined();
+    // A run kept before this, with the reason as it was kept (whyOf's): not made on every read, and no refused notice.
+    const kept = [{ call: "c1", tool: "planque", why: "Coach couldn't connect the app yet", refusal: whyOf(refusal)!,
+      refused: { vendor: "", next: "Next: ask Coach to sign in again, or to use another app.", reason: "The sign-in didn't finish." } }];
+    expect(takeRefused(attachWhys([{ tool: "planque", error: true as const }, { tool: "show" }], kept))).toEqual({ steps: [{ tool: "planque", not_made: true }, { tool: "show" }] });
+  });
+
   it("gives the thread's failed steps their reasons, each to the first failed step of its tool, in order", () => {
     const whys = [{ call: "c1", tool: "get_order", why: "Not found." }, { call: "c3", tool: "get_order", why: "Timed out." }];
     const steps = [{ tool: "get_order", error: true as const }, { tool: "get_order" }, { tool: "get_order", error: true as const }, { tool: "create_refund", error: true as const }];

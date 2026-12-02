@@ -84,6 +84,7 @@
   "door.door_removed": "Pintu ini telah dihapus.",
   "door.doors_turn_pick_press_open": "Pintu · putar untuk memilih, tekan untuk membuka",
   "door.footer": "Siapa pun dapat menulis ke sebuah pintu. Hanya orang yang Anda pasangkan yang dapat memberi {taf} pekerjaan, dan Card-nya menentukan sisanya.",
+  "door.held_reason_unread": "Ditahan karena alasan yang tidak bisa dibaca aplikasi ini. Periksa balasan sebelum mengirimnya.",
   "door.hi_like_back_order": "Halo, saya ingin pengembalian $15 untuk pesanan T-3001.",
   "door.ignore": "Abaikan",
   "door.key.foot": "{how}. Sebuah pesan dihitung sebagai milik mereka hanya saat itu berlaku; selain itu mengetuk.",

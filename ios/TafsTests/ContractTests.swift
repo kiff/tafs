@@ -186,4 +186,180 @@ final class ContractTests: XCTestCase {
             }
         }
     }
+
+    // MARK: Brand kit (contracts/brand-kit*.json)
+
+    /// A contract file's `answer`, read as the phone reads tafs cloud's bytes (`JCS.parse`), never through JSONSerialization.
+    private func brandAnswer(_ file: String) throws -> JCS.Value {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("contracts/\(file)")
+        return try XCTUnwrap(try JCS.parse(Data(contentsOf: url))["answer"], "\(file) has no answer")
+    }
+
+    /// The signed kit as tafs cloud sends it: every part read, the hosts in ASCII and as read, the limits and words as data,
+    /// and `kit_sha256` rebuilt here from `signed_form` alone.
+    func testTheBrandKitReadsAndItsHashIsRebuiltHere() throws {
+        let brand = try TafsCloud.Brand.read(try JCS.canonical(try brandAnswer("brand-kit.json")))
+        let kit = try XCTUnwrap(brand.kit, "brand-kit.json: no kit read")
+        XCTAssertFalse(brand.kitUnread)
+        XCTAssertTrue(kit.hashMatches, "SHA-256 of signed_form's JCS form is kit_sha256")
+        XCTAssertEqual(kit.drawnForm, kit.signedForm, "what's drawn is exactly what was hashed")
+        XCTAssertEqual(kit.kitSHA256, "00f61da91422458b37a1155b39d4b8cc34f18aec55e35375ed88eca7b0e95bc7")
+        XCTAssertEqual(kit.name, "Acme support")
+        XCTAssertEqual(kit.company.vat, "EE100000000")
+        XCTAssertEqual(kit.footer["fr"], "Répondez à cet e-mail pour nous écrire.")
+        XCTAssertEqual(kit.links.map(\.hostASCII), ["acme.example", "play.google.com"])
+        XCTAssertEqual(kit.links.map(\.urlHost), ["acme.example", "play.google.com"], "each host is its signed URL's")
+        XCTAssertNil(kit.logo)
+        XCTAssertEqual(brand.ownHosts, ["acme.example"])
+        XCTAssertEqual(brand.limits.logoTypes, ["image/png", "image/jpeg"])
+        XCTAssertEqual(brand.limits.logoMaxPx, 512)
+        XCTAssertEqual(brand.limits.linksMax, 4)
+        XCTAssertTrue(brand.limits.languages.contains("zh-Hant"))
+        XCTAssertEqual(brand.words.fields["vat"], "VAT number")
+        XCTAssertNotNil(brand.words.help["sign"])
+        XCTAssertEqual(brand.words.actions["check"], "Check and sign")
+        XCTAssertEqual(brand.words.actions.count, 8, "every button the screen draws")
+        XCTAssertNotNil(brand.words.signHeading)
+        XCTAssertNotNil(brand.words.signFooters)
+        XCTAssertNotNil(brand.words.signHosts)
+        XCTAssertTrue(brand.words.unread?.contains("last one you signed") ?? false)
+        XCTAssertTrue(brand.words.checkUnread?.contains("nothing was signed") ?? false, "the edit screen's line for a check it can't sign")
+        XCTAssertEqual(kit.signedWords, "Signed Dec 1, 2026 · version 1")
+
+        // A kit whose signed form was changed after it was hashed: unread, never drawn as the kit mail uses.
+        guard case .object(var answer) = try brandAnswer("brand-kit.json"), case .object(var k)? = answer["kit"],
+              case .object(var form)? = k["signed_form"] else { return XCTFail("brand-kit.json: no signed form") }
+        form["name"] = .string("Someone else")
+        k["signed_form"] = .object(form)
+        answer["kit"] = .object(k)
+        let changed = try TafsCloud.Brand.read(try JCS.canonical(.object(answer)))
+        XCTAssertNil(changed.kit)
+        XCTAssertTrue(changed.kitUnread)
+
+        // What's drawn differs from what was hashed (a top-level name, a link's label): unread, though the hash rebuilds.
+        for change in [("name", JCS.Value.string("Someone else")), ("links", JCS.Value.array([]))] {
+            guard case .object(var a) = try brandAnswer("brand-kit.json"), case .object(var k2)? = a["kit"] else { return XCTFail() }
+            k2[change.0] = change.1
+            a["kit"] = .object(k2)
+            let drawnElsewhere = try TafsCloud.Brand.read(try JCS.canonical(.object(a)))
+            XCTAssertNil(drawnElsewhere.kit, "drawn \(change.0) isn't the signed one")
+            XCTAssertTrue(drawnElsewhere.kitUnread)
+        }
+
+        // A link whose host is sent as another site than its signed URL's: unread, never drawn as that site.
+        guard case .object(var a4) = try brandAnswer("brand-kit.json"), case .object(var k4)? = a4["kit"],
+              case .array(var links4)? = k4["links"], case .object(var first)? = links4.first else { return XCTFail() }
+        first["host_ascii"] = .string("evil.example")
+        links4[0] = .object(first)
+        k4["links"] = .array(links4)
+        a4["kit"] = .object(k4)
+        let elsewhere = try TafsCloud.Brand.read(try JCS.canonical(.object(a4)))
+        XCTAssertNil(elsewhere.kit, "a host that isn't the signed URL's")
+        XCTAssertTrue(elsewhere.kitUnread)
+
+        // A direction character in a line, hashed and drawn alike: never drawn.
+        guard case .object(var a) = try brandAnswer("brand-kit.json"), case .object(var k3)? = a["kit"],
+              case .object(var f3)? = k3["signed_form"] else { return XCTFail() }
+        let reordered = "Acme\u{202E} support"
+        k3["name"] = .string(reordered)
+        f3["name"] = .string(reordered)
+        k3["signed_form"] = .object(f3)
+        k3["kit_sha256"] = .string(try XCTUnwrap(TafsCloud.Brand.sha256(.object(f3))))
+        a["kit"] = .object(k3)
+        let hidden = try TafsCloud.Brand.read(try JCS.canonical(.object(a)))
+        XCTAssertNil(hidden.kit)
+        XCTAssertTrue(hidden.kitUnread)
+
+        // No kit: none, and not unread.
+        answer["kit"] = .null
+        let none = try TafsCloud.Brand.read(try JCS.canonical(.object(answer)))
+        XCTAssertNil(none.kit)
+        XCTAssertFalse(none.kitUnread)
+    }
+
+    /// The check before signing: the phone rebuilds tafs cloud's exact JCS string from `signed_form`, on a field holding a
+    /// quote and a backslash, and its SHA-256, and takes the prompt and ASCII hosts as sent. A check that doesn't rebuild,
+    /// or names a host that isn't ASCII, is never signed.
+    func testTheBrandCheckIsRebuiltByteForByteBeforeFaceID() throws {
+        let vector = try brandAnswer("brand-kit-check.json")
+        let sent = try XCTUnwrap(vector["answer"])
+        let check = try XCTUnwrap(try TafsCloud.BrandCheck.read(try JCS.canonical(sent)))
+        XCTAssertTrue(check.consistent, "jcs and kit_sha256 rebuilt here")
+        XCTAssertEqual(check.kitSHA256, "88fc8125f27f8f293dd7a30506f030d69dbf98e17f665effda81dd860e250e19")
+        XCTAssertEqual(String(decoding: try JCS.canonical(check.signedForm), as: UTF8.self), check.jcs)
+        XCTAssertTrue(check.jcs.contains(#"Acme \"support\" \\ team"#), "a quote and a backslash, escaped as RFC 8785 writes them")
+        XCTAssertTrue(check.jcs.contains("https://acme.example/privacy"), "a plain /")
+        XCTAssertEqual(check.hostsASCII, ["acme.example", "play.google.com"])
+        XCTAssertTrue(check.prompt.contains("acme.example, play.google.com"))
+        // The request as drawn and the form signed differ only by tafs cloud's normalising: the sheet draws the signed form.
+        XCTAssertEqual(vector["request"]?["colours"]?["accent"]?.string, "#FF9A1A")
+        XCTAssertEqual(check.signedForm["colours"]?["accent"]?.string, "#ff9a1a")
+
+        guard case .object(var answer) = sent else { return XCTFail("brand-kit-check.json: no answer") }
+        var wrong = answer
+        wrong["kit_sha256"] = .string(String(repeating: "0", count: 64))
+        XCTAssertFalse(try XCTUnwrap(try TafsCloud.BrandCheck.read(try JCS.canonical(.object(wrong)))).consistent, "a hash that isn't the form's")
+        wrong = answer
+        wrong["jcs"] = .string(check.jcs.replacingOccurrences(of: "Acme Ltd", with: "Acme Ltd "))
+        XCTAssertFalse(try XCTUnwrap(try TafsCloud.BrandCheck.read(try JCS.canonical(.object(wrong)))).consistent, "a JCS string that isn't the form's")
+        answer["hosts_ascii"] = .array([.string("acme.example"), .string("аcme.example")])
+        XCTAssertNil(try TafsCloud.BrandCheck.read(try JCS.canonical(.object(answer))), "a host that isn't ASCII")
+    }
+
+    /// Face ID's prompt and hosts are tied to the form it signs: the vector is signable; hosts that aren't the form's, a prompt
+    /// that leaves a host or the sender out, or a form link that isn't https are never signed. The PUT body is the form's
+    /// members with `kit_sha256` beside them.
+    func testABrandCheckIsSignedOnlyWhenItsPromptAndHostsAreTheForms() throws {
+        let sent = try XCTUnwrap(try brandAnswer("brand-kit-check.json")["answer"])
+        let check = try XCTUnwrap(try TafsCloud.BrandCheck.read(try JCS.canonical(sent)))
+        XCTAssertEqual(check.formHosts, ["acme.example", "play.google.com"])
+        XCTAssertTrue(check.signable)
+
+        guard case .object(let answer) = sent else { return XCTFail() }
+        func variant(_ change: (inout [String: JCS.Value]) -> Void) throws -> TafsCloud.BrandCheck? {
+            var a = answer
+            change(&a)
+            return try TafsCloud.BrandCheck.read(try JCS.canonical(.object(a)))
+        }
+        let elsewhere = try XCTUnwrap(try variant { $0["hosts_ascii"] = .array([.string("evil.example"), .string("play.google.com")]) })
+        XCTAssertFalse(elsewhere.signable, "a host that isn't the form's link")
+        let reordered = try XCTUnwrap(try variant { $0["hosts_ascii"] = .array([.string("play.google.com"), .string("acme.example")]) })
+        XCTAssertFalse(reordered.signable, "the form's hosts, in its order")
+        let silent = try XCTUnwrap(try variant { $0["prompt"] = .string("Use this brand kit? Mail will come from \"Acme support\".") })
+        XCTAssertFalse(silent.signable, "a prompt that leaves the hosts out")
+        let nameless = try XCTUnwrap(try variant { $0["prompt"] = .string("Use this brand kit? It links to acme.example, play.google.com.") })
+        XCTAssertFalse(nameless.signable, "a prompt that leaves the sender out")
+        let hidden = try XCTUnwrap(try variant { $0["prompt"] = .string((check.prompt) + "\u{202E}") })
+        XCTAssertFalse(hidden.signable, "a prompt with a direction character")
+
+        // Two links on one host: the host is named once, as tafs cloud's `kitHosts` lists it, and the check is still signable.
+        guard case .object(var form) = check.signedForm, case .array(var links)? = form["links"] else { return XCTFail() }
+        links.append(.object(["label": .string("Terms"), "url": .string("https://acme.example/terms")]))
+        form["links"] = .array(links)
+        let twice = try XCTUnwrap(try variant {
+            $0["signed_form"] = .object(form)
+            $0["jcs"] = .string(String(decoding: try! JCS.canonical(.object(form)), as: UTF8.self))
+            $0["kit_sha256"] = .string(TafsCloud.Brand.sha256(.object(form))!)
+        })
+        XCTAssertEqual(twice.formHosts, ["acme.example", "play.google.com"], "each host once, in the links' order")
+        XCTAssertTrue(twice.signable, "two links on one host can still be signed")
+
+        let body = try JCS.parse(try check.putBody())
+        XCTAssertEqual(body["kit_sha256"]?.string, check.kitSHA256)
+        guard case .object(var members) = body else { return XCTFail() }
+        members["kit_sha256"] = nil
+        XCTAssertEqual(JCS.Value.object(members), check.signedForm, "the form's members, as signed, and nothing more")
+    }
+
+    /// The two refusals as the screen shows them: tafs cloud's words and its `brand_*` code.
+    func testBrandRefusalsReadAsTafsCloudSendsThem() throws {
+        let refused = try brandAnswer("brand-kit-refused.json")
+        let field = try XCTUnwrap(TafsCloud.BrandRefusal.read(try JCS.canonical(try XCTUnwrap(refused["field"]))))
+        XCTAssertEqual(field.code, "brand_contrast")
+        XCTAssertFalse(field.error.isEmpty)
+        let logo = try XCTUnwrap(TafsCloud.BrandRefusal.read(try JCS.canonical(try XCTUnwrap(refused["logo"]))))
+        XCTAssertEqual(logo.code, "brand_logo_type")
+        XCTAssertNil(TafsCloud.BrandRefusal.read(Data(#"{"error":"x","code":"held_full"}"#.utf8)), "only the brand kit's own codes")
+    }
 }

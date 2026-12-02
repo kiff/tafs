@@ -20,7 +20,8 @@ extension TafsCloud {
                 let c = try decoder.container(keyedBy: CodingKeys.self)
                 line = (try? c.decode(Int.self, forKey: .line)) ?? -1
                 kind = (try? c.decode(String.self, forKey: .kind)) ?? ""
-                words = (try? c.decode(String.self, forKey: .words)) ?? ""
+                // tafs cloud's words for a button, read through `visible` as every other line of theirs.
+                words = KIFFMapping.visible((try? c.decode(String.self, forKey: .words)) ?? "")
                 say = (try? c.decodeIfPresent(String.self, forKey: .say)) ?? nil
             }
         }
@@ -36,8 +37,12 @@ extension TafsCloud {
         init(from decoder: Decoder) throws {
             guard let c = try? decoder.container(keyedBy: CodingKeys.self) else { return }
             level = (try? c.decode(String.self, forKey: .level)) ?? "healthy"
+            // tafs cloud's words, read through `visible` as every other line of theirs: no direction character reaches a
+            // screen (the taf's health panel, its Home row). After the blank filter, never before it, so no line moves and
+            // each fix still points at the line it was sent for.
             lines = ((try? c.decode([LenientItem<String>].self, forKey: .lines)) ?? []).compactMap(\.value)
                 .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+                .map(KIFFMapping.visible)
             fixes = ((try? c.decode([LenientItem<Fix>].self, forKey: .fixes)) ?? []).compactMap(\.value)
         }
 

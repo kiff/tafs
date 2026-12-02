@@ -78,6 +78,7 @@
     <string name="approval_cant_approve_none_enrolled">Одобрението изисква пръстов отпечатък на този телефон.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Сензорът за пръстови отпечатъци не може да се използва в момента. Опитайте отново след малко.</string>
     <string name="approval_cant_approve_unsupported">Този телефон не може да одобрява. Одобрявайте от друго поддържано устройство.</string>
+    <string name="approval_card_words_missing">Текстът на KIFF за тази Card липсва, затова тя не може да бъде одобрена. Нищо не беше одобрено.</string>
     <string name="approval_check_again">Нова проверка</string>
     <string name="approval_check_timed_out">Времето за проверка на пръстовия отпечатък изтече. Опитайте отново.</string>
     <string name="approval_continue_without">Продължаване без одобрения</string>
@@ -1071,6 +1072,12 @@
     <string name="connect_opening_sign_in">Отваряне на входа…</string>
     <string name="connect_other_connections">Други връзки</string>
     <string name="connect_other_connections_stay_connected_no">" Другите tafs, които използват %1$s, запазват достъпа си. Ако никой друг taf не използва същия акаунт там, входът се оттегля в %2$s; иначе — когато бъде премахнат последният."</string>
+    <string name="connect_picked_change">Изберете до кои файлове има достъп</string>
+    <string name="connect_picked_changing">Избиране на файлове…</string>
+    <string name="connect_picked_not_opened">Страницата за избор на файлове не се отвори. Нищо не е променено.</string>
+    <string name="connect_picked_nothing_picked">Не са избрани файлове. Нищо не е променено.</string>
+    <string name="connect_picked_reaches">Има достъп само до: %1$s</string>
+    <string name="connect_picked_sign">Разрешете на %1$s достъп само до: %2$s</string>
     <string name="connect_profile_words_not_read">Текстът на KIFF за тази връзка не можа да бъде прочетен. %1$s</string>
     <string name="connect_profile_words_unread">Текстът на KIFF за тази връзка още не е прочетен. Нищо не беше одобрено.</string>
     <string name="connect_prompt_connect">Свързване на %1$s с %2$s</string>
@@ -1220,6 +1227,7 @@
     <string name="door_door_removed">Тази врата беше премахната.</string>
     <string name="door_doors_turn_pick_press_open">Врати · завъртете, за да изберете, натиснете, за да отворите</string>
     <string name="door_footer">Всеки може да пише на врата. Само хората, които сдвоите, могат да дават работа на %1$s, а неговата Card решава останалото.</string>
+    <string name="door_held_reason_unread">Задържан по причина, която това приложение не можа да прочете. Проверете отговора, преди да го изпратите.</string>
     <string name="door_hi_like_back_order">Здравейте, бих искал 15 $ обратно за поръчка T-3001.</string>
     <string name="door_ignore">Пренебрегване</string>
     <string name="door_key_foot">%1$s. Съобщение се счита за тяхно само когато това е вярно; всеки друг чука.</string>

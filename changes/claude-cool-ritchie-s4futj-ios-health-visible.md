@@ -1,0 +1,1 @@
+- iPhone: a taf's health lines and the words on their fix buttons carry no direction character, as every other line from tafs cloud.

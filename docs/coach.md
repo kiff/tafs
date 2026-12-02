@@ -268,9 +268,10 @@ then shows its plan. Then, each step behind the owner's yes:
    result isn't answered at first: it waits, and the taf is made once they
    approve, with the next note, chat read or sweep: the sweep tries a waiting hand-over every 5 minutes for
    its first hour, then on the deletions' backoff, so no one need open the app. Each try is logged. Still
-   unapproved 15 minutes after the run paused on it, nothing is asking for that Card, so the result is answered in plain words (`{failed: "The
-   Card for <taf> was never approved, so <taf> isn't set up yet: approve its Card to finish"}`), and Coach
-   asks for the Card. The app starts nothing itself
+   unapproved 15 minutes after the run paused on it, nothing is asking for that Card, so the result is answered in plain words, in the account's
+   language (`{failed: "<taf> isn't set up yet: its Card wasn't approved. Approve it to finish."}`, `setup_card_not_approved`;
+   a result naming no tools is a taf with no app, which has no Card: "<taf> isn't set up yet: it wasn't approved.
+   Approve it to finish.", `setup_not_approved`), and Coach asks for the approval. The app starts nothing itself
    (Android: `CoachWords.handOver`, `HandOverCard`; for a taf set up that isn't listed yet it reads the list
    again, and, while Home doesn't list it, up to 3 more times 3 seconds apart (`AppModel.SET_UP_READS`), so the
    card never stays on "Setting up…" until a pull, Android 1.27.6). The iPhone app reads the list again once.
@@ -814,13 +815,19 @@ tools are `to_give` (`coachToolsStep` in `coach.ts`):
 - **On Android** (146, `CardStepScreen`, `CardStepCheck`, `CardStepTest`): Start's screen is the Card step when every one of its
   lines came, the button for this phone's way of approving included (fingerprint, or face where there's no sensor); otherwise
   it's Start's screen as before. It shows the title and the four lines, Coach's tools in plain groups, Coach's Cards in KIFF's own
-  words folded under `exact`, and the button. **Shown = signed, failing closed:** each tool's `tool`, `card`, `limit` and `asks`
+  words folded under `exact`, and the button. Why the last Approve didn't go ("Sign in with KIFF again to approve from this
+  phone.", a refused key, a changed step) is drawn **above** the button, Start's screen's too, so it's never off screen under it
+  in the step's capped scroll (`CoachStepErrorTest`). **Shown = signed, failing closed:** each tool's `tool`, `card`, `limit` and `asks`
   are compared with the draft the button signs, each signed Card read on the same allowlist as the iPhone's (its id, the
   draft's own agent as subject, the gateway domain, `on_exceed` owner or refuse with a hold's expiry only on owner, grants of an
   action alone, exactly one count a calendar day with a whole limit). On a mismatch there's no button, and the step says it
   changed. The model holds the rule too: Start and a later approval sign nothing that doesn't match, whatever the screen drew,
   and a later approval compares only the tools `in_draft`. The phone signs the very requests it read and showed, with no second
-  read. **No typing until it's approved:** on the Card step, Coach's box gives way to `locked` (or the app's own "Approve
+  read. **Coach's Cards are signed only as KIFF's preview words them** (`CoachCardDraft.unworded`, the iPhone's
+  `KIFFClient.cardsUnworded`; `CoachStartTest`, `CoachStartTogetherTest`): Start isn't offered and Give signs nothing, the
+  tools batch included, when fewer Cards are drawn with KIFF's lines than the body carries, when a Card that opens a category
+  or is scoped (`opens`, `resources`) is drawn without lines, or when an opening isn't a list. Give says "KIFF's words for this
+  Card are missing, so it can't be approved. Nothing was approved." (`approval.card_words_missing`). **No typing until it's approved:** on the Card step, Coach's box gives way to `locked` (or the app's own "Approve
   Coach's tools first, then you can write.", `coach.tools.write_after`, when none came: the box never opens without a line);
   once Coach exists, while its tools themselves are still to give, the box is the step's `row` (or "Coach's tools" when tafs
   cloud sends none), which opens the step; when only Cards for newer tools are missing, typing stays open. A phone with no
@@ -1115,8 +1122,9 @@ browser that pays; the owner signs in to a site in "this browser's" live view in
 Chrome", and no other step is handed over (planque refuses a hand-over off the owner's Chrome); and the
 paired Chrome is picked only for a taf in the owner's Chrome (kiff/tafs#2238). A site that refuses the hosted browser (a captcha, a bot
 check, an access-denied or empty page) stops that route: Coach says so, and never moves the taf to the owner's
-Chrome to get past it, nor proposes it, nor retries the site another way; a robots.txt allow is not the site's
-permission (`a-browser-taf@21`). Nothing in tafs moves a taf's way on its own: the way is the grant's (`browse.ts`). A request from the watch
+Chrome to get past it, nor proposes it, nor retries the site another way. Asked to anyway, it says switching doesn't
+change the refusal: the ways forward are the site's own permission, or the owner doing it by hand. A robots.txt allow
+is not the site's permission (`a-browser-taf@22`). Nothing in tafs moves a taf's way on its own: the way is the grant's (`browse.ts`). A request from the watch
 opens a conversation of its own with one skill, `ask-a-taf`, named-only: only tafs cloud's signed
 watch route loads it, never a message's text, Coach's map doesn't list it, and that conversation reads
 no other skill and is offered only `tafs_state`, `taf_task` and `read_skill` ([watch-ask.md](watch-ask.md)).

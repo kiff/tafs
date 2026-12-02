@@ -5,6 +5,7 @@
   "door.api.revoke_body": "Os pedidos que enviou e que ainda não começaram são cancelados. Um que esteja em andamento termina. Para o parar já, bloqueie o taf. Uma chave revogada não pode ser recuperada: uma chave nova é uma chave nova.",
   "door.bot_still_listens": "O bot continua ouvindo, por isso a porta continua. {why}",
   "door.doors_turn_pick_press_open": "Portas · gire para escolher, pressione para abrir",
+  "door.held_reason_unread": "Retida por um motivo que este app não conseguiu ler. Confira a resposta antes de enviar.",
   "door.hi_like_back_order": "Olá, gostaria de receber de volta US$ 15 do pedido T-3001.",
   "door.key.foot": "{how}. Uma mensagem só conta como dessa pessoa quando isso se verifica; qualquer outra pessoa faz um pedido de contato.",
   "door.key.none": "{how}, por isso ninguém aqui pode dar trabalho a {taf}. Tudo o que chega fica como pedido de contato.",

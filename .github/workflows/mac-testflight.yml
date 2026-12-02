@@ -213,6 +213,16 @@ jobs:
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
           echo "Mac build ${{ github.run_number }} uploaded"
 
+      # The Team's testers read the same "What to Test" as the iPhone's (ios/WhatToTest.txt): one text for iPhone, iPad
+      # and Mac. Only that text is set, on this Mac build (MAC_OS: its numbers can equal an older iPhone build's).
+      - name: Say what to test, for the Team
+        env:
+          ASC_KEY_PATH: ${{ runner.temp }}/AuthKey.p8
+          BUILD_NUMBER: ${{ github.run_number }}
+          WHAT_TO_TEST_ONLY: "1"
+          PLATFORM: MAC_OS
+        run: WHAT_TO_TEST="$(cat ios/WhatToTest.txt)" ruby ios/scripts/asc-beta.rb
+
       - name: Remove the key and the keychain
         if: always()
         run: |

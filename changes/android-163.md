@@ -1,0 +1,1 @@
+- Android 163 (1.63.0): why Approve didn't go on a Coach step shows above the button; a Card's words on signing screens carry no direction character; Allow this from now on checks a Card's openings.

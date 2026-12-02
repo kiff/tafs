@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "Schválení potřebuje v tomto telefonu otisk prstu.",
   "approval.cant_approve.temporarily_unavailable": "Čtečku otisků teď nelze použít. Zkuste to za chvíli.",
   "approval.cant_approve.unsupported": "Tento telefon nemůže schvalovat. Schvalte z jiného podporovaného zařízení.",
+  "approval.card_words_missing": "Slova KIFF k této Card chybí, takže ji nelze schválit. Nic se neschválilo.",
   "approval.check_again": "Zkontrolovat znovu",
   "approval.check_timed_out": "Čas na ověření otisku vypršel. Zkuste to znovu.",
   "approval.continue_without": "Pokračovat bez schvalování",

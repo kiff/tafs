@@ -78,6 +78,7 @@
     <string name="approval_cant_approve_none_enrolled">Aprovar necessita una empremta en aquest telèfon.</string>
     <string name="approval_cant_approve_temporarily_unavailable">El sensor d\'empremtes no es pot utilitzar ara mateix. Torna-ho a provar d\'aquí a una estona.</string>
     <string name="approval_cant_approve_unsupported">Aquest telèfon no pot aprovar. Aprova des d\'un altre dispositiu compatible.</string>
+    <string name="approval_card_words_missing">Falten les paraules de KIFF per a aquest Card, així que no es pot aprovar. No s\'ha aprovat res.</string>
     <string name="approval_check_again">Torna a comprovar</string>
     <string name="approval_check_timed_out">S\'ha esgotat el temps de la comprovació de l\'empremta. Torna-ho a provar.</string>
     <string name="approval_continue_without">Continua sense aprovacions</string>
@@ -1071,6 +1072,12 @@
     <string name="connect_opening_sign_in">Obrint l\'inici de sessió…</string>
     <string name="connect_other_connections">Altres connexions</string>
     <string name="connect_other_connections_stay_connected_no">" Els altres taf que fan servir %1$s conserven l\'accés. Si cap altre taf hi fa servir el mateix compte, l\'inici de sessió es revoca a %2$s; si no, quan s\'elimini l\'últim."</string>
+    <string name="connect_picked_change">Tria a quins fitxers accedeix</string>
+    <string name="connect_picked_changing">S\'estan triant fitxers…</string>
+    <string name="connect_picked_not_opened">La pàgina per triar fitxers no s\'ha obert. No ha canviat res.</string>
+    <string name="connect_picked_nothing_picked">No s\'ha triat cap fitxer. No ha canviat res.</string>
+    <string name="connect_picked_reaches">Només hi accedeix: %1$s</string>
+    <string name="connect_picked_sign">Permet que %1$s accedeixi només a: %2$s</string>
     <string name="connect_profile_words_not_read">No s\'han pogut llegir les paraules de KIFF per a aquesta connexió. %1$s</string>
     <string name="connect_profile_words_unread">Encara no s\'han llegit les paraules de KIFF per a aquesta connexió. No s\'ha aprovat res.</string>
     <string name="connect_prompt_connect">Connecta %1$s a %2$s</string>
@@ -1220,6 +1227,7 @@
     <string name="door_door_removed">Aquesta porta s\'ha eliminat.</string>
     <string name="door_doors_turn_pick_press_open">Portes · gira per triar, prem per obrir</string>
     <string name="door_footer">Qualsevol persona pot escriure a una porta. Només les persones que aparelles poden donar feina a %1$s, i el seu Card decideix la resta.</string>
+    <string name="door_held_reason_unread">Retinguda per un motiu que aquesta app no ha pogut llegir. Revisa la resposta abans d\'enviar-la.</string>
     <string name="door_hi_like_back_order">Hola, voldria que em tornessin 15 $ de la comanda T-3001.</string>
     <string name="door_ignore">Ignora</string>
     <string name="door_key_foot">%1$s. Un missatge només compta com a seu quan això es compleix; la resta de gent només truca.</string>

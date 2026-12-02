@@ -72,6 +72,10 @@ jobs:
           cache: npm
           cache-dependency-path: runtime/package-lock.json
       - run: npm ci && npm run bundle
+      # The commit beside the bundle, which every answer then names (`tafs-commit`, src/cloud/commit.ts), so a deploy
+      # reads back by header.
+      - name: Mark the bundle with its commit
+        run: printf '%s' "$GITHUB_SHA" > dist-lambda/commit && cd dist-lambda && zip -q ../lambda.zip commit
       - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
           # The account id stays out of this public repository.
@@ -116,7 +120,17 @@ jobs:
           fi
           # An unsigned read is refused (401) by tafs cloud; the streaming function, which serves only its
           # streams, answers 404. Either way it loaded and answered: a 5xx, or nothing, means it didn't.
-          if answers https://cloud.tafs.kiff.dev/v1/recipes '[ "$status" = 401 ]' && answers "$STREAM_URL/v1/recipes" '[ "$status" -ge 400 ] && [ "$status" -lt 500 ]'; then
+          # And it's this commit that answered: the header names it (src/cloud/commit.ts). The function's own URL must name
+          # it; the domain in front may drop a header it doesn't know, so there a missing one only warns, and another
+          # commit fails.
+          names_commit() { # names_commit <url> must|may
+            got=$(curl -s -o /dev/null -D - --max-time 20 "$1" | tr -d '\r' | awk -F': ' 'tolower($1)=="tafs-commit"{print $2}')
+            if [ "$got" = "${GITHUB_SHA:0:12}" ]; then echo "$1 names tafs-commit $got"; return 0; fi
+            if [ -z "$got" ] && [ "$2" = may ]; then echo "::warning::$1 named no tafs-commit"; return 0; fi
+            echo "::error::$1 named tafs-commit '${got}', not ${GITHUB_SHA:0:12}"; return 1
+          }
+          if answers https://cloud.tafs.kiff.dev/v1/recipes '[ "$status" = 401 ]' && answers "$STREAM_URL/v1/recipes" '[ "$status" -ge 400 ] && [ "$status" -lt 500 ]' \
+            && names_commit "$STREAM_URL/v1/recipes" must && names_commit https://cloud.tafs.kiff.dev/v1/recipes may; then
             exit 0
           fi
           echo "::error::the new code didn't answer as it should: putting the previous code back"

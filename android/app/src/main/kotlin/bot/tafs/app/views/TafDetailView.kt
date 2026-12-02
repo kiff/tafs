@@ -468,8 +468,10 @@ private fun CardTab(taf: Taf, issuer: String, actions: TafActions, front: String
   Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
     CardStack(cards, issuer, Theme.tafColor(taf.colorIndex), front, onFront, revoked = taf.card.revoked)
   }
-  // All of the front Card's limits: the face shows the main one.
-  CardLines(shown?.rules ?: emptyList())
+  // All of the front Card's limits: in KIFF's own words when it sends them (what it opens, its purchase rule, its totals), a block
+  // per Card and never merged; else the app's, from the rules. The face shows the main one.
+  val kiff = shown?.kiffBlocks.orEmpty()
+  if (kiff.isNotEmpty()) KiffCardLines(kiff) else CardLines(shown?.rules ?: emptyList())
   // Its totals for each item apart ("1 call in any 7 days for each invoice id"), as tafs cloud says them.
   shown?.eachItem?.forEach { Text(it, style = scaled(14, color = Theme.ink), modifier = Modifier.fillMaxWidth()) }
   // How this is counted: KIFF's lines for each tool's profile, as approved, under its limits.
@@ -515,7 +517,8 @@ internal fun RunsPanel(taf: Taf, inFlight: Boolean, actions: TafActions, quiet: 
   Panel {
     Eyebrow(Words.Taf.runs)
     if (taf.worksFromChat) {
-      Text(Words.Taf.worksFromChat, style = scaled(15, color = Theme.ink))
+      // tafs cloud's line ("Works from its doors and its chat"), the app's own sentence only where it sends none.
+      Text(taf.workLine ?: Words.Taf.worksFromChat, style = scaled(15, color = Theme.ink))
     } else {
       // tafs cloud's words for the next run, with its day ("Next run Mon 08:00"); the app's own format only where an older tafs cloud
       // sends none.
@@ -708,13 +711,14 @@ internal fun HealthLines(health: bot.tafs.app.kiff.TafHealth, canUseCoach: Boole
   }
   Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
     health.lines.forEachIndexed { i, line ->
-      Text(line, style = scaled(14, FontWeight.SemiBold, color))
+      // tafs cloud's words, drawn with no direction character (KiffMapping.visible), as every other line from it.
+      Text(bot.tafs.app.kiff.KiffMapping.visible(line), style = scaled(14, FontWeight.SemiBold, color))
       health.fixFor(i)?.takeIf { it.words.isNotBlank() }?.let { fix ->
         when (fix.kind) {
           "coach" -> fix.say?.takeIf { canUseCoach && it.isNotBlank() }?.let { say ->
-            OutlineButton(fix.words, { onCoach(say) }, Modifier.fillMaxWidth())
+            OutlineButton(bot.tafs.app.kiff.KiffMapping.visible(fix.words), { onCoach(say) }, Modifier.fillMaxWidth())
           }
-          "credits" -> OutlineButton(fix.words, onPlan, Modifier.fillMaxWidth())
+          "credits" -> OutlineButton(bot.tafs.app.kiff.KiffMapping.visible(fix.words), onPlan, Modifier.fillMaxWidth())
           else -> Unit
         }
       }

@@ -1,0 +1,1 @@
+- Android: Account › Brand names each link (Website, Privacy policy, Terms, Support page, Support email, one Other link), says under every field where it shows in the mail, and previews the mail before you sign, in a view that can only draw ([android-app.md](docs/android-app.md#account--brand-the-brand-kit)).

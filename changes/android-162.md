@@ -1,0 +1,1 @@
+- Android 162 (1.62.0): an email door's two answer switches in tafs cloud's words, behind the fingerprint; Cancel on an app's sign-in page ends that sign-in at planque too; a door's refusal shows in its own sheet.

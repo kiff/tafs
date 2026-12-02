@@ -190,7 +190,8 @@ function kiff(byToken: Record<string, object>, drafts: Drafts, claimed: string[]
     if (draft) {
       if (!byToken[token]) return new Response("{}", { status: 401 });
       const d = account.drafts?.[decodeURIComponent(draft[1]!)];
-      return d ? new Response(JSON.stringify({ id: draft[1], ...(typeof d === "string" ? { status: d } : d) }), { status: 200 }) : new Response("{}", { status: 404 });
+      // As KIFF shows a draft: its cards always, null for none.
+      return d ? new Response(JSON.stringify({ id: draft[1], cards: null, ...(typeof d === "string" ? { status: d } : d) }), { status: 200 }) : new Response("{}", { status: 404 });
     }
     if (url.endsWith("/v1/me/did-this-happen")) {
       if (!byToken[token]) return new Response("{}", { status: 401 });
@@ -2186,6 +2187,16 @@ describe("the home list", () => {
     const stopped = (await call(w, "GET", "/v1/home", { token: "ana" })).body.tafs[0];
     expect(stopped.state).toBe("stopped");
     expect(stopped.card).toMatchObject({ ids: [], active: false, rules: [] });
+  });
+
+  // A taf with no app (approved with no Card: KIFF holds none for it, ended or not) answers its doors and calls no tool, so
+  // it reads by its schedule, never stopped (1 Dec, KIFF support read "Stopped" while its door ran it).
+  it("says a taf with no Card at all reads by its schedule, not stopped", async () => {
+    const w = world();
+    w.account.mandates = [];
+    expect((await call(w, "GET", "/v1/home", { token: "ana" })).body.tafs[0].state).toBe("working");
+    await call(w, "POST", `/v1/tafs/${RAE}/pause`, { token: "ana" });
+    expect((await call(w, "GET", "/v1/home", { token: "ana" })).body.tafs[0].state).toBe("paused");
   });
 
   it("says halted while the taf or its account is halted, over its schedule and holds (kiff/tafs#236, item 13)", async () => {
@@ -4289,6 +4300,68 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     // The new connection alone: the switch begins.
     w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: [{ grants: [{ action: "list_client_invoices_bbb2" }, { action: "create_client_invoice_bbb2" }] }] } };
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" })).status).toBe(200);
+  });
+
+  // 30 Nov, a test purchase: an improvement drafted "6 a day" as the pay Card's count of calls; it was signed and
+  // installed, and the pay was refused once 6 calls were made. A version's Card is held to a pay's shape as Approve holds it.
+  it("refuses a version whose Card counts a checkout pay's calls, at making, try, switch and install, and switches one held to its purchase rule", async () => {
+    const w = twoVersions();
+    const purchase = { mode: "ask_each_time", currency: "EUR", per_purchase: 500, per_day: 1500, purchases_per_day: 6, categories: ["stationery_stores_office_and_school_supply_stores"] };
+    const payCard = (aggregates: unknown[], pay: Record<string, unknown> = {}) => [
+      { grants: [{ action: "browse_checkout_vqdf" }], aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day" }] },
+      { grants: [{ action: "browse_pay_vqdf", opens: [{ class: "money" }], purchase, ...pay }], aggregates },
+    ];
+    const counted = payCard([{ quantity: "count", limit: 6, window: "calendar_day" }]);
+    const kiffs = payCard([{ quantity: "count", limit: 10000, window: "calendar_day" }]);
+    const draft = (cards: unknown[], status = "draft") => { w.account.drafts = { drf_v2: { status, agent_id: "rae", cards } as never }; };
+    draft(counted);
+    const sw = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
+    expect(sw.status).toBe(409);
+    expect(sw.body.code).toBe("pay_total");
+    expect(String(sw.body.error)).toBe(`version 2's Card covering "browse_pay_vqdf" has a total of 6 on count per calendar_day. A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchase.purchases_per_hour), and its Card's only total is KIFF's count (count, 10000, calendar_day, no per): the checkout's describe and its pay are each a call under that Card. Draft version 2's Card again that way, change nothing else, and show the new version.`);
+    expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).body.code).toBe("pay_total");
+    // KIFF's count beside another total, a count per item, or a per_action_max on the pay: each refused.
+    for (const cards of [
+      payCard([{ quantity: "count", limit: 10000, window: "calendar_day" }, { quantity: "count", limit: 6, window: "calendar_day" }]),
+      payCard([{ quantity: "count", limit: 10000, window: "calendar_day", per: "order_id" }]),
+      payCard([{ quantity: "sum(amount)", limit: 1500, window: "calendar_day" }]),
+      payCard([{ quantity: "count", limit: 10000, window: "calendar_day" }], { per_action_max: [{ quantity: "amount", limit: 500 }] }),
+    ]) {
+      draft(cards);
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" })).body.code, JSON.stringify(cards)).toBe("pay_total");
+    }
+    // Confirmed in KIFF already (signed elsewhere): it doesn't go live either.
+    draft(counted, "confirmed");
+    const live = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana" });
+    expect(live.status).toBe(409);
+    expect(live.body.code).toBe("pay_total");
+    expect(w.agents.versions.get(`t_acme|${RAE}`)?.find((v) => v.live)?.n).toBe(1);
+    // Made with the owner's session: refused before the version is made.
+    w.account.drafts = { drf_v3: { status: "draft", agent_id: "rae", cards: counted } as never };
+    const made = await call(w, "POST", `/v1/tafs/${RAE}/versions`, { token: "ana", body: { note: "Buys up to 6 a day", draft: "drf_v3" } });
+    expect(made.status).toBe(409);
+    expect(String(made.body.error)).toContain(`this version's Card covering "browse_pay_vqdf" has a total of 6 on count per calendar_day.`);
+    expect(w.agents.versions.get(`t_acme|${RAE}`)).toHaveLength(2);
+    // KIFF's answer with no list of Cards (not even null for none) is never a draft with no Card: 503 on every path, nothing done.
+    w.account.drafts = { drf_v2: { status: "draft", agent_id: "rae", cards: "unread" } as never, drf_v3: { status: "draft", agent_id: "rae", cards: "unread" } as never };
+    for (const [path, body] of [["versions/2/switch", undefined], ["versions/2/try", undefined], ["versions", { note: "Buys up to 6 a day", draft: "drf_v3" }]] as const) {
+      const r = await call(w, "POST", `/v1/tafs/${RAE}/${path}`, { token: "ana", ...(body ? { body } : {}) });
+      expect(r.status, path).toBe(503);
+      expect(String(r.body.error), path).toContain("couldn't be read to check it");
+    }
+    w.account.drafts = { drf_v2: { status: "confirmed", agent_id: "rae", cards: "unread" } as never };
+    const unread = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana" });
+    expect(unread.status).toBe(503);
+    expect(String(unread.body.error)).toBe("version 2's Card couldn't be read to check it: try again");
+    expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
+    expect(w.agents.versions.get(`t_acme|${RAE}`)).toHaveLength(2);
+    expect(w.agents.versions.get(`t_acme|${RAE}`)?.find((v) => v.live)?.n).toBe(1);
+    // KIFF's count alone, its purchases a day in the purchase rule: the switch begins.
+    draft(kiffs);
+    const ok = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
+    expect(ok.status).toBe(200);
+    expect(ok.body.switching).toMatchObject({ n: 2, draft: "drf_v2" });
   });
 
   // The re-pointed Card is a new revision the owner signs: exactly the version's tools and limits on the new connection.
@@ -6611,7 +6684,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
       w.now = new Date(start.getTime() + 15 * 60_000);
       notReady();
       await note();
-      expect(answer()).toEqual({ answer: { failed: "The Card for Refunds was never approved, so Refunds isn't set up yet: approve its Card to finish" }, answered_by: "tafs cloud" });
+      expect(answer()).toEqual({ answer: { failed: "Refunds isn't set up yet: its Card wasn't approved. Approve it to finish." }, answered_by: "tafs cloud" });
       expect(JSON.stringify(answer())).not.toMatch(/draft_not_ready|drf_/);
       expect([...w.tafs.held.values()].some((t) => t.kiffAgent === "refunds-x")).toBe(false);
       // Once: the card no longer waits, so the sweep and later notes do nothing more.
@@ -6640,7 +6713,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
       } finally {
         console.log = log;
       }
-      expect([before, answer()]).toEqual([before, { answer: { failed: "The Card for Refunds was never approved, so Refunds isn't set up yet: approve its Card to finish" }, answered_by: "tafs cloud" }]);
+      expect([before, answer()]).toEqual([before, { answer: { failed: "Refunds isn't set up yet: its Card wasn't approved. Approve it to finish." }, answered_by: "tafs cloud" }]);
       expect(JSON.stringify(answer())).not.toMatch(/draft_not_ready|drf_/);
       expect([...w.tafs.held.values()].some((t) => t.kiffAgent === "refunds-x")).toBe(false);
       expect(logged.some((l) => l.includes('"event":"handover_unconfirmed"'))).toBe(true);
@@ -6653,6 +6726,27 @@ describe("Coach's result, handed over by tafs cloud", () => {
     }
   });
 
+  // A taf with no app has no Card: its approval card says so, so the answer to a result that came before that approval
+  // never says its Card wasn't approved. Both lines are written in the account's language, as kept from its Coach chats.
+  it("answers a result whose draft wasn't approved in the account's language, naming a Card only for a taf with an app", async () => {
+    const noApp = { type: "result", id: "done", text: "Meeting action items is ready.",
+      taf: { agent: "refunds-x", name: "Meeting action items", draft: "drf_s1", kickoff: "List each action item with its owner and due date.", unscheduled: true } };
+    for (const [lang, card, want] of [
+      ["en", noApp, "Meeting action items isn't set up yet: it wasn't approved. Approve it to finish."],
+      ["en", RESULT, "Refunds isn't set up yet: its Card wasn't approved. Approve it to finish."],
+      ["fr", noApp, wordsIn("fr").setup_not_approved("Meeting action items")],
+      ["fr", RESULT, wordsIn("fr").setup_card_not_approved("Refunds")],
+    ] as const) {
+      const { w, note, answer, deps } = await paused(card);
+      if (lang !== "en") await deps.coach.put("t_acme#lang", lang, new Date(w.now.getTime() + 60 * 60_000));
+      w.agents.access.set("u_ana", { cards_manage: true });
+      w.agents.fail.set("claimTafDraft", new AgentsError(409, "KIFF can't give this draft's key now", undefined, "draft_not_ready"));
+      await note();
+      expect([lang, card.taf.name, answer()]).toEqual([lang, card.taf.name, { answer: { failed: want }, answered_by: "tafs cloud" }]);
+      if (card === noApp) expect(String(want)).not.toMatch(/Card|carte/i);
+    }
+  });
+
   // A Stripe setup on a phone: the result came before its Card was approved and was answered at once; the owner approved,
   // and Coach showed the result again under the same id. The hold was per card id, so that note was skipped with no
   // word and nothing tried it again: Coach waited on the card for good. A result shown again is its own hand-over.
@@ -6661,7 +6755,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.agents.access.set("u_ana", { cards_manage: true });
     w.agents.fail.set("claimTafDraft", new AgentsError(409, "KIFF can't give this draft's key now", undefined, "draft_not_ready"));
     await note();
-    expect(answer()).toEqual({ answer: { failed: "The Card for Refunds was never approved, so Refunds isn't set up yet: approve its Card to finish" }, answered_by: "tafs cloud" });
+    expect(answer()).toEqual({ answer: { failed: "Refunds isn't set up yet: its Card wasn't approved. Approve it to finish." }, answered_by: "tafs cloud" });
     // The owner approves the Card, and Coach shows the result again: a new call, the same card id, a minute on.
     w.agents.fail.delete("claimTafDraft");
     w.now = new Date(w.now.getTime() + 60_000);
@@ -6704,7 +6798,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
       w.now = new Date(w.now.getTime() + 15 * 60_000);
       notReady();
       await note();
-      expect(answer()).toMatchObject({ answer: { failed: expect.stringContaining("never approved") } });
+      expect(answer()).toMatchObject({ answer: { failed: expect.stringContaining("wasn't approved") } });
       // Coach shows the result again, and a new approval card beside it, at once.
       const stored = w.agents.runs.find((r) => r.id === run)!;
       stored.requirements!.push({ call_id: "s2", tool: "show", input: RESULT, operation: "", expires: "2026-11-05T12:00:00Z", kind: "card" });
@@ -6795,7 +6889,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.now = new Date(w.now.getTime() + 20 * 60_000);
     w.agents.fail.set("claimTafDraft", new AgentsError(409, "KIFF can't give this draft's key now", undefined, "draft_not_ready"));
     await note();
-    expect(answer()).toEqual({ answer: { failed: "The Card for Refunds was never approved, so Refunds isn't set up yet: approve its Card to finish" }, answered_by: "tafs cloud" });
+    expect(answer()).toEqual({ answer: { failed: "Refunds isn't set up yet: its Card wasn't approved. Approve it to finish." }, answered_by: "tafs cloud" });
   });
 
   // No one need open the app to be told: the sweep tries a waiting hand-over every 5 minutes in its first hour.
@@ -6824,7 +6918,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
       w.now = new Date(start.getTime() + 16 * 60_000);
       notReady();
       await sweepHandOvers(deps);
-      expect(answer()?.answer).toMatchObject({ failed: expect.stringContaining("was never approved") });
+      expect(answer()?.answer).toMatchObject({ failed: expect.stringContaining("its Card wasn't approved") });
       expect(logged.filter((l) => l.includes('"event":"handover_try"')).length).toBeGreaterThanOrEqual(5);
       expect(logged.some((l) => l.includes('"event":"handover_sweep"'))).toBe(true);
     } finally {
@@ -8062,7 +8156,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete(`t_acme#${RAE}`);
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@41,draft-the-card@62,name-the-tools@23,set-up-a-taf@17,usage-and-plans@3`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@41,draft-the-card@63,name-the-tools@23,set-up-a-taf@18,usage-and-plans@4`);
     // The same chat goes on with what the session holds: nothing is sent again.
     const again = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "and remind them twice", session: free.body.session } });
     expect(again.status).toBe(200);
@@ -8070,23 +8164,23 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The account's state joins the start: a call held for the owner brings the holds, a halt brings halting.
     w.account.held = [{ id: "x1", subject: "rae", status: "held", action_name: "refund", created_at: w.now.toISOString() } as unknown as Held];
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "why is it stuck?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@62,name-the-tools@23,set-up-a-taf@17,usage-and-plans@3`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@63,name-the-tools@23,set-up-a-taf@18,usage-and-plans@4`);
     w.account.held = [];
     await w.agents.api.halt("t_acme", undefined, "ana");
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "is everything stopped?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@41,draft-the-card@62,halting@1,name-the-tools@23,set-up-a-taf@17,usage-and-plans@3`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@41,draft-the-card@63,halting@1,name-the-tools@23,set-up-a-taf@18,usage-and-plans@4`);
     await w.agents.api.resume("t_acme");
     // An account with a taf of its own: every Coach start has the holds and the halting, whatever its state.
     // "Refunds hasn't done anything" and "stop everything" never name a skill, and the model left to read
     // one didn't (kiff/agents Eval 42788659962).
     w.tafs.held.set(`t_acme#${RAE}`, rae);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Rae hasn't done anything since this morning", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@62,halting@1,name-the-tools@23,set-up-a-taf@17,usage-and-plans@3`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@63,halting@1,name-the-tools@23,set-up-a-taf@18,usage-and-plans@4`);
     // An improvement opens on the taf: its skill.
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@62,halting@1,improve-a-taf@11,name-the-tools@23`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@63,halting@1,improve-a-taf@11,name-the-tools@23`);
     // A taf's own chat loads nothing: the skills are Coach's.
     await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "refund ch_1", new_chat: true } });
     expect(w.agents.calls.at(-1)).toBe(`startRun ${RAE} new`);
@@ -8104,7 +8198,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await w.agents.api.putAgent("t_acme", COACH, { ...live, skills: live.skills!.flatMap(before) });
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@62,halting@1,name-the-tools@23,set-up-a-taf@2,usage-and-plans@3`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@63,halting@1,name-the-tools@23,set-up-a-taf@2,usage-and-plans@4`);
     // A tool's add: the live version of its skill, and none for a skill the definition doesn't name yet.
     w.agents.access.set("u_ana", { cards_manage: true });
     const run = await w.agents.api.startRun("t_acme", COACH, "Set up refunds", { requester: { kind: "member", id: "u_ana" } });
@@ -8117,7 +8211,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // Once the Upgrade names the lock's versions, a new chat asks for those.
     await w.agents.api.putAgent("t_acme", COACH, live);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Another one", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toContain("set-up-a-taf@17");
+    expect(w.agents.calls.at(-1)).toContain("set-up-a-taf@18");
   });
 
   // On #574, the owner's call (11:32): with no one named, a taf writes for the account's company,
@@ -8227,17 +8321,17 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.agents.calls.slice(before).filter((c) => c.startsWith("addSessionSkills")).length).toBe(1);
     // A second skill joins in the definition's order; a tool with no procedure, or a vendor's, adds none.
     await coachTool("taf_dial", { taf: RAE }, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@2", "the-dial@8"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@2", "the-dial@9"]);
     await coachTool("stripe_refund_k3f9", {}, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@2", "the-dial@8"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@2", "the-dial@9"]);
     // kiff/agents failing the add leaves the tool's answer as it is, and the skill isn't marked loaded: the
     // next call adds it.
     w.agents.fail.set("addSessionSkills", new AgentsError(503, "down"));
     const b = await coachTool("taf_pause", { taf: RAE, on: false }, callOf, deps).catch((e: Error) => ({ error: e.message }));
     expect(JSON.stringify(b)).not.toContain("Skill");
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@2", "the-dial@8"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@2", "the-dial@9"]);
     await coachTool("taf_pause", { taf: RAE, on: false }, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@2", "the-dial@8", "halting@1"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@2", "the-dial@9", "halting@1"]);
   });
 
   it("shows what a Coach conversation cost, summed from kiff/agents' usage events", async () => {

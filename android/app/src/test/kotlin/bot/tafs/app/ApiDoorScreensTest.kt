@@ -199,7 +199,7 @@ class ApiDoorScreensTest {
     })
     compose.onNodeWithText("Order system").assertExists()
     compose.onNodeWithText(Words.Door.Api.draftWill(taf = "Returns", job = "Check the return and refund it if the Card allows")).assertExists()
-    compose.onNodeWithText("order · string").assertExists()
+    compose.onNodeWithText("order · string ≤ 40").assertExists()
     compose.onNodeWithText(Words.Door.Api.draftWordsRisk(taf = "Returns", app = "Order system")).assertExists()
     compose.onNodeWithTag(bot.tafs.app.views.DOOR_DRAFT_APPROVE).performClick()
     compose.waitForIdle()
@@ -217,6 +217,8 @@ class ApiDoorScreensTest {
   @Test fun aDoorDraftFieldReadsAsADeveloperReadsIt() {
     assertEquals("reason · damaged | late", draftField(bot.tafs.app.kiff.DoorDraft.Field("reason", "enum", listOf("damaged", "late"))))
     assertEquals("order · string", draftField(bot.tafs.app.kiff.DoorDraft.Field("order", "string")))
+    assertEquals("order · string ≤ 40", draftField(bot.tafs.app.kiff.DoorDraft.Field("order", "string", max = 40)))
+    assertEquals("count · number", draftField(bot.tafs.app.kiff.DoorDraft.Field("count", "number")))
   }
 
   /**

@@ -99,6 +99,7 @@ object Words {
       val temporarilyUnavailable: String get() = Res.s(R.string.approval_cant_approve_temporarily_unavailable)
       val unsupported: String get() = Res.s(R.string.approval_cant_approve_unsupported)
     }
+    val cardWordsMissing: String get() = Res.s(R.string.approval_card_words_missing)
     val checkAgain: String get() = Res.s(R.string.approval_check_again)
     val checkTimedOut: String get() = Res.s(R.string.approval_check_timed_out)
     val continueWithout: String get() = Res.s(R.string.approval_continue_without)
@@ -1105,6 +1106,14 @@ object Words {
     val openingSignIn: String get() = Res.s(R.string.connect_opening_sign_in)
     val otherConnections: String get() = Res.s(R.string.connect_other_connections)
     fun otherConnectionsStayConnectedNo(vendor: String, vendor2: String): String = Res.s(R.string.connect_other_connections_stay_connected_no, vendor, vendor2)
+    object Picked {
+      val change: String get() = Res.s(R.string.connect_picked_change)
+      val changing: String get() = Res.s(R.string.connect_picked_changing)
+      val notOpened: String get() = Res.s(R.string.connect_picked_not_opened)
+      val nothingPicked: String get() = Res.s(R.string.connect_picked_nothing_picked)
+      fun reaches(files: String): String = Res.s(R.string.connect_picked_reaches, files)
+      fun sign(app: String, files: String): String = Res.s(R.string.connect_picked_sign, app, files)
+    }
     fun profileWordsNotRead(why: String): String = Res.s(R.string.connect_profile_words_not_read, why)
     val profileWordsUnread: String get() = Res.s(R.string.connect_profile_words_unread)
     object Prompt {
@@ -1254,6 +1263,7 @@ object Words {
     val doorRemoved: String get() = Res.s(R.string.door_door_removed)
     val doorsTurnPickPressOpen: String get() = Res.s(R.string.door_doors_turn_pick_press_open)
     fun footer(taf: String): String = Res.s(R.string.door_footer, taf)
+    val heldReasonUnread: String get() = Res.s(R.string.door_held_reason_unread)
     val hiLikeBackOrder: String get() = Res.s(R.string.door_hi_like_back_order)
     val ignore: String get() = Res.s(R.string.door_ignore)
     object Key {

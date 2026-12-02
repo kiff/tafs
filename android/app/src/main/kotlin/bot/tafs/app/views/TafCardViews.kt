@@ -279,4 +279,19 @@ fun CardLines(rules: List<CardRule>) {
   }
 }
 
+/**
+ * A Card in force in KIFF's own words, as its owner signed it: each block one Card's lines, shown as sent, wrapped and never cut,
+ * and never merged with another Card's, so a limit each Card holds reads on each.
+ */
+@Composable
+fun KiffCardLines(blocks: List<List<String>>) {
+  Panel {
+    blocks.forEachIndexed { i, lines ->
+      Column(Modifier.fillMaxWidth().testTag("card-kiff-lines-$i"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        lines.forEach { Text(it, style = scaled(14, color = Theme.ink)) }
+      }
+    }
+  }
+}
+
 internal const val CARD_REVOKED = "card-revoked"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Mandate, RELEVANT_WINDOW_MS, cardView, headlineOf, isLive, relevantNow, summary, windowWords } from "../src/cloud/home.js";
+import { type Mandate, RELEVANT_WINDOW_MS, cardView, oneCard, headlineOf, isLive, relevantNow, stateOf, summary, windowWords } from "../src/cloud/home.js";
 import { LANGUAGES } from "../src/cloud/words/index.js";
 
 describe("a taf's Card summary", () => {
@@ -46,6 +46,22 @@ describe("each Card on its own (kiff/tafs#211)", () => {
     expect(v).toMatchObject({ id: "live", title: "Refund a payment", environment: "production", live: true, active: true, calls: null });
     expect(v.total).toEqual({ limit: { minor: 80000, unit: "EUR", scale: 2 }, used: { minor: 18000, unit: "EUR", scale: 2 }, window: "calendar_day", window_words: { each: "a day", now: "today" } });
     expect(v.rules.map((r) => r.label)).toEqual(["Refund a payment"]);
+  });
+
+  // The Card in force in KIFF's own words, its purchase rule included, as KIFF sends them: the apps draw these as they
+  // draw a draft's, never "10,000 calls a day" alone (30 Nov, run 1's Card read as if it had no purchase rule).
+  it("carries KIFF's own lines for a Card in force, as sent, and each of a draft's several Cards its own", () => {
+    const buys: Mandate = { ...reads, id: "buys", lines: ["May move money", "Buys: asks you each time · up to €5 a purchase · 3 purchases a day", "", 7 as unknown as string] };
+    expect(cardView(buys).lines).toEqual(["May move money", "Buys: asks you each time · up to €5 a purchase · 3 purchases a day"]);
+    expect(cardView(reads).lines).toBeUndefined();
+    const other: Mandate = { ...reads, id: "reads-2", lines: ["May move money", "Up to 200 calls a day"] };
+    // A draft's several Cards shown as one: each keeps its own lines, never merged, so a line both hold reads on each.
+    const both = oneCard([cardView(buys), cardView(other)]);
+    expect(both.lines).toBeUndefined();
+    expect(both.cards).toEqual([{ id: "buys", lines: ["May move money", "Buys: asks you each time · up to €5 a purchase · 3 purchases a day"] },
+      { id: "reads-2", lines: ["May move money", "Up to 200 calls a day"] }]);
+    // One of them unworded: no cards at all, so the apps draw their own words for every Card, never one Card's lines alone.
+    expect(oneCard([cardView(buys), cardView(reads)]).cards).toBeUndefined();
   });
 
   it("gives a Card with no money total its calls and what it has used", () => {
@@ -297,5 +313,43 @@ describe("a refund's €50 cap on each call, on its refused Card and its held on
   it("a held line with a cap of its own keeps it", () => {
     const own: Mandate = { ...held, grants: [{ action: "create_refund", title: "Refund a charge", per_action_max: [{ ...cap, max: 500 }] }] };
     expect(summary([refused, own]).rules.map((r) => r.per_action?.minor ?? null)).toEqual([5000, 500]);
+  });
+});
+
+// A taf with no app (approved with no Card: it answers its doors and calls no tool) read "Stopped" on Home, though its door
+// runs it (1 Dec, KIFF support). Only a taf tafs cloud runs, with no Card at all, reads by its run; one whose Cards ended
+// (KIFF lists them) still reads stopped, and so does an agent tafs cloud doesn't run.
+describe("a taf's state with no active Card", () => {
+  const ended = summary([{ id: "mnd_1", subject: "agt_1", status: "revoked", revoked_at: "2026-10-19T10:00:00Z", active: false, grants: [] } as unknown as Mandate], "en");
+  const none = summary([], "en");
+  it("reads by its run when KIFF lists no Card for it at all", () => {
+    expect(stateOf(none, 0, "active", true)).toBe("working");
+    expect(stateOf(none, 0, "paused", true)).toBe("paused");
+    expect(stateOf(none, 2, "active", true)).toBe("waiting");
+  });
+  it("still reads stopped once a Card it had was revoked, or for an agent tafs cloud doesn't run", () => {
+    // The summary drops a revoked Card, so it looks like none: only KIFF's own list (noCards false) tells them apart.
+    expect(ended.active).toBe(false);
+    expect(stateOf(ended, 0, "active", false)).toBe("stopped");
+    expect(stateOf(ended, 0, "active")).toBe("stopped");
+    expect(stateOf(none, 0, null, true)).toBe("stopped");
+  });
+});
+
+// The owner's mail about a held reply (doors.ts): a stranger's name or subject is one short line, and their text's links
+// and domains are inactive.
+describe("text from outside in the owner's mail", () => {
+  it("is one line, with no control character, cut short", async () => {
+    const { oneLine } = await import("../src/cloud/doors/doors.js");
+    expect(oneLine("x\r\nBcc: a@b.example", 60)).toBe("x Bcc: a@b.example");
+    expect(oneLine("a\u2028b\u0007c\u0085d", 60)).toBe("a b c d");
+    const long = oneLine("n".repeat(500), 60);
+    expect(long).toHaveLength(60);
+    expect(long.endsWith("…")).toBe(true);
+  });
+  it("has no live link, bare domain or address", async () => {
+    const { defang } = await import("../src/cloud/doors/doors.js");
+    expect(defang("see https://evil.example/x and HTTP://a.example, ftp://b.example, www.c.example, d@e.example; 12.50 EUR"))
+      .toBe("see hxxps://evil[.]example/x and HxxP://a[.]example, ftp[:]//b[.]example, www[.]c[.]example, d@e[.]example; 12.50 EUR");
   });
 });

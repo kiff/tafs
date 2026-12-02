@@ -1,0 +1,1 @@
+- tafs cloud: the mails about a door's replies keep your own site and the writer's address as written (any other site stays inactive), and a reply the taf wrote in Markdown is sent as plain text ([docs/doors.md](../docs/doors.md)).
