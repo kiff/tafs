@@ -10,6 +10,9 @@ on:
     paths: ["app/strings/**", "docs/languages.md", "ios/Tafs/**", "android/app/src/main/res/**", "android/app/src/main/kotlin/**", ".github/workflows/strings.yml"]
   pull_request:
     paths: ["app/strings/**", "docs/languages.md", "ios/Tafs/**", "android/app/src/main/res/**", "android/app/src/main/kotlin/**", ".github/workflows/strings.yml"]
+  # By hand, on a pull request's branch, when its pull_request run never started (an Actions
+  # outage): the same checks, whatever paths the branch changed.
+  workflow_dispatch:
 
 permissions:
   contents: read
