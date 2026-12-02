@@ -78,6 +78,9 @@ class FakeTransport : Transport {
 
   fun answer(key: String, status: Int, body: String = "{}", headers: Map<String, String> = emptyMap()) = queue(key, HttpResponse(status, body.toByteArray(), headers))
 
+  /** An answer of raw bytes (an image), for a body that isn't text. */
+  fun answerBytes(key: String, status: Int, body: ByteArray) = queue(key, HttpResponse(status, body, emptyMap()))
+
   /** Forgets every answer and request: a test that tries several answers in turn starts each from nothing. */
   fun reset() = synchronized(this) {
     queued.clear()

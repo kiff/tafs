@@ -117,6 +117,9 @@ fun SettingsSheet(
   codeSignInPage: String = "",
   /** Whether the new onboarding is on: Legal then opens How tafs works too (docs/onboarding.md). */
   onboarding: Boolean = bot.tafs.app.model.ONBOARDING_ON,
+  /** Account › Brand: its row shows once tafs cloud's read gives a title (`AppState.brand`), read when Account opens. */
+  onBrand: () -> Unit = {},
+  onLoadBrand: () -> Unit = {},
 ) {
   val scope = rememberCoroutineScope()
   val uri = LocalUriHandler.current
@@ -130,7 +133,7 @@ fun SettingsSheet(
   var zoneQuery by remember { mutableStateOf("") }
   var answeringTafs by remember { mutableStateOf(false) }
   val version = remember(context) { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).let { versionWords(androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(it), it.versionName) } }.getOrNull() ?: "–" }
-  LaunchedEffect(state.mode) { if (state.mode == Mode.kiff) { onLoadAlerts(); onLoadSuggestions(); onLoadAIConsent(); onLoadChromes() } }
+  LaunchedEffect(state.mode) { if (state.mode == Mode.kiff) { onLoadAlerts(); onLoadSuggestions(); onLoadAIConsent(); onLoadChromes(); onLoadBrand() } }
   // Read when Account opens, and again back from KIFF's page (turning code sign-in on happens there).
   androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { if (state.mode == Mode.kiff) onLoadCodeSignIn() }
   if (zonePicker) LaunchedEffect(zoneQuery) { kotlinx.coroutines.delay(250); onLoadTimeZones(zoneQuery) }
@@ -153,6 +156,8 @@ fun SettingsSheet(
               Value(Words.Settings.kiffAccount, account.name)
               if (!account.personal) Value(Words.Settings.accountId, account.slug)
               account.signedInAs?.let { Value(Words.Settings.signedInAs, it) }
+              // Account › Brand: the signed brand kit, in tafs cloud's words; shown once its read gives a title.
+              BrandAccountRow(state.brand, onBrand)
             }
             if (state.mode == Mode.sample) Action(Words.SignIn.withKiff, Theme.ink, onSignIn)
             if (state.approvalKeyLost) {

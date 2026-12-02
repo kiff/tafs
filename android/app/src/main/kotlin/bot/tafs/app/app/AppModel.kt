@@ -283,6 +283,11 @@ data class AppState(
   val codeSignInError: String? = null,
   val codeSignInBusy: Boolean = false,
   /**
+   * Account › Brand (docs/api.md): the account's brand kit as tafs cloud reads it, read when Account opens. Null until read, or
+   * where it couldn't be: then Account shows no Brand row, as the iPhone's row waits for the read's title.
+   */
+  val brand: bot.tafs.app.kiff.Brand? = null,
+  /**
    * KIFF keeps this session view-only (`view_only`): the phone signed in with no approval key while the person has another
    * device that approves, so it gains none here. Approving takes a new sign-in on this phone, or the other phone.
    */
@@ -4562,6 +4567,42 @@ class AppModel(
     } catch (e: Exception) {
       if (generation == accountGeneration) _state.update { it.copy(codeSignInError = Words.Settings.SignInCode.notLoaded(why = ErrorWords.of(e))) }
     }
+  }
+
+  // MARK: Account › Brand (docs/api.md, contracts/brand-kit*.json)
+
+  /** Reads the account's brand kit: the row and the screen draw it in tafs cloud's words. A failed read keeps what was read before. */
+  suspend fun loadBrand(): bot.tafs.app.kiff.Brand? {
+    if (_state.value.mode != Mode.kiff) return null
+    val generation = accountGeneration
+    val read = try { cloud.brand() } catch (e: CancellationException) { throw e } catch (_: Exception) { return _state.value.brand }
+    if (generation == accountGeneration) _state.update { it.copy(brand = read) }
+    return read
+  }
+
+  /** The kit's fields as typed, checked by tafs cloud and never kept: the check to sign, or none for an answer this phone can't read. */
+  suspend fun checkBrand(fields: kotlinx.serialization.json.JsonObject): bot.tafs.app.kiff.BrandCheck? = cloud.brandCheck(fields)
+
+  /** A picked logo, uploaded: tafs cloud draws it again as a PNG and answers its hash. */
+  suspend fun uploadBrandLogo(bytes: ByteArray): bot.tafs.app.kiff.UploadedLogo = cloud.uploadBrandLogo(bytes)
+
+  /** A signed logo's bytes, read by its hash only and kept only when they hash to it. */
+  suspend fun brandLogo(sha256: String): ByteArray? = cloud.brandLogo(sha256)
+
+  /**
+   * Signs the kit like a taf's removal: the approval key signs `kiff.request.v1` over `PUT /v1/brand` and its exact body, behind
+   * the fingerprint, with tafs cloud's prompt as the reason ([bot.tafs.app.kiff.BrandCheck.prompt]). Only a check the phone rebuilt
+   * and tied to its form is signed ([bot.tafs.app.kiff.BrandCheck.signable]); a closed prompt sends nothing. Answers the kit as read again.
+   */
+  suspend fun signBrand(check: bot.tafs.app.kiff.BrandCheck): bot.tafs.app.kiff.Brand {
+    val tenant = kiffTenant
+    if (_state.value.mode != Mode.kiff || tenant == null) throw CloudError(0, Words.Error.signInFirst)
+    val generation = accountGeneration
+    val read = cloud.putBrand(check) { method, path, body ->
+      cloud.doorSignature(tenant, method, path, body) { built -> signer.signCritical(check.prompt) { built() } }
+    }
+    if (generation == accountGeneration) _state.update { it.copy(brand = read) }
+    return read
   }
 
   /**
