@@ -641,7 +641,7 @@ step), and `signs: {card: false, words?}` when it signs the connection alone, wi
 approve it next", in the reader's language) when the card carries a draft, or when it's an app's first
 connection, before its tools: its Card can only be drafted over the tools the sign-in brings, so the card has
 no draft yet, and a Card always follows. A sign-in again (its Card is in force) and tools added to a connected
-app with no draft carry no `words`. The apps draw `words` with or without a draft. It comes from the same rule `decide`
+app with no draft carry no `words`. The apps draw `words` with or without a draft. It comes from the same rule `decideCoded`
 asks by (`stepFor`), read as the phone: the chat's read carries `Planque-Device-Signature` and what the phone can
 sign (`?can=tools_and_cards,key_and_cards`). Without the proof, or when planque refuses the
 read, the cards carry no `signs` and the apps draw them as before. A read slower than 1.5 s doesn't leave a waiting card
@@ -666,14 +666,14 @@ only use the tools allowed on its Card. tafs enforces those limits and blocks ev
 (`markWider`). It's planque's data, the same for every app: Coach is told nothing about it, and never describes a
 sign-in's access itself (`connect-an-app@29`).
 
-**Whether Approve is a tap is on the card too:** `signs.takes`, `"tap"` or `"fingerprint"`, from the key `decide`
+**Whether Approve is a tap is on the card too:** `signs.takes`, `"tap"` or `"fingerprint"`, from the key `decideCoded`
 then asks with (`takesOf`). Connecting an app (`connect`) is a tap inside an open approval window. The key or added
 tools signed with their Card (`key_and_cards`, `tools_and_cards`) always take the fingerprint. A Card alone (`cards`)
 takes the key KIFF names for its draft (`confirm_key`, read within the same 1.5 s), and the fingerprint while KIFF
 names none. When KIFF's draft can't be read, `takes` is left out. The apps draw KIFF's window words ("No fingerprint
 for the next 4 minutes", [approvals.md](approvals.md#one-fingerprint-then-taps-the-approval-window)) only on a
 `"tap"` card: on any other, Approve asks for the fingerprint, and the card doesn't say otherwise. A card whose
-Approve signs nothing is marked `{"card": false, "takes": "none"}`: `decide` answers it with no step (a connected app
+Approve signs nothing is marked `{"card": false, "takes": "none"}`: `decideCoded` answers it with no step (a connected app
 or a signed-in one with no draft, already approved or nothing new; a connection past approving). No app names the
 fingerprint over it. An app that doesn't know `"none"` draws the card as before.
 
