@@ -4290,9 +4290,10 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       // KIFF's Cards can't be read: said as a failed read, never as "no Card".
       const down = withCard({ status: 503 });
       expect(await call(down, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).toMatchObject(unread);
-      // A Card KIFF keeps no revision of: the same, and the log names the Card.
+      // A Card KIFF keeps no revision of: a retry won't help, so it's the Card not prepared (ask Coach), and the log names it.
       const norev = withCard({ revisions: { card_live: 0 } });
-      expect(await call(norev, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).toMatchObject(unread);
+      expect(await call(norev, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).toMatchObject({ status: 409,
+        body: { code: "card_not_prepared", words: "KIFF couldn't prepare a Card for version 2. Ask Coach to look at it." } });
       expect(logged.some((l) => l.includes("card_live"))).toBe(true);
       // The held calls can't be read, the Cards can: the trial's draft is prepared from the live Card.
       const held = withCard({ exceptionsStatus: 503 });
@@ -5258,10 +5259,13 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(direct.status).toBe(409);
     expect(String(direct.body.error)).toContain("need restoring first");
     expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(2);
-    // The live Cards can't be read (a Card KIFF keeps no revision of): said as a failed read, never "need restoring".
+    // The live Cards can't be read: said as that, never "need restoring". KIFF down is a failed read (try again); a Card
+    // KIFF keeps no revision of is the Card not prepared (ask Coach).
+    w.account.status = 503;
+    expect(await call(w, "POST", `/v1/tafs/${RAE}/versions/1/live`, { token: "ana" })).toMatchObject({ status: 503, body: { code: "cards_unread" } });
+    w.account.status = undefined;
     w.account.revisions = { card_rae: 0 };
-    const unread = await call(w, "POST", `/v1/tafs/${RAE}/versions/1/live`, { token: "ana" });
-    expect(unread).toMatchObject({ status: 503, body: { code: "cards_unread" } });
+    expect(await call(w, "POST", `/v1/tafs/${RAE}/versions/1/live`, { token: "ana" })).toMatchObject({ status: 409, body: { code: "card_not_prepared" } });
     expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(2);
     // The Cards are at the revisions it ran under already: a plain switch.
     w.account.revisions = { card_rae: 1 };
