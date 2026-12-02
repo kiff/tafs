@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { balanceView, COACH_JOBS_A_MONTH, type KIFFBalance, SOLO_INCLUDED_CREDITS, soloIncluded, waitingWords } from "../src/cloud/credits.js";
-import { FULL_LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
+import { FULL_LANGUAGES, type Lang, wordsIn } from "../src/cloud/words/index.js";
 import { AgentsError } from "../src/cloud/agents.js";
 import { handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -18,7 +18,7 @@ const COACH_SOLO = COACH.replace("500 credits", "1,000 credits");
 const balance = (over: Partial<KIFFBalance> = {}): KIFFBalance => ({
   kind: "solo", state: "ok", meter_pct: 40, included: 1000, used: 400, left: 600, packs_left: 0, over: 0,
   beyond: 0, beyond_cents: 0, limit_cents: 0, seats: 1, period: NOV, can_raise: false, raise_to_cents: 0,
-  can_buy: { solo: false, packs: true }, billed_by: "apple", ...over,
+  can_buy: { solo: false, packs: true }, billed_by: "apple", tier: "solo", ...over,
 });
 
 describe("the balance, in words", () => {
@@ -125,8 +125,8 @@ describe("the balance, in words", () => {
   // cloud passes it through, never deciding it, and a KIFF from before tiers offers none.
   it("passes KIFF's tiers through as buy.tiers, as the contract pins it, and never offers them on its own", () => {
     const contract = JSON.parse(readFileSync(new URL("../../contracts/tafs-balance-buy-tiers.json", import.meta.url), "utf8")) as
-      { kiff: { can_buy: KIFFBalance["can_buy"] }; answer: unknown };
-    expect(balanceView(balance({ billed_by: "google", can_buy: contract.kiff.can_buy })).balance.buy).toEqual(contract.answer);
+      { kiff: Pick<KIFFBalance, "kind" | "tier" | "can_buy">; answer: unknown };
+    expect(balanceView(balance({ billed_by: "google", tier: undefined, ...contract.kiff })).balance.buy).toEqual(contract.answer);
     // No plan: the tiers beside Solo.
     expect(balanceView(balance({ kind: "none", state: "waiting", why: "no_plan", meter_pct: null, can_buy: { solo: true, packs: false, tiers: true } })).balance.buy)
       .toEqual({ solo: true, packs: false, tiers: true, first_month: null, coach: COACH });
@@ -138,6 +138,28 @@ describe("the balance, in words", () => {
       expect(buy?.tiers, String(tiers)).toBe(false);
     }
     expect(balanceView(balance({ can_buy: { solo: false, packs: false, tiers: false } })).balance.buy).toBeNull();
+  });
+
+  // On Solo Plus or Solo Max, what a month gives names that plan, never Solo: KIFF's balance says the
+  // tier; with none, or one unknown here, it says "your plan".
+  it("names Solo's tier in what a month gives, and never calls a larger tier Solo", () => {
+    const coach = (over: Partial<KIFFBalance>, lang: Lang = "en") => balanceView(balance({ included: 3000, ...over }), lang).balance.buy?.coach;
+    expect(coach({ tier: "plus" })).toBe(COACH.replace("Solo gives you 500 credits", "Solo Plus gives you 3,000 credits"));
+    expect(coach({ tier: "max", included: 12000 })).toBe(COACH.replace("Solo gives you 500 credits", "Solo Max gives you 12,000 credits"));
+    expect(coach({ tier: "solo", included: 500 })).toBe(COACH);
+    for (const tier of [undefined, "pro", "", "Plus", "__proto__", "toString"]) {
+      expect(coach({ tier }), String(tier)).toBe(COACH.replace("Solo gives you 500 credits", "Your plan gives you 3,000 credits"));
+    }
+    expect(coach({ tier: 7 as unknown as string })).toBe(COACH.replace("Solo gives you 500 credits", "Your plan gives you 3,000 credits"));
+    // Before a plan, Solo's own line, whatever KIFF sends.
+    expect(balanceView(balance({ kind: "none", state: "waiting", why: "no_plan", meter_pct: null, tier: "plus", can_buy: { solo: true, packs: false } })).balance.buy?.coach).toBe(COACH);
+    // In every language: the tier's line names it, and neither line on a tier says Solo alone.
+    for (const lang of FULL_LANGUAGES) {
+      const plus = coach({ tier: "plus" }, lang)!, plain = coach({ tier: undefined }, lang)!;
+      expect(plus, lang).toContain("Solo Plus");
+      expect(plus.replaceAll("Solo Plus", ""), lang).not.toMatch(/Solo/);
+      expect(plain, lang).not.toMatch(/Solo/);
+    }
   });
 
   // The Credits panel shows this period and the last: with no plan and no run in either, it has

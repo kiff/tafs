@@ -42,6 +42,8 @@ export interface KIFFBalance {
   raise_to_cents: number;
   /** `once`: the pack sold once per account (the First month pack) is still on offer; absent from a KIFF before it. */
   can_buy: { solo: boolean; packs: boolean; once?: boolean; tiers?: boolean };
+  /** Solo's tier on a Solo account (`solo`, `plus` or `max`), as KIFF keeps it; absent on any other kind. */
+  tier?: string;
   billed_by: string;
 }
 
@@ -369,6 +371,21 @@ export const SOLO_INCLUDED_CREDITS = 500;
  * drifts from KIFF; on any other (no plan yet, where KIFF's `included` is 0), KIFF's catalog figure, so the offer never
  * reads "0 credits".
  */
+/** Solo's larger tiers by KIFF's id, named as KIFF's plan words name them: the same in every language. */
+const TIER_NAMES: Readonly<Record<string, string>> = { plus: "Solo Plus", max: "Solo Max" };
+
+/**
+ * What a month gives, under the store offer (`buy.coach`): Solo's line before a plan, on another kind, and on Solo's own
+ * month; on Solo Plus or Solo Max that plan by name; on a Solo account whose tier KIFF doesn't give, or gives as one this
+ * doesn't know, "your plan", so a larger tier is never called Solo.
+ */
+export function coachLine(b: Pick<KIFFBalance, "kind" | "tier">, lang: Lang, credits: string): string {
+  const w = wordsIn(lang);
+  if (b.kind !== "solo" || b.tier === "solo") return w.cr_buy_coach(credits);
+  const name = typeof b.tier === "string" && Object.hasOwn(TIER_NAMES, b.tier) ? TIER_NAMES[b.tier] : undefined;
+  return name ? w.cr_buy_coach_tier(name, credits) : w.cr_buy_coach_plan(credits);
+}
+
 export function soloIncluded(b: Pick<KIFFBalance, "kind" | "included">): number {
   return b.kind === "solo" && b.included > 0 ? b.included : SOLO_INCLUDED_CREDITS;
 }
@@ -467,7 +484,7 @@ export function balanceView(b: KIFFBalance, lang: Lang = "en", ranLately = true)
   // packs: before a plan, a lone pack that can't be bought only reads as an upsell.
   const firstMonth = b.can_buy?.once === true && b.kind === "solo" && b.can_buy.packs === true ? { ready: true, words: null } : null;
   const buy = b.can_buy && (b.can_buy.solo || b.can_buy.packs || b.can_buy.tiers === true)
-    ? { solo: b.can_buy.solo === true, packs: b.can_buy.packs === true, tiers: b.can_buy.tiers === true, first_month: firstMonth, coach: w.cr_buy_coach(c(soloIncluded(b))) } : null;
+    ? { solo: b.can_buy.solo === true, packs: b.can_buy.packs === true, tiers: b.can_buy.tiers === true, first_month: firstMonth, coach: coachLine(b, lang, c(soloIncluded(b))) } : null;
   let words: string, detail: string | null = null, warning: string | null = null, plan: string, home: string | null = null;
   switch (b.kind) {
     case "solo": {

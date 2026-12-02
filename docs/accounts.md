@@ -449,6 +449,11 @@ the spend limit, which the samples here leave out:
     "0 credits". About 4 jobs is Coach's included set-up as kiff.dev/tafs and /pricing say it
     (`COACH_JOBS_A_MONTH`); a test holds every language to it. Both apps draw the line as sent, so
     a change to it needs no build.
+  - On a larger tier of Solo, `coach` names it (`coachLine`, from KIFF's balance `tier`): "Solo Plus
+    gives you 3,000 credits every month…" (`cr_buy_coach_tier`), with the plan's name the same in
+    every language. On a Solo account whose tier KIFF doesn't give, or gives as one tafs cloud
+    doesn't know, it says "Your plan gives you…" (`cr_buy_coach_plan`), so a larger tier is never
+    called Solo. Before a plan, on another kind, and on Solo's own month it's Solo's line, as above.
 - `credits_panel` is whether Plan & usage shows the Credits panel. It's false only with no plan
   and no run this period or the last, the two periods the panel shows: an account just made has
   nothing there. If last period can't be read, it's true. An app that predates the flag shows
