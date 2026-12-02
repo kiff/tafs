@@ -11,7 +11,7 @@ export const WORDS_MAX = 280;
 // Control characters (a newline included) and the marks that reverse or isolate text direction: refused, never stripped, so
 // the taf's words can't be drawn as something other than what they say.
 const CONTROL = /\p{Cc}/u;
-const DIRECTION = /[؜‎‏\u202A-\u202E\u2066-\u2069]/u;
+const DIRECTION = /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/u;
 
 /** Whether `words` is what a hand-over may say: a string of 1 to 280 characters, no control or direction characters. */
 export function validWords(words) {

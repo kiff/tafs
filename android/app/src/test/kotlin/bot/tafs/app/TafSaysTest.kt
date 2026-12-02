@@ -42,11 +42,11 @@ class TafSaysTest {
   }
 
   @Test fun theLineIsOnePlainParagraphCappedAsKiffKeepsIt() {
-    assertEquals("Order 1042: see [this](https://x.example) <b>now</b>", KiffMapping.tafSays("Order 1042:\n\tsee [this](https://x.example) <b>now</b>\u0007"))
+    assertEquals("Order 1042: see [this](https://x.example) <b>now</b>", KiffMapping.tafSays("Order 1042:\n\tsee [this](https://x.example)\u2028<b>now</b>\u0007"))
     assertEquals(KiffMapping.TAF_REASON_MAX, KiffMapping.tafSays("a".repeat(400))?.length)
     assertEquals(KiffMapping.TAF_ABOUT_MAX, held(""","taf_about":"${"b".repeat(200)}"""").tafAbout?.length)
     // Bidi overrides and zero-width marks are dropped, so they can't reorder or hide words.
-    assertEquals("Order 1042 refund", KiffMapping.tafSays("Order 1042 \u202Erefund\u202C​"))
+    assertEquals("Order 1042 refund", KiffMapping.tafSays("Order 1042 \u202Erefund\u202C\u200B"))
     // The cap counts code points, as KIFF does: an emoji at the edge stays whole.
     val emoji = "📦"
     val capped = KiffMapping.tafSays("a".repeat(279) + emoji + "b")!!

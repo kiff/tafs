@@ -24,7 +24,7 @@ class DirectionCharacterTest {
   @Test fun visibleTakesOutDirectionAndSpacesControls() {
     assertEquals("AcmeDTL", KiffMapping.visible("Acme\u202EDTL"))
     assertEquals("DE89 3704 0044 0532 0130 00", KiffMapping.visible("\u2066DE89 3704 0044 0532 0130 00\u2069"))
-    assertEquals("abcd", KiffMapping.visible("a‎b‏c؜d"))
+    assertEquals("abcd", KiffMapping.visible("a\u200Eb\u200Fc\u061Cd"))
     assertEquals("one two ", KiffMapping.visible("one\ttwo\u0007"))
     assertEquals("شركة أكمي", KiffMapping.visible("شركة أكمي"))
     assertEquals("€150.00", KiffMapping.visible("€150.00"))

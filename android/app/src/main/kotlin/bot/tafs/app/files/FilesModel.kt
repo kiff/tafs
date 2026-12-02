@@ -34,9 +34,9 @@ sealed interface Goes {
  */
 object FileNames {
   /** U+202A–U+202E (embeddings and overrides), U+2066–U+2069 (isolates), and the marks U+200E, U+200F and U+061C. */
-  private fun isDirection(c: Char): Boolean = c in '\u202A'..'\u202E' || c in '\u2066'..'\u2069' || c == '‎' || c == '‏' || c == '؜'
+  private fun isDirection(c: Char): Boolean = c in '\u202A'..'\u202E' || c in '\u2066'..'\u2069' || c == '\u200E' || c == '\u200F' || c == '\u061C'
 
-  private fun isControl(c: Char): Boolean = Character.getType(c) == Character.CONTROL.toInt() || c == ' ' || c == ' ' || c == '﻿'
+  private fun isControl(c: Char): Boolean = Character.getType(c) == Character.CONTROL.toInt() || c == '\u2028' || c == '\u2029' || c == '\uFEFF'
 
   /** The name alone: what follows the last `/` or `\`, with control and direction characters taken out; [fallback] if nothing's left. */
   fun name(raw: String, fallback: String): String {
