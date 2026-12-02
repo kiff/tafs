@@ -15,6 +15,7 @@ while read -r id conclusion sha title; do
   f="$jobs/$id.json"
   [ -f "$f" ] || continue
   ran=$(jq -r '[.jobs[] | select(.name == "eval") | .conclusion] | first // "none"' "$f")
+  # Skipped, or with no conclusion: it measured nothing (the same rule as upgrade.yml's jobs loop).
   case "$ran" in skipped|none|null) continue ;; esac
   ref=$(grep -oE '(^|[ ,])tafs [0-9a-f]{12,40}([ ,]|$)' <<<"$title" | grep -oE '[0-9a-f]{12,40}' | head -1 || true)
   echo "$conclusion $sha $id ${ref:--}"

@@ -95,7 +95,7 @@ jobs:
           mkdir -p eval.jobs
           for id in $(jq -r '.workflow_runs[].id' eval.runs); do
             gh api "repos/kiff/agents/actions/runs/$id/jobs" > "eval.jobs/$id.json"
-            jq -e '.jobs | any(.name == "eval" and .conclusion != "skipped")' "eval.jobs/$id.json" >/dev/null && break
+            jq -e '.jobs | any(.name == "eval" and .conclusion != "skipped" and .conclusion != null)' "eval.jobs/$id.json" >/dev/null && break
           done
           read -r conclusion agents_sha run_id named <<<"$(bash .github/upgrade-measured.sh eval.runs eval.jobs)"
           if [ "$named" != - ]; then
@@ -115,7 +115,7 @@ jobs:
             [[ "$RULE_B_RUN" =~ ^[0-9]+$ ]] || { echo "::error::rule_b_run is an Eval run's id"; exit 1; }
             [ "$RULE_B_RUN" = "$run_id" ] || { echo "::error::rule_b_run $RULE_B_RUN isn't the latest completed Eval on main ($run_id)"; exit 1; }
             if [ "$conclusion" = failure ]; then
-              job=$(gh api "repos/kiff/agents/actions/runs/$run_id/jobs" --jq '.jobs | if length == 1 then .[0] else error("not one job") end')
+              job=$(gh api "repos/kiff/agents/actions/runs/$run_id/jobs" --jq '.jobs | map(select(.name == "eval")) | if length == 1 then .[0] else error("not one eval job") end')
               jq -r '.steps[] | "\(.number) \(.conclusion) \(.name)"' <<<"$job" > eval.steps
               joblog "$(jq .id <<<"$job")" > eval.log
               bash .github/upgrade-rule-b.sh eval.log eval.steps && conclusion=success
@@ -147,7 +147,7 @@ jobs:
                 || { echo "::error::the $r run $id isn't a completed Eval on main"; exit 1; }
               echo "$r $id $created $sha" >> runs
               [ "$r" != base ] || base_sha=$sha
-              job=$(gh api "repos/kiff/agents/actions/runs/$id/jobs" --jq '.jobs | if length == 1 then .[0] else error("not one job") end')
+              job=$(gh api "repos/kiff/agents/actions/runs/$id/jobs" --jq '.jobs | map(select(.name == "eval")) | if length == 1 then .[0] else error("not one eval job") end')
               jq -r '.steps[] | "\(.number) \(.conclusion) \(.name)"' <<<"$job" > "$out.steps"
               joblog "$(jq .id <<<"$job")" > "$out.log"
             }
@@ -229,8 +229,24 @@ jobs:
           tenants=$(jq -cn --arg s "$TEST_TENANTS" '$s | split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(length > 0)) | unique')
           # One pass: dry or not, every account or the test accounts. Says its counts per outcome and job, and fails on
           # any failed write.
+          # What tafs cloud writes is built by the deployed code, so before every real write the deployed commit (its
+          # tafs-commit header) must hold the same definition sources as this checkout, the ones the gate approved. A
+          # deploy that failed, hasn't finished, or landed during the wait between passes stops the run before it writes.
+          sources="runtime/src/jobs.ts runtime/src/kiff-skill.ts runtime/skills runtime/src/cloud/tafdef.ts runtime/src/cloud/setupdef.ts"
+          deployed_is_approved() {
+            local deployed
+            deployed=$(curl -sS -o /dev/null -D - --max-time 20 https://cloud.tafs.kiff.dev/v1/recipes | tr -d '\r' | awk -F': ' 'tolower($1)=="tafs-commit"{print $2}')
+            [[ "$deployed" =~ ^[0-9a-f]{7,40}$ ]] || { echo "::error::tafs cloud named no tafs-commit, so what it would write is unknown: nothing is written"; exit 1; }
+            git cat-file -e "$deployed^{commit}" 2>/dev/null || { echo "::error::tafs cloud runs $deployed, which this checkout doesn't hold (a newer deploy?): nothing is written"; exit 1; }
+            git diff --quiet "$deployed" HEAD -- $sources || {
+              echo "::error::tafs cloud runs ${deployed:0:12}, whose definitions differ from the ones approved (${GITHUB_SHA:0:12}): nothing is written. Run again once the deploy matches."
+              git diff --stat "$deployed" HEAD -- $sources || true
+              exit 1; }
+            echo "tafs cloud runs ${deployed:0:12}: the approved definitions." | tee -a "$GITHUB_STEP_SUMMARY"
+          }
           pass() {
             local dry=$1 only=$2 payload n
+            [ "$dry" = true ] || deployed_is_approved
             payload=$(jq -cn --argjson dry "$dry" '{upgrade: {dry_run: $dry}}')
             if [ "$only" = true ]; then
               n=$(jq length <<<"$tenants")
@@ -255,12 +271,15 @@ jobs:
             pass "$DRY_RUN" "$TEST_ONLY"
             exit 0
           fi
-          # Scheduled: the test accounts, then every account 30 minutes later, and only if anything would still change.
+          # Scheduled: the test accounts, then every account 30 minutes later, and only if anything would still change. The
+          # wait is for people: a lane can check a test account (Coach's answers, a held write) and cancel this run before
+          # every account is written. The pass after it checks the deployed definitions again.
           pass false true
           pass true false
           if ! jq -e '.upgraded | any(.outcome != "current")' out.json >/dev/null; then
             echo "Every account is current: nothing more to write." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          echo "Test accounts written. Every account follows at $(date -u -d '+30 min' +%H:%MZ); cancel this run before then to stop it." | tee -a "$GITHUB_STEP_SUMMARY"
           sleep 1800
           pass false false
