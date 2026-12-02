@@ -1206,7 +1206,8 @@ has just confirmed (Coach's Start, a connection's Cards, tools or a key with the
 Card at install), the app asks tafs cloud whether it keeps KIFF's alert target (`GET /v1/alerts`). Kept, or an answer that can't
 be read, does nothing; none kept registers one (the same setup call, device key, no prompt) and hands it to tafs cloud
 (`POST /v1/alerts`), so a paused run hears the owner's answer even when no phone turned alerts on. Best effort: it never fails
-the step it follows, and what doesn't finish is done at the next one.
+the step it follows, not even when this phone can't keep the hand-off (it still goes to tafs cloud), and what doesn't finish is
+done at the next one.
 
 **When Android no longer asks** (the permission was declined before), Turn on alerts shows **Turn on alerts for tafs**: why it
 matters ("…so approvals and answers reach you, on this phone and on your watch. Your watch gets its updates either way.") and

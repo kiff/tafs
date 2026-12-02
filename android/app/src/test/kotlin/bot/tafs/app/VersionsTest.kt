@@ -385,6 +385,28 @@ class VersionsTest {
     assertTrue(sent(keepAlerts).isEmpty())
   }
 
+  /** A hand-off this phone can't keep (its store refuses) neither fails the install nor stops the secret reaching tafs cloud. */
+  @Test fun aHandoffThePhoneCannotKeepNeverFailsTheInstall() = runTest {
+    cardInstall()
+    transport.answer(alertsKept, 200, """{"alerts":false}""")
+    transport.answer(alertTarget, 200, """{"id":"tgt_1","signing_secret":"whsec_abcdefghijklmnopqrstuvwxyz0123"}""")
+    transport.answer(keepAlerts, 200, """{"alerts":true}""")
+    val refusing = object : bot.tafs.app.kiff.SecretStore by secrets {
+      override fun save(value: String, account: String) {
+        if (account == AppModel.HANDOFF) error("store refused") else secrets.save(value, account)
+      }
+    }
+    secrets.save("at_1", AppModel.TOKEN)
+    secrets.save("t_01", AppModel.TENANT)
+    secrets.save("1", AppModel.KEYED)
+    secrets.save(KiffClient.fingerprint(signer.approvalPublicKeyDER), AppModel.APPROVAL_KEYED)
+    val m = testModel(auth = auth, transport = transport, secrets = refusing, signer = signer, clock = { t0 }, start = false).also { it.restore() }
+    assertTrue(m.useVersion(Version(2, "n", "setup", t0, false, "dr_1"), "refunds-1", shownDraft = "v3"))
+    assertTrue(m.state.value.versions["refunds-1"]!![1].live)
+    assertNull(m.state.value.versionErrors["refunds-1"])
+    assertTrue(String(sent(keepAlerts).single().body!!).contains("whsec_abcdefghijklmnopqrstuvwxyz0123"))
+  }
+
   @Test fun aVersionWithACardIsConfirmedInKiffByTheApprovalKeyOnTheDraftTheOwnerSawThenMadeLive() = runTest {
     reads()
     transport.answer(switch2, 200, switching("dr_1"))

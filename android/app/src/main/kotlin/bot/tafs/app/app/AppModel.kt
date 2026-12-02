@@ -3227,7 +3227,8 @@ class AppModel(
    * (`GET /v1/alerts`): one it keeps already, or an answer that can't be read, registers nothing. The registration is a setup
    * call signed by this phone's device key, with no prompt, as Turn on alerts signs it; the hand-off is kept before anything
    * else can fail, and given to tafs cloud (`POST /v1/alerts`). Best effort: what doesn't finish is done at the next signed
-   * step, or when alerts are turned on, and nothing here fails the step it follows.
+   * step, or when alerts are turned on, and nothing here fails the step it follows, not even a hand-off this phone couldn't
+   * keep (it still goes to tafs cloud).
    */
   private suspend fun keepKiffAlerts() {
     val tenant = kiffTenant ?: return
@@ -3246,10 +3247,14 @@ class AppModel(
         if (generation != accountGeneration) return
         // Kept before anything else can fail: KIFF already signs with this secret.
         handoff = AlertHandoff(tenant, target)
-        keepHandoff(handoff)
+        runCatching { keepHandoff(handoff) }
       }
       try { cloud.keepAlerts(handoff.target) } catch (e: CancellationException) { throw e } catch (_: Exception) { return }
-      if (generation == accountGeneration) keepHandoff(null)
+      if (generation == accountGeneration) runCatching { keepHandoff(null) }
+    } catch (e: CancellationException) {
+      throw e
+    } catch (_: Exception) {
+      // Anything else (the kept hand-off unreadable, say): the step it follows already succeeded.
     } finally {
       kiff.setupSigner = before
     }
