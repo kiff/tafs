@@ -10,6 +10,8 @@ on:
       - .github/upgrade-override/**
       - .github/upgrade-owner-go.sh
       - .github/upgrade-owner-go/**
+      - .github/upgrade-measured.sh
+      - .github/upgrade-measured/**
       - .github/workflows/upgrade.yml
       - .github/workflows/upgrade-gate.yml
 permissions:
@@ -29,3 +31,4 @@ jobs:
       - run: bash .github/upgrade-rule-b/test.sh
       - run: bash .github/upgrade-override/test.sh
       - run: bash .github/upgrade-owner-go/test.sh
+      - run: bash .github/upgrade-measured/test.sh

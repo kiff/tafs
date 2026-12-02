@@ -18,6 +18,11 @@ name: Upgrade
 # (tafs cloud keeps the full messages in its own log), never an account or a
 # taf.
 on:
+  # Daily, so a definition change an Eval passed reaches every account without a hand dispatch: the plain gate only (no
+  # override is ever read on a schedule), the test accounts first, then every account 30 minutes later. Not evaluated, it
+  # writes nothing and the run is red with why.
+  schedule:
+    - cron: "37 10 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -58,7 +63,8 @@ jobs:
   upgrade:
     if: github.ref == 'refs/heads/main' && vars.TAFS_CLOUD == 'on'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # A scheduled run waits 30 minutes between the test accounts and the rest.
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -82,9 +88,21 @@ jobs:
           # terminal colours the Eval's log has ("contains terminal escape sequences"), which stopped the gate.
           joblog() { curl -sSfL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/kiff/agents/actions/jobs/$1/logs"; }
-          run=$(gh api "repos/kiff/agents/actions/workflows/eval.yml/runs?branch=main&status=completed&per_page=1" --jq '.workflow_runs[0] | "\(.conclusion) \(.head_sha) \(.id)"')
-          read -r conclusion agents_sha run_id <<<"$run"
-          ref=$(gh api "repos/kiff/agents/contents/eval/tafs.ref?ref=$agents_sha" --jq .content | base64 -d | tr -d '[:space:]')
+          # The latest completed Eval on main whose eval job ran (.github/upgrade-measured.sh, tested in upgrade-gate.yml):
+          # a scheduled night on Bedrock measured nothing, so it neither opens nor closes the gate. The tafs commit it
+          # measured is the one its title names, when kiff/agents ran it on a tafs ref; else its eval/tafs.ref, as before.
+          gh api "repos/kiff/agents/actions/workflows/eval.yml/runs?branch=main&status=completed&per_page=20" > eval.runs
+          mkdir -p eval.jobs
+          for id in $(jq -r '.workflow_runs[].id' eval.runs); do
+            gh api "repos/kiff/agents/actions/runs/$id/jobs" > "eval.jobs/$id.json"
+            jq -e '.jobs | any(.name == "eval" and .conclusion != "skipped")' "eval.jobs/$id.json" >/dev/null && break
+          done
+          read -r conclusion agents_sha run_id named <<<"$(bash .github/upgrade-measured.sh eval.runs eval.jobs)"
+          if [ "$named" != - ]; then
+            ref=$(git rev-parse --verify "$named^{commit}")
+          else
+            ref=$(gh api "repos/kiff/agents/contents/eval/tafs.ref?ref=$agents_sha" --jq .content | base64 -d | tr -d '[:space:]')
+          fi
           echo "kiff/agents' latest nightly eval: $conclusion, measuring kiff/tafs@${ref:0:12}"
           git cat-file -e "$ref^{commit}"
           # The owner's rule B: that same latest run, red only where its log shows
@@ -191,7 +209,7 @@ jobs:
       - name: Refuse a real run that wasn't evaluated
         if: ${{ !inputs.dry_run && !inputs.test_accounts_only && steps.gate.outputs.evaluated != 'true' }}
         run: |
-          echo "::error::The evals haven't passed on these definitions. Move kiff/agents' eval/tafs.ref here and let the nightly pass, or run dry."
+          echo "::error::The evals haven't passed on these definitions, so nothing is written. The latest Eval that ran must be green on what main holds: kiff/agents measures tafs main once its definitions change, or dispatch the Eval by hand. Or run dry."
           exit 1
       - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
@@ -200,29 +218,49 @@ jobs:
           aws-region: eu-west-1
       - name: Upgrade the definitions
         env:
-          DRY_RUN: ${{ inputs.dry_run }}
-          TEST_ONLY: ${{ inputs.test_accounts_only }}
+          # A scheduled run has no inputs: it's a real run, the test accounts first (SCHEDULED).
+          DRY_RUN: ${{ github.event_name == 'schedule' && 'false' || inputs.dry_run }}
+          TEST_ONLY: ${{ github.event_name != 'schedule' && inputs.test_accounts_only || false }}
+          SCHEDULED: ${{ github.event_name == 'schedule' }}
           # Comma-separated account ids, kept out of this public repository and its log.
           TEST_TENANTS: ${{ secrets.UPGRADE_TEST_TENANTS }}
         run: |
           set -euo pipefail
-          payload=$(jq -cn --argjson dry "$DRY_RUN" '{upgrade: {dry_run: $dry}}')
-          if [ "$TEST_ONLY" = true ]; then
-            tenants=$(jq -cn --arg s "$TEST_TENANTS" '$s | split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(length > 0)) | unique')
-            n=$(jq length <<<"$tenants")
-            [ "$n" -gt 0 ] || { echo "::error::test_accounts_only, but the UPGRADE_TEST_TENANTS secret names no account"; exit 1; }
-            payload=$(jq -cn --argjson dry "$DRY_RUN" --argjson tenants "$tenants" '{upgrade: {dry_run: $dry, tenants: $tenants}}')
-            echo "test accounts only: $n accounts"
+          tenants=$(jq -cn --arg s "$TEST_TENANTS" '$s | split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(length > 0)) | unique')
+          # One pass: dry or not, every account or the test accounts. Says its counts per outcome and job, and fails on
+          # any failed write.
+          pass() {
+            local dry=$1 only=$2 payload n
+            payload=$(jq -cn --argjson dry "$dry" '{upgrade: {dry_run: $dry}}')
+            if [ "$only" = true ]; then
+              n=$(jq length <<<"$tenants")
+              [ "$n" -gt 0 ] || { echo "::error::test accounts only, but the UPGRADE_TEST_TENANTS secret names no account"; exit 1; }
+              payload=$(jq -cn --argjson dry "$dry" --argjson tenants "$tenants" '{upgrade: {dry_run: $dry, tenants: $tenants}}')
+              echo "test accounts only: $n accounts" | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
+            aws lambda invoke --function-name tafs-cloud --cli-binary-format raw-in-base64-out \
+              --payload "$payload" out.json >/dev/null
+            if jq -e '.errorMessage' out.json >/dev/null; then
+              echo "::error::$(jq -r .errorMessage out.json)"
+              exit 1
+            fi
+            echo "dry run: $dry" | tee -a "$GITHUB_STEP_SUMMARY"
+            # Per job too: the nightly measures Chargebacks and Setup (kiff/agents#111's setup
+            # case) only, so a change to another job's text shows here as that job's "would write".
+            jq -r '.upgraded | group_by(.outcome) | map("\(.[0].outcome): \(length)" + (if .[0].outcome == "current" then "" else " (" + (group_by(.job) | map("\(.[0].job) \(length)") | join(", ")) + ")" end)) | .[]' out.json | tee -a "$GITHUB_STEP_SUMMARY"
+            jq -r '.upgraded | map(select(.outcome == "failed")) | group_by(.error) | map("failed (\(length)), \(.[0].job): \(.[0].error | gsub("taf-[A-Za-z0-9]+"; "taf-…"))") | .[]' out.json
+            if jq -e '.upgraded | any(.outcome == "failed")' out.json >/dev/null; then exit 1; fi
+          }
+          if [ "$SCHEDULED" != true ]; then
+            pass "$DRY_RUN" "$TEST_ONLY"
+            exit 0
           fi
-          aws lambda invoke --function-name tafs-cloud --cli-binary-format raw-in-base64-out \
-            --payload "$payload" out.json >/dev/null
-          if jq -e '.errorMessage' out.json >/dev/null; then
-            echo "::error::$(jq -r .errorMessage out.json)"
-            exit 1
+          # Scheduled: the test accounts, then every account 30 minutes later, and only if anything would still change.
+          pass false true
+          pass true false
+          if ! jq -e '.upgraded | any(.outcome != "current")' out.json >/dev/null; then
+            echo "Every account is current: nothing more to write." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
-          echo "dry run: $DRY_RUN" | tee -a "$GITHUB_STEP_SUMMARY"
-          # Per job too: the nightly measures Chargebacks and Setup (kiff/agents#111's setup
-          # case) only, so a change to another job's text shows here as that job's "would write".
-          jq -r '.upgraded | group_by(.outcome) | map("\(.[0].outcome): \(length)" + (if .[0].outcome == "current" then "" else " (" + (group_by(.job) | map("\(.[0].job) \(length)") | join(", ")) + ")" end)) | .[]' out.json | tee -a "$GITHUB_STEP_SUMMARY"
-          jq -r '.upgraded | map(select(.outcome == "failed")) | group_by(.error) | map("failed (\(length)), \(.[0].job): \(.[0].error | gsub("taf-[A-Za-z0-9]+"; "taf-…"))") | .[]' out.json
-          if jq -e '.upgraded | any(.outcome == "failed")' out.json >/dev/null; then exit 1; fi
+          sleep 1800
+          pass false false

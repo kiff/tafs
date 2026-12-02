@@ -1,0 +1,12 @@
+{
+  "jobs": [
+    {
+      "name": "scheduled-on-bedrock",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "eval",
+      "conclusion": "failure"
+    }
+  ]
+}
