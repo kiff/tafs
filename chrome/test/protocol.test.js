@@ -502,7 +502,7 @@ test("a step that doesn't verify gets no signed answer; a verified one the runne
   relay.close();
 });
 
-test("the relay says it is ready only once the welcome proved planque, so a push subscription goes only to planque", async () => {
+test("the relay says it is ready only once the welcome proved planque, so what waits for planque goes only to planque", async () => {
   const p = await planque();
   let ready = 0;
   const { relay, ws } = await relayWith(p, { onReady: () => ready++ });
@@ -519,7 +519,7 @@ test("the relay says it is ready only once the welcome proved planque, so a push
   forged.relay.close();
 });
 
-test("an idle relay pings every 20 s to keep the worker up, until planque can wake it by push; a run pings either way", async () => {
+test("a relay pings every 20 s, idle or with a run on, to keep the worker up: there's no Web Push to wake it (0.2.29)", async () => {
   mock.timers.enable({ apis: ["setInterval"] });
   try {
     const p = await planque();
@@ -528,41 +528,15 @@ test("an idle relay pings every 20 s to keep the worker up, until planque can wa
     await handshake(p, ws);
     const pings = () => ws.sent.filter((m) => m.type === "ping").length;
     mock.timers.tick(20_000);
-    assert.equal(pings(), 1, "idle, no push: kept awake");
-    mock.timers.tick(20_000);
-    assert.equal(pings(), 2);
-    relay.pushed = true; // the subscription went: the push wakes it, so the worker may sleep
+    assert.equal(pings(), 1, "idle: kept awake");
+    // An answer planque kept for an earlier build's push subscription changes nothing now.
+    await ws.deliver({ type: "push_kept" });
     mock.timers.tick(40_000);
-    assert.equal(pings(), 2, "idle with a push subscription: no ping");
+    assert.equal(pings(), 3, "idle, whatever planque says of a push: kept awake");
     runner.active = true;
     mock.timers.tick(20_000);
-    assert.equal(pings(), 3, "a run pings whatever the push");
-    relay.close();
-  } finally {
-    mock.timers.reset();
-  }
-});
-
-test("an idle worker is let sleep only when planque says it keeps the push subscription, and a refusal keeps the ping going", async () => {
-  mock.timers.enable({ apis: ["setInterval"] });
-  try {
-    const p = await planque();
-    const runner = { active: false, handle: async () => ({}), stop: async () => {} };
-    const { relay, ws } = await relayWith(p, { runner });
-    await handshake(p, ws);
-    const pings = () => ws.sent.filter((m) => m.type === "ping").length;
-    mock.timers.tick(20_000);
-    assert.equal(pings(), 1, "no push yet: kept awake");
-    await ws.deliver({ type: "push_refused", code: "push_endpoint" });
-    mock.timers.tick(20_000);
-    assert.equal(pings(), 2, "refused: still kept awake");
-    await ws.deliver({ type: "push_kept" });
-    assert.equal(relay.pushed, true);
-    mock.timers.tick(40_000);
-    assert.equal(pings(), 2, "kept: the push wakes it, so no ping");
-    await ws.deliver({ type: "push_refused", code: "push_unsigned" });
-    mock.timers.tick(20_000);
-    assert.equal(pings(), 3, "a later refusal (a new subscription refused) starts it again");
+    assert.equal(pings(), 4, "a run pings too");
+    assert.equal(ws.sent.filter((m) => m.type === "push").length, 0, "no push subscription is ever sent");
     relay.close();
   } finally {
     mock.timers.reset();

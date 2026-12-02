@@ -92,7 +92,7 @@ class DoorAnswersScreenTest {
 
   /** A switch the door's service refused says so in the door's own sheet, where it was tapped, not only in the list under it. */
   @Test fun aRefusalShowsInTheDoorsOwnSheet() {
-    val refused = "This phone and the server didn't understand each other."
+    val refused = "This app and the server didn't understand each other."
     val state = AppState(doors = mapOf(taf.id to TafDoors(doors = listOf(door(DoorText(provenSenders = proven, replies = replies))), loaded = true, error = refused)))
     compose.setContent { TafsTheme { androidx.compose.foundation.layout.Column { DoorsList(taf, state, actions, "you@example.com") } } }
     compose.onAllNodesWithTag(DOOR_SHEET_ERROR).assertCountEquals(0)

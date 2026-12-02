@@ -90,7 +90,6 @@ export class Relay {
     this.nonces = new Nonces(now, nonceStore);
     this.ws = null;
     this.ready = false;
-    this.pushed = false;
     this.retries = 0;
     this.retry = null;
   }
@@ -186,12 +185,11 @@ export class Relay {
         this.connections = readConnections(m.connections);
         this.offset = clockOffset(m, this.now());
         this.retries = 0;
-        // Pinged while a run is on, and, until planque can wake this worker by push (`pushed`, set once the subscription went), all the
-        // time: traffic under 30 s keeps an MV3 worker, and so the socket, alive; an idle one is otherwise down half of each minute.
-        this.pushed = false;
-        this.pinger = setInterval(() => (this.runner.active || !this.pushed) && this.send({ type: "ping" }), PING_MS);
+        // Pinged all the time, a run on or not: traffic under 30 s keeps an MV3 worker, and so the socket, alive; an idle one is
+        // otherwise down half of each minute, and nothing else can wake it but the alarm (no Web Push, 0.2.29).
+        this.pinger = setInterval(() => this.send({ type: "ping" }), PING_MS);
         this.onChange();
-        // Connected and proved: the moment to give planque this Chrome's push subscription (push.js).
+        // Connected and proved: the moment to send what waits for planque (hand-overs, run states).
         Promise.resolve(this.onReady()).catch(() => {});
         return;
       }
@@ -204,16 +202,6 @@ export class Relay {
       return;
     }
     if (m.type === "pong") return;
-    // planque has this Chrome's push subscription (`push_kept`), or refused it (`push_refused`): only the first lets an idle worker
-    // sleep, since only then can a push wake it. A refusal keeps the idle ping going.
-    if (m.type === "push_kept") {
-      this.pushed = true;
-      return;
-    }
-    if (m.type === "push_refused") {
-      this.pushed = false;
-      return;
-    }
     // planque has the person's answer to a hand-over (or says it never will): the extension stops keeping it (hand.js).
     if (m.type === "hand_kept" || m.type === "hand_refused") {
       Promise.resolve(this.onHandMessage(m)).catch(() => {});

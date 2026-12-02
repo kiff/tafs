@@ -220,7 +220,7 @@ test("each message has its time under it and a header where a day starts, in the
 
 test("Copy writes the words from the press itself, with no permission asked for, and says when it couldn't", () => {
   const manifest = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8"));
-  assert.deepEqual(manifest.permissions, ["storage", "alarms", "scripting", "sidePanel", "tabs", "tabGroups", "webNavigation", "declarativeNetRequest", "webRequest", "notifications"], "no clipboard permission, nothing new");
+  assert.deepEqual(manifest.permissions, ["storage", "alarms", "scripting", "sidePanel", "tabs", "tabGroups", "webNavigation", "declarativeNetRequest", "webRequest"], "no clipboard or notifications permission, nothing new");
   const copy = js.slice(js.indexOf("function copyButton("), js.indexOf("function workFold("));
   assert.match(copy, /b\.onclick = async \(\) => \{\n\s*try \{\n\s*await navigator\.clipboard\.writeText\(text\);/, "inside the click");
   assert.match(copy, /b\.textContent = t\("chat_copy_selected"\);/, "a refusal is said, the words selected");

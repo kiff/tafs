@@ -11,7 +11,7 @@ from pathlib import Path
 
 MANIFEST = json.loads((Path(__file__).resolve().parent.parent / "manifest.json").read_text())
 # What the manifest must never ask for (chrome/store/privacy-practices.md, "Not requested").
-FORBIDDEN = {"debugger", "downloads", "cookies", "history", "bookmarks", "webRequestBlocking", "nativeMessaging", "clipboardRead", "activeTab"}
+FORBIDDEN = {"debugger", "downloads", "cookies", "history", "bookmarks", "webRequestBlocking", "nativeMessaging", "clipboardRead", "notifications", "activeTab"}
 
 
 class TheManifest(unittest.TestCase):
@@ -23,9 +23,9 @@ class TheManifest(unittest.TestCase):
 
     def test_asks_for_nothing_it_does_not_need(self):
         self.assertFalse(FORBIDDEN & set(MANIFEST["permissions"]), sorted(FORBIDDEN & set(MANIFEST["permissions"])))
-        # "notifications" is the permission Chrome asks of an extension that receives Web Push, silent here: KIFF's wake-up when a taf needs
-        # this Chrome (userVisibleOnly: false, Chrome 121). The extension shows no notification.
-        self.assertEqual(MANIFEST["permissions"], ["storage", "alarms", "scripting", "sidePanel", "tabs", "tabGroups", "webNavigation", "declarativeNetRequest", "webRequest", "notifications"])
+        # No "notifications" (0.2.29): the Chrome Web Store removed 0.2.28 for asking it with no notification shown, so there's no Web
+        # Push wake-up, and each permission left has a call in the code.
+        self.assertEqual(MANIFEST["permissions"], ["storage", "alarms", "scripting", "sidePanel", "tabs", "tabGroups", "webNavigation", "declarativeNetRequest", "webRequest"])
 
     def test_the_version_is_one_chrome_takes(self):
         self.assertRegex(MANIFEST["version"], r"^\d+\.\d+\.\d+$")

@@ -1399,7 +1399,7 @@
     <string name="error_not_allowed">اس اکاؤنٹ پر آپ کا کردار اس کی اجازت نہیں دیتا۔</string>
     <string name="error_offline">یہ سرور تک نہیں پہنچا۔ آن لائن ہونے پر دوبارہ کوشش کریں۔</string>
     <string name="error_on_our_side">آپ کی طرف سے کچھ کرنا نہیں؛ ہم اس پر کام کر رہے ہیں۔</string>
-    <string name="error_ours">یہ فون اور سرور ایک دوسرے کو سمجھ نہیں سکے۔ ہم اس پر کام کر رہے ہیں۔</string>
+    <string name="error_ours">یہ ایپ اور سرور ایک دوسرے کو سمجھ نہیں سکے۔ ہم اس پر کام کر رہے ہیں۔</string>
     <string name="error_request_mismatch">یہ درخواست اس سے نہیں ملتی جو وہ مانگتی ہے۔ کچھ منظور نہیں ہوا۔</string>
     <string name="error_sent_with_other_text">یہ پیغام پہلے ہی مختلف متن کے ساتھ بھیجا جا چکا ہے۔ اسے نئے پیغام کے طور پر دوبارہ بھیجیں۔</string>
     <string name="error_sign_in_code_expired">سائن اِن کوڈ کی مدت ختم ہو گئی۔ دوبارہ شروع کریں۔</string>

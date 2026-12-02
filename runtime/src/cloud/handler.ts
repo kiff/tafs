@@ -8,7 +8,7 @@ import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_P
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCreditRuns, readCredits, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
-import { actionsInForce, activeCards, cardRevisions, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
+import { actionsInForce, activeCards, cardRevisions, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange, type Notification, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
@@ -5707,7 +5707,10 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
   }
   if (sub === "try") {
     if (version.live) throw new HTTPError(409, "that version is live already");
-    const draft = await trialDraftFor(event, me, taf, version, deps);
+    const draft = await trialDraftFor(event, me, taf, version, deps, cansOf(event).includes("cardless"));
+    // No Card of its own to confirm in KIFF: the app opens the trial with none (PUT …/trial {n}), and nothing of a
+    // draft is checked, as there is none. Its calls go under the live Cards, decided and never sent: with none, refused.
+    if (draft === null) return { draft: null, cardless: true, words: wordsIn(langOf(event)).trial_cardless(n, TRIAL_IDLE_MS / (24 * 3600_000)) };
     await keepsVersionTools(event, taf, version, draft, deps);
     await payShapeHolds(event, n, draft, deps);
     await oneNewConnectionPerApp(event, taf, n, draft, deps);
@@ -5786,7 +5789,11 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // Going back without a switch: a version that ran under other Card revisions
     // goes live only once a switch has restored them, never under the Cards in
     // force, whether or not it once went live through a draft of its own.
-    if (!pending && version.cards?.length && !sameCards(await liveCards(event, taf, deps), version.cards)) {
+    // A failed read is said as one, never as "the Cards need restoring".
+    const live = !pending && version.cards?.length
+      ? await readLiveCards(event, taf, deps).catch((err: unknown) => { throw cardsUnread(wordsIn(langOf(event)), taf, n, err); })
+      : undefined;
+    if (live && !sameCards(live, version.cards!)) {
       throw new HTTPError(409, "begin the switch: this version's Cards need restoring first");
     }
     // The read its check moves to, as the owner was shown it (the switch's check_moved: its tool and grant): carried back, or none.
@@ -5886,10 +5893,20 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
     const body = parseBody(event);
     const n = Number(body.n);
     const draft = str(body.draft);
-    if (!Number.isInteger(n) || n < 1 || !draft) throw new HTTPError(400, "a trial needs its version (n) and its Card's draft");
+    if (!Number.isInteger(n) || n < 1) throw new HTTPError(400, "a trial needs its version (n) and its Card's draft");
     const version = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions.find((v) => v.n === n);
     if (!version) throw new HTTPError(404, "no such version");
     if (version.live) throw new HTTPError(409, "that version is live already");
+    if (!draft) {
+      // A trial with no Card of its own, only as Try said, worked out again now, never taken from the app: the version
+      // has no Card draft and ran under no Cards of its own (one that did is tried under them, restored), and the taf has
+      // no live Card. Anything else needs its draft confirmed in KIFF first.
+      const w = wordsIn(langOf(event));
+      if (versionDraft(taf, version) || version.cards?.length) throw new HTTPError(400, "a trial needs its version (n) and its Card's draft");
+      const cards = await readLiveCards(event, taf, deps).catch((err: unknown) => { throw cardsUnread(w, taf, n, err); });
+      if (cards.length) throw new HTTPError(400, "a trial needs its version (n) and its Card's draft");
+      return { trial: await trialFor(me, taf, await agentsCall(() => deps.agents.openTrial(me.tenantID, taf.id, n, "", member(me))), deps, langOf(event)) };
+    }
     // Only this taf's own draft, and only once KIFF has it trying: its calls then go under its trial Cards.
     const d = await draftInfo(token, draft, deps.fetch, deps.kiffBase);
     if (!d || d.agent !== taf.kiffAgent) throw new HTTPError(404, "no such draft for this taf");
@@ -5905,20 +5922,34 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
   if (sub === "install" && method === "POST") {
     const open = await openTrialOf(me, taf, deps);
     // The phone confirmed the trial's draft live in KIFF: the version goes live
-    // under it, and KIFF ended the trial with it.
-    if (!(await draftConfirmed(token, open.draft, deps.fetch, deps.kiffBase))) throw new HTTPError(409, "confirm this version's Card first");
+    // under it, and KIFF ended the trial with it. A trial with no Card of its own has none to confirm: its version goes
+    // live as /live installs one with no Card draft, on a plain tap only when nothing widens, else signed.
+    if (!open.draft) {
+      // As /live holds a version with no Card draft: a version that ran under other Card revisions goes live only once a
+      // switch has restored them, never under the Cards in force; a failed read is said as one.
+      const version = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions.find((v) => v.n === open.n);
+      // Named here, as at the open, so its Cards check is never skipped for a version that isn't listed.
+      if (!version) throw new HTTPError(404, "no such version");
+      if (version.cards?.length) {
+        const live = await readLiveCards(event, taf, deps).catch((err: unknown) => { throw cardsUnread(wordsIn(langOf(event)), taf, open.n, err); });
+        if (!sameCards(live, version.cards)) throw new HTTPError(409, "begin the switch: this version's Cards need restoring first");
+      }
+      await versionSigned(event, me, taf, open.n, await versionChangeOf(event, me, taf, open.n, undefined, deps), deps);
+    } else if (!(await draftConfirmed(token, open.draft, deps.fetch, deps.kiffBase))) throw new HTTPError(409, "confirm this version's Card first");
     // A retry after the version went live but the trial didn't end only ends the trial.
     const live = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions.find((v) => v.live)?.n;
     let went: { notMoved?: { tool: string; grant: string } } = {};
     if (live !== open.n) went = await goLive(event, me, taf, open.n, deps, shownCheckOf(parseBody(event).check));
     // Live already, but its dial not written (applyKnob failed after the switch): write it now.
     else if (taf.knobs?.[String(open.n)] && taf.knobApplied !== open.n) await applyKnob(me, taf, open.n, deps);
-    const counts = (await trialOf(token, open.draft, deps.fetch, deps.kiffBase)) ?? { calls: 0, held: 0, refused: 0 };
+    const counts = (open.draft ? await trialOf(token, open.draft, deps.fetch, deps.kiffBase) : undefined) ?? { calls: 0, held: 0, refused: 0 };
     const ended = await agentsCall(() => deps.agents.endTrial(me.tenantID, taf.id, "installed", counts));
     return { live: open.n, ended, ...(went.notMoved ? checkNotMovedOf(event, open.n, went.notMoved) : {}) };
   }
   if (sub === "" && method === "DELETE") {
     const open = await openTrialOf(me, taf, deps);
+    // A trial with no Card of its own has nothing in KIFF to end.
+    if (!open.draft) return { ended: await agentsCall(() => deps.agents.endTrial(me.tenantID, taf.id, "back", { calls: 0, held: 0, refused: 0 })) };
     const counts = await endTrialIn(token, open.draft, deps.fetch, deps.kiffBase).catch((err: unknown) => {
       if (err instanceof KIFFError && err.status === 409) throw new HTTPError(409, "KIFF couldn't end this trial's Card yet; try again");
       throw err;
@@ -5938,12 +5969,15 @@ const TRIAL_IDLE_MS = 7 * 24 * 3600_000;
  * its badge (label) and title, what the version changes, the task to try it
  * with, and when it ends unused.
  */
-export function trialView(t: Trial, taf: Taf, note: string | undefined, lang: Lang = "en"): Trial & { label: string; title: string; changed?: string; try?: string; ends: string; idle_days: number } {
+export function trialView(t: Trial, taf: Taf, note: string | undefined, lang: Lang = "en"): Trial & { label: string; title: string; changed?: string; try?: string; ends: string; idle_days: number; cardless?: true; words?: string[] } {
   const tryWith = taf.tries?.[String(t.n)];
   // kiff/agents' own, when it says them; from before it did, the week it kept then.
   const ends = t.ends ?? new Date(Date.parse(t.used) + TRIAL_IDLE_MS).toISOString();
   const idle = t.idle_days ?? TRIAL_IDLE_MS / (24 * 3600_000);
-  return { ...t, label: wordsIn(lang).trial_label, title: wordsIn(lang).trial_title(t.n), ...(note ? { changed: note } : {}), ...(tryWith ? { try: tryWith } : {}), ends, idle_days: idle };
+  // A trial with no Card of its own (no draft): its Install is /live's, with no KIFF confirmation, and its bar says what
+  // the trial is in the server's words (none of the apps' lines about a trial Card are true of it).
+  return { ...t, label: wordsIn(lang).trial_label, title: wordsIn(lang).trial_title(t.n), ...(note ? { changed: note } : {}), ...(tryWith ? { try: tryWith } : {}), ends, idle_days: idle,
+    ...(t.draft ? {} : { cardless: true as const, words: wordsIn(lang).trial_cardless(t.n, idle) }) };
 }
 
 /** The trial of a taf as the app shows it, or null: one read of its versions for the note. */
@@ -6077,12 +6111,19 @@ async function draftActions(event: HTTPEvent, draft: string, deps: Deps): Promis
   }));
 }
 
-async function trialDraftFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, version: AgentVersion, deps: Deps): Promise<string> {
+async function trialDraftFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, version: AgentVersion, deps: Deps, cardless = false): Promise<string | null> {
   const drafted = await draftFor(event, me, taf, version, false, deps);
   if (drafted) return drafted;
-  const cards = await liveCards(event, taf, deps);
   const w = wordsIn(langOf(event));
-  if (!cards.length) throw new HTTPError(409, "this taf has no Cards to try a version under", { code: "no_cards", words: w.version_no_cards_to_try(version.n) });
+  // A failed read is said as one, never as "no Card".
+  const cards = await readLiveCards(event, taf, deps).catch((err: unknown) => { throw cardsUnread(w, taf, version.n, err); });
+  if (!cards.length) {
+    // A version with no Card draft, on a taf with no live Card (a taf that works only from its door): tried with no Card
+    // of its own, for an app that can open such a trial (?can=cardless). An app from before reads no draft as an error,
+    // so it keeps the words it shows today.
+    if (cardless) return null;
+    throw new HTTPError(409, "this taf has no Cards to try a version under", { code: "no_cards", words: w.version_no_cards_to_try(version.n) });
+  }
   try {
     return await restoreDraft(bearer(event), taf.kiffAgent, cards, `${taf.name}, trying version ${version.n}`, deps.fetch, deps.kiffBase);
   } catch (err) {
@@ -6286,13 +6327,32 @@ function cardsOf(mandates: readonly Mandate[], agent: string): Mandate[] {
 
 async function liveCards(event: HTTPEvent, taf: Taf, deps: Deps): Promise<CardRevision[]> {
   try {
-    const token = bearer(event);
-    const { mandates } = await readKIFF(token, deps.fetch, deps.kiffBase);
-    return await cardRevisions(token, heldCards(mandates, taf.kiffAgent).map((c) => c.id), deps.fetch, deps.kiffBase);
+    return await readLiveCards(event, taf, deps);
   } catch (err) {
     console.error(`live cards: ${taf.id}:`, err);
     return [];
   }
+}
+
+/**
+ * The taf's live Cards at their revisions, or a throw when they can't be read: for a refusal that must not mistake a
+ * failed read for "no Card". The Cards are read alone, so a failed read of the held calls can't hide them; a Card KIFF
+ * keeps no revision of fails the read with its id, so the log names it.
+ */
+async function readLiveCards(event: HTTPEvent, taf: Taf, deps: Deps): Promise<CardRevision[]> {
+  const token = bearer(event);
+  const mandates = await readMandates(token, deps.fetch, deps.kiffBase);
+  return cardRevisions(token, heldCards(mandates, taf.kiffAgent).map((c) => c.id), deps.fetch, deps.kiffBase);
+}
+
+/**
+ * The taf's live Cards couldn't be read: 503, said in the person's words, and the reason kept in the log. A Card KIFF
+ * keeps no revision of won't read on a retry either, so it's said as the Card not prepared (409, ask Coach).
+ */
+function cardsUnread(w: ReturnType<typeof wordsIn>, taf: Taf, n: number, err: unknown): HTTPError {
+  console.error(`live cards: ${taf.id}:`, err);
+  if (err instanceof NoRevision) return cardNotPrepared(w, n, err);
+  return new HTTPError(503, `this taf's Cards couldn't be read at KIFF: ${err instanceof Error ? err.message : String(err)}`, { code: "cards_unread", words: w.cards_unread });
 }
 
 /**
@@ -10725,6 +10785,11 @@ export function withKIFFLanguage(event: HTTPEvent, deps: Deps): Deps {
 }
 
 /** The person's language for this request: their app's own, sent as Accept-Language (docs/languages.md). */
+/** What the app says it can take (?can=a,b): an answer older builds can't read is given only to one that names it. */
+function cansOf(event: HTTPEvent): string[] {
+  return (new URLSearchParams(event.rawQueryString ?? "").get("can") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+}
+
 function langOf(event: HTTPEvent): Lang {
   return languageFrom(header(event, "accept-language"));
 }

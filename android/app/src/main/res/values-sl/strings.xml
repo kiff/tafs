@@ -1501,7 +1501,7 @@
     <string name="error_not_allowed">Vaša vloga v tem računu tega ne dovoljuje.</string>
     <string name="error_offline">Ni prišlo do strežnika. Poskusite znova, ko boste povezani.</string>
     <string name="error_on_our_side">Na vaši strani ni treba storiti ničesar; smo že na tem.</string>
-    <string name="error_ours">Ta telefon in strežnik se nista razumela. Smo že na tem.</string>
+    <string name="error_ours">Ta aplikacija in strežnik se nista razumela. Smo že na tem.</string>
     <string name="error_request_mismatch">Ta zahteva se ne ujema s tem, kar zahteva. Nič ni bilo odobreno.</string>
     <string name="error_sent_with_other_text">To sporočilo je bilo že poslano z drugačnim besedilom. Pošljite ga znova kot novo sporočilo.</string>
     <string name="error_sign_in_code_expired">Koda za prijavo je potekla. Začnite znova.</string>

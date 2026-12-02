@@ -15,7 +15,6 @@ import { tafsHere } from "./coachchat.js";
 import { signedSitesOf } from "./protocol.js";
 import { Coach, reusing } from "./coach.js";
 import { withBegan } from "./chatrow.js";
-import { ensureSubscription, subscriptionOf, pushMessage } from "./push.js";
 import { HandAnswers, handMessage } from "./hand.js";
 import { RunStates, runStateMessage } from "./runstate.js";
 import { Shots } from "./shot.js";
@@ -124,21 +123,15 @@ async function wipe() {
   await chrome.storage.session.clear();
   kept.keys = null;
   kept.pairing = null;
-  // The wake-up goes with the pairing.
-  self.registration.pushManager.getSubscription().then((s) => s && s.unsubscribe()).catch(() => {});
   publish();
 }
 
-/** Gives planque this Chrome's push subscription, so it can wake this worker (push.js). Each connect, it is a few hundred bytes. */
-async function announcePush() {
-  const sub = subscriptionOf(await ensureSubscription(self.registration.pushManager, config().pushKey));
-  if (!sub || !relay || !kept.keys || !kept.pairing) return;
-  relay.send(await pushMessage(kept.keys.privateKey, sub));
-  // planque answers `push_kept` once it has it, and only then does the idle worker stop being kept awake by pings (relay.js).
-}
-
-// planque's silent push (no data): a taf needs this Chrome. The worker is awake now; connect.
-self.addEventListener("push", (event) => event.waitUntil(connect()));
+// No Web Push (0.2.29): the extension asks no `notifications` and takes no push, so a subscription an earlier build gave planque is
+// dropped here, and planque's push to it is answered gone. The alarm and the ping wake and keep the worker (docs/chrome.md).
+Promise.resolve()
+  .then(() => self.registration.pushManager && self.registration.pushManager.getSubscription())
+  .then((s) => s && s.unsubscribe())
+  .catch(() => {});
 
 async function connect() {
   await load();
@@ -150,7 +143,7 @@ async function connect() {
       get: async () => (await chrome.storage.session.get("nonces")).nonces || [],
       set: (entries) => chrome.storage.session.set({ nonces: entries }),
     };
-    relay = new Relay({ config: { ...cfg, manifestHash: await manifestHash() }, kept, runner, onUnpaired: wipe, onChange: () => publish(), onReady: async () => { await announcePush(); await sendHands(); await sendRunStates(); }, onHandMessage: (m) => handAnswers.heard(m).then((again) => again && sendHands(again)), onRunStateMessage: (m) => runStates.heard(m), nonceStore });
+    relay = new Relay({ config: { ...cfg, manifestHash: await manifestHash() }, kept, runner, onUnpaired: wipe, onChange: () => publish(), onReady: async () => { await sendHands(); await sendRunStates(); }, onHandMessage: (m) => handAnswers.heard(m).then((again) => again && sendHands(again)), onRunStateMessage: (m) => runStates.heard(m), nonceStore });
   }
   relay.connect();
 }

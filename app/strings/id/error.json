@@ -18,7 +18,7 @@
   "error.not_allowed": "Peran Anda di akun ini tidak mengizinkan hal ini.",
   "error.offline": "Tidak sampai ke server. Coba lagi setelah Anda online.",
   "error.on_our_side": "Tidak ada yang perlu dilakukan di pihak Anda; kami sedang menanganinya.",
-  "error.ours": "Ponsel ini dan server tidak saling memahami. Kami sedang menanganinya.",
+  "error.ours": "Aplikasi ini dan server tidak saling memahami. Kami sedang menanganinya.",
   "error.request_mismatch": "Permintaan ini tidak cocok dengan yang diminta. Tidak ada yang disetujui.",
   "error.sent_with_other_text": "Pesan ini sudah terkirim dengan teks berbeda. Kirim lagi sebagai pesan baru.",
   "error.sign_in_code_expired": "Kode masuk kedaluwarsa. Mulai lagi.",

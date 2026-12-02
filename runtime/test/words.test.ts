@@ -63,10 +63,12 @@ function sample(v: unknown, key = "", path = key): string[] {
   // A nested line takes its own sample arguments when it has them ("brand.sign_prompt"), else its group's.
   if (v && typeof v === "object") return Object.entries(v).flatMap(([k, x]) => sample(x, ARGS[`${path}.${k}`] ? `${path}.${k}` : key, `${path}.${k}`));
   if (typeof v !== "function") return [];
-  const f = v as (...a: unknown[]) => string;
-  if (ARGS[key]) return ARGS[key].map((a) => f(...a));
+  const f = v as (...a: unknown[]) => unknown;
+  // A function may return a list of lines (trial_cardless): each of them is a line.
+  const lines = (outs: unknown[]) => outs.flatMap((x) => sample(x, key, path));
+  if (ARGS[key]) return lines(ARGS[key].map((a) => f(...a)));
   // Every catalog function takes strings, numbers and a plural form: try both kinds for each.
-  return [f("X", "Y"), f(1, 3), f(2, "few"), f(5, "many"), f(1, "one")];
+  return lines([f("X", "Y"), f(1, 3), f(2, "few"), f(5, "many"), f(1, "one")]);
 }
 
 describe("tafs cloud's words in the languages added since, partial until written (docs/languages.md)", () => {

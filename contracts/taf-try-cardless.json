@@ -1,0 +1,37 @@
+{
+  "about": "POST /v1/tafs/{id}/versions/{n}/try?can=cardless for a version with no Card draft on a taf with no live Card (a taf that works only from its door), then PUT /v1/tafs/{id}/trial {n} with no draft: the trial with no Card of its own. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "try": {
+      "draft": null,
+      "cardless": true,
+      "words": [
+        "Version 2 runs with no Card of its own while you try it.",
+        "KIFF refuses every action it tries, and nothing is sent.",
+        "The live version keeps running.",
+        "It ends when you install it, go back, or after 7 days unused."
+      ]
+    },
+    "trial": {
+      "trial": {
+        "id": "tr1",
+        "n": 2,
+        "draft": "",
+        "session": "sess2",
+        "started": "2026-10-16T12:00:00.000Z",
+        "used": "2026-10-16T12:00:00.000Z",
+        "label": "Trial",
+        "title": "Trying version 2",
+        "changed": "Answers in the sender's language",
+        "ends": "2026-10-23T12:00:00.000Z",
+        "idle_days": 7,
+        "cardless": true,
+        "words": [
+          "Version 2 runs with no Card of its own while you try it.",
+          "KIFF refuses every action it tries, and nothing is sent.",
+          "The live version keeps running.",
+          "It ends when you install it, go back, or after 7 days unused."
+        ]
+      }
+    }
+  }
+}

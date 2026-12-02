@@ -1399,7 +1399,7 @@
     <string name="error_not_allowed">Bu hesabda sizin rolunuz buna icazə vermir.</string>
     <string name="error_offline">Serverə çatmadı. Onlayn olanda yenidən cəhd edin.</string>
     <string name="error_on_our_side">Sizin tərəfdə etməli heç nə yoxdur; biz bununla məşğuluq.</string>
-    <string name="error_ours">Bu telefon və server bir-birini başa düşmədi. Biz bununla məşğuluq.</string>
+    <string name="error_ours">Bu tətbiq və server bir-birini başa düşmədi. Biz bununla məşğuluq.</string>
     <string name="error_request_mismatch">Bu sorğu tələb etdiyi şeyə uyğun gəlmir. Heç nə təsdiqlənmədi.</string>
     <string name="error_sent_with_other_text">Bu mesaj artıq başqa mətnlə göndərilib. Onu yeni mesaj kimi yenidən göndərin.</string>
     <string name="error_sign_in_code_expired">Giriş kodunun vaxtı bitdi. Yenidən başlayın.</string>

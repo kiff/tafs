@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """The changelog's Unreleased entries, one file per pull request (CONTRIBUTING.md).
 
-A pull request adds its entry as `changes/<branch>.md`, the branch's name with
-each "/" as "-", and never edits CHANGELOG.md, so two pull requests never touch
-the same line. A change with nothing user-visible adds an empty file.
+A pull request adds its entry as one new file under `changes/`, named for the
+change (`changes/plan-words.md`) or, as before, for the branch
+(`changes/<branch>.md`, each "/" as "-"). It never edits CHANGELOG.md, so two
+pull requests never touch the same line. A change with nothing user-visible adds
+an empty file. Naming it for the change keeps branch names, which can carry
+internal names, out of the public tree.
 
     changelog.py check --base origin/main --branch <head branch>
-        In a pull request: exactly one fragment added, named for the branch,
+        In a pull request: exactly one fragment added, of any new name,
         and CHANGELOG.md untouched. A branch whose name comes back after its
         pull request merged finds its fragment on the base until the next
         fold. An empty one: filling it is its entry, and leaving it empty is
@@ -37,6 +40,20 @@ def fragment_name(branch: str) -> str:
     return f"{CHANGES}/{branch.replace('/', '-')}.md"
 
 
+def name_says(path: str) -> str | None:
+    """What in a fragment's file name the public tree mustn't say (public_text.named), or None. A name's parts are
+    joined by "-", as an internal name may be, so every run of them is read."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import public_text
+
+    parts = os.path.basename(path).removesuffix(".md").split("-")
+    for i in range(len(parts)):
+        for j in range(i + 1, len(parts) + 1):
+            if said := public_text.named("-".join(parts[i:j])):
+                return said
+    return None
+
+
 def git(*args: str, cwd: str = ROOT) -> str:
     return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout
 
@@ -61,15 +78,17 @@ def check(changed: list[tuple[str, str]], branch: str, empty_on_base: bool = Fal
         return errors
     errors = []
     if any(path == CHANGELOG for _, path in changed):
-        errors.append(f"{CHANGELOG} is edited: put the entry in {fragment_name(branch)} instead")
+        errors.append(f"{CHANGELOG} is edited: put the entry in a new fragment under {CHANGES}/ instead")
     added = [path for status, path in fragments if status.startswith("A")]
     others = [path for status, path in fragments if not status.startswith("A")]
     want = fragment_name(branch)
     if empty_on_base and not any(path == want and status.startswith("D") for status, path in fragments):
         # The name came back after its pull request merged, and its empty fragment waits for the
         # fold: filling it is this pull request's entry, and leaving it is the empty file.
+        filled_own = any(path == want and not status.startswith("A") for status, path in fragments)
         others = [path for path in others if path != want]
-        added = added or [want]
+        # Filling it makes it this pull request's entry, so a second, new fragment would be two entries.
+        added = [want] + added if filled_own else (added or [want])
     if filled_on_base and not any(path == want for _, path in fragments):
         # The name came back before the fold, and its fragment holds an earlier pull request's entry:
         # left as it is, it stands for this pull request's empty file. Changing or removing it stays
@@ -77,9 +96,14 @@ def check(changed: list[tuple[str, str]], branch: str, empty_on_base: bool = Fal
         added = added or [want]
     if others:
         errors.append(f"another pull request's fragment is changed or removed: {', '.join(others)}")
-    if added != [want]:
+    for path in added:
+        if path != want or not (empty_on_base or filled_on_base):
+            if said := name_says(path):
+                errors.append(f"{path}'s name says '{said}', which the public tree doesn't (scripts/public_text.py): name it for the change")
+    if len(added) != 1:
         found = ", ".join(added) or "none"
-        errors.append(f"add exactly one fragment, {want} (an empty file when nothing is user-visible); found: {found}")
+        errors.append(f"add exactly one fragment under {CHANGES}/, named for the change (such as {CHANGES}/plan-words.md)"
+                      f" or for the branch ({want}), an empty file when nothing is user-visible; found: {found}")
     return errors
 
 
