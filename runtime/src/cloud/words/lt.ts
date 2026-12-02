@@ -860,6 +860,12 @@ export const lt: Words = {
   cal_follow_up: "Tikrina dar kartą, kaip pats nusistatė",
   trial_label: "Bandomoji versija",
   trial_title: (n: number) => `Bandoma versija ${n}`,
+  trial_cardless: (n: number, days: number) => [
+    `${n} versija bandant veikia be savo Card.`,
+    "KIFF atmeta kiekvieną jos bandomą veiksmą, ir niekas neišsiunčiama.",
+    "Aktyvi versija toliau veikia.",
+    `Bandymas baigiasi, kai ją įdiegiate, grįžtate atgal arba po ${days} nenaudojimo dienų.`,
+  ],
   runs_title: "Jo paleidimai",
   install_no_tool: (n: number) => `Versija ${n} neįdiegta: jos suplanuota patikra skaito tai, ko dabar nepasiekia nė vienas šio taf ryšys. Paprašyk Coach pakeisti patikrą į tai, ką taf gali skaityti, tada įdiek tą versiją.`,
   install_check_changed: (n: number) => `Versija ${n} neįdiegta: tai, ką jos patikra skaitytų, pasikeitė po to, kai tai pamatėte. Peržiūrėkite versiją dar kartą ir tada ją įdiekite.`,

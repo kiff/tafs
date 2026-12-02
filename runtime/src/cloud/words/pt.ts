@@ -865,6 +865,12 @@ export const pt: Words = {
   cal_follow_up: "Verifica novamente, como definiu",
   trial_label: "Experiência",
   trial_title: (n) => `A experimentar a versão ${n}`,
+  trial_cardless: (n: number, days: number) => [
+    `A versão ${n} funciona sem um Card próprio enquanto a experimenta.`,
+    "A KIFF recusa todas as ações que tenta, e nada é enviado.",
+    "A versão ativa continua a funcionar.",
+    `O teste termina quando a instalar, voltar atrás ou após ${days} dias sem uso.`,
+  ],
   runs_title: "As suas execuções",
   install_no_tool: (n) => `A versão ${n} não foi instalada: a sua verificação prevista lê algo que nenhuma ligação deste taf alcança agora. Pode pedir ao Coach para mudar a verificação para algo que o taf consiga ler e depois instalar essa versão.`,
   install_check_changed: (n) => `A versão ${n} não foi instalada: o que a sua verificação leria mudou depois de o ter visto. Veja a versão novamente e depois instale-a.`,

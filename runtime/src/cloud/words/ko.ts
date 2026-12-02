@@ -864,6 +864,12 @@ export const ko: Words = {
   cal_follow_up: "스스로 정한 대로 다시 확인합니다",
   trial_label: "시험",
   trial_title: (n: number) => `버전 ${n} 시험 중`,
+  trial_cardless: (n: number, days: number) => [
+    `버전 ${n}은(는) 시험하는 동안 자체 Card 없이 실행됩니다.`,
+    "KIFF는 시도하는 모든 작업을 거부하며, 아무것도 보내지 않습니다.",
+    "현재 버전은 계속 실행됩니다.",
+    `설치하거나 되돌리거나 ${days}일 동안 사용하지 않으면 끝납니다.`,
+  ],
   runs_title: "실행 기록",
   install_no_tool: (n: number) => `버전 ${n}이(가) 설치되지 않았습니다: 예약 확인이 지금 이 taf의 어떤 연결로도 접근할 수 없는 것을 읽습니다. Coach에게 taf가 읽을 수 있는 것으로 확인을 바꾸도록 요청한 뒤 그 버전을 설치하세요.`,
   install_check_changed: (n: number) => `버전 ${n}이(가) 설치되지 않았습니다: 확인이 읽을 내용이 보신 뒤에 바뀌었습니다. 버전을 다시 확인한 다음 설치하세요.`,

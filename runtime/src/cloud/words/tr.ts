@@ -860,6 +860,12 @@ export const tr: Words = {
   cal_follow_up: "Kendi kurduğu gibi yeniden kontrol eder",
   trial_label: "Deneme",
   trial_title: (n: number) => `${n}. sürümü deniyor`,
+  trial_cardless: (n: number, days: number) => [
+    `${n}. sürüm, siz denerken kendi Card'ı olmadan çalışır.`,
+    "KIFF denediği her eylemi reddeder ve hiçbir şey gönderilmez.",
+    "Canlı sürüm çalışmaya devam eder.",
+    `Deneme, onu yüklediğinizde, geri döndüğünüzde ya da ${days} gün kullanılmadığında sona erer.`,
+  ],
   runs_title: "Çalıştırmaları",
   install_no_tool: (n: number) => `${n}. sürüm kurulu değil: zamanlanmış kontrolü, bu taf'ın hiçbir bağlantısının şu an erişemediği bir şeyi okuyor. Coach'tan kontrolü taf'ın okuyabileceği bir şeye çevirmesini isteyin, sonra o sürümü kurun.`,
   install_check_changed: (n: number) => `Sürüm ${n} yüklenmedi: kontrolünün okuyacağı şey siz gördükten sonra değişti. Sürüme yeniden bakın, sonra yükleyin.`,

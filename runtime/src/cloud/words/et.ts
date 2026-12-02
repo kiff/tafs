@@ -860,6 +860,12 @@ export const et: Words = {
   cal_follow_up: "Kontrollib uuesti, nagu ta endale seadis",
   trial_label: "Prooviversioon",
   trial_title: (n: number) => `Proovib versiooni ${n}`,
+  trial_cardless: (n: number, days: number) => [
+    `Versioon ${n} töötab proovimise ajal ilma oma Cardita.`,
+    "KIFF keeldub igast toimingust, mida see proovib, ja midagi ei saadeta.",
+    "Aktiivne versioon töötab edasi.",
+    `Proov lõpeb, kui selle installid, tagasi lähed või pärast ${days} kasutamata päeva.`,
+  ],
   runs_title: "Selle käivitused",
   install_no_tool: (n: number) => `Versiooni ${n} pole installitud: selle ajastatud kontroll loeb midagi, milleni ükski selle tafi ühendus praegu ei ulatu. Palu Coachil kontroll muuta millekski, mida taf saab lugeda, ja installi siis see versioon.`,
   install_check_changed: (n: number) => `Versioon ${n} pole paigaldatud: see, mida selle kontroll loeks, muutus pärast seda, kui te seda nägite. Vaadake versiooni uuesti ja seejärel paigaldage see.`,

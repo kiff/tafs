@@ -865,6 +865,12 @@ export const pl: Words = {
   cal_follow_up: "Sprawdzi ponownie, jak sam ustalił",
   trial_label: "Próba",
   trial_title: (n) => `Próba wersji ${n}`,
+  trial_cardless: (n: number, days: number) => [
+    `Wersja ${n} działa bez własnej Card, gdy ją wypróbowujesz.`,
+    "KIFF odrzuca każdą akcję, którą próbuje wykonać, i nic nie zostaje wysłane.",
+    "Aktywna wersja nadal działa.",
+    `Test kończy się, gdy ją zainstalujesz, wrócisz lub po ${days} dniach nieużywania.`,
+  ],
   runs_title: "Jego uruchomienia",
   install_no_tool: (n) => `Wersja ${n} nie została zainstalowana: jej zaplanowane sprawdzenie odczytuje coś, do czego żadne połączenie tego tafa już nie sięga. Poproś Coacha, by zmienił sprawdzenie na coś, co taf może odczytać, a potem zainstaluj tę wersję.`,
   install_check_changed: (n) => `Wersja ${n} nie została zainstalowana: to, co odczytywałoby jej sprawdzenie, zmieniło się, odkąd to zobaczyłeś. Obejrzyj wersję ponownie, a potem ją zainstaluj.`,

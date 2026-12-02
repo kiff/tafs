@@ -865,6 +865,12 @@ export const it: Words = {
   cal_follow_up: "Ricontrolla, come ha pianificato",
   trial_label: "Prova",
   trial_title: (n) => `Prova della versione ${n}`,
+  trial_cardless: (n: number, days: number) => [
+    `La versione ${n} gira senza una Card propria mentre la provi.`,
+    "KIFF rifiuta ogni azione che tenta, e non viene inviato nulla.",
+    "La versione attiva continua a funzionare.",
+    `La prova finisce quando la installi, torni indietro o dopo ${days} giorni di inutilizzo.`,
+  ],
   runs_title: "Le sue esecuzioni",
   install_no_tool: (n) => `La versione ${n} non è installata: il suo controllo previsto legge qualcosa che nessun collegamento di questo taf raggiunge più. Chiedi a Coach di cambiare il controllo con qualcosa che il taf può leggere, poi installa quella versione.`,
   install_check_changed: (n) => `La versione ${n} non è installata: ciò che il suo controllo leggerebbe è cambiato dopo che l'hai visto. Guarda di nuovo la versione, poi installala.`,

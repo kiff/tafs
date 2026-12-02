@@ -860,6 +860,12 @@ export const lv: Words = {
   cal_follow_up: "Pārbauda vēlreiz, kā pats iestatīja",
   trial_label: "Izmēģinājums",
   trial_title: (n: number) => `Izmēģina versiju ${n}`,
+  trial_cardless: (n: number, days: number) => [
+    `Versija ${n} izmēģinājuma laikā darbojas bez savas Card.`,
+    "KIFF noraida katru darbību, ko tā mēģina, un nekas netiek nosūtīts.",
+    "Aktīvā versija turpina darboties.",
+    `Izmēģinājums beidzas, kad to instalē, atgriezies vai pēc ${days} neizmantotām dienām.`,
+  ],
   runs_title: "Tā izpildes",
   install_no_tool: (n: number) => `Versija ${n} nav instalēta: tās ieplānotā pārbaude lasa kaut ko, ko neviens šī taf savienojums pašlaik nesasniedz. Palūdz Coach nomainīt pārbaudi uz kaut ko, ko taf var lasīt, un tad instalē šo versiju.`,
   install_check_changed: (n: number) => `Versija ${n} nav instalēta: tas, ko tās pārbaude lasītu, mainījās pēc tam, kad to redzējāt. Apskatiet versiju vēlreiz un tad instalējiet to.`,

@@ -865,6 +865,12 @@ export const de: Words = {
   cal_follow_up: "Prüft erneut, wie selbst festgelegt",
   trial_label: "Test",
   trial_title: (n) => `Version ${n} wird getestet`,
+  trial_cardless: (n: number, days: number) => [
+    `Version ${n} läuft während des Tests ohne eigene Card.`,
+    "KIFF lehnt jede Aktion ab, die sie versucht, und nichts wird gesendet.",
+    "Die Live-Version läuft weiter.",
+    `Der Test endet, wenn du sie installierst, zurückgehst oder nach ${days} Tagen ohne Nutzung.`,
+  ],
   runs_title: "Seine Läufe",
   install_no_tool: (n) => `Version ${n} ist nicht installiert: Ihre geplante Prüfung liest etwas, das keine Verbindung dieses tafs jetzt erreicht. Du kannst Coach bitten, die Prüfung auf etwas zu ändern, das der taf lesen kann, und dann diese Version installieren.`,
   install_check_changed: (n) => `Version ${n} ist nicht installiert: Was ihre Prüfung lesen würde, hat sich geändert, seit du es gesehen hast. Sieh dir die Version noch einmal an und installiere sie dann.`,
