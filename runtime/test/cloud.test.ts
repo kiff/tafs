@@ -4286,7 +4286,17 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const withDraft = twoVersions();
     withDraft.account.mandates = [];
     expect(await call(withDraft, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2 } })).toMatchObject({ status: 400 });
-    expect([...withCard.agents.calls, ...withDraft.agents.calls].some((c) => c.startsWith("openTrial"))).toBe(false);
+    // A version that ran under Cards of its own, now revoked (a door-only taf's earlier version): it's tried under those
+    // Cards restored, never without a Card; and a trial with no Card that's already open never installs it unrestored.
+    const ranUnder = doorOnly();
+    ranUnder.agents.versions.get(`t_acme|${RAE}`)![1]!.cards = [{ id: "card_rae", revision: 1 }];
+    expect(await call(ranUnder, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2 } })).toMatchObject({ status: 400 });
+    expect([...withCard.agents.calls, ...withDraft.agents.calls, ...ranUnder.agents.calls].some((c) => c.startsWith("openTrial"))).toBe(false);
+    const openedBefore = doorOnly();
+    await call(openedBefore, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2 } });
+    openedBefore.agents.versions.get(`t_acme|${RAE}`)![1]!.cards = [{ id: "card_rae", revision: 1 }];
+    expect(await call(openedBefore, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana" })).toMatchObject({ status: 409, body: { error: expect.stringContaining("restoring") } });
+    expect(openedBefore.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(1);
   });
 
   it("says in words why a version's Card can't be got ready to try", async () => {

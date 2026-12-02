@@ -5899,9 +5899,10 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
     if (version.live) throw new HTTPError(409, "that version is live already");
     if (!draft) {
       // A trial with no Card of its own, only as Try said, worked out again now, never taken from the app: the version
-      // has no Card draft, and the taf no live Card. Anything else needs its draft confirmed in KIFF first.
+      // has no Card draft and ran under no Cards of its own (one that did is tried under them, restored), and the taf has
+      // no live Card. Anything else needs its draft confirmed in KIFF first.
       const w = wordsIn(langOf(event));
-      if (versionDraft(taf, version)) throw new HTTPError(400, "a trial needs its version (n) and its Card's draft");
+      if (versionDraft(taf, version) || version.cards?.length) throw new HTTPError(400, "a trial needs its version (n) and its Card's draft");
       const cards = await readLiveCards(event, taf, deps).catch((err: unknown) => { throw cardsUnread(w, taf, n, err); });
       if (cards.length) throw new HTTPError(400, "a trial needs its version (n) and its Card's draft");
       return { trial: await trialFor(me, taf, await agentsCall(() => deps.agents.openTrial(me.tenantID, taf.id, n, "", member(me))), deps, langOf(event)) };
@@ -5923,8 +5924,16 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
     // The phone confirmed the trial's draft live in KIFF: the version goes live
     // under it, and KIFF ended the trial with it. A trial with no Card of its own has none to confirm: its version goes
     // live as /live installs one with no Card draft, on a plain tap only when nothing widens, else signed.
-    if (!open.draft) await versionSigned(event, me, taf, open.n, await versionChangeOf(event, me, taf, open.n, undefined, deps), deps);
-    else if (!(await draftConfirmed(token, open.draft, deps.fetch, deps.kiffBase))) throw new HTTPError(409, "confirm this version's Card first");
+    if (!open.draft) {
+      // As /live holds a version with no Card draft: a version that ran under other Card revisions goes live only once a
+      // switch has restored them, never under the Cards in force; a failed read is said as one.
+      const version = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions.find((v) => v.n === open.n);
+      if (version?.cards?.length) {
+        const live = await readLiveCards(event, taf, deps).catch((err: unknown) => { throw cardsUnread(wordsIn(langOf(event)), taf, open.n, err); });
+        if (!sameCards(live, version.cards)) throw new HTTPError(409, "begin the switch: this version's Cards need restoring first");
+      }
+      await versionSigned(event, me, taf, open.n, await versionChangeOf(event, me, taf, open.n, undefined, deps), deps);
+    } else if (!(await draftConfirmed(token, open.draft, deps.fetch, deps.kiffBase))) throw new HTTPError(409, "confirm this version's Card first");
     // A retry after the version went live but the trial didn't end only ends the trial.
     const live = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions.find((v) => v.live)?.n;
     let went: { notMoved?: { tool: string; grant: string } } = {};
