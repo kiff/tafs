@@ -860,6 +860,12 @@ export const ro: Words = {
   cal_follow_up: "Verifică din nou, cum și-a setat singur",
   trial_label: "Probă",
   trial_title: (n: number) => `Încearcă versiunea ${n}`,
+  trial_cardless: (n: number, days: number) => [
+    `Versiunea ${n} rulează fără o Card proprie cât timp o încercați.`,
+    "KIFF refuză fiecare acțiune pe care o încearcă și nu se trimite nimic.",
+    "Versiunea activă continuă să ruleze.",
+    `Încercarea se încheie când o instalați, reveniți sau după ${days} zile fără utilizare.`,
+  ],
   runs_title: "Rulările lui",
   install_no_tool: (n: number) => `Versiunea ${n} nu este instalată: verificarea ei programată citește ceva la care acum nu ajunge nicio conexiune a acestui taf. Rugați-l pe Coach să schimbe verificarea cu ceva ce taful poate citi, apoi instalați acea versiune.`,
   install_check_changed: (n: number) => `Versiunea ${n} nu este instalată: ce ar citi verificarea ei s-a schimbat după ce ați văzut. Uitați-vă din nou la versiune, apoi instalați-o.`,

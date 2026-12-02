@@ -865,6 +865,12 @@ export const nl: Words = {
   cal_follow_up: "Controleert opnieuw, zoals het zelf instelde",
   trial_label: "Proef",
   trial_title: (n) => `Versie ${n} wordt uitgeprobeerd`,
+  trial_cardless: (n: number, days: number) => [
+    `Versie ${n} draait zonder eigen Card terwijl je hem probeert.`,
+    "KIFF weigert elke actie die hij probeert, en er wordt niets verzonden.",
+    "De live versie blijft draaien.",
+    `De test eindigt als je hem installeert, teruggaat of na ${days} dagen zonder gebruik.`,
+  ],
   runs_title: "Zijn runs",
   install_no_tool: (n) => `Versie ${n} is niet geïnstalleerd: de geplande controle leest iets wat geen enkele koppeling van deze taf nu nog bereikt. Je kunt Coach vragen de controle te veranderen in iets wat de taf kan lezen, en dan die versie installeren.`,
   install_check_changed: (n) => `Versie ${n} is niet geïnstalleerd: wat de controle zou lezen, is veranderd nadat je het zag. Bekijk de versie opnieuw en installeer hem dan.`,

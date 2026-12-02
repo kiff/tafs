@@ -860,6 +860,12 @@ export const zhHant: Words = {
   cal_follow_up: "按它自己設定的再檢查一次",
   trial_label: "試用",
   trial_title: (n: number) => `正在試用版本 ${n}`,
+  trial_cardless: (n: number, days: number) => [
+    `試用期間，第 ${n} 版在沒有自己的 Card 的情況下執行。`,
+    "KIFF 會拒絕它嘗試的每個動作，不會傳送任何內容。",
+    "目前的版本會繼續執行。",
+    `在您安裝、返回，或連續 ${days} 天未使用後結束。`,
+  ],
   runs_title: "它的執行",
   install_no_tool: (n: number) => `版本 ${n} 尚未安裝：它的排程檢查讀取的東西，目前這個 taf 的任何連線都無法取得。請 Coach 把檢查改成 taf 讀得到的內容，再安裝那個版本。`,
   install_check_changed: (n: number) => `版本 ${n} 尚未安裝：它的檢查要讀取的內容在您看過之後有了變更。請再看一次這個版本，然後再安裝。`,

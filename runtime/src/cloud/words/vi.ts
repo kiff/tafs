@@ -860,6 +860,12 @@ export const vi: Words = {
   cal_follow_up: "Kiểm tra lại, như nó đã tự đặt",
   trial_label: "Dùng thử",
   trial_title: (n: number) => `Đang thử phiên bản ${n}`,
+  trial_cardless: (n: number, days: number) => [
+    `Phiên bản ${n} chạy không có Card riêng trong lúc bạn thử.`,
+    "KIFF từ chối mọi hành động mà nó thử, và không có gì được gửi.",
+    "Phiên bản đang chạy vẫn tiếp tục chạy.",
+    `Bản thử kết thúc khi bạn cài đặt, quay lại, hoặc sau ${days} ngày không dùng.`,
+  ],
   runs_title: "Các lần chạy của nó",
   install_no_tool: (n: number) => `Phiên bản ${n} chưa được cài: bước kiểm tra theo lịch của nó đọc thứ mà hiện không kết nối nào của taf này tới được. Hãy nhờ Coach đổi bước kiểm tra thành thứ taf đọc được, rồi cài phiên bản đó.`,
   install_check_changed: (n: number) => `Phiên bản ${n} chưa được cài đặt: thứ mà lần kiểm tra của nó sẽ đọc đã thay đổi sau khi bạn xem. Hãy xem lại phiên bản rồi cài đặt.`,

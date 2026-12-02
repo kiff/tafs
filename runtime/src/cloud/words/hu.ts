@@ -860,6 +860,12 @@ export const hu: Words = {
   cal_follow_up: "Újra ellenőriz, ahogy magának beállította",
   trial_label: "Próba",
   trial_title: (n: number) => `A(z) ${n}. verziót próbálja`,
+  trial_cardless: (n: number, days: number) => [
+    `A(z) ${n}. verzió saját Card nélkül fut, amíg kipróbálod.`,
+    "A KIFF minden műveletét elutasítja, és semmi nem megy ki.",
+    "Az élő verzió tovább fut.",
+    `A próba véget ér, ha telepíted, visszalépsz, vagy ${days} nap használat nélkül.`,
+  ],
   runs_title: "A futásai",
   install_no_tool: (n: number) => `A(z) ${n}. verzió nincs telepítve: az ütemezett ellenőrzése olyasmit olvas, amit ennek a tafnak most egyik kapcsolata sem ér el. Kérd meg a Coachot, hogy az ellenőrzést cserélje olyasmire, amit a taf olvasni tud, majd telepítsd azt a verziót.`,
   install_check_changed: (n: number) => `A(z) ${n}. verzió nincs telepítve: amit az ellenőrzése olvasna, megváltozott, mióta látta. Nézze meg újra a verziót, majd telepítse.`,

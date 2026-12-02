@@ -865,6 +865,12 @@ export const fr: Words = {
   cal_follow_up: "Vérifie à nouveau, comme il l'a prévu",
   trial_label: "Essai",
   trial_title: (n) => `Essai de la version ${n}`,
+  trial_cardless: (n: number, days: number) => [
+    `La version ${n} tourne sans Card à elle pendant l'essai.`,
+    "KIFF refuse chaque action qu'elle tente, et rien n'est envoyé.",
+    "La version en service continue de tourner.",
+    `L'essai prend fin quand vous l'installez, revenez en arrière ou après ${days} jours sans utilisation.`,
+  ],
   runs_title: "Ses exécutions",
   install_no_tool: (n) => `La version ${n} n'est pas installée : sa vérification prévue lit quelque chose qu'aucune connexion de ce taf n'atteint plus. Vous pouvez demander à Coach de remplacer la vérification par quelque chose que le taf peut lire, puis installer cette version.`,
   install_check_changed: (n) => `La version ${n} n'est pas installée : ce que sa vérification lirait a changé depuis que vous l'avez vu. Regardez à nouveau la version, puis installez-la.`,

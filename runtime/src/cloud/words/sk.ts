@@ -860,6 +860,12 @@ export const sk: Words = {
   cal_follow_up: "Skontroluje znova, ako si sám nastavil",
   trial_label: "Skúška",
   trial_title: (n: number) => `Skúša verziu ${n}`,
+  trial_cardless: (n: number, days: number) => [
+    `Verzia ${n} beží počas skúšania bez vlastnej Card.`,
+    "KIFF odmietne každú akciu, o ktorú sa pokúsi, a nič sa neodošle.",
+    "Aktívna verzia ďalej beží.",
+    `Skúška sa skončí, keď ju nainštalujete, vrátite sa späť alebo po ${days} dňoch bez použitia.`,
+  ],
   runs_title: "Jeho behy",
   install_no_tool: (n: number) => `Verzia ${n} nie je nainštalovaná: jej naplánovaná kontrola číta niečo, k čomu teraz nedosiahne žiadne pripojenie tohto tafu. Požiadaj Coacha, aby kontrolu zmenil na niečo, čo taf prečíta, a potom tú verziu nainštaluj.`,
   install_check_changed: (n: number) => `Verzia ${n} nie je nainštalovaná: to, čo by jej kontrola čítala, sa zmenilo, odkedy ste to videli. Pozrite si verziu znova a potom ju nainštalujte.`,

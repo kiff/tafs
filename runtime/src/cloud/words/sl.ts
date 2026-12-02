@@ -860,6 +860,12 @@ export const sl: Words = {
   cal_follow_up: "Znova preveri, kot si je sam določil",
   trial_label: "Preizkus",
   trial_title: (n: number) => `Preizkuša različico ${n}`,
+  trial_cardless: (n: number, days: number) => [
+    `Različica ${n} med preizkusom teče brez lastne Card.`,
+    "KIFF zavrne vsako dejanje, ki ga poskusi, in nič se ne pošlje.",
+    "Aktivna različica teče naprej.",
+    `Preizkus se konča, ko jo namestite, se vrnete ali po ${days} dneh neuporabe.`,
+  ],
   runs_title: "Njegova izvajanja",
   install_no_tool: (n: number) => `Različica ${n} ni nameščena: njeno načrtovano preverjanje bere nekaj, do česar zdaj ne seže nobena povezava tega tafa. Prosi Coacha, naj preverjanje spremeni v nekaj, kar taf lahko prebere, nato namesti to različico.`,
   install_check_changed: (n: number) => `Različica ${n} ni nameščena: tisto, kar bi njeno preverjanje bralo, se je spremenilo, odkar ste to videli. Znova si oglejte različico in jo nato namestite.`,

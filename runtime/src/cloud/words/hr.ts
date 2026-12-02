@@ -860,6 +860,12 @@ export const hr: Words = {
   cal_follow_up: "Ponovno provjerava, kako si je sam postavio",
   trial_label: "Probno",
   trial_title: (n: number) => `Probava verziju ${n}`,
+  trial_cardless: (n: number, days: number) => [
+    `Verzija ${n} radi bez vlastite Card dok je isprobavate.`,
+    "KIFF odbija svaku radnju koju pokuša, i ništa se ne šalje.",
+    "Aktivna verzija nastavlja raditi.",
+    `Isprobavanje završava kad je instalirate, vratite se ili nakon ${days} dana bez korištenja.`,
+  ],
   runs_title: "Njegova izvođenja",
   install_no_tool: (n: number) => `Verzija ${n} nije instalirana: njezina zakazana provjera čita nešto što sada nijedna veza ovog tafa ne doseže. Zamolite Coacha da promijeni provjeru u nešto što taf može pročitati, pa instalirajte tu verziju.`,
   install_check_changed: (n: number) => `Verzija ${n} nije instalirana: ono što bi njezina provjera čitala promijenilo se nakon što ste to vidjeli. Ponovno pogledajte verziju, a zatim je instalirajte.`,
