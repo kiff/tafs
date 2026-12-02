@@ -1,0 +1,1 @@
+- **Brand kit: the new lines in every language.** Where each field shows in the mail, the named links, the preview, the earlier-form line and the new refusals, in all 29 languages tafs cloud writes.
