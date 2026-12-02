@@ -4297,6 +4297,12 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     openedBefore.agents.versions.get(`t_acme|${RAE}`)![1]!.cards = [{ id: "card_rae", revision: 1 }];
     expect(await call(openedBefore, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana" })).toMatchObject({ status: 409, body: { error: expect.stringContaining("restoring") } });
     expect(openedBefore.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(1);
+    // A version no longer listed at the install: named as missing, and nothing goes live.
+    const gone = doorOnly();
+    await call(gone, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2 } });
+    gone.agents.versions.set(`t_acme|${RAE}`, gone.agents.versions.get(`t_acme|${RAE}`)!.filter((v) => v.n !== 2));
+    expect(await call(gone, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana" })).toMatchObject({ status: 404, body: { error: "no such version" } });
+    expect(gone.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(1);
   });
 
   it("says in words why a version's Card can't be got ready to try", async () => {

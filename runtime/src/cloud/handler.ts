@@ -5928,7 +5928,9 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
       // As /live holds a version with no Card draft: a version that ran under other Card revisions goes live only once a
       // switch has restored them, never under the Cards in force; a failed read is said as one.
       const version = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions.find((v) => v.n === open.n);
-      if (version?.cards?.length) {
+      // Named here, as at the open, so its Cards check is never skipped for a version that isn't listed.
+      if (!version) throw new HTTPError(404, "no such version");
+      if (version.cards?.length) {
         const live = await readLiveCards(event, taf, deps).catch((err: unknown) => { throw cardsUnread(wordsIn(langOf(event)), taf, open.n, err); });
         if (!sameCards(live, version.cards)) throw new HTTPError(409, "begin the switch: this version's Cards need restoring first");
       }
