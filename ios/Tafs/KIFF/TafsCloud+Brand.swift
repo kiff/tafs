@@ -370,7 +370,9 @@ extension TafsCloud {
                         guard let domain = slot.string.flatMap(Brand.emailDomain) else { return nil }
                         add(domain)
                     case "other":
-                        guard slot["label"]?.string != nil, let host = slot["url"]?.string.flatMap(Brand.httpsHost) else { return nil }
+                        // Exactly a label and a URL: a member beside them would be signed and never drawn.
+                        guard case .object(let parts) = slot, Set(parts.keys) == ["label", "url"], slot["label"]?.string != nil,
+                              let host = slot["url"]?.string.flatMap(Brand.httpsHost) else { return nil }
                         add(host)
                     default:
                         guard let host = slot.string.flatMap(Brand.httpsHost) else { return nil }

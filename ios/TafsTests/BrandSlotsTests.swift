@@ -119,6 +119,14 @@ final class BrandSlotsTests: XCTestCase {
         XCTAssertFalse(try with(["support_email": .string("help@ácme.example")], hosts: ["xn--cme-fla.example"]).signable,
                        "a domain in another form than the listed host")
         XCTAssertFalse(try with(["careers": .string("https://acme.example/jobs")], hosts: ["acme.example"]).signable, "unknown slot")
+        // The other link is exactly a label and a URL: a member beside them would be signed and never drawn.
+        XCTAssertTrue(try with(["other": .object(["label": .string("Status"), "url": .string("https://status.acme.example")])],
+                               hosts: ["status.acme.example"]).signable)
+        XCTAssertFalse(try with(["other": .object(["label": .string("Status"), "url": .string("https://status.acme.example"),
+                                                   "url2": .string("https://elsewhere.example")])],
+                                hosts: ["status.acme.example"]).signable, "a member beside label and url")
+        XCTAssertFalse(try with(["other": .string("https://status.acme.example")], hosts: ["status.acme.example"]).signable,
+                       "other as a bare URL")
         XCTAssertFalse(try with(["website": .string("http://acme.example")], hosts: ["acme.example"]).signable, "https only")
         // Hosts in another order than the slots' own.
         XCTAssertFalse(try with(["website": .string("https://a.example"), "support": .string("https://b.example")],
