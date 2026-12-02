@@ -9,9 +9,10 @@ class AscReleaseTest < Minitest::Test
   VERSION = "/v1/apps/SECRET-APP/appStoreVersions?filter[platform]=IOS&filter[versionString]=1.1"
 
   # A fake App Store Connect: answers by "method path", records every call, and lets a test change a version's state.
-  def fake(state:, release_type: "AFTER_APPROVAL", build: true, open_submission: false, open_items: [], keeps_type: true)
+  def fake(state:, release_type: "AFTER_APPROVAL", build: true, open_submission: false, open_items: [], keeps_type: true, subs: {})
     calls = []
     v = { "release" => release_type, "state" => state }
+    subs = subs.dup
     api = lambda do |method, path, _label = nil, body = nil, _ok = []|
       calls << [method, path, body]
       case "#{method} #{path}"
@@ -29,6 +30,10 @@ class AscReleaseTest < Minitest::Test
         [200, { "data" => open_submission ? [{ "id" => "SECRET-OPEN" }] : [] }]
       when "get /v1/reviewSubmissions/SECRET-OPEN/items?include=appStoreVersion"
         [200, { "data" => open_items.map { |vid| { "relationships" => { "appStoreVersion" => { "data" => vid && { "id" => vid } } } } } }]
+      when "get /v1/apps/SECRET-APP/subscriptionGroups?include=subscriptions&limit=50"
+        [200, { "data" => [{ "id" => "SECRET-G" }], "included" => subs.map { |pid, st| { "type" => "subscriptions", "id" => "SECRET-#{pid}", "attributes" => { "productId" => pid, "state" => st } } } }]
+      when "post /v1/subscriptionSubmissions"
+        pid = body[:data][:relationships][:subscription][:data][:id].sub("SECRET-", ""); subs[pid] = "WAITING_FOR_REVIEW"; [201, {}]
       when "post /v1/reviewSubmissions" then [201, { "data" => { "id" => "SECRET-S" } }]
       when "post /v1/reviewSubmissionItems" then [201, {}]
       when "patch /v1/reviewSubmissions/SECRET-S", "patch /v1/reviewSubmissions/SECRET-OPEN" then v["state"] = "WAITING_FOR_REVIEW"; [200, {}]
@@ -111,6 +116,39 @@ class AscReleaseTest < Minitest::Test
       assert_match(/already holds \d+ other item\(s\): nothing was submitted/, err.message)
       refute(calls.any? { |m, p, _| p.start_with?("/v1/reviewSubmission") && m != "get" }, "nothing added or submitted for #{items.inspect}")
     end
+  end
+
+  def run_with(api, products)
+    out = StringIO.new
+    AscRelease.run(api, "submit", "IOS", "1.1", "1.1", products: products, out: out)
+    out.string
+  end
+
+  def test_submit_sends_the_named_new_subscriptions_before_the_version_and_reads_them_back
+    ready = { "bot.tafs.soloplus.monthly" => "READY_TO_SUBMIT", "bot.tafs.solomax.monthly" => "READY_TO_SUBMIT", "bot.tafs.solo.monthly" => "APPROVED" }
+    api, calls = fake(state: "PREPARE_FOR_SUBMISSION", subs: ready)
+    text = run_with(api, %w[bot.tafs.soloplus.monthly bot.tafs.solomax.monthly])
+    order = calls.map { |m, p, _| "#{m} #{p}" }
+    sent = order.each_index.select { |i| order[i] == "post /v1/subscriptionSubmissions" }
+    assert_equal 2, sent.size
+    assert_operator sent.max, :<, order.index("patch /v1/reviewSubmissions/SECRET-S")
+    assert_includes text, "bot.tafs.soloplus.monthly: WAITING_FOR_REVIEW"
+    assert_includes text, "bot.tafs.solomax.monthly: WAITING_FOR_REVIEW"
+    refute_match(/SECRET/, text)
+  end
+
+  def test_submit_stops_when_a_ready_subscription_isnt_named_and_writes_nothing
+    api, calls = fake(state: "PREPARE_FOR_SUBMISSION", subs: { "bot.tafs.soloplus.monthly" => "READY_TO_SUBMIT", "bot.tafs.solomax.monthly" => "READY_TO_SUBMIT" })
+    err = assert_raises(AscRelease::Failure) { run_with(api, %w[bot.tafs.soloplus.monthly]) }
+    assert_match(/bot.tafs.solomax.monthly is ready to submit but not named/, err.message)
+    assert_equal ["get"], calls.map(&:first).uniq
+  end
+
+  def test_submit_refuses_a_named_product_that_isnt_ready_or_doesnt_exist
+    api, calls = fake(state: "PREPARE_FOR_SUBMISSION", subs: { "bot.tafs.soloplus.monthly" => "APPROVED" })
+    assert_raises(AscRelease::Failure) { run_with(api, %w[bot.tafs.soloplus.monthly]) }
+    assert_raises(AscRelease::Failure) { run_with(api, %w[bot.tafs.nothing]) }
+    assert_equal ["get"], calls.map(&:first).uniq
   end
 
   def test_it_prints_no_id

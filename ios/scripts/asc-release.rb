@@ -5,14 +5,17 @@
 # key, token, email or account detail (this repository is public, and so are its Actions logs).
 #
 #   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH  the API key
-#   ruby asc-release.rb release|submit IOS|MAC_OS <version> <confirm>
+#   ruby asc-release.rb release IOS|MAC_OS <version> <confirm>
+#   ruby asc-release.rb submit IOS|MAC_OS <version> <confirm> - - <product ids, comma-separated, or empty>
 #   ruby asc-release.rb prepare IOS|MAC_OS <version> <confirm> <build> <what's new folder>
 #
 # release  the version must be PENDING_DEVELOPER_RELEASE; it sends the release request, then reads the state back.
 # prepare  makes the version (releaseType MANUAL from the start), or takes it if it's still PREPARE_FOR_SUBMISSION, attaches
 #          the TestFlight build named by its number (VALID only), sets What's New in each locale from <folder>/<locale>.txt,
 #          then reads all three back; a locale the version has no localization for stops it before any What's New is set.
-# submit   the version must be PREPARE_FOR_SUBMISSION with a build; it sets releaseType MANUAL,
+# submit   new subscriptions go in with the version: each product id named must be READY_TO_SUBMIT, and any subscription
+#          that's READY_TO_SUBMIT but not named stops the run (a version never goes without a product it sells).
+#          The version must be PREPARE_FOR_SUBMISSION with a build; it sets releaseType MANUAL,
 #          reads it back (and stops unless it's MANUAL), then submits the version for review (in a new submission, or an open one holding nothing else) and reads the state back.
 #
 # The steps are in AscRelease.run, which takes the API as a function, so test_asc_release.rb runs them against canned
@@ -35,7 +38,7 @@ module AscRelease
 
   # api.(method, path, label, body = nil, ok = []) → [status, data]. `label` names the step in words, because a failure is
   # printed to a public log and a path holds ids.
-  def run(api, action, platform, version, confirm, build: nil, whats_new: {}, out: $stdout)
+  def run(api, action, platform, version, confirm, build: nil, whats_new: {}, products: [], out: $stdout)
     raise Failure, "the action is release, submit or prepare" unless %w[release submit prepare].include?(action)
     raise Failure, "the platform is IOS or MAC_OS" unless PLATFORMS.key?(platform)
     raise Failure, "the version reads like 1.0.1" unless version.to_s.match?(/\A\d+(\.\d+){1,2}\z/)
@@ -58,6 +61,7 @@ module AscRelease
       raise Failure, "#{label} is #{state}, not ready to submit (#{SUBMITTABLE.join(" or ")}): nothing was submitted" unless SUBMITTABLE.include?(state)
       build = api.("get", "/v1/appStoreVersions/#{v["id"]}/build", "the version's build", nil, [404])[1]["data"]
       raise Failure, "#{label} has no build attached: nothing was submitted" unless build.is_a?(Hash)
+      subs = new_subscriptions(api, app_id, products)
       api.("patch", "/v1/appStoreVersions/#{v["id"]}", "setting manual release",
            { data: { type: "appStoreVersions", id: v["id"], attributes: { releaseType: "MANUAL" } } })
       back = api.("get", "/v1/appStoreVersions/#{v["id"]}", "the release type")[1].dig("data", "attributes", "releaseType")
@@ -83,12 +87,40 @@ module AscRelease
              { data: { type: "reviewSubmissionItems", relationships: { reviewSubmission: { data: { type: "reviewSubmissions", id: sub["id"] } },
                                                                       appStoreVersion: { data: { type: "appStoreVersions", id: v["id"] } } } } })
       end
+      subs.each do |product, sid|
+        api.("post", "/v1/subscriptionSubmissions", "submitting #{product}",
+             { data: { type: "subscriptionSubmissions", relationships: { subscription: { data: { type: "subscriptions", id: sid } } } } })
+      end
       api.("patch", "/v1/reviewSubmissions/#{sub["id"]}", "submitting",
            { data: { type: "reviewSubmissions", id: sub["id"], attributes: { submitted: true } } })
       out.puts "#{label}: submitted for review"
+      unless subs.empty?
+        states = subscription_states(api, app_id)
+        subs.each_key { |product| out.puts "#{product}: #{states.dig(product, :state) || "unknown"}" }
+      end
     end
     now = api.("get", "/v1/appStoreVersions/#{v["id"]}", "the state after")[1].dig("data", "attributes", "appStoreState")
     out.puts "#{label}: now #{now || "unknown"}"
+  end
+
+  # The app's subscriptions by product id: {product => {id:, state:}}.
+  def subscription_states(api, app_id)
+    groups = api.("get", "/v1/apps/#{app_id}/subscriptionGroups?include=subscriptions&limit=50", "the subscriptions")[1]
+    (groups["included"] || []).select { |i| i["type"] == "subscriptions" }
+      .to_h { |i| [i.dig("attributes", "productId"), { id: i["id"], state: i.dig("attributes", "state") }] }
+  end
+
+  # The new subscriptions to send with the version, by product id: each one named must be READY_TO_SUBMIT, and every
+  # READY_TO_SUBMIT one must be named. Checked before anything is written; answers {product => subscription id}.
+  def new_subscriptions(api, app_id, products)
+    states = subscription_states(api, app_id)
+    unknown = products.reject { |p| states.key?(p) }
+    raise Failure, "no subscription #{unknown.join(", ")}: nothing was submitted" unless unknown.empty?
+    not_ready = products.reject { |p| states[p][:state] == "READY_TO_SUBMIT" }
+    raise Failure, "#{not_ready.map { |p| "#{p} is #{states[p][:state]}" }.join(", ")}, not READY_TO_SUBMIT: nothing was submitted" unless not_ready.empty?
+    unnamed = states.select { |p, v| v[:state] == "READY_TO_SUBMIT" && !products.include?(p) }.keys
+    raise Failure, "#{unnamed.join(", ")} #{unnamed.size == 1 ? "is" : "are"} ready to submit but not named: name it or nothing goes (nothing was submitted)" unless unnamed.empty?
+    products.to_h { |p| [p, states[p][:id]] }
   end
 
   # Makes or takes the version, attaches the build, sets What's New, and reads all three back. Prints no id.
@@ -172,7 +204,9 @@ if $PROGRAM_NAME == __FILE__
     [status, data]
   end
   begin
-    action, platform, version, confirm, build, folder = ARGV
+    action, platform, version, confirm, build, folder, product_list = ARGV
+    products = product_list.to_s.split(",").map(&:strip).reject(&:empty?)
+    raise AscRelease::Failure, "a product id reads like bot.tafs.soloplus.monthly" unless products.all? { |p| p.match?(/\A[a-z0-9][a-z0-9.]{0,99}\z/) }
     whats_new = {}
     if action == "prepare"
       raise AscRelease::Failure, "no What's New folder" unless folder && File.directory?(folder)
@@ -182,7 +216,7 @@ if $PROGRAM_NAME == __FILE__
         whats_new[locale] = File.read(f, encoding: "UTF-8").strip
       end
     end
-    AscRelease.run(api, action, platform, version, confirm, build: build, whats_new: whats_new)
+    AscRelease.run(api, action, platform, version, confirm, build: build, whats_new: whats_new, products: products)
   rescue AscRelease::Failure => e
     abort e.message
   rescue StandardError => e

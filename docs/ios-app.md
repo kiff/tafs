@@ -1731,6 +1731,10 @@ canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
   has no localization for stops it before any What's New is set. Screenshots stay in App Store Connect.
 - **`release`:** a version Apple approved and manual release held (`PENDING_DEVELOPER_RELEASE`) goes live. Any other state stops
   with the state, and nothing is sent.
+- **New subscriptions go in with their version:** `submit` takes `products`, the subscriptions' product ids. Each one named
+  must be `READY_TO_SUBMIT` and is submitted (`subscriptionSubmissions`) before the version, then read back. Any subscription
+  `READY_TO_SUBMIT` that isn't named stops the run before anything is written, so a version never goes to review without a
+  product it sells.
 - **`submit`:** a staged version (`PREPARE_FOR_SUBMISSION`, with a build) gets `releaseType: MANUAL`, read back before anything
   else (a version that doesn't read MANUAL is never submitted), then goes into a new review submission, or the open one
   if it holds nothing, or this version alone; an open one holding anything else stops the run, since it would go to review too.
