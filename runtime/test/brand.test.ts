@@ -1,8 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
 import { crc32, deflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { contrast, jcs, jpegSize, kitFieldsOf, kitSHA256, kitForm, linkAllowed, pngSize, type KitFields } from "../src/cloud/brand.js";
-import { type Deps, handle, type HTTPEvent } from "../src/cloud/handler.js";
+import { contrast, jcs, jpegSize, kitFieldsOf, kitHosts, kitSHA256, kitForm, linkAllowed, pngSize, type Kit, type KitFields } from "../src/cloud/brand.js";
+import { type Deps, handle, type HTTPEvent, previewMail } from "../src/cloud/handler.js";
+import { replyMail, urlsIn } from "../src/cloud/mail.js";
 import { LANGUAGES } from "../src/cloud/words/index.js";
 import { memoryCoach, memoryTafs } from "./fakes.js";
 import { contract } from "./contract.js";
@@ -312,4 +313,182 @@ describe("Account > Brand", () => {
     const held = w.coach.held.get(`t_acme#brand#logo#${logo.sha256}`)!;
     expect(held.until).toBeGreaterThan(new Date("2027-12-01T00:00:00Z").getTime());
   }, 20_000);
+});
+
+/** A shape 2 kit as an app built for named links sends it. */
+const KIT2 = {
+  ...KIT,
+  links: { website: "https://acme.example", privacy: "https://acme.example/privacy", terms: "https://acme.example/terms",
+    support: "https://help.acme.example", support_email: "Support@ACME.example", other: { label: "Status", url: "https://status.acme.example" } },
+};
+const SLOT_NAMES = ["Website", "Privacy policy", "Terms", "Support page", "Support email", "Other link", "Datenschutz", "Confidentialité"];
+
+describe("a brand kit's named links (shape 2)", () => {
+  const own = ["acme.example"];
+  const ok = (b: Record<string, unknown>) => kitFieldsOf(b, own, LANGUAGES, SLOT_NAMES);
+  const links = (b: Record<string, unknown>) => { const o = ok(b); return "fields" in o ? o.fields.links : o.refused; };
+
+  it("keeps each slot that's filled, the support email's domain lower case, and names their hosts in slot order", () => {
+    const out = ok(KIT2);
+    if (!("fields" in out)) throw new Error(JSON.stringify(out));
+    expect(out.fields.links).toEqual({ website: "https://acme.example", privacy: "https://acme.example/privacy", terms: "https://acme.example/terms",
+      support: "https://help.acme.example", support_email: "Support@acme.example", other: { label: "Status", url: "https://status.acme.example" } });
+    expect(kitHosts(out.fields)).toEqual(["acme.example", "help.acme.example", "status.acme.example"]);
+    // Empty slots are absent, never "".
+    expect(links({ ...KIT, links: { website: "", privacy: "https://acme.example/privacy", other: { label: "", url: "" } } })).toEqual({ privacy: "https://acme.example/privacy" });
+  });
+
+  it("keeps a list of links as shape 1, never turning it into slots", () => {
+    const out = ok(KIT);
+    expect("fields" in out && Array.isArray(out.fields.links)).toBe(true);
+  });
+
+  // Invariant: a named link opens only the account's own site, a store page only as its website or its other link, and the support
+  // email is an address on the domain of one of the account's email doors.
+  // Category: authority
+  // Attack: another company's privacy page, or any app's store listing, under "Privacy policy" in the account's mail; a support
+  // address on a domain the account doesn't own
+  it("refuses a slot off the account's own site, a store page outside website and other, and a support email on another domain", () => {
+    const play = "https://play.google.com/store/apps/details?id=example.acme";
+    expect(links({ ...KIT, links: { privacy: "https://evil.example/privacy" } })).toEqual({ code: "slot", slot: "privacy" });
+    expect(links({ ...KIT, links: { terms: play } })).toEqual({ code: "slot", slot: "terms" });
+    expect(links({ ...KIT, links: { support: "http://acme.example/help" } })).toEqual({ code: "slot", slot: "support" });
+    expect(links({ ...KIT, links: { website: play } })).toEqual({ website: play });
+    expect(links({ ...KIT, links: { other: { label: "Our app", url: play } } })).toEqual({ other: { label: "Our app", url: play } });
+    expect(links({ ...KIT, links: { support_email: "help@evil.example" } })).toEqual({ code: "support_email" });
+    expect(links({ ...KIT, links: { support_email: "help@mail.acme.example" } })).toEqual({ code: "support_email" });
+    expect(links({ ...KIT, links: { support_email: "not an address" } })).toEqual({ code: "support_email" });
+    expect(links({ ...KIT, links: { support_email: "a@acme.example?subject=x" } })).toEqual({ code: "support_email" });
+    // Only a local part mail will link: never one it would draw as text.
+    for (const local of ["a#b", "a%40b", "a=b", "a/b", "a&b"]) expect(links({ ...KIT, links: { support_email: `${local}@acme.example` } }), local).toEqual({ code: "support_email" });
+    expect(links({ ...KIT, links: { support_email: "first.last+help@acme.example" } })).toEqual({ support_email: "first.last+help@acme.example" });
+  });
+
+  // Invariant: the other link's label says what it is, never a web address and never another slot's name, so it can't pose as
+  // the site it doesn't open or as a named link.
+  // Category: authority
+  // Attack: "kiff.dev" over a link to another page of the account's site, or "Privacy policy" as the other link's label
+  it("refuses an other link whose label reads as an address, a host, or a slot's name in any language", () => {
+    for (const label of ["kiff.dev", "https://acme.example", "www.acme", "help@acme.example", "Visit acme.example now", "status.acme.example/x"]) {
+      expect(links({ ...KIT, links: { other: { label, url: "https://status.acme.example" } } }), label).toEqual({ code: "label_host" });
+    }
+    // A host drawn with a look-alike dot reads as a host all the same: the fullwidth, ideographic, one dot leader and small full stops.
+    for (const dot of [0xff0e, 0x3002, 0x2024, 0xfe52]) {
+      const label = `kiff${String.fromCharCode(dot)}dev`;
+      expect(links({ ...KIT, links: { other: { label, url: "https://status.acme.example" } } }), label).toEqual({ code: "label_host" });
+    }
+    // A fullwidth at sign, and fullwidth letters NFKC reads as ASCII.
+    expect(links({ ...KIT, links: { other: { label: `help${String.fromCharCode(0xff20)}acme`, url: "https://status.acme.example" } } })).toEqual({ code: "label_host" });
+    for (const label of ["Privacy policy", "privacy POLICY", "Datenschutz", "Confidentialité"]) {
+      expect(links({ ...KIT, links: { other: { label, url: "https://status.acme.example" } } }), label).toEqual({ code: "label_slot" });
+    }
+    expect(links({ ...KIT, links: { other: { label: "Status", url: "" } } })).toEqual({ code: "field_missing", field: "links.other.url" });
+    expect(links({ ...KIT, links: { other: { label: "", url: "https://status.acme.example" } } })).toEqual({ code: "field_missing", field: "links.other.label" });
+    const RLO = String.fromCharCode(0x202e);
+    expect(links({ ...KIT, links: { other: { label: `St${RLO}atus`, url: "https://status.acme.example" } } })).toEqual({ code: "hidden_characters", field: "links.other.label" });
+  });
+
+  it("draws the slots in mail by their names in the reader's language, the support email as its address, and one mailto alone", () => {
+    const out = ok(KIT2);
+    if (!("fields" in out)) throw new Error("refused");
+    const kit: Kit = { ...kitForm(out.fields), version: 2, kit_sha256: kitSHA256(out.fields), signed: { at: "2026-12-02T08:00:00Z", by: "u_ana" } };
+    const m = replyMail(kit, "en", { disclosure: "Written by an AI agent.", body: "Hello.", live: own });
+    expect(m.text).toContain("Website: https://acme.example · Privacy policy: https://acme.example/privacy · Terms: https://acme.example/terms · Support page: https://help.acme.example · Support email: Support@acme.example · Status: https://status.acme.example");
+    const hrefs = urlsIn(m.html!).filter((u) => u.attr === "href").map((u) => u.value);
+    expect(hrefs.filter((h) => h.startsWith("mailto:"))).toEqual(["mailto:Support@acme.example"]);
+    for (const h of hrefs.filter((h) => !h.startsWith("mailto:"))) expect(new URL(h).hostname.endsWith("acme.example")).toBe(true);
+    expect(m.html).toContain(">Privacy policy</a>");
+    expect(m.html).toContain(">Support@acme.example</a>");
+  });
+});
+
+describe("Account > Brand, named links and the preview", () => {
+  it("checks and signs a shape 2 kit, reads it back with each link's host, and a shape 1 kit stays shape 1", async () => {
+    const w = world();
+    const check = await w.call("POST", "/v1/brand/check", KIT2);
+    expect(check.status).toBe(200);
+    expect(check.body.hosts_ascii).toEqual(["acme.example", "help.acme.example", "status.acme.example"]);
+    expect(check.body.prompt).toContain("help.acme.example");
+    expect(check.body.signed_form.links.support_email).toBe("Support@acme.example");
+    contract("brand-kit-v2-check", "POST /v1/brand/check with named links (a kit's shape 2): the request, then the answer. Each slot is absent when empty; hosts_ascii lists every URL's host and the support email's domain, once each, in slot order.", { request: KIT2, answer: check.body });
+    const put = await w.call("PUT", "/v1/brand", { ...check.body.signed_form, kit_sha256: check.body.kit_sha256 }, { signed: true });
+    expect(put.status).toBe(200);
+    const read = (await w.call("GET", "/v1/brand")).body;
+    expect(read.kit.shape).toBe(2);
+    expect(read.kit.links.support_email).toEqual({ address: "Support@acme.example", host_ascii: "acme.example", host: "acme.example" });
+    expect(read.kit.links.website).toEqual({ url: "https://acme.example", host_ascii: "acme.example", host: "acme.example" });
+    expect(read.words.slots.privacy).toBe("Privacy policy");
+    expect(read.words.where.slots.privacy).toBe("In the footer of every mail, as 'Privacy policy'.");
+    expect(read.words.where.accent).toMatch(/line above the footer/);
+    expect(read.words.preview).toEqual({ title: "How your mail looks", note: "A preview: nothing is sent or kept." });
+    expect(read.words.reshape).toMatch(/signed in the earlier form/);
+    contract("brand-kit-v2", "GET /v1/brand once a shape 2 kit (named links) is signed: kit.shape 2, kit.links by slot with each URL's host in both forms, and the words the screen draws beside each field and slot.", read);
+    // A shape 1 body from a build out now is signed as shape 1: the server never turns a list into slots.
+    const one = await w.call("POST", "/v1/brand/check", KIT);
+    expect(Array.isArray(one.body.signed_form.links)).toBe(true);
+    expect((await w.call("PUT", "/v1/brand", { ...one.body.signed_form, kit_sha256: one.body.kit_sha256 }, { signed: true })).status).toBe(200);
+    expect((await w.call("GET", "/v1/brand")).body.kit.shape).toBe(1);
+  });
+
+  it("words each new refusal, with its code", async () => {
+    const w = world();
+    const call = (links: unknown) => w.call("POST", "/v1/brand/check", { ...KIT, links });
+    expect((await call({ privacy: "https://evil.example/p" })).body).toMatchObject({ code: "brand_slot", error: "Privacy policy isn't a link tafs can use: it must start with https:// and be on your own site." });
+    expect((await call({ website: "https://evil.example" })).body.error).toBe("Website isn't a link tafs can use: it must start with https:// and be on your own site or an app store page.");
+    expect((await call({ support_email: "a@evil.example" })).body).toMatchObject({ code: "brand_support_email", error: "The support email must be on the domain of one of your email doors." });
+    expect((await call({ other: { label: "acme.example", url: "https://acme.example/x" } })).body).toMatchObject({ code: "brand_label_host" });
+    expect((await call({ other: { label: "Terms", url: "https://acme.example/x" } })).body).toMatchObject({ code: "brand_label_slot" });
+  });
+
+  // Invariant: the preview is the draft drawn as real mail is, for the people who manage the account only, never kept or cached,
+  // its logo only one uploaded to this account and inlined, so the apps' view loads nothing; a burst is refused.
+  // Category: authority
+  // Attack: a preview used to fetch a remote image, to draw another account's logo, as a cached page, or as a free renderer at volume
+  it("previews a draft as real mail, never kept, its logo inlined from this account's uploads only, 30 a minute", async () => {
+    const w = world();
+    const logo = (await w.call("POST", "/v1/brand/logo", { data: PNG.toString("base64") })).body;
+    const draft = { ...KIT2, logo_sha256: logo.sha256 };
+    const r = await w.call("POST", "/v1/brand/preview", draft);
+    expect(r.status).toBe(200);
+    expect(r.raw.headers?.["cache-control"]).toBe("no-store");
+    const { reply, owner } = r.body as { reply: { html: string; text: string }; owner: { html: string; text: string } };
+    // Every src is a data: URI; every href the kit's own or the one mailto.
+    for (const u of [...urlsIn(reply.html), ...urlsIn(owner.html)]) {
+      if (u.attr === "src") expect(u.value.startsWith("data:image/png;base64,")).toBe(true);
+      else expect(u.value.startsWith("mailto:") || new URL(u.value).hostname.endsWith("acme.example")).toBe(true);
+    }
+    // The same HTML real mail carries, the logo's part named in place of cid:logo and nothing else.
+    const out = kitFieldsOf(draft, ["acme.example"], LANGUAGES);
+    if (!("fields" in out)) throw new Error("refused");
+    const kit: Kit = { ...kitForm(out.fields), version: 0, kit_sha256: kitSHA256(out.fields), signed: { at: "2026-12-01T12:00:00.000Z", by: "u_ana" } };
+    const real = replyMail(kit, "en", { disclosure: "Written by an AI agent on behalf of Acme support.", body: "Hello,\n\nThanks for your message. Here is the answer to your question.", live: ["acme.example"] });
+    expect(reply.html.split(`src="data:image/png;base64,`).length).toBe(2);
+    expect(reply.html.replace(/src="data:image\/png;base64,[^"]+"/, 'src="cid:logo"')).toBe(real.html);
+    expect(previewMail({ text: "t", html: '<img src="cid:logo" width="36">x' }, undefined)).toEqual({ html: "x", text: "t" });
+    // Nothing kept: no kit after a preview.
+    expect((await w.call("GET", "/v1/brand")).body.kit).toBeNull();
+    // A logo this account didn't upload is refused, as on sign.
+    expect((await w.call("POST", "/v1/brand/preview", { ...KIT2, logo_sha256: "c".repeat(64) })).body).toMatchObject({ code: "brand_logo_unknown" });
+    // Only those who manage the account's tafs.
+    expect((await w.call("POST", "/v1/brand/preview", KIT2, { token: "vi" })).status).toBe(403);
+    // 30 a minute per account.
+    let last = 0;
+    for (let i = 0; i < 30; i++) last = (await w.call("POST", "/v1/brand/preview", KIT2)).status;
+    expect(last).toBe(429);
+  }, 30_000);
+
+  // Invariant: the preview's limit fails closed: a store that can't count refuses the preview, never draws it unlimited.
+  // Category: authority
+  // Attack: previews drawn at volume while the store is unhealthy, each a mail rendered with a logo inlined
+  it("refuses a preview when the store can't count it", async () => {
+    for (const fail of ["append", "get"] as const) {
+      const w = world();
+      // The store fails on the preview's count alone (a store down altogether fails the route's first read, refusing too).
+      const c = w.coach as unknown as Record<string, (k: string, ...rest: unknown[]) => Promise<unknown>>;
+      const real = c[fail]!.bind(w.coach);
+      c[fail] = async (k: string, ...rest: unknown[]) => { if (k.includes("#brand-preview#")) throw new Error("store down"); return real(k, ...rest); };
+      const r = await w.call("POST", "/v1/brand/preview", KIT2);
+      expect(r, fail).toMatchObject({ status: 503, body: { code: "brand_preview_unavailable", error: "tafs couldn't draw the preview here. Try again later." } });
+    }
+  });
 });

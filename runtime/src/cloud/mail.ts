@@ -12,7 +12,8 @@
  *    script, form, frame or object;
  *  - the AI line comes first, in both parts, as text.
  */
-import type { Kit } from "./brand.js";
+import { type Kit, kitLinksDrawn } from "./brand.js";
+import { brandWordsIn, type Lang } from "./words/index.js";
 
 /** A mail as the provider sends it: the plain text always, the HTML and its logo only with a kit. */
 export interface Drawn {
@@ -90,9 +91,9 @@ function frame(kit: Kit, lang: string, inner: string): string {
   const head = `<tr><td style="background:${ink};color:#ffffff;padding:16px 24px;font:700 16px/1.3 Helvetica,Arial,sans-serif">` +
     (kit.logo_sha256 ? `<img src="cid:logo" width="36" height="36" alt="" style="vertical-align:middle;margin-right:12px;border:0">` : "") +
     `<span style="vertical-align:middle">${escapeHTML(kit.name)}</span></td></tr>`;
-  const links = kit.links.map((l) => {
-    const href = hrefOf(l.url);
-    return href ? `<a href="${href}" style="color:#6a6660">${escapeHTML(l.label)}</a>` : escapeHTML(l.label);
+  const links = footerLinks(kit, lang).map((l) => {
+    const href = l.href.startsWith("mailto:") ? mailtoOf(l.href) : hrefOf(l.href);
+    return href ? `<a href="${href}" style="color:#6a6660">${escapeHTML(l.shown)}</a>` : escapeHTML(l.shown);
   }).join(" · ");
   const foot = `<tr><td style="border-top:3px solid ${accent};background:#faf8f3;padding:14px 24px 18px;font:12px/1.5 Helvetica,Arial,sans-serif;color:#6a6660">` +
     [footerIn(kit, lang), companyLine(kit), links].filter(Boolean).map((x, i) => `<div${i ? ' style="margin-top:4px"' : ""}>${i === 2 ? x : escapeHTML(x)}</div>`).join("") + "</td></tr>";
@@ -102,9 +103,31 @@ function frame(kit: Kit, lang: string, inner: string): string {
     `${head}${inner}${foot}</table></body></html>`;
 }
 
+/**
+ * The kit's links as the footer shows them, in order: shape 1's by their own label; shape 2's slots by their name in the
+ * mail's language ("Website", "Privacy policy"), the support email as the address itself, `other` by its label.
+ */
+function footerLinks(kit: Kit, lang: string): Array<{ shown: string; href: string; plain: string }> {
+  const names = brandWordsIn(lang as Lang).slots as Record<string, string>;
+  return kitLinksDrawn(kit.links).map((l) => {
+    if (l.text !== undefined) return { shown: l.text, href: l.href, plain: `${names[l.slot ?? ""] ?? l.text}: ${l.text}` };
+    const shown = l.label ?? names[l.slot ?? ""] ?? l.href;
+    return { shown, href: l.href, plain: `${shown}: ${l.href}` };
+  });
+}
+
+/**
+ * The support email's href: `mailto:` and the one address alone, nothing after it (no subject, body or second address);
+ * undefined for anything else, which is then shown as text.
+ */
+function mailtoOf(href: string): string | undefined {
+  const m = /^mailto:([A-Za-z0-9._+-]{1,64}@[a-z0-9.-]+\.[a-z]{2,63})$/i.exec(href);
+  return m ? `mailto:${escapeHTML(m[1]!)}` : undefined;
+}
+
 /** The plain-text footer: the kit's line, company and links, under a signature separator. */
 function plainFooter(kit: Kit, lang: string): string {
-  const lines = [footerIn(kit, lang), companyLine(kit), kit.links.map((l) => `${l.label}: ${l.url}`).join(" · ")].filter(Boolean);
+  const lines = [footerIn(kit, lang), companyLine(kit), footerLinks(kit, lang).map((l) => l.plain).join(" · ")].filter(Boolean);
   return lines.length ? `\n\n-- \n${lines.join("\n")}` : "";
 }
 
