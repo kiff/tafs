@@ -549,11 +549,18 @@ above. The app shows the words. Builds from before this show `words` as for any 
     billing gets **Manage**, Apple's own Subscriptions page, where a change between plans Apple
     sells beside Solo is made. KIFF's `change_note` is drawn beside each other plan there, and only
     there.
-  - Otherwise KIFF's `billed_elsewhere` says where the plan is changed, with no control. KIFF sends
-    that line for every plan a store bills, whichever app reads it, so where the app changes the plan
-    (the App Store on iPhone and iPad, Google Play on Android), **Manage** stands in its place for
-    whoever manages billing, and nobody else is shown a line naming the app they're in. The Mac
-    shows the plans with no control at all.
+  - **Android buys no tier in the app either.** On a plan Google Play bills, someone who manages
+    billing gets **Manage**, Play's own subscriptions page, where a change between plans is made,
+    and KIFF's `change_note` beside each other plan there, and only there (`PlansPanel`,
+    `changesPlanHere`). KIFF's `billed_elsewhere` comes with every store-billed plan, so on a plan
+    Google Play bills Android never draws it: someone who doesn't manage billing sees the list with
+    no control. A row that doesn't read is left out, never the store, and KIFF's words go through
+    `visible`. Tests: `PlansTest`.
+  - KIFF sends `billed_elsewhere` for every plan a store bills, whichever app reads it, so neither
+    phone draws it on a plan its own store bills: there, whoever manages billing gets **Manage** in
+    its place (the App Store on iPhone and iPad, Google Play on Android), and nobody else is shown a
+    line naming the app they're in. A plan the other store bills shows KIFF's `billed_elsewhere` and
+    no control. The Mac shows the plans with no control at all.
 
 ### Under the hood
 

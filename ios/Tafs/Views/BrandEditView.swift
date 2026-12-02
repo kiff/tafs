@@ -5,13 +5,6 @@ import UIKit
 /// The kit's fields as the owner types them, before tafs cloud checks them (`POST /v1/brand/check`). Never signed as typed:
 /// the sign sheet draws tafs cloud's normalised `signed_form`, and that is what's hashed and signed.
 struct BrandDraft: Equatable {
-    struct Link: Equatable, Identifiable {
-        let id = UUID()
-        var label = ""
-        var url = ""
-        static func == (a: Link, b: Link) -> Bool { a.label == b.label && a.url == b.url }
-    }
-
     var name = ""
     var signature = ""
     var legalName = ""
@@ -22,13 +15,19 @@ struct BrandDraft: Equatable {
     var footer: [String: String] = [:]
     var accent = ""
     var ink = ""
-    var links: [Link] = []
+    /// The named links (shape 2), by slot (`website`, `privacy`, `terms`, `support`, `support_email`), as typed; "" for none.
+    var slots: [String: String] = [:]
+    /// The other link: its label and URL, as typed.
+    var otherLabel = ""
+    var otherURL = ""
     /// The logo by the SHA-256 tafs cloud gave it, "" for none.
     var logoSHA256 = ""
 
     init() {}
 
-    /// From the signed kit, as read (`Kit.readable`: drawn == signed), or empty for a first kit.
+    /// From the signed kit, as read (`Kit.readable`: drawn == signed), or empty for a first kit. A kit signed in the earlier
+    /// form (shape 1) brings every field but its links, which have no slot of their own: the screen says so (`reshape`),
+    /// and the sign sheet shows exactly what the new form signs.
     init(_ kit: TafsCloud.Brand.Kit?) {
         guard let kit else { return }
         name = kit.name
@@ -40,7 +39,12 @@ struct BrandDraft: Equatable {
         footer = kit.footer
         accent = kit.accent
         ink = kit.ink
-        links = kit.links.map { Link(label: $0.label, url: $0.url) }
+        if let named = kit.slots {
+            for (key, page) in named.pages { slots[key] = page.url }
+            if let email = named.supportEmail { slots["support_email"] = email.address }
+            otherLabel = named.other?.label ?? ""
+            otherURL = named.other?.url ?? ""
+        }
         logoSHA256 = kit.logo?.sha256 ?? ""
     }
 
@@ -53,10 +57,25 @@ struct BrandDraft: Equatable {
                                 "address": .string(address), "vat": .string(vat)]),
             "footer": .object(footer.mapValues { .string($0) }),
             "colours": .object(["accent": .string(accent), "ink": .string(ink)]),
-            "links": .array(links.map { .object(["label": .string($0.label), "url": .string($0.url)]) }),
+            "links": links,
             "logo_sha256": .string(logoSHA256),
         ])
     }
+
+    /// The named links as tafs cloud checks them: each slot only when something's typed in it, so an empty one is absent,
+    /// and the other link when either its label or its URL is (tafs cloud refuses one half, in its words).
+    var links: JCS.Value {
+        var o: [String: JCS.Value] = [:]
+        for key in TafsCloud.Brand.Slots.pageKeys + ["support_email"] {
+            if let value = slots[key], !Self.blank(value) { o[key] = .string(value) }
+        }
+        if !Self.blank(otherLabel) || !Self.blank(otherURL) {
+            o["other"] = .object(["label": .string(otherLabel), "url": .string(otherURL)])
+        }
+        return .object(o)
+    }
+
+    private static func blank(_ s: String) -> Bool { s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 }
 
 /// Account › Brand › Change (docs/api.md): the owner types the kit, tafs cloud checks it, and the sign sheet shows exactly
@@ -77,6 +96,10 @@ struct BrandEditView: View {
     @State private var line: String?
     @State private var check: TafsCloud.BrandCheck?
     @State private var signing = false
+    /// The draft drawn as the real mail, read again a moment after each change; none until it's read.
+    @State private var preview: TafsCloud.BrandPreview?
+    /// tafs cloud's words for why the draft can't be previewed as it is (a field it refuses).
+    @State private var previewLine: String?
 
     init(brand: TafsCloud.Brand, signed: @escaping (TafsCloud.Brand) -> Void) {
         self.brand = brand
@@ -88,14 +111,21 @@ struct BrandEditView: View {
 
     var body: some View {
         Form {
+            // A kit signed in the earlier form: its links have no slot here, and signing again uses the named ones.
+            if brand.kit?.shape == 1, let reshape = w.reshape {
+                Section {
+                    Text(reshape).scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("brand.reshape")
+                }
+            }
             // Who the mail is from (the name, signature and company lines), apart from how it looks (the logo and colours).
             Section {
-                field("name", $draft.name, help: w.help["name"])
-                field("signature", $draft.signature, help: w.help["signature"])
+                field("name", $draft.name, help: w.help["name"], shows: w.whereLines["name"])
+                field("signature", $draft.signature, help: w.help["signature"], shows: w.whereLines["signature"])
                 field("legal_name", $draft.legalName, help: w.help["legal_name"])
                 field("registry", $draft.registry, help: w.help["registry"])
                 field("address", $draft.address, help: w.help["address"])
-                field("vat", $draft.vat, help: w.help["vat"])
+                field("vat", $draft.vat, help: w.help["vat"], shows: w.whereLines["company"])
             }
             Section {
                 logoRow
@@ -114,26 +144,45 @@ struct BrandEditView: View {
                     }
                     .accessibilityIdentifier("brand.footer-add")
                 }
+                if let shows = w.whereLines["footer"] { Text(shows).scaledFont(13).foregroundColor(Theme.dim) }
             }
+            // The named links: each slot by its name, where it shows, and the keyboard its value takes.
             Section {
-                ForEach($draft.links) { $link in
-                    VStack(alignment: .leading, spacing: 6) {
-                        DriveField(w.fields["links"] ?? "", text: $link.label)
-                        DriveField("https://", text: $link.url)
-                            .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                        if let remove = w.actions["link_remove"] {
-                            Button(remove, role: .destructive) { draft.links.removeAll { $0.id == link.id } }
-                                .scaledFont(13)
-                        }
-                    }
+                ForEach(TafsCloud.Brand.Slots.pageKeys, id: \.self) { key in
+                    slotField(key, "https://", keyboard: .URL)
                 }
-                if let add = w.actions["link_add"], draft.links.count < (brand.limits.linksMax ?? 4) {
-                    Button(add) { draft.links.append(BrandDraft.Link()) }.accessibilityIdentifier("brand.link-add")
+                slotField("support_email", "", keyboard: .emailAddress)
+                VStack(alignment: .leading, spacing: 4) {
+                    DriveField(w.slots["other"] ?? "", text: $draft.otherLabel).accessibilityIdentifier("brand.slot.other.label")
+                    DriveField("https://", text: $draft.otherURL)
+                        .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .accessibilityIdentifier("brand.slot.other.url")
+                    if let shows = w.whereSlots["other"] { Text(shows).scaledFont(13).foregroundColor(Theme.dim) }
                 }
             } header: {
                 Text(w.fields["links"] ?? "")
             } footer: {
                 if let help = w.help["links"] { Text(help) }
+            }
+            // The draft as the real mail, drawn by tafs cloud a moment after each change: no script, no network.
+            if let title = w.previewTitle {
+                Section {
+                    if let preview {
+                        MailPreviewView(html: preview.replyHTML)
+                            .frame(height: 460)
+                            .accessibilityIdentifier("brand.preview")
+                    } else if previewLine == nil {
+                        ProgressView().frame(maxWidth: .infinity)
+                    }
+                    if let previewLine {
+                        Text(previewLine).scaledFont(13).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("brand.preview-line")
+                    }
+                } header: {
+                    Text(title)
+                } footer: {
+                    if let note = w.previewNote { Text(note) }
+                }
             }
             if let line {
                 Section {
@@ -154,6 +203,7 @@ struct BrandEditView: View {
         .scrollContentBackground(.hidden)
         .screenBackground()
         .navigationTitle(w.actions["edit"] ?? w.title ?? "")
+        .task(id: draft) { await readPreview() }
         .onChange(of: photo) { item in
             guard let item else { return }
             Task { await upload(item) }
@@ -180,12 +230,45 @@ struct BrandEditView: View {
         }
         .disabled(busy)
         if let help = w.help["logo"] { Text(help).scaledFont(13).foregroundColor(Theme.dim) }
+        if let shows = w.whereLines["logo"] { Text(shows).scaledFont(13).foregroundColor(Theme.dim) }
     }
 
-    private func field(_ key: String, _ text: Binding<String>, help: String? = nil) -> some View {
+    /// A field, with tafs cloud's line for what it is and, beside it, where it shows in the mail.
+    private func field(_ key: String, _ text: Binding<String>, help: String? = nil, shows: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             DriveField(w.fields[key] ?? "", text: text).accessibilityIdentifier("brand.field.\(key)")
             if let help { Text(help).scaledFont(13).foregroundColor(Theme.dim) }
+            if let shows { Text(shows).scaledFont(13).foregroundColor(Theme.dim) }
+        }
+    }
+
+    /// A named link: the slot's name over its value, with the keyboard it takes and where it shows.
+    private func slotField(_ key: String, _ prompt: String, keyboard: UIKeyboardType) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(w.slots[key] ?? "").scaledFont(13).foregroundColor(Theme.soft)
+            DriveField(prompt, text: Binding(get: { draft.slots[key] ?? "" }, set: { draft.slots[key] = $0 }))
+                .keyboardType(keyboard).textInputAutocapitalization(.never).autocorrectionDisabled()
+                .accessibilityLabel(w.slots[key] ?? "")
+                .accessibilityIdentifier("brand.slot.\(key)")
+            if let shows = w.whereSlots[key] { Text(shows).scaledFont(13).foregroundColor(Theme.dim) }
+        }
+    }
+
+    /// The draft as the real mail, read a moment after the last change (tafs cloud allows a few a minute): its HTML, or
+    /// tafs cloud's words for a field it refuses. An earlier preview stays while the next is read.
+    private func readPreview() async {
+        guard w.previewTitle != nil else { return }
+        try? await Task.sleep(nanoseconds: 900_000_000)
+        guard !Task.isCancelled else { return }
+        do {
+            let read = try await model.cloud.brandPreview(draft.fields)
+            guard !Task.isCancelled else { return }
+            preview = read
+            previewLine = nil
+        } catch {
+            guard !Task.isCancelled else { return }
+            preview = nil
+            previewLine = Self.refusalLine(error)
         }
     }
 
@@ -206,6 +289,7 @@ struct BrandEditView: View {
                 .accessibilityIdentifier("brand.colour.\(key)")
             }
             if let help = w.help[key] { Text(help).scaledFont(13).foregroundColor(Theme.dim) }
+            if let shows = w.whereLines[key] { Text(shows).scaledFont(13).foregroundColor(Theme.dim) }
         }
     }
 
@@ -310,13 +394,14 @@ struct BrandSignSheet: View {
                         }
                     }
                 }
-                // Every signed link, by its label and URL, as it goes into each mail.
-                if let links = check.signedForm["links"]?.array, !links.isEmpty {
+                // Every signed link, by its name (a slot's, or the label signed with it) and its value, as it goes into each mail.
+                let links = Self.links(check.signedForm, words: words)
+                if !links.isEmpty {
                     Section(words.fields["links"] ?? "") {
                         ForEach(Array(links.enumerated()), id: \.offset) { _, link in
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(link["label"]?.string ?? "").scaledFont(15)
-                                Text(link["url"]?.string ?? "").scaledFont(13, design: .monospaced).foregroundColor(Theme.soft)
+                                Text(link.name).scaledFont(15)
+                                Text(link.value).scaledFont(13, design: .monospaced).foregroundColor(Theme.soft)
                             }
                             .accessibilityElement(children: .combine)
                             .accessibilityIdentifier("brand.sign-link")
@@ -381,6 +466,30 @@ struct BrandSignSheet: View {
     }
 
     /// The signed form's footers, by language code, in a stable order.
+    /// Every link `signed_form` holds, as the sheet lists it: shape 1's by its label and URL; shape 2's by slot, in tafs
+    /// cloud's order, each by its name in tafs cloud's words and its value (the other link by its signed label and its
+    /// name beside it). A slot this app doesn't know is listed by its key, so nothing signed goes unlisted (and
+    /// `signable` refuses such a form anyway).
+    static func links(_ form: JCS.Value, words: TafsCloud.Brand.Words) -> [(name: String, value: String)] {
+        switch form["links"] {
+        case .array(let links)?:
+            return links.map { (name: $0["label"]?.string ?? "", value: $0["url"]?.string ?? "") }
+        case .object(let named)?:
+            let known = TafsCloud.Brand.Slots.order
+            return (known + named.keys.filter { !known.contains($0) }.sorted()).compactMap { key in
+                guard let slot = named[key] else { return nil }
+                if key == "other" {
+                    let label = slot["label"]?.string ?? ""
+                    let name = words.slots["other"].map { "\(label) (\($0))" } ?? label
+                    return (name: name, value: slot["url"]?.string ?? "")
+                }
+                return (name: words.slots[key] ?? key, value: slot.string ?? ((try? JCS.canonical(slot)).flatMap { String(data: $0, encoding: .utf8) } ?? ""))
+            }
+        default:
+            return []
+        }
+    }
+
     static func footers(_ form: JCS.Value) -> [(String, String)] {
         guard case .object(let o)? = form["footer"] else { return [] }
         return o.keys.sorted().compactMap { k in o[k]?.string.map { (k, $0) } }

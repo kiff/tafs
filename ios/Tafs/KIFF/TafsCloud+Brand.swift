@@ -23,9 +23,63 @@ extension TafsCloud {
             let hostASCII: String
 
             /// The signed URL's host, lower case, as it resolves: https only.
-            var urlHost: String? {
-                guard let u = URL(string: url), u.scheme == "https", let h = u.host, !h.isEmpty else { return nil }
-                return h.lowercased()
+            var urlHost: String? { Brand.httpsHost(url) }
+        }
+
+        /// A kit's named links (shape 2, contracts/brand-kit-v2.json), each optional and absent when empty: the four pages,
+        /// the support email and one other link, each with the host it names in ASCII. As with shape 1's links, the screen
+        /// draws that host only, and a slot whose host isn't its signed value's own is never drawn.
+        struct Slots: Equatable {
+            struct Page: Equatable {
+                let url: String
+                let hostASCII: String
+                var urlHost: String? { Brand.httpsHost(url) }
+            }
+            struct Email: Equatable {
+                let address: String
+                let hostASCII: String
+                /// The address's domain, lower case, ASCII only.
+                var domain: String? { Brand.emailDomain(address) }
+            }
+            struct Other: Equatable {
+                let label: String
+                let url: String
+                let hostASCII: String
+                var urlHost: String? { Brand.httpsHost(url) }
+            }
+
+            /// The page slots, in tafs cloud's order.
+            static let pageKeys = ["website", "privacy", "terms", "support"]
+            /// Every slot, in tafs cloud's order: the order the mail's footer, the hosts and the prompt name them in.
+            static let order = pageKeys + ["support_email", "other"]
+
+            var pages: [String: Page] = [:]
+            var supportEmail: Email? = nil
+            var other: Other? = nil
+
+            /// As `signed_form` holds them: each present slot's value, and nothing more.
+            var form: JCS.Value {
+                var o: [String: JCS.Value] = [:]
+                for (key, page) in pages { o[key] = .string(page.url) }
+                if let e = supportEmail { o["support_email"] = .string(e.address) }
+                if let x = other { o["other"] = .object(["label": .string(x.label), "url": .string(x.url)]) }
+                return .object(o)
+            }
+
+            /// Every slot's host is its signed value's own: a page's or the other link's https host, the email's domain.
+            var hostsSigned: Bool {
+                pages.values.allSatisfy { $0.urlHost != nil && $0.urlHost == $0.hostASCII.lowercased() }
+                    && (supportEmail.map { $0.domain != nil && $0.domain == $0.hostASCII.lowercased() } ?? true)
+                    && (other.map { $0.urlHost != nil && $0.urlHost == $0.hostASCII.lowercased() } ?? true)
+            }
+
+            /// Every line the screen draws for them.
+            var lines: [String] {
+                var lines: [String] = []
+                for page in pages.values { lines += [page.url, page.hostASCII] }
+                if let e = supportEmail { lines += [e.address, e.hostASCII] }
+                if let x = other { lines += [x.label, x.url, x.hostASCII] }
+                return lines
             }
         }
 
@@ -40,6 +94,8 @@ extension TafsCloud {
 
         /// The last signed kit.
         struct Kit: Equatable {
+            /// The form it was signed in: 1, free links (`links` as a list); 2, named links (`slots`). Mail draws either.
+            var shape = 1
             let version: Int?
             let name: String
             let signature: String
@@ -48,7 +104,10 @@ extension TafsCloud {
             let footer: [String: String]
             let accent: String
             let ink: String
+            /// Shape 1's links; none in shape 2.
             let links: [Link]
+            /// Shape 2's named links; none in shape 1.
+            var slots: Slots? = nil
             let logo: Logo?
             /// Exactly the object tafs cloud hashed.
             let signedForm: JCS.Value
@@ -72,13 +131,15 @@ extension TafsCloud {
                                         "address": .string(company.address), "vat": .string(company.vat)]),
                     "footer": .object(footer.mapValues { .string($0) }),
                     "colours": .object(["accent": .string(accent), "ink": .string(ink)]),
-                    "links": .array(links.map { .object(["label": .string($0.label), "url": .string($0.url)]) }),
+                    "links": shape == 2 ? (slots ?? Slots()).form : .array(links.map { .object(["label": .string($0.label), "url": .string($0.url)]) }),
                     "logo_sha256": .string(logo?.sha256 ?? ""),
                 ])
             }
 
-            /// Every link's host is its signed URL's own.
-            var hostsSigned: Bool { links.allSatisfy { $0.urlHost != nil && $0.urlHost == $0.hostASCII.lowercased() } }
+            /// Every link's host is its signed URL's own (shape 1), or every slot's its signed value's (shape 2).
+            var hostsSigned: Bool {
+                links.allSatisfy { $0.urlHost != nil && $0.urlHost == $0.hostASCII.lowercased() } && (slots?.hostsSigned ?? true)
+            }
 
             /// Every line the screen draws, hosts included.
             var drawnLines: [String] {
@@ -86,6 +147,7 @@ extension TafsCloud {
                 lines.append(contentsOf: Array(footer.keys))
                 lines.append(contentsOf: Array(footer.values))
                 for link in links { lines.append(contentsOf: [link.label, link.url, link.hostASCII]) }
+                lines.append(contentsOf: slots?.lines ?? [])
                 return lines
             }
 
@@ -129,6 +191,17 @@ extension TafsCloud {
             var unread: String? = nil
             /// What the edit screen says when a check came back that the phone can't sign (not `signable`): nothing was signed.
             var checkUnread: String? = nil
+            /// Where each part shows in the mail, by field (`name`, `signature`, `company`, `footer`, `accent`, `ink`, `logo`,
+            /// `links`), and by slot (`whereSlots`).
+            var whereLines: [String: String] = [:]
+            var whereSlots: [String: String] = [:]
+            /// Each slot's name ("Website", "Support email").
+            var slots: [String: String] = [:]
+            /// The preview's heading and the line under it ("A preview: nothing is sent or kept.").
+            var previewTitle: String? = nil
+            var previewNote: String? = nil
+            /// What's said over a kit signed in the earlier form (shape 1): sign it again to use the named links.
+            var reshape: String? = nil
         }
 
         /// The last signed kit; none when there is none (mail stays plain) or when it can't be read (`kitUnread`).
@@ -156,6 +229,21 @@ extension TafsCloud {
                          limits: limits(answer["limits"]), words: words(answer["words"]))
         }
 
+        /// An `https` URL's host, lower case; none for another scheme, no host, or a URL that doesn't parse.
+        static func httpsHost(_ url: String) -> String? {
+            guard let u = URL(string: url), u.scheme == "https", let h = u.host, !h.isEmpty else { return nil }
+            return h.lowercased()
+        }
+
+        /// An email address's domain, lower case: what follows its one `@`, ASCII only (an address on another form of a
+        /// domain is never matched to a host); none for anything else.
+        static func emailDomain(_ address: String) -> String? {
+            let parts = address.split(separator: "@", omittingEmptySubsequences: false)
+            guard parts.count == 2, !parts[0].isEmpty, !parts[1].isEmpty,
+                  parts[1].unicodeScalars.allSatisfy({ $0.isASCII && $0.value > 0x20 && $0.value < 0x7f }) else { return nil }
+            return parts[1].lowercased()
+        }
+
         /// SHA-256 of a value's JCS form, in lowercase hex; none for a value JCS refuses.
         static func sha256(_ value: JCS.Value) -> String? {
             guard let bytes = try? JCS.canonical(value) else { return nil }
@@ -176,19 +264,44 @@ extension TafsCloud {
                     footer[lang] = text
                 }
             }
+            // A form this app doesn't know is never drawn: unread.
+            let shape = int(v["shape"]) ?? 1
+            guard shape == 1 || shape == 2 else { return nil }
             var links: [Link] = []
-            for l in v["links"]?.array ?? [] {
-                guard let label = l["label"]?.string, let url = l["url"]?.string, let ascii = l["host_ascii"]?.string else { return nil }
-                links.append(Link(label: label, url: url, hostASCII: ascii))
+            var slots: Slots? = nil
+            if shape == 1 {
+                if let l = v["links"], l.array == nil { return nil }
+                for l in v["links"]?.array ?? [] {
+                    guard let label = l["label"]?.string, let url = l["url"]?.string, let ascii = l["host_ascii"]?.string else { return nil }
+                    links.append(Link(label: label, url: url, hostASCII: ascii))
+                }
+            } else {
+                guard case .object(let named) = v["links"] ?? .object([:]), Set(named.keys).isSubset(of: Slots.order) else { return nil }
+                var read = Slots()
+                for (key, slot) in named {
+                    guard let ascii = slot["host_ascii"]?.string else { return nil }
+                    switch key {
+                    case "support_email":
+                        guard let address = slot["address"]?.string else { return nil }
+                        read.supportEmail = .init(address: address, hostASCII: ascii)
+                    case "other":
+                        guard let label = slot["label"]?.string, let url = slot["url"]?.string else { return nil }
+                        read.other = .init(label: label, url: url, hostASCII: ascii)
+                    default:
+                        guard let url = slot["url"]?.string else { return nil }
+                        read.pages[key] = .init(url: url, hostASCII: ascii)
+                    }
+                }
+                slots = read
             }
             var logo: Logo? = nil
             if let lv = v["logo"], lv != .null {
                 guard let s = lv["sha256"]?.string else { return nil }
                 logo = Logo(sha256: s, width: int(lv["width"]), height: int(lv["height"]))
             }
-            return Kit(version: int(v["version"]), name: name, signature: signature,
+            return Kit(shape: shape, version: int(v["version"]), name: name, signature: signature,
                        company: Company(legalName: legal, registry: registry, address: address, vat: vat),
-                       footer: footer, accent: accent, ink: ink, links: links, logo: logo,
+                       footer: footer, accent: accent, ink: ink, links: links, slots: slots, logo: logo,
                        signedForm: signedForm, kitSHA256: sha, signedAt: v["signed"]?["at"]?.string,
                        signedWords: v["signed"]?["words"]?.string)
         }
@@ -209,7 +322,10 @@ extension TafsCloud {
                          fields: stringMap(v["fields"]), help: stringMap(v["help"]), actions: stringMap(v["actions"]),
                          signHeading: v["sign_heading"]?.string, signFooters: v["sign_footers"]?.string,
                          signHosts: v["sign_hosts"]?.string, unread: v["unread"]?.string,
-                         checkUnread: v["check_unread"]?.string)
+                         checkUnread: v["check_unread"]?.string, whereLines: stringMap(v["where"]),
+                         whereSlots: stringMap(v["where"]?["slots"]), slots: stringMap(v["slots"]),
+                         previewTitle: v["preview"]?["title"]?.string, previewNote: v["preview"]?["note"]?.string,
+                         reshape: v["reshape"]?.string)
         }
     }
 
@@ -231,14 +347,40 @@ extension TafsCloud {
             return Brand.sha256(signedForm) == kitSHA256
         }
 
-        /// The https hosts of `signed_form`'s links, lower case, each once, in the order the links first name them: what
-        /// the kit's mail will link to, as tafs cloud lists them (`kitHosts`). None when a link isn't an https URL with a host.
+        /// The hosts `signed_form`'s links name, lower case, each once, in tafs cloud's order (`kitHosts`): shape 1's links
+        /// in turn; shape 2's slots in their order (`Slots.order`), a page's https host and the support email's domain. None
+        /// when a link or slot isn't one, or a slot is one this app doesn't know, so it's never signed undrawn.
         var formHosts: [String]? {
             var hosts: [String] = []
-            for link in signedForm["links"]?.array ?? [] {
-                guard let url = link["url"]?.string.flatMap(URL.init(string:)), url.scheme == "https",
-                      let host = url.host?.lowercased(), !host.isEmpty else { return nil }
-                if !hosts.contains(host) { hosts.append(host) }
+            func add(_ host: String) { if !hosts.contains(host) { hosts.append(host) } }
+            switch signedForm["links"] {
+            case nil:
+                break
+            case .array(let links)?:
+                for link in links {
+                    guard let host = link["url"]?.string.flatMap(Brand.httpsHost) else { return nil }
+                    add(host)
+                }
+            case .object(let named)?:
+                guard Set(named.keys).isSubset(of: Brand.Slots.order) else { return nil }
+                for key in Brand.Slots.order {
+                    guard let slot = named[key] else { continue }
+                    switch key {
+                    case "support_email":
+                        guard let domain = slot.string.flatMap(Brand.emailDomain) else { return nil }
+                        add(domain)
+                    case "other":
+                        // Exactly a label and a URL: a member beside them would be signed and never drawn.
+                        guard case .object(let parts) = slot, Set(parts.keys) == ["label", "url"], slot["label"]?.string != nil,
+                              let host = slot["url"]?.string.flatMap(Brand.httpsHost) else { return nil }
+                        add(host)
+                    default:
+                        guard let host = slot.string.flatMap(Brand.httpsHost) else { return nil }
+                        add(host)
+                    }
+                }
+            default:
+                return nil
             }
             return hosts
         }
@@ -330,6 +472,20 @@ extension TafsCloud {
         let signature = try await sign("PUT", "/v1/brand", body)
         _ = try await sendData("PUT", "/v1/brand", body: KIFFClient.RawJSON(data: body), headers: ["KIFF-Device-Signature": signature])
         return try await brand()
+    }
+
+    /// A draft drawn as the real mail (`POST /v1/brand/preview`): the same fields as the check, never kept. Only its HTML
+    /// is drawn, in a view with no script and no network (`MailPreviewView`).
+    struct BrandPreview: Equatable {
+        let replyHTML: String
+        var ownerHTML: String? = nil
+    }
+
+    /// The draft as the real mail, or none for an answer with no HTML.
+    func brandPreview(_ fields: JCS.Value) async throws -> BrandPreview? {
+        let answer = try JCS.parse(try await sendData("POST", "/v1/brand/preview", body: KIFFClient.RawJSON(data: try JCS.canonical(fields))))
+        guard let html = answer["reply"]?["html"]?.string, !html.isEmpty else { return nil }
+        return BrandPreview(replyHTML: html, ownerHTML: answer["owner"]?["html"]?.string)
     }
 
     /// The fields as drawn, checked: never kept. Sent as their exact bytes.

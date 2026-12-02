@@ -26,6 +26,13 @@ struct BrandView: View {
                 }
             }
             if let kit = brand.kit {
+                // Signed in the earlier form: drawn as signed, with tafs cloud's line that signing again uses the named links.
+                if kit.shape == 1, let reshape = brand.words.reshape {
+                    Section {
+                        Text(reshape).scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("brand.reshape")
+                    }
+                }
                 kitSections(kit)
             } else if let line = brand.kitUnread ? brand.words.unread : brand.words.none {
                 Section {
@@ -83,6 +90,32 @@ struct BrandView: View {
                     .accessibilityElement(children: .combine)
                 }
                 if let help = w.help["links"] { Text(help).scaledFont(13).foregroundColor(Theme.dim) }
+            }
+        }
+        // Shape 2's named links: each slot by its name and the host it names, in ASCII (the support email by its address).
+        let named = Self.slotRows(kit, words: w)
+        if !named.isEmpty {
+            Section(w.fields["links"] ?? "") {
+                ForEach(Array(named.enumerated()), id: \.offset) { _, slot in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(slot.name).scaledFont(15).foregroundColor(Theme.ink)
+                        Text(slot.value).scaledFont(13, design: .monospaced).foregroundColor(Theme.soft)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+    }
+
+    /// A shape 2 kit's slots as the read screen lists them, in tafs cloud's order: a page by the slot's name and its host
+    /// in ASCII; the support email by its address; the other link by its signed label and its host.
+    static func slotRows(_ kit: TafsCloud.Brand.Kit, words: TafsCloud.Brand.Words) -> [(name: String, value: String)] {
+        guard let slots = kit.slots else { return [] }
+        return TafsCloud.Brand.Slots.order.compactMap { key in
+            switch key {
+            case "support_email": return slots.supportEmail.map { (name: words.slots[key] ?? "", value: $0.address) }
+            case "other": return slots.other.map { (name: $0.label, value: $0.hostASCII) }
+            default: return slots.pages[key].map { (name: words.slots[key] ?? "", value: $0.hostASCII) }
             }
         }
     }
