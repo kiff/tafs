@@ -1,0 +1,3 @@
+• Account › Brand: set the look of the mail your tafs send, with your logo, your colours and your company's details, then sign it with your fingerprint.
+• Each brand kit field says what it's for and where it shows in the mail, links have named places (website, privacy, terms, support), and each colour has a picker.
+• See how your mail will look before you sign the brand kit.
