@@ -3,6 +3,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import changelog  # noqa: E402
@@ -22,6 +23,12 @@ class Check(unittest.TestCase):
                         [("A", "changes/a-b.md"), ("A", "changes/c.md")]):
             with self.subTest(changed=changed):
                 self.assertEqual(len(changelog.check(changed, "a/b")), 1)
+
+    def test_a_fragment_whose_name_says_an_internal_name_fails(self):
+        # public_text.named's own example of a name it refuses, joined into a file name as a lane's would be.
+        with unittest.mock.patch("public_text.named", side_effect=lambda w: w if w == "inner-name" else None):
+            errors = changelog.check([("A", "changes/claude-inner-name-x1y2.md")], "claude/inner-name-x1y2")
+        self.assertTrue(any("public_text" in e for e in errors), errors)
 
     def test_one_fragment_named_for_the_change_passes(self):
         # A branch name can carry an internal name; the fragment, in the public tree, needn't.

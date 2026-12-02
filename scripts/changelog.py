@@ -40,6 +40,20 @@ def fragment_name(branch: str) -> str:
     return f"{CHANGES}/{branch.replace('/', '-')}.md"
 
 
+def name_says(path: str) -> str | None:
+    """What in a fragment's file name the public tree mustn't say (public_text.named), or None. A name's parts are
+    joined by "-", as a lane's own name may be, so every run of them is read."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import public_text
+
+    parts = os.path.basename(path).removesuffix(".md").split("-")
+    for i in range(len(parts)):
+        for j in range(i + 1, len(parts) + 1):
+            if said := public_text.named("-".join(parts[i:j])):
+                return said
+    return None
+
+
 def git(*args: str, cwd: str = ROOT) -> str:
     return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout
 
@@ -64,7 +78,7 @@ def check(changed: list[tuple[str, str]], branch: str, empty_on_base: bool = Fal
         return errors
     errors = []
     if any(path == CHANGELOG for _, path in changed):
-        errors.append(f"{CHANGELOG} is edited: put the entry in {fragment_name(branch)} instead")
+        errors.append(f"{CHANGELOG} is edited: put the entry in a new fragment under {CHANGES}/ instead")
     added = [path for status, path in fragments if status.startswith("A")]
     others = [path for status, path in fragments if not status.startswith("A")]
     want = fragment_name(branch)
@@ -82,6 +96,10 @@ def check(changed: list[tuple[str, str]], branch: str, empty_on_base: bool = Fal
         added = added or [want]
     if others:
         errors.append(f"another pull request's fragment is changed or removed: {', '.join(others)}")
+    for path in added:
+        if path != want or not (empty_on_base or filled_on_base):
+            if said := name_says(path):
+                errors.append(f"{path}'s name says '{said}', which the public tree doesn't (scripts/public_text.py): name it for the change")
     if len(added) != 1:
         found = ", ".join(added) or "none"
         errors.append(f"add exactly one fragment under {CHANGES}/, named for the change (such as {CHANGES}/plan-words.md)"
