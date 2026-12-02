@@ -227,6 +227,7 @@
     <string name="billing_pack_adds_credits_once_never">Gói dùng khi tín dụng của tháng đã hết. Một gói thêm tín dụng một lần và chúng không bao giờ hết hạn. Tín dụng của mỗi tháng được dùng trước, rồi đến tín dụng của các gói.</string>
     <string name="billing_pending_credits">Giao dịch mua đang chờ phê duyệt. Tín dụng của bạn được thêm khi hoàn tất.</string>
     <string name="billing_plan_could_not_read_kiff">Không thể đọc gói từ KIFF: %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s là gói đăng ký %3$s / %2$s, tính vào tài khoản Apple của bạn. Tự gia hạn vào cuối mỗi kỳ (%4$s) cho đến khi bạn hủy.</string>
     <string name="billing_play_cant_sell">Google Play không thể bán trên điện thoại này nên không thể mua gì ở đây.</string>
     <string name="billing_play_couldnt_open">Google Play không mở được giao dịch mua.</string>
     <string name="billing_play_couldnt_read">Không thể đọc Google Play.</string>

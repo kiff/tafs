@@ -47,6 +47,7 @@
   "billing.pack_adds_credits_once_never": "Paket untuk saat kredit sebulan habis. Paket menambahkan kredit sekali, dan kredit itu tidak pernah kedaluwarsa. Kredit setiap bulan dipakai lebih dulu, lalu kredit paket.",
   "billing.pending_credits": "Pembelian menunggu persetujuan. Kredit Anda ditambahkan setelah selesai.",
   "billing.plan_could_not_read_kiff": "Paket tidak dapat dibaca dari KIFF: {why}",
+  "billing.plan_subscription_one_charged_your": "{plan} adalah langganan seharga {price} / {period}, ditagihkan ke akun Apple Anda. Diperpanjang di akhir setiap periode ({period_2}) sampai Anda membatalkan.",
   "billing.play_cant_sell": "Google Play tidak dapat menjual di ponsel ini, jadi tidak ada yang dapat dibeli di sini.",
   "billing.play_couldnt_open": "Google Play tidak dapat membuka pembelian.",
   "billing.play_couldnt_read": "Google Play tidak dapat dibaca.",

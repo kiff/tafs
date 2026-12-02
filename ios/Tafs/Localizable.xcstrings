@@ -58904,10 +58904,262 @@
     "billing.plan_subscription_one_charged_your": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ اشتراك بسعر %3$@ / %2$@، يُخصم من حساب Apple الخاص بك. يتجدد في نهاية كل فترة (%4$@) حتى تلغيه."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ bir dövr (%2$@) üçün %3$@ məbləğində abunəlikdir, Apple hesabınızdan tutulur. Siz ləğv edənə qədər hər dövr (%4$@) yenilənir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ е абонамент за един %2$@ на цена %3$@, таксуван в акаунта ви в Apple. Подновява се всеки %4$@, докато не го анулирате."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ হলো এক %2$@-এর %3$@ দামের সাবস্ক্রিপশন, আপনার Apple অ্যাকাউন্ট থেকে কাটা হয়। আপনি বাতিল না করা পর্যন্ত প্রতি %4$@ নবায়ন হয়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ és una subscripció d'un %2$@ a %3$@, que es carrega al teu compte d'Apple. Es renova cada %4$@ fins que la cancel·lis."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ je předplatné na jeden %2$@ za %3$@, účtované na váš účet Apple. Obnovuje se každý %4$@, dokud ho nezrušíte."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ist ein Abonnement für %3$@ pro %2$@, abgerechnet über deinen Apple-Account. Es verlängert sich nach jedem Abrechnungszeitraum (%4$@), bis du kündigst."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ is a subscription of one %2$@ at %3$@, charged to your Apple account. It renews every %4$@ until you cancel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ es una suscripción de un %2$@ por %3$@, que se cobra en tu cuenta de Apple. Se renueva cada %4$@ hasta que la canceles."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ on tellimus, üks %2$@ hinnaga %3$@, mis võetakse sinu Apple'i kontolt. See uueneb iga %4$@, kuni tühistad."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ est un abonnement à %3$@ par %2$@, facturé sur votre compte Apple. Il se renouvelle chaque %4$@ jusqu'à ce que vous l'annuliez."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ הוא מנוי של %2$@ אחד ב-%3$@, המחויב בחשבון Apple שלך. הוא מתחדש כל %4$@ עד שתבטל."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %3$@ पर एक %2$@ की सदस्यता है, जो आपके Apple खाते से ली जाती है। यह आपके रद्द करने तक हर %4$@ नवीनीकृत होती है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ je pretplata po cijeni %3$@ / %2$@, naplaćena na vaš Apple račun. Obnavlja se na kraju svakog razdoblja (%4$@) dok je ne otkažete."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A %1$@ egy %2$@ időtartamú előfizetés %3$@ áron, az Apple-fiókodra terhelve. Minden új %4$@ elején megújul, amíg le nem mondod."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-ն բաժանորդագրություն է մեկ ժամանակահատվածով (%2$@) %3$@-ով, որը գանձվում է ձեր Apple հաշվից։ Նորացվում է յուրաքանչյուր ժամանակահատվածում (%4$@), մինչև չեղարկեք։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ adalah langganan seharga %3$@ / %2$@, ditagihkan ke akun Apple Anda. Diperpanjang di akhir setiap periode (%4$@) sampai Anda membatalkan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ è un abbonamento a %3$@ ogni %2$@, addebitato sul tuo account Apple. Si rinnova ogni %4$@ finché non lo annulli."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@は%3$@の%2$@単位のサブスクリプションで、Apple IDに請求されます。解約するまで%4$@ごとに更新されます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ არის გამოწერა ერთი პერიოდისთვის (%2$@) %3$@-ად, რომელიც თქვენს Apple ანგარიშს ჩამოეჭრება. ახლდება ყოველ პერიოდში (%4$@), სანამ არ გააუქმებთ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ គឺជាការជាវរយៈពេលមួយ%2$@ តម្លៃ %3$@ គិតលើគណនី Apple របស់អ្នក។ វាបន្តរាល់%4$@ រហូតដល់អ្នកបោះបង់។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@는 %3$@의 %2$@ 단위 구독이며 Apple 계정에 청구됩니다. 취소할 때까지 매%4$@ 갱신됩니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ແມ່ນການສະໝັກໜຶ່ງ%2$@ ລາຄາ %3$@ ເກັບຈາກບັນຊີ Apple ຂອງທ່ານ. ມັນຕໍ່ອາຍຸທຸກ%4$@ ຈົນກວ່າທ່ານຍົກເລີກ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ – %3$@ per %2$@ prenumerata, mokama iš jūsų Apple paskyros. Ji atnaujinama kas %4$@, kol jos neatšauksite."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ir abonements par %3$@ reizi %2$@, ko iekasē no tava Apple konta. Tas atjaunojas reizi %4$@, līdz tu to atcel."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ е претплата од еден %2$@ по %3$@, наплатена од твојата Apple сметка. Се обновува секој %4$@ додека не откажеш."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ бол %2$@-ийн захиалга, үнэ %3$@, таны Apple бүртгэлээс төлөгдөнө. Та цуцлах хүртэл %4$@ бүр сунгагдана."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ एक %2$@ को सदस्यता हो, %3$@ मा, तपाईंको Apple खातामा शुल्क लाग्छ। तपाईंले रद्द नगरेसम्म प्रत्येक %4$@ नवीकरण हुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is een abonnement van één %2$@ voor %3$@, in rekening gebracht bij je Apple-account. Het wordt elke %4$@ verlengd tot je opzegt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ to subskrypcja na okres %2$@ za %3$@, pobierana z Twojego konta Apple. Odnawia się co %4$@, dopóki jej nie anulujesz."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ é uma subscrição por %2$@, a %3$@, cobrada na sua conta Apple. Renova-se a cada %4$@ até a cancelar."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ é uma assinatura por %2$@, a %3$@, cobrada na sua conta Apple. É renovada a cada %4$@ até você cancelar."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ este un abonament pe %2$@ la %3$@, debitat din contul Apple. Se reînnoiește în fiecare %4$@ până îl anulați."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ je predplatné na jeden %2$@ za %3$@, účtované na váš účet Apple. Obnovuje sa každý %4$@, kým ho nezrušíte."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ je naročnina za en %2$@ po %3$@, ki se zaračuna vašemu računu Apple. Podaljša se vsak %4$@, dokler je ne prekličete."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ është një abonim për një periudhë (%2$@) me %3$@, i ngarkuar në llogarinë tuaj Apple. Rinovohet çdo periudhë (%4$@) derisa ta anuloni."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ je pretplata na jedan period (%2$@) po ceni od %3$@, koja se naplaćuje vašem Apple nalogu. Obnavlja se na svaki period (%4$@) dok je ne otkažete."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ เป็นการสมัครใช้งาน %3$@ / %2$@ เรียกเก็บจากบัญชี Apple ของคุณ ต่ออายุอัตโนมัติเมื่อสิ้นสุดแต่ละรอบ (%4$@) จนกว่าคุณจะยกเลิก"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %3$@ bahadan bir %2$@ abunadyr, Apple hasabyňyzdan alynýar. Ol siz ýatyrýançaňyz her %4$@ täzelenýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %3$@ / %2$@ tutarında bir aboneliktir ve Apple hesabınızdan tahsil edilir. Siz iptal edene kadar her dönem sonunda (%4$@) yenilenir."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %3$@ پر ایک %2$@ کی سبسکرپشن ہے، جو آپ کے Apple اکاؤنٹ سے لی جاتی ہے۔ یہ آپ کے منسوخ کرنے تک ہر %4$@ تجدید ہوتی ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ là gói đăng ký %3$@ / %2$@, tính vào tài khoản Apple của bạn. Tự gia hạn vào cuối mỗi kỳ (%4$@) cho đến khi bạn hủy."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 為 %3$@ / %2$@ 的訂閱，費用會從您的 Apple 帳號扣款。每期結束時（%4$@）自動續訂，直到您取消為止。"
           }
         }
       }

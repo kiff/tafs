@@ -51,6 +51,7 @@
   "billing.pack_adds_credits_once_never": "Багц нь сарын кредит дуусах үед зориулагдсан. Багц кредитийг нэг удаа нэмдэг бөгөөд тэдгээрийн хугацаа хэзээ ч дуусдаггүй. Сар бүрийн кредит эхэлж, дараа нь багцуудынх ашиглагдана.",
   "billing.pending_credits": "Худалдан авалт зөвшөөрлийг хүлээж байна. Дууссаны дараа таны кредит нэмэгдэнэ.",
   "billing.plan_could_not_read_kiff": "Багцыг KIFF-ээс уншиж чадсангүй: {why}",
+  "billing.plan_subscription_one_charged_your": "{plan} бол {period}-ийн захиалга, үнэ {price}, таны Apple бүртгэлээс төлөгдөнө. Та цуцлах хүртэл {period_2} бүр сунгагдана.",
   "billing.play_cant_sell": "Google Play энэ утсан дээр зарж чадахгүй тул энд юу ч худалдаж авах боломжгүй.",
   "billing.play_couldnt_open": "Google Play худалдан авалтыг нээж чадсангүй.",
   "billing.play_couldnt_read": "Google Play-ийг унших боломжгүй байлаа.",
