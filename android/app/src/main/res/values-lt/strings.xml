@@ -52,6 +52,7 @@
     <plurals name="alert_tafs">
         <item quantity="one">%1$s taf ›</item>
         <item quantity="few">%1$s taf ›</item>
+        <item quantity="many">%1$s taf ›</item>
         <item quantity="other">%1$s taf ›</item>
     </plurals>
     <string name="alert_tafs_could_not_reach_kiff">tafs nepavyko pasiekti KIFF, kad ją atmestų. Atidarykite tafs ir atsakykite.</string>
@@ -145,6 +146,7 @@
     <plurals name="approval_security_key_tries_left">
         <item quantity="one">Liko %1$s bandymas, kol raktas bus užrakintas.</item>
         <item quantity="few">Liko %1$s bandymai, kol raktas bus užrakintas.</item>
+        <item quantity="many">Liko %1$s bandymų, kol raktas bus užrakintas.</item>
         <item quantity="other">Liko %1$s bandymų, kol raktas bus užrakintas.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Saugos raktas atjungtas, todėl niekas nepatvirtinta. Užklausa išsaugota: patvirtinkite dar kartą, kai būsite pasirengę.</string>
@@ -152,6 +154,7 @@
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Neteisingas PIN. Liko %1$s bandymas, kol raktas bus užrakintas.</item>
         <item quantity="few">Neteisingas PIN. Liko %1$s bandymai, kol raktas bus užrakintas.</item>
+        <item quantity="many">Neteisingas PIN. Liko %1$s bandymų, kol raktas bus užrakintas.</item>
         <item quantity="other">Neteisingas PIN. Liko %1$s bandymų, kol raktas bus užrakintas.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Neteisingas PIN. Bandykite dar kartą.</string>
@@ -213,21 +216,25 @@
     <plurals name="billing_length_days">
         <item quantity="one">%1$s diena</item>
         <item quantity="few">%1$s dienos</item>
+        <item quantity="many">%1$s dienų</item>
         <item quantity="other">%1$s dienų</item>
     </plurals>
     <plurals name="billing_length_months">
         <item quantity="one">%1$s mėnuo</item>
         <item quantity="few">%1$s mėnesiai</item>
+        <item quantity="many">%1$s mėnesių</item>
         <item quantity="other">%1$s mėnesių</item>
     </plurals>
     <plurals name="billing_length_weeks">
         <item quantity="one">%1$s savaitė</item>
         <item quantity="few">%1$s savaitės</item>
+        <item quantity="many">%1$s savaičių</item>
         <item quantity="other">%1$s savaičių</item>
     </plurals>
     <plurals name="billing_length_years">
         <item quantity="one">%1$s metai</item>
         <item quantity="few">%1$s metai</item>
+        <item quantity="many">%1$s metų</item>
         <item quantity="other">%1$s metų</item>
     </plurals>
     <string name="billing_not_bought">Pirkimas neįvyko: %1$s</string>
@@ -285,6 +292,7 @@
     <plurals name="calendar_day_scheduled">
         <item quantity="one">%2$s, suplanuotas %1$s</item>
         <item quantity="few">%2$s, suplanuoti %1$s</item>
+        <item quantity="many">%2$s, suplanuota %1$s</item>
         <item quantity="other">%2$s, suplanuota %1$s</item>
     </plurals>
     <string name="calendar_heading">Kalendorius</string>
@@ -329,11 +337,13 @@
     <plurals name="calendar_slot_times">
         <item quantity="one">%2$s, %1$s kartas nuo %3$s</item>
         <item quantity="few">%2$s, %1$s kartai nuo %3$s</item>
+        <item quantity="many">%2$s, %1$s kartų nuo %3$s</item>
         <item quantity="other">%2$s, %1$s kartų nuo %3$s</item>
     </plurals>
     <plurals name="calendar_times">
         <item quantity="one">×%1$s</item>
         <item quantity="few">×%1$s</item>
+        <item quantity="many">×%1$s</item>
         <item quantity="other">×%1$s</item>
     </plurals>
     <string name="calendar_title_day">%1$s, %4$s m. %3$s %2$s d.</string>
@@ -355,6 +365,7 @@
     <plurals name="card_all_of">
         <item quantity="one">Visos Card</item>
         <item quantity="few">Visos Card</item>
+        <item quantity="many">Visos Card</item>
         <item quantity="other">Visos Card</item>
     </plurals>
     <string name="card_amount_window">%1$s %2$s</string>
@@ -362,21 +373,25 @@
     <plurals name="card_calls_left">
         <item quantity="one">Liko %1$s užklausa</item>
         <item quantity="few">Liko %1$s užklausos</item>
+        <item quantity="many">Liko %1$s užklausų</item>
         <item quantity="other">Liko %1$s užklausų</item>
     </plurals>
     <plurals name="card_calls_left_line">
         <item quantity="one">Liko %1$s užklausa %2$s iš %3$s</item>
         <item quantity="few">Liko %1$s užklausos %2$s iš %3$s</item>
+        <item quantity="many">Liko %1$s užklausų %2$s iš %3$s</item>
         <item quantity="other">Liko %1$s užklausų %2$s iš %3$s</item>
     </plurals>
     <plurals name="card_calls_used_of">
         <item quantity="one">%2$s iš %1$s užklausos %3$s</item>
         <item quantity="few">%2$s iš %1$s užklausų %3$s</item>
+        <item quantity="many">%2$s iš %1$s užklausų %3$s</item>
         <item quantity="other">%2$s iš %1$s užklausų %3$s</item>
     </plurals>
     <plurals name="card_calls_window">
         <item quantity="one">%1$s užklausa %2$s</item>
         <item quantity="few">%1$s užklausos %2$s</item>
+        <item quantity="many">%1$s užklausų %2$s</item>
         <item quantity="other">%1$s užklausų %2$s</item>
     </plurals>
     <string name="card_card_confirmed_kiff">Card · patvirtino KIFF</string>
@@ -390,6 +405,7 @@
     <plurals name="card_check_over_count">
         <item quantity="one">Daugiau nei %1$s %2$s</item>
         <item quantity="few">Daugiau nei %1$s %2$s</item>
+        <item quantity="many">Daugiau nei %1$s %2$s</item>
         <item quantity="other">Daugiau nei %1$s %2$s</item>
     </plurals>
     <string name="card_check_over_each">Virš %1$s vienu kartu</string>
@@ -397,6 +413,7 @@
     <plurals name="card_count">
         <item quantity="one">%1$s Card</item>
         <item quantity="few">%1$s Card</item>
+        <item quantity="many">%1$s Card</item>
         <item quantity="other">%1$s Card</item>
     </plurals>
     <string name="card_ended">Baigėsi</string>
@@ -409,11 +426,13 @@
     <plurals name="card_heading">
         <item quantity="one">Card</item>
         <item quantity="few">Card</item>
+        <item quantity="many">Card</item>
         <item quantity="other">Card</item>
     </plurals>
     <plurals name="card_held_count_in_window">
         <item quantity="one">%1$s užklausa %2$s%3$s: ši būtų %4$s%5$s</item>
         <item quantity="few">%1$s užklausos %2$s%3$s: ši būtų %4$s%5$s</item>
+        <item quantity="many">%1$s užklausų %2$s%3$s: ši būtų %4$s%5$s</item>
         <item quantity="other">%1$s užklausų %2$s%3$s: ši būtų %4$s%5$s</item>
     </plurals>
     <string name="card_held_each_call_asks">Kiekviena užklausa pirmiausia klausia jūsų</string>
@@ -423,6 +442,7 @@
     <plurals name="card_held_over_count">
         <item quantity="one">Viršijamas %1$s užklausos limitas: ši būtų %2$s</item>
         <item quantity="few">Viršijamas %1$s užklausų limitas: ši būtų %2$s</item>
+        <item quantity="many">Viršijamas %1$s užklausų limitas: ši būtų %2$s</item>
         <item quantity="other">Viršijamas %1$s užklausų limitas: ši būtų %2$s</item>
     </plurals>
     <string name="card_held_over_one_call">%1$s viršija %2$s limitą vienai užklausai</string>
@@ -430,6 +450,7 @@
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">užklausa liko %2$s iš %3$s</item>
         <item quantity="few">užklausos liko %2$s iš %3$s</item>
+        <item quantity="many">užklausų liko %2$s iš %3$s</item>
         <item quantity="other">užklausų liko %2$s iš %3$s</item>
     </plurals>
     <string name="card_hero_calls_use_unavailable">užklausos %1$s · naudojimo duomenų nėra</string>
@@ -455,6 +476,7 @@
     <plurals name="card_line_calls_in_window">
         <item quantity="one">%1$s užklausa %2$s%3$s</item>
         <item quantity="few">%1$s užklausos %2$s%3$s</item>
+        <item quantity="many">%1$s užklausų %2$s%3$s</item>
         <item quantity="other">%1$s užklausų %2$s%3$s</item>
     </plurals>
     <string name="card_line_more_asks">; daugiau – pirmiausia klausia jūsų</string>
@@ -464,6 +486,7 @@
     <plurals name="card_more">
         <item quantity="one">Dar %1$s</item>
         <item quantity="few">Dar %1$s</item>
+        <item quantity="many">Dar %1$s</item>
         <item quantity="other">Dar %1$s</item>
     </plurals>
     <string name="card_no_actions">Veiksmų dar nėra</string>
@@ -485,11 +508,13 @@
     <plurals name="card_rule_calls">
         <item quantity="one">%1$s užklausa %2$s</item>
         <item quantity="few">%1$s užklausos %2$s</item>
+        <item quantity="many">%1$s užklausų %2$s</item>
         <item quantity="other">%1$s užklausų %2$s</item>
     </plurals>
     <plurals name="card_rule_calls_then_asks">
         <item quantity="one">%1$s užklausa %2$s, paskui klausia jūsų</item>
         <item quantity="few">%1$s užklausos %2$s, paskui klausia jūsų</item>
+        <item quantity="many">%1$s užklausų %2$s, paskui klausia jūsų</item>
         <item quantity="other">%1$s užklausų %2$s, paskui klausia jūsų</item>
     </plurals>
     <string name="card_rule_in_total">%1$s iš viso %2$s</string>
@@ -501,6 +526,7 @@
     <plurals name="card_tools">
         <item quantity="one">%1$s įrankis</item>
         <item quantity="few">%1$s įrankiai</item>
+        <item quantity="many">%1$s įrankių</item>
         <item quantity="other">%1$s įrankių</item>
     </plurals>
     <string name="card_until">Iki</string>
@@ -550,6 +576,7 @@
     <plurals name="chat_file_attach_full">
         <item quantity="one">Pridėti: žinutėje daugiausia %1$s failas</item>
         <item quantity="few">Pridėti: žinutėje daugiausia %1$s failai</item>
+        <item quantity="many">Pridėti: žinutėje daugiausia %1$s failų</item>
         <item quantity="other">Pridėti: žinutėje daugiausia %1$s failų</item>
     </plurals>
     <string name="chat_file_cant_attach">Šio failo pridėti negalima.</string>
@@ -568,6 +595,7 @@
     <plurals name="chat_file_too_many">
         <item quantity="one">Žinutėje gali būti ne daugiau kaip %1$s failas.</item>
         <item quantity="few">Žinutėje gali būti ne daugiau kaip %1$s failai.</item>
+        <item quantity="many">Žinutėje gali būti ne daugiau kaip %1$s failų.</item>
         <item quantity="other">Žinutėje gali būti ne daugiau kaip %1$s failų.</item>
     </plurals>
     <string name="chat_file_unreadable">Nepavyko nuskaityti šio failo.</string>
@@ -630,6 +658,7 @@
     <plurals name="chat_too_long">
         <item quantity="one">Tai ilgiau nei %1$s simbolis. Pasakykite trumpiau.</item>
         <item quantity="few">Tai ilgiau nei %1$s simboliai. Pasakykite trumpiau.</item>
+        <item quantity="many">Tai ilgiau nei %1$s simbolių. Pasakykite trumpiau.</item>
         <item quantity="other">Tai ilgiau nei %1$s simbolių. Pasakykite trumpiau.</item>
     </plurals>
     <string name="chat_too_many">Per kelias minutes – daug žinučių. Duokite %1$s akimirką ir bandykite dar kartą.</string>
@@ -640,23 +669,27 @@
     <plurals name="chat_work_tries">
         <item quantity="one">%1$s bandymas</item>
         <item quantity="few">%1$s bandymai</item>
+        <item quantity="many">%1$s bandymų</item>
         <item quantity="other">%1$s bandymų</item>
     </plurals>
     <string name="chat_work_worked_for">Dirbo %1$s</string>
     <plurals name="chat_work_worked_for_steps">
         <item quantity="one">Dirbo %2$s, %1$s žingsnis</item>
         <item quantity="few">Dirbo %2$s, %1$s žingsniai</item>
+        <item quantity="many">Dirbo %2$s, %1$s žingsnių</item>
         <item quantity="other">Dirbo %2$s, %1$s žingsnių</item>
     </plurals>
     <string name="chat_worked">Dirbo %1$s</string>
     <plurals name="chat_worked_steps">
         <item quantity="one">Dirbo %2$s · %1$s žingsnis</item>
         <item quantity="few">Dirbo %2$s · %1$s žingsniai</item>
+        <item quantity="many">Dirbo %2$s · %1$s žingsnių</item>
         <item quantity="other">Dirbo %2$s · %1$s žingsnių</item>
     </plurals>
     <plurals name="chat_worked_steps_failed">
         <item quantity="one">Dirbo %2$s · %1$s žingsnis, %3$s nepavyko</item>
         <item quantity="few">Dirbo %2$s · %1$s žingsniai, %3$s nepavyko</item>
+        <item quantity="many">Dirbo %2$s · %1$s žingsnių, %3$s nepavyko</item>
         <item quantity="other">Dirbo %2$s · %1$s žingsnių, %3$s nepavyko</item>
     </plurals>
     <string name="chat_working">Dirba…</string>
@@ -1018,16 +1051,19 @@
     <plurals name="connect_clear_removed_cleared">
         <item quantity="one">Išvalytas %1$s.</item>
         <item quantity="few">Išvalyti %1$s.</item>
+        <item quantity="many">Išvalyta %1$s.</item>
         <item quantity="other">Išvalyta %1$s.</item>
     </plurals>
     <plurals name="connect_clear_removed_not_cleared">
         <item quantity="one">Nepavyko išvalyti %1$s. Bandykite dar kartą.</item>
         <item quantity="few">Nepavyko išvalyti %1$s. Bandykite dar kartą.</item>
+        <item quantity="many">Nepavyko išvalyti %1$s. Bandykite dar kartą.</item>
         <item quantity="other">Nepavyko išvalyti %1$s. Bandykite dar kartą.</item>
     </plurals>
     <plurals name="connect_clear_removed_title">
         <item quantity="one">Išvalyti %1$s pašalintų taf ryšį?</item>
         <item quantity="few">Išvalyti %1$s pašalintų taf ryšius?</item>
+        <item quantity="many">Išvalyti %1$s pašalintų taf ryšių?</item>
         <item quantity="other">Išvalyti %1$s pašalintų taf ryšių?</item>
     </plurals>
     <string name="connect_connect_an_app">Prijungti programėlę</string>
@@ -1047,6 +1083,7 @@
     <plurals name="connect_disconnect_also_stops">
         <item quantity="one">%2$s taip pat sustos.</item>
         <item quantity="few">%2$s taip pat sustos.</item>
+        <item quantity="many">%2$s taip pat sustos.</item>
         <item quantity="other">%2$s taip pat sustos.</item>
     </plurals>
     <string name="connect_disconnect_key_not_revoked">Raktas toliau veikia %1$s pusėje, kol jo ten neištrinsite.</string>
@@ -1073,16 +1110,19 @@
     <plurals name="connect_kept_for_card">
         <item quantity="one">Išlaikytas %1$s, nes jį naudoja %2$s Card.</item>
         <item quantity="few">Išlaikyti %1$s, nes juos naudoja %2$s Card.</item>
+        <item quantity="many">Išlaikyta %1$s, nes juos naudoja %2$s Card.</item>
         <item quantity="other">Išlaikyta %1$s, nes juos naudoja %2$s Card.</item>
     </plurals>
     <plurals name="connect_kept_for_cards">
         <item quantity="one">Išlaikytas %1$s, nes jį naudoja %2$s Card.</item>
         <item quantity="few">Išlaikyti %1$s, nes juos naudoja %2$s Card.</item>
+        <item quantity="many">Išlaikyta %1$s, nes juos naudoja %2$s Card.</item>
         <item quantity="other">Išlaikyta %1$s, nes juos naudoja %2$s Card.</item>
     </plurals>
     <plurals name="connect_kept_connection">
         <item quantity="one">Jūsų %2$s ryšys išlaikytas: jį naudoja %3$s.</item>
         <item quantity="few">Jūsų %2$s ryšys išlaikytas: jį naudoja %3$s.</item>
+        <item quantity="many">Jūsų %2$s ryšys išlaikytas: jį naudoja %3$s.</item>
         <item quantity="other">Jūsų %2$s ryšys išlaikytas: jį naudoja %3$s.</item>
     </plurals>
     <string name="connect_key">Raktas</string>
@@ -1163,6 +1203,7 @@
     <plurals name="connect_v2_more_sites">
         <item quantity="one">ir dar %1$s</item>
         <item quantity="few">ir dar %1$s</item>
+        <item quantity="many">ir dar %1$s</item>
         <item quantity="other">ir dar %1$s</item>
     </plurals>
     <string name="connect_v2_not_confirmed">Dar nepatvirtinta</string>
@@ -1187,6 +1228,7 @@
     <plurals name="door_api_draft_cap">
         <item quantity="one">Iki %1$s užklausos per dieną.</item>
         <item quantity="few">Iki %1$s užklausų per dieną.</item>
+        <item quantity="many">Iki %1$s užklausų per dieną.</item>
         <item quantity="other">Iki %1$s užklausų per dieną.</item>
     </plurals>
     <string name="door_api_draft_kind">Naujos durys · iš kitos programos</string>
@@ -1214,6 +1256,7 @@
     <plurals name="door_api_of_limit">
         <item quantity="one">%1$s iš %2$s</item>
         <item quantity="few">%1$s iš %2$s</item>
+        <item quantity="many">%1$s iš %2$s</item>
         <item quantity="other">%1$s iš %2$s</item>
     </plurals>
     <string name="door_api_open_reason">Vėl atidaryti %1$s duris</string>
@@ -1227,6 +1270,7 @@
     <plurals name="door_api_row">
         <item quantity="one">%2$s · šiandien %1$s iš %3$s</item>
         <item quantity="few">%2$s · šiandien %1$s iš %3$s</item>
+        <item quantity="many">%2$s · šiandien %1$s iš %3$s</item>
         <item quantity="other">%2$s · šiandien %1$s iš %3$s</item>
     </plurals>
     <string name="door_api_selected">Pažymėta: nukopijuokite klaviatūra.</string>
@@ -1237,6 +1281,7 @@
     <plurals name="door_api_up_to">
         <item quantity="one">iki %1$s</item>
         <item quantity="few">iki %1$s</item>
+        <item quantity="many">iki %1$s</item>
         <item quantity="other">iki %1$s</item>
     </plurals>
     <string name="door_api_waiting">Iš karto</string>
@@ -1249,16 +1294,19 @@
     <plurals name="door_day_open">
         <item quantity="one">Šiandien: %2$s iš %1$s – iš jūsų ir susietų siuntėjų. Tik tekstas: priedai neatidaromi, ir atsakyme tai pasakoma.</item>
         <item quantity="few">Šiandien: %2$s iš %1$s – iš jūsų ir susietų siuntėjų. Tik tekstas: priedai neatidaromi, ir atsakyme tai pasakoma.</item>
+        <item quantity="many">Šiandien: %2$s iš %1$s – iš jūsų ir susietų siuntėjų. Tik tekstas: priedai neatidaromi, ir atsakyme tai pasakoma.</item>
         <item quantity="other">Šiandien: %2$s iš %1$s – iš jūsų ir susietų siuntėjų. Tik tekstas: priedai neatidaromi, ir atsakyme tai pasakoma.</item>
     </plurals>
     <plurals name="door_day_others">
         <item quantity="one">Šiandien: %2$s iš %1$s – iš kitų žmonių.</item>
         <item quantity="few">Šiandien: %2$s iš %1$s – iš kitų žmonių.</item>
+        <item quantity="many">Šiandien: %2$s iš %1$s – iš kitų žmonių.</item>
         <item quantity="other">Šiandien: %2$s iš %1$s – iš kitų žmonių.</item>
     </plurals>
     <plurals name="door_day_resting">
         <item quantity="one">Šiandien: %1$s iš %1$s – iš jūsų ir susietų siuntėjų. Kitos atmetamos iki rytojaus.</item>
         <item quantity="few">Šiandien: %1$s iš %1$s – iš jūsų ir susietų siuntėjų. Kitos atmetamos iki rytojaus.</item>
+        <item quantity="many">Šiandien: %1$s iš %1$s – iš jūsų ir susietų siuntėjų. Kitos atmetamos iki rytojaus.</item>
         <item quantity="other">Šiandien: %1$s iš %1$s – iš jūsų ir susietų siuntėjų. Kitos atmetamos iki rytojaus.</item>
     </plurals>
     <string name="door_dial_add_position">Pridėti duris, %1$s iš %2$s</string>
@@ -1286,6 +1334,7 @@
     <plurals name="door_knock_attachments">
         <item quantity="one">Joje buvo %1$s priedas, neatidarytas.</item>
         <item quantity="few">Joje buvo %1$s priedai, neatidaryti.</item>
+        <item quantity="many">Joje buvo %1$s priedų, neatidaryti.</item>
         <item quantity="other">Joje buvo %1$s priedų, neatidaryti.</item>
     </plurals>
     <string name="door_knock_by">● BELDIMAS · PER %1$s</string>
@@ -1300,11 +1349,13 @@
     <plurals name="door_knock_rest_keys">
         <item quantity="one">Šiandien šios durys jau gavo visas leidžiamas jūsų ir susietų siuntėjų žinutes. Dar %1$s atmesta.</item>
         <item quantity="few">Šiandien šios durys jau gavo visas leidžiamas jūsų ir susietų siuntėjų žinutes. Dar %1$s atmestos.</item>
+        <item quantity="many">Šiandien šios durys jau gavo visas leidžiamas jūsų ir susietų siuntėjų žinutes. Dar %1$s atmesta.</item>
         <item quantity="other">Šiandien šios durys jau gavo visas leidžiamas jūsų ir susietų siuntėjų žinutes. Dar %1$s atmesta.</item>
     </plurals>
     <plurals name="door_knock_rest_others">
         <item quantity="one">Šiandien šios durys jau gavo visas leidžiamas nesusietų žmonių žinutes. Dar %1$s atmesta.</item>
         <item quantity="few">Šiandien šios durys jau gavo visas leidžiamas nesusietų žmonių žinutes. Dar %1$s atmestos.</item>
+        <item quantity="many">Šiandien šios durys jau gavo visas leidžiamas nesusietų žmonių žinutes. Dar %1$s atmesta.</item>
         <item quantity="other">Šiandien šios durys jau gavo visas leidžiamas nesusietų žmonių žinutes. Dar %1$s atmesta.</item>
     </plurals>
     <string name="door_knock_too_many">Per kelias minutes – daug žinučių. Šiek tiek palaukite ir išsiųskite dar kartą: niekas neišsiųsta.</string>
@@ -1467,6 +1518,7 @@
     <plurals name="files_account_row">
         <item quantity="one">%1$s failas · saugomas 30 dienų</item>
         <item quantity="few">%1$s failai · saugomi 30 dienų</item>
+        <item quantity="many">%1$s failų · saugoma 30 dienų</item>
         <item quantity="other">%1$s failų · saugoma 30 dienų</item>
     </plurals>
     <string name="files_all">Visi</string>
@@ -1484,6 +1536,7 @@
     <plurals name="files_goes_in_days">
         <item quantity="one">bus ištrintas po %1$s dienos</item>
         <item quantity="few">bus ištrintas po %1$s dienų</item>
+        <item quantity="many">bus ištrintas po %1$s dienų</item>
         <item quantity="other">bus ištrintas po %1$s dienų</item>
     </plurals>
     <string name="files_goes_on">%1$s (30 dienų po jo paleidimo)</string>
@@ -1503,6 +1556,7 @@
     <plurals name="files_taf_row">
         <item quantity="one">%1$s failas iš jo paleidimų</item>
         <item quantity="few">%1$s failai iš jo paleidimų</item>
+        <item quantity="many">%1$s failų iš jo paleidimų</item>
         <item quantity="other">%1$s failų iš jo paleidimų</item>
     </plurals>
     <string name="files_title">Failai</string>
@@ -1524,12 +1578,14 @@
     <plurals name="halt_all_halted">
         <item quantity="one">Sustabdytas %1$s taf. Nieko naujo nesiunčiama, kol netęsite.</item>
         <item quantity="few">Sustabdyti %1$s taf. Nieko naujo nesiunčiama, kol netęsite.</item>
+        <item quantity="many">Sustabdyta %1$s taf. Nieko naujo nesiunčiama, kol netęsite.</item>
         <item quantity="other">Sustabdyta %1$s taf. Nieko naujo nesiunčiama, kol netęsite.</item>
     </plurals>
     <string name="halt_all_halted_all">Jūsų taf sustabdyti. Nieko naujo nesiunčiama, kol netęsite.</string>
     <plurals name="halt_all_halting">
         <item quantity="one">Stabdomas %1$s taf: joks paleidimas nepradedamas. KIFF dar nepatvirtino visų dalių; tafs parodys, kai patvirtins.</item>
         <item quantity="few">Stabdomi %1$s taf: joks paleidimas nepradedamas. KIFF dar nepatvirtino visų dalių; tafs parodys, kai patvirtins.</item>
+        <item quantity="many">Stabdoma %1$s taf: joks paleidimas nepradedamas. KIFF dar nepatvirtino visų dalių; tafs parodys, kai patvirtins.</item>
         <item quantity="other">Stabdoma %1$s taf: joks paleidimas nepradedamas. KIFF dar nepatvirtino visų dalių; tafs parodys, kai patvirtins.</item>
     </plurals>
     <string name="halt_all_halting_all">Stabdomi jūsų taf: joks paleidimas nepradedamas. KIFF dar nepatvirtino visų dalių; tafs parodys, kai patvirtins.</string>
@@ -1592,6 +1648,7 @@
     <plurals name="home_working">
         <item quantity="one">Dirba %1$s taf.</item>
         <item quantity="few">Dirba %1$s taf.</item>
+        <item quantity="many">Dirba %1$s taf.</item>
         <item quantity="other">Dirba %1$s taf.</item>
     </plurals>
     <string name="home_your_tafs">Jūsų taf</string>
@@ -1624,6 +1681,7 @@
     <plurals name="knob_make_live">
         <item quantity="one">Aktyvuoti %1$s pakeitimą: %2$s</item>
         <item quantity="few">Aktyvuoti %1$s pakeitimus: %2$s</item>
+        <item quantity="many">Aktyvuoti %1$s pakeitimų: %2$s</item>
         <item quantity="other">Aktyvuoti %1$s pakeitimų: %2$s</item>
     </plurals>
     <string name="knob_no_requests">Prašymų dar nėra.</string>
@@ -1653,6 +1711,7 @@
     <plurals name="knob_with_stops">
         <item quantity="one">%2$s · %1$s sustojimas</item>
         <item quantity="few">%2$s · %1$s sustojimai</item>
+        <item quantity="many">%2$s · %1$s sustojimų</item>
         <item quantity="other">%2$s · %1$s sustojimų</item>
     </plurals>
     <string name="mission_log">Istorija</string>
@@ -1686,6 +1745,7 @@
     <plurals name="needs_you_count">
         <item quantity="one">%1$s laukia jūsų.</item>
         <item quantity="few">%1$s laukia jūsų.</item>
+        <item quantity="many">%1$s laukia jūsų.</item>
         <item quantity="other">%1$s laukia jūsų.</item>
     </plurals>
     <string name="needs_you_details_closed">Išsamiau ▸</string>
@@ -1701,6 +1761,7 @@
     <plurals name="needs_you_knocks">
         <item quantity="one">%1$s beldimas į jo duris. Nieko nepadaryta.</item>
         <item quantity="few">%1$s beldimai į jo duris. Nieko nepadaryta.</item>
+        <item quantity="many">%1$s beldimų į jo duris. Nieko nepadaryta.</item>
         <item quantity="other">%1$s beldimų į jo duris. Nieko nepadaryta.</item>
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Sužinokite iškart, kai taf jūsų laukia</string>
@@ -1808,6 +1869,7 @@
     <plurals name="people_count">
         <item quantity="one">%1$s asmuo</item>
         <item quantity="few">%1$s asmenys</item>
+        <item quantity="many">%1$s asmenų</item>
         <item quantity="other">%1$s asmenų</item>
     </plurals>
     <string name="people_create">Sukurti</string>
@@ -2009,11 +2071,13 @@
     <plurals name="record_export_last_days">
         <item quantity="one">Paskutinė %1$s diena</item>
         <item quantity="few">Paskutinės %1$s dienos</item>
+        <item quantity="many">Paskutinių %1$s dienų</item>
         <item quantity="other">Paskutinių %1$s dienų</item>
     </plurals>
     <plurals name="record_export_missing">
         <item quantity="one">%1$s užklausa dar neturi kvito.</item>
         <item quantity="few">%1$s užklausos dar neturi kvito.</item>
+        <item quantity="many">%1$s užklausų dar neturi kvito.</item>
         <item quantity="other">%1$s užklausų dar neturi kvito.</item>
     </plurals>
     <string name="record_export_not_exported">Jų nepavyko eksportuoti. %1$s</string>
@@ -2047,6 +2111,7 @@
     <plurals name="record_reads">
         <item quantity="one">%1$s duomenų skaitymas, jo Card ribose</item>
         <item quantity="few">%1$s duomenų skaitymai, jo Card ribose</item>
+        <item quantity="many">%1$s duomenų skaitymų, jo Card ribose</item>
         <item quantity="other">%1$s duomenų skaitymų, jo Card ribose</item>
     </plurals>
     <string name="record_refused">Atmesta: %1$s</string>
@@ -2071,6 +2136,7 @@
     <plurals name="record_revoked_refused_waiting">
         <item quantity="one">Joks naujas veiksmas neatliekamas. Atmestas %1$s laukiantis veiksmas.</item>
         <item quantity="few">Joks naujas veiksmas neatliekamas. Atmesti %1$s laukiantys veiksmai.</item>
+        <item quantity="many">Joks naujas veiksmas neatliekamas. Atmesta %1$s laukiančių veiksmų.</item>
         <item quantity="other">Joks naujas veiksmas neatliekamas. Atmesta %1$s laukiančių veiksmų.</item>
     </plurals>
     <string name="record_revoked_title">Atšaukėte taf %1$s Card</string>
@@ -2172,6 +2238,7 @@
     <plurals name="sample_brief_rest">
         <item quantity="one">%1$s dalykas laukia, bet dabar iš jūsų nieko nereikia</item>
         <item quantity="few">%1$s dalykai laukia, bet dabar iš jūsų nieko nereikia</item>
+        <item quantity="many">%1$s dalykų laukia, bet dabar iš jūsų nieko nereikia</item>
         <item quantity="other">%1$s dalykų laukia, bet dabar iš jūsų nieko nereikia</item>
     </plurals>
     <string name="sample_brief_when">Rytinė suvestinė · 08:00 · kita 18:00</string>
@@ -2299,6 +2366,7 @@
     <plurals name="sample_reply_waiting">
         <item quantity="one">Skiltyje „Laukia jūsų“ jūsų laukia %1$s dalykas.</item>
         <item quantity="few">Skiltyje „Laukia jūsų“ jūsų laukia %1$s dalykai.</item>
+        <item quantity="many">Skiltyje „Laukia jūsų“ jūsų laukia %1$s dalykų.</item>
         <item quantity="other">Skiltyje „Laukia jūsų“ jūsų laukia %1$s dalykų.</item>
     </plurals>
     <string name="sample_support_job">Atsakyti į pagalbos užklausas tą pačią dieną. Pažadai grąžinti pinigus, suteikti nuolaidą ar pakeisti prekę laukia jūsų. Niekada nesiųsti kliento duomenų niekam kitam.</string>
@@ -2648,6 +2716,7 @@
     <plurals name="taf_remove_cards_left">
         <item quantity="one">KIFF neatšaukė %1$s jo Card: atšaukite ją KIFF.</item>
         <item quantity="few">KIFF neatšaukė %1$s jo Card: atšaukite jas KIFF.</item>
+        <item quantity="many">KIFF neatšaukė %1$s jo Card: atšaukite jas KIFF.</item>
         <item quantity="other">KIFF neatšaukė %1$s jo Card: atšaukite jas KIFF.</item>
     </plurals>
     <string name="taf_remove_cards_revoked">Jo Card atšauktos KIFF.</string>
@@ -2656,6 +2725,7 @@
     <plurals name="taf_remove_connections_left">
         <item quantity="one">Nepavyko pašalinti prieigos prie %1$s jo programėlės: pašalinkite ją skiltyje „Prijungti programėles“.</item>
         <item quantity="few">Nepavyko pašalinti prieigos prie %1$s jo programėlių: pašalinkite ją skiltyje „Prijungti programėles“.</item>
+        <item quantity="many">Nepavyko pašalinti prieigos prie %1$s jo programėlių: pašalinkite ją skiltyje „Prijungti programėles“.</item>
         <item quantity="other">Nepavyko pašalinti prieigos prie %1$s jo programėlių: pašalinkite ją skiltyje „Prijungti programėles“.</item>
     </plurals>
     <string name="taf_remove_done">Jo tvarkaraštis, pokalbiai, paleidimų ataskaitos, atmintis ir raktas ištrinti, o pavadinimas %1$s tapo laisvas. KIFF kvitai lieka.</string>
@@ -2715,6 +2785,7 @@
     <plurals name="taf_works_under_cards">
         <item quantity="one">Dirba pagal %1$s KIFF Card.</item>
         <item quantity="few">Dirba pagal %1$s KIFF Card.</item>
+        <item quantity="many">Dirba pagal %1$s KIFF Card.</item>
         <item quantity="other">Dirba pagal %1$s KIFF Card.</item>
     </plurals>
     <string name="update_available">Išleista nauja tafs versija.</string>
@@ -2782,11 +2853,13 @@
     <plurals name="usage_tasks">
         <item quantity="one">%1$s užduotis</item>
         <item quantity="few">%1$s užduotys</item>
+        <item quantity="many">%1$s užduočių</item>
         <item quantity="other">%1$s užduočių</item>
     </plurals>
     <plurals name="usage_tasks_this_period">
         <item quantity="one">%1$s užduotis šį laikotarpį</item>
         <item quantity="few">%1$s užduotys šį laikotarpį</item>
+        <item quantity="many">%1$s užduočių šį laikotarpį</item>
         <item quantity="other">%1$s užduočių šį laikotarpį</item>
     </plurals>
     <string name="usage_the_balance">Likutis</string>
@@ -2876,6 +2949,7 @@
     <plurals name="version_tried_calls">
         <item quantity="one">%1$s užklausa</item>
         <item quantity="few">%1$s užklausos</item>
+        <item quantity="many">%1$s užklausų</item>
         <item quantity="other">%1$s užklausų</item>
     </plurals>
     <string name="version_tried_ended">baigėsi</string>
@@ -2883,6 +2957,7 @@
     <plurals name="version_tried_held">
         <item quantity="one">%1$s sulaikyta</item>
         <item quantity="few">%1$s sulaikytos</item>
+        <item quantity="many">%1$s sulaikyta</item>
         <item quantity="other">%1$s sulaikyta</item>
     </plurals>
     <string name="version_tried_installed">įdiegta</string>
@@ -2890,6 +2965,7 @@
     <plurals name="version_tried_refused">
         <item quantity="one">%1$s atmesta</item>
         <item quantity="few">%1$s atmestos</item>
+        <item quantity="many">%1$s atmesta</item>
         <item quantity="other">%1$s atmesta</item>
     </plurals>
     <string name="version_tried_went_back">grįžta</string>
@@ -2959,6 +3035,7 @@
     <plurals name="watch_halt_now_count">
         <item quantity="one">Sustabdyti dabar · %1$s</item>
         <item quantity="few">Sustabdyti dabar · %1$s</item>
+        <item quantity="many">Sustabdyti dabar · %1$s</item>
         <item quantity="other">Sustabdyti dabar · %1$s</item>
     </plurals>
     <string name="watch_halt_pick_title">Pasirinkite, ką sustabdyti</string>
@@ -2969,6 +3046,7 @@
     <plurals name="watch_held_calls">
         <item quantity="one">%1$s sulaikyta užklausa laukia jūsų</item>
         <item quantity="few">%1$s sulaikytos užklausos laukia jūsų</item>
+        <item quantity="many">%1$s sulaikytų užklausų laukia jūsų</item>
         <item quantity="other">%1$s sulaikytų užklausų laukia jūsų</item>
     </plurals>
     <string name="watch_held_channel">Sulaikytos užklausos</string>
@@ -2976,6 +3054,7 @@
     <plurals name="watch_inbox_unread">
         <item quantity="one">%1$s neskaityta gautuosiuose</item>
         <item quantity="few">%1$s neskaitytos gautuosiuose</item>
+        <item quantity="many">%1$s neskaitytų gautuosiuose</item>
         <item quantity="other">%1$s neskaitytų gautuosiuose</item>
     </plurals>
     <string name="watch_its_settings">Jo nustatymai</string>
@@ -2991,6 +3070,7 @@
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s laukia jūsų</item>
         <item quantity="few">%1$s laukia jūsų</item>
+        <item quantity="many">%1$s laukia jūsų</item>
         <item quantity="other">%1$s laukia jūsų</item>
     </plurals>
     <string name="watch_no_offline_speech">Jūsų telefonas pats negali paversti šios kalbos tekstu. Verčiau rašykite.</string>
@@ -3019,6 +3099,7 @@
     <plurals name="watch_ready_count">
         <item quantity="one">Paruošta: %1$s</item>
         <item quantity="few">Paruošta: %1$s</item>
+        <item quantity="many">Paruošta: %1$s</item>
         <item quantity="other">Paruošta: %1$s</item>
     </plurals>
     <string name="watch_recent_chats">Naujausi pokalbiai</string>
@@ -3063,17 +3144,20 @@
     <plurals name="watch_working_count">
         <item quantity="one">Dirba: %1$s</item>
         <item quantity="few">Dirba: %1$s</item>
+        <item quantity="many">Dirba: %1$s</item>
         <item quantity="other">Dirba: %1$s</item>
     </plurals>
     <string name="work_answer_within">Atsakyti per</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s dieną</item>
         <item quantity="few">%1$s dienas</item>
+        <item quantity="many">%1$s dienų</item>
         <item quantity="other">%1$s dienų</item>
     </plurals>
     <plurals name="work_answer_within_hours">
         <item quantity="one">%1$s valandą</item>
         <item quantity="few">%1$s valandas</item>
+        <item quantity="many">%1$s valandų</item>
         <item quantity="other">%1$s valandų</item>
     </plurals>
     <string name="work_answer_within_line">Jums pranešama, kai atvejis laukia ilgiau.</string>
@@ -3090,6 +3174,7 @@
     <plurals name="work_requests_need_you">
         <item quantity="one">%1$s prašymas laukia jūsų</item>
         <item quantity="few">%1$s prašymai laukia jūsų</item>
+        <item quantity="many">%1$s prašymų laukia jūsų</item>
         <item quantity="other">%1$s prašymų laukia jūsų</item>
     </plurals>
     <string name="work_send_again">Siųsti dar kartą</string>

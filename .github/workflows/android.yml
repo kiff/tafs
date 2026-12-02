@@ -1,12 +1,13 @@
 name: Android
 
 # Every push and pull request that touches the Android app: build it and run its
-# tests, then run the screens' UI tests on an emulator. Run by hand, or on a merge to main
-# that raises versionCode, it also builds the signed release bundle for Play (the release
-# job), with the upload key from Secrets Manager, and, once PLAY_UPLOAD is on, uploads it to
+# tests, then run the screens' UI tests on an emulator. Run by hand from main with `release` on,
+# or on a merge to main that raises versionCode, it also builds the signed release bundle for Play
+# (the release job), with the upload key from Secrets Manager, and, once PLAY_UPLOAD is on, uploads it to
 # Play's internal track with its release notes (play/play_internal.py; docs/android-app.md).
 # The Wear OS watch has its own release job, on a merge that raises the watch's versionCode or by
-# hand, and goes to the watch's own internal track once WEAR_UPLOAD is on (docs/watch-wear.md).
+# hand from main with `release` on, and goes to the watch's own internal track once WEAR_UPLOAD is on
+# (docs/watch-wear.md). A run by hand without `release`, or on any other branch, only tests.
 
 on:
   push:
@@ -18,6 +19,10 @@ on:
   # The signed release bundle for Play, on demand: the phone's (the release job) or the watch's (wear-release).
   workflow_dispatch:
     inputs:
+      release:
+        description: "Build the signed bundle and send it to Play's internal track (from main only). Off: the tests only"
+        type: boolean
+        default: false
       form:
         description: Which app to build for Play
         type: choice
@@ -323,9 +328,11 @@ jobs:
     concurrency:
       group: play-edits
       cancel-in-progress: false
+    # Only from main, and by hand only when the run asks for a release: a run started to test a branch never reaches Play.
     if: >-
       !cancelled() && needs.test.result == 'success' && needs.ui.result == 'success' && needs.release-start.result == 'success' &&
-      ((github.event_name == 'workflow_dispatch' && inputs.form != 'wear' && !inputs.k5) || needs.version.outputs.raised == 'true')
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'workflow_dispatch' && inputs.release && inputs.form != 'wear' && !inputs.k5) || needs.version.outputs.raised == 'true')
     # An internal release goes out on a merge to main that raises versionCode (or a manual run), with no reviewer to wait on:
     # CI, the reviews and the internal track are the guardrails. Promotion beyond internal (Play review) is the owner's, in Play.
     # The release role trusts only this environment.
@@ -420,9 +427,11 @@ jobs:
     concurrency:
       group: play-edits
       cancel-in-progress: false
+    # Only from main, and by hand only when the run asks for a release, as the phone's.
     if: >-
       !cancelled() && needs.test.result == 'success' &&
-      ((github.event_name == 'workflow_dispatch' && inputs.form == 'wear' && !inputs.k5) || needs.version.outputs.wear_raised == 'true')
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'workflow_dispatch' && inputs.release && inputs.form == 'wear' && !inputs.k5) || needs.version.outputs.wear_raised == 'true')
     environment: android-release
     runs-on: ubuntu-latest
     timeout-minutes: 30
