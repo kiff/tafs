@@ -47,6 +47,7 @@
   "billing.pack_adds_credits_once_never": "ຊຸດມີໄວ້ສຳລັບເວລາເຄຣດິດຂອງເດືອນໝົດ. ຊຸດເພີ່ມເຄຣດິດຄັ້ງດຽວ ແລະ ບໍ່ເຄີຍໝົດອາຍຸ. ເຄຣດິດຂອງແຕ່ລະເດືອນຖືກໃຊ້ກ່ອນ ແລ້ວຈຶ່ງເປັນຂອງຊຸດ.",
   "billing.pending_credits": "ການຊື້ກຳລັງລໍຖ້າການອະນຸມັດ. ເຄຣດິດຂອງທ່ານຖືກເພີ່ມເມື່ອສຳເລັດ.",
   "billing.plan_could_not_read_kiff": "ອ່ານແຜນຈາກ KIFF ບໍ່ໄດ້: {why}",
+  "billing.plan_subscription_one_charged_your": "{plan} ແມ່ນການສະໝັກໜຶ່ງ{period} ລາຄາ {price} ເກັບຈາກບັນຊີ Apple ຂອງທ່ານ. ມັນຕໍ່ອາຍຸທຸກ{period_2} ຈົນກວ່າທ່ານຍົກເລີກ.",
   "billing.play_cant_sell": "Google Play ຂາຍໃນໂທລະສັບນີ້ບໍ່ໄດ້ ສະນັ້ນຊື້ຫຍັງຢູ່ນີ້ບໍ່ໄດ້.",
   "billing.play_couldnt_open": "Google Play ເປີດການຊື້ບໍ່ໄດ້.",
   "billing.play_couldnt_read": "ອ່ານ Google Play ບໍ່ໄດ້.",

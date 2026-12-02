@@ -234,6 +234,7 @@
     <string name="billing_pack_adds_credits_once_never">Packs are for when a month\'s credits run out. A pack adds credits once, and they never expire. Each month\'s credits are used first, then the packs\'.</string>
     <string name="billing_pending_credits">The purchase is waiting for approval. Your credits are added once it\'s done.</string>
     <string name="billing_plan_could_not_read_kiff">The plan couldn\'t be read from KIFF: %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s is a subscription of one %2$s at %3$s, charged to your Apple account. It renews every %4$s until you cancel.</string>
     <string name="billing_play_cant_sell">Google Play can\'t sell on this phone, so nothing can be bought here.</string>
     <string name="billing_play_couldnt_open">Google Play couldn\'t open the purchase.</string>
     <string name="billing_play_couldnt_read">Google Play couldn\'t be read.</string>

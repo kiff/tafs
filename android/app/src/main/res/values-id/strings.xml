@@ -227,6 +227,7 @@
     <string name="billing_pack_adds_credits_once_never">Paket untuk saat kredit sebulan habis. Paket menambahkan kredit sekali, dan kredit itu tidak pernah kedaluwarsa. Kredit setiap bulan dipakai lebih dulu, lalu kredit paket.</string>
     <string name="billing_pending_credits">Pembelian menunggu persetujuan. Kredit Anda ditambahkan setelah selesai.</string>
     <string name="billing_plan_could_not_read_kiff">Paket tidak dapat dibaca dari KIFF: %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s adalah langganan seharga %3$s / %2$s, ditagihkan ke akun Apple Anda. Diperpanjang di akhir setiap periode (%4$s) sampai Anda membatalkan.</string>
     <string name="billing_play_cant_sell">Google Play tidak dapat menjual di ponsel ini, jadi tidak ada yang dapat dibeli di sini.</string>
     <string name="billing_play_couldnt_open">Google Play tidak dapat membuka pembelian.</string>
     <string name="billing_play_couldnt_read">Google Play tidak dapat dibaca.</string>
