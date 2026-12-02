@@ -39,7 +39,46 @@ data class UsageStore(
   @SerialName("solo_product") val soloProduct: String? = null,
   @SerialName("google_solo_product") val googleSoloProduct: String? = null,
   val packs: List<StorePack> = emptyList(),
+  /** KIFF's Solo plans (`store.plans`, contracts/kiff-usage-plans.json), kept as sent and read leniently ([planRows]). */
+  val plans: kotlinx.serialization.json.JsonElement? = null,
+  /** KIFF's lines beside the plans: that unused monthly credits end with the month, and where a plan another store bills is changed. */
+  @SerialName("plans_words") val plansWords: kotlinx.serialization.json.JsonElement? = null,
 ) {
+  /**
+   * The plans as KIFF lists them, in its order, read leniently: a row that doesn't read (no id, name or line) is left out, never the
+   * store. Each word goes through `visible`, and `current` is KIFF's own mark.
+   */
+  val planRows: List<StorePlan>
+    get() = (plans as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { e ->
+      val o = e as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
+      fun str(k: String) = (o[k] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
+        ?.let { KiffMapping.visible(it).trim() }?.takeIf { it.isNotEmpty() }
+      StorePlan(
+        id = str("id") ?: return@mapNotNull null,
+        name = str("name") ?: return@mapNotNull null,
+        line = str("line") ?: return@mapNotNull null,
+        current = (o["current"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { !it.isString }?.content == "true",
+        changeNote = str("change_note"),
+      )
+    }
+
+  /**
+   * The plans to show: only when KIFF lists more than Solo (its tiers are on), marks exactly one as the account's, and names each
+   * once. Otherwise none, so with the tiers off, no plan or a Company plan, Usage reads as it did before tiers.
+   */
+  val tiers: List<StorePlan>
+    get() = planRows.takeIf { rows -> rows.size > 1 && rows.count { it.current } == 1 && rows.map { it.id }.toSet().size == rows.size } ?: emptyList()
+
+  private fun planWord(key: String): String? =
+    ((plansWords as? kotlinx.serialization.json.JsonObject)?.get(key) as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
+      ?.let { KiffMapping.visible(it).trim() }?.takeIf { it.isNotEmpty() }
+
+  /** "Unused monthly credits end with the month. Packs never expire.", in KIFF's words. */
+  val noRollover: String? get() = planWord("no_rollover")
+
+  /** Where a plan billed by a store is changed, in KIFF's words. */
+  val billedElsewhere: String? get() = planWord("billed_elsewhere")
+
   /** The Play products KIFF names: none until KIFF records Play purchases. */
   val googleProducts: List<String> get() = listOfNotNull(googleSoloProduct) + packs.mapNotNull { it.googleProduct }
 
@@ -49,6 +88,9 @@ data class UsageStore(
   /** The First month pack, as KIFF lists it: absent once the account has bought it. */
   val firstMonthPack: StorePack? get() = packs.firstOrNull { it.once && it.googleProduct != null }
 }
+
+/** One of KIFF's Solo plans as Usage draws it: KIFF's name and line, the one the account is on, and what a change to it does. */
+data class StorePlan(val id: String, val name: String, val line: String, val current: Boolean, val changeNote: String?)
 
 /** Who bills the plan: "apple", "google", "stripe" (KIFF), "contract", or empty when none does. */
 @Serializable
