@@ -22,6 +22,8 @@
 #          that's READY_TO_SUBMIT but not named stops the run (a version never goes without a product it sells).
 #          The version must be PREPARE_FOR_SUBMISSION with a build; it sets releaseType MANUAL,
 #          reads it back (and stops unless it's MANUAL), then submits the version for review (in a new submission, or an open one holding nothing else) and reads the state back.
+#          It fails unless every named subscription reads back WAITING_FOR_REVIEW or IN_REVIEW. If one POST failed partway,
+#          a re-run naming the same products stops (the first is no longer ready): name only the ones left.
 #
 # The steps are in AscRelease.run, which takes the API as a function, so test_asc_release.rb runs them against canned
 # answers.
@@ -34,6 +36,8 @@ require "uri"
 module AscRelease
   BUNDLE_ID = "bot.tafs.app"
   PLATFORMS = { "IOS" => "iPhone and iPad", "MAC_OS" => "macOS" }.freeze
+  # A subscription submitted with the version is in one of these once it went in.
+  IN_REVIEW = %w[WAITING_FOR_REVIEW IN_REVIEW].freeze
   RELEASABLE = %w[PENDING_DEVELOPER_RELEASE].freeze
   SUBMITTABLE = %w[PREPARE_FOR_SUBMISSION].freeze
 
@@ -103,6 +107,8 @@ module AscRelease
       unless subs.empty?
         states = subscription_states(api, app_id)
         subs.each_key { |product| out.puts "#{product}: #{states.dig(product, :state) || "unknown"}" }
+        missed = subs.keys.reject { |product| IN_REVIEW.include?(states.dig(product, :state)) }
+        raise Failure, "#{label} was submitted, but #{missed.join(", ")} #{missed.size == 1 ? "isn't" : "aren't"} in review (#{IN_REVIEW.join(" or ")}): look at them in App Store Connect" unless missed.empty?
       end
     end
     now = api.("get", "/v1/appStoreVersions/#{v["id"]}", "the state after")[1].dig("data", "attributes", "appStoreState")

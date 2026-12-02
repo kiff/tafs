@@ -1741,7 +1741,9 @@ canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
 - **New subscriptions go in with their version:** `submit` takes `products`, the subscriptions' product ids. Each one named
   must be `READY_TO_SUBMIT` and is submitted (`subscriptionSubmissions`) before the version, then read back. Any subscription
   `READY_TO_SUBMIT` that isn't named stops the run before anything is written, so a version never goes to review without a
-  product it sells.
+  product it sells. After the submit, the run fails unless each named one reads back `WAITING_FOR_REVIEW` or `IN_REVIEW`.
+  If a run stopped partway (one subscription submitted, the next refused), the first is no longer ready, so a re-run
+  naming both stops: name only the ones left.
 - **`submit`:** a staged version (`PREPARE_FOR_SUBMISSION`, with a build) gets `releaseType: MANUAL`, read back before anything
   else (a version that doesn't read MANUAL is never submitted), then goes into a new review submission, or the open one
   if it holds nothing, or this version alone; an open one holding anything else stops the run, since it would go to review too.

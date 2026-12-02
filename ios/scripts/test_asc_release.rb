@@ -10,7 +10,7 @@ class AscReleaseTest < Minitest::Test
   VERSION = "/v1/apps/SECRET-APP/appStoreVersions?filter[platform]=IOS&filter[versionString]=1.1"
 
   # A fake App Store Connect: answers by "method path", records every call, and lets a test change a version's state.
-  def fake(state:, release_type: "AFTER_APPROVAL", build: true, open_submission: false, open_items: [], keeps_type: true, subs: {}, hidden: 0)
+  def fake(state:, release_type: "AFTER_APPROVAL", build: true, open_submission: false, open_items: [], keeps_type: true, subs: {}, hidden: 0, sub_after: "WAITING_FOR_REVIEW")
     calls = []
     v = { "release" => release_type, "state" => state }
     subs = subs.dup
@@ -37,7 +37,7 @@ class AscReleaseTest < Minitest::Test
           "meta" => { "paging" => { "total" => subs.size + hidden } } } } }
         [200, { "data" => [group], "included" => subs.map { |pid, st| { "type" => "subscriptions", "id" => "SECRET-#{pid}", "attributes" => { "productId" => pid, "state" => st } } } }]
       when "post /v1/subscriptionSubmissions"
-        pid = body[:data][:relationships][:subscription][:data][:id].sub("SECRET-", ""); subs[pid] = "WAITING_FOR_REVIEW"; [201, {}]
+        pid = body[:data][:relationships][:subscription][:data][:id].sub("SECRET-", ""); subs[pid] = sub_after; [201, {}]
       when "post /v1/reviewSubmissions" then [201, { "data" => { "id" => "SECRET-S" } }]
       when "post /v1/reviewSubmissionItems" then [201, {}]
       when "patch /v1/reviewSubmissions/SECRET-S", "patch /v1/reviewSubmissions/SECRET-OPEN" then v["state"] = "WAITING_FOR_REVIEW"; [200, {}]
@@ -139,6 +139,14 @@ class AscReleaseTest < Minitest::Test
     assert_includes text, "bot.tafs.soloplus.monthly: WAITING_FOR_REVIEW"
     assert_includes text, "bot.tafs.solomax.monthly: WAITING_FOR_REVIEW"
     refute_match(/SECRET/, text)
+  end
+
+  def test_submit_fails_when_a_submitted_subscription_didnt_go_into_review
+    ready = { "bot.tafs.soloplus.monthly" => "READY_TO_SUBMIT", "bot.tafs.solomax.monthly" => "READY_TO_SUBMIT" }
+    api, = fake(state: "PREPARE_FOR_SUBMISSION", subs: ready, sub_after: "READY_TO_SUBMIT")
+    err = assert_raises(AscRelease::Failure) { run_with(api, %w[bot.tafs.soloplus.monthly bot.tafs.solomax.monthly]) }
+    assert_match(/bot.tafs.soloplus.monthly, bot.tafs.solomax.monthly aren't in review/, err.message)
+    refute_match(/SECRET/, err.message)
   end
 
   def test_submit_stops_when_a_ready_subscription_isnt_named_and_writes_nothing
