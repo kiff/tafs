@@ -148,12 +148,24 @@ export function linkAllowed(url: string, own: readonly string[], store = true): 
 
 /** An address as the kit keeps it: one local part and a domain, the domain lower case; undefined when it isn't one. */
 function emailOf(v: string): { address: string; domain: string } | undefined {
-  const m = /^([^\s@<>"(),;:\\[\]]{1,64})@((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63})$/i.exec(v);
+  // The local part as mail will link it (mail.ts's mailto): letters, digits and . _ + - only, so a kit is never signed with a
+  // support address mail would then draw as text.
+  const m = /^([A-Za-z0-9._+-]{1,64})@((?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63})$/i.exec(v);
   return m ? { address: `${m[1]}@${m[2]!.toLowerCase()}`, domain: m[2]!.toLowerCase() } : undefined;
 }
 
-/** A label that reads as a web address, an address or a host: "kiff.dev" over a link to another site. */
-const LABEL_HOST = /:\/\/|@|www\.|(?:^|\s)[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.[\p{L}]{2,}(?:\/|\s|$)/u;
+/**
+ * A label that reads as a web address, an address or a host: "kiff.dev" over a link to another site. It's read after NFKC
+ * (`labelReadsAsHost`), and any of the dots a host can be drawn with counts as a dot: the full stop, the ideographic and
+ * halfwidth ideographic full stops, the one dot leader, the small and the fullwidth full stops.
+ */
+const DOT = "[.\u3002\uff61\u2024\ufe52\uff0e]";
+const LABEL_HOST = new RegExp(`:\\/\\/|@|\uff20|www${DOT}|(?:^|\\s)[\\p{L}\\p{N}-]+(?:${DOT}[\\p{L}\\p{N}-]+)*${DOT}[\\p{L}]{2,}(?:\\/|\\s|$)`, "iu");
+
+/** Whether a label reads as a host or an address, as people see it: NFKC first, so a look-alike dot or letter is read as itself. */
+export function labelReadsAsHost(label: string): boolean {
+  return LABEL_HOST.test(label) || LABEL_HOST.test(label.normalize("NFKC"));
+}
 
 /** Shape 2's slots from a request, checked: `slotNames` are every slot's name in every language, which `other` may not take. */
 function slotsOf(raw: Record<string, unknown>, own: readonly string[], slotNames: readonly string[]): { slots: KitSlots } | { refused: KitRefusal } {
@@ -180,9 +192,9 @@ function slotsOf(raw: Record<string, unknown>, own: readonly string[], slotNames
     if (!url) return { refused: { code: "field_missing", field: "links.other.url" } };
     if (HIDDEN.test(label)) return { refused: { code: "hidden_characters", field: "links.other.label" } };
     if ([...label].length > BRAND.label_chars) return { refused: { code: "too_long", field: "links.other.label", max: BRAND.label_chars } };
-    if (LABEL_HOST.test(label)) return { refused: { code: "label_host" } };
-    const folded = label.toLocaleLowerCase();
-    if (slotNames.some((n) => n.toLocaleLowerCase() === folded)) return { refused: { code: "label_slot" } };
+    if (labelReadsAsHost(label)) return { refused: { code: "label_host" } };
+    const folded = label.normalize("NFKC").toLocaleLowerCase();
+    if (slotNames.some((n) => n.normalize("NFKC").toLocaleLowerCase() === folded)) return { refused: { code: "label_slot" } };
     if (HIDDEN.test(url)) return { refused: { code: "hidden_characters", field: "links.other.url" } };
     if (linkAllowed(url, own, true)) return { refused: { code: "slot", slot: "other" } };
     slots.other = { label, url };

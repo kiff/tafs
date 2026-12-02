@@ -13485,11 +13485,18 @@ async function brandRoute(event: HTTPEvent, method: string, parts: string[], me:
     // A draft drawn as real mail is: checked as /check checks it, drawn by the same replyMail and ownerMail, never kept, never
     // given a URL of its own. 30 a minute per account; the logo only an uploaded one of this account's, inlined as data:,
     // so the apps' view (no script, no network) loads nothing.
-    const minute = Math.floor(now.getTime() / 60_000);
-    const countKey = `${me.tenantID}#brand-preview#${minute}`;
-    const count = Number((await store.get(countKey).catch(() => 0)) ?? 0);
-    if (count >= BRAND_PREVIEWS_PER_MINUTE) throw new HTTPError(429, w.refused.preview_rate, { code: "brand_preview_rate" });
-    await store.put(countKey, count + 1, new Date(now.getTime() + 2 * 60_000)).catch(() => undefined);
+    // Counted before drawing, atomically: each preview appends to the minute's list (an atomic append), then reads its length,
+    // so concurrent previews never all read 29. A store that can't be read or written refuses: never unlimited.
+    const minuteKey = `${me.tenantID}#brand-preview#${Math.floor(now.getTime() / 60_000)}`;
+    let count: number;
+    try {
+      await store.append(minuteKey, 1, new Date(now.getTime() + 2 * 60_000));
+      const list = await store.get(minuteKey);
+      count = Array.isArray(list) ? list.length : Number.POSITIVE_INFINITY;
+    } catch {
+      throw new HTTPError(503, w.refused.preview_unavailable, { code: "brand_preview_unavailable" });
+    }
+    if (count > BRAND_PREVIEWS_PER_MINUTE) throw new HTTPError(429, w.refused.preview_rate, { code: "brand_preview_rate" });
     const fields = checked(parseBody(event));
     let logo: string | undefined;
     if (fields.logo_sha256) {
@@ -13497,7 +13504,7 @@ async function brandRoute(event: HTTPEvent, method: string, parts: string[], me:
       if (!kept?.png) throw new HTTPError(400, w.refused.logo_unknown, { code: "brand_logo_unknown" });
       logo = `data:image/png;base64,${kept.png}`;
     }
-    const draft: Kit = { ...kitForm(fields), version: 0, kit_sha256: kitSHA256(fields), signed: { at: now.toISOString(), by: me.subject } };
+    const draft: Kit = { ...kitForm(fields), version: 0, kit_sha256: kitSHA256(fields), signed: { at: now.toISOString(), by: "preview" } };
     const reply = previewMail(replyMail(draft, lang, { disclosure: disclosureLines({ writesFor: fields.name })[lang] ?? disclosureLine({ writesFor: fields.name }),
       body: w.preview.sample_reply, live: own }), logo);
     const owner = previewMail(ownerMail(draft, lang, { state: w.preview.sample_owner, waits: true, live: own }), logo);

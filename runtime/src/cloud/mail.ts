@@ -121,7 +121,7 @@ function footerLinks(kit: Kit, lang: string): Array<{ shown: string; href: strin
  * undefined for anything else, which is then shown as text.
  */
 function mailtoOf(href: string): string | undefined {
-  const m = /^mailto:([^\s@<>"?&,;:]+@[a-z0-9.-]+\.[a-z]{2,63})$/i.exec(href);
+  const m = /^mailto:([A-Za-z0-9._+-]{1,64}@[a-z0-9.-]+\.[a-z]{2,63})$/i.exec(href);
   return m ? `mailto:${escapeHTML(m[1]!)}` : undefined;
 }
 
