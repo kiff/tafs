@@ -45,6 +45,7 @@ export const tr: Words = {
   coach_waiting_clear_no: "Tut",
   setup_card_not_approved: (taf: string) => `${taf} henüz kurulmadı: Card'ı onaylanmadı. Bitirmek için onaylayın.`,
   setup_not_approved: (taf: string) => `${taf} henüz kurulmadı: onaylanmadı. Bitirmek için onaylayın.`,
+  approval_no_app_old_iphone: "tafs'ın bu iPhone sürümü uygulaması olmayan bir taf'ı onaylayamaz. Android'deki tafs'ta onaylayın.",
   doing_show: "Size bir kart gösteriyorum…",
   doing_results: "Sonuçların nereye gideceğini ayarlıyorum…",
   doing_memory: "Notlarına göz atıyorum…",

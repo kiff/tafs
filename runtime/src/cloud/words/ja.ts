@@ -52,6 +52,7 @@ export const ja: Words = {
   coach_waiting_clear_no: "残す",
   setup_card_not_approved: (taf: string) => `${taf}はまだ設定されていません。Cardが承認されていません。完了するには承認してください。`,
   setup_not_approved: (taf: string) => `${taf}はまだ設定されていません。承認されていません。完了するには承認してください。`,
+  approval_no_app_old_iphone: "このiPhone版のtafsでは、アプリのないtafを承認できません。Android版のtafsで承認してください。",
   doing_show: "カードを表示しています…",
   doing_results: "結果の送信先を設定しています…",
   doing_memory: "メモを確認しています…",
