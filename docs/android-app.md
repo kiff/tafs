@@ -2387,3 +2387,36 @@ recent sign-in, which a device session never passes; the setting is read again w
 (`ON_RESUME`). When KIFF can't send codes (`available` false) the section says so and offers nothing. A read KIFF refuses (any answer but 404) shows the section with "Couldn't load this setting" and why, never nothing. As iOS's
 ([ios-app.md](ios-app.md)). Tests: `CodeSignInTest` (the answer read, a 404 shows nothing, off sent with the session alone and
 never on, a refusal said in the person's words with the setting kept).
+
+## Account › Brand: the brand kit
+
+Account › Brand (`BrandSheet`, `BrandViews.kt`; the model in `kiff/Brand.kt`) shows the account's brand kit as `GET /v1/brand`
+reads it ([api.md](api.md), [contract](../contracts/brand-kit.json)), lets a manager change it, and signs it, as the iPhone's
+`BrandView`, `BrandEditView` and `BrandSignSheet` do, on the same contract files. The row under Your account shows once the
+read gives its title (`AppState.brand`, read when Account opens), with the signed kit's sender name. Every label, help line,
+button and heading is tafs cloud's (`words`); only Approve, Cancel and the fingerprint line are the app's own.
+
+- **What's drawn is what was signed.** The phone rebuilds `kit_sha256` as SHA-256 of `signed_form`'s JCS form (RFC 8785,
+  `Jcs`), and draws the kit only when that matches, when the fields it draws are exactly `signed_form`'s members, when each
+  link's `host_ascii` is its signed URL's own https host, and when no line holds a character `visible` would change
+  (`Brand.Kit.readable`). Otherwise it shows tafs cloud's `unread` line, never the kit and never "no kit". A link is drawn by its
+  label and its ASCII host, never the Unicode form sent beside it.
+- **The logo** is read only from `/v1/brand/logo/<sha256>`, a path built from the signed hash (64 lowercase hex, or nothing),
+  never from the `url` sent beside it, and drawn only from bytes that hash to that value. The check is made where the bytes are
+  read (`TafsCloud.brandLogo`) and again where they're drawn.
+- **Changing it.** The fields start from the signed kit (unchanged, they are exactly `signed_form`). A logo is picked with
+  Android's photo picker and uploaded (`POST /v1/brand/logo`), read up to tafs cloud's byte cap plus one, so tafs cloud's own
+  words refuse a bigger one. **Check and sign** sends the fields as their exact JCS bytes to `POST /v1/brand/check`.
+- **Signing.** The sign step draws tafs cloud's `signed_form` (normalised, a colour in lowercase, say), never what was typed:
+  every line, the logo from verified bytes, each link's label and URL, every language's footer, the hosts in ASCII, and the
+  prompt word for word. Approve is offered only when the check is **signable** (`BrandCheck.signable`): `jcs` is the form's
+  JCS form byte for byte and `kit_sha256` its hash; `hosts_ascii` is exactly the form's https link hosts, each once, in order;
+  the prompt names the sender and every host; no line holds a direction character. With a logo, Approve waits until its bytes
+  are verified. Otherwise the screen shows `check_unread` and nothing is signed. Approve signs `kiff.request.v1` over `PUT
+  /v1/brand` and the exact body (the form's members with `kit_sha256`, as JCS bytes) with the approval key behind the
+  fingerprint, with the prompt as its reason, as a taf's removal is signed. A closed prompt sends nothing. tafs cloud's
+  refusals (`brand_*`) show in its words.
+
+Tests: `BrandTest` (the contract read, every unread case, the check rebuilt byte for byte, signable and not, the PUT body, the
+logo path and bytes, the bytes signed are the bytes sent) and `BrandSheetTest` (drawn in tafs cloud's words with ASCII hosts,
+unread, the sign step, a check that can't be signed, Approve waiting for the logo's verified bytes).

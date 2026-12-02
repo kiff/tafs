@@ -909,6 +909,45 @@ class TafsCloud(
     send("POST", discardPath(agent), extra = mapOf("KIFF-Device-Signature" to signature))
   }
 
+  // MARK: Account › Brand (docs/api.md, contracts/brand-kit*.json)
+
+  /** The account's brand kit, read leniently ([Brand.read]): the last signed kit, the limits and every word the screen draws. */
+  suspend fun brand(): Brand = Brand.read(send("GET", "/v1/brand"))
+
+  /** The fields as drawn, checked and never kept, sent as their exact bytes; none for an answer the phone can't read. */
+  suspend fun brandCheck(fields: kotlinx.serialization.json.JsonObject): BrandCheck? =
+    BrandCheck.read(send("POST", "/v1/brand/check", Jcs.canonical(fields).toByteArray(Charsets.UTF_8)))
+
+  /** `POST /v1/brand/logo`: the picked PNG or JPEG, as base64. Kept a day unless a signed kit names it. */
+  suspend fun uploadBrandLogo(bytes: ByteArray): UploadedLogo {
+    val answer = KiffClient.json.parseToJsonElement(String(send("POST", "/v1/brand/logo",
+      jsonBody("data" to java.util.Base64.getEncoder().encodeToString(bytes))))) as? kotlinx.serialization.json.JsonObject
+    val sha = (answer?.get("sha256") as? JsonPrimitive)?.takeIf { it.isString }?.content
+    if (sha == null || !Brand.isSha256(sha)) throw CloudError(0, Words.Error.badPath)
+    fun int(key: String) = (answer[key] as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toIntOrNull()
+    return UploadedLogo(sha, int("width"), int("height"))
+  }
+
+  /** A signed logo's bytes, from tafs cloud's own route ([Brand.logoPath]); none for a hash that isn't one, or bytes that aren't its. */
+  suspend fun brandLogo(sha256: String): ByteArray? {
+    val path = Brand.logoPath(sha256) ?: return null
+    val bytes = runCatching { send("GET", path) }.getOrNull() ?: return null
+    return bytes.takeIf { Brand.logoMatches(it, sha256) }
+  }
+
+  /**
+   * `PUT /v1/brand`, signed: only a check that's [BrandCheck.signable], its body built here ([BrandCheck.putBody]), and [sign]
+   * makes the `KIFF-Device-Signature` over `PUT`, the path and those exact bytes with the approval key (the fingerprint). A
+   * closed prompt sends nothing. Answers the kit as read again afterwards.
+   */
+  suspend fun putBrand(check: BrandCheck, sign: suspend (method: String, path: String, body: ByteArray) -> String): Brand {
+    if (!check.signable) throw CloudError(0, Words.Error.badPath)
+    val body = check.putBody()
+    val signature = sign("PUT", "/v1/brand", body)
+    send("PUT", "/v1/brand", body, mapOf("KIFF-Device-Signature" to signature))
+    return brand()
+  }
+
   // MARK: Doors
 
   /** A taf's doors, the apps a door can open on here, and the knocks waiting for the owner. */
