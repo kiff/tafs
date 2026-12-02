@@ -43,6 +43,8 @@ export const cs: Words = {
   coach_waiting_clear_title: (n: number) => `Ukončit ${n} čekajících chatů s Coach?`,
   coach_waiting_clear_text: "Nic se neschválí ani neodešle. Každý chat skončí a připojení, o které žádal a které žádný taf nepoužívá, se stáhne.",
   coach_waiting_clear_no: "Ponechat",
+  setup_card_not_approved: (taf: string) => `${taf} ještě není nastavený: jeho Card nebyla schválena. Schvalte ji, abyste to dokončili.`,
+  setup_not_approved: (taf: string) => `${taf} ještě není nastavený: nebyl schválen. Schvalte ho, abyste to dokončili.`,
   doing_show: "Ukazuji vám kartu…",
   doing_results: "Nastavuji, kam jdou výsledky…",
   doing_memory: "Procházím jeho poznámky…",

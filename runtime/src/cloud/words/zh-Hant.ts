@@ -43,6 +43,8 @@ export const zhHant: Words = {
   coach_waiting_clear_title: (n: number) => `要結束 ${n} 個等待中的 Coach 對話嗎？`,
   coach_waiting_clear_text: "不會核准或傳送任何內容。每個對話都會結束，而它要求、且沒有任何 taf 使用的連線會被撤回。",
   coach_waiting_clear_no: "保留",
+  setup_card_not_approved: (taf: string) => `${taf} 尚未設定完成：它的 Card 尚未核准。請核准以完成。`,
+  setup_not_approved: (taf: string) => `${taf} 尚未設定完成：它尚未核准。請核准以完成。`,
   doing_show: "正在向您顯示卡片…",
   doing_results: "正在設定結果送往何處…",
   doing_memory: "正在翻閱它的筆記…",

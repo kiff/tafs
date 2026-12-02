@@ -47,6 +47,8 @@ export const pt: Words = {
   coach_waiting_clear_title: (n: number) => `Terminar ${n} conversas do Coach em espera?`,
   coach_waiting_clear_text: "Nada é aprovado nem enviado. Cada conversa termina, e uma ligação que pediu e que nenhum taf usa é retirada.",
   coach_waiting_clear_no: "Mantê-las",
+  setup_card_not_approved: (taf: string) => `O ${taf} ainda não está configurado: o seu Card não foi aprovado. Aprove-o para terminar.`,
+  setup_not_approved: (taf: string) => `O ${taf} ainda não está configurado: não foi aprovado. Aprove-o para terminar.`,
   doing_show: "A mostrar-lhe algo…",
   doing_results: "A definir para onde vão os resultados…",
   doing_memory: "A rever as notas…",

@@ -6684,7 +6684,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
       w.now = new Date(start.getTime() + 15 * 60_000);
       notReady();
       await note();
-      expect(answer()).toEqual({ answer: { failed: "The Card for Refunds was never approved, so Refunds isn't set up yet: approve its Card to finish" }, answered_by: "tafs cloud" });
+      expect(answer()).toEqual({ answer: { failed: "Refunds isn't set up yet: its Card wasn't approved. Approve it to finish." }, answered_by: "tafs cloud" });
       expect(JSON.stringify(answer())).not.toMatch(/draft_not_ready|drf_/);
       expect([...w.tafs.held.values()].some((t) => t.kiffAgent === "refunds-x")).toBe(false);
       // Once: the card no longer waits, so the sweep and later notes do nothing more.
@@ -6713,7 +6713,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
       } finally {
         console.log = log;
       }
-      expect([before, answer()]).toEqual([before, { answer: { failed: "The Card for Refunds was never approved, so Refunds isn't set up yet: approve its Card to finish" }, answered_by: "tafs cloud" }]);
+      expect([before, answer()]).toEqual([before, { answer: { failed: "Refunds isn't set up yet: its Card wasn't approved. Approve it to finish." }, answered_by: "tafs cloud" }]);
       expect(JSON.stringify(answer())).not.toMatch(/draft_not_ready|drf_/);
       expect([...w.tafs.held.values()].some((t) => t.kiffAgent === "refunds-x")).toBe(false);
       expect(logged.some((l) => l.includes('"event":"handover_unconfirmed"'))).toBe(true);
@@ -6726,6 +6726,27 @@ describe("Coach's result, handed over by tafs cloud", () => {
     }
   });
 
+  // A taf with no app has no Card: its approval card says so, so the answer to a result that came before that approval
+  // never says its Card wasn't approved. Both lines are written in the account's language, as kept from its Coach chats.
+  it("answers a result whose draft wasn't approved in the account's language, naming a Card only for a taf with an app", async () => {
+    const noApp = { type: "result", id: "done", text: "Meeting action items is ready.",
+      taf: { agent: "refunds-x", name: "Meeting action items", draft: "drf_s1", kickoff: "List each action item with its owner and due date.", unscheduled: true } };
+    for (const [lang, card, want] of [
+      ["en", noApp, "Meeting action items isn't set up yet: it wasn't approved. Approve it to finish."],
+      ["en", RESULT, "Refunds isn't set up yet: its Card wasn't approved. Approve it to finish."],
+      ["fr", noApp, wordsIn("fr").setup_not_approved("Meeting action items")],
+      ["fr", RESULT, wordsIn("fr").setup_card_not_approved("Refunds")],
+    ] as const) {
+      const { w, note, answer, deps } = await paused(card);
+      if (lang !== "en") await deps.coach.put("t_acme#lang", lang, new Date(w.now.getTime() + 60 * 60_000));
+      w.agents.access.set("u_ana", { cards_manage: true });
+      w.agents.fail.set("claimTafDraft", new AgentsError(409, "KIFF can't give this draft's key now", undefined, "draft_not_ready"));
+      await note();
+      expect([lang, card.taf.name, answer()]).toEqual([lang, card.taf.name, { answer: { failed: want }, answered_by: "tafs cloud" }]);
+      if (card === noApp) expect(String(want)).not.toMatch(/Card|carte/i);
+    }
+  });
+
   // A Stripe setup on a phone: the result came before its Card was approved and was answered at once; the owner approved,
   // and Coach showed the result again under the same id. The hold was per card id, so that note was skipped with no
   // word and nothing tried it again: Coach waited on the card for good. A result shown again is its own hand-over.
@@ -6734,7 +6755,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.agents.access.set("u_ana", { cards_manage: true });
     w.agents.fail.set("claimTafDraft", new AgentsError(409, "KIFF can't give this draft's key now", undefined, "draft_not_ready"));
     await note();
-    expect(answer()).toEqual({ answer: { failed: "The Card for Refunds was never approved, so Refunds isn't set up yet: approve its Card to finish" }, answered_by: "tafs cloud" });
+    expect(answer()).toEqual({ answer: { failed: "Refunds isn't set up yet: its Card wasn't approved. Approve it to finish." }, answered_by: "tafs cloud" });
     // The owner approves the Card, and Coach shows the result again: a new call, the same card id, a minute on.
     w.agents.fail.delete("claimTafDraft");
     w.now = new Date(w.now.getTime() + 60_000);
@@ -6777,7 +6798,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
       w.now = new Date(w.now.getTime() + 15 * 60_000);
       notReady();
       await note();
-      expect(answer()).toMatchObject({ answer: { failed: expect.stringContaining("never approved") } });
+      expect(answer()).toMatchObject({ answer: { failed: expect.stringContaining("wasn't approved") } });
       // Coach shows the result again, and a new approval card beside it, at once.
       const stored = w.agents.runs.find((r) => r.id === run)!;
       stored.requirements!.push({ call_id: "s2", tool: "show", input: RESULT, operation: "", expires: "2026-11-05T12:00:00Z", kind: "card" });
@@ -6868,7 +6889,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.now = new Date(w.now.getTime() + 20 * 60_000);
     w.agents.fail.set("claimTafDraft", new AgentsError(409, "KIFF can't give this draft's key now", undefined, "draft_not_ready"));
     await note();
-    expect(answer()).toEqual({ answer: { failed: "The Card for Refunds was never approved, so Refunds isn't set up yet: approve its Card to finish" }, answered_by: "tafs cloud" });
+    expect(answer()).toEqual({ answer: { failed: "Refunds isn't set up yet: its Card wasn't approved. Approve it to finish." }, answered_by: "tafs cloud" });
   });
 
   // No one need open the app to be told: the sweep tries a waiting hand-over every 5 minutes in its first hour.
@@ -6897,7 +6918,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
       w.now = new Date(start.getTime() + 16 * 60_000);
       notReady();
       await sweepHandOvers(deps);
-      expect(answer()?.answer).toMatchObject({ failed: expect.stringContaining("was never approved") });
+      expect(answer()?.answer).toMatchObject({ failed: expect.stringContaining("its Card wasn't approved") });
       expect(logged.filter((l) => l.includes('"event":"handover_try"')).length).toBeGreaterThanOrEqual(5);
       expect(logged.some((l) => l.includes('"event":"handover_sweep"'))).toBe(true);
     } finally {
