@@ -69,6 +69,12 @@ final class PlansTests: XCTestCase {
         XCTAssertNil(s.plansWords?.noRollover)
         XCTAssertNil(s.plansWords?.billedElsewhere)
         XCTAssertEqual(s.tiers.map(\.id), ["solo", "max"])
+        // A plan whose name or line is blank once its direction characters are out is no row, never a blank one.
+        let blank = try store(#"""
+        {"solo_product":"s","plans":[{"id":"solo","name":"Solo","line":"500","current":true},{"id":"plus","name":"\u200f\u202e ","line":"3,000"},
+          {"id":"max","name":"Solo Max","line":"  "},{"id":"mid","name":"Solo Mid","line":"1,000"}]}
+        """#)
+        XCTAssertEqual(blank.plans.map(\.id), ["solo", "mid"])
         // The store's own parts still read beside a plans part that doesn't.
         let broken = try store(#"{"solo_product":"s","plans":"no","plans_words":[1]}"#)
         XCTAssertEqual(broken.soloProduct, "s")

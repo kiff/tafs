@@ -948,8 +948,12 @@ final class KIFFClient {
                 init(from decoder: Decoder) throws {
                     let c = try decoder.container(keyedBy: CodingKeys.self)
                     id = try c.decode(String.self, forKey: .id)
-                    name = KIFFMapping.visible(try c.decode(String.self, forKey: .name))
-                    line = KIFFMapping.visible(try c.decode(String.self, forKey: .line))
+                    // A plan with nothing visible to name it or say what it gives is no row: left out, never drawn blank.
+                    guard let name = Self.words(try c.decode(String.self, forKey: .name)), let line = Self.words(try c.decode(String.self, forKey: .line)) else {
+                        throw DecodingError.dataCorrupted(.init(codingPath: c.codingPath, debugDescription: "a plan with a blank name or line"))
+                    }
+                    self.name = name
+                    self.line = line
                     current = ((try? c.decodeIfPresent(Bool.self, forKey: .current)) ?? nil) ?? false
                     changeNote = Self.words((try? c.decodeIfPresent(String.self, forKey: .changeNote)) ?? nil)
                 }
