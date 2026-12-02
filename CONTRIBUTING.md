@@ -33,8 +33,8 @@ references that an outside contributor can read.
 4. Add regression coverage for changed behavior, including relevant failure,
    retry, concurrency, and cross-account cases. For documentation-only edits,
    checking links and configuration syntax is sufficient.
-5. Add the changelog entry as one file, `changes/<branch>.md` (each `/` in the
-   branch's name as `-`), for user-visible behavior, security fixes safe to
+5. Add the changelog entry as one new file under `changes/`, named for the
+   change (`changes/plan-words.md`) or for the branch (each `/` as `-`), for user-visible behavior, security fixes safe to
    disclose, or compatibility changes; never edit [CHANGELOG.md](CHANGELOG.md)
    itself. Pure refactors and routine documentation corrections add the file
    empty. See [changes/README.md](changes/README.md).
