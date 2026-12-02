@@ -173,10 +173,19 @@ module AscRelease
   end
 
   # The app's subscriptions by product id: {product => {id:, state:}}.
+  # It fails closed: if App Store Connect says there are more groups, or more subscriptions in a group, than came back, a
+  # ready one could be missed, so the run stops instead.
   def subscription_states(api, app_id)
-    groups = api.("get", "/v1/apps/#{app_id}/subscriptionGroups?include=subscriptions&limit=50", "the subscriptions")[1]
-    (groups["included"] || []).select { |i| i["type"] == "subscriptions" }
-      .to_h { |i| [i.dig("attributes", "productId"), { id: i["id"], state: i.dig("attributes", "state") }] }
+    groups = api.("get", "/v1/apps/#{app_id}/subscriptionGroups?include=subscriptions&limit=50&limit[subscriptions]=50", "the subscriptions")[1]
+    raise Failure, "more subscription groups than one page: nothing was submitted" if groups.dig("links", "next")
+    included = (groups["included"] || []).select { |i| i["type"] == "subscriptions" }
+    (groups["data"] || []).each do |g|
+      rel = g.dig("relationships", "subscriptions") || {}
+      total = rel.dig("meta", "paging", "total")
+      listed = (rel["data"] || []).size
+      raise Failure, "a subscription group lists more subscriptions than came back: nothing was submitted" if rel.dig("links", "next") || (total && total > listed)
+    end
+    included.to_h { |i| [i.dig("attributes", "productId"), { id: i["id"], state: i.dig("attributes", "state") }] }
   end
 
   # The new subscriptions to send with the version, by product id: each one named must be READY_TO_SUBMIT, and every

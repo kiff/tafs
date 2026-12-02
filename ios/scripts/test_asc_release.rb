@@ -10,7 +10,7 @@ class AscReleaseTest < Minitest::Test
   VERSION = "/v1/apps/SECRET-APP/appStoreVersions?filter[platform]=IOS&filter[versionString]=1.1"
 
   # A fake App Store Connect: answers by "method path", records every call, and lets a test change a version's state.
-  def fake(state:, release_type: "AFTER_APPROVAL", build: true, open_submission: false, open_items: [], keeps_type: true, subs: {})
+  def fake(state:, release_type: "AFTER_APPROVAL", build: true, open_submission: false, open_items: [], keeps_type: true, subs: {}, hidden: 0)
     calls = []
     v = { "release" => release_type, "state" => state }
     subs = subs.dup
@@ -31,8 +31,11 @@ class AscReleaseTest < Minitest::Test
         [200, { "data" => open_submission ? [{ "id" => "SECRET-OPEN" }] : [] }]
       when "get /v1/reviewSubmissions/SECRET-OPEN/items?include=appStoreVersion"
         [200, { "data" => open_items.map { |vid| { "relationships" => { "appStoreVersion" => { "data" => vid && { "id" => vid } } } } } }]
-      when "get /v1/apps/SECRET-APP/subscriptionGroups?include=subscriptions&limit=50"
-        [200, { "data" => [{ "id" => "SECRET-G" }], "included" => subs.map { |pid, st| { "type" => "subscriptions", "id" => "SECRET-#{pid}", "attributes" => { "productId" => pid, "state" => st } } } }]
+      when "get /v1/apps/SECRET-APP/subscriptionGroups?include=subscriptions&limit=50&limit[subscriptions]=50"
+        group = { "id" => "SECRET-G", "relationships" => { "subscriptions" => {
+          "data" => subs.keys.map { |pid| { "type" => "subscriptions", "id" => "SECRET-#{pid}" } },
+          "meta" => { "paging" => { "total" => subs.size + hidden } } } } }
+        [200, { "data" => [group], "included" => subs.map { |pid, st| { "type" => "subscriptions", "id" => "SECRET-#{pid}", "attributes" => { "productId" => pid, "state" => st } } } }]
       when "post /v1/subscriptionSubmissions"
         pid = body[:data][:relationships][:subscription][:data][:id].sub("SECRET-", ""); subs[pid] = "WAITING_FOR_REVIEW"; [201, {}]
       when "post /v1/reviewSubmissions" then [201, { "data" => { "id" => "SECRET-S" } }]
@@ -142,6 +145,13 @@ class AscReleaseTest < Minitest::Test
     api, calls = fake(state: "PREPARE_FOR_SUBMISSION", subs: { "bot.tafs.soloplus.monthly" => "READY_TO_SUBMIT", "bot.tafs.solomax.monthly" => "READY_TO_SUBMIT" })
     err = assert_raises(AscRelease::Failure) { run_with(api, %w[bot.tafs.soloplus.monthly]) }
     assert_match(/bot.tafs.solomax.monthly is ready to submit but not named/, err.message)
+    assert_equal ["get"], calls.map(&:first).uniq
+  end
+
+  def test_submit_stops_when_a_group_holds_more_subscriptions_than_came_back
+    api, calls = fake(state: "PREPARE_FOR_SUBMISSION", subs: { "bot.tafs.soloplus.monthly" => "READY_TO_SUBMIT" }, hidden: 1)
+    err = assert_raises(AscRelease::Failure) { run_with(api, %w[bot.tafs.soloplus.monthly]) }
+    assert_match(/more subscriptions than came back/, err.message)
     assert_equal ["get"], calls.map(&:first).uniq
   end
 
