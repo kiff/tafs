@@ -1398,7 +1398,7 @@
     <string name="error_not_allowed">Deine Rolle in diesem Konto erlaubt das nicht.</string>
     <string name="error_offline">Es hat den Server nicht erreicht. Versuch es erneut, sobald du online bist.</string>
     <string name="error_on_our_side">Du musst nichts tun; wir kümmern uns darum.</string>
-    <string name="error_ours">Dieses Telefon und der Server haben sich nicht verstanden. Wir kümmern uns darum.</string>
+    <string name="error_ours">Diese App und der Server haben sich nicht verstanden. Wir kümmern uns darum.</string>
     <string name="error_request_mismatch">Diese Anfrage stimmt nicht mit dem überein, worum sie bittet. Es wurde nichts genehmigt.</string>
     <string name="error_sent_with_other_text">Diese Nachricht wurde schon mit anderem Text gesendet. Sende sie noch einmal als neue Nachricht.</string>
     <string name="error_sign_in_code_expired">Der Anmeldecode ist abgelaufen. Beginne von vorn.</string>

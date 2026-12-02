@@ -1398,7 +1398,7 @@
     <string name="error_not_allowed">Այս հաշվում ձեր դերը դա չի թույլատրում։</string>
     <string name="error_offline">Սերվերին չհասավ։ Փորձեք, երբ առցանց լինեք։</string>
     <string name="error_on_our_side">Ձեր կողմից անելիք չկա․ մենք զբաղվում ենք դրանով։</string>
-    <string name="error_ours">Այս հեռախոսն ու սերվերը իրար չհասկացան։ Մենք զբաղվում ենք դրանով։</string>
+    <string name="error_ours">Այս հավելվածն ու սերվերը իրար չհասկացան։ Մենք զբաղվում ենք դրանով։</string>
     <string name="error_request_mismatch">Այս հարցումը չի համապատասխանում նրան, ինչ պահանջում է։ Ոչինչ չհաստատվեց։</string>
     <string name="error_sent_with_other_text">Այս հաղորդագրությունն արդեն ուղարկվել է այլ տեքստով։ Ուղարկեք այն նորից՝ որպես նոր հաղորդագրություն։</string>
     <string name="error_sign_in_code_expired">Մուտքի կոդի ժամկետը լրացավ։ Սկսեք նորից։</string>

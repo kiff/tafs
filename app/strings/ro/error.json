@@ -18,7 +18,7 @@
   "error.not_allowed": "Rolul dvs. în acest cont nu permite asta.",
   "error.offline": "Nu a ajuns la server. Încercați din nou când sunteți online.",
   "error.on_our_side": "Nu aveți nimic de făcut; ne ocupăm noi.",
-  "error.ours": "Acest telefon și serverul nu s-au înțeles. Ne ocupăm noi.",
+  "error.ours": "Această aplicație și serverul nu s-au înțeles. Ne ocupăm noi.",
   "error.request_mismatch": "Această solicitare nu corespunde cu ce cere. Nimic nu a fost aprobat.",
   "error.sent_with_other_text": "Acest mesaj a fost deja trimis cu alt text. Trimiteți-l din nou ca mesaj nou.",
   "error.sign_in_code_expired": "Codul de conectare a expirat. Începeți din nou.",

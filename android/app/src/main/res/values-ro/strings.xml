@@ -1449,7 +1449,7 @@
     <string name="error_not_allowed">Rolul dvs. în acest cont nu permite asta.</string>
     <string name="error_offline">Nu a ajuns la server. Încercați din nou când sunteți online.</string>
     <string name="error_on_our_side">Nu aveți nimic de făcut; ne ocupăm noi.</string>
-    <string name="error_ours">Acest telefon și serverul nu s-au înțeles. Ne ocupăm noi.</string>
+    <string name="error_ours">Această aplicație și serverul nu s-au înțeles. Ne ocupăm noi.</string>
     <string name="error_request_mismatch">Această solicitare nu corespunde cu ce cere. Nimic nu a fost aprobat.</string>
     <string name="error_sent_with_other_text">Acest mesaj a fost deja trimis cu alt text. Trimiteți-l din nou ca mesaj nou.</string>
     <string name="error_sign_in_code_expired">Codul de conectare a expirat. Începeți din nou.</string>

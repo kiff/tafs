@@ -1398,7 +1398,7 @@
     <string name="error_not_allowed">Энэ бүртгэл дэх таны үүрэг үүнийг зөвшөөрдөггүй.</string>
     <string name="error_offline">Серверт хүрсэнгүй. Онлайн болсныхоо дараа дахин оролдоно уу.</string>
     <string name="error_on_our_side">Таны талд хийх зүйл алга; бид шийдэж байна.</string>
-    <string name="error_ours">Энэ утас болон сервер бие биеэ ойлгосонгүй. Бид шийдэж байна.</string>
+    <string name="error_ours">Энэ апп болон сервер бие биеэ ойлгосонгүй. Бид шийдэж байна.</string>
     <string name="error_request_mismatch">Энэ хүсэлт өөрийн хүссэнтэй таарахгүй байна. Юу ч зөвшөөрөгдсөнгүй.</string>
     <string name="error_sent_with_other_text">Энэ мессежийг өөр текстээр аль хэдийн илгээсэн. Шинэ мессеж болгон дахин илгээнэ үү.</string>
     <string name="error_sign_in_code_expired">Нэвтрэх кодын хугацаа дууссан. Дахин эхлүүлнэ үү.</string>

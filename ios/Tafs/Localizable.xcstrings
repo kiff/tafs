@@ -344887,259 +344887,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يتفاهم هذا الهاتف والخادم. نحن نعمل على ذلك."
+            "value": "لم يتفاهم هذا التطبيق والخادم. نحن نعمل على ذلك."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu telefon və server bir-birini başa düşmədi. Biz bununla məşğuluq."
+            "value": "Bu tətbiq və server bir-birini başa düşmədi. Biz bununla məşğuluq."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Този телефон и сървърът не се разбраха. Работим по въпроса."
+            "value": "Това приложение и сървърът не се разбраха. Работим по въпроса."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই ফোন ও সার্ভার একে অপরকে বুঝতে পারেনি। আমরা দেখছি।"
+            "value": "এই অ্যাপ ও সার্ভার একে অপরকে বুঝতে পারেনি। আমরা দেখছি।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aquest telèfon i el servidor no s'han entès. Ens en ocupem."
+            "value": "Aquesta app i el servidor no s'han entès. Ens en ocupem."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tento telefon a server si neporozuměly. Řešíme to."
+            "value": "Tato aplikace a server si neporozuměly. Řešíme to."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Telefon und der Server haben sich nicht verstanden. Wir kümmern uns darum."
+            "value": "Diese App und der Server haben sich nicht verstanden. Wir kümmern uns darum."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This phone and the server didn't understand each other. We're on it."
+            "value": "This app and the server didn't understand each other. We're on it."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este teléfono y el servidor no se entendieron. Ya estamos en ello."
+            "value": "Esta app y el servidor no se entendieron. Ya estamos en ello."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "See telefon ja server ei saanud teineteisest aru. Tegeleme sellega."
+            "value": "See rakendus ja server ei saanud teineteisest aru. Tegeleme sellega."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce téléphone et le serveur ne se sont pas compris. Nous nous en occupons."
+            "value": "Cette app et le serveur ne se sont pas compris. Nous nous en occupons."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "הטלפון הזה והשרת לא הבינו זה את זה. אנחנו מטפלים בזה."
+            "value": "האפליקציה הזו והשרת לא הבינו זה את זה. אנחנו מטפלים בזה."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "यह फ़ोन और सर्वर एक-दूसरे को समझ नहीं सके। हम इस पर काम कर रहे हैं।"
+            "value": "यह ऐप और सर्वर एक-दूसरे को समझ नहीं सके। हम इस पर काम कर रहे हैं।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovaj telefon i poslužitelj nisu se razumjeli. Radimo na tome."
+            "value": "Ova aplikacija i poslužitelj nisu se razumjeli. Radimo na tome."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ez a telefon és a szerver nem értették egymást. Már dolgozunk rajta."
+            "value": "Ez az alkalmazás és a szerver nem értették egymást. Már dolgozunk rajta."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Այս հեռախոսն ու սերվերը իրար չհասկացան։ Մենք զբաղվում ենք դրանով։"
+            "value": "Այս հավելվածն ու սերվերը իրար չհասկացան։ Մենք զբաղվում ենք դրանով։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ponsel ini dan server tidak saling memahami. Kami sedang menanganinya."
+            "value": "Aplikasi ini dan server tidak saling memahami. Kami sedang menanganinya."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo telefono e il server non si sono capiti. Ci stiamo lavorando."
+            "value": "Questa app e il server non si sono capiti. Ci stiamo lavorando."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このスマートフォンとサーバーの通信がうまくいきませんでした。こちらで対応しています。"
+            "value": "このアプリとサーバーの通信がうまくいきませんでした。こちらで対応しています。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ამ ტელეფონმა და სერვერმა ერთმანეთი ვერ გაიგეს. ჩვენ ვმუშაობთ."
+            "value": "ამ აპმა და სერვერმა ერთმანეთი ვერ გაიგეს. ჩვენ ვმუშაობთ."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ទូរសព្ទនេះ និងម៉ាស៊ីនមេមិនយល់គ្នាទេ។ យើងកំពុងដោះស្រាយ។"
+            "value": "កម្មវិធីនេះ និងម៉ាស៊ីនមេមិនយល់គ្នាទេ។ យើងកំពុងដោះស្រាយ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 휴대폰과 서버가 서로를 이해하지 못했습니다. 저희가 처리하고 있습니다."
+            "value": "이 앱과 서버가 서로를 이해하지 못했습니다. 저희가 처리하고 있습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ໂທລະສັບນີ້ ແລະ ເຊີບເວີບໍ່ເຂົ້າໃຈກັນ. ພວກເຮົາກຳລັງແກ້ໄຂ."
+            "value": "ແອັບນີ້ ແລະ ເຊີບເວີບໍ່ເຂົ້າໃຈກັນ. ພວກເຮົາກຳລັງແກ້ໄຂ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šis telefonas ir serveris nesusikalbėjo. Mes tai sprendžiame."
+            "value": "Ši programėlė ir serveris nesusikalbėjo. Mes tai sprendžiame."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šis tālrunis un serveris nesaprata viens otru. Mēs pie tā strādājam."
+            "value": "Šī lietotne un serveris nesaprata viens otru. Mēs pie tā strādājam."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Овој телефон и серверот не се разбраа. Ние работиме на тоа."
+            "value": "Оваа апликација и серверот не се разбраа. Ние работиме на тоа."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Энэ утас болон сервер бие биеэ ойлгосонгүй. Бид шийдэж байна."
+            "value": "Энэ апп болон сервер бие биеэ ойлгосонгүй. Бид шийдэж байна."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "यो फोन र सर्भरले एकअर्कालाई बुझेनन्। हामी यसमा काम गर्दैछौँ।"
+            "value": "यो एप र सर्भरले एकअर्कालाई बुझेनन्। हामी यसमा काम गर्दैछौँ।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deze telefoon en de server begrepen elkaar niet. We zijn ermee bezig."
+            "value": "Deze app en de server begrepen elkaar niet. We zijn ermee bezig."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ten telefon i serwer się nie zrozumiały. Zajmujemy się tym."
+            "value": "Ta aplikacja i serwer się nie zrozumiały. Zajmujemy się tym."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este telefone e o servidor não se entenderam. Estamos a tratar disso."
+            "value": "Esta app e o servidor não se entenderam. Estamos a tratar disso."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este telefone e o servidor não se entenderam. Estamos a tratar disso."
+            "value": "Esta app e o servidor não se entenderam. Estamos a tratar disso."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acest telefon și serverul nu s-au înțeles. Ne ocupăm noi."
+            "value": "Această aplicație și serverul nu s-au înțeles. Ne ocupăm noi."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tento telefón a server si neporozumeli. Riešime to."
+            "value": "Táto aplikácia a server si neporozumeli. Riešime to."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ta telefon in strežnik se nista razumela. Smo že na tem."
+            "value": "Ta aplikacija in strežnik se nista razumela. Smo že na tem."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ky telefon dhe serveri nuk u kuptuan. Po merremi ne."
+            "value": "Ky aplikacion dhe serveri nuk u kuptuan. Po merremi ne."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovaj telefon i server nisu se razumeli. Radimo na tome."
+            "value": "Ova aplikacija i server nisu se razumeli. Radimo na tome."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "โทรศัพท์เครื่องนี้และเซิร์ฟเวอร์สื่อสารกันไม่เข้าใจ เรากำลังแก้ไข"
+            "value": "แอปนี้และเซิร์ฟเวอร์สื่อสารกันไม่เข้าใจ เรากำลังแก้ไข"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu telefon bilen serwer biri-birini düşünmedi. Biz üstünde işleýäris."
+            "value": "Bu programma bilen serwer biri-birini düşünmedi. Biz üstünde işleýäris."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu telefon ile sunucu birbirini anlamadı. Üzerinde çalışıyoruz."
+            "value": "Bu uygulama ile sunucu birbirini anlamadı. Üzerinde çalışıyoruz."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "یہ فون اور سرور ایک دوسرے کو سمجھ نہیں سکے۔ ہم اس پر کام کر رہے ہیں۔"
+            "value": "یہ ایپ اور سرور ایک دوسرے کو سمجھ نہیں سکے۔ ہم اس پر کام کر رہے ہیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Điện thoại này và máy chủ không hiểu nhau. Chúng tôi đang xử lý."
+            "value": "Ứng dụng này và máy chủ không hiểu nhau. Chúng tôi đang xử lý."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這部手機與伺服器無法互相理解。我們正在處理。"
+            "value": "這個 App 與伺服器無法互相理解。我們正在處理。"
           }
         }
       }

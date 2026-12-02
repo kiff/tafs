@@ -18,7 +18,7 @@
   "error.not_allowed": "Vaša vloga v tem računu tega ne dovoljuje.",
   "error.offline": "Ni prišlo do strežnika. Poskusite znova, ko boste povezani.",
   "error.on_our_side": "Na vaši strani ni treba storiti ničesar; smo že na tem.",
-  "error.ours": "Ta telefon in strežnik se nista razumela. Smo že na tem.",
+  "error.ours": "Ta aplikacija in strežnik se nista razumela. Smo že na tem.",
   "error.request_mismatch": "Ta zahteva se ne ujema s tem, kar zahteva. Nič ni bilo odobreno.",
   "error.sent_with_other_text": "To sporočilo je bilo že poslano z drugačnim besedilom. Pošljite ga znova kot novo sporočilo.",
   "error.sign_in_code_expired": "Koda za prijavo je potekla. Začnite znova.",

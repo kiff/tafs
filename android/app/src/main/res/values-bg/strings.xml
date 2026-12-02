@@ -1398,7 +1398,7 @@
     <string name="error_not_allowed">Ролята ви в този акаунт не позволява това.</string>
     <string name="error_offline">Не стигна до сървъра. Опитайте отново, когато сте онлайн.</string>
     <string name="error_on_our_side">Нямате нищо за правене; работим по въпроса.</string>
-    <string name="error_ours">Този телефон и сървърът не се разбраха. Работим по въпроса.</string>
+    <string name="error_ours">Това приложение и сървърът не се разбраха. Работим по въпроса.</string>
     <string name="error_request_mismatch">Тази заявка не съответства на това, което иска. Нищо не беше одобрено.</string>
     <string name="error_sent_with_other_text">Това съобщение вече беше изпратено с друг текст. Изпратете го отново като ново съобщение.</string>
     <string name="error_sign_in_code_expired">Кодът за вход изтече. Започнете отново.</string>

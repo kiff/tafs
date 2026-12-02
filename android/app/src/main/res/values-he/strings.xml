@@ -1449,7 +1449,7 @@
     <string name="error_not_allowed">התפקיד שלך בחשבון הזה לא מאפשר זאת.</string>
     <string name="error_offline">זה לא הגיע לשרת. יש לנסות שוב כשתהיה מחובר.</string>
     <string name="error_on_our_side">אין מה לעשות מצדך; אנחנו מטפלים בזה.</string>
-    <string name="error_ours">הטלפון הזה והשרת לא הבינו זה את זה. אנחנו מטפלים בזה.</string>
+    <string name="error_ours">האפליקציה הזו והשרת לא הבינו זה את זה. אנחנו מטפלים בזה.</string>
     <string name="error_request_mismatch">הבקשה הזו לא תואמת למה שהיא מבקשת. שום דבר לא אושר.</string>
     <string name="error_sent_with_other_text">ההודעה הזו כבר נשלחה עם טקסט אחר. יש לשלוח אותה שוב כהודעה חדשה.</string>
     <string name="error_sign_in_code_expired">תוקף קוד הכניסה פג. יש להתחיל מחדש.</string>

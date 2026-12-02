@@ -1398,7 +1398,7 @@
     <string name="error_not_allowed">El teu rol en aquest compte no ho permet.</string>
     <string name="error_offline">No ha arribat al servidor. Torna-ho a provar quan tinguis connexió.</string>
     <string name="error_on_our_side">No hi ha res a fer pel teu costat; ens en ocupem.</string>
-    <string name="error_ours">Aquest telèfon i el servidor no s\'han entès. Ens en ocupem.</string>
+    <string name="error_ours">Aquesta app i el servidor no s\'han entès. Ens en ocupem.</string>
     <string name="error_request_mismatch">Aquesta sol·licitud no coincideix amb el que demana. No s\'ha aprovat res.</string>
     <string name="error_sent_with_other_text">Aquest missatge ja s\'havia enviat amb un altre text. Envia\'l de nou com a missatge nou.</string>
     <string name="error_sign_in_code_expired">El codi d\'inici de sessió ha caducat. Torna a començar.</string>

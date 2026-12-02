@@ -18,7 +18,7 @@
   "error.not_allowed": "Bu hesaptaki rolünüz buna izin vermiyor.",
   "error.offline": "Sunucuya ulaşmadı. Çevrimiçi olunca tekrar deneyin.",
   "error.on_our_side": "Sizin tarafınızda yapılacak bir şey yok; üzerinde çalışıyoruz.",
-  "error.ours": "Bu telefon ile sunucu birbirini anlamadı. Üzerinde çalışıyoruz.",
+  "error.ours": "Bu uygulama ile sunucu birbirini anlamadı. Üzerinde çalışıyoruz.",
   "error.request_mismatch": "Bu istek, istediği şeyle eşleşmiyor. Hiçbir şey onaylanmadı.",
   "error.sent_with_other_text": "Bu mesaj daha önce farklı bir metinle gönderildi. Yeni bir mesaj olarak tekrar gönderin.",
   "error.sign_in_code_expired": "Oturum açma kodunun süresi doldu. Baştan başlayın.",

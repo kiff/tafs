@@ -1398,7 +1398,7 @@
     <string name="error_not_allowed">A szerepköröd ebben a fiókban ezt nem engedi.</string>
     <string name="error_offline">Nem jutott el a szerverig. Próbáld újra, ha lesz kapcsolat.</string>
     <string name="error_on_our_side">Neked nincs teendőd; már dolgozunk rajta.</string>
-    <string name="error_ours">Ez a telefon és a szerver nem értették egymást. Már dolgozunk rajta.</string>
+    <string name="error_ours">Ez az alkalmazás és a szerver nem értették egymást. Már dolgozunk rajta.</string>
     <string name="error_request_mismatch">Ez a kérés nem egyezik azzal, amit kér. Semmi sem lett jóváhagyva.</string>
     <string name="error_sent_with_other_text">Ezt az üzenetet már más szöveggel elküldték. Küldd el újra új üzenetként.</string>
     <string name="error_sign_in_code_expired">A bejelentkezési kód lejárt. Kezdd újra.</string>

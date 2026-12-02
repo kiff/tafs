@@ -1449,7 +1449,7 @@
     <string name="error_not_allowed">Vaše role v tomto účtu to nedovoluje.</string>
     <string name="error_offline">Nedostalo se to na server. Zkuste to znovu, až budete online.</string>
     <string name="error_on_our_side">Na vaší straně nic dělat nemusíte; řešíme to.</string>
-    <string name="error_ours">Tento telefon a server si neporozuměly. Řešíme to.</string>
+    <string name="error_ours">Tato aplikace a server si neporozuměly. Řešíme to.</string>
     <string name="error_request_mismatch">Tato žádost neodpovídá tomu, o co žádá. Nic nebylo schváleno.</string>
     <string name="error_sent_with_other_text">Tato zpráva už byla odeslaná s jiným textem. Pošlete ji znovu jako novou zprávu.</string>
     <string name="error_sign_in_code_expired">Platnost přihlašovacího kódu vypršela. Začněte znovu.</string>
