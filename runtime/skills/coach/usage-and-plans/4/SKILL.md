@@ -16,7 +16,7 @@ kiff.dev and Plan & usage say it:
   counted once when the run ends. A quiet check, when nothing is new, costs
   nothing. A trial of a new version, and a run that failed on our side, aren't
   counted. A run whose call KIFF refused still used its AI, so it counts.
-- **Solo**, for one person: €12.50 a month, VAT included, with 500 credits each
+- **Solo**, for one person: €12.49 a month, VAT included, with 500 credits each
   period. It's bought in the tafs app, through the App Store or Google Play,
   renews every month until cancelled, and is cancelled in the store's
   subscriptions. There's no free trial: an account pays from its first day.
