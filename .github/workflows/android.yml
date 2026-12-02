@@ -88,24 +88,7 @@ jobs:
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json; fi
       - name: Unit tests and the debug builds
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace
-      # A release build, unsigned, with the release's shrinking: the watch finds the phone only by a capability no code
-      # reads, which the shrinker dropped from 111 (play/check_watch_link.sh). Debug builds keep every resource.
-      - name: The release build keeps the watch's link
-        run: |
-          ./gradlew :app:assembleRelease --stacktrace
-          play/check_watch_link.sh app/build/outputs/apk/release/app-release-unsigned.apk
-      # The same release APK is the one started on an emulator (release-start): built once, tested as built.
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: android-release-apk
-          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
-          retention-days: 3
-          if-no-files-found: error
-      # K5 is on in every build for Play since the owner's yes (docs/onboarding.md): the onboarding and the sign-in inside tafs.
-      - name: A release build has K5
-        run: |
-          ./gradlew :app:generateReleaseBuildConfig --stacktrace
-          grep -q 'boolean K5 = true' app/build/generated/source/buildConfig/release/bot/tafs/app/BuildConfig.java
+      # The release build is its own job (release-build), beside this one: it took 6 of this job's 10 minutes.
       # The Wear OS watch (docs/watch-wear.md): the messages it and the phone exchange, and its debug build.
       - name: The watch's tests and its debug build
         run: ./gradlew :watchlink:test :wear:testDebugUnitTest :wear:assembleDebug --stacktrace
@@ -125,6 +108,50 @@ jobs:
             android/app/build/reports/tests
             android/watchlink/build/reports/tests
             android/wear/build/reports/tests
+
+  # The release build, unsigned, with the release's shrinking, beside the unit tests rather than after them. Its APK is
+  # the one started on an emulator (release-start): built once, tested as built.
+  release-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        # Read-only: the test job saves the cache, on main; this one restores it.
+        with:
+          cache-read-only: true
+      - run: chmod +x gradlew
+      - name: Accept the SDK licences
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      # Firebase's settings, as the test job writes them: the release build is the one Play gets.
+      - name: Firebase's settings
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json; fi
+      # The watch finds the phone only by a capability no code reads, which the shrinker dropped from 111
+      # (play/check_watch_link.sh). Debug builds keep every resource.
+      - name: The release build keeps the watch's link
+        run: |
+          ./gradlew :app:assembleRelease --stacktrace
+          play/check_watch_link.sh app/build/outputs/apk/release/app-release-unsigned.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-release-apk
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          retention-days: 3
+          if-no-files-found: error
+      # K5 is on in every build for Play since the owner's yes (docs/onboarding.md): the onboarding and the sign-in inside tafs.
+      - name: A release build has K5
+        run: |
+          ./gradlew :app:generateReleaseBuildConfig --stacktrace
+          grep -q 'boolean K5 = true' app/build/generated/source/buildConfig/release/bot/tafs/app/BuildConfig.java
 
   # K5 (docs/onboarding.md), by hand only: a debug APK with the onboarding and the sign-in inside tafs on, for a test device or
   # the emulator. Built without Firebase's settings (alerts off), since the repository is public and the APK is a run artifact
@@ -155,13 +182,19 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
 
-  # The screens' UI tests (the held call's card) on an emulator: KVM makes it fast enough.
-  ui:
+  # The screens' UI tests (the held call's card) on emulators, in two shards that run side by side (AndroidJUnitRunner's
+  # numShards and shardIndex): each takes half the tests, so a run waits about half as long. KVM makes each fast enough.
+  ui-shard:
+    name: ui shard ${{ matrix.shard }}
     # The emulator's tests wait for a pull request to be ready for review;
     # a draft gets the build and the unit tests only.
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -213,27 +246,41 @@ jobs:
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           working-directory: android
-          # The release build is started on its own emulator (release-start), from the APK the test job built.
-          script: ./gradlew :app:connectedDebugAndroidTest --stacktrace
+          # The release build is started on its own emulator (release-start), from the APK release-build built.
+          script: >-
+            ./gradlew :app:connectedDebugAndroidTest --stacktrace
+            -Pandroid.testInstrumentationRunnerArguments.numShards=2
+            -Pandroid.testInstrumentationRunnerArguments.shardIndex=${{ matrix.shard }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: android-ui-test-results
+          name: android-ui-test-results-${{ matrix.shard }}
           path: android/app/build/reports/androidTests
       # The app map (docs/android-app.md, "The app map"): AppMapWalkTest's walk over every route in the sample, kept whether or
-      # not it matched app/map/android.json, so a changed map can be copied from here.
+      # not it matched app/map/android.json, so a changed map can be copied from here. It's in whichever shard ran the walk.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: android-app-map
+          name: android-app-map-${{ matrix.shard }}
           path: android/app/build/outputs/connected_android_test_additional_output/**/app-map-android.json
-          if-no-files-found: warn
+          if-no-files-found: ignore
+
+  # The one check that says the UI tests passed (the merge rules require `ui`): every shard passed, else it fails.
+  # A draft skips the shards, and this with them.
+  ui:
+    needs: ui-shard
+    if: always() && needs.ui-shard.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every shard of the UI tests passed
+        run: test "${{ needs.ui-shard.result }}" = success
 
   # The release build, minified as Play gets it, started on an emulator: R8 doesn't touch a debug build, and Android 144
-  # closed at every launch on a constructor R8 removed (play/check_release_starts.sh). It's the APK the test job built,
+  # closed at every launch on a constructor R8 removed (play/check_release_starts.sh). It's the APK release-build built,
   # so what's started is what was tested; it runs beside the UI tests, not after them.
   release-start:
-    needs: test
+    needs: release-build
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 20

@@ -253,8 +253,10 @@ Gradle needs a JDK 17 or later; Android Studio's own (`jbr`) does. The build use
 Android Gradle plugin 9.5 on Gradle 9.6.0, which the wrapper fetches and checks against its
 checksum; Android Studio needs to support that plugin version to open the project. On Windows,
 `gradlew.bat`. CI (`.github/workflows/android.yml`) runs the unit tests and the debug
-builds on every pull request that touches `android/`, and the UI tests on an emulator. Beside them, the `release-start`
-job takes the release APK the `test` job built (minified by R8, the one artifact), signs it with the debug key, installs it on
+builds on every pull request that touches `android/`, and the UI tests on emulators, in two shards side by side
+(`ui-shard`, AndroidJUnitRunner's `numShards`/`shardIndex`), with one `ui` check that passes only when both did. Beside them,
+`release-build` makes the unsigned release build and checks it keeps the watch's link and K5, and the `release-start`
+job takes the release APK that job built (minified by R8, the one artifact), signs it with the debug key, installs it on
 its own emulator and starts it (`play/check_release_starts.sh`), and fails if the app's process dies or the crash log names
 it: a debug build doesn't run R8, so only this catches code R8 removed that the app reaches by reflection at start (Android
 144 closed at every launch that way). A release goes to Play only after it passed. Both emulator jobs boot from a cached AVD
@@ -2192,7 +2194,7 @@ that doesn't match fails every Robolectric test at once.
 ## The app map
 
 `AppMapWalkTest` (a UI test, run with the others by `connectedDebugAndroidTest` in the
-workflow's `ui` job) walks every screen in app/routes.json. It launches `MainActivity`, starts
+workflow's `ui-shard` jobs, in whichever shard gets it) walks every screen in app/routes.json. It launches `MainActivity`, starts
 the sample on the app's one `AppModel` (`TafsApplication.model`), and for each `AppRoute` calls `open(path)` with
 `{taf}` filled by the sample's first taf. Between routes it goes back to Home: back closes any
 sheet or dialog, then the `tafs` route clears the rest. For each route it records `opened`
@@ -2203,7 +2205,7 @@ when the sample lacks that, else `signed_in_only`.
 
 The walk writes `{generated_by, mode: "sample", routes: [...]}`, sorted by route, as
 `app-map-android.json` in the connected run's additional test output (CI keeps it as the
-`android-app-map` artifact) and to logcat (tag `AppMap`, between `APP MAP BEGIN` and
+`android-app-map-<shard>` artifact of the shard that ran it) and to logcat (tag `AppMap`, between `APP MAP BEGIN` and
 `APP MAP END`). It fails when a route that opens doesn't show its title, or when the walk
 differs from the committed `app/map/android.json`, packed as the UI tests' asset. A change
 to what a screen opens in the sample updates that file with it: the failure prints the
