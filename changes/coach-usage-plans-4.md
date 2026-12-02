@@ -1,0 +1,1 @@
+- **Coach says Solo is €12.49 a month** (usage-and-plans@4), the price on Google Play, the App Store and kiff.dev.
