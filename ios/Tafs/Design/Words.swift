@@ -953,6 +953,8 @@ enum Words {
         static var edit: String { Words.line("chat.edit") }
         /// Edit and send
         static var editAndSend: String { Words.line("chat.edit_and_send") }
+        /// Ask {taf} what it did, or tell it what to do differently. While you try it, KIFF refuses every action it tries, and nothing is sent.
+        static func emptyCardless(taf: String) -> String { Words.line("chat.empty_cardless", taf) }
         /// Ask {taf} what it did, or tell it what to do differently. It stays inside its Card. A call it needs you to approve, from a chat or a scheduled run, shows here too.
         static func emptyNamed(taf: String) -> String { Words.line("chat.empty_named", taf) }
         /// Ask it what it did, or tell it what to do differently. It stays inside its Card. A call it needs you to approve, from a chat or a scheduled run, shows here too.

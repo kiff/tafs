@@ -989,7 +989,7 @@ KIFF, and opens the trial with `PUT …/trial {n}` and no draft. On a trial that
 - **Install** asks the screen lock as `/live` does for a version with no Card draft, then `POST …/trial/install`;
 - **Go back** ends nothing in KIFF and only asks tafs cloud.
 
-The install and go-back dialogs say no Card (`version.install_body_cardless`, `version.go_back_body_cardless`). A Try
+The install and go-back dialogs, and the trial chat's empty hint, say no Card (`version.install_body_cardless`, `version.go_back_body_cardless`, `chat.empty_cardless`). A Try
 answer with no draft that isn't `cardless` reads as one the app can't read, and nothing opens (the next Android release;
 iPhone and iPad, and the Mac, follow).
 **A check that couldn't move:** if the version went live but the schedule's write failed, `…/live` or `/trial/install`

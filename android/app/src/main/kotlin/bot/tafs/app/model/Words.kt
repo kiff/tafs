@@ -522,6 +522,7 @@ object Words {
     val delete: String get() = Res.s(R.string.chat_delete)
     val edit: String get() = Res.s(R.string.chat_edit)
     val editAndSend: String get() = Res.s(R.string.chat_edit_and_send)
+    fun emptyCardless(taf: String): String = Res.s(R.string.chat_empty_cardless, taf)
     fun emptyNamed(taf: String): String = Res.s(R.string.chat_empty_named, taf)
     val emptyUnnamed: String get() = Res.s(R.string.chat_empty_unnamed)
     val exportNotWhatTafsCloud: String get() = Res.s(R.string.chat_export_not_what_tafs_cloud)

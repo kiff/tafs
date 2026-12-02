@@ -123839,6 +123839,17 @@
         }
       }
     },
+    "chat.empty_cardless": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask %1$@ what it did, or tell it what to do differently. While you try it, KIFF refuses every action it tries, and nothing is sent."
+          }
+        }
+      }
+    },
     "chat.empty_named": {
       "extractionState": "manual",
       "localizations": {

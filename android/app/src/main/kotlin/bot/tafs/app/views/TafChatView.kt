@@ -371,7 +371,9 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
         } else if (items.isEmpty()) {
           item(key = "empty") {
             Text(
-              taf?.name?.let { Words.Chat.emptyNamed(it) } ?: Words.Chat.emptyUnnamed,
+              // A trial with no Card of its own: no "It stays inside its Card", which isn't true of it.
+              if (isTrialChat(tafId) && state.openTrials[bot.tafs.app.app.tafOfTrialChat(tafId)]?.cardless == true) Words.Chat.emptyCardless(taf?.name.orEmpty())
+              else taf?.name?.let { Words.Chat.emptyNamed(it) } ?: Words.Chat.emptyUnnamed,
               style = scaled(14, color = Theme.dim),
               textAlign = TextAlign.Center,
               modifier = Modifier.fillMaxWidth().padding(vertical = 30.dp),

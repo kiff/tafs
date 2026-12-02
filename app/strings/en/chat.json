@@ -15,6 +15,7 @@
   "chat.delete": "Delete",
   "chat.edit": "Edit",
   "chat.edit_and_send": "Edit and send",
+  "chat.empty_cardless": "Ask {taf} what it did, or tell it what to do differently. While you try it, KIFF refuses every action it tries, and nothing is sent.",
   "chat.empty_named": "Ask {taf} what it did, or tell it what to do differently. It stays inside its Card. A call it needs you to approve, from a chat or a scheduled run, shows here too.",
   "chat.empty_unnamed": "Ask it what it did, or tell it what to do differently. It stays inside its Card. A call it needs you to approve, from a chat or a scheduled run, shows here too.",
   "chat.export_not_what_tafs_cloud": "The export isn't what tafs cloud sends.",
