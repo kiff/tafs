@@ -90,7 +90,7 @@ class PlayBillingStore(context: Context) : PlayStore {
     return found.map { it.asStoreProduct() }
   }
 
-  override suspend fun purchase(id: String, accountToken: String): PlayStore.Bought {
+  override suspend fun purchase(id: String, accountToken: String, change: PlanChange?): PlayStore.Bought {
     connected()
     // Read again just before: the offer sent is one Play gives this Google account now (its trial only while it can have it).
     products(listOf(id))
@@ -98,10 +98,16 @@ class PlayBillingStore(context: Context) : PlayStore {
     val on = activity.get() ?: throw IllegalStateException(Words.Billing.openTafsToBuy)
     val each = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(product)
     product.offer()?.let { each.setOfferToken(it.offerToken) }
-    val params = BillingFlowParams.newBuilder()
+    val builder = BillingFlowParams.newBuilder()
       .setProductDetailsParamsList(listOf(each.build()))
       .setObfuscatedAccountId(accountToken)
-      .build()
+    // A change of plan replaces the current subscription, in KIFF's mode: never a second subscription beside it.
+    change?.let {
+      builder.setSubscriptionUpdateParams(
+        BillingFlowParams.SubscriptionUpdateParams.newBuilder().setOldPurchaseToken(it.oldToken).setSubscriptionReplacementMode(it.mode).build(),
+      )
+    }
+    val params = builder.build()
     val answer = CompletableDeferred<Pair<BillingResult, List<Purchase>?>>()
     waiting = answer
     try {
@@ -111,6 +117,8 @@ class PlayBillingStore(context: Context) : PlayStore {
       return when (result.responseCode) {
         BillingClient.BillingResponseCode.OK -> {
           val p = purchases.orEmpty().firstOrNull { id in it.products }
+          // A deferred change takes effect at the next renewal: Play reports no purchase of the new plan now.
+          if (p == null && change?.mode == BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.DEFERRED) return PlayStore.Bought(null, scheduled = true)
           when (p?.purchaseState) {
             Purchase.PurchaseState.PURCHASED -> PlayStore.Bought(p.asStorePurchase())
             Purchase.PurchaseState.PENDING -> PlayStore.Bought(null, pending = true)
@@ -125,6 +133,15 @@ class PlayBillingStore(context: Context) : PlayStore {
     } finally {
       waiting = null
     }
+  }
+
+  override suspend fun currentSubscription(productId: String, accountToken: String): String? {
+    connected()
+    return client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build()).purchasesList
+      .firstOrNull {
+        productId in it.products && it.purchaseState == Purchase.PurchaseState.PURCHASED &&
+          it.accountIdentifiers?.obfuscatedAccountId == accountToken
+      }?.purchaseToken
   }
 
   override suspend fun unfinished(): List<StorePurchase> {
