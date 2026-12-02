@@ -60,9 +60,6 @@ object UsageWords {
   /** "1 task", "8 tasks". */
   fun tasks(n: Int): String = Words.Usage.tasks(count = n)
 
-  /** A taf's counted tasks this period, for its page's Usage row. */
-  fun tafCount(n: Int): String = Words.Usage.tasksThisPeriod(count = n)
-
   /** Solo's terms, every one, as Google Play's price says them: "$9.99 a month. Renews every month until cancelled…". */
   fun soloTerms(price: String, period: String?, freeTrial: String?): String {
     val every = period ?: Words.Usage.month

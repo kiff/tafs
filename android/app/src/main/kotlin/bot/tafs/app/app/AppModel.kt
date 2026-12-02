@@ -11029,9 +11029,15 @@ class AppModel(
       else -> null
     }
 
-    /** A run that failed part-way, with what went through before it stopped, from the run's own record. */
-    fun failedWords(taf: String, done: List<bot.tafs.app.kiff.DoneCall>, words: String? = null): String {
-      val calls = done.joinToString("; ") { c -> KiffMapping.toolWords(c.tool).let { tool -> c.resource?.let { Words.Chat.callOn(tool = tool, resource = it) } ?: tool } }
+    /**
+     * A run that failed part-way, with what went through before it stopped, from the run's own record, never its words; each
+     * call with the amount KIFF recorded for it once its Record line is read ([amountOf], by the call's key), as iOS's.
+     */
+    fun failedWords(taf: String, done: List<bot.tafs.app.kiff.DoneCall>, words: String? = null, amountOf: (bot.tafs.app.kiff.DoneCall) -> String? = { null }): String {
+      val calls = done.joinToString("; ") { c ->
+        val on = KiffMapping.toolWords(c.tool).let { tool -> c.resource?.let { Words.Chat.callOn(tool = tool, resource = it) } ?: tool }
+        amountOf(c)?.takeIf { it.isNotBlank() }?.let { "$on, $it" } ?: on
+      }
       // tafs cloud's words say why, as they are; what went through still follows, from the run's own record.
       if (words != null) return if (done.isEmpty()) words else Words.Chat.Failed.withWords(words = words.trim(), calls = calls)
       if (done.isEmpty()) return Words.Chat.Failed.nothing(taf = taf)

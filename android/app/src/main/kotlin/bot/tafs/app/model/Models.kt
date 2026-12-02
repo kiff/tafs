@@ -465,8 +465,6 @@ data class Taf(
   /** The newest held reply's line, in tafs cloud's words ("Refunds wrote a reply to Ben. It waits for you to send it."). */
   val heldReplyLine: String? = null,
 ) {
-  /** Whether a result alerts the phones of the people who manage it (`app`), silently. */
-  val alertsPhones: Boolean get() = "app" in results
   val initial: String get() = name.take(1).uppercase()
 
   /**
