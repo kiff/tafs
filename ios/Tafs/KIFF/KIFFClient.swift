@@ -926,13 +926,78 @@ final class KIFFClient {
                     once = ((try? c.decodeIfPresent(Bool.self, forKey: .once)) ?? nil) ?? false
                 }
             }
+            /// One of the Solo plans KIFF lists (contracts/kiff-usage-plans.json, copied from KIFF's own test): Solo,
+            /// Solo Plus, Solo Max, in KIFF's order and words. The phone buys none of them here: the products, the
+            /// change and Google's replacement mode aren't read, and the plan the account is on is only ever KIFF's.
+            struct Plan: Decodable, Equatable, Identifiable {
+                let id: String
+                /// "Solo Plus", as KIFF names it.
+                let name: String
+                /// KIFF's line for it ("3,000 credits a month"), in the person's language.
+                let line: String
+                /// The plan the account is on, as KIFF marks it: never the app's own reading.
+                var current = false
+                /// What changing to it does, in KIFF's words ("Your new monthly credits start now."); none for the current.
+                var changeNote: String? = nil
+                enum CodingKeys: String, CodingKey { case id, name, line, current, changeNote = "change_note" }
+
+                init(id: String, name: String, line: String, current: Bool = false, changeNote: String? = nil) {
+                    self.id = id; self.name = name; self.line = line; self.current = current; self.changeNote = changeNote
+                }
+
+                init(from decoder: Decoder) throws {
+                    let c = try decoder.container(keyedBy: CodingKeys.self)
+                    id = try c.decode(String.self, forKey: .id)
+                    // A plan with nothing visible to name it or say what it gives is no row: left out, never drawn blank.
+                    guard let name = Self.words(try c.decode(String.self, forKey: .name)), let line = Self.words(try c.decode(String.self, forKey: .line)) else {
+                        throw DecodingError.dataCorrupted(.init(codingPath: c.codingPath, debugDescription: "a plan with a blank name or line"))
+                    }
+                    self.name = name
+                    self.line = line
+                    current = ((try? c.decodeIfPresent(Bool.self, forKey: .current)) ?? nil) ?? false
+                    changeNote = Self.words((try? c.decodeIfPresent(String.self, forKey: .changeNote)) ?? nil)
+                }
+
+                /// A line of KIFF's as drawn: no direction character, and none at all when nothing visible is left.
+                static func words(_ value: String?) -> String? {
+                    guard let value else { return nil }
+                    let clean = KIFFMapping.visible(value)
+                    return clean.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : clean
+                }
+            }
+
+            /// KIFF's lines beside the plans: that unused monthly credits end with the month, and, for a plan another
+            /// store bills, where it's changed.
+            struct PlansWords: Decodable, Equatable {
+                var noRollover: String? = nil
+                var billedElsewhere: String? = nil
+                enum CodingKeys: String, CodingKey { case noRollover = "no_rollover", billedElsewhere = "billed_elsewhere" }
+
+                init(noRollover: String? = nil, billedElsewhere: String? = nil) {
+                    self.noRollover = noRollover; self.billedElsewhere = billedElsewhere
+                }
+
+                init(from decoder: Decoder) throws {
+                    let c = try decoder.container(keyedBy: CodingKeys.self)
+                    noRollover = Plan.words((try? c.decodeIfPresent(String.self, forKey: .noRollover)) ?? nil)
+                    billedElsewhere = Plan.words((try? c.decodeIfPresent(String.self, forKey: .billedElsewhere)) ?? nil)
+                }
+            }
+
             var appAccountToken: UUID? = nil
             let soloProduct: String
             var packs: [Pack] = []
-            enum CodingKeys: String, CodingKey { case appAccountToken = "app_account_token", soloProduct = "solo_product", packs }
+            /// The Solo plans, read leniently: a row that doesn't read is left out, never the store. While KIFF's tiers
+            /// are off, Solo alone or nothing, and Plan & usage shows no plans (`tiers`).
+            var plans: [Plan] = []
+            var plansWords: PlansWords? = nil
+            enum CodingKeys: String, CodingKey {
+                case appAccountToken = "app_account_token", soloProduct = "solo_product", packs, plans, plansWords = "plans_words"
+            }
 
-            init(appAccountToken: UUID? = nil, soloProduct: String, packs: [Pack] = []) {
+            init(appAccountToken: UUID? = nil, soloProduct: String, packs: [Pack] = [], plans: [Plan] = [], plansWords: PlansWords? = nil) {
                 self.appAccountToken = appAccountToken; self.soloProduct = soloProduct; self.packs = packs
+                self.plans = plans; self.plansWords = plansWords
             }
 
             init(from decoder: Decoder) throws {
@@ -940,6 +1005,15 @@ final class KIFFClient {
                 appAccountToken = (try? c.decodeIfPresent(UUID.self, forKey: .appAccountToken)) ?? nil
                 soloProduct = try c.decode(String.self, forKey: .soloProduct)
                 packs = ((try? c.decodeIfPresent([LenientItem<Pack>].self, forKey: .packs)) ?? nil)?.compactMap(\.value) ?? []
+                plans = ((try? c.decodeIfPresent([LenientItem<Plan>].self, forKey: .plans)) ?? nil)?.compactMap(\.value) ?? []
+                plansWords = (try? c.decodeIfPresent(PlansWords.self, forKey: .plansWords)) ?? nil
+            }
+
+            /// The plans Plan & usage shows: only when KIFF lists more than Solo (its tiers are on) and marks exactly one
+            /// as the account's, each id once; otherwise none, and Plan & usage reads as it did before tiers.
+            var tiers: [Plan] {
+                guard plans.count > 1, plans.filter(\.current).count == 1, Set(plans.map(\.id)).count == plans.count else { return [] }
+                return plans
             }
 
             /// Every product the App Store is asked for.
