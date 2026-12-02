@@ -553,6 +553,10 @@ export const en = {
   // What Solo gives, under the Solo offer in the store (buy.coach): `credits` is KIFF's included credits, formatted
   // (credits.ts soloIncluded), and the jobs Coach sets up are COACH_JOBS_A_MONTH; a test holds every language to both.
   cr_buy_coach: (credits: string) => `Solo gives you ${credits} every month for your tafs' runs; a quiet check uses none, and they don't carry over to the next month. Coach is included: enough to set up about 4 new jobs a month. Past that, Coach's help uses your credits. Packs are only for when a month runs out, and they never expire.`,
+  // cr_buy_coach for a plan that isn't Solo's own month and has no name to give: it says "your plan", never Solo.
+  cr_buy_coach_plan: (credits: string) => `Your plan gives you ${credits} every month for your tafs' runs; a quiet check uses none, and they don't carry over to the next month. Coach is included: enough to set up about 4 new jobs a month. Past that, Coach's help uses your credits. Packs are only for when a month runs out, and they never expire.`,
+  // cr_buy_coach for a larger tier of Solo, named as KIFF's plan words name it ("Solo Plus", "Solo Max").
+  cr_buy_coach_tier: (plan: string, credits: string) => `${plan} gives you ${credits} every month for your tafs' runs; a quiet check uses none, and they don't carry over to the next month. Coach is included: enough to set up about 4 new jobs a month. Past that, Coach's help uses your credits. Packs are only for when a month runs out, and they never expire.`,
   cr_w_limit_raise: (day: string) => `Spend limit reached. Raise it, or your tafs go on from ${day}.`,
   cr_w_limit_ceiling: (again: string) => `Your tafs are waiting: the spend limit is reached, and it can't go higher from the app. Contact KIFF to raise it further, or ${again}.`,
   cr_w_limit_admin: "Your tafs are waiting: the spend limit is reached. An admin of this account can raise it.",

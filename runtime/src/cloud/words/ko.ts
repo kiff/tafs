@@ -506,6 +506,8 @@ export const ko: Words = {
   cr_w_again: (day: string) => `${day}에 기간이 다시 시작되면 계속 작동합니다`,
   cr_w_no_plan: "tafs를 시작하려면 요금제를 선택하세요.",
   cr_buy_coach: (credits: string) => `Solo는 매달 taf 실행에 쓸 ${credits}를 드립니다. 새로운 것이 없을 때의 조용한 확인에는 쓰이지 않으며, 다음 달로 이월되지 않습니다. Coach가 포함되어 있습니다: 한 달에 새 일 약 4개를 설정할 만큼입니다. 그 이상은 Coach의 도움에 크레딧이 사용됩니다. 팩은 한 달 분량을 다 썼을 때만 필요하며, 만료되지 않습니다.`,
+  cr_buy_coach_plan: (credits: string) => `이용 중인 요금제는 매달 taf 실행에 쓸 ${credits}를 드립니다. 새로운 것이 없을 때의 조용한 확인에는 쓰이지 않으며, 다음 달로 이월되지 않습니다. Coach가 포함되어 있습니다: 한 달에 새 일 약 4개를 설정할 만큼입니다. 그 이상은 Coach의 도움에 크레딧이 사용됩니다. 팩은 한 달 분량을 다 썼을 때만 필요하며, 만료되지 않습니다.`,
+  cr_buy_coach_tier: (plan: string, credits: string) => `${plan}는 매달 taf 실행에 쓸 ${credits}를 드립니다. 새로운 것이 없을 때의 조용한 확인에는 쓰이지 않으며, 다음 달로 이월되지 않습니다. Coach가 포함되어 있습니다: 한 달에 새 일 약 4개를 설정할 만큼입니다. 그 이상은 Coach의 도움에 크레딧이 사용됩니다. 팩은 한 달 분량을 다 썼을 때만 필요하며, 만료되지 않습니다.`,
   cr_w_limit_raise: (day: string) => `지출 한도에 도달했습니다. 한도를 올리세요. 아니면 ${day}부터 내 tafs가 다시 작동합니다.`,
   cr_w_limit_ceiling: (again: string) => `내 tafs가 기다리는 중입니다: 지출 한도에 도달했으며 앱에서는 더 올릴 수 없습니다. 더 올리려면 KIFF에 문의하세요. 아니면 ${again}.`,
   cr_w_limit_admin: "내 tafs가 기다리는 중입니다: 지출 한도에 도달했습니다. 이 계정의 관리자가 한도를 올릴 수 있습니다.",

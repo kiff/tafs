@@ -502,6 +502,8 @@ export const zhHant: Words = {
   cr_w_again: (day: string) => `它們會在 ${day} 新的一期開始時繼續`,
   cr_w_no_plan: "請選擇方案以啟動您的 taf。",
   cr_buy_coach: (credits: string) => `Solo 每月給您 ${credits}，供您的 taf 執行使用；沒有新事項時的安靜檢查不會用到點數，且點數不會累積到下個月。Coach 已包含：足以每月設定約 4 項新工作。超出後，Coach 的協助會使用您的點數。點數包只在當月點數用完時才需要，而且永不過期。`,
+  cr_buy_coach_plan: (credits: string) => `您的方案每月給您 ${credits}，供您的 taf 執行使用；沒有新事項時的安靜檢查不會用到點數，且點數不會累積到下個月。Coach 已包含：足以每月設定約 4 項新工作。超出後，Coach 的協助會使用您的點數。點數包只在當月點數用完時才需要，而且永不過期。`,
+  cr_buy_coach_tier: (plan: string, credits: string) => `${plan} 每月給您 ${credits}，供您的 taf 執行使用；沒有新事項時的安靜檢查不會用到點數，且點數不會累積到下個月。Coach 已包含：足以每月設定約 4 項新工作。超出後，Coach 的協助會使用您的點數。點數包只在當月點數用完時才需要，而且永不過期。`,
   cr_w_limit_raise: (day: string) => `已達支出上限。請提高上限，否則您的 taf 會從 ${day} 起繼續。`,
   cr_w_limit_ceiling: (again: string) => `您的 taf 正在等待：已達支出上限，且無法從應用程式再往上調。請聯絡 KIFF 進一步提高，或${again}。`,
   cr_w_limit_admin: "您的 taf 正在等待：已達支出上限。此帳號的管理員可以提高上限。",

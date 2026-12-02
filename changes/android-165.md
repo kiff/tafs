@@ -1,0 +1,1 @@
+- Android 165 (1.65.0): Account › Brand, to read, change and sign the brand kit of the mail your tafs send, with named links, a colour picker and a preview of the mail; Solo Plus and Solo Max in Plan & usage and through Google Play, hidden until they're on sale.

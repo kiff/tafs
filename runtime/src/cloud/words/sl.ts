@@ -502,6 +502,8 @@ export const sl: Words = {
   cr_w_again: (day: string) => `nadaljujejo, ko se obdobje znova začne ${day}`,
   cr_w_no_plan: "Izberite paket, da zaženete svoje tafe.",
   cr_buy_coach: (credits: string) => `Solo vam vsak mesec da ${credits} za zagone vaših tafov; mirno preverjanje, ko ni nič novega, ne porabi nobenega, in se ne prenesejo v naslednji mesec. Coach je vključen: dovolj za nastavitev približno 4 novih opravil na mesec. Nad tem Coachova pomoč porablja vaše kredite. Paketi so le za primer, ko se mesec izčrpa, in nikoli ne potečejo.`,
+  cr_buy_coach_plan: (credits: string) => `Vaš paket vam vsak mesec da ${credits} za zagone vaših tafov; mirno preverjanje, ko ni nič novega, ne porabi nobenega, in se ne prenesejo v naslednji mesec. Coach je vključen: dovolj za nastavitev približno 4 novih opravil na mesec. Nad tem Coachova pomoč porablja vaše kredite. Paketi so le za primer, ko se mesec izčrpa, in nikoli ne potečejo.`,
+  cr_buy_coach_tier: (plan: string, credits: string) => `${plan} vam vsak mesec da ${credits} za zagone vaših tafov; mirno preverjanje, ko ni nič novega, ne porabi nobenega, in se ne prenesejo v naslednji mesec. Coach je vključen: dovolj za nastavitev približno 4 novih opravil na mesec. Nad tem Coachova pomoč porablja vaše kredite. Paketi so le za primer, ko se mesec izčrpa, in nikoli ne potečejo.`,
   cr_w_limit_raise: (day: string) => `Omejitev porabe je dosežena. Povišajte jo, sicer vaši tafi nadaljujejo od ${day}.`,
   cr_w_limit_ceiling: (again: string) => `Vaši tafi čakajo: omejitev porabe je dosežena in je iz aplikacije ni mogoče dvigniti višje. Za nadaljnje povišanje se obrnite na KIFF ali ${again}.`,
   cr_w_limit_admin: "Vaši tafi čakajo: omejitev porabe je dosežena. Skrbnik tega računa jo lahko poviša.",

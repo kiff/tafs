@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { balanceView, COACH_JOBS_A_MONTH, type KIFFBalance, SOLO_INCLUDED_CREDITS, soloIncluded, waitingWords } from "../src/cloud/credits.js";
-import { FULL_LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
+import { FULL_LANGUAGES, type Lang, wordsIn } from "../src/cloud/words/index.js";
 import { AgentsError } from "../src/cloud/agents.js";
 import { handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -17,7 +18,7 @@ const COACH_SOLO = COACH.replace("500 credits", "1,000 credits");
 const balance = (over: Partial<KIFFBalance> = {}): KIFFBalance => ({
   kind: "solo", state: "ok", meter_pct: 40, included: 1000, used: 400, left: 600, packs_left: 0, over: 0,
   beyond: 0, beyond_cents: 0, limit_cents: 0, seats: 1, period: NOV, can_raise: false, raise_to_cents: 0,
-  can_buy: { solo: false, packs: true }, billed_by: "apple", ...over,
+  can_buy: { solo: false, packs: true }, billed_by: "apple", tier: "solo", ...over,
 });
 
 describe("the balance, in words", () => {
@@ -44,7 +45,7 @@ describe("the balance, in words", () => {
     expect(balanceView(balance({ packs_left: 300, left: 900, over: 12 }))).toEqual({
       balance: { state: "ok", why: null, meter_pct: 40, words: "Solo · 900 credits left this period",
         detail: "300 credits of it in packs, which never expire · 12 credits used past your balance weren't charged",
-        warning: null, raise: null, buy: { solo: false, packs: true, first_month: null, coach: COACH_SOLO }, credits_panel: true },
+        warning: null, raise: null, buy: { solo: false, packs: true, tiers: false, first_month: null, coach: COACH_SOLO }, credits_panel: true },
       plan_line: "Solo · 900 credits left", plan_tone: "ok", home_line: null,
     });
   });
@@ -96,7 +97,7 @@ describe("the balance, in words", () => {
     expect(balanceView(balance({ kind: "unbounded", meter_pct: null, used: 0, billed_by: "" })).balance.words).toBe("No limit · no credits used yet this period");
     expect(balanceView(balance({ kind: "none", state: "waiting", why: "no_plan", meter_pct: null, can_buy: { solo: true, packs: false } }))).toEqual({
       balance: { state: "waiting", why: "no_plan", meter_pct: null, words: "No plan", detail: null, warning: "Choose a plan to start your tafs.",
-        raise: null, buy: { solo: true, packs: false, first_month: null, coach: COACH }, credits_panel: true },
+        raise: null, buy: { solo: true, packs: false, tiers: false, first_month: null, coach: COACH }, credits_panel: true },
       plan_line: "No plan · choose one to start", plan_tone: "waiting", home_line: "Choose a plan to start your tafs.",
     });
   });
@@ -105,19 +106,60 @@ describe("the balance, in words", () => {
   it("offers the First month pack only while Solo runs, among the packs, never before a plan", () => {
     // No plan: not offered, since it can't be bought before Solo.
     const noPlan = balanceView(balance({ kind: "none", state: "waiting", why: "no_plan", meter_pct: null, can_buy: { solo: true, packs: false, once: true } }));
-    expect(noPlan.balance.buy).toEqual({ solo: true, packs: false, first_month: null, coach: COACH });
+    expect(noPlan.balance.buy).toEqual({ solo: true, packs: false, tiers: false, first_month: null, coach: COACH });
     // Solo runs: it can be bought, and needs no words.
     expect(balanceView(balance({ can_buy: { solo: false, packs: true, once: true } })).balance.buy)
-      .toEqual({ solo: false, packs: true, first_month: { ready: true, words: null }, coach: COACH_SOLO });
+      .toEqual({ solo: false, packs: true, tiers: false, first_month: { ready: true, words: null }, coach: COACH_SOLO });
     // Bought, or a KIFF from before the pack: not offered.
-    expect(balanceView(balance({ can_buy: { solo: false, packs: true, once: false } })).balance.buy).toEqual({ solo: false, packs: true, first_month: null, coach: COACH_SOLO });
-    expect(balanceView(balance({ can_buy: { solo: true, packs: false } })).balance.buy).toEqual({ solo: true, packs: false, first_month: null, coach: COACH_SOLO });
+    expect(balanceView(balance({ can_buy: { solo: false, packs: true, once: false } })).balance.buy).toEqual({ solo: false, packs: true, tiers: false, first_month: null, coach: COACH_SOLO });
+    expect(balanceView(balance({ can_buy: { solo: true, packs: false } })).balance.buy).toEqual({ solo: true, packs: false, tiers: false, first_month: null, coach: COACH_SOLO });
     // Someone who may buy nothing is offered nothing, whatever KIFF says of the pack.
     expect(balanceView(balance({ can_buy: { solo: false, packs: false, once: true } })).balance.buy).toBeNull();
     // Never alone: Solo running with no packs on offer, or another plan, offers none.
-    expect(balanceView(balance({ can_buy: { solo: true, packs: false, once: true } })).balance.buy).toEqual({ solo: true, packs: false, first_month: null, coach: COACH_SOLO });
+    expect(balanceView(balance({ can_buy: { solo: true, packs: false, once: true } })).balance.buy).toEqual({ solo: true, packs: false, tiers: false, first_month: null, coach: COACH_SOLO });
     expect(balanceView(balance({ kind: "company", seats: 4, can_buy: { solo: true, packs: false, once: true } })).balance.buy)
-      .toEqual({ solo: true, packs: false, first_month: null, coach: COACH });
+      .toEqual({ solo: true, packs: false, tiers: false, first_month: null, coach: COACH });
+  });
+
+  // Solo Plus and Solo Max (docs/accounts.md): KIFF says whether they may be bought or changed to (can_buy.tiers); tafs
+  // cloud passes it through, never deciding it, and a KIFF from before tiers offers none.
+  it("passes KIFF's tiers through as buy.tiers, as the contract pins it, and never offers them on its own", () => {
+    const contract = JSON.parse(readFileSync(new URL("../../contracts/tafs-balance-buy-tiers.json", import.meta.url), "utf8")) as
+      { kiff: Pick<KIFFBalance, "kind" | "tier" | "can_buy">; answer: unknown };
+    expect(balanceView(balance({ billed_by: "google", tier: undefined, ...contract.kiff })).balance.buy).toEqual(contract.answer);
+    // No plan: the tiers beside Solo.
+    expect(balanceView(balance({ kind: "none", state: "waiting", why: "no_plan", meter_pct: null, can_buy: { solo: true, packs: false, tiers: true } })).balance.buy)
+      .toEqual({ solo: true, packs: false, tiers: true, first_month: null, coach: COACH });
+    // The tiers alone are still an offer.
+    expect(balanceView(balance({ can_buy: { solo: false, packs: false, tiers: true } })).balance.buy?.tiers).toBe(true);
+    // Off, absent (a KIFF from before tiers) or not KIFF's true: never offered.
+    for (const tiers of [false, undefined, "true", 1, null] as unknown[]) {
+      const buy = balanceView(balance({ can_buy: { solo: false, packs: true, tiers } as KIFFBalance["can_buy"] })).balance.buy;
+      expect(buy?.tiers, String(tiers)).toBe(false);
+    }
+    expect(balanceView(balance({ can_buy: { solo: false, packs: false, tiers: false } })).balance.buy).toBeNull();
+  });
+
+  // On Solo Plus or Solo Max, what a month gives names that plan, never Solo: KIFF's balance says the
+  // tier; with none, or one unknown here, it says "your plan".
+  it("names Solo's tier in what a month gives, and never calls a larger tier Solo", () => {
+    const coach = (over: Partial<KIFFBalance>, lang: Lang = "en") => balanceView(balance({ included: 3000, ...over }), lang).balance.buy?.coach;
+    expect(coach({ tier: "plus" })).toBe(COACH.replace("Solo gives you 500 credits", "Solo Plus gives you 3,000 credits"));
+    expect(coach({ tier: "max", included: 12000 })).toBe(COACH.replace("Solo gives you 500 credits", "Solo Max gives you 12,000 credits"));
+    expect(coach({ tier: "solo", included: 500 })).toBe(COACH);
+    for (const tier of [undefined, "pro", "", "Plus", "__proto__", "toString"]) {
+      expect(coach({ tier }), String(tier)).toBe(COACH.replace("Solo gives you 500 credits", "Your plan gives you 3,000 credits"));
+    }
+    expect(coach({ tier: 7 as unknown as string })).toBe(COACH.replace("Solo gives you 500 credits", "Your plan gives you 3,000 credits"));
+    // Before a plan, Solo's own line, whatever KIFF sends.
+    expect(balanceView(balance({ kind: "none", state: "waiting", why: "no_plan", meter_pct: null, tier: "plus", can_buy: { solo: true, packs: false } })).balance.buy?.coach).toBe(COACH);
+    // In every language: the tier's line names it, and neither line on a tier says Solo alone.
+    for (const lang of FULL_LANGUAGES) {
+      const plus = coach({ tier: "plus" }, lang)!, plain = coach({ tier: undefined }, lang)!;
+      expect(plus, lang).toContain("Solo Plus");
+      expect(plus.replaceAll("Solo Plus", ""), lang).not.toMatch(/Solo/);
+      expect(plain, lang).not.toMatch(/Solo/);
+    }
   });
 
   // The Credits panel shows this period and the last: with no plan and no run in either, it has
@@ -240,7 +282,7 @@ describe("GET /v1/usage/balance", () => {
     const asked: string[] = [];
     const r = await call(world(kiff({ balance: none, asked })), "/v1/usage/balance");
     expect(r.status).toBe(200);
-    expect((r.body as { balance: { buy: unknown } }).balance.buy).toEqual({ solo: true, packs: false, first_month: null, coach: COACH });
+    expect((r.body as { balance: { buy: unknown } }).balance.buy).toEqual({ solo: true, packs: false, tiers: false, first_month: null, coach: COACH });
     expect((r.body as { balance: { credits_panel: boolean } }).balance.credits_panel).toBe(false);
     expect(asked).toContain("/v1/me/usage/credits?period=previous");
   });
