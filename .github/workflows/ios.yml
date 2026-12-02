@@ -36,9 +36,10 @@ on:
   workflow_dispatch:
     inputs:
       upload:
-        description: Archive and upload to TestFlight. Off runs the tests and takes the screenshots only.
+        # Off unless a release asks: a run started by hand only to test can never archive or upload.
+        description: Archive and upload to TestFlight (a release passes it on). Off runs the tests and takes the screenshots only.
         type: boolean
-        default: true
+        default: false
       screenshots:
         description: "Which screenshots: none, full (every screen, light, dark, largest text, iPad, landscape), key (a few screens, light and dark) languages (the main screens in each language the app ships, pt-BR included, then the iPad's Overview, Calendar and Week in French, Portuguese, Korean and Japanese) or reference (the iPad reference alone, light and dark, no keyboard focus: docs/screenshots/ipad/) or rtl (the main screens laid out right to left, with English words, and the iPad's Overview and Calendar) or preview (the main screens in a language not shipped yet, from the preview input: its missing lines read in English) or browser (browser batch 2's screens over the sample, light and dark: Connect apps' ways and saved sign-ins, Needs you's sign-in cards, a taf's setup and its browser connection). A screenshot run waits for an empty queue: it stops if another manual or tag run is queued or running."
         type: choice
