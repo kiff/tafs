@@ -1793,5 +1793,24 @@ field draws tafs cloud's help line under it when `words.help` gives one for its 
   Picking writes `#rrggbb` into the field (sRGB, lowercase, no opacity; `BrandEditView.hex`), so what's checked and signed
   is always the hex drawn. A colour outside sRGB (Display P3) is clamped to sRGB. A hex that isn't one shows the picker on
   black until a colour is picked or typed.
+- **Where each part shows:** under each field, tafs cloud's `words.where` line (the sender name, the signature, the
+  company lines, the footer, each colour, the logo) and, under each link, `words.where.slots`.
+- **Named links** (a kit's shape 2, [contract](../contracts/brand-kit-v2.json)): the website, privacy policy, terms and
+  support page, each an `https://` field with the URL keyboard; the support email, with the email keyboard; and one other
+  link, by its label and URL. A slot is sent only when something's typed in it; half an other link is sent as typed, for
+  tafs cloud to refuse in its words.
+  - **The check** signs only when `hosts_ascii` is exactly the slots' own hosts, once each, in tafs cloud's order: each
+    page's https host and the support email's domain (ASCII only; `Brand.emailDomain`). A slot this app doesn't know is
+    never signed.
+  - **The sign sheet** lists every signed slot by its name and value, the other link by its signed label.
+  - **A kit signed in the earlier form** (shape 1, free links) is drawn as signed, with tafs cloud's `reshape` line above
+    it; Change starts with no links, since they have no slot, and the sign sheet shows exactly what the new form signs.
+  - **A kit in a form this app doesn't know**, or whose slot names another host than its value's own, is unread: never
+    drawn half.
+- **The preview** (`POST /v1/brand/preview`): the draft drawn as the real mail, read again about a second after the last
+  change, under tafs cloud's `preview.title` and `preview.note`. `MailPreviewView` draws tafs cloud's HTML with JavaScript
+  off, a content rule list blocking every URL but `data:` (compiled before anything loads), and a navigation delegate that
+  lets through only its own load and cancels every link, form and redirect. A draft tafs cloud refuses shows its words
+  where the preview was.
 - **Signing** is unchanged: the sheet draws tafs cloud's `signed_form`, never the fields as typed, and Approve shows only for
   a check the phone rebuilt (`BrandCheck.signable`).
