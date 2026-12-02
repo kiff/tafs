@@ -2,6 +2,7 @@
 #   ruby ios/scripts/test_asc_release.rb
 require "minitest/autorun"
 require "stringio"
+require "yaml"
 require_relative "asc-release"
 
 class AscReleaseTest < Minitest::Test
@@ -339,5 +340,24 @@ class AscListingTest < Minitest::Test
   def test_listing_fails_when_a_field_reads_back_differently
     api, = fake(keeps: false)
     assert_raises(AscRelease::Failure) { listing(api, { "fr-FR" => FR }) }
+  end
+end
+
+class StoreReleaseWorkflowTest < Minitest::Test
+  WORKFLOW = File.expand_path("../../.github/workflows/store-release.yml", __dir__)
+
+  # A step that pipes the script's output must fail when the script does: bash with pipefail, never `sh` or bare `bash -e`.
+  def test_every_piped_step_fails_with_the_command_it_pipes
+    flow = YAML.safe_load(File.read(WORKFLOW), aliases: true)
+    flow["jobs"].each do |name, job|
+      default = job.dig("defaults", "run", "shell")
+      (job["steps"] || []).each do |step|
+        run = step["run"].to_s
+        next unless run.gsub("||", "").include?("|")
+        shell = step["shell"] || default
+        assert_equal "bash", shell, "#{name} / #{step["name"]}: a piped step runs in bash (GitHub adds -o pipefail)"
+        assert_includes run, "set -o pipefail", "#{name} / #{step["name"]}: says pipefail itself too"
+      end
+    end
   end
 end
