@@ -370,7 +370,7 @@ the app in sample mode.
 - **Account › Alerts** (`NotificationSettingsView`): two lock-screen examples, Alerts on this
   device (Turn on alerts while off), Sound (off and greyed while alerts are off, its choice
   kept), and What alerts you, read-only, drawn only with something in it; "A taf answered
-  someone" lists the tafs whose results include `app` (`CloudTaf.alertsPhones`). Turn on alerts,
+  someone" lists the tafs tafs cloud names (`phoneAlerts.answering.tafs`). Turn on alerts,
   here and in the offer of alerts, asks for notifications and no Face ID: KIFF's alert target is
   signed by the device key, which needs no prompt (`turnOnAlerts`, `AlertsTests`).
 - **The AI-data consent** (`AIConsentView`, `TafsCloud+AIConsent.swift`; docs/accounts.md, "Your data and the AI"): a
@@ -466,6 +466,10 @@ the app in sample mode.
   and no text field.
   **A later approval card whose connection is already connected** carries tafs cloud's mark (`connection: {done,
   words}`, `SetupComponent.Connection`): the card draws that line and the Card, never the connection's text again.
+  **The direct connect of a connection already connected with no Card left to sign** (a sign-in card, Connect apps:
+  `AppModel.connect`) approves nothing and says so (`coach.nothing_to_approve`, "Stripe is already connected. There's
+  nothing new to approve, so nothing was approved."), and a sign-in card answers Coach `failed: …` with it, never
+  "signed in", as tafs cloud answers an approval card and as on Android. No Face ID and no call to planque.
   **A taf's own Connect again** (`connect_again: {grant, app, title, words, done_words}` on its Setup page,
   `ConnectAgainPanel`, `AppModel.connectAgain`): when a connection's sign-in expired, the taf's Setup shows tafs
   cloud's words and its button first, for whoever manages it. The button signs that same connection in again
