@@ -201,7 +201,15 @@ struct BrowsingPanel: View {
                 Text(why).scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("taf.browsing.why")
             }
-            if let change = browsing.switchTo, model.manages(tafID), model.mayUseCoach || (model.mode == .sample && Screenshots.browser) {
+            if let refused = browsing.refused {
+                // tafs cloud's line, as sent, in the switch's place: no button, nothing to ask Coach.
+                Text(refused.words).scaledFont(13).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("taf.browsing.refused")
+                if !refused.sites.isEmpty {
+                    Text(refused.sites.joined(separator: ", ")).scaledFont(13).foregroundColor(Theme.soft)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else if let change = browsing.switchTo, model.manages(tafID), model.mayUseCoach || (model.mode == .sample && Screenshots.browser) {
                 Button(change.button) { model.askCoachToSwitchWay(tafID, ask: change.ask) }
                     .buttonStyle(OutlineButtonStyle())
                     .accessibilityIdentifier("taf.browsing.switch")
