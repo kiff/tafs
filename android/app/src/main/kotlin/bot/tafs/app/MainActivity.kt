@@ -1139,7 +1139,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
     if (showingBrand) {
       bot.tafs.app.views.BrandSheet(
         state.brand, canManage = state.canManageCards, load = { model.loadBrand() }, check = model::checkBrand, upload = model::uploadBrandLogo,
-        logo = model::brandLogo, sign = model::signBrand, onClose = { showingBrand = false; showingSettings = true },
+        logo = model::brandLogo, sign = model::signBrand, onClose = { showingBrand = false; showingSettings = true }, preview = model::previewBrand,
       )
     }
     if (showingChromes) {

@@ -2410,6 +2410,21 @@ button and heading is tafs cloud's (`words`); only Approve, Cancel and the finge
   brightness), as the iPhone's `ColorPicker` does; picking writes `#rrggbb`, lowercase, into the same field, so what's checked
   and signed is the hex drawn, and the field stays editable. **Check and sign** sends the fields as their exact JCS bytes to
   `POST /v1/brand/check`.
+- **Named links (shape 2).** The links are named slots, each its own field in tafs cloud's words (`words.slots`): Website,
+  Privacy policy, Terms, Support page (URLs), Support email (an address, with the email keyboard), and one Other link with its
+  own label. A slot is sent only when typed; half an Other link is sent for tafs cloud's words to refuse. Under each field and
+  slot, tafs cloud's line says where it shows in the mail (`words.where`, `words.where.slots`). A kit is read in the shape it was
+  signed (`kit.shape`): a shape 2 kit's slots are drawn by name with their host in ASCII (the support email as its address), and
+  each slot's host must be its own value's (a page's URL, the email's domain) or the kit is unread. A kit signed with a list of
+  links (shape 1) is drawn as signed with `words.reshape`, saying to sign again; its draft starts with the slots empty. An
+  unknown shape is unread. The check's hosts follow tafs cloud's slot order: the pages, the support email's domain (exactly one
+  `@` and an ASCII domain), then the other link. A key in the form's links outside the six slots, an Other link that isn't exactly
+  a label and a URL, or links that are neither a list nor slots would be signed but not drawn, so such a check is never
+  signable.
+- **Preview.** "How your mail looks" (`words.preview`) sends the draft to `POST /v1/brand/preview` as its exact bytes and draws
+  the reply a customer gets in a web view that can only draw: no script (`javaScriptEnabled` false), no network or file loads
+  (`blockNetworkLoads`, no file or content access), and every link refused (`shouldOverrideUrlLoading` true). The logo comes
+  inlined as a `data:` image of this account's own upload. Nothing is kept or sent.
 - **Signing.** The sign step draws tafs cloud's `signed_form` (normalised, a colour in lowercase, say), never what was typed:
   every line, the logo from verified bytes, each link's label and URL, every language's footer, the hosts in ASCII, and the
   prompt word for word. Approve is offered only when the check is **signable** (`BrandCheck.signable`): `jcs` is the form's
@@ -2423,4 +2438,7 @@ button and heading is tafs cloud's (`words`); only Approve, Cancel and the finge
 Tests: `BrandTest` (the contract read, every unread case, the check rebuilt byte for byte, signable and not, the PUT body, the
 logo path and bytes, the bytes signed are the bytes sent) and `BrandSheetTest` (drawn in tafs cloud's words with ASCII hosts,
 unread, the sign step, a check that can't be signed, Approve waiting for the logo's verified bytes) and `BrandPickerTest` (a
-hex through the picker comes back unchanged, and a picked colour is the hex sent to the check).
+hex through the picker comes back unchanged, and a picked colour is the hex sent to the check) and `BrandSlotsTest` (shape 2 read
+and drawn only as signed, a slot drawn as another site or an unknown shape unread, the check's hosts in slot order, the draft
+equal to the contract's request, the preview's exact bytes and its view's settings, the where lines, a shape 1 kit's line to sign
+again, and the sign step naming each slot).

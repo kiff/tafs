@@ -64,7 +64,7 @@ class BrandSheetTest {
       TafsTheme {
         BrandSheet(
           brand, canManage = true, load = {}, check = { check }, upload = { UploadedLogo("ab".repeat(32), null, null) },
-          logo = { logo }, sign = { signed += it; brand }, onClose = {},
+          logo = { logo }, sign = { signed += it; brand }, onClose = {}, preview = { throw AssertionError("no preview in this test") },
         )
       }
     }

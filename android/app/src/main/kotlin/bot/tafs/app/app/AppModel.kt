@@ -4583,6 +4583,9 @@ class AppModel(
   /** The kit's fields as typed, checked by tafs cloud and never kept: the check to sign, or none for an answer this phone can't read. */
   suspend fun checkBrand(fields: kotlinx.serialization.json.JsonObject): bot.tafs.app.kiff.BrandCheck? = cloud.brandCheck(fields)
 
+  /** The draft as real mail draws it (tafs cloud's preview), never kept or sent. */
+  suspend fun previewBrand(fields: kotlinx.serialization.json.JsonObject): bot.tafs.app.kiff.BrandPreview = cloud.brandPreview(fields)
+
   /** A picked logo, uploaded: tafs cloud draws it again as a PNG and answers its hash. */
   suspend fun uploadBrandLogo(bytes: ByteArray): bot.tafs.app.kiff.UploadedLogo = cloud.uploadBrandLogo(bytes)
 

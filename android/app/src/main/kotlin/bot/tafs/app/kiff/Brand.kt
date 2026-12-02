@@ -43,6 +43,8 @@ data class Brand(
 
   /** The last signed kit. */
   data class Kit(
+    /** 1: the links are a list, each with its own label; 2: named slots ([slots]). The phone draws either as it was signed. */
+    val shape: Int = 1,
     val version: Int?,
     val name: String,
     val signature: String,
@@ -62,20 +64,23 @@ data class Brand(
      * 2026 · version 1"): drawn as sent, never formatted here.
      */
     val signedWords: String? = null,
+    /** Shape 2's named links, as signed; none on a shape 1 kit, whose links are [links]. */
+    val slots: Slots? = null,
   ) {
     /** The phone's own recompute: SHA-256 of `signed_form`'s JCS form is `kit_sha256`. A kit for which it isn't is shown as unread. */
     val hashMatches: Boolean get() = sha256(signedForm) == kitSha256
 
     /** What the screen draws, as the form it would sign: every member, and nothing more. Drawn is signed only when this equals `signed_form`. */
-    val drawnForm: JsonObject get() = form(name, signature, company, footer, accent, ink, links.map { it.label to it.url }, logo?.sha256 ?: "")
+    val drawnForm: JsonObject
+      get() = form(name, signature, company, footer, accent, ink, slots?.form ?: listForm(links.map { it.label to it.url }), logo?.sha256 ?: "")
 
     /** Every link's host is its signed URL's own. */
-    val hostsSigned: Boolean get() = links.all { it.urlHost != null && it.urlHost == it.hostAscii.lowercase() }
+    val hostsSigned: Boolean get() = links.all { it.urlHost != null && it.urlHost == it.hostAscii.lowercase() } && slots?.hostsSigned != false
 
     /** Every line the screen draws, hosts included. */
     val drawnLines: List<String>
       get() = listOf(name, signature, company.legalName, company.registry, company.address, company.vat, accent, ink) +
-        footer.keys + footer.values + links.flatMap { listOf(it.label, it.url, it.hostAscii) }
+        footer.keys + footer.values + links.flatMap { listOf(it.label, it.url, it.hostAscii) } + (slots?.lines ?: emptyList())
 
     /**
      * Readable as the kit the mail uses: its hash rebuilds, what's drawn is exactly what was hashed, each link's host is its signed
@@ -83,6 +88,51 @@ data class Brand(
      * never drawn).
      */
     val readable: Boolean get() = hashMatches && drawnForm == signedForm && hostsSigned && drawnLines.all { KiffMapping.visible(it) == it }
+  }
+
+  /**
+   * Shape 2's links: named slots, each optional and absent when empty, in the order mail draws them. A page slot is an https URL
+   * with its host in ASCII as signed; the support email an address on the domain of one of the account's email doors; `other`
+   * the one link the owner names. As tafs cloud's `KitSlots` (docs/api.md, contracts/brand-kit-v2.json).
+   */
+  data class Slots(
+    val website: Page? = null,
+    val privacy: Page? = null,
+    val terms: Page? = null,
+    val support: Page? = null,
+    val supportEmail: Email? = null,
+    val other: Link? = null,
+  ) {
+    data class Page(val url: String, val hostAscii: String) {
+      val urlHost: String? get() = httpsHost(url)
+    }
+
+    data class Email(val address: String, val hostAscii: String) {
+      /** The address's domain, lower case: the host it's signed under; "" for an address that isn't one. */
+      val domain: String get() = emailDomain(address) ?: ""
+    }
+
+    /** The page slots that are present, by slot id, in mail's order. */
+    val pages: List<Pair<String, Page>>
+      get() = listOfNotNull(website?.let { "website" to it }, privacy?.let { "privacy" to it }, terms?.let { "terms" to it }, support?.let { "support" to it })
+
+    /** The links as signed: each present slot, the support email as its address, `other` with its label. */
+    val form: JsonObject
+      get() = JsonObject(buildMap {
+        pages.forEach { (slot, p) -> put(slot, JsonPrimitive(p.url)) }
+        supportEmail?.let { put("support_email", JsonPrimitive(it.address)) }
+        other?.let { put("other", JsonObject(mapOf("label" to JsonPrimitive(it.label), "url" to JsonPrimitive(it.url)))) }
+      })
+
+    /** Every slot's host is its own signed value's: a page's URL, the support email's domain. */
+    val hostsSigned: Boolean
+      get() = pages.all { (_, p) -> p.urlHost != null && p.urlHost == p.hostAscii.lowercase() } &&
+        (supportEmail == null || supportEmail.domain.isNotEmpty() && supportEmail.domain == supportEmail.hostAscii.lowercase()) &&
+        (other == null || other.urlHost != null && other.urlHost == other.hostAscii.lowercase())
+
+    val lines: List<String>
+      get() = pages.flatMap { (_, p) -> listOf(p.url, p.hostAscii) } + listOfNotNull(supportEmail?.address, supportEmail?.hostAscii) +
+        (other?.let { listOf(it.label, it.url, it.hostAscii) } ?: emptyList())
   }
 
   /** The caps and the logo's types, bytes and pixels, as data: the screen draws them, it holds none of its own. */
@@ -117,6 +167,16 @@ data class Brand(
     val unread: String? = null,
     /** What the edit screen says when a check came back that the phone can't sign (not [BrandCheck.signable]): nothing was signed. */
     val checkUnread: String? = null,
+    /** Where each field shows in the mail, by field (`name`, `company`, `accent`, `links`…). */
+    val where: Map<String, String> = emptyMap(),
+    /** Where each named link shows in the mail, by slot. */
+    val whereSlots: Map<String, String> = emptyMap(),
+    /** Each named link's name, by slot ("Website", "Privacy policy", "Other link"). */
+    val slots: Map<String, String> = emptyMap(),
+    val previewTitle: String? = null,
+    val previewNote: String? = null,
+    /** The line for a kit signed with a list of links (shape 1) on this screen, built for named ones. */
+    val reshape: String? = null,
   )
 
   companion object {
@@ -139,7 +199,11 @@ data class Brand(
       runCatching { PlanqueClient.sha256Hex(Jcs.canonical(value).toByteArray(Charsets.UTF_8)) }.getOrNull()
 
     /** The fields in the shape tafs cloud checks and hashes: every member, with nothing more. */
-    fun form(name: String, signature: String, company: Company, footer: Map<String, String>, accent: String, ink: String, links: List<Pair<String, String>>, logoSha256: String): JsonObject =
+    /** Shape 1's links as signed: a list of label and URL. */
+    fun listForm(links: List<Pair<String, String>>): JsonArray =
+      JsonArray(links.map { (label, url) -> JsonObject(mapOf("label" to JsonPrimitive(label), "url" to JsonPrimitive(url))) })
+
+    fun form(name: String, signature: String, company: Company, footer: Map<String, String>, accent: String, ink: String, links: JsonElement, logoSha256: String): JsonObject =
       JsonObject(mapOf(
         "name" to JsonPrimitive(name),
         "signature" to JsonPrimitive(signature),
@@ -147,7 +211,7 @@ data class Brand(
           "address" to JsonPrimitive(company.address), "vat" to JsonPrimitive(company.vat))),
         "footer" to JsonObject(footer.mapValues { JsonPrimitive(it.value) }),
         "colours" to JsonObject(mapOf("accent" to JsonPrimitive(accent), "ink" to JsonPrimitive(ink))),
-        "links" to JsonArray(links.map { (label, url) -> JsonObject(mapOf("label" to JsonPrimitive(label), "url" to JsonPrimitive(url))) }),
+        "links" to links,
         "logo_sha256" to JsonPrimitive(logoSha256),
       ))
 
@@ -170,6 +234,14 @@ data class Brand(
 
     internal fun isSha256(s: String): Boolean = s.length == 64 && s.all { it in '0'..'9' || it in 'a'..'f' }
 
+    /** An address's domain, lower case, as the host it's signed under: exactly one `@`, a local part, and an ASCII domain; none otherwise. */
+    internal fun emailDomain(address: String): String? {
+      if (address.count { it == '@' } != 1) return null
+      val (local, domain) = address.split('@')
+      if (local.isEmpty() || domain.isEmpty() || !domain.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == '.' || it == '-' }) return null
+      return httpsHost("https://$domain")
+    }
+
     /** An `https` URL's host, lower case; none for another scheme, no host, or a URL that doesn't parse. */
     internal fun httpsHost(url: String): String? = runCatching {
       val u = java.net.URI(url)
@@ -184,10 +256,14 @@ data class Brand(
       val signedForm = o["signed_form"] as? JsonObject ?: return null
       val footer = mutableMapOf<String, String>()
       (o["footer"] as? JsonObject)?.forEach { (lang, line) -> footer[lang] = string(line) ?: return null }
-      val links = (o["links"] as? JsonArray ?: JsonArray(emptyList())).map { l ->
+      // 1 (or absent, every kit from before named links): a list; 2: named slots. Any other shape is unread.
+      val shape = if (o["shape"] == null) 1 else int(o["shape"]) ?: return null
+      if (shape != 1 && shape != 2) return null
+      val links = if (shape == 2) emptyList() else (o["links"] as? JsonArray ?: JsonArray(emptyList())).map { l ->
         val lo = l as? JsonObject ?: return null
         Link(string(lo["label"]) ?: return null, string(lo["url"]) ?: return null, string(lo["host_ascii"]) ?: return null)
       }
+      val slots = if (shape != 2) null else slots(o["links"] ?: JsonObject(emptyMap())) ?: return null
       val logo = o["logo"]?.takeIf { it != JsonNull }?.let { lv ->
         val lo = lv as? JsonObject ?: return null
         Logo(string(lo["sha256"]) ?: return null, int(lo["width"]), int(lo["height"]))
@@ -207,7 +283,30 @@ data class Brand(
         kitSha256 = string(o["kit_sha256"]) ?: return null,
         signedAt = string(signed?.get("at")),
         signedWords = string(signed?.get("words")),
+        shape = shape,
+        slots = slots,
       )
+    }
+
+    /** Shape 2's slots as tafs cloud sends them (`{url, host_ascii, host}` per page, `{address, ...}`, `{label, url, ...}`); none when one doesn't read. */
+    private fun slots(v: JsonElement): Slots? {
+      val o = v as? JsonObject ?: return null
+      fun need(x: String?): String = x ?: throw IllegalArgumentException()
+      fun page(key: String): Slots.Page? {
+        val po = (o[key] ?: return null) as? JsonObject ?: throw IllegalArgumentException(key)
+        return Slots.Page(need(string(po["url"])), need(string(po["host_ascii"])))
+      }
+      return runCatching {
+        val email = o["support_email"]?.let { e ->
+          val eo = e as? JsonObject ?: throw IllegalArgumentException()
+          Slots.Email(need(string(eo["address"])), need(string(eo["host_ascii"])))
+        }
+        val other = o["other"]?.let { e ->
+          val eo = e as? JsonObject ?: throw IllegalArgumentException()
+          Link(need(string(eo["label"])), need(string(eo["url"])), need(string(eo["host_ascii"])))
+        }
+        Slots(page("website"), page("privacy"), page("terms"), page("support"), email, other)
+      }.getOrNull()
     }
 
     private fun limits(v: JsonElement?): Limits {
@@ -227,6 +326,9 @@ data class Brand(
         title = string(o["title"]), none = string(o["none"]), fields = stringMap(o["fields"]), help = stringMap(o["help"]),
         actions = stringMap(o["actions"]), signHeading = string(o["sign_heading"]), signFooters = string(o["sign_footers"]),
         signHosts = string(o["sign_hosts"]), unread = string(o["unread"]), checkUnread = string(o["check_unread"]),
+        where = stringMap(o["where"]), whereSlots = stringMap((o["where"] as? JsonObject)?.get("slots")), slots = stringMap(o["slots"]),
+        previewTitle = string((o["preview"] as? JsonObject)?.get("title")), previewNote = string((o["preview"] as? JsonObject)?.get("note")),
+        reshape = string(o["reshape"]),
       )
     }
   }
@@ -258,6 +360,26 @@ data class BrandCheck(
   val formHosts: List<String>?
     get() {
       val hosts = mutableListOf<String>()
+      // Links are absent, a list (shape 1) or named slots (shape 2); anything else would be signed and never drawn.
+      val links = signedForm["links"]
+      if (links != null && links !is JsonArray && links !is JsonObject) return null
+      (links as? JsonObject)?.let { slots ->
+        // Shape 2, in tafs cloud's order: the page slots, the support email's domain, then the other link. A key outside the six,
+        // or an other link with more than its label and URL, would be signed but not drawn: never signable.
+        if (!SLOT_KEYS.containsAll(slots.keys)) return null
+        slots["other"]?.let { if (it !is JsonObject || it.keys != setOf("label", "url") || string(it["label"]) == null) return null }
+        for (key in listOf("website", "privacy", "terms", "support")) {
+          val v = slots[key] ?: continue
+          hosts += Brand.httpsHost(string(v) ?: return null) ?: return null
+        }
+        slots["support_email"]?.let { e ->
+          hosts += Brand.emailDomain(string(e) ?: return null) ?: return null
+        }
+        slots["other"]?.let { e ->
+          hosts += Brand.httpsHost(string((e as? JsonObject)?.get("url")) ?: return null) ?: return null
+        }
+        return hosts.distinct()
+      }
       for (link in signedForm["links"] as? JsonArray ?: JsonArray(emptyList())) {
         val url = string((link as? JsonObject)?.get("url")) ?: return null
         val host = Brand.httpsHost(url) ?: return null
@@ -299,6 +421,14 @@ data class BrandCheck(
     else -> string(signedForm[key])
   }
 
+  /** Shape 2's signed links, in mail's order: the slot id, the other link's label (else none), and the URL or address. */
+  val slotLinks: List<Triple<String, String?, String>>
+    get() {
+      val slots = signedForm["links"] as? JsonObject ?: return emptyList()
+      return listOf("website", "privacy", "terms", "support", "support_email").mapNotNull { k -> string(slots[k])?.let { Triple(k, null, it) } } +
+        listOfNotNull((slots["other"] as? JsonObject)?.let { o -> Triple("other", string(o["label"]) ?: "", string(o["url"]) ?: "") })
+    }
+
   /** Each signed link, by its label and URL, as it goes into each mail. */
   val links: List<Pair<String, String>>
     get() = (signedForm["links"] as? JsonArray ?: JsonArray(emptyList())).mapNotNull { l ->
@@ -307,6 +437,9 @@ data class BrandCheck(
     }
 
   companion object {
+    /** Shape 2's slots, the only keys a signed form's links may hold. */
+    val SLOT_KEYS = setOf("website", "privacy", "terms", "support", "support_email", "other")
+
     fun lines(value: JsonElement): List<String> = when (value) {
       is JsonPrimitive -> if (value.isString) listOf(value.content) else emptyList()
       is JsonArray -> value.flatMap { lines(it) }
@@ -355,3 +488,17 @@ private fun strings(v: JsonElement?): List<String> = (v as? JsonArray)?.mapNotNu
 
 private fun stringMap(v: JsonElement?): Map<String, String> =
   (v as? JsonObject)?.mapNotNull { (k, x) -> string(x)?.let { k to it } }?.toMap() ?: emptyMap()
+
+/** `POST /v1/brand/preview`: the draft as real mail draws it, the reply a customer gets and the mail to the owner, never kept. */
+data class BrandPreview(val replyHtml: String, val replyText: String, val ownerHtml: String, val ownerText: String) {
+  companion object {
+    /** Read from the preview's answer; none for one missing a part. */
+    fun read(bytes: ByteArray): BrandPreview? {
+      val o = runCatching { KiffClient.json.parseToJsonElement(String(bytes, Charsets.UTF_8)) }.getOrNull() as? JsonObject ?: return null
+      val reply = o["reply"] as? JsonObject ?: return null
+      val owner = o["owner"] as? JsonObject ?: return null
+      return BrandPreview(string(reply["html"]) ?: return null, string(reply["text"]) ?: return null,
+        string(owner["html"]) ?: return null, string(owner["text"]) ?: return null)
+    }
+  }
+}

@@ -56,6 +56,7 @@ import bot.tafs.app.drive.confirms
 import bot.tafs.app.drive.driveTyped
 import bot.tafs.app.kiff.Brand
 import bot.tafs.app.kiff.BrandCheck
+import bot.tafs.app.kiff.BrandPreview
 import bot.tafs.app.kiff.CloudError
 import bot.tafs.app.kiff.UploadedLogo
 import bot.tafs.app.model.ErrorWords
@@ -63,6 +64,7 @@ import bot.tafs.app.model.Words
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 const val BRAND_EDIT = "brand.edit"
 const val BRAND_NONE = "brand.none"
@@ -79,6 +81,11 @@ const val BRAND_SIGN_HOST = "brand.sign-host"
 const val BRAND_SIGN_PROMPT = "brand.sign-prompt"
 const val BRAND_SIGN_APPROVE = "brand.sign-approve"
 const val SETTINGS_BRAND = "settings.brand"
+const val BRAND_RESHAPE = "brand.reshape"
+const val BRAND_WHERE = "brand.where"
+const val BRAND_SLOT = "brand.slot"
+const val BRAND_PREVIEW = "brand.preview"
+const val BRAND_PREVIEW_VIEW = "brand.preview-view"
 
 /**
  * The kit's fields as the owner types them, before tafs cloud checks them (`POST /v1/brand/check`). Never signed as typed: the sign
@@ -95,19 +102,39 @@ data class BrandDraft(
   val footer: Map<String, String> = emptyMap(),
   val accent: String = "",
   val ink: String = "",
-  /** Each link as label and URL. */
-  val links: List<Pair<String, String>> = emptyList(),
+  /** The named links (shape 2), each as typed, "" for none. */
+  val website: String = "",
+  val privacy: String = "",
+  val terms: String = "",
+  val support: String = "",
+  val supportEmail: String = "",
+  val otherLabel: String = "",
+  val otherUrl: String = "",
   /** The logo by the SHA-256 tafs cloud gave it, "" for none. */
   val logoSha256: String = "",
 ) {
   /** The fields as `POST /v1/brand/check` takes them: tafs cloud checks and normalises them, and keeps nothing. */
   val fields: JsonObject get() = Brand.form(name, signature, Brand.Company(legalName, registry, address, vat), footer, accent, ink, links, logoSha256)
 
+  /**
+   * The named links as `/check` and `/preview` take them (shape 2): a slot only when typed, and `other` when either half is, so
+   * a half-typed one is sent for tafs cloud's words to refuse rather than dropped here.
+   */
+  val links: JsonObject
+    get() = JsonObject(buildMap {
+      listOf("website" to website, "privacy" to privacy, "terms" to terms, "support" to support, "support_email" to supportEmail)
+        .forEach { (k, v) -> if (v.isNotEmpty()) put(k, JsonPrimitive(v)) }
+      if (otherLabel.isNotEmpty() || otherUrl.isNotEmpty()) put("other", JsonObject(mapOf("label" to JsonPrimitive(otherLabel), "url" to JsonPrimitive(otherUrl))))
+    })
+
   companion object {
     /** From the signed kit, as read ([Brand.Kit.readable]: drawn == signed), or empty for a first kit. */
     fun of(kit: Brand.Kit?): BrandDraft = kit?.let {
+      // A shape 1 kit's links (a list) don't fit the named slots: they start empty, and words.reshape says to sign again.
+      val s = it.slots
       BrandDraft(it.name, it.signature, it.company.legalName, it.company.registry, it.company.address, it.company.vat, it.footer,
-        it.accent, it.ink, it.links.map { l -> l.label to l.url }, it.logo?.sha256 ?: "")
+        it.accent, it.ink, s?.website?.url ?: "", s?.privacy?.url ?: "", s?.terms?.url ?: "", s?.support?.url ?: "",
+        s?.supportEmail?.address ?: "", s?.other?.label ?: "", s?.other?.url ?: "", it.logo?.sha256 ?: "")
     } ?: BrandDraft()
   }
 }
@@ -156,6 +183,8 @@ fun BrandSheet(
   logo: suspend (String) -> ByteArray?,
   sign: suspend (BrandCheck) -> Brand,
   onClose: () -> Unit,
+  /** tafs cloud's preview of the draft as real mail; required, so its refusals are always tafs cloud's own words. */
+  preview: suspend (JsonObject) -> BrandPreview,
 ) {
   var editing by remember { mutableStateOf(false) }
   var signing by remember { mutableStateOf<BrandCheck?>(null) }
@@ -173,7 +202,7 @@ fun BrandSheet(
         when {
           brand == null -> Unit
           signing != null -> BrandSign(signing!!, w, logo, sign = sign, onSigned = { signing = null; editing = false })
-          editing -> BrandEdit(brand, check, upload, onCheck = { signing = it })
+          editing -> BrandEdit(brand, check, upload, preview, onCheck = { signing = it })
           else -> BrandRead(brand, canManage, logo, onEdit = { editing = true })
         }
       }
@@ -224,6 +253,8 @@ private fun BrandRead(brand: Brand, canManage: Boolean, logo: suspend (String) -
       }
     }
     if (kit != null) {
+      // Signed with a list of links (shape 1) on a screen built for named ones: drawn as signed, and tafs cloud says to sign again.
+      if (kit.shape == 1) w.reshape?.let { BrandSection(null) { Text(it, style = scaled(14, color = Theme.amberText), modifier = Modifier.padding(12.dp).testTag(BRAND_RESHAPE)) } }
       BrandSection(null) {
         if (kit.logo != null) picture?.let {
           Image(it, w.fields["logo"], Modifier.padding(12.dp).heightIn(max = 96.dp).testTag(BRAND_LOGO))
@@ -249,6 +280,14 @@ private fun BrandRead(brand: Brand, canManage: Boolean, logo: suspend (String) -
         kit.links.forEach { BrandRow(it.label, it.hostAscii, mono = true) }
         w.help["links"]?.let { Text(it, style = scaled(13, color = Theme.dim), modifier = Modifier.padding(12.dp)) }
       }
+      // Named links, each by its name in tafs cloud's words and its host in ASCII (the support email as its address).
+      kit.slots?.takeIf { it.pages.isNotEmpty() || it.supportEmail != null || it.other != null }?.let { slots ->
+        BrandSection(w.fields["links"]) {
+          slots.pages.forEach { (slot, page) -> BrandRow(w.slots[slot] ?: slot, page.hostAscii, mono = true) }
+          slots.supportEmail?.let { BrandRow(w.slots["support_email"] ?: "support_email", it.address, mono = true) }
+          slots.other?.let { BrandRow(it.label, it.hostAscii, mono = true) }
+        }
+      }
     } else {
       val line = if (brand.kitUnread) w.unread else w.none
       if (line != null) BrandSection(null) {
@@ -261,7 +300,7 @@ private fun BrandRead(brand: Brand, canManage: Boolean, logo: suspend (String) -
 
 /** The kit as the owner types it, checked by tafs cloud before anything is signed. */
 @Composable
-private fun BrandEdit(brand: Brand, check: suspend (JsonObject) -> BrandCheck?, upload: suspend (ByteArray) -> UploadedLogo, onCheck: (BrandCheck) -> Unit) {
+private fun BrandEdit(brand: Brand, check: suspend (JsonObject) -> BrandCheck?, upload: suspend (ByteArray) -> UploadedLogo, preview: suspend (JsonObject) -> BrandPreview, onCheck: (BrandCheck) -> Unit) {
   val w = brand.words
   val scope = rememberCoroutineScope()
   val context = LocalContext.current
@@ -270,6 +309,10 @@ private fun BrandEdit(brand: Brand, check: suspend (JsonObject) -> BrandCheck?, 
   // tafs cloud's words for why a check or an upload was refused, or that nothing could be signed.
   var line by remember { mutableStateOf<String?>(null) }
   var addingFooter by remember { mutableStateOf(false) }
+  var previewing by remember { mutableStateOf<BrandPreview?>(null) }
+  previewing?.let { BrandPreviewDialog(it, w) { previewing = null } }
+  @Composable
+  fun where(key: String) = w.where[key]?.let { Text(it, style = scaled(13, color = Theme.dim), modifier = Modifier.padding(horizontal = 12.dp).testTag("$BRAND_WHERE.$key")) }
   val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
     if (uri == null) return@rememberLauncherForActivityResult
     busy = true
@@ -299,7 +342,9 @@ private fun BrandEdit(brand: Brand, check: suspend (JsonObject) -> BrandCheck?, 
     BrandSection(null) {
       field("name", draft.name) { draft = draft.copy(name = it) }
       w.help["name"]?.let { Text(it, style = scaled(13, color = Theme.dim), modifier = Modifier.padding(horizontal = 12.dp)) }
+      where("name")
       field("signature", draft.signature) { draft = draft.copy(signature = it) }
+      where("signature")
       Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(w.fields["logo"].orEmpty(), style = scaled(16, color = Theme.ink), modifier = Modifier.weight(1f))
         val media = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
@@ -311,14 +356,17 @@ private fun BrandEdit(brand: Brand, check: suspend (JsonObject) -> BrandCheck?, 
         }
       }
       w.help["logo"]?.let { Text(it, style = scaled(13, color = Theme.dim), modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) }
+      where("logo")
     }
     BrandSection(null) {
       field("legal_name", draft.legalName) { draft = draft.copy(legalName = it) }
       field("registry", draft.registry) { draft = draft.copy(registry = it) }
       field("address", draft.address) { draft = draft.copy(address = it) }
       field("vat", draft.vat) { draft = draft.copy(vat = it) }
+      where("company")
     }
     BrandSection(w.fields["footer"]) {
+      where("footer")
       draft.footer.keys.sorted().forEach { lang ->
         OutlinedTextField(draft.footer[lang].orEmpty(), driveTyped({ v -> draft = draft.copy(footer = draft.footer + (lang to v)) }), label = { Text(lang) },
           modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).testTag("brand.footer.$lang"))
@@ -335,20 +383,48 @@ private fun BrandEdit(brand: Brand, check: suspend (JsonObject) -> BrandCheck?, 
     }
     BrandSection(null) {
       ColourField(w.fields["accent"].orEmpty(), "accent", draft.accent) { draft = draft.copy(accent = it) }
+      where("accent")
       ColourField(w.fields["ink"].orEmpty(), "ink", draft.ink) { draft = draft.copy(ink = it) }
+      where("ink")
     }
+    // The named links, each its own field in tafs cloud's words, with where it shows in the mail.
     BrandSection(w.fields["links"]) {
-      draft.links.forEachIndexed { i, (label, url) ->
-        OutlinedTextField(label, driveTyped({ v -> draft = draft.copy(links = draft.links.toMutableList().also { it[i] = v to url }) }), label = { Text(w.fields["links"].orEmpty()) },
-          singleLine = true, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).testTag("brand.link.$i.label"))
-        OutlinedTextField(url, driveTyped({ v -> draft = draft.copy(links = draft.links.toMutableList().also { it[i] = label to v }) }), label = { Text("https://") },
-          singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).testTag("brand.link.$i.url"))
-        w.actions["link_remove"]?.let { Text(it, style = scaled(13, color = Theme.no), modifier = Modifier.tapping { draft = draft.copy(links = draft.links.filterIndexed { j, _ -> j != i }) }.padding(horizontal = 12.dp, vertical = 6.dp)) }
+      @Composable
+      fun slot(key: String, value: String, keyboard: KeyboardType, onChange: (String) -> Unit) {
+        OutlinedTextField(value, driveTyped(onChange), label = { Text(w.slots[key] ?: key) }, singleLine = true,
+          keyboardOptions = KeyboardOptions(keyboardType = keyboard), modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).testTag("$BRAND_SLOT.$key"))
+        w.whereSlots[key]?.let { Text(it, style = scaled(13, color = Theme.dim), modifier = Modifier.padding(horizontal = 12.dp)) }
       }
-      w.actions["link_add"]?.takeIf { draft.links.size < (brand.limits.linksMax ?: 4) }?.let { add ->
-        Text(add, style = scaled(15, color = Theme.amberText), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(BRAND_LINK_ADD).tapping { draft = draft.copy(links = draft.links + ("" to "")) }.padding(12.dp))
-      }
+      slot("website", draft.website, KeyboardType.Uri) { draft = draft.copy(website = it) }
+      slot("privacy", draft.privacy, KeyboardType.Uri) { draft = draft.copy(privacy = it) }
+      slot("terms", draft.terms, KeyboardType.Uri) { draft = draft.copy(terms = it) }
+      slot("support", draft.support, KeyboardType.Uri) { draft = draft.copy(support = it) }
+      slot("support_email", draft.supportEmail, KeyboardType.Email) { draft = draft.copy(supportEmail = it) }
+      // The one link the owner names: its label, then its URL.
+      OutlinedTextField(draft.otherLabel, driveTyped({ draft = draft.copy(otherLabel = it) }), label = { Text(w.slots["other"] ?: "other") }, singleLine = true,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).testTag("$BRAND_SLOT.other.label"))
+      OutlinedTextField(draft.otherUrl, driveTyped({ draft = draft.copy(otherUrl = it) }), label = { Text("https://") }, singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).testTag("$BRAND_SLOT.other.url"))
+      w.whereSlots["other"]?.let { Text(it, style = scaled(13, color = Theme.dim), modifier = Modifier.padding(horizontal = 12.dp)) }
       w.help["links"]?.let { Text(it, style = scaled(13, color = Theme.dim), modifier = Modifier.padding(12.dp)) }
+    }
+    // How the mail will look: tafs cloud draws the draft as real mail, never kept or sent.
+    w.previewTitle?.let { title ->
+      bot.tafs.app.design.OutlineButton(title, onClick = {
+        busy = true
+        line = null
+        scope.launch {
+          try {
+            previewing = preview(draft.fields)
+          } catch (e: CancellationException) {
+            throw e
+          } catch (e: Exception) {
+            line = brandRefusalLine(e)
+          } finally {
+            busy = false
+          }
+        }
+      }, modifier = Modifier.fillMaxWidth().testTag(BRAND_PREVIEW), enabled = !busy)
     }
     line?.let { Text(it, style = scaled(14, color = Theme.no), modifier = Modifier.padding(horizontal = 4.dp).testTag(BRAND_EDIT_LINE)) }
     w.actions["check"]?.let { label ->
@@ -403,6 +479,15 @@ private fun BrandSign(check: BrandCheck, w: Brand.Words, logo: suspend (String) 
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
           Text(w.fields["logo"].orEmpty(), style = scaled(13, color = Theme.dim))
           picture?.let { Image(it, w.fields["logo"], Modifier.heightIn(max = 64.dp).testTag(BRAND_SIGN_LOGO)) }
+        }
+      }
+    }
+    // Every signed named link, by its name (or the other link's label) and its URL or address, as it goes into each mail.
+    if (check.slotLinks.isNotEmpty()) BrandSection(w.fields["links"]) {
+      check.slotLinks.forEach { (slot, label, value) ->
+        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).testTag(BRAND_SIGN_LINK)) {
+          Text(label ?: w.slots[slot] ?: slot, style = scaled(15, color = Theme.ink))
+          Text(value, style = scaled(13, color = Theme.soft, mono = true))
         }
       }
     }
@@ -538,6 +623,42 @@ internal fun hexOf(h: Float, s: Float, v: Float): String {
   fun byte(f: Float) = kotlin.math.round((f + m) * 255f).toInt().coerceIn(0, 255)
   return "#%02x%02x%02x".format(byte(r), byte(g), byte(b))
 }
+
+/**
+ * The draft as tafs cloud draws it as real mail (`POST /v1/brand/preview`): the reply a customer gets, in a web view that runs no
+ * script, loads nothing from the network or from files, and opens no link, so the HTML can only draw. The logo is a `data:` image
+ * of this account's own upload, inlined by tafs cloud. Never kept or sent.
+ */
+@Composable
+private fun BrandPreviewDialog(preview: BrandPreview, w: Brand.Words, onClose: () -> Unit) {
+  bot.tafs.app.drive.DriveAlert(
+    onDismissRequest = onClose,
+    confirmButton = { TextButton(onClose) { Text(Words.Common.done, color = Theme.amberText) } },
+    title = { w.previewTitle?.let { Text(it) } },
+    text = {
+      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        w.previewNote?.let { Text(it, style = scaled(13, color = Theme.dim)) }
+        androidx.compose.ui.viewinterop.AndroidView(
+          factory = { previewWebView(it, preview.replyHtml) },
+          modifier = Modifier.fillMaxWidth().height(420.dp).testTag(BRAND_PREVIEW_VIEW),
+        )
+      }
+    },
+  )
+}
+
+/** A web view that can only draw [html]: no script, no network or file loads, and every navigation refused. */
+internal fun previewWebView(context: android.content.Context, html: String): android.webkit.WebView =
+  android.webkit.WebView(context).apply {
+    settings.javaScriptEnabled = false
+    settings.blockNetworkLoads = true
+    settings.allowFileAccess = false
+    settings.allowContentAccess = false
+    webViewClient = object : android.webkit.WebViewClient() {
+      override fun shouldOverrideUrlLoading(view: android.webkit.WebView?, request: android.webkit.WebResourceRequest?): Boolean = true
+    }
+    loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
+  }
 
 /** Reads at most [max] bytes (InputStream.readNBytes is API 33; the app runs from API 30). */
 private fun java.io.InputStream.readNBytesCompat(max: Int): ByteArray {
