@@ -1,0 +1,1 @@
+- tafs cloud: a brand kit can name its links (website, privacy policy, terms, support page, support email, one other), and a draft can be previewed as the real mail before it's signed.

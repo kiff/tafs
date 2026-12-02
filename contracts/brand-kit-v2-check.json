@@ -1,0 +1,75 @@
+{
+  "about": "POST /v1/brand/check with named links (a kit's shape 2): the request, then the answer. Each slot is absent when empty; hosts_ascii lists every URL's host and the support email's domain, once each, in slot order. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "request": {
+      "name": "Acme support",
+      "signature": "Acme support",
+      "company": {
+        "legal_name": "Acme Ltd",
+        "registry": "12345678",
+        "address": "1 Main St, Tallinn, Estonia",
+        "vat": "EE100000000"
+      },
+      "footer": {
+        "en": "Reply to this email to write back.",
+        "fr": "Répondez à cet e-mail pour nous écrire."
+      },
+      "colours": {
+        "accent": "#FF9A1A",
+        "ink": "#111318"
+      },
+      "links": {
+        "website": "https://acme.example",
+        "privacy": "https://acme.example/privacy",
+        "terms": "https://acme.example/terms",
+        "support": "https://help.acme.example",
+        "support_email": "Support@ACME.example",
+        "other": {
+          "label": "Status",
+          "url": "https://status.acme.example"
+        }
+      },
+      "logo_sha256": ""
+    },
+    "answer": {
+      "signed_form": {
+        "name": "Acme support",
+        "signature": "Acme support",
+        "company": {
+          "legal_name": "Acme Ltd",
+          "registry": "12345678",
+          "address": "1 Main St, Tallinn, Estonia",
+          "vat": "EE100000000"
+        },
+        "footer": {
+          "en": "Reply to this email to write back.",
+          "fr": "Répondez à cet e-mail pour nous écrire."
+        },
+        "colours": {
+          "accent": "#ff9a1a",
+          "ink": "#111318"
+        },
+        "links": {
+          "website": "https://acme.example",
+          "privacy": "https://acme.example/privacy",
+          "terms": "https://acme.example/terms",
+          "support": "https://help.acme.example",
+          "support_email": "Support@acme.example",
+          "other": {
+            "label": "Status",
+            "url": "https://status.acme.example"
+          }
+        },
+        "logo_sha256": ""
+      },
+      "jcs": "{\"colours\":{\"accent\":\"#ff9a1a\",\"ink\":\"#111318\"},\"company\":{\"address\":\"1 Main St, Tallinn, Estonia\",\"legal_name\":\"Acme Ltd\",\"registry\":\"12345678\",\"vat\":\"EE100000000\"},\"footer\":{\"en\":\"Reply to this email to write back.\",\"fr\":\"Répondez à cet e-mail pour nous écrire.\"},\"links\":{\"other\":{\"label\":\"Status\",\"url\":\"https://status.acme.example\"},\"privacy\":\"https://acme.example/privacy\",\"support\":\"https://help.acme.example\",\"support_email\":\"Support@acme.example\",\"terms\":\"https://acme.example/terms\",\"website\":\"https://acme.example\"},\"logo_sha256\":\"\",\"name\":\"Acme support\",\"signature\":\"Acme support\"}",
+      "kit_sha256": "653aeae5ea9d5eae90b7e680854a1e3bf2f91bb986c7a465a33f1d1493c916ea",
+      "hosts_ascii": [
+        "acme.example",
+        "help.acme.example",
+        "status.acme.example"
+      ],
+      "prompt": "Use this brand kit? Mail from your tafs will come from \"Acme support\", with these links of its own: acme.example, help.acme.example, status.acme.example."
+    }
+  }
+}
