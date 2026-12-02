@@ -54,6 +54,9 @@ export const en = {
   // card, and Coach asks for the approval. A taf with no app has no Card, so its line names none.
   setup_card_not_approved: (taf: string) => `${taf} isn't set up yet: its Card wasn't approved. Approve it to finish.`,
   setup_not_approved: (taf: string) => `${taf} isn't set up yet: it wasn't approved. Approve it to finish.`,
+  // The same two lines for a result that names no taf: a whole sentence in each language, never an English name inside it.
+  setup_card_not_approved_unnamed: "The taf isn't set up yet: its Card wasn't approved. Approve it to finish.",
+  setup_not_approved_unnamed: "The taf isn't set up yet: it wasn't approved. Approve it to finish.",
   // What Coach is doing, one line per tool, in the person's language (steps.ts); a tool KIFF titles keeps its title.
   doing_show: "Showing you a card…",
   doing_results: "Setting where its results go…",
