@@ -2,8 +2,9 @@
 """
 Reads where tafs stands on Google Play, for the owner's release board (docs/android-app.md, "Releases to Play"): each track
 (production, internal, the watch's), and on it each release's name, status (with a staged rollout's share of users) and
-version codes; and the languages the store listing is in, by their codes. Nothing else is printed: no
-ids, no tokens, no countries' names, no listing text.
+version codes; the languages the store listing is in, by their codes; and each subscription's base plans with the number
+of countries each is offered in to new subscribers. Nothing else is printed: no ids, no tokens, no countries' names, no
+prices, no listing text.
 
 Read only, always. Play's API reads tracks and listings only inside an edit, so this opens one, reads them and deletes
 the edit unsaved: nothing is uploaded, changed or sent for review, and managed publishing never sees it. This file never names
@@ -25,7 +26,9 @@ PACKAGE = "dev.kiff.tafs"
 API = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/" + PACKAGE
 # The only calls this script makes, by their exact shape: open an edit, read its tracks and its listings, delete it.
 ALLOWED = (("POST", re.compile(r"^/edits$")), ("GET", re.compile(r"^/edits/[^/:?]+/tracks$")),
-           ("GET", re.compile(r"^/edits/[^/:?]+/listings$")), ("DELETE", re.compile(r"^/edits/[^/:?]+$")))
+           ("GET", re.compile(r"^/edits/[^/:?]+/listings$")), ("DELETE", re.compile(r"^/edits/[^/:?]+$")),
+           # The subscriptions, read outside any edit (Play's monetization API): never one written.
+           ("GET", re.compile(r"^/subscriptions$")))
 # A listing's language as Play names it (en-US, es-419, zh-TW, iw-IL): only a code that looks like one is printed.
 LANGUAGE = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$")
 
@@ -41,8 +44,8 @@ def call(method: str, url: str, token: str, body=None) -> dict:
             return json.loads(r.read().decode() or "{}")
     except urllib.error.HTTPError as e:
         # The log is public: the step and Play's status code only, never a path with an id, Play's own words or the token.
-        step = {"POST": "opening the edit", "GET": "reading the listings" if path.endswith("/listings") else "reading the tracks",
-                "DELETE": "deleting the edit"}[method]
+        reading = "the listings" if path.endswith("/listings") else "the subscriptions" if path.startswith("/subscriptions") else "the tracks"
+        step = {"POST": "opening the edit", "GET": "reading " + reading, "DELETE": "deleting the edit"}[method]
         sys.exit(f"Play answered {e.code} while {step}")
 
 
@@ -90,6 +93,41 @@ def languages(listings: list) -> str:
     return f"listing: {len(codes)} languages: {', '.join(codes) or '-'}" + (f" (and {unread} entries not shown)" if unread > 0 else "")
 
 
+# A product's or base plan's id as Play allows it: letters, digits, dots, underscores and hyphens. Any other is never printed.
+PRODUCT = re.compile(r"^[A-Za-z0-9._-]{1,150}$")
+
+
+def offers(subscriptions: list) -> list:
+    """
+    One line per subscription's base plan: its product and base plan ids, its state, and how many countries it's offered in to
+    new subscribers (`regionalConfigs` with `newSubscriberAvailability`), and whether new countries Play adds get it too
+    (`otherRegionsConfig`). Never a country's name or a price.
+    """
+    out = []
+    for s in sorted((s for s in subscriptions if isinstance(s, dict)), key=lambda s: str(s.get("productId", ""))):
+        product = str(s.get("productId", ""))
+        product = product if PRODUCT.match(product) else "?"
+        plans = [b for b in s.get("basePlans") or [] if isinstance(b, dict)]
+        if not plans:
+            out.append(f"subscription: {product} · no base plan")
+        for b in sorted(plans, key=lambda b: str(b.get("basePlanId", ""))):
+            plan = str(b.get("basePlanId", ""))
+            plan = plan if PRODUCT.match(plan) else "?"
+            regions = [r for r in b.get("regionalConfigs") or [] if isinstance(r, dict)]
+            offered = sum(1 for r in regions if r.get("newSubscriberAvailability") is True)
+            others = " · and new countries" if isinstance(b.get("otherRegionsConfig"), dict) else ""
+            out.append(f"subscription: {product} · {plan} · {b.get('state', '?')} · offered in {offered} of {len(regions)} countries{others}")
+    return out or ["subscription: none"]
+
+
+def read_subscriptions(token: str) -> list:
+    """The app's subscriptions, or one line saying why Play didn't give them: the board's other lines still print."""
+    try:
+        return offers(call("GET", f"{API}/subscriptions", token).get("subscriptions") or [])
+    except SystemExit as e:
+        return [f"subscription: {e}"]
+
+
 def read(token: str) -> tuple:
     """The tracks, and the store listing's entries, from one edit that is deleted unsaved."""
     edit = call("POST", f"{API}/edits", token, body={})["id"]
@@ -110,6 +148,8 @@ def main() -> None:
     for line in lines(tracks):
         print(line)
     print(languages(listings))
+    for line in read_subscriptions(token):
+        print(line)
 
 
 if __name__ == "__main__":

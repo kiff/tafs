@@ -1,7 +1,8 @@
 name: Play status
 
 # Where tafs stands on Google Play, for the owner's release board: each track (production, internal, the watch's) with each
-# release's name, status and version codes, and the store listing's languages by code, and nothing else
+# release's name, status and version codes, the store listing's languages by code, and each subscription's base plans
+# with how many countries offer them, and nothing else
 # (android/play/play_status.py). Read only: it opens an edit, reads the tracks and the listings and deletes the edit unsaved, so nothing is uploaded, changed or sent for review. By hand, and twice a
 # day beside the App Store's (store-status.yml).
 on:

@@ -326,13 +326,16 @@ than the build's commits nothing.
   the App Store's `store-status.yml`): `android/play/play_status.py` opens an edit, reads every track and the store
   listing's entries, and deletes the edit unsaved, so nothing is uploaded, changed or sent for review, and managed
   publishing never sees it. It prints one line per release (track, release name, status, a staged rollout's share of
-  users, version codes), then `listing: N languages: …` with each listing language's code (`en-US`, `es-419`), to the run's
-  summary, and nothing else: no ids, tokens, countries or listing text.
+  users, version codes), then `listing: N languages: …` with each listing language's code (`en-US`, `es-419`), then one
+  `subscription:` line per subscription's base plan (product and base plan id, state, in how many countries it's offered
+  to new subscribers, and whether new countries get it too), to the run's summary, and nothing else: no ids, tokens,
+  countries' names, prices or listing text. The subscriptions are read outside the edit (`GET /subscriptions`); a refusal
+  there is one line, and the rest still prints.
   Under any **completed production release** (the phone's or `wear:production`) it adds one note: a release sent for review reads
   `completed` in Play's tracks API, the same as a live one, so "completed" there never means live on its own; Play Console's
   Publishing overview says which. Wear 0.4.0 read `completed` on `wear:production` from 22 to 26 Nov while it was in review,
   and Google rejected it.
-  It can make only those four calls (open, read tracks, read listings, delete), by their exact shape, and the file never names Play's save call: the job checks that
+  It can make only those five calls (open, read tracks, read listings, delete, list subscriptions), by their exact shape, and the file never names Play's save call: the job checks that
   with a grep before any token exists, and `test_play_status.py` checks it too. Same workload identity as the uploads.
 - **The Wear OS watch** has its own release job (`wear-release`), track (`wear:internal`) and variable (`WEAR_UPLOAD`),
   signed with the same upload key (docs/watch-wear.md, Versions). A run by hand builds the phone's bundle unless its

@@ -119,6 +119,11 @@ class PlayStatus(unittest.TestCase):
             p.call("PUT", f"{p.API}/edits/edit_1/listings/en-US", "tok", body={})
         with self.assertRaises(SystemExit):
             p.call("GET", f"{p.API}/edits/edit_1/listings/en-US/phoneScreenshots", "tok")
+        # Subscriptions are listed, never one changed or its prices migrated.
+        with self.assertRaises(SystemExit):
+            p.call("PATCH", f"{p.API}/subscriptions/bot.tafs.solo", "tok", body={})
+        with self.assertRaises(SystemExit):
+            p.call("POST", f"{p.API}/subscriptions/bot.tafs.solo/basePlans/monthly:migratePrices", "tok", body={})
         self.assertEqual([], self.calls)
 
     def test_the_edit_is_deleted_even_when_the_read_fails(self):
@@ -146,6 +151,40 @@ class PlayStatus(unittest.TestCase):
         with self.assertRaises(SystemExit) as said:
             p.call("GET", f"{p.API}/edits/edit_9/tracks", "abc")
         self.assertEqual("Play answered 403 while reading the tracks", str(said.exception))
+
+    def test_each_subscription_says_in_how_many_countries_it_is_offered(self):
+        subs = [
+            {"productId": "bot.tafs.solo", "basePlans": [
+                {"basePlanId": "monthly", "state": "ACTIVE", "otherRegionsConfig": {"newSubscriberAvailability": True},
+                 "regionalConfigs": [{"regionCode": "FR", "newSubscriberAvailability": True, "price": {"units": "12"}},
+                                     {"regionCode": "DE", "newSubscriberAvailability": True},
+                                     {"regionCode": "US", "newSubscriberAvailability": False},
+                                     {"regionCode": "JP"}]},
+            ]},
+            {"productId": "bot.tafs.solo.max", "basePlans": [{"basePlanId": "monthly", "state": "DRAFT"}]},
+            {"productId": "bot.tafs.empty"},
+            {"productId": "bad id; DROP", "basePlans": [{"basePlanId": "x y", "state": "ACTIVE"}]},
+            "not a subscription",
+        ]
+        out = p.offers(subs)
+        self.assertEqual([
+            "subscription: ? · ? · ACTIVE · offered in 0 of 0 countries",
+            "subscription: bot.tafs.empty · no base plan",
+            "subscription: bot.tafs.solo · monthly · ACTIVE · offered in 2 of 4 countries · and new countries",
+            "subscription: bot.tafs.solo.max · monthly · DRAFT · offered in 0 of 0 countries",
+        ], out)
+        text = "\n".join(out)
+        for hidden in ("FR", "DE", "JP", "12", "DROP"):
+            self.assertNotIn(hidden, text)
+        self.assertEqual(["subscription: none"], p.offers([]))
+
+    def test_a_refused_subscriptions_read_is_one_line_not_the_end_of_the_board(self):
+        def refusing(req, timeout=0):
+            import io
+            raise p.urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, io.BytesIO(b"{}"))
+
+        p.urllib.request.urlopen = refusing
+        self.assertEqual(["subscription: Play answered 403 while reading the subscriptions"], p.read_subscriptions("tok"))
 
     def test_the_file_never_names_plays_save_call(self):
         with open(p.__file__, encoding="utf-8") as f:
