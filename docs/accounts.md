@@ -551,8 +551,9 @@ above. The app shows the words. Builds from before this show `words` as for any 
     there.
   - Otherwise KIFF's `billed_elsewhere` says where the plan is changed, with no control. KIFF sends
     that line for every plan a store bills, whichever app reads it, so where the app changes the plan
-    (the App Store on iPhone and iPad, Google Play on Android), **Manage** stands in its place. The
-    Mac shows the plans with no control at all.
+    (the App Store on iPhone and iPad, Google Play on Android), **Manage** stands in its place for
+    whoever manages billing, and nobody else is shown a line naming the app they're in. The Mac
+    shows the plans with no control at all.
 
 ### Under the hood
 

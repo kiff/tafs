@@ -99,6 +99,10 @@ final class PlansTests: XCTestCase {
         XCTAssertEqual(UsageView.changeNote(appleStore.plans[1], changesHere: true), "Your new monthly credits start now.")
         XCTAssertNil(UsageView.changeNote(appleStore.plans[0], changesHere: true), "the current plan says no change")
         XCTAssertNil(UsageView.changeNote(appleStore.plans[1], changesHere: false), "no control here: it would read as done")
+        // KIFF's line names this very app on an App Store plan: never drawn, for a billing manager (Manage stands in) or
+        // anyone else (nothing to press here). A plan Google Play bills says where it's changed.
+        XCTAssertNil(UsageView.billedElsewhere(appleBilled))
+        XCTAssertEqual(UsageView.billedElsewhere(google), "Your plan is billed by Google Play. Change it in the tafs app on Android.")
         // An App Store plan with no line from KIFF (a KIFF from before it) is changed here all the same.
         appleStore.plansWords?.billedElsewhere = nil
         XCTAssertTrue(UsageView.changesPlanHere(KIFFClient.Usage(plan: "solo", billing: .init(source: "apple"), store: appleStore), managesBilling: true))
