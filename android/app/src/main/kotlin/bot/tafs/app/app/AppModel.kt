@@ -5968,7 +5968,7 @@ class AppModel(
     _state.update { it.copy(profileWordsErrors = it.profileWordsErrors - grantId) }
     val generation = accountGeneration
     val result = try {
-      Result.success(kiff.profileWords(profile))
+      Result.success(kiff.profileWords(profile, bot.tafs.app.model.Res.language))
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {

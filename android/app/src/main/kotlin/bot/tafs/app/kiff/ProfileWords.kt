@@ -31,11 +31,22 @@ data class WordLine(
 
 /**
  * KIFF's words for a profile, checked on the phone (KIFF's profile contract, `kiff.profile.v1` and `kiff.words.v1`): [profileSha256] is the hash of the profile the owner
- * approves, [wordsSha256] of the words shown, each SHA-256 of the JCS form. Both go into the signed approval.
+ * approves, [wordsSha256] of the words shown, each SHA-256 of the JCS form. Both go into the signed approval, with [lang], the
+ * language the words themselves say they're in (their `lang`; none is English).
  */
-data class ProfileWords(val profileSha256: String, val wordsSha256: String, val lines: List<WordLine>) {
-  /** What the approve body carries, so the device's signature covers both digests. */
-  fun approval(): JsonObject = JsonObject(mapOf("profile_sha256" to JsonPrimitive(profileSha256), "words_sha256" to JsonPrimitive(wordsSha256)))
+data class ProfileWords(val profileSha256: String, val wordsSha256: String, val lines: List<WordLine>, val lang: String? = null) {
+  /**
+   * What the approve body carries, so the device's signature covers both digests, and `words_lang` when the words drawn were in
+   * another language than English: KIFF renders exactly that one to check the digest. Never the language asked for, only the
+   * one the words carry.
+   */
+  fun approval(): JsonObject = JsonObject(
+    buildMap {
+      put("profile_sha256", JsonPrimitive(profileSha256))
+      put("words_sha256", JsonPrimitive(wordsSha256))
+      lang?.let { put("words_lang", JsonPrimitive(it)) }
+    },
+  )
 
   companion object {
     const val WORDS_V1 = "kiff.words.v1"
@@ -60,7 +71,14 @@ data class ProfileWords(val profileSha256: String, val wordsSha256: String, val 
       if (profileSha != digest(profile)) throw Mismatch("profile digest")
       if (wordsSha != digest(words)) throw Mismatch("words digest")
       val lines = KiffClient.json.decodeFromJsonElement(kotlinx.serialization.builtins.ListSerializer(WordLine.serializer()), words["lines"] ?: throw Mismatch("no lines"))
-      return ProfileWords(profileSha, wordsSha, lines)
+      // The words' own language, inside what the digest covers: absent is English. One that isn't a plain tag is refused.
+      val lang = when (val l = words["lang"]) {
+        null -> null
+        is JsonPrimitive -> l.takeIf { it.isString && it.content.isNotEmpty() && it.content.all { c -> c.isLetterOrDigit() || c == '-' } }?.content
+          ?: throw Mismatch("words language")
+        else -> throw Mismatch("words language")
+      }
+      return ProfileWords(profileSha, wordsSha, lines, lang)
     }
   }
 
