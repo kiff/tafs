@@ -940,7 +940,7 @@ jobs:
   # names (docs/mac-app.md, "The cloud Mac"). Without a well-formed one, this stops the run at once, so nothing waits for a
   # runner and no label is guessed.
   cloud-mac-label:
-    if: vars.CLOUD_MAC == 'on' && (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.upload))
+    if: vars.CLOUD_MAC == 'on' && (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -955,7 +955,8 @@ jobs:
     if: >-
       !cancelled()
       && needs.cloud-mac-label.result != 'failure'
-      && (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.upload))
+      # Only a v* tag, or a dispatch from main that asks to upload: a branch's run never reaches apple-release.
+      && (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main'))
       && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.changes.outputs.tested == 'true'))
       && (needs.ipad.result == 'success' || (needs.ipad.result == 'skipped' && needs.changes.outputs.ipad_tested == 'true'))
     # The runner registered for this dispatch carries exactly this label, and only it (cloud-mac-label checks its form).
