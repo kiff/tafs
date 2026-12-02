@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """The changelog's Unreleased entries, one file per pull request (CONTRIBUTING.md).
 
-A pull request adds its entry as `changes/<branch>.md`, the branch's name with
-each "/" as "-", and never edits CHANGELOG.md, so two pull requests never touch
-the same line. A change with nothing user-visible adds an empty file.
+A pull request adds its entry as one new file under `changes/`, named for the
+change (`changes/plan-words.md`) or, as before, for the branch
+(`changes/<branch>.md`, each "/" as "-"). It never edits CHANGELOG.md, so two
+pull requests never touch the same line. A change with nothing user-visible adds
+an empty file. Naming it for the change keeps branch names, which can carry
+internal names, out of the public tree.
 
     changelog.py check --base origin/main --branch <head branch>
-        In a pull request: exactly one fragment added, named for the branch,
+        In a pull request: exactly one fragment added, of any new name,
         and CHANGELOG.md untouched. A branch whose name comes back after its
         pull request merged finds its fragment on the base until the next
         fold. An empty one: filling it is its entry, and leaving it empty is
@@ -68,8 +71,10 @@ def check(changed: list[tuple[str, str]], branch: str, empty_on_base: bool = Fal
     if empty_on_base and not any(path == want and status.startswith("D") for status, path in fragments):
         # The name came back after its pull request merged, and its empty fragment waits for the
         # fold: filling it is this pull request's entry, and leaving it is the empty file.
+        filled_own = any(path == want and not status.startswith("A") for status, path in fragments)
         others = [path for path in others if path != want]
-        added = added or [want]
+        # Filling it makes it this pull request's entry, so a second, new fragment would be two entries.
+        added = [want] + added if filled_own else (added or [want])
     if filled_on_base and not any(path == want for _, path in fragments):
         # The name came back before the fold, and its fragment holds an earlier pull request's entry:
         # left as it is, it stands for this pull request's empty file. Changing or removing it stays
@@ -77,9 +82,10 @@ def check(changed: list[tuple[str, str]], branch: str, empty_on_base: bool = Fal
         added = added or [want]
     if others:
         errors.append(f"another pull request's fragment is changed or removed: {', '.join(others)}")
-    if added != [want]:
+    if len(added) != 1:
         found = ", ".join(added) or "none"
-        errors.append(f"add exactly one fragment, {want} (an empty file when nothing is user-visible); found: {found}")
+        errors.append(f"add exactly one fragment under {CHANGES}/, named for the change (such as {CHANGES}/plan-words.md)"
+                      f" or for the branch ({want}), an empty file when nothing is user-visible; found: {found}")
     return errors
 
 

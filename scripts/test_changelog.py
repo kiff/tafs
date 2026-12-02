@@ -17,12 +17,15 @@ class Check(unittest.TestCase):
         self.assertEqual(len(errors), 1)
         self.assertIn("CHANGELOG.md is edited", errors[0])
 
-    def test_no_fragment_or_two_or_a_misnamed_one_fails(self):
+    def test_no_fragment_or_two_fails(self):
         for changed in ([("M", "ios/x.swift")],
-                        [("A", "changes/a-b.md"), ("A", "changes/c.md")],
-                        [("A", "changes/other.md")]):
+                        [("A", "changes/a-b.md"), ("A", "changes/c.md")]):
             with self.subTest(changed=changed):
                 self.assertEqual(len(changelog.check(changed, "a/b")), 1)
+
+    def test_one_fragment_named_for_the_change_passes(self):
+        # A branch name can carry an internal name; the fragment, in the public tree, needn't.
+        self.assertEqual(changelog.check([("A", "changes/plan-words.md"), ("M", "x.go")], "some/internal-branch"), [])
 
     def test_changing_another_pull_requests_fragment_fails(self):
         errors = changelog.check([("A", "changes/a-b.md"), ("D", "changes/old.md")], "a/b")
@@ -46,8 +49,9 @@ class Check(unittest.TestCase):
         own = changelog.fragment_name(mine)
         self.assertEqual(changelog.check([("M", own), ("M", "runtime/x.ts")], mine, empty_on_base=True), [])  # filled
         self.assertEqual(changelog.check([("M", "runtime/x.ts")], mine, empty_on_base=True), [])  # left empty
-        # Still refused: another fragment as well or instead, removing its own, and any of it without the empty file.
-        self.assertTrue(changelog.check([("A", "changes/other.md")], mine, empty_on_base=True))
+        # A new fragment named for the change is this pull request's entry; the earlier empty one stays as it is.
+        self.assertEqual(changelog.check([("A", "changes/other.md")], mine, empty_on_base=True), [])
+        # Still refused: two entries, removing its own, and any of it without the empty file.
         self.assertTrue(changelog.check([("M", own), ("A", "changes/other.md")], mine, empty_on_base=True))
         self.assertTrue(changelog.check([("D", own)], mine, empty_on_base=True))
         self.assertTrue(changelog.check([("M", own)], mine))
@@ -58,10 +62,11 @@ class Check(unittest.TestCase):
         mine = "claude/trusting-brown-u8tr1r"
         own = changelog.fragment_name(mine)
         self.assertEqual(changelog.check([("M", "runtime/x.ts")], mine, filled_on_base=True), [])  # left as it is
-        # Still refused: rewriting or removing that entry, or another fragment as well or instead.
+        # Still refused: rewriting or removing that entry.
         self.assertTrue(changelog.check([("M", own), ("M", "runtime/x.ts")], mine, filled_on_base=True))
         self.assertTrue(changelog.check([("D", own)], mine, filled_on_base=True))
-        self.assertTrue(changelog.check([("A", "changes/other.md")], mine, filled_on_base=True))
+        # A new fragment named for the change is this pull request's entry; the earlier one is kept as it is.
+        self.assertEqual(changelog.check([("A", "changes/other.md")], mine, filled_on_base=True), [])
         self.assertTrue(changelog.check([("M", "CHANGELOG.md")], mine, filled_on_base=True))
 
     def test_dependabot_is_exempt(self):
