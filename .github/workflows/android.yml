@@ -272,6 +272,10 @@ jobs:
     if: always() && needs.ui-shard.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # Nothing is checked out here, so the workflow's android/ working directory doesn't exist: the job's own.
+    defaults:
+      run:
+        working-directory: .
     steps:
       - name: Every shard of the UI tests passed
         run: test "${{ needs.ui-shard.result }}" = success
