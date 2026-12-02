@@ -60,7 +60,7 @@ final class TierPurchaseTests: XCTestCase {
 
     /// Once KIFF sells more than Solo, Plan & usage shows one row per offered plan, each in KIFF's name and line ("3,000
     /// credits a month"), never one row called Solo with Plus and Max behind it; the page they open is "Choose a plan".
-    /// Solo alone keeps its row and its page as before (the owner on the iPad, 3 Dec; PM 00:41).
+    /// Solo alone keeps its row and its page as before.
     func testEachOfferedPlanHasItsOwnRowAndThePageIsChooseAPlan() throws {
         let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
         let usage = try String(contentsOf: views.appendingPathComponent("UsageView.swift"), encoding: .utf8)

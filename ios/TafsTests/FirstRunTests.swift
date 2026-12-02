@@ -3,7 +3,7 @@ import XCTest
 @testable import Tafs
 
 /// "You're connected" and the cards after it: the first run, once per device, raised in the same step that shows Home,
-/// never seconds later over a Home already in use (the owner on the iPad, 3 Dec; PM 00:41).
+/// never seconds later over a Home already in use.
 @MainActor
 final class FirstRunTests: XCTestCase {
     private func defaults() throws -> UserDefaults {

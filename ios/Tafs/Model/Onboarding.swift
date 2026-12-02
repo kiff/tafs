@@ -11,7 +11,7 @@ enum Onboarding {
     static let cardsSeenKey = "tafs.onboarding-cards-seen"
 
     /// "You're connected" was shown on this device. With the cards, it's the first run: once per device, right after the
-    /// first sign-in here, never on a later one (the 27 Nov spec, PM 3 Dec 00:39).
+    /// first sign-in here, never on a later one (docs/onboarding.md).
     static let connectedSeenKey = "tafs.connected-seen"
 
     /// Whether this sign-in shows "You're connected" (and the cards after it): only while neither was seen on this device.
