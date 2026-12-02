@@ -1,0 +1,10 @@
+{
+  "about": "POST /v1/needs-you/sign-in/{grant}/{site}/later, 200: the item is hidden until planque's next check of that site. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "later": {
+      "grant": "grt_cloud",
+      "site": "portal.example",
+      "until_check_after": "2026-11-28T06:00:00.000Z"
+    }
+  }
+}
