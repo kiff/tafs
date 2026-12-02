@@ -247,6 +247,41 @@ final class DoorsTests: XCTestCase {
         XCTAssertEqual(options[.expirationDate] as? Date, now.addingTimeInterval(300))
     }
 
+    /// The shared vector (vectors/door-draft-keys.json, which Android and the desktops read too), over tafs cloud's own draft
+    /// pinned in contracts/: this app's keys are the vector's, and each case is drawn and signable, or not, as it says. The
+    /// whole `body` is signed, so a key the card doesn't draw, or a field it can't read, gives no card and no Approve.
+    func testADraftedDoorsBodyIsSignedOnlyWhenEveryKeyOfItIsDrawn() throws {
+        let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let vector = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: repo.appendingPathComponent("vectors/door-draft-keys.json"))) as? [String: Any])
+        let keys = try XCTUnwrap(vector["keys"] as? [String: [String]])
+        XCTAssertEqual(Set(try XCTUnwrap(keys["body"])), TafsCloud.DoorDraft.bodyKeys)
+        XCTAssertEqual(Set(try XCTUnwrap(keys["draft"])), TafsCloud.DoorDraft.draftKeys)
+        XCTAssertEqual(Set(try XCTUnwrap(keys["field"])), TafsCloud.DoorDraft.fieldKeys)
+        XCTAssertEqual(Set(try XCTUnwrap(vector["field_types"] as? [String])), TafsCloud.DoorDraft.fieldTypes)
+        let path = try XCTUnwrap(vector["contract"] as? String)
+        let contract = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: repo.appendingPathComponent(path))) as? [String: Any])
+        let cases = try XCTUnwrap(vector["cases"] as? [[String: Any]])
+        XCTAssertGreaterThan(cases.count, 20)
+        func set(_ doc: Any, _ path: ArraySlice<String>, _ value: Any) -> Any {
+            guard let key = path.first else { return value }
+            if var list = doc as? [Any], let i = Int(key) {
+                list[i] = set(list[i], path.dropFirst(), value)
+                return list
+            }
+            var object = doc as? [String: Any] ?? [:]
+            object[key] = set(object[key] ?? NSNull(), path.dropFirst(), value)
+            return object
+        }
+        for c in cases {
+            var answer: Any = try XCTUnwrap(contract["answer"])
+            for (pointer, value) in try XCTUnwrap(c["set"] as? [String: Any]) {
+                answer = set(answer, pointer.split(separator: "/", omittingEmptySubsequences: false).dropFirst().map(String.init)[...], value)
+            }
+            let read = try TafsCloud.DoorDraft.read(try JSONSerialization.data(withJSONObject: answer))
+            XCTAssertEqual(read != nil, try XCTUnwrap(c["ok"] as? Bool), c["name"] as? String ?? "")
+        }
+    }
+
     /// Coach's drafted door (`contracts/doors-api-draft.json`): what's drawn is read from `body`, the bytes signed and sent;
     /// approving signs `POST …/doors` over exactly those bytes, sends them, and shows the first key once.
     func testCoachsDraftedDoorIsApprovedSignedOverExactlyItsBody() async throws {
@@ -255,16 +290,20 @@ final class DoorsTests: XCTestCase {
          "draft":{"name":"Something else","fields":[],"job":"x","outcomes":[],"text":true},
          "made_at":"2026-10-24T09:00:00.000Z","expires_at":"2026-10-31T09:00:00.000Z",
          "body":{"kind":"api","draft_id":"draft-0123456789abcdef","draft":{"name":"Order system",
-           "fields":[{"name":"order","type":"string","max":40},{"name":"reason","type":"enum","values":["damaged","late","wrong_item"]},7],
+           "fields":[{"name":"order","type":"string","max":40},{"name":"reason","type":"enum","values":["damaged","late","wrong_item"]}],
            "job":"Check the return and refund it if the Card allows","outcomes":["refunded","refused","needs_review"],"text":false}}}
         """#
         let draft = try XCTUnwrap(TafsCloud.DoorDraft.read(Data(answer.utf8)))
         XCTAssertEqual(draft.id, "draft-0123456789abcdef")
         XCTAssertEqual(draft.draft.name, "Order system", "drawn from the body that's signed, never the copy beside it")
         XCTAssertFalse(draft.draft.text)
-        XCTAssertEqual(draft.draft.fields.map(\.name), ["order", "reason"], "an unreadable field is left out")
+        XCTAssertEqual(draft.draft.fields.map(\.name), ["order", "reason"])
         XCTAssertEqual(APIDoorText.field(draft.draft.fields[1]), "reason · damaged | late | wrong_item")
-        XCTAssertEqual(APIDoorText.field(draft.draft.fields[0]), "order · string")
+        XCTAssertEqual(APIDoorText.field(draft.draft.fields[0]), "order · string ≤ 40", "a string's most characters, drawn as signed")
+        XCTAssertEqual(APIDoorText.field(.init(name: "count", type: "number")), "count · number")
+        // A field it can't read is never left out of what's drawn while staying in what's signed: no card at all.
+        XCTAssertNil(try TafsCloud.DoorDraft.read(Data(answer.replacingOccurrences(of: #""values":["damaged","late","wrong_item"]}]"#,
+                                                                                    with: #""values":["damaged","late","wrong_item"]},7]"#).utf8)))
         XCTAssertEqual(draft.draft.outcomes, ["refunded", "refused", "needs_review"])
         let canonicalBody = try JCS.canonical(try XCTUnwrap(try JCS.parse(Data(answer.utf8))["body"]))
         XCTAssertEqual(draft.body, canonicalBody)
