@@ -1,7 +1,7 @@
 import { wordsIn } from "../src/cloud/words/index.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AGREE_FIRST, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
+import { AGREE_FIRST, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
 import { unpinnedConnection } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
@@ -319,6 +319,23 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     s.grants = [grant({ status: "pending" })];
     await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
     expect(await w.coach.get(connectedKey("t_acme", "g_1"))).toBeUndefined();
+  });
+
+  // 30 Nov, a test purchase: a browser grant connected before planque named it by its sites kept a note naming its
+  // worker's host for 30 days, and every later card said "<host> is connected". The note keeps the app as the card names
+  // it, never the server's address, and a read of the grant connected rewrites one kept before.
+  it("notes a browser grant by its sites, never its worker's host, and a read rewrites a note kept before", async () => {
+    const store = memoryCoach(() => NOW);
+    const host = "abc123.lambda-url.eu-west-1.on.aws";
+    await store.put(connectedKey("t_acme", "g_b"), { vendor: host, read_only: false }, new Date(NOW.getTime() + 86400_000));
+    const browser = grant({ id: "g_b", status: "connected", vendor: "shop.example" }, { server: `https://${host}/mcp`, tools: [{ tool: "browse_open" }] });
+    await refreshConnected(store, "t_acme", [browser as unknown as ApprovalGrant, grant({ id: "g_p", status: "pending" }) as unknown as ApprovalGrant], NOW);
+    expect(await store.get(connectedKey("t_acme", "g_b"))).toEqual({ vendor: "shop.example", read_only: false });
+    // planque's title, when it gives one, is the card's name for the app.
+    await refreshConnected(store, "t_acme", [{ ...browser, title: "Test shop" } as unknown as ApprovalGrant], NOW);
+    expect(await store.get(connectedKey("t_acme", "g_b"))).toEqual({ vendor: "Test shop", read_only: false });
+    // A grant not connected gets no note from a read.
+    expect(await store.get(connectedKey("t_acme", "g_p"))).toBeUndefined();
   });
 
   it("a connection connected as the card showed it (its report lost) is already approved on a new tap, never failed", async () => {

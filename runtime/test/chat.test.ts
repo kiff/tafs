@@ -623,6 +623,18 @@ describe("components (kiff/agents#91)", () => {
     expect(cards[2].connection).toBeUndefined();
   });
 
+  // 30 Nov, a test purchase: a note kept before planque named a browser grant by its sites said "<worker host> is
+  // connected" on every later card. A note naming a cloud's host is never drawn: the card keeps its own words.
+  it("never draws a connected note that names a cloud's host", async () => {
+    const w = world();
+    w.at(new Date(NOW.getTime() - 3600_000));
+    const chat = await w.agents.api.startRun("t_acme", RAE, "Buy the cheapest pens", ANA);
+    w.agents.show(chat, { type: "approval", id: "card", grant: "g_b", draft: "drf_1" }, minutesAgo(58));
+    await w.coach.put("t_acme#connected#g_b", { vendor: "abc123.lambda-url.eu-west-1.on.aws", read_only: false }, new Date(NOW.getTime() + 86400_000));
+    const r = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" });
+    expect(r.body.components[0].component.connection).toBeUndefined();
+  });
+
   it("a taf that shows nothing has no components", async () => {
     const w = world();
     const r = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" });
