@@ -765,9 +765,10 @@ it (the connection service, or tafs' own), left out when planque doesn't say; an
 an operator (kiff/planque#87); and `account_words`, which vendor account it works in and
 in which mode, planque's `account_name` and `mode_words` in one line ("Demo Shop ·
 Live", "… · Mode not known yet: treated as live"), the name cut to 60 characters, left
-out when planque says neither. A connected browser connection (planque's `provider: "browser"`)
-also has `site_sign_in: {title, words}`: the action the apps offer to open planque's live sign-in
-view (kiff/planque#86). A held sign-in stays visible with zero usable actions until its
+out when planque says neither. A connected browser connection (planque's `provider: "browser"`) on
+tafs's browser (`way: "cloud"`) also has `site_sign_in: {title, words}`: the action the apps
+offer to open planque's live sign-in view (kiff/planque#86). One in the owner's own Chrome
+(`way: "chrome"`) has none: that Chrome keeps the owner's own sign-ins. A held sign-in stays visible with zero usable actions until its
 actions are approved. Signed-out connections retain their source status and can
 open the existing device approval and vendor sign-in flow; the cloud never signs
 that approval.
