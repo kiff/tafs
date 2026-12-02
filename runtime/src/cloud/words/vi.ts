@@ -45,6 +45,7 @@ export const vi: Words = {
   coach_waiting_clear_no: "Giữ lại",
   setup_card_not_approved: (taf: string) => `${taf} chưa được thiết lập: Card của nó chưa được duyệt. Hãy duyệt để hoàn tất.`,
   setup_not_approved: (taf: string) => `${taf} chưa được thiết lập: nó chưa được duyệt. Hãy duyệt để hoàn tất.`,
+  approval_no_app_old_iphone: "Phiên bản tafs cho iPhone này không thể duyệt taf không có ứng dụng. Hãy duyệt trong tafs trên Android.",
   doing_show: "Đang cho bạn xem một thẻ…",
   doing_results: "Đang đặt nơi kết quả được gửi đến…",
   doing_memory: "Đang xem các ghi chú của nó…",

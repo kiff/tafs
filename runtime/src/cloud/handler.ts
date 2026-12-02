@@ -1014,6 +1014,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
         const [only, titles] = await Promise.all([ownChat(me, taf, id, deps), titlesOf(event, me, taf, deps)]);
         const { messages, components, held, drives, sessions, agreements } = await conversation(me, taf, deps, only, false, titles, langOf(event), seen.runs);
         await markSigns(event, me, taf, components, deps, agreements);
+        lineForOldIPhones(event, components, messages);
         const latest = await latestRun(me, taf, sessions, deps, langOf(event), seen.runs);
         return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: null, ...(latest.failed ? { failed: latest.failed } : {}) };
       }
@@ -1282,6 +1283,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const { messages, components, held, drives, sessions, usage, agreements } = await conversation(me, posted ? { ...taf, weekOne: posted } : taf, deps, undefined, doors, titles, langOf(event));
     await handOverShown(me.tenantID, taf, components, deps);
     await markSigns(event, me, taf, components, deps, agreements);
+    lineForOldIPhones(event, components, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
     return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), ...(await coachLines(me, taf, deps)), ...(doors ? await openKnocks(me, taf, deps) : {}) };
@@ -1293,6 +1295,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const { messages, components, held, drives, sessions, usage, agreements } = await conversation(me, taf, deps, only, false, titles, langOf(event));
     await handOverShown(me.tenantID, taf, components, deps);
     await markSigns(event, me, taf, components, deps, agreements);
+    lineForOldIPhones(event, components, messages);
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, deps, langOf(event));
     return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(usage ? { usage } : {}), ...(await coachLines(me, taf, deps)) };
@@ -3805,6 +3808,44 @@ async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   // After the marks: a precheck on this read may have kept a waiting app's note (other_app_first), and that app's card,
   // shown without the draft, is answered on this same read rather than the next (two cards drawn in one second).
   await refuseSplitApprovals(event, me, taf, components, deps).catch((err) => console.error(`split approval: ${(err as Error).message}`));
+}
+
+/**
+ * The first iPhone build that can approve a taf with no app (tafs#2539). iPhone 1.0, build 4280 (on sale since 2 Dec), takes
+ * Approve only on a card that names a grant, so a no-app card reads "Reading the request…", then that it couldn't be read,
+ * for good: no mark or words of ours reach it.
+ */
+export const NO_APP_IPHONE_FROM = 4281;
+
+/**
+ * The iPhone (or iPad, or Mac Catalyst) build a request comes from, read from the system's own User-Agent,
+ * `Tafs/<build> CFNetwork/… Darwin/…`: the app sets none of its own on tafs cloud's calls. Undefined for any other client
+ * (Android, the Mac app's "tafs-macos", a browser), so they never read the line below.
+ */
+export function iphoneBuild(userAgent: string | undefined): number | undefined {
+  const m = /^tafs\/(\d{1,9}) CFNetwork\//i.exec(userAgent ?? "");
+  return m ? Number(m[1]) : undefined;
+}
+
+/**
+ * On an iPhone build that can't approve a taf with no app, each open no-app card (a draft and no grant, unanswered) is
+ * followed by one line of tafs cloud's, in the person's language, saying so and where it can be approved. A note in the
+ * chat, nothing more: no card changes, nothing is marked or signed, and every other reader gets the chat as it was.
+ */
+export function lineForOldIPhones(event: HTTPEvent, components: ThreadComponent[], messages: ThreadMessage[]): void {
+  const build = iphoneBuild(event.headers?.["user-agent"]);
+  if (build === undefined || build >= NO_APP_IPHONE_FROM) return;
+  const text = wordsIn(langOf(event)).approval_no_app_old_iphone;
+  for (const c of components) {
+    const card = c.component as { type?: unknown; grant?: unknown; draft?: unknown; id?: unknown } | undefined;
+    if (c.answer || card?.type !== "approval" || card.grant || typeof card.draft !== "string" || card.draft === "") continue;
+    const at = new Date(Date.parse(c.at) + 1).toISOString();
+    if (Number.isNaN(Date.parse(at))) continue;
+    const line: ThreadMessage = { id: `${c.run}.${c.seq}.old-iphone`, at, from: "taf", kind: "message", text, session: c.session, note: true };
+    if (messages.some((m) => m.id === line.id)) continue;
+    const after = messages.findIndex((m) => m.at > at);
+    messages.splice(after === -1 ? messages.length : after, 0, line);
+  }
 }
 
 /**
