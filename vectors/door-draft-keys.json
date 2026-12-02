@@ -28,6 +28,7 @@
     { "name": "a max that isn't whole", "set": { "/body/draft/fields/0/max": 40.5 }, "ok": false },
     { "name": "values on a string", "set": { "/body/draft/fields/0/values": ["a"] }, "ok": false },
     { "name": "an enum with null values", "set": { "/body/draft/fields/1/values": null }, "ok": false },
+    { "name": "an enum with no values", "set": { "/body/draft/fields/1/values": [] }, "ok": false },
     { "name": "an enum's value that isn't text", "set": { "/body/draft/fields/1/values/0": 1 }, "ok": false },
     { "name": "an outcome that isn't text", "set": { "/body/draft/outcomes/0": 3 }, "ok": false },
     { "name": "outcomes that aren't a list", "set": { "/body/draft/outcomes": "refunded" }, "ok": false },
