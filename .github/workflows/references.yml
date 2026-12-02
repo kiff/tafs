@@ -8,6 +8,16 @@ on:
   push:
     branches: [main]
   pull_request:
+  # By hand, on a pull request's branch, when its pull_request run never started (an Actions
+  # outage). Checked as that pull request would be, the changelog job included, against `base`:
+  # automerge counts a skipped job as passed, so a dispatched run must not skip it.
+  workflow_dispatch:
+    inputs:
+      base:
+        description: The branch the pull request merges into
+        type: choice
+        options: [main]
+        default: main
 
 permissions:
   contents: read
@@ -37,7 +47,7 @@ jobs:
             fi
           fi
         env:
-          BASE: ${{ github.base_ref }}
+          BASE: ${{ github.base_ref || inputs.base }}
       # The whole tree says each rule as itself: no planning thread, no PM, no dated decision, no lane's name
       # (scripts/public_text.py, which matches the names by hash). Its test first proves it: a planted line fails it.
       - name: Public text says the rule, not who set it
@@ -48,7 +58,7 @@ jobs:
   # The changelog entry is one file per pull request (changes/README.md), so
   # pull requests never conflict on CHANGELOG.md's first line.
   changelog:
-    if: github.event_name == 'pull_request'
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -60,6 +70,6 @@ jobs:
         run: python3 -W error -m unittest discover -s scripts -p 'test_*.py'
       - name: One fragment, CHANGELOG.md untouched
         env:
-          BASE: ${{ github.base_ref }}
-          BRANCH: ${{ github.head_ref }}
+          BASE: ${{ github.base_ref || inputs.base }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
         run: python3 scripts/changelog.py check --base "origin/$BASE" --branch "$BRANCH"
