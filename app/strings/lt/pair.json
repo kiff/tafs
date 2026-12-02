@@ -6,6 +6,7 @@
   "pair.device_name": "tafs šiame įrenginyje ({device})",
   "pair.failed": "Šis įrenginys ({device}) nepridėtas: {why}. Parodykite naują kodą ir bandykite dar kartą.",
   "pair.from_sign_in": "Jau naudojate tafs telefone? Pridėkite šį įrenginį ({device}) juo.",
+  "pair.keychain_refused": "Šis Mac negalėjo išsaugoti prisijungimo Keychain (klaida {code}), todėl nepridėtas. Parodykite naują kodą ir bandykite dar kartą.",
   "pair.keyring_refused": "Šis kompiuteris negalėjo išsaugoti prisijungimo, todėl nepridėtas: reikia veikiančios ir atrakintos raktų saugyklos (keyring), pvz., GNOME Keyring, KWallet ar KeePassXC. Nustatykite ar atrakinkite ją, tada parodykite naują kodą ir bandykite dar kartą.",
   "pair.new_code": "Rodyti naują kodą",
   "pair.passkey_why_body": "Jis lieka šiame įrenginyje ({device}), apsaugotas: {biometry}. Su juo šis įrenginys tvirtina jūsų taf veiksmus, ir niekas nepatvirtinama be jūsų. Toliau Windows paprašys jūsų veido, piršto atspaudo ar PIN.",

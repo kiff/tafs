@@ -6,6 +6,7 @@
   "pair.device_name": "この{device}のtafs",
   "pair.failed": "この{device}は追加されませんでした：{why}。新しいコードを表示して、もう一度お試しください。",
   "pair.from_sign_in": "スマートフォンですでにtafsを使っていますか？それでこの{device}を追加しましょう。",
+  "pair.keychain_refused": "このMacはサインイン情報をキーチェーンに保存できなかったため（エラー {code}）、追加されませんでした。新しいコードを表示して、もう一度お試しください。",
   "pair.keyring_refused": "このコンピュータはサインイン情報を保存できなかったため、追加されませんでした。GNOME Keyring、KWallet、KeePassXCなど、実行中でロック解除されたキーリングが必要です。設定するかロックを解除してから、新しいコードを表示してもう一度お試しください。",
   "pair.new_code": "新しいコードを表示",
   "pair.passkey_why_body": "パスキーは{biometry}で保護され、この{device}に保存されます。これにより、この{device}でtafsの操作を承認でき、あなたなしで承認されることはありません。次にWindowsが顔、指紋、またはPINを求めます。",

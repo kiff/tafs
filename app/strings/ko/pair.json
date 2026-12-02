@@ -6,6 +6,7 @@
   "pair.device_name": "이 {device}의 tafs",
   "pair.failed": "이 {device}을(를) 추가하지 못했습니다: {why}. 새 코드를 표시하고 다시 시도하세요.",
   "pair.from_sign_in": "이미 휴대폰에서 tafs를 쓰고 있나요? 휴대폰으로 이 {device}을(를) 추가하세요.",
+  "pair.keychain_refused": "이 Mac이 키체인에 로그인 정보를 저장하지 못해(오류 {code}) 추가되지 않았습니다. 새 코드를 표시하고 다시 시도하세요.",
   "pair.keyring_refused": "이 컴퓨터가 로그인 정보를 저장하지 못해 추가되지 않았습니다. GNOME Keyring, KWallet, KeePassXC처럼 실행 중이고 잠금 해제된 키링이 필요합니다. 키링을 설정하거나 잠금 해제한 뒤, 새 코드를 표시하고 다시 시도하세요.",
   "pair.new_code": "새 코드 표시",
   "pair.passkey_why_body": "패스키는 {biometry}(으)로 보호되어 이 {device}에 남습니다. 패스키가 있으면 이 {device}에서 tafs의 행동을 승인하며, 내가 없으면 아무것도 승인되지 않습니다. 다음으로 Windows가 얼굴, 지문 또는 PIN을 요청합니다.",

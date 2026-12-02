@@ -6,6 +6,7 @@
   "pair.device_name": "這部{device}上的 tafs",
   "pair.failed": "這部{device}未能新增：{why}。請顯示新代碼後再試一次。",
   "pair.from_sign_in": "已在手機上使用 tafs？請用它來新增這部{device}。",
+  "pair.keychain_refused": "這部 Mac 無法將登入資訊儲存到鑰匙圈（錯誤 {code}），因此未新增。請顯示新代碼後再試一次。",
   "pair.keyring_refused": "這部電腦無法儲存登入資訊，因此未新增：需要一個正在執行且已解鎖的金鑰環，例如 GNOME Keyring、KWallet 或 KeePassXC。請設定或解鎖它，然後顯示新代碼後再試一次。",
   "pair.new_code": "顯示新代碼",
   "pair.passkey_why_body": "它會留在這部{device}上，並受{biometry}保護。有了它，這部{device}就能核准您的 taf 的動作，且沒有您就不會核准任何項目。接下來 Windows 會要求您提供臉部、指紋或 PIN。",

@@ -424987,6 +424987,269 @@
         }
       }
     },
+    "pair.keychain_refused": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر على هذا الـ Mac حفظ تسجيل دخوله في سلسلة المفاتيح (الخطأ %1$@) فلم تتم إضافته. اعرض رمزًا جديدًا وحاول مرة أخرى."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Mac giriş məlumatını Keychain-də saxlaya bilmədi (xəta %1$@), ona görə əlavə edilmədi. Yeni kod göstərin və yenidən cəhd edin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Този Mac не можа да запази входа си в Keychain (грешка %1$@), така че не беше добавен. Покажете нов код и опитайте отново."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই Mac তার সাইন-ইন Keychain-এ সংরক্ষণ করতে পারেনি (ত্রুটি %1$@), তাই যোগ করা হয়নি। নতুন কোড দেখান এবং আবার চেষ্টা করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest Mac no ha pogut desar el seu inici de sessió al Clauer (error %1$@), així que no s'ha afegit. Mostra un codi nou i torna-ho a provar."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento Mac nemohl uložit přihlášení do Klíčenky (chyba %1$@), takže se nepřidal. Zobrazte nový kód a zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Mac konnte seine Anmeldung nicht im Schlüsselbund sichern (Fehler %1$@) und wurde nicht hinzugefügt. Zeig einen neuen Code und versuch es noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Mac couldn't save its sign-in to the Keychain (error %1$@), so it wasn't added. Show a new code and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Mac no pudo guardar su inicio de sesión en el llavero (error %1$@), así que no se añadió. Muestra un código nuevo y vuelve a intentarlo."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See Mac ei saanud oma sisselogimist võtmehoidjasse (Keychain) salvestada (viga %1$@), seega jäi see lisamata. Näita uut koodi ja proovi uuesti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce Mac n'a pas pu enregistrer sa connexion dans le trousseau (erreur %1$@), il n'a donc pas été ajouté. Affichez un nouveau code et réessayez."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ה-Mac הזה לא הצליח לשמור את הכניסה שלו ב-Keychain (שגיאה %1$@), ולכן הוא לא נוסף. יש להציג קוד חדש ולנסות שוב."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह Mac अपना साइन-इन Keychain में सहेज नहीं सका (त्रुटि %1$@), इसलिए जोड़ा नहीं गया। नया कोड दिखाएँ और फिर कोशिश करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj Mac nije mogao spremiti svoju prijavu u Privjesak ključeva (pogreška %1$@) pa nije dodan. Prikažite novi kôd i pokušajte ponovno."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez a Mac nem tudta menteni a bejelentkezést a Kulcskarikába (hiba: %1$@), ezért nem lett hozzáadva. Jeleníts meg új kódot, és próbáld újra."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս Mac-ը չկարողացավ պահել իր մուտքը Keychain-ում (սխալ %1$@), ուստի չավելացվեց։ Ցույց տվեք նոր կոդ և փորձեք նորից։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac ini tidak dapat menyimpan informasi masuknya di Rantai Kunci (galat %1$@), jadi tidak ditambahkan. Tampilkan kode baru lalu coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo Mac non è riuscito a salvare l'accesso nel portachiavi (errore %1$@), quindi non è stato aggiunto. Mostra un nuovo codice e riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacはサインイン情報をキーチェーンに保存できなかったため（エラー %1$@）、追加されませんでした。新しいコードを表示して、もう一度お試しください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამ Mac-მა თავისი შესვლა ვერ შეინახა Keychain-ში (შეცდომა %1$@), ამიტომ არ დაემატა. აჩვენეთ ახალი კოდი და სცადეთ ხელახლა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac នេះមិនអាចរក្សាទុកការចូលរបស់វាក្នុង Keychain បានទេ (កំហុស %1$@) ដូច្នេះវាមិនត្រូវបានបន្ថែមទេ។ បង្ហាញលេខកូដថ្មី រួចព្យាយាមម្តងទៀត។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac이 키체인에 로그인 정보를 저장하지 못해(오류 %1$@) 추가되지 않았습니다. 새 코드를 표시하고 다시 시도하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac ນີ້ບັນທຶກການເຂົ້າສູ່ລະບົບຂອງມັນໃນ Keychain ບໍ່ໄດ້ (ຂໍ້ຜິດພາດ %1$@) ສະນັ້ນມັນບໍ່ໄດ້ຖືກເພີ່ມ. ສະແດງລະຫັດໃໝ່ ແລ້ວລອງໃໝ່."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis Mac negalėjo išsaugoti prisijungimo Keychain (klaida %1$@), todėl nepridėtas. Parodykite naują kodą ir bandykite dar kartą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis Mac nevarēja saglabāt savu pierakstīšanos Keychain (kļūda %1$@), tāpēc tas netika pievienots. Parādi jaunu kodu un mēģini vēlreiz."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Овој Mac не можеше да ја зачува својата најава во Keychain (грешка %1$@), па не е додаден. Прикажи нов код и обиди се повторно."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ Mac өөрийн нэвтрэлтийг Keychain-д хадгалж чадсангүй (алдаа %1$@) тул нэмэгдсэнгүй. Шинэ код харуулаад дахин оролдоно уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो Mac ले आफ्नो साइन इन Keychain मा सुरक्षित गर्न सकेन (त्रुटि %1$@), त्यसैले थपिएन। नयाँ कोड देखाएर फेरि प्रयास गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze Mac kon zijn login niet in de sleutelhanger bewaren (fout %1$@) en is dus niet toegevoegd. Toon een nieuwe code en probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten Mac nie mógł zapisać logowania w pęku kluczy (błąd %1$@), więc nie został dodany. Pokaż nowy kod i spróbuj ponownie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Mac não conseguiu guardar o início de sessão no porta-chaves (erro %1$@), por isso não foi adicionado. Mostre um código novo e tente outra vez."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Mac não conseguiu guardar o login no porta-chaves (erro %1$@), por isso não foi adicionado. Mostre um código novo e tente outra vez."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest Mac nu și-a putut salva conectarea în Keychain (eroarea %1$@), așa că nu a fost adăugat. Afișați un cod nou și încercați din nou."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento Mac nemohol uložiť prihlásenie do Kľúčenky (chyba %1$@), takže sa nepridal. Zobrazte nový kód a skúste to znova."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta Mac ni mogel shraniti prijave v Obesek za ključe (napaka %1$@), zato ni bil dodan. Prikažite novo kodo in poskusite znova."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ky Mac nuk e ruajti dot hyrjen e vet në Keychain (gabimi %1$@), ndaj nuk u shtua. Shfaqni një kod të ri dhe provoni sërish."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj Mac nije mogao sačuvati svoju prijavu u Privjesak ključeva (greška %1$@) pa nije dodan. Prikažite novi kôd i pokušajte ponovo."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac เครื่องนี้บันทึกการเข้าสู่ระบบลงพวงกุญแจไม่ได้ (ข้อผิดพลาด %1$@) จึงยังไม่ได้เพิ่ม แสดงรหัสใหม่แล้วลองอีกครั้ง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Mac girişini Keychain-e saklap bilmedi (ýalňyşlyk %1$@), şonuň üçin goşulmady. Täze kod görkeziň we täzeden synanyşyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Mac oturum bilgisini Anahtar Zinciri'ne kaydedemedi (hata %1$@), bu yüzden eklenmedi. Yeni bir kod gösterip tekrar deneyin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ Mac اپنا سائن اِن Keychain میں محفوظ نہیں کر سکا (خرابی %1$@)، اس لیے یہ شامل نہیں ہوا۔ نیا کوڈ دکھائیں اور دوبارہ کوشش کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac này không thể lưu thông tin đăng nhập vào Chuỗi khóa (lỗi %1$@) nên chưa được thêm. Hãy hiện mã mới và thử lại."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這部 Mac 無法將登入資訊儲存到鑰匙圈（錯誤 %1$@），因此未新增。請顯示新代碼後再試一次。"
+          }
+        }
+      }
+    },
     "pair.keyring_refused": {
       "extractionState": "manual",
       "localizations": {
@@ -711362,6 +711625,269 @@
         }
       }
     },
+    "voice.dictation_not_add_keyboard_dictation_mac": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإملاء غير مفعّل بعد على هذا الـ Mac. فعّله من إعدادات النظام › لوحة المفاتيح › الإملاء (في macOS 12: تفضيلات النظام › لوحة المفاتيح › الإملاء)، وانتظر حتى تنزل لغته، ثم حاول مرة أخرى."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Səsli yazma bu Mac üçün hələ aktiv deyil. Onu Sistem parametrləri › Klaviatura › Səsli yazma bölməsində aktiv edin (macOS 12-də: Sistem tərcihləri › Klaviatura › Səsli yazma), dilinin yüklənməsini gözləyin, sonra yenidən cəhd edin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Диктовката още не е включена на този Mac. Включете я в Системни настройки › Клавиатура › Диктовка (на macOS 12: Системни предпочитания › Клавиатура › Диктовка), изчакайте езикът ѝ да се изтегли и опитайте отново."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই Mac-এ বলে লেখা এখনও চালু নেই। সিস্টেম সেটিংস › কীবোর্ড › ডিকটেশনে এটি চালু করুন (macOS 12-এ: সিস্টেম পছন্দসমূহ › কীবোর্ড › ডিকটেশন), এর ভাষা ডাউনলোড হওয়া পর্যন্ত অপেক্ষা করুন, তারপর আবার চেষ্টা করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El dictat encara no està activat en aquest Mac. Activa'l a Ajustos del sistema › Teclat › Dictat (a macOS 12: Preferències del Sistema › Teclat › Dictat), espera que se'n baixi l'idioma i torna-ho a provar."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktování na tomto Macu zatím není zapnuté. Zapněte ho v Nastavení systému › Klávesnice › Diktování (v macOS 12: Předvolby systému › Klávesnice › Diktování), počkejte, až se stáhne jeho jazyk, a zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktieren ist auf diesem Mac noch nicht aktiviert. Aktiviere es unter Systemeinstellungen › Tastatur › Diktieren (unter macOS 12: Systemeinstellungen › Tastatur › Diktieren), warte, bis die Sprache geladen ist, und versuch es dann erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dictation isn't on for this Mac yet. Turn it on in System Settings › Keyboard › Dictation (on macOS 12: System Preferences › Keyboard › Dictation), wait for its language to download, then try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El dictado aún no está activado en este Mac. Actívalo en Ajustes del Sistema › Teclado › Dictado (en macOS 12: Preferencias del Sistema › Teclado › Dictado), espera a que se descargue su idioma y vuelve a intentarlo."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dikteerimine pole selles Macis veel sees. Lülita see sisse menüüs System Settings › Keyboard › Dictation (macOS 12-s: System Preferences › Keyboard › Dictation), oota, kuni selle keel alla laaditakse, ja proovi uuesti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dictée n'est pas encore activée sur ce Mac. Activez-la dans Réglages Système › Clavier › Dictée (sous macOS 12 : Préférences Système › Clavier › Dictée), attendez le téléchargement de sa langue, puis réessayez."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ההכתבה עדיין לא פעילה ב-Mac הזה. יש להפעיל אותה בהגדרות המערכת › מקלדת › הכתבה (ב-macOS 12: העדפות המערכת › מקלדת › הכתבה), להמתין להורדת השפה שלה ולנסות שוב."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बोलकर लिखना इस Mac के लिए अभी चालू नहीं है। इसे System Settings › Keyboard › Dictation में चालू करें (macOS 12 में: System Preferences › Keyboard › Dictation), उसकी भाषा के डाउनलोड होने का इंतज़ार करें, फिर फिर कोशिश करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktiranje još nije uključeno na ovom Macu. Uključite ga u Postavke sustava › Tipkovnica › Diktiranje (macOS 12: Postavke sustava › Tipkovnica › Diktiranje), pričekajte da se preuzme njegov jezik, pa pokušajte ponovno."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A diktálás ezen a Macen még nincs bekapcsolva. Kapcsold be itt: Rendszerbeállítások › Billentyűzet › Diktálás (macOS 12-n: Rendszerbeállítások › Billentyűzet › Diktálás), várd meg, amíg a nyelve letöltődik, majd próbáld újra."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Թելադրումը այս Mac-ում դեռ միացված չէ։ Միացրեք՝ Համակարգի կարգավորումներ › Ստեղնաշար › Թելադրում (macOS 12-ում՝ Համակարգի նախապատվություններ › Ստեղնաշար › Թելադրում), սպասեք նրա լեզվի ներբեռնմանը, ապա նորից փորձեք։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dikte belum aktif di Mac ini. Aktifkan di Pengaturan Sistem › Papan Ketik › Dikte (di macOS 12: Preferensi Sistem › Papan Ketik › Dikte), tunggu bahasanya terunduh, lalu coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La dettatura non è ancora attiva su questo Mac. Attivala in Impostazioni di Sistema › Tastiera › Dettatura (su macOS 12: Preferenze di Sistema › Tastiera › Dettatura), attendi che la sua lingua venga scaricata, poi riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macでは音声入力がまだオンになっていません。システム設定 › キーボード › 音声入力でオンにし（macOS 12：システム環境設定 › キーボード › 音声入力）、言語のダウンロードを待ってから、もう一度お試しください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "კარნახი ამ Mac-ზე ჯერ ჩართული არ არის. ჩართეთ სისტემის პარამეტრები › კლავიატურა › კარნახი (macOS 12-ზე: სისტემის პარამეტრები › კლავიატურა › კარნახი), დაელოდეთ მისი ენის ჩამოტვირთვას, შემდეგ სცადეთ ხელახლა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការនិយាយឱ្យវាយមិនទាន់បើកសម្រាប់ Mac នេះនៅឡើយទេ។ បើកវាក្នុងការកំណត់ប្រព័ន្ធ › ក្តារចុច › ការនិយាយឱ្យវាយ (នៅលើ macOS 12៖ ចំណូលចិត្តប្រព័ន្ធ › ក្តារចុច › ការនិយាយឱ្យវាយ) រង់ចាំភាសារបស់វាទាញយក រួចព្យាយាមម្តងទៀត។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac에서는 아직 받아쓰기가 켜져 있지 않습니다. 시스템 설정 › 키보드 › 받아쓰기에서 켜고(macOS 12: 시스템 환경설정 › 키보드 › 받아쓰기), 언어가 다운로드될 때까지 기다린 후 다시 시도하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການເວົ້າໃຫ້ພິມຍັງບໍ່ໄດ້ເປີດສຳລັບ Mac ນີ້. ເປີດມັນໃນການຕັ້ງຄ່າລະບົບ › ແປ້ນພິມ › ການເວົ້າໃຫ້ພິມ (ໃນ macOS 12: ການຕັ້ງຄ່າລະບົບ › ແປ້ນພິມ › ການເວົ້າໃຫ້ພິມ) ລໍຖ້າພາສາຂອງມັນດາວໂຫຼດ ແລ້ວລອງໃໝ່."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šiame Mac diktavimas dar neįjungtas. Įjunkite jį skiltyje Sistemos nustatymai › Klaviatūra › Diktavimas (macOS 12: Sistemos nuostatos › Klaviatūra › Diktavimas), palaukite, kol atsisiųs jo kalba, ir bandykite dar kartą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šim Mac diktēšana vēl nav ieslēgta. Ieslēdz to sadaļā Sistēmas iestatījumi › Tastatūra › Diktēšana (macOS 12: Sistēmas preferences › Tastatūra › Diktēšana), pagaidi, līdz tās valoda lejupielādējas, tad mēģini vēlreiz."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Диктирањето сè уште не е вклучено за овој Mac. Вклучи го во Системски поставки › Тастатура › Диктирање (на macOS 12: Системски преференци › Тастатура › Диктирање), почекај да се преземе неговиот јазик, па обиди се повторно."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хэлж бичих нь энэ Mac дээр одоохондоо асаагүй байна. Системийн тохиргоо › Гар › Хэлж бичих хэсгээс асаана уу (macOS 12 дээр: Системийн сонголт › Гар › Хэлж бичих), хэл нь татагдахыг хүлээгээд дахин оролдоно уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो Mac मा बोलेर लेख्ने सुविधा अहिलेसम्म खुलेको छैन। सिस्टम सेटिङ › किबोर्ड › डिक्टेसनमा खोल्नुहोस् (macOS 12 मा: सिस्टम प्राथमिकताहरू › किबोर्ड › डिक्टेसन), यसको भाषा डाउनलोड हुन पर्खनुहोस्, त्यसपछि फेरि प्रयास गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dicteren staat nog niet aan op deze Mac. Zet het aan in Systeeminstellingen › Toetsenbord › Dicteren (op macOS 12: Systeemvoorkeuren › Toetsenbord › Dicteren), wacht tot de taal is gedownload en probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dyktowanie nie jest jeszcze włączone na tym Macu. Włącz je w Ustawienia systemowe › Klawiatura › Dyktowanie (w macOS 12: Preferencje systemowe › Klawiatura › Dyktowanie), poczekaj na pobranie jego języka, a potem spróbuj ponownie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ditado ainda não está ativado neste Mac. Ative-o em Definições do Sistema › Teclado › Ditado (no macOS 12: Preferências do Sistema › Teclado › Ditado), aguarde que o idioma seja descarregado e tente novamente."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ditado ainda não está ativado neste Mac. Ative-o em Ajustes do Sistema › Teclado › Ditado (no macOS 12: Preferências do Sistema › Teclado › Ditado), aguarde o download do idioma e tente novamente."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dictarea nu este încă activă pe acest Mac. Activați-o în Configurări sistem › Tastatură › Dictare (pe macOS 12: Preferințe sistem › Tastatură › Dictare), așteptați să se descarce limba ei, apoi încercați din nou."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktovanie na tomto Macu zatiaľ nie je zapnuté. Zapnite ho v Nastaveniach systému › Klávesnica › Diktovanie (v macOS 12: Systémové nastavenia › Klávesnica › Diktovanie), počkajte, kým sa stiahne jeho jazyk, a skúste to znova."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Narekovanje na tem Macu še ni vklopljeno. Vklopite ga v Sistemske nastavitve › Tipkovnica › Narekovanje (v macOS 12: Sistemske nastavitve › Tipkovnica › Narekovanje), počakajte, da se njegov jezik prenese, in poskusite znova."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktimi nuk është ende aktiv për këtë Mac. Aktivizojeni te Cilësimet e Sistemit › Tastiera › Diktimi (në macOS 12: Preferencat e Sistemit › Tastiera › Diktimi), prisni të shkarkohet gjuha e tij, pastaj provoni sërish."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktiranje još nije uključeno na ovom Macu. Uključite ga u Podešavanja sistema › Tipkovnica › Diktiranje (macOS 12: Podešavanja sistema › Tipkovnica › Diktiranje), pričekajte da se preuzme njegov jezik, pa pokušajte ponovo."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac เครื่องนี้ยังไม่ได้เปิดการเขียนตามคำบอก เปิดได้ที่การตั้งค่าระบบ › แป้นพิมพ์ › การป้อนด้วยเสียง (บน macOS 12: ค่ากำหนดระบบ › แป้นพิมพ์ › การป้อนด้วยเสียง) รอให้ภาษาของมันดาวน์โหลด แล้วลองอีกครั้ง."
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktowka bu Mac üçin heniz açyk däl. Ony System Settings › Keyboard › Dictation bölüminde açyň (macOS 12-de: System Preferences › Keyboard › Dictation), onuň diliniň ýüklenmegine garaşyň, soňra täzeden synanyşyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dikte bu Mac'te henüz açık değil. Sistem Ayarları › Klavye › Dikte'den açın (macOS 12'de: Sistem Tercihleri › Klavye › Dikte), dilinin inmesini bekleyin, sonra tekrar deneyin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس Mac پر بول کر لکھنا ابھی چالو نہیں۔ اسے سسٹم سیٹنگز › کی بورڈ › ڈکٹیشن میں چالو کریں (macOS 12 پر: سسٹم پریفرنسز › کی بورڈ › ڈکٹیشن)، اس کی زبان ڈاؤن لوڈ ہونے کا انتظار کریں، پھر دوبارہ کوشش کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đọc chính tả chưa bật trên Mac này. Hãy bật nó trong Cài đặt Hệ thống › Bàn phím › Đọc chính tả (trên macOS 12: Tùy chọn Hệ thống › Bàn phím › Đọc chính tả), chờ ngôn ngữ của nó tải xong, rồi thử lại."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這部 Mac 尚未開啟聽寫。請在「系統設定」›「鍵盤」›「聽寫」中開啟（macOS 12：「系統偏好設定」›「鍵盤」›「聽寫」），等待其語言下載完成，然後再試一次。"
+          }
+        }
+      }
+    },
     "voice.dictation_not_available_right_try": {
       "extractionState": "manual",
       "localizations": {
@@ -712673,6 +713199,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "麥克風已對 tafs 關閉。請在「設定」›「tafs」›「麥克風」中開啟。"
+          }
+        }
+      }
+    },
+    "voice.microphone_off_tafs_turn_settings_mac": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الميكروفون متوقف لـ tafs. شغّله من إعدادات النظام › الخصوصية والأمن › الميكروفون (في macOS 12: تفضيلات النظام › الأمن والخصوصية › الخصوصية › الميكروفون)."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon tafs üçün söndürülüb. Onu Sistem parametrləri › Məxfilik və təhlükəsizlik › Mikrofon bölməsində aktiv edin (macOS 12-də: Sistem tərcihləri › Təhlükəsizlik və məxfilik › Məxfilik › Mikrofon)."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Микрофонът е изключен за tafs. Включете го в Системни настройки › Поверителност и сигурност › Микрофон (на macOS 12: Системни предпочитания › Защита и поверителност › Поверителност › Микрофон)."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "মাইক্রোফোন tafs-এর জন্য বন্ধ। সিস্টেম সেটিংস › গোপনীয়তা ও নিরাপত্তা › মাইক্রোফোনে এটি চালু করুন (macOS 12-এ: সিস্টেম পছন্দসমূহ › নিরাপত্তা ও গোপনীয়তা › গোপনীয়তা › মাইক্রোফোন)।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El micròfon està desactivat per a tafs. Activa'l a Ajustos del sistema › Privadesa i seguretat › Micròfon (a macOS 12: Preferències del Sistema › Seguretat i privadesa › Privadesa › Micròfon)."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon je pro tafs vypnutý. Zapněte ho v Nastavení systému › Soukromí a zabezpečení › Mikrofon (v macOS 12: Předvolby systému › Zabezpečení a soukromí › Soukromí › Mikrofon)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Mikrofon ist für tafs ausgeschaltet. Schalte es unter Systemeinstellungen › Datenschutz & Sicherheit › Mikrofon ein (unter macOS 12: Systemeinstellungen › Sicherheit › Datenschutz › Mikrofon)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The microphone is off for tafs. Turn it on in System Settings › Privacy & Security › Microphone (on macOS 12: System Preferences › Security & Privacy › Privacy › Microphone)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El micrófono está desactivado para tafs. Actívalo en Ajustes del Sistema › Privacidad y seguridad › Micrófono (en macOS 12: Preferencias del Sistema › Seguridad y privacidad › Privacidad › Micrófono)."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon on tafsi jaoks välja lülitatud. Lülita see sisse menüüs System Settings › Privacy & Security › Microphone (macOS 12-s: System Preferences › Security & Privacy › Privacy › Microphone)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le micro est désactivé pour tafs. Activez-le dans Réglages Système › Confidentialité et sécurité › Micro (sous macOS 12 : Préférences Système › Sécurité et confidentialité › Confidentialité › Micro)."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המיקרופון כבוי עבור tafs. יש להפעיל אותו בהגדרות המערכת › פרטיות ואבטחה › מיקרופון (ב-macOS 12: העדפות המערכת › אבטחה ופרטיות › פרטיות › מיקרופון)."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "माइक्रोफ़ोन tafs के लिए बंद है। इसे System Settings › Privacy & Security › Microphone में चालू करें (macOS 12 में: System Preferences › Security & Privacy › Privacy › Microphone)।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon je isključen za tafs. Uključite ga u Postavke sustava › Privatnost i sigurnost › Mikrofon (macOS 12: Postavke sustava › Sigurnost i privatnost › Privatnost › Mikrofon)."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A mikrofon ki van kapcsolva a tafs számára. Kapcsold be itt: Rendszerbeállítások › Adatvédelem és biztonság › Mikrofon (macOS 12-n: Rendszerbeállítások › Biztonság és adatvédelem › Adatvédelem › Mikrofon)."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Խոսափողը անջատված է tafs-ի համար։ Միացրեք՝ Համակարգի կարգավորումներ › Գաղտնիություն և անվտանգություն › Խոսափող (macOS 12-ում՝ Համակարգի նախապատվություններ › Անվտանգություն և գաղտնիություն › Գաղտնիություն › Խոսափող)։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon nonaktif untuk tafs. Aktifkan di Pengaturan Sistem › Privasi & Keamanan › Mikrofon (di macOS 12: Preferensi Sistem › Keamanan & Privasi › Privasi › Mikrofon)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il microfono è disattivato per tafs. Attivalo in Impostazioni di Sistema › Privacy e sicurezza › Microfono (su macOS 12: Preferenze di Sistema › Sicurezza e privacy › Privacy › Microfono)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macでtafsのマイクがオフになっています。システム設定 › プライバシーとセキュリティ › マイクでオンにしてください（macOS 12：システム環境設定 › セキュリティとプライバシー › プライバシー › マイク）。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მიკროფონი გამორთულია tafs-ისთვის. ჩართეთ სისტემის პარამეტრები › კონფიდენციალურობა და უსაფრთხოება › მიკროფონი (macOS 12-ზე: სისტემის პარამეტრები › უსაფრთხოება და კონფიდენციალურობა › კონფიდენციალურობა › მიკროფონი)."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មីក្រូហ្វូនត្រូវបានបិទសម្រាប់ tafs។ បើកវាក្នុងការកំណត់ប្រព័ន្ធ › ឯកជនភាព និងសុវត្ថិភាព › មីក្រូហ្វូន (នៅលើ macOS 12៖ ចំណូលចិត្តប្រព័ន្ធ › សុវត្ថិភាព និងឯកជនភាព › ឯកជនភាព › មីក្រូហ្វូន)។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac에서 tafs의 마이크가 꺼져 있습니다. 시스템 설정 › 개인정보 보호 및 보안 › 마이크에서 켜세요(macOS 12: 시스템 환경설정 › 보안 및 개인 정보 보호 › 개인 정보 보호 › 마이크)."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ໄມໂຄຣໂຟນປິດສຳລັບ tafs. ເປີດມັນໃນການຕັ້ງຄ່າລະບົບ › ຄວາມເປັນສ່ວນຕົວ ແລະ ຄວາມປອດໄພ › ໄມໂຄຣໂຟນ (ໃນ macOS 12: ການຕັ້ງຄ່າລະບົບ › ຄວາມປອດໄພ ແລະ ຄວາມເປັນສ່ວນຕົວ › ຄວາມເປັນສ່ວນຕົວ › ໄມໂຄຣໂຟນ)."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofonas programėlei tafs išjungtas. Įjunkite jį skiltyje Sistemos nustatymai › Privatumas ir sauga › Mikrofonas (macOS 12: Sistemos nuostatos › Sauga ir privatumas › Privatumas › Mikrofonas)."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofons lietotnei tafs ir izslēgts. Ieslēdz to sadaļā Sistēmas iestatījumi › Privātums un drošība › Mikrofons (macOS 12: Sistēmas preferences › Drošība un privātums › Privātums › Mikrofons)."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Микрофонот е исклучен за tafs. Вклучи го во Системски поставки › Приватност и безбедност › Микрофон (на macOS 12: Системски преференци › Безбедност и приватност › Приватност › Микрофон)."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Микрофон tafs-д унтраастай байна. Системийн тохиргоо › Нууцлал ба аюулгүй байдал › Микрофон хэсгээс асаана уу (macOS 12 дээр: Системийн сонголт › Аюулгүй байдал ба нууцлал › Нууцлал › Микрофон)."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "माइक्रोफोन tafs का लागि बन्द छ। सिस्टम सेटिङ › गोपनीयता र सुरक्षा › माइक्रोफोनमा खोल्नुहोस् (macOS 12 मा: सिस्टम प्राथमिकताहरू › सुरक्षा र गोपनीयता › गोपनीयता › माइक्रोफोन)।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De microfoon staat uit voor tafs. Zet hem aan in Systeeminstellingen › Privacy en beveiliging › Microfoon (op macOS 12: Systeemvoorkeuren › Beveiliging en privacy › Privacy › Microfoon)."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon jest wyłączony dla tafs. Włącz go w Ustawienia systemowe › Prywatność i ochrona › Mikrofon (w macOS 12: Preferencje systemowe › Ochrona i prywatność › Prywatność › Mikrofon)."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O microfone está desativado para o tafs. Ative-o em Definições do Sistema › Privacidade e segurança › Microfone (no macOS 12: Preferências do Sistema › Segurança e privacidade › Privacidade › Microfone)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O microfone está desativado para o tafs. Ative-o em Ajustes do Sistema › Privacidade e Segurança › Microfone (no macOS 12: Preferências do Sistema › Segurança e Privacidade › Privacidade › Microfone)."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microfonul este dezactivat pentru tafs. Activați-l în Configurări sistem › Confidențialitate și securitate › Microfon (pe macOS 12: Preferințe sistem › Securitate și confidențialitate › Confidențialitate › Microfon)."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofón je pre tafs vypnutý. Zapnite ho v Nastaveniach systému › Súkromie a bezpečnosť › Mikrofón (v macOS 12: Systémové nastavenia › Bezpečnosť a súkromie › Súkromie › Mikrofón)."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon je za tafs izklopljen. Vklopite ga v Sistemske nastavitve › Zasebnost in varnost › Mikrofon (v macOS 12: Sistemske nastavitve › Varnost in zasebnost › Zasebnost › Mikrofon)."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofoni është joaktiv për tafs. Aktivizojeni te Cilësimet e Sistemit › Privatësia dhe Siguria › Mikrofoni (në macOS 12: Preferencat e Sistemit › Siguria dhe Privatësia › Privatësia › Mikrofoni)."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon je isključen za tafs. Uključite ga u Podešavanja sistema › Privatnost i sigurnost › Mikrofon (macOS 12: Podešavanja sistema › Sigurnost i privatnost › Privatnost › Mikrofon)."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไมโครโฟนปิดอยู่สำหรับ tafs เปิดได้ที่การตั้งค่าระบบ › ความเป็นส่วนตัวและความปลอดภัย › ไมโครโฟน (บน macOS 12: ค่ากำหนดระบบ › ความปลอดภัยและความเป็นส่วนตัว › ความเป็นส่วนตัว › ไมโครโฟน)."
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon tafs üçin öçük. Ony System Settings › Privacy & Security › Microphone bölüminde açyň (macOS 12-de: System Preferences › Security & Privacy › Privacy › Microphone)."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofon, tafs için kapalı. Sistem Ayarları › Gizlilik ve Güvenlik › Mikrofon'dan açın (macOS 12'de: Sistem Tercihleri › Güvenlik ve Gizlilik › Gizlilik › Mikrofon)."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ایپ tafs کے لیے مائیکروفون بند ہے۔ اسے سسٹم سیٹنگز › پرائیویسی اور سیکیورٹی › مائیکروفون میں چالو کریں (macOS 12 پر: سسٹم پریفرنسز › سیکیورٹی اور پرائیویسی › پرائیویسی › مائیکروفون)۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Micrô đang tắt đối với tafs. Hãy bật trong Cài đặt Hệ thống › Quyền riêng tư & Bảo mật › Micrô (trên macOS 12: Tùy chọn Hệ thống › Bảo mật & Quyền riêng tư › Quyền riêng tư › Micrô)."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麥克風已對 tafs 關閉。請在「系統設定」›「隱私權與安全性」›「麥克風」中開啟（macOS 12：「系統偏好設定」›「安全性與隱私權」›「隱私權」›「麥克風」）。"
           }
         }
       }
@@ -714251,6 +715040,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "語音辨識已對 tafs 關閉。請在「設定」›「隱私權與安全性」›「語音辨識」中開啟。"
+          }
+        }
+      }
+    },
+    "voice.speech_recognition_off_tafs_turn_mac": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التعرّف على الكلام متوقف لـ tafs. شغّله من إعدادات النظام › الخصوصية والأمن › التعرّف على الكلام (في macOS 12: تفضيلات النظام › الأمن والخصوصية › الخصوصية › التعرّف على الكلام)."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nitq tanıma tafs üçün söndürülüb. Onu Sistem parametrləri › Məxfilik və təhlükəsizlik › Nitq tanıma bölməsində aktiv edin (macOS 12-də: Sistem tərcihləri › Təhlükəsizlik və məxfilik › Məxfilik › Nitq tanıma)."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разпознаването на реч е изключено за tafs. Включете го в Системни настройки › Поверителност и сигурност › Разпознаване на реч (на macOS 12: Системни предпочитания › Защита и поверителност › Поверителност › Разпознаване на реч)."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কথা শনাক্তকরণ tafs-এর জন্য বন্ধ। সিস্টেম সেটিংস › গোপনীয়তা ও নিরাপত্তা › কথা শনাক্তকরণে এটি চালু করুন (macOS 12-এ: সিস্টেম পছন্দসমূহ › নিরাপত্তা ও গোপনীয়তা › গোপনীয়তা › কথা শনাক্তকরণ)।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El reconeixement de veu està desactivat per a tafs. Activa'l a Ajustos del sistema › Privadesa i seguretat › Reconeixement de veu (a macOS 12: Preferències del Sistema › Seguretat i privadesa › Privadesa › Reconeixement de veu)."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozpoznávání řeči je pro tafs vypnuté. Zapněte ho v Nastavení systému › Soukromí a zabezpečení › Rozpoznávání řeči (v macOS 12: Předvolby systému › Zabezpečení a soukromí › Soukromí › Rozpoznávání řeči)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Spracherkennung ist für tafs ausgeschaltet. Schalte sie unter Systemeinstellungen › Datenschutz & Sicherheit › Spracherkennung ein (unter macOS 12: Systemeinstellungen › Sicherheit › Datenschutz › Spracherkennung)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speech recognition is off for tafs. Turn it on in System Settings › Privacy & Security › Speech Recognition (on macOS 12: System Preferences › Security & Privacy › Privacy › Speech Recognition)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El reconocimiento de voz está desactivado para tafs. Actívalo en Ajustes del Sistema › Privacidad y seguridad › Reconocimiento de voz (en macOS 12: Preferencias del Sistema › Seguridad y privacidad › Privacidad › Reconocimiento de voz)."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kõnetuvastus on tafsi jaoks välja lülitatud. Lülita see sisse menüüs System Settings › Privacy & Security › Speech Recognition (macOS 12-s: System Preferences › Security & Privacy › Privacy › Speech Recognition)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La reconnaissance vocale est désactivée pour tafs. Activez-la dans Réglages Système › Confidentialité et sécurité › Reconnaissance vocale (sous macOS 12 : Préférences Système › Sécurité et confidentialité › Confidentialité › Reconnaissance vocale)."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "זיהוי הדיבור כבוי עבור tafs. יש להפעיל אותו בהגדרות המערכת › פרטיות ואבטחה › זיהוי דיבור (ב-macOS 12: העדפות המערכת › אבטחה ופרטיות › פרטיות › זיהוי דיבור)."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बोली पहचान tafs के लिए बंद है। इसे System Settings › Privacy & Security › Speech Recognition में चालू करें (macOS 12 में: System Preferences › Security & Privacy › Privacy › Speech Recognition)।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepoznavanje govora je isključeno za tafs. Uključite ga u Postavke sustava › Privatnost i sigurnost › Prepoznavanje govora (macOS 12: Postavke sustava › Sigurnost i privatnost › Privatnost › Prepoznavanje govora)."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A beszédfelismerés ki van kapcsolva a tafs számára. Kapcsold be itt: Rendszerbeállítások › Adatvédelem és biztonság › Beszédfelismerés (macOS 12-n: Rendszerbeállítások › Biztonság és adatvédelem › Adatvédelem › Beszédfelismerés)."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Խոսքի ճանաչումը անջատված է tafs-ի համար։ Միացրեք՝ Համակարգի կարգավորումներ › Գաղտնիություն և անվտանգություն › Խոսքի ճանաչում (macOS 12-ում՝ Համակարգի նախապատվություններ › Անվտանգություն և գաղտնիություն › Գաղտնիություն › Խոսքի ճանաչում)։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengenalan ucapan nonaktif untuk tafs. Aktifkan di Pengaturan Sistem › Privasi & Keamanan › Pengenalan Ucapan (di macOS 12: Preferensi Sistem › Keamanan & Privasi › Privasi › Pengenalan Ucapan)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il riconoscimento vocale è disattivato per tafs. Attivalo in Impostazioni di Sistema › Privacy e sicurezza › Riconoscimento vocale (su macOS 12: Preferenze di Sistema › Sicurezza e privacy › Privacy › Riconoscimento vocale)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macでtafsの音声認識がオフになっています。システム設定 › プライバシーとセキュリティ › 音声認識でオンにしてください（macOS 12：システム環境設定 › セキュリティとプライバシー › プライバシー › 音声認識）。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მეტყველების ამოცნობა გამორთულია tafs-ისთვის. ჩართეთ სისტემის პარამეტრები › კონფიდენციალურობა და უსაფრთხოება › მეტყველების ამოცნობა (macOS 12-ზე: სისტემის პარამეტრები › უსაფრთხოება და კონფიდენციალურობა › კონფიდენციალურობა › მეტყველების ამოცნობა)."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការស្គាល់សំដីត្រូវបានបិទសម្រាប់ tafs។ បើកវាក្នុងការកំណត់ប្រព័ន្ធ › ឯកជនភាព និងសុវត្ថិភាព › ការស្គាល់សំដី (នៅលើ macOS 12៖ ចំណូលចិត្តប្រព័ន្ធ › សុវត្ថិភាព និងឯកជនភាព › ឯកជនភាព › ការស្គាល់សំដី)។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac에서 tafs의 음성 인식이 꺼져 있습니다. 시스템 설정 › 개인정보 보호 및 보안 › 음성 인식에서 켜세요(macOS 12: 시스템 환경설정 › 보안 및 개인 정보 보호 › 개인 정보 보호 › 음성 인식)."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການຮັບຮູ້ສຽງເວົ້າປິດສຳລັບ tafs. ເປີດມັນໃນການຕັ້ງຄ່າລະບົບ › ຄວາມເປັນສ່ວນຕົວ ແລະ ຄວາມປອດໄພ › ການຮັບຮູ້ສຽງເວົ້າ (ໃນ macOS 12: ການຕັ້ງຄ່າລະບົບ › ຄວາມປອດໄພ ແລະ ຄວາມເປັນສ່ວນຕົວ › ຄວາມເປັນສ່ວນຕົວ › ການຮັບຮູ້ສຽງເວົ້າ)."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalbos atpažinimas programėlei tafs išjungtas. Įjunkite jį skiltyje Sistemos nustatymai › Privatumas ir sauga › Kalbos atpažinimas (macOS 12: Sistemos nuostatos › Sauga ir privatumas › Privatumas › Kalbos atpažinimas)."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Runas atpazīšana lietotnei tafs ir izslēgta. Ieslēdz to sadaļā Sistēmas iestatījumi › Privātums un drošība › Runas atpazīšana (macOS 12: Sistēmas preferences › Drošība un privātums › Privātums › Runas atpazīšana)."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Препознавањето говор е исклучено за tafs. Вклучи го во Системски поставки › Приватност и безбедност › Препознавање говор (на macOS 12: Системски преференци › Безбедност и приватност › Приватност › Препознавање говор)."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Яриа таних tafs-д унтраастай байна. Системийн тохиргоо › Нууцлал ба аюулгүй байдал › Яриа таних хэсгээс асаана уу (macOS 12 дээр: Системийн сонголт › Аюулгүй байдал ба нууцлал › Нууцлал › Яриа таних)."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बोली पहिचान tafs का लागि बन्द छ। सिस्टम सेटिङ › गोपनीयता र सुरक्षा › बोली पहिचानमा खोल्नुहोस् (macOS 12 मा: सिस्टम प्राथमिकताहरू › सुरक्षा र गोपनीयता › गोपनीयता › बोली पहिचान)।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spraakherkenning staat uit voor tafs. Zet het aan in Systeeminstellingen › Privacy en beveiliging › Spraakherkenning (op macOS 12: Systeemvoorkeuren › Beveiliging en privacy › Privacy › Spraakherkenning)."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozpoznawanie mowy jest wyłączone dla tafs. Włącz je w Ustawienia systemowe › Prywatność i ochrona › Rozpoznawanie mowy (w macOS 12: Preferencje systemowe › Ochrona i prywatność › Prywatność › Rozpoznawanie mowy)."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O reconhecimento de fala está desativado para o tafs. Ative-o em Definições do Sistema › Privacidade e segurança › Reconhecimento de fala (no macOS 12: Preferências do Sistema › Segurança e privacidade › Privacidade › Reconhecimento de fala)."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O reconhecimento de fala está desativado para o tafs. Ative-o em Ajustes do Sistema › Privacidade e Segurança › Reconhecimento de Fala (no macOS 12: Preferências do Sistema › Segurança e Privacidade › Privacidade › Reconhecimento de Fala)."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recunoașterea vorbirii este dezactivată pentru tafs. Activați-o în Configurări sistem › Confidențialitate și securitate › Recunoaștere vorbire (pe macOS 12: Preferințe sistem › Securitate și confidențialitate › Confidențialitate › Recunoaștere vorbire)."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozpoznávanie reči je pre tafs vypnuté. Zapnite ho v Nastaveniach systému › Súkromie a bezpečnosť › Rozpoznávanie reči (v macOS 12: Systémové nastavenia › Bezpečnosť a súkromie › Súkromie › Rozpoznávanie reči)."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepoznavanje govora je za tafs izklopljeno. Vklopite ga v Sistemske nastavitve › Zasebnost in varnost › Prepoznavanje govora (v macOS 12: Sistemske nastavitve › Varnost in zasebnost › Zasebnost › Prepoznavanje govora)."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Njohja e të folurit është joaktive për tafs. Aktivizojeni te Cilësimet e Sistemit › Privatësia dhe Siguria › Njohja e të folurit (në macOS 12: Preferencat e Sistemit › Siguria dhe Privatësia › Privatësia › Njohja e të folurit)."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prepoznavanje govora je isključeno za tafs. Uključite ga u Podešavanja sistema › Privatnost i sigurnost › Prepoznavanje govora (macOS 12: Podešavanja sistema › Sigurnost i privatnost › Privatnost › Prepoznavanje govora)."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การรู้จำเสียงพูดปิดอยู่สำหรับ tafs เปิดได้ที่การตั้งค่าระบบ › ความเป็นส่วนตัวและความปลอดภัย › การรู้จำเสียงพูด (บน macOS 12: ค่ากำหนดระบบ › ความปลอดภัยและความเป็นส่วนตัว › ความเป็นส่วนตัว › การรู้จำเสียงพูด)."
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gürleýşi tanamak tafs üçin öçük. Ony System Settings › Privacy & Security › Speech Recognition bölüminde açyň (macOS 12-de: System Preferences › Security & Privacy › Privacy › Speech Recognition)."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konuşma tanıma, tafs için kapalı. Sistem Ayarları › Gizlilik ve Güvenlik › Konuşma Tanıma'dan açın (macOS 12'de: Sistem Tercihleri › Güvenlik ve Gizlilik › Gizlilik › Konuşma Tanıma)."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ایپ tafs کے لیے تقریر کی شناخت بند ہے۔ اسے سسٹم سیٹنگز › پرائیویسی اور سیکیورٹی › تقریر کی شناخت میں چالو کریں (macOS 12 پر: سسٹم پریفرنسز › سیکیورٹی اور پرائیویسی › پرائیویسی › تقریر کی شناخت)۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhận dạng giọng nói đang tắt đối với tafs. Hãy bật trong Cài đặt Hệ thống › Quyền riêng tư & Bảo mật › Nhận dạng giọng nói (trên macOS 12: Tùy chọn Hệ thống › Bảo mật & Quyền riêng tư › Quyền riêng tư › Nhận dạng giọng nói)."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語音辨識已對 tafs 關閉。請在「系統設定」›「隱私權與安全性」›「語音辨識」中開啟（macOS 12：「系統偏好設定」›「安全性與隱私權」›「隱私權」›「語音辨識」）。"
           }
         }
       }

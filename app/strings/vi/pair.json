@@ -6,6 +6,7 @@
   "pair.device_name": "tafs trên {device} này",
   "pair.failed": "{device} này chưa được thêm: {why}. Hãy hiện mã mới và thử lại.",
   "pair.from_sign_in": "Bạn đã dùng tafs trên điện thoại? Hãy thêm {device} này bằng nó.",
+  "pair.keychain_refused": "Mac này không thể lưu thông tin đăng nhập vào Chuỗi khóa (lỗi {code}) nên chưa được thêm. Hãy hiện mã mới và thử lại.",
   "pair.keyring_refused": "Máy tính này không thể lưu thông tin đăng nhập nên chưa được thêm: cần một chuỗi khóa đang chạy và đã mở khóa, như GNOME Keyring, KWallet hoặc KeePassXC. Hãy thiết lập hoặc mở khóa nó, rồi hiện mã mới và thử lại.",
   "pair.new_code": "Hiện mã mới",
   "pair.passkey_why_body": "Nó nằm lại trên {device} này và được mở bằng: {biometry}. Nhờ nó, {device} này phê duyệt các hành động của tafs của bạn, và không có gì được phê duyệt nếu thiếu bạn. Windows sẽ hỏi khuôn mặt, vân tay hoặc PIN của bạn tiếp theo.",

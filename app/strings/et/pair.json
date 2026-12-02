@@ -6,6 +6,7 @@
   "pair.device_name": "tafs ({device})",
   "pair.failed": "See {device} jäi lisamata: {why}. Näita uut koodi ja proovi uuesti.",
   "pair.from_sign_in": "Kasutad tafsi juba telefonis? Lisa see {device} selle abil.",
+  "pair.keychain_refused": "See Mac ei saanud oma sisselogimist võtmehoidjasse (Keychain) salvestada (viga {code}), seega jäi see lisamata. Näita uut koodi ja proovi uuesti.",
   "pair.keyring_refused": "See arvuti ei saanud oma sisselogimist salvestada, seega jäi see lisamata: vaja on töötavat ja lukust lahti võtmehoidjat, näiteks GNOME Keyring, KWallet või KeePassXC. Seadista või ava see, siis näita uut koodi ja proovi uuesti.",
   "pair.new_code": "Näita uut koodi",
   "pair.passkey_why_body": "See jääb sellesse seadmesse ({device}), kaitstuna {biometry} abil. Sellega kinnitab see {device} sinu tafide toiminguid ja ilma sinuta ei kinnitata midagi. Järgmiseks küsib Windows sinu nägu, sõrmejälge või PIN-koodi.",

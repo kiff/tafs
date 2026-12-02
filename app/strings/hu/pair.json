@@ -6,6 +6,7 @@
   "pair.device_name": "tafs ezen az eszközön ({device})",
   "pair.failed": "Ez az eszköz ({device}) nem lett hozzáadva: {why}. Jeleníts meg új kódot, és próbáld újra.",
   "pair.from_sign_in": "Már használod a tafst a telefonodon? Add hozzá vele ezt az eszközt ({device}).",
+  "pair.keychain_refused": "Ez a Mac nem tudta menteni a bejelentkezést a Kulcskarikába (hiba: {code}), ezért nem lett hozzáadva. Jeleníts meg új kódot, és próbáld újra.",
   "pair.keyring_refused": "Ez a számítógép nem tudta menteni a bejelentkezést, ezért nem lett hozzáadva: futó és feloldott kulcstartóra van szükség, például GNOME Keyring, KWallet vagy KeePassXC. Állíts be egyet vagy oldd fel, majd jeleníts meg új kódot, és próbáld újra.",
   "pair.new_code": "Új kód megjelenítése",
   "pair.passkey_why_body": "Ezen az eszközön ({device}) marad, ezzel védve: {biometry}. Vele ez az eszköz jóváhagyja a tafjaid műveleteit, és nélküled semmi sem lesz jóváhagyva. A Windows ezután az arcodat, ujjlenyomatodat vagy PIN-kódodat kéri.",

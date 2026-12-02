@@ -6,6 +6,7 @@
   "pair.device_name": "tafs di {device} ini",
   "pair.failed": "{device} ini tidak ditambahkan: {why}. Tampilkan kode baru lalu coba lagi.",
   "pair.from_sign_in": "Sudah memakai tafs di ponsel Anda? Tambahkan {device} ini dengannya.",
+  "pair.keychain_refused": "Mac ini tidak dapat menyimpan informasi masuknya di Rantai Kunci (galat {code}), jadi tidak ditambahkan. Tampilkan kode baru lalu coba lagi.",
   "pair.keyring_refused": "Komputer ini tidak dapat menyimpan informasi masuknya, jadi tidak ditambahkan: perlu gantungan kunci yang berjalan dan tidak terkunci, seperti GNOME Keyring, KWallet, atau KeePassXC. Siapkan atau buka kuncinya, lalu tampilkan kode baru dan coba lagi.",
   "pair.new_code": "Tampilkan kode baru",
   "pair.passkey_why_body": "Tetap berada di {device} ini dan dibuka dengan: {biometry}. Dengannya {device} ini menyetujui tindakan tafs Anda, dan tidak ada yang disetujui tanpa Anda. Windows kemudian meminta wajah, sidik jari, atau PIN Anda.",

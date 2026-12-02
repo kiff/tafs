@@ -6,6 +6,7 @@
   "pair.device_name": "tafs na tej napravi ({device})",
   "pair.failed": "Ta {device} ni bil dodan: {why}. Prikažite novo kodo in poskusite znova.",
   "pair.from_sign_in": "Že uporabljate tafs v telefonu? Z njim dodajte ta {device}.",
+  "pair.keychain_refused": "Ta Mac ni mogel shraniti prijave v Obesek za ključe (napaka {code}), zato ni bil dodan. Prikažite novo kodo in poskusite znova.",
   "pair.keyring_refused": "Ta računalnik ni mogel shraniti prijave, zato ni bil dodan: potrebuje zagnan in odklenjen shranjevalnik ključev, na primer GNOME Keyring, KWallet ali KeePassXC. Nastavite ga ali odklenite, nato prikažite novo kodo in poskusite znova.",
   "pair.new_code": "Prikaži novo kodo",
   "pair.passkey_why_body": "Ostane na tej napravi ({device}), zaščiten z {biometry}. Z njim ta naprava odobrava dejanja vaših tafov in brez vas ni odobreno nič. Windows vas bo nato vprašal za obraz, prstni odtis ali PIN.",

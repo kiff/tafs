@@ -6,6 +6,7 @@
   "pair.device_name": "Bu {device}-däki tafs",
   "pair.failed": "Bu {device} goşulmady: {why}. Täze kod görkeziň we täzeden synanyşyň.",
   "pair.from_sign_in": "tafs-y eýýäm telefonyňyzda ulanýarsyňyzmy? Bu {device}-i onuň bilen goşuň.",
+  "pair.keychain_refused": "Bu Mac girişini Keychain-e saklap bilmedi (ýalňyşlyk {code}), şonuň üçin goşulmady. Täze kod görkeziň we täzeden synanyşyň.",
   "pair.keyring_refused": "Bu kompýuter girişini saklap bilmedi, şonuň üçin goşulmady: oňa işleýän we açyk açar halka gerek, meselem GNOME Keyring, KWallet ýa-da KeePassXC. Birini guruň ýa-da açyň, soňra täze kod görkeziň we täzeden synanyşyň.",
   "pair.new_code": "Täze kod görkeziň",
   "pair.passkey_why_body": "Ol bu {device}-de, {biometry} aňyrsynda galýar. Onuň bilen bu {device} tafs-laryňyzyň hereketlerini tassyklaýar, we siziň bolmazlygyňyzda hiç zat tassyklanmaýar. Indiki Windows ýüzüňizi, barmak yzyňyzy ýa-da PIN-iňizi soraýar.",
