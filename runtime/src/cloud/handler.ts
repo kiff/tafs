@@ -23,7 +23,8 @@ import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
 import { accountHands, handsOf } from "./hands.js";
 import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, waitingCards, waitingRuns } from "./coachwaiting.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
-import { baseLanguage, type ConnectRoute, LANGUAGES, type Lang, languageFrom, ownerLanguageIn, plural, withLanguage, withoutTafsLines, withPageRead, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
+import { ownerMail, replyMail } from "./mail.js";
+import { baseLanguage, brandWordsIn, type ConnectRoute, LANGUAGES, type Lang, languageFrom, ownerLanguageIn, plural, withLanguage, withoutTafsLines, withPageRead, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
 import { NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
@@ -37,7 +38,7 @@ import { sheetOf, takesKey } from "./sheet.js";
 import { type CoachState, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
 import { connectsOf, galleryFor, type GalleryView, iconsFor, noRecipes, recipesFor, type RecipesView, suggestionWords, type Suggestions, welcomeVideo, withApps } from "./recipes.js";
 import { logoFor, type LogoDeps, nameLogos, reencode as reencodeLogo } from "./logos.js";
-import { BRAND, brandKeys, fitted, LOGO_DRAWN_STEPS_PX, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
+import { BRAND, brandKeys, fitted, LOGO_DRAWN_STEPS_PX, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, kitShape, type KitSlots, URL_SLOTS, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
 import { late, lateAlert, oldestWaiting, PROMISE_MAX_HOURS, waitingView } from "./waiting.js";
 import { extensionOrigin, extensionPreflight, withExtensionCORS } from "./extension-cors.js";
 import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, TRIGGER_KEYS, TriggerError, type Trigger } from "./triggers.js";
@@ -13328,20 +13329,45 @@ function signedDay(at: string, lang: Lang, zone?: string): string {
   }
 }
 
+/** A kit's links as the apps draw them: shape 1's list, or shape 2's slots, each URL with its host in both forms. */
+function linksView(links: Kit["links"]) {
+  if (Array.isArray(links)) return links.map((l) => ({ ...l, ...hostsOf(l.url) }));
+  const out: Record<string, unknown> = {};
+  for (const slot of URL_SLOTS) if (links[slot]) out[slot] = { url: links[slot], ...hostsOf(links[slot]!) };
+  if (links.support_email) out.support_email = { address: links.support_email, ...hostsOf(`https://${links.support_email.split("@")[1]!}`) };
+  if (links.other) out.other = { ...links.other, ...hostsOf(links.other.url) };
+  return out;
+}
+
 /** The brand kit's view: what the apps draw, the hosts in both forms, and the logo on tafs cloud's own host. */
 function kitView(kit: Kit) {
   return {
+    // 1: links is a list (every kit signed before named links); 2: named slots. An app built for 2 shows a 1 as signed,
+    // read only, with words.reshape: never half-drawn.
+    shape: kitShape(kit),
     version: kit.version, name: kit.name, signature: kit.signature, company: kit.company, footer: kit.footer, colours: kit.colours,
-    links: kit.links.map((l) => ({ ...l, ...hostsOf(l.url) })),
+    links: linksView(kit.links),
     logo: kit.logo_sha256 ? { sha256: kit.logo_sha256, url: `/v1/brand/logo/${kit.logo_sha256}` } : null,
     // The exact object hashed: each app rebuilds kit_sha256 from it with no rule of its own.
     signed_form: kitForm(kit), kit_sha256: kit.kit_sha256, signed: { at: kit.signed.at },
   };
 }
 
+/** How many previews an account may draw a minute (POST /v1/brand/preview). */
+const BRAND_PREVIEWS_PER_MINUTE = 30;
+
+/**
+ * A drawn mail as the preview shows it: its HTML with the logo's part named in place of `cid:logo` (a `data:` URI of the
+ * account's uploaded PNG, or the image left out without one), and its text. Nothing else differs from what mail sends.
+ */
+export function previewMail(drawn: { text: string; html?: string }, logo: string | undefined): { html: string; text: string } {
+  const html = drawn.html ?? "";
+  return { html: logo ? html.split('src="cid:logo"').join(`src="${logo}"`) : html.replace(/<img src="cid:logo"[^>]*>/g, ""), text: drawn.text };
+}
+
 /** A refusal of a kit, in the person's language, with its code: the apps show the words as they come. */
 function kitRefused(r: KitRefusal, lang: Lang): never {
-  const w = wordsIn(lang).brand;
+  const w = brandWordsIn(lang);
   const label = (field: string) => {
     const key = field.replace(/^company\./, "").replace(/^colours\./, "").replace(/^footer\..*$/, "footer").replace(/^links\..*$/, "links") as keyof typeof w.fields;
     return w.fields[key] ?? field;
@@ -13354,6 +13380,10 @@ function kitRefused(r: KitRefusal, lang: Lang): never {
     : r.code === "too_many_links" ? w.refused.too_many_links(r.max)
     : r.code === "link" ? w.refused.link(r.url)
     : r.code === "link_host" ? w.refused.link_host(r.host)
+    : r.code === "slot" ? w.refused.slot((w.slots as Record<string, string>)[r.slot] ?? r.slot, r.slot === "website" || r.slot === "other")
+    : r.code === "support_email" ? w.refused.support_email
+    : r.code === "label_host" ? w.refused.label_host
+    : r.code === "label_slot" ? w.refused.label_slot
     : w.refused.footer_language(r.lang);
   throw new HTTPError(400, words, { code: `brand_${r.code}`, ...("field" in r ? { field: r.field } : {}) });
 }
@@ -13390,7 +13420,7 @@ async function brandRoute(event: HTTPEvent, method: string, parts: string[], me:
   const store = deps.coach;
   if (!store) throw new HTTPError(503, "the brand kit isn't available here");
   const lang = langOf(event);
-  const w = wordsIn(lang).brand;
+  const w = brandWordsIn(lang);
   const now = deps.now?.() ?? new Date();
   const kept = new Date(now.getTime() + BRAND_KEPT_MS);
   const manage = () => { if (!me.capabilities.includes("cards.manage")) throw new HTTPError(403, w.refused.manage, { code: "brand_manage" }); };
@@ -13402,11 +13432,18 @@ async function brandRoute(event: HTTPEvent, method: string, parts: string[], me:
       own_hosts: own,
       limits: { ...BRAND, languages: [...LANGUAGES] },
       words: { title: w.title, none: w.none, fields: w.fields, help: w.help, actions: w.actions, sign_heading: w.sign_heading,
-        sign_footers: w.sign_footers, sign_hosts: w.sign_hosts, unread: w.unread, check_unread: w.check_unread },
+        sign_footers: w.sign_footers, sign_hosts: w.sign_hosts, unread: w.unread, check_unread: w.check_unread,
+        // Where each field shows in the mail, each named link's name and where it shows, the preview's lines, and the line
+        // for a kit signed with a list of links (shape 1) on a screen built for named ones.
+        where: { ...Object.fromEntries(Object.entries(w.where).filter(([k]) => k !== "slots")),
+          slots: Object.fromEntries(Object.entries(w.slots).map(([k, v]) => [k, w.where.slots(v)])) },
+        slots: w.slots, preview: { title: w.preview.title, note: w.preview.note }, reshape: w.reshape },
     };
   }
+  // Every named link's name in every language: an "Other link" may not take one, so it never poses as Privacy policy.
+  const slotNames = [...new Set(LANGUAGES.flatMap((l) => Object.values(brandWordsIn(l).slots)))];
   const checked = (body: Record<string, unknown>) => {
-    const out = kitFieldsOf(body, own, LANGUAGES);
+    const out = kitFieldsOf(body, own, LANGUAGES, slotNames);
     if ("refused" in out) kitRefused(out.refused, lang);
     return out.fields;
   };
@@ -13442,6 +13479,30 @@ async function brandRoute(event: HTTPEvent, method: string, parts: string[], me:
     await store.put(brandKeys.kit(me.tenantID), next, kept);
     console.log(JSON.stringify({ event: "brand_signed", version: next.version, kit_sha256: next.kit_sha256, hosts: kitHosts(next) }));
     return { kit: kitView(next) };
+  }
+  if (parts.length === 3 && parts[2] === "preview" && method === "POST") {
+    manage();
+    // A draft drawn as real mail is: checked as /check checks it, drawn by the same replyMail and ownerMail, never kept, never
+    // given a URL of its own. 30 a minute per account; the logo only an uploaded one of this account's, inlined as data:,
+    // so the apps' view (no script, no network) loads nothing.
+    const minute = Math.floor(now.getTime() / 60_000);
+    const countKey = `${me.tenantID}#brand-preview#${minute}`;
+    const count = Number((await store.get(countKey).catch(() => 0)) ?? 0);
+    if (count >= BRAND_PREVIEWS_PER_MINUTE) throw new HTTPError(429, w.refused.preview_rate, { code: "brand_preview_rate" });
+    await store.put(countKey, count + 1, new Date(now.getTime() + 2 * 60_000)).catch(() => undefined);
+    const fields = checked(parseBody(event));
+    let logo: string | undefined;
+    if (fields.logo_sha256) {
+      const kept = (await store.get(brandKeys.logo(me.tenantID, fields.logo_sha256))) as { png?: string } | undefined;
+      if (!kept?.png) throw new HTTPError(400, w.refused.logo_unknown, { code: "brand_logo_unknown" });
+      logo = `data:image/png;base64,${kept.png}`;
+    }
+    const draft: Kit = { ...kitForm(fields), version: 0, kit_sha256: kitSHA256(fields), signed: { at: now.toISOString(), by: me.subject } };
+    const reply = previewMail(replyMail(draft, lang, { disclosure: disclosureLines({ writesFor: fields.name })[lang] ?? disclosureLine({ writesFor: fields.name }),
+      body: w.preview.sample_reply, live: own }), logo);
+    const owner = previewMail(ownerMail(draft, lang, { state: w.preview.sample_owner, waits: true, live: own }), logo);
+    return new PageResponse({ statusCode: 200, headers: { "content-type": "application/json", "cache-control": "no-store" },
+      body: JSON.stringify({ reply, owner }) });
   }
   if (parts.length === 3 && parts[2] === "logo" && method === "POST") {
     manage();

@@ -2,6 +2,7 @@
   "about": "GET /v1/brand once a kit is signed (Account > Brand). The logo's url is a tafs cloud route, read with the session's bearer token like every route, never a plain image URL. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
   "answer": {
     "kit": {
+      "shape": 1,
       "version": 1,
       "name": "Acme support",
       "signature": "Acme support",
@@ -171,7 +172,38 @@
       "sign_footers": "Footers, in every language you sign",
       "sign_hosts": "The links in your brand kit",
       "unread": "tafs couldn't show your brand kit here. Your mail still uses the last one you signed. Try again later.",
-      "check_unread": "tafs couldn't check this brand kit here, so nothing was signed. Try again later."
+      "check_unread": "tafs couldn't check this brand kit here, so nothing was signed. Try again later.",
+      "where": {
+        "name": "At the top of every mail, beside your logo.",
+        "signature": "Under each reply, in bold. Left empty, the sender name is used.",
+        "company": "In the footer of every mail, on one line, as you write it.",
+        "footer": "The first line of the footer, in the reader's language when you've written one in it; otherwise in English, or your first footer.",
+        "accent": "The line above the footer, and the button in mails to you.",
+        "ink": "The background of the top bar, behind your logo and name, and the text on that button.",
+        "logo": "In the top bar of every mail, beside the sender name.",
+        "links": "In the footer of every mail, by their label. Only your own site or an app store page.",
+        "slots": {
+          "website": "In the footer of every mail, as 'Website'.",
+          "privacy": "In the footer of every mail, as 'Privacy policy'.",
+          "terms": "In the footer of every mail, as 'Terms'.",
+          "support": "In the footer of every mail, as 'Support page'.",
+          "support_email": "In the footer of every mail, as 'Support email'.",
+          "other": "In the footer of every mail, as 'Other link'."
+        }
+      },
+      "slots": {
+        "website": "Website",
+        "privacy": "Privacy policy",
+        "terms": "Terms",
+        "support": "Support page",
+        "support_email": "Support email",
+        "other": "Other link"
+      },
+      "preview": {
+        "title": "How your mail looks",
+        "note": "A preview: nothing is sent or kept."
+      },
+      "reshape": "This brand kit was signed in the earlier form. Sign it again to use the new fields."
     }
   }
 }
