@@ -46,7 +46,7 @@ class TafSaysTest {
     assertEquals(KiffMapping.TAF_REASON_MAX, KiffMapping.tafSays("a".repeat(400))?.length)
     assertEquals(KiffMapping.TAF_ABOUT_MAX, held(""","taf_about":"${"b".repeat(200)}"""").tafAbout?.length)
     // Bidi overrides and zero-width marks are dropped, so they can't reorder or hide words.
-    assertEquals("Order 1042 refund", KiffMapping.tafSays("Order 1042 ‮refund‬​"))
+    assertEquals("Order 1042 refund", KiffMapping.tafSays("Order 1042 \u202Erefund\u202C​"))
     // The cap counts code points, as KIFF does: an emoji at the edge stays whole.
     val emoji = "📦"
     val capped = KiffMapping.tafSays("a".repeat(279) + emoji + "b")!!

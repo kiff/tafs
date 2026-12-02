@@ -135,21 +135,21 @@ class FilesModelTest {
   @Test fun aNameIsShownWithNoPathAndNoControlOrDirectionCharacters() {
     assertEquals("Late parcels.csv", FileNames.name("reports/2026/Late parcels.csv", "f_1"))
     assertEquals("x.txt", FileNames.name("..\\..\\evil\\x.txt", "f_1"))
-    // U+202E would show "invoice‮txt.exe" as "invoiceexe.txt".
-    assertEquals("invoicetxt.exe", FileNames.name("invoice‮txt.exe", "f_1"))
-    assertEquals("ab.md", FileNames.name("⁦a\u0000b\u0007.md⁩", "f_1"))
-    assertEquals("ab", FileNames.name("a‎‏؜b‪‫‬‭", "f_1"))
+    // U+202E would show "invoice\u202Etxt.exe" as "invoiceexe.txt".
+    assertEquals("invoicetxt.exe", FileNames.name("invoice\u202Etxt.exe", "f_1"))
+    assertEquals("ab.md", FileNames.name("\u2066a\u0000b\u0007.md\u2069", "f_1"))
+    assertEquals("ab", FileNames.name("a‎‏؜b\u202A\u202B\u202C\u202D", "f_1"))
     assertEquals("one line", FileNames.name("one\nline".replace("\n", " "), "f_1"))
     assertEquals("ab", FileNames.name("a\nb\r\t", "f_1"))
     // Nothing left: the file's id.
-    assertEquals("f_1", FileNames.name("dir/‮  ", "f_1"))
+    assertEquals("f_1", FileNames.name("dir/\u202E  ", "f_1"))
     assertEquals("f_1", FileNames.name("folder/", "f_1"))
   }
 
   @Test fun aPreviewKeepsItsLinesAndTabsAndLosesEveryOtherControlOrDirectionCharacter() {
     assertEquals("Item\tDone\n#7781\t09:04\n", FileNames.preview("Item\tDone\r\n#7781\t09:04\r\n"))
-    assertEquals("evil.txt\nnext", FileNames.preview("‮evil.txt\u0000\rnext\u0007"))
-    assertEquals("ab", FileNames.preview("a  ﻿⁧b"))
+    assertEquals("evil.txt\nnext", FileNames.preview("\u202Eevil.txt\u0000\rnext\u0007"))
+    assertEquals("ab", FileNames.preview("a  ﻿\u2067b"))
     // Markdown and HTML stay as their own characters: it's drawn as text, never read as either.
     assertEquals("# Title\n<b>bold</b>", FileNames.preview("# Title\n<b>bold</b>"))
   }

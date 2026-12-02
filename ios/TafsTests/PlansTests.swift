@@ -59,7 +59,7 @@ final class PlansTests: XCTestCase {
     func testAPlanRowThatDoesntReadIsLeftOutNeverTheStore() throws {
         let s = try store(#"""
         {"solo_product":"s","plans":[{"id":"solo","name":"Solo","line":"500","current":true},{"id":"plus","line":"no name"},
-          {"id":"max","name":"Solo‮ Max","line":"12,000","current":"yes","change_note":7}],
+          {"id":"max","name":"Solo\u202E Max","line":"12,000","current":"yes","change_note":7}],
          "plans_words":{"no_rollover":"‏ ","billed_elsewhere":7}}
         """#)
         XCTAssertEqual(s.plans.map(\.id), ["solo", "max"])
