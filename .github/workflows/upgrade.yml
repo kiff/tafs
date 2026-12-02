@@ -11,7 +11,7 @@ name: Upgrade
 #
 # The owner's go (owner_go, .github/upgrade-owner-go.sh): the owner's decision on the thread lets a run write
 # definitions the latest Eval didn't measure, for exactly the sources it names (owner_go_paths) and no others. The one who
-# dispatches it gates it, on a PM post that quotes the owner: owner_go carries the owner's words, in quotes, and the time,
+# dispatches it gates it, on a thread post that quotes the owner: owner_go carries the owner's words, in quotes, and the time,
 # and only a login in the OWNER_GO_ACTORS repository variable may dispatch it. Run it dry first and post the record.
 #
 # The log is public: it shows counts per outcome and job, and failures by kind
@@ -37,7 +37,7 @@ on:
         type: boolean
         default: false
       owner_go:
-        description: "Only with the owner's decision on the thread, as the PM relayed it: the owner's words in double quotes and their time (HH:MM), 300 characters at most. The latest Eval is read as a report (blank: the gate stands)"
+        description: "Only with the owner's decision on the thread, as relayed there: the owner's words in double quotes and their time (HH:MM), 300 characters at most. The latest Eval is read as a report (blank: the gate stands)"
         type: string
         default: ""
       owner_go_paths:
@@ -73,7 +73,7 @@ jobs:
           EVAL_REPORT_ONLY: ${{ inputs.eval_report_only }}
           OWNER_GO: ${{ inputs.owner_go }}
           OWNER_GO_PATHS: ${{ inputs.owner_go_paths }}
-          # Who may dispatch a go: logins, set once by the owner or the PM. Unset, no one may.
+          # Who may dispatch a go: logins, set once by the owner. Unset, no one may.
           OWNER_GO_ACTORS: ${{ vars.OWNER_GO_ACTORS }}
           ACTOR: ${{ github.actor }}
         run: |

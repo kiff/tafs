@@ -8,7 +8,7 @@
 # <others> is the other overrides' inputs joined (rule_b_run, owner_override, eval_report_only): owner_go goes alone.
 # <sources> the definition sources (space-separated), <changed.paths> the paths changed since the measured ref, one a line.
 # <actor> is who dispatched the run, <allowed actors> the OWNER_GO_ACTORS repository variable: the logins allowed to
-# dispatch a go, set once by the owner or the PM. Empty, no one may.
+# dispatch a go, set once by the owner. Empty, no one may.
 # Prints the record (the reason, then each changed path and the listed path that covers it); exits 1 with why otherwise.
 set -euo pipefail
 reason=$1 paths=$2 others=$3 sources=$4 changed=$5 actor=${6:-} actors=${7:-}
@@ -22,7 +22,7 @@ reason=$(printf '%s' "$reason" | tr -s '[:space:]' ' ' | sed -E 's/^ //; s/ $//'
 [ -n "$reason" ] || fail "owner_go is the reason, quoting the owner's decision on the thread"
 [ "${#reason}" -le 300 ] || fail "owner_go's reason is 300 characters at most"
 # The decision itself rides on the run: the owner's words, quoted, and when they said them.
-[[ "$reason" =~ \"[^\"]{8,}\" ]] || fail "owner_go quotes the owner's decision in double quotes, as the PM relayed it"
+[[ "$reason" =~ \"[^\"]{8,}\" ]] || fail "owner_go quotes the owner's decision in double quotes, as relayed on the thread"
 [[ "$reason" =~ (^|[^0-9])([01][0-9]|2[0-3]):[0-5][0-9]([^0-9]|$) ]] || fail "owner_go names the time of the owner's decision (HH:MM)"
 read -r -a listed <<<"$paths"
 [ "${#listed[@]}" -gt 0 ] || fail "owner_go_paths names the definition sources the owner decided to roll out"
@@ -50,6 +50,6 @@ done < "$changed"
 if [ "${#held[@]}" -gt 0 ]; then
   fail "changed since the measured ref but not in owner_go_paths, so nothing is written: ${held[*]}"
 fi
-echo "Owner's go: $reason"
+echo "Owner's go, dispatched by $actor: $reason"
 if [ "${#record[@]}" -eq 0 ]; then echo "No definition source changed since the measured ref."; fi
 for r in "${record[@]}"; do echo "written as decided: $r"; done

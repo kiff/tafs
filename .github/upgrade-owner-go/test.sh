@@ -10,7 +10,7 @@ sources="runtime/src/jobs.ts runtime/src/kiff-skill.ts runtime/skills runtime/sr
 printf 'runtime/skills/coach/lock.json\nruntime/skills/coach/usage-and-plans/4/SKILL.md\n' > "$tmp/plans"
 printf 'runtime/skills/coach/lock.json\nruntime/skills/coach/usage-and-plans/4/SKILL.md\nruntime/src/jobs.ts\n' > "$tmp/plans-jobs"
 : > "$tmp/none"
-reason='The owner, 12:31 Paris, relayed by the PM: "override the eval gate, upgrade all accounts now"'
+reason='The owner, 12:31 Paris, as relayed on the thread: "override the eval gate, upgrade all accounts now"'
 plans="runtime/skills/coach/usage-and-plans/4 runtime/skills/coach/lock.json"
 actor=dispatcher-a actors="dispatcher-a, dispatcher-b"
 holds() { # name, expected line, then the script's arguments
@@ -25,7 +25,7 @@ refused() { # why, then the script's arguments
 }
 
 holds "the decided paths" "written as decided: runtime/skills/coach/usage-and-plans/4/SKILL.md (owner_go_paths: runtime/skills/coach/usage-and-plans/4)" "$reason" "$plans" "" "$sources" "$tmp/plans"
-holds "the reason is the record" "Owner's go: $reason" "$reason" "$plans" "" "$sources" "$tmp/plans"
+holds "the reason and who dispatched are the record" "Owner's go, dispatched by dispatcher-a: $reason" "$reason" "$plans" "" "$sources" "$tmp/plans"
 holds "a single source file" "written as decided: runtime/src/jobs.ts (owner_go_paths: runtime/src/jobs.ts)" "$reason" "$plans runtime/src/jobs.ts" "" "$sources" "$tmp/plans-jobs"
 # Never a whole tree: the skills root, a group, or a skill with all its versions.
 refused "wider than one skill version or one file" "$reason" "runtime/skills" "" "$sources" "$tmp/plans"
@@ -61,7 +61,7 @@ actor=dispatcher-a actors="" refused "only a login in the OWNER_GO_ACTORS" "$rea
 actor="" actors="dispatcher-a" refused "only a login in the OWNER_GO_ACTORS" "$reason" "$plans" "" "$sources" "$tmp/plans"
 actor=dispatcher actors="dispatcher-a" refused "only a login in the OWNER_GO_ACTORS" "$reason" "$plans" "" "$sources" "$tmp/plans"
 actor=dispatcher-b
-holds "a second allowed login" "Owner's go:" "$reason" "$plans" "" "$sources" "$tmp/plans"
+holds "a second allowed login" "Owner's go, dispatched by dispatcher-b:" "$reason" "$plans" "" "$sources" "$tmp/plans"
 actor=dispatcher-a
 
 if [ "$fails" -gt 0 ]; then echo "$fails failed"; exit 1; fi
