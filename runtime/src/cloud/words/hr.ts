@@ -45,6 +45,8 @@ export const hr: Words = {
   coach_waiting_clear_no: "Zadržite",
   setup_card_not_approved: (taf: string) => `${taf} još nije postavljen: njegova Card nije odobrena. Odobrite je da biste završili.`,
   setup_not_approved: (taf: string) => `${taf} još nije postavljen: nije odobren. Odobrite ga da biste završili.`,
+  setup_card_not_approved_unnamed: "taf još nije postavljen: njegova Card nije odobrena. Odobrite je da biste završili.",
+  setup_not_approved_unnamed: "taf još nije postavljen: nije odobren. Odobrite ga da biste završili.",
   approval_no_app_old_iphone: "Ova verzija tafs za iPhone ne može odobriti taf bez aplikacije. Odobrite ga u tafs na Androidu.",
   doing_show: "Pokazujem vam karticu…",
   doing_results: "Postavljam kamo idu rezultati…",

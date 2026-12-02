@@ -32,6 +32,8 @@ export const ur: Partial<Words> = {
   coach_waiting_clear_no: "انہیں رکھیں",
   setup_card_not_approved: (taf: string) => `${taf} ابھی سیٹ اپ نہیں ہوا: اس کا Card منظور نہیں ہوا۔ مکمل کرنے کے لیے اسے منظور کریں۔`,
   setup_not_approved: (taf: string) => `${taf} ابھی سیٹ اپ نہیں ہوا: اسے منظور نہیں کیا گیا۔ مکمل کرنے کے لیے اسے منظور کریں۔`,
+  setup_card_not_approved_unnamed: "taf ابھی سیٹ اپ نہیں ہوا: اس کا Card منظور نہیں ہوا۔ مکمل کرنے کے لیے اسے منظور کریں۔",
+  setup_not_approved_unnamed: "taf ابھی سیٹ اپ نہیں ہوا: اسے منظور نہیں کیا گیا۔ مکمل کرنے کے لیے اسے منظور کریں۔",
   approval_no_app_old_iphone: "tafs کا یہ iPhone ورژن بغیر ایپ والے taf کو منظور نہیں کر سکتا۔ اسے Android پر tafs میں منظور کریں۔",
   approval_out_of_date: "جس چیز کی منظوری مانگی گئی ہے وہ دکھائے جانے کے بعد بدل گئی ہے۔ اسے دوبارہ پڑھیں، پھر منظور کریں۔",
   approval_words_unread: "اس کنکشن کے لیے KIFF کے الفاظ ابھی پڑھے نہیں گئے۔ اسے دوبارہ پڑھیں، پھر منظور کریں۔",

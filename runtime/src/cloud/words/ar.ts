@@ -34,6 +34,8 @@ export const ar: Partial<Words> = {
   coach_waiting_clear_no: "الإبقاء عليها",
   setup_card_not_approved: (taf: string) => `لم يُعدّ ${taf} بعد: لم تتم الموافقة على Card الخاصة به. وافق عليها لإكمال الإعداد.`,
   setup_not_approved: (taf: string) => `لم يُعدّ ${taf} بعد: لم تتم الموافقة عليه. وافق عليه لإكمال الإعداد.`,
+  setup_card_not_approved_unnamed: "لم يُعدّ الـ taf بعد: لم تتم الموافقة على Card الخاصة به. وافق عليها لإكمال الإعداد.",
+  setup_not_approved_unnamed: "لم يُعدّ الـ taf بعد: لم تتم الموافقة عليه. وافق عليه لإكمال الإعداد.",
   approval_no_app_old_iphone: "لا يمكن لهذا الإصدار من tafs على iPhone الموافقة على taf بلا تطبيق. وافق عليه في tafs على Android.",
   approval_out_of_date: "تغيّر ما يُطلب منك الموافقة عليه منذ عرضه. اقرأه مرة أخرى، ثم وافق.",
   approval_words_unread: "لم تُقرأ كلمات KIFF لهذا الاتصال بعد. اقرأه مرة أخرى، ثم وافق.",

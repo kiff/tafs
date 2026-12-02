@@ -8,7 +8,7 @@ import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
 import { AgentsError, type SessionEvent } from "../src/cloud/agents.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
-import { START_TARGET, appRow, sweepBriefs, approvalWaits, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy } from "../src/cloud/handler.js";
+import { START_TARGET, appRow, sweepBriefs, approvalWaits, cardNeverApproved, COACH_FIXES, retriedResults, type ThreadComponent, atMostHourly, calmEnough, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, jobOf, oneLine, withDisclose, SETUP_JOB, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepFirstRuns, sweepStaleCoach, type Taf, trialView, upgradeDefinitions, upgradeTenants, versionBy } from "../src/cloud/handler.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, keys as coachKeys, REPLACES_LINE, TOOLS } from "../src/cloud/coach.js";
@@ -6728,6 +6728,18 @@ describe("Coach's result, handed over by tafs cloud", () => {
 
   // A taf with no app has no Card: its approval card says so, so the answer to a result that came before that approval
   // never says its Card wasn't approved. Both lines are written in the account's language, as kept from its Coach chats.
+  // A result with no name gets each language's own whole sentence: never English "the taf" inside a translated line.
+  it("answers a result with no name in a whole sentence of the reader's language", () => {
+    for (const lang of LANGUAGES) {
+      for (const name of [undefined, "", "   "]) {
+        expect([lang, cardNeverApproved(name, ["t"], lang)]).toEqual([lang, wordsIn(lang).setup_card_not_approved_unnamed]);
+        expect([lang, cardNeverApproved(name, [], lang)]).toEqual([lang, wordsIn(lang).setup_not_approved_unnamed]);
+      }
+      if (lang !== "en") expect(cardNeverApproved(undefined, [], lang), lang).not.toContain("the taf");
+    }
+    expect(cardNeverApproved("Refunds", ["t"], "en")).toBe("Refunds isn't set up yet: its Card wasn't approved. Approve it to finish.");
+  });
+
   it("answers a result whose draft wasn't approved in the account's language, naming a Card only for a taf with an app", async () => {
     const noApp = { type: "result", id: "done", text: "Meeting action items is ready.",
       taf: { agent: "refunds-x", name: "Meeting action items", draft: "drf_s1", kickoff: "List each action item with its owner and due date.", unscheduled: true } };

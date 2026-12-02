@@ -11628,8 +11628,10 @@ const HANDOVER_CARD_WAIT_MS = 15 * 60_000;
  * none: saying its Card wasn't approved would contradict the approval card, which says it has no Card.
  */
 export function cardNeverApproved(name: string | undefined, tools: readonly string[] | undefined, lang: Lang): string {
-  const taf = name?.trim() || "the taf";
+  const taf = name?.trim();
   const w = wordsIn(lang);
+  // A result with no name gets its language's own whole sentence, never English "the taf" inside a translated line.
+  if (!taf) return tools?.length ? w.setup_card_not_approved_unnamed : w.setup_not_approved_unnamed;
   return tools?.length ? w.setup_card_not_approved(taf) : w.setup_not_approved(taf);
 }
 

@@ -45,6 +45,8 @@ export const lt: Words = {
   coach_waiting_clear_no: "Palikti",
   setup_card_not_approved: (taf: string) => `${taf} dar nenustatytas: jo Card nepatvirtinta. Patvirtinkite ją, kad baigtumėte.`,
   setup_not_approved: (taf: string) => `${taf} dar nenustatytas: jis nepatvirtintas. Patvirtinkite jį, kad baigtumėte.`,
+  setup_card_not_approved_unnamed: "taf dar nenustatytas: jo Card nepatvirtinta. Patvirtinkite ją, kad baigtumėte.",
+  setup_not_approved_unnamed: "taf dar nenustatytas: jis nepatvirtintas. Patvirtinkite jį, kad baigtumėte.",
   approval_no_app_old_iphone: "Ši tafs versija iPhone negali patvirtinti taf be programėlės. Patvirtinkite jį tafs programėlėje Android įrenginyje.",
   doing_show: "Rodau jums kortelę…",
   doing_results: "Nustatau, kur keliauja rezultatai…",
