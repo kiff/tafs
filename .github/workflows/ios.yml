@@ -952,10 +952,10 @@ jobs:
 
   testflight:
     needs: [changes, test, ipad, cloud-mac-label]
+    # Only a v* tag, or a dispatch from main that asks to upload: a branch's run never reaches apple-release.
     if: >-
       !cancelled()
       && needs.cloud-mac-label.result != 'failure'
-      # Only a v* tag, or a dispatch from main that asks to upload: a branch's run never reaches apple-release.
       && (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main'))
       && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.changes.outputs.tested == 'true'))
       && (needs.ipad.result == 'success' || (needs.ipad.result == 'skipped' && needs.changes.outputs.ipad_tested == 'true'))
