@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -171,7 +172,7 @@ fun BrandSheet(
       Box(Modifier.weight(1f)) {
         when {
           brand == null -> Unit
-          signing != null -> BrandSign(signing!!, w, logo, sign = sign, onSigned = { signing = null; editing = false }, onFailed = { signing = null })
+          signing != null -> BrandSign(signing!!, w, logo, sign = sign, onSigned = { signing = null; editing = false })
           editing -> BrandEdit(brand, check, upload, onCheck = { signing = it })
           else -> BrandRead(brand, canManage, logo, onEdit = { editing = true })
         }
@@ -333,8 +334,8 @@ private fun BrandEdit(brand: Brand, check: suspend (JsonObject) -> BrandCheck?, 
       }
     }
     BrandSection(null) {
-      field("accent", draft.accent) { draft = draft.copy(accent = it) }
-      field("ink", draft.ink) { draft = draft.copy(ink = it) }
+      ColourField(w.fields["accent"].orEmpty(), "accent", draft.accent) { draft = draft.copy(accent = it) }
+      ColourField(w.fields["ink"].orEmpty(), "ink", draft.ink) { draft = draft.copy(ink = it) }
     }
     BrandSection(w.fields["links"]) {
       draft.links.forEachIndexed { i, (label, url) ->
@@ -381,7 +382,7 @@ private fun BrandEdit(brand: Brand, check: suspend (JsonObject) -> BrandCheck?, 
  * URL, every language's footer, the hosts the mail will link to (ASCII), and tafs cloud's prompt, word for word.
  */
 @Composable
-private fun BrandSign(check: BrandCheck, w: Brand.Words, logo: suspend (String) -> ByteArray?, sign: suspend (BrandCheck) -> Brand, onSigned: () -> Unit, onFailed: () -> Unit) {
+private fun BrandSign(check: BrandCheck, w: Brand.Words, logo: suspend (String) -> ByteArray?, sign: suspend (BrandCheck) -> Brand, onSigned: () -> Unit) {
   val scope = rememberCoroutineScope()
   var busy by remember { mutableStateOf(false) }
   var line by remember { mutableStateOf<String?>(null) }
@@ -448,6 +449,94 @@ private fun BrandSign(check: BrandCheck, w: Brand.Words, logo: suspend (String) 
     )
     }
   }
+}
+
+const val BRAND_SWATCH = "brand.swatch"
+const val BRAND_PICKER = "brand.picker"
+
+/**
+ * A kit colour: its hex field, and beside it a swatch that opens a picker (hue, saturation, brightness), as the iPhone's
+ * `ColorPicker` and the Mac's colour panel. Picking writes `#rrggbb`, lowercase, into the same field, so what tafs cloud checks
+ * and the owner signs is the hex drawn, never a value the picker holds on its own. The field stays editable.
+ */
+@Composable
+private fun ColourField(label: String, key: String, value: String, onChange: (String) -> Unit) {
+  var picking by remember { mutableStateOf(false) }
+  Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    OutlinedTextField(value, driveTyped(onChange), label = { Text(label) }, singleLine = true, modifier = Modifier.weight(1f).testTag("brand.field.$key"))
+    val shape = RoundedCornerShape(10.dp)
+    Box(
+      Modifier.size(48.dp).clip(shape).background(swatch(value.lowercase()) ?: Theme.raised).border(BorderStroke(1.dp, Theme.line), shape)
+        .testTag("$BRAND_SWATCH.$key").tapping { picking = true },
+    )
+  }
+  if (picking) ColourPicker(label, value, onPick = { onChange(it); picking = false }, onClose = { picking = false })
+}
+
+/** The picker: hue, saturation and brightness, with the colour and its hex as they'll be written. */
+@Composable
+private fun ColourPicker(label: String, start: String, onPick: (String) -> Unit, onClose: () -> Unit) {
+  val hsv = remember(start) { hsvOf(start) }
+  var h by remember { mutableStateOf(hsv[0]) }
+  var s by remember { mutableStateOf(hsv[1]) }
+  var v by remember { mutableStateOf(hsv[2]) }
+  val hex = hexOf(h, s, v)
+  bot.tafs.app.drive.DriveAlert(
+    onDismissRequest = onClose,
+    confirmButton = { TextButton({ onPick(hex) }, Modifier.testTag("$BRAND_PICKER.done")) { Text(Words.Common.done, color = Theme.amberText) } },
+    dismissButton = { TextButton(onClose) { Text(Words.Common.cancel, color = Theme.soft) } },
+    title = { Text(label) },
+    text = {
+      Column(Modifier.testTag(BRAND_PICKER), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+          Box(Modifier.size(48.dp).clip(RoundedCornerShape(10.dp)).background(swatch(hex) ?: Theme.raised).border(BorderStroke(1.dp, Theme.line), RoundedCornerShape(10.dp)))
+          Text(hex, style = scaled(18, color = Theme.ink, mono = true))
+        }
+        // Hue over a rainbow, then saturation and brightness over this hue's own range.
+        GradientSlider(h / 360f, (0..6).map { swatch(hexOf(it * 60f, 1f, 1f))!! }) { h = it * 360f }
+        GradientSlider(s, listOf(swatch(hexOf(h, 0f, v))!!, swatch(hexOf(h, 1f, v))!!)) { s = it }
+        GradientSlider(v, listOf(Color.Black, swatch(hexOf(h, s, 1f))!!)) { v = it }
+      }
+    },
+  )
+}
+
+@Composable
+private fun GradientSlider(value: Float, stops: List<Color>, onChange: (Float) -> Unit) {
+  Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp).height(10.dp).clip(RoundedCornerShape(5.dp))
+      .background(androidx.compose.ui.graphics.Brush.horizontalGradient(stops)))
+    androidx.compose.material3.Slider(value, onChange, colors = androidx.compose.material3.SliderDefaults.colors(
+      activeTrackColor = Color.Transparent, inactiveTrackColor = Color.Transparent, thumbColor = Theme.ink))
+  }
+}
+
+/** A `#rrggbb` as hue (0–360), saturation and value (0–1); a mid grey for any other shape, so the picker opens somewhere. */
+internal fun hsvOf(hex: String): FloatArray {
+  val c = Brand.colour(hex) ?: return floatArrayOf(0f, 0f, 0.5f)
+  val r = (c shr 16 and 0xff) / 255f; val g = (c shr 8 and 0xff) / 255f; val b = (c and 0xff) / 255f
+  val max = maxOf(r, g, b); val min = minOf(r, g, b); val d = max - min
+  val h = when {
+    d == 0f -> 0f
+    max == r -> 60f * (((g - b) / d) % 6f)
+    max == g -> 60f * ((b - r) / d + 2f)
+    else -> 60f * ((r - g) / d + 4f)
+  }.let { if (it < 0f) it + 360f else it }
+  return floatArrayOf(h, if (max == 0f) 0f else d / max, max)
+}
+
+/** Hue, saturation and value as `#rrggbb`, lowercase: what the field holds and tafs cloud checks. */
+internal fun hexOf(h: Float, s: Float, v: Float): String {
+  val hh = ((h % 360f) + 360f) % 360f
+  val c = v.coerceIn(0f, 1f) * s.coerceIn(0f, 1f)
+  val x = c * (1 - kotlin.math.abs((hh / 60f) % 2f - 1))
+  val m = v.coerceIn(0f, 1f) - c
+  val (r, g, b) = when ((hh / 60f).toInt()) {
+    0 -> Triple(c, x, 0f); 1 -> Triple(x, c, 0f); 2 -> Triple(0f, c, x)
+    3 -> Triple(0f, x, c); 4 -> Triple(x, 0f, c); else -> Triple(c, 0f, x)
+  }
+  fun byte(f: Float) = kotlin.math.round((f + m) * 255f).toInt().coerceIn(0, 255)
+  return "#%02x%02x%02x".format(byte(r), byte(g), byte(b))
 }
 
 /** Reads at most [max] bytes (InputStream.readNBytes is API 33; the app runs from API 30). */
