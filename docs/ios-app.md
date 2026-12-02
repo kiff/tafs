@@ -1734,7 +1734,8 @@ canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
 - **`listing`:** writes the store listing for every locale folder under `ios/store/listing/<locale>/` (`name.txt` and
   `subtitle.txt` to the app info's localization; `description.txt`, `keywords.txt` and `promotional_text.txt` to the version's,
   with What's New from `ios/store/whats-new/<version>/<locale>.txt`). A locale App Store Connect doesn't have yet is created.
-  Every field is checked against App Store Connect's limit (30, 30, 4,000, 100, 170) before any is written; an absent file
+  Every field is checked against App Store Connect's limit (30, 30, 4,000, 100 UTF-8 bytes for keywords, 170) before any is
+  written, and every folder must be an App Store Connect locale (`locales` narrows the run to some); an absent file
   leaves that field as it is, an empty one is refused. The version must still be `PREPARE_FOR_SUBMISSION`; every field is
   read back, and nothing is submitted.
 - **New subscriptions go in with their version:** `submit` takes `products`, the subscriptions' product ids. Each one named

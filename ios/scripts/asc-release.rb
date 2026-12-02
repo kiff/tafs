@@ -111,6 +111,11 @@ module AscRelease
 
   # Where each listing field goes, and App Store Connect's limit for it.
   APP_INFO_FIELDS = { "name" => ["name", 30], "subtitle" => ["subtitle", 30] }.freeze
+  # App Store Connect's listing locales: a folder named anything else is refused.
+  LOCALES = %w[ar-SA ca cs da de-DE el en-AU en-CA en-GB en-US es-ES es-MX fi fr-CA fr-FR he hi hr hu id it ja ko ms nl-NL no
+               pl pt-BR pt-PT ro ru sk sv th tr uk vi zh-Hans zh-Hant].freeze
+  # Keywords are limited in UTF-8 bytes, as App Store Connect counts them; the other fields in characters.
+  BYTE_LIMITED = %w[keywords].freeze
   VERSION_FIELDS = { "description" => ["description", 4000], "keywords" => ["keywords", 100],
                      "promotional_text" => ["promotionalText", 170], "whats_new" => ["whatsNew", 4000] }.freeze
 
@@ -122,11 +127,13 @@ module AscRelease
     whats_new.each { |l, t| (fields[l] ||= {})["whats_new"] = t }
     raise Failure, "no listing for #{version}: nothing was written" if fields.empty?
     problems = fields.flat_map do |locale, f|
+      next ["#{locale} isn't an App Store Connect locale"] unless LOCALES.include?(locale)
       f.map do |name, text|
         field = APP_INFO_FIELDS[name] || VERSION_FIELDS[name]
+        size, unit = BYTE_LIMITED.include?(name) ? [text.strip.bytesize, "bytes"] : [text.strip.length, "characters"]
         if field.nil? then "#{locale}/#{name} isn't a listing field"
         elsif text.strip.empty? then "#{locale}/#{name} is empty"
-        elsif text.length > field[1] then "#{locale}/#{name} is #{text.length} characters, over #{field[1]}"
+        elsif size > field[1] then "#{locale}/#{name} is #{size} #{unit}, over #{field[1]}"
         end
       end.compact
     end
@@ -266,7 +273,7 @@ if $PROGRAM_NAME == __FILE__
     [status, data]
   end
   begin
-    action, platform, version, confirm, build, folder, product_list, listing_folder, news_folder = ARGV
+    action, platform, version, confirm, build, folder, product_list, listing_folder, news_folder, locale_list = ARGV
     products = product_list.to_s.split(",").map(&:strip).reject(&:empty?)
     raise AscRelease::Failure, "a product id reads like bot.tafs.soloplus.monthly" unless products.all? { |p| p.match?(/\A[a-z0-9][a-z0-9.]{0,99}\z/) }
     whats_new = {}
@@ -281,13 +288,20 @@ if $PROGRAM_NAME == __FILE__
     listing = {}
     if action == "listing"
       raise AscRelease::Failure, "no listing folder" unless listing_folder && File.directory?(listing_folder)
+      only = locale_list.to_s.split(",").map(&:strip).reject(&:empty?)
+      bad = only.reject { |l| AscRelease::LOCALES.include?(l) && File.directory?(File.join(listing_folder, l)) }
+      raise AscRelease::Failure, "#{bad.join(", ")}: not a listing locale with a folder" unless bad.empty?
       Dir.glob(File.join(listing_folder, "*")).select { |d| File.directory?(d) }.sort.each do |dir|
         locale = File.basename(dir)
-        raise AscRelease::Failure, "a listing folder isn't named by its locale" unless locale.match?(/\A[a-z]{2,3}(-[A-Za-z]{2,4})?\z/)
+        next unless only.empty? || only.include?(locale)
+        raise AscRelease::Failure, "#{locale} isn't an App Store Connect locale" unless AscRelease::LOCALES.include?(locale)
         listing[locale] = Dir.glob(File.join(dir, "*.txt")).sort.to_h { |f| [File.basename(f, ".txt"), File.read(f, encoding: "UTF-8")] }
       end
       if news_folder && File.directory?(news_folder)
-        Dir.glob(File.join(news_folder, "*.txt")).sort.each { |f| whats_new[File.basename(f, ".txt")] = File.read(f, encoding: "UTF-8").strip }
+        Dir.glob(File.join(news_folder, "*.txt")).sort.each do |f|
+          locale = File.basename(f, ".txt")
+          whats_new[locale] = File.read(f, encoding: "UTF-8").strip if only.empty? || only.include?(locale)
+        end
       end
     end
     AscRelease.run(api, action, platform, version, confirm, build: build, whats_new: whats_new, products: products, listing: listing)

@@ -316,11 +316,18 @@ class AscListingTest < Minitest::Test
 
   def test_a_field_over_its_limit_empty_or_unknown_stops_everything_before_any_write
     [{ "fr-FR" => FR.merge("name" => "x" * 31) }, { "fr-FR" => FR.merge("keywords" => "k" * 101) },
-     { "fr-FR" => FR.merge("subtitle" => "  ") }, { "fr-FR" => FR.merge("price" => "free") }].each do |l|
+     { "fr-FR" => FR.merge("subtitle" => "  ") }, { "fr-FR" => FR.merge("price" => "free") },
+     { "ja" => { "keywords" => "タスク" * 12 } }, { "xx-YY" => { "name" => "tafs" } }].each do |l|
       api, calls, = fake
       assert_raises(AscRelease::Failure) { listing(api, l) }
       assert_equal ["get"], calls.map(&:first).uniq
     end
+  end
+
+  def test_keywords_count_bytes_the_rest_characters
+    api, = fake
+    # 33 CJK characters are 99 bytes: within keywords' 100. A 30-character Japanese name is within its 30 characters.
+    listing(api, { "ja" => { "keywords" => "タ" * 33, "name" => "タ" * 30 } })
   end
 
   def test_listing_only_touches_a_version_still_being_prepared

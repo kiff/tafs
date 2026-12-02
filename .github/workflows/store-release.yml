@@ -30,6 +30,10 @@ on:
         description: "prepare only: the TestFlight build number to attach (4792)"
         type: string
         required: false
+      locales:
+        description: "listing only: the App Store Connect locales to write, comma-separated (fr-FR,ja); empty writes every folder under ios/store/listing/"
+        type: string
+        required: false
       products:
         description: "submit only: the new subscriptions that go in with the version, by product id, comma-separated (bot.tafs.soloplus.monthly,bot.tafs.solomax.monthly). Any subscription ready to submit and not named stops the run."
         type: string
@@ -58,7 +62,9 @@ jobs:
           CONFIRM: ${{ inputs.confirm }}
           BUILD: ${{ inputs.build }}
           PRODUCTS: ${{ inputs.products }}
+          LOCALES: ${{ inputs.locales }}
         run: |
+          [[ -z "$LOCALES" || "$LOCALES" =~ ^[a-z]{2,3}(-[A-Za-z]{2,4})?(,[a-z]{2,3}(-[A-Za-z]{2,4})?)*$ ]] || { echo "::error::locales are App Store Connect codes, comma-separated"; exit 1; }
           [[ -z "$PRODUCTS" || "$PRODUCTS" =~ ^[a-z0-9][a-z0-9.]{0,99}(,[a-z0-9][a-z0-9.]{0,99})*$ ]] || { echo "::error::products are product ids, comma-separated"; exit 1; }
           [[ "$MODE" == release || "$MODE" == submit || "$MODE" == prepare || "$MODE" == listing ]] || { echo "::error::mode is prepare, listing, submit or release"; exit 1; }
           if [[ "$MODE" == prepare ]]; then [[ "$BUILD" =~ ^[0-9]{1,9}$ ]] || { echo "::error::prepare needs the build number"; exit 1; }; fi
@@ -101,8 +107,9 @@ jobs:
           CONFIRM: ${{ inputs.confirm }}
           BUILD: ${{ inputs.build }}
           PRODUCTS: ${{ inputs.products }}
+          LOCALES: ${{ inputs.locales }}
         run: |
-          ruby ios/scripts/asc-release.rb "$MODE" "$PLATFORM" "$VERSION" "$CONFIRM" "$BUILD" "ios/store/whats-new/$VERSION" "$PRODUCTS" "ios/store/listing" "ios/store/whats-new/$VERSION" | tee "$RUNNER_TEMP/release.txt"
+          ruby ios/scripts/asc-release.rb "$MODE" "$PLATFORM" "$VERSION" "$CONFIRM" "$BUILD" "ios/store/whats-new/$VERSION" "$PRODUCTS" "ios/store/listing" "ios/store/whats-new/$VERSION" "$LOCALES" | tee "$RUNNER_TEMP/release.txt"
           { echo '```'; cat "$RUNNER_TEMP/release.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove the key
