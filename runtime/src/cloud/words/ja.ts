@@ -50,6 +50,8 @@ export const ja: Words = {
   coach_waiting_clear_title: (n: number) => `待機中のCoachのチャット${n}件を終了しますか？`,
   coach_waiting_clear_text: "何も承認・送信されません。各チャットは終了し、チャットで求めた接続のうち、どのtafも使っていないものは取り下げられます。",
   coach_waiting_clear_no: "残す",
+  setup_card_not_approved: (taf: string) => `${taf}はまだ設定されていません。Cardが承認されていません。完了するには承認してください。`,
+  setup_not_approved: (taf: string) => `${taf}はまだ設定されていません。承認されていません。完了するには承認してください。`,
   doing_show: "カードを表示しています…",
   doing_results: "結果の送信先を設定しています…",
   doing_memory: "メモを確認しています…",

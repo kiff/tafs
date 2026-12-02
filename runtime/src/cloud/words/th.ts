@@ -43,6 +43,8 @@ export const th: Words = {
   coach_waiting_clear_title: (n: number) => `จบแชต Coach ที่รออยู่ ${n} รายการหรือไม่`,
   coach_waiting_clear_text: "จะไม่มีสิ่งใดถูกอนุมัติหรือส่ง แชตแต่ละรายการจะจบลง และการเชื่อมต่อที่แชตนั้นขอไว้ซึ่งไม่มี taf ใดใช้จะถูกถอนกลับ",
   coach_waiting_clear_no: "เก็บไว้",
+  setup_card_not_approved: (taf: string) => `${taf} ยังตั้งค่าไม่เสร็จ: Card ของมันยังไม่ได้รับอนุมัติ อนุมัติเพื่อให้เสร็จ`,
+  setup_not_approved: (taf: string) => `${taf} ยังตั้งค่าไม่เสร็จ: ยังไม่ได้รับอนุมัติ อนุมัติเพื่อให้เสร็จ`,
   doing_show: "กำลังแสดงการ์ดให้คุณดู…",
   doing_results: "กำลังตั้งค่าว่าผลลัพธ์ไปที่ใด…",
   doing_memory: "กำลังอ่านบันทึกของมัน…",

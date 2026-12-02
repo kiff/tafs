@@ -43,6 +43,8 @@ export const tr: Words = {
   coach_waiting_clear_title: (n: number) => `Bekleyen ${n} Coach sohbeti sonlandırılsın mı?`,
   coach_waiting_clear_text: "Hiçbir şey onaylanmaz veya gönderilmez. Her sohbet sona erer ve istediği, hiçbir taf'ın kullanmadığı bir bağlantı geri çekilir.",
   coach_waiting_clear_no: "Tut",
+  setup_card_not_approved: (taf: string) => `${taf} henüz kurulmadı: Card'ı onaylanmadı. Bitirmek için onaylayın.`,
+  setup_not_approved: (taf: string) => `${taf} henüz kurulmadı: onaylanmadı. Bitirmek için onaylayın.`,
   doing_show: "Size bir kart gösteriyorum…",
   doing_results: "Sonuçların nereye gideceğini ayarlıyorum…",
   doing_memory: "Notlarına göz atıyorum…",

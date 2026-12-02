@@ -43,6 +43,8 @@ export const bg: Words = {
   coach_waiting_clear_title: (n: number) => `Да приключите ли ${n} чакащи чата с Coach?`,
   coach_waiting_clear_text: "Нищо не се одобрява и не се изпраща. Всеки чат приключва, а връзка, която е поискал и която никой taf не използва, се оттегля.",
   coach_waiting_clear_no: "Запазване",
+  setup_card_not_approved: (taf: string) => `${taf} още не е настроен: картата му Card не е одобрена. Одобрете я, за да завършите.`,
+  setup_not_approved: (taf: string) => `${taf} още не е настроен: не е одобрен. Одобрете го, за да завършите.`,
   doing_show: "Показвам ви карта…",
   doing_results: "Настройвам къде отиват резултатите…",
   doing_memory: "Преглеждам бележките му…",

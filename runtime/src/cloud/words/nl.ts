@@ -47,6 +47,8 @@ export const nl: Words = {
   coach_waiting_clear_title: (n: number) => `${n} wachtende Coach-chats beëindigen?`,
   coach_waiting_clear_text: "Er wordt niets goedgekeurd of verstuurd. Elke chat stopt, en een koppeling die hij vroeg en die geen taf gebruikt, wordt ingetrokken.",
   coach_waiting_clear_no: "Behouden",
+  setup_card_not_approved: (taf: string) => `${taf} is nog niet ingesteld: de Card ervan is niet goedgekeurd. Keur goed om af te ronden.`,
+  setup_not_approved: (taf: string) => `${taf} is nog niet ingesteld: het is niet goedgekeurd. Keur goed om af te ronden.`,
   doing_show: "Ik laat je iets zien…",
   doing_results: "Ik stel in waar de resultaten heen gaan…",
   doing_memory: "Ik loop de notities door…",

@@ -43,6 +43,8 @@ export const hr: Words = {
   coach_waiting_clear_title: (n: number) => `Završiti ${n} razgovora s Coachom koji čekaju?`,
   coach_waiting_clear_text: "Ništa se ne odobrava niti šalje. Svaki razgovor završava, a veza koju je tražio, a koju nijedan taf ne koristi, povlači se.",
   coach_waiting_clear_no: "Zadržite",
+  setup_card_not_approved: (taf: string) => `${taf} još nije postavljen: njegova Card nije odobrena. Odobrite je da biste završili.`,
+  setup_not_approved: (taf: string) => `${taf} još nije postavljen: nije odobren. Odobrite ga da biste završili.`,
   doing_show: "Pokazujem vam karticu…",
   doing_results: "Postavljam kamo idu rezultati…",
   doing_memory: "Prolazim kroz njegove bilješke…",
