@@ -51,6 +51,7 @@
   "billing.pack_adds_credits_once_never": "Paketler aýyň kredidi gutaranda üçin. Paket kredidi bir gezek goşýar we olaryň möhleti hiç haçan gutarmaýar. Her aýyň kredidi ilki ulanylýar, soňra paketleriňki.",
   "billing.pending_credits": "Satyn alma tassyklama garaşýar. Ol gutarandan soň kreditleriňiz goşulýar.",
   "billing.plan_could_not_read_kiff": "Meýilnama KIFF-den okalyp bilinmedi: {why}",
+  "billing.plan_subscription_one_charged_your": "{plan} {price} bahadan bir {period} abunadyr, Apple hasabyňyzdan alynýar. Ol siz ýatyrýançaňyz her {period_2} täzelenýär.",
   "billing.play_cant_sell": "Google Play bu telefonda satyp bilmeýär, şonuň üçin bu ýerde hiç zat satyn alyp bolmaýar.",
   "billing.play_couldnt_open": "Google Play satyn almany açyp bilmedi.",
   "billing.play_couldnt_read": "Google Play okalyp bilinmedi.",

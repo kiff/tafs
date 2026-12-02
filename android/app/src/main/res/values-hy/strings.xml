@@ -234,6 +234,7 @@
     <string name="billing_pack_adds_credits_once_never">Փաթեթները նախատեսված են այն դեպքի համար, երբ ամսվա կրեդիտները վերջանում են։ Փաթեթը կրեդիտներ է ավելացնում մեկ անգամ, և դրանք երբեք չեն սպառվում։ Առաջինը օգտագործվում են յուրաքանչյուր ամսվա կրեդիտները, ապա՝ փաթեթներինը։</string>
     <string name="billing_pending_credits">Գնումը սպասում է հաստատման։ Ձեր կրեդիտները կավելանան, հենց ավարտվի։</string>
     <string name="billing_plan_could_not_read_kiff">Պլանը չկարողացավ կարդացվել KIFF-ից՝ %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s-ն բաժանորդագրություն է մեկ ժամանակահատվածով (%2$s) %3$s-ով, որը գանձվում է ձեր Apple հաշվից։ Նորացվում է յուրաքանչյուր ժամանակահատվածում (%4$s), մինչև չեղարկեք։</string>
     <string name="billing_play_cant_sell">Google Play-ը չի կարող վաճառել այս հեռախոսում, ուստի այստեղ ոչինչ չի կարելի գնել։</string>
     <string name="billing_play_couldnt_open">Google Play-ը չկարողացավ բացել գնումը։</string>
     <string name="billing_play_couldnt_read">Google Play-ը չկարողացավ կարդացվել։</string>

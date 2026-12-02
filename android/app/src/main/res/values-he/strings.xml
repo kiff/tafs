@@ -241,6 +241,7 @@
     <string name="billing_pack_adds_credits_once_never">חבילות מיועדות למקרה שהקרדיטים של החודש נגמרים. חבילה מוסיפה קרדיטים פעם אחת, והם לא פגים. הקרדיטים של כל חודש נצרכים קודם, ואחריהם אלה של החבילות.</string>
     <string name="billing_pending_credits">הרכישה ממתינה לאישור. הקרדיטים שלך יתווספו כשהיא תושלם.</string>
     <string name="billing_plan_could_not_read_kiff">לא ניתן היה לקרוא את התוכנית מ-KIFF: %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s הוא מנוי של %2$s אחד ב-%3$s, המחויב בחשבון Apple שלך. הוא מתחדש כל %4$s עד שתבטל.</string>
     <string name="billing_play_cant_sell">Google Play לא יכול למכור בטלפון הזה, ולכן אי אפשר לקנות כאן כלום.</string>
     <string name="billing_play_couldnt_open">Google Play לא הצליח לפתוח את הרכישה.</string>
     <string name="billing_play_couldnt_read">לא ניתן היה לקרוא את Google Play.</string>

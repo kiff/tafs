@@ -241,6 +241,7 @@
     <string name="billing_pack_adds_credits_once_never">Paketai skirti tada, kai baigiasi mėnesio kreditai. Paketas prideda kreditų vieną kartą, ir jie nenustoja galioti. Pirmiausia naudojami mėnesio kreditai, paskui – paketų.</string>
     <string name="billing_pending_credits">Pirkinys laukia patvirtinimo. Kreditai bus pridėti, kai jis bus užbaigtas.</string>
     <string name="billing_plan_could_not_read_kiff">Nepavyko nuskaityti plano iš KIFF: %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s – %3$s per %2$s prenumerata, mokama iš jūsų Apple paskyros. Ji atnaujinama kas %4$s, kol jos neatšauksite.</string>
     <string name="billing_play_cant_sell">Google Play šiame telefone negali parduoti, todėl čia nieko nusipirkti negalima.</string>
     <string name="billing_play_couldnt_open">Google Play nepavyko atidaryti pirkinio.</string>
     <string name="billing_play_couldnt_read">Nepavyko nuskaityti Google Play.</string>

@@ -248,6 +248,7 @@
     <string name="billing_pack_adds_credits_once_never">Paketi so za primer, ko zmanjka kreditov meseca. Paket enkrat doda kredite in ti nikoli ne potečejo. Najprej se porabijo krediti vsakega meseca, nato tisti iz paketov.</string>
     <string name="billing_pending_credits">Nakup čaka na odobritev. Krediti se dodajo, ko bo opravljen.</string>
     <string name="billing_plan_could_not_read_kiff">Paketa ni bilo mogoče prebrati iz KIFF: %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s je naročnina za en %2$s po %3$s, ki se zaračuna vašemu računu Apple. Podaljša se vsak %4$s, dokler je ne prekličete.</string>
     <string name="billing_play_cant_sell">Google Play v tem telefonu ne more prodajati, zato tu ni mogoče nič kupiti.</string>
     <string name="billing_play_couldnt_open">Google Play nakupa ni mogel odpreti.</string>
     <string name="billing_play_couldnt_read">Google Play ni bilo mogoče prebrati.</string>

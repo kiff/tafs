@@ -47,6 +47,7 @@
   "billing.pack_adds_credits_once_never": "パックは、その月のクレジットを使い切ったときのためのものです。パックはクレジットを1回追加し、有効期限はありません。毎月のクレジットを先に使い、その後パックのクレジットを使います。",
   "billing.pending_credits": "購入は承認待ちです。完了するとクレジットが追加されます。",
   "billing.plan_could_not_read_kiff": "KIFFからプランを読み込めませんでした：{why}",
+  "billing.plan_subscription_one_charged_your": "{plan}は{price}の{period}単位のサブスクリプションで、Apple IDに請求されます。解約するまで{period_2}ごとに更新されます。",
   "billing.play_cant_sell": "このスマートフォンではGoogle Playが販売できないため、ここでは何も購入できません。",
   "billing.play_couldnt_open": "Google Playで購入を開けませんでした。",
   "billing.play_couldnt_read": "Google Playを読み込めませんでした。",

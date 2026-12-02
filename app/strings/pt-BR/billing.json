@@ -10,6 +10,7 @@
   "billing.only_someone_who_manages_account": "Só quem gerencia o faturamento da conta compra créditos.",
   "billing.pack_adds_credits_once_never": "Os pacotes são para quando os créditos de um mês acabam. Um pacote adiciona créditos uma vez, e eles nunca expiram. Os créditos de cada mês são usados primeiro, depois os dos pacotes.",
   "billing.pending_credits": "A compra está aguardando aprovação. Os seus créditos são adicionados quando ela for concluída.",
+  "billing.plan_subscription_one_charged_your": "O {plan} é uma assinatura por {period}, a {price}, cobrada na sua conta Apple. É renovada a cada {period_2} até você cancelar.",
   "billing.play_unreachable": "Não foi possível contatar o Google Play. Tente novamente.",
   "billing.solo_on": "O Solo está ativo: 500 créditos todo mês para as execuções dos seus tafs, Coach incluído.",
   "billing.solo_subscription_one_charged_your": "O Solo é uma assinatura por {period}, a {price}, cobrada na sua conta Apple. É renovada a cada {period_2} até você cancelar.",

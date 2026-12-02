@@ -33,10 +33,10 @@ import { handedByOf, requestDetail } from "./request.js";
 import { checkNoMoneyPlace, type VendorPlace, vendorPlace } from "./places.js";
 import { type DeadHandoff, deadHandoffs, deliveredLine, deliveriesOf, type DeliveryContext, deliveryViews, sendDeliveryAgain, settleEveryTaf, settleRuns, sweepDeliveries as sweepRunDeliveries } from "./delivery.js";
 import { allowOffer } from "./allow.js";
-import { type CatalogApp, ConnectError, listApps, type Proof, startApp, validLogin } from "./connect.js";
+import { type CatalogApp, ConnectError, listApps, type Proof, qontoOffered, startApp, validLogin } from "./connect.js";
 import { sheetOf, takesKey } from "./sheet.js";
 import { type CoachState, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
-import { connectsOf, galleryFor, type GalleryView, iconsFor, noRecipes, recipesFor, type RecipesView, suggestionWords, type Suggestions, welcomeVideo, withApps } from "./recipes.js";
+import { connectsFor, connectsOf, galleryFor, type GalleryView, iconsFor, noRecipes, recipesFor, type RecipesView, suggestionWords, type Suggestions, welcomeVideo, withApps } from "./recipes.js";
 import { logoFor, type LogoDeps, nameLogos, reencode as reencodeLogo } from "./logos.js";
 import { BRAND, brandKeys, fitted, LOGO_DRAWN_STEPS_PX, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, kitShape, type KitSlots, URL_SLOTS, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
 import { late, lateAlert, oldestWaiting, PROMISE_MAX_HOURS, waitingView } from "./waiting.js";
@@ -45,7 +45,7 @@ import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAp
 import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./calendar.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
-import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, connectionAgents, connectionLines, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, accountConnectionsAndChromes, browserLine, chromeLine, tafPageSites } from "./connections.js";
+import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, connectionAgents, connectionLines, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, accountConnectionsAndChromes, browserLine, chromeLine, qontoLine, tafPageSites } from "./connections.js";
 import { maskedPath, normalHost, onSites, pageSiteRefused } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
 import { COACH_CARDS, COACH_LINES, coachCardsDraft, coachConnect, coachToolsPlan, coachToolsStep, type CoachCall, type CoachStore, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
@@ -5418,7 +5418,7 @@ async function startConnections(me: KIFFIdentity, event: HTTPEvent, deps: Deps):
     // likewise, with whether it pays, so Coach's rules for a browser that can't pay carry no payment line (kiff/tafs#2238).
     // A signed-in connection no taf uses (an earlier conversation's, whose taf was never made) is offered too, by its vendor.
     const live = new Set(records.filter((t) => !t.removing && t.kiffAgent).map((t) => t.kiffAgent!));
-    return { lines: [...connectionLines(conns, tafs, live), ...chromeLine(chromes), ...browserLine(browser)], guides };
+    return { lines: [...connectionLines(conns, tafs, live), ...chromeLine(chromes), ...browserLine(browser), ...qontoLine(qontoOffered(me.tenantID))], guides };
   } catch (err) {
     console.error(`coach connections for ${me.tenantID}:`, err);
     return { lines: [], guides: [] };
@@ -11628,8 +11628,10 @@ const HANDOVER_CARD_WAIT_MS = 15 * 60_000;
  * none: saying its Card wasn't approved would contradict the approval card, which says it has no Card.
  */
 export function cardNeverApproved(name: string | undefined, tools: readonly string[] | undefined, lang: Lang): string {
-  const taf = name?.trim() || "the taf";
+  const taf = name?.trim();
   const w = wordsIn(lang);
+  // A result with no name gets its language's own whole sentence, never English "the taf" inside a translated line.
+  if (!taf) return tools?.length ? w.setup_card_not_approved_unnamed : w.setup_not_approved_unnamed;
   return tools?.length ? w.setup_card_not_approved(taf) : w.setup_not_approved(taf);
 }
 
@@ -13330,7 +13332,7 @@ async function recipes(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<
   if (suggestions.reason !== "on") return { ...noRecipes(suggestions, lang, manages), ...welcomeVideo() };
   const read = await wholeCatalog(event, me, deps);
   const catalog = read?.apps;
-  const connects = connectsOf(read, provedFromCatalog());
+  const connects = connectsFor(connectsOf(read, provedFromCatalog()), me.tenantID);
   const view = recipesFor(catalog, lang, manages, connects);
   const logos = await nameLogos(deps.coach, iconsFor(view.recipes, catalog), new Date());
   const running = manages ? (await runningRecipes(me, deps)).running : undefined;
@@ -13347,7 +13349,7 @@ async function gallery(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<
   const manages = me.capabilities.includes("cards.manage");
   const [read, suggestions, tafs] = await Promise.all([wholeCatalog(event, me, deps), suggestionsOf(me, deps, lang), runningRecipes(me, deps)]);
   const catalog = read?.apps;
-  const connects = connectsOf(read, provedFromCatalog());
+  const connects = connectsFor(connectsOf(read, provedFromCatalog()), me.tenantID);
   const all = recipesFor(catalog, lang, manages, connects).recipes;
   const logos = await nameLogos(deps.coach, iconsFor(all, catalog), new Date());
   return galleryFor(catalog, lang, { manages, live: tafs.live, suggestions: suggestions.show, ...(manages ? { running: tafs.running } : {}) }, logos, connects);

@@ -248,6 +248,7 @@
     <string name="billing_pack_adds_credits_once_never">Pakiety są na wypadek, gdy skończą się kredyty z danego miesiąca. Pakiet dodaje kredyty jednorazowo i nigdy nie wygasają. Najpierw zużywane są kredyty z miesiąca, potem z pakietów.</string>
     <string name="billing_pending_credits">Zakup czeka na zatwierdzenie. Twoje kredyty zostaną dodane, gdy się zakończy.</string>
     <string name="billing_plan_could_not_read_kiff">Nie udało się odczytać planu z KIFF: %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s to subskrypcja na okres %2$s za %3$s, pobierana z Twojego konta Apple. Odnawia się co %4$s, dopóki jej nie anulujesz.</string>
     <string name="billing_play_cant_sell">Google Play nie może sprzedawać na tym telefonie, więc nic nie można tu kupić.</string>
     <string name="billing_play_couldnt_open">Google Play nie mógł otworzyć zakupu.</string>
     <string name="billing_play_couldnt_read">Nie udało się odczytać Google Play.</string>

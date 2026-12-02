@@ -234,6 +234,7 @@
     <string name="billing_pack_adds_credits_once_never">Багц нь сарын кредит дуусах үед зориулагдсан. Багц кредитийг нэг удаа нэмдэг бөгөөд тэдгээрийн хугацаа хэзээ ч дуусдаггүй. Сар бүрийн кредит эхэлж, дараа нь багцуудынх ашиглагдана.</string>
     <string name="billing_pending_credits">Худалдан авалт зөвшөөрлийг хүлээж байна. Дууссаны дараа таны кредит нэмэгдэнэ.</string>
     <string name="billing_plan_could_not_read_kiff">Багцыг KIFF-ээс уншиж чадсангүй: %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s бол %2$s-ийн захиалга, үнэ %3$s, таны Apple бүртгэлээс төлөгдөнө. Та цуцлах хүртэл %4$s бүр сунгагдана.</string>
     <string name="billing_play_cant_sell">Google Play энэ утсан дээр зарж чадахгүй тул энд юу ч худалдаж авах боломжгүй.</string>
     <string name="billing_play_couldnt_open">Google Play худалдан авалтыг нээж чадсангүй.</string>
     <string name="billing_play_couldnt_read">Google Play-ийг унших боломжгүй байлаа.</string>

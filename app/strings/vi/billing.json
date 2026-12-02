@@ -47,6 +47,7 @@
   "billing.pack_adds_credits_once_never": "Gói dùng khi tín dụng của tháng đã hết. Một gói thêm tín dụng một lần và chúng không bao giờ hết hạn. Tín dụng của mỗi tháng được dùng trước, rồi đến tín dụng của các gói.",
   "billing.pending_credits": "Giao dịch mua đang chờ phê duyệt. Tín dụng của bạn được thêm khi hoàn tất.",
   "billing.plan_could_not_read_kiff": "Không thể đọc gói từ KIFF: {why}",
+  "billing.plan_subscription_one_charged_your": "{plan} là gói đăng ký {price} / {period}, tính vào tài khoản Apple của bạn. Tự gia hạn vào cuối mỗi kỳ ({period_2}) cho đến khi bạn hủy.",
   "billing.play_cant_sell": "Google Play không thể bán trên điện thoại này nên không thể mua gì ở đây.",
   "billing.play_couldnt_open": "Google Play không mở được giao dịch mua.",
   "billing.play_couldnt_read": "Không thể đọc Google Play.",

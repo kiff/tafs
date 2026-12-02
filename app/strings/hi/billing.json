@@ -51,6 +51,7 @@
   "billing.pack_adds_credits_once_never": "पैक तब के लिए हैं जब महीने के क्रेडिट खत्म हो जाएँ। पैक एक बार क्रेडिट जोड़ता है, और उनकी अवधि कभी खत्म नहीं होती। हर महीने के क्रेडिट पहले उपयोग होते हैं, फिर पैक के।",
   "billing.pending_credits": "खरीद मंज़ूरी का इंतज़ार कर रही है। पूरी होने पर आपके क्रेडिट जुड़ जाते हैं।",
   "billing.plan_could_not_read_kiff": "KIFF से प्लान पढ़ा नहीं जा सका: {why}",
+  "billing.plan_subscription_one_charged_your": "{plan} {price} पर एक {period} की सदस्यता है, जो आपके Apple खाते से ली जाती है। यह आपके रद्द करने तक हर {period_2} नवीनीकृत होती है।",
   "billing.play_cant_sell": "Google Play इस फ़ोन पर बेच नहीं सकता, इसलिए यहाँ कुछ खरीदा नहीं जा सकता।",
   "billing.play_couldnt_open": "Google Play खरीद खोल नहीं सका।",
   "billing.play_couldnt_read": "Google Play पढ़ा नहीं जा सका।",

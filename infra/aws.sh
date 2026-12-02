@@ -179,12 +179,13 @@ for v in FCM_PROJECT_ID FCM_SECRET_ID; do
   fi
   [ -n "${!v}" ] && FCM_ENV="$FCM_ENV,$v=${!v}"
 done
-# tafs cloud's feature flags (TAFS_KEY_AND_CARDS, TAFS_TOOLS_AND_CARDS, TAFS_SIGNED_REMOVE, TAFS_SIGNED_VERSION, TAFS_YOUR_STEP, TAFS_COACH_START_ONE, TAFS_SWEEP_LEFTOVERS, TAFS_RULES_REQUIRED, TAFS_RULES_PER, TAFS_PAY_WITHIN_LIMITS, TAFS_BRIEF_PUSH, TAFS_BRIEF_HELD_WAIT, TAFS_PROVED_FROM_CATALOG, TAFS_WATCH_ASK, TAFS_WATCH_TAF_CHAT, TAFS_API_DOORS, TAFS_HOSTED_HANDS, TAFS_NOTE_CLAIMS: each "on" or unset; and
-# TAFS_WELCOME_VIDEO_URL, the welcome video's https address, or unset), kept
+# tafs cloud's feature flags (TAFS_KEY_AND_CARDS, TAFS_TOOLS_AND_CARDS, TAFS_SIGNED_REMOVE, TAFS_SIGNED_VERSION, TAFS_YOUR_STEP, TAFS_COACH_START_ONE, TAFS_SWEEP_LEFTOVERS, TAFS_RULES_REQUIRED, TAFS_RULES_PER, TAFS_PAY_WITHIN_LIMITS, TAFS_BRIEF_PUSH, TAFS_BRIEF_HELD_WAIT, TAFS_PROVED_FROM_CATALOG, TAFS_WATCH_ASK, TAFS_WATCH_TAF_CHAT, TAFS_API_DOORS, TAFS_HOSTED_HANDS, TAFS_NOTE_CLAIMS: each "on" or unset; TAFS_QONTO_ACCOUNTS, the
+# accounts Qonto is offered to, separated by ";", or "off", or unset; and TAFS_WELCOME_VIDEO_URL, the welcome video's https
+# address, or unset), kept
 # from tafs-cloud on a rerun like the doors' settings, so a rerun never turns one off. runtime/test checks every
 # TAFS_ flag the code reads is named here.
 FLAGS_ENV=""
-for v in TAFS_KEY_AND_CARDS TAFS_TOOLS_AND_CARDS TAFS_SIGNED_REMOVE TAFS_SIGNED_VERSION TAFS_YOUR_STEP TAFS_COACH_START_ONE TAFS_SWEEP_LEFTOVERS TAFS_RULES_REQUIRED TAFS_RULES_PER TAFS_PAY_WITHIN_LIMITS TAFS_BRIEF_PUSH TAFS_BRIEF_HELD_WAIT TAFS_PROVED_FROM_CATALOG TAFS_WATCH_ASK TAFS_WATCH_TAF_CHAT TAFS_API_DOORS TAFS_HOSTED_HANDS TAFS_NOTE_CLAIMS TAFS_WELCOME_VIDEO_URL; do
+for v in TAFS_KEY_AND_CARDS TAFS_TOOLS_AND_CARDS TAFS_SIGNED_REMOVE TAFS_SIGNED_VERSION TAFS_YOUR_STEP TAFS_COACH_START_ONE TAFS_SWEEP_LEFTOVERS TAFS_RULES_REQUIRED TAFS_RULES_PER TAFS_PAY_WITHIN_LIMITS TAFS_BRIEF_PUSH TAFS_BRIEF_HELD_WAIT TAFS_PROVED_FROM_CATALOG TAFS_WATCH_ASK TAFS_WATCH_TAF_CHAT TAFS_API_DOORS TAFS_HOSTED_HANDS TAFS_NOTE_CLAIMS TAFS_QONTO_ACCOUNTS TAFS_WELCOME_VIDEO_URL; do
   if [ -z "${!v:-}" ]; then
     kept=$(aws lambda get-function-configuration --function-name "$FN" --query "Environment.Variables.$v" --output text 2>/dev/null || true)
     [ "$kept" = None ] && kept=""
@@ -196,6 +197,9 @@ done
 # address is a plain https one, such as https://kiff.dev/tafs/video, with no query.
 case "${TAFS_WELCOME_VIDEO_URL:-}" in
   *,*|*=*) echo "TAFS_WELCOME_VIDEO_URL can't hold \",\" or \"=\": give a plain https address, with no query" >&2; exit 1 ;;
+esac
+case "${TAFS_QONTO_ACCOUNTS:-}" in
+  *,*|*=*) echo "TAFS_QONTO_ACCOUNTS can't hold \",\" or \"=\": separate the accounts with \";\"" >&2; exit 1 ;;
 esac
 # tafs cloud may read its one secret, nothing more.
 TAFS_SECRET_READ=""

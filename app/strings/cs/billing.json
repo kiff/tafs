@@ -55,6 +55,7 @@
   "billing.pack_adds_credits_once_never": "Balíčky jsou pro případ, že dojdou kredity daného měsíce. Balíček přidá kredity jednou a nikdy nevyprší. Nejdřív se čerpají kredity každého měsíce, pak kredity z balíčků.",
   "billing.pending_credits": "Nákup čeká na schválení. Kredity se přidají, až bude hotový.",
   "billing.plan_could_not_read_kiff": "Tarif se nepodařilo načíst z KIFF: {why}",
+  "billing.plan_subscription_one_charged_your": "{plan} je předplatné na jeden {period} za {price}, účtované na váš účet Apple. Obnovuje se každý {period_2}, dokud ho nezrušíte.",
   "billing.play_cant_sell": "Google Play v tomto telefonu nemůže prodávat, takže tu nelze nic koupit.",
   "billing.play_couldnt_open": "Google Play nemohl nákup otevřít.",
   "billing.play_couldnt_read": "Google Play se nepodařilo načíst.",

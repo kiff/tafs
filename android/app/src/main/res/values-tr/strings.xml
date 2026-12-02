@@ -234,6 +234,7 @@
     <string name="billing_pack_adds_credits_once_never">Paketler, bir ayın kredileri bittiğinde içindir. Bir paket bir kez kredi ekler ve bu krediler asla sona ermez. Önce her ayın kredileri, sonra paketlerinki kullanılır.</string>
     <string name="billing_pending_credits">Satın alma onay bekliyor. Tamamlanır tamamlanmaz kredileriniz eklenir.</string>
     <string name="billing_plan_could_not_read_kiff">Plan KIFF\'ten okunamadı: %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s, %3$s / %2$s tutarında bir aboneliktir ve Apple hesabınızdan tahsil edilir. Siz iptal edene kadar her dönem sonunda (%4$s) yenilenir.</string>
     <string name="billing_play_cant_sell">Google Play bu telefonda satış yapamıyor, bu yüzden burada hiçbir şey satın alınamaz.</string>
     <string name="billing_play_couldnt_open">Google Play satın almayı açamadı.</string>
     <string name="billing_play_couldnt_read">Google Play okunamadı.</string>

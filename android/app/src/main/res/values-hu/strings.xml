@@ -234,6 +234,7 @@
     <string name="billing_pack_adds_credits_once_never">A kreditcsomagok arra az esetre valók, ha egy hónap kreditjei elfogynak. Egy kreditcsomag egyszer ad krediteket, és azok soha nem járnak le. Először a hónap kreditjei fogynak, utána a csomagoké.</string>
     <string name="billing_pending_credits">A vásárlás jóváhagyásra vár. A kreditjeid, amint kész, hozzáadódnak.</string>
     <string name="billing_plan_could_not_read_kiff">A csomagot nem sikerült beolvasni a KIFF-ből: %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">A %1$s egy %2$s időtartamú előfizetés %3$s áron, az Apple-fiókodra terhelve. Minden új %4$s elején megújul, amíg le nem mondod.</string>
     <string name="billing_play_cant_sell">A Google Play ezen a telefonon nem tud értékesíteni, ezért itt semmit sem lehet vásárolni.</string>
     <string name="billing_play_couldnt_open">A Google Play nem tudta megnyitni a vásárlást.</string>
     <string name="billing_play_couldnt_read">A Google Playt nem sikerült beolvasni.</string>

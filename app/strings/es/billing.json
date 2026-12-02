@@ -51,6 +51,7 @@
   "billing.pack_adds_credits_once_never": "Los paquetes son para cuando se acaban los créditos de un mes. Un paquete añade créditos una sola vez, y nunca caducan. Primero se usan los créditos de cada mes y luego los de los paquetes.",
   "billing.pending_credits": "La compra está esperando aprobación. Tus créditos se añaden cuando se complete.",
   "billing.plan_could_not_read_kiff": "No se pudo leer el plan de KIFF: {why}",
+  "billing.plan_subscription_one_charged_your": "{plan} es una suscripción de un {period} por {price}, que se cobra en tu cuenta de Apple. Se renueva cada {period_2} hasta que la canceles.",
   "billing.play_cant_sell": "Google Play no puede vender en este teléfono, así que aquí no se puede comprar nada.",
   "billing.play_couldnt_open": "Google Play no pudo abrir la compra.",
   "billing.play_couldnt_read": "No se pudo leer Google Play.",

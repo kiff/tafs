@@ -1,0 +1,1 @@
+- **iPhone and iPad 1.1:** Solo Plus and Solo Max can be bought in the app, once they're on sale. See [Accounts](../docs/accounts.md).

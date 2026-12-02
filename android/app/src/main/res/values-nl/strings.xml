@@ -234,6 +234,7 @@
     <string name="billing_pack_adds_credits_once_never">Pakketten zijn voor als de credits van een maand op zijn. Een pakket voegt eenmalig credits toe, en die verlopen nooit. De credits van elke maand worden eerst gebruikt, daarna die van de pakketten.</string>
     <string name="billing_pending_credits">De aankoop wacht op goedkeuring. Je credits worden toegevoegd zodra die rond is.</string>
     <string name="billing_plan_could_not_read_kiff">Het abonnement kon niet worden gelezen bij KIFF: %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s is een abonnement van één %2$s voor %3$s, in rekening gebracht bij je Apple-account. Het wordt elke %4$s verlengd tot je opzegt.</string>
     <string name="billing_play_cant_sell">Google Play kan op deze telefoon niet verkopen, dus hier kan niets worden gekocht.</string>
     <string name="billing_play_couldnt_open">Google Play kon de aankoop niet openen.</string>
     <string name="billing_play_couldnt_read">Google Play kon niet worden gelezen.</string>

@@ -234,6 +234,7 @@
     <string name="billing_pack_adds_credits_once_never">Krediidipaketid on siis, kui kuu krediidid saavad otsa. Krediidipakett lisab krediidid ühe korra ja need ei aegu kunagi. Esmalt kasutatakse iga kuu krediite, seejärel krediidipakettide omi.</string>
     <string name="billing_pending_credits">Ost ootab kinnitust. Sinu krediidid lisatakse, kui see on tehtud.</string>
     <string name="billing_plan_could_not_read_kiff">Paketti ei õnnestunud KIFFist lugeda: %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s on tellimus, üks %2$s hinnaga %3$s, mis võetakse sinu Apple\'i kontolt. See uueneb iga %4$s, kuni tühistad.</string>
     <string name="billing_play_cant_sell">Google Play ei saa selles telefonis müüa, seega siin ei saa midagi osta.</string>
     <string name="billing_play_couldnt_open">Google Play ei saanud ostu avada.</string>
     <string name="billing_play_couldnt_read">Google Playd ei õnnestunud lugeda.</string>

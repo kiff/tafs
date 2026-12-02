@@ -51,6 +51,7 @@
   "billing.pack_adds_credits_once_never": "Paketat janë për kur mbarojnë kreditet e muajit. Një paketë shton kredite një herë, dhe ato nuk skadojnë kurrë. Fillimisht përdoren kreditet e çdo muaji, pastaj ato të paketave.",
   "billing.pending_credits": "Blerja pret miratimin. Kreditet tuaja shtohen sapo të përfundojë.",
   "billing.plan_could_not_read_kiff": "Plani nuk u lexua dot nga KIFF: {why}",
+  "billing.plan_subscription_one_charged_your": "{plan} është një abonim për një periudhë ({period}) me {price}, i ngarkuar në llogarinë tuaj Apple. Rinovohet çdo periudhë ({period_2}) derisa ta anuloni.",
   "billing.play_cant_sell": "Google Play nuk mund të shesë në këtë telefon, ndaj këtu nuk mund të blihet asgjë.",
   "billing.play_couldnt_open": "Google Play nuk mundi ta hapë blerjen.",
   "billing.play_couldnt_read": "Google Play nuk u lexua dot.",

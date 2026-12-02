@@ -241,6 +241,7 @@
     <string name="billing_pack_adds_credits_once_never">Pachetele sunt pentru când se termină creditele unei luni. Un pachet adaugă credite o singură dată, iar acestea nu expiră niciodată. Mai întâi se folosesc creditele fiecărei luni, apoi cele din pachete.</string>
     <string name="billing_pending_credits">Achiziția așteaptă aprobarea. Creditele se adaugă când se finalizează.</string>
     <string name="billing_plan_could_not_read_kiff">Planul nu a putut fi citit din KIFF: %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s este un abonament pe %2$s la %3$s, debitat din contul Apple. Se reînnoiește în fiecare %4$s până îl anulați.</string>
     <string name="billing_play_cant_sell">Google Play nu poate vinde pe acest telefon, așa că nu se poate cumpăra nimic aici.</string>
     <string name="billing_play_couldnt_open">Google Play nu a putut deschide achiziția.</string>
     <string name="billing_play_couldnt_read">Google Play nu a putut fi citit.</string>

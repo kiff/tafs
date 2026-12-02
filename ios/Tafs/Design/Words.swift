@@ -463,6 +463,8 @@ enum Words {
         static var pendingCredits: String { Words.line("billing.pending_credits") }
         /// The plan couldn't be read from KIFF: {why}
         static func planCouldNotReadKiff(why: String) -> String { Words.line("billing.plan_could_not_read_kiff", why) }
+        /// {plan} is a subscription of one {period} at {price}, charged to your Apple account. It renews every {period_2} until you cancel.
+        static func planSubscriptionOneChargedYour(plan: String, period: String, price: String, period2: String) -> String { Words.line("billing.plan_subscription_one_charged_your", plan, period, price, period2) }
         /// Google Play can't sell on this phone, so nothing can be bought here.
         static var playCantSell: String { Words.line("billing.play_cant_sell") }
         /// Google Play couldn't open the purchase.

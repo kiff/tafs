@@ -51,6 +51,7 @@
   "billing.pack_adds_credits_once_never": "A kreditcsomagok arra az esetre valók, ha egy hónap kreditjei elfogynak. Egy kreditcsomag egyszer ad krediteket, és azok soha nem járnak le. Először a hónap kreditjei fogynak, utána a csomagoké.",
   "billing.pending_credits": "A vásárlás jóváhagyásra vár. A kreditjeid, amint kész, hozzáadódnak.",
   "billing.plan_could_not_read_kiff": "A csomagot nem sikerült beolvasni a KIFF-ből: {why}",
+  "billing.plan_subscription_one_charged_your": "A {plan} egy {period} időtartamú előfizetés {price} áron, az Apple-fiókodra terhelve. Minden új {period_2} elején megújul, amíg le nem mondod.",
   "billing.play_cant_sell": "A Google Play ezen a telefonon nem tud értékesíteni, ezért itt semmit sem lehet vásárolni.",
   "billing.play_couldnt_open": "A Google Play nem tudta megnyitni a vásárlást.",
   "billing.play_couldnt_read": "A Google Playt nem sikerült beolvasni.",

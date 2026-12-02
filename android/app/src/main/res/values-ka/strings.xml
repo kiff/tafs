@@ -234,6 +234,7 @@
     <string name="billing_pack_adds_credits_once_never">პაკეტები განკუთვნილია იმ შემთხვევისთვის, როცა თვის კრედიტები ამოიწურება. პაკეტი კრედიტებს ერთხელ ამატებს, და მათ ვადა არასოდეს გასდის. ჯერ გამოიყენება ყოველი თვის კრედიტები, შემდეგ პაკეტებისა.</string>
     <string name="billing_pending_credits">შეძენა დამტკიცებას ელოდება. თქვენი კრედიტები დაემატება, როგორც კი დასრულდება.</string>
     <string name="billing_plan_could_not_read_kiff">გეგმა KIFF-დან ვერ წაიკითხა: %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s არის გამოწერა ერთი პერიოდისთვის (%2$s) %3$s-ად, რომელიც თქვენს Apple ანგარიშს ჩამოეჭრება. ახლდება ყოველ პერიოდში (%4$s), სანამ არ გააუქმებთ.</string>
     <string name="billing_play_cant_sell">Google Play-ს ამ ტელეფონზე გაყიდვა არ შეუძლია, ამიტომ აქ ვერაფერს იყიდით.</string>
     <string name="billing_play_couldnt_open">Google Play-მა შეძენა ვერ გახსნა.</string>
     <string name="billing_play_couldnt_read">Google Play ვერ წაიკითხა.</string>

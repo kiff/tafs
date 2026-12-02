@@ -55,6 +55,7 @@
   "billing.pack_adds_credits_once_never": "Paketi su za kad ponestane kredita za mesec. Paket dodaje kredite jednom i oni nikad ne ističu. Krediti svakog meseca troše se prvi, zatim oni iz paketa.",
   "billing.pending_credits": "Kupovina čeka odobrenje. Vaši krediti se dodaju čim se završi.",
   "billing.plan_could_not_read_kiff": "Plan nije mogao da se pročita sa KIFF-a: {why}",
+  "billing.plan_subscription_one_charged_your": "{plan} je pretplata na jedan period ({period}) po ceni od {price}, koja se naplaćuje vašem Apple nalogu. Obnavlja se na svaki period ({period_2}) dok je ne otkažete.",
   "billing.play_cant_sell": "Google Play ne može da prodaje na ovom telefonu, pa se ovde ništa ne može kupiti.",
   "billing.play_couldnt_open": "Google Play nije mogao da otvori kupovinu.",
   "billing.play_couldnt_read": "Google Play nije mogao da se pročita.",

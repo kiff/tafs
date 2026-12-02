@@ -227,6 +227,7 @@
     <string name="billing_pack_adds_credits_once_never">パックは、その月のクレジットを使い切ったときのためのものです。パックはクレジットを1回追加し、有効期限はありません。毎月のクレジットを先に使い、その後パックのクレジットを使います。</string>
     <string name="billing_pending_credits">購入は承認待ちです。完了するとクレジットが追加されます。</string>
     <string name="billing_plan_could_not_read_kiff">KIFFからプランを読み込めませんでした：%1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$sは%3$sの%2$s単位のサブスクリプションで、Apple IDに請求されます。解約するまで%4$sごとに更新されます。</string>
     <string name="billing_play_cant_sell">このスマートフォンではGoogle Playが販売できないため、ここでは何も購入できません。</string>
     <string name="billing_play_couldnt_open">Google Playで購入を開けませんでした。</string>
     <string name="billing_play_couldnt_read">Google Playを読み込めませんでした。</string>

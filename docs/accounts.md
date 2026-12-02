@@ -423,9 +423,16 @@ the spend limit, which the samples here leave out:
   smallest unit; `currency` is ISO 4217, the one tafs cloud words every amount in. An app that shows the limit
   now formats `from_cents` in `currency` with its own formatter, in the app's language: never a currency it
   assumes, and never words of tafs cloud's for that figure.
-- `buy` is `null`, or `{solo, packs, first_month, coach}`: what the app may offer this person
+- `buy` is `null`, or `{solo, packs, tiers, first_month, coach}`: what the app may offer this person
   (`billing.manage`) in the store. `solo` is set on an account with no plan billed, and `packs`
   while Solo runs. The products and their store ids come from KIFF's usage read (`store`).
+  - `tiers` is KIFF's `can_buy.tiers`, passed through as it is: Solo Plus and Solo Max may be
+    bought from no plan, or changed to in the store that bills the plan. KIFF sets it while
+    `solo_tiers` is on, on no plan or Solo, for someone who manages billing. Whether a store-billed
+    plan can be changed in the app is KIFF's per-row `change` and replacement mode, which it sends
+    only while that store's `tier_changes_*` switch is on. Anything but KIFF's `true`, or a KIFF
+    from before tiers, is `false`; the tiers alone still make `buy` an offer.
+    [contracts/tafs-balance-buy-tiers.json](../contracts/tafs-balance-buy-tiers.json) pins it.
   - `first_month` is the First month pack, which an account buys once. It's offered only while
     Solo runs, among the packs, as `{ready: true, words: null}`. It's `null` otherwise: before a
     plan (a pack can't be bought then, and a lone pack with no button only read as an upsell),
@@ -442,6 +449,11 @@ the spend limit, which the samples here leave out:
     "0 credits". About 4 jobs is Coach's included set-up as kiff.dev/tafs and /pricing say it
     (`COACH_JOBS_A_MONTH`); a test holds every language to it. Both apps draw the line as sent, so
     a change to it needs no build.
+  - On a larger tier of Solo, `coach` names it (`coachLine`, from KIFF's balance `tier`): "Solo Plus
+    gives you 3,000 credits every month…" (`cr_buy_coach_tier`), with the plan's name the same in
+    every language. On a Solo account whose tier KIFF doesn't give, or gives as one tafs cloud
+    doesn't know, it says "Your plan gives you…" (`cr_buy_coach_plan`), so a larger tier is never
+    called Solo. Before a plan, on another kind, and on Solo's own month it's Solo's line, as above.
 - `credits_panel` is whether Plan & usage shows the Credits panel. It's false only with no plan
   and no run this period or the last, the two periods the panel shows: an account just made has
   nothing there. If last period can't be read, it's true. An app that predates the flag shows
@@ -545,10 +557,16 @@ above. The app shows the words. Builds from before this show `words` as for any 
   nothing shows while the `solo_tiers` switch is off.
   - Each plan is drawn in KIFF's `name` and `line`, with the current one marked as KIFF marks it,
     and KIFF's `no_rollover` line below. The app never decides the plan.
-  - **iPhone and iPad buy no tier in the app.** On a plan the App Store bills, someone who manages
-    billing gets **Manage**, Apple's own Subscriptions page, where a change between plans Apple
-    sells beside Solo is made. KIFF's `change_note` is drawn beside each other plan there, and only
-    there.
+  - **iPhone and iPad buy a plan first-hand, from no plan.** Where Solo is offered, tafs cloud's
+    balance offers the tiers (`buy.tiers`, KIFF's `can_buy.tiers`, only its own `true`) and KIFF
+    sells more than Solo (it lists its plans, marks none as the account's, and names an App Store
+    product for each: `Store.offered`, `AppModel.plansOffered`), Solo's screen offers each plan in
+    KIFF's name and line, at the App Store's price, with its own button and its terms naming the
+    plan (`billing.plan_subscription_one_charged_your`); the purchase is recorded as Solo's is. Plus
+    and Max are in Solo's subscription group, so an account already on a plan changes it on Apple's
+    own page: on a plan the App Store bills, someone who manages billing gets **Manage**, Apple's own
+    Subscriptions page, where a change between plans Apple sells beside Solo is made. KIFF's
+    `change_note` is drawn beside each other plan there, and only there.
   - **Android buys Solo Plus and Solo Max through Google Play** (`AppModel.buyPlan`, `planBuyable`,
     the one rule the rows and the purchase both follow). A plan's row is its button, with Play's
     price, Play's terms (as under Solo's button) and the Terms of Use and Privacy Policy links, only

@@ -234,6 +234,7 @@
     <string name="billing_pack_adds_credits_once_never">Les packs servent quand les crédits d\'un mois sont épuisés. Un pack ajoute des crédits une fois, et ils n\'expirent jamais. Les crédits de chaque mois sont utilisés d\'abord, puis ceux des packs.</string>
     <string name="billing_pending_credits">L\'achat attend une approbation. Vos crédits sont ajoutés dès qu\'elle est donnée.</string>
     <string name="billing_plan_could_not_read_kiff">Le forfait n\'a pas pu être lu depuis KIFF : %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s est un abonnement à %3$s par %2$s, facturé sur votre compte Apple. Il se renouvelle chaque %4$s jusqu\'à ce que vous l\'annuliez.</string>
     <string name="billing_play_cant_sell">Google Play ne peut pas vendre sur ce téléphone : rien ne peut être acheté ici.</string>
     <string name="billing_play_couldnt_open">Google Play n\'a pas pu ouvrir l\'achat.</string>
     <string name="billing_play_couldnt_read">Google Play n\'a pas pu être lu.</string>

@@ -9,10 +9,20 @@ name: Upgrade
 # changed (a digest on its record), since each write costs its next run a
 # fresh prompt cache.
 #
+# The owner's go (owner_go, .github/upgrade-owner-go.sh): the owner's decision on the thread lets a run write
+# definitions the latest Eval didn't measure, for exactly the sources it names (owner_go_paths) and no others. The one who
+# dispatches it gates it, on a thread post that quotes the owner: owner_go carries the owner's words, in quotes, and the time,
+# and only a login in the OWNER_GO_ACTORS repository variable may dispatch it. Run it dry first and post the record.
+#
 # The log is public: it shows counts per outcome and job, and failures by kind
 # (tafs cloud keeps the full messages in its own log), never an account or a
 # taf.
 on:
+  # Daily, so a definition change an Eval passed reaches every account without a hand dispatch: the plain gate only (no
+  # override is ever read on a schedule), the test accounts first, then every account 30 minutes later. Not evaluated, it
+  # writes nothing and the run is red with why.
+  schedule:
+    - cron: "37 10 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -31,6 +41,14 @@ on:
         description: "Only the test accounts (the UPGRADE_TEST_TENANTS secret), with or without an Eval on these definitions: no other account is written"
         type: boolean
         default: false
+      owner_go:
+        description: "Only with the owner's decision on the thread, as relayed there: the owner's words in double quotes and their time (HH:MM), 300 characters at most. The latest Eval is read as a report (blank: the gate stands)"
+        type: string
+        default: ""
+      owner_go_paths:
+        description: "With owner_go: the definition sources the owner decided to roll out, space-separated (a skill's directory, lock.json, a file). Any other source changed since the measured ref holds the whole run"
+        type: string
+        default: ""
       eval_report_only:
         description: "Only with the owner's go on the thread, before launch (until 28 Nov 2026): \"<the latest completed Eval run id> <reason>\", that run read as a report, not a gate (blank: the gate stands)"
         type: string
@@ -45,7 +63,8 @@ jobs:
   upgrade:
     if: github.ref == 'refs/heads/main' && vars.TAFS_CLOUD == 'on'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # A scheduled run waits 30 minutes between the test accounts and the rest.
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,15 +77,32 @@ jobs:
           RULE_B_RUN: ${{ inputs.rule_b_run }}
           OWNER_OVERRIDE: ${{ inputs.owner_override }}
           EVAL_REPORT_ONLY: ${{ inputs.eval_report_only }}
+          OWNER_GO: ${{ inputs.owner_go }}
+          OWNER_GO_PATHS: ${{ inputs.owner_go_paths }}
+          # Who may dispatch a go: logins, set once by the owner. Unset, no one may.
+          OWNER_GO_ACTORS: ${{ vars.OWNER_GO_ACTORS }}
+          ACTOR: ${{ github.actor }}
         run: |
           set -euo pipefail
           # An Eval job's log, as GitHub serves it. Not through gh: its newer releases refuse a response holding the
           # terminal colours the Eval's log has ("contains terminal escape sequences"), which stopped the gate.
           joblog() { curl -sSfL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/kiff/agents/actions/jobs/$1/logs"; }
-          run=$(gh api "repos/kiff/agents/actions/workflows/eval.yml/runs?branch=main&status=completed&per_page=1" --jq '.workflow_runs[0] | "\(.conclusion) \(.head_sha) \(.id)"')
-          read -r conclusion agents_sha run_id <<<"$run"
-          ref=$(gh api "repos/kiff/agents/contents/eval/tafs.ref?ref=$agents_sha" --jq .content | base64 -d | tr -d '[:space:]')
+          # The latest completed Eval on main whose eval job ran (.github/upgrade-measured.sh, tested in upgrade-gate.yml):
+          # a scheduled night on Bedrock measured nothing, so it neither opens nor closes the gate. The tafs commit it
+          # measured is the full sha its title ends with, when kiff/agents ran it on a tafs ref; else its eval/tafs.ref, as before.
+          gh api "repos/kiff/agents/actions/workflows/eval.yml/runs?branch=main&status=completed&per_page=20" > eval.runs
+          mkdir -p eval.jobs
+          for id in $(jq -r '.workflow_runs[].id' eval.runs); do
+            gh api "repos/kiff/agents/actions/runs/$id/jobs" > "eval.jobs/$id.json"
+            jq -e '.jobs | any(.name == "eval" and .conclusion != "skipped" and .conclusion != null)' "eval.jobs/$id.json" >/dev/null && break
+          done
+          read -r conclusion agents_sha run_id named <<<"$(bash .github/upgrade-measured.sh eval.runs eval.jobs)"
+          if [ "$named" != - ]; then
+            ref=$(git rev-parse --verify "$named^{commit}")
+          else
+            ref=$(gh api "repos/kiff/agents/contents/eval/tafs.ref?ref=$agents_sha" --jq .content | base64 -d | tr -d '[:space:]')
+          fi
           echo "kiff/agents' latest nightly eval: $conclusion, measuring kiff/tafs@${ref:0:12}"
           git cat-file -e "$ref^{commit}"
           # The owner's rule B: that same latest run, red only where its log shows
@@ -79,7 +115,7 @@ jobs:
             [[ "$RULE_B_RUN" =~ ^[0-9]+$ ]] || { echo "::error::rule_b_run is an Eval run's id"; exit 1; }
             [ "$RULE_B_RUN" = "$run_id" ] || { echo "::error::rule_b_run $RULE_B_RUN isn't the latest completed Eval on main ($run_id)"; exit 1; }
             if [ "$conclusion" = failure ]; then
-              job=$(gh api "repos/kiff/agents/actions/runs/$run_id/jobs" --jq '.jobs | if length == 1 then .[0] else error("not one job") end')
+              job=$(gh api "repos/kiff/agents/actions/runs/$run_id/jobs" --jq '.jobs | map(select(.name == "eval")) | if length == 1 then .[0] else error("not one eval job") end')
               jq -r '.steps[] | "\(.number) \(.conclusion) \(.name)"' <<<"$job" > eval.steps
               joblog "$(jq .id <<<"$job")" > eval.log
               bash .github/upgrade-rule-b.sh eval.log eval.steps && conclusion=success
@@ -87,6 +123,8 @@ jobs:
           fi
           # The definition sources: what an Eval measures and the Upgrade rolls out.
           sources="runtime/src/jobs.ts runtime/src/kiff-skill.ts runtime/skills runtime/src/cloud/tafdef.ts runtime/src/cloud/setupdef.ts"
+          # Said once, here: the write step reads the same list (steps.gate.outputs.sources), so the two can't drift.
+          echo "sources=$sources" >> "$GITHUB_OUTPUT"
           # The owner's override (.github/upgrade-override.sh, tested on saved runs in upgrade-gate.yml): a full Eval red
           # in exactly one step; a later run of that step's suite at repeat 3 that passed it; and every suite the definitions
           # changed since touch, passed in that run or in a later run of them at the repeat the owner chose. Only with a named
@@ -111,7 +149,7 @@ jobs:
                 || { echo "::error::the $r run $id isn't a completed Eval on main"; exit 1; }
               echo "$r $id $created $sha" >> runs
               [ "$r" != base ] || base_sha=$sha
-              job=$(gh api "repos/kiff/agents/actions/runs/$id/jobs" --jq '.jobs | if length == 1 then .[0] else error("not one job") end')
+              job=$(gh api "repos/kiff/agents/actions/runs/$id/jobs" --jq '.jobs | map(select(.name == "eval")) | if length == 1 then .[0] else error("not one eval job") end')
               jq -r '.steps[] | "\(.number) \(.conclusion) \(.name)"' <<<"$job" > "$out.steps"
               joblog "$(jq .id <<<"$job")" > "$out.log"
             }
@@ -151,6 +189,16 @@ jobs:
             echo "Eval as a report (the owner's go before launch): run $run_id concluded $conclusion. Reason: $reason" | tee -a "$GITHUB_STEP_SUMMARY"
             conclusion=success
           fi
+          # The owner's go: the Eval is a report, and the sources it didn't measure are written only as the owner named
+          # them (.github/upgrade-owner-go.sh, tested in upgrade-gate.yml). Any other changed source holds the whole run.
+          if [ -n "$OWNER_GO" ]; then
+            git diff --no-renames --name-only "$ref" HEAD -- $sources > go.paths
+            bash .github/upgrade-owner-go.sh "$OWNER_GO" "$OWNER_GO_PATHS" "$RULE_B_RUN$OWNER_OVERRIDE$EVAL_REPORT_ONLY" "$sources" go.paths "$ACTOR" "$OWNER_GO_ACTORS" > go.record
+            { echo "Eval as a report (the owner's go): run $run_id concluded $conclusion, measuring kiff/tafs@${ref:0:12}."
+              cat go.record; } | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "evaluated=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [ "$conclusion" = success ] && git diff --quiet "$ref" HEAD -- $sources; then
             echo "evaluated=true" >> "$GITHUB_OUTPUT"
           else
@@ -163,7 +211,7 @@ jobs:
       - name: Refuse a real run that wasn't evaluated
         if: ${{ !inputs.dry_run && !inputs.test_accounts_only && steps.gate.outputs.evaluated != 'true' }}
         run: |
-          echo "::error::The evals haven't passed on these definitions. Move kiff/agents' eval/tafs.ref here and let the nightly pass, or run dry."
+          echo "::error::The evals haven't passed on these definitions, so nothing is written. The latest Eval that ran must be green on what main holds: kiff/agents measures tafs main once its definitions change, or dispatch the Eval by hand. Or run dry."
           exit 1
       - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:
@@ -172,29 +220,71 @@ jobs:
           aws-region: eu-west-1
       - name: Upgrade the definitions
         env:
-          DRY_RUN: ${{ inputs.dry_run }}
-          TEST_ONLY: ${{ inputs.test_accounts_only }}
+          # A scheduled run has no inputs: it's a real run, the test accounts first (SCHEDULED).
+          DRY_RUN: ${{ github.event_name == 'schedule' && 'false' || inputs.dry_run }}
+          TEST_ONLY: ${{ github.event_name != 'schedule' && inputs.test_accounts_only || false }}
+          SCHEDULED: ${{ github.event_name == 'schedule' }}
+          # The definition sources, as the gate named them.
+          SOURCES: ${{ steps.gate.outputs.sources }}
           # Comma-separated account ids, kept out of this public repository and its log.
           TEST_TENANTS: ${{ secrets.UPGRADE_TEST_TENANTS }}
         run: |
           set -euo pipefail
-          payload=$(jq -cn --argjson dry "$DRY_RUN" '{upgrade: {dry_run: $dry}}')
-          if [ "$TEST_ONLY" = true ]; then
-            tenants=$(jq -cn --arg s "$TEST_TENANTS" '$s | split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(length > 0)) | unique')
-            n=$(jq length <<<"$tenants")
-            [ "$n" -gt 0 ] || { echo "::error::test_accounts_only, but the UPGRADE_TEST_TENANTS secret names no account"; exit 1; }
-            payload=$(jq -cn --argjson dry "$DRY_RUN" --argjson tenants "$tenants" '{upgrade: {dry_run: $dry, tenants: $tenants}}')
-            echo "test accounts only: $n accounts"
+          tenants=$(jq -cn --arg s "$TEST_TENANTS" '$s | split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(length > 0)) | unique')
+          # One pass: dry or not, every account or the test accounts. Says its counts per outcome and job, and fails on
+          # any failed write.
+          # What tafs cloud writes is built by the deployed code, so before every real write the deployed commit (its
+          # tafs-commit header) must hold the same definition sources as this checkout, the ones the gate approved. A
+          # deploy that failed, hasn't finished, or landed during the wait between passes stops the run before it writes.
+          sources=$SOURCES
+          [ -n "$sources" ] || { echo "::error::the gate named no definition sources: nothing is written"; exit 1; }
+          deployed_is_approved() {
+            local deployed
+            deployed=$(curl -sS -o /dev/null -D - --max-time 20 https://cloud.tafs.kiff.dev/v1/recipes | tr -d '\r' | awk -F': ' 'tolower($1)=="tafs-commit"{print $2}')
+            [[ "$deployed" =~ ^[0-9a-f]{7,40}$ ]] || { echo "::error::tafs cloud named no tafs-commit, so what it would write is unknown: nothing is written"; exit 1; }
+            git cat-file -e "$deployed^{commit}" 2>/dev/null || { echo "::error::tafs cloud runs $deployed, which this checkout doesn't hold (a newer deploy?): nothing is written"; exit 1; }
+            git diff --quiet "$deployed" HEAD -- $sources || {
+              echo "::error::tafs cloud runs ${deployed:0:12}, whose definitions differ from the ones approved (${GITHUB_SHA:0:12}): nothing is written. Run again once the deploy matches."
+              git diff --stat "$deployed" HEAD -- $sources || true
+              exit 1; }
+            echo "tafs cloud runs ${deployed:0:12}: the approved definitions." | tee -a "$GITHUB_STEP_SUMMARY"
+          }
+          pass() {
+            local dry=$1 only=$2 payload n
+            [ "$dry" = true ] || deployed_is_approved
+            payload=$(jq -cn --argjson dry "$dry" '{upgrade: {dry_run: $dry}}')
+            if [ "$only" = true ]; then
+              n=$(jq length <<<"$tenants")
+              [ "$n" -gt 0 ] || { echo "::error::test accounts only, but the UPGRADE_TEST_TENANTS secret names no account"; exit 1; }
+              payload=$(jq -cn --argjson dry "$dry" --argjson tenants "$tenants" '{upgrade: {dry_run: $dry, tenants: $tenants}}')
+              echo "test accounts only: $n accounts" | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
+            aws lambda invoke --function-name tafs-cloud --cli-binary-format raw-in-base64-out \
+              --payload "$payload" out.json >/dev/null
+            if jq -e '.errorMessage' out.json >/dev/null; then
+              echo "::error::$(jq -r .errorMessage out.json)"
+              exit 1
+            fi
+            echo "dry run: $dry" | tee -a "$GITHUB_STEP_SUMMARY"
+            # Per job too: the nightly measures Chargebacks and Setup (kiff/agents#111's setup
+            # case) only, so a change to another job's text shows here as that job's "would write".
+            jq -r '.upgraded | group_by(.outcome) | map("\(.[0].outcome): \(length)" + (if .[0].outcome == "current" then "" else " (" + (group_by(.job) | map("\(.[0].job) \(length)") | join(", ")) + ")" end)) | .[]' out.json | tee -a "$GITHUB_STEP_SUMMARY"
+            jq -r '.upgraded | map(select(.outcome == "failed")) | group_by(.error) | map("failed (\(length)), \(.[0].job): \(.[0].error | gsub("taf-[A-Za-z0-9]+"; "taf-…"))") | .[]' out.json
+            if jq -e '.upgraded | any(.outcome == "failed")' out.json >/dev/null; then exit 1; fi
+          }
+          if [ "$SCHEDULED" != true ]; then
+            pass "$DRY_RUN" "$TEST_ONLY"
+            exit 0
           fi
-          aws lambda invoke --function-name tafs-cloud --cli-binary-format raw-in-base64-out \
-            --payload "$payload" out.json >/dev/null
-          if jq -e '.errorMessage' out.json >/dev/null; then
-            echo "::error::$(jq -r .errorMessage out.json)"
-            exit 1
+          # Scheduled: the test accounts, then every account 30 minutes later, and only if anything would still change. The
+          # wait is for people: someone can check a test account (Coach's answers, a held write) and cancel this run before
+          # every account is written. The pass after it checks the deployed definitions again.
+          pass false true
+          pass true false
+          if ! jq -e '.upgraded | any(.outcome != "current")' out.json >/dev/null; then
+            echo "Every account is current: nothing more to write." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
-          echo "dry run: $DRY_RUN"
-          # Per job too: the nightly measures Chargebacks and Setup (kiff/agents#111's setup
-          # case) only, so a change to another job's text shows here as that job's "would write".
-          jq -r '.upgraded | group_by(.outcome) | map("\(.[0].outcome): \(length)" + (if .[0].outcome == "current" then "" else " (" + (group_by(.job) | map("\(.[0].job) \(length)") | join(", ")) + ")" end)) | .[]' out.json
-          jq -r '.upgraded | map(select(.outcome == "failed")) | group_by(.error) | map("failed (\(length)), \(.[0].job): \(.[0].error | gsub("taf-[A-Za-z0-9]+"; "taf-…"))") | .[]' out.json
-          if jq -e '.upgraded | any(.outcome == "failed")' out.json >/dev/null; then exit 1; fi
+          echo "Test accounts written. Every account follows at $(date -u -d '+30 min' +%H:%MZ); cancel this run before then to stop it." | tee -a "$GITHUB_STEP_SUMMARY"
+          sleep 1800
+          pass false false

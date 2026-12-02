@@ -51,6 +51,7 @@
   "billing.pack_adds_credits_once_never": "პაკეტები განკუთვნილია იმ შემთხვევისთვის, როცა თვის კრედიტები ამოიწურება. პაკეტი კრედიტებს ერთხელ ამატებს, და მათ ვადა არასოდეს გასდის. ჯერ გამოიყენება ყოველი თვის კრედიტები, შემდეგ პაკეტებისა.",
   "billing.pending_credits": "შეძენა დამტკიცებას ელოდება. თქვენი კრედიტები დაემატება, როგორც კი დასრულდება.",
   "billing.plan_could_not_read_kiff": "გეგმა KIFF-დან ვერ წაიკითხა: {why}",
+  "billing.plan_subscription_one_charged_your": "{plan} არის გამოწერა ერთი პერიოდისთვის ({period}) {price}-ად, რომელიც თქვენს Apple ანგარიშს ჩამოეჭრება. ახლდება ყოველ პერიოდში ({period_2}), სანამ არ გააუქმებთ.",
   "billing.play_cant_sell": "Google Play-ს ამ ტელეფონზე გაყიდვა არ შეუძლია, ამიტომ აქ ვერაფერს იყიდით.",
   "billing.play_couldnt_open": "Google Play-მა შეძენა ვერ გახსნა.",
   "billing.play_couldnt_read": "Google Play ვერ წაიკითხა.",

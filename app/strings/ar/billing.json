@@ -67,6 +67,7 @@
   "billing.pack_adds_credits_once_never": "الحزم مخصّصة لحين نفاد أرصدة الشهر. تضيف الحزمة أرصدة مرة واحدة ولا تنتهي صلاحيتها أبدًا. تُستهلك أرصدة كل شهر أولًا، ثم أرصدة الحزم.",
   "billing.pending_credits": "عملية الشراء بانتظار الموافقة. تُضاف أرصدتك بمجرد اكتمالها.",
   "billing.plan_could_not_read_kiff": "تعذّرت قراءة الخطة من KIFF: {why}",
+  "billing.plan_subscription_one_charged_your": "{plan} اشتراك بسعر {price} / {period}، يُخصم من حساب Apple الخاص بك. يتجدد في نهاية كل فترة ({period_2}) حتى تلغيه.",
   "billing.play_cant_sell": "لا يستطيع Google Play البيع على هذا الهاتف، لذا لا يمكن شراء شيء هنا.",
   "billing.play_couldnt_open": "تعذّر على Google Play فتح عملية الشراء.",
   "billing.play_couldnt_read": "تعذّرت قراءة Google Play.",

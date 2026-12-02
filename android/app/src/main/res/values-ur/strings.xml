@@ -234,6 +234,7 @@
     <string name="billing_pack_adds_credits_once_never">پیکس اس وقت کے لیے ہیں جب مہینے کے کریڈٹس ختم ہو جائیں۔ پیک ایک بار کریڈٹس شامل کرتا ہے، اور ان کی میعاد کبھی ختم نہیں ہوتی۔ ہر ماہ کے کریڈٹس پہلے استعمال ہوتے ہیں، پھر پیکس کے۔</string>
     <string name="billing_pending_credits">خریداری منظوری کا انتظار کر رہی ہے۔ مکمل ہونے پر آپ کے کریڈٹس شامل ہو جاتے ہیں۔</string>
     <string name="billing_plan_could_not_read_kiff">KIFF سے پلان پڑھا نہیں جا سکا: %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s %3$s پر ایک %2$s کی سبسکرپشن ہے، جو آپ کے Apple اکاؤنٹ سے لی جاتی ہے۔ یہ آپ کے منسوخ کرنے تک ہر %4$s تجدید ہوتی ہے۔</string>
     <string name="billing_play_cant_sell">Google Play اس فون پر بیچ نہیں سکتا، اس لیے یہاں کچھ خریدا نہیں جا سکتا۔</string>
     <string name="billing_play_couldnt_open">Google Play خریداری کھول نہیں سکا۔</string>
     <string name="billing_play_couldnt_read">Google Play پڑھا نہیں جا سکا۔</string>

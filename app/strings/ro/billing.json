@@ -55,6 +55,7 @@
   "billing.pack_adds_credits_once_never": "Pachetele sunt pentru când se termină creditele unei luni. Un pachet adaugă credite o singură dată, iar acestea nu expiră niciodată. Mai întâi se folosesc creditele fiecărei luni, apoi cele din pachete.",
   "billing.pending_credits": "Achiziția așteaptă aprobarea. Creditele se adaugă când se finalizează.",
   "billing.plan_could_not_read_kiff": "Planul nu a putut fi citit din KIFF: {why}",
+  "billing.plan_subscription_one_charged_your": "{plan} este un abonament pe {period} la {price}, debitat din contul Apple. Se reînnoiește în fiecare {period_2} până îl anulați.",
   "billing.play_cant_sell": "Google Play nu poate vinde pe acest telefon, așa că nu se poate cumpăra nimic aici.",
   "billing.play_couldnt_open": "Google Play nu a putut deschide achiziția.",
   "billing.play_couldnt_read": "Google Play nu a putut fi citit.",

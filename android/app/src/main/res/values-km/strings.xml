@@ -227,6 +227,7 @@
     <string name="billing_pack_adds_credits_once_never">កញ្ចប់សម្រាប់ពេលដែលក្រេឌីតរបស់ខែអស់។ កញ្ចប់បន្ថែមក្រេឌីតម្តង ហើយវាមិនដែលផុតកំណត់ទេ។ ក្រេឌីតរបស់ខែនីមួយៗត្រូវបានប្រើមុន បន្ទាប់មកនៃកញ្ចប់។</string>
     <string name="billing_pending_credits">ការទិញកំពុងរង់ចាំការអនុម័ត។ ក្រេឌីតរបស់អ្នកត្រូវបានបន្ថែមនៅពេលវារួចរាល់។</string>
     <string name="billing_plan_could_not_read_kiff">មិនអាចអានគម្រោងពី KIFF បានទេ៖ %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s គឺជាការជាវរយៈពេលមួយ%2$s តម្លៃ %3$s គិតលើគណនី Apple របស់អ្នក។ វាបន្តរាល់%4$s រហូតដល់អ្នកបោះបង់។</string>
     <string name="billing_play_cant_sell">Google Play មិនអាចលក់នៅលើទូរសព្ទនេះទេ ដូច្នេះគ្មានអ្វីអាចទិញនៅទីនេះបានទេ។</string>
     <string name="billing_play_couldnt_open">Google Play មិនអាចបើកការទិញបានទេ។</string>
     <string name="billing_play_couldnt_read">មិនអាចអាន Google Play បានទេ។</string>

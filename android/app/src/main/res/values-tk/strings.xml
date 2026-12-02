@@ -234,6 +234,7 @@
     <string name="billing_pack_adds_credits_once_never">Paketler aýyň kredidi gutaranda üçin. Paket kredidi bir gezek goşýar we olaryň möhleti hiç haçan gutarmaýar. Her aýyň kredidi ilki ulanylýar, soňra paketleriňki.</string>
     <string name="billing_pending_credits">Satyn alma tassyklama garaşýar. Ol gutarandan soň kreditleriňiz goşulýar.</string>
     <string name="billing_plan_could_not_read_kiff">Meýilnama KIFF-den okalyp bilinmedi: %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s %3$s bahadan bir %2$s abunadyr, Apple hasabyňyzdan alynýar. Ol siz ýatyrýançaňyz her %4$s täzelenýär.</string>
     <string name="billing_play_cant_sell">Google Play bu telefonda satyp bilmeýär, şonuň üçin bu ýerde hiç zat satyn alyp bolmaýar.</string>
     <string name="billing_play_couldnt_open">Google Play satyn almany açyp bilmedi.</string>
     <string name="billing_play_couldnt_read">Google Play okalyp bilinmedi.</string>

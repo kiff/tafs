@@ -1,0 +1,1 @@
+- **tafs cloud's balance says when Solo Plus and Solo Max may be bought** (`buy.tiers`), exactly as KIFF's `can_buy.tiers` says, so the apps offer the tiers only where KIFF does (docs/accounts.md).

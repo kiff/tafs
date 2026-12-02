@@ -234,6 +234,7 @@
     <string name="billing_pack_adds_credits_once_never">মাসের ক্রেডিট শেষ হয়ে গেলে প্যাক কাজে আসে। একটি প্যাক একবার ক্রেডিট যোগ করে, এবং সেগুলোর মেয়াদ শেষ হয় না। প্রতি মাসের ক্রেডিট আগে ব্যবহার হয়, তারপর প্যাকের।</string>
     <string name="billing_pending_credits">কেনাকাটা অনুমোদনের অপেক্ষায় আছে। সম্পন্ন হলে আপনার ক্রেডিট যোগ হবে।</string>
     <string name="billing_plan_could_not_read_kiff">KIFF থেকে পরিকল্পনা পড়া যায়নি: %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s হলো এক %2$s-এর %3$s দামের সাবস্ক্রিপশন, আপনার Apple অ্যাকাউন্ট থেকে কাটা হয়। আপনি বাতিল না করা পর্যন্ত প্রতি %4$s নবায়ন হয়।</string>
     <string name="billing_play_cant_sell">এই ফোনে Google Play বিক্রি করতে পারে না, তাই এখানে কিছু কেনা যায় না।</string>
     <string name="billing_play_couldnt_open">Google Play কেনাকাটা খুলতে পারেনি।</string>
     <string name="billing_play_couldnt_read">Google Play পড়া যায়নি।</string>

@@ -241,6 +241,7 @@
     <string name="billing_pack_adds_credits_once_never">Paketes ir tam, kad mēneša kredīti beidzas. Pakete pievieno kredītus vienreiz, un tiem nav derīguma termiņa. Vispirms tiek izmantoti katra mēneša kredīti, pēc tam pakešu kredīti.</string>
     <string name="billing_pending_credits">Pirkums gaida apstiprinājumu. Tavi kredīti tiks pievienoti, kad tas būs pabeigts.</string>
     <string name="billing_plan_could_not_read_kiff">Plānu nevarēja nolasīt no KIFF: %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s ir abonements par %3$s reizi %2$s, ko iekasē no tava Apple konta. Tas atjaunojas reizi %4$s, līdz tu to atcel.</string>
     <string name="billing_play_cant_sell">Google Play šajā tālrunī nevar pārdot, tāpēc šeit neko nevar nopirkt.</string>
     <string name="billing_play_couldnt_open">Google Play nevarēja atvērt pirkumu.</string>
     <string name="billing_play_couldnt_read">Google Play nevarēja nolasīt.</string>

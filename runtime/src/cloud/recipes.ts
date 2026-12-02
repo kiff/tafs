@@ -1,3 +1,4 @@
+import { qontoOffered } from "./connect.js";
 /**
  * Recipes (docs/coach.md, "Recipes"; recipes/README.md): the jobs a new person opens Coach to,
  * each with the words to say to Coach. tafs cloud serves them filtered to those whose every
@@ -222,6 +223,11 @@ export function connectsOf(read: { apps: Pick<CatalogApp, "entry" | "vendor" | "
   if (!fromCatalog || !read) return CONNECTS_TODAY;
   const proved = [...Object.keys(read.proved ?? {}).map(fold), ...read.apps.filter((a) => a.proved).flatMap(vendorOf)];
   return proved.length ? new Set(proved) : CONNECTS_TODAY;
+}
+
+/** The apps that connect for an account: Qonto only where it's offered (qontoOffered), so its recipes aren't offered elsewhere. */
+export function connectsFor(connects: ReadonlySet<string>, tenant: string): ReadonlySet<string> {
+  return qontoOffered(tenant) ? connects : new Set([...connects].filter((v) => v !== "qonto"));
 }
 
 /** Whether each of a recipe's connections has an app among those that connect (today's, unless said). */
