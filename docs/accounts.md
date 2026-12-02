@@ -561,15 +561,32 @@ above. The app shows the words. Builds from before this show `words` as for any 
     billing gets **Manage**, Apple's own Subscriptions page, where a change between plans Apple
     sells beside Solo is made. KIFF's `change_note` is drawn beside each other plan there, and only
     there.
-  - **Android buys no tier in the app either.** On a plan Google Play bills, someone who manages
-    billing gets **Manage**, Play's own subscriptions page, where a change between plans is made,
-    and KIFF's `change_note` beside each other plan there, and only there (`PlansPanel`,
-    `changesPlanHere`). KIFF's `billed_elsewhere` comes with every store-billed plan, so on a plan
-    Google Play bills Android never draws it: someone who doesn't manage billing sees the list with
-    no control. A row that doesn't read is left out, never the store, and KIFF's words go through
-    `visible`. Tests: `PlansTest`.
-  - A plan another store bills shows KIFF's `billed_elsewhere` and no control. The Mac shows the
-    plans the same way, with no control at all.
+  - **Android buys Solo Plus and Solo Max through Google Play** (`AppModel.buyPlan`, `planBuyable`,
+    the one rule the rows and the purchase both follow). A plan's row is its button, with Play's
+    price, Play's terms (as under Solo's button) and the Terms of Use and Privacy Policy links, only
+    while the balance offers the tiers (`buy.tiers`), to someone who manages billing, for a product
+    Play lists now. The product is always the row's own `google_product`, bought for the account's
+    `app_account_token` and sent to KIFF before Play is told, as every purchase.
+    - **From no plan** KIFF lists the plans with none marked (`UsageStore.choices`): Plus and Max
+      are bought first-hand. Solo stays Solo's own button, above.
+    - **On a plan Google Play bills,** a change replaces the current subscription with
+      `setOldPurchaseToken`, in KIFF's `google_replacement` read one to one (`Replacement.mode`):
+      `charge_full_price` (a new paid period now) or `deferred` (at the next renewal). Any other
+      word, or none, offers no change: never a default mode. The old token is the one Play lists
+      for the current plan's product **and this account** (`obfuscatedAccountId`), never another
+      KIFF account's on the same Google account; when Play lists none, the row says Play couldn't
+      tell and nothing is bought.
+    - **A deferred change** buys nothing now: the row shows KIFF's `change_note` and KIFF hears of
+      it from Play. `current` stays KIFF's, read again after every purchase.
+    - **Manage** stays: Play's own subscriptions page, and KIFF's `change_note` beside each other
+      plan there (`changesPlanHere`). Someone who doesn't manage billing sees the list with no
+      control. A row that doesn't read is left out, never the store, and KIFF's words go through
+      `visible`. Tests: `PlansTest`, `TierBuyTest`.
+  - KIFF sends `billed_elsewhere` for every plan a store bills, whichever app reads it, so neither
+    phone draws it on a plan its own store bills: there, whoever manages billing gets **Manage** in
+    its place (the App Store on iPhone and iPad, Google Play on Android), and nobody else is shown a
+    line naming the app they're in. A plan the other store bills shows KIFF's `billed_elsewhere` and
+    no control. The Mac shows the plans with no control at all.
 
 ### Under the hood
 

@@ -54,6 +54,8 @@ class AccountActions(
   /** Buys Solo or a pack through Google Play, by its Play product; and brings back purchases not finished yet. */
   val buy: suspend (String) -> Unit = {},
   val restorePurchases: suspend () -> Unit = {},
+  /** Buys one of KIFF's Solo plans by its id, or changes to it from the current one, through Google Play. */
+  val buyPlan: suspend (String) -> Unit = {},
   /** A member asks an admin for a pack, with a reason; and takes their request back. */
   val askForPack: suspend (String?, String) -> Boolean = { _, _ -> false },
   val withdrawRequest: suspend (String) -> Unit = {},

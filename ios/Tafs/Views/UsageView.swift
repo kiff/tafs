@@ -151,9 +151,12 @@ struct UsageView: View {
 
     /// The Solo plans, once KIFF's tiers are on (`Store.tiers`): each in KIFF's name and line, the one the account is on
     /// marked as KIFF marks it, and KIFF's line that monthly credits don't roll over. Nothing is bought here. A plan the
-    /// App Store bills is changed on Apple's own Subscriptions page (Manage), which offers only what Apple sells beside
-    /// Solo, so a change is always one subscription, never a second; there, and only there, KIFF's line for what each
-    /// change does is drawn. A plan another store bills says where it's changed, in KIFF's words, with no control.
+    /// App Store bills is changed, by whoever manages billing, on Apple's own Subscriptions page (Manage), which offers
+    /// only what Apple sells beside Solo, so a change is always one subscription, never a second; there, and only there,
+    /// KIFF's line for what each change does is drawn. Otherwise KIFF's `billed_elsewhere` says where the plan is changed,
+    /// with no control. KIFF sends that line for every plan a store bills, whichever app reads it, so on an App Store plan
+    /// it would name this very app: Manage stands in its place for whoever manages billing, and nobody else is shown it
+    /// (`billedElsewhere`).
     @ViewBuilder private func plansPanel(_ u: KIFFClient.Usage) -> some View {
         if let store = u.store, !store.tiers.isEmpty {
             let changesHere = Self.changesPlanHere(u, managesBilling: model.managesBilling)
@@ -181,13 +184,13 @@ struct UsageView: View {
                     if let line = store.plansWords?.noRollover {
                         Text(verbatim: line).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
                     }
-                    if let elsewhere = store.plansWords?.billedElsewhere {
-                        Text(verbatim: elsewhere).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("usage.plans-billed-elsewhere")
-                    } else if changesHere {
+                    if changesHere {
                         Button(Words.Usage.manage) { Task { await Purchases.manageSubscriptions() } }
                             .scaledFont(15, weight: .semibold).foregroundColor(Theme.amberText)
                             .accessibilityIdentifier("usage.plans-manage")
+                    } else if let elsewhere = Self.billedElsewhere(u) {
+                        Text(verbatim: elsewhere).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("usage.plans-billed-elsewhere")
                     }
                 }
             }
@@ -196,9 +199,16 @@ struct UsageView: View {
     }
 
     /// Whether this phone opens the place a plan is changed: for someone who manages billing, on a plan the App Store
-    /// bills, when KIFF doesn't say another store bills it.
+    /// bills. KIFF's `billed_elsewhere` comes with every store-billed plan, so it doesn't decide this.
     static func changesPlanHere(_ u: KIFFClient.Usage, managesBilling: Bool) -> Bool {
-        managesBilling && managedByApple(u) && u.store?.plansWords?.billedElsewhere == nil
+        managesBilling && managedByApple(u)
+    }
+
+    /// KIFF's line saying where the plan is changed, drawn only for a plan another store bills. On an App Store plan the
+    /// line names this very app, so it's never drawn: whoever manages billing gets Manage in its place, and anyone else
+    /// has nothing to do here, so nothing is said.
+    static func billedElsewhere(_ u: KIFFClient.Usage) -> String? {
+        managedByApple(u) ? nil : u.store?.plansWords?.billedElsewhere
     }
 
     /// KIFF's line for what changing to a plan does: drawn only beside the place it's changed, never where nothing can

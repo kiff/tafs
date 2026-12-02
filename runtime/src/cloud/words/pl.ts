@@ -49,6 +49,7 @@ export const pl: Words = {
   coach_waiting_clear_no: "Zostaw",
   setup_card_not_approved: (taf: string) => `${taf} nie jest jeszcze skonfigurowany: jego Card nie została zatwierdzona. Zatwierdź ją, aby dokończyć.`,
   setup_not_approved: (taf: string) => `${taf} nie jest jeszcze skonfigurowany: nie został zatwierdzony. Zatwierdź go, aby dokończyć.`,
+  approval_no_app_old_iphone: "Ta wersja tafs na iPhone'a nie może zatwierdzić tafa bez aplikacji. Zatwierdź go w tafs na Androidzie.",
   doing_show: "Coś Ci pokazuję…",
   doing_results: "Ustawiam, dokąd trafiają wyniki…",
   doing_memory: "Przeglądam notatki…",

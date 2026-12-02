@@ -45,6 +45,7 @@ export const bg: Words = {
   coach_waiting_clear_no: "Запазване",
   setup_card_not_approved: (taf: string) => `${taf} още не е настроен: картата му Card не е одобрена. Одобрете я, за да завършите.`,
   setup_not_approved: (taf: string) => `${taf} още не е настроен: не е одобрен. Одобрете го, за да завършите.`,
+  approval_no_app_old_iphone: "Тази версия на tafs за iPhone не може да одобри taf без приложение. Одобрете го в tafs на Android.",
   doing_show: "Показвам ви карта…",
   doing_results: "Настройвам къде отиват резултатите…",
   doing_memory: "Преглеждам бележките му…",

@@ -45,6 +45,7 @@ export const sl: Words = {
   coach_waiting_clear_no: "Obdrži",
   setup_card_not_approved: (taf: string) => `${taf} še ni nastavljen: njegova Card ni bila odobrena. Odobrite jo, da končate.`,
   setup_not_approved: (taf: string) => `${taf} še ni nastavljen: ni bil odobren. Odobrite ga, da končate.`,
+  approval_no_app_old_iphone: "Ta različica tafs za iPhone ne more odobriti tafa brez aplikacije. Odobrite ga v tafs v Androidu.",
   doing_show: "Kažem vam kartico…",
   doing_results: "Nastavljam, kam gredo rezultati…",
   doing_memory: "Pregledujem njegove zapiske…",

@@ -1,7 +1,7 @@
 import { wordsIn } from "../src/cloud/words/index.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AGREE_FIRST, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
+import { AGREE_FIRST, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS , type ApprovalGrant } from "../src/cloud/approval.js";
 import { unpinnedConnection } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, handle, settledApprovalAnswer, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
@@ -319,6 +319,23 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     s.grants = [grant({ status: "pending" })];
     await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
     expect(await w.coach.get(connectedKey("t_acme", "g_1"))).toBeUndefined();
+  });
+
+  // 30 Nov, a test purchase: a browser grant connected before planque named it by its sites kept a note naming its
+  // worker's host for 30 days, and every later card said "<host> is connected". The note keeps the app as the card names
+  // it, never the server's address, and a read of the grant connected rewrites one kept before.
+  it("notes a browser grant by its sites, never its worker's host, and a read rewrites a note kept before", async () => {
+    const store = memoryCoach(() => NOW);
+    const host = "abc123.lambda-url.eu-west-1.on.aws";
+    await store.put(connectedKey("t_acme", "g_b"), { vendor: host, read_only: false }, new Date(NOW.getTime() + 86400_000));
+    const browser = grant({ id: "g_b", status: "connected", vendor: "shop.example" }, { server: `https://${host}/mcp`, tools: [{ tool: "browse_open" }] });
+    await refreshConnected(store, "t_acme", [browser as unknown as ApprovalGrant, grant({ id: "g_p", status: "pending" }) as unknown as ApprovalGrant], NOW);
+    expect(await store.get(connectedKey("t_acme", "g_b"))).toEqual({ vendor: "shop.example", read_only: false });
+    // planque's title, when it gives one, is the card's name for the app.
+    await refreshConnected(store, "t_acme", [{ ...browser, title: "Test shop" } as unknown as ApprovalGrant], NOW);
+    expect(await store.get(connectedKey("t_acme", "g_b"))).toEqual({ vendor: "Test shop", read_only: false });
+    // A grant not connected gets no note from a read.
+    expect(await store.get(connectedKey("t_acme", "g_p"))).toBeUndefined();
   });
 
   it("a connection connected as the card showed it (its report lost) is already approved on a new tap, never failed", async () => {
@@ -3719,6 +3736,39 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
       s.grants = [...grants];
       expect(await signsOf(s), name).toEqual({ card: false, takes: "none" });
     }
+  });
+
+  // iPhone 1.0 (build 4280) takes Approve only on a card naming a grant: a no-app card reads that it couldn't be read, for
+  // good. On that build alone, tafs cloud's line follows the open card and says where it can be approved; nothing else changes.
+  it("tells an iPhone too old to approve it, and only that iPhone, where a taf with no app is approved", async () => {
+    const LINE = "This version of tafs for iPhone can't approve a taf with no app. Approve it in tafs on Android.";
+    const read = async (ua: string | undefined, card: Record<string, unknown> = { grant: undefined, draft: "drf_door" }, proof = true) => {
+      const s = services();
+      s.drafts.drf_door = { ...DOOR };
+      const w = await world(s, card);
+      const headers: Record<string, string> = { ...(ua ? { "user-agent": ua } : {}), ...(proof ? {} : { "planque-device-signature": "" }) };
+      const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, headers, "can=signs");
+      const messages = chat.body.messages as Array<{ id: string; at: string; from: string; text: string; note?: true }>;
+      const items = chat.body.items as Array<{ type: string; message?: { text: string } }>;
+      return { lines: messages.filter((m) => m.text === LINE), messages, items, card: (chat.body.components as Array<{ at: string; component: Record<string, unknown> }>).find((c) => c.component.id === "a1") };
+    };
+    const old = await read("Tafs/4280 CFNetwork/1568.200.51 Darwin/24.1.0");
+    expect(old.lines).toHaveLength(1);
+    expect(old.lines[0]).toMatchObject({ from: "taf", note: true });
+    // Right after the card, and in the items the newer apps read as well.
+    expect(Date.parse(old.lines[0]!.at)).toBe(Date.parse(old.card!.at) + 1);
+    expect(old.messages.map((m) => m.at)).toEqual([...old.messages.map((m) => m.at)].sort());
+    expect(old.items.filter((i) => i.message?.text === LINE)).toHaveLength(1);
+    // Lower case too, and without the phone's proof: a phone with no key is stuck the same way.
+    expect((await read("tafs/4100 CFNetwork/1500 Darwin/24.0.0")).lines).toHaveLength(1);
+    expect((await read("Tafs/4280 CFNetwork/1568.200.51 Darwin/24.1.0", undefined, false)).lines).toHaveLength(1);
+    // Every other reader gets the chat as it was: a build that approves it, Android, the Mac app, none, anything else.
+    for (const ua of ["Tafs/4281 CFNetwork/1568.200.51 Darwin/24.1.0", "Tafs/5000 CFNetwork/1 Darwin/1", "okhttp/4.12.0", "tafs-macos",
+      "tafs-ios", "Mozilla/5.0 Tafs/4280 CFNetwork/1 Darwin/1", "Tafs/4280", undefined]) {
+      expect((await read(ua)).lines, String(ua)).toHaveLength(0);
+    }
+    // Only an open no-app card: one naming a grant, or one answered, has none.
+    expect((await read("Tafs/4280 CFNetwork/1 Darwin/1", {})).lines).toHaveLength(0);
   });
 
   // Coach shows this approval with its draft alone, and the apps draw an approval from its grant: with no grant, the card

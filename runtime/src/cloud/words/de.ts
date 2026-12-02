@@ -49,6 +49,7 @@ export const de: Words = {
   coach_waiting_clear_no: "Behalten",
   setup_card_not_approved: (taf: string) => `${taf} ist noch nicht eingerichtet: Seine Card wurde nicht genehmigt. Zum Abschließen genehmigen.`,
   setup_not_approved: (taf: string) => `${taf} ist noch nicht eingerichtet: Er wurde nicht genehmigt. Zum Abschließen genehmigen.`,
+  approval_no_app_old_iphone: "Diese Version von tafs für iPhone kann einen taf ohne App nicht genehmigen. Genehmige ihn in tafs auf Android.",
   doing_show: "Ich zeige dir etwas…",
   doing_results: "Ich lege fest, wohin seine Ergebnisse gehen…",
   doing_memory: "Ich gehe seine Notizen durch…",
