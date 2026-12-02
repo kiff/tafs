@@ -2744,6 +2744,7 @@
     <string name="version_first_only">Seni üks versioon. Kui seda täiustad, hoitakse iga muudatust siin.</string>
     <string name="version_go_back">Mine tagasi</string>
     <string name="version_go_back_body">Versiooni %1$s proovi Card lõpeb kohe ja see vestlus kustutatakse. %2$s töötab edasi nagu praegu.</string>
+    <string name="version_go_back_body_cardless">Versiooni %1$s proov lõpeb kohe ja see vestlus kustutatakse. %2$s töötab edasi nagu praegu.</string>
     <string name="version_go_back_title">Kas minna tagasi kasutusel olevale versioonile?</string>
     <string name="version_guide_give_task">Anna sellele ülesanne, mis kasutab muudatust, nagu annaksid kasutusel olevale tafile %1$s.</string>
     <string name="version_guide_install_or_back">Paigalda teeb sellest kasutusel oleva versiooni; Mine tagasi lõpetab proovi.</string>
@@ -2753,6 +2754,7 @@
     <string name="version_guide_whats_new">Mis on uut: %1$s</string>
     <string name="version_install">Paigalda</string>
     <string name="version_install_body">Versioon %1$s võetakse koos oma Cardiga kasutusele. See vestlus kustutatakse.</string>
+    <string name="version_install_body_cardless">Versioon %1$s võetakse kasutusele. See vestlus kustutatakse.</string>
     <string name="version_install_this">Paigalda see versioon</string>
     <string name="version_install_title">Kas paigaldada versioon %1$s?</string>
     <string name="version_install_unconfirmed">Versiooni %1$s paigaldamine jäi pooleli: KIFF ei kinnitanud selle Cardi. %2$s Sinu taf ei tööta enne, kui selle lõpetad või sellest loobud.</string>

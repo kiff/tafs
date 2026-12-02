@@ -2744,6 +2744,7 @@
     <string name="version_first_only">Një version deri tani. Kur e përmirësoni, çdo ndryshim ruhet këtu.</string>
     <string name="version_go_back">Ktheheni</string>
     <string name="version_go_back_body">Card-i provë i versionit %1$s ndalon menjëherë, dhe kjo bisedë fshihet. %2$s vazhdon të punojë siç është.</string>
+    <string name="version_go_back_body_cardless">Prova e versionit %1$s ndalon menjëherë, dhe kjo bisedë fshihet. %2$s vazhdon të punojë siç është.</string>
     <string name="version_go_back_title">Të ktheheni te versioni aktiv?</string>
     <string name="version_guide_give_task">Jepini një detyrë që përdor ndryshimin, siç do ta bënit me %1$s aktiv.</string>
     <string name="version_guide_install_or_back">Instalimi e bën versionin aktiv; Kthimi mbyll provën.</string>
@@ -2753,6 +2754,7 @@
     <string name="version_guide_whats_new">Çfarë ka të re: %1$s</string>
     <string name="version_install">Instaloni</string>
     <string name="version_install_body">Versioni %1$s bëhet versioni aktiv, me Card-in e vet. Kjo bisedë fshihet.</string>
+    <string name="version_install_body_cardless">Versioni %1$s bëhet versioni aktiv. Kjo bisedë fshihet.</string>
     <string name="version_install_this">Instaloni këtë version</string>
     <string name="version_install_title">Të instalohet versioni %1$s?</string>
     <string name="version_install_unconfirmed">Instalimi i versionit %1$s nuk përfundoi: KIFF nuk e konfirmoi Card-in e tij. %2$s Taf-i juaj nuk ekzekutohet derisa ta përfundoni ose ta anuloni.</string>

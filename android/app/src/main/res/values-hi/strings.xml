@@ -2744,6 +2744,7 @@
     <string name="version_first_only">अब तक एक संस्करण। जब आप इसे बेहतर करते हैं, हर बदलाव यहाँ रखा जाता है।</string>
     <string name="version_go_back">वापस जाएँ</string>
     <string name="version_go_back_body">संस्करण %1$s का ट्रायल Card तुरंत रुक जाता है, और यह चैट हटा दी जाती है। %2$s जैसा है वैसा काम करता रहता है।</string>
+    <string name="version_go_back_body_cardless">संस्करण %1$s का ट्रायल तुरंत रुक जाता है, और यह चैट हटा दी जाती है। %2$s जैसा है वैसा काम करता रहता है।</string>
     <string name="version_go_back_title">चालू संस्करण पर वापस जाएँ?</string>
     <string name="version_guide_give_task">इसे ऐसा काम दें जो बदलाव का उपयोग करे, जैसे आप चालू %1$s को देते।</string>
     <string name="version_guide_install_or_back">इंस्टॉल इसे चालू संस्करण बनाता है; वापस जाएँ ट्रायल खत्म करता है।</string>
@@ -2753,6 +2754,7 @@
     <string name="version_guide_whats_new">नया क्या है: %1$s</string>
     <string name="version_install">इंस्टॉल करें</string>
     <string name="version_install_body">संस्करण %1$s अपने Card के साथ चालू संस्करण बन जाता है। यह चैट हटा दी जाती है।</string>
+    <string name="version_install_body_cardless">संस्करण %1$s चालू संस्करण बन जाता है। यह चैट हटा दी जाती है।</string>
     <string name="version_install_this">यह संस्करण इंस्टॉल करें</string>
     <string name="version_install_title">संस्करण %1$s इंस्टॉल करें?</string>
     <string name="version_install_unconfirmed">संस्करण %1$s का इंस्टॉल पूरा नहीं हुआ: KIFF ने उसके Card की पुष्टि नहीं की। %2$s जब तक आप इसे पूरा या रद्द नहीं करते, आपका taf नहीं चलता।</string>

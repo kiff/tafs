@@ -2817,6 +2817,7 @@
     <string name="version_first_only">Pagaidām viena versija. Kad to uzlabosi, katra izmaiņa tiks saglabāta šeit.</string>
     <string name="version_go_back">Atgriezties</string>
     <string name="version_go_back_body">Versijas %1$s izmēģinājuma Card tūlīt apstājas, un šī saruna tiek dzēsta. %2$s turpina strādāt tāpat kā līdz šim.</string>
+    <string name="version_go_back_body_cardless">Versijas %1$s izmēģinājums tūlīt apstājas, un šī saruna tiek dzēsta. %2$s turpina strādāt tāpat kā līdz šim.</string>
     <string name="version_go_back_title">Atgriezties pie darbā esošās versijas?</string>
     <string name="version_guide_give_task">Dod tam uzdevumu, kas izmanto izmaiņu, kā to darītu ar darbā esošo %1$s.</string>
     <string name="version_guide_install_or_back">“Instalēt” padara to par darbā esošo versiju; “Atgriezties” beidz izmēģinājumu.</string>
@@ -2826,6 +2827,7 @@
     <string name="version_guide_whats_new">Kas jauns: %1$s</string>
     <string name="version_install">Instalēt</string>
     <string name="version_install_body">Versija %1$s kļūst par darbā esošo versiju ar savu Card. Šī saruna tiek dzēsta.</string>
+    <string name="version_install_body_cardless">Versija %1$s kļūst par darbā esošo versiju. Šī saruna tiek dzēsta.</string>
     <string name="version_install_this">Instalēt šo versiju</string>
     <string name="version_install_title">Instalēt versiju %1$s?</string>
     <string name="version_install_unconfirmed">Versijas %1$s instalēšana netika pabeigta: KIFF neapstiprināja tās Card. %2$s Tavs taf nedarbojas, līdz tu to pabeigsi vai atcelsi.</string>

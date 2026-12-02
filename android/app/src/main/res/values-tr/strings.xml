@@ -2744,6 +2744,7 @@
     <string name="version_first_only">Şimdilik tek sürüm. Geliştirdiğinizde her değişiklik burada saklanır.</string>
     <string name="version_go_back">Geri dön</string>
     <string name="version_go_back_body">%1$s. sürümün deneme Card\'ı hemen durur ve bu sohbet silinir. %2$s olduğu gibi çalışmaya devam eder.</string>
+    <string name="version_go_back_body_cardless">%1$s. sürümün denemesi hemen durur ve bu sohbet silinir. %2$s olduğu gibi çalışmaya devam eder.</string>
     <string name="version_go_back_title">Yayındaki sürüme dönülsün mü?</string>
     <string name="version_guide_give_task">Değişikliği kullanan bir görev verin, yayındaki %1$s taf\'ına vereceğiniz gibi.</string>
     <string name="version_guide_install_or_back">Kur, onu yayındaki sürüm yapar; Geri dön, denemeyi bitirir.</string>
@@ -2753,6 +2754,7 @@
     <string name="version_guide_whats_new">Yenilikler: %1$s</string>
     <string name="version_install">Kur</string>
     <string name="version_install_body">%1$s. sürüm, Card\'ıyla birlikte yayındaki sürüm olur. Bu sohbet silinir.</string>
+    <string name="version_install_body_cardless">%1$s. sürüm yayındaki sürüm olur. Bu sohbet silinir.</string>
     <string name="version_install_this">Bu sürümü kur</string>
     <string name="version_install_title">%1$s. sürüm kurulsun mu?</string>
     <string name="version_install_unconfirmed">%1$s. sürümün kurulumu tamamlanmadı: KIFF Card\'ını onaylamadı. %2$s Siz bitirene veya iptal edene kadar taf\'ınız çalışmaz.</string>

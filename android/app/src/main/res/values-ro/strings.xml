@@ -2817,6 +2817,7 @@
     <string name="version_first_only">O singură versiune deocamdată. Când îl îmbunătățiți, fiecare schimbare se păstrează aici.</string>
     <string name="version_go_back">Reveniți</string>
     <string name="version_go_back_body">Cardul de probă al versiunii %1$s se oprește imediat, iar această conversație se șterge. %2$s continuă să lucreze ca acum.</string>
+    <string name="version_go_back_body_cardless">Încercarea versiunii %1$s se oprește imediat, iar această conversație se șterge. %2$s continuă să lucreze ca acum.</string>
     <string name="version_go_back_title">Reveniți la versiunea activă?</string>
     <string name="version_guide_give_task">Dați-i o sarcină care folosește schimbarea, așa cum i-ați da versiunii active %1$s.</string>
     <string name="version_guide_install_or_back">Instalați o face versiunea activă; Reveniți încheie proba.</string>
@@ -2826,6 +2827,7 @@
     <string name="version_guide_whats_new">Ce e nou: %1$s</string>
     <string name="version_install">Instalați</string>
     <string name="version_install_body">Versiunea %1$s devine versiunea activă, cu Cardul său. Această conversație se șterge.</string>
+    <string name="version_install_body_cardless">Versiunea %1$s devine versiunea activă. Această conversație se șterge.</string>
     <string name="version_install_this">Instalați această versiune</string>
     <string name="version_install_title">Instalați versiunea %1$s?</string>
     <string name="version_install_unconfirmed">Instalarea versiunii %1$s nu s-a finalizat: KIFF nu i-a confirmat Cardul. %2$s Taful nu rulează până nu finalizați sau anulați.</string>

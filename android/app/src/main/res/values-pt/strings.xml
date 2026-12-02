@@ -2744,6 +2744,7 @@
     <string name="version_first_only">Uma versão até agora. Quando o melhorar, cada alteração fica guardada aqui.</string>
     <string name="version_go_back">Voltar atrás</string>
     <string name="version_go_back_body">O Card de experiência da versão %1$s para de imediato, e este chat é eliminado. %2$s continua a funcionar como está.</string>
+    <string name="version_go_back_body_cardless">A experiência da versão %1$s para de imediato, e este chat é eliminado. %2$s continua a funcionar como está.</string>
     <string name="version_go_back_title">Voltar à versão em produção?</string>
     <string name="version_guide_give_task">Dê-lhe uma tarefa que use a alteração, como faria com %1$s em produção.</string>
     <string name="version_guide_install_or_back">Instalar torna-a a versão em produção; Voltar atrás termina a experiência.</string>
@@ -2753,6 +2754,7 @@
     <string name="version_guide_whats_new">Novidades: %1$s</string>
     <string name="version_install">Instalar</string>
     <string name="version_install_body">A versão %1$s passa a ser a versão em produção, com o seu Card. Este chat é eliminado.</string>
+    <string name="version_install_body_cardless">A versão %1$s passa a ser a versão em produção. Este chat é eliminado.</string>
     <string name="version_install_this">Instalar esta versão</string>
     <string name="version_install_title">Instalar a versão %1$s?</string>
     <string name="version_install_unconfirmed">A instalação da versão %1$s não foi concluída: o KIFF não confirmou o seu Card. %2$s O seu taf não é executado até a concluir ou cancelar.</string>

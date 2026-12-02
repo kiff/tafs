@@ -2817,6 +2817,7 @@
     <string name="version_first_only">Zasad jedna verzija. Kad je poboljšate, svaka se promena čuva ovdje.</string>
     <string name="version_go_back">Vratite se</string>
     <string name="version_go_back_body">Probni Card verzije %1$s odmah prestaje, a ovaj razgovor se briše. Taf %2$s nastavlja raditi kakav jeste.</string>
+    <string name="version_go_back_body_cardless">Proba verzije %1$s odmah prestaje, a ovaj razgovor se briše. Taf %2$s nastavlja raditi kakav jeste.</string>
     <string name="version_go_back_title">Vratiti se na verziju u radu?</string>
     <string name="version_guide_give_task">Zadajte mu zadatak koji koristi promenu, kao šta biste zadali verziji u radu: %1$s.</string>
     <string name="version_guide_install_or_back">Instalacija je čini verzijom u radu; Vratite se završava probu.</string>
@@ -2826,6 +2827,7 @@
     <string name="version_guide_whats_new">Šta je novo: %1$s</string>
     <string name="version_install">Instalirajte</string>
     <string name="version_install_body">Verzija %1$s postaje verzija u radu, sa svojim Cardom. Ovaj se razgovor briše.</string>
+    <string name="version_install_body_cardless">Verzija %1$s postaje verzija u radu. Ovaj se razgovor briše.</string>
     <string name="version_install_this">Instalirajte ovu verziju</string>
     <string name="version_install_title">Instalirati verziju %1$s?</string>
     <string name="version_install_unconfirmed">Instalacija verzije %1$s nije završena: KIFF nije potvrdio njen Card. %2$s Vaš taf ne radi dok je ne dovršite ili otkažete.</string>

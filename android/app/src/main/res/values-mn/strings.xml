@@ -2744,6 +2744,7 @@
     <string name="version_first_only">Одоогоор нэг хувилбар. Сайжруулах бүртээ өөрчлөлт бүр энд хадгалагдана.</string>
     <string name="version_go_back">Буцах</string>
     <string name="version_go_back_body">%1$s-р хувилбарын туршилтын Card шууд зогсож, энэ чат устна. %2$s одоогийнхоороо үргэлжлэн ажиллана.</string>
+    <string name="version_go_back_body_cardless">%1$s-р хувилбарын туршилт шууд зогсож, энэ чат устна. %2$s одоогийнхоороо үргэлжлэн ажиллана.</string>
     <string name="version_go_back_title">Идэвхтэй хувилбар руу буцах уу?</string>
     <string name="version_guide_give_task">Идэвхтэй %1$s-д өгдөг шигээ өөрчлөлтийг ашигладаг даалгавар өгнө үү.</string>
     <string name="version_guide_install_or_back">Суулгах нь үүнийг идэвхтэй хувилбар болгоно; Буцах нь туршилтыг дуусгана.</string>
@@ -2753,6 +2754,7 @@
     <string name="version_guide_whats_new">Шинэ зүйл: %1$s</string>
     <string name="version_install">Суулгах</string>
     <string name="version_install_body">%1$s-р хувилбар өөрийн Card-тайгаа идэвхтэй хувилбар болно. Энэ чат устна.</string>
+    <string name="version_install_body_cardless">%1$s-р хувилбар идэвхтэй хувилбар болно. Энэ чат устна.</string>
     <string name="version_install_this">Энэ хувилбарыг суулгах</string>
     <string name="version_install_title">%1$s-р хувилбарыг суулгах уу?</string>
     <string name="version_install_unconfirmed">%1$s-р хувилбарыг суулгаж дуусгасангүй: KIFF түүний Card-ыг баталгаажуулсангүй. %2$s Дуусгах эсвэл цуцлах хүртэл таны taf ажиллахгүй.</string>

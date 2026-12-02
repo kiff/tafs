@@ -2744,6 +2744,7 @@
     <string name="version_first_only">Heniz bir wersiýa. Ony kämilleşdirenizde, her üýtgetme şu ýerde saklanýar.</string>
     <string name="version_go_back">Yzyna gaýdyň</string>
     <string name="version_go_back_body">%1$s wersiýanyň synag Card-y derrew durýar, we bu söhbetdeşlik pozulýar. %2$s häzirki ýaly işlemegini dowam etdirýär.</string>
+    <string name="version_go_back_body_cardless">%1$s wersiýanyň synagy derrew durýar, we bu söhbetdeşlik pozulýar. %2$s häzirki ýaly işlemegini dowam etdirýär.</string>
     <string name="version_go_back_title">Işjeň wersiýa gaýdýarsyňyzmy?</string>
     <string name="version_guide_give_task">Oňa üýtgetmäni ulanýan iş beriň, işjeň %1$s-a berşiňiz ýaly.</string>
     <string name="version_guide_install_or_back">Gurmak ony işjeň wersiýa edýär; Yzyna gaýdyň synagy gutarýar.</string>
@@ -2753,6 +2754,7 @@
     <string name="version_guide_whats_new">Täzelikler: %1$s</string>
     <string name="version_install">Guruň</string>
     <string name="version_install_body">%1$s wersiýa öz Card-y bilen işjeň wersiýa bolýar. Bu söhbetdeşlik pozulýar.</string>
+    <string name="version_install_body_cardless">%1$s wersiýa işjeň wersiýa bolýar. Bu söhbetdeşlik pozulýar.</string>
     <string name="version_install_this">Bu wersiýany guruň</string>
     <string name="version_install_title">%1$s wersiýany gurýarsyňyzmy?</string>
     <string name="version_install_unconfirmed">%1$s wersiýany gurmak gutarmady: KIFF onuň Card-yny tassyklamady. %2$s Siz gutarýançaňyz ýa-da ýatyrýançaňyz taf-yňyz işlemeýär.</string>

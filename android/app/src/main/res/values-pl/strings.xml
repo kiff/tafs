@@ -2890,6 +2890,7 @@
     <string name="version_first_only">Na razie jedna wersja. Gdy go ulepszysz, każda zmiana zostanie tu zachowana.</string>
     <string name="version_go_back">Wróć</string>
     <string name="version_go_back_body">Card próbna wersji %1$s natychmiast przestaje działać, a ten czat zostanie usunięty. %2$s działa dalej bez zmian.</string>
+    <string name="version_go_back_body_cardless">Próba wersji %1$s natychmiast się kończy, a ten czat zostanie usunięty. %2$s działa dalej bez zmian.</string>
     <string name="version_go_back_title">Wrócić do wersji działającej na żywo?</string>
     <string name="version_guide_give_task">Daj mu zadanie, które korzysta ze zmiany, tak jak działającemu na żywo %1$s.</string>
     <string name="version_guide_install_or_back">Zainstaluj czyni ją wersją działającą na żywo; Wróć kończy próbę.</string>
@@ -2899,6 +2900,7 @@
     <string name="version_guide_whats_new">Co nowego: %1$s</string>
     <string name="version_install">Zainstaluj</string>
     <string name="version_install_body">Wersja %1$s staje się wersją działającą na żywo, razem ze swoją Card. Ten czat zostanie usunięty.</string>
+    <string name="version_install_body_cardless">Wersja %1$s staje się wersją działającą na żywo. Ten czat zostanie usunięty.</string>
     <string name="version_install_this">Zainstaluj tę wersję</string>
     <string name="version_install_title">Zainstalować wersję %1$s?</string>
     <string name="version_install_unconfirmed">Instalacja wersji %1$s nie została ukończona: KIFF nie potwierdził jej Card. %2$s Twój taf nie działa, dopóki jej nie dokończysz albo nie anulujesz.</string>

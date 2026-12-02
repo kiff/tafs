@@ -2744,6 +2744,7 @@
     <string name="version_first_only">Досега една верзија. Кога ќе го подобриш, секоја промена се чува тука.</string>
     <string name="version_go_back">Врати се назад</string>
     <string name="version_go_back_body">Пробниот Card на верзијата %1$s престанува веднаш, а овој разговор се брише. %2$s продолжува да работи како што е.</string>
+    <string name="version_go_back_body_cardless">Пробата на верзијата %1$s престанува веднаш, а овој разговор се брише. %2$s продолжува да работи како што е.</string>
     <string name="version_go_back_title">Да се вратиш на активната верзија?</string>
     <string name="version_guide_give_task">Дај му задача што ја користи промената, како што би го дал на активниот %1$s.</string>
     <string name="version_guide_install_or_back">Инсталирај ја прави активна верзија; Врати се назад го завршува пробувањето.</string>
@@ -2753,6 +2754,7 @@
     <string name="version_guide_whats_new">Што е ново: %1$s</string>
     <string name="version_install">Инсталирај</string>
     <string name="version_install_body">Верзијата %1$s станува активна верзија, со својот Card. Овој разговор се брише.</string>
+    <string name="version_install_body_cardless">Верзијата %1$s станува активна верзија. Овој разговор се брише.</string>
     <string name="version_install_this">Инсталирај ја оваа верзија</string>
     <string name="version_install_title">Да се инсталира верзијата %1$s?</string>
     <string name="version_install_unconfirmed">Инсталирањето на верзијата %1$s не заврши: KIFF не го потврди нејзиниот Card. %2$s Твојот taf не работи додека не завршиш или не откажеш.</string>

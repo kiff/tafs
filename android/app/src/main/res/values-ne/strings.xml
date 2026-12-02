@@ -2744,6 +2744,7 @@
     <string name="version_first_only">अहिलेसम्म एउटा संस्करण। तपाईंले सुधार्दा प्रत्येक परिवर्तन यहाँ राखिन्छ।</string>
     <string name="version_go_back">पछाडि फर्कनुहोस्</string>
     <string name="version_go_back_body">संस्करण %1$s को परीक्षण Card तुरुन्तै रोकिन्छ, र यो च्याट मेटिन्छ। %2$s जस्तो छ त्यसै काम गरिरहन्छ।</string>
+    <string name="version_go_back_body_cardless">संस्करण %1$s को परीक्षण तुरुन्तै रोकिन्छ, र यो च्याट मेटिन्छ। %2$s जस्तो छ त्यसै काम गरिरहन्छ।</string>
     <string name="version_go_back_title">सक्रिय संस्करणमा फर्कने?</string>
     <string name="version_guide_give_task">सक्रिय %1$s लाई जस्तै यसलाई परिवर्तन प्रयोग गर्ने कार्य दिनुहोस्।</string>
     <string name="version_guide_install_or_back">स्थापनाले यसलाई सक्रिय संस्करण बनाउँछ; पछाडि फर्कनुहोस्ले परीक्षण अन्त्य गर्छ।</string>
@@ -2753,6 +2754,7 @@
     <string name="version_guide_whats_new">नयाँ के छ: %1$s</string>
     <string name="version_install">स्थापना गर्नुहोस्</string>
     <string name="version_install_body">संस्करण %1$s आफ्नो Card सहित सक्रिय संस्करण बन्छ। यो च्याट मेटिन्छ।</string>
+    <string name="version_install_body_cardless">संस्करण %1$s सक्रिय संस्करण बन्छ। यो च्याट मेटिन्छ।</string>
     <string name="version_install_this">यो संस्करण स्थापना गर्नुहोस्</string>
     <string name="version_install_title">संस्करण %1$s स्थापना गर्ने?</string>
     <string name="version_install_unconfirmed">संस्करण %1$s को स्थापना सकिएन: KIFF ले यसको Card पुष्टि गरेन। %2$s तपाईंले सक्नुअघि वा रद्द नगरेसम्म तपाईंको taf चल्दैन।</string>

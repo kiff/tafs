@@ -2671,6 +2671,7 @@
     <string name="version_first_only">目前只有一個版本。當您改進它時，每次變更都會保留在這裡。</string>
     <string name="version_go_back">返回</string>
     <string name="version_go_back_body">版本 %1$s 的試用 Card 會立即停止，且這個對話會被刪除。%2$s 會維持現狀繼續運作。</string>
+    <string name="version_go_back_body_cardless">版本 %1$s 的試用會立即停止，且這個對話會被刪除。%2$s 會維持現狀繼續運作。</string>
     <string name="version_go_back_title">要回到目前生效的版本嗎？</string>
     <string name="version_guide_give_task">請給它一項會用到這項變更的任務，就像您對目前生效的 %1$s 那樣。</string>
     <string name="version_guide_install_or_back">「安裝」會讓它成為生效的版本；「返回」會結束試用。</string>
@@ -2680,6 +2681,7 @@
     <string name="version_guide_whats_new">新內容：%1$s</string>
     <string name="version_install">安裝</string>
     <string name="version_install_body">版本 %1$s 會連同它的 Card 成為生效的版本。這個對話會被刪除。</string>
+    <string name="version_install_body_cardless">版本 %1$s 會成為生效的版本。這個對話會被刪除。</string>
     <string name="version_install_this">安裝此版本</string>
     <string name="version_install_title">要安裝版本 %1$s 嗎？</string>
     <string name="version_install_unconfirmed">安裝版本 %1$s 未完成：KIFF 未確認它的 Card。%2$s 在您完成或取消之前，您的 taf 不會執行。</string>

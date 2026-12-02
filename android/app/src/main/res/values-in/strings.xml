@@ -2671,6 +2671,7 @@
     <string name="version_first_only">Baru satu versi. Saat Anda meningkatkannya, setiap perubahan disimpan di sini.</string>
     <string name="version_go_back">Kembali</string>
     <string name="version_go_back_body">Card uji coba versi %1$s langsung berhenti, dan obrolan ini dihapus. %2$s tetap bekerja seperti sekarang.</string>
+    <string name="version_go_back_body_cardless">Uji coba versi %1$s langsung berhenti, dan obrolan ini dihapus. %2$s tetap bekerja seperti sekarang.</string>
     <string name="version_go_back_title">Kembali ke versi yang aktif?</string>
     <string name="version_guide_give_task">Beri tugas yang memakai perubahan itu, seperti yang Anda berikan kepada %1$s yang aktif.</string>
     <string name="version_guide_install_or_back">Pasang menjadikannya versi aktif; Kembali mengakhiri uji coba.</string>
@@ -2680,6 +2681,7 @@
     <string name="version_guide_whats_new">Yang baru: %1$s</string>
     <string name="version_install">Pasang</string>
     <string name="version_install_body">Versi %1$s menjadi versi aktif, dengan Card miliknya. Obrolan ini dihapus.</string>
+    <string name="version_install_body_cardless">Versi %1$s menjadi versi aktif. Obrolan ini dihapus.</string>
     <string name="version_install_this">Pasang versi ini</string>
     <string name="version_install_title">Pasang versi %1$s?</string>
     <string name="version_install_unconfirmed">Pemasangan versi %1$s tidak selesai: KIFF tidak mengonfirmasi Card-nya. %2$s Taf Anda tidak berjalan sampai Anda menyelesaikan atau membatalkannya.</string>
