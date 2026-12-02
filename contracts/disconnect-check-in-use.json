@@ -1,0 +1,8 @@
+{
+  "about": "POST /v1/tafs/{id}/connections/{grant}/disconnect-check, 409 in_use: the connection is in use now (here, a live Card's), so the app offers no Disconnect. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "error": "It's in use now, so it wasn't disconnected. Open the taf's setup again.",
+    "code": "in_use",
+    "words": "It's in use now, so it wasn't disconnected. Open the taf's setup again."
+  }
+}
