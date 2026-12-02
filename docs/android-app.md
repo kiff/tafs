@@ -275,11 +275,12 @@ one with fixes only. Every Android batch pull request says its `versionName`. Th
 at 1.0 (versionCode 40), and 1.1 (43) is its first feature release since. The Wear OS watch shares the package
 and counts in its own band, from 400,000,001 (docs/watch-wear.md, Versions).
 
-**Releases** are signed bundles for Google Play, built by `android.yml`'s release job by hand,
-or on a merge to main that raises `versionCode` (the `version` job compares it with the commit
+**Releases** are signed bundles for Google Play, built by `android.yml`'s release job by hand from main
+with `release` on, or on a merge to main that raises `versionCode` (the `version` job compares it with the commit
 before), once `test` and `ui` passed, in the `android-release` environment. No reviewer is required: an
 internal release goes out on that merge, with CI, the reviews and the internal track as its
-guardrails. Promoting a release beyond internal (Play review) is the owner's, in Play. **A promote to production
+guardrails. **A run by hand only tests unless it asks:** `release` is off by default, and the release jobs run only on
+`refs/heads/main`, so a run started to test a branch or a pull request never builds a bundle or reaches Play. Promoting a release beyond internal (Play review) is the owner's, in Play. **A promote to production
 is a staged rollout by default**: Play's staged rollout for a share of users (10% to start), raised in steps while
 Android vitals' crash and ANR rates hold, and halted in Play when they don't (a halt stops new installs; anyone who has
 it keeps it until the next version). A rollout to everyone at once is the exception, said with the promote. Play
