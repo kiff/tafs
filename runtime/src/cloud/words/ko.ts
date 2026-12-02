@@ -49,6 +49,7 @@ export const ko: Words = {
   coach_waiting_clear_no: "그대로 두기",
   setup_card_not_approved: (taf: string) => `${taf}은(는) 아직 설정되지 않았습니다. Card가 승인되지 않았습니다. 마치려면 승인하세요.`,
   setup_not_approved: (taf: string) => `${taf}은(는) 아직 설정되지 않았습니다. 승인되지 않았습니다. 마치려면 승인하세요.`,
+  approval_no_app_old_iphone: "이 iPhone용 tafs 버전에서는 앱이 없는 taf를 승인할 수 없습니다. Android의 tafs나 Mac에서 승인하세요.",
   doing_show: "카드를 보여 드리는 중…",
   doing_results: "결과를 보낼 곳을 정하는 중…",
   doing_memory: "메모를 살펴보는 중…",

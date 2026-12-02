@@ -45,6 +45,7 @@ export const cs: Words = {
   coach_waiting_clear_no: "Ponechat",
   setup_card_not_approved: (taf: string) => `${taf} ještě není nastavený: jeho Card nebyla schválena. Schvalte ji, abyste to dokončili.`,
   setup_not_approved: (taf: string) => `${taf} ještě není nastavený: nebyl schválen. Schvalte ho, abyste to dokončili.`,
+  approval_no_app_old_iphone: "Tato verze tafs pro iPhone nemůže schválit taf bez aplikace. Schvalte ho v tafs na Androidu nebo na svém Macu.",
   doing_show: "Ukazuji vám kartu…",
   doing_results: "Nastavuji, kam jdou výsledky…",
   doing_memory: "Procházím jeho poznámky…",

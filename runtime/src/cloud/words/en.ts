@@ -54,6 +54,8 @@ export const en = {
   // card, and Coach asks for the approval. A taf with no app has no Card, so its line names none.
   setup_card_not_approved: (taf: string) => `${taf} isn't set up yet: its Card wasn't approved. Approve it to finish.`,
   setup_not_approved: (taf: string) => `${taf} isn't set up yet: it wasn't approved. Approve it to finish.`,
+  // Under an open Card for a taf with no app, read by an iPhone build that can't approve one (tafs for iPhone 1.0): where to approve it instead.
+  approval_no_app_old_iphone: "This version of tafs for iPhone can't approve a taf with no app. Approve it in tafs on Android or on your Mac.",
   // What Coach is doing, one line per tool, in the person's language (steps.ts); a tool KIFF titles keeps its title.
   doing_show: "Showing you a card…",
   doing_results: "Setting where its results go…",

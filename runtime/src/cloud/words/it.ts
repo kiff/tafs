@@ -49,6 +49,7 @@ export const it: Words = {
   coach_waiting_clear_no: "Tienile",
   setup_card_not_approved: (taf: string) => `${taf} non è ancora configurato: la sua Card non è stata approvata. Approvala per finire.`,
   setup_not_approved: (taf: string) => `${taf} non è ancora configurato: non è stato approvato. Approvalo per finire.`,
+  approval_no_app_old_iphone: "Questa versione di tafs per iPhone non può approvare un taf senza app. Approvalo in tafs su Android o sul tuo Mac.",
   doing_show: "Ti mostro una cosa…",
   doing_results: "Imposto dove vanno i suoi risultati…",
   doing_memory: "Scorro le sue note…",
