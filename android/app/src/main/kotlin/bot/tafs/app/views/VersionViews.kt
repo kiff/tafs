@@ -68,6 +68,8 @@ class VersionActions(
   val cancel: suspend (String) -> Unit,
   val loadTrial: suspend (String) -> Unit,
   val trialCard: suspend (Version, String) -> AgentDraft?,
+  /** tafs cloud's lines for trying a version with no Card, once [trialCard] read it so; null for a trial with a Card. */
+  val cardlessTry: (String, Int) -> List<String>? = { _, _ -> null },
   val startTrying: suspend (Version, String, String) -> String?,
   val installTrial: suspend (String) -> Boolean,
   val goBack: suspend (String) -> Boolean,
@@ -210,21 +212,33 @@ private fun TrialStartSheet(version: Version, tafId: String, state: AppState, ac
   val scope = rememberCoroutineScope()
   var draft by remember { mutableStateOf<AgentDraft?>(null) }
   var loaded by remember { mutableStateOf(false) }
+  // Tried with no Card (tafs cloud's answer): its lines are tafs cloud's, never the app's, which speak of a Card of its own.
+  var cardless by remember { mutableStateOf<List<String>?>(null) }
   val busy = tafId in state.trialBusy
   val changed = state.changedVersionCards[tafId]
   LaunchedEffect(version.n, changed?.version) {
     draft = changed?.takeIf { it.id == draft?.id } ?: actions.trialCard(version, tafId)
+    cardless = if (draft == null) actions.cardlessTry(tafId, version.n) else null
     loaded = true
   }
 
   VersionsFrame(Words.Version.tryIt, onClose) {
     Text(version.note?.let { Words.Version.tryNumberNote(version.n.toString(), it) } ?: Words.Version.tryNumber(version.n.toString()), style = scaled(17, FontWeight.SemiBold, Theme.ink))
-    Panel {
-      Eyebrow(Words.Version.whileTrying)
-      VersionWords.whileYouTry(version.n).forEach { Text(it, style = scaled(14, color = Theme.ink)) }
+    if (cardless == null) {
+      Panel {
+        Eyebrow(Words.Version.whileTrying)
+        VersionWords.whileYouTry(version.n).forEach { Text(it, style = scaled(14, color = Theme.ink)) }
+      }
+    } else if (cardless!!.isNotEmpty()) {
+      Panel {
+        Eyebrow(Words.Version.whileTrying)
+        cardless!!.forEach { Text(it, style = scaled(14, color = Theme.ink)) }
+      }
     }
     val shown = draft
-    if (shown?.cards != null) {
+    if (cardless != null) {
+      state.trialErrors[tafId]?.let { Text(it, style = scaled(13, color = Theme.no)) }
+    } else if (shown?.cards != null) {
       Eyebrow(Words.Card.itsCard)
       DraftCardsView(shown)
     } else if (loaded) {
@@ -232,11 +246,12 @@ private fun TrialStartSheet(version: Version, tafId: String, state: AppState, ac
     } else {
       CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = Theme.amber)
     }
-    if (shown != null) state.trialErrors[tafId]?.let { Text(it, style = scaled(13, color = Theme.no)) }
+    if (shown != null && cardless == null) state.trialErrors[tafId]?.let { Text(it, style = scaled(13, color = Theme.no)) }
     OutlineButton(
       if (busy) Words.Common.starting else Words.Version.startTrying,
       {
-        val read = draft?.version ?: return@OutlineButton
+        // No Card to read and confirm: nothing was shown to sign.
+        val read = if (cardless != null) "" else draft?.version ?: return@OutlineButton
         scope.launch {
           if (actions.startTrying(version, tafId, read) != null) onStarted()
           // Changed since it was shown: the new terms, to read again.
@@ -244,7 +259,7 @@ private fun TrialStartSheet(version: Version, tafId: String, state: AppState, ac
         }
       },
       Modifier.fillMaxWidth(),
-      enabled = draft?.cards != null && !busy,
+      enabled = (cardless != null || draft?.cards != null) && !busy,
     )
     OutlineButton(Words.Common.cancel, onClose, Modifier.fillMaxWidth(), color = Theme.soft)
   }
@@ -290,7 +305,10 @@ fun TrialScreen(tafId: String, state: AppState, actions: VersionActions, tafActi
       if (state.chatItems(chat).isEmpty()) {
         val name = taf.name.substringBefore(" · v")
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-          VersionWords.trialGuide(trial.changed, trial.tryWith, name, trial.ends).forEachIndexed { i, line ->
+          // A trial with no Card: what it is, in tafs cloud's words, never the app's line about a Card of its own.
+          val guide = if (trial.cardless) listOfNotNull(trial.changed?.let { Words.Version.Guide.whatsNew(it) }) + trial.words.orEmpty()
+            else VersionWords.trialGuide(trial.changed, trial.tryWith, name, trial.ends)
+          guide.forEachIndexed { i, line ->
             Text(line, style = if (i == 0 || i == 1) scaled(14, color = Theme.ink) else scaled(13, color = Theme.soft))
           }
         }
@@ -303,7 +321,10 @@ fun TrialScreen(tafId: String, state: AppState, actions: VersionActions, tafActi
     DriveAlert(
       onDismissRequest = { confirmBack = false },
       title = { Text(Words.Version.goBackTitle) },
-      text = { Text(Words.Version.goBackBody(trial.n.toString(), taf.name.substringBefore(" · v"))) },
+      text = {
+        val name = taf.name.substringBefore(" · v")
+        Text(if (trial.cardless) Words.Version.goBackBodyCardless(trial.n.toString(), name) else Words.Version.goBackBody(trial.n.toString(), name))
+      },
       confirmButton = { TextButton({ confirmBack = false; scope.launch { actions.goBack(tafId) } }, modifier = Modifier.confirms()) { Text(Words.Version.goBack, color = Theme.no) } },
       dismissButton = { TextButton({ confirmBack = false }) { Text(Words.Common.cancel, color = Theme.soft) } },
       containerColor = Theme.panel,
@@ -319,7 +340,7 @@ fun TrialScreen(tafId: String, state: AppState, actions: VersionActions, tafActi
       title = { Text(Words.Version.installTitle(trial.n.toString())) },
       text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          Text(Words.Version.installBody(trial.n.toString()))
+          Text(if (trial.cardless) Words.Version.installBodyCardless(trial.n.toString()) else Words.Version.installBody(trial.n.toString()))
           // What its check will read once installed, when that moves onto a new connection: tafs cloud's words, before the confirmation.
           state.movedCheck(tafId, trial.n)?.let { Text(it.words, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("trial-check-moved")) }
           if (!ready) ApprovalsUnavailable(readiness)

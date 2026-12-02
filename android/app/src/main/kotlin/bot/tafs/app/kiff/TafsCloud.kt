@@ -1128,15 +1128,18 @@ class TafsCloud(
 
   // MARK: Trying a version (kiff/tafs#173)
 
-  /** The KIFF draft to confirm as version n's trial Card, signed by the phone. */
+  /**
+   * The KIFF draft to confirm as version n's trial Card, signed by the phone. This app can open a trial with no Card
+   * (`can=cardless`): for a version with no Card draft on a taf with no live Card, the answer is `draft: null, cardless: true`.
+   */
   suspend fun trialDraft(id: String, version: Int): TrialDraftResponse =
-    KiffClient.json.decodeFromString<TrialDraftResponse>(String(send("POST", "/v1/tafs/${escaped(id)}/versions/$version/try", "{}".toByteArray())))
+    KiffClient.json.decodeFromString<TrialDraftResponse>(String(send("POST", "/v1/tafs/${escaped(id)}/versions/$version/try?can=cardless", "{}".toByteArray())))
 
-  /** Opens the trial of version n, once KIFF has [draft] trying. 409 before that. */
-  suspend fun openTrial(id: String, version: Int, draft: String): OpenTrial {
+  /** Opens the trial of version n, once KIFF has [draft] trying (409 before that); with no [draft], a trial with no Card, which tafs cloud checks again. */
+  suspend fun openTrial(id: String, version: Int, draft: String?): OpenTrial {
     val body = kotlinx.serialization.json.buildJsonObject {
       put("n", version)
-      put("draft", draft)
+      if (draft != null) put("draft", draft)
     }
     return KiffClient.json.decodeFromString<TrialResponse>(String(sendJson("PUT", "/v1/tafs/${escaped(id)}/trial", body))).trial!!
   }

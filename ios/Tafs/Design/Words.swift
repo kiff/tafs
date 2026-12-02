@@ -5473,6 +5473,8 @@ enum Words {
         static var goBack: String { Words.line("version.go_back") }
         /// Version {version|possessive} trial Card stops at once, and this chat is deleted. {taf} keeps working as it is.
         static func goBackBody(version: String, taf: String) -> String { Words.line("version.go_back_body", version, taf, Words.possessive(version)) }
+        /// The trial of version {version} stops at once, and this chat is deleted. {taf} keeps working as it is.
+        static func goBackBodyCardless(version: String, taf: String) -> String { Words.line("version.go_back_body_cardless", version, taf) }
         /// Go back to the live version?
         static var goBackTitle: String { Words.line("version.go_back_title") }
         enum Guide {
@@ -5493,6 +5495,8 @@ enum Words {
         static var install: String { Words.line("version.install") }
         /// Version {version} becomes the live version, with its Card. This chat is deleted.
         static func installBody(version: String) -> String { Words.line("version.install_body", version) }
+        /// Version {version} becomes the live version. This chat is deleted.
+        static func installBodyCardless(version: String) -> String { Words.line("version.install_body_cardless", version) }
         /// Install this version
         static var installThis: String { Words.line("version.install_this") }
         /// Install version {version}?

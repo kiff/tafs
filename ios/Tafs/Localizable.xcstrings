@@ -688803,6 +688803,17 @@
         }
       }
     },
+    "version.go_back_body_cardless": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The trial of version %1$@ stops at once, and this chat is deleted. %2$@ keeps working as it is."
+          }
+        }
+      }
+    },
     "version.go_back_title": {
       "extractionState": "manual",
       "localizations": {
@@ -691166,6 +691177,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "版本 %1$@ 會連同它的 Card 成為生效的版本。這個對話會被刪除。"
+          }
+        }
+      }
+    },
+    "version.install_body_cardless": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %1$@ becomes the live version. This chat is deleted."
           }
         }
       }

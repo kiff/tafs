@@ -1,0 +1,1 @@
+- Android: a taf that works only from its doors can try a new version. "Try it" opens the trial with no Card, so nothing is sent and every action is refused while you try it, and Install asks your screen lock.

@@ -981,6 +981,17 @@ before its confirmation (`trial-check-moved`). The install carries `{tool, grant
 `/trial/install`, and tafs cloud moves the check only to that read. The app keeps the first answer for that version, because
 its own Install asks for the switch again. It forgets it on Cancel, on Go back, and once the version is live. Any other shape
 reads as none, and the install carries nothing (Android 155; iPhone, iPad and Mac follow).
+**A version tried with no Card** (a taf that works only from its doors, `contracts/taf-try-cardless.json`): the app asks Try
+with `?can=cardless`. When tafs cloud answers `draft: null, cardless: true`, the Try sheet shows tafs cloud's `words`, in
+place of the app's lines about a Card of its own. **Start trying** asks no fingerprint, since there's nothing to confirm in
+KIFF, and opens the trial with `PUT …/trial {n}` and no draft. On a trial that says `cardless: true`:
+- its opening guide is tafs cloud's `words`;
+- **Install** asks the screen lock as `/live` does for a version with no Card draft, then `POST …/trial/install`;
+- **Go back** ends nothing in KIFF and only asks tafs cloud.
+
+The install and go-back dialogs say no Card (`version.install_body_cardless`, `version.go_back_body_cardless`). A Try
+answer with no draft that isn't `cardless` reads as one the app can't read, and nothing opens (the next Android release;
+iPhone and iPad, and the Mac, follow).
 **A check that couldn't move:** if the version went live but the schedule's write failed, `…/live` or `/trial/install`
 answers `check_not_moved: {words, retry: {label, check: {tool, grant}}}`. Versions then shows tafs cloud's `words` at the
 top of the sheet (`check-not-moved`), with a button named by its `label` (`move-check`, "Move the check")

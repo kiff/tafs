@@ -2953,6 +2953,7 @@ object Words {
     val firstOnly: String get() = Res.s(R.string.version_first_only)
     val goBack: String get() = Res.s(R.string.version_go_back)
     fun goBackBody(version: String, taf: String): String = Res.s(R.string.version_go_back_body, version, taf, Words.possessive(version))
+    fun goBackBodyCardless(version: String, taf: String): String = Res.s(R.string.version_go_back_body_cardless, version, taf)
     val goBackTitle: String get() = Res.s(R.string.version_go_back_title)
     object Guide {
       fun giveTask(name: String): String = Res.s(R.string.version_guide_give_task, name)
@@ -2964,6 +2965,7 @@ object Words {
     }
     val install: String get() = Res.s(R.string.version_install)
     fun installBody(version: String): String = Res.s(R.string.version_install_body, version)
+    fun installBodyCardless(version: String): String = Res.s(R.string.version_install_body_cardless, version)
     val installThis: String get() = Res.s(R.string.version_install_this)
     fun installTitle(version: String): String = Res.s(R.string.version_install_title, version)
     fun installUnconfirmed(n: String, why: String): String = Res.s(R.string.version_install_unconfirmed, n, why)
