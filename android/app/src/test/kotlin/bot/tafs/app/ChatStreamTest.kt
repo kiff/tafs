@@ -192,6 +192,17 @@ class ChatStreamTest {
     assertEquals("$words This went through: create refund on ch_1.", AppModel.failedWords("Refunds", listOf(DoneCall("create_refund", "ch_1")), words))
   }
 
+  @Test fun eachCallThatWentThroughSaysTheAmountKiffRecordedForIt() {
+    val done = listOf(DoneCall("create_refund", "ch_1", invocation = "inv_1"), DoneCall("send_email", invocation = "inv_2"), DoneCall("create_refund", "ch_2"))
+    val recorded = mapOf("inv_1" to "€12.00")
+    assertEquals(
+      "Refunds stopped part-way, after this went through: create refund on ch_1, €12.00; send email; create refund on ch_2.",
+      AppModel.failedWords("Refunds", done) { c -> c.invocation?.let(recorded::get) },
+    )
+    // No Record line read yet, or none with an amount: the call as before.
+    assertEquals("Refunds stopped part-way, after this went through: create refund on ch_1.", AppModel.failedWords("Refunds", done.take(1)) { "  " })
+  }
+
   /** An AI limit (tafs cloud's `end.retry: false`): its words, and no Retry, so a tap never meets the same limit again. */
   @Test fun aRunStoppedByAnAiLimitSaysItsWordsWithNoRetry() = runTest {
     reads()
