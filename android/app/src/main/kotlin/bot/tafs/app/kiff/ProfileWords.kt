@@ -53,6 +53,9 @@ data class ProfileWords(val profileSha256: String, val wordsSha256: String, val 
     /** v1's lines less KIFF's bookkeeping; asked for with `?v=2`. Either is shown and signed as KIFF sent it. */
     const val WORDS_V2 = "kiff.words.v2"
 
+    /** A language tag as KIFF's words carry it (`fr`, `pt-BR`, `sr-Latn`, `zh-Hant`): ASCII letters and digits only. */
+    val TAG = Regex("^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$")
+
     fun sha256Hex(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
     /** A JSON value's digest as KIFF computes it: SHA-256 of its RFC 8785 form, in lowercase hex. */
@@ -74,7 +77,7 @@ data class ProfileWords(val profileSha256: String, val wordsSha256: String, val 
       // The words' own language, inside what the digest covers: absent is English. One that isn't a plain tag is refused.
       val lang = when (val l = words["lang"]) {
         null -> null
-        is JsonPrimitive -> l.takeIf { it.isString && it.content.isNotEmpty() && it.content.all { c -> c.isLetterOrDigit() || c == '-' } }?.content
+        is JsonPrimitive -> l.takeIf { it.isString && TAG.matches(it.content) }?.content
           ?: throw Mismatch("words language")
         else -> throw Mismatch("words language")
       }

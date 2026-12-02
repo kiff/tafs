@@ -762,7 +762,7 @@ class KiffClient(
     // `kiff.words.v2`: the owner's words without KIFF's bookkeeping (no "isn't pinned to a version", and the lost-answer line only
     // where money moves). A KIFF before v2 answers v1, which is still taken.
     val tags = listOf(language, language.substringBefore('-')).map { it.trim() }
-      .filter { it.isNotEmpty() && it != "en" && !it.startsWith("en-") && it.all { c -> c.isLetterOrDigit() || c == '-' } }.distinct()
+      .filter { it != "en" && !it.startsWith("en-") && ProfileWords.TAG.matches(it) }.distinct()
     for (tag in tags) {
       val answer = try {
         sendJson("POST", "/v1/profiles/words?v=2&lang=${escaped(tag)}", profile)
