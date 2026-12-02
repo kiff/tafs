@@ -227,6 +227,7 @@
     <string name="billing_pack_adds_credits_once_never">팩은 한 달의 크레딧이 떨어졌을 때를 위한 것입니다. 팩은 크레딧을 한 번 추가하며 만료되지 않습니다. 매월의 크레딧을 먼저 사용한 후 팩의 크레딧을 사용합니다.</string>
     <string name="billing_pending_credits">구매가 승인을 기다리고 있습니다. 완료되면 크레딧이 추가됩니다.</string>
     <string name="billing_plan_could_not_read_kiff">KIFF에서 요금제를 읽지 못했습니다: %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s는 %3$s의 %2$s 단위 구독이며 Apple 계정에 청구됩니다. 취소할 때까지 매%4$s 갱신됩니다.</string>
     <string name="billing_play_cant_sell">이 휴대폰에서는 Google Play가 판매할 수 없어 여기서는 아무것도 구매할 수 없습니다.</string>
     <string name="billing_play_couldnt_open">Google Play에서 구매를 열지 못했습니다.</string>
     <string name="billing_play_couldnt_read">Google Play를 읽지 못했습니다.</string>

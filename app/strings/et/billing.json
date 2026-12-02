@@ -51,6 +51,7 @@
   "billing.pack_adds_credits_once_never": "Krediidipaketid on siis, kui kuu krediidid saavad otsa. Krediidipakett lisab krediidid ühe korra ja need ei aegu kunagi. Esmalt kasutatakse iga kuu krediite, seejärel krediidipakettide omi.",
   "billing.pending_credits": "Ost ootab kinnitust. Sinu krediidid lisatakse, kui see on tehtud.",
   "billing.plan_could_not_read_kiff": "Paketti ei õnnestunud KIFFist lugeda: {why}",
+  "billing.plan_subscription_one_charged_your": "{plan} on tellimus, üks {period} hinnaga {price}, mis võetakse sinu Apple'i kontolt. See uueneb iga {period_2}, kuni tühistad.",
   "billing.play_cant_sell": "Google Play ei saa selles telefonis müüa, seega siin ei saa midagi osta.",
   "billing.play_couldnt_open": "Google Play ei saanud ostu avada.",
   "billing.play_couldnt_read": "Google Playd ei õnnestunud lugeda.",

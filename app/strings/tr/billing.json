@@ -51,6 +51,7 @@
   "billing.pack_adds_credits_once_never": "Paketler, bir ayın kredileri bittiğinde içindir. Bir paket bir kez kredi ekler ve bu krediler asla sona ermez. Önce her ayın kredileri, sonra paketlerinki kullanılır.",
   "billing.pending_credits": "Satın alma onay bekliyor. Tamamlanır tamamlanmaz kredileriniz eklenir.",
   "billing.plan_could_not_read_kiff": "Plan KIFF'ten okunamadı: {why}",
+  "billing.plan_subscription_one_charged_your": "{plan}, {price} / {period} tutarında bir aboneliktir ve Apple hesabınızdan tahsil edilir. Siz iptal edene kadar her dönem sonunda ({period_2}) yenilenir.",
   "billing.play_cant_sell": "Google Play bu telefonda satış yapamıyor, bu yüzden burada hiçbir şey satın alınamaz.",
   "billing.play_couldnt_open": "Google Play satın almayı açamadı.",
   "billing.play_couldnt_read": "Google Play okunamadı.",

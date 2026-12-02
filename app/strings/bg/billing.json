@@ -51,6 +51,7 @@
   "billing.pack_adds_credits_once_never": "Пакетите са за когато кредитите за месеца свършат. Пакетът добавя кредити веднъж и те никога не изтичат. Първо се използват кредитите за всеки месец, после тези от пакетите.",
   "billing.pending_credits": "Покупката чака одобрение. Кредитите ви се добавят, щом приключи.",
   "billing.plan_could_not_read_kiff": "Планът не можа да бъде прочетен от KIFF: {why}",
+  "billing.plan_subscription_one_charged_your": "{plan} е абонамент за един {period} на цена {price}, таксуван в акаунта ви в Apple. Подновява се всеки {period_2}, докато не го анулирате.",
   "billing.play_cant_sell": "Google Play не може да продава на този телефон, така че нищо не може да се купи тук.",
   "billing.play_couldnt_open": "Google Play не можа да отвори покупката.",
   "billing.play_couldnt_read": "Google Play не можа да бъде прочетен.",

@@ -55,6 +55,7 @@
   "billing.pack_adds_credits_once_never": "חבילות מיועדות למקרה שהקרדיטים של החודש נגמרים. חבילה מוסיפה קרדיטים פעם אחת, והם לא פגים. הקרדיטים של כל חודש נצרכים קודם, ואחריהם אלה של החבילות.",
   "billing.pending_credits": "הרכישה ממתינה לאישור. הקרדיטים שלך יתווספו כשהיא תושלם.",
   "billing.plan_could_not_read_kiff": "לא ניתן היה לקרוא את התוכנית מ-KIFF: {why}",
+  "billing.plan_subscription_one_charged_your": "{plan} הוא מנוי של {period} אחד ב-{price}, המחויב בחשבון Apple שלך. הוא מתחדש כל {period_2} עד שתבטל.",
   "billing.play_cant_sell": "Google Play לא יכול למכור בטלפון הזה, ולכן אי אפשר לקנות כאן כלום.",
   "billing.play_couldnt_open": "Google Play לא הצליח לפתוח את הרכישה.",
   "billing.play_couldnt_read": "לא ניתן היה לקרוא את Google Play.",

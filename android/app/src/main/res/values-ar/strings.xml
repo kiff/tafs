@@ -262,6 +262,7 @@
     <string name="billing_pack_adds_credits_once_never">الحزم مخصّصة لحين نفاد أرصدة الشهر. تضيف الحزمة أرصدة مرة واحدة ولا تنتهي صلاحيتها أبدًا. تُستهلك أرصدة كل شهر أولًا، ثم أرصدة الحزم.</string>
     <string name="billing_pending_credits">عملية الشراء بانتظار الموافقة. تُضاف أرصدتك بمجرد اكتمالها.</string>
     <string name="billing_plan_could_not_read_kiff">تعذّرت قراءة الخطة من KIFF: %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s اشتراك بسعر %3$s / %2$s، يُخصم من حساب Apple الخاص بك. يتجدد في نهاية كل فترة (%4$s) حتى تلغيه.</string>
     <string name="billing_play_cant_sell">لا يستطيع Google Play البيع على هذا الهاتف، لذا لا يمكن شراء شيء هنا.</string>
     <string name="billing_play_couldnt_open">تعذّر على Google Play فتح عملية الشراء.</string>
     <string name="billing_play_couldnt_read">تعذّرت قراءة Google Play.</string>

@@ -47,6 +47,7 @@
   "billing.pack_adds_credits_once_never": "កញ្ចប់សម្រាប់ពេលដែលក្រេឌីតរបស់ខែអស់។ កញ្ចប់បន្ថែមក្រេឌីតម្តង ហើយវាមិនដែលផុតកំណត់ទេ។ ក្រេឌីតរបស់ខែនីមួយៗត្រូវបានប្រើមុន បន្ទាប់មកនៃកញ្ចប់។",
   "billing.pending_credits": "ការទិញកំពុងរង់ចាំការអនុម័ត។ ក្រេឌីតរបស់អ្នកត្រូវបានបន្ថែមនៅពេលវារួចរាល់។",
   "billing.plan_could_not_read_kiff": "មិនអាចអានគម្រោងពី KIFF បានទេ៖ {why}",
+  "billing.plan_subscription_one_charged_your": "{plan} គឺជាការជាវរយៈពេលមួយ{period} តម្លៃ {price} គិតលើគណនី Apple របស់អ្នក។ វាបន្តរាល់{period_2} រហូតដល់អ្នកបោះបង់។",
   "billing.play_cant_sell": "Google Play មិនអាចលក់នៅលើទូរសព្ទនេះទេ ដូច្នេះគ្មានអ្វីអាចទិញនៅទីនេះបានទេ។",
   "billing.play_couldnt_open": "Google Play មិនអាចបើកការទិញបានទេ។",
   "billing.play_couldnt_read": "មិនអាចអាន Google Play បានទេ។",

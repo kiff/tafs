@@ -545,10 +545,16 @@ above. The app shows the words. Builds from before this show `words` as for any 
   nothing shows while the `solo_tiers` switch is off.
   - Each plan is drawn in KIFF's `name` and `line`, with the current one marked as KIFF marks it,
     and KIFF's `no_rollover` line below. The app never decides the plan.
-  - **iPhone and iPad buy no tier in the app.** On a plan the App Store bills, someone who manages
-    billing gets **Manage**, Apple's own Subscriptions page, where a change between plans Apple
-    sells beside Solo is made. KIFF's `change_note` is drawn beside each other plan there, and only
-    there.
+  - **iPhone and iPad buy a plan first-hand, from no plan.** Where Solo is offered, tafs cloud's
+    balance offers the tiers (`buy.tiers`, KIFF's `can_buy.tiers`, only its own `true`) and KIFF
+    sells more than Solo (it lists its plans, marks none as the account's, and names an App Store
+    product for each: `Store.offered`, `AppModel.plansOffered`), Solo's screen offers each plan in
+    KIFF's name and line, at the App Store's price, with its own button and its terms naming the
+    plan (`billing.plan_subscription_one_charged_your`); the purchase is recorded as Solo's is. Plus
+    and Max are in Solo's subscription group, so an account already on a plan changes it on Apple's
+    own page: on a plan the App Store bills, someone who manages billing gets **Manage**, Apple's own
+    Subscriptions page, where a change between plans Apple sells beside Solo is made. KIFF's
+    `change_note` is drawn beside each other plan there, and only there.
   - **Android buys Solo Plus and Solo Max through Google Play** (`AppModel.buyPlan`, `planBuyable`,
     the one rule the rows and the purchase both follow). A plan's row is its button, with Play's
     price, Play's terms (as under Solo's button) and the Terms of Use and Privacy Policy links, only

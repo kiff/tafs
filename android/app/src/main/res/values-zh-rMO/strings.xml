@@ -227,6 +227,7 @@
     <string name="billing_pack_adds_credits_once_never">點數包是在當月點數用完時使用的。點數包一次性增加點數，且永不過期。每月的點數會先使用，然後才使用點數包的點數。</string>
     <string name="billing_pending_credits">購買正在等待核准。完成後會加入您的點數。</string>
     <string name="billing_plan_could_not_read_kiff">無法從 KIFF 讀取方案：%1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s 為 %3$s / %2$s 的訂閱，費用會從您的 Apple 帳號扣款。每期結束時（%4$s）自動續訂，直到您取消為止。</string>
     <string name="billing_play_cant_sell">Google Play 無法在這部手機上銷售，因此這裡無法購買任何項目。</string>
     <string name="billing_play_couldnt_open">Google Play 無法開啟購買。</string>
     <string name="billing_play_couldnt_read">無法讀取 Google Play。</string>
