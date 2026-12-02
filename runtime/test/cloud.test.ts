@@ -4261,9 +4261,12 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     // An app that can: no draft to confirm, and the trial opens with none.
     const w = doorOnly();
     const tried = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana", query: "can=cardless" });
-    expect(tried).toMatchObject({ status: 200, body: { draft: null, cardless: true } });
+    // The sheet says what the trial is, in the server's words: none of the apps' lines about a trial Card are true of it.
+    const said = ["Version 2 runs with no Card of its own while you try it.", "KIFF refuses every action it tries, and nothing is sent.",
+      "The live version keeps running.", "It ends when you install it, go back, or after 7 days unused."];
+    expect(tried).toMatchObject({ status: 200, body: { draft: null, cardless: true, words: said } });
     const opened = await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2 } });
-    expect(opened).toMatchObject({ status: 200, body: { trial: { n: 2, draft: "", cardless: true } } });
+    expect(opened).toMatchObject({ status: 200, body: { trial: { n: 2, draft: "", cardless: true, words: said } } });
     expect(w.agents.calls).toContain(`openTrial ${RAE} 2 `);
     contract("taf-try-cardless", "POST /v1/tafs/{id}/versions/{n}/try?can=cardless for a version with no Card draft on a taf with no live Card (a taf that works only from its door), then PUT /v1/tafs/{id}/trial {n} with no draft: the trial with no Card of its own.",
       { try: tried.body, trial: opened.body });

@@ -3,7 +3,13 @@
   "answer": {
     "try": {
       "draft": null,
-      "cardless": true
+      "cardless": true,
+      "words": [
+        "Version 2 runs with no Card of its own while you try it.",
+        "KIFF refuses every action it tries, and nothing is sent.",
+        "The live version keeps running.",
+        "It ends when you install it, go back, or after 7 days unused."
+      ]
     },
     "trial": {
       "trial": {
@@ -18,7 +24,13 @@
         "changed": "Answers in the sender's language",
         "ends": "2026-10-23T12:00:00.000Z",
         "idle_days": 7,
-        "cardless": true
+        "cardless": true,
+        "words": [
+          "Version 2 runs with no Card of its own while you try it.",
+          "KIFF refuses every action it tries, and nothing is sent.",
+          "The live version keeps running.",
+          "It ends when you install it, go back, or after 7 days unused."
+        ]
       }
     }
   }

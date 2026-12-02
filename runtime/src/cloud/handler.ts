@@ -5710,7 +5710,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     const draft = await trialDraftFor(event, me, taf, version, deps, cansOf(event).includes("cardless"));
     // No Card of its own to confirm in KIFF: the app opens the trial with none (PUT …/trial {n}), and nothing of a
     // draft is checked, as there is none. Its calls go under the live Cards, decided and never sent: with none, refused.
-    if (draft === null) return { draft: null, cardless: true };
+    if (draft === null) return { draft: null, cardless: true, words: wordsIn(langOf(event)).trial_cardless(n, TRIAL_IDLE_MS / (24 * 3600_000)) };
     await keepsVersionTools(event, taf, version, draft, deps);
     await payShapeHolds(event, n, draft, deps);
     await oneNewConnectionPerApp(event, taf, n, draft, deps);
@@ -5958,13 +5958,15 @@ const TRIAL_IDLE_MS = 7 * 24 * 3600_000;
  * its badge (label) and title, what the version changes, the task to try it
  * with, and when it ends unused.
  */
-export function trialView(t: Trial, taf: Taf, note: string | undefined, lang: Lang = "en"): Trial & { label: string; title: string; changed?: string; try?: string; ends: string; idle_days: number; cardless?: true } {
+export function trialView(t: Trial, taf: Taf, note: string | undefined, lang: Lang = "en"): Trial & { label: string; title: string; changed?: string; try?: string; ends: string; idle_days: number; cardless?: true; words?: string[] } {
   const tryWith = taf.tries?.[String(t.n)];
   // kiff/agents' own, when it says them; from before it did, the week it kept then.
   const ends = t.ends ?? new Date(Date.parse(t.used) + TRIAL_IDLE_MS).toISOString();
   const idle = t.idle_days ?? TRIAL_IDLE_MS / (24 * 3600_000);
-  // A trial with no Card of its own (no draft): its Install is /live's, with no KIFF confirmation.
-  return { ...t, label: wordsIn(lang).trial_label, title: wordsIn(lang).trial_title(t.n), ...(note ? { changed: note } : {}), ...(tryWith ? { try: tryWith } : {}), ends, idle_days: idle, ...(t.draft ? {} : { cardless: true as const }) };
+  // A trial with no Card of its own (no draft): its Install is /live's, with no KIFF confirmation, and its bar says what
+  // the trial is in the server's words (none of the apps' lines about a trial Card are true of it).
+  return { ...t, label: wordsIn(lang).trial_label, title: wordsIn(lang).trial_title(t.n), ...(note ? { changed: note } : {}), ...(tryWith ? { try: tryWith } : {}), ends, idle_days: idle,
+    ...(t.draft ? {} : { cardless: true as const, words: wordsIn(lang).trial_cardless(t.n, idle) }) };
 }
 
 /** The trial of a taf as the app shows it, or null: one read of its versions for the note. */
