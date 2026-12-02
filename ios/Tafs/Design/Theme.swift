@@ -48,8 +48,6 @@ enum Theme {
         Color(hex: 0x2A64F5), Color(hex: 0x0B7DA4), Color(hex: 0x128462),
     ]
 
-    static var tafColorCount: Int { tafColors.count }
-
     static func tafColor(_ index: Int) -> Color {
         tafColors[((index % tafColors.count) + tafColors.count) % tafColors.count]
     }
