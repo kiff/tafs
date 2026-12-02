@@ -8,6 +8,9 @@ on:
     paths: ["app/routes.json", "app/routes.py", "app/test_routes.py", "app/strings/**", "ios/Tafs/Design/AppRoutes.swift", "android/app/src/main/kotlin/bot/tafs/app/model/AppRoutes.kt", ".github/workflows/routes.yml"]
   pull_request:
     paths: ["app/routes.json", "app/routes.py", "app/test_routes.py", "app/strings/**", "ios/Tafs/Design/AppRoutes.swift", "android/app/src/main/kotlin/bot/tafs/app/model/AppRoutes.kt", ".github/workflows/routes.yml"]
+  # By hand, on a pull request's branch, when its pull_request run never started (an Actions
+  # outage): the same checks, whatever paths the branch changed.
+  workflow_dispatch:
 
 permissions:
   contents: read
