@@ -248,9 +248,11 @@ enum APIDoorText {
     /// A door holds at most two live keys, so one can be replaced without stopping the other.
     static let maxKeys = 2
 
-    /// A field the application sends, as a developer reads it: its name, then its choices or its type.
+    /// A field the application sends, as a developer reads it: its name, then its choices, or its type and a string's most
+    /// characters. Every key the draft signs for it is drawn here.
     static func field(_ field: TafsCloud.DoorDraft.Field) -> String {
-        if let values = field.values, !values.isEmpty { return field.name + " · " + values.joined(separator: " | ") }
+        if let values = field.values { return field.name + " · " + values.joined(separator: " | ") }
+        if let max = field.max { return field.name + " · " + field.type + " ≤ \(max)" }
         return field.name + " · " + field.type
     }
 

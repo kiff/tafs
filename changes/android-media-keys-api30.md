@@ -1,0 +1,1 @@
+- Android: during a drive, a key pressed on Android 11 no longer risks stopping the app. The media keys it lets through are the app's own list, the platform's, since Android 11 has no public call for them.

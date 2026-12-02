@@ -74,10 +74,11 @@ extension TafsCloud {
     /// owner approves it. What's drawn is read from `body`, the bytes the phone signs and sends, never from a copy beside it,
     /// so the owner approves exactly what they see.
     struct DoorDraft: Equatable {
-        /// One field the application sends: its name, and for a choice, its values.
-        struct Field: Decodable, Equatable {
+        /// One field the application sends: its name, its type, a string's most characters, and an enum's values.
+        struct Field: Equatable {
             let name: String
             let type: String
+            var max: Int? = nil
             var values: [String]? = nil
         }
 
@@ -96,27 +97,75 @@ extension TafsCloud {
         /// `body` in its canonical form (RFC 8785): what's signed, and the same bytes sent to `POST …/doors`.
         let body: Data
 
-        /// Read from tafs cloud's answer; nil for one with no draft, or a draft with no name or job.
+        /// The keys the card draws, and so the only ones a signed `body` may carry (vectors/door-draft-keys.json, every
+        /// app alike): what's signed is what's shown.
+        static let bodyKeys: Set<String> = ["kind", "draft_id", "draft"]
+        static let draftKeys: Set<String> = ["name", "fields", "job", "outcomes", "text"]
+        static let fieldKeys: Set<String> = ["name", "type", "max", "values"]
+        static let fieldTypes: Set<String> = ["string", "number", "boolean", "enum"]
+
+        /// Read from tafs cloud's answer; nil for one with no draft, a draft with no name or job, or a `body` the card
+        /// can't draw whole: a key it doesn't draw, in the body, the draft or a field; a field it can't read; outcomes
+        /// that aren't text. The signature covers the whole `body`, so nothing in it is left undrawn: no Approve.
         static func read(_ data: Data) throws -> DoorDraft? {
             let answer = try JCS.parse(data)
             guard let id = answer["draft_id"]?.string, let bodyValue = answer["body"],
-                  case .object = bodyValue, bodyValue["kind"]?.string == "api", let draftValue = bodyValue["draft"] else { return nil }
-            let body = try JCS.canonical(bodyValue)
-            let shown = try JCS.canonical(draftValue)
-            struct Raw: Decodable {
-                let name: String?
-                let fields: [LenientItem<Field>]?
-                let job: String?
-                let outcomes: [String]?
-                let text: Bool?
-            }
-            let raw = try JSONDecoder().decode(Raw.self, from: shown)
-            let name = raw.name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            let job = raw.job?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                  case .object(let bodyObject) = bodyValue, bodyValue["kind"]?.string == "api",
+                  let draftValue = bodyValue["draft"], case .object(let draftObject) = draftValue,
+                  Set(bodyObject.keys).isSubset(of: bodyKeys), Set(draftObject.keys).isSubset(of: draftKeys) else { return nil }
+            // The signed body names the one draft tafs cloud keeps (#1494): never another's.
+            if let named = bodyObject["draft_id"], named.string != id { return nil }
+            let name = draftObject["name"]?.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let job = draftObject["job"]?.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             guard !name.isEmpty, !job.isEmpty else { return nil }
-            let draft = Draft(name: name, fields: (raw.fields ?? []).compactMap(\.value), job: job, outcomes: raw.outcomes ?? [],
-                              text: raw.text ?? false)
-            return DoorDraft(id: id, draft: draft, body: body)
+            var fields: [Field] = []
+            if let listed = draftObject["fields"] {
+                guard let items = listed.array else { return nil }
+                for item in items {
+                    guard let field = Self.field(item) else { return nil }
+                    fields.append(field)
+                }
+            }
+            var outcomes: [String] = []
+            if let listed = draftObject["outcomes"] {
+                guard let items = listed.array else { return nil }
+                for item in items {
+                    guard let outcome = item.string else { return nil }
+                    outcomes.append(outcome)
+                }
+            }
+            var text = false
+            if let given = draftObject["text"] {
+                guard case .bool(let b) = given else { return nil }
+                text = b
+            }
+            return DoorDraft(id: id, draft: Draft(name: name, fields: fields, job: job, outcomes: outcomes, text: text),
+                             body: try JCS.canonical(bodyValue))
+        }
+
+        /// One field, read whole, or nil: a name and a known type; `max` a string's positive whole number of characters,
+        /// and `values` an enum's list of text, never empty, each only on its own type.
+        private static func field(_ value: JCS.Value) -> Field? {
+            guard case .object(let o) = value, Set(o.keys).isSubset(of: fieldKeys),
+                  let name = o["name"]?.string, !name.isEmpty, let type = o["type"]?.string, fieldTypes.contains(type) else { return nil }
+            var field = Field(name: name, type: type)
+            if let given = o["max"] {
+                guard type == "string", case .number(let n) = given, let max = Int(n), max > 0 else { return nil }
+                field.max = max
+            }
+            if let given = o["values"] {
+                guard type == "enum", let items = given.array else { return nil }
+                var values: [String] = []
+                for item in items {
+                    guard let v = item.string else { return nil }
+                    values.append(v)
+                }
+                guard !values.isEmpty else { return nil }
+                field.values = values
+            } else if type == "enum" {
+                return nil
+            }
+            return field
         }
     }
 

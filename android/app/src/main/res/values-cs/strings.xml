@@ -52,6 +52,7 @@
     <plurals name="alert_tafs">
         <item quantity="one">%1$s taf ›</item>
         <item quantity="few">%1$s tafy ›</item>
+        <item quantity="many">%1$s tafů ›</item>
         <item quantity="other">%1$s tafů ›</item>
     </plurals>
     <string name="alert_tafs_could_not_reach_kiff">tafs se nemohl spojit s KIFF a odmítnout to. Otevřete tafs a odpovězte.</string>
@@ -146,6 +147,7 @@
     <plurals name="approval_security_key_tries_left">
         <item quantity="one">Do zamčení klíče zbývá %1$s pokus.</item>
         <item quantity="few">Do zamčení klíče zbývají %1$s pokusy.</item>
+        <item quantity="many">Do zamčení klíče zbývá %1$s pokusů.</item>
         <item quantity="other">Do zamčení klíče zbývá %1$s pokusů.</item>
     </plurals>
     <string name="approval_security_key_unplugged">Bezpečnostní klíč byl odpojen, takže se nic neschválilo. Žádost zůstává: schvalte znovu, až budete připraveni.</string>
@@ -153,6 +155,7 @@
     <plurals name="approval_security_key_wrong_pin">
         <item quantity="one">Špatný PIN. Do zamčení klíče zbývá %1$s pokus.</item>
         <item quantity="few">Špatný PIN. Do zamčení klíče zbývají %1$s pokusy.</item>
+        <item quantity="many">Špatný PIN. Do zamčení klíče zbývá %1$s pokusů.</item>
         <item quantity="other">Špatný PIN. Do zamčení klíče zbývá %1$s pokusů.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Špatný PIN. Zkuste to znovu.</string>
@@ -214,21 +217,25 @@
     <plurals name="billing_length_days">
         <item quantity="one">%1$s den</item>
         <item quantity="few">%1$s dny</item>
+        <item quantity="many">%1$s dní</item>
         <item quantity="other">%1$s dní</item>
     </plurals>
     <plurals name="billing_length_months">
         <item quantity="one">%1$s měsíc</item>
         <item quantity="few">%1$s měsíce</item>
+        <item quantity="many">%1$s měsíců</item>
         <item quantity="other">%1$s měsíců</item>
     </plurals>
     <plurals name="billing_length_weeks">
         <item quantity="one">%1$s týden</item>
         <item quantity="few">%1$s týdny</item>
+        <item quantity="many">%1$s týdnů</item>
         <item quantity="other">%1$s týdnů</item>
     </plurals>
     <plurals name="billing_length_years">
         <item quantity="one">%1$s rok</item>
         <item quantity="few">%1$s roky</item>
+        <item quantity="many">%1$s let</item>
         <item quantity="other">%1$s let</item>
     </plurals>
     <string name="billing_not_bought">Nákup neprošel: %1$s</string>
@@ -286,6 +293,7 @@
     <plurals name="calendar_day_scheduled">
         <item quantity="one">%2$s, naplánováno: %1$s</item>
         <item quantity="few">%2$s, naplánováno: %1$s</item>
+        <item quantity="many">%2$s, naplánováno: %1$s</item>
         <item quantity="other">%2$s, naplánováno: %1$s</item>
     </plurals>
     <string name="calendar_heading">Kalendář</string>
@@ -330,11 +338,13 @@
     <plurals name="calendar_slot_times">
         <item quantity="one">%2$s, %1$skrát od %3$s</item>
         <item quantity="few">%2$s, %1$skrát od %3$s</item>
+        <item quantity="many">%2$s, %1$skrát od %3$s</item>
         <item quantity="other">%2$s, %1$skrát od %3$s</item>
     </plurals>
     <plurals name="calendar_times">
         <item quantity="one">×%1$s</item>
         <item quantity="few">×%1$s</item>
+        <item quantity="many">×%1$s</item>
         <item quantity="other">×%1$s</item>
     </plurals>
     <string name="calendar_title_day">%1$s %2$s. %3$s %4$s</string>
@@ -356,6 +366,7 @@
     <plurals name="card_all_of">
         <item quantity="one">Celá Card</item>
         <item quantity="few">Všechny Card</item>
+        <item quantity="many">Všechny Card</item>
         <item quantity="other">Všechny Card</item>
     </plurals>
     <string name="card_amount_window">%1$s %2$s</string>
@@ -363,21 +374,25 @@
     <plurals name="card_calls_left">
         <item quantity="one">Zbývá %1$s volání</item>
         <item quantity="few">Zbývají %1$s volání</item>
+        <item quantity="many">Zbývá %1$s volání</item>
         <item quantity="other">Zbývá %1$s volání</item>
     </plurals>
     <plurals name="card_calls_left_line">
         <item quantity="one">Zbývá %1$s volání %2$s z %3$s</item>
         <item quantity="few">Zbývají %1$s volání %2$s z %3$s</item>
+        <item quantity="many">Zbývá %1$s volání %2$s z %3$s</item>
         <item quantity="other">Zbývá %1$s volání %2$s z %3$s</item>
     </plurals>
     <plurals name="card_calls_used_of">
         <item quantity="one">%2$s z %1$s volání %3$s</item>
         <item quantity="few">%2$s ze %1$s volání %3$s</item>
+        <item quantity="many">%2$s z %1$s volání %3$s</item>
         <item quantity="other">%2$s z %1$s volání %3$s</item>
     </plurals>
     <plurals name="card_calls_window">
         <item quantity="one">%1$s volání %2$s</item>
         <item quantity="few">%1$s volání %2$s</item>
+        <item quantity="many">%1$s volání %2$s</item>
         <item quantity="other">%1$s volání %2$s</item>
     </plurals>
     <string name="card_card_confirmed_kiff">Card · potvrzeno KIFF</string>
@@ -391,6 +406,7 @@
     <plurals name="card_check_over_count">
         <item quantity="one">Přes %1$s %2$s</item>
         <item quantity="few">Přes %1$s %2$s</item>
+        <item quantity="many">Přes %1$s %2$s</item>
         <item quantity="other">Přes %1$s %2$s</item>
     </plurals>
     <string name="card_check_over_each">Přes %1$s za každé</string>
@@ -398,6 +414,7 @@
     <plurals name="card_count">
         <item quantity="one">%1$s Card</item>
         <item quantity="few">%1$s Card</item>
+        <item quantity="many">%1$s Card</item>
         <item quantity="other">%1$s Card</item>
     </plurals>
     <string name="card_ended">Skončila</string>
@@ -410,11 +427,13 @@
     <plurals name="card_heading">
         <item quantity="one">Card</item>
         <item quantity="few">Card</item>
+        <item quantity="many">Card</item>
         <item quantity="other">Card</item>
     </plurals>
     <plurals name="card_held_count_in_window">
         <item quantity="one">%1$s volání %2$s%3$s: tohle by bylo %4$s%5$s</item>
         <item quantity="few">%1$s volání %2$s%3$s: tohle by bylo %4$s%5$s</item>
+        <item quantity="many">%1$s volání %2$s%3$s: tohle by bylo %4$s%5$s</item>
         <item quantity="other">%1$s volání %2$s%3$s: tohle by bylo %4$s%5$s</item>
     </plurals>
     <string name="card_held_each_call_asks">Každé volání se vás nejdřív zeptá</string>
@@ -424,6 +443,7 @@
     <plurals name="card_held_over_count">
         <item quantity="one">Přes jeho limit %1$s volání: tohle by bylo %2$s</item>
         <item quantity="few">Přes jeho limit %1$s volání: tohle by bylo %2$s</item>
+        <item quantity="many">Přes jeho limit %1$s volání: tohle by bylo %2$s</item>
         <item quantity="other">Přes jeho limit %1$s volání: tohle by bylo %2$s</item>
     </plurals>
     <string name="card_held_over_one_call">%1$s je přes limit %2$s na jedno volání</string>
@@ -431,6 +451,7 @@
     <plurals name="card_hero_calls_left_of">
         <item quantity="one">volání zbývá %2$s z %3$s</item>
         <item quantity="few">volání zbývají %2$s z %3$s</item>
+        <item quantity="many">volání zbývá %2$s z %3$s</item>
         <item quantity="other">volání zbývá %2$s z %3$s</item>
     </plurals>
     <string name="card_hero_calls_use_unavailable">volání %1$s · využití není k dispozici</string>
@@ -456,6 +477,7 @@
     <plurals name="card_line_calls_in_window">
         <item quantity="one">%1$s volání %2$s%3$s</item>
         <item quantity="few">%1$s volání %2$s%3$s</item>
+        <item quantity="many">%1$s volání %2$s%3$s</item>
         <item quantity="other">%1$s volání %2$s%3$s</item>
     </plurals>
     <string name="card_line_more_asks">; víc se vás nejdřív zeptá</string>
@@ -465,6 +487,7 @@
     <plurals name="card_more">
         <item quantity="one">ještě %1$s</item>
         <item quantity="few">ještě %1$s</item>
+        <item quantity="many">ještě %1$s</item>
         <item quantity="other">ještě %1$s</item>
     </plurals>
     <string name="card_no_actions">Zatím žádné akce</string>
@@ -486,11 +509,13 @@
     <plurals name="card_rule_calls">
         <item quantity="one">%1$s volání %2$s</item>
         <item quantity="few">%1$s volání %2$s</item>
+        <item quantity="many">%1$s volání %2$s</item>
         <item quantity="other">%1$s volání %2$s</item>
     </plurals>
     <plurals name="card_rule_calls_then_asks">
         <item quantity="one">%1$s volání %2$s, pak se zeptá vás</item>
         <item quantity="few">%1$s volání %2$s, pak se zeptá vás</item>
+        <item quantity="many">%1$s volání %2$s, pak se zeptá vás</item>
         <item quantity="other">%1$s volání %2$s, pak se zeptá vás</item>
     </plurals>
     <string name="card_rule_in_total">celkem %1$s %2$s</string>
@@ -502,6 +527,7 @@
     <plurals name="card_tools">
         <item quantity="one">%1$s nástroj</item>
         <item quantity="few">%1$s nástroje</item>
+        <item quantity="many">%1$s nástrojů</item>
         <item quantity="other">%1$s nástrojů</item>
     </plurals>
     <string name="card_until">Do</string>
@@ -551,6 +577,7 @@
     <plurals name="chat_file_attach_full">
         <item quantity="one">Přiložit: zpráva unese nejvýš %1$s soubor</item>
         <item quantity="few">Přiložit: zpráva unese nejvýš %1$s soubory</item>
+        <item quantity="many">Přiložit: zpráva unese nejvýš %1$s souborů</item>
         <item quantity="other">Přiložit: zpráva unese nejvýš %1$s souborů</item>
     </plurals>
     <string name="chat_file_cant_attach">Ten soubor nelze přiložit.</string>
@@ -569,6 +596,7 @@
     <plurals name="chat_file_too_many">
         <item quantity="one">Zpráva unese nejvýš %1$s soubor.</item>
         <item quantity="few">Zpráva unese nejvýš %1$s soubory.</item>
+        <item quantity="many">Zpráva unese nejvýš %1$s souborů.</item>
         <item quantity="other">Zpráva unese nejvýš %1$s souborů.</item>
     </plurals>
     <string name="chat_file_unreadable">Ten soubor nešlo načíst.</string>
@@ -631,6 +659,7 @@
     <plurals name="chat_too_long">
         <item quantity="one">To je delší než %1$s znak. Řekněte to méně slovy.</item>
         <item quantity="few">To je delší než %1$s znaky. Řekněte to méně slovy.</item>
+        <item quantity="many">To je delší než %1$s znaků. Řekněte to méně slovy.</item>
         <item quantity="other">To je delší než %1$s znaků. Řekněte to méně slovy.</item>
     </plurals>
     <string name="chat_too_many">Za pár minut je to hodně zpráv. Dejte %1$s chvilku a zkuste to znovu.</string>
@@ -641,23 +670,27 @@
     <plurals name="chat_work_tries">
         <item quantity="one">%1$s pokus</item>
         <item quantity="few">%1$s pokusy</item>
+        <item quantity="many">%1$s pokusů</item>
         <item quantity="other">%1$s pokusů</item>
     </plurals>
     <string name="chat_work_worked_for">Pracoval %1$s</string>
     <plurals name="chat_work_worked_for_steps">
         <item quantity="one">Pracoval %2$s, %1$s krok</item>
         <item quantity="few">Pracoval %2$s, %1$s kroky</item>
+        <item quantity="many">Pracoval %2$s, %1$s kroků</item>
         <item quantity="other">Pracoval %2$s, %1$s kroků</item>
     </plurals>
     <string name="chat_worked">Pracoval %1$s</string>
     <plurals name="chat_worked_steps">
         <item quantity="one">Pracoval %2$s · %1$s krok</item>
         <item quantity="few">Pracoval %2$s · %1$s kroky</item>
+        <item quantity="many">Pracoval %2$s · %1$s kroků</item>
         <item quantity="other">Pracoval %2$s · %1$s kroků</item>
     </plurals>
     <plurals name="chat_worked_steps_failed">
         <item quantity="one">Pracoval %2$s · %1$s krok, %3$s selhalo</item>
         <item quantity="few">Pracoval %2$s · %1$s kroky, %3$s selhalo</item>
+        <item quantity="many">Pracoval %2$s · %1$s kroků, %3$s selhalo</item>
         <item quantity="other">Pracoval %2$s · %1$s kroků, %3$s selhalo</item>
     </plurals>
     <string name="chat_working">Pracuji…</string>
@@ -1020,16 +1053,19 @@
     <plurals name="connect_clear_removed_cleared">
         <item quantity="one">Vymazáno: %1$s.</item>
         <item quantity="few">Vymazáno: %1$s.</item>
+        <item quantity="many">Vymazáno: %1$s.</item>
         <item quantity="other">Vymazáno: %1$s.</item>
     </plurals>
     <plurals name="connect_clear_removed_not_cleared">
         <item quantity="one">%1$s se nepodařilo vymazat. Zkuste to znovu.</item>
         <item quantity="few">%1$s se nepodařilo vymazat. Zkuste to znovu.</item>
+        <item quantity="many">%1$s se nepodařilo vymazat. Zkuste to znovu.</item>
         <item quantity="other">%1$s se nepodařilo vymazat. Zkuste to znovu.</item>
     </plurals>
     <plurals name="connect_clear_removed_title">
         <item quantity="one">Vymazat %1$s připojení z odstraněných tafů?</item>
         <item quantity="few">Vymazat %1$s připojení z odstraněných tafů?</item>
+        <item quantity="many">Vymazat %1$s připojení z odstraněných tafů?</item>
         <item quantity="other">Vymazat %1$s připojení z odstraněných tafů?</item>
     </plurals>
     <string name="connect_connect_an_app">Připojit aplikaci</string>
@@ -1049,6 +1085,7 @@
     <plurals name="connect_disconnect_also_stops">
         <item quantity="one">%2$s se zastaví také.</item>
         <item quantity="few">%2$s se zastaví také.</item>
+        <item quantity="many">%2$s se zastaví také.</item>
         <item quantity="other">%2$s se zastaví také.</item>
     </plurals>
     <string name="connect_disconnect_key_not_revoked">Klíč u %1$s funguje dál, dokud ho tam nesmažete.</string>
@@ -1075,16 +1112,19 @@
     <plurals name="connect_kept_for_card">
         <item quantity="one">Ponecháno %1$s pro %2$s, jehož Card ho používá.</item>
         <item quantity="few">Ponechána %1$s pro %2$s, jehož Card je používá.</item>
+        <item quantity="many">Ponecháno %1$s pro %2$s, jehož Card je používá.</item>
         <item quantity="other">Ponecháno %1$s pro %2$s, jehož Card je používá.</item>
     </plurals>
     <plurals name="connect_kept_for_cards">
         <item quantity="one">Ponecháno %1$s pro %2$s, jehož Card ho používají.</item>
         <item quantity="few">Ponechána %1$s pro %2$s, jehož Card je používají.</item>
+        <item quantity="many">Ponecháno %1$s pro %2$s, jehož Card je používají.</item>
         <item quantity="other">Ponecháno %1$s pro %2$s, jehož Card je používají.</item>
     </plurals>
     <plurals name="connect_kept_connection">
         <item quantity="one">Vaše připojení k %2$s zůstává: používá ho %3$s.</item>
         <item quantity="few">Vaše připojení k %2$s zůstává: používají ho %3$s.</item>
+        <item quantity="many">Vaše připojení k %2$s zůstává: používají ho %3$s.</item>
         <item quantity="other">Vaše připojení k %2$s zůstává: používají ho %3$s.</item>
     </plurals>
     <string name="connect_key">Klíč</string>
@@ -1165,6 +1205,7 @@
     <plurals name="connect_v2_more_sites">
         <item quantity="one">a %1$s další</item>
         <item quantity="few">a %1$s další</item>
+        <item quantity="many">a %1$s dalších</item>
         <item quantity="other">a %1$s dalších</item>
     </plurals>
     <string name="connect_v2_not_confirmed">Zatím nepotvrzeno</string>
@@ -1189,6 +1230,7 @@
     <plurals name="door_api_draft_cap">
         <item quantity="one">Až %1$s žádost denně.</item>
         <item quantity="few">Až %1$s žádosti denně.</item>
+        <item quantity="many">Až %1$s žádostí denně.</item>
         <item quantity="other">Až %1$s žádostí denně.</item>
     </plurals>
     <string name="door_api_draft_kind">Nové dveře · z jiné aplikace</string>
@@ -1216,6 +1258,7 @@
     <plurals name="door_api_of_limit">
         <item quantity="one">%1$s z %2$s</item>
         <item quantity="few">%1$s z %2$s</item>
+        <item quantity="many">%1$s z %2$s</item>
         <item quantity="other">%1$s z %2$s</item>
     </plurals>
     <string name="door_api_open_reason">Znovu otevřít dveře aplikace %1$s</string>
@@ -1229,6 +1272,7 @@
     <plurals name="door_api_row">
         <item quantity="one">%2$s · dnes %1$s z %3$s</item>
         <item quantity="few">%2$s · dnes %1$s z %3$s</item>
+        <item quantity="many">%2$s · dnes %1$s z %3$s</item>
         <item quantity="other">%2$s · dnes %1$s z %3$s</item>
     </plurals>
     <string name="door_api_selected">Vybráno: zkopírujte to klávesnicí.</string>
@@ -1239,6 +1283,7 @@
     <plurals name="door_api_up_to">
         <item quantity="one">až %1$s</item>
         <item quantity="few">až %1$s</item>
+        <item quantity="many">až %1$s</item>
         <item quantity="other">až %1$s</item>
     </plurals>
     <string name="door_api_waiting">Hned</string>
@@ -1251,16 +1296,19 @@
     <plurals name="door_day_open">
         <item quantity="one">Dnes %2$s z %1$s od vás a spárovaných odesílatelů. Jen text: přílohy se neotevírají a odpověď to uvede.</item>
         <item quantity="few">Dnes %2$s z %1$s od vás a spárovaných odesílatelů. Jen text: přílohy se neotevírají a odpověď to uvede.</item>
+        <item quantity="many">Dnes %2$s z %1$s od vás a spárovaných odesílatelů. Jen text: přílohy se neotevírají a odpověď to uvede.</item>
         <item quantity="other">Dnes %2$s z %1$s od vás a spárovaných odesílatelů. Jen text: přílohy se neotevírají a odpověď to uvede.</item>
     </plurals>
     <plurals name="door_day_others">
         <item quantity="one">Od kohokoli jiného dnes %2$s z %1$s.</item>
         <item quantity="few">Od kohokoli jiného dnes %2$s z %1$s.</item>
+        <item quantity="many">Od kohokoli jiného dnes %2$s z %1$s.</item>
         <item quantity="other">Od kohokoli jiného dnes %2$s z %1$s.</item>
     </plurals>
     <plurals name="door_day_resting">
         <item quantity="one">Dnes %1$s z %1$s od vás a spárovaných odesílatelů. Další se do zítřka zahazují.</item>
         <item quantity="few">Dnes %1$s z %1$s od vás a spárovaných odesílatelů. Další se do zítřka zahazují.</item>
+        <item quantity="many">Dnes %1$s z %1$s od vás a spárovaných odesílatelů. Další se do zítřka zahazují.</item>
         <item quantity="other">Dnes %1$s z %1$s od vás a spárovaných odesílatelů. Další se do zítřka zahazují.</item>
     </plurals>
     <string name="door_dial_add_position">Přidat dveře, %1$s z %2$s</string>
@@ -1288,6 +1336,7 @@
     <plurals name="door_knock_attachments">
         <item quantity="one">Měla %1$s přílohu, neotevřenou.</item>
         <item quantity="few">Měla %1$s přílohy, neotevřené.</item>
+        <item quantity="many">Měla %1$s příloh, neotevřených.</item>
         <item quantity="other">Měla %1$s příloh, neotevřených.</item>
     </plurals>
     <string name="door_knock_by">● KLEPÁNÍ · PŘES %1$s</string>
@@ -1302,11 +1351,13 @@
     <plurals name="door_knock_rest_keys">
         <item quantity="one">Tyto dveře už dnes měly své zprávy od vás a spárovaných odesílatelů. %1$s další byla zahozena.</item>
         <item quantity="few">Tyto dveře už dnes měly své zprávy od vás a spárovaných odesílatelů. %1$s další byly zahozeny.</item>
+        <item quantity="many">Tyto dveře už dnes měly své zprávy od vás a spárovaných odesílatelů. %1$s dalších bylo zahozeno.</item>
         <item quantity="other">Tyto dveře už dnes měly své zprávy od vás a spárovaných odesílatelů. %1$s dalších bylo zahozeno.</item>
     </plurals>
     <plurals name="door_knock_rest_others">
         <item quantity="one">Tyto dveře už dnes měly své zprávy od nespárovaných lidí. %1$s další byla zahozena.</item>
         <item quantity="few">Tyto dveře už dnes měly své zprávy od nespárovaných lidí. %1$s další byly zahozeny.</item>
+        <item quantity="many">Tyto dveře už dnes měly své zprávy od nespárovaných lidí. %1$s dalších bylo zahozeno.</item>
         <item quantity="other">Tyto dveře už dnes měly své zprávy od nespárovaných lidí. %1$s dalších bylo zahozeno.</item>
     </plurals>
     <string name="door_knock_too_many">Za pár minut je to hodně zpráv. Chvíli počkejte a pošlete to znovu: nic se neodeslalo.</string>
@@ -1469,6 +1520,7 @@
     <plurals name="files_account_row">
         <item quantity="one">%1$s soubor · uchováván 30 dní</item>
         <item quantity="few">%1$s soubory · uchovávány 30 dní</item>
+        <item quantity="many">%1$s souborů · uchováváno 30 dní</item>
         <item quantity="other">%1$s souborů · uchováváno 30 dní</item>
     </plurals>
     <string name="files_all">Vše</string>
@@ -1486,6 +1538,7 @@
     <plurals name="files_goes_in_days">
         <item quantity="one">zmizí za %1$s den</item>
         <item quantity="few">zmizí za %1$s dny</item>
+        <item quantity="many">zmizí za %1$s dní</item>
         <item quantity="other">zmizí za %1$s dní</item>
     </plurals>
     <string name="files_goes_on">%1$s (30 dní po svém běhu)</string>
@@ -1505,6 +1558,7 @@
     <plurals name="files_taf_row">
         <item quantity="one">%1$s soubor z jeho běhů</item>
         <item quantity="few">%1$s soubory z jeho běhů</item>
+        <item quantity="many">%1$s souborů z jeho běhů</item>
         <item quantity="other">%1$s souborů z jeho běhů</item>
     </plurals>
     <string name="files_title">Soubory</string>
@@ -1526,12 +1580,14 @@
     <plurals name="halt_all_halted">
         <item quantity="one">Zastaven %1$s taf. Nic nového se neodešle, dokud je znovu nespustíte.</item>
         <item quantity="few">Zastaveny %1$s tafy. Nic nového se neodešle, dokud je znovu nespustíte.</item>
+        <item quantity="many">Zastaveno %1$s tafů. Nic nového se neodešle, dokud je znovu nespustíte.</item>
         <item quantity="other">Zastaveno %1$s tafů. Nic nového se neodešle, dokud je znovu nespustíte.</item>
     </plurals>
     <string name="halt_all_halted_all">Vaše tafy jsou zastavené. Nic nového se neodešle, dokud je znovu nespustíte.</string>
     <plurals name="halt_all_halting">
         <item quantity="one">Zastavuji %1$s taf: žádný běh se nespustí. KIFF ještě nepotvrdil všechny části; tafs ukáže, až se tak stane.</item>
         <item quantity="few">Zastavuji %1$s tafy: žádný běh se nespustí. KIFF ještě nepotvrdil všechny části; tafs ukáže, až se tak stane.</item>
+        <item quantity="many">Zastavuji %1$s tafů: žádný běh se nespustí. KIFF ještě nepotvrdil všechny části; tafs ukáže, až se tak stane.</item>
         <item quantity="other">Zastavuji %1$s tafů: žádný běh se nespustí. KIFF ještě nepotvrdil všechny části; tafs ukáže, až se tak stane.</item>
     </plurals>
     <string name="halt_all_halting_all">Zastavuji vaše tafy: žádný běh se nespustí. KIFF ještě nepotvrdil všechny části; tafs ukáže, až se tak stane.</string>
@@ -1594,6 +1650,7 @@
     <plurals name="home_working">
         <item quantity="one">%1$s taf pracuje.</item>
         <item quantity="few">%1$s tafy pracují.</item>
+        <item quantity="many">%1$s tafů pracuje.</item>
         <item quantity="other">%1$s tafů pracuje.</item>
     </plurals>
     <string name="home_your_tafs">Vaše tafy</string>
@@ -1626,6 +1683,7 @@
     <plurals name="knob_make_live">
         <item quantity="one">Aktivovat %1$s změnu přes %2$s</item>
         <item quantity="few">Aktivovat %1$s změny přes %2$s</item>
+        <item quantity="many">Aktivovat %1$s změn přes %2$s</item>
         <item quantity="other">Aktivovat %1$s změn přes %2$s</item>
     </plurals>
     <string name="knob_no_requests">Zatím žádné žádosti.</string>
@@ -1655,6 +1713,7 @@
     <plurals name="knob_with_stops">
         <item quantity="one">%2$s · %1$s zastávka</item>
         <item quantity="few">%2$s · %1$s zastávky</item>
+        <item quantity="many">%2$s · %1$s zastávek</item>
         <item quantity="other">%2$s · %1$s zastávek</item>
     </plurals>
     <string name="mission_log">Záznam</string>
@@ -1688,6 +1747,7 @@
     <plurals name="needs_you_count">
         <item quantity="one">%1$s čeká na vás.</item>
         <item quantity="few">%1$s čekají na vás.</item>
+        <item quantity="many">%1$s čeká na vás.</item>
         <item quantity="other">%1$s čeká na vás.</item>
     </plurals>
     <string name="needs_you_details_closed">Podrobnosti ▸</string>
@@ -1703,6 +1763,7 @@
     <plurals name="needs_you_knocks">
         <item quantity="one">Někdo zaklepal na jeho dveře. Nic se neudělalo.</item>
         <item quantity="few">%1$s zaklepání na jeho dveře. Nic se neudělalo.</item>
+        <item quantity="many">%1$s zaklepání na jeho dveře. Nic se neudělalo.</item>
         <item quantity="other">%1$s zaklepání na jeho dveře. Nic se neudělalo.</item>
     </plurals>
     <string name="needs_you_know_moment_taf_needs_you">Vědět hned, když vás taf potřebuje</string>
@@ -1810,6 +1871,7 @@
     <plurals name="people_count">
         <item quantity="one">%1$s člověk</item>
         <item quantity="few">%1$s lidé</item>
+        <item quantity="many">%1$s lidí</item>
         <item quantity="other">%1$s lidí</item>
     </plurals>
     <string name="people_create">Vytvořit</string>
@@ -2011,11 +2073,13 @@
     <plurals name="record_export_last_days">
         <item quantity="one">Poslední %1$s den</item>
         <item quantity="few">Poslední %1$s dny</item>
+        <item quantity="many">Posledních %1$s dní</item>
         <item quantity="other">Posledních %1$s dní</item>
     </plurals>
     <plurals name="record_export_missing">
         <item quantity="one">%1$s volání ještě nemá potvrzení.</item>
         <item quantity="few">%1$s volání ještě nemají potvrzení.</item>
+        <item quantity="many">%1$s volání ještě nemá potvrzení.</item>
         <item quantity="other">%1$s volání ještě nemá potvrzení.</item>
     </plurals>
     <string name="record_export_not_exported">Nepodařilo se je vyexportovat. %1$s</string>
@@ -2049,6 +2113,7 @@
     <plurals name="record_reads">
         <item quantity="one">%1$s čtení dat, v rámci jeho Card</item>
         <item quantity="few">%1$s čtení dat, v rámci jeho Card</item>
+        <item quantity="many">%1$s čtení dat, v rámci jeho Card</item>
         <item quantity="other">%1$s čtení dat, v rámci jeho Card</item>
     </plurals>
     <string name="record_refused">Odmítnuto: %1$s</string>
@@ -2073,6 +2138,7 @@
     <plurals name="record_revoked_refused_waiting">
         <item quantity="one">Žádná nová akce neprojde. %1$s čekající akce odmítnuta.</item>
         <item quantity="few">Žádná nová akce neprojde. %1$s čekající akce odmítnuty.</item>
+        <item quantity="many">Žádná nová akce neprojde. %1$s čekajících akcí odmítnuto.</item>
         <item quantity="other">Žádná nová akce neprojde. %1$s čekajících akcí odmítnuto.</item>
     </plurals>
     <string name="record_revoked_title">Odvolali jste Card tafu %1$s</string>
@@ -2174,6 +2240,7 @@
     <plurals name="sample_brief_rest">
         <item quantity="one">%1$s věc čeká a teď od vás nic nepotřebuje</item>
         <item quantity="few">%1$s věci čekají a teď od vás nic nepotřebují</item>
+        <item quantity="many">%1$s věcí čeká a teď od vás nic nepotřebuje</item>
         <item quantity="other">%1$s věcí čeká a teď od vás nic nepotřebuje</item>
     </plurals>
     <string name="sample_brief_when">Ranní přehled · 08:00 · další v 18:00</string>
@@ -2301,6 +2368,7 @@
     <plurals name="sample_reply_waiting">
         <item quantity="one">%1$s věc na vás čeká v Čeká na vás.</item>
         <item quantity="few">%1$s věci na vás čekají v Čeká na vás.</item>
+        <item quantity="many">%1$s věcí na vás čeká v Čeká na vás.</item>
         <item quantity="other">%1$s věcí na vás čeká v Čeká na vás.</item>
     </plurals>
     <string name="sample_support_job">Odpovídat na tikety podpory ještě ten den. Přísliby vrácení peněz, slevy nebo výměny čekají na vás. Nikdy neposílat údaje zákazníka nikomu jinému.</string>
@@ -2651,6 +2719,7 @@
     <plurals name="taf_remove_cards_left">
         <item quantity="one">KIFF neodvolal %1$s jeho Card: odvolejte ji v KIFF.</item>
         <item quantity="few">KIFF neodvolal %1$s jeho Card: odvolejte je v KIFF.</item>
+        <item quantity="many">KIFF neodvolal %1$s jeho Card: odvolejte je v KIFF.</item>
         <item quantity="other">KIFF neodvolal %1$s jeho Card: odvolejte je v KIFF.</item>
     </plurals>
     <string name="taf_remove_cards_revoked">Jeho Card jsou v KIFF odvolané.</string>
@@ -2659,6 +2728,7 @@
     <plurals name="taf_remove_connections_left">
         <item quantity="one">Přístup k %1$s jeho aplikaci se nepodařilo odebrat: odeberte ho v Připojení aplikací.</item>
         <item quantity="few">Přístup ke %1$s jeho aplikacím se nepodařilo odebrat: odeberte ho v Připojení aplikací.</item>
+        <item quantity="many">Přístup k %1$s jeho aplikacím se nepodařilo odebrat: odeberte ho v Připojení aplikací.</item>
         <item quantity="other">Přístup k %1$s jeho aplikacím se nepodařilo odebrat: odeberte ho v Připojení aplikací.</item>
     </plurals>
     <string name="taf_remove_done">Jeho plán, chaty, zprávy z běhů, paměť a klíč jsou smazané a název %1$s je volný. Potvrzení od KIFF zůstávají.</string>
@@ -2718,6 +2788,7 @@
     <plurals name="taf_works_under_cards">
         <item quantity="one">Pracuje pod %1$s Card od KIFF.</item>
         <item quantity="few">Pracuje pod %1$s Card od KIFF.</item>
+        <item quantity="many">Pracuje pod %1$s Card od KIFF.</item>
         <item quantity="other">Pracuje pod %1$s Card od KIFF.</item>
     </plurals>
     <string name="update_available">Je k dispozici nová verze tafs.</string>
@@ -2785,11 +2856,13 @@
     <plurals name="usage_tasks">
         <item quantity="one">%1$s úkol</item>
         <item quantity="few">%1$s úkoly</item>
+        <item quantity="many">%1$s úkolů</item>
         <item quantity="other">%1$s úkolů</item>
     </plurals>
     <plurals name="usage_tasks_this_period">
         <item quantity="one">%1$s úkol v tomto období</item>
         <item quantity="few">%1$s úkoly v tomto období</item>
+        <item quantity="many">%1$s úkolů v tomto období</item>
         <item quantity="other">%1$s úkolů v tomto období</item>
     </plurals>
     <string name="usage_the_balance">Zůstatek</string>
@@ -2879,6 +2952,7 @@
     <plurals name="version_tried_calls">
         <item quantity="one">%1$s volání</item>
         <item quantity="few">%1$s volání</item>
+        <item quantity="many">%1$s volání</item>
         <item quantity="other">%1$s volání</item>
     </plurals>
     <string name="version_tried_ended">skončila</string>
@@ -2886,6 +2960,7 @@
     <plurals name="version_tried_held">
         <item quantity="one">%1$s zadrženo</item>
         <item quantity="few">%1$s zadržena</item>
+        <item quantity="many">%1$s zadrženo</item>
         <item quantity="other">%1$s zadrženo</item>
     </plurals>
     <string name="version_tried_installed">nainstalována</string>
@@ -2893,6 +2968,7 @@
     <plurals name="version_tried_refused">
         <item quantity="one">%1$s odmítnuto</item>
         <item quantity="few">%1$s odmítnuta</item>
+        <item quantity="many">%1$s odmítnuto</item>
         <item quantity="other">%1$s odmítnuto</item>
     </plurals>
     <string name="version_tried_went_back">vráceno zpět</string>
@@ -2962,6 +3038,7 @@
     <plurals name="watch_halt_now_count">
         <item quantity="one">Zastavit hned · %1$s</item>
         <item quantity="few">Zastavit hned · %1$s</item>
+        <item quantity="many">Zastavit hned · %1$s</item>
         <item quantity="other">Zastavit hned · %1$s</item>
     </plurals>
     <string name="watch_halt_pick_title">Vyberte, co zastavit</string>
@@ -2972,6 +3049,7 @@
     <plurals name="watch_held_calls">
         <item quantity="one">%1$s zadržené volání čeká na vás</item>
         <item quantity="few">%1$s zadržená volání čekají na vás</item>
+        <item quantity="many">%1$s zadržených volání čeká na vás</item>
         <item quantity="other">%1$s zadržených volání čeká na vás</item>
     </plurals>
     <string name="watch_held_channel">Zadržená volání</string>
@@ -2979,6 +3057,7 @@
     <plurals name="watch_inbox_unread">
         <item quantity="one">%1$s nepřečtená v Doručených</item>
         <item quantity="few">%1$s nepřečtené v Doručených</item>
+        <item quantity="many">%1$s nepřečtených v Doručených</item>
         <item quantity="other">%1$s nepřečtených v Doručených</item>
     </plurals>
     <string name="watch_its_settings">Jeho nastavení</string>
@@ -2994,6 +3073,7 @@
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s čeká na vás</item>
         <item quantity="few">%1$s čekají na vás</item>
+        <item quantity="many">%1$s čeká na vás</item>
         <item quantity="other">%1$s čeká na vás</item>
     </plurals>
     <string name="watch_no_offline_speech">Telefon neumí v tomto jazyce sám převést řeč na text. Napište to.</string>
@@ -3022,6 +3102,7 @@
     <plurals name="watch_ready_count">
         <item quantity="one">%1$s hotový</item>
         <item quantity="few">%1$s hotové</item>
+        <item quantity="many">%1$s hotových</item>
         <item quantity="other">%1$s hotových</item>
     </plurals>
     <string name="watch_recent_chats">Nedávné chaty</string>
@@ -3066,17 +3147,20 @@
     <plurals name="watch_working_count">
         <item quantity="one">%1$s pracuje</item>
         <item quantity="few">%1$s pracují</item>
+        <item quantity="many">%1$s pracuje</item>
         <item quantity="other">%1$s pracuje</item>
     </plurals>
     <string name="work_answer_within">Odpovědět do</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s dne</item>
         <item quantity="few">%1$s dnů</item>
+        <item quantity="many">%1$s dnů</item>
         <item quantity="other">%1$s dnů</item>
     </plurals>
     <plurals name="work_answer_within_hours">
         <item quantity="one">%1$s hodiny</item>
         <item quantity="few">%1$s hodin</item>
+        <item quantity="many">%1$s hodin</item>
         <item quantity="other">%1$s hodin</item>
     </plurals>
     <string name="work_answer_within_line">Dáme vám vědět, když případ čeká déle.</string>
@@ -3093,6 +3177,7 @@
     <plurals name="work_requests_need_you">
         <item quantity="one">%1$s žádost čeká na vás</item>
         <item quantity="few">%1$s žádosti čekají na vás</item>
+        <item quantity="many">%1$s žádostí čeká na vás</item>
         <item quantity="other">%1$s žádostí čeká na vás</item>
     </plurals>
     <string name="work_send_again">Odeslat znovu</string>
