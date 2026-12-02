@@ -1,0 +1,1 @@
+- **tafs in Chrome 0.2.29 asks no `notifications`.** The Chrome Web Store removed 0.2.28 for asking it while showing none: the silent Web Push wake-up is gone, a subscription an earlier build made is dropped, and the alarm and the 20 s ping keep the extension reachable ([docs/chrome.md](../docs/chrome.md), "Waking the extension").

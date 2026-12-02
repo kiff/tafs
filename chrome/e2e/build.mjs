@@ -42,7 +42,6 @@ export function testConfig(source, { api, relay, planqueKey }) {
     api: ${JSON.stringify(api)},
     relay: ${JSON.stringify(relay)},
     screenshots: false,
-    pushKey: "",
     planqueKey: ${JSON.stringify(planqueKey)},
   },
 });`;
