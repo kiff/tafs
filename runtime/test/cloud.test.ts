@@ -40,6 +40,8 @@ type Drafts = Record<string, { secret: string; key: string; agent: string; statu
 interface Account {
   /** KIFF's answer to GET /v1/me/agent-drafts when it fails. */
   waitingDraftsStatus?: number;
+  /** KIFF's refusal of POST /v1/me/agent-drafts/restore, with its reason, when a test gives one. */
+  restoreRefused?: { status: number; error: string };
   mandates: Mandate[]; held: Held[]; calls?: ActivityCall[];
   /** "Did this happen?" calls KIFF lists, or "down" when that read fails. */
   unsure?: number | "down";
@@ -124,6 +126,7 @@ function kiff(byToken: Record<string, object>, drafts: Drafts, claimed: string[]
     }
     if (url.endsWith("/v1/me/agent-drafts/restore")) {
       if (!byToken[token]) return new Response("{}", { status: 401 });
+      if (account.restoreRefused) return new Response(JSON.stringify({ error: account.restoreRefused.error }), { status: account.restoreRefused.status });
       (account.restored ??= []).push(JSON.parse(String(init?.body)));
       const id = `drf_restore${account.restored.length}`;
       (account.drafts ??= {})[id] = { status: "draft", agent_id: (JSON.parse(String(init?.body)) as { agent_id: string }).agent_id };
@@ -4232,6 +4235,36 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect((r.body.versions as Array<{ n: number; live: boolean }>).map((v) => [v.n, v.live])).toEqual([[1, true], [2, false]]);
     // Who made each, in words: the apps keep no copy.
     expect((r.body.versions as Array<{ by_words?: string }>).map((v) => v.by_words)).toEqual(["By Coach mode", "By Coach mode"]);
+  });
+
+  // 2 Dec: Try it on a version that changed no Card answered a bare 409, and the app could only say "It changed in the
+  // meantime". Each way a version's Card can't be got ready now says why, in the person's words, beside its code.
+  it("says in words why a version's Card can't be got ready to try", async () => {
+    // A version with no Card draft of its own, and no live Card to try it under.
+    const none = world();
+    none.agents.versions.set(`t_acme|${RAE}`, [
+      { n: 1, note: "Started by Setup", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+      { n: 2, note: "Answers in the sender's language", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false },
+    ]);
+    const bare = await call(none, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" });
+    expect(bare).toMatchObject({ status: 409, body: { code: "no_cards", words: "This taf has no Card to try version 2 under." } });
+    expect(String(bare.body.error)).toBe("this taf has no Cards to try a version under");
+    // A version whose own Card draft is gone at KIFF.
+    const gone = twoVersions();
+    gone.account.drafts = {};
+    const r = await call(gone, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" });
+    expect(r).toMatchObject({ status: 409, body: { code: "draft_gone", words: "Version 2's Card draft is gone. Ask Coach to improve the taf again." } });
+    // The live Card is there, and KIFF refuses to restore it as the trial's draft (support's 2 Dec case): KIFF's reason
+    // stays in error, for Coach and the log; the person reads the words.
+    for (const status of [404, 409]) {
+      const refused = world();
+      refused.agents.versions.set(`t_acme|${RAE}`, none.agents.versions.get(`t_acme|${RAE}`)!);
+      refused.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "list_invoices_live" }] } as never];
+      refused.account.restoreRefused = { status, error: "an open draft already holds this agent" };
+      const t = await call(refused, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" });
+      expect(t, String(status)).toMatchObject({ status: 409, body: { code: "card_not_prepared", words: "KIFF couldn't prepare a Card for version 2. Ask Coach to look at it." } });
+      expect(String(t.body.error)).toContain("an open draft already holds this agent");
+    }
   });
 
   it("dates version 1 when the taf was set up, not when kiff/agents first wrote it down", async () => {

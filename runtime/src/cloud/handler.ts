@@ -6081,13 +6081,22 @@ async function trialDraftFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, versi
   const drafted = await draftFor(event, me, taf, version, false, deps);
   if (drafted) return drafted;
   const cards = await liveCards(event, taf, deps);
-  if (!cards.length) throw new HTTPError(409, "this taf has no Cards to try a version under");
+  const w = wordsIn(langOf(event));
+  if (!cards.length) throw new HTTPError(409, "this taf has no Cards to try a version under", { code: "no_cards", words: w.version_no_cards_to_try(version.n) });
   try {
     return await restoreDraft(bearer(event), taf.kiffAgent, cards, `${taf.name}, trying version ${version.n}`, deps.fetch, deps.kiffBase);
   } catch (err) {
-    if (err instanceof KIFFError && (err.status === 404 || err.status === 409)) throw new HTTPError(409, `KIFF can't prepare this version's Card: ${err.message}`);
+    if (err instanceof KIFFError && (err.status === 404 || err.status === 409)) throw cardNotPrepared(w, version.n, err);
     throw err;
   }
+}
+
+/**
+ * KIFF refused to prepare a version's Card (404 or 409): its reason stays in `error` for Coach and the log, and the
+ * person reads `words`, which both apps show in place of their own "It changed in the meantime".
+ */
+function cardNotPrepared(w: ReturnType<typeof wordsIn>, n: number, err: KIFFError): HTTPError {
+  return new HTTPError(409, `KIFF can't prepare this version's Card: ${err.message}`, { code: "card_not_prepared", words: w.version_card_not_prepared(n) });
 }
 
 /** Most characters a version's note and its instructions from the owner may have. */
@@ -7062,16 +7071,19 @@ export function cardDifferences(first: readonly unknown[], later: readonly unkno
 async function draftFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, version: AgentVersion, again: boolean, deps: Deps): Promise<string | undefined> {
   const token = bearer(event);
   const now = (deps.now ?? (() => new Date()))();
+  const w = wordsIn(langOf(event));
   const kiffCall = async <T>(work: () => Promise<T>): Promise<T> => {
     try { return await work(); } catch (err) {
-      if (err instanceof KIFFError && (err.status === 404 || err.status === 409)) throw new HTTPError(409, `KIFF can't prepare this version's Card: ${err.message}`);
+      if (err instanceof KIFFError && (err.status === 404 || err.status === 409)) throw cardNotPrepared(w, version.n, err);
       throw err;
     }
   };
   const own = versionDraft(taf, version);
   if (own) {
     const d = await draftInfo(token, own, deps.fetch, deps.kiffBase, now);
-    if (!d || d.status === "discarded") throw new HTTPError(409, "this version's Card draft is gone: improve the taf again");
+    if (!d || d.status === "discarded") {
+      throw new HTTPError(409, "this version's Card draft is gone: improve the taf again", { code: "draft_gone", words: w.version_card_draft_gone(version.n) });
+    }
     // A version made with no session wasn't checked when made: its draft must be this taf's.
     if (d.agent && d.agent !== taf.kiffAgent) throw new HTTPError(409, "that draft isn't this taf's");
     if (!issued(d.status)) {
