@@ -499,6 +499,8 @@ export const hr: Words = {
   cr_w_again: (day: string) => `nastavljaju kad razdoblje ponovno počne ${day}`,
   cr_w_no_plan: "Odaberite plan da pokrenete svoje tafove.",
   cr_buy_coach: (credits: string) => `Solo vam daje ${credits} svaki mjesec za izvođenja vaših tafova; mirna provjera, kad nema ničeg novog, ne troši ništa, i ne prenose se u sljedeći mjesec. Coach je uključen: dovoljno za postavljanje oko 4 nova posla mjesečno. Povrh toga Coachova pomoć troši vaše kredite. Paketi su samo za kad se mjesec potroši, i nikad ne istječu.`,
+  cr_buy_coach_plan: (credits: string) => `Vaš plan vam daje ${credits} svaki mjesec za izvođenja vaših tafova; mirna provjera, kad nema ničeg novog, ne troši ništa, i ne prenose se u sljedeći mjesec. Coach je uključen: dovoljno za postavljanje oko 4 nova posla mjesečno. Povrh toga Coachova pomoć troši vaše kredite. Paketi su samo za kad se mjesec potroši, i nikad ne istječu.`,
+  cr_buy_coach_tier: (plan: string, credits: string) => `${plan} vam daje ${credits} svaki mjesec za izvođenja vaših tafova; mirna provjera, kad nema ničeg novog, ne troši ništa, i ne prenose se u sljedeći mjesec. Coach je uključen: dovoljno za postavljanje oko 4 nova posla mjesečno. Povrh toga Coachova pomoć troši vaše kredite. Paketi su samo za kad se mjesec potroši, i nikad ne istječu.`,
   cr_w_limit_raise: (day: string) => `Ograničenje potrošnje je dosegnuto. Povećajte ga ili vaši tafovi nastavljaju od ${day}.`,
   cr_w_limit_ceiling: (again: string) => `Vaši tafovi čekaju: ograničenje potrošnje je dosegnuto i iz aplikacije se ne može podići više. Obratite se KIFF-u za daljnje povećanje ili ${again}.`,
   cr_w_limit_admin: "Vaši tafovi čekaju: ograničenje potrošnje je dosegnuto. Administrator ovog računa može ga povećati.",

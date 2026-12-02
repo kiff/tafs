@@ -499,6 +499,8 @@ export const et: Words = {
   cr_w_again: (day: string) => `nad jätkavad, kui periood algab uuesti: ${day}`,
   cr_w_no_plan: "Vali pakett, et oma tafid käima panna.",
   cr_buy_coach: (credits: string) => `Solo annab sulle igal kuul ${credits} sinu tafide käivitusteks; vaikne kontroll, kui midagi uut pole, ei kasuta ühtegi, ja need ei kandu järgmisse kuusse. Coach on kaasas: piisab umbes 4 uue töö seadistamiseks kuus. Sellest kaugemale kasutab Coachi abi sinu krediite. Paketid on ainult siis, kui kuu saab otsa, ja need ei aegu kunagi.`,
+  cr_buy_coach_plan: (credits: string) => `Sinu pakett annab sulle igal kuul ${credits} sinu tafide käivitusteks; vaikne kontroll, kui midagi uut pole, ei kasuta ühtegi, ja need ei kandu järgmisse kuusse. Coach on kaasas: piisab umbes 4 uue töö seadistamiseks kuus. Sellest kaugemale kasutab Coachi abi sinu krediite. Paketid on ainult siis, kui kuu saab otsa, ja need ei aegu kunagi.`,
+  cr_buy_coach_tier: (plan: string, credits: string) => `${plan} annab sulle igal kuul ${credits} sinu tafide käivitusteks; vaikne kontroll, kui midagi uut pole, ei kasuta ühtegi, ja need ei kandu järgmisse kuusse. Coach on kaasas: piisab umbes 4 uue töö seadistamiseks kuus. Sellest kaugemale kasutab Coachi abi sinu krediite. Paketid on ainult siis, kui kuu saab otsa, ja need ei aegu kunagi.`,
   cr_w_limit_raise: (day: string) => `Kululimiit on täis. Suurenda seda või sinu tafid jätkavad alates: ${day}.`,
   cr_w_limit_ceiling: (again: string) => `Sinu tafid ootavad: kululimiit on täis ja rakendusest ei saa seda kõrgemaks tõsta. Võta ühendust KIFFiga, et seda veelgi suurendada, või ${again}.`,
   cr_w_limit_admin: "Sinu tafid ootavad: kululimiit on täis. Selle konto administraator saab seda suurendada.",

@@ -499,6 +499,8 @@ export const cs: Words = {
   cr_w_again: (day: string) => `pokračují, až se období znovu začne ${day}`,
   cr_w_no_plan: "Vyberte tarif, aby se vaše tafy rozběhly.",
   cr_buy_coach: (credits: string) => `Solo vám dává ${credits} každý měsíc na běhy vašich tafů; klidná kontrola, když není nic nového, nespotřebuje žádné, a nepřecházejí do dalšího měsíce. Coach je v ceně: stačí asi na nastavení 4 nových úloh měsíčně. Nad to jeho pomoc čerpá vaše kredity. Balíčky jsou jen pro případ, že se měsíc vyčerpá, a nikdy nevyprší.`,
+  cr_buy_coach_plan: (credits: string) => `Váš tarif vám dává ${credits} každý měsíc na běhy vašich tafů; klidná kontrola, když není nic nového, nespotřebuje žádné, a nepřecházejí do dalšího měsíce. Coach je v ceně: stačí asi na nastavení 4 nových úloh měsíčně. Nad to jeho pomoc čerpá vaše kredity. Balíčky jsou jen pro případ, že se měsíc vyčerpá, a nikdy nevyprší.`,
+  cr_buy_coach_tier: (plan: string, credits: string) => `${plan} vám dává ${credits} každý měsíc na běhy vašich tafů; klidná kontrola, když není nic nového, nespotřebuje žádné, a nepřecházejí do dalšího měsíce. Coach je v ceně: stačí asi na nastavení 4 nových úloh měsíčně. Nad to jeho pomoc čerpá vaše kredity. Balíčky jsou jen pro případ, že se měsíc vyčerpá, a nikdy nevyprší.`,
   cr_w_limit_raise: (day: string) => `Limit útraty je dosažen. Zvyšte ho, jinak vaše tafy pokračují od ${day}.`,
   cr_w_limit_ceiling: (again: string) => `Vaše tafy čekají: limit útraty je dosažen a z aplikace ho nejde zvýšit. Pro další zvýšení kontaktujte KIFF, nebo ${again}.`,
   cr_w_limit_admin: "Vaše tafy čekají: limit útraty je dosažen. Správce tohoto účtu ho může zvýšit.",
