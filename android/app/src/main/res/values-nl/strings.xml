@@ -118,7 +118,6 @@
     <string name="approval_security_key_add_plug_in">Steek je sleutel erin om hem toe te voegen.</string>
     <string name="approval_security_key_add_skip">Geen sleutel? Keur dan goed op je telefoon: als deze computer je akkoord nodig heeft, vraagt je telefoon om je vingerafdruk of gezicht.</string>
     <string name="approval_security_key_add_title">Je beveiligingssleutel aan deze computer toevoegen</string>
-    <string name="approval_security_key_add_title_optional">Een beveiligingssleutel voor deze computer (optioneel)</string>
     <string name="approval_security_key_add_what">Een beveiligingssleutel is een kleine usb-sleutel, zoals een YubiKey, waarmee je op deze computer goedkeurt. Hij is optioneel.</string>
     <string name="approval_security_key_before">Hiervoor heb je je beveiligingssleutel nodig: %1$s. Steek hem erin, raak hem aan en voer de pincode in.</string>
     <string name="approval_security_key_enter_pin">Voer de pincode van je beveiligingssleutel in. tafs vraagt er elke keer om en bewaart hem nooit.</string>
@@ -649,7 +648,6 @@
     <string name="chrome_offered_title">Deze Chrome koppelen?</string>
     <string name="chrome_only_yours">Koppel alleen een Chrome op een computer waar je achter zit.</string>
     <string name="chrome_pair">Een Chrome koppelen</string>
-    <string name="chrome_pair_camera_off">tafs kan de camera niet gebruiken. Sta het toe in Instellingen of typ de code.</string>
     <string name="chrome_pair_code_gone">Chrome toont die code niet meer. Toon een nieuwe code en scan die.</string>
     <string name="chrome_pair_ended">Er is niets gekoppeld. Toon in Chrome een nieuwe code om het opnieuw te proberen.</string>
     <string name="chrome_pair_match_no">Nee</string>
@@ -1722,7 +1720,6 @@
     <string name="pair_device_name">tafs op deze %1$s</string>
     <string name="pair_failed">Deze %1$s is niet toegevoegd: %2$s. Toon een nieuwe code en probeer het opnieuw.</string>
     <string name="pair_from_sign_in">Gebruik je tafs al op je telefoon? Voeg deze %1$s ermee toe.</string>
-    <string name="pair_keychain_refused">Deze Mac kon zijn login niet in de sleutelhanger bewaren (fout %1$s) en is dus niet toegevoegd. Toon een nieuwe code en probeer het opnieuw.</string>
     <string name="pair_keyring_refused">Deze computer kon zijn login niet bewaren en is dus niet toegevoegd: er is een actieve, ontgrendelde sleutelhanger nodig, zoals GNOME Keyring, KWallet of KeePassXC. Stel er een in of ontgrendel hem, toon dan een nieuwe code en probeer het opnieuw.</string>
     <string name="pair_new_code">Toon een nieuwe code</string>
     <string name="pair_passkey_why_body">Hij blijft op deze %1$s, beveiligd met %2$s. Daarmee keurt deze %1$s de acties van je tafs goed, en niets wordt goedgekeurd zonder jou. Daarna vraagt Windows om je gezicht, vingerafdruk of pincode.</string>
@@ -2488,7 +2485,6 @@
     <string name="sign_in_pair_new_code">Die code is verlopen, dus hier is een nieuwe.</string>
     <string name="sign_in_pair_no_key">Deze %1$s kan geen sleutel bewaren en kan dus niet gekoppeld worden. Log in plaats daarvan in met KIFF.</string>
     <string name="sign_in_pair_prompt">Deze %1$s koppelen aan je andere telefoon</string>
-    <string name="sign_in_pair_start">Inloggen met je andere telefoon</string>
     <string name="sign_in_pair_waiting">Wacht op je andere telefoon…</string>
     <string name="sign_in_relink_code_expired">De code is verlopen voordat hij in je browser werd goedgekeurd. Probeer het opnieuw.</string>
     <string name="sign_in_relink_didnt_take">Deze telefoon kan nog steeds niet goedkeuren. Probeer het opnieuw, of log opnieuw in via Instellingen.</string>
@@ -2839,20 +2835,17 @@
     <string name="voice_dictation_could_not_start">Dicteren kon niet starten: %1$s</string>
     <string name="voice_dictation_in">Dicteren in het %1$s. Taal wijzigen</string>
     <string name="voice_dictation_not_add_keyboard_dictation">Dicteren staat nog niet aan op deze %1$s. Voeg een toetsenbord met dicteren toe in Instellingen › Algemeen › Toetsenbord › Toetsenborden, wacht tot de taal is gedownload en probeer het opnieuw.</string>
-    <string name="voice_dictation_not_add_keyboard_dictation_mac">Dicteren staat nog niet aan op deze Mac. Zet het aan in Systeeminstellingen › Toetsenbord › Dicteren (op macOS 12: Systeemvoorkeuren › Toetsenbord › Dicteren), wacht tot de taal is gedownload en probeer het opnieuw.</string>
     <string name="voice_dictation_not_available_right_try">Dicteren is nu niet beschikbaar. Probeer het zo opnieuw.</string>
     <string name="voice_dictation_stopped_tap_mic_start">Dicteren gestopt: %1$s Tik op de microfoon om opnieuw te beginnen.</string>
     <string name="voice_downloading">Deze telefoon downloadt %1$s voor dicteren. De microfoon werkt zodra dat klaar is, over een minuut of twee.</string>
     <string name="voice_listening_in">Luistert in het %1$s</string>
     <string name="voice_microphone_off_tafs_turn_settings">De microfoon staat uit voor tafs. Zet hem aan in Instellingen › tafs › Microfoon.</string>
-    <string name="voice_microphone_off_tafs_turn_settings_mac">De microfoon staat uit voor tafs. Zet hem aan in Systeeminstellingen › Privacy en beveiliging › Microfoon (op macOS 12: Systeemvoorkeuren › Beveiliging en privacy › Privacy › Microfoon).</string>
     <string name="voice_no_microphone">Sta tafs toe de microfoon te gebruiken om te dicteren. Je stem wordt op deze telefoon tekst en wordt nergens heen gestuurd.</string>
     <string name="voice_not_on_device">Deze telefoon kan spraak niet op het toestel zelf herkennen, dus de microfoon werkt hier niet: je stem zou het toestel moeten verlaten. Je kunt in plaats daarvan typen.</string>
     <string name="voice_open_settings">Instellingen openen</string>
     <string name="voice_puts_message_box_back">Zet het berichtvak terug zoals het was.</string>
     <string name="voice_speech_recognition_not_available_language">Spraakherkenning is niet beschikbaar voor deze taal.</string>
     <string name="voice_speech_recognition_off_tafs_turn">Spraakherkenning staat uit voor tafs. Zet het aan in Instellingen › Privacy en beveiliging › Spraakherkenning.</string>
-    <string name="voice_speech_recognition_off_tafs_turn_mac">Spraakherkenning staat uit voor tafs. Zet het aan in Systeeminstellingen › Privacy en beveiliging › Spraakherkenning (op macOS 12: Systeemvoorkeuren › Beveiliging en privacy › Privacy › Spraakherkenning).</string>
     <string name="voice_speech_recognition_restricted_device_dictation">Spraakherkenning is beperkt op dit apparaat, dus dicteren kan niet.</string>
     <string name="voice_stop">Stoppen met dicteren</string>
     <string name="voice_stopped">Dicteren gestopt. Tik op de microfoon om opnieuw te beginnen.</string>

@@ -6,7 +6,6 @@
   "pair.device_name": "tafs na tomto zariadení ({device})",
   "pair.failed": "Tento {device} sa nepridal: {why}. Zobrazte nový kód a skúste to znova.",
   "pair.from_sign_in": "Už používate tafs v telefóne? Pridajte tento {device} pomocou neho.",
-  "pair.keychain_refused": "Tento Mac nemohol uložiť prihlásenie do Kľúčenky (chyba {code}), takže sa nepridal. Zobrazte nový kód a skúste to znova.",
   "pair.keyring_refused": "Tento počítač nemohol uložiť prihlásenie, takže sa nepridal: potrebuje spustenú a odomknutú kľúčenku, napríklad GNOME Keyring, KWallet alebo KeePassXC. Nastavte ju alebo odomknite, potom zobrazte nový kód a skúste to znova.",
   "pair.new_code": "Zobraziť nový kód",
   "pair.passkey_why_body": "Zostane na tomto zariadení ({device}), chránený cez {biometry}. S ním toto zariadenie schvaľuje akcie vašich tafov a bez vás sa nič neschváli. Windows sa potom opýta na tvár, odtlačok prsta alebo PIN.",

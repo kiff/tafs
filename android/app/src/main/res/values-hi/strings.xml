@@ -118,7 +118,6 @@
     <string name="approval_security_key_add_plug_in">जोड़ने के लिए अपनी कुंजी लगाएँ।</string>
     <string name="approval_security_key_add_skip">कुंजी नहीं है? इसके बजाय अपने फ़ोन पर मंज़ूर करें: जब इस कंप्यूटर को आपकी मंज़ूरी चाहिए, आपका फ़ोन आपका फ़िंगरप्रिंट या चेहरा माँगता है।</string>
     <string name="approval_security_key_add_title">अपनी सुरक्षा कुंजी इस कंप्यूटर में जोड़ें</string>
-    <string name="approval_security_key_add_title_optional">इस कंप्यूटर के लिए सुरक्षा कुंजी (वैकल्पिक)</string>
     <string name="approval_security_key_add_what">सुरक्षा कुंजी एक छोटी USB कुंजी है, जैसे YubiKey, जिससे आप इस कंप्यूटर पर मंज़ूरी देते हैं। यह वैकल्पिक है।</string>
     <string name="approval_security_key_before">इसके लिए आपकी सुरक्षा कुंजी चाहिए: %1$s। उसे लगाएँ, फिर उसे छुएँ और उसका PIN दर्ज करें।</string>
     <string name="approval_security_key_enter_pin">अपनी सुरक्षा कुंजी का PIN दर्ज करें। tafs हर बार उसे माँगता है और कभी सहेजता नहीं।</string>
@@ -649,7 +648,6 @@
     <string name="chrome_offered_title">यह Chrome जोड़ें?</string>
     <string name="chrome_only_yours">केवल उस कंप्यूटर का Chrome जोड़ें जिसके सामने आप हैं।</string>
     <string name="chrome_pair">Chrome जोड़ें</string>
-    <string name="chrome_pair_camera_off">tafs कैमरा इस्तेमाल नहीं कर सकता। सेटिंग्स में अनुमति दें, या कोड लिखें।</string>
     <string name="chrome_pair_code_gone">Chrome अब वह कोड नहीं दिखा रहा। नया कोड दिखाएँ, फिर स्कैन करें।</string>
     <string name="chrome_pair_ended">कुछ नहीं जोड़ा गया। फिर से कोशिश करने के लिए Chrome में नया कोड दिखाएँ।</string>
     <string name="chrome_pair_match_no">नहीं</string>
@@ -1722,7 +1720,6 @@
     <string name="pair_device_name">इस %1$s पर tafs</string>
     <string name="pair_failed">यह %1$s जोड़ा नहीं गया: %2$s। नया कोड दिखाएँ और फिर कोशिश करें।</string>
     <string name="pair_from_sign_in">क्या आप tafs पहले से अपने फ़ोन पर उपयोग करते हैं? इस %1$s को उसके साथ जोड़ें।</string>
-    <string name="pair_keychain_refused">यह Mac अपना साइन-इन Keychain में सहेज नहीं सका (त्रुटि %1$s), इसलिए जोड़ा नहीं गया। नया कोड दिखाएँ और फिर कोशिश करें।</string>
     <string name="pair_keyring_refused">यह कंप्यूटर अपना साइन-इन सहेज नहीं सका, इसलिए जोड़ा नहीं गया: उसे चलती और खुली कीरिंग चाहिए, जैसे GNOME Keyring, KWallet या KeePassXC। कोई सेट करें या खोलें, फिर नया कोड दिखाएँ और फिर कोशिश करें।</string>
     <string name="pair_new_code">नया कोड दिखाएँ</string>
     <string name="pair_passkey_why_body">यह इस %1$s पर, %2$s के पीछे रहती है। इससे यह %1$s आपके taf की कार्रवाइयाँ मंज़ूर करता है, और आपके बिना कुछ मंज़ूर नहीं होता। इसके बाद Windows आपका चेहरा, फ़िंगरप्रिंट या PIN माँगता है।</string>
@@ -2488,7 +2485,6 @@
     <string name="sign_in_pair_new_code">उस कोड की अवधि खत्म हो गई, इसलिए यह नया है।</string>
     <string name="sign_in_pair_no_key">यह %1$s कुंजी नहीं रख सकता, इसलिए इसकी जोड़ी नहीं बन सकती। इसके बजाय KIFF से साइन इन करें।</string>
     <string name="sign_in_pair_prompt">इस %1$s की जोड़ी अपने दूसरे फ़ोन से बनाएँ</string>
-    <string name="sign_in_pair_start">अपने दूसरे फ़ोन से साइन इन करें</string>
     <string name="sign_in_pair_waiting">आपके दूसरे फ़ोन का इंतज़ार…</string>
     <string name="sign_in_relink_code_expired">कोड की अवधि आपके ब्राउज़र में मंज़ूर होने से पहले खत्म हो गई। फिर कोशिश करें।</string>
     <string name="sign_in_relink_didnt_take">यह फ़ोन अब भी मंज़ूर नहीं कर सकता। फिर कोशिश करें, या सेटिंग में फिर साइन इन करें।</string>
@@ -2839,20 +2835,17 @@
     <string name="voice_dictation_could_not_start">बोलकर लिखना शुरू नहीं हो सका: %1$s</string>
     <string name="voice_dictation_in">%1$s में बोलकर लिखना। भाषा बदलें</string>
     <string name="voice_dictation_not_add_keyboard_dictation">बोलकर लिखना अभी इस %1$s पर नहीं है। Settings › General › Keyboard › Keyboards में डिक्टेशन चालू वाला कीबोर्ड जोड़ें, उसकी भाषा के डाउनलोड होने का इंतज़ार करें, फिर फिर कोशिश करें।</string>
-    <string name="voice_dictation_not_add_keyboard_dictation_mac">बोलकर लिखना इस Mac के लिए अभी चालू नहीं है। इसे System Settings › Keyboard › Dictation में चालू करें (macOS 12 में: System Preferences › Keyboard › Dictation), उसकी भाषा के डाउनलोड होने का इंतज़ार करें, फिर फिर कोशिश करें।</string>
     <string name="voice_dictation_not_available_right_try">बोलकर लिखना अभी उपलब्ध नहीं है। थोड़ी देर में फिर कोशिश करें।</string>
     <string name="voice_dictation_stopped_tap_mic_start">बोलकर लिखना रुक गया: %1$s फिर शुरू करने के लिए माइक पर टैप करें।</string>
     <string name="voice_downloading">यह फ़ोन बोलकर लिखने के लिए %1$s ले रहा है। तैयार होने पर, एक-दो मिनट में, माइक काम करता है।</string>
     <string name="voice_listening_in">%1$s में सुन रहा है</string>
     <string name="voice_microphone_off_tafs_turn_settings">माइक्रोफ़ोन tafs के लिए बंद है। इसे Settings › tafs › Microphone में चालू करें।</string>
-    <string name="voice_microphone_off_tafs_turn_settings_mac">माइक्रोफ़ोन tafs के लिए बंद है। इसे System Settings › Privacy &amp; Security › Microphone में चालू करें (macOS 12 में: System Preferences › Security &amp; Privacy › Privacy › Microphone)।</string>
     <string name="voice_no_microphone">बोलकर लिखने के लिए tafs को माइक्रोफ़ोन उपयोग करने दें। आपकी आवाज़ इस फ़ोन पर टेक्स्ट बनती है और कहीं नहीं भेजी जाती।</string>
     <string name="voice_not_on_device">यह फ़ोन बोली को फ़ोन पर ही पहचान नहीं सकता, इसलिए माइक यहाँ काम नहीं करता: आपकी आवाज़ को उससे बाहर जाना पड़ता। आप इसके बजाय टाइप कर सकते हैं।</string>
     <string name="voice_open_settings">सेटिंग खोलें</string>
     <string name="voice_puts_message_box_back">संदेश बॉक्स को वैसा ही वापस रखता है जैसा था।</string>
     <string name="voice_speech_recognition_not_available_language">इस भाषा के लिए बोली पहचान उपलब्ध नहीं है।</string>
     <string name="voice_speech_recognition_off_tafs_turn">बोली पहचान tafs के लिए बंद है। इसे Settings › Privacy &amp; Security › Speech Recognition में चालू करें।</string>
-    <string name="voice_speech_recognition_off_tafs_turn_mac">बोली पहचान tafs के लिए बंद है। इसे System Settings › Privacy &amp; Security › Speech Recognition में चालू करें (macOS 12 में: System Preferences › Security &amp; Privacy › Privacy › Speech Recognition)।</string>
     <string name="voice_speech_recognition_restricted_device_dictation">इस डिवाइस पर बोली पहचान प्रतिबंधित है, इसलिए बोलकर लिखना नहीं चल सकता।</string>
     <string name="voice_stop">बोलकर लिखना रोकें</string>
     <string name="voice_stopped">बोलकर लिखना रुक गया। फिर शुरू करने के लिए माइक पर टैप करें।</string>

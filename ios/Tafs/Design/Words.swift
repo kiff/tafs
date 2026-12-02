@@ -254,8 +254,6 @@ enum Words {
             static var addSkip: String { Words.line("approval.security_key.add_skip") }
             /// Add your security key to this computer
             static var addTitle: String { Words.line("approval.security_key.add_title") }
-            /// A security key for this computer (optional)
-            static var addTitleOptional: String { Words.line("approval.security_key.add_title_optional") }
             /// A security key is a small USB key, such as a YubiKey, that approves things on this computer. It's optional.
             static var addWhat: String { Words.line("approval.security_key.add_what") }
             /// This needs your security key: {act}. Plug it in, then touch it and enter its PIN.
@@ -1197,8 +1195,6 @@ enum Words {
         static var onlyYours: String { Words.line("chrome.only_yours") }
         /// Pair a Chrome
         static var pair: String { Words.line("chrome.pair") }
-        /// tafs can't use the camera. Allow it in Settings, or type the code.
-        static var pairCameraOff: String { Words.line("chrome.pair_camera_off") }
         /// Chrome no longer shows that code. Show a new code, then scan it.
         static var pairCodeGone: String { Words.line("chrome.pair_code_gone") }
         /// Nothing was paired. To try again, show a new code in Chrome.
@@ -3315,8 +3311,6 @@ enum Words {
         static func failed(device: String, why: String) -> String { Words.line("pair.failed", device, why, Words.demonstrative(device, capital: true)) }
         /// Already use tafs on your phone? Add this {device} with it.
         static func fromSignIn(device: String) -> String { Words.line("pair.from_sign_in", device, Words.demonstrative(device)) }
-        /// This Mac couldn't save its sign-in to the Keychain (error {code}), so it wasn't added. Show a new code and try again.
-        static func keychainRefused(code: String) -> String { Words.line("pair.keychain_refused", code) }
         /// This computer couldn't save its sign-in, so it wasn't added: it needs a keyring that's running and unlocked, such as GNOME Keyring, KWallet or KeePassXC. Set one up or unlock it, then show a new code and try again.
         static var keyringRefused: String { Words.line("pair.keyring_refused") }
         /// Show a new code
@@ -4951,8 +4945,6 @@ enum Words {
         static func pairNoKey(device: String) -> String { Words.line("sign_in.pair_no_key", device, Words.demonstrative(device, capital: true)) }
         /// Pair this {device} with your other phone
         static func pairPrompt(device: String) -> String { Words.line("sign_in.pair_prompt", device, Words.demonstrative(device)) }
-        /// Sign in with your other phone
-        static var pairStart: String { Words.line("sign_in.pair_start") }
         /// Waiting for your other phone…
         static var pairWaiting: String { Words.line("sign_in.pair_waiting") }
         enum Relink {
@@ -5659,8 +5651,6 @@ enum Words {
         static func dictationIn(language: String) -> String { Words.line("voice.dictation_in", language) }
         /// Dictation isn't on this {device} yet. Add a keyboard with dictation on in Settings › General › Keyboard › Keyboards, wait for its language to download, then try again.
         static func dictationNotAddKeyboardDictation(device: String) -> String { Words.line("voice.dictation_not_add_keyboard_dictation", device, Words.demonstrative(device)) }
-        /// Dictation isn't on for this Mac yet. Turn it on in System Settings › Keyboard › Dictation (on macOS 12: System Preferences › Keyboard › Dictation), wait for its language to download, then try again.
-        static var dictationNotAddKeyboardDictationMac: String { Words.line("voice.dictation_not_add_keyboard_dictation_mac") }
         /// Dictation isn't available right now. Try again in a moment.
         static var dictationNotAvailableRightTry: String { Words.line("voice.dictation_not_available_right_try") }
         /// Dictation stopped: {why} Tap the mic to start again.
@@ -5671,8 +5661,6 @@ enum Words {
         static func listeningIn(name: String) -> String { Words.line("voice.listening_in", name) }
         /// The microphone is off for tafs. Turn it on in Settings › tafs › Microphone.
         static var microphoneOffTafsTurnSettings: String { Words.line("voice.microphone_off_tafs_turn_settings") }
-        /// The microphone is off for tafs. Turn it on in System Settings › Privacy & Security › Microphone (on macOS 12: System Preferences › Security & Privacy › Privacy › Microphone).
-        static var microphoneOffTafsTurnSettingsMac: String { Words.line("voice.microphone_off_tafs_turn_settings_mac") }
         /// Allow tafs to use the microphone to dictate. Your voice becomes text on this phone and isn't sent anywhere.
         static var noMicrophone: String { Words.line("voice.no_microphone") }
         /// This phone can't recognise speech on the phone itself, so the mic doesn't work here: your voice would have to leave it. You can type instead.
@@ -5685,8 +5673,6 @@ enum Words {
         static var speechRecognitionNotAvailableLanguage: String { Words.line("voice.speech_recognition_not_available_language") }
         /// Speech recognition is off for tafs. Turn it on in Settings › Privacy & Security › Speech Recognition.
         static var speechRecognitionOffTafsTurn: String { Words.line("voice.speech_recognition_off_tafs_turn") }
-        /// Speech recognition is off for tafs. Turn it on in System Settings › Privacy & Security › Speech Recognition (on macOS 12: System Preferences › Security & Privacy › Privacy › Speech Recognition).
-        static var speechRecognitionOffTafsTurnMac: String { Words.line("voice.speech_recognition_off_tafs_turn_mac") }
         /// Speech recognition is restricted on this device, so dictation can't run.
         static var speechRecognitionRestrictedDeviceDictation: String { Words.line("voice.speech_recognition_restricted_device_dictation") }
         /// Stop dictating

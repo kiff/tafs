@@ -119,7 +119,6 @@
     <string name="approval_security_key_add_plug_in">Klíč přidáte, když ho připojíte.</string>
     <string name="approval_security_key_add_skip">Nemáte klíč? Schvalujte v telefonu: když tento počítač potřebuje váš souhlas, telefon si řekne o otisk prstu nebo obličej.</string>
     <string name="approval_security_key_add_title">Přidejte svůj bezpečnostní klíč k tomuto počítači</string>
-    <string name="approval_security_key_add_title_optional">Bezpečnostní klíč pro tento počítač (volitelné)</string>
     <string name="approval_security_key_add_what">Bezpečnostní klíč je malý USB klíč, třeba YubiKey, kterým na tomto počítači schvalujete. Je volitelný.</string>
     <string name="approval_security_key_before">K tomu je potřeba váš bezpečnostní klíč: %1$s. Připojte ho, dotkněte se ho a zadejte jeho PIN.</string>
     <string name="approval_security_key_enter_pin">Zadejte PIN bezpečnostního klíče. tafs se na něj zeptá pokaždé a nikdy ho neukládá.</string>
@@ -682,7 +681,6 @@
     <string name="chrome_offered_title">Spárovat tento Chrome?</string>
     <string name="chrome_only_yours">Spárujte jen Chrome na počítači, u kterého právě jste.</string>
     <string name="chrome_pair">Spárovat Chrome</string>
-    <string name="chrome_pair_camera_off">tafs nemůže použít fotoaparát. Povolte to v Nastavení, nebo zadejte kód.</string>
     <string name="chrome_pair_code_gone">Chrome už ten kód nezobrazuje. Zobrazte nový a naskenujte ho.</string>
     <string name="chrome_pair_ended">Nic se nespárovalo. Chcete-li to zkusit znovu, zobrazte v Chromu nový kód.</string>
     <string name="chrome_pair_match_no">Ne</string>
@@ -1783,7 +1781,6 @@
     <string name="pair_device_name">tafs na tomto zařízení (%1$s)</string>
     <string name="pair_failed">Tento %1$s se nepřidal: %2$s. Zobrazte nový kód a zkuste to znovu.</string>
     <string name="pair_from_sign_in">Už používáte tafs v telefonu? Přidejte tento %1$s pomocí něj.</string>
-    <string name="pair_keychain_refused">Tento Mac nemohl uložit přihlášení do Klíčenky (chyba %1$s), takže se nepřidal. Zobrazte nový kód a zkuste to znovu.</string>
     <string name="pair_keyring_refused">Tento počítač nemohl uložit přihlášení, takže se nepřidal: potřebuje spuštěnou a odemčenou klíčenku, například GNOME Keyring, KWallet nebo KeePassXC. Nastavte ji nebo odemkněte, pak zobrazte nový kód a zkuste to znovu.</string>
     <string name="pair_new_code">Zobrazit nový kód</string>
     <string name="pair_passkey_why_body">Zůstane na tomto zařízení (%1$s), chráněný přes %2$s. S ním toto zařízení schvaluje akce vašich tafů a bez vás se nic neschválí. Windows se pak zeptá na obličej, otisk prstu nebo PIN.</string>
@@ -2556,7 +2553,6 @@
     <string name="sign_in_pair_new_code">Platnost kódu vypršela, tady je nový.</string>
     <string name="sign_in_pair_no_key">Toto zařízení (%1$s) neumí uložit klíč, takže ho nelze spárovat. Přihlaste se raději přes KIFF.</string>
     <string name="sign_in_pair_prompt">Spárovat toto zařízení (%1$s) s vaším druhým telefonem</string>
-    <string name="sign_in_pair_start">Přihlásit se druhým telefonem</string>
     <string name="sign_in_pair_waiting">Čekám na váš druhý telefon…</string>
     <string name="sign_in_relink_code_expired">Platnost kódu vypršela dřív, než byl v prohlížeči schválen. Zkuste to znovu.</string>
     <string name="sign_in_relink_didnt_take">Tento telefon pořád nemůže schvalovat. Zkuste to znovu, nebo se znovu přihlaste v Nastavení.</string>
@@ -2915,20 +2911,17 @@
     <string name="voice_dictation_could_not_start">Diktování se nepodařilo spustit: %1$s</string>
     <string name="voice_dictation_in">Diktování: %1$s. Změnit jazyk</string>
     <string name="voice_dictation_not_add_keyboard_dictation">Diktování na tomto zařízení (%1$s) zatím není. V Nastavení › Obecné › Klávesnice › Klávesnice přidejte klávesnici se zapnutým diktováním, počkejte, až se stáhne její jazyk, a zkuste to znovu.</string>
-    <string name="voice_dictation_not_add_keyboard_dictation_mac">Diktování na tomto Macu zatím není zapnuté. Zapněte ho v Nastavení systému › Klávesnice › Diktování (v macOS 12: Předvolby systému › Klávesnice › Diktování), počkejte, až se stáhne jeho jazyk, a zkuste to znovu.</string>
     <string name="voice_dictation_not_available_right_try">Diktování teď není k dispozici. Zkuste to za chvíli.</string>
     <string name="voice_dictation_stopped_tap_mic_start">Diktování se zastavilo: %1$s Klepněte na mikrofon a začněte znovu.</string>
     <string name="voice_downloading">Telefon stahuje jazyk %1$s pro diktování. Mikrofon bude fungovat, až bude připravený, za minutu nebo dvě.</string>
     <string name="voice_listening_in">Poslouchám: %1$s</string>
     <string name="voice_microphone_off_tafs_turn_settings">Mikrofon je pro tafs vypnutý. Zapněte ho v Nastavení › tafs › Mikrofon.</string>
-    <string name="voice_microphone_off_tafs_turn_settings_mac">Mikrofon je pro tafs vypnutý. Zapněte ho v Nastavení systému › Soukromí a zabezpečení › Mikrofon (v macOS 12: Předvolby systému › Zabezpečení a soukromí › Soukromí › Mikrofon).</string>
     <string name="voice_no_microphone">Povolte tafs používat mikrofon k diktování. Váš hlas se v tomto telefonu změní na text a nikam se neodesílá.</string>
     <string name="voice_not_on_device">Tento telefon neumí rozpoznat řeč přímo v telefonu, takže mikrofon tu nefunguje: váš hlas by ho musel opustit. Můžete psát.</string>
     <string name="voice_open_settings">Otevřít Nastavení</string>
     <string name="voice_puts_message_box_back">Vrátí pole zprávy do původního stavu.</string>
     <string name="voice_speech_recognition_not_available_language">Rozpoznávání řeči pro tento jazyk není k dispozici.</string>
     <string name="voice_speech_recognition_off_tafs_turn">Rozpoznávání řeči je pro tafs vypnuté. Zapněte ho v Nastavení › Soukromí a zabezpečení › Rozpoznávání řeči.</string>
-    <string name="voice_speech_recognition_off_tafs_turn_mac">Rozpoznávání řeči je pro tafs vypnuté. Zapněte ho v Nastavení systému › Soukromí a zabezpečení › Rozpoznávání řeči (v macOS 12: Předvolby systému › Zabezpečení a soukromí › Soukromí › Rozpoznávání řeči).</string>
     <string name="voice_speech_recognition_restricted_device_dictation">Rozpoznávání řeči je na tomto zařízení omezené, takže diktování nemůže běžet.</string>
     <string name="voice_stop">Ukončit diktování</string>
     <string name="voice_stopped">Diktování se zastavilo. Klepněte na mikrofon a začněte znovu.</string>

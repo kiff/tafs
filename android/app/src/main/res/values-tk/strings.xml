@@ -118,7 +118,6 @@
     <string name="approval_security_key_add_plug_in">Goşmak üçin açaryňyzy dakyň.</string>
     <string name="approval_security_key_add_skip">Açaryňyz ýokmy? Ýerine telefonyňyzda tassyklaň: bu kompýutere razylygyňyz gerek bolanda, telefonyňyz barmak yzyňyzy ýa-da ýüzüňizi soraýar.</string>
     <string name="approval_security_key_add_title">Howpsuzlyk açaryňyzy bu kompýutere goşuň</string>
-    <string name="approval_security_key_add_title_optional">Bu kompýuter üçin howpsuzlyk açary (hökmany däl)</string>
     <string name="approval_security_key_add_what">Howpsuzlyk açary bu kompýuterde tassyklamak üçin ulanylýan, YubiKey ýaly kiçijik USB açardyr. Ol hökmany däl.</string>
     <string name="approval_security_key_before">Muňa howpsuzlyk açaryňyz gerek: %1$s. Ony dakyň, soňra oňa degiň we PIN-ini giriziň.</string>
     <string name="approval_security_key_enter_pin">Howpsuzlyk açaryňyzyň PIN-ini giriziň. tafs ony her gezek soraýar we hiç haçan saklamaýar.</string>
@@ -649,7 +648,6 @@
     <string name="chrome_offered_title">Bu Chrome-y goşalaýarsyňyzmy?</string>
     <string name="chrome_only_yours">Diňe özüňiziň başynda oturan kompýuteriňizdäki Chrome-y goşalaň.</string>
     <string name="chrome_pair">Chrome goşalaň</string>
-    <string name="chrome_pair_camera_off">tafs kamerany ulanyp bilmeýär. Sazlamalarda rugsat beriň ýa-da kody ýazyň.</string>
     <string name="chrome_pair_code_gone">Chrome indi ol kody görkezmeýär. Täzesini görkeziň, soňra skanirläň.</string>
     <string name="chrome_pair_ended">Hiç zat goşalanmady. Täzeden synanyşmak üçin Chrome-da täze kod görkeziň.</string>
     <string name="chrome_pair_match_no">Ýok</string>
@@ -1722,7 +1720,6 @@
     <string name="pair_device_name">Bu %1$s-däki tafs</string>
     <string name="pair_failed">Bu %1$s goşulmady: %2$s. Täze kod görkeziň we täzeden synanyşyň.</string>
     <string name="pair_from_sign_in">tafs-y eýýäm telefonyňyzda ulanýarsyňyzmy? Bu %1$s-i onuň bilen goşuň.</string>
-    <string name="pair_keychain_refused">Bu Mac girişini Keychain-e saklap bilmedi (ýalňyşlyk %1$s), şonuň üçin goşulmady. Täze kod görkeziň we täzeden synanyşyň.</string>
     <string name="pair_keyring_refused">Bu kompýuter girişini saklap bilmedi, şonuň üçin goşulmady: oňa işleýän we açyk açar halka gerek, meselem GNOME Keyring, KWallet ýa-da KeePassXC. Birini guruň ýa-da açyň, soňra täze kod görkeziň we täzeden synanyşyň.</string>
     <string name="pair_new_code">Täze kod görkeziň</string>
     <string name="pair_passkey_why_body">Ol bu %1$s-de, %2$s aňyrsynda galýar. Onuň bilen bu %1$s tafs-laryňyzyň hereketlerini tassyklaýar, we siziň bolmazlygyňyzda hiç zat tassyklanmaýar. Indiki Windows ýüzüňizi, barmak yzyňyzy ýa-da PIN-iňizi soraýar.</string>
@@ -2488,7 +2485,6 @@
     <string name="sign_in_pair_new_code">Şol koduň möhleti gutardy, şonuň üçin ine täzesi.</string>
     <string name="sign_in_pair_no_key">Bu %1$s açar saklap bilmeýär, şonuň üçin goşalanyp bilinmeýär. Ýerine KIFF bilen giriň.</string>
     <string name="sign_in_pair_prompt">Bu %1$s-i beýleki telefonyňyz bilen goşalaň</string>
-    <string name="sign_in_pair_start">Beýleki telefonyňyz bilen giriň</string>
     <string name="sign_in_pair_waiting">Beýleki telefonyňyza garaşylýar…</string>
     <string name="sign_in_relink_code_expired">Kod brauzeriňizde tassyklanmanka möhleti gutardy. Täzeden synanyşyň.</string>
     <string name="sign_in_relink_didnt_take">Bu telefon henizem tassyklap bilmeýär. Täzeden synanyşyň, ýa-da Sazlamalarda täzeden giriň.</string>
@@ -2839,20 +2835,17 @@
     <string name="voice_dictation_could_not_start">Diktowka başlap bilmedi: %1$s</string>
     <string name="voice_dictation_in">%1$s diktowka. Dili çalşyň</string>
     <string name="voice_dictation_not_add_keyboard_dictation">Diktowka heniz bu %1$s-de ýok. Settings › General › Keyboard › Keyboards bölüminde diktowkaly klawiatura goşuň, onuň diliniň ýüklenmegine garaşyň, soňra täzeden synanyşyň.</string>
-    <string name="voice_dictation_not_add_keyboard_dictation_mac">Diktowka bu Mac üçin heniz açyk däl. Ony System Settings › Keyboard › Dictation bölüminde açyň (macOS 12-de: System Preferences › Keyboard › Dictation), onuň diliniň ýüklenmegine garaşyň, soňra täzeden synanyşyň.</string>
     <string name="voice_dictation_not_available_right_try">Diktowka häzir elýeterli däl. Birazdan täzeden synanyşyň.</string>
     <string name="voice_dictation_stopped_tap_mic_start">Diktowka durdy: %1$s Täzeden başlamak üçin mikrofona basyň.</string>
     <string name="voice_downloading">Bu telefon diktowka üçin %1$s dilini alýar. Mikrofon taýýar bolanda, bir-iki minutda, işleýär.</string>
     <string name="voice_listening_in">%1$s diňlenýär</string>
     <string name="voice_microphone_off_tafs_turn_settings">Mikrofon tafs üçin öçük. Ony Settings › tafs › Microphone bölüminde açyň.</string>
-    <string name="voice_microphone_off_tafs_turn_settings_mac">Mikrofon tafs üçin öçük. Ony System Settings › Privacy &amp; Security › Microphone bölüminde açyň (macOS 12-de: System Preferences › Security &amp; Privacy › Privacy › Microphone).</string>
     <string name="voice_no_microphone">Diktowka etmek üçin tafs-a mikrofony ulanmaga rugsat beriň. Sesiňiz bu telefonda tekste öwrülýär we hiç ýere iberilmeýär.</string>
     <string name="voice_not_on_device">Bu telefon sözleşigi telefonyň özünde tanap bilmeýär, şonuň üçin mikrofon bu ýerde işlemeýär: sesiňiz ondan çykmaly bolardy. Ýerine ýazyp bilersiňiz.</string>
     <string name="voice_open_settings">Sazlamalary açyň</string>
     <string name="voice_puts_message_box_back">Habar gutusyny öňki ýagdaýyna goýýar.</string>
     <string name="voice_speech_recognition_not_available_language">Bu dil üçin gürleýşi tanamak elýeterli däl.</string>
     <string name="voice_speech_recognition_off_tafs_turn">Gürleýşi tanamak tafs üçin öçük. Ony Settings › Privacy &amp; Security › Speech Recognition bölüminde açyň.</string>
-    <string name="voice_speech_recognition_off_tafs_turn_mac">Gürleýşi tanamak tafs üçin öçük. Ony System Settings › Privacy &amp; Security › Speech Recognition bölüminde açyň (macOS 12-de: System Preferences › Security &amp; Privacy › Privacy › Speech Recognition).</string>
     <string name="voice_speech_recognition_restricted_device_dictation">Gürleýşi tanamak bu enjamda çäklendirilen, şonuň üçin diktowka işläp bilmeýär.</string>
     <string name="voice_stop">Diktowkany duruzyň</string>
     <string name="voice_stopped">Diktowka durdy. Täzeden başlamak üçin mikrofona basyň.</string>

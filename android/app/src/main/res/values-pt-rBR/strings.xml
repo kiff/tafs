@@ -118,7 +118,6 @@
     <string name="approval_security_key_add_plug_in">Conecte sua chave para adicioná-la.</string>
     <string name="approval_security_key_add_skip">Sem chave? Aprove no celular: quando este computador precisar do seu ok, o celular pede sua impressão digital ou seu rosto.</string>
     <string name="approval_security_key_add_title">Adicionar a sua chave de segurança a este computador</string>
-    <string name="approval_security_key_add_title_optional">Uma chave de segurança para este computador (opcional)</string>
     <string name="approval_security_key_add_what">Uma chave de segurança é uma pequena chave USB, como uma YubiKey, que aprova neste computador. É opcional.</string>
     <string name="approval_security_key_before">Isto precisa da sua chave de segurança: %1$s. Ligue-a, toque nela e introduza o respetivo PIN.</string>
     <string name="approval_security_key_enter_pin">Digite o PIN da sua chave de segurança. O tafs pede o PIN sempre e nunca o guarda.</string>
@@ -649,7 +648,6 @@
     <string name="chrome_offered_title">Associar este Chrome?</string>
     <string name="chrome_only_yours">Associe apenas um Chrome em um computador que esteja à sua frente.</string>
     <string name="chrome_pair">Associar um Chrome</string>
-    <string name="chrome_pair_camera_off">O tafs não pode usar a câmera. Permita em Configurações ou digite o código.</string>
     <string name="chrome_pair_code_gone">O Chrome não mostra mais esse código. Mostre um novo e escaneie.</string>
     <string name="chrome_pair_ended">Nada foi associado. Para tentar de novo, mostre um novo código no Chrome.</string>
     <string name="chrome_pair_match_no">Não</string>
@@ -1722,7 +1720,6 @@
     <string name="pair_device_name">tafs neste %1$s</string>
     <string name="pair_failed">Este %1$s não foi adicionado: %2$s. Mostre um código novo e tente outra vez.</string>
     <string name="pair_from_sign_in">Já usa o tafs no celular? Adicione este %1$s com ele.</string>
-    <string name="pair_keychain_refused">Este Mac não conseguiu guardar o login no porta-chaves (erro %1$s), por isso não foi adicionado. Mostre um código novo e tente outra vez.</string>
     <string name="pair_keyring_refused">Este computador não conseguiu guardar o login, por isso não foi adicionado: precisa de um porta-chaves ativo e desbloqueado, como o GNOME Keyring, o KWallet ou o KeePassXC. Configure um ou desbloqueie-o e, depois, mostre um código novo e tente outra vez.</string>
     <string name="pair_new_code">Mostrar um código novo</string>
     <string name="pair_passkey_why_body">Ela fica neste %1$s, protegida por %2$s. Com ela, este %1$s aprova as ações dos seus tafs, e nada é aprovado sem você. A seguir, o Windows pede o seu rosto, impressão digital ou PIN.</string>
@@ -2488,7 +2485,6 @@
     <string name="sign_in_pair_new_code">Esse código expirou, por isso aqui está um novo.</string>
     <string name="sign_in_pair_no_key">Este %1$s não consegue guardar uma chave, por isso não pode ser associado. Entre com o KIFF.</string>
     <string name="sign_in_pair_prompt">Associar este %1$s ao seu outro telefone</string>
-    <string name="sign_in_pair_start">Entrar com o seu outro telefone</string>
     <string name="sign_in_pair_waiting">Aguardando o seu outro telefone…</string>
     <string name="sign_in_relink_code_expired">O código expirou antes de ser aprovado no seu navegador. Tente novamente.</string>
     <string name="sign_in_relink_didnt_take">Este telefone continua sem poder aprovar. Tente novamente, ou entre novamente em Conta.</string>
@@ -2839,20 +2835,17 @@
     <string name="voice_dictation_could_not_start">Não foi possível iniciar o ditado: %1$s</string>
     <string name="voice_dictation_in">Ditado em %1$s. Mudar de idioma</string>
     <string name="voice_dictation_not_add_keyboard_dictation">O ditado ainda não está disponível neste %1$s. Adicione um teclado com o ditado ativado em Ajustes › Geral › Teclado › Teclados, aguarde o download do idioma e tente novamente.</string>
-    <string name="voice_dictation_not_add_keyboard_dictation_mac">O ditado ainda não está ativado neste Mac. Ative-o em Ajustes do Sistema › Teclado › Ditado (no macOS 12: Preferências do Sistema › Teclado › Ditado), aguarde o download do idioma e tente novamente.</string>
     <string name="voice_dictation_not_available_right_try">O ditado não está disponível neste momento. Tente novamente daqui a pouco.</string>
     <string name="voice_dictation_stopped_tap_mic_start">O ditado parou: %1$s Toque no microfone para recomeçar.</string>
     <string name="voice_downloading">Este telefone está obtendo %1$s para o ditado. O microfone funciona quando estiver pronto, dentro de um ou dois minutos.</string>
     <string name="voice_listening_in">Ouvindo em %1$s</string>
     <string name="voice_microphone_off_tafs_turn_settings">O microfone está desativado para o tafs. Ative-o em Ajustes › tafs › Microfone.</string>
-    <string name="voice_microphone_off_tafs_turn_settings_mac">O microfone está desativado para o tafs. Ative-o em Ajustes do Sistema › Privacidade e Segurança › Microfone (no macOS 12: Preferências do Sistema › Segurança e Privacidade › Privacidade › Microfone).</string>
     <string name="voice_no_microphone">Permita que o tafs use o microfone para ditar. A sua voz torna-se texto neste telefone e não é enviada para lado nenhum.</string>
     <string name="voice_not_on_device">Este telefone não consegue reconhecer a fala no próprio telefone, por isso o microfone não funciona aqui: a sua voz teria de sair dele. Pode escrever em vez disso.</string>
     <string name="voice_open_settings">Abrir Ajustes</string>
     <string name="voice_puts_message_box_back">Restaura a caixa de mensagem como estava.</string>
     <string name="voice_speech_recognition_not_available_language">O reconhecimento de fala não está disponível para este idioma.</string>
     <string name="voice_speech_recognition_off_tafs_turn">O reconhecimento de fala está desativado para o tafs. Ative-o em Ajustes › Privacidade e Segurança › Reconhecimento de Fala.</string>
-    <string name="voice_speech_recognition_off_tafs_turn_mac">O reconhecimento de fala está desativado para o tafs. Ative-o em Ajustes do Sistema › Privacidade e Segurança › Reconhecimento de Fala (no macOS 12: Preferências do Sistema › Segurança e Privacidade › Privacidade › Reconhecimento de Fala).</string>
     <string name="voice_speech_recognition_restricted_device_dictation">O reconhecimento de fala está restrito neste dispositivo, por isso o ditado não pode funcionar.</string>
     <string name="voice_stop">Parar o ditado</string>
     <string name="voice_stopped">O ditado parou. Toque no microfone para recomeçar.</string>

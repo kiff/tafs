@@ -119,7 +119,6 @@
     <string name="approval_security_key_add_plug_in">Kad pridėtumėte raktą, prijunkite jį.</string>
     <string name="approval_security_key_add_skip">Neturite rakto? Tvirtinkite telefone: kai šiam kompiuteriui reikės jūsų sutikimo, telefonas paprašys piršto atspaudo arba veido.</string>
     <string name="approval_security_key_add_title">Pridėkite saugos raktą prie šio kompiuterio</string>
-    <string name="approval_security_key_add_title_optional">Saugos raktas šiam kompiuteriui (neprivaloma)</string>
     <string name="approval_security_key_add_what">Saugos raktas yra mažas USB raktas, pavyzdžiui, „YubiKey“, kuriuo tvirtinate šiame kompiuteryje. Jis neprivalomas.</string>
     <string name="approval_security_key_before">Tam reikia jūsų saugos rakto: %1$s. Prijunkite jį, palieskite ir įveskite jo PIN.</string>
     <string name="approval_security_key_enter_pin">Įveskite saugos rakto PIN. tafs jo prašo kaskart ir niekada jo nesaugo.</string>
@@ -682,7 +681,6 @@
     <string name="chrome_offered_title">Susieti šią Chrome naršyklę?</string>
     <string name="chrome_only_yours">Susiekite tik Chrome naršyklę kompiuteryje, prie kurio dabar esate.</string>
     <string name="chrome_pair">Susieti Chrome</string>
-    <string name="chrome_pair_camera_off">„tafs“ negali naudoti kameros. Leiskite tai nustatymuose arba įveskite kodą.</string>
     <string name="chrome_pair_code_gone">„Chrome“ nebe rodo to kodo. Parodykite naują ir nuskaitykite jį.</string>
     <string name="chrome_pair_ended">Niekas nesusieta. Norėdami bandyti dar kartą, „Chrome“ parodykite naują kodą.</string>
     <string name="chrome_pair_match_no">Ne</string>
@@ -1783,7 +1781,6 @@
     <string name="pair_device_name">tafs šiame įrenginyje (%1$s)</string>
     <string name="pair_failed">Šis įrenginys (%1$s) nepridėtas: %2$s. Parodykite naują kodą ir bandykite dar kartą.</string>
     <string name="pair_from_sign_in">Jau naudojate tafs telefone? Pridėkite šį įrenginį (%1$s) juo.</string>
-    <string name="pair_keychain_refused">Šis Mac negalėjo išsaugoti prisijungimo Keychain (klaida %1$s), todėl nepridėtas. Parodykite naują kodą ir bandykite dar kartą.</string>
     <string name="pair_keyring_refused">Šis kompiuteris negalėjo išsaugoti prisijungimo, todėl nepridėtas: reikia veikiančios ir atrakintos raktų saugyklos (keyring), pvz., GNOME Keyring, KWallet ar KeePassXC. Nustatykite ar atrakinkite ją, tada parodykite naują kodą ir bandykite dar kartą.</string>
     <string name="pair_new_code">Rodyti naują kodą</string>
     <string name="pair_passkey_why_body">Jis lieka šiame įrenginyje (%1$s), apsaugotas: %2$s. Su juo šis įrenginys tvirtina jūsų taf veiksmus, ir niekas nepatvirtinama be jūsų. Toliau Windows paprašys jūsų veido, piršto atspaudo ar PIN.</string>
@@ -2556,7 +2553,6 @@
     <string name="sign_in_pair_new_code">Tas kodas nebegalioja, todėl štai naujas.</string>
     <string name="sign_in_pair_no_key">Šis įrenginys (%1$s) negali saugoti rakto, todėl jo susieti negalima. Verčiau prisijunkite su KIFF.</string>
     <string name="sign_in_pair_prompt">Susiekite šį įrenginį (%1$s) su kitu savo telefonu</string>
-    <string name="sign_in_pair_start">Prisijungti kitu savo telefonu</string>
     <string name="sign_in_pair_waiting">Laukiama kito jūsų telefono…</string>
     <string name="sign_in_relink_code_expired">Kodas nustojo galioti anksčiau, nei buvo patvirtintas naršyklėje. Bandykite dar kartą.</string>
     <string name="sign_in_relink_didnt_take">Šis telefonas vis dar negali tvirtinti. Bandykite dar kartą arba vėl prisijunkite nustatymuose.</string>
@@ -2915,20 +2911,17 @@
     <string name="voice_dictation_could_not_start">Nepavyko pradėti diktavimo: %1$s</string>
     <string name="voice_dictation_in">Diktavimo kalba: %1$s. Keisti kalbą</string>
     <string name="voice_dictation_not_add_keyboard_dictation">Šiame įrenginyje (%1$s) diktavimas dar neįjungtas. Pridėkite klaviatūrą su įjungtu diktavimu skiltyje Nustatymai › Bendrieji › Klaviatūra › Klaviatūros, palaukite, kol atsisiųs jos kalba, ir bandykite dar kartą.</string>
-    <string name="voice_dictation_not_add_keyboard_dictation_mac">Šiame Mac diktavimas dar neįjungtas. Įjunkite jį skiltyje Sistemos nustatymai › Klaviatūra › Diktavimas (macOS 12: Sistemos nuostatos › Klaviatūra › Diktavimas), palaukite, kol atsisiųs jo kalba, ir bandykite dar kartą.</string>
     <string name="voice_dictation_not_available_right_try">Diktavimas šiuo metu nepasiekiamas. Netrukus bandykite dar kartą.</string>
     <string name="voice_dictation_stopped_tap_mic_start">Diktavimas sustojo: %1$s Palieskite mikrofoną, kad pradėtumėte iš naujo.</string>
     <string name="voice_downloading">Šis telefonas atsisiunčia kalbą (%1$s) diktavimui. Mikrofonas veiks, kai ji bus paruošta, po minutės ar dviejų.</string>
     <string name="voice_listening_in">Klausomasi: %1$s</string>
     <string name="voice_microphone_off_tafs_turn_settings">Mikrofonas programėlei tafs išjungtas. Įjunkite jį skiltyje Nustatymai › tafs › Mikrofonas.</string>
-    <string name="voice_microphone_off_tafs_turn_settings_mac">Mikrofonas programėlei tafs išjungtas. Įjunkite jį skiltyje Sistemos nustatymai › Privatumas ir sauga › Mikrofonas (macOS 12: Sistemos nuostatos › Sauga ir privatumas › Privatumas › Mikrofonas).</string>
     <string name="voice_no_microphone">Leiskite tafs naudoti mikrofoną diktavimui. Jūsų balsas paverčiamas tekstu šiame telefone ir niekur nesiunčiamas.</string>
     <string name="voice_not_on_device">Šis telefonas pats negali atpažinti kalbos, todėl mikrofonas čia neveikia: jūsų balsas turėtų jį palikti. Vietoj to galite rašyti.</string>
     <string name="voice_open_settings">Atidaryti nustatymus</string>
     <string name="voice_puts_message_box_back">Grąžina žinutės laukelį į ankstesnę būseną.</string>
     <string name="voice_speech_recognition_not_available_language">Šiai kalbai kalbos atpažinimas nepasiekiamas.</string>
     <string name="voice_speech_recognition_off_tafs_turn">Kalbos atpažinimas programėlei tafs išjungtas. Įjunkite jį skiltyje Nustatymai › Privatumas ir sauga › Kalbos atpažinimas.</string>
-    <string name="voice_speech_recognition_off_tafs_turn_mac">Kalbos atpažinimas programėlei tafs išjungtas. Įjunkite jį skiltyje Sistemos nustatymai › Privatumas ir sauga › Kalbos atpažinimas (macOS 12: Sistemos nuostatos › Sauga ir privatumas › Privatumas › Kalbos atpažinimas).</string>
     <string name="voice_speech_recognition_restricted_device_dictation">Kalbos atpažinimas šiame įrenginyje apribotas, todėl diktuoti negalima.</string>
     <string name="voice_stop">Baigti diktuoti</string>
     <string name="voice_stopped">Diktavimas sustojo. Palieskite mikrofoną, kad pradėtumėte iš naujo.</string>

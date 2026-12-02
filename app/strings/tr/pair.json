@@ -6,7 +6,6 @@
   "pair.device_name": "tafs, bu {device} üzerinde",
   "pair.failed": "Bu {device} eklenmedi: {why}. Yeni bir kod gösterip tekrar deneyin.",
   "pair.from_sign_in": "tafs'ı zaten telefonunuzda mı kullanıyorsunuz? Bu {device} cihazını onunla ekleyin.",
-  "pair.keychain_refused": "Bu Mac oturum bilgisini Anahtar Zinciri'ne kaydedemedi (hata {code}), bu yüzden eklenmedi. Yeni bir kod gösterip tekrar deneyin.",
   "pair.keyring_refused": "Bu bilgisayar oturum bilgisini kaydedemedi, bu yüzden eklenmedi: çalışan ve kilidi açık bir anahtar deposu gerekir; örneğin GNOME Keyring, KWallet veya KeePassXC. Birini kurun veya kilidini açın, sonra yeni bir kod gösterip tekrar deneyin.",
   "pair.new_code": "Yeni kod göster",
   "pair.passkey_why_body": "Bu {device} üzerinde kalır ve şunun arkasında durur: {biometry}. Onunla bu {device}, tafs'larınızın eylemlerini onaylar ve sizsiz hiçbir şey onaylanmaz. Windows sonra yüzünüzü, parmak izinizi veya PIN'inizi ister.",

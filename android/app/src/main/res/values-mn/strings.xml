@@ -118,7 +118,6 @@
     <string name="approval_security_key_add_plug_in">Нэмэхийн тулд түлхүүрээ залгана уу.</string>
     <string name="approval_security_key_add_skip">Түлхүүр байхгүй юу? Утсан дээрээ батлаарай: энэ компьютерт таны зөвшөөрөл хэрэгтэй үед утас тань хурууны хээ эсвэл царайг тань асууна.</string>
     <string name="approval_security_key_add_title">Аюулгүй байдлын түлхүүрээ энэ компьютерт нэмэх</string>
-    <string name="approval_security_key_add_title_optional">Энэ компьютерт зориулсан аюулгүй байдлын түлхүүр (заавал биш)</string>
     <string name="approval_security_key_add_what">Аюулгүй байдлын түлхүүр нь YubiKey гэх мэт жижиг USB түлхүүр бөгөөд үүгээр та энэ компьютер дээр зөвшөөрнө. Заавал биш.</string>
     <string name="approval_security_key_before">Үүнд аюулгүй байдлын түлхүүр хэрэгтэй: %1$s. Залгаад, хүрч, PIN-ийг нь оруулна уу.</string>
     <string name="approval_security_key_enter_pin">Аюулгүй байдлын түлхүүрийнхээ PIN-г оруулна уу. tafs үүнийг тухай бүрт асууж, хэзээ ч хадгалдаггүй.</string>
@@ -649,7 +648,6 @@
     <string name="chrome_offered_title">Энэ Chrome-ыг хослуулах уу?</string>
     <string name="chrome_only_yours">Зөвхөн таны ажиллаж буй компьютер дээрх Chrome-ыг хослуулна уу.</string>
     <string name="chrome_pair">Chrome хослуулах</string>
-    <string name="chrome_pair_camera_off">tafs камер ашиглаж чадахгүй байна. Тохиргоонд зөвшөөрөх эсвэл кодыг бичнэ үү.</string>
     <string name="chrome_pair_code_gone">Chrome тэр кодыг харуулахаа больсон. Шинийг харуулаад уншуулна уу.</string>
     <string name="chrome_pair_ended">Юу ч хослуулаагүй. Дахин оролдохын тулд Chrome-д шинэ код харуулна уу.</string>
     <string name="chrome_pair_match_no">Үгүй</string>
@@ -1722,7 +1720,6 @@
     <string name="pair_device_name">Энэ %1$s дээрх tafs</string>
     <string name="pair_failed">Энэ %1$s нэмэгдсэнгүй: %2$s. Шинэ код харуулаад дахин оролдоно уу.</string>
     <string name="pair_from_sign_in">tafs-ыг утсан дээрээ аль хэдийн ашигладаг уу? Энэ %1$s-ийг түүгээр нэмнэ үү.</string>
-    <string name="pair_keychain_refused">Энэ Mac өөрийн нэвтрэлтийг Keychain-д хадгалж чадсангүй (алдаа %1$s) тул нэмэгдсэнгүй. Шинэ код харуулаад дахин оролдоно уу.</string>
     <string name="pair_keyring_refused">Энэ компьютер өөрийн нэвтрэлтийг хадгалж чадсангүй тул нэмэгдсэнгүй: ажиллаж байгаа, түгжээгүй түлхүүрийн сан хэрэгтэй, жишээ нь GNOME Keyring, KWallet эсвэл KeePassXC. Түүнийг тохируулах эсвэл түгжээг нь тайлаад, шинэ код харуулж дахин оролдоно уу.</string>
     <string name="pair_new_code">Шинэ код харуулах</string>
     <string name="pair_passkey_why_body">Энэ нь энэ %1$s дээр %2$s-ийн ард үлдэнэ. Үүгээр энэ %1$s таны taf-уудын үйлдлийг зөвшөөрдөг бөгөөд та байхгүйгээр юу ч зөвшөөрөгдөхгүй. Дараа нь Windows таны нүүр, хурууны хээ эсвэл PIN асууна.</string>
@@ -2488,7 +2485,6 @@
     <string name="sign_in_pair_new_code">Тэр кодын хугацаа дууссан тул шинийг нь энд харууллаа.</string>
     <string name="sign_in_pair_no_key">Энэ %1$s түлхүүр хадгалж чадахгүй тул хослуулах боломжгүй. Оронд нь KIFF-ээр нэвтэрнэ үү.</string>
     <string name="sign_in_pair_prompt">Энэ %1$s-ийг өөр утастайгаа хослуулах</string>
-    <string name="sign_in_pair_start">Өөр утсаараа нэвтрэх</string>
     <string name="sign_in_pair_waiting">Таны өөр утсыг хүлээж байна…</string>
     <string name="sign_in_relink_code_expired">Код таны хөтөч дээр зөвшөөрөгдөхөөс өмнө хугацаа нь дууссан. Дахин оролдоно уу.</string>
     <string name="sign_in_relink_didnt_take">Энэ утас зөвшөөрч чадсаар л байна. Дахин оролдох, эсвэл Тохиргоонд дахин нэвтэрнэ үү.</string>
@@ -2839,20 +2835,17 @@
     <string name="voice_dictation_could_not_start">Хэлж бичихийг эхлүүлж чадсангүй: %1$s</string>
     <string name="voice_dictation_in">%1$s хэлээр хэлж бичих. Хэл солих</string>
     <string name="voice_dictation_not_add_keyboard_dictation">Хэлж бичих нь энэ %1$s дээр одоохондоо алга. Тохиргоо › Ерөнхий › Гар › Гарууд хэсэгт хэлж бичих асаалттай гар нэмж, түүний хэл татагдахыг хүлээгээд дахин оролдоно уу.</string>
-    <string name="voice_dictation_not_add_keyboard_dictation_mac">Хэлж бичих нь энэ Mac дээр одоохондоо асаагүй байна. Системийн тохиргоо › Гар › Хэлж бичих хэсгээс асаана уу (macOS 12 дээр: Системийн сонголт › Гар › Хэлж бичих), хэл нь татагдахыг хүлээгээд дахин оролдоно уу.</string>
     <string name="voice_dictation_not_available_right_try">Хэлж бичих нь яг одоо боломжгүй байна. Түр хүлээгээд дахин оролдоно уу.</string>
     <string name="voice_dictation_stopped_tap_mic_start">Хэлж бичих зогслоо: %1$s Дахин эхлүүлэхийн тулд микрофоныг товшино уу.</string>
     <string name="voice_downloading">Энэ утас хэлж бичихэд зориулж %1$s хэлийг татаж байна. Бэлэн болмогц микрофон ажиллана, нэг-хоёр минутын дотор.</string>
     <string name="voice_listening_in">%1$s хэлээр сонсож байна</string>
     <string name="voice_microphone_off_tafs_turn_settings">tafs-д микрофон унтраастай байна. Тохиргоо › tafs › Микрофон хэсгээс асаана уу.</string>
-    <string name="voice_microphone_off_tafs_turn_settings_mac">Микрофон tafs-д унтраастай байна. Системийн тохиргоо › Нууцлал ба аюулгүй байдал › Микрофон хэсгээс асаана уу (macOS 12 дээр: Системийн сонголт › Аюулгүй байдал ба нууцлал › Нууцлал › Микрофон).</string>
     <string name="voice_no_microphone">Хэлж бичихийн тулд tafs-д микрофон ашиглахыг зөвшөөрнө үү. Таны дуу хоолой энэ утсан дээр текст болж, хаашаа ч илгээгдэхгүй.</string>
     <string name="voice_not_on_device">Энэ утас яриаг утсан дээрээ танихгүй тул микрофон энд ажиллахгүй: таны дуу хоолой утаснаас гарах шаардлагатай болно. Оронд нь бичиж болно.</string>
     <string name="voice_open_settings">Тохиргоог нээх</string>
     <string name="voice_puts_message_box_back">Мессежийн талбарыг өмнөх байдалд нь буцаана.</string>
     <string name="voice_speech_recognition_not_available_language">Энэ хэлний яриа таних боломжгүй.</string>
     <string name="voice_speech_recognition_off_tafs_turn">tafs-д яриа таних унтраастай байна. Тохиргоо › Нууцлал ба аюулгүй байдал › Яриа таних хэсгээс асаана уу.</string>
-    <string name="voice_speech_recognition_off_tafs_turn_mac">Яриа таних tafs-д унтраастай байна. Системийн тохиргоо › Нууцлал ба аюулгүй байдал › Яриа таних хэсгээс асаана уу (macOS 12 дээр: Системийн сонголт › Аюулгүй байдал ба нууцлал › Нууцлал › Яриа таних).</string>
     <string name="voice_speech_recognition_restricted_device_dictation">Яриа таних нь энэ төхөөрөмж дээр хязгаарлагдсан тул хэлж бичих ажиллахгүй.</string>
     <string name="voice_stop">Хэлж бичихийг зогсоох</string>
     <string name="voice_stopped">Хэлж бичих зогслоо. Дахин эхлүүлэхийн тулд микрофоныг товшино уу.</string>

@@ -119,7 +119,6 @@
     <string name="approval_security_key_add_plug_in">Uključite ključ da biste ga dodali.</string>
     <string name="approval_security_key_add_skip">Nemate ključ? Odobravajte na telefonu: kada ovom računaru treba vaše odobrenje, telefon traži otisak prsta ili lice.</string>
     <string name="approval_security_key_add_title">Dodajte svoj sigurnosni ključ ovom računaru</string>
-    <string name="approval_security_key_add_title_optional">Sigurnosni ključ za ovaj računar (nije obavezno)</string>
     <string name="approval_security_key_add_what">Sigurnosni ključ je mali USB ključ, na primer YubiKey, kojim odobravate na ovom računaru. Nije obavezan.</string>
     <string name="approval_security_key_before">Za to je potreban vaš sigurnosni ključ: %1$s. Priključite ga, dodirnite ga i unesite njegov PIN.</string>
     <string name="approval_security_key_enter_pin">Unesite PIN svog sigurnosnog ključa. tafs ga traži svaki put i nikad ga ne čuva.</string>
@@ -682,7 +681,6 @@
     <string name="chrome_offered_title">Upariti ovaj Chrome?</string>
     <string name="chrome_only_yours">Uparite samo Chrome na računaru za kojim sedite.</string>
     <string name="chrome_pair">Uparite Chrome</string>
-    <string name="chrome_pair_camera_off">tafs ne može da koristi kameru. Dozvolite to u Podešavanjima ili unesite kod.</string>
     <string name="chrome_pair_code_gone">Chrome više ne prikazuje taj kod. Prikažite novi, zatim ga skenirajte.</string>
     <string name="chrome_pair_ended">Ništa nije upareno. Da biste pokušali ponovo, prikažite novi kod u Chrome-u.</string>
     <string name="chrome_pair_match_no">Ne</string>
@@ -1783,7 +1781,6 @@
     <string name="pair_device_name">tafs (ovaj %1$s)</string>
     <string name="pair_failed">Ovaj %1$s nije dodan: %2$s. Prikažite novi kôd i pokušajte ponovo.</string>
     <string name="pair_from_sign_in">Već koristite tafs na telefonu? Dodajte ovaj %1$s pomoću njega.</string>
-    <string name="pair_keychain_refused">Ovaj Mac nije mogao sačuvati svoju prijavu u Privjesak ključeva (greška %1$s) pa nije dodan. Prikažite novi kôd i pokušajte ponovo.</string>
     <string name="pair_keyring_refused">Ovo računar nije moglo sačuvati svoju prijavu pa nije dodano: treba mu pokrenut i otključan spremnik ključeva, kao šta su GNOME Keyring, KWallet ili KeePassXC. Podesite ga ili ga otključajte, zatim prikažite novi kôd i pokušajte ponovo.</string>
     <string name="pair_new_code">Prikažite novi kôd</string>
     <string name="pair_passkey_why_body">Ostaje na ovom uređaju (%1$s) i otključava se uz: %2$s. S njim taj uređaj odobrava radnje vaših tafova, a ništa se ne odobrava bez vas. Windows zatim traži vaše lice, otisak prsta ili PIN.</string>
@@ -2556,7 +2553,6 @@
     <string name="sign_in_pair_new_code">Taj je kôd istekao pa evo novog.</string>
     <string name="sign_in_pair_no_key">Ovaj uređaj (%1$s) ne može držati ključ pa se ne može upariti. Umesto toga prijavite se KIFF-om.</string>
     <string name="sign_in_pair_prompt">Uparite ovaj %1$s s drugim telefonom</string>
-    <string name="sign_in_pair_start">Prijavite se drugim telefonom</string>
     <string name="sign_in_pair_waiting">Čekanje drugog telefona…</string>
     <string name="sign_in_relink_code_expired">Kôd je istekao pre nego šta je odobren u pregledniku. Pokušajte ponovo.</string>
     <string name="sign_in_relink_didnt_take">Ovaj telefon i dalje ne može odobravati. Pokušajte ponovo ili se ponovo prijavite u Podešavanjima.</string>
@@ -2915,20 +2911,17 @@
     <string name="voice_dictation_could_not_start">Diktiranje nije bilo moguće pokrenuti: %1$s</string>
     <string name="voice_dictation_in">Diktiranje: %1$s. Promenite jezik</string>
     <string name="voice_dictation_not_add_keyboard_dictation">Diktiranje još nije uključeno na ovom uređaju (%1$s). Dodajte tipkovnicu s uključenim diktiranjem u Podešavanja › Uopšteno › Tipkovnica › Tipkovnice, pričekajte da se preuzme njen jezik, pa pokušajte ponovo.</string>
-    <string name="voice_dictation_not_add_keyboard_dictation_mac">Diktiranje još nije uključeno na ovom Macu. Uključite ga u Podešavanja sistema › Tipkovnica › Diktiranje (macOS 12: Podešavanja sistema › Tipkovnica › Diktiranje), pričekajte da se preuzme njegov jezik, pa pokušajte ponovo.</string>
     <string name="voice_dictation_not_available_right_try">Diktiranje trenutno nije dostupno. Pokušajte ponovo za trenutak.</string>
     <string name="voice_dictation_stopped_tap_mic_start">Diktiranje je zaustavljeno: %1$s Dodirnite mikrofon da počnete ponovo.</string>
     <string name="voice_downloading">Ovaj telefon preuzima jezik (%1$s) za diktiranje. Mikrofon radi čim bude spreman, za minutu ili dve.</string>
     <string name="voice_listening_in">Slušanje: %1$s</string>
     <string name="voice_microphone_off_tafs_turn_settings">Mikrofon je isključen za tafs. Uključite ga u Podešavanja › tafs › Mikrofon.</string>
-    <string name="voice_microphone_off_tafs_turn_settings_mac">Mikrofon je isključen za tafs. Uključite ga u Podešavanja sistema › Privatnost i sigurnost › Mikrofon (macOS 12: Podešavanja sistema › Sigurnost i privatnost › Privatnost › Mikrofon).</string>
     <string name="voice_no_microphone">Dozvolite tafsu upotrebu mikrofona za diktiranje. Vaš glas postaje tekst na ovom telefonu i ne šalje se nikamo.</string>
     <string name="voice_not_on_device">Ovaj telefon ne može prepoznavati govor na samom telefonu pa mikrofon ovdje ne radi: vaš bi glas morao otići s njega. Umesto toga možete tipkati.</string>
     <string name="voice_open_settings">Otvorite Podešavanja</string>
     <string name="voice_puts_message_box_back">Vraća okvir za poruku kakav je bio.</string>
     <string name="voice_speech_recognition_not_available_language">Prepoznavanje govora nije dostupno za ovaj jezik.</string>
     <string name="voice_speech_recognition_off_tafs_turn">Prepoznavanje govora je isključeno za tafs. Uključite ga u Podešavanja › Privatnost i sigurnost › Prepoznavanje govora.</string>
-    <string name="voice_speech_recognition_off_tafs_turn_mac">Prepoznavanje govora je isključeno za tafs. Uključite ga u Podešavanja sistema › Privatnost i sigurnost › Prepoznavanje govora (macOS 12: Podešavanja sistema › Sigurnost i privatnost › Privatnost › Prepoznavanje govora).</string>
     <string name="voice_speech_recognition_restricted_device_dictation">Prepoznavanje govora je ograničeno na ovom uređaju pa diktiranje ne može raditi.</string>
     <string name="voice_stop">Zaustavite diktiranje</string>
     <string name="voice_stopped">Diktiranje je zaustavljeno. Dodirnite mikrofon da počnete ponovo.</string>

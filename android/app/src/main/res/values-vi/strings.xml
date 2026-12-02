@@ -117,7 +117,6 @@
     <string name="approval_security_key_add_plug_in">Cắm khóa của bạn vào để thêm.</string>
     <string name="approval_security_key_add_skip">Không có khóa? Hãy phê duyệt trên điện thoại: khi máy tính này cần bạn đồng ý, điện thoại sẽ hỏi vân tay hoặc khuôn mặt của bạn.</string>
     <string name="approval_security_key_add_title">Thêm khóa bảo mật của bạn vào máy tính này</string>
-    <string name="approval_security_key_add_title_optional">Khóa bảo mật cho máy tính này (không bắt buộc)</string>
     <string name="approval_security_key_add_what">Khóa bảo mật là một khóa USB nhỏ, chẳng hạn YubiKey, dùng để phê duyệt trên máy tính này. Bạn có thể dùng hoặc không.</string>
     <string name="approval_security_key_before">Việc này cần khóa bảo mật của bạn: %1$s. Hãy cắm khóa, chạm vào khóa rồi nhập mã PIN của khóa.</string>
     <string name="approval_security_key_enter_pin">Hãy nhập PIN của khóa bảo mật. tafs hỏi mỗi lần và không bao giờ lưu nó.</string>
@@ -616,7 +615,6 @@
     <string name="chrome_offered_title">Ghép đôi Chrome này?</string>
     <string name="chrome_only_yours">Chỉ ghép đôi Chrome trên máy tính mà bạn đang ngồi trước.</string>
     <string name="chrome_pair">Ghép đôi một Chrome</string>
-    <string name="chrome_pair_camera_off">tafs không dùng được camera. Hãy cho phép trong Cài đặt, hoặc nhập mã.</string>
     <string name="chrome_pair_code_gone">Chrome không còn hiện mã đó. Hiện mã mới, rồi quét.</string>
     <string name="chrome_pair_ended">Không có gì được ghép đôi. Để thử lại, hãy hiện mã mới trong Chrome.</string>
     <string name="chrome_pair_match_no">Không</string>
@@ -1661,7 +1659,6 @@
     <string name="pair_device_name">tafs trên %1$s này</string>
     <string name="pair_failed">%1$s này chưa được thêm: %2$s. Hãy hiện mã mới và thử lại.</string>
     <string name="pair_from_sign_in">Bạn đã dùng tafs trên điện thoại? Hãy thêm %1$s này bằng nó.</string>
-    <string name="pair_keychain_refused">Mac này không thể lưu thông tin đăng nhập vào Chuỗi khóa (lỗi %1$s) nên chưa được thêm. Hãy hiện mã mới và thử lại.</string>
     <string name="pair_keyring_refused">Máy tính này không thể lưu thông tin đăng nhập nên chưa được thêm: cần một chuỗi khóa đang chạy và đã mở khóa, như GNOME Keyring, KWallet hoặc KeePassXC. Hãy thiết lập hoặc mở khóa nó, rồi hiện mã mới và thử lại.</string>
     <string name="pair_new_code">Hiện mã mới</string>
     <string name="pair_passkey_why_body">Nó nằm lại trên %1$s này và được mở bằng: %2$s. Nhờ nó, %1$s này phê duyệt các hành động của tafs của bạn, và không có gì được phê duyệt nếu thiếu bạn. Windows sẽ hỏi khuôn mặt, vân tay hoặc PIN của bạn tiếp theo.</string>
@@ -2420,7 +2417,6 @@
     <string name="sign_in_pair_new_code">Mã đó đã hết hạn, đây là mã mới.</string>
     <string name="sign_in_pair_no_key">%1$s này không thể giữ khóa nên không thể ghép đôi. Hãy đăng nhập bằng KIFF.</string>
     <string name="sign_in_pair_prompt">Ghép đôi %1$s này với điện thoại còn lại của bạn</string>
-    <string name="sign_in_pair_start">Đăng nhập bằng điện thoại còn lại của bạn</string>
     <string name="sign_in_pair_waiting">Đang chờ điện thoại còn lại của bạn…</string>
     <string name="sign_in_relink_code_expired">Mã đã hết hạn trước khi được phê duyệt trong trình duyệt của bạn. Hãy thử lại.</string>
     <string name="sign_in_relink_didnt_take">Điện thoại này vẫn chưa thể phê duyệt. Hãy thử lại, hoặc đăng nhập lại trong Cài đặt.</string>
@@ -2763,20 +2759,17 @@
     <string name="voice_dictation_could_not_start">Không thể bắt đầu đọc chính tả: %1$s</string>
     <string name="voice_dictation_in">Đọc chính tả bằng %1$s. Đổi ngôn ngữ</string>
     <string name="voice_dictation_not_add_keyboard_dictation">Đọc chính tả chưa bật trên %1$s này. Hãy thêm một bàn phím có bật đọc chính tả trong Cài đặt › Cài đặt chung › Bàn phím › Bàn phím, chờ ngôn ngữ của nó tải xong, rồi thử lại.</string>
-    <string name="voice_dictation_not_add_keyboard_dictation_mac">Đọc chính tả chưa bật trên Mac này. Hãy bật nó trong Cài đặt Hệ thống › Bàn phím › Đọc chính tả (trên macOS 12: Tùy chọn Hệ thống › Bàn phím › Đọc chính tả), chờ ngôn ngữ của nó tải xong, rồi thử lại.</string>
     <string name="voice_dictation_not_available_right_try">Hiện chưa dùng được đọc chính tả. Hãy thử lại sau giây lát.</string>
     <string name="voice_dictation_stopped_tap_mic_start">Đọc chính tả đã dừng: %1$s Chạm vào micrô để bắt đầu lại.</string>
     <string name="voice_downloading">Điện thoại này đang tải %1$s để đọc chính tả. Micrô sẽ hoạt động khi sẵn sàng, trong một hai phút.</string>
     <string name="voice_listening_in">Đang nghe bằng %1$s</string>
     <string name="voice_microphone_off_tafs_turn_settings">Micrô đang tắt đối với tafs. Hãy bật trong Cài đặt › tafs › Micrô.</string>
-    <string name="voice_microphone_off_tafs_turn_settings_mac">Micrô đang tắt đối với tafs. Hãy bật trong Cài đặt Hệ thống › Quyền riêng tư &amp; Bảo mật › Micrô (trên macOS 12: Tùy chọn Hệ thống › Bảo mật &amp; Quyền riêng tư › Quyền riêng tư › Micrô).</string>
     <string name="voice_no_microphone">Cho phép tafs dùng micrô để đọc chính tả. Giọng nói của bạn được chuyển thành văn bản trên điện thoại này và không được gửi đi đâu.</string>
     <string name="voice_not_on_device">Điện thoại này không thể nhận dạng giọng nói ngay trên điện thoại, nên micrô không hoạt động ở đây: giọng nói của bạn sẽ phải rời khỏi nó. Bạn có thể gõ thay thế.</string>
     <string name="voice_open_settings">Mở Cài đặt</string>
     <string name="voice_puts_message_box_back">Trả hộp tin nhắn về như cũ.</string>
     <string name="voice_speech_recognition_not_available_language">Nhận dạng giọng nói không có sẵn cho ngôn ngữ này.</string>
     <string name="voice_speech_recognition_off_tafs_turn">Nhận dạng giọng nói đang tắt đối với tafs. Hãy bật trong Cài đặt › Quyền riêng tư &amp; Bảo mật › Nhận dạng giọng nói.</string>
-    <string name="voice_speech_recognition_off_tafs_turn_mac">Nhận dạng giọng nói đang tắt đối với tafs. Hãy bật trong Cài đặt Hệ thống › Quyền riêng tư &amp; Bảo mật › Nhận dạng giọng nói (trên macOS 12: Tùy chọn Hệ thống › Bảo mật &amp; Quyền riêng tư › Quyền riêng tư › Nhận dạng giọng nói).</string>
     <string name="voice_speech_recognition_restricted_device_dictation">Nhận dạng giọng nói bị hạn chế trên thiết bị này nên không thể đọc chính tả.</string>
     <string name="voice_stop">Dừng đọc chính tả</string>
     <string name="voice_stopped">Đọc chính tả đã dừng. Chạm vào micrô để bắt đầu lại.</string>

@@ -119,7 +119,6 @@
     <string name="approval_security_key_add_plug_in">Conectați cheia pentru a o adăuga.</string>
     <string name="approval_security_key_add_skip">Nu aveți cheie? Aprobați pe telefon: când acest computer are nevoie de acordul dvs., telefonul vă cere amprenta sau fața.</string>
     <string name="approval_security_key_add_title">Adăugați cheia de securitate pe acest computer</string>
-    <string name="approval_security_key_add_title_optional">O cheie de securitate pentru acest computer (opțională)</string>
     <string name="approval_security_key_add_what">O cheie de securitate este o mică cheie USB, de exemplu o YubiKey, cu care aprobați pe acest computer. Este opțională.</string>
     <string name="approval_security_key_before">Aceasta are nevoie de cheia dvs. de securitate: %1$s. Conectați-o, atingeți-o și introduceți PIN-ul ei.</string>
     <string name="approval_security_key_enter_pin">Introduceți PIN-ul cheii de securitate. tafs îl cere de fiecare dată și nu îl stochează niciodată.</string>
@@ -682,7 +681,6 @@
     <string name="chrome_offered_title">Asociați acest Chrome?</string>
     <string name="chrome_only_yours">Asociați doar un Chrome de pe un computer la care vă aflați.</string>
     <string name="chrome_pair">Asociați un Chrome</string>
-    <string name="chrome_pair_camera_off">tafs nu poate folosi camera. Permiteți acest lucru în Configurări sau introduceți codul.</string>
     <string name="chrome_pair_code_gone">Chrome nu mai afișează codul acela. Afișați unul nou, apoi scanați-l.</string>
     <string name="chrome_pair_ended">Nu s-a asociat nimic. Pentru a încerca din nou, afișați un cod nou în Chrome.</string>
     <string name="chrome_pair_match_no">Nu</string>
@@ -1783,7 +1781,6 @@
     <string name="pair_device_name">tafs pe acest dispozitiv (%1$s)</string>
     <string name="pair_failed">Acest dispozitiv (%1$s) nu a fost adăugat: %2$s. Afișați un cod nou și încercați din nou.</string>
     <string name="pair_from_sign_in">Folosiți deja tafs pe telefon? Adăugați acest dispozitiv (%1$s) cu el.</string>
-    <string name="pair_keychain_refused">Acest Mac nu și-a putut salva conectarea în Keychain (eroarea %1$s), așa că nu a fost adăugat. Afișați un cod nou și încercați din nou.</string>
     <string name="pair_keyring_refused">Acest computer nu și-a putut salva conectarea, așa că nu a fost adăugat: are nevoie de un keyring pornit și deblocat, cum ar fi GNOME Keyring, KWallet sau KeePassXC. Configurați sau deblocați unul, apoi afișați un cod nou și încercați din nou.</string>
     <string name="pair_new_code">Afișați un cod nou</string>
     <string name="pair_passkey_why_body">Rămâne pe acest dispozitiv (%1$s), protejată de %2$s. Cu ea, acest dispozitiv aprobă acțiunile tafurilor dvs. și nimic nu se aprobă fără dvs. Windows vă cere apoi fața, amprenta sau PIN-ul.</string>
@@ -2556,7 +2553,6 @@
     <string name="sign_in_pair_new_code">Codul a expirat, iată unul nou.</string>
     <string name="sign_in_pair_no_key">Acest dispozitiv (%1$s) nu poate păstra o cheie, așa că nu poate fi asociat. Conectați-vă cu KIFF în schimb.</string>
     <string name="sign_in_pair_prompt">Asociați acest dispozitiv (%1$s) cu celălalt telefon</string>
-    <string name="sign_in_pair_start">Conectați-vă cu celălalt telefon</string>
     <string name="sign_in_pair_waiting">Se așteaptă celălalt telefon…</string>
     <string name="sign_in_relink_code_expired">Codul a expirat înainte de a fi aprobat în browser. Încercați din nou.</string>
     <string name="sign_in_relink_didnt_take">Acest telefon tot nu poate aproba. Încercați din nou sau conectați-vă din nou din Setări.</string>
@@ -2915,20 +2911,17 @@
     <string name="voice_dictation_could_not_start">Dictarea nu a putut porni: %1$s</string>
     <string name="voice_dictation_in">Dictare în %1$s. Schimbați limba</string>
     <string name="voice_dictation_not_add_keyboard_dictation">Dictarea nu este încă activă pe acest dispozitiv (%1$s). Adăugați o tastatură cu dictarea activată în Configurări › General › Tastatură › Tastaturi, așteptați să se descarce limba ei, apoi încercați din nou.</string>
-    <string name="voice_dictation_not_add_keyboard_dictation_mac">Dictarea nu este încă activă pe acest Mac. Activați-o în Configurări sistem › Tastatură › Dictare (pe macOS 12: Preferințe sistem › Tastatură › Dictare), așteptați să se descarce limba ei, apoi încercați din nou.</string>
     <string name="voice_dictation_not_available_right_try">Dictarea nu este disponibilă acum. Încercați din nou peste câteva momente.</string>
     <string name="voice_dictation_stopped_tap_mic_start">Dictarea s-a oprit: %1$s Atingeți microfonul pentru a reporni.</string>
     <string name="voice_downloading">Acest telefon descarcă limba %1$s pentru dictare. Microfonul funcționează când e gata, în unul-două minute.</string>
     <string name="voice_listening_in">Se ascultă în %1$s</string>
     <string name="voice_microphone_off_tafs_turn_settings">Microfonul este dezactivat pentru tafs. Activați-l în Configurări › tafs › Microfon.</string>
-    <string name="voice_microphone_off_tafs_turn_settings_mac">Microfonul este dezactivat pentru tafs. Activați-l în Configurări sistem › Confidențialitate și securitate › Microfon (pe macOS 12: Preferințe sistem › Securitate și confidențialitate › Confidențialitate › Microfon).</string>
     <string name="voice_no_microphone">Permiteți-i lui tafs să folosească microfonul pentru dictare. Vocea dvs. devine text pe acest telefon și nu este trimisă nicăieri.</string>
     <string name="voice_not_on_device">Acest telefon nu poate recunoaște vorbirea pe telefonul însuși, așa că microfonul nu funcționează aici: vocea dvs. ar trebui să-l părăsească. Puteți tasta în schimb.</string>
     <string name="voice_open_settings">Deschideți Configurări</string>
     <string name="voice_puts_message_box_back">Readuce caseta de mesaj cum era.</string>
     <string name="voice_speech_recognition_not_available_language">Recunoașterea vorbirii nu este disponibilă pentru această limbă.</string>
     <string name="voice_speech_recognition_off_tafs_turn">Recunoașterea vorbirii este dezactivată pentru tafs. Activați-o în Configurări › Confidențialitate și securitate › Recunoaștere vorbire.</string>
-    <string name="voice_speech_recognition_off_tafs_turn_mac">Recunoașterea vorbirii este dezactivată pentru tafs. Activați-o în Configurări sistem › Confidențialitate și securitate › Recunoaștere vorbire (pe macOS 12: Preferințe sistem › Securitate și confidențialitate › Confidențialitate › Recunoaștere vorbire).</string>
     <string name="voice_speech_recognition_restricted_device_dictation">Recunoașterea vorbirii este restricționată pe acest dispozitiv, așa că dictarea nu poate rula.</string>
     <string name="voice_stop">Opriți dictarea</string>
     <string name="voice_stopped">Dictarea s-a oprit. Atingeți microfonul pentru a reporni.</string>

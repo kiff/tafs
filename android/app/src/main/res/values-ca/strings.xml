@@ -118,7 +118,6 @@
     <string name="approval_security_key_add_plug_in">Connecta la clau per afegir-la.</string>
     <string name="approval_security_key_add_skip">No tens clau? Aprova-ho al telèfon: quan aquest ordinador necessiti el teu vistiplau, el telèfon et demanarà l\'empremta o la cara.</string>
     <string name="approval_security_key_add_title">Afegeix la teva clau de seguretat a aquest ordinador</string>
-    <string name="approval_security_key_add_title_optional">Una clau de seguretat per a aquest ordinador (opcional)</string>
     <string name="approval_security_key_add_what">Una clau de seguretat és una petita clau USB, com una YubiKey, amb què aproves en aquest ordinador. És opcional.</string>
     <string name="approval_security_key_before">Això necessita la teva clau de seguretat: %1$s. Connecta-la, toca-la i introdueix el seu PIN.</string>
     <string name="approval_security_key_enter_pin">Introdueix el PIN de la teva clau de seguretat. tafs el demana cada cop i mai no el desa.</string>
@@ -649,7 +648,6 @@
     <string name="chrome_offered_title">Aparellar aquest Chrome?</string>
     <string name="chrome_only_yours">Aparella només un Chrome d\'un ordinador on siguis.</string>
     <string name="chrome_pair">Aparella un Chrome</string>
-    <string name="chrome_pair_camera_off">tafs no pot fer servir la càmera. Permet-ho a Configuració o escriu el codi.</string>
     <string name="chrome_pair_code_gone">Chrome ja no mostra aquest codi. Mostra\'n un de nou i escaneja\'l.</string>
     <string name="chrome_pair_ended">No s\'ha aparellat res. Per tornar-ho a provar, mostra un codi nou a Chrome.</string>
     <string name="chrome_pair_match_no">No</string>
@@ -1722,7 +1720,6 @@
     <string name="pair_device_name">tafs en aquest dispositiu (%1$s)</string>
     <string name="pair_failed">Aquest dispositiu (%1$s) no s\'ha afegit: %2$s. Mostra un codi nou i torna-ho a provar.</string>
     <string name="pair_from_sign_in">Ja fas servir tafs al telèfon? Afegeix amb ell aquest dispositiu (%1$s).</string>
-    <string name="pair_keychain_refused">Aquest Mac no ha pogut desar el seu inici de sessió al Clauer (error %1$s), així que no s\'ha afegit. Mostra un codi nou i torna-ho a provar.</string>
     <string name="pair_keyring_refused">Aquest ordinador no ha pogut desar el seu inici de sessió, així que no s\'ha afegit: necessita un clauer en execució i desbloquejat, com GNOME Keyring, KWallet o KeePassXC. Configura\'n o desbloqueja\'n un, i després mostra un codi nou i torna-ho a provar.</string>
     <string name="pair_new_code">Mostra un codi nou</string>
     <string name="pair_passkey_why_body">Es queda en aquest dispositiu (%1$s), darrere de %2$s. Amb ella, aquest dispositiu aprova les accions dels teus taf, i no s\'aprova res sense tu. A continuació Windows et demana el rostre, l\'empremta o el PIN.</string>
@@ -2488,7 +2485,6 @@
     <string name="sign_in_pair_new_code">Aquest codi ha caducat, així que aquí en tens un de nou.</string>
     <string name="sign_in_pair_no_key">Aquest dispositiu (%1$s) no pot guardar una clau, així que no es pot aparellar. Inicia la sessió amb KIFF.</string>
     <string name="sign_in_pair_prompt">Aparella aquest dispositiu (%1$s) amb l\'altre telèfon</string>
-    <string name="sign_in_pair_start">Inicia la sessió amb l\'altre telèfon</string>
     <string name="sign_in_pair_waiting">Esperant l\'altre telèfon…</string>
     <string name="sign_in_relink_code_expired">El codi ha caducat abans que s\'aprovés al navegador. Torna-ho a provar.</string>
     <string name="sign_in_relink_didnt_take">Aquest telèfon encara no pot aprovar. Torna-ho a provar, o torna a iniciar la sessió als Ajustos.</string>
@@ -2839,20 +2835,17 @@
     <string name="voice_dictation_could_not_start">No s\'ha pogut iniciar el dictat: %1$s</string>
     <string name="voice_dictation_in">Dictat en %1$s. Canvia d\'idioma</string>
     <string name="voice_dictation_not_add_keyboard_dictation">El dictat encara no està activat en aquest dispositiu (%1$s). Afegeix un teclat amb el dictat activat a Ajustos › General › Teclat › Teclats, espera que se\'n baixi l\'idioma i torna-ho a provar.</string>
-    <string name="voice_dictation_not_add_keyboard_dictation_mac">El dictat encara no està activat en aquest Mac. Activa\'l a Ajustos del sistema › Teclat › Dictat (a macOS 12: Preferències del Sistema › Teclat › Dictat), espera que se\'n baixi l\'idioma i torna-ho a provar.</string>
     <string name="voice_dictation_not_available_right_try">El dictat no està disponible ara mateix. Torna-ho a provar d\'aquí a una estona.</string>
     <string name="voice_dictation_stopped_tap_mic_start">El dictat s\'ha aturat: %1$s Toca el micròfon per començar de nou.</string>
     <string name="voice_downloading">Aquest telèfon està baixant %1$s per al dictat. El micròfon funcionarà quan estigui a punt, d\'aquí a un o dos minuts.</string>
     <string name="voice_listening_in">Escoltant en %1$s</string>
     <string name="voice_microphone_off_tafs_turn_settings">El micròfon està desactivat per a tafs. Activa\'l a Ajustos › tafs › Micròfon.</string>
-    <string name="voice_microphone_off_tafs_turn_settings_mac">El micròfon està desactivat per a tafs. Activa\'l a Ajustos del sistema › Privadesa i seguretat › Micròfon (a macOS 12: Preferències del Sistema › Seguretat i privadesa › Privadesa › Micròfon).</string>
     <string name="voice_no_microphone">Permet que tafs faci servir el micròfon per dictar. La teva veu es converteix en text en aquest telèfon i no s\'envia enlloc.</string>
     <string name="voice_not_on_device">Aquest telèfon no pot reconèixer la parla al propi telèfon, així que el micròfon no funciona aquí: la teva veu hauria de sortir-ne. Pots escriure en lloc d\'això.</string>
     <string name="voice_open_settings">Obre els ajustos</string>
     <string name="voice_puts_message_box_back">Deixa el quadre de missatge com estava.</string>
     <string name="voice_speech_recognition_not_available_language">El reconeixement de veu no està disponible per a aquest idioma.</string>
     <string name="voice_speech_recognition_off_tafs_turn">El reconeixement de veu està desactivat per a tafs. Activa\'l a Ajustos › Privadesa i seguretat › Reconeixement de veu.</string>
-    <string name="voice_speech_recognition_off_tafs_turn_mac">El reconeixement de veu està desactivat per a tafs. Activa\'l a Ajustos del sistema › Privadesa i seguretat › Reconeixement de veu (a macOS 12: Preferències del Sistema › Seguretat i privadesa › Privadesa › Reconeixement de veu).</string>
     <string name="voice_speech_recognition_restricted_device_dictation">El reconeixement de veu està restringit en aquest dispositiu, així que el dictat no pot funcionar.</string>
     <string name="voice_stop">Atura el dictat</string>
     <string name="voice_stopped">El dictat s\'ha aturat. Toca el micròfon per començar de nou.</string>

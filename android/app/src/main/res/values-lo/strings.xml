@@ -117,7 +117,6 @@
     <string name="approval_security_key_add_plug_in">ສຽບກະແຈຂອງທ່ານເພື່ອເພີ່ມມັນ.</string>
     <string name="approval_security_key_add_skip">ບໍ່ມີກະແຈບໍ? ອະນຸມັດໃນໂທລະສັບແທນ: ເມື່ອຄອມພິວເຕີນີ້ຕ້ອງການການອະນຸຍາດຈາກທ່ານ ໂທລະສັບຂອງທ່ານຈະຂໍລາຍນິ້ວມື ຫຼື ໃບໜ້າຂອງທ່ານ.</string>
     <string name="approval_security_key_add_title">ເພີ່ມກຸນແຈຄວາມປອດໄພຂອງທ່ານໃນຄອມພິວເຕີນີ້</string>
-    <string name="approval_security_key_add_title_optional">ກະແຈຄວາມປອດໄພສຳລັບຄອມພິວເຕີນີ້ (ບໍ່ບັງຄັບ)</string>
     <string name="approval_security_key_add_what">ກະແຈຄວາມປອດໄພແມ່ນກະແຈ USB ນ້ອຍໆ ເຊັ່ນ YubiKey ທີ່ໃຊ້ອະນຸມັດໃນຄອມພິວເຕີນີ້. ມັນບໍ່ບັງຄັບ.</string>
     <string name="approval_security_key_before">ສິ່ງນີ້ຕ້ອງການກຸນແຈຄວາມປອດໄພຂອງທ່ານ: %1$s. ສຽບມັນ, ແຕະມັນ ແລ້ວໃສ່ PIN ຂອງມັນ.</string>
     <string name="approval_security_key_enter_pin">ໃສ່ PIN ຂອງກຸນແຈຄວາມປອດໄພຂອງທ່ານ. tafs ຖາມທຸກຄັ້ງ ແລະ ບໍ່ເກັບມັນ.</string>
@@ -616,7 +615,6 @@
     <string name="chrome_offered_title">ຈັບຄູ່ Chrome ນີ້ບໍ?</string>
     <string name="chrome_only_yours">ຈັບຄູ່ສະເພາະ Chrome ໃນຄອມພິວເຕີທີ່ທ່ານຢູ່ກັບມັນ.</string>
     <string name="chrome_pair">ຈັບຄູ່ Chrome</string>
-    <string name="chrome_pair_camera_off">tafs ໃຊ້ກ້ອງບໍ່ໄດ້. ອະນຸຍາດໃນການຕັ້ງຄ່າ ຫຼື ພິມລະຫັດ.</string>
     <string name="chrome_pair_code_gone">Chrome ບໍ່ສະແດງລະຫັດນັ້ນແລ້ວ. ສະແດງລະຫັດໃໝ່ ແລ້ວສະແກນມັນ.</string>
     <string name="chrome_pair_ended">ບໍ່ມີຫຍັງຖືກຈັບຄູ່. ເພື່ອລອງອີກຄັ້ງ ໃຫ້ສະແດງລະຫັດໃໝ່ໃນ Chrome.</string>
     <string name="chrome_pair_match_no">ບໍ່</string>
@@ -1661,7 +1659,6 @@
     <string name="pair_device_name">tafs ໃນ %1$s ນີ້</string>
     <string name="pair_failed">%1$s ນີ້ບໍ່ໄດ້ຖືກເພີ່ມ: %2$s. ສະແດງລະຫັດໃໝ່ ແລ້ວລອງໃໝ່.</string>
     <string name="pair_from_sign_in">ໃຊ້ tafs ໃນໂທລະສັບຂອງທ່ານແລ້ວບໍ? ເພີ່ມ %1$s ນີ້ດ້ວຍມັນ.</string>
-    <string name="pair_keychain_refused">Mac ນີ້ບັນທຶກການເຂົ້າສູ່ລະບົບຂອງມັນໃນ Keychain ບໍ່ໄດ້ (ຂໍ້ຜິດພາດ %1$s) ສະນັ້ນມັນບໍ່ໄດ້ຖືກເພີ່ມ. ສະແດງລະຫັດໃໝ່ ແລ້ວລອງໃໝ່.</string>
     <string name="pair_keyring_refused">ຄອມພິວເຕີນີ້ບັນທຶກການເຂົ້າສູ່ລະບົບຂອງມັນບໍ່ໄດ້ ສະນັ້ນມັນບໍ່ໄດ້ຖືກເພີ່ມ: ມັນຕ້ອງການ keyring ທີ່ກຳລັງເຮັດວຽກ ແລະ ປົດລັອກແລ້ວ ເຊັ່ນ GNOME Keyring, KWallet ຫຼື KeePassXC. ຕັ້ງມັນ ຫຼື ປົດລັອກມັນ ແລ້ວສະແດງລະຫັດໃໝ່ ແລະ ລອງໃໝ່.</string>
     <string name="pair_new_code">ສະແດງລະຫັດໃໝ່</string>
     <string name="pair_passkey_why_body">ມັນຢູ່ໃນ %1$s ນີ້ ຫຼັງ %2$s. ດ້ວຍມັນ %1$s ນີ້ອະນຸມັດການກະທຳຂອງ taf ຂອງທ່ານ ແລະ ບໍ່ມີຫຍັງຖືກອະນຸມັດຖ້າບໍ່ມີທ່ານ. ຕໍ່ໄປ Windows ຈະຂໍໃບໜ້າ, ລາຍນິ້ວມື ຫຼື PIN ຂອງທ່ານ.</string>
@@ -2420,7 +2417,6 @@
     <string name="sign_in_pair_new_code">ລະຫັດນັ້ນໝົດອາຍຸ ສະນັ້ນນີ້ແມ່ນລະຫັດໃໝ່.</string>
     <string name="sign_in_pair_no_key">%1$s ນີ້ເກັບກຸນແຈບໍ່ໄດ້ ສະນັ້ນຈັບຄູ່ບໍ່ໄດ້. ເຂົ້າສູ່ລະບົບດ້ວຍ KIFF ແທນ.</string>
     <string name="sign_in_pair_prompt">ຈັບຄູ່ %1$s ນີ້ກັບໂທລະສັບອື່ນຂອງທ່ານ</string>
-    <string name="sign_in_pair_start">ເຂົ້າສູ່ລະບົບດ້ວຍໂທລະສັບອື່ນຂອງທ່ານ</string>
     <string name="sign_in_pair_waiting">ກຳລັງລໍຖ້າໂທລະສັບອື່ນຂອງທ່ານ…</string>
     <string name="sign_in_relink_code_expired">ລະຫັດໝົດອາຍຸກ່ອນທີ່ມັນຈະຖືກອະນຸມັດໃນເບົາເຊີຂອງທ່ານ. ລອງໃໝ່.</string>
     <string name="sign_in_relink_didnt_take">ໂທລະສັບນີ້ຍັງອະນຸມັດບໍ່ໄດ້. ລອງໃໝ່ ຫຼື ເຂົ້າສູ່ລະບົບອີກໃນການຕັ້ງຄ່າ.</string>
@@ -2763,20 +2759,17 @@
     <string name="voice_dictation_could_not_start">ເລີ່ມການເວົ້າໃຫ້ພິມບໍ່ໄດ້: %1$s</string>
     <string name="voice_dictation_in">ເວົ້າໃຫ້ພິມເປັນ %1$s. ປ່ຽນພາສາ</string>
     <string name="voice_dictation_not_add_keyboard_dictation">ການເວົ້າໃຫ້ພິມຍັງບໍ່ມີໃນ %1$s ນີ້. ເພີ່ມແປ້ນພິມທີ່ເປີດການເວົ້າໃຫ້ພິມໃນການຕັ້ງຄ່າ › ທົ່ວໄປ › ແປ້ນພິມ › ແປ້ນພິມ ລໍຖ້າພາສາຂອງມັນດາວໂຫຼດ ແລ້ວລອງໃໝ່.</string>
-    <string name="voice_dictation_not_add_keyboard_dictation_mac">ການເວົ້າໃຫ້ພິມຍັງບໍ່ໄດ້ເປີດສຳລັບ Mac ນີ້. ເປີດມັນໃນການຕັ້ງຄ່າລະບົບ › ແປ້ນພິມ › ການເວົ້າໃຫ້ພິມ (ໃນ macOS 12: ການຕັ້ງຄ່າລະບົບ › ແປ້ນພິມ › ການເວົ້າໃຫ້ພິມ) ລໍຖ້າພາສາຂອງມັນດາວໂຫຼດ ແລ້ວລອງໃໝ່.</string>
     <string name="voice_dictation_not_available_right_try">ການເວົ້າໃຫ້ພິມບໍ່ມີດຽວນີ້. ລອງໃໝ່ໃນອີກຈັກໜ້ອຍ.</string>
     <string name="voice_dictation_stopped_tap_mic_start">ການເວົ້າໃຫ້ພິມຢຸດ: %1$s ແຕະໄມໂຄຣໂຟນເພື່ອເລີ່ມອີກ.</string>
     <string name="voice_downloading">ໂທລະສັບນີ້ກຳລັງດາວໂຫຼດ %1$s ສຳລັບການເວົ້າໃຫ້ພິມ. ໄມໂຄຣໂຟນເຮັດວຽກເມື່ອພ້ອມ, ໃນໜຶ່ງຫຼືສອງນາທີ.</string>
     <string name="voice_listening_in">ກຳລັງຟັງເປັນ %1$s</string>
     <string name="voice_microphone_off_tafs_turn_settings">ໄມໂຄຣໂຟນປິດສຳລັບ tafs. ເປີດມັນໃນການຕັ້ງຄ່າ › tafs › ໄມໂຄຣໂຟນ.</string>
-    <string name="voice_microphone_off_tafs_turn_settings_mac">ໄມໂຄຣໂຟນປິດສຳລັບ tafs. ເປີດມັນໃນການຕັ້ງຄ່າລະບົບ › ຄວາມເປັນສ່ວນຕົວ ແລະ ຄວາມປອດໄພ › ໄມໂຄຣໂຟນ (ໃນ macOS 12: ການຕັ້ງຄ່າລະບົບ › ຄວາມປອດໄພ ແລະ ຄວາມເປັນສ່ວນຕົວ › ຄວາມເປັນສ່ວນຕົວ › ໄມໂຄຣໂຟນ).</string>
     <string name="voice_no_microphone">ອະນຸຍາດໃຫ້ tafs ໃຊ້ໄມໂຄຣໂຟນເພື່ອເວົ້າໃຫ້ພິມ. ສຽງຂອງທ່ານກາຍເປັນຂໍ້ຄວາມໃນໂທລະສັບນີ້ ແລະ ບໍ່ຖືກສົ່ງໄປບ່ອນໃດ.</string>
     <string name="voice_not_on_device">ໂທລະສັບນີ້ຮັບຮູ້ສຽງເວົ້າໃນຕົວໂທລະສັບເອງບໍ່ໄດ້ ສະນັ້ນໄມໂຄຣໂຟນບໍ່ເຮັດວຽກຢູ່ນີ້: ສຽງຂອງທ່ານຈະຕ້ອງອອກຈາກມັນ. ທ່ານພິມແທນໄດ້.</string>
     <string name="voice_open_settings">ເປີດການຕັ້ງຄ່າ</string>
     <string name="voice_puts_message_box_back">ເອົາກ່ອງຂໍ້ຄວາມກັບຄືນຄືເກົ່າ.</string>
     <string name="voice_speech_recognition_not_available_language">ການຮັບຮູ້ສຽງເວົ້າບໍ່ມີສຳລັບພາສານີ້.</string>
     <string name="voice_speech_recognition_off_tafs_turn">ການຮັບຮູ້ສຽງເວົ້າປິດສຳລັບ tafs. ເປີດມັນໃນການຕັ້ງຄ່າ › ຄວາມເປັນສ່ວນຕົວ ແລະ ຄວາມປອດໄພ › ການຮັບຮູ້ສຽງເວົ້າ.</string>
-    <string name="voice_speech_recognition_off_tafs_turn_mac">ການຮັບຮູ້ສຽງເວົ້າປິດສຳລັບ tafs. ເປີດມັນໃນການຕັ້ງຄ່າລະບົບ › ຄວາມເປັນສ່ວນຕົວ ແລະ ຄວາມປອດໄພ › ການຮັບຮູ້ສຽງເວົ້າ (ໃນ macOS 12: ການຕັ້ງຄ່າລະບົບ › ຄວາມປອດໄພ ແລະ ຄວາມເປັນສ່ວນຕົວ › ຄວາມເປັນສ່ວນຕົວ › ການຮັບຮູ້ສຽງເວົ້າ).</string>
     <string name="voice_speech_recognition_restricted_device_dictation">ການຮັບຮູ້ສຽງເວົ້າຖືກຈຳກັດໃນອຸປະກອນນີ້ ສະນັ້ນການເວົ້າໃຫ້ພິມເຮັດວຽກບໍ່ໄດ້.</string>
     <string name="voice_stop">ຢຸດການເວົ້າໃຫ້ພິມ</string>
     <string name="voice_stopped">ການເວົ້າໃຫ້ພິມຢຸດ. ແຕະໄມໂຄຣໂຟນເພື່ອເລີ່ມອີກ.</string>

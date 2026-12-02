@@ -118,7 +118,6 @@
     <string name="approval_security_key_add_plug_in">Приклучи го клучот за да го додадеш.</string>
     <string name="approval_security_key_add_skip">Немаш клуч? Одобри на телефонот: кога на овој компјутер му треба твоја согласност, телефонот бара отпечаток од прст или лице.</string>
     <string name="approval_security_key_add_title">Додај го твојот безбедносен клуч на овој компјутер</string>
-    <string name="approval_security_key_add_title_optional">Безбедносен клуч за овој компјутер (по избор)</string>
     <string name="approval_security_key_add_what">Безбедносниот клуч е мал USB-клуч, на пример YubiKey, со кој одобруваш на овој компјутер. Не е задолжителен.</string>
     <string name="approval_security_key_before">За ова ти треба безбедносниот клуч: %1$s. Приклучи го, допри го и внеси го неговиот PIN.</string>
     <string name="approval_security_key_enter_pin">Внеси го PIN на твојот безбедносен клуч. tafs го бара секој пат и никогаш не го чува.</string>
@@ -649,7 +648,6 @@
     <string name="chrome_offered_title">Да се спари овој Chrome?</string>
     <string name="chrome_only_yours">Спари само Chrome на компјутер пред кој седиш.</string>
     <string name="chrome_pair">Спари Chrome</string>
-    <string name="chrome_pair_camera_off">tafs не може да ја користи камерата. Дозволи го тоа во Поставки или внеси го кодот.</string>
     <string name="chrome_pair_code_gone">Chrome повеќе не го прикажува тој код. Прикажи нов, па скенирај го.</string>
     <string name="chrome_pair_ended">Ништо не е спарено. За да се обидеш повторно, прикажи нов код во Chrome.</string>
     <string name="chrome_pair_match_no">Не</string>
@@ -1722,7 +1720,6 @@
     <string name="pair_device_name">tafs на овој %1$s</string>
     <string name="pair_failed">Овој %1$s не е додаден: %2$s. Прикажи нов код и обиди се повторно.</string>
     <string name="pair_from_sign_in">Веќе користиш tafs на телефонот? Додај го овој %1$s со него.</string>
-    <string name="pair_keychain_refused">Овој Mac не можеше да ја зачува својата најава во Keychain (грешка %1$s), па не е додаден. Прикажи нов код и обиди се повторно.</string>
     <string name="pair_keyring_refused">Овој компјутер не можеше да ја зачува својата најава, па не е додаден: му треба клуч-прстен што работи и е отклучен, како GNOME Keyring, KWallet или KeePassXC. Постави го или отклучи го, па прикажи нов код и обиди се повторно.</string>
     <string name="pair_new_code">Прикажи нов код</string>
     <string name="pair_passkey_why_body">Останува на овој %1$s, зад %2$s. Со него овој %1$s ги одобрува дејствата на твоите tafови, и ништо не се одобрува без тебе. Windows следно бара твое лице, отисок или PIN.</string>
@@ -2488,7 +2485,6 @@
     <string name="sign_in_pair_new_code">Тој код истече, па еве нов.</string>
     <string name="sign_in_pair_no_key">Овој %1$s не може да чува клуч, па не може да се спари. Најави се со KIFF наместо тоа.</string>
     <string name="sign_in_pair_prompt">Спари го овој %1$s со твојот друг телефон</string>
-    <string name="sign_in_pair_start">Најави се со твојот друг телефон</string>
     <string name="sign_in_pair_waiting">Се чека твојот друг телефон…</string>
     <string name="sign_in_relink_code_expired">Кодот истече пред да биде одобрен во твојот прелистувач. Обиди се повторно.</string>
     <string name="sign_in_relink_didnt_take">Овој телефон сè уште не може да одобрува. Обиди се повторно, или најави се повторно во Поставки.</string>
@@ -2839,20 +2835,17 @@
     <string name="voice_dictation_could_not_start">Диктирањето не можеше да започне: %1$s</string>
     <string name="voice_dictation_in">Диктирање на %1$s. Смени јазик</string>
     <string name="voice_dictation_not_add_keyboard_dictation">Диктирањето сè уште не е на овој %1$s. Додај тастатура со вклучено диктирање во Поставки › Општо › Тастатура › Тастатури, почекај да се преземе нејзиниот јазик, па обиди се повторно.</string>
-    <string name="voice_dictation_not_add_keyboard_dictation_mac">Диктирањето сè уште не е вклучено за овој Mac. Вклучи го во Системски поставки › Тастатура › Диктирање (на macOS 12: Системски преференци › Тастатура › Диктирање), почекај да се преземе неговиот јазик, па обиди се повторно.</string>
     <string name="voice_dictation_not_available_right_try">Диктирањето не е достапно во моментов. Обиди се повторно за малку.</string>
     <string name="voice_dictation_stopped_tap_mic_start">Диктирањето запре: %1$s Допри го микрофонот за да почнеш одново.</string>
     <string name="voice_downloading">Овој телефон го презема %1$s за диктирање. Микрофонот работи штом ќе биде подготвен, за минута или две.</string>
     <string name="voice_listening_in">Слушам на %1$s</string>
     <string name="voice_microphone_off_tafs_turn_settings">Микрофонот е исклучен за tafs. Вклучи го во Поставки › tafs › Микрофон.</string>
-    <string name="voice_microphone_off_tafs_turn_settings_mac">Микрофонот е исклучен за tafs. Вклучи го во Системски поставки › Приватност и безбедност › Микрофон (на macOS 12: Системски преференци › Безбедност и приватност › Приватност › Микрофон).</string>
     <string name="voice_no_microphone">Дозволи му на tafs да го користи микрофонот за диктирање. Твојот глас станува текст на овој телефон и не се испраќа никаде.</string>
     <string name="voice_not_on_device">Овој телефон не може да препознава говор на самиот телефон, па микрофонот не работи тука: твојот глас би морал да го напушти. Наместо тоа можеш да пишуваш.</string>
     <string name="voice_open_settings">Отвори Поставки</string>
     <string name="voice_puts_message_box_back">Го враќа полето за порака како што беше.</string>
     <string name="voice_speech_recognition_not_available_language">Препознавањето говор не е достапно за овој јазик.</string>
     <string name="voice_speech_recognition_off_tafs_turn">Препознавањето говор е исклучено за tafs. Вклучи го во Поставки › Приватност и безбедност › Препознавање говор.</string>
-    <string name="voice_speech_recognition_off_tafs_turn_mac">Препознавањето говор е исклучено за tafs. Вклучи го во Системски поставки › Приватност и безбедност › Препознавање говор (на macOS 12: Системски преференци › Безбедност и приватност › Приватност › Препознавање говор).</string>
     <string name="voice_speech_recognition_restricted_device_dictation">Препознавањето говор е ограничено на овој уред, па диктирањето не може да работи.</string>
     <string name="voice_stop">Престани да диктираш</string>
     <string name="voice_stopped">Диктирањето запре. Допри го микрофонот за да почнеш одново.</string>

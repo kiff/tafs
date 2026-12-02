@@ -120,7 +120,6 @@
     <string name="approval_security_key_add_plug_in">Podłącz klucz, aby go dodać.</string>
     <string name="approval_security_key_add_skip">Nie masz klucza? Zatwierdzaj na telefonie: gdy ten komputer potrzebuje Twojej zgody, telefon poprosi o odcisk palca albo twarz.</string>
     <string name="approval_security_key_add_title">Dodaj klucz bezpieczeństwa do tego komputera</string>
-    <string name="approval_security_key_add_title_optional">Klucz bezpieczeństwa dla tego komputera (opcjonalnie)</string>
     <string name="approval_security_key_add_what">Klucz bezpieczeństwa to mały klucz USB, na przykład YubiKey, którym zatwierdzasz na tym komputerze. Jest opcjonalny.</string>
     <string name="approval_security_key_before">Potrzebny jest Twój klucz bezpieczeństwa: %1$s. Podłącz go, dotknij i wpisz jego PIN.</string>
     <string name="approval_security_key_enter_pin">Wpisz PIN swojego klucza bezpieczeństwa. tafs pyta o niego za każdym razem i nigdy go nie zapisuje.</string>
@@ -715,7 +714,6 @@
     <string name="chrome_offered_title">Powiązać ten Chrome?</string>
     <string name="chrome_only_yours">Powiąż tylko Chrome na komputerze, przy którym siedzisz.</string>
     <string name="chrome_pair">Powiąż Chrome</string>
-    <string name="chrome_pair_camera_off">tafs nie może używać aparatu. Zezwól na to w Ustawieniach albo wpisz kod.</string>
     <string name="chrome_pair_code_gone">Chrome nie pokazuje już tego kodu. Pokaż nowy kod i go zeskanuj.</string>
     <string name="chrome_pair_ended">Nic nie zostało powiązane. Aby spróbować ponownie, pokaż w Chrome nowy kod.</string>
     <string name="chrome_pair_match_no">Nie</string>
@@ -1844,7 +1842,6 @@
     <string name="pair_device_name">tafs – %1$s</string>
     <string name="pair_failed">Ten %1$s nie został dodany: %2$s. Pokaż nowy kod i spróbuj ponownie.</string>
     <string name="pair_from_sign_in">Używasz już tafs na telefonie? Dodaj ten %1$s za jego pomocą.</string>
-    <string name="pair_keychain_refused">Ten Mac nie mógł zapisać logowania w pęku kluczy (błąd %1$s), więc nie został dodany. Pokaż nowy kod i spróbuj ponownie.</string>
     <string name="pair_keyring_refused">Ten komputer nie mógł zapisać logowania, więc nie został dodany: potrzebuje działającego, odblokowanego pęku kluczy, takiego jak GNOME Keyring, KWallet lub KeePassXC. Skonfiguruj go lub odblokuj, a potem pokaż nowy kod i spróbuj ponownie.</string>
     <string name="pair_new_code">Pokaż nowy kod</string>
     <string name="pair_passkey_why_body">Zostaje na tym urządzeniu (%1$s), chroniony przez %2$s. Dzięki niemu to urządzenie zatwierdza działania Twoich tafs, a nic nie zostanie zatwierdzone bez Ciebie. Następnie Windows poprosi o twarz, odcisk palca lub PIN.</string>
@@ -2624,7 +2621,6 @@
     <string name="sign_in_pair_new_code">Ten kod wygasł, więc oto nowy.</string>
     <string name="sign_in_pair_no_key">To urządzenie (%1$s) nie może przechowywać klucza, więc nie da się go sparować. Zaloguj się przez KIFF.</string>
     <string name="sign_in_pair_prompt">Sparuj to urządzenie (%1$s) z drugim telefonem</string>
-    <string name="sign_in_pair_start">Zaloguj się drugim telefonem</string>
     <string name="sign_in_pair_waiting">Czeka na Twój drugi telefon…</string>
     <string name="sign_in_relink_code_expired">Kod wygasł, zanim został zatwierdzony w przeglądarce. Spróbuj ponownie.</string>
     <string name="sign_in_relink_didnt_take">Ten telefon nadal nie może zatwierdzać. Spróbuj ponownie albo zaloguj się ponownie w Ustawieniach.</string>
@@ -2991,20 +2987,17 @@
     <string name="voice_dictation_could_not_start">Nie udało się rozpocząć dyktowania: %1$s</string>
     <string name="voice_dictation_in">Dyktowanie: %1$s. Zmień język</string>
     <string name="voice_dictation_not_add_keyboard_dictation">Dyktowanie nie jest jeszcze dostępne na tym urządzeniu (%1$s). Dodaj klawiaturę z włączonym dyktowaniem w Ustawienia › Ogólne › Klawiatura › Klawiatury, poczekaj na pobranie jej języka, a potem spróbuj ponownie.</string>
-    <string name="voice_dictation_not_add_keyboard_dictation_mac">Dyktowanie nie jest jeszcze włączone na tym Macu. Włącz je w Ustawienia systemowe › Klawiatura › Dyktowanie (w macOS 12: Preferencje systemowe › Klawiatura › Dyktowanie), poczekaj na pobranie jego języka, a potem spróbuj ponownie.</string>
     <string name="voice_dictation_not_available_right_try">Dyktowanie jest teraz niedostępne. Spróbuj ponownie za chwilę.</string>
     <string name="voice_dictation_stopped_tap_mic_start">Dyktowanie zatrzymane: %1$s Dotknij mikrofonu, aby zacząć ponownie.</string>
     <string name="voice_downloading">Ten telefon pobiera język %1$s do dyktowania. Mikrofon zadziała, gdy będzie gotowy, za minutę lub dwie.</string>
     <string name="voice_listening_in">Słucha: %1$s</string>
     <string name="voice_microphone_off_tafs_turn_settings">Mikrofon jest wyłączony dla tafs. Włącz go w Ustawienia › tafs › Mikrofon.</string>
-    <string name="voice_microphone_off_tafs_turn_settings_mac">Mikrofon jest wyłączony dla tafs. Włącz go w Ustawienia systemowe › Prywatność i ochrona › Mikrofon (w macOS 12: Preferencje systemowe › Ochrona i prywatność › Prywatność › Mikrofon).</string>
     <string name="voice_no_microphone">Pozwól tafs używać mikrofonu do dyktowania. Twój głos zamienia się w tekst na tym telefonie i nie jest nigdzie wysyłany.</string>
     <string name="voice_not_on_device">Ten telefon nie potrafi rozpoznawać mowy na samym urządzeniu, więc mikrofon tu nie działa: Twój głos musiałby je opuścić. Możesz zamiast tego pisać.</string>
     <string name="voice_open_settings">Otwórz Ustawienia</string>
     <string name="voice_puts_message_box_back">Przywraca pole wiadomości do poprzedniego stanu.</string>
     <string name="voice_speech_recognition_not_available_language">Rozpoznawanie mowy nie jest dostępne dla tego języka.</string>
     <string name="voice_speech_recognition_off_tafs_turn">Rozpoznawanie mowy jest wyłączone dla tafs. Włącz je w Ustawienia › Prywatność i ochrona › Rozpoznawanie mowy.</string>
-    <string name="voice_speech_recognition_off_tafs_turn_mac">Rozpoznawanie mowy jest wyłączone dla tafs. Włącz je w Ustawienia systemowe › Prywatność i ochrona › Rozpoznawanie mowy (w macOS 12: Preferencje systemowe › Ochrona i prywatność › Prywatność › Rozpoznawanie mowy).</string>
     <string name="voice_speech_recognition_restricted_device_dictation">Rozpoznawanie mowy jest ograniczone na tym urządzeniu, więc dyktowanie nie może działać.</string>
     <string name="voice_stop">Zatrzymaj dyktowanie</string>
     <string name="voice_stopped">Dyktowanie zatrzymane. Dotknij mikrofonu, aby zacząć ponownie.</string>

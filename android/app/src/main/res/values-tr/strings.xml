@@ -118,7 +118,6 @@
     <string name="approval_security_key_add_plug_in">Eklemek için anahtarınızı takın.</string>
     <string name="approval_security_key_add_skip">Anahtarınız yok mu? Bunun yerine telefonunuzda onaylayın: bu bilgisayarın onayınıza ihtiyacı olduğunda telefonunuz parmak izinizi ya da yüzünüzü ister.</string>
     <string name="approval_security_key_add_title">Güvenlik anahtarınızı bu bilgisayara ekleyin</string>
-    <string name="approval_security_key_add_title_optional">Bu bilgisayar için güvenlik anahtarı (isteğe bağlı)</string>
     <string name="approval_security_key_add_what">Güvenlik anahtarı, bu bilgisayarda onay vermenizi sağlayan, YubiKey gibi küçük bir USB anahtardır. İsteğe bağlıdır.</string>
     <string name="approval_security_key_before">Bunun için güvenlik anahtarınız gerekir: %1$s. Takın, dokunun ve PIN\'ini girin.</string>
     <string name="approval_security_key_enter_pin">Güvenlik anahtarınızın PIN\'ini girin. tafs her seferinde ister ve asla saklamaz.</string>
@@ -649,7 +648,6 @@
     <string name="chrome_offered_title">Bu Chrome eşleştirilsin mi?</string>
     <string name="chrome_only_yours">Yalnızca başında olduğunuz bir bilgisayardaki Chrome\'u eşleştirin.</string>
     <string name="chrome_pair">Chrome eşleştir</string>
-    <string name="chrome_pair_camera_off">tafs kamerayı kullanamıyor. Ayarlar\'da izin verin ya da kodu yazın.</string>
     <string name="chrome_pair_code_gone">Chrome artık o kodu göstermiyor. Yeni bir kod gösterin, sonra tarayın.</string>
     <string name="chrome_pair_ended">Hiçbir şey eşleştirilmedi. Yeniden denemek için Chrome\'da yeni bir kod gösterin.</string>
     <string name="chrome_pair_match_no">Hayır</string>
@@ -1722,7 +1720,6 @@
     <string name="pair_device_name">tafs, bu %1$s üzerinde</string>
     <string name="pair_failed">Bu %1$s eklenmedi: %2$s. Yeni bir kod gösterip tekrar deneyin.</string>
     <string name="pair_from_sign_in">tafs\'ı zaten telefonunuzda mı kullanıyorsunuz? Bu %1$s cihazını onunla ekleyin.</string>
-    <string name="pair_keychain_refused">Bu Mac oturum bilgisini Anahtar Zinciri\'ne kaydedemedi (hata %1$s), bu yüzden eklenmedi. Yeni bir kod gösterip tekrar deneyin.</string>
     <string name="pair_keyring_refused">Bu bilgisayar oturum bilgisini kaydedemedi, bu yüzden eklenmedi: çalışan ve kilidi açık bir anahtar deposu gerekir; örneğin GNOME Keyring, KWallet veya KeePassXC. Birini kurun veya kilidini açın, sonra yeni bir kod gösterip tekrar deneyin.</string>
     <string name="pair_new_code">Yeni kod göster</string>
     <string name="pair_passkey_why_body">Bu %1$s üzerinde kalır ve şunun arkasında durur: %2$s. Onunla bu %1$s, tafs\'larınızın eylemlerini onaylar ve sizsiz hiçbir şey onaylanmaz. Windows sonra yüzünüzü, parmak izinizi veya PIN\'inizi ister.</string>
@@ -2488,7 +2485,6 @@
     <string name="sign_in_pair_new_code">O kodun süresi doldu, işte yenisi.</string>
     <string name="sign_in_pair_no_key">Bu %1$s cihazı anahtar tutamıyor, bu yüzden eşleştirilemez. Bunun yerine KIFF ile oturum açın.</string>
     <string name="sign_in_pair_prompt">Bu %1$s cihazını diğer telefonunuzla eşleştirin</string>
-    <string name="sign_in_pair_start">Diğer telefonunuzla oturum açın</string>
     <string name="sign_in_pair_waiting">Diğer telefonunuz bekleniyor…</string>
     <string name="sign_in_relink_code_expired">Kodun süresi, tarayıcınızda onaylanmadan önce doldu. Tekrar deneyin.</string>
     <string name="sign_in_relink_didnt_take">Bu telefon hâlâ onay veremiyor. Tekrar deneyin veya Ayarlar\'dan tekrar oturum açın.</string>
@@ -2839,20 +2835,17 @@
     <string name="voice_dictation_could_not_start">Dikte başlatılamadı: %1$s</string>
     <string name="voice_dictation_in">Dikte dili: %1$s. Dili değiştir</string>
     <string name="voice_dictation_not_add_keyboard_dictation">Dikte bu %1$s üzerinde henüz açık değil. Ayarlar › Genel › Klavye › Klavyeler\'den dikteyi açık bir klavye ekleyin, dilinin inmesini bekleyin, sonra tekrar deneyin.</string>
-    <string name="voice_dictation_not_add_keyboard_dictation_mac">Dikte bu Mac\'te henüz açık değil. Sistem Ayarları › Klavye › Dikte\'den açın (macOS 12\'de: Sistem Tercihleri › Klavye › Dikte), dilinin inmesini bekleyin, sonra tekrar deneyin.</string>
     <string name="voice_dictation_not_available_right_try">Dikte şu anda kullanılamıyor. Biraz sonra tekrar deneyin.</string>
     <string name="voice_dictation_stopped_tap_mic_start">Dikte durdu: %1$s Yeniden başlamak için mikrofona dokunun.</string>
     <string name="voice_downloading">Bu telefon dikte için %1$s dilini indiriyor. Hazır olunca mikrofon çalışır; bir iki dakika sürer.</string>
     <string name="voice_listening_in">Dinleniyor: %1$s</string>
     <string name="voice_microphone_off_tafs_turn_settings">Mikrofon, tafs için kapalı. Ayarlar › tafs › Mikrofon\'dan açın.</string>
-    <string name="voice_microphone_off_tafs_turn_settings_mac">Mikrofon, tafs için kapalı. Sistem Ayarları › Gizlilik ve Güvenlik › Mikrofon\'dan açın (macOS 12\'de: Sistem Tercihleri › Güvenlik ve Gizlilik › Gizlilik › Mikrofon).</string>
     <string name="voice_no_microphone">Dikte için tafs\'ın mikrofonu kullanmasına izin verin. Sesiniz bu telefonda metne dönüşür ve hiçbir yere gönderilmez.</string>
     <string name="voice_not_on_device">Bu telefon konuşmayı telefonun kendisinde tanıyamıyor, bu yüzden mikrofon burada çalışmıyor: sesinizin telefondan çıkması gerekirdi. Bunun yerine yazabilirsiniz.</string>
     <string name="voice_open_settings">Ayarları aç</string>
     <string name="voice_puts_message_box_back">Mesaj kutusunu eski haline getirir.</string>
     <string name="voice_speech_recognition_not_available_language">Konuşma tanıma bu dil için kullanılamıyor.</string>
     <string name="voice_speech_recognition_off_tafs_turn">Konuşma tanıma, tafs için kapalı. Ayarlar › Gizlilik ve Güvenlik › Konuşma Tanıma\'dan açın.</string>
-    <string name="voice_speech_recognition_off_tafs_turn_mac">Konuşma tanıma, tafs için kapalı. Sistem Ayarları › Gizlilik ve Güvenlik › Konuşma Tanıma\'dan açın (macOS 12\'de: Sistem Tercihleri › Güvenlik ve Gizlilik › Gizlilik › Konuşma Tanıma).</string>
     <string name="voice_speech_recognition_restricted_device_dictation">Konuşma tanıma bu cihazda kısıtlı, bu yüzden dikte çalışamaz.</string>
     <string name="voice_stop">Dikteyi durdur</string>
     <string name="voice_stopped">Dikte durdu. Yeniden başlamak için mikrofona dokunun.</string>

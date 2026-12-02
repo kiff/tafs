@@ -118,7 +118,6 @@
     <string name="approval_security_key_add_plug_in">যোগ করতে আপনার কী লাগান।</string>
     <string name="approval_security_key_add_skip">কী নেই? এর বদলে আপনার ফোনে অনুমোদন করুন: এই কম্পিউটারে আপনার সম্মতি লাগলে আপনার ফোন আপনার আঙুলের ছাপ বা মুখ চাইবে।</string>
     <string name="approval_security_key_add_title">এই কম্পিউটারে আপনার সিকিউরিটি কী যোগ করুন</string>
-    <string name="approval_security_key_add_title_optional">এই কম্পিউটারের জন্য একটি সিকিউরিটি কী (ঐচ্ছিক)</string>
     <string name="approval_security_key_add_what">সিকিউরিটি কী হলো একটি ছোট USB কী, যেমন YubiKey, যা দিয়ে আপনি এই কম্পিউটারে অনুমোদন করেন। এটি ঐচ্ছিক।</string>
     <string name="approval_security_key_before">এর জন্য আপনার সিকিউরিটি কী লাগবে: %1$s। কী-টি লাগান, ছুঁয়ে দিন, তারপর এর PIN দিন।</string>
     <string name="approval_security_key_enter_pin">আপনার সিকিউরিটি কী-র PIN দিন। tafs প্রতিবার এটি চায় এবং কখনও সংরক্ষণ করে না।</string>
@@ -649,7 +648,6 @@
     <string name="chrome_offered_title">এই Chrome জোড়া লাগাবেন?</string>
     <string name="chrome_only_yours">শুধু আপনি যে কম্পিউটারে আছেন তার Chrome জোড়া লাগান।</string>
     <string name="chrome_pair">একটি Chrome জোড়া লাগান</string>
-    <string name="chrome_pair_camera_off">tafs ক্যামেরা ব্যবহার করতে পারছে না। সেটিংসে অনুমতি দিন, বা কোডটি লিখুন।</string>
     <string name="chrome_pair_code_gone">Chrome আর সেই কোড দেখাচ্ছে না। নতুন কোড দেখান, তারপর স্ক্যান করুন।</string>
     <string name="chrome_pair_ended">কিছুই জোড়া লাগানো হয়নি। আবার চেষ্টা করতে Chrome-এ নতুন কোড দেখান।</string>
     <string name="chrome_pair_match_no">না</string>
@@ -1722,7 +1720,6 @@
     <string name="pair_device_name">এই %1$s-এ tafs</string>
     <string name="pair_failed">এই %1$s যোগ করা হয়নি: %2$s। নতুন কোড দেখান এবং আবার চেষ্টা করুন।</string>
     <string name="pair_from_sign_in">ইতিমধ্যে ফোনে tafs ব্যবহার করেন? এটি দিয়ে এই %1$s যোগ করুন।</string>
-    <string name="pair_keychain_refused">এই Mac তার সাইন-ইন Keychain-এ সংরক্ষণ করতে পারেনি (ত্রুটি %1$s), তাই যোগ করা হয়নি। নতুন কোড দেখান এবং আবার চেষ্টা করুন।</string>
     <string name="pair_keyring_refused">এই কম্পিউটার তার সাইন-ইন সংরক্ষণ করতে পারেনি, তাই যোগ করা হয়নি: এর জন্য একটি চালু ও আনলক করা কীরিং দরকার, যেমন GNOME Keyring, KWallet বা KeePassXC। একটি সেট আপ বা আনলক করুন, তারপর নতুন কোড দেখান এবং আবার চেষ্টা করুন।</string>
     <string name="pair_new_code">নতুন কোড দেখান</string>
     <string name="pair_passkey_why_body">এটি এই %1$s-এ, %2$s-এর পেছনে থাকে। এটি দিয়ে এই %1$s আপনার taf-এর কাজ অনুমোদন করে, এবং আপনাকে ছাড়া কিছু অনুমোদিত হয় না। এরপর Windows আপনার মুখ, আঙুলের ছাপ বা PIN চায়।</string>
@@ -2488,7 +2485,6 @@
     <string name="sign_in_pair_new_code">সেই কোডের মেয়াদ শেষ হয়েছে, তাই এই নতুন একটি।</string>
     <string name="sign_in_pair_no_key">এই %1$s কী ধরে রাখতে পারে না, তাই জোড়া লাগানো যায় না। এর বদলে KIFF দিয়ে সাইন ইন করুন।</string>
     <string name="sign_in_pair_prompt">এই %1$s আপনার অন্য ফোনের সঙ্গে জোড়া লাগান</string>
-    <string name="sign_in_pair_start">আপনার অন্য ফোন দিয়ে সাইন ইন করুন</string>
     <string name="sign_in_pair_waiting">আপনার অন্য ফোনের অপেক্ষায়…</string>
     <string name="sign_in_relink_code_expired">আপনার ব্রাউজারে অনুমোদনের আগেই কোডের মেয়াদ শেষ হয়েছে। আবার চেষ্টা করুন।</string>
     <string name="sign_in_relink_didnt_take">এই ফোন এখনও অনুমোদন করতে পারে না। আবার চেষ্টা করুন, অথবা সেটিংসে আবার সাইন ইন করুন।</string>
@@ -2839,20 +2835,17 @@
     <string name="voice_dictation_could_not_start">বলে লেখা শুরু করা যায়নি: %1$s</string>
     <string name="voice_dictation_in">%1$s-এ বলে লেখা। ভাষা বদলান</string>
     <string name="voice_dictation_not_add_keyboard_dictation">এই %1$s-এ বলে লেখা এখনও চালু নেই। সেটিংস › সাধারণ › কীবোর্ড › কীবোর্ডে বলে লেখা চালু আছে এমন একটি কীবোর্ড যোগ করুন, এর ভাষা ডাউনলোড হওয়া পর্যন্ত অপেক্ষা করুন, তারপর আবার চেষ্টা করুন।</string>
-    <string name="voice_dictation_not_add_keyboard_dictation_mac">এই Mac-এ বলে লেখা এখনও চালু নেই। সিস্টেম সেটিংস › কীবোর্ড › ডিকটেশনে এটি চালু করুন (macOS 12-এ: সিস্টেম পছন্দসমূহ › কীবোর্ড › ডিকটেশন), এর ভাষা ডাউনলোড হওয়া পর্যন্ত অপেক্ষা করুন, তারপর আবার চেষ্টা করুন।</string>
     <string name="voice_dictation_not_available_right_try">বলে লেখা এখন পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।</string>
     <string name="voice_dictation_stopped_tap_mic_start">বলে লেখা বন্ধ হয়েছে: %1$s আবার শুরু করতে মাইকে ট্যাপ করুন।</string>
     <string name="voice_downloading">এই ফোন বলে লেখার জন্য %1$s নামাচ্ছে। এটি প্রস্তুত হলে, এক-দুই মিনিটে, মাইক কাজ করবে।</string>
     <string name="voice_listening_in">%1$s-এ শোনা হচ্ছে</string>
     <string name="voice_microphone_off_tafs_turn_settings">মাইক্রোফোন tafs-এর জন্য বন্ধ। সেটিংস › tafs › মাইক্রোফোনে এটি চালু করুন।</string>
-    <string name="voice_microphone_off_tafs_turn_settings_mac">মাইক্রোফোন tafs-এর জন্য বন্ধ। সিস্টেম সেটিংস › গোপনীয়তা ও নিরাপত্তা › মাইক্রোফোনে এটি চালু করুন (macOS 12-এ: সিস্টেম পছন্দসমূহ › নিরাপত্তা ও গোপনীয়তা › গোপনীয়তা › মাইক্রোফোন)।</string>
     <string name="voice_no_microphone">বলে লেখার জন্য tafs-কে মাইক্রোফোন ব্যবহারের অনুমতি দিন। আপনার কণ্ঠ এই ফোনেই লেখায় রূপান্তরিত হয়, কোথাও পাঠানো হয় না।</string>
     <string name="voice_not_on_device">এই ফোন ফোনেই কথা চিনতে পারে না, তাই এখানে মাইক কাজ করে না: আপনার কণ্ঠকে ফোন ছেড়ে যেতে হতো। এর বদলে আপনি টাইপ করতে পারেন।</string>
     <string name="voice_open_settings">সেটিংস খুলুন</string>
     <string name="voice_puts_message_box_back">বার্তার বাক্স আগের মতো করে দেয়।</string>
     <string name="voice_speech_recognition_not_available_language">এই ভাষার জন্য কথা শনাক্তকরণ পাওয়া যাচ্ছে না।</string>
     <string name="voice_speech_recognition_off_tafs_turn">কথা শনাক্তকরণ tafs-এর জন্য বন্ধ। সেটিংস › গোপনীয়তা ও নিরাপত্তা › কথা শনাক্তকরণে এটি চালু করুন।</string>
-    <string name="voice_speech_recognition_off_tafs_turn_mac">কথা শনাক্তকরণ tafs-এর জন্য বন্ধ। সিস্টেম সেটিংস › গোপনীয়তা ও নিরাপত্তা › কথা শনাক্তকরণে এটি চালু করুন (macOS 12-এ: সিস্টেম পছন্দসমূহ › নিরাপত্তা ও গোপনীয়তা › গোপনীয়তা › কথা শনাক্তকরণ)।</string>
     <string name="voice_speech_recognition_restricted_device_dictation">এই ডিভাইসে কথা শনাক্তকরণ সীমিত করা আছে, তাই বলে লেখা চলতে পারে না।</string>
     <string name="voice_stop">বলে লেখা বন্ধ করুন</string>
     <string name="voice_stopped">বলে লেখা বন্ধ হয়েছে। আবার শুরু করতে মাইকে ট্যাপ করুন।</string>

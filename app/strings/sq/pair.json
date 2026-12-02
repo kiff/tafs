@@ -6,7 +6,6 @@
   "pair.device_name": "tafs në këtë pajisje ({device})",
   "pair.failed": "Kjo pajisje ({device}) nuk u shtua: {why}. Shfaqni një kod të ri dhe provoni sërish.",
   "pair.from_sign_in": "E përdorni tashmë tafs në telefonin tuaj? Shtojeni këtë pajisje ({device}) me të.",
-  "pair.keychain_refused": "Ky Mac nuk e ruajti dot hyrjen e vet në Keychain (gabimi {code}), ndaj nuk u shtua. Shfaqni një kod të ri dhe provoni sërish.",
   "pair.keyring_refused": "Ky kompjuter nuk e ruajti dot hyrjen e vet, ndaj nuk u shtua: ka nevojë për një varg çelësash që është aktiv dhe i zhbllokuar, si GNOME Keyring, KWallet ose KeePassXC. Konfigurojeni ose zhbllokojeni, pastaj shfaqni një kod të ri dhe provoni sërish.",
   "pair.new_code": "Shfaqni një kod të ri",
   "pair.passkey_why_body": "Qëndron në këtë pajisje ({device}), pas: {biometry}. Me të, kjo pajisje ({device}) miraton veprimet e tafs-eve tuaj, dhe asgjë nuk miratohet pa ju. Windows kërkon më pas fytyrën, gjurmën e gishtit ose PIN-in tuaj.",

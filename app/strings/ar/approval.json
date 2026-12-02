@@ -58,7 +58,6 @@
   "approval.security_key.add_plug_in": "أدخل مفتاحك لإضافته.",
   "approval.security_key.add_skip": "ليس لديك مفتاح؟ وافق على هاتفك بدلًا من ذلك: عندما يحتاج هذا الكمبيوتر إلى موافقتك، يطلب هاتفك بصمة إصبعك أو وجهك.",
   "approval.security_key.add_title": "أضف مفتاح الأمان إلى هذا الكمبيوتر",
-  "approval.security_key.add_title_optional": "مفتاح أمان لهذا الكمبيوتر (اختياري)",
   "approval.security_key.add_what": "مفتاح الأمان مفتاح USB صغير، مثل YubiKey، توافق به على هذا الكمبيوتر. وهو اختياري.",
   "approval.security_key.before": "يتطلب هذا مفتاح الأمان الخاص بك: {act}. وصّله ثم المسه وأدخل رمز PIN الخاص به.",
   "approval.security_key.enter_pin": "أدخل رمز PIN الخاص بمفتاح الأمان. يطلبه tafs في كل مرة ولا يخزنه أبدًا.",

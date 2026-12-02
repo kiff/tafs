@@ -118,7 +118,6 @@
     <string name="approval_security_key_add_plug_in">A hozzáadáshoz csatlakoztasd a kulcsodat.</string>
     <string name="approval_security_key_add_skip">Nincs kulcsod? Hagyd jóvá a telefonodon: ha ennek a számítógépnek szüksége van az engedélyedre, a telefonod az ujjlenyomatodat vagy az arcodat kéri.</string>
     <string name="approval_security_key_add_title">A biztonsági kulcsod hozzáadása ehhez a számítógéphez</string>
-    <string name="approval_security_key_add_title_optional">Biztonsági kulcs ehhez a számítógéphez (nem kötelező)</string>
     <string name="approval_security_key_add_what">A biztonsági kulcs egy kis USB-kulcs, például egy YubiKey, amellyel ezen a számítógépen hagysz jóvá. Nem kötelező.</string>
     <string name="approval_security_key_before">Ehhez a biztonsági kulcsodra van szükség: %1$s. Csatlakoztasd, érintsd meg, és add meg a PIN-kódját.</string>
     <string name="approval_security_key_enter_pin">Add meg a biztonsági kulcsod PIN-kódját. A tafs minden alkalommal kéri, és soha nem tárolja.</string>
@@ -649,7 +648,6 @@
     <string name="chrome_offered_title">Párosítod ezt a Chrome-ot?</string>
     <string name="chrome_only_yours">Csak olyan számítógépen lévő Chrome-ot párosíts, amelynél éppen ülsz.</string>
     <string name="chrome_pair">Chrome párosítása</string>
-    <string name="chrome_pair_camera_off">A tafs nem tudja használni a kamerát. Engedélyezd a Beállításokban, vagy írd be a kódot.</string>
     <string name="chrome_pair_code_gone">A Chrome már nem mutatja azt a kódot. Jeleníts meg újat, és olvasd be.</string>
     <string name="chrome_pair_ended">Semmi nem lett párosítva. Az újrapróbáláshoz jeleníts meg új kódot a Chrome-ban.</string>
     <string name="chrome_pair_match_no">Nem</string>
@@ -1722,7 +1720,6 @@
     <string name="pair_device_name">tafs ezen az eszközön (%1$s)</string>
     <string name="pair_failed">Ez az eszköz (%1$s) nem lett hozzáadva: %2$s. Jeleníts meg új kódot, és próbáld újra.</string>
     <string name="pair_from_sign_in">Már használod a tafst a telefonodon? Add hozzá vele ezt az eszközt (%1$s).</string>
-    <string name="pair_keychain_refused">Ez a Mac nem tudta menteni a bejelentkezést a Kulcskarikába (hiba: %1$s), ezért nem lett hozzáadva. Jeleníts meg új kódot, és próbáld újra.</string>
     <string name="pair_keyring_refused">Ez a számítógép nem tudta menteni a bejelentkezést, ezért nem lett hozzáadva: futó és feloldott kulcstartóra van szükség, például GNOME Keyring, KWallet vagy KeePassXC. Állíts be egyet vagy oldd fel, majd jeleníts meg új kódot, és próbáld újra.</string>
     <string name="pair_new_code">Új kód megjelenítése</string>
     <string name="pair_passkey_why_body">Ezen az eszközön (%1$s) marad, ezzel védve: %2$s. Vele ez az eszköz jóváhagyja a tafjaid műveleteit, és nélküled semmi sem lesz jóváhagyva. A Windows ezután az arcodat, ujjlenyomatodat vagy PIN-kódodat kéri.</string>
@@ -2488,7 +2485,6 @@
     <string name="sign_in_pair_new_code">Ez a kód lejárt, itt egy új.</string>
     <string name="sign_in_pair_no_key">Ez az eszköz (%1$s) nem tud kulcsot tárolni, ezért nem párosítható. Jelentkezz be inkább a KIFF-fel.</string>
     <string name="sign_in_pair_prompt">Ennek az eszköznek (%1$s) a párosítása a másik telefonoddal</string>
-    <string name="sign_in_pair_start">Bejelentkezés a másik telefonoddal</string>
     <string name="sign_in_pair_waiting">Várakozás a másik telefonodra…</string>
     <string name="sign_in_relink_code_expired">A kód lejárt, mielőtt jóváhagytad volna a böngészőben. Próbáld újra.</string>
     <string name="sign_in_relink_didnt_take">Ez a telefon még mindig nem tud jóváhagyni. Próbáld újra, vagy jelentkezz be újra a Beállításokban.</string>
@@ -2839,20 +2835,17 @@
     <string name="voice_dictation_could_not_start">A diktálás nem indult el: %1$s</string>
     <string name="voice_dictation_in">Diktálás: %1$s. Nyelv váltása</string>
     <string name="voice_dictation_not_add_keyboard_dictation">A diktálás ezen az eszközön (%1$s) még nincs bekapcsolva. Adj hozzá egy billentyűzetet bekapcsolt diktálással itt: Beállítások › Általános › Billentyűzet › Billentyűzetek, várd meg, amíg a nyelve letöltődik, majd próbáld újra.</string>
-    <string name="voice_dictation_not_add_keyboard_dictation_mac">A diktálás ezen a Macen még nincs bekapcsolva. Kapcsold be itt: Rendszerbeállítások › Billentyűzet › Diktálás (macOS 12-n: Rendszerbeállítások › Billentyűzet › Diktálás), várd meg, amíg a nyelve letöltődik, majd próbáld újra.</string>
     <string name="voice_dictation_not_available_right_try">A diktálás most nem érhető el. Próbáld újra egy kicsit később.</string>
     <string name="voice_dictation_stopped_tap_mic_start">A diktálás leállt: %1$s Koppints a mikrofonra az újrakezdéshez.</string>
     <string name="voice_downloading">Ez a telefon letölti a diktáláshoz ezt a nyelvet: %1$s. A mikrofon egy-két percen belül működik, amint kész.</string>
     <string name="voice_listening_in">Hallgatás: %1$s</string>
     <string name="voice_microphone_off_tafs_turn_settings">A mikrofon ki van kapcsolva a tafs számára. Kapcsold be itt: Beállítások › tafs › Mikrofon.</string>
-    <string name="voice_microphone_off_tafs_turn_settings_mac">A mikrofon ki van kapcsolva a tafs számára. Kapcsold be itt: Rendszerbeállítások › Adatvédelem és biztonság › Mikrofon (macOS 12-n: Rendszerbeállítások › Biztonság és adatvédelem › Adatvédelem › Mikrofon).</string>
     <string name="voice_no_microphone">Engedélyezd a tafsnak a mikrofon használatát a diktáláshoz. A hangod ezen a telefonon lesz szöveg, és sehová sem kerül el.</string>
     <string name="voice_not_on_device">Ez a telefon nem tudja magán a telefonon felismerni a beszédet, ezért a mikrofon itt nem működik: a hangodnak el kellene hagynia. Gépelhetsz helyette.</string>
     <string name="voice_open_settings">Beállítások megnyitása</string>
     <string name="voice_puts_message_box_back">Visszaállítja az üzenetmezőt az eredeti állapotára.</string>
     <string name="voice_speech_recognition_not_available_language">A beszédfelismerés ezen a nyelven nem érhető el.</string>
     <string name="voice_speech_recognition_off_tafs_turn">A beszédfelismerés ki van kapcsolva a tafs számára. Kapcsold be itt: Beállítások › Adatvédelem és biztonság › Beszédfelismerés.</string>
-    <string name="voice_speech_recognition_off_tafs_turn_mac">A beszédfelismerés ki van kapcsolva a tafs számára. Kapcsold be itt: Rendszerbeállítások › Adatvédelem és biztonság › Beszédfelismerés (macOS 12-n: Rendszerbeállítások › Biztonság és adatvédelem › Adatvédelem › Beszédfelismerés).</string>
     <string name="voice_speech_recognition_restricted_device_dictation">A beszédfelismerés korlátozva van ezen az eszközön, ezért a diktálás nem futhat.</string>
     <string name="voice_stop">Diktálás leállítása</string>
     <string name="voice_stopped">A diktálás leállt. Koppints a mikrofonra az újrakezdéshez.</string>

@@ -118,7 +118,6 @@
     <string name="approval_security_key_add_plug_in">Ավելացնելու համար միացրեք ձեր բանալին։</string>
     <string name="approval_security_key_add_skip">Բանալի չունե՞ք։ Փոխարենը հաստատեք ձեր հեռախոսով․ երբ այս համակարգչին ձեր համաձայնությունն է պետք, հեռախոսը խնդրում է ձեր մատնահետքը կամ դեմքը։</string>
     <string name="approval_security_key_add_title">Ավելացրեք ձեր անվտանգության բանալին այս համակարգչին</string>
-    <string name="approval_security_key_add_title_optional">Անվտանգության բանալի այս համակարգչի համար (ըստ ցանկության)</string>
     <string name="approval_security_key_add_what">Անվտանգության բանալին փոքր USB բանալի է, օրինակ՝ YubiKey, որով հաստատում եք այս համակարգչում։ Այն պարտադիր չէ։</string>
     <string name="approval_security_key_before">Սրա համար պետք է ձեր անվտանգության բանալին՝ %1$s։ Միացրեք այն, հպեք և մուտքագրեք դրա PIN-ը։</string>
     <string name="approval_security_key_enter_pin">Մուտքագրեք ձեր անվտանգության բանալու PIN-ը։ tafs-ը այն խնդրում է ամեն անգամ և երբեք չի պահում։</string>
@@ -649,7 +648,6 @@
     <string name="chrome_offered_title">Զուգակցե՞լ այս Chrome-ը։</string>
     <string name="chrome_only_yours">Զուգակցեք միայն այն համակարգչի Chrome-ը, որի առջև նստած եք։</string>
     <string name="chrome_pair">Զուգակցեք Chrome</string>
-    <string name="chrome_pair_camera_off">tafs-ը չի կարող օգտագործել տեսախցիկը։ Թույլատրեք Կարգավորումներում կամ մուտքագրեք կոդը։</string>
     <string name="chrome_pair_code_gone">Chrome-ն այլևս ցույց չի տալիս այդ կոդը։ Ցույց տվեք նորը, ապա սկանավորեք։</string>
     <string name="chrome_pair_ended">Ոչինչ չզուգակցվեց։ Նորից փորձելու համար Chrome-ում ցույց տվեք նոր կոդ։</string>
     <string name="chrome_pair_match_no">Ոչ</string>
@@ -1722,7 +1720,6 @@
     <string name="pair_device_name">tafs այս սարքում (%1$s)</string>
     <string name="pair_failed">Այս սարքը (%1$s) չավելացվեց՝ %2$s։ Ցույց տվեք նոր կոդ և փորձեք նորից։</string>
     <string name="pair_from_sign_in">Արդեն օգտագործո՞ւմ եք tafs-ը ձեր հեռախոսում։ Ավելացրեք այս սարքը (%1$s) դրանով։</string>
-    <string name="pair_keychain_refused">Այս Mac-ը չկարողացավ պահել իր մուտքը Keychain-ում (սխալ %1$s), ուստի չավելացվեց։ Ցույց տվեք նոր կոդ և փորձեք նորից։</string>
     <string name="pair_keyring_refused">Այս համակարգիչը չկարողացավ պահել իր մուտքը, ուստի չավելացվեց․ նրան պետք է բանալիների պահոց, որը աշխատում է և ապակողպված է, օրինակ՝ GNOME Keyring, KWallet կամ KeePassXC։ Կարգավորեք կամ ապակողպեք այն, ապա ցույց տվեք նոր կոդ և փորձեք նորից։</string>
     <string name="pair_new_code">Ցույց տվեք նոր կոդ</string>
     <string name="pair_passkey_why_body">Այն մնում է այս սարքում (%1$s), %2$s-ի հետևում։ Դրանով այս սարքը (%1$s) հաստատում է ձեր taf-երի գործողությունները, և ոչինչ չի հաստատվում առանց ձեզ։ Windows-ը հաջորդ քայլին կխնդրի ձեր դեմքը, մատնահետքը կամ PIN-ը։</string>
@@ -2488,7 +2485,6 @@
     <string name="sign_in_pair_new_code">Այդ կոդի ժամկետը լրացավ, ուստի ահա նորը։</string>
     <string name="sign_in_pair_no_key">Այս սարքը (%1$s) չի կարող բանալի պահել, ուստի չի կարող զուգակցվել։ Փոխարենը մուտք գործեք KIFF-ով։</string>
     <string name="sign_in_pair_prompt">Զուգակցեք այս սարքը (%1$s) ձեր մյուս հեռախոսի հետ</string>
-    <string name="sign_in_pair_start">Մուտք գործեք ձեր մյուս հեռախոսով</string>
     <string name="sign_in_pair_waiting">Սպասում ենք ձեր մյուս հեռախոսին…</string>
     <string name="sign_in_relink_code_expired">Կոդի ժամկետը լրացավ, նախքան այն բրաուզերում հաստատվեր։ Փորձեք նորից։</string>
     <string name="sign_in_relink_didnt_take">Այս հեռախոսը դեռ չի կարող հաստատել։ Փորձեք նորից, կամ նորից մուտք գործեք Կարգավորումներում։</string>
@@ -2839,20 +2835,17 @@
     <string name="voice_dictation_could_not_start">Թելադրումը չկարողացավ սկսվել՝ %1$s</string>
     <string name="voice_dictation_in">Թելադրում՝ %1$s։ Փոխեք լեզուն</string>
     <string name="voice_dictation_not_add_keyboard_dictation">Թելադրումը այս սարքում (%1$s) դեռ չկա։ Ավելացրեք ստեղնաշար՝ թելադրումը միացված, Կարգավորումներ › Ընդհանուր › Ստեղնաշար › Ստեղնաշարեր, սպասեք նրա լեզվի ներբեռնմանը, ապա նորից փորձեք։</string>
-    <string name="voice_dictation_not_add_keyboard_dictation_mac">Թելադրումը այս Mac-ում դեռ միացված չէ։ Միացրեք՝ Համակարգի կարգավորումներ › Ստեղնաշար › Թելադրում (macOS 12-ում՝ Համակարգի նախապատվություններ › Ստեղնաշար › Թելադրում), սպասեք նրա լեզվի ներբեռնմանը, ապա նորից փորձեք։</string>
     <string name="voice_dictation_not_available_right_try">Թելադրումը հիմա հասանելի չէ։ Փորձեք մի պահ անց։</string>
     <string name="voice_dictation_stopped_tap_mic_start">Թելադրումը դադարեց՝ %1$s Հպեք խոսափողին՝ նորից սկսելու համար։</string>
     <string name="voice_downloading">Այս հեռախոսը թելադրման համար ստանում է՝ %1$s։ Խոսափողը կաշխատի, հենց պատրաստ լինի, մեկ-երկու րոպեից։</string>
     <string name="voice_listening_in">Լսում է՝ %1$s</string>
     <string name="voice_microphone_off_tafs_turn_settings">Խոսափողը անջատված է tafs-ի համար։ Միացրեք՝ Կարգավորումներ › tafs › Խոսափող։</string>
-    <string name="voice_microphone_off_tafs_turn_settings_mac">Խոսափողը անջատված է tafs-ի համար։ Միացրեք՝ Համակարգի կարգավորումներ › Գաղտնիություն և անվտանգություն › Խոսափող (macOS 12-ում՝ Համակարգի նախապատվություններ › Անվտանգություն և գաղտնիություն › Գաղտնիություն › Խոսափող)։</string>
     <string name="voice_no_microphone">Թույլ տվեք tafs-ին օգտագործել խոսափողը թելադրելու համար։ Ձեր ձայնը վերածվում է տեքստի այս հեռախոսում և ոչ մի տեղ չի ուղարկվում։</string>
     <string name="voice_not_on_device">Այս հեռախոսը չի կարող ճանաչել խոսքը հենց հեռախոսում, ուստի խոսափողն այստեղ չի աշխատում․ ձեր ձայնը պետք է լքեր այն։ Փոխարենը կարող եք մուտքագրել։</string>
     <string name="voice_open_settings">Բացեք Կարգավորումները</string>
     <string name="voice_puts_message_box_back">Հաղորդագրության դաշտը վերադարձնում է ինչպես եղել է։</string>
     <string name="voice_speech_recognition_not_available_language">Խոսքի ճանաչումը այս լեզվի համար հասանելի չէ։</string>
     <string name="voice_speech_recognition_off_tafs_turn">Խոսքի ճանաչումը անջատված է tafs-ի համար։ Միացրեք՝ Կարգավորումներ › Գաղտնիություն և անվտանգություն › Խոսքի ճանաչում։</string>
-    <string name="voice_speech_recognition_off_tafs_turn_mac">Խոսքի ճանաչումը անջատված է tafs-ի համար։ Միացրեք՝ Համակարգի կարգավորումներ › Գաղտնիություն և անվտանգություն › Խոսքի ճանաչում (macOS 12-ում՝ Համակարգի նախապատվություններ › Անվտանգություն և գաղտնիություն › Գաղտնիություն › Խոսքի ճանաչում)։</string>
     <string name="voice_speech_recognition_restricted_device_dictation">Խոսքի ճանաչումը այս սարքում սահմանափակված է, ուստի թելադրումը չի կարող աշխատել։</string>
     <string name="voice_stop">Կանգնեցրեք թելադրումը</string>
     <string name="voice_stopped">Թելադրումը դադարեց։ Հպեք խոսափողին՝ նորից սկսելու համար։</string>

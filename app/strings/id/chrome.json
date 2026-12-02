@@ -15,7 +15,6 @@
   "chrome.offered_title": "Pasangkan Chrome ini?",
   "chrome.only_yours": "Pasangkan hanya Chrome di komputer yang sedang Anda gunakan.",
   "chrome.pair": "Pasangkan Chrome",
-  "chrome.pair_camera_off": "tafs tidak dapat menggunakan kamera. Izinkan di Pengaturan, atau ketik kodenya.",
   "chrome.pair_code_gone": "Chrome tidak lagi menampilkan kode itu. Tampilkan kode baru, lalu pindai.",
   "chrome.pair_ended": "Tidak ada yang dipasangkan. Untuk mencoba lagi, tampilkan kode baru di Chrome.",
   "chrome.pair_match_no": "Tidak",

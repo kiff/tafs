@@ -6,7 +6,6 @@
   "pair.device_name": "tafs pe acest dispozitiv ({device})",
   "pair.failed": "Acest dispozitiv ({device}) nu a fost adăugat: {why}. Afișați un cod nou și încercați din nou.",
   "pair.from_sign_in": "Folosiți deja tafs pe telefon? Adăugați acest dispozitiv ({device}) cu el.",
-  "pair.keychain_refused": "Acest Mac nu și-a putut salva conectarea în Keychain (eroarea {code}), așa că nu a fost adăugat. Afișați un cod nou și încercați din nou.",
   "pair.keyring_refused": "Acest computer nu și-a putut salva conectarea, așa că nu a fost adăugat: are nevoie de un keyring pornit și deblocat, cum ar fi GNOME Keyring, KWallet sau KeePassXC. Configurați sau deblocați unul, apoi afișați un cod nou și încercați din nou.",
   "pair.new_code": "Afișați un cod nou",
   "pair.passkey_why_body": "Rămâne pe acest dispozitiv ({device}), protejată de {biometry}. Cu ea, acest dispozitiv aprobă acțiunile tafurilor dvs. și nimic nu se aprobă fără dvs. Windows vă cere apoi fața, amprenta sau PIN-ul.",

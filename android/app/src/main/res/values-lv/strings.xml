@@ -119,7 +119,6 @@
     <string name="approval_security_key_add_plug_in">Pievieno atslēgu, lai to pievienotu.</string>
     <string name="approval_security_key_add_skip">Nav atslēgas? Apstiprini tālrunī: kad šim datoram vajag tavu piekrišanu, tālrunis prasa pirksta nospiedumu vai seju.</string>
     <string name="approval_security_key_add_title">Pievieno savu drošības atslēgu šim datoram</string>
-    <string name="approval_security_key_add_title_optional">Drošības atslēga šim datoram (nav obligāta)</string>
     <string name="approval_security_key_add_what">Drošības atslēga ir neliela USB atslēga, piemēram, YubiKey, ar ko apstiprināt šajā datorā. Tā nav obligāta.</string>
     <string name="approval_security_key_before">Tam vajadzīga tava drošības atslēga: %1$s. Pievieno to, pieskaries tai un ievadi tās PIN.</string>
     <string name="approval_security_key_enter_pin">Ievadi savas drošības atslēgas PIN. tafs to prasa katru reizi un nekad neglabā.</string>
@@ -682,7 +681,6 @@
     <string name="chrome_offered_title">Savienot šo Chrome pārī?</string>
     <string name="chrome_only_yours">Savieno pārī tikai Chrome datorā, pie kura tu tagad esi.</string>
     <string name="chrome_pair">Savienot Chrome pārī</string>
-    <string name="chrome_pair_camera_off">tafs nevar izmantot kameru. Atļauj to iestatījumos vai ievadi kodu.</string>
     <string name="chrome_pair_code_gone">Chrome vairs nerāda šo kodu. Parādi jaunu kodu un noskenē to.</string>
     <string name="chrome_pair_ended">Nekas netika savienots pārī. Lai mēģinātu vēlreiz, parādi pārlūkā Chrome jaunu kodu.</string>
     <string name="chrome_pair_match_no">Nē</string>
@@ -1783,7 +1781,6 @@
     <string name="pair_device_name">tafs šajā ierīcē (%1$s)</string>
     <string name="pair_failed">Šis %1$s netika pievienots: %2$s. Parādi jaunu kodu un mēģini vēlreiz.</string>
     <string name="pair_from_sign_in">Jau lieto tafs savā tālrunī? Pievieno šo ierīci (%1$s) ar to.</string>
-    <string name="pair_keychain_refused">Šis Mac nevarēja saglabāt savu pierakstīšanos Keychain (kļūda %1$s), tāpēc tas netika pievienots. Parādi jaunu kodu un mēģini vēlreiz.</string>
     <string name="pair_keyring_refused">Šis dators nevarēja saglabāt savu pierakstīšanos, tāpēc tas netika pievienots: vajag palaistu un atbloķētu atslēgu glabātuvi (keyring), piemēram, GNOME Keyring, KWallet vai KeePassXC. Iestati vai atbloķē to, tad parādi jaunu kodu un mēģini vēlreiz.</string>
     <string name="pair_new_code">Parādīt jaunu kodu</string>
     <string name="pair_passkey_why_body">Tā paliek šajā ierīcē (%1$s), aizsargāta ar %2$s. Ar to šis %1$s apstiprina tavu taf darbības, un nekas netiek apstiprināts bez tevis. Tālāk Windows prasīs tavu seju, pirksta nospiedumu vai PIN.</string>
@@ -2556,7 +2553,6 @@
     <string name="sign_in_pair_new_code">Tā koda derīgums beidzās, tāpēc šeit ir jauns.</string>
     <string name="sign_in_pair_no_key">Šis %1$s nevar glabāt atslēgu, tāpēc to nevar savienot pārī. Tā vietā pieraksties ar KIFF.</string>
     <string name="sign_in_pair_prompt">Savieno šo ierīci (%1$s) pārī ar savu otru tālruni</string>
-    <string name="sign_in_pair_start">Pierakstīties ar savu otru tālruni</string>
     <string name="sign_in_pair_waiting">Gaida tavu otru tālruni…</string>
     <string name="sign_in_relink_code_expired">Koda derīgums beidzās, pirms tas tika apstiprināts tavā pārlūkā. Mēģini vēlreiz.</string>
     <string name="sign_in_relink_didnt_take">Šis tālrunis joprojām nevar apstiprināt. Mēģini vēlreiz vai vēlreiz pieraksties iestatījumos.</string>
@@ -2915,20 +2911,17 @@
     <string name="voice_dictation_could_not_start">Diktēšanu nevarēja sākt: %1$s</string>
     <string name="voice_dictation_in">Diktēšanas valoda: %1$s. Mainīt valodu</string>
     <string name="voice_dictation_not_add_keyboard_dictation">Šajā ierīcē (%1$s) diktēšana vēl nav ieslēgta. Pievieno tastatūru ar ieslēgtu diktēšanu sadaļā Iestatījumi › Vispārīgi › Tastatūra › Tastatūras, pagaidi, līdz tās valoda lejupielādējas, tad mēģini vēlreiz.</string>
-    <string name="voice_dictation_not_add_keyboard_dictation_mac">Šim Mac diktēšana vēl nav ieslēgta. Ieslēdz to sadaļā Sistēmas iestatījumi › Tastatūra › Diktēšana (macOS 12: Sistēmas preferences › Tastatūra › Diktēšana), pagaidi, līdz tās valoda lejupielādējas, tad mēģini vēlreiz.</string>
     <string name="voice_dictation_not_available_right_try">Diktēšana pašlaik nav pieejama. Pēc brīža mēģini vēlreiz.</string>
     <string name="voice_dictation_stopped_tap_mic_start">Diktēšana apstājās: %1$s Pieskaries mikrofonam, lai sāktu vēlreiz.</string>
     <string name="voice_downloading">Šis tālrunis lejupielādē diktēšanai valodu: %1$s. Mikrofons darbosies, kad tā būs gatava, pēc minūtes vai divām.</string>
     <string name="voice_listening_in">Klausās valodā: %1$s</string>
     <string name="voice_microphone_off_tafs_turn_settings">Mikrofons lietotnei tafs ir izslēgts. Ieslēdz to sadaļā Iestatījumi › tafs › Mikrofons.</string>
-    <string name="voice_microphone_off_tafs_turn_settings_mac">Mikrofons lietotnei tafs ir izslēgts. Ieslēdz to sadaļā Sistēmas iestatījumi › Privātums un drošība › Mikrofons (macOS 12: Sistēmas preferences › Drošība un privātums › Privātums › Mikrofons).</string>
     <string name="voice_no_microphone">Atļauj lietotnei tafs izmantot mikrofonu, lai diktētu. Tava balss šajā tālrunī kļūst par tekstu un netiek nekur sūtīta.</string>
     <string name="voice_not_on_device">Šis tālrunis pats nevar atpazīt runu, tāpēc mikrofons šeit nedarbojas: tavai balsij būtu jāatstāj tālrunis. Tā vietā vari rakstīt.</string>
     <string name="voice_open_settings">Atvērt iestatījumus</string>
     <string name="voice_puts_message_box_back">Atjauno ziņas lauku tādu, kāds tas bija.</string>
     <string name="voice_speech_recognition_not_available_language">Runas atpazīšana šai valodai nav pieejama.</string>
     <string name="voice_speech_recognition_off_tafs_turn">Runas atpazīšana lietotnei tafs ir izslēgta. Ieslēdz to sadaļā Iestatījumi › Privātums un drošība › Runas atpazīšana.</string>
-    <string name="voice_speech_recognition_off_tafs_turn_mac">Runas atpazīšana lietotnei tafs ir izslēgta. Ieslēdz to sadaļā Sistēmas iestatījumi › Privātums un drošība › Runas atpazīšana (macOS 12: Sistēmas preferences › Drošība un privātums › Privātums › Runas atpazīšana).</string>
     <string name="voice_speech_recognition_restricted_device_dictation">Runas atpazīšana šajā ierīcē ir ierobežota, tāpēc diktēšana nevar darboties.</string>
     <string name="voice_stop">Beigt diktēšanu</string>
     <string name="voice_stopped">Diktēšana apstājās. Pieskaries mikrofonam, lai sāktu vēlreiz.</string>

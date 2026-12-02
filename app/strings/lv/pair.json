@@ -6,7 +6,6 @@
   "pair.device_name": "tafs šajā ierīcē ({device})",
   "pair.failed": "Šis {device} netika pievienots: {why}. Parādi jaunu kodu un mēģini vēlreiz.",
   "pair.from_sign_in": "Jau lieto tafs savā tālrunī? Pievieno šo ierīci ({device}) ar to.",
-  "pair.keychain_refused": "Šis Mac nevarēja saglabāt savu pierakstīšanos Keychain (kļūda {code}), tāpēc tas netika pievienots. Parādi jaunu kodu un mēģini vēlreiz.",
   "pair.keyring_refused": "Šis dators nevarēja saglabāt savu pierakstīšanos, tāpēc tas netika pievienots: vajag palaistu un atbloķētu atslēgu glabātuvi (keyring), piemēram, GNOME Keyring, KWallet vai KeePassXC. Iestati vai atbloķē to, tad parādi jaunu kodu un mēģini vēlreiz.",
   "pair.new_code": "Parādīt jaunu kodu",
   "pair.passkey_why_body": "Tā paliek šajā ierīcē ({device}), aizsargāta ar {biometry}. Ar to šis {device} apstiprina tavu taf darbības, un nekas netiek apstiprināts bez tevis. Tālāk Windows prasīs tavu seju, pirksta nospiedumu vai PIN.",
