@@ -45,6 +45,8 @@ export const hu: Words = {
   coach_waiting_clear_no: "Megtartás",
   setup_card_not_approved: (taf: string) => `A(z) ${taf} még nincs beállítva: a Cardját nem hagyták jóvá. Hagyd jóvá a befejezéshez.`,
   setup_not_approved: (taf: string) => `A(z) ${taf} még nincs beállítva: nem hagyták jóvá. Hagyd jóvá a befejezéshez.`,
+  setup_card_not_approved_unnamed: "A taf még nincs beállítva: a Cardját nem hagyták jóvá. Hagyd jóvá a befejezéshez.",
+  setup_not_approved_unnamed: "A taf még nincs beállítva: nem hagyták jóvá. Hagyd jóvá a befejezéshez.",
   approval_no_app_old_iphone: "A tafs ezen iPhone-os verziója nem tud jóváhagyni alkalmazás nélküli tafot. Hagyd jóvá a tafsban Androidon.",
   doing_show: "Mutatok neked egy kártyát…",
   doing_results: "Beállítom, hová mennek az eredmények…",
