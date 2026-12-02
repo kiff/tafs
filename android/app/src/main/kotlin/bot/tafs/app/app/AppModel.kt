@@ -3221,6 +3221,45 @@ class AppModel(
     if (handoff == null) secrets.delete(HANDOFF) else secrets.save(KiffClient.json.encodeToString(AlertHandoff.serializer(), handoff), HANDOFF)
   }
 
+  /**
+   * KIFF's alert target for the account (tafs#206), kept on a step the owner has just confirmed, as iOS's `keepKIFFAlerts`: a
+   * paused run then hears the owner's answer whether or not a phone turned alerts on. tafs cloud is asked first
+   * (`GET /v1/alerts`): one it keeps already, or an answer that can't be read, registers nothing. The registration is a setup
+   * call signed by this phone's device key, with no prompt, as Turn on alerts signs it; the hand-off is kept before anything
+   * else can fail, and given to tafs cloud (`POST /v1/alerts`). Best effort: what doesn't finish is done at the next signed
+   * step, or when alerts are turned on, and nothing here fails the step it follows, not even a hand-off this phone couldn't
+   * keep (it still goes to tafs cloud).
+   */
+  private suspend fun keepKiffAlerts() {
+    val tenant = kiffTenant ?: return
+    if (_state.value.mode != Mode.kiff || _state.value.canAnswerHolds == false) return
+    val generation = accountGeneration
+    val before = kiff.setupSigner
+    try {
+      var handoff = pendingHandoff()
+      if (handoff == null) {
+        val kept = try { cloud.alertsKept() } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
+        if (kept != false || generation != accountGeneration) return
+        val signer = signer
+        kiff.tenant = tenant
+        kiff.setupSigner = { signer.signConfirmed(it) }
+        val target = try { kiff.registerAlertTarget(cloud.alertsUrl) } catch (e: CancellationException) { throw e } catch (_: Exception) { return }
+        if (generation != accountGeneration) return
+        // Kept before anything else can fail: KIFF already signs with this secret.
+        handoff = AlertHandoff(tenant, target)
+        runCatching { keepHandoff(handoff) }
+      }
+      try { cloud.keepAlerts(handoff.target) } catch (e: CancellationException) { throw e } catch (_: Exception) { return }
+      if (generation == accountGeneration) runCatching { keepHandoff(null) }
+    } catch (e: CancellationException) {
+      throw e
+    } catch (_: Exception) {
+      // Anything else (the kept hand-off unreadable, say): the step it follows already succeeded.
+    } finally {
+      kiff.setupSigner = before
+    }
+  }
+
   /** Alerts were turned on on this phone: only then is it registered at launch, so a phone that never asked is never alerted. */
   private fun alertsWanted(): Boolean = secrets.load(ALERTS_ON) == "1"
 
@@ -3954,6 +3993,7 @@ class AppModel(
           }
           claim = draft.id to secret
         }
+        keepKiffAlerts()
         if (!enrolForCoach(::startFailed)) return false
         if (generation != accountGeneration) return false
         claim?.let { (draft, secret) -> setup = cloud.startSetup(draft, secret) }
@@ -4119,6 +4159,7 @@ class AppModel(
         failed(Words.Coach.didntStart(why = ErrorWords.OURS))
         return false
       }
+      keepKiffAlerts()
       cloud.startSetup(draft.id, secret)
     } catch (e: SignerException) {
       if (generation == accountGeneration) notSigned(e, "").takeIf { it.isNotEmpty() }?.let(failed)
@@ -6039,6 +6080,7 @@ class AppModel(
           if (generation != accountGeneration) return Connected.Stopped
           kiff.setupSigner = sign
           kiff.confirmDraft(d.id, d.version)
+          keepKiffAlerts()
         } catch (e: SignerException) {
           note(cardId, notSigned(e, Words.Common.notDoneUnconfirmed))
           return Connected.Stopped
@@ -6553,6 +6595,7 @@ class AppModel(
     if (approved.status != "connected") return Came.Of("not_connected", status = approved.status)
     return try {
       kiff.confirmDraftTogether(k.draft, k.version, signedAt, signature, with = approveHash)
+      keepKiffAlerts()
       Came.Of("confirmed")
     } catch (e: CancellationException) {
       throw e
@@ -6604,6 +6647,7 @@ class AppModel(
     if (given.status != "connected") return Came.Of("not_connected", status = given.status)
     return try {
       kiff.confirmDraftTogether(k.draft, k.version, signedAt, signature, with = keyHash)
+      keepKiffAlerts()
       Came.Of("confirmed")
     } catch (e: CancellationException) {
       throw e
@@ -6740,6 +6784,7 @@ class AppModel(
       "cards" -> {
         val k = asked.kiff ?: return Came.Of("failed", why = "tafs cloud named no draft to confirm")
         kiff.confirmDraft(k.draft, k.version)
+        keepKiffAlerts()
         Came.Of("confirmed")
       }
       else -> {
@@ -8722,6 +8767,7 @@ class AppModel(
         } else {
           held.approvedWithCard = kiff.confirmDraft(draft.id, draft.version, hold).approvedHold(hold.id)
         }
+        keepKiffAlerts()
       } catch (e: SignerException) {
         // The owner backed out before the Card changed: the taf runs again as it was.
         if (generation == accountGeneration) {
