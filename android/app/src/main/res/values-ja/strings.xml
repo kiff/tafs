@@ -1032,6 +1032,12 @@
     <string name="connect_opening_sign_in">サインインを開いています…</string>
     <string name="connect_other_connections">その他の接続</string>
     <string name="connect_other_connections_stay_connected_no">%1$sを使う他のtafはアクセスを保持します。同じアカウントを使う他のtafがなければ、%2$sでサインインが取り消されます。あれば、最後のtafを外したときに取り消されます。</string>
+    <string name="connect_picked_change">アクセスするファイルを選ぶ</string>
+    <string name="connect_picked_changing">ファイルを選んでいます…</string>
+    <string name="connect_picked_not_opened">ファイルを選ぶページが開きませんでした。何も変更されていません。</string>
+    <string name="connect_picked_nothing_picked">ファイルが選ばれませんでした。何も変更されていません。</string>
+    <string name="connect_picked_reaches">アクセスできるファイル：%1$s</string>
+    <string name="connect_picked_sign">%1$sがアクセスできるのは次のファイルのみ：%2$s</string>
     <string name="connect_profile_words_not_read">この接続に関するKIFFの説明を読み込めませんでした。%1$s</string>
     <string name="connect_profile_words_unread">この接続に関するKIFFの説明はまだ読み込まれていません。何も承認されていません。</string>
     <string name="connect_prompt_connect">%1$sを%2$sに接続</string>
@@ -1173,6 +1179,7 @@
     <string name="door_door_removed">この窓口は削除されました。</string>
     <string name="door_doors_turn_pick_press_open">窓口・回して選び、押して開く</string>
     <string name="door_footer">窓口には誰でも連絡できます。%1$sに仕事を頼めるのは登録した人だけで、それ以外はCardが決めます。</string>
+    <string name="door_held_reason_unread">このアプリが読み取れなかった理由で保留されました。送信する前に返信を確認してください。</string>
     <string name="door_hi_like_back_order">こんにちは。注文T-3001の15ドルを返金してほしいです。</string>
     <string name="door_ignore">無視</string>
     <string name="door_key_foot">%1$s。それが確認できたときだけ、その人のメッセージとして扱われます。それ以外の人はノックになります。</string>

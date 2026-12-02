@@ -1072,6 +1072,12 @@
     <string name="connect_opening_sign_in">Нэвтрэх хуудсыг нээж байна…</string>
     <string name="connect_other_connections">Бусад холболт</string>
     <string name="connect_other_connections_stay_connected_no">" %1$s-ийг ашигладаг бусад taf-ууд хандах эрхээ хадгална. Хэрэв тэнд ижил бүртгэлийг өөр taf ашиглахгүй бол нэвтрэлт %2$s дээр хүчингүй болно; үгүй бол сүүлчийнх нь хасагдахад."</string>
+    <string name="connect_picked_change">Хандах файлуудаа сонгох</string>
+    <string name="connect_picked_changing">Файл сонгож байна…</string>
+    <string name="connect_picked_not_opened">Файл сонгох хуудас нээгдсэнгүй. Юу ч өөрчлөгдсөнгүй.</string>
+    <string name="connect_picked_nothing_picked">Файл сонгоогүй. Юу ч өөрчлөгдсөнгүй.</string>
+    <string name="connect_picked_reaches">Зөвхөн эдгээрт хандана: %1$s</string>
+    <string name="connect_picked_sign">%1$s-д зөвхөн эдгээрт хандахыг зөвшөөрөх: %2$s</string>
     <string name="connect_profile_words_not_read">Энэ холболтод зориулсан KIFF-ийн үгсийг уншиж чадсангүй. %1$s</string>
     <string name="connect_profile_words_unread">Энэ холболтод зориулсан KIFF-ийн үгсийг хараахан уншаагүй байна. Юу ч зөвшөөрөгдсөнгүй.</string>
     <string name="connect_prompt_connect">%1$s-ийг %2$s-д холбох</string>
@@ -1221,6 +1227,7 @@
     <string name="door_door_removed">Энэ хаалгыг хассан.</string>
     <string name="door_doors_turn_pick_press_open">Хаалгууд · сонгохын тулд эргүүл, нээхийн тулд дар</string>
     <string name="door_footer">Хаалганд хэн ч бичиж болно. Зөвхөн таны хослуулсан хүмүүс %1$s-д ажил өгч чадах бөгөөд үлдсэнийг нь түүний Card шийднэ.</string>
+    <string name="door_held_reason_unread">Энэ апп уншиж чадаагүй шалтгаанаар түр барьсан. Илгээхээсээ өмнө хариугаа шалгана уу.</string>
     <string name="door_hi_like_back_order">Сайн байна уу, T-3001 захиалгын $15-ыг буцаан авмаар байна.</string>
     <string name="door_ignore">Үл тоох</string>
     <string name="door_key_foot">%1$s. Үүнд таарсан тохиолдолд л мессеж тэдний гэж тооцогдоно; бусад нь зөвхөн тогшино.</string>

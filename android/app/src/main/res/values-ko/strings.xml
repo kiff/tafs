@@ -1032,6 +1032,12 @@
     <string name="connect_opening_sign_in">로그인을 여는 중…</string>
     <string name="connect_other_connections">다른 연결</string>
     <string name="connect_other_connections_stay_connected_no">" %1$s을(를) 쓰는 다른 tafs는 접근 권한을 유지합니다. 같은 계정을 쓰는 다른 taf가 없으면 %2$s에서 로그인이 취소되고, 있으면 마지막 taf를 제거할 때 취소됩니다."</string>
+    <string name="connect_picked_change">접근할 파일 선택</string>
+    <string name="connect_picked_changing">파일 선택 중…</string>
+    <string name="connect_picked_not_opened">파일 선택 페이지가 열리지 않았습니다. 변경된 내용이 없습니다.</string>
+    <string name="connect_picked_nothing_picked">선택한 파일이 없습니다. 변경된 내용이 없습니다.</string>
+    <string name="connect_picked_reaches">접근 가능한 파일: %1$s</string>
+    <string name="connect_picked_sign">%1$s이(가) 다음 파일에만 접근하도록 허용: %2$s</string>
     <string name="connect_profile_words_not_read">이 연결에 대한 KIFF의 설명을 읽지 못했습니다. %1$s</string>
     <string name="connect_profile_words_unread">이 연결에 대한 KIFF의 설명을 아직 읽지 않았습니다. 승인된 것은 없습니다.</string>
     <string name="connect_prompt_connect">%2$s에 %1$s 연결</string>
@@ -1173,6 +1179,7 @@
     <string name="door_door_removed">이 창구는 삭제되었습니다.</string>
     <string name="door_doors_turn_pick_press_open">창구 · 돌려서 고르고 눌러서 열기</string>
     <string name="door_footer">누구나 창구로 연락할 수 있습니다. 내가 등록한 사람만 %1$s에게 작업을 맡길 수 있고, 나머지는 Card가 정합니다.</string>
+    <string name="door_held_reason_unread">이 앱이 읽지 못한 이유로 보류되었습니다. 보내기 전에 답장을 확인하세요.</string>
     <string name="door_hi_like_back_order">안녕하세요, 주문 T-3001에서 $15 환불받고 싶어요.</string>
     <string name="door_ignore">무시</string>
     <string name="door_key_foot">%1$s. 이것이 확인될 때만 그 사람의 메시지로 봅니다. 그 밖의 사람은 노크만 합니다.</string>

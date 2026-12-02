@@ -1,0 +1,1 @@
+- Android: Account › Brand › Change has a colour picker beside each colour: tap the swatch to pick a hue, saturation and brightness, and the field takes the `#rrggbb` it signs ([android-app.md](docs/android-app.md#account--brand-the-brand-kit)).

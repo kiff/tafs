@@ -1,3 +1,4 @@
+import type { Concern } from "./guard.js";
 /**
  * A taf's doors: the places where work reaches it from outside the app, with
  * the answer going back through the same door: an email address, and a
@@ -99,6 +100,13 @@ export interface Door {
    * owner's own address is never held.
    */
   replies?: "ask" | "auto";
+  /**
+   * Whether a proven sender who isn't paired starts a run as a key does (an inbox that answers whoever writes, such as
+   * a support address): only one whose mail the door proves is theirs, never automatic mail, and at most
+   * `DOOR.provenPerSender` a day each and `DOOR.provenPerDay` in all; anyone else, and anyone past those, knocks.
+   * Off unless set, on a door that can prove who writes. Set with a signed step, as the replies are.
+   */
+  provenSenders?: boolean;
   keys: Key[];
   created: string;
   /** A WhatsApp door's number, as the WhatsApp Business Platform names it. */
@@ -136,6 +144,11 @@ export interface Arrival {
   proven: boolean;
   /** The sender check failed: the message only says it's from `from`. */
   spoofed?: boolean;
+  /**
+   * Set: the message says it was sent by a machine (an auto-reply, a bounce, a list or bulk mail, a no-reply sender).
+   * It never starts a run on its own: it can only knock, so two automatic senders never answer each other.
+   */
+  auto?: boolean;
   subject?: string;
   text: string;
   /** Attachments it carried: v1 reads text only, and says so. */
@@ -201,6 +214,8 @@ export interface Sent {
   status: "sent" | "not_sent" | "held";
   why?: string;
   at: string;
+  /** Sent, and part of what was asked still waits for the owner (the taf said FOR_OWNER): the case isn't done. */
+  waits?: true;
 }
 
 /**
@@ -212,8 +227,12 @@ export interface HeldReply {
   reply: Reply;
   text: string;
   at: string;
-  /** What the content check found, for the owner (guard.ts): why it couldn't go on its own. */
+  /** What the content check found, for the owner (guard.ts): why it couldn't go on its own, in English. */
   concerns?: string[];
+  /** The same as codes (guard.ts `Concern`), so each reader gets them in their language. */
+  concern_codes?: Concern[];
+  /** The taf left part of what was asked for the owner (FOR_OWNER): once the owner sends this reply, the message still waits. */
+  partial?: true;
   /**
    * The taf couldn't do what was asked, as it said with CANT_DO and a reason (`no_app`: the app it needs isn't
    * connected; `other`: no tool for it, something failed, or no reason given), or its run stopped before an answer
@@ -221,7 +240,7 @@ export interface HeldReply {
    * connects an app, for `no_app`), and the writer gets nothing until then. `needs_setup`: it needs something only the
    * owner can give, of the kinds in `needs` when it named any.
    */
-  cant_do?: "no_app" | "needs_setup" | "other" | "unfinished";
+  cant_do?: "no_app" | "needs_setup" | "other" | "unfinished" | "partial";
   /** For `needs_setup`, what the taf needs from the owner, from a closed list: never its own words. */
   needs?: Need[];
 }
@@ -263,6 +282,9 @@ export const DOOR = {
   keysPerDay: 20,
   /** And from anyone else, apart, so strangers can't use up the owner's day. */
   othersPerDay: 10,
+  /** On a door that answers any proven sender: runs a day (UTC) from one such sender, and from all of them; past either, a knock. */
+  provenPerSender: 3,
+  provenPerDay: 30,
   /** A message longer than this is cut, and the reply says so. */
   maxChars: 20_000,
   /** And never more than this many bytes, inside what a run takes. */
@@ -294,7 +316,9 @@ export const doorKeys = {
   apiDraft: (tenant: string, taf: string, id: string) => `${tenant}#door-api-draft#${taf}#${id}`,
   doors: (tenant: string, taf: string) => `${tenant}#doors#${taf}`,
   seen: (tenant: string, hash: string) => `${tenant}#door-seen#${hash}`,
-  day: (tenant: string, taf: string, door: string, day: string, who: "keys" | "others") => `${tenant}#door-day#${taf}#${door}#${day}#${who}`,
+  day: (tenant: string, taf: string, door: string, day: string, who: "keys" | "others" | "proven") => `${tenant}#door-day#${taf}#${door}#${day}#${who}`,
+  /** One proven sender's runs on a door that answers any proven sender, that day: by the address's hash. */
+  daySender: (tenant: string, taf: string, door: string, day: string, sender: string) => `${tenant}#door-day-sender#${taf}#${door}#${day}#${sender}`,
   thread: (tenant: string, taf: string, door: string, hash: string) => `${tenant}#door-thread#${taf}#${door}#${hash}`,
   reply: (tenant: string, ref: string) => `${tenant}#door-reply#${ref}`,
   sending: (tenant: string, ref: string) => `${tenant}#door-sending#${ref}`,

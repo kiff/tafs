@@ -1,0 +1,1 @@
+- **Cancel on a vendor's sign-in page ends that sign-in (iPhone, iPad and Mac).** The owner's Cancel there now also tells planque, which refuses the page's link from then on and revokes a sign-in nobody confirmed, so a page finished later connects nothing. A sign-in that never comes back sends nothing, and a connected app keeps its connection. See [planque's API](docs/api.md).

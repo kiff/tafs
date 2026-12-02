@@ -111,7 +111,15 @@ import java.net.URLEncoder
   val why: String = "",
   @SerialName("chosen_by") val chosenBy: String? = null,
   @Serializable(with = LenientBrowsingSwitch::class) val switch: BrowsingSwitch? = null,
+  @Serializable(with = LenientBrowsingRefused::class) val refused: BrowsingRefused? = null,
 )
+
+/**
+ * A site refused this route's hosted browser (a captcha, a bot check, an access-denied or empty page): tafs cloud's line, drawn
+ * as sent, and the sites, in the switch's place (docs/api.md, "A route a site refused has no switch"). Moving the taf to the
+ * owner's Chrome would get past the site's answer, so a refused route never offers the switch.
+ */
+@Serializable data class BrowsingRefused(val words: String = "", val sites: List<String> = emptyList())
 
 /** The other way's button: its word, and what's written in Coach for the owner to send ("Change File invoices to use my Chrome…"). */
 @Serializable data class BrowsingSwitch(val words: SwitchWords = SwitchWords(), val ask: String = "")
@@ -137,8 +145,34 @@ object LenientUnused : LenientOne<Unused>(Unused.serializer(), { it.words.isNotB
 object LenientRemoval : LenientOne<Removal>(Removal.serializer(), { it.words.isNotBlank() })
 object LenientWayLine : LenientOne<WayLine>(WayLine.serializer(), { it.title.isNotBlank() })
 object LenientBrowsingSwitch : LenientOne<BrowsingSwitch>(BrowsingSwitch.serializer(), { it.words.button.isNotBlank() && it.ask.isNotBlank() })
-/** Nothing to draw without the way's title: then the taf's browsing isn't shown. */
-object LenientBrowsing : LenientOne<Browsing>(Browsing.serializer(), { it.wayWords != null })
+/**
+ * Drawn only with tafs cloud's line. The sites are read one by one: one that isn't text, or is blank, is left out, and the line
+ * still shows; each is shown without direction marks.
+ */
+object LenientBrowsingRefused : LenientOne<BrowsingRefused>(BrowsingRefused.serializer(), { it.words.isNotBlank() }) {
+  override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BrowsingRefused? {
+    val o = (decoder as kotlinx.serialization.json.JsonDecoder).decodeJsonElement() as? kotlinx.serialization.json.JsonObject ?: return null
+    fun text(e: kotlinx.serialization.json.JsonElement?) = (e as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
+    val words = text(o["words"])?.takeIf { it.isNotBlank() } ?: return null
+    val sites = (o["sites"] as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { text(it)?.let(KiffMapping::visible)?.trim()?.ifEmpty { null } }
+    return BrowsingRefused(words, sites)
+  }
+}
+
+/**
+ * Nothing to draw without the way's title: then the taf's browsing isn't shown. A `refused` in any shape but null means the
+ * route was refused: no switch, even one sent beside it, and even when the refusal has no words to draw.
+ */
+object LenientBrowsing : LenientOne<Browsing>(Browsing.serializer(), { it.wayWords != null }) {
+  override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): Browsing? {
+    val d = decoder as kotlinx.serialization.json.JsonDecoder
+    val e = d.decodeJsonElement()
+    val read = runCatching { d.json.decodeFromJsonElement(Browsing.serializer(), e) }.getOrNull()?.takeIf { it.wayWords != null }
+      ?: return null
+    val refused = (e as? kotlinx.serialization.json.JsonObject)?.get("refused")
+    return if (refused != null && refused !is kotlinx.serialization.json.JsonNull) read.copy(switch = null) else read
+  }
+}
 
 /** Each site read on its own: one without its name is left out; a health without its line is none, and the site still shows. */
 internal object EachConnectedSite : EachReadable<ConnectedSite>(ConnectedSite.serializer()) {

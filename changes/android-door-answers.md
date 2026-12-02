@@ -1,0 +1,1 @@
+- Android: an email door that can prove who writes has two switches, "answers any proven address" and "sends its replies by itself", in tafs cloud's words. Turning either on asks for your fingerprint; turning it off is a tap.

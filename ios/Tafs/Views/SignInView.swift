@@ -332,6 +332,8 @@ struct SettingsView: View {
                         // Who is signed in, said once: an account named after its owner's email
                         // (a Solo account) has no second line. Its id is on the account's own screen.
                         if let email = AccountLines.signedInAs(account) { LabeledContent(Words.Settings.signedInAs, value: email) }
+                        // Account › Brand: the signed brand kit, in tafs cloud's words; shown once its read gives a title.
+                        BrandRow()
                     }
                 }
                 if model.mode == .kiff {

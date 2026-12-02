@@ -1072,6 +1072,12 @@
     <string name="connect_opening_sign_in">A bejelentkezés megnyitása…</string>
     <string name="connect_other_connections">Egyéb kapcsolatok</string>
     <string name="connect_other_connections_stay_connected_no">" A többi taf, amely ezt használja (%1$s), megtartja a hozzáférését. Ha ott egyetlen másik taf sem használja ugyanazt a fiókot, a bejelentkezés visszavonásra kerül itt: %2$s; egyébként akkor, amikor az utolsót is eltávolítod."</string>
+    <string name="connect_picked_change">Válaszd ki, mely fájlokat éri el</string>
+    <string name="connect_picked_changing">Fájlok kiválasztása…</string>
+    <string name="connect_picked_not_opened">A fájlválasztó oldal nem nyílt meg. Semmi sem változott.</string>
+    <string name="connect_picked_nothing_picked">Nem választottál fájlt. Semmi sem változott.</string>
+    <string name="connect_picked_reaches">Csak ezeket éri el: %1$s</string>
+    <string name="connect_picked_sign">%1$s csak ezeket érheti el: %2$s</string>
     <string name="connect_profile_words_not_read">A KIFF szövegét ehhez a kapcsolathoz nem sikerült beolvasni. %1$s</string>
     <string name="connect_profile_words_unread">A KIFF szövege ehhez a kapcsolathoz még nincs beolvasva. Semmi sem lett jóváhagyva.</string>
     <string name="connect_prompt_connect">%1$s csatlakoztatása ehhez: %2$s</string>
@@ -1221,6 +1227,7 @@
     <string name="door_door_removed">Ez az ajtó el lett távolítva.</string>
     <string name="door_doors_turn_pick_press_open">Ajtók · forgasd a kiválasztáshoz, nyomd meg a megnyitáshoz</string>
     <string name="door_footer">Egy ajtóra bárki írhat. Csak az általad párosított emberek adhatnak munkát neki (%1$s), a többit a Cardja dönti el.</string>
+    <string name="door_held_reason_unread">Olyan okból tartottuk vissza, amelyet ez az app nem tudott beolvasni. Küldés előtt ellenőrizd a választ.</string>
     <string name="door_hi_like_back_order">Üdv, szeretnék 15 dollárt visszakapni a T-3001-es rendelésből.</string>
     <string name="door_ignore">Figyelmen kívül hagyás</string>
     <string name="door_key_foot">%1$s. Egy üzenet csak akkor számít az övének, ha ez teljesül; bárki más csak kopog.</string>

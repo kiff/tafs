@@ -926,13 +926,78 @@ final class KIFFClient {
                     once = ((try? c.decodeIfPresent(Bool.self, forKey: .once)) ?? nil) ?? false
                 }
             }
+            /// One of the Solo plans KIFF lists (contracts/kiff-usage-plans.json, copied from KIFF's own test): Solo,
+            /// Solo Plus, Solo Max, in KIFF's order and words. The phone buys none of them here: the products, the
+            /// change and Google's replacement mode aren't read, and the plan the account is on is only ever KIFF's.
+            struct Plan: Decodable, Equatable, Identifiable {
+                let id: String
+                /// "Solo Plus", as KIFF names it.
+                let name: String
+                /// KIFF's line for it ("3,000 credits a month"), in the person's language.
+                let line: String
+                /// The plan the account is on, as KIFF marks it: never the app's own reading.
+                var current = false
+                /// What changing to it does, in KIFF's words ("Your new monthly credits start now."); none for the current.
+                var changeNote: String? = nil
+                enum CodingKeys: String, CodingKey { case id, name, line, current, changeNote = "change_note" }
+
+                init(id: String, name: String, line: String, current: Bool = false, changeNote: String? = nil) {
+                    self.id = id; self.name = name; self.line = line; self.current = current; self.changeNote = changeNote
+                }
+
+                init(from decoder: Decoder) throws {
+                    let c = try decoder.container(keyedBy: CodingKeys.self)
+                    id = try c.decode(String.self, forKey: .id)
+                    // A plan with nothing visible to name it or say what it gives is no row: left out, never drawn blank.
+                    guard let name = Self.words(try c.decode(String.self, forKey: .name)), let line = Self.words(try c.decode(String.self, forKey: .line)) else {
+                        throw DecodingError.dataCorrupted(.init(codingPath: c.codingPath, debugDescription: "a plan with a blank name or line"))
+                    }
+                    self.name = name
+                    self.line = line
+                    current = ((try? c.decodeIfPresent(Bool.self, forKey: .current)) ?? nil) ?? false
+                    changeNote = Self.words((try? c.decodeIfPresent(String.self, forKey: .changeNote)) ?? nil)
+                }
+
+                /// A line of KIFF's as drawn: no direction character, and none at all when nothing visible is left.
+                static func words(_ value: String?) -> String? {
+                    guard let value else { return nil }
+                    let clean = KIFFMapping.visible(value)
+                    return clean.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : clean
+                }
+            }
+
+            /// KIFF's lines beside the plans: that unused monthly credits end with the month, and, for a plan another
+            /// store bills, where it's changed.
+            struct PlansWords: Decodable, Equatable {
+                var noRollover: String? = nil
+                var billedElsewhere: String? = nil
+                enum CodingKeys: String, CodingKey { case noRollover = "no_rollover", billedElsewhere = "billed_elsewhere" }
+
+                init(noRollover: String? = nil, billedElsewhere: String? = nil) {
+                    self.noRollover = noRollover; self.billedElsewhere = billedElsewhere
+                }
+
+                init(from decoder: Decoder) throws {
+                    let c = try decoder.container(keyedBy: CodingKeys.self)
+                    noRollover = Plan.words((try? c.decodeIfPresent(String.self, forKey: .noRollover)) ?? nil)
+                    billedElsewhere = Plan.words((try? c.decodeIfPresent(String.self, forKey: .billedElsewhere)) ?? nil)
+                }
+            }
+
             var appAccountToken: UUID? = nil
             let soloProduct: String
             var packs: [Pack] = []
-            enum CodingKeys: String, CodingKey { case appAccountToken = "app_account_token", soloProduct = "solo_product", packs }
+            /// The Solo plans, read leniently: a row that doesn't read is left out, never the store. While KIFF's tiers
+            /// are off, Solo alone or nothing, and Plan & usage shows no plans (`tiers`).
+            var plans: [Plan] = []
+            var plansWords: PlansWords? = nil
+            enum CodingKeys: String, CodingKey {
+                case appAccountToken = "app_account_token", soloProduct = "solo_product", packs, plans, plansWords = "plans_words"
+            }
 
-            init(appAccountToken: UUID? = nil, soloProduct: String, packs: [Pack] = []) {
+            init(appAccountToken: UUID? = nil, soloProduct: String, packs: [Pack] = [], plans: [Plan] = [], plansWords: PlansWords? = nil) {
                 self.appAccountToken = appAccountToken; self.soloProduct = soloProduct; self.packs = packs
+                self.plans = plans; self.plansWords = plansWords
             }
 
             init(from decoder: Decoder) throws {
@@ -940,6 +1005,15 @@ final class KIFFClient {
                 appAccountToken = (try? c.decodeIfPresent(UUID.self, forKey: .appAccountToken)) ?? nil
                 soloProduct = try c.decode(String.self, forKey: .soloProduct)
                 packs = ((try? c.decodeIfPresent([LenientItem<Pack>].self, forKey: .packs)) ?? nil)?.compactMap(\.value) ?? []
+                plans = ((try? c.decodeIfPresent([LenientItem<Plan>].self, forKey: .plans)) ?? nil)?.compactMap(\.value) ?? []
+                plansWords = (try? c.decodeIfPresent(PlansWords.self, forKey: .plansWords)) ?? nil
+            }
+
+            /// The plans Plan & usage shows: only when KIFF lists more than Solo (its tiers are on) and marks exactly one
+            /// as the account's, each id once; otherwise none, and Plan & usage reads as it did before tiers.
+            var tiers: [Plan] {
+                guard plans.count > 1, plans.filter(\.current).count == 1, Set(plans.map(\.id)).count == plans.count else { return [] }
+                return plans
             }
 
             /// Every product the App Store is asked for.
@@ -1359,6 +1433,15 @@ final class KIFFClient {
         }
         /// Every Card's lines in one list (`cardLines`).
         var lines: [String] { cardLines.flatMap { $0 } }
+        /// A Card the owner reads opens a category KIFF didn't word: one of its Cards (`DraftCard.opensUnworded`),
+        /// the Card in force one revises, read as "now", or a Card it retires. As the Mac's.
+        var opensUnworded: Bool {
+            (cards ?? []).contains { $0.opensUnworded || $0.current?.opensUnworded == true }
+                || (retires ?? []).contains { $0.current?.opensUnworded == true }
+        }
+        /// A draft not yet signed whose Cards open a category KIFF didn't word: it's never drawn or signed. One already
+        /// signed is read as it is (its status, its Cards issued): nothing is signed from it again. As Android's.
+        var refusedUnworded: Bool { opensUnworded && !signed }
 
         /// "Refunds assistant's Card": the name it was submitted with, never its agent id
         /// (kiff/tafs#94).
@@ -1384,8 +1467,28 @@ final class KIFFClient {
             var resources: Resources?
             var entityStates: [String]?
             var nextSteps: [String]?
+            /// The categories of call the grant opens (KIFF's `opens`: irreversible, delete or money), each refused
+            /// until opened. Read only to know a Card opens something: the app never words an opening itself, so a
+            /// Card that opens one is shown, and signed, only in KIFF's own words (`DraftCard.opensUnworded`).
+            var opens: [Opening]?
+            /// A purchase rule on the grant (KIFF's `purchase`: what it may buy, how often, asking each time or not). Read only
+            /// to know it's there: the app never words a purchase rule itself, so a Card with one is shown, and signed, only
+            /// in KIFF's own words, as an opening is (`DraftCard.opensUnworded`).
+            var purchase: Present?
+            /// A term read only for being there: any value but null.
+            struct Present: Decodable, Equatable {
+                init() {}
+                init(from decoder: Decoder) throws {}
+            }
+            /// One opening: its class, and when set, only for calls whose `argument` is `value`.
+            struct Opening: Decodable, Equatable {
+                let kind: String
+                var argument: String?
+                var value: String?
+                enum CodingKeys: String, CodingKey { case kind = "class", argument, value }
+            }
             enum CodingKeys: String, CodingKey {
-                case action, title, perActionMax = "per_action_max", resources, entityStates = "entity_states", nextSteps = "next_steps"
+                case action, title, perActionMax = "per_action_max", resources, entityStates = "entity_states", nextSteps = "next_steps", opens, purchase
             }
         }
         struct Aggregate: Decodable, Equatable {
@@ -1454,10 +1557,27 @@ final class KIFFClient {
                 case subject, subjects, domain, environment, location, validFrom = "valid_from", validUntil = "valid_until"
             }
             var lines: [String] { DraftCard(grants: grants, aggregates: aggregates, onExceed: onExceed, kiffLines: kiffLines).lines }
+            /// These terms open a category KIFF didn't word (`DraftCard.opensUnworded`).
+            var opensUnworded: Bool { DraftCard(grants: grants, aggregates: aggregates, onExceed: onExceed, kiffLines: kiffLines).opensUnworded }
         }
 
         /// Past a limit, the call asks the owner first: the lines say so.
         var asksPastLimits: Bool { onExceed == "owner" }
+
+        /// The Card opens a category of call (irreversible, delete or money), limits an action to some values
+        /// (`resources`: the recipients a mail may go to), or carries a purchase rule, and KIFF sent no words for it. The app's own lines never word
+        /// an opening or a scope, so drawn from them the owner would sign what can't be undone, what moves money, or
+        /// who a taf may write to, without reading it. Such a draft is never shown or signed (`KIFFClient.draft`).
+        var opensUnworded: Bool {
+            kiffShown.isEmpty && (grants ?? []).contains { !($0.opens ?? []).isEmpty || $0.resources != nil || $0.purchase != nil }
+        }
+
+        /// KIFF's lines as the signing screens draw them: `visible` (no direction character, so a name in a line can't
+        /// reorder how an amount beside it looks; any other control character a space), and a line left blank dropped.
+        /// Lines that are all blank count as none, so the Card is worded by the app, or refused as unworded.
+        var kiffShown: [String] {
+            (kiffLines ?? []).map(KIFFMapping.visible).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        }
 
         /// The lines the owner approves, in their words (kiff/tafs#94): "Refund a payment: up
         /// to €100.00 each", "€1,000.00 in total a day", "20 calls a day"; on a Card that asks
@@ -1482,7 +1602,8 @@ final class KIFFClient {
         /// The lines, where a grant whose name is in `alike` (from every Card the owner reads
         /// together) adds its action in words.
         func lines(alike: Set<String>) -> [String] {
-            if let kiffLines, !kiffLines.isEmpty { return kiffLines }
+            let shown = kiffShown
+            if !shown.isEmpty { return shown }
             var out: [String] = []
             for g in grants ?? [] {
                 let name = KIFFMapping.name(g.action, title: g.title)
@@ -1523,16 +1644,63 @@ final class KIFFClient {
         return try await send("POST", "/v1/me/agent-drafts", body: Body(agentID: agentID, label: label))
     }
 
-    /// A draft as it is now: has someone confirmed it since it was submitted?
+    /// A draft as it is now: has someone confirmed it since it was submitted? One whose Card opens a category
+    /// without KIFF's words for it is refused here (`CardWordsMissing`), so no path draws or signs it: Coach's
+    /// setup, a version's switch, a trial, or allow from now on. As Android's and the Mac's.
     func draft(id: String) async throws -> AgentDraft {
-        try await send("GET", "/v1/me/agent-drafts/\(escaped(id))")
+        let draft: AgentDraft = try await send("GET", "/v1/me/agent-drafts/\(escaped(id))")
+        if draft.refusedUnworded { throw CardWordsMissing() }
+        return draft
+    }
+
+    /// Coach's own Cards, as tafs cloud built the draft's body (`{"cards": […]}`), against the lines of KIFF's preview of
+    /// them that the step drew, Card for Card: fewer Cards drawn with lines than the body holds, or a Card that opens a
+    /// category or is scoped (`resources`) with none of KIFF's lines drawn for it, is never signed. A body that doesn't read
+    /// is never signed either.
+    /// These Cards go to KIFF without being read back through `draft(id:)`, so they're checked here before the Face ID,
+    /// as the drafts the phone reads are (`opensUnworded`), and as Android's and the Mac's.
+    nonisolated static func cardsUnworded(body: Data, drawn: [[String]]) -> Bool {
+        guard let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any] else { return true }
+        guard let raw = object["cards"] else { return false }
+        guard let cards = raw as? [[String: Any]] else { return true }
+        // A preview drops a Card it can't word, so its Cards would no longer line up with the body's: fewer Cards drawn
+        // with lines than the body holds is refused whatever they grant, since the owner would sign Cards they didn't read.
+        let readable = drawn.filter { lines in lines.contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
+        if readable.count < cards.count { return true }
+        for (i, card) in cards.enumerated() {
+            // Grants that aren't a list of objects aren't a Card KIFF drafted: never read as no grants, so never a Card
+            // that needs no words.
+            var grants: [[String: Any]] = []
+            if let listed = card["grants"], !(listed is NSNull) {
+                guard let objects = listed as? [[String: Any]] else { return true }
+                grants = objects
+            }
+            // An opening that isn't a list isn't a Card KIFF drafted: nothing is signed.
+            if grants.contains(where: { g in g["opens"].map { !($0 is NSNull) && !($0 is [Any]) } ?? false }) { return true }
+            let worded = grants.allSatisfy { grant in
+                let opens = (grant["opens"] as? [Any]).map { !$0.isEmpty } ?? false
+                let scoped = grant["resources"].map { !($0 is NSNull) } ?? false
+                return !opens && !scoped
+            }
+            if worded { continue }
+            if i >= drawn.count || drawn[i].allSatisfy({ $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) { return true }
+        }
+        return false
+    }
+
+    /// A draft refused because a Card opens a category KIFF sent no words for: its reason, in the owner's words,
+    /// is what the card or the version says after "couldn't be read". Nothing was approved.
+    struct CardWordsMissing: LocalizedError, Equatable {
+        var errorDescription: String? { Words.Approval.cardWordsMissing }
     }
 
     /// A draft and its bytes as KIFF sent them, for the check that reads every key of its Cards before the phone signs it
     /// (`HoldAllow.keysKnown`, docs/allow-from-now-on.md).
     func draftRaw(id: String) async throws -> (draft: AgentDraft, raw: Data) {
         let raw: RawBody = try await send("GET", "/v1/me/agent-drafts/\(escaped(id))")
-        return (try Self.decoder.decode(AgentDraft.self, from: raw.data), raw.data)
+        let draft = try Self.decoder.decode(AgentDraft.self, from: raw.data)
+        if draft.refusedUnworded { throw CardWordsMissing() }
+        return (draft, raw.data)
     }
 
     /// Confirms a draft another agent submitted, exactly the version the owner was shown:

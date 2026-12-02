@@ -1072,6 +1072,12 @@
     <string name="connect_opening_sign_in">იხსნება შესვლა…</string>
     <string name="connect_other_connections">სხვა კავშირები</string>
     <string name="connect_other_connections_stay_connected_no">" სხვა taf-ები, რომლებიც %1$s-ს იყენებენ, წვდომას ინარჩუნებენ. თუ სხვა taf იმავე ანგარიშს იქ არ იყენებს, შესვლა უქმდება %2$s-თან; სხვაგვარად, როცა ბოლო ამოიღება."</string>
+    <string name="connect_picked_change">აირჩიეთ ფაილები, რომლებზეც წვდომა აქვს</string>
+    <string name="connect_picked_changing">ფაილების არჩევა…</string>
+    <string name="connect_picked_not_opened">ფაილების არჩევის გვერდი არ გაიხსნა. არაფერი შეცვლილა.</string>
+    <string name="connect_picked_nothing_picked">ფაილი არ აირჩიეთ. არაფერი შეცვლილა.</string>
+    <string name="connect_picked_reaches">წვდომა აქვს მხოლოდ: %1$s</string>
+    <string name="connect_picked_sign">%1$s-ს მიეცით წვდომა მხოლოდ: %2$s</string>
     <string name="connect_profile_words_not_read">KIFF-ის სიტყვები ამ კავშირისთვის ვერ წაიკითხა. %1$s</string>
     <string name="connect_profile_words_unread">KIFF-ის სიტყვები ამ კავშირისთვის ჯერ წაკითხული არ არის. არაფერი დამტკიცებულა.</string>
     <string name="connect_prompt_connect">დააკავშირეთ %1$s და %2$s</string>
@@ -1221,6 +1227,7 @@
     <string name="door_door_removed">ეს კარი ამოღებულია.</string>
     <string name="door_doors_turn_pick_press_open">კარები · შეატრიალეთ ასარჩევად, დააჭირეთ გასახსნელად</string>
     <string name="door_footer">კარზე ნებისმიერს შეუძლია წერა. მხოლოდ დაწყვილებულ ადამიანებს შეუძლიათ %1$s-ისთვის სამუშაოს მიცემა, დანარჩენს კი მისი Card წყვეტს.</string>
+    <string name="door_held_reason_unread">შეჩერებულია მიზეზით, რომლის წაკითხვაც ამ აპმა ვერ შეძლო. გაგზავნამდე გადაამოწმეთ პასუხი.</string>
     <string name="door_hi_like_back_order">გამარჯობა, მინდა 15 $ დამიბრუნდეს შეკვეთაზე T-3001.</string>
     <string name="door_ignore">უგულებელყავით</string>
     <string name="door_key_foot">%1$s. შეტყობინება მათად ითვლება მხოლოდ მაშინ, როცა ეს მართალია; დანარჩენი აკაკუნებს.</string>

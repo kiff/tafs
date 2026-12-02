@@ -1,0 +1,4 @@
+• Approving a taf with no app connected now says what that means: it can't act in any app or move money.
+• A taf that works from its doors and its chat now says so.
+• A reply held for you now shows why it waits, before you send it.
+• Hidden characters can no longer change how a taf's health lines, its fix buttons or your connected apps read.

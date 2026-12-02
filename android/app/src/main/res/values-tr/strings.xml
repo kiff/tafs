@@ -1072,6 +1072,12 @@
     <string name="connect_opening_sign_in">Oturum açma açılıyor…</string>
     <string name="connect_other_connections">Diğer bağlantılar</string>
     <string name="connect_other_connections_stay_connected_no">" %1$s kullanan diğer tafs erişimini korur. Orada aynı hesabı kullanan başka taf yoksa oturum açma %2$s tarafında iptal edilir; aksi halde sonuncusu kaldırıldığında."</string>
+    <string name="connect_picked_change">Erişeceği dosyaları seç</string>
+    <string name="connect_picked_changing">Dosyalar seçiliyor…</string>
+    <string name="connect_picked_not_opened">Dosya seçme sayfası açılmadı. Hiçbir şey değişmedi.</string>
+    <string name="connect_picked_nothing_picked">Hiç dosya seçilmedi. Hiçbir şey değişmedi.</string>
+    <string name="connect_picked_reaches">Yalnızca şunlara erişir: %1$s</string>
+    <string name="connect_picked_sign">%1$s yalnızca şunlara erişebilsin: %2$s</string>
     <string name="connect_profile_words_not_read">KIFF\'in bu bağlantı için sözleri okunamadı. %1$s</string>
     <string name="connect_profile_words_unread">KIFF\'in bu bağlantı için sözleri henüz okunmadı. Hiçbir şey onaylanmadı.</string>
     <string name="connect_prompt_connect">%1$s uygulamasını şuna bağla: %2$s</string>
@@ -1221,6 +1227,7 @@
     <string name="door_door_removed">Bu kapı kaldırıldı.</string>
     <string name="door_doors_turn_pick_press_open">Kapılar · seçmek için çevirin, açmak için basın</string>
     <string name="door_footer">Bir kapıya herkes yazabilir. %1$s taf\'ına yalnızca eşleştirdiğiniz kişiler iş verebilir, gerisine Card\'ı karar verir.</string>
+    <string name="door_held_reason_unread">Bu uygulamanın okuyamadığı bir nedenle bekletildi. Göndermeden önce yanıtı kontrol edin.</string>
     <string name="door_hi_like_back_order">Merhaba, T-3001 numaralı siparişin 15 $ iadesini istiyorum.</string>
     <string name="door_ignore">Yoksay</string>
     <string name="door_key_foot">%1$s. Bir mesaj yalnızca bu geçerliyse onlardan sayılır; başka herkes kapıyı çalar.</string>

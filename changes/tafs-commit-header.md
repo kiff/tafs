@@ -1,0 +1,1 @@
+- tafs cloud: every answer names the commit that served it (`tafs-commit`), and a deploy checks the new commit answers before it passes.

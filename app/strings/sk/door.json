@@ -98,6 +98,7 @@
   "door.door_removed": "Tieto dvere boli odstránené.",
   "door.doors_turn_pick_press_open": "Dvere · otočením vyberte, stlačením otvorte",
   "door.footer": "Na dvere môže písať ktokoľvek. Prácu {taf} môžu dávať len ľudia, ktorých spárujete, a o zvyšku rozhoduje jeho Card.",
+  "door.held_reason_unread": "Zadržané z dôvodu, ktorý táto aplikácia nedokázala prečítať. Pred odoslaním odpoveď skontrolujte.",
   "door.hi_like_back_order": "Dobrý deň, chcel by som vrátiť 15 $ za objednávku T-3001.",
   "door.ignore": "Ignorovať",
   "door.key.foot": "{how}. Správa sa počíta za ich, len keď to platí; ktokoľvek iný len klope.",

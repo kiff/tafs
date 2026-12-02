@@ -1,0 +1,1 @@
+- tafs cloud: an account's brand kit (Account > Brand): sender name, signature, company details, footer, colours, links to its own site or app store pages, and a logo drawn again as a PNG. Each version takes effect only signed with your fingerprint, over the hash of exactly what you saw; mail doesn't use it yet ([docs/api.md](../docs/api.md)).

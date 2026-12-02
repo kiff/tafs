@@ -118,6 +118,12 @@ data class SetupComponent(
   @SerialName("taf_id") val tafId: String? = null,
   /** A `door` card's draft (Coach's `taf_door_api`), read from tafs cloud by this id with [tafId]: the card carries no words of Coach's. */
   @SerialName("draft_id") val draftId: String? = null,
+  /**
+   * On a taf with no app's approval (a `draft`, no `grant`): the version of KIFF's draft that tafs cloud read when it gave the card
+   * its words (docs/api.md). Approve sends it as `shown_draft`, so a draft changed since is read again, never approved under the
+   * old card's words.
+   */
+  @SerialName("draft_version") val draftVersion: String? = null,
   /** A `knob` card's dial version: the card is drawn from that taf's knob `draft` while it's this version. */
   val version: Int? = null,
   val tools: List<String>? = null,

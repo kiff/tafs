@@ -1112,6 +1112,12 @@
     <string name="connect_opening_sign_in">Otvaranje prijave…</string>
     <string name="connect_other_connections">Ostale veze</string>
     <string name="connect_other_connections_stay_connected_no">" Ostali tafovi koji koriste aplikaciju %1$s zadržavaju svoj pristup. Ako nijedan drugi taf tamo ne koristi isti nalog, prijava se opoziva kod pružatelja %2$s; inače, kad se ukloni poslednji."</string>
+    <string name="connect_picked_change">Izaberi datoteke kojima pristupa</string>
+    <string name="connect_picked_changing">Biranje datoteka…</string>
+    <string name="connect_picked_not_opened">Stranica za izbor datoteka se nije otvorila. Ništa se nije promenilo.</string>
+    <string name="connect_picked_nothing_picked">Nije izabrana nijedna datoteka. Ništa se nije promenilo.</string>
+    <string name="connect_picked_reaches">Pristupa samo: %1$s</string>
+    <string name="connect_picked_sign">Dozvoli da %1$s pristupa samo: %2$s</string>
     <string name="connect_profile_words_not_read">KIFF-ove reči za ovu vezu nije bilo moguće pročitati. %1$s</string>
     <string name="connect_profile_words_unread">KIFF-ove reči za ovu vezu još nisu pročitane. Ništa nije odobreno.</string>
     <string name="connect_prompt_connect">Povežite %1$s s: %2$s</string>
@@ -1269,6 +1275,7 @@
     <string name="door_door_removed">Ova su vrata uklonjena.</string>
     <string name="door_doors_turn_pick_press_open">Vrata · okrenite za odabir, pritisnite za otvaranje</string>
     <string name="door_footer">Na vrata može pisati svatko. Samo ljudi koje uparite mogu tafu %1$s davati posao, a ostalo odlučuje njegov Card.</string>
+    <string name="door_held_reason_unread">Zadržano iz razloga koji ova aplikacija nije mogla da pročita. Proverite odgovor pre slanja.</string>
     <string name="door_hi_like_back_order">Bok, htio bih natrag 15 $ za porudžbinu T-3001.</string>
     <string name="door_ignore">Zanemarite</string>
     <string name="door_key_foot">%1$s. Poruka se naloga kao njihova samo kad to važi; svi ostali kucaju.</string>

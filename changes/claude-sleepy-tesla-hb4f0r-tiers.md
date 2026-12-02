@@ -1,0 +1,1 @@
+- **Plan & usage on iPhone and iPad lists Solo, Solo Plus and Solo Max** in KIFF's words, with the plan you're on marked, once KIFF offers them. A plan the App Store bills is changed on Apple's own Subscriptions page (Manage); a plan Google Play bills says where it's changed. ([accounts.md](docs/accounts.md#in-the-apps))

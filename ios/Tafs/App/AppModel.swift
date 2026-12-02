@@ -1772,7 +1772,7 @@ final class AppModel: ObservableObject {
         planque.signer = { try signer.signConfirmed($0) }
         defer { planque.signer = nil }
         do { try await planque.removeChrome(chrome.id) } catch {
-            chromesError = Words.Common.didntGoThrough(what: "\(Words.Chrome.removeNamed(name: chrome.name))", why: "\(error.localizedDescription)")
+            chromesError = Words.Common.didntGoThrough(what: "\(Words.Chrome.removeNamed(name: chrome.shownName))", why: "\(error.localizedDescription)")
             return
         }
         await refreshChromes()
@@ -1788,12 +1788,12 @@ final class AppModel: ObservableObject {
         let signer = self.signer
         // The sites signed again are the ones this phone's own signature verifies for the Chrome it uses now, never what planque says.
         guard let sites = ChromeSwitch.signedSites(of: grant, phoneKey: signer.approvalPublicKeyDER) else {
-            chromesError = Words.Common.didntGoThrough(what: "\(Words.Chrome.switchPrompt(name: chrome.name))",
+            chromesError = Words.Common.didntGoThrough(what: "\(Words.Chrome.switchPrompt(name: chrome.shownName))",
                                                        why: "\(PlanqueClient.PlanqueError.digestMismatch.localizedDescription)")
             return false
         }
         let gen = accountGeneration
-        let reason = Words.Chrome.switchPrompt(name: chrome.name)
+        let reason = Words.Chrome.switchPrompt(name: chrome.shownName)
         let signature: String
         do {
             let der = try await signer.signApproval(try ChromePairing.switchBytes(to: chrome.id, grant: grant.id, sites: sites), reason: reason)
@@ -2531,6 +2531,14 @@ final class AppModel: ObservableObject {
             coachToolsError = Words.Version.outOfDateCard
             return false
         }
+        // Coach's Cards are signed from the body as their preview draws them: a Card that opens a category or is scoped
+        // with none of KIFF's lines drawn for it, or one the preview leaves out, is never signed (`KIFFClient.cardsUnworded`).
+        // Refused here, before the Face ID and before the batch goes in, as Android's Give: nothing of the step is sent.
+        let drafts = [tools.together?.draft.map { ($0.body, $0.cards.map(\.lines)) }, tools.card.map { ($0.body, $0.cards.map(\.lines)) }]
+        if drafts.compactMap({ $0 }).contains(where: { KIFFClient.cardsUnworded(body: $0.0, drawn: $0.1) }) {
+            coachToolsError = Words.Approval.cardWordsMissing
+            return false
+        }
         // The one confirmation: it gives Coach its Cards, and the connections go under it.
         do {
             // The sheet says why it asks: the Card bounds what Coach can do. A Mac's Touch ID continues its own "tafs is trying to".
@@ -2549,6 +2557,7 @@ final class AppModel: ObservableObject {
             // tafs cloud's pair (kiff/tafs#881): the batch and Coach's Cards under this one Face ID,
             // signed once by the approval key. Coach exists, so nothing is claimed after it.
             if let pair = tools.together, let connect = pair.connect, let draft = pair.draft, !approvalKeyUnheld {
+                if KIFFClient.cardsUnworded(body: draft.body, drawn: draft.cards.map(\.lines)) { throw KIFFClient.CardWordsMissing() }
                 _ = try await sendTogether(connect, draft, tenant: tenant, gen: gen)
                 guard gen == accountGeneration else { return false }
                 await loadCoachTools()
@@ -2568,7 +2577,10 @@ final class AppModel: ObservableObject {
                     return false
                 }
             }
-            if let card = tools.card { try await kiff.submitDraft(card.body) }
+            if let card = tools.card {
+                if KIFFClient.cardsUnworded(body: card.body, drawn: card.cards.map(\.lines)) { throw KIFFClient.CardWordsMissing() }
+                try await kiff.submitDraft(card.body)
+            }
         } catch {
             if gen == accountGeneration { coachToolsError = Words.Coach.toolsNotGiven(why: error.localizedDescription) }
             return false
@@ -8240,7 +8252,7 @@ final class AppModel: ObservableObject {
                 if approved.status == "signed_in", let code = approved.confirmCode {
                     connectStep = Words.Coach.checkingSignIn
                     defer { connectStep = nil }
-                    let confirmed = try await inWindow { try await planque.confirm(grantID: grant.id, code: code) }
+                    let confirmed = try await inWindow { try await self.confirmSignIn(grantID: grant.id, vendor: grant.vendor, code: code) }
                     await refreshConnections()
                     guard gen == accountGeneration else { return nil }
                     guard confirmed.connected || confirmed.listed else {
@@ -8268,7 +8280,7 @@ final class AppModel: ObservableObject {
                 return grant.marked(connected: true)
             }
             vendorSignedIn = true
-            let back = try await vendorSignIn.signIn(at: signInURL)
+            let back = try await signInAtVendor(signInURL, grantID: grant.id)
             guard let signedIn = PlanqueClient.signedIn(from: back), signedIn.grant == grant.id, signedIn.tenant == tenant else {
                 lastError = Words.Connect.noConfirmationCode(vendor: "\(grant.vendor)")
                 return nil
@@ -8278,7 +8290,7 @@ final class AppModel: ObservableObject {
             // never because the page closed.
             connectStep = Words.Coach.checkingSignIn
             defer { connectStep = nil }
-            connected = try await inWindow { try await planque.confirm(grantID: grant.id, code: signedIn.code) }
+            connected = try await inWindow { try await self.confirmSignIn(grantID: grant.id, vendor: grant.vendor, code: signedIn.code) }
         } catch VendorSignIn.SignInError.cancelled {
             lastError = Words.Connect.signInClosedNothingConnected
             await refreshConnections()
@@ -9608,6 +9620,7 @@ final class AppModel: ObservableObject {
 
     private func startCoachTogether(_ start: TafsCloud.CoachStart, tenant: String, gen: Int) async throws -> TafsCloud.CloudTaf? {
         guard let draftRequest = start.draft else { return nil }
+        if KIFFClient.cardsUnworded(body: draftRequest.body, drawn: draftRequest.cards.map(\.lines)) { throw KIFFClient.CardWordsMissing() }
         let draft: KIFFClient.AgentDraft
         if start.together, let connectRequest = start.connect {
             guard let sent = try await sendTogether(connectRequest, draftRequest, tenant: tenant, gen: gen) else { return nil }
@@ -10257,6 +10270,9 @@ final class AppModel: ObservableObject {
 
     /// Whether a card's grant isn't read yet: it names none, or planque hasn't listed it.
     private func grantUnread(_ c: SetupComponent) -> Bool {
+        // A taf with no app has no grant to read: tafs cloud's checked words are its reading. Without them it still waits,
+        // and a minute on it says it couldn't be read, with no Approve.
+        if c.isNoApp { return c.noAppWords == nil }
         guard let g = c.grant else { return true }
         return !grants.contains { $0.id == g }
     }
@@ -10475,9 +10491,17 @@ final class AppModel: ObservableObject {
     }
 
     private func approveAsked(_ component: SetupComponent, shown: String?, shownDraft: String?) async {
-        guard let grantID = component.grant, let s = setupTaf else { return }
         // A view-only session approves nothing: say why on the card, before any Face ID or Touch ID.
         if mode == .kiff && approvalViewOnly { cardNotes[component.id] = approvalKeyLostWords; return }
+        // A taf with no app (docs/api.md): its card names KIFF's draft and no grant, and its Approve signs that draft alone,
+        // only on tafs cloud's mark and words (`noAppWords`) and at the version they were read at. A card that merely lacks a
+        // grant is never approved on that alone. As Android's `approveCoach`.
+        let noApp = component.isNoApp
+        // tafs cloud's words and this phone's own read of KIFF's draft must agree: no Card, unsigned, at the words' version.
+        let noAppWords = component.noAppApprovable(draft: component.draft.flatMap { setupDrafts[$0] })
+        if noApp && noAppWords == nil { cardNotes[component.id] = Words.Version.outOfDateCard; return }
+        let shownDraft = noAppWords?.draftVersion ?? shownDraft
+        guard let grantID = noApp ? component.draft.map({ "draft:\($0)" }) : component.grant, let s = setupTaf else { return }
         lastError = nil
         shownTermsChanged = false
         cardNotes[component.id] = nil
@@ -10502,14 +10526,15 @@ final class AppModel: ObservableObject {
         do {
             // The read proof: planque shows the grant to tafs cloud only as this phone; it signs and grants nothing there.
             let proof = try? await planque.grantsReadProof(signedBy: { try signer.signConfirmed($0) })
-            let words = grants.first { $0.id == grantID }.flatMap { shownWords(for: $0) }
+            let words = noApp ? nil : grants.first { $0.id == grantID }.flatMap { shownWords(for: $0) }
             // With the taf's Card drafted and drawn on the card (its lines, at the version shown), the phone can sign
             // the tools added to a connected app and that Card together; tafs cloud asks for it only when that's on,
             // and otherwise answers as before. A Card the card didn't draw is never signed with the tools.
             let drawn = component.draft.flatMap { setupDrafts[$0] }
-            let can: [String]? = Self.cardDrawn(drawn, shownDraft: shownDraft) ? [RequestsTogether.toolsAndCards, RequestsTogether.signs] : nil
+            let can: [String]? = !noApp && Self.cardDrawn(drawn, shownDraft: shownDraft) ? [RequestsTogether.toolsAndCards, RequestsTogether.signs] : nil
+            // A taf with no app sends no grant key at all (never null or empty): tafs cloud reads its draft alone.
             let decision = try await cloud.approval(s.id, component: component.id, body: .init(
-                grant: grantID, shownDigest: shown, draft: component.draft, shownDraft: shownDraft,
+                grant: noApp ? nil : grantID, shownDigest: noApp ? nil : shown, draft: component.draft, shownDraft: shownDraft,
                 words: words.map { .init(profileSHA256: $0.profileSHA256, wordsSHA256: $0.wordsSHA256) }, session: session,
                 can: can), proof: proof)
             guard gen == accountGeneration else { return }
@@ -10523,6 +10548,11 @@ final class AppModel: ObservableObject {
                 if let id = component.draft, let draft = try? await kiff.draft(id: id), gen == accountGeneration { setupDrafts[id] = draft }
             case "sign":
                 guard let ask = decision.ask else { return }
+                // A taf with no app signs its draft and nothing else: no connection, no tools.
+                if noApp && ask.step != "cards" {
+                    cardNotes[component.id] = Self.askNotThisCards
+                    return
+                }
                 // What the card said this fingerprint signs (tafs cloud's mark, read with the thread) must be what
                 // it signs now: the Card drawn as signed and only the connection asked, or the Card drawn as next
                 // and asked now, is out of date. Nothing is signed, and the card is read again.
@@ -11114,24 +11144,125 @@ final class AppModel: ObservableObject {
 
     /// planque's answer to an approve, followed to where it ends: a sign-in it holds confirmed with
     /// its one-use code, or the vendor's sign-in made and confirmed. Connected only once planque says so.
+    /// A grant's sign-in on the vendor's page. When the owner cancels it there, planque ends that sign-in too
+    /// (`POST …/grants/{grant}/sign-in/cancel`, kiff/planque#604), so its link can't finish later and hold a token nobody
+    /// confirmed. Only the owner's Cancel sends it: a sign-in that never came back sends nothing. If the call fails, the
+    /// step closes as before and the link lapses by itself, so the failure isn't shown.
+    private func signInAtVendor(_ url: URL, grantID: String) async throws -> URL {
+        do {
+            return try await vendorSignIn.signIn(at: url)
+        } catch VendorSignIn.SignInError.cancelled {
+            try? await planque.cancelSignIn(grantID: grantID)
+            throw VendorSignIn.SignInError.cancelled
+        }
+    }
+
+    /// Confirms a vendor sign-in with its one-use code. For an app that reaches only the files the owner picks, the sign-in
+    /// came back through planque's picker page: the list is read first, and the files picked for this sign-in
+    /// (`pickedForSignIn`) are signed with the code, exactly those, under a Face ID whose prompt names them. planque connects only with
+    /// exactly the files picked. For any other app the list read finds none, and the confirm is as it always was.
+    private func confirmSignIn(grantID: String, vendor: String?, code: String) async throws -> PlanqueClient.Grant {
+        await refreshConnections()
+        let held = grants.first(where: { $0.id == grantID })
+        let files = held?.pickedForSignIn
+        let before = connectStep
+        defer { connectStep = before }
+        if let files {
+            // The approval's Face ID came before the pick, so it named no file: this one names exactly the files signed,
+            // as a change's does. Cancelled, nothing is confirmed, and planque revokes the sign-in when its time is up.
+            guard let tenant = kiffTenant else { throw PlanqueClient.PlanqueError.server(status: 401, message: Words.SignIn.againToSign) }
+            let words = Words.Connect.Picked.sign(app: vendor ?? held?.vendor ?? "", files: PlanqueClient.Grant.shownTitles(files))
+            connectStep = words
+            _ = try await signer.sign(Data("tafs.picked.v1|\(tenant)|\(grantID)|\(files.map(\.id).joined(separator: ","))".utf8), reason: words, grants: true)
+        }
+        return try await planque.confirm(grantID: grantID, code: code, picked: files?.map(\.id))
+    }
+
+    /// The connection whose picked files are being changed, from its first Face ID until it's read again.
+    @Published private(set) var changingPicked: String?
+    /// Why a change of a connection's picked files didn't go through, by grant; cleared on the next try.
+    @Published private(set) var pickedErrors: [String: String] = [:]
+
+    /// Changes which files a connection that reaches only picked files can act on. One Face ID asks planque for its picker
+    /// page; the owner picks there and closes it. A second Face ID, whose prompt names exactly the files picked, signs them,
+    /// and they replace the connection's. Until then the old files stay. Closing the page without picking changes nothing.
+    @discardableResult
+    func changePicked(_ grant: PlanqueClient.Grant) async -> Bool {
+        guard mode == .kiff, planqueReady, sessionHasKey, let tenant = kiffTenant, grant.picksFiles, grant.connected, changingPicked == nil else { return false }
+        if approvalViewOnly { pickedErrors[grant.id] = approvalKeyLostWords; return false }
+        pickedErrors[grant.id] = nil
+        let gen = accountGeneration
+        let ask = Words.Connect.Picked.change
+        do {
+            _ = try await signer.sign(Data("tafs.picking.v1|\(tenant)|\(grant.id)".utf8), reason: ask, grants: true)
+        } catch { return false }
+        guard gen == accountGeneration else { return false }
+        let signer = self.signer
+        planque.tenant = tenant
+        changingPicked = grant.id
+        defer { changingPicked = nil }
+        let link: URL
+        planque.signer = { try signer.signConfirmed($0) }
+        do {
+            link = try await planque.askPicking(grantID: grant.id)
+        } catch {
+            planque.signer = nil
+            pickedErrors[grant.id] = Words.Common.didntGoThrough(what: "\(ask)", why: "\(error.localizedDescription)")
+            return false
+        }
+        planque.signer = nil
+        // The page says to come back once the files are picked: closing it is how the owner does.
+        do {
+            _ = try await vendorSignIn.signIn(at: link)
+        } catch VendorSignIn.SignInError.cancelled {
+        } catch {
+            pickedErrors[grant.id] = Words.Common.didntGoThrough(what: "\(ask)", why: "\(error.localizedDescription)")
+            return false
+        }
+        guard gen == accountGeneration else { return false }
+        await refreshConnections()
+        guard gen == accountGeneration else { return false }
+        guard let files = grants.first(where: { $0.id == grant.id })?.pickedForChange else {
+            pickedErrors[grant.id] = Words.Connect.Picked.nothingPicked
+            return false
+        }
+        let ids = files.map(\.id)
+        let reason = Words.Connect.Picked.sign(app: grant.vendor, files: PlanqueClient.Grant.shownTitles(files))
+        do {
+            _ = try await signer.sign(Data("tafs.picked.v1|\(tenant)|\(grant.id)|\(ids.joined(separator: ","))".utf8), reason: reason, grants: true)
+        } catch { return false }
+        guard gen == accountGeneration else { return false }
+        planque.signer = { try signer.signConfirmed($0) }
+        defer { planque.signer = nil }
+        do {
+            _ = try await planque.setPicked(grantID: grant.id, picked: ids)
+        } catch {
+            pickedErrors[grant.id] = Words.Common.didntGoThrough(what: "\(reason)", why: "\(error.localizedDescription)")
+            await refreshConnections()
+            return false
+        }
+        await refreshConnections()
+        return true
+    }
+
     private func connectedAfter(_ approved: PlanqueClient.Approved, grantID: String, tenant: String, gen: Int) async throws -> Came {
         guard let signInURL = approved.signInURL else {
             // A fresh sign-in planque holds for this phone to confirm, with its one-use code:
             // confirmed here, then reported as planque answers it (unconfirmed, it's revoked).
             if approved.status == "signed_in", let code = approved.confirmCode {
-                let confirmed = try await planque.confirm(grantID: grantID, code: code)
+                let confirmed = try await confirmSignIn(grantID: grantID, vendor: nil, code: code)
                 return confirmed.connected || confirmed.listed ? Came(result: confirmed.status == "listed" ? "listed" : "connected")
                     : Came(result: "not_connected", status: confirmed.status)
             }
             // planque already holds the sign-in: approving connected it, with no second sign-in.
             return approved.status == "connected" || approved.status == "listed" ? Came(result: approved.status) : Came(result: "not_connected", status: approved.status)
         }
-        let back = try await vendorSignIn.signIn(at: signInURL)
+        let back = try await signInAtVendor(signInURL, grantID: grantID)
         guard let signedIn = PlanqueClient.signedIn(from: back), signedIn.grant == grantID, signedIn.tenant == tenant else { return Came(result: "no_code") }
         guard gen == accountGeneration else { return Came(result: "failed", why: "the account changed") }
         // Back from the vendor: connected only once planque says so, never because the page closed.
         connectStep = Words.Coach.checkingSignIn
-        let connected = try await planque.confirm(grantID: grantID, code: signedIn.code)
+        let connected = try await confirmSignIn(grantID: grantID, vendor: nil, code: signedIn.code)
         return connected.connected || connected.listed ? Came(result: "connected") : Came(result: "failed", why: Words.Connect.signCameBackConnection(status: "\(connected.status)"))
     }
 

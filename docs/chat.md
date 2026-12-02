@@ -726,7 +726,7 @@ held call was answered, then `end`.
 
 `GET /v1/tafs/{id}/conversation` is the thread: the taf's last 5 job runs and the
 person's last 5 chats, oldest first, at most 100 messages. Each message is
-`{at, from: owner|taf, kind: kickoff|message, text, session}`, with `work`, `door`,
+`{at, from: owner|taf, kind: kickoff|message|continued, text, session}`, with `work`, `door`,
 `attachments` and `delivered` where they apply (`delivered`: on a job run's report, where its
 result went, in tafs cloud's words, "Sent to Google Sheets · Refunds 2026 and handed to
 Invoices"; the app draws it above the taf's own words, `docs/reliability.md`). With it come the components, whether the taf is at work
@@ -738,12 +738,23 @@ the latest run stopped without finishing (`stopped: {run, stop}`, where `stop` i
 continue; the app closes the thread with a line for it). `capped` carries the two caps alone, for apps
 that read only those. A job run's report may carry `delivered`, tafs
 cloud's one line on where its result went; Android draws it above the taf's words, as written
-(`ChatMessage.delivered`), and nothing where none comes. It may carry `counted` too: the run's count
+(`ChatMessage.delivered`), and nothing where none comes. A taf message with `note: true` is tafs cloud's own
+line, not the taf's words (the week-one note; "Continued after a break: …" where a chat that went quiet carries on): Android
+draws it as a quiet centred line, whole, with no bubble and no actions, whatever its `kind`, and never counts it as the taf's
+answer (`ChatMessage.Kind.note`). An owner's message is never a note. It may carry `counted` too: the run's count
 from its record (kiff/agents' `tally`, summed over its tools), in tafs cloud's words, "From the Record —
 done: 5 · waiting for you: 1 · refused: 2", each part at 0 left out (`countedLine`). The taf gives no
 totals of its own (kiff/agents#421), so this is where the owner reads them, never the model's
 numbers. None for a run that counted nothing. `GET /v1/tafs/{id}/runs/{session}` gives the same line
 on its `report`.
+
+**A chat that follows on from a quiet one** (`kind: continued`): a live message after the person's chat was quiet past
+kiff/agents' window (30 minutes) opens a new chat, whose runs read the quiet one's last turns (kiff/agents#727, its run's
+`follows`). The new chat's first item is then `{id: "continued.<session>", at, from: "taf", kind: "continued", text, session,
+note: true}`: `at` is when its first run began, `text` tafs cloud's words in the reader's language ("Continued after a
+break: the taf can still see the last messages above.", `chat_continued`). The apps draw it as a quiet divider, as sent; an
+app that doesn't know the kind draws it as a note. Only such a chat has one: never a first chat, nor one after a chat the
+person put away.
 
 **A connection the server refused** (`refused`, on the message that carries the run's `work`): when a
 connection Coach asked for in that run was refused by the connection server, and no request for the

@@ -35,12 +35,28 @@ describe("the door's library", () => {
     expect(libraryAnswer("card-question", "en")).toBeUndefined();
   });
 
-  it("names the company and its registry code in who-we-are, in every language", () => {
-    // The first message to an operator says who writes: the legal name and the registry code, from the register.
+  it("never promises that a person reads every decision or answers a reply, in any entry", () => {
+    // Every taf's door serves this library. A reply reaches the taf (a paired sender) or that business's owner, never
+    // Kiff Agents OÜ, and a door answers within its Card on its own. So no entry promises a person reads every
+    // decision or answers a reply: Kiff Agents OÜ is reached at support@kiff.dev, where an AI assistant answers and
+    // hands on whatever asks for a person. (A personal-data request and a security report do go to a person.)
+    for (const [id, byLang] of Object.entries(DOOR_LIBRARY)) {
+      for (const [lang, a] of Object.entries(byLang)) {
+        expect(a.text, `${id} ${lang}`).not.toMatch(/every decision|chaque décision/i);
+        expect(a.text, `${id} ${lang}`).not.toMatch(/a person (can answer|reads)|personne (peut vous répondre|lit chaque)|reach a person|joindre une personne/i);
+      }
+    }
+  });
+
+  it("names the company, its registry code and a human contact in who-we-are, in every language", () => {
+    // The first message to an operator is who-we-are alone, so it says who writes (the legal name and the registry
+    // code, from the register) and where Kiff Agents OÜ is reached: support@kiff.dev, true on every taf's door.
+    const reply: Record<string, RegExp> = { en: /To reach Kiff Agents OÜ, write to support@kiff\.dev/i, fr: /Pour joindre Kiff Agents OÜ, écrivez à support@kiff\.dev/i };
     for (const lang of LANGS) {
       const a = libraryAnswer("who-we-are", lang);
       expect(a?.text, lang).toContain("Kiff Agents OÜ");
       expect(a?.text, lang).toContain("17372313");
+      expect(a?.text, lang).toMatch(reply[lang]!);
     }
   });
 

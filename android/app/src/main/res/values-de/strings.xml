@@ -1072,6 +1072,12 @@
     <string name="connect_opening_sign_in">Anmeldung wird geöffnet…</string>
     <string name="connect_other_connections">Andere Verbindungen</string>
     <string name="connect_other_connections_stay_connected_no">" Andere tafs, die %1$s nutzen, behalten ihren Zugriff. Nutzt kein anderer taf dasselbe Konto dort, wird die Anmeldung bei %2$s widerrufen; sonst, wenn der letzte entfernt wird."</string>
+    <string name="connect_picked_change">Dateien auswählen, die es erreicht</string>
+    <string name="connect_picked_changing">Dateien werden ausgewählt…</string>
+    <string name="connect_picked_not_opened">Die Seite zur Dateiauswahl hat sich nicht geöffnet. Nichts wurde geändert.</string>
+    <string name="connect_picked_nothing_picked">Es wurden keine Dateien ausgewählt. Nichts wurde geändert.</string>
+    <string name="connect_picked_reaches">Erreicht nur: %1$s</string>
+    <string name="connect_picked_sign">%1$s darf nur erreichen: %2$s</string>
     <string name="connect_profile_words_not_read">KIFFs Worte zu dieser Verbindung konnten nicht gelesen werden. %1$s</string>
     <string name="connect_profile_words_unread">KIFFs Worte zu dieser Verbindung sind noch nicht gelesen. Es wurde nichts genehmigt.</string>
     <string name="connect_prompt_connect">%1$s mit %2$s verbinden</string>
@@ -1221,6 +1227,7 @@
     <string name="door_door_removed">Diese Tür wurde entfernt.</string>
     <string name="door_doors_turn_pick_press_open">Türen · drehen zum Wählen, drücken zum Öffnen</string>
     <string name="door_footer">Jeder kann an eine Tür schreiben. Nur Personen, die du koppelst, können %1$s Arbeit geben, und seine Card entscheidet den Rest.</string>
+    <string name="door_held_reason_unread">Aus einem Grund zurückgehalten, den diese App nicht lesen konnte. Prüfe die Antwort, bevor du sie sendest.</string>
     <string name="door_hi_like_back_order">Hallo, ich hätte gern 15 $ für Bestellung T-3001 zurück.</string>
     <string name="door_ignore">Ignorieren</string>
     <string name="door_key_foot">%1$s. Eine Nachricht gilt nur dann als ihre, wenn das zutrifft; alle anderen klopfen an.</string>

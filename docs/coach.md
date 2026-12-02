@@ -814,7 +814,9 @@ tools are `to_give` (`coachToolsStep` in `coach.ts`):
 - **On Android** (146, `CardStepScreen`, `CardStepCheck`, `CardStepTest`): Start's screen is the Card step when every one of its
   lines came, the button for this phone's way of approving included (fingerprint, or face where there's no sensor); otherwise
   it's Start's screen as before. It shows the title and the four lines, Coach's tools in plain groups, Coach's Cards in KIFF's own
-  words folded under `exact`, and the button. **Shown = signed, failing closed:** each tool's `tool`, `card`, `limit` and `asks`
+  words folded under `exact`, and the button. Why the last Approve didn't go ("Sign in with KIFF again to approve from this
+  phone.", a refused key, a changed step) is drawn **above** the button, Start's screen's too, so it's never off screen under it
+  in the step's capped scroll (`CoachStepErrorTest`). **Shown = signed, failing closed:** each tool's `tool`, `card`, `limit` and `asks`
   are compared with the draft the button signs, each signed Card read on the same allowlist as the iPhone's (its id, the
   draft's own agent as subject, the gateway domain, `on_exceed` owner or refuse with a hold's expiry only on owner, grants of an
   action alone, exactly one count a calendar day with a whole limit). On a mismatch there's no button, and the step says it

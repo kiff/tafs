@@ -127,6 +127,8 @@ final class TafsCloud {
     /// Keeps the server's representation validator; 304 leaves cached pages intact.
     func representation(_ path: String, etag: String? = nil, headers: [String: String] = [:]) async throws -> (Data?, String?) {
         guard let url = URL(string: path, relativeTo: baseURL), let token else { throw CloudError(status: 401, message: Words.Error.signInFirst) }
+        // The session's token goes to tafs cloud only: never to a host an absolute or `//host` path names.
+        guard Self.sameOrigin(url, as: baseURL) else { throw CloudError(status: 0, message: Words.Error.badPath) }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
@@ -259,10 +261,48 @@ final class TafsCloud {
             var counted: [Counted]? = nil
             /// Its totals for each item apart, in tafs cloud's words; nil without any.
             var eachItem: [String]? = nil
+            /// The Card in force in KIFF's own words, as its owner signed it: what it opens, its purchase rule, its
+            /// totals, as KIFF's mandates read sends them. Nil from a tafs cloud or a KIFF that sends none.
+            var lines: SignedLines? = nil
+            /// A draft's several Cards shown as one: each Card's own lines in KIFF's words, never merged, so a
+            /// limit on each reads on each. Nil for a single Card.
+            var cards: Grouped? = nil
+            /// A grouped view's KIFF Card ids, every one it shows; nil for a single Card. All or nothing, as `lines`.
+            var ids: SignedLines? = nil
 
             enum CodingKeys: String, CodingKey {
-                case id, title, environment, live, active, expires, rules, total, calls, counted
+                case id, title, environment, live, active, expires, rules, total, calls, counted, lines, cards, ids
                 case eachItem = "each_item"
+            }
+
+            /// A grouped view's Cards, read leniently: a field of another shape is none, never the view unread.
+            struct Grouped: Decodable, Equatable {
+                let values: [OneCard]
+                init(values: [OneCard]) { self.values = values }
+                init(from decoder: Decoder) throws { values = (try? [OneCard](from: decoder)) ?? [] }
+            }
+
+            /// One Card of a grouped view: its id and its lines.
+            struct OneCard: Decodable, Equatable {
+                var id: String? = nil
+                var lines: SignedLines? = nil
+                init(id: String? = nil, lines: SignedLines? = nil) { self.id = id; self.lines = lines }
+                /// Read leniently, as its lines are: an entry of another shape is a Card with none.
+                init(from decoder: Decoder) throws {
+                    guard let c = try? decoder.container(keyedBy: CodingKeys.self) else { return }
+                    id = try? c.decodeIfPresent(String.self, forKey: .id)
+                    lines = try? c.decodeIfPresent(SignedLines.self, forKey: .lines)
+                }
+                enum CodingKeys: String, CodingKey { case id, lines }
+            }
+
+            /// KIFF's lines, all or nothing: a list where every entry is text, else none (an entry that isn't text,
+            /// or a field of another shape), so the app's own words show and a Card is never drawn with one of its
+            /// lines left out. The Card itself is still read.
+            struct SignedLines: Decodable, Equatable {
+                let values: [String]
+                init(values: [String]) { self.values = values }
+                init(from decoder: Decoder) throws { values = (try? [String](from: decoder)) ?? [] }
             }
         }
 
@@ -1633,7 +1673,8 @@ final class TafsCloud {
             let wordsSHA256: String
             enum CodingKeys: String, CodingKey { case profileSHA256 = "profile_sha256", wordsSHA256 = "words_sha256" }
         }
-        let grant: String
+        /// planque's grant; none for a taf with no app, whose Approve names its draft alone and sends no `grant` key.
+        let grant: String?
         var shownDigest: String? = nil
         var draft: String? = nil
         var shownDraft: String? = nil
@@ -2617,6 +2658,9 @@ final class TafsCloud {
             guard state == "to_give", let draft, draft.method == "POST", draft.path == "/v1/me/agent-drafts", !draft.gateway else { return false }
             // Never Cards the person hasn't read in KIFF's own words.
             guard !draft.cards.isEmpty else { return false }
+            // Nor a Card that opens a category or is scoped without KIFF's lines drawn for it: Start isn't offered, so no
+            // Face ID is asked for a start that can't happen (`startCoachTogether` still refuses it, the second lock).
+            guard !KIFFClient.cardsUnworded(body: draft.body, drawn: draft.cards.map(\.lines)) else { return false }
             if let connect { return together && connect.method == "POST" && connect.path == "/v1/connections/batch" && connect.gateway }
             return scheme == "kiff.request.v1"
         }
@@ -3404,9 +3448,20 @@ final class TafsCloud {
         try KIFFClient.decoder.decode(T.self, from: await sendData(method, path, body: body, headers: headers))
     }
 
+    /// Whether `url` is on `base`'s origin: the same scheme, host and port (a default port counted as written out).
+    nonisolated static func sameOrigin(_ url: URL, as base: URL) -> Bool {
+        let u = url.absoluteURL, b = base.absoluteURL
+        func port(_ x: URL) -> Int? { x.port ?? (x.scheme?.lowercased() == "https" ? 443 : x.scheme?.lowercased() == "http" ? 80 : nil) }
+        guard let us = u.scheme?.lowercased(), let uh = u.host?.lowercased(), !uh.isEmpty else { return false }
+        return us == b.scheme?.lowercased() && uh == b.host?.lowercased() && port(u) == port(b)
+    }
+
     /// The answer's body as tafs cloud sent it, for one kept as it is (the person's export).
     func sendData<B: Encodable>(_ method: String, _ path: String, body: B?, headers: [String: String] = [:]) async throws -> Data {
         guard let url = URL(string: path, relativeTo: baseURL) else { throw CloudError(status: 0, message: Words.Error.badPath) }
+        // The session's token goes to tafs cloud only: a path that names another scheme, host or port (an absolute or
+        // `//host` one, say, taken from an answer) is refused before any request, never sent with the token.
+        guard Self.sameOrigin(url, as: baseURL) else { throw CloudError(status: 0, message: Words.Error.badPath) }
         var request = URLRequest(url: url)
         request.httpMethod = method
         request.timeoutInterval = 70

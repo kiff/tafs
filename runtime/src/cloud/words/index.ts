@@ -68,6 +68,11 @@ export const FULL_LANGUAGES = ["en", "de", "fr", "es", "it", "pt", "nl", "pl", "
  */
 export const PARTIAL_LANGUAGES = ["ar", "el", "sr-Latn", "sq", "ka", "hy", "az", "bn", "he", "ca", "mk", "mn", "ne", "km", "lo",
   "tk", "hi", "ur"] as const;
+/**
+ * The partial languages written in full (docs/languages.md): kept partial only until their recipes are written, they
+ * have every line, and a test fails a new line that leaves any of them reading English.
+ */
+export const WHOLE_PARTIAL_LANGUAGES = ["ar", "he", "ur"] as const satisfies readonly (typeof PARTIAL_LANGUAGES)[number][];
 export const LANGUAGES = [...FULL_LANGUAGES, ...PARTIAL_LANGUAGES] as const;
 export type Lang = (typeof LANGUAGES)[number];
 type PartialLang = (typeof PARTIAL_LANGUAGES)[number];
@@ -104,6 +109,17 @@ export function baseLanguage(lang: Lang): Exclude<Lang, "pt-BR"> {
 }
 
 /** The words of a language: a partial one's own lines over English's. */
+/**
+ * The brand kit's words in a language, every key there: a partial language's brand block, written before a key was added,
+ * reads English's for that key (and for each missing line of its nested blocks), never undefined.
+ */
+export function brandWordsIn(lang: Lang): Words["brand"] {
+  const b = wordsIn(lang).brand as Partial<Words["brand"]>;
+  const e = en.brand;
+  return { ...e, ...b, fields: { ...e.fields, ...b.fields }, help: { ...e.help, ...b.help }, actions: { ...e.actions, ...b.actions },
+    where: { ...e.where, ...b.where }, slots: { ...e.slots, ...b.slots }, preview: { ...e.preview, ...b.preview }, refused: { ...e.refused, ...b.refused } };
+}
+
 export function wordsIn(lang: Lang): Words {
   if (!isPartial(lang)) return CATALOGS[lang];
   let words = filled.get(lang);

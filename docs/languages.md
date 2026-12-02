@@ -1533,7 +1533,8 @@ screen is **"Conta"**.
   (ar, el, sr-Latn, sq, ka, hy, az, bn, he, ca, mk, mn, ne, km, lo, tk, hi, ur): before, a person reading one got every
   line of tafs cloud's in English. Arabic, Hebrew and Urdu went first and were written in full before the batch merged (an
   owner's Arabic review found the lines in English). They stay in `PARTIAL_LANGUAGES` at 100% until their recipes are
-  written too: a full language must have every recipe (`recipes.test.ts`). Urdu ends a sentence with its own full stop (۔), which the sentence
+  written too: a full language must have every recipe (`recipes.test.ts`). They're `WHOLE_PARTIAL_LANGUAGES`, and
+  `words.test.ts` fails a new line that leaves any of them reading English. Urdu ends a sentence with its own full stop (۔), which the sentence
   tests accept. `words.test.ts` fails if `app/strings/languages.json` ships a language tafs cloud
   doesn't speak, and checks each is picked from the header the apps send (Serbian by its script, `sr-Latn`).
   Three guards while one is:

@@ -1,0 +1,1 @@
+- Android: Account › Brand shows the account's signed brand kit and lets a manager change and sign it with the fingerprint, as on the iPhone. The phone draws only what was signed: it rebuilds the kit's hash itself, ties the prompt and the link hosts to the form, and draws the logo only from bytes that match its signed hash.

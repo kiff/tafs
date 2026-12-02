@@ -432,6 +432,21 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(r.raw).not.toContain("takes agent");
   });
 
+  it("ends Coach's own card refused as written as not made, never red, and never shows the refusal (customer zero, 2 Dec)", async () => {
+    const w = world();
+    const refusal = "result result-1: a new taf carries the job you drafted with the owner (taf.kickoff, taf.instructions, taf.cron or taf.unscheduled); leave taf.job out";
+    w.agents.streamed.push(
+      { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "show", input: { type: "result", id: "result-1", taf: { job: "support" } } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: refusal, is_error: true } } },
+      { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "show", input: { type: "result", id: "result-2" } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "shown: result result-2" } } },
+    );
+    const r = await stream(w, PATH, { token: "ana", body: { text: "Set up email reply drafts" } });
+    const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
+    expect(steps).toEqual([{ call_id: "c1", status: "not_made" }, { call_id: "c2", status: "done" }]);
+    expect(r.raw).not.toContain("leave taf.job out");
+  });
+
   it("never shows a connection request Coach corrected as failed, nor the connection server's refusal (owner's phone, 12 Nov)", async () => {
     const w = world();
     const refused = { text: "planque answered 400: the body must be a JSON object with the documented fields", is_error: true };

@@ -1072,6 +1072,12 @@
     <string name="connect_opening_sign_in">साइन-इन खुल रहा है…</string>
     <string name="connect_other_connections">अन्य कनेक्शन</string>
     <string name="connect_other_connections_stay_connected_no">" %1$s का उपयोग करने वाले बाकी taf अपनी पहुँच रखते हैं। यदि कोई और taf वहाँ वही खाता उपयोग नहीं करता, तो साइन-इन %2$s पर रद्द हो जाता है; नहीं तो आखिरी के हटने पर।"</string>
+    <string name="connect_picked_change">चुनें कि यह किन फ़ाइलों तक पहुँचे</string>
+    <string name="connect_picked_changing">फ़ाइलें चुनी जा रही हैं…</string>
+    <string name="connect_picked_not_opened">फ़ाइलें चुनने का पेज नहीं खुला। कुछ नहीं बदला।</string>
+    <string name="connect_picked_nothing_picked">कोई फ़ाइल नहीं चुनी गई। कुछ नहीं बदला।</string>
+    <string name="connect_picked_reaches">केवल इन तक पहुँचता है: %1$s</string>
+    <string name="connect_picked_sign">%1$s को केवल इन तक पहुँचने दें: %2$s</string>
     <string name="connect_profile_words_not_read">इस कनेक्शन के लिए KIFF के शब्द पढ़े नहीं जा सके। %1$s</string>
     <string name="connect_profile_words_unread">इस कनेक्शन के लिए KIFF के शब्द अभी पढ़े नहीं गए। कुछ मंज़ूर नहीं हुआ।</string>
     <string name="connect_prompt_connect">%1$s को %2$s से जोड़ें</string>
@@ -1221,6 +1227,7 @@
     <string name="door_door_removed">यह द्वार हटा दिया गया।</string>
     <string name="door_doors_turn_pick_press_open">द्वार · चुनने के लिए घुमाएँ, खोलने के लिए दबाएँ</string>
     <string name="door_footer">कोई भी द्वार पर लिख सकता है। केवल आपके जोड़े लोग %1$s को काम दे सकते हैं, और बाकी उसका Card तय करता है।</string>
+    <string name="door_held_reason_unread">ऐसे कारण से रोका गया है जिसे यह ऐप पढ़ नहीं सका। भेजने से पहले जवाब जाँच लें।</string>
     <string name="door_hi_like_back_order">नमस्ते, मैं ऑर्डर T-3001 पर $15 वापस चाहता हूँ।</string>
     <string name="door_ignore">अनदेखा करें</string>
     <string name="door_key_foot">%1$s। संदेश तभी उनका माना जाता है जब यह हो; बाकी सब दस्तक देते हैं।</string>

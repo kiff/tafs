@@ -429,6 +429,12 @@ struct HeldCallCard: View {
                 if let note = p.words.totalNote { Text(verbatim: note).scaledFont(12, relativeTo: .caption).foregroundColor(Theme.dim) }
             }
             Text(verbatim: p.words.delivery).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+            // Who sells it and who buys it, the Card it's under, and what the statement will show: KIFF's words, read before
+            // approving, so under the delivery line and never behind Show more, as Android and the Mac draw them.
+            ForEach([p.words.boughtFor, p.words.card, p.words.statement].compactMap { $0 }, id: \.self) { said in
+                Text(verbatim: said).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("purchase.said")
+            }
             if !p.words.lines.isEmpty || !p.words.charges.isEmpty {
                 Button { purchaseOpen.toggle() } label: {
                     HStack(spacing: 4) {

@@ -1072,6 +1072,12 @@
     <string name="connect_opening_sign_in">Giriş açylýar…</string>
     <string name="connect_other_connections">Beýleki birikmeler</string>
     <string name="connect_other_connections_stay_connected_no">" %1$s-y ulanýan beýleki taf-lar elýeterligini saklaýar. Eger başga hiç bir taf şol ýerdäki şol bir hasaby ulanmasa, giriş %2$s-da ýatyrylýar; ýogsa soňky aýrylanda."</string>
+    <string name="connect_picked_change">Haýsy faýllara ýetjekdigini saýlaň</string>
+    <string name="connect_picked_changing">Faýllar saýlanýar…</string>
+    <string name="connect_picked_not_opened">Faýl saýlamak sahypasy açylmady. Hiç zat üýtgemedi.</string>
+    <string name="connect_picked_nothing_picked">Hiç bir faýl saýlanmady. Hiç zat üýtgemedi.</string>
+    <string name="connect_picked_reaches">Diňe şulara ýetýär: %1$s</string>
+    <string name="connect_picked_sign">%1$s diňe şulara ýetsin: %2$s</string>
     <string name="connect_profile_words_not_read">Bu birikme üçin KIFF-iň sözleri okalyp bilinmedi. %1$s</string>
     <string name="connect_profile_words_unread">Bu birikme üçin KIFF-iň sözleri heniz okalmady. Hiç zat tassyklanmady.</string>
     <string name="connect_prompt_connect">%1$s-y %2$s-a birikdiriň</string>
@@ -1221,6 +1227,7 @@
     <string name="door_door_removed">Bu gapy aýryldy.</string>
     <string name="door_doors_turn_pick_press_open">Gapylar · saýlamak üçin öwüriň, açmak üçin basyň</string>
     <string name="door_footer">Islendik adam gapa ýazyp biler. Diňe siziň goşalaýan adamlaryňyz %1$s-a iş berip biler, galan zady Card kesgitleýär.</string>
+    <string name="door_held_reason_unread">Bu programmanyň okap bilmedik sebäbi bilen saklandy. Ibermezden öň jogaby barlaň.</string>
     <string name="door_hi_like_back_order">Salam, T-3001 sargydy boýunça $15 yzyna gaýtarylmagyny isleýärin.</string>
     <string name="door_ignore">Äsgermäň</string>
     <string name="door_key_foot">%1$s. Habar diňe şeýle bolanda olaryňky hasaplanýar; galan adamlar kakýar.</string>

@@ -192,7 +192,12 @@ class TafsCloud(
           delivered = m.delivered?.trim()?.ifEmpty { null },
           counted = m.counted?.trim()?.ifEmpty { null },
           refused = m.refused?.let { r -> Refused(r.words, r.why?.trim()?.ifEmpty { null }, r.next) }?.takeIf { it.lines.isNotEmpty() },
-          kind = if (m.kind == "kickoff") ChatMessage.Kind.kickoff else ChatMessage.Kind.message,
+          kind = when {
+            // tafs cloud's own line, drawn as a note, whatever its kind: never as the taf's words.
+            m.note == true && from == ChatMessage.From.taf -> ChatMessage.Kind.note
+            m.kind == "kickoff" -> ChatMessage.Kind.kickoff
+            else -> ChatMessage.Kind.message
+          },
           pageTurn = m.pageTurn == true,
           work = m.work?.let { w -> Work(w.ms, w.steps.map { WorkStep(it.tool, it.error == true || it.failed == true, it.notMade == true, it.words?.trim()?.ifEmpty { null }, it.why) }) },
           // A mark the app can't read leaves the message as a plain one.
@@ -904,6 +909,45 @@ class TafsCloud(
     send("POST", discardPath(agent), extra = mapOf("KIFF-Device-Signature" to signature))
   }
 
+  // MARK: Account › Brand (docs/api.md, contracts/brand-kit*.json)
+
+  /** The account's brand kit, read leniently ([Brand.read]): the last signed kit, the limits and every word the screen draws. */
+  suspend fun brand(): Brand = Brand.read(send("GET", "/v1/brand"))
+
+  /** The fields as drawn, checked and never kept, sent as their exact bytes; none for an answer the phone can't read. */
+  suspend fun brandCheck(fields: kotlinx.serialization.json.JsonObject): BrandCheck? =
+    BrandCheck.read(send("POST", "/v1/brand/check", Jcs.canonical(fields).toByteArray(Charsets.UTF_8)))
+
+  /** `POST /v1/brand/logo`: the picked PNG or JPEG, as base64. Kept a day unless a signed kit names it. */
+  suspend fun uploadBrandLogo(bytes: ByteArray): UploadedLogo {
+    val answer = KiffClient.json.parseToJsonElement(String(send("POST", "/v1/brand/logo",
+      jsonBody("data" to java.util.Base64.getEncoder().encodeToString(bytes))))) as? kotlinx.serialization.json.JsonObject
+    val sha = (answer?.get("sha256") as? JsonPrimitive)?.takeIf { it.isString }?.content
+    if (sha == null || !Brand.isSha256(sha)) throw CloudError(0, Words.Error.badPath)
+    fun int(key: String) = (answer[key] as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toIntOrNull()
+    return UploadedLogo(sha, int("width"), int("height"))
+  }
+
+  /** A signed logo's bytes, from tafs cloud's own route ([Brand.logoPath]); none for a hash that isn't one, or bytes that aren't its. */
+  suspend fun brandLogo(sha256: String): ByteArray? {
+    val path = Brand.logoPath(sha256) ?: return null
+    val bytes = runCatching { send("GET", path) }.getOrNull() ?: return null
+    return bytes.takeIf { Brand.logoMatches(it, sha256) }
+  }
+
+  /**
+   * `PUT /v1/brand`, signed: only a check that's [BrandCheck.signable], its body built here ([BrandCheck.putBody]), and [sign]
+   * makes the `KIFF-Device-Signature` over `PUT`, the path and those exact bytes with the approval key (the fingerprint). A
+   * closed prompt sends nothing. Answers the kit as read again afterwards.
+   */
+  suspend fun putBrand(check: BrandCheck, sign: suspend (method: String, path: String, body: ByteArray) -> String): Brand {
+    if (!check.signable) throw CloudError(0, Words.Error.badPath)
+    val body = check.putBody()
+    val signature = sign("PUT", "/v1/brand", body)
+    send("PUT", "/v1/brand", body, mapOf("KIFF-Device-Signature" to signature))
+    return brand()
+  }
+
   // MARK: Doors
 
   /** A taf's doors, the apps a door can open on here, and the knocks waiting for the owner. */
@@ -1014,6 +1058,13 @@ class TafsCloud(
   suspend fun revokeApiKey(path: String, signature: String) {
     send("DELETE", path, extra = mapOf("KIFF-Device-Signature" to signature))
   }
+
+  /**
+   * The door's answer settings (`replies`, `proven_senders`): [body] as [doorAnswersBody] built it. Turning either on carries the
+   * person's signature over exactly this request ([signature]); turning them off carries none.
+   */
+  suspend fun setDoorAnswers(path: String, body: ByteArray, signature: String?): Door =
+    door(KiffClient.json.decodeFromString<DoorResponse>(String(send("PATCH", path, body, signature?.let { mapOf("KIFF-Device-Signature" to it) } ?: emptyMap()))))
 
   /** Opening a paused `api` door again re-admits its caller, so it's signed, as a new key is. */
   suspend fun reopenApiDoor(path: String, signature: String): Door =

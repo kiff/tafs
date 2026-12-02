@@ -146,6 +146,145 @@ final class KIFFTests: XCTestCase {
         return KIFFClient(baseURL: URL(string: "https://api.test")!, token: "dev_token", session: URLSession(configuration: config))
     }
 
+    /// A Card that opens a category of call (irreversible, delete or money) is read only with KIFF's own words for it:
+    /// the app's lines never word an opening, so drawn from them the owner would sign what can't be undone without
+    /// reading that it can't. Without KIFF's lines the draft is refused where every path reads it, before any Face ID,
+    /// with words that say nothing was approved; with them, it's read and drawn in KIFF's words, as on Android and the Mac.
+    func testACardThatOpensACategoryIsReadOnlyInKIFFsWords() async throws {
+        let client = makeClient()
+        let grant = #"{"action":"door_send_d1","title":"Send an email","opens":[{"class":"irreversible"}],"resources":{"parameter":"to","values":["sandbox-operator@desk.example"]}}"#
+        func draft(_ lines: String) -> String {
+            #"{"id":"dr_o","agent_id":"desk-1","status":"draft","version":"v1","cards":[{"grants":[\#(grant)],"on_exceed":"owner"\#(lines)}]}"#
+        }
+        let worded = #","lines":["Send an email · only to: sandbox-operator@desk.example","May do what can't be undone"]"#
+
+        StubProtocol.responses["GET /v1/me/agent-drafts/dr_o"] = (200, draft(worded))
+        let read = try await client.draft(id: "dr_o")
+        XCTAssertFalse(read.opensUnworded)
+        XCTAssertEqual(read.lines, ["Send an email · only to: sandbox-operator@desk.example", "May do what can't be undone"])
+        XCTAssertEqual(read.cards?.first?.grants?.first?.opens, [.init(kind: "irreversible")])
+        let raw = try await client.draftRaw(id: "dr_o")
+        XCTAssertFalse(raw.draft.opensUnworded)
+
+        // No lines, or an empty list of them: refused by both reads, and nothing else is asked of KIFF.
+        for lines in ["", #","lines":[]"#] {
+            StubProtocol.responses["GET /v1/me/agent-drafts/dr_o"] = (200, draft(lines))
+            StubProtocol.sent = []
+            do {
+                _ = try await client.draft(id: "dr_o")
+                XCTFail("a Card that opens a category was read without KIFF's words (\(lines))")
+            } catch let refused as KIFFClient.CardWordsMissing {
+                XCTAssertEqual(refused.errorDescription, Words.Approval.cardWordsMissing)
+            }
+            do {
+                _ = try await client.draftRaw(id: "dr_o")
+                XCTFail("allow from now on read a Card that opens a category without KIFF's words (\(lines))")
+            } catch is KIFFClient.CardWordsMissing {}
+            XCTAssertEqual(StubProtocol.sent.map { "\($0.httpMethod ?? "") \($0.url?.path ?? "")" },
+                           ["GET /v1/me/agent-drafts/dr_o", "GET /v1/me/agent-drafts/dr_o"])
+        }
+
+        // The Card in force a draft revises, read as "now", and a Card it retires are read the same way.
+        let revising = #"{"id":"dr_r","agent_id":"desk-1","status":"draft","version":"v2","cards":[{"revises":"c1","grants":[{"action":"door_answer_d1","title":"Answer with a fixed text"}],"lines":["Answer with a fixed text"],"current":{"id":"c1","grants":[\#(grant)]}}]}"#
+        let retiring = #"{"id":"dr_t","agent_id":"desk-1","status":"draft","version":"v3","cards":[],"retires":[{"id":"c1","current":{"id":"c1","grants":[\#(grant)]}}]}"#
+        for (id, body) in [("dr_r", revising), ("dr_t", retiring)] {
+            StubProtocol.responses["GET /v1/me/agent-drafts/\(id)"] = (200, body)
+            do {
+                _ = try await client.draft(id: id)
+                XCTFail("\(id): a Card the owner reads opens a category without KIFF's words")
+            } catch is KIFFClient.CardWordsMissing {}
+            let worded = body.replacingOccurrences(of: #""current":{"id":"c1","grants":[\#(grant)]}"#,
+                                                   with: #""current":{"id":"c1","grants":[\#(grant)],"lines":["Send an email","May do what can't be undone"]}"#)
+            XCTAssertNotEqual(worded, body)
+            StubProtocol.responses["GET /v1/me/agent-drafts/\(id)"] = (200, worded)
+            let read = try await client.draft(id: id)
+            XCTAssertFalse(read.opensUnworded, id)
+        }
+
+        // A draft already signed is read as it is, so its status still reads: nothing is signed from it again.
+        StubProtocol.responses["GET /v1/me/agent-drafts/dr_o"] = (200, draft("").replacingOccurrences(of: #""status":"draft""#, with: #""status":"confirmed""#))
+        let signed = try await client.draft(id: "dr_o")
+        XCTAssertTrue(signed.signed && signed.opensUnworded && !signed.refusedUnworded)
+
+        // A Card scoped to some values (its recipients) and opening nothing is read the same way: only in KIFF's words.
+        let scoped = #"{"id":"dr_s","agent_id":"desk-1","status":"draft","version":"v1","cards":[{"grants":[{"action":"door_answer_d1","title":"Answer with a fixed text","resources":{"parameter":"to","values":["sandbox-operator@desk.example"]}}]}]}"#
+        StubProtocol.responses["GET /v1/me/agent-drafts/dr_s"] = (200, scoped)
+        do {
+            _ = try await client.draft(id: "dr_s")
+            XCTFail("a Card scoped to its recipients was read without KIFF's words for them")
+        } catch is KIFFClient.CardWordsMissing {}
+
+        // A grant with a purchase rule and no opening (KIFF refuses such a Card today) is read the same way: only in KIFF's
+        // words, never as a plain action with its purchase rule left out.
+        let buys = #"{"id":"dr_b","agent_id":"buyer-1","status":"draft","version":"v1","cards":[{"grants":[{"action":"browse_pay_h1","title":"Pay a checkout","purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500}}]}]}"#
+        StubProtocol.responses["GET /v1/me/agent-drafts/dr_b"] = (200, buys)
+        do {
+            _ = try await client.draft(id: "dr_b")
+            XCTFail("a Card with a purchase rule was read without KIFF's words for it")
+        } catch is KIFFClient.CardWordsMissing {}
+        StubProtocol.responses["GET /v1/me/agent-drafts/dr_b"] = (200, buys.replacingOccurrences(of: #""purchase":{"#, with: #""purchase":null,"x":{"#))
+        let noRule = try await client.draft(id: "dr_b")
+        XCTAssertFalse(noRule.opensUnworded, "a null purchase rule is none")
+
+        // A Card that opens nothing is read as before, in the app's own words when KIFF sends none.
+        let plain = #"{"id":"dr_p","agent_id":"refunds-1","status":"draft","version":"v1","cards":[{"grants":[{"action":"stripe_refund","title":"Refund a payment","opens":[]}]}]}"#
+        StubProtocol.responses["GET /v1/me/agent-drafts/dr_p"] = (200, plain)
+        let plainRead = try await client.draft(id: "dr_p")
+        XCTAssertFalse(plainRead.opensUnworded)
+        XCTAssertEqual(plainRead.lines, ["Refund a payment"])
+    }
+
+    /// KIFF's lines are drawn on the signing screens as the Card in force draws them: no direction character (U+202E and
+    /// the rest), so a name in a line can't reorder how an amount beside it reads, and a line left blank dropped. Lines that
+    /// are all blank are none: a Card that opens a category is then refused as unworded, never signed with nothing drawn.
+    func testKIFFsDraftLinesAreDrawnWithNoDirectionCharacter() async throws {
+        let client = makeClient()
+        let grant = #"{"action":"browse_pay_h1","title":"Pay a checkout","opens":[{"class":"money"}],"purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500}}"#
+        func draft(_ lines: String) -> String {
+            #"{"id":"dr_d","agent_id":"buyer-1","status":"draft","version":"v1","cards":[{"grants":[\#(grant)],"lines":\#(lines)}]}"#
+        }
+        StubProtocol.responses["GET /v1/me/agent-drafts/dr_d"] = (200, draft(#"["May move money","Buys: up to €5 a purchase at \u202eelpmaxe.pohs\u202c"," ","\u2066\u2069"]"#))
+        let read = try await client.draft(id: "dr_d")
+        XCTAssertFalse(read.opensUnworded)
+        XCTAssertEqual(read.lines, ["May move money", "Buys: up to €5 a purchase at elpmaxe.pohs"])
+        XCTAssertFalse(read.lines.joined().unicodeScalars.contains { FileText.isDirection($0) })
+
+        // Only blank or direction-only lines: none, so the Card that moves money is refused, before any Face ID.
+        StubProtocol.responses["GET /v1/me/agent-drafts/dr_d"] = (200, draft(#"[" ","\u202e"]"#))
+        do {
+            _ = try await client.draft(id: "dr_d")
+            XCTFail("a Card that moves money was read with no line of KIFF's to draw")
+        } catch is KIFFClient.CardWordsMissing {}
+    }
+
+    /// Coach's own Cards go to KIFF from tafs cloud's body, never read back through `draft(id:)`: a Card in the body that
+    /// opens a category or is scoped is signed only when the step drew KIFF's lines for it, Card for Card.
+    func testCoachsOwnCardThatOpensOrIsScopedIsSignedOnlyWithKIFFsLinesDrawn() throws {
+        func body(_ cards: [[String: Any]]) -> Data {
+            try! JSONSerialization.data(withJSONObject: ["agent_id": "setup", "label": "Coach", "cards": cards])
+        }
+        let reads: [String: Any] = ["id": "coach-reads", "grants": [["action": "tafs_state"] as [String: Any]]]
+        let opens: [String: Any] = ["id": "coach-desk", "grants": [["action": "door_send_d1", "opens": [["class": "irreversible"]]] as [String: Any]]]
+        let scoped: [String: Any] = ["id": "coach-desk", "grants": [["action": "door_answer_d1", "resources": ["parameter": "to", "values": ["a@desk.example"]] as [String: Any]] as [String: Any]]]
+        let words = [["Read your tafs"], ["Send an email · only to: a@desk.example", "May do what can't be undone"]]
+
+        XCTAssertFalse(KIFFClient.cardsUnworded(body: body([reads, opens]), drawn: words), "each Card drawn with KIFF's lines")
+        XCTAssertFalse(KIFFClient.cardsUnworded(body: body([reads]), drawn: [["Read your tafs"]]), "a Card that opens nothing, drawn")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: body([opens, reads]), drawn: [["Read your tafs"]]),
+                      "a preview that dropped the opening Card: the next Card's lines never stand in for it")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: body([reads, reads]), drawn: [["Read your tafs"]]), "fewer Cards drawn than signed, whatever they grant")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: body([reads, opens]), drawn: [["Read your tafs"], []]), "an opening drawn with no lines")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: body([reads, scoped]), drawn: [["Read your tafs"], ["  "]]), "a scope drawn with blank lines")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: body([reads, opens]), drawn: [["Read your tafs"]]), "fewer Cards drawn than the body holds")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: body([["grants": [["action": "x", "opens": "irreversible"] as [String: Any]]] as [String: Any]]), drawn: [["A line"]]), "an opening that isn't a list")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: body([["grants": ["action": "door_send_d1", "opens": [["class": "irreversible"]]] as [String: Any]] as [String: Any]]), drawn: [["A line"]]),
+                      "grants that aren't a list: never read as no grants")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: body([["grants": ["door_send_d1"]] as [String: Any]]), drawn: [["A line"]]), "a grant that isn't an object")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: Data("not json".utf8), drawn: words), "a body that doesn't read")
+        XCTAssertTrue(KIFFClient.cardsUnworded(body: Data(#"{"cards":{"x":1}}"#.utf8), drawn: words), "cards that aren't a list")
+        XCTAssertFalse(KIFFClient.cardsUnworded(body: body([["grants": [["action": "x", "opens": [] as [Any], "resources": NSNull()] as [String: Any]]] as [String: Any]]), drawn: [["A line"]]), "an empty opening list and a null scope")
+    }
+
     func testDeviceSignInPendingThenToken() async throws {
         let client = makeClient()
         StubProtocol.responses["POST /v1/auth/device/start"] = (200, #"{"device_code":"dc","user_code":"ABCD-EFGH","verification_uri":"https://app.test/auth/device","verification_uri_complete":"https://app.test/auth/device?code=ABCD-EFGH","expires_in":600,"interval":5}"#)
@@ -409,6 +548,30 @@ final class KIFFTests: XCTestCase {
         """#
         let taf = try KIFFClient.decoder.decode(TafsCloud.HomeTaf.self, from: Data(json.utf8))
         XCTAssertEqual(taf.cloudTaf?.worksFromChat, true)
+        // Home's line is the app's own only where tafs cloud sends none.
+        let mapped = KIFFMapping.taf(taf, id: UUID(), owner: "You")
+        XCTAssertEqual(mapped.state, .idle)
+        XCTAssertEqual(mapped.now, Words.Taf.Now.worksFromChat)
+    }
+
+    /// A taf with no schedule reads tafs cloud's own line on Home ("Works from its doors and its chat" for one with an
+    /// open door), never the app's "Works from its chat" over it; a blank line falls back to the app's.
+    func testATafWithNoScheduleReadsTafsCloudsLine() throws {
+        func taf(_ work: String) throws -> Taf {
+            let json = #"""
+            {"id":"taf-3","name":"Support","job":"support","unscheduled":true,"kiff_agent":"support-k1","status":"active","next_run":null,"last_run":null,
+             "color":1,"state":"working","waiting":0,\#(work)
+             "card":{"ids":["m1"],"active":true,"expires":null,"tools":[],"rules":[],"used":{},"usage_unknown":[]}}
+            """#
+            return KIFFMapping.taf(try KIFFClient.decoder.decode(TafsCloud.HomeTaf.self, from: Data(json.utf8)), id: UUID(), owner: "You")
+        }
+        let doors = try taf(#""work":{"status":"idle","line":"Works from its doors and its \u202echat"},"#)
+        XCTAssertEqual(doors.state, .idle)
+        XCTAssertEqual(doors.now, "Works from its doors and its chat", "tafs cloud's line, with no direction character")
+        XCTAssertEqual(doors.workLine, "Works from its doors and its chat", "the same line for its Activity's runs")
+        let blank = try taf(#""work":{"status":"idle","line":"  "},"#)
+        XCTAssertEqual(blank.now, Words.Taf.Now.worksFromChat, "a blank line is none")
+        XCTAssertNil(blank.workLine, "so its runs say the app's own words")
     }
 }
 

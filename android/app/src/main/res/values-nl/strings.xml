@@ -1072,6 +1072,12 @@
     <string name="connect_opening_sign_in">De login openen…</string>
     <string name="connect_other_connections">Andere koppelingen</string>
     <string name="connect_other_connections_stay_connected_no">" Andere tafs die %1$s gebruiken, houden hun toegang. Als geen andere taf hetzelfde account gebruikt, wordt de aanmelding bij %2$s ingetrokken; anders pas als de laatste wordt verwijderd."</string>
+    <string name="connect_picked_change">Kies welke bestanden het bereikt</string>
+    <string name="connect_picked_changing">Bestanden kiezen…</string>
+    <string name="connect_picked_not_opened">De pagina om bestanden te kiezen ging niet open. Er is niets veranderd.</string>
+    <string name="connect_picked_nothing_picked">Er zijn geen bestanden gekozen. Er is niets veranderd.</string>
+    <string name="connect_picked_reaches">Bereikt alleen: %1$s</string>
+    <string name="connect_picked_sign">%1$s alleen laten bereiken: %2$s</string>
     <string name="connect_profile_words_not_read">De woorden van KIFF voor deze koppeling konden niet worden gelezen. %1$s</string>
     <string name="connect_profile_words_unread">De woorden van KIFF voor deze koppeling zijn nog niet gelezen. Er is niets goedgekeurd.</string>
     <string name="connect_prompt_connect">%1$s koppelen aan %2$s</string>
@@ -1221,6 +1227,7 @@
     <string name="door_door_removed">Deze deur is verwijderd.</string>
     <string name="door_doors_turn_pick_press_open">Deuren · draai om te kiezen, druk om te openen</string>
     <string name="door_footer">Iedereen kan naar een deur schrijven. Alleen mensen die je koppelt kunnen %1$s werk geven, en zijn Card bepaalt de rest.</string>
+    <string name="door_held_reason_unread">Tegengehouden om een reden die deze app niet kon lezen. Controleer het antwoord voordat je het verstuurt.</string>
     <string name="door_hi_like_back_order">Hoi, ik wil graag $15 terug voor bestelling T-3001.</string>
     <string name="door_ignore">Negeren</string>
     <string name="door_key_foot">%1$s. Een bericht telt alleen als het hunne als dat zo is; ieder ander klopt aan.</string>

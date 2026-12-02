@@ -197,6 +197,8 @@ export const en = {
   browse_chrome_fact_blocked: "Banks and password managers stay blocked unless your phone allows each one.",
   browse_chrome_paired: (name: string) => `Paired with ${name}`,
   browse_switch_to_chrome: "Use your Chrome instead",
+  // A cloud route a site refused (captcha, bot check, denied, empty page): said in the switch's place (browse.ts).
+  browse_refused: "This site refused automated browsing.",
   browse_switch_to_cloud: "Use the cloud browser instead",
   browse_switch_ask_chrome: (taf: string, site: string) => `Change ${taf} to use my Chrome for ${site}.`,
   browse_switch_ask_cloud: (taf: string, site: string) => `Change ${taf} to use the cloud browser for ${site}.`,
@@ -284,6 +286,13 @@ export const en = {
   approval_reason_card: (taf: string) => `Give ${taf} its Card`,
   approval_reason_connect_unnamed: (vendor: string) => `Connect ${vendor}`,
   approval_reason_card_unnamed: "Give the taf its Card",
+  // A taf with no app (a door-only taf): its agent, with no Card, confirmed as it is (approval.ts decideNoApp).
+  approval_reason_no_app: (taf: string) => `Set up ${taf} to work only from its door, with no app or Card`,
+  approval_reason_no_app_unnamed: "Set up the taf to work only from its door, with no app or Card",
+  // A taf with no app's approval card, before the fingerprint: what is approved, since there's no grant to draw.
+  approval_no_app_title: (taf: string) => `Set up ${taf}`,
+  approval_no_app_title_unnamed: "Set up the taf",
+  approval_no_app_text: "No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.",
   work_waiting_answer: "Waiting for an answer",
   work_waiting_event: (event: string) => `Waiting for the app's ${event} event`,
   work_done_at: (t: When) => `Done at ${bare(t)}`,
@@ -448,6 +457,8 @@ export const en = {
   refusal_halted_account: "Your account is halted: none of your tafs runs, Coach included, until it's resumed.",
   work_paused: "Paused",
   work_from_chat: "Works from its chat",
+  // A taf with no schedule and an open door: its doors start it too.
+  work_from_doors: "Works from its doors and its chat",
   work_next_run: (t: When) => `Next run ${bare(t)}`,
   work_last_done: (t: When) => `Last done at ${bare(t)}`,
   work_nothing_yet: "Nothing yet",
@@ -876,6 +887,31 @@ export const en = {
   door_tap_close: (door: string) => `Tap to close the ${door} door.`,
   door_tap_open: (door: string) => `Tap to open the ${door} door.`,
   door_settings: "Paired senders and today's limits are below.",
+  door_proven_title: "Answers any proven address",
+  door_proven_line: "Mail from someone you haven't paired runs the taf when their address is proven. Automatic mail never does, and each address gets at most 3 a day.",
+  door_proven_prompt: "Let this taf answer anyone whose address is proven",
+  door_replies_title: "Sends its replies by itself",
+  door_replies_line: "Replies go out without waiting for you. A reply that links a document, names an app or names another sender still waits.",
+  door_replies_prompt: "Let this taf send its replies by itself",
+  // The owner's mails about a door's reply (doors.ts: answered, and held for them) and why a reply was held (guard.ts).
+  // Every argument arrives one line and with its links inactive.
+  door_mail_about: (subject: string) => ` about "${subject}"`,
+  door_mail_answered_subject: (taf: string, who: string) => `${taf}: answered ${who}`,
+  door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} answered ${who}${about}:`,
+  door_mail_held_subject: (taf: string, who: string) => `${taf}: a reply to ${who} is waiting for you`,
+  door_mail_waiting_subject: (taf: string, who: string) => `${taf}: ${who} is waiting for you`,
+  door_mail_held_cant: (taf: string, who: string, about: string) => `${taf} couldn't answer ${who}${about}, and their message is waiting for you: nothing was sent to them. Open the tafs app to answer it.`,
+  door_mail_held_concern: (taf: string, who: string, about: string, reasons: string) => `${taf} wrote a reply to ${who}${about}, and it is waiting for you: nothing was sent to them. It was held because ${reasons}. Open the tafs app to read it, then send it or discard it there.`,
+  door_mail_reasons_join: "; ",
+  door_mail_held_text: (taf: string, who: string, about: string) => `${taf} wrote a reply to ${who}${about}, and it is waiting for you: nothing was sent to them. Send it or discard it in the tafs app. Its text, with links and addresses left inactive:`,
+  door_concern_doc_link: "it links a document or a folder",
+  door_concern_file_id: "it carries what looks like a file or folder id",
+  door_concern_names: (apps: string) => `it names ${apps}`,
+  door_concern_other_sender: "it names someone else who writes to this taf",
+  door_concern_off_list_link: (host: string) => `it links a site this door doesn't allow (${host})`,
+  // A door's reply that answered part of what was asked and left the rest for a person (the taf said FOR_OWNER).
+  door_cant_do_partial: (taf: string, who: string) => `${taf} answered part of what ${who} asked. The rest waits here for you.`,
+  door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} answered part of what ${who} asked${about}. The rest is waiting for you: open the tafs app to answer it.`,
   door_api_label: "From another application",
   door_api_how: "Your application's key",
   door_api_state_open: "Open: an application with one of its keys can hand this taf work.",
@@ -979,6 +1015,12 @@ export const en = {
   cts_up_to_asks: (n: string) => `Up to ${n} a day; after that, each one waits for you.`,
   cts_up_to_shared: (n: string, other: string) => `Up to ${n} a day, counted with “${other}”.`,
   cts_always_asks: "Each one waits for your approval.",
+  // A taf's door tools to connect (doors/send.ts, send_connect): the step's title, intro and a line per tool.
+  ds_title: (taf: string) => `Let ${taf} write from its email door`,
+  ds_intro: (taf: string) => `${taf} reads what its door receives. To write first, it needs two tools, each under a Card you approve next.`,
+  ds_door_answer: "Answer: sends one of the fixed answers you approved, by its name, only to addresses its Card lists.",
+  ds_door_send: "Send: sends a message it wrote, only once you approve that message.",
+  ds_other: "A message to any other address waits for you.",
   // The guidance before Coach's first approval (its Cards): what it allows, what still waits, what the approval signs, how to stop.
   // The tools and limits under it come from the Cards themselves (coachToolsStep). The app picks the button by its biometric:
   // an approval is never signed with the screen lock or a passcode, so there is no passcode button. A computer approves with a
@@ -995,6 +1037,7 @@ export const en = {
   // Deleting a conversation (DELETE /v1/tafs/{id}/chats/{session}): sent with the chats list, so the failed line is on the phone
   // when the network fails; chat_delete_busy is the 409's. Only what the delete removes: messages and attachments, not
   // delivered files, what it remembers, or the record of what was done.
+  chat_continued: "Continued after a break: the taf can still see the last messages above.",
   chat_delete_item: "Delete conversation",
   chat_delete_confirm_title: "Delete this conversation?",
   chat_delete_confirm_body: "Its messages and the files you added to it are deleted now, for good. Anything a taf saved in “What it remembers” stays until you remove it. What was already done stays done, and you can still see it in your Record.",
@@ -1153,6 +1196,78 @@ export const en = {
   ai_consent_paused_left: "Paused: the person whose AI consent its runs used is no longer on the account. It goes on once someone who manages tafs takes it over.",
   // A request from the watch, by its state (docs/watch-ask.md): the watch shows and says these.
   watch_ask: { accepted: "Sent · {name} has it", working: "{name} is answering", done: "Done", no_taf: "No taf took it", failed: "That didn't work" },
+  // The brand kit (brand.ts, Account > Brand): every label, help line, refusal and the signing prompt the apps draw.
+  brand: {
+    title: "Brand",
+    none: "No brand kit yet. Mail from your tafs is plain text until you sign one.",
+    fields: {
+      name: "Sender name", signature: "Signature", legal_name: "Company name", registry: "Registry code", address: "Address",
+      vat: "VAT number", footer: "Footer line", accent: "Accent colour", ink: "Text colour", links: "Links", logo: "Logo",
+    },
+    help: {
+      name: "Who mail from your tafs is from. It's sent from your tafs address until your own domain is verified.",
+      links: "Links to your own site or an app store page only. They're part of what you sign.",
+      logo: "A PNG or a JPEG. tafs draws it again as a PNG, so only the picture is kept.",
+      sign: "Signing makes this kit the look of every mail your tafs send.",
+    },
+    actions: {
+      edit: "Change the brand kit", check: "Check and sign", logo_add: "Add a logo", logo_change: "Change the logo",
+      logo_remove: "Remove the logo", link_add: "Add a link", link_remove: "Remove", footer_add: "Add a footer in another language",
+    },
+    sign_heading: "What you sign",
+    sign_footers: "Footers, in every language you sign",
+    sign_hosts: "The links in your brand kit",
+    unread: "tafs couldn't show your brand kit here. Your mail still uses the last one you signed. Try again later.",
+    check_unread: "tafs couldn't check this brand kit here, so nothing was signed. Try again later.",
+    // Where each field shows in the mail, as mail.ts draws it (frame, replyMail, ownerMail): the screen's help beside it.
+    where: {
+      name: "At the top of every mail, beside your logo.",
+      signature: "Under each reply, in bold. Left empty, the sender name is used.",
+      company: "In the footer of every mail, on one line, as you write it.",
+      footer: "The first line of the footer, in the reader's language when you've written one in it; otherwise in English, or your first footer.",
+      accent: "The line above the footer, and the button in mails to you.",
+      ink: "The background of the top bar, behind your logo and name, and the text on that button.",
+      logo: "In the top bar of every mail, beside the sender name.",
+      links: "In the footer of every mail, by their label. Only your own site or an app store page.",
+      slots: (slot: string) => `In the footer of every mail, as '${slot}'.`,
+    },
+    // The named links (a kit's shape 2), as the screen and the mail's footer name them.
+    slots: { website: "Website", privacy: "Privacy policy", terms: "Terms", support: "Support page", support_email: "Support email", other: "Other link" },
+    preview: {
+      title: "How your mail looks",
+      note: "A preview: nothing is sent or kept.",
+      sample_reply: "Hello,\n\nThanks for your message. Here is the answer to your question.",
+      sample_owner: "A reply to a customer waits for you.",
+    },
+    reshape: "This brand kit was signed in the earlier form. Sign it again to use the new fields.",
+    signed_line: (date: string, version: number) => `Signed ${date} · version ${version}`,
+    sign_prompt: (name: string, hosts: string[]) =>
+      `Use this brand kit? Mail from your tafs will come from "${name}"${hosts.length ? `, with these links of its own: ${hosts.join(", ")}` : ", with no links of its own"}.`,
+    refused: {
+      field_missing: (field: string) => `Fill in ${field}.`,
+      too_long: (field: string, max: number) => `${field} is too long: at most ${max} characters.`,
+      hidden_characters: (field: string) => `${field} holds a character you can't see, such as a direction mark. Type it again.`,
+      colour: (field: string) => `Write ${field} as # and six hex digits, like #ff9a1a.`,
+      contrast: "The accent and text colours are too close to read one on the other. Choose a lighter or a darker one.",
+      too_many_links: (max: number) => `At most ${max} links.`,
+      link: (url: string) => `${url} isn't a link tafs can use: it must start with https:// and have no password or port.`,
+      link_host: (host: string) => `${host} isn't your own site or an app store page, so your mail can't link to it.`,
+      footer_language: (lang: string) => `tafs doesn't write in "${lang}".`,
+      slot: (slot: string, store: boolean) => `${slot} isn't a link tafs can use: it must start with https:// and be on your own site${store ? " or an app store page" : ""}.`,
+      support_email: "The support email must be on the domain of one of your email doors.",
+      label_host: "A link's label can't be a web address. Say what it is, such as Status.",
+      label_slot: "A link's label can't be the name of another link, such as Privacy policy.",
+      preview_rate: "Too many previews in a minute. Wait a moment, then try again.",
+      preview_unavailable: "tafs couldn't draw the preview here. Try again later.",
+      logo_type: "The logo must be a PNG or a JPEG.",
+      logo_bytes: (size: string) => `The logo is larger than ${size}.`,
+      logo_pixels: (px: number) => `The logo is larger than ${px} pixels on a side.`,
+      logo_unknown: "That logo isn't one uploaded to this account. Upload it again.",
+      changed: "The kit changed since you read it. Read it again, then sign.",
+      signed: "A brand kit changes only with your fingerprint.",
+      manage: "Only the people who manage the account's tafs can change its brand kit.",
+    },
+  },
 };
 
 /** How a connection is made, as planque's grant says: Composio's managed sign-in, tafs's own app at the vendor, or a key. */

@@ -1152,6 +1152,12 @@
     <string name="connect_opening_sign_in">Otwieranie logowania…</string>
     <string name="connect_other_connections">Inne połączenia</string>
     <string name="connect_other_connections_stay_connected_no">" Inne tafy, które używają %1$s, zachowują dostęp. Jeśli żaden inny taf nie używa tego samego konta, logowanie zostanie cofnięte w %2$s; w przeciwnym razie, gdy usuniesz ostatni."</string>
+    <string name="connect_picked_change">Wybierz pliki, do których ma dostęp</string>
+    <string name="connect_picked_changing">Wybieranie plików…</string>
+    <string name="connect_picked_not_opened">Strona wyboru plików się nie otworzyła. Nic się nie zmieniło.</string>
+    <string name="connect_picked_nothing_picked">Nie wybrano żadnych plików. Nic się nie zmieniło.</string>
+    <string name="connect_picked_reaches">Ma dostęp tylko do: %1$s</string>
+    <string name="connect_picked_sign">Zezwól %1$s na dostęp tylko do: %2$s</string>
     <string name="connect_profile_words_not_read">Nie udało się odczytać opisu KIFF dla tego połączenia. %1$s</string>
     <string name="connect_profile_words_unread">Opis KIFF dla tego połączenia nie został jeszcze odczytany. Nic nie zostało zatwierdzone.</string>
     <string name="connect_prompt_connect">Połącz %1$s z %2$s</string>
@@ -1317,6 +1323,7 @@
     <string name="door_door_removed">Te drzwi zostały usunięte.</string>
     <string name="door_doors_turn_pick_press_open">Drzwi · obróć, aby wybrać, naciśnij, aby otworzyć</string>
     <string name="door_footer">Każdy może pisać do drzwi. Tylko osoby, które powiążesz, mogą zlecać pracę %1$s, a o reszcie decyduje jego Card.</string>
+    <string name="door_held_reason_unread">Wstrzymana z powodu, którego ta aplikacja nie mogła odczytać. Sprawdź odpowiedź przed wysłaniem.</string>
     <string name="door_hi_like_back_order">Dzień dobry, proszę o zwrot 15 $ za zamówienie T-3001.</string>
     <string name="door_ignore">Zignoruj</string>
     <string name="door_key_foot">%1$s. Wiadomość liczy się jako ich tylko wtedy, gdy to się zgadza; każdy inny puka.</string>

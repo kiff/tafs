@@ -1112,6 +1112,12 @@
     <string name="connect_opening_sign_in">פותח את הכניסה…</string>
     <string name="connect_other_connections">חיבורים אחרים</string>
     <string name="connect_other_connections_stay_connected_no">" taf אחרים שמשתמשים ב-%1$s שומרים על הגישה שלהם. אם אף taf אחר לא משתמש שם באותו חשבון, הכניסה מבוטלת אצל %2$s; אחרת, כשהאחרון יוסר."</string>
+    <string name="connect_picked_change">בחירת הקבצים שאליהם הוא ניגש</string>
+    <string name="connect_picked_changing">בוחרים קבצים…</string>
+    <string name="connect_picked_not_opened">הדף לבחירת קבצים לא נפתח. שום דבר לא השתנה.</string>
+    <string name="connect_picked_nothing_picked">לא נבחרו קבצים. שום דבר לא השתנה.</string>
+    <string name="connect_picked_reaches">ניגש רק אל: %1$s</string>
+    <string name="connect_picked_sign">לאפשר ל-%1$s לגשת רק אל: %2$s</string>
     <string name="connect_profile_words_not_read">לא ניתן היה לקרוא את המילים של KIFF לחיבור הזה. %1$s</string>
     <string name="connect_profile_words_unread">המילים של KIFF לחיבור הזה עדיין לא נקראו. שום דבר לא אושר.</string>
     <string name="connect_prompt_connect">חיבור %1$s אל %2$s</string>
@@ -1269,6 +1275,7 @@
     <string name="door_door_removed">הדלת הזו הוסרה.</string>
     <string name="door_doors_turn_pick_press_open">דלתות · לסובב לבחירה, ללחוץ לפתיחה</string>
     <string name="door_footer">כל אחד יכול לכתוב לדלת. רק אנשים שתצמד יכולים לתת ל-%1$s עבודה, וה-Card שלו מחליט על השאר.</string>
+    <string name="door_held_reason_unread">התשובה הוחזקה מסיבה שהאפליקציה לא הצליחה לקרוא. כדאי לבדוק אותה לפני השליחה.</string>
     <string name="door_hi_like_back_order">שלום, הייתי רוצה לקבל חזרה 15 דולר על הזמנה T-3001.</string>
     <string name="door_ignore">התעלמות</string>
     <string name="door_key_foot">%1$s. הודעה נחשבת שלהם רק כשזה מתקיים; כל אחד אחר דופק.</string>

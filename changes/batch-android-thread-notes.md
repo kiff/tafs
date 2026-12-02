@@ -1,0 +1,1 @@
+- **Android: tafs cloud's own lines in a taf's chat are drawn as notes.** A thread message with `note: true` (the week-one note, and "Continued after a break: …" where a chat that went quiet carries on) is drawn as a quiet centred line instead of a message in the taf's voice, and it never counts as the taf's answer. Before, Android drew the week-one note as the taf's own words.

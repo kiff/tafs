@@ -32,8 +32,9 @@ function keysKnown(draft: Json, keys: Record<string, string[]>): boolean {
   };
   const cap = (c: Json) => only(c, "cap") && quantityOf(c as { [k: string]: Json });
   const total = (t: Json) => only(t, "total") && quantityOf(t as { [k: string]: Json });
+  const opening = (o: Json) => only(o, "opening");
   const grant = (g: Json) => only(g, "grant") && isObject(g) && list(g.per_action_max, cap) &&
-    (g.resources === undefined || g.resources === null || only(g.resources, "resources"));
+    (g.resources === undefined || g.resources === null || only(g.resources, "resources")) && list(g.opens, opening);
   const terms = (t: { [k: string]: Json }) => list(t.grants, grant) && list(t.aggregates, total);
   if (!isObject(draft)) return false;
   return list(draft.cards, (card) => {
