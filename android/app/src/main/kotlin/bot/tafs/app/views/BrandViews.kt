@@ -171,7 +171,7 @@ fun BrandSheet(
       Box(Modifier.weight(1f)) {
         when {
           brand == null -> Unit
-          signing != null -> BrandSign(signing!!, w, logo, sign = sign, onSigned = { signing = null; editing = false }, onFailed = { signing = null })
+          signing != null -> BrandSign(signing!!, w, logo, sign = sign, onSigned = { signing = null; editing = false })
           editing -> BrandEdit(brand, check, upload, onCheck = { signing = it })
           else -> BrandRead(brand, canManage, logo, onEdit = { editing = true })
         }
@@ -381,7 +381,7 @@ private fun BrandEdit(brand: Brand, check: suspend (JsonObject) -> BrandCheck?, 
  * URL, every language's footer, the hosts the mail will link to (ASCII), and tafs cloud's prompt, word for word.
  */
 @Composable
-private fun BrandSign(check: BrandCheck, w: Brand.Words, logo: suspend (String) -> ByteArray?, sign: suspend (BrandCheck) -> Brand, onSigned: () -> Unit, onFailed: () -> Unit) {
+private fun BrandSign(check: BrandCheck, w: Brand.Words, logo: suspend (String) -> ByteArray?, sign: suspend (BrandCheck) -> Brand, onSigned: () -> Unit) {
   val scope = rememberCoroutineScope()
   var busy by remember { mutableStateOf(false) }
   var line by remember { mutableStateOf<String?>(null) }
