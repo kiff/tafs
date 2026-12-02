@@ -3724,7 +3724,7 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
   // iPhone 1.0 (build 4280) takes Approve only on a card naming a grant: a no-app card reads that it couldn't be read, for
   // good. On that build alone, tafs cloud's line follows the open card and says where it can be approved; nothing else changes.
   it("tells an iPhone too old to approve it, and only that iPhone, where a taf with no app is approved", async () => {
-    const LINE = "This version of tafs for iPhone can't approve a taf with no app yet. Approve it in tafs on Android, or in tafs for iPhone once it updates.";
+    const LINE = "This version of tafs for iPhone can't approve a taf with no app. Approve it in tafs on Android.";
     const read = async (ua: string | undefined, card: Record<string, unknown> = { grant: undefined, draft: "drf_door" }, proof = true) => {
       const s = services();
       s.drafts.drf_door = { ...DOOR };
