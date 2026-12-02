@@ -255,6 +255,7 @@ object Words {
     val packAddsCreditsOnceNever: String get() = Res.s(R.string.billing_pack_adds_credits_once_never)
     val pendingCredits: String get() = Res.s(R.string.billing_pending_credits)
     fun planCouldNotReadKiff(why: String): String = Res.s(R.string.billing_plan_could_not_read_kiff, why)
+    fun planSubscriptionOneChargedYour(plan: String, period: String, price: String, period2: String): String = Res.s(R.string.billing_plan_subscription_one_charged_your, plan, period, price, period2)
     val playCantSell: String get() = Res.s(R.string.billing_play_cant_sell)
     val playCouldntOpen: String get() = Res.s(R.string.billing_play_couldnt_open)
     val playCouldntRead: String get() = Res.s(R.string.billing_play_couldnt_read)

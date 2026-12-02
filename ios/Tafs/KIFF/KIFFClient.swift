@@ -927,8 +927,9 @@ final class KIFFClient {
                 }
             }
             /// One of the Solo plans KIFF lists (contracts/kiff-usage-plans.json, copied from KIFF's own test): Solo,
-            /// Solo Plus, Solo Max, in KIFF's order and words. The phone buys none of them here: the products, the
-            /// change and Google's replacement mode aren't read, and the plan the account is on is only ever KIFF's.
+            /// Solo Plus, Solo Max, in KIFF's order and words. A plan is bought only first-hand, from no plan, through the
+            /// App Store product KIFF names (`appleProduct`, `Store.offered`); a change between plans is Apple's own page.
+            /// The change and Google's replacement mode aren't read, and the plan the account is on is only ever KIFF's.
             struct Plan: Decodable, Equatable, Identifiable {
                 let id: String
                 /// "Solo Plus", as KIFF names it.
@@ -939,10 +940,13 @@ final class KIFFClient {
                 var current = false
                 /// What changing to it does, in KIFF's words ("Your new monthly credits start now."); none for the current.
                 var changeNote: String? = nil
-                enum CodingKeys: String, CodingKey { case id, name, line, current, changeNote = "change_note" }
+                /// The App Store product KIFF sells it as; none where KIFF names none.
+                var appleProduct: String? = nil
+                enum CodingKeys: String, CodingKey { case id, name, line, current, changeNote = "change_note", appleProduct = "apple_product" }
 
-                init(id: String, name: String, line: String, current: Bool = false, changeNote: String? = nil) {
+                init(id: String, name: String, line: String, current: Bool = false, changeNote: String? = nil, appleProduct: String? = nil) {
                     self.id = id; self.name = name; self.line = line; self.current = current; self.changeNote = changeNote
+                    self.appleProduct = appleProduct
                 }
 
                 init(from decoder: Decoder) throws {
@@ -956,6 +960,8 @@ final class KIFFClient {
                     self.line = line
                     current = ((try? c.decodeIfPresent(Bool.self, forKey: .current)) ?? nil) ?? false
                     changeNote = Self.words((try? c.decodeIfPresent(String.self, forKey: .changeNote)) ?? nil)
+                    appleProduct = ((try? c.decodeIfPresent(String.self, forKey: .appleProduct)) ?? nil)
+                        .flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
                 }
 
                 /// A line of KIFF's as drawn: no direction character, and none at all when nothing visible is left.
@@ -1016,8 +1022,21 @@ final class KIFFClient {
                 return plans
             }
 
-            /// Every product the App Store is asked for.
-            var products: [String] { [soloProduct] + packs.map(\.appleProduct) }
+            /// Every product the App Store is asked for: Solo's, the packs', and each plan's KIFF names, once each.
+            var products: [String] {
+                var all = [soloProduct] + packs.map(\.appleProduct)
+                for product in plans.compactMap(\.appleProduct) where !all.contains(product) { all.append(product) }
+                return all
+            }
+
+            /// The plans this phone offers first-hand, from no plan: only when KIFF lists more than Solo (its tiers are
+            /// on), marks none as the account's, names each once, and names an App Store product for each. Otherwise none,
+            /// and Solo is offered alone, as before tiers. An account already on a plan changes it on Apple's own page.
+            var offered: [Plan] {
+                guard plans.count > 1, !plans.contains(where: \.current), Set(plans.map(\.id)).count == plans.count,
+                      plans.allSatisfy({ $0.appleProduct != nil }) else { return [] }
+                return plans
+            }
 
             /// The packs the app lists (docs/accounts.md): the First month pack first, and only
             /// while tafs cloud says it can be bought (`firstMonth`); then the packs that can be

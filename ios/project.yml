@@ -17,7 +17,7 @@ settings:
     # its async render thread: the check trapped there and crashed builds 772, 789 and 793
     # (EXC_BREAKPOINT in LazyView.body). The compiler's isolation checking stays on.
     OTHER_SWIFT_FLAGS: "$(inherited) -Xfrontend -disable-dynamic-actor-isolation"
-    MARKETING_VERSION: "1.0.1"
+    MARKETING_VERSION: "1.1"
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
