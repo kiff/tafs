@@ -1109,7 +1109,7 @@ export const de: Words = {
     check_unread: "tafs konnte dieses Markenkit hier nicht prüfen, daher wurde nichts signiert. Versuch es später noch einmal.",
     where: {
       name: "Oben in jeder Mail, neben deinem Logo.",
-      signature: "Unter jeder Antwort, fett. Leer bleibt der Absendername.",
+      signature: "Unter jeder Antwort, fett. Bleibt sie leer, wird der Absendername verwendet.",
       company: "In der Fußzeile jeder Mail, in einer Zeile, so wie du es schreibst.",
       footer: "Die erste Zeile der Fußzeile, in der Sprache des Lesers, wenn du eine in ihr geschrieben hast; sonst auf Englisch oder deine erste Fußzeile.",
       accent: "Die Linie über der Fußzeile und die Schaltfläche in Mails an dich.",
