@@ -9442,6 +9442,11 @@ class AppModel(
       if (generation != accountGeneration) return null
       // Tried with no Card: nothing to confirm in KIFF, so no confirmation. tafs cloud checks the case again as it opens it.
       if (draftId == null) {
+        // The sheet showed a Card, and Try now says none: what's opened is read again first, never opened unseen.
+        if (shownDraft.isNotEmpty()) {
+          trialError(tafId, Words.Version.Trial.changed)
+          return null
+        }
         return try {
           val open = cloud.openTrial(cloudId, version.n, null)
           if (generation != accountGeneration) return null

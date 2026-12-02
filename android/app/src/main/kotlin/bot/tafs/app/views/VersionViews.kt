@@ -254,8 +254,14 @@ private fun TrialStartSheet(version: Version, tafId: String, state: AppState, ac
         val read = if (cardless != null) "" else draft?.version ?: return@OutlineButton
         scope.launch {
           if (actions.startTrying(version, tafId, read) != null) onStarted()
-          // Changed since it was shown: the new terms, to read again.
-          else state.changedVersionCards[tafId]?.takeIf { it.id == draft?.id }?.let { draft = it }
+          else {
+            // Changed since it was shown, either way: what Try says now, to read again before anything opens.
+            val now = actions.cardlessTry(tafId, version.n)
+            if (now != null) { draft = null; cardless = now }
+            else {
+              state.changedVersionCards[tafId]?.takeIf { cardless != null || it.id == draft?.id }?.let { draft = it; cardless = null }
+            }
+          }
         }
       },
       Modifier.fillMaxWidth(),
