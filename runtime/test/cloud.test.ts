@@ -4242,6 +4242,50 @@ describe("a taf's versions (kiff/tafs#107)", () => {
 
   // 2 Dec: Try it on a version that changed no Card answered a bare 409, and the app could only say "It changed in the
   // meantime". Each way a version's Card can't be got ready now says why, in the person's words, beside its code.
+  // 2 Dec: a taf that works only from its door (no app, no Card) could never be tried. A version with no Card draft, on a
+  // taf with no live Card, is now tried with no Card of its own, for an app that says it can (?can=cardless): nothing to
+  // confirm in KIFF, its calls decided under the live Cards and never sent. Only that case: a version with a Card draft,
+  // or a taf with a live Card, never opens a trial without its draft.
+  it("tries a door-only taf's version with no Card, only for an app that can, and only with no draft and no live Card", async () => {
+    const doorOnly = () => {
+      const w = world();
+      w.agents.versions.set(`t_acme|${RAE}`, [
+        { n: 1, note: "Started by Setup", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+        { n: 2, note: "Answers in the sender's language", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false },
+      ]);
+      return w;
+    };
+    // An app from before keeps today's words.
+    const old = doorOnly();
+    expect(await call(old, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).toMatchObject({ status: 409, body: { code: "no_cards" } });
+    // An app that can: no draft to confirm, and the trial opens with none.
+    const w = doorOnly();
+    const tried = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana", query: "can=cardless" });
+    expect(tried).toMatchObject({ status: 200, body: { draft: null, cardless: true } });
+    const opened = await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2 } });
+    expect(opened).toMatchObject({ status: 200, body: { trial: { n: 2, draft: "", cardless: true } } });
+    expect(w.agents.calls).toContain(`openTrial ${RAE} 2 `);
+    contract("taf-try-cardless", "POST /v1/tafs/{id}/versions/{n}/try?can=cardless for a version with no Card draft on a taf with no live Card (a taf that works only from its door), then PUT /v1/tafs/{id}/trial {n} with no draft: the trial with no Card of its own.",
+      { try: tried.body, trial: opened.body });
+    // Go back: nothing in KIFF to end.
+    const asked = w.account.trials;
+    expect(await call(w, "DELETE", `/v1/tafs/${RAE}/trial`, { token: "ana" })).toMatchObject({ status: 200, body: { ended: { why: "back", calls: 0 } } });
+    expect(w.account.trials).toBe(asked);
+    // Install: /live's rule for a version with no Card draft, then the trial ends with no counts.
+    await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2 } });
+    expect(await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana" })).toMatchObject({ status: 200, body: { live: 2, ended: { why: "installed", calls: 0 } } });
+    expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(2);
+
+    // Never without a draft otherwise, worked out again at the open, whatever the app sends.
+    const withCard = doorOnly();
+    withCard.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "list_invoices_live" }] } as never];
+    expect(await call(withCard, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2 } })).toMatchObject({ status: 400 });
+    const withDraft = twoVersions();
+    withDraft.account.mandates = [];
+    expect(await call(withDraft, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2 } })).toMatchObject({ status: 400 });
+    expect([...withCard.agents.calls, ...withDraft.agents.calls].some((c) => c.startsWith("openTrial"))).toBe(false);
+  });
+
   it("says in words why a version's Card can't be got ready to try", async () => {
     // A version with no Card draft of its own, and no live Card to try it under.
     const none = world();

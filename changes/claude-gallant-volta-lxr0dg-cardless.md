@@ -1,0 +1,1 @@
+- "Try it" works for a taf that works only from its door: a version with no Card draft, on a taf with no live Card, is tried with no Card of its own, its writes decided and never sent, once an app sends `can=cardless` (tafs cloud; [api](../docs/api.md)).
