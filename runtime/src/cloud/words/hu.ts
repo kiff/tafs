@@ -231,6 +231,7 @@ export const hu: Words = {
   version_card_not_prepared: (n: number) => `A KIFF nem tudott Cardot előkészíteni a(z) ${n}. verzióhoz. Kérd meg Coachot, hogy nézze meg.`,
   version_no_cards_to_try: (n: number) => `Ennek a tafnak nincs Cardja, amely alatt kipróbálhatnád a(z) ${n}. verziót.`,
   version_card_draft_gone: (n: number) => `A(z) ${n}. verzió Card-tervezete már nincs meg. Kérd meg Coachot, hogy javítsa újra a tafot.`,
+  cards_unread: "Ennek a tafnak a Cardjait most nem sikerült beolvasni. Próbáld újra egy pillanat múlva.",
   approval_window_closed: "A jóváhagyási időablakod lejárt. Semmi sem lett jóváhagyva; hagyd jóvá újra az ujjlenyomatoddal.",
   approval_sign_missing: "Ezt nem írták alá ezen az eszközön, így semmi sem történt. Próbáld újra itt.",
   approval_sign_both: "Ez kétszer aláírva érkezett, jelkulccsal és eszközkulccsal, így semmi sem történt. Próbáld újra itt.",

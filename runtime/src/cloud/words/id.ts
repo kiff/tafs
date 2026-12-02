@@ -231,6 +231,7 @@ export const id: Words = {
   version_card_not_prepared: (n: number) => `KIFF tidak dapat menyiapkan Card untuk versi ${n}. Minta Coach untuk memeriksanya.`,
   version_no_cards_to_try: (n: number) => `Taf ini tidak punya Card untuk mencoba versi ${n}.`,
   version_card_draft_gone: (n: number) => `Draf Card versi ${n} sudah tidak ada. Minta Coach untuk memperbaiki taf ini lagi.`,
+  cards_unread: "Card taf ini tidak dapat dibaca saat ini. Coba lagi sebentar lagi.",
   approval_window_closed: "Jendela persetujuan Anda telah berakhir. Tidak ada yang disetujui; setujui lagi dengan sidik jari Anda.",
   approval_sign_missing: "Ini tidak ditandatangani di perangkat ini, jadi tidak ada yang dilakukan. Coba lagi di sini.",
   approval_sign_both: "Ini datang ditandatangani dua kali, dengan kunci sandi dan kunci perangkat, jadi tidak ada yang dilakukan. Coba lagi di sini.",

@@ -237,6 +237,7 @@ export const pl: Words = {
   version_card_not_prepared: (n: number) => `KIFF nie mógł przygotować Card dla wersji ${n}. Poproś Coacha, aby to sprawdził.`,
   version_no_cards_to_try: (n: number) => `Ten taf nie ma żadnej Card, w ramach której można wypróbować wersję ${n}.`,
   version_card_draft_gone: (n: number) => `Szkic Card dla wersji ${n} już nie istnieje. Poproś Coacha, aby ponownie ulepszył tafa.`,
+  cards_unread: "Nie udało się teraz odczytać Card tego tafa. Spróbuj ponownie za chwilę.",
   approval_window_closed: "Czas na zatwierdzenie minął. Nic nie zostało zatwierdzone; zatwierdź ponownie odciskiem palca.",
   approval_sign_missing: "To nie zostało podpisane na tym urządzeniu, więc nic nie zrobiono. Spróbuj ponownie tutaj.",
   approval_sign_both: "To przyszło podpisane dwa razy, kluczem dostępu i kluczem urządzenia, więc nic nie zrobiono. Spróbuj ponownie tutaj.",

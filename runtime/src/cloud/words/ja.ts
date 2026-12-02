@@ -238,6 +238,7 @@ export const ja: Words = {
   version_card_not_prepared: (n: number) => `KIFFはバージョン${n}のCardを用意できませんでした。Coachに確認を頼んでください。`,
   version_no_cards_to_try: (n: number) => `このtafには、バージョン${n}を試すためのCardがありません。`,
   version_card_draft_gone: (n: number) => `バージョン${n}のCard下書きはもうありません。Coachにもう一度tafの改善を頼んでください。`,
+  cards_unread: "このtafのCardを今は読み取れませんでした。少し待ってからもう一度お試しください。",
   approval_window_closed: "承認できる時間が終了しました。何も承認されていません。指紋でもう一度承認してください。",
   approval_sign_missing: "このデバイスで署名されていないため、何も実行されていません。ここでもう一度お試しください。",
   approval_sign_both: "パスキーとデバイスキーで二重に署名されていたため、何も実行されていません。ここでもう一度お試しください。",

@@ -231,6 +231,7 @@ export const tr: Words = {
   version_card_not_prepared: (n: number) => `KIFF, ${n}. sürüm için bir Card hazırlayamadı. Coach'tan buna bakmasını isteyin.`,
   version_no_cards_to_try: (n: number) => `Bu taf'ın ${n}. sürümü denemek için Card'ı yok.`,
   version_card_draft_gone: (n: number) => `${n}. sürümün Card taslağı artık yok. Coach'tan taf'ı yeniden iyileştirmesini isteyin.`,
+  cards_unread: "Bu taf'ın Card'ları şu anda okunamadı. Birazdan tekrar deneyin.",
   approval_window_closed: "Onay süreniz doldu. Hiçbir şey onaylanmadı; parmak izinizle tekrar onaylayın.",
   approval_sign_missing: "Bu, bu cihazda imzalanmadı, bu yüzden hiçbir şey yapılmadı. Burada tekrar deneyin.",
   approval_sign_both: "Bu, hem geçiş anahtarıyla hem cihaz anahtarıyla iki kez imzalı geldi, bu yüzden hiçbir şey yapılmadı. Burada tekrar deneyin.",

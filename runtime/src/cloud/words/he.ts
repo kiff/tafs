@@ -338,6 +338,7 @@ export const he: Partial<Words> = {
   version_card_not_prepared: (n: number) => `KIFF לא הצליחה להכין Card לגרסה ${n}. אפשר לבקש מ-Coach לבדוק את זה.`,
   version_no_cards_to_try: (n: number) => `ל-taf הזה אין Card שאפשר לנסות תחתיה את גרסה ${n}.`,
   version_card_draft_gone: (n: number) => `טיוטת ה-Card של גרסה ${n} כבר לא קיימת. אפשר לבקש מ-Coach לשפר שוב את ה-taf.`,
+  cards_unread: "לא ניתן היה לקרוא כרגע את ה-Card של ה-taf הזה. אפשר לנסות שוב בעוד רגע.",
   apps_method_sign_in: "התחברות",
   apps_method_key: "עם מפתח",
   apps_connected: "מחובר",

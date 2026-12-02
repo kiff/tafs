@@ -338,6 +338,7 @@ export const ur: Partial<Words> = {
   version_card_not_prepared: (n: number) => `KIFF ورژن ${n} کے لیے Card تیار نہیں کر سکا۔ Coach سے اسے دیکھنے کو کہیں۔`,
   version_no_cards_to_try: (n: number) => `اس taf کے پاس کوئی Card نہیں جس کے تحت ورژن ${n} آزمایا جا سکے۔`,
   version_card_draft_gone: (n: number) => `ورژن ${n} کا Card مسودہ اب موجود نہیں۔ Coach سے taf کو دوبارہ بہتر کرنے کو کہیں۔`,
+  cards_unread: "اس taf کے Card ابھی پڑھے نہیں جا سکے۔ تھوڑی دیر میں دوبارہ کوشش کریں۔",
   apps_method_sign_in: "سائن ان کریں",
   apps_method_key: "کلید کے ساتھ",
   apps_connected: "منسلک",
