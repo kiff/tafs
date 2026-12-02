@@ -471,6 +471,12 @@ export function coachGuard(text: unknown): boolean {
     // What a request takes, as planque says it ("reusing a managed app's sign-in takes agent, agent_name and tools: [] alone",
     // "grant is planque's grant id"): Coach asked wrong and asks again, never the person's app (Android 85, 14 Nov).
     || /\btakes\b[^.]*\balone\b/i.test(line) || /\bgrant is\b[^.]*\bgrant id\b/i.test(line)
+    // A request that names none of server, api, entry or reuse, or two ("request needs one of server (an MCP server), …"):
+    // the connection tool refused it before asking anything, so nothing was made and Coach asks again. Its words name a
+    // sign-in only as one way to ask, never one that didn't finish (2 Dec: a taf with no app, a request with a name alone,
+    // read as "The sign-in didn't finish" and "2 steps, 1 failed"). The connection tool now refuses that request by name
+    // ("Nothing was sent: a taf with no app needs no connection, …"), which is not made in the same way.
+    || /\brequest needs one of server\b/i.test(line) || /\ba taf with no app needs no connection\b/i.test(line)
     // A tool Coach named that the catalog doesn't hold by that name ("the catalog has no tool named GMAIL_FETCH_EMAILS",
     // "mcp.example.com lists no tool named …"): Coach looked it up wrong and looks again, never the person's app (14 Nov,
     // Gmail: a red "Coach couldn't connect the app yet" over a sign-in that had worked).
