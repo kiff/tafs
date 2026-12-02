@@ -423,9 +423,15 @@ the spend limit, which the samples here leave out:
   smallest unit; `currency` is ISO 4217, the one tafs cloud words every amount in. An app that shows the limit
   now formats `from_cents` in `currency` with its own formatter, in the app's language: never a currency it
   assumes, and never words of tafs cloud's for that figure.
-- `buy` is `null`, or `{solo, packs, first_month, coach}`: what the app may offer this person
+- `buy` is `null`, or `{solo, packs, tiers, first_month, coach}`: what the app may offer this person
   (`billing.manage`) in the store. `solo` is set on an account with no plan billed, and `packs`
   while Solo runs. The products and their store ids come from KIFF's usage read (`store`).
+  - `tiers` is KIFF's `can_buy.tiers`, passed through as it is: Solo Plus and Solo Max may be
+    bought from no plan, or changed to in the store that bills the plan. KIFF sets it only while
+    `solo_tiers` is on, on no plan or Solo, and on a plan a store bills only while that store's
+    `tier_changes_*` switch is on. Anything but KIFF's `true`, or a KIFF from before tiers, is
+    `false`; the tiers alone still make `buy` an offer.
+    [contracts/tafs-balance-buy-tiers.json](../contracts/tafs-balance-buy-tiers.json) pins it.
   - `first_month` is the First month pack, which an account buys once. It's offered only while
     Solo runs, among the packs, as `{ready: true, words: null}`. It's `null` otherwise: before a
     plan (a pack can't be bought then, and a lone pack with no button only read as an upsell),
