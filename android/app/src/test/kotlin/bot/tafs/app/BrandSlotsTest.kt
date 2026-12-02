@@ -137,6 +137,17 @@ class BrandSlotsTest {
     assertFalse(extra.signable)
     val otherExtra = withLinks(links.with("other", links["other"]!!.jsonObject.with("note", JsonPrimitive("x"))))
     assertNull("an other link with more than its label and URL", otherExtra.formHosts)
+    val otherNoLabel = withLinks(links.with("other", JsonObject(mapOf("url" to JsonPrimitive("https://status.acme.example")))))
+    assertNull("an other link with no label", otherNoLabel.formHosts)
+    val otherBare = withLinks(links.with("other", JsonPrimitive("https://status.acme.example")))
+    assertNull("an other link as a bare URL", otherBare.formHosts)
+    // Links of any other shape than a list or slots: never signable.
+    val form = answer["signed_form"]!!.jsonObject.with("links", JsonPrimitive("https://elsewhere.example"))
+    val bareLinks = BrandCheck.read(bytes(answer.with("signed_form", form).with("jcs", JsonPrimitive(Jcs.canonical(form)))
+      .with("kit_sha256", JsonPrimitive(Brand.sha256(form)!!)).with("hosts_ascii", kotlinx.serialization.json.JsonArray(emptyList()))))!!
+    assertTrue(bareLinks.consistent)
+    assertNull("links as a string", bareLinks.formHosts)
+    assertFalse(bareLinks.signable)
     for (bad in listOf("a@b@acme.example", "@acme.example", "support@", "support@acme.exämple")) {
       assertNull(bad, withLinks(links.with("support_email", JsonPrimitive(bad))).formHosts)
     }

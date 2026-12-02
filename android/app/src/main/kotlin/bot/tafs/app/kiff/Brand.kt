@@ -360,11 +360,14 @@ data class BrandCheck(
   val formHosts: List<String>?
     get() {
       val hosts = mutableListOf<String>()
-      (signedForm["links"] as? JsonObject)?.let { slots ->
+      // Links are absent, a list (shape 1) or named slots (shape 2); anything else would be signed and never drawn.
+      val links = signedForm["links"]
+      if (links != null && links !is JsonArray && links !is JsonObject) return null
+      (links as? JsonObject)?.let { slots ->
         // Shape 2, in tafs cloud's order: the page slots, the support email's domain, then the other link. A key outside the six,
         // or an other link with more than its label and URL, would be signed but not drawn: never signable.
         if (!SLOT_KEYS.containsAll(slots.keys)) return null
-        slots["other"]?.let { if (it !is JsonObject || !setOf("label", "url").containsAll(it.keys)) return null }
+        slots["other"]?.let { if (it !is JsonObject || it.keys != setOf("label", "url") || string(it["label"]) == null) return null }
         for (key in listOf("website", "privacy", "terms", "support")) {
           val v = slots[key] ?: continue
           hosts += Brand.httpsHost(string(v) ?: return null) ?: return null
