@@ -1201,6 +1201,13 @@ wasn't sent, silent. Whatever the kind, a locked phone or watch shows only **A t
 alert target at tafs cloud: a setup call signed with this phone's device key, never the approval key, so there's no
 fingerprint (Android 1.27.2; before, one signed a message nothing sent or checked). As on iPhone and iPad.
 
+**KIFF's alert target without phone alerts** (`AppModel.keepKiffAlerts`, as iPhone's `keepKIFFAlerts`): after a step the owner
+has just confirmed (Coach's Start, a connection's Cards, tools or a key with their Cards, an approval card's Cards, a version's
+Card at install), the app asks tafs cloud whether it keeps KIFF's alert target (`GET /v1/alerts`). Kept, or an answer that can't
+be read, does nothing; none kept registers one (the same setup call, device key, no prompt) and hands it to tafs cloud
+(`POST /v1/alerts`), so a paused run hears the owner's answer even when no phone turned alerts on. Best effort: it never fails
+the step it follows, and what doesn't finish is done at the next one.
+
 **When Android no longer asks** (the permission was declined before), Turn on alerts shows **Turn on alerts for tafs**: why it
 matters ("…so approvals and answers reach you, on this phone and on your watch. Your watch gets its updates either way.") and
 **Open notification settings**, which opens Android's notification settings for tafs itself
