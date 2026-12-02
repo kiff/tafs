@@ -260,3 +260,77 @@ class AscPrepareTest < Minitest::Test
     refute_match(/SECRET/, prep(api))
   end
 end
+
+class AscListingTest < Minitest::Test
+  APP = "/v1/apps?filter[bundleId]=bot.tafs.app"
+  VERSION = "/v1/apps/SECRET-APP/appStoreVersions?filter[platform]=IOS&filter[versionString]=1.1"
+
+  # A fake App Store Connect that keeps each localization's fields: en-US exists on both sides; any other locale is new.
+  def fake(state: "PREPARE_FOR_SUBMISSION", info_state: "PREPARE_FOR_SUBMISSION", keeps: true)
+    calls = []
+    info = { "en-US" => { "name" => "tafs", "subtitle" => "old" } }
+    vers = { "en-US" => { "description" => "old" } }
+    loc = ->(h, kind) { h.map { |l, a| { "id" => "SECRET-#{kind}-#{l}", "attributes" => a.merge("locale" => l) } } }
+    api = lambda do |method, path, _label = nil, body = nil, _ok = []|
+      calls << [method, path, body]
+      case "#{method} #{path}"
+      when "get #{APP}" then [200, { "data" => [{ "id" => "SECRET-APP" }] }]
+      when "get #{VERSION}" then [200, { "data" => [{ "id" => "SECRET-V", "attributes" => { "appStoreState" => state } }] }]
+      when "get /v1/apps/SECRET-APP/appInfos"
+        [200, { "data" => [{ "id" => "SECRET-I0", "attributes" => { "state" => "READY_FOR_DISTRIBUTION" } }, { "id" => "SECRET-I", "attributes" => { "state" => info_state } }] }]
+      when "get /v1/appInfos/SECRET-I/appInfoLocalizations?limit=50" then [200, { "data" => loc.(info, "info") }]
+      when "get /v1/appStoreVersions/SECRET-V/appStoreVersionLocalizations?limit=50" then [200, { "data" => loc.(vers, "ver") }]
+      when %r{\Apatch /v1/appInfoLocalizations/SECRET-info-(.+)\z} then info[$1].merge!(body[:data][:attributes].transform_keys(&:to_s)) if keeps; [200, {}]
+      when %r{\Apatch /v1/appStoreVersionLocalizations/SECRET-ver-(.+)\z} then vers[$1].merge!(body[:data][:attributes].transform_keys(&:to_s)) if keeps; [200, {}]
+      when "post /v1/appInfoLocalizations"
+        a = body[:data][:attributes].transform_keys(&:to_s); info[a.delete("locale")] = a if keeps; [201, {}]
+      when "post /v1/appStoreVersionLocalizations"
+        a = body[:data][:attributes].transform_keys(&:to_s); vers[a.delete("locale")] = a if keeps; [201, {}]
+      else raise "unexpected #{method} #{path}"
+      end
+    end
+    [api, calls, info, vers]
+  end
+
+  def listing(api, listing, news = {})
+    out = StringIO.new
+    AscRelease.run(api, "listing", "IOS", "1.1", "1.1", listing: listing, whats_new: news, out: out)
+    out.string
+  end
+
+  FR = { "name" => "tafs", "subtitle" => "Vos tâches, vos règles", "description" => "Des tafs qui travaillent pour vous.",
+         "keywords" => "tâches,agents", "promotional_text" => "Plus et Max arrivent." }.freeze
+
+  def test_listing_writes_each_field_to_its_localization_creating_new_locales_and_reads_back
+    api, calls, info, vers = fake
+    text = listing(api, { "en-US" => { "subtitle" => "Your work, your rules" }, "fr-FR" => FR }, { "fr-FR" => "Nouveau : Plus et Max" })
+    assert_equal "Your work, your rules", info["en-US"]["subtitle"]
+    assert_equal({ "name" => "tafs", "subtitle" => "Vos tâches, vos règles" }, info["fr-FR"])
+    assert_equal "Des tafs qui travaillent pour vous.", vers["fr-FR"]["description"]
+    assert_equal "Plus et Max arrivent.", vers["fr-FR"]["promotionalText"]
+    assert_equal "Nouveau : Plus et Max", vers["fr-FR"]["whatsNew"]
+    refute(calls.any? { |m, p, _| p.include?("reviewSubmission") }, "never submits")
+    assert_includes text, "listing written for 2 locale(s), read back; nothing submitted"
+    refute_match(/SECRET/, text)
+  end
+
+  def test_a_field_over_its_limit_empty_or_unknown_stops_everything_before_any_write
+    [{ "fr-FR" => FR.merge("name" => "x" * 31) }, { "fr-FR" => FR.merge("keywords" => "k" * 101) },
+     { "fr-FR" => FR.merge("subtitle" => "  ") }, { "fr-FR" => FR.merge("price" => "free") }].each do |l|
+      api, calls, = fake
+      assert_raises(AscRelease::Failure) { listing(api, l) }
+      assert_equal ["get"], calls.map(&:first).uniq
+    end
+  end
+
+  def test_listing_only_touches_a_version_still_being_prepared
+    api, calls, = fake(state: "WAITING_FOR_REVIEW")
+    assert_raises(AscRelease::Failure) { listing(api, { "fr-FR" => FR }) }
+    assert_equal ["get"], calls.map(&:first).uniq
+  end
+
+  def test_listing_fails_when_a_field_reads_back_differently
+    api, = fake(keeps: false)
+    assert_raises(AscRelease::Failure) { listing(api, { "fr-FR" => FR }) }
+  end
+end

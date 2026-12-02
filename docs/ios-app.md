@@ -1731,6 +1731,12 @@ canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
   has no localization for stops it before any What's New is set. Screenshots stay in App Store Connect.
 - **`release`:** a version Apple approved and manual release held (`PENDING_DEVELOPER_RELEASE`) goes live. Any other state stops
   with the state, and nothing is sent.
+- **`listing`:** writes the store listing for every locale folder under `ios/store/listing/<locale>/` (`name.txt` and
+  `subtitle.txt` to the app info's localization; `description.txt`, `keywords.txt` and `promotional_text.txt` to the version's,
+  with What's New from `ios/store/whats-new/<version>/<locale>.txt`). A locale App Store Connect doesn't have yet is created.
+  Every field is checked against App Store Connect's limit (30, 30, 4,000, 100, 170) before any is written; an absent file
+  leaves that field as it is, an empty one is refused. The version must still be `PREPARE_FOR_SUBMISSION`; every field is
+  read back, and nothing is submitted.
 - **New subscriptions go in with their version:** `submit` takes `products`, the subscriptions' product ids. Each one named
   must be `READY_TO_SUBMIT` and is submitted (`subscriptionSubmissions`) before the version, then read back. Any subscription
   `READY_TO_SUBMIT` that isn't named stops the run before anything is written, so a version never goes to review without a

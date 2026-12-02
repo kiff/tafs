@@ -6,10 +6,15 @@
 #
 #   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH  the API key
 #   ruby asc-release.rb release IOS|MAC_OS <version> <confirm>
+#   ruby asc-release.rb listing IOS|MAC_OS <version> <confirm> - - - <listing folder> <what's new folder>
 #   ruby asc-release.rb submit IOS|MAC_OS <version> <confirm> - - <product ids, comma-separated, or empty>
 #   ruby asc-release.rb prepare IOS|MAC_OS <version> <confirm> <build> <what's new folder>
 #
 # release  the version must be PENDING_DEVELOPER_RELEASE; it sends the release request, then reads the state back.
+# listing  writes the store listing for each locale folder: name and subtitle to the app info's localization, the
+#          description, keywords, promotional text and What's New to the version's. The version must still be
+#          PREPARE_FOR_SUBMISSION; every field is checked against its limit before any is written, then read back. It
+#          never submits.
 # prepare  makes the version (releaseType MANUAL from the start), or takes it if it's still PREPARE_FOR_SUBMISSION, attaches
 #          the TestFlight build named by its number (VALID only), sets What's New in each locale from <folder>/<locale>.txt,
 #          then reads all three back; a locale the version has no localization for stops it before any What's New is set.
@@ -38,8 +43,8 @@ module AscRelease
 
   # api.(method, path, label, body = nil, ok = []) → [status, data]. `label` names the step in words, because a failure is
   # printed to a public log and a path holds ids.
-  def run(api, action, platform, version, confirm, build: nil, whats_new: {}, products: [], out: $stdout)
-    raise Failure, "the action is release, submit or prepare" unless %w[release submit prepare].include?(action)
+  def run(api, action, platform, version, confirm, build: nil, whats_new: {}, products: [], listing: {}, out: $stdout)
+    raise Failure, "the action is release, submit, prepare or listing" unless %w[release submit prepare listing].include?(action)
     raise Failure, "the platform is IOS or MAC_OS" unless PLATFORMS.key?(platform)
     raise Failure, "the version reads like 1.0.1" unless version.to_s.match?(/\A\d+(\.\d+){1,2}\z/)
     raise Failure, "the confirmation doesn't match the version: nothing was done" unless confirm.to_s == version.to_s
@@ -48,6 +53,7 @@ module AscRelease
     app_id = app["id"]
     versions = api.("get", "/v1/apps/#{app_id}/appStoreVersions?filter[platform]=#{platform}&filter[versionString]=#{version}", "the version")[1]["data"] || []
     return prepare(api, app_id, platform, version, build, whats_new, versions.first, out) if action == "prepare"
+    return write_listing(api, app_id, platform, version, listing, whats_new, versions.first, out) if action == "listing"
     v = versions.first or raise Failure, "no #{PLATFORMS[platform]} version #{version} in App Store Connect"
     state = v.dig("attributes", "appStoreState").to_s
     label = "#{PLATFORMS[platform]} #{version}"
@@ -101,6 +107,62 @@ module AscRelease
     end
     now = api.("get", "/v1/appStoreVersions/#{v["id"]}", "the state after")[1].dig("data", "attributes", "appStoreState")
     out.puts "#{label}: now #{now || "unknown"}"
+  end
+
+  # Where each listing field goes, and App Store Connect's limit for it.
+  APP_INFO_FIELDS = { "name" => ["name", 30], "subtitle" => ["subtitle", 30] }.freeze
+  VERSION_FIELDS = { "description" => ["description", 4000], "keywords" => ["keywords", 100],
+                     "promotional_text" => ["promotionalText", 170], "whats_new" => ["whatsNew", 4000] }.freeze
+
+  # Writes each locale's listing to the app info's and the version's localizations, then reads every field back.
+  # `listing` is {locale => {field file name => text}}; `whats_new` is {locale => text}, folded in as `whats_new`.
+  def write_listing(api, app_id, platform, version, listing, whats_new, existing, out)
+    label = "#{PLATFORMS[platform]} #{version}"
+    fields = listing.to_h { |l, f| [l, f.dup] }
+    whats_new.each { |l, t| (fields[l] ||= {})["whats_new"] = t }
+    raise Failure, "no listing for #{version}: nothing was written" if fields.empty?
+    problems = fields.flat_map do |locale, f|
+      f.map do |name, text|
+        field = APP_INFO_FIELDS[name] || VERSION_FIELDS[name]
+        if field.nil? then "#{locale}/#{name} isn't a listing field"
+        elsif text.strip.empty? then "#{locale}/#{name} is empty"
+        elsif text.length > field[1] then "#{locale}/#{name} is #{text.length} characters, over #{field[1]}"
+        end
+      end.compact
+    end
+    raise Failure, "#{problems.join("; ")}: nothing was written" unless problems.empty?
+    raise Failure, "no #{label} in App Store Connect: nothing was written" unless existing
+    state = existing.dig("attributes", "appStoreState").to_s
+    raise Failure, "#{label} is #{state}, not PREPARE_FOR_SUBMISSION: nothing was written" unless SUBMITTABLE.include?(state)
+    vid = existing["id"]
+    infos = api.("get", "/v1/apps/#{app_id}/appInfos", "the app info")[1]["data"] || []
+    info = infos.find { |i| %w[PREPARE_FOR_SUBMISSION DEVELOPER_REJECTED REJECTED].include?(i.dig("attributes", "state") || i.dig("attributes", "appStoreState")) } or
+      raise Failure, "no editable app info (name, subtitle): nothing was written"
+
+    paths = { info: "/v1/appInfos/#{info["id"]}/appInfoLocalizations?limit=50",
+              version: "/v1/appStoreVersions/#{vid}/appStoreVersionLocalizations?limit=50" }
+    have = ->(kind) { (api.("get", paths[kind], "the #{kind} languages")[1]["data"] || []).to_h { |l| [l.dig("attributes", "locale"), l] } }
+    [[:info, APP_INFO_FIELDS, "appInfoLocalizations", { appInfo: { data: { type: "appInfos", id: info["id"] } } }],
+     [:version, VERSION_FIELDS, "appStoreVersionLocalizations", { appStoreVersion: { data: { type: "appStoreVersions", id: vid } } }]].each do |kind, map, type, rel|
+      now = have.(kind)
+      fields.each do |locale, f|
+        attrs = f.select { |name, _| map.key?(name) }.to_h { |name, text| [map[name][0].to_sym, text.strip] }
+        next if attrs.empty?
+        if (loc = now[locale])
+          api.("patch", "/v1/#{type}/#{loc["id"]}", "#{locale} #{kind}", { data: { type: type, id: loc["id"], attributes: attrs } })
+        else
+          api.("post", "/v1/#{type}", "#{locale} #{kind} (new)", { data: { type: type, attributes: attrs.merge(locale: locale), relationships: rel } })
+        end
+      end
+      back = have.(kind)
+      wrong = fields.flat_map do |locale, f|
+        f.select { |name, _| map.key?(name) }.reject { |name, text| back.dig(locale, "attributes", map[name][0]).to_s.strip == text.strip }
+         .map { |name, _| "#{locale}/#{name}" }
+      end
+      raise Failure, "#{wrong.join(", ")} read back differently" unless wrong.empty?
+    end
+    fields.keys.sort.each { |l| out.puts "#{label} #{l}: #{fields[l].keys.sort.map { |n| "#{n} #{fields[l][n].strip.length}" }.join(", ")}" }
+    out.puts "#{label}: listing written for #{fields.size} locale(s), read back; nothing submitted"
   end
 
   # The app's subscriptions by product id: {product => {id:, state:}}.
@@ -204,7 +266,7 @@ if $PROGRAM_NAME == __FILE__
     [status, data]
   end
   begin
-    action, platform, version, confirm, build, folder, product_list = ARGV
+    action, platform, version, confirm, build, folder, product_list, listing_folder, news_folder = ARGV
     products = product_list.to_s.split(",").map(&:strip).reject(&:empty?)
     raise AscRelease::Failure, "a product id reads like bot.tafs.soloplus.monthly" unless products.all? { |p| p.match?(/\A[a-z0-9][a-z0-9.]{0,99}\z/) }
     whats_new = {}
@@ -216,7 +278,19 @@ if $PROGRAM_NAME == __FILE__
         whats_new[locale] = File.read(f, encoding: "UTF-8").strip
       end
     end
-    AscRelease.run(api, action, platform, version, confirm, build: build, whats_new: whats_new, products: products)
+    listing = {}
+    if action == "listing"
+      raise AscRelease::Failure, "no listing folder" unless listing_folder && File.directory?(listing_folder)
+      Dir.glob(File.join(listing_folder, "*")).select { |d| File.directory?(d) }.sort.each do |dir|
+        locale = File.basename(dir)
+        raise AscRelease::Failure, "a listing folder isn't named by its locale" unless locale.match?(/\A[a-z]{2,3}(-[A-Za-z]{2,4})?\z/)
+        listing[locale] = Dir.glob(File.join(dir, "*.txt")).sort.to_h { |f| [File.basename(f, ".txt"), File.read(f, encoding: "UTF-8")] }
+      end
+      if news_folder && File.directory?(news_folder)
+        Dir.glob(File.join(news_folder, "*.txt")).sort.each { |f| whats_new[File.basename(f, ".txt")] = File.read(f, encoding: "UTF-8").strip }
+      end
+    end
+    AscRelease.run(api, action, platform, version, confirm, build: build, whats_new: whats_new, products: products, listing: listing)
   rescue AscRelease::Failure => e
     abort e.message
   rescue StandardError => e
