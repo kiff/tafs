@@ -9,7 +9,7 @@
 #
 # release  the version must be PENDING_DEVELOPER_RELEASE; it sends the release request, then reads the state back.
 # submit   the version must be PREPARE_FOR_SUBMISSION with a build; it sets releaseType MANUAL,
-#          reads it back (and stops unless it's MANUAL), then submits the version for review and reads the state back.
+#          reads it back (and stops unless it's MANUAL), then submits the version for review (in a new submission, or an open one holding nothing else) and reads the state back.
 #
 # The steps are in AscRelease.run, which takes the API as a function, so test_asc_release.rb runs them against canned
 # answers.
@@ -58,13 +58,26 @@ module AscRelease
       back = api.("get", "/v1/appStoreVersions/#{v["id"]}", "the release type")[1].dig("data", "attributes", "releaseType")
       raise Failure, "#{label}'s release type reads #{back.inspect}, not MANUAL: nothing was submitted" unless back == "MANUAL"
       out.puts "#{label} (build #{build.dig("attributes", "version")}): release type MANUAL"
+      # Apple keeps one open submission per platform. One is reused only when it holds nothing, or this version alone: anything
+      # else in it (another version, an in-app event, a page) would go to review unchecked, so the run stops instead.
       open = api.("get", "/v1/reviewSubmissions?filter[app]=#{app_id}&filter[platform]=#{platform}&filter[state]=READY_FOR_REVIEW", "an open submission")[1]["data"] || []
-      sub = open.first || api.("post", "/v1/reviewSubmissions", "a new submission",
-                               { data: { type: "reviewSubmissions", attributes: { platform: platform },
-                                         relationships: { app: { data: { type: "apps", id: app_id } } } } })[1]["data"]
-      api.("post", "/v1/reviewSubmissionItems", "adding the version",
-           { data: { type: "reviewSubmissionItems", relationships: { reviewSubmission: { data: { type: "reviewSubmissions", id: sub["id"] } },
-                                                                    appStoreVersion: { data: { type: "appStoreVersions", id: v["id"] } } } } })
+      sub = open.first
+      has_this = false
+      if sub
+        items = api.("get", "/v1/reviewSubmissions/#{sub["id"]}/items?include=appStoreVersion", "the open submission's items")[1]["data"] || []
+        others = items.reject { |i| i.dig("relationships", "appStoreVersion", "data", "id") == v["id"] }
+        raise Failure, "an open #{PLATFORMS[platform]} submission already holds #{others.size} other item(s): nothing was submitted" unless others.empty?
+        has_this = !items.empty?
+      else
+        sub = api.("post", "/v1/reviewSubmissions", "a new submission",
+                   { data: { type: "reviewSubmissions", attributes: { platform: platform },
+                             relationships: { app: { data: { type: "apps", id: app_id } } } } })[1]["data"]
+      end
+      unless has_this
+        api.("post", "/v1/reviewSubmissionItems", "adding the version",
+             { data: { type: "reviewSubmissionItems", relationships: { reviewSubmission: { data: { type: "reviewSubmissions", id: sub["id"] } },
+                                                                      appStoreVersion: { data: { type: "appStoreVersions", id: v["id"] } } } } })
+      end
       api.("patch", "/v1/reviewSubmissions/#{sub["id"]}", "submitting",
            { data: { type: "reviewSubmissions", id: sub["id"], attributes: { submitted: true } } })
       out.puts "#{label}: submitted for review"

@@ -1728,7 +1728,8 @@ canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
 - **`release`:** a version Apple approved and manual release held (`PENDING_DEVELOPER_RELEASE`) goes live. Any other state stops
   with the state, and nothing is sent.
 - **`submit`:** a staged version (`PREPARE_FOR_SUBMISSION`, with a build) gets `releaseType: MANUAL`, read back before anything
-  else (a version that doesn't read MANUAL is never submitted), then goes into a review submission, an open one if there is.
+  else (a version that doesn't read MANUAL is never submitted), then goes into a new review submission, or the open one
+  if it holds nothing, or this version alone; an open one holding anything else stops the run, since it would go to review too.
 - **The version is typed twice** (`version` and `confirm`). A mismatch stops the run before the key is written. `mode` and
   `platform` are choices, `version` must read like `1.0.1`, and every input reaches a script through the environment only.
 - **The same key, rules and output as Store status:** `apple-release`'s key, written with mode 0600 and always removed;

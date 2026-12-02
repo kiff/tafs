@@ -9,7 +9,7 @@ class AscReleaseTest < Minitest::Test
   VERSION = "/v1/apps/SECRET-APP/appStoreVersions?filter[platform]=IOS&filter[versionString]=1.1"
 
   # A fake App Store Connect: answers by "method path", records every call, and lets a test change a version's state.
-  def fake(state:, release_type: "AFTER_APPROVAL", build: true, open_submission: false, keeps_type: true)
+  def fake(state:, release_type: "AFTER_APPROVAL", build: true, open_submission: false, open_items: [], keeps_type: true)
     calls = []
     v = { "release" => release_type, "state" => state }
     api = lambda do |method, path, _label = nil, body = nil, _ok = []|
@@ -27,6 +27,8 @@ class AscReleaseTest < Minitest::Test
       when "post /v1/appStoreVersionReleaseRequests" then v["state"] = "PROCESSING_FOR_APP_STORE"; [201, {}]
       when "get /v1/reviewSubmissions?filter[app]=SECRET-APP&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW"
         [200, { "data" => open_submission ? [{ "id" => "SECRET-OPEN" }] : [] }]
+      when "get /v1/reviewSubmissions/SECRET-OPEN/items?include=appStoreVersion"
+        [200, { "data" => open_items.map { |vid| { "relationships" => { "appStoreVersion" => { "data" => vid && { "id" => vid } } } } } }]
       when "post /v1/reviewSubmissions" then [201, { "data" => { "id" => "SECRET-S" } }]
       when "post /v1/reviewSubmissionItems" then [201, {}]
       when "patch /v1/reviewSubmissions/SECRET-S", "patch /v1/reviewSubmissions/SECRET-OPEN" then v["state"] = "WAITING_FOR_REVIEW"; [200, {}]
@@ -87,11 +89,28 @@ class AscReleaseTest < Minitest::Test
     assert_equal ["get"], calls.map(&:first).uniq
   end
 
-  def test_submit_reuses_an_open_submission
+  def test_submit_reuses_an_empty_open_submission
     api, calls = fake(state: "PREPARE_FOR_SUBMISSION", open_submission: true)
     run_it(api, "submit")
     refute(calls.any? { |m, p, _| m == "post" && p == "/v1/reviewSubmissions" })
+    assert(calls.any? { |m, p, _| m == "post" && p == "/v1/reviewSubmissionItems" })
     assert(calls.any? { |m, p, _| m == "patch" && p == "/v1/reviewSubmissions/SECRET-OPEN" })
+  end
+
+  def test_submit_reuses_an_open_submission_holding_this_version_without_adding_it_again
+    api, calls = fake(state: "PREPARE_FOR_SUBMISSION", open_submission: true, open_items: ["SECRET-V"])
+    run_it(api, "submit")
+    refute(calls.any? { |m, p, _| m == "post" && p == "/v1/reviewSubmissionItems" })
+    assert(calls.any? { |m, p, _| m == "patch" && p == "/v1/reviewSubmissions/SECRET-OPEN" })
+  end
+
+  def test_submit_stops_when_the_open_submission_holds_anything_else
+    [["OTHER-V"], ["SECRET-V", "OTHER-V"], [nil]].each do |items|
+      api, calls = fake(state: "PREPARE_FOR_SUBMISSION", open_submission: true, open_items: items)
+      err = assert_raises(AscRelease::Failure) { run_it(api, "submit") }
+      assert_match(/already holds \d+ other item\(s\): nothing was submitted/, err.message)
+      refute(calls.any? { |m, p, _| p.start_with?("/v1/reviewSubmission") && m != "get" }, "nothing added or submitted for #{items.inspect}")
+    end
   end
 
   def test_it_prints_no_id
