@@ -215,7 +215,20 @@ private struct SoloContent: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if let store = model.usage?.store, let product = purchases.products[store.soloProduct] {
+                if let store = model.usage?.store, !store.offered.isEmpty {
+                    // KIFF's plans, once it sells more than Solo: each in KIFF's name and line, at the App Store's price,
+                    // with every term beside its own button. A plan whose product the App Store hasn't answered for isn't
+                    // offered; nothing else on the page changes.
+                    ForEach(store.offered) { plan in
+                        if let product = plan.appleProduct.flatMap({ purchases.products[$0] }) {
+                            planOffer(plan, product)
+                        }
+                    }
+                    if let line = store.plansWords?.noRollover {
+                        Text(verbatim: line).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                    }
+                    legalLinks
+                } else if let store = model.usage?.store, let product = purchases.products[store.soloProduct] {
                     Panel {
                         Eyebrow(text: Words.Usage.solo)
                         Text(SoloView.price(product)).scaledFont(26, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
@@ -233,12 +246,7 @@ private struct SoloContent: View {
                         .disabled(purchases.busy)
                     Text(SoloView.terms(product)).scaledFont(13).foregroundColor(Theme.dim)
                         .fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: 16) {
-                        Link(Legal.label(Words.Billing.termsUse), destination: Legal.terms)
-                        Link(Legal.label(Words.Settings.privacyPolicy), destination: Legal.privacy)
-                    }
-                    .scaledFont(13)
-                    .foregroundColor(Theme.soft)
+                    legalLinks
                 } else {
                     Panel { Text(Words.Billing.soloNotAvailableAppStore).scaledFont(15).foregroundColor(Theme.soft) }
                 }
@@ -256,6 +264,38 @@ private struct SoloContent: View {
         .screenBackground()
         .navigationTitle(Words.Usage.solo)
         .inlineTitle()
+    }
+
+    /// One of KIFF's plans as offered: its name and KIFF's line, the App Store's price (and free trial, when this person
+    /// can have it), its own button, and its terms beside it, naming the plan as KIFF names it.
+    @ViewBuilder private func planOffer(_ plan: KIFFClient.Usage.Store.Plan, _ product: StoreProduct) -> some View {
+        Panel {
+            Eyebrow(text: plan.name)
+            Text(SoloView.price(product)).scaledFont(26, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
+            if let trial = product.subscription?.freeTrial {
+                Text(Words.Billing.startsFree(trial: "\(trial)")).scaledFont(15).foregroundColor(Theme.ok)
+            }
+            Text(verbatim: plan.line).scaledFont(15).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityIdentifier("solo.plan.\(plan.id)")
+        // Once KIFF reads Solo, back to Plan & usage, which marks the plan as KIFF marks it; else this page stays, with why.
+        Button(SoloView.action(product)) { Task { if await model.subscribe(plan) { dismiss() } } }
+            .buttonStyle(PrimaryButtonStyle())
+            .confirming()
+            .disabled(purchases.busy)
+            .accessibilityIdentifier("solo.buy.\(plan.id)")
+        Text(SoloView.terms(product, plan: plan.name)).scaledFont(13).foregroundColor(Theme.dim)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The Terms and the Privacy Policy, shown with every offer.
+    private var legalLinks: some View {
+        HStack(spacing: 16) {
+            Link(Legal.label(Words.Billing.termsUse), destination: Legal.terms)
+            Link(Legal.label(Words.Settings.privacyPolicy), destination: Legal.privacy)
+        }
+        .scaledFont(13)
+        .foregroundColor(Theme.soft)
     }
 }
 
@@ -283,6 +323,19 @@ extension SoloView {
             lines.append(Words.Billing.Solo.freeThen(trial: "\(trial)", price: "\(p.displayPrice)", period: "\(period)"))
         }
         lines.append(Words.Billing.soloSubscriptionOneChargedYour(period: "\(period)", price: "\(p.displayPrice)", period2: "\(period)"))
+        lines.append(Words.Billing.cancelAnyTimeLeastDay)
+        return lines.joined(separator: " ")
+    }
+
+    /// A plan's terms, shown with its offer: as Solo's, naming the plan as KIFF names it ("Solo Plus is a subscription
+    /// of one month at €49.99…"), never Solo's own sentence over another plan.
+    static func terms(_ p: StoreProduct, plan: String) -> String {
+        let period = p.subscription?.period ?? Words.Usage.month
+        var lines: [String] = []
+        if let trial = p.subscription?.freeTrial {
+            lines.append(Words.Billing.Solo.freeThen(trial: "\(trial)", price: "\(p.displayPrice)", period: "\(period)"))
+        }
+        lines.append(Words.Billing.planSubscriptionOneChargedYour(plan: plan, period: "\(period)", price: "\(p.displayPrice)", period2: "\(period)"))
         lines.append(Words.Billing.cancelAnyTimeLeastDay)
         return lines.joined(separator: " ")
     }

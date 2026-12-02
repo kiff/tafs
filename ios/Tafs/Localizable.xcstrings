@@ -58901,6 +58901,17 @@
         }
       }
     },
+    "billing.plan_subscription_one_charged_your": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is a subscription of one %2$@ at %3$@, charged to your Apple account. It renews every %4$@ until you cancel."
+          }
+        }
+      }
+    },
     "billing.play_cant_sell": {
       "extractionState": "manual",
       "localizations": {

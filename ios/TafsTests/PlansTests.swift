@@ -32,8 +32,8 @@ final class PlansTests: XCTestCase {
         XCTAssertEqual(store.plansWords?.noRollover, "Unused monthly credits end with the month. Packs never expire.")
         XCTAssertEqual(store.plansWords?.billedElsewhere, "Your plan is billed by Google Play. Change it in the tafs app on Android.")
         XCTAssertEqual(store.tiers.map(\.id), ["solo", "plus", "max"])
-        // The App Store is asked for nothing new: no tier is bought here.
-        XCTAssertEqual(store.products, ["bot.tafs.solo.monthly"])
+        // The App Store is asked for each plan's product once, for a first-hand purchase from no plan (TierPurchaseTests).
+        XCTAssertEqual(store.products, ["bot.tafs.solo.monthly", "bot.tafs.soloplus.monthly", "bot.tafs.solomax.monthly"])
     }
 
     /// While KIFF's tiers are off (Solo alone, or no plans), or before KIFF marks exactly one plan as the account's, or

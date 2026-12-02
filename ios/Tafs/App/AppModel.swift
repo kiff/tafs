@@ -4990,6 +4990,21 @@ final class AppModel: ObservableObject {
         return true
     }
 
+    /// Subscribes, from no plan, to one of KIFF's Solo plans through the App Store, by the product KIFF names for it
+    /// (`Store.offered`). True once KIFF reads the account's plan as Solo after the purchase, never on the App Store's
+    /// "purchased" alone; Plan & usage then marks the plan as KIFF marks it. Anything else keeps the page with its message.
+    @discardableResult
+    func subscribe(_ plan: KIFFClient.Usage.Store.Plan) async -> Bool {
+        guard let product = plan.appleProduct, usage?.store?.offered.contains(where: { $0.id == plan.id }) == true else { return false }
+        guard await buy(product, request: nil) == .done else { return false }
+        guard usage?.plan == "solo" else {
+            if planMessage == nil, let why = usageError { planMessage = why }
+            return false
+        }
+        planMessage = nil
+        return true
+    }
+
     /// Buys a pack of credits through the App Store; with a member's request, it answers it.
     func buyPack(_ pack: KIFFClient.Usage.Store.Pack, answering request: KIFFClient.PackRequest? = nil) async {
         await buy(pack.appleProduct, request: request)
