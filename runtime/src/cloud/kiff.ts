@@ -199,6 +199,13 @@ export async function ask<T>(token: string, method: string, path: string, body: 
   return out;
 }
 
+/** KIFF keeps no revision of a held Card: not a passing failure, so a retry won't help (said as the Card not prepared). */
+export class NoRevision extends KIFFError {
+  constructor(readonly card: string) {
+    super(502, `KIFF keeps no revision of Card ${card}`);
+  }
+}
+
 /**
  * The revision each of these Cards is at now, from its statement (kiff/tafs#107):
  * what a version runs under, recorded when it goes live.
@@ -207,7 +214,7 @@ export async function cardRevisions(token: string, ids: string[], doFetch: Fetch
   return Promise.all(ids.map(async (id) => {
     const s = await ask<{ revisions?: Array<{ revision: number }> }>(token, "GET", `/v1/me/mandates/${encodeURIComponent(id)}/statement`, undefined, doFetch, base);
     const revision = Math.max(0, ...(s.revisions ?? []).map((r) => r.revision));
-    if (!revision) throw new KIFFError(502, `KIFF keeps no revision of Card ${id}`);
+    if (!revision) throw new NoRevision(id);
     return { id, revision };
   }));
 }

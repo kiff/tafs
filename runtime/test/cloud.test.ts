@@ -40,6 +40,8 @@ type Drafts = Record<string, { secret: string; key: string; agent: string; statu
 interface Account {
   /** KIFF's answer to GET /v1/me/agent-drafts when it fails. */
   waitingDraftsStatus?: number;
+  /** KIFF's answer to the held calls' read alone when it fails (the Cards still read). */
+  exceptionsStatus?: number;
   /** KIFF's refusal of POST /v1/me/agent-drafts/restore, with its reason, when a test gives one. */
   restoreRefused?: { status: number; error: string };
   mandates: Mandate[]; held: Held[]; calls?: ActivityCall[];
@@ -208,6 +210,7 @@ function kiff(byToken: Record<string, object>, drafts: Drafts, claimed: string[]
         return new Response(JSON.stringify({ error: "asked one at a time" }), { status: 503 });
       }
       if (account.status) return new Response(JSON.stringify({ error: "down" }), { status: account.status });
+      if (account.exceptionsStatus && url.includes("card-exceptions")) return new Response(JSON.stringify({ error: "down" }), { status: account.exceptionsStatus });
       return new Response(JSON.stringify(url.includes("mandates") ? { mandates: account.mandates } : { exceptions: account.held }), { status: 200 });
     }
     const claim = /\/v1\/agent-drafts\/([^/]+)\/claim$/.exec(url);
@@ -4239,6 +4242,63 @@ describe("a taf's versions (kiff/tafs#107)", () => {
 
   // 2 Dec: Try it on a version that changed no Card answered a bare 409, and the app could only say "It changed in the
   // meantime". Each way a version's Card can't be got ready now says why, in the person's words, beside its code.
+  // 2 Dec: a taf that works only from its door (no app, no Card) could never be tried. A version with no Card draft, on a
+  // taf with no live Card, is now tried with no Card of its own, for an app that says it can (?can=cardless): nothing to
+  // confirm in KIFF, its calls decided under the live Cards and never sent. Only that case: a version with a Card draft,
+  // or a taf with a live Card, never opens a trial without its draft.
+  it("tries a door-only taf's version with no Card, only for an app that can, and only with no draft and no live Card", async () => {
+    const doorOnly = () => {
+      const w = world();
+      w.agents.versions.set(`t_acme|${RAE}`, [
+        { n: 1, note: "Started by Setup", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+        { n: 2, note: "Answers in the sender's language", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false },
+      ]);
+      return w;
+    };
+    // An app from before keeps today's words.
+    const old = doorOnly();
+    expect(await call(old, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).toMatchObject({ status: 409, body: { code: "no_cards" } });
+    // An app that can: no draft to confirm, and the trial opens with none.
+    const w = doorOnly();
+    const tried = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana", query: "can=cardless" });
+    // The sheet says what the trial is, in the server's words: none of the apps' lines about a trial Card are true of it.
+    const said = ["Version 2 runs with no Card of its own while you try it.", "KIFF refuses every action it tries, and nothing is sent.",
+      "The live version keeps running.", "It ends when you install it, go back, or after 7 days unused."];
+    expect(tried).toMatchObject({ status: 200, body: { draft: null, cardless: true, words: said } });
+    const opened = await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2 } });
+    expect(opened).toMatchObject({ status: 200, body: { trial: { n: 2, draft: "", cardless: true, words: said } } });
+    expect(w.agents.calls).toContain(`openTrial ${RAE} 2 `);
+    contract("taf-try-cardless", "POST /v1/tafs/{id}/versions/{n}/try?can=cardless for a version with no Card draft on a taf with no live Card (a taf that works only from its door), then PUT /v1/tafs/{id}/trial {n} with no draft: the trial with no Card of its own.",
+      { try: tried.body, trial: opened.body });
+    // Go back: nothing in KIFF to end.
+    const asked = w.account.trials;
+    expect(await call(w, "DELETE", `/v1/tafs/${RAE}/trial`, { token: "ana" })).toMatchObject({ status: 200, body: { ended: { why: "back", calls: 0 } } });
+    expect(w.account.trials).toBe(asked);
+    // Install: /live's rule for a version with no Card draft, then the trial ends with no counts.
+    await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2 } });
+    expect(await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana" })).toMatchObject({ status: 200, body: { live: 2, ended: { why: "installed", calls: 0 } } });
+    expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(2);
+
+    // Never without a draft otherwise, worked out again at the open, whatever the app sends.
+    const withCard = doorOnly();
+    withCard.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "list_invoices_live" }] } as never];
+    expect(await call(withCard, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2 } })).toMatchObject({ status: 400 });
+    const withDraft = twoVersions();
+    withDraft.account.mandates = [];
+    expect(await call(withDraft, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2 } })).toMatchObject({ status: 400 });
+    // A version that ran under Cards of its own, now revoked (a door-only taf's earlier version): it's tried under those
+    // Cards restored, never without a Card; and a trial with no Card that's already open never installs it unrestored.
+    const ranUnder = doorOnly();
+    ranUnder.agents.versions.get(`t_acme|${RAE}`)![1]!.cards = [{ id: "card_rae", revision: 1 }];
+    expect(await call(ranUnder, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2 } })).toMatchObject({ status: 400 });
+    expect([...withCard.agents.calls, ...withDraft.agents.calls, ...ranUnder.agents.calls].some((c) => c.startsWith("openTrial"))).toBe(false);
+    const openedBefore = doorOnly();
+    await call(openedBefore, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2 } });
+    openedBefore.agents.versions.get(`t_acme|${RAE}`)![1]!.cards = [{ id: "card_rae", revision: 1 }];
+    expect(await call(openedBefore, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana" })).toMatchObject({ status: 409, body: { error: expect.stringContaining("restoring") } });
+    expect(openedBefore.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(1);
+  });
+
   it("says in words why a version's Card can't be got ready to try", async () => {
     // A version with no Card draft of its own, and no live Card to try it under.
     const none = world();
@@ -4264,6 +4324,41 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       const t = await call(refused, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" });
       expect(t, String(status)).toMatchObject({ status: 409, body: { code: "card_not_prepared", words: "KIFF couldn't prepare a Card for version 2. Ask Coach to look at it." } });
       expect(String(t.body.error)).toContain("an open draft already holds this agent");
+    }
+  });
+
+  // 2 Dec: a Card read that failed was answered as "This taf has no Card". A failed read now says so (503), the Cards are
+  // read without the held calls, and a Card KIFF keeps no revision of is named in the log.
+  it("tells a failed read of the taf's Cards from a taf with none, at Try it and at install", async () => {
+    const withCard = (extra: Record<string, unknown> = {}) => {
+      const w = world();
+      w.agents.versions.set(`t_acme|${RAE}`, [
+        { n: 1, note: "Started by Setup", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+        { n: 2, note: "Answers in the sender's language", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false },
+      ]);
+      w.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "list_invoices_live" }] } as never];
+      Object.assign(w.account, extra);
+      return w;
+    };
+    const unread = { status: 503, body: { code: "cards_unread", words: "This taf's Cards couldn't be read just now. Try again in a moment." } };
+    const logged: string[] = [];
+    const spy = vi.spyOn(console, "error").mockImplementation((...a: unknown[]) => { logged.push(a.map(String).join(" ")); });
+    try {
+      // KIFF's Cards can't be read: said as a failed read, never as "no Card".
+      const down = withCard({ status: 503 });
+      expect(await call(down, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).toMatchObject(unread);
+      // A Card KIFF keeps no revision of: a retry won't help, so it's the Card not prepared (ask Coach), and the log names it.
+      const norev = withCard({ revisions: { card_live: 0 } });
+      expect(await call(norev, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" })).toMatchObject({ status: 409,
+        body: { code: "card_not_prepared", words: "KIFF couldn't prepare a Card for version 2. Ask Coach to look at it." } });
+      expect(logged.some((l) => l.includes("card_live"))).toBe(true);
+      // The held calls can't be read, the Cards can: the trial's draft is prepared from the live Card.
+      const held = withCard({ exceptionsStatus: 503 });
+      const t = await call(held, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" });
+      expect(t.status).toBe(200);
+      expect(held.account.restored).toEqual([expect.objectContaining({ agent_id: "rae", revisions: [{ id: "card_live", revision: 1 }] })]);
+    } finally {
+      spy.mockRestore();
     }
   });
 
@@ -5220,6 +5315,14 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const direct = await call(w, "POST", `/v1/tafs/${RAE}/versions/1/live`, { token: "ana" });
     expect(direct.status).toBe(409);
     expect(String(direct.body.error)).toContain("need restoring first");
+    expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(2);
+    // The live Cards can't be read: said as that, never "need restoring". KIFF down is a failed read (try again); a Card
+    // KIFF keeps no revision of is the Card not prepared (ask Coach).
+    w.account.status = 503;
+    expect(await call(w, "POST", `/v1/tafs/${RAE}/versions/1/live`, { token: "ana" })).toMatchObject({ status: 503, body: { code: "cards_unread" } });
+    w.account.status = undefined;
+    w.account.revisions = { card_rae: 0 };
+    expect(await call(w, "POST", `/v1/tafs/${RAE}/versions/1/live`, { token: "ana" })).toMatchObject({ status: 409, body: { code: "card_not_prepared" } });
     expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(2);
     // The Cards are at the revisions it ran under already: a plain switch.
     w.account.revisions = { card_rae: 1 };

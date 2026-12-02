@@ -254,6 +254,7 @@ export const en = {
   version_card_not_prepared: (n: number) => `KIFF couldn't prepare a Card for version ${n}. Ask Coach to look at it.`,
   version_no_cards_to_try: (n: number) => `This taf has no Card to try version ${n} under.`,
   version_card_draft_gone: (n: number) => `Version ${n}'s Card draft is gone. Ask Coach to improve the taf again.`,
+  cards_unread: "This taf's Cards couldn't be read just now. Try again in a moment.",
   approval_window_closed: "Your approval window has ended. Nothing was approved; approve it again with your fingerprint.",
   /** KIFF's refusal of a device's signature (POST /v1/me/device-signature), by its code: said of this device, whichever it is, never "this phone". */
   approval_sign_missing: "This wasn't signed on this device, so nothing was done. Try again here.",
@@ -955,6 +956,14 @@ export const en = {
   // A trial, a taf's runs page, and the account's time zone.
   trial_label: "Trial",
   trial_title: (n: number) => `Trying version ${n}`,
+  // A trial with no Card of its own (a taf that works only from its door): what Try's sheet and the trial's bar say,
+  // in place of the apps' own lines about a trial Card, which would be false for it.
+  trial_cardless: (n: number, days: number) => [
+    `Version ${n} runs with no Card of its own while you try it.`,
+    "KIFF refuses every action it tries, and nothing is sent.",
+    "The live version keeps running.",
+    `It ends when you install it, go back, or after ${days} days unused.`,
+  ],
   runs_title: "Its runs",
   install_no_tool: (n: number) => `Version ${n} isn't installed: its scheduled check reads something none of this taf's connections reaches now. Ask Coach to change the check to something the taf can read, then install that version.`,
   install_check_changed: (n: number) => `Version ${n} isn't installed: what its check would read changed after you saw it. Look at the version again, then install it.`,

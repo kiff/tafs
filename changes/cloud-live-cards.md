@@ -1,0 +1,1 @@
+- When tafs cloud can't read a taf's Cards at KIFF, "Try it" and installing a version now say "This taf's Cards couldn't be read just now. Try again in a moment.", instead of "This taf has no Card…" or "the Cards need restoring".

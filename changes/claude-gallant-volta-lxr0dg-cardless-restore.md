@@ -1,0 +1,1 @@
+- A trial with no Card is never opened, or installed, for a version that ran under Cards of its own: it is tried under them, restored, as "Try it" already said (tafs cloud; [api](../docs/api.md)).
