@@ -549,8 +549,10 @@ above. The app shows the words. Builds from before this show `words` as for any 
     billing gets **Manage**, Apple's own Subscriptions page, where a change between plans Apple
     sells beside Solo is made. KIFF's `change_note` is drawn beside each other plan there, and only
     there.
-  - A plan another store bills shows KIFF's `billed_elsewhere` and no control. The Mac shows the
-    plans the same way, with no control at all.
+  - Otherwise KIFF's `billed_elsewhere` says where the plan is changed, with no control. KIFF sends
+    that line for every plan a store bills, whichever app reads it, so where the app changes the plan
+    (the App Store on iPhone and iPad, Google Play on Android), **Manage** stands in its place. The
+    Mac shows the plans with no control at all.
 
 ### Under the hood
 

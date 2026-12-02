@@ -83,25 +83,27 @@ final class PlansTests: XCTestCase {
     }
 
     /// Where a plan is changed: on Apple's own Subscriptions page, for someone who manages billing, on a plan the App Store
-    /// bills. A plan Google Play bills says so in KIFF's words, with no control; someone who doesn't manage billing gets no
-    /// control either. KIFF's line for what a change does is drawn only beside that control, never on the current plan.
+    /// bills. KIFF sends `billed_elsewhere` for every plan a store bills, whichever app reads it (kiff/cloud's `addPlans`
+    /// sets it from the billing source alone), so on an App Store plan the iPhone still gets the App Store's line; Manage
+    /// stands in its place for whoever manages billing. A plan Google Play bills says so in KIFF's words, with no control;
+    /// someone who doesn't manage billing gets no control either. KIFF's line for what a change does is drawn only beside
+    /// that control, never on the current plan.
     func testAPlanIsChangedOnlyOnApplesPageAndItsChangeNoteOnlyBesideIt() throws {
-        let apple = try contractUsage(billing: "apple")
-        // The contract's account is billed by Google Play, so its billed_elsewhere is KIFF's: an App Store account has none.
-        var appleStore = try XCTUnwrap(apple.store)
-        appleStore.plansWords?.billedElsewhere = nil
-        let appleBilled = KIFFClient.Usage(plan: "solo", billing: apple.billing, store: appleStore)
-        XCTAssertTrue(UsageView.changesPlanHere(appleBilled, managesBilling: true))
+        // An App Store plan, as KIFF sends it: with the App Store's own billed_elsewhere line.
+        let google = try contractUsage(billing: "google")
+        var appleStore = try XCTUnwrap(google.store)
+        appleStore.plansWords?.billedElsewhere = "Your plan is billed by the App Store. Change it in the tafs app on your iPhone or iPad."
+        let appleBilled = KIFFClient.Usage(plan: "solo", billing: .init(source: "apple"), store: appleStore)
+        XCTAssertTrue(UsageView.changesPlanHere(appleBilled, managesBilling: true), "Manage, even with KIFF's line for this store")
         XCTAssertFalse(UsageView.changesPlanHere(appleBilled, managesBilling: false), "someone who doesn't manage billing")
         XCTAssertEqual(UsageView.changeNote(appleStore.plans[1], changesHere: true), "Your new monthly credits start now.")
         XCTAssertNil(UsageView.changeNote(appleStore.plans[0], changesHere: true), "the current plan says no change")
         XCTAssertNil(UsageView.changeNote(appleStore.plans[1], changesHere: false), "no control here: it would read as done")
+        // An App Store plan with no line from KIFF (a KIFF from before it) is changed here all the same.
+        appleStore.plansWords?.billedElsewhere = nil
+        XCTAssertTrue(UsageView.changesPlanHere(KIFFClient.Usage(plan: "solo", billing: .init(source: "apple"), store: appleStore), managesBilling: true))
 
-        let google = try contractUsage(billing: "google")
         XCTAssertFalse(UsageView.changesPlanHere(google, managesBilling: true), "Google Play bills it: changed on Android")
-        // Billed by Apple but KIFF says another store bills it: KIFF's word wins, and nothing opens here.
-        let saysElsewhere = KIFFClient.Usage(plan: "solo", billing: .init(source: "apple"), store: google.store)
-        XCTAssertFalse(UsageView.changesPlanHere(saysElsewhere, managesBilling: true))
         for source in ["stripe", "contract", ""] {
             let other = KIFFClient.Usage(plan: "solo", billing: .init(source: source), store: appleStore)
             XCTAssertFalse(UsageView.changesPlanHere(other, managesBilling: true), source)
