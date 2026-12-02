@@ -227,6 +227,7 @@
     <string name="billing_pack_adds_credits_once_never">ຊຸດມີໄວ້ສຳລັບເວລາເຄຣດິດຂອງເດືອນໝົດ. ຊຸດເພີ່ມເຄຣດິດຄັ້ງດຽວ ແລະ ບໍ່ເຄີຍໝົດອາຍຸ. ເຄຣດິດຂອງແຕ່ລະເດືອນຖືກໃຊ້ກ່ອນ ແລ້ວຈຶ່ງເປັນຂອງຊຸດ.</string>
     <string name="billing_pending_credits">ການຊື້ກຳລັງລໍຖ້າການອະນຸມັດ. ເຄຣດິດຂອງທ່ານຖືກເພີ່ມເມື່ອສຳເລັດ.</string>
     <string name="billing_plan_could_not_read_kiff">ອ່ານແຜນຈາກ KIFF ບໍ່ໄດ້: %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s ແມ່ນການສະໝັກໜຶ່ງ%2$s ລາຄາ %3$s ເກັບຈາກບັນຊີ Apple ຂອງທ່ານ. ມັນຕໍ່ອາຍຸທຸກ%4$s ຈົນກວ່າທ່ານຍົກເລີກ.</string>
     <string name="billing_play_cant_sell">Google Play ຂາຍໃນໂທລະສັບນີ້ບໍ່ໄດ້ ສະນັ້ນຊື້ຫຍັງຢູ່ນີ້ບໍ່ໄດ້.</string>
     <string name="billing_play_couldnt_open">Google Play ເປີດການຊື້ບໍ່ໄດ້.</string>
     <string name="billing_play_couldnt_read">ອ່ານ Google Play ບໍ່ໄດ້.</string>

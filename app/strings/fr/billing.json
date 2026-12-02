@@ -51,6 +51,7 @@
   "billing.pack_adds_credits_once_never": "Les packs servent quand les crédits d'un mois sont épuisés. Un pack ajoute des crédits une fois, et ils n'expirent jamais. Les crédits de chaque mois sont utilisés d'abord, puis ceux des packs.",
   "billing.pending_credits": "L'achat attend une approbation. Vos crédits sont ajoutés dès qu'elle est donnée.",
   "billing.plan_could_not_read_kiff": "Le forfait n'a pas pu être lu depuis KIFF : {why}",
+  "billing.plan_subscription_one_charged_your": "{plan} est un abonnement à {price} par {period}, facturé sur votre compte Apple. Il se renouvelle chaque {period_2} jusqu'à ce que vous l'annuliez.",
   "billing.play_cant_sell": "Google Play ne peut pas vendre sur ce téléphone : rien ne peut être acheté ici.",
   "billing.play_couldnt_open": "Google Play n'a pas pu ouvrir l'achat.",
   "billing.play_couldnt_read": "Google Play n'a pas pu être lu.",

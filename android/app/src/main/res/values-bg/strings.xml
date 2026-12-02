@@ -234,6 +234,7 @@
     <string name="billing_pack_adds_credits_once_never">Пакетите са за когато кредитите за месеца свършат. Пакетът добавя кредити веднъж и те никога не изтичат. Първо се използват кредитите за всеки месец, после тези от пакетите.</string>
     <string name="billing_pending_credits">Покупката чака одобрение. Кредитите ви се добавят, щом приключи.</string>
     <string name="billing_plan_could_not_read_kiff">Планът не можа да бъде прочетен от KIFF: %1$s</string>
+    <string name="billing_plan_subscription_one_charged_your">%1$s е абонамент за един %2$s на цена %3$s, таксуван в акаунта ви в Apple. Подновява се всеки %4$s, докато не го анулирате.</string>
     <string name="billing_play_cant_sell">Google Play не може да продава на този телефон, така че нищо не може да се купи тук.</string>
     <string name="billing_play_couldnt_open">Google Play не можа да отвори покупката.</string>
     <string name="billing_play_couldnt_read">Google Play не можа да бъде прочетен.</string>

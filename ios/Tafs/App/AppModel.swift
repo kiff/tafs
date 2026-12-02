@@ -4990,6 +4990,30 @@ final class AppModel: ObservableObject {
         return true
     }
 
+    /// KIFF's plans offered here, from no plan: only while tafs cloud's balance offers the tiers (`buy.tiers`, KIFF's
+    /// `can_buy.tiers`), as Android's `planBuyable`; else none, and the page is Solo's alone.
+    var plansOffered: [KIFFClient.Usage.Store.Plan] { Self.plansOffered(usage?.store, buy: balance?.balance.buy) }
+
+    static func plansOffered(_ store: KIFFClient.Usage.Store?, buy: TafsCloud.Balance.Buy?) -> [KIFFClient.Usage.Store.Plan] {
+        guard buy?.tiers == true, let store else { return [] }
+        return store.offered
+    }
+
+    /// Subscribes, from no plan, to one of KIFF's Solo plans through the App Store, by the product KIFF names for it
+    /// (`Store.offered`). True once KIFF reads the account's plan as Solo after the purchase, never on the App Store's
+    /// "purchased" alone; Plan & usage then marks the plan as KIFF marks it. Anything else keeps the page with its message.
+    @discardableResult
+    func subscribe(_ plan: KIFFClient.Usage.Store.Plan) async -> Bool {
+        guard let product = plan.appleProduct, plansOffered.contains(where: { $0.id == plan.id }) else { return false }
+        guard await buy(product, request: nil) == .done else { return false }
+        guard usage?.plan == "solo" else {
+            if planMessage == nil, let why = usageError { planMessage = why }
+            return false
+        }
+        planMessage = nil
+        return true
+    }
+
     /// Buys a pack of credits through the App Store; with a member's request, it answers it.
     func buyPack(_ pack: KIFFClient.Usage.Store.Pack, answering request: KIFFClient.PackRequest? = nil) async {
         await buy(pack.appleProduct, request: request)

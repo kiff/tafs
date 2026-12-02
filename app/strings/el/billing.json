@@ -50,6 +50,7 @@
   "billing.pack_adds_credits_once_never": "Τα πακέτα είναι για όταν τελειώσουν οι μονάδες ενός μήνα. Ένα πακέτο προσθέτει μονάδες μία φορά, και δεν λήγουν ποτέ. Πρώτα χρησιμοποιούνται οι μονάδες κάθε μήνα και μετά των πακέτων.",
   "billing.pending_credits": "Η αγορά περιμένει έγκριση. Οι μονάδες σου προστίθενται μόλις ολοκληρωθεί.",
   "billing.plan_could_not_read_kiff": "Το πρόγραμμα δεν διαβάστηκε από την KIFF: {why}",
+  "billing.plan_subscription_one_charged_your": "Το {plan} είναι συνδρομή {price} ανά {period}, με χρέωση στον λογαριασμό σου Apple. Ανανεώνεται κάθε {period_2} μέχρι να την ακυρώσεις.",
   "billing.play_cant_sell": "Το Google Play δεν μπορεί να πουλήσει σε αυτό το τηλέφωνο, οπότε δεν μπορείς να αγοράσεις τίποτα εδώ.",
   "billing.play_couldnt_open": "Το Google Play δεν μπόρεσε να ανοίξει την αγορά.",
   "billing.play_couldnt_read": "Το Google Play δεν διαβάστηκε.",

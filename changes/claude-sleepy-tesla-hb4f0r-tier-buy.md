@@ -1,0 +1,1 @@
+- **iPhone and iPad can subscribe to Solo Plus or Solo Max first-hand,** once KIFF sells them: Solo's screen offers each plan at the App Store's price, with its own terms. An account already on a plan changes it on Apple's own page (Manage). ([accounts.md](docs/accounts.md#in-the-apps))
