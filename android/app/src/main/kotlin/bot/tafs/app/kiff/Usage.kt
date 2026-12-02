@@ -59,6 +59,9 @@ data class UsageStore(
         line = str("line") ?: return@mapNotNull null,
         current = (o["current"] as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { !it.isString }?.content == "true",
         changeNote = str("change_note"),
+        googleProduct = str("google_product"),
+        change = str("change"),
+        googleReplacement = str("google_replacement"),
       )
     }
 
@@ -68,6 +71,13 @@ data class UsageStore(
    */
   val tiers: List<StorePlan>
     get() = planRows.takeIf { rows -> rows.size > 1 && rows.count { it.current } == 1 && rows.map { it.id }.toSet().size == rows.size } ?: emptyList()
+
+  /**
+   * The plans to choose from with no plan yet: more than Solo, none marked, each named once. Shown only where the balance offers
+   * the tiers (`buy.tiers`), so an account on another plan never sees them as a choice.
+   */
+  val choices: List<StorePlan>
+    get() = planRows.takeIf { rows -> rows.size > 1 && rows.none { it.current } && rows.map { it.id }.toSet().size == rows.size } ?: emptyList()
 
   private fun planWord(key: String): String? =
     ((plansWords as? kotlinx.serialization.json.JsonObject)?.get(key) as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
@@ -80,7 +90,8 @@ data class UsageStore(
   val billedElsewhere: String? get() = planWord("billed_elsewhere")
 
   /** The Play products KIFF names: none until KIFF records Play purchases. */
-  val googleProducts: List<String> get() = listOfNotNull(googleSoloProduct) + packs.mapNotNull { it.googleProduct }
+  val googleProducts: List<String>
+    get() = (listOfNotNull(googleSoloProduct) + packs.mapNotNull { it.googleProduct } + planRows.mapNotNull { it.googleProduct }).distinct()
 
   /** The packs any time Solo runs, which never include the one bought once. */
   val repeatPacks: List<StorePack> get() = packs.filterNot { it.once }
@@ -89,8 +100,36 @@ data class UsageStore(
   val firstMonthPack: StorePack? get() = packs.firstOrNull { it.once && it.googleProduct != null }
 }
 
+/**
+ * Whether [plan] is bought here, the one rule the plan rows and [bot.tafs.app.app.AppModel.buyPlan] both follow: the balance offers
+ * the tiers, to whoever manages billing; it isn't the current plan; Play sells its own `google_product` and lists it now; with no
+ * plan, it isn't Solo, whose own button sits above with Solo's terms; and with a current plan, Google Play bills it and KIFF's
+ * replacement mode is one this app knows. Otherwise the row only reads.
+ */
+internal fun planBuyable(plan: StorePlan, usage: Usage, managesBilling: Boolean, offersTiers: Boolean, listed: Set<String>): Boolean {
+  if (!offersTiers || !managesBilling || plan.current) return false
+  val product = plan.googleProduct ?: return false
+  if (product !in listed) return false
+  val store = usage.store ?: return false
+  val hasCurrent = store.tiers.any { it.current }
+  if (!hasCurrent) return product != store.googleSoloProduct && store.choices.any { it.id == plan.id }
+  return usage.billing?.source == "google" && store.tiers.any { it.id == plan.id } && bot.tafs.app.billing.Replacement.mode(plan.googleReplacement) != null
+}
+
 /** One of KIFF's Solo plans as Usage draws it: KIFF's name and line, the one the account is on, and what a change to it does. */
-data class StorePlan(val id: String, val name: String, val line: String, val current: Boolean, val changeNote: String?)
+data class StorePlan(
+  val id: String,
+  val name: String,
+  val line: String,
+  val current: Boolean,
+  val changeNote: String?,
+  /** Its Google Play product: none where Play doesn't sell it, and then it's never bought here. */
+  val googleProduct: String? = null,
+  /** "upgrade" or "downgrade" from the current plan, as KIFF says; none on the current plan and with no plan. */
+  val change: String? = null,
+  /** The Play replacement mode for that change, exactly as KIFF sends it. */
+  val googleReplacement: String? = null,
+)
 
 /** Who bills the plan: "apple", "google", "stripe" (KIFF), "contract", or empty when none does. */
 @Serializable

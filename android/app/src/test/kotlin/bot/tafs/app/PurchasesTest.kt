@@ -38,9 +38,19 @@ class FakePlayStore : PlayStore {
     reads += 1
     return listed(ids)
   }
-  override suspend fun purchase(id: String, accountToken: String): PlayStore.Bought {
+  /** The change each purchase asked Play for: none on a first purchase. */
+  val changes = mutableListOf<bot.tafs.app.billing.PlanChange?>()
+  override suspend fun purchase(id: String, accountToken: String, change: bot.tafs.app.billing.PlanChange?): PlayStore.Bought {
     asked += id to accountToken
+    changes += change
     return bought(id)
+  }
+  /** Play's subscriptions, as (product, account token, purchase token); Play lists only the purchased ones. */
+  var subscriptions = mutableListOf<Triple<String, String, String>>()
+  val subscriptionAsks = mutableListOf<Pair<String, String>>()
+  override suspend fun currentSubscription(productId: String, accountToken: String): String? {
+    subscriptionAsks += productId to accountToken
+    return subscriptions.firstOrNull { it.first == productId && it.second == accountToken }?.third
   }
   /** Play can't list what's unfinished. */
   var unfinishedFails = false
