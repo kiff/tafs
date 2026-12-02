@@ -45,7 +45,7 @@ export const id: Words = {
   coach_waiting_clear_no: "Simpan",
   setup_card_not_approved: (taf: string) => `${taf} belum disiapkan: Card-nya belum disetujui. Setujui untuk menyelesaikan.`,
   setup_not_approved: (taf: string) => `${taf} belum disiapkan: belum disetujui. Setujui untuk menyelesaikan.`,
-  approval_no_app_old_iphone: "Versi tafs untuk iPhone ini tidak bisa menyetujui taf tanpa aplikasi. Setujui di tafs di Android atau di Mac Anda.",
+  approval_no_app_old_iphone: "Versi tafs untuk iPhone ini tidak bisa menyetujui taf tanpa aplikasi. Setujui di tafs di Android.",
   doing_show: "Menampilkan kartu untuk Anda…",
   doing_results: "Mengatur ke mana hasilnya pergi…",
   doing_memory: "Membaca catatannya…",

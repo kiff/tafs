@@ -45,7 +45,7 @@ export const ro: Words = {
   coach_waiting_clear_no: "Păstrați-le",
   setup_card_not_approved: (taf: string) => `${taf} nu este încă configurat: Cardul său nu a fost aprobat. Aprobați-l pentru a termina.`,
   setup_not_approved: (taf: string) => `${taf} nu este încă configurat: nu a fost aprobat. Aprobați-l pentru a termina.`,
-  approval_no_app_old_iphone: "Această versiune de tafs pentru iPhone nu poate aproba un taf fără aplicație. Aprobați-l în tafs pe Android sau pe Mac-ul dvs.",
+  approval_no_app_old_iphone: "Această versiune de tafs pentru iPhone nu poate aproba un taf fără aplicație. Aprobați-l în tafs pe Android.",
   doing_show: "Vă arăt un card…",
   doing_results: "Stabilesc unde ajung rezultatele…",
   doing_memory: "Parcurg notițele lui…",

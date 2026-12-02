@@ -45,7 +45,7 @@ export const th: Words = {
   coach_waiting_clear_no: "เก็บไว้",
   setup_card_not_approved: (taf: string) => `${taf} ยังตั้งค่าไม่เสร็จ: Card ของมันยังไม่ได้รับอนุมัติ อนุมัติเพื่อให้เสร็จ`,
   setup_not_approved: (taf: string) => `${taf} ยังตั้งค่าไม่เสร็จ: ยังไม่ได้รับอนุมัติ อนุมัติเพื่อให้เสร็จ`,
-  approval_no_app_old_iphone: "tafs เวอร์ชัน iPhone นี้อนุมัติ taf ที่ไม่มีแอปไม่ได้ อนุมัติใน tafs บน Android หรือบน Mac ของคุณ",
+  approval_no_app_old_iphone: "tafs เวอร์ชัน iPhone นี้อนุมัติ taf ที่ไม่มีแอปไม่ได้ อนุมัติใน tafs บน Android",
   doing_show: "กำลังแสดงการ์ดให้คุณดู…",
   doing_results: "กำลังตั้งค่าว่าผลลัพธ์ไปที่ใด…",
   doing_memory: "กำลังอ่านบันทึกของมัน…",

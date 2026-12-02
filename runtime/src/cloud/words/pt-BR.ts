@@ -17,7 +17,7 @@ export const ptBR: Words = {
   // A taf's needs in Brazil's own nouns.
   setup_card_not_approved: (taf: string) => `${taf} ainda não está configurado: o Card dele não foi aprovado. Aprove-o para terminar.`,
   setup_not_approved: (taf: string) => `${taf} ainda não está configurado: ele não foi aprovado. Aprove-o para terminar.`,
-  approval_no_app_old_iphone: "Esta versão do tafs para iPhone não consegue aprovar um taf sem app. Aprove-o no tafs no Android ou no seu Mac.",
+  approval_no_app_old_iphone: "Esta versão do tafs para iPhone não consegue aprovar um taf sem app. Aprove-o no tafs no Android.",
   door_need_sheet: "uma planilha",
   door_need_file: "um arquivo",
   door_need_link: "um link",

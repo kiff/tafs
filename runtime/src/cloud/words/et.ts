@@ -45,7 +45,7 @@ export const et: Words = {
   coach_waiting_clear_no: "Jäta alles",
   setup_card_not_approved: (taf: string) => `${taf} pole veel seadistatud: selle Card pole kinnitatud. Kinnita see, et lõpetada.`,
   setup_not_approved: (taf: string) => `${taf} pole veel seadistatud: seda pole kinnitatud. Kinnita see, et lõpetada.`,
-  approval_no_app_old_iphone: "See tafsi iPhone'i versioon ei saa kinnitada ilma rakenduseta tafi. Kinnita see tafsis Androidis või oma Macis.",
+  approval_no_app_old_iphone: "See tafsi iPhone'i versioon ei saa kinnitada ilma rakenduseta tafi. Kinnita see tafsis Androidis.",
   doing_show: "Näitan sulle kaarti…",
   doing_results: "Seadistan, kuhu tulemused lähevad…",
   doing_memory: "Käin läbi selle märkmeid…",
