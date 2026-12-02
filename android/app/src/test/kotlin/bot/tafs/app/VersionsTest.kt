@@ -156,6 +156,11 @@ class VersionsTest {
     assertTrue(m.prepareSwitch(version, "refunds-1")!!.draft == null)
     assertTrue(m.useVersion(version, "refunds-1"))
     assertEquals(listOf("Use version 2 of Refunds"), auth.asked)
+    // The install is the phone's signed act: the approval key over the `…/live` request and its exact body (docs/api.md).
+    val request = sent(live2).single()
+    val parts = request.headers.getValue("KIFF-Device-Signature").split(",")
+    val message = KiffClient.requestMessage("t_01", "POST", "/v1/tafs/taf_1/versions/2/live", request.body!!, parts[0].removePrefix("t="))
+    assertTrue("the approval key signs the install itself", verifies(signer.approvalPublicKeyDER, message, parts[1].removePrefix("v1=")))
     assertTrue("no Card to read or confirm", transport.requests.none { it.url.contains("/agent-drafts") })
     assertTrue(m.state.value.versions["refunds-1"]!![1].live)
     assertTrue(m.state.value.switchingVersion.isEmpty())

@@ -1,0 +1,1 @@
+- Android: installing a version with no Card of its own, or a trial with no Card, is now signed by your screen lock over the install itself, as removing a taf is.
