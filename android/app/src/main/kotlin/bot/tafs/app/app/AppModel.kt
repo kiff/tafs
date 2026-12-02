@@ -8756,7 +8756,8 @@ class AppModel(
         }
         return false
       }
-    } else {
+    } else if (sw.draft != null) {
+      // A Card KIFF has confirmed already: nothing to confirm again, only the owner's presence.
       try {
         signer.sign("tafs.version.v1|$tenant|$cloudId|${version.n}".toByteArray(), Words.Version.Prompt.use(n = version.n.toString(), taf = name))
       } catch (_: SignerException) {
@@ -8765,9 +8766,19 @@ class AppModel(
         return false
       }
     }
+    // No Card draft and not Coach's held call: the install is the phone's signed act, the approval key over the request itself
+    // (docs/api.md, `…/live`), as a removal is signed. Backed out, nothing is sent.
+    val signsLive = sw.draft == null && !(held != null && holdAnswered(held.call) != null)
     if (generation != accountGeneration) return false
     val live = try {
-      cloud.makeLive(cloudId, version.n, _state.value.movedCheck(tafId, version.n))
+      if (signsLive) cloud.makeLiveSigned(cloudId, version.n, _state.value.movedCheck(tafId, version.n), tenant) { built ->
+        signer.signCritical(Words.Version.Prompt.use(n = version.n.toString(), taf = name)) { built() }
+      }
+      else cloud.makeLive(cloudId, version.n, _state.value.movedCheck(tafId, version.n))
+    } catch (e: SignerException) {
+      // Backed out: the switch it began is dropped, and the taf runs again as it was.
+      if (generation == accountGeneration) cancelSwitch(tafId)
+      return false
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
@@ -9527,9 +9538,10 @@ class AppModel(
       // A trial with no Card: its Install is /live's for a version with no Card draft, the screen lock, then tafs cloud.
       if (open.cardless) {
         try {
-          signer.sign("tafs.version.v1|$tenant|$cloudId|${open.n}".toByteArray(), Words.Version.Prompt.use(n = open.n.toString(), taf = taf.name))
-          if (generation != accountGeneration) return false
-          installed = cloud.installTrial(cloudId, _state.value.movedCheck(tafId, open.n))
+          // The approval key over the install request itself, as `…/live` is signed for a version with no Card draft.
+          installed = cloud.installTrialSigned(cloudId, _state.value.movedCheck(tafId, open.n), tenant) { built ->
+            signer.signCritical(Words.Version.Prompt.use(n = open.n.toString(), taf = taf.name)) { built() }
+          }
         } catch (e: SignerException) {
           if (generation == accountGeneration) notSigned(e, "").takeIf { it.isNotEmpty() }?.let { trialError(tafId, it) }
           return false
