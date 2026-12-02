@@ -18,7 +18,7 @@
   "error.not_allowed": "Roli juaj në këtë llogari nuk e lejon këtë.",
   "error.offline": "Nuk arriti te serveri. Provoni sërish kur të jeni në linjë.",
   "error.on_our_side": "Nuk keni ç'të bëni nga ana juaj; po merremi ne.",
-  "error.ours": "Ky telefon dhe serveri nuk u kuptuan. Po merremi ne.",
+  "error.ours": "Ky aplikacion dhe serveri nuk u kuptuan. Po merremi ne.",
   "error.request_mismatch": "Kjo kërkesë nuk përputhet me atë që kërkon. Asgjë nuk u miratua.",
   "error.sent_with_other_text": "Ky mesazh u dërgua tashmë me tekst tjetër. Dërgojeni sërish si mesazh të ri.",
   "error.sign_in_code_expired": "Kodi i hyrjes skadoi. Filloni sërish.",

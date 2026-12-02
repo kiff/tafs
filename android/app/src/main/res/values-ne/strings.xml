@@ -1398,7 +1398,7 @@
     <string name="error_not_allowed">यस खातामा तपाईंको भूमिकाले यो गर्न दिँदैन।</string>
     <string name="error_offline">यो सर्भरसम्म पुगेन। अनलाइन भएपछि फेरि प्रयास गर्नुहोस्।</string>
     <string name="error_on_our_side">तपाईंको तर्फबाट गर्नुपर्ने केही छैन; हामी यसमा काम गर्दैछौँ।</string>
-    <string name="error_ours">यो फोन र सर्भरले एकअर्कालाई बुझेनन्। हामी यसमा काम गर्दैछौँ।</string>
+    <string name="error_ours">यो एप र सर्भरले एकअर्कालाई बुझेनन्। हामी यसमा काम गर्दैछौँ।</string>
     <string name="error_request_mismatch">यो अनुरोध यसले मागेको कुरासँग मेल खाँदैन। केही स्वीकृत भएन।</string>
     <string name="error_sent_with_other_text">यो सन्देश पहिले नै फरक पाठसहित पठाइसकिएको छ। यसलाई नयाँ सन्देशका रूपमा फेरि पठाउनुहोस्।</string>
     <string name="error_sign_in_code_expired">साइन इन कोडको समय सकियो। फेरि सुरु गर्नुहोस्।</string>

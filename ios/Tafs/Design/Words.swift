@@ -2683,7 +2683,7 @@ enum Words {
         static var offline: String { Words.line("error.offline") }
         /// Nothing to do on your side; we're on it.
         static var onOurSide: String { Words.line("error.on_our_side") }
-        /// This phone and the server didn't understand each other. We're on it.
+        /// This app and the server didn't understand each other. We're on it.
         static var ours: String { Words.line("error.ours") }
         /// This request doesn't match what it asks for. Nothing was approved.
         static var requestMismatch: String { Words.line("error.request_mismatch") }

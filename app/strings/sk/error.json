@@ -18,7 +18,7 @@
   "error.not_allowed": "Vaša rola v tomto účte to nedovoľuje.",
   "error.offline": "Nedostalo sa to na server. Skúste to znova, keď budete online.",
   "error.on_our_side": "Na vašej strane nemusíte nič robiť; riešime to.",
-  "error.ours": "Tento telefón a server si neporozumeli. Riešime to.",
+  "error.ours": "Táto aplikácia a server si neporozumeli. Riešime to.",
   "error.request_mismatch": "Táto žiadosť nezodpovedá tomu, o čo žiada. Nič nebolo schválené.",
   "error.sent_with_other_text": "Táto správa už bola odoslaná s iným textom. Pošlite ju znova ako novú správu.",
   "error.sign_in_code_expired": "Platnosť prihlasovacieho kódu vypršala. Začnite znova.",

@@ -1,0 +1,1 @@
+- Errors the app and the server didn't understand now say "this app", not "this phone", in every app language (it showed on the Mac, iPad and computers too).

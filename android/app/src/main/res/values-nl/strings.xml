@@ -1398,7 +1398,7 @@
     <string name="error_not_allowed">Je rol in dit account staat dit niet toe.</string>
     <string name="error_offline">Het heeft de server niet bereikt. Probeer het opnieuw zodra je online bent.</string>
     <string name="error_on_our_side">Je hoeft niets te doen; we zijn ermee bezig.</string>
-    <string name="error_ours">Deze telefoon en de server begrepen elkaar niet. We zijn ermee bezig.</string>
+    <string name="error_ours">Deze app en de server begrepen elkaar niet. We zijn ermee bezig.</string>
     <string name="error_request_mismatch">Dit verzoek komt niet overeen met wat het vraagt. Er is niets goedgekeurd.</string>
     <string name="error_sent_with_other_text">Dit bericht is al met een andere tekst verzonden. Stuur het opnieuw als nieuw bericht.</string>
     <string name="error_sign_in_code_expired">De inlogcode is verlopen. Begin opnieuw.</string>

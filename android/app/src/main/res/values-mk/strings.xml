@@ -1398,7 +1398,7 @@
     <string name="error_not_allowed">Твојата улога на оваа сметка не го дозволува ова.</string>
     <string name="error_offline">Не стигна до серверот. Обиди се повторно кога ќе си онлајн.</string>
     <string name="error_on_our_side">Ништо за правење на твоја страна; ние работиме на тоа.</string>
-    <string name="error_ours">Овој телефон и серверот не се разбраа. Ние работиме на тоа.</string>
+    <string name="error_ours">Оваа апликација и серверот не се разбраа. Ние работиме на тоа.</string>
     <string name="error_request_mismatch">Ова барање не одговара на она што го бара. Ништо не е одобрено.</string>
     <string name="error_sent_with_other_text">Оваа порака веќе е испратена со друг текст. Испрати ја повторно како нова порака.</string>
     <string name="error_sign_in_code_expired">Кодот за најава истече. Почни одново.</string>

@@ -1398,7 +1398,7 @@
     <string name="error_not_allowed">এই অ্যাকাউন্টে আপনার ভূমিকা এটির অনুমতি দেয় না।</string>
     <string name="error_offline">এটি সার্ভারে পৌঁছায়নি। অনলাইনে এলে আবার চেষ্টা করুন।</string>
     <string name="error_on_our_side">আপনার দিক থেকে কিছু করার নেই; আমরা দেখছি।</string>
-    <string name="error_ours">এই ফোন ও সার্ভার একে অপরকে বুঝতে পারেনি। আমরা দেখছি।</string>
+    <string name="error_ours">এই অ্যাপ ও সার্ভার একে অপরকে বুঝতে পারেনি। আমরা দেখছি।</string>
     <string name="error_request_mismatch">এই অনুরোধ যা চাইছে তার সঙ্গে মেলে না। কিছু অনুমোদিত হয়নি।</string>
     <string name="error_sent_with_other_text">এই বার্তা ইতিমধ্যে অন্য লেখা দিয়ে পাঠানো হয়েছে। নতুন বার্তা হিসেবে আবার পাঠান।</string>
     <string name="error_sign_in_code_expired">সাইন-ইন কোডের মেয়াদ শেষ হয়েছে। আবার শুরু করুন।</string>

@@ -18,7 +18,7 @@
   "error.not_allowed": "Tava loma šajā kontā to neļauj.",
   "error.offline": "Tas nesasniedza serveri. Mēģini vēlreiz, kad būsi tiešsaistē.",
   "error.on_our_side": "Tev nekas nav jādara; mēs pie tā strādājam.",
-  "error.ours": "Šis tālrunis un serveris nesaprata viens otru. Mēs pie tā strādājam.",
+  "error.ours": "Šī lietotne un serveris nesaprata viens otru. Mēs pie tā strādājam.",
   "error.request_mismatch": "Šis pieprasījums neatbilst tam, ko tas lūdz. Nekas netika apstiprināts.",
   "error.sent_with_other_text": "Šī ziņa jau tika nosūtīta ar citu tekstu. Nosūti to vēlreiz kā jaunu ziņu.",
   "error.sign_in_code_expired": "Pierakstīšanās koda derīgums beidzās. Sāc no jauna.",

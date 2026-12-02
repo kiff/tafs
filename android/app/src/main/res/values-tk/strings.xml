@@ -1398,7 +1398,7 @@
     <string name="error_not_allowed">Bu hasapdaky roluňyz muňa rugsat bermeýär.</string>
     <string name="error_offline">Ol serwere ýetmedi. Onlaýn bolanyňyzda täzeden synanyşyň.</string>
     <string name="error_on_our_side">Sizde edilmeli zat ýok; biz üstünde işleýäris.</string>
-    <string name="error_ours">Bu telefon bilen serwer biri-birini düşünmedi. Biz üstünde işleýäris.</string>
+    <string name="error_ours">Bu programma bilen serwer biri-birini düşünmedi. Biz üstünde işleýäris.</string>
     <string name="error_request_mismatch">Bu haýyş soraýan zadyna gabat gelmeýär. Hiç zat tassyklanmady.</string>
     <string name="error_sent_with_other_text">Bu habar eýýäm başga tekst bilen iberildi. Ony täze habar hökmünde täzeden iberiň.</string>
     <string name="error_sign_in_code_expired">Giriş koduň möhleti gutardy. Täzeden başlaň.</string>
