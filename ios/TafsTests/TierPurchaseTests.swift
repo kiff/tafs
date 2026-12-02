@@ -58,6 +58,24 @@ final class TierPurchaseTests: XCTestCase {
         XCTAssertEqual(AppModel.plansOffered(try contractStore(), buy: try buy(#"{"tiers":true}"#)), [])
     }
 
+    /// Once KIFF sells more than Solo, Plan & usage shows one row per offered plan, each in KIFF's name and line ("3,000
+    /// credits a month"), never one row called Solo with Plus and Max behind it; the page they open is "Choose a plan".
+    /// Solo alone keeps its row and its page as before (the owner on the iPad, 3 Dec; PM 00:41).
+    func testEachOfferedPlanHasItsOwnRowAndThePageIsChooseAPlan() throws {
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        let usage = try String(contentsOf: views.appendingPathComponent("UsageView.swift"), encoding: .utf8)
+        let rows = try XCTUnwrap(usage.range(of: "let plans = model.plansOffered"))
+        let each = try XCTUnwrap(usage.range(of: "ForEach(plans) { plan in", range: rows.upperBound..<usage.endIndex))
+        let name = try XCTUnwrap(usage.range(of: "Text(verbatim: plan.name)", range: each.upperBound..<usage.endIndex))
+        XCTAssertNotNil(usage.range(of: "Text(verbatim: plan.line)", range: name.upperBound..<usage.endIndex), "each row says its credits")
+        let solo = try XCTUnwrap(usage.range(of: "if plans.isEmpty {"))
+        XCTAssertNotNil(usage.range(of: "Text(Words.Usage.solo)", range: solo.upperBound..<usage.endIndex), "Solo alone: its row as before")
+        XCTAssertTrue(each.lowerBound < solo.lowerBound)
+        let page = try String(contentsOf: views.appendingPathComponent("PlanViews.swift"), encoding: .utf8)
+        XCTAssertTrue(page.contains(".navigationTitle(model.plansOffered.isEmpty ? Words.Usage.solo : Words.Usage.choosePlan)"))
+        XCTAssertEqual(Words.Usage.choosePlan, "Choose a plan")
+    }
+
     /// A plan's terms name the plan as KIFF names it, at the App Store's price and period, with the free trial when this
     /// person can have it, and how to cancel: never Solo's own sentence over another plan.
     func testAPlansTermsNameThePlan() {

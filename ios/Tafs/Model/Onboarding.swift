@@ -10,6 +10,16 @@ enum Onboarding {
     /// and How tafs works opens them again any time.
     static let cardsSeenKey = "tafs.onboarding-cards-seen"
 
+    /// "You're connected" was shown on this device. With the cards, it's the first run: once per device, right after the
+    /// first sign-in here, never on a later one (the 27 Nov spec, PM 3 Dec 00:39).
+    static let connectedSeenKey = "tafs.connected-seen"
+
+    /// Whether this sign-in shows "You're connected" (and the cards after it): only while neither was seen on this device.
+    /// A device that saw the cards before the celebration had its own mark counts as having seen it.
+    static func celebrates(defaults: UserDefaults = .standard) -> Bool {
+        !defaults.bool(forKey: connectedSeenKey) && !defaults.bool(forKey: cardsSeenKey)
+    }
+
     /// Whether the three cards follow the celebration after signing in.
     static func showsCards(on: Bool = Onboarding.on, seen: Bool) -> Bool { on && !seen }
 
