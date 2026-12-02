@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Which Eval the Upgrade gate reads (upgrade.yml), from kiff/agents' saved API answers: the latest completed run on main
 # whose eval job ran. A run where it didn't (a scheduled night on Bedrock, kiff/agents' scheduled-on-bedrock job) measured
-# nothing, so it neither opens nor closes the gate. And the tafs commit that run measured: the one its title names
-# ("…, tafs <12 to 40 hex>", when kiff/agents' Eval was dispatched on a tafs ref), else "-" (read eval/tafs.ref then).
+# nothing, so it neither opens nor closes the gate. And the tafs commit that run measured: the one its title ends with
+# ("…, tafs <40 hex>", when kiff/agents' Eval was dispatched on a tafs ref), else "-" (read eval/tafs.ref then).
 #
 #   upgrade-measured.sh <runs.json> <jobs dir>
 #
@@ -17,7 +17,8 @@ while read -r id conclusion sha title; do
   ran=$(jq -r '[.jobs[] | select(.name == "eval") | .conclusion] | first // "none"' "$f")
   # Skipped, or with no conclusion: it measured nothing (the same rule as upgrade.yml's jobs loop).
   case "$ran" in skipped|none|null) continue ;; esac
-  ref=$(grep -oE '(^|[ ,])tafs [0-9a-f]{12,40}([ ,]|$)' <<<"$title" | grep -oE '[0-9a-f]{12,40}' | head -1 || true)
+  # Only the title's end, where kiff/agents' run-name puts it, and only a full sha: no other part of a title is read.
+  ref=$(grep -oE ', tafs [0-9a-f]{40}$' <<<"$title" | grep -oE '[0-9a-f]{40}' || true)
   echo "$conclusion $sha $id ${ref:--}"
   exit 0
 done < <(jq -r '.workflow_runs[] | "\(.id) \(.conclusion) \(.head_sha) \(.display_title)"' "$runs")
