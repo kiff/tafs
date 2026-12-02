@@ -359,6 +359,9 @@ describe("a brand kit's named links (shape 2)", () => {
     expect(links({ ...KIT, links: { support_email: "help@mail.acme.example" } })).toEqual({ code: "support_email" });
     expect(links({ ...KIT, links: { support_email: "not an address" } })).toEqual({ code: "support_email" });
     expect(links({ ...KIT, links: { support_email: "a@acme.example?subject=x" } })).toEqual({ code: "support_email" });
+    // Only a local part mail will link: never one it would draw as text.
+    for (const local of ["a#b", "a%40b", "a=b", "a/b", "a&b"]) expect(links({ ...KIT, links: { support_email: `${local}@acme.example` } }), local).toEqual({ code: "support_email" });
+    expect(links({ ...KIT, links: { support_email: "first.last+help@acme.example" } })).toEqual({ support_email: "first.last+help@acme.example" });
   });
 
   // Invariant: the other link's label says what it is, never a web address and never another slot's name, so it can't pose as
@@ -369,6 +372,13 @@ describe("a brand kit's named links (shape 2)", () => {
     for (const label of ["kiff.dev", "https://acme.example", "www.acme", "help@acme.example", "Visit acme.example now", "status.acme.example/x"]) {
       expect(links({ ...KIT, links: { other: { label, url: "https://status.acme.example" } } }), label).toEqual({ code: "label_host" });
     }
+    // A host drawn with a look-alike dot reads as a host all the same: the fullwidth, ideographic, one dot leader and small full stops.
+    for (const dot of [0xff0e, 0x3002, 0x2024, 0xfe52]) {
+      const label = `kiff${String.fromCharCode(dot)}dev`;
+      expect(links({ ...KIT, links: { other: { label, url: "https://status.acme.example" } } }), label).toEqual({ code: "label_host" });
+    }
+    // A fullwidth at sign, and fullwidth letters NFKC reads as ASCII.
+    expect(links({ ...KIT, links: { other: { label: `help${String.fromCharCode(0xff20)}acme`, url: "https://status.acme.example" } } })).toEqual({ code: "label_host" });
     for (const label of ["Privacy policy", "privacy POLICY", "Datenschutz", "Confidentialité"]) {
       expect(links({ ...KIT, links: { other: { label, url: "https://status.acme.example" } } }), label).toEqual({ code: "label_slot" });
     }
@@ -466,4 +476,19 @@ describe("Account > Brand, named links and the preview", () => {
     for (let i = 0; i < 30; i++) last = (await w.call("POST", "/v1/brand/preview", KIT2)).status;
     expect(last).toBe(429);
   }, 30_000);
+
+  // Invariant: the preview's limit fails closed: a store that can't count refuses the preview, never draws it unlimited.
+  // Category: authority
+  // Attack: previews drawn at volume while the store is unhealthy, each a mail rendered with a logo inlined
+  it("refuses a preview when the store can't count it", async () => {
+    for (const fail of ["append", "get"] as const) {
+      const w = world();
+      // The store fails on the preview's count alone (a store down altogether fails the route's first read, refusing too).
+      const c = w.coach as unknown as Record<string, (k: string, ...rest: unknown[]) => Promise<unknown>>;
+      const real = c[fail]!.bind(w.coach);
+      c[fail] = async (k: string, ...rest: unknown[]) => { if (k.includes("#brand-preview#")) throw new Error("store down"); return real(k, ...rest); };
+      const r = await w.call("POST", "/v1/brand/preview", KIT2);
+      expect(r, fail).toMatchObject({ status: 503, body: { code: "brand_preview_unavailable", error: "tafs couldn't draw the preview here. Try again later." } });
+    }
+  });
 });

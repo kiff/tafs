@@ -1258,6 +1258,7 @@ export const en = {
       label_host: "A link's label can't be a web address. Say what it is, such as Status.",
       label_slot: "A link's label can't be the name of another link, such as Privacy policy.",
       preview_rate: "Too many previews in a minute. Wait a moment, then try again.",
+      preview_unavailable: "tafs couldn't draw the preview here. Try again later.",
       logo_type: "The logo must be a PNG or a JPEG.",
       logo_bytes: (size: string) => `The logo is larger than ${size}.`,
       logo_pixels: (px: number) => `The logo is larger than ${px} pixels on a side.`,
