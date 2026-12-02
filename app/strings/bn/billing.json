@@ -78,6 +78,7 @@
   "billing.team_on_web": "kiff.dev-এ Company নিন",
   "billing.terms_use": "ব্যবহারের শর্তাবলী",
   "billing.test_purchase_credits": "পরীক্ষামূলক কেনাকাটা এই অ্যাকাউন্টে ক্রেডিট যোগ করে না।",
+  "billing.tier_on_web": "kiff.dev-এ {plan} নিন",
   "billing.try_free": "{trial} বিনামূল্যে চেষ্টা করুন",
   "billing.what_credits": "ক্রেডিট কীসের জন্য"
 }

@@ -261,6 +261,7 @@
     <string name="billing_team_on_web">Company beszerzése a kiff.dev oldalon</string>
     <string name="billing_terms_use">Felhasználási feltételek</string>
     <string name="billing_test_purchase_credits">A tesztvásárlások nem adnak krediteket ehhez a fiókhoz.</string>
+    <string name="billing_tier_on_web">%1$s beszerzése a kiff.dev oldalon</string>
     <string name="billing_try_free">Próbáld ki %1$s ingyen</string>
     <string name="billing_what_credits">Mire valók a kreditek</string>
     <string name="brief_decisions">Döntések</string>

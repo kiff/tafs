@@ -268,6 +268,7 @@
     <string name="billing_team_on_web">Iegūt Company vietnē kiff.dev</string>
     <string name="billing_terms_use">Lietošanas noteikumi</string>
     <string name="billing_test_purchase_credits">Testa pirkumi šim kontam kredītus nepievieno.</string>
+    <string name="billing_tier_on_web">Iegūt %1$s vietnē kiff.dev</string>
     <string name="billing_try_free">Izmēģināt bez maksas: %1$s</string>
     <string name="billing_what_credits">Kam paredzēti kredīti</string>
     <string name="brief_decisions">Lēmumi</string>

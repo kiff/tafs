@@ -78,6 +78,7 @@
   "billing.team_on_web": "Company beszerzése a kiff.dev oldalon",
   "billing.terms_use": "Felhasználási feltételek",
   "billing.test_purchase_credits": "A tesztvásárlások nem adnak krediteket ehhez a fiókhoz.",
+  "billing.tier_on_web": "{plan} beszerzése a kiff.dev oldalon",
   "billing.try_free": "Próbáld ki {trial} ingyen",
   "billing.what_credits": "Mire valók a kreditek"
 }

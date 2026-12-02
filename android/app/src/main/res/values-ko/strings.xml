@@ -254,6 +254,7 @@
     <string name="billing_team_on_web">kiff.dev에서 Company 시작하기</string>
     <string name="billing_terms_use">이용 약관</string>
     <string name="billing_test_purchase_credits">테스트 구매는 이 계정에 크레딧을 추가하지 않습니다.</string>
+    <string name="billing_tier_on_web">kiff.dev에서 %1$s 시작하기</string>
     <string name="billing_try_free">%1$s 무료 체험</string>
     <string name="billing_what_credits">크레딧의 용도</string>
     <string name="brief_decisions">결정</string>

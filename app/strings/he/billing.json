@@ -82,6 +82,7 @@
   "billing.team_on_web": "מעבר ל-Company ב-kiff.dev",
   "billing.terms_use": "תנאי שימוש",
   "billing.test_purchase_credits": "רכישות בדיקה לא מוסיפות קרדיטים לחשבון הזה.",
+  "billing.tier_on_web": "מעבר ל-{plan} ב-kiff.dev",
   "billing.try_free": "{trial} בחינם",
   "billing.what_credits": "למה משמשים הקרדיטים"
 }

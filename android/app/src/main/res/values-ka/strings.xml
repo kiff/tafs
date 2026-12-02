@@ -261,6 +261,7 @@
     <string name="billing_team_on_web">მიიღეთ Company kiff.dev-ზე</string>
     <string name="billing_terms_use">გამოყენების პირობები</string>
     <string name="billing_test_purchase_credits">სატესტო შეძენები ამ ანგარიშს კრედიტებს არ უმატებს.</string>
+    <string name="billing_tier_on_web">მიიღეთ %1$s kiff.dev-ზე</string>
     <string name="billing_try_free">სცადეთ უფასოდ: %1$s</string>
     <string name="billing_what_credits">რისთვისაა კრედიტები</string>
     <string name="brief_decisions">გადაწყვეტილებები</string>

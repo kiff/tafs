@@ -15,5 +15,6 @@
   "billing.solo_on": "O Solo está ativo: 500 créditos todo mês para as execuções dos seus tafs, Coach incluído.",
   "billing.solo_subscription_one_charged_your": "O Solo é uma assinatura por {period}, a {price}, cobrada na sua conta Apple. É renovada a cada {period_2} até você cancelar.",
   "billing.tafs_kiff_one_person_every": "Para uma pessoa: 500 créditos por mês, Coach incluído.",
-  "billing.team_on_web": "Assinar o Company em kiff.dev"
+  "billing.team_on_web": "Assinar o Company em kiff.dev",
+  "billing.tier_on_web": "Assinar o {plan} em kiff.dev"
 }

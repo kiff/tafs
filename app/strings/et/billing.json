@@ -78,6 +78,7 @@
   "billing.team_on_web": "Võta Company kiff.dev-is",
   "billing.terms_use": "Kasutustingimused",
   "billing.test_purchase_credits": "Testostud ei lisa sellele kontole krediite.",
+  "billing.tier_on_web": "Võta {plan} kiff.dev-is",
   "billing.try_free": "Proovi {trial} tasuta",
   "billing.what_credits": "Milleks krediidid on"
 }

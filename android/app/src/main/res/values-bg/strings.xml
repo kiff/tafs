@@ -261,6 +261,7 @@
     <string name="billing_team_on_web">Вземете Company в kiff.dev</string>
     <string name="billing_terms_use">Условия за ползване</string>
     <string name="billing_test_purchase_credits">Тестовите покупки не добавят кредити към този акаунт.</string>
+    <string name="billing_tier_on_web">Вземете %1$s в kiff.dev</string>
     <string name="billing_try_free">Опитайте %1$s безплатно</string>
     <string name="billing_what_credits">За какво са кредитите</string>
     <string name="brief_decisions">Решения</string>

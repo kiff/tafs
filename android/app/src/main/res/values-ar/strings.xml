@@ -289,6 +289,7 @@
     <string name="billing_team_on_web">احصل على Company من kiff.dev</string>
     <string name="billing_terms_use">شروط الاستخدام</string>
     <string name="billing_test_purchase_credits">لا تضيف عمليات الشراء التجريبية أرصدة إلى هذا الحساب.</string>
+    <string name="billing_tier_on_web">احصل على %1$s من kiff.dev</string>
     <string name="billing_try_free">جرّب مجانًا: %1$s</string>
     <string name="billing_what_credits">فيم تُستخدم الأرصدة</string>
     <string name="brief_decisions">القرارات</string>

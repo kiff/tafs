@@ -78,6 +78,7 @@
   "billing.team_on_web": "Aconsegueix Company a kiff.dev",
   "billing.terms_use": "Condicions d'ús",
   "billing.test_purchase_credits": "Les compres de prova no afegeixen crèdits a aquest compte.",
+  "billing.tier_on_web": "Aconsegueix {plan} a kiff.dev",
   "billing.try_free": "Prova {trial} gratis",
   "billing.what_credits": "Per a què serveixen els crèdits"
 }

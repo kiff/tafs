@@ -78,6 +78,7 @@
   "billing.team_on_web": "Вземете Company в kiff.dev",
   "billing.terms_use": "Условия за ползване",
   "billing.test_purchase_credits": "Тестовите покупки не добавят кредити към този акаунт.",
+  "billing.tier_on_web": "Вземете {plan} в kiff.dev",
   "billing.try_free": "Опитайте {trial} безплатно",
   "billing.what_credits": "За какво са кредитите"
 }

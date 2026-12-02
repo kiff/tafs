@@ -275,6 +275,7 @@
     <string name="billing_team_on_web">Przejdź na Company w kiff.dev</string>
     <string name="billing_terms_use">Warunki korzystania</string>
     <string name="billing_test_purchase_credits">Zakupy testowe nie dodają kredytów do tego konta.</string>
+    <string name="billing_tier_on_web">Przejdź na %1$s w kiff.dev</string>
     <string name="billing_try_free">Wypróbuj %1$s za darmo</string>
     <string name="billing_what_credits">Na co są kredyty</string>
     <string name="brief_decisions">Decyzje</string>

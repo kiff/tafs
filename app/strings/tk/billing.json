@@ -78,6 +78,7 @@
   "billing.team_on_web": "Company-ni kiff.dev-de alyň",
   "billing.terms_use": "Ulanyş şertleri",
   "billing.test_purchase_credits": "Synag satyn almalary bu hasaba kredit goşmaýar.",
+  "billing.tier_on_web": "{plan} meýilnamasyny kiff.dev-de alyň",
   "billing.try_free": "{trial} mugt synanyşyň",
   "billing.what_credits": "Kreditleriň näme üçindigi"
 }

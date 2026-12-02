@@ -78,6 +78,7 @@
   "billing.team_on_web": "kiff.dev پر Company حاصل کریں",
   "billing.terms_use": "استعمال کی شرائط",
   "billing.test_purchase_credits": "ٹیسٹ خریداریاں اس اکاؤنٹ میں کریڈٹس شامل نہیں کرتیں۔",
+  "billing.tier_on_web": "kiff.dev پر {plan} حاصل کریں",
   "billing.try_free": "{trial} مفت آزمائیں",
   "billing.what_credits": "کریڈٹس کس لیے ہیں"
 }

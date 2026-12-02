@@ -74,6 +74,7 @@
   "billing.team_on_web": "kiff.devでCompanyを始める",
   "billing.terms_use": "利用規約",
   "billing.test_purchase_credits": "テスト購入ではこのアカウントにクレジットは追加されません。",
+  "billing.tier_on_web": "kiff.devで{plan}を始める",
   "billing.try_free": "{trial}無料で試す",
   "billing.what_credits": "クレジットの用途"
 }

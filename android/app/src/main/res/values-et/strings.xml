@@ -261,6 +261,7 @@
     <string name="billing_team_on_web">Võta Company kiff.dev-is</string>
     <string name="billing_terms_use">Kasutustingimused</string>
     <string name="billing_test_purchase_credits">Testostud ei lisa sellele kontole krediite.</string>
+    <string name="billing_tier_on_web">Võta %1$s kiff.dev-is</string>
     <string name="billing_try_free">Proovi %1$s tasuta</string>
     <string name="billing_what_credits">Milleks krediidid on</string>
     <string name="brief_decisions">Otsused</string>

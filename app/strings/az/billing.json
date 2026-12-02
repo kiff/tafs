@@ -78,6 +78,7 @@
   "billing.team_on_web": "Company-ni kiff.dev-də əldə edin",
   "billing.terms_use": "İstifadə şərtləri",
   "billing.test_purchase_credits": "Sınaq alışları bu hesaba kredit əlavə etmir.",
+  "billing.tier_on_web": "{plan} planını kiff.dev-də əldə edin",
   "billing.try_free": "Pulsuz sınayın: {trial}",
   "billing.what_credits": "Kreditlər nə üçündür"
 }

@@ -268,6 +268,7 @@
     <string name="billing_team_on_web">Gauti Company svetainėje kiff.dev</string>
     <string name="billing_terms_use">Naudojimo sąlygos</string>
     <string name="billing_test_purchase_credits">Bandomieji pirkiniai neprideda kreditų prie šios paskyros.</string>
+    <string name="billing_tier_on_web">Gauti %1$s svetainėje kiff.dev</string>
     <string name="billing_try_free">Išbandyti nemokamai: %1$s</string>
     <string name="billing_what_credits">Kam skirti kreditai</string>
     <string name="brief_decisions">Sprendimai</string>

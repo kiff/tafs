@@ -78,6 +78,7 @@
   "billing.team_on_web": "Get Company on kiff.dev",
   "billing.terms_use": "Terms of Use",
   "billing.test_purchase_credits": "Test purchases don't add credits to this account.",
+  "billing.tier_on_web": "Get {plan} on kiff.dev",
   "billing.try_free": "Try {trial} free",
   "billing.what_credits": "What the credits are for"
 }

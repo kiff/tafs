@@ -78,6 +78,7 @@
   "billing.team_on_web": "kiff.dev'de Company'ye geçin",
   "billing.terms_use": "Kullanım Şartları",
   "billing.test_purchase_credits": "Test satın almaları bu hesaba kredi eklemez.",
+  "billing.tier_on_web": "kiff.dev'de {plan} planına geçin",
   "billing.try_free": "{trial} ücretsiz dene",
   "billing.what_credits": "Kredilerin ne işe yaradığı"
 }

@@ -78,6 +78,7 @@
   "billing.team_on_web": "Passa a Company su kiff.dev",
   "billing.terms_use": "Condizioni d'uso",
   "billing.test_purchase_credits": "Gli acquisti di prova non aggiungono crediti a questo account.",
+  "billing.tier_on_web": "Passa a {plan} su kiff.dev",
   "billing.try_free": "Prova {trial} gratis",
   "billing.what_credits": "A cosa servono i crediti"
 }

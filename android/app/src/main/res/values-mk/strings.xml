@@ -261,6 +261,7 @@
     <string name="billing_team_on_web">Земи Company на kiff.dev</string>
     <string name="billing_terms_use">Услови за користење</string>
     <string name="billing_test_purchase_credits">Пробните купувања не додаваат кредити на оваа сметка.</string>
+    <string name="billing_tier_on_web">Земи %1$s на kiff.dev</string>
     <string name="billing_try_free">Пробај %1$s бесплатно</string>
     <string name="billing_what_credits">За што служат кредитите</string>
     <string name="brief_decisions">Одлуки</string>

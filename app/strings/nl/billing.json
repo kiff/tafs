@@ -78,6 +78,7 @@
   "billing.team_on_web": "Company nemen op kiff.dev",
   "billing.terms_use": "Gebruiksvoorwaarden",
   "billing.test_purchase_credits": "Testaankopen voegen geen credits toe aan dit account.",
+  "billing.tier_on_web": "{plan} nemen op kiff.dev",
   "billing.try_free": "Probeer {trial} gratis",
   "billing.what_credits": "Waar de credits voor zijn"
 }

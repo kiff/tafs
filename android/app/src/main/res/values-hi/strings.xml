@@ -261,6 +261,7 @@
     <string name="billing_team_on_web">kiff.dev पर Company लें</string>
     <string name="billing_terms_use">उपयोग की शर्तें</string>
     <string name="billing_test_purchase_credits">टेस्ट खरीद इस खाते में क्रेडिट नहीं जोड़ती।</string>
+    <string name="billing_tier_on_web">kiff.dev पर %1$s लें</string>
     <string name="billing_try_free">%1$s मुफ़्त आज़माएँ</string>
     <string name="billing_what_credits">क्रेडिट किसलिए हैं</string>
     <string name="brief_decisions">निर्णय</string>

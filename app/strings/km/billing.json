@@ -74,6 +74,7 @@
   "billing.team_on_web": "យក Company នៅ kiff.dev",
   "billing.terms_use": "លក្ខខណ្ឌប្រើប្រាស់",
   "billing.test_purchase_credits": "ការទិញសាកល្បងមិនបន្ថែមក្រេឌីតទៅគណនីនេះទេ។",
+  "billing.tier_on_web": "យក {plan} នៅ kiff.dev",
   "billing.try_free": "សាកល្បងឥតគិតថ្លៃ {trial}",
   "billing.what_credits": "ក្រេឌីតសម្រាប់អ្វី"
 }

@@ -74,6 +74,7 @@
   "billing.team_on_web": "ຮັບ Company ທີ່ kiff.dev",
   "billing.terms_use": "ຂໍ້ກຳນົດການໃຊ້ງານ",
   "billing.test_purchase_credits": "ການຊື້ທົດລອງບໍ່ເພີ່ມເຄຣດິດໃສ່ບັນຊີນີ້.",
+  "billing.tier_on_web": "ຮັບ {plan} ທີ່ kiff.dev",
   "billing.try_free": "ລອງຟຣີ {trial}",
   "billing.what_credits": "ເຄຣດິດມີໄວ້ເພື່ອຫຍັງ"
 }

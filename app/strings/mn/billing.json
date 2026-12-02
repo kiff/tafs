@@ -78,6 +78,7 @@
   "billing.team_on_web": "kiff.dev дээр Company авах",
   "billing.terms_use": "Ашиглалтын нөхцөл",
   "billing.test_purchase_credits": "Туршилтын худалдан авалт энэ бүртгэлд кредит нэмэхгүй.",
+  "billing.tier_on_web": "kiff.dev дээр {plan} авах",
   "billing.try_free": "{trial} үнэгүй туршаад үзэх",
   "billing.what_credits": "Кредит юунд зориулагдсан бэ"
 }

@@ -86,6 +86,7 @@
   "billing.team_on_web": "Przejdź na Company w kiff.dev",
   "billing.terms_use": "Warunki korzystania",
   "billing.test_purchase_credits": "Zakupy testowe nie dodają kredytów do tego konta.",
+  "billing.tier_on_web": "Przejdź na {plan} w kiff.dev",
   "billing.try_free": "Wypróbuj {trial} za darmo",
   "billing.what_credits": "Na co są kredyty"
 }
