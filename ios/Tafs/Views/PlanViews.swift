@@ -215,11 +215,11 @@ private struct SoloContent: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if let store = model.usage?.store, !store.offered.isEmpty {
+                if let store = model.usage?.store, !model.plansOffered.isEmpty {
                     // KIFF's plans, once it sells more than Solo: each in KIFF's name and line, at the App Store's price,
                     // with every term beside its own button. A plan whose product the App Store hasn't answered for isn't
                     // offered; nothing else on the page changes.
-                    ForEach(store.offered) { plan in
+                    ForEach(model.plansOffered) { plan in
                         if let product = plan.appleProduct.flatMap({ purchases.products[$0] }) {
                             planOffer(plan, product)
                         }

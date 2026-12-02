@@ -42,6 +42,22 @@ final class TierPurchaseTests: XCTestCase {
         XCTAssertEqual(try store(#"{"solo_product":"s","plans":[{"id":"solo","name":"Solo","line":"500","apple_product":"p.solo"},{"id":"solo","name":"Solo","line":"500","apple_product":"p.solo2"}]}"#).offered, [])
     }
 
+    /// The plans are offered only while tafs cloud's balance offers the tiers (`buy.tiers`, KIFF's `can_buy.tiers`), and only
+    /// on its own `true`: anything else, or a tafs cloud from before that sends none, keeps the page Solo's alone. As Android.
+    func testPlansAreOfferedOnlyWhileTheBalanceOffersTheTiers() throws {
+        let none = try store(#"{"solo_product":"s","plans":[{"id":"solo","name":"Solo","line":"500","apple_product":"p.solo"},{"id":"plus","name":"Solo Plus","line":"3,000","apple_product":"p.plus"},{"id":"max","name":"Solo Max","line":"12,000","apple_product":"p.max"}]}"#)
+        let buy = { (json: String) in try JSONDecoder().decode(TafsCloud.Balance.Buy.self, from: Data(json.utf8)) }
+        XCTAssertEqual(AppModel.plansOffered(none, buy: try buy(#"{"solo":true,"packs":false,"tiers":true}"#)).map(\.id), ["solo", "plus", "max"])
+        for json in [#"{"solo":true,"packs":false}"#, #"{"solo":true,"tiers":false}"#, #"{"solo":true,"tiers":"true"}"#,
+                     #"{"solo":true,"tiers":1}"#, #"{"solo":true,"tiers":null}"#, #"{"solo":true,"tiers":["p.plus"]}"#] {
+            XCTAssertEqual(AppModel.plansOffered(none, buy: try buy(json)), [], json)
+        }
+        XCTAssertEqual(AppModel.plansOffered(none, buy: nil), [], "no balance read")
+        XCTAssertEqual(AppModel.plansOffered(nil, buy: try buy(#"{"tiers":true}"#)), [], "no store")
+        // Offered by the balance, still never from a plan: the store's own rule stands.
+        XCTAssertEqual(AppModel.plansOffered(try contractStore(), buy: try buy(#"{"tiers":true}"#)), [])
+    }
+
     /// A plan's terms name the plan as KIFF names it, at the App Store's price and period, with the free trial when this
     /// person can have it, and how to cancel: never Solo's own sentence over another plan.
     func testAPlansTermsNameThePlan() {
