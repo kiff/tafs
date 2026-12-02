@@ -259,11 +259,13 @@ jobs:
           devices = json.load(sys.stdin)["devices"]
           ios = sorted(k for k in devices if "iOS" in k)
           # The App Store iPhone size (kiff/tafs#185): a Pro Max, 6.9-inch, when there is one.
-          iphones = [d for d in devices[ios[-1]] if d["name"].startswith("iPhone")]
           # Never a fold-style "iPhone Duo" (a side toolbar and no navigation bar), which the UI tests aren't written for:
-          # Xcode 27.2's newest runtime has only that iPhone, so the fallback is any other iPhone, then the first.
+          # Xcode 27.2's newest runtime has only that iPhone, so it's the newest runtime with another iPhone, else the newest.
+          phones = lambda k: [d for d in devices[k] if d["name"].startswith("iPhone")]
+          runtime = next((k for k in reversed(ios) if any("Duo" not in d["name"] for d in phones(k))), ios[-1])
+          iphones = phones(runtime)
           plain = [d for d in iphones if "Duo" not in d["name"]]
-          print(next((d for d in iphones if "Pro Max" in d["name"]), (plain or iphones)[0])["udid"])
+          print(next((d for d in plain if "Pro Max" in d["name"]), (plain or iphones)[0])["udid"])
           ')
           echo "DEVICE_ID=$DEVICE_ID" >> "$GITHUB_ENV"
           xcodebuild build-for-testing \
@@ -501,11 +503,13 @@ jobs:
           devices = json.load(sys.stdin)["devices"]
           ios = sorted(k for k in devices if "iOS" in k)
           # The App Store iPhone size (kiff/tafs#185): a Pro Max, 6.9-inch, when there is one.
-          iphones = [d for d in devices[ios[-1]] if d["name"].startswith("iPhone")]
           # Never a fold-style "iPhone Duo" (a side toolbar and no navigation bar), which the UI tests aren't written for:
-          # Xcode 27.2's newest runtime has only that iPhone, so the fallback is any other iPhone, then the first.
+          # Xcode 27.2's newest runtime has only that iPhone, so it's the newest runtime with another iPhone, else the newest.
+          phones = lambda k: [d for d in devices[k] if d["name"].startswith("iPhone")]
+          runtime = next((k for k in reversed(ios) if any("Duo" not in d["name"] for d in phones(k))), ios[-1])
+          iphones = phones(runtime)
           plain = [d for d in iphones if "Duo" not in d["name"]]
-          print(next((d for d in iphones if "Pro Max" in d["name"]), (plain or iphones)[0])["udid"])
+          print(next((d for d in plain if "Pro Max" in d["name"]), (plain or iphones)[0])["udid"])
           ')
           xcrun simctl boot "$DEVICE_ID" || true
           xcrun simctl bootstatus "$DEVICE_ID" -b

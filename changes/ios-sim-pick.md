@@ -1,1 +1,1 @@
-- **The iPhone's CI never runs its UI tests on a fold-style "iPhone Duo".** When the newest simulator runtime has no Pro Max, it picks another iPhone, and the Duo only when it's the only one ([docs/ios-app.md](../docs/ios-app.md), CI).
+- **The iPhone's CI never runs its UI tests on a fold-style "iPhone Duo".** It takes the newest simulator runtime that has another iPhone (a Pro Max there when it has one), and the Duo only when no runtime has anything else ([docs/ios-app.md](../docs/ios-app.md), CI).
