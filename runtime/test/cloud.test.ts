@@ -40,6 +40,8 @@ type Drafts = Record<string, { secret: string; key: string; agent: string; statu
 interface Account {
   /** KIFF's answer to GET /v1/me/agent-drafts when it fails. */
   waitingDraftsStatus?: number;
+  /** KIFF's refusal of POST /v1/me/agent-drafts/restore, with its reason, when a test gives one. */
+  restoreRefused?: { status: number; error: string };
   mandates: Mandate[]; held: Held[]; calls?: ActivityCall[];
   /** "Did this happen?" calls KIFF lists, or "down" when that read fails. */
   unsure?: number | "down";
@@ -124,6 +126,7 @@ function kiff(byToken: Record<string, object>, drafts: Drafts, claimed: string[]
     }
     if (url.endsWith("/v1/me/agent-drafts/restore")) {
       if (!byToken[token]) return new Response("{}", { status: 401 });
+      if (account.restoreRefused) return new Response(JSON.stringify({ error: account.restoreRefused.error }), { status: account.restoreRefused.status });
       (account.restored ??= []).push(JSON.parse(String(init?.body)));
       const id = `drf_restore${account.restored.length}`;
       (account.drafts ??= {})[id] = { status: "draft", agent_id: (JSON.parse(String(init?.body)) as { agent_id: string }).agent_id };
@@ -4251,6 +4254,17 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     gone.account.drafts = {};
     const r = await call(gone, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" });
     expect(r).toMatchObject({ status: 409, body: { code: "draft_gone", words: "Version 2's Card draft is gone. Ask Coach to improve the taf again." } });
+    // The live Card is there, and KIFF refuses to restore it as the trial's draft (support's 2 Dec case): KIFF's reason
+    // stays in error, for Coach and the log; the person reads the words.
+    for (const status of [404, 409]) {
+      const refused = world();
+      refused.agents.versions.set(`t_acme|${RAE}`, none.agents.versions.get(`t_acme|${RAE}`)!);
+      refused.account.mandates = [{ id: "card_live", subject: "rae", active: true, grants: [{ action: "list_invoices_live" }] } as never];
+      refused.account.restoreRefused = { status, error: "an open draft already holds this agent" };
+      const t = await call(refused, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" });
+      expect(t, String(status)).toMatchObject({ status: 409, body: { code: "card_not_prepared", words: "KIFF couldn't prepare a Card for version 2." } });
+      expect(String(t.body.error)).toContain("an open draft already holds this agent");
+    }
   });
 
   it("dates version 1 when the taf was set up, not when kiff/agents first wrote it down", async () => {
