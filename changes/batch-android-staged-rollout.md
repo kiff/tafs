@@ -1,0 +1,1 @@
+- **Android: a production promote is a staged rollout by default**, raised in steps while Android vitals hold and halted in Play when they don't (docs/android-app.md). Play status now shows a staged rollout's share of users while it's in progress or halted.

@@ -82,6 +82,7 @@
     <string name="approval_cant_approve_none_enrolled">تتطلب الموافقة بصمة على هذا الهاتف.</string>
     <string name="approval_cant_approve_temporarily_unavailable">لا يمكن استخدام مستشعر البصمة الآن. حاول مرة أخرى بعد قليل.</string>
     <string name="approval_cant_approve_unsupported">لا يستطيع هذا الهاتف الموافقة. وافق من جهاز آخر مدعوم.</string>
+    <string name="approval_card_words_missing">كلمات KIFF لهذه Card مفقودة، لذا لا يمكن الموافقة عليها. لم تتم الموافقة على شيء.</string>
     <string name="approval_check_again">التحقق مرة أخرى</string>
     <string name="approval_check_timed_out">انتهت مهلة التحقق من البصمة. حاول مرة أخرى.</string>
     <string name="approval_continue_without">المتابعة بدون موافقات</string>
@@ -1231,6 +1232,12 @@
     <string name="connect_opening_sign_in">جارٍ فتح تسجيل الدخول…</string>
     <string name="connect_other_connections">اتصالات أخرى</string>
     <string name="connect_other_connections_stay_connected_no">" تحتفظ بقية tafs التي تستخدم %1$s بوصولها. وإن لم يستخدم أي taf آخر الحساب نفسه هناك، يُلغى تسجيل الدخول لدى %2$s؛ وإلا فعند إزالة آخرها."</string>
+    <string name="connect_picked_change">اختر الملفات التي يصل إليها</string>
+    <string name="connect_picked_changing">جارٍ اختيار الملفات…</string>
+    <string name="connect_picked_not_opened">لم تُفتح صفحة اختيار الملفات. لم يتغير شيء.</string>
+    <string name="connect_picked_nothing_picked">لم يتم اختيار أي ملفات. لم يتغير شيء.</string>
+    <string name="connect_picked_reaches">يصل فقط إلى: %1$s</string>
+    <string name="connect_picked_sign">السماح لـ %1$s بالوصول فقط إلى: %2$s</string>
     <string name="connect_profile_words_not_read">تعذّرت قراءة كلمات KIFF لهذا الاتصال. %1$s</string>
     <string name="connect_profile_words_unread">لم تُقرأ كلمات KIFF لهذا الاتصال بعد. لم تتم الموافقة على شيء.</string>
     <string name="connect_prompt_connect">ربط %1$s بـ %2$s</string>
@@ -1412,6 +1419,7 @@
     <string name="door_door_removed">تمت إزالة هذا الباب.</string>
     <string name="door_doors_turn_pick_press_open">الأبواب · أدِر للاختيار، واضغط للفتح</string>
     <string name="door_footer">يستطيع أي شخص الكتابة إلى باب. وحدهم من تقرنهم يستطيعون إعطاء %1$s عملًا، وتقرر الـ Card الخاصة به الباقي.</string>
+    <string name="door_held_reason_unread">مُحتجز لسبب لم يتمكن هذا التطبيق من قراءته. راجع الرد قبل إرساله.</string>
     <string name="door_hi_like_back_order">مرحبًا، أريد استرداد 15 $ عن الطلب T-3001.</string>
     <string name="door_ignore">تجاهل</string>
     <string name="door_key_foot">%1$s. تُحتسب الرسالة منهم فقط عندما يتحقق ذلك؛ وأي شخص آخر يطرق الباب.</string>

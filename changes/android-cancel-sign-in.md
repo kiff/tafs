@@ -1,0 +1,1 @@
+- Android: Cancel on an app's sign-in page now ends that sign-in at planque too, so the page can't connect anything if it's finished later.

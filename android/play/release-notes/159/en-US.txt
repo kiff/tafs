@@ -1,0 +1,1 @@
+• A Card that can spend money or do something that can't be undone is now shown in KIFF's own words before you approve it. If KIFF's words for it are missing, the app says so instead of offering Approve.

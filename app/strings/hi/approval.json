@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "मंज़ूर करने के लिए इस फ़ोन पर फ़िंगरप्रिंट चाहिए।",
   "approval.cant_approve.temporarily_unavailable": "फ़िंगरप्रिंट सेंसर अभी उपयोग नहीं हो सकता। थोड़ी देर बाद फिर कोशिश करें।",
   "approval.cant_approve.unsupported": "यह फ़ोन मंज़ूर नहीं कर सकता। किसी और समर्थित डिवाइस से मंज़ूर करें।",
+  "approval.card_words_missing": "इस Card के लिए KIFF के शब्द नहीं हैं, इसलिए इसे मंज़ूर नहीं किया जा सकता। कुछ मंज़ूर नहीं हुआ।",
   "approval.check_again": "फिर जाँचें",
   "approval.check_timed_out": "फ़िंगरप्रिंट जाँच का समय खत्म हो गया। फिर कोशिश करें।",
   "approval.continue_without": "मंज़ूरियों के बिना जारी रखें",

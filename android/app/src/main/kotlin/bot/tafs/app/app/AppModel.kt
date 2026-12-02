@@ -187,6 +187,10 @@ data class TafDoors(
   val replies: List<bot.tafs.app.kiff.HeldReply> = emptyList(),
   /** Writers the taf couldn't answer, held for the owner with nothing drafted (docs/doors.md). */
   val unanswered: List<bot.tafs.app.kiff.Unanswered> = emptyList(),
+  /** The door tools and their Cards still to give (`send_connect`), as tafs cloud last read them; null when nothing's to give. */
+  val sendConnect: bot.tafs.app.kiff.DoorSendConnect? = null,
+  /** Why giving them didn't go, in the app's or tafs cloud's words. */
+  val sendError: String? = null,
   val loaded: Boolean = false,
   val busy: Boolean = false,
   val error: String? = null,
@@ -278,6 +282,11 @@ data class AppState(
   /** Why the setting couldn't be read, or didn't change, in the person's words. */
   val codeSignInError: String? = null,
   val codeSignInBusy: Boolean = false,
+  /**
+   * Account › Brand (docs/api.md): the account's brand kit as tafs cloud reads it, read when Account opens. Null until read, or
+   * where it couldn't be: then Account shows no Brand row, as the iPhone's row waits for the read's title.
+   */
+  val brand: bot.tafs.app.kiff.Brand? = null,
   /**
    * KIFF keeps this session view-only (`view_only`): the phone signed in with no approval key while the person has another
    * device that approves, so it gains none here. Approving takes a new sign-in on this phone, or the other phone.
@@ -3136,7 +3145,7 @@ class AppModel(
       // The wait ends once tafs cloud says the taf is at work, once it answered after the owner wrote, or after
       // two minutes with no sign.
       val since = s.chatAwaiting[tafId]
-      val answered = since != null && thread.messages.any { it.from == ChatMessage.From.taf && it.at >= since }
+      val answered = since != null && thread.messages.any { it.from == ChatMessage.From.taf && it.kind != ChatMessage.Kind.note && it.at >= since }
       val settled = since != null && (thread.working != null || answered || java.time.Duration.between(since, now) > java.time.Duration.ofSeconds(120))
       // Coach handed the taf over and said its last words: its run is done, whatever the stream still holds open. Stop goes
       // (kiff/tafs#476); tafs cloud's `working` still says if a run is at work.
@@ -4189,6 +4198,12 @@ class AppModel(
       _state.update { it.copy(coachTools = tools, coachToolsError = VersionWords.OUT_OF_DATE_CARD) }
       return false
     }
+    // Coach's Cards are signed from the body as their preview draws them: a Card that opens a category or is scoped, with no
+    // lines of KIFF's for it, or one the preview leaves out, would be signed unread. Nothing is signed, the batch included.
+    if (tools.toGive && tools.card?.unworded == true) {
+      _state.update { it.copy(coachTools = tools, coachToolsError = Words.Approval.cardWordsMissing) }
+      return false
+    }
     _state.update { it.copy(coachTools = tools, coachToolsError = null) }
     when (tools.state) {
       "given" -> return true
@@ -4552,6 +4567,42 @@ class AppModel(
     } catch (e: Exception) {
       if (generation == accountGeneration) _state.update { it.copy(codeSignInError = Words.Settings.SignInCode.notLoaded(why = ErrorWords.of(e))) }
     }
+  }
+
+  // MARK: Account › Brand (docs/api.md, contracts/brand-kit*.json)
+
+  /** Reads the account's brand kit: the row and the screen draw it in tafs cloud's words. A failed read keeps what was read before. */
+  suspend fun loadBrand(): bot.tafs.app.kiff.Brand? {
+    if (_state.value.mode != Mode.kiff) return null
+    val generation = accountGeneration
+    val read = try { cloud.brand() } catch (e: CancellationException) { throw e } catch (_: Exception) { return _state.value.brand }
+    if (generation == accountGeneration) _state.update { it.copy(brand = read) }
+    return read
+  }
+
+  /** The kit's fields as typed, checked by tafs cloud and never kept: the check to sign, or none for an answer this phone can't read. */
+  suspend fun checkBrand(fields: kotlinx.serialization.json.JsonObject): bot.tafs.app.kiff.BrandCheck? = cloud.brandCheck(fields)
+
+  /** A picked logo, uploaded: tafs cloud draws it again as a PNG and answers its hash. */
+  suspend fun uploadBrandLogo(bytes: ByteArray): bot.tafs.app.kiff.UploadedLogo = cloud.uploadBrandLogo(bytes)
+
+  /** A signed logo's bytes, read by its hash only and kept only when they hash to it. */
+  suspend fun brandLogo(sha256: String): ByteArray? = cloud.brandLogo(sha256)
+
+  /**
+   * Signs the kit like a taf's removal: the approval key signs `kiff.request.v1` over `PUT /v1/brand` and its exact body, behind
+   * the fingerprint, with tafs cloud's prompt as the reason ([bot.tafs.app.kiff.BrandCheck.prompt]). Only a check the phone rebuilt
+   * and tied to its form is signed ([bot.tafs.app.kiff.BrandCheck.signable]); a closed prompt sends nothing. Answers the kit as read again.
+   */
+  suspend fun signBrand(check: bot.tafs.app.kiff.BrandCheck): bot.tafs.app.kiff.Brand {
+    val tenant = kiffTenant
+    if (_state.value.mode != Mode.kiff || tenant == null) throw CloudError(0, Words.Error.signInFirst)
+    val generation = accountGeneration
+    val read = cloud.putBrand(check) { method, path, body ->
+      cloud.doorSignature(tenant, method, path, body) { built -> signer.signCritical(check.prompt) { built() } }
+    }
+    if (generation == accountGeneration) _state.update { it.copy(brand = read) }
+    return read
   }
 
   /**
@@ -6250,7 +6301,14 @@ class AppModel(
    * the report with KIFF and the service before Coach hears "approved". The phone never builds an approval's answer.
    */
   suspend fun approveCoach(c: SetupComponent, shownDigest: String?, shownDraft: String?, together: String? = null): Boolean {
-    val grantId = c.grant ?: return true
+    // A taf with no app (docs/chat.md): its card names KIFF's draft and no grant, and its Approve signs that draft alone. Only on
+    // tafs cloud's mark that it does (`signs.card`): a card that merely lacks a grant is never approved on that alone.
+    val noApp = isNoAppCard(c)
+    // And only under tafs cloud's checked words and KIFF's draft as this phone read it, agreeing: no words drawn, no signature.
+    val noAppWords = if (noApp) noAppApprovable(c, c.draft?.let { _state.value.setupDrafts[it] }) else null
+    if (noApp && (noAppWords == null || together != null)) { note(c.id, VersionWords.OUT_OF_DATE_CARD); return true }
+    @Suppress("NAME_SHADOWING") val shownDraft = noAppWords?.draftVersion ?: shownDraft
+    val grantId = c.grant ?: if (noApp) "" else return true
     val tenant = kiffTenant
     val cloudId = _state.value.coachCloudId
     if (_state.value.mode != Mode.kiff || !_state.value.sessionHasKey || tenant == null || cloudId == null || !_state.value.planqueReady) {
@@ -6264,7 +6322,7 @@ class AppModel(
     val shownSetup = (_state.value.coachComponents.lastOrNull { it.id == c.id && it.answer == null } ?: _state.value.coachComponents.lastOrNull { it.id == c.id })
       ?.session?.ifEmpty { null } ?: _state.value.coachChat
     val shownAsTap = CoachWords.approvesAsTap(c, _state.value.windowWords, _state.value.windowSetup, shownSetup)
-    _state.update { it.copy(connecting = grantId, coachNotes = it.coachNotes - c.id) }
+    _state.update { it.copy(connecting = if (noApp) noAppConnecting(c) else grantId, coachNotes = it.coachNotes - c.id) }
     connectAttempt = currentCoroutineContext()[Job]
     val generation = accountGeneration
     planque.tenant = tenant
@@ -6279,9 +6337,10 @@ class AppModel(
       // The read proof: planque shows the grant to tafs cloud only as this phone; it signs and grants nothing there.
       val proof = runCatching { planque.grantsReadProof(sign) }.getOrNull()
       // The words for the profile as it is now: an earlier profile's would name another digest, and tafs cloud refuses it.
-      val words = _state.value.grants.firstOrNull { it.id == grantId }?.let { _state.value.profileWordsFor(it) }
+      val words = if (noApp) null else _state.value.grants.firstOrNull { it.id == grantId }?.let { _state.value.profileWordsFor(it) }
       val ask = kotlinx.serialization.json.buildJsonObject {
-        put("grant", grantId)
+        // A taf with no app sends no grant key at all (never null or empty): tafs cloud reads its draft alone.
+        if (!noApp) put("grant", grantId)
         shownDigest?.let { put("shown_digest", it) }
         c.draft?.let { put("draft", it) }
         shownDraft?.let { put("shown_draft", it) }
@@ -6294,6 +6353,7 @@ class AppModel(
         // Card are never offered under one fingerprint the card didn't show.
         val drawsSigns = if (c.signs != null) listOf("signs") else emptyList()
         val can = when {
+          noApp -> emptyList()
           together != null -> listOf("key_and_cards") + drawsSigns
           // Not for a grant that uses the owner's own Chrome: its sites take the approval key's one signature behind the fingerprint.
           c.draft != null && sessionHasApprovalKey && !_state.value.approvalKeyLost && !ownChrome(grantId) -> listOf("tools_and_cards") + drawsSigns
@@ -6310,6 +6370,8 @@ class AppModel(
           val asked = decision.ask ?: return true
           // Asked for one signature and answered the two steps: nothing is signed here, and the key goes the two-step way.
           if (together != null && asked.step != "key_and_cards") return false
+          // A taf with no app signs its Card's draft and nothing else: no connection, no tools.
+          if (noApp && asked.step != "cards") { note(c.id, CoachWords.ASK_NOT_THIS_CARDS); return true }
           // The phone is the last check, not a signing service: it signs only the message this card implies, rebuilt from
           // what it holds (its own account, the card's grant or draft, the ask's digest or version), and refuses any other.
           // KIFF's words for the connection's profile, as the card showed them: the approve body carries their digests, or none.
@@ -6650,6 +6712,18 @@ class AppModel(
     _state.update { it.copy(windowWords = null, windowSetup = null) }
   }
 
+  /**
+   * The confirm after the vendor's page: the approval window this step opened ended when that page took the screen (the window
+   * closes on leaving, `wentToBackground`), so a confirm signed in it is refused, and asking again would start a new sign-in. It
+   * asks for its own fingerprint, in [reason]'s words (the step's own: "Connect Stripe to Refunds"), and the approval key signs
+   * it. A step that rode no window, or a phone with no approval key, confirms as before.
+   */
+  private suspend fun confirmAfterVendor(grantId: String, code: String, reason: String): bot.tafs.app.kiff.Grant {
+    if (planque.window == null || signer.approvalPublicKeyDER.isEmpty()) return planque.confirm(grantId, code)
+    val signer = signer
+    return planque.confirmWithApprovalKey(grantId, code) { built -> signer.signApproval(reason, built) }
+  }
+
   /** Whether [grantId] uses the owner's own Chrome, as this phone holds the grant. */
   private fun ownChrome(grantId: String): Boolean = _state.value.grants.firstOrNull { it.id == grantId }?.request?.usesOwnChrome == true
 
@@ -6685,7 +6759,7 @@ class AppModel(
           else {
             // Back from the vendor: connected only once planque says so, never because the page closed.
             _state.update { it.copy(connectStep = CoachWords.CHECKING_SIGN_IN) }
-            val connected = planque.confirm(p.grant, signedIn.code)
+            val connected = confirmAfterVendor(p.grant, signedIn.code, asked.reason)
             if (connected.connected || connected.listed) Came.Of("connected") else Came.Of("failed", why = "the sign-in came back, but the connection is ${connected.status}")
           }
         }
@@ -6728,7 +6802,16 @@ class AppModel(
    * the card stayed on "Opening the sign-in…".
    */
   fun cancelConnecting() {
-    if (_state.value.vendorPageOpen) vendorSignIn.cancel() else connectAttempt?.cancel()
+    if (!_state.value.vendorPageOpen) { connectAttempt?.cancel(); return }
+    // The vendor's page is open: its link stays good at planque for its whole life (60 minutes) unless planque hears the Cancel, and
+    // a page finished after it would hold a token nobody asked for (1 Dec). So planque is told, signed by the device key alone, as
+    // a disconnect is; a timeout or Open again never sends it. A Cancel planque didn't hear leaves its confirm window as the backstop.
+    val grant = _state.value.connecting?.takeIf { id -> _state.value.grants.any { it.id == id } }
+    vendorSignIn.cancel()
+    if (grant != null) {
+      val signer = signer
+      scope.launch { runCatching { planque.cancelSignIn(grant) { signer.signConfirmed(it) } } }
+    }
   }
 
   /** The card says "finish it there" only while the vendor's page is actually open: an approval that reuses a sign-in opens none. */
@@ -8427,13 +8510,8 @@ class AppModel(
     val generation = accountGeneration
     kiff.tenant = tenant
     return try {
-      val draft = kiff.draft(id).takeIf { generation == accountGeneration }
-      // A Card that opens a category (K4) is one this phone can't draw yet: never shown as if it didn't, so never signed here.
-      if (draft != null && draft.cards.orEmpty().any { c -> c.grants.orEmpty().any { it.opens.orEmpty().isNotEmpty() } }) {
-        versionError(tafId, Words.Version.cardNotRead(why = Words.Coach.unknownAnswer))
-        return null
-      }
-      draft
+      // A Card that opens a category (K4) is drawn in KIFF's lines, which word the opening; without them, kiff.draft refuses it.
+      kiff.draft(id).takeIf { generation == accountGeneration }
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
@@ -8815,7 +8893,7 @@ class AppModel(
       try {
         val read = cloud.doors(cloudId)
         if (generation != accountGeneration) return
-        updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, loaded = true, error = null) }
+        updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, sendConnect = read.sendConnect, loaded = true, error = null) }
         return
       } catch (e: CancellationException) {
         throw e
@@ -8826,6 +8904,67 @@ class AppModel(
       }
     }
     if (generation == accountGeneration) updateDoors(tafId) { it.copy(error = Words.Door.notRead) }
+  }
+
+  /**
+   * Gives a taf its door tools, or their Cards (`send_connect`, docs/doors.md, "Connecting them"), as tafs cloud reads them from
+   * KIFF each time. The step is read again first: one that changed since it was drawn is drawn again and nothing is signed. Then
+   * the phone holds it to the step's words (DoorSendCheck, vectors/door-send-connect.json): the batch only for this taf's two
+   * tools in verify mode at this app's own tafs cloud, the Cards only as the step says (door_answer to exactly the door's paired
+   * addresses, door_send holding every call). Anything looser is refused with nothing signed. The batch goes to KIFF's gateway
+   * signed; the Cards' draft is submitted behind its own fingerprint. True once nothing's left to give.
+   */
+  suspend fun giveDoorTools(tafId: String): Boolean {
+    val cloudId = _state.value.taf(tafId)?.cloudId ?: return false
+    val tenant = kiffTenant ?: return false
+    if (_state.value.mode != Mode.kiff) return false
+    val generation = accountGeneration
+    val shown = doorsOf(tafId).sendConnect ?: return false
+    updateDoors(tafId) { it.copy(busy = true, sendError = null) }
+    try {
+      val read = cloud.doors(cloudId)
+      if (generation != accountGeneration) return false
+      updateDoors(tafId) { it.copy(doors = read.doors, sendConnect = read.sendConnect) }
+      val step = read.sendConnect ?: return true
+      if (step.connect?.body != shown.connect?.body || step.card?.body != shown.card?.body) {
+        updateDoors(tafId) { it.copy(sendError = VersionWords.OUT_OF_DATE_CARD) }
+        return false
+      }
+      val paired = read.doors.firstOrNull { it.kind == "email" && it.open }?.keys.orEmpty().map { it.id }
+      val ok = when {
+        step.connect != null -> bot.tafs.app.kiff.DoorSendCheck.connectOk(step.connect.body, cloud.baseUrl, cloudId)
+        step.card != null -> !step.card.unworded && bot.tafs.app.kiff.DoorSendCheck.cardOk(step.card.body, cloudId, tafId, paired)
+        else -> false
+      }
+      if (!ok) {
+        updateDoors(tafId) { it.copy(sendError = CoachWords.ASK_NOT_THIS_CARDS) }
+        return false
+      }
+      val signer = signer
+      kiff.tenant = tenant
+      kiff.setupSigner = { signer.signConfirmed(it) }
+      step.connect?.let { kiff.connectBatch(it.body) }
+      step.card?.let {
+        approvalReason = step.words.title
+        kiff.submitDraft(it.body)
+      }
+      if (generation != accountGeneration) return false
+      val after = cloud.doors(cloudId)
+      if (generation != accountGeneration) return false
+      updateDoors(tafId) { it.copy(doors = after.doors, sendConnect = after.sendConnect) }
+      return after.sendConnect == null
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: SignerException) {
+      if (generation == accountGeneration) notSigned(e, "").takeIf { it.isNotEmpty() }?.let { w -> updateDoors(tafId) { it.copy(sendError = w) } }
+      return false
+    } catch (e: Exception) {
+      if (generation == accountGeneration) updateDoors(tafId) { it.copy(sendError = ErrorWords.of(e)) }
+      return false
+    } finally {
+      kiff.setupSigner = null
+      if (generation == accountGeneration) updateDoors(tafId) { it.copy(busy = false) }
+    }
   }
 
   /** A change on tafs cloud that answers with the door: it replaces the one shown. */
@@ -8866,6 +9005,22 @@ class AppModel(
     // An `api` door opens again only signed ([reopenApiDoor]): pausing it is always safe.
     if (door.kind == "api" && open) return
     doorWork(tafId) { cloud.setDoorOpen(it, door.id, open) }
+  }
+
+  /**
+   * The email door's answer settings (docs/doors.md): "answers anyone whose address is proven" (`proven_senders`) and "replies go by
+   * themselves" (`replies: auto`). Turning either on lets the taf write to someone outside with no one reading first, so it's signed
+   * over the exact request behind its own fingerprint, in [reason]'s words (tafs cloud's); turning them off is a tap. Only on an
+   * email door that can prove who writes; tafs cloud decides the rest and answers with the door as it now is.
+   */
+  suspend fun setDoorAnswers(tafId: String, door: Door, replies: String? = null, provenSenders: Boolean? = null, reason: String) {
+    val cloudId = _state.value.taf(tafId)?.cloudId
+    if (_state.value.mode != Mode.kiff || cloudId == null || door.kind != "email" || door.proof != "proven") return
+    if (replies == null && provenSenders == null) return
+    val path = cloud.doorPath(cloudId, door.id)
+    val body = bot.tafs.app.kiff.doorAnswersBody(replies, provenSenders)
+    val signature = if (bot.tafs.app.kiff.doorAnswersWidens(replies, provenSenders)) signDoor(tafId, "PATCH", path, body, reason) ?: return else null
+    doorWork(tafId) { cloud.setDoorAnswers(path, body, signature) }
   }
 
   // MARK: A door "From another application" (`api`, docs/doors.md): New key, Revoke, open again and Remove, each signed
@@ -10651,6 +10806,36 @@ class AppModel(
      * Whether an ask's step is what the card drew (`signs`): a card that showed its Card as signed takes only a step that signs
      * it (`cards`, `key_and_cards`, `tools_and_cards`); one that showed it as next, any other step. No mark: any step, as before.
      */
+    /** A taf with no app's approval card (docs/chat.md): KIFF's draft and no grant. */
+    fun isNoAppCard(c: SetupComponent): Boolean = c.type == "approval" && c.grant.isNullOrBlank() && !c.draft.isNullOrBlank()
+
+    /**
+     * What a taf with no app's approval says it approves, as tafs cloud checked it: its `title` ("Set up ...") and `text`, only on
+     * its mark that this fingerprint signs the draft (`signs.card`) and with the draft's version it read (`draft_version`). tafs
+     * cloud drops any other words such a card came with, and the phone draws only these, with no direction character. None, and
+     * the card offers no Approve: no words drawn, no signature. As the iPhone's `SetupComponent.noAppWords`.
+     */
+    fun noAppWords(c: SetupComponent): NoAppWords? {
+      if (!isNoAppCard(c) || c.signs?.card != true || c.signs?.nothingToSign == true) return null
+      fun line(s: String?): String? = s?.let { bot.tafs.app.kiff.KiffMapping.visible(it).trim() }?.takeIf { it.isNotEmpty() }
+      return NoAppWords(line(c.title) ?: return null, line(c.text) ?: return null, line(c.draftVersion) ?: return null)
+    }
+
+    /**
+     * What a no-app card is approved under, or none: both checks, neither alone. tafs cloud's checked words ([noAppWords]), and
+     * KIFF's draft as this phone read it, the card's own, unsigned, holding no Card (read, not unknown) and at the words' version.
+     * So the "no Card" the fingerprint approves is never vouched for by the words' writer only. As the iPhone's `noAppApprovable`.
+     */
+    fun noAppApprovable(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft?): NoAppWords? {
+      val words = noAppWords(c) ?: return null
+      if (draft == null || draft.id != c.draft) return null
+      if (draft.signed || draft.cards?.isEmpty() != true || draft.version.isBlank() || draft.version != words.draftVersion) return null
+      return words
+    }
+
+    /** What `connecting` holds while a no-app card's approval is under way: never a grant id, so no grant's card reads as busy. */
+    fun noAppConnecting(c: SetupComponent): String = "draft:" + c.draft
+
     fun stepMatchesMark(signsCard: Boolean?, step: String): Boolean =
       signsCard == null || signsCard == (step in setOf("cards", "key_and_cards", "tools_and_cards"))
     /** How long a live answer stands before a read saying nothing is at work clears it as ended. */
@@ -10714,6 +10899,9 @@ class AppModel(
     fun cardsWaiting(components: List<ShownComponent>, grants: List<Grant>): Set<String> =
       components.asSequence()
         .filter { it.answer == null && (it.component.type == "approval" || it.component.type == "sign_in") }
+        // A taf with no app's card names no grant and waits on none, once tafs cloud gave it its words: without them it's read
+        // again, and a minute on it says it couldn't be read, as any card does.
+        .filter { !isNoAppCard(it.component) || noAppWords(it.component) == null }
         .filter { c -> c.component.grant.let { g -> g == null || grants.none { it.id == g } } }
         .map { it.component.id }
         .toSet()
@@ -10905,3 +11093,6 @@ internal fun endpointOn(base: String, address: String): String {
 
 /** A path an endpoint may keep: unreserved characters only, so nothing in it means anything to a shell. */
 private val PLAIN_PATH = Regex("^/[A-Za-z0-9/_.~-]*$")
+
+/** A taf with no app's approval, in tafs cloud's checked words ([AppModel.noAppWords]): what its one fingerprint approves. */
+data class NoAppWords(val title: String, val text: String, val draftVersion: String)

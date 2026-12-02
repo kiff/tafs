@@ -2,7 +2,7 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { anotherConnectionsTool, connectionsOfJob, connectionTail, grantSuffix, rulesAgreement, sameJobElsewhere } from "./rules.js";
+import { anotherConnectionsTool, connectionsOfJob, connectionTail, grantSuffix, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, sameJobElsewhere } from "./rules.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
@@ -23,7 +23,8 @@ import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
 import { accountHands, handsOf } from "./hands.js";
 import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, waitingCards, waitingRuns } from "./coachwaiting.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
-import { baseLanguage, type ConnectRoute, LANGUAGES, type Lang, languageFrom, ownerLanguageIn, plural, withLanguage, withoutTafsLines, withPageRead, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
+import { ownerMail, replyMail } from "./mail.js";
+import { baseLanguage, brandWordsIn, type ConnectRoute, LANGUAGES, type Lang, languageFrom, ownerLanguageIn, plural, withLanguage, withoutTafsLines, withPageRead, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
 import { NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
@@ -36,7 +37,8 @@ import { type CatalogApp, ConnectError, listApps, type Proof, startApp, validLog
 import { sheetOf, takesKey } from "./sheet.js";
 import { type CoachState, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
 import { connectsOf, galleryFor, type GalleryView, iconsFor, noRecipes, recipesFor, type RecipesView, suggestionWords, type Suggestions, welcomeVideo, withApps } from "./recipes.js";
-import { logoFor, type LogoDeps, nameLogos } from "./logos.js";
+import { logoFor, type LogoDeps, nameLogos, reencode as reencodeLogo } from "./logos.js";
+import { BRAND, brandKeys, fitted, LOGO_DRAWN_STEPS_PX, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, kitShape, type KitSlots, URL_SLOTS, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
 import { late, lateAlert, oldestWaiting, PROMISE_MAX_HOURS, waitingView } from "./waiting.js";
 import { extensionOrigin, extensionPreflight, withExtensionCORS } from "./extension-cors.js";
 import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, TRIGGER_KEYS, TriggerError, type Trigger } from "./triggers.js";
@@ -49,13 +51,13 @@ import { maskedCodes } from "./page-codes.js";
 import { COACH_CARDS, COACH_LINES, coachCardsDraft, coachConnect, coachToolsPlan, coachToolsStep, type CoachCall, type CoachStore, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
 import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_WAIT_GRANT, driveWait, driveKeys, driveWaitKey, DriveError, drivePaused, type DriveRecap, driveRecaps, DriveRefusal, driveSteps, driveStream, type DriveTool, endDrive, endSaid, endWhyOf, END_WORDS, pauseDrive, putResult, resumeDrive, startDrive } from "./drive.js";
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
-import { serveDoorMCP } from "./doors/send.js";
+import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { libraryAnswer } from "./doors/library.js";
 import { AI_CONSENT_CODE, type AIConsent, type AIConsentView, aiConsentOf, aiConsentView, aiSourceLine, type ConsentWhy, consentPauseKey, consentPauseOf, consentGoneKey, consentPauseWords, giveAIConsent, recordFirstYes, recordMaker, takeOver, unattendedConsent, waitsForConsent, withdrawAIConsent, consentingPeople, markGone, givePageConsent, pageConsentOf, pageConsentView, withdrawPageConsent } from "./consent.js";
 import { PageRefusal, readPage, type PageFetch } from "./webread.js";
-import { attachWhys, coachGuard, CONNECTION_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
+import { attachWhys, coachGuard, CONNECTION_TOOL, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
 import { replayHeld, type Unanswered, unansweredOf, unansweredWords, waitsForCredits } from "./doors/hold.js";
-import { addAPIDoor, addDoor, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, placesOf, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setOpen, unpair } from "./doors/doors.js";
+import { addAPIDoor, addDoor, SHARED_MAIL_HOSTS, CANT_DO, cantDo, cantDoLine, answerHeldReply, answerKnock, heldRepliesOf, apiDraftOf, DoorError, doorsOf, doorKindOf, newAPIDoorKey, revokeAPIDoorKey, doorLights, answerKeptEvents, doorRunEnded, placesOf, sendAgain, settlePending, unsentOf, sweepDoorReplies, type DoorsContext, type DoorsDeps, keepBound, knocksOf, listDoors, offered, type Owner, pair, parseDoorMessage, removeDoor, removeTafDoors, sentOf, setAnswers, setOpen, unpair } from "./doors/doors.js";
 import { inbound, isDoorPath } from "./doors/inbound.js";
 import { apiDoorRequest, apiRunEnded, isAPIDoorPath, startNext, apiDoorsOn } from "./doors/api.js";
 import { type APIDraft, doorKeys } from "./doors/model.js";
@@ -170,6 +172,7 @@ import { chromeBegan, chromeMayCall, chromeOf, chromeRunChats, chromeRunsOf, mar
  *   GET  /v1/tafs/{id}/estimate         its likely credits a month, from its own runs, a trial's or our tests', in one line (docs/api.md, "A taf's estimate")
  *   POST /v1/tafs/{id}/attachments      {media_type, name, size, sha256}: a file the person will attach, and where to upload it (kiff/tafs#209)
  *   GET  /v1/tafs/{id}/attachments/{att}  a file the person attached, with a download URL for a minute: only their own
+ *   GET  /v1/brand                      the account's signed brand kit, its limits and words; POST /v1/brand/check, PUT /v1/brand (signed), POST /v1/brand/logo, GET /v1/brand/logo/{sha256} (brand.ts)
  *   GET  /v1/files                      ?taf=&run=&chat=&after=: the files the account's tafs delivered, newest first, each with its taf's name
  *   GET  /v1/files/{id}                 one, with its start as plain text (preview): for everyone on the account
  *   GET  /v1/files/{id}/download        a URL to its bytes for a minute, served as an attachment of its checked type
@@ -798,6 +801,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   }
   if (parts[1] === "calendar" && parts.length === 2 && method === "GET") return calendar(event, await person(event, deps), deps);
   if (parts[1] === "files") return filesRoute(event, method, parts, await person(event, deps), deps);
+  if (parts[1] === "brand") return brandRoute(event, method, parts, await person(event, deps), deps);
   if (parts[1] === "record" && method === "GET") return recordRoute(event, parts, await person(event, deps), deps);
   if (parts[1] === "record" && parts.length === 4 && parts[3] === "report" && method === "POST") return paymentReportRoute(event, parts[2]!, await person(event, deps), deps);
   if (parts[1] === "halt" && parts.length === 2) return haltRoute(event, method, await person(event, deps), undefined, deps);
@@ -1128,7 +1132,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const again = deps.doors ? await unsentOf(deps.doors.store, me.tenantID, taf.id, notSent).catch(() => new Set<string>()) : new Set<string>();
     // The taf's own places (delivery.ts): settled on this read (a manager's read acts; a viewer's starts nothing), then shown under each request.
     const own = await ownDeliveries(me.tenantID, taf, runs, deps, now, zone, await managesTaf(event, me, taf, deps).catch(() => false), langOf(event));
-    return { taf: taf.id, time_zone: zone, summary: summaryOf(runs, { paused: v.status === "paused", unscheduled: taf.unscheduled === true, next: v.next_run, fired: fired ?? [], checkApp, halted: await deps.agents.halted(me.tenantID, taf.id).then((h) => h.halted, () => false) }, zone, now, langOf(event), health, deadLines(await deadOf(deps, me.tenantID, taf.id, now), taf.name, langOf(event))), next_run: v.next_run, ...workOf(runs, zone, now, sent, again, own, langOf(event), credits), skipped: skippedOf(fired ?? [], zone, now, langOf(event)), ...(health ? { health: healthView(health, langOf(event), { billing: me.capabilities.includes("billing.manage") }, zone, now, checkApp, checkTool) } : {}),
+    return { taf: taf.id, time_zone: zone, summary: summaryOf(runs, { paused: v.status === "paused", unscheduled: taf.unscheduled === true, next: v.next_run, fired: fired ?? [], checkApp, doors: await openDoor(deps, me.tenantID, taf.id), halted: await deps.agents.halted(me.tenantID, taf.id).then((h) => h.halted, () => false) }, zone, now, langOf(event), health, deadLines(await deadOf(deps, me.tenantID, taf.id, now), taf.name, langOf(event))), next_run: v.next_run, ...workOf(runs, zone, now, sent, again, own, langOf(event), credits), skipped: skippedOf(fired ?? [], zone, now, langOf(event)), ...(health ? { health: healthView(health, langOf(event), { billing: me.capabilities.includes("billing.manage") }, zone, now, checkApp, checkTool) } : {}),
       ...waitingOf(runs, fired, taf, now, langOf(event)) };
   }
   if (parts.length === 5 && method === "GET" && action === "requests") {
@@ -3107,7 +3111,8 @@ export interface ThreadMessage {
   id: string;
   at: string;
   from: "owner" | "taf";
-  kind: "kickoff" | "message";
+  /** `continued`: the first item of a chat that follows on from one that went quiet (keepContinued), tafs cloud's words, with `note`. */
+  kind: "kickoff" | "message" | "continued";
   text: string;
   session: string;
   /**
@@ -3239,9 +3244,18 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
   const usage: ThreadUsage | undefined = taf.job === SETUP_JOB ? { turns: 0, tokens_in: 0, cache_read_tokens: 0, cost_micro_usd: 0 } : undefined;
   /** Each chat's rules agreement, from the events read here: an approval over a Card waits on it (rulesFirst). */
   const agreements = new Map<string, ReturnType<typeof rulesAgreement>>();
+  // Each chat that follows on from one that went quiet (keepContinued): its first item is tafs cloud's line saying so.
+  const continued = new Map(await Promise.all(read.filter((r) => r && r.session.kind === "chat").map(async (r) => {
+    const kept = deps.coach ? await deps.coach.get(continuedKey(me.tenantID, r!.session.id)).catch(() => undefined) as { at?: unknown } | undefined : undefined;
+    return [r!.session.id, typeof kept?.at === "string" ? kept.at : undefined] as const;
+  })));
   for (const r of read) {
     if (!r) continue;
     agreements.set(r.session.id, rulesAgreement(r.events));
+    const carried = continued.get(r.session.id);
+    if (carried) {
+      messages.push({ id: `continued.${r.session.id}`, at: carried, from: "taf", kind: "continued", text: wordsIn(lang).chat_continued, session: r.session.id, note: true });
+    }
     if (usage) {
       for (const e of r.events) {
         if (e.kind !== "usage") continue;
@@ -3777,6 +3791,14 @@ const SIGNS_READ_MS = 1500;
  * person's cards were last marked from (`grantsForMarks`), when there are any from the last 10 minutes.
  */
 async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, agreements?: Map<string, ReturnType<typeof rulesAgreement>>): Promise<void> {
+  // A no-app approval card draws only tafs cloud's checked words (markNoApp): whatever it came with goes on every read,
+  // with the phone's proof or without.
+  for (const c of components) {
+    const card = c.component as { type?: unknown; grant?: unknown; title?: unknown; text?: unknown } | undefined;
+    if (card?.type !== "approval" || card.grant) continue;
+    const { title: _title, text: _text, ...rest } = card;
+    c.component = rest as ThreadComponent["component"];
+  }
   await markSteps(event, me, taf, components, deps, agreements);
   // After the marks: a precheck on this read may have kept a waiting app's note (other_app_first), and that app's card,
   // shown without the draft, is answered on this same read rather than the next (two cards drawn in one second).
@@ -3839,9 +3861,16 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     typeof (c.component as { grant?: unknown }).grant === "string");
   const waiting = naming("approval");
   const signIns = naming("sign_in");
-  if (!waiting.length && !signIns.length) return;
+  // A taf with no app's approval names its draft alone (kiff/agents' show tool), and Approve signs it as a Cards step
+  // (decideNoApp): marked so, or the phones, which sign such a card only on tafs cloud's mark, never approve it.
+  const noApp = components.filter((c) => {
+    const card = c.component as { type?: unknown; grant?: unknown; draft?: unknown } | undefined;
+    return !c.answer && card?.type === "approval" && !card.grant && typeof card.draft === "string" && card.draft !== "";
+  });
+  if (!waiting.length && !signIns.length && !noApp.length) return;
   const grants = await grantsForMarks(me, proof, deps);
   if (!grants) return;
+  await markNoApp(event, noApp, grants, deps);
   markWider([...waiting, ...signIns], grants, langOf(event));
   const can = (new URLSearchParams(event.rawQueryString ?? "").get("can") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
   const flags = readFlags();
@@ -3916,6 +3945,44 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     const takes = takesOf(step, confirmKey);
     c.component = { ...card, signs: { ...signsOf(step, draft, lang, grant), ...(takes ? { takes } : {}) } };
   }
+}
+
+/**
+ * A taf with no app's approval cards, marked as Approve would take them: `signs: {card: true, takes}` where decideNoApp
+ * would sign the draft (KIFF shows it unconfirmed, with a version and no Card at all, and planque holds no grant for its
+ * agent), with the key KIFF names for it; else nothing to sign (`takes: "none"`), and a tap reads it again or is answered.
+ * The draft unread in time is nothing to sign, never a guess.
+ */
+/**
+ * A taf with no app's approval cards, marked as Approve would take them, and, when signable, saying what they approve.
+ * Coach shows such a card with its draft alone, and an app draws an approval from its grant's words: with no grant the
+ * card read empty. So the same read that marks it signable gives its words, and only then: its title, the draft's own
+ * label ("Set up {taf}"), and its text, only what that read checked (KIFF's draft holds no Card, planque holds no grant
+ * for its agent). `draft_version` is that read's version: Approve's `shown_draft`, which decide checks against KIFF's
+ * current one. A title or text the card came with is dropped whatever it says; a draft that can't be read, or has a Card
+ * or a grant, leaves the card with no words at all.
+ */
+async function markNoApp(event: HTTPEvent, cards: ThreadComponent[], grants: ApprovalGrant[], deps: Deps): Promise<void> {
+  const w = wordsIn(langOf(event));
+  for (const c of cards) {
+    const { title: _title, text: _text, ...card } = c.component as { draft: string; title?: unknown; text?: unknown };
+    const info = await within(draftInfo(bearer(event), card.draft, deps.fetch, deps.kiffBase), SIGNS_READ_MS).catch(() => undefined);
+    const signs = !!info && info.status === "draft" && !!info.version && !!info.agent && Array.isArray(info.cards) && info.cards.length === 0 &&
+      !grants.some((g) => g.request?.agent === info.agent);
+    const takes = signs ? takesOf("cards", info!.confirmKey ?? "critical") : "none";
+    const label = shownLabel(info?.label);
+    // Only tafs cloud's checked words are drawn over the fingerprint: any title or text the card came with (the model's) goes.
+    const words = signs
+      ? { title: label ? w.approval_no_app_title(label) : w.approval_no_app_title_unnamed, text: w.approval_no_app_text, draft_version: info!.version }
+      : {};
+    c.component = { ...card, ...words, signs: { card: signs, takes } } as ThreadComponent["component"];
+  }
+}
+
+/** A draft's label as a card shows it: one line, no control or direction character, at most 60 characters; "" for none. */
+function shownLabel(label: string | undefined): string {
+  const flat = (label ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/gu, " ").replace(/\s+/g, " ").trim();
+  return [...flat].length > 60 ? `${[...flat].slice(0, 59).join("").trimEnd()}…` : flat;
 }
 
 /**
@@ -4923,6 +4990,8 @@ async function approvalAskRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, co
   const card = approval ?? signIn;
   if (!card) throw new HTTPError(404, "no card of yours by that id");
   const kind = approval ? "approval" : "sign_in";
+  // What the tapped card carries, read here, never the phone's word: an approval with no grant is held to its card's own draft.
+  if (approval) ask.card = { ...(approval.draft ? { draft: approval.draft } : {}), ...(approval.grant ? { grant: approval.grant } : {}) };
   const coded = await decideCoded(ask, withRules({ ...ctx, session: card.session }, me, card.session, deps)).catch((err) => {
     console.log(approvalAskLine(component, kind, ask, { outcome: "error", code: errorCode(err) }));
     return approvalFailure(err);
@@ -5070,21 +5139,24 @@ function approvalFailure(err: unknown): never {
  * The card a person's chat showed with this id (and type, when given): the latest, in the
  * chat named, else in the chats the thread shows. Only their own chats are read.
  */
-async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string } | undefined> {
+async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; draft?: string; grant?: string } | undefined> {
   if (!id) return undefined;
   const picked = session ? [await ownChat(me, taf, session, deps)] :
     (await agentsCall(() => deps.agents.sessions(me.tenantID, taf.id, CHAT.sessionsScanned, ownerKey(me))))
       .filter((s) => phoneChat(s) && !s.archived).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, CHAT.chatsInThread);
-  let found: { session: string; run: string; time: string } | undefined;
+  let found: { session: string; run: string; time: string; draft?: string; grant?: string } | undefined;
   for (const s of picked) {
     const read = await deps.agents.session(me.tenantID, s.id, ownerKey(me)).catch(() => undefined);
     for (const e of read?.events ?? []) {
-      const c = (e.kind === "component" ? e.body : undefined) as { id?: unknown; type?: unknown } | undefined;
+      const c = (e.kind === "component" ? e.body : undefined) as { id?: unknown; type?: unknown; draft?: unknown; grant?: unknown } | undefined;
       if (c?.id !== id || (type && c.type !== type)) continue;
-      if (!found || e.time >= found.time) found = { session: s.id, run: e.run, time: e.time };
+      if (!found || e.time >= found.time) {
+        found = { session: s.id, run: e.run, time: e.time,
+          ...(typeof c.draft === "string" ? { draft: c.draft } : {}), ...(typeof c.grant === "string" && c.grant ? { grant: c.grant } : {}) };
+      }
     }
   }
-  return found && { session: found.session, run: found.run };
+  return found && { session: found.session, run: found.run, ...(found.draft ? { draft: found.draft } : {}), ...(found.grant ? { grant: found.grant } : {}) };
 }
 
 /**
@@ -5248,6 +5320,12 @@ async function keepLanguage(tenant: string, lang: Lang, deps: Deps): Promise<voi
   } catch (err) {
     console.error(`language: ${tenant}:`, err);
   }
+}
+
+/** Whether a taf has an open door: with no schedule, its work line says it works from its doors. False when unread. */
+async function openDoor(deps: Deps, tenant: string, taf: string): Promise<boolean> {
+  if (!deps.doors) return false;
+  return doorsOf(deps.doors.store, tenant, taf).then((ds) => ds.some((d) => d.open), () => false);
 }
 
 /** The account's language tafs cloud keeps; English until one is seen. */
@@ -5522,6 +5600,7 @@ async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: 
   const told = notify ?? await tafChatNotify(event, me, taf, deps);
   const began = deps.now?.() ?? new Date();
   const run = await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, input, at, ai, told));
+  if (at.live) await keepContinued(me.tenantID, run, deps);
   // Only a run this send started read the page: a card's answer went on in its own run, without it.
   const read = page && startedBy(run, began) ? page.host : undefined;
   if (read) await keepPageRead(me, run.id, read, deps);
@@ -5585,6 +5664,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     if (version.live) throw new HTTPError(409, "that version is live already");
     const draft = await trialDraftFor(event, me, taf, version, deps);
     await keepsVersionTools(event, taf, version, draft, deps);
+    await payShapeHolds(event, n, draft, deps);
     await oneNewConnectionPerApp(event, taf, n, draft, deps);
     // Its check reads a connection that's gone, and its Card names the same read on its new one: moved now, at the owner's
     // Try, before any install, so the version's dial (and Versions) says what it reads.
@@ -5615,6 +5695,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     await recordLiveCards(event, me, taf, state, deps);
     const draft = await draftFor(event, me, taf, version, again, deps);
     if (draft) await keepsVersionTools(event, taf, version, draft, deps);
+    if (draft) await payShapeHolds(event, n, draft, deps);
     if (draft) await oneNewConnectionPerApp(event, taf, n, draft, deps);
     // Drafted again for a switch under way: it waits for the new draft instead,
     // its mark kept, so no run starts in between.
@@ -5651,6 +5732,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
       if (!d || !issued(d.status)) throw new HTTPError(409, "confirm this version's Card first");
       // A re-pointed Card confirmed in KIFF straight away is held to the same check as at try and switch.
       await keepsVersionTools(event, taf, version, draft, deps);
+      await payShapeHolds(event, n, draft, deps, d.cards);
     } else {
       // No Card to confirm: a plain tap installs it only when nothing widens and the Cards hold every write, as
       // worked out now, never as the app read it; otherwise the install is the phone's signed act (versionSigned).
@@ -6024,6 +6106,7 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
     const d = await draftInfo(bearer(event), draft, deps.fetch, deps.kiffBase, (deps.now ?? (() => new Date()))());
     if (!d || d.agent !== taf.kiffAgent) throw new HTTPError(409, "that draft isn't this taf's");
     if (d.status !== "draft") throw new HTTPError(409, `that draft is ${d.status}: draft it again`);
+    await payShapeHolds(event, 0, draft, deps, d.cards);
   }
   // Its places, checked as the dial checks them: a taf place by this account's record (400 otherwise).
   // Its job's own instructions, rewritten in full (a taf with its own job): the paragraph every run reads first, a site list
@@ -6840,6 +6923,28 @@ function sameCards(a: CardRevision[], b: CardRevision[]): boolean {
 /** The draft a version's try and switch use: its re-pointed one (draftBy), else the one it was made with. */
 function versionDraft(taf: Taf, version: AgentVersion): string | undefined {
   return taf.draftBy?.[String(version.n)] ?? version.draft;
+}
+
+/**
+ * A version's Card holds a checkout pay to its purchase rule alone (rules.ts payShapeOff): no per_action_max on the pay
+ * and no total on its Card but KIFF's count. Approve refuses that shape from the agreed rules (payRulesOff); a version's
+ * Card reaches the owner through try, switch and install instead, so it is checked there, from the draft as KIFF shows
+ * it, before the owner signs and again before it goes live (30 Nov, a test purchase: an improvement drafted "6 a day" as
+ * the pay Card's count of calls, it was signed and installed, and the pay was refused once 6 calls were made). A draft
+ * KIFF can't show is refused too: what the owner signs couldn't be checked. Cards a caller read already are used as they
+ * are; none read (KIFF's answer had no list of them) is read again, never taken for a draft with no Card.
+ */
+async function payShapeHolds(event: HTTPEvent, n: number, draftID: string, deps: Deps, cards?: unknown[]): Promise<void> {
+  const read = cards ?? (await draftInfo(bearer(event), draftID, deps.fetch, deps.kiffBase).catch(() => undefined))?.cards;
+  if (!read) throw new HTTPError(503, `${n ? `version ${n}'s Card` : "this version's Card"} couldn't be read to check it: try again`);
+  const off = payShapeOff(read);
+  if (!off) return;
+  const its = n ? `version ${n}'s Card` : "this version's Card";
+  const how = `A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchase.purchases_per_hour), and its Card's only total is KIFF's count (count, ${KIFF_COUNT_A_DAY}, calendar_day, no per): the checkout's describe and its pay are each a call under that Card.`;
+  const what = off.kind === "per_action_max"
+    ? `${its} gives "${off.tool}" a per_action_max, and a pay declares no amount (KIFF counts the checkout's signed total).`
+    : `${its} covering "${off.tool}" has a total of ${off.limit} on ${off.quantity} per ${off.window || "no window"}${off.per ? ` for each ${off.per}` : ""}.`;
+  throw new HTTPError(409, `${what} ${how} Draft ${its} again that way, change nothing else, and show the new version.`, { code: "pay_total" });
 }
 
 /**
@@ -7856,6 +7961,24 @@ async function granted(event: HTTPEvent, agent: string, at: RunAt, deps: Deps): 
 }
 
 /** Whether the run opened its chat: a reopened chat never, a new one always, a live one as kiff/agents says. */
+/** Where tafs cloud keeps that a chat follows on from a quiet one, and when its first run began (keepContinued). */
+export const continuedKey = (tenant: string, session: string) => `${tenant}#continued#${session}`;
+/** How long that's kept: past any chat the thread still shows. */
+export const CONTINUED_KEPT_MS = 90 * 24 * 3600_000;
+
+/**
+ * A live message that opened a chat following on from one that went quiet (kiff/agents' `follows`): kept, so the thread
+ * starts that chat with tafs cloud's line saying the taf has the last messages above (chat_continued). To the person it's
+ * one chat; the taf reads those messages (kiff/agents#727). Any other new chat (the first, or after an archive) gets none.
+ * A write that fails loses only the line.
+ */
+async function keepContinued(tenant: string, run: { session?: unknown; new_session?: unknown; follows?: unknown; created?: unknown }, deps: Deps): Promise<void> {
+  if (!deps.coach || run.new_session !== true || typeof run.follows !== "string" || !run.follows || typeof run.session !== "string" || !run.session) return;
+  const at = typeof run.created === "string" && run.created ? run.created : (deps.now?.() ?? new Date()).toISOString();
+  const now = deps.now?.() ?? new Date();
+  await deps.coach.put(continuedKey(tenant, run.session), { at, follows: run.follows }, new Date(now.getTime() + CONTINUED_KEPT_MS)).catch(() => undefined);
+}
+
 function newSession(at: RunAt, run: Run): boolean {
   if (at.session) return false;
   return at.live ? run.new_session === true : true;
@@ -8288,6 +8411,7 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
         first = await run.next();
         timing.mark("first_event");
         if (!first.done && first.value.event === "run") await tellTafChat(me.tenantID, me.subject, taf, deps);
+        if (!first.done && first.value.event === "run" && at.live) await keepContinued(me.tenantID, (first.value.data ?? {}) as Record<string, unknown>, deps);
         // Only a run this send started read the page (startedBy): a card's answer goes on in its own run, without it.
         const started = first.done || first.value.event !== "run" ? undefined : first.value.data as { id?: unknown; created?: unknown } | undefined;
         if (page && started && typeof started.id === "string" && startedBy(started, began)) {
@@ -8816,6 +8940,12 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
     const status = notMade ? "not_made" : r.is_error === true ? "error" : "done";
     const id = typeof callID === "string" ? callID : "";
     if (status !== "error") return sse("step", { call_id: id, status });
+    // Coach's own card refused as Coach wrote it: nothing was shown or made, and Coach writes it again. Not made, never red;
+    // its reason is kept for Coach and the thread, never shown as the step's.
+    if (toolOf.get(id) === OWN_CARD_TOOL) {
+      keepWhy(id, whyOf(r.text) ?? "not made", undefined, undefined, true);
+      return sse("step", { call_id: id, status: "not_made" });
+    }
     // A connection call's refusal is about Coach's request: its reason is tafs cloud's words, never the server's.
     // The server's own reason is kept beside it, for Coach and the log (keepWhy), never shown as the step's.
     const plain = steps.connectionWhy(callID, r.text);
@@ -9336,6 +9466,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     readUnsure(bearer(event), deps.fetch, deps.kiffBase).catch(() => undefined),
   ]);
   const { cards, waiting } = byHolder(kiff.mandates, kiff.held);
+  // The agents KIFF lists any Card for, revoked or ended included: a taf with none at all is a taf with no app (stateOf).
+  const everCarded = new Set(kiff.mandates.map((m) => m.subject));
   const all = records.filter((t) => !t.removing && t.job !== SETUP_JOB)
     .sort((a, b) => a.created.localeCompare(b.created) || a.id.localeCompare(b.id));
   // A taf keeps the colour it got at its start. One started before colours takes
@@ -9402,10 +9534,10 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     // Its job in words, for the taf's page (kiff/tafs#167), not its Cards' count: what Coach said this taf does, else its
     // job's fixed line. A taf Coach made on the nearest job (a cancel saver on refunds) never shows another job's line.
     const words = tafPurpose(t, jobMaybe(t));
-    const state = halts[i] && card.active ? "halted" : stateOf(card, held, v.status === "paused" ? "paused" : "active");
+    const state = halts[i] && card.active ? "halted" : stateOf(card, held, v.status === "paused" ? "paused" : "active", !everCarded.has(t.kiffAgent));
     const runs = recent[i];
     const health = runs && fired[i] ? healthOf(runs, fired[i]!, now) : undefined;
-    const work = runs ? summaryOf(runs, { paused: v.status === "paused", halted: halts[i] === true, unscheduled: t.unscheduled === true, next: v.next_run, fired: fired[i] ?? [], checkApp: checkAppOf(checkConns, t.kiffAgent) }, me.timeZone ?? "UTC", now, langOf(event), health, deadLines(dead[i] ?? [], t.name, langOf(event))) : undefined;
+    const work = runs ? summaryOf(runs, { paused: v.status === "paused", halted: halts[i] === true, unscheduled: t.unscheduled === true, next: v.next_run, fired: fired[i] ?? [], checkApp: checkAppOf(checkConns, t.kiffAgent), doors: lights[i]!.some((l) => l.open) }, me.timeZone ?? "UTC", now, langOf(event), health, deadLines(dead[i] ?? [], t.name, langOf(event))) : undefined;
     return { ...v, ...(words ? { job_summary: words } : {}), ...(labelsOf.get(t.id)!.length ? { labels: labelsOf.get(t.id) } : {}), ...(trial ? { trial } : {}), ...(lastChange ? { last_change: lastChange } : {}), color: t.color ?? colors.get(t.id) ?? 0, state, waiting: held, card, ...(lights[i]!.length ? { doors: lights[i], avatar_rim: avatarRim(lights[i]!) } : {}), ...(work ? { work } : {}), ...(health ? { health: healthView(health, langOf(event), { billing: me.capabilities.includes("billing.manage") }, me.timeZone ?? "UTC", now, undefined, checkTools[i]) } : {}),
       // The promise is a setting: said even when the runs couldn't be read, so the apps' "Answer within" holds.
       ...(runs ? waitingOf(runs, fired[i], t, now, langOf(event)) : (t.respondWithin ? { promise: { hours: t.respondWithin } } : {})) };
@@ -11209,6 +11341,38 @@ async function mcpRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 }
 
 /**
+ * A taf's `send_connect` (docs/doors.md, "The door's own send"): when it has an open email door and its door tools
+ * aren't connected at this server yet, the batch the owner gives in one confirmation, as Coach's connect step is, read
+ * from KIFF each time. Nothing when they're connected, when it has no open email door, or when KIFF didn't answer.
+ */
+async function doorSendConnectOf(event: HTTPEvent, taf: Taf, doors: ReadonlyArray<{ kind?: unknown; open?: unknown; keys?: unknown }>, deps: Deps): Promise<{ send_connect?: unknown }> {
+  // Offered only where POST /v1/doors/mcp answers: it needs Coach's store (the op claims) and an open email door.
+  const door = doors.find((d) => d.kind === "email" && d.open === true);
+  if (!deps.coach || !door) return {};
+  const host = event.headers?.host ?? event.headers?.Host;
+  const self = deps.publicURL ?? (host ? `https://${host}` : "");
+  if (!self) return {};
+  // The addresses paired on the door, as POST /v1/doors/mcp binds them: door_answer's Card lists exactly these.
+  const paired = (Array.isArray(door.keys) ? door.keys : []).flatMap((k) => (k && typeof (k as { id?: unknown }).id === "string" ? [(k as { id: string }).id.toLowerCase()] : []));
+  const token = bearer(event);
+  const w = wordsIn(langOf(event));
+  try {
+    const step = doorSendConnect(taf, `${self}/v1/doors/mcp`, await gatewayConnections(token, deps.fetch, deps.kiffGateway), paired, w);
+    if (!step) return {};
+    if (step.connect) return { send_connect: { words: step.words, connect: step.connect } };
+    // Every tool connected: the Cards KIFF doesn't hold in force, worded by KIFF, never tafs cloud's copy.
+    const active = await activeCards(token, deps.fetch, deps.kiffBase);
+    const tools = (step.cards ?? []).filter((t) => !active.has(doorCardID(t, taf.id)));
+    if (!tools.length) return {};
+    const body = doorCardsDraft(taf, paired, tools);
+    return { send_connect: { words: step.words, card: { body, ...(await previewDraft(token, body, deps.fetch, deps.kiffBase)) } } };
+  } catch (err) {
+    console.error(`door send connect: KIFF didn't answer: ${(err as Error).message}`);
+    return {};
+  }
+}
+
+/**
  * POST /v1/doors/mcp: a door's own send (doors/send.ts), reached only through KIFF's gateway, each call with KIFF's
  * permit, as Coach's tools are. The permit's agent is a taf of the account; it sends only from that taf's open email
  * door, with its AI line on top.
@@ -12591,7 +12755,8 @@ function doorContext(deps: Deps): DoorsContext {
       return deps.agents.startRun(tenant, ...rest);
     },
   };
-  return { doors: deps.doors, tafs: deps.tafs, agents, push: deps.push, apns: deps.apns, now: deps.now?.() ?? new Date() };
+  return { doors: deps.doors, tafs: deps.tafs, agents, push: deps.push, apns: deps.apns, now: deps.now?.() ?? new Date(),
+    ownerLang: (tenant: string) => languageKept(tenant, deps), brand: (tenant: string) => signedBrand(tenant, deps) };
 }
 
 /**
@@ -12653,7 +12818,8 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
     // A taf's doors, their paired senders and who wrote are for the people who manage it.
     // Someone it's only shared with sees none (kiff/tafs#185): it's used, not overseen.
     if (!await managesTaf(event, me, taf, deps)) return { doors: [], apps: [], knocks: [] };
-    return await listDoors(ctx, owner, taf);
+    const list = await listDoors(ctx, owner, taf);
+    return { ...list, ...(await doorSendConnectOf(event, taf, list.doors, deps)) };
   }
   await needTaf(event, me, taf, deps);
   const body = parseBody(event);
@@ -12703,6 +12869,13 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
   if (parts.length === 6 && method === "POST" && a === "replies") {
     if (body.action === "send") await doorSigned(event, me, deps);
     return answerHeldReply(ctx, owner, taf, decodeURIComponent(b ?? ""), body);
+  }
+  // How the door answers: sending replies on its own, or running for any proven sender, writes to people outside with
+  // no one reading first, so turning either on takes the phone's signature; turning it off is always safe.
+  if (parts.length === 5 && method === "PATCH" && a && (body.replies !== undefined || body.proven_senders !== undefined)) {
+    if (body.open !== undefined) throw new HTTPError(400, "change open on its own");
+    if (body.replies === "auto" || body.proven_senders === true) await doorSigned(event, me, deps);
+    return setAnswers(ctx, owner, taf, a, body);
   }
   if (parts.length === 5 && method === "PATCH" && a) {
     if (typeof body.open !== "boolean") throw new HTTPError(400, "open is true or false");
@@ -13128,6 +13301,255 @@ async function gallery(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<
   const all = recipesFor(catalog, lang, manages, connects).recipes;
   const logos = await nameLogos(deps.coach, iconsFor(all, catalog), new Date());
   return galleryFor(catalog, lang, { manages, live: tafs.live, suggestions: suggestions.show, ...(manages ? { running: tafs.running } : {}) }, logos, connects);
+}
+
+/** A size in bytes as each language writes it: whole megabytes from 1 MB up, else whole kilobytes ("300 kB", "300 Ko"). */
+function sizeIn(bytes: number, lang: Lang): string {
+  const mb = bytes >= 1024 * 1024;
+  return new Intl.NumberFormat(lang, { style: "unit", unit: mb ? "megabyte" : "kilobyte", maximumFractionDigits: 0 }).format(bytes / (mb ? 1024 * 1024 : 1024));
+}
+
+/** The account's signed brand kit and its logo (PNG, base64), for the mail layout; none without a signed kit. */
+async function signedBrand(tenant: string, deps: Deps): Promise<{ kit: Kit; logo?: string } | undefined> {
+  if (!deps.coach) return undefined;
+  const kit = (await deps.coach.get(brandKeys.kit(tenant))) as Kit | undefined;
+  if (!kit) return undefined;
+  const png = kit.logo_sha256 ? ((await deps.coach.get(brandKeys.logo(tenant, kit.logo_sha256))) as { png?: string } | undefined)?.png : undefined;
+  // A logo the provider wouldn't carry (or one gone) leaves the mail without it, never unsent: drawn with no image.
+  const logo = png && Buffer.from(png, "base64").length <= BRAND.logo.drawn_max_bytes ? png : undefined;
+  return logo ? { kit, logo } : { kit: { ...kit, logo_sha256: "" } };
+}
+
+/** The day a kit was signed, as the person reads it: their language and their account's zone ("Dec 1, 2026", "1 déc. 2026"). */
+function signedDay(at: string, lang: Lang, zone?: string): string {
+  try {
+    return new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeZone: zone || "UTC" }).format(new Date(at));
+  } catch {
+    return new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(at));
+  }
+}
+
+/** A kit's links as the apps draw them: shape 1's list, or shape 2's slots, each URL with its host in both forms. */
+function linksView(links: Kit["links"]) {
+  if (Array.isArray(links)) return links.map((l) => ({ ...l, ...hostsOf(l.url) }));
+  const out: Record<string, unknown> = {};
+  for (const slot of URL_SLOTS) if (links[slot]) out[slot] = { url: links[slot], ...hostsOf(links[slot]!) };
+  if (links.support_email) out.support_email = { address: links.support_email, ...hostsOf(`https://${links.support_email.split("@")[1]!}`) };
+  if (links.other) out.other = { ...links.other, ...hostsOf(links.other.url) };
+  return out;
+}
+
+/** The brand kit's view: what the apps draw, the hosts in both forms, and the logo on tafs cloud's own host. */
+function kitView(kit: Kit) {
+  return {
+    // 1: links is a list (every kit signed before named links); 2: named slots. An app built for 2 shows a 1 as signed,
+    // read only, with words.reshape: never half-drawn.
+    shape: kitShape(kit),
+    version: kit.version, name: kit.name, signature: kit.signature, company: kit.company, footer: kit.footer, colours: kit.colours,
+    links: linksView(kit.links),
+    logo: kit.logo_sha256 ? { sha256: kit.logo_sha256, url: `/v1/brand/logo/${kit.logo_sha256}` } : null,
+    // The exact object hashed: each app rebuilds kit_sha256 from it with no rule of its own.
+    signed_form: kitForm(kit), kit_sha256: kit.kit_sha256, signed: { at: kit.signed.at },
+  };
+}
+
+/** How many previews an account may draw a minute (POST /v1/brand/preview). */
+const BRAND_PREVIEWS_PER_MINUTE = 30;
+
+/**
+ * A drawn mail as the preview shows it: its HTML with the logo's part named in place of `cid:logo` (a `data:` URI of the
+ * account's uploaded PNG, or the image left out without one), and its text. Nothing else differs from what mail sends.
+ */
+export function previewMail(drawn: { text: string; html?: string }, logo: string | undefined): { html: string; text: string } {
+  const html = drawn.html ?? "";
+  return { html: logo ? html.split('src="cid:logo"').join(`src="${logo}"`) : html.replace(/<img src="cid:logo"[^>]*>/g, ""), text: drawn.text };
+}
+
+/** A refusal of a kit, in the person's language, with its code: the apps show the words as they come. */
+function kitRefused(r: KitRefusal, lang: Lang): never {
+  const w = brandWordsIn(lang);
+  const label = (field: string) => {
+    const key = field.replace(/^company\./, "").replace(/^colours\./, "").replace(/^footer\..*$/, "footer").replace(/^links\..*$/, "links") as keyof typeof w.fields;
+    return w.fields[key] ?? field;
+  };
+  const words = r.code === "field_missing" ? w.refused.field_missing(label(r.field))
+    : r.code === "too_long" ? w.refused.too_long(label(r.field), r.max)
+    : r.code === "hidden_characters" ? w.refused.hidden_characters(label(r.field))
+    : r.code === "colour" ? w.refused.colour(label(r.field))
+    : r.code === "contrast" ? w.refused.contrast
+    : r.code === "too_many_links" ? w.refused.too_many_links(r.max)
+    : r.code === "link" ? w.refused.link(r.url)
+    : r.code === "link_host" ? w.refused.link_host(r.host)
+    : r.code === "slot" ? w.refused.slot((w.slots as Record<string, string>)[r.slot] ?? r.slot, r.slot === "website" || r.slot === "other")
+    : r.code === "support_email" ? w.refused.support_email
+    : r.code === "label_host" ? w.refused.label_host
+    : r.code === "label_slot" ? w.refused.label_slot
+    : w.refused.footer_language(r.lang);
+  throw new HTTPError(400, words, { code: `brand_${r.code}`, ...("field" in r ? { field: r.field } : {}) });
+}
+
+/**
+ * The hosts an account's kit may link to: the mail domains of its email doors' paired owners, the same source the reply
+ * check's allowed sites come from (`ownerHosts` in doors.ts), never the signed-in person's own. A shared mail host is no
+ * one's site; with no email door, there is none, and a kit links only to store pages.
+ */
+async function ownHostsOf(me: KIFFIdentity, deps: Deps): Promise<string[]> {
+  if (!deps.doors) return [];
+  const store = deps.doors.store;
+  const hosts = new Set<string>();
+  for (const taf of await deps.tafs.list(me.tenantID)) {
+    const owner = (await doorsOf(store, me.tenantID, taf.id)).find((d) => d.kind === "email")?.keys.find((k) => k.auto)?.id ?? "";
+    const host = owner.slice(owner.lastIndexOf("@") + 1).toLowerCase().replace(/\.+$/, "");
+    if (host.includes(".") && !SHARED_MAIL_HOSTS.has(host)) hosts.add(host);
+  }
+  return [...hosts].sort();
+}
+
+/**
+ * Account > Brand (brand.ts, docs/api.md):
+ *   GET  /v1/brand                 the signed kit (or null), the limits as data, and every word the screen draws
+ *   POST /v1/brand/check           the kit's fields as the body's own members (no wrapper): checked, never kept: the
+ *                                  kit_sha256 to recompute and sign, its hosts and the prompt
+ *   PUT  /v1/brand                 the check's signed_form with kit_sha256 beside its members, one object (no wrapper),
+ *                                  signed with the approval key over those exact bytes: the kit every mail uses from now on
+ *   POST /v1/brand/logo            {data: base64}: a PNG or JPEG drawn again as a PNG, kept for a day unless a signed kit names it
+ *   GET  /v1/brand/logo/{sha256}   that PNG, for the account's own apps
+ * Anyone on the account reads it; only the people who manage its tafs change it, and only with the approval key.
+ */
+async function brandRoute(event: HTTPEvent, method: string, parts: string[], me: KIFFIdentity, deps: Deps): Promise<unknown> {
+  const store = deps.coach;
+  if (!store) throw new HTTPError(503, "the brand kit isn't available here");
+  const lang = langOf(event);
+  const w = brandWordsIn(lang);
+  const now = deps.now?.() ?? new Date();
+  const kept = new Date(now.getTime() + BRAND_KEPT_MS);
+  const manage = () => { if (!me.capabilities.includes("cards.manage")) throw new HTTPError(403, w.refused.manage, { code: "brand_manage" }); };
+  const kit = (await store.get(brandKeys.kit(me.tenantID))) as Kit | undefined;
+  const own = await ownHostsOf(me, deps);
+  if (parts.length === 2 && method === "GET") {
+    return {
+      kit: kit ? { ...kitView(kit), signed: { at: kit.signed.at, words: w.signed_line(signedDay(kit.signed.at, lang, me.timeZone), kit.version) } } : null,
+      own_hosts: own,
+      limits: { ...BRAND, languages: [...LANGUAGES] },
+      words: { title: w.title, none: w.none, fields: w.fields, help: w.help, actions: w.actions, sign_heading: w.sign_heading,
+        sign_footers: w.sign_footers, sign_hosts: w.sign_hosts, unread: w.unread, check_unread: w.check_unread,
+        // Where each field shows in the mail, each named link's name and where it shows, the preview's lines, and the line
+        // for a kit signed with a list of links (shape 1) on a screen built for named ones.
+        where: { ...Object.fromEntries(Object.entries(w.where).filter(([k]) => k !== "slots")),
+          slots: Object.fromEntries(Object.entries(w.slots).map(([k, v]) => [k, w.where.slots(v)])) },
+        slots: w.slots, preview: { title: w.preview.title, note: w.preview.note }, reshape: w.reshape },
+    };
+  }
+  // Every named link's name in every language: an "Other link" may not take one, so it never poses as Privacy policy.
+  const slotNames = [...new Set(LANGUAGES.flatMap((l) => Object.values(brandWordsIn(l).slots)))];
+  const checked = (body: Record<string, unknown>) => {
+    const out = kitFieldsOf(body, own, LANGUAGES, slotNames);
+    if ("refused" in out) kitRefused(out.refused, lang);
+    return out.fields;
+  };
+  if (parts.length === 3 && parts[2] === "check" && method === "POST") {
+    manage();
+    const fields = checked(parseBody(event));
+    const hosts = kitHosts(fields);
+    return { signed_form: kitForm(fields), jcs: jcs(kitForm(fields)), kit_sha256: kitSHA256(fields), hosts_ascii: hosts, prompt: w.sign_prompt(fields.name, hosts) };
+  }
+  if (parts.length === 2 && method === "PUT") {
+    manage();
+    const body = parseBody(event);
+    const fields = checked(body);
+    // What the owner signs is what's kept: the hash their app worked out from the kit it drew.
+    if (body.kit_sha256 !== kitSHA256(fields)) throw new HTTPError(409, w.refused.changed, { code: "brand_changed" });
+    if (fields.logo_sha256 && !(await store.get(brandKeys.logo(me.tenantID, fields.logo_sha256)))) {
+      throw new HTTPError(400, w.refused.logo_unknown, { code: "brand_logo_unknown" });
+    }
+    const { signature, passkey } = signedBy(event);
+    if (!signature && !passkey) throw new HTTPError(403, w.refused.signed, { code: "signature_required" });
+    // The approval key, behind the screen lock, each time (or a computer's passkey): never the device key or a window.
+    await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang,
+      signed: { method: "PUT", uri: event.rawPath, body: rawBody(event), signature, passkey } }, "approval").catch((err) => {
+      if (err instanceof ApprovalError && err.code === "critical_key_required") throw new HTTPError(403, w.refused.signed, { code: "critical_key_required" });
+      return approvalFailure(err);
+    });
+    const next: Kit = { ...kitForm(fields), version: (kit?.version ?? 0) + 1, kit_sha256: kitSHA256(fields), signed: { at: now.toISOString(), by: me.subject } };
+    if (next.logo_sha256) {
+      const logo = await store.get(brandKeys.logo(me.tenantID, next.logo_sha256));
+      await store.put(brandKeys.logo(me.tenantID, next.logo_sha256), logo, kept);
+    }
+    await store.put(brandKeys.version(me.tenantID, next.version), next, kept);
+    await store.put(brandKeys.kit(me.tenantID), next, kept);
+    console.log(JSON.stringify({ event: "brand_signed", version: next.version, kit_sha256: next.kit_sha256, hosts: kitHosts(next) }));
+    return { kit: kitView(next) };
+  }
+  if (parts.length === 3 && parts[2] === "preview" && method === "POST") {
+    manage();
+    // A draft drawn as real mail is: checked as /check checks it, drawn by the same replyMail and ownerMail, never kept, never
+    // given a URL of its own. 30 a minute per account; the logo only an uploaded one of this account's, inlined as data:,
+    // so the apps' view (no script, no network) loads nothing.
+    // Counted before drawing, atomically: each preview appends to the minute's list (an atomic append), then reads its length,
+    // so concurrent previews never all read 29. A store that can't be read or written refuses: never unlimited.
+    const minuteKey = `${me.tenantID}#brand-preview#${Math.floor(now.getTime() / 60_000)}`;
+    let count: number;
+    try {
+      await store.append(minuteKey, 1, new Date(now.getTime() + 2 * 60_000));
+      const list = await store.get(minuteKey);
+      count = Array.isArray(list) ? list.length : Number.POSITIVE_INFINITY;
+    } catch {
+      throw new HTTPError(503, w.refused.preview_unavailable, { code: "brand_preview_unavailable" });
+    }
+    if (count > BRAND_PREVIEWS_PER_MINUTE) throw new HTTPError(429, w.refused.preview_rate, { code: "brand_preview_rate" });
+    const fields = checked(parseBody(event));
+    let logo: string | undefined;
+    if (fields.logo_sha256) {
+      const kept = (await store.get(brandKeys.logo(me.tenantID, fields.logo_sha256))) as { png?: string } | undefined;
+      if (!kept?.png) throw new HTTPError(400, w.refused.logo_unknown, { code: "brand_logo_unknown" });
+      logo = `data:image/png;base64,${kept.png}`;
+    }
+    const draft: Kit = { ...kitForm(fields), version: 0, kit_sha256: kitSHA256(fields), signed: { at: now.toISOString(), by: "preview" } };
+    const reply = previewMail(replyMail(draft, lang, { disclosure: disclosureLines({ writesFor: fields.name })[lang] ?? disclosureLine({ writesFor: fields.name }),
+      body: w.preview.sample_reply, live: own }), logo);
+    const owner = previewMail(ownerMail(draft, lang, { state: w.preview.sample_owner, waits: true, live: own }), logo);
+    return new PageResponse({ statusCode: 200, headers: { "content-type": "application/json", "cache-control": "no-store" },
+      body: JSON.stringify({ reply, owner }) });
+  }
+  if (parts.length === 3 && parts[2] === "logo" && method === "POST") {
+    manage();
+    const data = parseBody(event).data;
+    const bytes = typeof data === "string" ? Buffer.from(data, "base64") : Buffer.alloc(0);
+    if (bytes.length > BRAND.logo.max_bytes) throw new HTTPError(400, w.refused.logo_bytes(sizeIn(BRAND.logo.max_bytes, lang)), { code: "brand_logo_bytes" });
+    const raw = new Uint8Array(bytes);
+    const mime = logoType(raw);
+    const size = mime === "image/png" ? pngSize(raw) : mime === "image/jpeg" ? jpegSize(raw) : undefined;
+    if (!mime || !size || !(size.w > 0) || !(size.h > 0)) throw new HTTPError(400, w.refused.logo_type, { code: "brand_logo_type" });
+    if (size.w > BRAND.logo.source_max_px || size.h > BRAND.logo.source_max_px) throw new HTTPError(400, w.refused.logo_pixels(BRAND.logo.source_max_px), { code: "brand_logo_pixels" });
+    // The mail provider carries a logo of at most drawn_max_bytes: a larger one drawn would leave every mail unsent. A logo
+    // drawn too heavy at 512 is drawn again smaller (mail draws it at 36 px, the apps at under 100), down to 256 px,
+    // so a site's own logo is never refused for its size alone (a site's 512 px PNG drawn at 310 kB, 2 Dec).
+    let fit = fitted(size);
+    let png: Uint8Array = new Uint8Array(0);
+    for (const max of [BRAND.logo.max_px, ...LOGO_DRAWN_STEPS_PX]) {
+      fit = fitted(size, max);
+      png = await reencodeLogo(raw, mime, fit).catch(() => { throw new HTTPError(400, w.refused.logo_type, { code: "brand_logo_type" }); });
+      if (png.length <= BRAND.logo.drawn_max_bytes) break;
+    }
+    if (png.length > BRAND.logo.drawn_max_bytes) throw new HTTPError(400, w.refused.logo_bytes(sizeIn(BRAND.logo.drawn_max_bytes, lang)), { code: "brand_logo_drawn_bytes" });
+    const sha = createHash("sha256").update(png).digest("hex");
+    // Kept a day unless a signed kit names it: an upload nobody signs goes on its own.
+    await store.put(brandKeys.logo(me.tenantID, sha), { png: Buffer.from(png).toString("base64"), w: fit.w, h: fit.h }, new Date(now.getTime() + 24 * 3600_000));
+    return { sha256: sha, url: `/v1/brand/logo/${sha}`, width: fit.w, height: fit.h };
+  }
+  if (parts.length === 4 && parts[2] === "logo" && method === "GET") {
+    const sha = parts[3] ?? "";
+    if (!/^[0-9a-f]{64}$/.test(sha)) throw new HTTPError(404, "no logo");
+    const logo = (await store.get(brandKeys.logo(me.tenantID, sha))) as { png?: string } | undefined;
+    if (!logo?.png) throw new HTTPError(404, "no logo");
+    return new PageResponse({
+      statusCode: 200,
+      headers: { "content-type": "image/png", "cache-control": "private, max-age=604800, immutable", "x-content-type-options": "nosniff" },
+      body: logo.png,
+      isBase64Encoded: true,
+    });
+  }
+  throw new HTTPError(404, "not found");
 }
 
 /**

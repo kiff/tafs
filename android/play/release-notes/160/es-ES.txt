@@ -1,0 +1,3 @@
+• Una Card vigente ahora se muestra con las propias palabras de KIFF, incluida su regla de compra.
+• Las notas de tafs cloud en el chat de un taf ahora se muestran como notas, nunca como palabras del taf.
+• Si un sitio rechaza el navegador del taf, ahora la app lo dice en lugar de ofrecer un cambio.

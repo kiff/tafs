@@ -27,6 +27,7 @@ import org.junit.Test
  */
 class DoorsTest {
   private val transport = FakeTransport()
+  private val signer = softwareSigner()
   private val secrets = InMemorySecretStore()
   private val t0 = Instant.parse("2026-10-28T09:00:00Z")
   private val doors = "GET /v1/tafs/taf_1/doors"
@@ -68,7 +69,7 @@ class DoorsTest {
     secrets.save("at_1", AppModel.TOKEN)
     secrets.save("t_01", AppModel.TENANT)
     secrets.save("1", AppModel.KEYED)
-    return testModel(transport = transport, secrets = secrets, clock = { t0 }, start = false).also { it.restore() }
+    return testModel(transport = transport, secrets = secrets, signer = signer, clock = { t0 }, start = false).also { it.restore() }
   }
 
   private fun sent(key: String) = transport.requestsTo(key)
@@ -270,6 +271,55 @@ class DoorsTest {
 
   private fun signedHeader(key: String) = sent(key).single().headers["KIFF-Device-Signature"]
 
+  /**
+   * The email door's answer settings (docs/doors.md): turning "answers anyone proven" or "replies go by themselves" on lets the taf
+   * write to someone outside with no one reading first, so it's signed over exactly the request sent; turning them off is a tap.
+   * The door as tafs cloud answers it replaces the one shown.
+   */
+  @Test fun anEmailDoorsAnswerSettingsAreSignedOnAndATapOff() = runTest {
+    reads()
+    transport.answer(doors, 200, doorsBody())
+    val on = doorJson.replace("\"open\":true", "\"open\":true,\"proven_senders\":true,\"replies\":\"auto\"")
+    transport.answer("PATCH $base/door_1", 200, """{"door":$on}""")
+    transport.answer("PATCH $base/door_1", 200, """{"door":$doorJson}""")
+    val m = model()
+    m.loadDoors("refunds-1")
+    val door = m.state.value.doors["refunds-1"]!!.doors.single()
+    assertFalse("off unless set", door.provenSenders)
+    assertEquals("ask", door.replies)
+    m.setDoorAnswers("refunds-1", door, replies = "auto", provenSenders = true, reason = "Let Refunds answer anyone whose address is proven")
+    val first = sent("PATCH $base/door_1")
+    assertEquals("""{"replies":"auto","proven_senders":true}""", String(first.single().body!!))
+    // The approval key signed exactly this request: kiff.request.v1 over its method, path and the body sent.
+    val header = signedHeader("PATCH $base/door_1")!!
+    val at = header.substringAfter("t=").substringBefore(",")
+    val message = bot.tafs.app.kiff.KiffClient.requestMessage("t_01", "PATCH", "$base/door_1", first.single().body!!, at)
+    val key = java.security.KeyFactory.getInstance("EC").generatePublic(java.security.spec.X509EncodedKeySpec(signer.approvalPublicKeyDER))
+    assertTrue("the approval key signed it", java.security.Signature.getInstance("SHA256withECDSA").run {
+      initVerify(key); update(message); verify(java.util.Base64.getDecoder().decode(header.substringAfter("v1=").substringBefore(",")))
+    })
+    val shown = m.state.value.doors["refunds-1"]!!.doors.single()
+    assertTrue(shown.provenSenders)
+    assertEquals("auto", shown.replies)
+    // Off: a tap, never signed.
+    m.setDoorAnswers("refunds-1", shown, replies = "ask", provenSenders = false, reason = "unused")
+    val second = sent("PATCH $base/door_1").last()
+    assertEquals("""{"replies":"ask","proven_senders":false}""", String(second.body!!))
+    assertNull(second.headers["KIFF-Device-Signature"])
+    assertFalse(m.state.value.doors["refunds-1"]!!.doors.single().provenSenders)
+  }
+
+  /** Only an email door that can prove who writes takes them: an `api` door's PATCH is never sent from here. */
+  @Test fun theAnswerSettingsGoOnlyToAProvenEmailDoorAndNeverUnsigned() = runTest {
+    reads()
+    transport.answer(doors, 200, doorsBody(doors = apiDoorJson, knocks = ""))
+    val m = model()
+    m.loadDoors("refunds-1")
+    val api = m.state.value.doors["refunds-1"]!!.doors.single()
+    m.setDoorAnswers("refunds-1", api, provenSenders = true, reason = "x")
+    assertTrue(sent("PATCH $base/door_ord7").isEmpty())
+  }
+
   @Test fun anApiDoorsNewKeyIsSignedOverItsBodyAndShownOnce() = runTest {
     reads()
     transport.answer(doors, 200, doorsBody(doors = apiDoorJson, knocks = ""))
@@ -378,6 +428,45 @@ class DoorsTest {
     // tafs cloud's draft_id inside body (so POST …/doors takes only the stored draft) is signed with the rest, never dropped.
     val withId = bot.tafs.app.kiff.DoorDraft.read(draftAnswer.replace("\"body\":{\"kind\":\"api\",", "\"body\":{\"kind\":\"api\",\"draft_id\":\"draft-0123456789abcdef\","))!!
     assertTrue(String(withId.body), String(withId.body).endsWith(""","draft_id":"draft-0123456789abcdef","kind":"api"}"""))
+  }
+
+  /** Sets one RFC 6901 pointer's value in a JSON document, creating its last key. */
+  private fun setAt(doc: kotlinx.serialization.json.JsonElement, path: List<String>, value: kotlinx.serialization.json.JsonElement): kotlinx.serialization.json.JsonElement {
+    if (path.isEmpty()) return value
+    val key = path.first()
+    if (doc is kotlinx.serialization.json.JsonArray) {
+      val i = key.toInt()
+      return kotlinx.serialization.json.JsonArray(doc.mapIndexed { n, v -> if (n == i) setAt(v, path.drop(1), value) else v })
+    }
+    val o = (doc as? kotlinx.serialization.json.JsonObject).orEmpty().toMutableMap()
+    o[key] = setAt(o[key] ?: kotlinx.serialization.json.JsonNull, path.drop(1), value)
+    return kotlinx.serialization.json.JsonObject(o)
+  }
+
+  /**
+   * The shared vector (vectors/door-draft-keys.json, which iOS and the desktops read too), over tafs cloud's own draft pinned in
+   * contracts/: this app's keys are the vector's, and each case is drawn and signable, or not, as it says. The whole `body` is
+   * signed, so a key the card doesn't draw, or a field it can't read, gives no card and no Approve.
+   */
+  @Test fun aDraftedDoorsBodyIsSignedOnlyWhenEveryKeyOfItIsDrawn() {
+    val vector = KiffClient.json.parseToJsonElement(java.io.File("../../vectors/door-draft-keys.json").readText()).jsonObject
+    val keys = vector.getValue("keys").jsonObject.mapValues { (_, v) -> (v as kotlinx.serialization.json.JsonArray).map { it.jsonPrimitive.content }.toSet() }
+    val D = bot.tafs.app.kiff.DoorDraft
+    assertEquals(keys.getValue("body"), D.BODY_KEYS)
+    assertEquals(keys.getValue("draft"), D.DRAFT_KEYS)
+    assertEquals(keys.getValue("field"), D.FIELD_KEYS)
+    assertEquals((vector.getValue("field_types") as kotlinx.serialization.json.JsonArray).map { it.jsonPrimitive.content }.toSet(), D.FIELD_TYPES)
+    val contract = KiffClient.json.parseToJsonElement(java.io.File("../../" + vector.getValue("contract").jsonPrimitive.content).readText()).jsonObject
+    val cases = (vector.getValue("cases") as kotlinx.serialization.json.JsonArray).map { it.jsonObject }
+    assertTrue(cases.size > 20)
+    for (c in cases) {
+      var answer: kotlinx.serialization.json.JsonElement = contract.getValue("answer")
+      for ((pointer, value) in c.getValue("set").jsonObject) answer = setAt(answer, pointer.split("/").drop(1), value)
+      val ok = c.getValue("ok").jsonPrimitive.content.toBooleanStrict()
+      assertEquals(c.getValue("name").jsonPrimitive.content, ok, D.read(answer.toString()) != null)
+    }
+    // An enum with an empty list of values has nothing to choose from: no card.
+    assertNull(D.read(setAt(contract.getValue("answer"), listOf("body", "draft", "fields", "1", "values"), kotlinx.serialization.json.JsonArray(emptyList())).toString()))
   }
 
   @Test fun approvingCoachsDoorDraftSignsExactlyItsBodyAndSendsThoseBytes() = runTest {

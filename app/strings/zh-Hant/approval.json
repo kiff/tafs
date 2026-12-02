@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "核准需要在這部手機上設定指紋。",
   "approval.cant_approve.temporarily_unavailable": "目前無法使用指紋感應器。請稍後再試。",
   "approval.cant_approve.unsupported": "這部手機無法核准。請從另一部支援的裝置核准。",
+  "approval.card_words_missing": "缺少 KIFF 針對此 Card 的文字，因此無法核准。未核准任何項目。",
   "approval.check_again": "再次檢查",
   "approval.check_timed_out": "指紋檢查逾時。請再試一次。",
   "approval.continue_without": "不使用核准功能，繼續",

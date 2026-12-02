@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "Aprobarea are nevoie de o amprentă pe acest telefon.",
   "approval.cant_approve.temporarily_unavailable": "Senzorul de amprentă nu poate fi folosit acum. Încercați din nou peste câteva momente.",
   "approval.cant_approve.unsupported": "Acest telefon nu poate aproba. Aprobați de pe alt dispozitiv compatibil.",
+  "approval.card_words_missing": "Lipsește textul KIFF pentru acest Card, așa că nu poate fi aprobat. Nu s-a aprobat nimic.",
   "approval.check_again": "Verificați din nou",
   "approval.check_timed_out": "Timpul pentru verificarea amprentei a expirat. Încercați din nou.",
   "approval.continue_without": "Continuați fără aprobări",

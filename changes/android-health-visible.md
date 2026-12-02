@@ -1,0 +1,1 @@
+- Android: a taf's health lines and their fix buttons are drawn with no direction character, as every other line from tafs cloud.

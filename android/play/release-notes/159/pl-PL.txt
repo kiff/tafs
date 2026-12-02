@@ -1,0 +1,1 @@
+• Card, która może wydawać pieniądze lub zrobić coś nieodwracalnego, jest teraz pokazywana słowami KIFF, zanim ją zatwierdzisz. Jeśli brakuje słów KIFF, aplikacja to mówi zamiast proponować „Zatwierdź”.

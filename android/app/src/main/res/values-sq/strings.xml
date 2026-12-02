@@ -78,6 +78,7 @@
     <string name="approval_cant_approve_none_enrolled">Miratimi kërkon një gjurmë gishti në këtë telefon.</string>
     <string name="approval_cant_approve_temporarily_unavailable">Sensori i gjurmës së gishtit nuk mund të përdoret tani. Provoni sërish pas pak.</string>
     <string name="approval_cant_approve_unsupported">Ky telefon nuk mund të miratojë. Miratoni nga një pajisje tjetër e mbështetur.</string>
+    <string name="approval_card_words_missing">Mungojnë fjalët e KIFF për këtë Card, prandaj nuk mund të miratohet. Asgjë nuk u miratua.</string>
     <string name="approval_check_again">Kontrolloni sërish</string>
     <string name="approval_check_timed_out">Koha për kontrollin e gjurmës së gishtit mbaroi. Provoni sërish.</string>
     <string name="approval_continue_without">Vazhdoni pa miratime</string>
@@ -1071,6 +1072,12 @@
     <string name="connect_opening_sign_in">Po hapet hyrja…</string>
     <string name="connect_other_connections">Lidhje të tjera</string>
     <string name="connect_other_connections_stay_connected_no">" Tafs-et e tjerë që përdorin %1$s e mbajnë qasjen e tyre. Nëse asnjë taf tjetër nuk përdor të njëjtën llogari aty, hyrja revokohet te %2$s; përndryshe, kur të hiqet i fundit."</string>
+    <string name="connect_picked_change">Zgjidh skedarët ku ka qasje</string>
+    <string name="connect_picked_changing">Po zgjidhen skedarët…</string>
+    <string name="connect_picked_not_opened">Faqja për zgjedhjen e skedarëve nuk u hap. Asgjë nuk ndryshoi.</string>
+    <string name="connect_picked_nothing_picked">Nuk u zgjodh asnjë skedar. Asgjë nuk ndryshoi.</string>
+    <string name="connect_picked_reaches">Ka qasje vetëm te: %1$s</string>
+    <string name="connect_picked_sign">Lejo që %1$s të ketë qasje vetëm te: %2$s</string>
     <string name="connect_profile_words_not_read">Fjalët e KIFF për këtë lidhje nuk u lexuan dot. %1$s</string>
     <string name="connect_profile_words_unread">Fjalët e KIFF për këtë lidhje nuk janë lexuar ende. Asgjë nuk u miratua.</string>
     <string name="connect_prompt_connect">Lidhni %1$s me %2$s</string>
@@ -1220,6 +1227,7 @@
     <string name="door_door_removed">Kjo portë u hoq.</string>
     <string name="door_doors_turn_pick_press_open">Portat · ktheni për të zgjedhur, shtypni për të hapur</string>
     <string name="door_footer">Çdokush mund të shkruajë te një portë. Vetëm njerëzit që çiftoni mund t\'i japin %1$s punë, dhe Card-i i tij vendos pjesën tjetër.</string>
+    <string name="door_held_reason_unread">U mbajt për një arsye që ky aplikacion nuk mundi ta lexonte. Kontrollo përgjigjen para se ta dërgosh.</string>
     <string name="door_hi_like_back_order">Përshëndetje, do të doja 15 $ prapa për porosinë T-3001.</string>
     <string name="door_ignore">Shpërfilleni</string>
     <string name="door_key_foot">%1$s. Një mesazh numërohet si i tyre vetëm kur kjo vlen; çdo tjetër troket.</string>

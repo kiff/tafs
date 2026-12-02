@@ -189,6 +189,24 @@ final class SetupTests: XCTestCase {
         return #"{"setup":null,"tools":null,"start":{"state":"to_give","scheme":"\#(pair ? "kiff.requests.v1" : "kiff.request.v1")","agent_id":"setup","requests":[\#(pair ? connect + "," : "")\#(draft)],"coach_tools_step":\#(step)}}"#
     }
 
+    /// A first start whose Card opens a category with no KIFF lines drawn for it isn't offered: Start would take the
+    /// Face ID for a start that can't happen. With KIFF's lines drawn, it is, the pair and the draft alone alike.
+    func testAFirstStartWhoseCardOpensWithoutKIFFsLinesIsNotStartable() throws {
+        let plain = #"{"title":"Coach's reads"}"#
+        let opens = #"{"title":"Coach's desk","grants":[{"action":"door_send_d1","opens":[{"class":"irreversible"}]}]}"#
+        let lines = #"["See your tafs, up to 500 a day"]"#
+        for pair in [true, false] {
+            let worded = Self.startJSON(pair: pair).replacingOccurrences(of: plain, with: opens)
+            XCTAssertNotEqual(worded, Self.startJSON(pair: pair))
+            XCTAssertTrue(try XCTUnwrap(TafsCloud.CoachStart.read(Data(worded.utf8))).startable, "drawn in KIFF's lines")
+            let unworded = worded.replacingOccurrences(of: lines, with: "[]")
+            XCTAssertNotEqual(unworded, worded)
+            let start = try XCTUnwrap(TafsCloud.CoachStart.read(Data(unworded.utf8)))
+            XCTAssertFalse(start.startable, "an opening with no lines drawn: Start isn't offered")
+            XCTAssertFalse(start.oneScreen)
+        }
+    }
+
     /// tafs cloud's first start reads as sent: the two requests with their bodies' own bytes, the
     /// step's words, and whether the phone may sign it. Anything but the routes it names is no start.
     func testCoachsFirstStartReadsAsTafsCloudSendsIt() throws {
@@ -1038,6 +1056,99 @@ final class SetupTests: XCTestCase {
         await model.answer(which, "test")
         XCTAssertEqual(body(sent("POST", "cloud.test", "/v1/tafs/taf-setup/components/which/answer").last)["answer"] as? String, "test")
         XCTAssertTrue(model.isAnswered(which))
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// A taf with no app (docs/api.md): its card names KIFF's draft and no grant. It says what it approves only in tafs
+    /// cloud's checked words, on its mark that this fingerprint signs the draft, and only then is Approve offered. With no
+    /// words, nothing is asked or signed. Approve sends no grant key and the draft's version tafs cloud read, signs only
+    /// the draft's `cards` step, and refuses any other step. As Android's `approveCoach`.
+    func testANoAppCardIsApprovedOnlyUnderTafsCloudsCheckedWords() async throws {
+        // Its words: only on the mark, with a title, a text and the draft's version, drawn with no direction character.
+        let marked = #"{"type":"approval","id":"set-up","draft":"d_09","signs":{"card":true,"takes":"fingerprint"},"draft_version":"v7","title":"Set up Mail\u202Eecho","text":"No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up."}"#
+        let card = try SetupTests.component(marked)
+        XCTAssertTrue(card.isNoApp)
+        XCTAssertEqual(card.noAppWords?.title, "Set up Mailecho", "no direction character")
+        XCTAssertEqual(card.noAppWords?.draftVersion, "v7")
+        // Approve takes two sources: tafs cloud's words, and this phone's own read of KIFF's draft agreeing with them.
+        func kiffDraft(_ fields: String) throws -> KIFFClient.AgentDraft {
+            try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(#"{"id":"d_09","agent_id":"mail-echo",\#(fields)}"#.utf8))
+        }
+        let agrees = try kiffDraft(#""status":"draft","version":"v7","no_tools":true,"cards":[]"#)
+        XCTAssertFalse(SetupApproval.offersApprove(card, kiffDraft: nil), "tafs cloud's words alone: no Approve")
+        XCTAssertTrue(SetupApproval.offersApprove(card, kiffDraft: agrees))
+        for (why, fields) in [
+            ("a Card in KIFF's draft", #""status":"draft","version":"v7","no_tools":true,"cards":[{"grants":[{"action":"send_mail"}]}]"#),
+            ("Cards not read", #""status":"draft","version":"v7","no_tools":true"#),
+            ("another version", #""status":"draft","version":"v8","no_tools":true,"cards":[]"#),
+            ("already signed", #""status":"confirmed","version":"v7","no_tools":true,"cards":[]"#),
+        ] {
+            XCTAssertFalse(SetupApproval.offersApprove(card, kiffDraft: try kiffDraft(fields)), why)
+        }
+        let unsignable = [
+            #"{"type":"approval","id":"set-up","draft":"d_09","title":"Set up Mail echo","text":"Approve"}"#,
+            #"{"type":"approval","id":"set-up","draft":"d_09","signs":{"card":false,"takes":"none"},"draft_version":"v7","title":"Set up Mail echo","text":"Approve"}"#,
+            #"{"type":"approval","id":"set-up","draft":"d_09","signs":{"card":true},"draft_version":"v7","title":"Set up Mail echo","text":"  "}"#,
+            #"{"type":"approval","id":"set-up","draft":"d_09","signs":{"card":true},"title":"Set up Mail echo","text":"No app."}"#,
+            #"{"type":"approval","id":"set-up","draft":"d_09","signs":{"card":true}}"#,
+        ]
+        for json in unsignable {
+            let c = try SetupTests.component(json)
+            XCTAssertNil(c.noAppWords, json)
+            XCTAssertFalse(SetupApproval.offersApprove(c, kiffDraft: agrees), "no words drawn, no Approve: \(json)")
+        }
+        // A card with a grant isn't a no-app card, and offers Approve as before.
+        let withGrant = try SetupTests.component(#"{"type":"approval","id":"c","grant":"g_01","draft":"d_09","signs":{"card":true},"draft_version":"v7","title":"T","text":"X"}"#)
+        XCTAssertFalse(withGrant.isNoApp)
+        XCTAssertNil(withGrant.noAppWords)
+        XCTAssertTrue(SetupApproval.offersApprove(withGrant, kiffDraft: nil))
+
+        let signer = FaceIDSigner()
+        let model = await model(signer: signer)
+        model.planqueSetUp(for: "t_01")
+        StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[]}"#)
+        await model.loadSetup()
+
+        // No words: nothing asked of tafs cloud, nothing signed, and the card says it's out of date.
+        StubProtocol.sent = []
+        await model.approve(try SetupTests.component(unsignable[0]), shown: nil, shownDraft: "v7")
+        XCTAssertTrue(sent("POST", "cloud.test", "/v1/tafs/taf-setup/components/set-up/approval").isEmpty)
+        XCTAssertTrue(signer.prompts.isEmpty)
+        XCTAssertEqual(model.cardNotes["set-up"], Words.Version.outOfDateCard)
+
+        // tafs cloud's words, but KIFF's draft not read on this phone: nothing asked, nothing signed.
+        StubProtocol.sent = []
+        await model.approve(card, shown: nil, shownDraft: nil)
+        XCTAssertTrue(sent("POST", "cloud.test", "/v1/tafs/taf-setup/components/set-up/approval").isEmpty, "KIFF's draft not yet read")
+        XCTAssertTrue(signer.prompts.isEmpty)
+
+        // KIFF's draft read, agreeing: no Card, unsigned, at the words' version.
+        StubProtocol.responses["GET /v1/me/agent-drafts/d_09"] = (200, #"{"id":"d_09","agent_id":"mail-echo","status":"draft","version":"v7","no_tools":true,"cards":[]}"#)
+        let read = await model.readCardDraft("d_09")
+        XCTAssertTrue(read)
+
+        // tafs cloud asks for a connection on it: never signed.
+        StubProtocol.responses["POST /v1/tafs/taf-setup/components/set-up/approval"] = (200, #"{"outcome":"sign","ask":{"id":"ask_9","step":"connect","message":"tafs.connect.v1|t_01|g_01|\#(PlanqueTests.digest)","reason":"Connect","planque":{"grant":"g_01","body":{"digest":"\#(PlanqueTests.digest)"}}}}"#)
+        await model.approve(card, shown: nil, shownDraft: nil)
+        XCTAssertTrue(signer.prompts.isEmpty, "a no-app card signs its draft and nothing else")
+        XCTAssertEqual(model.cardNotes["set-up"], AppModel.askNotThisCards)
+
+        // Signed: no grant key, the version tafs cloud read, one Face ID over the draft's message, KIFF's confirm, the report.
+        StubProtocol.responses["POST /v1/tafs/taf-setup/components/set-up/approval"] = (200, #"{"outcome":"sign","ask":{"id":"ask_10","step":"cards","message":"tafs.cards.v1|t_01|d_09|v7","reason":"Set up Mail echo","key":"critical","kiff":{"draft":"d_09","version":"v7"}}}"#)
+        StubProtocol.responses["POST /v1/tafs/taf-setup/components/set-up/approval/ask_10"] = (200, #"{"outcome":"answered","answer":"approved","session":"s1","run":"r1"}"#)
+        StubProtocol.responses["POST /v1/me/agent-drafts/d_09/confirm"] = (200, #"{"id":"d_09","agent_id":"mail-echo","status":"confirmed","version":"v7","no_tools":true}"#)
+        StubProtocol.sent = []
+        await model.approve(card, shown: nil, shownDraft: "v1")
+        let asked = body(sent("POST", "cloud.test", "/v1/tafs/taf-setup/components/set-up/approval").last)
+        XCTAssertNil(asked["grant"], "no grant key at all")
+        XCTAssertEqual(asked["draft"] as? String, "d_09")
+        XCTAssertEqual(asked["shown_draft"] as? String, "v7", "the version tafs cloud read for the words drawn")
+        XCTAssertNil(asked["can"])
+        XCTAssertEqual(signer.prompts, ["tafs.cards.v1|t_01|d_09|v7"])
+        XCTAssertEqual(body(sent("POST", "api.test", "/v1/me/agent-drafts/d_09/confirm").last)["version"] as? String, "v7")
+        XCTAssertEqual(body(sent("POST", "cloud.test", "/v1/tafs/taf-setup/components/set-up/approval/ask_10").last)["result"] as? String, "confirmed")
+        XCTAssertNil(model.connecting)
         Keychain.delete(AppModel.planqueAccount)
     }
 

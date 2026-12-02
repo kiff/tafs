@@ -18,6 +18,7 @@
   "approval.cant_approve.none_enrolled": "ການອະນຸມັດຕ້ອງການລາຍນິ້ວມືໃນໂທລະສັບນີ້.",
   "approval.cant_approve.temporarily_unavailable": "ດຽວນີ້ໃຊ້ເຊັນເຊີລາຍນິ້ວມືບໍ່ໄດ້. ລອງໃໝ່ໃນອີກຄູ່.",
   "approval.cant_approve.unsupported": "ໂທລະສັບນີ້ອະນຸມັດບໍ່ໄດ້. ອະນຸມັດຈາກອຸປະກອນອື່ນທີ່ຮອງຮັບ.",
+  "approval.card_words_missing": "ບໍ່ມີຄຳເວົ້າຂອງ KIFF ສຳລັບ Card ນີ້ ຈຶ່ງອະນຸມັດບໍ່ໄດ້. ບໍ່ມີຫຍັງຖືກອະນຸມັດ.",
   "approval.check_again": "ກວດອີກ",
   "approval.check_timed_out": "ການກວດລາຍນິ້ວມືໝົດເວລາ. ລອງໃໝ່.",
   "approval.continue_without": "ສືບຕໍ່ໂດຍບໍ່ມີການອະນຸມັດ",

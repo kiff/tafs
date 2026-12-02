@@ -78,6 +78,7 @@
     <string name="approval_cant_approve_none_enrolled">منظور کرنے کے لیے اس فون پر فنگر پرنٹ چاہیے۔</string>
     <string name="approval_cant_approve_temporarily_unavailable">فنگر پرنٹ سینسر ابھی استعمال نہیں ہو سکتا۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔</string>
     <string name="approval_cant_approve_unsupported">یہ فون منظور نہیں کر سکتا۔ کسی اور معاون آلے سے منظور کریں۔</string>
+    <string name="approval_card_words_missing">اس Card کے لیے KIFF کے الفاظ موجود نہیں، اس لیے اسے منظور نہیں کیا جا سکتا۔ کچھ منظور نہیں ہوا۔</string>
     <string name="approval_check_again">دوبارہ جانچیں</string>
     <string name="approval_check_timed_out">فنگر پرنٹ کی جانچ کا وقت ختم ہو گیا۔ دوبارہ کوشش کریں۔</string>
     <string name="approval_continue_without">منظوریوں کے بغیر جاری رکھیں</string>
@@ -1071,6 +1072,12 @@
     <string name="connect_opening_sign_in">سائن اِن کھل رہا ہے…</string>
     <string name="connect_other_connections">دیگر کنکشنز</string>
     <string name="connect_other_connections_stay_connected_no">" %1$s استعمال کرنے والے باقی taf اپنی رسائی رکھتے ہیں۔ اگر کوئی اور taf وہاں وہی اکاؤنٹ استعمال نہ کرے، تو سائن اِن %2$s پر منسوخ ہو جاتا ہے؛ ورنہ آخری کے ہٹنے پر۔"</string>
+    <string name="connect_picked_change">منتخب کریں کہ یہ کن فائلوں تک پہنچے</string>
+    <string name="connect_picked_changing">فائلیں منتخب ہو رہی ہیں…</string>
+    <string name="connect_picked_not_opened">فائلیں منتخب کرنے کا صفحہ نہیں کھلا۔ کچھ نہیں بدلا۔</string>
+    <string name="connect_picked_nothing_picked">کوئی فائل منتخب نہیں ہوئی۔ کچھ نہیں بدلا۔</string>
+    <string name="connect_picked_reaches">صرف ان تک رسائی ہے: %1$s</string>
+    <string name="connect_picked_sign">%1$s کو صرف ان تک رسائی دیں: %2$s</string>
     <string name="connect_profile_words_not_read">اس کنکشن کے لیے KIFF کے الفاظ پڑھے نہیں جا سکے۔ %1$s</string>
     <string name="connect_profile_words_unread">اس کنکشن کے لیے KIFF کے الفاظ ابھی پڑھے نہیں گئے۔ کچھ منظور نہیں ہوا۔</string>
     <string name="connect_prompt_connect">%1$s کو %2$s سے جوڑیں</string>
@@ -1220,6 +1227,7 @@
     <string name="door_door_removed">یہ دروازہ ہٹا دیا گیا۔</string>
     <string name="door_doors_turn_pick_press_open">دروازے · چننے کے لیے گھمائیں، کھولنے کے لیے دبائیں</string>
     <string name="door_footer">دروازے پر کوئی بھی لکھ سکتا ہے۔ صرف آپ کے جوڑے ہوئے لوگ %1$s کو کام دے سکتے ہیں، اور باقی اس کا Card طے کرتا ہے۔</string>
+    <string name="door_held_reason_unread">ایسی وجہ سے روکا گیا جسے یہ ایپ پڑھ نہ سکی۔ بھیجنے سے پہلے جواب دیکھ لیں۔</string>
     <string name="door_hi_like_back_order">ہیلو، مجھے آرڈر T-3001 پر $15 واپس چاہییں۔</string>
     <string name="door_ignore">نظر انداز کریں</string>
     <string name="door_key_foot">%1$s۔ پیغام صرف تب ان کا شمار ہوتا ہے جب یہ ثابت ہو؛ باقی سب دستک دیتے ہیں۔</string>

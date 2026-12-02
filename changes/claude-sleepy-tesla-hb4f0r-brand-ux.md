@@ -1,0 +1,1 @@
+- **Account › Brand on iPhone and iPad has a colour picker beside each colour's hex**, and keeps who the mail is from apart from how it looks, with tafs cloud's help line under each field. Picking a colour writes its hex, so what you sign is the colour you see. ([ios-app.md](docs/ios-app.md#account--brand-changing-the-kit))

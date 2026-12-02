@@ -248,6 +248,10 @@ struct TafCard: Identifiable, Hashable, Codable {
     /// Its totals for each item apart, as tafs cloud says them ("1 call in any 7 days for each
     /// invoice id"): each item has its own count, so none shows a used or left. Nil: none.
     var eachItem: [String]? = nil
+    /// The Card in force in KIFF's own words, as its owner signed it (its purchase rule included), when tafs cloud
+    /// sends them: one block of lines for each KIFF Card it shows (a draft's several Cards stay apart), drawn as
+    /// sent, in place of the app's own words for its limits. Nil or empty: none.
+    var lines: [[String]]? = nil
 
     /// What of its totals' use is from calls the tool refused, in KIFF's words: they count
     /// until KIFF can confirm nothing moved (kiff-cloud's limit lines).
@@ -407,6 +411,9 @@ struct Taf: Identifiable, Hashable, Codable {
     /// halted, needs its owner, is working, retrying, waiting or paused says that instead, so
     /// this is nil.
     var healthNow: String? = nil
+    /// A taf with no schedule: tafs cloud's line for where its work comes from (`work.line`, "Works from its doors and its
+    /// chat" for one with an open door), drawn on Home and on its Activity's runs; nil where tafs cloud sends none.
+    var workLine: String? = nil
     /// Another agent whose setup stopped partway: a tap opens Coach's chat where it stopped,
     /// and its line says tafs cloud's words for it (docs/tafs.md).
     var finish: TafsCloud.HomeTaf.Finish? = nil

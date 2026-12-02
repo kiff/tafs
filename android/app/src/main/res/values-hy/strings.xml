@@ -78,6 +78,7 @@
     <string name="approval_cant_approve_none_enrolled">Հաստատման համար այս հեռախոսում մատնահետք է պետք։</string>
     <string name="approval_cant_approve_temporarily_unavailable">Մատնահետքի սենսորը հիմա հնարավոր չէ օգտագործել։ Փորձեք մի պահ անց։</string>
     <string name="approval_cant_approve_unsupported">Այս հեռախոսը չի կարող հաստատել։ Հաստատեք մեկ այլ աջակցվող սարքից։</string>
+    <string name="approval_card_words_missing">KIFF-ի բառերը այս Card-ի համար բացակայում են, ուստի այն չի կարող հաստատվել։ Ոչինչ չհաստատվեց։</string>
     <string name="approval_check_again">Ստուգեք նորից</string>
     <string name="approval_check_timed_out">Մատնահետքի ստուգման ժամանակը սպառվեց։ Փորձեք նորից։</string>
     <string name="approval_continue_without">Շարունակեք առանց հաստատումների</string>
@@ -1071,6 +1072,12 @@
     <string name="connect_opening_sign_in">Մուտքը բացվում է…</string>
     <string name="connect_other_connections">Այլ կապեր</string>
     <string name="connect_other_connections_stay_connected_no">" Մյուս taf-երը, որ օգտագործում են %1$s-ը, պահում են իրենց հասանելիությունը։ Եթե ուրիշ taf չի օգտագործում նույն հաշիվը այնտեղ, մուտքը չեղարկվում է %2$s-ի մոտ․ հակառակ դեպքում՝ երբ վերջինը հեռացվի։"</string>
+    <string name="connect_picked_change">Ընտրել, թե որ ֆայլերին է հասնում</string>
+    <string name="connect_picked_changing">Ֆայլերի ընտրում…</string>
+    <string name="connect_picked_not_opened">Ֆայլեր ընտրելու էջը չբացվեց։ Ոչինչ չի փոխվել։</string>
+    <string name="connect_picked_nothing_picked">Ոչ մի ֆայլ չի ընտրվել։ Ոչինչ չի փոխվել։</string>
+    <string name="connect_picked_reaches">Հասանելի են միայն՝ %1$s</string>
+    <string name="connect_picked_sign">Թույլ տալ %1$s-ին հասնել միայն՝ %2$s</string>
     <string name="connect_profile_words_not_read">KIFF-ի բառերը այս կապի համար չկարողացան կարդացվել։ %1$s</string>
     <string name="connect_profile_words_unread">KIFF-ի բառերը այս կապի համար դեռ կարդացված չեն։ Ոչինչ չհաստատվեց։</string>
     <string name="connect_prompt_connect">Միացրեք %1$s-ը %2$s-ին</string>
@@ -1220,6 +1227,7 @@
     <string name="door_door_removed">Այս դուռը հեռացվեց։</string>
     <string name="door_doors_turn_pick_press_open">Դռներ · պտտեք ընտրելու համար, սեղմեք բացելու համար</string>
     <string name="door_footer">Դռանը ցանկացած մարդ կարող է գրել։ Միայն ձեր զուգակցած մարդիկ կարող են %1$s-ին աշխատանք տալ, իսկ մնացածը որոշում է նրա Card-ը։</string>
+    <string name="door_held_reason_unread">Պահվել է պատճառով, որը այս հավելվածը չկարողացավ կարդալ։ Ուղարկելուց առաջ ստուգեք պատասխանը։</string>
     <string name="door_hi_like_back_order">Բարև, կուզեի 15 $ ետ պատվերի համար T-3001։</string>
     <string name="door_ignore">Անտեսել</string>
     <string name="door_key_foot">%1$s։ Հաղորդագրությունը նրանցինն է համարվում միայն երբ դա ճիշտ է․ մնացածը թակում է։</string>

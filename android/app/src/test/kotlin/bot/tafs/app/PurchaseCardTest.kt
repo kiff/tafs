@@ -93,6 +93,30 @@ class PurchaseCardTest {
     compose.onNodeWithText("€9.50").assertExists()
   }
 
+  /**
+   * Who sells it and who buys it, the Card it's under and what the statement will show (KIFF's `bought_for`, `card`, `statement`):
+   * read and drawn in the body, never behind Show more, as KIFF sends them. A hold without them is drawn as before.
+   */
+  @Test fun itDrawsWhoSellsItTheCardAndTheStatementInTheBody() {
+    val said = listOf("Sold by Test Pens, bought for you by tafs.", "Under your Card “Test shop buyer”.", "The name on your statement isn't known yet.")
+    assertEquals("the contract's approval has one words block", 1, Regex("\"words\":\\{").findAll(approval).count())
+    val call = held(approval.replace("\"words\":{", "\"words\":{\"bought_for\":\"${said[0]}\",\"card\":\"${said[1]}\",\"statement\":\"${said[2]}\","))
+    val w = call.purchase!!.words
+    assertEquals(said, listOf(w.boughtFor, w.card, w.statement))
+    draw(call)
+    // In the body with Show more closed: none of them waits behind it.
+    compose.onAllNodesWithTag("purchase-lines").assertCountEquals(0)
+    said.forEach { compose.onNodeWithText(it).assertExists() }
+    compose.onAllNodesWithTag("purchase-said").assertCountEquals(3)
+  }
+
+  @Test fun aHoldWithoutThemIsDrawnAsBefore() {
+    val call = held()
+    assertEquals(listOf(null, null, null), call.purchase!!.words.let { listOf(it.boughtFor, it.card, it.statement) })
+    draw(call)
+    compose.onAllNodesWithTag("purchase-said").assertCountEquals(0)
+  }
+
   @Test fun approveOnceSendsTheCaseDrawnAndNothingElseIsOffered() {
     val call = held()
     val approved = mutableListOf<PurchaseApproval>()

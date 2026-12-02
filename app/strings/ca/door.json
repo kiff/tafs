@@ -91,6 +91,7 @@
   "door.door_removed": "Aquesta porta s'ha eliminat.",
   "door.doors_turn_pick_press_open": "Portes · gira per triar, prem per obrir",
   "door.footer": "Qualsevol persona pot escriure a una porta. Només les persones que aparelles poden donar feina a {taf}, i el seu Card decideix la resta.",
+  "door.held_reason_unread": "Retinguda per un motiu que aquesta app no ha pogut llegir. Revisa la resposta abans d'enviar-la.",
   "door.hi_like_back_order": "Hola, voldria que em tornessin 15 $ de la comanda T-3001.",
   "door.ignore": "Ignora",
   "door.key.foot": "{how}. Un missatge només compta com a seu quan això es compleix; la resta de gent només truca.",

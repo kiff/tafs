@@ -1,0 +1,1 @@
+- tafs cloud: the owner's mails about a door's replies (answered, and held for you) are in your account's language, and so is why a reply was held, in the mail and in the apps ([docs/doors.md](../docs/doors.md)).

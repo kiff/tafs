@@ -261,11 +261,12 @@ object HoldAllow {
       "id", "grants", "aggregates", "on_exceed", "lines", "subject", "subjects", "domain", "environment", "location",
       "valid_from", "valid_until", "active", "domain_id", "hold_expiry_seconds",
     ),
-    "grant" to setOf("action", "title", "per_action_max", "resources", "entity_states", "next_steps"),
+    "grant" to setOf("action", "title", "per_action_max", "resources", "entity_states", "next_steps", "opens"),
     "cap" to setOf("quantity", "quantity_of", "max", "unit", "scale"),
     "total" to setOf("quantity", "quantity_of", "limit", "window", "unit", "scale", "measure", "per"),
     "resources" to setOf("parameter", "values"),
     "quantity_of" to setOf("kind", "parameter"),
+    "opening" to setOf("class", "argument", "value"),
   )
 
   private val QUANTITY = Regex("""^([A-Za-z0-9_]+)\((.+)\)$""")
@@ -301,7 +302,8 @@ object HoldAllow {
     fun total(v: JsonElement) = only(v, "total")?.let(::quantityOf) ?: false
     fun grant(v: JsonElement): Boolean {
       val g = only(v, "grant") ?: return false
-      return list(g["per_action_max"], ::cap) && (absent(g["resources"]) || only(g["resources"], "resources") != null)
+      return list(g["per_action_max"], ::cap) && (absent(g["resources"]) || only(g["resources"], "resources") != null) &&
+        list(g["opens"]) { only(it, "opening") != null }
     }
     fun terms(t: JsonObject) = list(t["grants"], ::grant) && list(t["aggregates"], ::total)
     return list(root["cards"]) { v ->

@@ -112,6 +112,14 @@ describe("why a step failed, in the owner's words (kiff/tafs#476, gap 9)", () =>
     expect(attachWhys([{ tool: "planque", error: true as const }], real)).toEqual([{ tool: "planque", error: true, failed: true, why: "Coach couldn't connect the app yet" }]);
   });
 
+  it("reads Coach's own card refused as written as not made, a run kept before this included, and other tools' failures as failed", () => {
+    // Customer zero, 2 Dec: the result card sent with taf.job, refused, and sent again 2 s later. Its turn kept no reason.
+    expect(attachWhys([{ tool: "show", error: true as const }, { tool: "show" }], [])).toEqual([{ tool: "show", not_made: true }, { tool: "show" }]);
+    const kept = [{ call: "c1", tool: "show", why: "a new taf carries the job you drafted with the owner; leave taf.job out", not_made: true as const }];
+    expect(attachWhys([{ tool: "show", error: true as const }], kept)).toEqual([{ tool: "show", not_made: true }]);
+    expect(attachWhys([{ tool: "gmail_send", error: true as const }], [])).toEqual([{ tool: "gmail_send", error: true, failed: true }]);
+  });
+
   it("gives the thread's failed steps their reasons, each to the first failed step of its tool, in order", () => {
     const whys = [{ call: "c1", tool: "get_order", why: "Not found." }, { call: "c3", tool: "get_order", why: "Timed out." }];
     const steps = [{ tool: "get_order", error: true as const }, { tool: "get_order" }, { tool: "get_order", error: true as const }, { tool: "create_refund", error: true as const }];

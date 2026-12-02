@@ -255,7 +255,13 @@ data class TafCard(
   val counted: List<bot.tafs.app.kiff.CountedTool> = emptyList(),
   /** Its totals for each item apart, as tafs cloud says them: each item has its own count, so none shows a used or left. */
   val eachItem: List<String> = emptyList(),
+  /** The Card in force in KIFF's own words, as its owner signed it, its purchase rule included; empty when KIFF sends none. */
+  val kiffLines: List<String> = emptyList(),
+  /** Several Cards shown as one: each Card's own lines in KIFF's words, in order, never merged. */
+  val kiffCardLines: List<List<String>> = emptyList(),
 ) {
+  /** KIFF's words for this Card in force, a block per Card: what's drawn in place of the app's words for its limits. */
+  val kiffBlocks: List<List<String>> get() = if (kiffLines.isNotEmpty()) listOf(kiffLines) else kiffCardLines
   /** The pill on the face: the environment it's scoped to ("TEST"); nothing for a Card that acts for real. */
   val environmentLabel: String? get() = if (live || environment.isEmpty()) null else environment.uppercase()
 
@@ -441,6 +447,8 @@ data class Taf(
   val nextRunWords: String? = null,
   /** It works from its chat: no schedule runs it, so there's nothing to run now or pause (kiff/tafs#138). */
   val worksFromChat: Boolean = false,
+  /** tafs cloud's line for a taf with no schedule ("Works from its doors and its chat"), drawn on its Runs panel in place of the app's own. */
+  val workLine: String? = null,
   /** Where its results go, of tafs' own places, as tafs cloud lists them; none listed, only its door's reply. */
   val results: List<String> = emptyList(),
   /** The clock its times are in, as tafs cloud says it: "Times in Europe/Paris". */
@@ -611,6 +619,12 @@ data class PurchaseWords(
   val reason: String? = null,
   /** The fingerprint prompt's words: what the owner confirms ("Buy from Papeterie Lumière · €84.20"). */
   val prompt: String,
+  /** Who sells it and who buys it, KIFF's `bought_for` ("Sold by Test Pens, bought for you by tafs."). */
+  val boughtFor: String? = null,
+  /** The Card it's bought under, KIFF's `card`, when the Card has a name ("Under your Card "Test shop buyer"."). */
+  val card: String? = null,
+  /** What the owner's statement will show, KIFF's `statement`, or that it isn't known yet: never guessed. */
+  val statement: String? = null,
 )
 
 @Serializable

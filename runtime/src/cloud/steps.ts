@@ -366,6 +366,13 @@ export function foldRetried<T extends { tool: string; error?: true; inputHash?: 
  */
 export const CONNECTION_TOOL = "planque";
 
+/**
+ * Coach's own card tool. Its error is kiff/agents refusing the card as Coach wrote it (a field the card doesn't take, an
+ * answer it can't carry): nothing was shown or made, and Coach writes it again. Not made, never a failed step in red
+ * (customer zero, 2 Dec: "1 step, 1 failed" on the result card sent with `taf.job`, sent again right after).
+ */
+export const OWN_CARD_TOOL = "show";
+
 export function attachWhys<T extends { tool: string; error?: true }>(steps: T[], whys: StepWhys): Array<T & { failed?: true; why?: string; refused?: Refused; not_made?: true }> {
   return steps.map((s) => {
     if (!s.error) return s;
@@ -374,7 +381,8 @@ export function attachWhys<T extends { tool: string; error?: true }>(steps: T[],
     // Refused for how Coach wrote it: not made, as the stream said, never red. A run kept before a pattern joined coachGuard has
     // no `not_made`, but it kept the server's reason (`refusal`): read again, it says what the stream says now (19 Nov, the
     // Pipedrive and Moneybird turns that still showed red in the history after the stream stopped showing it).
-    if (kept?.not_made || (kept?.refusal !== undefined && coachGuard(kept.refusal))) { const { error: _e, ...rest } = s; return { ...(rest as T), not_made: true as const }; }
+    // Coach's own card refused as written reads the same, a run from before this included.
+    if (kept?.not_made || s.tool === OWN_CARD_TOOL || (kept?.refusal !== undefined && coachGuard(kept.refusal))) { const { error: _e, ...rest } = s; return { ...(rest as T), not_made: true as const }; }
     const why = kept?.why;
     const refused = kept?.refused && !kept.resolved
       ? { words: kept.why, ...(kept.refused.reason ? { why: kept.refused.reason } : {}), next: kept.refused.next } : undefined;

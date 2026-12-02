@@ -91,6 +91,7 @@
   "door.door_removed": "Bu qapı silindi.",
   "door.doors_turn_pick_press_open": "Qapılar · seçmək üçün çevirin, açmaq üçün basın",
   "door.footer": "Qapıya hər kəs yaza bilər. Yalnız cütləşdirdiyiniz insanlar {taf} taf-ına iş verə bilər, qalanını isə Card-ı müəyyən edir.",
+  "door.held_reason_unread": "Bu tətbiqin oxuya bilmədiyi bir səbəbdən saxlanılıb. Göndərməzdən əvvəl cavabı yoxlayın.",
   "door.hi_like_back_order": "Salam, T-3001 sifarişi üzrə 15 $ geri almaq istəyirəm.",
   "door.ignore": "Nəzərə almayın",
   "door.key.foot": "{how}. Mesaj yalnız bu şərt ödənəndə onlarınkı sayılır; başqası döyür.",

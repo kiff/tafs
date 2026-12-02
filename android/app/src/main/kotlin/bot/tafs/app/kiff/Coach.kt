@@ -118,6 +118,12 @@ data class SetupComponent(
   @SerialName("taf_id") val tafId: String? = null,
   /** A `door` card's draft (Coach's `taf_door_api`), read from tafs cloud by this id with [tafId]: the card carries no words of Coach's. */
   @SerialName("draft_id") val draftId: String? = null,
+  /**
+   * On a taf with no app's approval (a `draft`, no `grant`): the version of KIFF's draft that tafs cloud read when it gave the card
+   * its words (docs/api.md). Approve sends it as `shown_draft`, so a draft changed since is read again, never approved under the
+   * old card's words.
+   */
+  @SerialName("draft_version") val draftVersion: String? = null,
   /** A `knob` card's dial version: the card is drawn from that taf's knob `draft` while it's this version. */
   val version: Int? = null,
   val tools: List<String>? = null,
@@ -397,8 +403,10 @@ data class CoachStart(
     get() {
       val d = draft ?: return false
       if (state != "to_give" || d.method != "POST" || d.path != DRAFT_PATH || d.gateway) return false
-      // Never Cards the person hasn't read in KIFF's own words.
-      if (CoachCardDraft(d.body, d.cardTitle, d.cards).words.isEmpty()) return false
+      // Never Cards the person hasn't read in KIFF's own words: none drawn, one left out, or one that opens a category or is scoped
+      // drawn without KIFF's lines ([CoachCardDraft.unworded]). Coach then starts as before, and its tools step refuses the same.
+      val preview = CoachCardDraft(d.body, d.cardTitle, d.cards)
+      if (preview.words.isEmpty() || preview.unworded) return false
       val c = connect ?: return scheme == ALONE
       return together && c.method == "POST" && c.path == BATCH_PATH && c.gateway
     }
@@ -586,6 +594,36 @@ data class CoachCardDraft(
       val title = text("title") ?: text("card_title") ?: text("label")
       if (title == null && lines.isEmpty()) return@mapNotNull null
       (title ?: "") to lines
+    }
+
+  /**
+   * The body signs a Card its preview doesn't word. This step is signed from the body as drawn by [words], never read back
+   * through [KiffClient.draft], so it's never signed (AppModel.giveCoachTools, [CoachStart.startable]) when:
+   * - fewer Cards are drawn with KIFF's lines than the body carries, whatever they grant: a preview drops a Card it can't word,
+   *   so its Cards would no longer line up with the body's;
+   * - a body Card has a grant that opens a category or is scoped to named values (`opens`, `resources`), and the Card drawn at
+   *   its place has no lines (only KIFF's lines word an opening or a scope);
+   * - an opening isn't a list, or the body's Cards or a Card's grants aren't a list of objects: not a Card KIFF drafted.
+   * The iPhone holds the same rule (`KIFFClient.cardsUnworded`).
+   */
+  val unworded: Boolean
+    get() {
+      val raw = body["cards"] ?: return false
+      val bodyCards = (raw as? kotlinx.serialization.json.JsonArray)?.map { it as? kotlinx.serialization.json.JsonObject ?: return true } ?: return true
+      val drawn = words.map { it.second }
+      if (drawn.count { lines -> lines.any { it.isNotBlank() } } < bodyCards.size) return true
+      for ((i, card) in bodyCards.withIndex()) {
+        // Grants that aren't a list of objects aren't a Card KIFF drafted either: never read as no grants.
+        val listed = card["grants"]
+        if (listed != null && listed !is kotlinx.serialization.json.JsonNull && listed !is kotlinx.serialization.json.JsonArray) return true
+        val grants = (listed as? kotlinx.serialization.json.JsonArray).orEmpty().map { it as? kotlinx.serialization.json.JsonObject ?: return true }
+        if (grants.any { g -> g["opens"].let { it != null && it !is kotlinx.serialization.json.JsonNull && it !is kotlinx.serialization.json.JsonArray } }) return true
+        val needsWords = grants.any { g ->
+          (g["opens"] as? kotlinx.serialization.json.JsonArray)?.isNotEmpty() == true || g["resources"].let { it != null && it !is kotlinx.serialization.json.JsonNull }
+        }
+        if (needsWords && (i >= drawn.size || drawn[i].all { it.isBlank() })) return true
+      }
+      return false
     }
 }
 

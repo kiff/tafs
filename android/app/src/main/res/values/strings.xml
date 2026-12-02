@@ -78,6 +78,7 @@
     <string name="approval_cant_approve_none_enrolled">Approving needs a fingerprint on this phone.</string>
     <string name="approval_cant_approve_temporarily_unavailable">The fingerprint sensor can\'t be used just now. Try again in a moment.</string>
     <string name="approval_cant_approve_unsupported">This phone can\'t approve. Approve from another supported device.</string>
+    <string name="approval_card_words_missing">KIFF\'s words for this Card are missing, so it can\'t be approved. Nothing was approved.</string>
     <string name="approval_check_again">Check again</string>
     <string name="approval_check_timed_out">The fingerprint check timed out. Try again.</string>
     <string name="approval_continue_without">Continue without approvals</string>
@@ -1071,6 +1072,12 @@
     <string name="connect_opening_sign_in">Opening the sign-in…</string>
     <string name="connect_other_connections">Other connections</string>
     <string name="connect_other_connections_stay_connected_no">" Other tafs that use %1$s keep their access. If no other taf uses the same account there, the sign-in is revoked at %2$s; otherwise, when the last one is removed."</string>
+    <string name="connect_picked_change">Choose which files it reaches</string>
+    <string name="connect_picked_changing">Choosing files…</string>
+    <string name="connect_picked_not_opened">The page to pick files didn\'t open. Nothing changed.</string>
+    <string name="connect_picked_nothing_picked">No files were picked. Nothing changed.</string>
+    <string name="connect_picked_reaches">Reaches only: %1$s</string>
+    <string name="connect_picked_sign">Let %1$s reach only: %2$s</string>
     <string name="connect_profile_words_not_read">KIFF\'s words for this connection couldn\'t be read. %1$s</string>
     <string name="connect_profile_words_unread">KIFF\'s words for this connection aren\'t read yet. Nothing was approved.</string>
     <string name="connect_prompt_connect">Connect %1$s to %2$s</string>
@@ -1220,6 +1227,7 @@
     <string name="door_door_removed">This door was removed.</string>
     <string name="door_doors_turn_pick_press_open">Doors · turn to pick, press to open</string>
     <string name="door_footer">Anyone can write to a door. Only people you pair can give %1$s work, and its Card decides the rest.</string>
+    <string name="door_held_reason_unread">Held for a reason this app couldn\'t read. Check the reply before you send it.</string>
     <string name="door_hi_like_back_order">Hi, I\'d like $15 back on order T-3001.</string>
     <string name="door_ignore">Ignore</string>
     <string name="door_key_foot">%1$s. A message counts as theirs only when that holds; anyone else knocks.</string>

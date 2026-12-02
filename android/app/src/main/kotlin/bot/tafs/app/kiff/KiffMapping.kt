@@ -171,8 +171,10 @@ object KiffMapping {
       h.work?.status == "waiting_on_app" -> taf.copy(state = TafState.idle, now = visible(h.work.line))
       // Something went wrong first (a failed check, its health, a run stopped or failed): tafs cloud's line, never "Working".
       h.work?.attention == true && h.work.line.isNotBlank() -> taf.copy(state = TafState.idle, now = visible(h.work.line))
-      // A taf with no schedule isn't at work until it's told something in its chat (kiff/tafs#138, item 55).
-      h.state == "working" && h.unscheduled == true -> taf.copy(state = TafState.idle, now = Words.Taf.Now.worksFromChat)
+      // A taf with no schedule isn't at work until it's told something (kiff/tafs#138, item 55): tafs cloud's line says where
+      // from ("Works from its doors and its chat" for one with an open door), the app's own only where it sends none.
+      h.state == "working" && h.unscheduled == true ->
+        taf.copy(state = TafState.idle, now = h.work?.line?.takeIf { it.isNotBlank() }?.let(::visible) ?: Words.Taf.Now.worksFromChat)
       h.state == "working" -> taf.copy(
         state = TafState.working,
         // tafs cloud's words, with the day when it isn't today; the app's own format only where an older tafs cloud sends none.
@@ -199,6 +201,7 @@ object KiffMapping {
       nextRun = h.nextRun,
       nextRunWords = h.nextRunWords?.takeIf { it.isNotBlank() }?.let(::visible),
       worksFromChat = h.unscheduled == true,
+      workLine = h.work?.line?.takeIf { h.unscheduled == true && it.isNotBlank() }?.let(::visible),
       results = h.results,
       timeZoneWords = h.timeZoneWords,
       scheduleTimeZoneWords = h.scheduleTimeZoneWords,
@@ -220,6 +223,14 @@ object KiffMapping {
           calls = c.calls?.let { CardTotal(it.limit, it.used, window(it.window), it.extraRoom, it.baseLimit, it.roomWindowEnd, it.pendingText) },
           counted = c.counted.orEmpty().filter { it.lines.isNotEmpty() },
           eachItem = c.eachItem.orEmpty().filter { it.isNotBlank() },
+          // KIFF's own words for a single Card in force, each line with no direction character, as the signing screens draw them.
+          // Only when it isn't several Cards shown as one (no `ids`): one block never stands for a group.
+          kiffLines = if (c.ids.isNullOrEmpty()) shownLines(c.lines) else emptyList(),
+          // Several Cards shown as one: KIFF's lines only when they cover every Card of the view, each with a line left once its
+          // direction characters are out, so a Card without them is never drawn as if it had no limits; else the app's own words
+          // for all of them.
+          kiffCardLines = c.cards.orEmpty().takeIf { cs -> !c.ids.isNullOrEmpty() && c.ids.toSet() == cs.map { it.id }.toSet() }.orEmpty()
+            .map { shownLines(it.lines) }.takeIf { blocks -> blocks.none { it.isEmpty() } }.orEmpty(),
         )
       },
       used = h.card.used.mapNotNull { (action, a) -> amount(a)?.let { action to it } }.toMap(),
@@ -483,6 +494,12 @@ object KiffMapping {
    */
   fun visibleLines(text: String): String =
     text.replace("\r\n", "\n").split('\n').joinToString("\n") { visible(it) }
+
+  /**
+   * KIFF's lines as drawn: direction characters out, then a line left blank by that dropped. The Card in force and every
+   * signing screen (a draft's Cards, Coach's Cards, versions to allow) read KIFF's lines through this alone.
+   */
+  fun shownLines(lines: List<String>?): List<String> = lines.orEmpty().map(::visible).filter { it.isNotBlank() }
 
   /** The invisible characters that set or override a line's direction. */
   fun isDirection(c: Int): Boolean = c in 0x202A..0x202E || c in 0x2066..0x2069 || c == 0x200E || c == 0x200F || c == 0x061C
