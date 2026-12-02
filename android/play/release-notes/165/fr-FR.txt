@@ -1,0 +1,3 @@
+• Compte › Marque : définissez l'apparence des e-mails envoyés par vos tafs, avec votre logo, vos couleurs et les coordonnées de votre entreprise, puis signez le kit de marque avec votre empreinte digitale.
+• Chaque champ du kit de marque indique à quoi il sert et où il apparaît dans l'e-mail, les liens ont des emplacements nommés (site web, confidentialité, conditions, assistance) et chaque couleur a un sélecteur.
+• Voyez à quoi ressembleront vos e-mails avant de signer le kit de marque.

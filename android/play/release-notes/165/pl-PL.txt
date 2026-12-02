@@ -1,0 +1,3 @@
+• Konto › Marka: ustal wygląd poczty wysyłanej przez Twoje tafy, z Twoim logo, kolorami i danymi firmy, a potem podpisz zestaw marki odciskiem palca.
+• Każde pole zestawu marki mówi, do czego służy i gdzie pojawia się w mailu, linki mają nazwane miejsca (strona, prywatność, warunki, pomoc), a każdy kolor ma selektor.
+• Zobacz, jak będzie wyglądać Twój mail, zanim podpiszesz zestaw marki.
