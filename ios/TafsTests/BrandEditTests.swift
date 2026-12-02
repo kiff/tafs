@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 @testable import Tafs
 
 /// Account › Brand › Change: what the check is sent, what the sign sheet lists, and which words a refusal shows.
@@ -57,5 +58,20 @@ final class BrandEditTests: XCTestCase {
         a["hosts_ascii"] = .array([.string("evil.example"), .string("play.google.com")])
         let elsewhere = try XCTUnwrap(try TafsCloud.BrandCheck.read(try JCS.canonical(.object(a))))
         XCTAssertFalse(BrandSignSheet.approvable(elsewhere, logoVerified: true, busy: false), "not signable")
+    }
+
+    /// A picked colour goes into the hex field as tafs cloud keeps it: `#rrggbb`, sRGB, lowercase. A colour outside sRGB is
+    /// clamped, and a grey reads as its three equal parts; the hex drawn back from it is the same colour.
+    func testAPickedColourIsWrittenAsTheHexThatsSigned() throws {
+        XCTAssertEqual(BrandEditView.hex(UIColor(red: 1, green: 0x9a / 255, blue: 0x1a / 255, alpha: 1)), "#ff9a1a")
+        XCTAssertEqual(BrandEditView.hex(UIColor(red: 0x11 / 255, green: 0x14 / 255, blue: 0x1b / 255, alpha: 1)), "#11141b")
+        XCTAssertEqual(BrandEditView.hex(UIColor(white: 0.5, alpha: 1)), "#808080")
+        XCTAssertEqual(BrandEditView.hex(UIColor(red: 0.2, green: 0.4, blue: 0.6, alpha: 0.3)), "#336699", "opacity is dropped")
+        // Display P3's pure red is outside sRGB: clamped to sRGB's own, never P3's numbers sent as sRGB.
+        let p3 = try XCTUnwrap(BrandEditView.hex(UIColor(displayP3Red: 1, green: 0, blue: 0, alpha: 1)))
+        XCTAssertEqual(p3, "#ff0000")
+        // Drawn back: the picker shows the field's hex, and picking that same colour writes the same hex.
+        let drawn = try XCTUnwrap(BrandView.colour("#ff9a1a"))
+        XCTAssertEqual(BrandEditView.hex(UIColor(drawn)), "#ff9a1a")
     }
 }

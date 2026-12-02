@@ -1,5 +1,6 @@
 import PhotosUI
 import SwiftUI
+import UIKit
 
 /// The kit's fields as the owner types them, before tafs cloud checks them (`POST /v1/brand/check`). Never signed as typed:
 /// the sign sheet draws tafs cloud's normalised `signed_form`, and that is what's hashed and signed.
@@ -87,16 +88,19 @@ struct BrandEditView: View {
 
     var body: some View {
         Form {
+            // Who the mail is from (the name, signature and company lines), apart from how it looks (the logo and colours).
             Section {
                 field("name", $draft.name, help: w.help["name"])
-                field("signature", $draft.signature)
-                logoRow
+                field("signature", $draft.signature, help: w.help["signature"])
+                field("legal_name", $draft.legalName, help: w.help["legal_name"])
+                field("registry", $draft.registry, help: w.help["registry"])
+                field("address", $draft.address, help: w.help["address"])
+                field("vat", $draft.vat, help: w.help["vat"])
             }
             Section {
-                field("legal_name", $draft.legalName)
-                field("registry", $draft.registry)
-                field("address", $draft.address)
-                field("vat", $draft.vat)
+                logoRow
+                colourField("accent", $draft.accent)
+                colourField("ink", $draft.ink)
             }
             Section(w.fields["footer"] ?? "") {
                 ForEach(draft.footer.keys.sorted(), id: \.self) { lang in
@@ -110,10 +114,6 @@ struct BrandEditView: View {
                     }
                     .accessibilityIdentifier("brand.footer-add")
                 }
-            }
-            Section {
-                colourField("accent", $draft.accent)
-                colourField("ink", $draft.ink)
             }
             Section {
                 ForEach($draft.links) { $link in
@@ -189,16 +189,34 @@ struct BrandEditView: View {
         }
     }
 
+    /// A colour: its hex, as tafs cloud keeps and signs it, and beside it the system colour picker on the same value. Picking
+    /// writes `#rrggbb` into the field (sRGB, lowercase, no opacity), so what's checked and signed is always the hex drawn;
+    /// a hex that isn't one shows the picker on black until a colour is picked or typed.
     private func colourField(_ key: String, _ hex: Binding<String>) -> some View {
-        HStack {
-            DriveField(w.fields[key] ?? "", text: hex)
-                .textInputAutocapitalization(.never).autocorrectionDisabled()
-                .scaledFont(15, design: .monospaced)
-            if let colour = BrandView.colour(hex.wrappedValue.lowercased()) {
-                RoundedRectangle(cornerRadius: 4).fill(colour).frame(width: 22, height: 22)
-                    .overlay(RoundedRectangle(cornerRadius: 4).stroke(Theme.line))
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                DriveField(w.fields[key] ?? "", text: hex)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .scaledFont(15, design: .monospaced)
+                ColorPicker(w.fields[key] ?? "", selection: Binding(
+                    get: { BrandView.colour(hex.wrappedValue.lowercased()) ?? .black },
+                    set: { if let picked = Self.hex(UIColor($0)) { hex.wrappedValue = picked } }
+                ), supportsOpacity: false)
+                .labelsHidden()
+                .accessibilityIdentifier("brand.colour.\(key)")
             }
+            if let help = w.help[key] { Text(help).scaledFont(13).foregroundColor(Theme.dim) }
         }
+    }
+
+    /// A picked colour as tafs cloud keeps one: `#rrggbb` in sRGB, lowercase. A colour outside sRGB (Display P3, say) is
+    /// clamped to it, never sent as another space's numbers; none for a colour that has no RGB form.
+    static func hex(_ colour: UIColor) -> String? {
+        guard let srgb = CGColorSpace(name: CGColorSpace.sRGB),
+              let c = colour.cgColor.converted(to: srgb, intent: .defaultIntent, options: nil),
+              let parts = c.components, parts.count >= 3 else { return nil }
+        let byte = { (v: CGFloat) in Int((min(max(v, 0), 1) * 255).rounded()) }
+        return String(format: "#%02x%02x%02x", byte(parts[0]), byte(parts[1]), byte(parts[2]))
     }
 
     /// tafs cloud's words for a refusal, as it sent them (`brand_*`), else the error's own line.
