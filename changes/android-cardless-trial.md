@@ -1,1 +1,2 @@
 - Android: a taf that works only from its doors can try a new version. "Try it" opens the trial with no Card, so nothing is sent and every action is refused while you try it, and Install asks your screen lock.
+- Android: installing a version with no Card of its own, or a trial with no Card, is now signed by your screen lock over the install itself, as removing a taf is.
