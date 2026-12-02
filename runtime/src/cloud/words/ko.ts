@@ -47,6 +47,8 @@ export const ko: Words = {
   coach_waiting_clear_title: (n: number) => `기다리는 Coach 채팅 ${n}개를 끝낼까요?`,
   coach_waiting_clear_text: "승인되거나 보내지는 것은 없습니다. 각 채팅이 끝나며, 채팅에서 요청한 연결 중 어떤 taf도 사용하지 않는 연결은 철회됩니다.",
   coach_waiting_clear_no: "그대로 두기",
+  setup_card_not_approved: (taf: string) => `${taf}은(는) 아직 설정되지 않았습니다. Card가 승인되지 않았습니다. 마치려면 승인하세요.`,
+  setup_not_approved: (taf: string) => `${taf}은(는) 아직 설정되지 않았습니다. 승인되지 않았습니다. 마치려면 승인하세요.`,
   doing_show: "카드를 보여 드리는 중…",
   doing_results: "결과를 보낼 곳을 정하는 중…",
   doing_memory: "메모를 살펴보는 중…",

@@ -43,6 +43,8 @@ export const lv: Words = {
   coach_waiting_clear_title: (n: number) => `Beigt ${n} gaidošās Coach tērzēšanas?`,
   coach_waiting_clear_text: "Nekas netiek apstiprināts vai nosūtīts. Katra tērzēšana beidzas, un savienojums, ko tā lūdza un ko neizmanto neviens taf, tiek atsaukts.",
   coach_waiting_clear_no: "Paturēt",
+  setup_card_not_approved: (taf: string) => `${taf} vēl nav iestatīts: tā Card nav apstiprināta. Apstiprini to, lai pabeigtu.`,
+  setup_not_approved: (taf: string) => `${taf} vēl nav iestatīts: tas nav apstiprināts. Apstiprini to, lai pabeigtu.`,
   doing_show: "Rādu tev kartīti…",
   doing_results: "Iestatu, kurp iet rezultāti…",
   doing_memory: "Pārlasu tā piezīmes…",

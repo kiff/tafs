@@ -99,6 +99,13 @@ export async function setupGrants(base: string, tenant: string, proof: string, n
 /** App names are resolved here. Server ids never become labels on either phone. */
 export function appDisplayName(grant: GrantView, lang: Lang = "en"): string {
   const vendor = grant.vendor ?? "";
+  // A browser connection is its sites, as the owner granted them: a host, lowercase and letter for letter, never
+  // title-cased as if it were an app's name ("Dx7….Lambda Url.Eu West 1.On.Aws", 30 Nov).
+  if (grant.provider === "browser") {
+    const sites = (grant.request.browser?.sites ?? []).filter((x) => typeof x === "string" && x.trim()).map((x) => x.trim().toLowerCase());
+    if (sites.length) return sites.join(", ");
+    if (vendor.trim()) return vendor.trim().toLowerCase();
+  }
   if (/[A-Z]/.test(vendor) && !/[-_]mcp(?:[-_]|$)/i.test(vendor)) return vendor;
   const fromHost = vendorName(grant.request.server);
   if (fromHost) return fromHost;

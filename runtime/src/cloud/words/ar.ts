@@ -32,6 +32,8 @@ export const ar: Partial<Words> = {
   coach_waiting_clear_title: (n) => `إنهاء محادثات Coach المنتظرة (${n})؟`,
   coach_waiting_clear_text: "لا تتم الموافقة على أي شيء ولا يُرسل أي شيء. تنتهي كل محادثة، ويُسحب أي اتصال طلبته ولا يستخدمه أي taf.",
   coach_waiting_clear_no: "الإبقاء عليها",
+  setup_card_not_approved: (taf: string) => `لم يُعدّ ${taf} بعد: لم تتم الموافقة على Card الخاصة به. وافق عليها لإكمال الإعداد.`,
+  setup_not_approved: (taf: string) => `لم يُعدّ ${taf} بعد: لم تتم الموافقة عليه. وافق عليه لإكمال الإعداد.`,
   approval_out_of_date: "تغيّر ما يُطلب منك الموافقة عليه منذ عرضه. اقرأه مرة أخرى، ثم وافق.",
   approval_words_unread: "لم تُقرأ كلمات KIFF لهذا الاتصال بعد. اقرأه مرة أخرى، ثم وافق.",
   approval_already: "تمت الموافقة مسبقًا",

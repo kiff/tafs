@@ -47,6 +47,8 @@ export const pl: Words = {
   coach_waiting_clear_title: (n: number) => `Zakończyć oczekujące czaty z Coachem (${n})?`,
   coach_waiting_clear_text: "Nic nie zostaje zatwierdzone ani wysłane. Każdy czat się kończy, a połączenie, o które prosił i którego nie używa żaden taf, zostaje wycofane.",
   coach_waiting_clear_no: "Zostaw",
+  setup_card_not_approved: (taf: string) => `${taf} nie jest jeszcze skonfigurowany: jego Card nie została zatwierdzona. Zatwierdź ją, aby dokończyć.`,
+  setup_not_approved: (taf: string) => `${taf} nie jest jeszcze skonfigurowany: nie został zatwierdzony. Zatwierdź go, aby dokończyć.`,
   doing_show: "Coś Ci pokazuję…",
   doing_results: "Ustawiam, dokąd trafiają wyniki…",
   doing_memory: "Przeglądam notatki…",

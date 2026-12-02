@@ -43,6 +43,8 @@ export const vi: Words = {
   coach_waiting_clear_title: (n: number) => `Kết thúc ${n} cuộc trò chuyện Coach đang chờ?`,
   coach_waiting_clear_text: "Không có gì được phê duyệt hay gửi đi. Mỗi cuộc trò chuyện kết thúc, và kết nối nó đã yêu cầu mà không taf nào dùng sẽ bị rút lại.",
   coach_waiting_clear_no: "Giữ lại",
+  setup_card_not_approved: (taf: string) => `${taf} chưa được thiết lập: Card của nó chưa được duyệt. Hãy duyệt để hoàn tất.`,
+  setup_not_approved: (taf: string) => `${taf} chưa được thiết lập: nó chưa được duyệt. Hãy duyệt để hoàn tất.`,
   doing_show: "Đang cho bạn xem một thẻ…",
   doing_results: "Đang đặt nơi kết quả được gửi đến…",
   doing_memory: "Đang xem các ghi chú của nó…",

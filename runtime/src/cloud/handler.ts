@@ -11581,10 +11581,15 @@ const WAITING_FOR_CONFIRMATION = "waiting for your confirmation";
  */
 const HANDOVER_CARD_WAIT_MS = 15 * 60_000;
 
-/** The result's answer when its Card never came: the owner reads it on the card, and Coach asks for the Card. */
-export function cardNeverApproved(name: string | undefined): string {
+/**
+ * The result's answer when its draft was never approved: the owner reads it on the card, in the account's language, and
+ * Coach asks for the approval. A result that names no tools is a taf with no app, which has no Card, so its line names
+ * none: saying its Card wasn't approved would contradict the approval card, which says it has no Card.
+ */
+export function cardNeverApproved(name: string | undefined, tools: readonly string[] | undefined, lang: Lang): string {
   const taf = name?.trim() || "the taf";
-  return `The Card for ${taf} was never approved, so ${taf} isn't set up yet: approve its Card to finish`;
+  const w = wordsIn(lang);
+  return tools?.length ? w.setup_card_not_approved(taf) : w.setup_not_approved(taf);
 }
 
 /**
@@ -11682,9 +11687,9 @@ async function handOver(tenant: string, agent: string, run: string, deps: Deps):
         // Coach shows the approval (Eval 13's Refunds: its draft refused, redrafted, then a result with no approval).
         if (!approvalWaits(r)) {
           console.log(JSON.stringify({ event: "handover_unconfirmed", run: r.id, card: card.id }));
-          return { failed: cardNeverApproved(card.taf?.name) };
+          return { failed: cardNeverApproved(card.taf?.name, tools, await languageKept(tenant, deps)) };
         }
-        if (await waitedForCard(tenant, r, q.call_id, deps)) return { failed: cardNeverApproved(card.taf?.name) };
+        if (await waitedForCard(tenant, r, q.call_id, deps)) return { failed: cardNeverApproved(card.taf?.name, tools, await languageKept(tenant, deps)) };
         console.warn(`handover ${r.id} ${card.id}: waiting for the Card's approval (draft ${card.taf?.draft ?? "none"})`);
       } else console.error(`handover ${r.id} ${card.id}: ${(err as Error).message}`);
       // Not told: it may still pass. The hold goes, and the sweep tries again.

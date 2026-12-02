@@ -43,6 +43,8 @@ export const sl: Words = {
   coach_waiting_clear_title: (n: number) => `Končam ${n} čakajočih klepetov s Coach?`,
   coach_waiting_clear_text: "Nič se ne odobri ali pošlje. Vsak klepet se konča, povezava, ki jo je zahteval in je noben taf ne uporablja, pa se umakne.",
   coach_waiting_clear_no: "Obdrži",
+  setup_card_not_approved: (taf: string) => `${taf} še ni nastavljen: njegova Card ni bila odobrena. Odobrite jo, da končate.`,
+  setup_not_approved: (taf: string) => `${taf} še ni nastavljen: ni bil odobren. Odobrite ga, da končate.`,
   doing_show: "Kažem vam kartico…",
   doing_results: "Nastavljam, kam gredo rezultati…",
   doing_memory: "Pregledujem njegove zapiske…",

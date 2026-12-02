@@ -43,6 +43,8 @@ export const et: Words = {
   coach_waiting_clear_title: (n: number) => `Kas lõpetada ${n} ootavat Coachi vestlust?`,
   coach_waiting_clear_text: "Midagi ei kinnitata ega saadeta. Iga vestlus lõpeb ja ühendus, mida see küsis ja mida ükski taf ei kasuta, võetakse tagasi.",
   coach_waiting_clear_no: "Jäta alles",
+  setup_card_not_approved: (taf: string) => `${taf} pole veel seadistatud: selle Card pole kinnitatud. Kinnita see, et lõpetada.`,
+  setup_not_approved: (taf: string) => `${taf} pole veel seadistatud: seda pole kinnitatud. Kinnita see, et lõpetada.`,
   doing_show: "Näitan sulle kaarti…",
   doing_results: "Seadistan, kuhu tulemused lähevad…",
   doing_memory: "Käin läbi selle märkmeid…",

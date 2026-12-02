@@ -43,6 +43,8 @@ export const hu: Words = {
   coach_waiting_clear_title: (n: number) => `Befejezed a(z) ${n} várakozó Coach-csevegést?`,
   coach_waiting_clear_text: "Semmi sem kerül jóváhagyásra vagy elküldésre. Minden csevegés véget ér, és a kért kapcsolatot, amelyet egyetlen taf sem használ, visszavonjuk.",
   coach_waiting_clear_no: "Megtartás",
+  setup_card_not_approved: (taf: string) => `A(z) ${taf} még nincs beállítva: a Cardját nem hagyták jóvá. Hagyd jóvá a befejezéshez.`,
+  setup_not_approved: (taf: string) => `A(z) ${taf} még nincs beállítva: nem hagyták jóvá. Hagyd jóvá a befejezéshez.`,
   doing_show: "Mutatok neked egy kártyát…",
   doing_results: "Beállítom, hová mennek az eredmények…",
   doing_memory: "Átnézem a jegyzeteit…",

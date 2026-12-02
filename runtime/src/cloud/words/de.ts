@@ -47,6 +47,8 @@ export const de: Words = {
   coach_waiting_clear_title: (n: number) => `${n} wartende Coach-Chats beenden?`,
   coach_waiting_clear_text: "Nichts wird genehmigt oder gesendet. Jeder Chat endet, und eine Verbindung, die er angefragt hat und die kein taf nutzt, wird zurückgezogen.",
   coach_waiting_clear_no: "Behalten",
+  setup_card_not_approved: (taf: string) => `${taf} ist noch nicht eingerichtet: Seine Card wurde nicht genehmigt. Zum Abschließen genehmigen.`,
+  setup_not_approved: (taf: string) => `${taf} ist noch nicht eingerichtet: Er wurde nicht genehmigt. Zum Abschließen genehmigen.`,
   doing_show: "Ich zeige dir etwas…",
   doing_results: "Ich lege fest, wohin seine Ergebnisse gehen…",
   doing_memory: "Ich gehe seine Notizen durch…",

@@ -30,6 +30,8 @@ export const he: Partial<Words> = {
   coach_waiting_clear_title: (n) => `לסיים ${n} שיחות Coach ממתינות?`,
   coach_waiting_clear_text: "שום דבר לא מאושר ולא נשלח. כל שיחה מסתיימת, וחיבור שהיא ביקשה ואף taf לא משתמש בו נמשך.",
   coach_waiting_clear_no: "להשאיר אותן",
+  setup_card_not_approved: (taf: string) => `${taf} עדיין לא הוגדר: ה-Card שלו לא אושרה. יש לאשר אותה כדי לסיים.`,
+  setup_not_approved: (taf: string) => `${taf} עדיין לא הוגדר: הוא לא אושר. יש לאשר אותו כדי לסיים.`,
   approval_out_of_date: "מה שמבקשים ממך לאשר השתנה מאז שהוצג. יש לקרוא שוב ואז לאשר.",
   approval_words_unread: "המילים של KIFF לחיבור הזה עוד לא נקראו. יש לקרוא שוב ואז לאשר.",
   approval_already: "כבר אושר",

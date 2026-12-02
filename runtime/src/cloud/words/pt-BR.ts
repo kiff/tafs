@@ -15,6 +15,8 @@ const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 export const ptBR: Words = {
   ...pt,
   // A taf's needs in Brazil's own nouns.
+  setup_card_not_approved: (taf: string) => `${taf} ainda não está configurado: o Card dele não foi aprovado. Aprove-o para terminar.`,
+  setup_not_approved: (taf: string) => `${taf} ainda não está configurado: ele não foi aprovado. Aprove-o para terminar.`,
   door_need_sheet: "uma planilha",
   door_need_file: "um arquivo",
   door_need_link: "um link",
