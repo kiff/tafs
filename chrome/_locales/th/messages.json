@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "ให้ taf ของคุณทำงานใน Chrome ของคุณเอง เฉพาะบนเว็บไซต์ที่คุณอนุญาต ทุกขั้นตอนที่เสี่ยงจะรอการอนุมัติของคุณบนโทรศัพท์" },
+  "name": { "message": "tafs สำหรับ Chrome: เอเจนต์ AI ของคุณ คู่กับแอป tafs" },
+  "description": { "message": "ส่วนเสริมคู่กับแอป tafs ต้องมีแอป tafs บนโทรศัพท์ของคุณ บัญชี tafs และแพ็กเกจ" },
   "pair_title": { "message": "จับคู่ Chrome นี้กับโทรศัพท์ของคุณ" },
   "pair_qr_body": { "message": "บนโทรศัพท์ เปิด tafs แล้วไปที่ บัญชี › Chrome › จับคู่ Chrome แล้วสแกนรหัสนี้" },
   "pair_qr_typed_body": { "message": "บนโทรศัพท์ เปิด tafs แล้วไปที่ บัญชี › Chrome › จับคู่ Chrome เลือก \"พิมพ์รหัสแทน\" แล้วพิมพ์รหัสนี้" },
