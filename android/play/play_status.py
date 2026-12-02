@@ -27,7 +27,7 @@ API = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications/
 ALLOWED = (("POST", re.compile(r"^/edits$")), ("GET", re.compile(r"^/edits/[^/:?]+/tracks$")),
            ("GET", re.compile(r"^/edits/[^/:?]+/listings$")), ("DELETE", re.compile(r"^/edits/[^/:?]+$")))
 # A listing's language as Play names it (en-US, es-419, zh-TW, iw-IL): only a code that looks like one is printed.
-LANGUAGE = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$")
+LANGUAGE = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$")
 
 
 def call(method: str, url: str, token: str, body=None) -> dict:
@@ -85,7 +85,9 @@ def production(track: dict) -> bool:
 def languages(listings: list) -> str:
     """The store listing's languages, by their codes alone and sorted: never a title, description or anything else."""
     codes = sorted({str(x.get("language")) for x in listings if isinstance(x, dict) and LANGUAGE.match(str(x.get("language", "")))})
-    return f"listing: {len(codes)} languages: {', '.join(codes) or '-'}"
+    # One that isn't printed is still counted, so the count never reads short.
+    unread = len(listings) - len(codes)
+    return f"listing: {len(codes)} languages: {', '.join(codes) or '-'}" + (f" (and {unread} entries not shown)" if unread > 0 else "")
 
 
 def read(token: str) -> tuple:

@@ -59,7 +59,9 @@ class PlayStatus(unittest.TestCase):
         tracks, listings = p.read("tok")
         out = p.lines(tracks)
         self.assertEqual([("POST", "/edits"), ("GET", "/edits/edit_1/tracks"), ("GET", "/edits/edit_1/listings"), ("DELETE", "/edits/edit_1")], self.calls)
-        self.assertEqual("listing: 3 languages: de-DE, en-US, es-419", p.languages(listings))
+        self.assertEqual("listing: 3 languages: de-DE, en-US, es-419 (and 3 entries not shown)", p.languages(listings))
+        # A three-part code is a language too.
+        self.assertEqual("listing: 2 languages: en-US, sr-Latn-RS", p.languages([{"language": "sr-Latn-RS"}, {"language": "en-US"}]))
         self.assertEqual("listing: 0 languages: -", p.languages([]))
         self.assertEqual([
             "internal: 131 (1.42.0) · completed · 131",
