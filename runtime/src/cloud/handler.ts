@@ -5786,7 +5786,11 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // Going back without a switch: a version that ran under other Card revisions
     // goes live only once a switch has restored them, never under the Cards in
     // force, whether or not it once went live through a draft of its own.
-    if (!pending && version.cards?.length && !sameCards(await liveCards(event, taf, deps), version.cards)) {
+    // A failed read is said as one, never as "the Cards need restoring".
+    const live = !pending && version.cards?.length
+      ? await readLiveCards(event, taf, deps).catch((err: unknown) => { throw cardsUnread(wordsIn(langOf(event)), taf, err); })
+      : undefined;
+    if (live && !sameCards(live, version.cards!)) {
       throw new HTTPError(409, "begin the switch: this version's Cards need restoring first");
     }
     // The read its check moves to, as the owner was shown it (the switch's check_moved: its tool and grant): carried back, or none.
@@ -6080,8 +6084,9 @@ async function draftActions(event: HTTPEvent, draft: string, deps: Deps): Promis
 async function trialDraftFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, version: AgentVersion, deps: Deps): Promise<string> {
   const drafted = await draftFor(event, me, taf, version, false, deps);
   if (drafted) return drafted;
-  const cards = await liveCards(event, taf, deps);
   const w = wordsIn(langOf(event));
+  // A failed read is said as one, never as "no Card".
+  const cards = await readLiveCards(event, taf, deps).catch((err: unknown) => { throw cardsUnread(w, taf, err); });
   if (!cards.length) throw new HTTPError(409, "this taf has no Cards to try a version under", { code: "no_cards", words: w.version_no_cards_to_try(version.n) });
   try {
     return await restoreDraft(bearer(event), taf.kiffAgent, cards, `${taf.name}, trying version ${version.n}`, deps.fetch, deps.kiffBase);
@@ -6286,13 +6291,28 @@ function cardsOf(mandates: readonly Mandate[], agent: string): Mandate[] {
 
 async function liveCards(event: HTTPEvent, taf: Taf, deps: Deps): Promise<CardRevision[]> {
   try {
-    const token = bearer(event);
-    const { mandates } = await readKIFF(token, deps.fetch, deps.kiffBase);
-    return await cardRevisions(token, heldCards(mandates, taf.kiffAgent).map((c) => c.id), deps.fetch, deps.kiffBase);
+    return await readLiveCards(event, taf, deps);
   } catch (err) {
     console.error(`live cards: ${taf.id}:`, err);
     return [];
   }
+}
+
+/**
+ * The taf's live Cards at their revisions, or a throw when they can't be read: for a refusal that must not mistake a
+ * failed read for "no Card". The Cards are read alone, so a failed read of the held calls can't hide them; a Card KIFF
+ * keeps no revision of fails the read with its id, so the log names it.
+ */
+async function readLiveCards(event: HTTPEvent, taf: Taf, deps: Deps): Promise<CardRevision[]> {
+  const token = bearer(event);
+  const mandates = await readMandates(token, deps.fetch, deps.kiffBase);
+  return cardRevisions(token, heldCards(mandates, taf.kiffAgent).map((c) => c.id), deps.fetch, deps.kiffBase);
+}
+
+/** The taf's live Cards couldn't be read: 503, said in the person's words, and the reason kept in the log. */
+function cardsUnread(w: ReturnType<typeof wordsIn>, taf: Taf, err: unknown): HTTPError {
+  console.error(`live cards: ${taf.id}:`, err);
+  return new HTTPError(503, `this taf's Cards couldn't be read at KIFF: ${err instanceof Error ? err.message : String(err)}`, { code: "cards_unread", words: w.cards_unread });
 }
 
 /**
