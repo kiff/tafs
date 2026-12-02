@@ -24,6 +24,9 @@ export const STORE_PAGES: ReadonlyArray<{ host: string; path: RegExp }> = [
   { host: "apps.apple.com", path: /^\/[a-z]{2}(-[a-z]{2})?\/app\// },
 ];
 
+/** The smaller sizes a logo drawn too heavy at BRAND.logo.max_px is drawn again at, in turn, before it's refused. */
+export const LOGO_DRAWN_STEPS_PX = [384, 256] as const;
+
 export interface KitLink { label: string; url: string }
 
 /** What the owner sets and signs. Every member is in the signed form (`kitForm`). */
