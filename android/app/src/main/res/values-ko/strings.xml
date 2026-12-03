@@ -127,7 +127,6 @@
     <string name="approval_security_key_add_plug_in">추가하려면 키를 꽂으세요.</string>
     <string name="approval_security_key_add_skip">키가 없나요? 대신 휴대폰에서 승인하세요. 이 컴퓨터에 승인이 필요하면 휴대폰이 지문 또는 얼굴을 요청합니다.</string>
     <string name="approval_security_key_add_title">이 컴퓨터에 보안 키 추가</string>
-    <string name="approval_security_key_add_title_optional">이 컴퓨터용 보안 키(선택 사항)</string>
     <string name="approval_security_key_add_what">보안 키는 YubiKey 같은 작은 USB 키로, 이 컴퓨터에서 승인할 때 씁니다. 선택 사항입니다.</string>
     <string name="approval_security_key_before">보안 키가 필요합니다: %1$s. 보안 키를 꽂고 터치한 뒤 PIN을 입력하세요.</string>
     <string name="approval_security_key_enter_pin">보안 키의 PIN을 입력하세요. tafs는 매번 PIN을 묻고 저장하지 않습니다.</string>
@@ -626,7 +625,6 @@
     <string name="chrome_offered_title">이 Chrome을 페어링할까요?</string>
     <string name="chrome_only_yours">지금 앞에 있는 컴퓨터의 Chrome만 페어링하세요.</string>
     <string name="chrome_pair">Chrome 페어링</string>
-    <string name="chrome_pair_camera_off">tafs가 카메라를 사용할 수 없습니다. 설정에서 허용하거나 코드를 입력하세요.</string>
     <string name="chrome_pair_code_gone">Chrome에 그 코드가 더 이상 표시되지 않습니다. 새 코드를 표시한 뒤 스캔하세요.</string>
     <string name="chrome_pair_ended">아무것도 페어링되지 않았습니다. 다시 시도하려면 Chrome에서 새 코드를 표시하세요.</string>
     <string name="chrome_pair_match_no">아니요</string>
@@ -2452,7 +2450,6 @@
     <string name="sign_in_pair_new_code">코드가 만료되어 새 코드를 표시합니다.</string>
     <string name="sign_in_pair_no_key">이 %1$s에는 키를 보관할 수 없어 페어링할 수 없습니다. 대신 KIFF로 로그인하세요.</string>
     <string name="sign_in_pair_prompt">이 %1$s을(를) 다른 휴대폰과 페어링</string>
-    <string name="sign_in_pair_start">다른 휴대폰으로 로그인</string>
     <string name="sign_in_pair_waiting">다른 휴대폰을 기다리는 중…</string>
     <string name="sign_in_relink_code_expired">브라우저에서 승인되기 전에 코드가 만료되었습니다. 다시 시도하세요.</string>
     <string name="sign_in_relink_didnt_take">이 휴대폰은 아직 승인할 수 없습니다. 다시 시도하거나, 설정에서 다시 로그인하세요.</string>

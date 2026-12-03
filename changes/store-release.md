@@ -1,0 +1,1 @@
+- **The App Store's release and review submission no longer need App Store Connect in a browser.** `store-release.yml`, by hand from main on the owner's yes, releases a version Apple approved and manual release held, or submits a staged version for review with manual release set and read back first ([docs/ios-app.md](../docs/ios-app.md), Store release).

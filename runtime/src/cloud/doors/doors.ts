@@ -175,14 +175,6 @@ async function ownerHosts(store: DoorStore, tenant: string, taf: string, door: D
 }
 
 /**
- * Why a door's run can't answer its writer, or undefined when it answered: the taf said CANT_DO (`no_app`), or the run
- * stopped before an answer, failed or was stopped (`unfinished`). Either way nothing is drafted to the writer.
- */
-export function cantDoOf(r: Pick<Run, "status" | "stop" | "output">): HeldReply["cant_do"] {
-  return cantDo(r).why;
-}
-
-/**
  * Why, and for `needs_setup` what the taf needs from the owner: only the kinds of NEEDS it names after it, in their
  * order, once each, never one that only repeats another (a link beside what it links to, a file beside a sheet); none:
  * the line says it needs something. The taf's own words after the marker never reach the

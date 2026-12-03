@@ -1,0 +1,172 @@
+import Foundation
+
+/// What's on sale in one channel for this account, in the reader's language (`GET /v1/offering?channel=apple`,
+/// contracts/kiff-offering-*.json): the plan screens of app 1.2 draw it as given. KIFF decides every line, the bar's
+/// share, which plan a screen opens on and what can be bought; the App Store's own price string is the only price the
+/// app shows (a store channel carries none). Read leniently: an item that doesn't read is left out, never the list, and
+/// a field that doesn't read is as if absent.
+struct Offering: Decodable, Equatable {
+    /// One plan or pack, in KIFF's display order.
+    struct Item: Decodable, Equatable, Identifiable {
+        enum Kind: String { case plan, pack }
+
+        let id: String
+        let kind: Kind
+        /// "Solo Plus", as KIFF names it.
+        let name: String
+        /// KIFF's line for it ("3,000 credits a month").
+        let line: String
+        /// Its monthly credits (a plan) or its credits (a pack).
+        let credits: Int
+        /// Who it's for, in KIFF's words; a plan only.
+        var who: String? = nil
+        /// Its badge ("New", "Best value"), when it has one.
+        var badge: String? = nil
+        /// Its credits as a share of the largest plan listed, 0 to 100, as KIFF works it out; a plan only.
+        var barPercent: Int? = nil
+        /// What's included, a line each, in KIFF's words.
+        var included: [String] = []
+        /// The product it's sold as in this channel (the App Store's product id on `apple`).
+        var product: String? = nil
+        /// The plan the account is on, as KIFF marks it.
+        var current = false
+        /// The one plan a plan screen opens on and outlines.
+        var featured = false
+        /// It can be bought in this channel now; without it, no Buy is drawn for it.
+        var buy = false
+        /// What choosing it does from the plan the account is on ("upgrade", "downgrade"), with KIFF's line for it.
+        var change: String? = nil
+        var changeNote: String? = nil
+        /// A pack bought once (the First month pack).
+        var once = false
+
+        enum CodingKeys: String, CodingKey {
+            case id, kind, name, line, credits, who, badge, included, product, current, featured, buy, change, once
+            case barPercent = "bar_pct", changeNote = "change_note"
+        }
+
+        init(id: String, kind: Kind, name: String, line: String, credits: Int) {
+            self.id = id; self.kind = kind; self.name = name; self.line = line; self.credits = credits
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            // An item with no id, a kind this app doesn't know, nothing visible to name it or say what it gives, or no
+            // credits, is no card: left out.
+            guard let id = Offering.text(c, .id), id.range(of: #"\A[a-z0-9][a-z0-9_-]{0,63}\z"#, options: .regularExpression) != nil,
+                  let kind = Offering.text(c, .kind).flatMap(Kind.init(rawValue:)),
+                  let name = Offering.text(c, .name), let line = Offering.text(c, .line),
+                  let credits = (try? c.decodeIfPresent(Int.self, forKey: .credits)) ?? nil, credits > 0 else {
+                throw DecodingError.dataCorrupted(.init(codingPath: c.codingPath, debugDescription: "an offering item that doesn't read"))
+            }
+            self.init(id: id, kind: kind, name: name, line: line, credits: credits)
+            who = Offering.text(c, .who)
+            badge = Offering.text(c, .badge)
+            barPercent = ((try? c.decodeIfPresent(Int.self, forKey: .barPercent)) ?? nil).map { min(max($0, 0), 100) }
+            included = ((try? c.decodeIfPresent([String?].self, forKey: .included)) ?? nil)?
+                .compactMap { $0.flatMap(Offering.visible) } ?? []
+            product = Offering.text(c, .product)
+            current = Offering.flag(c, .current)
+            featured = Offering.flag(c, .featured)
+            buy = Offering.flag(c, .buy)
+            change = Offering.text(c, .change)
+            changeNote = Offering.text(c, .changeNote)
+            once = Offering.flag(c, .once)
+        }
+    }
+
+    /// KIFF's lines that depend on the account, the channel or the country. The view's fixed labels are the app's own.
+    struct Words: Decodable, Equatable {
+        /// This channel's renewal line, under the plans.
+        var renews: String? = nil
+        /// Drawn instead of any Buy when nothing is on sale here.
+        var none: String? = nil
+        /// Drawn in the plans' buttons' place when another channel bills the plan ("Your plan is billed by Google Play…").
+        var billedElsewhere: String? = nil
+        /// After each plan's price: "a month, VAT included" or "a month", as KIFF decides for the country.
+        var perMonth: String? = nil
+        var packsTitle: String? = nil
+        var packsSub: String? = nil
+        /// Where a plan must be cancelled before another is chosen (kiff.dev's billing portal).
+        var cancelFirst: String? = nil
+
+        enum CodingKeys: String, CodingKey {
+            case renews, none
+            case billedElsewhere = "billed_elsewhere", perMonth = "per_month", packsTitle = "packs_title"
+            case packsSub = "packs_sub", cancelFirst = "cancel_first"
+        }
+
+        init() {}
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            renews = Offering.text(c, .renews)
+            none = Offering.text(c, .none)
+            billedElsewhere = Offering.text(c, .billedElsewhere)
+            perMonth = Offering.text(c, .perMonth)
+            packsTitle = Offering.text(c, .packsTitle)
+            packsSub = Offering.text(c, .packsSub)
+            cancelFirst = Offering.text(c, .cancelFirst)
+        }
+    }
+
+    /// The channel this was read for (`apple`).
+    let channel: String
+    /// Who bills the account's plan (`stripe`, `apple`, `google`, `contract`); nil with no plan.
+    var billedBy: String? = nil
+    /// The store's subscriptions page, when this channel's store bills the plan: only an https page.
+    var manageURL: URL? = nil
+    /// Every item that reads, in KIFF's order, each id once.
+    var items: [Item] = []
+    var words = Words()
+
+    enum CodingKeys: String, CodingKey { case channel, items, words; case billedBy = "billed_by", manageURL = "manage_url" }
+
+    init(channel: String, items: [Item] = [], words: Words = Words()) {
+        self.channel = channel; self.items = items; self.words = words
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        guard let channel = Offering.text(c, .channel) else {
+            throw DecodingError.dataCorrupted(.init(codingPath: c.codingPath, debugDescription: "an offering with no channel"))
+        }
+        self.init(channel: channel)
+        billedBy = Offering.text(c, .billedBy)
+        manageURL = Offering.text(c, .manageURL).flatMap(URL.init(string:)).flatMap { $0.scheme == "https" && $0.host != nil ? $0 : nil }
+        var seen = Set<String>()
+        items = (((try? c.decodeIfPresent([LenientItem<Item>].self, forKey: .items)) ?? nil) ?? [])
+            .compactMap(\.value).filter { seen.insert($0.id).inserted }
+        words = ((try? c.decodeIfPresent(Words.self, forKey: .words)) ?? nil) ?? Words()
+    }
+
+    /// The plans, in KIFF's order.
+    var plans: [Item] { items.filter { $0.kind == .plan } }
+    /// The packs, in KIFF's order.
+    var packs: [Item] { items.filter { $0.kind == .pack } }
+    /// The plan a plan screen opens on: KIFF's featured one, else the first listed; nil with no plan.
+    var opening: Item? { plans.first(where: \.featured) ?? plans.first }
+    /// Another channel bills the plan: its line takes the plans' buttons' place, and no plan is bought here.
+    var billedElsewhere: String? { words.billedElsewhere }
+    /// Every App Store product this channel names, once each, in KIFF's order: what StoreKit is asked for.
+    var products: [String] {
+        var all: [String] = []
+        for product in items.compactMap(\.product) where !all.contains(product) { all.append(product) }
+        return all
+    }
+
+    /// A line as drawn: no direction character, and none at all when nothing visible is left.
+    static func visible(_ value: String) -> String? {
+        let clean = KIFFMapping.visible(value)
+        return clean.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : clean
+    }
+
+    fileprivate static func text<K: CodingKey>(_ c: KeyedDecodingContainer<K>, _ key: K) -> String? {
+        ((try? c.decodeIfPresent(String.self, forKey: key)) ?? nil).flatMap(visible)
+    }
+
+    /// A flag is true only on KIFF's own `true`: absent, null or anything else is false.
+    fileprivate static func flag<K: CodingKey>(_ c: KeyedDecodingContainer<K>, _ key: K) -> Bool {
+        ((try? c.decodeIfPresent(Bool.self, forKey: key)) ?? nil) == true
+    }
+}

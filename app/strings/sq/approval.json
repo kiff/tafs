@@ -58,7 +58,6 @@
   "approval.security_key.add_plug_in": "Futni çelësin tuaj për ta shtuar.",
   "approval.security_key.add_skip": "Nuk keni çelës? Miratoni më mirë në telefonin tuaj: kur ky kompjuter ka nevojë për miratimin tuaj, telefoni ju kërkon gjurmën e gishtit ose fytyrën.",
   "approval.security_key.add_title": "Shtoni çelësin tuaj të sigurisë në këtë kompjuter",
-  "approval.security_key.add_title_optional": "Një çelës sigurie për këtë kompjuter (opsional)",
   "approval.security_key.add_what": "Çelësi i sigurisë është një çelës i vogël USB, si një YubiKey, me të cilin miratoni në këtë kompjuter. Është opsional.",
   "approval.security_key.before": "Kjo kërkon çelësin tuaj të sigurisë: {act}. Futeni, prekeni dhe shkruani PIN-in e tij.",
   "approval.security_key.enter_pin": "Futni PIN-in e çelësit tuaj të sigurisë. tafs e kërkon çdo herë dhe nuk e ruan kurrë.",

@@ -15,7 +15,6 @@
   "chrome.offered_title": "Upariti ovaj Chrome?",
   "chrome.only_yours": "Uparite samo Chrome na računalu za kojim sjedite.",
   "chrome.pair": "Uparite Chrome",
-  "chrome.pair_camera_off": "tafs ne može koristiti kameru. Dopustite to u Postavkama ili unesite kod.",
   "chrome.pair_code_gone": "Chrome više ne prikazuje taj kod. Prikažite novi, zatim ga skenirajte.",
   "chrome.pair_ended": "Ništa nije upareno. Da biste pokušali ponovno, prikažite novi kod u Chromeu.",
   "chrome.pair_match_no": "Ne",

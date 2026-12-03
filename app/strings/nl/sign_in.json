@@ -25,7 +25,6 @@
   "sign_in.pair_new_code": "Die code is verlopen, dus hier is een nieuwe.",
   "sign_in.pair_no_key": "Deze {device} kan geen sleutel bewaren en kan dus niet gekoppeld worden. Log in plaats daarvan in met KIFF.",
   "sign_in.pair_prompt": "Deze {device} koppelen aan je andere telefoon",
-  "sign_in.pair_start": "Inloggen met je andere telefoon",
   "sign_in.pair_waiting": "Wacht op je andere telefoon…",
   "sign_in.relink.code_expired": "De code is verlopen voordat hij in je browser werd goedgekeurd. Probeer het opnieuw.",
   "sign_in.relink.didnt_take": "Deze telefoon kan nog steeds niet goedkeuren. Probeer het opnieuw, of log opnieuw in via Instellingen.",

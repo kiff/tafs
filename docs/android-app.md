@@ -1461,7 +1461,9 @@ cloud marks each waiting approval card with `signs: {card, words?}` (read lenien
   under its own title as if signed now; with no `words`, not drawn.
 
 **KIFF's words for a connection's profile** (`POST /v1/profiles/words`) are what a card shows above Approve, which waits
-for them. Each card reads its own grant's words, by the card's grant id, kept only while their `profile_sha256` is that
+for them. They're asked in the language the app's lines are in (`Res.language`, `&lang=`; none for English), then by the
+language alone and then with none when KIFF has no words in it (400), and signed with the language the answer's words
+carry (`ProfileWords.lang`, `words_lang`), never the one asked for (`KiffClient.profileWords`, `ProfileWordsLangTest`). Each card reads its own grant's words, by the card's grant id, kept only while their `profile_sha256` is that
 grant's profile digest (`AppState.profileWordsFor`). They're read when Coach's thread is (`readApprovals`), every waiting
 card's at once, and again when a card is drawn, each time in the model's own scope (`AppModel.readProfileWords`), once
 per grant and profile. A card's own read used to be lost when the card was drawn again (two cards arriving in the same

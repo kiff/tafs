@@ -15,7 +15,6 @@
   "chrome.offered_title": "Powiązać ten Chrome?",
   "chrome.only_yours": "Powiąż tylko Chrome na komputerze, przy którym siedzisz.",
   "chrome.pair": "Powiąż Chrome",
-  "chrome.pair_camera_off": "tafs nie może używać aparatu. Zezwól na to w Ustawieniach albo wpisz kod.",
   "chrome.pair_code_gone": "Chrome nie pokazuje już tego kodu. Pokaż nowy kod i go zeskanuj.",
   "chrome.pair_ended": "Nic nie zostało powiązane. Aby spróbować ponownie, pokaż w Chrome nowy kod.",
   "chrome.pair_match_no": "Nie",

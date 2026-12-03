@@ -127,7 +127,6 @@
     <string name="approval_security_key_add_plug_in">Colokkan kunci Anda untuk menambahkannya.</string>
     <string name="approval_security_key_add_skip">Tidak punya kunci? Setujui di ponsel Anda saja: saat komputer ini memerlukan persetujuan Anda, ponsel Anda meminta sidik jari atau wajah Anda.</string>
     <string name="approval_security_key_add_title">Tambahkan kunci keamanan Anda ke komputer ini</string>
-    <string name="approval_security_key_add_title_optional">Kunci keamanan untuk komputer ini (opsional)</string>
     <string name="approval_security_key_add_what">Kunci keamanan adalah kunci USB kecil, seperti YubiKey, untuk menyetujui di komputer ini. Kunci ini opsional.</string>
     <string name="approval_security_key_before">Ini memerlukan kunci keamanan Anda: %1$s. Colokkan, sentuh, lalu masukkan PIN-nya.</string>
     <string name="approval_security_key_enter_pin">Masukkan PIN kunci keamanan Anda. tafs memintanya setiap kali dan tidak pernah menyimpannya.</string>
@@ -626,7 +625,6 @@
     <string name="chrome_offered_title">Pasangkan Chrome ini?</string>
     <string name="chrome_only_yours">Pasangkan hanya Chrome di komputer yang sedang Anda gunakan.</string>
     <string name="chrome_pair">Pasangkan Chrome</string>
-    <string name="chrome_pair_camera_off">tafs tidak dapat menggunakan kamera. Izinkan di Pengaturan, atau ketik kodenya.</string>
     <string name="chrome_pair_code_gone">Chrome tidak lagi menampilkan kode itu. Tampilkan kode baru, lalu pindai.</string>
     <string name="chrome_pair_ended">Tidak ada yang dipasangkan. Untuk mencoba lagi, tampilkan kode baru di Chrome.</string>
     <string name="chrome_pair_match_no">Tidak</string>
@@ -2452,7 +2450,6 @@
     <string name="sign_in_pair_new_code">Kode itu kedaluwarsa, jadi ini kode baru.</string>
     <string name="sign_in_pair_no_key">%1$s ini tidak dapat menyimpan kunci, jadi tidak dapat dipasangkan. Masuk dengan KIFF sebagai gantinya.</string>
     <string name="sign_in_pair_prompt">Pasangkan %1$s ini dengan ponsel Anda yang lain</string>
-    <string name="sign_in_pair_start">Masuk dengan ponsel Anda yang lain</string>
     <string name="sign_in_pair_waiting">Menunggu ponsel Anda yang lain…</string>
     <string name="sign_in_relink_code_expired">Kode kedaluwarsa sebelum disetujui di browser Anda. Coba lagi.</string>
     <string name="sign_in_relink_didnt_take">Ponsel ini masih tidak dapat menyetujui. Coba lagi, atau masuk lagi di Pengaturan.</string>

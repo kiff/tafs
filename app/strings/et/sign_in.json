@@ -25,7 +25,6 @@
   "sign_in.pair_new_code": "See kood aegus, siin on uus.",
   "sign_in.pair_no_key": "See {device} ei saa võtit hoida, seega ei saa seda siduda. Logi selle asemel KIFFiga sisse.",
   "sign_in.pair_prompt": "Seo see {device} oma teise telefoniga",
-  "sign_in.pair_start": "Logi sisse oma teise telefoniga",
   "sign_in.pair_waiting": "Teise telefoni ootamine…",
   "sign_in.relink.code_expired": "Kood aegus enne, kui see brauseris kinnitati. Proovi uuesti.",
   "sign_in.relink.didnt_take": "See telefon ei saa ikka veel kinnitada. Proovi uuesti või logi seadetes uuesti sisse.",

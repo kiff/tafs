@@ -23,9 +23,9 @@ final class DirectionCharacterTests: XCTestCase {
 
     func testAHeldCallsDetailsSummaryAndReasonCarryNone() throws {
         let body = #"""
-        {"exceptions":[{"id":"ce_1","subject":"pay-k5","action":"send_payment","title":"Pay‮ a supplier","entity_id":"inv⁧-42",
-          "status":"held","breaches":[],"reason":"Over the limit‮ for one payment",
-          "arguments":{"payee":"Acme‮DTL","iban":"⁦DE89 3704 0044 0532 0130 00⁩","note":"line\none"},
+        {"exceptions":[{"id":"ce_1","subject":"pay-k5","action":"send_payment","title":"Pay\u202E a supplier","entity_id":"inv\u2067-42",
+          "status":"held","breaches":[],"reason":"Over the limit\u202E for one payment",
+          "arguments":{"payee":"Acme\u202EDTL","iban":"\u2066DE89 3704 0044 0532 0130 00\u2069","note":"line\none"},
           "created_at":"2026-10-19T19:00:00.000Z","expires_at":"2026-10-19T19:10:00Z"}]}
         """#
         let e = try KIFFClient.decoder.decode(List.self, from: Data(body.utf8)).exceptions[0]
@@ -37,8 +37,8 @@ final class DirectionCharacterTests: XCTestCase {
 
     func testARecordEntryCarriesNone() throws {
         let raw = #"""
-        {"calls":[{"proposal_id":"p_1","action_name":"send_payment","title":"Pay‮","actor_id":"agt","outcome":"refused","held":false,
-          "created_at":"2026-11-04T12:00:00Z","entity_id":"inv⁦-42","reason":"payee‮ blocked","reasons":["over⁨ €100"]}]}
+        {"calls":[{"proposal_id":"p_1","action_name":"send_payment","title":"Pay\u202E","actor_id":"agt","outcome":"refused","held":false,
+          "created_at":"2026-11-04T12:00:00Z","entity_id":"inv\u2066-42","reason":"payee\u202E blocked","reasons":["over\u2068 €100"]}]}
         """#
         let calls = try KIFFClient.decoder.decode(Calls.self, from: Data(raw.utf8)).calls
         let entry = try XCTUnwrap(KIFFMapping.record(calls, ids: ["agt": UUID()]).first)

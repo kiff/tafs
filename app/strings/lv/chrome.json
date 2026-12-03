@@ -15,7 +15,6 @@
   "chrome.offered_title": "Savienot šo Chrome pārī?",
   "chrome.only_yours": "Savieno pārī tikai Chrome datorā, pie kura tu tagad esi.",
   "chrome.pair": "Savienot Chrome pārī",
-  "chrome.pair_camera_off": "tafs nevar izmantot kameru. Atļauj to iestatījumos vai ievadi kodu.",
   "chrome.pair_code_gone": "Chrome vairs nerāda šo kodu. Parādi jaunu kodu un noskenē to.",
   "chrome.pair_ended": "Nekas netika savienots pārī. Lai mēģinātu vēlreiz, parādi pārlūkā Chrome jaunu kodu.",
   "chrome.pair_match_no": "Nē",

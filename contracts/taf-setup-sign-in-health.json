@@ -77,10 +77,6 @@
         "reconnect": false,
         "action_count": 1,
         "workflow_words": "Ask Coach to set its workflow",
-        "site_sign_in": {
-          "title": "Sign in to a site",
-          "words": "You sign in yourself, in a live view of the taf's browser. What you type goes to the site, never to the taf. Tap Done when you're in."
-        },
         "way": "chrome",
         "way_words": {
           "title": "Chrome extension",

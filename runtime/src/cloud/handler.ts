@@ -16,6 +16,7 @@ import { setupDefinition } from "./setupdef.js";
 import { alertChoices } from "./alert-preferences.js";
 import { apsFor, levelOf, presenceKey, presentUntil } from "./levels.js";
 import { definition, digest, keyRef, ownerNotesIn, yourStepOn } from "./tafdef.js";
+import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
 import { avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readUnsure, relevantNow, stateOf, summary } from "./home.js";
 import { AGENTS_MAX_INPUT, heldCards, improveContext, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
 import { failedLine, failureCode, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
@@ -724,7 +725,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 const ROUTE_WORDS = new Set(("v1 account ai alerts answer apps archive archived attachments calls chats coach components connect continue conversation drive " +
   "activity api delete deletions deliveries doors door email whatsapp ended estimate events follow-ups halt holds home improve install jobs keys kiff knob knocks live mcp " +
   "logos gallery recipes memory messages time-zones pause push requests results resume run runs send setup steer stop stream switch switching tafs trial trials try " +
-  "unarchive usage versions work webhooks record cases receipts brief decisions later files download").split(" "));
+  "unarchive usage versions work webhooks record cases receipts brief decisions later files download ready").split(" "));
 
 /**
  * One line per request, so a check can be confirmed from tafs cloud's own logs: the method, the route
@@ -779,6 +780,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   if (parts[1] === "push") return push(event, method, parts, deps);
   if (parts[1] === "alerts" && parts.length === 2) return alerts(event, method, await person(event, deps), deps);
   if (parts[1] === "home" && parts.length === 2 && method === "GET") return home(event, await person(event, deps), deps);
+  if (parts[1] === "ready" && parts.length === 2 && method === "GET") return ready(event, await person(event, deps), deps);
   if (parts[1] === "brief" && parts.length === 2 && method === "GET") return brief(event, await person(event, deps), deps);
   if (parts[1] === "brief" && parts.length === 5 && parts[2] === "decisions" && parts[4] === "later" && method === "POST") {
     // A decision's id has a ':' ("hold:<id>"), sent as is or escaped ("hold%3A<id>"): both are the same decision.
@@ -3787,7 +3789,7 @@ const SIGNS_READ_MS = 1500;
 
 /**
  * Each approval card still waiting says what its fingerprint will sign (`signs: {card, words?, takes?}`), from the same rule
- * `decide` asks by (stepFor), so the apps draw the Card as being signed only when it is: on a card that signs the
+ * `decideCoded` asks by (stepFor), so the apps draw the Card as being signed only when it is: on a card that signs the
  * connection alone, the Card goes under `words` ("Its Card: you approve it next"), an app's first connection's card too,
  * before its draft can exist. `takes` says whether Approve is a tap inside an open approval window or always the
  * fingerprint (takesOf), so the apps draw KIFF's window words only where they hold. Read as the phone, with its
@@ -3855,7 +3857,7 @@ export function lineForOldIPhones(event: HTTPEvent, components: ThreadComponent[
  * fingerprint" inside an open window). The late refresh still lands here for the next read. A read planque refuses marks
  * nothing, as before, and drops the copy, so it only stands in for a device planque still accepts. A mark from an older
  * copy can only be narrower than the tap or wider than it, and the apps already
- * read again on the first and refuse the second (each tap is decided afresh by `decide`).
+ * read again on the first and refuse the second (each tap is decided afresh by `decideCoded`).
  */
 const heldGrants = new Map<string, { grants?: ApprovalGrant[]; at: number; seq: number }>();
 /** Each read's place in order: a read asked earlier never overwrites what a later one held or refused. */
@@ -9563,6 +9565,45 @@ async function calendar(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   const { events, days, more } = calendarOf(each.flat());
   const count = events.reduce((n, e) => n + e.count, 0);
   return { time_zone: zone, from, to, events, days, more, halted: false, words: count ? w.cal_to_come(count, more) : w.cal_nothing };
+}
+
+/**
+ * GET /v1/ready: the Get tafs ready checklist for the person asking (contracts/tafs-ready.json), each step from the
+ * record that answers it, read with the person's own session. The plan, the app, the job and the Card are the
+ * account's; alerts, Chrome, the computer and the watch are the person's. A record that can't be read makes its step
+ * unknown, never done. Alerts read only whether one of the person's own devices has them on: no token, platform or
+ * count leaves it.
+ */
+async function ready(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<ReadyAnswer> {
+  const token = bearer(event);
+  let platforms: Promise<string[]> | undefined;
+  const devices = () => (platforms ??= readDevicePlatforms(token, deps.fetch, deps.kiffBase));
+  const [plan, alerts, app, job, card, chrome, computer, watch] = await Promise.all([
+    // A trial reads as no plan: it isn't one.
+    settle(async () => (await readBalance(token, deps.fetch, deps.kiffBase)).kind !== "none"),
+    settle(async () => (await deps.push.get(me.tenantID)).devices.some((d) => d.subject === me.subject && d.alerts !== false)),
+    settle(async () => {
+      if (!deps.planqueBase) throw new Error("no connection server");
+      return (await accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, token)).some((c) => c.status === "connected");
+    }),
+    // A taf's record is kept once Coach finished setting it up: one stopped partway (Home's setting_up) has none.
+    settle(async () => (await deps.tafs.list(me.tenantID)).some((t) => !t.removing && t.job !== SETUP_JOB)),
+    // Coach's own Cards are signed at its first start, and a trial's are a trial's: neither is the person's first Card.
+    settle(async () => (await readMandates(token, deps.fetch, deps.kiffBase))
+      .some((m) => m.active && !m.revoked_at && m.subject !== COACH_AGENT_ID && !m.subject.endsWith("~trial"))),
+    settle(async () => (await devices()).includes("chrome")),
+    settle(async () => (await devices()).some((p) => COMPUTER_PLATFORMS.has(p))),
+    // Nothing records a watch's pairing: the person has asked something from one.
+    settle(async () => {
+      if (!deps.coach) return false;
+      const ids = await deps.coach.get(watchKeys.recent(me.tenantID, me.subject));
+      return Array.isArray(ids) && ids.length > 0;
+    }),
+  ]);
+  // The activation board counts accounts by each step's state from these lines (docs/ready.md): the account's id and the
+  // states alone, never the person, a device or anything the steps read.
+  console.log(JSON.stringify({ event: "ready", tenant: me.tenantID, plan, alerts, app, job, card, chrome, computer, watch }));
+  return readyAnswer({ plan, alerts, app, job, card, chrome, computer, watch });
 }
 
 async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {

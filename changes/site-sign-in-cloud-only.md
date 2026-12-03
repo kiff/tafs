@@ -1,0 +1,1 @@
+- **Sign in to a site is offered only on tafs's browser.** A taf's Setup offered it on a connection to the owner's own Chrome too, where planque's live view doesn't apply and the owner's Chrome keeps its own sign-ins ([api.md](../docs/api.md)).

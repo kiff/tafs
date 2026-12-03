@@ -128,7 +128,6 @@
     <string name="approval_security_key_add_plug_in">A hozzáadáshoz csatlakoztasd a kulcsodat.</string>
     <string name="approval_security_key_add_skip">Nincs kulcsod? Hagyd jóvá a telefonodon: ha ennek a számítógépnek szüksége van az engedélyedre, a telefonod az ujjlenyomatodat vagy az arcodat kéri.</string>
     <string name="approval_security_key_add_title">A biztonsági kulcsod hozzáadása ehhez a számítógéphez</string>
-    <string name="approval_security_key_add_title_optional">Biztonsági kulcs ehhez a számítógéphez (nem kötelező)</string>
     <string name="approval_security_key_add_what">A biztonsági kulcs egy kis USB-kulcs, például egy YubiKey, amellyel ezen a számítógépen hagysz jóvá. Nem kötelező.</string>
     <string name="approval_security_key_before">Ehhez a biztonsági kulcsodra van szükség: %1$s. Csatlakoztasd, érintsd meg, és add meg a PIN-kódját.</string>
     <string name="approval_security_key_enter_pin">Add meg a biztonsági kulcsod PIN-kódját. A tafs minden alkalommal kéri, és soha nem tárolja.</string>
@@ -659,7 +658,6 @@
     <string name="chrome_offered_title">Párosítod ezt a Chrome-ot?</string>
     <string name="chrome_only_yours">Csak olyan számítógépen lévő Chrome-ot párosíts, amelynél éppen ülsz.</string>
     <string name="chrome_pair">Chrome párosítása</string>
-    <string name="chrome_pair_camera_off">A tafs nem tudja használni a kamerát. Engedélyezd a Beállításokban, vagy írd be a kódot.</string>
     <string name="chrome_pair_code_gone">A Chrome már nem mutatja azt a kódot. Jeleníts meg újat, és olvasd be.</string>
     <string name="chrome_pair_ended">Semmi nem lett párosítva. Az újrapróbáláshoz jeleníts meg új kódot a Chrome-ban.</string>
     <string name="chrome_pair_match_no">Nem</string>
@@ -2520,7 +2518,6 @@
     <string name="sign_in_pair_new_code">Ez a kód lejárt, itt egy új.</string>
     <string name="sign_in_pair_no_key">Ez az eszköz (%1$s) nem tud kulcsot tárolni, ezért nem párosítható. Jelentkezz be inkább a KIFF-fel.</string>
     <string name="sign_in_pair_prompt">Ennek az eszköznek (%1$s) a párosítása a másik telefonoddal</string>
-    <string name="sign_in_pair_start">Bejelentkezés a másik telefonoddal</string>
     <string name="sign_in_pair_waiting">Várakozás a másik telefonodra…</string>
     <string name="sign_in_relink_code_expired">A kód lejárt, mielőtt jóváhagytad volna a böngészőben. Próbáld újra.</string>
     <string name="sign_in_relink_didnt_take">Ez a telefon még mindig nem tud jóváhagyni. Próbáld újra, vagy jelentkezz be újra a Beállításokban.</string>

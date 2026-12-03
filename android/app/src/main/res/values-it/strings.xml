@@ -128,7 +128,6 @@
     <string name="approval_security_key_add_plug_in">Collega la tua chiave per aggiungerla.</string>
     <string name="approval_security_key_add_skip">Nessuna chiave? Approva invece sul telefono: quando questo computer ha bisogno del tuo ok, il telefono ti chiede l\'impronta o il volto.</string>
     <string name="approval_security_key_add_title">Aggiungi la tua chiave di sicurezza a questo computer</string>
-    <string name="approval_security_key_add_title_optional">Una chiave di sicurezza per questo computer (facoltativa)</string>
     <string name="approval_security_key_add_what">Una chiave di sicurezza è una piccola chiave USB, come una YubiKey, che approva su questo computer. È facoltativa.</string>
     <string name="approval_security_key_before">Serve la tua chiave di sicurezza: %1$s. Collegala, toccala e inserisci il suo PIN.</string>
     <string name="approval_security_key_enter_pin">Inserisci il PIN della tua chiave di sicurezza. tafs lo chiede ogni volta e non lo salva mai.</string>
@@ -659,7 +658,6 @@
     <string name="chrome_offered_title">Associare questo Chrome?</string>
     <string name="chrome_only_yours">Associa solo un Chrome su un computer davanti a cui ti trovi.</string>
     <string name="chrome_pair">Associa un Chrome</string>
-    <string name="chrome_pair_camera_off">tafs non può usare la fotocamera. Consentilo in Impostazioni, oppure inserisci il codice.</string>
     <string name="chrome_pair_code_gone">Chrome non mostra più quel codice. Mostrane uno nuovo, poi scansionalo.</string>
     <string name="chrome_pair_ended">Non è stato associato nulla. Per riprovare, mostra un nuovo codice in Chrome.</string>
     <string name="chrome_pair_match_no">No</string>
@@ -2520,7 +2518,6 @@
     <string name="sign_in_pair_new_code">Quel codice è scaduto, eccone uno nuovo.</string>
     <string name="sign_in_pair_no_key">Questo %1$s non può conservare una chiave, quindi non si può associare. Accedi invece con KIFF.</string>
     <string name="sign_in_pair_prompt">Associa questo %1$s al tuo altro telefono</string>
-    <string name="sign_in_pair_start">Accedi con il tuo altro telefono</string>
     <string name="sign_in_pair_waiting">In attesa del tuo altro telefono…</string>
     <string name="sign_in_relink_code_expired">Il codice è scaduto prima di essere approvato nel browser. Riprova.</string>
     <string name="sign_in_relink_didnt_take">Questo telefono non può ancora approvare. Riprova, o accedi di nuovo in Impostazioni.</string>

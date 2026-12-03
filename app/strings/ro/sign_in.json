@@ -25,7 +25,6 @@
   "sign_in.pair_new_code": "Codul a expirat, iată unul nou.",
   "sign_in.pair_no_key": "Acest dispozitiv ({device}) nu poate păstra o cheie, așa că nu poate fi asociat. Conectați-vă cu KIFF în schimb.",
   "sign_in.pair_prompt": "Asociați acest dispozitiv ({device}) cu celălalt telefon",
-  "sign_in.pair_start": "Conectați-vă cu celălalt telefon",
   "sign_in.pair_waiting": "Se așteaptă celălalt telefon…",
   "sign_in.relink.code_expired": "Codul a expirat înainte de a fi aprobat în browser. Încercați din nou.",
   "sign_in.relink.didnt_take": "Acest telefon tot nu poate aproba. Încercați din nou sau conectați-vă din nou din Setări.",

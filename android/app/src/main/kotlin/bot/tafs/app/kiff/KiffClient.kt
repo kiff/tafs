@@ -760,11 +760,23 @@ class KiffClient(
 
   /**
    * KIFF's words for a connection's [profile] (KIFF's profile contract, `kiff.words.v1`), with this person's session: the words the owner reads before
-   * approving, checked against their digests here ([ProfileWords.checked]).
+   * approving, checked against their digests here ([ProfileWords.checked]), in [language], the app's own (`?lang=`). English is
+   * asked with none, as before. A language KIFF has no words in (400) is asked again by its language alone ("pt" for "pt-PT"),
+   * then with none: English, drawn and signed as English. What's signed is the language the words carry, never this one.
    */
-  suspend fun profileWords(profile: JsonObject): ProfileWords {
+  suspend fun profileWords(profile: JsonObject, language: String = "en"): ProfileWords {
     // `kiff.words.v2`: the owner's words without KIFF's bookkeeping (no "isn't pinned to a version", and the lost-answer line only
     // where money moves). A KIFF before v2 answers v1, which is still taken.
+    val tags = listOf(language, language.substringBefore('-')).map { it.trim() }
+      .filter { it != "en" && !it.startsWith("en-") && ProfileWords.TAG.matches(it) }.distinct()
+    for (tag in tags) {
+      val answer = try {
+        sendJson("POST", "/v1/profiles/words?v=2&lang=${escaped(tag)}", profile)
+      } catch (e: KiffError.Server) {
+        if (e.status == 400) continue else throw e
+      }
+      return ProfileWords.checked(profile, json.parseToJsonElement(String(answer)).jsonObject)
+    }
     val answer = json.parseToJsonElement(String(sendJson("POST", "/v1/profiles/words?v=2", profile))).jsonObject
     return ProfileWords.checked(profile, answer)
   }

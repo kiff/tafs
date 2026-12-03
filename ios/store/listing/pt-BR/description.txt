@@ -1,0 +1,32 @@
+They taf. You kiff.
+Automatize seu negócio sem perder o controle.
+
+Todo dia as mesmas tarefas se acumulam. Um ticket deixado para o dia seguinte vira um cliente irritado. Um contato que espera um dia compra em outro lugar. Uma entrega atrasada sobre a qual ninguém avisa vira um pedido de reembolso.
+
+Com o tafs, você delega essas tarefas. Conte ao Coach a tarefa com suas palavras, ou escolha uma pronta. O Coach, o assistente de IA do tafs, conecta seus apps e cria um taf: um agente de IA, ou colega de IA, que faz essa tarefa todos os dias. Assim você dedica seu tempo ao trabalho de que realmente gosta.
+
+POR QUE VOCÊ PODE DEIXÁ-LO TRABALHAR
+Cada taf trabalha com um Card que você assina: o que ele faz sozinho, o que pergunta antes e o que nunca faz. O KIFF confere cada ação com o Card, fora da IA, antes que ela chegue aos seus apps. Nenhum prompt muda um limite, nem mesmo um truque em um email. Tudo o que é importante espera seu sim no seu celular, com Face ID ou Touch ID. Sem resposta, é não.
+
+TAREFAS QUE VOCÊ PODE DELEGAR HOJE
+• Nenhum ticket fica esperando: confirma o recebimento de cada ticket de suporte no mesmo dia e passa para você tudo o que prometa dinheiro.
+• Nunca perca um contato por responder tarde: transforma cada novo envio do formulário em uma oportunidade e manda uma primeira resposta em menos de uma hora.
+• Avise os clientes antes que perguntem: avisa quando uma entrega atrasa. Um reenvio espera seu sim.
+• Mantenha os clientes que cancelam: oferece o que o seu Card permite, e todo o resto espera por você.
+Vem mais por aí: responder a perguntas sobre pedidos da sua loja, dar os apps a quem entra e tirá-los de quem sai, agendamentos e recibos. Cada limite é seu para mudar.
+
+O QUE VOCÊ VÊ
+• Precisa de você: o que espera seu sim.
+• Registro: tudo o que seus tafs fizeram, do mais recente ao mais antigo, com um recibo para cada ação que foi adiante.
+• Chat: pergunte a um taf o que ele fez, ou diga como fazer de outro jeito, e acompanhe o trabalho enquanto acontece.
+• Você decide o que aconteceu de verdade: quando um app não consegue confirmar que uma ação foi feita, o tafs pergunta «Isto aconteceu?». Nada é dado como feito por suposição.
+
+SEUS DADOS
+O taf nunca vê suas senhas nem seus tokens. As aprovações são assinadas com uma chave guardada no hardware seguro do seu celular. Bloquear interrompe um taf, ou todos, com um toque. Sem anúncios, sem rastreadores. Exclua sua conta no app, em Conta, ou consulte kiff.dev/pt/privacy#delete-account.
+
+PLANOS
+Solo, com 500 créditos por mês, Solo Plus e Solo Max, com 3.000 e 12.000 créditos por mês, e pacotes de créditos que nunca expiram, todos comprados no app pela App Store. Cada execução de um taf usa créditos pela IA que usou. Uma verificação tranquila, quando não há nada de novo, não custa nada. O Coach está incluído: o suficiente para configurar cerca de 4 novos trabalhos por mês. Depois disso, a ajuda do Coach usa seus créditos. Não há período de teste gratuito.
+
+Termos de Uso (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Termos do tafs: https://kiff.dev/pt/terms
+Privacidade: https://kiff.dev/pt/privacy

@@ -68,7 +68,8 @@
     "words version": "a check's reason, for the logs",
     "profile digest": "a check's reason, for the logs",
     "words digest": "a check's reason, for the logs",
-    "no lines": "a check's reason, for the logs"
+    "no lines": "a check's reason, for the logs",
+    "words language": "a check's reason, for the logs"
   },
   "kiff/SecretStore.kt": {
     "AndroidKeyStore": "the key store's name"

@@ -15,7 +15,6 @@
   "chrome.offered_title": "Ta çiftoni këtë Chrome?",
   "chrome.only_yours": "Çiftoni vetëm një Chrome në një kompjuter para të cilit jeni.",
   "chrome.pair": "Çiftoni një Chrome",
-  "chrome.pair_camera_off": "tafs nuk mund ta përdorë kamerën. Lejojeni te Cilësimet, ose shkruani kodin.",
   "chrome.pair_code_gone": "Chrome nuk e shfaq më atë kod. Shfaqni një të ri, pastaj skanojeni.",
   "chrome.pair_ended": "Asgjë nuk u çiftua. Për të provuar sërish, shfaqni një kod të ri në Chrome.",
   "chrome.pair_match_no": "Jo",

@@ -15,7 +15,6 @@
   "chrome.offered_title": "Bu Chrome eşleştirilsin mi?",
   "chrome.only_yours": "Yalnızca başında olduğunuz bir bilgisayardaki Chrome'u eşleştirin.",
   "chrome.pair": "Chrome eşleştir",
-  "chrome.pair_camera_off": "tafs kamerayı kullanamıyor. Ayarlar'da izin verin ya da kodu yazın.",
   "chrome.pair_code_gone": "Chrome artık o kodu göstermiyor. Yeni bir kod gösterin, sonra tarayın.",
   "chrome.pair_ended": "Hiçbir şey eşleştirilmedi. Yeniden denemek için Chrome'da yeni bir kod gösterin.",
   "chrome.pair_match_no": "Hayır",

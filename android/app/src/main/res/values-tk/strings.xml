@@ -128,7 +128,6 @@
     <string name="approval_security_key_add_plug_in">Goşmak üçin açaryňyzy dakyň.</string>
     <string name="approval_security_key_add_skip">Açaryňyz ýokmy? Ýerine telefonyňyzda tassyklaň: bu kompýutere razylygyňyz gerek bolanda, telefonyňyz barmak yzyňyzy ýa-da ýüzüňizi soraýar.</string>
     <string name="approval_security_key_add_title">Howpsuzlyk açaryňyzy bu kompýutere goşuň</string>
-    <string name="approval_security_key_add_title_optional">Bu kompýuter üçin howpsuzlyk açary (hökmany däl)</string>
     <string name="approval_security_key_add_what">Howpsuzlyk açary bu kompýuterde tassyklamak üçin ulanylýan, YubiKey ýaly kiçijik USB açardyr. Ol hökmany däl.</string>
     <string name="approval_security_key_before">Muňa howpsuzlyk açaryňyz gerek: %1$s. Ony dakyň, soňra oňa degiň we PIN-ini giriziň.</string>
     <string name="approval_security_key_enter_pin">Howpsuzlyk açaryňyzyň PIN-ini giriziň. tafs ony her gezek soraýar we hiç haçan saklamaýar.</string>
@@ -659,7 +658,6 @@
     <string name="chrome_offered_title">Bu Chrome-y goşalaýarsyňyzmy?</string>
     <string name="chrome_only_yours">Diňe özüňiziň başynda oturan kompýuteriňizdäki Chrome-y goşalaň.</string>
     <string name="chrome_pair">Chrome goşalaň</string>
-    <string name="chrome_pair_camera_off">tafs kamerany ulanyp bilmeýär. Sazlamalarda rugsat beriň ýa-da kody ýazyň.</string>
     <string name="chrome_pair_code_gone">Chrome indi ol kody görkezmeýär. Täzesini görkeziň, soňra skanirläň.</string>
     <string name="chrome_pair_ended">Hiç zat goşalanmady. Täzeden synanyşmak üçin Chrome-da täze kod görkeziň.</string>
     <string name="chrome_pair_match_no">Ýok</string>
@@ -2520,7 +2518,6 @@
     <string name="sign_in_pair_new_code">Şol koduň möhleti gutardy, şonuň üçin ine täzesi.</string>
     <string name="sign_in_pair_no_key">Bu %1$s açar saklap bilmeýär, şonuň üçin goşalanyp bilinmeýär. Ýerine KIFF bilen giriň.</string>
     <string name="sign_in_pair_prompt">Bu %1$s-i beýleki telefonyňyz bilen goşalaň</string>
-    <string name="sign_in_pair_start">Beýleki telefonyňyz bilen giriň</string>
     <string name="sign_in_pair_waiting">Beýleki telefonyňyza garaşylýar…</string>
     <string name="sign_in_relink_code_expired">Kod brauzeriňizde tassyklanmanka möhleti gutardy. Täzeden synanyşyň.</string>
     <string name="sign_in_relink_didnt_take">Bu telefon henizem tassyklap bilmeýär. Täzeden synanyşyň, ýa-da Sazlamalarda täzeden giriň.</string>

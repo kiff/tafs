@@ -132,7 +132,6 @@
     <string name="approval_security_key_add_plug_in">أدخل مفتاحك لإضافته.</string>
     <string name="approval_security_key_add_skip">ليس لديك مفتاح؟ وافق على هاتفك بدلًا من ذلك: عندما يحتاج هذا الكمبيوتر إلى موافقتك، يطلب هاتفك بصمة إصبعك أو وجهك.</string>
     <string name="approval_security_key_add_title">أضف مفتاح الأمان إلى هذا الكمبيوتر</string>
-    <string name="approval_security_key_add_title_optional">مفتاح أمان لهذا الكمبيوتر (اختياري)</string>
     <string name="approval_security_key_add_what">مفتاح الأمان مفتاح USB صغير، مثل YubiKey، توافق به على هذا الكمبيوتر. وهو اختياري.</string>
     <string name="approval_security_key_before">يتطلب هذا مفتاح الأمان الخاص بك: %1$s. وصّله ثم المسه وأدخل رمز PIN الخاص به.</string>
     <string name="approval_security_key_enter_pin">أدخل رمز PIN الخاص بمفتاح الأمان. يطلبه tafs في كل مرة ولا يخزنه أبدًا.</string>
@@ -791,7 +790,6 @@
     <string name="chrome_offered_title">إقران هذا الـ Chrome؟</string>
     <string name="chrome_only_yours">اقرن فقط Chrome على كمبيوتر أنت أمامه.</string>
     <string name="chrome_pair">إقران Chrome</string>
-    <string name="chrome_pair_camera_off">لا يستطيع tafs استخدام الكاميرا. اسمح بذلك في الإعدادات، أو اكتب الرمز.</string>
     <string name="chrome_pair_code_gone">لم يعد Chrome يعرض ذلك الرمز. اعرض رمزًا جديدًا، ثم امسحه.</string>
     <string name="chrome_pair_ended">لم يُقرن شيء. لتحاول مرة أخرى، اعرض رمزًا جديدًا في Chrome.</string>
     <string name="chrome_pair_match_no">لا</string>
@@ -2792,7 +2790,6 @@
     <string name="sign_in_pair_new_code">انتهت صلاحية ذلك الرمز، وهذا رمز جديد.</string>
     <string name="sign_in_pair_no_key">لا يستطيع هذا الجهاز (%1$s) حفظ مفتاح فلا يمكن إقرانه. سجّل الدخول عبر KIFF بدلًا من ذلك.</string>
     <string name="sign_in_pair_prompt">إقران هذا الجهاز (%1$s) مع هاتفك الآخر</string>
-    <string name="sign_in_pair_start">سجّل الدخول بهاتفك الآخر</string>
     <string name="sign_in_pair_waiting">بانتظار هاتفك الآخر…</string>
     <string name="sign_in_relink_code_expired">انتهت صلاحية الرمز قبل أن تتم الموافقة عليه في متصفحك. حاول مرة أخرى.</string>
     <string name="sign_in_relink_didnt_take">ما زال هذا الهاتف لا يستطيع الموافقة. حاول مرة أخرى، أو سجّل الدخول مرة أخرى من الإعدادات.</string>

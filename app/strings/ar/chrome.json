@@ -15,7 +15,6 @@
   "chrome.offered_title": "إقران هذا الـ Chrome؟",
   "chrome.only_yours": "اقرن فقط Chrome على كمبيوتر أنت أمامه.",
   "chrome.pair": "إقران Chrome",
-  "chrome.pair_camera_off": "لا يستطيع tafs استخدام الكاميرا. اسمح بذلك في الإعدادات، أو اكتب الرمز.",
   "chrome.pair_code_gone": "لم يعد Chrome يعرض ذلك الرمز. اعرض رمزًا جديدًا، ثم امسحه.",
   "chrome.pair_ended": "لم يُقرن شيء. لتحاول مرة أخرى، اعرض رمزًا جديدًا في Chrome.",
   "chrome.pair_match_no": "لا",
