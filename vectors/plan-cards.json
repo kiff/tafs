@@ -1,0 +1,1895 @@
+{
+  "about": "What every app's plan screen draws on each plan card (app 1.1's single list), from KIFF's offering and what the store holds. Each case starts from a case of vectors/offering-buy.json (`from`: its contract, its pointers and its store), whose `expect.draw` decides each item's draw; a case may then set and remove more pointers on that answer (RFC 6901, set first, then remove in the order given) that never change a draw, and say which products the store priced (`priced`, the store's product ids; absent: every one). Packs aren't plan cards and aren't here. `expect.cards` is each plan KIFF lists, in KIFF's order: `slot` is what's in the button's place, one per card and never empty: `choose` (one full-width filled Choose, the same on every card, with \"Cancel anytime\" under it), `current` (\"Current plan\"), `billed_elsewhere` (KIFF's words.billed_elsewhere, where another channel bills the account's plan and KIFF sent it), `cancel_first` (KIFF's words.cancel_first, on kiff.dev while kiff.dev bills the plan), `not_priced` (the app's line: the store hasn't priced this plan for this account), or `not_available` (the app's line, \"Not available here right now\", for any other card drawn none: KIFF's own line wins wherever it sends one). `cancel_anytime` is true on `choose` only. `price` is \"store\" in a store's channel (the store's own price string), else KIFF's price.text, null without one. `everything_in` is the plan before it when this plan builds on it: the plan before has lines (`included`) and at most one of them is missing here, and only its credits line (the one starting with its `line`); then `lines` are this plan's lines the plan before doesn't have, in KIFF's order, under \"Everything in {plan before}, plus:\" (with none, no heading either); otherwise `everything_in` is null and `lines` are all it includes. No card draws a badge, a bar, a price per 1,000 or a featured outline, whatever KIFF sends. With no plan listed, `cards` is [] and `none` says whether KIFF's words.none is drawn in their place. No words: the lines are KIFF's and the apps' own.",
+  "cases": [
+    {
+      "name": "Google Play: an upgrade replaces the current plan's subscription",
+      "from": "Google Play: an upgrade replaces the current plan's subscription",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_max",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Google Play: a trial Play offers changes nothing drawn or bought",
+      "from": "Google Play: a trial Play offers changes nothing drawn or bought",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_max",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Google Play: this Play account doesn't hold the current plan's subscription, so nothing is bought",
+      "from": "Google Play: this Play account doesn't hold the current plan's subscription, so nothing is bought",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_max",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Google Play: Play holds another product than the current plan's, so nothing is bought",
+      "from": "Google Play: Play holds another product than the current plan's, so nothing is bought",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_max",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Google Play: Play holds the current plan for another KIFF account, so nothing is bought",
+      "from": "Google Play: Play holds the current plan for another KIFF account, so nothing is bought",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_max",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Google Play: a plan kiff.dev bills draws no plan Choose, even with buy set; packs stay",
+      "from": "Google Play: a plan kiff.dev bills draws no plan Choose, even with buy set; packs stay",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "not_available",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "not_available",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "Google Play: a plan the App Store bills draws no plan Choose, even with buy set; packs stay",
+      "from": "Google Play: a plan the App Store bills draws no plan Choose, even with buy set; packs stay",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "not_available",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "not_available",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "Google Play: the current plan isn't listed (KIFF before the current plan was always listed), so no plan draws Choose",
+      "from": "Google Play: the current plan isn't listed (KIFF before the current plan was always listed), so no plan draws Choose",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo_plus",
+            "slot": "not_available",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "3,000 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "not_available",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "Google Play: every other item switched off, the current plan alone is listed",
+      "from": "Google Play: every other item switched off, the current plan alone is listed",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "Google Play: the current plan has no product in this channel, so no plan draws Choose",
+      "from": "Google Play: the current plan has no product in this channel, so no plan draws Choose",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "not_available",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "not_available",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "Google Play: a replacement mode the apps don't know draws no Choose",
+      "from": "Google Play: a replacement mode the apps don't know draws no Choose",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "not_available",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Google Play: a plan change with no replacement mode draws no Choose",
+      "from": "Google Play: a plan change with no replacement mode draws no Choose",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_max",
+            "slot": "not_available",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "Google Play: a plan KIFF lists for sale with no product draws no Choose",
+      "from": "Google Play: a plan KIFF lists for sale with no product draws no Choose",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_max",
+            "slot": "not_available",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "Google Play: a plan without KIFF's buy draws no Choose",
+      "from": "Google Play: a plan without KIFF's buy draws no Choose",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "not_available",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Google Play: a downgrade from Solo Max waits for the renewal",
+      "from": "Google Play: a downgrade from Solo Max waits for the renewal",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_plus",
+            "slot": "not_available",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "current",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "Google Play: a pack is bought on its own, whatever Play holds",
+      "from": "Google Play: a pack is bought on its own, whatever Play holds",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_max",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Google Play: nothing on sale",
+      "from": "Google Play: nothing on sale",
+      "expect": {
+        "cards": [],
+        "none": true
+      }
+    },
+    {
+      "name": "App Store: with no plan, a plan is bought fresh",
+      "from": "App Store: with no plan, a plan is bought fresh",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_max",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "App Store: a trial changes nothing drawn or bought",
+      "from": "App Store: a trial changes nothing drawn or bought",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_max",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "App Store: an upgrade from a plan the App Store bills replaces it",
+      "from": "App Store: an upgrade from a plan the App Store bills replaces it",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_max",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "App Store: this Apple Account doesn't hold the current plan, so nothing is bought",
+      "from": "App Store: this Apple Account doesn't hold the current plan, so nothing is bought",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_max",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "App Store: a plan Google Play bills draws no plan Choose; packs stay",
+      "from": "App Store: a plan Google Play bills draws no plan Choose; packs stay",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "billed_elsewhere",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "billed_elsewhere",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "App Store: a plan Google Play bills draws no plan Choose, even with buy set",
+      "from": "App Store: a plan Google Play bills draws no plan Choose, even with buy set",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "billed_elsewhere",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "billed_elsewhere",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "App Store: billed by Google Play draws no plan Choose even without KIFF's billed_elsewhere line",
+      "from": "App Store: billed by Google Play draws no plan Choose even without KIFF's billed_elsewhere line",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "not_available",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "not_available",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "App Store: a plan billed by contract draws no plan Choose, even with buy set",
+      "from": "App Store: a plan billed by contract draws no plan Choose, even with buy set",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "billed_elsewhere",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "billed_elsewhere",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "App Store: this Apple Account holds another product than the current plan's, so nothing is bought",
+      "from": "App Store: this Apple Account holds another product than the current plan's, so nothing is bought",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_max",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "App Store: a plan kiff.dev bills draws no plan Choose, even with buy set; packs stay",
+      "from": "App Store: a plan kiff.dev bills draws no plan Choose, even with buy set; packs stay",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "billed_elsewhere",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "billed_elsewhere",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "App Store: the current plan isn't listed, so no plan draws Choose",
+      "from": "App Store: the current plan isn't listed, so no plan draws Choose",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo_plus",
+            "slot": "not_available",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "3,000 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "not_available",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "App Store: the current plan has no App Store product, so no plan draws Choose",
+      "from": "App Store: the current plan has no App Store product, so no plan draws Choose",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "not_available",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "not_available",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "App Store: a plan KIFF lists for sale with no product draws no Choose",
+      "from": "App Store: a plan KIFF lists for sale with no product draws no Choose",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_max",
+            "slot": "not_available",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "App Store: a plan without KIFF's buy draws no Choose",
+      "from": "App Store: a plan without KIFF's buy draws no Choose",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "not_available",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "App Store: a pack is bought on its own, whatever the Apple Account holds",
+      "from": "App Store: a pack is bought on its own, whatever the Apple Account holds",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "billed_elsewhere",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "billed_elsewhere",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "App Store: nothing on sale",
+      "from": "App Store: nothing on sale",
+      "expect": {
+        "cards": [],
+        "none": false
+      }
+    },
+    {
+      "name": "kiff.dev: with no plan, a plan is bought at checkout",
+      "from": "kiff.dev: with no plan, a plan is bought at checkout",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "choose",
+            "price": "€12.49",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "€49",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_max",
+            "slot": "choose",
+            "price": "€149",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "kiff.dev: on a plan kiff.dev bills, no other plan draws Choose",
+      "from": "kiff.dev: on a plan kiff.dev bills, no other plan draws Choose",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "€12.49",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "cancel_first",
+            "price": "€49",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "cancel_first",
+            "price": "€149",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "kiff.dev: checkout never changes a plan, even with buy set",
+      "from": "kiff.dev: checkout never changes a plan, even with buy set",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "€12.49",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "cancel_first",
+            "price": "€49",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "cancel_first",
+            "price": "€149",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "kiff.dev: the current plan with its price not pinned is still current",
+      "from": "kiff.dev: the current plan with its price not pinned is still current",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": null,
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "cancel_first",
+            "price": "€49",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "cancel_first",
+            "price": "€149",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "kiff.dev: a pack is bought at checkout",
+      "from": "kiff.dev: a pack is bought at checkout",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "€12.49",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "cancel_first",
+            "price": "€49",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "cancel_first",
+            "price": "€149",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "kiff.dev: a plan Google Play bills draws no plan Choose, even with buy set",
+      "from": "kiff.dev: a plan Google Play bills draws no plan Choose, even with buy set",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "€12.49",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "billed_elsewhere",
+            "price": "€49",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "billed_elsewhere",
+            "price": "€149",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "kiff.dev: billed by Google Play draws no plan Choose even without KIFF's billed_elsewhere line",
+      "from": "kiff.dev: billed by Google Play draws no plan Choose even without KIFF's billed_elsewhere line",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "€12.49",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "not_available",
+            "price": "€49",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "not_available",
+            "price": "€149",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "kiff.dev: a plan the App Store bills draws no plan Choose, even with buy set",
+      "from": "kiff.dev: a plan the App Store bills draws no plan Choose, even with buy set",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "€12.49",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "billed_elsewhere",
+            "price": "€49",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "billed_elsewhere",
+            "price": "€149",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "kiff.dev: a plan billed by contract draws no plan Choose, even with buy set",
+      "from": "kiff.dev: a plan billed by contract draws no plan Choose, even with buy set",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "current",
+            "price": "€12.49",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_plus",
+            "slot": "billed_elsewhere",
+            "price": "€49",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "billed_elsewhere",
+            "price": "€149",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "kiff.dev: a plan without KIFF's buy draws no Choose",
+      "from": "kiff.dev: a plan without KIFF's buy draws no Choose",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "choose",
+            "price": "€12.49",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_plus",
+            "slot": "not_available",
+            "price": "€49",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          },
+          {
+            "id": "solo_max",
+            "slot": "choose",
+            "price": "€149",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "kiff.dev: a plan KIFF lists for sale with no product draws no Choose",
+      "from": "kiff.dev: a plan KIFF lists for sale with no product draws no Choose",
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "choose",
+            "price": "€12.49",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "€49",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_max",
+            "slot": "not_available",
+            "price": "€149",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "kiff.dev: nothing on sale",
+      "from": "kiff.dev: nothing on sale",
+      "expect": {
+        "cards": [],
+        "none": false
+      }
+    },
+    {
+      "name": "App Store: the App Store hasn't priced Solo Max for this Apple Account, so its card says so in the button's place",
+      "from": "App Store: with no plan, a plan is bought fresh",
+      "priced": [
+        "bot.tafs.solo.monthly",
+        "bot.tafs.soloplus.monthly"
+      ],
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_max",
+            "slot": "not_priced",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "A plan that drops a line besides the credits one gets no heading and lists everything it includes",
+      "from": "App Store: with no plan, a plan is bought fresh",
+      "remove": [
+        "/items/1/included/1"
+      ],
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "3,000 credits a month for your tafs' runs",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_max",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month"
+            ],
+            "cancel_anytime": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "A plan with the same lines as the one before adds nothing: no heading and no lines, never a heading over nothing",
+      "from": "App Store: with no plan, a plan is bought fresh",
+      "set": {
+        "/items/1/included": [
+          "500 credits a month for your tafs' runs",
+          "Coach, to set up about 4 new jobs a month",
+          "A run that fails on our side, and a trial of a new version, use no credits",
+          "Packs of credits on top, when a month runs out"
+        ]
+      },
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": null,
+            "lines": [],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_max",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "12,000 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "The plan before with no lines: no heading, and the card lists all it includes",
+      "from": "kiff.dev: with no plan, a plan is bought at checkout",
+      "set": {
+        "/items/0/included": []
+      },
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "choose",
+            "price": "€12.49",
+            "everything_in": null,
+            "lines": [],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "€49",
+            "everything_in": null,
+            "lines": [
+              "3,000 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ],
+            "cancel_anytime": true
+          },
+          {
+            "id": "solo_max",
+            "slot": "choose",
+            "price": "€149",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ],
+            "cancel_anytime": true
+          }
+        ]
+      }
+    }
+  ]
+}
