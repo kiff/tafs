@@ -15,7 +15,6 @@
   "chrome.offered_title": "এই Chrome জোড়া লাগাবেন?",
   "chrome.only_yours": "শুধু আপনি যে কম্পিউটারে আছেন তার Chrome জোড়া লাগান।",
   "chrome.pair": "একটি Chrome জোড়া লাগান",
-  "chrome.pair_camera_off": "tafs ক্যামেরা ব্যবহার করতে পারছে না। সেটিংসে অনুমতি দিন, বা কোডটি লিখুন।",
   "chrome.pair_code_gone": "Chrome আর সেই কোড দেখাচ্ছে না। নতুন কোড দেখান, তারপর স্ক্যান করুন।",
   "chrome.pair_ended": "কিছুই জোড়া লাগানো হয়নি। আবার চেষ্টা করতে Chrome-এ নতুন কোড দেখান।",
   "chrome.pair_match_no": "না",

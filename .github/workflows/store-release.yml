@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "release (an approved version held for manual release goes live) or submit (manual release set and read back, then submitted for review)"
+        description: "prepare (make the version, manual release, attach the build, What's New from ios/store/whats-new/<version>/), listing (each locale's name, subtitle, description, keywords and promotional text from ios/store/listing/<locale>/, never submitted), version-listing (the same, without name and subtitle and without any locale the app isn't named in yet, for when the app info is locked by another version's review), submit (manual release read back, then submitted for review) or release (an approved version held for manual release goes live)"
         type: choice
-        options: [release, submit]
+        options: [prepare, listing, version-listing, submit, release]
         required: true
       platform:
         description: "IOS (iPhone and iPad) or MAC_OS"
@@ -26,6 +26,18 @@ on:
         description: "The version again: anything else does nothing"
         type: string
         required: true
+      build:
+        description: "prepare only: the TestFlight build number to attach (4792)"
+        type: string
+        required: false
+      locales:
+        description: "listing and version-listing only: the App Store Connect locales to write, comma-separated (fr-FR,ja); empty writes every folder under ios/store/listing/"
+        type: string
+        required: false
+      products:
+        description: "submit only: the new subscriptions that go in with the version, by product id, comma-separated (bot.tafs.soloplus.monthly,bot.tafs.solomax.monthly). Any subscription ready to submit and not named stops the run."
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -52,8 +64,14 @@ jobs:
           PLATFORM: ${{ inputs.platform }}
           VERSION: ${{ inputs.version }}
           CONFIRM: ${{ inputs.confirm }}
+          BUILD: ${{ inputs.build }}
+          PRODUCTS: ${{ inputs.products }}
+          LOCALES: ${{ inputs.locales }}
         run: |
-          [[ "$MODE" == release || "$MODE" == submit ]] || { echo "::error::mode is release or submit"; exit 1; }
+          [[ -z "$LOCALES" || "$LOCALES" =~ ^[a-z]{2,3}(-[A-Za-z]{2,4})?(,[a-z]{2,3}(-[A-Za-z]{2,4})?)*$ ]] || { echo "::error::locales are App Store Connect codes, comma-separated"; exit 1; }
+          [[ -z "$PRODUCTS" || "$PRODUCTS" =~ ^[a-z0-9][a-z0-9.]{0,99}(,[a-z0-9][a-z0-9.]{0,99})*$ ]] || { echo "::error::products are product ids, comma-separated"; exit 1; }
+          [[ "$MODE" == release || "$MODE" == submit || "$MODE" == prepare || "$MODE" == listing || "$MODE" == version-listing ]] || { echo "::error::mode is prepare, listing, version-listing, submit or release"; exit 1; }
+          if [[ "$MODE" == prepare ]]; then [[ "$BUILD" =~ ^[0-9]{1,9}$ ]] || { echo "::error::prepare needs the build number"; exit 1; }; fi
           [[ "$PLATFORM" == IOS || "$PLATFORM" == MAC_OS ]] || { echo "::error::platform is IOS or MAC_OS"; exit 1; }
           [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || { echo "::error::the version reads like 1.0.1"; exit 1; }
           [[ "$CONFIRM" == "$VERSION" ]] || { echo "::error::the confirmation doesn't match the version: nothing was done"; exit 1; }
@@ -61,6 +79,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: listing has its text in the repository
+        if: inputs.mode == 'listing' || inputs.mode == 'version-listing'
+        run: |
+          ls -d ios/store/listing/*/ >/dev/null 2>&1 || { echo "::error::no ios/store/listing/<locale>/: nothing was written"; exit 1; }
+
+      - name: prepare has its What's New in the repository
+        if: inputs.mode == 'prepare'
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          ls "ios/store/whats-new/$VERSION/"*.txt >/dev/null 2>&1 || { echo "::error::no ios/store/whats-new/$VERSION/<locale>.txt: nothing was prepared"; exit 1; }
 
       - name: Write the App Store Connect key
         env:
@@ -79,9 +109,12 @@ jobs:
           PLATFORM: ${{ inputs.platform }}
           VERSION: ${{ inputs.version }}
           CONFIRM: ${{ inputs.confirm }}
+          BUILD: ${{ inputs.build }}
+          PRODUCTS: ${{ inputs.products }}
+          LOCALES: ${{ inputs.locales }}
         run: |
           set -o pipefail
-          ruby ios/scripts/asc-release.rb "$MODE" "$PLATFORM" "$VERSION" "$CONFIRM" | tee "$RUNNER_TEMP/release.txt"
+          ruby ios/scripts/asc-release.rb "$MODE" "$PLATFORM" "$VERSION" "$CONFIRM" "$BUILD" "ios/store/whats-new/$VERSION" "$PRODUCTS" "ios/store/listing" "ios/store/whats-new/$VERSION" "$LOCALES" | tee "$RUNNER_TEMP/release.txt"
           { echo '```'; cat "$RUNNER_TEMP/release.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove the key

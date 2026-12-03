@@ -118,7 +118,6 @@
     <string name="approval_security_key_add_plug_in">Plug in your key to add it.</string>
     <string name="approval_security_key_add_skip">No key? Approve on your phone instead: when this computer needs your OK, your phone asks for your fingerprint or face.</string>
     <string name="approval_security_key_add_title">Add your security key to this computer</string>
-    <string name="approval_security_key_add_title_optional">A security key for this computer (optional)</string>
     <string name="approval_security_key_add_what">A security key is a small USB key, such as a YubiKey, that approves things on this computer. It\'s optional.</string>
     <string name="approval_security_key_before">This needs your security key: %1$s. Plug it in, then touch it and enter its PIN.</string>
     <string name="approval_security_key_enter_pin">Enter your security key\'s PIN. tafs asks for it each time and never stores it.</string>
@@ -649,7 +648,6 @@
     <string name="chrome_offered_title">Pair this Chrome?</string>
     <string name="chrome_only_yours">Pair only a Chrome on a computer you\'re at.</string>
     <string name="chrome_pair">Pair a Chrome</string>
-    <string name="chrome_pair_camera_off">tafs can\'t use the camera. Allow it in Settings, or type the code.</string>
     <string name="chrome_pair_code_gone">Chrome no longer shows that code. Show a new code, then scan it.</string>
     <string name="chrome_pair_ended">Nothing was paired. To try again, show a new code in Chrome.</string>
     <string name="chrome_pair_match_no">No</string>
@@ -2488,7 +2486,6 @@
     <string name="sign_in_pair_new_code">That code expired, so here\'s a new one.</string>
     <string name="sign_in_pair_no_key">This %1$s can\'t hold a key, so it can\'t be paired. Sign in with KIFF instead.</string>
     <string name="sign_in_pair_prompt">Pair this %1$s with your other phone</string>
-    <string name="sign_in_pair_start">Sign in with your other phone</string>
     <string name="sign_in_pair_waiting">Waiting for your other phone…</string>
     <string name="sign_in_relink_code_expired">The code expired before it was approved in your browser. Try again.</string>
     <string name="sign_in_relink_didnt_take">This phone still can\'t approve. Try again, or sign in again in Settings.</string>

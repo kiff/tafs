@@ -1729,8 +1729,31 @@ tested against canned answers (`test_asc_status.rb`, in `ios.yml`'s tests).
 does the two steps that otherwise need someone signed in to App Store Connect. It's `ios/scripts/asc-release.rb`, tested against
 canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
 
+- **`prepare`:** makes the version with `releaseType: MANUAL` from the start (or takes one still `PREPARE_FOR_SUBMISSION`),
+  attaches the TestFlight build named by its number (`VALID` only), and sets What's New in each locale from
+  `ios/store/whats-new/<version>/<locale>.txt` (App Store Connect's locale codes), then reads all three back. A locale the version
+  has no localization for stops it before any What's New is set. Screenshots stay in App Store Connect.
 - **`release`:** a version Apple approved and manual release held (`PENDING_DEVELOPER_RELEASE`) goes live. Any other state stops
   with the state, and nothing is sent.
+- **`listing`:** writes the store listing for every locale folder under `ios/store/listing/<locale>/` (`name.txt` and
+  `subtitle.txt` to the app info's localization; `description.txt`, `keywords.txt` and `promotional_text.txt` to the version's,
+  with What's New from `ios/store/whats-new/<version>/<locale>.txt`). A locale App Store Connect doesn't have yet is created.
+  Every field is checked against App Store Connect's limit (30, 30, 4,000, 100 UTF-8 bytes for keywords, 170) before any is
+  written, and every folder must be an App Store Connect locale (`locales` narrows the run to some); an absent file
+  leaves that field as it is, an empty one is refused. The version must still be `PREPARE_FOR_SUBMISSION`; every field is
+  read back, and nothing is submitted. The app info is one for the whole app (iPhone, iPad and the Mac App Store build), so
+  while another version is in review it isn't open to edit: `listing` then stops before writing anything and names the app
+  infos' states.
+- **`version-listing`:** the same, for that case: only the version's fields (description, keywords, promotional text, What's
+  New). Name and subtitle are left as they are, and so is any locale the app isn't named in yet, since App Store Connect
+  takes a version's text only in a locale the app has a name in. The log says each one held. Run `listing` once the app
+  info is open again.
+- **New subscriptions go in with their version:** `submit` takes `products`, the subscriptions' product ids. Each one named
+  must be `READY_TO_SUBMIT` and is submitted (`subscriptionSubmissions`) before the version, then read back. Any subscription
+  `READY_TO_SUBMIT` that isn't named stops the run before anything is written, so a version never goes to review without a
+  product it sells. After the submit, the run fails unless each named one reads back `WAITING_FOR_REVIEW` or `IN_REVIEW`.
+  If a run stopped partway (one subscription submitted, the next refused), the first is no longer ready, so a re-run
+  naming both stops: name only the ones left.
 - **`submit`:** a staged version (`PREPARE_FOR_SUBMISSION`, with a build) gets `releaseType: MANUAL`, read back before anything
   else (a version that doesn't read MANUAL is never submitted), then goes into a new review submission, or the open one
   if it holds nothing, or this version alone; an open one holding anything else stops the run, since it would go to review too.

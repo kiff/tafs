@@ -58,7 +58,6 @@
   "approval.security_key.add_plug_in": "जोड़ने के लिए अपनी कुंजी लगाएँ।",
   "approval.security_key.add_skip": "कुंजी नहीं है? इसके बजाय अपने फ़ोन पर मंज़ूर करें: जब इस कंप्यूटर को आपकी मंज़ूरी चाहिए, आपका फ़ोन आपका फ़िंगरप्रिंट या चेहरा माँगता है।",
   "approval.security_key.add_title": "अपनी सुरक्षा कुंजी इस कंप्यूटर में जोड़ें",
-  "approval.security_key.add_title_optional": "इस कंप्यूटर के लिए सुरक्षा कुंजी (वैकल्पिक)",
   "approval.security_key.add_what": "सुरक्षा कुंजी एक छोटी USB कुंजी है, जैसे YubiKey, जिससे आप इस कंप्यूटर पर मंज़ूरी देते हैं। यह वैकल्पिक है।",
   "approval.security_key.before": "इसके लिए आपकी सुरक्षा कुंजी चाहिए: {act}। उसे लगाएँ, फिर उसे छुएँ और उसका PIN दर्ज करें।",
   "approval.security_key.enter_pin": "अपनी सुरक्षा कुंजी का PIN दर्ज करें। tafs हर बार उसे माँगता है और कभी सहेजता नहीं।",

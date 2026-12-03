@@ -25,7 +25,6 @@
   "sign_in.pair_new_code": "Ai kod skadoi, ndaj ja një i ri.",
   "sign_in.pair_no_key": "Kjo pajisje ({device}) nuk mund të mbajë çelës, ndaj nuk mund të çiftohet. Hyni me KIFF në vend të kësaj.",
   "sign_in.pair_prompt": "Çiftoni këtë pajisje ({device}) me telefonin tuaj tjetër",
-  "sign_in.pair_start": "Hyni me telefonin tuaj tjetër",
   "sign_in.pair_waiting": "Po pritet telefoni juaj tjetër…",
   "sign_in.relink.code_expired": "Kodi skadoi para se të miratohej në shfletuesin tuaj. Provoni sërish.",
   "sign_in.relink.didnt_take": "Ky telefon ende nuk mund të miratojë. Provoni sërish, ose hyni sërish te Cilësimet.",

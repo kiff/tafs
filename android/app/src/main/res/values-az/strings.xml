@@ -118,7 +118,6 @@
     <string name="approval_security_key_add_plug_in">Əlavə etmək üçün açarınızı taxın.</string>
     <string name="approval_security_key_add_skip">Açarınız yoxdur? Əvəzində telefonunuzda təsdiq edin: bu kompüterə razılığınız lazım olanda telefonunuz barmaq izinizi və ya üzünüzü istəyir.</string>
     <string name="approval_security_key_add_title">Təhlükəsizlik açarınızı bu kompüterə əlavə edin</string>
-    <string name="approval_security_key_add_title_optional">Bu kompüter üçün təhlükəsizlik açarı (istəyə bağlı)</string>
     <string name="approval_security_key_add_what">Təhlükəsizlik açarı bu kompüterdə təsdiq etdiyiniz, YubiKey kimi kiçik USB açardır. İstəyə bağlıdır.</string>
     <string name="approval_security_key_before">Bunun üçün təhlükəsizlik açarınız lazımdır: %1$s. Onu qoşun, toxunun və PIN-ini daxil edin.</string>
     <string name="approval_security_key_enter_pin">Təhlükəsizlik açarınızın PIN-ini daxil edin. tafs bunu hər dəfə istəyir və heç vaxt saxlamır.</string>
@@ -649,7 +648,6 @@
     <string name="chrome_offered_title">Bu Chrome cütləşdirilsin?</string>
     <string name="chrome_only_yours">Yalnız arxasında oturduğunuz kompüterin Chrome-unu cütləşdirin.</string>
     <string name="chrome_pair">Chrome cütləşdirin</string>
-    <string name="chrome_pair_camera_off">tafs kameradan istifadə edə bilmir. Ayarlarda icazə verin və ya kodu yazın.</string>
     <string name="chrome_pair_code_gone">Chrome artıq o kodu göstərmir. Yenisini göstərin, sonra skan edin.</string>
     <string name="chrome_pair_ended">Heç nə cütləşdirilmədi. Yenidən cəhd üçün Chrome-da yeni kod göstərin.</string>
     <string name="chrome_pair_match_no">Xeyr</string>
@@ -2488,7 +2486,6 @@
     <string name="sign_in_pair_new_code">Bu kodun vaxtı bitdi, ona görə yenisi budur.</string>
     <string name="sign_in_pair_no_key">Bu %1$s açar saxlaya bilmir, ona görə cütləşdirilə bilməz. Əvəzində KIFF ilə daxil olun.</string>
     <string name="sign_in_pair_prompt">Bu %1$s digər telefonunuzla cütləşdirin</string>
-    <string name="sign_in_pair_start">Digər telefonunuzla daxil olun</string>
     <string name="sign_in_pair_waiting">Digər telefonunuz gözlənilir…</string>
     <string name="sign_in_relink_code_expired">Kodun vaxtı brauzerinizdə təsdiq olunmamışdan əvvəl bitdi. Yenidən cəhd edin.</string>
     <string name="sign_in_relink_didnt_take">Bu telefon hələ də təsdiq edə bilmir. Yenidən cəhd edin və ya Parametrlərdə yenidən daxil olun.</string>

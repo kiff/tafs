@@ -15,7 +15,6 @@
   "chrome.offered_title": "Сдвояване на този Chrome?",
   "chrome.only_yours": "Сдвоявайте само Chrome на компютър, пред който сте.",
   "chrome.pair": "Сдвояване на Chrome",
-  "chrome.pair_camera_off": "tafs не може да използва камерата. Разрешете го в Настройки или въведете кода.",
   "chrome.pair_code_gone": "Chrome вече не показва този код. Покажете нов и го сканирайте.",
   "chrome.pair_ended": "Нищо не е сдвоено. За да опитате отново, покажете нов код в Chrome.",
   "chrome.pair_match_no": "Не",

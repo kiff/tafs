@@ -118,7 +118,6 @@
     <string name="approval_security_key_add_plug_in">Ավելացնելու համար միացրեք ձեր բանալին։</string>
     <string name="approval_security_key_add_skip">Բանալի չունե՞ք։ Փոխարենը հաստատեք ձեր հեռախոսով․ երբ այս համակարգչին ձեր համաձայնությունն է պետք, հեռախոսը խնդրում է ձեր մատնահետքը կամ դեմքը։</string>
     <string name="approval_security_key_add_title">Ավելացրեք ձեր անվտանգության բանալին այս համակարգչին</string>
-    <string name="approval_security_key_add_title_optional">Անվտանգության բանալի այս համակարգչի համար (ըստ ցանկության)</string>
     <string name="approval_security_key_add_what">Անվտանգության բանալին փոքր USB բանալի է, օրինակ՝ YubiKey, որով հաստատում եք այս համակարգչում։ Այն պարտադիր չէ։</string>
     <string name="approval_security_key_before">Սրա համար պետք է ձեր անվտանգության բանալին՝ %1$s։ Միացրեք այն, հպեք և մուտքագրեք դրա PIN-ը։</string>
     <string name="approval_security_key_enter_pin">Մուտքագրեք ձեր անվտանգության բանալու PIN-ը։ tafs-ը այն խնդրում է ամեն անգամ և երբեք չի պահում։</string>
@@ -649,7 +648,6 @@
     <string name="chrome_offered_title">Զուգակցե՞լ այս Chrome-ը։</string>
     <string name="chrome_only_yours">Զուգակցեք միայն այն համակարգչի Chrome-ը, որի առջև նստած եք։</string>
     <string name="chrome_pair">Զուգակցեք Chrome</string>
-    <string name="chrome_pair_camera_off">tafs-ը չի կարող օգտագործել տեսախցիկը։ Թույլատրեք Կարգավորումներում կամ մուտքագրեք կոդը։</string>
     <string name="chrome_pair_code_gone">Chrome-ն այլևս ցույց չի տալիս այդ կոդը։ Ցույց տվեք նորը, ապա սկանավորեք։</string>
     <string name="chrome_pair_ended">Ոչինչ չզուգակցվեց։ Նորից փորձելու համար Chrome-ում ցույց տվեք նոր կոդ։</string>
     <string name="chrome_pair_match_no">Ոչ</string>
@@ -2488,7 +2486,6 @@
     <string name="sign_in_pair_new_code">Այդ կոդի ժամկետը լրացավ, ուստի ահա նորը։</string>
     <string name="sign_in_pair_no_key">Այս սարքը (%1$s) չի կարող բանալի պահել, ուստի չի կարող զուգակցվել։ Փոխարենը մուտք գործեք KIFF-ով։</string>
     <string name="sign_in_pair_prompt">Զուգակցեք այս սարքը (%1$s) ձեր մյուս հեռախոսի հետ</string>
-    <string name="sign_in_pair_start">Մուտք գործեք ձեր մյուս հեռախոսով</string>
     <string name="sign_in_pair_waiting">Սպասում ենք ձեր մյուս հեռախոսին…</string>
     <string name="sign_in_relink_code_expired">Կոդի ժամկետը լրացավ, նախքան այն բրաուզերում հաստատվեր։ Փորձեք նորից։</string>
     <string name="sign_in_relink_didnt_take">Այս հեռախոսը դեռ չի կարող հաստատել։ Փորձեք նորից, կամ նորից մուտք գործեք Կարգավորումներում։</string>

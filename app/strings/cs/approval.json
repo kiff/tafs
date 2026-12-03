@@ -58,7 +58,6 @@
   "approval.security_key.add_plug_in": "Klíč přidáte, když ho připojíte.",
   "approval.security_key.add_skip": "Nemáte klíč? Schvalujte v telefonu: když tento počítač potřebuje váš souhlas, telefon si řekne o otisk prstu nebo obličej.",
   "approval.security_key.add_title": "Přidejte svůj bezpečnostní klíč k tomuto počítači",
-  "approval.security_key.add_title_optional": "Bezpečnostní klíč pro tento počítač (volitelné)",
   "approval.security_key.add_what": "Bezpečnostní klíč je malý USB klíč, třeba YubiKey, kterým na tomto počítači schvalujete. Je volitelný.",
   "approval.security_key.before": "K tomu je potřeba váš bezpečnostní klíč: {act}. Připojte ho, dotkněte se ho a zadejte jeho PIN.",
   "approval.security_key.enter_pin": "Zadejte PIN bezpečnostního klíče. tafs se na něj zeptá pokaždé a nikdy ho neukládá.",
