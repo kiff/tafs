@@ -130,6 +130,19 @@ final class PlanCardsTests: XCTestCase {
         XCTAssertEqual(store.tokens.count, 1)
     }
 
+    /// With KIFF's offering, Plan & usage draws the plan cards themselves, before the earlier rows: no row per plan that
+    /// opens a page of every plan again (the owner on TestFlight 1.1, 3 Dec), and the terms' links under them.
+    func testPlanAndUsageDrawsTheCardsWithNoRowsInBetween() throws {
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        let usage = try String(contentsOf: views.appendingPathComponent("UsageView.swift"), encoding: .utf8)
+        let cards = try XCTUnwrap(usage.range(of: "if buy.solo, model.usage?.store != nil, let offering = model.offering, !offering.plans.isEmpty {"))
+        let drawn = try XCTUnwrap(usage.range(of: "PlanCards(purchases: model.purchases, offering: offering)", range: cards.upperBound..<usage.endIndex))
+        let links = try XCTUnwrap(usage.range(of: "PlanLegalLinks()", range: drawn.upperBound..<usage.endIndex))
+        let rows = try XCTUnwrap(usage.range(of: "} else if buy.solo, model.usage?.store != nil {"))
+        XCTAssertTrue(links.lowerBound < rows.lowerBound, "the cards, then their terms, before the earlier rows")
+        XCTAssertNil(usage[cards.upperBound..<rows.lowerBound].range(of: "NavigationLink"), "no row to open between the page and the cards")
+    }
+
     /// The purchase page draws KIFF's offering as cards when it lists plans, before the earlier pages; the cards' button
     /// buys through `subscribe(_ item:)`, which buys only what KIFF marks `buy`.
     func testThePageDrawsTheOfferingAsCardsAndBuysOnlyWhatKIFFSells() throws {

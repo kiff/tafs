@@ -294,7 +294,12 @@ private struct SoloContent: View {
     }
 
     /// The Terms and the Privacy Policy, shown with every offer.
-    private var legalLinks: some View {
+    private var legalLinks: some View { PlanLegalLinks() }
+}
+
+/// The Terms of Use and Privacy Policy under any page that sells a plan (App Review 3.1.2).
+struct PlanLegalLinks: View {
+    var body: some View {
         HStack(spacing: 16) {
             Link(Legal.label(Words.Billing.termsUse), destination: Legal.terms)
             Link(Legal.label(Words.Settings.privacyPolicy), destination: Legal.privacy)
