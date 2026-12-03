@@ -486,6 +486,7 @@ export const vi: Words = {
   cr_your_plan: "Gói của bạn",
   cr_over_part: (credits: string) => `${credits} dùng vượt quá số dư của bạn không bị tính phí`,
   cr_solo_warn_pack: (pct: string) => `Đã dùng ${pct} tín dụng của kỳ này. Một gói cho phép các taf của bạn tiếp tục sau đó.`,
+  cr_solo_warn_have_packs: (pct: string) => `Đã dùng ${pct} tín dụng của kỳ này. Sau đó, các taf của bạn tiếp tục với các gói của bạn.`,
   cr_solo_warn_wait: (pct: string, day: string) => `Đã dùng ${pct} tín dụng của kỳ này. Sau đó các taf của bạn chờ đến khi kỳ bắt đầu lại vào ${day}.`,
   cr_plan_waiting: (plan: string) => `${plan} · đang chờ: tín dụng của kỳ này đã dùng hết`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · còn ${credits}`,

@@ -421,7 +421,8 @@ the spend limit, which the samples here leave out:
   same plan and credits. On Company, it's what comes after the included credits: up to the spend limit, on this
   period's invoice.
 - `warning` is `null` below 80%. From 80%, and while waiting, it says what happens next and who can
-  change it.
+  change it. On Solo with packs held, it says the packs carry the tafs on after the plan's credits
+  (`cr_solo_warn_have_packs`), never that they wait or that a pack would.
 - `raise` is `{words, from_cents, currency}` only for someone who may raise the spend limit (Company,
   `billing.manage`), else `null`. `from_cents` is the limit now, which the raise sends back, in `currency`'s
   smallest unit; `currency` is ISO 4217, the one tafs cloud words every amount in. An app that shows the limit

@@ -486,6 +486,7 @@ export const hr: Words = {
   cr_your_plan: "Vaš plan",
   cr_over_part: (credits: string) => `${credits} iskorišteno preko vašeg stanja nije naplaćeno`,
   cr_solo_warn_pack: (pct: string) => `Iskorišteno je ${pct} kredita ovog razdoblja. Paket omogućuje vašim tafovima da nastave i nakon toga.`,
+  cr_solo_warn_have_packs: (pct: string) => `Iskorišteno je ${pct} kredita ovog razdoblja. Nakon toga vaši tafovi nastavljaju s vašim paketima.`,
   cr_solo_warn_wait: (pct: string, day: string) => `Iskorišteno je ${pct} kredita ovog razdoblja. Zatim vaši tafovi čekaju dok razdoblje ponovno ne počne ${day}.`,
   cr_plan_waiting: (plan: string) => `${plan} · čeka: krediti ovog razdoblja su iskorišteni`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · ostalo ${credits}`,

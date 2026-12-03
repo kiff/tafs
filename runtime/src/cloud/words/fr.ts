@@ -492,6 +492,7 @@ export const fr: Words = {
   cr_your_plan: "Votre forfait",
   cr_over_part: (credits) => `${credits} utilisés au-delà de votre solde n'ont pas été facturés`,
   cr_solo_warn_pack: (pct) => `${pct} des crédits de cette période sont utilisés. Un pack permet à vos tafs de continuer au-delà.`,
+  cr_solo_warn_have_packs: (pct) => `${pct} des crédits de cette période sont utilisés. Ensuite, vos tafs continuent avec vos packs.`,
   cr_solo_warn_wait: (pct, day) => `${pct} des crédits de cette période sont utilisés. Ensuite, vos tafs attendent le début de la prochaine période, le ${day}.`,
   cr_plan_waiting: (plan: string) => `${plan} · en attente : les crédits de cette période sont utilisés`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · ${credits} restants`,

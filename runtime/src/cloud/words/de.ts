@@ -492,6 +492,7 @@ export const de: Words = {
   cr_your_plan: "Dein Tarif",
   cr_over_part: (credits) => `${credits} über dein Guthaben hinaus wurden nicht berechnet`,
   cr_solo_warn_pack: (pct) => `${pct} der Credits dieses Zeitraums sind verbraucht. Mit einem Paket arbeiten deine tafs darüber hinaus weiter.`,
+  cr_solo_warn_have_packs: (pct) => `${pct} der Credits dieses Zeitraums sind verbraucht. Danach arbeiten deine tafs mit deinen Paketen weiter.`,
   cr_solo_warn_wait: (pct, day) => `${pct} der Credits dieses Zeitraums sind verbraucht. Danach warten deine tafs, bis der Zeitraum am ${day} neu beginnt.`,
   cr_plan_waiting: (plan: string) => `${plan} · wartet: die Credits dieses Zeitraums sind verbraucht`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · noch ${credits}`,

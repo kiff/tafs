@@ -553,7 +553,11 @@ export function balanceView(b: KIFFBalance, lang: Lang = "en", ranLately = true)
       if (count(b.packs_left) > 0) parts.push(w.cr_packs_left(c(count(b.packs_left))));
       if (count(b.over) > 0) parts.push(w.cr_over_part(c(count(b.over))));
       detail = parts.length ? parts.join(" · ") : null;
-      if (state === "warning") warning = b.can_buy?.packs ? w.cr_solo_warn_pack(p) : endSentence(w.cr_solo_warn_wait(p, startsAgain(b, lang)));
+      // Packs held carry the tafs on past the plan's credits, whatever can be bought: never "they wait", never "buy one".
+      if (state === "warning") {
+        warning = count(b.packs_left) > 0 ? w.cr_solo_warn_have_packs(p)
+          : b.can_buy?.packs ? w.cr_solo_warn_pack(p) : endSentence(w.cr_solo_warn_wait(p, startsAgain(b, lang)));
+      }
       plan = waiting ? w.cr_plan_waiting(name) : w.cr_plan_line_left(name, c(left));
       if (state === "warning") home = w.cr_solo_home(p);
       break;

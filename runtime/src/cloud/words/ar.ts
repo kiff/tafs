@@ -552,6 +552,7 @@ export const ar: Partial<Words> = {
   cr_your_plan: "خطتك",
   cr_over_part: (credits) => `${credits} مستخدمة بعد رصيدك لم تُحتسب عليك`,
   cr_solo_warn_pack: (pct) => `استُخدم ${pct} من أرصدة هذه الفترة. تتيح حزمة للـ tafs الخاصة بك المتابعة بعدها.`,
+  cr_solo_warn_have_packs: (pct) => `استُخدم ${pct} من أرصدة هذه الفترة. بعدها، تتابع الـ tafs الخاصة بك باستخدام حزمك.`,
   cr_solo_warn_wait: (pct, day) => `استُخدم ${pct} من أرصدة هذه الفترة. بعدها تنتظر الـ tafs الخاصة بك حتى تبدأ الفترة من جديد في ${day}.`,
   cr_plan_waiting: (plan: string) => `${plan} · بانتظار: استُخدمت أرصدة هذه الفترة`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · يتبقى ${credits}`,

@@ -486,6 +486,7 @@ export const bg: Words = {
   cr_your_plan: "Планът ви",
   cr_over_part: (credits: string) => `${credits}, използвани над баланса ви, не бяха таксувани`,
   cr_solo_warn_pack: (pct: string) => `${pct} от кредитите за този период са използвани. Пакет позволява на вашите tafs да продължат и след това.`,
+  cr_solo_warn_have_packs: (pct: string) => `${pct} от кредитите за този период са използвани. След тях вашите tafs продължават с пакетите ви.`,
   cr_solo_warn_wait: (pct: string, day: string) => `${pct} от кредитите за този период са използвани. След това вашите tafs чакат, докато периодът започне отново на ${day}.`,
   cr_plan_waiting: (plan: string) => `${plan} · чака: кредитите за този период са използвани`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · остават ${credits}`,

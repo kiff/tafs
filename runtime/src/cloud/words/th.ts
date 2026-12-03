@@ -486,6 +486,7 @@ export const th: Words = {
   cr_your_plan: "แพ็กเกจของคุณ",
   cr_over_part: (credits: string) => `${credits} ที่ใช้เกินยอดคงเหลือของคุณไม่ถูกเรียกเก็บเงิน`,
   cr_solo_warn_pack: (pct: string) => `ใช้เครดิตของรอบนี้ไปแล้ว ${pct} แพ็กช่วยให้ taf ของคุณทำงานต่อได้หลังจากนั้น`,
+  cr_solo_warn_have_packs: (pct: string) => `ใช้เครดิตของรอบนี้ไปแล้ว ${pct} หลังจากนั้น taf ของคุณจะทำงานต่อด้วยแพ็กของคุณ`,
   cr_solo_warn_wait: (pct: string, day: string) => `ใช้เครดิตของรอบนี้ไปแล้ว ${pct} จากนั้น taf ของคุณจะรอจนกว่ารอบจะเริ่มใหม่ในวันที่ ${day}`,
   cr_plan_waiting: (plan: string) => `${plan} · กำลังรอ: เครดิตของรอบนี้ใช้หมดแล้ว`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · เหลือ ${credits}`,

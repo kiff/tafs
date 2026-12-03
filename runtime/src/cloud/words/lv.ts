@@ -486,6 +486,7 @@ export const lv: Words = {
   cr_your_plan: "Tavs plāns",
   cr_over_part: (credits: string) => `${credits}, kas izmantoti pāri tavam atlikumam, netika iekasēti`,
   cr_solo_warn_pack: (pct: string) => `Izmantoti ${pct} šī perioda kredītu. Pakete ļauj taf turpināt darbu arī pēc tam.`,
+  cr_solo_warn_have_packs: (pct: string) => `Izmantoti ${pct} šī perioda kredītu. Pēc tam taf turpinās darbu ar tavām paketēm.`,
   cr_solo_warn_wait: (pct: string, day: string) => `Izmantoti ${pct} šī perioda kredītu. Tad taf gaida, līdz periods sākas no jauna ${day}.`,
   cr_plan_waiting: (plan: string) => `${plan} · gaida: šī perioda kredīti ir izmantoti`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · atlikuši ${credits}`,

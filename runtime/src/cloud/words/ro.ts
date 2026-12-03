@@ -486,6 +486,7 @@ export const ro: Words = {
   cr_your_plan: "Planul dvs.",
   cr_over_part: (credits: string) => `${credits} folosite peste soldul dvs. nu au fost taxate`,
   cr_solo_warn_pack: (pct: string) => `${pct} din creditele acestei perioade au fost folosite. Un pachet lasă tafurile dvs. să continue după aceea.`,
+  cr_solo_warn_have_packs: (pct: string) => `${pct} din creditele acestei perioade au fost folosite. După aceea, tafurile dvs. continuă cu pachetele dvs.`,
   cr_solo_warn_wait: (pct: string, day: string) => `${pct} din creditele acestei perioade au fost folosite. Apoi tafurile dvs. așteaptă până când perioada reîncepe pe ${day}.`,
   cr_plan_waiting: (plan: string) => `${plan} · în așteptare: creditele acestei perioade au fost folosite`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · au rămas ${credits}`,

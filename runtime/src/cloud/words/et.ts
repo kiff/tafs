@@ -486,6 +486,7 @@ export const et: Words = {
   cr_your_plan: "Sinu pakett",
   cr_over_part: (credits: string) => `${credits}, mida kasutati üle sinu saldo, ei arvestatud`,
   cr_solo_warn_pack: (pct: string) => `${pct} selle perioodi krediitidest on kasutatud. Krediidipakett laseb sinu tafidel nendest kaugemale jätkata.`,
+  cr_solo_warn_have_packs: (pct: string) => `${pct} selle perioodi krediitidest on kasutatud. Pärast neid jätkavad sinu tafid sinu krediidipakettidega.`,
   cr_solo_warn_wait: (pct: string, day: string) => `${pct} selle perioodi krediitidest on kasutatud. Seejärel ootavad sinu tafid, kuni periood algab uuesti: ${day}.`,
   cr_plan_waiting: (plan: string) => `${plan} · ootab: selle perioodi krediidid on kasutatud`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · alles ${credits}`,

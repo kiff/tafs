@@ -490,6 +490,7 @@ export const ko: Words = {
   cr_your_plan: "이용 중인 요금제",
   cr_over_part: (credits: string) => `잔액을 넘어 사용한 ${credits}은(는) 청구되지 않았습니다`,
   cr_solo_warn_pack: (pct: string) => `이번 기간 크레딧의 ${pct}을(를) 사용했습니다. 크레딧 팩이 있으면 그 뒤에도 내 tafs가 계속 작동합니다.`,
+  cr_solo_warn_have_packs: (pct: string) => `이번 기간 크레딧의 ${pct}을(를) 사용했습니다. 그 뒤에는 보유한 크레딧 팩으로 내 tafs가 계속 작동합니다.`,
   cr_solo_warn_wait: (pct: string, day: string) => `이번 기간 크레딧의 ${pct}을(를) 사용했습니다. 모두 사용하면 ${day}에 기간이 다시 시작될 때까지 내 tafs가 기다립니다.`,
   cr_plan_waiting: (plan: string) => `${plan} · 기다리는 중: 이번 기간 크레딧을 모두 사용했습니다`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · ${credits} 남음`,

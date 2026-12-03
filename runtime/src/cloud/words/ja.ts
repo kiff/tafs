@@ -493,6 +493,7 @@ export const ja: Words = {
   cr_your_plan: "ご利用のプラン",
   cr_over_part: (credits: string) => `残高を超えて使用した${credits}は請求されていません`,
   cr_solo_warn_pack: (pct: string) => `今期のクレジットの${pct}を使用しました。パックがあれば、使い切った後もtafsは動作を続けます。`,
+  cr_solo_warn_have_packs: (pct: string) => `今期のクレジットの${pct}を使用しました。使い切った後は、パックでtafsが動作を続けます。`,
   cr_solo_warn_wait: (pct: string, day: string) => `今期のクレジットの${pct}を使用しました。使い切ると、${day}に期間が再開するまでtafsは待機します。`,
   cr_plan_waiting: (plan: string) => `${plan}・待機中：今期のクレジットを使い切りました`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan}・残り${credits}`,

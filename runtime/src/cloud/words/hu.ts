@@ -486,6 +486,7 @@ export const hu: Words = {
   cr_your_plan: "A csomagod",
   cr_over_part: (credits: string) => `a(z) ${credits} egyenleged feletti felhasználást nem terheltük`,
   cr_solo_warn_pack: (pct: string) => `Az időszak kreditjeinek ${pct}-a elfogyott. Egy csomaggal a tafjaid tovább mehetnek.`,
+  cr_solo_warn_have_packs: (pct: string) => `Az időszak kreditjeinek ${pct}-a elfogyott. Utána a tafjaid a csomagjaidból mennek tovább.`,
   cr_solo_warn_wait: (pct: string, day: string) => `Az időszak kreditjeinek ${pct}-a elfogyott. Utána a tafjaid várnak, amíg az időszak újra kezdődik: ${day}.`,
   cr_plan_waiting: (plan: string) => `${plan} · vár: az időszak kreditjei elfogytak`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · ${credits} maradt`,

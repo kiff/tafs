@@ -492,6 +492,7 @@ export const nl: Words = {
   cr_your_plan: "Je abonnement",
   cr_over_part: (credits) => `${credits} boven je saldo zijn niet in rekening gebracht`,
   cr_solo_warn_pack: (pct) => `${pct} van de credits van deze periode is gebruikt. Met een pakket werken je tafs daarna verder.`,
+  cr_solo_warn_have_packs: (pct) => `${pct} van de credits van deze periode is gebruikt. Daarna werken je tafs verder met je pakketten.`,
   cr_solo_warn_wait: (pct, day) => `${pct} van de credits van deze periode is gebruikt. Daarna wachten je tafs tot de periode op ${day} opnieuw begint.`,
   cr_plan_waiting: (plan: string) => `${plan} · wacht: de credits van deze periode zijn op`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · nog ${credits}`,

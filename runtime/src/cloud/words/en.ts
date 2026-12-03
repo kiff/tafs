@@ -536,6 +536,7 @@ export const en = {
   cr_your_plan: "Your plan",
   cr_over_part: (credits: string) => `${credits} used past your balance weren't charged`,
   cr_solo_warn_pack: (pct: string) => `${pct} of this period's credits are used. A pack lets your tafs go on past them.`,
+  cr_solo_warn_have_packs: (pct: string) => `${pct} of this period's credits are used. After them, your tafs go on with your packs.`,
   cr_solo_warn_wait: (pct: string, day: string) => `${pct} of this period's credits are used. Then your tafs wait until the period starts again on ${day}.`,
   cr_plan_waiting: (plan: string) => `${plan} · waiting: this period's credits are used`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · ${credits} left`,

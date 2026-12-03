@@ -550,6 +550,7 @@ export const he: Partial<Words> = {
   cr_your_plan: "התוכנית שלך",
   cr_over_part: (credits) => `${credits} שנוצלו מעבר ליתרה שלך לא חויבו`,
   cr_solo_warn_pack: (pct) => `${pct} מהקרדיטים של התקופה הזו נוצלו. חבילה מאפשרת ל-tafs שלך להמשיך מעבר להם.`,
+  cr_solo_warn_have_packs: (pct) => `${pct} מהקרדיטים של התקופה הזו נוצלו. אחריהם, ה-tafs שלך ימשיכו עם החבילות שלך.`,
   cr_solo_warn_wait: (pct, day) => `${pct} מהקרדיטים של התקופה הזו נוצלו. אחר כך ה-tafs שלך ימתינו עד שהתקופה תתחיל מחדש ב-${day}.`,
   cr_plan_waiting: (plan: string) => `${plan} · ממתין: הקרדיטים של התקופה הזו נוצלו`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · נשארו ${credits}`,

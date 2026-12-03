@@ -299,6 +299,7 @@ export const ptBR: Words = {
   card_step_locked: "Aprove isto primeiro e depois você poderá escrever para o Coach.",
   cr_plan_used_up: (plan: string) => `${plan} · os créditos deste período e seus pacotes foram usados`,
   cr_solo_warn_pack: (pct) => `${pct} dos créditos deste período foram usados. Um pacote permite que seus tafs continuem para além disso.`,
+  cr_solo_warn_have_packs: (pct) => `${pct} dos créditos deste período foram usados. Depois, seus tafs continuam com seus pacotes.`,
   cr_solo_warn_wait: (pct, day) => `${pct} dos créditos deste período foram usados. Depois, seus tafs esperam até o período recomeçar em ${day}.`,
   cr_co_warn: (pct) => `${pct} do limite de gastos foi usado. No limite, seus tafs esperam até um administrador o aumentar.`,
   cr_w_again: (day) => `continuam quando o período recomeçar em ${day}`,

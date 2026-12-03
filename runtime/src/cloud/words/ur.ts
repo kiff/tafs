@@ -550,6 +550,7 @@ export const ur: Partial<Words> = {
   cr_your_plan: "آپ کا پلان",
   cr_over_part: (credits) => `آپ کے بیلنس سے زیادہ استعمال ہونے والے ${credits} چارج نہیں کیے گئے`,
   cr_solo_warn_pack: (pct) => `اس مدت کے ${pct} کریڈٹس استعمال ہو چکے ہیں۔ ایک پیک آپ کے tafs کو ان سے آگے جاری رہنے دیتا ہے۔`,
+  cr_solo_warn_have_packs: (pct) => `اس مدت کے ${pct} کریڈٹس استعمال ہو چکے ہیں۔ ان کے بعد آپ کے tafs آپ کے پیکس سے جاری رہتے ہیں۔`,
   cr_solo_warn_wait: (pct, day) => `اس مدت کے ${pct} کریڈٹس استعمال ہو چکے ہیں۔ پھر آپ کے tafs ${day} کو مدت دوبارہ شروع ہونے تک منتظر رہتے ہیں۔`,
   cr_plan_waiting: (plan: string) => `${plan} · منتظر: اس مدت کے کریڈٹس استعمال ہو چکے ہیں`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · ${credits} باقی`,

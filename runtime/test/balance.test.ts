@@ -80,10 +80,27 @@ describe("the balance, in words", () => {
           expect(v.balance.meter_pct, label).toBe(ownPct);
           expect(v.balance.state, label).toBe(ownPct >= 80 ? "warning" : "ok");
           expect(v.plan_tone, label).toBe(v.balance.state);
-          expect(v.balance.warning, label).toBe(ownPct >= 80 ? `${ownPct}% of this period's credits are used. A pack lets your tafs go on past them.` : null);
+          // With packs held, the warning says the packs carry the tafs on; with none, that a pack would.
+          const then = packsLeft > 0 ? "After them, your tafs go on with your packs." : "A pack lets your tafs go on past them.";
+          expect(v.balance.warning, label).toBe(ownPct >= 80 ? `${ownPct}% of this period's credits are used. ${then}` : null);
           expect(v.home_line, label).toBe(ownPct >= 80 ? `${ownPct}% of this period's credits are used` : null);
         }
       }
+    }
+  });
+
+  it("at 80% of the plan with packs held, the warning says the packs carry the tafs on, whether packs can be bought or not", () => {
+    for (const packs of [true, false]) {
+      const held = balanceView(balance({ tier: "plus", included: 3000, used: 2700, left: 6300, packs_left: 6000, can_buy: { solo: false, packs } }));
+      expect(held.balance.warning, `can buy packs: ${packs}`).toBe("90% of this period's credits are used. After them, your tafs go on with your packs.");
+      const none = balanceView(balance({ tier: "plus", included: 3000, used: 2700, left: 300, packs_left: 0, can_buy: { solo: false, packs } }));
+      expect(none.balance.warning, `can buy packs: ${packs}`).toBe(packs
+        ? "90% of this period's credits are used. A pack lets your tafs go on past them."
+        : "90% of this period's credits are used. Then your tafs wait until the period starts again on 1 Dec.");
+    }
+    for (const lang of FULL_LANGUAGES) {
+      const v = balanceView(balance({ tier: "plus", included: 3000, used: 2700, left: 6300, packs_left: 6000, can_buy: { solo: false, packs: false } }), lang);
+      expect(v.balance.warning, lang).toBe(wordsIn(lang).cr_solo_warn_have_packs(wordsIn(lang).cr_pct(90)));
     }
   });
 

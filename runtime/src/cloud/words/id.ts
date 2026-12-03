@@ -486,6 +486,7 @@ export const id: Words = {
   cr_your_plan: "Paket Anda",
   cr_over_part: (credits: string) => `${credits} yang terpakai melebihi saldo Anda tidak dikenai biaya`,
   cr_solo_warn_pack: (pct: string) => `${pct} kredit periode ini sudah terpakai. Sebuah paket memungkinkan taf Anda terus berjalan setelahnya.`,
+  cr_solo_warn_have_packs: (pct: string) => `${pct} kredit periode ini sudah terpakai. Setelah itu, taf Anda terus berjalan dengan paket Anda.`,
   cr_solo_warn_wait: (pct: string, day: string) => `${pct} kredit periode ini sudah terpakai. Setelah itu taf Anda menunggu sampai periode dimulai lagi pada ${day}.`,
   cr_plan_waiting: (plan: string) => `${plan} · menunggu: kredit periode ini sudah terpakai`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · sisa ${credits}`,

@@ -486,6 +486,7 @@ export const tr: Words = {
   cr_your_plan: "Planınız",
   cr_over_part: (credits: string) => `bakiyenizin üzerinde kullanılan ${credits} ücretlendirilmedi`,
   cr_solo_warn_pack: (pct: string) => `Bu dönemin kredilerinin ${pct} kadarı kullanıldı. Bir paket taf'larınızın bundan sonra da devam etmesini sağlar.`,
+  cr_solo_warn_have_packs: (pct: string) => `Bu dönemin kredilerinin ${pct} kadarı kullanıldı. Bundan sonra taf'larınız paketlerinizle devam eder.`,
   cr_solo_warn_wait: (pct: string, day: string) => `Bu dönemin kredilerinin ${pct} kadarı kullanıldı. Sonra taf'larınız, dönem ${day} tarihinde yeniden başlayana kadar bekler.`,
   cr_plan_waiting: (plan: string) => `${plan} · bekliyor: bu dönemin kredileri kullanıldı`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · ${credits} kaldı`,

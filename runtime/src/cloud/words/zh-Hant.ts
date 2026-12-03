@@ -486,6 +486,7 @@ export const zhHant: Words = {
   cr_your_plan: "您的方案",
   cr_over_part: (credits: string) => `超出您餘額而使用的 ${credits} 不收費`,
   cr_solo_warn_pack: (pct: string) => `本期點數已使用 ${pct}。點數包可讓您的 taf 在這之後繼續運作。`,
+  cr_solo_warn_have_packs: (pct: string) => `本期點數已使用 ${pct}。之後，您的 taf 會使用您的點數包繼續運作。`,
   cr_solo_warn_wait: (pct: string, day: string) => `本期點數已使用 ${pct}。之後您的 taf 會等到 ${day} 新的一期開始。`,
   cr_plan_waiting: (plan: string) => `${plan} · 等待中：本期的點數已用完`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · 剩餘 ${credits}`,

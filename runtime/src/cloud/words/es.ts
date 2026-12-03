@@ -492,6 +492,7 @@ export const es: Words = {
   cr_your_plan: "Tu plan",
   cr_over_part: (credits) => `no se cobraron ${credits} usados por encima de tu saldo`,
   cr_solo_warn_pack: (pct) => `Se ha usado el ${pct} de los créditos de este periodo. Un paquete permite que tus tafs sigan después.`,
+  cr_solo_warn_have_packs: (pct) => `Se ha usado el ${pct} de los créditos de este periodo. Después, tus tafs siguen con tus paquetes.`,
   cr_solo_warn_wait: (pct, day) => `Se ha usado el ${pct} de los créditos de este periodo. Después, tus tafs esperan hasta que el periodo vuelva a empezar el ${day}.`,
   cr_plan_waiting: (plan: string) => `${plan} · en espera: se han usado los créditos de este periodo`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · te quedan ${credits}`,

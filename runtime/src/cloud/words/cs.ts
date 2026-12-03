@@ -486,6 +486,7 @@ export const cs: Words = {
   cr_your_plan: "Váš tarif",
   cr_over_part: (credits: string) => `${credits} využitých nad váš zůstatek se neúčtovalo`,
   cr_solo_warn_pack: (pct: string) => `${pct} kreditů tohoto období je využito. Balíček umožní vašim tafům pokračovat i potom.`,
+  cr_solo_warn_have_packs: (pct: string) => `${pct} kreditů tohoto období je využito. Potom budou vaše tafy pokračovat s vašimi balíčky.`,
   cr_solo_warn_wait: (pct: string, day: string) => `${pct} kreditů tohoto období je využito. Potom vaše tafy čekají, až se období znovu začne ${day}.`,
   cr_plan_waiting: (plan: string) => `${plan} · čeká: kredity tohoto období jsou vyčerpané`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · zbývá ${credits}`,

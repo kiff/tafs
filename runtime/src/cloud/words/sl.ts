@@ -486,6 +486,7 @@ export const sl: Words = {
   cr_your_plan: "Vaš paket",
   cr_over_part: (credits: string) => `${credits}, porabljenih nad vašim stanjem, ni bilo zaračunanih`,
   cr_solo_warn_pack: (pct: string) => `Porabljeno je ${pct} kreditov tega obdobja. Paket omogoči vašim tafom, da nadaljujejo tudi potem.`,
+  cr_solo_warn_have_packs: (pct: string) => `Porabljeno je ${pct} kreditov tega obdobja. Nato vaši tafi nadaljujejo z vašimi paketi.`,
   cr_solo_warn_wait: (pct: string, day: string) => `Porabljeno je ${pct} kreditov tega obdobja. Potem vaši tafi čakajo, da se obdobje znova začne ${day}.`,
   cr_plan_waiting: (plan: string) => `${plan} · čaka: krediti tega obdobja so porabljeni`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · ostalo ${credits}`,

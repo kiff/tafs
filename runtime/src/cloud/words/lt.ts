@@ -486,6 +486,7 @@ export const lt: Words = {
   cr_your_plan: "Jūsų planas",
   cr_over_part: (credits: string) => `${credits}, sunaudoti viršijant jūsų likutį, nebuvo apmokestinti`,
   cr_solo_warn_pack: (pct: string) => `Sunaudota ${pct} šio laikotarpio kreditų. Paketas leidžia jūsų taf dirbti ir toliau.`,
+  cr_solo_warn_have_packs: (pct: string) => `Sunaudota ${pct} šio laikotarpio kreditų. Po to jūsų taf dirbs toliau su jūsų paketais.`,
   cr_solo_warn_wait: (pct: string, day: string) => `Sunaudota ${pct} šio laikotarpio kreditų. Tada jūsų taf laukia, kol laikotarpis vėl prasidės ${day}.`,
   cr_plan_waiting: (plan: string) => `${plan} · laukia: šio laikotarpio kreditai sunaudoti`,
   cr_plan_line_left: (plan: string, credits: string) => `${plan} · liko ${credits}`,
