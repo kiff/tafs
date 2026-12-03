@@ -397,7 +397,8 @@ describe("Coach's taf_offering", () => {
       "500 เครดิตต่อเดือน", "每月 500 點數", "٥٠٠ رصيد شهريًا", "५०० क्रेडिट प्रति माह", "৫০০ ক্রেডিট", "500 кредита на месец", "500 crediti al mese",
       "3 de tafs", "5 de lecții", "2 dinamike", "5 денови", "5 evropskih držav", "2 europiečiai",
       "jen 5 tafů", "Jen 9 kreditů", "5 jenom", "3 pondělí", "2 libre", "10 fontos", "3 rupture", "5 sterile",
-      "3次元", "1인 회원", "1만 크레딧", "1.5 frames", "Plan 2. Free", "5-day trial", "30 ევროპულ ქვეყანაში"]) {
+      "3次元", "1인 회원", "1만 크레딧", "1.5 frames", "Plan 2. Free", "5-day trial", "30 ევროპულ ქვეყანაში",
+      "3 random tafs", "2 centres", "5 nisze", "4 bahts-free"]) {
       expect(priced(words), words).toBe(false);
     }
     // Written out, in another script's digits, or straight after a figure: each is a price too.
@@ -422,6 +423,10 @@ describe("Coach's taf_offering", () => {
       // The euro and the dollar in more scripts.
       "12 ევრო", "12 եվրո", "12 יורו", "12 یورو", "12 دولار", "12 دولارات", "12 ڈالر", "12 דולר", "12 דולרים", "12 डॉलर", "12 डलर",
       "12 यूरो", "12 युरो", "12 ইউরো", "12 ডলার",
+      // The shekel as typed, two spaces, the Polish "eurów", the English names of the currencies priced in, and 台幣.
+      "50 ש\"ח", "50 ש”ח", "50 ש''ח", "50 ש׳׳ח", "12 nis", "12  euros", "EUR  12", "12  EUR", "800  円", "12 eurów", "20 shekels", "1 shekel",
+      "20 dirhams", "30 riyals", "30 rials", "300 baht", "50 ringgit", "100 rand", "5000 naira", "80 kuna", "99 cents", "50 pence",
+      "5 centimes", "12 рублей", "200 гривень", "300台幣", "300臺幣",
       // Straight after a figure, with no space and a letter after.
       "800円", "800円のパック", "30元", "5,000원", "5,000원에", "100 บาท", "12ユーロ", "10ドル", "30美元", "12歐元",
     ]) {

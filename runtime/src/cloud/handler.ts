@@ -10747,15 +10747,16 @@ const CURRENCY_WORDS = [
   // ISO codes, in any case, and two-letter marks.
   "eur|usd|gbp|chf|pln|sek|nok|dkk|isk|czk|huf|ron|bgn|mkd|rsd|bam|uah|rub|ils|aed|sar|qar|kwd|egp|mad",
   "inr|idr|myr|sgd|thb|php|vnd|jpy|cny|rmb|krw|hkd|twd|aud|nzd|cad|mxn|brl|ars|clp|cop|pen|uyu|zar|ngn|kes|gel|amd|azn|tmt|mnt|npr|pkr|bdt|lak|khr",
-  "zł|zl|kr|kč|ft|lei|leu|лв|ден|дин|din\\.|грн|руб|₽|rp|rm|s/|r\\$|fr|tl|rs",
+  "zł|zl|kr|kč|ft|lei|leu|лв|ден|дин|din\\.|грн|руб|₽|rp|rm|s/|r\\$|fr|tl|rs|nis",
   // The names written out.
-  "euros?|eura|eurai|euras|eurus|eurá|eur[oó]|evr[oai]|evrov|eurot|eurų|eiro|avro|евро|евра|ευρώ|يورو|یورو|אירו|יורו|ევრო|եվրո|यूरो|युरो|ইউরো",
+  "euros?|eurów|eura|eurai|euras|eurus|eurá|eur[oó]|evr[oai]|evrov|eurot|eurų|eiro|avro|евро|евра|ευρώ|يورو|یورو|אירו|יורו|ევრო|եվրո|यूरो|युरो|ইউরো",
   "dollars?|dólar(?:es)?|dollar[io]|dolar\\p{L}*|dolár\\p{L}*|dollár\\p{L}*|долар\\p{L}*|доллар\\p{L}*",
   "دولارات|دولار|ڈالر|דולרים|דולר|डॉलर|डलर|ডলার",
   "pounds?|sterling|funt\\p{L}*|pfund\\p{L}*|pond|font(?:ot|ért|ban)?|libras?|libbr[ae]|sterlin\\p{L}*|livres? sterling",
   "francs?|franken|franchi|franki|franků|frankov",
   "złot\\p{L}*|zlot\\p{L}*|korun\\p{L}*|koruna|kron\\p{L}*|krón\\p{L}*|forint\\p{L}*|lir[ae]|lira\\p{L}*|pesos?|reais|yen|yenes|yuan|yuanes|renminbi|rupees?|rupi\\p{L}*|rupie[ns]?|rupias?|roepies?",
-  "dinar\\p{L}*|динар\\p{L}*|денар\\p{L}*|лева|лев|lekë|lek|դր\\.?|դրամ|ლარი|manat|man\\.|төг\\.?|төгрөг|ש״ח|שקלים|שקל|شيكل|ر\\.س|د\\.إ|ج\\.م|دنانير|دراهم|ريالات|جنيهات|دينار|درهم|ريال|جنيه",
+  "shekels?|dirhams?|riyals?|rials?|rand|naira|baht|ringgit|kuna|cents?|pence|centimes?|wonów|рубл\\p{L}*|гривн\\p{L}*|гривень",
+  "dinar\\p{L}*|динар\\p{L}*|денар\\p{L}*|лева|лев|lekë|lek|դր\\.?|դրամ|ლარი|manat|man\\.|төг\\.?|төгрөг|ש(?:״|\"|”|''|׳׳)ח|שקלים|שקל|شيكل|ر\\.س|د\\.إ|ج\\.م|دنانير|دراهم|ريالات|جنيهات|دينار|درهم|ريال|جنيه",
   "रुपैयाँ|रुपैयां|रुपये|रुपए|रु|रू|روپے|روپیہ|টাকা|đồng|đ",
 ].join("|");
 
@@ -10763,7 +10764,7 @@ const CURRENCY_WORDS = [
  * The currencies written straight after a figure in a script with no spaces between words ("800円", "30元", "5,000원",
  * "100 บาท"): a letter may follow them, so they're matched after a figure only.
  */
-const CURRENCY_AFTER = "新台幣|新臺幣|円|元|圓|원|บาท|ກີບ|រៀល|টাকা|ユーロ|ドル|美元|歐元|港幣|달러|유로|ยูโร|ดอลลาร์";
+const CURRENCY_AFTER = "新台幣|新臺幣|台幣|臺幣|円|元|圓|원|บาท|ກີບ|រៀល|টাকা|ユーロ|ドル|美元|歐元|港幣|달러|유로|ยูโร|ดอลลาร์";
 
 /**
  * The yen as Czech, Slovak, Polish, Lithuanian and Latvian write it, after a figure only: before one, Czech and Slovak "jen"
@@ -10788,10 +10789,10 @@ const CJK_MULTIPLIER = "(?:\\s?[万萬千百億亿만천백억]+)*";
  */
 export const PRICED: readonly RegExp[] = [
   /\p{Sc}/u,
-  new RegExp(`\\b[A-Z]{3}\\s?${DIGIT}|${DIGIT}\\s?[A-Z]{3}\\b`, "u"),
-  new RegExp(`(?<!\\p{L})(?:${CURRENCY_WORDS})\\.?\\s?${DIGIT}|${DIGIT}${FIGURE_END}\\s?(?:de\\s)?(?:${CURRENCY_WORDS})(?!\\p{L})`, "iu"),
-  new RegExp(`${DIGIT}${CJK_MULTIPLIER}\\s?(?:${CURRENCY_AFTER})`, "u"),
-  new RegExp(`${DIGIT}\\s?(?:${JEN_AFTER})(?!\\p{L})`, "iu"),
+  new RegExp(`\\b[A-Z]{3}\\s{0,2}${DIGIT}|${DIGIT}\\s{0,2}[A-Z]{3}\\b`, "u"),
+  new RegExp(`(?<!\\p{L})(?:${CURRENCY_WORDS})\\.?\\s{0,2}${DIGIT}|${DIGIT}${FIGURE_END}\\s{0,2}(?:de\\s)?(?:${CURRENCY_WORDS})(?!\\p{L})`, "iu"),
+  new RegExp(`${DIGIT}${CJK_MULTIPLIER}\\s{0,2}(?:${CURRENCY_AFTER})`, "u"),
+  new RegExp(`${DIGIT}\\s{0,2}(?:${JEN_AFTER})(?!\\p{L})`, "iu"),
 ];
 
 /** Whether a string holds a figure with its currency (PRICED). */
