@@ -1,0 +1,1 @@
+- **Android: a change to a shared vector or contract runs the app's tests again.** The unit tests read `vectors/`, `contracts/`, `app/strings/` and the screenshots as plain files, so Gradle didn't count them as inputs. After a vector-only change it served the last result from its cache, and the new cases never ran. They're declared inputs now.

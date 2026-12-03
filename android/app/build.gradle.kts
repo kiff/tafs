@@ -170,4 +170,11 @@ tasks.withType<Test>().configureEach {
   // no longer draws fails CI.
   systemProperty("roborazzi.test.record", if (project.hasProperty("phoneScreenshots") || project.hasProperty("tabletScreenshots") || project.hasProperty("landscapeScreenshots") || project.hasProperty("rtlScreenshots")) "true" else "false")
   systemProperty("tafs.repo", rootProject.projectDir.parentFile.absolutePath)
+  // What the tests read from the repository beside the app: the shared vectors, tafs cloud's contracts, the apps' words and
+  // the screenshots they draw against. Declared as inputs, so a change to any of them runs the tests again; read as plain
+  // files, Gradle served the last result from its cache, and a vector-only change never ran the cases it added.
+  val repo = rootProject.projectDir.parentFile
+  for (dir in listOf("vectors", "contracts", "app/strings", "docs/brand", "docs/screenshots/android", "android/play/phone-screenshots")) {
+    inputs.dir(repo.resolve(dir)).withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("repo:$dir").optional()
+  }
 }
