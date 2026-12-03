@@ -1151,6 +1151,14 @@ final class KIFFClient {
         try await send("GET", "/v1/me/usage")
     }
 
+    /// What's on sale on the App Store for this account (`GET /v1/offering?channel=apple`), in the reader's language, for
+    /// the buyer's country when it reads as a two-letter region (display only: KIFF decides the words for it).
+    func offering(country: String? = Locale.current.region?.identifier) async throws -> Offering {
+        var path = "/v1/offering?channel=apple"
+        if let country, country.range(of: #"\A[A-Z]{2}\z"#, options: .regularExpression) != nil { path += "&country=\(country)" }
+        return try await send("GET", path)
+    }
+
     /// Sets the account's time zone (an IANA name): a signed setup call from a phone, which
     /// only the account's owner or an admin may make.
     func setTimeZone(_ zone: String) async throws -> String {

@@ -1,0 +1,129 @@
+import XCTest
+@testable import Tafs
+
+/// What's on sale in a channel (`GET /v1/offering`, contracts/kiff-offering-*.json), read as the 1.2 plan screens draw it:
+/// KIFF's order, its featured plan, its lines; what can be bought; the plans' buttons replaced where another channel bills
+/// the plan; and anything that doesn't read left out, never the list.
+@MainActor
+final class OfferingTests: XCTestCase {
+    private func contract(_ name: String) throws -> Offering {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("contracts/kiff-offering-\(name).json")
+        let root = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
+        let answer = try XCTUnwrap(root?["answer"])
+        return try KIFFClient.decoder.decode(Offering.self, from: JSONSerialization.data(withJSONObject: answer))
+    }
+
+    private func offering(_ json: String) throws -> Offering {
+        try KIFFClient.decoder.decode(Offering.self, from: Data(json.utf8))
+    }
+
+    /// No plan, on the App Store: the three plans in KIFF's order, each buyable, opening on the featured one, with KIFF's
+    /// who-line, badge, bar share and what's included; the App Store's products to ask StoreKit for.
+    func testTheAppStoresOfferingFromNoPlan() throws {
+        let o = try contract("apple")
+        XCTAssertEqual(o.channel, "apple")
+        XCTAssertEqual(o.plans.map(\.id), ["solo", "solo_plus", "solo_max"])
+        XCTAssertEqual(o.packs, [], "no pack without a plan")
+        XCTAssertEqual(o.opening?.id, "solo_plus")
+        XCTAssertTrue(o.plans.allSatisfy(\.buy))
+        XCTAssertEqual(o.plans.map(\.barPercent), [4, 25, 100])
+        let plus = try XCTUnwrap(o.plans.first { $0.id == "solo_plus" })
+        XCTAssertEqual(plus.name, "Solo Plus")
+        XCTAssertEqual(plus.who, "For one person whose tafs run every day.")
+        XCTAssertEqual(plus.badge, "New")
+        XCTAssertEqual(plus.credits, 3000)
+        XCTAssertEqual(plus.included.count, 4)
+        XCTAssertNil(o.plans.first?.badge, "a plan with no badge has none")
+        XCTAssertEqual(o.products, ["bot.tafs.solo.monthly", "bot.tafs.soloplus.monthly", "bot.tafs.solomax.monthly"])
+        XCTAssertNil(o.billedElsewhere)
+        XCTAssertNotNil(o.words.renews)
+    }
+
+    /// Google Play bills the plan: the plans are listed with the current one marked, none can be bought or changed here,
+    /// and KIFF's line takes their buttons' place; the packs stay on sale.
+    func testAPlanAnotherChannelBillsShowsItsLineInPlaceOfTheButtons() throws {
+        let o = try contract("apple-billed-elsewhere")
+        XCTAssertEqual(o.billedBy, "google")
+        XCTAssertEqual(o.billedElsewhere, "Your plan is billed by Google Play. Change it in the tafs app on Android.")
+        XCTAssertEqual(o.plans.first { $0.current }?.id, "solo")
+        XCTAssertTrue(o.plans.allSatisfy { !$0.buy && $0.change == nil })
+        XCTAssertEqual(o.packs.map(\.id), ["credits-500", "credits-1500", "credits-5000"])
+        XCTAssertTrue(o.packs.allSatisfy(\.buy))
+        XCTAssertNil(o.manageURL)
+    }
+
+    /// The channel that bills the plan: its upgrades with KIFF's change, its subscriptions page, and a pack bought once.
+    func testTheBillingChannelsUpgradesManagePageAndOncePack() throws {
+        let o = try contract("google")
+        XCTAssertEqual(o.manageURL?.absoluteString, "https://play.google.com/store/account/subscriptions")
+        XCTAssertEqual(o.plans.filter { $0.change == "upgrade" }.map(\.id), ["solo_plus", "solo_max"])
+        XCTAssertEqual(o.packs.filter(\.once).map(\.id), ["credits-firstmonth"])
+    }
+
+    /// Nothing on sale: no item, and KIFF's line drawn instead of any Buy.
+    func testNothingOnSaleSaysSo() throws {
+        let o = try contract("none")
+        XCTAssertEqual(o.items, [])
+        XCTAssertNil(o.opening)
+        XCTAssertEqual(o.words.none, "Nothing can be bought here right now. Your plan and credits keep working.")
+    }
+
+    /// Every contract file reads, each item with an id, a kind, a name, a line and its credits.
+    func testEveryContractFileReads() throws {
+        for name in ["apple", "apple-billed-elsewhere", "google", "none", "web", "web-billed-elsewhere", "web-no-plan"] {
+            let o = try contract(name)
+            XCTAssertFalse(o.channel.isEmpty, name)
+            XCTAssertTrue(o.items.allSatisfy { !$0.name.isEmpty && !$0.line.isEmpty && $0.credits > 0 }, name)
+        }
+    }
+
+    /// With no plan featured (Solo Plus not listed), the screen opens on the first plan.
+    func testWithNoFeaturedPlanItOpensOnTheFirst() throws {
+        let o = try offering(#"{"channel":"apple","items":[{"id":"solo","kind":"plan","name":"Solo","line":"500 credits a month","credits":500},{"id":"solo_max","kind":"plan","name":"Solo Max","line":"12,000 credits a month","credits":12000}]}"#)
+        XCTAssertEqual(o.opening?.id, "solo")
+    }
+
+    /// An item that doesn't read is left out, never the list: an unknown kind, no name, a blank line, no credits, an id
+    /// that isn't KIFF's shape, or one already listed. A field that doesn't read is as if absent; a flag is only `true`.
+    func testAnItemThatDoesntReadIsLeftOutAndOddFieldsAreAbsent() throws {
+        let o = try offering(#"""
+        {"channel":"apple","billed_by":null,"manage_url":"http://play.google.com/x","items":[
+          {"id":"solo","kind":"plan","name":"Solo","line":"500 credits a month","credits":500,"badge":null,"bar_pct":140,"featured":"yes","buy":1,"included":["a",null,"  ","b"]},
+          {"id":"gift","kind":"gift","name":"Gift","line":"x","credits":5},
+          {"id":"nameless","kind":"plan","line":"x","credits":5},
+          {"id":"blank","kind":"plan","name":"Blank","line":"  ","credits":5},
+          {"id":"free","kind":"pack","name":"Free","line":"x","credits":0},
+          {"id":"Bad Id","kind":"pack","name":"Bad","line":"x","credits":5},
+          {"id":"solo","kind":"plan","name":"Solo again","line":"x","credits":5},
+          "not an item"
+        ],"words":{"renews":null,"none":"‮Nothing"}}
+        """#)
+        XCTAssertEqual(o.items.map(\.id), ["solo"])
+        let solo = try XCTUnwrap(o.items.first)
+        XCTAssertNil(solo.badge)
+        XCTAssertEqual(solo.barPercent, 100, "clamped to 100")
+        XCTAssertFalse(solo.featured, "only KIFF's own true")
+        XCTAssertFalse(solo.buy, "only KIFF's own true")
+        XCTAssertEqual(solo.included, ["a", "b"])
+        XCTAssertNil(o.billedBy)
+        XCTAssertNil(o.manageURL, "only an https page")
+        XCTAssertNil(o.words.renews)
+        XCTAssertEqual(o.words.none, "Nothing", "no direction character")
+    }
+
+    /// The read asks KIFF for the App Store's channel, with the buyer's region when it's two capital letters, nothing else.
+    func testTheReadAsksForTheAppStoresChannelAndARegionOnly() async throws {
+        StubProtocol.responses = [:]; StubProtocol.sent = []; StubProtocol.thenRespond = [:]
+        let config = URLSessionConfiguration.ephemeral; config.protocolClasses = [StubProtocol.self]
+        let kiff = KIFFClient(baseURL: URL(string: "https://api.test")!, session: URLSession(configuration: config))
+        kiff.token = "synthetic-session"
+        let body = #"{"channel":"apple","items":[]}"#
+        StubProtocol.responses["GET /v1/offering?channel=apple&country=FR"] = (200, body)
+        StubProtocol.responses["GET /v1/offering?channel=apple"] = (200, body)
+        _ = try await kiff.offering(country: "FR")
+        _ = try await kiff.offering(country: "fr&x=1")
+        _ = try await kiff.offering(country: nil)
+        XCTAssertEqual(StubProtocol.sent.map { $0.url?.query ?? "" }, ["channel=apple&country=FR", "channel=apple", "channel=apple"])
+    }
+}
