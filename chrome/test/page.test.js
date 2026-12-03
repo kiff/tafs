@@ -339,6 +339,21 @@ test("a checkout is read as its lines, its total and its currency, the same way 
   await page.close();
 });
 
+test("a total with no thousands separator reads whole, as planque's own browser reads it, never from its tail", { skip: !playwright }, async () => {
+  for (const [html, total, currency] of [
+    ["<ul><li>Lamp €1234.50</li><li>Total €1234.50</li></ul>", "1234.50", "EUR"],
+    ["<ul><li>Lamp 1234.50 EUR</li><li>Total 1234.50 EUR</li></ul>", "1234.50", "EUR"],
+    ["<ul><li>Lamp 1234,50 €</li><li>Total: 1234,50 €</li></ul>", "1234.50", "EUR"],
+    ["<ul><li>Lamp CHF 1'234.50</li><li>Total CHF 1'234.50</li></ul>", "1234.50", "CHF"],
+  ]) {
+    const page = await openHTML(html);
+    const read = (await page.evaluate(() => TafsPage.read())).checkout;
+    assert.equal(read && read.total, total, html);
+    assert.equal(read && read.currency, currency, html);
+    await page.close();
+  }
+});
+
 test("a checkout reads European and English number marks the same, and a page with two different totals reads none", { skip: !playwright }, async () => {
   const european = await openHTML("<table><tr><td>Lamp</td><td>1.234,50 €</td></tr><tr><td>Total</td><td>1.234,50 €</td></tr></table>");
   assert.deepEqual((await european.evaluate(() => TafsPage.read())).checkout, { lines: [{ item: "Lamp", quantity: 1, price: "1234.50" }], total: "1234.50", currency: "EUR" });

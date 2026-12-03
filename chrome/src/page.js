@@ -248,7 +248,10 @@
   // "total" word in one currency (two different candidates, or none, is no total), and the rows with an amount in that
   // currency that aren't a total, a subtotal, shipping, tax or a discount. Numbers are decimal strings ("12.50").
   const CODES = "EUR|USD|GBP|CHF|SEK|NOK|DKK|PLN|CZK|HUF|JPY|CAD|AUD|BRL|MXN";
-  const NUM = "\\d{1,3}(?:[.,\\s]\\d{3})*(?:[.,]\\d{2})?";
+  // A figure is a whole number, as planque's own browser reads it (internal/browserworker/page.js): grouped by threes
+  // ("1,299.00", "1.299,00", "1 299,00", "1'299.00") or not grouped at all ("1299", "1234.50"), never a part of one. It
+  // starts after no digit or separator and ends before no digit, so "€1234.50" is 1234.50, never 123 or 234.50.
+  const NUM = "(?<![\\d.,'’])(?:\\d{1,3}(?:[.,\\s'’]\\d{3})+(?:[.,]\\d{2})?|\\d+(?:[.,]\\d{2})?)(?![.,'’]?\\d)";
   const MONEY = new RegExp("(?:(" + CODES + ")|([€$£]))\\s?(" + NUM + ")|(" + NUM + ")\\s?(?:(" + CODES + ")|([€$£]))", "g");
   const SYMBOL = { "€": "EUR", $: "USD", "£": "GBP" };
   const TOTAL_WORD = /\b(total|totale|gesamt(?:betrag|summe|preis)?|summe|totaal|montant total|importe total|a pagar|à payer|zu zahlen|da pagare|te betalen|to pay|amount due)\b/i;
@@ -260,7 +263,7 @@
   function normalizeAmount(text) {
     const t = text.replace(/\s/g, "");
     const m = t.match(/^(.*?)([.,])(\d{2})$/);
-    const whole = (m ? m[1] : t).replace(/[.,]/g, "");
+    const whole = (m ? m[1] : t).replace(/[.,'’]/g, "");
     return whole + "." + (m ? m[3] : "00");
   }
 
