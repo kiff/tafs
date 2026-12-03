@@ -171,26 +171,37 @@ final class Purchases: ObservableObject {
     func load(_ ids: [String]) async {
         for id in ids where !known.contains(id) { known.append(id) }
         let wanted = ids.filter { !samples.contains($0) }
+        // The store diagnostic's storefront, read before the products too: a change between the two shows as two codes.
+        let before = showsStoreRead && !wanted.isEmpty ? await front.storefrontCountry() : nil
         guard !wanted.isEmpty, let read = try? await front.products(wanted) else { return }
         // A product the App Store no longer returns is dropped, never shown at an earlier read's price.
         let returned = Set(read.map(\.id))
         for id in wanted where !returned.contains(id) { products[id] = nil }
         for p in read { products[p.id] = p }
-        if showsStoreRead { storeRead = Self.storeLine(storefront: await front.storefrontCountry(), products: read) }
+        if showsStoreRead {
+            storeRead = Self.storeLine(before: before, after: await front.storefrontCountry(), products: read,
+                                       missing: wanted.filter { !returned.contains($0) })
+            storeReadLine = storeRead
+        }
     }
+
+    /// The last read's line, without what a sheet added: each sheet's storefront replaces the one before.
+    private var storeReadLine: String?
 
     func noteStorefrontAfterSheet() async {
         let after = await front.storefrontCountry()
-        storeRead = (storeRead.map { $0 + " · " } ?? "") + "after sheet \(after ?? "none")"
+        storeRead = (storeReadLine.map { $0 + " · " } ?? "") + "after sheet \(after ?? "none")"
     }
 
-    /// The test builds' store line: "Storefront FRA · solo.monthly EUR · credits.500 EUR", each product by its id
-    /// without "bot.tafs.".
-    nonisolated static func storeLine(storefront: String?, products: [StoreProduct]) -> String {
-        let each = products.sorted { $0.id < $1.id }.map { p in
-            "\(p.id.hasPrefix("bot.tafs.") ? String(p.id.dropFirst("bot.tafs.".count)) : p.id) \(p.currencyCode ?? "?")"
-        }
-        return (["Storefront \(storefront ?? "none")"] + each).joined(separator: " · ")
+    /// The store diagnostic's line: "Storefront FRA · solo.monthly EUR · credits.500 EUR", each product by its id without
+    /// "bot.tafs."; "Storefront USA→FRA" when it changed during the read, and "pack.x not returned" for a product StoreKit
+    /// didn't give.
+    nonisolated static func storeLine(before: String?, after: String?, products: [StoreProduct], missing: [String] = []) -> String {
+        func short(_ id: String) -> String { id.hasPrefix("bot.tafs.") ? String(id.dropFirst("bot.tafs.".count)) : id }
+        let front = before == after ? (after ?? "none") : "\(before ?? "none")→\(after ?? "none")"
+        let each = products.sorted { $0.id < $1.id }.map { "\(short($0.id)) \($0.currencyCode ?? "?")" }
+        let gone = missing.sorted().map { "\(short($0)) not returned" }
+        return (["Storefront \(front)"] + each + gone).joined(separator: " · ")
     }
 
     /// The storefront changed: every price shown is dropped at once, so none from the old one

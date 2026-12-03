@@ -138,6 +138,7 @@
   },
   "Services/Purchases.swift": {
     "after sheet \\(after ?? \"none\")": "the store diagnostic build's line (TAFS_STORE_DIAG, Team only), in no other build: StoreKit's codes, not words",
-    "Storefront \\(storefront ?? \"none\")": "the store diagnostic build's line (TAFS_STORE_DIAG, Team only), in no other build: StoreKit's codes, not words"
+    "Storefront \\(front)": "the store diagnostic build's line (TAFS_STORE_DIAG, Team only), in no other build: StoreKit's codes, not words",
+    "\\(short($0)) not returned": "the store diagnostic build's line (TAFS_STORE_DIAG, Team only), in no other build: StoreKit's codes, not words"
   }
 }

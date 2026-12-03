@@ -190,7 +190,14 @@ final class PurchasesTests: XCTestCase {
         _ = await p.buy(Self.solo, accountToken: UUID())
         for _ in 0..<100 where p.storeRead?.contains("after sheet") != true { await Task.yield() }
         XCTAssertEqual(p.storeRead, "Storefront USA · credits.500 USD · solo.monthly USD · after sheet FRA")
-        XCTAssertEqual(Purchases.storeLine(storefront: nil, products: []), "Storefront none")
+        // A second sheet replaces the first's storefront, never adds to it.
+        _ = await p.buy(Self.solo, accountToken: UUID())
+        for _ in 0..<100 { await Task.yield() }
+        XCTAssertEqual(p.storeRead, "Storefront USA · credits.500 USD · solo.monthly USD · after sheet FRA")
+        XCTAssertEqual(Purchases.storeLine(before: nil, after: nil, products: []), "Storefront none")
+        // The storefront changing during the read, and a product StoreKit didn't return, both show.
+        XCTAssertEqual(Purchases.storeLine(before: "USA", after: "FRA", products: [], missing: ["bot.tafs.solo.plus"]),
+                       "Storefront USA→FRA · solo.plus not returned")
     }
 
     /// Plan & usage reads the prices each time it opens, not once a session: an iPad (26 Nov) showed "9,99 $US"
