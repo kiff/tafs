@@ -48,8 +48,8 @@ name. A refusal is what Coach reads (`Refused by tafs: …. Nothing was done.`),
 asks for a wider grant itself.
 
 A tool that isn't told its chat yet (only `tafs_state` and the drive's are, today: kiff/agents' `SESSION_ARG`) is held to
-the person's newest grant. Telling every tool its chat changes Coach's tool list, so it follows once tafs-cloud confirms
-it re-asks no Card.
+the person's newest grant. Telling every tool its chat changes Coach's tool list, so it follows once that's known to re-ask
+no Card.
 
 **Until the apps give grants** (`TAFS_COACH_GRANT=on`), a chat with no grant works as before. Once it's on, a chat with no
 grant gets reads and the drive only. A grant that's there is always held to, flag or not.
