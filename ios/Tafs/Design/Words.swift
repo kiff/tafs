@@ -3533,8 +3533,6 @@ enum Words {
     enum Plans {
         /// Buy on kiff.dev
         static var buyWeb: String { Words.line("plans.buy_web") }
-        /// Cancel anytime
-        static var cancelAnytime: String { Words.line("plans.cancel_anytime") }
         /// Choose {plan}
         static func choose(plan: String) -> String { Words.line("plans.choose", plan) }
         /// Choose {plan} · {price} a month

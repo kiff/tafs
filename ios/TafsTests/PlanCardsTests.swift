@@ -26,9 +26,10 @@ final class PlanCardsTests: XCTestCase {
         let line = try XCTUnwrap(view.range(of: "let trial = Self.trialLine(product) {"))
         let price = try XCTUnwrap(view.range(of: "Text(verbatim: product.displayPrice)"))
         let choose = try XCTUnwrap(view.range(of: "Button { choose(plan) } label: {"))
-        let cancel = try XCTUnwrap(view.range(of: "Text(Words.Plans.cancelAnytime)"))
         XCTAssertTrue(price.lowerBound < choose.lowerBound, "the price above its button")
-        XCTAssertTrue(line.lowerBound < choose.lowerBound && choose.lowerBound < cancel.lowerBound, "the trial, Choose, then Cancel anytime")
+        XCTAssertTrue(line.lowerBound < choose.lowerBound, "the trial, then Choose")
+        // How to cancel is said once, in the terms under the cards, with its condition: never a short line per card.
+        XCTAssertFalse(view.contains("cancelAnytime"))
         // One filled style for every card's button: no outlined one that reads as disabled.
         XCTAssertTrue(view.contains(".buttonStyle(PrimaryButtonStyle())"))
         XCTAssertFalse(view.contains("OutlineButtonStyle"))

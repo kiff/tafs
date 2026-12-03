@@ -1,5 +1,5 @@
 - **iPhone and iPad: one plan screen, a single list.** Plan & usage is your plan and usage, with one **Choose a plan** row, or **Change plan** on a plan. The row opens the plans on their own screen, the only one that draws them. A no-plan prompt in a taf's chat or Coach's opens that same screen. The 1.0 plan rows and Solo's own page are gone, so the iPad's sidebar can no longer show them.
   - The plans are one column of full-width cards on every device.
-  - Each card has the plan's name and who it's for, the App Store's price on one line, and KIFF's period line. Then comes one filled Choose button, the same on every card, then "Cancel anytime". Last is what the plan adds to the one before it ("Everything in Solo, plus:"), in KIFF's own lines.
+  - Each card has the plan's name and who it's for, the App Store's price on one line, and KIFF's period line. Then comes one filled Choose button, the same on every card. Last is what the plan adds to the one before it ("Everything in Solo, plus:"), in KIFF's own lines.
   - The subscription terms and KIFF's renewal line appear once, under the cards. There are no bars, badges or price per credits.
   - A refresh whose read of KIFF's offering fails keeps the plans already read, and says they couldn't be read, with Read again. An offering with no plan on sale shows KIFF's own line.

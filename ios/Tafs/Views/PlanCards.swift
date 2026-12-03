@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The plan cards, a minimal single list: KIFF's offering as one column of full-width cards, the
 /// same on a phone, an iPad and a Mac, scrolled with the page. Each card: the plan's name and who it's for, the App Store's
-/// price and KIFF's period line, one filled button (the same on every card, so none looks disabled), "Cancel anytime", and
+/// price and KIFF's period line, one filled button (the same on every card, so none looks disabled), and
 /// what it adds to the plan before it. The subscription terms and KIFF's renewal line are once, under the cards. No bar, no
 /// badge, no price per credits: every figure is KIFF's or the App Store's.
 struct PlanCards: View {
@@ -35,7 +35,7 @@ struct PlanCards: View {
 
     /// One plan, full width: its name and who it's for; the App Store's price on one line and KIFF's period line; its button
     /// (Choose where KIFF says it can be bought here, Current plan on the account's, KIFF's billed-elsewhere line when
-    /// another store bills it); "Cancel anytime"; then what it adds to `before`, the plan above it ("Everything in Solo,
+    /// another store bills it); then what it adds to `before`, the plan above it ("Everything in Solo,
     /// plus:"), or all it includes for the first.
     @ViewBuilder private func card(_ plan: Offering.Item, before: Offering.Item?) -> some View {
         // A price is drawn only with its period, KIFF's or the App Store's (App Review 3.1.2): without one the plan is as
@@ -139,8 +139,6 @@ struct PlanCards: View {
             // While the last read of KIFF's offering failed, the plans shown may be out of date: Read again first.
             .disabled(purchases.busy || model.offeringError != nil)
             .accessibilityIdentifier("plans.buy.\(plan.id)")
-            Text(Words.Plans.cancelAnytime).scaledFont(12).foregroundColor(Theme.dim)
-                .frame(maxWidth: .infinity)
         }
     }
 

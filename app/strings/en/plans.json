@@ -1,6 +1,5 @@
 {
   "plans.buy_web": "Buy on kiff.dev",
-  "plans.cancel_anytime": "Cancel anytime",
   "plans.choose": "Choose {plan}",
   "plans.choose_price": "Choose {plan} · {price} a month",
   "plans.compare": "Compare plans",

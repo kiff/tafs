@@ -1896,7 +1896,6 @@ object Words {
   }
   object Plans {
     val buyWeb: String get() = Res.s(R.string.plans_buy_web)
-    val cancelAnytime: String get() = Res.s(R.string.plans_cancel_anytime)
     fun choose(plan: String): String = Res.s(R.string.plans_choose, plan)
     fun choosePrice(plan: String, price: String): String = Res.s(R.string.plans_choose_price, plan, price)
     val compare: String get() = Res.s(R.string.plans_compare)

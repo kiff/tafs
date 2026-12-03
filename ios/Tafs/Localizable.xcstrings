@@ -452681,17 +452681,6 @@
         }
       }
     },
-    "plans.cancel_anytime": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancel anytime"
-          }
-        }
-      }
-    },
     "plans.choose": {
       "extractionState": "manual",
       "localizations": {
