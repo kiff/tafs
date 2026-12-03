@@ -1,8 +1,12 @@
 {
   "plans.buy_web": "Купи на kiff.dev",
+  "plans.choose": "Избери {plan}",
   "plans.choose_price": "Избери {plan} · {price} месечно",
   "plans.compare": "Спореди планови",
   "plans.current": "Тековен план",
+  "plans.everything_in": "Сè од {plan}, плус:",
+  "plans.not_available": "Не е достапно тука во моментов.",
+  "plans.not_available_app_store": "{plan} не е достапен од App Store во моментов.",
   "plans.per_thousand": "{price} за {thousand} кредити",
   "plans.what_you_get": "Што добиваш"
 }

@@ -1,46 +1,28 @@
 import SwiftUI
 
-/// App 1.2's plan cards (the owner's mockup, 3 Dec): KIFF's offering drawn as given. On a phone, one card at a time,
-/// switched with the plans' names at the top or a swipe, with dots under it, opening on KIFF's featured plan. On a wide
-/// screen, the cards side by side, the featured one outlined with the only filled button. Every line is KIFF's or the
-/// App Store's; the app adds the fixed labels and the per-1,000 figure it works out from the App Store's own price.
+/// The plan cards, a minimal single list: KIFF's offering as one column of full-width cards, the
+/// same on a phone, an iPad and a Mac, scrolled with the page. Each card: the plan's name and who it's for, the App Store's
+/// price and KIFF's period line, one filled button (the same on every card, so none looks disabled), and
+/// what it adds to the plan before it. The subscription terms and KIFF's renewal line are once, under the cards. No bar, no
+/// badge, no price per credits: every figure is KIFF's or the App Store's.
 struct PlanCards: View {
     @EnvironmentObject private var model: AppModel
-    @Environment(\.horizontalSizeClass) private var sizeClass
     @ObservedObject var purchases: Purchases
     let offering: Offering
     /// After a plan is bought and KIFF reads it.
     let bought: () -> Void
-    /// On a phone, cards swiped in pages, each scrolling on its own (the purchase page). False inside a page that scrolls
-    /// already (Plan & usage): the plans' names switch one card, drawn at its full height, so only the page scrolls.
-    var paged = true
-    @State private var open: String?
 
     var body: some View {
         let plans = offering.plans
         VStack(alignment: .leading, spacing: 16) {
-            if sizeClass == .regular {
-                HStack(alignment: .top, spacing: 12) {
-                    ForEach(plans) { plan in card(plan, outlined: plan.id == offering.opening?.id) }
-                }
-            } else {
-                Picker(Words.Usage.choosePlan, selection: Binding(get: { open ?? offering.opening?.id ?? "" }, set: { open = $0 })) {
-                    ForEach(plans) { plan in Text(verbatim: plan.name).tag(plan.id) }
-                }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("plans.switch")
-                if !paged, let shown = plans.first(where: { $0.id == (open ?? offering.opening?.id) }) ?? plans.first {
-                    card(shown, outlined: false)
-                } else {
-                    TabView(selection: Binding(get: { open ?? offering.opening?.id ?? "" }, set: { open = $0 })) {
-                        ForEach(plans) { plan in
-                            ScrollView { card(plan, outlined: false).padding(.bottom, 28) }.tag(plan.id)
-                        }
-                    }
-                    .tabViewStyle(.page(indexDisplayMode: .always))
-                    .indexViewStyle(.page(backgroundDisplayMode: .always))
-                    .frame(minHeight: 520)
-                }
+            ForEach(Array(plans.enumerated()), id: \.element.id) { i, plan in
+                card(plan, before: i > 0 ? plans[i - 1] : nil)
+            }
+            // The subscription paragraph, once under the cards (App Review 3.1.2): each plan sold here, its period and
+            // price, that it renews until cancelled, then how to cancel. Each card keeps its price and period by its button.
+            if let terms = SoloView.terms(plans.filter { offering.draw($0) == .choose }.compactMap { plan in priced(plan).map { (plan: plan.name, product: $0) } }) {
+                Text(terms).scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("plans.terms")
             }
             if let line = offering.words.renews {
                 Text(verbatim: line).scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
@@ -48,84 +30,116 @@ struct PlanCards: View {
         }
     }
 
-    /// One plan: name and badge, who it's for, the App Store's price, its credits with the bar to scale and the price per
-    /// 1,000, what's included, and its button: Choose where KIFF says it can be bought here, Current plan on the account's,
-    /// and KIFF's billed-elsewhere line in the buttons' place when another store bills the plan.
-    @ViewBuilder private func card(_ plan: Offering.Item, outlined: Bool) -> some View {
-        let product = plan.product.flatMap { purchases.products[$0] }
+    /// The App Store's product for a plan, once it has priced it with a period, KIFF's or the App Store's: a price is
+    /// drawn only with its period (App Review 3.1.2), so without one the plan is as unpriced, on its card and in the terms.
+    private func priced(_ plan: Offering.Item) -> StoreProduct? {
+        plan.product.flatMap { purchases.products[$0] }.flatMap { offering.words.perMonth != nil || $0.subscription?.period != nil ? $0 : nil }
+    }
+
+    /// One plan, full width: its name and who it's for; the App Store's price on one line and KIFF's period line; its button
+    /// (Choose where KIFF says it can be bought here, Current plan on the account's, KIFF's billed-elsewhere line when
+    /// another store bills it); then what it adds to `before`, the plan above it ("Everything in Solo,
+    /// plus:"), or all it includes for the first.
+    @ViewBuilder private func card(_ plan: Offering.Item, before: Offering.Item?) -> some View {
+        let product = priced(plan)
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(verbatim: plan.name).scaledFont(20, weight: .bold, design: .rounded, relativeTo: .title3).foregroundColor(Theme.ink)
-                if let badge = plan.badge {
-                    Text(verbatim: badge).scaledFont(12, weight: .semibold).foregroundColor(Theme.amberText)
-                        .padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(Capsule().fill(Theme.amber.opacity(0.15)))
-                }
-            }
+            Text(verbatim: plan.name).scaledFont(20, weight: .bold, design: .rounded, relativeTo: .title3).foregroundColor(Theme.ink)
             if let who = plan.who {
                 Text(verbatim: who).scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
             }
             if let product {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(verbatim: product.displayPrice).scaledFont(26, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
+                // The price on one line, never broken: scaled down to fit instead.
+                Text(verbatim: product.displayPrice).scaledFont(26, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                    .accessibilityIdentifier("plans.price.\(plan.id)")
+                // KIFF's period line; without one, the App Store's own period, so a price is never drawn without its length.
+                Group {
                     if let perMonth = offering.words.perMonth {
-                        Text(verbatim: perMonth).scaledFont(13).foregroundColor(Theme.dim)
+                        Text(verbatim: perMonth)
+                    } else if let period = product.subscription?.period {
+                        Text(Words.Billing.pricePer(price: product.displayPrice, period: period))
                     }
                 }
+                .scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("plans.period.\(plan.id)")
             }
-            Text(verbatim: plan.line).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
-            if let share = plan.barPercent { Meter(fraction: Double(share) / 100) }
-            if let each = plan.perThousand(product) {
-                Text(verbatim: each).scaledFont(13).foregroundColor(Theme.dim)
-            }
-            if !plan.included.isEmpty {
-                Eyebrow(text: Words.Plans.whatYouGet)
-                ForEach(Array(plan.included.enumerated()), id: \.offset) { _, line in
+            button(plan, product: product)
+            let builds = before.map { Self.builds(plan, on: $0) } ?? false
+            let lines = builds ? Self.adds(plan, to: before) : plan.included
+            if !lines.isEmpty {
+                if builds, let before { Eyebrow(text: Words.Plans.everythingIn(plan: before.name)) }
+                ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                     Label { Text(verbatim: line).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true) }
                         icon: { Image(systemName: "checkmark").foregroundColor(Theme.ok) }
                 }
             }
-            button(plan, product: product, filled: sizeClass != .regular || outlined)
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.panel)
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(outlined ? Theme.amber : Theme.line, lineWidth: outlined ? 2 : 1))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Theme.line, lineWidth: 1))
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("plans.card.\(plan.id)")
     }
 
-    @ViewBuilder private func button(_ plan: Offering.Item, product: StoreProduct?, filled: Bool) -> some View {
+    /// Whether a plan builds on the one before it, so its card can say "Everything in {before}, plus:": every line KIFF
+    /// gives the plan before is this plan's too, but its credits line (the included line that starts with KIFF's own
+    /// `line` for it, "500 credits a month…"), which a larger plan replaces. Otherwise the card lists all this plan
+    /// includes, with no heading.
+    static func builds(_ plan: Offering.Item, on before: Offering.Item) -> Bool {
+        let has = Set(plan.included)
+        let missing = before.included.filter { !has.contains($0) }
+        return !before.included.isEmpty && !before.line.isEmpty && missing.allSatisfy { $0.hasPrefix(before.line) } && missing.count <= 1
+    }
+
+    /// What a card lists after "Everything in …, plus:": all it includes for the first plan; after it, only the lines KIFF
+    /// gives this plan that the plan before doesn't have, in KIFF's order. KIFF's own lines, never the app's.
+    static func adds(_ plan: Offering.Item, to before: Offering.Item?) -> [String] {
+        guard let before else { return plan.included }
+        let had = Set(before.included)
+        return plan.included.filter { !had.contains($0) }
+    }
+
+    @ViewBuilder private func button(_ plan: Offering.Item, product: StoreProduct?) -> some View {
         // What's drawn is `Offering.draw`, the rule vectors/offering-buy.json pins: Current plan, no button, or Choose.
         let drawn = offering.draw(plan)
         if drawn == .current {
             Text(Words.Plans.current).scaledFont(15, weight: .semibold).foregroundColor(Theme.ok)
                 .accessibilityIdentifier("plans.current.\(plan.id)")
         } else if drawn == .none {
-            // Another store bills the plan: KIFF's line where it sent one, in the buttons' place.
-            if offering.billedByAnother, let elsewhere = offering.billedElsewhere {
-                Text(verbatim: elsewhere).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
-            }
-        } else if let product {
-            let title = Words.Plans.choosePrice(plan: plan.name, price: product.displayPrice)
-            // The free trial beside Choose, where the App Store gives this person one, as the earlier page did.
-            if let trial = Self.trialLine(product) {
-                Text(trial).scaledFont(15).foregroundColor(Theme.ok).fixedSize(horizontal: false, vertical: true)
-            }
+            // KIFF's own line in the button's place where it sent one (another store bills the plan); else the app's own,
+            // so a card is never blank.
             Group {
-                if filled {
-                    Button(title) { choose(plan) }.buttonStyle(PrimaryButtonStyle())
+                if offering.billedByAnother, let elsewhere = offering.billedElsewhere {
+                    Text(verbatim: elsewhere)
                 } else {
-                    Button(title) { choose(plan) }.buttonStyle(OutlineButtonStyle())
+                    Text(Words.Plans.notAvailable)
                 }
             }
-            .confirming()
-            .disabled(purchases.busy)
-            .accessibilityIdentifier("plans.buy.\(plan.id)")
-            // Every offer's terms under its button: the period, the price, that it renews until cancelled and how to
-            // cancel, naming the plan as KIFF names it (App Review 3.1.2), as the earlier page did.
-            Text(SoloView.terms(product, plan: plan.name)).scaledFont(13).foregroundColor(Theme.dim)
+            .scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("plans.none.\(plan.id)")
+        } else if product == nil {
+            // KIFF sells it here, but the App Store hasn't priced it for this account: said in the button's place, never a
+            // blank card or a price from anywhere else.
+            Text(Words.Plans.notAvailableAppStore(plan: plan.name)).scaledFont(13).foregroundColor(Theme.soft)
                 .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("plans.unavailable.\(plan.id)")
+        } else {
+            // The free trial above Choose, where the App Store gives this person one.
+            if let product, let trial = Self.trialLine(product) {
+                Text(trial).scaledFont(15).foregroundColor(Theme.ok).fixedSize(horizontal: false, vertical: true)
+            }
+            // One full-width filled button on every card, its whole title wrapped rather than cut.
+            Button { choose(plan) } label: {
+                Text(Words.Plans.choose(plan: plan.name)).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(PrimaryButtonStyle())
+            .confirming()
+            // While the last read of KIFF's offering failed, the plans shown may be out of date: Read again first.
+            .disabled(purchases.busy || model.offeringError != nil)
+            .accessibilityIdentifier("plans.buy.\(plan.id)")
         }
     }
 
@@ -137,33 +151,5 @@ struct PlanCards: View {
 
     private func choose(_ plan: Offering.Item) {
         Task { if await model.subscribe(plan) { bought() } }
-    }
-}
-
-// The per-1,000 figure lives with the cards, not in `Offering.swift`: that file is also compiled into the notification
-// extension, which has neither `StoreProduct` nor the app's words.
-extension Offering.Item {
-    /// The price per 1,000 credits, worked out from the App Store's own price for this item, in its currency and the
-    /// person's locale, rounded half up to that currency's minor unit (none for ¥ and ₩): nil without the App Store's price
-    /// and currency, or without credits. KIFF sends no price on the App Store's channel, so this is the app's only figure.
-    func perThousand(_ product: StoreProduct?, locale: Locale = .current) -> String? {
-        guard let product, let price = product.price, let code = product.currencyCode, credits > 0 else { return nil }
-        let money = NumberFormatter()
-        money.numberStyle = .currency
-        money.currencyCode = code
-        money.locale = locale
-        money.roundingMode = .halfUp
-        guard let figure = money.string(from: (price * 1000 / Decimal(credits)) as NSDecimalNumber) else { return nil }
-        return Words.Plans.perThousand(price: figure, thousand: Offering.thousand(locale))
-    }
-}
-
-extension Offering {
-    /// "1,000" in the locale's own digits and grouping ("1 000", "১,০০০").
-    static func thousand(_ locale: Locale = .current) -> String {
-        let n = NumberFormatter()
-        n.numberStyle = .decimal
-        n.locale = locale
-        return n.string(from: 1000) ?? "1,000"
     }
 }

@@ -99,7 +99,7 @@ struct SetupChatView: View {
                     if let words = model.setupPlanPrompt {
                         // Refused for want of a plan: a prompt that stays; Choose a plan closes Coach on the way to
                         // Plan & usage, as Android's does (kiff/tafs#2190).
-                        PlanPrompt(words: words, choose: { model.dismissSetupPlanPrompt(); model.coachOpen = false; model.usageRequested = true },
+                        PlanPrompt(words: words, choose: { model.dismissSetupPlanPrompt(); model.coachOpen = false; model.plansRequested = true },
                                    notNow: { model.dismissSetupPlanPrompt() })
                     } else if let error = model.setupError {
                         Text(error).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)

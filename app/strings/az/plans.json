@@ -1,8 +1,12 @@
 {
   "plans.buy_web": "kiff.dev-də alın",
+  "plans.choose": "{plan} seçin",
   "plans.choose_price": "{plan} seçin · aylıq {price}",
   "plans.compare": "Planları müqayisə edin",
   "plans.current": "Cari plan",
+  "plans.everything_in": "{plan} planındakı hər şey, üstəlik:",
+  "plans.not_available": "Hazırda burada mövcud deyil.",
+  "plans.not_available_app_store": "{plan} hazırda App Store-dan mövcud deyil.",
   "plans.per_thousand": "hər {thousand} kredit üçün {price}",
   "plans.what_you_get": "Nə əldə edirsiniz"
 }

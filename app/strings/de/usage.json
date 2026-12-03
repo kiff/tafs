@@ -5,6 +5,7 @@
   "usage.buy": "Credits hinzufügen",
   "usage.buying": "Wird gekauft…",
   "usage.cancel_solo": "Solo kündigen",
+  "usage.change_plan": "Tarif ändern",
   "usage.choose_plan": "Tarif wählen",
   "usage.company_billed_kiff_solo_bought": "Company wird jetzt über KIFF abgerechnet. Das im App Store gekaufte Solo verlängert sich am {time}, sofern es nicht über den Apple-Account gekündigt wird, mit dem es gekauft wurde.",
   "usage.credits": "Credits",

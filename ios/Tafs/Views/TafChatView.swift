@@ -49,7 +49,7 @@ struct TafChatView: View {
             VStack(spacing: 0) {
                 if let words = model.planPrompt(tafID) {
                     // Refused for want of a plan: a prompt that stays, with Choose a plan (kiff/tafs#2190).
-                    PlanPrompt(words: words, choose: { model.dismissPlanPrompt(tafID); model.usageRequested = true },
+                    PlanPrompt(words: words, choose: { model.dismissPlanPrompt(tafID); model.plansRequested = true },
                                notNow: { model.dismissPlanPrompt(tafID) })
                 } else if let error = model.chatErrors[tafID] {
                     Text(error).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)

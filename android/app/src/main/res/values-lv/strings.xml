@@ -251,6 +251,7 @@
     <string name="billing_pending_credits">Pirkums gaida apstiprinājumu. Tavi kredīti tiks pievienoti, kad tas būs pabeigts.</string>
     <string name="billing_plan_could_not_read_kiff">Plānu nevarēja nolasīt no KIFF: %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s ir abonements par %3$s reizi %2$s, ko iekasē no tava Apple konta. Tas atjaunojas reizi %4$s, līdz tu to atcel.</string>
+    <string name="billing_plans_could_not_read">Plānus nevarēja nolasīt: %1$s</string>
     <string name="billing_play_cant_sell">Google Play šajā tālrunī nevar pārdot, tāpēc šeit neko nevar nopirkt.</string>
     <string name="billing_play_couldnt_open">Google Play nevarēja atvērt pirkumu.</string>
     <string name="billing_play_couldnt_read">Google Play nevarēja nolasīt.</string>
@@ -1889,9 +1890,13 @@
     <string name="people_uses">Lieto: %1$s</string>
     <string name="people_uses_none">Vēl nelieto nevienu taf</string>
     <string name="plans_buy_web">Pirkt vietnē kiff.dev</string>
+    <string name="plans_choose">Izvēlēties %1$s</string>
     <string name="plans_choose_price">Izvēlēties %1$s · %2$s mēnesī</string>
     <string name="plans_compare">Salīdzināt plānus</string>
     <string name="plans_current">Pašreizējais plāns</string>
+    <string name="plans_everything_in">Viss, kas ir plānā %1$s, un vēl:</string>
+    <string name="plans_not_available">Šeit pašlaik nav pieejams.</string>
+    <string name="plans_not_available_app_store">Plāns %1$s pašlaik nav pieejams App Store.</string>
     <string name="plans_per_thousand">%1$s par %2$s kredītiem</string>
     <string name="plans_what_you_get">Ko tu saņem</string>
     <string name="purchase_unreadable">Šo pirkumu nevar nolasīt, tāpēc to nevar apstiprināt.</string>
@@ -2761,6 +2766,7 @@
     <string name="usage_buy">Pievienot kredītus</string>
     <string name="usage_buying">Pērk…</string>
     <string name="usage_cancel_solo">Atcelt Solo</string>
+    <string name="usage_change_plan">Mainīt plānu</string>
     <string name="usage_choose_plan">Izvēlēties plānu</string>
     <string name="usage_company_billed_kiff_solo_bought">Par Company tagad rēķinu izraksta KIFF. App Store pirktais Solo atjaunosies %1$s, ja vien tas netiks atcelts no Apple konta, ar kuru tas tika pirkts.</string>
     <string name="usage_credits">Kredīti</string>

@@ -258,6 +258,7 @@
     <string name="billing_pending_credits">Nákup čaká na schválenie. Kredity sa pridajú, keď bude hotový.</string>
     <string name="billing_plan_could_not_read_kiff">Tarif sa nepodarilo načítať z KIFF: %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s je predplatné na jeden %2$s za %3$s, účtované na váš účet Apple. Obnovuje sa každý %4$s, kým ho nezrušíte.</string>
+    <string name="billing_plans_could_not_read">Tarify sa nepodarilo načítať: %1$s</string>
     <string name="billing_play_cant_sell">Google Play v tomto telefóne nemôže predávať, takže sa tu nedá nič kúpiť.</string>
     <string name="billing_play_couldnt_open">Google Play nemohol nákup otvoriť.</string>
     <string name="billing_play_couldnt_read">Google Play sa nepodarilo načítať.</string>
@@ -1951,9 +1952,13 @@
     <string name="people_uses">Používa %1$s</string>
     <string name="people_uses_none">Zatiaľ nepoužíva žiadny taf</string>
     <string name="plans_buy_web">Kúpiť na kiff.dev</string>
+    <string name="plans_choose">Zvoliť %1$s</string>
     <string name="plans_choose_price">Zvoliť %1$s · %2$s mesačne</string>
     <string name="plans_compare">Porovnať tarify</string>
     <string name="plans_current">Súčasný tarif</string>
+    <string name="plans_everything_in">Všetko z tarifu %1$s a navyše:</string>
+    <string name="plans_not_available">Tu teraz nie je dostupný.</string>
+    <string name="plans_not_available_app_store">Tarif %1$s teraz v App Store nie je dostupný.</string>
     <string name="plans_per_thousand">%1$s za %2$s kreditov</string>
     <string name="plans_what_you_get">Čo získate</string>
     <string name="purchase_unreadable">Tento nákup sa nedá prečítať, preto ho nemožno schváliť.</string>
@@ -2832,6 +2837,7 @@
     <string name="usage_buy">Pridať kredity</string>
     <string name="usage_buying">Kupujem…</string>
     <string name="usage_cancel_solo">Zrušiť Solo</string>
+    <string name="usage_change_plan">Zmeniť tarif</string>
     <string name="usage_choose_plan">Vyberte tarif</string>
     <string name="usage_company_billed_kiff_solo_bought">Company teraz účtuje KIFF. Solo kúpené v App Store sa obnoví %1$s, ak ho nezrušíte z účtu Apple, ktorý ho kúpil.</string>
     <string name="usage_credits">Kredity</string>
