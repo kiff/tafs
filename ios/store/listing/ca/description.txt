@@ -1,0 +1,32 @@
+Ells tafegen. Tu kiffes.
+Automatitza el teu negoci sense renunciar al control.
+
+Cada dia s'acumulen les mateixes feines. Un tiquet que espera a l'endemà es converteix en un client enfadat. Un client potencial que espera un dia compra en un altre lloc. Un paquet que arriba tard i que ningú no esmenta es converteix en una sol·licitud de reemborsament.
+
+Amb tafs, delegues aquestes feines. Explica-li la feina a Coach amb les teves paraules, o tria'n una de ja feta. Coach, l'assistent d'IA de tafs, connecta les teves apps i crea un taf: un agent d'IA, o company d'equip d'IA, que fa aquesta feina cada dia, perquè dediquis el teu temps a la feina que de debò t'agrada.
+
+PER QUÈ EL POTS DEIXAR FER
+Cada taf treballa dins d'un Card que signes tu: què fa pel seu compte, què et pregunta abans i què no fa mai. KIFF comprova cada acció amb el seu Card, fora de la IA, abans que arribi a les teves apps. Cap truc per correu ni cap prompt enginyós no el pot empènyer més enllà dels teus límits. Tot el que és gran espera el teu sí al mòbil, amb Face ID o Touch ID. Sense resposta, és un no.
+
+FEINES QUE POTS DELEGAR AVUI
+• Cap tiquet no espera: respon cada tiquet d'assistència el mateix dia i et passa tot el que promet diners.
+• No perdis mai un client potencial per una resposta lenta: converteix cada formulari nou en una oportunitat i envia una primera resposta abans d'una hora.
+• Avisa els clients abans que preguntin: els avisa quan un paquet arriba tard. Els reenviaments esperen el teu sí.
+• Retén els clients que es donen de baixa: ofereix el que permet el teu Card, i qualsevol cosa més t'espera a tu.
+N'hi ha més en camí: respondre preguntes sobre comandes de la teva botiga, donar les apps als nous membres de l'equip i treure-les als que marxen, reserves i rebuts. Cada límit el pots canviar tu.
+
+QUÈ VEUS
+• Et necessita: el que espera el teu sí.
+• Registre: tot el que han fet els teus taf, del més recent al més antic, amb un rebut per a cada acció que s'ha completat.
+• Xat: pregunta a un taf què ha fet, o digues-li què ha de fer diferent, i segueix la seva feina mentre avança.
+• Tu decideixes què ha passat de debò: quan una app no pot confirmar que una acció s'ha fet, tafs et pregunta «Ha passat això?». Res no es dona per fet per suposició.
+
+LES TEVES DADES
+El taf no veu mai les teves contrasenyes ni els teus tokens. Les aprovacions se signen amb una clau guardada al maquinari segur del teu mòbil. «Bloqueja» atura un taf, o tots, amb un sol toc. Sense anuncis ni rastrejadors. Elimina el teu compte a l'app, a Compte, o consulta kiff.dev/ca/privacy#delete-account.
+
+PLANS
+Solo, amb 500 crèdits al mes, Solo Plus i Solo Max, amb 3.000 i 12.000 crèdits al mes, i paquets de crèdits que no caduquen mai, tots comprats a l'app a través de l'App Store. Cada execució d'un taf fa servir crèdits per la IA que ha utilitzat. Una comprovació silenciosa, quan no hi ha res de nou, no costa res. Coach està inclòs: prou per configurar unes 4 feines noves al mes. A partir d'aquí, l'ajuda de Coach fa servir els teus crèdits. No hi ha prova gratuïta.
+
+Condicions d'ús (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Condicions de tafs: https://kiff.dev/ca/terms
+Privadesa: https://kiff.dev/ca/privacy

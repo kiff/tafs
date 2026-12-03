@@ -17,21 +17,21 @@ class DirectionCharacterNamesTest {
   private fun hasDirection(s: String?) = s != null && s.codePoints().anyMatch(KiffMapping::isDirection)
 
   @Test fun quotedMessagesAndNamesCarryNone() {
-    assertEquals("Card declined", KiffMapping.quotable("Card‮ declined"))
-    assertEquals("create refund", KiffMapping.toolWords("stripe.create⁦_refund"))
-    assertEquals("Stripe", KiffMapping.vendorWords("mcp.str‮ipe.com"))
-    assertEquals("Pay now", KiffMapping.name("x", "Pay‮ now"))
-    val (_, words) = KiffMapping.executed(ToolOutcome("not_sent", message = "Bank‮ said no"), approved = false)
+    assertEquals("Card declined", KiffMapping.quotable("Card\u202E declined"))
+    assertEquals("create refund", KiffMapping.toolWords("stripe.create\u2066_refund"))
+    assertEquals("Stripe", KiffMapping.vendorWords("mcp.str\u202Eipe.com"))
+    assertEquals("Pay now", KiffMapping.name("x", "Pay\u202E now"))
+    val (_, words) = KiffMapping.executed(ToolOutcome("not_sent", message = "Bank\u202E said no"), approved = false)
     assertFalse(words, hasDirection(words))
   }
 
   @Test fun aTafsNameJobAndLinesCarryNone() {
     val home = KiffClient.json.decodeFromString<Home>("""
       {"tafs":[
-        {"id":"t1","name":"Ra‮e","kiff_agent":"rae-1","color":1,"state":"working","next_run_words":"Next⁦ run at 10:00",
-         "job_summary":"Settles‮ refunds","card":{"ids":["c1"],"active":true}},
+        {"id":"t1","name":"Ra\u202Ee","kiff_agent":"rae-1","color":1,"state":"working","next_run_words":"Next\u2066 run at 10:00",
+         "job_summary":"Settles\u202E refunds","card":{"ids":["c1"],"active":true}},
         {"id":"t2","name":"Desk","kiff_agent":"desk-1","color":1,"state":"working","card":{"ids":["c2"],"active":true},
-         "work":{"status":"waiting_on_app","line":"The desk‮ answers","needs_you":0}}],
+         "work":{"status":"waiting_on_app","line":"The desk\u202E answers","needs_you":0}}],
        "others":[]}
     """.trimIndent())
     val (rae, desk) = home.tafs.map { KiffMapping.taf(it, "You") }

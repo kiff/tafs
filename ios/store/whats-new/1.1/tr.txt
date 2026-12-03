@@ -1,0 +1,7 @@
+• Solo Plus ve Solo Max: her ay daha fazla kredi (3.000 veya 12.000), uygulamada satın alınır. Üst plana geçiş hemen, alt plana geçiş bir sonraki yenilemede geçerli olur.
+• Plan ve kullanım, planınızı hangi mağazanın faturalandırdığını ve onu nerede yönetip iptal edebileceğinizi gösterir.
+• Hesap › Marka: logonuz, renkleriniz ve şirket bilgilerinizle tafs'ınızın gönderdiği e-postaların görünümünü belirleyin, önizleyin ve marka kitini Face ID ile imzalayın.
+• Artık hiçbir uygulama kullanmayan bir taf'ı da onaylayabilirsiniz.
+• Bekletilen bir satın alma, satıcıyı, hangi Card altında olduğunu ve ekstrenizde ne görüneceğini gösterir. Bekletilen bir yanıt, neden beklediğini gösterir.
+• Bir Chrome'u gösterdiği kodla eşleştirin.
+• Arapça, İbranice ve Urduca sağdan sola okunur.

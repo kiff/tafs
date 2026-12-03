@@ -186,7 +186,7 @@ class FilesScreensTest {
 
   // MARK: A file
 
-  private val detail = FileDetail(tickets.copy(name = "reports/‮Tickets.csv"), FilePreview.Text("# Item,Done‮\n#7781,09:04\u0007"))
+  private val detail = FileDetail(tickets.copy(name = "reports/\u202ETickets.csv"), FilePreview.Text("# Item,Done\u202E\n#7781,09:04\u0007"))
 
   @Test fun aFileShowsItsPreviewAsPlainTextAndItsDetails() {
     show(FilesState(files = listOf(tickets), open = detail))
