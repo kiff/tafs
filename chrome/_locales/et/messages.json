@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "Lase oma tafidel töötada oma Chromes, ainult sinu lubatud saitidel. Iga riskantne samm ootab sinu heakskiitu telefonis." },
+  "name": { "message": "tafs Chrome'ile: sinu AI-agendid koos tafs-äpiga" },
+  "description": { "message": "tafs-äpi kaaslane. Vajad tafs-äppi oma telefonis, tafs-kontot ja paketti." },
   "pair_title": { "message": "Seo see Chrome oma telefoniga" },
   "pair_qr_body": { "message": "Ava telefonis tafs, siis Konto › Chrome › Seo Chrome, ja skanni see kood." },
   "pair_qr_typed_body": { "message": "Ava telefonis tafs, siis Konto › Chrome › Seo Chrome, vali „Sisesta kood“ ja sisesta see kood." },

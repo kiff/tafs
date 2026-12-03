@@ -1,12 +1,14 @@
 # Romanian (`ro`)
 
-**Name:** tafs
+**Name:** tafs pentru Chrome: agenții dvs. AI, cu aplicația tafs
 
-**Short description** (126 of 132 characters):
+**Short description** (96 of 132 characters):
 
-Lăsați tafs-urile să lucreze în Chrome-ul dvs., doar pe site-urile permise. Pașii riscanți așteaptă aprobarea dvs. pe telefon.
+Însoțitorul aplicației tafs. Necesită aplicația tafs pe telefonul dvs., un cont tafs și un plan.
 
 **Long description:**
+
+Însoțitorul aplicației tafs. Necesită aplicația tafs pe telefonul dvs., un cont tafs și un plan.
 
 tafs pentru Chrome lasă tafs-urile dvs. să lucreze în propriul Chrome, doar pe site-urile pe care le permiteți. Fiecare pas riscant așteaptă aprobarea dvs. pe telefon.
 

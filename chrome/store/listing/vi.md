@@ -1,12 +1,14 @@
 # Vietnamese (`vi`)
 
-**Name:** tafs
+**Name:** tafs cho Chrome: các tác tử AI của bạn, cùng ứng dụng tafs
 
-**Short description** (125 of 132 characters):
+**Short description** (102 of 132 characters):
 
-Để các taf của bạn làm việc trong Chrome của bạn, chỉ trên các trang được phép. Bước có rủi ro chờ bạn duyệt trên điện thoại.
+Bạn đồng hành của ứng dụng tafs. Cần ứng dụng tafs trên điện thoại của bạn, tài khoản tafs và một gói.
 
 **Long description:**
+
+Bạn đồng hành của ứng dụng tafs. Cần ứng dụng tafs trên điện thoại của bạn, tài khoản tafs và một gói.
 
 tafs cho Chrome để các taf của bạn làm việc trong chính Chrome của bạn, chỉ trên những trang bạn cho phép. Mọi bước có rủi ro đều chờ bạn duyệt trên điện thoại.
 

@@ -1,9 +1,9 @@
 {
   "name": {
-    "message": "tafs"
+    "message": "Chrome के लिए tafs: आपके AI एजेंट, tafs ऐप के साथ"
   },
   "description": {
-    "message": "अपने taf को अपने Chrome में केवल उन साइटों पर काम करने दें जिन्हें आप मंज़ूर करें, हर जोखिम वाला कदम आपके फ़ोन पर मंज़ूर होगा।"
+    "message": "tafs ऐप का साथी। इसके लिए आपके फ़ोन पर tafs ऐप, एक tafs खाता और एक प्लान चाहिए।"
   },
   "pair_title": {
     "message": "इस Chrome को अपने फ़ोन से जोड़ें"

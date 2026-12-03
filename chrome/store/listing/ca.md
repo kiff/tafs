@@ -1,12 +1,14 @@
 # Catalan (`ca`)
 
-**Name:** tafs
+**Name:** tafs per a Chrome: els teus agents d'IA, amb l'app tafs
 
-**Short description** (131 of 132 characters):
+**Short description** (81 of 132 characters):
 
-Deixa que els teus tafs treballin al teu Chrome, només als llocs permesos. Els passos arriscats esperen la teva aprovació al mòbil.
+El complement de l'app tafs. Cal l'app tafs al mòbil, un compte de tafs i un pla.
 
 **Long description:**
+
+El complement de l'app tafs. Cal l'app tafs al mòbil, un compte de tafs i un pla.
 
 tafs per a Chrome deixa que els teus tafs treballin al teu propi Chrome, només als llocs que permetis. Cada pas arriscat espera la teva aprovació al telèfon.
 

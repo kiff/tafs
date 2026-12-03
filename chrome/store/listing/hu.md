@@ -1,12 +1,14 @@
 # Hungarian (`hu`)
 
-**Name:** tafs
+**Name:** tafs Chrome-hoz: a te AI-ügynökeid, a tafs apppal
 
-**Short description** (127 of 132 characters):
+**Short description** (90 of 132 characters):
 
-Hagyd, hogy a tafjaid a saját Chrome-odban dolgozzanak, csak engedélyezett oldalakon. A kockázatos lépések jóváhagyásra várnak.
+A tafs app kiegészítője. Kell hozzá a tafs app a telefonodon, egy tafs-fiók és egy csomag.
 
 **Long description:**
+
+A tafs app kiegészítője. Kell hozzá a tafs app a telefonodon, egy tafs-fiók és egy csomag.
 
 A tafs Chrome-hoz azt teszi lehetővé, hogy a tafjaid a saját Chrome-odban dolgozzanak, csak azokon az oldalakon, amelyeket engedélyezel. Minden kockázatos lépés a telefonodon várja a jóváhagyásodat.
 

@@ -1,12 +1,14 @@
 # Slovenian (`sl`)
 
-**Name:** tafs
+**Name:** tafs za Chrome: vaši agenti UI, z aplikacijo tafs
 
-**Short description** (123 of 132 characters):
+**Short description** (91 of 132 characters):
 
-Pustite svojim tafom delati v vašem Chromu, samo na dovoljenih straneh. Tvegani koraki čakajo na vašo odobritev v telefonu.
+Spremljevalec aplikacije tafs. Potrebujete aplikacijo tafs v telefonu, račun tafs in paket.
 
 **Long description:**
+
+Spremljevalec aplikacije tafs. Potrebujete aplikacijo tafs v telefonu, račun tafs in paket.
 
 tafs za Chrome pusti vašim tafom delati v vašem lastnem Chromu, samo na straneh, ki jih dovolite. Vsak tvegan korak čaka na vašo odobritev v telefonu.
 

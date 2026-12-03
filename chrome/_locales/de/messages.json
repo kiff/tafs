@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "Lass deine tafs in deinem Chrome arbeiten, nur auf Websites, die du erlaubst. Jeden riskanten Schritt genehmigst du am Handy." },
+  "name": { "message": "tafs für Chrome: deine KI-Agenten, mit der tafs-App" },
+  "description": { "message": "Die Ergänzung zur tafs-App. Du brauchst die tafs-App auf deinem Handy, ein tafs-Konto und einen Tarif." },
   "pair_title": { "message": "Dieses Chrome mit deinem Handy koppeln" },
   "pair_qr_body": { "message": "Öffne auf deinem Handy tafs, dann Konto › Chrome › Chrome koppeln, und scanne diesen Code." },
   "pair_qr_typed_body": { "message": "Öffne auf deinem Handy tafs, dann Konto › Chrome › Chrome koppeln, wähle „Stattdessen den Code eingeben“ und gib diesen Code ein." },
