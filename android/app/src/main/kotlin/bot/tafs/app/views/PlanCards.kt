@@ -50,8 +50,8 @@ fun planTermsTag(id: String) = "plans.terms.$id"
 
 /**
  * Choose a plan on a phone (app 1.2, the owner's approved mockup): one card at a time. A switch at the top names each plan KIFF
- * lists, swiping the card changes it too, and dots under it say which is open. It opens on the plan KIFF features, else the current
- * one ([Offering.opening]). Every word is KIFF's or the app's catalog; every figure is Play's price for this person or KIFF's
+ * lists, swiping the card changes it too, and dots under it say which is open. It opens on the plan KIFF features, else the first
+ * one listed ([Offering.opening]). Every word is KIFF's or the app's catalog; every figure is Play's price for this person or KIFF's
  * credits; nothing on sale, no change and no Buy is decided here. A card draws a Buy only where KIFF says [OfferItem.buy] and Play
  * lists the product with a price.
  */

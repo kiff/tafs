@@ -30,7 +30,7 @@ data class Offering(
   /** The packs of credits, in KIFF's order. */
   val packs: List<OfferItem> get() = items.filter { it.kind == OfferItem.PACK }
 
-  /** The plan a picker opens on: the one KIFF features, else the current one, else the first. Never a guess of the app's own. */
+  /** The plan a picker opens on: the one KIFF features, else the first KIFF lists (as iOS's `Offering.opening`). Never a guess of the app's own. */
   val opening: OfferItem? get() = plans.firstOrNull { it.featured } ?: plans.firstOrNull()
 
   /**
