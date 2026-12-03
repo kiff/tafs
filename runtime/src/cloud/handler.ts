@@ -6,7 +6,7 @@ import { anotherConnectionsTool, connectionsOfJob, connectionTail, grantSuffix, 
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
-import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCreditRuns, readCredits, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
+import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, readCreditRuns, readCredits, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
 import { actionsInForce, activeCards, cardRevisions, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { NotPausedYet, type ReadyRun } from "./forward.js";
@@ -10404,6 +10404,8 @@ async function tafCredits(event: HTTPEvent, me: KIFFIdentity, id: string, deps: 
 export const ESTIMATE_MS = 3000;
 /** How long Coach's estimate waits for KIFF's credits, at most: past it, they're left out and the line falls to what's left. */
 const COACH_CREDITS_MS = 2000;
+/** How long Coach's read of what's on sale waits for KIFF, at most: past it, the read failed. */
+const COACH_OFFERING_MS = 3000;
 /** How many pages of KIFF's runs an estimate reads in each period, at most, and how many a Plan & usage row does. */
 const ESTIMATE_PAGES = 5;
 const PACE_PAGES = 2;
@@ -10662,6 +10664,29 @@ async function estimateTool(args: Record<string, unknown>, call: CoachCall, deps
     return none;
   }
 }
+
+/**
+ * Coach's taf_offering: what kiff.dev sells the person's account, read from KIFF with the call's permit
+ * (POST /v1/coach/offering, readCoachOffering) and answered as KIFF sends it. Coach has no session of the person's,
+ * so a call with no person has no permit to read with. Any failure (no permit, KIFF unreachable or late, any answer
+ * but a 200 with an offering) answers an error that says so: never a figure from anywhere else, and never part of one.
+ */
+async function offeringTool(call: CoachCall, deps: Deps): Promise<ToolAnswer> {
+  const permit = call.person?.permit;
+  try {
+    if (!permit) throw new Error("no permit: no person in the chat");
+    const offering = await within(readCoachOffering(permit, deps.fetch, deps.kiffBase), COACH_OFFERING_MS);
+    if (!offering) throw new Error("KIFF didn't answer in time");
+    return offering;
+  } catch (err) {
+    console.warn(`taf offering: ${maskedWhy(String((err as Error)?.message ?? err))}`);
+    throw new ToolRefusal(OFFERING_UNREADABLE);
+  }
+}
+
+/** What Coach hears when the offering can't be read: it says so, and where the plans are, with no figure. */
+export const OFFERING_UNREADABLE = "The plans and packs can't be read right now. Say you can't read the plans right now, and that they're on kiff.dev/pricing. " +
+  "Never a figure of your own or one you remember.";
 
 /**
  * Each taf row's pace for Plan & usage ("At this pace, about 640 this month"), from its own counted runs in
@@ -11233,6 +11258,8 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
   }
   // A new taf's estimate has no taf yet: it's read from the draft.
   if (name === "taf_estimate") return estimateTool(args, call, deps);
+  // What kiff.dev sells the account, as KIFF answers it: about no taf.
+  if (name === "taf_offering") return offeringTool(call, deps);
   // Labels and the business description: words only, about no taf's authority (labels.ts, business.ts).
   if (name === "taf_labels") return labelsTool(args, call, deps);
   if (name === "business_context") return businessTool(args, call, deps);

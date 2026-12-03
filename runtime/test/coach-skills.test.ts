@@ -955,6 +955,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(toolSkills("taf_dial")).toEqual(["the-dial@9"]);
     expect(toolSkills("taf_task")).toEqual(["the-tafs@2"]);
     expect(toolSkills("taf_pause")).toEqual(["halting@1"]);
+    expect(toolSkills("taf_offering")).toEqual(["usage-and-plans@4"]);
     expect(toolSkills("stripe_refund_k3f9")).toEqual([]);
     expect(toolSkills("show")).toEqual([]);
     // A tool's answer is never where a skill comes from: the name decides, whatever the answer says.

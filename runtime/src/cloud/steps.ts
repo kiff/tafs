@@ -114,6 +114,7 @@ export class Steps {
       case "taf_run": return w.doing_run;
       case "taf_check": return w.doing_check;
       case "taf_estimate": return w.doing_estimate;
+      case "taf_offering": return w.doing_offering;
       case "web_read": return w.doing_web_read;
       case "taf_labels": return w.doing_labels;
       case "business_context": return w.doing_business;
