@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { PayView, Run } from "../src/cloud/agents.js";
 import { type Deps, sweepPays, type Taf } from "../src/cloud/handler.js";
 import { ownerWords } from "../src/cloud/improve.js";
-import { PAY_FIRST_MS, PAY_LAST_MS, PAY_LINES, PAY_LOOK_MS, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, payStep, readsNow, shopOf } from "../src/cloud/payoutcome.js";
+import { PAY_FIRST_MS, PAY_LAST_MS, PAY_LINE_KINDS, PAY_LINES, PAY_LOOK_MS, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, payStep, payViewOf, readsNow, shopOf } from "../src/cloud/payoutcome.js";
 import { FULL_LANGUAGES } from "../src/cloud/words/index.js";
 import { memoryCoach } from "./fakes.js";
 
@@ -17,20 +17,34 @@ describe("a pay's outcome: when it's read, and what's said", () => {
     expect(PAY_LOOK_MS).toBeLessThan(PAY_LAST_MS);
   });
 
-  it("says done and not bought as final with a push, KIFF's question and look as interim without one, and waits before +16", () => {
+  it("says captured, differs and not bought as final, authorized and no money word as bought, both with a push, and the rest as interim", () => {
     const early = 5 * MIN, late = 17 * MIN;
-    const final = (line: string) => ({ act: true, line, push: true, final: true });
-    const interim = (line: string) => ({ act: true, line, push: false, final: false });
+    const final = (line: string, push = true) => ({ act: true, line, push, slot: "final" });
+    const bought = (line: string) => ({ act: true, line, push: true, slot: "bought" });
+    const interim = (line: string) => ({ act: true, line, push: false, slot: "interim" });
     expect(payStep(view({ status: "done", money: "captured" }), early)).toEqual(final("captured"));
-    expect(payStep(view({ status: "done", money: "authorized" }), early)).toEqual(final("authorized"));
     expect(payStep(view({ status: "done", money: "differs" }), early)).toEqual(final("differs"));
-    expect(payStep(view({ status: "done" }), early)).toEqual(final("bought"));
     expect(payStep(view({ status: "refused_by_tool" }), early)).toEqual(final("not_bought"));
+    // Authorized is before the shop captures, and an over-capture can only come then: it's said, and the reads go on.
+    expect(payStep(view({ status: "done", money: "authorized" }), early)).toEqual(bought("authorized"));
+    expect(payStep(view({ status: "done" }), early)).toEqual(bought("bought"));
     expect(payStep(view({ status: "unknown", asked: true }), early)).toEqual(interim("asked"));
     // No settled word: nothing before +16, then look in the Record, whatever the read gave (a failed read included).
     for (const v of [view({ status: "unknown" }), view({ status: "sending" }), undefined]) {
       expect(payStep(v, early)).toEqual({ act: false });
       expect(payStep(v, late)).toEqual(interim("look"));
+    }
+    // After "Bought": captured settles it with no second push, differs is still said with its push, and nothing interim is.
+    expect(payStep(view({ status: "done", money: "captured" }), late, true)).toEqual(final("settled", false));
+    expect(payStep(view({ status: "done", money: "differs" }), late, true)).toEqual(final("differs"));
+    for (const v of [view({ status: "done", money: "authorized" }), view({ status: "done" }), view({ status: "unknown", asked: true }), view({ status: "sending" }), undefined]) {
+      expect(payStep(v, late, true)).toEqual({ act: false });
+    }
+    // A word that isn't KIFF's reads as no word, so a later change upstream never reaches the owner as a broken line.
+    for (const v of [{ status: "settled" }, { status: "done", money: "refunded" }, { status: 3 }, null]) {
+      expect(payViewOf(v as unknown as PayView)).toBeUndefined();
+      expect(payStep(v as unknown as PayView, early)).toEqual({ act: false });
+      expect(payStep(v as unknown as PayView, late)).toEqual(interim("look"));
     }
   });
 
@@ -49,8 +63,8 @@ describe("a pay's outcome: when it's read, and what's said", () => {
     expect(payLine("captured", "shop.example", "en")).toContain("Bought: shop.example took the order");
   });
 
-  it("has its own seven lines in every full language, each naming the shop once, and the words for an unnamed one", () => {
-    const kinds = ["captured", "authorized", "differs", "bought", "not_bought", "asked", "look"] as const;
+  it("has its own eight lines in every full language, each naming the shop once, and the words for an unnamed one", () => {
+    const kinds = PAY_LINE_KINDS;
     for (const lang of FULL_LANGUAGES) {
       const own = PAY_LINES[lang];
       expect(own, lang).toBeDefined();
@@ -100,13 +114,16 @@ function sweepWorld(o: { ended?: number; status?: string; taf?: Partial<Taf>; ha
   const started: Array<{ input: string; at: unknown }> = [];
   const startFails: Error[] = [];
   const pushed: unknown[] = [];
+  const listed: string[] = [];
+  const recent = { runs: [run] as Run[] };
   const coach = memoryCoach(() => NOW);
   const deps = {
     now: () => NOW,
     coach,
     tafs: { tenants: async () => [T], list: async () => [taf] },
     agents: {
-      runs: async () => [run],
+      runs: async (_t: string, a: string) => { listed.push(a); return recent.runs; },
+      getRun: async (_t: string, _a: string, id: string) => { if (id !== run.id) throw new Error("no such run"); return run; },
       payOf: async (_t: string, _a: string, _r: string, p: string) => {
         read.push(p);
         const v = pays.get(p);
@@ -125,7 +142,7 @@ function sweepWorld(o: { ended?: number; status?: string; taf?: Partial<Taf>; ha
     apns: { send: async (_d: unknown, n: unknown) => { pushed.push(n); return "sent" as const; } },
   } as unknown as Deps;
   const at = (m: number) => { Object.assign(run, { updated: new Date(NOW.getTime() - m * MIN).toISOString() }); };
-  return { deps, pays, read, started, startFails, pushed, run, coach, at };
+  return { deps, pays, read, started, startFails, pushed, run, coach, at, taf, listed, recent };
 }
 
 describe("the pays sweep", () => {
@@ -135,7 +152,7 @@ describe("the pays sweep", () => {
     expect(await sweepPays(w.deps)).toEqual([{ tenant: T, taf: RAE, proposal: "inv_1", line: "captured", push: true, said: true }]);
     expect(w.read).toEqual(["inv_1"]);
     expect(w.started).toHaveLength(1);
-    expect(w.started[0]!.at).toEqual({ session: "ses_1", noTools: true, dedupKey: "pay:inv_1", source: "pay:inv_1" });
+    expect(w.started[0]!.at).toEqual({ session: "ses_1", noTools: true, dedupKey: "pay:inv_1:final", source: "pay:inv_1" });
     expect(payLineIn(w.started[0]!.input)).toBe(payLine("captured", "shop.example", "en"));
     expect(w.pushed).toHaveLength(1);
     const body = JSON.stringify(w.pushed[0]);
@@ -245,13 +262,70 @@ describe("the pays sweep", () => {
     }
   });
 
-  it("says a pay's outcome by the run that paid: a paused taf, or one whose pay tool was removed since, still hears it", async () => {
-    for (const w of [sweepWorld({ taf: { paused: true } as Partial<Taf> }), sweepWorld({ taf: { tools: ["search"] } })]) {
-      w.pays.set("inv_1", view({ status: "done", money: "captured" }));
-      expect((await sweepPays(w.deps)).map((s) => s.line)).toEqual(["captured"]);
-      expect(w.started).toHaveLength(1);
-      expect(w.pushed).toHaveLength(1);
-    }
+  it("says a pay's outcome to a paused taf", async () => {
+    const w = sweepWorld({ taf: { paused: true } as Partial<Taf> });
+    w.pays.set("inv_1", view({ status: "done", money: "captured" }));
+    expect((await sweepPays(w.deps)).map((s) => s.line)).toEqual(["captured"]);
+    expect(w.started).toHaveLength(1);
+    expect(w.pushed).toHaveLength(1);
+  });
+
+  it("keeps a pay open by its run, so a pay tool removed since, or a busy taf's older run, still hears it", async () => {
+    // First seen before its first read: kept open by the run's id.
+    const w = sweepWorld({ ended: 2 });
+    w.pays.set("inv_1", view({ status: "done", money: "captured" }));
+    expect(await sweepPays(w.deps)).toEqual([]);
+    expect(w.read).toEqual([]);
+    // The pay tool is removed, and the run has left the taf's last 20: it's read by its id.
+    w.taf.tools = ["search"];
+    w.recent.runs = [];
+    w.at(6);
+    expect((await sweepPays(w.deps)).map((s) => s.line)).toEqual(["captured"]);
+    expect(w.listed).toHaveLength(1);
+    expect(w.pushed).toHaveLength(1);
+  });
+
+  it("lists no runs for a taf with no checkout pay tool and no open pay", async () => {
+    const w = sweepWorld({ taf: { tools: ["search"] } });
+    w.pays.set("inv_1", view({ status: "done", money: "captured" }));
+    expect(await sweepPays(w.deps)).toEqual([]);
+    expect(w.listed).toEqual([]);
+    expect(w.read).toEqual([]);
+  });
+
+  it("says an authorized pay as bought with its push, keeps reading, and says a later over-capture to check, with its push", async () => {
+    const w = sweepWorld({ ended: 5 });
+    w.pays.set("inv_1", view({ status: "done", money: "authorized" }));
+    expect((await sweepPays(w.deps)).map((s) => [s.line, s.push])).toEqual([["authorized", true]]);
+    // Still authorized, then a failed read past +16: nothing more is said, and nothing says "can't tell yet" after "Bought".
+    w.at(10);
+    expect(await sweepPays(w.deps)).toEqual([]);
+    w.pays.set("inv_1", new Error("kiff is down"));
+    w.at(20);
+    expect(await sweepPays(w.deps)).toEqual([]);
+    // The shop captures more than was authorized: said, with its push, and the reads stop.
+    w.pays.set("inv_1", view({ status: "done", money: "differs" }));
+    w.at(40);
+    expect((await sweepPays(w.deps)).map((s) => [s.line, s.push])).toEqual([["differs", true]]);
+    expect(w.started.map((s) => (s.at as { dedupKey: string }).dedupKey)).toEqual(["pay:inv_1:bought", "pay:inv_1:final"]);
+    expect(w.pushed).toHaveLength(2);
+    expect(JSON.stringify(w.pushed[1])).toContain("Check a payment.");
+    const reads = w.read.length;
+    w.at(45);
+    expect(await sweepPays(w.deps)).toEqual([]);
+    expect(w.read).toHaveLength(reads);
+  });
+
+  it("says an authorized pay captured later as settled, with no second push", async () => {
+    const w = sweepWorld({ ended: 5 });
+    w.pays.set("inv_1", view({ status: "done", money: "authorized" }));
+    await sweepPays(w.deps);
+    w.pays.set("inv_1", view({ status: "done", money: "captured" }));
+    w.at(90);
+    expect((await sweepPays(w.deps)).map((s) => [s.line, s.push])).toEqual([["settled", false]]);
+    expect(payLineIn(w.started[1]!.input)).toBe("The payment went through: shop.example received it. Its amount is in the Record.");
+    expect(w.pushed).toHaveLength(1);
+    expect(await w.coach.get(payKeys.settled(T, "inv_1"))).toBe(true);
   });
 
   it("pushes a halted taf's settled outcome with no turn, says nothing interim, and does nothing for a removed taf", async () => {
@@ -262,6 +336,15 @@ describe("the pays sweep", () => {
     expect(await sweepPays(halted.deps)).toEqual([{ tenant: T, taf: RAE, proposal: "inv_1", line: "captured", push: true, said: false }]);
     expect(halted.started).toEqual([]);
     expect(halted.pushed).toHaveLength(1);
+    // Authorized, on a halted taf: pushed alone, and a later capture settles it with nothing more.
+    const h2 = sweepWorld({ halted: true });
+    h2.pays.set("inv_1", view({ status: "done", money: "authorized" }));
+    expect((await sweepPays(h2.deps)).map((s) => [s.line, s.said])).toEqual([["authorized", false]]);
+    h2.pays.set("inv_1", view({ status: "done", money: "captured" }));
+    h2.at(30);
+    expect((await sweepPays(h2.deps)).map((s) => [s.line, s.said])).toEqual([["settled", false]]);
+    expect(h2.started).toEqual([]);
+    expect(h2.pushed).toHaveLength(1);
     const removed = sweepWorld({ taf: { removing: true } as Partial<Taf> });
     removed.pays.set("inv_1", view({ status: "done", money: "captured" }));
     expect(await sweepPays(removed.deps)).toEqual([]);

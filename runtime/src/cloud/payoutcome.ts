@@ -5,12 +5,16 @@
  * kiff/agents reads KIFF's route with the taf's own key (AgentsAPI.payOf), and KIFF answers from its purchase case.
  *
  * Each sweep reads a pay from +4 minutes until KIFF's word is settled, for a day at most, so a missed sweep or a failed
- * read loses nothing. A pay has two lines at most, each one conditional write (CoachStore.once), whose winner alone acts:
- * one interim, KIFF's question to the owner or, from +16 with no settled word, "look in the Record"; and one final, done
- * or not bought, which also stops the reads. Each gives the chat the pay was made in one turn offered no tool at all
- * (kiff/agents' no_tools), and the chat shows the fixed line alone in that turn's place. The phones hear "a payment's
- * outcome is in", or "check a payment", for the final line only. A turn that doesn't start frees its claim, pushes
- * nothing, and the next sweep tries again. Nothing here retries, re-sends or re-opens a pay.
+ * read loses nothing. A pay has three lines at most, each one conditional write (CoachStore.once), whose winner alone
+ * acts:
+ * - interim: KIFF's question to the owner or, from +16 with no settled word, "look in the Record", with no push;
+ * - bought: done with the money only authorized, or with no money word yet, with a push. The reads go on, since an
+ *   over-capture (differs) can only come when the shop captures, after the authorization;
+ * - final: captured, differs or not bought, which also stops the reads. Captured after a bought line is "settled",
+ *   with no second push for good news.
+ * Each gives the chat the pay was made in one turn offered no tool at all (kiff/agents' no_tools), and the chat shows
+ * the fixed line alone in that turn's place. A turn that doesn't start frees its claim, pushes nothing, and the next
+ * sweep tries again. Nothing here retries, re-sends or re-opens a pay.
  */
 import type { PayView, Run } from "./agents.js";
 import { isCheckoutPay } from "./rules.js";
@@ -26,13 +30,26 @@ export const PAY_LAST_MS = 24 * 3600_000;
 export const PAY_SEEN_KEPT_MS = 2 * 24 * 3600_000;
 
 /** Which of §4.7's lines a pay's outcome is. */
-export type PayLine = "captured" | "authorized" | "differs" | "bought" | "not_bought" | "asked" | "look";
+export type PayLine = "captured" | "authorized" | "differs" | "bought" | "not_bought" | "asked" | "look" | "settled";
 
-/**
- * What to do with a pay at a read: nothing yet, or say its line, final (settled: done or not bought, with a push) or
- * interim (KIFF asked, or look in the Record, with none).
- */
-export type PayStep = { act: false } | { act: true; line: PayLine; push: boolean; final: boolean };
+/** The lines every language has, in order. */
+export const PAY_LINE_KINDS: readonly PayLine[] = ["captured", "authorized", "differs", "bought", "not_bought", "asked", "look", "settled"];
+
+/** Which of a pay's three claims a line takes: each is said once at most. */
+export type PaySlot = "interim" | "bought" | "final";
+
+/** What to do with a pay at a read: nothing yet, or say its line in its slot, with a push or not. */
+export type PayStep = { act: false } | { act: true; line: PayLine; push: boolean; slot: PaySlot };
+
+const PAY_STATUSES = new Set(["sending", "done", "refused_by_tool", "unknown"]);
+const PAY_MONEY = new Set(["captured", "authorized", "differs"]);
+
+/** KIFF's word as kiff/agents answered it, or no word when a status or money word isn't one of KIFF's. */
+export function payViewOf(view: PayView | undefined): PayView | undefined {
+  if (!view || typeof view !== "object" || !PAY_STATUSES.has(view.status)) return undefined;
+  if (view.money !== undefined && view.money !== null && !PAY_MONEY.has(view.money)) return undefined;
+  return { ...view, asked: view.asked === true, money: view.money ?? undefined };
+}
 
 /** Whether this sweep reads a pay whose run ended ageMs ago: every sweep from +4 minutes, for a day. */
 export function readsNow(ageMs: number): boolean {
@@ -40,22 +57,37 @@ export function readsNow(ageMs: number): boolean {
 }
 
 /**
- * The step for KIFF's word on a pay, read ageMs after its run ended. Done and not bought are final, said with a push.
- * KIFF's question to the owner is said without one (KIFF's own reached the phones). With no settled word (sending,
- * unknown with no question, or no word at all: a failed read, or KIFF has none), "look in the Record" is said from +16,
- * also without one, and the reads go on until the word is settled.
+ * The step for KIFF's word on a pay, read ageMs after its run ended, when a bought line was said already (boughtSaid)
+ * or not:
+ * - captured, differs and not bought are final, said with a push; captured after a bought line is "settled", with none;
+ * - authorized, or done with no money word, is the bought line, said with a push, and the reads go on;
+ * - KIFF's question to the owner is said without one (KIFF's own reached the phones);
+ * - with no settled word (sending, unknown with no question, or no word at all: a failed read, or KIFF has none),
+ *   "look in the Record" is said from +16, also without one, and the reads go on until the word is settled.
+ * Once a bought line is said, nothing interim is: the owner was told "Bought", and only the final word follows.
  */
-export function payStep(view: PayView | undefined, ageMs: number): PayStep {
-  if (view?.status === "done") return { act: true, line: view.money ?? "bought", push: true, final: true };
-  if (view?.status === "refused_by_tool") return { act: true, line: "not_bought", push: true, final: true };
-  if (view?.status === "unknown" && view.asked) return { act: true, line: "asked", push: false, final: false };
-  return ageMs >= PAY_LOOK_MS ? { act: true, line: "look", push: false, final: false } : { act: false };
+export function payStep(raw: PayView | undefined, ageMs: number, boughtSaid = false): PayStep {
+  const view = payViewOf(raw);
+  if (view?.status === "done") {
+    if (view.money === "captured") return boughtSaid ? { act: true, line: "settled", push: false, slot: "final" } : { act: true, line: "captured", push: true, slot: "final" };
+    if (view.money === "differs") return { act: true, line: "differs", push: true, slot: "final" };
+    return boughtSaid ? { act: false } : { act: true, line: view.money === "authorized" ? "authorized" : "bought", push: true, slot: "bought" };
+  }
+  if (view?.status === "refused_by_tool") return { act: true, line: "not_bought", push: true, slot: "final" };
+  if (boughtSaid) return { act: false };
+  if (view?.status === "unknown" && view.asked) return { act: true, line: "asked", push: false, slot: "interim" };
+  return ageMs >= PAY_LOOK_MS ? { act: true, line: "look", push: false, slot: "interim" } : { act: false };
 }
 
-/** A pay's claims in the store: its interim line, its final line, and "settled", which stops the reads. */
+/**
+ * A pay's keys in the store: each slot's claim, "bought" once its line is said, and "settled", which stops the reads; and
+ * a taf's open pays, the runs whose pays the sweep still reads by id, whatever the taf's tools or how busy it is now.
+ */
 export const payKeys = {
-  line: (tenant: string, proposal: string, final: boolean) => `${tenant}#pay#${proposal}#${final ? "final" : "interim"}`,
+  line: (tenant: string, proposal: string, slot: PaySlot) => `${tenant}#pay#${proposal}#${slot}`,
+  bought: (tenant: string, proposal: string) => `${tenant}#pay#${proposal}#bought_said`,
   settled: (tenant: string, proposal: string) => `${tenant}#pay#${proposal}#settled`,
+  open: (tenant: string, taf: string) => `${tenant}#payopen#${taf}`,
 };
 
 /** The run's checkout pays that went through at the gateway, each with KIFF's key for it and the checkout it paid. */
@@ -84,6 +116,7 @@ const EN: Record<PayLine, (shop: string) => string> = {
   not_bought: (shop) => `Not bought: ${shop} didn't take the order.`,
   asked: (shop) => `I can't tell yet whether ${shop} took the order. Your phone asks you to confirm.`,
   look: (shop) => `I can't tell yet whether ${shop} took the order. Look in the Record for its outcome.`,
+  settled: (shop) => `The payment went through: ${shop} received it. Its amount is in the Record.`,
 };
 
 /** One language's seven lines, from a template per line where {s} is the shop. */
@@ -106,6 +139,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "Nicht gekauft: {s} hat die Bestellung nicht angenommen.",
       asked: "Ich kann noch nicht sagen, ob {s} die Bestellung angenommen hat. Dein Telefon bittet dich, sie zu bestätigen.",
       look: "Ich kann noch nicht sagen, ob {s} die Bestellung angenommen hat. Das Ergebnis findest du im Protokoll.",
+      settled: "Zahlung durchgegangen: {s} hat sie erhalten. Den Betrag findest du im Protokoll.",
     }),
   },
   fr: {
@@ -118,6 +152,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "Non acheté : {s} n'a pas accepté la commande.",
       asked: "Je ne peux pas encore dire si {s} a accepté la commande. Votre téléphone vous demande de confirmer.",
       look: "Je ne peux pas encore dire si {s} a accepté la commande. Consultez le registre pour son résultat.",
+      settled: "Paiement passé : {s} l'a reçu. Son montant figure dans le registre.",
     }),
   },
   es: {
@@ -130,6 +165,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "No comprado: {s} no aceptó el pedido.",
       asked: "Aún no puedo saber si {s} aceptó el pedido. Tu teléfono te pide que lo confirmes.",
       look: "Aún no puedo saber si {s} aceptó el pedido. Mira el resultado en el registro.",
+      settled: "Pago completado: {s} lo recibió. Su importe está en el registro.",
     }),
   },
   it: {
@@ -142,6 +178,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "Non acquistato: {s} non ha accettato l'ordine.",
       asked: "Non so ancora se {s} ha accettato l'ordine. Il tuo telefono ti chiede di confermare.",
       look: "Non so ancora se {s} ha accettato l'ordine. Cerca l'esito nel registro.",
+      settled: "Pagamento andato a buon fine: {s} lo ha ricevuto. L'importo è nel registro.",
     }),
   },
   pt: {
@@ -154,6 +191,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "Não comprado: {s} não aceitou a encomenda.",
       asked: "Ainda não sei se {s} aceitou a encomenda. O seu telemóvel pede-lhe que confirme.",
       look: "Ainda não sei se {s} aceitou a encomenda. Veja o resultado no registo.",
+      settled: "Pagamento concluído: {s} recebeu-o. O valor está no registo.",
     }),
   },
   "pt-BR": {
@@ -166,6 +204,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "Não comprado: {s} não aceitou o pedido.",
       asked: "Ainda não sei se {s} aceitou o pedido. Seu celular pede que você confirme.",
       look: "Ainda não sei se {s} aceitou o pedido. Veja o resultado no registro.",
+      settled: "Pagamento concluído: {s} o recebeu. O valor está no registro.",
     }),
   },
   nl: {
@@ -178,6 +217,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "Niet gekocht: {s} heeft de bestelling niet aangenomen.",
       asked: "Ik weet nog niet of {s} de bestelling heeft aangenomen. Je telefoon vraagt je om te bevestigen.",
       look: "Ik weet nog niet of {s} de bestelling heeft aangenomen. Kijk in het logboek voor de uitkomst.",
+      settled: "Betaling gelukt: {s} heeft die ontvangen. Het bedrag staat in het logboek.",
     }),
   },
   // The shop comes after "przez", so a past tense never takes its gender.
@@ -191,6 +231,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "Nie kupiono: zamówienie nie zostało przyjęte przez {s}.",
       asked: "Nie wiem jeszcze, czy zamówienie zostało przyjęte przez {s}. Twój telefon prosi Cię o potwierdzenie.",
       look: "Nie wiem jeszcze, czy zamówienie zostało przyjęte przez {s}. Wynik znajdziesz w rejestrze.",
+      settled: "Płatność przeszła: pobrana przez {s}. Kwota jest w rejestrze.",
     }),
   },
   ko: {
@@ -203,6 +244,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "구매되지 않음: {s}에서 주문을 받지 않았습니다.",
       asked: "{s}에서 주문을 받았는지 아직 알 수 없습니다. 휴대폰에서 확인을 요청하고 있습니다.",
       look: "{s}에서 주문을 받았는지 아직 알 수 없습니다. 결과는 기록에서 확인해 주세요.",
+      settled: "결제 완료: {s}에서 결제를 받았습니다. 금액은 기록에서 확인할 수 있습니다.",
     }),
   },
   ja: {
@@ -215,6 +257,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "未購入：{s}は注文を受け付けませんでした。",
       asked: "{s}が注文を受け付けたかどうか、まだわかりません。お使いのスマートフォンが確認を求めています。",
       look: "{s}が注文を受け付けたかどうか、まだわかりません。結果は記録で確認してください。",
+      settled: "支払い完了：{s}が支払いを受け取りました。金額は記録で確認できます。",
     }),
   },
   et: {
@@ -227,6 +270,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "Ostmata: {s} ei võtnud tellimust vastu.",
       asked: "Ma ei tea veel, kas {s} võttis tellimuse vastu. Su telefon palub sul kinnitada.",
       look: "Ma ei tea veel, kas {s} võttis tellimuse vastu. Tulemust vaata Kirjest.",
+      settled: "Makse läks läbi: {s} sai selle kätte. Summa on Kirjes.",
     }),
   },
   lt: {
@@ -239,6 +283,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "Nenupirkta: {s} nepriėmė užsakymo.",
       asked: "Dar negaliu pasakyti, ar {s} priėmė užsakymą. Jūsų telefonas prašo patvirtinti.",
       look: "Dar negaliu pasakyti, ar {s} priėmė užsakymą. Rezultatą rasite Įraše.",
+      settled: "Mokėjimas praėjo: {s} jį gavo. Suma nurodyta Įraše.",
     }),
   },
   lv: {
@@ -251,6 +296,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "Nav nopirkts: {s} nepieņēma pasūtījumu.",
       asked: "Vēl nevaru pateikt, vai {s} pieņēma pasūtījumu. Tavs tālrunis lūdz tev apstiprināt.",
       look: "Vēl nevaru pateikt, vai {s} pieņēma pasūtījumu. Iznākumu skaties Ierakstā.",
+      settled: "Maksājums izdevās: {s} to saņēma. Summa ir Ierakstā.",
     }),
   },
   // cs, sk, sl and hr: the shop comes after "u" or "pri", so a past tense never takes its gender.
@@ -264,6 +310,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "Nekoupeno: objednávka u {s} nebyla přijata.",
       asked: "Zatím nevím, zda byla objednávka u {s} přijata. Váš telefon vás žádá o potvrzení.",
       look: "Zatím nevím, zda byla objednávka u {s} přijata. Výsledek najdete v Záznamu.",
+      settled: "Platba proběhla: platba u {s} je dokončena. Částku najdete v Záznamu.",
     }),
   },
   sk: {
@@ -276,6 +323,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "Nekúpené: objednávka u {s} nebola prijatá.",
       asked: "Zatiaľ neviem, či bola objednávka u {s} prijatá. Váš telefón vás žiada o potvrdenie.",
       look: "Zatiaľ neviem, či bola objednávka u {s} prijatá. Výsledok nájdete v Zázname.",
+      settled: "Platba prešla: platba u {s} je dokončená. Sumu nájdete v Zázname.",
     }),
   },
   sl: {
@@ -288,6 +336,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "Ni kupljeno: naročilo pri {s} ni bilo sprejeto.",
       asked: "Še ne vem, ali je bilo naročilo pri {s} sprejeto. Vaš telefon vas prosi za potrditev.",
       look: "Še ne vem, ali je bilo naročilo pri {s} sprejeto. Izid najdete v Zapisu.",
+      settled: "Plačilo je uspelo: plačilo pri {s} je zaključeno. Znesek najdete v Zapisu.",
     }),
   },
   hu: {
@@ -300,6 +349,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "Nincs megvéve: {s} nem fogadta el a rendelést.",
       asked: "Még nem tudom, hogy {s} elfogadta-e a rendelést. A telefonod megerősítést kér tőled.",
       look: "Még nem tudom, hogy {s} elfogadta-e a rendelést. Az eredményt a Feljegyzésben nézd meg.",
+      settled: "A fizetés sikerült: {s} megkapta. Az összeg a Feljegyzésben van.",
     }),
   },
   ro: {
@@ -312,6 +362,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "Necumpărat: {s} nu a acceptat comanda.",
       asked: "Încă nu știu dacă {s} a acceptat comanda. Telefonul vă cere să confirmați.",
       look: "Încă nu știu dacă {s} a acceptat comanda. Căutați rezultatul în Registru.",
+      settled: "Plata a fost efectuată: {s} a primit-o. Suma este în Registru.",
     }),
   },
   bg: {
@@ -324,6 +375,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "Не е купено: {s} не прие поръчката.",
       asked: "Още не мога да кажа дали {s} прие поръчката. Телефонът ви моли да потвърдите.",
       look: "Още не мога да кажа дали {s} прие поръчката. Потърсете резултата в Записа.",
+      settled: "Плащането мина: {s} го получи. Сумата е в Записа.",
     }),
   },
   hr: {
@@ -336,6 +388,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "Nije kupljeno: narudžba u {s} nije prihvaćena.",
       asked: "Još ne znam je li narudžba u {s} prihvaćena. Vaš telefon traži da potvrdite.",
       look: "Još ne znam je li narudžba u {s} prihvaćena. Ishod potražite u Zapisu.",
+      settled: "Plaćanje je prošlo: plaćanje u {s} je završeno. Iznos je u Zapisu.",
     }),
   },
   tr: {
@@ -348,6 +401,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "Satın alınmadı: {s} siparişi kabul etmedi.",
       asked: "Henüz belli değil: {s} siparişi kabul etti mi? Telefonunuz onaylamanızı istiyor.",
       look: "Henüz belli değil: {s} siparişi kabul etti mi? Sonuca Kayıttan bakın.",
+      settled: "Ödeme gerçekleşti: {s} ödemeyi aldı. Tutar Kayıtta.",
     }),
   },
   id: {
@@ -360,6 +414,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "Tidak dibeli: {s} tidak menerima pesanan.",
       asked: "Saya belum bisa memastikan apakah {s} menerima pesanan. Ponsel Anda meminta Anda mengonfirmasi.",
       look: "Saya belum bisa memastikan apakah {s} menerima pesanan. Lihat hasilnya di Catatan.",
+      settled: "Pembayaran berhasil: {s} sudah menerimanya. Jumlahnya ada di Catatan.",
     }),
   },
   vi: {
@@ -372,6 +427,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "Chưa mua: {s} không nhận đơn hàng.",
       asked: "Tôi chưa biết {s} đã nhận đơn hàng hay chưa. Điện thoại của bạn đang yêu cầu bạn xác nhận.",
       look: "Tôi chưa biết {s} đã nhận đơn hàng hay chưa. Hãy xem kết quả trong Bản ghi.",
+      settled: "Thanh toán đã thành công: {s} đã nhận khoản thanh toán. Số tiền có trong Bản ghi.",
     }),
   },
   th: {
@@ -384,6 +440,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "ไม่ได้ซื้อ: {s} ไม่รับคำสั่งซื้อ",
       asked: "ยังบอกไม่ได้ว่า {s} รับคำสั่งซื้อหรือไม่ โทรศัพท์ของคุณขอให้คุณยืนยัน",
       look: "ยังบอกไม่ได้ว่า {s} รับคำสั่งซื้อหรือไม่ ดูผลลัพธ์ได้ในบันทึก",
+      settled: "ชำระเงินสำเร็จ: {s} ได้รับการชำระเงินแล้ว ดูยอดเงินได้ในบันทึก",
     }),
   },
   "zh-Hant": {
@@ -396,6 +453,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
       not_bought: "未購買：{s}未接受訂單。",
       asked: "我還無法確定{s}是否接受了訂單。您的手機正在請您確認。",
       look: "我還無法確定{s}是否接受了訂單。結果請見紀錄。",
+      settled: "付款已完成：{s}已收到付款。金額請見紀錄。",
     }),
   },
 };

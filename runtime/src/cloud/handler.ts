@@ -3,7 +3,7 @@ import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, ty
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
 import { anotherConnectionsTool, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, sameJobElsewhere } from "./rules.js";
-import { PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
+import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
@@ -12314,34 +12314,57 @@ export async function sweepPays(deps: Deps): Promise<Array<{ tenant: string; taf
   const kept = new Date(now.getTime() + PAY_SEEN_KEPT_MS);
   const out: Array<{ tenant: string; taf: string; proposal: string; line: PayLine; push: boolean; said: boolean }> = [];
   for (const tenant of await deps.tafs.tenants()) {
-    // Chosen by the runs that paid, not by the taf's tools now: a pay tool removed since still has its outcome said.
     const tafs = (await deps.tafs.list(tenant).catch(() => [] as Taf[])).filter((t) => !t.removing && t.job !== SETUP_JOB);
     for (const taf of tafs) {
-      const runs = await deps.agents.runs(tenant, taf.id, false, 20).catch(() => undefined);
-      for (const run of runs ?? []) {
+      // A taf's runs are listed only while it has a checkout pay tool. A pay it made is kept open by its run's id until
+      // a day after, so a tool removed since, or a busy taf whose pay left its last 20 runs, still hears the outcome.
+      const openKey = payKeys.open(tenant, taf.id);
+      const open = await store.get(openKey).then(openPays, () => [] as OpenPay[]);
+      const hasPay = (taf.tools ?? []).some((tool) => isCheckoutPay({ tool }));
+      const stillOpen = open.filter((o) => now.getTime() - Date.parse(o.ended) < PAY_LAST_MS);
+      if (!hasPay && !stillOpen.length) continue;
+      const runs = new Map<string, Run>();
+      if (hasPay) for (const r of (await deps.agents.runs(tenant, taf.id, false, 20).catch(() => undefined)) ?? []) runs.set(r.id, r);
+      for (const o of stillOpen) {
+        if (runs.has(o.run)) continue;
+        const r = await deps.agents.getRun(tenant, taf.id, o.run).catch(() => undefined);
+        if (r) runs.set(r.id, r);
+      }
+      for (const run of runs.values()) {
         if (!PAY_ENDED.has(run.status)) continue;
         const age = now.getTime() - Date.parse(run.updated);
+        if (age >= PAY_LAST_MS) continue;
+        const pays = paysOf(run);
+        if (!pays.length) continue;
+        if (!open.some((o) => o.run === run.id)) {
+          const noted: OpenPay = { run: run.id, ended: run.updated };
+          await store.append(openKey, noted, new Date(now.getTime() + PAY_SEEN_KEPT_MS)).catch(() => undefined);
+          open.push(noted);
+        }
         if (!readsNow(age)) continue;
-        for (const pay of paysOf(run)) {
+        for (const pay of pays) {
           if (await store.get(payKeys.settled(tenant, pay.proposal)).catch(() => undefined)) continue;
           const view = await payOf(tenant, taf.id, run.id, pay.proposal).catch(() => undefined);
-          const step = payStep(view, age);
+          const boughtSaid = Boolean(await store.get(payKeys.bought(tenant, pay.proposal)).catch(() => undefined));
+          const step = payStep(view, age, boughtSaid);
           if (!step.act) continue;
           const halted = await deps.agents.halted(tenant, taf.id).then((h) => h.halted, () => undefined);
-          if (halted === undefined || (halted && !step.final)) continue;
-          const claim = payKeys.line(tenant, pay.proposal, step.final);
+          // A halted taf gets no turn: a line with a push is pushed alone, a final one still settles, and the rest waits.
+          if (halted === undefined || (halted && !step.push && step.slot !== "final")) continue;
+          const claim = payKeys.line(tenant, pay.proposal, step.slot);
           if (!(await store.once(claim, kept))) continue;
           if (!halted) {
             const line = payLine(step.line, shopOf(pay.input), taf.ownerLang ?? "en");
             const started = await deps.agents.startRun(tenant, taf.id, payInput(pay.proposal, line),
-              { session: run.session, noTools: true, dedupKey: paySource(pay.proposal), source: paySource(pay.proposal) })
+              { session: run.session, noTools: true, dedupKey: `${paySource(pay.proposal)}:${step.slot}`, source: paySource(pay.proposal) })
               .then(() => true, (err) => { console.error(`pays: the turn for ${taf.id}: ${(err as Error).message}`); return false; });
             if (!started) {
               await store.remove(claim).catch(() => undefined);
               continue;
             }
           }
-          if (step.final) await store.put(payKeys.settled(tenant, pay.proposal), true, kept).catch(() => undefined);
+          if (step.slot === "bought") await store.put(payKeys.bought(tenant, pay.proposal), true, kept).catch(() => undefined);
+          if (step.slot === "final") await store.put(payKeys.settled(tenant, pay.proposal), true, kept).catch(() => undefined);
           if (step.push) await tellPhones(deps, tenant, (lang) => payNotification(taf, lang, step.line === "differs"));
           out.push({ tenant, taf: taf.id, proposal: pay.proposal, line: step.line, push: step.push, said: !halted });
         }
@@ -12349,6 +12372,15 @@ export async function sweepPays(deps: Deps): Promise<Array<{ tenant: string; taf
     }
   }
   return out;
+}
+
+/** A run of a taf's whose pays the sweep still reads, and when it ended. */
+type OpenPay = { run: string; ended: string };
+
+/** A taf's open pays as kept, leaving out anything that isn't one. */
+function openPays(v: unknown): OpenPay[] {
+  if (!Array.isArray(v)) return [];
+  return v.filter((o): o is OpenPay => !!o && typeof (o as OpenPay).run === "string" && typeof (o as OpenPay).ended === "string");
 }
 
 /** A run that ended, whose pays the sweep reads. */

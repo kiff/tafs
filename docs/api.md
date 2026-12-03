@@ -594,30 +594,36 @@ so the run that paid can end not knowing whether it bought. tafs cloud's 5-minut
 KIFF's word on each such pay and says it once in the chat the pay was made in.
 
 - **When:** every sweep from +4 minutes after the run ended (its record's last change) until KIFF's word is settled, for
-  a day at most, so a missed sweep or a failed read loses nothing. Tafs are chosen by the runs that paid, not by their
-  tools now: a paused taf, or one whose pay tool was removed since, still hears its outcome. A taf being removed, and the
-  Setup taf, aren't read. Each read carries ids only: kiff/agents reads KIFF's `GET /v1/me/pays/{proposal}` with the taf's
-  own key (`GET /agents/{id}/runs/{run}/pays/{proposal}`).
-- **Two lines at most, each once:** one interim (KIFF asked the owner, or, from +16 with no settled word, "look in the
-  Record") and one final (done or not bought), which also stops the reads. Each is one conditional write, and only its
-  winner acts. A turn that doesn't start frees its claim and pushes nothing, so the next sweep tries again. A halted
-  taf's chat takes no turn: a final line is pushed alone. Nothing here retries, re-sends or reopens a pay.
+  a day at most, so a missed sweep or a failed read loses nothing. A taf's runs are listed only while it has a checkout
+  pay tool; a pay it made is kept open by its run's id (`payKeys.open`) until a day after, and read by that id, so a pay
+  tool removed since, or a busy taf whose pay has left its last 20 runs, still hears the outcome. A paused taf hears it
+  too. A taf being removed, and the Setup taf, aren't read. Each read carries ids only: kiff/agents reads KIFF's
+  `GET /v1/me/pays/{proposal}` with the taf's own key (`GET /agents/{id}/runs/{run}/pays/{proposal}`). A status or money
+  word that isn't one of KIFF's reads as no word.
+- **Three lines at most, each once:** one interim (KIFF asked the owner, or, from +16 with no settled word, "look in the
+  Record"); one bought (done with the money only authorized, or no money word yet), after which the reads go on, since an
+  over-capture can only come when the shop captures; and one final (captured, differs or not bought), which also stops
+  the reads. Once a bought line is said, nothing interim is. Each is one conditional write, and only its winner acts. A
+  turn that doesn't start frees its claim and pushes nothing, so the next sweep tries again. A halted taf's chat takes no
+  turn: a line with a push is pushed alone, and a final one still stops the reads. Nothing here retries, re-sends or
+  reopens a pay.
 - **What's said:** one turn in the pay's chat that is offered no tool at all (kiff/agents' `no_tools`), with the line
   for KIFF's verdict, which it says word for word:
 
 | KIFF says | The line (English) | Push |
 | :- | :- | :- |
-| done, captured | "Bought: {shop} took the order, and the payment went through. Its amount is in the Record." | yes |
-| done, authorized | "Bought: {shop} took the order, and the payment is authorized on the card. Its amount is in the Record." | yes |
-| done, differs | "Check this payment: {shop} took a payment that doesn't match what was authorized on the card. Its amount is in the Record. If it's wrong, your card's bank can help." | "Check a payment." |
-| done, no money word | "Bought: {shop} took the order. Look in the Record for its payment." | yes |
-| refused by the tool | "Not bought: {shop} didn't take the order." | yes |
+| done, captured (final) | "Bought: {shop} took the order, and the payment went through. Its amount is in the Record." | yes |
+| done, captured, after a bought line (final) | "The payment went through: {shop} received it. Its amount is in the Record." | no: the good news was pushed already |
+| done, authorized (bought) | "Bought: {shop} took the order, and the payment is authorized on the card. Its amount is in the Record." | yes |
+| done, differs (final) | "Check this payment: {shop} took a payment that doesn't match what was authorized on the card. Its amount is in the Record. If it's wrong, your card's bank can help." | "Check a payment." |
+| done, no money word (bought) | "Bought: {shop} took the order. Look in the Record for its payment." | yes |
+| refused by the tool (final) | "Not bought: {shop} didn't take the order." | yes |
 | unknown, KIFF asked (interim) | "I can't tell yet whether {shop} took the order. Your phone asks you to confirm." | no: KIFF's question already reached the phones |
 | no settled word from +16 (interim): sending, unknown not asked, or no answer | "I can't tell yet whether {shop} took the order. Look in the Record for its outcome." | no |
 
 - **{shop}** is the checkout address's host, without `www.`, or "the shop". No line names an amount: the Record carries
   KIFF's figure.
-- **The language** is the account's: each of the 26 full languages has its own seven lines and its words for "the shop"
+- **The language** is the account's: each of the 26 full languages has its own eight lines and its words for "the shop"
   (`PAY_LINES` in `payoutcome.ts`), and a partial language reads English's. Where a past tense would take the shop's
   gender (Polish, Czech, Slovak, Slovenian, Croatian), the line names the shop after a preposition instead.
 - **The push** is "{taf}: A payment's outcome is in.", or "{taf}: Check a payment." for a payment that differs, with no
@@ -626,7 +632,8 @@ KIFF's word on each such pay and says it once in the chat the pay was made in.
   the pay's chat holds the shop's pages, so the turn's own words could carry a page's. It never shows the turn's input.
   A turn counts as a pay's only when its run carries the pay's source (`pay:{proposal}`), which only the sweep sets. An
   input that only opens like one, from a person or Coach, shows as itself.
-- **That turn delivers nothing:** its run carries `source: "pay:{proposal}"`, which the deliveries sweep leaves alone.
+- **That turn delivers nothing:** its run carries `source: "pay:{proposal}"`, which the deliveries sweep leaves alone. Its
+  `dedup_key` is `pay:{proposal}:{interim|bought|final}`, one per line.
 
 ## Keeping this page right
 
