@@ -15,6 +15,7 @@
   "chat.delete": "Izbriši",
   "chat.edit": "Uredi",
   "chat.edit_and_send": "Uredi in pošlji",
+  "chat.empty_cardless": "Vprašajte {taf}, kaj je naredil, ali mu povejte, kaj naj naredi drugače. Med preizkusom KIFF zavrne vsako dejanje, ki ga poskusi, in nič se ne pošlje.",
   "chat.empty_named": "Vprašajte {taf}, kaj je naredil, ali mu povejte, kaj naj naredi drugače. Ostane znotraj svoje Card. Tu se prikaže tudi klic, ki ga morate odobriti, iz klepeta ali načrtovanega zagona.",
   "chat.empty_unnamed": "Vprašajte ga, kaj je naredil, ali mu povejte, kaj naj naredi drugače. Ostane znotraj svoje Card. Tu se prikaže tudi klic, ki ga morate odobriti, iz klepeta ali načrtovanega zagona.",
   "chat.export_not_what_tafs_cloud": "Izvoz ni to, kar pošlje tafs cloud.",

@@ -60,16 +60,40 @@ extension TafsCloud {
         var notMoved: CheckNotMoved? = nil
     }
 
+    /// What Try answered for a version: the KIFF draft to confirm as its trial Card, or a trial with no Card of its own
+    /// (a version with no Card draft on a taf with no live Card: one that works only from its doors), with tafs cloud's
+    /// lines for it in the person's language.
+    enum TrialTry: Equatable {
+        case draft(String)
+        case cardless(words: [String])
+
+        var draft: String? { if case .draft(let id) = self { return id } else { return nil } }
+    }
+
     /// The KIFF draft to confirm as version n's trial Card, with where its check moves when the trial's Install makes it
-    /// live (`check_moved`), named here and carried back with the install.
-    func trialDraftAndCheck(_ id: String, version n: Int) async throws -> (draft: String, moved: CheckMoved?) {
+    /// live (`check_moved`), named here and carried back with the install. This app can open a trial with no Card
+    /// (`can=cardless`): for such a version tafs cloud answers `draft: null, cardless: true` with its lines.
+    func trialDraftAndCheck(_ id: String, version n: Int) async throws -> (answer: TrialTry, moved: CheckMoved?) {
+        try Self.trialTry(await sendData("POST", "/v1/tafs/\(escaped(id))/versions/\(n)/try?can=cardless", body: Optional<[String: String]>.none))
+    }
+
+    /// Try's answer read: a draft, or no Card only as tafs cloud says it (`cardless: true` and no draft). A draft missing
+    /// otherwise is an answer this app can't read, never taken for a trial with no Card.
+    static func trialTry(_ data: Data) throws -> (answer: TrialTry, moved: CheckMoved?) {
         struct Response: Decodable {
-            let draft: String
+            let draft: String?
+            let cardless: Bool?
+            let words: [String]?
             let checkMoved: LenientItem<CheckMovedSent>?
-            enum CodingKeys: String, CodingKey { case draft, checkMoved = "check_moved" }
+            enum CodingKeys: String, CodingKey { case draft, cardless, words, checkMoved = "check_moved" }
         }
-        let r: Response = try await send("POST", "/v1/tafs/\(escaped(id))/versions/\(n)/try")
-        return (r.draft, r.checkMoved?.value?.value)
+        let r = try KIFFClient.decoder.decode(Response.self, from: data)
+        let moved = r.checkMoved?.value?.value
+        if let draft = r.draft, !draft.isEmpty { return (.draft(draft), moved) }
+        guard r.draft == nil, r.cardless == true else {
+            throw DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: "a Try with no draft that isn't a trial with no Card"))
+        }
+        return (.cardless(words: r.words ?? []), moved)
     }
 
     /// Makes version n live, carrying back the read its check moves to as the owner was shown it (none: nothing moves).
@@ -125,17 +149,36 @@ extension TafsCloud {
         return try Self.liveAnswer(data)
     }
 
+    private struct InstallResponse: Decodable {
+        let live: Int
+        let ended: TrialSummary
+        let checkNotMoved: LenientItem<CheckNotMovedSent>?
+        enum CodingKeys: String, CodingKey { case live, ended, checkNotMoved = "check_not_moved" }
+    }
+
     /// Install, carrying back the read the trial's Try named for its check; the check's state as it went live.
     func installTrial(_ id: String, check: CheckMoved?) async throws -> (ended: TrialSummary, notMoved: CheckNotMoved?) {
-        struct Response: Decodable {
-            let live: Int
-            let ended: TrialSummary
-            let checkNotMoved: LenientItem<CheckNotMovedSent>?
-            enum CodingKeys: String, CodingKey { case live, ended, checkNotMoved = "check_not_moved" }
-        }
-        let path = "/v1/tafs/\(escaped(id))/trial/install"
-        let r: Response
+        let path = installPath(id)
+        let r: InstallResponse
         if let check { r = try await send("POST", path, body: CheckBody(check)) } else { r = try await send("POST", path) }
         return (r.ended, r.checkNotMoved?.value?.value)
     }
+
+    /// Install of a trial with no Card of its own, as `…/live` installs a version with no Card draft: the request
+    /// `installRequest` made, signed by the approval key over exactly those bytes (`KIFF-Device-Signature`). tafs cloud
+    /// asks KIFF whether this phone signed it, unless its change goes live on a plain tap (docs/api.md, `…/trial/install`).
+    func installTrial(signed: SignedLive) async throws -> (ended: TrialSummary, notMoved: CheckNotMoved?) {
+        let data = try await sendData("POST", signed.path, body: signed.body.isEmpty ? nil : KIFFClient.RawJSON(data: signed.body),
+                                      headers: ["KIFF-Device-Signature": signed.signature])
+        let r = try KIFFClient.decoder.decode(InstallResponse.self, from: data)
+        return (r.ended, r.checkNotMoved?.value?.value)
+    }
+
+    /// The POST that installs the open trial, as it goes out: its path, and its body's bytes (empty with no check to
+    /// carry back). What the approval key signs for a trial with no Card.
+    func installRequest(_ id: String, check: CheckMoved?) throws -> (path: String, body: Data) {
+        (installPath(id), try check.map { try JSONEncoder().encode(CheckBody($0)) } ?? Data())
+    }
+
+    func installPath(_ id: String) -> String { "/v1/tafs/\(escaped(id))/trial/install" }
 }

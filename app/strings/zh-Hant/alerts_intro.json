@@ -1,0 +1,12 @@
+{
+  "alerts_intro.lead": "您的 taf 在做任何重大事情之前都會先詢問。通知是它們聯絡您的方式。",
+  "alerts_intro.no_ads": "絕無廣告與行銷。只有您的 taf 的工作和您的帳戶。",
+  "alerts_intro.phone_asks": "接下來手機會詢問您。您隨時可以在「設定」中變更。",
+  "alerts_intro.right_away": "等您處理，立即",
+  "alerts_intro.right_away_body": "退款、重新寄送、承諾付款的回覆：一需要您同意，您就會知道。沒有回覆就是拒絕，工作會等待。",
+  "alerts_intro.stuck": "工作卡住時",
+  "alerts_intro.stuck_body": "某個 app 停止回應或登入過期時，您會第一個知道。",
+  "alerts_intro.title": "開啟通知，不讓任何事等您",
+  "alerts_intro.watch": "在手錶上查看",
+  "alerts_intro.watch_body": "手錶會顯示等您處理的事項；核准在手機上進行。關閉通知後手錶仍會更新，但無法提醒您。"
+}

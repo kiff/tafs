@@ -1,0 +1,18 @@
+{
+  "ready.alerts_desktop": "شغّل التنبيهات من تطبيق tafs على هاتفك.",
+  "ready.alerts_why": "لتعرف فورًا متى يحتاج taf إلى موافقتك.",
+  "ready.app": "اربط أول تطبيق لك",
+  "ready.app_why": "مكتب الدعم أو المتجر أو البريد أو CRM: حيث يوجد العمل.",
+  "ready.card": "وقّع أول Card",
+  "ready.card_why": "ما يفعله taf وحده، وما يسأل عنه أولًا، وما لا يفعله أبدًا.",
+  "ready.computer": "أضف حاسوبك",
+  "ready.job": "أخبر Coach بأول مهمة",
+  "ready.job_why": "بكلماتك الخاصة، أو اختر مهمة جاهزة.",
+  "ready.leaves": "تختفي القائمة من الشاشة الرئيسية عند إنجاز كل الخطوات، أو عندما تخفيها.",
+  "ready.optional": "اختياري: أضف Chrome أو حاسوبك أو ساعتك",
+  "ready.plan_why": "رصيد للذكاء الاصطناعي في tafs الخاصة بك، كل شهر.",
+  "ready.progress": "تم {done} من {total}",
+  "ready.review": "مراجعة",
+  "ready.title": "جهّز tafs",
+  "ready.watch": "اطلب شيئًا من ساعتك"
+}

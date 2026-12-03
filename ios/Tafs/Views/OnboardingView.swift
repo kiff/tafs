@@ -93,7 +93,6 @@ struct OnboardingView: View {
             NavigationStack {
                 PairSignInView(done: {
                     pairing = false
-                    model.justConnected = true
                 }, termsChanged: {
                     // As the sheet does: unticked, why, and the new version for the new tick.
                     pairing = false
@@ -129,7 +128,6 @@ struct OnboardingView: View {
             defer { signingInApp = false }
             do {
                 try await model.signInInApp(termsVersion: termsVersion, sheet: VendorSignIn.kiffSheet())
-                model.justConnected = true
             } catch AppSignIn.Failure.closed {
             } catch KIFFClient.KIFFError.termsOutdated {
                 tick = ConsentTick()

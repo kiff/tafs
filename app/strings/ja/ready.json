@@ -1,0 +1,18 @@
+{
+  "ready.alerts_desktop": "スマートフォンのtafsアプリで通知をオンにしてください。",
+  "ready.alerts_why": "tafがあなたの承認を必要としたとき、すぐにわかるように。",
+  "ready.app": "最初のアプリを接続",
+  "ready.app_why": "ヘルプデスク、ショップ、メール、CRMなど、仕事がある場所。",
+  "ready.card": "最初のCardに署名",
+  "ready.card_why": "tafが単独で行うこと、先に確認すること、決して行わないこと。",
+  "ready.computer": "パソコンを追加",
+  "ready.job": "Coachに最初の仕事を伝える",
+  "ready.job_why": "自分の言葉で伝えるか、用意されたものを選びます。",
+  "ready.leaves": "すべてのステップが完了するか、非表示にすると、チェックリストはホームから消えます。",
+  "ready.optional": "任意：Chrome、パソコン、ウォッチを追加",
+  "ready.plan_why": "tafsのAIに使う毎月のクレジット。",
+  "ready.progress": "{total}件中{done}件完了",
+  "ready.review": "確認する",
+  "ready.title": "tafsの準備",
+  "ready.watch": "ウォッチから何か頼む"
+}

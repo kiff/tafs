@@ -265,8 +265,11 @@ the app in sample mode.
   - **The balance** (`BalancePanel`), from `GET /v1/usage/balance`: `words`, a bar at
     `meter_pct` (none when it's `null`), `detail`, the `warning`, then **Raise the limit** where
     `raise` is set, **Add credits** (`BuyCreditsView`) where `buy.packs` is, and Solo
-    (`SoloView`) where `buy.solo` is, under **Choose a plan**. Under Solo's line, `buy.coach`
-    says what Coach's help includes, tafs cloud's sentence as kiff.dev says it; none sent, or a
+    (`SoloView`) where `buy.solo` is, under **Choose a plan**. Once KIFF sells more than Solo
+    (`AppModel.plansOffered`), that's one row per plan in KIFF's name and line (Solo · 500, Solo
+    Plus · 3,000, Solo Max · 12,000 credits a month), each opening the page titled **Choose a
+    plan**, so Plus and Max are never only behind a row called Solo. Under Solo's line (or under
+    the rows), `buy.coach` says what Coach's help includes, tafs cloud's sentence as kiff.dev says it; none sent, or a
     blank one, no line. "Add credits" shows only once Solo runs. A 404 shows no balance, and a
     failed read keeps what was read with tafs cloud's words above it.
   - **The packs** (`AppModel.offeredPacks`): the First month pack comes first, only where
@@ -885,6 +888,29 @@ switch under way, drops it, so a button left on screen sends nothing. A refusal 
 again.
 Tests: `CheckMoveTests`.
 
+## Trying a version with no Card
+
+A taf that works only from its doors has no live Card, and a version with no Card draft of its own has none to try under
+(`contracts/taf-try-cardless.json`, docs/api.md). The phone asks Try with `?can=cardless`; tafs cloud then answers
+`{draft: null, cardless: true, words}` in place of `no_cards`. A Try answer with no draft that doesn't say `cardless: true`
+is one the phone can't read, never taken for a trial with no Card (`TafsCloud.trialTry`).
+
+- **The Try sheet** (`TrialStartSheet`) shows tafs cloud's `words` in place of the app's lines about a Card of its own, and
+  no Card panel. **Start trying** asks no Face ID, since there's nothing to confirm in KIFF, and opens the trial with
+  `PUT …/trial {n}` and no `draft` key. tafs cloud works the case out again. A sheet that showed a Card never starts a
+  trial with none, and one that showed none reads again when Try now names a Card: nothing is signed that wasn't shown.
+- **The open trial** says `cardless: true` (or has an empty `draft`, `OpenTrial.isCardless`). Its guide is tafs cloud's
+  `words`, and the chat's empty hint is `chat.empty_cardless`, never "It stays inside its Card".
+- **Install** is `…/live`'s rule for a version with no Card draft: the approval key signs the POST to `/trial/install`
+  (`kiff.request.v1` over the method, the path and the exact body bytes, with the check's `{tool, grant}` when Try named
+  one), behind Face ID, sent as `KIFF-Device-Signature`. tafs cloud asks KIFF whether this phone signed it, and ignores
+  the signature when the change goes live on a plain tap. Its dialog says `version.install_body_cardless`. Backing out
+  of Face ID sends nothing and leaves the trial open.
+- **Go back** ends nothing in KIFF and only asks tafs cloud (`DELETE …/trial`). Its dialog says
+  `version.go_back_body_cardless`.
+
+As on Android. Tests: `TrialTests` (the contract, the decisions, the signed install).
+
 ## Held replies and writers it couldn't help
 
 A taf's doors can hold something for the owner before anything goes to someone outside (docs/doors.md, "Answering
@@ -1462,8 +1488,8 @@ word stays the screen's own shared key. Every drawing is hidden from VoiceOver (
   runs the unit tests on every such change; the iPhone's UI tests only when the screens
   (views, design, assets, `TafsApp.swift`) or the UI tests change; and the iPad's list tests
   only when the iPad's layout changes. When a pull request touches the screens,
-  it takes a key set of screenshots, uploaded as the `screenshots` artifact. A `v*` tag or a
-  manual run also uploads to TestFlight: Team at once, and the external Beta testers after
+  it takes a key set of screenshots, uploaded as the `screenshots` artifact. A `v*` tag, or a
+  manual run on main started with `upload` on (it's off unless a release passes it; a run on any other branch never uploads), also uploads to TestFlight: Team at once, and the external Beta testers after
   Apple's review unless the run turns that off; a run that turns it off still sets the build's "What to Test"
   (`ios/WhatToTest.txt`) for the Team, with nothing else touched (`WHAT_TO_TEST_ONLY` in `asc-beta.rb`). A manual run skips each kind of test main
   already passed at an earlier commit with nothing changed since that it tests (the app for
