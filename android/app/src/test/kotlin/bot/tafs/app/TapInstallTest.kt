@@ -46,8 +46,8 @@ class TapInstallTest {
 
   private val v2 = Version(2, "Shorter replies", null, t0, false)
 
-  private fun reads() {
-    transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme","tenant_display_name":"Acme Pay"}""")
+  private fun reads(me: String = """{"tenant_id":"t_01","tenant_slug":"acme","tenant_display_name":"Acme Pay"}""") {
+    transport.answer("GET /v1/me", 200, me)
     transport.answer(
       "GET /v1/home", 200,
       """{"tafs":[{"id":"taf_1","name":"Refunds","kiff_agent":"refunds-1","color":1,"state":"idle","card":{"ids":["c1"],"active":true}}],"others":[],"removing":[]}""",
@@ -141,6 +141,39 @@ class TapInstallTest {
     assertEquals("the switch is dropped, so the taf runs again", 1, transport.requestsTo(cancel).size)
     assertTrue(auth.asked.isEmpty())
     assertNull(m.tapInstall.value)
+  }
+
+  /**
+   * A session KIFF keeps view-only (`approval_mode: view`) changes nothing: no version goes live from it, on a tap or signed, no
+   * switch begins (it would stop the taf), and no trial is installed. KIFF's view-only line says so, and nothing is sent.
+   */
+  @Test fun aViewOnlySessionInstallsNothingAndSaysWhy() = runTest {
+    reads(me = """{"tenant_id":"t_01","tenant_slug":"acme","approval_mode":"view"}""")
+    transport.answer(switch2, 200, switching(change()))
+    transport.answer(live2, 200, """{"live":2}""")
+    val m = model()
+    assertTrue(m.state.value.approvalViewOnly)
+    assertFalse(m.useVersion(v2, "refunds-1"))
+    assertNull("no tap offered", m.tapInstall.value)
+    assertEquals(Words.Approval.viewOnly, m.state.value.versionErrors["refunds-1"])
+    assertNull("no switch begins", m.prepareSwitch(v2, "refunds-1"))
+    assertTrue("no switch begun", transport.requestsTo(switch2).isEmpty())
+    assertTrue("nothing goes live", transport.requestsTo(live2).isEmpty())
+    assertTrue(auth.asked.isEmpty())
+  }
+
+  /** Signed out while the tap waits: it's answered Cancel, the dialog goes, and nothing is sent for the account that left. */
+  @Test fun signingOutAnswersAnOpenTapWithCancel() = runTest {
+    reads()
+    transport.answer(switch2, 200, switching(change()))
+    val m = model()
+    val use = async(start = CoroutineStart.UNDISPATCHED) { m.useVersion(v2, "refunds-1") }
+    asked(m)
+    m.signOut(tellKiff = false)
+    assertFalse(use.await())
+    assertNull(m.tapInstall.value)
+    assertTrue(transport.requestsTo(live2).isEmpty())
+    assertTrue(auth.asked.isEmpty())
   }
 
   /** Condition 2: the change moved between the switch and the install, and tafs cloud now asks for the signature. */

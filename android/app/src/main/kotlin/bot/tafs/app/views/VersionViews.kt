@@ -59,6 +59,9 @@ import bot.tafs.app.kiff.Version
 import bot.tafs.app.model.VersionWords
 import kotlinx.coroutines.launch
 
+/** Test tag for the line a view-only session reads in place of Install. */
+internal const val VERSIONS_VIEW_ONLY = "versions-view-only"
+
 /** What the Versions screens ask of the model. */
 class VersionActions(
   val load: suspend (String) -> Unit,
@@ -114,11 +117,14 @@ fun VersionsSheet(tafId: String, state: AppState, actions: VersionActions, onOpe
     }
   }
 
+  val viewOnly = LocalViewOnly.current
   VersionsFrame(Words.Version.title, onClose) {
     Panel {
       Eyebrow(Words.Version.title)
       Text(VersionWords.INTRO, style = scaled(13, color = Theme.soft))
       Text(VersionWords.TRY_FIRST, style = scaled(13, color = Theme.soft))
+      // A view-only session (KIFF's approval_mode "view") is offered no Install: KIFF's line says where it's done instead.
+      if (viewOnly) Text(Words.Approval.viewOnly, style = scaled(13, color = Theme.amberText), modifier = Modifier.testTag(VERSIONS_VIEW_ONLY))
       if (under != null) SwitchUnderWay(under, state.versions[tafId]?.firstOrNull { it.n == under.n }, switchingNow != null, error, onFinish = { use(it) }, onCancel = { scope.launch { actions.cancel(tafId) } })
       // Why an install didn't happen, or what a Cancel kept, at the top where the owner looks, never under the list.
       // With a switch under way it sits under its Finish (SwitchUnderWay) instead.
@@ -144,7 +150,7 @@ fun VersionsSheet(tafId: String, state: AppState, actions: VersionActions, onOpe
             v,
             installing = switchingNow == v.n,
             // One switch at a time, and none while a trial is open: Install ends the trial.
-            canInstall = switchingNow == null && trial == null && (under == null || under.n == v.n),
+            canInstall = !viewOnly && switchingNow == null && trial == null && (under == null || under.n == v.n),
             trying = trial?.n == v.n,
             // One trial per taf: another waits for the open one to end.
             canTry = trial == null && !trialBusy,

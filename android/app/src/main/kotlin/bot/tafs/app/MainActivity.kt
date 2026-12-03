@@ -4,6 +4,7 @@ import bot.tafs.app.design.tapping
 import androidx.lifecycle.lifecycleScope
 import bot.tafs.app.model.Words
 import bot.tafs.app.drive.DriveAlert
+import bot.tafs.app.drive.confirms
 import android.Manifest
 import android.content.Intent
 import android.os.Bundle
@@ -54,7 +55,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import bot.tafs.app.drive.confirms
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp

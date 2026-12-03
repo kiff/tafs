@@ -1003,8 +1003,12 @@ with **Install** and **Cancel**, and no fingerprint (`AppModel.askTapInstall`, `
 a kind the app doesn't know, a `change` it can't read, or none, asks for the fingerprint and signs, as above. tafs cloud works
 the change out again at `…/live`. If it moved meanwhile (a Card revoked, say) and tafs cloud answers 403 `signature_required`,
 the app asks the fingerprint once and sends the install once more, signed; backed out, nothing more is sent and the switch is
-dropped. It never sends it again unsigned, and any other refusal is said as for any install. Coach's held install, and a
-version whose Card KIFF still has to confirm, keep their fingerprints. As iPhone and iPad (`installsOnTap`); the Mac, Windows
+dropped. It never sends it again unsigned, and any other refusal is said as for any install. Signing out or switching accounts
+answers an open tap with Cancel. Coach's held install, and a
+version whose Card KIFF still has to confirm, keep their fingerprints. **A view-only session** (KIFF's `approval_mode: view`)
+installs nothing, on a tap or signed: Versions offers it no Install and says `approval.view_only` instead, and the model begins
+no switch, makes no version live and installs no trial for it (`useVersion`, `prepareSwitch`, `installTrial`). tafs cloud
+refuses it too, which is the gate that holds. As iPhone and iPad (`installsOnTap`); the Mac, Windows
 and Linux follow.
 **A version tried with no Card** (a taf that works only from its doors, `contracts/taf-try-cardless.json`): the app asks Try
 with `?can=cardless`. When tafs cloud answers `draft: null, cardless: true`, the Try sheet shows tafs cloud's `words`, in

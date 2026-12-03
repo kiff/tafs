@@ -1594,6 +1594,8 @@ class AppModel(
     cloud.token = token
     kiff.tenant = tenant
     accountGeneration += 1
+    // A tap install asked for the last account is answered Cancel: its dialog never stays over the next one.
+    answerTapInstall(false)
     // An approval window is the last session's: a new sign-in opens its own.
     kiff.window = null
     windowClosing?.cancel()
@@ -2126,6 +2128,8 @@ class AppModel(
     kiff.tenant = null
     kiffTenant = null
     accountGeneration += 1
+    // A tap install still on screen is answered Cancel: nothing of it stays after sign-out.
+    answerTapInstall(false)
     eventReceipts.clear()
     forgetPlanqueDevice()
     relinkJob?.cancel()
@@ -8614,6 +8618,11 @@ class AppModel(
   suspend fun prepareSwitch(version: Version, tafId: String, redraft: Boolean = false, stopBlocking: Boolean = false): Switching? {
     val cloudId = _state.value.taf(tafId)?.cloudId
     if (_state.value.mode != Mode.kiff || cloudId == null || version.live) return null
+    // Nor does a switch begin from a view-only session: it would stop the taf for an install that can't follow.
+    if (_state.value.approvalViewOnly) {
+      versionError(tafId, Words.Approval.viewOnly)
+      return null
+    }
     val generation = accountGeneration
     versionError(tafId, null)
     _state.update { it.copy(blockedInstalls = it.blockedInstalls - tafId) }
@@ -8668,6 +8677,11 @@ class AppModel(
     val cloudId = taf?.cloudId
     if (s.mode != Mode.kiff || tenant == null || taf == null || cloudId == null) return false
     if (version.live || tafId in s.switchingVersion) return false
+    // A view-only session (KIFF's approval_mode "view") changes nothing: no version goes live from it, on a tap or signed.
+    if (s.approvalViewOnly) {
+      versionError(tafId, Words.Approval.viewOnly)
+      return false
+    }
     _state.update { it.copy(switchingVersion = it.switchingVersion + (tafId to version.n), changedVersionCards = it.changedVersionCards - tafId) }
     val held = approving?.let { HeldInstall(it) }
     try {
@@ -8825,10 +8839,11 @@ class AppModel(
         }
         return false
       }
-    } else if (begun.change?.installsOnTap == true) {
+    } else if (begun.change?.installsOnTap == true && !_state.value.approvalKeyLost) {
       // tafs cloud says a plain tap installs it (docs/api.md, the switch's `change`): it widens nothing, and the Cards in force
       // hold every write. What it changes is shown first, with Install and Cancel, and no fingerprint. tafs cloud works it out
-      // again at `…/live` and refuses the unsigned install if it no longer holds (below). As iOS's `installsOnTap`.
+      // again at `…/live` and refuses the unsigned install if it no longer holds (below). As iOS's `installsOnTap`. A session
+      // with no approval key here (view-only, or its key lost) never installs on a tap: it takes the signed path below, as before.
       if (!askTapInstall(version.n, begun.change!!, version.note)) {
         if (generation == accountGeneration) cancelSwitch(tafId)
         return false
@@ -9691,6 +9706,11 @@ class AppModel(
     val cloudId = taf?.cloudId
     val open = s.openTrials[tafId]
     if (s.mode != Mode.kiff || tenant == null || taf == null || cloudId == null || open == null) return false
+    // A view-only session installs no trial either.
+    if (s.approvalViewOnly) {
+      trialError(tafId, Words.Approval.viewOnly)
+      return false
+    }
     if (!beginTrialWork(tafId)) return false
     try {
       trialError(tafId, null)
