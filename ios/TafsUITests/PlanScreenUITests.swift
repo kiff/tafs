@@ -29,7 +29,15 @@ final class PlanScreenUITests: TafsUITestCase {
             account.tap()
         }
         let card = app.descendants(matching: .any)["plan-card"]
-        XCTAssertTrue(card.waitForExistence(timeout: 60), "Settings' plan card")
+        // Settings is a lazy list: the Plan section, below Your account and People & apps, isn't in the accessibility tree
+        // until it's scrolled to (the iPad's landscape shows fewer rows). Drag the list's side, right of the iPad's sidebar.
+        _ = card.waitForExistence(timeout: 10)
+        for _ in 0..<6 where !(card.exists && card.isHittable) {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.75))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.25)))
+            _ = card.waitForExistence(timeout: 3)
+        }
+        XCTAssertTrue(card.waitForExistence(timeout: 30), "Settings' plan card")
         card.tap()
         assertNoCardsHere(app)
         openCardsFromRow(app)
