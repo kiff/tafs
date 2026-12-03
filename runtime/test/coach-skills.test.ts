@@ -123,9 +123,10 @@ describe("Coach's skills, as files", () => {
       // and get_client, on its connection and its Card: KIFF reads both, as the taf, to show the owner what each send
       // finalises or sends and to whom, and refuses the send without them, or when the taf can also change clients.
       // draft-the-card still at 3,050 (@66): after a refused draft, Coach does what the refusal says, and the owner's Agree
-      // holds, so no notice or confirm again; told another app goes first, it shows that app's approval, then the last one's
+      // holds, so no notice or confirm again unless the answer asks (rules_missing, pay_address_unwritten) or a rule changed; told another app goes first, it shows that app's approval, then the last one's
       // with the same draft. The early Card goes on the last app's approval (an Eval's intros replay, 3 Dec: a confirm after
-      // other_app_first agreed to a notice never shown). Two sentences said shorter to stay within it.
+      // other_app_first agreed to a notice never shown). Two sentences said shorter, and When to use no longer repeats the
+      // description word for word, to stay within it.
       // draft-the-card at 3,050 (@65): KIFF's count is drafted with origin "guard", KIFF's mark for its own ceiling, so the
       // Card's lines never show 10,000 calls a day as a limit the owner set. At 3,040 (@64): a pay's purchase rule carries the owner's delivery address (deliver_to), asked, never
       // taken from elsewhere, since KIFF refuses a checkout delivered anywhere else (run 1's revision, 3 Dec, reached Agree
@@ -349,7 +350,7 @@ describe("Coach's core", () => {
     expect(body).toContain("Before its approval, check each line's tool is the one planque lists for what the rule says. Once the owner approved the Card, never draft it again: if it's wrong, say what and stop.");
     // Eval 43734672594: tafs cloud refused a draft (lifetime_sum, "Draft it again without it") and Coach never redrafted,
     // spending its last turns asking the owner to approve. A refusal Coach mends is redrafted at once, never shown.
-    expect(body).toContain("A draft answered \"failed: …\" was never shown: do as it says at once, never showing the refused one.");
+    expect(body).toContain("A draft answered \"failed: …\" was never shown: do as it says at once, never showing or asking to approve the refused one.");
     // The Card comes from the rules as agreed: the agreement offers no other rule as a tap, and each
     // tool's over-the-limit is its agreed line's, refused unless the line says the owner is asked.
     expect(body).toContain("two options only, Agree (value agree) and Change something");
@@ -765,7 +766,7 @@ describe("Coach's core", () => {
   // order the refusal names, each once, the last with the same draft; and an early Card goes on the last app's approval.
   it("after a refused draft, keeps the owner's Agree and shows the approvals in the order the refusal names (draft-the-card@66)", () => {
     const body = COACH_SKILLS.find((k) => k.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("Agree holds: no notice or confirm again unless a rule changes.");
+    expect(body).toContain("Agree holds: no notice or confirm again unless the answer or a changed rule asks.");
     expect(body).toContain("Told another app goes first: its approval, then the last app's with the same draft, each once.");
     expect(body).toContain("When planque says declared: true, draft the Card at once, in the last app's approval, without saying so");
     expect(body).not.toContain("in the grant's approval");
