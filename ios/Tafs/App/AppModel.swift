@@ -5001,14 +5001,15 @@ final class AppModel: ObservableObject {
     }
 
     /// Buys one of KIFF's offering plans on the App Store, by the product KIFF names for it, only where KIFF says it can be
-    /// bought here (`buy`). True once KIFF reads the account's plan as Solo after the purchase, never on the App Store's
-    /// "purchased" alone; anything else keeps the page with its message.
+    /// bought here (`buy`). True once KIFF's offering, read again after the purchase, marks that very plan as the account's
+    /// (`current`), never on the App Store's "purchased" alone, and never on a plan the account was on before (a tier
+    /// change from Solo reads Solo before it's bought); anything else keeps the page with its message.
     @discardableResult
     func subscribe(_ item: Offering.Item) async -> Bool {
         guard item.kind == .plan, item.buy, let product = item.product,
               offering?.plans.contains(where: { $0.id == item.id && $0.buy }) == true else { return false }
         guard await buy(product, request: nil) == .done else { return false }
-        guard usage?.plan == "solo" else {
+        guard offering?.plans.first(where: \.current)?.id == item.id else {
             if planMessage == nil, let why = usageError { planMessage = why }
             return false
         }

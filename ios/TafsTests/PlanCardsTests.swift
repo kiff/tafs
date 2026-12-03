@@ -43,6 +43,9 @@ final class PlanCardsTests: XCTestCase {
         XCTAssertTrue(cards.lowerBound < older.lowerBound)
         let model = try String(contentsOf: views.appendingPathComponent("App/AppModel.swift"), encoding: .utf8)
         XCTAssertTrue(model.contains("guard item.kind == .plan, item.buy, let product = item.product,"))
+        // Done only when KIFF's offering, read again, marks that very plan current: a tier change from Solo reads Solo
+        // before it's bought, so "the plan is Solo" proves nothing.
+        XCTAssertTrue(model.contains("guard offering?.plans.first(where: \\.current)?.id == item.id else {"))
         let view = try String(contentsOf: views.appendingPathComponent("Views/PlanCards.swift"), encoding: .utf8)
         XCTAssertTrue(view.contains("} else if plan.buy, let product {"), "a Choose only where KIFF says it can be bought")
         XCTAssertTrue(view.contains("} else if let elsewhere = offering.billedElsewhere {"), "KIFF's line where another store bills the plan")
