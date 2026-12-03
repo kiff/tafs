@@ -75,10 +75,17 @@ Built from what happened, never from the model's words (the after-Pay design's s
 
 English for now: each other language follows its words review.
 
+## What Coach reads
+
+Only whether one is kept: `tafs_state` answers `buying: {kept}`, and when it isn't, `ask`, what to ask for before
+drafting a taf that buys and that whoever manages billing sets it in Settings → Buying. Never a field of the profile:
+Coach neither reads nor writes it. A read that fails is `kept: false`, so Coach asks rather than guesses.
+
 ## Not yet
 
-- Coach's five questions before the first buying taf, and drafting each buying taf's Card from the profile (the Card's
-  buyer, invoice and documents place need KIFF's Card fields beside `deliver_to`).
+- Coach's line in its set-up skill to ask the five questions before drafting the first taf that buys (it reads `buying`
+  below; a skill change waits for an Eval), and drafting each buying taf's Card from the profile (the Card's buyer,
+  invoice and documents place need KIFF's Card fields beside `deliver_to`).
 - Approve refusing a buying taf whose documents place has no grant on its Card (`receipt_place_unsigned`).
 - Who types these on the shop's page (planque from the signed Card, so the model names a field and never its value), and
   whether shops write to the owner's email or a tafs address for orders: both are the owner's to answer.

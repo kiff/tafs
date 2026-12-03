@@ -11300,6 +11300,16 @@ async function coachRun(call: CoachCall, deps: Deps): Promise<string | undefined
   return runs.find((r) => r.status === "RUNNING" && r.requester?.kind === "member" && r.requester.id === call.person?.subject)?.id;
 }
 
+/**
+ * Whether the account keeps a buying profile, as Coach reads it in tafs_state: `{kept}` and what to do when it isn't,
+ * never a field of the profile, which Coach neither reads nor writes. Unread is `kept: false`, so Coach asks rather than
+ * drafting a taf that buys on a guess.
+ */
+async function buyingKept(deps: Deps, tenant: string): Promise<{ kept: boolean; ask?: string }> {
+  const kept = deps.coach ? await readProfile(deps.coach, tenant).then((k) => k.profile !== undefined, () => false) : false;
+  return kept ? { kept } : { kept, ask: "Before drafting a taf that buys, ask for the buying profile: who orders are in the name of, the email shops write to, where they're delivered, what invoices say and where the shop's documents go. Whoever manages billing sets it in Settings → Buying; you never type it." };
+}
+
 export async function coachTool(name: string, args: Record<string, unknown>, call: CoachCall, deps: Deps): Promise<ToolAnswer | Rich> {
   await loadToolSkills(name, call, deps);
   if ((DRIVE_TOOLS as readonly string[]).includes(name)) return driveTool(name as DriveTool, args, call, deps);
@@ -11437,6 +11447,9 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       // As the home says it: a taf whose schedule is on is working, with its next run, though
       // nothing runs this minute; open_runs is only what runs now.
       reading: "A taf with schedule.on true is working on its schedule: say its next run. open_runs lists only what runs this minute.",
+      // Whether the account keeps a buying profile (docs/buying.md), never a field of it: Coach asks for it before the
+      // first taf that buys, and only whoever manages billing sets it, in Settings → Buying.
+      buying: await buyingKept(deps, call.tenant),
     };
   }
   // A new taf's estimate has no taf yet: it's read from the draft.
