@@ -1,0 +1,2 @@
+- **Android: a version tafs cloud says a plain tap installs goes live with Install, no fingerprint.** Only on tafs cloud's `change` (`confirm: tap`, a change that widens nothing); when tafs cloud then asks for the signature, the fingerprint is asked once and the install signed, never sent again unsigned.
+- **Android: a view-only session installs no version.** Versions offers it no Install and says KIFF's view-only line; no switch, install or trial install is sent from it.
