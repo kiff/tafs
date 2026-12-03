@@ -46,6 +46,17 @@ final class ReadyTests: XCTestCase {
         XCTAssertTrue(r.complete)
     }
 
+    /// A list with no counted step this build reads is never complete: none at all, only steps it doesn't know, only optional
+    /// ones, or steps that aren't a list.
+    func testNoCountedStepIsNeverComplete() throws {
+        for json in [#"{"steps":[]}"#, #"{"steps":[{"id":"passkey","state":"done"}]}"#,
+                     #"{"steps":[{"id":"watch","state":"done","optional":true}]}"#, #"{"steps":"done"}"#, "{}"] {
+            let r = try ready(json)
+            XCTAssertFalse(r.complete, json)
+            XCTAssertEqual(r.doneCount, 0, json)
+        }
+    }
+
     /// A step added later, or one that doesn't read, is left out; an id twice counts once; an odd state is unknown and an
     /// odd `optional` isn't optional; `left` is never the count.
     func testAStepTheAppDoesntKnowIsLeftOutAndLeftIsOnlyAHint() throws {

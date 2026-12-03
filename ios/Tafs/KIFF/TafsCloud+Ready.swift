@@ -62,8 +62,9 @@ extension TafsCloud {
         var optionalSteps: [Step] { steps.filter(\.optional) }
         /// "N of M done", counted from the steps the app shows: tafs cloud's `left` is a hint, never the count.
         var doneCount: Int { counted.filter(\.done).count }
-        /// Every counted step is done: the checklist leaves Home. With no counted step read, it isn't shown either.
-        var complete: Bool { counted.allSatisfy(\.done) }
+        /// Every counted step is done, and there is at least one: the checklist leaves Home. A list with no counted step
+        /// read (steps this build doesn't know, or none) is never complete; whether it's shown is Home's to decide.
+        var complete: Bool { !counted.isEmpty && counted.allSatisfy(\.done) }
     }
 
     func ready() async throws -> Ready {
