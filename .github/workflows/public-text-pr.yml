@@ -24,9 +24,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The pull request's title and body, on its own events only: a review never reports this check, so a review can't clear a
+  # failed body check.
   text:
-    # A review with no words (an approval alone) has nothing to check.
-    if: github.event_name != 'pull_request_review' || github.event.review.body != ''
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -36,17 +37,24 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha }}
       # Each is read as it is now, not as the event first carried it: a re-run then checks the text after an edit, and an
       # edit plus a re-run clears a failure. `shell: bash` runs with pipefail, so a read that fails fails the check.
-      # The title and body on the pull request's own events; a review's run checks the review, which is all that changed.
       - name: The pull request's title and body, as they read now
-        if: github.event_name == 'pull_request'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
         run: gh api "repos/$REPO/pulls/$PR" --jq '.title + "\n" + (.body // "")' | python3 scripts/public_text.py --text
+  # Each review, as a check of its own (review-text). A review with no words (an approval alone) has nothing to check.
+  review-text:
+    if: github.event_name == 'pull_request_review' && github.event.review.body != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.base.sha }}
       - name: The review's body, as it reads now
-        if: github.event_name == 'pull_request_review'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
