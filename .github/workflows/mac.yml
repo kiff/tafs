@@ -56,7 +56,10 @@ jobs:
   build:
     needs: changes
     if: needs.changes.outputs.mac == 'true'
-    runs-on: macos-26
+    # With CLOUD_MAC on, on the cloud Mac's standing CI runner (cloud-mac-ci: its own macOS user, no signing keychain),
+    # for main and for this repository's own branches; a fork's pull request stays on GitHub's runners (docs/mac-app.md,
+    # "The cloud Mac"). Only pull_request, never pull_request_target.
+    runs-on: ${{ vars.CLOUD_MAC == 'on' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'cloud-mac-ci' || 'macos-26' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -65,7 +68,13 @@ jobs:
 
       - name: Generate the Xcode project
         run: |
-          brew install xcodegen
+          if [ "$RUNNER_ENVIRONMENT" = "self-hosted" ]; then
+            # The cloud Mac's CI user can't run brew: its admin installs a pinned xcodegen before the job.
+            command -v xcodegen >/dev/null || { echo "::error::No xcodegen on this Mac: its admin installs a pinned one"; exit 1; }
+            xcodegen --version
+          else
+            brew install xcodegen
+          fi
           cd ios && xcodegen generate
 
       # The Mac's entitlements are their own files (docs/mac-app.md): each holds every key

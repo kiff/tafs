@@ -78,8 +78,19 @@ If anything readable ever reaches a log, revoke the certificate in App Store Con
 ### The cloud Mac
 
 The two App Store uploads (`ios.yml`'s `testflight` and `mac-testflight.yml`) can run on a Mac of our own in the
-cloud instead of GitHub's `macos-26`, while the hosted image lacks a released Xcode 27. Every other macOS job stays
-on GitHub's runners.
+cloud instead of GitHub's `macos-26`, while the hosted image lacks a released Xcode 27.
+
+**While it's on, it's also our macOS CI runner.** With `CLOUD_MAC` on, `ios.yml`'s `test`, `watch`, `ipad`,
+`screenshots` and `watch-store-shots`, `mac.yml`'s `build` and `ios-k5.yml` run on the label `cloud-mac-ci` instead of
+`macos-26`, for `main` and for pull requests from this repository's own branches. A fork's pull request stays on
+`macos-26`, since tafs is public, and the workflows use `pull_request` only, never `pull_request_target`. The signing
+workflows (`mac-developer-id.yml`) stay on GitHub's runners, and the release jobs keep their one-time label.
+- **`cloud-mac-ci` is a runner apart from the release one.** It runs as its own macOS user, with no admin, no sudo, no
+  keychain and nothing of the signing user's, its home wiped after each job. That user can't reach the instance's
+  metadata address. Each CI job gets a one-time runner made from outside the Mac, one job at a time, and never while a
+  release runner is live.
+- **Its jobs use the admin's pinned xcodegen** (the CI user can't run `brew`), and stop if it's missing, as the release
+  job does.
 
 - **Switched by a repository variable**, which only an admin can change and a pull request can't: `CLOUD_MAC` set to
   `on`, only for the dispatch, and off right after. With it unset, both jobs run on `macos-26` exactly as before.
