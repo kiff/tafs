@@ -184,13 +184,15 @@ export const TOOLS: ToolDef[] = [
     name: "taf_offering", line: "Read the plans and packs on sale", read: true,
     properties: {},
     required: [],
-    description: "What kiff.dev sells this account now, as KIFF answers it: its plans and packs, each with its credits and price, buy: true on one KIFF sells " +
-      "on kiff.dev, and billed_by, who bills the account's plan (stripe: kiff.dev, apple: the App Store, google: Google Play, contract: a contract). In the person's language. " +
-      "A pack with buy: true and a product is bought on kiff.dev now; a plan only with both, while no plan is current, it names no change, and billed_by isn't sent, otherwise say the answer's words (cancel_first, billed_elsewhere) as given. " +
+    description: "The plans and packs on sale to this account, as KIFF answers it: each by its name, with its credits and what a plan includes, in the person's language, " +
+      "and billed_by, where the account's own plan is billed (apple: the App Store, google: Google Play, contract: a contract, any other: kiff.dev). It holds no price: a price depends " +
+      "on where it's bought and the country, and you're not told which app the person is in. Never say a price, a currency or a figure for one, even one you remember, " +
+      "and say instead \"Plan & usage shows your price.\" Never name kiff.dev, a website or another app as a place to buy, and never say a plan or pack can be bought " +
+      "somewhere: asked where, say \"Plan & usage shows what you can buy here, and your price.\" billed_by may be said as where their own plan is managed, never as an offer. " +
       "With nothing_to_buy: true, nothing in it can be bought on this account: start the answer with \"None of these can be bought on this account right now. " +
-      "Plan & usage shows what you can do.\" in the person's language, before any plan or price, and name none as one to buy. " +
-      "It buys, requests and changes nothing, and gives no address to pay at. Say only the figures it answers, and where each is bought. " +
-      "When it fails, say you can't read the plans right now and that they're on kiff.dev/pricing: never a figure of your own or one you remember.",
+      "Plan & usage shows what you can do.\" in the person's language, before any plan, and name none as one to buy. " +
+      "It buys, requests and changes nothing, and gives no address to pay at. " +
+      "When it fails, say you can't read the plans right now and that Plan & usage shows them: never a figure of your own or one you remember.",
   },
   {
     name: "web_read", line: "Read a public web page", read: true,

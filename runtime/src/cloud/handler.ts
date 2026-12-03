@@ -10699,7 +10699,7 @@ async function offeringTool(call: CoachCall, deps: Deps): Promise<ToolAnswer> {
     if (!permit) throw new Error("no permit: no person in the chat");
     const offering = await within(readCoachOffering(permit, deps.fetch, deps.kiffBase), COACH_OFFERING_MS);
     if (!offering) throw new Error("KIFF didn't answer in time");
-    return withNothingToBuy(offering);
+    return forCoach(withNothingToBuy(offering));
   } catch (err) {
     console.warn(`taf offering: ${maskedWhy(String((err as Error)?.message ?? err))}`);
     throw new ToolRefusal(OFFERING_UNREADABLE);
@@ -10717,8 +10717,29 @@ export function withNothingToBuy(offering: Record<string, unknown>): Record<stri
   return items.length > 0 && !buyable ? { ...offering, nothing_to_buy: true } : offering;
 }
 
+/**
+ * KIFF's offering as Coach may say it, in any app (usage-and-plans@9): its plans and packs with their names, credits and what
+ * they include, and where the account's own plan is billed, never a price or anything that names a place to buy. KIFF's answer
+ * is kiff.dev's (channel web), and tafs cloud isn't told which app a chat is in: in an app, kiff.dev's price would point away
+ * from the store, and its figure isn't the store's for the person's country. So the figures, the products and the words that
+ * name kiff.dev's portal go before Coach reads it, whatever skill version its conversation has.
+ */
+export function forCoach(offering: Record<string, unknown>): Record<string, unknown> {
+  const kept = (o: unknown, keys: readonly string[]) => Object.fromEntries(Object.entries(o as Record<string, unknown>).filter(([k]) => keys.includes(k)));
+  const items = (Array.isArray(offering.items) ? offering.items as unknown[] : [])
+    .filter((i): i is Record<string, unknown> => typeof i === "object" && i !== null && !Array.isArray(i))
+    .map((i) => kept(i, COACH_ITEM_KEYS));
+  const words = offering.words && typeof offering.words === "object" && !Array.isArray(offering.words) ? kept(offering.words, COACH_WORD_KEYS) : undefined;
+  return { ...kept(offering, ["billed_by", "nothing_to_buy"]), items, ...(words && Object.keys(words).length ? { words } : {}) };
+}
+
+/** What Coach reads of each plan or pack: never its price, product or whether kiff.dev sells it. */
+export const COACH_ITEM_KEYS = ["id", "kind", "name", "who", "credits", "line", "included", "current"] as const;
+/** KIFF's words Coach reads: none that name a place to pay, change or cancel at, or a price. */
+export const COACH_WORD_KEYS = ["packs_title", "none"] as const;
+
 /** What Coach hears when the offering can't be read: it says so, and where the plans are, with no figure. */
-export const OFFERING_UNREADABLE = "The plans and packs can't be read right now. Say you can't read the plans right now, and that they're on kiff.dev/pricing. " +
+export const OFFERING_UNREADABLE = "The plans and packs can't be read right now. Say you can't read the plans right now, and that Plan & usage shows them. " +
   "Never a figure of your own or one you remember.";
 
 /**

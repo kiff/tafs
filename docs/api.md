@@ -338,9 +338,11 @@ or says it can't tell yet.
 
 **What's on sale, for Coach.** Coach's `taf_offering` reads what kiff.dev sells the person's account with
 its call's permit, as above: `POST /v1/coach/offering` with exactly `{permit, channel: "web"}`. KIFF answers
-what `GET /v1/offering?channel=web` answers that person, in their stored language, and the tool hands it to
-Coach as sent. Any other answer, none within 3 seconds, or a call with no person gives one error that says
-the plans can't be read right now and that they're on kiff.dev/pricing, never a figure from anywhere else.
+what `GET /v1/offering?channel=web` answers that person, in their stored language. The tool hands Coach its
+plans' and packs' names, credits and inclusions, `billed_by` and `nothing_to_buy`, never a price, a product,
+`buy` or words naming kiff.dev's portal: tafs cloud isn't told which app a chat is in, and an app's price is the
+store's. Any other answer, none within 3 seconds, or a call with no person gives one error that says the plans
+can't be read right now and that Plan & usage shows them, never a figure from anywhere else.
 
 **The words** say what the plan already covers before any euro figure, in the person's language (all
 eight):
