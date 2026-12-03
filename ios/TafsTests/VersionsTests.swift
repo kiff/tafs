@@ -577,6 +577,17 @@ final class VersionsTests: XCTestCase {
         XCTAssertTrue(sent("POST", "/v1/tafs/depl_1/versions/1/switch").isEmpty, "no switch begun")
         XCTAssertTrue(sent("POST", "/v1/tafs/depl_1/versions/1/live").isEmpty)
         XCTAssertEqual(model.versionErrors[id], model.approvalKeyLostWords)
+
+        // Nor does the switch every Install begins with (the taf page, the Dial, Setup, the setup chat): nothing is sent.
+        let prepared = await model.prepareSwitch(v1, of: id)
+        XCTAssertNil(prepared)
+        XCTAssertTrue(sent("POST", "/v1/tafs/depl_1/versions/1/switch").isEmpty, "prepareSwitch sends nothing")
+        XCTAssertEqual(model.versionErrors[id], model.approvalKeyLostWords)
+        // And Versions offers no Install to it.
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        let detail = try String(contentsOf: views.appendingPathComponent("TafDetailView.swift"), encoding: .utf8)
+        let gate = try XCTUnwrap(detail.range(of: "if !model.approvalViewOnly {"))
+        XCTAssertNotNil(detail.range(of: "Words.Version.installThis", range: gate.upperBound..<detail.endIndex))
     }
 
     /// Cancel on a tap install: nothing goes live, and the switch it began is dropped.

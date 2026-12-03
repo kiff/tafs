@@ -5568,6 +5568,11 @@ final class AppModel: ObservableObject {
     /// `redraft`, its Cards are drafted again. Nil with `versionErrors` when it can't begin.
     func prepareSwitch(_ version: TafsCloud.Version, of tafID: UUID, redraft: Bool = false, stopBlocking: Bool = false) async -> TafsCloud.Switching? {
         guard mode == .kiff, let c = cloudTaf(for: tafID), !version.live else { return nil }
+        // A view-only session changes nothing: no switch is begun from it, and it says why (as `useVersion`).
+        guard !approvalViewOnly else {
+            versionErrors[tafID] = approvalKeyLostWords
+            return nil
+        }
         let gen = accountGeneration
         versionErrors[tafID] = nil
         blockedInstalls[tafID] = nil
@@ -6060,6 +6065,11 @@ final class AppModel: ObservableObject {
     func installTrial(_ tafID: UUID) async -> Bool {
         guard mode == .kiff, let tenant = kiffTenant, let c = cloudTaf(for: tafID), let taf = taf(tafID),
               let open = openTrials[tafID] else { return false }
+        // A view-only session installs no trial: nothing is asked or sent, and it says why.
+        guard !approvalViewOnly else {
+            trialErrors[tafID] = approvalKeyLostWords
+            return false
+        }
         guard trialBusy.insert(tafID).inserted else { return false }
         defer { trialBusy.remove(tafID) }
         trialErrors[tafID] = nil
