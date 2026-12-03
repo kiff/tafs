@@ -65,8 +65,8 @@ class PlanPromptTest {
     compose.setContent { TafsTheme { TafChatView("refunds-1", state, actions) } }
     compose.onNodeWithTag(PLAN_PROMPT).assertExists()
     compose.onNodeWithText(words).assertExists()
-    // What Solo gives, in Plan & usage's own words (kiff/tafs#2190).
-    compose.onNodeWithText(Words.Billing.tafsKiffOnePersonEvery).assertExists()
+    // No plan singled out: Solo's line stays under Solo in Plan & usage, where Plus and Max are beside it.
+    compose.onNodeWithText(Words.Billing.tafsKiffOnePersonEvery).assertDoesNotExist()
     compose.onNodeWithText(Words.Usage.choosePlan).performClick()
     assertEquals(listOf("dismiss refunds-1", "plan"), calls)
   }

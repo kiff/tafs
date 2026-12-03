@@ -739,6 +739,12 @@ class KiffClient(
   suspend fun usage(): Usage = call("GET", "/v1/me/usage")
 
   /**
+   * What KIFF sells this account on Google Play, in display order, in KIFF's words ([Offering]); no price is in it. [country] is
+   * Play's billing country, for KIFF's words only (whether "VAT included" is true); it never changes what's sold or charged.
+   */
+  suspend fun offering(country: String? = null): Offering = call("GET", OfferingWords.path(country))
+
+  /**
    * Resumes a halted agent in KIFF, or with none the whole account. KIFF takes it only signed by this phone,
    * after the owner's confirmation: set [setupSigner] first.
    */
