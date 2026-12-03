@@ -181,6 +181,18 @@ extension TafsCloud {
             }
         }
 
+        /// Text as it draws beside other text: without the joiners and the variation selectors (U+200C, U+200D,
+        /// U+180B–U+180F, U+FE00–U+FE0F, U+E0100–U+E01EF), trimmed, as tafs cloud's `UNSEEN`.
+        static func seen(_ text: String) -> String {
+            var kept = String.UnicodeScalarView()
+            for s in text.unicodeScalars {
+                let v = s.value
+                if v == 0x200C || v == 0x200D || (0x180B...0x180F).contains(v) || (0xFE00...0xFE0F).contains(v) || (0xE0100...0xE01EF).contains(v) { continue }
+                kept.append(s)
+            }
+            return String(kept).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+
         /// Letters that draw as blank space: the Hangul fillers (U+115F, U+1160, U+3164, U+FFA0), the Khmer invisible
         /// vowels (U+17B4, U+17B5), the braille blank (U+2800) and the combining grapheme joiner (U+034F), as tafs cloud's `HIDDEN` refuses them.
         static let blank: Set<UInt32> = [0x034F, 0x115F, 0x1160, 0x17B4, 0x17B5, 0x2800, 0x3164, 0xFFA0]
@@ -199,10 +211,11 @@ extension TafsCloud {
                 guard type == "enum", let items = given.array else { return nil }
                 var values: [String] = []
                 for item in items {
-                    guard let v = item.string, drawable(v) else { return nil }
+                    // Each value draws as something, and no two draw the same once what draws nothing is left out.
+                    guard let v = item.string, drawable(v), draws(v) else { return nil }
                     values.append(v)
                 }
-                guard !values.isEmpty else { return nil }
+                guard !values.isEmpty, Set(values.map(seen)).count == values.count else { return nil }
                 field.values = values
             } else if type == "enum" {
                 return nil

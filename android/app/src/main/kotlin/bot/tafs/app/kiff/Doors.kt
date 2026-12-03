@@ -435,6 +435,16 @@ class DoorDraft(val id: String, val draft: Draft, val body: ByteArray) {
     }
 
     /**
+     * Text as it draws beside other text: without the joiners and the variation selectors (U+200C, U+200D, U+180B–U+180F,
+     * U+FE00–U+FE0F, U+E0100–U+E01EF), trimmed, as tafs cloud's `UNSEEN`.
+     */
+    internal fun seen(text: String): String = buildString {
+      text.codePoints().forEach { cp ->
+        if (cp != 0x200C && cp != 0x200D && cp !in 0x180B..0x180F && cp !in 0xFE00..0xFE0F && cp !in 0xE0100..0xE01EF) appendCodePoint(cp)
+      }
+    }.trim()
+
+    /**
      * Letters that draw as blank space: the Hangul fillers (U+115F, U+1160, U+3164, U+FFA0), the Khmer invisible vowels
      * (U+17B4, U+17B5), the braille blank (U+2800) and the
      * combining grapheme joiner (U+034F), as tafs cloud's `HIDDEN` refuses them.
@@ -457,8 +467,10 @@ class DoorDraft(val id: String, val draft: Draft, val body: ByteArray) {
         if (type != "string") return null
         (m as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toLongOrNull()?.takeIf { it > 0 } ?: return null
       }
-      val values = o["values"]?.let { v -> if (type != "enum") return null; listOf(o, "values") { text(it)?.takeIf(::drawable) } ?: return null }
+      // Each value draws as something, and no two draw the same once what draws nothing is left out.
+      val values = o["values"]?.let { v -> if (type != "enum") return null; listOf(o, "values") { text(it)?.takeIf { s -> drawable(s) && draws(s) } } ?: return null }
       if (type == "enum" && values.isNullOrEmpty()) return null
+      if (values != null && values.map(::seen).toSet().size != values.size) return null
       return Field(name, type, values, max)
     }
   }
