@@ -1091,7 +1091,7 @@ export const lt: Words = {
   ai_consent_now_foundry: "Šiuo metu: Microsoft Azure, ES; duomenis tvarko Anthropic.",
   ai_consent_allow: "Leisti",
   ai_consent_not_now: "Ne dabar",
-  ai_consent_withdraw: "Atšaukti",
+  ai_consent_withdraw: "Atšaukti leidimą",
   ai_consent_given: "DI naudojimas: leidžiama",
   ai_consent_needed: "Pirma leisk naudoti DI: Coach ir tavo taf jo reikia atsakymams.",
   ai_consent_paused_no_one: "Pristabdyta: dar niekas nepaleido DI naudojimo šio taf paleidimams. Jis tęsis, kai kas nors, valdantis taf, tai leis skiltyje Paskyra.",

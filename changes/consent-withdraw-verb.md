@@ -1,0 +1,1 @@
+- **tafs cloud:** the AI consent's Withdraw button in Hebrew, Slovenian and Lithuanian now says what it withdraws, with the verb its seventh line uses ("ביטול האישור", "Prekliči dovoljenje", "Atšaukti leidimą"), instead of a bare word that read as Cancel. The consent's lines and its version don't change.
