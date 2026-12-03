@@ -213,7 +213,8 @@
     // A key with a file's extension (<key>.pdf) is still a key.
     const ext = PATH_EXT.exec(seg);
     if (ext) seg = ext[1];
-    const oneTime = prev.split(/[-_.]/).some((part) => PATH_ONE_TIME.test(part));
+    // The segment before, split into its words: on -, _ and ., and where a small letter meets a capital (ResetPassword).
+    const oneTime = prev.replace(/([a-z])([A-Z])/g, "$1-$2").split(/[-_.]/).some((part) => PATH_ONE_TIME.test(part));
     if (PATH_HEX.test(seg)) return true;
     // A UUID is an id, but after a one-time word (/reset/<uuid>) it's the link's key.
     if (UUID.test(seg)) return oneTime;
