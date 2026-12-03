@@ -27,20 +27,52 @@ function loadOf(raw) {
 }
 
 /**
+ * A load's challenge, or null: { by: "host", why } for a load from a challenge host or a subdomain of one, else { by: "path", why }
+ * for one on a challenge path. refusedOf and a tab's record (noteLoad) both read a load with it.
+ */
+export function challengeOf(raw) {
+  const l = loadOf(raw);
+  if (!l) return null;
+  if (CAPTCHA_HOSTS.some((b) => onOrUnder(l.host, b))) return { by: "host", why: "captcha" };
+  if (BOT_CHECK_HOSTS.some((b) => onOrUnder(l.host, b))) return { by: "host", why: "bot_check" };
+  const p = CHALLENGE_PATHS.find((c) => (c.host === "" || l.host === c.host) && l.path.startsWith(c.path));
+  return p ? { by: "path", why: p.why } : null;
+}
+
+/**
  * Why a site refused a page, or "": the challenge of the first load from a challenge host; else that of the first load on a
  * challenge path; else `denied` for a 401, 403 or 429 to the page itself; else `empty` for a 2xx with nothing on it. [status] is
  * 0 when it isn't known, and an unknown status is never denied or empty.
  */
 export function refusedOf(status, loads, empty) {
-  const seen = (loads || []).map(loadOf).filter(Boolean);
-  for (const l of seen) {
-    if (CAPTCHA_HOSTS.some((b) => onOrUnder(l.host, b))) return "captcha";
-    if (BOT_CHECK_HOSTS.some((b) => onOrUnder(l.host, b))) return "bot_check";
-  }
-  for (const l of seen) {
-    const p = CHALLENGE_PATHS.find((c) => (c.host === "" || l.host === c.host) && l.path.startsWith(c.path));
-    if (p) return p.why;
-  }
+  const rec = newLoads();
+  for (const raw of loads || []) noteLoad(rec, raw);
+  rec.status = status;
+  return refusedOfLoads(rec, empty);
+}
+
+/**
+ * A run's tab's record of what its document loaded, as Chrome's network layer saw it (the runner's webRequest listeners): every
+ * frame's loads, however many, whatever the page does to its own timeline. Only what the rule needs is kept, never an address:
+ * the first challenge by host, the first by path, and the document's status (0 until its headers come).
+ */
+export function newLoads() {
+  return { status: 0, host: "", path: "" };
+}
+
+/** Notes one load in a tab's record: its challenge, if it's the first of its kind. */
+export function noteLoad(rec, raw) {
+  const c = challengeOf(raw);
+  if (!c) return;
+  if (c.by === "host" && !rec.host) rec.host = c.why;
+  if (c.by === "path" && !rec.path) rec.path = c.why;
+}
+
+/** Why the site refused the page a tab's record is of, or "", as refusedOf says it for the same loads and status. */
+export function refusedOfLoads(rec, empty) {
+  if (rec.host) return rec.host;
+  if (rec.path) return rec.path;
+  const status = rec.status;
   if (status === 401 || status === 403 || status === 429) return "denied";
   if (status >= 200 && status < 300 && empty) return "empty";
   return "";
@@ -50,17 +82,4 @@ export function refusedOf(status, loads, empty) {
 export function emptyRead(page) {
   const none = (a) => !Array.isArray(a) || a.length === 0;
   return !String(page.text || "").trim() && none(page.fields) && none(page.controls) && none(page.links) && !page.payment_frame && !page.checkout;
-}
-
-/**
- * What the page loaded and how its document answered, as its own timeline has them: run in the page (executeScript), so it's
- * self-contained. The document first, then its frames, scripts and fetches in the order they started. The status is 0 when
- * Chrome doesn't give it. Addresses only, never contents.
- */
-export function pageLoads() {
-  const nav = performance.getEntriesByType("navigation")[0];
-  const status = nav && Number.isInteger(nav.responseStatus) ? nav.responseStatus : 0;
-  const loads = [nav && nav.name ? nav.name : location.href];
-  for (const e of performance.getEntriesByType("resource")) loads.push(e.name);
-  return { status, loads: loads.slice(0, 2000) };
 }

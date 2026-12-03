@@ -10,7 +10,7 @@
 import { RUN_STATES } from "./runstate.js";
 import { refuseURL, bareURL, joinRefusal, joinedRefusal, fenceDomains, SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES } from "./sites.js";
 import { HAND_MAX_MS, checkoutCard, checkoutOnly, pageSays, takesPayment, validWords, withoutValues } from "./hand.js";
-import { emptyRead, pageLoads, refusedOf } from "./refused.js";
+import { emptyRead, newLoads, noteLoad, refusedOfLoads } from "./refused.js";
 
 /**
  * The run's own blank page: where its tab opens and where a refused move is sent. It loads nothing, so the guard lets
@@ -185,6 +185,26 @@ export class Runner {
 
   listen() {
     const c = this.chrome;
+    // A site's refusal (refused.js) is read from what a run's tab loaded as Chrome's network layer saw it: every frame's loads,
+    // however many, whatever the page does to its own timeline. Observing only: no extraInfoSpec (no body, no headers), a request
+    // in a tab that isn't a run's is passed over at once, and nothing is kept but the first challenge by host and by path and the
+    // document's status, the record starting again as the tab's next document is asked for.
+    const wr = c.webRequest;
+    if (wr && wr.onBeforeRequest && wr.onHeadersReceived) {
+      const urls = ["https://*/*", "wss://*/*"];
+      wr.onBeforeRequest.addListener((d) => {
+        const run = this.runOfTab(d.tabId);
+        if (!run) return;
+        if (d.type === "main_frame") run.loads.set(d.tabId, newLoads());
+        const rec = run.loads.get(d.tabId);
+        if (rec) noteLoad(rec, d.url);
+      }, { urls });
+      wr.onHeadersReceived.addListener((d) => {
+        const run = d.type === "main_frame" ? this.runOfTab(d.tabId) : null;
+        const rec = run && run.loads.get(d.tabId);
+        if (rec) rec.status = Number.isInteger(d.statusCode) ? d.statusCode : 0;
+      }, { urls, types: ["main_frame"] });
+    }
     // A navigation in a run's tab that leaves its sites is stopped before it loads.
     c.webNavigation.onBeforeNavigate.addListener((d) => {
       if (d.frameId !== 0) return;
@@ -315,6 +335,7 @@ export class Runner {
       run.tabs.delete(tabId);
       run.joined.delete(tabId);
       run.trail.delete(tabId);
+      run.loads.delete(tabId);
       this.tabRun.delete(tabId);
       if (run.tab === tabId) run.tab = [...run.tabs][0] ?? null;
       // The person closed the run's last tab: that's their Stop. The run ends now (a hand-over open answers not now), rather than
@@ -956,6 +977,7 @@ export class Runner {
         follow: null, // the panel's window, for a run started there: Chrome follows the run's tab while that panel is open
         tab: null,
         trail: new Map(), // tab id → the addresses the run's work took it to (noteAddress), for `back`
+        loads: new Map(), // tab id → what its document loaded, as far as a site's refusal goes (refused.js newLoads)
         stepping: null, // the tab an open or act of the run's is working in, until its page has loaded: a commit there then is the run's
         stepError: null, // why that act failed in a joined tab, said by the navigation listeners (site_not_listed)
         taken: new Set(), // tabs the person moved while the run was on them (joined, or its own): its next read, act or hand-over is given_back
@@ -1390,6 +1412,7 @@ export class Runner {
       run.tabs.delete(t);
       run.joined.delete(t);
       run.trail.delete(t);
+      run.loads.delete(t);
       run.landing.delete(t);
       await this.inTab(t, () => globalThis.TafsBar && globalThis.TafsBar.hide()).catch(() => {});
       await this.signsOff(t);
@@ -1529,11 +1552,15 @@ export class Runner {
     const page = await this.inTab(run.tab, (o, p) => globalThis.TafsPage.read(o, p), [offset, opts]);
     if (!page) return { error: { code: "page_unresponsive" } };
     // A read of the page from its start says whether the site refused the run (refused.js, vectors/page-refused.json): a captcha
-    // or a bot check it loaded, a 401, 403 or 429 to the page itself, or a 2xx page with nothing on it. Then only the reason
-    // leaves: never the page, nor what it loaded. A page whose timeline can't be read isn't refused on a guess.
+    // or a bot check it loaded, in any frame, a 401, 403 or 429 to the page itself, or a 2xx page with nothing on it. Then only
+    // the reason leaves: never the page, nor what it loaded. Without Chrome's network events it can't be told, so nothing is
+    // read. A tab whose document the run never saw asked for (the person's page, loaded before the tab joined) isn't the run's
+    // page to be refused.
     if (!offset) {
-      const seen = await this.inTab(run.tab, pageLoads, []).catch(() => null);
-      const why = seen && Array.isArray(seen.loads) ? refusedOf(seen.status, seen.loads, emptyRead(page)) : "";
+      const wr = this.chrome.webRequest;
+      if (!wr || !wr.onBeforeRequest || !wr.onHeadersReceived) return { error: { code: "browser_unavailable" } };
+      const rec = run.loads.get(run.tab);
+      const why = rec ? refusedOfLoads(rec, emptyRead(page)) : "";
       if (why) return { error: { code: "site_refused", why } };
     }
     run.pages.set(page.read_id, page);

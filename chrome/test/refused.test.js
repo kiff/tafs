@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { BOT_CHECK_HOSTS, CAPTCHA_HOSTS, CHALLENGE_PATHS, emptyRead, pageLoads, refusedOf } from "../src/refused.js";
+import { BOT_CHECK_HOSTS, CAPTCHA_HOSTS, CHALLENGE_PATHS, emptyRead, newLoads, noteLoad, refusedOf, refusedOfLoads } from "../src/refused.js";
 
 const V = JSON.parse(readFileSync(new URL("../../vectors/page-refused.json", import.meta.url), "utf8"));
 
@@ -27,18 +27,13 @@ test("a read is empty only with no text, field, control, link, payment frame or 
   assert.equal(emptyRead({ text: "", checkout: { total: "1" } }), false);
 });
 
-test("a page's loads are its document first, then what it loaded in order, and its status only when Chrome gives it", () => {
-  const saved = { performance: globalThis.performance, location: globalThis.location };
-  const entries = { navigation: [{ name: "https://shop.example/p", responseStatus: 403 }], resource: [{ name: "https://shop.example/a.js" }, { name: "https://js.datadome.co/tags.js" }] };
-  try {
-    Object.defineProperty(globalThis, "performance", { value: { getEntriesByType: (t) => entries[t] || [] }, configurable: true, writable: true });
-    globalThis.location = { href: "https://shop.example/p#x" };
-    assert.deepEqual(pageLoads(), { status: 403, loads: ["https://shop.example/p", "https://shop.example/a.js", "https://js.datadome.co/tags.js"] });
-    entries.navigation = [];
-    assert.deepEqual(pageLoads(), { status: 0, loads: ["https://shop.example/p#x", "https://shop.example/a.js", "https://js.datadome.co/tags.js"] });
-  } finally {
-    Object.defineProperty(globalThis, "performance", { value: saved.performance, configurable: true, writable: true });
-    if (saved.location === undefined) delete globalThis.location;
-    else globalThis.location = saved.location;
+test("a tab's record, load by load, answers each page of the vector as refusedOf does, and keeps no address", () => {
+  for (const c of V.cases) {
+    const rec = newLoads();
+    for (const l of c.page.loads) noteLoad(rec, l);
+    rec.status = c.page.status;
+    assert.equal(refusedOfLoads(rec, c.page.empty), c.expect.refused, c.name);
+    assert.deepEqual(Object.keys(rec).sort(), ["host", "path", "status"]);
+    for (const v of [rec.host, rec.path]) assert.ok(["", "captcha", "bot_check"].includes(v), c.name);
   }
 });

@@ -43,6 +43,7 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
       update: async (id, props) => {
         calls.push(["tabs.update", id, props]);
         if (props.url) tabs.set(id, props.url);
+        if (props.url) c.fireNet(id, props.url);
       },
       group: async (o) => {
         calls.push(["tabs.group", o]);
@@ -63,6 +64,7 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
         if (createFails) throw new Error("No window with id");
         const id = nextTab++;
         tabs.set(id, o.url);
+        if (o.url) c.fireNet(id, o.url);
         return { id };
       },
     },
@@ -84,8 +86,31 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
       },
     },
     declarativeNetRequest: { updateSessionRules: async (o) => calls.push(["dnr", o]) },
+    // What Chrome's network layer sees as a tab loads a page, when a test sets `net` (url → { status, loads: [{ url, type, frameId }] }):
+    // the document's request and its headers, then each load, told to the standing listeners (a site's refusal, refused.js).
+    net: null,
+    fireNet(tabId, url) {
+      const p = c.net && c.net(url);
+      if (!p) return;
+      const before = (d) => c.webRequest.onBeforeRequest.added.forEach((x) => x.f({ tabId, ...d }));
+      before({ type: "main_frame", frameId: 0, url });
+      c.webRequest.onHeadersReceived.added.forEach((x) => x.f({ tabId, type: "main_frame", frameId: 0, url, statusCode: p.status }));
+      for (const l of p.loads || []) before({ type: "script", frameId: 0, ...l });
+    },
     // Observing only: the listeners a view act adds, each with the arguments it was given, until it's removed.
     webRequest: {
+      onBeforeRequest: {
+        added: [],
+        addListener(f, ...rest) {
+          this.added.push({ f, args: [f, ...rest] });
+        },
+      },
+      onHeadersReceived: {
+        added: [],
+        addListener(f, ...rest) {
+          this.added.push({ f, args: [f, ...rest] });
+        },
+      },
       onErrorOccurred: {
         added: [],
         addListener(f, ...rest) {
@@ -178,21 +203,63 @@ test("a run opens in a background window of its own, grouped and named, and read
 
 test("a page whose site refused the run answers site_refused with the reason only, and nothing of the page", async () => {
   const c = fakeChrome();
-  const run = c.scripting.executeScript;
-  let seen = { status: 200, loads: ["https://shop.example/", "https://newassets.hcaptcha.com/captcha/v1/x.html"] };
-  c.scripting.executeScript = (o) => (String(o.func).includes("getEntriesByType") ? Promise.resolve([{ result: seen }]) : run(o));
   const r = runner(c);
+  let seen = { status: 200, loads: [{ url: "https://newassets.hcaptcha.com/captcha/v1/x.html", type: "sub_frame", frameId: 3 }] };
+  c.net = () => seen;
   assert.deepEqual(await r.handle(step()), { error: { code: "site_refused", why: "captcha" } });
-  seen = { status: 429, loads: ["https://shop.example/"] };
-  assert.deepEqual(await r.handle(step({ op: "read" })), { error: { code: "site_refused", why: "denied" } });
-  // A page it didn't refuse reads as before; a timeline that can't be read is never a guess.
-  seen = { status: 200, loads: ["https://shop.example/", "https://www.google.com/maps/embed"] };
-  assert.equal((await r.handle(step({ op: "read" }))).page.url, "https://shop.example/");
-  seen = undefined;
-  assert.equal((await r.handle(step({ op: "read" }))).page.url, "https://shop.example/");
+  seen = { status: 429, loads: [] };
+  assert.deepEqual(await r.handle(step({ url: "https://shop.example/busy" })), { error: { code: "site_refused", why: "denied" } });
+  // A page it didn't refuse reads as before, and nothing of the page's own timeline is read.
+  seen = { status: 200, loads: [{ url: "https://www.google.com/maps/embed", type: "sub_frame", frameId: 4 }] };
+  assert.equal((await r.handle(step({ url: "https://shop.example/ok" }))).page.url, "https://shop.example/ok");
+  assert.ok(!c.calls.some((x) => x[0] === "executeScript" && /getEntriesByType/.test(String(x[1]))));
   // A read further into the page isn't the page's answer: no refusal is read from it.
-  seen = { status: 403, loads: ["https://shop.example/"] };
+  seen = { status: 403, loads: [] };
+  await r.handle(step({ url: "https://shop.example/no" })).catch(() => {});
   assert.ok(!(await r.handle(step({ op: "read", offset: 10 }))).error);
+});
+
+test("a site's refusal is read from every load Chrome saw, past the page's 250-entry timeline, in any frame, whatever the page clears", async () => {
+  const c = fakeChrome();
+  const r = runner(c);
+  const imgs = Array.from({ length: 300 }, (_, i) => ({ url: `https://shop.example/img/${i}.webp`, type: "image" }));
+  c.net = (url) =>
+    url.endsWith("/many")
+      ? { status: 200, loads: [...imgs, { url: "https://shop.example/cdn-cgi/challenge-platform/h/b/orchestrate/jsch/v1", type: "script" }] }
+      : url.endsWith("/framed")
+        ? { status: 200, loads: [{ url: "https://shop.example/verify", type: "sub_frame", frameId: 7 }, { url: "https://js.hcaptcha.com/1/api.js", type: "script", frameId: 7 }] }
+        : { status: 200, loads: [] };
+  assert.deepEqual(await r.handle(step({ url: "https://shop.example/many" })), { error: { code: "site_refused", why: "bot_check" } });
+  assert.deepEqual(await r.handle(step({ url: "https://shop.example/framed" })), { error: { code: "site_refused", why: "captcha" } });
+  // The next document starts its record again: the shop's next page isn't refused for the last one's challenge.
+  assert.equal((await r.handle(step({ url: "https://shop.example/fine" }))).page.url, "https://shop.example/fine");
+});
+
+test("the refusal's listeners observe only: no extraInfoSpec, a tab outside a run kept nothing, and nothing but the rule's answer", async () => {
+  const c = fakeChrome();
+  const r = runner(c);
+  const before = c.webRequest.onBeforeRequest.added;
+  const headers = c.webRequest.onHeadersReceived.added;
+  assert.equal(before.length, 1);
+  assert.equal(headers.length, 1);
+  assert.deepEqual(before[0].args.slice(1), [{ urls: ["https://*/*", "wss://*/*"] }], "a filter, and never an extraInfoSpec (no body, no headers)");
+  assert.deepEqual(headers[0].args.slice(1), [{ urls: ["https://*/*", "wss://*/*"], types: ["main_frame"] }]);
+  // The person's own tab, not a run's: passed over.
+  before[0].f({ tabId: 555, type: "main_frame", frameId: 0, url: "https://bank.example/" });
+  before[0].f({ tabId: 555, type: "script", frameId: 0, url: "https://js.hcaptcha.com/1/api.js" });
+  headers[0].f({ tabId: 555, type: "main_frame", frameId: 0, statusCode: 403 });
+  c.net = () => ({ status: 200, loads: [{ url: "https://shop.example/app.js?session=abc", type: "script" }] });
+  await r.handle(step());
+  const run = [...r.runs.values()][0];
+  assert.ok(!run.loads.has(555));
+  assert.deepEqual([...run.loads.values()], [{ status: 200, host: "", path: "" }], "no address is kept");
+});
+
+test("without Chrome's network events, a read from the page's start answers browser_unavailable rather than guess", async () => {
+  const c = fakeChrome();
+  delete c.webRequest.onBeforeRequest;
+  const r = runner(c);
+  assert.deepEqual(await r.handle(step()), { error: { code: "browser_unavailable" } });
 });
 
 test("the runner never lists the owner's tabs", async () => {
