@@ -388,7 +388,8 @@ class DoorDraft(val id: String, val draft: Draft, val body: ByteArray) {
       if (!drawable(text(drawn["name"])) || !drawable(text(drawn["job"]))) return null
       val name = text(drawn["name"])?.trim().orEmpty()
       val job = text(drawn["job"])?.trim().orEmpty()
-      if (name.isEmpty() || job.isEmpty()) return null
+      // Each must draw as something: a name of only a variation selector, a combining mark or the joiners draws blank.
+      if (!draws(name) || !draws(job)) return null
       val fields = listOf(drawn, "fields") { field(it) } ?: return null
       val outcomes = listOf(drawn, "outcomes") { text(it)?.takeIf(::drawable) } ?: return null
       val said = drawn["text"]
@@ -414,6 +415,21 @@ class DoorDraft(val id: String, val draft: Draft, val body: ByteArray) {
         Character.CONTROL, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR, Character.SURROGATE, Character.PRIVATE_USE,
         Character.UNASSIGNED -> true
         Character.FORMAT -> cp != 0x200C && cp != 0x200D
+        else -> false
+      }
+    }
+
+    /**
+     * Whether text has a character that draws as something: a letter, a digit, a symbol or punctuation (Unicode L, N, S, P),
+     * as tafs cloud's `DRAWS`. Empty text has none.
+     */
+    internal fun draws(text: String): Boolean = text.codePoints().anyMatch { cp ->
+      when (Character.getType(cp).toByte()) {
+        Character.UPPERCASE_LETTER, Character.LOWERCASE_LETTER, Character.TITLECASE_LETTER, Character.MODIFIER_LETTER, Character.OTHER_LETTER,
+        Character.DECIMAL_DIGIT_NUMBER, Character.LETTER_NUMBER, Character.OTHER_NUMBER,
+        Character.MATH_SYMBOL, Character.CURRENCY_SYMBOL, Character.MODIFIER_SYMBOL, Character.OTHER_SYMBOL,
+        Character.CONNECTOR_PUNCTUATION, Character.DASH_PUNCTUATION, Character.START_PUNCTUATION, Character.END_PUNCTUATION,
+        Character.INITIAL_QUOTE_PUNCTUATION, Character.FINAL_QUOTE_PUNCTUATION, Character.OTHER_PUNCTUATION -> true
         else -> false
       }
     }

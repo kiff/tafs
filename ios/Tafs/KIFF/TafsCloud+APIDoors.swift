@@ -120,7 +120,8 @@ extension TafsCloud {
             guard drawable(draftObject["name"]?.string), drawable(draftObject["job"]?.string) else { return nil }
             let name = draftObject["name"]?.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             let job = draftObject["job"]?.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            guard !name.isEmpty, !job.isEmpty else { return nil }
+            // Each must draw as something: a name of only a variation selector, a combining mark or the joiners draws blank.
+            guard draws(name), draws(job) else { return nil }
             var fields: [Field] = []
             if let listed = draftObject["fields"] {
                 guard let items = listed.array else { return nil }
@@ -160,6 +161,21 @@ extension TafsCloud {
                 switch scalar.properties.generalCategory {
                 case .control, .lineSeparator, .paragraphSeparator, .privateUse, .surrogate, .unassigned: return true
                 case .format: return scalar.value != 0x200C && scalar.value != 0x200D
+                default: return false
+                }
+            }
+        }
+
+        /// Whether text has a character that draws as something: a letter, a digit, a symbol or punctuation (Unicode L, N,
+        /// S, P), as tafs cloud's `DRAWS`. Empty text has none.
+        static func draws(_ text: String) -> Bool {
+            text.unicodeScalars.contains { scalar in
+                switch scalar.properties.generalCategory {
+                case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter,
+                     .decimalNumber, .letterNumber, .otherNumber,
+                     .mathSymbol, .currencySymbol, .modifierSymbol, .otherSymbol,
+                     .connectorPunctuation, .dashPunctuation, .openPunctuation, .closePunctuation,
+                     .initialPunctuation, .finalPunctuation, .otherPunctuation: return true
                 default: return false
                 }
             }

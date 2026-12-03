@@ -333,9 +333,12 @@ when it isn't an `api` door's, or when a name, the job, a field's name, an enum'
 included), a line or paragraph separator, a lone surrogate, a private-use character, or a format character (Unicode Cc, Zl, Zp,
 Cs, Co and Cf: a bidi control, a zero-width space, a byte order mark, a soft hyphen, and the tag characters, so a subdivision flag
 such as England's is refused too), or a code point the device's Unicode doesn't assign (Cn, a noncharacter included: an
-older device, whose Unicode assigns fewer, refuses more, never less), which could make the card read otherwise than the bytes
+older device, whose Unicode assigns fewer, refuses more, never less: a draft with an emoji newer than a phone's tables
+passes tafs cloud and isn't drawn on that phone), which could make the card read otherwise than the bytes
 signed; and a letter that draws as blank space, wherever it stands (the Hangul fillers U+115F, U+1160, U+3164 and U+FFA0, the
-braille blank U+2800 and the combining grapheme joiner U+034F), so a name of only them isn't a name. The zero-width joiner and
+braille blank U+2800 and the combining grapheme joiner U+034F), so a name of only them isn't a name. A name and a job must each hold one character that
+draws as something (a letter, a digit, a symbol or punctuation), so one of only a variation selector, a combining mark or
+the joiners is refused as blank too. The zero-width joiner and
 non-joiner are allowed, as emoji sequences and Persian write them, and so are Hangul's own letters and a flag written with
 regional indicators. A string field's `max` is drawn ("order · string ≤ 40"). A key added to drafted doors later is
 drawn on every app first, with the vector, before tafs cloud sends it (`aDraftedDoorsBodyIsSignedOnlyWhenEveryKeyOfItIsDrawn`,

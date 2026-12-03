@@ -1642,6 +1642,12 @@ const FIELD_NAME = /^[a-z][a-z0-9_]{0,39}$/;
 const HIDDEN = /(?![\u200C\u200D])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}\p{Co}\p{Cn}\u034F\u115F\u1160\u2800\u3164\uFFA0]/u;
 
 /**
+ * A character that draws as something: a letter, a digit, a symbol or punctuation. A name or a job with none (only a
+ * variation selector, a combining mark, the joiners) draws blank, so it isn't a name or a job.
+ */
+const DRAWS = /[\p{L}\p{N}\p{S}\p{P}]/u;
+
+/**
  * The draft the owner approves for an `api` door, checked as tafs cloud keeps it: a name, 1 to 20 flat fields, the job
  * line, 1 to 10 outcomes, and whether the taf's words go back. Anything else is refused, saying which part.
  */
@@ -1652,9 +1658,11 @@ export function apiDraftOf(raw: unknown): APIDraft {
   const name = typeof d.name === "string" ? d.name.trim() : "";
   if (!name || name.length > 80) bad("name is the application's name, up to 80 characters");
   if (typeof d.name === "string" && HIDDEN.test(d.name)) bad("name has a hidden character the card can't show");
+  if (!DRAWS.test(name)) bad("name has nothing the card can show");
   const job = typeof d.job === "string" ? d.job.trim() : "";
   if (!job || job.length > 1000) bad("job is what the taf does with a request, up to 1,000 characters");
   if (typeof d.job === "string" && HIDDEN.test(d.job)) bad("job has a hidden character the card can't show");
+  if (!DRAWS.test(job)) bad("job has nothing the card can show");
   if (!Array.isArray(d.fields) || d.fields.length === 0 || d.fields.length > API_DOOR.fields) bad(`fields are 1 to ${API_DOOR.fields}`);
   const fields: APIField[] = [];
   for (const f of d.fields as unknown[]) {
