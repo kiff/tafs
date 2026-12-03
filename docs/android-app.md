@@ -385,6 +385,33 @@ than the build's commits nothing.
   and Google rejected it.
   It can make only those five calls (open, read tracks, read listings, delete, list subscriptions), by their exact shape, and the file never names Play's save call: the job checks that
   with a grep before any token exists, and `test_play_status.py` checks it too. Same workload identity as the uploads.
+- **Prices on Play, as exact amounts** (`.github/workflows/play-prices.yml`, by hand from main only): Play Console charms
+  every price it saves to .99 (US $9.95 became $9.99, France €21.80 became €21.99), and tafs' prices never end in .99, so
+  `android/play/play_prices.py` sets prices through Play's Developer API, which takes an exact amount (units and nanos). It
+  never calls `convertRegionPrices` (which charms) or `migratePrices` (which moves subscribers): a new price is for new
+  subscribers and buyers only, and a subscriber keeps the price they pay. The job checks both names are absent with a grep
+  before any token exists, and runs `test_play_prices.py`. Its three modes:
+  - **plan** reads every product in `android/play/bands.json` (each band's countries and each product's price per band)
+    and writes, as the run's `prices-plan` artifact, the table that moves each band to its new price. A country's new price
+    is its price on Play today × (the band's new price ÷ the band's base country's price on Play today); the base country is
+    the band's first country Play prices in the band's currency (France for A-EU, the United States for A). It's rounded
+    down, to whole units for a currency without cents or a whole price of 100 or more, else to the cent, and a price that
+    would end in .99 goes one cent lower. A product Play doesn't have yet is listed and skipped. Nothing is written to Play.
+  - **dry-run** reads each product in `android/play/prices.json` (the reviewed table) and prints each cell's price today
+    and the table's.
+  - **apply** writes the table's cells, then reads each product back. A cell that doesn't read back exactly as the table
+    says (a charm included) fails the run, and it stops before the next product. It runs in its own environment,
+    `play-prices`, which its reviewer approves only with a written go-ahead for that run; plan and dry-run read in
+    `android-release`, as the Play status read does. `play-prices` needs the same Play variables and a workload identity
+    binding that admits it.
+  The table is checked before any call: a price that isn't a plain amount above zero, ends in .99, sets a cell twice, or
+  names a field it doesn't know is refused. Then every product is read before anything is written, and a cell the product
+  doesn't already have (a country it isn't offered in), a currency other than the one Play holds there, or a base plan or
+  purchase option it doesn't have refuses the whole run, so nothing is written. Only the table's cells change; every other
+  country, base plan and purchase option goes back as Play gave it. A subscription is written under Play's regions version
+  `2022/02` (`PLAY_REGIONS_VERSION` overrides it), a one-time product under its own. Prices on Play are public, so the
+  cells are printed. The table in the repository is the first run's one cell: Solo (`bot.tafs.solo.monthly`) in France at
+  €12.45; the full table follows from a plan run, in its own pull request.
 - **The Wear OS watch** has its own release job (`wear-release`), track (`wear:internal`) and variable (`WEAR_UPLOAD`),
   signed with the same upload key (docs/watch-wear.md, Versions). A run by hand builds the phone's bundle unless its
   `form` is `wear`.

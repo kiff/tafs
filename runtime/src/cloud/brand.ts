@@ -99,10 +99,13 @@ export type KitRefusal =
  * blank (U+2800), and the invisible operators, variation selectors, the BOM, the interlinear annotation marks, and the tag
  * characters (an invisible way to write words a model reads), and the single direction marks (U+200E, U+200F,
  * U+061C): the apps take every direction character out before they draw a line, so a field holding one would be drawn
- * as other text than it's signed as, and the apps never sign it. A field holding one is refused, so what is drawn, kept
- * and signed is the same. The joiners some scripts need (U+200C, U+200D) stay: they draw nothing and move nothing.
+ * as other text than it's signed as, and the apps never sign it. So is every other format character Unicode 15.1 names
+ * (the Arabic number signs, the deprecated shaping controls U+206A to U+206F, the Egyptian, shorthand and musical
+ * format controls). A field holding one is refused, so what is drawn, kept and signed is the same. The joiners some
+ * scripts need (U+200C, U+200D) stay: they draw nothing and move nothing. The set is vectors/buying-profile.json's
+ * `hidden`, code point for code point, which KIFF's purchase rule refuses too.
  */
-const HIDDEN = /[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b\u200e\u200f\u2028-\u202e\u2060-\u2064\u2066-\u2069\u2800\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff9-\ufffb\u{e0000}-\u{e007f}]/u;
+export const HIDDEN = /[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u0600-\u0605\u061c\u06dd\u070f\u0890-\u0891\u08e2\u115f-\u1160\u17b4-\u17b5\u180b-\u180f\u200b\u200e-\u200f\u2028-\u202e\u2060-\u2064\u2066-\u206f\u2800\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff9-\ufffb\u{110bd}\u{110cd}\u{13430}-\u{1343f}\u{1bca0}-\u{1bca3}\u{1d173}-\u{1d17a}\u{e0000}-\u{e007f}]/u;
 
 /** A colour as the kit keeps it: `#rrggbb`, lower case. */
 const COLOUR = /^#[0-9a-f]{6}$/;
