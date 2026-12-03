@@ -202,12 +202,19 @@
   const PATH_BASE64 = /^[A-Za-z0-9_-]{32,}={0,2}$/;
   const PATH_SHORT_KEY = /^[A-Za-z0-9_-]{16,}$/;
   const PATH_JWT = /^eyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]*$/;
-  const PATH_ONE_TIME = /^(reset|magic|verify|verification|confirm|activate|invite|token|login|password)$/i;
+  const PATH_ONE_TIME = /(reset|magic|verify|confirm|activate|invite|token|login|password)/i;
+  const PATH_RUN = /[A-Za-z0-9]{20,}/;
+  const PATH_EXT = /^(.+)\.[A-Za-z0-9]{1,5}$/;
 
   function pathKey(seg, prev) {
-    if (PATH_JWT.test(seg) || PATH_HEX.test(seg)) return true;
+    if (PATH_JWT.test(seg)) return true;
+    // A key with a file's extension (<key>.pdf) is still a key.
+    const ext = PATH_EXT.exec(seg);
+    if (ext) seg = ext[1];
+    if (PATH_HEX.test(seg)) return true;
     if (UUID.test(seg) || !/[0-9]/.test(seg)) return false;
-    if (PATH_BASE64.test(seg) && /[A-Z]/.test(seg) && /[a-z]/.test(seg)) return true;
+    // A long base64url run with both cases, unbroken for 20 or more: a title-case slug (Blue-Pen-Set-12-Pack) has none.
+    if (PATH_BASE64.test(seg) && /[A-Z]/.test(seg) && /[a-z]/.test(seg) && PATH_RUN.test(seg)) return true;
     return PATH_ONE_TIME.test(prev) && PATH_SHORT_KEY.test(seg);
   }
 
@@ -249,12 +256,13 @@
     if (u.protocol !== "https:") return "";
     let out = `${u.protocol}//${u.host}${maskPath(u.pathname)}${u.search ? "?" + maskQuery(u.search.slice(1)) : ""}`;
     if (frag && !CREDENTIAL_FRAGMENT.test(frag)) {
-      if (frag.includes("=")) {
-        const q = frag.indexOf("?");
-        out += "#" + (q < 0 ? maskQuery(frag) : frag.slice(0, q + 1) + maskQuery(frag.slice(q + 1)));
-      } else {
-        out += "#" + frag;
-      }
+      // A fragment route (#/reset/<key>?x=…) is masked as a path, and its query as a query.
+      const q = frag.indexOf("?");
+      let route = q < 0 ? frag : frag.slice(0, q);
+      if (route.startsWith("/")) route = maskPath(route);
+      if (q >= 0) out += "#" + route + "?" + maskQuery(frag.slice(q + 1));
+      else if (frag.includes("=") && !frag.startsWith("/")) out += "#" + maskQuery(frag);
+      else out += "#" + route;
     }
     return out;
   }
