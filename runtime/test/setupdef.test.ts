@@ -179,11 +179,12 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("ends when the total resets: a day's at midnight in the account's time zone");
     expect(flat).toContain("say the limit and the extra room apart");
     expect(flat).toContain("A taf's run uses credits for the AI it used, in whole credits, counted once when the run ends");
-    expect(flat).toContain("Coach is included: enough to set up about 4 new jobs a month. Past that, Coach's help uses your credits.");
+    expect(flat).toContain("Coach is included, as each plan's included lines say. Past that, Coach's help uses your credits.");
     expect(flat).toContain("never turn an AI cost into credits or euros");
     expect(flat).toContain("a run that failed on our side, aren't counted. A run whose call KIFF refused still used its AI, so it counts");
-    // Both stores sell packs once Solo runs; the First month pack is on Google Play only.
-    expect(flat).toContain("They're bought in the tafs app, through Google Play or the App Store, once Solo runs");
+    // Packs are sold once Solo runs, where taf_offering says; the First month pack is on Google Play only.
+    expect(flat).toContain("add credits on Solo and never expire, once Solo runs");
+    expect(flat).toContain("Their sizes and prices are the ones taf_offering answers");
     expect(flat).toContain("The First month pack is bought once per account, on Google Play only");
     expect(flat).not.toContain("on iPhone and iPad, not yet");
     expect(flat).toContain("Never buy, request or approve a plan, a pack or a raise");
