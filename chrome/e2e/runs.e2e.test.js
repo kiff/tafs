@@ -143,3 +143,56 @@ test("a hand-over is answered at once as handed; the person's Done reaches planq
   const read = await h.planque.sendStep({ op: "read", run });
   assert.equal(read.ok, true, JSON.stringify(read.error));
 });
+
+// Mode (b): a checkout handed to the person in their own Chrome (docs/chrome-panel.md, "A step handed to the person"). The
+// card on Your turn is the extension's own read of the page, never the taf's words; the person pays; Done tells planque what
+// the page then says, and nothing the person typed.
+const CARD = "4242 4242 4242 4242";
+
+async function handOnCheckout(name) {
+  const run = newRun(name);
+  const url = unique(name, "/hand-checkout");
+  const opened = await open(run, url);
+  const handed = await h.planque.step({ op: "hand", run, read_id: opened.page.read_id, hand: { words: "Pay with your card, then press Done", ref: ref(opened.page, "Card number") } });
+  const r = await h.planque.sendRaw(handed);
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  const state = await until(async () => {
+    await h.fromPanel({ type: "state" });
+    const s = await h.inPanel("chrome.storage.session.get('state').then((x) => x.state)");
+    const mine = s && s.runs.find((x) => x.id === run);
+    return mine && mine.hand ? mine : null;
+  }, "the panel's Your turn");
+  const tab = await until(() => tabAt(h, url), "the run's tab");
+  return { run, handed, state, tab };
+}
+
+test("a checkout handed over: Your turn shows the shop's own host, total and lines; Done on the shop's thank-you says order_confirmed, and the card never leaves", { skip }, async () => {
+  const { run, handed, state, tab } = await handOnCheckout("hand-checkout");
+  assert.deepEqual(state.hand.checkout, { host: "shop.test", total: "12.50", currency: "EUR", lines: [{ item: "Desk lamp", quantity: 1, price: "12.50" }], more: 0 },
+    "the extension's own read of the page, never the taf's words");
+  // The person types their card and pays: the shop takes them to its thank-you page.
+  await tab.fill("#cc", CARD);
+  await tab.goto(h.sites.url("shop.test", "/thank-you?case=hand-checkout"));
+  const answer = h.planque.next("hand_result", (m) => m.hand === handed.step.id);
+  assert.deepEqual(await h.fromPanel({ type: "hand_answer", run, outcome: "done" }), { ok: true });
+  const m = await answer;
+  assert.equal(m.verified, true, "signed by the extension's key");
+  assert.equal(m.outcome, "done");
+  assert.equal(m.page.page_says, "order_confirmed", "the page's own claim, at an address that takes no payment");
+  assert.ok(!JSON.stringify(m).includes("4242"), "nothing the person typed reaches planque");
+});
+
+test("a checkout handed over and answered Done while it still takes the payment: the checkout's facts only, not_seen, and no page text", { skip }, async () => {
+  const { run, handed, tab } = await handOnCheckout("hand-checkout-still");
+  await tab.fill("#cc", CARD);
+  const answer = h.planque.next("hand_result", (m) => m.hand === handed.step.id);
+  assert.deepEqual(await h.fromPanel({ type: "hand_answer", run, outcome: "done" }), { ok: true });
+  const m = await answer;
+  assert.equal(m.outcome, "done");
+  assert.equal(m.page.checkout_only, true, "facts only while the tab still takes a payment");
+  assert.equal(m.page.text, "");
+  assert.deepEqual(m.page.fields, []);
+  assert.equal(m.page.page_says, "not_seen");
+  assert.equal(m.page.checkout.total, "12.50");
+  assert.ok(!JSON.stringify(m).includes("4242"));
+});
