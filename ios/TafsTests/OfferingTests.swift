@@ -48,7 +48,7 @@ final class OfferingTests: XCTestCase {
         XCTAssertEqual(o.billedElsewhere, "Your plan is billed by Google Play. Change it in the tafs app on Android.")
         XCTAssertEqual(o.plans.first { $0.current }?.id, "solo")
         XCTAssertTrue(o.plans.allSatisfy { !$0.buy && $0.change == nil })
-        XCTAssertEqual(o.packs.map(\.id), ["credits-500", "credits-1500", "credits-5000"])
+        XCTAssertEqual(o.packs.map(\.id), ["credits-500", "credits-1500"])
         XCTAssertTrue(o.packs.allSatisfy(\.buy))
         XCTAssertNil(o.manageURL)
     }

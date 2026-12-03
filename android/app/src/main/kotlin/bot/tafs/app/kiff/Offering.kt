@@ -2,6 +2,10 @@ package bot.tafs.app.kiff
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 // What KIFF sells this account on Google Play, and where the account stands on getting tafs ready (docs/accounts.md, "The
 // offering"; docs/android-app.md, "Get tafs ready"). Both are drawn as sent: the app decides nothing about what's on sale, who
@@ -126,8 +130,12 @@ data class OfferingWords(
  */
 @Serializable
 data class Ready(val steps: List<ReadyStep> = emptyList(), val left: Int? = null) {
-  /** The steps this app draws, in tafs cloud's order: an id it doesn't know is left out, never guessed at. */
-  val shown: List<ReadyStep> get() = steps.filter { it.id in ReadyStep.KNOWN }
+  /**
+   * The steps this app draws, in tafs cloud's order: an id it doesn't know is left out, never guessed at, and each id once, the
+   * first tafs cloud lists (vectors/ready-read.json's "A repeated id"), so a repeat never counts twice in "N of 5", as on the
+   * iPhone, iPad, Mac, Windows and Linux.
+   */
+  val shown: List<ReadyStep> get() = steps.filter { it.id in ReadyStep.KNOWN }.distinctBy { it.id }
 
   /** The required steps shown. */
   val required: List<ReadyStep> get() = shown.filter { !it.optional }
@@ -137,6 +145,27 @@ data class Ready(val steps: List<ReadyStep> = emptyList(), val left: Int? = null
 
   /** Every required step shown is done: the checklist leaves Home. */
   val complete: Boolean get() = required.isNotEmpty() && required.all { it.done }
+
+  companion object {
+    /**
+     * tafs cloud's answer, read step by step (vectors/ready-read.json): a step that isn't an object with a string `id` is left out
+     * on its own, never taking the others with it. An answer with no checklist to read (no object, no `steps`, or `steps` that
+     * aren't a list) is null: a failed read, as the reference walk and the desktops have it, so Home keeps what it showed.
+     */
+    fun read(answer: JsonElement): Ready? {
+      val o = answer as? JsonObject ?: return null
+      val list = o["steps"] ?: return null
+      val steps = (list as? JsonArray ?: return null).mapNotNull { s ->
+        val step = s as? JsonObject ?: return@mapNotNull null
+        val id = (step["id"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return@mapNotNull null
+        val state = (step["state"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: ReadyStep.UNKNOWN
+        val optional = (step["optional"] as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true"
+        ReadyStep(id, state, optional)
+      }
+      val left = (o["left"] as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toIntOrNull()
+      return Ready(steps, left)
+    }
+  }
 }
 
 @Serializable
