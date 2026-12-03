@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { BOT_CHECK_HOSTS, CAPTCHA_HOSTS, CHALLENGE_PATHS, emptyRead, newLoads, noteLoad, refusedOf, refusedOfLoads } from "../src/refused.js";
+import { BOT_CHECK_HOSTS, CAPTCHA_HOSTS, CHALLENGE_PATHS, emptyRead, newLoads, noteLoad, pageLoads, refusedOf, refusedOfLoads } from "../src/refused.js";
 
 const V = JSON.parse(readFileSync(new URL("../../vectors/page-refused.json", import.meta.url), "utf8"));
 
@@ -35,5 +35,26 @@ test("a tab's record, load by load, answers each page of the vector as refusedOf
     assert.equal(refusedOfLoads(rec, c.page.empty), c.expect.refused, c.name);
     assert.deepEqual(Object.keys(rec).sort(), ["host", "path", "status"]);
     for (const v of [rec.host, rec.path]) assert.ok(["", "captcha", "bot_check"].includes(v), c.name);
+  }
+});
+
+test("a page's timeline is its document first, then what it loaded in order, every one, and its status only when Chrome gives it", () => {
+  const saved = { performance: globalThis.performance, location: globalThis.location };
+  const resource = Array.from({ length: 3000 }, (_, i) => ({ name: `https://shop.example/${i}.js` }));
+  const entries = { navigation: [{ name: "https://shop.example/p", responseStatus: 403 }], resource };
+  try {
+    Object.defineProperty(globalThis, "performance", { value: { getEntriesByType: (t) => entries[t] || [] }, configurable: true, writable: true });
+    globalThis.location = { href: "https://shop.example/p#x" };
+    const got = pageLoads();
+    assert.equal(got.status, 403);
+    assert.equal(got.loads.length, 3001, "no cap: a challenge after many loads still counts");
+    assert.equal(got.loads[0], "https://shop.example/p");
+    entries.navigation = [];
+    assert.deepEqual(pageLoads().status, 0);
+    assert.equal(pageLoads().loads[0], "https://shop.example/p#x");
+  } finally {
+    Object.defineProperty(globalThis, "performance", { value: saved.performance, configurable: true, writable: true });
+    if (saved.location === undefined) delete globalThis.location;
+    else globalThis.location = saved.location;
   }
 });

@@ -94,13 +94,16 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
       const p = c.net && c.net(url);
       if (!p) return;
       const before = (d) => c.webRequest.onBeforeRequest.added.forEach((x) => x.f({ tabId, ...d }));
-      before({ type: "main_frame", frameId: 0, url });
-      c.webRequest.onHeadersReceived.added.forEach((x) => x.f({ tabId, type: "main_frame", frameId: 0, url, statusCode: p.status }));
+      // A site's service worker answers the page (p.worker): Chrome gives its fetches no tab (-1), only the page's origin.
+      if (!p.worker) {
+        before({ type: "main_frame", frameId: 0, url });
+        c.webRequest.onHeadersReceived.added.forEach((x) => x.f({ tabId, type: "main_frame", frameId: 0, url, statusCode: p.status }));
+      }
       // The document commits (with its id, as Chrome names it), then loads what it loads.
       const documentId = "doc" + ++c.docs;
       c.netDocs.set(url, documentId);
       if (listeners.committed) listeners.committed({ tabId, frameId: 0, url, documentId });
-      for (const l of p.loads || []) before({ type: "script", frameId: 0, ...l });
+      for (const l of p.loads || []) before(p.worker ? { type: "xmlhttprequest", frameId: -1, tabId: -1, initiator: new URL(url).origin, ...l } : { type: "script", frameId: 0, ...l });
     },
     netDocs: new Map(), // url → the documentId its last load committed with, for a back/forward-cache restore
     // Observing only: the listeners a view act adds, each with the arguments it was given, until it's removed.
@@ -136,6 +139,11 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
         const signs = (o.files && o.files.join(",") === "src/signs.js") || (!o.files && src.includes("TafsSigns") && !src.includes("TafsPage"));
         calls.push(["executeScript", signs ? "signs" : o.files ? o.files.join(",") : o.world || "isolated", o.target.tabId]);
         if (o.files || o.world === "MAIN") return [{}];
+        // The page's own timeline (refused.js pageLoads): what a test sets, or a page that loaded nothing it says.
+        if (src.includes("getEntriesByType")) {
+          if (c.timeline === "unreadable") throw new Error("Frame with ID 0 was removed.");
+          return [{ result: c.timeline || { status: 0, loads: [] } }];
+        }
         // The structured read and view acts (page.js readPage, find, viewAct): what a test sets, or a small list.
         if (src.includes("TafsPage.readPage")) {
           calls.push(["page", "readPage"]);
@@ -215,10 +223,9 @@ test("a page whose site refused the run answers site_refused with the reason onl
   assert.deepEqual(await r.handle(step()), { error: { code: "site_refused", why: "captcha" } });
   seen = { status: 429, loads: [] };
   assert.deepEqual(await r.handle(step({ url: "https://shop.example/busy" })), { error: { code: "site_refused", why: "denied" } });
-  // A page it didn't refuse reads as before, and nothing of the page's own timeline is read.
+  // A page it didn't refuse reads as before.
   seen = { status: 200, loads: [{ url: "https://www.google.com/maps/embed", type: "sub_frame", frameId: 4 }] };
   assert.equal((await r.handle(step({ url: "https://shop.example/ok" }))).page.url, "https://shop.example/ok");
-  assert.ok(!c.calls.some((x) => x[0] === "executeScript" && /getEntriesByType/.test(String(x[1]))));
   // A read further into the page isn't the page's answer: no refusal is read from it.
   seen = { status: 403, loads: [] };
   await r.handle(step({ url: "https://shop.example/no" })).catch(() => {});
@@ -310,6 +317,49 @@ test("a load of the page still shown, while the next one is asked for, is that p
   assert.deepEqual(t.current, { status: 0, host: "", path: "" });
   assert.equal(t.docs.get(c.netDocs.get("https://shop.example/a")).host, "captcha", "the page that was shown keeps it");
 });
+test("a page a site's service worker answers: its worker's fetches count for the run's tab of that origin, and its own timeline is read too", async () => {
+  const c = fakeChrome();
+  const r = runner(c);
+  c.net = (url) =>
+    url.endsWith("/sw-challenge")
+      ? { worker: true, loads: [{ url: "https://shop.example/sw-challenge" }, { url: "https://shop.example/cdn-cgi/challenge-platform/h/b/orchestrate/jsch/v1" }] }
+      : url.endsWith("/sw-elsewhere")
+        ? { worker: true, loads: [{ url: "https://js.hcaptcha.com/1/api.js", initiator: "https://other.example" }] }
+        : { worker: true, loads: [] };
+  // The worker's own fetch of a challenge, given no tab: the run's tab on that origin notes it.
+  assert.deepEqual(await r.handle(step({ url: "https://shop.example/sw-challenge" })), { error: { code: "site_refused", why: "bot_check" } });
+  // A worker fetch another origin asked for isn't this tab's.
+  assert.ok((await r.handle(step({ url: "https://shop.example/sw-elsewhere" }))).page);
+  // No headers came: the timeline's status is the page's, and its loads count, a challenge inside a frame included.
+  c.timeline = { status: 403, loads: ["https://shop.example/sw-denied"] };
+  assert.deepEqual(await r.handle(step({ url: "https://shop.example/sw-denied" })), { error: { code: "site_refused", why: "denied" } });
+  c.timeline = { status: 200, loads: ["https://shop.example/sw-framed", "https://newassets.hcaptcha.com/captcha/v1/x/static/hcaptcha.html"] };
+  assert.deepEqual(await r.handle(step({ url: "https://shop.example/sw-framed" })), { error: { code: "site_refused", why: "captcha" } });
+  // A timeline that can't be read is no answer: never a page that wasn't refused.
+  c.timeline = "unreadable";
+  assert.deepEqual(await r.handle(step({ url: "https://shop.example/sw-plain" })), { error: { code: "browser_unavailable" } });
+});
+
+test("a navigation's start drops a record no document took, so the next page isn't read by it", async () => {
+  const c = fakeChrome();
+  const r = runner(c);
+  c.net = () => ({ status: 200, loads: [] });
+  await r.handle(step({ url: "https://shop.example/a" }));
+  const run = r.runs.get("run_1");
+  const [before] = c.webRequest.onBeforeRequest.added;
+  const [headers] = c.webRequest.onHeadersReceived.added;
+  // A request that no document took (a 204), with a challenge in its own address.
+  before.f({ tabId: run.tab, type: "main_frame", frameId: 0, url: "https://shop.example/cdn-cgi/challenge-platform/x" });
+  headers.f({ tabId: run.tab, type: "main_frame", frameId: 0, statusCode: 204 });
+  // The next navigation, which a worker answers: no request of the tab's, a record of its own.
+  run.stepping = run.tab;
+  c.listeners.before({ tabId: run.tab, frameId: 0, url: "https://shop.example/b" });
+  c.tabsMap.set(run.tab, "https://shop.example/b");
+  c.listeners.committed({ tabId: run.tab, frameId: 0, url: "https://shop.example/b", documentId: "b" });
+  run.stepping = null;
+  assert.ok((await r.handle(step({ id: "op2", op: "read" }))).page);
+});
+
 test("without Chrome's network events, a read from the page's start answers browser_unavailable rather than guess", async () => {
   const c = fakeChrome();
   delete c.webRequest.onBeforeRequest;

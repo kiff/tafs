@@ -78,6 +78,20 @@ export function refusedOfLoads(rec, empty) {
   return "";
 }
 
+/**
+ * What the page's own timeline says it loaded and how its document answered: run in the page (executeScript, the extension's
+ * isolated world), so it's self-contained. The second source beside a tab's record: it holds what a site's service worker
+ * fetched for the page, which Chrome's network events give to no tab. The status is 0 when Chrome doesn't give it. Addresses
+ * only, never contents, and none of them kept: the runner notes only their challenges (noteLoad).
+ */
+export function pageLoads() {
+  const nav = performance.getEntriesByType("navigation")[0];
+  const status = nav && Number.isInteger(nav.responseStatus) ? nav.responseStatus : 0;
+  const loads = [nav && nav.name ? nav.name : location.href];
+  for (const e of performance.getEntriesByType("resource")) loads.push(e.name);
+  return { status, loads };
+}
+
 /** Whether a page read (page.js's, from its start) has nothing to read or act on: no text, field, control, link, payment frame or checkout. */
 export function emptyRead(page) {
   const none = (a) => !Array.isArray(a) || a.length === 0;

@@ -10,7 +10,7 @@
 import { RUN_STATES } from "./runstate.js";
 import { refuseURL, bareURL, joinRefusal, joinedRefusal, fenceDomains, SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES } from "./sites.js";
 import { HAND_MAX_MS, checkoutCard, checkoutOnly, pageSays, takesPayment, validWords, withoutValues } from "./hand.js";
-import { emptyRead, newLoads, noteLoad, refusedOfLoads } from "./refused.js";
+import { emptyRead, newLoads, noteLoad, pageLoads, refusedOfLoads } from "./refused.js";
 
 /**
  * The run's own blank page: where its tab opens and where a refused move is sent. It loads nothing, so the guard lets
@@ -151,32 +151,47 @@ const KEPT_DOCUMENTS = 20;
 
 /**
  * A run's tab's records of what its documents loaded (refused.js newLoads): `pending`, the one its next document's request began
- * (no load of the page still shown is noted in it); `current`, the record of the document it shows, or null when the run never
- * saw that document asked for (a page from before the tab joined, a blank page); and `docs`, the records of its last documents by
- * Chrome's documentId, for a page Chrome restores from its back/forward cache.
+ * (no load of the page still shown is noted in it); `current`, the record of the document it shows, or null when the run saw
+ * no commit of it (a page from before the tab joined) or it isn't a site's (a blank page); `origin`, that document's; and
+ * `docs`, the records of its last documents by Chrome's documentId, for a page Chrome restores from its back/forward cache.
  */
 function tabLoads(run, tabId) {
   let t = run.loads.get(tabId);
-  if (!t) run.loads.set(tabId, (t = { pending: null, current: null, docs: new Map() }));
+  if (!t) run.loads.set(tabId, (t = { pending: null, current: null, origin: "", docs: new Map() }));
   return t;
 }
 
+/** A page's origin, as webRequest's `initiator` writes it, or "". */
+function originOf(raw) {
+  try {
+    const u = new URL(raw);
+    return u.protocol === "https:" ? u.origin : "";
+  } catch {
+    return "";
+  }
+}
+
 /**
- * A run's tab committed a document (webNavigation.onCommitted, frame 0): the one its last request began, or, with none (a page
- * restored from the back/forward cache), the one Chrome names, as it was recorded when it first loaded; a document the run never
- * saw asked for has no record, so no refusal is read from it.
+ * A run's tab committed a document (webNavigation.onCommitted, frame 0): the one its last request began; or, with none, a page
+ * Chrome restored from its back/forward cache, by the documentId it names, as it was recorded when it first loaded; or else a
+ * document no request of the tab's brought (a site's service worker answered it), whose record begins empty. Its origin is
+ * kept, for what that worker fetches.
  */
 function committedLoads(run, d) {
   const t = tabLoads(run, d.tabId);
+  const kept = d.documentId && t.docs.get(d.documentId);
   if (t.pending) {
     t.current = t.pending;
     t.pending = null;
-    if (d.documentId) {
-      t.docs.set(d.documentId, t.current);
-      if (t.docs.size > KEPT_DOCUMENTS) t.docs.delete(t.docs.keys().next().value);
-    }
+  } else if (kept) {
+    t.current = kept;
   } else {
-    t.current = (d.documentId && t.docs.get(d.documentId)) || null;
+    t.current = originOf(d.url) ? newLoads() : null;
+  }
+  t.origin = originOf(d.url);
+  if (t.current && d.documentId && !kept) {
+    t.docs.set(d.documentId, t.current);
+    if (t.docs.size > KEPT_DOCUMENTS) t.docs.delete(t.docs.keys().next().value);
   }
 }
 
@@ -223,11 +238,20 @@ export class Runner {
     // however many, whatever the page does to its own timeline. Observing only: no extraInfoSpec (no body, no headers), a request
     // in a tab that isn't a run's is passed over at once, and nothing is kept but the first challenge by host and by path and the
     // document's status. A document's record is its own (tabLoads): begun with its request, its own once it commits, and its
-    // own again when Chrome restores it from the back/forward cache with no request.
+    // own again when Chrome restores it from the back/forward cache with no request. What a site's service worker fetches has no
+    // tab (-1): it's noted for the run's tab whose document is of the origin that asked for it (`initiator`), and the page's own
+    // timeline is read beside the record (read).
     const wr = c.webRequest;
     if (wr && wr.onBeforeRequest && wr.onHeadersReceived) {
       const urls = ["https://*/*", "wss://*/*"];
       wr.onBeforeRequest.addListener((d) => {
+        if (d.tabId === -1) {
+          if (typeof d.initiator !== "string" || !d.initiator) return;
+          for (const run of this.runs.values()) {
+            for (const t of run.loads.values()) if (t.current && t.origin === d.initiator) noteLoad(t.current, d.url);
+          }
+          return;
+        }
         const run = this.runOfTab(d.tabId);
         if (!run) return;
         const t = tabLoads(run, d.tabId);
@@ -248,6 +272,9 @@ export class Runner {
     c.webNavigation.onBeforeNavigate.addListener((d) => {
       if (d.frameId !== 0) return;
       const run = this.runOfTab(d.tabId);
+      // A navigation starts: a record an earlier request began and no document took (a download, a 204) isn't the next one's.
+      const loads = run && run.loads.get(d.tabId);
+      if (loads) loads.pending = null;
       if (!run || isBlank(d.url)) return;
       if (refuseURL(d.url, run.sites, run.allowed)) {
         // A tab of the person's that joined the run is never sent anywhere: Chrome's fence blocks the request, and the page they
@@ -1600,8 +1627,17 @@ export class Runner {
       const wr = this.chrome.webRequest;
       if (!wr || !wr.onBeforeRequest || !wr.onHeadersReceived) return { error: { code: "browser_unavailable" } };
       const t = run.loads.get(run.tab);
-      const why = t && t.current ? refusedOfLoads(t.current, emptyRead(page)) : "";
-      if (why) return { error: { code: "site_refused", why } };
+      if (t && t.current) {
+        // The page's own timeline beside the record: what a service worker fetched for it. A timeline that can't be read is no
+        // answer, never a page that wasn't refused. Without headers, the status is the timeline's.
+        const seen = await this.inTab(run.tab, pageLoads, []).catch(() => null);
+        if (!seen || !Array.isArray(seen.loads) || !Number.isInteger(seen.status)) return { error: { code: "browser_unavailable" } };
+        const rec = { ...t.current };
+        for (const l of seen.loads) noteLoad(rec, l);
+        if (!rec.status) rec.status = seen.status;
+        const why = refusedOfLoads(rec, emptyRead(page));
+        if (why) return { error: { code: "site_refused", why } };
+      }
     }
     run.pages.set(page.read_id, page);
     if (run.pages.size > 20) run.pages.delete(run.pages.keys().next().value);
