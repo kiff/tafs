@@ -174,7 +174,8 @@ function assertFenced(rules, tabId) {
   }
   const at = (p) => rules.filter((r) => r.priority === p);
   // The tab says it's an agent: every type of its requests, above every allow, blocking and allowing nothing.
-  assert.deepEqual(at(6).map((r) => [r.action.type, r.condition.tabIds, r.condition.excludedResourceTypes]), [["modifyHeaders", [tabId], []]]);
+  assert.deepEqual(at(6).map((r) => [r.action.type, r.condition.tabIds]), [["modifyHeaders", [tabId]]]);
+  assert.ok(at(6)[0].condition.resourceTypes.includes("main_frame"), "the page itself says it, not only what it loads");
   assert.deepEqual(at(1).map((r) => [r.action.type, r.condition.requestDomains || r.condition.regexFilter || null]), [["block", null]]);
   assert.deepEqual(at(2).map((r) => [r.action.type, r.condition.requestDomains]), [["allow", SITES]]);
   assert.ok(at(3).length >= 2 && at(3).every((r) => r.action.type === "block"), "the sensitive sites, by name and by label");

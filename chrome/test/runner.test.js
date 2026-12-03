@@ -519,8 +519,8 @@ test("a run's tab says it's an agent: every request of that tab, and no other, c
   assert.equal(ua.length, 1, "one header rule for the tab");
   assert.deepEqual(ua[0].action.requestHeaders, [{ header: "user-agent", operation: "set", value: "Mozilla/5.0 (Macintosh) Chrome/131.0 KIFF-User/1 (+https://agent.kiff.dev)" }]);
   assert.deepEqual(ua[0].condition.tabIds, [tab], "the run's tab only, never the owner's");
-  assert.deepEqual(ua[0].condition.excludedResourceTypes, [], "every request type, main_frame and the page's own included");
-  assert.equal(ua[0].condition.resourceTypes, undefined);
+  assert.ok(ua[0].condition.resourceTypes.includes("main_frame") && ua[0].condition.resourceTypes.includes("xmlhttprequest"), "every request type, the page itself and its own included");
+  assert.equal(ua[0].condition.excludedResourceTypes, undefined, "named, never an empty exclusion, which Chrome reads as its default without main_frame");
   assert.ok(ua[0].priority > Math.max(...rules.addRules.filter((x) => x.action.type === "allow").map((x) => x.priority)), "above every allow, or Chrome drops it");
   // Said once: a User-Agent that already carries it isn't given it twice.
   assert.equal(agentUA(`Chrome/131.0 ${KIFF_USER}`), `Chrome/131.0 ${KIFF_USER}`);

@@ -57,6 +57,13 @@ export const FENCE_RULES = 11 + SENSITIVE_LABELS_URLS.length;
  * on every request of the run's tab only, so the owner's own tabs say nothing new.
  */
 export const KIFF_USER = "KIFF-User/1 (+https://agent.kiff.dev)";
+/**
+ * Every request type a tab makes, named, for the KIFF-User rule. Named, not `excludedResourceTypes: []`: Chrome reads an empty
+ * exclusion as no types given and applies its default, which leaves out `main_frame`, so the page itself went without it.
+ * Each is in Chrome 116, the extension's minimum.
+ */
+const ALL_TYPES = ["main_frame", "sub_frame", "stylesheet", "script", "image", "font", "object", "xmlhttprequest", "ping",
+  "csp_report", "media", "websocket", "webtransport", "webbundle", "other"];
 /** The ids, from a tab's first, of the rules a view act adds while it runs (`Runner.view`): the tab's sends, its site's service
  * worker's sends, and new WebSockets. A shared worker's sockets Chrome shows to no extension (docs/chrome.md). */
 const VIEW_RULES = [7, 8, 9];
@@ -389,8 +396,7 @@ export class Runner {
     rules.push({
       id: ids[10 + SENSITIVE_LABELS_URLS.length], priority: 6,
       action: { type: "modifyHeaders", requestHeaders: [{ header: "user-agent", operation: "set", value: agentUA(this.userAgent) }] },
-      // Every type, main_frame included (Chrome leaves it out when no type is named): nothing excluded, nothing to list.
-      condition: { tabIds: [tabId], excludedResourceTypes: [] },
+      condition: { tabIds: [tabId], resourceTypes: ALL_TYPES },
     });
     await dnr.updateSessionRules({ removeRuleIds: ids, addRules: rules });
   }
