@@ -11,7 +11,7 @@ type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 interface Item { id: string; kind: string; product?: string; line?: string; included?: string[]; price?: { text?: string } }
 interface Answer { store: string; billed_by?: string; items: Item[]; words?: { billed_elsewhere?: string; cancel_first?: string; none?: string } }
 interface BuyCase { name: string; contract: string; set?: Record<string, Json>; remove?: string[]; expect: { draw: Record<string, string> } }
-interface Card { id: string; slot: string; price: string | null; everything_in: string | null; lines: string[]; cancel_anytime: boolean }
+interface Card { id: string; slot: string; price: string | null; everything_in: string | null; lines: string[] }
 interface CardCase { name: string; from: string; set?: Record<string, Json>; remove?: string[]; priced?: string[]; expect: { cards: Card[]; none?: boolean } }
 
 const root = new URL("../../", import.meta.url);
@@ -73,7 +73,7 @@ function cards(a: Answer, draw: Record<string, string>, priced?: string[]): { ca
     const lines = on ? (p.included ?? []).filter((l) => !had.has(l)) : [...(p.included ?? [])];
     return {
       id: p.id, slot, price: a.store === "web" ? (p.price?.text ?? null) : "store",
-      everything_in: on && lines.length > 0 ? before!.id : null, lines, cancel_anytime: slot === "choose",
+      everything_in: on && lines.length > 0 ? before!.id : null, lines,
     };
   });
   return plans.length === 0 ? { cards: out, none: a.words?.none !== undefined } : { cards: out };

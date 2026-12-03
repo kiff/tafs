@@ -1,5 +1,5 @@
 {
-  "about": "What every app's plan screen draws on each plan card (app 1.1's single list), from KIFF's offering and what the store holds. Each case starts from a case of vectors/offering-buy.json (`from`: its contract, its pointers and its store), whose `expect.draw` decides each item's draw; a case may then set and remove more pointers on that answer (RFC 6901, set first, then remove in the order given) that never change a draw, and say which products the store priced (`priced`, the store's product ids; absent: every one). Packs aren't plan cards and aren't here. `expect.cards` is each plan KIFF lists, in KIFF's order: `slot` is what's in the button's place, one per card and never empty: `choose` (one full-width filled Choose, the same on every card, with \"Cancel anytime\" under it), `current` (\"Current plan\"), `billed_elsewhere` (KIFF's words.billed_elsewhere, where another channel bills the account's plan and KIFF sent it), `cancel_first` (KIFF's words.cancel_first, on kiff.dev while kiff.dev bills the plan), `not_priced` (the app's line: the store hasn't priced this plan for this account), or `not_available` (the app's line, \"Not available here right now\", for any other card drawn none: KIFF's own line wins wherever it sends one). `cancel_anytime` is true on `choose` only. `price` is \"store\" in a store's channel (the store's own price string), else KIFF's price.text, null without one. `everything_in` is the plan before it when this plan builds on it: the plan before has lines (`included`) and at most one of them is missing here, and only its credits line (the one starting with its `line`); then `lines` are this plan's lines the plan before doesn't have, in KIFF's order, under \"Everything in {plan before}, plus:\" (with none, no heading either); otherwise `everything_in` is null and `lines` are all it includes. No card draws a badge, a bar, a price per 1,000 or a featured outline, whatever KIFF sends. With no plan listed, `cards` is [] and `none` says whether KIFF's words.none is drawn in their place. No words: the lines are KIFF's and the apps' own.",
+  "about": "What every app's plan screen draws on each plan card (app 1.1's single list), from KIFF's offering and what the store holds. Each case starts from a case of vectors/offering-buy.json (`from`: its contract, its pointers and its store), whose `expect.draw` decides each item's draw; a case may then set and remove more pointers on that answer (RFC 6901, set first, then remove in the order given) that never change a draw, and say which products the store priced (`priced`, the store's product ids; absent: every one). Packs aren't plan cards and aren't here. `expect.cards` is each plan KIFF lists, in KIFF's order: `slot` is what's in the button's place, one per card and never empty: `choose` (one full-width filled Choose, the same on every card), `current` (\"Current plan\"), `billed_elsewhere` (KIFF's words.billed_elsewhere, where another channel bills the account's plan and KIFF sent it), `cancel_first` (KIFF's words.cancel_first, on kiff.dev while kiff.dev bills the plan), `not_priced` (the app's line: the store hasn't priced this plan for this account), or `not_available` (the app's line, \"Not available here right now\", for any other card drawn none: KIFF's own line wins wherever it sends one). `price` is \"store\" in a store's channel (the store's own price string), else KIFF's price.text, null without one. `everything_in` is the plan before it when this plan builds on it: the plan before has lines (`included`) and at most one of them is missing here, and only its credits line (the one starting with its `line`); then `lines` are this plan's lines the plan before doesn't have, in KIFF's order, under \"Everything in {plan before}, plus:\" (with none, no heading either); otherwise `everything_in` is null and `lines` are all it includes. No card draws a badge, a bar, a price per 1,000, a featured outline or \"Cancel anytime\", whatever KIFF sends: the store's cancel terms are said once, in the paragraph under the cards. With no plan listed, `cards` is [] and `none` says whether KIFF's words.none is drawn in their place. No words: the lines are KIFF's and the apps' own.",
   "cases": [
     {
       "name": "Google Play: an upgrade replaces the current plan's subscription",
@@ -16,8 +16,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -26,8 +25,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_max",
@@ -36,8 +34,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           }
         ]
       }
@@ -57,8 +54,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -67,8 +63,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_max",
@@ -77,8 +72,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           }
         ]
       }
@@ -98,8 +92,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -108,8 +101,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_max",
@@ -118,8 +110,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           }
         ]
       }
@@ -139,8 +130,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -149,8 +139,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_max",
@@ -159,8 +148,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           }
         ]
       }
@@ -180,8 +168,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -190,8 +177,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_max",
@@ -200,8 +186,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           }
         ]
       }
@@ -221,8 +206,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -231,8 +215,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -241,8 +224,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -262,8 +244,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -272,8 +253,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -282,8 +262,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -303,8 +282,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -313,8 +291,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -334,8 +311,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -355,8 +331,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -365,8 +340,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -375,8 +349,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -396,8 +369,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -406,8 +378,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -416,8 +387,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           }
         ]
       }
@@ -437,8 +407,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -447,8 +416,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_max",
@@ -457,8 +425,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -478,8 +445,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -488,8 +454,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_max",
@@ -498,8 +463,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -519,8 +483,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -529,8 +492,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -539,8 +501,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           }
         ]
       }
@@ -560,8 +521,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_plus",
@@ -570,8 +530,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -580,8 +539,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -601,8 +559,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -611,8 +568,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_max",
@@ -621,8 +577,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           }
         ]
       }
@@ -650,8 +605,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_plus",
@@ -660,8 +614,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_max",
@@ -670,8 +623,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           }
         ]
       }
@@ -691,8 +643,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_plus",
@@ -701,8 +652,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_max",
@@ -711,8 +661,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           }
         ]
       }
@@ -732,8 +681,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -742,8 +690,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_max",
@@ -752,8 +699,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           }
         ]
       }
@@ -773,8 +719,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -783,8 +728,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_max",
@@ -793,8 +737,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           }
         ]
       }
@@ -814,8 +757,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -824,8 +766,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -834,8 +775,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -855,8 +795,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -865,8 +804,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -875,8 +813,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -896,8 +833,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -906,8 +842,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -916,8 +851,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -937,8 +871,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -947,8 +880,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -957,8 +889,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -978,8 +909,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -988,8 +918,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_max",
@@ -998,8 +927,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           }
         ]
       }
@@ -1019,8 +947,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -1029,8 +956,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -1039,8 +965,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -1060,8 +985,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -1070,8 +994,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -1091,8 +1014,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -1101,8 +1023,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -1111,8 +1032,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -1132,8 +1052,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -1142,8 +1061,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_max",
@@ -1152,8 +1070,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -1173,8 +1090,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -1183,8 +1099,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -1193,8 +1108,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           }
         ]
       }
@@ -1214,8 +1128,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -1224,8 +1137,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -1234,8 +1146,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -1263,8 +1174,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_plus",
@@ -1273,8 +1183,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_max",
@@ -1283,8 +1192,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           }
         ]
       }
@@ -1304,8 +1212,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -1314,8 +1221,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -1324,8 +1230,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -1345,8 +1250,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -1355,8 +1259,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -1365,8 +1268,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -1386,8 +1288,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -1396,8 +1297,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -1406,8 +1306,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -1427,8 +1326,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -1437,8 +1335,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -1447,8 +1344,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -1468,8 +1364,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -1478,8 +1373,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -1488,8 +1382,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -1509,8 +1402,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -1519,8 +1411,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -1529,8 +1420,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -1550,8 +1440,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -1560,8 +1449,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -1570,8 +1458,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -1591,8 +1478,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_plus",
@@ -1601,8 +1487,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -1611,8 +1496,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -1632,8 +1516,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_plus",
@@ -1642,8 +1525,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           },
           {
             "id": "solo_max",
@@ -1652,8 +1534,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           }
         ]
       }
@@ -1673,8 +1554,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_plus",
@@ -1683,8 +1563,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_max",
@@ -1693,8 +1572,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -1726,8 +1604,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_plus",
@@ -1736,8 +1613,7 @@
             "everything_in": "solo",
             "lines": [
               "3,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_max",
@@ -1746,8 +1622,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": false
+            ]
           }
         ]
       }
@@ -1770,8 +1645,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_plus",
@@ -1782,8 +1656,7 @@
               "3,000 credits a month for your tafs' runs",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_max",
@@ -1793,8 +1666,7 @@
             "lines": [
               "12,000 credits a month for your tafs' runs",
               "Coach, to set up about 4 new jobs a month"
-            ],
-            "cancel_anytime": true
+            ]
           }
         ]
       }
@@ -1822,16 +1694,14 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_plus",
             "slot": "choose",
             "price": "store",
             "everything_in": null,
-            "lines": [],
-            "cancel_anytime": true
+            "lines": []
           },
           {
             "id": "solo_max",
@@ -1843,8 +1713,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": true
+            ]
           }
         ]
       }
@@ -1862,8 +1731,7 @@
             "slot": "choose",
             "price": "€12.49",
             "everything_in": null,
-            "lines": [],
-            "cancel_anytime": true
+            "lines": []
           },
           {
             "id": "solo_plus",
@@ -1875,8 +1743,7 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
-            ],
-            "cancel_anytime": true
+            ]
           },
           {
             "id": "solo_max",
@@ -1885,8 +1752,7 @@
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
-            ],
-            "cancel_anytime": true
+            ]
           }
         ]
       }
