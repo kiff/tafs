@@ -1,1 +1,1 @@
-- **iPhone and iPad: the no-plan card in a taf's chat no longer says what Solo gives.** It keeps tafs cloud's own words, "Choose a plan to start your tafs.", with Choose a plan and Not now; Solo's line stays under Solo's row in Plan & usage ([docs/ios-app.md](docs/ios-app.md)).
+- **iPhone and iPad: the no-plan card in a taf's chat and Coach's no longer says what Solo gives.** It keeps tafs cloud's own words, "Choose a plan to start your tafs.", with Choose a plan and Not now; Solo's line stays under Solo's row in Plan & usage ([docs/ios-app.md](docs/ios-app.md)).
