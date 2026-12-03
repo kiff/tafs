@@ -1,0 +1,115 @@
+import SwiftUI
+
+/// App 1.2's plan cards (the owner's mockup, 3 Dec): KIFF's offering drawn as given. On a phone, one card at a time,
+/// switched with the plans' names at the top or a swipe, with dots under it, opening on KIFF's featured plan. On a wide
+/// screen, the cards side by side, the featured one outlined with the only filled button. Every line is KIFF's or the
+/// App Store's; the app adds the fixed labels and the per-1,000 figure it works out from the App Store's own price.
+struct PlanCards: View {
+    @EnvironmentObject private var model: AppModel
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @ObservedObject var purchases: Purchases
+    let offering: Offering
+    /// After a plan is bought and KIFF reads it.
+    let bought: () -> Void
+    @State private var open: String?
+
+    var body: some View {
+        let plans = offering.plans
+        VStack(alignment: .leading, spacing: 16) {
+            if sizeClass == .regular {
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(plans) { plan in card(plan, outlined: plan.id == offering.opening?.id) }
+                }
+            } else {
+                Picker(Words.Usage.choosePlan, selection: Binding(get: { open ?? offering.opening?.id ?? "" }, set: { open = $0 })) {
+                    ForEach(plans) { plan in Text(verbatim: plan.name).tag(plan.id) }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("plans.switch")
+                TabView(selection: Binding(get: { open ?? offering.opening?.id ?? "" }, set: { open = $0 })) {
+                    ForEach(plans) { plan in
+                        ScrollView { card(plan, outlined: false).padding(.bottom, 28) }.tag(plan.id)
+                    }
+                }
+                .tabViewStyle(.page(indexDisplayMode: .always))
+                .indexViewStyle(.page(backgroundDisplayMode: .always))
+                .frame(minHeight: 520)
+            }
+            if let line = offering.words.renews {
+                Text(verbatim: line).scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// One plan: name and badge, who it's for, the App Store's price, its credits with the bar to scale and the price per
+    /// 1,000, what's included, and its button: Choose where KIFF says it can be bought here, Current plan on the account's,
+    /// and KIFF's billed-elsewhere line in the buttons' place when another store bills the plan.
+    @ViewBuilder private func card(_ plan: Offering.Item, outlined: Bool) -> some View {
+        let product = plan.product.flatMap { purchases.products[$0] }
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(verbatim: plan.name).scaledFont(20, weight: .bold, design: .rounded, relativeTo: .title3).foregroundColor(Theme.ink)
+                if let badge = plan.badge {
+                    Text(verbatim: badge).scaledFont(12, weight: .semibold).foregroundColor(Theme.amberText)
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(Capsule().fill(Theme.amber.opacity(0.15)))
+                }
+            }
+            if let who = plan.who {
+                Text(verbatim: who).scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+            }
+            if let product {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(verbatim: product.displayPrice).scaledFont(26, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
+                    if let perMonth = offering.words.perMonth {
+                        Text(verbatim: perMonth).scaledFont(13).foregroundColor(Theme.dim)
+                    }
+                }
+            }
+            Text(verbatim: plan.line).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+            if let share = plan.barPercent { Meter(fraction: Double(share) / 100) }
+            if let each = plan.perThousand(product) {
+                Text(verbatim: each).scaledFont(13).foregroundColor(Theme.dim)
+            }
+            if !plan.included.isEmpty {
+                Eyebrow(text: Words.Plans.whatYouGet)
+                ForEach(Array(plan.included.enumerated()), id: \.offset) { _, line in
+                    Label { Text(verbatim: line).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true) }
+                        icon: { Image(systemName: "checkmark").foregroundColor(Theme.ok) }
+                }
+            }
+            button(plan, product: product, filled: sizeClass != .regular || outlined)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.panel)
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(outlined ? Theme.amber : Theme.line, lineWidth: outlined ? 2 : 1))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .accessibilityIdentifier("plans.card.\(plan.id)")
+    }
+
+    @ViewBuilder private func button(_ plan: Offering.Item, product: StoreProduct?, filled: Bool) -> some View {
+        if plan.current {
+            Text(Words.Plans.current).scaledFont(15, weight: .semibold).foregroundColor(Theme.ok)
+                .accessibilityIdentifier("plans.current.\(plan.id)")
+        } else if let elsewhere = offering.billedElsewhere {
+            Text(verbatim: elsewhere).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+        } else if plan.buy, let product {
+            let title = Words.Plans.choosePrice(plan: plan.name, price: product.displayPrice)
+            Group {
+                if filled {
+                    Button(title) { choose(plan) }.buttonStyle(PrimaryButtonStyle())
+                } else {
+                    Button(title) { choose(plan) }.buttonStyle(OutlineButtonStyle())
+                }
+            }
+            .confirming()
+            .disabled(purchases.busy)
+            .accessibilityIdentifier("plans.buy.\(plan.id)")
+        }
+    }
+
+    private func choose(_ plan: Offering.Item) {
+        Task { if await model.subscribe(plan) { bought() } }
+    }
+}

@@ -269,6 +269,17 @@ the app in sample mode.
     says what Coach's help includes, tafs cloud's sentence as kiff.dev says it; none sent, or a
     blank one, no line. "Add credits" shows only once Solo runs. A 404 shows no balance, and a
     failed read keeps what was read with tafs cloud's words above it.
+  - **The plan cards** (app 1.2, `PlanCards`, `AppModel.offering`): when KIFF's offering
+    (`GET /v1/offering?channel=apple`, for the App Store account's country, `StorefrontCountry`) lists
+    plans, the purchase page draws them as cards. On a phone, one at a time, switched with the plans'
+    names at the top or a swipe, with dots, opening on KIFF's featured plan. On an iPad, side by side,
+    the featured one outlined with the only filled button. Each card: name and badge, who it's for, the
+    App Store's price with KIFF's "a month" line, KIFF's credits line with the bar to scale, the price
+    per 1,000 credits worked out from the App Store's own price (rounded half up to the currency's minor
+    unit), what's included, and **Choose {plan} · {price} a month** only where KIFF marks it `buy`
+    (`AppModel.subscribe(_ item:)`); Current plan on the account's; KIFF's billed-elsewhere line in the
+    buttons' place when another store bills it; KIFF's renewal line under the cards. With no plans
+    offered, or the offering unread, the page is as before.
   - **The packs** (`AppModel.offeredPacks`): the First month pack comes first, only where
     `buy.first_month` is set and `ready`, then the packs that can be bought again
     (`Store.offered(firstMonth:)`). Not ready, it isn't listed: never alone or greyed. KIFF

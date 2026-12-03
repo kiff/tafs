@@ -170,3 +170,29 @@ struct Offering: Decodable, Equatable {
         ((try? c.decodeIfPresent(Bool.self, forKey: key)) ?? nil) == true
     }
 }
+
+extension Offering.Item {
+    /// The price per 1,000 credits, worked out from the App Store's own price for this item, in its currency and the
+    /// person's locale, rounded half up to that currency's minor unit (none for ¥ and ₩): nil without the App Store's price
+    /// and currency, or without credits. KIFF sends no price on the App Store's channel, so this is the app's only figure.
+    func perThousand(_ product: StoreProduct?, locale: Locale = .current) -> String? {
+        guard let product, let price = product.price, let code = product.currencyCode, credits > 0 else { return nil }
+        let money = NumberFormatter()
+        money.numberStyle = .currency
+        money.currencyCode = code
+        money.locale = locale
+        money.roundingMode = .halfUp
+        guard let figure = money.string(from: (price * 1000 / Decimal(credits)) as NSDecimalNumber) else { return nil }
+        return Words.Plans.perThousand(price: figure, thousand: Offering.thousand(locale))
+    }
+}
+
+extension Offering {
+    /// "1,000" in the locale's own digits and grouping ("1 000", "১,০০০").
+    static func thousand(_ locale: Locale = .current) -> String {
+        let n = NumberFormatter()
+        n.numberStyle = .decimal
+        n.locale = locale
+        return n.string(from: 1000) ?? "1,000"
+    }
+}

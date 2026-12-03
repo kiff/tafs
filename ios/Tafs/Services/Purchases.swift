@@ -11,6 +11,10 @@ struct StoreProduct: Equatable {
     let displayPrice: String
     /// Solo only: how long a period is, and its free trial when this person can have it.
     var subscription: Terms? = nil
+    /// The App Store's price as a number, and its currency (ISO 4217), for the per-1,000 figure; nil where the App Store
+    /// didn't give them (the screenshots' samples), and then no such figure is shown.
+    var price: Decimal? = nil
+    var currencyCode: String? = nil
 
     struct Terms: Equatable {
         /// "month", "week", "year".
@@ -269,7 +273,8 @@ final class AppStoreFront: StoreFront {
                     terms?.freeTrial = Self.length(intro.period)
                 }
             }
-            out.append(StoreProduct(id: p.id, displayName: p.displayName, displayPrice: p.displayPrice, subscription: terms))
+            out.append(StoreProduct(id: p.id, displayName: p.displayName, displayPrice: p.displayPrice, subscription: terms,
+                                    price: p.price, currencyCode: p.priceFormatStyle.currencyCode))
         }
         return out
     }
