@@ -1,12 +1,14 @@
 # Portuguese (Brazil) (`pt-BR`)
 
-**Name:** tafs
+**Name:** tafs para Chrome: seus agentes de IA, com o app tafs
 
-**Short description** (127 of 132 characters):
+**Short description** (87 of 132 characters):
 
-Deixe seus tafs trabalharem no seu próprio Chrome, só nos sites que você permite, com cada passo arriscado aprovado no celular.
+O complemento do app tafs. Requer o app tafs no seu celular, uma conta tafs e um plano.
 
 **Long description:**
+
+O complemento do app tafs. Requer o app tafs no seu celular, uma conta tafs e um plano.
 
 O tafs para Chrome deixa seus tafs trabalharem no seu próprio Chrome, só nos sites que você permitir. Cada passo arriscado espera sua aprovação no celular.
 

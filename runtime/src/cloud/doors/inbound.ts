@@ -55,6 +55,12 @@ export async function inbound(req: Inbound, ctx: DoorsContext): Promise<InboundR
     const event = parse(req.body) as { type?: unknown; data?: { email_id?: unknown } } | undefined;
     if (event?.type !== "email.received" || typeof event.data?.email_id !== "string") return ok({ ignored: true });
     let outcome: Outcome | "not_ours";
+    if (!/^[A-Za-z0-9-]{1,100}$/.test(event.data.email_id)) {
+      // A signed event naming no message id we read (a provider's test event, another sender holding the secret): its
+      // shape alone goes to the log, never the id, so the next one says what it was in one line.
+      console.error(`email door: not an email id; shape ${idShape(event.data.email_id)}; agent ${JSON.stringify((req.header("user-agent") || "none").slice(0, 60))}`);
+      return fail(502, "try again");
+    }
     try {
       const email = await cfg.email.received(event.data.email_id);
       const a = emailArrival(email, cfg.emailDomain);
@@ -312,4 +318,17 @@ async function waitingOn(ctx: DoorsContext, tenant: string, taf: string, grant: 
 
 function parse(body: string): unknown {
   try { return JSON.parse(body); } catch { return undefined; }
+}
+
+/**
+ * What a refused id looks like, never what it is: its length and which kinds of characters it holds (lower and upper
+ * letters, digits, "-", "_", and "other" for anything else), so a log says whether it was a provider's test id, a
+ * prefixed id or something odd, and leaks nothing a mail id or a person's text holds.
+ */
+export function idShape(id: string): string {
+  const kinds = [
+    [/[a-z]/, "lower"], [/[A-Z]/, "upper"], [/[0-9]/, "digits"], [/-/, "-"], [/_/, "_"], [/[^A-Za-z0-9_-]/, "other"],
+  ] as const;
+  const held = kinds.filter(([re]) => re.test(id)).map(([, name]) => name);
+  return `${id.length} chars: ${held.join(", ") || "none"}`;
 }

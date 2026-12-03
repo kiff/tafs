@@ -1,0 +1,1 @@
+- CI: Android's UI tests run in two shards side by side, and the release build is its own job beside the unit tests, so a pull request's Android checks finish about 5 minutes sooner. The `ui` check stays the one that says they passed.

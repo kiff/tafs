@@ -1,12 +1,14 @@
 # Korean (`ko`)
 
-**Name:** tafs
+**Name:** Chrome용 tafs: tafs 앱과 함께하는 AI 에이전트
 
-**Short description** (67 of 132 characters):
+**Short description** (56 of 132 characters):
 
-내 Chrome에서 tafs가 일하도록 하세요. 허용한 사이트에서만 작동하며, 위험한 단계는 모두 휴대폰에서 승인합니다.
+tafs 앱의 동반 확장 프로그램입니다. 휴대폰의 tafs 앱, tafs 계정, 요금제가 필요합니다.
 
 **Long description:**
+
+tafs 앱의 동반 확장 프로그램입니다. 휴대폰의 tafs 앱, tafs 계정, 요금제가 필요합니다.
 
 Chrome용 tafs는 허용한 사이트에서만 여러분의 tafs가 여러분의 Chrome에서 일하게 해 줍니다. 위험한 단계는 모두 휴대폰에서 승인할 때까지 기다립니다.
 

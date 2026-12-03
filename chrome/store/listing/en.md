@@ -1,12 +1,14 @@
 # English (`en`)
 
-**Name:** tafs
+**Name:** tafs for Chrome: your AI agents, with the tafs app
 
-**Short description** (113 of 132 characters):
+**Short description** (91 of 132 characters):
 
-Let your tafs work in your own Chrome, only on the sites you allow, with every risky step approved on your phone.
+The companion to the tafs app. Needs the tafs app on your phone, a tafs account and a plan.
 
 **Long description:**
+
+The companion to the tafs app. Needs the tafs app on your phone, a tafs account and a plan.
 
 tafs for Chrome lets your tafs work in your own Chrome, only on the sites you allow. Every risky step waits for your approval on your phone.
 

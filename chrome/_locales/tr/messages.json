@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "tafs'larınız kendi Chrome'unuzda, yalnızca izin verdiğiniz sitelerde çalışsın. Riskli adımlar telefonunuzda onayınızı bekler." },
+  "name": { "message": "Chrome için tafs: tafs uygulamasıyla AI aracılarınız" },
+  "description": { "message": "tafs uygulamasının yardımcısı. Telefonunuzda tafs uygulaması, bir tafs hesabı ve bir plan gerekir." },
   "pair_title": { "message": "Bu Chrome'u telefonunuzla eşleştirin" },
   "pair_qr_body": { "message": "Telefonunuzda tafs'ı açın, sonra Hesap › Chrome › Chrome eşleştir'e gidin ve bu kodu tarayın." },
   "pair_qr_typed_body": { "message": "Telefonunuzda tafs'ı açın, sonra Hesap › Chrome › Chrome eşleştir'e gidin, \"Kodu yaz\"ı seçin ve bu kodu yazın." },

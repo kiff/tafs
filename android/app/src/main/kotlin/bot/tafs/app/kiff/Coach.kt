@@ -392,6 +392,16 @@ data class CoachStart(
       return CardStepCheck.matches(s, d.body, agentId)
     }
 
+  /**
+   * Whether the tools batch signed with it (when there is one) connects only the step's tools, as Coach's own control server
+   * at this app's tafs cloud ([mcp]) ([CardStepCheck.batchMatches]): false, and nothing is signed.
+   */
+  fun batchSigns(mcp: String): Boolean {
+    val c = connect ?: return true
+    val s = step ?: return false
+    return CardStepCheck.batchMatches(s, c.body, mcp)
+  }
+
   /** The batch and the draft under one `kiff.requests.v1` signature. */
   val together: Boolean get() = scheme == TOGETHER && connect != null && draft != null
 
@@ -452,6 +462,16 @@ data class CoachTools(
   @kotlinx.serialization.SerialName("coach_tools_step") val step: CoachToolsStep? = null,
 ) {
   val toGive: Boolean get() = state == "to_give"
+
+  /**
+   * The tools batch a later Give signs, held to the step as the first start's is ([CardStepCheck.batchMatches]), once tafs
+   * cloud marks the step's data (`in_draft`). True with no batch, and from a tafs cloud that doesn't mark it.
+   */
+  fun batchSigns(mcp: String): Boolean {
+    val batch = connect?.body ?: return true
+    val s = step?.takeIf { it.marksDraft } ?: return true
+    return CardStepCheck.batchMatches(s, batch, mcp)
+  }
 }
 
 /**
@@ -515,6 +535,39 @@ object CardStepCheck {
     val signed = signed(draft, agent) ?: return false
     return shown.isNotEmpty() && shown == signed
   }
+
+  private val connectionKeys = setOf("name", "url", "tool", "mode", "audience", "control", "idempotency_argument", "read_only", "replace")
+
+  /**
+   * The tools batch the same approval signs (`POST /v1/connections/batch`), held to the step: each connection is one of the
+   * step's tools (its `name` the tool's), connected as Coach's own control server at this app's tafs cloud (`url` and
+   * `audience` both [mcp], `control: true`, `mode: verify`), with only the keys tafs cloud writes (`read_only` and `replace`
+   * only as true). Anything else, a tool twice, or an empty batch is a mismatch, and nothing is signed. The iPhone holds the
+   * same rule (`TafsCloud.CardStepCheck.batchMatches`).
+   */
+  fun batchMatches(step: CoachToolsStep, batch: kotlinx.serialization.json.JsonObject, mcp: String): Boolean {
+    val tools = step.groups.flatMap { g -> g.tools.mapNotNull { it.tool?.lowercase() } }.toSet()
+    if (tools.isEmpty() || mcp.isEmpty() || batch.keys != setOf("connections")) return false
+    val connections = batch["connections"] as? kotlinx.serialization.json.JsonArray ?: return false
+    if (connections.isEmpty()) return false
+    val seen = mutableSetOf<String>()
+    for (item in connections) {
+      val c = item as? kotlinx.serialization.json.JsonObject ?: return false
+      if (!connectionKeys.containsAll(c.keys)) return false
+      val tool = str(c["tool"]) ?: return false
+      if (str(c["name"]) != tool || tool.lowercase() !in tools || !seen.add(tool.lowercase())) return false
+      if (str(c["url"]) != mcp || str(c["audience"]) != mcp || str(c["mode"]) != "verify" || flag(c["control"]) != true) return false
+      if (str(c["idempotency_argument"]).isNullOrEmpty()) return false
+      for (key in listOf("read_only", "replace")) if (c.containsKey(key) && flag(c[key]) != true) return false
+    }
+    return true
+  }
+
+  private fun str(e: JsonElement?): String? = (e as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { it.isString }?.content
+
+  /** A JSON boolean as it came, never a string or a number read as one. */
+  private fun flag(e: JsonElement?): Boolean? =
+    (e as? kotlinx.serialization.json.JsonPrimitive)?.takeIf { !it.isString && (it.content == "true" || it.content == "false") }?.content?.toBooleanStrict()
 
   /** What the step shows as signed, one entry per tool (those `in_draft`, or every one when unmarked); null when one doesn't say all of it. */
   fun shown(step: CoachToolsStep): Set<Signed>? {
