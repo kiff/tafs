@@ -1,5 +1,5 @@
 name: Upgrade gate
-# The owner's rule B (upgrade.yml's rule_b_run), override (owner_override) and go (owner_go)
+# The owner's rule B (upgrade.yml's rule_b_run), override (owner_override), go (owner_go) and a judged mixed run (mixed_judged)
 # read from saved Eval runs and changed paths: one that meets each, and each way of breaking it refused.
 on:
   pull_request:
@@ -12,6 +12,10 @@ on:
       - .github/upgrade-owner-go/**
       - .github/upgrade-measured.sh
       - .github/upgrade-measured/**
+      - .github/upgrade-mixed-judged.sh
+      - .github/upgrade-mixed-judged/**
+      - .github/upgrade-deploy-window.sh
+      - .github/workflows/runtime.yml
       - .github/workflows/upgrade.yml
       - .github/workflows/upgrade-gate.yml
   # By hand, on a pull request's branch, when its pull_request run never started (an Actions
@@ -35,3 +39,4 @@ jobs:
       - run: bash .github/upgrade-override/test.sh
       - run: bash .github/upgrade-owner-go/test.sh
       - run: bash .github/upgrade-measured/test.sh
+      - run: bash .github/upgrade-mixed-judged/test.sh
