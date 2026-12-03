@@ -42,12 +42,41 @@ describe("the balance, in words", () => {
   });
 
   it("says what Solo has left, its packs and what wasn't charged, and what may be bought", () => {
+    // KIFF's left holds the packs: the plan's line is the plan's own 600, and the packs are their own line.
     expect(balanceView(balance({ packs_left: 300, left: 900, over: 12 }))).toEqual({
-      balance: { state: "ok", why: null, meter_pct: 40, words: "Solo · 900 credits left this period",
-        detail: "300 credits of it in packs, which never expire · 12 credits used past your balance weren't charged",
+      balance: { state: "ok", why: null, meter_pct: 40, words: "Solo · 600 credits left this period",
+        detail: "300 credits in packs, which never expire · 12 credits used past your balance weren't charged",
         warning: null, raise: null, buy: { solo: false, packs: true, tiers: false, first_month: null, coach: COACH_SOLO }, credits_panel: true },
-      plan_line: "Solo · 900 credits left", plan_tone: "ok", home_line: null,
+      plan_line: "Solo · 600 credits left", plan_tone: "ok", home_line: null,
     });
+  });
+
+  it("names the plan by its tier, never Solo for a larger one, and counts packs apart from the period", () => {
+    const plus = balanceView(balance({ tier: "plus", included: 3000, left: 9000, packs_left: 6000 }));
+    expect(plus.balance.words).toBe("Solo Plus · 3,000 credits left this period");
+    expect(plus.balance.detail).toBe("6,000 credits in packs, which never expire");
+    expect(plus.plan_line).toBe("Solo Plus · 3,000 credits left");
+    expect(balanceView(balance({ tier: "max", state: "waiting", why: "credits_used_up", meter_pct: 100, left: 0 })).balance.words)
+      .toBe("Solo Max · this period's credits and your packs are used");
+    expect(balanceView(balance({ tier: "max", state: "waiting", why: "credits_used_up", meter_pct: 100, left: 0 })).plan_line)
+      .toBe("Solo Max · waiting: this period's credits are used");
+    // A tier KIFF doesn't give, or one this doesn't know: never called Solo.
+    for (const tier of [undefined, "ultra"]) {
+      const b = balance({ left: 500 });
+      if (tier) b.tier = tier; else delete b.tier;
+      expect(balanceView(b).balance.words).toBe("Your plan · 500 credits left this period");
+    }
+    // Only packs left: the plan's own credits are 0 this period, and the packs still show.
+    const packsOnly = balanceView(balance({ tier: "plus", left: 6000, packs_left: 6000 }));
+    expect(packsOnly.balance.words).toBe("Solo Plus · 0 credits left this period");
+    expect(packsOnly.balance.detail).toBe("6,000 credits in packs, which never expire");
+    // In every language: the plan's name as it is, untranslated, and never "Solo ·" for Solo Plus.
+    for (const lang of FULL_LANGUAGES) {
+      const v = balanceView(balance({ tier: "plus", left: 9000, packs_left: 6000 }), lang);
+      expect(v.balance.words, lang).toContain("Solo Plus");
+      expect(v.balance.words, lang).not.toMatch(/(^|[^\p{L}])Solo ·/u);
+      expect(v.plan_line, lang).toContain("Solo Plus");
+    }
   });
 
   it("warns Solo from 80%, and says what lets the tafs go on once all of it is used", () => {

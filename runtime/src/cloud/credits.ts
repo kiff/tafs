@@ -412,6 +412,17 @@ export function coachLine(b: Pick<KIFFBalance, "kind" | "tier">, lang: Lang, cre
   return name ? w.cr_buy_coach_tier(name, credits) : w.cr_buy_coach_plan(credits);
 }
 
+/**
+ * The Solo plan by name, untranslated, as the store and Plan & usage show it: Solo, Solo Plus or Solo Max as KIFF gives its
+ * tier; on a Solo account whose tier KIFF doesn't give, or gives as one this doesn't know, "Your plan", so a larger tier is
+ * never called Solo.
+ */
+export function planName(b: Pick<KIFFBalance, "tier">, lang: Lang): string {
+  if (b.tier === "solo") return "Solo";
+  if (typeof b.tier === "string" && Object.hasOwn(TIER_NAMES, b.tier)) return TIER_NAMES[b.tier]!;
+  return wordsIn(lang).cr_your_plan;
+}
+
 export function soloIncluded(b: Pick<KIFFBalance, "kind" | "included">): number {
   return b.kind === "solo" && b.included > 0 ? b.included : SOLO_INCLUDED_CREDITS;
 }
@@ -514,14 +525,17 @@ export function balanceView(b: KIFFBalance, lang: Lang = "en", ranLately = true)
   let words: string, detail: string | null = null, warning: string | null = null, plan: string, home: string | null = null;
   switch (b.kind) {
     case "solo": {
-      const left = count(b.left);
-      words = waiting ? w.cr_solo_used_up : w.cr_solo_left(c(left));
+      // KIFF's left holds the packs too, and packs never expire: the plan's line says the plan's own credits this period,
+      // and the packs are their own line.
+      const name = planName(b, lang);
+      const left = Math.max(0, count(b.left) - count(b.packs_left));
+      words = waiting ? w.cr_plan_used_up(name) : w.cr_plan_left(name, c(left));
       const parts: string[] = [];
-      if (count(b.packs_left) > 0) parts.push(w.cr_packs_part(c(count(b.packs_left))));
+      if (count(b.packs_left) > 0) parts.push(w.cr_packs_left(c(count(b.packs_left))));
       if (count(b.over) > 0) parts.push(w.cr_over_part(c(count(b.over))));
       detail = parts.length ? parts.join(" · ") : null;
       if (b.state === "warning") warning = b.can_buy?.packs ? w.cr_solo_warn_pack(p) : endSentence(w.cr_solo_warn_wait(p, startsAgain(b, lang)));
-      plan = waiting ? w.cr_solo_plan_waiting : w.cr_solo_plan_left(c(left));
+      plan = waiting ? w.cr_plan_waiting(name) : w.cr_plan_line_left(name, c(left));
       if (b.state === "warning") home = w.cr_solo_home(p);
       break;
     }

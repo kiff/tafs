@@ -412,9 +412,12 @@ the spend limit, which the samples here leave out:
 - `meter_pct` is how much is used, 0 to 100, for a bar. On Solo, it's of the period's included
   credits and packs. On Company, it's of the included credits until they're used, then of the spend
   limit. It's `null` where nothing bounds it: an agreement, internal, or no plan.
-- `words` is the balance's line, and `detail` its second line, or `null`. On Solo, `detail` is the
-  packs' credits, which never expire, and any credits a run used past the balance, which aren't
-  charged. On Company, it's what comes after the included credits: up to the spend limit, on this
+- `words` is the balance's line, and `detail` its second line, or `null`. On Solo, `words` names the
+  plan bought, untranslated (Solo, Solo Plus or Solo Max by KIFF's `tier`, or "Your plan" when KIFF
+  gives none this knows), with that plan's own credits left this period: KIFF's `left` minus
+  `packs_left`. `detail` is the packs' credits on their own, "{credits} in packs, which never
+  expire", and any credits a run used past the balance, which aren't charged. `plan_line` names the
+  same plan and credits. On Company, it's what comes after the included credits: up to the spend limit, on this
   period's invoice.
 - `warning` is `null` below 80%. From 80%, and while waiting, it says what happens next and who can
   change it.
