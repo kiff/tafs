@@ -568,6 +568,12 @@ describe("a checkout pay's rules are its purchase rule", () => {
       const off = rulesAgreement(shown(sydney, [...syd, ...lines(extra)]));
       expect(off.state === "agreed" && off.payLineOff, extra).toMatchObject({ text: extra, figure: 2000 });
     }
+    // On the address's own line too: each field is cut once, where the address writes it.
+    for (const tail of [", and at most 2000 purchases a month", ", up to 2000 a month", ", up to 2000 EUR a week", ", up to EUR 2000 a week", ", up to €2000 a week"]) {
+      const said = "Delivered only to 1 George Street, 2000 Sydney" + tail;
+      const off = rulesAgreement(shown(sydney, [...run1.slice(0, 4), ...lines(said)]));
+      expect(off.state === "agreed" && off.payLineOff, tail).toMatchObject({ text: said, figure: 2000 });
+    }
     // Read whole or not at all: on another tool, a field missing, a country's name. The notice carries no rules.
     for (const rules of [[{ tool: "browse_checkout", over: "ask", deliver_to: lyon }], [{ ...delivered[1]!, deliver_to: { ...lyon, postal_code: undefined } }],
       [{ ...delivered[1]!, deliver_to: { ...lyon, country: "France" } }], [{ ...delivered[1]!, deliver_to: { ...lyon, line1: "12 rue\nBât. B" } }]]) {

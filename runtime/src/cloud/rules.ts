@@ -102,9 +102,26 @@ function addressLineOf(a: CardAddress, lines: readonly string[]): { at: number }
   return { missing };
 }
 
-/** The line that writes an address with its words taken out, so their numbers are never read as figures. */
+/** Where a line writes a field as its own words: [start, end) of each place. */
+function addressAt(value: string, line: string): Array<[number, number]> {
+  return [...line.matchAll(addressPattern(value))].map((m) => [m.index, m.index + m[0].length] as [number, number]);
+}
+
+/**
+ * The line that writes an address with its words taken out, so their numbers are never read as figures: each field
+ * once, where it's written as its own words nearest the address's first line, never a figure elsewhere on the line that
+ * only equals a postcode or a city.
+ */
 function cutAddress(a: CardAddress | undefined, line: string): string {
-  return addressFields(a).reduce((t, f) => t.replace(addressPattern(f.value), " "), line);
+  if (!a) return line;
+  const anchor = addressAt(a.line1.trim(), line)[0]?.[0];
+  const spans: Array<[number, number]> = [];
+  for (const f of addressFields(a)) {
+    const free = addressAt(f.value, line).filter(([s, e]) => !spans.some(([x, y]) => s < y && x < e));
+    const best = anchor === undefined ? free[0] : free.sort((p, q) => Math.abs(p[0] - anchor) - Math.abs(q[0] - anchor))[0];
+    if (best) spans.push(best);
+  }
+  return spans.sort((p, q) => q[0] - p[0]).reduce((t, [s, e]) => t.slice(0, s) + " " + t.slice(e), line);
 }
 
 /** What the conversation says of the rules: none shown, agreed (the newest agreement's), or shown and not agreed. */
