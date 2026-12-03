@@ -549,6 +549,7 @@
     <string name="chat_delete">מחיקה</string>
     <string name="chat_edit">עריכה</string>
     <string name="chat_edit_and_send">עריכה ושליחה</string>
+    <string name="chat_empty_cardless">אפשר לשאול את %1$s מה הוא עשה, או להגיד לו מה לעשות אחרת. בזמן הניסיון, KIFF דוחה כל פעולה שהוא מנסה, ושום דבר לא נשלח.</string>
     <string name="chat_empty_named">אפשר לשאול את %1$s מה הוא עשה, או להגיד לו מה לעשות אחרת. הוא נשאר בתוך ה-Card שלו. קריאה שהוא צריך שתאשר, משיחה או מריצה מתוזמנת, מופיעה גם כאן.</string>
     <string name="chat_empty_unnamed">אפשר לשאול אותו מה הוא עשה, או להגיד לו מה לעשות אחרת. הוא נשאר בתוך ה-Card שלו. קריאה שהוא צריך שתאשר, משיחה או מריצה מתוזמנת, מופיעה גם כאן.</string>
     <string name="chat_export_not_what_tafs_cloud">הייצוא הוא לא מה ש-tafs cloud שולח.</string>
@@ -2846,6 +2847,7 @@
     <string name="version_first_only">גרסה אחת עד כה. כשתשפר אותו, כל שינוי נשמר כאן.</string>
     <string name="version_go_back">חזרה</string>
     <string name="version_go_back_body">ה-Card של הניסיון של גרסה %1$s נעצר מיד, והשיחה הזו נמחקת. %2$s ממשיך לעבוד כפי שהוא.</string>
+    <string name="version_go_back_body_cardless">הניסיון של גרסה %1$s נעצר מיד, והשיחה הזו נמחקת. %2$s ממשיך לעבוד כפי שהוא.</string>
     <string name="version_go_back_title">לחזור לגרסה הפעילה?</string>
     <string name="version_guide_give_task">יש לתת לה משימה שמשתמשת בשינוי, כמו שהיית נותן ל-%1$s הפעיל.</string>
     <string name="version_guide_install_or_back">«התקנה» הופכת אותה לגרסה הפעילה; «חזרה» מסיימת את הניסיון.</string>
@@ -2855,6 +2857,7 @@
     <string name="version_guide_whats_new">מה חדש: %1$s</string>
     <string name="version_install">התקנה</string>
     <string name="version_install_body">גרסה %1$s נהיית הגרסה הפעילה, עם ה-Card שלה. השיחה הזו נמחקת.</string>
+    <string name="version_install_body_cardless">גרסה %1$s נהיית הגרסה הפעילה. השיחה הזו נמחקת.</string>
     <string name="version_install_this">התקנת הגרסה הזו</string>
     <string name="version_install_title">להתקין את גרסה %1$s?</string>
     <string name="version_install_unconfirmed">התקנת גרסה %1$s לא הושלמה: KIFF לא אישר את ה-Card שלה. %2$s ה-taf שלך לא רץ עד שתסיים או תבטל.</string>

@@ -15,6 +15,7 @@
   "chat.delete": "Hapus",
   "chat.edit": "Ubah",
   "chat.edit_and_send": "Ubah dan kirim",
+  "chat.empty_cardless": "Tanyakan kepada {taf} apa yang dilakukannya, atau katakan apa yang harus dilakukannya secara berbeda. Selama Anda mencobanya, KIFF menolak setiap tindakan yang dicobanya, dan tidak ada yang dikirim.",
   "chat.empty_named": "Tanyakan kepada {taf} apa yang dilakukannya, atau katakan apa yang harus dilakukannya secara berbeda. Ia tetap berada dalam Card-nya. Panggilan yang memerlukan persetujuan Anda, dari obrolan atau eksekusi terjadwal, juga muncul di sini.",
   "chat.empty_unnamed": "Tanyakan apa yang dilakukannya, atau katakan apa yang harus dilakukannya secara berbeda. Ia tetap berada dalam Card-nya. Panggilan yang memerlukan persetujuan Anda, dari obrolan atau eksekusi terjadwal, juga muncul di sini.",
   "chat.export_not_what_tafs_cloud": "Ekspor ini bukan yang dikirim tafs cloud.",

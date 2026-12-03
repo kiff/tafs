@@ -523,6 +523,7 @@
     <string name="chat_delete">Delete</string>
     <string name="chat_edit">Edit</string>
     <string name="chat_edit_and_send">Edit and send</string>
+    <string name="chat_empty_cardless">Ask %1$s what it did, or tell it what to do differently. While you try it, KIFF refuses every action it tries, and nothing is sent.</string>
     <string name="chat_empty_named">Ask %1$s what it did, or tell it what to do differently. It stays inside its Card. A call it needs you to approve, from a chat or a scheduled run, shows here too.</string>
     <string name="chat_empty_unnamed">Ask it what it did, or tell it what to do differently. It stays inside its Card. A call it needs you to approve, from a chat or a scheduled run, shows here too.</string>
     <string name="chat_export_not_what_tafs_cloud">The export isn\'t what tafs cloud sends.</string>
@@ -2773,6 +2774,7 @@
     <string name="version_first_only">One version so far. When you improve it, each change is kept here.</string>
     <string name="version_go_back">Go back</string>
     <string name="version_go_back_body">Version %3$s trial Card stops at once, and this chat is deleted. %2$s keeps working as it is.</string>
+    <string name="version_go_back_body_cardless">The trial of version %1$s stops at once, and this chat is deleted. %2$s keeps working as it is.</string>
     <string name="version_go_back_title">Go back to the live version?</string>
     <string name="version_guide_give_task">Give it a task that uses the change, as you would the live %1$s.</string>
     <string name="version_guide_install_or_back">Install makes it the live version; Go back ends the trial.</string>
@@ -2782,6 +2784,7 @@
     <string name="version_guide_whats_new">What\'s new: %1$s</string>
     <string name="version_install">Install</string>
     <string name="version_install_body">Version %1$s becomes the live version, with its Card. This chat is deleted.</string>
+    <string name="version_install_body_cardless">Version %1$s becomes the live version. This chat is deleted.</string>
     <string name="version_install_this">Install this version</string>
     <string name="version_install_title">Install version %1$s?</string>
     <string name="version_install_unconfirmed">Installing version %1$s didn\'t finish: KIFF didn\'t confirm its Card. %2$s Your taf doesn\'t run until you finish or cancel it.</string>

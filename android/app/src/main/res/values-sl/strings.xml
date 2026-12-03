@@ -575,6 +575,7 @@
     <string name="chat_delete">Izbriši</string>
     <string name="chat_edit">Uredi</string>
     <string name="chat_edit_and_send">Uredi in pošlji</string>
+    <string name="chat_empty_cardless">Vprašajte %1$s, kaj je naredil, ali mu povejte, kaj naj naredi drugače. Med preizkusom KIFF zavrne vsako dejanje, ki ga poskusi, in nič se ne pošlje.</string>
     <string name="chat_empty_named">Vprašajte %1$s, kaj je naredil, ali mu povejte, kaj naj naredi drugače. Ostane znotraj svoje Card. Tu se prikaže tudi klic, ki ga morate odobriti, iz klepeta ali načrtovanega zagona.</string>
     <string name="chat_empty_unnamed">Vprašajte ga, kaj je naredil, ali mu povejte, kaj naj naredi drugače. Ostane znotraj svoje Card. Tu se prikaže tudi klic, ki ga morate odobriti, iz klepeta ali načrtovanega zagona.</string>
     <string name="chat_export_not_what_tafs_cloud">Izvoz ni to, kar pošlje tafs cloud.</string>
@@ -2919,6 +2920,7 @@
     <string name="version_first_only">Zaenkrat ena različica. Ko ga izboljšate, se vsaka sprememba hrani tukaj.</string>
     <string name="version_go_back">Vrni se</string>
     <string name="version_go_back_body">Poskusna Card različice %1$s se takoj ustavi in ta klepet se izbriše. %2$s še naprej dela, kot dela.</string>
+    <string name="version_go_back_body_cardless">Preizkus različice %1$s se takoj ustavi in ta klepet se izbriše. %2$s še naprej dela, kot dela.</string>
     <string name="version_go_back_title">Se vrnem na aktivno različico?</string>
     <string name="version_guide_give_task">Dajte mu opravilo, ki uporabi spremembo, kot bi ga dali aktivnemu %1$s.</string>
     <string name="version_guide_install_or_back">Namesti jo naredi za aktivno različico; Vrni se konča preizkus.</string>
@@ -2928,6 +2930,7 @@
     <string name="version_guide_whats_new">Novo: %1$s</string>
     <string name="version_install">Namesti</string>
     <string name="version_install_body">Različica %1$s postane aktivna različica, s svojo Card. Ta klepet se izbriše.</string>
+    <string name="version_install_body_cardless">Različica %1$s postane aktivna različica. Ta klepet se izbriše.</string>
     <string name="version_install_this">Namesti to različico</string>
     <string name="version_install_title">Namestim različico %1$s?</string>
     <string name="version_install_unconfirmed">Namestitev različice %1$s se ni dokončala: KIFF ni potrdil njene Card. %2$s Vaš taf ne teče, dokler je ne dokončate ali prekličete.</string>

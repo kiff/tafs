@@ -15,6 +15,7 @@
   "chat.delete": "Ștergeți",
   "chat.edit": "Editați",
   "chat.edit_and_send": "Editați și trimiteți",
+  "chat.empty_cardless": "Întrebați-l pe {taf} ce a făcut sau spuneți-i ce să facă altfel. Cât timp îl încercați, KIFF refuză fiecare acțiune pe care o încearcă și nu se trimite nimic.",
   "chat.empty_named": "Întrebați-l pe {taf} ce a făcut sau spuneți-i ce să facă altfel. Rămâne în limitele Cardului său. Un apel pe care trebuie să-l aprobați, dintr-o conversație sau dintr-o rulare programată, apare și aici.",
   "chat.empty_unnamed": "Întrebați-l ce a făcut sau spuneți-i ce să facă altfel. Rămâne în limitele Cardului său. Un apel pe care trebuie să-l aprobați, dintr-o conversație sau dintr-o rulare programată, apare și aici.",
   "chat.export_not_what_tafs_cloud": "Exportul nu este ce trimite tafs cloud.",

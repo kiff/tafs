@@ -497,6 +497,7 @@
     <string name="chat_delete">Hapus</string>
     <string name="chat_edit">Ubah</string>
     <string name="chat_edit_and_send">Ubah dan kirim</string>
+    <string name="chat_empty_cardless">Tanyakan kepada %1$s apa yang dilakukannya, atau katakan apa yang harus dilakukannya secara berbeda. Selama Anda mencobanya, KIFF menolak setiap tindakan yang dicobanya, dan tidak ada yang dikirim.</string>
     <string name="chat_empty_named">Tanyakan kepada %1$s apa yang dilakukannya, atau katakan apa yang harus dilakukannya secara berbeda. Ia tetap berada dalam Card-nya. Panggilan yang memerlukan persetujuan Anda, dari obrolan atau eksekusi terjadwal, juga muncul di sini.</string>
     <string name="chat_empty_unnamed">Tanyakan apa yang dilakukannya, atau katakan apa yang harus dilakukannya secara berbeda. Ia tetap berada dalam Card-nya. Panggilan yang memerlukan persetujuan Anda, dari obrolan atau eksekusi terjadwal, juga muncul di sini.</string>
     <string name="chat_export_not_what_tafs_cloud">Ekspor ini bukan yang dikirim tafs cloud.</string>
@@ -2700,6 +2701,7 @@
     <string name="version_first_only">Baru satu versi. Saat Anda meningkatkannya, setiap perubahan disimpan di sini.</string>
     <string name="version_go_back">Kembali</string>
     <string name="version_go_back_body">Card uji coba versi %1$s langsung berhenti, dan obrolan ini dihapus. %2$s tetap bekerja seperti sekarang.</string>
+    <string name="version_go_back_body_cardless">Uji coba versi %1$s langsung berhenti, dan obrolan ini dihapus. %2$s tetap bekerja seperti sekarang.</string>
     <string name="version_go_back_title">Kembali ke versi yang aktif?</string>
     <string name="version_guide_give_task">Beri tugas yang memakai perubahan itu, seperti yang Anda berikan kepada %1$s yang aktif.</string>
     <string name="version_guide_install_or_back">Pasang menjadikannya versi aktif; Kembali mengakhiri uji coba.</string>
@@ -2709,6 +2711,7 @@
     <string name="version_guide_whats_new">Yang baru: %1$s</string>
     <string name="version_install">Pasang</string>
     <string name="version_install_body">Versi %1$s menjadi versi aktif, dengan Card miliknya. Obrolan ini dihapus.</string>
+    <string name="version_install_body_cardless">Versi %1$s menjadi versi aktif. Obrolan ini dihapus.</string>
     <string name="version_install_this">Pasang versi ini</string>
     <string name="version_install_title">Pasang versi %1$s?</string>
     <string name="version_install_unconfirmed">Pemasangan versi %1$s tidak selesai: KIFF tidak mengonfirmasi Card-nya. %2$s Taf Anda tidak berjalan sampai Anda menyelesaikan atau membatalkannya.</string>

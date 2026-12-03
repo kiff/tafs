@@ -1102,35 +1102,48 @@ class TafsCloud(
    * The answer says whether the check moved, or couldn't after the switch (`check_not_moved`).
    */
   suspend fun makeLive(id: String, version: Int, check: CheckMoved? = null): LiveAnswer =
-    makeLive(id, version, check?.let { it.tool to it.grant })
+    makeLive(id, version, check?.let { it.tool to it.grant }, null)
+
+  /**
+   * Makes a version with no Card draft live, signed: `kiff.request.v1` over this `POST …/live` and its exact body, as
+   * `KIFF-Device-Signature` carries it (docs/api.md, `…/live`). [sign] asks for the screen lock and builds the message only
+   * then, so the signed time is when the person confirmed; a prompt backed out of throws, and nothing is sent.
+   */
+  suspend fun makeLiveSigned(id: String, version: Int, check: CheckMoved?, tenant: String, sign: suspend (() -> ByteArray) -> String): LiveAnswer =
+    makeLive(id, version, check?.let { it.tool to it.grant }, tenant to sign)
 
   /**
    * Move the check (`check_not_moved`'s button): the read it named, sent back to the live version's `…/live`, which runs only
    * the move and switches nothing. 409 `check_changed` when what the check would read changed.
    */
   suspend fun retryCheckMove(id: String, version: Int, notMoved: CheckNotMoved): LiveAnswer =
-    makeLive(id, version, notMoved.tool to notMoved.grant)
+    makeLive(id, version, notMoved.tool to notMoved.grant, null)
 
-  private suspend fun makeLive(id: String, version: Int, read: Pair<String, String>?): LiveAnswer {
+  private suspend fun makeLive(id: String, version: Int, read: Pair<String, String>?, signed: Pair<String, suspend (() -> ByteArray) -> String>?): LiveAnswer {
     val body = kotlinx.serialization.json.buildJsonObject {
       if (read != null) put("check", kotlinx.serialization.json.buildJsonObject { put("tool", read.first); put("grant", read.second) })
     }
-    val sent = sendJson("POST", "/v1/tafs/${escaped(id)}/versions/$version/live", body)
+    val path = "/v1/tafs/${escaped(id)}/versions/$version/live"
+    val bytes = KiffClient.json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), body).toByteArray()
+    val sent = send("POST", path, bytes, signed?.let { (tenant, sign) -> signedRequest(tenant, "POST", path, bytes, sign) } ?: emptyMap())
     // A live answer that doesn't read changes nothing: the version is live, and the versions are read again.
     return runCatching { KiffClient.json.decodeFromString<LiveResponse>(String(sent)).answer }.getOrDefault(LiveAnswer())
   }
 
   // MARK: Trying a version (kiff/tafs#173)
 
-  /** The KIFF draft to confirm as version n's trial Card, signed by the phone. */
+  /**
+   * The KIFF draft to confirm as version n's trial Card, signed by the phone. This app can open a trial with no Card
+   * (`can=cardless`): for a version with no Card draft on a taf with no live Card, the answer is `draft: null, cardless: true`.
+   */
   suspend fun trialDraft(id: String, version: Int): TrialDraftResponse =
-    KiffClient.json.decodeFromString<TrialDraftResponse>(String(send("POST", "/v1/tafs/${escaped(id)}/versions/$version/try", "{}".toByteArray())))
+    KiffClient.json.decodeFromString<TrialDraftResponse>(String(send("POST", "/v1/tafs/${escaped(id)}/versions/$version/try?can=cardless", "{}".toByteArray())))
 
-  /** Opens the trial of version n, once KIFF has [draft] trying. 409 before that. */
-  suspend fun openTrial(id: String, version: Int, draft: String): OpenTrial {
+  /** Opens the trial of version n, once KIFF has [draft] trying (409 before that); with no [draft], a trial with no Card, which tafs cloud checks again. */
+  suspend fun openTrial(id: String, version: Int, draft: String?): OpenTrial {
     val body = kotlinx.serialization.json.buildJsonObject {
       put("n", version)
-      put("draft", draft)
+      if (draft != null) put("draft", draft)
     }
     return KiffClient.json.decodeFromString<TrialResponse>(String(sendJson("PUT", "/v1/tafs/${escaped(id)}/trial", body))).trial!!
   }
@@ -1143,12 +1156,35 @@ class TafsCloud(
     post("/v1/tafs/${escaped(id)}/trial/messages", mapOf("text" to text))
 
   /** Install: once the phone confirmed the trial's draft live in KIFF, that version goes live and the trial ends. 409 while KIFF hasn't confirmed it. */
-  suspend fun installTrial(id: String, check: CheckMoved? = null): InstalledTrial {
+  suspend fun installTrial(id: String, check: CheckMoved? = null): InstalledTrial = installTrial(id, check, null)
+
+  /**
+   * Installs a trial with no Card of its own, signed as `…/live` is for a version with no Card draft: `kiff.request.v1` over
+   * this `POST …/trial/install` and its exact body, in `KIFF-Device-Signature`. [sign] asks for the screen lock and builds the
+   * message only then; a prompt backed out of throws, and nothing is sent.
+   */
+  suspend fun installTrialSigned(id: String, check: CheckMoved?, tenant: String, sign: suspend (() -> ByteArray) -> String): InstalledTrial =
+    installTrial(id, check, tenant to sign)
+
+  private suspend fun installTrial(id: String, check: CheckMoved?, signed: Pair<String, suspend (() -> ByteArray) -> String>?): InstalledTrial {
     val body = kotlinx.serialization.json.buildJsonObject {
       if (check != null) put("check", kotlinx.serialization.json.buildJsonObject { put("tool", check.tool); put("grant", check.grant) })
     }
-    val r = KiffClient.json.decodeFromString<TrialInstalled>(String(sendJson("POST", "/v1/tafs/${escaped(id)}/trial/install", body)))
+    val path = "/v1/tafs/${escaped(id)}/trial/install"
+    val bytes = KiffClient.json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), body).toByteArray()
+    val sent = send("POST", path, bytes, signed?.let { (tenant, sign) -> signedRequest(tenant, "POST", path, bytes, sign) } ?: emptyMap())
+    val r = KiffClient.json.decodeFromString<TrialInstalled>(String(sent))
     return InstalledTrial(r.ended, r.checkNotMoved)
+  }
+
+  /** `KIFF-Device-Signature` over [method] [path] and its exact [body]: [sign] builds the message only once the person confirmed. */
+  private suspend fun signedRequest(tenant: String, method: String, path: String, body: ByteArray, sign: suspend (() -> ByteArray) -> String): Map<String, String> {
+    var signedAt = ""
+    val signature = sign {
+      signedAt = signingTime.next()
+      KiffClient.requestMessage(tenant, method, path, body, signedAt)
+    }
+    return mapOf("KIFF-Device-Signature" to "t=$signedAt,v1=$signature")
   }
 
   /** Go back: KIFF ends the trial Cards, the trial's chat is deleted, and the live version stays as it was. */

@@ -497,6 +497,7 @@
     <string name="chat_delete">ลบ</string>
     <string name="chat_edit">แก้ไข</string>
     <string name="chat_edit_and_send">แก้ไขและส่ง</string>
+    <string name="chat_empty_cardless">ถาม %1$s ว่ามันทำอะไรไป หรือบอกให้ทำต่างออกไป ระหว่างที่คุณทดลอง KIFF ปฏิเสธทุกการกระทำที่มันพยายามทำ และไม่มีอะไรถูกส่ง</string>
     <string name="chat_empty_named">ถาม %1$s ว่ามันทำอะไรไป หรือบอกให้ทำต่างออกไป มันอยู่ใน Card ของมันเสมอ การเรียกที่ต้องให้คุณอนุมัติ จากแชตหรือการทำงานตามกำหนดการ จะแสดงที่นี่ด้วย</string>
     <string name="chat_empty_unnamed">ถามมันว่ามันทำอะไรไป หรือบอกให้ทำต่างออกไป มันอยู่ใน Card ของมันเสมอ การเรียกที่ต้องให้คุณอนุมัติ จากแชตหรือการทำงานตามกำหนดการ จะแสดงที่นี่ด้วย</string>
     <string name="chat_export_not_what_tafs_cloud">ไฟล์ส่งออกไม่ใช่สิ่งที่ tafs cloud ส่งมา</string>
@@ -2700,6 +2701,7 @@
     <string name="version_first_only">ตอนนี้มีเวอร์ชันเดียว เมื่อคุณปรับปรุงมัน ทุกการเปลี่ยนแปลงจะถูกเก็บไว้ที่นี่</string>
     <string name="version_go_back">ย้อนกลับ</string>
     <string name="version_go_back_body">Card ทดลองของเวอร์ชัน %1$s จะหยุดทันที และแชตนี้จะถูกลบ %2$s ทำงานต่อตามที่เป็นอยู่</string>
+    <string name="version_go_back_body_cardless">การทดลองเวอร์ชัน %1$s จะหยุดทันที และแชตนี้จะถูกลบ %2$s ทำงานต่อตามที่เป็นอยู่</string>
     <string name="version_go_back_title">ย้อนกลับไปเวอร์ชันที่ใช้งานอยู่หรือไม่</string>
     <string name="version_guide_give_task">มอบงานที่ใช้การเปลี่ยนแปลงนี้ เหมือนที่คุณทำกับ %1$s ที่ใช้งานอยู่</string>
     <string name="version_guide_install_or_back">ติดตั้งทำให้เป็นเวอร์ชันที่ใช้งาน ย้อนกลับสิ้นสุดการทดลอง</string>
@@ -2709,6 +2711,7 @@
     <string name="version_guide_whats_new">มีอะไรใหม่: %1$s</string>
     <string name="version_install">ติดตั้ง</string>
     <string name="version_install_body">เวอร์ชัน %1$s จะกลายเป็นเวอร์ชันที่ใช้งานพร้อม Card ของมัน แชตนี้จะถูกลบ</string>
+    <string name="version_install_body_cardless">เวอร์ชัน %1$s จะกลายเป็นเวอร์ชันที่ใช้งาน แชตนี้จะถูกลบ</string>
     <string name="version_install_this">ติดตั้งเวอร์ชันนี้</string>
     <string name="version_install_title">ติดตั้งเวอร์ชัน %1$s หรือไม่</string>
     <string name="version_install_unconfirmed">การติดตั้งเวอร์ชัน %1$s ไม่เสร็จสิ้น: KIFF ไม่ได้ยืนยัน Card ของมัน %2$s taf ของคุณจะไม่ทำงานจนกว่าคุณจะทำให้เสร็จหรือยกเลิก</string>

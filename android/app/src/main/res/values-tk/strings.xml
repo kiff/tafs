@@ -523,6 +523,7 @@
     <string name="chat_delete">Pozuň</string>
     <string name="chat_edit">Redaktirläň</string>
     <string name="chat_edit_and_send">Redaktirläp iberiň</string>
+    <string name="chat_empty_cardless">%1$s-dan näme edendigini soraň, ýa-da oňa başgaça etmegi aýdyň. Siz synap görýärkäňiz, KIFF onuň synanyşýan her hereketini ret edýär, we hiç zat iberilmeýär.</string>
     <string name="chat_empty_named">%1$s-dan näme edendigini soraň, ýa-da oňa başgaça etmegi aýdyň. Ol öz Card-ynyň içinde galýar. Söhbetdeşlikden ýa-da meýilleşdirilen işlemeden tassyklamagyňyzy talap edýän çagyryş hem şu ýerde görünýär.</string>
     <string name="chat_empty_unnamed">Ondan näme edendigini soraň, ýa-da oňa başgaça etmegi aýdyň. Ol öz Card-ynyň içinde galýar. Söhbetdeşlikden ýa-da meýilleşdirilen işlemeden tassyklamagyňyzy talap edýän çagyryş hem şu ýerde görünýär.</string>
     <string name="chat_export_not_what_tafs_cloud">Eksport tafs cloud-yň iberýän zady däl.</string>
@@ -2773,6 +2774,7 @@
     <string name="version_first_only">Heniz bir wersiýa. Ony kämilleşdirenizde, her üýtgetme şu ýerde saklanýar.</string>
     <string name="version_go_back">Yzyna gaýdyň</string>
     <string name="version_go_back_body">%1$s wersiýanyň synag Card-y derrew durýar, we bu söhbetdeşlik pozulýar. %2$s häzirki ýaly işlemegini dowam etdirýär.</string>
+    <string name="version_go_back_body_cardless">%1$s wersiýanyň synagy derrew durýar, we bu söhbetdeşlik pozulýar. %2$s häzirki ýaly işlemegini dowam etdirýär.</string>
     <string name="version_go_back_title">Işjeň wersiýa gaýdýarsyňyzmy?</string>
     <string name="version_guide_give_task">Oňa üýtgetmäni ulanýan iş beriň, işjeň %1$s-a berşiňiz ýaly.</string>
     <string name="version_guide_install_or_back">Gurmak ony işjeň wersiýa edýär; Yzyna gaýdyň synagy gutarýar.</string>
@@ -2782,6 +2784,7 @@
     <string name="version_guide_whats_new">Täzelikler: %1$s</string>
     <string name="version_install">Guruň</string>
     <string name="version_install_body">%1$s wersiýa öz Card-y bilen işjeň wersiýa bolýar. Bu söhbetdeşlik pozulýar.</string>
+    <string name="version_install_body_cardless">%1$s wersiýa işjeň wersiýa bolýar. Bu söhbetdeşlik pozulýar.</string>
     <string name="version_install_this">Bu wersiýany guruň</string>
     <string name="version_install_title">%1$s wersiýany gurýarsyňyzmy?</string>
     <string name="version_install_unconfirmed">%1$s wersiýany gurmak gutarmady: KIFF onuň Card-yny tassyklamady. %2$s Siz gutarýançaňyz ýa-da ýatyrýançaňyz taf-yňyz işlemeýär.</string>

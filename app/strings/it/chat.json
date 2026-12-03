@@ -15,6 +15,7 @@
   "chat.delete": "Elimina",
   "chat.edit": "Modifica",
   "chat.edit_and_send": "Modifica e invia",
+  "chat.empty_cardless": "Chiedi a {taf} cosa ha fatto, o digli cosa fare diversamente. Mentre lo provi, KIFF rifiuta ogni azione che tenta, e non viene inviato nulla.",
   "chat.empty_named": "Chiedi a {taf} cosa ha fatto, o digli cosa fare diversamente. Resta entro la sua Card. Anche una chiamata che deve farti approvare, da una chat o da un'esecuzione pianificata, compare qui.",
   "chat.empty_unnamed": "Chiedigli cosa ha fatto, o digli cosa fare diversamente. Resta entro la sua Card. Anche una chiamata che deve farti approvare, da una chat o da un'esecuzione pianificata, compare qui.",
   "chat.export_not_what_tafs_cloud": "L'esportazione non corrisponde a ciò che invia tafs cloud.",

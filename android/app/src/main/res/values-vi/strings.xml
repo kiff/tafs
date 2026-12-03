@@ -497,6 +497,7 @@
     <string name="chat_delete">Xóa</string>
     <string name="chat_edit">Sửa</string>
     <string name="chat_edit_and_send">Sửa và gửi</string>
+    <string name="chat_empty_cardless">Hãy hỏi %1$s nó đã làm gì, hoặc bảo nó làm khác đi. Trong lúc bạn thử, KIFF từ chối mọi hành động mà nó thử, và không có gì được gửi.</string>
     <string name="chat_empty_named">Hãy hỏi %1$s nó đã làm gì, hoặc bảo nó làm khác đi. Nó luôn ở trong Card của mình. Một lượt gọi cần bạn phê duyệt, từ một cuộc trò chuyện hay một lượt chạy theo lịch, cũng hiện ở đây.</string>
     <string name="chat_empty_unnamed">Hãy hỏi nó đã làm gì, hoặc bảo nó làm khác đi. Nó luôn ở trong Card của mình. Một lượt gọi cần bạn phê duyệt, từ một cuộc trò chuyện hay một lượt chạy theo lịch, cũng hiện ở đây.</string>
     <string name="chat_export_not_what_tafs_cloud">Bản xuất này không phải thứ tafs cloud gửi.</string>
@@ -2700,6 +2701,7 @@
     <string name="version_first_only">Hiện mới có một phiên bản. Khi bạn cải thiện nó, mỗi thay đổi được giữ ở đây.</string>
     <string name="version_go_back">Quay lại</string>
     <string name="version_go_back_body">Card thử nghiệm của phiên bản %1$s dừng ngay, và cuộc trò chuyện này bị xóa. %2$s tiếp tục làm việc như hiện tại.</string>
+    <string name="version_go_back_body_cardless">Bản thử của phiên bản %1$s dừng ngay, và cuộc trò chuyện này bị xóa. %2$s tiếp tục làm việc như hiện tại.</string>
     <string name="version_go_back_title">Quay lại phiên bản đang chạy?</string>
     <string name="version_guide_give_task">Hãy giao cho nó một nhiệm vụ dùng đến thay đổi, như bạn làm với %1$s đang chạy.</string>
     <string name="version_guide_install_or_back">Cài đặt đưa nó thành phiên bản đang chạy; Quay lại kết thúc lần thử.</string>
@@ -2709,6 +2711,7 @@
     <string name="version_guide_whats_new">Có gì mới: %1$s</string>
     <string name="version_install">Cài đặt</string>
     <string name="version_install_body">Phiên bản %1$s trở thành phiên bản đang chạy, kèm Card của nó. Cuộc trò chuyện này bị xóa.</string>
+    <string name="version_install_body_cardless">Phiên bản %1$s trở thành phiên bản đang chạy. Cuộc trò chuyện này bị xóa.</string>
     <string name="version_install_this">Cài phiên bản này</string>
     <string name="version_install_title">Cài phiên bản %1$s?</string>
     <string name="version_install_unconfirmed">Việc cài phiên bản %1$s chưa hoàn tất: KIFF chưa xác nhận Card của nó. %2$s Taf của bạn không chạy cho đến khi bạn hoàn tất hoặc hủy.</string>

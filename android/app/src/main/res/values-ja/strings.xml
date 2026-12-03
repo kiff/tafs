@@ -497,6 +497,7 @@
     <string name="chat_delete">削除</string>
     <string name="chat_edit">編集</string>
     <string name="chat_edit_and_send">編集して送信</string>
+    <string name="chat_empty_cardless">%1$sに何をしたか尋ねたり、やり方を変えるよう伝えたりできます。試している間、KIFFは試みられたアクションをすべて拒否し、何も送信されません。</string>
     <string name="chat_empty_named">%1$sに何をしたか尋ねたり、やり方を変えるよう伝えたりできます。%1$sはCardの範囲内で動きます。チャットや予定された実行から承認が必要な呼び出しがあると、ここにも表示されます。</string>
     <string name="chat_empty_unnamed">何をしたか尋ねたり、やり方を変えるよう伝えたりできます。Cardの範囲内で動きます。チャットや予定された実行から承認が必要な呼び出しがあると、ここにも表示されます。</string>
     <string name="chat_export_not_what_tafs_cloud">エクスポートの内容がtafsクラウドから送られたものと一致しません。</string>
@@ -2700,6 +2701,7 @@
     <string name="version_first_only">まだバージョンは1つです。改善するたびに、変更がここに残ります。</string>
     <string name="version_go_back">元に戻す</string>
     <string name="version_go_back_body">バージョン%1$sの試用Cardはすぐに停止し、このチャットは削除されます。%2$sはそのまま動き続けます。</string>
+    <string name="version_go_back_body_cardless">バージョン%1$sの試用はすぐに停止し、このチャットは削除されます。%2$sはそのまま動き続けます。</string>
     <string name="version_go_back_title">適用中のバージョンに戻しますか？</string>
     <string name="version_guide_give_task">適用中の%1$sと同じように、変更を使うタスクを渡してください。</string>
     <string name="version_guide_install_or_back">「インストール」で適用中のバージョンになり、「元に戻す」で試用が終わります。</string>
@@ -2709,6 +2711,7 @@
     <string name="version_guide_whats_new">変更点：%1$s</string>
     <string name="version_install">インストール</string>
     <string name="version_install_body">バージョン%1$sがCardとともに適用中のバージョンになります。このチャットは削除されます。</string>
+    <string name="version_install_body_cardless">バージョン%1$sが適用中のバージョンになります。このチャットは削除されます。</string>
     <string name="version_install_this">このバージョンをインストール</string>
     <string name="version_install_title">バージョン%1$sをインストールしますか？</string>
     <string name="version_install_unconfirmed">バージョン%1$sのインストールは完了しませんでした：KIFFがCardを確認しませんでした。%2$s 完了するかキャンセルするまで、tafは動きません。</string>

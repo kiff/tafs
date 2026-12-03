@@ -575,6 +575,7 @@
     <string name="chat_delete">Smazat</string>
     <string name="chat_edit">Upravit</string>
     <string name="chat_edit_and_send">Upravit a odeslat</string>
+    <string name="chat_empty_cardless">Zeptejte se %1$s, co udělal, nebo mu řekněte, co dělat jinak. Během zkoušení KIFF odmítne každou akci, o kterou se pokusí, a nic se neodešle.</string>
     <string name="chat_empty_named">Zeptejte se %1$s, co udělal, nebo mu řekněte, co dělat jinak. Zůstává v rámci své Card. Zobrazí se tu i volání, které potřebuje vaše schválení, z chatu i z plánovaného běhu.</string>
     <string name="chat_empty_unnamed">Zeptejte se ho, co udělal, nebo mu řekněte, co dělat jinak. Zůstává v rámci své Card. Zobrazí se tu i volání, které potřebuje vaše schválení, z chatu i z plánovaného běhu.</string>
     <string name="chat_export_not_what_tafs_cloud">Export není to, co tafs cloud posílá.</string>
@@ -2919,6 +2920,7 @@
     <string name="version_first_only">Zatím jedna verze. Když ho vylepšíte, každá změna se uchová tady.</string>
     <string name="version_go_back">Vrátit se</string>
     <string name="version_go_back_body">Zkušební Card verze %1$s hned skončí a tento chat se smaže. %2$s dál pracuje jako dosud.</string>
+    <string name="version_go_back_body_cardless">Zkouška verze %1$s hned skončí a tento chat se smaže. %2$s dál pracuje jako dosud.</string>
     <string name="version_go_back_title">Vrátit se k aktivní verzi?</string>
     <string name="version_guide_give_task">Dejte mu úkol, který využije změnu, jako byste ho dali aktivnímu %1$s.</string>
     <string name="version_guide_install_or_back">Instalovat z ní udělá aktivní verzi; Vrátit se ukončí zkoušku.</string>
@@ -2928,6 +2930,7 @@
     <string name="version_guide_whats_new">Co je nového: %1$s</string>
     <string name="version_install">Instalovat</string>
     <string name="version_install_body">Verze %1$s se stane aktivní verzí, se svou Card. Tento chat se smaže.</string>
+    <string name="version_install_body_cardless">Verze %1$s se stane aktivní verzí. Tento chat se smaže.</string>
     <string name="version_install_this">Instalovat tuto verzi</string>
     <string name="version_install_title">Instalovat verzi %1$s?</string>
     <string name="version_install_unconfirmed">Instalace verze %1$s se nedokončila: KIFF nepotvrdil její Card. %2$s Váš taf neběží, dokud ji nedokončíte nebo nezrušíte.</string>

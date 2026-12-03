@@ -523,6 +523,7 @@
     <string name="chat_delete">Elimina</string>
     <string name="chat_edit">Edita</string>
     <string name="chat_edit_and_send">Edita i envia</string>
+    <string name="chat_empty_cardless">Pregunta a %1$s què ha fet, o digues-li què ha de fer diferent. Mentre el proves, KIFF rebutja cada acció que intenta i no s\'envia res.</string>
     <string name="chat_empty_named">Pregunta a %1$s què ha fet, o digues-li què ha de fer diferent. Es manté dins del seu Card. Una crida que necessita que aprovis, d\'un xat o d\'una execució programada, també apareix aquí.</string>
     <string name="chat_empty_unnamed">Pregunta-li què ha fet, o digues-li què ha de fer diferent. Es manté dins del seu Card. Una crida que necessita que aprovis, d\'un xat o d\'una execució programada, també apareix aquí.</string>
     <string name="chat_export_not_what_tafs_cloud">L\'exportació no és el que envia tafs cloud.</string>
@@ -2773,6 +2774,7 @@
     <string name="version_first_only">Fins ara hi ha una versió. Quan el millores, cada canvi es conserva aquí.</string>
     <string name="version_go_back">Torna enrere</string>
     <string name="version_go_back_body">El Card de prova de la versió %1$s s\'atura a l\'instant i aquest xat s\'elimina. %2$s continua funcionant tal com és.</string>
+    <string name="version_go_back_body_cardless">La prova de la versió %1$s s\'atura a l\'instant i aquest xat s\'elimina. %2$s continua funcionant tal com és.</string>
     <string name="version_go_back_title">Tornar a la versió activa?</string>
     <string name="version_guide_give_task">Dona-li una tasca que faci servir el canvi, com ho faries amb el %1$s actiu.</string>
     <string name="version_guide_install_or_back">Instal·la la converteix en la versió activa; Torna enrere acaba la prova.</string>
@@ -2782,6 +2784,7 @@
     <string name="version_guide_whats_new">Què hi ha de nou: %1$s</string>
     <string name="version_install">Instal·la</string>
     <string name="version_install_body">La versió %1$s passa a ser la versió activa, amb el seu Card. Aquest xat s\'elimina.</string>
+    <string name="version_install_body_cardless">La versió %1$s passa a ser la versió activa. Aquest xat s\'elimina.</string>
     <string name="version_install_this">Instal·la aquesta versió</string>
     <string name="version_install_title">Instal·lar la versió %1$s?</string>
     <string name="version_install_unconfirmed">La instal·lació de la versió %1$s no ha acabat: KIFF no n\'ha confirmat el Card. %2$s El teu taf no s\'executa fins que ho acabis o ho cancel·lis.</string>

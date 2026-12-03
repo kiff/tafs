@@ -142,7 +142,7 @@ data class BlockingRun(val run: String = "", val session: String = "", val statu
 data class OpenTrial(
   val id: String = "",
   val n: Int,
-  /** The KIFF draft trying as its Card. */
+  /** The KIFF draft trying as its Card; "" for a trial with no Card of its own ([cardless]). */
   val draft: String,
   /** Its chat, opened with the trial. */
   val session: String? = null,
@@ -155,13 +155,28 @@ data class OpenTrial(
   val changed: String? = null,
   @SerialName("try") val tryWith: String? = null,
   @Serializable(with = InstantAsString::class) val ends: Instant? = null,
+  /**
+   * A trial with no Card of its own (a taf that works only from its doors, docs/api.md): KIFF refuses every action it
+   * tries and nothing is sent. Its Install is /live's for a version with no Card draft, and Go back ends nothing in KIFF.
+   */
+  val cardless: Boolean = false,
+  /** tafs cloud's lines for a trial with no Card, in the person's language; the app writes none of its own. */
+  val words: List<String>? = null,
 )
 
 @Serializable
 internal data class TrialResponse(val trial: OpenTrial? = null)
 
 @Serializable
-data class TrialDraftResponse(val draft: String, @SerialName("check_moved") val checkMovedSent: JsonElement? = null) {
+data class TrialDraftResponse(
+  /** The KIFF draft to confirm as the trial's Card; null when the version is tried with no Card ([cardless]). */
+  val draft: String? = null,
+  @SerialName("check_moved") val checkMovedSent: JsonElement? = null,
+  /** No Card draft of its own on a taf with no live Card: the trial opens with no Card and nothing to confirm in KIFF. */
+  val cardless: Boolean = false,
+  /** tafs cloud's lines for the Try sheet of a trial with no Card, in the person's language. */
+  val words: List<String>? = null,
+) {
   /** Where the version's check moves as the trial's Install makes it live: shown before the confirmation, carried back with it. */
   val checkMoved: CheckMoved? get() = CheckMoved.of(checkMovedSent)
 }
