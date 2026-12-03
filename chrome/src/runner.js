@@ -51,15 +51,21 @@ function doneKey(run) {
 }
 
 /** How many fence rules a tab takes (`Runner.fence`), and their ids from a tab's first. */
-export const FENCE_RULES = 10 + SENSITIVE_LABELS_URLS.length;
+export const FENCE_RULES = 11 + SENSITIVE_LABELS_URLS.length;
 
 /**
  * Every request type a tab makes, named, for a rule that must match them all. Named, never `excludedResourceTypes: []`:
  * Chrome reads an empty exclusion as no types given and applies its default, which leaves out `main_frame`, so a form a page's
- * script submits went out. Each is in Chrome 116, the extension's minimum.
+ * script submits went out, and the page itself went without KIFF-User. Each is in Chrome 116, the extension's minimum.
  */
 export const REQUEST_TYPES = ["main_frame", "sub_frame", "stylesheet", "script", "image", "font", "object", "xmlhttprequest",
   "ping", "csp_report", "media", "websocket", "webtransport", "webbundle", "other"];
+
+/**
+ * What a run's tab says it is, after Chrome's own User-Agent: a taf never hides being an agent (work item 12, gap 2). Set
+ * on every request of the run's tab only, so the owner's own tabs say nothing new.
+ */
+export const KIFF_USER = "KIFF-User/1 (+https://agent.kiff.dev)";
 /** The ids, from a tab's first, of the rules a view act adds while it runs (`Runner.view`): the tab's sends, its site's service
  * worker's sends, and new WebSockets. A shared worker's sockets Chrome shows to no extension (docs/chrome.md). */
 const VIEW_RULES = [7, 8, 9];
@@ -84,6 +90,11 @@ function fenceOf(run) {
   const { granted, allowed } = fenceDomains(run.sites, run.allowed);
   return { granted, allowed, sensitive: [...SENSITIVE.sites], labels: SENSITIVE.labels.source, never: [...NEVER_OPENED], local: [...LOCAL_SUFFIXES] };
 }
+/** Chrome's own User-Agent, then `KIFF_USER`, once. */
+export const agentUA = (ua) => {
+  const own = String(ua || "").replace(/\s*KIFF-User\/\S+(?: \([^)]*\))?/g, "").trim();
+  return own ? `${own} ${KIFF_USER}` : KIFF_USER;
+};
 const fenceRange = (base) => Array.from({ length: FENCE_RULES }, (_, i) => base + i);
 
 /** How many addresses a tab's trail keeps for `back`. */
@@ -200,7 +211,9 @@ export class Runner {
    * `chrome` is the extension API (a fake in tests); `onChange(state)` hears every change the side panel shows.
    * `sleep` waits, so tests can run without real time.
    */
-  constructor({ chrome, onChange = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (key, sub) => (globalThis.chrome && globalThis.chrome.i18n ? globalThis.chrome.i18n.getMessage(key, sub) : ""), paired = () => null, now = () => Date.now(), shots = null, onHandAnswer = () => {}, onRunState = () => {}, doneStore = null, panel = null, drawnStore = null }) {
+  constructor({ chrome, onChange = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (key, sub) => (globalThis.chrome && globalThis.chrome.i18n ? globalThis.chrome.i18n.getMessage(key, sub) : ""), paired = () => null, now = () => Date.now(), shots = null, onHandAnswer = () => {}, onRunState = () => {}, doneStore = null, panel = null, drawnStore = null, userAgent = globalThis.navigator && globalThis.navigator.userAgent }) {
+    /** Chrome's own User-Agent, for the KIFF-User rule (`agentUA`). */
+    this.userAgent = userAgent;
     this.chrome = chrome;
     // The side panels (panels.js), from the service worker: `front({agentRun})` the tab a run started from a panel may join
     // ({windowId, tabId, off} or null, the page consent checked first), `isOpen(windowId)`, and `off()` the hosts the person
@@ -439,8 +452,13 @@ export class Runner {
    *   4. allow the sensitive sites the phone allowed by name, only within the grant's;
    *   5. block Chrome's own pages and the Web Store, which no grant opens, plain http, and any address with user info
    *      (`x@` before the host), which `refuseURL` refuses outright.
+   *   6. every request of the tab, of any type, says it's an agent: Chrome's own User-Agent with `KIFF_USER` after it. It's the
+   *      highest, since Chrome drops a header rule below a matching allow; it blocks nothing and allows nothing. Only that
+   *      header says it: the page's `navigator.userAgent` and Chrome's client hints stay Chrome's own, and a site's service
+   *      worker, which sends with no tab, sends without it (marking those would mark the owner's own visits to that site).
    * Their ids, from the tab's first (`fenceRange`): 0 block all, 1 the grant, 2 the sensitive sites, 3 the allowance, 4 Chrome's
-   * own pages, 5 http, 6 user info, 7 to 9 kept for a view act's send blocks (`view`), then one for each of the label patterns.
+   * own pages, 5 http, 6 user info, 7 to 9 kept for a view act's send blocks (`view`), then one for each of the label patterns,
+   * then the KIFF-User rule.
    * A domain matches a site and its subdomains, as `within` does, so a grant of example.com never lets bank.example.com through,
    * nor google.com accounts.google.com. A pattern Chrome can't hold fails the fence, so the tab is never left unfenced
    * (`fenceFailed`). onBeforeNavigate stays as the record of a refused move and a backstop, not the guard.
@@ -465,6 +483,11 @@ export class Runner {
     rules.push({ id: ids[5], priority: 5, action: { type: "block" }, condition: { ...on, regexFilter: "^http://" } });
     rules.push({ id: ids[6], priority: 5, action: { type: "block" }, condition: { ...on, regexFilter: USER_INFO } });
     SENSITIVE_LABELS_URLS.forEach((regexFilter, i) => rules.push({ id: ids[10 + i], priority: 3, action: { type: "block" }, condition: { ...on, regexFilter } }));
+    rules.push({
+      id: ids[10 + SENSITIVE_LABELS_URLS.length], priority: 6,
+      action: { type: "modifyHeaders", requestHeaders: [{ header: "user-agent", operation: "set", value: agentUA(this.userAgent) }] },
+      condition: { tabIds: [tabId], resourceTypes: REQUEST_TYPES },
+    });
     await dnr.updateSessionRules({ removeRuleIds: ids, addRules: rules });
   }
 
