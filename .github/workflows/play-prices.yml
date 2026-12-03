@@ -39,6 +39,8 @@ jobs:
         working-directory: android
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # Before any token exists: only from main, the script never names Play's charming or migrating calls, and its tests pass.
       - name: The price script is the reviewed one
         env:
