@@ -1,5 +1,5 @@
 {
-  "about": "GET /v1/offering?channel=apple (KIFF; by hand, as data, until KIFF writes it from its own test, then copied here byte for byte): what the App Store sells this account, with no plan, in English. Items are in display order, plans first; only those on sale in this channel and country are listed. No price anywhere: the store's own local price string fills the button and the per-1,000 figure. bar_pct is the plan's credits as a share of the largest plan listed (at least 2). A field that doesn't apply is absent, never null: badge and badge_key on a plan with none, once on a pack sold any number of times, change on a first purchase. featured is true on the one plan a plan screen opens on (outlined on the iPad and the desktop): Solo Plus while it's listed here, and no plan when it isn't, so the screen opens on the first plan listed. billed_by is who bills the account's plan (stripe, apple, google or contract), absent with no plan. A plan the account isn't on carries change and change_note in every channel that bills the plan: on the App Store and Google Play a Choose buys the other product in the same subscription group from inside the app, so the button stays Choose; google_replacement goes with change in the google channel (the replacement mode the app passes to Play). In a channel that doesn't bill the account's plan, no plan carries change, and words.billed_elsewhere is drawn in place of the plans' buttons; packs stay on sale. manage_url is the store's subscriptions page when this channel's store bills the plan, absent otherwise (on the web, the apps open POST /v1/me/billing-portal as today).",
+  "about": "GET /v1/offering?channel=apple (KIFF; by hand, as data, until KIFF writes it from its own test, then copied here byte for byte): what the App Store sells this account, with no plan, in English. Items are in display order, plans first; with no plan there are no packs, since a pack is sold only while a Solo plan runs; only those on sale in this channel and country are listed. No price anywhere: the store's own local price string fills the button and the per-1,000 figure. bar_pct is the plan's credits as a share of the largest plan listed (at least 2). A field that doesn't apply is absent, never null: badge and badge_key on a plan with none, once on a pack sold any number of times, change on a first purchase. featured is true on the one plan a plan screen opens on (outlined on the iPad and the desktop): Solo Plus while it's listed here, and no plan when it isn't, so the screen opens on the first plan listed. billed_by is who bills the account's plan (stripe, apple, google or contract), absent with no plan. A plan the account isn't on carries change and change_note in a store channel that bills the plan: on the App Store and Google Play a Choose buys the other product in the same subscription group from inside the app, so the button stays Choose; google_replacement goes with change in the google channel (the replacement mode the app passes to Play). In a channel that doesn't bill the account's plan, no plan carries change, and words.billed_elsewhere is drawn in place of the plans' buttons; packs stay on sale. manage_url is the store's subscriptions page when this channel's store bills the plan, absent otherwise (on the web, the apps open POST /v1/me/billing-portal as today). Every file shows the shape as if each item were on sale in its channel; KIFF's sold switches decide what's listed. buy is true on an item this account can buy in this channel now, and absent on one it can't (the current plan; any plan in a channel that doesn't bill the account's plan; another plan while kiff.dev bills one, since the billing portal doesn't switch plans): a card without buy draws no Buy. words carries only lines that depend on the account or the channel; the view's fixed labels (a month, VAT included; per 1,000; What you get; Current plan; the Buy template; Compare plans) are the apps' own words.",
   "answer": {
     "channel": "apple",
     "store": "apple",
@@ -20,6 +20,7 @@
           "Packs of credits on top, when a month runs out"
         ],
         "product": "bot.tafs.solo.monthly",
+        "buy": true,
         "current": false
       },
       {
@@ -38,6 +39,7 @@
           "Packs of credits on top, when a month runs out"
         ],
         "product": "bot.tafs.soloplus.monthly",
+        "buy": true,
         "current": false,
         "badge": "New",
         "badge_key": "plan_badge_new",
@@ -59,39 +61,14 @@
           "Packs of credits on top, when a month runs out"
         ],
         "product": "bot.tafs.solomax.monthly",
+        "buy": true,
         "current": false,
         "badge": "Best value",
         "badge_key": "plan_badge_best_value"
-      },
-      {
-        "id": "credits-500",
-        "kind": "pack",
-        "name": "500 credits",
-        "credits": 500,
-        "line": "500 credits",
-        "product": "bot.tafs.credits.500"
-      },
-      {
-        "id": "credits-1500",
-        "kind": "pack",
-        "name": "1,500 credits",
-        "credits": 1500,
-        "line": "1,500 credits",
-        "product": "bot.tafs.credits.1500"
-      },
-      {
-        "id": "credits-5000",
-        "kind": "pack",
-        "name": "5,000 credits",
-        "credits": 5000,
-        "line": "5,000 credits",
-        "product": "bot.tafs.credits.5000"
       }
     ],
     "words": {
-      "renews": "Renews monthly until you cancel in your App Store subscriptions. Unused credits don't roll over; packs never expire.",
-      "packs_title": "Packs of credits",
-      "packs_sub": "For when a month runs out, on any Solo plan. Packs never expire."
+      "renews": "Renews monthly until you cancel in your App Store subscriptions. Unused credits don't roll over; packs never expire."
     }
   }
 }
