@@ -31,7 +31,26 @@ data class Offering(
   val packs: List<OfferItem> get() = items.filter { it.kind == OfferItem.PACK }
 
   /** The plan a picker opens on: the one KIFF features, else the current one, else the first. Never a guess of the app's own. */
-  val opening: OfferItem? get() = plans.firstOrNull { it.featured } ?: plans.firstOrNull { it.current } ?: plans.firstOrNull()
+  val opening: OfferItem? get() = plans.firstOrNull { it.featured } ?: plans.firstOrNull()
+
+  /**
+   * Whether buying [item] replaces a plan the account has, rather than starting one: KIFF names what changing to it does
+   * ([OfferItem.change]), bills the plan on Google Play, or marks a plan current. Then Play's purchase must replace that plan's
+   * subscription, never start a second one beside it.
+   */
+  fun replaces(item: OfferItem): Boolean =
+    item.kind == OfferItem.PLAN && (item.change != null || billedBy == "google" || plans.any { it.current })
+
+  /**
+   * Whether a card may draw Choose for [item]: KIFF's `buy`, not the plan the account is on, no other store billing it, KIFF's
+   * product; and where it replaces a plan, the current plan's product and a replacement mode this app knows. What the purchase
+   * itself needs besides (Play's price, Play's token for the old subscription) is checked when it's tapped.
+   */
+  fun buyable(item: OfferItem): Boolean {
+    if (!item.buy || item.current || billedElsewhere || item.product == null) return false
+    return !replaces(item) ||
+      (bot.tafs.app.billing.Replacement.mode(item.googleReplacement) != null && plans.firstOrNull { it.current }?.product != null)
+  }
 
   /** Another channel bills the plan: KIFF's line says where it's changed, and nothing is bought here as a plan. */
   val billedElsewhere: Boolean get() = billedBy != null && billedBy != store && words.billedElsewhere != null

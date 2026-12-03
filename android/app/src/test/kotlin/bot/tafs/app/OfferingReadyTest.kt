@@ -39,6 +39,10 @@ class OfferingReadyTest {
     assertEquals(listOf(4, 25, 100), o.plans.map { it.barPct })
     // The card that opens first is the one KIFF features.
     assertEquals("solo_plus", o.opening?.id)
+    // With none featured, the first plan listed (the contract, iOS), never the current one ahead of it.
+    val unfeatured = o.items.map { it.copy(featured = false) }
+    val maxFirst = o.copy(items = unfeatured.filter { it.id == "solo_max" } + unfeatured.filterNot { it.id == "solo_max" })
+    assertEquals("solo_max", maxFirst.opening?.id)
     // Play's own subscriptions page, only because Play bills this plan; and Play's own renewal line.
     assertEquals("google", o.billedBy)
     assertTrue(o.manageUrl!!.startsWith("https://play.google.com/"))

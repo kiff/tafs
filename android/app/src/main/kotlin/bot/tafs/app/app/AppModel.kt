@@ -10577,26 +10577,38 @@ class AppModel(
     val offering = _planAndReady.value.offering ?: return
     val item = offering.items.firstOrNull { it.id == itemId } ?: return
     val product = item.product ?: return
-    if (!item.buy || item.current || offering.billedElsewhere || product !in s.storeProducts) return
+    if (!offering.buyable(item) || product !in s.storeProducts) return
     val token = s.usage?.store?.appAccountToken ?: return
     val current = offering.plans.firstOrNull { it.current }
-    val change = if (item.kind != bot.tafs.app.kiff.OfferItem.PLAN || current == null) null else {
-      val mode = bot.tafs.app.billing.Replacement.mode(item.googleReplacement) ?: return
-      val old = current.product ?: return
-      val oldToken = purchases.currentSubscription(old, token)
-      if (oldToken == null) {
-        _state.update { it.copy(purchaseNote = PurchaseNote(product, Words.Billing.playCouldntRead)) }
+    val refused = { _state.update { it.copy(purchaseNote = PurchaseNote(product, Words.Billing.playCouldntRead)) } }
+    // A plan bought where the account already has one replaces Play's subscription, never starts a second one beside it. KIFF
+    // says so by naming what changing to it does ([OfferItem.change]), by billing the plan on Google Play, or by marking a plan
+    // current. Then the current plan's product, Play's token for it on this account, and KIFF's replacement mode are all needed:
+    // without any of them nothing is bought (KIFF can leave the current plan out of what's on sale; qa 3 Dec).
+    val change = if (!offering.replaces(item)) null else {
+      val mode = bot.tafs.app.billing.Replacement.mode(item.googleReplacement)
+      val old = current?.product
+      val oldToken = old?.let { purchases.currentSubscription(it, token) }
+      if (mode == null || oldToken == null) {
+        refused()
         return
       }
       bot.tafs.app.billing.PlanChange(oldToken, mode)
     }
     _state.update { it.copy(tasksMessage = null, purchaseNote = null, buying = product) }
     val outcome = purchases.buy(product, token, change = change)
-    // A downgrade Play makes at the renewal: KIFF's own line for it says when.
-    val words = if (outcome == PurchaseOutcome.Scheduled) item.changeNote else buyWords(outcome)
-    _state.update { it.copy(buying = null, purchaseNote = words?.let { w -> PurchaseNote(product, w, offersRestore = outcome is PurchaseOutcome.NotRecorded) }) }
     refreshUsage()
+    // Solo bought from its card: "Solo is on" once KIFF reads it so, as Solo's own button says it (the owner's gap 1). A downgrade
+    // Play makes at the renewal: KIFF's own line for it says when. Anything else, the purchase's own words.
+    val soloOn = outcome == PurchaseOutcome.Done && product == _state.value.usage?.store?.googleSoloProduct &&
+      _state.value.balance?.balance?.let { it.offers("packs") && !it.offers("solo") } == true
+    val words = if (outcome == PurchaseOutcome.Scheduled) item.changeNote else buyWords(outcome)
+    _state.update {
+      if (soloOn) it.copy(buying = null, purchaseNote = PurchaseNote(PurchaseNote.SOLO_ON, Words.Billing.soloOn))
+      else it.copy(buying = null, purchaseNote = words?.let { w -> PurchaseNote(product, w, offersRestore = outcome is PurchaseOutcome.NotRecorded) })
+    }
   }
+
 
   /** Brings back this Google account's purchases not finished yet, and sends each to KIFF. */
   suspend fun restorePurchases() {

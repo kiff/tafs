@@ -18,6 +18,7 @@ import bot.tafs.app.model.Res
 import bot.tafs.app.views.PLAN_CARDS_NONE
 import bot.tafs.app.views.PlanCards
 import bot.tafs.app.views.planBuyTag
+import bot.tafs.app.views.planTrialTag
 import bot.tafs.app.views.planCardTag
 import bot.tafs.app.views.planSwitchTag
 import java.io.File
@@ -101,6 +102,27 @@ class PlanCardsTest {
     compose.setContent { TafsTheme { PlanCards(o, products, buying = null, onBuy = {}) } }
     compose.onNodeWithText(o.words.billedElsewhere!!).assertIsDisplayed()
     o.plans.filterNot { it.current }.forEach { compose.onAllNodesWithTag(planBuyTag(it.id)).assertCountEquals(0) }
+  }
+
+  /** A free trial Play lists for this person is said beside Choose, in the words Solo's page always used. */
+  @Test fun aTrialPlayListsIsSaidBesideChoose() {
+    val o = offering("kiff-offering-google")
+    val trial = products + ("bot.tafs.soloplus.monthly" to products.getValue("bot.tafs.soloplus.monthly").copy(period = "month", freeTrial = "1 week"))
+    compose.setContent { TafsTheme { PlanCards(o, trial, buying = null, onBuy = {}) } }
+    compose.onNodeWithTag(planTrialTag("solo_plus")).assertIsDisplayed()
+    compose.onNodeWithTag(planBuyTag("solo_plus")).assertIsDisplayed()
+    compose.onNodeWithTag(planSwitchTag("solo_max")).performClick()
+    compose.waitForIdle()
+    compose.onAllNodesWithTag(planTrialTag("solo_max")).assertCountEquals(0)
+  }
+
+  /** KIFF left the current plan out but names a change: no Choose, since nothing could be replaced (it would buy a second plan). */
+  @Test fun aChangeWithNoCurrentPlanListedHasNoChoose() {
+    val full = offering("kiff-offering-google")
+    val o = full.copy(items = full.items.filterNot { it.current })
+    compose.setContent { TafsTheme { PlanCards(o, products, buying = null, onBuy = {}) } }
+    compose.onNodeWithTag(planCardTag("solo_plus")).assertIsDisplayed()
+    compose.onAllNodesWithTag(planBuyTag("solo_plus")).assertCountEquals(0)
   }
 
   @Test fun nothingOnSaleIsKiffsLine() {

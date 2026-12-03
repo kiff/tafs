@@ -245,17 +245,23 @@ The owner's approved 1.2 screens, drawn from KIFF's and tafs cloud's reads; the 
 **Choose a plan** (`PlanCards`), in Plan & usage where KIFF's offering (`GET /v1/offering?channel=google`,
 `contracts/kiff-offering-*.json`, `KiffClient.offering`) lists plans; otherwise the plan rows as before (`PlansPanel`).
 - One card at a time: a switch names each plan KIFF lists, a swipe changes it too, and dots say which is open. It opens
-  on the plan KIFF features (`featured`), else the current one, else the first (`Offering.opening`).
+  on the plan KIFF features (`featured`), else the first listed (`Offering.opening`), as the contract and iOS do.
 - A card draws KIFF's name, badge, who-line, credits line and bar (`bar_pct`, KIFF's share against the largest plan),
   and what's included; Play's price for this person with KIFF's `words.per_month` beside it ("a month", or "a month,
   VAT included" only where KIFF says so for the country); and the price per 1,000 credits (`PlanPrice.perThousand`):
   Play's paid amount (`priceAmountMicros`) over KIFF's credits, rounded half up at the currency's ISO 4217 minor digits
   (none for JPY and KRW), with 1,000 in the locale's digits. No amount or an unknown currency: no per-1,000 line.
-- **Choose {plan} · {price} a month** shows only where KIFF marks the item `buy`, Play lists its product with a price,
-  and the person manages billing. The plan the account is on says **Current plan**. A plan another channel bills shows
+- **Choose {plan} · {price} a month** shows only where tapping it would buy (`Offering.buyable`): KIFF marks the item
+  `buy`, Play lists its product with a price, the person manages billing, and, where the item replaces a plan, KIFF
+  lists the current plan's product and a replacement mode this app knows. A free trial Play lists for this person is
+  said beside it in Solo's own words (`UsageWords.soloTerms`, "{trial} free, then {price}…"). The plan the account is on says **Current plan**. A plan another channel bills shows
   KIFF's `words.billed_elsewhere` and no Choose. Nothing on sale shows `words.none`. KIFF's renewal line is under the cards.
-- Choose buys through Play (`AppModel.buyOffered`); a change from the current plan replaces Play's own subscription in
-  KIFF's `google_replacement` mode, and a mode this app doesn't know buys nothing. With the cards shown, Solo is chosen
+- Choose buys through Play (`AppModel.buyOffered`). An item replaces a plan (`Offering.replaces`) when it names a
+  `change`, when Play bills the account's plan (`billed_by: google`), or when a plan is current. It then replaces Play's
+  own subscription in KIFF's `google_replacement` mode, using Play's token for the current plan's product on this
+  account. With no current plan listed (KIFF leaves out a plan whose sale is switched off), no token, or a mode this app
+  doesn't know, nothing is bought ("Google Play couldn't be read."), never a second subscription beside the first
+  (`OfferBuyTest`). Solo bought from its card says "Solo is on" once KIFF reads it so, as Solo's own button does. With the cards shown, Solo is chosen
   there and the buy panel keeps the packs.
 - The app sends Play's billing country (`BillingClient.getBillingConfigAsync`, two capitals only) as `?country=`, for
   KIFF's words alone; it never changes what's sold or charged.
