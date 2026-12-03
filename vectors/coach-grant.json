@@ -729,7 +729,8 @@
         "trial": {
           "n": 3,
           "ended": true,
-          "refused": 0
+          "refused": 0,
+          "calls": 4
         },
         "n": 3,
         "money": false,
@@ -749,7 +750,8 @@
         "trial": {
           "n": 3,
           "ended": true,
-          "refused": 0
+          "refused": 0,
+          "calls": 4
         },
         "n": 3,
         "money": false,
@@ -769,7 +771,8 @@
         "trial": {
           "n": 3,
           "ended": true,
-          "refused": 0
+          "refused": 0,
+          "calls": 4
         },
         "n": 3,
         "money": false,
@@ -786,7 +789,8 @@
         "trial": {
           "n": 3,
           "ended": true,
-          "refused": 0
+          "refused": 0,
+          "calls": 4
         },
         "n": 3,
         "money": false,
@@ -806,7 +810,8 @@
         "trial": {
           "n": 3,
           "ended": true,
-          "refused": 0
+          "refused": 0,
+          "calls": 4
         },
         "n": 3,
         "money": false,
@@ -826,7 +831,8 @@
         "trial": {
           "n": 3,
           "ended": true,
-          "refused": 0
+          "refused": 0,
+          "calls": 4
         },
         "n": 3,
         "money": false,
@@ -846,7 +852,8 @@
         "trial": {
           "n": 3,
           "ended": true,
-          "refused": 0
+          "refused": 0,
+          "calls": 4
         },
         "n": 3,
         "money": false,
@@ -882,7 +889,8 @@
         "trial": {
           "n": 2,
           "ended": true,
-          "refused": 0
+          "refused": 0,
+          "calls": 4
         },
         "n": 3,
         "money": false,
@@ -902,6 +910,28 @@
         "trial": {
           "n": 3,
           "ended": false,
+          "refused": 0,
+          "calls": 4
+        },
+        "n": 3,
+        "money": false,
+        "busy": false
+      },
+      "expect": "no_clean_trial"
+    },
+    {
+      "name": "a trial that ran no call proves nothing",
+      "install": {
+        "granted": true,
+        "change": {
+          "kind": "words",
+          "confirm": "tap"
+        },
+        "draft": false,
+        "trial": {
+          "n": 3,
+          "ended": true,
+          "calls": 0,
           "refused": 0
         },
         "n": 3,
@@ -922,7 +952,8 @@
         "trial": {
           "n": 3,
           "ended": true,
-          "refused": 1
+          "refused": 1,
+          "calls": 4
         },
         "n": 3,
         "money": false,
@@ -942,7 +973,8 @@
         "trial": {
           "n": 3,
           "ended": true,
-          "refused": 0
+          "refused": 0,
+          "calls": 4
         },
         "n": 3,
         "money": true,
@@ -962,7 +994,8 @@
         "trial": {
           "n": 3,
           "ended": true,
-          "refused": 0
+          "refused": 0,
+          "calls": 4
         },
         "n": 3,
         "money": null,

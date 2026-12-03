@@ -282,8 +282,11 @@ export interface UnattendedInstall {
   change: { kind: "words" | "narrow" | "widen"; confirm: "tap" | "fingerprint" } | undefined;
   /** Whether the version carries a Card draft of its own. */
   draft: boolean;
-  /** A trial of this very version, as KIFF counts it: ended, and how many writes it refused. Undefined: none, or unread. */
-  trial: { n: number; ended: boolean; refused: number } | undefined;
+  /**
+   * A trial of this very version (its own sources and settings), as KIFF counts it: ended, how many calls it ran, and how
+   * many it refused, KIFF's and planque's alike. Undefined: none, or unread.
+   */
+  trial: { n: number; ended: boolean; calls: number; refused: number } | undefined;
   /** The version's number. */
   n: number;
   /** Whether a Card in force pays or buys (a money quantity, a payment or purchase action). Undefined: unread. */
@@ -304,7 +307,8 @@ export function unattendedInstall(i: UnattendedInstall): { unattended: true } | 
   if (!i.change) return wait("change_unread");
   if (i.draft) return wait("card_draft");
   if (i.change.kind !== "words" || i.change.confirm !== "tap") return wait("widens");
-  if (!i.trial || i.trial.n !== i.n || !i.trial.ended || i.trial.refused !== 0) return wait("no_clean_trial");
+  // A clean trial ran at least once: a trial that called nothing proves nothing.
+  if (!i.trial || i.trial.n !== i.n || !i.trial.ended || i.trial.calls < 1 || i.trial.refused !== 0) return wait("no_clean_trial");
   if (i.money === undefined) return wait("money_unread");
   if (i.money) return wait("money");
   return { unattended: true };
