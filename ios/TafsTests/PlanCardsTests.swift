@@ -75,7 +75,10 @@ final class PlanCardsTests: XCTestCase {
         XCTAssertTrue(cards.contains("offering.words.perMonth != nil || $0.subscription?.period != nil ? $0 : nil"))
         XCTAssertEqual(cards.components(separatedBy: "offering.words.perMonth != nil ||").count - 1, 1, "one check, for the cards and the terms alike")
         // An empty KIFF line never makes every line its credits line.
-        XCTAssertFalse(PlanCards.builds(item("plus", ["b"]), on: item("solo", ["a", "b"], line: "")))
+        // (KIFF's offering never decodes an item without a line, so it's made here directly.)
+        var noLine = Offering.Item(id: "solo", kind: .plan, name: "Solo", line: "", credits: 1)
+        noLine.included = ["a", "b"]
+        XCTAssertFalse(PlanCards.builds(item("plus", ["b"]), on: noLine))
     }
 
     private static let token = "6f1c2b9e-3a4d-4c1f-9e2a-1b2c3d4e5f60"
