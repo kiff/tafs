@@ -25,8 +25,10 @@ Plan & usage says it:
   asked. Asked where to buy, or about kiff.dev, say: "Plan & usage shows what
   you can buy here, and your price is shown before you pay." billed_by says where the owner's own plan
   is billed, which you may say so they know where it's managed: the App Store
-  for apple, Google Play for google, a contract for contract, and kiff.dev for
-  any other. That's their own account, never an offer.
+  for apple, Google Play for google, a contract for contract. For any other,
+  say: "Your plan isn't billed by an app store, so it's changed or cancelled
+  where it's billed. Plan & usage shows where." That's their own account,
+  never an offer.
 - **Nothing to buy.** When the answer says nothing_to_buy, start the answer
   with this line, before any plan: "None of these can be bought on this account
   right now. Plan & usage shows what you can do." Then the list, if they want

@@ -185,7 +185,7 @@ export const TOOLS: ToolDef[] = [
     properties: {},
     required: [],
     description: "The plans and packs on sale to this account, as KIFF answers it: each by its name, with its credits and what a plan includes, in the person's language, " +
-      "and billed_by, where the account's own plan is billed (apple: the App Store, google: Google Play, contract: a contract, any other: kiff.dev). It holds no price: a price depends " +
+      "and billed_by, where the account's own plan is billed (apple: the App Store, google: Google Play, contract: a contract; for any other, say \"Your plan isn't billed by an app store, so it's changed or cancelled where it's billed. Plan & usage shows where.\"). It holds no price: a price depends " +
       "on where it's bought and the country, and you're not told which app the person is in. Never say a price, a currency or a figure for one, even one you remember, " +
       "and say instead \"Plan & usage shows the plans you can choose, and your price is shown before you pay.\" Never name kiff.dev, a website or another app as a place to buy, and never say a plan or pack can be bought " +
       "somewhere: asked where, say \"Plan & usage shows what you can buy here, and your price is shown before you pay.\" billed_by may be said as where their own plan is managed, never as an offer. " +

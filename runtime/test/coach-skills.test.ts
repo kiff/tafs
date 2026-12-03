@@ -972,6 +972,9 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(flat).toContain("Never say a price, a currency or a figure for one, even one written below or in an earlier answer, and even when asked.");
     expect(flat).toContain('Say instead, once in that answer: "Plan & usage shows the plans you can choose, and your price is shown before you pay."');
     expect(flat).toContain('Asked where to buy, or about kiff.dev, say: "Plan & usage shows what you can buy here, and your price is shown before you pay."');
+    // A plan billed outside the stores is said without naming kiff.dev: Coach isn't told which app it's in.
+    expect(flat).toContain('For any other, say: "Your plan isn\'t billed by an app store, so it\'s changed or cancelled where it\'s billed. Plan & usage shows where."');
+    expect(flat).not.toContain("kiff.dev for any other");
     expect(flat).not.toMatch(/On kiff\.dev:|kiff\.dev\/pricing|€|app store, the price can differ/);
   });
 
