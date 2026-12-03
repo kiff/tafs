@@ -61,7 +61,7 @@ import bot.tafs.app.model.shortTime
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun UsageSheet(state: AppState, actions: AccountActions, onClose: () -> Unit) {
+fun UsageSheet(state: AppState, actions: AccountActions, planAndReady: bot.tafs.app.app.PlanAndReady = bot.tafs.app.app.PlanAndReady(), onClose: () -> Unit) {
   // Read on this screen: an earlier read isn't shown as now.
   var read by remember { mutableStateOf(false) }
   LaunchedEffect(Unit) { actions.refreshUsage(); read = true }
@@ -73,8 +73,15 @@ fun UsageSheet(state: AppState, actions: AccountActions, onClose: () -> Unit) {
     }
     BalancePanel(state, actions)
     val usage = state.usage
-    if (state.mode == Mode.kiff) usage?.let { PlansPanel(it, state.managesBilling, state, actions) }
-    if (usage != null && state.offersPurchases) BuyPanel(usage, state, actions)
+    // KIFF's offering (app 1.2): the plans one card at a time. A KIFF without it, or with no plan listed here, keeps the rows.
+    val offering = planAndReady.offering?.takeIf { state.mode == Mode.kiff && it.plans.isNotEmpty() }
+    if (offering != null) Panel {
+      val scope = rememberCoroutineScope()
+      Eyebrow(Words.Usage.choosePlan)
+      PlanCards(offering, state.storeProducts, state.buying, buys = state.managesBilling && state.offersPurchases, onBuy = { scope.launch { actions.buyOffered(it.id) } })
+      offering.plans.mapNotNull { it.product }.forEach { PurchaseNoteLine(state, it, actions) }
+    } else if (state.mode == Mode.kiff) usage?.let { PlansPanel(it, state.managesBilling, state, actions) }
+    if (usage != null && state.offersPurchases) BuyPanel(usage, state, actions, soloInCards = offering != null)
     if (state.mode == Mode.kiff) usage?.let { UsageWords.billingLine(it) }?.let { line ->
       Panel {
         Text(line, style = scaled(15, color = Theme.ink))
@@ -221,17 +228,19 @@ internal fun packsExplainer(packsOffered: Boolean, store: bot.tafs.app.kiff.Usag
  * never expire, each at Play's price. Each purchase goes to KIFF before Play is told it's done; Restore sends what wasn't.
  */
 @Composable
-private fun BuyPanel(usage: Usage, state: AppState, actions: AccountActions) {
+private fun BuyPanel(usage: Usage, state: AppState, actions: AccountActions, soloInCards: Boolean = false) {
   val scope = rememberCoroutineScope()
   val uri = LocalUriHandler.current
   val store = usage.store ?: return
   val offer = state.balance?.balance ?: return
   Panel {
     // The plan while Solo is offered; credits once it runs.
-    Eyebrow(if (offer.offers("solo")) UsageWords.CHOOSE_PLAN else UsageWords.BUY)
+    // With KIFF's plan cards above, Solo is chosen there: this panel keeps the packs.
+    val soloHere = offer.offers("solo") && !soloInCards
+    Eyebrow(if (soloHere) UsageWords.CHOOSE_PLAN else UsageWords.BUY)
     // "Solo is on", once KIFF reads it so after the purchase (gap 1).
     PurchaseNoteLine(state, bot.tafs.app.app.PurchaseNote.SOLO_ON, actions)
-    if (offer.offers("solo")) {
+    if (soloHere) {
       store.googleSoloProduct?.let { id ->
         state.storeProducts[id]?.let { solo ->
           Text(Words.Usage.solo, style = scaled(16, FontWeight.SemiBold, Theme.ink))

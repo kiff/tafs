@@ -14,7 +14,7 @@ final class VersionsTests: XCTestCase {
     }
 
     /// A model signed in on this phone (account t_01) whose one taf is Rae, depl_1 on tafs cloud.
-    private func kiffModel(signer: ApprovalSigning) async -> (AppModel, UUID) {
+    private func kiffModel(signer: ApprovalSigning, viewOnly: Bool = false) async -> (AppModel, UUID) {
         StubProtocol.responses = [:]
         StubProtocol.sent = []
         StubProtocol.thenRespond = [:]
@@ -27,7 +27,7 @@ final class VersionsTests: XCTestCase {
         StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.list([HomeJSON.rae]))
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
         StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[{"id":"depl_1","name":"Rae","job":"refunds","kiff_agent":"rae-k3f9","status":"active"}]}"#)
-        await model.useSession("kiff_dev_x", tenant: "t_01")
+        await model.useSession("kiff_dev_x", tenant: "t_01", viewOnly: viewOnly)
         let rae = model.tafs.first { $0.name == "Rae" }
         return (model, try! XCTUnwrap(rae?.id))
     }
@@ -506,6 +506,88 @@ final class VersionsTests: XCTestCase {
         XCTAssertEqual(live.count, 1)
         XCTAssertNil(live.first?.value(forHTTPHeaderField: "KIFF-Device-Signature"))
         XCTAssertNil(model.tapInstall)
+    }
+
+    /// A tap install tafs cloud wants signed after all (the change moved since it was read: 403 `signature_required`):
+    /// Face ID is asked once and the POST goes again, signed. Backing out of Face ID drops the switch and sends no
+    /// second POST. Any other refusal says why, as before, and asks nothing.
+    func testATapInstallTafsCloudWantsSignedIsSignedOnceAndSentAgainSigned() async throws {
+        let wantsSigned = (403, #"{"code":"signature_required","error":"Install it from your device: this version asks for your screen lock. Nothing was installed."}"#)
+        let signer = RecordingSigner()
+        let (model, id) = await kiffModel(signer: signer)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/1/switch"] = (200, Self.tapSwitch)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/1/live"] = wantsSigned
+        StubProtocol.thenRespond["POST /v1/tafs/depl_1/versions/1/live"] = ["POST /v1/tafs/depl_1/versions/1/live": (200, #"{"live":1}"#)]
+        StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, Self.twoVersions)
+        let v1 = TafsCloud.Version(n: 1, note: nil, by: "setup", created: Date(), live: false, draft: nil)
+
+        async let done = model.useVersion(v1, of: id)
+        _ = try await answerTap(model, true)
+        let installed = await done
+        XCTAssertTrue(installed, model.versionErrors[id] ?? "")
+        XCTAssertTrue(signedLive(signer.signed, "/v1/tafs/depl_1/versions/1/live"), "\(signer.signed)")
+        let live = sent("POST", "/v1/tafs/depl_1/versions/1/live")
+        XCTAssertEqual(live.count, 2)
+        XCTAssertNil(live.first?.value(forHTTPHeaderField: "KIFF-Device-Signature"), "the tap's own POST, unsigned")
+        XCTAssertNotNil(live.last?.value(forHTTPHeaderField: "KIFF-Device-Signature"), "then signed, never unsigned again")
+
+        // Backing out of Face ID: the switch is dropped, nothing is sent again.
+        let (backing, other) = await kiffModel(signer: RefusingSigner())
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/1/switch"] = (200, Self.tapSwitch)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/1/live"] = wantsSigned
+        StubProtocol.responses["DELETE /v1/tafs/depl_1/switching"] = (200, #"{"cancelled":true}"#)
+        StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, Self.twoVersions)
+        async let backed = backing.useVersion(v1, of: other)
+        _ = try await answerTap(backing, true)
+        let wentLive = await backed
+        XCTAssertFalse(wentLive)
+        XCTAssertEqual(sent("POST", "/v1/tafs/depl_1/versions/1/live").count, 1, "no second POST")
+        XCTAssertEqual(sent("DELETE", "/v1/tafs/depl_1/switching").count, 1)
+
+        // Another refusal of the tap's POST: said as before, and Face ID isn't asked.
+        let quiet = RecordingSigner()
+        let (plain, third) = await kiffModel(signer: quiet)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/1/switch"] = (200, Self.tapSwitch)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/1/live"] = (403, #"{"code":"critical_key_required","error":"No."}"#)
+        StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, Self.twoVersions)
+        async let refused = plain.useVersion(v1, of: third)
+        _ = try await answerTap(plain, true)
+        let notLive = await refused
+        XCTAssertFalse(notLive)
+        XCTAssertTrue(quiet.signed.isEmpty)
+        XCTAssertEqual(sent("POST", "/v1/tafs/depl_1/versions/1/live").count, 1)
+        XCTAssertNotNil(plain.versionErrors[third])
+    }
+
+    /// A view-only session (KIFF's `approval_mode: view`) installs nothing: a version tafs cloud would install on a tap
+    /// begins no switch, asks nothing, sends no `…/live`, and says why in the view-only words.
+    func testAViewOnlySessionInstallsNothingNotEvenOnATap() async throws {
+        let signer = RecordingSigner()
+        let (model, id) = await kiffModel(signer: signer, viewOnly: true)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/1/switch"] = (200, Self.tapSwitch)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/1/live"] = (200, #"{"live":1}"#)
+        StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, Self.twoVersions)
+        let v1 = TafsCloud.Version(n: 1, note: nil, by: "setup", created: Date(), live: false, draft: nil)
+        XCTAssertTrue(model.approvalViewOnly)
+
+        let installed = await model.useVersion(v1, of: id)
+        XCTAssertFalse(installed)
+        XCTAssertNil(model.tapInstall, "no Install prompt")
+        XCTAssertTrue(signer.signed.isEmpty)
+        XCTAssertTrue(sent("POST", "/v1/tafs/depl_1/versions/1/switch").isEmpty, "no switch begun")
+        XCTAssertTrue(sent("POST", "/v1/tafs/depl_1/versions/1/live").isEmpty)
+        XCTAssertEqual(model.versionErrors[id], model.approvalKeyLostWords)
+
+        // Nor does the switch every Install begins with (the taf page, the Dial, Setup, the setup chat): nothing is sent.
+        let prepared = await model.prepareSwitch(v1, of: id)
+        XCTAssertNil(prepared)
+        XCTAssertTrue(sent("POST", "/v1/tafs/depl_1/versions/1/switch").isEmpty, "prepareSwitch sends nothing")
+        XCTAssertEqual(model.versionErrors[id], model.approvalKeyLostWords)
+        // And Versions offers no Install to it.
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        let detail = try String(contentsOf: views.appendingPathComponent("TafDetailView.swift"), encoding: .utf8)
+        let gate = try XCTUnwrap(detail.range(of: "if !model.approvalViewOnly {"))
+        XCTAssertNotNil(detail.range(of: "Words.Version.installThis", range: gate.upperBound..<detail.endIndex))
     }
 
     /// Cancel on a tap install: nothing goes live, and the switch it began is dropped.

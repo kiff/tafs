@@ -238,6 +238,54 @@ decision, nothing done and no next move is no brief (`AppModel.loadBrief`, read 
   mission's log as one page (`SampleBrief.log`, `AppModel.missionLog`). Its missions are Parcels (the label `money`), Leads
   (`clients`) and Support. The sample walk keeps Needs you, and has no log.
 
+## Choose a plan, Get tafs ready and the alerts screen (1.2)
+
+The owner's approved 1.2 screens, drawn from KIFF's and tafs cloud's reads; the app decides no plan, price, step or tax.
+
+**Choose a plan** (`PlanCards`), in Plan & usage where KIFF's offering (`GET /v1/offering?channel=google`,
+`contracts/kiff-offering-*.json`, `KiffClient.offering`) lists plans; otherwise the plan rows as before (`PlansPanel`).
+- One card at a time: a switch names each plan KIFF lists, a swipe changes it too, and dots say which is open. It opens
+  on the plan KIFF features (`featured`), else the first listed (`Offering.opening`), as the contract and iOS do.
+- A card draws KIFF's name, badge, who-line, credits line and bar (`bar_pct`, KIFF's share against the largest plan),
+  and what's included; Play's price for this person with KIFF's `words.per_month` beside it ("a month", or "a month,
+  VAT included" only where KIFF says so for the country); and the price per 1,000 credits (`PlanPrice.perThousand`):
+  Play's paid amount (`priceAmountMicros`) over KIFF's credits, rounded half up at the currency's ISO 4217 minor digits
+  (none for JPY and KRW), with 1,000 in the locale's digits. No amount or an unknown currency: no per-1,000 line.
+- **Choose {plan} · {price} a month** shows only where tapping it would buy (`Offering.buyable`): KIFF marks the item
+  `buy`, Play lists its product with a price, the person manages billing, and, where the item replaces a plan, KIFF
+  lists the current plan's product and a replacement mode this app knows. Beside every Choose, the subscription's terms
+  in Solo's own words (`UsageWords.soloTerms`): the renewal and where to cancel, led by "Free for {trial}, then …"
+  where Play lists a free trial for this person, as the plan rows always said them. The plan the account is on says **Current plan**. Where another store bills the
+  account's plan (KIFF's `billed_by` isn't `google`, decided on that alone, with or without KIFF's line), no plan has
+  Choose and KIFF's `words.billed_elsewhere` is drawn when sent; packs keep theirs. Nothing on sale shows `words.none`. KIFF's renewal line is under the cards.
+- Choose buys through Play (`AppModel.buyOffered`). An item replaces a plan (`Offering.replaces`) when it names a
+  `change`, when Play bills the account's plan (`billed_by: google`), or when a plan is current. It then replaces Play's
+  own subscription in KIFF's `google_replacement` mode, using Play's token for the current plan's product on this
+  account. With no current plan listed (KIFF leaves out a plan whose sale is switched off), no token, or a mode this app
+  doesn't know, nothing is bought ("Google Play couldn't be read."), never a second subscription beside the first
+  (`OfferBuyTest`). Every Google Play case of the shared buy vector (`vectors/offering-buy.json`) runs in
+  `OfferingBuyVectorTest`: what each card draws and what a tap buys through Play. Solo bought from its card says "Solo is on" once KIFF reads it so, as Solo's own button does. With the cards shown, Solo is chosen
+  there and the buy panel keeps the packs.
+- The app sends Play's billing country (`BillingClient.getBillingConfigAsync`, two capitals only) as `?country=`, for
+  KIFF's words alone; it never changes what's sold or charged.
+
+**Get tafs ready** (`ReadyChecklist`), at the top of Home, from tafs cloud's `GET /v1/ready` (`contracts/tafs-ready*.json`).
+- "N of 5 done" with a bar, then each required step (plan, alerts, app, job, card) with why and one button, and the
+  optional ones (Chrome, the computer, the watch) behind Show. A step is ticked only where tafs cloud says `done`;
+  `unknown` (a source tafs cloud couldn't read) is to do, and an id this app doesn't know is left out (`Ready.shown`).
+- It leaves Home once every required step is done, or when Hide is tapped: hidden on this phone for this account
+  (`AppModel.hideReady`), other devices keep theirs.
+- The buttons open Plan & usage, the alerts screen, Connect apps, Coach (empty), Needs you, Your Chrome, Devices and
+  Settings.
+
+**The alerts screen** (`AlertsIntro`), before Android's own prompt, from the alerts step while Android doesn't show
+this app's notifications yet: why alerts matter, three things they bring, no marketing, then **Turn on alerts** (the same
+steps as Settings' switch) or **Not now**. With notifications already allowed, the step turns alerts on at once.
+
+KIFF's offering and tafs cloud's steps live in their own state flow (`AppModel.planAndReady`), beside `AppState`, which
+is at the JVM's 255 constructor slots. Tests: `OfferingReadyTest`, `PlanPriceTest`, `PlanCardsTest`,
+`ReadyChecklistTest`, `AlertsIntroTest`.
+
 ## Building and testing
 
 ```bash

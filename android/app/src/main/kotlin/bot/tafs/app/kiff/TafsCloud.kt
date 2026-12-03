@@ -56,6 +56,9 @@ class TafsCloud(
    */
   suspend fun home(): Home = get("/v1/home")
 
+  /** Where the account stands on getting tafs ready ([Ready]): each step's state as tafs cloud reads it from its sources. */
+  suspend fun ready(): Ready = get("/v1/ready")
+
   /** The scheduled work to come on the dates [from] to [to] (YYYY-MM-DD, in the account's zone): kiff/tafs#534. */
   suspend fun calendar(from: String, to: String): CalendarRead = get("/v1/calendar?from=$from&to=$to")
 

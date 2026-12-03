@@ -969,13 +969,16 @@ struct VersionsPanel: View {
                             .buttonStyle(OutlineButtonStyle())
                             .disabled(trial != nil || model.trialBusy.contains(tafID))
                     }
-                    Button(switching == v.n ? Words.Version.installing : Words.Version.installThis) {
-                        use(v)
+                    // A view-only session changes nothing: no Install is offered (as Android's).
+                    if !model.approvalViewOnly {
+                        Button(switching == v.n ? Words.Version.installing : Words.Version.installThis) {
+                            use(v)
+                        }
+                        .buttonStyle(OutlineButtonStyle())
+                        .confirming()
+                        // One switch at a time, and none while a trial is open: Install ends the trial.
+                        .disabled(switching != nil || trial != nil || model.switches[tafID].map { $0.n != v.n } ?? false)
                     }
-                    .buttonStyle(OutlineButtonStyle())
-                    .confirming()
-                    // One switch at a time, and none while a trial is open: Install ends the trial.
-                    .disabled(switching != nil || trial != nil || model.switches[tafID].map { $0.n != v.n } ?? false)
                 }
             }
         }

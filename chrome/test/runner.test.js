@@ -21,7 +21,8 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
   const tabs = new Map();
   const groups = new Map(); // tab id → its group, as Chrome's tabs.get says it
   let nextTab = 100;
-  const pageFor = (url) => page || { read_id: "rd_" + calls.length, url, title: "t", text: "", fields: [{ ref: "f1", label: "Email", kind: "email" }], controls: [{ ref: "c1", label: "Save" }, { ref: "c2", label: "Pay now" }], links: [] };
+  let shown = page; // the page the tab shows; a test moves it on with setPage
+  const pageFor = (url) => shown || { read_id: "rd_" + calls.length, url, title: "t", text: "", fields: [{ ref: "f1", label: "Email", kind: "email" }], controls: [{ ref: "c1", label: "Save" }, { ref: "c2", label: "Pay now" }], links: [] };
   let actAnswer = { ok: true };
   const c = {
     calls,
@@ -29,6 +30,7 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
     tabsMap: tabs,
     groupsMap: groups,
     setAct: (a) => (actAnswer = a),
+    setPage: (p) => (shown = p),
     setNextTab: (n) => (nextTab = n),
     webNavigation: { onBeforeNavigate: on("before"), onCommitted: on("committed"), onCreatedNavigationTarget: on("created"), onErrorOccurred: on("error") },
     tabs: {
@@ -118,6 +120,7 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
         }
         if (src.includes("TafsPage.read")) {
           calls.push(["page", "read"]);
+          if (shown === "unreadable") throw new Error("Frame with ID 0 was removed.");
           return [{ result: pageFor(tabs.get(o.target.tabId)) }];
         }
         // A page with the signs loaded points where it's asked (page.js `aim`); a test that wants an aim to fail says so itself.
@@ -889,7 +892,7 @@ test("the person typing in the page doesn't pause the run while a step is handed
   const { r, hand, tab } = await handing();
   await r.handle(step(hand()));
   r.ownerInput(tab());
-  assert.ok((await r.handle(step({ id: "r1", op: "read" }))).page, "typing was what was asked");
+  assert.equal((await r.handle(step({ id: "r1", op: "read" }))).error.code, "hand_open", "typing was what was asked, and isn't read meanwhile");
   await r.answerHand("run_1", "done");
   r.ownerInput(tab());
   assert.equal((await r.handle(step({ id: "r2", op: "read" }))).error.code, "paused_by_owner", "a touch after the answer pauses as before");
@@ -915,9 +918,11 @@ test("Done reads the page back without what is in its fields; Not now says no; e
   assert.equal(answers.length, 1);
   assert.equal(answers[0].hand, "h1");
   assert.equal(answers[0].outcome, "done");
+  // This page has a card field, so it takes a payment: only its facts go back (below, a page without one reads back whole).
   const page = answers[0].page;
-  assert.ok(page.fields.length === 3 && page.fields.every((f) => !("value" in f)), JSON.stringify(page.fields));
-  assert.deepEqual(page.fields.map((f) => f.label), ["Card number", "Name", "Gift"], "the taf learns the fields are there");
+  assert.equal(page.checkout_only, true);
+  assert.equal(page.text, "");
+  assert.deepEqual(page.fields, []);
   assert.equal(page.title, "Pay");
   assert.equal(r.state()[0].hand, null);
   assert.equal((await r.answerHand("run_1", "done")).error.code, "no_hand", "answered once");
@@ -926,6 +931,160 @@ test("Done reads the page back without what is in its fields; Not now says no; e
   assert.deepEqual(answers[1], { hand: "h2", outcome: "declined", page: null });
   assert.equal((await r.answerHand("run_1", "maybe")).error.code, "no_hand");
   assert.equal((await r.answerHand("run_x", "done")).error.code, "no_hand");
+});
+
+test("while a step is handed to the person the run reads, looks, opens and acts on nothing; a new hand-over and close still go", async () => {
+  const { r, hand } = await handing();
+  await r.handle(step(hand()));
+  const steps = {
+    read: { id: "s1", op: "read" },
+    read_page: { id: "s2", op: "read_page" },
+    find: { id: "s3", op: "find", query: "total" },
+    view: { id: "s4", op: "view" },
+    act: { id: "s5", op: "act", read_id: "rd_h", act: { kind: "click", ref: "c1" } },
+    open: { id: "s6", op: "open", url: "https://shop.example/elsewhere" },
+  };
+  for (const [op, s] of Object.entries(steps)) assert.equal((await r.handle(step(s))).error.code, "hand_open", op);
+  assert.equal((await r.handle(step(hand({ id: "h2" })))).handed, true, "a new hand-over still goes (it ends the open one)");
+  await r.answerHand("run_1", "done");
+  assert.ok((await r.handle(step({ id: "s7", op: "read" }))).page, "after Done the run reads again");
+});
+
+test("Done on a page that takes no payment reads it back without what is in its fields", async () => {
+  const FORM = { ...FILLED, title: "Contact", fields: [{ ref: "f1", label: "Message", kind: "text", value: "Hello" }, { ref: "f2", label: "Name", kind: "text", value: "Ana Pérez" }, { ref: "f3", label: "Gift", kind: "checkbox", value: "checked" }] };
+  const c = fakeChrome({ page: FORM });
+  const answers = [];
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => 1_000_000, onHandAnswer: (a) => answers.push(a) });
+  await r.handle(step());
+  await r.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Write your message, then tap Done", ref: "f1" } }));
+  await r.answerHand("run_1", "done");
+  const page = answers[0].page;
+  assert.ok(page.fields.length === 3 && page.fields.every((f) => !("value" in f)), JSON.stringify(page.fields));
+  assert.deepEqual(page.fields.map((f) => f.label), ["Message", "Name", "Gift"], "the taf learns the fields are there");
+  assert.equal(page.checkout_only, undefined);
+  assert.equal(page.text, FORM.text);
+});
+
+test("Done on a page with a card field and no single total answers its facts only (two totals, card field)", async () => {
+  // Two totals on the page: no checkout is read. The card field on the shop's own page still makes it one that takes a payment.
+  const TWO_TOTALS = { ...FILLED, text: "Total EUR 49.00 · Total EUR 54.00 · Card ending 4242, expires 12/29, security code 123" };
+  const c = fakeChrome({ page: TWO_TOTALS });
+  const answers = [];
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => 1_000_000, onHandAnswer: (a) => answers.push(a) });
+  await r.handle(step());
+  await r.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Pay with your card, then tap Done", ref: "f1" } }));
+  await r.answerHand("run_1", "done");
+  const sent = JSON.stringify(answers[0].page);
+  assert.equal(answers[0].page.checkout_only, true);
+  assert.ok(!sent.includes("12/29") && !sent.includes("security code 123"), sent);
+});
+
+test("after Done on a page that takes a payment, reads stay its facts only until the tab leaves the payment step", async () => {
+  const PAYING = { ...FILLED, text: "Card ending 4242, expires 12/29, security code 123. Total EUR 49.00" };
+  const c = fakeChrome({ page: PAYING });
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => 1_000_000, onHandAnswer: () => {} });
+  await r.handle(step());
+  await r.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Pay with your card, then tap Done", ref: "f1" } }));
+  await r.answerHand("run_1", "done");
+  const read = await r.handle(step({ id: "s1", op: "read" }));
+  assert.equal(read.page.checkout_only, true);
+  assert.ok(!JSON.stringify(read).includes("12/29") && !JSON.stringify(read).includes("security code 123"), JSON.stringify(read));
+  for (const s of [{ id: "s2", op: "read_page" }, { id: "s3", op: "find", query: "expires" }, { id: "s4", op: "view" }]) {
+    const out = await r.handle(step(s));
+    assert.equal(out.error && out.error.code, "payment_page", s.op);
+    assert.ok(!JSON.stringify(out).includes("12/29"), s.op);
+  }
+  // A read that fails (here, the page answers nothing) keeps it: the next read is still facts only.
+  c.setPage("unreadable");
+  const failed = await r.handle(step({ id: "s4b", op: "read" }));
+  assert.ok(failed.error, JSON.stringify(failed));
+  c.setPage(PAYING);
+  const still = await r.handle(step({ id: "s4c", op: "read" }));
+  assert.equal(still.page.checkout_only, true, "a failed read never ends it");
+  // The same address showing no card field anymore still reads as facts only: only another address ends it.
+  c.setPage({ ...FILLED, text: "Card expires 12/29", fields: [] });
+  assert.equal((await r.handle(step({ id: "s4d", op: "read" }))).page.checkout_only, true, "same address: still facts only");
+  // Only the fragment changed: still the payment step.
+  c.setPage({ ...FILLED, url: "https://shop.example/pay#review", text: "Card expires 12/29", fields: [] });
+  assert.equal((await r.handle(step({ id: "s4e", op: "read" }))).page.checkout_only, true, "a fragment alone ends nothing");
+  // Another address that still takes a payment (a card field): still facts only.
+  c.setPage({ ...FILLED, url: "https://shop.example/pay/step2", text: "Card expires 12/29" });
+  assert.equal((await r.handle(step({ id: "s4f", op: "read" }))).page.checkout_only, true, "a paying page elsewhere ends nothing");
+  // The shop's confirmation page, at its own address: reads are whole again (without values).
+  c.setPage({ ...FILLED, url: "https://shop.example/thanks", title: "Thank you", text: "Order 1234 placed", fields: [] });
+  const after = await r.handle(step({ id: "s5", op: "read" }));
+  assert.equal(after.page.checkout_only, undefined);
+  assert.equal(after.page.text, "Order 1234 placed");
+});
+
+test("after a facts-only Done, a step that returns the page (an act, a scroll) returns its facts only at that address", async () => {
+  const PAYING = { ...FILLED, text: "Card ending 4242, expires 12/29, security code 123" };
+  const c = fakeChrome({ page: PAYING });
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => 1_000_000, onHandAnswer: () => {} });
+  await r.handle(step());
+  await r.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Pay with your card, then tap Done", ref: "f1" } }));
+  await r.answerHand("run_1", "done");
+  const read = await r.handle(step({ id: "s1", op: "read" }));
+  const out = await r.handle(step({ id: "s2", op: "act", read_id: read.page.read_id, act: { kind: "scroll", direction: "down" } }));
+  assert.ok(!JSON.stringify(out).includes("12/29") && !JSON.stringify(out).includes("security code 123"), JSON.stringify(out));
+  assert.ok(out.page, "the act ran and brought the page: " + JSON.stringify(out));
+  assert.equal(out.page.checkout_only, true);
+});
+
+test("a hand-over begun on a page with a card field keeps reads facts-only at that address, even if the field is gone at Done", async () => {
+  // The probe: at Done the same address shows no card field, but still the expiry and the code as text.
+  const c = fakeChrome({ page: FILLED });
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => 1_000_000, onHandAnswer: () => {} });
+  await r.handle(step());
+  await r.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Pay with your card, then tap Done", ref: "f1" } }));
+  const MIRROR = { ...FILLED, read_id: "rd_m", text: "Thanks. Card expires 12/29, security code 123", fields: [], controls: [] };
+  c.setPage(MIRROR);
+  await r.answerHand("run_1", "done");
+  const read = await r.handle(step({ id: "s1", op: "read" }));
+  assert.equal(read.page.checkout_only, true);
+  assert.ok(!JSON.stringify(read).includes("12/29"), JSON.stringify(read));
+  assert.equal((await r.handle(step({ id: "s2", op: "find", query: "code" }))).error.code, "payment_page");
+});
+
+test("a hand-over begun on a paying page whose Done read throws keeps the reads after it facts-only", async () => {
+  const c = fakeChrome({ page: FILLED });
+  const answers = [];
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => 1_000_000, onHandAnswer: (a) => answers.push(a) });
+  await r.handle(step());
+  await r.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Pay with your card, then tap Done", ref: "f1" } }));
+  c.setPage("unreadable");
+  await r.answerHand("run_1", "done");
+  assert.equal(answers[0].page, null, "Done goes with no page");
+  c.setPage({ ...FILLED, text: "Card expires 12/29, security code 123", fields: [] });
+  const read = await r.handle(step({ id: "s1", op: "read" }));
+  assert.equal(read.page.checkout_only, true);
+  assert.ok(!JSON.stringify(read).includes("12/29"));
+});
+
+test("Done on a checkout answers its facts only: no text, no fields, nothing a card preview copied from what was typed", async () => {
+  const CHECKOUT = { ...FILLED, text: "Card ending 4242, expires 12/29, security code 123. Total EUR 49.00", checkout: { lines: [{ label: "Solo Plus", amount: "49.00", qty: 1 }], total: "49.00", currency: "EUR" } };
+  const c = fakeChrome({ page: CHECKOUT });
+  const answers = [];
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => 1_000_000, onHandAnswer: (a) => answers.push(a) });
+  await r.handle(step());
+  await r.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Pay with your card, then tap Done" } }));
+  await r.answerHand("run_1", "done");
+  const page = answers[0].page;
+  assert.deepEqual(page.checkout, CHECKOUT.checkout, "the checkout's lines, total and currency");
+  assert.equal(page.checkout_only, true);
+  assert.equal(page.text, "");
+  assert.deepEqual(page.fields, []);
+  assert.deepEqual(page.controls, []);
+  assert.ok(!JSON.stringify(page).includes("12/29") && !JSON.stringify(page).includes("123."), "nothing of what was typed");
+  // A payment frame with no checkout read is the same.
+  const framed = fakeChrome({ page: { ...FILLED, text: "CVC 123", payment_frame: true } });
+  const more = [];
+  const r2 = new Runner({ chrome: framed, sleep, paired: () => paired, now: () => 1_000_000, onHandAnswer: (a) => more.push(a) });
+  await r2.handle(step());
+  await r2.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Pay, then tap Done" } }));
+  await r2.answerHand("run_1", "done");
+  assert.equal(more[0].page.text, "");
+  assert.equal(more[0].page.payment_frame, true);
 });
 
 test("a new hand-over ends the one still open as declined, and Stop ends it too", async () => {

@@ -222,7 +222,7 @@ struct TrialScreen: View {
                 Button(busy ? Words.Version.working : Words.Version.install) { confirmInstall = true }
                     .buttonStyle(OutlineButtonStyle())
                     .confirming()
-                    .disabled(busy || model.approvalBlocked)
+                    .disabled(busy || model.approvalBlocked || model.approvalViewOnly)
                     .confirmationDialog(Words.Version.installTitle(version: "\(trial.n)"), isPresented: $confirmInstall, titleVisibility: .visible) {
                         Button(Words.Version.installWith(biometry: "\(Biometry.name)")) { Task { if await model.installTrial(tafID) { ended() } } }
                     } message: {

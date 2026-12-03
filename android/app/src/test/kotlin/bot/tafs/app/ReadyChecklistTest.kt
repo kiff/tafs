@@ -1,0 +1,89 @@
+package bot.tafs.app
+
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
+import bot.tafs.app.design.TafsTheme
+import bot.tafs.app.kiff.KiffClient
+import bot.tafs.app.kiff.Ready
+import bot.tafs.app.model.Res
+import bot.tafs.app.views.READY_HIDE
+import bot.tafs.app.views.READY_OPTIONAL_TOGGLE
+import bot.tafs.app.views.ReadyChecklist
+import bot.tafs.app.views.readyGoTag
+import bot.tafs.app.views.readyStepTag
+import bot.tafs.app.views.showsReady
+import java.io.File
+import kotlinx.serialization.json.jsonObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * "Get tafs ready" on Home (app 1.2): tafs cloud's steps, ticked only where tafs cloud says done, the optional ones behind Show,
+ * gone once every required step is done or this phone hid it.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], application = android.app.Application::class, qualifiers = "en-w400dp-h1600dp-port")
+class ReadyChecklistTest {
+  @get:Rule val compose = createComposeRule()
+
+  private fun ready(name: String): Ready = KiffClient.json.decodeFromJsonElement(
+    Ready.serializer(), KiffClient.json.parseToJsonElement(File("../../contracts/$name.json").readText()).jsonObject["answer"]!!,
+  )
+
+  @Before fun words() = Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+
+  @Test fun aNewAccountSeesFiveStepsToDoAndNoOptionalOnesUntilShow() {
+    val r = ready("tafs-ready")
+    compose.setContent { TafsTheme { ReadyChecklist(r, onStep = {}, onHide = {}) } }
+    compose.onNodeWithText("Get tafs ready").assertIsDisplayed()
+    compose.onNodeWithText("0 of 5 done").assertIsDisplayed()
+    listOf("plan", "alerts", "app", "job", "card").forEach { compose.onNodeWithTag(readyGoTag(it)).assertIsDisplayed() }
+    compose.onAllNodesWithTag(readyStepTag("watch")).assertCountEquals(0)
+    compose.onNodeWithTag(READY_OPTIONAL_TOGGLE).performClick()
+    listOf("chrome", "computer", "watch").forEach { compose.onNodeWithTag(readyStepTag(it)).assertIsDisplayed() }
+  }
+
+  @Test fun aStepTafsCloudCouldntReadIsStillToDo() {
+    val r = ready("tafs-ready-some")
+    compose.setContent { TafsTheme { ReadyChecklist(r, onStep = {}, onHide = {}) } }
+    compose.onNodeWithText("3 of 5 done").assertIsDisplayed()
+    // app is unknown: its button stays; plan is done: no button.
+    compose.onNodeWithTag(readyGoTag("app")).assertIsDisplayed()
+    compose.onAllNodesWithTag(readyGoTag("plan")).assertCountEquals(0)
+  }
+
+  @Test fun aStepsButtonSaysWhichStepAndHideHidesIt() {
+    val r = ready("tafs-ready")
+    val tapped = mutableListOf<String>()
+    var hidden = false
+    compose.setContent { TafsTheme { ReadyChecklist(r, onStep = { tapped += it }, onHide = { hidden = true }) } }
+    compose.onNodeWithTag(readyGoTag("card")).performClick()
+    compose.onNodeWithTag(READY_HIDE).performClick()
+    assertEquals(listOf("card"), tapped)
+    assertTrue(hidden)
+  }
+
+  @Test fun itLeavesHomeOnceDoneOrHidden() {
+    val r = ready("tafs-ready")
+    assertTrue(showsReady(r, hidden = false))
+    assertFalse(showsReady(r, hidden = true))
+    assertFalse(showsReady(null, hidden = false))
+    val done = Ready(r.steps.map { if (it.optional) it else it.copy(state = "done") })
+    assertFalse(showsReady(done, hidden = false))
+  }
+}
