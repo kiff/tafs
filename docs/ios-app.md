@@ -265,10 +265,24 @@ the app in sample mode.
   - **The balance** (`BalancePanel`), from `GET /v1/usage/balance`: `words`, a bar at
     `meter_pct` (none when it's `null`), `detail`, the `warning`, then **Raise the limit** where
     `raise` is set, **Add credits** (`BuyCreditsView`) where `buy.packs` is, and Solo
-    (`SoloView`) where `buy.solo` is, under **Choose a plan**. Under Solo's line, `buy.coach`
-    says what Coach's help includes, tafs cloud's sentence as kiff.dev says it; none sent, or a
+    (`SoloView`) where `buy.solo` is, under **Choose a plan**. Once KIFF sells more than Solo
+    (`AppModel.plansOffered`), that's one row per plan in KIFF's name and line (Solo · 500, Solo
+    Plus · 3,000, Solo Max · 12,000 credits a month), each opening the page titled **Choose a
+    plan**, so Plus and Max are never only behind a row called Solo. Under Solo's line (or under
+    the rows), `buy.coach` says what Coach's help includes, tafs cloud's sentence as kiff.dev says it; none sent, or a
     blank one, no line. "Add credits" shows only once Solo runs. A 404 shows no balance, and a
     failed read keeps what was read with tafs cloud's words above it.
+  - **The plan cards** (app 1.2, `PlanCards`, `AppModel.offering`): when KIFF's offering
+    (`GET /v1/offering?channel=apple`, for the App Store account's country, `StorefrontCountry`) lists
+    plans, the purchase page draws them as cards. On a phone, one at a time, switched with the plans'
+    names at the top or a swipe, with dots, opening on KIFF's featured plan. On an iPad, side by side,
+    the featured one outlined with the only filled button. Each card: name and badge, who it's for, the
+    App Store's price with KIFF's "a month" line, KIFF's credits line with the bar to scale, the price
+    per 1,000 credits worked out from the App Store's own price (rounded half up to the currency's minor
+    unit), what's included, and **Choose {plan} · {price} a month** only where KIFF marks it `buy`
+    (`AppModel.subscribe(_ item:)`); Current plan on the account's; KIFF's billed-elsewhere line in the
+    buttons' place when another store bills it; KIFF's renewal line under the cards. With no plans
+    offered, or the offering unread, the page is as before.
   - **The packs** (`AppModel.offeredPacks`): the First month pack comes first, only where
     `buy.first_month` is set and `ready`, then the packs that can be bought again
     (`Store.offered(firstMonth:)`). Not ready, it isn't listed: never alone or greyed. KIFF
@@ -466,6 +480,10 @@ the app in sample mode.
   and no text field.
   **A later approval card whose connection is already connected** carries tafs cloud's mark (`connection: {done,
   words}`, `SetupComponent.Connection`): the card draws that line and the Card, never the connection's text again.
+  **The direct connect of a connection already connected with no Card left to sign** (a sign-in card, Connect apps:
+  `AppModel.connect`) approves nothing and says so (`coach.nothing_to_approve`, "Stripe is already connected. There's
+  nothing new to approve, so nothing was approved."), and a sign-in card answers Coach `failed: …` with it, never
+  "signed in", as tafs cloud answers an approval card and as on Android. No Face ID and no call to planque.
   **A taf's own Connect again** (`connect_again: {grant, app, title, words, done_words}` on its Setup page,
   `ConnectAgainPanel`, `AppModel.connectAgain`): when a connection's sign-in expired, the taf's Setup shows tafs
   cloud's words and its button first, for whoever manages it. The button signs that same connection in again
@@ -880,6 +898,29 @@ switch under way, drops it, so a button left on screen sends nothing. A refusal 
 `check_not_live` when the version isn't live any more) says tafs cloud's words, drops the offer and reads the versions
 again.
 Tests: `CheckMoveTests`.
+
+## Trying a version with no Card
+
+A taf that works only from its doors has no live Card, and a version with no Card draft of its own has none to try under
+(`contracts/taf-try-cardless.json`, docs/api.md). The phone asks Try with `?can=cardless`; tafs cloud then answers
+`{draft: null, cardless: true, words}` in place of `no_cards`. A Try answer with no draft that doesn't say `cardless: true`
+is one the phone can't read, never taken for a trial with no Card (`TafsCloud.trialTry`).
+
+- **The Try sheet** (`TrialStartSheet`) shows tafs cloud's `words` in place of the app's lines about a Card of its own, and
+  no Card panel. **Start trying** asks no Face ID, since there's nothing to confirm in KIFF, and opens the trial with
+  `PUT …/trial {n}` and no `draft` key. tafs cloud works the case out again. A sheet that showed a Card never starts a
+  trial with none, and one that showed none reads again when Try now names a Card: nothing is signed that wasn't shown.
+- **The open trial** says `cardless: true` (or has an empty `draft`, `OpenTrial.isCardless`). Its guide is tafs cloud's
+  `words`, and the chat's empty hint is `chat.empty_cardless`, never "It stays inside its Card".
+- **Install** is `…/live`'s rule for a version with no Card draft: the approval key signs the POST to `/trial/install`
+  (`kiff.request.v1` over the method, the path and the exact body bytes, with the check's `{tool, grant}` when Try named
+  one), behind Face ID, sent as `KIFF-Device-Signature`. tafs cloud asks KIFF whether this phone signed it, and ignores
+  the signature when the change goes live on a plain tap. Its dialog says `version.install_body_cardless`. Backing out
+  of Face ID sends nothing and leaves the trial open.
+- **Go back** ends nothing in KIFF and only asks tafs cloud (`DELETE …/trial`). Its dialog says
+  `version.go_back_body_cardless`.
+
+As on Android. Tests: `TrialTests` (the contract, the decisions, the signed install).
 
 ## Held replies and writers it couldn't help
 
@@ -1458,8 +1499,8 @@ word stays the screen's own shared key. Every drawing is hidden from VoiceOver (
   runs the unit tests on every such change; the iPhone's UI tests only when the screens
   (views, design, assets, `TafsApp.swift`) or the UI tests change; and the iPad's list tests
   only when the iPad's layout changes. When a pull request touches the screens,
-  it takes a key set of screenshots, uploaded as the `screenshots` artifact. A `v*` tag or a
-  manual run also uploads to TestFlight: Team at once, and the external Beta testers after
+  it takes a key set of screenshots, uploaded as the `screenshots` artifact. A `v*` tag, or a
+  manual run on main started with `upload` on (it's off unless a release passes it; a run on any other branch never uploads), also uploads to TestFlight: Team at once, and the external Beta testers after
   Apple's review unless the run turns that off; a run that turns it off still sets the build's "What to Test"
   (`ios/WhatToTest.txt`) for the Team, with nothing else touched (`WHAT_TO_TEST_ONLY` in `asc-beta.rb`). A manual run skips each kind of test main
   already passed at an earlier commit with nothing changed since that it tests (the app for
@@ -1725,8 +1766,31 @@ tested against canned answers (`test_asc_status.rb`, in `ios.yml`'s tests).
 does the two steps that otherwise need someone signed in to App Store Connect. It's `ios/scripts/asc-release.rb`, tested against
 canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
 
+- **`prepare`:** makes the version with `releaseType: MANUAL` from the start (or takes one still `PREPARE_FOR_SUBMISSION`),
+  attaches the TestFlight build named by its number (`VALID` only), and sets What's New in each locale from
+  `ios/store/whats-new/<version>/<locale>.txt` (App Store Connect's locale codes), then reads all three back. A locale the version
+  has no localization for stops it before any What's New is set. Screenshots stay in App Store Connect.
 - **`release`:** a version Apple approved and manual release held (`PENDING_DEVELOPER_RELEASE`) goes live. Any other state stops
   with the state, and nothing is sent.
+- **`listing`:** writes the store listing for every locale folder under `ios/store/listing/<locale>/` (`name.txt` and
+  `subtitle.txt` to the app info's localization; `description.txt`, `keywords.txt` and `promotional_text.txt` to the version's,
+  with What's New from `ios/store/whats-new/<version>/<locale>.txt`). A locale App Store Connect doesn't have yet is created.
+  Every field is checked against App Store Connect's limit (30, 30, 4,000, 100 UTF-8 bytes for keywords, 170) before any is
+  written, and every folder must be an App Store Connect locale (`locales` narrows the run to some); an absent file
+  leaves that field as it is, an empty one is refused. The version must still be `PREPARE_FOR_SUBMISSION`; every field is
+  read back, and nothing is submitted. The app info is one for the whole app (iPhone, iPad and the Mac App Store build), so
+  while another version is in review it isn't open to edit: `listing` then stops before writing anything and names the app
+  infos' states.
+- **`version-listing`:** the same, for that case: only the version's fields (description, keywords, promotional text, What's
+  New). Name and subtitle are left as they are, and so is any locale the app isn't named in yet, since App Store Connect
+  takes a version's text only in a locale the app has a name in. The log says each one held. Run `listing` once the app
+  info is open again.
+- **New subscriptions go in with their version:** `submit` takes `products`, the subscriptions' product ids. Each one named
+  must be `READY_TO_SUBMIT` and is submitted (`subscriptionSubmissions`) before the version, then read back. Any subscription
+  `READY_TO_SUBMIT` that isn't named stops the run before anything is written, so a version never goes to review without a
+  product it sells. After the submit, the run fails unless each named one reads back `WAITING_FOR_REVIEW` or `IN_REVIEW`.
+  If a run stopped partway (one subscription submitted, the next refused), the first is no longer ready, so a re-run
+  naming both stops: name only the ones left.
 - **`submit`:** a staged version (`PREPARE_FOR_SUBMISSION`, with a build) gets `releaseType: MANUAL`, read back before anything
   else (a version that doesn't read MANUAL is never submitted), then goes into a new review submission, or the open one
   if it holds nothing, or this version alone; an open one holding anything else stops the run, since it would go to review too.

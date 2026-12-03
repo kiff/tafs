@@ -128,7 +128,6 @@
     <string name="approval_security_key_add_plug_in">Steek je sleutel erin om hem toe te voegen.</string>
     <string name="approval_security_key_add_skip">Geen sleutel? Keur dan goed op je telefoon: als deze computer je akkoord nodig heeft, vraagt je telefoon om je vingerafdruk of gezicht.</string>
     <string name="approval_security_key_add_title">Je beveiligingssleutel aan deze computer toevoegen</string>
-    <string name="approval_security_key_add_title_optional">Een beveiligingssleutel voor deze computer (optioneel)</string>
     <string name="approval_security_key_add_what">Een beveiligingssleutel is een kleine usb-sleutel, zoals een YubiKey, waarmee je op deze computer goedkeurt. Hij is optioneel.</string>
     <string name="approval_security_key_before">Hiervoor heb je je beveiligingssleutel nodig: %1$s. Steek hem erin, raak hem aan en voer de pincode in.</string>
     <string name="approval_security_key_enter_pin">Voer de pincode van je beveiligingssleutel in. tafs vraagt er elke keer om en bewaart hem nooit.</string>
@@ -524,6 +523,7 @@
     <string name="chat_delete">Verwijderen</string>
     <string name="chat_edit">Bewerken</string>
     <string name="chat_edit_and_send">Bewerken en verzenden</string>
+    <string name="chat_empty_cardless">Vraag %1$s wat het heeft gedaan, of zeg wat het anders moet doen. Terwijl je het probeert, weigert KIFF elke actie die het probeert, en er wordt niets verzonden.</string>
     <string name="chat_empty_named">Vraag %1$s wat het heeft gedaan, of zeg wat het anders moet doen. Het blijft binnen zijn Card. Een aanroep die je moet goedkeuren, uit een chat of een geplande run, verschijnt hier ook.</string>
     <string name="chat_empty_unnamed">Vraag wat het heeft gedaan, of zeg wat het anders moet doen. Het blijft binnen zijn Card. Een aanroep die je moet goedkeuren, uit een chat of een geplande run, verschijnt hier ook.</string>
     <string name="chat_export_not_what_tafs_cloud">De export is niet wat tafs cloud verstuurt.</string>
@@ -659,7 +659,6 @@
     <string name="chrome_offered_title">Deze Chrome koppelen?</string>
     <string name="chrome_only_yours">Koppel alleen een Chrome op een computer waar je achter zit.</string>
     <string name="chrome_pair">Een Chrome koppelen</string>
-    <string name="chrome_pair_camera_off">tafs kan de camera niet gebruiken. Sta het toe in Instellingen of typ de code.</string>
     <string name="chrome_pair_code_gone">Chrome toont die code niet meer. Toon een nieuwe code en scan die.</string>
     <string name="chrome_pair_ended">Er is niets gekoppeld. Toon in Chrome een nieuwe code om het opnieuw te proberen.</string>
     <string name="chrome_pair_match_no">Nee</string>
@@ -2520,7 +2519,6 @@
     <string name="sign_in_pair_new_code">Die code is verlopen, dus hier is een nieuwe.</string>
     <string name="sign_in_pair_no_key">Deze %1$s kan geen sleutel bewaren en kan dus niet gekoppeld worden. Log in plaats daarvan in met KIFF.</string>
     <string name="sign_in_pair_prompt">Deze %1$s koppelen aan je andere telefoon</string>
-    <string name="sign_in_pair_start">Inloggen met je andere telefoon</string>
     <string name="sign_in_pair_waiting">Wacht op je andere telefoon…</string>
     <string name="sign_in_relink_code_expired">De code is verlopen voordat hij in je browser werd goedgekeurd. Probeer het opnieuw.</string>
     <string name="sign_in_relink_didnt_take">Deze telefoon kan nog steeds niet goedkeuren. Probeer het opnieuw, of log opnieuw in via Instellingen.</string>
@@ -2776,6 +2774,7 @@
     <string name="version_first_only">Tot nu toe één versie. Als je het verbetert, wordt elke wijziging hier bewaard.</string>
     <string name="version_go_back">Teruggaan</string>
     <string name="version_go_back_body">De proef-Card van versie %1$s stopt meteen, en deze chat wordt verwijderd. %2$s blijft werken zoals het is.</string>
+    <string name="version_go_back_body_cardless">De proef van versie %1$s stopt meteen, en deze chat wordt verwijderd. %2$s blijft werken zoals het is.</string>
     <string name="version_go_back_title">Teruggaan naar de live versie?</string>
     <string name="version_guide_give_task">Geef het een taak die de wijziging gebruikt, zoals je de live %1$s zou doen.</string>
     <string name="version_guide_install_or_back">Installeren maakt er de live versie van; Teruggaan beëindigt de proef.</string>
@@ -2785,6 +2784,7 @@
     <string name="version_guide_whats_new">Wat er nieuw is: %1$s</string>
     <string name="version_install">Installeren</string>
     <string name="version_install_body">Versie %1$s wordt de live versie, met zijn Card. Deze chat wordt verwijderd.</string>
+    <string name="version_install_body_cardless">Versie %1$s wordt de live versie. Deze chat wordt verwijderd.</string>
     <string name="version_install_this">Deze versie installeren</string>
     <string name="version_install_title">Versie %1$s installeren?</string>
     <string name="version_install_unconfirmed">Het installeren van versie %1$s is niet afgerond: KIFF heeft de Card niet bevestigd. %2$s Je taf draait niet tot je het afrondt of annuleert.</string>

@@ -15,7 +15,6 @@
   "chrome.offered_title": "დაწყვილდეს ეს Chrome?",
   "chrome.only_yours": "დააწყვილეთ მხოლოდ ის Chrome, რომელიც კომპიუტერზეა და რომლის წინაც ზიხართ.",
   "chrome.pair": "დააწყვილეთ Chrome",
-  "chrome.pair_camera_off": "tafs-ს კამერის გამოყენება არ შეუძლია. დაუშვით პარამეტრებში ან აკრიფეთ კოდი.",
   "chrome.pair_code_gone": "Chrome ამ კოდს აღარ აჩვენებს. აჩვენეთ ახალი და დაასკანერეთ.",
   "chrome.pair_ended": "არაფერი დაწყვილებულა. ხელახლა საცდელად Chrome-ში აჩვენეთ ახალი კოდი.",
   "chrome.pair_match_no": "არა",

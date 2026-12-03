@@ -130,7 +130,6 @@
     <string name="approval_security_key_add_plug_in">Kad pridėtumėte raktą, prijunkite jį.</string>
     <string name="approval_security_key_add_skip">Neturite rakto? Tvirtinkite telefone: kai šiam kompiuteriui reikės jūsų sutikimo, telefonas paprašys piršto atspaudo arba veido.</string>
     <string name="approval_security_key_add_title">Pridėkite saugos raktą prie šio kompiuterio</string>
-    <string name="approval_security_key_add_title_optional">Saugos raktas šiam kompiuteriui (neprivaloma)</string>
     <string name="approval_security_key_add_what">Saugos raktas yra mažas USB raktas, pavyzdžiui, „YubiKey“, kuriuo tvirtinate šiame kompiuteryje. Jis neprivalomas.</string>
     <string name="approval_security_key_before">Tam reikia jūsų saugos rakto: %1$s. Prijunkite jį, palieskite ir įveskite jo PIN.</string>
     <string name="approval_security_key_enter_pin">Įveskite saugos rakto PIN. tafs jo prašo kaskart ir niekada jo nesaugo.</string>
@@ -576,6 +575,7 @@
     <string name="chat_delete">Ištrinti</string>
     <string name="chat_edit">Redaguoti</string>
     <string name="chat_edit_and_send">Redaguoti ir siųsti</string>
+    <string name="chat_empty_cardless">Paklauskite %1$s, ką jis padarė, arba pasakykite, ką daryti kitaip. Kol bandote, KIFF atmeta kiekvieną jo bandomą veiksmą, ir niekas neišsiunčiama.</string>
     <string name="chat_empty_named">Paklauskite %1$s, ką jis padarė, arba pasakykite, ką daryti kitaip. Jis neperžengia savo Card ribų. Čia rodoma ir užklausa, kurią turite patvirtinti, iš pokalbio ar suplanuoto paleidimo.</string>
     <string name="chat_empty_unnamed">Paklauskite jo, ką jis padarė, arba pasakykite, ką daryti kitaip. Jis neperžengia savo Card ribų. Čia rodoma ir užklausa, kurią turite patvirtinti, iš pokalbio ar suplanuoto paleidimo.</string>
     <string name="chat_export_not_what_tafs_cloud">Eksportas nėra tai, ką siunčia tafs cloud.</string>
@@ -725,7 +725,6 @@
     <string name="chrome_offered_title">Susieti šią Chrome naršyklę?</string>
     <string name="chrome_only_yours">Susiekite tik Chrome naršyklę kompiuteryje, prie kurio dabar esate.</string>
     <string name="chrome_pair">Susieti Chrome</string>
-    <string name="chrome_pair_camera_off">„tafs“ negali naudoti kameros. Leiskite tai nustatymuose arba įveskite kodą.</string>
     <string name="chrome_pair_code_gone">„Chrome“ nebe rodo to kodo. Parodykite naują ir nuskaitykite jį.</string>
     <string name="chrome_pair_ended">Niekas nesusieta. Norėdami bandyti dar kartą, „Chrome“ parodykite naują kodą.</string>
     <string name="chrome_pair_match_no">Ne</string>
@@ -2656,7 +2655,6 @@
     <string name="sign_in_pair_new_code">Tas kodas nebegalioja, todėl štai naujas.</string>
     <string name="sign_in_pair_no_key">Šis įrenginys (%1$s) negali saugoti rakto, todėl jo susieti negalima. Verčiau prisijunkite su KIFF.</string>
     <string name="sign_in_pair_prompt">Susiekite šį įrenginį (%1$s) su kitu savo telefonu</string>
-    <string name="sign_in_pair_start">Prisijungti kitu savo telefonu</string>
     <string name="sign_in_pair_waiting">Laukiama kito jūsų telefono…</string>
     <string name="sign_in_relink_code_expired">Kodas nustojo galioti anksčiau, nei buvo patvirtintas naršyklėje. Bandykite dar kartą.</string>
     <string name="sign_in_relink_didnt_take">Šis telefonas vis dar negali tvirtinti. Bandykite dar kartą arba vėl prisijunkite nustatymuose.</string>
@@ -2922,6 +2920,7 @@
     <string name="version_first_only">Kol kas tik viena versija. Kai jį patobulinsite, kiekvienas pakeitimas bus saugomas čia.</string>
     <string name="version_go_back">Grįžti</string>
     <string name="version_go_back_body">%1$s versijos bandomoji Card iškart nustoja galioti, o šis pokalbis ištrinamas. %2$s dirba toliau kaip anksčiau.</string>
+    <string name="version_go_back_body_cardless">%1$s versijos bandymas iškart baigiasi, o šis pokalbis ištrinamas. %2$s dirba toliau kaip anksčiau.</string>
     <string name="version_go_back_title">Grįžti prie aktyvios versijos?</string>
     <string name="version_guide_give_task">Duokite jai užduotį, kurioje naudojamas pakeitimas, kaip duotumėte aktyviam %1$s.</string>
     <string name="version_guide_install_or_back">„Įdiegti“ padaro ją aktyvia versija; „Grįžti“ baigia bandymą.</string>
@@ -2931,6 +2930,7 @@
     <string name="version_guide_whats_new">Kas nauja: %1$s</string>
     <string name="version_install">Įdiegti</string>
     <string name="version_install_body">%1$s versija tampa aktyvia versija su savo Card. Šis pokalbis ištrinamas.</string>
+    <string name="version_install_body_cardless">%1$s versija tampa aktyvia versija. Šis pokalbis ištrinamas.</string>
     <string name="version_install_this">Įdiegti šią versiją</string>
     <string name="version_install_title">Įdiegti %1$s versiją?</string>
     <string name="version_install_unconfirmed">%1$s versijos diegimas nebaigtas: KIFF nepatvirtino jos Card. %2$s Jūsų taf neveikia, kol jo neužbaigsite ar neatšauksite.</string>

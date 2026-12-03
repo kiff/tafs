@@ -78,6 +78,8 @@ const TOOL_SKILLS: Record<string, string[]> = {
   app_look: ["drive-the-app"], app_act: ["drive-the-app"],
   // A public page is read to connect an app by its published API description.
   web_read: ["connect-an-app"],
+  // What's on sale is said as usage-and-plans says it.
+  taf_offering: ["usage-and-plans"],
   taf_labels: ["the-tafs"], business_context: ["the-tafs"], mission: ["the-tafs"], mission_create: ["the-tafs"],
 };
 

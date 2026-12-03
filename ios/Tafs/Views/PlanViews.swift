@@ -215,7 +215,11 @@ private struct SoloContent: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if let store = model.usage?.store, !model.plansOffered.isEmpty {
+                if let offering = model.offering, !offering.plans.isEmpty {
+                    // App 1.2: KIFF's offering as cards (`PlanCards`), one at a time on a phone, side by side on an iPad.
+                    PlanCards(purchases: purchases, offering: offering) { dismiss() }
+                    legalLinks
+                } else if let store = model.usage?.store, !model.plansOffered.isEmpty {
                     // KIFF's plans, once it sells more than Solo: each in KIFF's name and line, at the App Store's price,
                     // with every term beside its own button. A plan whose product the App Store hasn't answered for isn't
                     // offered; nothing else on the page changes.
@@ -262,7 +266,8 @@ private struct SoloContent: View {
             .padding(16)
         }
         .screenBackground()
-        .navigationTitle(Words.Usage.solo)
+        // "Choose a plan" once KIFF sells more than Solo; Solo's own page otherwise.
+        .navigationTitle(model.plansOffered.isEmpty && model.offering?.offersAPlan != true ? Words.Usage.solo : Words.Usage.choosePlan)
         .inlineTitle()
     }
 

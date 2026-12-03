@@ -25,7 +25,6 @@
   "sign_in.pair_new_code": "Taj je kôd istekao pa evo novog.",
   "sign_in.pair_no_key": "Ovaj uređaj ({device}) ne može držati ključ pa se ne može upariti. Umesto toga prijavite se KIFF-om.",
   "sign_in.pair_prompt": "Uparite ovaj {device} s drugim telefonom",
-  "sign_in.pair_start": "Prijavite se drugim telefonom",
   "sign_in.pair_waiting": "Čekanje drugog telefona…",
   "sign_in.relink.code_expired": "Kôd je istekao pre nego šta je odobren u pregledniku. Pokušajte ponovo.",
   "sign_in.relink.didnt_take": "Ovaj telefon i dalje ne može odobravati. Pokušajte ponovo ili se ponovo prijavite u Podešavanjima.",

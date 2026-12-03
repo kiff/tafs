@@ -189,10 +189,9 @@ struct SignInView: View {
         }
     }
 
-    /// Signed in, either way: the celebration shows over the home screen, and the sign-in closes.
+    /// Signed in, either way: the sign-in closes (the first run, if any, was raised with Home: `AppModel.useSession`).
     private func connected() {
         task?.cancel()
-        model.justConnected = true
         dismiss()
     }
 }

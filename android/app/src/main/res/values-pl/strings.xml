@@ -130,7 +130,6 @@
     <string name="approval_security_key_add_plug_in">Podłącz klucz, aby go dodać.</string>
     <string name="approval_security_key_add_skip">Nie masz klucza? Zatwierdzaj na telefonie: gdy ten komputer potrzebuje Twojej zgody, telefon poprosi o odcisk palca albo twarz.</string>
     <string name="approval_security_key_add_title">Dodaj klucz bezpieczeństwa do tego komputera</string>
-    <string name="approval_security_key_add_title_optional">Klucz bezpieczeństwa dla tego komputera (opcjonalnie)</string>
     <string name="approval_security_key_add_what">Klucz bezpieczeństwa to mały klucz USB, na przykład YubiKey, którym zatwierdzasz na tym komputerze. Jest opcjonalny.</string>
     <string name="approval_security_key_before">Potrzebny jest Twój klucz bezpieczeństwa: %1$s. Podłącz go, dotknij i wpisz jego PIN.</string>
     <string name="approval_security_key_enter_pin">Wpisz PIN swojego klucza bezpieczeństwa. tafs pyta o niego za każdym razem i nigdy go nie zapisuje.</string>
@@ -576,6 +575,7 @@
     <string name="chat_delete">Usuń</string>
     <string name="chat_edit">Edytuj</string>
     <string name="chat_edit_and_send">Edytuj i wyślij</string>
+    <string name="chat_empty_cardless">Zapytaj %1$s, co zrobił, albo powiedz mu, co ma robić inaczej. Gdy go wypróbowujesz, KIFF odrzuca każdą akcję, którą próbuje wykonać, i nic nie zostaje wysłane.</string>
     <string name="chat_empty_named">Zapytaj %1$s, co zrobił, albo powiedz mu, co ma robić inaczej. Działa w ramach swojej Card. Wywołanie, które musisz zatwierdzić, z czatu lub zaplanowanego uruchomienia, też pojawi się tutaj.</string>
     <string name="chat_empty_unnamed">Zapytaj go, co zrobił, albo powiedz mu, co ma robić inaczej. Działa w ramach swojej Card. Wywołanie, które musisz zatwierdzić, z czatu lub zaplanowanego uruchomienia, też pojawi się tutaj.</string>
     <string name="chat_export_not_what_tafs_cloud">Eksport nie zgadza się z tym, co wysyła tafs cloud.</string>
@@ -725,7 +725,6 @@
     <string name="chrome_offered_title">Powiązać ten Chrome?</string>
     <string name="chrome_only_yours">Powiąż tylko Chrome na komputerze, przy którym siedzisz.</string>
     <string name="chrome_pair">Powiąż Chrome</string>
-    <string name="chrome_pair_camera_off">tafs nie może używać aparatu. Zezwól na to w Ustawieniach albo wpisz kod.</string>
     <string name="chrome_pair_code_gone">Chrome nie pokazuje już tego kodu. Pokaż nowy kod i go zeskanuj.</string>
     <string name="chrome_pair_ended">Nic nie zostało powiązane. Aby spróbować ponownie, pokaż w Chrome nowy kod.</string>
     <string name="chrome_pair_match_no">Nie</string>
@@ -2656,7 +2655,6 @@
     <string name="sign_in_pair_new_code">Ten kod wygasł, więc oto nowy.</string>
     <string name="sign_in_pair_no_key">To urządzenie (%1$s) nie może przechowywać klucza, więc nie da się go sparować. Zaloguj się przez KIFF.</string>
     <string name="sign_in_pair_prompt">Sparuj to urządzenie (%1$s) z drugim telefonem</string>
-    <string name="sign_in_pair_start">Zaloguj się drugim telefonem</string>
     <string name="sign_in_pair_waiting">Czeka na Twój drugi telefon…</string>
     <string name="sign_in_relink_code_expired">Kod wygasł, zanim został zatwierdzony w przeglądarce. Spróbuj ponownie.</string>
     <string name="sign_in_relink_didnt_take">Ten telefon nadal nie może zatwierdzać. Spróbuj ponownie albo zaloguj się ponownie w Ustawieniach.</string>
@@ -2922,6 +2920,7 @@
     <string name="version_first_only">Na razie jedna wersja. Gdy go ulepszysz, każda zmiana zostanie tu zachowana.</string>
     <string name="version_go_back">Wróć</string>
     <string name="version_go_back_body">Card próbna wersji %1$s natychmiast przestaje działać, a ten czat zostanie usunięty. %2$s działa dalej bez zmian.</string>
+    <string name="version_go_back_body_cardless">Próba wersji %1$s natychmiast się kończy, a ten czat zostanie usunięty. %2$s działa dalej bez zmian.</string>
     <string name="version_go_back_title">Wrócić do wersji działającej na żywo?</string>
     <string name="version_guide_give_task">Daj mu zadanie, które korzysta ze zmiany, tak jak działającemu na żywo %1$s.</string>
     <string name="version_guide_install_or_back">Zainstaluj czyni ją wersją działającą na żywo; Wróć kończy próbę.</string>
@@ -2931,6 +2930,7 @@
     <string name="version_guide_whats_new">Co nowego: %1$s</string>
     <string name="version_install">Zainstaluj</string>
     <string name="version_install_body">Wersja %1$s staje się wersją działającą na żywo, razem ze swoją Card. Ten czat zostanie usunięty.</string>
+    <string name="version_install_body_cardless">Wersja %1$s staje się wersją działającą na żywo. Ten czat zostanie usunięty.</string>
     <string name="version_install_this">Zainstaluj tę wersję</string>
     <string name="version_install_title">Zainstalować wersję %1$s?</string>
     <string name="version_install_unconfirmed">Instalacja wersji %1$s nie została ukończona: KIFF nie potwierdził jej Card. %2$s Twój taf nie działa, dopóki jej nie dokończysz albo nie anulujesz.</string>

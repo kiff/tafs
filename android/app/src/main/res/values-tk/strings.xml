@@ -128,7 +128,6 @@
     <string name="approval_security_key_add_plug_in">Goşmak üçin açaryňyzy dakyň.</string>
     <string name="approval_security_key_add_skip">Açaryňyz ýokmy? Ýerine telefonyňyzda tassyklaň: bu kompýutere razylygyňyz gerek bolanda, telefonyňyz barmak yzyňyzy ýa-da ýüzüňizi soraýar.</string>
     <string name="approval_security_key_add_title">Howpsuzlyk açaryňyzy bu kompýutere goşuň</string>
-    <string name="approval_security_key_add_title_optional">Bu kompýuter üçin howpsuzlyk açary (hökmany däl)</string>
     <string name="approval_security_key_add_what">Howpsuzlyk açary bu kompýuterde tassyklamak üçin ulanylýan, YubiKey ýaly kiçijik USB açardyr. Ol hökmany däl.</string>
     <string name="approval_security_key_before">Muňa howpsuzlyk açaryňyz gerek: %1$s. Ony dakyň, soňra oňa degiň we PIN-ini giriziň.</string>
     <string name="approval_security_key_enter_pin">Howpsuzlyk açaryňyzyň PIN-ini giriziň. tafs ony her gezek soraýar we hiç haçan saklamaýar.</string>
@@ -524,6 +523,7 @@
     <string name="chat_delete">Pozuň</string>
     <string name="chat_edit">Redaktirläň</string>
     <string name="chat_edit_and_send">Redaktirläp iberiň</string>
+    <string name="chat_empty_cardless">%1$s-dan näme edendigini soraň, ýa-da oňa başgaça etmegi aýdyň. Siz synap görýärkäňiz, KIFF onuň synanyşýan her hereketini ret edýär, we hiç zat iberilmeýär.</string>
     <string name="chat_empty_named">%1$s-dan näme edendigini soraň, ýa-da oňa başgaça etmegi aýdyň. Ol öz Card-ynyň içinde galýar. Söhbetdeşlikden ýa-da meýilleşdirilen işlemeden tassyklamagyňyzy talap edýän çagyryş hem şu ýerde görünýär.</string>
     <string name="chat_empty_unnamed">Ondan näme edendigini soraň, ýa-da oňa başgaça etmegi aýdyň. Ol öz Card-ynyň içinde galýar. Söhbetdeşlikden ýa-da meýilleşdirilen işlemeden tassyklamagyňyzy talap edýän çagyryş hem şu ýerde görünýär.</string>
     <string name="chat_export_not_what_tafs_cloud">Eksport tafs cloud-yň iberýän zady däl.</string>
@@ -659,7 +659,6 @@
     <string name="chrome_offered_title">Bu Chrome-y goşalaýarsyňyzmy?</string>
     <string name="chrome_only_yours">Diňe özüňiziň başynda oturan kompýuteriňizdäki Chrome-y goşalaň.</string>
     <string name="chrome_pair">Chrome goşalaň</string>
-    <string name="chrome_pair_camera_off">tafs kamerany ulanyp bilmeýär. Sazlamalarda rugsat beriň ýa-da kody ýazyň.</string>
     <string name="chrome_pair_code_gone">Chrome indi ol kody görkezmeýär. Täzesini görkeziň, soňra skanirläň.</string>
     <string name="chrome_pair_ended">Hiç zat goşalanmady. Täzeden synanyşmak üçin Chrome-da täze kod görkeziň.</string>
     <string name="chrome_pair_match_no">Ýok</string>
@@ -2520,7 +2519,6 @@
     <string name="sign_in_pair_new_code">Şol koduň möhleti gutardy, şonuň üçin ine täzesi.</string>
     <string name="sign_in_pair_no_key">Bu %1$s açar saklap bilmeýär, şonuň üçin goşalanyp bilinmeýär. Ýerine KIFF bilen giriň.</string>
     <string name="sign_in_pair_prompt">Bu %1$s-i beýleki telefonyňyz bilen goşalaň</string>
-    <string name="sign_in_pair_start">Beýleki telefonyňyz bilen giriň</string>
     <string name="sign_in_pair_waiting">Beýleki telefonyňyza garaşylýar…</string>
     <string name="sign_in_relink_code_expired">Kod brauzeriňizde tassyklanmanka möhleti gutardy. Täzeden synanyşyň.</string>
     <string name="sign_in_relink_didnt_take">Bu telefon henizem tassyklap bilmeýär. Täzeden synanyşyň, ýa-da Sazlamalarda täzeden giriň.</string>
@@ -2776,6 +2774,7 @@
     <string name="version_first_only">Heniz bir wersiýa. Ony kämilleşdirenizde, her üýtgetme şu ýerde saklanýar.</string>
     <string name="version_go_back">Yzyna gaýdyň</string>
     <string name="version_go_back_body">%1$s wersiýanyň synag Card-y derrew durýar, we bu söhbetdeşlik pozulýar. %2$s häzirki ýaly işlemegini dowam etdirýär.</string>
+    <string name="version_go_back_body_cardless">%1$s wersiýanyň synagy derrew durýar, we bu söhbetdeşlik pozulýar. %2$s häzirki ýaly işlemegini dowam etdirýär.</string>
     <string name="version_go_back_title">Işjeň wersiýa gaýdýarsyňyzmy?</string>
     <string name="version_guide_give_task">Oňa üýtgetmäni ulanýan iş beriň, işjeň %1$s-a berşiňiz ýaly.</string>
     <string name="version_guide_install_or_back">Gurmak ony işjeň wersiýa edýär; Yzyna gaýdyň synagy gutarýar.</string>
@@ -2785,6 +2784,7 @@
     <string name="version_guide_whats_new">Täzelikler: %1$s</string>
     <string name="version_install">Guruň</string>
     <string name="version_install_body">%1$s wersiýa öz Card-y bilen işjeň wersiýa bolýar. Bu söhbetdeşlik pozulýar.</string>
+    <string name="version_install_body_cardless">%1$s wersiýa işjeň wersiýa bolýar. Bu söhbetdeşlik pozulýar.</string>
     <string name="version_install_this">Bu wersiýany guruň</string>
     <string name="version_install_title">%1$s wersiýany gurýarsyňyzmy?</string>
     <string name="version_install_unconfirmed">%1$s wersiýany gurmak gutarmady: KIFF onuň Card-yny tassyklamady. %2$s Siz gutarýançaňyz ýa-da ýatyrýançaňyz taf-yňyz işlemeýär.</string>

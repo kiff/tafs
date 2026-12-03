@@ -128,7 +128,6 @@
     <string name="approval_security_key_add_plug_in">Нэмэхийн тулд түлхүүрээ залгана уу.</string>
     <string name="approval_security_key_add_skip">Түлхүүр байхгүй юу? Утсан дээрээ батлаарай: энэ компьютерт таны зөвшөөрөл хэрэгтэй үед утас тань хурууны хээ эсвэл царайг тань асууна.</string>
     <string name="approval_security_key_add_title">Аюулгүй байдлын түлхүүрээ энэ компьютерт нэмэх</string>
-    <string name="approval_security_key_add_title_optional">Энэ компьютерт зориулсан аюулгүй байдлын түлхүүр (заавал биш)</string>
     <string name="approval_security_key_add_what">Аюулгүй байдлын түлхүүр нь YubiKey гэх мэт жижиг USB түлхүүр бөгөөд үүгээр та энэ компьютер дээр зөвшөөрнө. Заавал биш.</string>
     <string name="approval_security_key_before">Үүнд аюулгүй байдлын түлхүүр хэрэгтэй: %1$s. Залгаад, хүрч, PIN-ийг нь оруулна уу.</string>
     <string name="approval_security_key_enter_pin">Аюулгүй байдлын түлхүүрийнхээ PIN-г оруулна уу. tafs үүнийг тухай бүрт асууж, хэзээ ч хадгалдаггүй.</string>
@@ -524,6 +523,7 @@
     <string name="chat_delete">Устгах</string>
     <string name="chat_edit">Засах</string>
     <string name="chat_edit_and_send">Засаад илгээх</string>
+    <string name="chat_empty_cardless">%1$s-аас юу хийснийг асууж, эсвэл өөрөөр юу хийхийг хэлээрэй. Таныг туршиж байх хооронд KIFF түүний оролдсон үйлдэл бүрийг татгалзаж, юу ч илгээгдэхгүй.</string>
     <string name="chat_empty_named">%1$s-аас юу хийснийг асууж, эсвэл өөрөөр юу хийхийг хэлээрэй. Тэр өөрийн Card-ын хүрээнд л байна. Таны зөвшөөрлийг шаардсан дуудлага, чатаас эсвэл товлосон ажиллалтаас ирсэн ч энд харагдана.</string>
     <string name="chat_empty_unnamed">Юу хийснийг нь асууж, эсвэл өөрөөр юу хийхийг хэлээрэй. Тэр өөрийн Card-ын хүрээнд л байна. Таны зөвшөөрлийг шаардсан дуудлага, чатаас эсвэл товлосон ажиллалтаас ирсэн ч энд харагдана.</string>
     <string name="chat_export_not_what_tafs_cloud">Экспорт нь tafs cloud-ийн илгээдэг зүйл биш байна.</string>
@@ -659,7 +659,6 @@
     <string name="chrome_offered_title">Энэ Chrome-ыг хослуулах уу?</string>
     <string name="chrome_only_yours">Зөвхөн таны ажиллаж буй компьютер дээрх Chrome-ыг хослуулна уу.</string>
     <string name="chrome_pair">Chrome хослуулах</string>
-    <string name="chrome_pair_camera_off">tafs камер ашиглаж чадахгүй байна. Тохиргоонд зөвшөөрөх эсвэл кодыг бичнэ үү.</string>
     <string name="chrome_pair_code_gone">Chrome тэр кодыг харуулахаа больсон. Шинийг харуулаад уншуулна уу.</string>
     <string name="chrome_pair_ended">Юу ч хослуулаагүй. Дахин оролдохын тулд Chrome-д шинэ код харуулна уу.</string>
     <string name="chrome_pair_match_no">Үгүй</string>
@@ -2520,7 +2519,6 @@
     <string name="sign_in_pair_new_code">Тэр кодын хугацаа дууссан тул шинийг нь энд харууллаа.</string>
     <string name="sign_in_pair_no_key">Энэ %1$s түлхүүр хадгалж чадахгүй тул хослуулах боломжгүй. Оронд нь KIFF-ээр нэвтэрнэ үү.</string>
     <string name="sign_in_pair_prompt">Энэ %1$s-ийг өөр утастайгаа хослуулах</string>
-    <string name="sign_in_pair_start">Өөр утсаараа нэвтрэх</string>
     <string name="sign_in_pair_waiting">Таны өөр утсыг хүлээж байна…</string>
     <string name="sign_in_relink_code_expired">Код таны хөтөч дээр зөвшөөрөгдөхөөс өмнө хугацаа нь дууссан. Дахин оролдоно уу.</string>
     <string name="sign_in_relink_didnt_take">Энэ утас зөвшөөрч чадсаар л байна. Дахин оролдох, эсвэл Тохиргоонд дахин нэвтэрнэ үү.</string>
@@ -2776,6 +2774,7 @@
     <string name="version_first_only">Одоогоор нэг хувилбар. Сайжруулах бүртээ өөрчлөлт бүр энд хадгалагдана.</string>
     <string name="version_go_back">Буцах</string>
     <string name="version_go_back_body">%1$s-р хувилбарын туршилтын Card шууд зогсож, энэ чат устна. %2$s одоогийнхоороо үргэлжлэн ажиллана.</string>
+    <string name="version_go_back_body_cardless">%1$s-р хувилбарын туршилт шууд зогсож, энэ чат устна. %2$s одоогийнхоороо үргэлжлэн ажиллана.</string>
     <string name="version_go_back_title">Идэвхтэй хувилбар руу буцах уу?</string>
     <string name="version_guide_give_task">Идэвхтэй %1$s-д өгдөг шигээ өөрчлөлтийг ашигладаг даалгавар өгнө үү.</string>
     <string name="version_guide_install_or_back">Суулгах нь үүнийг идэвхтэй хувилбар болгоно; Буцах нь туршилтыг дуусгана.</string>
@@ -2785,6 +2784,7 @@
     <string name="version_guide_whats_new">Шинэ зүйл: %1$s</string>
     <string name="version_install">Суулгах</string>
     <string name="version_install_body">%1$s-р хувилбар өөрийн Card-тайгаа идэвхтэй хувилбар болно. Энэ чат устна.</string>
+    <string name="version_install_body_cardless">%1$s-р хувилбар идэвхтэй хувилбар болно. Энэ чат устна.</string>
     <string name="version_install_this">Энэ хувилбарыг суулгах</string>
     <string name="version_install_title">%1$s-р хувилбарыг суулгах уу?</string>
     <string name="version_install_unconfirmed">%1$s-р хувилбарыг суулгаж дуусгасангүй: KIFF түүний Card-ыг баталгаажуулсангүй. %2$s Дуусгах эсвэл цуцлах хүртэл таны taf ажиллахгүй.</string>

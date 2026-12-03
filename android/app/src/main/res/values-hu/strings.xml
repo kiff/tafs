@@ -128,7 +128,6 @@
     <string name="approval_security_key_add_plug_in">A hozzáadáshoz csatlakoztasd a kulcsodat.</string>
     <string name="approval_security_key_add_skip">Nincs kulcsod? Hagyd jóvá a telefonodon: ha ennek a számítógépnek szüksége van az engedélyedre, a telefonod az ujjlenyomatodat vagy az arcodat kéri.</string>
     <string name="approval_security_key_add_title">A biztonsági kulcsod hozzáadása ehhez a számítógéphez</string>
-    <string name="approval_security_key_add_title_optional">Biztonsági kulcs ehhez a számítógéphez (nem kötelező)</string>
     <string name="approval_security_key_add_what">A biztonsági kulcs egy kis USB-kulcs, például egy YubiKey, amellyel ezen a számítógépen hagysz jóvá. Nem kötelező.</string>
     <string name="approval_security_key_before">Ehhez a biztonsági kulcsodra van szükség: %1$s. Csatlakoztasd, érintsd meg, és add meg a PIN-kódját.</string>
     <string name="approval_security_key_enter_pin">Add meg a biztonsági kulcsod PIN-kódját. A tafs minden alkalommal kéri, és soha nem tárolja.</string>
@@ -524,6 +523,7 @@
     <string name="chat_delete">Törlés</string>
     <string name="chat_edit">Szerkesztés</string>
     <string name="chat_edit_and_send">Szerkesztés és küldés</string>
+    <string name="chat_empty_cardless">Kérdezd meg a(z) %1$s tafot, mit csinált, vagy mondd meg neki, mit csináljon másképp. Amíg kipróbálod, a KIFF minden műveletét elutasítja, és semmi nem megy ki.</string>
     <string name="chat_empty_named">Kérdezd meg a(z) %1$s tafot, mit csinált, vagy mondd meg neki, mit csináljon másképp. A Cardján belül marad. Az a hívás is itt jelenik meg, amelyet jóvá kell hagynod, akár csevegésből, akár ütemezett futásból jön.</string>
     <string name="chat_empty_unnamed">Kérdezd meg, mit csinált, vagy mondd meg neki, mit csináljon másképp. A Cardján belül marad. Az a hívás is itt jelenik meg, amelyet jóvá kell hagynod, akár csevegésből, akár ütemezett futásból jön.</string>
     <string name="chat_export_not_what_tafs_cloud">Az export nem az, amit a tafs cloud küld.</string>
@@ -659,7 +659,6 @@
     <string name="chrome_offered_title">Párosítod ezt a Chrome-ot?</string>
     <string name="chrome_only_yours">Csak olyan számítógépen lévő Chrome-ot párosíts, amelynél éppen ülsz.</string>
     <string name="chrome_pair">Chrome párosítása</string>
-    <string name="chrome_pair_camera_off">A tafs nem tudja használni a kamerát. Engedélyezd a Beállításokban, vagy írd be a kódot.</string>
     <string name="chrome_pair_code_gone">A Chrome már nem mutatja azt a kódot. Jeleníts meg újat, és olvasd be.</string>
     <string name="chrome_pair_ended">Semmi nem lett párosítva. Az újrapróbáláshoz jeleníts meg új kódot a Chrome-ban.</string>
     <string name="chrome_pair_match_no">Nem</string>
@@ -2520,7 +2519,6 @@
     <string name="sign_in_pair_new_code">Ez a kód lejárt, itt egy új.</string>
     <string name="sign_in_pair_no_key">Ez az eszköz (%1$s) nem tud kulcsot tárolni, ezért nem párosítható. Jelentkezz be inkább a KIFF-fel.</string>
     <string name="sign_in_pair_prompt">Ennek az eszköznek (%1$s) a párosítása a másik telefonoddal</string>
-    <string name="sign_in_pair_start">Bejelentkezés a másik telefonoddal</string>
     <string name="sign_in_pair_waiting">Várakozás a másik telefonodra…</string>
     <string name="sign_in_relink_code_expired">A kód lejárt, mielőtt jóváhagytad volna a böngészőben. Próbáld újra.</string>
     <string name="sign_in_relink_didnt_take">Ez a telefon még mindig nem tud jóváhagyni. Próbáld újra, vagy jelentkezz be újra a Beállításokban.</string>
@@ -2776,6 +2774,7 @@
     <string name="version_first_only">Eddig egy verzió van. Amikor javítod, minden módosítás itt marad meg.</string>
     <string name="version_go_back">Vissza</string>
     <string name="version_go_back_body">A(z) %1$s. verzió próba-Cardja azonnal leáll, és ez a csevegés törlődik. %2$s úgy dolgozik tovább, ahogy eddig.</string>
+    <string name="version_go_back_body_cardless">A(z) %1$s. verzió próbája azonnal leáll, és ez a csevegés törlődik. %2$s úgy dolgozik tovább, ahogy eddig.</string>
     <string name="version_go_back_title">Visszatérsz az élő verzióhoz?</string>
     <string name="version_guide_give_task">Adj neki egy feladatot, amely használja a változást, ahogy az élő %1$s tafnak adnál.</string>
     <string name="version_guide_install_or_back">A Telepítés élő verzióvá teszi; a Vissza befejezi a próbát.</string>
@@ -2785,6 +2784,7 @@
     <string name="version_guide_whats_new">Újdonságok: %1$s</string>
     <string name="version_install">Telepítés</string>
     <string name="version_install_body">A(z) %1$s. verzió lesz az élő verzió, a Cardjával együtt. Ez a csevegés törlődik.</string>
+    <string name="version_install_body_cardless">A(z) %1$s. verzió lesz az élő verzió. Ez a csevegés törlődik.</string>
     <string name="version_install_this">Ennek a verziónak a telepítése</string>
     <string name="version_install_title">Telepíted a(z) %1$s. verziót?</string>
     <string name="version_install_unconfirmed">A(z) %1$s. verzió telepítése nem fejeződött be: a KIFF nem erősítette meg a Cardját. %2$s A tafod nem fut, amíg be nem fejezed vagy meg nem szakítod.</string>

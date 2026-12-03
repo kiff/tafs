@@ -15,7 +15,6 @@
   "chrome.offered_title": "Deze Chrome koppelen?",
   "chrome.only_yours": "Koppel alleen een Chrome op een computer waar je achter zit.",
   "chrome.pair": "Een Chrome koppelen",
-  "chrome.pair_camera_off": "tafs kan de camera niet gebruiken. Sta het toe in Instellingen of typ de code.",
   "chrome.pair_code_gone": "Chrome toont die code niet meer. Toon een nieuwe code en scan die.",
   "chrome.pair_ended": "Er is niets gekoppeld. Toon in Chrome een nieuwe code om het opnieuw te proberen.",
   "chrome.pair_match_no": "Nee",

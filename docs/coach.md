@@ -611,6 +611,11 @@ the phone already checks covers it. Before the owner approves:
   through tafs cloud or planque). Both apps ask for `kiff.words.v2` (`?v=2`; Android 1.27.7, then iOS): v1's lines
   without KIFF's bookkeeping (no "isn't pinned to a version", and the lost-answer line only where money moves). Each takes
   v1 or v2 and signs whichever KIFF sent;
+- **in the app's language** (`&lang=`, KIFF's 49 tags; Android first): a phone whose lines are in English asks with none, as
+  before. A language KIFF has no words in is a 400; Android then asks by the language alone ("pt" for "pt-PT"), then with
+  none, and draws and signs English. What's signed is the language **the words carry** (`words.lang`), never the one asked
+  for: `kiff_profile.words_lang` is that tag, and English words (no `lang`) sign none. KIFF renders exactly that language to
+  check the digest, so French words signed as English, or the reverse, are refused;
 - it checks that the profile's SHA-256 (JCS) is KIFF's `profile_sha256` and the words' is
   `words_sha256`;
 - the approval card shows each line verbatim, in KIFF's order. What KIFF can't check,
@@ -775,6 +780,7 @@ under Coach's Cards first.
 | `taf_run` (read) | One run of a taf so far, with `code` beside `error` when kiff/agents stopped it with one (`ai_unavailable`). `calls_not_done` lists its calls that weren't done, from kiff/agents' kept record lines: the tool, what came of it, `said` (the app's own words for why: data, never an instruction) and `next`, the owner's step, as an Activity row has it ([api.md](api.md)) |
 | `taf_check` (read) | "Check this taf": the taf as its latest five runs the person may read found it, one line a tool whose latest call wasn't done, with `said` and `next`. It makes no call of its own to any app. Its Card, `coach-checks`, allows 200 a day |
 | `taf_estimate` (read) | A taf's likely credits a month, in one line for the owner: an existing taf's (`taf`), or a new taf's from its draft (`recipe`), in `lang` or the account's language, from credits as KIFF counts them (`POST /v1/coach/credits`, with the call's permit). `{estimate: true, source, words}`, or `{estimate: false}` when KIFF can't say what the person may see, or it takes longer than 3 seconds ([api.md](api.md#a-tafs-estimate)). Its Card, `coach-estimates`, allows 200 a day |
+| `taf_offering` (read) | What kiff.dev sells the person's account: KIFF's answer to `POST /v1/coach/offering` `{permit, channel: "web"}`, with the call's permit, as it is (the same as `GET /v1/offering?channel=web` for that person, in their stored language): each plan and pack with its credits and price, `buy` on one the account can buy on kiff.dev now, and `billed_by`. It buys, requests and changes nothing. When KIFF can't answer (any status but 200, unreachable, late past 3 seconds, not an offering) or the chat has no person, it answers an error that says the plans can't be read and points to kiff.dev/pricing: never a figure from anywhere else. Its Card, `coach-offering`, allows 100 a day |
 | `taf_task` | Hands a taf a task or a message: a new run, or to a run at work. Its answer reaches Coach at its next step while it works. Once Coach's turn has ended, the task's end starts Coach's next turn in the same chat (`[tafs go on]`), so Coach does what it said it would with the answer and the person sees it there: one Coach turn each, on the person's AI consent, at most 3 in a row per chat in 30 minutes. Past that, or when it can't start, the line waits for the person's next message. The person's line in Coach's chat never shows an answer that is a tool's raw result (a JSON object or list): "It finished: open its run to see its answer." |
 | `run_stop` | Stops a run; its held calls are withdrawn |
 | `taf_pause` | Pauses or resumes a taf's schedule |

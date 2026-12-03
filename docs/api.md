@@ -336,6 +336,12 @@ trial (`free: "trial"`) carries what it would have used. Any other answer, or no
 leaves those sources out, a 404 from a KIFF without the route included: the line falls to our tests,
 or says it can't tell yet.
 
+**What's on sale, for Coach.** Coach's `taf_offering` reads what kiff.dev sells the person's account with
+its call's permit, as above: `POST /v1/coach/offering` with exactly `{permit, channel: "web"}`. KIFF answers
+what `GET /v1/offering?channel=web` answers that person, in their stored language, and the tool hands it to
+Coach as sent. Any other answer, none within 3 seconds, or a call with no person gives one error that says
+the plans can't be read right now and that they're on kiff.dev/pricing, never a figure from anywhere else.
+
 **The words** say what the plan already covers before any euro figure, in the person's language (all
 eight):
 - inside the plan's included credits: "About … credits a month. On its own, it fits inside your
@@ -765,9 +771,11 @@ it (the connection service, or tafs' own), left out when planque doesn't say; an
 an operator (kiff/planque#87); and `account_words`, which vendor account it works in and
 in which mode, planque's `account_name` and `mode_words` in one line ("Demo Shop ·
 Live", "… · Mode not known yet: treated as live"), the name cut to 60 characters, left
-out when planque says neither. A connected browser connection (planque's `provider: "browser"`)
-also has `site_sign_in: {title, words}`: the action the apps offer to open planque's live sign-in
-view (kiff/planque#86). A held sign-in stays visible with zero usable actions until its
-actions are approved. Signed-out connections retain their source status and can
+out when planque says neither. A connected browser connection (planque's
+`provider: "browser"`) on tafs's browser (`way: "cloud"`) also has `site_sign_in:
+{title, words}`: the action the apps offer to open planque's live sign-in view
+(kiff/planque#86). One in the owner's own Chrome (`way: "chrome"`) has none: that
+Chrome keeps the owner's own sign-ins. A held sign-in stays visible with zero usable
+actions until its actions are approved. Signed-out connections retain their source status and can
 open the existing device approval and vendor sign-in flow; the cloud never signs
 that approval.

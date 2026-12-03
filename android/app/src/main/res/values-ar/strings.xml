@@ -132,7 +132,6 @@
     <string name="approval_security_key_add_plug_in">أدخل مفتاحك لإضافته.</string>
     <string name="approval_security_key_add_skip">ليس لديك مفتاح؟ وافق على هاتفك بدلًا من ذلك: عندما يحتاج هذا الكمبيوتر إلى موافقتك، يطلب هاتفك بصمة إصبعك أو وجهك.</string>
     <string name="approval_security_key_add_title">أضف مفتاح الأمان إلى هذا الكمبيوتر</string>
-    <string name="approval_security_key_add_title_optional">مفتاح أمان لهذا الكمبيوتر (اختياري)</string>
     <string name="approval_security_key_add_what">مفتاح الأمان مفتاح USB صغير، مثل YubiKey، توافق به على هذا الكمبيوتر. وهو اختياري.</string>
     <string name="approval_security_key_before">يتطلب هذا مفتاح الأمان الخاص بك: %1$s. وصّله ثم المسه وأدخل رمز PIN الخاص به.</string>
     <string name="approval_security_key_enter_pin">أدخل رمز PIN الخاص بمفتاح الأمان. يطلبه tafs في كل مرة ولا يخزنه أبدًا.</string>
@@ -628,6 +627,7 @@
     <string name="chat_delete">حذف</string>
     <string name="chat_edit">تعديل</string>
     <string name="chat_edit_and_send">تعديل وإرسال</string>
+    <string name="chat_empty_cardless">اسأل %1$s عمّا فعله، أو قل له ما الذي يفعله بشكل مختلف. أثناء التجربة، ترفض KIFF كل إجراء يحاوله، ولا يُرسل أي شيء.</string>
     <string name="chat_empty_named">اسأل %1$s عمّا فعله، أو قل له ما الذي يفعله بشكل مختلف. يبقى ضمن الـ Card الخاصة به. وأي استدعاء يحتاج موافقتك، من محادثة أو تشغيل مجدول، يظهر هنا أيضًا.</string>
     <string name="chat_empty_unnamed">اسأله عمّا فعله، أو قل له ما الذي يفعله بشكل مختلف. يبقى ضمن الـ Card الخاصة به. وأي استدعاء يحتاج موافقتك، من محادثة أو تشغيل مجدول، يظهر هنا أيضًا.</string>
     <string name="chat_export_not_what_tafs_cloud">التصدير ليس ما يرسله tafs cloud.</string>
@@ -791,7 +791,6 @@
     <string name="chrome_offered_title">إقران هذا الـ Chrome؟</string>
     <string name="chrome_only_yours">اقرن فقط Chrome على كمبيوتر أنت أمامه.</string>
     <string name="chrome_pair">إقران Chrome</string>
-    <string name="chrome_pair_camera_off">لا يستطيع tafs استخدام الكاميرا. اسمح بذلك في الإعدادات، أو اكتب الرمز.</string>
     <string name="chrome_pair_code_gone">لم يعد Chrome يعرض ذلك الرمز. اعرض رمزًا جديدًا، ثم امسحه.</string>
     <string name="chrome_pair_ended">لم يُقرن شيء. لتحاول مرة أخرى، اعرض رمزًا جديدًا في Chrome.</string>
     <string name="chrome_pair_match_no">لا</string>
@@ -2792,7 +2791,6 @@
     <string name="sign_in_pair_new_code">انتهت صلاحية ذلك الرمز، وهذا رمز جديد.</string>
     <string name="sign_in_pair_no_key">لا يستطيع هذا الجهاز (%1$s) حفظ مفتاح فلا يمكن إقرانه. سجّل الدخول عبر KIFF بدلًا من ذلك.</string>
     <string name="sign_in_pair_prompt">إقران هذا الجهاز (%1$s) مع هاتفك الآخر</string>
-    <string name="sign_in_pair_start">سجّل الدخول بهاتفك الآخر</string>
     <string name="sign_in_pair_waiting">بانتظار هاتفك الآخر…</string>
     <string name="sign_in_relink_code_expired">انتهت صلاحية الرمز قبل أن تتم الموافقة عليه في متصفحك. حاول مرة أخرى.</string>
     <string name="sign_in_relink_didnt_take">ما زال هذا الهاتف لا يستطيع الموافقة. حاول مرة أخرى، أو سجّل الدخول مرة أخرى من الإعدادات.</string>
@@ -3068,6 +3066,7 @@
     <string name="version_first_only">نسخة واحدة حتى الآن. عندما تحسّنه، يُحفظ كل تغيير هنا.</string>
     <string name="version_go_back">رجوع</string>
     <string name="version_go_back_body">تتوقف Card التجربة للنسخة %1$s فورًا، وتُحذف هذه المحادثة. ويواصل %2$s عمله كما هو.</string>
+    <string name="version_go_back_body_cardless">تتوقف تجربة النسخة %1$s فورًا، وتُحذف هذه المحادثة. ويواصل %2$s عمله كما هو.</string>
     <string name="version_go_back_title">الرجوع إلى النسخة الفعّالة؟</string>
     <string name="version_guide_give_task">أعطه مهمة تستخدم التغيير، كما كنت ستعطي %1$s الفعّال.</string>
     <string name="version_guide_install_or_back">«تثبيت» يجعلها النسخة الفعّالة؛ و«رجوع» ينهي التجربة.</string>
@@ -3077,6 +3076,7 @@
     <string name="version_guide_whats_new">الجديد: %1$s</string>
     <string name="version_install">تثبيت</string>
     <string name="version_install_body">تصبح النسخة %1$s هي النسخة الفعّالة، مع Card الخاصة بها. وتُحذف هذه المحادثة.</string>
+    <string name="version_install_body_cardless">تصبح النسخة %1$s هي النسخة الفعّالة. وتُحذف هذه المحادثة.</string>
     <string name="version_install_this">تثبيت هذه النسخة</string>
     <string name="version_install_title">تثبيت النسخة %1$s؟</string>
     <string name="version_install_unconfirmed">لم يكتمل تثبيت النسخة %1$s: لم يؤكد KIFF الـ Card الخاصة بها. %2$s لا يعمل الـ taf لديك حتى تُنهيه أو تُلغيه.</string>

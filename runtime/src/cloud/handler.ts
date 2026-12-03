@@ -6,7 +6,7 @@ import { anotherConnectionsTool, connectionsOfJob, connectionTail, grantSuffix, 
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
-import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCreditRuns, readCredits, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
+import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, readCreditRuns, readCredits, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
 import { actionsInForce, activeCards, cardRevisions, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { NotPausedYet, type ReadyRun } from "./forward.js";
@@ -16,6 +16,7 @@ import { setupDefinition } from "./setupdef.js";
 import { alertChoices } from "./alert-preferences.js";
 import { apsFor, levelOf, presenceKey, presentUntil } from "./levels.js";
 import { definition, digest, keyRef, ownerNotesIn, yourStepOn } from "./tafdef.js";
+import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
 import { avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readUnsure, relevantNow, stateOf, summary } from "./home.js";
 import { AGENTS_MAX_INPUT, heldCards, improveContext, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
 import { failedLine, failureCode, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
@@ -724,7 +725,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 const ROUTE_WORDS = new Set(("v1 account ai alerts answer apps archive archived attachments calls chats coach components connect continue conversation drive " +
   "activity api delete deletions deliveries doors door email whatsapp ended estimate events follow-ups halt holds home improve install jobs keys kiff knob knocks live mcp " +
   "logos gallery recipes memory messages time-zones pause push requests results resume run runs send setup steer stop stream switch switching tafs trial trials try " +
-  "unarchive usage versions work webhooks record cases receipts brief decisions later files download").split(" "));
+  "unarchive usage versions work webhooks record cases receipts brief decisions later files download ready").split(" "));
 
 /**
  * One line per request, so a check can be confirmed from tafs cloud's own logs: the method, the route
@@ -779,6 +780,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   if (parts[1] === "push") return push(event, method, parts, deps);
   if (parts[1] === "alerts" && parts.length === 2) return alerts(event, method, await person(event, deps), deps);
   if (parts[1] === "home" && parts.length === 2 && method === "GET") return home(event, await person(event, deps), deps);
+  if (parts[1] === "ready" && parts.length === 2 && method === "GET") return ready(event, await person(event, deps), deps);
   if (parts[1] === "brief" && parts.length === 2 && method === "GET") return brief(event, await person(event, deps), deps);
   if (parts[1] === "brief" && parts.length === 5 && parts[2] === "decisions" && parts[4] === "later" && method === "POST") {
     // A decision's id has a ':' ("hold:<id>"), sent as is or escaped ("hold%3A<id>"): both are the same decision.
@@ -3787,7 +3789,7 @@ const SIGNS_READ_MS = 1500;
 
 /**
  * Each approval card still waiting says what its fingerprint will sign (`signs: {card, words?, takes?}`), from the same rule
- * `decide` asks by (stepFor), so the apps draw the Card as being signed only when it is: on a card that signs the
+ * `decideCoded` asks by (stepFor), so the apps draw the Card as being signed only when it is: on a card that signs the
  * connection alone, the Card goes under `words` ("Its Card: you approve it next"), an app's first connection's card too,
  * before its draft can exist. `takes` says whether Approve is a tap inside an open approval window or always the
  * fingerprint (takesOf), so the apps draw KIFF's window words only where they hold. Read as the phone, with its
@@ -3855,7 +3857,7 @@ export function lineForOldIPhones(event: HTTPEvent, components: ThreadComponent[
  * fingerprint" inside an open window). The late refresh still lands here for the next read. A read planque refuses marks
  * nothing, as before, and drops the copy, so it only stands in for a device planque still accepts. A mark from an older
  * copy can only be narrower than the tap or wider than it, and the apps already
- * read again on the first and refuse the second (each tap is decided afresh by `decide`).
+ * read again on the first and refuse the second (each tap is decided afresh by `decideCoded`).
  */
 const heldGrants = new Map<string, { grants?: ApprovalGrant[]; at: number; seq: number }>();
 /** Each read's place in order: a read asked earlier never overwrites what a later one held or refused. */
@@ -9565,6 +9567,45 @@ async function calendar(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   return { time_zone: zone, from, to, events, days, more, halted: false, words: count ? w.cal_to_come(count, more) : w.cal_nothing };
 }
 
+/**
+ * GET /v1/ready: the Get tafs ready checklist for the person asking (contracts/tafs-ready.json), each step from the
+ * record that answers it, read with the person's own session. The plan, the app, the job and the Card are the
+ * account's; alerts, Chrome, the computer and the watch are the person's. A record that can't be read makes its step
+ * unknown, never done. Alerts read only whether one of the person's own devices has them on: no token, platform or
+ * count leaves it.
+ */
+async function ready(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<ReadyAnswer> {
+  const token = bearer(event);
+  let platforms: Promise<string[]> | undefined;
+  const devices = () => (platforms ??= readDevicePlatforms(token, deps.fetch, deps.kiffBase));
+  const [plan, alerts, app, job, card, chrome, computer, watch] = await Promise.all([
+    // A trial reads as no plan: it isn't one.
+    settle(async () => (await readBalance(token, deps.fetch, deps.kiffBase)).kind !== "none"),
+    settle(async () => (await deps.push.get(me.tenantID)).devices.some((d) => d.subject === me.subject && d.alerts !== false)),
+    settle(async () => {
+      if (!deps.planqueBase) throw new Error("no connection server");
+      return (await accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, token)).some((c) => c.status === "connected");
+    }),
+    // A taf's record is kept once Coach finished setting it up: one stopped partway (Home's setting_up) has none.
+    settle(async () => (await deps.tafs.list(me.tenantID)).some((t) => !t.removing && t.job !== SETUP_JOB)),
+    // Coach's own Cards are signed at its first start, and a trial's are a trial's: neither is the person's first Card.
+    settle(async () => (await readMandates(token, deps.fetch, deps.kiffBase))
+      .some((m) => m.active && !m.revoked_at && m.subject !== COACH_AGENT_ID && !m.subject.endsWith("~trial"))),
+    settle(async () => (await devices()).includes("chrome")),
+    settle(async () => (await devices()).some((p) => COMPUTER_PLATFORMS.has(p))),
+    // Nothing records a watch's pairing: the person has asked something from one.
+    settle(async () => {
+      if (!deps.coach) return false;
+      const ids = await deps.coach.get(watchKeys.recent(me.tenantID, me.subject));
+      return Array.isArray(ids) && ids.length > 0;
+    }),
+  ]);
+  // The activation board counts accounts by each step's state from these lines (docs/ready.md): the account's id and the
+  // states alone, never the person, a device or anything the steps read.
+  console.log(JSON.stringify({ event: "ready", tenant: me.tenantID, plan, alerts, app, job, card, chrome, computer, watch }));
+  return readyAnswer({ plan, alerts, app, job, card, chrome, computer, watch });
+}
+
 async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // Whose consent the tafs take, checked against KIFF's people now and then: someone who left consents for no one.
   await checkConsenters(event, me, deps);
@@ -10363,6 +10404,8 @@ async function tafCredits(event: HTTPEvent, me: KIFFIdentity, id: string, deps: 
 export const ESTIMATE_MS = 3000;
 /** How long Coach's estimate waits for KIFF's credits, at most: past it, they're left out and the line falls to what's left. */
 const COACH_CREDITS_MS = 2000;
+/** How long Coach's read of what's on sale waits for KIFF, at most: past it, the read failed. */
+const COACH_OFFERING_MS = 3000;
 /** How many pages of KIFF's runs an estimate reads in each period, at most, and how many a Plan & usage row does. */
 const ESTIMATE_PAGES = 5;
 const PACE_PAGES = 2;
@@ -10621,6 +10664,29 @@ async function estimateTool(args: Record<string, unknown>, call: CoachCall, deps
     return none;
   }
 }
+
+/**
+ * Coach's taf_offering: what kiff.dev sells the person's account, read from KIFF with the call's permit
+ * (POST /v1/coach/offering, readCoachOffering) and answered as KIFF sends it. Coach has no session of the person's,
+ * so a call with no person has no permit to read with. Any failure (no permit, KIFF unreachable or late, any answer
+ * but a 200 with an offering) answers an error that says so: never a figure from anywhere else, and never part of one.
+ */
+async function offeringTool(call: CoachCall, deps: Deps): Promise<ToolAnswer> {
+  const permit = call.person?.permit;
+  try {
+    if (!permit) throw new Error("no permit: no person in the chat");
+    const offering = await within(readCoachOffering(permit, deps.fetch, deps.kiffBase), COACH_OFFERING_MS);
+    if (!offering) throw new Error("KIFF didn't answer in time");
+    return offering;
+  } catch (err) {
+    console.warn(`taf offering: ${maskedWhy(String((err as Error)?.message ?? err))}`);
+    throw new ToolRefusal(OFFERING_UNREADABLE);
+  }
+}
+
+/** What Coach hears when the offering can't be read: it says so, and where the plans are, with no figure. */
+export const OFFERING_UNREADABLE = "The plans and packs can't be read right now. Say you can't read the plans right now, and that they're on kiff.dev/pricing. " +
+  "Never a figure of your own or one you remember.";
 
 /**
  * Each taf row's pace for Plan & usage ("At this pace, about 640 this month"), from its own counted runs in
@@ -11192,6 +11258,8 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
   }
   // A new taf's estimate has no taf yet: it's read from the draft.
   if (name === "taf_estimate") return estimateTool(args, call, deps);
+  // What kiff.dev sells the account, as KIFF answers it: about no taf.
+  if (name === "taf_offering") return offeringTool(call, deps);
   // Labels and the business description: words only, about no taf's authority (labels.ts, business.ts).
   if (name === "taf_labels") return labelsTool(args, call, deps);
   if (name === "business_context") return businessTool(args, call, deps);

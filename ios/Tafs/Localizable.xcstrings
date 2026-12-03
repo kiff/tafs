@@ -33771,269 +33771,6 @@
         }
       }
     },
-    "approval.security_key.add_title_optional": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مفتاح أمان لهذا الكمبيوتر (اختياري)"
-          }
-        },
-        "az": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu kompüter üçün təhlükəsizlik açarı (istəyə bağlı)"
-          }
-        },
-        "bg": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ключ за сигурност за този компютър (по избор)"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "এই কম্পিউটারের জন্য একটি সিকিউরিটি কী (ঐচ্ছিক)"
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una clau de seguretat per a aquest ordinador (opcional)"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bezpečnostní klíč pro tento počítač (volitelné)"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein Sicherheitsschlüssel für diesen Computer (optional)"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A security key for this computer (optional)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una llave de seguridad para este ordenador (opcional)"
-          }
-        },
-        "et": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Turvavõti sellele arvutile (valikuline)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une clé de sécurité pour cet ordinateur (facultative)"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "מפתח אבטחה למחשב הזה (לא חובה)"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "इस कंप्यूटर के लिए सुरक्षा कुंजी (वैकल्पिक)"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sigurnosni ključ za ovo računalo (neobavezno)"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Biztonsági kulcs ehhez a számítógéphez (nem kötelező)"
-          }
-        },
-        "hy": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Անվտանգության բանալի այս համակարգչի համար (ըստ ցանկության)"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kunci keamanan untuk komputer ini (opsional)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una chiave di sicurezza per questo computer (facoltativa)"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "このコンピュータ用のセキュリティキー（任意）"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "უსაფრთხოების გასაღები ამ კომპიუტერისთვის (არასავალდებულო)"
-          }
-        },
-        "km": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "សោសុវត្ថិភាពសម្រាប់កុំព្យូទ័រនេះ (មិនចាំបាច់)"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 컴퓨터용 보안 키(선택 사항)"
-          }
-        },
-        "lo": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ກະແຈຄວາມປອດໄພສຳລັບຄອມພິວເຕີນີ້ (ບໍ່ບັງຄັບ)"
-          }
-        },
-        "lt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saugos raktas šiam kompiuteriui (neprivaloma)"
-          }
-        },
-        "lv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drošības atslēga šim datoram (nav obligāta)"
-          }
-        },
-        "mk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Безбедносен клуч за овој компјутер (по избор)"
-          }
-        },
-        "mn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Энэ компьютерт зориулсан аюулгүй байдлын түлхүүр (заавал биш)"
-          }
-        },
-        "ne": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "यो कम्प्युटरका लागि सुरक्षा कुञ्जी (ऐच्छिक)"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Een beveiligingssleutel voor deze computer (optioneel)"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klucz bezpieczeństwa dla tego komputera (opcjonalnie)"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uma chave de segurança para este computador (opcional)"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uma chave de segurança para este computador (opcional)"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O cheie de securitate pentru acest computer (opțională)"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bezpečnostný kľúč pre tento počítač (voliteľné)"
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Varnostni ključ za ta računalnik (neobvezno)"
-          }
-        },
-        "sq": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Një çelës sigurie për këtë kompjuter (opsional)"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sigurnosni ključ za ovaj računar (nije obavezno)"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "กุญแจความปลอดภัยสำหรับคอมพิวเตอร์เครื่องนี้ (ไม่บังคับ)"
-          }
-        },
-        "tk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu kompýuter üçin howpsuzlyk açary (hökmany däl)"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu bilgisayar için güvenlik anahtarı (isteğe bağlı)"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اس کمپیوٹر کے لیے سیکیورٹی کلید (اختیاری)"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Khóa bảo mật cho máy tính này (không bắt buộc)"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "這部電腦的安全金鑰（選用）"
-          }
-        }
-      }
-    },
     "approval.security_key.add_what": {
       "extractionState": "manual",
       "localizations": {
@@ -126469,6 +126206,269 @@
         }
       }
     },
+    "chat.empty_cardless": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسأل %1$@ عمّا فعله، أو قل له ما الذي يفعله بشكل مختلف. أثناء التجربة، ترفض KIFF كل إجراء يحاوله، ولا يُرسل أي شيء."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-dan nə etdiyini soruşun və ya ona başqa cür nə edəcəyini deyin. Siz sınayarkən KIFF onun cəhd etdiyi hər əməliyyatı rədd edir və heç nə göndərilmir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попитайте %1$@ какво е направил или му кажете какво да прави различно. Докато го изпробвате, KIFF отказва всяко действие, което той опита, и нищо не се изпраща."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-কে জিজ্ঞেস করুন সে কী করেছে, অথবা তাকে বলুন অন্যভাবে কী করতে হবে। আপনি পরীক্ষা করার সময় KIFF তার প্রতিটি চেষ্টা করা কাজ প্রত্যাখ্যান করে, আর কিছুই পাঠানো হয় না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregunta a %1$@ què ha fet, o digues-li què ha de fer diferent. Mentre el proves, KIFF rebutja cada acció que intenta i no s'envia res."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeptejte se %1$@, co udělal, nebo mu řekněte, co dělat jinak. Během zkoušení KIFF odmítne každou akci, o kterou se pokusí, a nic se neodešle."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frag %1$@, was er getan hat, oder sag ihm, was er anders machen soll. Während du ihn testest, lehnt KIFF jede Aktion ab, die er versucht, und nichts wird gesendet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask %1$@ what it did, or tell it what to do differently. While you try it, KIFF refuses every action it tries, and nothing is sent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pregunta a %1$@ qué hizo, o dile qué hacer de otra forma. Mientras lo pruebas, KIFF rechaza cada acción que intenta, y no se envía nada."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Küsi tafilt %1$@, mida see tegi, või ütle, mida teha teisiti. Proovimise ajal keeldub KIFF igast toimingust, mida see proovib, ja midagi ei saadeta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demandez à %1$@ ce qu'il a fait, ou dites-lui quoi faire autrement. Pendant l'essai, KIFF refuse chaque action qu'il tente, et rien n'est envoyé."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אפשר לשאול את %1$@ מה הוא עשה, או להגיד לו מה לעשות אחרת. בזמן הניסיון, KIFF דוחה כל פעולה שהוא מנסה, ושום דבר לא נשלח."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ से पूछें कि उसने क्या किया, या उससे कहें कि अलग तरह से क्या करे। जब तक आप इसे आज़मा रहे हैं, KIFF इसकी हर कोशिश की गई कार्रवाई अस्वीकार करता है, और कुछ भी नहीं भेजा जाता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pitajte taf %1$@ što je napravio ili mu recite da radi drugačije. Dok ga isprobavate, KIFF odbija svaku radnju koju pokuša i ništa se ne šalje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kérdezd meg a(z) %1$@ tafot, mit csinált, vagy mondd meg neki, mit csináljon másképp. Amíg kipróbálod, a KIFF minden műveletét elutasítja, és semmi nem megy ki."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հարցրեք %1$@-ին, թե ինչ արեց, կամ ասեք, թե ինչ անի այլ կերպ։ Մինչ փորձարկում եք, KIFF-ը մերժում է նրա փորձած յուրաքանչյուր գործողություն, և ոչինչ չի ուղարկվում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanyakan kepada %1$@ apa yang dilakukannya, atau katakan apa yang harus dilakukannya secara berbeda. Selama Anda mencobanya, KIFF menolak setiap tindakan yang dicobanya, dan tidak ada yang dikirim."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiedi a %1$@ cosa ha fatto, o digli cosa fare diversamente. Mentre lo provi, KIFF rifiuta ogni azione che tenta, e non viene inviato nulla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@に何をしたか尋ねたり、やり方を変えるよう伝えたりできます。試している間、KIFFは試みられたアクションをすべて拒否し、何も送信されません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ჰკითხეთ %1$@-ს, რა გააკეთა, ან უთხარით, რა გააკეთოს სხვანაირად. სანამ სცდით, KIFF უარყოფს ყველა მოქმედებას, რომელსაც ის ცდილობს, და არაფერი იგზავნება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "សួរ %1$@ ថាវាបានធ្វើអ្វី ឬប្រាប់វាឱ្យធ្វើអ្វីខុសពីនេះ។ ពេលអ្នកសាកល្បង KIFF បដិសេធរាល់សកម្មភាពដែលវាព្យាយាម ហើយគ្មានអ្វីត្រូវបានផ្ញើទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@에게 무엇을 했는지 묻거나, 다르게 할 일을 알려 주세요. 시험하는 동안 KIFF는 시도하는 모든 작업을 거부하며, 아무것도 보내지 않습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຖາມ %1$@ ວ່າມັນເຮັດຫຍັງ ຫຼື ບອກມັນໃຫ້ເຮັດຕ່າງອອກໄປ. ໃນຂະນະທີ່ທ່ານທົດລອງ, KIFF ປະຕິເສດທຸກການກະທຳທີ່ມັນພະຍາຍາມ ແລະ ບໍ່ມີຫຍັງຖືກສົ່ງ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paklauskite %1$@, ką jis padarė, arba pasakykite, ką daryti kitaip. Kol bandote, KIFF atmeta kiekvieną jo bandomą veiksmą, ir niekas neišsiunčiama."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pajautā, ko %1$@ izdarīja, vai pasaki, ko darīt citādi. Kamēr izmēģini, KIFF noraida katru darbību, ko tas mēģina, un nekas netiek nosūtīts."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прашај го %1$@ што направил, или кажи му што да направи поинаку. Додека го пробуваш, KIFF го одбива секое дејство што го пробува, и ништо не се испраќа."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-аас юу хийснийг асууж, эсвэл өөрөөр юу хийхийг хэлээрэй. Таныг туршиж байх хооронд KIFF түүний оролдсон үйлдэл бүрийг татгалзаж, юу ч илгээгдэхгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ले के गर्‍यो सोध्नुहोस्, वा के फरक रूपमा गर्नुपर्छ भन्नुहोस्। तपाईंले परीक्षण गर्दा KIFF ले यसले प्रयास गरेको हरेक कार्य अस्वीकार गर्छ, र केही पनि पठाइँदैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vraag %1$@ wat het heeft gedaan, of zeg wat het anders moet doen. Terwijl je het probeert, weigert KIFF elke actie die het probeert, en er wordt niets verzonden."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapytaj %1$@, co zrobił, albo powiedz mu, co ma robić inaczej. Gdy go wypróbowujesz, KIFF odrzuca każdą akcję, którą próbuje wykonać, i nic nie zostaje wysłane."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pergunte a %1$@ o que fez, ou diga-lhe o que fazer de outra forma. Enquanto o experimenta, a KIFF recusa todas as ações que tenta, e nada é enviado."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pergunte a %1$@ o que fez, ou diga o que fazer de outro jeito. Enquanto você testa, a KIFF recusa todas as ações que ele tenta, e nada é enviado."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Întrebați-l pe %1$@ ce a făcut sau spuneți-i ce să facă altfel. Cât timp îl încercați, KIFF refuză fiecare acțiune pe care o încearcă și nu se trimite nimic."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opýtajte sa %1$@, čo urobil, alebo mu povedzte, čo robiť inak. Počas skúšania KIFF odmietne každú akciu, o ktorú sa pokúsi, a nič sa neodošle."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vprašajte %1$@, kaj je naredil, ali mu povejte, kaj naj naredi drugače. Med preizkusom KIFF zavrne vsako dejanje, ki ga poskusi, in nič se ne pošlje."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pyetni %1$@ çfarë bëri, ose tregojini çfarë të bëjë ndryshe. Ndërsa e provoni, KIFF refuzon çdo veprim që ai provon, dhe nuk dërgohet asgjë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pitajte taf %1$@ šta je napravio ili mu recite da radi drugačije. Dok ga isprobavate, KIFF odbija svaku radnju koju pokuša i ništa se ne šalje."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ถาม %1$@ ว่ามันทำอะไรไป หรือบอกให้ทำต่างออกไป ระหว่างที่คุณทดลอง KIFF ปฏิเสธทุกการกระทำที่มันพยายามทำ และไม่มีอะไรถูกส่ง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-dan näme edendigini soraň, ýa-da oňa başgaça etmegi aýdyň. Siz synap görýärkäňiz, KIFF onuň synanyşýan her hereketini ret edýär, we hiç zat iberilmeýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ taf'ına ne yaptığını sorun veya neyi farklı yapması gerektiğini söyleyin. Siz denerken KIFF denediği her eylemi reddeder ve hiçbir şey gönderilmez."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ سے پوچھیں کہ اس نے کیا کیا، یا اسے کہیں کہ مختلف طرح سے کیا کرے۔ جب آپ اسے آزما رہے ہوں، KIFF اس کی ہر کوشش کردہ کارروائی رد کرتا ہے، اور کچھ نہیں بھیجا جاتا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hãy hỏi %1$@ nó đã làm gì, hoặc bảo nó làm khác đi. Trong lúc bạn thử, KIFF từ chối mọi hành động mà nó thử, và không có gì được gửi."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詢問 %1$@ 它做了什麼，或告訴它該換個方式做。試用期間，KIFF 會拒絕它嘗試的每個動作，不會傳送任何內容。"
+          }
+        }
+      }
+    },
     "chat.empty_named": {
       "extractionState": "manual",
       "localizations": {
@@ -158764,269 +158764,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "配對 Chrome"
-          }
-        }
-      }
-    },
-    "chrome.pair_camera_off": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لا يستطيع tafs استخدام الكاميرا. اسمح بذلك في الإعدادات، أو اكتب الرمز."
-          }
-        },
-        "az": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs kameradan istifadə edə bilmir. Ayarlarda icazə verin və ya kodu yazın."
-          }
-        },
-        "bg": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs не може да използва камерата. Разрешете го в Настройки или въведете кода."
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs ক্যামেরা ব্যবহার করতে পারছে না। সেটিংসে অনুমতি দিন, বা কোডটি লিখুন।"
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs no pot fer servir la càmera. Permet-ho a Configuració o escriu el codi."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs nemůže použít fotoaparát. Povolte to v Nastavení, nebo zadejte kód."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs kann die Kamera nicht nutzen. Erlaube es in den Einstellungen oder gib den Code ein."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs can't use the camera. Allow it in Settings, or type the code."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs no puede usar la cámara. Permítelo en Ajustes o escribe el código."
-          }
-        },
-        "et": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs ei saa kaamerat kasutada. Luba see seadetes või sisesta kood."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs ne peut pas utiliser l'appareil photo. Autorisez-le dans Réglages, ou saisissez le code."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs לא יכול להשתמש במצלמה. אפשר להתיר זאת בהגדרות, או להקליד את הקוד."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs कैमरा इस्तेमाल नहीं कर सकता। सेटिंग्स में अनुमति दें, या कोड लिखें।"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs ne može koristiti kameru. Dopustite to u Postavkama ili unesite kod."
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A tafs nem tudja használni a kamerát. Engedélyezd a Beállításokban, vagy írd be a kódot."
-          }
-        },
-        "hy": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs-ը չի կարող օգտագործել տեսախցիկը։ Թույլատրեք Կարգավորումներում կամ մուտքագրեք կոդը։"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs tidak dapat menggunakan kamera. Izinkan di Pengaturan, atau ketik kodenya."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs non può usare la fotocamera. Consentilo in Impostazioni, oppure inserisci il codice."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafsはカメラを使えません。設定で許可するか、コードを入力してください。"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs-ს კამერის გამოყენება არ შეუძლია. დაუშვით პარამეტრებში ან აკრიფეთ კოდი."
-          }
-        },
-        "km": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs មិនអាចប្រើកាមេរ៉ាបានទេ។ សូមអនុញ្ញាតក្នុងការកំណត់ ឬវាយលេខកូដ។"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs가 카메라를 사용할 수 없습니다. 설정에서 허용하거나 코드를 입력하세요."
-          }
-        },
-        "lo": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs ໃຊ້ກ້ອງບໍ່ໄດ້. ອະນຸຍາດໃນການຕັ້ງຄ່າ ຫຼື ພິມລະຫັດ."
-          }
-        },
-        "lt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„tafs“ negali naudoti kameros. Leiskite tai nustatymuose arba įveskite kodą."
-          }
-        },
-        "lv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs nevar izmantot kameru. Atļauj to iestatījumos vai ievadi kodu."
-          }
-        },
-        "mk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs не може да ја користи камерата. Дозволи го тоа во Поставки или внеси го кодот."
-          }
-        },
-        "mn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs камер ашиглаж чадахгүй байна. Тохиргоонд зөвшөөрөх эсвэл кодыг бичнэ үү."
-          }
-        },
-        "ne": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs ले क्यामेरा प्रयोग गर्न सक्दैन। सेटिङमा अनुमति दिनुहोस्, वा कोड लेख्नुहोस्।"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs kan de camera niet gebruiken. Sta het toe in Instellingen of typ de code."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs nie może używać aparatu. Zezwól na to w Ustawieniach albo wpisz kod."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O tafs não pode usar a câmara. Permita-o em Definições ou escreva o código."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O tafs não pode usar a câmera. Permita em Configurações ou digite o código."
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs nu poate folosi camera. Permiteți acest lucru în Configurări sau introduceți codul."
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs nemôže použiť fotoaparát. Povoľte to v Nastaveniach alebo zadajte kód."
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs ne more uporabiti kamere. Dovolite to v Nastavitvah ali vnesite kodo."
-          }
-        },
-        "sq": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs nuk mund ta përdorë kamerën. Lejojeni te Cilësimet, ose shkruani kodin."
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs ne može da koristi kameru. Dozvolite to u Podešavanjima ili unesite kod."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs ใช้กล้องไม่ได้ อนุญาตในการตั้งค่า หรือพิมพ์รหัส"
-          }
-        },
-        "tk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs kamerany ulanyp bilmeýär. Sazlamalarda rugsat beriň ýa-da kody ýazyň."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs kamerayı kullanamıyor. Ayarlar'da izin verin ya da kodu yazın."
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs کیمرا استعمال نہیں کر سکتا۔ سیٹنگز میں اجازت دیں، یا کوڈ لکھیں۔"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs không dùng được camera. Hãy cho phép trong Cài đặt, hoặc nhập mã."
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "tafs 無法使用相機。請在「設定」中允許，或輸入代碼。"
           }
         }
       }
@@ -632181,269 +631918,6 @@
         }
       }
     },
-    "sign_in.pair_start": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "سجّل الدخول بهاتفك الآخر"
-          }
-        },
-        "az": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Digər telefonunuzla daxil olun"
-          }
-        },
-        "bg": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вход с другия ви телефон"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "আপনার অন্য ফোন দিয়ে সাইন ইন করুন"
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inicia la sessió amb l'altre telèfon"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Přihlásit se druhým telefonem"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit deinem anderen Telefon anmelden"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sign in with your other phone"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Iniciar sesión con tu otro teléfono"
-          }
-        },
-        "et": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Logi sisse oma teise telefoniga"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se connecter avec votre autre téléphone"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "כניסה עם הטלפון האחר שלך"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "अपने दूसरे फ़ोन से साइन इन करें"
-          }
-        },
-        "hr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prijavite se drugim telefonom"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bejelentkezés a másik telefonoddal"
-          }
-        },
-        "hy": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Մուտք գործեք ձեր մյուս հեռախոսով"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Masuk dengan ponsel Anda yang lain"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Accedi con il tuo altro telefono"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "もう一台のスマートフォンでサインイン"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "შედით თქვენი სხვა ტელეფონით"
-          }
-        },
-        "km": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ចូលដោយទូរសព្ទផ្សេងរបស់អ្នក"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다른 휴대폰으로 로그인"
-          }
-        },
-        "lo": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ເຂົ້າສູ່ລະບົບດ້ວຍໂທລະສັບອື່ນຂອງທ່ານ"
-          }
-        },
-        "lt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prisijungti kitu savo telefonu"
-          }
-        },
-        "lv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pierakstīties ar savu otru tālruni"
-          }
-        },
-        "mk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Најави се со твојот друг телефон"
-          }
-        },
-        "mn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Өөр утсаараа нэвтрэх"
-          }
-        },
-        "ne": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "अर्को फोनबाट साइन इन गर्नुहोस्"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inloggen met je andere telefoon"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zaloguj się drugim telefonem"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Iniciar sessão com o seu outro telefone"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entrar com o seu outro telefone"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conectați-vă cu celălalt telefon"
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prihlásiť sa druhým telefónom"
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prijavi se z drugim telefonom"
-          }
-        },
-        "sq": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hyni me telefonin tuaj tjetër"
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prijavite se drugim telefonom"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "เข้าสู่ระบบด้วยโทรศัพท์เครื่องอื่นของคุณ"
-          }
-        },
-        "tk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beýleki telefonyňyz bilen giriň"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diğer telefonunuzla oturum açın"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اپنے دوسرے فون سے سائن اِن کریں"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đăng nhập bằng điện thoại còn lại của bạn"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用您的另一部手機登入"
-          }
-        }
-      }
-    },
     "sign_in.pair_waiting": {
       "extractionState": "manual",
       "localizations": {
@@ -697219,6 +696693,269 @@
         }
       }
     },
+    "version.go_back_body_cardless": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتوقف تجربة النسخة %1$@ فورًا، وتُحذف هذه المحادثة. ويواصل %2$@ عمله كما هو."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ versiyasının sınağı dərhal dayanır və bu söhbət silinir. %2$@ olduğu kimi işləməyə davam edir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пробата на версия %1$@ спира веднага и този чат се изтрива. %2$@ продължава да работи както досега."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সংস্করণ %1$@-এর পরীক্ষা সঙ্গে সঙ্গে বন্ধ হয় এবং এই চ্যাট মুছে যায়। %2$@ যেমন আছে তেমন কাজ করতে থাকে।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La prova de la versió %1$@ s'atura a l'instant i aquest xat s'elimina. %2$@ continua funcionant tal com és."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zkouška verze %1$@ hned skončí a tento chat se smaže. %2$@ dál pracuje jako dosud."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Test von Version %1$@ stoppt sofort, und dieser Chat wird gelöscht. %2$@ arbeitet weiter wie bisher."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The trial of version %1$@ stops at once, and this chat is deleted. %2$@ keeps working as it is."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La prueba de la versión %1$@ se detiene al instante, y este chat se elimina. %2$@ sigue funcionando como está."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versiooni %1$@ proov lõpeb kohe ja see vestlus kustutatakse. %2$@ töötab edasi nagu praegu."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'essai de la version %1$@ s'arrête immédiatement, et ce chat est supprimé. %2$@ continue de fonctionner tel quel."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הניסיון של גרסה %1$@ נעצר מיד, והשיחה הזו נמחקת. %2$@ ממשיך לעבוד כפי שהוא."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "संस्करण %1$@ का ट्रायल तुरंत रुक जाता है, और यह चैट हटा दी जाती है। %2$@ जैसा है वैसा काम करता रहता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proba verzije %1$@ odmah prestaje, a ovaj razgovor se briše. Taf %2$@ nastavlja raditi kakav jest."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A(z) %1$@. verzió próbája azonnal leáll, és ez a csevegés törlődik. %2$@ úgy dolgozik tovább, ahogy eddig."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Տարբերակ %1$@-ի փորձարկումն անմիջապես դադարում է, և այս զրույցը ջնջվում է։ %2$@-ը շարունակում է աշխատել ինչպես կա։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uji coba versi %1$@ langsung berhenti, dan obrolan ini dihapus. %2$@ tetap bekerja seperti sekarang."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La prova della versione %1$@ si ferma subito, e questa chat viene eliminata. %2$@ continua a lavorare com'è."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バージョン%1$@の試用はすぐに停止し、このチャットは削除されます。%2$@はそのまま動き続けます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ვერსია %1$@-ის ცდა მაშინვე ჩერდება და ეს ჩატი იშლება. %2$@ აგრძელებს მუშაობას ისე, როგორც არის."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការសាកល្បងកំណែ %1$@ ឈប់ភ្លាមៗ ហើយការសន្ទនានេះត្រូវបានលុប។ %2$@ បន្តធ្វើការដូចដែលវាជា។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "버전 %1$@의 시험은 즉시 멈추고 이 채팅은 삭제됩니다. %2$@은(는) 지금처럼 계속 작동합니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການທົດລອງເວີຊັນ %1$@ ຢຸດທັນທີ ແລະ ການສົນທະນານີ້ຖືກລຶບ. %2$@ ເຮັດວຽກຕໍ່ຄືເກົ່າ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ versijos bandymas iškart baigiasi, o šis pokalbis ištrinamas. %2$@ dirba toliau kaip anksčiau."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versijas %1$@ izmēģinājums tūlīt apstājas, un šī saruna tiek dzēsta. %2$@ turpina strādāt tāpat kā līdz šim."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пробата на верзијата %1$@ престанува веднаш, а овој разговор се брише. %2$@ продолжува да работи како што е."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-р хувилбарын туршилт шууд зогсож, энэ чат устна. %2$@ одоогийнхоороо үргэлжлэн ажиллана."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "संस्करण %1$@ को परीक्षण तुरुन्तै रोकिन्छ, र यो च्याट मेटिन्छ। %2$@ जस्तो छ त्यसै काम गरिरहन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De proef van versie %1$@ stopt meteen, en deze chat wordt verwijderd. %2$@ blijft werken zoals het is."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próba wersji %1$@ natychmiast się kończy, a ten czat zostanie usunięty. %2$@ działa dalej bez zmian."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A experiência da versão %1$@ para de imediato, e este chat é eliminado. %2$@ continua a funcionar como está."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A experiência da versão %1$@ termina imediatamente, e este chat é excluído. %2$@ continua funcionando como está."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Încercarea versiunii %1$@ se oprește imediat, iar această conversație se șterge. %2$@ continuă să lucreze ca acum."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skúška verzie %1$@ hneď skončí a tento chat sa odstráni. %2$@ ďalej pracuje ako doteraz."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preizkus različice %1$@ se takoj ustavi in ta klepet se izbriše. %2$@ še naprej dela, kot dela."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prova e versionit %1$@ ndalon menjëherë, dhe kjo bisedë fshihet. %2$@ vazhdon të punojë siç është."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proba verzije %1$@ odmah prestaje, a ovaj razgovor se briše. Taf %2$@ nastavlja raditi kakav jeste."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การทดลองเวอร์ชัน %1$@ จะหยุดทันที และแชตนี้จะถูกลบ %2$@ ทำงานต่อตามที่เป็นอยู่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ wersiýanyň synagy derrew durýar, we bu söhbetdeşlik pozulýar. %2$@ häzirki ýaly işlemegini dowam etdirýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@. sürümün denemesi hemen durur ve bu sohbet silinir. %2$@ olduğu gibi çalışmaya devam eder."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ورژن %1$@ کی آزمائش فوراً رک جاتی ہے، اور یہ چیٹ حذف ہو جاتی ہے۔ %2$@ جیسا ہے ویسا کام کرتا رہتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản thử của phiên bản %1$@ dừng ngay, và cuộc trò chuyện này bị xóa. %2$@ tiếp tục làm việc như hiện tại."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本 %1$@ 的試用會立即停止，且這個對話會被刪除。%2$@ 會維持現狀繼續運作。"
+          }
+        }
+      }
+    },
     "version.go_back_title": {
       "extractionState": "manual",
       "localizations": {
@@ -699582,6 +699319,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "版本 %1$@ 會連同它的 Card 成為生效的版本。這個對話會被刪除。"
+          }
+        }
+      }
+    },
+    "version.install_body_cardless": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصبح النسخة %1$@ هي النسخة الفعّالة. وتُحذف هذه المحادثة."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ versiyası işləyən versiya olur. Bu söhbət silinir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Версия %1$@ става активната версия. Този чат се изтрива."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সংস্করণ %1$@ চালু সংস্করণ হয়। এই চ্যাট মুছে যায়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La versió %1$@ passa a ser la versió activa. Aquest xat s'elimina."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verze %1$@ se stane aktivní verzí. Tento chat se smaže."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %1$@ wird zur Live-Version. Dieser Chat wird gelöscht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %1$@ becomes the live version. This chat is deleted."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La versión %1$@ pasa a ser la versión activa. Este chat se elimina."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versioon %1$@ võetakse kasutusele. See vestlus kustutatakse."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La version %1$@ devient la version en service. Ce chat est supprimé."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "גרסה %1$@ נהיית הגרסה הפעילה. השיחה הזו נמחקת."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "संस्करण %1$@ चालू संस्करण बन जाता है। यह चैट हटा दी जाती है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verzija %1$@ postaje verzija u radu. Ovaj se razgovor briše."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A(z) %1$@. verzió lesz az élő verzió. Ez a csevegés törlődik."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Տարբերակ %1$@-ը դառնում է ակտիվ տարբերակ։ Այս զրույցը ջնջվում է։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versi %1$@ menjadi versi aktif. Obrolan ini dihapus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La versione %1$@ diventa la versione attiva. Questa chat viene eliminata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バージョン%1$@が適用中のバージョンになります。このチャットは削除されます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ვერსია %1$@ ხდება აქტიური ვერსია. ეს ჩატი იშლება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "កំណែ %1$@ ក្លាយជាកំណែដែលកំពុងដំណើរការ។ ការសន្ទនានេះត្រូវបានលុប។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "버전 %1$@이(가) 적용된 버전이 됩니다. 이 채팅은 삭제됩니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເວີຊັນ %1$@ ກາຍເປັນເວີຊັນທີ່ໃຊ້ງານ. ການສົນທະນານີ້ຖືກລຶບ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ versija tampa aktyvia versija. Šis pokalbis ištrinamas."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versija %1$@ kļūst par darbā esošo versiju. Šī saruna tiek dzēsta."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Верзијата %1$@ станува активна верзија. Овој разговор се брише."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-р хувилбар идэвхтэй хувилбар болно. Энэ чат устна."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "संस्करण %1$@ सक्रिय संस्करण बन्छ। यो च्याट मेटिन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versie %1$@ wordt de live versie. Deze chat wordt verwijderd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wersja %1$@ staje się wersją działającą na żywo. Ten czat zostanie usunięty."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A versão %1$@ passa a ser a versão em produção. Este chat é eliminado."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A versão %1$@ passa a ser a versão em produção. Este chat é excluído."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versiunea %1$@ devine versiunea activă. Această conversație se șterge."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verzia %1$@ sa stane aktívnou verziou. Tento chat sa odstráni."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Različica %1$@ postane aktivna različica. Ta klepet se izbriše."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versioni %1$@ bëhet versioni aktiv. Kjo bisedë fshihet."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verzija %1$@ postaje verzija u radu. Ovaj se razgovor briše."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เวอร์ชัน %1$@ จะกลายเป็นเวอร์ชันที่ใช้งาน แชตนี้จะถูกลบ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ wersiýa işjeň wersiýa bolýar. Bu söhbetdeşlik pozulýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@. sürüm yayındaki sürüm olur. Bu sohbet silinir."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ورژن %1$@ لائیو ورژن بن جاتا ہے۔ یہ چیٹ حذف ہو جاتی ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phiên bản %1$@ trở thành phiên bản đang chạy. Cuộc trò chuyện này bị xóa."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本 %1$@ 會成為生效的版本。這個對話會被刪除。"
           }
         }
       }

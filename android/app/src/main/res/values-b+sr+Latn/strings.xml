@@ -129,7 +129,6 @@
     <string name="approval_security_key_add_plug_in">Uključite ključ da biste ga dodali.</string>
     <string name="approval_security_key_add_skip">Nemate ključ? Odobravajte na telefonu: kada ovom računaru treba vaše odobrenje, telefon traži otisak prsta ili lice.</string>
     <string name="approval_security_key_add_title">Dodajte svoj sigurnosni ključ ovom računaru</string>
-    <string name="approval_security_key_add_title_optional">Sigurnosni ključ za ovaj računar (nije obavezno)</string>
     <string name="approval_security_key_add_what">Sigurnosni ključ je mali USB ključ, na primer YubiKey, kojim odobravate na ovom računaru. Nije obavezan.</string>
     <string name="approval_security_key_before">Za to je potreban vaš sigurnosni ključ: %1$s. Priključite ga, dodirnite ga i unesite njegov PIN.</string>
     <string name="approval_security_key_enter_pin">Unesite PIN svog sigurnosnog ključa. tafs ga traži svaki put i nikad ga ne čuva.</string>
@@ -550,6 +549,7 @@
     <string name="chat_delete">Izbrišite</string>
     <string name="chat_edit">Uredite</string>
     <string name="chat_edit_and_send">Uredite i pošaljite</string>
+    <string name="chat_empty_cardless">Pitajte taf %1$s šta je napravio ili mu recite da radi drugačije. Dok ga isprobavate, KIFF odbija svaku radnju koju pokuša i ništa se ne šalje.</string>
     <string name="chat_empty_named">Pitajte taf %1$s šta je napravio ili mu recite da radi drugačije. Ostaje unutar svog Carda. Poziv koji treba da odobrite, iz razgovora ili zakazanog izvršavanja, prikazuje se i ovdje.</string>
     <string name="chat_empty_unnamed">Pitajte ga šta je napravio ili mu recite da radi drugačije. Ostaje unutar svog Carda. Poziv koji treba da odobrite, iz razgovora ili zakazanog izvršavanja, prikazuje se i ovdje.</string>
     <string name="chat_export_not_what_tafs_cloud">Izvoz nije ono šta šalje tafs cloud.</string>
@@ -692,7 +692,6 @@
     <string name="chrome_offered_title">Upariti ovaj Chrome?</string>
     <string name="chrome_only_yours">Uparite samo Chrome na računaru za kojim sedite.</string>
     <string name="chrome_pair">Uparite Chrome</string>
-    <string name="chrome_pair_camera_off">tafs ne može da koristi kameru. Dozvolite to u Podešavanjima ili unesite kod.</string>
     <string name="chrome_pair_code_gone">Chrome više ne prikazuje taj kod. Prikažite novi, zatim ga skenirajte.</string>
     <string name="chrome_pair_ended">Ništa nije upareno. Da biste pokušali ponovo, prikažite novi kod u Chrome-u.</string>
     <string name="chrome_pair_match_no">Ne</string>
@@ -2588,7 +2587,6 @@
     <string name="sign_in_pair_new_code">Taj je kôd istekao pa evo novog.</string>
     <string name="sign_in_pair_no_key">Ovaj uređaj (%1$s) ne može držati ključ pa se ne može upariti. Umesto toga prijavite se KIFF-om.</string>
     <string name="sign_in_pair_prompt">Uparite ovaj %1$s s drugim telefonom</string>
-    <string name="sign_in_pair_start">Prijavite se drugim telefonom</string>
     <string name="sign_in_pair_waiting">Čekanje drugog telefona…</string>
     <string name="sign_in_relink_code_expired">Kôd je istekao pre nego šta je odobren u pregledniku. Pokušajte ponovo.</string>
     <string name="sign_in_relink_didnt_take">Ovaj telefon i dalje ne može odobravati. Pokušajte ponovo ili se ponovo prijavite u Podešavanjima.</string>
@@ -2849,6 +2847,7 @@
     <string name="version_first_only">Zasad jedna verzija. Kad je poboljšate, svaka se promena čuva ovdje.</string>
     <string name="version_go_back">Vratite se</string>
     <string name="version_go_back_body">Probni Card verzije %1$s odmah prestaje, a ovaj razgovor se briše. Taf %2$s nastavlja raditi kakav jeste.</string>
+    <string name="version_go_back_body_cardless">Proba verzije %1$s odmah prestaje, a ovaj razgovor se briše. Taf %2$s nastavlja raditi kakav jeste.</string>
     <string name="version_go_back_title">Vratiti se na verziju u radu?</string>
     <string name="version_guide_give_task">Zadajte mu zadatak koji koristi promenu, kao šta biste zadali verziji u radu: %1$s.</string>
     <string name="version_guide_install_or_back">Instalacija je čini verzijom u radu; Vratite se završava probu.</string>
@@ -2858,6 +2857,7 @@
     <string name="version_guide_whats_new">Šta je novo: %1$s</string>
     <string name="version_install">Instalirajte</string>
     <string name="version_install_body">Verzija %1$s postaje verzija u radu, sa svojim Cardom. Ovaj se razgovor briše.</string>
+    <string name="version_install_body_cardless">Verzija %1$s postaje verzija u radu. Ovaj se razgovor briše.</string>
     <string name="version_install_this">Instalirajte ovu verziju</string>
     <string name="version_install_title">Instalirati verziju %1$s?</string>
     <string name="version_install_unconfirmed">Instalacija verzije %1$s nije završena: KIFF nije potvrdio njen Card. %2$s Vaš taf ne radi dok je ne dovršite ili otkažete.</string>

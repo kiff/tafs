@@ -127,7 +127,6 @@
     <string name="approval_security_key_add_plug_in">Cắm khóa của bạn vào để thêm.</string>
     <string name="approval_security_key_add_skip">Không có khóa? Hãy phê duyệt trên điện thoại: khi máy tính này cần bạn đồng ý, điện thoại sẽ hỏi vân tay hoặc khuôn mặt của bạn.</string>
     <string name="approval_security_key_add_title">Thêm khóa bảo mật của bạn vào máy tính này</string>
-    <string name="approval_security_key_add_title_optional">Khóa bảo mật cho máy tính này (không bắt buộc)</string>
     <string name="approval_security_key_add_what">Khóa bảo mật là một khóa USB nhỏ, chẳng hạn YubiKey, dùng để phê duyệt trên máy tính này. Bạn có thể dùng hoặc không.</string>
     <string name="approval_security_key_before">Việc này cần khóa bảo mật của bạn: %1$s. Hãy cắm khóa, chạm vào khóa rồi nhập mã PIN của khóa.</string>
     <string name="approval_security_key_enter_pin">Hãy nhập PIN của khóa bảo mật. tafs hỏi mỗi lần và không bao giờ lưu nó.</string>
@@ -498,6 +497,7 @@
     <string name="chat_delete">Xóa</string>
     <string name="chat_edit">Sửa</string>
     <string name="chat_edit_and_send">Sửa và gửi</string>
+    <string name="chat_empty_cardless">Hãy hỏi %1$s nó đã làm gì, hoặc bảo nó làm khác đi. Trong lúc bạn thử, KIFF từ chối mọi hành động mà nó thử, và không có gì được gửi.</string>
     <string name="chat_empty_named">Hãy hỏi %1$s nó đã làm gì, hoặc bảo nó làm khác đi. Nó luôn ở trong Card của mình. Một lượt gọi cần bạn phê duyệt, từ một cuộc trò chuyện hay một lượt chạy theo lịch, cũng hiện ở đây.</string>
     <string name="chat_empty_unnamed">Hãy hỏi nó đã làm gì, hoặc bảo nó làm khác đi. Nó luôn ở trong Card của mình. Một lượt gọi cần bạn phê duyệt, từ một cuộc trò chuyện hay một lượt chạy theo lịch, cũng hiện ở đây.</string>
     <string name="chat_export_not_what_tafs_cloud">Bản xuất này không phải thứ tafs cloud gửi.</string>
@@ -626,7 +626,6 @@
     <string name="chrome_offered_title">Ghép đôi Chrome này?</string>
     <string name="chrome_only_yours">Chỉ ghép đôi Chrome trên máy tính mà bạn đang ngồi trước.</string>
     <string name="chrome_pair">Ghép đôi một Chrome</string>
-    <string name="chrome_pair_camera_off">tafs không dùng được camera. Hãy cho phép trong Cài đặt, hoặc nhập mã.</string>
     <string name="chrome_pair_code_gone">Chrome không còn hiện mã đó. Hiện mã mới, rồi quét.</string>
     <string name="chrome_pair_ended">Không có gì được ghép đôi. Để thử lại, hãy hiện mã mới trong Chrome.</string>
     <string name="chrome_pair_match_no">Không</string>
@@ -2452,7 +2451,6 @@
     <string name="sign_in_pair_new_code">Mã đó đã hết hạn, đây là mã mới.</string>
     <string name="sign_in_pair_no_key">%1$s này không thể giữ khóa nên không thể ghép đôi. Hãy đăng nhập bằng KIFF.</string>
     <string name="sign_in_pair_prompt">Ghép đôi %1$s này với điện thoại còn lại của bạn</string>
-    <string name="sign_in_pair_start">Đăng nhập bằng điện thoại còn lại của bạn</string>
     <string name="sign_in_pair_waiting">Đang chờ điện thoại còn lại của bạn…</string>
     <string name="sign_in_relink_code_expired">Mã đã hết hạn trước khi được phê duyệt trong trình duyệt của bạn. Hãy thử lại.</string>
     <string name="sign_in_relink_didnt_take">Điện thoại này vẫn chưa thể phê duyệt. Hãy thử lại, hoặc đăng nhập lại trong Cài đặt.</string>
@@ -2703,6 +2701,7 @@
     <string name="version_first_only">Hiện mới có một phiên bản. Khi bạn cải thiện nó, mỗi thay đổi được giữ ở đây.</string>
     <string name="version_go_back">Quay lại</string>
     <string name="version_go_back_body">Card thử nghiệm của phiên bản %1$s dừng ngay, và cuộc trò chuyện này bị xóa. %2$s tiếp tục làm việc như hiện tại.</string>
+    <string name="version_go_back_body_cardless">Bản thử của phiên bản %1$s dừng ngay, và cuộc trò chuyện này bị xóa. %2$s tiếp tục làm việc như hiện tại.</string>
     <string name="version_go_back_title">Quay lại phiên bản đang chạy?</string>
     <string name="version_guide_give_task">Hãy giao cho nó một nhiệm vụ dùng đến thay đổi, như bạn làm với %1$s đang chạy.</string>
     <string name="version_guide_install_or_back">Cài đặt đưa nó thành phiên bản đang chạy; Quay lại kết thúc lần thử.</string>
@@ -2712,6 +2711,7 @@
     <string name="version_guide_whats_new">Có gì mới: %1$s</string>
     <string name="version_install">Cài đặt</string>
     <string name="version_install_body">Phiên bản %1$s trở thành phiên bản đang chạy, kèm Card của nó. Cuộc trò chuyện này bị xóa.</string>
+    <string name="version_install_body_cardless">Phiên bản %1$s trở thành phiên bản đang chạy. Cuộc trò chuyện này bị xóa.</string>
     <string name="version_install_this">Cài phiên bản này</string>
     <string name="version_install_title">Cài phiên bản %1$s?</string>
     <string name="version_install_unconfirmed">Việc cài phiên bản %1$s chưa hoàn tất: KIFF chưa xác nhận Card của nó. %2$s Taf của bạn không chạy cho đến khi bạn hoàn tất hoặc hủy.</string>

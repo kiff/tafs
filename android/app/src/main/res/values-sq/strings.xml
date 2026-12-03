@@ -128,7 +128,6 @@
     <string name="approval_security_key_add_plug_in">Futni çelësin tuaj për ta shtuar.</string>
     <string name="approval_security_key_add_skip">Nuk keni çelës? Miratoni më mirë në telefonin tuaj: kur ky kompjuter ka nevojë për miratimin tuaj, telefoni ju kërkon gjurmën e gishtit ose fytyrën.</string>
     <string name="approval_security_key_add_title">Shtoni çelësin tuaj të sigurisë në këtë kompjuter</string>
-    <string name="approval_security_key_add_title_optional">Një çelës sigurie për këtë kompjuter (opsional)</string>
     <string name="approval_security_key_add_what">Çelësi i sigurisë është një çelës i vogël USB, si një YubiKey, me të cilin miratoni në këtë kompjuter. Është opsional.</string>
     <string name="approval_security_key_before">Kjo kërkon çelësin tuaj të sigurisë: %1$s. Futeni, prekeni dhe shkruani PIN-in e tij.</string>
     <string name="approval_security_key_enter_pin">Futni PIN-in e çelësit tuaj të sigurisë. tafs e kërkon çdo herë dhe nuk e ruan kurrë.</string>
@@ -524,6 +523,7 @@
     <string name="chat_delete">Fshini</string>
     <string name="chat_edit">Ndryshoni</string>
     <string name="chat_edit_and_send">Ndryshoni dhe dërgoni</string>
+    <string name="chat_empty_cardless">Pyetni %1$s çfarë bëri, ose tregojini çfarë të bëjë ndryshe. Ndërsa e provoni, KIFF refuzon çdo veprim që ai provon, dhe nuk dërgohet asgjë.</string>
     <string name="chat_empty_named">Pyetni %1$s çfarë bëri, ose tregojini çfarë të bëjë ndryshe. Qëndron brenda Card-it të vet. Një thirrje që ka nevojë ta miratoni, nga një bisedë ose një ekzekutim i planifikuar, shfaqet edhe këtu.</string>
     <string name="chat_empty_unnamed">Pyeteni çfarë bëri, ose tregojini çfarë të bëjë ndryshe. Qëndron brenda Card-it të vet. Një thirrje që ka nevojë ta miratoni, nga një bisedë ose një ekzekutim i planifikuar, shfaqet edhe këtu.</string>
     <string name="chat_export_not_what_tafs_cloud">Eksporti nuk është ai që dërgon tafs cloud.</string>
@@ -659,7 +659,6 @@
     <string name="chrome_offered_title">Ta çiftoni këtë Chrome?</string>
     <string name="chrome_only_yours">Çiftoni vetëm një Chrome në një kompjuter para të cilit jeni.</string>
     <string name="chrome_pair">Çiftoni një Chrome</string>
-    <string name="chrome_pair_camera_off">tafs nuk mund ta përdorë kamerën. Lejojeni te Cilësimet, ose shkruani kodin.</string>
     <string name="chrome_pair_code_gone">Chrome nuk e shfaq më atë kod. Shfaqni një të ri, pastaj skanojeni.</string>
     <string name="chrome_pair_ended">Asgjë nuk u çiftua. Për të provuar sërish, shfaqni një kod të ri në Chrome.</string>
     <string name="chrome_pair_match_no">Jo</string>
@@ -2520,7 +2519,6 @@
     <string name="sign_in_pair_new_code">Ai kod skadoi, ndaj ja një i ri.</string>
     <string name="sign_in_pair_no_key">Kjo pajisje (%1$s) nuk mund të mbajë çelës, ndaj nuk mund të çiftohet. Hyni me KIFF në vend të kësaj.</string>
     <string name="sign_in_pair_prompt">Çiftoni këtë pajisje (%1$s) me telefonin tuaj tjetër</string>
-    <string name="sign_in_pair_start">Hyni me telefonin tuaj tjetër</string>
     <string name="sign_in_pair_waiting">Po pritet telefoni juaj tjetër…</string>
     <string name="sign_in_relink_code_expired">Kodi skadoi para se të miratohej në shfletuesin tuaj. Provoni sërish.</string>
     <string name="sign_in_relink_didnt_take">Ky telefon ende nuk mund të miratojë. Provoni sërish, ose hyni sërish te Cilësimet.</string>
@@ -2776,6 +2774,7 @@
     <string name="version_first_only">Një version deri tani. Kur e përmirësoni, çdo ndryshim ruhet këtu.</string>
     <string name="version_go_back">Ktheheni</string>
     <string name="version_go_back_body">Card-i provë i versionit %1$s ndalon menjëherë, dhe kjo bisedë fshihet. %2$s vazhdon të punojë siç është.</string>
+    <string name="version_go_back_body_cardless">Prova e versionit %1$s ndalon menjëherë, dhe kjo bisedë fshihet. %2$s vazhdon të punojë siç është.</string>
     <string name="version_go_back_title">Të ktheheni te versioni aktiv?</string>
     <string name="version_guide_give_task">Jepini një detyrë që përdor ndryshimin, siç do ta bënit me %1$s aktiv.</string>
     <string name="version_guide_install_or_back">Instalimi e bën versionin aktiv; Kthimi mbyll provën.</string>
@@ -2785,6 +2784,7 @@
     <string name="version_guide_whats_new">Çfarë ka të re: %1$s</string>
     <string name="version_install">Instaloni</string>
     <string name="version_install_body">Versioni %1$s bëhet versioni aktiv, me Card-in e vet. Kjo bisedë fshihet.</string>
+    <string name="version_install_body_cardless">Versioni %1$s bëhet versioni aktiv. Kjo bisedë fshihet.</string>
     <string name="version_install_this">Instaloni këtë version</string>
     <string name="version_install_title">Të instalohet versioni %1$s?</string>
     <string name="version_install_unconfirmed">Instalimi i versionit %1$s nuk përfundoi: KIFF nuk e konfirmoi Card-in e tij. %2$s Taf-i juaj nuk ekzekutohet derisa ta përfundoni ose ta anuloni.</string>

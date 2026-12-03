@@ -15,6 +15,7 @@
   "chat.delete": "Smazat",
   "chat.edit": "Upravit",
   "chat.edit_and_send": "Upravit a odeslat",
+  "chat.empty_cardless": "Zeptejte se {taf}, co udělal, nebo mu řekněte, co dělat jinak. Během zkoušení KIFF odmítne každou akci, o kterou se pokusí, a nic se neodešle.",
   "chat.empty_named": "Zeptejte se {taf}, co udělal, nebo mu řekněte, co dělat jinak. Zůstává v rámci své Card. Zobrazí se tu i volání, které potřebuje vaše schválení, z chatu i z plánovaného běhu.",
   "chat.empty_unnamed": "Zeptejte se ho, co udělal, nebo mu řekněte, co dělat jinak. Zůstává v rámci své Card. Zobrazí se tu i volání, které potřebuje vaše schválení, z chatu i z plánovaného běhu.",
   "chat.export_not_what_tafs_cloud": "Export není to, co tafs cloud posílá.",

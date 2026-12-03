@@ -127,7 +127,6 @@
     <string name="approval_security_key_add_plug_in">សូមដោតកូនសោរបស់អ្នក ដើម្បីបន្ថែមវា។</string>
     <string name="approval_security_key_add_skip">គ្មានកូនសោទេ? សូមអនុម័តលើទូរសព្ទវិញ៖ ពេលកុំព្យូទ័រនេះត្រូវការការយល់ព្រមពីអ្នក ទូរសព្ទរបស់អ្នកនឹងសុំស្នាមម្រាមដៃ ឬមុខរបស់អ្នក។</string>
     <string name="approval_security_key_add_title">បន្ថែមសោសុវត្ថិភាពរបស់អ្នកទៅកុំព្យូទ័រនេះ</string>
-    <string name="approval_security_key_add_title_optional">សោសុវត្ថិភាពសម្រាប់កុំព្យូទ័រនេះ (មិនចាំបាច់)</string>
     <string name="approval_security_key_add_what">សោសុវត្ថិភាពគឺជាកូនសោ USB តូចមួយ ដូចជា YubiKey ដែលប្រើសម្រាប់អនុម័តនៅលើកុំព្យូទ័រនេះ។ វាមិនចាំបាច់ទេ។</string>
     <string name="approval_security_key_before">នេះត្រូវការសោសុវត្ថិភាពរបស់អ្នក៖ %1$s។ ដោតវា ចុចវា ហើយបញ្ចូល PIN របស់វា។</string>
     <string name="approval_security_key_enter_pin">បញ្ចូល PIN នៃសោសុវត្ថិភាពរបស់អ្នក។ tafs សុំវារាល់ពេល ហើយមិនដែលរក្សាទុកទេ។</string>
@@ -498,6 +497,7 @@
     <string name="chat_delete">លុប</string>
     <string name="chat_edit">កែសម្រួល</string>
     <string name="chat_edit_and_send">កែសម្រួល រួចផ្ញើ</string>
+    <string name="chat_empty_cardless">សួរ %1$s ថាវាបានធ្វើអ្វី ឬប្រាប់វាឱ្យធ្វើអ្វីខុសពីនេះ។ ពេលអ្នកសាកល្បង KIFF បដិសេធរាល់សកម្មភាពដែលវាព្យាយាម ហើយគ្មានអ្វីត្រូវបានផ្ញើទេ។</string>
     <string name="chat_empty_named">សួរ %1$s ថាវាបានធ្វើអ្វី ឬប្រាប់វាឱ្យធ្វើអ្វីខុសពីនេះ។ វានៅតែនៅក្នុង Card របស់វា។ ការហៅដែលវាត្រូវការឱ្យអ្នកអនុម័ត ពីការសន្ទនា ឬការដំណើរការដែលបានកំណត់ ក៏បង្ហាញនៅទីនេះដែរ។</string>
     <string name="chat_empty_unnamed">សួរវាថាវាបានធ្វើអ្វី ឬប្រាប់វាឱ្យធ្វើអ្វីខុសពីនេះ។ វានៅតែនៅក្នុង Card របស់វា។ ការហៅដែលវាត្រូវការឱ្យអ្នកអនុម័ត ពីការសន្ទនា ឬការដំណើរការដែលបានកំណត់ ក៏បង្ហាញនៅទីនេះដែរ។</string>
     <string name="chat_export_not_what_tafs_cloud">ការនាំចេញមិនមែនជាអ្វីដែល tafs cloud ផ្ញើទេ។</string>
@@ -626,7 +626,6 @@
     <string name="chrome_offered_title">ផ្គូផ្គង Chrome នេះឬ?</string>
     <string name="chrome_only_yours">ផ្គូផ្គងតែ Chrome នៅលើកុំព្យូទ័រដែលអ្នកកំពុងប្រើប៉ុណ្ណោះ។</string>
     <string name="chrome_pair">ផ្គូផ្គង Chrome</string>
-    <string name="chrome_pair_camera_off">tafs មិនអាចប្រើកាមេរ៉ាបានទេ។ សូមអនុញ្ញាតក្នុងការកំណត់ ឬវាយលេខកូដ។</string>
     <string name="chrome_pair_code_gone">Chrome លែងបង្ហាញលេខកូដនោះហើយ។ សូមបង្ហាញលេខកូដថ្មី រួចស្កេនវា។</string>
     <string name="chrome_pair_ended">គ្មានអ្វីត្រូវបានផ្គូផ្គងទេ។ ដើម្បីសាកម្តងទៀត សូមបង្ហាញលេខកូដថ្មីក្នុង Chrome។</string>
     <string name="chrome_pair_match_no">ទេ</string>
@@ -2452,7 +2451,6 @@
     <string name="sign_in_pair_new_code">លេខកូដនោះបានផុតកំណត់ ដូច្នេះនេះជាលេខកូដថ្មី។</string>
     <string name="sign_in_pair_no_key">%1$s នេះមិនអាចកាន់កូនសោបានទេ ដូច្នេះមិនអាចផ្គូផ្គងបានទេ។ ចូលដោយ KIFF ជំនួសវិញ។</string>
     <string name="sign_in_pair_prompt">ផ្គូផ្គង %1$s នេះជាមួយទូរសព្ទផ្សេងរបស់អ្នក</string>
-    <string name="sign_in_pair_start">ចូលដោយទូរសព្ទផ្សេងរបស់អ្នក</string>
     <string name="sign_in_pair_waiting">កំពុងរង់ចាំទូរសព្ទផ្សេងរបស់អ្នក…</string>
     <string name="sign_in_relink_code_expired">លេខកូដបានផុតកំណត់មុនពេលវាត្រូវបានអនុម័តក្នុងកម្មវិធីរុករករបស់អ្នក។ សូមព្យាយាមម្តងទៀត។</string>
     <string name="sign_in_relink_didnt_take">ទូរសព្ទនេះនៅតែមិនអាចអនុម័តបានទេ។ សូមព្យាយាមម្តងទៀត ឬចូលម្តងទៀតក្នុងការកំណត់។</string>
@@ -2703,6 +2701,7 @@
     <string name="version_first_only">មានតែកំណែមួយប៉ុណ្ណោះរហូតមកដល់ឥឡូវ។ នៅពេលអ្នកកែលម្អវា រាល់ការផ្លាស់ប្តូរត្រូវបានរក្សាទុកនៅទីនេះ។</string>
     <string name="version_go_back">ត្រឡប់ក្រោយ</string>
     <string name="version_go_back_body">Card សាកល្បងរបស់កំណែ %1$s ឈប់ភ្លាមៗ ហើយការសន្ទនានេះត្រូវបានលុប។ %2$s បន្តធ្វើការដូចដែលវាជា។</string>
+    <string name="version_go_back_body_cardless">ការសាកល្បងកំណែ %1$s ឈប់ភ្លាមៗ ហើយការសន្ទនានេះត្រូវបានលុប។ %2$s បន្តធ្វើការដូចដែលវាជា។</string>
     <string name="version_go_back_title">ត្រឡប់ទៅកំណែដែលកំពុងដំណើរការឬ?</string>
     <string name="version_guide_give_task">ឱ្យវានូវកិច្ចការដែលប្រើការផ្លាស់ប្តូរ ដូចអ្នកឱ្យ %1$s ដែលកំពុងដំណើរការ។</string>
     <string name="version_guide_install_or_back">ការដំឡើងធ្វើឱ្យវាក្លាយជាកំណែដែលកំពុងដំណើរការ; ត្រឡប់ក្រោយបញ្ចប់ការសាកល្បង។</string>
@@ -2712,6 +2711,7 @@
     <string name="version_guide_whats_new">អ្វីដែលថ្មី៖ %1$s</string>
     <string name="version_install">ដំឡើង</string>
     <string name="version_install_body">កំណែ %1$s ក្លាយជាកំណែដែលកំពុងដំណើរការ ជាមួយ Card របស់វា។ ការសន្ទនានេះត្រូវបានលុប។</string>
+    <string name="version_install_body_cardless">កំណែ %1$s ក្លាយជាកំណែដែលកំពុងដំណើរការ។ ការសន្ទនានេះត្រូវបានលុប។</string>
     <string name="version_install_this">ដំឡើងកំណែនេះ</string>
     <string name="version_install_title">ដំឡើងកំណែ %1$s ឬ?</string>
     <string name="version_install_unconfirmed">ការដំឡើងកំណែ %1$s មិនបានបញ្ចប់ទេ៖ KIFF មិនបានបញ្ជាក់ Card របស់វាទេ។ %2$s taf របស់អ្នកមិនដំណើរការទេ រហូតដល់អ្នកបញ្ចប់ ឬបោះបង់វា។</string>

@@ -296,6 +296,12 @@ final class AppModel: ObservableObject {
     /// KIFF's usage read, once read: what the store sells (`store`), who bills the plan, and
     /// members' requests. The balance and every line about it are tafs cloud's (`balance`).
     @Published private(set) var usage: KIFFClient.Usage?
+    /// What KIFF sells this account on the App Store (`GET /v1/offering?channel=apple`), for app 1.2's plan cards; read
+    /// with Plan & usage, for the App Store account's country. Nil until read, or when the read failed: the page is then
+    /// as before.
+    @Published private(set) var offering: Offering?
+    /// The App Store account's country for the offering's read (`StorefrontCountry`); a test's own in the tests.
+    var storefrontCountry: () async -> String? = { await StorefrontCountry.current() }
     /// Why KIFF's usage read failed.
     @Published private(set) var usageError: String?
     /// The account's balance now, from tafs cloud (pricing phase 2): Plan & usage, Settings'
@@ -1064,7 +1070,7 @@ final class AppModel: ObservableObject {
         kiff.token = token
         cloud.token = token
         doorModels = [:]; chatKnocks = [:]; works = [:]; workErrors = [:]; sendingAgain = []; knobs = [:]; knobChanges = [:]; eventSubscriptionReceipts = [:]; eventApprovals = []; runNowWords = [:]
-        holderIDs = [:]; halts = [:]; chats = [:]; chatErrors = [:]; memories = [:]; memoryErrors = [:]; versions = [:]; versionErrors = [:]; openTrials = [:]; trialChats = [:]; trialErrors = [:]; switches = [:]; trialChecks = [:]; checksNotMoved = [:]; changedVersionCards = [:]; staleVersionCards = [:]; versionsRead = []
+        holderIDs = [:]; halts = [:]; chats = [:]; chatErrors = [:]; memories = [:]; memoryErrors = [:]; versions = [:]; versionErrors = [:]; openTrials = [:]; trialChats = [:]; trialErrors = [:]; cardlessTries = [:]; switches = [:]; trialChecks = [:]; checksNotMoved = [:]; changedVersionCards = [:]; staleVersionCards = [:]; versionsRead = []
         listLoaded = false; listUnread = false
         remembered?.removeObject(forKey: Self.listKey) // an earlier session's tafs never show in this one
         unfinishedRemovals = []
@@ -1078,7 +1084,7 @@ final class AppModel: ObservableObject {
         setupTaf = nil; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
         setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
-        usage = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
+        usage = nil; offering = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
         groups = []; people = []; access = [:]; peopleError = nil
         planque.deviceID = nil
         forgetAIConsent()
@@ -1087,6 +1093,12 @@ final class AppModel: ObservableObject {
         tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; otherAgents = []; held = []; record = []; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
         alertsReady = nil
         canAnswerHolds = nil
+        // The first run, in the same step that shows Home, so it never comes later over a screen already in use: once per
+        // device (`Onboarding.celebrates`), marked as it's raised. Never in sample mode or the screenshots.
+        if !Screenshots.enabled, Onboarding.celebrates(defaults: onboardingDefaults) {
+            onboardingDefaults.set(true, forKey: Onboarding.connectedSeenKey)
+            justConnected = true
+        }
         mode = .kiff
         // Its own task: switching to .kiff takes the sign-in screen away, which cancels the
         // task that signed in, and a cancelled refresh would leave the list loaded and empty
@@ -2156,7 +2168,7 @@ final class AppModel: ObservableObject {
         forgetWindow()
         cloud.token = nil
         cloudTafs = [:]; halts = [:]
-        chats = [:]; chatErrors = [:]; memories = [:]; memoryErrors = [:]; versions = [:]; versionErrors = [:]; openTrials = [:]; trialChats = [:]; trialErrors = [:]; switches = [:]; trialChecks = [:]; checksNotMoved = [:]; changedVersionCards = [:]; staleVersionCards = [:]; versionsRead = []
+        chats = [:]; chatErrors = [:]; memories = [:]; memoryErrors = [:]; versions = [:]; versionErrors = [:]; openTrials = [:]; trialChats = [:]; trialErrors = [:]; cardlessTries = [:]; switches = [:]; trialChecks = [:]; checksNotMoved = [:]; changedVersionCards = [:]; staleVersionCards = [:]; versionsRead = []
         holderIDs = [:]
         doorModels = [:]; chatKnocks = [:]; works = [:]; workErrors = [:]; sendingAgain = []; knobs = [:]; knobChanges = [:]; eventSubscriptionReceipts = [:]; eventApprovals = []; runNowWords = [:]
         listLoaded = false; listUnread = false
@@ -2172,7 +2184,7 @@ final class AppModel: ObservableObject {
         setupTaf = nil; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
         setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
-        usage = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
+        usage = nil; offering = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
         groups = []; people = []; access = [:]; peopleError = nil
         remembered?.removeObject(forKey: Self.settledKey) // nothing of the chats stays on the phone (docs/data.md)
         planque.deviceID = nil
@@ -4763,7 +4775,7 @@ final class AppModel: ObservableObject {
     func refreshUsage() async {
         switch mode {
         case .signedOut:
-            usage = nil; balance = nil; balanceStale = false; credits = nil; previousCredits = nil; tafCredits = [:]
+            usage = nil; offering = nil; balance = nil; balanceStale = false; credits = nil; previousCredits = nil; tafCredits = [:]
             creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]; balanceError = nil
         case .sample:
             usage = Self.sampleUsage(); usageError = nil
@@ -4787,6 +4799,12 @@ final class AppModel: ObservableObject {
             case .success(let read):
                 usage = read; usageError = nil
                 if let store = read.store { await purchases.load(store.products) }
+                // KIFF's offering, for the App Store account's country: its products read with the rest. A read that
+                // fails leaves the plan cards out, never the page.
+                let offered = try? await kiff.offering(country: await storefrontCountry())
+                guard gen == accountGeneration else { return }
+                offering = offered
+                if let offered { await purchases.load(offered.products) }
             case .failure(let error):
                 usageError = Words.Billing.planCouldNotReadKiff(why: "\(error.localizedDescription)")
             }
@@ -4987,6 +5005,39 @@ final class AppModel: ObservableObject {
             return false
         }
         planMessage = Words.Billing.soloOn
+        return true
+    }
+
+    /// Buys one of KIFF's offering plans on the App Store, by the product KIFF names for it, only where KIFF says it can be
+    /// bought here (`buy`). True once KIFF's offering, read again after the purchase, marks that very plan as the account's
+    /// (`current`), never on the App Store's "purchased" alone, and never on a plan the account was on before (a tier
+    /// change from Solo reads Solo before it's bought); anything else keeps the page with its message.
+    @discardableResult
+    func subscribe(_ tapped: Offering.Item) async -> Bool {
+        // The item as the offering held now lists it, by id: never one it no longer lists, or a copy that differs.
+        guard let shown = offering, let item = shown.items.first(where: { $0.id == tapped.id }), item.kind == .plan else { return false }
+        // What this Apple Account holds for this account: the current plan's product when StoreKit's entitlements have it
+        // with this account's token, else nothing (none, another account's, or unread).
+        var owns: String?
+        if shown.replaces(item), let held = shown.plans.first(where: \.current)?.product,
+           let token = usage?.store?.appAccountToken, await purchases.holds(held, accountToken: token) {
+            owns = held
+        }
+        // `Offering.tap`, the rule vectors/offering-buy.json pins: a first purchase, a replacement from the current plan's
+        // product (StoreKit replaces within the subscription group), or nothing.
+        let product: String
+        switch shown.tap(item, owns: owns) {
+        case .purchase(let p), .replace(_, let p): product = p
+        case .nothing(let why):
+            if why == "store_account" { planMessage = Words.Billing.appStoreCouldNotConfirm }
+            return false
+        }
+        guard await buy(product, request: nil) == .done else { return false }
+        guard offering?.plans.first(where: \.current)?.id == item.id else {
+            if planMessage == nil, let why = usageError { planMessage = why }
+            return false
+        }
+        planMessage = nil
         return true
     }
 
@@ -5789,6 +5840,24 @@ final class AppModel: ObservableObject {
     @Published var trialErrors: [UUID: String] = [:]
     /// The tafs whose trial is starting, installing or ending, so one tap does one thing.
     @Published private(set) var trialBusy: Set<UUID> = []
+    /// A version tried with no Card of its own, as its taf's last Try said: tafs cloud's lines for the Try sheet.
+    struct CardlessTry: Equatable {
+        let n: Int
+        let words: [String]
+    }
+    /// Each taf's last Try that answered its version is tried with no Card (a taf that works only from its doors).
+    @Published private(set) var cardlessTries: [UUID: CardlessTry] = [:]
+
+    /// tafs cloud's lines for trying version `n` of a taf with no Card, when its last Try said so; nil otherwise.
+    func cardlessTry(_ tafID: UUID, version n: Int) -> [String]? {
+        cardlessTries[tafID].flatMap { $0.n == n ? $0.words : nil }
+    }
+
+    /// Notes what Try answered for version n: a version tried with no Card keeps tafs cloud's lines, and anything else
+    /// forgets an earlier one.
+    private func noteTry(_ answer: TafsCloud.TrialTry, n: Int, of tafID: UUID) {
+        if case .cardless(let words) = answer { cardlessTries[tafID] = CardlessTry(n: n, words: words) } else { cardlessTries[tafID] = nil }
+    }
 
     /// The id of a taf's open trial's chat; nil when it has none.
     func trialChat(of tafID: UUID) -> UUID? {
@@ -5842,16 +5911,20 @@ final class AppModel: ObservableObject {
     }
 
     /// The Card a trial of version n runs under, as the owner reads it before Face ID: the
-    /// draft tafs cloud prepares for it. Nil with `trialErrors` when it can't be read.
+    /// draft tafs cloud prepares for it. Nil with `trialErrors` when it can't be read; nil with
+    /// `cardlessTry` when the version is tried with no Card, which is no error.
     func trialCard(_ version: TafsCloud.Version, of tafID: UUID) async -> KIFFClient.AgentDraft? {
         guard mode == .kiff, let tenant = kiffTenant, let c = cloudTaf(for: tafID) else { return nil }
         let gen = accountGeneration
         kiff.tenant = tenant
         do {
-            let (id, moved) = try await cloud.trialDraftAndCheck(c.id, version: version.n)
+            let (answer, moved) = try await cloud.trialDraftAndCheck(c.id, version: version.n)
+            guard gen == accountGeneration else { return nil }
+            noteTry(answer, n: version.n, of: tafID)
+            trialChecks[tafID] = moved.map { TrialCheck(n: version.n, moved: $0) }
+            guard let id = answer.draft else { return nil }
             let draft = try await kiff.draft(id: id)
             guard gen == accountGeneration else { return nil }
-            trialChecks[tafID] = moved.map { TrialCheck(n: version.n, moved: $0) }
             return draft
         } catch {
             guard gen == accountGeneration else { return nil }
@@ -5862,7 +5935,9 @@ final class AppModel: ObservableObject {
 
     /// Starts trying version n (kiff/tafs#173): tafs cloud gives the draft of its trial
     /// Card, the owner read it (`shownDraft`, its version), one Face ID confirms it in KIFF
-    /// as a trial, and the trial opens. Returns its chat's id.
+    /// as a trial, and the trial opens. Returns its chat's id. A version tried with no Card
+    /// (`shownDraft` "", as its Try sheet said) has nothing to confirm in KIFF, so no Face ID:
+    /// tafs cloud works the case out again as it opens it.
     func startTrying(_ version: TafsCloud.Version, of tafID: UUID, shownDraft: String) async -> UUID? {
         guard mode == .kiff, let tenant = kiffTenant, let c = cloudTaf(for: tafID), let taf = taf(tafID) else { return nil }
         guard !version.live, trialBusy.insert(tafID).inserted else { return nil }
@@ -5876,11 +5951,41 @@ final class AppModel: ObservableObject {
         let signer = self.signer
         kiff.tenant = tenant
         defer { kiff.setupSigner = nil }
+        let answer: TafsCloud.TrialTry
+        do {
+            let (a, moved) = try await cloud.trialDraftAndCheck(c.id, version: version.n)
+            answer = a
+            if gen == accountGeneration {
+                noteTry(a, n: version.n, of: tafID)
+                trialChecks[tafID] = moved.map { TrialCheck(n: version.n, moved: $0) }
+            }
+        } catch {
+            guard gen == accountGeneration else { return nil }
+            trialErrors[tafID] = Words.Version.Trial.cantTry(n: "\(version.n)", why: "\(error.localizedDescription)")
+            return nil
+        }
+        guard gen == accountGeneration else { return nil }
+        guard let draftID = answer.draft else {
+            // Tried with no Card, as the sheet said ("" shown): nothing to confirm in KIFF, so no Face ID. A sheet that
+            // showed a Card reads again, never starts a trial it didn't say.
+            guard shownDraft.isEmpty else {
+                trialErrors[tafID] = Words.Version.Trial.changed
+                return nil
+            }
+            do {
+                let open = try await cloud.openTrial(c.id, version: version.n, draft: nil)
+                guard gen == accountGeneration else { return nil }
+                setTrial(open, of: tafID)
+                return trialChat(of: tafID)
+            } catch {
+                guard gen == accountGeneration else { return nil }
+                trialErrors[tafID] = Words.Version.Trial.notStarted(n: "\(version.n)", why: "\(error.localizedDescription)")
+                return nil
+            }
+        }
         let draft: KIFFClient.AgentDraft
         do {
-            let (id, moved) = try await cloud.trialDraftAndCheck(c.id, version: version.n)
-            draft = try await kiff.draft(id: id)
-            if gen == accountGeneration { trialChecks[tafID] = moved.map { TrialCheck(n: version.n, moved: $0) } }
+            draft = try await kiff.draft(id: draftID)
         } catch {
             guard gen == accountGeneration else { return nil }
             trialErrors[tafID] = Words.Version.Trial.cantTry(n: "\(version.n)", why: "\(error.localizedDescription)")
@@ -5923,7 +6028,9 @@ final class AppModel: ObservableObject {
     }
 
     /// Install (kiff/tafs#173): one Face ID confirms the trial's Card live in KIFF, then the
-    /// version goes live and the trial ends, its chat deleted.
+    /// version goes live and the trial ends, its chat deleted. A trial with no Card of its own
+    /// has none to confirm: its install is `…/live`'s for a version with no Card draft, the
+    /// approval key signing the POST behind Face ID (tafs cloud ignores it on a plain tap).
     @discardableResult
     func installTrial(_ tafID: UUID) async -> Bool {
         guard mode == .kiff, let tenant = kiffTenant, let c = cloudTaf(for: tafID), let taf = taf(tafID),
@@ -5935,21 +6042,33 @@ final class AppModel: ObservableObject {
         let signer = self.signer
         kiff.tenant = tenant
         defer { kiff.setupSigner = nil }
+        // The read its check moves to, as its Try named it and the install dialog showed it: carried back, or none.
+        let check = trialChecks[tafID].flatMap { $0.n == open.n ? $0.moved : nil }
         do {
-            let draft = try await kiff.draft(id: open.draft)
-            guard gen == accountGeneration else { return false }
-            if !draft.confirmed {
+            let installed: (ended: TafsCloud.TrialSummary, notMoved: TafsCloud.CheckNotMoved?)
+            if open.isCardless {
+                let request = try cloud.installRequest(c.id, check: check)
+                let signature: String
                 do {
-                    _ = try await signer.sign(Data("tafs.cards.v1|\(tenant)|\(draft.id)|\(draft.version)".utf8),
-                                              reason: Words.Version.Prompt.install(n: "\(open.n)", taf: "\(taf.name)"), grants: true)
-                } catch { return false }
+                    signature = try await signDoorRequest(method: "POST", path: request.path, body: request.body,
+                                                          reason: Words.Version.Prompt.use(n: "\(open.n)", taf: "\(taf.name)"))
+                } catch { return false }   // backed out: the trial stays open
                 guard gen == accountGeneration else { return false }
-                kiff.setupSigner = { try signer.signConfirmed($0) }
-                _ = try await kiff.confirmDraft(id: draft.id, version: draft.version)
+                installed = try await cloud.installTrial(signed: TafsCloud.SignedLive(path: request.path, body: request.body, signature: signature))
+            } else {
+                let draft = try await kiff.draft(id: open.draft)
+                guard gen == accountGeneration else { return false }
+                if !draft.confirmed {
+                    do {
+                        _ = try await signer.sign(Data("tafs.cards.v1|\(tenant)|\(draft.id)|\(draft.version)".utf8),
+                                                  reason: Words.Version.Prompt.install(n: "\(open.n)", taf: "\(taf.name)"), grants: true)
+                    } catch { return false }
+                    guard gen == accountGeneration else { return false }
+                    kiff.setupSigner = { try signer.signConfirmed($0) }
+                    _ = try await kiff.confirmDraft(id: draft.id, version: draft.version)
+                }
+                installed = try await cloud.installTrial(c.id, check: check)
             }
-            // The read its check moves to, as its Try named it and the install dialog showed it: carried back, or none.
-            let check = trialChecks[tafID].flatMap { $0.n == open.n ? $0.moved : nil }
-            let installed = try await cloud.installTrial(c.id, check: check)
             if gen == accountGeneration { checksNotMoved[tafID] = installed.notMoved.map { NotMovedCheck(n: open.n, notMoved: $0) } }
         } catch {
             guard gen == accountGeneration else { return false }
@@ -5964,7 +6083,8 @@ final class AppModel: ObservableObject {
     }
 
     /// Go back (kiff/tafs#173): KIFF ends the trial's Cards, the trial's chat is deleted, and
-    /// the live version stays as it was. It takes authority away, so no Face ID.
+    /// the live version stays as it was. It takes authority away, so no Face ID. A trial with
+    /// no Card of its own has nothing in KIFF to end: only tafs cloud is told.
     @discardableResult
     func goBackFromTrial(_ tafID: UUID) async -> Bool {
         guard mode == .kiff, let c = cloudTaf(for: tafID), openTrials[tafID] != nil else { return false }
@@ -5978,7 +6098,7 @@ final class AppModel: ObservableObject {
         kiff.setupSigner = { try signer.signConfirmed($0) }
         defer { kiff.setupSigner = nil }
         do {
-            try await kiff.endTrial(draft: open.draft)
+            if !open.isCardless { try await kiff.endTrial(draft: open.draft) }
             _ = try await cloud.endTrial(c.id)
         } catch {
             guard gen == accountGeneration else { return false }
@@ -8126,7 +8246,6 @@ final class AppModel: ObservableObject {
         }
         connecting = grantID
         vendorSignedIn = false
-        nothingSigned = nil
         defer { connecting = nil }
         let gen = accountGeneration
         let signer = self.signer
@@ -8152,12 +8271,15 @@ final class AppModel: ObservableObject {
         if grant.connected, !again {
             // The second approval (kiff/agents#91): the vendor is connected, and the
             // taf's Cards over its tools wait as a draft. One Face ID confirms them.
-            // Nothing left to sign: the grant is returned as it is, and noted, so an
-            // approval card is never told "approved" without a signature made here.
-            guard let draft, !draft.confirmed else {
-                nothingSigned = (vendor: grant.vendor, cardsConfirmed: draft != nil)
-                return grant
+            // Nothing left to sign and no Card: nothing is approved here, and it's said so
+            // ("… already connected … nothing was approved"), never "signed in", so Coach asks
+            // for what it needs as a new grant (as Android). A Card confirmed already was
+            // approved earlier, with its own signature: the grant as it is.
+            guard let draft else {
+                lastError = Self.nothingToApprove(grant.vendor)
+                return nil
             }
+            guard !draft.confirmed else { return grant }
             guard draft.version == shownDraft else {
                 setupDrafts[draft.id] = draft
                 termsChanged()
@@ -8810,9 +8932,12 @@ final class AppModel: ObservableObject {
     // MARK: Coach mode (kiff/tafs#138)
 
     /// Coach mode is open: Setup's conversation, over whatever is on screen.
-    /// Just signed in on this device, by KIFF or by pairing: the celebration shows over the home screen
-    /// until Let's go (`ConnectedView`). Never in sample mode or the screenshots.
+    /// The first sign-in on this device, by KIFF or by pairing: the celebration shows over the home screen until Let's go
+    /// (`ConnectedView`), raised by `useSession` as Home shows. Never in sample mode or the screenshots.
     @Published var justConnected = false
+    /// Where the first run's marks are kept (`Onboarding.connectedSeenKey`, `cardsSeenKey`): this device's own settings;
+    /// a test's own suite in the tests.
+    var onboardingDefaults: UserDefaults = .standard
     @Published var coachOpen = false
     /// The taf whose page is on screen, the context Coach mode opens with; nil elsewhere.
     @Published var tafOnScreen: UUID?
@@ -11297,10 +11422,6 @@ final class AppModel: ObservableObject {
         if let session = decision.session { settleSetupChat(session) }
         if let run = decision.run { await followAnswered(setupID, run: run, gen: gen) } else { await loadSetupThread() }
     }
-
-    /// Set by `connect` when the grant was already connected and nothing was left to
-    /// sign: the vendor, and whether its Cards were already confirmed.
-    private var nothingSigned: (vendor: String, cardsConfirmed: Bool)?
 
     /// An approval with nothing to sign and no Card, in the owner's words: nothing was approved.
     static func nothingToApprove(_ vendor: String) -> String {

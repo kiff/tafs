@@ -129,7 +129,6 @@
     <string name="approval_security_key_add_plug_in">Conectați cheia pentru a o adăuga.</string>
     <string name="approval_security_key_add_skip">Nu aveți cheie? Aprobați pe telefon: când acest computer are nevoie de acordul dvs., telefonul vă cere amprenta sau fața.</string>
     <string name="approval_security_key_add_title">Adăugați cheia de securitate pe acest computer</string>
-    <string name="approval_security_key_add_title_optional">O cheie de securitate pentru acest computer (opțională)</string>
     <string name="approval_security_key_add_what">O cheie de securitate este o mică cheie USB, de exemplu o YubiKey, cu care aprobați pe acest computer. Este opțională.</string>
     <string name="approval_security_key_before">Aceasta are nevoie de cheia dvs. de securitate: %1$s. Conectați-o, atingeți-o și introduceți PIN-ul ei.</string>
     <string name="approval_security_key_enter_pin">Introduceți PIN-ul cheii de securitate. tafs îl cere de fiecare dată și nu îl stochează niciodată.</string>
@@ -550,6 +549,7 @@
     <string name="chat_delete">Ștergeți</string>
     <string name="chat_edit">Editați</string>
     <string name="chat_edit_and_send">Editați și trimiteți</string>
+    <string name="chat_empty_cardless">Întrebați-l pe %1$s ce a făcut sau spuneți-i ce să facă altfel. Cât timp îl încercați, KIFF refuză fiecare acțiune pe care o încearcă și nu se trimite nimic.</string>
     <string name="chat_empty_named">Întrebați-l pe %1$s ce a făcut sau spuneți-i ce să facă altfel. Rămâne în limitele Cardului său. Un apel pe care trebuie să-l aprobați, dintr-o conversație sau dintr-o rulare programată, apare și aici.</string>
     <string name="chat_empty_unnamed">Întrebați-l ce a făcut sau spuneți-i ce să facă altfel. Rămâne în limitele Cardului său. Un apel pe care trebuie să-l aprobați, dintr-o conversație sau dintr-o rulare programată, apare și aici.</string>
     <string name="chat_export_not_what_tafs_cloud">Exportul nu este ce trimite tafs cloud.</string>
@@ -692,7 +692,6 @@
     <string name="chrome_offered_title">Asociați acest Chrome?</string>
     <string name="chrome_only_yours">Asociați doar un Chrome de pe un computer la care vă aflați.</string>
     <string name="chrome_pair">Asociați un Chrome</string>
-    <string name="chrome_pair_camera_off">tafs nu poate folosi camera. Permiteți acest lucru în Configurări sau introduceți codul.</string>
     <string name="chrome_pair_code_gone">Chrome nu mai afișează codul acela. Afișați unul nou, apoi scanați-l.</string>
     <string name="chrome_pair_ended">Nu s-a asociat nimic. Pentru a încerca din nou, afișați un cod nou în Chrome.</string>
     <string name="chrome_pair_match_no">Nu</string>
@@ -2588,7 +2587,6 @@
     <string name="sign_in_pair_new_code">Codul a expirat, iată unul nou.</string>
     <string name="sign_in_pair_no_key">Acest dispozitiv (%1$s) nu poate păstra o cheie, așa că nu poate fi asociat. Conectați-vă cu KIFF în schimb.</string>
     <string name="sign_in_pair_prompt">Asociați acest dispozitiv (%1$s) cu celălalt telefon</string>
-    <string name="sign_in_pair_start">Conectați-vă cu celălalt telefon</string>
     <string name="sign_in_pair_waiting">Se așteaptă celălalt telefon…</string>
     <string name="sign_in_relink_code_expired">Codul a expirat înainte de a fi aprobat în browser. Încercați din nou.</string>
     <string name="sign_in_relink_didnt_take">Acest telefon tot nu poate aproba. Încercați din nou sau conectați-vă din nou din Setări.</string>
@@ -2849,6 +2847,7 @@
     <string name="version_first_only">O singură versiune deocamdată. Când îl îmbunătățiți, fiecare schimbare se păstrează aici.</string>
     <string name="version_go_back">Reveniți</string>
     <string name="version_go_back_body">Cardul de probă al versiunii %1$s se oprește imediat, iar această conversație se șterge. %2$s continuă să lucreze ca acum.</string>
+    <string name="version_go_back_body_cardless">Încercarea versiunii %1$s se oprește imediat, iar această conversație se șterge. %2$s continuă să lucreze ca acum.</string>
     <string name="version_go_back_title">Reveniți la versiunea activă?</string>
     <string name="version_guide_give_task">Dați-i o sarcină care folosește schimbarea, așa cum i-ați da versiunii active %1$s.</string>
     <string name="version_guide_install_or_back">Instalați o face versiunea activă; Reveniți încheie proba.</string>
@@ -2858,6 +2857,7 @@
     <string name="version_guide_whats_new">Ce e nou: %1$s</string>
     <string name="version_install">Instalați</string>
     <string name="version_install_body">Versiunea %1$s devine versiunea activă, cu Cardul său. Această conversație se șterge.</string>
+    <string name="version_install_body_cardless">Versiunea %1$s devine versiunea activă. Această conversație se șterge.</string>
     <string name="version_install_this">Instalați această versiune</string>
     <string name="version_install_title">Instalați versiunea %1$s?</string>
     <string name="version_install_unconfirmed">Instalarea versiunii %1$s nu s-a finalizat: KIFF nu i-a confirmat Cardul. %2$s Taful nu rulează până nu finalizați sau anulați.</string>

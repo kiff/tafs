@@ -15,6 +15,7 @@
   "chat.delete": "Sil",
   "chat.edit": "Düzenle",
   "chat.edit_and_send": "Düzenle ve gönder",
+  "chat.empty_cardless": "{taf} taf'ına ne yaptığını sorun veya neyi farklı yapması gerektiğini söyleyin. Siz denerken KIFF denediği her eylemi reddeder ve hiçbir şey gönderilmez.",
   "chat.empty_named": "{taf} taf'ına ne yaptığını sorun veya neyi farklı yapması gerektiğini söyleyin. Card'ının içinde kalır. Onaylamanızı gerektiren bir çağrı, bir sohbetten veya zamanlanmış bir çalıştırmadan, burada da görünür.",
   "chat.empty_unnamed": "Ne yaptığını sorun veya neyi farklı yapması gerektiğini söyleyin. Card'ının içinde kalır. Onaylamanızı gerektiren bir çağrı, bir sohbetten veya zamanlanmış bir çalıştırmadan, burada da görünür.",
   "chat.export_not_what_tafs_cloud": "Dışa aktarma, tafs cloud'un gönderdiği şey değil.",

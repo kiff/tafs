@@ -127,7 +127,6 @@
     <string name="approval_security_key_add_plug_in">追加するには、キーを差し込んでください。</string>
     <string name="approval_security_key_add_skip">キーがない場合は、代わりにスマートフォンで承認してください。このコンピュータで承認が必要になると、スマートフォンが指紋または顔を求めます。</string>
     <string name="approval_security_key_add_title">このコンピュータにセキュリティキーを追加</string>
-    <string name="approval_security_key_add_title_optional">このコンピュータ用のセキュリティキー（任意）</string>
     <string name="approval_security_key_add_what">セキュリティキーは、YubiKeyなどの小さなUSBキーで、このコンピュータでの承認に使います。使うかどうかは任意です。</string>
     <string name="approval_security_key_before">この操作にはセキュリティキーが必要です：%1$s。キーを差し込み、タッチして、PIN を入力してください。</string>
     <string name="approval_security_key_enter_pin">セキュリティキーのPINを入力してください。tafsは毎回PINを求め、保存することはありません。</string>
@@ -498,6 +497,7 @@
     <string name="chat_delete">削除</string>
     <string name="chat_edit">編集</string>
     <string name="chat_edit_and_send">編集して送信</string>
+    <string name="chat_empty_cardless">%1$sに何をしたか尋ねたり、やり方を変えるよう伝えたりできます。試している間、KIFFは試みられたアクションをすべて拒否し、何も送信されません。</string>
     <string name="chat_empty_named">%1$sに何をしたか尋ねたり、やり方を変えるよう伝えたりできます。%1$sはCardの範囲内で動きます。チャットや予定された実行から承認が必要な呼び出しがあると、ここにも表示されます。</string>
     <string name="chat_empty_unnamed">何をしたか尋ねたり、やり方を変えるよう伝えたりできます。Cardの範囲内で動きます。チャットや予定された実行から承認が必要な呼び出しがあると、ここにも表示されます。</string>
     <string name="chat_export_not_what_tafs_cloud">エクスポートの内容がtafsクラウドから送られたものと一致しません。</string>
@@ -626,7 +626,6 @@
     <string name="chrome_offered_title">このChromeをペアリングしますか？</string>
     <string name="chrome_only_yours">今使っているコンピュータのChromeだけをペアリングしてください。</string>
     <string name="chrome_pair">Chromeをペアリング</string>
-    <string name="chrome_pair_camera_off">tafsはカメラを使えません。設定で許可するか、コードを入力してください。</string>
     <string name="chrome_pair_code_gone">Chromeにそのコードはもう表示されていません。新しいコードを表示してスキャンしてください。</string>
     <string name="chrome_pair_ended">何もペアリングされていません。もう一度試すには、Chromeで新しいコードを表示してください。</string>
     <string name="chrome_pair_match_no">いいえ</string>
@@ -2452,7 +2451,6 @@
     <string name="sign_in_pair_new_code">コードの有効期限が切れたため、新しいコードを表示しています。</string>
     <string name="sign_in_pair_no_key">この%1$sは鍵を保持できないため、ペアリングできません。代わりにKIFFでサインインしてください。</string>
     <string name="sign_in_pair_prompt">この%1$sをもう一台のスマートフォンとペアリング</string>
-    <string name="sign_in_pair_start">もう一台のスマートフォンでサインイン</string>
     <string name="sign_in_pair_waiting">もう一台のスマートフォンを待っています…</string>
     <string name="sign_in_relink_code_expired">ブラウザで承認される前にコードの有効期限が切れました。もう一度お試しください。</string>
     <string name="sign_in_relink_didnt_take">このスマートフォンはまだ承認できません。もう一度試すか、設定からもう一度サインインしてください。</string>
@@ -2703,6 +2701,7 @@
     <string name="version_first_only">まだバージョンは1つです。改善するたびに、変更がここに残ります。</string>
     <string name="version_go_back">元に戻す</string>
     <string name="version_go_back_body">バージョン%1$sの試用Cardはすぐに停止し、このチャットは削除されます。%2$sはそのまま動き続けます。</string>
+    <string name="version_go_back_body_cardless">バージョン%1$sの試用はすぐに停止し、このチャットは削除されます。%2$sはそのまま動き続けます。</string>
     <string name="version_go_back_title">適用中のバージョンに戻しますか？</string>
     <string name="version_guide_give_task">適用中の%1$sと同じように、変更を使うタスクを渡してください。</string>
     <string name="version_guide_install_or_back">「インストール」で適用中のバージョンになり、「元に戻す」で試用が終わります。</string>
@@ -2712,6 +2711,7 @@
     <string name="version_guide_whats_new">変更点：%1$s</string>
     <string name="version_install">インストール</string>
     <string name="version_install_body">バージョン%1$sがCardとともに適用中のバージョンになります。このチャットは削除されます。</string>
+    <string name="version_install_body_cardless">バージョン%1$sが適用中のバージョンになります。このチャットは削除されます。</string>
     <string name="version_install_this">このバージョンをインストール</string>
     <string name="version_install_title">バージョン%1$sをインストールしますか？</string>
     <string name="version_install_unconfirmed">バージョン%1$sのインストールは完了しませんでした：KIFFがCardを確認しませんでした。%2$s 完了するかキャンセルするまで、tafは動きません。</string>

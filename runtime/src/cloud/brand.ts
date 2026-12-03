@@ -31,7 +31,6 @@ export interface KitLink { label: string; url: string }
 
 /** Shape 2's link slots, in the order mail draws them and the signature prompt names their hosts. */
 export const URL_SLOTS = ["website", "privacy", "terms", "support"] as const;
-export type UrlSlot = (typeof URL_SLOTS)[number];
 /** The slots a store page may fill: an app's own listing is a website, never a policy or a support page. */
 const STORE_SLOTS: readonly string[] = ["website", "other"];
 

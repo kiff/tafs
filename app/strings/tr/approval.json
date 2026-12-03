@@ -58,7 +58,6 @@
   "approval.security_key.add_plug_in": "Eklemek için anahtarınızı takın.",
   "approval.security_key.add_skip": "Anahtarınız yok mu? Bunun yerine telefonunuzda onaylayın: bu bilgisayarın onayınıza ihtiyacı olduğunda telefonunuz parmak izinizi ya da yüzünüzü ister.",
   "approval.security_key.add_title": "Güvenlik anahtarınızı bu bilgisayara ekleyin",
-  "approval.security_key.add_title_optional": "Bu bilgisayar için güvenlik anahtarı (isteğe bağlı)",
   "approval.security_key.add_what": "Güvenlik anahtarı, bu bilgisayarda onay vermenizi sağlayan, YubiKey gibi küçük bir USB anahtardır. İsteğe bağlıdır.",
   "approval.security_key.before": "Bunun için güvenlik anahtarınız gerekir: {act}. Takın, dokunun ve PIN'ini girin.",
   "approval.security_key.enter_pin": "Güvenlik anahtarınızın PIN'ini girin. tafs her seferinde ister ve asla saklamaz.",

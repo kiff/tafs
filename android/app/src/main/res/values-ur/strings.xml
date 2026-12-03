@@ -128,7 +128,6 @@
     <string name="approval_security_key_add_plug_in">شامل کرنے کے لیے اپنی کلید لگائیں۔</string>
     <string name="approval_security_key_add_skip">کلید نہیں ہے؟ اس کی بجائے اپنے فون پر منظور کریں: جب اس کمپیوٹر کو آپ کی منظوری چاہیے، آپ کا فون آپ کا فنگر پرنٹ یا چہرہ مانگتا ہے۔</string>
     <string name="approval_security_key_add_title">اپنی سیکیورٹی کلید اس کمپیوٹر میں شامل کریں</string>
-    <string name="approval_security_key_add_title_optional">اس کمپیوٹر کے لیے سیکیورٹی کلید (اختیاری)</string>
     <string name="approval_security_key_add_what">سیکیورٹی کلید ایک چھوٹی USB کلید ہے، جیسے YubiKey، جس سے آپ اس کمپیوٹر پر منظوری دیتے ہیں۔ یہ اختیاری ہے۔</string>
     <string name="approval_security_key_before">اس کے لیے آپ کی سیکیورٹی کلید چاہیے: %1$s۔ اسے لگائیں، پھر اسے چھوئیں اور اس کا PIN درج کریں۔</string>
     <string name="approval_security_key_enter_pin">اپنی سیکیورٹی کلید کا PIN درج کریں۔ tafs ہر بار اسے مانگتا ہے اور کبھی محفوظ نہیں کرتا۔</string>
@@ -524,6 +523,7 @@
     <string name="chat_delete">حذف کریں</string>
     <string name="chat_edit">ایڈٹ کریں</string>
     <string name="chat_edit_and_send">ایڈٹ کر کے بھیجیں</string>
+    <string name="chat_empty_cardless">%1$s سے پوچھیں کہ اس نے کیا کیا، یا اسے کہیں کہ مختلف طرح سے کیا کرے۔ جب آپ اسے آزما رہے ہوں، KIFF اس کی ہر کوشش کردہ کارروائی رد کرتا ہے، اور کچھ نہیں بھیجا جاتا۔</string>
     <string name="chat_empty_named">%1$s سے پوچھیں کہ اس نے کیا کیا، یا اسے کہیں کہ مختلف طرح سے کیا کرے۔ وہ اپنے Card کے اندر رہتا ہے۔ جس کال پر اسے آپ کی منظوری چاہیے، چیٹ یا مقررہ رن سے، وہ بھی یہاں دکھائی دیتی ہے۔</string>
     <string name="chat_empty_unnamed">اس سے پوچھیں کہ اس نے کیا کیا، یا اسے کہیں کہ مختلف طرح سے کیا کرے۔ وہ اپنے Card کے اندر رہتا ہے۔ جس کال پر اسے آپ کی منظوری چاہیے، چیٹ یا مقررہ رن سے، وہ بھی یہاں دکھائی دیتی ہے۔</string>
     <string name="chat_export_not_what_tafs_cloud">ایکسپورٹ وہ نہیں ہے جو tafs cloud بھیجتا ہے۔</string>
@@ -659,7 +659,6 @@
     <string name="chrome_offered_title">یہ Chrome جوڑیں؟</string>
     <string name="chrome_only_yours">صرف اس کمپیوٹر کا Chrome جوڑیں جس پر آپ موجود ہوں۔</string>
     <string name="chrome_pair">Chrome جوڑیں</string>
-    <string name="chrome_pair_camera_off">tafs کیمرا استعمال نہیں کر سکتا۔ سیٹنگز میں اجازت دیں، یا کوڈ لکھیں۔</string>
     <string name="chrome_pair_code_gone">Chrome اب وہ کوڈ نہیں دکھا رہا۔ نیا کوڈ دکھائیں، پھر اسکین کریں۔</string>
     <string name="chrome_pair_ended">کچھ نہیں جوڑا گیا۔ دوبارہ کوشش کے لیے Chrome میں نیا کوڈ دکھائیں۔</string>
     <string name="chrome_pair_match_no">نہیں</string>
@@ -2520,7 +2519,6 @@
     <string name="sign_in_pair_new_code">اس کوڈ کی مدت ختم ہو گئی، اس لیے یہ نیا ہے۔</string>
     <string name="sign_in_pair_no_key">یہ %1$s کلید نہیں رکھ سکتا، اس لیے جوڑا نہیں جا سکتا۔ اس کے بجائے KIFF سے سائن اِن کریں۔</string>
     <string name="sign_in_pair_prompt">اس %1$s کو اپنے دوسرے فون سے جوڑیں</string>
-    <string name="sign_in_pair_start">اپنے دوسرے فون سے سائن اِن کریں</string>
     <string name="sign_in_pair_waiting">آپ کے دوسرے فون کا انتظار ہے…</string>
     <string name="sign_in_relink_code_expired">براؤزر میں منظور ہونے سے پہلے کوڈ کی مدت ختم ہو گئی۔ دوبارہ کوشش کریں۔</string>
     <string name="sign_in_relink_didnt_take">یہ فون اب بھی منظور نہیں کر سکتا۔ دوبارہ کوشش کریں، یا ترتیبات میں دوبارہ سائن اِن کریں۔</string>
@@ -2776,6 +2774,7 @@
     <string name="version_first_only">ابھی تک ایک ورژن۔ جب آپ اسے بہتر بنائیں گے تو ہر تبدیلی یہاں رکھی جائے گی۔</string>
     <string name="version_go_back">واپس جائیں</string>
     <string name="version_go_back_body">ورژن %1$s کا آزمائشی Card فوراً رک جاتا ہے، اور یہ چیٹ حذف ہو جاتی ہے۔ %2$s جیسا ہے ویسا کام کرتا رہتا ہے۔</string>
+    <string name="version_go_back_body_cardless">ورژن %1$s کی آزمائش فوراً رک جاتی ہے، اور یہ چیٹ حذف ہو جاتی ہے۔ %2$s جیسا ہے ویسا کام کرتا رہتا ہے۔</string>
     <string name="version_go_back_title">لائیو ورژن پر واپس جائیں؟</string>
     <string name="version_guide_give_task">اسے ایسا کام دیں جو اس تبدیلی کو استعمال کرے، جیسے آپ لائیو %1$s کو دیتے۔</string>
     <string name="version_guide_install_or_back">انسٹال اسے لائیو ورژن بناتا ہے؛ واپس جائیں آزمائش ختم کرتا ہے۔</string>
@@ -2785,6 +2784,7 @@
     <string name="version_guide_whats_new">نیا کیا ہے: %1$s</string>
     <string name="version_install">انسٹال کریں</string>
     <string name="version_install_body">ورژن %1$s اپنے Card کے ساتھ لائیو ورژن بن جاتا ہے۔ یہ چیٹ حذف ہو جاتی ہے۔</string>
+    <string name="version_install_body_cardless">ورژن %1$s لائیو ورژن بن جاتا ہے۔ یہ چیٹ حذف ہو جاتی ہے۔</string>
     <string name="version_install_this">یہ ورژن انسٹال کریں</string>
     <string name="version_install_title">ورژن %1$s انسٹال کریں؟</string>
     <string name="version_install_unconfirmed">ورژن %1$s کی انسٹالیشن مکمل نہیں ہوئی: KIFF نے اس کے Card کی تصدیق نہیں کی۔ %2$s جب تک آپ اسے مکمل یا منسوخ نہ کریں آپ کا taf نہیں چلتا۔</string>

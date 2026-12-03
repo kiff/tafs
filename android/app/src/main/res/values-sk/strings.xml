@@ -130,7 +130,6 @@
     <string name="approval_security_key_add_plug_in">Kľúč pridáte, keď ho pripojíte.</string>
     <string name="approval_security_key_add_skip">Nemáte kľúč? Schvaľujte v telefóne: keď tento počítač potrebuje váš súhlas, telefón si vypýta odtlačok prsta alebo tvár.</string>
     <string name="approval_security_key_add_title">Pridajte svoj bezpečnostný kľúč k tomuto počítaču</string>
-    <string name="approval_security_key_add_title_optional">Bezpečnostný kľúč pre tento počítač (voliteľné)</string>
     <string name="approval_security_key_add_what">Bezpečnostný kľúč je malý USB kľúč, napríklad YubiKey, ktorým na tomto počítači schvaľujete. Je voliteľný.</string>
     <string name="approval_security_key_before">Na to je potrebný váš bezpečnostný kľúč: %1$s. Pripojte ho, dotknite sa ho a zadajte jeho PIN.</string>
     <string name="approval_security_key_enter_pin">Zadajte PIN bezpečnostného kľúča. tafs sa naň opýta zakaždým a nikdy ho neukladá.</string>
@@ -576,6 +575,7 @@
     <string name="chat_delete">Odstrániť</string>
     <string name="chat_edit">Upraviť</string>
     <string name="chat_edit_and_send">Upraviť a odoslať</string>
+    <string name="chat_empty_cardless">Opýtajte sa %1$s, čo urobil, alebo mu povedzte, čo robiť inak. Počas skúšania KIFF odmietne každú akciu, o ktorú sa pokúsi, a nič sa neodošle.</string>
     <string name="chat_empty_named">Opýtajte sa %1$s, čo urobil, alebo mu povedzte, čo robiť inak. Zostáva v rámci svojej Card. Zobrazí sa tu aj volanie, ktoré potrebuje vaše schválenie, z chatu aj z plánovaného behu.</string>
     <string name="chat_empty_unnamed">Opýtajte sa ho, čo urobil, alebo mu povedzte, čo robiť inak. Zostáva v rámci svojej Card. Zobrazí sa tu aj volanie, ktoré potrebuje vaše schválenie, z chatu aj z plánovaného behu.</string>
     <string name="chat_export_not_what_tafs_cloud">Export nie je to, čo tafs cloud posiela.</string>
@@ -725,7 +725,6 @@
     <string name="chrome_offered_title">Spárovať tento Chrome?</string>
     <string name="chrome_only_yours">Spárujte len Chrome na počítači, pri ktorom práve ste.</string>
     <string name="chrome_pair">Spárovať Chrome</string>
-    <string name="chrome_pair_camera_off">tafs nemôže použiť fotoaparát. Povoľte to v Nastaveniach alebo zadajte kód.</string>
     <string name="chrome_pair_code_gone">Chrome už ten kód nezobrazuje. Zobrazte nový a naskenujte ho.</string>
     <string name="chrome_pair_ended">Nič sa nespárovalo. Ak to chcete skúsiť znova, zobrazte v Chrome nový kód.</string>
     <string name="chrome_pair_match_no">Nie</string>
@@ -2656,7 +2655,6 @@
     <string name="sign_in_pair_new_code">Platnosť kódu vypršala, tu je nový.</string>
     <string name="sign_in_pair_no_key">Toto zariadenie (%1$s) nevie uložiť kľúč, takže ho nemožno spárovať. Prihláste sa radšej cez KIFF.</string>
     <string name="sign_in_pair_prompt">Spárovať toto zariadenie (%1$s) s vaším druhým telefónom</string>
-    <string name="sign_in_pair_start">Prihlásiť sa druhým telefónom</string>
     <string name="sign_in_pair_waiting">Čakám na váš druhý telefón…</string>
     <string name="sign_in_relink_code_expired">Platnosť kódu vypršala skôr, než bol v prehliadači schválený. Skúste to znova.</string>
     <string name="sign_in_relink_didnt_take">Tento telefón stále nemôže schvaľovať. Skúste to znova, alebo sa znova prihláste v Nastaveniach.</string>
@@ -2922,6 +2920,7 @@
     <string name="version_first_only">Zatiaľ jedna verzia. Keď ho vylepšíte, každá zmena sa uchová tu.</string>
     <string name="version_go_back">Vrátiť sa</string>
     <string name="version_go_back_body">Skúšobná Card verzie %1$s hneď skončí a tento chat sa odstráni. %2$s ďalej pracuje ako doteraz.</string>
+    <string name="version_go_back_body_cardless">Skúška verzie %1$s hneď skončí a tento chat sa odstráni. %2$s ďalej pracuje ako doteraz.</string>
     <string name="version_go_back_title">Vrátiť sa k aktívnej verzii?</string>
     <string name="version_guide_give_task">Dajte mu úlohu, ktorá využije zmenu, ako by ste ju dali aktívnemu %1$s.</string>
     <string name="version_guide_install_or_back">Inštalovať z nej urobí aktívnu verziu; Vrátiť sa ukončí skúšku.</string>
@@ -2931,6 +2930,7 @@
     <string name="version_guide_whats_new">Čo je nové: %1$s</string>
     <string name="version_install">Inštalovať</string>
     <string name="version_install_body">Verzia %1$s sa stane aktívnou verziou, so svojou Card. Tento chat sa odstráni.</string>
+    <string name="version_install_body_cardless">Verzia %1$s sa stane aktívnou verziou. Tento chat sa odstráni.</string>
     <string name="version_install_this">Inštalovať túto verziu</string>
     <string name="version_install_title">Inštalovať verziu %1$s?</string>
     <string name="version_install_unconfirmed">Inštalácia verzie %1$s sa nedokončila: KIFF nepotvrdil jej Card. %2$s Váš taf nebeží, kým ju nedokončíte alebo nezrušíte.</string>

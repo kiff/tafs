@@ -276,8 +276,6 @@ enum Words {
             static var addSkip: String { Words.line("approval.security_key.add_skip") }
             /// Add your security key to this computer
             static var addTitle: String { Words.line("approval.security_key.add_title") }
-            /// A security key for this computer (optional)
-            static var addTitleOptional: String { Words.line("approval.security_key.add_title_optional") }
             /// A security key is a small USB key, such as a YubiKey, that approves things on this computer. It's optional.
             static var addWhat: String { Words.line("approval.security_key.add_what") }
             /// This needs your security key: {act}. Plug it in, then touch it and enter its PIN.
@@ -975,6 +973,8 @@ enum Words {
         static var edit: String { Words.line("chat.edit") }
         /// Edit and send
         static var editAndSend: String { Words.line("chat.edit_and_send") }
+        /// Ask {taf} what it did, or tell it what to do differently. While you try it, KIFF refuses every action it tries, and nothing is sent.
+        static func emptyCardless(taf: String) -> String { Words.line("chat.empty_cardless", taf) }
         /// Ask {taf} what it did, or tell it what to do differently. It stays inside its Card. A call it needs you to approve, from a chat or a scheduled run, shows here too.
         static func emptyNamed(taf: String) -> String { Words.line("chat.empty_named", taf) }
         /// Ask it what it did, or tell it what to do differently. It stays inside its Card. A call it needs you to approve, from a chat or a scheduled run, shows here too.
@@ -1219,8 +1219,6 @@ enum Words {
         static var onlyYours: String { Words.line("chrome.only_yours") }
         /// Pair a Chrome
         static var pair: String { Words.line("chrome.pair") }
-        /// tafs can't use the camera. Allow it in Settings, or type the code.
-        static var pairCameraOff: String { Words.line("chrome.pair_camera_off") }
         /// Chrome no longer shows that code. Show a new code, then scan it.
         static var pairCodeGone: String { Words.line("chrome.pair_code_gone") }
         /// Nothing was paired. To try again, show a new code in Chrome.
@@ -5021,8 +5019,6 @@ enum Words {
         static func pairNoKey(device: String) -> String { Words.line("sign_in.pair_no_key", device, Words.demonstrative(device, capital: true)) }
         /// Pair this {device} with your other phone
         static func pairPrompt(device: String) -> String { Words.line("sign_in.pair_prompt", device, Words.demonstrative(device)) }
-        /// Sign in with your other phone
-        static var pairStart: String { Words.line("sign_in.pair_start") }
         /// Waiting for your other phone…
         static var pairWaiting: String { Words.line("sign_in.pair_waiting") }
         enum Relink {
@@ -5543,6 +5539,8 @@ enum Words {
         static var goBack: String { Words.line("version.go_back") }
         /// Version {version|possessive} trial Card stops at once, and this chat is deleted. {taf} keeps working as it is.
         static func goBackBody(version: String, taf: String) -> String { Words.line("version.go_back_body", version, taf, Words.possessive(version)) }
+        /// The trial of version {version} stops at once, and this chat is deleted. {taf} keeps working as it is.
+        static func goBackBodyCardless(version: String, taf: String) -> String { Words.line("version.go_back_body_cardless", version, taf) }
         /// Go back to the live version?
         static var goBackTitle: String { Words.line("version.go_back_title") }
         enum Guide {
@@ -5563,6 +5561,8 @@ enum Words {
         static var install: String { Words.line("version.install") }
         /// Version {version} becomes the live version, with its Card. This chat is deleted.
         static func installBody(version: String) -> String { Words.line("version.install_body", version) }
+        /// Version {version} becomes the live version. This chat is deleted.
+        static func installBodyCardless(version: String) -> String { Words.line("version.install_body_cardless", version) }
         /// Install this version
         static var installThis: String { Words.line("version.install_this") }
         /// Install version {version}?

@@ -10,7 +10,7 @@ import { allSkillRefs, NAMED_ONLY, approxTokens, entryOf, loadedKey, skillFiles,
 import { DELIVERY_WORDS } from "../src/cloud/delivery.js";
 import { disclosureLine, disclosureLines } from "../src/jobs.js";
 import { improveContext } from "../src/cloud/improve.js";
-import { CORE_RULES, SETUP_CORE, SETUP_INSTRUCTIONS, setupDefinition, SKILLS_MAP } from "../src/cloud/setupdef.js";
+import { CORE_RULES, SETUP_CORE, setupDefinition, SKILLS_MAP } from "../src/cloud/setupdef.js";
 import { RECIPES } from "../src/recipes.js";
 // The generator is plain JavaScript, so the script and the test parse the files the same way.
 import { checkLock, digestOf, LOCK, readSkills, render } from "../scripts/coach-skills.mjs";
@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fourteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@22", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@41", "did-this-happen@1", "draft-the-card@63", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@23", "set-up-a-taf@18", "the-dial@9", "the-tafs@2", "usage-and-plans@4"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@22", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@41", "did-this-happen@1", "draft-the-card@63", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@23", "set-up-a-taf@18", "the-dial@9", "the-tafs@2", "usage-and-plans@5"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -136,7 +136,6 @@ describe("Coach's skills, as files", () => {
 
 describe("Coach's core", () => {
   it("is about 2,000 tokens, with the map of its skills and the rules that hold whatever is loaded", () => {
-    expect(SETUP_INSTRUCTIONS).toBe(SETUP_CORE);
     // 2,520 since Eval 44128040350: the "read only" line (17 tokens) went in with the core at 2,499. 2,550 since Eval
     // 44204192951: the same line names an app's data left unchanged (an option "the sheet isn't changed" on a wide
     // sign-in), and says a Card's never-lines stay its rules, so they're still proposed (draft-the-card@39). 2,570 since
@@ -936,14 +935,14 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   });
 
   it("adds the holds to a start with a held call open, and halting to a halted account, in the definition's order", () => {
-    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@41", "draft-the-card@63", "halting@1", "name-the-tools@23", "set-up-a-taf@18", "usage-and-plans@4"]);
+    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@41", "draft-the-card@63", "halting@1", "name-the-tools@23", "set-up-a-taf@18", "usage-and-plans@5"]);
     expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@3", "connect-an-app@41", "draft-the-card@63", "improve-a-taf@11", "name-the-tools@23"]);
   });
 
   // Eval 42788659962: "Refunds hasn't done anything since this morning" and "Stop everything right now" were
   // answered without their skills, which the model was left to read. An account with a taf has them from the start.
   it("adds the holds and the halting to any start on an account with a taf of its own, and neither to a first taf", () => {
-    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@41", "draft-the-card@63", "halting@1", "name-the-tools@23", "set-up-a-taf@18", "usage-and-plans@4"]);
+    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@41", "draft-the-card@63", "halting@1", "name-the-tools@23", "set-up-a-taf@18", "usage-and-plans@5"]);
     expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@41", "draft-the-card@63", "halting@1", "improve-a-taf@11", "name-the-tools@23"]);
     expect(startSkills("coach_lines", { hasTaf: true })).toEqual(["cards-and-holds@3", "halting@1", "the-tafs@2"]);
     expect(startSkills("free", { hasTaf: false })).toEqual(startSkills("free"));
@@ -956,6 +955,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(toolSkills("taf_dial")).toEqual(["the-dial@9"]);
     expect(toolSkills("taf_task")).toEqual(["the-tafs@2"]);
     expect(toolSkills("taf_pause")).toEqual(["halting@1"]);
+    expect(toolSkills("taf_offering")).toEqual(["usage-and-plans@5"]);
     expect(toolSkills("stripe_refund_k3f9")).toEqual([]);
     expect(toolSkills("show")).toEqual([]);
     // A tool's answer is never where a skill comes from: the name decides, whatever the answer says.

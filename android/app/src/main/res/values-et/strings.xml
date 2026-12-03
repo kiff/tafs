@@ -128,7 +128,6 @@
     <string name="approval_security_key_add_plug_in">Lisamiseks ühenda oma võti.</string>
     <string name="approval_security_key_add_skip">Võtit pole? Kinnita hoopis telefonis: kui see arvuti vajab sinu nõusolekut, küsib telefon sinu sõrmejälge või nägu.</string>
     <string name="approval_security_key_add_title">Lisa oma turvavõti sellesse arvutisse</string>
-    <string name="approval_security_key_add_title_optional">Turvavõti sellele arvutile (valikuline)</string>
     <string name="approval_security_key_add_what">Turvavõti on väike USB-võti, näiteks YubiKey, millega selles arvutis kinnitad. See on valikuline.</string>
     <string name="approval_security_key_before">See vajab sinu turvavõtit: %1$s. Ühenda see, puuduta seda ja sisesta selle PIN.</string>
     <string name="approval_security_key_enter_pin">Sisesta oma turvavõtme PIN-kood. tafs küsib seda iga kord ega salvesta seda kunagi.</string>
@@ -524,6 +523,7 @@
     <string name="chat_delete">Kustuta</string>
     <string name="chat_edit">Muuda</string>
     <string name="chat_edit_and_send">Muuda ja saada</string>
+    <string name="chat_empty_cardless">Küsi tafilt %1$s, mida see tegi, või ütle, mida teha teisiti. Proovimise ajal keeldub KIFF igast toimingust, mida see proovib, ja midagi ei saadeta.</string>
     <string name="chat_empty_named">Küsi tafilt %1$s, mida see tegi, või ütle, mida teha teisiti. See jääb oma Cardi piiresse. Siin on ka päring, mille see vajab sinult kinnitamiseks, olgu vestlusest või ajastatud käivitusest.</string>
     <string name="chat_empty_unnamed">Küsi temalt, mida see tegi, või ütle, mida teha teisiti. See jääb oma Cardi piiresse. Siin on ka päring, mille see vajab sinult kinnitamiseks, olgu vestlusest või ajastatud käivitusest.</string>
     <string name="chat_export_not_what_tafs_cloud">Eksport ei vasta sellele, mida tafs cloud saadab.</string>
@@ -659,7 +659,6 @@
     <string name="chrome_offered_title">Kas siduda see Chrome?</string>
     <string name="chrome_only_yours">Seo ainult Chrome arvutis, mille taga sa praegu oled.</string>
     <string name="chrome_pair">Seo Chrome</string>
-    <string name="chrome_pair_camera_off">tafs ei saa kaamerat kasutada. Luba see seadetes või sisesta kood.</string>
     <string name="chrome_pair_code_gone">Chrome ei näita enam seda koodi. Näita uut koodi ja skanni see.</string>
     <string name="chrome_pair_ended">Midagi ei seotud. Uuesti proovimiseks näita Chrome\'is uut koodi.</string>
     <string name="chrome_pair_match_no">Ei</string>
@@ -2520,7 +2519,6 @@
     <string name="sign_in_pair_new_code">See kood aegus, siin on uus.</string>
     <string name="sign_in_pair_no_key">See %1$s ei saa võtit hoida, seega ei saa seda siduda. Logi selle asemel KIFFiga sisse.</string>
     <string name="sign_in_pair_prompt">Seo see %1$s oma teise telefoniga</string>
-    <string name="sign_in_pair_start">Logi sisse oma teise telefoniga</string>
     <string name="sign_in_pair_waiting">Teise telefoni ootamine…</string>
     <string name="sign_in_relink_code_expired">Kood aegus enne, kui see brauseris kinnitati. Proovi uuesti.</string>
     <string name="sign_in_relink_didnt_take">See telefon ei saa ikka veel kinnitada. Proovi uuesti või logi seadetes uuesti sisse.</string>
@@ -2776,6 +2774,7 @@
     <string name="version_first_only">Seni üks versioon. Kui seda täiustad, hoitakse iga muudatust siin.</string>
     <string name="version_go_back">Mine tagasi</string>
     <string name="version_go_back_body">Versiooni %1$s proovi Card lõpeb kohe ja see vestlus kustutatakse. %2$s töötab edasi nagu praegu.</string>
+    <string name="version_go_back_body_cardless">Versiooni %1$s proov lõpeb kohe ja see vestlus kustutatakse. %2$s töötab edasi nagu praegu.</string>
     <string name="version_go_back_title">Kas minna tagasi kasutusel olevale versioonile?</string>
     <string name="version_guide_give_task">Anna sellele ülesanne, mis kasutab muudatust, nagu annaksid kasutusel olevale tafile %1$s.</string>
     <string name="version_guide_install_or_back">Paigalda teeb sellest kasutusel oleva versiooni; Mine tagasi lõpetab proovi.</string>
@@ -2785,6 +2784,7 @@
     <string name="version_guide_whats_new">Mis on uut: %1$s</string>
     <string name="version_install">Paigalda</string>
     <string name="version_install_body">Versioon %1$s võetakse koos oma Cardiga kasutusele. See vestlus kustutatakse.</string>
+    <string name="version_install_body_cardless">Versioon %1$s võetakse kasutusele. See vestlus kustutatakse.</string>
     <string name="version_install_this">Paigalda see versioon</string>
     <string name="version_install_title">Kas paigaldada versioon %1$s?</string>
     <string name="version_install_unconfirmed">Versiooni %1$s paigaldamine jäi pooleli: KIFF ei kinnitanud selle Cardi. %2$s Sinu taf ei tööta enne, kui selle lõpetad või sellest loobud.</string>

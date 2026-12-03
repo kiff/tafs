@@ -128,7 +128,6 @@
     <string name="approval_security_key_add_plug_in">Branchez votre clé pour l\'ajouter.</string>
     <string name="approval_security_key_add_skip">Pas de clé ? Approuvez plutôt sur votre téléphone : quand cet ordinateur a besoin de votre accord, votre téléphone vous demande votre empreinte digitale ou votre visage.</string>
     <string name="approval_security_key_add_title">Ajouter votre clé de sécurité à cet ordinateur</string>
-    <string name="approval_security_key_add_title_optional">Une clé de sécurité pour cet ordinateur (facultative)</string>
     <string name="approval_security_key_add_what">Une clé de sécurité est une petite clé USB, comme une YubiKey, qui approuve sur cet ordinateur. Elle est facultative.</string>
     <string name="approval_security_key_before">Il faut votre clé de sécurité : %1$s. Branchez-la, touchez-la, puis saisissez son code PIN.</string>
     <string name="approval_security_key_enter_pin">Saisissez le code PIN de votre clé de sécurité. tafs le demande à chaque fois et ne l\'enregistre jamais.</string>
@@ -524,6 +523,7 @@
     <string name="chat_delete">Supprimer</string>
     <string name="chat_edit">Modifier</string>
     <string name="chat_edit_and_send">Modifier et envoyer</string>
+    <string name="chat_empty_cardless">Demandez à %1$s ce qu\'il a fait, ou dites-lui quoi faire autrement. Pendant l\'essai, KIFF refuse chaque action qu\'il tente, et rien n\'est envoyé.</string>
     <string name="chat_empty_named">Demandez à %1$s ce qu\'il a fait, ou dites-lui quoi faire autrement. Il reste dans sa Card. Un appel qu\'il vous demande d\'approuver, depuis un chat ou une exécution planifiée, s\'affiche aussi ici.</string>
     <string name="chat_empty_unnamed">Demandez-lui ce qu\'il a fait, ou dites-lui quoi faire autrement. Il reste dans sa Card. Un appel qu\'il vous demande d\'approuver, depuis un chat ou une exécution planifiée, s\'affiche aussi ici.</string>
     <string name="chat_export_not_what_tafs_cloud">L\'export ne correspond pas à ce qu\'envoie tafs cloud.</string>
@@ -659,7 +659,6 @@
     <string name="chrome_offered_title">Associer ce Chrome ?</string>
     <string name="chrome_only_yours">N\'associez qu\'un Chrome sur un ordinateur devant lequel vous êtes.</string>
     <string name="chrome_pair">Associer un Chrome</string>
-    <string name="chrome_pair_camera_off">tafs ne peut pas utiliser l\'appareil photo. Autorisez-le dans Réglages, ou saisissez le code.</string>
     <string name="chrome_pair_code_gone">Chrome n\'affiche plus ce code. Affichez un nouveau code, puis scannez-le.</string>
     <string name="chrome_pair_ended">Rien n\'a été associé. Pour réessayer, affichez un nouveau code dans Chrome.</string>
     <string name="chrome_pair_match_no">Non</string>
@@ -2520,7 +2519,6 @@
     <string name="sign_in_pair_new_code">Ce code a expiré, en voici un nouveau.</string>
     <string name="sign_in_pair_no_key">%2$s ne peut pas conserver de clé, il ne peut donc pas être associé. Connectez-vous plutôt avec KIFF.</string>
     <string name="sign_in_pair_prompt">Associer %2$s à votre autre téléphone</string>
-    <string name="sign_in_pair_start">Se connecter avec votre autre téléphone</string>
     <string name="sign_in_pair_waiting">En attente de votre autre téléphone…</string>
     <string name="sign_in_relink_code_expired">Le code a expiré avant d\'être approuvé dans votre navigateur. Réessayez.</string>
     <string name="sign_in_relink_didnt_take">Ce téléphone ne peut toujours pas approuver. Réessayez, ou reconnectez-vous dans Réglages.</string>
@@ -2776,6 +2774,7 @@
     <string name="version_first_only">Une seule version pour l\'instant. Quand vous l\'améliorez, chaque changement est conservé ici.</string>
     <string name="version_go_back">Revenir en arrière</string>
     <string name="version_go_back_body">La Card d\'essai de la version %1$s s\'arrête immédiatement, et ce chat est supprimé. %2$s continue de fonctionner tel quel.</string>
+    <string name="version_go_back_body_cardless">L\'essai de la version %1$s s\'arrête immédiatement, et ce chat est supprimé. %2$s continue de fonctionner tel quel.</string>
     <string name="version_go_back_title">Revenir à la version en service ?</string>
     <string name="version_guide_give_task">Donnez-lui une tâche qui utilise le changement, comme vous le feriez avec %1$s en service.</string>
     <string name="version_guide_install_or_back">Installer en fait la version en service ; Revenir en arrière met fin à l\'essai.</string>
@@ -2785,6 +2784,7 @@
     <string name="version_guide_whats_new">Nouveautés : %1$s</string>
     <string name="version_install">Installer</string>
     <string name="version_install_body">La version %1$s devient la version en service, avec sa Card. Ce chat est supprimé.</string>
+    <string name="version_install_body_cardless">La version %1$s devient la version en service. Ce chat est supprimé.</string>
     <string name="version_install_this">Installer cette version</string>
     <string name="version_install_title">Installer la version %1$s ?</string>
     <string name="version_install_unconfirmed">L\'installation de la version %1$s n\'a pas abouti : KIFF n\'a pas confirmé sa Card. %2$s Votre taf ne s\'exécute pas tant que vous ne la terminez pas ou ne l\'annulez pas.</string>

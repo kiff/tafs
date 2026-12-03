@@ -1,10 +1,12 @@
 import { generateKeyPairSync, sign } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
 import { LANGUAGES, withLanguage, wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
-import { COACH_CARDS, COACH_LINES, COACH_TOOL_GROUPS, coachCardsDraft, coachToolsStep, GO_ON, keys as coachKeys, OP_ARG, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
+import { COACH_CARDS, COACH_LINES, COACH_TOOL_GROUPS, coachCardsDraft, coachToolsStep, GO_ON, keys as coachKeys, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
 import { startDrive } from "../src/cloud/drive.js";
 import { AgentsError } from "../src/cloud/agents.js";
-import { CHAT, type Deps, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, type HTTPEvent, NOTE_LEASE_MS, noteClaim, rawResult, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
+import { CHAT, coachTool, type Deps, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, type HTTPEvent, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, rawResult, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
+import { COACH_TOOLS } from "../src/cloud/setupdef.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { readLabels, saveLabels } from "../src/cloud/labels.js";
 import { readMissions } from "../src/cloud/missions.js";
@@ -18,6 +20,7 @@ const RAE = "taf-aaaa0000000000000000";
 const SETUP = "taf-5e700000000000000000";
 const { publicKey, privateKey } = generateKeyPairSync("ed25519");
 const ME = { tenant_id: T, subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"] };
+const CONTRACTS = new URL("../../contracts/", import.meta.url);
 
 function world() {
   const agents = fakeAgents();
@@ -279,6 +282,104 @@ describe("missions", () => {
   });
 });
 
+// What kiff.dev sells the account (taf_offering): KIFF's own answer, read with the call's permit, or an error with no figure.
+describe("Coach's taf_offering", () => {
+  const OFFERINGS = readdirSync(CONTRACTS).filter((f) => /^kiff-offering-.*\.json$/.test(f)).sort();
+  /** The world, with KIFF's offering for Coach answering as given; every request to it kept. */
+  const offering = (answer: (body: unknown) => Response | Promise<Response>) => {
+    const w = world();
+    const seen: Array<{ body: unknown }> = [];
+    const base = w.deps.fetch!;
+    w.deps.fetch = (async (url: string, init?: RequestInit) => {
+      if (url === `${ISSUER}/v1/coach/offering`) {
+        const body = JSON.parse(String(init?.body)) as unknown;
+        seen.push({ body });
+        return answer(body);
+      }
+      return base(url, init);
+    }) as typeof fetch;
+    return { ...w, seen };
+  };
+  const figures = /€|\$|£|\d/;
+
+  it("is a read on its own Card, in every list taf_estimate is in, and nothing on it asks or buys", () => {
+    for (const [list, names] of [["TOOLS", TOOLS.map((t) => t.name)], ["COACH_TOOLS", COACH_TOOLS], ["PAGE_TOOLS", [...PAGE_TOOLS]],
+      ["COACH_TOOL_GROUPS", COACH_TOOL_GROUPS.flatMap((g) => g.tools)], ["COACH_CARDS", COACH_CARDS.flatMap((c) => c.actions)]] as const) {
+      expect(names, list).toContain("taf_estimate");
+      expect(names, list).toContain("taf_offering");
+    }
+    expect(TOOLS.find((t) => t.name === "taf_offering")).toMatchObject({ read: true, properties: {}, required: [] });
+    expect(COACH_CARDS.find((c) => c.actions.includes("taf_offering"))).toEqual({ id: "coach-offering", actions: ["taf_offering"], limit: 100, asks: false });
+    expect(coachCardsDraft("agent_coach").cards.find((c) => (c as { id: string }).id === "coach-offering")).toMatchObject({ on_exceed: "refuse", grants: [{ action: "taf_offering" }] });
+    expect(coachToolsStep("en").groups.flatMap((g) => g.tools).find((t) => t.tool === "taf_offering")).toMatchObject({ card: "coach-offering", limit: 100, asks: false });
+  });
+
+  it("asks KIFF with exactly {permit, channel: web}, the call's own permit for taf_offering, and answers KIFF's offering as it is", async () => {
+    expect(OFFERINGS.length).toBeGreaterThan(0);
+    for (const file of OFFERINGS) {
+      const { answer } = JSON.parse(readFileSync(new URL(file, CONTRACTS), "utf8")) as { answer: Record<string, unknown> };
+      const w = offering(() => new Response(JSON.stringify(answer), { status: 200 }));
+      const r = await w.tool("taf_offering", {}, { act: "u_ana" });
+      expect(r.isError, file).toBe(false);
+      expect(r.text, file).toBe(JSON.stringify(answer));
+      expect(w.seen, file).toHaveLength(1);
+      const sent = w.seen[0]!.body as { permit: string; channel: string };
+      expect(Object.keys(sent).sort(), file).toEqual(["channel", "permit"]);
+      expect(sent.channel, file).toBe("web");
+      const claims = JSON.parse(Buffer.from(sent.permit.split(".")[1]!, "base64url").toString()) as { act: { sub: string }; authorization_details: Array<{ tool: string }> };
+      expect(claims.authorization_details[0]!.tool, file).toBe("taf_offering");
+      expect(claims.act.sub, file).toBe("u_ana");
+    }
+  });
+
+  it("is refused with a permit for another tool, and KIFF isn't asked", async () => {
+    const w = offering(() => new Response("{}", { status: 500 }));
+    const args = { [OP_ARG]: "op_offering_other" };
+    const r = await w.tool("taf_offering", {}, { op: "op_offering_other", token: w.permit("taf_estimate", args, "agent_coach", T, "u_ana") });
+    expect(r).toMatchObject({ isError: true, text: expect.stringContaining("the permit is for another tool") });
+    expect(w.seen).toEqual([]);
+  });
+
+  // No fallback: a KIFF that can't answer leaves Coach with no figure at all, never one from elsewhere or part of one.
+  it("answers an error with no figure when KIFF can't be read: 500, 401, 403, unreachable, not JSON, not an offering, or no person", async () => {
+    const failures: Array<[string, () => Response | Promise<Response>]> = [
+      ["500", () => new Response(JSON.stringify({ error: "offering unavailable" }), { status: 500 })],
+      ["401", () => new Response(JSON.stringify({ error: "bad permit" }), { status: 401 })],
+      ["403", () => new Response(JSON.stringify({ error: "not_member" }), { status: 403 })],
+      ["unreachable", () => { throw new Error("offline"); }],
+      ["not JSON", () => new Response("<html>€12.49</html>", { status: 200 })],
+      ["not an offering", () => new Response(JSON.stringify({ plans: [{ id: "solo", price: { text: "€12.49" } }] }), { status: 200 })],
+    ];
+    for (const [why, answer] of failures) {
+      const w = offering(answer);
+      const r = await w.tool("taf_offering", {}, { act: "u_ana" });
+      expect(r.isError, why).toBe(true);
+      expect(r.text, why).toBe(OFFERING_UNREADABLE);
+      expect(r.text, why).toContain("kiff.dev/pricing");
+      expect(r.text, why).not.toMatch(figures);
+      expect(w.seen, why).toHaveLength(1);
+    }
+    // No person in the chat: no permit of theirs to read with, so KIFF isn't asked.
+    const alone = offering(() => new Response("{}", { status: 200 }));
+    expect(await alone.tool("taf_offering", {})).toMatchObject({ isError: true, text: OFFERING_UNREADABLE });
+    expect(alone.seen).toEqual([]);
+  });
+
+  it("answers the same error when KIFF doesn't answer in time", async () => {
+    const w = world();
+    w.deps.fetch = (() => new Promise<Response>(() => undefined)) as typeof fetch;
+    vi.useFakeTimers();
+    try {
+      const slow = coachTool("taf_offering", {}, { tenant: T, coach: "agent_coach", notify: () => ({ url: "https://tafs.test/v1/runs/ended", ref: "r" }), person: { subject: "u_ana", permit: "permit-ana" } }, w.deps);
+      const done = expect(slow).rejects.toThrow(OFFERING_UNREADABLE);
+      await vi.advanceTimersByTimeAsync(3001);
+      await done;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe("Coach's tools (kiff/tafs#206)", () => {
   // Coach finds a vendor's published API description itself (webread.ts): one public page, as data, about no taf.
   it("web_read answers one public page's text as data, and refuses a page that isn't public, in words", async () => {
@@ -298,12 +399,12 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(asked).toEqual(["https://docs.acme.example.com/auth"]);
   });
 
-  it("speak MCP, and list the nineteen tools, each with KIFF's operation argument", async () => {
+  it("speak MCP, and list the twenty tools, each with KIFF's operation argument", async () => {
     const w = world();
     const init = await w.rpc("initialize", { protocolVersion: "2025-06-18" });
     expect(init.result).toMatchObject({ protocolVersion: "2025-06-18", serverInfo: { name: "tafs" } });
     const list = await w.rpc("tools/list");
-    expect(list.result?.tools?.map((t) => t.name)).toEqual(["tafs_state", "taf_run", "taf_check", "taf_task", "run_stop", "taf_pause", "taf_door_api", "taf_results", "taf_dial", "taf_estimate", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "app_look", "app_act"]);
+    expect(list.result?.tools?.map((t) => t.name)).toEqual(["tafs_state", "taf_run", "taf_check", "taf_task", "run_stop", "taf_pause", "taf_door_api", "taf_results", "taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "app_look", "app_act"]);
     for (const t of list.result?.tools ?? []) expect(t.inputSchema.required).toContain(OP_ARG);
     expect(TOOLS.map((t) => t.name)).not.toContain("hold_answer");
   });

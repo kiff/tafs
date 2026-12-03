@@ -15,7 +15,6 @@
   "chrome.offered_title": "Kas siduda see Chrome?",
   "chrome.only_yours": "Seo ainult Chrome arvutis, mille taga sa praegu oled.",
   "chrome.pair": "Seo Chrome",
-  "chrome.pair_camera_off": "tafs ei saa kaamerat kasutada. Luba see seadetes või sisesta kood.",
   "chrome.pair_code_gone": "Chrome ei näita enam seda koodi. Näita uut koodi ja skanni see.",
   "chrome.pair_ended": "Midagi ei seotud. Uuesti proovimiseks näita Chrome'is uut koodi.",
   "chrome.pair_match_no": "Ei",

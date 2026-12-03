@@ -15,6 +15,7 @@
   "chat.delete": "Dzēst",
   "chat.edit": "Rediģēt",
   "chat.edit_and_send": "Rediģēt un sūtīt",
+  "chat.empty_cardless": "Pajautā, ko {taf} izdarīja, vai pasaki, ko darīt citādi. Kamēr izmēģini, KIFF noraida katru darbību, ko tas mēģina, un nekas netiek nosūtīts.",
   "chat.empty_named": "Pajautā, ko {taf} izdarīja, vai pasaki, ko darīt citādi. Tas darbojas Card ietvaros. Šeit parādās arī izsaukums, kas jāapstiprina tev, no sarunas vai ieplānotas palaišanas.",
   "chat.empty_unnamed": "Pajautā, ko tas izdarīja, vai pasaki, ko darīt citādi. Tas darbojas Card ietvaros. Šeit parādās arī izsaukums, kas jāapstiprina tev, no sarunas vai ieplānotas palaišanas.",
   "chat.export_not_what_tafs_cloud": "Eksports neatbilst tam, ko sūta tafs cloud.",

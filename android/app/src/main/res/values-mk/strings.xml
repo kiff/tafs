@@ -128,7 +128,6 @@
     <string name="approval_security_key_add_plug_in">Приклучи го клучот за да го додадеш.</string>
     <string name="approval_security_key_add_skip">Немаш клуч? Одобри на телефонот: кога на овој компјутер му треба твоја согласност, телефонот бара отпечаток од прст или лице.</string>
     <string name="approval_security_key_add_title">Додај го твојот безбедносен клуч на овој компјутер</string>
-    <string name="approval_security_key_add_title_optional">Безбедносен клуч за овој компјутер (по избор)</string>
     <string name="approval_security_key_add_what">Безбедносниот клуч е мал USB-клуч, на пример YubiKey, со кој одобруваш на овој компјутер. Не е задолжителен.</string>
     <string name="approval_security_key_before">За ова ти треба безбедносниот клуч: %1$s. Приклучи го, допри го и внеси го неговиот PIN.</string>
     <string name="approval_security_key_enter_pin">Внеси го PIN на твојот безбедносен клуч. tafs го бара секој пат и никогаш не го чува.</string>
@@ -524,6 +523,7 @@
     <string name="chat_delete">Избриши</string>
     <string name="chat_edit">Уреди</string>
     <string name="chat_edit_and_send">Уреди и испрати</string>
+    <string name="chat_empty_cardless">Прашај го %1$s што направил, или кажи му што да направи поинаку. Додека го пробуваш, KIFF го одбива секое дејство што го пробува, и ништо не се испраќа.</string>
     <string name="chat_empty_named">Прашај го %1$s што направил, или кажи му што да направи поинаку. Останува во рамки на својот Card. Барање што бара твое одобрување, од разговор или од закажано извршување, се прикажува и тука.</string>
     <string name="chat_empty_unnamed">Прашај го што направил, или кажи му што да направи поинаку. Останува во рамки на својот Card. Барање што бара твое одобрување, од разговор или од закажано извршување, се прикажува и тука.</string>
     <string name="chat_export_not_what_tafs_cloud">Извозот не е она што го испраќа tafs cloud.</string>
@@ -659,7 +659,6 @@
     <string name="chrome_offered_title">Да се спари овој Chrome?</string>
     <string name="chrome_only_yours">Спари само Chrome на компјутер пред кој седиш.</string>
     <string name="chrome_pair">Спари Chrome</string>
-    <string name="chrome_pair_camera_off">tafs не може да ја користи камерата. Дозволи го тоа во Поставки или внеси го кодот.</string>
     <string name="chrome_pair_code_gone">Chrome повеќе не го прикажува тој код. Прикажи нов, па скенирај го.</string>
     <string name="chrome_pair_ended">Ништо не е спарено. За да се обидеш повторно, прикажи нов код во Chrome.</string>
     <string name="chrome_pair_match_no">Не</string>
@@ -2520,7 +2519,6 @@
     <string name="sign_in_pair_new_code">Тој код истече, па еве нов.</string>
     <string name="sign_in_pair_no_key">Овој %1$s не може да чува клуч, па не може да се спари. Најави се со KIFF наместо тоа.</string>
     <string name="sign_in_pair_prompt">Спари го овој %1$s со твојот друг телефон</string>
-    <string name="sign_in_pair_start">Најави се со твојот друг телефон</string>
     <string name="sign_in_pair_waiting">Се чека твојот друг телефон…</string>
     <string name="sign_in_relink_code_expired">Кодот истече пред да биде одобрен во твојот прелистувач. Обиди се повторно.</string>
     <string name="sign_in_relink_didnt_take">Овој телефон сè уште не може да одобрува. Обиди се повторно, или најави се повторно во Поставки.</string>
@@ -2776,6 +2774,7 @@
     <string name="version_first_only">Досега една верзија. Кога ќе го подобриш, секоја промена се чува тука.</string>
     <string name="version_go_back">Врати се назад</string>
     <string name="version_go_back_body">Пробниот Card на верзијата %1$s престанува веднаш, а овој разговор се брише. %2$s продолжува да работи како што е.</string>
+    <string name="version_go_back_body_cardless">Пробата на верзијата %1$s престанува веднаш, а овој разговор се брише. %2$s продолжува да работи како што е.</string>
     <string name="version_go_back_title">Да се вратиш на активната верзија?</string>
     <string name="version_guide_give_task">Дај му задача што ја користи промената, како што би го дал на активниот %1$s.</string>
     <string name="version_guide_install_or_back">Инсталирај ја прави активна верзија; Врати се назад го завршува пробувањето.</string>
@@ -2785,6 +2784,7 @@
     <string name="version_guide_whats_new">Што е ново: %1$s</string>
     <string name="version_install">Инсталирај</string>
     <string name="version_install_body">Верзијата %1$s станува активна верзија, со својот Card. Овој разговор се брише.</string>
+    <string name="version_install_body_cardless">Верзијата %1$s станува активна верзија. Овој разговор се брише.</string>
     <string name="version_install_this">Инсталирај ја оваа верзија</string>
     <string name="version_install_title">Да се инсталира верзијата %1$s?</string>
     <string name="version_install_unconfirmed">Инсталирањето на верзијата %1$s не заврши: KIFF не го потврди нејзиниот Card. %2$s Твојот taf не работи додека не завршиш или не откажеш.</string>

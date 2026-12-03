@@ -25,7 +25,6 @@
   "sign_in.pair_new_code": "該代碼已過期，這是新的代碼。",
   "sign_in.pair_no_key": "這部{device}無法保存金鑰，因此無法配對。請改以 KIFF 登入。",
   "sign_in.pair_prompt": "將這部{device}與您的另一部手機配對",
-  "sign_in.pair_start": "用您的另一部手機登入",
   "sign_in.pair_waiting": "正在等待您的另一部手機…",
   "sign_in.relink.code_expired": "代碼在瀏覽器中核准之前已過期。請再試一次。",
   "sign_in.relink.didnt_take": "這部手機仍無法核准。請再試一次，或在「設定」中重新登入。",

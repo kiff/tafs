@@ -25,7 +25,6 @@
   "sign_in.pair_new_code": "コードの有効期限が切れたため、新しいコードを表示しています。",
   "sign_in.pair_no_key": "この{device}は鍵を保持できないため、ペアリングできません。代わりにKIFFでサインインしてください。",
   "sign_in.pair_prompt": "この{device}をもう一台のスマートフォンとペアリング",
-  "sign_in.pair_start": "もう一台のスマートフォンでサインイン",
   "sign_in.pair_waiting": "もう一台のスマートフォンを待っています…",
   "sign_in.relink.code_expired": "ブラウザで承認される前にコードの有効期限が切れました。もう一度お試しください。",
   "sign_in.relink.didnt_take": "このスマートフォンはまだ承認できません。もう一度試すか、設定からもう一度サインインしてください。",

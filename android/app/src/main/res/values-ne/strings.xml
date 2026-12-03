@@ -128,7 +128,6 @@
     <string name="approval_security_key_add_plug_in">थप्न आफ्नो कुञ्जी जोड्नुहोस्।</string>
     <string name="approval_security_key_add_skip">कुञ्जी छैन? यसको सट्टा फोनमा स्वीकृत गर्नुहोस्: यो कम्प्युटरलाई तपाईंको सहमति चाहिँदा तपाईंको फोनले औँठाछाप वा अनुहार माग्छ।</string>
     <string name="approval_security_key_add_title">आफ्नो सुरक्षा कुञ्जी यो कम्प्युटरमा थप्नुहोस्</string>
-    <string name="approval_security_key_add_title_optional">यो कम्प्युटरका लागि सुरक्षा कुञ्जी (ऐच्छिक)</string>
     <string name="approval_security_key_add_what">सुरक्षा कुञ्जी YubiKey जस्तो सानो USB कुञ्जी हो, जसले यो कम्प्युटरमा स्वीकृत गर्छ। यो ऐच्छिक हो।</string>
     <string name="approval_security_key_before">यसका लागि तपाईंको सुरक्षा कुञ्जी चाहिन्छ: %1$s। यसलाई जोड्नुहोस्, छुनुहोस् र यसको PIN हाल्नुहोस्।</string>
     <string name="approval_security_key_enter_pin">आफ्नो सुरक्षा कुञ्जीको PIN हाल्नुहोस्। tafs ले यो हरेक पटक सोध्छ र कहिल्यै भण्डारण गर्दैन।</string>
@@ -524,6 +523,7 @@
     <string name="chat_delete">मेट्नुहोस्</string>
     <string name="chat_edit">सम्पादन गर्नुहोस्</string>
     <string name="chat_edit_and_send">सम्पादन गरेर पठाउनुहोस्</string>
+    <string name="chat_empty_cardless">%1$s ले के गर्‍यो सोध्नुहोस्, वा के फरक रूपमा गर्नुपर्छ भन्नुहोस्। तपाईंले परीक्षण गर्दा KIFF ले यसले प्रयास गरेको हरेक कार्य अस्वीकार गर्छ, र केही पनि पठाइँदैन।</string>
     <string name="chat_empty_named">%1$s ले के गर्‍यो सोध्नुहोस्, वा के फरक रूपमा गर्नुपर्छ भन्नुहोस्। यो आफ्नो Card भित्रै रहन्छ। च्याट वा तय गरिएको चलाइबाट तपाईंको स्वीकृति चाहिने कल यहाँ पनि देखिन्छ।</string>
     <string name="chat_empty_unnamed">यसले के गर्‍यो सोध्नुहोस्, वा के फरक रूपमा गर्नुपर्छ भन्नुहोस्। यो आफ्नो Card भित्रै रहन्छ। च्याट वा तय गरिएको चलाइबाट तपाईंको स्वीकृति चाहिने कल यहाँ पनि देखिन्छ।</string>
     <string name="chat_export_not_what_tafs_cloud">निर्यात tafs cloud ले पठाउने कुरा होइन।</string>
@@ -659,7 +659,6 @@
     <string name="chrome_offered_title">यो Chrome जोड्ने?</string>
     <string name="chrome_only_yours">तपाईं बसेको कम्प्युटरको Chrome मात्र जोड्नुहोस्।</string>
     <string name="chrome_pair">Chrome जोड्नुहोस्</string>
-    <string name="chrome_pair_camera_off">tafs ले क्यामेरा प्रयोग गर्न सक्दैन। सेटिङमा अनुमति दिनुहोस्, वा कोड लेख्नुहोस्।</string>
     <string name="chrome_pair_code_gone">Chrome ले अब त्यो कोड देखाउँदैन। नयाँ कोड देखाउनुहोस्, अनि स्क्यान गर्नुहोस्।</string>
     <string name="chrome_pair_ended">केही जोडिएन। फेरि प्रयास गर्न Chrome मा नयाँ कोड देखाउनुहोस्।</string>
     <string name="chrome_pair_match_no">होइन</string>
@@ -2520,7 +2519,6 @@
     <string name="sign_in_pair_new_code">त्यो कोडको समय सकियो, त्यसैले यो नयाँ हो।</string>
     <string name="sign_in_pair_no_key">यो %1$s ले कुञ्जी राख्न सक्दैन, त्यसैले जोड्न सकिँदैन। बरु KIFF बाट साइन इन गर्नुहोस्।</string>
     <string name="sign_in_pair_prompt">यो %1$s लाई तपाईंको अर्को फोनसँग जोड्नुहोस्</string>
-    <string name="sign_in_pair_start">अर्को फोनबाट साइन इन गर्नुहोस्</string>
     <string name="sign_in_pair_waiting">तपाईंको अर्को फोनको प्रतीक्षा हुँदैछ…</string>
     <string name="sign_in_relink_code_expired">ब्राउजरमा स्वीकृत हुनुअघि नै कोडको समय सकियो। फेरि प्रयास गर्नुहोस्।</string>
     <string name="sign_in_relink_didnt_take">यो फोनले अझै स्वीकृत गर्न सक्दैन। फेरि प्रयास गर्नुहोस्, वा सेटिङमा फेरि साइन इन गर्नुहोस्।</string>
@@ -2776,6 +2774,7 @@
     <string name="version_first_only">अहिलेसम्म एउटा संस्करण। तपाईंले सुधार्दा प्रत्येक परिवर्तन यहाँ राखिन्छ।</string>
     <string name="version_go_back">पछाडि फर्कनुहोस्</string>
     <string name="version_go_back_body">संस्करण %1$s को परीक्षण Card तुरुन्तै रोकिन्छ, र यो च्याट मेटिन्छ। %2$s जस्तो छ त्यसै काम गरिरहन्छ।</string>
+    <string name="version_go_back_body_cardless">संस्करण %1$s को परीक्षण तुरुन्तै रोकिन्छ, र यो च्याट मेटिन्छ। %2$s जस्तो छ त्यसै काम गरिरहन्छ।</string>
     <string name="version_go_back_title">सक्रिय संस्करणमा फर्कने?</string>
     <string name="version_guide_give_task">सक्रिय %1$s लाई जस्तै यसलाई परिवर्तन प्रयोग गर्ने कार्य दिनुहोस्।</string>
     <string name="version_guide_install_or_back">स्थापनाले यसलाई सक्रिय संस्करण बनाउँछ; पछाडि फर्कनुहोस्ले परीक्षण अन्त्य गर्छ।</string>
@@ -2785,6 +2784,7 @@
     <string name="version_guide_whats_new">नयाँ के छ: %1$s</string>
     <string name="version_install">स्थापना गर्नुहोस्</string>
     <string name="version_install_body">संस्करण %1$s आफ्नो Card सहित सक्रिय संस्करण बन्छ। यो च्याट मेटिन्छ।</string>
+    <string name="version_install_body_cardless">संस्करण %1$s सक्रिय संस्करण बन्छ। यो च्याट मेटिन्छ।</string>
     <string name="version_install_this">यो संस्करण स्थापना गर्नुहोस्</string>
     <string name="version_install_title">संस्करण %1$s स्थापना गर्ने?</string>
     <string name="version_install_unconfirmed">संस्करण %1$s को स्थापना सकिएन: KIFF ले यसको Card पुष्टि गरेन। %2$s तपाईंले सक्नुअघि वा रद्द नगरेसम्म तपाईंको taf चल्दैन।</string>

@@ -15,6 +15,7 @@
   "chat.delete": "Usuń",
   "chat.edit": "Edytuj",
   "chat.edit_and_send": "Edytuj i wyślij",
+  "chat.empty_cardless": "Zapytaj {taf}, co zrobił, albo powiedz mu, co ma robić inaczej. Gdy go wypróbowujesz, KIFF odrzuca każdą akcję, którą próbuje wykonać, i nic nie zostaje wysłane.",
   "chat.empty_named": "Zapytaj {taf}, co zrobił, albo powiedz mu, co ma robić inaczej. Działa w ramach swojej Card. Wywołanie, które musisz zatwierdzić, z czatu lub zaplanowanego uruchomienia, też pojawi się tutaj.",
   "chat.empty_unnamed": "Zapytaj go, co zrobił, albo powiedz mu, co ma robić inaczej. Działa w ramach swojej Card. Wywołanie, które musisz zatwierdzić, z czatu lub zaplanowanego uruchomienia, też pojawi się tutaj.",
   "chat.export_not_what_tafs_cloud": "Eksport nie zgadza się z tym, co wysyła tafs cloud.",
