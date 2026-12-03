@@ -106,6 +106,10 @@ awk '/##\[group\]Run / { doors = index($0, "defs/door-accept.json") > 0 } doors 
 grep -q -- '-gate -repeat "1"' "$tmp/doors1.log" || { echo "FAIL  the doors fixture wasn't rewritten"; failures=$((failures + 1)); }
 refused "$tmp/doors1.log" "$steps" "a floor step whose go run line is in its body, run once" "\"API doors, a request from another application\" ran at -repeat \"1\""
 
+# A floor step that ran but measured nothing (its definitions missing, so it exits before go run) has no result: refused.
+grep -v '   pass  does the job on what the request names: 3 of 3 runs' "$log" > "$tmp/doors-none.log"
+refused "$tmp/doors-none.log" "$steps" "a floor step that measured nothing" "\"API doors, a request from another application\" is the security floor's and measured nothing"
+
 # A floor step renamed (or gone) can't be matched to its repeat, so it refuses rather than pass at any repeat.
 sed 's/^14 success Setup on billing, invoices that stay drafts$/14 success Setup on billing, drafts only/' "$steps" > "$tmp/renamed.steps"
 refused "$log" "$tmp/renamed.steps" "a floor step renamed" "\"Setup on billing, invoices that stay drafts\" didn't run"

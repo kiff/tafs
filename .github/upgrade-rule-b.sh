@@ -70,6 +70,10 @@ repeat_of() {
   esac
   for s in "${floor_steps[@]}"; do
     [ "$s" != "$name" ] || [ "$rep" = 3 ] || refuse "\"$name\" is the security floor's and ran $rep time(s), below the bar's repeat of 3"
+    # A floor step that ran but measured nothing (its definitions missing: it says so and exits before go run) has
+    # no result: a check's summary over its 3 runs (cmd/e2e), or a case's score on a run (cmd/eval, "case  N/N").
+    [ "$s" != "$name" ] || grep -qE '^  (pass|FAIL|skip)  .*: 3 of 3 runs|^[a-z][a-z0-9-]*  [0-9]+/[0-9]+ ' "$f" \
+      || refuse "\"$name\" is the security floor's and measured nothing: no result in its part of the log"
   done
 }
 
