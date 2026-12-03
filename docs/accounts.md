@@ -506,8 +506,8 @@ above. The app shows the words. Builds from before this show `words` as for any 
   the person taps either, which puts it away, or sends again (kiff/tafs#2190). The owner's words go back in the box, as for
   every credits refusal. The words are tafs cloud's; the app adds Plan & usage's Solo line and the two buttons. iOS does
   the same (`PlanPrompt`, `AppModel.planPrompt`, `setupPlanPrompt`), in a taf's chat and Coach's, but without Solo's line:
-  its prompt is tafs cloud's words with **Choose a plan** and **Not now** only, since what Solo gives is said under Solo's
-  own row in Plan & usage (tafs#2661).
+  its prompt is tafs cloud's words with **Choose a plan** and **Not now** only, since what each plan gives is said in
+  Plan & usage, on its own card or row (tafs#2661).
 - **Asking an admin** stays where it was (`AskAdminView` on iPhone and iPad, `TaskRequests` on
   Android): for a raise on Company, and for a pack on Solo. An admin answers a request for a raise
   with the raise, and one for a pack by buying it for that request. Decline stays signed (on
