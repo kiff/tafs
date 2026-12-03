@@ -95,6 +95,19 @@ final class PlanCardsTests: XCTestCase {
         XCTAssertEqual(store.tokens.map(\.uuidString), [Self.token.uppercased()], "held for this account: the change is bought")
     }
 
+    /// A plan billed by the App Store with no current row listed (and no `change`) still counts as a change: with nothing
+    /// to check it against, nothing is bought, never a fresh second subscription.
+    func testABilledPlanWithNoCurrentRowFailsClosed() async throws {
+        let billedNoCurrent = #"{"channel":"apple","store":"apple","billed_by":"apple","items":[{"id":"solo_plus","kind":"plan","name":"Solo Plus","line":"3,000 credits a month","credits":3000,"product":"bot.tafs.soloplus.monthly","buy":true}]}"#
+        let (model, store) = try await model(billedNoCurrent)
+        store.holding = ["bot.tafs.solo.monthly|\(Self.token.uppercased())"]
+        let plus = try XCTUnwrap(model.offering?.plans.first)
+        let bought = await model.subscribe(plus)
+        XCTAssertFalse(bought)
+        XCTAssertEqual(store.tokens, [], "no current plan to check: nothing bought")
+        XCTAssertEqual(model.planMessage, Words.Billing.appStoreCouldNotConfirm)
+    }
+
     /// From no plan there's nothing to replace: a first purchase asks nothing of StoreKit first.
     func testAFirstPlanFromNoPlanIsBoughtWithoutTheCheck() async throws {
         let (model, store) = try await model(Self.noPlan)

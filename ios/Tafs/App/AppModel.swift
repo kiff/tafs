@@ -5010,10 +5010,11 @@ final class AppModel: ObservableObject {
     func subscribe(_ item: Offering.Item) async -> Bool {
         guard item.kind == .plan, item.buy, let product = item.product, let shown = offering, !shown.billedByAnother,
               shown.plans.contains(where: { $0.id == item.id && $0.buy }) else { return false }
-        // A plan change (from a plan the account is on, or one KIFF marks as a change): only when this Apple Account holds
-        // the current plan's subscription for this account, so another Apple Account never starts a second subscription
-        // beside the one that bills. Otherwise nothing is bought, and the page says the App Store couldn't confirm it.
-        if item.change != nil || shown.plans.contains(where: \.current) {
+        // A plan change (one KIFF marks as a change, a plan the account is on, or any plan billed at all): only when this
+        // Apple Account holds the current plan's subscription for this account, so another Apple Account never starts a
+        // second subscription beside the one that bills. With no current plan listed, that fails closed. Otherwise
+        // nothing is bought, and the page says the App Store couldn't confirm it.
+        if item.change != nil || shown.billedBy != nil || shown.plans.contains(where: \.current) {
             guard let current = shown.plans.first(where: \.current), let held = current.product,
                   let token = usage?.store?.appAccountToken, await purchases.holds(held, accountToken: token) else {
                 planMessage = Words.Billing.appStoreCouldNotConfirm
