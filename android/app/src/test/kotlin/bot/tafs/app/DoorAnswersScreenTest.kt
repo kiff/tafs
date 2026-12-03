@@ -100,4 +100,20 @@ class DoorAnswersScreenTest {
     compose.waitForIdle()
     compose.onNodeWithTag(DOOR_SHEET_ERROR).assertTextEquals(refused)
   }
+
+  @Test fun aDoorsSheetReadsTheDoorsAgainAsItOpens() {
+    val loads = mutableListOf<String>()
+    val counting = DoorActions(
+      load = { loads += it }, add = { _, _ -> null }, setOpen = { _, _, _ -> }, remove = { _, _ -> }, pair = { _, _, _, _ -> },
+      unpair = { _, _, _ -> }, answer = { _, _, _, _ -> }, dismissError = {},
+    )
+    val state = AppState(doors = mapOf(taf.id to TafDoors(doors = listOf(door(DoorText(provenSenders = proven, replies = replies))), loaded = true)))
+    compose.setContent { TafsTheme { androidx.compose.foundation.layout.Column { DoorsList(taf, state, counting, "you@example.com") } } }
+    compose.waitForIdle()
+    assertEquals(listOf("support-1"), loads)
+    compose.onNodeWithText(bot.tafs.app.model.SetupWords.EDIT).performClick()
+    compose.waitForIdle()
+    // Opened: read again, so a key's last use and today's count are tafs cloud's as they are now.
+    assertEquals(listOf("support-1", "support-1"), loads)
+  }
 }
