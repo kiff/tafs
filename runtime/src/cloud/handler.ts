@@ -6908,7 +6908,7 @@ function cardsReadOnce(event: HTTPEvent, deps: Deps): CardsRead {
  * through unchecked.
  */
 async function refuseUnsignedDocumentsPlace(places: VendorPlace[], me: KIFFIdentity, taf: Taf, deps: Deps, cards: CardsRead, event: HTTPEvent): Promise<void> {
-  if (!deps.coach || !taf.kiffAgent) return;
+  if (!taf.kiffAgent) return;
   let mandates: Mandate[];
   try { mandates = await cards(); } catch { throw new HTTPError(503, "the taf's Cards couldn't be read, so where the shop's documents go can't be checked; try again"); }
   const own = mandates.filter((m) => m.subject === taf.kiffAgent && !m.revoked_at);
@@ -6917,8 +6917,12 @@ async function refuseUnsignedDocumentsPlace(places: VendorPlace[], me: KIFFIdent
   const pays = own.flatMap((m) => (m.grants ?? []).map((g) => g.action)).filter((a) => isCheckoutPay({ tool: a }));
   if (!pays.length) return;
   const actions = [...own.filter((m) => m.active).flatMap((m) => (m.grants ?? []).map((g) => g.action)), ...pays];
+  // A buying taf is never let through unchecked: with no store to read the profile from, it's refused as a store that
+  // can't be read is.
+  const store = deps.coach;
+  if (!store) throw new HTTPError(503, "the buying profile couldn't be read, so where the shop's documents go can't be checked; try again");
   let profile: Awaited<ReturnType<typeof readProfile>>["profile"];
-  try { ({ profile } = await readProfile(deps.coach, me.tenantID)); } catch { throw new HTTPError(503, "the buying profile couldn't be read, so where the shop's documents go can't be checked; try again"); }
+  try { ({ profile } = await readProfile(store, me.tenantID)); } catch { throw new HTTPError(503, "the buying profile couldn't be read, so where the shop's documents go can't be checked; try again"); }
   if (!profile) return;
   // Whose a place's action is, from planque's list of the profile connection's tools: by name alone, a plain name can't
   // be told from another connection's (planque suffixes a name only once it's taken), so it's never guessed.

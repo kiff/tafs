@@ -5370,6 +5370,13 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }, { action: "drive_upload_file_d1aa" }] } as Mandate];
     expect((await go("POST", `/v1/tafs/${RAE}/versions/${placed}/live`)).status).toBe(503);
     coach.get = get;
+    // With no store to read the profile from, a buying taf is refused (never let through unchecked), and one that
+    // doesn't buy goes live.
+    const noStore = async (path: string) => (await handle({ rawPath: path, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_co" } }, { ...deps, coach: undefined })).statusCode;
+    expect(await noStore(`/v1/tafs/${RAE}/versions/${placed}/live`)).toBe(503);
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "drive_upload_file_d1aa" }] } as Mandate];
+    expect(await noStore(`/v1/tafs/${RAE}/versions/${placed}/live`)).toBe(200);
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }, { action: "drive_upload_file_d1aa" }] } as Mandate];
     // Cards KIFF can't read refuse it rather than let it through.
     w.account.status = 503;
     expect((await go("POST", `/v1/tafs/${RAE}/versions/${placed}/live`)).status).toBe(503);
