@@ -1,6 +1,6 @@
 • Solo Plus a Solo Max: víc kreditů každý měsíc (3 000 nebo 12 000), koupené v aplikaci. Přechod na vyšší tarif platí hned, na nižší při příštím obnovení.
 • Tarif a využití ukazuje, který obchod váš tarif účtuje a kde ho spravovat nebo zrušit.
-• Účet › Značka: nastavte vzhled e-mailů, které posílají vaše tafy, s logem, barvami a údaji firmy, podívejte se na náhled a podepište sadu značky pomocí Face ID.
+• Účet › Značka: nastavte vzhled e-mailů, které posílají vaše tafy, s logem, barvami a údaji firmy, podívejte se na náhled a podepište sadu značky pomocí Face ID nebo Touch ID.
 • Teď můžete schválit i taf, který nepoužívá žádnou aplikaci.
 • Pozdržený nákup uvádí, kdo prodává, pod kterou Card spadá a co se objeví na výpisu. Pozdržená odpověď uvádí, proč čeká.
 • Spárujte Chrome pomocí kódu, který zobrazí.
