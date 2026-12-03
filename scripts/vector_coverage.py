@@ -246,6 +246,25 @@ def main() -> int:
     print("| :- | -: |")
     for client, n in gaps.items():
         print(f"| {client} | {n} |")
+    print()
+    print("## Pin drift\n")
+    print("What changed in kiff/tafs's `vectors/` and `contracts/` between each pin and the kiff/tafs commit named above: "
+          "a file listed here is tested at its pinned bytes, not at kiff/tafs's, until the pin moves.\n")
+    print("| Repository | Pins | Commits behind | Shared files changed since |")
+    print("| :- | :- | -: | :- |")
+    for name, pin in sorted(pins.items()):
+        if not pin:
+            continue
+        if at_pin(pin, "vectors") is None:
+            print(f"| kiff/{name} | `{pin[:7]}` | not in this clone | — |")
+            continue
+        behind = subprocess.run(["git", "-C", str(tafs[0]), "rev-list", "--count", f"{pin}..{tafs[1]}"],
+                                capture_output=True, text=True, check=True).stdout.strip()
+        changed = subprocess.run(["git", "-C", str(tafs[0]), "diff", "--name-status", pin, tafs[1], "--", "vectors/", "contracts/"],
+                                 capture_output=True, text=True, check=True).stdout.splitlines()
+        files = [f"`{line.split(chr(9))[-1]}` ({ {'A': 'new', 'M': 'changed', 'D': 'removed'}.get(line[0], line[0]) })"
+                 for line in changed if line.split(chr(9))[-1].endswith(".json")]
+        print(f"| kiff/{name} | `{pin[:7]}` | {behind} | " + ("<br>".join(files) or "none") + " |")
     return 0
 
 
