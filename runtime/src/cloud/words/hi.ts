@@ -3,8 +3,8 @@ import type { Words } from "./en.js";
 /** tafs cloud's words in Hindi: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const hi: Partial<Words> = {
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
-  // use in words they can't read. The seven lines are the Privacy page's, which quotes them "in these words" (kiff.dev's
-  // /<lang>/privacy, "ai-in-tafs", its first bullet split at the sentence end): change one only with the other.
+  // use in words they can't read. kiff.dev's Privacy page quotes the seven lines "in these words", word for word
+  // (/<lang>/privacy, "ai-in-tafs", lines 1 and 2 joined): the page follows the app, so change one only with the other.
   ai_consent_title: "आपका डेटा और AI",
   ai_consent_lines: ["tafs, Coach और आपके tafs के लिए Anthropic के Claude AI का उपयोग करता है।","इसे हमारे लिए Anthropic या हमारे सबप्रोसेसर पेज पर दिए क्लाउड प्रदाताओं में से कोई एक चलाता है। वह पेज बताता है कि कौन और कहाँ।","Coach और आपके tafs AI एजेंट हैं: वे जो लिखते हैं वह AI से बना होता है और गलत हो सकता है। taf आपकी कंपनी के बाहर जो संदेश भेजता है, उसमें बताया जाता है कि उसे एक AI एजेंट ने लिखा है।","उसे क्या भेजा जाता है: आप Coach और अपने tafs को जो लिखते हैं, आपकी जोड़ी फ़ाइलें, काम करते समय आपके जुड़े ऐप्स taf को जो लौटाते हैं, और ऐप में Coach आपकी मदद करते समय आपकी स्क्रीन पर क्या है।","जो कभी नहीं भेजा जाता: आपके जुड़े ऐप्स के उपयोग किए पासवर्ड और कुंजियाँ, या आपका फ़िंगरप्रिंट।","इसे चलाने वाली कंपनी इसका उपयोग जवाब देने के लिए करती है और इसे 30 दिनों के भीतर मिटा देती है, जब तक कि इसे उस कंपनी के उपयोग नियमों के उल्लंघन के रूप में चिह्नित न किया जाए या कानून इसे रखने को न कहे।","आपके अनुमति देने तक कुछ नहीं भेजा जाता। आप खाता में वापस ले सकते हैं।"],
   ai_consent_now_anthropic: "अभी: खुद Anthropic, संयुक्त राज्य अमेरिका और दूसरे देशों में।",
@@ -13,7 +13,7 @@ export const hi: Partial<Words> = {
   ai_consent_now_foundry: "अभी: Microsoft Azure, EU में, और Anthropic इसे प्रोसेस करता है।",
   ai_consent_allow: "अनुमति दें",
   ai_consent_not_now: "अभी नहीं",
-  ai_consent_withdraw: "रद्द करें",
+  ai_consent_withdraw: "वापस लें",
   ai_consent_given: "AI का उपयोग: अनुमति है",
   ai_consent_needed: "पहले AI के उपयोग की अनुमति दें: Coach और आपके taf को जवाब देने के लिए इसकी ज़रूरत है।",
   ai_consent_paused_no_one: "थमा हुआ: अभी तक किसी ने इस taf के रन के लिए AI के उपयोग की अनुमति नहीं दी है। जैसे ही taf का प्रबंधन करने वाला कोई व्यक्ति खाता में अनुमति देगा, यह फिर चलेगा।",

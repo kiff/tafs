@@ -3,8 +3,8 @@ import type { Words } from "./en.js";
 /** tafs cloud's words in Bengali: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const bn: Partial<Words> = {
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
-  // use in words they can't read. The seven lines are the Privacy page's, which quotes them "in these words" (kiff.dev's
-  // /<lang>/privacy, "ai-in-tafs", its first bullet split at the sentence end): change one only with the other.
+  // use in words they can't read. kiff.dev's Privacy page quotes the seven lines "in these words", word for word
+  // (/<lang>/privacy, "ai-in-tafs", lines 1 and 2 joined): the page follows the app, so change one only with the other.
   ai_consent_title: "আপনার ডেটা ও AI",
   ai_consent_lines: ["tafs Coach ও আপনার taf-এর জন্য Anthropic-এর Claude AI ব্যবহার করে।","Anthropic, অথবা আমাদের সাবপ্রসেসর পেজে থাকা কোনো ক্লাউড প্রোভাইডার, এটি আমাদের জন্য চালায়। কোনটি এবং কোথায়, সেটি ওই পেজে লেখা আছে।","Coach ও আপনার taf হলো AI এজেন্ট: তারা যা লেখে তা AI দিয়ে তৈরি এবং ভুল হতে পারে। একটি taf আপনার কোম্পানির বাইরে যে বার্তা পাঠায় তা জানায় যে একটি AI এজেন্ট লিখেছে।","এতে কী পাঠানো হয়: আপনি Coach ও আপনার taf-কে যা লেখেন, যে ফাইল সংযুক্ত করেন, আপনার সংযুক্ত অ্যাপ কাজ চলাকালীন taf-কে যা ফেরত দেয়, এবং Coach অ্যাপে আপনাকে সাহায্য করার সময় আপনার স্ক্রিনে যা থাকে।","কী কখনো পাঠানো হয় না: আপনার সংযুক্ত অ্যাপ যে পাসওয়ার্ড ও কী ব্যবহার করে, বা আপনার আঙুলের ছাপ।","যে কোম্পানি এটি চালায় সেটি উত্তর দিতে এটি ব্যবহার করে এবং 30 দিনের মধ্যে মুছে ফেলে, যদি না এটিকে সেই কোম্পানির ব্যবহারের নিয়ম ভাঙা হিসেবে চিহ্নিত করা হয় বা আইন তা রাখতে বলে।","আপনি অনুমতি না দেওয়া পর্যন্ত কিছু পাঠানো হয় না। অ্যাকাউন্টে আপনি প্রত্যাহার করতে পারেন।"],
   ai_consent_now_anthropic: "এখন: Anthropic নিজেই, মার্কিন যুক্তরাষ্ট্র ও অন্যান্য দেশে।",

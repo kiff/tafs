@@ -3,8 +3,8 @@ import type { Words } from "./en.js";
 /** tafs cloud's words in Georgian: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const ka: Partial<Words> = {
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
-  // use in words they can't read. The seven lines are the Privacy page's, which quotes them "in these words" (kiff.dev's
-  // /<lang>/privacy, "ai-in-tafs", its first bullet split at the sentence end): change one only with the other.
+  // use in words they can't read. kiff.dev's Privacy page quotes the seven lines "in these words", word for word
+  // (/<lang>/privacy, "ai-in-tafs", lines 1 and 2 joined): the page follows the app, so change one only with the other.
   ai_consent_title: "თქვენი მონაცემები და AI",
   ai_consent_lines: ["tafs იყენებს Anthropic-ის Claude AI-ს Coach-ისა და თქვენი taf-ებისთვის.","მას ჩვენთვის Anthropic ან ჩვენს ქვედამმუშავებლების გვერდზე ჩამოთვლილი ღრუბლოვანი პროვაიდერებიდან ერთ-ერთი მართავს. იმ გვერდზე წერია, რომელი და სად.","Coach და თქვენი taf-ები არიან AI აგენტები: რასაც წერენ, AI-ით გენერირდება და შეიძლება არასწორი იყოს. შეტყობინება, რომელსაც taf თქვენი კომპანიის გარეთ აგზავნის, ამბობს, რომ დაწერილია AI აგენტის მიერ.","რა იგზავნება: რასაც Coach-სა და თქვენს taf-ებს წერთ, ფაილები, რომლებსაც ურთავთ, რასაც თქვენი დაკავშირებული აპები taf-ს უბრუნებენ, სანამ ის მუშაობს, და რაც თქვენს ეკრანზეა, სანამ Coach აპში გეხმარებათ.","რა არასოდეს იგზავნება: პაროლები და გასაღებები, რომლებსაც თქვენი დაკავშირებული აპები იყენებენ, ან თქვენი თითის ანაბეჭდი.","კომპანია, რომელიც მას მართავს, იყენებს მას პასუხისთვის და შლის 30 დღის განმავლობაში, თუ ის არ არის მონიშნული მისი გამოყენების წესების დარღვევად ან კანონი არ მოითხოვს მის შენახვას.","არაფერი იგზავნება, სანამ ნებას არ დართავთ. თანხმობის გაუქმება შეგიძლიათ ანგარიშში."],
   ai_consent_now_anthropic: "ამჟამად: თავად Anthropic, შეერთებულ შტატებსა და სხვა ქვეყნებში.",
