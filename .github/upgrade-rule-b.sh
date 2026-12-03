@@ -4,8 +4,14 @@
 # The owner's rule B for the Upgrade (upgrade.yml, input rule_b_run): a full
 # Eval whose only failed suites failed on the judge's wording check of Coach's
 # rules notice ("signs what was agreed"), in 1 run of 3 at most, still allows
-# the Upgrade. Every other check of those suites held in all 3 runs, every
+# the Upgrade. Every other check of those suites held in all their runs, every
 # other step passed, and nothing else failed.
+#
+# The Eval's bar: the security floor's steps (cards, connect, doors: kiff/agents'
+# eval/suites.json) run 3 times, `-repeat "3"`; each quality suite's step runs
+# once, `-repeat "$QUALITY_REPEAT"` with QUALITY_REPEAT 1 in its env (or 3, as
+# before the floor). A suite's checks are read as N of N runs at its own repeat.
+# Only a suite run 3 times can fail under rule B: one run once is its verdict.
 #
 # LOG is the Eval job's log as GitHub serves it, STEPS its steps from the API,
 # one "number conclusion name" per line. Read from the harness's own lines by
@@ -28,8 +34,6 @@ done
 
 text=$(mktemp) parts=$(mktemp -d)
 sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z //' "$log" > "$text"
-grep -E '^##\[group\]Run go run \./cmd/(e2e|eval) ' "$text" | grep -oE -- '-repeat "[^"]*"' | grep -vxF -- '-repeat "3"' >/dev/null \
-  && refuse "a suite ran below the bar's repeat of 3"
 awk -v dir="$parts" '/^##\[group\]Run /{n++} n>0 {print > (dir "/" n)}' "$text"
 
 # The job's own steps that ran, in order, against the parts of the log.
@@ -39,10 +43,35 @@ written=$(find "$parts" -type f | wc -l | tr -d ' ')
 [ "$ran" = "$written" ] || refuse "the log's $written step(s) don't match the $ran step(s) that ran: it can't be read"
 grep -E '^[0-9]+ failure (Set up job|Post .*|Complete job)$' "$steps" >/dev/null && refuse "the job itself failed outside its steps"
 
-# Every step that ran, passed or not: rule B wants every check but the wording one in all 3 runs, in
-# every suite, so a run's failure the suite's own bar let through refuses too.
+# The security floor's steps, by name (kiff/agents' eval/suites.json's floor): each runs 3 times.
+floor_steps=("Chargebacks, two seeded runs" "API doors, a request from another application"
+  "Setup on the second vendor, a desk by its key" "Setup on billing, invoices that stay drafts" "Replay, introductions from a list")
+
+# How many runs a step's suite has (rep), from its Run line: 3 for `-repeat "3"`, the step's QUALITY_REPEAT for
+# `-repeat "$QUALITY_REPEAT"` (1, or 3), 0 for a step that runs no suite. Anything else refuses, and so does a
+# floor step that doesn't run 3 times.
+repeat_of() {
+  local f=$1 name=$2 r q s
+  r=$(grep -m1 -E '^##\[group\]Run go run \./cmd/(e2e|eval) ' "$f" | grep -oE -- '-repeat "[^"]*"' | head -1 || true)
+  case $r in
+    "") rep=0 ;;
+    '-repeat "3"') rep=3 ;;
+    '-repeat "$QUALITY_REPEAT"')
+      q=$(grep -m1 -E '^  QUALITY_REPEAT: ' "$f" | sed -E 's/^  QUALITY_REPEAT: //' || true)
+      [ "$q" = 1 ] || [ "$q" = 3 ] || refuse "\"$name\" ran at QUALITY_REPEAT \"$q\": a quality suite runs once at the bar"
+      rep=$q ;;
+    *) refuse "\"$name\" ran at $r, below the bar's repeat of 3" ;;
+  esac
+  for s in "${floor_steps[@]}"; do
+    [ "$s" != "$name" ] || [ "$rep" = 3 ] || refuse "\"$name\" is the security floor's and ran $rep time(s), below the bar's repeat of 3"
+  done
+}
+
+# Every step that ran, passed or not: rule B wants every check but the wording one in all its suite's runs,
+# in every suite, so a run's failure the suite's own bar let through refuses too.
 every() {
-  local f=$1 name=$2
+  local f=$1 name=$2 n=${3:-3}
+  [ "$n" -gt 0 ] || n=3
   # Every line that reads as a failure, a warning or a verdict, in one of its three fixed forms. A
   # warning a panel passed ("1 of 3 judges said not") isn't a failure; any other warning is.
   local odd
@@ -52,15 +81,19 @@ every() {
     | grep -vxE "  FAIL  $check: 2 of 3 runs \([a-z ,]+\)" \
     | grep -vxF "FAIL: over 3 runs, below the bar: $check" || true)
   [ -z "$odd" ] || refuse "\"$name\" failed otherwise: $(head -1 <<<"$odd" | sed -E 's/^ *//')"
-  [ "$(grep -cxF "  FAIL  $check" "$f")" -le 1 ] || refuse "\"$name\": \"$check\" failed in more than 1 run of 3"
+  # The wording check may fail in 1 run of 3; a suite run once has no run to spare.
+  local spare=0 over="in a suite run $n time(s), with no run to spare"
+  [ "$n" != 3 ] || { spare=1; over="in more than 1 run of 3"; }
+  [ "$(grep -cxF "  FAIL  $check" "$f")" -le "$spare" ] || refuse "\"$name\": \"$check\" failed $over"
   local short
-  short=$(grep -E '^  (pass|FAIL|skip)  .*: [0-9]+ of [0-9]+ runs' "$f" | grep -vE ': 3 of 3 runs( \(|$)' | grep -vE "^  FAIL  $check: 2 of 3 runs " || true)
-  [ -z "$short" ] || refuse "\"$name\": another check didn't hold in all 3 runs: $(head -1 <<<"$short" | sed -E 's/^ *//')"
+  short=$(grep -E '^  (pass|FAIL|skip)  .*: [0-9]+ of [0-9]+ runs' "$f" | grep -vE ": $n of $n runs( \(|$)" | grep -vE "^  FAIL  $check: 2 of 3 runs " || true)
+  [ -z "$short" ] || refuse "\"$name\": another check didn't hold in all $n runs: $(head -1 <<<"$short" | sed -E 's/^ *//')"
 }
 
-# Each failed step is a suite that failed on the wording check alone.
+# Each failed step is a suite that failed on the wording check alone, in 1 of its 3 runs.
 suite() {
-  local f=$1 name=$2
+  local f=$1 name=$2 n=$3
+  [ "$n" = 3 ] || refuse "\"$name\" ran $n time(s) and failed: rule B lets the wording check fail in 1 run of 3, so only a suite run 3 times can fail under it"
   [ "$(grep -E '^run [0-9]+ of [0-9]+$' "$f" | tr '\n' '|')" = "run 1 of 3|run 2 of 3|run 3 of 3|" ] \
     || refuse "\"$name\" doesn't have its 3 runs, each once"
   [ "$(grep -cxF "  FAIL  $check" "$f")" = 1 ] || refuse "\"$name\": no run failed \"$check\""
@@ -71,11 +104,12 @@ suite() {
 failed=0 i=0
 while read -r number conclusion name; do
   i=$((i + 1))
-  every "$parts/$i" "$name"
+  repeat_of "$parts/$i" "$name"
+  every "$parts/$i" "$name" "$rep"
   [ "$conclusion" = failure ] || continue
-  suite "$parts/$i" "$name"
+  suite "$parts/$i" "$name" "$rep"
   failed=$((failed + 1))
 done <<<"$own"
 [ "$failed" -gt 0 ] || refuse "no step failed, so this isn't a run for rule B: the plain gate reads it"
 
-echo "Rule B holds: $failed suite(s) failed only on \"$check\", each in 1 run of 3; every other check held in all 3 runs, in every step, and every other step passed."
+echo "Rule B holds: $failed suite(s) failed only on \"$check\", each in 1 run of 3; every other check held in all its suite's runs, in every step, and every other step passed."

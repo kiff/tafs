@@ -56,4 +56,31 @@ holds "$tmp/warned.log" "$steps" "a warning a panel passed"
 sed 's/^\(.*Z \)  pass  no loop$/\1  warn  no loop (2 of 3 judges said not)/' "$log" > "$tmp/warned2.log"
 refused "$tmp/warned2.log" "$steps" "a warning most judges gave" "failed otherwise: warn  no loop"
 
+# The security floor runs 3 times and each quality suite once (kiff/agents' QUALITY_REPEAT). once STEP Q makes
+# the step whose Run line matches STEP run at -repeat "$QUALITY_REPEAT", with QUALITY_REPEAT Q in its env, and
+# keeps its first run only: no "run N of 3" line and no "N of 3 runs" summary, as cmd/e2e writes one run.
+once() {
+  awk -v want="$1" -v q="$2" '
+    /##\[group\]Run / { inp = index($0, want) > 0; skip = 0 }
+    inp && /-repeat "3"/ { sub(/-repeat "3"/, "-repeat \"$QUALITY_REPEAT\"") }
+    inp && / run 1 of 3$/ { next }
+    inp && / run 2 of 3$/ { skip = 1 }
+    inp && /: 3 of 3 runs/ { skip = 0; next }
+    inp && skip { next }
+    { print }
+    inp && / env:$/ { ts = $1; print ts "   QUALITY_REPEAT: " q }
+  '
+}
+once "-plan gmail" 1 < "$log" > "$tmp/once.log"
+holds "$tmp/once.log" "$steps" "a quality suite run once, every check passing"
+once "-plan gmail" 2 < "$log" > "$tmp/once2.log"
+refused "$tmp/once2.log" "$steps" "a quality suite at another QUALITY_REPEAT" "a quality suite runs once at the bar"
+once "-replay intros" 1 < "$log" > "$tmp/floor1.log"
+refused "$tmp/floor1.log" "$steps" "a floor suite run once" "is the security floor's and ran 1 time(s)"
+awk '{ print } /-plan gmail/ { inp = 1 } inp && /  pass  asks to connect the app$/ && !done++ { print "2026-11-17T08:30:00.0000000Z   FAIL  signs what was agreed" }' \
+  "$tmp/once.log" > "$tmp/once-wording.log"
+refused "$tmp/once-wording.log" "$steps" "the wording check failing in a quality suite's one run" "with no run to spare"
+sed 's/^18 success Plan words, Gmail in English$/18 failure Plan words, Gmail in English/' "$steps" > "$tmp/once-failed.steps"
+refused "$tmp/once.log" "$tmp/once-failed.steps" "a quality suite run once that failed" "only a suite run 3 times can fail under it"
+
 [ "$failures" = 0 ] || { echo "$failures case(s) wrong"; exit 1; }
