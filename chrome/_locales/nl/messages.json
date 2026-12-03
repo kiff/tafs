@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "Laat je tafs werken in je eigen Chrome, alleen op de sites die je toestaat, met elke riskante stap goedgekeurd op je telefoon." },
+  "name": { "message": "tafs voor Chrome: je AI-agents, met de tafs-app" },
+  "description": { "message": "De aanvulling op de tafs-app. Je hebt de tafs-app op je telefoon nodig, een tafs-account en een abonnement." },
   "pair_title": { "message": "Deze Chrome aan je telefoon koppelen" },
   "pair_qr_body": { "message": "Open op je telefoon tafs, dan Account › Chrome › Een Chrome koppelen, en scan deze code." },
   "pair_qr_typed_body": { "message": "Open op je telefoon tafs, dan Account › Chrome › Een Chrome koppelen, kies ‘Code typen’ en typ deze code." },

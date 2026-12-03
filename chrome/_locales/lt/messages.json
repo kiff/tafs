@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "Leiskite savo tafs dirbti jūsų Chrome, tik leidžiamose svetainėse. Rizikingi žingsniai laukia jūsų patvirtinimo telefone." },
+  "name": { "message": "tafs, skirta Chrome: jūsų DI agentai su programėle tafs" },
+  "description": { "message": "Programėlės tafs palydovas. Reikia programėlės tafs telefone, tafs paskyros ir plano." },
   "pair_title": { "message": "Susiekite šį „Chrome“ su telefonu" },
   "pair_qr_body": { "message": "Telefone atidarykite „tafs“, tada Paskyra › Chrome › Susieti Chrome, ir nuskaitykite šį kodą." },
   "pair_qr_typed_body": { "message": "Telefone atidarykite „tafs“, tada Paskyra › Chrome › Susieti Chrome, pasirinkite „Įvesti kodą“ ir įveskite šį kodą." },
