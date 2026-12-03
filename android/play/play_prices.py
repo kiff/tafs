@@ -5,7 +5,7 @@ back (docs/android-app.md, "Prices on Play").
 
 Play Console charms every price it saves (US $9.95 became $9.99, France €21.80 became €21.99), and tafs' prices never
 end in .99. Play's Developer API takes a price as an exact amount (Money: units and nanos), so this sets each cell through
-it. It never calls convertRegionPrices (which charms) or migratePrices (which moves existing subscribers): a new price is
+it. It never calls Play's region price conversion (which charms) or its price migration (which moves existing subscribers): a new price is
 for new subscribers and new buyers only, and a subscriber keeps the price they pay.
 
   play_prices.py               dry run: reads each product, prints each cell's price today and the one the table sets
