@@ -1,0 +1,1 @@
+- **Chrome:** a run's tab says it's an agent. Every request of that tab, and of no other, carries Chrome's own User-Agent with `KIFF-User/1 (+https://agent.kiff.dev)` after it. It's one more of the tab's own session rules, set as the tab opens and removed with the run. The owner's own tabs send Chrome's User-Agent unchanged. See [docs/chrome.md](docs/chrome.md), the fence.

@@ -514,7 +514,11 @@ was done.
   4. allow the sensitive sites the phone allowed by name, only within a granted site, and exactly that site and its subdomains;
   5. block Chrome's own pages and the Web Store (which no grant opens, even allowed), plain `http`, and any address with user
      info before its host (`https://x@bank.example/`), which `refuseURL` refuses outright and the label patterns couldn't see
-     past.
+     past;
+  6. **say it's an agent:** every request of the run's tab, of any type (the page's own `fetch`es included), carries Chrome's own
+     User-Agent with `KIFF-User/1 (+https://agent.kiff.dev)` after it (`KIFF_USER`, `agentUA`), so a taf never hides being one.
+     It's the highest, since Chrome drops a header rule below a matching allow; it blocks and allows nothing. The owner's own tabs
+     send Chrome's User-Agent unchanged. It goes with the run's other rules.
 
   So a link, a redirect, a form submit or a page's own script to another host, or to a sensitive one under a granted site
   (`bank.example.com` under `example.com`, `accounts.google.com` under `google.com`), is refused by Chrome before the request
