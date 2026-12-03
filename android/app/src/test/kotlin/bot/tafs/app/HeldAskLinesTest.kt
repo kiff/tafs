@@ -60,7 +60,7 @@ class HeldAskLinesTest {
   }
 
   @Test fun onlyTheLineBreakIsKeptNeverADirectionMarkOrAnotherControl() {
-    val call = held("Send invoice‮ 12?\r\nby email\tto a@b.example\u0007")
+    val call = held("Send invoice\u202E 12?\r\nby email\tto a@b.example\u0007")
     assertEquals("Send invoice 12?\nby email to a@b.example ", call.reasonLines)
   }
 

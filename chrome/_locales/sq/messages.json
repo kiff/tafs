@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "Lini tafs tuaj të punojnë në Chrome-in tuaj, vetëm në faqet që lejoni. Çdo hap i rrezikshëm pret miratimin tuaj në telefon." },
+  "name": { "message": "tafs për Chrome: agjentët tuaj të AI-së, me aplikacionin tafs" },
+  "description": { "message": "Shoqëruesi i aplikacionit tafs. Kërkon aplikacionin tafs në telefonin tuaj, një llogari tafs dhe një plan." },
   "pair_title": { "message": "Çiftoni këtë Chrome me telefonin tuaj" },
   "pair_qr_body": { "message": "Në telefon hapni tafs, pastaj Llogaria › Chrome › Çiftoni një Chrome, dhe skanoni këtë kod." },
   "pair_qr_typed_body": { "message": "Në telefon hapni tafs, pastaj Llogaria › Chrome › Çiftoni një Chrome, zgjidhni „Shkruani kodin” dhe shkruani këtë kod." },

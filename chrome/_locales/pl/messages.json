@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "Pozwól swoim tafs pracować w Twoim Chrome, tylko na dozwolonych witrynach, a każdy ryzykowny krok zatwierdzaj na telefonie." },
+  "name": { "message": "tafs dla Chrome: Twoi agenci AI, z aplikacją tafs" },
+  "description": { "message": "Dodatek do aplikacji tafs. Potrzebujesz aplikacji tafs na telefonie, konta tafs i planu." },
   "pair_title": { "message": "Powiąż ten Chrome z telefonem" },
   "pair_qr_body": { "message": "Na telefonie otwórz tafs, potem Konto › Chrome › Powiąż Chrome, i zeskanuj ten kod." },
   "pair_qr_typed_body": { "message": "Na telefonie otwórz tafs, potem Konto › Chrome › Powiąż Chrome, wybierz „Wpisz kod” i wpisz ten kod." },

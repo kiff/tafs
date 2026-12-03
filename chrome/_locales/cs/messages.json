@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "Nechte své tafy pracovat ve vašem Chromu, jen na povolených stránkách. Riskantní kroky čekají na vaše schválení v telefonu." },
+  "name": { "message": "tafs pro Chrome: vaši AI agenti, s aplikací tafs" },
+  "description": { "message": "Doplněk aplikace tafs. Potřebujete aplikaci tafs v telefonu, účet tafs a tarif." },
   "pair_title": { "message": "Spárujte tento Chrome s telefonem" },
   "pair_qr_body": { "message": "V telefonu otevřete tafs, pak Účet › Chrome › Spárovat Chrome, a naskenujte tento kód." },
   "pair_qr_typed_body": { "message": "V telefonu otevřete tafs, pak Účet › Chrome › Spárovat Chrome, zvolte „Zadat kód“ a zadejte tento kód." },

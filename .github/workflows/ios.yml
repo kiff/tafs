@@ -246,6 +246,9 @@ jobs:
       - name: Test the store status script
         run: ruby ios/scripts/test_asc_status.rb
 
+      - name: Test the store release script
+        run: ruby ios/scripts/test_asc_release.rb
+
       - name: Generate the Xcode project
         run: |
           brew install xcodegen

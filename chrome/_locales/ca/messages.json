@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "Deixa que els teus tafs treballin al teu Chrome, només als llocs permesos. Els passos arriscats esperen la teva aprovació al mòbil." },
+  "name": { "message": "tafs per a Chrome: els teus agents d'IA, amb l'app tafs" },
+  "description": { "message": "El complement de l'app tafs. Cal l'app tafs al mòbil, un compte de tafs i un pla." },
   "pair_title": { "message": "Aparella aquest Chrome amb el teu telèfon" },
   "pair_qr_body": { "message": "Al telèfon, obre tafs i després Compte › Chrome › Aparella un Chrome, i escaneja aquest codi." },
   "pair_qr_typed_body": { "message": "Al telèfon, obre tafs i després Compte › Chrome › Aparella un Chrome, tria «Escriu el codi» i escriu aquest codi." },

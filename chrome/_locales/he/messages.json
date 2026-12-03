@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "תן ל-tafs שלך לעבוד ב-Chrome שלך, רק באתרים שאתה מתיר. כל צעד מסוכן ממתין לאישור שלך בטלפון." },
+  "name": { "message": "tafs ל-Chrome: סוכני ה-AI שלך, עם אפליקציית tafs" },
+  "description": { "message": "המלווה של אפליקציית tafs. צריך את אפליקציית tafs בטלפון, חשבון tafs ותוכנית." },
   "pair_title": { "message": "צמד את ה-Chrome הזה לטלפון שלך" },
   "pair_qr_body": { "message": "בטלפון פתח את tafs ואז את חשבון › Chrome › צימוד Chrome, וסרוק את הקוד הזה." },
   "pair_qr_typed_body": { "message": "בטלפון פתח את tafs ואז את חשבון › Chrome › צימוד Chrome, בחר „הקלדת הקוד במקום“ והקלד את הקוד הזה." },

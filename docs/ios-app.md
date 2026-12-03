@@ -1718,6 +1718,39 @@ tested against canned answers (`test_asc_status.rb`, in `ios.yml`'s tests).
   its Actions logs are public. The result is in the run's log and its summary.
 - **The key** is the `apple-release` environment's `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8`, which a run from `main` can read
   (the scheduled and manual runs both are). It is written to the runner's temporary folder and removed at the end.
+
+## Store release: releasing or submitting without App Store Connect
+
+`.github/workflows/store-release.yml` (by hand only, from `main` only, on the owner's explicit yes for that version and action)
+does the two steps that otherwise need someone signed in to App Store Connect. It's `ios/scripts/asc-release.rb`, tested against
+canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
+
+- **`prepare`:** makes the version with `releaseType: MANUAL` from the start (or takes one still `PREPARE_FOR_SUBMISSION`),
+  attaches the TestFlight build named by its number (`VALID` only), and sets What's New in each locale from
+  `ios/store/whats-new/<version>/<locale>.txt` (App Store Connect's locale codes), then reads all three back. A locale the version
+  has no localization for stops it before any What's New is set. Screenshots stay in App Store Connect.
+- **`release`:** a version Apple approved and manual release held (`PENDING_DEVELOPER_RELEASE`) goes live. Any other state stops
+  with the state, and nothing is sent.
+- **`listing`:** writes the store listing for every locale folder under `ios/store/listing/<locale>/` (`name.txt` and
+  `subtitle.txt` to the app info's localization; `description.txt`, `keywords.txt` and `promotional_text.txt` to the version's,
+  with What's New from `ios/store/whats-new/<version>/<locale>.txt`). A locale App Store Connect doesn't have yet is created.
+  Every field is checked against App Store Connect's limit (30, 30, 4,000, 100 UTF-8 bytes for keywords, 170) before any is
+  written, and every folder must be an App Store Connect locale (`locales` narrows the run to some); an absent file
+  leaves that field as it is, an empty one is refused. The version must still be `PREPARE_FOR_SUBMISSION`; every field is
+  read back, and nothing is submitted.
+- **New subscriptions go in with their version:** `submit` takes `products`, the subscriptions' product ids. Each one named
+  must be `READY_TO_SUBMIT` and is submitted (`subscriptionSubmissions`) before the version, then read back. Any subscription
+  `READY_TO_SUBMIT` that isn't named stops the run before anything is written, so a version never goes to review without a
+  product it sells. After the submit, the run fails unless each named one reads back `WAITING_FOR_REVIEW` or `IN_REVIEW`.
+  If a run stopped partway (one subscription submitted, the next refused), the first is no longer ready, so a re-run
+  naming both stops: name only the ones left.
+- **`submit`:** a staged version (`PREPARE_FOR_SUBMISSION`, with a build) gets `releaseType: MANUAL`, read back before anything
+  else (a version that doesn't read MANUAL is never submitted), then goes into a new review submission, or the open one
+  if it holds nothing, or this version alone; an open one holding anything else stops the run, since it would go to review too.
+- **The version is typed twice** (`version` and `confirm`). A mismatch stops the run before the key is written. `mode` and
+  `platform` are choices, `version` must read like `1.0.1`, and every input reaches a script through the environment only.
+- **The same key, rules and output as Store status:** `apple-release`'s key, written with mode 0600 and always removed;
+  `permissions: contents: read`; only versions, build numbers and states printed. `store-status.yml` reads the result back.
 - The macOS app is the same app record as the iPhone's and iPad's (universal purchase), so its versions are the `MAC_OS` ones.
 
 ## Help: Chrome and the emailed code, in How tafs works

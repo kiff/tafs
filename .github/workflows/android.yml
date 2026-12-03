@@ -69,9 +69,10 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        # Gradle's cache is saved by this job alone, on main (the action's default is
-        # read-only elsewhere), after its own clean-up of stale entries: one current
-        # copy, where three jobs each saved theirs on every run (10 GB, 14 Nov).
+        # Gradle's cache is saved on main only (the action's default is read-only
+        # elsewhere), after its own clean-up of stale entries. release-build and the UI
+        # shards save their own too: the Gradle home is kept per job, and one that never
+        # saves restores nothing (docs/maintaining.md).
         with:
           cache-cleanup: on-success
       - run: chmod +x gradlew
@@ -123,9 +124,10 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        # Read-only: the test job saves the cache, on main; this one restores it.
-        with:
-          cache-read-only: true
+        # The action's default: saved on main, read-only on a pull request. The Gradle home is kept per job, so a job that
+        # never saves restores nothing of the test job's: read-only from 14 Nov, `ui` restored an entry from that day whose
+        # dependencies were long gone, and fetched every plugin and library again on each run (a 429 or a missing plugin
+        # failed it). Dependencies are kept by content, saved only when they change.
       - run: chmod +x gradlew
       - name: Accept the SDK licences
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
@@ -204,9 +206,10 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        # Read-only: the test job saves the cache, on main; this one restores it.
-        with:
-          cache-read-only: true
+        # The action's default: saved on main, read-only on a pull request. The Gradle home is kept per job, so a job that
+        # never saves restores nothing of the test job's: read-only from 14 Nov, `ui` restored an entry from that day whose
+        # dependencies were long gone, and fetched every plugin and library again on each run (a 429 or a missing plugin
+        # failed it). Dependencies are kept by content, saved only when they change.
       - run: chmod +x gradlew
       - name: Accept the SDK licences
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
