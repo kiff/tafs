@@ -14,6 +14,7 @@ const ABOUT = "GET /v1/ready (tafs cloud): the Get tafs ready checklist for the 
   "computer (this person paired a computer) and watch (this person has asked something from a watch). " +
   "state is done, todo or unknown: unknown when the record that answers it couldn't be read, never done, and an app draws it as todo. " +
   "optional is true on a step that isn't counted, absent otherwise. left is how many steps that aren't optional aren't done (unknown counts as not done). " +
+  "An app skips a step whose id it doesn't know, so a step added later never breaks one already out, and counts done of the steps it shows itself: left is a hint. " +
   "No words: a step's title and button are the apps' own strings. A field that doesn't apply is absent, never null.";
 
 interface World {
