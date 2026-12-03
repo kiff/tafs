@@ -5,6 +5,7 @@ import bot.tafs.app.model.InstantAsString
 import java.time.Instant
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -70,9 +71,38 @@ data class SwitchResponse(
   val words: String? = null,
   /** Where the version's check would move as it goes live, as tafs cloud sends it; any other shape reads as none. */
   @SerialName("check_moved") val checkMovedSent: JsonElement? = null,
+  /** What the version changes and whether a plain tap installs it, as tafs cloud sends it; any other shape reads as none. */
+  @SerialName("change") val changeSent: JsonElement? = null,
 ) {
   /** The read the version's check moves to (its tool on its connection's grant) and tafs cloud's words for it, or null. */
   val checkMoved: CheckMoved? get() = CheckMoved.of(checkMovedSent)
+
+  /** tafs cloud's `change` for this switch, or null when it sent none or a shape the app can't read: the install then asks for the fingerprint. */
+  val change: VersionChange? get() = VersionChange.of(changeSent)
+}
+
+/**
+ * What a version changes against the live one, as tafs cloud worked it out for the switch (docs/api.md, the switch's `change`):
+ * `words` (only its instructions), `narrow` (a Card draft KIFF confirms in a window: it widens nothing in force) or `widen`
+ * (anything else, a definition it couldn't read included), what differs (`changed`), and whether a plain tap installs it
+ * (`confirm`: `tap` or `fingerprint`). tafs cloud works it out again when the version goes live and refuses an unsigned install it
+ * wouldn't allow, so this decides only what the phone asks first, as iOS's `TafsCloud.VersionChange`.
+ */
+data class VersionChange(val kind: String, val changed: List<String> = emptyList(), val confirm: String) {
+  /** A plain tap installs it: tafs cloud said `tap`, for a kind that widens nothing. A `tap` on `widen`, or on a kind the app doesn't know, asks for the fingerprint all the same. */
+  val installsOnTap: Boolean get() = confirm == "tap" && (kind == "words" || kind == "narrow")
+
+  companion object {
+    /** Read leniently: anything but an object is none, and a kind or confirm missing or of another type reads as `widen` and `fingerprint`, so an answer the app can't read never installs on a tap. */
+    fun of(sent: JsonElement?): VersionChange? = (sent as? JsonObject)?.let { o ->
+      fun text(key: String) = (o[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
+      VersionChange(
+        kind = text("kind") ?: "widen",
+        changed = (o["changed"] as? JsonArray)?.mapNotNull { e -> (e as? JsonPrimitive)?.takeIf { it.isString }?.content }.orEmpty(),
+        confirm = text("confirm") ?: "fingerprint",
+      )
+    }
+  }
 }
 
 /**
