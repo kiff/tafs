@@ -227,7 +227,10 @@ door's own words):
 - `POST /v1/tafs/{id}/doors` `{kind: "api", draft_id, draft: {name, fields, job, outcomes, text}}` approves Coach's draft:
   only the draft tafs cloud keeps, by its `draft_id` and byte for byte (canonical), and only once. An unknown or lapsed
   `draft_id` is **404** `{code: "draft_lapsed", words}` and a used one **410** `{code: "draft_used", words, door_id}`,
-  both as the draft's read answers them; a `draft` that isn't the kept one is 409. So the owner's signature makes only
+  both as the draft's read answers them; a body that isn't the read's `body` exactly, with a changed `draft` or a key
+  the apps don't draw ([`door-draft-keys`](../vectors/door-draft-keys.json)), is 409.
+  Coach's draft is refused when its name, job or an enum value holds a control or format character, a line or
+  paragraph separator, a lone surrogate or a private-use character, which the card can't show as signed; the zero-width joiner and non-joiner stay. So the owner's signature makes only
   what Coach drafted and they read. Once its door is made, the kept draft keeps only which door and when. A field
   is `{name, type: string (with max ≤ 4000) | number | boolean | enum (with values)}`, 1 to 20 of them, never named like an
   instruction (any `_` part such as `instructions`, `prompt`, `system` or `rules`, so `system_prompt` too); outcomes are 1 to 10 names. Anything else is 400. It answers the door

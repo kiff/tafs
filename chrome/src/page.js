@@ -248,7 +248,10 @@
   // "total" word in one currency (two different candidates, or none, is no total), and the rows with an amount in that
   // currency that aren't a total, a subtotal, shipping, tax or a discount. Numbers are decimal strings ("12.50").
   const CODES = "EUR|USD|GBP|CHF|SEK|NOK|DKK|PLN|CZK|HUF|JPY|CAD|AUD|BRL|MXN";
-  const NUM = "\\d{1,3}(?:[.,\\s]\\d{3})*(?:[.,]\\d{2})?";
+  // A figure is a whole number, as planque's own browser reads it (internal/browserworker/page.js): grouped by threes
+  // ("1,299.00", "1.299,00", "1 299,00", "1'299.00") or not grouped at all ("1299", "1234.50"), never a part of one. It
+  // starts after no digit or separator and ends before no digit, so "€1234.50" is 1234.50, never 123 or 234.50.
+  const NUM = "(?<![\\d.,'’])(?:\\d{1,3}(?:[.,\\s'’]\\d{3})+(?:[.,]\\d{2})?|\\d+(?:[.,]\\d{2})?)(?![.,'’]?\\d)";
   const MONEY = new RegExp("(?:(" + CODES + ")|([€$£]))\\s?(" + NUM + ")|(" + NUM + ")\\s?(?:(" + CODES + ")|([€$£]))", "g");
   const SYMBOL = { "€": "EUR", $: "USD", "£": "GBP" };
   const TOTAL_WORD = /\b(total|totale|gesamt(?:betrag|summe|preis)?|summe|totaal|montant total|importe total|a pagar|à payer|zu zahlen|da pagare|te betalen|to pay|amount due)\b/i;
@@ -257,11 +260,17 @@
   const QTY = /(?:×|x|qty\.?|quantity|menge|cantidad|quantité|quantità|aantal|qtd)\s*:?\s*(\d{1,4})|(\d{1,4})\s*(?:×|x)\b/i;
 
   /** "1.234,50" and "1,234.50" are 1234.50: the last separator before two digits is the decimal one. */
-  function normalizeAmount(text) {
+  // Each amount is written at its currency's ISO 4217 exponent, as planque and KIFF count it: two decimals for every code
+  // above but JPY, which has none ("JPY 12,000" is "12000"). A yen amount with decimals other than zeros keeps them, which no
+  // one counts as yen.
+  const EXPONENT = { JPY: 0 };
+  function normalizeAmount(text, currency) {
     const t = text.replace(/\s/g, "");
     const m = t.match(/^(.*?)([.,])(\d{2})$/);
-    const whole = (m ? m[1] : t).replace(/[.,]/g, "");
-    return whole + "." + (m ? m[3] : "00");
+    const whole = (m ? m[1] : t).replace(/[.,'’]/g, "");
+    const cents = m ? m[3] : "00";
+    if (EXPONENT[currency] === 0 && cents === "00") return whole;
+    return whole + "." + cents;
   }
 
   function amountsIn(text) {
@@ -269,7 +278,7 @@
     for (const m of text.matchAll(MONEY)) {
       const currency = m[1] || SYMBOL[m[2]] || m[5] || SYMBOL[m[6]];
       const amount = m[3] || m[4];
-      if (currency && amount) out.push({ amount: normalizeAmount(amount), currency });
+      if (currency && amount) out.push({ amount: normalizeAmount(amount, currency), currency });
     }
     return out;
   }

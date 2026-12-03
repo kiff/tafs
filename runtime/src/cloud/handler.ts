@@ -10699,7 +10699,7 @@ async function offeringTool(call: CoachCall, deps: Deps): Promise<ToolAnswer> {
     if (!permit) throw new Error("no permit: no person in the chat");
     const offering = await within(readCoachOffering(permit, deps.fetch, deps.kiffBase), COACH_OFFERING_MS);
     if (!offering) throw new Error("KIFF didn't answer in time");
-    return withNothingToBuy(offering);
+    return forCoach(withNothingToBuy(offering));
   } catch (err) {
     console.warn(`taf offering: ${maskedWhy(String((err as Error)?.message ?? err))}`);
     throw new ToolRefusal(OFFERING_UNREADABLE);
@@ -10717,8 +10717,69 @@ export function withNothingToBuy(offering: Record<string, unknown>): Record<stri
   return items.length > 0 && !buyable ? { ...offering, nothing_to_buy: true } : offering;
 }
 
+/**
+ * KIFF's offering as Coach may say it, in any app (usage-and-plans@9): its plans and packs with their names, credits and what
+ * they include, and where the account's own plan is billed, never a price or anything that names a place to buy. KIFF's answer
+ * is kiff.dev's (channel web), and tafs cloud isn't told which app a chat is in: in an app, kiff.dev's price would point away
+ * from the store, and its figure isn't the store's for the person's country. So the figures, the products and the words that
+ * name kiff.dev's portal go before Coach reads it, whatever skill version its conversation has.
+ */
+export function forCoach(offering: Record<string, unknown>): Record<string, unknown> {
+  const kept = (o: unknown, keys: readonly string[]) => Object.fromEntries(Object.entries(o as Record<string, unknown>)
+    .filter(([k]) => keys.includes(k)).map(([k, v]) => [k, unpriced(v)] as const).filter(([, v]) => v !== undefined));
+  const items = (Array.isArray(offering.items) ? offering.items as unknown[] : [])
+    .filter((i): i is Record<string, unknown> => typeof i === "object" && i !== null && !Array.isArray(i))
+    .map((i) => kept(i, COACH_ITEM_KEYS));
+  const words = offering.words && typeof offering.words === "object" && !Array.isArray(offering.words) ? kept(offering.words, COACH_WORD_KEYS) : undefined;
+  return { ...kept(offering, ["billed_by", "nothing_to_buy"]), items, ...(words && Object.keys(words).length ? { words } : {}) };
+}
+
+/**
+ * The currencies written in letters beside a figure, in any case: ISO codes (a three-letter code in capitals is caught
+ * whatever it is), and the marks the app's languages write ("12,49 zł", "129 kr", "4 990 Ft", "Rp 199.000", "S/ 25"). Codes
+ * that are also words a plan's line could hold beside a number ("all", "try") are left to their signs and capitals.
+ */
+const CURRENCY_WORDS = "eur|usd|gbp|chf|pln|sek|nok|dkk|isk|czk|huf|ron|bgn|mkd|rsd|bam|uah|rub|ils|aed|sar|qar|kwd|egp|mad|" +
+  "inr|idr|myr|sgd|thb|php|vnd|jpy|cny|rmb|krw|hkd|twd|aud|nzd|cad|mxn|brl|ars|clp|cop|pen|uyu|zar|ngn|kes|" +
+  "zł|zl|kr|kč|ft|lei|лв|ден|дин|грн|руб|₽|rp|rm|s/|r\\$|fr|chf";
+
+/**
+ * A figure with its currency, the backstop behind the kept fields: any currency sign, a three-letter code in capitals beside
+ * a number ("12.49 EUR", "USD 12"), or a currency in letters beside one, in any case (CURRENCY_WORDS). A kept string that has
+ * one is dropped, so a price KIFF later writes into a plan's line or what it includes, in any of the app's languages, never
+ * reaches Coach.
+ */
+export const PRICED: readonly RegExp[] = [
+  /\p{Sc}/u,
+  /\b[A-Z]{3}\s?\d|\d\s?[A-Z]{3}\b/u,
+  new RegExp(`(?<!\\p{L})(?:${CURRENCY_WORDS})\\.?\\s?\\d|\\d\\s?(?:${CURRENCY_WORDS})(?!\\p{L})`, "iu"),
+];
+
+/** Whether a string holds a figure with its currency (PRICED). */
+export function priced(s: string): boolean {
+  return PRICED.some((r) => r.test(s));
+}
+
+/**
+ * A kept value without a figure and its currency: a priced string goes (undefined), and so does each priced string inside a
+ * list or an object, at any depth. Numbers and booleans stay.
+ */
+function unpriced(v: unknown): unknown {
+  if (typeof v === "string") return priced(v) ? undefined : v;
+  if (Array.isArray(v)) return v.map(unpriced).filter((x) => x !== undefined);
+  if (v && typeof v === "object") {
+    return Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, x]) => [k, unpriced(x)] as const).filter(([, x]) => x !== undefined));
+  }
+  return v;
+}
+
+/** What Coach reads of each plan or pack: never its price, product or whether kiff.dev sells it. */
+export const COACH_ITEM_KEYS = ["id", "kind", "name", "who", "credits", "line", "included", "current"] as const;
+/** KIFF's words Coach reads: none that name a place to pay, change or cancel at, or a price. */
+export const COACH_WORD_KEYS = ["packs_title", "none"] as const;
+
 /** What Coach hears when the offering can't be read: it says so, and where the plans are, with no figure. */
-export const OFFERING_UNREADABLE = "The plans and packs can't be read right now. Say you can't read the plans right now, and that they're on kiff.dev/pricing. " +
+export const OFFERING_UNREADABLE = "The plans and packs can't be read right now. Say you can't read the plans right now, and that Plan & usage shows them. " +
   "Never a figure of your own or one you remember.";
 
 /**
@@ -13059,8 +13120,9 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
   if (parts.length === 4 && method === "POST" && body.kind === "api") {
     if (!apiDoorsOn(me.tenantID)) throw new HTTPError(400, "that door isn't offered here");
     await doorSigned(event, me, deps);
-    // Only the draft Coach made and tafs cloud keeps (design 4): the signed body names it by draft_id, its draft is that
-    // draft byte for byte (canonical), and it's used once. A body made elsewhere, changed, lapsed or replayed makes nothing.
+    // Only the draft Coach made and tafs cloud keeps (design 4): the signed body names it by draft_id, it's the read's
+    // body byte for byte (canonical), with no key the apps don't draw (vectors/door-draft-keys.json), and it's used once.
+    // A body made elsewhere, changed, lapsed or replayed makes nothing.
     const draft = apiDraftOf(body.draft);
     const draftID = typeof body.draft_id === "string" ? body.draft_id : "";
     const draftKey = doorKeys.apiDraft(me.tenantID, taf.id, draftID);
@@ -13070,7 +13132,9 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
     const w = wordsIn(langOf(event));
     if (kept?.used) throw new HTTPError(410, "a door was made from this draft", { code: "draft_used", words: w.door_draft_used, door_id: kept.used.door });
     if (!kept || Date.parse(kept.expires) <= ctx.now.getTime()) throw new HTTPError(404, "this draft has lapsed: ask Coach again", { code: "draft_lapsed", words: w.door_draft_lapsed });
-    if (canonical(draft) !== canonical(apiDraftOf(kept.draft))) throw new HTTPError(409, "this isn't the draft Coach made: ask Coach again");
+    if (canonical(draft) !== canonical(apiDraftOf(kept.draft)) || canonical(body) !== canonical({ kind: "api", draft_id: draftID, draft: kept.draft })) {
+      throw new HTTPError(409, "this isn't the draft Coach made: ask Coach again");
+    }
     const added = await addAPIDoor(ctx, owner, taf, body);
     // Used once: what's kept now says a door was made from it (no draft), until the draft would have lapsed.
     const used: KeptAPIDraft = { made: kept.made, expires: kept.expires, used: { door: added.door.id, at: ctx.now.toISOString() } };

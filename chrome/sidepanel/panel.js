@@ -78,6 +78,42 @@ function hostOf(url) {
 }
 
 // Why Show me pointed to no field, in the panel's words (runner.showHand's `why`).
+/**
+ * The Your turn card's checkout, from the extension's own read of the page (`checkoutCard`), never the taf's words: the
+ * shop's host, the total in the page's currency, and its first lines. With no single total read, it says to check the total
+ * on the page. Hidden on a page that takes no payment.
+ */
+function drawCheckout(box, card) {
+  box.hidden = !card;
+  if (!card) return;
+  box.querySelector(".handShop").textContent = card.host;
+  const total = box.querySelector(".handTotal");
+  const list = box.querySelector(".handLines");
+  list.replaceChildren();
+  if (card.total == null) {
+    total.textContent = t("hand_checkout_check");
+  } else {
+    total.textContent = t("hand_checkout_total", money(card.total, card.currency));
+    for (const line of card.lines) {
+      const li = document.createElement("li");
+      li.textContent = (line.quantity > 1 ? line.item + " \u00d7 " + line.quantity : line.item) + " \u00b7 " + money(line.price, card.currency);
+      list.append(li);
+    }
+  }
+  const more = box.querySelector(".handMore");
+  more.hidden = !(card.more > 0);
+  if (card.more > 0) more.textContent = t("hand_checkout_more", String(card.more));
+}
+
+/** An amount in its currency, in the browser's language; the page's own figure when the browser can't format it. */
+function money(amount, currency) {
+  try {
+    return new Intl.NumberFormat(chrome.i18n.getUILanguage(), { style: "currency", currency }).format(Number(amount));
+  } catch {
+    return amount + " " + currency;
+  }
+}
+
 const SHOW_LINE = { page_changed: "hand_show_changed", ref_unknown: "hand_show_hidden", page_unresponsive: "hand_show_unanswered", no_ref: "hand_show_no_field" };
 const showSaid = new Map(); // run id → {hand, why}: the last Show me's line for that run's open hand-over
 let lastState = {};
@@ -166,6 +202,7 @@ function draw(state) {
     if (run.hand) {
       hand.hidden = false;
       node.querySelector(".handWords").textContent = run.hand.words;
+      drawCheckout(node.querySelector(".handCheckout"), run.hand.checkout);
       // Show me says what it did when it couldn't point to the field: kept per hand-over, so a redraw keeps the line.
       const shown = node.querySelector(".handShown");
       const said = showSaid.get(run.id);
