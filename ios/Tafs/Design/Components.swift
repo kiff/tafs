@@ -602,8 +602,9 @@ struct ApprovalKeyLostLine: View {
     }
 }
 
-/// A chat refused for want of a plan (kiff/tafs#2190, as Android's and the Mac's): tafs cloud's words, what Solo gives
-/// (Plan & usage's own line), Choose a plan and Not now. It stays above the box until one is tapped or the next send.
+/// A chat refused for want of a plan (kiff/tafs#2190, as Android's and the Mac's): tafs cloud's words, Choose a plan and
+/// Not now. It stays above the box until one is tapped or the next send. Solo's line isn't drawn here: what Solo gives is
+/// said under Solo's own row in Plan & usage, where it's true.
 struct PlanPrompt: View {
     let words: String
     let choose: () -> Void
@@ -612,8 +613,6 @@ struct PlanPrompt: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(words).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(Words.Billing.tafsKiffOnePersonEvery).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.soft)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 Button(action: choose) { Text(Words.Usage.choosePlan).frame(maxWidth: .infinity) }

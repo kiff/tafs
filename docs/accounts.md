@@ -505,8 +505,7 @@ above. The app shows the words. Builds from before this show `words` as for any 
   with **Choose a plan** (Plan & usage; from Coach, Coach closes on the way) and **Not now**, until
   the person taps either, which puts it away, or sends again (kiff/tafs#2190). The owner's words go back in the box, as for
   every credits refusal. The words are tafs cloud's; the app adds only the two buttons, and names no plan: Solo's line
-  stays under Solo in Plan & usage, beside Plus and Max. iOS does the same (`PlanPrompt`, `AppModel.planPrompt`, `setupPlanPrompt`), in a taf's chat and Coach's;
-  it still shows Solo's line until its own change drops it.
+  stays under Solo in Plan & usage, beside Plus and Max. iOS does the same (`PlanPrompt`, `AppModel.planPrompt`, `setupPlanPrompt`), in a taf's chat and Coach's.
 - **Asking an admin** stays where it was (`AskAdminView` on iPhone and iPad, `TaskRequests` on
   Android): for a raise on Company, and for a pack on Solo. An admin answers a request for a raise
   with the raise, and one for a pack by buying it for that request. Decline stays signed (on
