@@ -10749,8 +10749,9 @@ const CURRENCY_WORDS = [
   "inr|idr|myr|sgd|thb|php|vnd|jpy|cny|rmb|krw|hkd|twd|aud|nzd|cad|mxn|brl|ars|clp|cop|pen|uyu|zar|ngn|kes|gel|amd|azn|tmt|mnt|npr|pkr|bdt|lak|khr",
   "zł|zl|kr|kč|ft|lei|leu|лв|ден|дин|din\\.|грн|руб|₽|rp|rm|s/|r\\$|fr|tl|rs",
   // The names written out.
-  "euros?|eura|eurai|euras|eurus|eurá|eur[oó]|evr[oai]|evrov|eurot|eurų|eiro|avro|евро|евра|ευρώ|يورو|אירו",
+  "euros?|eura|eurai|euras|eurus|eurá|eur[oó]|evr[oai]|evrov|eurot|eurų|eiro|avro|евро|евра|ευρώ|يورو|یورو|אירו|יורו|ევრო|եվրո|यूरो|युरो|ইউরো",
   "dollars?|dólar(?:es)?|dollar[io]|dolar\\p{L}*|dolár\\p{L}*|dollár\\p{L}*|долар\\p{L}*|доллар\\p{L}*",
+  "دولارات|دولار|ڈالر|דולרים|דולר|डॉलर|डलर|ডলার",
   "pounds?|sterling|funt\\p{L}*|pfund\\p{L}*|pond|font(?:ot|ért|ban)?|libras?|libbr[ae]|sterlin\\p{L}*|livres? sterling",
   "francs?|franken|franchi|franki|franků|frankov",
   "złot\\p{L}*|zlot\\p{L}*|korun\\p{L}*|koruna|kron\\p{L}*|krón\\p{L}*|forint\\p{L}*|lir[ae]|lira\\p{L}*|pesos?|reais|yen|yenes|yuan|yuanes|renminbi|rupees?|rupi\\p{L}*|rupie[ns]?|rupias?|roepies?",
@@ -10773,17 +10774,23 @@ const JEN_AFTER = "jen|jenů|jenov|jenów|jeni|jenų|jēn\\p{L}*|jeny";
 /** A digit in any script: ٣, ۳, ३, ৩, ๓, ໓ and ៣ as well as 3. */
 const DIGIT = "\\p{Nd}";
 
+/** A figure's ending before its currency: a dash for no cents ("299,- Kč", "12.– CHF"). */
+const FIGURE_END = "(?:[.,]?[-–])?";
+
+/** The multipliers Chinese, Japanese and Korean write between a figure and its currency ("1万円", "3万元", "월 1만 2천원"). */
+const CJK_MULTIPLIER = "(?:\\s?[万萬千百億亿만천백억]+)*";
+
 /**
  * A figure with its currency, the backstop behind the kept fields: any currency sign, a three-letter code in capitals beside
  * a number ("12.49 EUR", "USD 12"), a currency in letters beside one, in any case (CURRENCY_WORDS), or after one in a
- * script with no spaces (CURRENCY_AFTER). A number is a digit in any script. A kept string that has one is dropped, so a
+ * script with no spaces (CURRENCY_AFTER), with a dash for no cents or a CJK multiplier between. A number is a digit in any script. A kept string that has one is dropped, so a
  * price KIFF later writes into a plan's line or what it includes, in any of the app's languages, never reaches Coach.
  */
 export const PRICED: readonly RegExp[] = [
   /\p{Sc}/u,
   new RegExp(`\\b[A-Z]{3}\\s?${DIGIT}|${DIGIT}\\s?[A-Z]{3}\\b`, "u"),
-  new RegExp(`(?<!\\p{L})(?:${CURRENCY_WORDS})\\.?\\s?${DIGIT}|${DIGIT}\\s?(?:de\\s)?(?:${CURRENCY_WORDS})(?!\\p{L})`, "iu"),
-  new RegExp(`${DIGIT}\\s?(?:${CURRENCY_AFTER})`, "u"),
+  new RegExp(`(?<!\\p{L})(?:${CURRENCY_WORDS})\\.?\\s?${DIGIT}|${DIGIT}${FIGURE_END}\\s?(?:de\\s)?(?:${CURRENCY_WORDS})(?!\\p{L})`, "iu"),
+  new RegExp(`${DIGIT}${CJK_MULTIPLIER}\\s?(?:${CURRENCY_AFTER})`, "u"),
   new RegExp(`${DIGIT}\\s?(?:${JEN_AFTER})(?!\\p{L})`, "iu"),
 ];
 

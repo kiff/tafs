@@ -396,7 +396,8 @@ describe("Coach's taf_offering", () => {
       "In 30 European countries", "5 đơn hàng mỗi tháng", "10 man-hours", "3 din 5 tafs", "5 real tafs", "月500クレジット", "월 500크레딧",
       "500 เครดิตต่อเดือน", "每月 500 點數", "٥٠٠ رصيد شهريًا", "५०० क्रेडिट प्रति माह", "৫০০ ক্রেডিট", "500 кредита на месец", "500 crediti al mese",
       "3 de tafs", "5 de lecții", "2 dinamike", "5 денови", "5 evropskih držav", "2 europiečiai",
-      "jen 5 tafů", "Jen 9 kreditů", "5 jenom", "3 pondělí", "2 libre", "10 fontos", "3 rupture", "5 sterile"]) {
+      "jen 5 tafů", "Jen 9 kreditů", "5 jenom", "3 pondělí", "2 libre", "10 fontos", "3 rupture", "5 sterile",
+      "3次元", "1인 회원", "1만 크레딧", "1.5 frames", "Plan 2. Free", "5-day trial", "30 ევროპულ ქვეყანაში"]) {
       expect(priced(words), words).toBe(false);
     }
     // Written out, in another script's digits, or straight after a figure: each is a price too.
@@ -416,6 +417,11 @@ describe("Coach's taf_offering", () => {
       "4 Pfund", "300 Rupien", "9 sterline", "9 sterlina", "9 sterlinga", "9 sterlini", "9 sterlinów", "9 sterlingov", "9 libras", "9 libra",
       "9 livres sterling", "9 pond", "9 font", "800 yenes", "9 jen", "9 jeni", "800 jenów", "800 jenov", "9 jenų", "9 jēnas", "300 rupia",
       "300 rupias", "300 rupie", "300 roepies", "30 yuanes",
+      // A multiplier between a figure and its currency, and a dash for no cents.
+      "1万円", "1万2千円", "3万元", "1万ドル", "1만원", "2万원", "월 1만 2천원", "1億円", "299,- Kč", "12.– CHF", "12.- Fr.", "49,- zł",
+      // The euro and the dollar in more scripts.
+      "12 ევრო", "12 եվրո", "12 יורו", "12 یورو", "12 دولار", "12 دولارات", "12 ڈالر", "12 דולר", "12 דולרים", "12 डॉलर", "12 डलर",
+      "12 यूरो", "12 युरो", "12 ইউরো", "12 ডলার",
       // Straight after a figure, with no space and a letter after.
       "800円", "800円のパック", "30元", "5,000원", "5,000원에", "100 บาท", "12ユーロ", "10ドル", "30美元", "12歐元",
     ]) {
