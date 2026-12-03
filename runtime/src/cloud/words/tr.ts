@@ -326,6 +326,8 @@ export const tr: Words = {
   health_failed_some: (n: number, of: number) => `Son ${of} çalıştırmasından ${n} tanesi başarısız oldu`,
   health_skipped: (n: number, of: number) => `Son ${of} zamanlanmış çalıştırmasından ${n} tanesi atlandı`,
   health_retrying: "Son çalıştırması bitmedi, bu yüzden işi bir sonraki çalıştırmaya geçiyor",
+  pay_outcome_alert: "Bir ödemenin sonucu geldi.",
+  pay_check_alert: "Bir ödemeyi kontrol edin.",
   health_alert: (line: string) => `${line}. Nedenini görmek için açın.`,
   health_do_open: "Nedenini görmek için birini açın.",
   health_do_wait: "Bir sonraki sefer yeniden dener.",

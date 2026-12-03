@@ -104,7 +104,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     }
     if (at.session) {
       const found = sessions.find((x) => x.tenant === tenant && x.id === at.session);
-      if (!found || found.agent !== agent || !continuedBy(found, owner)) throw gone();
+      // The service's turn offered no tool (no_tools) alone may say a line in a person's chat, as kiff/agents allows it.
+      if (!found || found.agent !== agent || !(continuedBy(found, owner) || (at.noTools && !owner))) throw gone();
       return { session: found.id, opened: false };
     }
     if (at.live && owner) {

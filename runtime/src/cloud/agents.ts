@@ -246,7 +246,7 @@ export interface Run {
    * The calls that acted and went through, as kiff/agents keeps them from the calls' results, never the
    * model's words: only a write KIFF allowed and the vendor didn't fail. Absent when there are none.
    */
-  done?: Array<{ call_id?: string; tool?: string; resource?: string; input?: unknown }>;
+  done?: Array<{ call_id?: string; tool?: string; resource?: string; input?: unknown; invocation?: string }>;
   /** The outcome the run answered its request with, as request_outcome accepted it (RunAt.outcomes); absent when none. */
   outcome?: string;
   /**
@@ -448,6 +448,20 @@ export interface RunAt {
    * request_outcome, which accepts only these, and keeps the one it answered as the run's `outcome`.
    */
   outcomes?: string[];
+  /**
+   * A service turn in an existing session offered no tool at all, this run only (kiff/agents' `no_tools`): the turn
+   * that says a pay's outcome in the chat the pay was made in, so it can never buy (payoutcome.ts).
+   */
+  noTools?: boolean;
+}
+
+/** KIFF's word on one of a run's checkout pays (AgentsAPI.payOf): no amount and no shop. */
+export interface PayView {
+  proposal: string;
+  status: "sending" | "done" | "refused_by_tool" | "unknown";
+  asked: boolean;
+  /** A done pay's money: captured, only authorized, or not the payment approved (differs); absent for none of these. */
+  money?: "captured" | "authorized" | "differs";
 }
 
 /** What a dedup key named in kiff/agents (runByKey). */
@@ -544,6 +558,7 @@ function runAt(at: RunAt): Record<string, unknown> {
     // A new session's skills (the Coach skills design, way 1); a session that exists keeps its own.
     ...(at.skills?.length && !at.session ? { skills: at.skills } : {}),
     ...(at.only && !at.session ? { only: at.only } : {}),
+    ...(at.noTools && at.session ? { no_tools: true } : {}),
   };
 }
 
@@ -922,6 +937,20 @@ export class Agents {
   /** A run, read as the service: tafs cloud checks whose it is before showing what it said. */
   getRun(tenant: string, agent: string, run: string): Promise<Run> {
     return this.call("GET", tenant, ["agents", agent, "runs", run], undefined, { ...AS_SERVICE });
+  }
+
+  /**
+   * KIFF's word on a checkout pay the run made (kiff/agents' GET …/runs/{run}/pays/{proposal}), read with the agent's
+   * own key: its status as KIFF's purchase case reads it, whether KIFF asked the owner, and a done pay's money. Undefined
+   * when it's none of the run's pays, or KIFF has no such pay (a 404); any other failure throws.
+   */
+  async payOf(tenant: string, agent: string, run: string, proposal: string): Promise<PayView | undefined> {
+    try {
+      return await this.call<PayView>("GET", tenant, ["agents", agent, "runs", run, "pays", proposal], undefined, { ...AS_SERVICE });
+    } catch (err) {
+      if (err instanceof AgentsError && err.status === 404) return undefined;
+      throw err;
+    }
   }
 
   /**

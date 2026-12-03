@@ -326,6 +326,8 @@ export const vi: Words = {
   health_failed_some: (n: number, of: number) => `${n} trong ${of} lần chạy gần nhất của nó thất bại`,
   health_skipped: (n: number, of: number) => `${n} trong ${of} lần chạy theo lịch gần nhất của nó bị bỏ qua`,
   health_retrying: "Lần chạy gần nhất của nó chưa xong, nên việc của nó chuyển sang lần chạy tiếp theo",
+  pay_outcome_alert: "Đã có kết quả của một khoản thanh toán.",
+  pay_check_alert: "Hãy kiểm tra một khoản thanh toán.",
   health_alert: (line: string) => `${line}. Hãy mở nó để xem vì sao.`,
   health_do_open: "Hãy mở một cái để xem vì sao.",
   health_do_wait: "Lần sau nó sẽ thử lại.",

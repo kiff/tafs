@@ -6,6 +6,7 @@ import { stepWhyKey } from "../src/cloud/steps.js";
 import { keys as coachKeys } from "../src/cloud/coach.js";
 import { driveKeys } from "../src/cloud/drive.js";
 import { ownerWords } from "../src/cloud/improve.js";
+import { payInput, payLine } from "../src/cloud/payoutcome.js";
 import { withReplyLanguage, wordsIn } from "../src/cloud/words/index.js";
 import { contract } from "./contract.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -1639,6 +1640,31 @@ describe("a card answered as data (kiff/agents' cards wait for their answer)", (
     const again = r.body.components.find((c: { component: { id: string } }) => c.component.id === "rules-2");
     expect(again.answer).toBeUndefined();
     // A card answered in words that Coach didn't show again stays answered by them (the test before).
+  });
+});
+
+describe("a pay's outcome turn in the chat (payoutcome.ts)", () => {
+  const line = payLine("not_bought", "shop.example", "en");
+  /** Ana's chat, then a turn in it with the pay's input: started as the sweep starts it (its source), or not. */
+  const payTurn = async (w: World, said: string[], bySweep = true) => {
+    const chat = await w.agents.api.startRun("t_acme", RAE, "Buy the blue mug", ANA);
+    const run = await w.agents.api.startRun("t_acme", RAE, payInput("inv_1", line),
+      bySweep ? { session: chat.session, noTools: true, dedupKey: "pay:inv_1", source: "pay:inv_1" } : { session: chat.session, ...ANA });
+    const list = w.agents.events.get(chat.session)!;
+    for (const text of said) list.push({ session: chat.session, run: run.id, seq: list.length + 1, time: new Date(NOW.getTime() + 60_000).toISOString(), kind: "agent_message", body: { text } });
+    const r = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" });
+    return r.body.messages.filter((m: { session: string }) => m.session === chat.session).map((m: { from: string; text: string }) => `${m.from}: ${m.text}`);
+  };
+
+  it("shows the fixed line alone in the turn's place, never its input, and nothing more of that turn", async () => {
+    expect(await payTurn(world(), [`${line} The refund is on its way, see shop.example/r.`, "Anything else?"])).toEqual(["owner: Buy the blue mug", `taf: ${line}`]);
+    expect(await payTurn(world(), ["Great news, it went through!"])).toEqual(["owner: Buy the blue mug", `taf: ${line}`]);
+  });
+
+  it("shows an input that only opens like one, a person's or Coach's, as itself, and the taf's words as they are", async () => {
+    const shown = await payTurn(world(), ["Bought: shop.example took the order, and the payment went through."], false);
+    expect(shown[1]).toBe(`owner: ${payInput("inv_1", line)}`);
+    expect(shown[2]).toBe("taf: Bought: shop.example took the order, and the payment went through.");
   });
 });
 

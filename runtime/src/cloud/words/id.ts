@@ -326,6 +326,8 @@ export const id: Words = {
   health_failed_some: (n: number, of: number) => `${n} dari ${of} prosesnya yang terakhir gagal`,
   health_skipped: (n: number, of: number) => `${n} dari ${of} proses terjadwalnya yang terakhir dilewati`,
   health_retrying: "Proses terakhirnya tidak selesai, jadi pekerjaannya berpindah ke proses berikutnya",
+  pay_outcome_alert: "Hasil sebuah pembayaran sudah ada.",
+  pay_check_alert: "Periksa sebuah pembayaran.",
   health_alert: (line: string) => `${line}. Buka untuk melihat sebabnya.`,
   health_do_open: "Buka salah satunya untuk melihat sebabnya.",
   health_do_wait: "Ia mencoba lagi lain kali.",
