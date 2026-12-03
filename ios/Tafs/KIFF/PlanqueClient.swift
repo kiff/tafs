@@ -677,13 +677,15 @@ final class PlanqueClient {
         /// The most a picture may weigh: planque sends none over 300 KB.
         static let largest = 300 * 1024
 
-        /// planque's answer, or nil when it isn't one of these: a picture that isn't a JPEG or is too big is never shown.
+        /// planque's answer, or nil when it isn't one of these: a picture that isn't a JPEG is never shown, and one too big
+        /// is held (`look_too_big`), so the watch goes on to the next step's.
         static func read(status: Int, contentType: String?, step: String?, at: String?, body: Data) -> RunWatchFrame? {
             if status == 404 { return .ended }
             guard status == 200 else { return nil }
             if contentType?.lowercased().hasPrefix("image/jpeg") == true {
-                guard body.count >= 3, body.count <= largest, body.prefix(2) == Data([0xFF, 0xD8]) else { return nil }
+                guard body.count >= 3, body.prefix(2) == Data([0xFF, 0xD8]) else { return nil }
                 let words = step.flatMap { Data(base64Encoded: $0) }.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+                guard body.count <= largest else { return .held(why: "look_too_big", step: words.isEmpty ? nil : words) }
                 return .picture(body, step: words, at: at.flatMap { ISO8601DateFormatter().date(from: $0) })
             }
             struct Raw: Decodable { let held: String?; let step: String?; let idle: Bool?; let ended: Bool? }

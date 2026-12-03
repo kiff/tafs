@@ -24,11 +24,14 @@ final class RunWatchTests: XCTestCase {
         XCTAssertEqual(read(200, "application/json", json(#"{"idle":true}"#)), .idle)
         XCTAssertEqual(read(404, "application/json", json(#"{"ended":true,"code":"browser_paused"}"#)), .ended)
         XCTAssertEqual(read(404, nil, Data()), .ended, "any 404 ends the watch")
+        // Over 300 KB (another tool's picture): held, and the watch goes on.
+        XCTAssertEqual(read(200, "image/jpeg", step: Data("step 1 of 2".utf8).base64EncodedString(),
+                            jpeg + Data(repeating: 1, count: PlanqueClient.RunWatchFrame.largest)),
+                       .held(why: "look_too_big", step: "step 1 of 2"))
     }
 
     func testAnythingElseIsNotShown() {
         XCTAssertNil(read(200, "image/jpeg", Data("<html>".utf8) + Data(repeating: 1, count: 40)), "not a JPEG")
-        XCTAssertNil(read(200, "image/jpeg", jpeg + Data(repeating: 1, count: PlanqueClient.RunWatchFrame.largest)), "over 300 KB")
         XCTAssertNil(read(200, "image/png", jpeg), "not JSON, not a JPEG")
         XCTAssertNil(read(200, "application/json", json("{}")), "not one of the answers")
         XCTAssertNil(read(500, "application/json", json(#"{"idle":true}"#)), "a failure")
