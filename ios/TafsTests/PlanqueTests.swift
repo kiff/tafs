@@ -904,6 +904,27 @@ final class PlanqueTests: XCTestCase {
         XCTAssertEqual(signer.prompts.count, 1)
     }
 
+    /// Already connected, with no Card left to sign: nothing is approved here, and it's said so, never
+    /// "signed in". The connection isn't returned as done, so a sign-in card answers Coach "failed: …"
+    /// with the line, and Coach asks for what it needs as a new grant (as Android's `nothingToApprove`).
+    func testAConnectedGrantWithNothingToSignSaysNothingWasApproved() async {
+        let signer = FaceIDSigner()
+        let vendor = StubVendor()
+        let model = await model(signer: signer, vendor: vendor)
+        model.planqueSetUp(for: "t_01")
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(grantJSON(status: "connected"))]}"#)
+        StubProtocol.sent = []
+
+        let done = await model.connect(grantID: "g_01", shown: Self.digest)
+        XCTAssertNil(done, "not returned as connected by this approval")
+        XCTAssertEqual(model.lastError, AppModel.nothingToApprove("Stripe"))
+        XCTAssertTrue(model.lastError?.contains("nothing was approved") ?? false, model.lastError ?? "")
+        XCTAssertTrue(signer.prompts.isEmpty, "no Face ID: nothing to sign")
+        XCTAssertTrue(vendor.opened.isEmpty)
+        XCTAssertTrue(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/approve").isEmpty, "planque isn't asked")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
     /// A grant whose digest isn't its request's is never put to Face ID.
     func testMismatchedGrantIsNotPutToFaceID() async throws {
         let signer = FaceIDSigner()
