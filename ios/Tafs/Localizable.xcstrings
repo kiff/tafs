@@ -453503,6 +453503,17 @@
         }
       }
     },
+    "plans.not_available_app_store": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ isn't available from the App Store right now."
+          }
+        }
+      }
+    },
     "plans.per_thousand": {
       "extractionState": "manual",
       "localizations": {

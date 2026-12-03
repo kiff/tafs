@@ -61,6 +61,36 @@ final class PlanScreenUITests: TafsUITestCase {
         }
     }
 
+    /// On Solo already: Plan & usage's row says Change plan and opens the same cards, Solo marked as the current plan and
+    /// Solo Plus and Solo Max each with its own enabled Choose.
+    @MainActor
+    func testOnSoloChangePlanOpensTheCards() throws {
+        let app = launchPlans(["-samplePlansOn", "solo"])
+        openPlanAndUsage(app)
+        let row = app.descendants(matching: .any)["usage.plans"]
+        XCTAssertTrue(row.waitForExistence(timeout: 30), "Plan & usage's row, on Solo")
+        XCTAssertTrue(app.staticTexts["Change plan"].exists, "the row says Change plan on a plan")
+        row.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["plans.current.solo"].waitForExistence(timeout: 30), "Solo is the current plan")
+        for id in ["solo_plus", "solo_max"] {
+            XCTAssertTrue(app.buttons["plans.buy.\(id)"].isEnabled, "\(id) can be chosen from Solo")
+        }
+    }
+
+    /// A plan KIFF sells that the App Store hasn't priced: its card says so in its button's place, with no price and no
+    /// Choose, never a blank card.
+    @MainActor
+    func testAPlanTheStoreHasntPricedSaysWhy() throws {
+        let app = launchPlans(["-samplePlanUnpriced", "solo_max"])
+        openPlanAndUsage(app)
+        openCardsFromRow(app)
+        let why = app.descendants(matching: .any)["plans.unavailable.solo_max"]
+        XCTAssertTrue(why.waitForExistence(timeout: 30), "Solo Max says it isn't available from the App Store")
+        XCTAssertFalse(app.buttons["plans.buy.solo_max"].exists, "no Choose without the App Store's price")
+        XCTAssertFalse(app.descendants(matching: .any)["plans.price.solo_max"].exists, "no price from anywhere else")
+        XCTAssertTrue(app.buttons["plans.buy.solo_plus"].exists, "the others still sell")
+    }
+
     // MARK: Helpers
 
     @MainActor

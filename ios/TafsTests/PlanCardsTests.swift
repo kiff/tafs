@@ -1,8 +1,7 @@
 import XCTest
 @testable import Tafs
 
-/// App 1.2's plan cards: the per-1,000 figure the app works out from the App Store's own price (KIFF sends none on the
-/// App Store's channel), and the purchase page drawing KIFF's offering as cards when it lists plans.
+/// The plan cards: KIFF's offering drawn as a single list on the plans' own screen, at the App Store's prices.
 @MainActor
 final class PlanCardsTests: XCTestCase {
     private func item(credits: Int) -> Offering.Item {
@@ -13,20 +12,7 @@ final class PlanCardsTests: XCTestCase {
         StoreProduct(id: "p", displayName: "Solo Plus", displayPrice: "x", subscription: .init(period: "month"), price: price, currencyCode: currency)
     }
 
-    /// The App Store's price per 1,000 credits, in its currency and the person's locale, rounded half up to the
-    /// currency's minor unit, with 1,000 in the locale's own grouping.
-    func testThePerThousandFigureIsTheStoresPriceRoundedHalfUpInItsCurrency() {
-        let us = Locale(identifier: "en_US")
-        XCTAssertEqual(item(credits: 3000).perThousand(product(49, "EUR"), locale: us), "€16.33 per 1,000 credits")
-        XCTAssertEqual(item(credits: 500).perThousand(product(Decimal(string: "12.49"), "EUR"), locale: us), "€24.98 per 1,000 credits")
-        // Half up, never to the even cent: 10.005 is 10.01.
-        XCTAssertEqual(item(credits: 1000).perThousand(product(Decimal(string: "10.005"), "USD"), locale: us), "$10.01 per 1,000 credits")
-        // A currency with no minor unit keeps none.
-        XCTAssertEqual(item(credits: 3000).perThousand(product(7800, "JPY"), locale: us), "¥2,600 per 1,000 credits")
-        XCTAssertEqual(Offering.thousand(Locale(identifier: "de_DE")), "1.000")
-    }
-
-    /// The owner's single list (3 Dec): one column of full-width cards, each with its price and KIFF's period line above
+    /// The single list: one column of full-width cards, each with its price and KIFF's period line above
     /// one filled button the same on every card, "Cancel anytime" under it, and what it adds to the plan before it; the
     /// terms once under the cards; no bar, badge, per-1,000 price, selection or columns. The free trial is drawn above
     /// Choose where the App Store gives this person one.
@@ -52,7 +38,7 @@ final class PlanCardsTests: XCTestCase {
         XCTAssertNil(view.range(of: "SoloView.terms(product, plan:"), "no card carries the paragraph itself")
         XCTAssertTrue(view.contains(".lineLimit(1).minimumScaleFactor(0.5)"), "the price on one line")
         for gone in ["perThousand(", "Meter(", "plan.badge", "HStack(alignment: .top", "TabView", "Picker(", "onTapGesture"] {
-            XCTAssertNil(view[view.range(of: "struct PlanCards")!.lowerBound..<view.range(of: "extension Offering.Item")!.lowerBound].range(of: gone), "no \(gone) on the cards")
+            XCTAssertNil(view[view.range(of: "struct PlanCards")!.lowerBound...].range(of: gone), "no \(gone) on the cards")
         }
     }
 
@@ -75,13 +61,9 @@ final class PlanCardsTests: XCTestCase {
         XCTAssertTrue(usage.contains("if buy.solo || buy.tiers, model.usage?.store != nil {"), "Change plan on a plan: KIFF's tiers offer, not only Solo's")
         let page = try! String(contentsOf: views.appendingPathComponent("PlanViews.swift"), encoding: .utf8)
         XCTAssertNotNil(page.range(of: "plans.readFailed"), "a failed refresh says so above the plans it keeps")
-    }
-
-    /// Without the App Store's price and currency, or without credits, no figure: never one the app made up.
-    func testNoPriceOrCurrencyMeansNoFigure() {
-        XCTAssertNil(item(credits: 3000).perThousand(nil))
-        XCTAssertNil(item(credits: 3000).perThousand(product(nil, "EUR")))
-        XCTAssertNil(item(credits: 3000).perThousand(product(49, nil)))
+        // A plan KIFF sells that the App Store hasn't priced says so in its button's place.
+        let cards = try! String(contentsOf: views.appendingPathComponent("PlanCards.swift"), encoding: .utf8)
+        XCTAssertTrue(cards.contains("Text(Words.Plans.notAvailableAppStore(plan: plan.name))"))
     }
 
     private static let token = "6f1c2b9e-3a4d-4c1f-9e2a-1b2c3d4e5f60"

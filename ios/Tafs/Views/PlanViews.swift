@@ -215,11 +215,8 @@ private struct SoloContent: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if let offering = model.offering, !offering.plans.isEmpty {
-                    // A refresh that failed keeps these plans, and says so above them.
-                    if let why = model.offeringError {
-                        Text(why).scaledFont(13).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("plans.readFailed")
-                    }
+                    // A refresh that failed keeps these plans, and says so above them, with Read again.
+                    if model.offeringError != nil { PlansUnread().accessibilityIdentifier("plans.readFailed") }
                     PlanCards(purchases: purchases, offering: offering) { dismiss() }
                     PlanLegalLinks()
                 } else {
@@ -238,7 +235,7 @@ private struct SoloContent: View {
 
 /// In the plan cards' place when there are none to draw: KIFF's own line when its offering lists no plan here
 /// (`words.none`); why the read failed, with Read again; or, before the first read ends, a spinner. Never an older plan
-/// page (one view everywhere, 3 Dec).
+/// page (one view everywhere).
 struct PlansUnread: View {
     @EnvironmentObject private var model: AppModel
     @State private var reading = false
@@ -246,7 +243,7 @@ struct PlansUnread: View {
     var body: some View {
         Panel {
             VStack(alignment: .leading, spacing: 10) {
-                if let offering = model.offering, offering.plans.isEmpty {
+                if let offering = model.offering, offering.plans.isEmpty, model.offeringError == nil {
                     if let none = offering.words.none {
                         Text(verbatim: none).scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("plans.none")

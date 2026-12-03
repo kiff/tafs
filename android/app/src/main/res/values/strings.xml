@@ -1834,6 +1834,7 @@
     <string name="plans_compare">Compare plans</string>
     <string name="plans_current">Current plan</string>
     <string name="plans_everything_in">Everything in %1$s, plus:</string>
+    <string name="plans_not_available_app_store">%1$s isn\'t available from the App Store right now.</string>
     <string name="plans_per_thousand">%1$s per %2$s credits</string>
     <string name="plans_what_you_get">What you get</string>
     <string name="purchase_unreadable">This purchase can\'t be read, so it can\'t be approved.</string>

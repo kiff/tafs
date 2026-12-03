@@ -4932,9 +4932,13 @@ final class AppModel: ObservableObject {
         planLine: Words.Sample.Credits.planLine, planTone: "ok", homeLine: nil)
 
     /// The sample's balance with no plan yet and plans to choose (`Screenshots.plans`): Solo may be bought.
-    static let samplePlansBalance = TafsCloud.Balance(
-        balance: .init(state: "ok", meterPct: nil, words: Words.Sample.Credits.balanceWords, buy: .init(solo: true, tiers: true)),
-        planLine: Words.Sample.Credits.planLine, planTone: "ok", homeLine: nil)
+    /// On a plan (`-samplePlansOn`), KIFF offers its changes (`tiers`) but not a first plan (`solo`).
+    static var samplePlansBalance: TafsCloud.Balance {
+        TafsCloud.Balance(
+            balance: .init(state: "ok", meterPct: nil, words: Words.Sample.Credits.balanceWords,
+                           buy: .init(solo: Screenshots.plansOn == nil, tiers: true)),
+            planLine: Words.Sample.Credits.planLine, planTone: "ok", homeLine: nil)
+    }
 
     /// A balance read, kept with its failure: nil for a tafs cloud without it (404).
     private func balanceResult() async -> Result<TafsCloud.Balance?, Error> {
@@ -11708,12 +11712,36 @@ enum Screenshots {
     /// the sample's App Store prices, with no plan yet: for a UI test that Plan & usage's row, Settings and the iPad's
     /// sidebar all open the one plan cards screen.
     static var plans: Bool { enabled && UserDefaults.standard.bool(forKey: "samplePlans") }
-    static var offering: Offering? { try? JSONDecoder().decode(Offering.self, from: Data(offeringAnswer.utf8)) }
+    /// `-samplePlansOn solo`: the sample's account is on that plan already, so Plan & usage says Change plan and the others
+    /// are its upgrades.
+    static var plansOn: String? { plans ? UserDefaults.standard.string(forKey: "samplePlansOn") : nil }
+    /// `-samplePlanUnpriced solo_max`: the App Store hasn't priced that plan, for a UI test that its card says why.
+    static var unpriced: String? { plans ? UserDefaults.standard.string(forKey: "samplePlanUnpriced") : nil }
+    static var offering: Offering? {
+        guard var answer = (try? JSONSerialization.jsonObject(with: Data(offeringAnswer.utf8))) as? [String: Any],
+              var items = answer["items"] as? [[String: Any]] else { return nil }
+        if let on = plansOn {
+            answer["billed_by"] = "apple"
+            items = items.map { item in
+                var item = item
+                let current = item["id"] as? String == on
+                item["current"] = current
+                if current { item["buy"] = false } else { item["change"] = "upgrade" }
+                return item
+            }
+        }
+        answer["items"] = items
+        guard let data = try? JSONSerialization.data(withJSONObject: answer) else { return nil }
+        return try? JSONDecoder().decode(Offering.self, from: data)
+    }
     /// KIFF's answer, as contracts/kiff-offering-apple.json has it.
     static let offeringAnswer = #"{"channel":"apple","store":"apple","country":"FR","items":[{"id":"solo","kind":"plan","name":"Solo","who":"For one person getting started: a few tafs that run now and then.","who_key":"plans.who_solo","credits":500,"line":"500 credits a month","bar_pct":4,"included":["500 credits a month for your tafs' runs","Coach, to set up about 4 new jobs a month","A run that fails on our side, and a trial of a new version, use no credits","Packs of credits on top, when a month runs out"],"product":"bot.tafs.solo.monthly","buy":true,"current":false},{"id":"solo_plus","kind":"plan","name":"Solo Plus","who":"For one person whose tafs run every day.","who_key":"plans.who_solo_plus","credits":3000,"line":"3,000 credits a month","bar_pct":25,"included":["3,000 credits a month for your tafs' runs","Coach, to set up about 4 new jobs a month","A run that fails on our side, and a trial of a new version, use no credits","Packs of credits on top, when a month runs out"],"product":"bot.tafs.soloplus.monthly","buy":true,"current":false,"badge":"New","badge_key":"plans.badge_new","featured":true},{"id":"solo_max","kind":"plan","name":"Solo Max","who":"For one person with many tafs that run all day.","who_key":"plans.who_solo_max","credits":12000,"line":"12,000 credits a month","bar_pct":100,"included":["12,000 credits a month for your tafs' runs","Coach, to set up about 4 new jobs a month","A run that fails on our side, and a trial of a new version, use no credits","Packs of credits on top, when a month runs out"],"product":"bot.tafs.solomax.monthly","buy":true,"current":false,"badge":"Best value","badge_key":"plans.badge_best_value"}],"words":{"renews":"Renews monthly until you cancel in your App Store subscriptions. Unused credits don't roll over; packs never expire.","per_month":"a month, VAT included"}}"#
     /// The plans' products at the sample's App Store prices, in euros as the phone's language writes them.
     static var planProducts: [StoreProduct] {
-        [("bot.tafs.solo.monthly", 12.49 as Decimal), ("bot.tafs.soloplus.monthly", 49), ("bot.tafs.solomax.monthly", 149)].map {
+        let unpricedProduct = unpriced.flatMap { id in offering?.plans.first { $0.id == id }?.product }
+        let all: [(String, Decimal)] = [("bot.tafs.solo.monthly", Decimal(string: "12.49") ?? 12), ("bot.tafs.soloplus.monthly", 49),
+                                        ("bot.tafs.solomax.monthly", 149)]
+        return all.filter { $0.0 != unpricedProduct }.map {
             StoreProduct(id: $0.0, displayName: $0.0, displayPrice: euros($0.1), subscription: .init(period: Words.Usage.month),
                          price: $0.1, currencyCode: "EUR")
         }
