@@ -148,13 +148,14 @@ extension TafsCloud {
 
         /// Whether text can be drawn as it's signed (vectors/door-draft-keys.json): no control character (Cc, a line
         /// feed included), no format character (Cf) but the zero-width joiner and non-joiner that emoji and scripts such as
-        /// Persian need (U+200D, U+200C), and no line or paragraph separator (Zl, Zp). Text that isn't there passes:
+        /// Persian need (U+200D, U+200C), no line or paragraph separator (Zl, Zp), and no private-use character (Co), which
+        /// a font can draw as anything. A lone surrogate (Cs) never reaches here: the answer doesn't read as JSON. Text that isn't there passes:
         /// whether it must be is decided apart.
         static func drawable(_ text: String?) -> Bool {
             guard let text else { return true }
             return !text.unicodeScalars.contains { scalar in
                 switch scalar.properties.generalCategory {
-                case .control, .lineSeparator, .paragraphSeparator: return true
+                case .control, .lineSeparator, .paragraphSeparator, .privateUse, .surrogate: return true
                 case .format: return scalar.value != 0x200C && scalar.value != 0x200D
                 default: return false
                 }
