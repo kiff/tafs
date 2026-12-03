@@ -88,7 +88,10 @@ struct TafChatView: View {
                     // went blank. Every row is laid out, so a scroll lands where it says.
                     VStack(alignment: .leading, spacing: 12) {
                         if items.isEmpty && state.unsent.isEmpty {
-                            Text(Words.Chat.emptyNamed(taf: taf?.name ?? Words.Chat.itLower))
+                            // A trial with no Card of its own: never "It stays inside its Card", which isn't true of it.
+                            Text(model.tafOfTrialChat(tafID).flatMap { model.openTrials[$0] }?.isCardless == true
+                                 ? Words.Chat.emptyCardless(taf: taf?.name ?? Words.Chat.itLower)
+                                 : Words.Chat.emptyNamed(taf: taf?.name ?? Words.Chat.itLower))
                                 .scaledFont(14).foregroundColor(Theme.dim)
                                 .frame(maxWidth: .infinity).multilineTextAlignment(.center).padding(.vertical, 30)
                         }

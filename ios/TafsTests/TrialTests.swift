@@ -167,6 +167,163 @@ final class TrialTests: XCTestCase {
         XCTAssertNil(model.openTrials[id])
     }
 
+    // MARK: A trial with no Card of its own (a taf that works only from its doors)
+
+    private static let cardlessTrial = #"{"id":"tr_1","n":2,"draft":"","session":"sess_t","started":"2026-10-21T09:00:00Z","used":"2026-10-21T09:00:00Z","cardless":true,"words":["Version 2 runs with no Card of its own while you try it.","KIFF refuses every action it tries, and nothing is sent."]}"#
+    private static let cardlessTry = #"{"draft":null,"cardless":true,"words":["Version 2 runs with no Card of its own while you try it.","KIFF refuses every action it tries, and nothing is sent."]}"#
+    private static let emptyBodyHash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+
+    private static func contract() throws -> [String: Any] {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("contracts/taf-try-cardless.json")
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        return try XCTUnwrap(json["answer"] as? [String: Any])
+    }
+
+    /// tafs cloud's own answers (contracts/taf-try-cardless.json): Try's `draft: null, cardless: true` with its lines,
+    /// and the trial it opens with no draft, read as a trial with no Card.
+    func testTheCardlessContractReadsAsATrialWithNoCard() throws {
+        let answer = try Self.contract()
+        let tryData = try JSONSerialization.data(withJSONObject: try XCTUnwrap(answer["try"]))
+        let (read, moved) = try TafsCloud.trialTry(tryData)
+        guard case .cardless(let words) = read else { return XCTFail("\(read)") }
+        XCTAssertEqual(words.count, 4)
+        XCTAssertEqual(words.first, "Version 2 runs with no Card of its own while you try it.")
+        XCTAssertNil(read.draft)
+        XCTAssertNil(moved)
+        let trialData = try JSONSerialization.data(withJSONObject: try XCTUnwrap((answer["trial"] as? [String: Any])?["trial"]))
+        let trial = try KIFFClient.decoder.decode(TafsCloud.OpenTrial.self, from: trialData)
+        XCTAssertTrue(trial.isCardless)
+        XCTAssertEqual(trial.words?.count, 4)
+        XCTAssertEqual(trial.draft, "")
+    }
+
+    /// No Card only as tafs cloud says it: a draft is a draft, and a draft missing without `cardless: true` is an answer
+    /// this app can't read, never a trial with no Card.
+    func testTryIsCardlessOnlyAsTafsCloudSaysIt() throws {
+        XCTAssertEqual(try TafsCloud.trialTry(Data(#"{"draft":"d_02"}"#.utf8)).answer, .draft("d_02"))
+        XCTAssertEqual(try TafsCloud.trialTry(Data(#"{"draft":"d_02","cardless":true}"#.utf8)).answer, .draft("d_02"))
+        XCTAssertThrowsError(try TafsCloud.trialTry(Data(#"{"draft":null}"#.utf8)))
+        XCTAssertThrowsError(try TafsCloud.trialTry(Data(#"{}"#.utf8)))
+        XCTAssertThrowsError(try TafsCloud.trialTry(Data(#"{"draft":"","cardless":false}"#.utf8)))
+        XCTAssertEqual(try TafsCloud.trialTry(Data(#"{"draft":null,"cardless":true}"#.utf8)).answer, .cardless(words: []))
+        // A trial from before reads as one with a Card.
+        let old = try KIFFClient.decoder.decode(TafsCloud.OpenTrial.self, from: Data(Self.openTrial.utf8))
+        XCTAssertFalse(old.isCardless)
+    }
+
+    /// The Try sheet's read says this app can open a trial with no Card (`?can=cardless`); for such a version there is
+    /// no Card to read in KIFF and nothing is an error: tafs cloud's lines are kept for the sheet.
+    func testTryingAVersionWithNoCardKeepsTafsCloudsLines() async throws {
+        let (model, id) = await kiffModel(signer: RecordingSigner())
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/try?can=cardless"] = (200, Self.cardlessTry)
+
+        let draft = await model.trialCard(Self.v2, of: id)
+        XCTAssertNil(draft)
+        XCTAssertNil(model.trialErrors[id])
+        XCTAssertEqual(model.cardlessTry(id, version: 2)?.first, "Version 2 runs with no Card of its own while you try it.")
+        XCTAssertNil(model.cardlessTry(id, version: 3), "only for the version Try answered")
+        XCTAssertEqual(StubProtocol.sent.first { $0.url?.path == "/v1/tafs/depl_1/versions/2/try" }?.url?.query, "can=cardless")
+        XCTAssertTrue(StubProtocol.sent.filter { $0.url?.path.hasPrefix("/v1/me/agent-drafts") ?? false }.isEmpty, "no KIFF draft read")
+
+        // Try names a Card later: the earlier lines are forgotten.
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/try?can=cardless"] = (200, #"{"draft":"d_02"}"#)
+        StubProtocol.responses["GET /v1/me/agent-drafts/d_02"] = (200, #"{"id":"d_02","agent_id":"rae-k3f9","status":"draft","version":"v7"}"#)
+        _ = await model.trialCard(Self.v2, of: id)
+        XCTAssertNil(model.cardlessTry(id, version: 2))
+    }
+
+    /// Start trying with no Card: nothing to confirm in KIFF, so no Face ID; the trial opens with no draft, and tafs
+    /// cloud works the case out again.
+    func testStartingATrialWithNoCardAsksNoFaceIDAndSendsNoDraft() async throws {
+        let signer = RecordingSigner()
+        let (model, id) = await kiffModel(signer: signer)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/try?can=cardless"] = (200, Self.cardlessTry)
+        StubProtocol.responses["PUT /v1/tafs/depl_1/trial"] = (200, #"{"trial":\#(Self.cardlessTrial)}"#)
+
+        let chat = await model.startTrying(Self.v2, of: id, shownDraft: "")
+        XCTAssertNotNil(chat, model.trialErrors[id] ?? "")
+        XCTAssertTrue(signer.signed.isEmpty, "no Face ID")
+        XCTAssertTrue(StubProtocol.sent.filter { $0.url?.path.hasPrefix("/v1/me/agent-drafts") ?? false }.isEmpty, "nothing in KIFF")
+        let put = try XCTUnwrap(sent("PUT", "/v1/tafs/depl_1/trial").first)
+        XCTAssertEqual(body(put)["n"] as? Int, 2)
+        XCTAssertNil(body(put)["draft"], "no draft key at all")
+        XCTAssertEqual(model.openTrials[id]?.isCardless, true)
+    }
+
+    /// A sheet that showed a Card never starts a trial with none: Try now saying no Card is read again.
+    func testASheetThatShowedACardDoesntStartOneWithNone() async throws {
+        let signer = RecordingSigner()
+        let (model, id) = await kiffModel(signer: signer)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/try?can=cardless"] = (200, Self.cardlessTry)
+
+        let chat = await model.startTrying(Self.v2, of: id, shownDraft: "v7")
+        XCTAssertNil(chat)
+        XCTAssertTrue(sent("PUT", "/v1/tafs/depl_1/trial").isEmpty)
+        XCTAssertTrue(signer.signed.isEmpty)
+        XCTAssertEqual(model.trialErrors[id], Words.Version.Trial.changed)
+    }
+
+    /// A sheet that showed no Card, and Try now names one: nothing signed, nothing opened; the sheet reads it again.
+    func testASheetThatShowedNoCardDoesntSignACard() async throws {
+        let signer = RecordingSigner()
+        let (model, id) = await kiffModel(signer: signer)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/try?can=cardless"] = (200, #"{"draft":"d_02"}"#)
+        StubProtocol.responses["GET /v1/me/agent-drafts/d_02"] = (200, #"{"id":"d_02","agent_id":"rae-k3f9","status":"draft","version":"v7"}"#)
+
+        let chat = await model.startTrying(Self.v2, of: id, shownDraft: "")
+        XCTAssertNil(chat)
+        XCTAssertTrue(signer.signed.isEmpty)
+        XCTAssertTrue(sent("PUT", "/v1/tafs/depl_1/trial").isEmpty)
+        XCTAssertNil(model.cardlessTry(id, version: 2))
+    }
+
+    /// Install of a trial with no Card: no draft to confirm in KIFF; the approval key signs the POST itself
+    /// (`kiff.request.v1`, sent as `KIFF-Device-Signature`), as `…/live` is for a version with no Card draft.
+    func testInstallingATrialWithNoCardSignsItsPost() async throws {
+        let signer = RecordingSigner()
+        let (model, id) = await kiffModel(signer: signer, trial: Self.cardlessTrial)
+        XCTAssertEqual(model.openTrials[id]?.isCardless, true)
+        StubProtocol.responses["POST /v1/tafs/depl_1/trial/install"] = (200, #"{"live":2,"ended":\#(Self.ended.replacingOccurrences(of: "back", with: "installed"))}"#)
+
+        let done = await model.installTrial(id)
+        XCTAssertTrue(done, model.trialErrors[id] ?? "")
+        XCTAssertEqual(signer.signed.count, 1, "\(signer.signed)")
+        XCTAssertTrue(signer.signed.first?.hasPrefix(["kiff.request.v1", "t_01", "POST", "/v1/tafs/depl_1/trial/install", Self.emptyBodyHash, ""].joined(separator: "\n")) == true,
+                      "\(signer.signed)")
+        let install = try XCTUnwrap(sent("POST", "/v1/tafs/depl_1/trial/install").first)
+        let header = install.value(forHTTPHeaderField: "KIFF-Device-Signature")
+        XCTAssertTrue(header?.hasPrefix("t=") == true && header?.hasSuffix(",v1=signature") == true, header ?? "no signature")
+        XCTAssertTrue(StubProtocol.sent.filter { $0.url?.path.hasPrefix("/v1/me/agent-drafts") ?? false }.isEmpty, "nothing in KIFF")
+        XCTAssertNil(model.openTrials[id])
+    }
+
+    /// Install backed out of at Face ID: nothing is sent, and the trial stays open.
+    func testInstallingATrialWithNoCardBackedOutSendsNothing() async throws {
+        let signer = FaceIDSigner()
+        signer.refuse = true
+        let (model, id) = await kiffModel(signer: signer, trial: Self.cardlessTrial)
+        let done = await model.installTrial(id)
+        XCTAssertFalse(done)
+        XCTAssertTrue(sent("POST", "/v1/tafs/depl_1/trial/install").isEmpty)
+        XCTAssertNotNil(model.openTrials[id])
+        XCTAssertNil(model.trialErrors[id], "backing out isn't an error")
+    }
+
+    /// Go back from a trial with no Card: nothing in KIFF to end, so only tafs cloud is told.
+    func testGoingBackFromATrialWithNoCardEndsNothingInKIFF() async throws {
+        let signer = RecordingSigner()
+        let (model, id) = await kiffModel(signer: signer, trial: Self.cardlessTrial)
+        StubProtocol.responses["DELETE /v1/tafs/depl_1/trial"] = (200, #"{"ended":\#(Self.ended)}"#)
+
+        let done = await model.goBackFromTrial(id)
+        XCTAssertTrue(done, model.trialErrors[id] ?? "")
+        XCTAssertTrue(signer.signed.isEmpty)
+        XCTAssertTrue(StubProtocol.sent.filter { $0.url?.path.hasPrefix("/v1/me/agent-drafts") ?? false }.isEmpty, "nothing in KIFF")
+        XCTAssertEqual(sent("DELETE", "/v1/tafs/depl_1/trial").count, 1)
+        XCTAssertNil(model.openTrials[id])
+    }
+
     /// Versions keeps one line about each ended trial.
     func testAnEndedTrialIsOneLine() throws {
         let t = try KIFFClient.decoder.decode(TafsCloud.TrialSummary.self, from: Data(Self.ended.utf8))
