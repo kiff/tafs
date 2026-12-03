@@ -115,6 +115,9 @@ to 30 days ([data.md](data.md)). The screen asks for **Allow**, or **Not now**.
   approved. The answer is `{pictures}` alone. It opens only with planque's own key (tafs cloud's secret part
   `planque_pictures`, one key or two while planque moves to a new one), which no other route takes. No key set is 503
   and a wrong one 401, and planque reads both, and anything it can't read, as no.
+  **Moving to a new key:** tafs cloud reads its secret once per container, so a key added to the part counts only once
+  tafs cloud has restarted (a deploy, or its containers recycling). Add the new key beside the old one, restart tafs cloud,
+  move planque to it, and only then drop the old one from the part.
 - **Withdraw** in Account: from then on, nothing they write reaches the model until they allow it again. A run
   already going finishes its current turn.
 - **Kept, never deleted.** A withdrawal marks the record (`withdrawn_at`) and keeps it. A new yes keeps each
