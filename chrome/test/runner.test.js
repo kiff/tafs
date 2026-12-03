@@ -120,6 +120,7 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
         }
         if (src.includes("TafsPage.read")) {
           calls.push(["page", "read"]);
+          if (shown === "unreadable") throw new Error("Frame with ID 0 was removed.");
           return [{ result: pageFor(tabs.get(o.target.tabId)) }];
         }
         // A page with the signs loaded points where it's asked (page.js `aim`); a test that wants an aim to fail says so itself.
@@ -993,6 +994,13 @@ test("after Done on a page that takes a payment, reads stay its facts only until
     assert.equal(out.error && out.error.code, "payment_page", s.op);
     assert.ok(!JSON.stringify(out).includes("12/29"), s.op);
   }
+  // A read that fails (here, the page answers nothing) keeps it: the next read is still facts only.
+  c.setPage("unreadable");
+  const failed = await r.handle(step({ id: "s4b", op: "read" }));
+  assert.ok(failed.error, JSON.stringify(failed));
+  c.setPage(PAYING);
+  const still = await r.handle(step({ id: "s4c", op: "read" }));
+  assert.equal(still.page.checkout_only, true, "a failed read never ends it");
   // The shop's confirmation page takes no payment: reads are whole again (without values).
   c.setPage({ ...FILLED, title: "Thank you", text: "Order 1234 placed", fields: [] });
   const after = await r.handle(step({ id: "s5", op: "read" }));

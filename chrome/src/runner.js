@@ -1013,8 +1013,16 @@ export class Runner {
     if (run.handedPayment) {
       if (step.op === "open") run.handedPayment = false;
       else if (["read", "read_page", "find", "view"].includes(step.op)) {
-        const out = await this.read(run, 0, { withoutEditable: true });
-        if (out && out.page && takesPayment(out.page)) {
+        let out = null;
+        try {
+          out = await this.read(run, 0, { withoutEditable: true });
+        } catch {
+          out = null;
+        }
+        // Only a read that worked, of a page that takes no payment, ends it: a read that failed (or brought no page) answers
+        // its error, or page_changed, and the next read is checked again.
+        if (!out || !out.page) return out && out.error ? out : { error: { code: "page_changed" } };
+        if (takesPayment(out.page)) {
           return step.op === "read" ? { ...out, page: checkoutOnly(out.page) } : { error: { code: "payment_page" } };
         }
         run.handedPayment = false;
