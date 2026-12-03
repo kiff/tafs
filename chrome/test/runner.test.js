@@ -1001,11 +1001,44 @@ test("after Done on a page that takes a payment, reads stay its facts only until
   c.setPage(PAYING);
   const still = await r.handle(step({ id: "s4c", op: "read" }));
   assert.equal(still.page.checkout_only, true, "a failed read never ends it");
-  // The shop's confirmation page takes no payment: reads are whole again (without values).
-  c.setPage({ ...FILLED, title: "Thank you", text: "Order 1234 placed", fields: [] });
+  // The same address showing no card field anymore still reads as facts only: only another address ends it.
+  c.setPage({ ...FILLED, text: "Card expires 12/29", fields: [] });
+  assert.equal((await r.handle(step({ id: "s4d", op: "read" }))).page.checkout_only, true, "same address: still facts only");
+  // The shop's confirmation page, at its own address: reads are whole again (without values).
+  c.setPage({ ...FILLED, url: "https://shop.example/thanks", title: "Thank you", text: "Order 1234 placed", fields: [] });
   const after = await r.handle(step({ id: "s5", op: "read" }));
   assert.equal(after.page.checkout_only, undefined);
   assert.equal(after.page.text, "Order 1234 placed");
+});
+
+test("a hand-over begun on a page with a card field keeps reads facts-only at that address, even if the field is gone at Done", async () => {
+  // The probe: at Done the same address shows no card field, but still the expiry and the code as text.
+  const c = fakeChrome({ page: FILLED });
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => 1_000_000, onHandAnswer: () => {} });
+  await r.handle(step());
+  await r.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Pay with your card, then tap Done", ref: "f1" } }));
+  const MIRROR = { ...FILLED, read_id: "rd_m", text: "Thanks. Card expires 12/29, security code 123", fields: [], controls: [] };
+  c.setPage(MIRROR);
+  await r.answerHand("run_1", "done");
+  const read = await r.handle(step({ id: "s1", op: "read" }));
+  assert.equal(read.page.checkout_only, true);
+  assert.ok(!JSON.stringify(read).includes("12/29"), JSON.stringify(read));
+  assert.equal((await r.handle(step({ id: "s2", op: "find", query: "code" }))).error.code, "payment_page");
+});
+
+test("a hand-over begun on a paying page whose Done read throws keeps the reads after it facts-only", async () => {
+  const c = fakeChrome({ page: FILLED });
+  const answers = [];
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => 1_000_000, onHandAnswer: (a) => answers.push(a) });
+  await r.handle(step());
+  await r.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Pay with your card, then tap Done", ref: "f1" } }));
+  c.setPage("unreadable");
+  await r.answerHand("run_1", "done");
+  assert.equal(answers[0].page, null, "Done goes with no page");
+  c.setPage({ ...FILLED, text: "Card expires 12/29, security code 123", fields: [] });
+  const read = await r.handle(step({ id: "s1", op: "read" }));
+  assert.equal(read.page.checkout_only, true);
+  assert.ok(!JSON.stringify(read).includes("12/29"));
 });
 
 test("Done on a checkout answers its facts only: no text, no fields, nothing a card preview copied from what was typed", async () => {

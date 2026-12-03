@@ -1007,11 +1007,12 @@ export class Runner {
     // nothing meanwhile, so what they type (a card's expiry and code that a checkout mirrors as text included) is never read.
     // A new hand-over (it ends the open one) and close still go.
     if (this.handOpen(run) && ["open", "read", "act", "read_page", "find", "view"].includes(step.op)) return { error: { code: "hand_open" } };
-    // After the person's Done on a page that takes a payment, the page may still show what they typed (a card preview's expiry
-    // and code, as page text): until the tab leaves the payment step, a read answers the checkout's facts only, and a structured
-    // read, a find or a look is refused (`payment_page`). An open, or a read of a page that no longer takes a payment, ends it.
+    // After the person's Done answered a page's facts only, the page may still show what they typed (a card preview's expiry
+    // and code, as page text): while the tab is still at that address, a read answers the checkout's facts only, and a
+    // structured read, a find or a look is refused (`payment_page`), whatever the page looks like now. Only an open, or a read
+    // that worked of another address (the shop's confirmation), ends it; a read that fails keeps it.
     if (run.handedPayment) {
-      if (step.op === "open") run.handedPayment = false;
+      if (step.op === "open") run.handedPayment = null;
       else if (["read", "read_page", "find", "view"].includes(step.op)) {
         let out = null;
         try {
@@ -1019,13 +1020,11 @@ export class Runner {
         } catch {
           out = null;
         }
-        // Only a read that worked, of a page that takes no payment, ends it: a read that failed (or brought no page) answers
-        // its error, or page_changed, and the next read is checked again.
         if (!out || !out.page) return out && out.error ? out : { error: { code: "page_changed" } };
-        if (takesPayment(out.page)) {
+        if (out.page.url === run.handedPayment.url) {
           return step.op === "read" ? { ...out, page: checkoutOnly(out.page) } : { error: { code: "payment_page" } };
         }
-        run.handedPayment = false;
+        run.handedPayment = null;
       }
     }
     if (step.op === "open") run.taken.clear();
@@ -1140,10 +1139,14 @@ export class Runner {
       // card field on the page itself (a checkout with no single total still has one), or a hand-over that began on any of those.
       if (read.page && (takesPayment(read.page) || takesPayment(handedOn))) {
         page = checkoutOnly(read.page);
-        run.handedPayment = takesPayment(read.page);
+        // Whenever Done answered facts only, the reads after it stay so at this address (dispatch).
+        run.handedPayment = { url: read.page.url };
       } else if (read.page) page = withoutValues(read.page);
+      else if (takesPayment(handedOn)) run.handedPayment = { url: handedOn.url };
     } catch {
-      // The page couldn't be read back: Done still goes to the taf, with no page, and it reads again.
+      // The page couldn't be read back: Done still goes to the taf, with no page, and it reads again. A hand-over that began
+      // on a page taking a payment keeps the reads after it to that page's facts all the same.
+      if (takesPayment(handedOn)) run.handedPayment = { url: handedOn.url };
     }
     this.endHand(run, "done", page);
     this.record(run, { op: "hand", kind: "done" });
