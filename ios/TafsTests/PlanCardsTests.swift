@@ -57,12 +57,15 @@ final class PlanCardsTests: XCTestCase {
         let older = try XCTUnwrap(page.range(of: "} else if let store = model.usage?.store, !model.plansOffered.isEmpty {"))
         XCTAssertTrue(cards.lowerBound < older.lowerBound)
         let model = try String(contentsOf: views.appendingPathComponent("App/AppModel.swift"), encoding: .utf8)
-        XCTAssertTrue(model.contains("guard item.kind == .plan, item.buy, let product = item.product,"))
         // Done only when KIFF's offering, read again, marks that very plan current: a tier change from Solo reads Solo
         // before it's bought, so "the plan is Solo" proves nothing.
         XCTAssertTrue(model.contains("guard offering?.plans.first(where: \\.current)?.id == item.id else {"))
         let view = try String(contentsOf: views.appendingPathComponent("Views/PlanCards.swift"), encoding: .utf8)
         XCTAssertTrue(view.contains("} else if plan.buy, let product {"), "a Choose only where KIFF says it can be bought")
-        XCTAssertTrue(view.contains("} else if let elsewhere = offering.billedElsewhere {"), "KIFF's line where another store bills the plan")
+        // Another store bills the plan: no Choose whatever `buy` says, decided from `billed_by`; KIFF's line only shown.
+        let elsewhere = try XCTUnwrap(view.range(of: "} else if offering.billedByAnother {"))
+        let buy = try XCTUnwrap(view.range(of: "} else if plan.buy, let product {"))
+        XCTAssertTrue(elsewhere.lowerBound < buy.lowerBound, "billed elsewhere is checked before Choose")
+        XCTAssertTrue(model.contains("guard item.kind == .plan, item.buy, let product = item.product, offering?.billedByAnother == false,"))
     }
 }

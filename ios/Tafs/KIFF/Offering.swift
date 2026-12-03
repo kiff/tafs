@@ -112,6 +112,9 @@ struct Offering: Decodable, Equatable {
 
     /// The channel this was read for (`apple`).
     let channel: String
+    /// The store that bills purchases in this channel (`apple` on the App Store's channel); the channel's own name when
+    /// KIFF doesn't say.
+    var store: String? = nil
     /// Who bills the account's plan (`stripe`, `apple`, `google`, `contract`); nil with no plan.
     var billedBy: String? = nil
     /// The store's subscriptions page, when this channel's store bills the plan: only an https page.
@@ -120,7 +123,7 @@ struct Offering: Decodable, Equatable {
     var items: [Item] = []
     var words = Words()
 
-    enum CodingKeys: String, CodingKey { case channel, items, words; case billedBy = "billed_by", manageURL = "manage_url" }
+    enum CodingKeys: String, CodingKey { case channel, store, items, words; case billedBy = "billed_by", manageURL = "manage_url" }
 
     init(channel: String, items: [Item] = [], words: Words = Words()) {
         self.channel = channel; self.items = items; self.words = words
@@ -132,6 +135,7 @@ struct Offering: Decodable, Equatable {
             throw DecodingError.dataCorrupted(.init(codingPath: c.codingPath, debugDescription: "an offering with no channel"))
         }
         self.init(channel: channel)
+        store = Offering.text(c, .store)
         billedBy = Offering.text(c, .billedBy)
         manageURL = Offering.text(c, .manageURL).flatMap(URL.init(string:)).flatMap { $0.scheme == "https" && $0.host != nil ? $0 : nil }
         var seen = Set<String>()
@@ -146,7 +150,19 @@ struct Offering: Decodable, Equatable {
     var packs: [Item] { items.filter { $0.kind == .pack } }
     /// The plan a plan screen opens on: KIFF's featured one, else the first listed; nil with no plan.
     var opening: Item? { plans.first(where: \.featured) ?? plans.first }
-    /// Another channel bills the plan: its line takes the plans' buttons' place, and no plan is bought here.
+    /// Another store bills the account's plan, decided from `billed_by` against this channel's own store alone (never from
+    /// whether KIFF sent a line for it): then no plan is bought or changed here, whatever `buy` or `change` say.
+    var billedByAnother: Bool {
+        guard let billedBy else { return false }
+        return billedBy != Self.biller(of: store ?? channel)
+    }
+
+    /// Who bills purchases made in a channel, as `billed_by` names it: the App Store on `apple`, Google Play on `google`,
+    /// Stripe on kiff.dev (`web`). A channel this app doesn't know bills nothing, so a plan billed anywhere is elsewhere.
+    static func biller(of channel: String) -> String? {
+        ["apple": "apple", "google": "google", "web": "stripe"][channel]
+    }
+    /// KIFF's line for that, drawn in the plans' buttons' place: display only, never what decides it.
     var billedElsewhere: String? { words.billedElsewhere }
     /// Every App Store product this channel names, once each, in KIFF's order: what StoreKit is asked for.
     var products: [String] {

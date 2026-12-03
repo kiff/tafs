@@ -92,8 +92,11 @@ struct PlanCards: View {
         if plan.current {
             Text(Words.Plans.current).scaledFont(15, weight: .semibold).foregroundColor(Theme.ok)
                 .accessibilityIdentifier("plans.current.\(plan.id)")
-        } else if let elsewhere = offering.billedElsewhere {
-            Text(verbatim: elsewhere).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+        } else if offering.billedByAnother {
+            // Another store bills the plan: no Choose here, whatever `buy` says; KIFF's line where it sent one.
+            if let elsewhere = offering.billedElsewhere {
+                Text(verbatim: elsewhere).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+            }
         } else if plan.buy, let product {
             let title = Words.Plans.choosePrice(plan: plan.name, price: product.displayPrice)
             // The free trial beside Choose, where the App Store gives this person one, as the earlier page did.

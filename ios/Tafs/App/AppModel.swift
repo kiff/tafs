@@ -5006,7 +5006,7 @@ final class AppModel: ObservableObject {
     /// change from Solo reads Solo before it's bought); anything else keeps the page with its message.
     @discardableResult
     func subscribe(_ item: Offering.Item) async -> Bool {
-        guard item.kind == .plan, item.buy, let product = item.product,
+        guard item.kind == .plan, item.buy, let product = item.product, offering?.billedByAnother == false,
               offering?.plans.contains(where: { $0.id == item.id && $0.buy }) == true else { return false }
         guard await buy(product, request: nil) == .done else { return false }
         guard offering?.plans.first(where: \.current)?.id == item.id else {

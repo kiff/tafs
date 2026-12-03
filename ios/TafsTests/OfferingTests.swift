@@ -78,6 +78,22 @@ final class OfferingTests: XCTestCase {
         }
     }
 
+    /// "Billed elsewhere" is decided from `billed_by` against the channel's own biller alone, never from KIFF's line: the
+    /// App Store's plan bills on `apple`, Google Play's on `google`, Stripe's on `web`. Every contract file reads as it says.
+    func testBilledElsewhereIsDecidedFromBilledByAlone() throws {
+        let expected = ["apple": false, "apple-billed-elsewhere": true, "google": false, "none": false,
+                        "web": false, "web-billed-elsewhere": true, "web-no-plan": false]
+        for (name, elsewhere) in expected {
+            XCTAssertEqual(try contract(name).billedByAnother, elsewhere, name)
+        }
+        // Billed by Google Play, read on the App Store, with `buy` and `change` left on and no words line: still elsewhere.
+        let o = try offering(#"{"channel":"apple","store":"apple","billed_by":"google","items":[{"id":"solo_plus","kind":"plan","name":"Solo Plus","line":"3,000 credits a month","credits":3000,"buy":true,"change":"upgrade","product":"p.plus"}]}"#)
+        XCTAssertTrue(o.billedByAnother)
+        XCTAssertNil(o.billedElsewhere, "no line, and it's elsewhere all the same")
+        XCTAssertTrue(try offering(#"{"channel":"apple","billed_by":"stripe","items":[]}"#).billedByAnother, "no store: the channel's own biller")
+        XCTAssertFalse(try offering(#"{"channel":"apple","billed_by":"apple","items":[]}"#).billedByAnother)
+    }
+
     /// With no plan featured (Solo Plus not listed), the screen opens on the first plan.
     func testWithNoFeaturedPlanItOpensOnTheFirst() throws {
         let o = try offering(#"{"channel":"apple","items":[{"id":"solo","kind":"plan","name":"Solo","line":"500 credits a month","credits":500},{"id":"solo_max","kind":"plan","name":"Solo Max","line":"12,000 credits a month","credits":12000}]}"#)
