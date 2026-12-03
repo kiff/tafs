@@ -227,6 +227,8 @@ export const ptBR: Words = {
   health_dropped: "Uma execução agendada parou no meio, e aquilo em que estava trabalhando não voltará a ser tentado",
   health_all_failed: (n) => `Suas últimas ${n} execuções falharam`,
   health_retrying: "Sua última execução não terminou, e seu trabalho passa para a próxima execução",
+  pay_outcome_alert: "O resultado de um pagamento chegou.",
+  pay_check_alert: "Confira um pagamento.",
   health_alert: (line) => `${line}. Abra para ver por quê.`,
   health_do_connection: "Verifique a conexão do app.",
   check_why_access: (app) => `${app ?? "O app"} recusou a leitura: volte a conectá-lo com uma conta que possa ler.`,

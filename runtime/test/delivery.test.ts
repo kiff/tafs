@@ -106,6 +106,18 @@ describe("a taf's results reach their destination, checked by tafs cloud (result
     expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
   });
 
+  it("delivers nothing for a pay's outcome turn: it says a line in its chat, offered no tool", async () => {
+    const w = world([SHEET, TO_INV]);
+    const run = await w.ran(RAE, "Not bought: the shop didn't take the order.", []);
+    Object.assign(run, { source: "pay:inv_1" });
+    w.at(new Date(NOW.getTime() + 11 * 60_000));
+    await sweepDeliveries(w.deps);
+    const work = await w.call("GET", `/v1/tafs/${RAE}/work`);
+    expect(work.body.requests[0].deliveries ?? []).toEqual([]);
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
+    expect(w.pushed).toEqual([]);
+  });
+
   it("retries once itself after a short wait, then tells the managers once, with Send again and Coach's words", async () => {
     const w = world();
     const run = await w.ran(RAE, "Refunded 3 orders, but the sheet refused the row.", [{ tool: "sheets_append_k3", is_error: true }]);

@@ -14,14 +14,14 @@
  * The 5-minute rule sends one event per group (`GROUPS`), each its own invocation with its own
  * timeout, run side by side; `{"sweep":"deletions"}` still runs every sweep in one.
  */
-import { type Deps, sweepBriefs, sweepConsent, sweepDeletions, sweepDeliveries, sweepFailingSchedules, sweepFirstRuns, sweepHandOvers, sweepHealth, sweepHeld, sweepLate, sweepMissionLog, sweepReplies, sweepStaleCoach, sweepYourSteps } from "./handler.js";
+import { type Deps, sweepBriefs, sweepConsent, sweepDeletions, sweepDeliveries, sweepFailingSchedules, sweepFirstRuns, sweepHandOvers, sweepHealth, sweepHeld, sweepLate, sweepMissionLog, sweepPays, sweepReplies, sweepStaleCoach, sweepYourSteps } from "./handler.js";
 
 export type Sweep = [name: string, run: (d: Deps) => Promise<unknown>];
 
 /** The 5-minute sweep's sweeps, in order (tick.ts). */
 export const SWEEPS: Sweep[] = [
   ["deletions", sweepDeletions], ["handovers", sweepHandOvers], ["replies", sweepReplies], ["deliveries", sweepDeliveries],
-  ["failing", sweepFailingSchedules], ["health", sweepHealth], ["held", sweepHeld], ["late", sweepLate], ["your_steps", sweepYourSteps],
+  ["failing", sweepFailingSchedules], ["health", sweepHealth], ["held", sweepHeld], ["late", sweepLate], ["your_steps", sweepYourSteps], ["pays", sweepPays],
   ["consent", sweepConsent], ["first_runs", sweepFirstRuns], ["stale_coach", sweepStaleCoach], ["mission_log", sweepMissionLog], ["briefs", sweepBriefs],
 ];
 
@@ -33,7 +33,7 @@ export const SWEEPS: Sweep[] = [
 export const GROUPS: Record<string, readonly string[]> = {
   "tick-1": ["deletions", "handovers", "replies", "deliveries"],
   "tick-2": ["failing", "health"],
-  "tick-3": ["late", "your_steps"],
+  "tick-3": ["late", "your_steps", "pays"],
   // held and consent both replay an account's held door messages (replayHeld): one group, so never side by side.
   "tick-4": ["held", "consent", "first_runs"],
   "tick-5": ["stale_coach", "mission_log", "briefs"],

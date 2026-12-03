@@ -1,0 +1,390 @@
+import { describe, expect, it } from "vitest";
+import type { PayView, Run } from "../src/cloud/agents.js";
+import { type Deps, sweepPays, type Taf } from "../src/cloud/handler.js";
+import { ownerWords } from "../src/cloud/improve.js";
+import { PAY_FIRST_MS, PAY_LAST_MS, PAY_LINE_KINDS, PAY_LINES, PAY_LOOK_MS, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, payStep, payViewOf, readsNow, shopOf } from "../src/cloud/payoutcome.js";
+import { FULL_LANGUAGES } from "../src/cloud/words/index.js";
+import { memoryCoach } from "./fakes.js";
+
+const MIN = 60_000;
+const view = (v: Partial<PayView>): PayView => ({ proposal: "inv_1", status: "sending", asked: false, ...v });
+
+describe("a pay's outcome: when it's read, and what's said", () => {
+  it("reads every sweep from +4 minutes for a day, so a missed sweep loses nothing", () => {
+    const at = (m: number) => readsNow(m * MIN);
+    expect([0, 3.9, 4, 9, 16, 21, 60, 23 * 60, 24 * 60, 30 * 60].map(at)).toEqual([false, false, true, true, true, true, true, true, false, false]);
+    expect(PAY_FIRST_MS).toBeLessThan(PAY_LOOK_MS);
+    expect(PAY_LOOK_MS).toBeLessThan(PAY_LAST_MS);
+  });
+
+  it("says captured, differs and not bought as final, authorized and no money word as bought, both with a push, and the rest as interim", () => {
+    const early = 5 * MIN, late = 17 * MIN;
+    const final = (line: string, push = true) => ({ act: true, line, push, slot: "final" });
+    const bought = (line: string) => ({ act: true, line, push: true, slot: "bought" });
+    const interim = (line: string) => ({ act: true, line, push: false, slot: "interim" });
+    expect(payStep(view({ status: "done", money: "captured" }), early)).toEqual(final("captured"));
+    expect(payStep(view({ status: "done", money: "differs" }), early)).toEqual(final("differs"));
+    expect(payStep(view({ status: "refused_by_tool" }), early)).toEqual(final("not_bought"));
+    // Authorized is before the shop captures, and an over-capture can only come then: it's said, and the reads go on.
+    expect(payStep(view({ status: "done", money: "authorized" }), early)).toEqual(bought("authorized"));
+    expect(payStep(view({ status: "done" }), early)).toEqual(bought("bought"));
+    expect(payStep(view({ status: "unknown", asked: true }), early)).toEqual(interim("asked"));
+    // No settled word: nothing before +16, then look in the Record, whatever the read gave (a failed read included).
+    for (const v of [view({ status: "unknown" }), view({ status: "sending" }), undefined]) {
+      expect(payStep(v, early)).toEqual({ act: false });
+      expect(payStep(v, late)).toEqual(interim("look"));
+    }
+    // After "Bought": captured settles it with no second push, differs is still said with its push, and nothing interim is.
+    expect(payStep(view({ status: "done", money: "captured" }), late, true)).toEqual(final("settled", false));
+    expect(payStep(view({ status: "done", money: "differs" }), late, true)).toEqual(final("differs"));
+    for (const v of [view({ status: "done", money: "authorized" }), view({ status: "done" }), view({ status: "unknown", asked: true }), view({ status: "sending" }), undefined]) {
+      expect(payStep(v, late, true)).toEqual({ act: false });
+    }
+    // A word that isn't KIFF's reads as no word, so a later change upstream never reaches the owner as a broken line.
+    for (const v of [{ status: "settled" }, { status: "done", money: "refunded" }, { status: 3 }, null]) {
+      expect(payViewOf(v as unknown as PayView)).toBeUndefined();
+      expect(payStep(v as unknown as PayView, early)).toEqual({ act: false });
+      expect(payStep(v as unknown as PayView, late)).toEqual(interim("look"));
+    }
+  });
+
+  it("takes a run's checkout pays by their invocation, and no other call", () => {
+    const run = { done: [
+      { tool: "browse_pay", invocation: "inv_1", input: { url: "https://www.shop.example/checkout" } },
+      { tool: "browse_pay_k3f9", invocation: "inv_2", input: {} },
+      { tool: "browse_pay" },
+      { tool: "refund_charge", invocation: "inv_3" },
+    ] } as unknown as Run;
+    expect(paysOf(run).map((p) => p.proposal)).toEqual(["inv_1", "inv_2"]);
+    expect(shopOf({ url: "https://www.Shop.example/checkout?x=1" })).toBe("shop.example");
+    expect(shopOf({ url: "not a url" })).toBeUndefined();
+    expect(shopOf(undefined)).toBeUndefined();
+    expect(payLine("not_bought", undefined, "en")).toBe("Not bought: the shop didn't take the order.");
+    expect(payLine("captured", "shop.example", "en")).toContain("Bought: shop.example took the order");
+  });
+
+  it("has its own eight lines in every full language, each naming the shop once, and the words for an unnamed one", () => {
+    const kinds = PAY_LINE_KINDS;
+    for (const lang of FULL_LANGUAGES) {
+      const own = PAY_LINES[lang];
+      expect(own, lang).toBeDefined();
+      expect(Object.keys(own!.lines).sort(), lang).toEqual([...kinds].sort());
+      expect(own!.theShop.trim(), lang).not.toBe("");
+      for (const k of kinds) {
+        const line = payLine(k, "shop.example", lang);
+        expect(line.split("shop.example").length - 1, `${lang} ${k}`).toBe(1);
+        if (lang !== "en") expect(line, `${lang} ${k}`).not.toBe(payLine(k, "shop.example", "en"));
+        expect(payLine(k, undefined, lang), `${lang} ${k}`).toContain(own!.theShop);
+        expect(payLineIn(payInput("inv_1", line)), `${lang} ${k}`).toBe(line);
+      }
+      // A shop's name is put in as it is, never read as a pattern.
+      expect(payLine("bought", "$&.example", lang)).toContain("$&.example");
+    }
+  });
+
+  it("carries the fixed line in the turn's input, hidden from the chat, and shows it whenever the turn's words lack it", () => {
+    const line = payLine("differs", "shop.example", "en");
+    const input = payInput("inv_1", line);
+    expect(payLineIn(input)).toBe(line);
+    expect(payLineIn(`The owner says: ${input}`)).toBeUndefined();
+    expect(payLineIn("[kiff pay outcome inv_1] no line here")).toBeUndefined();
+    expect(payProposalIn(input)).toBe("inv_1");
+    expect(payProposalIn("[kiff pay outcome ] x")).toBeUndefined();
+    expect(payProposalIn("[kiff pay outcome a b] x")).toBeUndefined();
+    // ownerWords leaves it as it is: only the chat view hides it, and only for a turn the sweep started.
+    expect(ownerWords(input)).toBe(input);
+    expect(input).not.toMatch(/[€$£]|\d+[.,]\d\d/);
+  });
+});
+
+const T = "t_acme";
+const RAE = "taf-aaaa0000000000000000";
+const NOW = new Date("2026-12-03T15:00:00Z");
+
+/** A taf that can pay a checkout, one ended run with one checkout pay, and a KIFF answer per proposal. */
+function sweepWorld(o: { ended?: number; status?: string; taf?: Partial<Taf>; halted?: boolean } = {}) {
+  const taf: Taf = { id: RAE, name: "Rae", job: "buying", kiffAgent: "rae", nameClaim: "c", created: "2026-11-01T09:00:00Z", tools: ["browse_pay"], ...o.taf };
+  const run = {
+    id: "run_1", agent: RAE, session: "ses_1", status: o.status ?? "COMPLETED", trigger: "", cost_micro_usd: 0, turns: 1, created: NOW.toISOString(),
+    updated: new Date(NOW.getTime() - (o.ended ?? 5) * MIN).toISOString(),
+    done: [{ tool: "browse_pay", invocation: "inv_1", input: { url: "https://shop.example/pay" } }, { tool: "search", invocation: "inv_9" }],
+  } as unknown as Run;
+  const pays = new Map<string, PayView | Error>();
+  const read: string[] = [];
+  const started: Array<{ input: string; at: unknown }> = [];
+  const startFails: Error[] = [];
+  const pushed: unknown[] = [];
+  const listed: string[] = [];
+  const recent = { runs: [run] as Run[] };
+  const coach = memoryCoach(() => NOW);
+  const deps = {
+    now: () => NOW,
+    coach,
+    tafs: { tenants: async () => [T], list: async () => [taf] },
+    agents: {
+      runs: async (_t: string, a: string) => { listed.push(a); return recent.runs; },
+      getRun: async (_t: string, _a: string, id: string) => { if (id !== run.id) throw new Error("no such run"); return run; },
+      payOf: async (_t: string, _a: string, _r: string, p: string) => {
+        read.push(p);
+        const v = pays.get(p);
+        if (v instanceof Error) throw v;
+        return v;
+      },
+      halted: async () => ({ halted: o.halted ?? false }),
+      startRun: async (_t: string, _a: string, input: string, at: unknown) => {
+        const err = startFails.shift();
+        if (err) throw err;
+        started.push({ input, at });
+        return { id: "run_2" };
+      },
+    },
+    push: { get: async () => ({ devices: [{ token: "a".repeat(64), answers: true }], secrets: [] }), removeDevice: async () => undefined },
+    apns: { send: async (_d: unknown, n: unknown) => { pushed.push(n); return "sent" as const; } },
+  } as unknown as Deps;
+  const at = (m: number) => { Object.assign(run, { updated: new Date(NOW.getTime() - m * MIN).toISOString() }); };
+  return { deps, pays, read, started, startFails, pushed, run, coach, at, taf, listed, recent };
+}
+
+describe("the pays sweep", () => {
+  it("says a done pay once, in its own chat with no tool, with a push that names no amount and no shop", async () => {
+    const w = sweepWorld();
+    w.pays.set("inv_1", view({ status: "done", money: "captured" }));
+    expect(await sweepPays(w.deps)).toEqual([{ tenant: T, taf: RAE, proposal: "inv_1", line: "captured", push: true, said: true }]);
+    expect(w.read).toEqual(["inv_1"]);
+    expect(w.started).toHaveLength(1);
+    expect(w.started[0]!.at).toEqual({ session: "ses_1", noTools: true, dedupKey: "pay:inv_1:final", source: "pay:inv_1" });
+    expect(payLineIn(w.started[0]!.input)).toBe(payLine("captured", "shop.example", "en"));
+    expect(w.pushed).toHaveLength(1);
+    const body = JSON.stringify(w.pushed[0]);
+    expect(body).toContain("A payment's outcome is in.");
+    expect(body).not.toContain("shop.example");
+    // The next sweep: settled, so it isn't read again.
+    expect(await sweepPays(w.deps)).toEqual([]);
+    expect(w.started).toHaveLength(1);
+    expect(w.read).toEqual(["inv_1"]);
+  });
+
+  it("keeps reading past a missed window, says look once from +16, then the settled outcome once, with its push", async () => {
+    const w = sweepWorld({ ended: 5 });
+    w.pays.set("inv_1", view({ status: "sending" }));
+    expect(await sweepPays(w.deps)).toEqual([]);
+    // A missed sweep at +16 loses nothing: at +40, still sending, look is said once with no push.
+    w.at(40);
+    expect((await sweepPays(w.deps)).map((s) => [s.line, s.push])).toEqual([["look", false]]);
+    w.at(45);
+    expect(await sweepPays(w.deps)).toEqual([]);
+    // Settled two hours on: said, with its push, and the reads stop.
+    w.pays.set("inv_1", view({ status: "done", money: "captured" }));
+    w.at(120);
+    expect((await sweepPays(w.deps)).map((s) => [s.line, s.push])).toEqual([["captured", true]]);
+    expect(w.started.map((s) => payLineIn(s.input))).toEqual([payLine("look", "shop.example", "en"), payLine("captured", "shop.example", "en")]);
+    expect(w.pushed).toHaveLength(1);
+    const reads = w.read.length;
+    w.at(125);
+    await sweepPays(w.deps);
+    expect(w.read).toHaveLength(reads);
+    // A day on, nothing is read at all.
+    const old = sweepWorld({ ended: 24 * 60 + 1 });
+    old.pays.set("inv_1", view({ status: "done", money: "captured" }));
+    expect(await sweepPays(old.deps)).toEqual([]);
+    expect(old.read).toEqual([]);
+  });
+
+  it("frees the claim and pushes nothing when the turn doesn't start, so the next sweep says it", async () => {
+    const w = sweepWorld();
+    w.pays.set("inv_1", view({ status: "refused_by_tool" }));
+    w.startFails.push(new Error("kiff/agents is down"));
+    expect(await sweepPays(w.deps)).toEqual([]);
+    expect(w.pushed).toEqual([]);
+    expect(await w.coach.get(payKeys.settled(T, "inv_1"))).toBeUndefined();
+    expect((await sweepPays(w.deps)).map((s) => s.line)).toEqual(["not_bought"]);
+    expect(w.started).toHaveLength(1);
+    expect(w.pushed).toHaveLength(1);
+  });
+
+  it("says a payment that differs from what was authorized as one to check, never as gone through", async () => {
+    const w = sweepWorld();
+    w.pays.set("inv_1", view({ status: "done", money: "differs" }));
+    expect((await sweepPays(w.deps)).map((s) => [s.line, s.push])).toEqual([["differs", true]]);
+    const said = payLineIn(w.started[0]!.input)!;
+    expect(said).toMatch(/^Check this payment: shop\.example took a payment that doesn't match what was authorized on the card\./);
+    expect(said).not.toContain("went through");
+    expect(said).not.toMatch(/^Bought/);
+    expect(JSON.stringify(w.pushed[0])).toContain("Check a payment.");
+  });
+
+  it("says a done pay with no money word as bought, and nothing about the money", async () => {
+    const w = sweepWorld();
+    w.pays.set("inv_1", view({ status: "done" }));
+    expect((await sweepPays(w.deps)).map((s) => [s.line, s.push])).toEqual([["bought", true]]);
+    expect(payLineIn(w.started[0]!.input)).toBe("Bought: shop.example took the order. Look in the Record for its payment.");
+    expect(JSON.stringify(w.pushed[0])).toContain("A payment's outcome is in.");
+  });
+
+  it("acts once when two sweeps read the same pay at once", async () => {
+    const w = sweepWorld();
+    w.pays.set("inv_1", view({ status: "refused_by_tool" }));
+    const [a, b] = await Promise.all([sweepPays(w.deps), sweepPays(w.deps)]);
+    expect(a.length + b.length).toBe(1);
+    expect(w.started).toHaveLength(1);
+    expect(w.pushed).toHaveLength(1);
+  });
+
+  it("records nothing before +16 when the read fails or KIFF has no word, so the next read tries again", async () => {
+    const w = sweepWorld();
+    w.pays.set("inv_1", new Error("kiff is down"));
+    expect(await sweepPays(w.deps)).toEqual([]);
+    w.pays.delete("inv_1");
+    expect(await sweepPays(w.deps)).toEqual([]);
+    w.pays.set("inv_1", view({ status: "done", money: "authorized" }));
+    expect((await sweepPays(w.deps)).map((s) => s.line)).toEqual(["authorized"]);
+  });
+
+  it("says look at +16 when the read fails or KIFF has no word, with no push", async () => {
+    const w = sweepWorld({ ended: 17 });
+    w.pays.set("inv_1", new Error("kiff is down"));
+    expect(await sweepPays(w.deps)).toEqual([{ tenant: T, taf: RAE, proposal: "inv_1", line: "look", push: false, said: true }]);
+    expect(w.pushed).toEqual([]);
+  });
+
+  it("says KIFF asked the owner with no push of its own", async () => {
+    const w = sweepWorld();
+    w.pays.set("inv_1", view({ status: "unknown", asked: true }));
+    expect((await sweepPays(w.deps)).map((s) => [s.line, s.push])).toEqual([["asked", false]]);
+    expect(w.pushed).toEqual([]);
+  });
+
+  it("reads nothing before +4, after a day, or for a run still going", async () => {
+    for (const w of [sweepWorld({ ended: 2 }), sweepWorld({ ended: 24 * 60 + 5 }), sweepWorld({ status: "RUNNING" })]) {
+      w.pays.set("inv_1", view({ status: "done", money: "captured" }));
+      expect(await sweepPays(w.deps)).toEqual([]);
+      expect(w.read).toEqual([]);
+    }
+  });
+
+  it("says a pay's outcome to a paused taf", async () => {
+    const w = sweepWorld({ taf: { paused: true } as Partial<Taf> });
+    w.pays.set("inv_1", view({ status: "done", money: "captured" }));
+    expect((await sweepPays(w.deps)).map((s) => s.line)).toEqual(["captured"]);
+    expect(w.started).toHaveLength(1);
+    expect(w.pushed).toHaveLength(1);
+  });
+
+  it("keeps a pay open by its run, so a pay tool removed since, or a busy taf's older run, still hears it", async () => {
+    // First seen before its first read: kept open by the run's id.
+    const w = sweepWorld({ ended: 2 });
+    w.pays.set("inv_1", view({ status: "done", money: "captured" }));
+    expect(await sweepPays(w.deps)).toEqual([]);
+    expect(w.read).toEqual([]);
+    // The pay tool is removed, and the run has left the taf's last 20: it's read by its id.
+    w.taf.tools = ["search"];
+    w.recent.runs = [];
+    w.at(6);
+    expect((await sweepPays(w.deps)).map((s) => s.line)).toEqual(["captured"]);
+    expect(w.listed).toHaveLength(1);
+    expect(w.pushed).toHaveLength(1);
+  });
+
+  it("writes nothing back after a failed read of the open pays, so a pay outside the last 20 runs is still read", async () => {
+    const w = sweepWorld({ ended: 2 });
+    const openKey = payKeys.open(T, RAE);
+    const ended = w.run.updated;
+    await w.coach.put(openKey, [{ run: "run_1", ended }], new Date(NOW.getTime() + 3600_000));
+    // run_1 has left the taf's last 20 runs, and a new paying run is in them.
+    const fresh = { ...w.run, id: "run_3", updated: new Date(NOW.getTime() - MIN).toISOString(),
+      done: [{ tool: "browse_pay", invocation: "inv_3", input: { url: "https://shop.example/pay" } }] } as unknown as Run;
+    w.recent.runs = [fresh];
+    const agents = (w.deps as unknown as { agents: { getRun: (t: string, a: string, id: string) => Promise<Run> } }).agents;
+    agents.getRun = async (_t, _a, id) => { if (id === "run_1") return w.run; if (id === "run_3") return fresh; throw new Error("no such run"); };
+    const get = w.coach.get.bind(w.coach);
+    let fails = 1;
+    w.coach.get = (async (key: string) => { if (key === openKey && fails-- > 0) throw new Error("store is down"); return get(key); }) as typeof w.coach.get;
+    w.pays.set("inv_1", view({ status: "done", money: "captured" }));
+    expect(await sweepPays(w.deps)).toEqual([]);
+    // The stored list is as it was: the failed read wrote nothing back.
+    expect(await get(openKey)).toEqual([{ run: "run_1", ended }]);
+    // The next sweep reads the old pay by its id, and notes the new one.
+    w.at(6);
+    expect((await sweepPays(w.deps)).map((s) => [s.proposal, s.line])).toEqual([["inv_1", "captured"]]);
+    expect(await get(openKey)).toEqual([{ run: "run_1", ended }, { run: "run_3", ended: fresh.updated }]);
+  });
+
+  it("writes the open pays back pruned, so a busy taf's list never grows past a day's pays", async () => {
+    const w = sweepWorld({ ended: 2 });
+    const stale = Array.from({ length: 50 }, (_, i) => ({ run: `run_old_${i}`, ended: new Date(NOW.getTime() - (25 * 60 + i) * MIN).toISOString() }));
+    await w.coach.put(payKeys.open(T, RAE), stale, new Date(NOW.getTime() + 3600_000));
+    await sweepPays(w.deps);
+    expect(await w.coach.get(payKeys.open(T, RAE))).toEqual([{ run: "run_1", ended: w.run.updated }]);
+    // A day on, the pay leaves the list, and an empty list is removed.
+    w.at(24 * 60 + 10);
+    await w.coach.put(payKeys.open(T, RAE), [{ run: "run_1", ended: w.run.updated }], new Date(NOW.getTime() + 3600_000));
+    await sweepPays(w.deps);
+    expect(await w.coach.get(payKeys.open(T, RAE))).toBeUndefined();
+  });
+
+  it("lists no runs for a taf with no checkout pay tool and no open pay", async () => {
+    const w = sweepWorld({ taf: { tools: ["search"] } });
+    w.pays.set("inv_1", view({ status: "done", money: "captured" }));
+    expect(await sweepPays(w.deps)).toEqual([]);
+    expect(w.listed).toEqual([]);
+    expect(w.read).toEqual([]);
+  });
+
+  it("says an authorized pay as bought with its push, keeps reading, and says a later over-capture to check, with its push", async () => {
+    const w = sweepWorld({ ended: 5 });
+    w.pays.set("inv_1", view({ status: "done", money: "authorized" }));
+    expect((await sweepPays(w.deps)).map((s) => [s.line, s.push])).toEqual([["authorized", true]]);
+    // Still authorized, then a failed read past +16: nothing more is said, and nothing says "can't tell yet" after "Bought".
+    w.at(10);
+    expect(await sweepPays(w.deps)).toEqual([]);
+    w.pays.set("inv_1", new Error("kiff is down"));
+    w.at(20);
+    expect(await sweepPays(w.deps)).toEqual([]);
+    // The shop captures more than was authorized: said, with its push, and the reads stop.
+    w.pays.set("inv_1", view({ status: "done", money: "differs" }));
+    w.at(40);
+    expect((await sweepPays(w.deps)).map((s) => [s.line, s.push])).toEqual([["differs", true]]);
+    expect(w.started.map((s) => (s.at as { dedupKey: string }).dedupKey)).toEqual(["pay:inv_1:bought", "pay:inv_1:final"]);
+    expect(w.pushed).toHaveLength(2);
+    expect(JSON.stringify(w.pushed[1])).toContain("Check a payment.");
+    const reads = w.read.length;
+    w.at(45);
+    expect(await sweepPays(w.deps)).toEqual([]);
+    expect(w.read).toHaveLength(reads);
+  });
+
+  it("says an authorized pay captured later as settled, with no second push", async () => {
+    const w = sweepWorld({ ended: 5 });
+    w.pays.set("inv_1", view({ status: "done", money: "authorized" }));
+    await sweepPays(w.deps);
+    w.pays.set("inv_1", view({ status: "done", money: "captured" }));
+    w.at(90);
+    expect((await sweepPays(w.deps)).map((s) => [s.line, s.push])).toEqual([["settled", false]]);
+    expect(payLineIn(w.started[1]!.input)).toBe("The payment went through: shop.example received it. Its amount is in the Record.");
+    expect(w.pushed).toHaveLength(1);
+    expect(await w.coach.get(payKeys.settled(T, "inv_1"))).toBe(true);
+  });
+
+  it("pushes a halted taf's settled outcome with no turn, says nothing interim, and does nothing for a removed taf", async () => {
+    const halted = sweepWorld({ halted: true });
+    halted.pays.set("inv_1", view({ status: "unknown", asked: true }));
+    expect(await sweepPays(halted.deps)).toEqual([]);
+    halted.pays.set("inv_1", view({ status: "done", money: "captured" }));
+    expect(await sweepPays(halted.deps)).toEqual([{ tenant: T, taf: RAE, proposal: "inv_1", line: "captured", push: true, said: false }]);
+    expect(halted.started).toEqual([]);
+    expect(halted.pushed).toHaveLength(1);
+    // Authorized, on a halted taf: pushed alone, and a later capture settles it with nothing more.
+    const h2 = sweepWorld({ halted: true });
+    h2.pays.set("inv_1", view({ status: "done", money: "authorized" }));
+    expect((await sweepPays(h2.deps)).map((s) => [s.line, s.said])).toEqual([["authorized", false]]);
+    h2.pays.set("inv_1", view({ status: "done", money: "captured" }));
+    h2.at(30);
+    expect((await sweepPays(h2.deps)).map((s) => [s.line, s.said])).toEqual([["settled", false]]);
+    expect(h2.started).toEqual([]);
+    expect(h2.pushed).toHaveLength(1);
+    const removed = sweepWorld({ taf: { removing: true } as Partial<Taf> });
+    removed.pays.set("inv_1", view({ status: "done", money: "captured" }));
+    expect(await sweepPays(removed.deps)).toEqual([]);
+    expect(removed.read).toEqual([]);
+  });
+});

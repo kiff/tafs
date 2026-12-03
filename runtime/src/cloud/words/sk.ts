@@ -326,6 +326,8 @@ export const sk: Words = {
   health_failed_some: (n: number, of: number) => `${n} z jeho posledných ${of} behov zlyhalo`,
   health_skipped: (n: number, of: number) => `${n} z jeho posledných ${of} naplánovaných behov bolo vynechaných`,
   health_retrying: "Jeho posledný beh nedobehol, takže jeho práca prejde do ďalšieho behu",
+  pay_outcome_alert: "Výsledok platby je k dispozícii.",
+  pay_check_alert: "Skontrolujte platbu.",
   health_alert: (line: string) => `${line}. Otvor ho a uvidíš prečo.`,
   health_do_open: "Otvor jeden a uvidíš prečo.",
   health_do_wait: "Skúsi to znova nabudúce.",

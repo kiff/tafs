@@ -333,6 +333,8 @@ export const ja: Words = {
   health_failed_some: (n: number, of: number) => `直近${of}回の実行のうち${n}回が失敗しました`,
   health_skipped: (n: number, of: number) => `直近${of}回の定期実行のうち${n}回がスキップされました`,
   health_retrying: "直近の実行が完了しなかったため、作業は次の実行に引き継がれます",
+  pay_outcome_alert: "支払いの結果が届きました。",
+  pay_check_alert: "支払いを確認してください。",
   health_alert: (line: string) => `${line}。開いて理由を確認してください。`,
   health_do_open: "1つ開いて理由を確認してください。",
   health_do_wait: "次の予定時刻にもう一度試します。",

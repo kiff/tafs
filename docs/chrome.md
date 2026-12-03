@@ -895,7 +895,8 @@ typed"). Without `view`, a taf has `read_page`, `find` and plain opens only.
 - **A scripted view act sends nothing.** Choosing a sort or a filter, ticking a box, a "show more" button and an ARIA menu
   run the page's own handlers, so words alone can't guard them. While one runs, the tab is fenced: the extension adds
   declarativeNetRequest session rules (it has no `debugger` permission) that block, on that tab, every request whose
-  method isn't GET or HEAD and any new WebSocket; **and, for the site's own service worker (whose requests carry no tab,
+  method isn't GET or HEAD, of every type named (a form the page's script submits is the tab's own `main_frame`; the types
+  are listed, never an empty exclusion, which Chrome reads as its default without `main_frame`), and any new WebSocket; a GET still goes out, so a form a script submits with `method="get"` leaves with its fields in the query, to the run's own sites only, as any link would; **and, for the site's own service worker (whose requests carry no tab,
   `tabId: -1`), every request it starts from the grant's sites whose method isn't GET or HEAD**, so a handler can't hand
   the send to its worker. The run's fence already stops every page and frame off the grant's sites. The hosted browser
   intercepts the same in its own session.

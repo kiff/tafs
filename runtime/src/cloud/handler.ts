@@ -2,7 +2,8 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { anotherConnectionsTool, connectionsOfJob, connectionTail, grantSuffix, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, sameJobElsewhere } from "./rules.js";
+import { anotherConnectionsTool, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, sameJobElsewhere } from "./rules.js";
+import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
@@ -260,7 +261,7 @@ export type AgentsAPI = Pick<Agents,
   "versions" | "switchVersion" | "checkTool" | "startTrial" | "trial" | "beginSwitch" | "replaceSwitchDraft" | "cancelSwitch" | "createVersion" | "getVersion" |
   "createAttachment" | "readAttachment" | "listFiles" | "readDeliveredFile" | "downloadDeliveredFile" | "deleteDeliveredFile" |
   "halt" | "resume" | "halted" | "eraseTenant" | "aiSpent" | "runs" | "pausedRuns" |
-  "openTrial" | "openedTrial" | "trialMessage" | "endTrial"> & Partial<Pick<Agents, "aiSource">>;
+  "openTrial" | "openedTrial" | "trialMessage" | "endTrial"> & Partial<Pick<Agents, "aiSource" | "payOf">>;
 
 export interface Deps {
   agents: AgentsAPI;
@@ -3292,6 +3293,18 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
       }
     }
     const seenRun = new Set<string>();
+    // A pay's outcome turns (payoutcome.ts), by run, with their fixed line: only those the sweep started, whose run carries
+    // the pay's source, which only the sweep sets. Any other input that opens like one (Coach's ask, a person's message)
+    // shows as itself. The chat shows the line alone in the turn's place, once.
+    const payRuns = new Map<string, { line: string; shown?: boolean }>();
+    await Promise.all(r.events.filter((e) => e.kind === "owner_message").map(async (e) => {
+      const text = typeof (e.body as { text?: unknown })?.text === "string" ? (e.body as { text: string }).text.trim() : "";
+      const proposal = payProposalIn(text);
+      const line = proposal ? payLineIn(text) : undefined;
+      if (!proposal || !line) return;
+      const run = await deps.agents.getRun(me.tenantID, taf.id, e.run).catch(() => undefined);
+      if (run?.source === paySource(proposal)) payRuns.set(e.run, { line });
+    }));
     // A run's line before its tool calls (one short line, which its calls follow) is shown on the live line
     // while the run goes, never as a message: the run's work, on its next message, holds it (docs/chat.md).
     const lines = preToolLines(r.events);
@@ -3389,6 +3402,8 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         if (door) doorRuns.set(e.run, { app: door.app, from: door.from });
         // Words written while a card waited are already the card's answer, at the same time: one message.
         // It keeps the run's id, the one its send answered, so the app matches its send to it.
+        // A pay's outcome turn's input is tafs cloud's, never the owner's: nothing of it is shown.
+        if (payRuns.has(e.run)) continue;
         const said = ownerWords(text);
         // An envelope with nothing of the owner's in it and nothing attached isn't a message of theirs.
         if (!door && !said && !attached.length) continue;
@@ -3410,7 +3425,12 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         // A door run's can't-do answer is a marker for tafs, never words for the owner: the chat shows the line Needs
         // you shows for it, in the owner's language, never "TAFS_CANT_DO …".
         const cant = doorRun && text.includes(CANT_DO) ? cantDo({ status: "COMPLETED", output: text }) : undefined;
-        const shown = cant?.why ? cantDoLine(wordsIn(lang), cant.why, taf.name, writerName(doorRun!.from), cant.needs) : text;
+        // A pay's outcome turn shows its fixed line alone, word for word, in place of its first words, and nothing more
+        // of that turn: the pay's chat holds the shop's pages, so the turn's own words could carry a page's.
+        const pay = payRuns.get(e.run);
+        if (pay?.shown) continue;
+        if (pay) pay.shown = true;
+        const shown = cant?.why ? cantDoLine(wordsIn(lang), cant.why, taf.name, writerName(doorRun!.from), cant.needs) : pay ? pay.line : text;
         const said: ThreadMessage = {
           id: `${e.run}.${e.seq}`, at: iso(e.time), from: "taf", kind: "message", text: shown, session: r.session.id,
           ...(app ? { door: { app, reply: reply?.status ?? "pending", ...(reply?.why ? { why: reply.why } : {}) } } : {}),
@@ -12319,6 +12339,114 @@ export async function sweepLate(deps: Deps): Promise<Array<{ tenant: string; taf
     }
   }
   return told;
+}
+
+/**
+ * The sweep's look at the pays tafs' runs made (payoutcome.ts, docs/api.md "A pay's outcome, after the run"): for each
+ * taf (paused ones too: the turn has no tool and resumes nothing), its runs that ended between +4 minutes and a day ago,
+ * and each checkout pay among their done calls not yet settled, read from KIFF with the taf's own key. A line's claim is
+ * one conditional write; its winner gives the pay's chat one turn offered no tool, saying the line, and for a final line
+ * a push. A turn that doesn't start frees its claim and pushes nothing, so the next sweep tries again. A halted taf's
+ * chat takes no turn: a final line is pushed alone. A removed taf, or a halt that can't be read, does nothing this time.
+ */
+export async function sweepPays(deps: Deps): Promise<Array<{ tenant: string; taf: string; proposal: string; line: PayLine; push: boolean; said: boolean }>> {
+  const store = deps.coach;
+  const payOf = deps.agents.payOf?.bind(deps.agents);
+  if (!store || !payOf) return [];
+  const now = deps.now?.() ?? new Date();
+  const kept = new Date(now.getTime() + PAY_SEEN_KEPT_MS);
+  const out: Array<{ tenant: string; taf: string; proposal: string; line: PayLine; push: boolean; said: boolean }> = [];
+  for (const tenant of await deps.tafs.tenants()) {
+    const tafs = (await deps.tafs.list(tenant).catch(() => [] as Taf[])).filter((t) => !t.removing && t.job !== SETUP_JOB);
+    for (const taf of tafs) {
+      // A taf's runs are listed only while it has a checkout pay tool. A pay it made is kept open by its run's id until
+      // a day after, so a tool removed since, or a busy taf whose pay left its last 20 runs, still hears the outcome.
+      const openKey = payKeys.open(tenant, taf.id);
+      // A failed read still reads the taf's recent runs, but writes nothing back this sweep: writing then would drop
+      // the stored pays it couldn't read.
+      const noted = await store.get(openKey).then(openPays, () => undefined);
+      const readOK = noted !== undefined;
+      // Past a day, a pay is no longer read: it leaves the list, which is written back pruned, so it never grows.
+      const open = (noted ?? []).filter((o) => now.getTime() - Date.parse(o.ended) < PAY_LAST_MS);
+      let openChanged = open.length !== (noted ?? []).length;
+      const hasPay = (taf.tools ?? []).some((tool) => isCheckoutPay({ tool }));
+      if (!hasPay && !open.length) {
+        if (openChanged && readOK) await store.remove(openKey).catch(() => undefined);
+        continue;
+      }
+      const runs = new Map<string, Run>();
+      if (hasPay) for (const r of (await deps.agents.runs(tenant, taf.id, false, 20).catch(() => undefined)) ?? []) runs.set(r.id, r);
+      for (const o of open) {
+        if (runs.has(o.run)) continue;
+        const r = await deps.agents.getRun(tenant, taf.id, o.run).catch(() => undefined);
+        if (r) runs.set(r.id, r);
+      }
+      for (const run of runs.values()) {
+        if (!PAY_ENDED.has(run.status)) continue;
+        const age = now.getTime() - Date.parse(run.updated);
+        if (age >= PAY_LAST_MS) continue;
+        const pays = paysOf(run);
+        if (!pays.length) continue;
+        if (!open.some((o) => o.run === run.id)) {
+          open.push({ run: run.id, ended: run.updated });
+          openChanged = true;
+        }
+        if (!readsNow(age)) continue;
+        for (const pay of pays) {
+          if (await store.get(payKeys.settled(tenant, pay.proposal)).catch(() => undefined)) continue;
+          const view = await payOf(tenant, taf.id, run.id, pay.proposal).catch(() => undefined);
+          const boughtSaid = Boolean(await store.get(payKeys.bought(tenant, pay.proposal)).catch(() => undefined));
+          const step = payStep(view, age, boughtSaid);
+          if (!step.act) continue;
+          const halted = await deps.agents.halted(tenant, taf.id).then((h) => h.halted, () => undefined);
+          // A halted taf gets no turn: a line with a push is pushed alone, a final one still settles, and the rest waits.
+          if (halted === undefined || (halted && !step.push && step.slot !== "final")) continue;
+          const claim = payKeys.line(tenant, pay.proposal, step.slot);
+          if (!(await store.once(claim, kept))) continue;
+          if (!halted) {
+            const line = payLine(step.line, shopOf(pay.input), taf.ownerLang ?? "en");
+            const started = await deps.agents.startRun(tenant, taf.id, payInput(pay.proposal, line),
+              { session: run.session, noTools: true, dedupKey: `${paySource(pay.proposal)}:${step.slot}`, source: paySource(pay.proposal) })
+              .then(() => true, (err) => { console.error(`pays: the turn for ${taf.id}: ${(err as Error).message}`); return false; });
+            if (!started) {
+              await store.remove(claim).catch(() => undefined);
+              continue;
+            }
+          }
+          if (step.slot === "bought") await store.put(payKeys.bought(tenant, pay.proposal), true, kept).catch(() => undefined);
+          if (step.slot === "final") await store.put(payKeys.settled(tenant, pay.proposal), true, kept).catch(() => undefined);
+          if (step.push) await tellPhones(deps, tenant, (lang) => payNotification(taf, lang, step.line === "differs"));
+          out.push({ tenant, taf: taf.id, proposal: pay.proposal, line: step.line, push: step.push, said: !halted });
+        }
+      }
+      if (openChanged && readOK) {
+        await (open.length ? store.put(openKey, open, new Date(now.getTime() + PAY_SEEN_KEPT_MS)) : store.remove(openKey)).catch(() => undefined);
+      }
+    }
+  }
+  return out;
+}
+
+/** A run of a taf's whose pays the sweep still reads, and when it ended. */
+type OpenPay = { run: string; ended: string };
+
+/** A taf's open pays as kept, leaving out anything that isn't one. */
+function openPays(v: unknown): OpenPay[] {
+  if (!Array.isArray(v)) return [];
+  return v.filter((o): o is OpenPay => !!o && typeof (o as OpenPay).run === "string" && typeof (o as OpenPay).ended === "string");
+}
+
+/** A run that ended, whose pays the sweep reads. */
+const PAY_ENDED = new Set(["COMPLETED", "ERROR", "CANCELLED"]);
+
+/** "{taf}: a payment's outcome is in", or "{taf}: check a payment" when it differs, with no amount and no shop, opening the taf. */
+function payNotification(taf: Taf, lang: Lang, check: boolean): Notification {
+  const w = wordsIn(lang);
+  return {
+    kind: "alert",
+    payload: { aps: { alert: { title: taf.name, body: check ? w.pay_check_alert : w.pay_outcome_alert }, ...apsFor(levelOf("run_ended", false)) }, open: "taf", taf_id: taf.id },
+    collapseID: `pay-${taf.id}`.slice(0, 64),
+  };
 }
 
 /** How long a step handed to the owner waits before its one reminder (yourstep.ts). */

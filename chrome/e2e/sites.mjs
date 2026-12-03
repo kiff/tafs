@@ -56,6 +56,8 @@ const OTHER = page("Other", `<h1>Not on the run's sites</h1>`);
  * shop, a link to the next page, a "show more" that heads off the run's sites, and a button with a refused word. */
 const VIEW = (port, pageNo) => page("TVs", `<main><h1>TVs</h1><p id="order">Order: relevance</p>
 <label for="sort">Sort</label><select id="sort" onchange="document.getElementById('order').textContent = 'Order: ' + this.value"><option>Relevance</option><option>Price</option></select>
+<form id="saveform" method="post" action="/track?case=form"><input type="hidden" name="sort" value="x"></form>
+<label for="save">Sort and save</label><select id="save" onchange="document.getElementById('saveform').submit()"><option>Relevance</option><option>Oldest</option></select>
 <label for="track">Sort and tell</label><select id="track" onchange="fetch('/track', {method: 'POST', body: 'sort=' + this.value}).catch(() => {}); document.getElementById('order').textContent = 'Told: ' + this.value"><option>Relevance</option><option>Newest</option></select>
 <ul aria-label="Products"><li><span>TV ${pageNo}A</span> <span>288 €</span></li><li><span>TV ${pageNo}B</span> <span>319 €</span></li></ul>
 <a id="next" href="/view?page=${pageNo + 1}">Next page</a>

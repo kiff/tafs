@@ -332,6 +332,8 @@ export const nl: Words = {
   health_failed_some: (n, of) => `${n} van de laatste ${of} runs zijn mislukt`,
   health_skipped: (n, of) => `${n} van de laatste ${of} geplande runs zijn overgeslagen`,
   health_retrying: "De laatste run is niet afgemaakt, dus het werk gaat naar de volgende run",
+  pay_outcome_alert: "De uitkomst van een betaling is binnen.",
+  pay_check_alert: "Controleer een betaling.",
   health_alert: (line) => `${line}. Open het om te zien waarom.`,
   health_do_open: "Open er een om te zien waarom.",
   health_do_wait: "Het probeert het op het volgende tijdstip opnieuw.",
