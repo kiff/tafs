@@ -119,7 +119,7 @@ const EN: Record<PayLine, (shop: string) => string> = {
   settled: (shop) => `The payment went through: ${shop} received it. Its amount is in the Record.`,
 };
 
-/** One language's seven lines, from a template per line where {s} is the shop. */
+/** One language's eight lines, from a template per line where {s} is the shop. */
 function lines(t: Record<PayLine, string>): Record<PayLine, (shop: string) => string> {
   const out = {} as Record<PayLine, (shop: string) => string>;
   for (const k of Object.keys(t) as PayLine[]) out[k] = (shop) => t[k].replace("{s}", () => shop);
