@@ -13048,8 +13048,9 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
   if (parts.length === 4 && method === "POST" && body.kind === "api") {
     if (!apiDoorsOn(me.tenantID)) throw new HTTPError(400, "that door isn't offered here");
     await doorSigned(event, me, deps);
-    // Only the draft Coach made and tafs cloud keeps (design 4): the signed body names it by draft_id, its draft is that
-    // draft byte for byte (canonical), and it's used once. A body made elsewhere, changed, lapsed or replayed makes nothing.
+    // Only the draft Coach made and tafs cloud keeps (design 4): the signed body names it by draft_id, it's the read's
+    // body byte for byte (canonical), with no key the apps don't draw (vectors/door-draft-keys.json), and it's used once.
+    // A body made elsewhere, changed, lapsed or replayed makes nothing.
     const draft = apiDraftOf(body.draft);
     const draftID = typeof body.draft_id === "string" ? body.draft_id : "";
     const draftKey = doorKeys.apiDraft(me.tenantID, taf.id, draftID);
@@ -13059,7 +13060,9 @@ async function doorRoute(event: HTTPEvent, method: string, parts: string[], me: 
     const w = wordsIn(langOf(event));
     if (kept?.used) throw new HTTPError(410, "a door was made from this draft", { code: "draft_used", words: w.door_draft_used, door_id: kept.used.door });
     if (!kept || Date.parse(kept.expires) <= ctx.now.getTime()) throw new HTTPError(404, "this draft has lapsed: ask Coach again", { code: "draft_lapsed", words: w.door_draft_lapsed });
-    if (canonical(draft) !== canonical(apiDraftOf(kept.draft))) throw new HTTPError(409, "this isn't the draft Coach made: ask Coach again");
+    if (canonical(draft) !== canonical(apiDraftOf(kept.draft)) || canonical(body) !== canonical({ kind: "api", draft_id: draftID, draft: kept.draft })) {
+      throw new HTTPError(409, "this isn't the draft Coach made: ask Coach again");
+    }
     const added = await addAPIDoor(ctx, owner, taf, body);
     // Used once: what's kept now says a door was made from it (no draft), until the draft would have lapsed.
     const used: KeptAPIDraft = { made: kept.made, expires: kept.expires, used: { door: added.door.id, at: ctx.now.toISOString() } };

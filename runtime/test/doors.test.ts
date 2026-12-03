@@ -1,4 +1,5 @@
 import { createHash, createHmac } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
@@ -2228,6 +2229,52 @@ describe("an api door's keys and signed steps", () => {
       expect(again.status).toBe(410);
       expect(again.body).toMatchObject({ code: "draft_used", words: "Door made from this draft.", door_id: made.body.door.id });
       expect((await s.call("GET", doorsPath)).body.doors).toEqual([]);
+    }));
+
+    // The shared vectors the apps draw and sign by (vectors/door-draft-keys.json, vectors/api-door-endpoint.json): tafs cloud
+    // keeps only a body every app can draw, makes no door from one they refuse, and gives an address they show as it is.
+    it("keeps only a body the apps can draw, makes no door from one they refuse, and gives an address they show whole", () => withFlag(async () => {
+      const root = new URL("../../", import.meta.url);
+      const keys = JSON.parse(readFileSync(new URL("vectors/door-draft-keys.json", root), "utf8")) as {
+        keys: { body: string[]; draft: string[]; field: string[] }; field_types: string[]; cases: Array<{ name: string; set: Record<string, unknown>; ok: boolean }>;
+      };
+      const endpoint = JSON.parse(readFileSync(new URL("vectors/api-door-endpoint.json", root), "utf8")) as { base: string; rules: { path_pattern: string } };
+      const w = world();
+      const s = signing(w);
+      const drafted = await draftOf(w, DRAFT);
+      const read = (await s.call("GET", `${doorsPath}/drafts/${drafted.draft_id}`)).body as Record<string, any>;
+      // Only the keys and types an app draws: a key it doesn't know would make it sign nothing.
+      const body = read.body as Record<string, any>;
+      expect(Object.keys(body).filter((k) => !keys.keys.body.includes(k))).toEqual([]);
+      expect(Object.keys(body.draft).filter((k) => !keys.keys.draft.includes(k))).toEqual([]);
+      for (const f of body.draft.fields as Array<Record<string, unknown>>) {
+        expect(Object.keys(f).filter((k) => !keys.keys.field.includes(k))).toEqual([]);
+        expect(keys.field_types).toContain(f.type);
+      }
+      // Each body an app refuses to draw makes no door here either.
+      const set = (doc: Record<string, any>, pointer: string, value: unknown) => {
+        const parts = pointer.split("/").slice(1).map((p) => p.replace(/~1/g, "/").replace(/~0/g, "~"));
+        let at: any = doc;
+        for (const p of parts.slice(0, -1)) at = at[p];
+        at[parts[parts.length - 1]] = value;
+      };
+      const accepted: string[] = [];
+      for (const c of keys.cases.filter((x) => !x.ok)) {
+        const w2 = world();
+        const s2 = signing(w2);
+        const d2 = await draftOf(w2, DRAFT);
+        const answer = structuredClone((await s2.call("GET", `${doorsPath}/drafts/${d2.draft_id}`)).body as Record<string, any>);
+        for (const [pointer, value] of Object.entries(c.set)) set(answer, pointer, value);
+        const sent = await s2.call("POST", doorsPath, { body: answer.body, headers: SIG });
+        if (sent.status === 200) accepted.push(c.name);
+      }
+      expect(accepted).toEqual([]);
+      // The kept body makes the door, and its address is one every app shows as tafs cloud's endpoint, whole.
+      const made = await s.call("POST", doorsPath, { body, headers: SIG });
+      expect(made.status).toBe(200);
+      const address = made.body.door.address as string;
+      expect(address).toMatch(new RegExp(endpoint.rules.path_pattern));
+      expect(new URL(address, endpoint.base).href).toBe(`${endpoint.base}${address}`);
     }));
 
     it("refuses a draft past its 7 days", () => withFlag(async () => {

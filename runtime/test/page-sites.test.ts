@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 // The extension's own module: plain JS with no browser calls, read here only to hold the two lists equal.
 import * as chrome from "../../chrome/src/sites.js";
@@ -12,6 +13,16 @@ describe("the sites Coach never reads a page from, at tafs cloud", () => {
     expect(MAIL.sites).toEqual(chrome.MAIL.sites);
     expect(MAIL.labels.source).toBe(chrome.MAIL.labels.source);
     expect(MAIL.labels.flags).toBe(chrome.MAIL.labels.flags);
+  });
+
+  // Invariant: the shared vector the phones mark a grant's sensitive sites by (vectors/chrome-sensitive.json) is tafs cloud's too
+  it("are vectors/chrome-sensitive.json's sites and labels, and refuse each of its hosts it marks, and only those", () => {
+    const vector = JSON.parse(readFileSync(new URL("../../vectors/chrome-sensitive.json", import.meta.url), "utf8")) as {
+      sites: string[]; labels: string; hosts: Record<string, boolean>;
+    };
+    expect(SENSITIVE.sites).toEqual(vector.sites);
+    expect(SENSITIVE.labels.source).toBe(vector.labels);
+    for (const [host, sensitive] of Object.entries(vector.hosts)) expect(pageSiteRefused(host, "/") === "sensitive", host).toBe(sensitive);
   });
 
   it("refuse what the extension's asideRefusal refuses, and only that, for every host form", () => {
