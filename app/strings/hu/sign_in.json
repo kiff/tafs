@@ -25,7 +25,6 @@
   "sign_in.pair_new_code": "Ez a kód lejárt, itt egy új.",
   "sign_in.pair_no_key": "Ez az eszköz ({device}) nem tud kulcsot tárolni, ezért nem párosítható. Jelentkezz be inkább a KIFF-fel.",
   "sign_in.pair_prompt": "Ennek az eszköznek ({device}) a párosítása a másik telefonoddal",
-  "sign_in.pair_start": "Bejelentkezés a másik telefonoddal",
   "sign_in.pair_waiting": "Várakozás a másik telefonodra…",
   "sign_in.relink.code_expired": "A kód lejárt, mielőtt jóváhagytad volna a böngészőben. Próbáld újra.",
   "sign_in.relink.didnt_take": "Ez a telefon még mindig nem tud jóváhagyni. Próbáld újra, vagy jelentkezz be újra a Beállításokban.",

@@ -15,7 +15,6 @@
   "chrome.offered_title": "यह Chrome जोड़ें?",
   "chrome.only_yours": "केवल उस कंप्यूटर का Chrome जोड़ें जिसके सामने आप हैं।",
   "chrome.pair": "Chrome जोड़ें",
-  "chrome.pair_camera_off": "tafs कैमरा इस्तेमाल नहीं कर सकता। सेटिंग्स में अनुमति दें, या कोड लिखें।",
   "chrome.pair_code_gone": "Chrome अब वह कोड नहीं दिखा रहा। नया कोड दिखाएँ, फिर स्कैन करें।",
   "chrome.pair_ended": "कुछ नहीं जोड़ा गया। फिर से कोशिश करने के लिए Chrome में नया कोड दिखाएँ।",
   "chrome.pair_match_no": "नहीं",

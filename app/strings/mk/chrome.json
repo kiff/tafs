@@ -15,7 +15,6 @@
   "chrome.offered_title": "Да се спари овој Chrome?",
   "chrome.only_yours": "Спари само Chrome на компјутер пред кој седиш.",
   "chrome.pair": "Спари Chrome",
-  "chrome.pair_camera_off": "tafs не може да ја користи камерата. Дозволи го тоа во Поставки или внеси го кодот.",
   "chrome.pair_code_gone": "Chrome повеќе не го прикажува тој код. Прикажи нов, па скенирај го.",
   "chrome.pair_ended": "Ништо не е спарено. За да се обидеш повторно, прикажи нов код во Chrome.",
   "chrome.pair_match_no": "Не",

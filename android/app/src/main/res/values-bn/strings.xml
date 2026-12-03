@@ -118,7 +118,6 @@
     <string name="approval_security_key_add_plug_in">যোগ করতে আপনার কী লাগান।</string>
     <string name="approval_security_key_add_skip">কী নেই? এর বদলে আপনার ফোনে অনুমোদন করুন: এই কম্পিউটারে আপনার সম্মতি লাগলে আপনার ফোন আপনার আঙুলের ছাপ বা মুখ চাইবে।</string>
     <string name="approval_security_key_add_title">এই কম্পিউটারে আপনার সিকিউরিটি কী যোগ করুন</string>
-    <string name="approval_security_key_add_title_optional">এই কম্পিউটারের জন্য একটি সিকিউরিটি কী (ঐচ্ছিক)</string>
     <string name="approval_security_key_add_what">সিকিউরিটি কী হলো একটি ছোট USB কী, যেমন YubiKey, যা দিয়ে আপনি এই কম্পিউটারে অনুমোদন করেন। এটি ঐচ্ছিক।</string>
     <string name="approval_security_key_before">এর জন্য আপনার সিকিউরিটি কী লাগবে: %1$s। কী-টি লাগান, ছুঁয়ে দিন, তারপর এর PIN দিন।</string>
     <string name="approval_security_key_enter_pin">আপনার সিকিউরিটি কী-র PIN দিন। tafs প্রতিবার এটি চায় এবং কখনও সংরক্ষণ করে না।</string>
@@ -650,7 +649,6 @@
     <string name="chrome_offered_title">এই Chrome জোড়া লাগাবেন?</string>
     <string name="chrome_only_yours">শুধু আপনি যে কম্পিউটারে আছেন তার Chrome জোড়া লাগান।</string>
     <string name="chrome_pair">একটি Chrome জোড়া লাগান</string>
-    <string name="chrome_pair_camera_off">tafs ক্যামেরা ব্যবহার করতে পারছে না। সেটিংসে অনুমতি দিন, বা কোডটি লিখুন।</string>
     <string name="chrome_pair_code_gone">Chrome আর সেই কোড দেখাচ্ছে না। নতুন কোড দেখান, তারপর স্ক্যান করুন।</string>
     <string name="chrome_pair_ended">কিছুই জোড়া লাগানো হয়নি। আবার চেষ্টা করতে Chrome-এ নতুন কোড দেখান।</string>
     <string name="chrome_pair_match_no">না</string>
@@ -2489,7 +2487,6 @@
     <string name="sign_in_pair_new_code">সেই কোডের মেয়াদ শেষ হয়েছে, তাই এই নতুন একটি।</string>
     <string name="sign_in_pair_no_key">এই %1$s কী ধরে রাখতে পারে না, তাই জোড়া লাগানো যায় না। এর বদলে KIFF দিয়ে সাইন ইন করুন।</string>
     <string name="sign_in_pair_prompt">এই %1$s আপনার অন্য ফোনের সঙ্গে জোড়া লাগান</string>
-    <string name="sign_in_pair_start">আপনার অন্য ফোন দিয়ে সাইন ইন করুন</string>
     <string name="sign_in_pair_waiting">আপনার অন্য ফোনের অপেক্ষায়…</string>
     <string name="sign_in_relink_code_expired">আপনার ব্রাউজারে অনুমোদনের আগেই কোডের মেয়াদ শেষ হয়েছে। আবার চেষ্টা করুন।</string>
     <string name="sign_in_relink_didnt_take">এই ফোন এখনও অনুমোদন করতে পারে না। আবার চেষ্টা করুন, অথবা সেটিংসে আবার সাইন ইন করুন।</string>

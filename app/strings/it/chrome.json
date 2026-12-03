@@ -15,7 +15,6 @@
   "chrome.offered_title": "Associare questo Chrome?",
   "chrome.only_yours": "Associa solo un Chrome su un computer davanti a cui ti trovi.",
   "chrome.pair": "Associa un Chrome",
-  "chrome.pair_camera_off": "tafs non può usare la fotocamera. Consentilo in Impostazioni, oppure inserisci il codice.",
   "chrome.pair_code_gone": "Chrome non mostra più quel codice. Mostrane uno nuovo, poi scansionalo.",
   "chrome.pair_ended": "Non è stato associato nulla. Per riprovare, mostra un nuovo codice in Chrome.",
   "chrome.pair_match_no": "No",

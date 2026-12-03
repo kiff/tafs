@@ -118,7 +118,6 @@
     <string name="approval_security_key_add_plug_in">Приклучи го клучот за да го додадеш.</string>
     <string name="approval_security_key_add_skip">Немаш клуч? Одобри на телефонот: кога на овој компјутер му треба твоја согласност, телефонот бара отпечаток од прст или лице.</string>
     <string name="approval_security_key_add_title">Додај го твојот безбедносен клуч на овој компјутер</string>
-    <string name="approval_security_key_add_title_optional">Безбедносен клуч за овој компјутер (по избор)</string>
     <string name="approval_security_key_add_what">Безбедносниот клуч е мал USB-клуч, на пример YubiKey, со кој одобруваш на овој компјутер. Не е задолжителен.</string>
     <string name="approval_security_key_before">За ова ти треба безбедносниот клуч: %1$s. Приклучи го, допри го и внеси го неговиот PIN.</string>
     <string name="approval_security_key_enter_pin">Внеси го PIN на твојот безбедносен клуч. tafs го бара секој пат и никогаш не го чува.</string>
@@ -650,7 +649,6 @@
     <string name="chrome_offered_title">Да се спари овој Chrome?</string>
     <string name="chrome_only_yours">Спари само Chrome на компјутер пред кој седиш.</string>
     <string name="chrome_pair">Спари Chrome</string>
-    <string name="chrome_pair_camera_off">tafs не може да ја користи камерата. Дозволи го тоа во Поставки или внеси го кодот.</string>
     <string name="chrome_pair_code_gone">Chrome повеќе не го прикажува тој код. Прикажи нов, па скенирај го.</string>
     <string name="chrome_pair_ended">Ништо не е спарено. За да се обидеш повторно, прикажи нов код во Chrome.</string>
     <string name="chrome_pair_match_no">Не</string>
@@ -2489,7 +2487,6 @@
     <string name="sign_in_pair_new_code">Тој код истече, па еве нов.</string>
     <string name="sign_in_pair_no_key">Овој %1$s не може да чува клуч, па не може да се спари. Најави се со KIFF наместо тоа.</string>
     <string name="sign_in_pair_prompt">Спари го овој %1$s со твојот друг телефон</string>
-    <string name="sign_in_pair_start">Најави се со твојот друг телефон</string>
     <string name="sign_in_pair_waiting">Се чека твојот друг телефон…</string>
     <string name="sign_in_relink_code_expired">Кодот истече пред да биде одобрен во твојот прелистувач. Обиди се повторно.</string>
     <string name="sign_in_relink_didnt_take">Овој телефон сè уште не може да одобрува. Обиди се повторно, или најави се повторно во Поставки.</string>

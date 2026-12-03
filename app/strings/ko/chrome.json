@@ -15,7 +15,6 @@
   "chrome.offered_title": "이 Chrome을 페어링할까요?",
   "chrome.only_yours": "지금 앞에 있는 컴퓨터의 Chrome만 페어링하세요.",
   "chrome.pair": "Chrome 페어링",
-  "chrome.pair_camera_off": "tafs가 카메라를 사용할 수 없습니다. 설정에서 허용하거나 코드를 입력하세요.",
   "chrome.pair_code_gone": "Chrome에 그 코드가 더 이상 표시되지 않습니다. 새 코드를 표시한 뒤 스캔하세요.",
   "chrome.pair_ended": "아무것도 페어링되지 않았습니다. 다시 시도하려면 Chrome에서 새 코드를 표시하세요.",
   "chrome.pair_match_no": "아니요",

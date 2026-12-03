@@ -119,7 +119,6 @@
     <string name="approval_security_key_add_plug_in">יש לחבר את המפתח כדי להוסיף אותו.</string>
     <string name="approval_security_key_add_skip">אין מפתח? אפשר לאשר בטלפון במקום: כשהמחשב הזה צריך את האישור שלך, הטלפון מבקש טביעת אצבע או זיהוי פנים.</string>
     <string name="approval_security_key_add_title">הוספת מפתח האבטחה שלך למחשב הזה</string>
-    <string name="approval_security_key_add_title_optional">מפתח אבטחה למחשב הזה (לא חובה)</string>
     <string name="approval_security_key_add_what">מפתח אבטחה הוא מפתח USB קטן, כמו YubiKey, שבעזרתו מאשרים במחשב הזה. הוא לא חובה.</string>
     <string name="approval_security_key_before">פעולה זו דורשת את מפתח האבטחה: %1$s. יש לחבר אותו, לגעת בו ולהזין את ה-PIN שלו.</string>
     <string name="approval_security_key_enter_pin">יש להזין את ה-PIN של מפתח האבטחה. tafs מבקש אותו בכל פעם ולעולם לא שומר אותו.</string>
@@ -683,7 +682,6 @@
     <string name="chrome_offered_title">לצמד את ה-Chrome הזה?</string>
     <string name="chrome_only_yours">יש לצמד רק Chrome במחשב שאתה נמצא לידו.</string>
     <string name="chrome_pair">צימוד Chrome</string>
-    <string name="chrome_pair_camera_off">tafs לא יכול להשתמש במצלמה. אפשר להתיר זאת בהגדרות, או להקליד את הקוד.</string>
     <string name="chrome_pair_code_gone">Chrome כבר לא מציג את הקוד הזה. יש להציג קוד חדש ואז לסרוק אותו.</string>
     <string name="chrome_pair_ended">שום דבר לא צומד. כדי לנסות שוב, יש להציג קוד חדש ב-Chrome.</string>
     <string name="chrome_pair_match_no">לא</string>
@@ -2557,7 +2555,6 @@
     <string name="sign_in_pair_new_code">תוקף הקוד הזה פג, ולכן הנה חדש.</string>
     <string name="sign_in_pair_no_key">ההתקן הזה (%1$s) לא יכול להחזיק מפתח, ולכן אי אפשר לצמד אותו. יש להיכנס עם KIFF במקום זאת.</string>
     <string name="sign_in_pair_prompt">צימוד ההתקן הזה (%1$s) עם הטלפון האחר שלך</string>
-    <string name="sign_in_pair_start">כניסה עם הטלפון האחר שלך</string>
     <string name="sign_in_pair_waiting">ממתין לטלפון האחר שלך…</string>
     <string name="sign_in_relink_code_expired">תוקף הקוד פג לפני שאושר בדפדפן שלך. יש לנסות שוב.</string>
     <string name="sign_in_relink_didnt_take">הטלפון הזה עדיין לא יכול לאשר. יש לנסות שוב, או להיכנס שוב בהגדרות.</string>

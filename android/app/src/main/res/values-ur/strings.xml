@@ -118,7 +118,6 @@
     <string name="approval_security_key_add_plug_in">شامل کرنے کے لیے اپنی کلید لگائیں۔</string>
     <string name="approval_security_key_add_skip">کلید نہیں ہے؟ اس کی بجائے اپنے فون پر منظور کریں: جب اس کمپیوٹر کو آپ کی منظوری چاہیے، آپ کا فون آپ کا فنگر پرنٹ یا چہرہ مانگتا ہے۔</string>
     <string name="approval_security_key_add_title">اپنی سیکیورٹی کلید اس کمپیوٹر میں شامل کریں</string>
-    <string name="approval_security_key_add_title_optional">اس کمپیوٹر کے لیے سیکیورٹی کلید (اختیاری)</string>
     <string name="approval_security_key_add_what">سیکیورٹی کلید ایک چھوٹی USB کلید ہے، جیسے YubiKey، جس سے آپ اس کمپیوٹر پر منظوری دیتے ہیں۔ یہ اختیاری ہے۔</string>
     <string name="approval_security_key_before">اس کے لیے آپ کی سیکیورٹی کلید چاہیے: %1$s۔ اسے لگائیں، پھر اسے چھوئیں اور اس کا PIN درج کریں۔</string>
     <string name="approval_security_key_enter_pin">اپنی سیکیورٹی کلید کا PIN درج کریں۔ tafs ہر بار اسے مانگتا ہے اور کبھی محفوظ نہیں کرتا۔</string>
@@ -650,7 +649,6 @@
     <string name="chrome_offered_title">یہ Chrome جوڑیں؟</string>
     <string name="chrome_only_yours">صرف اس کمپیوٹر کا Chrome جوڑیں جس پر آپ موجود ہوں۔</string>
     <string name="chrome_pair">Chrome جوڑیں</string>
-    <string name="chrome_pair_camera_off">tafs کیمرا استعمال نہیں کر سکتا۔ سیٹنگز میں اجازت دیں، یا کوڈ لکھیں۔</string>
     <string name="chrome_pair_code_gone">Chrome اب وہ کوڈ نہیں دکھا رہا۔ نیا کوڈ دکھائیں، پھر اسکین کریں۔</string>
     <string name="chrome_pair_ended">کچھ نہیں جوڑا گیا۔ دوبارہ کوشش کے لیے Chrome میں نیا کوڈ دکھائیں۔</string>
     <string name="chrome_pair_match_no">نہیں</string>
@@ -2489,7 +2487,6 @@
     <string name="sign_in_pair_new_code">اس کوڈ کی مدت ختم ہو گئی، اس لیے یہ نیا ہے۔</string>
     <string name="sign_in_pair_no_key">یہ %1$s کلید نہیں رکھ سکتا، اس لیے جوڑا نہیں جا سکتا۔ اس کے بجائے KIFF سے سائن اِن کریں۔</string>
     <string name="sign_in_pair_prompt">اس %1$s کو اپنے دوسرے فون سے جوڑیں</string>
-    <string name="sign_in_pair_start">اپنے دوسرے فون سے سائن اِن کریں</string>
     <string name="sign_in_pair_waiting">آپ کے دوسرے فون کا انتظار ہے…</string>
     <string name="sign_in_relink_code_expired">براؤزر میں منظور ہونے سے پہلے کوڈ کی مدت ختم ہو گئی۔ دوبارہ کوشش کریں۔</string>
     <string name="sign_in_relink_didnt_take">یہ فون اب بھی منظور نہیں کر سکتا۔ دوبارہ کوشش کریں، یا ترتیبات میں دوبارہ سائن اِن کریں۔</string>

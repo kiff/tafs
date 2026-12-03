@@ -120,7 +120,6 @@
     <string name="approval_security_key_add_plug_in">Kad pridėtumėte raktą, prijunkite jį.</string>
     <string name="approval_security_key_add_skip">Neturite rakto? Tvirtinkite telefone: kai šiam kompiuteriui reikės jūsų sutikimo, telefonas paprašys piršto atspaudo arba veido.</string>
     <string name="approval_security_key_add_title">Pridėkite saugos raktą prie šio kompiuterio</string>
-    <string name="approval_security_key_add_title_optional">Saugos raktas šiam kompiuteriui (neprivaloma)</string>
     <string name="approval_security_key_add_what">Saugos raktas yra mažas USB raktas, pavyzdžiui, „YubiKey“, kuriuo tvirtinate šiame kompiuteryje. Jis neprivalomas.</string>
     <string name="approval_security_key_before">Tam reikia jūsų saugos rakto: %1$s. Prijunkite jį, palieskite ir įveskite jo PIN.</string>
     <string name="approval_security_key_enter_pin">Įveskite saugos rakto PIN. tafs jo prašo kaskart ir niekada jo nesaugo.</string>
@@ -716,7 +715,6 @@
     <string name="chrome_offered_title">Susieti šią Chrome naršyklę?</string>
     <string name="chrome_only_yours">Susiekite tik Chrome naršyklę kompiuteryje, prie kurio dabar esate.</string>
     <string name="chrome_pair">Susieti Chrome</string>
-    <string name="chrome_pair_camera_off">„tafs“ negali naudoti kameros. Leiskite tai nustatymuose arba įveskite kodą.</string>
     <string name="chrome_pair_code_gone">„Chrome“ nebe rodo to kodo. Parodykite naują ir nuskaitykite jį.</string>
     <string name="chrome_pair_ended">Niekas nesusieta. Norėdami bandyti dar kartą, „Chrome“ parodykite naują kodą.</string>
     <string name="chrome_pair_match_no">Ne</string>
@@ -2625,7 +2623,6 @@
     <string name="sign_in_pair_new_code">Tas kodas nebegalioja, todėl štai naujas.</string>
     <string name="sign_in_pair_no_key">Šis įrenginys (%1$s) negali saugoti rakto, todėl jo susieti negalima. Verčiau prisijunkite su KIFF.</string>
     <string name="sign_in_pair_prompt">Susiekite šį įrenginį (%1$s) su kitu savo telefonu</string>
-    <string name="sign_in_pair_start">Prisijungti kitu savo telefonu</string>
     <string name="sign_in_pair_waiting">Laukiama kito jūsų telefono…</string>
     <string name="sign_in_relink_code_expired">Kodas nustojo galioti anksčiau, nei buvo patvirtintas naršyklėje. Bandykite dar kartą.</string>
     <string name="sign_in_relink_didnt_take">Šis telefonas vis dar negali tvirtinti. Bandykite dar kartą arba vėl prisijunkite nustatymuose.</string>

@@ -144,7 +144,6 @@ object Words {
       val addPlugIn: String get() = Res.s(R.string.approval_security_key_add_plug_in)
       val addSkip: String get() = Res.s(R.string.approval_security_key_add_skip)
       val addTitle: String get() = Res.s(R.string.approval_security_key_add_title)
-      val addTitleOptional: String get() = Res.s(R.string.approval_security_key_add_title_optional)
       val addWhat: String get() = Res.s(R.string.approval_security_key_add_what)
       fun before(act: String): String = Res.s(R.string.approval_security_key_before, act)
       val enterPin: String get() = Res.s(R.string.approval_security_key_enter_pin)
@@ -653,7 +652,6 @@ object Words {
     val offeredTitle: String get() = Res.s(R.string.chrome_offered_title)
     val onlyYours: String get() = Res.s(R.string.chrome_only_yours)
     val pair: String get() = Res.s(R.string.chrome_pair)
-    val pairCameraOff: String get() = Res.s(R.string.chrome_pair_camera_off)
     val pairCodeGone: String get() = Res.s(R.string.chrome_pair_code_gone)
     val pairEnded: String get() = Res.s(R.string.chrome_pair_ended)
     val pairMatchNo: String get() = Res.s(R.string.chrome_pair_match_no)
@@ -2673,7 +2671,6 @@ object Words {
     val pairNewCode: String get() = Res.s(R.string.sign_in_pair_new_code)
     fun pairNoKey(device: String): String = Res.s(R.string.sign_in_pair_no_key, device, Words.demonstrative(device, capital = true))
     fun pairPrompt(device: String): String = Res.s(R.string.sign_in_pair_prompt, device, Words.demonstrative(device))
-    val pairStart: String get() = Res.s(R.string.sign_in_pair_start)
     val pairWaiting: String get() = Res.s(R.string.sign_in_pair_waiting)
     object Relink {
       val codeExpired: String get() = Res.s(R.string.sign_in_relink_code_expired)

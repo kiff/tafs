@@ -15,7 +15,6 @@
   "chrome.offered_title": "Pair this Chrome?",
   "chrome.only_yours": "Pair only a Chrome on a computer you're at.",
   "chrome.pair": "Pair a Chrome",
-  "chrome.pair_camera_off": "tafs can't use the camera. Allow it in Settings, or type the code.",
   "chrome.pair_code_gone": "Chrome no longer shows that code. Show a new code, then scan it.",
   "chrome.pair_ended": "Nothing was paired. To try again, show a new code in Chrome.",
   "chrome.pair_match_no": "No",

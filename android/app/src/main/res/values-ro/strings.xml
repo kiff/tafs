@@ -119,7 +119,6 @@
     <string name="approval_security_key_add_plug_in">Conectați cheia pentru a o adăuga.</string>
     <string name="approval_security_key_add_skip">Nu aveți cheie? Aprobați pe telefon: când acest computer are nevoie de acordul dvs., telefonul vă cere amprenta sau fața.</string>
     <string name="approval_security_key_add_title">Adăugați cheia de securitate pe acest computer</string>
-    <string name="approval_security_key_add_title_optional">O cheie de securitate pentru acest computer (opțională)</string>
     <string name="approval_security_key_add_what">O cheie de securitate este o mică cheie USB, de exemplu o YubiKey, cu care aprobați pe acest computer. Este opțională.</string>
     <string name="approval_security_key_before">Aceasta are nevoie de cheia dvs. de securitate: %1$s. Conectați-o, atingeți-o și introduceți PIN-ul ei.</string>
     <string name="approval_security_key_enter_pin">Introduceți PIN-ul cheii de securitate. tafs îl cere de fiecare dată și nu îl stochează niciodată.</string>
@@ -683,7 +682,6 @@
     <string name="chrome_offered_title">Asociați acest Chrome?</string>
     <string name="chrome_only_yours">Asociați doar un Chrome de pe un computer la care vă aflați.</string>
     <string name="chrome_pair">Asociați un Chrome</string>
-    <string name="chrome_pair_camera_off">tafs nu poate folosi camera. Permiteți acest lucru în Configurări sau introduceți codul.</string>
     <string name="chrome_pair_code_gone">Chrome nu mai afișează codul acela. Afișați unul nou, apoi scanați-l.</string>
     <string name="chrome_pair_ended">Nu s-a asociat nimic. Pentru a încerca din nou, afișați un cod nou în Chrome.</string>
     <string name="chrome_pair_match_no">Nu</string>
@@ -2557,7 +2555,6 @@
     <string name="sign_in_pair_new_code">Codul a expirat, iată unul nou.</string>
     <string name="sign_in_pair_no_key">Acest dispozitiv (%1$s) nu poate păstra o cheie, așa că nu poate fi asociat. Conectați-vă cu KIFF în schimb.</string>
     <string name="sign_in_pair_prompt">Asociați acest dispozitiv (%1$s) cu celălalt telefon</string>
-    <string name="sign_in_pair_start">Conectați-vă cu celălalt telefon</string>
     <string name="sign_in_pair_waiting">Se așteaptă celălalt telefon…</string>
     <string name="sign_in_relink_code_expired">Codul a expirat înainte de a fi aprobat în browser. Încercați din nou.</string>
     <string name="sign_in_relink_didnt_take">Acest telefon tot nu poate aproba. Încercați din nou sau conectați-vă din nou din Setări.</string>

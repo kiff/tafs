@@ -25,7 +25,6 @@
   "sign_in.pair_new_code": "코드가 만료되어 새 코드를 표시합니다.",
   "sign_in.pair_no_key": "이 {device}에는 키를 보관할 수 없어 페어링할 수 없습니다. 대신 KIFF로 로그인하세요.",
   "sign_in.pair_prompt": "이 {device}을(를) 다른 휴대폰과 페어링",
-  "sign_in.pair_start": "다른 휴대폰으로 로그인",
   "sign_in.pair_waiting": "다른 휴대폰을 기다리는 중…",
   "sign_in.relink.code_expired": "브라우저에서 승인되기 전에 코드가 만료되었습니다. 다시 시도하세요.",
   "sign_in.relink.didnt_take": "이 휴대폰은 아직 승인할 수 없습니다. 다시 시도하거나, 설정에서 다시 로그인하세요.",

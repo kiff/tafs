@@ -117,7 +117,6 @@
     <string name="approval_security_key_add_plug_in">Cắm khóa của bạn vào để thêm.</string>
     <string name="approval_security_key_add_skip">Không có khóa? Hãy phê duyệt trên điện thoại: khi máy tính này cần bạn đồng ý, điện thoại sẽ hỏi vân tay hoặc khuôn mặt của bạn.</string>
     <string name="approval_security_key_add_title">Thêm khóa bảo mật của bạn vào máy tính này</string>
-    <string name="approval_security_key_add_title_optional">Khóa bảo mật cho máy tính này (không bắt buộc)</string>
     <string name="approval_security_key_add_what">Khóa bảo mật là một khóa USB nhỏ, chẳng hạn YubiKey, dùng để phê duyệt trên máy tính này. Bạn có thể dùng hoặc không.</string>
     <string name="approval_security_key_before">Việc này cần khóa bảo mật của bạn: %1$s. Hãy cắm khóa, chạm vào khóa rồi nhập mã PIN của khóa.</string>
     <string name="approval_security_key_enter_pin">Hãy nhập PIN của khóa bảo mật. tafs hỏi mỗi lần và không bao giờ lưu nó.</string>
@@ -617,7 +616,6 @@
     <string name="chrome_offered_title">Ghép đôi Chrome này?</string>
     <string name="chrome_only_yours">Chỉ ghép đôi Chrome trên máy tính mà bạn đang ngồi trước.</string>
     <string name="chrome_pair">Ghép đôi một Chrome</string>
-    <string name="chrome_pair_camera_off">tafs không dùng được camera. Hãy cho phép trong Cài đặt, hoặc nhập mã.</string>
     <string name="chrome_pair_code_gone">Chrome không còn hiện mã đó. Hiện mã mới, rồi quét.</string>
     <string name="chrome_pair_ended">Không có gì được ghép đôi. Để thử lại, hãy hiện mã mới trong Chrome.</string>
     <string name="chrome_pair_match_no">Không</string>
@@ -2421,7 +2419,6 @@
     <string name="sign_in_pair_new_code">Mã đó đã hết hạn, đây là mã mới.</string>
     <string name="sign_in_pair_no_key">%1$s này không thể giữ khóa nên không thể ghép đôi. Hãy đăng nhập bằng KIFF.</string>
     <string name="sign_in_pair_prompt">Ghép đôi %1$s này với điện thoại còn lại của bạn</string>
-    <string name="sign_in_pair_start">Đăng nhập bằng điện thoại còn lại của bạn</string>
     <string name="sign_in_pair_waiting">Đang chờ điện thoại còn lại của bạn…</string>
     <string name="sign_in_relink_code_expired">Mã đã hết hạn trước khi được phê duyệt trong trình duyệt của bạn. Hãy thử lại.</string>
     <string name="sign_in_relink_didnt_take">Điện thoại này vẫn chưa thể phê duyệt. Hãy thử lại, hoặc đăng nhập lại trong Cài đặt.</string>

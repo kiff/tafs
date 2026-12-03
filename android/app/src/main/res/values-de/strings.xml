@@ -118,7 +118,6 @@
     <string name="approval_security_key_add_plug_in">Steck deinen Schlüssel ein, um ihn hinzuzufügen.</string>
     <string name="approval_security_key_add_skip">Kein Schlüssel? Genehmige stattdessen auf deinem Handy: Wenn dieser Computer dein OK braucht, fragt dein Handy nach deinem Fingerabdruck oder Gesicht.</string>
     <string name="approval_security_key_add_title">Deinen Sicherheitsschlüssel zu diesem Computer hinzufügen</string>
-    <string name="approval_security_key_add_title_optional">Ein Sicherheitsschlüssel für diesen Computer (optional)</string>
     <string name="approval_security_key_add_what">Ein Sicherheitsschlüssel ist ein kleiner USB-Schlüssel, etwa ein YubiKey, mit dem du auf diesem Computer genehmigst. Er ist optional.</string>
     <string name="approval_security_key_before">Dafür brauchst du deinen Sicherheitsschlüssel: %1$s. Steck ihn ein, berühre ihn und gib seine PIN ein.</string>
     <string name="approval_security_key_enter_pin">Gib die PIN deines Sicherheitsschlüssels ein. tafs fragt jedes Mal danach und speichert sie nie.</string>
@@ -650,7 +649,6 @@
     <string name="chrome_offered_title">Dieses Chrome koppeln?</string>
     <string name="chrome_only_yours">Kopple nur ein Chrome auf einem Computer, vor dem du sitzt.</string>
     <string name="chrome_pair">Chrome koppeln</string>
-    <string name="chrome_pair_camera_off">tafs kann die Kamera nicht nutzen. Erlaube es in den Einstellungen oder gib den Code ein.</string>
     <string name="chrome_pair_code_gone">Chrome zeigt diesen Code nicht mehr. Zeig einen neuen Code und scanne ihn.</string>
     <string name="chrome_pair_ended">Es wurde nichts gekoppelt. Zeig in Chrome einen neuen Code, um es noch einmal zu versuchen.</string>
     <string name="chrome_pair_match_no">Nein</string>
@@ -2489,7 +2487,6 @@
     <string name="sign_in_pair_new_code">Der Code ist abgelaufen, hier ist ein neuer.</string>
     <string name="sign_in_pair_no_key">Dieses %1$s kann keinen Schlüssel halten und lässt sich daher nicht koppeln. Melde dich stattdessen mit KIFF an.</string>
     <string name="sign_in_pair_prompt">Dieses %1$s mit deinem anderen Telefon koppeln</string>
-    <string name="sign_in_pair_start">Mit deinem anderen Telefon anmelden</string>
     <string name="sign_in_pair_waiting">Wartet auf dein anderes Telefon…</string>
     <string name="sign_in_relink_code_expired">Der Code ist abgelaufen, bevor er in deinem Browser genehmigt wurde. Versuch es erneut.</string>
     <string name="sign_in_relink_didnt_take">Dieses Telefon kann immer noch nicht genehmigen. Versuch es erneut oder melde dich in den Einstellungen erneut an.</string>

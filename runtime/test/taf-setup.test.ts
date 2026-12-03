@@ -196,6 +196,10 @@ describe("a taf's server-composed setup", () => {
     expect(own.connections[0]).not.toHaveProperty("site_sign_in");
     const signedOut = setupView({ ...args, grants: [{ ...grant, provider: "browser", status: "needs_reconnect" }] });
     expect(signedOut.connections[0]).not.toHaveProperty("site_sign_in");
+    // The owner's own Chrome keeps its own sign-ins: a live view of the taf's browser is planque's hosted one, never it.
+    const chrome = setupView({ ...args, grants: [{ ...grant, provider: "browser", request: { ...grant.request, browser: { driver: "extension" } } }] });
+    expect(chrome.connections[0]).toMatchObject({ way: "chrome" });
+    expect(chrome.connections[0]).not.toHaveProperty("site_sign_in");
     expect(appDisplayName({ ...grant, vendor: undefined })).toBe("Connected app");
   });
   it("marks a step running only while its tool call has no result", () => {
