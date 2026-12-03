@@ -3227,6 +3227,16 @@ object Words {
     val whatItDoes: String get() = Res.s(R.string.watch_what_it_does)
     fun workingCount(count: Int): String = Res.p(R.plurals.watch_working_count, count, Res.number(count))
   }
+  object WatchRun {
+    val again: String get() = Res.s(R.string.watch_run_again)
+    val covered: String get() = Res.s(R.string.watch_run_covered)
+    val ended: String get() = Res.s(R.string.watch_run_ended)
+    val held: String get() = Res.s(R.string.watch_run_held)
+    val idle: String get() = Res.s(R.string.watch_run_idle)
+    val open: String get() = Res.s(R.string.watch_run_open)
+    val payment: String get() = Res.s(R.string.watch_run_payment)
+    val title: String get() = Res.s(R.string.watch_run_title)
+  }
   object Work {
     val answerWithin: String get() = Res.s(R.string.work_answer_within)
     fun answerWithinDays(count: Int): String = Res.p(R.plurals.work_answer_within_days, count, Res.number(count))

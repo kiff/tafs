@@ -756743,6 +756743,94 @@
         }
       }
     },
+    "watch_run.again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch again"
+          }
+        }
+      }
+    },
+    "watch_run.covered": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password, card and code fields, and other sites' frames, are covered. Nothing here is kept."
+          }
+        }
+      }
+    },
+    "watch_run.ended": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This view has ended."
+          }
+        }
+      }
+    },
+    "watch_run.held": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This page couldn't be shown with its private fields covered."
+          }
+        }
+      }
+    },
+    "watch_run.idle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing is running right now. The next step shows here when it starts."
+          }
+        }
+      }
+    },
+    "watch_run.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch the run"
+          }
+        }
+      }
+    },
+    "watch_run.payment": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A page that takes a payment is never shown."
+          }
+        }
+      }
+    },
+    "watch_run.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The run, as it goes"
+          }
+        }
+      }
+    },
     "work.answer_within": {
       "extractionState": "manual",
       "localizations": {

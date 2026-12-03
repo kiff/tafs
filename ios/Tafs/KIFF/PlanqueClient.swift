@@ -647,6 +647,70 @@ final class PlanqueClient {
         return url
     }
 
+    /// Coach step 4b: a link to watch the runs of a grant in planque's hosted browser, good for 15 minutes, signed by this
+    /// device (planque answers only the grant's owner). Asking again ends the link asked for before. A link anywhere but
+    /// planque's own `/browser/watch/{token}` is refused, never read.
+    func startRunWatch(grantID: String) async throws -> URL {
+        struct Answer: Decodable { let watch: String }
+        let answer: Answer = try await send("POST", "grants/\(escaped(grantID))/watch", body: [String: String]())
+        guard let url = URL(string: answer.watch), ownsRunWatchLink(url) else { throw PlanqueError.server(status: 502, message: Words.Error.down) }
+        return url
+    }
+
+    /// planque's own watch link: its scheme and host, the path `/browser/watch/{token}`, no query.
+    func ownsRunWatchLink(_ url: URL) -> Bool {
+        let parts = url.pathComponents
+        return url.scheme == baseURL.scheme && url.host == baseURL.host && url.port == baseURL.port && url.query == nil
+            && url.fragment == nil && parts.count == 4 && parts[1] == "browser" && parts[2] == "watch" && !parts[3].isEmpty
+    }
+
+    /// What a watch's poll answers (`GET {link}/frame`): the picture of the page the run's latest step ended on, with
+    /// every password, card and code field and every other site's frame covered; why it's withheld; nothing running now;
+    /// or the link is no longer good. planque's step words are drawn as sent.
+    enum RunWatchFrame: Equatable {
+        case picture(Data, step: String, at: Date?)
+        /// `look_payment` for a page that takes a payment, else the worker's reason (`look_uncovered`…).
+        case held(why: String, step: String?)
+        case idle
+        case ended
+
+        /// The most a picture may weigh: planque sends none over 300 KB.
+        static let largest = 300 * 1024
+
+        /// planque's answer, or nil when it isn't one of these: a picture that isn't a JPEG or is too big is never shown.
+        static func read(status: Int, contentType: String?, step: String?, at: String?, body: Data) -> RunWatchFrame? {
+            if status == 404 { return .ended }
+            guard status == 200 else { return nil }
+            if contentType?.lowercased().hasPrefix("image/jpeg") == true {
+                guard body.count >= 3, body.count <= largest, body.prefix(2) == Data([0xFF, 0xD8]) else { return nil }
+                let words = step.flatMap { Data(base64Encoded: $0) }.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+                return .picture(body, step: words, at: at.flatMap { ISO8601DateFormatter().date(from: $0) })
+            }
+            struct Raw: Decodable { let held: String?; let step: String?; let idle: Bool?; let ended: Bool? }
+            guard let raw = try? JSONDecoder().decode(Raw.self, from: body) else { return nil }
+            if raw.ended == true { return .ended }
+            if let why = raw.held { return .held(why: why, step: raw.step) }
+            if raw.idle == true { return .idle }
+            return nil
+        }
+    }
+
+    /// One poll of a watch link from `startRunWatch`. Not signed: the link's token is the proof, and it's good only while
+    /// it's the grant's latest. Never cached.
+    func runWatchFrame(_ link: URL) async throws -> RunWatchFrame {
+        guard ownsRunWatchLink(link) else { return .ended }
+        var request = URLRequest(url: link.appendingPathComponent("frame"), cachePolicy: .reloadIgnoringLocalAndRemoteCacheData)
+        request.setValue("tafs-ios", forHTTPHeaderField: "User-Agent")
+        let (data, response) = try await session.data(for: request)
+        let http = response as? HTTPURLResponse
+        guard let frame = RunWatchFrame.read(status: http?.statusCode ?? 0, contentType: http?.value(forHTTPHeaderField: "Content-Type"),
+                                             step: http?.value(forHTTPHeaderField: "Watch-Step"),
+                                             at: http?.value(forHTTPHeaderField: "Watch-At"), body: data) else {
+            throw PlanqueError.server(status: http?.statusCode ?? 0, message: Words.Error.down)
+        }
+        return frame
+    }
+
     /// planque's own picker page: its scheme and host, the path `/oauth/pick`, no query.
     func ownsPickLink(_ url: URL) -> Bool {
         url.scheme == baseURL.scheme && url.host == baseURL.host && url.port == baseURL.port && url.path == "/oauth/pick" && url.query == nil

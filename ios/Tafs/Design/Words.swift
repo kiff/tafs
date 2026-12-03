@@ -5994,6 +5994,24 @@ enum Words {
         /// {count} working
         static func workingCount(count: Int) -> String { Words.count("watch.working_count", count) }
     }
+    enum WatchRun {
+        /// Watch again
+        static var again: String { Words.line("watch_run.again") }
+        /// Password, card and code fields, and other sites' frames, are covered. Nothing here is kept.
+        static var covered: String { Words.line("watch_run.covered") }
+        /// This view has ended.
+        static var ended: String { Words.line("watch_run.ended") }
+        /// This page couldn't be shown with its private fields covered.
+        static var held: String { Words.line("watch_run.held") }
+        /// Nothing is running right now. The next step shows here when it starts.
+        static var idle: String { Words.line("watch_run.idle") }
+        /// Watch the run
+        static var `open`: String { Words.line("watch_run.open") }
+        /// A page that takes a payment is never shown.
+        static var payment: String { Words.line("watch_run.payment") }
+        /// The run, as it goes
+        static var title: String { Words.line("watch_run.title") }
+    }
     enum Work {
         /// Answer within
         static var answerWithin: String { Words.line("work.answer_within") }

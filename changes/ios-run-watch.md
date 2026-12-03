@@ -1,0 +1,1 @@
+- **Watch a run (iPhone and iPad):** on a taf that uses the cloud browser, the connection's **Watch the run** shows the page each step ends on, as it goes, with password, card and code fields and other sites' frames covered, never a page that takes a payment, and nothing kept. View only ([docs/api.md](../docs/api.md)).
