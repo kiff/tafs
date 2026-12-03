@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type CoachCall } from "../src/cloud/coach.js";
 import { currentDrive, startDrive } from "../src/cloud/drive.js";
 import { type Deps, grantedTool, handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
+import { type Grant, keepGrant, liveGrant, stopGrant } from "../src/cloud/grant.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 // Coach's grant through the routes (docs/coach-grant.md): given signed, read, stopped on the server with the chat's drive,
@@ -170,5 +171,24 @@ describe("Coach's grant, from the phone", () => {
     } finally {
       delete process.env.TAFS_COACH_GRANT;
     }
+  });
+
+  it("never loses a live chat: two grants kept at once both count", async () => {
+    const w = await world();
+    const at = w.now().toISOString();
+    const grant = (session: string, mode: Grant["mode"], minutes: number): Grant => ({
+      id: `grant_${session}`, person: ANA, session, mode, hands: ["app"], tafs: [], granted_at: at, ends_at: new Date(w.now().getTime() + minutes * 60_000).toISOString(),
+    });
+    // Two devices at once: the 24-hour Admin in chat A and a short Ask in chat B, kept concurrently.
+    await Promise.all([keepGrant(w.coach, T, grant("chat-a", "admin", 240)), keepGrant(w.coach, T, grant("chat-b", "ask", 10))]);
+    await stopGrant(w.coach, T, ANA, "chat-b", w.now());
+    expect(await liveGrant(w.coach, T, ANA, w.now())).toBe(true);
+    await stopGrant(w.coach, T, ANA, "chat-a", w.now());
+    expect(await liveGrant(w.coach, T, ANA, w.now())).toBe(false);
+    // And far more than 50 grants in a day drop none: the first one still counts while it's live.
+    await keepGrant(w.coach, T, grant("chat-first", "admin", 240));
+    for (let i = 0; i < 60; i++) await keepGrant(w.coach, T, { ...grant(`chat-${i}`, "ask", 1), stopped: undefined });
+    w.later(2 * 60_000);
+    expect(await liveGrant(w.coach, T, ANA, w.now())).toBe(true);
   });
 });
