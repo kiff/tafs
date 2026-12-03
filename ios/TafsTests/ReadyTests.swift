@@ -80,7 +80,8 @@ final class ReadyTests: XCTestCase {
     func testTheReadIsTafsCloudsReady() async throws {
         StubProtocol.responses = [:]; StubProtocol.sent = []; StubProtocol.thenRespond = [:]
         let config = URLSessionConfiguration.ephemeral; config.protocolClasses = [StubProtocol.self]
-        let cloud = TafsCloud(baseURL: URL(string: "https://cloud.test")!, session: URLSession(configuration: config))
+        // A signed-in session: without one, tafs cloud is never asked.
+        let cloud = TafsCloud(baseURL: URL(string: "https://cloud.test")!, token: "kiff_dev_x", session: URLSession(configuration: config))
         StubProtocol.responses["GET /v1/ready"] = (200, #"{"steps":[{"id":"plan","state":"done"}],"left":4}"#)
         let r = try await cloud.ready()
         XCTAssertEqual(r.steps.map(\.id), [.plan])
