@@ -97,7 +97,7 @@ final class OfferingTests: XCTestCase {
           {"id":"Bad Id","kind":"pack","name":"Bad","line":"x","credits":5},
           {"id":"solo","kind":"plan","name":"Solo again","line":"x","credits":5},
           "not an item"
-        ],"words":{"renews":null,"none":"‮Nothing"}}
+        ],"words":{"renews":null,"none":"\u202eNothing"}}
         """#)
         XCTAssertEqual(o.items.map(\.id), ["solo"])
         let solo = try XCTUnwrap(o.items.first)
