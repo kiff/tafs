@@ -406,18 +406,23 @@ the spend limit, which the samples here leave out:
 }
 ```
 
-- `state` is `ok`, `warning` (from 80%) or `waiting`. While it's `waiting`, `why` is
+- `state` is `ok`, `warning` (from 80%; on Solo, 80% of the plan's own credits this period) or `waiting`. While it's `waiting`, `why` is
   `credits_used_up` (Solo: the period's credits and the packs), `limit_reached` (Company: the spend
   limit) or `no_plan`. Otherwise it's `null`.
-- `meter_pct` is how much is used, 0 to 100, for a bar. On Solo, it's of the period's included
-  credits and packs. On Company, it's of the included credits until they're used, then of the spend
+- `meter_pct` is how much is used, 0 to 100, for a bar. On Solo, it's of the plan's own included
+  credits this period, never with the packs, so the bar and "{pct} of this period's credits are used" agree with the
+  line beside them. On Company, it's of the included credits until they're used, then of the spend
   limit. It's `null` where nothing bounds it: an agreement, internal, or no plan.
-- `words` is the balance's line, and `detail` its second line, or `null`. On Solo, `detail` is the
-  packs' credits, which never expire, and any credits a run used past the balance, which aren't
-  charged. On Company, it's what comes after the included credits: up to the spend limit, on this
+- `words` is the balance's line, and `detail` its second line, or `null`. On Solo, `words` names the
+  plan bought, untranslated (Solo, Solo Plus or Solo Max by KIFF's `tier`, or "Your plan" when KIFF
+  gives none this knows), with that plan's own credits left this period: KIFF's `left` minus
+  `packs_left`. `detail` is the packs' credits on their own, "{credits} in packs, which never
+  expire", and any credits a run used past the balance, which aren't charged. `plan_line` names the
+  same plan and credits. On Company, it's what comes after the included credits: up to the spend limit, on this
   period's invoice.
 - `warning` is `null` below 80%. From 80%, and while waiting, it says what happens next and who can
-  change it.
+  change it. On Solo with packs held, it says the packs carry the tafs on after the plan's credits
+  (`cr_solo_warn_have_packs`), never that they wait or that a pack would.
 - `raise` is `{words, from_cents, currency}` only for someone who may raise the spend limit (Company,
   `billing.manage`), else `null`. `from_cents` is the limit now, which the raise sends back, in `currency`'s
   smallest unit; `currency` is ISO 4217, the one tafs cloud words every amount in. An app that shows the limit
