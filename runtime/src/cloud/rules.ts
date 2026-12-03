@@ -638,7 +638,7 @@ export interface MoneyCard {
   subject: string;
   domain: "gateway";
   grants: [{ action: string; per_action_max?: Array<{ quantity: string; max: number }> }];
-  aggregates: Array<{ quantity: string; limit: number; window: string; per?: string }>;
+  aggregates: Array<{ quantity: string; limit: number; window: string; per?: string; origin?: "guard" }>;
   on_exceed: "owner" | "refuse";
 }
 
@@ -719,7 +719,7 @@ function moneyCardsOf(rule: AgreedRule, action: string, agent: string, everyCall
   }
   if (asked.length) {
     const caps = asked.filter((l) => l.window === "call").map(cap);
-    const totals = asked.filter((l) => l.window !== "call").map(total);
+    const totals: MoneyCard["aggregates"] = asked.filter((l) => l.window !== "call").map(total);
     if (![...caps.map((c) => c.quantity), ...totals.map((a) => a.quantity)].some(summed)) {
       const copied = refused.filter((l) => l.window === "call" && summed(l.quantity)).map(cap);
       if (!copied.length) return "held_bound";
@@ -727,7 +727,7 @@ function moneyCardsOf(rule: AgreedRule, action: string, agent: string, everyCall
     }
     if (!totals.length) {
       if (!refused.some((l) => l.window !== "call" && summed(l.quantity) && !l.per)) return "held_total";
-      totals.push({ quantity: "count", limit: KIFF_COUNT_A_DAY, window: "calendar_day" });
+      totals.push({ quantity: "count", limit: KIFF_COUNT_A_DAY, window: "calendar_day", origin: "guard" });
     }
     out.push(card("held", caps, totals));
   }
@@ -791,7 +791,7 @@ function kiffShownAside(raw: unknown): unknown {
 const CARD_FIELDS = new Set(["id", "title", "subject", "domain", "grants", "aggregates", "on_exceed"]);
 const GRANT_FIELDS = new Set(["action", "per_action_max"]);
 const CAP_FIELDS = new Set(["quantity", "max"]);
-const TOTAL_FIELDS = new Set(["quantity", "limit", "window", "per", "measure"]);
+const TOTAL_FIELDS = new Set(["quantity", "limit", "window", "per", "measure", "origin"]);
 
 /**
  * What limits a Card, as one string, the same for the same terms whatever their order; undefined for a Card with a
@@ -816,7 +816,9 @@ function limitsKey(raw: unknown, agent: string): string | undefined {
   for (const a of raw.aggregates) {
     if (!within(a, TOTAL_FIELDS) || typeof a.quantity !== "string") return undefined;
     if (a.measure !== undefined && a.measure !== (a.quantity.trim() === "count" ? "attempts" : "effects")) return undefined;
-    totals.push(JSON.stringify([a.quantity, a.limit, a.window, a.per ?? null]));
+    // Whose total it is counts too: KIFF's count drafted as the owner's would be shown and said as a limit they set.
+    if (a.origin !== undefined && a.origin !== "owner" && a.origin !== "guard") return undefined;
+    totals.push(JSON.stringify([a.quantity, a.limit, a.window, a.per ?? null, a.origin === "guard" ? "guard" : "owner"]));
   }
   return JSON.stringify([grants.sort(), totals.sort(), raw.on_exceed ?? "owner"]);
 }
@@ -829,6 +831,23 @@ function limitsKey(raw: unknown, agent: string): string | undefined {
  * refused as a count beside the amount, the held Card had no total left, and Coach changed the agreed rule to get out).
  */
 export const KIFF_COUNT_A_DAY = 10_000;
+
+/**
+ * Whether a total is KIFF's safety ceiling as KIFF marks it (`origin: "guard"`), never the owner's: KIFF takes that mark
+ * only on its own count (KIFF_COUNT_A_DAY a calendar day, for no item), so a check that reads the owner's figures skips
+ * it. A total with no origin, or any other, is the owner's.
+ */
+export const isGuard = (a: unknown): boolean => (a as { origin?: unknown } | null)?.origin === "guard";
+
+/**
+ * Whether a drafted total is KIFF's safety ceiling in KIFF's own shape: marked `guard`, and a count of KIFF_COUNT_A_DAY a
+ * calendar day for no item. A draft's checks read the mark only on that shape: anything else marked `guard` is the owner's
+ * figure mis-marked, which KIFF refuses, and the checks answer it as the figure it is, with what to draft instead.
+ */
+export function isKiffsGuard(a: unknown): boolean {
+  const x = (a ?? {}) as { quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown };
+  return isGuard(a) && fold(x.quantity) === "count" && fold(x.window) === "calendar_day" && !fold(x.per) && x.limit === KIFF_COUNT_A_DAY;
+}
 
 /**
  * Whether `a` is KIFF's own count on `card`, never a figure of the owner's: a count of KIFF_COUNT_A_DAY a calendar day,

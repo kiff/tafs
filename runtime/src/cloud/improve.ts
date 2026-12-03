@@ -117,7 +117,7 @@ export function heldCards(mandates: unknown[], agent: string): HeldCard[] {
         if (gv.resources) gv.resources = only(gv.resources, ["parameter", "values"]);
         return gv;
       }),
-      aggregates: list(m.aggregates).map((a) => only(a, ["quantity", "limit", "window", "per", "measure"])),
+      aggregates: list(m.aggregates).map((a) => only(a, ["quantity", "limit", "window", "per", "measure", "origin"])),
     });
   }
   return out;

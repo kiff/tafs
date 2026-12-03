@@ -33,6 +33,10 @@ on:
         description: "The owner's rule B: the id of the latest full Eval run, red only on Coach's wording check (blank: the plain gate)"
         type: string
         default: ""
+      mixed_judged:
+        description: "Only with the judging on the thread: \"<the latest Eval run id> <commit>,<commit> <reason>\", a run red only because a deploy landed during it, every commit deployed in it named as judged (blank: none)"
+        type: string
+        default: ""
       owner_override:
         description: "Only with a named owner decision on the thread: \"<base Eval run id> <check run id> <touched run ids, comma-separated, or -> <reason>\" (blank: none)"
         type: string
@@ -75,6 +79,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RULE_B_RUN: ${{ inputs.rule_b_run }}
+          MIXED_JUDGED: ${{ inputs.mixed_judged }}
           OWNER_OVERRIDE: ${{ inputs.owner_override }}
           EVAL_REPORT_ONLY: ${{ inputs.eval_report_only }}
           OWNER_GO: ${{ inputs.owner_go }}
@@ -124,6 +129,21 @@ jobs:
               bash .github/upgrade-rule-b.sh eval.log eval.steps && conclusion=success
             fi
           fi
+          # A mixed run, judged (.github/upgrade-mixed-judged.sh, tested in upgrade-gate.yml): that same latest run, red
+          # only at kiff/agents' "A run with a deploy in the middle counts only once judged", every suite passed, and
+          # every commit a service deployed during it named as judged on the thread. The commits and the reason are this
+          # run's record. Alone: a failing suite is never rescued by a judging.
+          if [ -n "$MIXED_JUDGED" ]; then
+            [ -z "$RULE_B_RUN$OWNER_OVERRIDE$EVAL_REPORT_ONLY" ] \
+              || { echo "::error::mixed_judged goes alone, without rule_b_run, owner_override or eval_report_only"; exit 1; }
+            [ "$conclusion" = failure ] || { echo "::error::mixed_judged: the latest Eval ($run_id) concluded $conclusion, not a mixed run's red"; exit 1; }
+            job=$(gh api "repos/kiff/agents/actions/runs/$run_id/jobs" --jq '.jobs | map(select(.name == "eval")) | if length == 1 then .[0] else error("not one eval job") end')
+            jq -r '.steps[] | "\(.number) \(.conclusion) \(.name)"' <<<"$job" > eval.steps
+            joblog "$(jq .id <<<"$job")" > eval.log
+            WINDOW=.github/upgrade-deploy-window.sh bash .github/upgrade-mixed-judged.sh "$MIXED_JUDGED" "$run_id" eval.steps eval.log \
+              | tee -a "$GITHUB_STEP_SUMMARY"
+            conclusion=success
+          fi
           # The definition sources: what an Eval measures and the Upgrade rolls out.
           sources="runtime/src/jobs.ts runtime/src/kiff-skill.ts runtime/skills runtime/src/cloud/tafdef.ts runtime/src/cloud/setupdef.ts"
           # Said once, here: the write step reads the same list (steps.gate.outputs.sources), so the two can't drift.
@@ -135,7 +155,7 @@ jobs:
           # One of the later runs is the latest Eval, and both are at its agents commit, so the definitions this rolls out
           # are their ref's (the sources check below).
           if [ -n "$OWNER_OVERRIDE" ]; then
-            [ -z "$RULE_B_RUN" ] || { echo "::error::owner_override and rule_b_run are one or the other"; exit 1; }
+            [ -z "$RULE_B_RUN$MIXED_JUDGED" ] || { echo "::error::owner_override goes without rule_b_run or mixed_judged"; exit 1; }
             read -r base check touched reason <<<"$OWNER_OVERRIDE"
             # The touched runs: one, or several (a case one couldn't grade, run again alone), comma-separated.
             [[ "$base" =~ ^[0-9]+$ && "$check" =~ ^[0-9]+$ && ( "$touched" = - || "$touched" =~ ^[0-9]+(,[0-9]+)*$ ) && -n "$reason" && ${#reason} -le 200 ]] \
@@ -183,7 +203,7 @@ jobs:
           # Bound as the decision is: the run it names (the latest completed Eval, as rule_b_run), and a date after which the gate
           # is a gate again without anyone removing this.
           if [ -n "$EVAL_REPORT_ONLY" ]; then
-            [ -z "$RULE_B_RUN$OWNER_OVERRIDE" ] || { echo "::error::eval_report_only goes alone, without rule_b_run or owner_override"; exit 1; }
+            [ -z "$RULE_B_RUN$OWNER_OVERRIDE$MIXED_JUDGED" ] || { echo "::error::eval_report_only goes alone, without rule_b_run, owner_override or mixed_judged"; exit 1; }
             [ "$(date -u +%Y%m%d)" -le 20261128 ] || { echo "::error::eval_report_only was the owner's pre-launch go; it has expired"; exit 1; }
             read -r named reason <<<"$EVAL_REPORT_ONLY"
             [[ "$named" =~ ^[0-9]+$ && -n "$reason" && ${#EVAL_REPORT_ONLY} -le 200 ]] \
@@ -196,7 +216,7 @@ jobs:
           # them (.github/upgrade-owner-go.sh, tested in upgrade-gate.yml). Any other changed source holds the whole run.
           if [ -n "$OWNER_GO" ]; then
             git diff --no-renames --name-only "$ref" HEAD -- $sources > go.paths
-            bash .github/upgrade-owner-go.sh "$OWNER_GO" "$OWNER_GO_PATHS" "$RULE_B_RUN$OWNER_OVERRIDE$EVAL_REPORT_ONLY" "$sources" go.paths "$ACTOR" "$OWNER_GO_ACTORS" > go.record
+            bash .github/upgrade-owner-go.sh "$OWNER_GO" "$OWNER_GO_PATHS" "$RULE_B_RUN$OWNER_OVERRIDE$EVAL_REPORT_ONLY$MIXED_JUDGED" "$sources" go.paths "$ACTOR" "$OWNER_GO_ACTORS" > go.record
             { echo "Eval as a report (the owner's go): run $run_id concluded $conclusion, measuring kiff/tafs@${ref:0:12}."
               cat go.record; } | tee -a "$GITHUB_STEP_SUMMARY"
             echo "evaluated=true" >> "$GITHUB_OUTPUT"

@@ -2,7 +2,7 @@
 
 Made by `scripts/vector_coverage.py`; don't edit by hand. The rows are kiff/tafs's files at the commit named below, and each cell names the test files that read the file, at its repository's commit named below. "—" means no test there names it: the client's lane says whether that's a gap or **not for it** (then `NOT_FOR` in the script says why, and the cell shows it). "not yet" means the only test naming it is the client's own list of files it doesn't read yet (`NOT_YET_LISTS`): a gap the lane has named. A file is named as `name.json`, or, when its name has a hyphen, as the quoted name alone in a test that names its folder or calls `contract(`/`vector(`. "not at its pin" means the file is newer than the kiff/tafs commit that client's repository pins, so its pin moves first. A test that walks a whole folder without naming a file isn't counted, so its file shows "—" here.
 
-**Read at:** kiff/cloud `48ff22e`, kiff/planque `5b042e3`, kiff/tafs `04c98b5`, kiff/tafs-linux `2b93710` (pins kiff/tafs `d8f8923`), kiff/tafs-macos `32b494b` (pins kiff/tafs `27ce9b1`), kiff/tafs-windows `4551ef2` (pins kiff/tafs `d8f8923`).
+**Read at:** kiff/cloud `2a4106a`, kiff/planque `3c522c0`, kiff/tafs `697d539`, kiff/tafs-linux `854a773` (pins kiff/tafs `04c98b5`), kiff/tafs-macos `32b494b` (pins kiff/tafs `27ce9b1`), kiff/tafs-windows `2d78d34` (pins kiff/tafs `04c98b5`).
 
 ## vectors/
 
@@ -23,7 +23,7 @@ Made by `scripts/vector_coverage.py`; don't edit by hand. The rows are kiff/tafs
 | `door-send-connect.json` | — | not for it: `send_connect` is signed with the phone's approval key; this app signs none | not for it: `send_connect` is signed with the phone's approval key; this app signs none | not for it: `send_connect` is signed with the phone's approval key; this app signs none | `DoorSendCheckTest.kt` | — | `door-send-connect-vector.test.ts` | — | — |
 | `offering-buy.json` | `OfferingBuyVectorTests.swift` | `OfferingTests.swift` | `OfferingTests.cs` | `usage.rs`<br>`offering.rs` | `OfferingBuyVectorTest.kt` | — | `offering-buy.test.ts` | — | `upgrade_vector_test.go` |
 | `passkey-registration.json` | `PasskeyRegistrationTests.swift` | not for it: this computer's key is registered through pairing's `credential_proof`, a different contract | not for it: this computer's key is registered through pairing's `credential_proof`, a different contract | not for it: this computer's key is registered through pairing's `credential_proof`, a different contract | `PasskeyRegistrationTest.kt` | — | not for it: between an app and KIFF; tafs cloud takes no part in registering a passkey | — | — |
-| `ready-read.json` | — | not at its pin | not at its pin | not at its pin | — | — | `ready-read.test.ts` | — | — |
+| `ready-read.json` | — | not at its pin | `ReadyTests.cs` | `ready.rs` | — | — | `ready-read.test.ts` | — | — |
 
 ## contracts/
 
@@ -68,7 +68,7 @@ Made by `scripts/vector_coverage.py`; don't edit by hand. The rows are kiff/tafs
 | `kiff-offering-none.json` | — | not yet (`ContractTests.swift`) | `OfferingTests.cs` | `offering.rs` | `OfferingReadyTest.kt`<br>`PlanCardsTest.kt` | — | `offering-buy.test.ts` | — | `upgrade_test.go` |
 | `kiff-offering-web-billed-elsewhere.json` | — | `ContractTests.swift` | `OfferingTests.cs` | `offering.rs` | — | — | — | — | `upgrade_test.go` |
 | `kiff-offering-web-no-plan.json` | — | `ContractTests.swift` | `OfferingTests.cs` | `offering.rs` | — | — | — | — | `upgrade_test.go` |
-| `kiff-offering-web.json` | — | `ContractTests.swift` | `OfferingTests.cs` | `offering.rs` | — | — | — | — | `offering_test.go`<br>`upgrade_test.go` |
+| `kiff-offering-web.json` | — | `ContractTests.swift` | `OfferingTests.cs` | `offering.rs` | — | — | `coach.test.ts` | — | `offering_test.go`<br>`upgrade_test.go` |
 | `kiff-usage-plans.json` | `PlansTests.swift`<br>`TierPurchaseTests.swift` | `ContractTests.swift`<br>`PlansTests.swift` | — | — | `PlansTest.kt` | — | — | — | — |
 | `needs-you-sign-in-later.json` | — | not yet (`ContractTests.swift`) | `SignInNeedsTests.cs` | `sign_in_needs.rs` | — | — | `cloud.test.ts` | — | — |
 | `purchase.json` | `PurchaseApprovalTests.swift`<br>`PurchaseReceiptTests.swift` | `PurchaseTests.swift`<br>`NeedsYouTests.swift`<br>`ContractTests.swift` | — | — | `PurchaseCardTest.kt`<br>`PurchaseHoldTest.kt`<br>`PurchaseReceiptCardTest.kt`<br>`PurchaseReceiptTest.kt` | — | `commerce-contract.test.ts`<br>`purchase-contract.test.ts` | `thune_cards_test.go` | `proposals_purchase_test.go`<br>`purchase_merchants_test.go`<br>`answer_test.go`<br>`case_test.go`<br>`money_receipt_test.go`<br>`view_test.go` |
@@ -104,10 +104,20 @@ Made by `scripts/vector_coverage.py`; don't edit by hand. The rows are kiff/tafs
 | :- | -: |
 | iPhone, iPad, Mac 13+ | 30 |
 | macOS 12 | 39 |
-| Windows | 24 |
-| Linux | 30 |
+| Windows | 23 |
+| Linux | 29 |
 | Android | 43 |
 | Chrome | 72 |
-| tafs cloud | 19 |
+| tafs cloud | 18 |
 | planque | 75 |
 | KIFF | 77 |
+
+## Pin drift
+
+What changed in kiff/tafs's `vectors/` and `contracts/` between each pin and the kiff/tafs commit named above: a file listed here is tested at its pinned bytes, not at kiff/tafs's, until the pin moves.
+
+| Repository | Pins | Commits behind | Shared files changed since |
+| :- | :- | -: | :- |
+| kiff/tafs-linux | `04c98b5` | 6 | none |
+| kiff/tafs-macos | `27ce9b1` | 29 | `contracts/kiff-offering-apple-billed-elsewhere.json` (changed)<br>`contracts/kiff-offering-apple.json` (changed)<br>`contracts/kiff-offering-google.json` (changed)<br>`contracts/kiff-offering-none.json` (changed)<br>`contracts/kiff-offering-web-billed-elsewhere.json` (changed)<br>`contracts/kiff-offering-web-no-plan.json` (changed)<br>`contracts/kiff-offering-web.json` (changed)<br>`contracts/setup-coach.json` (changed)<br>`contracts/setup-start-draft-alone.json` (changed)<br>`contracts/setup-start.json` (changed)<br>`vectors/offering-buy.json` (changed)<br>`vectors/ready-read.json` (new) |
+| kiff/tafs-windows | `04c98b5` | 6 | none |

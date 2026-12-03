@@ -2,7 +2,8 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { anotherConnectionsTool, connectionsOfJob, connectionTail, grantSuffix, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, sameJobElsewhere } from "./rules.js";
+import { anotherConnectionsTool, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, sameJobElsewhere } from "./rules.js";
+import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
@@ -260,7 +261,7 @@ export type AgentsAPI = Pick<Agents,
   "versions" | "switchVersion" | "checkTool" | "startTrial" | "trial" | "beginSwitch" | "replaceSwitchDraft" | "cancelSwitch" | "createVersion" | "getVersion" |
   "createAttachment" | "readAttachment" | "listFiles" | "readDeliveredFile" | "downloadDeliveredFile" | "deleteDeliveredFile" |
   "halt" | "resume" | "halted" | "eraseTenant" | "aiSpent" | "runs" | "pausedRuns" |
-  "openTrial" | "openedTrial" | "trialMessage" | "endTrial"> & Partial<Pick<Agents, "aiSource">>;
+  "openTrial" | "openedTrial" | "trialMessage" | "endTrial"> & Partial<Pick<Agents, "aiSource" | "payOf">>;
 
 export interface Deps {
   agents: AgentsAPI;
@@ -3292,6 +3293,18 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
       }
     }
     const seenRun = new Set<string>();
+    // A pay's outcome turns (payoutcome.ts), by run, with their fixed line: only those the sweep started, whose run carries
+    // the pay's source, which only the sweep sets. Any other input that opens like one (Coach's ask, a person's message)
+    // shows as itself. The chat shows the line alone in the turn's place, once.
+    const payRuns = new Map<string, { line: string; shown?: boolean }>();
+    await Promise.all(r.events.filter((e) => e.kind === "owner_message").map(async (e) => {
+      const text = typeof (e.body as { text?: unknown })?.text === "string" ? (e.body as { text: string }).text.trim() : "";
+      const proposal = payProposalIn(text);
+      const line = proposal ? payLineIn(text) : undefined;
+      if (!proposal || !line) return;
+      const run = await deps.agents.getRun(me.tenantID, taf.id, e.run).catch(() => undefined);
+      if (run?.source === paySource(proposal)) payRuns.set(e.run, { line });
+    }));
     // A run's line before its tool calls (one short line, which its calls follow) is shown on the live line
     // while the run goes, never as a message: the run's work, on its next message, holds it (docs/chat.md).
     const lines = preToolLines(r.events);
@@ -3389,6 +3402,8 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         if (door) doorRuns.set(e.run, { app: door.app, from: door.from });
         // Words written while a card waited are already the card's answer, at the same time: one message.
         // It keeps the run's id, the one its send answered, so the app matches its send to it.
+        // A pay's outcome turn's input is tafs cloud's, never the owner's: nothing of it is shown.
+        if (payRuns.has(e.run)) continue;
         const said = ownerWords(text);
         // An envelope with nothing of the owner's in it and nothing attached isn't a message of theirs.
         if (!door && !said && !attached.length) continue;
@@ -3410,7 +3425,12 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         // A door run's can't-do answer is a marker for tafs, never words for the owner: the chat shows the line Needs
         // you shows for it, in the owner's language, never "TAFS_CANT_DO …".
         const cant = doorRun && text.includes(CANT_DO) ? cantDo({ status: "COMPLETED", output: text }) : undefined;
-        const shown = cant?.why ? cantDoLine(wordsIn(lang), cant.why, taf.name, writerName(doorRun!.from), cant.needs) : text;
+        // A pay's outcome turn shows its fixed line alone, word for word, in place of its first words, and nothing more
+        // of that turn: the pay's chat holds the shop's pages, so the turn's own words could carry a page's.
+        const pay = payRuns.get(e.run);
+        if (pay?.shown) continue;
+        if (pay) pay.shown = true;
+        const shown = cant?.why ? cantDoLine(wordsIn(lang), cant.why, taf.name, writerName(doorRun!.from), cant.needs) : pay ? pay.line : text;
         const said: ThreadMessage = {
           id: `${e.run}.${e.seq}`, at: iso(e.time), from: "taf", kind: "message", text: shown, session: r.session.id,
           ...(app ? { door: { app, reply: reply?.status ?? "pending", ...(reply?.why ? { why: reply.why } : {}) } } : {}),
@@ -7078,7 +7098,7 @@ async function payShapeHolds(event: HTTPEvent, n: number, draftID: string, deps:
   const off = payShapeOff(read);
   if (!off) return;
   const its = n ? `version ${n}'s Card` : "this version's Card";
-  const how = `A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchase.purchases_per_hour), and its Card's only total is KIFF's count (count, ${KIFF_COUNT_A_DAY}, calendar_day, no per): the checkout's describe and its pay are each a call under that Card.`;
+  const how = `A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchase.purchases_per_hour), and its Card's only total is KIFF's count (count, ${KIFF_COUNT_A_DAY}, calendar_day, origin "guard", no per): the checkout's describe and its pay are each a call under that Card.`;
   const what = off.kind === "per_action_max"
     ? `${its} gives "${off.tool}" a per_action_max, and a pay declares no amount (KIFF counts the checkout's signed total).`
     : `${its} covering "${off.tool}" has a total of ${off.limit} on ${off.quantity} per ${off.window || "no window"}${off.per ? ` for each ${off.per}` : ""}.`;
@@ -10736,23 +10756,66 @@ export function forCoach(offering: Record<string, unknown>): Record<string, unkn
 
 /**
  * The currencies written in letters beside a figure, in any case: ISO codes (a three-letter code in capitals is caught
- * whatever it is), and the marks the app's languages write ("12,49 zł", "129 kr", "4 990 Ft", "Rp 199.000", "S/ 25"). Codes
- * that are also words a plan's line could hold beside a number ("all", "try") are left to their signs and capitals.
+ * whatever it is), the marks the app's languages write ("12,49 zł", "129 kr", "4 990 Ft", "Rp 199.000", "S/ 25", "12 TL"),
+ * and the names written out, in the forms a price takes ("12 euros", "12,49 Euro im Monat", "9 pounds", "49 złotych",
+ * "299 korun", "1 000 forint", "24,99 лева", "50 שקלים", "3 دراهم", "१२ रुपये", "1.200 dinara"), with Romanian's "de" between
+ * a figure from 20 and its noun ("49 de euro"). Each is matched with no letter on its outer
+ * side, so a word that only starts like one ("European", "krediter", "5 đơn") stays. Codes that are also words a plan's
+ * line could hold beside a number ("all", "try", "real", Romanian "din") are left to their signs and capitals.
  */
-const CURRENCY_WORDS = "eur|usd|gbp|chf|pln|sek|nok|dkk|isk|czk|huf|ron|bgn|mkd|rsd|bam|uah|rub|ils|aed|sar|qar|kwd|egp|mad|" +
-  "inr|idr|myr|sgd|thb|php|vnd|jpy|cny|rmb|krw|hkd|twd|aud|nzd|cad|mxn|brl|ars|clp|cop|pen|uyu|zar|ngn|kes|" +
-  "zł|zl|kr|kč|ft|lei|лв|ден|дин|грн|руб|₽|rp|rm|s/|r\\$|fr|chf";
+const CURRENCY_WORDS = [
+  // ISO codes, in any case, and two-letter marks.
+  "eur|usd|gbp|chf|pln|sek|nok|dkk|isk|czk|huf|ron|bgn|mkd|rsd|bam|uah|rub|ils|aed|sar|qar|kwd|egp|mad",
+  "inr|idr|myr|sgd|thb|php|vnd|jpy|cny|rmb|krw|hkd|twd|aud|nzd|cad|mxn|brl|ars|clp|cop|pen|uyu|zar|ngn|kes|gel|amd|azn|tmt|mnt|npr|pkr|bdt|lak|khr",
+  "zł|zl|kr|kč|ft|lei|leu|лв|ден|дин|din\\.|грн|руб|₽|rp|rm|s/|r\\$|fr|tl|rs|nis",
+  // The names written out.
+  "euros?|eurów|eura|eurai|euras|eurus|eurá|eur[oó]|evr[oai]|evrov|eurot|eurų|eiro|avro|евро|евра|ευρώ|يورو|یورو|אירו|יורו|ევრო|եվրո|यूरो|युरो|ইউরো",
+  "dollars?|dólar(?:es)?|dollar[io]|dolar\\p{L}*|dolár\\p{L}*|dollár\\p{L}*|долар\\p{L}*|доллар\\p{L}*",
+  "دولارات|دولار|ڈالر|דולרים|דולר|डॉलर|डलर|ডলার",
+  "pounds?|sterling|funt\\p{L}*|pfund\\p{L}*|pond|font(?:ot|ért|ban)?|libras?|libbr[ae]|sterlin\\p{L}*|livres? sterling",
+  "francs?|franken|franchi|franki|franků|frankov",
+  "złot\\p{L}*|zlot\\p{L}*|korun\\p{L}*|koruna|kron\\p{L}*|krón\\p{L}*|forint\\p{L}*|lir[ae]|lira\\p{L}*|pesos?|reais|yen|yenes|yuan|yuanes|renminbi|rupees?|rupi\\p{L}*|rupie[ns]?|rupias?|roepies?",
+  "shekels?|dirhams?|riyals?|rials?|rand|naira|baht|ringgit|kuna|cents?|pence|centimes?|wonów|рубл\\p{L}*|гривн\\p{L}*|гривень",
+  "dinar\\p{L}*|динар\\p{L}*|денар\\p{L}*|лева|лев|lekë|lek|դր\\.?|դրամ|ლარი|manat|man\\.|төг\\.?|төгрөг|ש(?:״|\"|”|''|׳׳)ח|שקלים|שקל|شيكل|ر\\.س|د\\.إ|ج\\.م|دنانير|دراهم|ريالات|جنيهات|دينار|درهم|ريال|جنيه",
+  "रुपैयाँ|रुपैयां|रुपये|रुपए|रु|रू|روپے|روپیہ|টাকা|đồng|đ",
+].join("|");
+
+/**
+ * The currencies written straight after a figure in a script with no spaces between words ("800円", "30元", "5,000원",
+ * "100 บาท"): a letter may follow them, so they're matched after a figure only.
+ */
+const CURRENCY_AFTER = "新台幣|新臺幣|台幣|臺幣|円|元|圓|원|บาท|ກີບ|រៀល|টাকা|ユーロ|ドル|美元|歐元|港幣|달러|유로|ยูโร|ดอลลาร์";
+
+/**
+ * The yen as Czech, Slovak, Polish, Lithuanian and Latvian write it, after a figure only: before one, Czech and Slovak "jen"
+ * means "only" ("jen 5 tafů").
+ */
+const JEN_AFTER = "jen|jenů|jenov|jenów|jeni|jenų|jēn\\p{L}*|jeny";
+
+/** A digit in any script: ٣, ۳, ३, ৩, ๓, ໓ and ៣ as well as 3. */
+const DIGIT = "\\p{Nd}";
+
+/** A figure's ending before its currency: a dash for no cents ("299,- Kč", "12.– CHF"). */
+const FIGURE_END = "(?:[.,]?[-–])?";
+
+/**
+ * The multipliers Chinese, Japanese and Korean write between a figure and its currency ("1万円", "3万元", "월 1만 2천원").
+ * Each repetition takes exactly one, so a long run with no currency after it is read once, never in every split.
+ */
+const CJK_MULTIPLIER = "(?:\\s?[万萬千百億亿만천백억])*";
 
 /**
  * A figure with its currency, the backstop behind the kept fields: any currency sign, a three-letter code in capitals beside
- * a number ("12.49 EUR", "USD 12"), or a currency in letters beside one, in any case (CURRENCY_WORDS). A kept string that has
- * one is dropped, so a price KIFF later writes into a plan's line or what it includes, in any of the app's languages, never
- * reaches Coach.
+ * a number ("12.49 EUR", "USD 12"), a currency in letters beside one, in any case (CURRENCY_WORDS), or after one in a
+ * script with no spaces (CURRENCY_AFTER), with a dash for no cents or a CJK multiplier between. A number is a digit in any script. A kept string that has one is dropped, so a
+ * price KIFF later writes into a plan's line or what it includes, in any of the app's languages, never reaches Coach.
  */
 export const PRICED: readonly RegExp[] = [
   /\p{Sc}/u,
-  /\b[A-Z]{3}\s?\d|\d\s?[A-Z]{3}\b/u,
-  new RegExp(`(?<!\\p{L})(?:${CURRENCY_WORDS})\\.?\\s?\\d|\\d\\s?(?:${CURRENCY_WORDS})(?!\\p{L})`, "iu"),
+  new RegExp(`\\b[A-Z]{3}\\s{0,2}${DIGIT}|${DIGIT}\\s{0,2}[A-Z]{3}\\b`, "u"),
+  new RegExp(`(?<!\\p{L})(?:${CURRENCY_WORDS})\\.?\\s{0,2}${DIGIT}|${DIGIT}${FIGURE_END}\\s{0,2}(?:de\\s)?(?:${CURRENCY_WORDS})(?!\\p{L})`, "iu"),
+  new RegExp(`${DIGIT}${CJK_MULTIPLIER}\\s{0,2}(?:${CURRENCY_AFTER})`, "u"),
+  new RegExp(`${DIGIT}\\s{0,2}(?:${JEN_AFTER})(?!\\p{L})`, "iu"),
 ];
 
 /** Whether a string holds a figure with its currency (PRICED). */
@@ -12276,6 +12339,114 @@ export async function sweepLate(deps: Deps): Promise<Array<{ tenant: string; taf
     }
   }
   return told;
+}
+
+/**
+ * The sweep's look at the pays tafs' runs made (payoutcome.ts, docs/api.md "A pay's outcome, after the run"): for each
+ * taf (paused ones too: the turn has no tool and resumes nothing), its runs that ended between +4 minutes and a day ago,
+ * and each checkout pay among their done calls not yet settled, read from KIFF with the taf's own key. A line's claim is
+ * one conditional write; its winner gives the pay's chat one turn offered no tool, saying the line, and for a final line
+ * a push. A turn that doesn't start frees its claim and pushes nothing, so the next sweep tries again. A halted taf's
+ * chat takes no turn: a final line is pushed alone. A removed taf, or a halt that can't be read, does nothing this time.
+ */
+export async function sweepPays(deps: Deps): Promise<Array<{ tenant: string; taf: string; proposal: string; line: PayLine; push: boolean; said: boolean }>> {
+  const store = deps.coach;
+  const payOf = deps.agents.payOf?.bind(deps.agents);
+  if (!store || !payOf) return [];
+  const now = deps.now?.() ?? new Date();
+  const kept = new Date(now.getTime() + PAY_SEEN_KEPT_MS);
+  const out: Array<{ tenant: string; taf: string; proposal: string; line: PayLine; push: boolean; said: boolean }> = [];
+  for (const tenant of await deps.tafs.tenants()) {
+    const tafs = (await deps.tafs.list(tenant).catch(() => [] as Taf[])).filter((t) => !t.removing && t.job !== SETUP_JOB);
+    for (const taf of tafs) {
+      // A taf's runs are listed only while it has a checkout pay tool. A pay it made is kept open by its run's id until
+      // a day after, so a tool removed since, or a busy taf whose pay left its last 20 runs, still hears the outcome.
+      const openKey = payKeys.open(tenant, taf.id);
+      // A failed read still reads the taf's recent runs, but writes nothing back this sweep: writing then would drop
+      // the stored pays it couldn't read.
+      const noted = await store.get(openKey).then(openPays, () => undefined);
+      const readOK = noted !== undefined;
+      // Past a day, a pay is no longer read: it leaves the list, which is written back pruned, so it never grows.
+      const open = (noted ?? []).filter((o) => now.getTime() - Date.parse(o.ended) < PAY_LAST_MS);
+      let openChanged = open.length !== (noted ?? []).length;
+      const hasPay = (taf.tools ?? []).some((tool) => isCheckoutPay({ tool }));
+      if (!hasPay && !open.length) {
+        if (openChanged && readOK) await store.remove(openKey).catch(() => undefined);
+        continue;
+      }
+      const runs = new Map<string, Run>();
+      if (hasPay) for (const r of (await deps.agents.runs(tenant, taf.id, false, 20).catch(() => undefined)) ?? []) runs.set(r.id, r);
+      for (const o of open) {
+        if (runs.has(o.run)) continue;
+        const r = await deps.agents.getRun(tenant, taf.id, o.run).catch(() => undefined);
+        if (r) runs.set(r.id, r);
+      }
+      for (const run of runs.values()) {
+        if (!PAY_ENDED.has(run.status)) continue;
+        const age = now.getTime() - Date.parse(run.updated);
+        if (age >= PAY_LAST_MS) continue;
+        const pays = paysOf(run);
+        if (!pays.length) continue;
+        if (!open.some((o) => o.run === run.id)) {
+          open.push({ run: run.id, ended: run.updated });
+          openChanged = true;
+        }
+        if (!readsNow(age)) continue;
+        for (const pay of pays) {
+          if (await store.get(payKeys.settled(tenant, pay.proposal)).catch(() => undefined)) continue;
+          const view = await payOf(tenant, taf.id, run.id, pay.proposal).catch(() => undefined);
+          const boughtSaid = Boolean(await store.get(payKeys.bought(tenant, pay.proposal)).catch(() => undefined));
+          const step = payStep(view, age, boughtSaid);
+          if (!step.act) continue;
+          const halted = await deps.agents.halted(tenant, taf.id).then((h) => h.halted, () => undefined);
+          // A halted taf gets no turn: a line with a push is pushed alone, a final one still settles, and the rest waits.
+          if (halted === undefined || (halted && !step.push && step.slot !== "final")) continue;
+          const claim = payKeys.line(tenant, pay.proposal, step.slot);
+          if (!(await store.once(claim, kept))) continue;
+          if (!halted) {
+            const line = payLine(step.line, shopOf(pay.input), taf.ownerLang ?? "en");
+            const started = await deps.agents.startRun(tenant, taf.id, payInput(pay.proposal, line),
+              { session: run.session, noTools: true, dedupKey: `${paySource(pay.proposal)}:${step.slot}`, source: paySource(pay.proposal) })
+              .then(() => true, (err) => { console.error(`pays: the turn for ${taf.id}: ${(err as Error).message}`); return false; });
+            if (!started) {
+              await store.remove(claim).catch(() => undefined);
+              continue;
+            }
+          }
+          if (step.slot === "bought") await store.put(payKeys.bought(tenant, pay.proposal), true, kept).catch(() => undefined);
+          if (step.slot === "final") await store.put(payKeys.settled(tenant, pay.proposal), true, kept).catch(() => undefined);
+          if (step.push) await tellPhones(deps, tenant, (lang) => payNotification(taf, lang, step.line === "differs"));
+          out.push({ tenant, taf: taf.id, proposal: pay.proposal, line: step.line, push: step.push, said: !halted });
+        }
+      }
+      if (openChanged && readOK) {
+        await (open.length ? store.put(openKey, open, new Date(now.getTime() + PAY_SEEN_KEPT_MS)) : store.remove(openKey)).catch(() => undefined);
+      }
+    }
+  }
+  return out;
+}
+
+/** A run of a taf's whose pays the sweep still reads, and when it ended. */
+type OpenPay = { run: string; ended: string };
+
+/** A taf's open pays as kept, leaving out anything that isn't one. */
+function openPays(v: unknown): OpenPay[] {
+  if (!Array.isArray(v)) return [];
+  return v.filter((o): o is OpenPay => !!o && typeof (o as OpenPay).run === "string" && typeof (o as OpenPay).ended === "string");
+}
+
+/** A run that ended, whose pays the sweep reads. */
+const PAY_ENDED = new Set(["COMPLETED", "ERROR", "CANCELLED"]);
+
+/** "{taf}: a payment's outcome is in", or "{taf}: check a payment" when it differs, with no amount and no shop, opening the taf. */
+function payNotification(taf: Taf, lang: Lang, check: boolean): Notification {
+  const w = wordsIn(lang);
+  return {
+    kind: "alert",
+    payload: { aps: { alert: { title: taf.name, body: check ? w.pay_check_alert : w.pay_outcome_alert }, ...apsFor(levelOf("run_ended", false)) }, open: "taf", taf_id: taf.id },
+    collapseID: `pay-${taf.id}`.slice(0, 64),
+  };
 }
 
 /** How long a step handed to the owner waits before its one reminder (yourstep.ts). */

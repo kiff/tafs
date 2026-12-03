@@ -168,7 +168,7 @@ export interface Mandate {
   title?: string | null;
   grants?: { action: string; title?: string | null; per_action_max?: { quantity: string; max: number; unit?: string | null; scale?: number | null }[] | null }[] | null;
   /** per: a total for each value of that argument apart ("for each invoice id"), never the Card's single total. */
-  aggregates?: { quantity: string; limit: number; window: string; unit?: string | null; scale?: number | null; per?: string | null }[] | null;
+  aggregates?: { quantity: string; limit: number; window: string; unit?: string | null; scale?: number | null; per?: string | null; origin?: string | null }[] | null;
   limits?: {
     quantity: string; window?: string | null; limit: number; used?: number | null; status?: string | null; unit?: string | null; scale?: number | null;
     /** The Card's own limit, without extra room; limit is the ceiling now. */
@@ -182,6 +182,8 @@ export interface Mandate {
     /** On a summed line with no unit: why, in the owner's words, and the tools it waits on (a tool the Card grants isn't connected). */
     unit_words?: string | null;
     unit_missing?: { tools?: string[] | null; connected?: boolean | null } | null;
+    /** "guard" on KIFF's safety ceiling's own line, never the owner's count's. */
+    origin?: string | null;
   }[] | null;
   active: boolean;
   /** The Card in KIFF's own words, as its owner signed it, its purchase rule included. */
@@ -302,6 +304,8 @@ export function listable(access: Map<string, Access>, agent: string): boolean {
 }
 
 const isSum = (quantity: string) => quantity.toLowerCase().startsWith("sum(");
+/** KIFF's safety ceiling, never the owner's figure. Any other origin, or none, is the owner's: an enforced count is never hidden. */
+const isGuard = (a: { origin?: string | null }) => a.origin === "guard";
 
 function money(minor: number, unit: string | null | undefined, scale: number | null | undefined): Money {
   return unit ? { minor, unit, scale: scale ?? 0 } : { minor, unit: null, scale: 0 };
@@ -382,7 +386,8 @@ export function rules(m: Mandate, lang: Lang = "en"): Rule[] {
   });
   const first = out[0];
   if (!first) return out;
-  const count = (m.aggregates ?? []).find((a) => !isSum(a.quantity) && !a.per);
+  // KIFF's safety ceiling (origin "guard") is enforced like any count but is never the owner's: KIFF says it in its own line.
+  const count = (m.aggregates ?? []).find((a) => !isSum(a.quantity) && !a.per && !isGuard(a));
   if (count) first.count_per_window = count.limit;
   const shown = shownTotal(m);
   if (shown) {
@@ -441,10 +446,10 @@ export function cardView(m: Mandate, lang: Lang = "en"): CardView {
   let calls: CardView["calls"] = null;
   // The face's count is one the Card's calls can use: a count of 0 is "every call asks first", which the rules already say,
   // and read as the Card's own total it said "0 calls left today of 0" beside a tool allowed 10,000 a day.
-  const count = (m.aggregates ?? []).find((a) => !isSum(a.quantity) && !a.per && a.limit > 0);
+  const count = (m.aggregates ?? []).find((a) => !isSum(a.quantity) && !a.per && a.limit > 0 && !isGuard(a));
   if (count) {
     // Its own line: two counts in one window (a 0 beside it) are told apart by the Card's limit, extra room aside.
-    const same = (m.limits ?? []).filter((l) => l.status !== "per_item" && l.quantity === count.quantity && l.window === count.window);
+    const same = (m.limits ?? []).filter((l) => l.status !== "per_item" && l.quantity === count.quantity && l.window === count.window && !isGuard(l));
     const line = same.find((l) => (l.base_limit ?? l.limit) === count.limit) ?? same[0];
     const ok = line?.status === "ok";
     calls = { limit: ok && line ? line.limit : count.limit, used: ok && typeof line?.used === "number" ? line.used : null, ...window(count.window, lang) };

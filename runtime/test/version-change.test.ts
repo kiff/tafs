@@ -72,6 +72,18 @@ describe("Whether the Cards in force hold every write", () => {
     expect(cardsHoldEveryWrite([{ grants: [{ action: "send_email_k3f9" }], aggregates: [{ quantity: "count", limit: 0, per: "to" }] }], tools)).toBe(false);
   });
 
+  // Card counts 1c: KIFF's safety ceiling beside a count of 0 lets no call run; the 0 binds first. Any other count line
+  // with room still does.
+  it("holds when the only room beside a count of 0 is KIFF's safety ceiling", () => {
+    const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
+    const zero = { quantity: "count", limit: 0, status: "ok" };
+    const withGuard = held(["send_email_k3f9"], { aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }, guard], limits: [zero, { ...guard, status: "ok" }] });
+    expect(cardsHoldEveryWrite([withGuard], tools)).toBe(true);
+    const { origin: _, ...plain } = guard;
+    expect(cardsHoldEveryWrite([{ ...withGuard, limits: [zero, { ...plain, status: "ok" }] }], tools)).toBe(false);
+    expect(cardsHoldEveryWrite([{ ...withGuard, limits: [zero, { ...guard, origin: "owner", status: "ok" }] }], tools)).toBe(false);
+  });
+
   it("counts a tool the gateway doesn't list, or lists without read_only true, as a write", () => {
     expect(cardsHoldEveryWrite([runs(["send_email_k3f9"])], tools)).toBe(false);
     expect(cardsHoldEveryWrite([runs(["export_contacts_zz99"])], tools)).toBe(false);
