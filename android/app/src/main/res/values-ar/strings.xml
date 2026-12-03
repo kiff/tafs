@@ -627,6 +627,7 @@
     <string name="chat_delete">حذف</string>
     <string name="chat_edit">تعديل</string>
     <string name="chat_edit_and_send">تعديل وإرسال</string>
+    <string name="chat_empty_cardless">اسأل %1$s عمّا فعله، أو قل له ما الذي يفعله بشكل مختلف. أثناء التجربة، ترفض KIFF كل إجراء يحاوله، ولا يُرسل أي شيء.</string>
     <string name="chat_empty_named">اسأل %1$s عمّا فعله، أو قل له ما الذي يفعله بشكل مختلف. يبقى ضمن الـ Card الخاصة به. وأي استدعاء يحتاج موافقتك، من محادثة أو تشغيل مجدول، يظهر هنا أيضًا.</string>
     <string name="chat_empty_unnamed">اسأله عمّا فعله، أو قل له ما الذي يفعله بشكل مختلف. يبقى ضمن الـ Card الخاصة به. وأي استدعاء يحتاج موافقتك، من محادثة أو تشغيل مجدول، يظهر هنا أيضًا.</string>
     <string name="chat_export_not_what_tafs_cloud">التصدير ليس ما يرسله tafs cloud.</string>
@@ -3065,6 +3066,7 @@
     <string name="version_first_only">نسخة واحدة حتى الآن. عندما تحسّنه، يُحفظ كل تغيير هنا.</string>
     <string name="version_go_back">رجوع</string>
     <string name="version_go_back_body">تتوقف Card التجربة للنسخة %1$s فورًا، وتُحذف هذه المحادثة. ويواصل %2$s عمله كما هو.</string>
+    <string name="version_go_back_body_cardless">تتوقف تجربة النسخة %1$s فورًا، وتُحذف هذه المحادثة. ويواصل %2$s عمله كما هو.</string>
     <string name="version_go_back_title">الرجوع إلى النسخة الفعّالة؟</string>
     <string name="version_guide_give_task">أعطه مهمة تستخدم التغيير، كما كنت ستعطي %1$s الفعّال.</string>
     <string name="version_guide_install_or_back">«تثبيت» يجعلها النسخة الفعّالة؛ و«رجوع» ينهي التجربة.</string>
@@ -3074,6 +3076,7 @@
     <string name="version_guide_whats_new">الجديد: %1$s</string>
     <string name="version_install">تثبيت</string>
     <string name="version_install_body">تصبح النسخة %1$s هي النسخة الفعّالة، مع Card الخاصة بها. وتُحذف هذه المحادثة.</string>
+    <string name="version_install_body_cardless">تصبح النسخة %1$s هي النسخة الفعّالة. وتُحذف هذه المحادثة.</string>
     <string name="version_install_this">تثبيت هذه النسخة</string>
     <string name="version_install_title">تثبيت النسخة %1$s؟</string>
     <string name="version_install_unconfirmed">لم يكتمل تثبيت النسخة %1$s: لم يؤكد KIFF الـ Card الخاصة بها. %2$s لا يعمل الـ taf لديك حتى تُنهيه أو تُلغيه.</string>

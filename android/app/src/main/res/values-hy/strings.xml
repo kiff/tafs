@@ -523,6 +523,7 @@
     <string name="chat_delete">Ջնջել</string>
     <string name="chat_edit">Խմբագրել</string>
     <string name="chat_edit_and_send">Խմբագրեք և ուղարկեք</string>
+    <string name="chat_empty_cardless">Հարցրեք %1$s-ին, թե ինչ արեց, կամ ասեք, թե ինչ անի այլ կերպ։ Մինչ փորձարկում եք, KIFF-ը մերժում է նրա փորձած յուրաքանչյուր գործողություն, և ոչինչ չի ուղարկվում։</string>
     <string name="chat_empty_named">Հարցրեք %1$s-ին, թե ինչ արեց, կամ ասեք, թե ինչ անի այլ կերպ։ Այն մնում է իր Card-ի շրջանակներում։ Զանգը, որ պետք է հաստատեք, զրույցից կամ պլանավորված գործարկումից, այստեղ նույնպես երևում է։</string>
     <string name="chat_empty_unnamed">Հարցրեք՝ ինչ արեց, կամ ասեք, թե ինչ անի այլ կերպ։ Այն մնում է իր Card-ի շրջանակներում։ Զանգը, որ պետք է հաստատեք, զրույցից կամ պլանավորված գործարկումից, այստեղ նույնպես երևում է։</string>
     <string name="chat_export_not_what_tafs_cloud">Արտահանումը այն չէ, ինչ ուղարկում է tafs cloud-ը։</string>
@@ -2773,6 +2774,7 @@
     <string name="version_first_only">Մինչ այժմ մեկ տարբերակ։ Երբ բարելավեք այն, յուրաքանչյուր փոփոխություն պահվում է այստեղ։</string>
     <string name="version_go_back">Վերադառնալ</string>
     <string name="version_go_back_body">Տարբերակ %1$s-ի փորձնական Card-ը անմիջապես դադարում է, և այս զրույցը ջնջվում է։ %2$s-ը շարունակում է աշխատել ինչպես կա։</string>
+    <string name="version_go_back_body_cardless">Տարբերակ %1$s-ի փորձարկումն անմիջապես դադարում է, և այս զրույցը ջնջվում է։ %2$s-ը շարունակում է աշխատել ինչպես կա։</string>
     <string name="version_go_back_title">Վերադառնա՞լ ակտիվ տարբերակին։</string>
     <string name="version_guide_give_task">Տվեք նրան առաջադրանք, որը օգտագործում է փոփոխությունը, ինչպես կտայիք ակտիվ %1$s-ին։</string>
     <string name="version_guide_install_or_back">Տեղադրումը այն դարձնում է ակտիվ տարբերակ․ «Վերադառնալ»-ը ավարտում է փորձարկումը։</string>
@@ -2782,6 +2784,7 @@
     <string name="version_guide_whats_new">Ինչն է նոր՝ %1$s</string>
     <string name="version_install">Տեղադրել</string>
     <string name="version_install_body">Տարբերակ %1$s-ը դառնում է ակտիվ տարբերակ՝ իր Card-ով։ Այս զրույցը ջնջվում է։</string>
+    <string name="version_install_body_cardless">Տարբերակ %1$s-ը դառնում է ակտիվ տարբերակ։ Այս զրույցը ջնջվում է։</string>
     <string name="version_install_this">Տեղադրեք այս տարբերակը</string>
     <string name="version_install_title">Տեղադրե՞լ տարբերակ %1$s-ը։</string>
     <string name="version_install_unconfirmed">Տարբերակ %1$s-ի տեղադրումը չավարտվեց․ KIFF-ը չհաստատեց նրա Card-ը։ %2$s Ձեր taf-ը չի աշխատում, մինչև չավարտեք կամ չեղարկեք։</string>

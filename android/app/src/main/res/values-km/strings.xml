@@ -497,6 +497,7 @@
     <string name="chat_delete">លុប</string>
     <string name="chat_edit">កែសម្រួល</string>
     <string name="chat_edit_and_send">កែសម្រួល រួចផ្ញើ</string>
+    <string name="chat_empty_cardless">សួរ %1$s ថាវាបានធ្វើអ្វី ឬប្រាប់វាឱ្យធ្វើអ្វីខុសពីនេះ។ ពេលអ្នកសាកល្បង KIFF បដិសេធរាល់សកម្មភាពដែលវាព្យាយាម ហើយគ្មានអ្វីត្រូវបានផ្ញើទេ។</string>
     <string name="chat_empty_named">សួរ %1$s ថាវាបានធ្វើអ្វី ឬប្រាប់វាឱ្យធ្វើអ្វីខុសពីនេះ។ វានៅតែនៅក្នុង Card របស់វា។ ការហៅដែលវាត្រូវការឱ្យអ្នកអនុម័ត ពីការសន្ទនា ឬការដំណើរការដែលបានកំណត់ ក៏បង្ហាញនៅទីនេះដែរ។</string>
     <string name="chat_empty_unnamed">សួរវាថាវាបានធ្វើអ្វី ឬប្រាប់វាឱ្យធ្វើអ្វីខុសពីនេះ។ វានៅតែនៅក្នុង Card របស់វា។ ការហៅដែលវាត្រូវការឱ្យអ្នកអនុម័ត ពីការសន្ទនា ឬការដំណើរការដែលបានកំណត់ ក៏បង្ហាញនៅទីនេះដែរ។</string>
     <string name="chat_export_not_what_tafs_cloud">ការនាំចេញមិនមែនជាអ្វីដែល tafs cloud ផ្ញើទេ។</string>
@@ -2700,6 +2701,7 @@
     <string name="version_first_only">មានតែកំណែមួយប៉ុណ្ណោះរហូតមកដល់ឥឡូវ។ នៅពេលអ្នកកែលម្អវា រាល់ការផ្លាស់ប្តូរត្រូវបានរក្សាទុកនៅទីនេះ។</string>
     <string name="version_go_back">ត្រឡប់ក្រោយ</string>
     <string name="version_go_back_body">Card សាកល្បងរបស់កំណែ %1$s ឈប់ភ្លាមៗ ហើយការសន្ទនានេះត្រូវបានលុប។ %2$s បន្តធ្វើការដូចដែលវាជា។</string>
+    <string name="version_go_back_body_cardless">ការសាកល្បងកំណែ %1$s ឈប់ភ្លាមៗ ហើយការសន្ទនានេះត្រូវបានលុប។ %2$s បន្តធ្វើការដូចដែលវាជា។</string>
     <string name="version_go_back_title">ត្រឡប់ទៅកំណែដែលកំពុងដំណើរការឬ?</string>
     <string name="version_guide_give_task">ឱ្យវានូវកិច្ចការដែលប្រើការផ្លាស់ប្តូរ ដូចអ្នកឱ្យ %1$s ដែលកំពុងដំណើរការ។</string>
     <string name="version_guide_install_or_back">ការដំឡើងធ្វើឱ្យវាក្លាយជាកំណែដែលកំពុងដំណើរការ; ត្រឡប់ក្រោយបញ្ចប់ការសាកល្បង។</string>
@@ -2709,6 +2711,7 @@
     <string name="version_guide_whats_new">អ្វីដែលថ្មី៖ %1$s</string>
     <string name="version_install">ដំឡើង</string>
     <string name="version_install_body">កំណែ %1$s ក្លាយជាកំណែដែលកំពុងដំណើរការ ជាមួយ Card របស់វា។ ការសន្ទនានេះត្រូវបានលុប។</string>
+    <string name="version_install_body_cardless">កំណែ %1$s ក្លាយជាកំណែដែលកំពុងដំណើរការ។ ការសន្ទនានេះត្រូវបានលុប។</string>
     <string name="version_install_this">ដំឡើងកំណែនេះ</string>
     <string name="version_install_title">ដំឡើងកំណែ %1$s ឬ?</string>
     <string name="version_install_unconfirmed">ការដំឡើងកំណែ %1$s មិនបានបញ្ចប់ទេ៖ KIFF មិនបានបញ្ជាក់ Card របស់វាទេ។ %2$s taf របស់អ្នកមិនដំណើរការទេ រហូតដល់អ្នកបញ្ចប់ ឬបោះបង់វា។</string>

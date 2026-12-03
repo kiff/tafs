@@ -575,6 +575,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       cancel = model::cancelSwitch,
       loadTrial = model::loadTrial,
       trialCard = { version, taf -> model.trialCard(version, taf) },
+      cardlessTry = { taf, n -> model.cardlessTry(taf, n) },
       startTrying = { version, taf, shown -> model.startTrying(version, taf, shown) },
       installTrial = model::installTrial,
       goBack = model::goBackFromTrial,

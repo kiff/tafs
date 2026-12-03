@@ -523,6 +523,7 @@
     <string name="chat_delete">Elimina</string>
     <string name="chat_edit">Modifica</string>
     <string name="chat_edit_and_send">Modifica e invia</string>
+    <string name="chat_empty_cardless">Chiedi a %1$s cosa ha fatto, o digli cosa fare diversamente. Mentre lo provi, KIFF rifiuta ogni azione che tenta, e non viene inviato nulla.</string>
     <string name="chat_empty_named">Chiedi a %1$s cosa ha fatto, o digli cosa fare diversamente. Resta entro la sua Card. Anche una chiamata che deve farti approvare, da una chat o da un\'esecuzione pianificata, compare qui.</string>
     <string name="chat_empty_unnamed">Chiedigli cosa ha fatto, o digli cosa fare diversamente. Resta entro la sua Card. Anche una chiamata che deve farti approvare, da una chat o da un\'esecuzione pianificata, compare qui.</string>
     <string name="chat_export_not_what_tafs_cloud">L\'esportazione non corrisponde a ciò che invia tafs cloud.</string>
@@ -2773,6 +2774,7 @@
     <string name="version_first_only">Finora una sola versione. Quando lo migliori, ogni modifica viene conservata qui.</string>
     <string name="version_go_back">Torna indietro</string>
     <string name="version_go_back_body">La Card di prova della versione %1$s si ferma subito, e questa chat viene eliminata. %2$s continua a lavorare com\'è.</string>
+    <string name="version_go_back_body_cardless">La prova della versione %1$s si ferma subito, e questa chat viene eliminata. %2$s continua a lavorare com\'è.</string>
     <string name="version_go_back_title">Tornare alla versione attiva?</string>
     <string name="version_guide_give_task">Dagli un\'attività che usi la modifica, come faresti con %1$s attivo.</string>
     <string name="version_guide_install_or_back">Installa la rende la versione attiva; Torna indietro termina la prova.</string>
@@ -2782,6 +2784,7 @@
     <string name="version_guide_whats_new">Novità: %1$s</string>
     <string name="version_install">Installa</string>
     <string name="version_install_body">La versione %1$s diventa la versione attiva, con la sua Card. Questa chat viene eliminata.</string>
+    <string name="version_install_body_cardless">La versione %1$s diventa la versione attiva. Questa chat viene eliminata.</string>
     <string name="version_install_this">Installa questa versione</string>
     <string name="version_install_title">Installare la versione %1$s?</string>
     <string name="version_install_unconfirmed">L\'installazione della versione %1$s non è stata completata: KIFF non ha confermato la sua Card. %2$s Il tuo taf non lavora finché non la completi o la annulli.</string>

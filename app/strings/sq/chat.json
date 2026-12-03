@@ -15,6 +15,7 @@
   "chat.delete": "Fshini",
   "chat.edit": "Ndryshoni",
   "chat.edit_and_send": "Ndryshoni dhe dërgoni",
+  "chat.empty_cardless": "Pyetni {taf} çfarë bëri, ose tregojini çfarë të bëjë ndryshe. Ndërsa e provoni, KIFF refuzon çdo veprim që ai provon, dhe nuk dërgohet asgjë.",
   "chat.empty_named": "Pyetni {taf} çfarë bëri, ose tregojini çfarë të bëjë ndryshe. Qëndron brenda Card-it të vet. Një thirrje që ka nevojë ta miratoni, nga një bisedë ose një ekzekutim i planifikuar, shfaqet edhe këtu.",
   "chat.empty_unnamed": "Pyeteni çfarë bëri, ose tregojini çfarë të bëjë ndryshe. Qëndron brenda Card-it të vet. Një thirrje që ka nevojë ta miratoni, nga një bisedë ose një ekzekutim i planifikuar, shfaqet edhe këtu.",
   "chat.export_not_what_tafs_cloud": "Eksporti nuk është ai që dërgon tafs cloud.",

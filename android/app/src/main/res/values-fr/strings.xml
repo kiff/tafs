@@ -523,6 +523,7 @@
     <string name="chat_delete">Supprimer</string>
     <string name="chat_edit">Modifier</string>
     <string name="chat_edit_and_send">Modifier et envoyer</string>
+    <string name="chat_empty_cardless">Demandez à %1$s ce qu\'il a fait, ou dites-lui quoi faire autrement. Pendant l\'essai, KIFF refuse chaque action qu\'il tente, et rien n\'est envoyé.</string>
     <string name="chat_empty_named">Demandez à %1$s ce qu\'il a fait, ou dites-lui quoi faire autrement. Il reste dans sa Card. Un appel qu\'il vous demande d\'approuver, depuis un chat ou une exécution planifiée, s\'affiche aussi ici.</string>
     <string name="chat_empty_unnamed">Demandez-lui ce qu\'il a fait, ou dites-lui quoi faire autrement. Il reste dans sa Card. Un appel qu\'il vous demande d\'approuver, depuis un chat ou une exécution planifiée, s\'affiche aussi ici.</string>
     <string name="chat_export_not_what_tafs_cloud">L\'export ne correspond pas à ce qu\'envoie tafs cloud.</string>
@@ -2773,6 +2774,7 @@
     <string name="version_first_only">Une seule version pour l\'instant. Quand vous l\'améliorez, chaque changement est conservé ici.</string>
     <string name="version_go_back">Revenir en arrière</string>
     <string name="version_go_back_body">La Card d\'essai de la version %1$s s\'arrête immédiatement, et ce chat est supprimé. %2$s continue de fonctionner tel quel.</string>
+    <string name="version_go_back_body_cardless">L\'essai de la version %1$s s\'arrête immédiatement, et ce chat est supprimé. %2$s continue de fonctionner tel quel.</string>
     <string name="version_go_back_title">Revenir à la version en service ?</string>
     <string name="version_guide_give_task">Donnez-lui une tâche qui utilise le changement, comme vous le feriez avec %1$s en service.</string>
     <string name="version_guide_install_or_back">Installer en fait la version en service ; Revenir en arrière met fin à l\'essai.</string>
@@ -2782,6 +2784,7 @@
     <string name="version_guide_whats_new">Nouveautés : %1$s</string>
     <string name="version_install">Installer</string>
     <string name="version_install_body">La version %1$s devient la version en service, avec sa Card. Ce chat est supprimé.</string>
+    <string name="version_install_body_cardless">La version %1$s devient la version en service. Ce chat est supprimé.</string>
     <string name="version_install_this">Installer cette version</string>
     <string name="version_install_title">Installer la version %1$s ?</string>
     <string name="version_install_unconfirmed">L\'installation de la version %1$s n\'a pas abouti : KIFF n\'a pas confirmé sa Card. %2$s Votre taf ne s\'exécute pas tant que vous ne la terminez pas ou ne l\'annulez pas.</string>

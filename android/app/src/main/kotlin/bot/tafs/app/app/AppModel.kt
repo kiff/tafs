@@ -8840,7 +8840,8 @@ class AppModel(
         }
         return false
       }
-    } else {
+    } else if (sw.draft != null) {
+      // A Card KIFF has confirmed already: nothing to confirm again, only the owner's presence.
       try {
         signer.sign("tafs.version.v1|$tenant|$cloudId|${version.n}".toByteArray(), Words.Version.Prompt.use(n = version.n.toString(), taf = name))
       } catch (_: SignerException) {
@@ -8849,9 +8850,19 @@ class AppModel(
         return false
       }
     }
+    // No Card draft and not Coach's held call: the install is the phone's signed act, the approval key over the request itself
+    // (docs/api.md, `…/live`), as a removal is signed. Backed out, nothing is sent.
+    val signsLive = sw.draft == null && !(held != null && holdAnswered(held.call) != null)
     if (generation != accountGeneration) return false
     val live = try {
-      cloud.makeLive(cloudId, version.n, _state.value.movedCheck(tafId, version.n))
+      if (signsLive) cloud.makeLiveSigned(cloudId, version.n, _state.value.movedCheck(tafId, version.n), tenant) { built ->
+        signer.signCritical(Words.Version.Prompt.use(n = version.n.toString(), taf = name)) { built() }
+      }
+      else cloud.makeLive(cloudId, version.n, _state.value.movedCheck(tafId, version.n))
+    } catch (e: SignerException) {
+      // Backed out: the switch it began is dropped, and the taf runs again as it was.
+      if (generation == accountGeneration) cancelSwitch(tafId)
+      return false
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
@@ -9456,7 +9467,9 @@ class AppModel(
     val generation = accountGeneration
     kiff.tenant = tenant
     return try {
-      kiff.draft(trialDraftNoting(tafId, cloudId, version.n)).takeIf { generation == accountGeneration }
+      // Tried with no Card: no draft to read, and nothing is an error.
+      val id = trialDraftNoting(tafId, cloudId, version.n) ?: return null
+      kiff.draft(id).takeIf { generation == accountGeneration }
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
@@ -9469,12 +9482,26 @@ class AppModel(
    * The draft of version n's trial Card, from tafs cloud's Try, keeping where its check moves as the trial's Install makes it
    * live (`check_moved`): shown before that confirmation and carried back with it. A Try that says nothing forgets an earlier word.
    */
-  private suspend fun trialDraftNoting(tafId: String, cloudId: String, n: Int): String {
+  private suspend fun trialDraftNoting(tafId: String, cloudId: String, n: Int): String? {
     val answer = cloud.trialDraft(cloudId, n)
     val moved = answer.checkMoved
     _state.update { if (moved != null) it.copy(movedChecks = it.movedChecks + (tafId to (n to moved))) else it.copy(movedChecks = it.movedChecks - tafId) }
+    // A version tried with no Card is said by tafs cloud (cardless, no draft); a draft missing otherwise is an answer this app can't read.
+    val cardless = answer.cardless && answer.draft == null
+    if (cardless) cardlessTries[tafId] = n to answer.words.orEmpty() else cardlessTries.remove(tafId)
+    // Said as the app's line for an answer it can't read (ErrorWords): no English of its own here.
+    if (!cardless && answer.draft == null) throw IllegalStateException()
     return answer.draft
   }
+
+  /**
+   * tafId → (version n → tafs cloud's lines): the last Try that answered the version is tried with no Card. Kept off
+   * [AppState] (its constructor is at the JVM's limit of arguments); the Try sheet reads it once its Card read is done.
+   */
+  private val cardlessTries = java.util.concurrent.ConcurrentHashMap<String, Pair<Int, List<String>>>()
+
+  /** tafs cloud's lines for trying version [n] of [tafId] with no Card, when its last Try said so; null otherwise. */
+  fun cardlessTry(tafId: String, n: Int): List<String>? = cardlessTries[tafId]?.takeIf { it.first == n }?.second
 
   /**
    * Starts trying version n: tafs cloud gives the draft of its trial Card, the owner read it ([shownDraft], its version),
@@ -9499,8 +9526,36 @@ class AppModel(
       }
       val generation = accountGeneration
       kiff.tenant = tenant
+      val draftId = try {
+        trialDraftNoting(tafId, cloudId, version.n)
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        if (generation == accountGeneration) trialError(tafId, Words.Version.Trial.cantTry(n = version.n.toString(), why = ErrorWords.of(e)))
+        return null
+      }
+      if (generation != accountGeneration) return null
+      // Tried with no Card: nothing to confirm in KIFF, so no confirmation. tafs cloud checks the case again as it opens it.
+      if (draftId == null) {
+        // The sheet showed a Card, and Try now says none: what's opened is read again first, never opened unseen.
+        if (shownDraft.isNotEmpty()) {
+          trialError(tafId, Words.Version.Trial.changed)
+          return null
+        }
+        return try {
+          val open = cloud.openTrial(cloudId, version.n, null)
+          if (generation != accountGeneration) return null
+          setTrial(open, tafId)
+          trialChatId(tafId)
+        } catch (e: CancellationException) {
+          throw e
+        } catch (e: Exception) {
+          if (generation == accountGeneration) trialError(tafId, Words.Version.Trial.notStarted(n = version.n.toString(), why = ErrorWords.of(e)))
+          null
+        }
+      }
       val draft = try {
-        kiff.draft(trialDraftNoting(tafId, cloudId, version.n))
+        kiff.draft(draftId)
       } catch (e: CancellationException) {
         throw e
       } catch (e: Exception) {
@@ -9564,7 +9619,23 @@ class AppModel(
       val generation = accountGeneration
       kiff.tenant = tenant
       var installed: bot.tafs.app.kiff.InstalledTrial? = null
-      try {
+      // A trial with no Card: its Install is /live's for a version with no Card draft, the screen lock, then tafs cloud.
+      if (open.cardless) {
+        try {
+          // The approval key over the install request itself, as `…/live` is signed for a version with no Card draft.
+          installed = cloud.installTrialSigned(cloudId, _state.value.movedCheck(tafId, open.n), tenant) { built ->
+            signer.signCritical(Words.Version.Prompt.use(n = open.n.toString(), taf = taf.name)) { built() }
+          }
+        } catch (e: SignerException) {
+          if (generation == accountGeneration) notSigned(e, "").takeIf { it.isNotEmpty() }?.let { trialError(tafId, it) }
+          return false
+        } catch (e: CancellationException) {
+          throw e
+        } catch (e: Exception) {
+          if (generation == accountGeneration) trialError(tafId, Words.Version.Trial.installUnfinished(n = open.n.toString(), why = ErrorWords.of(e)))
+          return false
+        }
+      } else try {
         val draft = kiff.draft(open.draft)
         if (generation != accountGeneration) return false
         if (!draft.confirmed) {
@@ -9616,7 +9687,8 @@ class AppModel(
       val signer = signer
       kiff.setupSigner = { signer.signConfirmed(it) }
       try {
-        kiff.endTrial(open.draft)
+        // A trial with no Card has nothing in KIFF to end.
+        if (!open.cardless) kiff.endTrial(open.draft)
         cloud.endTrial(cloudId)
       } catch (e: CancellationException) {
         throw e

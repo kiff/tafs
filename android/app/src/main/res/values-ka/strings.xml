@@ -523,6 +523,7 @@
     <string name="chat_delete">წაშლა</string>
     <string name="chat_edit">რედაქტირება</string>
     <string name="chat_edit_and_send">შეცვალეთ და გააგზავნეთ</string>
+    <string name="chat_empty_cardless">ჰკითხეთ %1$s-ს, რა გააკეთა, ან უთხარით, რა გააკეთოს სხვანაირად. სანამ სცდით, KIFF უარყოფს ყველა მოქმედებას, რომელსაც ის ცდილობს, და არაფერი იგზავნება.</string>
     <string name="chat_empty_named">ჰკითხეთ %1$s-ს, რა გააკეთა, ან უთხარით, რა გააკეთოს სხვანაირად. ის თავისი Card-ის ფარგლებში რჩება. ზარიც, რომლის დამტკიცებაც გჭირდებათ, ჩატიდან ან დაგეგმილი გაშვებიდან, აქაც ჩანს.</string>
     <string name="chat_empty_unnamed">ჰკითხეთ, რა გააკეთა, ან უთხარით, რა გააკეთოს სხვანაირად. ის თავისი Card-ის ფარგლებში რჩება. ზარიც, რომლის დამტკიცებაც გჭირდებათ, ჩატიდან ან დაგეგმილი გაშვებიდან, აქაც ჩანს.</string>
     <string name="chat_export_not_what_tafs_cloud">ექსპორტი ის არ არის, რასაც tafs cloud აგზავნის.</string>
@@ -2773,6 +2774,7 @@
     <string name="version_first_only">ჯერჯერობით ერთი ვერსიაა. როცა გააუმჯობესებთ, ყოველი ცვლილება აქ ინახება.</string>
     <string name="version_go_back">დაბრუნება</string>
     <string name="version_go_back_body">ვერსია %1$s-ის საცდელი Card მაშინვე ჩერდება და ეს ჩატი იშლება. %2$s აგრძელებს მუშაობას ისე, როგორც არის.</string>
+    <string name="version_go_back_body_cardless">ვერსია %1$s-ის ცდა მაშინვე ჩერდება და ეს ჩატი იშლება. %2$s აგრძელებს მუშაობას ისე, როგორც არის.</string>
     <string name="version_go_back_title">დაბრუნდეთ აქტიურ ვერსიაზე?</string>
     <string name="version_guide_give_task">მიეცით მას ამოცანა, რომელიც ცვლილებას იყენებს, ისე როგორც აქტიურ %1$s-ს მისცემდით.</string>
     <string name="version_guide_install_or_back">დაყენება მას აქტიურ ვერსიად ხდის; დაბრუნება ცდას ასრულებს.</string>
@@ -2782,6 +2784,7 @@
     <string name="version_guide_whats_new">რა არის ახალი: %1$s</string>
     <string name="version_install">დაყენება</string>
     <string name="version_install_body">ვერსია %1$s ხდება აქტიური ვერსია თავისი Card-ით. ეს ჩატი იშლება.</string>
+    <string name="version_install_body_cardless">ვერსია %1$s ხდება აქტიური ვერსია. ეს ჩატი იშლება.</string>
     <string name="version_install_this">დააყენეთ ეს ვერსია</string>
     <string name="version_install_title">დაყენდეს ვერსია %1$s?</string>
     <string name="version_install_unconfirmed">ვერსია %1$s-ის დაყენება არ დასრულდა: KIFF-მა მისი Card არ დაადასტურა. %2$s თქვენი taf არ მუშაობს, სანამ არ დაასრულებთ ან არ გააუქმებთ.</string>

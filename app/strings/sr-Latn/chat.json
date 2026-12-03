@@ -15,6 +15,7 @@
   "chat.delete": "Izbrišite",
   "chat.edit": "Uredite",
   "chat.edit_and_send": "Uredite i pošaljite",
+  "chat.empty_cardless": "Pitajte taf {taf} šta je napravio ili mu recite da radi drugačije. Dok ga isprobavate, KIFF odbija svaku radnju koju pokuša i ništa se ne šalje.",
   "chat.empty_named": "Pitajte taf {taf} šta je napravio ili mu recite da radi drugačije. Ostaje unutar svog Carda. Poziv koji treba da odobrite, iz razgovora ili zakazanog izvršavanja, prikazuje se i ovdje.",
   "chat.empty_unnamed": "Pitajte ga šta je napravio ili mu recite da radi drugačije. Ostaje unutar svog Carda. Poziv koji treba da odobrite, iz razgovora ili zakazanog izvršavanja, prikazuje se i ovdje.",
   "chat.export_not_what_tafs_cloud": "Izvoz nije ono šta šalje tafs cloud.",
