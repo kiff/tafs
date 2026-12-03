@@ -112,7 +112,24 @@ final class OfferingTests: XCTestCase {
         XCTAssertEqual(o.words.none, "Nothing", "no direction character")
     }
 
-    /// The read asks KIFF for the App Store's channel, with the buyer's region when it's two capital letters, nothing else.
+    /// The country is the App Store account's: the storefront's alpha-3 mapped to alpha-2, and nothing when the storefront
+    /// is unknown or its code doesn't map, so a phone set to France on a US account never reads "VAT included".
+    func testTheCountryIsTheStorefrontsInTwoLettersOrNone() {
+        XCTAssertEqual(StorefrontCountry.alpha2("FRA"), "FR")
+        XCTAssertEqual(StorefrontCountry.alpha2("USA"), "US")
+        XCTAssertEqual(StorefrontCountry.alpha2("GBR"), "GB")
+        XCTAssertEqual(StorefrontCountry.alpha2("KOR"), "KR")
+        XCTAssertEqual(StorefrontCountry.alpha2("DEU"), "DE")
+        for odd in [nil, "", "fra", "FR", "FRAN", "XXX", "F R"] as [String?] {
+            XCTAssertNil(StorefrontCountry.alpha2(odd), odd ?? "nil")
+        }
+        XCTAssertEqual(StorefrontCountry.table.count, 249, "every ISO 3166-1 country")
+        XCTAssertEqual(Set(StorefrontCountry.table.values).count, 249, "each alpha-2 once")
+        let regions = Set(Locale.isoRegionCodes)
+        XCTAssertTrue(StorefrontCountry.table.values.allSatisfy { regions.contains($0) }, "every alpha-2 is a region")
+    }
+
+    /// The read asks KIFF for the App Store's channel, with the country only when it's two capital letters, nothing else.
     func testTheReadAsksForTheAppStoresChannelAndARegionOnly() async throws {
         StubProtocol.responses = [:]; StubProtocol.sent = []; StubProtocol.thenRespond = [:]
         let config = URLSessionConfiguration.ephemeral; config.protocolClasses = [StubProtocol.self]

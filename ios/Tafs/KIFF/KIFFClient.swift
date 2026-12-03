@@ -1151,9 +1151,11 @@ final class KIFFClient {
         try await send("GET", "/v1/me/usage")
     }
 
-    /// What's on sale on the App Store for this account (`GET /v1/offering?channel=apple`), in the reader's language, for
-    /// the buyer's country when it reads as a two-letter region (display only: KIFF decides the words for it).
-    func offering(country: String? = Locale.current.region?.identifier) async throws -> Offering {
+    /// What's on sale on the App Store for this account (`GET /v1/offering?channel=apple`), in the reader's language. The
+    /// country is the App Store account's (`StorefrontCountry.current()`), never the phone's region, since the storefront
+    /// sets the price KIFF words "VAT included" or not for; sent only as two capital letters, else not at all, and KIFF
+    /// answers with its words for no country. Read it again when the storefront changes (`Storefront.updates`).
+    func offering(country: String?) async throws -> Offering {
         var path = "/v1/offering?channel=apple"
         if let country, country.range(of: #"\A[A-Z]{2}\z"#, options: .regularExpression) != nil { path += "&country=\(country)" }
         return try await send("GET", path)
