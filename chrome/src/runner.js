@@ -9,7 +9,7 @@
 
 import { RUN_STATES } from "./runstate.js";
 import { refuseURL, bareURL, joinRefusal, joinedRefusal, fenceDomains, SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES } from "./sites.js";
-import { HAND_MAX_MS, validWords, withoutValues } from "./hand.js";
+import { HAND_MAX_MS, checkoutOnly, takesPayment, validWords, withoutValues } from "./hand.js";
 
 /**
  * The run's own blank page: where its tab opens and where a refused move is sent. It loads nothing, so the guard lets
@@ -127,6 +127,15 @@ export const OUTLINE_MS = 500;
 
 /** The step kinds the pointer has words for (`pointer_<kind>`); a read is `pointer_read`. */
 const POINTER_KINDS = new Set(["click", "fill", "select", "check", "press", "scroll", "read"]);
+
+/**
+ * Whether a page is still the payment step a facts-only Done left: the same address without its fragment ("/pay#review" is
+ * still "/pay"), or any page that takes a payment itself.
+ */
+function stillPaying(handed, page) {
+  const bare = (u) => String(u || "").split("#")[0];
+  return bare(page.url) === bare(handed.url) || takesPayment(page);
+}
 
 export class Runner {
   /**
@@ -999,10 +1008,48 @@ export class Runner {
     run.last = key;
   }
 
+  /**
+   * Runs a step, then holds what it returns to the facts-only rule after a Done that answered facts only: any page it carries
+   * (a read's, or the read that ends an act) at that address goes back as the checkout's facts only, whatever op brought it.
+   * A page at another address ends the rule.
+   */
   async dispatch(run, step) {
+    const out = await this.dispatchStep(run, step);
+    if (run.handedPayment && out && out.page && typeof out.page === "object") {
+      if (stillPaying(run.handedPayment, out.page)) return { ...out, page: checkoutOnly(out.page) };
+      if (!out.error) run.handedPayment = null;
+    }
+    return out;
+  }
+
+  async dispatchStep(run, step) {
     // The person moved the tab the run was working in (one of theirs it joined, or one of its own): nothing of that page is the
     // run's. Its next read, act or hand-over is refused, until it opens a page, in a tab of its own.
     if (run.taken.size && ["read", "act", "hand", "read_page", "find", "view"].includes(step.op)) return { error: { code: "given_back" } };
+    // A step handed to the person is theirs until Done, Not now or its 30 minutes: the run reads, looks at, opens and acts on
+    // nothing meanwhile, so what they type (a card's expiry and code that a checkout mirrors as text included) is never read.
+    // A new hand-over (it ends the open one) and close still go.
+    if (this.handOpen(run) && ["open", "read", "act", "read_page", "find", "view"].includes(step.op)) return { error: { code: "hand_open" } };
+    // After the person's Done answered a page's facts only, the page may still show what they typed (a card preview's expiry
+    // and code, as page text): while the tab is still at that address, a read answers the checkout's facts only, and a
+    // structured read, a find or a look is refused (`payment_page`), whatever the page looks like now. Only an open, or a read
+    // that worked of another address (the shop's confirmation), ends it; a read that fails keeps it.
+    if (run.handedPayment) {
+      if (step.op === "open") run.handedPayment = null;
+      else if (["read", "read_page", "find", "view"].includes(step.op)) {
+        let out = null;
+        try {
+          out = await this.read(run, 0, { withoutEditable: true });
+        } catch {
+          out = null;
+        }
+        if (!out || !out.page) return out && out.error ? out : { error: { code: "page_changed" } };
+        if (stillPaying(run.handedPayment, out.page)) {
+          return step.op === "read" ? { ...out, page: checkoutOnly(out.page) } : { error: { code: "payment_page" } };
+        }
+        run.handedPayment = null;
+      }
+    }
     if (step.op === "open") run.taken.clear();
     // A view act is planned from a structured read of the page as it is: an open, an act or a hand-over can move or change
     // it, so the latest one is forgotten and a view act needs a read of the page first (page_changed until then).
@@ -1104,13 +1151,25 @@ export class Runner {
       return { ok: true };
     }
     let page = null;
+    // The read the hand-over was planned from: a checkout then stays one for Done, whatever the page reads as now.
+    const handedOn = run.pages.get(run.hand.readId) || null;
     try {
       // Without what is in the fields, and without the text of an editable region: what the person typed is not the taf's.
       run.handedOver = true; // every structured read from now on leaves editables out
       const read = await this.read(run, 0, { withoutEditable: true });
-      if (read.page) page = withoutValues(read.page);
+      // On a page that takes a payment, only the checkout's facts go back: no text at all, since a card preview can redraw what
+      // the person typed (the expiry, the security code) as the page's own text. That's a checkout read, a payment frame, a
+      // card field on the page itself (a checkout with no single total still has one), or a hand-over that began on any of those.
+      if (read.page && (takesPayment(read.page) || takesPayment(handedOn))) {
+        page = checkoutOnly(read.page);
+        // Whenever Done answered facts only, the reads after it stay so at this address (dispatch).
+        run.handedPayment = { url: read.page.url };
+      } else if (read.page) page = withoutValues(read.page);
+      else if (takesPayment(handedOn)) run.handedPayment = { url: handedOn.url };
     } catch {
-      // The page couldn't be read back: Done still goes to the taf, with no page, and it reads again.
+      // The page couldn't be read back: Done still goes to the taf, with no page, and it reads again. A hand-over that began
+      // on a page taking a payment keeps the reads after it to that page's facts all the same.
+      if (takesPayment(handedOn)) run.handedPayment = { url: handedOn.url };
     }
     this.endHand(run, "done", page);
     this.record(run, { op: "hand", kind: "done" });

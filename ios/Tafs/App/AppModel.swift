@@ -5568,6 +5568,11 @@ final class AppModel: ObservableObject {
     /// `redraft`, its Cards are drafted again. Nil with `versionErrors` when it can't begin.
     func prepareSwitch(_ version: TafsCloud.Version, of tafID: UUID, redraft: Bool = false, stopBlocking: Bool = false) async -> TafsCloud.Switching? {
         guard mode == .kiff, let c = cloudTaf(for: tafID), !version.live else { return nil }
+        // A view-only session changes nothing: no switch is begun from it, and it says why (as `useVersion`).
+        guard !approvalViewOnly else {
+            versionErrors[tafID] = approvalKeyLostWords
+            return nil
+        }
         let gen = accountGeneration
         versionErrors[tafID] = nil
         blockedInstalls[tafID] = nil
@@ -5642,6 +5647,12 @@ final class AppModel: ObservableObject {
     func useVersion(_ version: TafsCloud.Version, of tafID: UUID, shownDraft: String? = nil, approving: HeldCall? = nil) async -> Bool {
         guard mode == .kiff, let tenant = kiffTenant, let c = cloudTaf(for: tafID), let taf = taf(tafID) else { return false }
         guard !version.live, switchingVersion[tafID] == nil else { return false }
+        // A view-only session changes nothing (KIFF's `approval_mode: view`): no version is installed from it, on a tap
+        // or signed, and no switch is begun. It says why, in the words this phone already uses for view-only.
+        guard !approvalViewOnly else {
+            versionErrors[tafID] = approvalKeyLostWords
+            return false
+        }
         switchingVersion[tafID] = version.n
         defer { switchingVersion[tafID] = nil }
         versionErrors[tafID] = nil
@@ -5651,8 +5662,11 @@ final class AppModel: ObservableObject {
         defer { kiff.setupSigner = nil }
 
         var draft: KIFFClient.AgentDraft?
-        // The POST that makes it live as the approval key signed it, for a version with no Card that isn't a tap.
+        // The POST that makes it live as the approval key signed it, for a version with no Card that isn't a tap, or a tap
+        // tafs cloud then wanted signed.
         var signedLive: TafsCloud.SignedLive?
+        // Installed on a plain tap, unsigned (`change.installsOnTap`).
+        var tapped = false
         changedVersionCards[tafID] = nil
         // Begun before any Card changes, with the draft tafs cloud prepared: from here
         // nothing of the taf runs. Again for a switch under way is the same switch.
@@ -5665,6 +5679,21 @@ final class AppModel: ObservableObject {
         guard gen == accountGeneration else { return false }
         let kept = Self.keepingCheck(sw, from: switches[tafID])
         let moved = kept.checkMoved
+        /// The approval key signs the POST that makes it live, behind Face ID or Touch ID. False when the owner backed
+        /// out: the switch it began is dropped, and the taf runs again as it was.
+        func signLive() async -> Bool {
+            do {
+                let request = try cloud.liveRequest(c.id, version: version.n, check: moved)
+                let signature = try await signDoorRequest(method: "POST", path: request.path, body: request.body,
+                                                          reason: Words.Version.Prompt.use(n: "\(version.n)", taf: "\(taf.name)"))
+                signedLive = TafsCloud.SignedLive(path: request.path, body: request.body, signature: signature)
+                return true
+            } catch {
+                guard gen == accountGeneration else { return false }
+                await cancelSwitch(tafID)
+                return false
+            }
+        }
         switches[tafID] = kept
         switchStopped(tafID, sw)
         if let id = sw.draft {
@@ -5723,32 +5752,32 @@ final class AppModel: ObservableObject {
         } else if let change = sw.change, change.installsOnTap {
             // tafs cloud says a plain tap installs it (docs/api.md, the switch's `change`): it widens nothing, and the
             // Cards in force hold every write. What it changes is shown first, with Install and Cancel, and no Face ID.
-            // tafs cloud works it out again at `…/live` and refuses the unsigned install if it no longer holds.
+            // tafs cloud works it out again at `…/live`: when it then wants the install signed (403 `signature_required`,
+            // the change moved since it was read), Face ID signs it below and it's sent once more, signed.
             guard await askTapInstall(n: version.n, change: change, note: version.note) else {
                 guard gen == accountGeneration else { return false }
                 await cancelSwitch(tafID)
                 return false
             }
+            tapped = true
         } else {
             // No Card to confirm and not a tap: the approval key signs the POST that makes it live, behind Face ID or
             // Touch ID, and tafs cloud asks KIFF whether this phone signed it, as for a removal.
-            do {
-                let request = try cloud.liveRequest(c.id, version: version.n, check: moved)
-                let signature = try await signDoorRequest(method: "POST", path: request.path, body: request.body,
-                                                          reason: Words.Version.Prompt.use(n: "\(version.n)", taf: "\(taf.name)"))
-                signedLive = TafsCloud.SignedLive(path: request.path, body: request.body, signature: signature)
-            } catch {
-                // Backed out: the switch it began is dropped, and the taf runs again as it was.
-                guard gen == accountGeneration else { return false }
-                await cancelSwitch(tafID)
-                return false
-            }
+            guard await signLive() else { return false }
         }
         guard gen == accountGeneration else { return false }
-        let live: TafsCloud.LiveAnswer
+        var live: TafsCloud.LiveAnswer?
         do {
             // The read its check moves to, as this switch named it and the Card sheet showed it: carried back, or none.
             live = try await cloud.makeLive(c.id, version: version.n, check: moved, signed: signedLive)
+        } catch let e as TafsCloud.CloudError where tapped && signedLive == nil && e.status == 403 && e.code == "signature_required" {
+            // A tap install tafs cloud wants signed after all: Face ID, then the signed POST once. Never sent unsigned again.
+            guard gen == accountGeneration, await signLive(), gen == accountGeneration else { return false }
+            do { live = try await cloud.makeLive(c.id, version: version.n, check: moved, signed: signedLive) } catch {
+                guard gen == accountGeneration else { return false }
+                versionErrors[tafID] = Words.Version.notLive(n: "\(version.n)", why: "\(error.localizedDescription)")
+                return false
+            }
         } catch {
             guard gen == accountGeneration else { return false }
             versionErrors[tafID] = sw.draft == nil
@@ -5756,6 +5785,7 @@ final class AppModel: ObservableObject {
                 : Words.Version.installUnfinished(n: "\(version.n)", why: "\(error.localizedDescription)")
             return false
         }
+        guard let live else { return false }
         checksNotMoved[tafID] = live.notMoved.map { NotMovedCheck(n: version.n, notMoved: $0) }
         await loadVersions(tafID)
         guard gen == accountGeneration else { return false }
@@ -6035,6 +6065,11 @@ final class AppModel: ObservableObject {
     func installTrial(_ tafID: UUID) async -> Bool {
         guard mode == .kiff, let tenant = kiffTenant, let c = cloudTaf(for: tafID), let taf = taf(tafID),
               let open = openTrials[tafID] else { return false }
+        // A view-only session installs no trial: nothing is asked or sent, and it says why.
+        guard !approvalViewOnly else {
+            trialErrors[tafID] = approvalKeyLostWords
+            return false
+        }
         guard trialBusy.insert(tafID).inserted else { return false }
         defer { trialBusy.remove(tafID) }
         trialErrors[tafID] = nil

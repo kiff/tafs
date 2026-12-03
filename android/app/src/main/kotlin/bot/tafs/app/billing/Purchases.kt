@@ -17,6 +17,10 @@ data class StoreProduct(
   /** Solo only: how long a period is ("month"), and its free trial ("1 week") when this person can have it. */
   val period: String? = null,
   val freeTrial: String? = null,
+  /** Play's paid price in millionths of [currency] (its priceAmountMicros), for the per-1,000 line; null where Play gave none. */
+  val micros: Long? = null,
+  /** Play's ISO 4217 code for [price]. */
+  val currency: String? = null,
 )
 
 /** A purchase Google Play reported: its token, which KIFF verifies, and finishing it once KIFF has recorded it. */
@@ -62,6 +66,9 @@ interface PlayStore {
    * names (Play's `obfuscatedAccountId`): the only token a change of plan replaces. None when Play lists no such purchase.
    */
   suspend fun currentSubscription(productId: String, accountToken: String): String? = null
+
+  /** Play's billing country for this Google account (ISO 3166-1 alpha-2), for KIFF's words; null when Play doesn't say. */
+  suspend fun country(): String? = null
   /** Purchases Play reports while the app runs: one that cleared later, renewals, purchases made on another device. */
   val updates: Flow<StorePurchase>
   /** Purchases not finished yet, such as one KIFF didn't record before the app closed: also what Restore brings back. */
@@ -110,6 +117,9 @@ class Purchases(private val store: PlayStore) {
   val loaded: StateFlow<Boolean> = _loaded
   private val _loadFailed = MutableStateFlow<String?>(null)
   val loadFailed: StateFlow<String?> = _loadFailed
+
+  /** Play's billing country for this Google account, for KIFF's words only; null when Play doesn't say. */
+  suspend fun country(): String? = store.country()
 
   /** Reads the products' names and prices from Play. */
   suspend fun load(ids: List<String>) {
