@@ -1,1 +1,2 @@
 - **Android 1.2: Choose a plan, Get tafs ready and the alerts screen.** Plan & usage shows KIFF's plans one card at a time, with Play's price, KIFF's words on VAT and the price per 1,000 credits; Home shows tafs cloud's "Get tafs ready" steps until they're done or hidden; turning on alerts from it explains them before Android asks.
+- **Android: the plan cards are tested against the shared buy vector.** `OfferingBuyVectorTest` walks every Google Play case in `vectors/offering-buy.json`, checking what each card draws and what a tap buys through Play.

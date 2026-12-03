@@ -263,7 +263,8 @@ The owner's approved 1.2 screens, drawn from KIFF's and tafs cloud's reads; the 
   own subscription in KIFF's `google_replacement` mode, using Play's token for the current plan's product on this
   account. With no current plan listed (KIFF leaves out a plan whose sale is switched off), no token, or a mode this app
   doesn't know, nothing is bought ("Google Play couldn't be read."), never a second subscription beside the first
-  (`OfferBuyTest`). Solo bought from its card says "Solo is on" once KIFF reads it so, as Solo's own button does. With the cards shown, Solo is chosen
+  (`OfferBuyTest`). Every Google Play case of the shared buy vector (`vectors/offering-buy.json`) runs in
+  `OfferingBuyVectorTest`: what each card draws and what a tap buys through Play. Solo bought from its card says "Solo is on" once KIFF reads it so, as Solo's own button does. With the cards shown, Solo is chosen
   there and the buy panel keeps the packs.
 - The app sends Play's billing country (`BillingClient.getBillingConfigAsync`, two capitals only) as `?country=`, for
   KIFF's words alone; it never changes what's sold or charged.
