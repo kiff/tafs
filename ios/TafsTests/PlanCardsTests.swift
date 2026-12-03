@@ -26,6 +26,21 @@ final class PlanCardsTests: XCTestCase {
         XCTAssertEqual(Offering.thousand(Locale(identifier: "de_DE")), "1.000")
     }
 
+    /// The free trial is drawn beside Choose where the App Store gives this person one, and nothing where it doesn't; every
+    /// offer's terms follow its button, naming the plan, as the earlier page's did.
+    func testATrialIsShownBesideChooseOnlyWhenTheStoreGivesOneAndTermsFollowTheButton() throws {
+        let trial = StoreProduct(id: "p.plus", displayName: "Solo Plus", displayPrice: "€49", subscription: .init(period: "month", freeTrial: "1 week"))
+        let none = StoreProduct(id: "p.plus", displayName: "Solo Plus", displayPrice: "€49", subscription: .init(period: "month"))
+        XCTAssertEqual(PlanCards.trialLine(trial), Words.Billing.startsFree(trial: "1 week"))
+        XCTAssertNil(PlanCards.trialLine(none))
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        let view = try String(contentsOf: views.appendingPathComponent("PlanCards.swift"), encoding: .utf8)
+        let line = try XCTUnwrap(view.range(of: "if let trial = Self.trialLine(product) {"))
+        let choose = try XCTUnwrap(view.range(of: "Button(title) { choose(plan) }.buttonStyle(PrimaryButtonStyle())"))
+        let terms = try XCTUnwrap(view.range(of: "Text(SoloView.terms(product, plan: plan.name))"))
+        XCTAssertTrue(line.lowerBound < choose.lowerBound && choose.lowerBound < terms.lowerBound, "the trial, Choose, then the terms")
+    }
+
     /// Without the App Store's price and currency, or without credits, no figure: never one the app made up.
     func testNoPriceOrCurrencyMeansNoFigure() {
         XCTAssertNil(item(credits: 3000).perThousand(nil))

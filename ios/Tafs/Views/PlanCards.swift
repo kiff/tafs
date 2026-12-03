@@ -96,6 +96,10 @@ struct PlanCards: View {
             Text(verbatim: elsewhere).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
         } else if plan.buy, let product {
             let title = Words.Plans.choosePrice(plan: plan.name, price: product.displayPrice)
+            // The free trial beside Choose, where the App Store gives this person one, as the earlier page did.
+            if let trial = Self.trialLine(product) {
+                Text(trial).scaledFont(15).foregroundColor(Theme.ok).fixedSize(horizontal: false, vertical: true)
+            }
             Group {
                 if filled {
                     Button(title) { choose(plan) }.buttonStyle(PrimaryButtonStyle())
@@ -106,7 +110,17 @@ struct PlanCards: View {
             .confirming()
             .disabled(purchases.busy)
             .accessibilityIdentifier("plans.buy.\(plan.id)")
+            // Every offer's terms under its button: the period, the price, that it renews until cancelled and how to
+            // cancel, naming the plan as KIFF names it (App Review 3.1.2), as the earlier page did.
+            Text(SoloView.terms(product, plan: plan.name)).scaledFont(13).foregroundColor(Theme.dim)
+                .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// "Starts with a 1-week free trial" where the App Store gives this person an intro trial on the product; nil
+    /// otherwise, and nothing is drawn.
+    static func trialLine(_ product: StoreProduct) -> String? {
+        product.subscription?.freeTrial.map { Words.Billing.startsFree(trial: "\($0)") }
     }
 
     private func choose(_ plan: Offering.Item) {
