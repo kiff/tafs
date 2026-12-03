@@ -57,9 +57,6 @@ export const FENCE_RULES = 11 + SENSITIVE_LABELS_URLS.length;
  * on every request of the run's tab only, so the owner's own tabs say nothing new.
  */
 export const KIFF_USER = "KIFF-User/1 (+https://agent.kiff.dev)";
-/** Every request type a tab makes, for the KIFF-User rule (Chrome leaves out main_frame when none is named). */
-const ALL_TYPES = ["main_frame", "sub_frame", "stylesheet", "script", "image", "font", "object", "xmlhttprequest", "ping",
-  "csp_report", "media", "websocket", "webtransport", "webbundle", "other"];
 /** The ids, from a tab's first, of the rules a view act adds while it runs (`Runner.view`): the tab's sends, its site's service
  * worker's sends, and new WebSockets. A shared worker's sockets Chrome shows to no extension (docs/chrome.md). */
 const VIEW_RULES = [7, 8, 9];
@@ -359,7 +356,9 @@ export class Runner {
    *   5. block Chrome's own pages and the Web Store, which no grant opens, plain http, and any address with user info
    *      (`x@` before the host), which `refuseURL` refuses outright.
    *   6. every request of the tab, of any type, says it's an agent: Chrome's own User-Agent with `KIFF_USER` after it. It's the
-   *      highest, since Chrome drops a header rule below a matching allow; it blocks nothing and allows nothing.
+   *      highest, since Chrome drops a header rule below a matching allow; it blocks nothing and allows nothing. Only that
+   *      header says it: the page's `navigator.userAgent` and Chrome's client hints stay Chrome's own, and a site's service
+   *      worker, which sends with no tab, sends without it (marking those would mark the owner's own visits to that site).
    * Their ids, from the tab's first (`fenceRange`): 0 block all, 1 the grant, 2 the sensitive sites, 3 the allowance, 4 Chrome's
    * own pages, 5 http, 6 user info, 7 to 9 kept for a view act's send blocks (`view`), then one for each of the label patterns,
    * then the KIFF-User rule.
@@ -390,7 +389,8 @@ export class Runner {
     rules.push({
       id: ids[10 + SENSITIVE_LABELS_URLS.length], priority: 6,
       action: { type: "modifyHeaders", requestHeaders: [{ header: "user-agent", operation: "set", value: agentUA(this.userAgent) }] },
-      condition: { tabIds: [tabId], resourceTypes: ALL_TYPES },
+      // Every type, main_frame included (Chrome leaves it out when no type is named): nothing excluded, nothing to list.
+      condition: { tabIds: [tabId], excludedResourceTypes: [] },
     });
     await dnr.updateSessionRules({ removeRuleIds: ids, addRules: rules });
   }

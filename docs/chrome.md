@@ -518,7 +518,10 @@ was done.
   6. **say it's an agent:** every request of the run's tab, of any type (the page's own `fetch`es included), carries Chrome's own
      User-Agent with `KIFF-User/1 (+https://agent.kiff.dev)` after it (`KIFF_USER`, `agentUA`), so a taf never hides being one.
      It's the highest, since Chrome drops a header rule below a matching allow; it blocks and allows nothing. The owner's own tabs
-     send Chrome's User-Agent unchanged. It goes with the run's other rules.
+     send Chrome's User-Agent unchanged. It goes with the run's other rules. **Only that request header says it:** the page's
+     `navigator.userAgent`, `userAgentData` and Chrome's `Sec-CH-UA` client hints stay Chrome's own. A site's service worker
+     sends with no tab, so its fetches go without it: marking requests with no tab would mark the owner's own visits to that
+     site too. The person's own steps in that tab (a sign-in, a handed-over payment, a card frame) carry it like the run's.
 
   So a link, a redirect, a form submit or a page's own script to another host, or to a sensitive one under a granted site
   (`bank.example.com` under `example.com`, `accounts.google.com` under `google.com`), is refused by Chrome before the request
