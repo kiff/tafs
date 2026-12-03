@@ -932,7 +932,10 @@ What a read sends never carries:
 - a card number in the text (cut to its last four digits, by the Luhn check), also when other digits stand next to it (an
   expiry, a code, an order number): in a run of digit groups, the whole run, or each stretch shaped like a card number
   (one group of 13 to 19 digits, 4-4-4-4 with a short tail, 4-6-5 or 4-6-4), so prices, phone numbers and dates stay as
-  written, as planque's own masking reads them;
+  written, as planque's own masking reads them. The groups may be split by one to three separators: a space, dot, dash,
+  tab, slash or underscore, or a no-break, narrow no-break, thin, figure or ideographic space, as French and other
+  typesetting writes a number. Fullwidth digits (０-９) count as digits, and the last four are shown as ASCII digits.
+  `vectors/card-mask.json` holds the cases both read;
 - a secret by its shape: private keys, JWTs, Stripe, model-provider, GitHub, Slack, AWS, Google and GitLab keys;
 - a labelled secret (`password: …`, `api_key=…`, `Bearer …`);
 - a one-time code written in the text, named as one in English, French, Spanish or German ("Your verification code is

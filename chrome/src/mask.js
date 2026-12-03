@@ -5,10 +5,19 @@
 // and the tests import it as a module. Either way it sets `globalThis.TafsMask`.
 
 (function (root) {
-  // A run of digit groups, one separator between two groups: a space, dot or dash as a card number is written, or a tab,
-  // slash or underscore, as it might be rewritten to slip past a check. No length limit and no word boundary, so a card
-  // number with other digits or letters next to it is still inside one run (cardSpans). planque's MaskText reads the same.
-  const DIGIT_RUN = /\d+(?:[ .\-/_\t]\d+)*/g;
+  // A run of digit groups, one to three separators between two groups: a space, dot or dash as a card number is written, a
+  // no-break, narrow no-break, thin, figure or ideographic space as French and other typesetting writes one, or a tab,
+  // slash or underscore, as it might be rewritten to slip past a check. A digit is an ASCII or a fullwidth one (０-９). No
+  // length limit and no word boundary, so a card number with other digits or letters next to it is still inside one run
+  // (cardSpans). The separators are bounded and never a digit, so a run is read in one pass. planque's MaskText reads the
+  // same runs, and both are checked against vectors/card-mask.json.
+  const DIGIT_RUN = /[0-9\uFF10-\uFF19]+(?:[ .\-/_\t\u00A0\u2007\u2009\u202F\u3000]{1,3}[0-9\uFF10-\uFF19]+)*/g;
+  const DIGITS = /[0-9\uFF10-\uFF19]+/g;
+
+  /** Digits as ASCII: a fullwidth digit (０-９) is its ASCII one, so its Luhn check and the last four shown are the same. */
+  function ascii(digits) {
+    return digits.replace(/[\uFF10-\uFF19]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0xff10 + 48));
+  }
 
   /** Digit groups of these lengths are how a card number is written: one of 13 to 19, 4-4-4-4 (with a 1-3 tail), 4-6-5, 4-6-4. */
   function cardShaped(lengths) {
@@ -26,18 +35,30 @@
    * digits) are never checked stretch by stretch, so they stay as written.
    */
   function cardSpans(run) {
+    // Each group once: where it is, and its digits as ASCII.
     const groups = [];
-    for (const m of run.matchAll(/\d+/g)) groups.push([m.index, m.index + m[0].length]);
-    const all = groups.map(([a, b]) => run.slice(a, b)).join("");
-    if (all.length >= 13 && all.length <= 19 && luhn(all)) return [[0, run.length, all]];
+    let count = 0;
+    for (const m of run.matchAll(DIGITS)) {
+      groups.push([m.index, m.index + m[0].length, ascii(m[0])]);
+      count += m[0].length;
+    }
+    // The whole run is read as one number only when it can be a card's: 13 to 19 digits.
+    if (count >= 13 && count <= 19) {
+      const all = groups.map((g) => g[2]).join("");
+      if (luhn(all)) return [[0, run.length, all]];
+    }
     const spans = [];
     for (let i = 0; i < groups.length; ) {
       let found = false;
       // A card-shaped stretch is at most five groups, so each start costs a bounded check however long the run is.
       for (let j = Math.min(i + 4, groups.length - 1); j >= i; j--) {
-        const part = groups.slice(i, j + 1);
-        const digits = part.map(([a, b]) => run.slice(a, b)).join("");
-        if (!cardShaped(part.map(([a, b]) => b - a)) || !luhn(digits)) continue;
+        const lengths = [];
+        let digits = "";
+        for (let k = i; k <= j; k++) {
+          lengths.push(groups[k][2].length);
+          digits += groups[k][2];
+        }
+        if (!cardShaped(lengths) || !luhn(digits)) continue;
         spans.push([groups[i][0], groups[j][1], digits]);
         i = j + 1;
         found = true;
