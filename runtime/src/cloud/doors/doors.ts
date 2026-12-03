@@ -1634,10 +1634,26 @@ const FIELD_NAME = /^[a-z][a-z0-9_]{0,39}$/;
 
 /**
  * A character the card can't draw as what was signed (vectors/door-draft-keys.json): a control character, a format
- * character, a line or paragraph separator, a lone surrogate or a private-use character. The zero-width joiner and
- * non-joiner stay, as emoji and Persian need them.
+ * character (a tag one too), a line or paragraph separator, a lone surrogate, a private-use character, or a code point
+ * this Unicode doesn't assign (Cn, a noncharacter included). The zero-width joiner and non-joiner stay, as emoji and
+ * Persian need them. And the letters that draw as blank space, wherever they stand: the Hangul fillers (U+115F, U+1160,
+ * U+3164, U+FFA0), the Khmer invisible vowels (U+17B4, U+17B5), the braille blank (U+2800) and the combining grapheme
+ * joiner (U+034F).
  */
-const HIDDEN = /(?![\u200C\u200D])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}\p{Co}]/u;
+const HIDDEN = /(?![\u200C\u200D])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}\p{Co}\p{Cn}\u034F\u115F\u1160\u17B4\u17B5\u2800\u3164\uFFA0]/u;
+
+/**
+ * A character that draws as something: a letter, a digit, a symbol or punctuation. A name or a job with none (only a
+ * variation selector, a combining mark, the joiners) draws blank, so it isn't a name or a job.
+ */
+const DRAWS = /[\p{L}\p{N}\p{S}\p{P}]/u;
+
+/**
+ * What draws nothing beside other text: the joiners and the variation selectors. Two values equal without them, in NFKC (so
+ * "caf\u00e9" and "cafe\u0301" are one, and so are "\ufb01le" and "file"), draw the same. A look-alike from another script
+ * (a Cyrillic "\u0435") is a different text, and stays two values.
+ */
+const UNSEEN = /[\u200C\u200D\u180B-\u180F\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/gu;
 
 /**
  * The draft the owner approves for an `api` door, checked as tafs cloud keeps it: a name, 1 to 20 flat fields, the job
@@ -1650,9 +1666,11 @@ export function apiDraftOf(raw: unknown): APIDraft {
   const name = typeof d.name === "string" ? d.name.trim() : "";
   if (!name || name.length > 80) bad("name is the application's name, up to 80 characters");
   if (typeof d.name === "string" && HIDDEN.test(d.name)) bad("name has a hidden character the card can't show");
+  if (!DRAWS.test(name)) bad("name has nothing the card can show");
   const job = typeof d.job === "string" ? d.job.trim() : "";
   if (!job || job.length > 1000) bad("job is what the taf does with a request, up to 1,000 characters");
   if (typeof d.job === "string" && HIDDEN.test(d.job)) bad("job has a hidden character the card can't show");
+  if (!DRAWS.test(job)) bad("job has nothing the card can show");
   if (!Array.isArray(d.fields) || d.fields.length === 0 || d.fields.length > API_DOOR.fields) bad(`fields are 1 to ${API_DOOR.fields}`);
   const fields: APIField[] = [];
   for (const f of d.fields as unknown[]) {
@@ -1671,6 +1689,8 @@ export function apiDraftOf(raw: unknown): APIDraft {
         bad(`${fname}: an enum has 1 to 50 different values, each up to 80 characters`);
       }
       if ((values as string[]).some((v) => HIDDEN.test(v))) bad(`${fname}: a value has a hidden character the card can't show`);
+      if ((values as string[]).some((v) => !DRAWS.test(v))) bad(`${fname}: a value has nothing the card can show`);
+      if (new Set((values as string[]).map((v) => v.replace(UNSEEN, "").normalize("NFKC").trim())).size !== values.length) bad(`${fname}: two values would draw the same`);
       fields.push({ name: fname, type: "enum", values: values as string[] });
     } else if (x.type === "number" || x.type === "boolean") fields.push({ name: fname, type: x.type });
     else bad(`${fname}: a type is string, number, boolean or enum`);
