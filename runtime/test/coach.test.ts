@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { COACH_CARDS, COACH_LINES, COACH_TOOL_GROUPS, coachCardsDraft, coachToolsStep, GO_ON, keys as coachKeys, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
 import { startDrive } from "../src/cloud/drive.js";
 import { AgentsError } from "../src/cloud/agents.js";
-import { CHAT, coachTool, type Deps, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, type HTTPEvent, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, rawResult, SETUP_JOB, type Taf, forCoach, withNothingToBuy } from "../src/cloud/handler.js";
+import { CHAT, coachTool, type Deps, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, type HTTPEvent, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, rawResult, SETUP_JOB, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS } from "../src/cloud/handler.js";
 import { COACH_TOOLS } from "../src/cloud/setupdef.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { readLabels, saveLabels } from "../src/cloud/labels.js";
@@ -371,6 +371,26 @@ describe("Coach's taf_offering", () => {
     expect(solo).toEqual({ id: "solo", kind: "plan", name: "Solo", who: web.items[0]!.who, credits: 500, line: "500 credits a month", included: web.items[0]!.included, current: true });
     // What isn't an object is dropped, and an answer with no words carries none.
     expect(forCoach({ items: [null, 3, "x", { id: "solo", price: { text: "€12.49" } }] })).toEqual({ items: [{ id: "solo" }] });
+    // The backstop: a price KIFF later writes into a kept field goes, and the rest of the plan stays.
+    expect(forCoach({
+      billed_by: "web",
+      items: [{ id: "solo", name: "Solo", credits: 500, line: "€12.49 a month", who: "USD 9 for one person", current: true,
+        included: ["500 credits a month", "Packs from 11.49 EUR", "£5 off", "1,500 credits on top"] }],
+      words: { packs_title: "Packs from ¥800", none: "Nothing can be bought here right now." },
+    })).toEqual({
+      billed_by: "web",
+      items: [{ id: "solo", name: "Solo", credits: 500, current: true, included: ["500 credits a month", "1,500 credits on top"] }],
+      words: { none: "Nothing can be bought here right now." },
+    });
+    // KIFF's own offerings carry no price in a kept field: the backstop drops nothing of theirs.
+    for (const file of OFFERINGS) {
+      const { answer } = JSON.parse(readFileSync(new URL(file, CONTRACTS), "utf8")) as { answer: { items: Array<Record<string, unknown>>; words?: Record<string, unknown> } };
+      const out = forCoach(answer) as { items: Array<Record<string, unknown>>; words?: Record<string, unknown> };
+      answer.items.forEach((item, n) => {
+        for (const k of COACH_ITEM_KEYS) expect(out.items[n]![k], `${file} ${item.id} ${k}`).toEqual(item[k]);
+      });
+      for (const k of COACH_WORD_KEYS) expect(out.words?.[k], `${file} words.${k}`).toEqual(answer.words?.[k]);
+    }
     const description = TOOLS.find((t) => t.name === "taf_offering")!.description.replace(/\s+/g, " ");
     expect(description).toContain("It holds no price");
     expect(description).toContain("Never name kiff.dev, a website or another app as a place to buy");

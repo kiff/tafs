@@ -10725,12 +10725,27 @@ export function withNothingToBuy(offering: Record<string, unknown>): Record<stri
  * name kiff.dev's portal go before Coach reads it, whatever skill version its conversation has.
  */
 export function forCoach(offering: Record<string, unknown>): Record<string, unknown> {
-  const kept = (o: unknown, keys: readonly string[]) => Object.fromEntries(Object.entries(o as Record<string, unknown>).filter(([k]) => keys.includes(k)));
+  const kept = (o: unknown, keys: readonly string[]) => Object.fromEntries(Object.entries(o as Record<string, unknown>)
+    .filter(([k]) => keys.includes(k)).map(([k, v]) => [k, unpriced(v)] as const).filter(([, v]) => v !== undefined));
   const items = (Array.isArray(offering.items) ? offering.items as unknown[] : [])
     .filter((i): i is Record<string, unknown> => typeof i === "object" && i !== null && !Array.isArray(i))
     .map((i) => kept(i, COACH_ITEM_KEYS));
   const words = offering.words && typeof offering.words === "object" && !Array.isArray(offering.words) ? kept(offering.words, COACH_WORD_KEYS) : undefined;
   return { ...kept(offering, ["billed_by", "nothing_to_buy"]), items, ...(words && Object.keys(words).length ? { words } : {}) };
+}
+
+/**
+ * A figure with its currency, the backstop behind the kept fields: any currency sign, or a three-letter code beside a number
+ * ("12.49 EUR", "USD 12"). A kept string that has one is dropped, so a price KIFF later writes into a plan's line or what it
+ * includes never reaches Coach.
+ */
+export const PRICED = /\p{Sc}|\b[A-Z]{3}\s?\d|\d\s?[A-Z]{3}\b/u;
+
+/** A kept value without a figure and its currency: a priced string goes (undefined), and so does each priced string in a list. */
+function unpriced(v: unknown): unknown {
+  if (typeof v === "string") return PRICED.test(v) ? undefined : v;
+  if (Array.isArray(v)) return v.filter((x) => typeof x !== "string" || !PRICED.test(x));
+  return v;
 }
 
 /** What Coach reads of each plan or pack: never its price, product or whether kiff.dev sells it. */
