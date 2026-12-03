@@ -12,10 +12,10 @@ name: Android
 on:
   push:
     branches: [main]
-    paths: ["android/**", "contracts/**", "vectors/**", ".github/workflows/android.yml"]
+    paths: ["android/**", "contracts/**", "vectors/**", "app/strings/**", "docs/brand/**", "docs/screenshots/android/**", ".github/workflows/android.yml"]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    paths: ["android/**", "contracts/**", "vectors/**", ".github/workflows/android.yml"]
+    paths: ["android/**", "contracts/**", "vectors/**", "app/strings/**", "docs/brand/**", "docs/screenshots/android/**", ".github/workflows/android.yml"]
   # The signed release bundle for Play, on demand: the phone's (the release job) or the watch's (wear-release).
   workflow_dispatch:
     inputs:
