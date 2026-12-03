@@ -270,3 +270,43 @@ export async function liveGrant(store: CoachStore, tenant: string, person: strin
   }
   return false;
 }
+
+/**
+ * Install line B (the owner's pick): when Coach may install a version without the owner, under its chat's grant. Every
+ * condition must hold, each read fresh on the server and failing closed; otherwise the install waits for the owner, as
+ * today. A Card is a stamp in every mode, so a version that carries any Card draft waits, `window` included.
+ */
+export interface UnattendedInstall {
+  /** The chat's grant reaches this taf's changes: Go with it in the job, or Admin, on the `app` hand. */
+  granted: boolean;
+  /** The version's change, as versionChange works it out now: `words` (only its instructions) and `tap`. */
+  change: { kind: "words" | "narrow" | "widen"; confirm: "tap" | "fingerprint" } | undefined;
+  /** Whether the version carries a Card draft of its own. */
+  draft: boolean;
+  /** A trial of this very version, as KIFF counts it: ended, and how many writes it refused. Undefined: none, or unread. */
+  trial: { n: number; ended: boolean; refused: number } | undefined;
+  /** The version's number. */
+  n: number;
+  /** Whether a Card in force pays or buys (a money quantity, a payment or purchase action). Undefined: unread. */
+  money: boolean | undefined;
+  /** A switch under way, or the account halted. */
+  busy: boolean;
+}
+
+/** Why an install waits for the owner. */
+export const INSTALL_WAITS = ["not_granted", "change_unread", "widens", "card_draft", "no_clean_trial", "money", "money_unread", "busy"] as const;
+export type InstallWait = typeof INSTALL_WAITS[number];
+
+/** Whether Coach may install the version itself, or why it waits for the owner, in that order. */
+export function unattendedInstall(i: UnattendedInstall): { unattended: true } | { unattended: false; why: InstallWait } {
+  const wait = (why: InstallWait) => ({ unattended: false as const, why });
+  if (!i.granted) return wait("not_granted");
+  if (i.busy) return wait("busy");
+  if (!i.change) return wait("change_unread");
+  if (i.draft) return wait("card_draft");
+  if (i.change.kind !== "words" || i.change.confirm !== "tap") return wait("widens");
+  if (!i.trial || i.trial.n !== i.n || !i.trial.ended || i.trial.refused !== 0) return wait("no_clean_trial");
+  if (i.money === undefined) return wait("money_unread");
+  if (i.money) return wait("money");
+  return { unattended: true };
+}

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { TOOLS } from "../src/cloud/coach.js";
-import { decide, decideUntold, GRANT, GRANT_HANDS, GRANT_MODES, GrantError, type Grant, grantOf, REFUSALS, TOOL_REACH } from "../src/cloud/grant.js";
+import { decide, decideUntold, INSTALL_WAITS, unattendedInstall, type UnattendedInstall, GRANT, GRANT_HANDS, GRANT_MODES, GrantError, type Grant, grantOf, REFUSALS, TOOL_REACH } from "../src/cloud/grant.js";
 
 // The shared vector every app reads (vectors/coach-grant.json): what a grant may say, where each tool reaches, what one
 // call gets under a grant, and which signed requests are kept.
@@ -11,6 +11,7 @@ const vector = JSON.parse(readFileSync(new URL("../../vectors/coach-grant.json",
   calls: Array<{ name: string; grant: Omit<Grant, "id" | "person" | "session"> | null; enforce: boolean; tool: string; taf: string | null; expect: string }>;
   requests: Array<{ name: string; body: Record<string, unknown>; admin: boolean; expect: "ok" | "refused" | "forbidden" }>;
   untold: Array<{ name: string; enforce: boolean; live: boolean; tool: string; expect: string }>;
+  install: Array<{ name: string; install: Omit<UnattendedInstall, "change" | "trial" | "money"> & { change: UnattendedInstall["change"] | null; trial: UnattendedInstall["trial"] | null; money: boolean | null }; expect: string }>;
 };
 
 describe("Coach's grant", () => {
@@ -61,5 +62,14 @@ describe("Coach's grant", () => {
       }
       expect(got, r.name).toBe(r.expect);
     }
+  });
+
+  it("installs without the owner only as install line B's cases say, and every wait is among them", () => {
+    for (const c of vector.install) {
+      const i = c.install;
+      const d = unattendedInstall({ ...i, change: i.change ?? undefined, trial: i.trial ?? undefined, money: i.money ?? undefined });
+      expect(d.unattended ? "unattended" : d.why, c.name).toBe(c.expect);
+    }
+    for (const w of INSTALL_WAITS) expect(vector.install.some((c) => c.expect === w), w).toBe(true);
   });
 });

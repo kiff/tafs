@@ -1,5 +1,5 @@
 {
-  "about": "Coach's grant (docs/coach-grant.md): what a person lets Coach do in one chat, held by tafs cloud and checked on every one of Coach's tool calls before the tool runs. `modes`, `hands` and `max_minutes` are what a grant may say; `tools` places each of Coach's tools on a hand and a scope (read and drive in every mode on a hand that's on; job: Go on its own tafs, or Admin; account: Admin only). `calls` say what one call gets under a grant (null: none), with `enforce` as TAFS_COACH_GRANT=on and `taf` the taf the call names once resolved (null: none of the account's): `allowed`, or why it's refused (`no_grant`, `no_chat`, `stopped`, `ended`, `hand_off`, `ask_mode`, `account_wide`, `outside_job`, `unknown_tool`), checked in that order after the grant's own end. `untold` are calls from a tool that isn't told its chat (kiff/agents' SESSION_ARG): it never borrows a grant, so while the person holds any live grant (`live`), or grants are on, it only reads (`no_chat` otherwise); with neither, it works as before. `requests` are the bodies an app signs (POST /v1/coach/grant) by someone who manages `taf-job` and `taf-other`, with `admin` as whether they're the account's owner or an admin (the role, and managing every live taf; an editor never is): `ok`, `refused` (400) or `forbidden` (403: Admin for someone who isn't, or a Go taf they don't manage). No grant removes a stamp: Cards, money, first sends, deletes, keys, the store, legal and installs stay KIFF's and planque's to refuse without the owner's signed answer.",
+  "about": "Coach's grant (docs/coach-grant.md): what a person lets Coach do in one chat, held by tafs cloud and checked on every one of Coach's tool calls before the tool runs. `modes`, `hands` and `max_minutes` are what a grant may say; `tools` places each of Coach's tools on a hand and a scope (read and drive in every mode on a hand that's on; job: Go on its own tafs, or Admin; account: Admin only). `calls` say what one call gets under a grant (null: none), with `enforce` as TAFS_COACH_GRANT=on and `taf` the taf the call names once resolved (null: none of the account's): `allowed`, or why it's refused (`no_grant`, `no_chat`, `stopped`, `ended`, `hand_off`, `ask_mode`, `account_wide`, `outside_job`, `unknown_tool`), checked in that order after the grant's own end. `untold` are calls from a tool that isn't told its chat (kiff/agents' SESSION_ARG): it never borrows a grant, so while the person holds any live grant (`live`), or grants are on, it only reads (`no_chat` otherwise); with neither, it works as before. `requests` are the bodies an app signs (POST /v1/coach/grant) by someone who manages `taf-job` and `taf-other`, with `admin` as whether they're the account's owner or an admin (the role, and managing every live taf; an editor never is): `ok`, `refused` (400) or `forbidden` (403: Admin for someone who isn't, or a Go taf they don't manage). No grant removes a stamp: Cards, money, first sends, deletes, keys, the store, legal and installs stay KIFF's and planque's to refuse without the owner's signed answer. `install` are the cases of install line B: when Coach may install a version without the owner (`unattended`), or why it waits for the owner, checked in the listed order: `not_granted`, `busy`, `change_unread`, `card_draft`, `widens`, `no_clean_trial`, `money_unread`, `money`. Any Card draft waits, since a Card is a stamp in every mode.",
   "modes": [
     "ask",
     "go",
@@ -714,6 +714,261 @@
       "live": true,
       "tool": "new_tool",
       "expect": "unknown_tool"
+    }
+  ],
+  "install": [
+    {
+      "name": "words only, a clean trial of it, no money, under the grant",
+      "install": {
+        "granted": true,
+        "change": {
+          "kind": "words",
+          "confirm": "tap"
+        },
+        "draft": false,
+        "trial": {
+          "n": 3,
+          "ended": true,
+          "refused": 0
+        },
+        "n": 3,
+        "money": false,
+        "busy": false
+      },
+      "expect": "unattended"
+    },
+    {
+      "name": "the grant doesn't reach it",
+      "install": {
+        "granted": false,
+        "change": {
+          "kind": "words",
+          "confirm": "tap"
+        },
+        "draft": false,
+        "trial": {
+          "n": 3,
+          "ended": true,
+          "refused": 0
+        },
+        "n": 3,
+        "money": false,
+        "busy": false
+      },
+      "expect": "not_granted"
+    },
+    {
+      "name": "a switch under way, or the account halted",
+      "install": {
+        "granted": true,
+        "change": {
+          "kind": "words",
+          "confirm": "tap"
+        },
+        "draft": false,
+        "trial": {
+          "n": 3,
+          "ended": true,
+          "refused": 0
+        },
+        "n": 3,
+        "money": false,
+        "busy": true
+      },
+      "expect": "busy"
+    },
+    {
+      "name": "its change couldn't be read",
+      "install": {
+        "granted": true,
+        "change": null,
+        "draft": false,
+        "trial": {
+          "n": 3,
+          "ended": true,
+          "refused": 0
+        },
+        "n": 3,
+        "money": false,
+        "busy": false
+      },
+      "expect": "change_unread"
+    },
+    {
+      "name": "a Card draft of its own, even one KIFF calls window: a Card is a stamp",
+      "install": {
+        "granted": true,
+        "change": {
+          "kind": "narrow",
+          "confirm": "tap"
+        },
+        "draft": true,
+        "trial": {
+          "n": 3,
+          "ended": true,
+          "refused": 0
+        },
+        "n": 3,
+        "money": false,
+        "busy": false
+      },
+      "expect": "card_draft"
+    },
+    {
+      "name": "it widens: a tool, a limit, a place, a connection or a setting",
+      "install": {
+        "granted": true,
+        "change": {
+          "kind": "widen",
+          "confirm": "fingerprint"
+        },
+        "draft": false,
+        "trial": {
+          "n": 3,
+          "ended": true,
+          "refused": 0
+        },
+        "n": 3,
+        "money": false,
+        "busy": false
+      },
+      "expect": "widens"
+    },
+    {
+      "name": "words only, but the Cards in force don't hold every write",
+      "install": {
+        "granted": true,
+        "change": {
+          "kind": "words",
+          "confirm": "fingerprint"
+        },
+        "draft": false,
+        "trial": {
+          "n": 3,
+          "ended": true,
+          "refused": 0
+        },
+        "n": 3,
+        "money": false,
+        "busy": false
+      },
+      "expect": "widens"
+    },
+    {
+      "name": "no trial",
+      "install": {
+        "granted": true,
+        "change": {
+          "kind": "words",
+          "confirm": "tap"
+        },
+        "draft": false,
+        "trial": null,
+        "n": 3,
+        "money": false,
+        "busy": false
+      },
+      "expect": "no_clean_trial"
+    },
+    {
+      "name": "a trial of another version",
+      "install": {
+        "granted": true,
+        "change": {
+          "kind": "words",
+          "confirm": "tap"
+        },
+        "draft": false,
+        "trial": {
+          "n": 2,
+          "ended": true,
+          "refused": 0
+        },
+        "n": 3,
+        "money": false,
+        "busy": false
+      },
+      "expect": "no_clean_trial"
+    },
+    {
+      "name": "a trial still running",
+      "install": {
+        "granted": true,
+        "change": {
+          "kind": "words",
+          "confirm": "tap"
+        },
+        "draft": false,
+        "trial": {
+          "n": 3,
+          "ended": false,
+          "refused": 0
+        },
+        "n": 3,
+        "money": false,
+        "busy": false
+      },
+      "expect": "no_clean_trial"
+    },
+    {
+      "name": "a trial with a refused write",
+      "install": {
+        "granted": true,
+        "change": {
+          "kind": "words",
+          "confirm": "tap"
+        },
+        "draft": false,
+        "trial": {
+          "n": 3,
+          "ended": true,
+          "refused": 1
+        },
+        "n": 3,
+        "money": false,
+        "busy": false
+      },
+      "expect": "no_clean_trial"
+    },
+    {
+      "name": "a Card in force pays or buys",
+      "install": {
+        "granted": true,
+        "change": {
+          "kind": "words",
+          "confirm": "tap"
+        },
+        "draft": false,
+        "trial": {
+          "n": 3,
+          "ended": true,
+          "refused": 0
+        },
+        "n": 3,
+        "money": true,
+        "busy": false
+      },
+      "expect": "money"
+    },
+    {
+      "name": "the Cards in force couldn't be read",
+      "install": {
+        "granted": true,
+        "change": {
+          "kind": "words",
+          "confirm": "tap"
+        },
+        "draft": false,
+        "trial": {
+          "n": 3,
+          "ended": true,
+          "refused": 0
+        },
+        "n": 3,
+        "money": null,
+        "busy": false
+      },
+      "expect": "money_unread"
     }
   ]
 }
