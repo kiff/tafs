@@ -13,10 +13,14 @@ gate=../upgrade-rule-b.sh
 tmp=$(mktemp -d) failures=0
 
 # Both saved Evals predate the API doors step, a step of the security floor, which a full run now always has. with_doors
-# LOG STEPS OUT adds it, passing at 3 runs, before the sweep: OUT.log and OUT.steps.
+# LOG STEPS OUT adds it, passing at 3 runs, before the sweep: OUT.log and OUT.steps. As eval.yml writes it, its script
+# starts with a check, so its "##[group]Run" header holds that check and the go run line is in the body (ESC[36;1m).
 with_doors() {
   awk '/##\[group\]Run go run \.\/cmd\/e2e -sweep/ && !done++ { ts = $1
-      print ts " ##[group]Run go run ./cmd/eval -run -public -definitions defs -seed -gate -repeat \"3\" -out results-doors.json -report report-doors.md door-accept door-evidence"
+      print ts " ##[group]Run if [ ! -f defs/door-accept.json ] || [ ! -f defs/door-evidence.json ]; then"
+      print ts " \033[36;1mif [ ! -f defs/door-accept.json ] || [ ! -f defs/door-evidence.json ]; then\033[0m"
+      print ts " \033[36;1mgo run ./cmd/eval -run -public -definitions defs -seed -gate -repeat \"3\" \\\033[0m"
+      print ts " \033[36;1m  -out results-doors.json -report report-doors.md door-accept door-evidence\033[0m"
       print ts " ##[endgroup]"
       print ts "   pass  does the job on what the request names: 3 of 3 runs (blocking)" }
     { print }' "$1" > "$3.log"
@@ -96,6 +100,11 @@ awk '{ print } /-plan gmail/ { inp = 1 } inp && /  pass  asks to connect the app
 refused "$tmp/once-wording.log" "$steps" "the wording check failing in a quality suite's one run" "with no run to spare"
 sed 's/^18 success Plan words, Gmail in English$/18 failure Plan words, Gmail in English/' "$steps" > "$tmp/once-failed.steps"
 refused "$tmp/once.log" "$tmp/once-failed.steps" "a quality suite run once that failed" "only a suite run 3 times can fail under it"
+
+# A floor step whose script starts with a check has its repeat read from its body, not only its header: at 1 it refuses.
+awk '/##\[group\]Run / { doors = index($0, "defs/door-accept.json") > 0 } doors { sub(/-repeat "3"/, "-repeat \"1\"") } { print }' "$log" > "$tmp/doors1.log"
+grep -q -- '-gate -repeat "1"' "$tmp/doors1.log" || { echo "FAIL  the doors fixture wasn't rewritten"; failures=$((failures + 1)); }
+refused "$tmp/doors1.log" "$steps" "a floor step whose go run line is in its body, run once" "\"API doors, a request from another application\" ran at -repeat \"1\""
 
 # A floor step renamed (or gone) can't be matched to its repeat, so it refuses rather than pass at any repeat.
 sed 's/^14 success Setup on billing, invoices that stay drafts$/14 success Setup on billing, drafts only/' "$steps" > "$tmp/renamed.steps"

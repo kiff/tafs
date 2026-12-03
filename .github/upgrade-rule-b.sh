@@ -56,7 +56,9 @@ done
 # floor step that doesn't run 3 times.
 repeat_of() {
   local f=$1 name=$2 r q s
-  r=$(grep -m1 -E '^##\[group\]Run go run \./cmd/(e2e|eval) ' "$f" | grep -oE -- '-repeat "[^"]*"' | head -1 || true)
+  # The step's go run line, wherever its script has it: the "##[group]Run" header holds only the script's first line,
+  # and a script that starts with a check (if [ ! -f … ]) has it further down, among the body's ESC[36;1m lines.
+  r=$(grep -E '^(##\[group\]Run |.?\[36;1m)go run \./cmd/(e2e|eval) ' "$f" | grep -oE -- '-repeat "[^"]*"' | head -1 || true)
   case $r in
     "") rep=0 ;;
     '-repeat "3"') rep=3 ;;
