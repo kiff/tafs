@@ -104,9 +104,9 @@ function holdsEveryCall(card: CardInForce): boolean {
   // The room now, extra room included: a count line above 0 lets a call run. KIFF's safety ceiling beside a count of 0
   // lets none: the 0 binds first.
   // The ceiling is told by its mark alone (isGuard, not isKiffsGuard), which is safe only because KIFF refuses a guard
-  // line of any other shape on a Card (validateGuard in kiff/cloud's api/internal/mandate/validate.go: a count, at
-  // most KIFF's limit, per calendar day, no per, one a Card). If KIFF ever took a looser one, an owner's count could
-  // pass here as the ceiling and turn a fingerprint into a tap: check the shape here first.
+  // line of any other shape on a Card (validateGuard in kiff/cloud's api/internal/mandate/validate.go: a count of
+  // attempts at exactly KIFF's limit, per calendar day, no per, no extra room, one a Card). If KIFF ever took a looser
+  // one, an owner's count could pass here as the ceiling and turn a fingerprint into a tap: check the shape here first.
   const room = (Array.isArray(card.limits) ? card.limits : []).filter((l) => fold((l as { quantity?: unknown }).quantity) === "count" && !isGuard(l));
   return !room.some((l) => { const limit = (l as { limit?: unknown }).limit; return typeof limit !== "number" || limit > 0; });
 }
