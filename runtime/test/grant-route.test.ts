@@ -191,4 +191,24 @@ describe("Coach's grant, from the phone", () => {
     w.later(2 * 60_000);
     expect(await liveGrant(w.coach, T, ANA, w.now())).toBe(true);
   });
+
+  it("finds a grant given yesterday, and reads the step log across hours", async () => {
+    const w = await world();
+    const at = w.now();
+    await keepGrant(w.coach, T, { id: "grant_go", person: ANA, session: "chat-go", mode: "go", hands: ["app"], tafs: [JOB],
+      granted_at: at.toISOString(), ends_at: new Date(at.getTime() + 24 * 3600_000 - 60_000).toISOString() });
+    // The next day, within its 24 hours: still live, from yesterday's list.
+    w.later(23 * 3600_000);
+    expect(await liveGrant(w.coach, T, ANA, w.now())).toBe(true);
+    w.later(3600_000);
+    expect(await liveGrant(w.coach, T, ANA, w.now())).toBe(false);
+    // Two calls an hour apart are two records, read back as one log, oldest first.
+    await w.call("POST", "/v1/coach/grant", { session: w.session, mode: "admin", hands: ["app"], minutes: 240 }, SIGNED);
+    await w.tool("taf_labels", { action: "list" });
+    w.later(3600_000);
+    await w.tool("mission_create", { name: "x", goal: "y", tafs: [] });
+    const steps = await w.call("GET", "/v1/coach/grant/steps?taf=account");
+    expect((steps.body.steps as Array<{ tool: string }>).map((x) => x.tool)).toEqual(["taf_labels", "mission_create"]);
+  });
 });
+
