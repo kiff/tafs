@@ -442,7 +442,7 @@ class DoorDraft(val id: String, val draft: Draft, val body: ByteArray) {
       text.codePoints().forEach { cp ->
         if (cp != 0x200C && cp != 0x200D && cp !in 0x180B..0x180F && cp !in 0xFE00..0xFE0F && cp !in 0xE0100..0xE01EF) appendCodePoint(cp)
       }
-    }, java.text.Normalizer.Form.NFC).trim()
+    }, java.text.Normalizer.Form.NFKC).trim()
 
     /**
      * Letters that draw as blank space: the Hangul fillers (U+115F, U+1160, U+3164, U+FFA0), the Khmer invisible vowels

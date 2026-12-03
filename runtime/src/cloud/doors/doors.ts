@@ -1649,8 +1649,9 @@ const HIDDEN = /(?![\u200C\u200D])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}\p{Co}\p{Cn}\u0
 const DRAWS = /[\p{L}\p{N}\p{S}\p{P}]/u;
 
 /**
- * What draws nothing beside other text: the joiners and the variation selectors. Two values equal without them, in NFC (so
- * "caf\u00e9" and "cafe\u0301" are one), draw the same.
+ * What draws nothing beside other text: the joiners and the variation selectors. Two values equal without them, in NFKC (so
+ * "caf\u00e9" and "cafe\u0301" are one, and so are "\ufb01le" and "file"), draw the same. A look-alike from another script
+ * (a Cyrillic "\u0435") is a different text, and stays two values.
  */
 const UNSEEN = /[\u200C\u200D\u180B-\u180F\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/gu;
 
@@ -1689,7 +1690,7 @@ export function apiDraftOf(raw: unknown): APIDraft {
       }
       if ((values as string[]).some((v) => HIDDEN.test(v))) bad(`${fname}: a value has a hidden character the card can't show`);
       if ((values as string[]).some((v) => !DRAWS.test(v))) bad(`${fname}: a value has nothing the card can show`);
-      if (new Set((values as string[]).map((v) => v.replace(UNSEEN, "").normalize("NFC").trim())).size !== values.length) bad(`${fname}: two values would draw the same`);
+      if (new Set((values as string[]).map((v) => v.replace(UNSEEN, "").normalize("NFKC").trim())).size !== values.length) bad(`${fname}: two values would draw the same`);
       fields.push({ name: fname, type: "enum", values: values as string[] });
     } else if (x.type === "number" || x.type === "boolean") fields.push({ name: fname, type: x.type });
     else bad(`${fname}: a type is string, number, boolean or enum`);

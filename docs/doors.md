@@ -339,7 +339,9 @@ signed; and a letter that draws as blank space, wherever it stands (the Hangul f
 Khmer invisible vowels U+17B4 and U+17B5, the braille blank U+2800 and the combining grapheme joiner U+034F), so a name of only them isn't a name. A name and a job must each hold one character that
 draws as something (a letter, a digit, a symbol or punctuation), so one of only a variation selector, a combining mark or
 the joiners is refused as blank too. So is an enum's value, and no two of a field's values may draw the
-same once the joiners and the variation selectors are left out and the rest is compared in NFC. The zero-width joiner and
+same once the joiners and the variation selectors are left out and the rest is compared in NFKC, so a ligature, a fullwidth letter or a letter
+with its accent equals its plain spelling. A look-alike from another script (a Cyrillic letter beside a Latin one) isn't
+caught. The zero-width joiner and
 non-joiner are allowed, as emoji sequences and Persian write them, and so are Hangul's own letters and a flag written with
 regional indicators. A string field's `max` is drawn ("order · string ≤ 40"). A key added to drafted doors later is
 drawn on every app first, with the vector, before tafs cloud sends it (`aDraftedDoorsBodyIsSignedOnlyWhenEveryKeyOfItIsDrawn`,
