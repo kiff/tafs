@@ -412,6 +412,32 @@ export function coachLine(b: Pick<KIFFBalance, "kind" | "tier">, lang: Lang, cre
   return name ? w.cr_buy_coach_tier(name, credits) : w.cr_buy_coach_plan(credits);
 }
 
+/**
+ * The Solo plan by name, untranslated, as the store and Plan & usage show it: Solo, Solo Plus or Solo Max as KIFF gives its
+ * tier; on a Solo account whose tier KIFF doesn't give, or gives as one this doesn't know, "Your plan", so a larger tier is
+ * never called Solo.
+ */
+export function planName(b: Pick<KIFFBalance, "tier">, lang: Lang): string {
+  if (b.tier === "solo") return "Solo";
+  if (typeof b.tier === "string" && Object.hasOwn(TIER_NAMES, b.tier)) return TIER_NAMES[b.tier]!;
+  return wordsIn(lang).cr_your_plan;
+}
+
+/** From this share of a Solo plan's own credits used, the balance warns (docs/accounts.md, "The balance read"). */
+export const SOLO_WARN_PCT = 80;
+
+/**
+ * A Solo plan's own meter this period: the share of its included credits used, 0 to 100, floored. KIFF's `left` holds the
+ * packs, which are drawn only once the period's credits are used, so the plan's own left is `left − packs_left`. Null on
+ * any other kind, or a Solo account KIFF gives no included credits for, where KIFF's own meter stands.
+ */
+export function soloOwnMeter(b: Pick<KIFFBalance, "kind" | "included" | "left" | "packs_left">): { pct: number } | null {
+  const included = count(b.included);
+  if (b.kind !== "solo" || included <= 0) return null;
+  const left = Math.min(included, Math.max(0, count(b.left) - count(b.packs_left)));
+  return { pct: Math.floor(((included - left) * 100) / included) };
+}
+
 export function soloIncluded(b: Pick<KIFFBalance, "kind" | "included">): number {
   return b.kind === "solo" && b.included > 0 ? b.included : SOLO_INCLUDED_CREDITS;
 }
@@ -501,9 +527,13 @@ export function balanceView(b: KIFFBalance, lang: Lang = "en", ranLately = true)
   const w = wordsIn(lang);
   const c = (n: number) => credits(n, lang);
   const eur = (cents: number) => euros(cents, lang);
-  const pct = typeof b.meter_pct === "number" ? Math.max(0, Math.min(100, Math.floor(b.meter_pct))) : null;
-  const p = w.cr_pct(pct ?? 0);
   const waiting = b.state === "waiting";
+  // On Solo, the bar and the 80% warning measure the plan's own credits this period, as its line says them: KIFF's meter
+  // counts the packs in too, so 2,700 used of a 3,000 plan with 6,000 in packs would read 30% beside "300 left".
+  const own = soloOwnMeter(b);
+  const pct = own ? own.pct : typeof b.meter_pct === "number" ? Math.max(0, Math.min(100, Math.floor(b.meter_pct))) : null;
+  const state: KIFFBalance["state"] = own && !waiting ? (own.pct >= SOLO_WARN_PCT ? "warning" : "ok") : b.state;
+  const p = w.cr_pct(pct ?? 0);
   const raise = b.kind === "company" && b.can_raise && b.raise_to_cents > 0
     ? { words: w.cr_raise_to(eur(b.raise_to_cents)), from_cents: b.limit_cents, currency: ACCOUNT_CURRENCY } : null;
   // The First month pack is bought once Solo runs, like any pack, and shown only then, among the
@@ -514,15 +544,22 @@ export function balanceView(b: KIFFBalance, lang: Lang = "en", ranLately = true)
   let words: string, detail: string | null = null, warning: string | null = null, plan: string, home: string | null = null;
   switch (b.kind) {
     case "solo": {
-      const left = count(b.left);
-      words = waiting ? w.cr_solo_used_up : w.cr_solo_left(c(left));
+      // KIFF's left holds the packs too, and packs never expire: the plan's line says the plan's own credits this period,
+      // and the packs are their own line.
+      const name = planName(b, lang);
+      const left = Math.max(0, count(b.left) - count(b.packs_left));
+      words = waiting ? w.cr_plan_used_up(name) : w.cr_plan_left(name, c(left));
       const parts: string[] = [];
-      if (count(b.packs_left) > 0) parts.push(w.cr_packs_part(c(count(b.packs_left))));
+      if (count(b.packs_left) > 0) parts.push(w.cr_packs_left(c(count(b.packs_left))));
       if (count(b.over) > 0) parts.push(w.cr_over_part(c(count(b.over))));
       detail = parts.length ? parts.join(" · ") : null;
-      if (b.state === "warning") warning = b.can_buy?.packs ? w.cr_solo_warn_pack(p) : endSentence(w.cr_solo_warn_wait(p, startsAgain(b, lang)));
-      plan = waiting ? w.cr_solo_plan_waiting : w.cr_solo_plan_left(c(left));
-      if (b.state === "warning") home = w.cr_solo_home(p);
+      // Packs held carry the tafs on past the plan's credits, whatever can be bought: never "they wait", never "buy one".
+      if (state === "warning") {
+        warning = count(b.packs_left) > 0 ? w.cr_solo_warn_have_packs(p)
+          : b.can_buy?.packs ? w.cr_solo_warn_pack(p) : endSentence(w.cr_solo_warn_wait(p, startsAgain(b, lang)));
+      }
+      plan = waiting ? w.cr_plan_waiting(name) : w.cr_plan_line_left(name, c(left));
+      if (state === "warning") home = w.cr_solo_home(p);
       break;
     }
     case "company": {
@@ -556,8 +593,8 @@ export function balanceView(b: KIFFBalance, lang: Lang = "en", ranLately = true)
     home = warning;
   }
   return {
-    balance: { state: b.state, why: waiting ? (b.why ?? null) : null, meter_pct: b.kind === "solo" || b.kind === "company" ? pct : null,
+    balance: { state, why: waiting ? (b.why ?? null) : null, meter_pct: b.kind === "solo" || b.kind === "company" ? pct : null,
       words, detail, warning, raise, buy, credits_panel: b.kind !== "none" || ranLately },
-    plan_line: plan, plan_tone: b.state, home_line: home,
+    plan_line: plan, plan_tone: state, home_line: home,
   };
 }

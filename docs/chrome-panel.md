@@ -69,6 +69,18 @@ it over and carries on after.
   **values** of every field the person filled: any input, select or editable, not only those a pattern would mask. The taf
   learns only that each is filled. A card number or a one-time code never reaches the taf, KIFF or planque, even masked.
   **Not now** answers the hand-over as declined.
+- **A checkout can be handed over in the owner's Chrome, and the person pays.** The taf never presses Pay (`payment_step`)
+  and never sees what's typed. planque's hosted browser never hands over a page that takes a payment.
+- **The checkout card** (0.2.32): on a page that takes a payment, "Your turn" shows, above the taf's words, the shop's
+  host, the total in the page's currency and its first lines (at most 5, then "and N more"), all read by the extension
+  from the page itself, never from the taf, so a taf that says "€12" on a €49 checkout is contradicted on screen. With no
+  single total read, it says to check the total on the page. The run's tab comes forward once when such a hand-over
+  arrives; elsewhere it stays where it is.
+- **What the page says after Done** (0.2.32): Done's answer carries `page_says`, either `order_confirmed` (a page that takes
+  no payment thanks for the order, confirms it or gives its number, or sits at a confirmation address) or `not_seen`. It's
+  the page's own claim, which a page can fake: the taf words it as "the shop's page says the order is placed", and it is
+  never a purchase or a spend against a Card. A hand-over that began on a paying page keeps Done to its facts while the tab
+  is at that address, and says `not_seen`.
 - **On a page that takes a payment, Done answers its facts only** (a checkout read, a payment frame, or a card field on the
   page itself, which a checkout showing no single total still has; or a hand-over that began on one of those): the address, the title, and the checkout's lines,
   total and currency as the extension read them, with no text, fields or controls (`checkout_only`). A card preview can
