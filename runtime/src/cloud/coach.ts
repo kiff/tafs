@@ -537,6 +537,11 @@ export interface CoachStore {
   once(key: string, expiresAt: Date): Promise<boolean>;
   get(key: string): Promise<unknown>;
   put(key: string, value: unknown, expiresAt: Date): Promise<void>;
+  /**
+   * Puts value with version `from + 1` only if the kept one's version is `from` (0: nothing kept, or expired), in one
+   * conditional write: false, and nothing changed, otherwise.
+   */
+  putAt(key: string, value: unknown, expiresAt: Date, from: number): Promise<boolean>;
   /** Adds item to the list at key; the list's ttl moves to expiresAt. */
   append(key: string, item: unknown, expiresAt: Date): Promise<void>;
   /** The list at key, removed. */
