@@ -29,6 +29,10 @@ read -r named commits reason <<<"$input"
 [ "$named" = "$run_id" ] || refuse "it names $named, not the latest completed Eval on main ($run_id)"
 
 # The steps: the mixed one failed, and nothing else did. "skipped" and "success" are the only other conclusions taken.
+# This reads a suite's own step as its verdict, which holds because no suite step in kiff/agents' eval.yml continues on
+# error. Three other steps do: "What's deployed, at the start", whose failed read leaves its side unread (refused below),
+# and the two sweeps of the test account, which measure nothing. A
+# suite step given continue-on-error would read as passed here, so such a change to eval.yml changes this check too.
 grep -qxF "failure $mixed_step" <(cut -d' ' -f2- "$steps") || refuse "the run didn't end red at \"$mixed_step\": it isn't a mixed run"
 odd=$(grep -vE '^[0-9]+ (success|skipped) ' "$steps" | cut -d' ' -f2- | grep -vxF "failure $mixed_step" || true)
 [ -z "$odd" ] || refuse "another step didn't pass: $(head -1 <<<"$odd")"
