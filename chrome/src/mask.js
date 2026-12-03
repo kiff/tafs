@@ -195,6 +195,44 @@
     });
   }
 
+  // A path segment that reads as a key is masked whole: 32+ hex; 32+ base64url with a digit, a capital and a small letter
+  // (a product's slug, in small letters, stays); a JSON web token; or 16+ base64url with a digit after a segment that
+  // names a one-time link (/reset/, /magic/, /verify/…). A UUID is an id, never masked. planque's `maskPath` matches.
+  const PATH_HEX = /^[A-Fa-f0-9]{32,}$/;
+  const PATH_BASE64 = /^[A-Za-z0-9_-]{32,}={0,2}$/;
+  const PATH_SHORT_KEY = /^[A-Za-z0-9_-]{16,}$/;
+  const PATH_JWT = /^eyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]*$/;
+  const PATH_ONE_TIME = /^(reset|magic|verify|verification|confirm|activate|invite|token|login|password)$/i;
+
+  function pathKey(seg, prev) {
+    if (PATH_JWT.test(seg) || PATH_HEX.test(seg)) return true;
+    if (UUID.test(seg) || !/[0-9]/.test(seg)) return false;
+    if (PATH_BASE64.test(seg) && /[A-Z]/.test(seg) && /[a-z]/.test(seg)) return true;
+    return PATH_ONE_TIME.test(prev) && PATH_SHORT_KEY.test(seg);
+  }
+
+  /** A raw path with each segment that reads as a key masked whole, and each credential matrix parameter's value masked
+   *  (/p;jsessionid=…), as a query's is. A segment that doesn't decode is masked too. */
+  function maskPath(raw) {
+    let prev = "";
+    return raw
+      .split("/")
+      .map((seg) => {
+        const semi = seg.indexOf(";");
+        let name = semi < 0 ? seg : seg.slice(0, semi);
+        let plain;
+        try {
+          plain = decodeURIComponent(name);
+        } catch {
+          plain = null;
+        }
+        if (plain === null || pathKey(plain, prev)) name = encodeURIComponent(MASK);
+        prev = plain ?? "";
+        return semi < 0 ? name : name + ";" + maskQuery(seg.slice(semi + 1));
+      })
+      .join("/");
+  }
+
   /** A link's URL with any user info removed and each credential parameter's value masked, in the query and in a
    *  fragment that holds parameters (`#/reset?key=…`, `#state=…`); a fragment carrying a token is dropped. "" when it
    *  isn't https. planque's `MaskURL` answers the same, case for case (vectors/url-mask.json). */
@@ -209,7 +247,7 @@
       return "";
     }
     if (u.protocol !== "https:") return "";
-    let out = `${u.protocol}//${u.host}${u.pathname}${u.search ? "?" + maskQuery(u.search.slice(1)) : ""}`;
+    let out = `${u.protocol}//${u.host}${maskPath(u.pathname)}${u.search ? "?" + maskQuery(u.search.slice(1)) : ""}`;
     if (frag && !CREDENTIAL_FRAGMENT.test(frag)) {
       if (frag.includes("=")) {
         const q = frag.indexOf("?");
