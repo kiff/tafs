@@ -199,7 +199,7 @@ export function grantOf(body: Record<string, unknown>, ctx: { person: string; ad
 
 export const grantKeys = {
   grant: (tenant: string, person: string, session: string) => `${tenant}#coach-grant#${person}#${session}`,
-  /** The chats the person has given grants in, newest last, kept while any may be live. */
+  /** The chats the person has given grants in, appended, kept while any may be live. */
   live: (tenant: string, person: string) => `${tenant}#coach-grant-chats#${person}`,
   /** A taf's step log for one day (UTC, `YYYY-MM-DD`); `account` for the calls that named no taf. */
   steps: (tenant: string, taf: string, day: string) => `${tenant}#coach-steps#${taf}#${day}`,
@@ -214,12 +214,11 @@ export async function grantFor(store: CoachStore, tenant: string, person: string
 
 /** Keeps a new grant for its chat, in place of any before it. */
 export async function keepGrant(store: CoachStore, tenant: string, g: Grant): Promise<void> {
+  // The chat joins the person's list first, by an atomic append, never a read and rewrite: two grants kept at once both
+  // stay, nothing is capped, and a failed append fails before the grant exists, so no live grant is ever unlisted. Its time
+  // moves on with each grant, past the longest one's end.
+  if (!g.stopped) await store.append(grantKeys.live(tenant, g.person), g.session, new Date(Date.parse(g.granted_at) + GRANT.maxMinutes.go * 60_000 + GRANT.keptMs));
   await store.put(grantKeys.grant(tenant, g.person, g.session), g, keptUntil(g));
-  if (!g.stopped) {
-    const chats = ((await store.get(grantKeys.live(tenant, g.person))) as string[] | undefined) ?? [];
-    const kept = [...(Array.isArray(chats) ? chats : []).filter((c) => c !== g.session), g.session].slice(-50);
-    await store.put(grantKeys.live(tenant, g.person), kept, new Date(Date.parse(g.granted_at) + GRANT.maxMinutes.go * 60_000 + GRANT.keptMs));
-  }
 }
 
 /** Stop: the chat's grant ends now, on the server. Stopping one that ended already changes nothing. */
@@ -259,12 +258,12 @@ export async function stepsOf(store: CoachStore, tenant: string, taf: string, no
 
 /**
  * Whether the person holds any live grant, in any chat: read for a call that isn't told its chat, which is then held to reads
- * (decideUntold). Only the newest is kept as a pointer; one stopped or ended there is no live grant, and an older live one
- * still counts, since every grant's own record is read back through its chat's key when it's the newest.
+ * (decideUntold). Every chat they've given a grant in is listed, each read back through its own record, so a stopped or
+ * ended one isn't live and a live one is never missed.
  */
 export async function liveGrant(store: CoachStore, tenant: string, person: string, now: Date): Promise<boolean> {
   const chats = ((await store.get(grantKeys.live(tenant, person))) as string[] | undefined) ?? [];
-  for (const chat of Array.isArray(chats) ? chats : []) {
+  for (const chat of new Set(Array.isArray(chats) ? chats : [])) {
     const g = await grantFor(store, tenant, person, chat);
     if (g && !g.stopped && now.getTime() < Date.parse(g.ends_at)) return true;
   }
