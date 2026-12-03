@@ -285,9 +285,9 @@ class AscListingTest < Minitest::Test
   VERSION = "/v1/apps/SECRET-APP/appStoreVersions?filter[platform]=IOS&filter[versionString]=1.1"
 
   # A fake App Store Connect that keeps each localization's fields: en-US exists on both sides; any other locale is new.
-  def fake(state: "PREPARE_FOR_SUBMISSION", info_state: "PREPARE_FOR_SUBMISSION", keeps: true)
+  def fake(state: "PREPARE_FOR_SUBMISSION", info_state: "PREPARE_FOR_SUBMISSION", keeps: true, named: ["en-US"])
     calls = []
-    info = { "en-US" => { "name" => "tafs", "subtitle" => "old" } }
+    info = named.to_h { |l| [l, { "name" => "tafs", "subtitle" => "old" }] }
     vers = { "en-US" => { "description" => "old" } }
     loc = ->(h, kind) { h.map { |l, a| { "id" => "SECRET-#{kind}-#{l}", "attributes" => a.merge("locale" => l) } } }
     api = lambda do |method, path, _label = nil, body = nil, _ok = []|
@@ -297,7 +297,8 @@ class AscListingTest < Minitest::Test
       when "get #{VERSION}" then [200, { "data" => [{ "id" => "SECRET-V", "attributes" => { "appStoreState" => state } }] }]
       when "get /v1/apps/SECRET-APP/appInfos"
         [200, { "data" => [{ "id" => "SECRET-I0", "attributes" => { "state" => "READY_FOR_DISTRIBUTION" } }, { "id" => "SECRET-I", "attributes" => { "state" => info_state } }] }]
-      when "get /v1/appInfos/SECRET-I/appInfoLocalizations?limit=50" then [200, { "data" => loc.(info, "info") }]
+      when "get /v1/appInfos/SECRET-I/appInfoLocalizations?limit=50", "get /v1/appInfos/SECRET-I0/appInfoLocalizations?limit=50"
+        [200, { "data" => loc.(info, "info") }]
       when "get /v1/appStoreVersions/SECRET-V/appStoreVersionLocalizations?limit=50" then [200, { "data" => loc.(vers, "ver") }]
       when %r{\Apatch /v1/appInfoLocalizations/SECRET-info-(.+)\z} then info[$1].merge!(body[:data][:attributes].transform_keys(&:to_s)) if keeps; [200, {}]
       when %r{\Apatch /v1/appStoreVersionLocalizations/SECRET-ver-(.+)\z} then vers[$1].merge!(body[:data][:attributes].transform_keys(&:to_s)) if keeps; [200, {}]
@@ -311,9 +312,9 @@ class AscListingTest < Minitest::Test
     [api, calls, info, vers]
   end
 
-  def listing(api, listing, news = {})
+  def listing(api, listing, news = {}, action: "listing")
     out = StringIO.new
-    AscRelease.run(api, "listing", "IOS", "1.1", "1.1", listing: listing, whats_new: news, out: out)
+    AscRelease.run(api, action, "IOS", "1.1", "1.1", listing: listing, whats_new: news, out: out)
     out.string
   end
 
@@ -352,6 +353,38 @@ class AscListingTest < Minitest::Test
   def test_listing_only_touches_a_version_still_being_prepared
     api, calls, = fake(state: "WAITING_FOR_REVIEW")
     assert_raises(AscRelease::Failure) { listing(api, { "fr-FR" => FR }) }
+    assert_equal ["get"], calls.map(&:first).uniq
+  end
+
+  def test_listing_with_the_app_info_locked_stops_before_any_write_and_names_its_states
+    api, calls, = fake(info_state: "IN_REVIEW")
+    err = assert_raises(AscRelease::Failure) { listing(api, { "fr-FR" => FR }) }
+    assert_match(/no editable app info \(name, subtitle\): the app's are READY_FOR_DISTRIBUTION, IN_REVIEW; nothing was written/, err.message)
+    assert_equal ["get"], calls.map(&:first).uniq
+  end
+
+  def test_version_listing_writes_only_the_version_texts_in_named_locales_and_says_what_it_held
+    api, calls, info, vers = fake(info_state: "IN_REVIEW", named: %w[en-US fr-FR])
+    ja = { "name" => "tafs", "description" => "タスク", "keywords" => "タスク" }
+    text = listing(api, { "en-US" => { "subtitle" => "new", "description" => "Your tafs" }, "fr-FR" => FR, "ja" => ja },
+                   { "fr-FR" => "Nouveau", "ja" => "新しい" }, action: "version-listing")
+    assert_equal "Your tafs", vers["en-US"]["description"]
+    assert_equal "Plus et Max arrivent.", vers["fr-FR"]["promotionalText"]
+    assert_equal "Nouveau", vers["fr-FR"]["whatsNew"]
+    refute vers.key?("ja"), "a locale the app isn't named in takes no version text"
+    assert_equal "old", info["en-US"]["subtitle"], "name and subtitle are left as they are"
+    refute(calls.any? { |m, p, _| m != "get" && p.include?("appInfoLocalizations") }, "the app info is never written")
+    refute(calls.any? { |_, p, _| p.include?("reviewSubmission") }, "never submits")
+    assert_includes text, "held: en-US/subtitle"
+    assert_includes text, "held: fr-FR/name+subtitle"
+    assert_includes text, "held: ja (not named in the app yet)"
+    assert_includes text, "version texts written for 2 locale(s), read back; nothing submitted"
+    refute_match(/SECRET/, text)
+  end
+
+  def test_version_listing_with_nothing_in_a_named_locale_writes_nothing
+    api, calls, = fake(info_state: "IN_REVIEW")
+    assert_raises(AscRelease::Failure) { listing(api, { "ja" => { "description" => "タスク" } }, action: "version-listing") }
     assert_equal ["get"], calls.map(&:first).uniq
   end
 

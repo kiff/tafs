@@ -10,7 +10,7 @@ import { allSkillRefs, NAMED_ONLY, approxTokens, entryOf, loadedKey, skillFiles,
 import { DELIVERY_WORDS } from "../src/cloud/delivery.js";
 import { disclosureLine, disclosureLines } from "../src/jobs.js";
 import { improveContext } from "../src/cloud/improve.js";
-import { CORE_RULES, SETUP_CORE, SETUP_INSTRUCTIONS, setupDefinition, SKILLS_MAP } from "../src/cloud/setupdef.js";
+import { CORE_RULES, SETUP_CORE, setupDefinition, SKILLS_MAP } from "../src/cloud/setupdef.js";
 import { RECIPES } from "../src/recipes.js";
 // The generator is plain JavaScript, so the script and the test parse the files the same way.
 import { checkLock, digestOf, LOCK, readSkills, render } from "../scripts/coach-skills.mjs";
@@ -136,7 +136,6 @@ describe("Coach's skills, as files", () => {
 
 describe("Coach's core", () => {
   it("is about 2,000 tokens, with the map of its skills and the rules that hold whatever is loaded", () => {
-    expect(SETUP_INSTRUCTIONS).toBe(SETUP_CORE);
     // 2,520 since Eval 44128040350: the "read only" line (17 tokens) went in with the core at 2,499. 2,550 since Eval
     // 44204192951: the same line names an app's data left unchanged (an option "the sheet isn't changed" on a wide
     // sign-in), and says a Card's never-lines stay its rules, so they're still proposed (draft-the-card@39). 2,570 since

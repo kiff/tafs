@@ -535,7 +535,7 @@ export function onDemandLetsRun(grant: ApprovalGrant, cards: unknown[]): string 
 
 /**
  * The step a tap asks once another app the draft's Cards cover is still waiting: a combined step (the tools or the key with
- * the Card) becomes this app's own step without the Card, as `decide` falls through on `waitsFor` (the Card comes with the
+ * the Card) becomes this app's own step without the Card, as `decideCoded` falls through on `waitsFor` (the Card comes with the
  * last app's approval). Otherwise `step` as it is. The chat's read marks its card by this, so the card never says it signs
  * the Card while its tap asks for the connection alone: the phone refuses a step that isn't its mark and reads again, and
  * read after read the owner tapped the same card (17 Nov, five taps in 45 s).
@@ -1373,7 +1373,7 @@ export type SignStep = "connect" | "cards" | "key_and_cards" | "tools_and_cards"
 
 /**
  * The step an approval card asks the phone to sign, from the grant as planque says it and what the card and the
- * phone bring: one rule, for `decide` and for the mark the card carries before Approve (`signs`), so the apps draw
+ * phone bring: one rule, for `decideCoded` and for the mark the card carries before Approve (`signs`), so the apps draw
  * the Card as signed only on a fingerprint that signs it. Undefined when nothing is signed (answered without one).
  */
 export function stepFor(grant: ApprovalGrant, ask: { draft?: string; can?: string[] }, flags: { toolsAndCards?: boolean; keyAndCards?: boolean }): SignStep | undefined {
@@ -1394,7 +1394,7 @@ export function stepFor(grant: ApprovalGrant, ask: { draft?: string; can?: strin
 }
 
 /**
- * Whether Approve on the card is a tap inside an open approval window or always the fingerprint, from the key `decide`
+ * Whether Approve on the card is a tap inside an open approval window or always the fingerprint, from the key `decideCoded`
  * then asks with: connecting an app takes the window; the key or added tools signed with their Card take the approval
  * key; a Card alone takes the key KIFF names for its draft (`confirm_key`), the fingerprint until it names one. Undefined
  * when a Card's key isn't known (KIFF's draft wasn't read): the apps then say nothing of the window on that card.
@@ -1435,7 +1435,7 @@ export type DraftCheck = { outcome: "ok"; version: string } | (Exclude<Decision,
 /**
  * The checks Approve makes on a Card draft before it asks for a signature, with nothing signed, confirmed or kept: the
  * grant as planque gives it to this account (read with the phone's own proof), the draft as KIFF shows it to this
- * person's session, the same agentRefusal and cardsReady as `decide`'s. For the e2e, which confirms the draft itself
+ * person's session, the same agentRefusal and cardsReady as `decideCoded`'s. For the e2e, which confirms the draft itself
  * and so never went through Approve (Eval 43681227913): the gate then measures the checks an owner's app goes through.
  */
 export async function checkDraft(ask: { grant: string; draft: string; shown_draft: string }, ctx: DecideContext, read?: ApprovalGrant[]): Promise<DraftCheck> {
@@ -1454,10 +1454,6 @@ export async function checkDraft(ask: { grant: string; draft: string; shown_draf
   if ("outcome" in checked) return coded(checked, "refused");
   if (!("draft" in checked)) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
   return { outcome: "ok", version: checked.draft.version };
-}
-
-export async function decide(ask: ApprovalAsk, ctx: DecideContext): Promise<Decision> {
-  return withoutCode(await decideCoded(ask, ctx));
 }
 
 /**
@@ -1515,8 +1511,8 @@ async function decideNoApp(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
 }
 
 /**
- * decide, with every answer's reason code kept: for the log of each Approve tap (handler.ts approvalAskLine), never for an
- * app's answer, which decide strips.
+ * The approval rule, with every answer's reason code kept: for the log of each Approve tap (handler.ts approvalAskLine);
+ * an app's answer has the code stripped (withoutCode).
  */
 export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise<Decision> {
   if (!ask.grant) return decideNoApp(ask, ctx);
