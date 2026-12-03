@@ -76,7 +76,7 @@ final class BrowserStepCardTests: XCTestCase {
     func testThePagesWordsArePlainAndCut() throws {
         let long = String(repeating: "a", count: 700)
         let call = try held(browser: #"""
-        {"site":"shop.example‮moc.lapyap","action_words":"Click\n“[Pay](https://evil.example)”",
+        {"site":"shop.example\u202Emoc.lapyap","action_words":"Click\n“[Pay](https://evil.example)”",
          "context":{"title":"<b>Checkout</b>","text":"\#(long)"}}
         """#)
         let step = try XCTUnwrap(call.browser)
