@@ -48,8 +48,11 @@ export interface ApprovalGrant {
   /** How the connection is made, as planque says: `browser` for a website connection. */
   provider?: string;
   request: {
-    /** A browser connection's sites, and `look`: it asks to send the AI pictures of websites (consent version 3). */
-    browser?: { sites?: string[]; look?: boolean };
+    /**
+     * A browser connection's sites, and whether it sends the AI pictures of websites (consent version 3): `look` in
+     * planque's hosted browser, `shots` in the owner's Chrome (set by planque, never by an ask).
+     */
+    browser?: { sites?: string[]; look?: boolean; shots?: boolean };
     agent?: string; server?: string; profile?: unknown; tools?: Array<{ tool?: string; name?: string; title?: string; read_only?: boolean; setup_reads?: boolean; fixed_arguments?: Record<string, unknown> | null }>;
     /**
      * A managed connector's request (kiff/planque `ConnectorRequest`): `usual_access` when planque couldn't narrow the app's
@@ -1543,9 +1546,10 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
   // A browser connection that takes pictures of websites goes only to an account whose picture yes holds (consent
   // version 3): the grant carries `look`, the phone signs it, planque offers pictures only under it.
   // Keyed on the request alone, never on planque's view `provider` (unset in older views, a Telegram grant's own word):
-  // a grant whose request carries any `look` but a plain false takes pictures, whatever else it says.
-  const look = grant.request.browser?.look as unknown;
-  if (look !== undefined && look !== false && !(await ctx.pictures?.().catch(() => false))) {
+  // a grant whose request carries any `look` (the hosted browser) or `shots` (the owner's Chrome, whose screenshots
+  // the AI may also see) but a plain false takes pictures, whatever else it says.
+  const takes = (v: unknown) => v !== undefined && v !== false;
+  if ((takes(grant.request.browser?.look) || takes(grant.request.browser?.shots)) && !(await ctx.pictures?.().catch(() => false))) {
     return { outcome: "answered", answer: `failed: ${W.lookNotConsented}`, note: W.lookNotConsented, code: "look_not_consented" };
   }
   // The waiting app's approval tapped with no draft, though its connection and the Card go under one approval

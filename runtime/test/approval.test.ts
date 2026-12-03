@@ -190,9 +190,11 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
 
   it("keys the picture gate on the request alone: no provider, another provider or a look that isn't a plain false", async () => {
     // planque's view `provider` is unset in older views and a Telegram grant's own word, so it never decides the gate.
-    for (const [view, look] of [[{}, true], [{ provider: "telegram" }, true], [{ provider: "browser" }, "yes"], [{}, 1]] as const) {
+    // The owner's Chrome says it with `shots` (planque's own), the hosted browser with `look`: either asks the same yes.
+    for (const [view, field, value] of [[{}, "look", true], [{ provider: "telegram" }, "look", true], [{ provider: "browser" }, "look", "yes"], [{}, "look", 1],
+      [{}, "shots", true], [{ provider: "browser" }, "shots", true], [{ provider: "telegram" }, "shots", "on"]] as const) {
       const s = services();
-      const looks = grant(view, { browser: { sites: ["shop.example"], look: look as unknown as boolean } });
+      const looks = grant(view, { browser: { sites: ["shop.example"], [field]: value as unknown as boolean } });
       s.grants = [looks];
       const w = await world(s);
       expect((await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(looks.request) })).body).toMatchObject({ outcome: "answered" });
@@ -200,7 +202,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     }
     // A plain false asks for no picture yes.
     const s = services();
-    const none = grant({}, { browser: { sites: ["shop.example"], look: false } });
+    const none = grant({}, { browser: { sites: ["shop.example"], look: false, shots: false } });
     s.grants = [none];
     const w = await world(s);
     expect((await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(none.request) })).body).toMatchObject({ outcome: "sign" });
