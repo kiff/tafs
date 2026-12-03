@@ -92,12 +92,13 @@ export interface Grant {
 }
 
 /** Why a call is refused under the grant, as the step log and the vector say it. */
-export const REFUSALS = ["no_grant", "stopped", "ended", "hand_off", "ask_mode", "account_wide", "outside_job", "unknown_tool"] as const;
+export const REFUSALS = ["no_grant", "no_chat", "stopped", "ended", "hand_off", "ask_mode", "account_wide", "outside_job", "unknown_tool"] as const;
 export type Refusal = typeof REFUSALS[number];
 
 /** What Coach reads for each refusal: why, and what the person can do. Coach never asks for a wider grant itself. */
 export const REFUSAL_WORDS: Record<Refusal, string> = {
   no_grant: "this chat has no grant from the person yet: ask them to choose how you work (Ask each step, Go or Admin) in the app",
+  no_chat: "this tool isn't told which chat it's in yet, so while the person has a grant it only reads: it never borrows another chat's grant",
   stopped: "the person stopped you in this chat: nothing more is done until they give you a new grant",
   ended: "this chat's grant has ended: the person gives a new one in the app if they want you to go on",
   hand_off: "the person didn't give you this hand in this chat",
@@ -133,6 +134,18 @@ export function decide(grant: Grant | undefined, tool: string, taf: string | und
   return taf && grant.tafs.includes(taf) ? { allowed: true } : { allowed: false, why: "outside_job" };
 }
 
+/**
+ * A call from a tool that isn't told its chat (kiff/agents' SESSION_ARG): it never borrows a grant, not the person's newest,
+ * not their narrowest. While the person holds any live grant (`live`), or grants are on (`enforce`), it's decided as a chat
+ * with no grant: reads and the drive only. Otherwise it works as before.
+ */
+export function decideUntold(tool: string, now: Date, enforce: boolean, live: boolean): Decision {
+  if (!enforce && !live) return { allowed: true };
+  const reach = TOOL_REACH[tool];
+  if (!reach) return { allowed: false, why: "unknown_tool" };
+  return reach.scope === "read" || reach.scope === "drive" ? { allowed: true } : { allowed: false, why: "no_chat" };
+}
+
 /** Why a grant request is refused, in the person's words: a field, and what it must be. */
 export class GrantError extends Error {
   constructor(readonly status: number, message: string) {
@@ -142,8 +155,10 @@ export class GrantError extends Error {
 
 /**
  * The grant a signed request asks for, checked whole: a session; a known mode; known hands, at least one, each once; for
- * Go, 1 to 10 of the account's tafs, each once; minutes a whole number from 1 to the mode's most; Admin only for an owner
- * or admin (`cards.manage`). Anything else in the body is refused, so what's signed is what's kept.
+ * Go, 1 to 10 of the tafs the person manages (`tafs`), each once; minutes a whole number from 1 to the mode's most; Admin
+ * only for the account's owner or an admin (`admin`: the role, and managing every live taf, as KIFF answers it). Coach calls
+ * as its own agent, so KIFF never checks the person's own reach on its calls: the grant carries that limit. Anything else in
+ * the body is refused, so what's signed is what's kept.
  */
 export function grantOf(body: Record<string, unknown>, ctx: { person: string; admin: boolean; tafs: ReadonlySet<string>; now: Date }): Grant {
   const bad = (what: string): never => { throw new GrantError(400, `the grant: ${what}`); };
@@ -155,7 +170,7 @@ export function grantOf(body: Record<string, unknown>, ctx: { person: string; ad
   const mode = body.mode;
   if (typeof mode !== "string" || !(GRANT_MODES as readonly string[]).includes(mode)) bad(`mode is one of ${GRANT_MODES.join(", ")}`);
   const m = mode as GrantMode;
-  if (m === "admin" && !ctx.admin) throw new GrantError(403, "the grant: Admin is for the account's owner or an admin");
+  if (m === "admin" && !ctx.admin) throw new GrantError(403, "the grant: Admin is for the account's owner or an admin, who manage every taf");
   const hands = body.hands;
   if (!Array.isArray(hands) || hands.length === 0 || new Set(hands).size !== hands.length
     || !hands.every((h) => typeof h === "string" && (GRANT_HANDS as readonly string[]).includes(h))) {
@@ -168,7 +183,7 @@ export function grantOf(body: Record<string, unknown>, ctx: { person: string; ad
       bad(`tafs are the job's, 1 to ${GRANT.jobTafs}, each once`);
     }
     const unknown = (t as string[]).find((x) => !ctx.tafs.has(x));
-    if (unknown !== undefined) bad("a taf in the job isn't one of the account's");
+    if (unknown !== undefined) throw new GrantError(403, "the grant: a taf in the job isn't one you manage");
     tafs = t as string[];
   } else if (body.tafs !== undefined) {
     bad("tafs are only for Go");
@@ -184,8 +199,8 @@ export function grantOf(body: Record<string, unknown>, ctx: { person: string; ad
 
 export const grantKeys = {
   grant: (tenant: string, person: string, session: string) => `${tenant}#coach-grant#${person}#${session}`,
-  /** The chat of the person's newest grant. */
-  latest: (tenant: string, person: string) => `${tenant}#coach-grant-latest#${person}`,
+  /** The chats the person has given grants in, newest last, kept while any may be live. */
+  live: (tenant: string, person: string) => `${tenant}#coach-grant-chats#${person}`,
   /** A taf's step log for one day (UTC, `YYYY-MM-DD`); `account` for the calls that named no taf. */
   steps: (tenant: string, taf: string, day: string) => `${tenant}#coach-steps#${taf}#${day}`,
 };
@@ -200,7 +215,11 @@ export async function grantFor(store: CoachStore, tenant: string, person: string
 /** Keeps a new grant for its chat, in place of any before it. */
 export async function keepGrant(store: CoachStore, tenant: string, g: Grant): Promise<void> {
   await store.put(grantKeys.grant(tenant, g.person, g.session), g, keptUntil(g));
-  if (!g.stopped) await store.put(grantKeys.latest(tenant, g.person), g.session, keptUntil(g));
+  if (!g.stopped) {
+    const chats = ((await store.get(grantKeys.live(tenant, g.person))) as string[] | undefined) ?? [];
+    const kept = [...(Array.isArray(chats) ? chats : []).filter((c) => c !== g.session), g.session].slice(-50);
+    await store.put(grantKeys.live(tenant, g.person), kept, new Date(Date.parse(g.granted_at) + GRANT.maxMinutes.go * 60_000 + GRANT.keptMs));
+  }
 }
 
 /** Stop: the chat's grant ends now, on the server. Stopping one that ended already changes nothing. */
@@ -238,10 +257,16 @@ export async function stepsOf(store: CoachStore, tenant: string, taf: string, no
   return lists.flatMap((l) => (Array.isArray(l) ? (l as Step[]) : [])).slice(-GRANT.stepsShown);
 }
 
-/** The grant a call is held to: its chat's, or, for a tool that isn't told its chat yet, the person's newest one. */
-export async function grantOfCall(store: CoachStore, tenant: string, person: string | undefined, session: string | undefined): Promise<Grant | undefined> {
-  if (!person) return undefined;
-  if (session) return grantFor(store, tenant, person, session);
-  const latest = (await store.get(grantKeys.latest(tenant, person))) as string | undefined;
-  return latest ? grantFor(store, tenant, person, latest) : undefined;
+/**
+ * Whether the person holds any live grant, in any chat: read for a call that isn't told its chat, which is then held to reads
+ * (decideUntold). Only the newest is kept as a pointer; one stopped or ended there is no live grant, and an older live one
+ * still counts, since every grant's own record is read back through its chat's key when it's the newest.
+ */
+export async function liveGrant(store: CoachStore, tenant: string, person: string, now: Date): Promise<boolean> {
+  const chats = ((await store.get(grantKeys.live(tenant, person))) as string[] | undefined) ?? [];
+  for (const chat of Array.isArray(chats) ? chats : []) {
+    const g = await grantFor(store, tenant, person, chat);
+    if (g && !g.stopped && now.getTime() < Date.parse(g.ends_at)) return true;
+  }
+  return false;
 }

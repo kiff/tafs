@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { TOOLS } from "../src/cloud/coach.js";
-import { decide, GRANT, GRANT_HANDS, GRANT_MODES, GrantError, type Grant, grantOf, REFUSALS, TOOL_REACH } from "../src/cloud/grant.js";
+import { decide, decideUntold, GRANT, GRANT_HANDS, GRANT_MODES, GrantError, type Grant, grantOf, REFUSALS, TOOL_REACH } from "../src/cloud/grant.js";
 
 // The shared vector every app reads (vectors/coach-grant.json): what a grant may say, where each tool reaches, what one
 // call gets under a grant, and which signed requests are kept.
@@ -10,6 +10,7 @@ const vector = JSON.parse(readFileSync(new URL("../../vectors/coach-grant.json",
   tools: Record<string, { hand: string; scope: string }>; at: string;
   calls: Array<{ name: string; grant: Omit<Grant, "id" | "person" | "session"> | null; enforce: boolean; tool: string; taf: string | null; expect: string }>;
   requests: Array<{ name: string; body: Record<string, unknown>; admin: boolean; expect: "ok" | "refused" | "forbidden" }>;
+  untold: Array<{ name: string; enforce: boolean; live: boolean; tool: string; expect: string }>;
 };
 
 describe("Coach's grant", () => {
@@ -35,7 +36,14 @@ describe("Coach's grant", () => {
       expect(d.allowed ? "allowed" : d.why, c.name).toBe(c.expect);
     }
     // Every refusal is in the vector at least once.
-    for (const r of REFUSALS) expect(vector.calls.some((c) => c.expect === r), r).toBe(true);
+    for (const r of REFUSALS) expect(vector.calls.some((c) => c.expect === r) || vector.untold.some((c) => c.expect === r), r).toBe(true);
+  });
+
+  it("never lends a call that isn't told its chat another chat's grant", () => {
+    for (const c of vector.untold) {
+      const d = decideUntold(c.tool, new Date(vector.at), c.enforce, c.live);
+      expect(d.allowed ? "allowed" : d.why, c.name).toBe(c.expect);
+    }
   });
 
   it("keeps a signed request only as the vector says", () => {

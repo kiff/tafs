@@ -11,7 +11,8 @@ const T = "t_acme";
 const ANA = "u_ana";
 const NOW = new Date("2026-11-06T00:30:00Z");
 
-function world(capabilities: string[]) {
+/** `answers`: whether KIFF answers GET /v1/me/access (no tafs yet, so an account role manages every one of them). */
+function world(capabilities: string[], answers = true) {
   const clock = NOW;
   const agents = fakeAgents(() => clock);
   const coach = memoryCoach(() => clock);
@@ -24,6 +25,7 @@ function world(capabilities: string[]) {
     fetch: (async (url: string, init?: RequestInit) => {
       if (String(((init?.headers ?? {}) as Record<string, string>).authorization ?? "") !== "Bearer ana") return new Response("{}", { status: 401 });
       if (url.endsWith("/v1/me")) return new Response(JSON.stringify(me), { status: 200 });
+      if (url.endsWith("/v1/me/access")) return answers ? new Response(JSON.stringify({ agents: {} }), { status: 200 }) : new Response("{}", { status: 503 });
       return new Response("{}", { status: 404 });
     }) as typeof fetch,
     now: () => clock, coach, kiffBase: "https://api.test",
@@ -40,8 +42,10 @@ function world(capabilities: string[]) {
   return { call, coach };
 }
 
-const ADMIN = ["read", "cards.manage"];
+const ADMIN = ["read", "cards.manage", "members.manage"];
 const MEMBER = ["read"];
+/** An editor manages the tafs they made, with `cards.manage`, but holds no account role: never Admin (reachOf). */
+const EDITOR = ["read", "cards.manage"];
 
 describe("A person's Coach settings: how a chat starts, never what Coach may do", () => {
   it("starts as the owner decided: Admin for whoever may give it, Go for everyone else, the hands Coach has tools for", async () => {
@@ -80,6 +84,15 @@ describe("A person's Coach settings: how a chat starts, never what Coach may do"
     const r = await call("PUT", { mode: "admin", hands: ["app"], minutes: 30 });
     expect(r.status).toBe(403);
     expect((await call("GET")).body.changed).toBe(false);
+  });
+
+  it("gives Admin as the grant does: never to an editor, and never when KIFF doesn't say who the person is", async () => {
+    for (const { call } of [world(EDITOR), world(ADMIN, false)]) {
+      const got = await call("GET");
+      expect((got.body.settings as { mode: string }).mode).toBe("go");
+      expect((got.body.modes as { id: string; allowed: boolean }[]).find((m) => m.id === "admin")?.allowed).toBe(false);
+      expect((await call("PUT", { mode: "admin", hands: ["app"], minutes: 30 })).status).toBe(403);
+    }
   });
 
   it("refuses anything the grant sheet couldn't start from", () => {

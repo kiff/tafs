@@ -15,7 +15,11 @@ const JOB = "taf-jjjj0000000000000000";
 const OTHER = "taf-oooo0000000000000000";
 const SIGNED = { "kiff-device-signature": "t=2026-11-06T00:30:00Z,v1=sig" };
 
-async function world(capabilities: string[] = ["read", "cards.manage"]) {
+const OWNER = ["read", "cards.manage", "members.manage"];
+const EDITOR = ["read", "cards.manage"];
+
+/** `manages`: the tafs KIFF says the person manages (GET /v1/me/access); null: KIFF doesn't answer. */
+async function world(capabilities: string[] = OWNER, manages: string[] | null = [JOB, OTHER]) {
   let clock = NOW;
   const agents = fakeAgents(() => clock);
   const tafs = memoryTafs();
@@ -38,6 +42,11 @@ async function world(capabilities: string[] = ["read", "cards.manage"]) {
       if (String(((init?.headers ?? {}) as Record<string, string>).authorization ?? "") !== "Bearer ana") return new Response("{}", { status: 401 });
       if (url.endsWith("/v1/me")) return new Response(JSON.stringify(me), { status: 200 });
       if (url.endsWith("/v1/me/device-signature")) return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 });
+      if (url.endsWith("/v1/me/access")) {
+        if (manages === null) return new Response("{}", { status: 503 });
+        const agents = Object.fromEntries([...tafs.held.values()].map((t) => [t.kiffAgent, { use: true, oversee: true, manage: manages.includes(t.id) }]));
+        return new Response(JSON.stringify({ agents }), { status: 200 });
+      }
       return new Response("{}", { status: 404 });
     }) as typeof fetch,
     now: () => clock, coach, kiffBase: "https://api.test",
@@ -55,8 +64,14 @@ async function world(capabilities: string[] = ["read", "cards.manage"]) {
     return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, unknown> };
   };
   const coachCall: CoachCall = { tenant: T, coach: "coach-acme", notify: () => ({ url: "https://tafs.test/v1/runs/ended", ref: "r" }), person: { subject: ANA, permit: "p" }, session };
-  const tool = (name: string, args: Record<string, unknown> = {}) => grantedTool(name, args, coachCall, deps).then(() => "allowed", (err: Error) => err.message);
-  return { deps, coach, call, coachCall, session, tool, later: (ms: number) => { clock = new Date(clock.getTime() + ms); }, now: () => clock };
+  const tool = (name: string, args: Record<string, unknown> = {}, told = true) =>
+    grantedTool(name, args, told ? coachCall : { ...coachCall, session: undefined }, deps).then(() => "allowed", (err: Error) => err.message);
+  /** Another chat of hers with Coach. */
+  const chat = async () => {
+    const r = await agents.api.startRun(T, COACH, "Something else", { requester: { kind: "member", id: ANA } });
+    return agents.runs.find((x) => x.id === r.id)!.session;
+  };
+  return { deps, coach, call, coachCall, session, tool, chat, later: (ms: number) => { clock = new Date(clock.getTime() + ms); }, now: () => clock };
 }
 
 describe("Coach's grant, from the phone", () => {
@@ -75,7 +90,7 @@ describe("Coach's grant, from the phone", () => {
   });
 
   it("refuses a member's Admin", async () => {
-    const w = await world(["read"]);
+    const w = await world(["read"], [JOB]);
     const r = await w.call("POST", "/v1/coach/grant", { session: w.session, mode: "admin", hands: ["app"], minutes: 30 }, SIGNED);
     expect(r.status).toBe(403);
     expect((await w.call("POST", "/v1/coach/grant", { session: w.session, mode: "go", hands: ["app"], tafs: [JOB], minutes: 30 }, SIGNED)).status).toBe(200);
@@ -113,9 +128,36 @@ describe("Coach's grant, from the phone", () => {
     expect(await w.tool("tafs_state")).toMatch(/^Refused by tafs: this chat's grant has ended/);
   });
 
-  it("keeps the step log for an owner or admin only", async () => {
-    const w = await world(["read"]);
-    expect((await w.call("GET", `/v1/coach/grant/steps?taf=${JOB}`)).status).toBe(403);
+  it("never reaches further than the person does: an editor's Admin, a taf they don't manage, its step log", async () => {
+    // An editor holds cards.manage but manages only the tafs they made, and no account role: Coach calls as its own agent,
+    // so the grant itself must carry the limit.
+    const w = await world(EDITOR, [JOB]);
+    expect((await w.call("POST", "/v1/coach/grant", { session: w.session, mode: "admin", hands: ["app"], minutes: 30 }, SIGNED)).status).toBe(403);
+    expect((await w.call("POST", "/v1/coach/grant", { session: w.session, mode: "go", hands: ["app"], tafs: [OTHER], minutes: 30 }, SIGNED)).status).toBe(403);
+    expect((await w.call("POST", "/v1/coach/grant", { session: w.session, mode: "go", hands: ["app"], tafs: [JOB], minutes: 30 }, SIGNED)).status).toBe(200);
+    expect((await w.call("GET", `/v1/coach/grant/steps?taf=${OTHER}`)).status).toBe(403);
+    expect((await w.call("GET", "/v1/coach/grant/steps?taf=account")).status).toBe(403);
+    expect((await w.call("GET", `/v1/coach/grant/steps?taf=${JOB}`)).status).toBe(200);
+    // An owner who doesn't manage every taf (KIFF says so) isn't given Admin either; KIFF not answering is no reach.
+    expect((await (await world(OWNER, [JOB])).call("POST", "/v1/coach/grant", { session: w.session, mode: "admin", hands: ["app"], minutes: 30 }, SIGNED)).status).toBe(403);
+    const silent = await world(OWNER, null);
+    expect((await silent.call("POST", "/v1/coach/grant", { session: silent.session, mode: "go", hands: ["app"], tafs: [JOB], minutes: 30 }, SIGNED)).status).toBe(403);
+  });
+
+  it("never lends one chat's grant to a call that isn't told its chat", async () => {
+    const w = await world();
+    const other = await w.chat();
+    await w.call("POST", "/v1/coach/grant", { session: w.session, mode: "ask", hands: ["app"], minutes: 30 }, SIGNED);
+    await w.call("POST", "/v1/coach/grant", { session: other, mode: "admin", hands: ["app", "connections"], minutes: 30 }, SIGNED);
+    // A tool not told its chat, in the Ask chat: Admin in the other chat lends it nothing.
+    for (const t of ["taf_pause", "mission_create", "version_install", "taf_door_api"]) {
+      expect(await w.tool(t, { taf: JOB }, false), t).toMatch(/^Refused by tafs: this tool isn't told which chat it's in/);
+    }
+    expect(await w.tool("taf_check", { taf: JOB }, false)).not.toMatch(/^Refused by tafs/);
+    // Both grants stopped: no live grant, so it works as before (grants off).
+    await w.call("POST", "/v1/coach/grant/stop", { session: w.session });
+    await w.call("POST", "/v1/coach/grant/stop", { session: other });
+    expect(await w.tool("taf_labels", { action: "list" }, false)).not.toMatch(/^Refused by tafs/);
   });
 
   it("changes nothing for a chat with no grant until grants are on", async () => {
