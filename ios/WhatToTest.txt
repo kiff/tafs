@@ -2,7 +2,7 @@ What to test in this build (iPhone, iPad and Mac):
 
 1. Plan & usage. It shows your plan and your credits, with one row: Choose a plan, or Change plan when you're on one. Nothing else on that screen sells.
 
-2. The plans. The row opens the plans on their own screen, one full-width card each: the plan's name and who it's for, its price with how often it renews, Choose, and what it adds to the plan before it. The terms are once, under the cards. Choose any plan: every card's button works.
+2. The plans. The row opens the plans on their own screen, one full-width card each: the plan's name and who it's for, its price with how often it renews, Choose, and what it adds to the plan before it. The terms are once, under the cards. Choose works on every plan you're not on; yours says Current plan.
 
 3. A test purchase. Buy one plan with Choose. Purchases here are test-only: no real money moves. Afterwards Plan & usage names the plan you bought, with its own credits, and any packs on their own line.
 
