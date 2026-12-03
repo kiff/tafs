@@ -866,7 +866,9 @@ test("a step handed to the person is answered at once as handed, and waits for t
   const { r, answers, hand } = await handing();
   const out = await r.handle(step(hand()));
   assert.deepEqual(out, { handed: true });
-  assert.deepEqual(r.state()[0].hand, { id: "h1", words: "Fill in the card number, then tap Done", ref: true });
+  // FILLED has a card field, so the card says to check the total on the page (no single total read).
+  assert.deepEqual(r.state()[0].hand, { id: "h1", words: "Fill in the card number, then tap Done", ref: true,
+    checkout: { host: "shop.example", total: null, currency: null, lines: [], more: 0 } });
   assert.deepEqual(answers, [], "nothing is answered for the person");
 });
 
@@ -1085,6 +1087,60 @@ test("Done on a checkout answers its facts only: no text, no fields, nothing a c
   await r2.answerHand("run_1", "done");
   assert.equal(more[0].page.text, "");
   assert.equal(more[0].page.payment_frame, true);
+});
+
+test("a hand-over on a page that takes a payment carries the extension's own checkout card and brings the tab forward once", async () => {
+  const lines = Array.from({ length: 7 }, (_, i) => ({ item: "Pen " + i, quantity: i === 0 ? 2 : 1, price: "1.25" }));
+  const CHECKOUT = { ...FILLED, url: "https://shop.example/pay?step=2", checkout: { lines, total: "49.00", currency: "EUR" } };
+  const c = fakeChrome({ page: CHECKOUT });
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => 1_000_000, onHandAnswer: () => {} });
+  await r.handle(step());
+  const before = c.calls.filter((x) => x[0] === "tabs.update").length;
+  // The taf's words say €12: the card says what the page says.
+  await r.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Pay the €12, then tap Done" } }));
+  const card = r.state()[0].hand.checkout;
+  assert.equal(card.host, "shop.example");
+  assert.equal(card.total, "49.00");
+  assert.equal(card.currency, "EUR");
+  assert.deepEqual(card.lines.map((l) => l.item), ["Pen 0", "Pen 1", "Pen 2", "Pen 3", "Pen 4"], "the first five");
+  assert.equal(card.lines[0].quantity, 2);
+  assert.equal(card.more, 2);
+  const updates = c.calls.filter((x) => x[0] === "tabs.update").slice(before);
+  assert.ok(updates.some((x) => x[2] && x[2].active === true), "the run's tab comes forward");
+  // A card field with no single total read: the card has no total, so the panel says to check it on the page.
+  const c2 = fakeChrome({ page: FILLED });
+  const r2 = new Runner({ chrome: c2, sleep, paired: () => paired, now: () => 1_000_000, onHandAnswer: () => {} });
+  await r2.handle(step());
+  await r2.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Pay with your card, then tap Done" } }));
+  assert.deepEqual(r2.state()[0].hand.checkout, { host: "shop.example", total: null, currency: null, lines: [], more: 0 });
+});
+
+test("Done says what the page says of the order: confirmed on a thank-you page, not seen on a page still taking a payment", async () => {
+  const c = fakeChrome({ page: { ...FILLED, checkout: { lines: [], total: "49.00", currency: "EUR" } } });
+  const answers = [];
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => 1_000_000, onHandAnswer: (a) => answers.push(a) });
+  await r.handle(step());
+  await r.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Pay, then tap Done" } }));
+  // Still on the payment step at Done: the page's facts only, and nothing confirmed.
+  await r.answerHand("run_1", "done");
+  assert.equal(answers[0].page.page_says, "not_seen");
+  // The shop's confirmation page at Done, in French: the page says the order is placed. It's the page's claim, no more.
+  await r.handle(step({ id: "h2", op: "hand", read_id: "rd_h", hand: { words: "Pay, then tap Done" } }));
+  c.setPage({ ...FILLED, url: "https://shop.example/commande/merci", title: "Merci", text: "Merci pour votre commande ! Numéro de commande 4471.", fields: [], controls: [] });
+  await r.answerHand("run_1", "done");
+  assert.equal(answers[1].page.page_says, "order_confirmed");
+  assert.equal(answers[1].page.checkout_only, undefined, "a page that takes no payment reads back whole, without values");
+});
+
+test("a hand-over on a page that takes no payment has no checkout card and leaves the tab where it is", async () => {
+  const FORM = { ...FILLED, title: "Sign in", fields: [{ ref: "f1", label: "Email", kind: "email" }], controls: [{ ref: "c1", label: "Next" }] };
+  const c = fakeChrome({ page: FORM });
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => 1_000_000, onHandAnswer: () => {} });
+  await r.handle(step());
+  const before = c.calls.filter((x) => x[0] === "tabs.update").length;
+  await r.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Sign in, then tap Done" } }));
+  assert.equal(r.state()[0].hand.checkout, null);
+  assert.equal(c.calls.filter((x) => x[0] === "tabs.update").length, before, "nothing brought forward");
 });
 
 test("a new hand-over ends the one still open as declined, and Stop ends it too", async () => {

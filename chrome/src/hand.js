@@ -31,6 +31,69 @@ export function withoutValues(page) {
   return { ...rest, fields: (Array.isArray(fields) ? fields : []).map(({ value, ...field }) => field) }; // eslint-disable-line no-unused-vars
 }
 
+/** How many of a checkout's lines the Your turn card lists; the rest are counted. */
+export const CARD_LINES = 5;
+
+/**
+ * What the Your turn card shows of a hand-over on a page that takes a payment, from the extension's own read of the page the
+ * hand-over was planned from, never from the taf: the shop's host, the checkout's total and currency when the page shows one
+ * (null when it doesn't: the card then says to check the total on the page), and its first lines. Null on a page that takes
+ * no payment.
+ */
+export function checkoutCard(page) {
+  if (!takesPayment(page)) return null;
+  let host = "";
+  try {
+    host = new URL(page.url).hostname;
+  } catch {
+    host = "";
+  }
+  const c = page.checkout;
+  if (!c || typeof c.total !== "string" || typeof c.currency !== "string") return { host, total: null, currency: null, lines: [], more: 0 };
+  const all = Array.isArray(c.lines) ? c.lines.filter((l) => l && typeof l.item === "string") : [];
+  return {
+    host,
+    total: c.total,
+    currency: c.currency,
+    lines: all.slice(0, CARD_LINES).map((l) => ({ item: l.item, quantity: Number.isSafeInteger(l.quantity) ? l.quantity : 1, price: String(l.price || "") })),
+    more: Math.max(0, all.length - CARD_LINES),
+  };
+}
+
+// What a shop's page says once an order is placed, in the languages the read vectors cover: a thank-you for the order, the
+// order confirmed or placed, or its number. Read only from a page that takes no payment, and only ever as the page's claim.
+const ORDER_SAID = new RegExp(
+  [
+    "thank(s| you) for (your|the) (order|purchase)", "order (is )?(confirmed|placed|received|complete)", "order (number|no\\.?|#)", "your order has been",
+    "merci pour (votre|ta) (commande|achat)", "commande (confirm[ée]e|valid[ée]e|enregistr[ée]e)", "num[ée]ro de commande",
+    "(vielen )?dank f[üu]r (ihre|deine) bestellung", "bestellung (best[äa]tigt|eingegangen|aufgegeben)", "bestellnummer",
+    "gracias por (tu|su) (pedido|compra)", "pedido (confirmado|realizado|recibido)", "n[úu]mero de pedido",
+    "grazie per (il tuo|il suo|l'|l’)ordine", "ordine (confermato|ricevuto|effettuato)", "numero (d'|d’)?ordine",
+    "bedankt voor (je|uw) bestelling", "bestelling (bevestigd|geplaatst|ontvangen)", "bestelnummer",
+    "obrigad[oa] pel[ao] (sua |tua )?(encomenda|compra|pedido)", "(encomenda|pedido) confirmad[oa]", "n[úu]mero d[ao] (encomenda|pedido)",
+    "dzi[ęe]kujemy za (zam[óo]wienie|zakup)", "zam[óo]wienie (zosta[łl]o )?(potwierdzone|przyj[ęe]te|z[łl]o[żz]one)", "numer zam[óo]wienia",
+  ].join("|"),
+  "i",
+);
+const ORDER_PATH = /\/(thank[-_]?you|thanks|order[-_]?(confirmation|received|complete|success)|checkout\/(success|complete|thank[-_]?you)|confirmation)(\/|$|\?)/i;
+
+/**
+ * What a page read after the person's Done says of the order (`page_says`): "order_confirmed" when a page that takes no
+ * payment thanks for the order, confirms it or gives its number (in its title or text), or sits at a confirmation address;
+ * else "not_seen". It's the page's own claim, which a page can fake: never a purchase, never a spend against a Card.
+ */
+export function pageSays(page) {
+  if (!page || typeof page !== "object" || takesPayment(page)) return "not_seen";
+  const text = [page.title, page.text].filter((x) => typeof x === "string").join("\n");
+  let path = "";
+  try {
+    path = new URL(page.url).pathname;
+  } catch {
+    path = "";
+  }
+  return ORDER_SAID.test(text) || ORDER_PATH.test(path) ? "order_confirmed" : "not_seen";
+}
+
 /** Whether a read is of a page that takes a payment: a checkout read, a payment frame, or a card field on the page itself. */
 export function takesPayment(page) {
   if (!page || typeof page !== "object") return false;

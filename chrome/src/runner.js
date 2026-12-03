@@ -9,7 +9,7 @@
 
 import { RUN_STATES } from "./runstate.js";
 import { refuseURL, bareURL, joinRefusal, joinedRefusal, fenceDomains, SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES } from "./sites.js";
-import { HAND_MAX_MS, checkoutOnly, takesPayment, validWords, withoutValues } from "./hand.js";
+import { HAND_MAX_MS, checkoutCard, checkoutOnly, pageSays, takesPayment, validWords, withoutValues } from "./hand.js";
 
 /**
  * The run's own blank page: where its tab opens and where a refused move is sent. It loads nothing, so the guard lets
@@ -445,7 +445,7 @@ export class Runner {
       site: r.site,
       paused: r.paused,
       stopped: r.stopped,
-      hand: this.handOpen(r) ? { id: r.hand.id, words: r.hand.words, ref: r.hand.ref !== undefined } : null,
+      hand: this.handOpen(r) ? { id: r.hand.id, words: r.hand.words, ref: r.hand.ref !== undefined, checkout: r.hand.checkout || null } : null,
       steps: r.steps.slice(-50),
     }));
   }
@@ -1132,7 +1132,14 @@ export class Runner {
     if (theirs) return { error: { code: theirs } };
     // One at a time: a new one ends the one still open as declined.
     if (run.hand) this.endHand(run, "declined");
-    run.hand = { id: step.id, words: h.words, ref: h.ref, readId: step.read_id, until: this.now() + HAND_MAX_MS };
+    run.hand = { id: step.id, words: h.words, ref: h.ref, readId: step.read_id, until: this.now() + HAND_MAX_MS, checkout: checkoutCard(page) };
+    // On a page that takes a payment, the person is the one who pays: the run's tab comes forward once, as Show me brings it.
+    if (run.hand.checkout) {
+      await this.chrome.tabs.update(run.tab, { active: true }).catch(() => {});
+      if (run.windowId != null && this.chrome.windows && this.chrome.windows.update) {
+        await this.chrome.windows.update(run.windowId, { focused: true }).catch(() => {});
+      }
+    }
     this.onChange(this.state());
     return { handed: true };
   }
@@ -1160,11 +1167,14 @@ export class Runner {
       // On a page that takes a payment, only the checkout's facts go back: no text at all, since a card preview can redraw what
       // the person typed (the expiry, the security code) as the page's own text. That's a checkout read, a payment frame, a
       // card field on the page itself (a checkout with no single total still has one), or a hand-over that began on any of those.
-      if (read.page && (takesPayment(read.page) || takesPayment(handedOn))) {
-        page = checkoutOnly(read.page);
+      // A hand-over that began on a page taking a payment keeps Done to its facts while the tab is still at that address
+      // (a card preview may stay after its field is gone); at another address that takes no payment (the shop's
+      // confirmation), Done reads the page back without values and says what it says of the order.
+      if (read.page && (takesPayment(read.page) || (takesPayment(handedOn) && stillPaying({ url: handedOn.url }, read.page)))) {
+        page = { ...checkoutOnly(read.page), page_says: "not_seen" };
         // Whenever Done answered facts only, the reads after it stay so at this address (dispatch).
         run.handedPayment = { url: read.page.url };
-      } else if (read.page) page = withoutValues(read.page);
+      } else if (read.page) page = { ...withoutValues(read.page), page_says: pageSays(read.page) };
       else if (takesPayment(handedOn)) run.handedPayment = { url: handedOn.url };
     } catch {
       // The page couldn't be read back: Done still goes to the taf, with no page, and it reads again. A hand-over that began
