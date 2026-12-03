@@ -512,7 +512,10 @@ internal fun PlansScreen(state: AppState, actions: AccountActions, planAndReady:
     } else {
       // A refresh that failed keeps these plans, and says so above them, with Read again.
       if (planAndReady.offeringError != null) PlansUnread(planAndReady, actions)
-      PlanCards(offering, state.storeProducts, state.buying, buys = state.managesBilling && state.offersPurchases, onBuy = { scope.launch { actions.buyOffered(it.id) } })
+      PlanCards(
+        offering, state.storeProducts, state.buying, buys = state.managesBilling && state.offersPurchases,
+        stale = planAndReady.offeringError != null, onBuy = { scope.launch { actions.buyOffered(it.id) } },
+      )
       offering.plans.mapNotNull { it.product }.forEach { PurchaseNoteLine(state, it, actions) }
     }
     state.usage?.store?.noRollover?.let { Text(it, style = scaled(13, color = Theme.soft)) }

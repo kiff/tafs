@@ -2,6 +2,8 @@ package bot.tafs.app
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -26,6 +28,7 @@ import bot.tafs.app.views.SOLO_GIVES
 import bot.tafs.app.views.USAGE_PLAN_ROW
 import bot.tafs.app.views.UsageSheet
 import bot.tafs.app.views.packRowTag
+import bot.tafs.app.views.planBuyTag
 import bot.tafs.app.views.planCardTag
 import java.io.File
 import kotlinx.serialization.json.jsonObject
@@ -127,10 +130,17 @@ class PlanScreenTest {
     assert(reads == before + 1) { "Read again read nothing" }
   }
 
-  @Test fun aFailedRefreshKeepsThePlansAlreadyRead() {
+  @Test fun aFailedRefreshKeepsThePlansAlreadyReadAndChooseWaits() {
     show(offering("kiff-offering-google"), startOnPlans = true, error = "Plans couldn't be read.")
     compose.onNodeWithTag(PLANS_READ_AGAIN).assertIsDisplayed()
     compose.onNodeWithTag(PLAN_CARDS).assertIsDisplayed()
+    // The kept plans may be stale: Choose waits for Read again, as on iOS.
+    compose.onNodeWithTag(planBuyTag("solo_plus")).assertIsNotEnabled()
+  }
+
+  @Test fun afterAGoodReadChooseBuys() {
+    show(offering("kiff-offering-google"), startOnPlans = true)
+    compose.onNodeWithTag(planBuyTag("solo_plus")).assertIsEnabled()
   }
   /** The plan list is for whoever manages billing (every app): anyone else gets Plan & usage's own lines and never a card. */
   @Test fun someoneWhoDoesntManageBillingGetsNoPlanList() {

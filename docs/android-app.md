@@ -256,7 +256,8 @@ rows as before (`PlansPanel`), and anyone else reads Plan & usage's own lines (w
   (`UsageSheet`'s `startOnPlans`).
 - **With no cards to draw** (`PlansUnread`, as iOS's): KIFF's `words.none` where its offering lists no plan; why the read
   failed, with **Read again** (`PlanAndReady.offeringError`); or a spinner before the first read ends. A refresh that
-  failed over plans already read says so above them and keeps them. Never an older plan page.
+  failed over plans already read says so above them and keeps them, with Choose waiting for Read again, as on iOS
+  (the kept plans may be stale). Never an older plan page.
 - **One column of full-width cards**, a single list, as on the iPhone and iPad: each card shows its name and who it's
   for, then Play's price for this person with its period, then its slot, then its lines. There's no bar, no badge, no
   outline, no price per credits and no "Cancel anytime".

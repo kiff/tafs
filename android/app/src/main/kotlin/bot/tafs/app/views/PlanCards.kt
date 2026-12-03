@@ -51,6 +51,8 @@ internal fun PlanCards(
   modifier: Modifier = Modifier,
   /** Whoever manages billing, where Play sells in this build: anyone else reads the cards with no Choose. */
   buys: Boolean = true,
+  /** The plans were read before, and the last read failed: Choose waits for Read again, as on iOS (the plans may be stale). */
+  stale: Boolean = false,
 ) {
   val plans = offering.plans
   if (plans.isEmpty()) {
@@ -58,7 +60,7 @@ internal fun PlanCards(
     return
   }
   Column(modifier.fillMaxWidth().testTag(PLAN_CARDS), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-    plans.forEachIndexed { i, plan -> PlanCard(plan, plans.getOrNull(i - 1), offering, products, buying, onBuy, buys) }
+    plans.forEachIndexed { i, plan -> PlanCard(plan, plans.getOrNull(i - 1), offering, products, buying, onBuy, buys, stale) }
     // The subscription terms, once under the cards: each plan a Choose buys, Play's price and period, its renewal, and how to
     // cancel. Each card keeps its own price beside its button.
     val terms = plans.filter { cardSlot(it, offering, products, buys) == CardSlot.CHOOSE }.mapNotNull { plan ->
@@ -128,6 +130,7 @@ internal fun PlanCard(
   buying: String?,
   onBuy: (OfferItem) -> Unit,
   buys: Boolean = true,
+  stale: Boolean = false,
 ) {
   Column(
     Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Theme.panel)
@@ -149,7 +152,7 @@ internal fun PlanCard(
         PrimaryButton(
           if (buying == plan.product) Words.Usage.buying else Words.Plans.choose(plan.name),
           { onBuy(plan) },
-          enabled = buying == null,
+          enabled = buying == null && !stale,
           modifier = Modifier.fillMaxWidth().confirms().testTag(planBuyTag(plan.id)),
         )
         plan.changeNote?.let { Text(it, style = line) }
