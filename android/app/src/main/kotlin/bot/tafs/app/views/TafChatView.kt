@@ -1199,7 +1199,6 @@ internal fun PageTurnText(text: String, pageTurn: Boolean, live: Boolean = false
 private fun PlanPrompt(words: String, onPlan: () -> Unit, onDismiss: () -> Unit) {
   Panel(Modifier.padding(horizontal = 12.dp).padding(bottom = 6.dp).testTag(PLAN_PROMPT), stroke = Theme.amberText.copy(alpha = 0.45f)) {
     Text(words, style = scaled(14, FontWeight.SemiBold, Theme.amberText))
-    Text(Words.Billing.tafsKiffOnePersonEvery, style = scaled(14, color = Theme.ink))
     OutlineButton(Words.Usage.choosePlan, onPlan, Modifier.fillMaxWidth(), color = Theme.amberText)
     TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) { Text(Words.Common.notNow, style = scaled(14, color = Theme.soft)) }
   }
