@@ -84,7 +84,7 @@ profile's `documents_to` must be one of the version's places, signed with it. In
 | `documents_to` | What the version needs |
 |---|---|
 | `files` | Nothing: the taf's own Files. Never a company's alone. |
-| `drive {connection, folder}` | An action place of that connection whose action is that connection's own tool (its name ends in the connection's four letters or digits, as planque names them) and is granted on the taf's Cards, other than the pay. A Card grants an action by name only, so another connection's tool by the same name never counts. The folder is that place's own arguments. |
+| `drive {connection, folder}` | An action place of that connection whose action is that connection's own tool (its name ends in the connection's four letters or digits, as planque names them) and is granted on the taf's Cards, other than the pay. A Card grants an action by name only, so another connection's tool by the same name never counts. When two of the account's connections share those four letters (a numbered tool, `…_driv2`, among the taf's tools, its Cards' grants or the version's places), the names can't tell them apart, so the place is refused. The folder is that place's own arguments. |
 | `accounting {connection}` | The same, for the app's upload. |
 | `taf {taf}` | A taf place for that taf, which files under its own Card. |
 

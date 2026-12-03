@@ -5332,6 +5332,13 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     // Its upload no longer on its Cards: refused again.
     w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }] } as Mandate];
     expect((await go("POST", `/v1/tafs/${RAE}/versions/${placed}/live`)).body.code).toBe("receipt_place_unsigned");
+    // A numbered tool with the profile's four letters: two connections share them, so which files can't be told.
+    const twin = await version(["app", { ...upload, action: "drive_upload_file_d1aa2" }]);
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }, { action: "drive_upload_file_d1aa2" }] } as Mandate];
+    const twinned = await go("POST", `/v1/tafs/${RAE}/versions/${twin}/live`);
+    expect(twinned.status).toBe(409);
+    expect(twinned.body).toMatchObject({ code: "receipt_place_unsigned", place: "drive" });
+    expect(twinned.body.error).toContain("shares its short name");
     // A paused pay Card: go-live refuses before anything switches (its Cards need restoring), and the place check
     // counts a paused pay as buying too, so neither lets it through.
     w.account.mandates = [{ id: "card_pay", subject: "rae", active: false, grants: [{ action: "browse_pay_h1" }] } as Mandate,

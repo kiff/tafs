@@ -50,7 +50,7 @@ import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./cal
 import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, connectionAgents, connectionLines, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, accountConnectionsAndChromes, browserLine, chromeLine, qontoLine, tafPageSites } from "./connections.js";
 import { maskedPath, normalHost, onSites, pageSiteRefused } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
-import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProfile } from "./buying.js";
+import { BuyingRefusal, connectionTwinned, documentsPlaceUnsigned, keepProfile, profileOf, readProfile } from "./buying.js";
 import { COACH_CARDS, COACH_LINES, coachCardsDraft, coachConnect, coachToolsPlan, coachToolsStep, type CoachCall, type CoachStore, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
 import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_WAIT_GRANT, driveWait, driveKeys, driveWaitKey, DriveError, drivePaused, type DriveRecap, driveRecaps, DriveRefusal, driveSteps, driveStream, type DriveTool, endDrive, endSaid, endWhyOf, END_WORDS, pauseDrive, putResult, resumeDrive, startDrive } from "./drive.js";
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
@@ -6890,6 +6890,7 @@ const UNSIGNED_PLACE: Record<string, string> = {
   files: "a company's documents never go to Files alone: choose a drive folder, an accounting app or another taf in Settings → Buying",
   drive: "the buying profile files the shop's documents in a drive folder, and this version has no place at that drive its Card grants: add the folder as one of its places, or choose another place in Settings → Buying",
   accounting: "the buying profile files the shop's documents in an accounting app, and this version has no place at that app its Card grants: add the app's upload as one of its places, or choose another place in Settings → Buying",
+  twin: "the buying profile's app shares its short name with another of the account's connections, so which one would file the shop's documents can't be told: choose another place in Settings → Buying",
   taf: "the buying profile hands the shop's documents to another taf, and this version doesn't hand its results to that taf: add it as one of its places, or choose another place in Settings → Buying",
 };
 
@@ -6920,6 +6921,9 @@ async function refuseUnsignedDocumentsPlace(places: VendorPlace[], me: KIFFIdent
   let profile: Awaited<ReturnType<typeof readProfile>>["profile"];
   try { ({ profile } = await readProfile(deps.coach, me.tenantID)); } catch { throw new HTTPError(503, "the buying profile couldn't be read, so where the shop's documents go can't be checked; try again"); }
   if (!profile) return;
+  if (connectionTwinned(profile, [...actions, ...(taf.tools ?? []), ...places.flatMap((p) => (p.place === "action" ? [p.action] : []))])) {
+    throw new HTTPError(409, `version isn't installed: ${UNSIGNED_PLACE.twin}`, { code: "receipt_place_unsigned", place: profile.documents_to.kind });
+  }
   const why = documentsPlaceUnsigned(profile, me.accountKind === "company", places, actions);
   if (why) throw new HTTPError(409, `version isn't installed: ${UNSIGNED_PLACE[why]}`, { code: "receipt_place_unsigned", place: why });
 }

@@ -264,6 +264,19 @@ export function keptInFilesLine(place: string): string {
  * - Another taf: a taf place for that taf, which files under its own Card.
  * No profile kept names no place, so nothing is refused: the run keeps what it files in Files and says so.
  */
+/**
+ * Whether two of the account's connections may share the profile's connection's four letters or digits, so its tools
+ * can't be told from another's by name: planque numbers a tool (`numberedKey`, `…_driv2`) only when its job and those
+ * four were already taken by another connection. Any numbered name with them among the taf's tools, its Cards' grants
+ * or the version's places says so, and the place is refused rather than guessed (fails closed; rare).
+ */
+export function connectionTwinned(profile: BuyingProfile | undefined, names: readonly string[]): boolean {
+  const d = profile?.documents_to;
+  if (!d || (d.kind !== "drive" && d.kind !== "accounting")) return false;
+  const own = grantSuffix(d.connection);
+  return own !== "" && names.some((n) => /\d$/.test(n) && connectionTail(n.trim().toLowerCase()) === own);
+}
+
 export function documentsPlaceUnsigned(profile: BuyingProfile | undefined, company: boolean, places: readonly VendorPlace[], cardActions: readonly string[]): DocumentsPlace["kind"] | undefined {
   const fold = (a: string) => a.trim().toLowerCase();
   if (!profile || !cardActions.some((a) => isCheckoutPay({ tool: a }))) return undefined;
