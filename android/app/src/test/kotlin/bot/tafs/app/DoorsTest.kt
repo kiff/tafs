@@ -386,6 +386,7 @@ class DoorsTest {
     m.removeApiDoor("refunds-1", m.state.value.doors["refunds-1"]!!.doors.single(), "Remove the Order system door?")
     assertEquals("read again after the removal", reads + 1, transport.requestsTo("GET $knob").size)
     assertTrue(m.state.value.knobs["refunds-1"]!!.wakes.isEmpty())
+    assertTrue("and the list, for the taf's line on Home", sent("GET /v1/home").isNotEmpty())
   }
 
   /** contracts/doors-api-draft.json's answer, with the `draft` copy beside the body changed: what's drawn must be the body's. */
@@ -481,6 +482,32 @@ class DoorsTest {
     assertEquals("tafs_api_first", added?.key?.key)
     assertEquals(String(draft.body), String(sent("POST $base").single().body!!))
     assertTrue(signedHeader("POST $base")!!.contains(",v1="))
+  }
+
+  /** Home's line for the taf is tafs cloud's ("Works from its doors and its chat"): read again once the door is approved (3 Dec). */
+  @Test fun approvingCoachsDoorDraftReadsTheListAgain() = runTest {
+    reads()
+    transport.answer(doors, 200, doorsBody(doors = apiDoorJson, knocks = ""))
+    transport.answer("GET $base/drafts/draft-0123456789abcdef", 200, draftAnswer)
+    transport.answer("POST $base", 201, """{"door":$apiDoorJson,"key":{"id":"key_1","name":"Order system","key":"tafs_api_first","last4":"irst","made_at":"2026-11-19T22:00:00Z"}}""")
+    val m = model()
+    m.refresh()
+    val homes = sent("GET /v1/home").size
+    val draft = m.doorDraft("taf_1", "draft-0123456789abcdef")!!
+    assertNotNull(m.approveDoorDraft("taf_1", draft, "Order system will be able to hand Refunds work. Confirm it's you."))
+    assertEquals(homes + 1, sent("GET /v1/home").size)
+  }
+
+  @Test fun aDoorThatCouldntBeRemovedLeavesTheListAsItWas() = runTest {
+    reads()
+    transport.answer(doors, 200, doorsBody(doors = apiDoorJson, knocks = ""))
+    transport.answer("DELETE $base/door_ord7", 500, """{"error":"no"}""")
+    val m = model()
+    m.refresh()
+    m.loadDoors("refunds-1")
+    val homes = sent("GET /v1/home").size
+    m.removeApiDoor("refunds-1", m.state.value.doors["refunds-1"]!!.doors.single(), "Remove the Order system door?")
+    assertEquals("nothing changed, nothing read again", homes, sent("GET /v1/home").size)
   }
 
   @Test fun onlyTheTafsManagerApprovesCoachsDoorDraft() = runTest {

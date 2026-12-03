@@ -265,8 +265,11 @@ the app in sample mode.
   - **The balance** (`BalancePanel`), from `GET /v1/usage/balance`: `words`, a bar at
     `meter_pct` (none when it's `null`), `detail`, the `warning`, then **Raise the limit** where
     `raise` is set, **Add credits** (`BuyCreditsView`) where `buy.packs` is, and Solo
-    (`SoloView`) where `buy.solo` is, under **Choose a plan**. Under Solo's line, `buy.coach`
-    says what Coach's help includes, tafs cloud's sentence as kiff.dev says it; none sent, or a
+    (`SoloView`) where `buy.solo` is, under **Choose a plan**. Once KIFF sells more than Solo
+    (`AppModel.plansOffered`), that's one row per plan in KIFF's name and line (Solo · 500, Solo
+    Plus · 3,000, Solo Max · 12,000 credits a month), each opening the page titled **Choose a
+    plan**, so Plus and Max are never only behind a row called Solo. Under Solo's line (or under
+    the rows), `buy.coach` says what Coach's help includes, tafs cloud's sentence as kiff.dev says it; none sent, or a
     blank one, no line. "Add credits" shows only once Solo runs. A 404 shows no balance, and a
     failed read keeps what was read with tafs cloud's words above it.
   - **The plan cards** (app 1.2, `PlanCards`, `AppModel.offering`): when KIFF's offering

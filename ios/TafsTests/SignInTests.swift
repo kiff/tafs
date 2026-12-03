@@ -246,7 +246,10 @@ final class SignInTests: XCTestCase {
         XCTAssertTrue(code.lowerBound < only.lowerBound && only.lowerBound < claim.lowerBound, "the code, then only this device, then its claimed name")
         XCTAssertFalse(sheet.contains("Words.Settings.Devices.pairNamed(device: request.name)"), "the name is never the heading")
         let signIn = try String(contentsOf: views.appendingPathComponent("SignInView.swift"), encoding: .utf8)
-        XCTAssertTrue(signIn.contains("model.justConnected = true"), "either way ends on the celebration")
+        // The first run is raised with Home (`AppModel.useSession`), never by a sign-in view once it's over.
+        XCTAssertFalse(signIn.contains("justConnected = true"), "never raised late, over a Home already in use")
+        let welcome = try String(contentsOf: views.appendingPathComponent("OnboardingView.swift"), encoding: .utf8)
+        XCTAssertFalse(welcome.contains("justConnected = true"), "never raised late, over a Home already in use")
     }
 
     /// Account › Legal draws its two rows from `Legal`, with the same words as Android's.

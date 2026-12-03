@@ -266,7 +266,8 @@ private struct SoloContent: View {
             .padding(16)
         }
         .screenBackground()
-        .navigationTitle(Words.Usage.solo)
+        // "Choose a plan" once KIFF sells more than Solo; Solo's own page otherwise.
+        .navigationTitle(model.plansOffered.isEmpty ? Words.Usage.solo : Words.Usage.choosePlan)
         .inlineTitle()
     }
 

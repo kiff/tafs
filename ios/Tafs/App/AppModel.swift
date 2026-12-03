@@ -1093,6 +1093,12 @@ final class AppModel: ObservableObject {
         tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; otherAgents = []; held = []; record = []; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
         alertsReady = nil
         canAnswerHolds = nil
+        // The first run, in the same step that shows Home, so it never comes later over a screen already in use: once per
+        // device (`Onboarding.celebrates`), marked as it's raised. Never in sample mode or the screenshots.
+        if !Screenshots.enabled, Onboarding.celebrates(defaults: onboardingDefaults) {
+            onboardingDefaults.set(true, forKey: Onboarding.connectedSeenKey)
+            justConnected = true
+        }
         mode = .kiff
         // Its own task: switching to .kiff takes the sign-in screen away, which cancels the
         // task that signed in, and a cancelled refresh would leave the list loaded and empty
@@ -8857,9 +8863,12 @@ final class AppModel: ObservableObject {
     // MARK: Coach mode (kiff/tafs#138)
 
     /// Coach mode is open: Setup's conversation, over whatever is on screen.
-    /// Just signed in on this device, by KIFF or by pairing: the celebration shows over the home screen
-    /// until Let's go (`ConnectedView`). Never in sample mode or the screenshots.
+    /// The first sign-in on this device, by KIFF or by pairing: the celebration shows over the home screen until Let's go
+    /// (`ConnectedView`), raised by `useSession` as Home shows. Never in sample mode or the screenshots.
     @Published var justConnected = false
+    /// Where the first run's marks are kept (`Onboarding.connectedSeenKey`, `cardsSeenKey`): this device's own settings;
+    /// a test's own suite in the tests.
+    var onboardingDefaults: UserDefaults = .standard
     @Published var coachOpen = false
     /// The taf whose page is on screen, the context Coach mode opens with; nil elsewhere.
     @Published var tafOnScreen: UUID?

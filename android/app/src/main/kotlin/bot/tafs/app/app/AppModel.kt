@@ -8798,8 +8798,9 @@ class AppModel(
       // Coach's tools are never given inside another confirmation: still to give, their own step is asked.
       if (_state.value.coachTools?.toGive == true) _state.update { it.copy(coachToolsAsked = true) }
     } else if (held != null && holdAnswered(held.call) != null) {
-      // Coach's install with no Card: approving Coach's held call is the confirmation, signed now, before the version goes
-      // live, and sent once it is. One fingerprint, and nothing goes live unless the owner gave it.
+      // Coach's install with no Card: approving Coach's held call is signed now, before the version goes live, and sent once
+      // it is. Making the version live is signed on its own below, as every install with no Card draft is: the approval key
+      // signs one message per fingerprint, so this path asks twice. Nothing goes live unless the owner gave both.
       try {
         held.signed = signAnswer(held.call, Answer.ApproveOnce, Words.Version.Prompt.useCoach(n = version.n.toString(), taf = name), confirmed = false)
       } catch (e: SignerException) {
@@ -8819,9 +8820,9 @@ class AppModel(
         return false
       }
     }
-    // No Card draft and not Coach's held call: the install is the phone's signed act, the approval key over the request itself
-    // (docs/api.md, `…/live`), as a removal is signed. Backed out, nothing is sent.
-    val signsLive = sw.draft == null && !(held != null && holdAnswered(held.call) != null)
+    // No Card draft, Coach's install included: the install is the phone's signed act, the approval key over the request itself
+    // (docs/api.md, `…/live`), as a removal is signed, and as iOS signs it. Backed out, nothing is sent.
+    val signsLive = sw.draft == null
     if (generation != accountGeneration) return false
     val live = try {
       if (signsLive) cloud.makeLiveSigned(cloudId, version.n, _state.value.movedCheck(tafId, version.n), tenant) { built ->
@@ -9040,14 +9041,13 @@ class AppModel(
     if (_state.value.mode != Mode.kiff || cloudId == null) return null
     val generation = accountGeneration
     updateDoors(tafId) { it.copy(busy = true) }
+    var changed = false
     return try {
       val door = change(cloudId)
       if (generation == accountGeneration && door != null) {
         updateDoors(tafId) { d -> d.copy(doors = if (d.doors.any { it.id == door.id }) d.doors.map { if (it.id == door.id) door else it } else d.doors + door, error = null) }
       }
-      // A door made, changed or removed changes what starts the taf: Setup's "Starts when" is tafs cloud's dial, read again so it
-      // never shows a door that's gone (the doors proof, 21 Nov). Only where the dial was read; loadKnob keeps it on a failed read.
-      if (generation == accountGeneration && _state.value.knobs.containsKey(tafId)) loadKnob(tafId)
+      changed = true
       door
     } catch (e: CancellationException) {
       throw e
@@ -9056,7 +9056,20 @@ class AppModel(
       null
     } finally {
       if (generation == accountGeneration) updateDoors(tafId) { it.copy(busy = false) }
+      if (changed) doorsMoved(tafId, generation)
     }
+  }
+
+  /**
+   * A door made, changed or removed changes what starts the taf, and tafs cloud's words for it: Setup's "Starts when" (its dial)
+   * and the taf's line on Home ("Works from its doors and its chat"). Both are read again, so neither shows a door that's gone
+   * (the doors proof, 21 Nov) or misses one just approved (the supplier proof, 3 Dec). The dial only where it was read; loadKnob
+   * keeps it on a failed read, and so does the list's own refresh.
+   */
+  private suspend fun doorsMoved(tafId: String, generation: Int) {
+    if (generation != accountGeneration) return
+    if (_state.value.knobs.containsKey(tafId)) loadKnob(tafId)
+    if (generation == accountGeneration) refresh()
   }
 
   /** Turns a door on: email at once. WhatsApp's signup runs in a browser the app doesn't open here yet. */
@@ -9118,8 +9131,10 @@ class AppModel(
     if (_state.value.mode != Mode.kiff || !_state.value.manages(taf.id)) return null
     val path = cloud.doorsPath(cloudTaf)
     val signature = signDoor(taf.id, "POST", path, draft.body, reason) ?: return null
+    val generation = accountGeneration
     val added = cloud.approveDoorDraft(cloudTaf, draft, signature)
     loadDoors(taf.id)
+    doorsMoved(taf.id, generation)
     return added
   }
 

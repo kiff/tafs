@@ -142,6 +142,9 @@ fun DoorsList(taf: Taf, state: AppState, actions: DoorActions, myEmail: String?)
   var pairing by remember { mutableStateOf<Door?>(null) }
   var removing by remember { mutableStateOf<Door?>(null) }
   LaunchedEffect(taf.id) { actions.load(taf.id) }
+  // A door's own sheet reads the doors again as it opens: what tafs cloud counts moves while the list stays drawn (an API key's
+  // last use, today's requests), and the sheet shows tafs cloud's state as it is now, not as the list first read it.
+  LaunchedEffect(editing) { if (editing != null) actions.load(taf.id) }
 
   doors.doors.forEach { door ->
     Row(
