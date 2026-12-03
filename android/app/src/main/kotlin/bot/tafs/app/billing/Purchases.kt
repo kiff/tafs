@@ -17,6 +17,10 @@ data class StoreProduct(
   /** Solo only: how long a period is ("month"), and its free trial ("1 week") when this person can have it. */
   val period: String? = null,
   val freeTrial: String? = null,
+  /** Play's paid price in millionths of [currency] (its priceAmountMicros), for the per-1,000 line; null where Play gave none. */
+  val micros: Long? = null,
+  /** Play's ISO 4217 code for [price]. */
+  val currency: String? = null,
 )
 
 /** A purchase Google Play reported: its token, which KIFF verifies, and finishing it once KIFF has recorded it. */

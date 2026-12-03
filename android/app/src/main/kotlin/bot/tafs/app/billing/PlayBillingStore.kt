@@ -166,11 +166,14 @@ class PlayBillingStore(context: Context) : PlayStore {
   }
 
   private fun ProductDetails.asStoreProduct(): StoreProduct {
-    oneTimePurchaseOfferDetails?.let { return StoreProduct(productId, name, it.formattedPrice) }
+    oneTimePurchaseOfferDetails?.let { return StoreProduct(productId, name, it.formattedPrice, micros = it.priceAmountMicros, currency = it.priceCurrencyCode) }
     val phases = offer()?.pricingPhases?.pricingPhaseList.orEmpty()
     val paid = phases.lastOrNull()
     val trial = phases.firstOrNull { it.priceAmountMicros == 0L }
-    return StoreProduct(productId, name, paid?.formattedPrice ?: "", period = paid?.billingPeriod?.let(::periodWords), freeTrial = trial?.billingPeriod?.let(::lengthWords))
+    return StoreProduct(
+      productId, name, paid?.formattedPrice ?: "", period = paid?.billingPeriod?.let(::periodWords), freeTrial = trial?.billingPeriod?.let(::lengthWords),
+      micros = paid?.priceAmountMicros?.takeIf { it > 0 }, currency = paid?.priceCurrencyCode,
+    )
   }
 
   /**
