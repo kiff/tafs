@@ -72,6 +72,18 @@ object Words {
     val whatAlerts: String get() = Res.s(R.string.alert_what_alerts)
     val withSound: String get() = Res.s(R.string.alert_with_sound)
   }
+  object AlertsIntro {
+    val lead: String get() = Res.s(R.string.alerts_intro_lead)
+    val noAds: String get() = Res.s(R.string.alerts_intro_no_ads)
+    val phoneAsks: String get() = Res.s(R.string.alerts_intro_phone_asks)
+    val rightAway: String get() = Res.s(R.string.alerts_intro_right_away)
+    val rightAwayBody: String get() = Res.s(R.string.alerts_intro_right_away_body)
+    val stuck: String get() = Res.s(R.string.alerts_intro_stuck)
+    val stuckBody: String get() = Res.s(R.string.alerts_intro_stuck_body)
+    val title: String get() = Res.s(R.string.alerts_intro_title)
+    val watch: String get() = Res.s(R.string.alerts_intro_watch)
+    val watchBody: String get() = Res.s(R.string.alerts_intro_watch_body)
+  }
   object App {
     val name: String get() = Res.s(R.string.app_name)
   }
@@ -1882,6 +1894,14 @@ object Words {
     fun uses(tafs: String): String = Res.s(R.string.people_uses, tafs)
     val usesNone: String get() = Res.s(R.string.people_uses_none)
   }
+  object Plans {
+    val buyWeb: String get() = Res.s(R.string.plans_buy_web)
+    fun choosePrice(plan: String, price: String): String = Res.s(R.string.plans_choose_price, plan, price)
+    val compare: String get() = Res.s(R.string.plans_compare)
+    val current: String get() = Res.s(R.string.plans_current)
+    fun perThousand(price: String, thousand: String): String = Res.s(R.string.plans_per_thousand, price, thousand)
+    val whatYouGet: String get() = Res.s(R.string.plans_what_you_get)
+  }
   object Purchase {
     val unreadable: String get() = Res.s(R.string.purchase_unreadable)
   }
@@ -1897,6 +1917,24 @@ object Words {
     val openNeedsYou: String get() = Res.s(R.string.push_open_needs_you)
     val openTaf: String get() = Res.s(R.string.push_open_taf)
     val openUsage: String get() = Res.s(R.string.push_open_usage)
+  }
+  object Ready {
+    val alertsDesktop: String get() = Res.s(R.string.ready_alerts_desktop)
+    val alertsWhy: String get() = Res.s(R.string.ready_alerts_why)
+    val app: String get() = Res.s(R.string.ready_app)
+    val appWhy: String get() = Res.s(R.string.ready_app_why)
+    val card: String get() = Res.s(R.string.ready_card)
+    val cardWhy: String get() = Res.s(R.string.ready_card_why)
+    val computer: String get() = Res.s(R.string.ready_computer)
+    val job: String get() = Res.s(R.string.ready_job)
+    val jobWhy: String get() = Res.s(R.string.ready_job_why)
+    val leaves: String get() = Res.s(R.string.ready_leaves)
+    val optional: String get() = Res.s(R.string.ready_optional)
+    val planWhy: String get() = Res.s(R.string.ready_plan_why)
+    fun progress(done: String, total: String): String = Res.s(R.string.ready_progress, done, total)
+    val review: String get() = Res.s(R.string.ready_review)
+    val title: String get() = Res.s(R.string.ready_title)
+    val watch: String get() = Res.s(R.string.ready_watch)
   }
   object Receipt {
     fun approvedOnceBy(who: String): String = Res.s(R.string.receipt_approved_once_by, who)

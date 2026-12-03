@@ -1,0 +1,18 @@
+{
+  "ready.alerts_desktop": "Hãy bật cảnh báo trong ứng dụng tafs trên điện thoại của bạn.",
+  "ready.alerts_why": "Để bạn biết ngay khi một taf cần bạn đồng ý.",
+  "ready.app": "Kết nối ứng dụng đầu tiên",
+  "ready.app_why": "Helpdesk, cửa hàng, email hoặc CRM của bạn: nơi có công việc.",
+  "ready.card": "Ký Card đầu tiên",
+  "ready.card_why": "Những gì taf tự làm, hỏi trước và không bao giờ làm.",
+  "ready.computer": "Thêm máy tính của bạn",
+  "ready.job": "Cho Coach biết công việc đầu tiên",
+  "ready.job_why": "Bằng lời của bạn, hoặc chọn một việc có sẵn.",
+  "ready.leaves": "Danh sách sẽ rời Trang chủ khi mọi bước đã xong, hoặc khi bạn ẩn nó.",
+  "ready.optional": "Tùy chọn: thêm Chrome, máy tính hoặc đồng hồ của bạn",
+  "ready.plan_why": "Tín dụng cho AI của các taf, mỗi tháng.",
+  "ready.progress": "Đã xong {done}/{total}",
+  "ready.review": "Xem lại",
+  "ready.title": "Chuẩn bị tafs",
+  "ready.watch": "Hỏi điều gì đó từ đồng hồ"
+}

@@ -1,0 +1,18 @@
+{
+  "ready.alerts_desktop": "Įjunkite pranešimus tafs programėlėje savo telefone.",
+  "ready.alerts_why": "Kad iškart žinotumėte, kada taf reikia jūsų sutikimo.",
+  "ready.app": "Prijunkite pirmąją programėlę",
+  "ready.app_why": "Jūsų pagalbos tarnyba, parduotuvė, paštas ar CRM: ten, kur yra darbas.",
+  "ready.card": "Pasirašykite pirmąją Card",
+  "ready.card_why": "Ką taf daro pats, ko pirma klausia ir ko niekada nedaro.",
+  "ready.computer": "Pridėkite kompiuterį",
+  "ready.job": "Papasakokite Coach apie pirmąjį darbą",
+  "ready.job_why": "Savais žodžiais arba pasirinkite paruoštą.",
+  "ready.leaves": "Sąrašas dingsta iš pradžios ekrano, kai atlikti visi žingsniai arba kai jį paslepiate.",
+  "ready.optional": "Neprivaloma: pridėkite Chrome, kompiuterį ar laikrodį",
+  "ready.plan_why": "Kreditai jūsų taf DI kiekvieną mėnesį.",
+  "ready.progress": "Atlikta {done} iš {total}",
+  "ready.review": "Peržiūrėti",
+  "ready.title": "Paruoškite tafs",
+  "ready.watch": "Paprašykite ko nors iš laikrodžio"
+}

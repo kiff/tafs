@@ -1,0 +1,8 @@
+{
+  "plans.buy_web": "Compra a kiff.dev",
+  "plans.choose_price": "Tria {plan} · {price} al mes",
+  "plans.compare": "Compara els plans",
+  "plans.current": "Pla actual",
+  "plans.per_thousand": "{price} per cada {thousand} crèdits",
+  "plans.what_you_get": "Què obtens"
+}
