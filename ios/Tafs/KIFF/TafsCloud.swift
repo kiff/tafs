@@ -3285,7 +3285,7 @@ final class TafsCloud {
     struct OpenTrial: Decodable, Equatable {
         let id: String
         let n: Int
-        /// The KIFF draft trying as its Card.
+        /// The KIFF draft trying as its Card; "" for a trial with no Card of its own (`isCardless`).
         let draft: String
         /// Its chat, opened with the trial.
         let session: String?
@@ -3300,6 +3300,15 @@ final class TafsCloud {
         var changed: String? = nil
         var `try`: String? = nil
         var ends: Date? = nil
+        /// A trial with no Card of its own (a taf that works only from its doors, docs/api.md): KIFF refuses every
+        /// action it tries and nothing is sent. Its Install is `…/live`'s for a version with no Card draft, and Go back
+        /// ends nothing in KIFF.
+        var cardless: Bool? = nil
+        /// tafs cloud's lines for a trial with no Card, in the person's language: the app writes none of its own.
+        var words: [String]? = nil
+
+        /// No Card of its own: as tafs cloud says, or as its empty draft shows.
+        var isCardless: Bool { cardless == true || draft.isEmpty }
     }
 
     /// What a version keeps of a trial once it ended: when, how, and KIFF's counts.
@@ -3314,8 +3323,9 @@ final class TafsCloud {
     }
 
     /// Opens the trial of version n, once KIFF has `draft` trying. 409 before that.
-    func openTrial(_ id: String, version n: Int, draft: String) async throws -> OpenTrial {
-        struct Body: Encodable { let n: Int; let draft: String }
+    /// With no `draft`, a trial with no Card of its own, which tafs cloud works out again as it opens it.
+    func openTrial(_ id: String, version n: Int, draft: String?) async throws -> OpenTrial {
+        struct Body: Encodable { let n: Int; let draft: String? }   // nil: the key is left out
         struct Response: Decodable { let trial: OpenTrial }
         let r: Response = try await send("PUT", "/v1/tafs/\(escaped(id))/trial", body: Body(n: n, draft: draft))
         return r.trial
