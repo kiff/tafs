@@ -420,6 +420,16 @@ things (`runtime/src/cloud/approval.ts`):
   purchase rule, a pay is signed only asking each time: one agreed or drafted to buy within its
   limits is answered `pay_within_limits`, and Coach asks the owner whether each purchase asks
   first (`TAFS_PAY_WITHIN_LIMITS=on` lifts it).
+  **Where a pay delivers** (`draft-the-card@64`): the owner's delivery address goes on the pay's
+  rule as `deliver_to` (`{line1, postal_code, city, country}` and `name`, `line2`, `region` when
+  given; read whole, on a checkout pay only, else the notice carries no rules), and the drafted
+  `purchase.deliver_to` is exactly it, field for field: one left off, another, or one the rules
+  never agreed is answered `pay_purchase`. KIFF refuses a checkout delivered anywhere else. One of
+  the pay's lines (naming it, or no tool) writes the address as given, each field as its own words;
+  else the agreement is answered `pay_address_unwritten`, naming the field. Its words are cut from
+  that line alone before the figures are read. A figure written as money (beside its currency) is
+  held only by an amount's limit, a plain number only by a count's or KIFF's count, so a street's
+  number, a postcode or a count never holds a figure the rules don't carry (`pay_line_kept`).
   A draft that limits one of the taf's write tools by its amount (a per-call cap or a total)
   and also counts its calls (`count`, a limit above 0), on the same Card or another, is
   answered `failed: …` too (`count_on_amount`), naming the tool, the count and its item if it
