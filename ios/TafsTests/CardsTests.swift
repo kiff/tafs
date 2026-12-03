@@ -57,7 +57,7 @@ final class CardsTests: XCTestCase {
             "cards":[
               {"id":"buy","title":"Pay a checkout","environment":"","live":true,"active":true,"expires":null,"rules":[],"total":null,
                "calls":{"limit":10000,"used":null,"window":"day"},
-               "lines":["May move money","Buys: asks you each time · up to €5 a purchase · €15 a day · 3 a day"," ","‮Pays shop.example"]},
+               "lines":["May move money","Buys: asks you each time · up to €5 a purchase · €15 a day · 3 a day"," ","\u202EPays shop.example"]},
               {"id":"old","title":"Pay a checkout","environment":"","live":true,"active":false,"expires":null,"rules":[],"total":null,
                "calls":null,"lines":"not a list"},
               {"id":"draft","title":"Pay a checkout","environment":"","live":true,"active":true,"expires":null,"rules":[],"total":null,
