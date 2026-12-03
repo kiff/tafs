@@ -78,7 +78,7 @@ class OfferingBuyVectorTest {
   /** What a card draws for an item, as PlanCards does: Current plan, Choose, or no button. */
   private fun draw(o: Offering) = o.items.associate { it.id to (if (it.current) "current" else if (o.buyable(it)) "choose" else "none") }
 
-  private suspend fun model(answer: JsonElement, owns: String?, play: FakePlayStore): AppModel {
+  private suspend fun model(answer: JsonElement, owns: String?, trial: Boolean, play: FakePlayStore): AppModel {
     val transport = FakeTransport()
     val secrets = InMemorySecretStore()
     val signer = softwareSigner(FakeAuthenticator())
@@ -96,6 +96,8 @@ class OfferingBuyVectorTest {
     secrets.save("t_01", AppModel.TENANT)
     secrets.save("1", AppModel.KEYED)
     secrets.save(KiffClient.fingerprint(signer.approvalPublicKeyDER), AppModel.APPROVAL_KEYED)
+    // Play's offers: with a free trial for this person where the case says the store offers one.
+    if (trial) play.listed = { ids -> ids.map { bot.tafs.app.billing.StoreProduct(it, it, "€4.99", period = "month", freeTrial = "1 week") } }
     // What this Play account holds: for this KIFF account when the case says so, and the current plan for another one besides.
     owns?.let { play.subscriptions += Triple(it, "acct_1", "tok_owned") }
     play.subscriptions += Triple("bot.tafs.solo.monthly", "acct_other", "tok_other")
@@ -109,7 +111,9 @@ class OfferingBuyVectorTest {
   }
 
   @Test fun everyGooglePlayCaseDrawsAndBuysAsTheVectorSays() = runTest {
-    assertTrue("the vector has Google Play cases", cases.size >= 10)
+    // Every Google Play case runs: an exact count, so a case added to the vector is never skipped here unseen.
+    assertEquals(17, cases.size)
+    assertTrue("a case with a free trial is among them", cases.any { it.getValue("store").jsonObject["trial"]?.jsonPrimitive?.content == "true" })
     assertEquals(listOf("charge_full_price", "deferred"), vector.getValue("google_modes").jsonArray.map { it.jsonPrimitive.content })
     vector.getValue("google_modes").jsonArray.forEach { assertTrue(Replacement.mode(it.jsonPrimitive.content) != null) }
     for (c in cases) {
@@ -122,7 +126,9 @@ class OfferingBuyVectorTest {
       val store = c.getValue("store").jsonObject
       val owns = store["owns"]?.takeIf { it !is JsonNull }?.jsonPrimitive?.content
       val play = FakePlayStore()
-      val m = model(a, owns, play)
+      val trial = store["trial"]?.jsonPrimitive?.content == "true"
+      val m = model(a, owns, trial, play)
+      if (trial) assertTrue(name, m.state.value.storeProducts.values.any { it.freeTrial != null })
       m.buyOffered(c.getValue("tap").jsonPrimitive.content)
       val tap = expect.getValue("tap").jsonObject
       when (tap.getValue("do").jsonPrimitive.content) {
