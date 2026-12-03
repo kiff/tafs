@@ -447,6 +447,81 @@
         },
         "count_per_window": 200
       }
+    },
+    {
+      "name": "The owner's count is also 10,000, beside KIFF's guard, with the guard's line first: the face reads the owner's own line (its room, its use), never the guard's",
+      "mandate": {
+        "id": "c9",
+        "subject": "refunds-bxkwf7vi",
+        "active": true,
+        "grants": [
+          {
+            "action": "list_charges",
+            "title": "List charges"
+          },
+          {
+            "action": "get_charge",
+            "title": "Look up a charge"
+          }
+        ],
+        "aggregates": [
+          {
+            "quantity": "count",
+            "limit": 10000,
+            "window": "calendar_day",
+            "origin": "guard"
+          },
+          {
+            "quantity": "count",
+            "limit": 10000,
+            "window": "calendar_day",
+            "origin": "owner"
+          }
+        ],
+        "limits": [
+          {
+            "quantity": "count",
+            "window": "calendar_day",
+            "limit": 10000,
+            "used": 42,
+            "status": "ok",
+            "origin": "guard"
+          },
+          {
+            "quantity": "count",
+            "window": "calendar_day",
+            "limit": 10500,
+            "base_limit": 10000,
+            "extra_room": 500,
+            "used": 42,
+            "status": "ok"
+          }
+        ],
+        "lines": [
+          "May read charges",
+          "Up to 10,000 calls a day",
+          "KIFF's safety ceiling: 10,000 calls a day."
+        ]
+      },
+      "expect": {
+        "calls": {
+          "limit": 10500,
+          "used": 42,
+          "window": "calendar_day",
+          "window_words": {
+            "each": "a day",
+            "now": "today"
+          },
+          "extra_room": 500,
+          "base_limit": 10000
+        },
+        "count_per_window": 10000,
+        "lines": [
+          "May read charges",
+          "Up to 10,000 calls a day",
+          "KIFF's safety ceiling: 10,000 calls a day."
+        ]
+      }
     }
   ]
 }

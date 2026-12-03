@@ -182,6 +182,8 @@ export interface Mandate {
     /** On a summed line with no unit: why, in the owner's words, and the tools it waits on (a tool the Card grants isn't connected). */
     unit_words?: string | null;
     unit_missing?: { tools?: string[] | null; connected?: boolean | null } | null;
+    /** "guard" on KIFF's safety ceiling's own line, never the owner's count's. */
+    origin?: string | null;
   }[] | null;
   active: boolean;
   /** The Card in KIFF's own words, as its owner signed it, its purchase rule included. */
@@ -447,7 +449,7 @@ export function cardView(m: Mandate, lang: Lang = "en"): CardView {
   const count = (m.aggregates ?? []).find((a) => !isSum(a.quantity) && !a.per && a.limit > 0 && !isGuard(a));
   if (count) {
     // Its own line: two counts in one window (a 0 beside it) are told apart by the Card's limit, extra room aside.
-    const same = (m.limits ?? []).filter((l) => l.status !== "per_item" && l.quantity === count.quantity && l.window === count.window);
+    const same = (m.limits ?? []).filter((l) => l.status !== "per_item" && l.quantity === count.quantity && l.window === count.window && !isGuard(l));
     const line = same.find((l) => (l.base_limit ?? l.limit) === count.limit) ?? same[0];
     const ok = line?.status === "ok";
     calls = { limit: ok && line ? line.limit : count.limit, used: ok && typeof line?.used === "number" ? line.used : null, ...window(count.window, lang) };
