@@ -1,0 +1,1 @@
+- **iOS 1.1 What's New names Touch ID too (App Store listing).** The brand kit line now says it is signed with Face ID or Touch ID, in all 30 locales, as the listing's description already does and as the app asks on each device. See [ios/store/whats-new](ios/store/whats-new/README.md).

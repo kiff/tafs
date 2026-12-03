@@ -1,6 +1,6 @@
 • Solo Plus và Solo Max: thêm tín dụng mỗi tháng (3.000 hoặc 12.000), mua trong ứng dụng. Nâng gói có hiệu lực ngay; hạ gói vào lần gia hạn tiếp theo.
 • Gói & mức sử dụng cho biết cửa hàng nào tính phí gói của bạn, và nơi quản lý hoặc hủy gói.
-• Tài khoản › Thương hiệu: đặt giao diện email mà tafs của bạn gửi, với logo, màu sắc và thông tin công ty, xem trước, rồi ký bộ thương hiệu bằng Face ID.
+• Tài khoản › Thương hiệu: đặt giao diện email mà tafs của bạn gửi, với logo, màu sắc và thông tin công ty, xem trước, rồi ký bộ thương hiệu bằng Face ID hoặc Touch ID.
 • Giờ bạn có thể phê duyệt một taf không dùng ứng dụng nào.
 • Giao dịch mua bị giữ cho biết ai bán, thuộc Card nào và những gì sẽ xuất hiện trên sao kê của bạn. Câu trả lời bị giữ cho biết vì sao nó chờ.
 • Ghép đôi một Chrome bằng mã nó hiển thị.
