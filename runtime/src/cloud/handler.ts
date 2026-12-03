@@ -10699,11 +10699,22 @@ async function offeringTool(call: CoachCall, deps: Deps): Promise<ToolAnswer> {
     if (!permit) throw new Error("no permit: no person in the chat");
     const offering = await within(readCoachOffering(permit, deps.fetch, deps.kiffBase), COACH_OFFERING_MS);
     if (!offering) throw new Error("KIFF didn't answer in time");
-    return offering;
+    return withNothingToBuy(offering);
   } catch (err) {
     console.warn(`taf offering: ${maskedWhy(String((err as Error)?.message ?? err))}`);
     throw new ToolRefusal(OFFERING_UNREADABLE);
   }
+}
+
+/**
+ * KIFF's offering as it is, with `nothing_to_buy: true` added when it lists plans or packs and none has `buy: true` (an
+ * account on the internal plan, or one whose plan is billed elsewhere with nothing else on sale): Coach then says so
+ * first, so a list of prices never reads as a list to buy from. An empty list has KIFF's own `words.none` instead.
+ */
+export function withNothingToBuy(offering: Record<string, unknown>): Record<string, unknown> {
+  const items = Array.isArray(offering.items) ? offering.items as unknown[] : [];
+  const buyable = items.some((i) => typeof i === "object" && i !== null && (i as { buy?: unknown }).buy === true);
+  return items.length > 0 && !buyable ? { ...offering, nothing_to_buy: true } : offering;
 }
 
 /** What Coach hears when the offering can't be read: it says so, and where the plans are, with no figure. */
