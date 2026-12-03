@@ -1007,6 +1007,19 @@ export class Runner {
     // nothing meanwhile, so what they type (a card's expiry and code that a checkout mirrors as text included) is never read.
     // A new hand-over (it ends the open one) and close still go.
     if (this.handOpen(run) && ["open", "read", "act", "read_page", "find", "view"].includes(step.op)) return { error: { code: "hand_open" } };
+    // After the person's Done on a page that takes a payment, the page may still show what they typed (a card preview's expiry
+    // and code, as page text): until the tab leaves the payment step, a read answers the checkout's facts only, and a structured
+    // read, a find or a look is refused (`payment_page`). An open, or a read of a page that no longer takes a payment, ends it.
+    if (run.handedPayment) {
+      if (step.op === "open") run.handedPayment = false;
+      else if (["read", "read_page", "find", "view"].includes(step.op)) {
+        const out = await this.read(run, 0, { withoutEditable: true });
+        if (out && out.page && takesPayment(out.page)) {
+          return step.op === "read" ? { ...out, page: checkoutOnly(out.page) } : { error: { code: "payment_page" } };
+        }
+        run.handedPayment = false;
+      }
+    }
     if (step.op === "open") run.taken.clear();
     // A view act is planned from a structured read of the page as it is: an open, an act or a hand-over can move or change
     // it, so the latest one is forgotten and a view act needs a read of the page first (page_changed until then).
@@ -1117,7 +1130,10 @@ export class Runner {
       // On a page that takes a payment, only the checkout's facts go back: no text at all, since a card preview can redraw what
       // the person typed (the expiry, the security code) as the page's own text. That's a checkout read, a payment frame, a
       // card field on the page itself (a checkout with no single total still has one), or a hand-over that began on any of those.
-      if (read.page) page = takesPayment(read.page) || takesPayment(handedOn) ? checkoutOnly(read.page) : withoutValues(read.page);
+      if (read.page && (takesPayment(read.page) || takesPayment(handedOn))) {
+        page = checkoutOnly(read.page);
+        run.handedPayment = takesPayment(read.page);
+      } else if (read.page) page = withoutValues(read.page);
     } catch {
       // The page couldn't be read back: Done still goes to the taf, with no page, and it reads again.
     }

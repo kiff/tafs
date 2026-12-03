@@ -21,7 +21,8 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
   const tabs = new Map();
   const groups = new Map(); // tab id → its group, as Chrome's tabs.get says it
   let nextTab = 100;
-  const pageFor = (url) => page || { read_id: "rd_" + calls.length, url, title: "t", text: "", fields: [{ ref: "f1", label: "Email", kind: "email" }], controls: [{ ref: "c1", label: "Save" }, { ref: "c2", label: "Pay now" }], links: [] };
+  let shown = page; // the page the tab shows; a test moves it on with setPage
+  const pageFor = (url) => shown || { read_id: "rd_" + calls.length, url, title: "t", text: "", fields: [{ ref: "f1", label: "Email", kind: "email" }], controls: [{ ref: "c1", label: "Save" }, { ref: "c2", label: "Pay now" }], links: [] };
   let actAnswer = { ok: true };
   const c = {
     calls,
@@ -29,6 +30,7 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
     tabsMap: tabs,
     groupsMap: groups,
     setAct: (a) => (actAnswer = a),
+    setPage: (p) => (shown = p),
     setNextTab: (n) => (nextTab = n),
     webNavigation: { onBeforeNavigate: on("before"), onCommitted: on("committed"), onCreatedNavigationTarget: on("created"), onErrorOccurred: on("error") },
     tabs: {
@@ -962,7 +964,7 @@ test("Done on a page that takes no payment reads it back without what is in its 
   assert.equal(page.text, FORM.text);
 });
 
-test("Done on a page with a card field and no single total answers its facts only (qa-kiff's probe)", async () => {
+test("Done on a page with a card field and no single total answers its facts only (two totals, card field)", async () => {
   // Two totals on the page: no checkout is read. The card field on the shop's own page still makes it one that takes a payment.
   const TWO_TOTALS = { ...FILLED, text: "Total EUR 49.00 · Total EUR 54.00 · Card ending 4242, expires 12/29, security code 123" };
   const c = fakeChrome({ page: TWO_TOTALS });
@@ -974,6 +976,28 @@ test("Done on a page with a card field and no single total answers its facts onl
   const sent = JSON.stringify(answers[0].page);
   assert.equal(answers[0].page.checkout_only, true);
   assert.ok(!sent.includes("12/29") && !sent.includes("security code 123"), sent);
+});
+
+test("after Done on a page that takes a payment, reads stay its facts only until the tab leaves the payment step", async () => {
+  const PAYING = { ...FILLED, text: "Card ending 4242, expires 12/29, security code 123. Total EUR 49.00" };
+  const c = fakeChrome({ page: PAYING });
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => 1_000_000, onHandAnswer: () => {} });
+  await r.handle(step());
+  await r.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Pay with your card, then tap Done", ref: "f1" } }));
+  await r.answerHand("run_1", "done");
+  const read = await r.handle(step({ id: "s1", op: "read" }));
+  assert.equal(read.page.checkout_only, true);
+  assert.ok(!JSON.stringify(read).includes("12/29") && !JSON.stringify(read).includes("security code 123"), JSON.stringify(read));
+  for (const s of [{ id: "s2", op: "read_page" }, { id: "s3", op: "find", query: "expires" }, { id: "s4", op: "view" }]) {
+    const out = await r.handle(step(s));
+    assert.equal(out.error && out.error.code, "payment_page", s.op);
+    assert.ok(!JSON.stringify(out).includes("12/29"), s.op);
+  }
+  // The shop's confirmation page takes no payment: reads are whole again (without values).
+  c.setPage({ ...FILLED, title: "Thank you", text: "Order 1234 placed", fields: [] });
+  const after = await r.handle(step({ id: "s5", op: "read" }));
+  assert.equal(after.page.checkout_only, undefined);
+  assert.equal(after.page.text, "Order 1234 placed");
 });
 
 test("Done on a checkout answers its facts only: no text, no fields, nothing a card preview copied from what was typed", async () => {
