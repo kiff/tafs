@@ -40,7 +40,14 @@ jobs:
           import json, sys
           devices = json.load(sys.stdin)["devices"]
           ios = sorted(k for k in devices if "iOS" in k)
-          iphones = [d for d in devices[ios[-1]] if d["name"].startswith("iPhone")]
+          # Never a foldable ("iPhone Duo"): its layout is not an iPhone layout, so UI tests written for an iPhone
+          # fail on it. The newest runtime that has another iPhone, and a Pro Max there when there is one.
+          for k in reversed(ios):
+              iphones = [d for d in devices[k] if d["name"].startswith("iPhone") and "Duo" not in d["name"]]
+              if iphones:
+                  break
+          else:
+              sys.exit("no iPhone simulator other than a foldable")
           print(next((d for d in iphones if "Pro Max" in d["name"]), iphones[0])["udid"])
           ')
           echo "DEVICE_ID=$DEVICE_ID" >> "$GITHUB_ENV"
