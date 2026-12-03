@@ -113,10 +113,10 @@ final class PlanScreenUITests: TafsUITestCase {
             XCTAssertTrue(item.waitForExistence(timeout: 60), "Plan & usage in the sidebar")
             item.tap()
         } else {
-            // The tab bar is drawn after launch: counting its buttons before it's there taps index -1.
-            let bar = app.tabBars.firstMatch
-            XCTAssertTrue(bar.waitForExistence(timeout: 60), "the tab bar")
-            bar.buttons.element(boundBy: bar.buttons.count - 1).tap()
+            // The iPhone's bar is the app's own (TafsBar), not a system tab bar: its Account button opens Settings.
+            let account = app.buttons["bar.Account"]
+            XCTAssertTrue(account.waitForExistence(timeout: 60), "the bar's Account")
+            account.tap()
             tapPlanCard(app)
         }
     }
