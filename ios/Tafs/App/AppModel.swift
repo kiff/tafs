@@ -5642,6 +5642,12 @@ final class AppModel: ObservableObject {
     func useVersion(_ version: TafsCloud.Version, of tafID: UUID, shownDraft: String? = nil, approving: HeldCall? = nil) async -> Bool {
         guard mode == .kiff, let tenant = kiffTenant, let c = cloudTaf(for: tafID), let taf = taf(tafID) else { return false }
         guard !version.live, switchingVersion[tafID] == nil else { return false }
+        // A view-only session changes nothing (KIFF's `approval_mode: view`): no version is installed from it, on a tap
+        // or signed, and no switch is begun. It says why, in the words this phone already uses for view-only.
+        guard !approvalViewOnly else {
+            versionErrors[tafID] = approvalKeyLostWords
+            return false
+        }
         switchingVersion[tafID] = version.n
         defer { switchingVersion[tafID] = nil }
         versionErrors[tafID] = nil
