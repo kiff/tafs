@@ -186,7 +186,7 @@ export const TOOLS: ToolDef[] = [
     required: [],
     description: "What kiff.dev sells this account now, as KIFF answers it: its plans and packs, each with its credits and price, buy: true on one KIFF sells " +
       "on kiff.dev, and billed_by, who bills the account's plan (stripe: kiff.dev, apple: the App Store, google: Google Play, contract: a contract). In the person's language. " +
-      "A pack with buy: true is bought on kiff.dev now; a plan only while no plan is current, it names no change, and billed_by isn't sent, otherwise say the answer's words (cancel_first, billed_elsewhere) as given. " +
+      "A pack with buy: true and a product is bought on kiff.dev now; a plan only with both, while no plan is current, it names no change, and billed_by isn't sent, otherwise say the answer's words (cancel_first, billed_elsewhere) as given. " +
       "It buys, requests and changes nothing, and gives no address to pay at. Say only the figures it answers, and where each is bought. " +
       "When it fails, say you can't read the plans right now and that they're on kiff.dev/pricing: never a figure of your own or one you remember.",
   },
