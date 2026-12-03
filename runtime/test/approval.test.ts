@@ -167,6 +167,35 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(s.proofs).toEqual([PROOF]);
   });
 
+  it("a browser connection that takes pictures is approved only under the account's picture yes (consent version 3)", async () => {
+    const s = services();
+    const looks = grant({ provider: "browser" }, { browser: { sites: ["shop.example"], look: true } });
+    s.grants = [looks];
+    const w = await world(s);
+    const ask = () => w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(looks.request) });
+    // No yes at 3 on the account: refused before anything is signed, and Coach hears why.
+    const refused = await ask();
+    expect(refused.body).toMatchObject({ outcome: "answered" });
+    expect(String(w.told()?.answer)).toContain("pictures of websites");
+    // On another card (this one is answered): a manager allows version 3, the account's picture yes, and the card asks
+    // for the device's key.
+    const w2 = await world(s);
+    expect((await w2.call("POST", "/v1/me/ai-consent", { version: "3" })).status).toBe(200);
+    expect((await w2.call("POST", ASK, { grant: "g_1", shown_digest: sha256(looks.request) })).body).toMatchObject({ outcome: "sign", ask: { step: "connect" } });
+    // Withdrawn: the picture yes no longer holds, and the same card is refused at once.
+    expect((await w2.call("DELETE", "/v1/me/ai-consent", undefined)).status).toBe(200);
+    expect((await w2.call("POST", ASK, { grant: "g_1", shown_digest: sha256(looks.request) })).body).toMatchObject({ outcome: "answered" });
+    expect(String(w2.told()?.answer)).toContain("pictures of websites");
+  });
+
+  it("a browser connection that takes no pictures asks for no picture yes", async () => {
+    const s = services();
+    const plain = grant({ provider: "browser" }, { browser: { sites: ["shop.example"] } });
+    s.grants = [plain];
+    const w = await world(s);
+    expect((await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(plain.request) })).body).toMatchObject({ outcome: "sign" });
+  });
+
   it("reads the grant only with the phone's proof, and says so without it", async () => {
     const s = services();
     const w = await world(s);
