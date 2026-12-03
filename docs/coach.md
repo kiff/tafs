@@ -611,6 +611,11 @@ the phone already checks covers it. Before the owner approves:
   through tafs cloud or planque). Both apps ask for `kiff.words.v2` (`?v=2`; Android 1.27.7, then iOS): v1's lines
   without KIFF's bookkeeping (no "isn't pinned to a version", and the lost-answer line only where money moves). Each takes
   v1 or v2 and signs whichever KIFF sent;
+- **in the app's language** (`&lang=`, KIFF's 49 tags; Android first): a phone whose lines are in English asks with none, as
+  before. A language KIFF has no words in is a 400; Android then asks by the language alone ("pt" for "pt-PT"), then with
+  none, and draws and signs English. What's signed is the language **the words carry** (`words.lang`), never the one asked
+  for: `kiff_profile.words_lang` is that tag, and English words (no `lang`) sign none. KIFF renders exactly that language to
+  check the digest, so French words signed as English, or the reverse, are refused;
 - it checks that the profile's SHA-256 (JCS) is KIFF's `profile_sha256` and the words' is
   `words_sha256`;
 - the approval card shows each line verbatim, in KIFF's order. What KIFF can't check,
