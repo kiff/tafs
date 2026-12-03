@@ -284,9 +284,11 @@ final class DoorsTests: XCTestCase {
             }
             var bytes = String(decoding: try JSONSerialization.data(withJSONObject: answer), as: UTF8.self)
             let unmark = try NSRegularExpression(pattern: "@@LONE([0-9a-fA-F]{4})@@")
+            let hasLone = unmark.firstMatch(in: bytes, range: NSRange(bytes.startIndex..., in: bytes)) != nil
             bytes = unmark.stringByReplacingMatches(in: bytes, range: NSRange(bytes.startIndex..., in: bytes), withTemplate: "\\\\u$1")
-            // An answer that doesn't read (a lone surrogate) gives no card, as one that reads and is refused.
-            let read = (try? TafsCloud.DoorDraft.read(Data(bytes.utf8))) ?? nil
+            // Only an answer with a lone surrogate may fail to read, and that gives no card. Every other case must read
+            // without throwing, so a refusal is drawable's and nothing else's.
+            let read = hasLone ? ((try? TafsCloud.DoorDraft.read(Data(bytes.utf8))) ?? nil) : try TafsCloud.DoorDraft.read(Data(bytes.utf8))
             XCTAssertEqual(read != nil, try XCTUnwrap(c["ok"] as? Bool), c["name"] as? String ?? "")
         }
     }
