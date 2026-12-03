@@ -296,6 +296,12 @@ final class AppModel: ObservableObject {
     /// KIFF's usage read, once read: what the store sells (`store`), who bills the plan, and
     /// members' requests. The balance and every line about it are tafs cloud's (`balance`).
     @Published private(set) var usage: KIFFClient.Usage?
+    /// What KIFF sells this account on the App Store (`GET /v1/offering?channel=apple`), for app 1.2's plan cards; read
+    /// with Plan & usage, for the App Store account's country. Nil until read, or when the read failed: the page is then
+    /// as before.
+    @Published private(set) var offering: Offering?
+    /// The App Store account's country for the offering's read (`StorefrontCountry`); a test's own in the tests.
+    var storefrontCountry: () async -> String? = { await StorefrontCountry.current() }
     /// Why KIFF's usage read failed.
     @Published private(set) var usageError: String?
     /// The account's balance now, from tafs cloud (pricing phase 2): Plan & usage, Settings'
@@ -1078,7 +1084,7 @@ final class AppModel: ObservableObject {
         setupTaf = nil; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
         setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
-        usage = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
+        usage = nil; offering = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
         groups = []; people = []; access = [:]; peopleError = nil
         planque.deviceID = nil
         forgetAIConsent()
@@ -2178,7 +2184,7 @@ final class AppModel: ObservableObject {
         setupTaf = nil; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
         setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
-        usage = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
+        usage = nil; offering = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
         groups = []; people = []; access = [:]; peopleError = nil
         remembered?.removeObject(forKey: Self.settledKey) // nothing of the chats stays on the phone (docs/data.md)
         planque.deviceID = nil
@@ -4769,7 +4775,7 @@ final class AppModel: ObservableObject {
     func refreshUsage() async {
         switch mode {
         case .signedOut:
-            usage = nil; balance = nil; balanceStale = false; credits = nil; previousCredits = nil; tafCredits = [:]
+            usage = nil; offering = nil; balance = nil; balanceStale = false; credits = nil; previousCredits = nil; tafCredits = [:]
             creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]; balanceError = nil
         case .sample:
             usage = Self.sampleUsage(); usageError = nil
@@ -4793,6 +4799,12 @@ final class AppModel: ObservableObject {
             case .success(let read):
                 usage = read; usageError = nil
                 if let store = read.store { await purchases.load(store.products) }
+                // KIFF's offering, for the App Store account's country: its products read with the rest. A read that
+                // fails leaves the plan cards out, never the page.
+                let offered = try? await kiff.offering(country: await storefrontCountry())
+                guard gen == accountGeneration else { return }
+                offering = offered
+                if let offered { await purchases.load(offered.products) }
             case .failure(let error):
                 usageError = Words.Billing.planCouldNotReadKiff(why: "\(error.localizedDescription)")
             }
@@ -4993,6 +5005,39 @@ final class AppModel: ObservableObject {
             return false
         }
         planMessage = Words.Billing.soloOn
+        return true
+    }
+
+    /// Buys one of KIFF's offering plans on the App Store, by the product KIFF names for it, only where KIFF says it can be
+    /// bought here (`buy`). True once KIFF's offering, read again after the purchase, marks that very plan as the account's
+    /// (`current`), never on the App Store's "purchased" alone, and never on a plan the account was on before (a tier
+    /// change from Solo reads Solo before it's bought); anything else keeps the page with its message.
+    @discardableResult
+    func subscribe(_ tapped: Offering.Item) async -> Bool {
+        // The item as the offering held now lists it, by id: never one it no longer lists, or a copy that differs.
+        guard let shown = offering, let item = shown.items.first(where: { $0.id == tapped.id }), item.kind == .plan else { return false }
+        // What this Apple Account holds for this account: the current plan's product when StoreKit's entitlements have it
+        // with this account's token, else nothing (none, another account's, or unread).
+        var owns: String?
+        if shown.replaces(item), let held = shown.plans.first(where: \.current)?.product,
+           let token = usage?.store?.appAccountToken, await purchases.holds(held, accountToken: token) {
+            owns = held
+        }
+        // `Offering.tap`, the rule vectors/offering-buy.json pins: a first purchase, a replacement from the current plan's
+        // product (StoreKit replaces within the subscription group), or nothing.
+        let product: String
+        switch shown.tap(item, owns: owns) {
+        case .purchase(let p), .replace(_, let p): product = p
+        case .nothing(let why):
+            if why == "store_account" { planMessage = Words.Billing.appStoreCouldNotConfirm }
+            return false
+        }
+        guard await buy(product, request: nil) == .done else { return false }
+        guard offering?.plans.first(where: \.current)?.id == item.id else {
+            if planMessage == nil, let why = usageError { planMessage = why }
+            return false
+        }
+        planMessage = nil
         return true
     }
 
