@@ -8798,8 +8798,9 @@ class AppModel(
       // Coach's tools are never given inside another confirmation: still to give, their own step is asked.
       if (_state.value.coachTools?.toGive == true) _state.update { it.copy(coachToolsAsked = true) }
     } else if (held != null && holdAnswered(held.call) != null) {
-      // Coach's install with no Card: approving Coach's held call is the confirmation, signed now, before the version goes
-      // live, and sent once it is. One fingerprint, and nothing goes live unless the owner gave it.
+      // Coach's install with no Card: approving Coach's held call is signed now, before the version goes live, and sent once
+      // it is. Making the version live is signed on its own below, as every install with no Card draft is: the approval key
+      // signs one message per fingerprint, so this path asks twice. Nothing goes live unless the owner gave both.
       try {
         held.signed = signAnswer(held.call, Answer.ApproveOnce, Words.Version.Prompt.useCoach(n = version.n.toString(), taf = name), confirmed = false)
       } catch (e: SignerException) {
@@ -8819,9 +8820,9 @@ class AppModel(
         return false
       }
     }
-    // No Card draft and not Coach's held call: the install is the phone's signed act, the approval key over the request itself
-    // (docs/api.md, `…/live`), as a removal is signed. Backed out, nothing is sent.
-    val signsLive = sw.draft == null && !(held != null && holdAnswered(held.call) != null)
+    // No Card draft, Coach's install included: the install is the phone's signed act, the approval key over the request itself
+    // (docs/api.md, `…/live`), as a removal is signed, and as iOS signs it. Backed out, nothing is sent.
+    val signsLive = sw.draft == null
     if (generation != accountGeneration) return false
     val live = try {
       if (signsLive) cloud.makeLiveSigned(cloudId, version.n, _state.value.movedCheck(tafId, version.n), tenant) { built ->

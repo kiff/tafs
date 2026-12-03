@@ -110,7 +110,7 @@ class CoachInstallTest {
     assertTrue(auth.asked.isEmpty())
   }
 
-  @Test fun anInstallWithNoCardAsksOnceMakesTheVersionLiveThenSendsCoachsApprovalSignedBeforeIt() = runTest {
+  @Test fun anInstallWithNoCardSignsCoachsApprovalThenTheLiveRequestThenSendsTheApproval() = runTest {
     reads()
     transport.answer(versions, 200, state(v2Live = false, v2Draft = false))
     transport.answer(switch2, 200, """{"switching":{"n":2,"draft":null,"at":"2026-10-28T09:00:00Z"}}""")
@@ -125,9 +125,11 @@ class CoachInstallTest {
     // What's in the way is stopped first.
     assertEquals("true", KiffClient.json.parseToJsonElement(String(transport.requestsTo(switch2).first().body!!)).jsonObject.getValue("stop_blocking").jsonPrimitive.content)
     assertTrue(m.useVersion(ready.version, ready.tafId, null, approving = call))
-    // One fingerprint: approving Coach's held call is the confirmation, signed before the version goes live.
-    assertEquals(listOf("Use version 2 of Refunds, as Coach asked"), auth.asked)
+    // Two fingerprints, one message each: Coach's held call approved, then the request that makes version 2 live, signed as
+    // every install with no Card draft is (tafs cloud refuses an unsigned one once TAFS_SIGNED_VERSION is on).
+    assertEquals(listOf("Use version 2 of Refunds, as Coach asked", "Use version 2 of Refunds"), auth.asked)
     assertEquals(auth.asked, auth.fingerprints)
+    assertNotNull("live signed", transport.requestsTo(live2).single().headers["KIFF-Device-Signature"])
     val o = order()
     assertTrue("live before Coach hears", o.indexOf(live2) < o.indexOf(approve))
     val sent = KiffClient.json.parseToJsonElement(String(transport.requestsTo(approve).single().body!!)).jsonObject
@@ -227,6 +229,23 @@ class CoachInstallTest {
     assertEquals(1, transport.requestsTo(cancel).size)
     assertTrue(transport.requestsTo(live2).isEmpty())
     assertTrue(transport.requestsTo(approve).isEmpty())
+  }
+
+  @Test fun anOwnerWhoBacksOutOfTheSecondPromptLeavesTheLiveVersionAndCoachUnanswered() = runTest {
+    reads()
+    transport.answer(versions, 200, state(v2Live = false, v2Draft = false))
+    transport.answer(switch2, 200, """{"switching":{"n":2,"draft":null,"at":"2026-10-28T09:00:00Z"}}""")
+    transport.answer(cancel, 200, """{"cancelled":true}""")
+    val m = model()
+    val call = m.state.value.held.single()
+    val ready = m.beginCoachInstall(call)!!
+    // Coach's approval is given, the live request is backed out of.
+    auth.whilePrompted = { if (auth.asked.size == 2) auth.confirms = false }
+    assertEquals(false, m.useVersion(ready.version, ready.tafId, null, approving = call))
+    assertEquals(2, auth.asked.size)
+    assertEquals(1, transport.requestsTo(cancel).size)
+    assertTrue(transport.requestsTo(live2).isEmpty())
+    assertTrue("Coach's approval, signed, is never sent", transport.requestsTo(approve).isEmpty())
   }
 
   @Test fun aTafThatIsNotHereOrAVersionItLacksSaysSo() = runTest {
