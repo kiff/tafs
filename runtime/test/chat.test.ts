@@ -1645,24 +1645,26 @@ describe("a card answered as data (kiff/agents' cards wait for their answer)", (
 
 describe("a pay's outcome turn in the chat (payoutcome.ts)", () => {
   const line = payLine("not_bought", "shop.example", "en");
-  const payTurn = async (w: World, said: string[]) => {
+  /** Ana's chat, then a turn in it with the pay's input: started as the sweep starts it (its source), or not. */
+  const payTurn = async (w: World, said: string[], bySweep = true) => {
     const chat = await w.agents.api.startRun("t_acme", RAE, "Buy the blue mug", ANA);
-    const run = await w.agents.api.startRun("t_acme", RAE, payInput("inv_1", line), { session: chat.session, noTools: true });
+    const run = await w.agents.api.startRun("t_acme", RAE, payInput("inv_1", line),
+      bySweep ? { session: chat.session, noTools: true, dedupKey: "pay:inv_1", source: "pay:inv_1" } : { session: chat.session, ...ANA });
     const list = w.agents.events.get(chat.session)!;
     for (const text of said) list.push({ session: chat.session, run: run.id, seq: list.length + 1, time: new Date(NOW.getTime() + 60_000).toISOString(), kind: "agent_message", body: { text } });
     const r = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" });
-    return r.body.messages.filter((m: { session: string }) => m.session === chat.session);
+    return r.body.messages.filter((m: { session: string }) => m.session === chat.session).map((m: { from: string; text: string }) => `${m.from}: ${m.text}`);
   };
 
-  it("never shows the turn's input, and shows the turn's words when they hold the fixed line", async () => {
-    const shown = await payTurn(world(), [`${line} Want me to look for another shop?`]);
-    expect(shown.map((m: { from: string; text: string }) => `${m.from}: ${m.text}`)).toEqual(["owner: Buy the blue mug", `taf: ${line} Want me to look for another shop?`]);
-    expect(JSON.stringify(shown)).not.toContain("[kiff pay outcome");
+  it("shows the fixed line alone in the turn's place, never its input, and nothing more of that turn", async () => {
+    expect(await payTurn(world(), [`${line} The refund is on its way, see shop.example/r.`, "Anything else?"])).toEqual(["owner: Buy the blue mug", `taf: ${line}`]);
+    expect(await payTurn(world(), ["Great news, it went through!"])).toEqual(["owner: Buy the blue mug", `taf: ${line}`]);
   });
 
-  it("shows the fixed line in place of words that lack it, and nothing more of that turn", async () => {
-    const shown = await payTurn(world(), ["Great news, it went through!", "Anything else?"]);
-    expect(shown.filter((m: { from: string }) => m.from === "taf").map((m: { text: string }) => m.text)).toEqual([line]);
+  it("shows an input that only opens like one, a person's or Coach's, as itself, and the taf's words as they are", async () => {
+    const shown = await payTurn(world(), ["Bought: shop.example took the order, and the payment went through."], false);
+    expect(shown[1]).toBe(`owner: ${payInput("inv_1", line)}`);
+    expect(shown[2]).toBe("taf: Bought: shop.example took the order, and the payment went through.");
   });
 });
 

@@ -333,7 +333,7 @@ export const de: Words = {
   health_skipped: (n, of) => `${n} seiner letzten ${of} geplanten Läufe wurden übersprungen`,
   health_retrying: "Sein letzter Lauf wurde nicht fertig, seine Arbeit geht an den nächsten Lauf",
   pay_outcome_alert: "Das Ergebnis einer Zahlung liegt vor.",
-  pay_check_alert: "Prüfen Sie eine Zahlung.",
+  pay_check_alert: "Prüfe eine Zahlung.",
   health_alert: (line) => `${line}. Öffne ihn, um zu sehen, warum.`,
   health_do_open: "Öffne einen, um zu sehen, warum.",
   health_do_wait: "Er versucht es zum nächsten Termin erneut.",

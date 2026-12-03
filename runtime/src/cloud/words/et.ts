@@ -327,7 +327,7 @@ export const et: Words = {
   health_skipped: (n: number, of: number) => `${n} selle viimasest ${of} ajastatud käivitusest jäeti vahele`,
   health_retrying: "Selle viimane käivitus ei lõppenud, seega selle töö läheb järgmisele käivitusele",
   pay_outcome_alert: "Makse tulemus on käes.",
-  pay_check_alert: "Kontrollige üht makset.",
+  pay_check_alert: "Kontrolli üht makset.",
   health_alert: (line: string) => `${line}. Põhjuse nägemiseks ava see.`,
   health_do_open: "Põhjuse nägemiseks ava üks.",
   health_do_wait: "See proovib uuesti järgmisel korral.",

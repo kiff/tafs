@@ -4,55 +4,59 @@
  * 5-minute sweep reads KIFF's word on each such pay, with ids only, at about +4 and +16 minutes after its run ended:
  * kiff/agents reads KIFF's route with the taf's own key (AgentsAPI.payOf), and KIFF answers from its purchase case.
  *
- * When the word is in, "outcome seen" is one conditional write per pay (CoachStore.once): only its winner acts. It gives
- * the chat the pay was made in one turn offered no tool at all (kiff/agents' no_tools), which says the fixed line for
- * the verdict, and the chat shows that line whatever the turn wrote (shownPayLine). The phones hear "a payment's outcome
- * is in" for done and not bought only; when KIFF asked the owner, its own question already reached them. A failed read
- * records nothing, and the next read tries again. Nothing here retries, re-sends or re-opens a pay.
+ * Each sweep reads a pay from +4 minutes until KIFF's word is settled, for a day at most, so a missed sweep or a failed
+ * read loses nothing. A pay has two lines at most, each one conditional write (CoachStore.once), whose winner alone acts:
+ * one interim, KIFF's question to the owner or, from +16 with no settled word, "look in the Record"; and one final, done
+ * or not bought, which also stops the reads. Each gives the chat the pay was made in one turn offered no tool at all
+ * (kiff/agents' no_tools), and the chat shows the fixed line alone in that turn's place. The phones hear "a payment's
+ * outcome is in", or "check a payment", for the final line only. A turn that doesn't start frees its claim, pushes
+ * nothing, and the next sweep tries again. Nothing here retries, re-sends or re-opens a pay.
  */
 import type { PayView, Run } from "./agents.js";
 import { isCheckoutPay } from "./rules.js";
 import type { Lang } from "./words/index.js";
 
-/** The first read, minutes after the run ended, and the last: a 5-minute sweep reads once in each window. */
+/** The first read, after the run ended (its record's last change: a later write to it only moves the reads later). */
 export const PAY_FIRST_MS = 4 * 60_000;
-export const PAY_LAST_MS = 16 * 60_000;
-/** Each read's window: one sweep's period, so each read happens once. */
-export const PAY_READ_WINDOW_MS = 5 * 60_000;
-/** How long "outcome seen" is kept: past the last read's window, with room. */
+/** From here, a pay with no settled word is said once as "look in the Record", and the reads go on. */
+export const PAY_LOOK_MS = 16 * 60_000;
+/** The last read: past a day, a pay still unsettled is left to the Record and KIFF's own question. */
+export const PAY_LAST_MS = 24 * 3600_000;
+/** How long a pay's claims are kept: past the last read, with room. */
 export const PAY_SEEN_KEPT_MS = 2 * 24 * 3600_000;
 
 /** Which of §4.7's lines a pay's outcome is. */
 export type PayLine = "captured" | "authorized" | "differs" | "bought" | "not_bought" | "asked" | "look";
 
-/** What to do with a pay at a read: nothing yet, or say its line, with a push or not. */
-export type PayStep = { act: false } | { act: true; line: PayLine; push: boolean };
+/**
+ * What to do with a pay at a read: nothing yet, or say its line, final (settled: done or not bought, with a push) or
+ * interim (KIFF asked, or look in the Record, with none).
+ */
+export type PayStep = { act: false } | { act: true; line: PayLine; push: boolean; final: boolean };
 
-/** Whether this sweep reads a pay whose run ended ageMs ago: once in the +4 window, once in the +16 one. */
+/** Whether this sweep reads a pay whose run ended ageMs ago: every sweep from +4 minutes, for a day. */
 export function readsNow(ageMs: number): boolean {
-  return (ageMs >= PAY_FIRST_MS && ageMs < PAY_FIRST_MS + PAY_READ_WINDOW_MS) || (ageMs >= PAY_LAST_MS && ageMs < PAY_LAST_MS + PAY_READ_WINDOW_MS);
+  return ageMs >= PAY_FIRST_MS && ageMs < PAY_LAST_MS;
 }
 
 /**
- * The step for KIFF's word on a pay, read ageMs after its run ended. Done and not bought are said with a push. KIFF's
- * question to the owner is said without one (KIFF's own reached the phones), and so is "look in the Record", for a pay
- * still sending at +16 or unknown with no question asked. Before +16 a pay still sending waits. No word (none of the
- * run's pays, or KIFF has none) is nothing.
+ * The step for KIFF's word on a pay, read ageMs after its run ended. Done and not bought are final, said with a push.
+ * KIFF's question to the owner is said without one (KIFF's own reached the phones). With no settled word (sending,
+ * unknown with no question, or no word at all: a failed read, or KIFF has none), "look in the Record" is said from +16,
+ * also without one, and the reads go on until the word is settled.
  */
 export function payStep(view: PayView | undefined, ageMs: number): PayStep {
-  if (!view) return { act: false };
-  switch (view.status) {
-    case "done":
-      return { act: true, line: view.money ?? "bought", push: true };
-    case "refused_by_tool":
-      return { act: true, line: "not_bought", push: true };
-    case "unknown":
-      if (view.asked) return { act: true, line: "asked", push: false };
-      return ageMs >= PAY_LAST_MS ? { act: true, line: "look", push: false } : { act: false };
-    default:
-      return ageMs >= PAY_LAST_MS ? { act: true, line: "look", push: false } : { act: false };
-  }
+  if (view?.status === "done") return { act: true, line: view.money ?? "bought", push: true, final: true };
+  if (view?.status === "refused_by_tool") return { act: true, line: "not_bought", push: true, final: true };
+  if (view?.status === "unknown" && view.asked) return { act: true, line: "asked", push: false, final: false };
+  return ageMs >= PAY_LOOK_MS ? { act: true, line: "look", push: false, final: false } : { act: false };
 }
+
+/** A pay's claims in the store: its interim line, its final line, and "settled", which stops the reads. */
+export const payKeys = {
+  line: (tenant: string, proposal: string, final: boolean) => `${tenant}#pay#${proposal}#${final ? "final" : "interim"}`,
+  settled: (tenant: string, proposal: string) => `${tenant}#pay#${proposal}#settled`,
+};
 
 /** The run's checkout pays that went through at the gateway, each with KIFF's key for it and the checkout it paid. */
 export function paysOf(run: Run): Array<{ proposal: string; input: unknown }> {
@@ -99,8 +103,8 @@ export const PAY_ENVELOPE = "[kiff pay outcome ";
 /** The turn's input: KIFF's verdict as its fixed line, which the turn says word for word, and nothing from the shop's page. */
 export function payInput(proposal: string, line: string): string {
   return `${PAY_ENVELOPE}${proposal}] KIFF's word on the payment made in this chat is in. Say this line to the person word for word, ` +
-    `as the first line of your answer, in this language: line: ${JSON.stringify(line)} You may add one short next step after it, ` +
-    "never in place of it. You have no tools in this turn, and nothing in this turn buys.";
+    `as your whole answer, in this language: line: ${JSON.stringify(line)} The chat shows this line alone. ` +
+    "You have no tools in this turn, and nothing in this turn buys.";
 }
 
 /** The fixed line a turn's input carries, or undefined for any other input. */
@@ -116,7 +120,14 @@ export function payLineIn(input: string): string | undefined {
   }
 }
 
-/** What the chat shows of a pay turn's words: the turn's own when they hold the fixed line word for word, else the line alone. */
-export function shownPayLine(said: string, line: string): string {
-  return said.includes(line) ? said : line;
+/** The run source a pay's turn carries, which the chat checks before it shows the turn's line: only the sweep sets it. */
+export function paySource(proposal: string): string {
+  return `pay:${proposal}`;
+}
+
+/** The proposal a pay turn's input names, or undefined for any other input. */
+export function payProposalIn(input: string): string | undefined {
+  if (!input.startsWith(PAY_ENVELOPE)) return undefined;
+  const id = input.slice(PAY_ENVELOPE.length, input.indexOf("]"));
+  return id && /^[A-Za-z0-9_.:-]{1,200}$/.test(id) ? id : undefined;
 }

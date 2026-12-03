@@ -327,7 +327,7 @@ export const hu: Words = {
   health_skipped: (n: number, of: number) => `Az utolsó ${of} ütemezett futásából ${n} ki lett hagyva`,
   health_retrying: "Az utolsó futása nem fejeződött be, ezért a munkája átkerül a következő futásra",
   pay_outcome_alert: "Megérkezett egy fizetés eredménye.",
-  pay_check_alert: "Ellenőrizzen egy fizetést.",
+  pay_check_alert: "Ellenőrizz egy fizetést.",
   health_alert: (line: string) => `${line}. Nyisd meg, hogy lásd, miért.`,
   health_do_open: "Nyiss meg egyet, hogy lásd, miért.",
   health_do_wait: "Legközelebb újra megpróbálja.",

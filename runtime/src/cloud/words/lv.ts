@@ -327,7 +327,7 @@ export const lv: Words = {
   health_skipped: (n: number, of: number) => `${n} no tā pēdējām ${of} ieplānotajām izpildēm tika izlaistas`,
   health_retrying: "Tā pēdējā izpilde nebeidzās, tāpēc tā darbs pāriet uz nākamo izpildi",
   pay_outcome_alert: "Maksājuma iznākums ir zināms.",
-  pay_check_alert: "Pārbaudiet maksājumu.",
+  pay_check_alert: "Pārbaudi maksājumu.",
   health_alert: (line: string) => `${line}. Atver to, lai redzētu, kāpēc.`,
   health_do_open: "Atver vienu, lai redzētu, kāpēc.",
   health_do_wait: "Tas mēģina vēlreiz nākamreiz.",

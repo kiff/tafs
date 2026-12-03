@@ -151,7 +151,7 @@ helpers' (a new sweep goes in the group of any sweep that writes what it does):
 | `tick-2` | health | its own health keys per schedule; phones' alerts |
 | `tick-3` | late | its own notice keys; phones' alerts |
 | `tick-3` | your_steps | its own notice keys; phones' alerts |
-| `tick-3` | pays | its own "outcome seen" keys (once per pay); starts a no-tools turn at kiff/agents; phones' alerts |
+| `tick-3` | pays | its own claim keys (an interim and a final line per pay, and "settled"); starts a no-tools turn at kiff/agents; phones' alerts |
 | `tick-4` | held | a door's held messages (`replayHeld`) |
 | `tick-4` | consent | a taf's consent pause, its schedules at kiff/agents, its events; a door's held messages (`replayHeld`), after a resume |
 | `tick-4` | first_runs | the account's owed first runs; starts runs at kiff/agents |
