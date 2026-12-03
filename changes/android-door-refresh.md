@@ -1,0 +1,1 @@
+- **Android: a door's screen shows its latest state when it opens.** Before, Edit drew the doors as the taf's Setup first read them. An API door's key could still read "not used yet", and today's count could stay old, after requests had come in. Opening a door now reads the taf's doors again.
