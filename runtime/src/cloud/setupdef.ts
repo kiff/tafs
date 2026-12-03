@@ -199,9 +199,6 @@ export const SKILLS_MAP = COACH_SKILLS.filter((s) => !NAMED_ONLY.includes(s.name
 /** Coach's core instructions: who it is, how it talks, how a conversation works, the map of its skills, and the rules that hold whatever skill is loaded. */
 export const SETUP_CORE = SETUP_INSTRUCTIONS_HEAD + SETUP_INSTRUCTIONS_TAIL.replace("@@MAP@@", SKILLS_MAP);
 
-/** @deprecated the core: kept under its old name for the code and tests that read it. */
-export const SETUP_INSTRUCTIONS = SETUP_CORE;
-
 
 /** Setup's definition on kiff/agents. */
 export function setupDefinition(id: string): AgentDefinition {

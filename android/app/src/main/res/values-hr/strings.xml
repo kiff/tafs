@@ -129,7 +129,6 @@
     <string name="approval_security_key_add_plug_in">Uključite ključ da biste ga dodali.</string>
     <string name="approval_security_key_add_skip">Nemate ključ? Odobravajte na telefonu: kad ovo računalo treba vaše odobrenje, telefon traži otisak prsta ili lice.</string>
     <string name="approval_security_key_add_title">Dodajte svoj sigurnosni ključ ovom računalu</string>
-    <string name="approval_security_key_add_title_optional">Sigurnosni ključ za ovo računalo (neobavezno)</string>
     <string name="approval_security_key_add_what">Sigurnosni ključ mali je USB ključ, na primjer YubiKey, kojim odobravate na ovom računalu. Nije obavezan.</string>
     <string name="approval_security_key_before">Za to je potreban vaš sigurnosni ključ: %1$s. Priključite ga, dodirnite ga i unesite njegov PIN.</string>
     <string name="approval_security_key_enter_pin">Unesite PIN svojeg sigurnosnog ključa. tafs ga traži svaki put i nikad ga ne sprema.</string>
@@ -692,7 +691,6 @@
     <string name="chrome_offered_title">Upariti ovaj Chrome?</string>
     <string name="chrome_only_yours">Uparite samo Chrome na računalu za kojim sjedite.</string>
     <string name="chrome_pair">Uparite Chrome</string>
-    <string name="chrome_pair_camera_off">tafs ne može koristiti kameru. Dopustite to u Postavkama ili unesite kod.</string>
     <string name="chrome_pair_code_gone">Chrome više ne prikazuje taj kod. Prikažite novi, zatim ga skenirajte.</string>
     <string name="chrome_pair_ended">Ništa nije upareno. Da biste pokušali ponovno, prikažite novi kod u Chromeu.</string>
     <string name="chrome_pair_match_no">Ne</string>
@@ -2588,7 +2586,6 @@
     <string name="sign_in_pair_new_code">Taj je kôd istekao pa evo novog.</string>
     <string name="sign_in_pair_no_key">Ovaj uređaj (%1$s) ne može držati ključ pa se ne može upariti. Umjesto toga prijavite se KIFF-om.</string>
     <string name="sign_in_pair_prompt">Uparite ovaj %1$s s drugim telefonom</string>
-    <string name="sign_in_pair_start">Prijavite se drugim telefonom</string>
     <string name="sign_in_pair_waiting">Čekanje drugog telefona…</string>
     <string name="sign_in_relink_code_expired">Kôd je istekao prije nego što je odobren u pregledniku. Pokušajte ponovno.</string>
     <string name="sign_in_relink_didnt_take">Ovaj telefon i dalje ne može odobravati. Pokušajte ponovno ili se ponovno prijavite u Postavkama.</string>

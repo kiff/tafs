@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { JOBS } from "../src/jobs.js";
 import { actionPlace, checkNoMoneyPlace, HANDOFF_HEADING, moneyActions, placesInstructions, placeWords, tafPlace, vendorPlace } from "../src/cloud/places.js";
 import { COACH_SKILLS } from "../src/coach-skills.js";
-import { SETUP_INSTRUCTIONS } from "../src/cloud/setupdef.js";
+import { SETUP_CORE } from "../src/cloud/setupdef.js";
 import { instructions, ownerNotesIn } from "../src/cloud/tafdef.js";
 
 const NOTION = { place: "action", grant: "grt_n1", action: "notion_add_page_content_k3f9", args: { parent_page_id: "p1" }, name: "Notion · Support log" };
@@ -86,7 +86,7 @@ describe("result places at connected apps", () => {
     expect(() => checkNoMoneyPlace([place("refund_k1")], cards, "max")).not.toThrow();
     // Coach's rules say the same, so a draft is refused in words Coach already knows: in the core, whatever is
     // loaded, and in the dial's skill where the flow is.
-    expect(SETUP_INSTRUCTIONS).toContain("A place moves no money: never a money tool as a place.");
+    expect(SETUP_CORE).toContain("A place moves no money: never a money tool as a place.");
     expect(COACH_SKILLS.find((k) => k.name === "the-dial")?.body).toContain("A place moves no money: never a money tool as a\n     place");
   });
 });

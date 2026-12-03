@@ -15,7 +15,6 @@
   "chrome.offered_title": "Asociați acest Chrome?",
   "chrome.only_yours": "Asociați doar un Chrome de pe un computer la care vă aflați.",
   "chrome.pair": "Asociați un Chrome",
-  "chrome.pair_camera_off": "tafs nu poate folosi camera. Permiteți acest lucru în Configurări sau introduceți codul.",
   "chrome.pair_code_gone": "Chrome nu mai afișează codul acela. Afișați unul nou, apoi scanați-l.",
   "chrome.pair_ended": "Nu s-a asociat nimic. Pentru a încerca din nou, afișați un cod nou în Chrome.",
   "chrome.pair_match_no": "Nu",

@@ -127,7 +127,6 @@
     <string name="approval_security_key_add_plug_in">ສຽບກະແຈຂອງທ່ານເພື່ອເພີ່ມມັນ.</string>
     <string name="approval_security_key_add_skip">ບໍ່ມີກະແຈບໍ? ອະນຸມັດໃນໂທລະສັບແທນ: ເມື່ອຄອມພິວເຕີນີ້ຕ້ອງການການອະນຸຍາດຈາກທ່ານ ໂທລະສັບຂອງທ່ານຈະຂໍລາຍນິ້ວມື ຫຼື ໃບໜ້າຂອງທ່ານ.</string>
     <string name="approval_security_key_add_title">ເພີ່ມກຸນແຈຄວາມປອດໄພຂອງທ່ານໃນຄອມພິວເຕີນີ້</string>
-    <string name="approval_security_key_add_title_optional">ກະແຈຄວາມປອດໄພສຳລັບຄອມພິວເຕີນີ້ (ບໍ່ບັງຄັບ)</string>
     <string name="approval_security_key_add_what">ກະແຈຄວາມປອດໄພແມ່ນກະແຈ USB ນ້ອຍໆ ເຊັ່ນ YubiKey ທີ່ໃຊ້ອະນຸມັດໃນຄອມພິວເຕີນີ້. ມັນບໍ່ບັງຄັບ.</string>
     <string name="approval_security_key_before">ສິ່ງນີ້ຕ້ອງການກຸນແຈຄວາມປອດໄພຂອງທ່ານ: %1$s. ສຽບມັນ, ແຕະມັນ ແລ້ວໃສ່ PIN ຂອງມັນ.</string>
     <string name="approval_security_key_enter_pin">ໃສ່ PIN ຂອງກຸນແຈຄວາມປອດໄພຂອງທ່ານ. tafs ຖາມທຸກຄັ້ງ ແລະ ບໍ່ເກັບມັນ.</string>
@@ -626,7 +625,6 @@
     <string name="chrome_offered_title">ຈັບຄູ່ Chrome ນີ້ບໍ?</string>
     <string name="chrome_only_yours">ຈັບຄູ່ສະເພາະ Chrome ໃນຄອມພິວເຕີທີ່ທ່ານຢູ່ກັບມັນ.</string>
     <string name="chrome_pair">ຈັບຄູ່ Chrome</string>
-    <string name="chrome_pair_camera_off">tafs ໃຊ້ກ້ອງບໍ່ໄດ້. ອະນຸຍາດໃນການຕັ້ງຄ່າ ຫຼື ພິມລະຫັດ.</string>
     <string name="chrome_pair_code_gone">Chrome ບໍ່ສະແດງລະຫັດນັ້ນແລ້ວ. ສະແດງລະຫັດໃໝ່ ແລ້ວສະແກນມັນ.</string>
     <string name="chrome_pair_ended">ບໍ່ມີຫຍັງຖືກຈັບຄູ່. ເພື່ອລອງອີກຄັ້ງ ໃຫ້ສະແດງລະຫັດໃໝ່ໃນ Chrome.</string>
     <string name="chrome_pair_match_no">ບໍ່</string>
@@ -2452,7 +2450,6 @@
     <string name="sign_in_pair_new_code">ລະຫັດນັ້ນໝົດອາຍຸ ສະນັ້ນນີ້ແມ່ນລະຫັດໃໝ່.</string>
     <string name="sign_in_pair_no_key">%1$s ນີ້ເກັບກຸນແຈບໍ່ໄດ້ ສະນັ້ນຈັບຄູ່ບໍ່ໄດ້. ເຂົ້າສູ່ລະບົບດ້ວຍ KIFF ແທນ.</string>
     <string name="sign_in_pair_prompt">ຈັບຄູ່ %1$s ນີ້ກັບໂທລະສັບອື່ນຂອງທ່ານ</string>
-    <string name="sign_in_pair_start">ເຂົ້າສູ່ລະບົບດ້ວຍໂທລະສັບອື່ນຂອງທ່ານ</string>
     <string name="sign_in_pair_waiting">ກຳລັງລໍຖ້າໂທລະສັບອື່ນຂອງທ່ານ…</string>
     <string name="sign_in_relink_code_expired">ລະຫັດໝົດອາຍຸກ່ອນທີ່ມັນຈະຖືກອະນຸມັດໃນເບົາເຊີຂອງທ່ານ. ລອງໃໝ່.</string>
     <string name="sign_in_relink_didnt_take">ໂທລະສັບນີ້ຍັງອະນຸມັດບໍ່ໄດ້. ລອງໃໝ່ ຫຼື ເຂົ້າສູ່ລະບົບອີກໃນການຕັ້ງຄ່າ.</string>

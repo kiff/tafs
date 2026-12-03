@@ -15,7 +15,6 @@
   "chrome.offered_title": "Seznanim ta Chrome?",
   "chrome.only_yours": "Seznanite samo Chrome na računalniku, za katerim ste zdaj.",
   "chrome.pair": "Seznani Chrome",
-  "chrome.pair_camera_off": "tafs ne more uporabiti kamere. Dovolite to v Nastavitvah ali vnesite kodo.",
   "chrome.pair_code_gone": "Chrome te kode ne prikazuje več. Prikažite novo in jo skenirajte.",
   "chrome.pair_ended": "Nič ni bilo seznanjeno. Za nov poskus prikažite v Chromu novo kodo.",
   "chrome.pair_match_no": "Ne",

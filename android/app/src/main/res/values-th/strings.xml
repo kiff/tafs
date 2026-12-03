@@ -127,7 +127,6 @@
     <string name="approval_security_key_add_plug_in">เสียบกุญแจของคุณเพื่อเพิ่ม</string>
     <string name="approval_security_key_add_skip">ไม่มีกุญแจใช่ไหม อนุมัติบนโทรศัพท์ของคุณแทน: เมื่อคอมพิวเตอร์เครื่องนี้ต้องการการอนุมัติจากคุณ โทรศัพท์จะขอลายนิ้วมือหรือใบหน้าของคุณ</string>
     <string name="approval_security_key_add_title">เพิ่มกุญแจความปลอดภัยของคุณในคอมพิวเตอร์เครื่องนี้</string>
-    <string name="approval_security_key_add_title_optional">กุญแจความปลอดภัยสำหรับคอมพิวเตอร์เครื่องนี้ (ไม่บังคับ)</string>
     <string name="approval_security_key_add_what">กุญแจความปลอดภัยคือกุญแจ USB ขนาดเล็ก เช่น YubiKey ที่ใช้อนุมัติบนคอมพิวเตอร์เครื่องนี้ จะใช้หรือไม่ก็ได้</string>
     <string name="approval_security_key_before">ต้องใช้กุญแจความปลอดภัยของคุณ: %1$s เสียบกุญแจ แตะ แล้วใส่ PIN ของกุญแจ</string>
     <string name="approval_security_key_enter_pin">ใส่ PIN ของกุญแจความปลอดภัย tafs จะถามทุกครั้งและไม่เก็บไว้</string>
@@ -626,7 +625,6 @@
     <string name="chrome_offered_title">จับคู่ Chrome นี้หรือไม่</string>
     <string name="chrome_only_yours">จับคู่เฉพาะ Chrome บนคอมพิวเตอร์ที่คุณอยู่ตรงหน้า</string>
     <string name="chrome_pair">จับคู่ Chrome</string>
-    <string name="chrome_pair_camera_off">tafs ใช้กล้องไม่ได้ อนุญาตในการตั้งค่า หรือพิมพ์รหัส</string>
     <string name="chrome_pair_code_gone">Chrome ไม่แสดงรหัสนั้นแล้ว แสดงรหัสใหม่ แล้วสแกน</string>
     <string name="chrome_pair_ended">ไม่มีอะไรถูกจับคู่ หากต้องการลองอีกครั้ง ให้แสดงรหัสใหม่ใน Chrome</string>
     <string name="chrome_pair_match_no">ไม่</string>
@@ -2452,7 +2450,6 @@
     <string name="sign_in_pair_new_code">รหัสนั้นหมดอายุแล้ว นี่คือรหัสใหม่</string>
     <string name="sign_in_pair_no_key">%1$sเครื่องนี้เก็บกุญแจไม่ได้ จึงจับคู่ไม่ได้ เข้าสู่ระบบด้วย KIFF แทน</string>
     <string name="sign_in_pair_prompt">จับคู่%1$sเครื่องนี้กับโทรศัพท์เครื่องอื่นของคุณ</string>
-    <string name="sign_in_pair_start">เข้าสู่ระบบด้วยโทรศัพท์เครื่องอื่นของคุณ</string>
     <string name="sign_in_pair_waiting">กำลังรอโทรศัพท์เครื่องอื่นของคุณ…</string>
     <string name="sign_in_relink_code_expired">รหัสหมดอายุก่อนที่จะได้รับการอนุมัติในเบราว์เซอร์ของคุณ ลองอีกครั้ง</string>
     <string name="sign_in_relink_didnt_take">โทรศัพท์เครื่องนี้ยังอนุมัติไม่ได้ ลองอีกครั้ง หรือเข้าสู่ระบบอีกครั้งในการตั้งค่า</string>

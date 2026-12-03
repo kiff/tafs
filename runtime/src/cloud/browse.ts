@@ -7,7 +7,6 @@ import { type Lang, wordsIn } from "./words/index.js";
  * `browser.driver: "extension"`). The way is the grant's, as the owner approved it: nothing else sets it.
  */
 export type Way = "cloud" | "chrome";
-export const WAYS: readonly Way[] = ["cloud", "chrome"];
 
 /** A grant's way: undefined for a connection that isn't a browser's. */
 export function wayOf(g: Pick<GrantView, "provider" | "request">): Way | undefined {

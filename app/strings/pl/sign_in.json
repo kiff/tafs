@@ -25,7 +25,6 @@
   "sign_in.pair_new_code": "Ten kod wygasł, więc oto nowy.",
   "sign_in.pair_no_key": "To urządzenie ({device}) nie może przechowywać klucza, więc nie da się go sparować. Zaloguj się przez KIFF.",
   "sign_in.pair_prompt": "Sparuj to urządzenie ({device}) z drugim telefonem",
-  "sign_in.pair_start": "Zaloguj się drugim telefonem",
   "sign_in.pair_waiting": "Czeka na Twój drugi telefon…",
   "sign_in.relink.code_expired": "Kod wygasł, zanim został zatwierdzony w przeglądarce. Spróbuj ponownie.",
   "sign_in.relink.didnt_take": "Ten telefon nadal nie może zatwierdzać. Spróbuj ponownie albo zaloguj się ponownie w Ustawieniach.",

@@ -130,7 +130,6 @@
     <string name="approval_security_key_add_plug_in">Klíč přidáte, když ho připojíte.</string>
     <string name="approval_security_key_add_skip">Nemáte klíč? Schvalujte v telefonu: když tento počítač potřebuje váš souhlas, telefon si řekne o otisk prstu nebo obličej.</string>
     <string name="approval_security_key_add_title">Přidejte svůj bezpečnostní klíč k tomuto počítači</string>
-    <string name="approval_security_key_add_title_optional">Bezpečnostní klíč pro tento počítač (volitelné)</string>
     <string name="approval_security_key_add_what">Bezpečnostní klíč je malý USB klíč, třeba YubiKey, kterým na tomto počítači schvalujete. Je volitelný.</string>
     <string name="approval_security_key_before">K tomu je potřeba váš bezpečnostní klíč: %1$s. Připojte ho, dotkněte se ho a zadejte jeho PIN.</string>
     <string name="approval_security_key_enter_pin">Zadejte PIN bezpečnostního klíče. tafs se na něj zeptá pokaždé a nikdy ho neukládá.</string>
@@ -725,7 +724,6 @@
     <string name="chrome_offered_title">Spárovat tento Chrome?</string>
     <string name="chrome_only_yours">Spárujte jen Chrome na počítači, u kterého právě jste.</string>
     <string name="chrome_pair">Spárovat Chrome</string>
-    <string name="chrome_pair_camera_off">tafs nemůže použít fotoaparát. Povolte to v Nastavení, nebo zadejte kód.</string>
     <string name="chrome_pair_code_gone">Chrome už ten kód nezobrazuje. Zobrazte nový a naskenujte ho.</string>
     <string name="chrome_pair_ended">Nic se nespárovalo. Chcete-li to zkusit znovu, zobrazte v Chromu nový kód.</string>
     <string name="chrome_pair_match_no">Ne</string>
@@ -2656,7 +2654,6 @@
     <string name="sign_in_pair_new_code">Platnost kódu vypršela, tady je nový.</string>
     <string name="sign_in_pair_no_key">Toto zařízení (%1$s) neumí uložit klíč, takže ho nelze spárovat. Přihlaste se raději přes KIFF.</string>
     <string name="sign_in_pair_prompt">Spárovat toto zařízení (%1$s) s vaším druhým telefonem</string>
-    <string name="sign_in_pair_start">Přihlásit se druhým telefonem</string>
     <string name="sign_in_pair_waiting">Čekám na váš druhý telefon…</string>
     <string name="sign_in_relink_code_expired">Platnost kódu vypršela dřív, než byl v prohlížeči schválen. Zkuste to znovu.</string>
     <string name="sign_in_relink_didnt_take">Tento telefon pořád nemůže schvalovat. Zkuste to znovu, nebo se znovu přihlaste v Nastavení.</string>

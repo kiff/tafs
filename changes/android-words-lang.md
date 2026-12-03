@@ -1,0 +1,1 @@
+- **Android: KIFF's words for a connection come in the app's language** where KIFF has them, and the approval signs the language the words were drawn in, so a French card is approved as French. English, and a language KIFF doesn't have, read and sign as before. See [Coach](docs/coach.md).

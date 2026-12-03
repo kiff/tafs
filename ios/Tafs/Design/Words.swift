@@ -276,8 +276,6 @@ enum Words {
             static var addSkip: String { Words.line("approval.security_key.add_skip") }
             /// Add your security key to this computer
             static var addTitle: String { Words.line("approval.security_key.add_title") }
-            /// A security key for this computer (optional)
-            static var addTitleOptional: String { Words.line("approval.security_key.add_title_optional") }
             /// A security key is a small USB key, such as a YubiKey, that approves things on this computer. It's optional.
             static var addWhat: String { Words.line("approval.security_key.add_what") }
             /// This needs your security key: {act}. Plug it in, then touch it and enter its PIN.
@@ -1219,8 +1217,6 @@ enum Words {
         static var onlyYours: String { Words.line("chrome.only_yours") }
         /// Pair a Chrome
         static var pair: String { Words.line("chrome.pair") }
-        /// tafs can't use the camera. Allow it in Settings, or type the code.
-        static var pairCameraOff: String { Words.line("chrome.pair_camera_off") }
         /// Chrome no longer shows that code. Show a new code, then scan it.
         static var pairCodeGone: String { Words.line("chrome.pair_code_gone") }
         /// Nothing was paired. To try again, show a new code in Chrome.
@@ -5021,8 +5017,6 @@ enum Words {
         static func pairNoKey(device: String) -> String { Words.line("sign_in.pair_no_key", device, Words.demonstrative(device, capital: true)) }
         /// Pair this {device} with your other phone
         static func pairPrompt(device: String) -> String { Words.line("sign_in.pair_prompt", device, Words.demonstrative(device)) }
-        /// Sign in with your other phone
-        static var pairStart: String { Words.line("sign_in.pair_start") }
         /// Waiting for your other phone…
         static var pairWaiting: String { Words.line("sign_in.pair_waiting") }
         enum Relink {
