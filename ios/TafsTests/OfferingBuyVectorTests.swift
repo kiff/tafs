@@ -13,19 +13,25 @@ final class OfferingBuyVectorTests: XCTestCase {
     func testTheAppStoreCasesOfTheBuyVector() throws {
         let vector = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("vectors/offering-buy.json"))) as? [String: Any])
         let cases = try XCTUnwrap(vector["cases"] as? [[String: Any]])
-        let apple = cases.filter { ($0["contract"] as? String)?.contains("kiff-offering-apple") == true }
-        XCTAssertGreaterThanOrEqual(apple.count, 8, "the App Store's cases")
-        for c in apple {
+        // Each case's answer, its pointers applied; the App Store's are those whose answer's channel is `apple`.
+        var apple: [(name: String, entry: [String: Any], offering: Offering)] = []
+        for c in cases {
             let name = try XCTUnwrap(c["name"] as? String)
             let contract = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent(try XCTUnwrap(c["contract"] as? String)))) as? [String: Any])
             var answer: Any = try XCTUnwrap(contract["answer"])
             for (pointer, value) in (c["set"] as? [String: Any]) ?? [:] { answer = Self.setting(answer, Self.path(pointer), to: value) }
             for pointer in (c["remove"] as? [String]) ?? [] { answer = Self.setting(answer, Self.path(pointer), to: nil) }
-            let offering = try KIFFClient.decoder.decode(Offering.self, from: JSONSerialization.data(withJSONObject: answer))
+            guard (answer as? [String: Any])?["channel"] as? String == "apple" else { continue }
+            apple.append((name, c, try KIFFClient.decoder.decode(Offering.self, from: JSONSerialization.data(withJSONObject: answer))))
+        }
+        XCTAssertEqual(apple.count, 8, "the App Store's cases, every one of them")
+        for (name, c, offering) in apple {
             let expect = try XCTUnwrap(c["expect"] as? [String: Any], name)
-            for (id, drawn) in try XCTUnwrap(expect["draw"] as? [String: String], name) {
-                let item = try XCTUnwrap(offering.items.first { $0.id == id }, "\(name): \(id) listed")
-                XCTAssertEqual(offering.draw(item).rawValue, drawn, "\(name): \(id)")
+            // The whole map: an item the case doesn't list must draw nothing.
+            let wanted = try XCTUnwrap(expect["draw"] as? [String: String], name)
+            for id in wanted.keys { XCTAssertNotNil(offering.items.first { $0.id == id }, "\(name): \(id) listed") }
+            for item in offering.items {
+                XCTAssertEqual(offering.draw(item).rawValue, wanted[item.id] ?? "none", "\(name): \(item.id)")
             }
             let store = try XCTUnwrap(c["store"] as? [String: Any], name)
             let owns = store["owns"] as? String

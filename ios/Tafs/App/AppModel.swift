@@ -5007,8 +5007,9 @@ final class AppModel: ObservableObject {
     /// (`current`), never on the App Store's "purchased" alone, and never on a plan the account was on before (a tier
     /// change from Solo reads Solo before it's bought); anything else keeps the page with its message.
     @discardableResult
-    func subscribe(_ item: Offering.Item) async -> Bool {
-        guard item.kind == .plan, let shown = offering else { return false }
+    func subscribe(_ tapped: Offering.Item) async -> Bool {
+        // The item as the offering held now lists it, by id: never one it no longer lists, or a copy that differs.
+        guard let shown = offering, let item = shown.items.first(where: { $0.id == tapped.id }), item.kind == .plan else { return false }
         // What this Apple Account holds for this account: the current plan's product when StoreKit's entitlements have it
         // with this account's token, else nothing (none, another account's, or unread).
         var owns: String?
