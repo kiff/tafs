@@ -1005,7 +1005,8 @@ never named, and a taf shared with no one else reads "Not shared".
     its `size`, each choice's `setting` sent as it is), and **If it is still working when the next
     start comes: Skip it / Run after** (`busy`, sent in the knob's `setting`); its app events, each
     with its filter in words, **Approve** while it waits for the owner (the signed approval, below)
-    and Listening once approved; its doors, each with **Edit** (the door's own screen) then **Add
+    and Listening once approved; its doors, each with **Edit** (the door's own screen, which reads the taf's doors again as it
+    opens, so an API key's last use and today's requests are tafs cloud's as they are now) then **Add
     a door…**; the follow-ups it set itself, each with **Remove**; and **Pause every start** (off
     when `can_pause` is false; a 502 says "Not every start could be paused. Try again.").
   - **Connected apps**, read from planque: each connection, **Choose actions** for one signed in
