@@ -131,13 +131,24 @@ final class PlanCardsTests: XCTestCase {
     }
 
     /// With KIFF's offering, Plan & usage draws the plan cards themselves, before the earlier rows: no row per plan that
-    /// opens a page of every plan again (the owner on TestFlight 1.1, 3 Dec), and the terms' links under them.
+    /// opens a page of every plan again (the owner on TestFlight 1.1, 3 Dec), what a purchase that didn't finish says,
+    /// and the terms' links under them.
     func testPlanAndUsageDrawsTheCardsWithNoRowsInBetween() throws {
         let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
         let usage = try String(contentsOf: views.appendingPathComponent("UsageView.swift"), encoding: .utf8)
         let cards = try XCTUnwrap(usage.range(of: "if buy.solo, model.usage?.store != nil, let offering = model.offering, !offering.plans.isEmpty {"))
-        let drawn = try XCTUnwrap(usage.range(of: "PlanCards(purchases: model.purchases, offering: offering)", range: cards.upperBound..<usage.endIndex))
-        let links = try XCTUnwrap(usage.range(of: "PlanLegalLinks()", range: drawn.upperBound..<usage.endIndex))
+        // Drawn unpaged: inside Plan & usage's own scroll, one card at its full height, so only the page scrolls.
+        let drawn = try XCTUnwrap(usage.range(of: "PlanCards(purchases: model.purchases, offering: offering, bought: { Task { await model.refreshUsage() } }, paged: false)", range: cards.upperBound..<usage.endIndex))
+        // What a purchase that didn't finish says, as the purchase page does under its cards, then the terms' links.
+        let note = try XCTUnwrap(usage.range(of: "PlanPurchaseNote(purchases: model.purchases)", range: drawn.upperBound..<usage.endIndex))
+        let links = try XCTUnwrap(usage.range(of: "PlanLegalLinks()", range: note.upperBound..<usage.endIndex))
+        let page = try String(contentsOf: views.appendingPathComponent("PlanViews.swift"), encoding: .utf8)
+        XCTAssertTrue(page.contains("PlanPurchaseNote(purchases: purchases)"), "the purchase page says the same")
+        let note2 = try XCTUnwrap(page.range(of: "struct PlanPurchaseNote: View {"))
+        XCTAssertNotNil(page.range(of: "ConfirmingPurchaseLine()", range: note2.upperBound..<page.endIndex))
+        XCTAssertNotNil(page.range(of: "model.planMessage", range: note2.upperBound..<page.endIndex))
+        let cardsView = try String(contentsOf: views.appendingPathComponent("PlanCards.swift"), encoding: .utf8)
+        XCTAssertTrue(cardsView.contains("if !paged, let shown ="), "unpaged: one card, no TabView of ScrollViews")
         let rows = try XCTUnwrap(usage.range(of: "} else if buy.solo, model.usage?.store != nil {"))
         XCTAssertTrue(links.lowerBound < rows.lowerBound, "the cards, then their terms, before the earlier rows")
         XCTAssertNil(usage[cards.upperBound..<rows.lowerBound].range(of: "NavigationLink"), "no row to open between the page and the cards")

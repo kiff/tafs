@@ -254,14 +254,7 @@ private struct SoloContent: View {
                 } else {
                     Panel { Text(Words.Billing.soloNotAvailableAppStore).scaledFont(15).foregroundColor(Theme.soft) }
                 }
-                if purchases.confirming {
-                    ConfirmingPurchaseLine()
-                } else if let message = model.planMessage {
-                    Text(message).scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
-                }
-                Button(Words.Usage.restorePurchases) { Task { await model.restorePurchases() } }
-                    .scaledFont(14).foregroundColor(Theme.soft)
-                    .disabled(purchases.busy)
+                PlanPurchaseNote(purchases: purchases)
             }
             .padding(16)
         }
@@ -295,6 +288,24 @@ private struct SoloContent: View {
 
     /// The Terms and the Privacy Policy, shown with every offer.
     private var legalLinks: some View { PlanLegalLinks() }
+}
+
+/// Under any plan's button: while a purchase is confirmed, that it is; then what a purchase that didn't finish says
+/// (`AppModel.planMessage`: pending, cancelled, not recorded); and Restore purchases.
+struct PlanPurchaseNote: View {
+    @EnvironmentObject private var model: AppModel
+    @ObservedObject var purchases: Purchases
+
+    var body: some View {
+        if purchases.confirming {
+            ConfirmingPurchaseLine()
+        } else if let message = model.planMessage {
+            Text(message).scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+        }
+        Button(Words.Usage.restorePurchases) { Task { await model.restorePurchases() } }
+            .scaledFont(14).foregroundColor(Theme.soft)
+            .disabled(purchases.busy)
+    }
 }
 
 /// The Terms of Use and Privacy Policy under any page that sells a plan (App Review 3.1.2).

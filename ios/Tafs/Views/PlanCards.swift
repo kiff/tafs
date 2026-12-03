@@ -11,6 +11,9 @@ struct PlanCards: View {
     let offering: Offering
     /// After a plan is bought and KIFF reads it.
     let bought: () -> Void
+    /// On a phone, cards swiped in pages, each scrolling on its own (the purchase page). False inside a page that scrolls
+    /// already (Plan & usage): the plans' names switch one card, drawn at its full height, so only the page scrolls.
+    var paged = true
     @State private var open: String?
 
     var body: some View {
@@ -26,14 +29,18 @@ struct PlanCards: View {
                 }
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("plans.switch")
-                TabView(selection: Binding(get: { open ?? offering.opening?.id ?? "" }, set: { open = $0 })) {
-                    ForEach(plans) { plan in
-                        ScrollView { card(plan, outlined: false).padding(.bottom, 28) }.tag(plan.id)
+                if !paged, let shown = plans.first(where: { $0.id == (open ?? offering.opening?.id) }) ?? plans.first {
+                    card(shown, outlined: false)
+                } else {
+                    TabView(selection: Binding(get: { open ?? offering.opening?.id ?? "" }, set: { open = $0 })) {
+                        ForEach(plans) { plan in
+                            ScrollView { card(plan, outlined: false).padding(.bottom, 28) }.tag(plan.id)
+                        }
                     }
+                    .tabViewStyle(.page(indexDisplayMode: .always))
+                    .indexViewStyle(.page(backgroundDisplayMode: .always))
+                    .frame(minHeight: 520)
                 }
-                .tabViewStyle(.page(indexDisplayMode: .always))
-                .indexViewStyle(.page(backgroundDisplayMode: .always))
-                .frame(minHeight: 520)
             }
             if let line = offering.words.renews {
                 Text(verbatim: line).scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
