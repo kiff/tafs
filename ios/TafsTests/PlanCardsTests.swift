@@ -44,18 +44,22 @@ final class PlanCardsTests: XCTestCase {
 
     /// Each card lists what it adds to the plan above it, from KIFF's own lines; the first lists all it includes.
     func testEachCardListsWhatItAddsToThePlanBefore() {
-        func item(_ id: String, _ included: [String]) -> Offering.Item {
-            let json = #"{"id":"\#(id)","kind":"plan","name":"\#(id)","line":"x","credits":1,"included":\#(String(decoding: try! JSONEncoder().encode(included), as: UTF8.self))}"#
+        func item(_ id: String, _ included: [String], line: String = "x") -> Offering.Item {
+            let json = #"{"id":"\#(id)","kind":"plan","name":"\#(id)","line":"\#(line)","credits":1,"included":\#(String(decoding: try! JSONEncoder().encode(included), as: UTF8.self))}"#
             return try! JSONDecoder().decode(Offering.Item.self, from: Data(json.utf8))
         }
-        let solo = item("solo", ["500 credits a month", "Coach", "Packs on top"])
-        let plus = item("plus", ["3,000 credits a month", "Coach", "Packs on top"])
-        XCTAssertEqual(PlanCards.adds(solo, to: nil), ["500 credits a month", "Coach", "Packs on top"])
-        XCTAssertEqual(PlanCards.adds(plus, to: solo), ["3,000 credits a month"])
+        let solo = item("solo", ["500 credits a month for your tafs' runs", "Coach", "Packs on top"], line: "500 credits a month")
+        let plus = item("plus", ["3,000 credits a month for your tafs' runs", "Coach", "Packs on top"], line: "3,000 credits a month")
+        XCTAssertEqual(PlanCards.adds(solo, to: nil), ["500 credits a month for your tafs' runs", "Coach", "Packs on top"])
+        XCTAssertEqual(PlanCards.adds(plus, to: solo), ["3,000 credits a month for your tafs' runs"])
         XCTAssertEqual(PlanCards.adds(solo, to: solo), [])
         // "Everything in Solo, plus:" only where the plan has all Solo's lines but the one it replaces (its credits).
         XCTAssertTrue(PlanCards.builds(plus, on: solo))
         XCTAssertFalse(PlanCards.builds(item("other", ["Something else", "And more"]), on: solo), "not built on it: all its lines, no heading")
+        // The one line allowed missing is the plan below's credits line, never another.
+        XCTAssertFalse(PlanCards.builds(item("nocoach", ["500 credits a month for your tafs' runs", "Packs on top"]), on: solo),
+                       "a plan missing Coach doesn't build on Solo")
+        XCTAssertTrue(PlanCards.builds(item("same", solo.included), on: solo))
         let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
         let usage = try! String(contentsOf: views.appendingPathComponent("UsageView.swift"), encoding: .utf8)
         XCTAssertTrue(usage.contains("if buy.solo || buy.tiers, model.usage?.store != nil {"), "Change plan on a plan: KIFF's tiers offer, not only Solo's")

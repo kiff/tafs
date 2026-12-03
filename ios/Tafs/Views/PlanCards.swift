@@ -53,8 +53,8 @@ struct PlanCards: View {
                 Group {
                     if let perMonth = offering.words.perMonth {
                         Text(verbatim: perMonth)
-                    } else {
-                        Text(Words.Billing.pricePer(price: product.displayPrice, period: product.subscription?.period ?? Words.Usage.month))
+                    } else if let period = product.subscription?.period {
+                        Text(Words.Billing.pricePer(price: product.displayPrice, period: period))
                     }
                 }
                 .scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
@@ -81,11 +81,13 @@ struct PlanCards: View {
     }
 
     /// Whether a plan builds on the one before it, so its card can say "Everything in {before}, plus:": every line KIFF
-    /// gives the plan before is this plan's too, but at most one, the one a larger plan replaces (its credits a month).
-    /// Otherwise the card lists all this plan includes, with no heading.
+    /// gives the plan before is this plan's too, but its credits line (the included line that starts with KIFF's own
+    /// `line` for it, "500 credits a month…"), which a larger plan replaces. Otherwise the card lists all this plan
+    /// includes, with no heading.
     static func builds(_ plan: Offering.Item, on before: Offering.Item) -> Bool {
         let has = Set(plan.included)
-        return !before.included.isEmpty && before.included.filter { !has.contains($0) }.count <= 1
+        let missing = before.included.filter { !has.contains($0) }
+        return !before.included.isEmpty && missing.allSatisfy { $0.hasPrefix(before.line) } && missing.count <= 1
     }
 
     /// What a card lists after "Everything in …, plus:": all it includes for the first plan; after it, only the lines KIFF
@@ -125,7 +127,8 @@ struct PlanCards: View {
             }
             .buttonStyle(PrimaryButtonStyle())
             .confirming()
-            .disabled(purchases.busy)
+            // While the last read of KIFF's offering failed, the plans shown may be out of date: Read again first.
+            .disabled(purchases.busy || model.offeringError != nil)
             .accessibilityIdentifier("plans.buy.\(plan.id)")
             Text(Words.Plans.cancelAnytime).scaledFont(12).foregroundColor(Theme.dim)
                 .frame(maxWidth: .infinity)
