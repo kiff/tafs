@@ -5362,7 +5362,10 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "drive_upload_file_d1aa" }] } as Mandate];
     const get = coach.get;
     coach.get = async () => { throw new Error("store down"); };
+    const askedBefore = asked.length;
     expect((await go("POST", `/v1/tafs/${RAE}/versions/${bare}/live`)).status).toBe(200);
+    // Nor is planque asked whose its places' tools are.
+    expect(asked.length).toBe(askedBefore);
     // A buying taf's profile that can't be read refuses it.
     w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }, { action: "drive_upload_file_d1aa" }] } as Mandate];
     expect((await go("POST", `/v1/tafs/${RAE}/versions/${placed}/live`)).status).toBe(503);
