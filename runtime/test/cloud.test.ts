@@ -28,7 +28,7 @@ import { stepWhyKey } from "../src/cloud/steps.js";
 import { connectsToday } from "../src/cloud/recipes.js";
 import { COACH_SKILLS } from "../src/coach-skills.js";
 
-const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"] };
+const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"], approval_mode: "key" };
 const VIEWER = { ...ME, capabilities: ["read"] };
 const OWNER = { ...ME, subject: "u_owner", capabilities: ["read", "cards.manage", "account.delete"] };
 const AGENT_KEY = { tenant_id: "t_acme", subject: "k_1", api_key: true, agent_id: "rae", capabilities: ["actions.propose"] };
@@ -291,7 +291,7 @@ function depsOf(w: World): Deps {
     apns: { send: async (d, n) => { w.pushed.push({ token: d.token, n }); return "sent" as const; } },
     forward: async () => undefined,
     sleep: async () => undefined,
-    fetch: kiff({ ana: ME, viewer: VIEWER, owner: OWNER, ana_paris: { ...ME, time_zone: "Europe/Paris" }, ana_device: { ...ME, device_session: true }, ana_co: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company" }, ana_me: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal" }, viewer_paris: { ...VIEWER, time_zone: "Europe/Paris" }, key_rae: AGENT_KEY, key_other: { ...AGENT_KEY, tenant_id: "t_other" }, key_unbound: { ...AGENT_KEY, agent_id: "" }, key_setup: { ...AGENT_KEY, agent_id: "setup-acme", capabilities: [] } }, w.drafts, w.claimed, w.account,
+    fetch: kiff({ ana: ME, viewer: VIEWER, owner: OWNER, ana_paris: { ...ME, time_zone: "Europe/Paris" }, ana_device: { ...ME, device_session: true }, ana_view: { ...ME, device_session: true, approval_mode: "view", device_id: "dev_ipad", device_platform: "ios" }, ana_nomode: { ...ME, approval_mode: undefined }, ana_passkey: { ...ME, device_session: true, approval_mode: "passkey" }, ana_co: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company" }, ana_me: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal" }, viewer_paris: { ...VIEWER, time_zone: "Europe/Paris" }, key_rae: AGENT_KEY, key_other: { ...AGENT_KEY, tenant_id: "t_other" }, key_unbound: { ...AGENT_KEY, agent_id: "" }, key_setup: { ...AGENT_KEY, agent_id: "setup-acme", capabilities: [] } }, w.drafts, w.claimed, w.account,
       () => [...[...w.tafs.held.values()].map((t) => t.kiffAgent), ...w.account.mandates.map((m) => m.subject), ...w.account.held.map((h) => h.subject)]),
     newID: () => w.newIDs.shift() ?? "taf-ffffffffffffffffffff",
     events: {
@@ -4287,6 +4287,12 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(w.account.trials).toBe(asked);
     // Install: /live's rule for a version with no Card draft, then the trial ends with no counts.
     await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2 } });
+    // Never from a view-only device, nor a session KIFF names no approval mode for: the trial stays open, nothing goes live.
+    for (const token of ["ana_view", "ana_nomode"]) {
+      expect(await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token })).toMatchObject({ status: 403,
+        body: { code: "view_only", error: "This device can only view, so nothing was done. Do it on a device that approves, or add this one from that device." } });
+    }
+    expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(1);
     expect(await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana" })).toMatchObject({ status: 200, body: { live: 2, ended: { why: "installed", calls: 0 } } });
     expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(2);
 
@@ -4730,6 +4736,47 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       const asks = asked.length;
       expect(JSON.parse((await install()).body)).toEqual({ live: 2 });
       expect(asked.length).toBe(asks);
+    } finally {
+      if (was === undefined) delete process.env.TAFS_SIGNED_VERSION; else process.env.TAFS_SIGNED_VERSION = was;
+    }
+  });
+
+  // A tap is the approving device's own act. A view-only device (or a session KIFF names no approval mode for) installs
+  // nothing, tap or signed, whatever TAFS_SIGNED_VERSION says; a device that approves, with a key or a passkey, installs.
+  it("installs a version on a tap only from a session that approves, whatever TAFS_SIGNED_VERSION says", async () => {
+    const w = world();
+    w.agents.versions.set(`t_acme|${RAE}`, [
+      { n: 1, note: "Started by Setup", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+      { n: 2, note: "Searches with the shop's own address", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false },
+    ]);
+    const live = definition(RAE, jobOf(w.tafs.held.get(`t_acme#${RAE}`)!));
+    w.agents.versionDefs.set(`t_acme|${RAE}|2`, { ...live, tenant: "t_acme", id: RAE, version: 2, instructions: `${live.instructions} Search with the shop's own address.` } as never);
+    await w.agents.api.putAgent("t_acme", RAE, { ...live, version: 1 } as never);
+    w.account.connections = [{ name: "list_orders_aaa1", read_only: true }, { name: "browse_open_aaa1" }] as never;
+    // Words only, its one write held every time: a tap.
+    w.account.mandates = [
+      { id: "card_open", subject: "rae", active: true, on_exceed: "owner", grants: [{ action: "browse_open_aaa1" }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] },
+      { id: "card_read", subject: "rae", active: true, on_exceed: "owner", grants: [{ action: "list_orders_aaa1" }], aggregates: [{ quantity: "count", limit: 50, window: "calendar_day" }] },
+    ] as never;
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" })).body.change).toMatchObject({ confirm: "tap" });
+    const liveN = () => w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n;
+    const was = process.env.TAFS_SIGNED_VERSION;
+    try {
+      for (const flag of [undefined, "on"]) {
+        if (flag === undefined) delete process.env.TAFS_SIGNED_VERSION; else process.env.TAFS_SIGNED_VERSION = flag;
+        for (const token of ["ana_view", "ana_nomode"]) {
+          const r = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token, headers: { "accept-language": "fr" } });
+          expect(r).toMatchObject({ status: 403, body: { code: "view_only", error: wordsIn("fr").approval_sign_view_only } });
+          // Signed or not: the session is what's refused, before any signature is read.
+          expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token, headers: { "kiff-device-signature": "t=2026-11-29T08:00:30Z,v1=sig" } })).body).toMatchObject({ code: "view_only" });
+          expect(liveN()).toBe(1);
+        }
+      }
+      // A device that approves, with its key or a passkey: the tap installs.
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana" })).body).toEqual({ live: 2 });
+      await w.agents.api.switchVersion("t_acme", RAE, 1);
+      await w.agents.api.putAgent("t_acme", RAE, { ...live, version: 1 } as never);
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana_passkey" })).body).toEqual({ live: 2 });
     } finally {
       if (was === undefined) delete process.env.TAFS_SIGNED_VERSION; else process.env.TAFS_SIGNED_VERSION = was;
     }

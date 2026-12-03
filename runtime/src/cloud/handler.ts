@@ -2655,6 +2655,9 @@ async function removalSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps:
   console.log(JSON.stringify({ event: "taf_remove", signed: true, taf: taf.id }));
 }
 
+/** The sessions that may install a version, as KIFF's `/me` names how they approve: never `view`, never none. */
+const APPROVING_MODES = new Set(["key", "passkey", "device_key"]);
+
 /**
  * A version with no Card to confirm goes live on a plain tap only when its change allows one (versionChangeOf, worked
  * out at that moment). Otherwise its POST to …/live comes signed by the phone (KIFF-Device-Signature, or a computer's
@@ -2662,9 +2665,17 @@ async function removalSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps:
  * taken once (`checkSigned`), as a removal is. Until every app signs it, an unsigned install still goes live and is
  * logged as such; `TAFS_SIGNED_VERSION=on` then refuses it (403, `signature_required`). A signature that's there but
  * isn't theirs is refused either way.
+ *
+ * Before any of that, the session itself must be one that approves, as KIFF's `/me` says (`approval_mode` key, passkey or
+ * device_key): a view-only device, or a session KIFF names no mode for, installs nothing, tap or signed, whatever
+ * `TAFS_SIGNED_VERSION` says (403, `view_only`). A tap is the approving device's own act, never a viewer's.
  */
 async function versionSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, change: VersionChange, deps: Deps): Promise<void> {
-  const log = (signed: boolean | "tap") => console.log(JSON.stringify({ event: "version_install", signed, kind: change.kind, taf: taf.id, n }));
+  const log = (signed: boolean | "tap" | "view_only") => console.log(JSON.stringify({ event: "version_install", signed, kind: change.kind, taf: taf.id, n }));
+  if (!APPROVING_MODES.has(me.approvalMode ?? "")) {
+    log("view_only");
+    throw new HTTPError(403, wordsIn(langOf(event)).approval_sign_view_only, { code: "view_only" });
+  }
   if (change.confirm === "tap") return log("tap");
   const { signature, passkey } = signedBy(event);
   if (!signature && !passkey) {
