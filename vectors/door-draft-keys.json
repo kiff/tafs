@@ -42,11 +42,11 @@
     { "name": "an enum's value with an embedding", "set": { "/body/draft/fields/1/values/0": "\u202adamaged" }, "ok": false },
     { "name": "an outcome with a byte order mark", "set": { "/body/draft/outcomes/0": "\ufeffrefunded" }, "ok": false },
     { "name": "a name with a soft hyphen", "set": { "/body/draft/name": "Order sys\u00adtem" }, "ok": false },
-    { "name": "a name with a line feed: a second line drawn as if the Card's", "set": { "/body/draft/name": "Order\nUp to €1000 a day" }, "ok": false },
+    { "name": "a name with a line feed: a second line drawn as if the Card's", "set": { "/body/draft/name": "Order\nUp to \u20ac1000 a day" }, "ok": false },
     { "name": "a field's name with an escape", "set": { "/body/draft/fields/0/name": "order\u001b[2J" }, "ok": false },
     { "name": "a job with a null", "set": { "/body/draft/job": "Check the return\u0000" }, "ok": false },
-    { "name": "an outcome with a line separator", "set": { "/body/draft/outcomes/0": "refunded refused" }, "ok": false },
-    { "name": "an enum's value with a paragraph separator", "set": { "/body/draft/fields/1/values/0": "damaged " }, "ok": false },
+    { "name": "an outcome with a line separator", "set": { "/body/draft/outcomes/0": "refunded\u2028refused" }, "ok": false },
+    { "name": "an enum's value with a paragraph separator", "set": { "/body/draft/fields/1/values/0": "damaged\u2029" }, "ok": false },
     { "name": "a name with a joiner, as an emoji sequence writes it", "set": { "/body/draft/name": "Order system \ud83d\udc69\u200d\ud83d\udcbb" }, "ok": true },
     { "name": "a job with a non-joiner, as Persian writes it", "set": { "/body/draft/job": "\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645" }, "ok": true }
   ]
