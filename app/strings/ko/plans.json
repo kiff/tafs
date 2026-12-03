@@ -1,0 +1,8 @@
+{
+  "plans.buy_web": "kiff.dev에서 구매",
+  "plans.choose_price": "{plan} 선택 · 월 {price}",
+  "plans.compare": "요금제 비교",
+  "plans.current": "현재 요금제",
+  "plans.per_thousand": "크레딧 {thousand}개당 {price}",
+  "plans.what_you_get": "포함 내용"
+}

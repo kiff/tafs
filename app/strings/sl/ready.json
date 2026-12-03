@@ -1,0 +1,18 @@
+{
+  "ready.alerts_desktop": "Vklopite opozorila v aplikaciji tafs v telefonu.",
+  "ready.alerts_why": "Da takoj veste, ko taf potrebuje vaš da.",
+  "ready.app": "Povežite svojo prvo aplikacijo",
+  "ready.app_why": "Vaš helpdesk, trgovina, pošta ali CRM: tam, kjer je delo.",
+  "ready.card": "Podpišite prvo Card",
+  "ready.card_why": "Kaj taf naredi sam, kaj najprej vpraša in česa nikoli ne naredi.",
+  "ready.computer": "Dodajte računalnik",
+  "ready.job": "Povejte Coachu prvo opravilo",
+  "ready.job_why": "Z lastnimi besedami ali izberite pripravljeno.",
+  "ready.leaves": "Seznam izgine z začetnega zaslona, ko so vsi koraki opravljeni ali ko ga skrijete.",
+  "ready.optional": "Izbirno: dodajte Chrome, računalnik ali uro",
+  "ready.plan_why": "Krediti za UI vaših tafov, vsak mesec.",
+  "ready.progress": "Opravljeno {done} od {total}",
+  "ready.review": "Preglejte",
+  "ready.title": "Pripravite tafs",
+  "ready.watch": "Vprašajte nekaj z ure"
+}

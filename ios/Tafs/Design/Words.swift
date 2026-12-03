@@ -122,6 +122,28 @@ enum Words {
         /// With sound
         static var withSound: String { Words.line("alert.with_sound") }
     }
+    enum AlertsIntro {
+        /// Your tafs ask before anything big. Alerts are how they reach you.
+        static var lead: String { Words.line("alerts_intro.lead") }
+        /// No ads and no marketing, ever. Only your tafs' work and your account.
+        static var noAds: String { Words.line("alerts_intro.no_ads") }
+        /// Your phone asks next. You can change this any time in Settings.
+        static var phoneAsks: String { Words.line("alerts_intro.phone_asks") }
+        /// Needs you, right away
+        static var rightAway: String { Words.line("alerts_intro.right_away") }
+        /// A refund, a reship, a reply that promises money: you hear the moment it needs your yes. No answer means no, so the job waits.
+        static var rightAwayBody: String { Words.line("alerts_intro.right_away_body") }
+        /// When a job is stuck
+        static var stuck: String { Words.line("alerts_intro.stuck") }
+        /// An app stops answering or a sign-in runs out: you know first.
+        static var stuckBody: String { Words.line("alerts_intro.stuck_body") }
+        /// Turn on alerts, so nothing waits on you
+        static var title: String { Words.line("alerts_intro.title") }
+        /// See it on your watch
+        static var watch: String { Words.line("alerts_intro.watch") }
+        /// Your watch shows what needs you; you approve on your phone. With alerts off it still updates, but it can't alert you.
+        static var watchBody: String { Words.line("alerts_intro.watch_body") }
+    }
     enum App {
         /// tafs
         static var name: String { Words.line("app.name") }
@@ -3506,6 +3528,20 @@ enum Words {
         /// Uses no taf yet
         static var usesNone: String { Words.line("people.uses_none") }
     }
+    enum Plans {
+        /// Buy on kiff.dev
+        static var buyWeb: String { Words.line("plans.buy_web") }
+        /// Choose {plan} · {price} a month
+        static func choosePrice(plan: String, price: String) -> String { Words.line("plans.choose_price", plan, price) }
+        /// Compare plans
+        static var compare: String { Words.line("plans.compare") }
+        /// Current plan
+        static var current: String { Words.line("plans.current") }
+        /// {price} per {thousand} credits
+        static func perThousand(price: String, thousand: String) -> String { Words.line("plans.per_thousand", price, thousand) }
+        /// What you get
+        static var whatYouGet: String { Words.line("plans.what_you_get") }
+    }
     enum Purchase {
         /// This purchase can't be read, so it can't be approved.
         static var unreadable: String { Words.line("purchase.unreadable") }
@@ -3531,6 +3567,40 @@ enum Words {
         static var openTaf: String { Words.line("push.open_taf") }
         /// Open Plan & usage to see.
         static var openUsage: String { Words.line("push.open_usage") }
+    }
+    enum Ready {
+        /// Turn alerts on in the tafs app on your phone.
+        static var alertsDesktop: String { Words.line("ready.alerts_desktop") }
+        /// So you know at once when a taf needs your yes.
+        static var alertsWhy: String { Words.line("ready.alerts_why") }
+        /// Connect your first app
+        static var app: String { Words.line("ready.app") }
+        /// Your helpdesk, shop, mail or CRM: where the work is.
+        static var appWhy: String { Words.line("ready.app_why") }
+        /// Sign the first Card
+        static var card: String { Words.line("ready.card") }
+        /// What the taf does alone, asks first, and never does.
+        static var cardWhy: String { Words.line("ready.card_why") }
+        /// Add your computer
+        static var computer: String { Words.line("ready.computer") }
+        /// Tell Coach the first job
+        static var job: String { Words.line("ready.job") }
+        /// In your own words, or pick a ready-made one.
+        static var jobWhy: String { Words.line("ready.job_why") }
+        /// The checklist leaves Home once every step is done, or when you hide it.
+        static var leaves: String { Words.line("ready.leaves") }
+        /// Optional: add Chrome, your computer or your watch
+        static var optional: String { Words.line("ready.optional") }
+        /// Credits for your tafs' AI each month.
+        static var planWhy: String { Words.line("ready.plan_why") }
+        /// {done} of {total} done
+        static func progress(done: String, total: String) -> String { Words.line("ready.progress", done, total) }
+        /// Review
+        static var review: String { Words.line("ready.review") }
+        /// Get tafs ready
+        static var title: String { Words.line("ready.title") }
+        /// Ask something from your watch
+        static var watch: String { Words.line("ready.watch") }
     }
     enum Receipt {
         /// Approved once by {who}

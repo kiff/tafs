@@ -1,0 +1,18 @@
+{
+  "ready.alerts_desktop": "Zapnite upozornenia v aplikácii tafs v telefóne.",
+  "ready.alerts_why": "Aby ste hneď vedeli, keď taf potrebuje vaše áno.",
+  "ready.app": "Pripojte svoju prvú aplikáciu",
+  "ready.app_why": "Váš helpdesk, e-shop, e-mail alebo CRM: tam, kde je práca.",
+  "ready.card": "Podpíšte prvú Card",
+  "ready.card_why": "Čo taf robí sám, na čo sa najprv opýta a čo nikdy neurobí.",
+  "ready.computer": "Pridať počítač",
+  "ready.job": "Povedzte Coachovi prvú úlohu",
+  "ready.job_why": "Vlastnými slovami, alebo vyberte hotovú.",
+  "ready.leaves": "Zoznam zmizne z Domov, keď sú všetky kroky hotové, alebo keď ho skryjete.",
+  "ready.optional": "Voliteľné: pridajte Chrome, počítač alebo hodinky",
+  "ready.plan_why": "Kredity pre AI vašich tafov, každý mesiac.",
+  "ready.progress": "Hotovo {done} z {total}",
+  "ready.review": "Skontrolovať",
+  "ready.title": "Pripravte tafs",
+  "ready.watch": "Požiadajte o niečo z hodiniek"
+}

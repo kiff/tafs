@@ -1,0 +1,18 @@
+{
+  "ready.alerts_desktop": "Aktifkan peringatan di aplikasi tafs di ponsel Anda.",
+  "ready.alerts_why": "Agar Anda langsung tahu saat taf membutuhkan persetujuan Anda.",
+  "ready.app": "Hubungkan aplikasi pertama Anda",
+  "ready.app_why": "Helpdesk, toko, email, atau CRM Anda: tempat pekerjaannya berada.",
+  "ready.card": "Tanda tangani Card pertama",
+  "ready.card_why": "Apa yang dilakukan taf sendiri, apa yang ditanyakan dulu, dan apa yang tidak pernah dilakukan.",
+  "ready.computer": "Tambahkan komputer Anda",
+  "ready.job": "Beri tahu Coach pekerjaan pertama",
+  "ready.job_why": "Dengan kata-kata Anda sendiri, atau pilih yang sudah jadi.",
+  "ready.leaves": "Daftar ini hilang dari Beranda setelah semua langkah selesai, atau saat Anda menyembunyikannya.",
+  "ready.optional": "Opsional: tambahkan Chrome, komputer, atau jam tangan Anda",
+  "ready.plan_why": "Kredit untuk AI tafs Anda, setiap bulan.",
+  "ready.progress": "{done} dari {total} selesai",
+  "ready.review": "Tinjau",
+  "ready.title": "Siapkan tafs",
+  "ready.watch": "Minta sesuatu dari jam tangan Anda"
+}

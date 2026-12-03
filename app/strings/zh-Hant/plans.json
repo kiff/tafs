@@ -1,0 +1,8 @@
+{
+  "plans.buy_web": "在 kiff.dev 購買",
+  "plans.choose_price": "選擇 {plan} · 每月 {price}",
+  "plans.compare": "比較方案",
+  "plans.current": "目前方案",
+  "plans.per_thousand": "每 {thousand} 點 {price}",
+  "plans.what_you_get": "包含內容"
+}

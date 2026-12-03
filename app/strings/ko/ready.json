@@ -1,0 +1,18 @@
+{
+  "ready.alerts_desktop": "휴대폰의 tafs 앱에서 알림을 켜세요.",
+  "ready.alerts_why": "taf에 내 승인이 필요할 때 바로 알 수 있도록.",
+  "ready.app": "첫 앱 연결하기",
+  "ready.app_why": "헬프데스크, 쇼핑몰, 메일, CRM 등 일이 있는 곳.",
+  "ready.card": "첫 Card에 서명하기",
+  "ready.card_why": "taf가 혼자 하는 일, 먼저 묻는 일, 절대 하지 않는 일.",
+  "ready.computer": "컴퓨터 추가",
+  "ready.job": "Coach에게 첫 작업 알려주기",
+  "ready.job_why": "직접 설명하거나 준비된 작업을 고르세요.",
+  "ready.leaves": "모든 단계를 마치거나 숨기면 체크리스트가 홈에서 사라집니다.",
+  "ready.optional": "선택: Chrome, 컴퓨터 또는 시계 추가",
+  "ready.plan_why": "매월 taf의 AI에 쓰는 크레딧.",
+  "ready.progress": "{total}개 중 {done}개 완료",
+  "ready.review": "검토",
+  "ready.title": "tafs 준비하기",
+  "ready.watch": "시계에서 무언가 요청하기"
+}
