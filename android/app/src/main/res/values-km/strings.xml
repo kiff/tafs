@@ -117,7 +117,6 @@
     <string name="approval_security_key_add_plug_in">សូមដោតកូនសោរបស់អ្នក ដើម្បីបន្ថែមវា។</string>
     <string name="approval_security_key_add_skip">គ្មានកូនសោទេ? សូមអនុម័តលើទូរសព្ទវិញ៖ ពេលកុំព្យូទ័រនេះត្រូវការការយល់ព្រមពីអ្នក ទូរសព្ទរបស់អ្នកនឹងសុំស្នាមម្រាមដៃ ឬមុខរបស់អ្នក។</string>
     <string name="approval_security_key_add_title">បន្ថែមសោសុវត្ថិភាពរបស់អ្នកទៅកុំព្យូទ័រនេះ</string>
-    <string name="approval_security_key_add_title_optional">សោសុវត្ថិភាពសម្រាប់កុំព្យូទ័រនេះ (មិនចាំបាច់)</string>
     <string name="approval_security_key_add_what">សោសុវត្ថិភាពគឺជាកូនសោ USB តូចមួយ ដូចជា YubiKey ដែលប្រើសម្រាប់អនុម័តនៅលើកុំព្យូទ័រនេះ។ វាមិនចាំបាច់ទេ។</string>
     <string name="approval_security_key_before">នេះត្រូវការសោសុវត្ថិភាពរបស់អ្នក៖ %1$s។ ដោតវា ចុចវា ហើយបញ្ចូល PIN របស់វា។</string>
     <string name="approval_security_key_enter_pin">បញ្ចូល PIN នៃសោសុវត្ថិភាពរបស់អ្នក។ tafs សុំវារាល់ពេល ហើយមិនដែលរក្សាទុកទេ។</string>
@@ -616,7 +615,6 @@
     <string name="chrome_offered_title">ផ្គូផ្គង Chrome នេះឬ?</string>
     <string name="chrome_only_yours">ផ្គូផ្គងតែ Chrome នៅលើកុំព្យូទ័រដែលអ្នកកំពុងប្រើប៉ុណ្ណោះ។</string>
     <string name="chrome_pair">ផ្គូផ្គង Chrome</string>
-    <string name="chrome_pair_camera_off">tafs មិនអាចប្រើកាមេរ៉ាបានទេ។ សូមអនុញ្ញាតក្នុងការកំណត់ ឬវាយលេខកូដ។</string>
     <string name="chrome_pair_code_gone">Chrome លែងបង្ហាញលេខកូដនោះហើយ។ សូមបង្ហាញលេខកូដថ្មី រួចស្កេនវា។</string>
     <string name="chrome_pair_ended">គ្មានអ្វីត្រូវបានផ្គូផ្គងទេ។ ដើម្បីសាកម្តងទៀត សូមបង្ហាញលេខកូដថ្មីក្នុង Chrome។</string>
     <string name="chrome_pair_match_no">ទេ</string>
@@ -2420,7 +2418,6 @@
     <string name="sign_in_pair_new_code">លេខកូដនោះបានផុតកំណត់ ដូច្នេះនេះជាលេខកូដថ្មី។</string>
     <string name="sign_in_pair_no_key">%1$s នេះមិនអាចកាន់កូនសោបានទេ ដូច្នេះមិនអាចផ្គូផ្គងបានទេ។ ចូលដោយ KIFF ជំនួសវិញ។</string>
     <string name="sign_in_pair_prompt">ផ្គូផ្គង %1$s នេះជាមួយទូរសព្ទផ្សេងរបស់អ្នក</string>
-    <string name="sign_in_pair_start">ចូលដោយទូរសព្ទផ្សេងរបស់អ្នក</string>
     <string name="sign_in_pair_waiting">កំពុងរង់ចាំទូរសព្ទផ្សេងរបស់អ្នក…</string>
     <string name="sign_in_relink_code_expired">លេខកូដបានផុតកំណត់មុនពេលវាត្រូវបានអនុម័តក្នុងកម្មវិធីរុករករបស់អ្នក។ សូមព្យាយាមម្តងទៀត។</string>
     <string name="sign_in_relink_didnt_take">ទូរសព្ទនេះនៅតែមិនអាចអនុម័តបានទេ។ សូមព្យាយាមម្តងទៀត ឬចូលម្តងទៀតក្នុងការកំណត់។</string>

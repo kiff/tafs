@@ -25,7 +25,6 @@
   "sign_in.pair_new_code": "Bu kodun vaxtı bitdi, ona görə yenisi budur.",
   "sign_in.pair_no_key": "Bu {device} açar saxlaya bilmir, ona görə cütləşdirilə bilməz. Əvəzində KIFF ilə daxil olun.",
   "sign_in.pair_prompt": "Bu {device} digər telefonunuzla cütləşdirin",
-  "sign_in.pair_start": "Digər telefonunuzla daxil olun",
   "sign_in.pair_waiting": "Digər telefonunuz gözlənilir…",
   "sign_in.relink.code_expired": "Kodun vaxtı brauzerinizdə təsdiq olunmamışdan əvvəl bitdi. Yenidən cəhd edin.",
   "sign_in.relink.didnt_take": "Bu telefon hələ də təsdiq edə bilmir. Yenidən cəhd edin və ya Parametrlərdə yenidən daxil olun.",

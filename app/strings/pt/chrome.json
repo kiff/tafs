@@ -15,7 +15,6 @@
   "chrome.offered_title": "Associar este Chrome?",
   "chrome.only_yours": "Associe apenas um Chrome num computador à sua frente.",
   "chrome.pair": "Associar um Chrome",
-  "chrome.pair_camera_off": "O tafs não pode usar a câmara. Permita-o em Definições ou escreva o código.",
   "chrome.pair_code_gone": "O Chrome já não mostra esse código. Mostre um novo e leia-o.",
   "chrome.pair_ended": "Nada foi associado. Para tentar de novo, mostre um novo código no Chrome.",
   "chrome.pair_match_no": "Não",

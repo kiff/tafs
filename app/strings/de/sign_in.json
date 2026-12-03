@@ -25,7 +25,6 @@
   "sign_in.pair_new_code": "Der Code ist abgelaufen, hier ist ein neuer.",
   "sign_in.pair_no_key": "Dieses {device} kann keinen Schlüssel halten und lässt sich daher nicht koppeln. Melde dich stattdessen mit KIFF an.",
   "sign_in.pair_prompt": "Dieses {device} mit deinem anderen Telefon koppeln",
-  "sign_in.pair_start": "Mit deinem anderen Telefon anmelden",
   "sign_in.pair_waiting": "Wartet auf dein anderes Telefon…",
   "sign_in.relink.code_expired": "Der Code ist abgelaufen, bevor er in deinem Browser genehmigt wurde. Versuch es erneut.",
   "sign_in.relink.didnt_take": "Dieses Telefon kann immer noch nicht genehmigen. Versuch es erneut oder melde dich in den Einstellungen erneut an.",

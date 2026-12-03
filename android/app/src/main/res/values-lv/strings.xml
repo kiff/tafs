@@ -119,7 +119,6 @@
     <string name="approval_security_key_add_plug_in">Pievieno atslēgu, lai to pievienotu.</string>
     <string name="approval_security_key_add_skip">Nav atslēgas? Apstiprini tālrunī: kad šim datoram vajag tavu piekrišanu, tālrunis prasa pirksta nospiedumu vai seju.</string>
     <string name="approval_security_key_add_title">Pievieno savu drošības atslēgu šim datoram</string>
-    <string name="approval_security_key_add_title_optional">Drošības atslēga šim datoram (nav obligāta)</string>
     <string name="approval_security_key_add_what">Drošības atslēga ir neliela USB atslēga, piemēram, YubiKey, ar ko apstiprināt šajā datorā. Tā nav obligāta.</string>
     <string name="approval_security_key_before">Tam vajadzīga tava drošības atslēga: %1$s. Pievieno to, pieskaries tai un ievadi tās PIN.</string>
     <string name="approval_security_key_enter_pin">Ievadi savas drošības atslēgas PIN. tafs to prasa katru reizi un nekad neglabā.</string>
@@ -682,7 +681,6 @@
     <string name="chrome_offered_title">Savienot šo Chrome pārī?</string>
     <string name="chrome_only_yours">Savieno pārī tikai Chrome datorā, pie kura tu tagad esi.</string>
     <string name="chrome_pair">Savienot Chrome pārī</string>
-    <string name="chrome_pair_camera_off">tafs nevar izmantot kameru. Atļauj to iestatījumos vai ievadi kodu.</string>
     <string name="chrome_pair_code_gone">Chrome vairs nerāda šo kodu. Parādi jaunu kodu un noskenē to.</string>
     <string name="chrome_pair_ended">Nekas netika savienots pārī. Lai mēģinātu vēlreiz, parādi pārlūkā Chrome jaunu kodu.</string>
     <string name="chrome_pair_match_no">Nē</string>
@@ -2556,7 +2554,6 @@
     <string name="sign_in_pair_new_code">Tā koda derīgums beidzās, tāpēc šeit ir jauns.</string>
     <string name="sign_in_pair_no_key">Šis %1$s nevar glabāt atslēgu, tāpēc to nevar savienot pārī. Tā vietā pieraksties ar KIFF.</string>
     <string name="sign_in_pair_prompt">Savieno šo ierīci (%1$s) pārī ar savu otru tālruni</string>
-    <string name="sign_in_pair_start">Pierakstīties ar savu otru tālruni</string>
     <string name="sign_in_pair_waiting">Gaida tavu otru tālruni…</string>
     <string name="sign_in_relink_code_expired">Koda derīgums beidzās, pirms tas tika apstiprināts tavā pārlūkā. Mēģini vēlreiz.</string>
     <string name="sign_in_relink_didnt_take">Šis tālrunis joprojām nevar apstiprināt. Mēģini vēlreiz vai vēlreiz pieraksties iestatījumos.</string>

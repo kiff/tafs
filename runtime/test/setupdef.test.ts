@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { COACH_SKILLS } from "../src/coach-skills.js";
-import { PLANQUE, SETUP_BUDGET_CENTS, SETUP_EFFORT, SETUP_INSTRUCTIONS, SETUP_MODEL, SETUP_PRICE, SETUP_SPEED, setupDefinition } from "../src/cloud/setupdef.js";
+import { PLANQUE, SETUP_BUDGET_CENTS, SETUP_EFFORT, SETUP_CORE, SETUP_MODEL, SETUP_PRICE, SETUP_SPEED, setupDefinition } from "../src/cloud/setupdef.js";
 
 /** Coach's know-how as a whole: the core and every skill (the Coach skills design), where a line is pinned wherever it lives. */
-const COACH_TEXT = [SETUP_INSTRUCTIONS, ...COACH_SKILLS.map((s) => s.body)].join("\n");
+const COACH_TEXT = [SETUP_CORE, ...COACH_SKILLS.map((s) => s.body)].join("\n");
 import { definition, KIFF_GATEWAY, MODEL } from "../src/cloud/tafdef.js";
 import { jobById } from "../src/jobs.js";
 
@@ -26,7 +26,7 @@ describe("Setup's definition on kiff/agents", () => {
 
   // The owner's first words came after every tool turn, about 22 s on 5 Nov: one short line first.
   it("says what it's doing in one short line before its first tool, then nothing until its message", () => {
-    const core = SETUP_INSTRUCTIONS.replace(/\s+/g, " ");
+    const core = SETUP_CORE.replace(/\s+/g, " ");
     expect(core).toContain("When a reply will use tools, first write one short line in their language saying what you're doing now");
     expect(core).toContain("then write nothing more until your message.");
     expect(core).toContain("never the names of your tools or KIFF's and planque's parts");
@@ -37,7 +37,7 @@ describe("Setup's definition on kiff/agents", () => {
   // desk…") and in Spanish (Eval 43652011201's invoices: "Miro la API de facturación…"): the rule's one example of
   // that line was Spanish, and the line is written before anything else is read. The owner's last message sets it.
   it("writes even its first working line in the owner's language, never an example's", () => {
-    const core = SETUP_INSTRUCTIONS.replace(/\s+/g, " ");
+    const core = SETUP_CORE.replace(/\s+/g, " ");
     // Naming one language cued it: on Sonnet the waiting line went out in Spanish to English owners, with no Spanish
     // left in the core but this rule's own example (Eval 44861045509, billing).
     expect(core).toContain("the language they write in, and no other. Their last message sets it, never an example here.");
@@ -303,7 +303,7 @@ describe("Setup's definition on kiff/agents", () => {
     // The owner's iPad test (#95): no device's biometry or screen position, a taf that
     // can find its work, the plan finished, and a day that is the account's day.
     // Face ID is named only to say not to name it.
-    expect(SETUP_INSTRUCTIONS.match(/Face ID/g)?.length).toBe(1);
+    expect(SETUP_CORE.match(/Face ID/g)?.length).toBe(1);
     expect(flat).not.toContain("approves with Face ID");
     expect(flat).toContain("Don't name how the owner approves (Face ID, Touch ID or a passcode), where a card, the plan or anything else is on the screen (above, below, beside, in the panel) or a button's words");
     expect(flat).toContain("where the work comes from (where customers ask, where meetings get booked)");

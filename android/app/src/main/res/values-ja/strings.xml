@@ -117,7 +117,6 @@
     <string name="approval_security_key_add_plug_in">追加するには、キーを差し込んでください。</string>
     <string name="approval_security_key_add_skip">キーがない場合は、代わりにスマートフォンで承認してください。このコンピュータで承認が必要になると、スマートフォンが指紋または顔を求めます。</string>
     <string name="approval_security_key_add_title">このコンピュータにセキュリティキーを追加</string>
-    <string name="approval_security_key_add_title_optional">このコンピュータ用のセキュリティキー（任意）</string>
     <string name="approval_security_key_add_what">セキュリティキーは、YubiKeyなどの小さなUSBキーで、このコンピュータでの承認に使います。使うかどうかは任意です。</string>
     <string name="approval_security_key_before">この操作にはセキュリティキーが必要です：%1$s。キーを差し込み、タッチして、PIN を入力してください。</string>
     <string name="approval_security_key_enter_pin">セキュリティキーのPINを入力してください。tafsは毎回PINを求め、保存することはありません。</string>
@@ -616,7 +615,6 @@
     <string name="chrome_offered_title">このChromeをペアリングしますか？</string>
     <string name="chrome_only_yours">今使っているコンピュータのChromeだけをペアリングしてください。</string>
     <string name="chrome_pair">Chromeをペアリング</string>
-    <string name="chrome_pair_camera_off">tafsはカメラを使えません。設定で許可するか、コードを入力してください。</string>
     <string name="chrome_pair_code_gone">Chromeにそのコードはもう表示されていません。新しいコードを表示してスキャンしてください。</string>
     <string name="chrome_pair_ended">何もペアリングされていません。もう一度試すには、Chromeで新しいコードを表示してください。</string>
     <string name="chrome_pair_match_no">いいえ</string>
@@ -2420,7 +2418,6 @@
     <string name="sign_in_pair_new_code">コードの有効期限が切れたため、新しいコードを表示しています。</string>
     <string name="sign_in_pair_no_key">この%1$sは鍵を保持できないため、ペアリングできません。代わりにKIFFでサインインしてください。</string>
     <string name="sign_in_pair_prompt">この%1$sをもう一台のスマートフォンとペアリング</string>
-    <string name="sign_in_pair_start">もう一台のスマートフォンでサインイン</string>
     <string name="sign_in_pair_waiting">もう一台のスマートフォンを待っています…</string>
     <string name="sign_in_relink_code_expired">ブラウザで承認される前にコードの有効期限が切れました。もう一度お試しください。</string>
     <string name="sign_in_relink_didnt_take">このスマートフォンはまだ承認できません。もう一度試すか、設定からもう一度サインインしてください。</string>

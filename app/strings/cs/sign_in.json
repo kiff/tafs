@@ -25,7 +25,6 @@
   "sign_in.pair_new_code": "Platnost kódu vypršela, tady je nový.",
   "sign_in.pair_no_key": "Toto zařízení ({device}) neumí uložit klíč, takže ho nelze spárovat. Přihlaste se raději přes KIFF.",
   "sign_in.pair_prompt": "Spárovat toto zařízení ({device}) s vaším druhým telefonem",
-  "sign_in.pair_start": "Přihlásit se druhým telefonem",
   "sign_in.pair_waiting": "Čekám na váš druhý telefon…",
   "sign_in.relink.code_expired": "Platnost kódu vypršela dřív, než byl v prohlížeči schválen. Zkuste to znovu.",
   "sign_in.relink.didnt_take": "Tento telefon pořád nemůže schvalovat. Zkuste to znovu, nebo se znovu přihlaste v Nastavení.",
