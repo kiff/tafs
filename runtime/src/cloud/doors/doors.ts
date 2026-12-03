@@ -1633,6 +1633,12 @@ const notAField = (name: string) => NOT_A_FIELD_NAME.has(name) || name.split("_"
 const FIELD_NAME = /^[a-z][a-z0-9_]{0,39}$/;
 
 /**
+ * A character the card can't draw as what was signed (vectors/door-draft-keys.json): a control character, a format
+ * character, or a line or paragraph separator. The zero-width joiner and non-joiner stay, as emoji and Persian need them.
+ */
+const HIDDEN = /(?![\u200C\u200D])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+
+/**
  * The draft the owner approves for an `api` door, checked as tafs cloud keeps it: a name, 1 to 20 flat fields, the job
  * line, 1 to 10 outcomes, and whether the taf's words go back. Anything else is refused, saying which part.
  */
@@ -1642,8 +1648,10 @@ export function apiDraftOf(raw: unknown): APIDraft {
   const d = raw as Record<string, unknown>;
   const name = typeof d.name === "string" ? d.name.trim() : "";
   if (!name || name.length > 80) bad("name is the application's name, up to 80 characters");
+  if (typeof d.name === "string" && HIDDEN.test(d.name)) bad("name has a hidden character the card can't show");
   const job = typeof d.job === "string" ? d.job.trim() : "";
   if (!job || job.length > 1000) bad("job is what the taf does with a request, up to 1,000 characters");
+  if (typeof d.job === "string" && HIDDEN.test(d.job)) bad("job has a hidden character the card can't show");
   if (!Array.isArray(d.fields) || d.fields.length === 0 || d.fields.length > API_DOOR.fields) bad(`fields are 1 to ${API_DOOR.fields}`);
   const fields: APIField[] = [];
   for (const f of d.fields as unknown[]) {
@@ -1661,6 +1669,7 @@ export function apiDraftOf(raw: unknown): APIDraft {
       if (values.length === 0 || values.length > 50 || !values.every((v) => typeof v === "string" && v.trim() && v.length <= 80) || new Set(values).size !== values.length) {
         bad(`${fname}: an enum has 1 to 50 different values, each up to 80 characters`);
       }
+      if ((values as string[]).some((v) => HIDDEN.test(v))) bad(`${fname}: a value has a hidden character the card can't show`);
       fields.push({ name: fname, type: "enum", values: values as string[] });
     } else if (x.type === "number" || x.type === "boolean") fields.push({ name: fname, type: x.type });
     else bad(`${fname}: a type is string, number, boolean or enum`);
