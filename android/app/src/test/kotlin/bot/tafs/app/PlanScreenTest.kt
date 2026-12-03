@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
@@ -18,8 +19,10 @@ import bot.tafs.app.kiff.Offering
 import bot.tafs.app.model.Res
 import bot.tafs.app.views.AccountActions
 import bot.tafs.app.views.PLAN_CARDS
+import bot.tafs.app.views.SOLO_GIVES
 import bot.tafs.app.views.USAGE_PLAN_ROW
 import bot.tafs.app.views.UsageSheet
+import bot.tafs.app.views.packRowTag
 import bot.tafs.app.views.planCardTag
 import java.io.File
 import kotlinx.serialization.json.jsonObject
@@ -86,4 +89,32 @@ class PlanScreenTest {
     compose.onAllNodesWithTag(USAGE_PLAN_ROW).assertCountEquals(0)
     compose.onAllNodesWithTag(PLAN_CARDS).assertCountEquals(0)
   }
+
+  /**
+   * Someone who doesn't manage billing, where KIFF's balance still offers Solo: no plan list, and the old Start Solo button
+   * doesn't come back in its place. Whoever manages billing gets Solo from the cards, never from that button either.
+   */
+  private fun noStartSolo(manages: Boolean) {
+    val usage = KiffClient.json.decodeFromString(
+      bot.tafs.app.kiff.Usage.serializer(),
+      """{"plan":"free","can_add_tasks":true,"store":{"app_account_token":"acct_1","google_solo_product":"solo_monthly",
+        "packs":[{"id":"credits-500","name":"500 credits","line":"500 credits","google_product":"pack_500"}]}}""",
+    )
+    val offersSolo = KiffClient.json.decodeFromString(
+      bot.tafs.app.kiff.Balance.serializer(),
+      """{"balance":{"state":"ok","words":"No plan","buy":{"solo":true,"packs":true}},"plan_line":"No plan"}""",
+    )
+    val base = state.copy(usage = usage, balance = offersSolo, storeProducts = state.storeProducts + mapOf("solo_monthly" to StoreProduct("solo_monthly", "Solo", "€12.49", period = "month"), "pack_500" to StoreProduct("pack_500", "500 credits", "€11.70")))
+    val who = if (manages) base else base.copy(kiffAccount = bot.tafs.app.kiff.Account("t", "s", capabilities = listOf("holds.answer")))
+    compose.setContent { TafsTheme { UsageSheet(who, actions, PlanAndReady(offering = offering("kiff-offering-google"))) {} } }
+    compose.waitForIdle()
+    compose.onAllNodesWithTag(SOLO_GIVES).assertCountEquals(0)
+    compose.onAllNodesWithText("Start Solo", substring = true).assertCountEquals(0)
+    // Packs: only whoever manages billing gets a row. KIFF credits no one else's Google purchase.
+    compose.onAllNodesWithTag(packRowTag("pack_500")).assertCountEquals(if (manages) 1 else 0)
+  }
+
+  @Test fun someoneWhoDoesntManageBillingGetsNoStartSoloAndNoPack() = noStartSolo(manages = false)
+
+  @Test fun whoeverManagesBillingStartsSoloFromTheCardsOnly() = noStartSolo(manages = true)
 }

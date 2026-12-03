@@ -81,7 +81,8 @@ fun UsageSheet(
   LaunchedEffect(Unit) { actions.refreshUsage(); read = true }
   // KIFF's offering (app 1.2), for whoever manages billing: the plan list is theirs on every app, and anyone else reads Plan &
   // usage's own lines (who bills, Ask an admin) and never a card. A KIFF without it, or with no plan listed, keeps the plan rows.
-  val offering = planAndReady.offering?.takeIf { state.mode == Mode.kiff && it.plans.isNotEmpty() && state.managesBilling }
+  val kiffPlans = planAndReady.offering?.takeIf { state.mode == Mode.kiff && it.plans.isNotEmpty() }
+  val offering = kiffPlans?.takeIf { state.managesBilling }
   var plansOpen by remember { mutableStateOf(startOnPlans) }
   if (plansOpen && offering != null) {
     PlansScreen(state, actions, offering, planRowLabel(offering), onClose = { plansOpen = false })
@@ -104,7 +105,10 @@ fun UsageSheet(
         Text("›", style = scaled(20, color = Theme.dim))
       }
     } else if (state.mode == Mode.kiff) usage?.let { PlansPanel(it, state.managesBilling, state, actions) }
-    if (usage != null && state.offersPurchases) BuyPanel(usage, state, actions, soloInCards = offering != null)
+    // Only whoever manages billing buys here: KIFF credits a Google purchase only for them (anyone else's would be charged by
+    // Google and refused by KIFF), so the app doesn't rest on the balance's offer alone. Where KIFF lists plans, Solo is bought
+    // from the cards and never from the old Start Solo button.
+    if (usage != null && state.offersPurchases && state.managesBilling) BuyPanel(usage, state, actions, soloInCards = kiffPlans != null)
     if (state.mode == Mode.kiff) usage?.let { UsageWords.billingLine(it) }?.let { line ->
       Panel {
         Text(line, style = scaled(15, color = Theme.ink))

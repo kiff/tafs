@@ -245,6 +245,9 @@ The owner's approved 1.2 screens, drawn from KIFF's and tafs cloud's reads; the 
 **Choose a plan** (`PlanCards`), on its own screen (`PlansScreen`), where KIFF's offering (`GET /v1/offering?channel=google`,
 `contracts/kiff-offering-*.json`, `KiffClient.offering`) lists plans and the person manages billing; otherwise the plan
 rows as before (`PlansPanel`), and anyone else reads Plan & usage's own lines (who bills, Ask an admin) and no card.
+  Only whoever manages billing gets the buy panel too (packs, and Solo where KIFF lists no plans): KIFF credits a Google
+  purchase only for them, so anyone else's would be charged by Google and refused by KIFF. Where KIFF lists plans, Solo
+  is chosen from the cards, never from the old Start Solo button (`PlanScreenTest`).
 - **Plan & usage keeps one job:** the balance, one **Change plan** row (on one of KIFF's plans) or **Choose a plan** row
   (on none, `planRowLabel`), the packs, who bills and the credits used. The row opens the plans screen, and its back
   returns to Plan & usage. A "Choose a plan" from Coach, a taf's chat or Get tafs ready opens the plans screen straight
