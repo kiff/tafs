@@ -68,7 +68,7 @@ class BrowserStepCardTest {
   @Test fun aPageCantReorderOrHideTheCardsWords() {
     // A label with a right-to-left override and a zero-width mark, and an excerpt past planque's cut.
     val step = held(
-      """{"site":"shop.example","action_words":"Click “‮redrO ecalP‬”​","context":{"text":"${"x".repeat(900)}"}}""",
+      """{"site":"shop.example","action_words":"Click “\u202EredrO ecalP\u202C”\u200B","context":{"text":"${"x".repeat(900)}"}}""",
     ).browser!!
     assertEquals("Click “redrO ecalP”", step.action)
     assertEquals(KiffMapping.BROWSER_EXCERPT_MAX, step.excerpt!!.length)
