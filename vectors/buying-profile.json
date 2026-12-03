@@ -764,7 +764,7 @@
       "company": false,
       "body": {
         "buyer": {
-          "name": "Ana ‮Lind",
+          "name": "Ana \u202eLind",
           "email": "orders@example.com"
         },
         "deliver_to": [
@@ -791,7 +791,7 @@
         },
         "deliver_to": [
           {
-            "line1": "12 rue de la​Paix",
+            "line1": "12 rue de la\u200bPaix",
             "postal_code": "75002",
             "city": "Paris",
             "country": "FR"
@@ -815,7 +815,7 @@
           {
             "line1": "12 rue de la Paix",
             "postal_code": "75002",
-            "city": "Paris Lyon",
+            "city": "Paris\u2028Lyon",
             "country": "FR"
           }
         ],
