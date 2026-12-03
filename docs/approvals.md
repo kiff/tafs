@@ -66,8 +66,8 @@ saying someone who approves on the account answers it (`AppModel.mayAnswerHolds`
 KIFF still refuses an answer for the role (`role_forbidden`), the card says so in words.
 
 Coach's own held call to install a version is answered by installing it from its card:
-the version goes live, then Coach hears. On Android it takes one fingerprint, whose prompt
-says "as Coach asked":
+the version goes live, then Coach hears. On Android the prompt that answers it says "as Coach
+asked":
 
 - **With a Card:** the draft's confirm names the held call
   (`{"version", "hold": {"id", "accounting_version"}}`), and KIFF approves it under the
@@ -76,9 +76,14 @@ says "as Coach asked":
   call is answered as any other once the version is live, behind its own fingerprint. KIFF
   takes the hold only with the approval key, so a confirm signed inside a window has no
   prompt of its own, and the call's is the only one.
-- **Without a Card:** the approval of Coach's call is signed before the version goes live,
-  and sent once it is. Backing out at the prompt leaves the live version and Coach's call
-  as they were.
+- **Without a Card:** two fingerprints, because the approval key signs one message per
+  fingerprint. First the approval of Coach's call ("Use version n of X, as Coach asked"),
+  then the request that makes the version live ("Use version n of X"), signed as every
+  install with no Card draft is ([api.md](api.md), `…/live`). Both are signed before
+  either is sent, and the approval is sent only once the version is live. Backing out at
+  either prompt sends neither: the switch it began is dropped, and the live version and
+  Coach's call stay as they were. iPhone and iPad sign the same live request, then sign the
+  approval under that same confirmation, with no second prompt.
 
 ### How an answer is signed
 
