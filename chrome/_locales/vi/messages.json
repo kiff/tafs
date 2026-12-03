@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "Để các taf của bạn làm việc trong Chrome của bạn, chỉ trên các trang được phép. Bước có rủi ro chờ bạn duyệt trên điện thoại." },
+  "name": { "message": "tafs cho Chrome: các tác tử AI của bạn, cùng ứng dụng tafs" },
+  "description": { "message": "Bạn đồng hành của ứng dụng tafs. Cần ứng dụng tafs trên điện thoại của bạn, tài khoản tafs và một gói." },
   "pair_title": { "message": "Ghép đôi Chrome này với điện thoại của bạn" },
   "pair_qr_body": { "message": "Trên điện thoại, mở tafs, rồi Tài khoản › Chrome › Ghép đôi một Chrome, và quét mã này." },
   "pair_qr_typed_body": { "message": "Trên điện thoại, mở tafs, rồi Tài khoản › Chrome › Ghép đôi một Chrome, chọn \"Nhập mã\" và nhập mã này." },

@@ -1,12 +1,14 @@
 # German (`de`)
 
-**Name:** tafs
+**Name:** tafs für Chrome: deine KI-Agenten, mit der tafs-App
 
-**Short description** (125 of 132 characters):
+**Short description** (102 of 132 characters):
 
-Lass deine tafs in deinem Chrome arbeiten, nur auf Websites, die du erlaubst. Jeden riskanten Schritt genehmigst du am Handy.
+Die Ergänzung zur tafs-App. Du brauchst die tafs-App auf deinem Handy, ein tafs-Konto und einen Tarif.
 
 **Long description:**
+
+Die Ergänzung zur tafs-App. Du brauchst die tafs-App auf deinem Handy, ein tafs-Konto und einen Tarif.
 
 tafs für Chrome lässt deine tafs in deinem eigenen Chrome arbeiten, nur auf den Seiten, die du erlaubst. Jeder riskante Schritt wartet auf deine Genehmigung auf deinem Handy.
 

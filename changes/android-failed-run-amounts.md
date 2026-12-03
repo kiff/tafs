@@ -1,0 +1,1 @@
+- Android: when a run stops part-way, each call that went through says the amount KIFF recorded for it, once its Record line is read, as on iPhone ("create refund on ch_1, €12.00").

@@ -457,7 +457,7 @@ describe("the line the watch shows and says", () => {
     expect(long.endsWith("…")).toBe(true);
     expect(checkedLine("   ")).toBeUndefined();
     expect(checkedLine(undefined)).toBeUndefined();
-    expect(checkedLine("a‮bc\u0007d")).toBe("a bc d");
+    expect(checkedLine("a\u202Ebc\u0007d")).toBe("a bc d");
   });
 });
 

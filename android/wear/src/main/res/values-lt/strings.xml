@@ -10,6 +10,7 @@
     <plurals name="calendar_times">
         <item quantity="one">×%1$s</item>
         <item quantity="few">×%1$s</item>
+        <item quantity="many">×%1$s</item>
         <item quantity="other">×%1$s</item>
     </plurals>
     <string name="calendar_today">Šiandien</string>
@@ -76,6 +77,7 @@
     <plurals name="watch_halt_now_count">
         <item quantity="one">Sustabdyti dabar · %1$s</item>
         <item quantity="few">Sustabdyti dabar · %1$s</item>
+        <item quantity="many">Sustabdyti dabar · %1$s</item>
         <item quantity="other">Sustabdyti dabar · %1$s</item>
     </plurals>
     <string name="watch_halt_pick_title">Pasirinkite, ką sustabdyti</string>
@@ -86,6 +88,7 @@
     <plurals name="watch_held_calls">
         <item quantity="one">%1$s sulaikyta užklausa laukia jūsų</item>
         <item quantity="few">%1$s sulaikytos užklausos laukia jūsų</item>
+        <item quantity="many">%1$s sulaikytų užklausų laukia jūsų</item>
         <item quantity="other">%1$s sulaikytų užklausų laukia jūsų</item>
     </plurals>
     <string name="watch_held_channel">Sulaikytos užklausos</string>
@@ -93,6 +96,7 @@
     <plurals name="watch_inbox_unread">
         <item quantity="one">%1$s neskaityta gautuosiuose</item>
         <item quantity="few">%1$s neskaitytos gautuosiuose</item>
+        <item quantity="many">%1$s neskaitytų gautuosiuose</item>
         <item quantity="other">%1$s neskaitytų gautuosiuose</item>
     </plurals>
     <string name="watch_its_settings">Jo nustatymai</string>
@@ -108,6 +112,7 @@
     <plurals name="watch_needs_you_count">
         <item quantity="one">%1$s laukia jūsų</item>
         <item quantity="few">%1$s laukia jūsų</item>
+        <item quantity="many">%1$s laukia jūsų</item>
         <item quantity="other">%1$s laukia jūsų</item>
     </plurals>
     <string name="watch_no_offline_speech">Jūsų telefonas pats negali paversti šios kalbos tekstu. Verčiau rašykite.</string>
@@ -136,6 +141,7 @@
     <plurals name="watch_ready_count">
         <item quantity="one">Paruošta: %1$s</item>
         <item quantity="few">Paruošta: %1$s</item>
+        <item quantity="many">Paruošta: %1$s</item>
         <item quantity="other">Paruošta: %1$s</item>
     </plurals>
     <string name="watch_recent_chats">Naujausi pokalbiai</string>
@@ -180,6 +186,7 @@
     <plurals name="watch_working_count">
         <item quantity="one">Dirba: %1$s</item>
         <item quantity="few">Dirba: %1$s</item>
+        <item quantity="many">Dirba: %1$s</item>
         <item quantity="other">Dirba: %1$s</item>
     </plurals>
 </resources>

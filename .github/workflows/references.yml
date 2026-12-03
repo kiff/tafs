@@ -54,6 +54,13 @@ jobs:
         run: |
           python3 -W error -m unittest scripts/test_public_text.py
           python3 scripts/public_text.py
+      # A character that turns text around (U+202A–202E, U+2066–2069), or any other that can't be seen (Unicode Cf,
+      # U+2028, U+2029), is written as an escape in code, so a reader sees it (scripts/bidi_literals.py); words and
+      # resources keep their right-to-left marks.
+      - name: No raw direction control or invisible character in code
+        run: |
+          python3 -W error -m unittest scripts/test_bidi_literals.py
+          python3 scripts/bidi_literals.py
 
   # The changelog entry is one file per pull request (changes/README.md), so
   # pull requests never conflict on CHANGELOG.md's first line.

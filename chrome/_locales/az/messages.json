@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "tafs-larınız öz Chrome-unuzda, yalnız icazə verilən saytlarda işləsin. Riskli addımlar telefonunuzda təsdiqinizi gözləyir." },
+  "name": { "message": "Chrome üçün tafs: AI agentləriniz, tafs tətbiqi ilə" },
+  "description": { "message": "tafs tətbiqinin köməkçisi. Telefonunuzda tafs tətbiqi, tafs hesabı və plan lazımdır." },
   "pair_title": { "message": "Bu Chrome-u telefonunuzla cütləşdirin" },
   "pair_qr_body": { "message": "Telefonunuzda tafs-ı açın, sonra Hesab › Chrome › Chrome cütləşdirin, və bu kodu skan edin." },
   "pair_qr_typed_body": { "message": "Telefonunuzda tafs-ı açın, sonra Hesab › Chrome › Chrome cütləşdirin, \"Kodu yazın\" seçin və bu kodu yazın." },

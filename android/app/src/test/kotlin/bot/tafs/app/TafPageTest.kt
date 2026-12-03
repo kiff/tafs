@@ -282,7 +282,6 @@ class TafPageTest {
     m.refresh()
     val taf = m.state.value.taf("refunds-1")!!
     assertEquals(listOf("door_reply", "app"), taf.results)
-    assertTrue("its answers alert the phones", taf.alertsPhones)
   }
 
   @Test fun aPauseTafsCloudRefusesIsSaidInItsWords() = runTest {

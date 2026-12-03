@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "あなたのChromeでtafsが作業します。許可したサイトだけで動き、リスクのある操作はすべてスマートフォンで承認します。" },
+  "name": { "message": "tafs for Chrome：tafsアプリと使うAIエージェント" },
+  "description": { "message": "tafsアプリのコンパニオンです。スマートフォンのtafsアプリ、tafsアカウント、プランが必要です。" },
   "pair_title": { "message": "このChromeをスマートフォンとペアリング" },
   "pair_qr_body": { "message": "スマートフォンでtafsを開き、アカウント › Chrome › Chromeをペアリング の順に進んで、このコードをスキャンしてください。" },
   "pair_qr_typed_body": { "message": "スマートフォンでtafsを開き、アカウント › Chrome › Chromeをペアリング の順に進んで「コードを入力」を選び、このコードを入力してください。" },
