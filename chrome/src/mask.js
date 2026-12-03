@@ -202,22 +202,25 @@
   const PATH_BASE64 = /^[A-Za-z0-9_-]{32,}={0,2}$/;
   const PATH_SHORT_KEY = /^[A-Za-z0-9_-]{16,}$/;
   const PATH_JWT = /^eyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]*$/;
-  const PATH_ONE_TIME = /(reset|magic|verify|confirm|activate|invite|token|login|password)/i;
+  const PATH_ONE_TIME = /^(?:reset|magic|verify|verification|confirm|activate|activation|invite|token|login|signin|password|unsubscribe|auth|sso|callback|share|download)$/i;
   const PATH_WORD = /^(?:[A-Z]?[a-z]*|[0-9]+|[A-Z]+|[0-9]+[A-Za-z]{1,3}|[A-Z]{1,4}[0-9]{1,4})$/;
   // A slug: every part between - and _ shaped as a word (Blue, 12, QLED, 4K, PS5). A random key's parts mix cases and digits.
   const slug = (seg) => seg.split(/[-_]/).filter(Boolean).every((p) => PATH_WORD.test(p));
-  const PATH_EXT = /^(.+)\.[A-Za-z0-9]{1,5}$/;
+  const PATH_EXT = /^(.+?)(?:\.[A-Za-z0-9]{1,5}){1,2}$/;
 
   function pathKey(seg, prev) {
     if (PATH_JWT.test(seg)) return true;
     // A key with a file's extension (<key>.pdf) is still a key.
     const ext = PATH_EXT.exec(seg);
     if (ext) seg = ext[1];
+    const oneTime = prev.split(/[-_.]/).some((part) => PATH_ONE_TIME.test(part));
     if (PATH_HEX.test(seg)) return true;
-    if (UUID.test(seg) || !/[0-9]/.test(seg)) return false;
+    // A UUID is an id, but after a one-time word (/reset/<uuid>) it's the link's key.
+    if (UUID.test(seg)) return oneTime;
+    if (!/[0-9]/.test(seg)) return false;
     // Long base64url with both cases, unless it's a slug.
     if (PATH_BASE64.test(seg) && /[A-Z]/.test(seg) && /[a-z]/.test(seg) && !slug(seg)) return true;
-    return PATH_ONE_TIME.test(prev) && PATH_SHORT_KEY.test(seg);
+    return oneTime && PATH_SHORT_KEY.test(seg);
   }
 
   /** A raw path with each segment that reads as a key masked whole, and each credential matrix parameter's value masked
@@ -258,12 +261,13 @@
     if (u.protocol !== "https:") return "";
     let out = `${u.protocol}//${u.host}${maskPath(u.pathname)}${u.search ? "?" + maskQuery(u.search.slice(1)) : ""}`;
     if (frag && !CREDENTIAL_FRAGMENT.test(frag)) {
-      // A fragment route (#/reset/<key>?x=…) is masked as a path, and its query as a query.
+      // A fragment route (#/reset/<key>, #!/reset/<key>, #reset/<key>?x=…) is masked as a path, and its query as a query.
       const q = frag.indexOf("?");
       let route = q < 0 ? frag : frag.slice(0, q);
-      if (route.startsWith("/")) route = maskPath(route);
+      const isRoute = route.includes("/");
+      if (isRoute) route = route.startsWith("!") ? "!" + maskPath(route.slice(1)) : maskPath(route);
       if (q >= 0) out += "#" + route + "?" + maskQuery(frag.slice(q + 1));
-      else if (frag.includes("=") && !frag.startsWith("/")) out += "#" + maskQuery(frag);
+      else if (frag.includes("=") && !isRoute) out += "#" + maskQuery(frag);
       else out += "#" + route;
     }
     return out;
