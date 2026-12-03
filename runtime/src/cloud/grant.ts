@@ -44,7 +44,7 @@ export const GRANT = {
   stepsKeptMs: 30 * 24 * 3600_000,
   /** The newest lines a step log read gives. */
   stepsShown: 200,
-  /** The days a step log read looks back over: one record a day, so none grows without bound. */
+  /** The days a step log read looks back over, newest first, until it has stepsShown lines. */
   stepsDaysRead: 7,
 } as const;
 
@@ -199,10 +199,13 @@ export function grantOf(body: Record<string, unknown>, ctx: { person: string; ad
 
 export const grantKeys = {
   grant: (tenant: string, person: string, session: string) => `${tenant}#coach-grant#${person}#${session}`,
-  /** The chats the person has given grants in, appended, kept while any may be live. */
-  live: (tenant: string, person: string) => `${tenant}#coach-grant-chats#${person}`,
-  /** A taf's step log for one day (UTC, `YYYY-MM-DD`); `account` for the calls that named no taf. */
-  steps: (tenant: string, taf: string, day: string) => `${tenant}#coach-steps#${taf}#${day}`,
+  /**
+   * The chats the person gave grants in on one day (UTC, `YYYY-MM-DD`), appended, kept two days: no grant passes 24 hours,
+   * so today's and yesterday's hold every live one, and no list grows past a day's grants.
+   */
+  live: (tenant: string, person: string, day: string) => `${tenant}#coach-grant-chats#${person}#${day}`,
+  /** A taf's step log for one hour (UTC, `YYYY-MM-DDTHH`), so no record nears its size limit; `account` for the calls that named no taf. */
+  steps: (tenant: string, taf: string, hour: string) => `${tenant}#coach-steps#${taf}#${hour}`,
 };
 
 const keptUntil = (g: Grant) => new Date(Date.parse(g.stopped?.at ?? g.ends_at) + GRANT.keptMs);
@@ -217,7 +220,8 @@ export async function keepGrant(store: CoachStore, tenant: string, g: Grant): Pr
   // The chat joins the person's list first, by an atomic append, never a read and rewrite: two grants kept at once both
   // stay, nothing is capped, and a failed append fails before the grant exists, so no live grant is ever unlisted. Its time
   // moves on with each grant, past the longest one's end.
-  if (!g.stopped) await store.append(grantKeys.live(tenant, g.person), g.session, new Date(Date.parse(g.granted_at) + GRANT.maxMinutes.go * 60_000 + GRANT.keptMs));
+  const at = new Date(g.granted_at);
+  if (!g.stopped) await store.append(grantKeys.live(tenant, g.person, dayOf(at)), g.session, new Date(at.getTime() + 2 * 24 * 3600_000));
   await store.put(grantKeys.grant(tenant, g.person, g.session), g, keptUntil(g));
 }
 
@@ -244,16 +248,25 @@ export interface Step {
 
 /** Adds a line to the step log of the taf the call reached, or the account's. */
 export async function logStep(store: CoachStore, tenant: string, taf: string | undefined, step: Step, now: Date): Promise<void> {
-  await store.append(grantKeys.steps(tenant, taf ?? "account", dayOf(now)), step, new Date(now.getTime() + GRANT.stepsKeptMs));
+  await store.append(grantKeys.steps(tenant, taf ?? "account", hourOf(now)), step, new Date(now.getTime() + GRANT.stepsKeptMs));
 }
 
 const dayOf = (d: Date) => d.toISOString().slice(0, 10);
+const hourOf = (d: Date) => d.toISOString().slice(0, 13);
 
-/** A step log's newest lines over the last GRANT.stepsDaysRead days, newest last, at most GRANT.stepsShown. */
+/**
+ * A step log's newest lines, newest last, at most GRANT.stepsShown, over the last GRANT.stepsDaysRead days: read a day of
+ * hours at a time, newest day first, stopping once it has enough.
+ */
 export async function stepsOf(store: CoachStore, tenant: string, taf: string, now: Date): Promise<Step[]> {
-  const days = Array.from({ length: GRANT.stepsDaysRead }, (_, i) => dayOf(new Date(now.getTime() - (GRANT.stepsDaysRead - 1 - i) * 24 * 3600_000)));
-  const lists = await Promise.all(days.map((d) => store.get(grantKeys.steps(tenant, taf, d))));
-  return lists.flatMap((l) => (Array.isArray(l) ? (l as Step[]) : [])).slice(-GRANT.stepsShown);
+  const hour = 3600_000;
+  let kept: Step[] = [];
+  for (let day = 0; day < GRANT.stepsDaysRead && kept.length < GRANT.stepsShown; day++) {
+    const hours = Array.from({ length: 24 }, (_, i) => hourOf(new Date(now.getTime() - (day * 24 + 23 - i) * hour)));
+    const lists = await Promise.all(hours.map((h) => store.get(grantKeys.steps(tenant, taf, h))));
+    kept = [...lists.flatMap((l) => (Array.isArray(l) ? (l as Step[]) : [])), ...kept];
+  }
+  return kept.slice(-GRANT.stepsShown);
 }
 
 /**
@@ -262,8 +275,9 @@ export async function stepsOf(store: CoachStore, tenant: string, taf: string, no
  * ended one isn't live and a live one is never missed.
  */
 export async function liveGrant(store: CoachStore, tenant: string, person: string, now: Date): Promise<boolean> {
-  const chats = ((await store.get(grantKeys.live(tenant, person))) as string[] | undefined) ?? [];
-  for (const chat of new Set(Array.isArray(chats) ? chats : [])) {
+  const days = [dayOf(now), dayOf(new Date(now.getTime() - 24 * 3600_000))];
+  const lists = await Promise.all(days.map((d) => store.get(grantKeys.live(tenant, person, d))));
+  for (const chat of new Set(lists.flatMap((l) => (Array.isArray(l) ? (l as string[]) : [])))) {
     const g = await grantFor(store, tenant, person, chat);
     if (g && !g.stopped && now.getTime() < Date.parse(g.ends_at)) return true;
   }
