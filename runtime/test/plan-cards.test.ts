@@ -12,7 +12,7 @@ interface Item { id: string; kind: string; product?: string; line?: string; incl
 interface Answer { store: string; billed_by?: string; items: Item[]; words?: { billed_elsewhere?: string; cancel_first?: string; none?: string; per_month?: string } }
 interface BuyCase { name: string; contract: string; set?: Record<string, Json>; remove?: string[]; expect: { draw: Record<string, string> } }
 interface Card { id: string; slot: string; price: string | null; everything_in: string | null; lines: string[] }
-interface CardCase { name: string; from: string; set?: Record<string, Json>; remove?: string[]; priced?: string[]; no_period?: string[]; expect: { cards: Card[]; none?: boolean } }
+interface CardCase { name: string; from: string; set?: Record<string, Json>; remove?: string[]; priced?: string[]; no_period?: string[]; app?: string; expect: { cards: Card[]; none?: boolean } }
 
 const root = new URL("../../", import.meta.url);
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, root), "utf8")) as Record<string, Json>;
@@ -57,7 +57,7 @@ function builds(plan: Item, before: Item): boolean {
 }
 
 /** The reference rule, as the apps draw each plan card. */
-function cards(a: Answer, draw: Record<string, string>, priced?: string[], noPeriod: string[] = []): { cards: Card[]; none?: boolean } {
+function cards(a: Answer, draw: Record<string, string>, priced?: string[], noPeriod: string[] = [], app?: string): { cards: Card[]; none?: boolean } {
   const biller = buy.store_biller[a.store];
   const plans = a.items.filter((i) => i.kind === "plan");
   const out = plans.map((p, n): Card => {
@@ -72,12 +72,15 @@ function cards(a: Answer, draw: Record<string, string>, priced?: string[], noPer
     else if (a.billed_by !== undefined && a.billed_by !== biller && a.words?.billed_elsewhere) slot = "billed_elsewhere";
     else if (a.store === "web" && a.billed_by === biller && a.words?.cancel_first) slot = "cancel_first";
     else slot = "not_available";
+    // The Mac sells nothing and draws no price: a plan kiff.dev would sell is "Get {plan} on kiff.dev".
+    const mac = app === "mac";
+    if (mac && (slot === "choose" || slot === "not_priced")) slot = "on_web";
     const before = n > 0 ? plans[n - 1] : undefined;
     const on = before !== undefined && builds(p, before);
     const had = new Set(before?.included ?? []);
     const lines = on ? (p.included ?? []).filter((l) => !had.has(l)) : [...(p.included ?? [])];
     return {
-      id: p.id, slot, price: !(sold && period) ? null : web ? (p.price?.text ?? null) : "store",
+      id: p.id, slot, price: mac || !(sold && period) ? null : web ? (p.price?.text ?? null) : "store",
       everything_in: on && lines.length > 0 ? before!.id : null, lines,
     };
   });
@@ -98,13 +101,13 @@ describe("plan cards (vectors/plan-cards.json)", () => {
       const doc = structuredClone(read(base.contract).answer!);
       apply(doc, base.set, base.remove);
       apply(doc, c.set, c.remove);
-      expect(cards(doc as unknown as Answer, base.expect.draw, c.priced, c.no_period)).toEqual(c.expect);
+      expect(cards(doc as unknown as Answer, base.expect.draw, c.priced, c.no_period, c.app)).toEqual(c.expect);
     });
   }
 
   it("never leaves a card's button place empty", () => {
     for (const c of vector.cases) for (const card of c.expect.cards) {
-      expect(["choose", "current", "billed_elsewhere", "cancel_first", "not_priced", "not_available"], c.name).toContain(card.slot);
+      expect(["choose", "on_web", "current", "billed_elsewhere", "cancel_first", "not_priced", "not_available"], c.name).toContain(card.slot);
     }
   });
 });
