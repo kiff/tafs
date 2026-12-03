@@ -49,17 +49,35 @@ final class DoorsModel: ObservableObject {
     /// often times out (kiff/tafs#236, item 22).
     var retryDelays: [UInt64] = [1_000_000_000, 3_000_000_000]
 
+    /// How many door changes this device has sent (a door added, changed or removed, a key made or revoked, a reply sent
+    /// or dropped, a knock answered), as Android's `doorChanges`: a read begun before one is older than the change's own
+    /// answer, so it's dropped rather than drawn over that answer, or over the refusal it says.
+    private var changes = 0
+
+    /// A change starts: any read already on its way is now older than what the change will say.
+    private func changing() { changes += 1 }
+
+    /// A change's request to tafs cloud, counted again when it ends, answered or refused: a read begun while it was on
+    /// its way may have been read before it landed, so it's dropped too. A read begun after this is drawn.
+    private func sending<T>(_ request: () async throws -> T) async rethrows -> T {
+        defer { changes += 1 }
+        return try await request()
+    }
+
     /// Reads the doors, trying again quietly when a read fails; only a read that keeps
-    /// failing says so, in plain words.
+    /// failing says so, in plain words. A read a change from this device overtook is dropped, its failure too (`changes`).
     func load() async {
         if Screenshots.enabled {
             (doors, apps, knocks) = (Self.sample.doors, Self.sample.apps, Self.sample.knocks)
             loaded = true
             return
         }
+        let begun = changes
         for attempt in 0...retryDelays.count {
             do {
                 let r = try await cloud.doors(tafID)
+                // A change sent since this read began: its answer is newer than this read. Drop the read; nothing is wiped.
+                guard changes == begun else { return }
                 doors = r.doors
                 apps = r.apps
                 knocks = r.knocks
@@ -78,6 +96,7 @@ final class DoorsModel: ObservableObject {
                 do { try await Task.sleep(nanoseconds: retryDelays[attempt]) } catch { return }
             }
         }
+        guard changes == begun else { return }
         error = Words.Door.notRead
     }
 
@@ -143,11 +162,12 @@ final class DoorsModel: ObservableObject {
         let cloud = cloud, tafID = tafID
         let body = TafsCloud.newKeyBody(name: name)
         let path = cloud.doorKeysPath(tafID, door: door.id)
+        changing()
         busy = true
         defer { busy = false }
         do {
             let signature = try await sign("POST", path, body, reason)
-            let key = try await cloud.newKey(tafID, door: door.id, body: body, signature: signature)
+            let key = try await sending { try await cloud.newKey(tafID, door: door.id, body: body, signature: signature) }
             issued = key
             error = nil
             await load()
@@ -171,11 +191,12 @@ final class DoorsModel: ObservableObject {
         guard let sign else { return }
         let cloud = cloud, tafID = tafID
         let path = cloud.doorKeyPath(tafID, door: door.id, key: key.id)
+        changing()
         busy = true
         defer { busy = false }
         do {
             let signature = try await sign("DELETE", path, Data(), reason)
-            try await cloud.revokeKey(tafID, door: door.id, key: key.id, signature: signature)
+            try await sending { try await cloud.revokeKey(tafID, door: door.id, key: key.id, signature: signature) }
             error = nil
             await load()
         } catch {
@@ -188,11 +209,12 @@ final class DoorsModel: ObservableObject {
         guard let sign, door.isAPI else { return }
         let cloud = cloud, tafID = tafID
         let path = cloud.doorPath(tafID, door: door.id)
+        changing()
         busy = true
         defer { busy = false }
         do {
             let signature = try await sign("DELETE", path, Data(), reason)
-            try await cloud.removeAPIDoor(tafID, door: door.id, signature: signature)
+            try await sending { try await cloud.removeAPIDoor(tafID, door: door.id, signature: signature) }
             doors.removeAll { $0.id == door.id }
             error = nil
         } catch {
@@ -205,11 +227,12 @@ final class DoorsModel: ObservableObject {
         guard let sign else { return }
         let cloud = cloud, tafID = tafID
         let path = cloud.doorPath(tafID, door: door.id)
+        changing()
         busy = true
         defer { busy = false }
         do {
             let signature = try await sign("PATCH", path, TafsCloud.reopenBody, reason)
-            let opened = try await cloud.reopenDoor(tafID, door: door.id, signature: signature)
+            let opened = try await sending { try await cloud.reopenDoor(tafID, door: door.id, signature: signature) }
             if let i = doors.firstIndex(where: { $0.id == opened.id }) { doors[i] = opened }
             error = nil
         } catch {
@@ -224,10 +247,11 @@ final class DoorsModel: ObservableObject {
 
     /// The owner's answer to a knock. "do" starts the taf's run from their words.
     func answer(_ knock: TafsCloud.Knock, _ action: String, say: String? = nil) async {
+        changing()
         busy = true
         defer { busy = false }
         do {
-            try await cloud.answerKnock(tafID, knock: knock.id, action: action, say: say)
+            try await sending { try await cloud.answerKnock(tafID, knock: knock.id, action: action, say: say) }
             // Pairing keeps the message waiting, with Do it and Ignore (kiff/tafs#236, item 18).
             if action == "pair" { await load() } else { knocks.removeAll { $0.id == knock.id } }
             error = nil
@@ -253,13 +277,14 @@ final class DoorsModel: ObservableObject {
             error = reply.words.changed
             return false
         }
+        changing()
         busy = true
         defer { busy = false }
         let body = TafsCloud.sendReplyBody(textSHA256: reply.textSHA256)
         let path = cloud.replyPath(tafID, run: reply.run)
         do {
             let signature = try await sign("POST", path, body, reply.words.prompt)
-            try await cloud.answerReply(tafID, run: reply.run, body: body, signature: signature)
+            try await sending { try await cloud.answerReply(tafID, run: reply.run, body: body, signature: signature) }
             replies.removeAll { $0.run == reply.run }
             error = nil
             return true
@@ -285,13 +310,14 @@ final class DoorsModel: ObservableObject {
     @discardableResult
     func answer(_ writer: TafsCloud.Unanswered, text: String) async -> Bool {
         guard let sign, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+        changing()
         busy = true
         defer { busy = false }
         let body = TafsCloud.answerBody(text: text)
         let path = cloud.replyPath(tafID, run: writer.run)
         do {
             let signature = try await sign("POST", path, body, writer.words.prompt)
-            try await cloud.answerReply(tafID, run: writer.run, body: body, signature: signature)
+            try await sending { try await cloud.answerReply(tafID, run: writer.run, body: body, signature: signature) }
             unanswered.removeAll { $0.run == writer.run }
             error = nil
             return true
@@ -311,10 +337,11 @@ final class DoorsModel: ObservableObject {
     }
 
     private func answerUnsigned(run: String) async {
+        changing()
         busy = true
         defer { busy = false }
         do {
-            try await cloud.answerReply(tafID, run: run, body: TafsCloud.discardReplyBody, signature: nil)
+            try await sending { try await cloud.answerReply(tafID, run: run, body: TafsCloud.discardReplyBody, signature: nil) }
             replies.removeAll { $0.run == run }
             unanswered.removeAll { $0.run == run }
             error = nil
@@ -327,10 +354,11 @@ final class DoorsModel: ObservableObject {
 
     /// A change on tafs cloud that answers with the door: it replaces the one shown.
     private func work(_ change: @escaping () async throws -> TafsCloud.Door?) async -> TafsCloud.Door? {
+        changing()
         busy = true
         defer { busy = false }
         do {
-            guard let door = try await change() else { return nil }
+            guard let door = try await sending(change) else { return nil }
             if let i = doors.firstIndex(where: { $0.id == door.id }) { doors[i] = door } else { doors.append(door) }
             return door
         } catch VendorSignIn.SignInError.cancelled {

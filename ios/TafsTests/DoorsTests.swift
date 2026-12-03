@@ -424,6 +424,96 @@ final class DoorsTests: XCTestCase {
         XCTAssertNil(model.error)
     }
 
+    private func untilHeldRequestArrives() async {
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            DispatchQueue.global().async { StubProtocol.arrived.wait(); done.resume() }
+        }
+    }
+
+    /// As Android's test of the same name (tafs#2657): a knock's push, the Dial or a screen starts a read, the owner
+    /// removes a door, and the removal answers first. The older read must not bring the door back, nor clear what the
+    /// change said; a read begun after the change is drawn as ever.
+    func testAReadBegunBeforeAChangeNeverWipesWhatTheChangeSaid() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/tafs/taf-1/doors"] = (200, Self.doorsJSON)
+        StubProtocol.responses["DELETE /v1/tafs/taf-1/doors/email"] = (200, #"{"removed":"email"}"#)
+        let model = DoorsModel(cloud: cloud, tafID: "taf-1")
+        model.retryDelays = [0, 0]
+        await model.load()
+        XCTAssertEqual(model.doors.map(\.id), ["email"])
+
+        StubProtocol.holdOnce = "GET /v1/tafs/taf-1/doors"
+        let read = Task { await model.load() }
+        await untilHeldRequestArrives()
+        await model.remove(model.doors[0])
+        XCTAssertEqual(model.doors.map(\.id), [])
+        StubProtocol.release.signal()
+        await read.value
+        XCTAssertEqual(model.doors.map(\.id), [], "the read begun before the removal is dropped")
+        XCTAssertNil(model.error)
+
+        await model.load()
+        XCTAssertEqual(model.doors.map(\.id), ["email"], "a read begun after the change is drawn")
+    }
+
+    /// A read begun while a change is on its way (here, during the Face ID of an API door's removal) may have been read
+    /// before the change landed: it's dropped too, and the removed door doesn't come back.
+    func testAReadBegunDuringAChangeNeverWipesWhatTheChangeSaid() async throws {
+        let cloud = stubbedCloud()
+        final class Box { var model: DoorsModel?; var read: Task<Void, Never>? }
+        let box = Box()
+        let model = DoorsModel(cloud: cloud, tafID: "taf_r", sign: { _, _, _, _ in
+            // Face ID is up: a knock's push starts a read, and tafs cloud answers it before the removal lands.
+            StubProtocol.holdOnce = "GET /v1/tafs/taf_r/doors"
+            box.read = Task { await box.model?.load() }
+            await self.untilHeldRequestArrives()
+            return "t=1,v1=sig"
+        })
+        box.model = model
+        model.retryDelays = [0, 0]
+        let door = TafsCloud.Door(id: "door_ord7", app: "api", kind: "api", label: "Order system", open: true, address: "", proof: "proven",
+                                  how: "", keys: [], today: 0, limit: 100, resting: false)
+        StubProtocol.responses["GET /v1/tafs/taf_r/doors"] = (200, #"{"doors":[{"id":"door_ord7","app":"api","kind":"api","label":"Order system","open":true,"address":"","proof":"proven","how":"","keys":[],"today":0,"limit":100,"resting":false}],"apps":[],"knocks":[]}"#)
+        StubProtocol.responses["DELETE /v1/tafs/taf_r/doors/door_ord7"] = (200, #"{"removed":"door_ord7"}"#)
+        await model.load()
+        XCTAssertEqual(model.doors.map(\.id), ["door_ord7"])
+
+        await model.removeAPI(door, reason: "Remove")
+        XCTAssertTrue(model.doors.isEmpty)
+        StubProtocol.release.signal()
+        await box.read?.value
+        XCTAssertTrue(model.doors.isEmpty, "the read begun during the removal is dropped")
+    }
+
+    /// A read begun before a refused change neither clears the change's refusal nor, failing, puts its own over it.
+    func testAReadBegunBeforeARefusedChangeKeepsItsRefusal() async throws {
+        let cloud = stubbedCloud()
+        StubProtocol.responses["GET /v1/tafs/taf-1/doors"] = (200, Self.doorsJSON)
+        StubProtocol.responses["POST /v1/tafs/taf-1/doors/knocks/k-1"] = (429, #"{"error":"rate_limited"}"#)
+        let model = DoorsModel(cloud: cloud, tafID: "taf-1")
+        model.retryDelays = [0, 0]
+        await model.load()
+
+        StubProtocol.holdOnce = "GET /v1/tafs/taf-1/doors"
+        let read = Task { await model.load() }
+        await untilHeldRequestArrives()
+        await model.answer(model.openKnocks[0], "ignore")
+        XCTAssertEqual(model.error, Words.Door.Knock.tooMany)
+        StubProtocol.release.signal()
+        await read.value
+        XCTAssertEqual(model.error, Words.Door.Knock.tooMany, "the older read didn't clear it")
+
+        // The read keeps failing: its "couldn't be read" doesn't replace the refusal either.
+        StubProtocol.holdOnce = "GET /v1/tafs/taf-1/doors"
+        let failing = Task { await model.load() }
+        await untilHeldRequestArrives()
+        StubProtocol.responses["GET /v1/tafs/taf-1/doors"] = (503, "")
+        await model.answer(model.openKnocks[0], "ignore")
+        StubProtocol.release.signal()
+        await failing.value
+        XCTAssertEqual(model.error, Words.Door.Knock.tooMany, "the older read's failure is dropped too")
+    }
+
     func testWhatsAppsSignupHandsItsCodeToTafsCloud() async throws {
         let cloud = stubbedCloud()
         let vendor = StubVendor()
