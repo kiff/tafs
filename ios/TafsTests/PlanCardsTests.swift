@@ -108,6 +108,20 @@ final class PlanCardsTests: XCTestCase {
         XCTAssertEqual(store.tokens, [], "no current plan to check: nothing bought")
     }
 
+    /// A card drawn from an earlier read buys by the offering read now: once KIFF switches the plan off (`buy` gone), the
+    /// card's old item buys nothing, never on the answer it was drawn from.
+    func testAnOldCardBuysByTheOfferingReadNow() async throws {
+        let (model, store) = try await model(Self.noPlan)
+        let old = try XCTUnwrap(model.offering?.plans.first)
+        XCTAssertTrue(old.buy)
+        StubProtocol.responses["GET /v1/offering?channel=apple"] = (200, Self.noPlan.replacingOccurrences(of: #","buy":true"#, with: ""))
+        await model.refreshUsage()
+        XCTAssertEqual(model.offering?.plans.first?.buy, false, "read again, switched off")
+        let bought = await model.subscribe(old)
+        XCTAssertFalse(bought)
+        XCTAssertEqual(store.tokens, [], "nothing bought on the old answer")
+    }
+
     /// From no plan there's nothing to replace: a first purchase asks nothing of StoreKit first.
     func testAFirstPlanFromNoPlanIsBoughtWithoutTheCheck() async throws {
         let (model, store) = try await model(Self.noPlan)
