@@ -94,6 +94,15 @@ final class OfferingTests: XCTestCase {
         XCTAssertFalse(try offering(#"{"channel":"apple","billed_by":"apple","items":[]}"#).billedByAnother)
     }
 
+    /// "Choose a plan" needs a plan that draws Choose: the current plan listed alone (everything else switched off) offers
+    /// nothing to choose; with one plan on sale beside it, it does.
+    func testOnlyAChoosablePlanMakesItChooseAPlan() throws {
+        let currentOnly = try offering(#"{"channel":"apple","store":"apple","billed_by":"apple","items":[{"id":"solo","kind":"plan","name":"Solo","line":"500 credits a month","credits":500,"product":"bot.tafs.solo.monthly","current":true}]}"#)
+        XCTAssertFalse(currentOnly.offersAPlan)
+        XCTAssertTrue(try contract("apple").offersAPlan)
+        XCTAssertFalse(try contract("apple-billed-elsewhere").offersAPlan, "billed elsewhere: no plan can be chosen here")
+    }
+
     /// With no plan featured (Solo Plus not listed), the screen opens on the first plan.
     func testWithNoFeaturedPlanItOpensOnTheFirst() throws {
         let o = try offering(#"{"channel":"apple","items":[{"id":"solo","kind":"plan","name":"Solo","line":"500 credits a month","credits":500},{"id":"solo_max","kind":"plan","name":"Solo Max","line":"12,000 credits a month","credits":12000}]}"#)

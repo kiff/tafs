@@ -202,6 +202,10 @@ extension Offering {
         case nothing(String)
     }
 
+    /// Some plan draws Choose: what makes the page "Choose a plan". KIFF always lists the current plan, so a list holding
+    /// only that one offers nothing to choose.
+    var offersAPlan: Bool { plans.contains { draw($0) == .choose } }
+
     /// Whether choosing this plan replaces the account's plan rather than starting a first one.
     func replaces(_ item: Item) -> Bool {
         item.kind == .plan && (item.change != nil || billedBy != nil || plans.contains(where: \.current))

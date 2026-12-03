@@ -73,7 +73,7 @@ final class TierPurchaseTests: XCTestCase {
         XCTAssertTrue(each.lowerBound < solo.lowerBound)
         let page = try String(contentsOf: views.appendingPathComponent("PlanViews.swift"), encoding: .utf8)
         // "Choose a plan" once KIFF sells more than Solo, by its store plans or its offering's (app 1.2's cards).
-        XCTAssertTrue(page.contains(".navigationTitle(model.plansOffered.isEmpty && (model.offering?.plans.isEmpty ?? true) ? Words.Usage.solo : Words.Usage.choosePlan)"))
+        XCTAssertTrue(page.contains(".navigationTitle(model.plansOffered.isEmpty && model.offering?.offersAPlan != true ? Words.Usage.solo : Words.Usage.choosePlan)"))
         XCTAssertEqual(Words.Usage.choosePlan, "Choose a plan")
     }
 
