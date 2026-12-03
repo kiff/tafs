@@ -1,7 +1,7 @@
 import XCTest
 @testable import Tafs
 
-/// The shared buy vector (vectors/offering-buy.json, signed by qa-kiff), the App Store's cases: each starts from a
+/// The shared buy vector (vectors/offering-buy.json), the App Store's cases: each starts from a
 /// contract's answer with its JSON pointers set and removed, and says what each item draws and what the tap buys, given
 /// what this Apple Account holds. The iPhone and iPad draw and buy by `Offering.draw` and `Offering.tap`, so these cases
 /// run against the very rules the plan cards and `AppModel.subscribe` use.
