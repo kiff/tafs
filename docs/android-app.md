@@ -254,7 +254,7 @@ The owner's approved 1.2 screens, drawn from KIFF's and tafs cloud's reads; the 
 - **Choose {plan} · {price} a month** shows only where tapping it would buy (`Offering.buyable`): KIFF marks the item
   `buy`, Play lists its product with a price, the person manages billing, and, where the item replaces a plan, KIFF
   lists the current plan's product and a replacement mode this app knows. A free trial Play lists for this person is
-  said beside it in Solo's own words (`UsageWords.soloTerms`, "{trial} free, then {price}…"). The plan the account is on says **Current plan**. A plan another channel bills shows
+  said beside it in Solo's own words (`UsageWords.soloTerms`, "Free for {trial}, then {price} a {period}. Renews…"). The plan the account is on says **Current plan**. A plan another channel bills shows
   KIFF's `words.billed_elsewhere` and no Choose. Nothing on sale shows `words.none`. KIFF's renewal line is under the cards.
 - Choose buys through Play (`AppModel.buyOffered`). An item replaces a plan (`Offering.replaces`) when it names a
   `change`, when Play bills the account's plan (`billed_by: google`), or when a plan is current. It then replaces Play's
