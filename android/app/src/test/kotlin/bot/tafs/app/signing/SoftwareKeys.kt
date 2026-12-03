@@ -6,8 +6,8 @@ import java.security.Signature
 import java.security.spec.ECGenParameterSpec
 
 /**
- * Two P-256 keys held in memory. For tests and the demo: a signature made with them proves the
- * format, never that a person confirmed, so a release never uses them.
+ * Two P-256 keys held in memory, for tests: a signature made with them proves the format, never that
+ * a person confirmed. It lives with the tests, so no build of the app carries it.
  */
 class SoftwareKeys : SigningKeys {
   private val signing: KeyPair = newPair()

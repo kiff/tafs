@@ -436,19 +436,6 @@ internal fun HaltingScreen(taf: String?) {
   }
 }
 
-/** Halted, or another word from the phone for a Halt or a Refuse that went through. */
-@Composable
-internal fun DoneScreen(words: String, dismiss: () -> Unit) {
-  Centered(Modifier.background(Color.Black).clickable(onClick = dismiss).semantics { role = Role.Button }) {
-    Canvas(Modifier.size(56.dp)) {
-      drawCircle(Look.done)
-      checkGlyph(Look.onDone, 0.08f)
-    }
-    Spacer(Modifier.height(10.dp))
-    T(words, 16.sp, Look.text, FontWeight.SemiBold, Modifier.width(150.dp), lines = 2)
-  }
-}
-
 internal const val TRANSCRIBING = "transcribing"
 
 /** A send's linking screen, while the watch sends it again by itself. */

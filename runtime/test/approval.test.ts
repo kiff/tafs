@@ -190,6 +190,27 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(w.told()).toBeUndefined();
   });
 
+  // Card lines in the owner's language: the language the phone read KIFF's words in goes into what it signs, as sent,
+  // so KIFF checks the digest against its words in that language. Absent, it's English, and the body is as before.
+  it("signs the language the owner read KIFF's words in, and refuses one that isn't a language tag", async () => {
+    const s = services();
+    s.grants = [grant({}, { profile: PROFILE })];
+    const w = await world(s);
+    const digest = sha256(grant({}, { profile: PROFILE }).request);
+    const words = { profile_sha256: sha256(PROFILE), words_sha256: "1".repeat(64) };
+    for (const lang of ["fr", "pt-BR", "sr-Latn", "zh-Hant", "fil"]) {
+      const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: digest, words: { ...words, words_lang: lang } });
+      expect(r.body).toMatchObject({ outcome: "sign", ask: { step: "connect", planque: { body: { digest, kiff_profile: { ...words, words_lang: lang } } } } });
+    }
+    const english = await w.call("POST", ASK, { grant: "g_1", shown_digest: digest, words });
+    expect(english.body.ask.planque.body.kiff_profile).toEqual(words);
+    for (const lang of ["", "FR", "fr_FR", "fr-", "français", 7, null, "en-US-x-private", "fr\n"]) {
+      const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: digest, words: { ...words, words_lang: lang } });
+      expect(r.status, JSON.stringify(lang)).toBe(400);
+    }
+    expect(w.told()).toBeUndefined();
+  });
+
   // Gap 14: the grant's tools that send outside the company, as its profile says, are noted for its taf's agent
   // as the owner signs, so Coach's result can be checked against them; a card read again notes nothing.
   it("notes the tools a connection's profile says send outside the company, as the owner signs", async () => {

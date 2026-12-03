@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "Biarkan taf Anda bekerja di Chrome Anda sendiri, hanya di situs yang diizinkan. Langkah berisiko menunggu persetujuan di ponsel." },
+  "name": { "message": "tafs untuk Chrome: agen AI Anda, bersama aplikasi tafs" },
+  "description": { "message": "Pendamping aplikasi tafs. Memerlukan aplikasi tafs di ponsel Anda, akun tafs, dan paket." },
   "pair_title": { "message": "Pasangkan Chrome ini dengan ponsel Anda" },
   "pair_qr_body": { "message": "Di ponsel Anda, buka tafs, lalu Akun › Chrome › Pasangkan Chrome, dan pindai kode ini." },
   "pair_qr_typed_body": { "message": "Di ponsel Anda, buka tafs, lalu Akun › Chrome › Pasangkan Chrome, pilih \"Ketik kode\", lalu ketik kode ini." },
