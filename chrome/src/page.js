@@ -248,10 +248,13 @@
   // "total" word in one currency (two different candidates, or none, is no total), and the rows with an amount in that
   // currency that aren't a total, a subtotal, shipping, tax or a discount. Numbers are decimal strings ("12.50").
   const CODES = "EUR|USD|GBP|CHF|SEK|NOK|DKK|PLN|CZK|HUF|JPY|CAD|AUD|BRL|MXN";
-  // A figure is a whole number, as planque's own browser reads it (internal/browserworker/page.js): grouped by threes
-  // ("1,299.00", "1.299,00", "1 299,00", "1'299.00") or not grouped at all ("1299", "1234.50"), never a part of one. It
-  // starts after no digit or separator and ends before no digit, so "€1234.50" is 1234.50, never 123 or 234.50.
-  const NUM = "(?<![\\d.,'’])(?:\\d{1,3}(?:[.,\\s'’]\\d{3})+(?:[.,]\\d{2})?|\\d+(?:[.,]\\d{2})?)(?![.,'’]?\\d)";
+  // A figure is a whole number, as planque's own browser reads it (internal/browserworker/page.js `figure`, the same
+  // expression): grouped by threes ("1,299.00", "1.299,00", "1 299,00", "1'299.00") or not grouped at all ("1299",
+  // "1234.50"), never a part of one. It starts after no digit or separator and ends before no digit, so "€1234.50" is
+  // 1234.50, never 123 or 234.50. A space groups thousands only where the decimal mark is a comma or there is none, and
+  // never right after a quantity's x, × or word ("x2 149 EUR", "Antal 2 149 SEK"): a quantity and a price give no figure,
+  // never their digits run together. vectors/page-figures.json pins it for both.
+  const NUM = "(?<![\\d.,'’]|\\d\\s)(?:\\d{1,3}(?:[.,'’]\\d{3})+(?:[.,]\\d{2})?|(?<!(?:(?:^|[^A-Za-z])[xX×]|\\b(?:[Qq]ty|QTY|[Qq]té|[Mm]enge|[Aa]nzahl|[Qq]uantity|[Qq]uantité|[Qq]uantità|[Cc]antidad|[Cc]ant|[Aa]a?ntall?|[Qq]uantidade|[Qq]td|[Ii]lość|[Ss]tk|[Ss]tück)\\.?:?)\\s?)\\d{1,3}(?:\\s\\d{3})+(?:,\\d{2})?|\\d+(?:[.,]\\d{2})?)(?![.,'’]?\\d|\\s\\d{3}(?!\\d))";
   const MONEY = new RegExp("(?:(" + CODES + ")|([€$£]))\\s?(" + NUM + ")|(" + NUM + ")\\s?(?:(" + CODES + ")|([€$£]))", "g");
   const SYMBOL = { "€": "EUR", $: "USD", "£": "GBP" };
   const TOTAL_WORD = /\b(total|totale|gesamt(?:betrag|summe|preis)?|summe|totaal|montant total|importe total|a pagar|à payer|zu zahlen|da pagare|te betalen|to pay|amount due)\b/i;
