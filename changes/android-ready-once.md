@@ -1,0 +1,1 @@
+- **Android: Get tafs ready draws and counts each step once.** A step tafs cloud lists twice counts once in "N of 5", the first listed, as on the other apps.

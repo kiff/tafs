@@ -126,8 +126,12 @@ data class OfferingWords(
  */
 @Serializable
 data class Ready(val steps: List<ReadyStep> = emptyList(), val left: Int? = null) {
-  /** The steps this app draws, in tafs cloud's order: an id it doesn't know is left out, never guessed at. */
-  val shown: List<ReadyStep> get() = steps.filter { it.id in ReadyStep.KNOWN }
+  /**
+   * The steps this app draws, in tafs cloud's order: an id it doesn't know is left out, never guessed at, and each id once, the
+   * first tafs cloud lists (vectors/ready-read.json's "A repeated id"), so a repeat never counts twice in "N of 5", as on the
+   * iPhone, iPad, Mac, Windows and Linux.
+   */
+  val shown: List<ReadyStep> get() = steps.filter { it.id in ReadyStep.KNOWN }.distinctBy { it.id }
 
   /** The required steps shown. */
   val required: List<ReadyStep> get() = shown.filter { !it.optional }
