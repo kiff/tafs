@@ -116,6 +116,16 @@
               "read_only": true
             },
             {
+              "name": "taf_offering",
+              "url": "/v1/mcp",
+              "tool": "taf_offering",
+              "mode": "verify",
+              "audience": "/v1/mcp",
+              "control": true,
+              "idempotency_argument": "tafs_op",
+              "read_only": true
+            },
+            {
               "name": "web_read",
               "url": "/v1/mcp",
               "tool": "web_read",
@@ -211,6 +221,7 @@
           "Set where a taf's results go",
           "Draft a change to a taf",
           "Say what a taf will likely use",
+          "Read the plans and packs on sale",
           "Read a public web page",
           "Label tafs",
           "Gather tafs into a mission",
@@ -323,6 +334,16 @@
                 "tool": "taf_estimate",
                 "card": "coach-estimates",
                 "limit": 200,
+                "asks": false,
+                "in_draft": false
+              },
+              {
+                "name": "Read the plans",
+                "does": "Read the plans and packs your account can buy, and where each is bought, to say what they cost. It buys nothing. Up to 100 a day.",
+                "why": "It reads your plan and what's on sale to you.",
+                "tool": "taf_offering",
+                "card": "coach-offering",
+                "limit": 100,
                 "asks": false,
                 "in_draft": false
               },

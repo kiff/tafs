@@ -181,6 +181,16 @@ export const TOOLS: ToolDef[] = [
       "Never a figure of your own. When it answers estimate: false, say nothing about cost and go on: it never holds anything up.",
   },
   {
+    name: "taf_offering", line: "Read the plans and packs on sale", read: true,
+    properties: {},
+    required: [],
+    description: "What kiff.dev sells this account now, as KIFF answers it: its plans and packs, each with its credits and price, buy: true on one KIFF sells " +
+      "on kiff.dev, and billed_by, who bills the account's plan (stripe: kiff.dev, apple: the App Store, google: Google Play, contract: a contract). In the person's language. " +
+      "A pack with buy: true and a product is bought on kiff.dev now; a plan only with both, while no plan is current, it names no change, and billed_by isn't sent, otherwise say the answer's words (cancel_first, billed_elsewhere) as given. " +
+      "It buys, requests and changes nothing, and gives no address to pay at. Say only the figures it answers, and where each is bought. " +
+      "When it fails, say you can't read the plans right now and that they're on kiff.dev/pricing: never a figure of your own or one you remember.",
+  },
+  {
     name: "web_read", line: "Read a public web page", read: true,
     properties: { url: { type: "string", description: "The page's https address: a vendor's docs page, or its published API description (JSON or YAML)." } },
     required: ["url"],
@@ -308,6 +318,8 @@ export const COACH_CARDS: Array<{ id: string; actions: string[]; limit: number; 
   { id: "coach-checks", actions: ["taf_check"], limit: 200, asks: false },
   // A read, with a Card of its own for the same reason: a taf's estimate before the owner approves it.
   { id: "coach-estimates", actions: ["taf_estimate"], limit: 200, asks: false },
+  // A read of what's on sale, with a Card of its own as every Card added later: it buys nothing, and asks nothing.
+  { id: "coach-offering", actions: ["taf_offering"], limit: 100, asks: false },
   // A read of a public page, with a Card of its own as every Card added later: asked for on the phone's next read.
   { id: "coach-web-reads", actions: ["web_read"], limit: 50, asks: false },
   // Labels and the business description change no authority: Cards of their own, as every Card added later.
@@ -322,17 +334,17 @@ export const COACH_CARDS: Array<{ id: string; actions: string[]; limit: number; 
 /**
  * The only tools Coach has in a turn that reads the page the person has open (docs/chat.md, "Coach reads the page
  * you're on"): kiff/agents offers that turn these alone (`aside_tools`). A page can steer a call as any input can, so
- * a page turn reads the person's own tafs and their skills, and nothing else: no `web_read` (a page's words could
+ * a page turn reads the person's own tafs, what's on sale to them and their skills, and nothing else: no `web_read` (a page's words could
  * send what it holds to a host they name), no `taf_task` (a taf has tools of its own), and nothing that drafts,
  * changes or drives. The chat's next message without a page has all of Coach's tools again.
  */
-export const PAGE_TOOLS = ["tafs_state", "taf_run", "taf_check", "taf_estimate", "read_skill"] as const;
+export const PAGE_TOOLS = ["tafs_state", "taf_run", "taf_check", "taf_estimate", "taf_offering", "read_skill"] as const;
 
 /** Coach's tools in the four groups the tools step shows, in TOOLS' order within each. */
 export const COACH_TOOL_GROUPS: Array<{ id: "watch" | "run" | "build" | "drive"; tools: string[] }> = [
   { id: "watch", tools: ["tafs_state", "taf_run", "taf_check"] },
   { id: "run", tools: ["taf_task", "run_stop", "taf_pause"] },
-  { id: "build", tools: ["taf_dial", "taf_estimate", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "taf_results", "taf_door_api"] },
+  { id: "build", tools: ["taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "taf_results", "taf_door_api"] },
   { id: "drive", tools: ["app_look", "app_act"] },
 ];
 
