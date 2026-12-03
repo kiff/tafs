@@ -15,7 +15,8 @@
  * where its document was filed, and the Record's closing line, with KIFF's amount written from minor units.
  */
 import { HIDDEN } from "./brand.js";
-import { addressOf, type CardAddress } from "./rules.js";
+import { addressOf, type CardAddress, isCheckoutPay } from "./rules.js";
+import type { VendorPlace } from "./places.js";
 import type { CoachStore } from "./coach.js";
 
 /** Where the shop's documents for each order go: each is a grant on the buying taf's Card, except the taf's own Files. */
@@ -249,4 +250,30 @@ function dateLine(day: string): string | undefined {
 /** A document the place didn't take is kept in the taf's Files, said every time with the 30 days. */
 export function keptInFilesLine(place: string): string {
   return `Kept in Files for 30 days, because ${place} didn't take it. Choose where the shop's documents go.`;
+}
+
+/**
+ * Why a buying taf's version may not go live (`receipt_place_unsigned`), or undefined. A taf buys when its Cards grant a
+ * checkout pay. The shop's documents go only where its Cards let it file: the profile's place must be one of the
+ * version's places, so the owner signed it with the version.
+ * - Files: the taf's own, nothing to grant, never a company's alone.
+ * - A drive folder or an accounting app: an action place of that connection whose action is granted on the taf's
+ *   Cards, other than the pay. A Card's grant names an action, not a connection, so the action must also be one of
+ *   that connection's own tools, as planque lists them for it (`connectionTools`): planque keeps a tool's plain name
+ *   until another connection holds it, so a name alone can't say whose it is (`drive_upload_file` could end in a
+ *   connection's four letters, and two connections can share them).
+ * - Another taf: a taf place for that taf, which files under its own Card.
+ * No profile kept names no place, so nothing is refused: the run keeps what it files in Files and says so.
+ */
+export function documentsPlaceUnsigned(profile: BuyingProfile | undefined, company: boolean, places: readonly VendorPlace[], cardActions: readonly string[], connectionTools: readonly string[] = []): DocumentsPlace["kind"] | undefined {
+  const fold = (a: string) => a.trim().toLowerCase();
+  if (!profile || !cardActions.some((a) => isCheckoutPay({ tool: a }))) return undefined;
+  const d = profile.documents_to;
+  if (d.kind === "files") return company ? "files" : undefined;
+  if (d.kind === "taf") return places.some((p) => p.place === "taf" && p.taf === d.taf) ? undefined : "taf";
+  const granted = new Set(cardActions.map(fold));
+  const own = new Set(connectionTools.map(fold));
+  const signed = places.some((p) => p.place === "action" && p.grant === d.connection && own.has(fold(p.action))
+    && granted.has(fold(p.action)) && !isCheckoutPay({ tool: p.action }));
+  return signed ? undefined : d.kind;
 }
