@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { COACH_CARDS, COACH_LINES, COACH_TOOL_GROUPS, coachCardsDraft, coachToolsStep, GO_ON, keys as coachKeys, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
 import { startDrive } from "../src/cloud/drive.js";
 import { AgentsError } from "../src/cloud/agents.js";
-import { CHAT, coachTool, type Deps, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, type HTTPEvent, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, rawResult, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
+import { CHAT, coachTool, type Deps, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, type HTTPEvent, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, rawResult, SETUP_JOB, type Taf, withNothingToBuy } from "../src/cloud/handler.js";
 import { COACH_TOOLS } from "../src/cloud/setupdef.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { readLabels, saveLabels } from "../src/cloud/labels.js";
@@ -321,7 +321,7 @@ describe("Coach's taf_offering", () => {
       const w = offering(() => new Response(JSON.stringify(answer), { status: 200 }));
       const r = await w.tool("taf_offering", {}, { act: "u_ana" });
       expect(r.isError, file).toBe(false);
-      expect(r.text, file).toBe(JSON.stringify(answer));
+      expect(r.text, file).toBe(JSON.stringify(withNothingToBuy(answer)));
       expect(w.seen, file).toHaveLength(1);
       const sent = w.seen[0]!.body as { permit: string; channel: string };
       expect(Object.keys(sent).sort(), file).toEqual(["channel", "permit"]);
@@ -330,6 +330,30 @@ describe("Coach's taf_offering", () => {
       expect(claims.authorization_details[0]!.tool, file).toBe("taf_offering");
       expect(claims.act.sub, file).toBe("u_ana");
     }
+  });
+
+  it("adds nothing_to_buy when it lists plans or packs and none has buy: true, and its description says the none line first", async () => {
+    for (const file of OFFERINGS) {
+      const { answer } = JSON.parse(readFileSync(new URL(file, CONTRACTS), "utf8")) as { answer: { items: Array<{ buy?: boolean }> } };
+      const none = answer.items.length > 0 && !answer.items.some((i) => i.buy === true);
+      expect(withNothingToBuy(answer).nothing_to_buy, file).toBe(none ? true : undefined);
+    }
+    // An account on the internal plan: KIFF lists the plans and packs with prices, and marks none to buy.
+    const { answer: web } = JSON.parse(readFileSync(new URL("kiff-offering-web.json", CONTRACTS), "utf8")) as { answer: { items: Array<Record<string, unknown>> } };
+    const internal = { ...web, items: web.items.map(({ buy: _buy, product: _product, ...rest }) => rest) };
+    const w = offering(() => new Response(JSON.stringify(internal), { status: 200 }));
+    const r = await w.tool("taf_offering", {}, { act: "u_ana" });
+    expect(r.isError).toBe(false);
+    expect(JSON.parse(r.text)).toEqual({ ...internal, nothing_to_buy: true });
+    // An answer with something to buy, and KIFF's empty list (its own words.none), are answered as KIFF sends them.
+    const buyable = { ...web, items: [...internal.items, { ...internal.items[0], buy: true }] };
+    expect(withNothingToBuy(buyable)).toBe(buyable);
+    const empty = { items: [], words: { none: "Nothing can be bought here right now." } };
+    expect(withNothingToBuy(empty)).toBe(empty);
+    const description = TOOLS.find((t) => t.name === "taf_offering")!.description.replace(/\s+/g, " ");
+    expect(description).toContain("With nothing_to_buy: true");
+    expect(description).toContain("start the answer with \"None of these can be bought on this account right now. Plan & usage shows what you can do.\"");
+    expect(description).toContain("before any plan or price, and name none as one to buy");
   });
 
   it("is refused with a permit for another tool, and KIFF isn't asked", async () => {

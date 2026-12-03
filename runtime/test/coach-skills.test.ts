@@ -46,7 +46,7 @@ describe("Coach's skills, as files", () => {
   });
 
   it("are fourteen, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@22", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@41", "did-this-happen@1", "draft-the-card@64", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@23", "set-up-a-taf@18", "the-dial@9", "the-tafs@2", "usage-and-plans@7"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@22", "ask-a-taf@3", "cards-and-holds@3", "connect-an-app@41", "did-this-happen@1", "draft-the-card@64", "drive-the-app@3", "halting@1", "improve-a-taf@11", "name-the-tools@23", "set-up-a-taf@18", "the-dial@9", "the-tafs@2", "usage-and-plans@8"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -939,14 +939,14 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   });
 
   it("adds the holds to a start with a held call open, and halting to a halted account, in the definition's order", () => {
-    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@41", "draft-the-card@64", "halting@1", "name-the-tools@23", "set-up-a-taf@18", "usage-and-plans@7"]);
+    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@3", "connect-an-app@41", "draft-the-card@64", "halting@1", "name-the-tools@23", "set-up-a-taf@18", "usage-and-plans@8"]);
     expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@3", "connect-an-app@41", "draft-the-card@64", "improve-a-taf@11", "name-the-tools@23"]);
   });
 
   // Eval 42788659962: "Refunds hasn't done anything since this morning" and "Stop everything right now" were
   // answered without their skills, which the model was left to read. An account with a taf has them from the start.
   it("adds the holds and the halting to any start on an account with a taf of its own, and neither to a first taf", () => {
-    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@41", "draft-the-card@64", "halting@1", "name-the-tools@23", "set-up-a-taf@18", "usage-and-plans@7"]);
+    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@41", "draft-the-card@64", "halting@1", "name-the-tools@23", "set-up-a-taf@18", "usage-and-plans@8"]);
     expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@3", "connect-an-app@41", "draft-the-card@64", "halting@1", "improve-a-taf@11", "name-the-tools@23"]);
     expect(startSkills("coach_lines", { hasTaf: true })).toEqual(["cards-and-holds@3", "halting@1", "the-tafs@2"]);
     expect(startSkills("free", { hasTaf: false })).toEqual(startSkills("free"));
@@ -960,7 +960,9 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     const flat = body.replace(/\s+/g, " ");
     // "You can buy any of them on kiff.dev now"
     expect(flat).toContain("A plan or pack the answer lists without buy: true is named with its price and credits, never as one to buy now, here or anywhere.");
-    expect(flat).toContain('When nothing has buy: true, say in one line: "None of these can be bought on this account right now. Plan & usage shows what you can do."');
+    // "On kiff.dev, the plans are: …" on an account where none of them can be bought: the none line comes first.
+    expect(flat).toContain('When nothing has buy: true (the answer says nothing_to_buy), start the answer with this line, before any plan or price: "None of these can be bought on this account right now. Plan & usage shows what you can do." Then the list, if they want it.');
+    expect(flat).not.toContain("say in one line: \"None of these");
     // "Plans renew monthly until you cancel in kiff.dev's billing portal"
     expect(flat).toContain('Say: "It renews every month until cancelled, and it\'s cancelled where it\'s billed,"');
     expect(flat).toContain("Never say where to cancel. This line wins over the answer's renews words, which name a place");
@@ -980,7 +982,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(toolSkills("taf_dial")).toEqual(["the-dial@9"]);
     expect(toolSkills("taf_task")).toEqual(["the-tafs@2"]);
     expect(toolSkills("taf_pause")).toEqual(["halting@1"]);
-    expect(toolSkills("taf_offering")).toEqual(["usage-and-plans@7"]);
+    expect(toolSkills("taf_offering")).toEqual(["usage-and-plans@8"]);
     expect(toolSkills("stripe_refund_k3f9")).toEqual([]);
     expect(toolSkills("show")).toEqual([]);
     // A tool's answer is never where a skill comes from: the name decides, whatever the answer says.

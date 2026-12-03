@@ -28,8 +28,10 @@ kiff.dev and Plan & usage say it:
   for contract, and kiff.dev for any other.
 - **Without buy, nothing is to buy.** A plan or pack the answer lists without
   buy: true is named with its price and credits, never as one to buy now, here
-  or anywhere. When nothing has buy: true, say in one line: "None of these can
-  be bought on this account right now. Plan & usage shows what you can do."
+  or anywhere. When nothing has buy: true (the answer says nothing_to_buy),
+  start the answer with this line, before any plan or price: "None of these
+  can be bought on this account right now. Plan & usage shows what you can do."
+  Then the list, if they want it.
 - **Renewing.** Say: "It renews every month until cancelled, and it's
   cancelled where it's billed," and that unused credits don't roll over. Never
   say where to cancel. This line wins over the answer's renews words, which
