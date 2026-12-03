@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { COACH_CARDS, COACH_LINES, COACH_TOOL_GROUPS, coachCardsDraft, coachToolsStep, GO_ON, keys as coachKeys, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
 import { startDrive } from "../src/cloud/drive.js";
 import { AgentsError } from "../src/cloud/agents.js";
-import { CHAT, coachTool, type Deps, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, type HTTPEvent, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, rawResult, SETUP_JOB, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS } from "../src/cloud/handler.js";
+import { CHAT, coachTool, type Deps, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, type HTTPEvent, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, rawResult, SETUP_JOB, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS, priced } from "../src/cloud/handler.js";
 import { COACH_TOOLS } from "../src/cloud/setupdef.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { readLabels, saveLabels } from "../src/cloud/labels.js";
@@ -382,6 +382,19 @@ describe("Coach's taf_offering", () => {
       items: [{ id: "solo", name: "Solo", credits: 500, current: true, included: ["500 credits a month", "1,500 credits on top"] }],
       words: { none: "Nothing can be bought here right now." },
     });
+    // A price inside a kept object or a list of them goes too, at any depth.
+    expect(forCoach({ items: [{ id: "solo", line: { text: "99 kr a month", note: "500 credits" }, included: [{ text: "€5 off" }, { text: "Coach" }, ["12 EUR", "ok"]] }] }))
+      .toEqual({ items: [{ id: "solo", line: { note: "500 credits" }, included: [{}, { text: "Coach" }, ["ok"]] }] });
+    // A price in letters, in the app's languages and in any case, goes too; a plan's own words beside a number stay.
+    for (const price of ["12,49 zł", "129 kr", "99 kr", "299 Kč", "4 990 Ft", "59,99 lei", "24,99 лв.", "Rp 199.000", "RM 49", "12.49 eur",
+      "S/ 25", "R$ 59,90", "1.299 ден", "990 дин", "CHF 12", "Fr. 12", "499 грн", "12,49 EUR", "€12.49", "¥800", "₹999"]) {
+      expect(priced(price), price).toBe(true);
+      expect(priced(`Packs from ${price} a month`), price).toBe(true);
+    }
+    for (const words of ["Coach, to set up about 4 new jobs a month", "500 credits a month", "1,500 credits on top", "3,000 credits a month",
+      "All 4 tafs run", "Try 2 tafs", "Kredyty: 500 na miesiąc", "500 krediter i månaden", "Coach hilft bei 4 neuen Aufgaben", "500 kreditů"]) {
+      expect(priced(words), words).toBe(false);
+    }
     // KIFF's own offerings carry no price in a kept field: the backstop drops nothing of theirs.
     for (const file of OFFERINGS) {
       const { answer } = JSON.parse(readFileSync(new URL(file, CONTRACTS), "utf8")) as { answer: { items: Array<Record<string, unknown>>; words?: Record<string, unknown> } };

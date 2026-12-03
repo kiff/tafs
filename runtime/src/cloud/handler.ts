@@ -10735,16 +10735,41 @@ export function forCoach(offering: Record<string, unknown>): Record<string, unkn
 }
 
 /**
- * A figure with its currency, the backstop behind the kept fields: any currency sign, or a three-letter code beside a number
- * ("12.49 EUR", "USD 12"). A kept string that has one is dropped, so a price KIFF later writes into a plan's line or what it
- * includes never reaches Coach.
+ * The currencies written in letters beside a figure, in any case: ISO codes (a three-letter code in capitals is caught
+ * whatever it is), and the marks the app's languages write ("12,49 zł", "129 kr", "4 990 Ft", "Rp 199.000", "S/ 25"). Codes
+ * that are also words a plan's line could hold beside a number ("all", "try") are left to their signs and capitals.
  */
-export const PRICED = /\p{Sc}|\b[A-Z]{3}\s?\d|\d\s?[A-Z]{3}\b/u;
+const CURRENCY_WORDS = "eur|usd|gbp|chf|pln|sek|nok|dkk|isk|czk|huf|ron|bgn|mkd|rsd|bam|uah|rub|ils|aed|sar|qar|kwd|egp|mad|" +
+  "inr|idr|myr|sgd|thb|php|vnd|jpy|cny|rmb|krw|hkd|twd|aud|nzd|cad|mxn|brl|ars|clp|cop|pen|uyu|zar|ngn|kes|" +
+  "zł|zl|kr|kč|ft|lei|лв|ден|дин|грн|руб|₽|rp|rm|s/|r\\$|fr|chf";
 
-/** A kept value without a figure and its currency: a priced string goes (undefined), and so does each priced string in a list. */
+/**
+ * A figure with its currency, the backstop behind the kept fields: any currency sign, a three-letter code in capitals beside
+ * a number ("12.49 EUR", "USD 12"), or a currency in letters beside one, in any case (CURRENCY_WORDS). A kept string that has
+ * one is dropped, so a price KIFF later writes into a plan's line or what it includes, in any of the app's languages, never
+ * reaches Coach.
+ */
+export const PRICED: readonly RegExp[] = [
+  /\p{Sc}/u,
+  /\b[A-Z]{3}\s?\d|\d\s?[A-Z]{3}\b/u,
+  new RegExp(`(?<!\\p{L})(?:${CURRENCY_WORDS})\\.?\\s?\\d|\\d\\s?(?:${CURRENCY_WORDS})(?!\\p{L})`, "iu"),
+];
+
+/** Whether a string holds a figure with its currency (PRICED). */
+export function priced(s: string): boolean {
+  return PRICED.some((r) => r.test(s));
+}
+
+/**
+ * A kept value without a figure and its currency: a priced string goes (undefined), and so does each priced string inside a
+ * list or an object, at any depth. Numbers and booleans stay.
+ */
 function unpriced(v: unknown): unknown {
-  if (typeof v === "string") return PRICED.test(v) ? undefined : v;
-  if (Array.isArray(v)) return v.filter((x) => typeof x !== "string" || !PRICED.test(x));
+  if (typeof v === "string") return priced(v) ? undefined : v;
+  if (Array.isArray(v)) return v.map(unpriced).filter((x) => x !== undefined);
+  if (v && typeof v === "object") {
+    return Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([k, x]) => [k, unpriced(x)] as const).filter(([, x]) => x !== undefined));
+  }
   return v;
 }
 
