@@ -198,7 +198,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
     lines: lines({
       captured: "구매 완료: {s}에서 주문을 받았고 결제가 완료되었습니다. 금액은 기록에서 확인할 수 있습니다.",
       authorized: "구매 완료: {s}에서 주문을 받았고 카드에서 결제가 승인되었습니다. 금액은 기록에서 확인할 수 있습니다.",
-      differs: "이 결제를 확인해 주세요: {s}에서 카드에서 승인된 내용과 일치하지 않는 결제를 받았습니다. 금액은 기록에서 확인할 수 있습니다. 잘못된 경우 카드 발급 은행에서 도와드릴 수 있습니다.",
+      differs: "이 결제를 확인해 주세요: {s}에서 받은 결제가 카드에서 승인된 내용과 일치하지 않습니다. 금액은 기록에서 확인할 수 있습니다. 잘못된 경우 카드 발급 은행의 도움을 받을 수 있습니다.",
       bought: "구매 완료: {s}에서 주문을 받았습니다. 결제는 기록에서 확인해 주세요.",
       not_bought: "구매되지 않음: {s}에서 주문을 받지 않았습니다.",
       asked: "{s}에서 주문을 받았는지 아직 알 수 없습니다. 휴대폰에서 확인을 요청하고 있습니다.",
@@ -343,7 +343,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
     lines: lines({
       captured: "Satın alındı: {s} siparişi kabul etti ve ödeme gerçekleşti. Tutar Kayıtta.",
       authorized: "Satın alındı: {s} siparişi kabul etti ve ödeme kartta onaylandı. Tutar Kayıtta.",
-      differs: "Bu ödemeyi kontrol edin: {s}, kartta onaylanan tutarla eşleşmeyen bir ödeme aldı. Tutar Kayıtta. Yanlışsa kartınızın bankası yardımcı olabilir.",
+      differs: "Bu ödemeyi kontrol edin: {s}, kartta onaylananla eşleşmeyen bir ödeme aldı. Tutar Kayıtta. Yanlışsa kartınızın bankası yardımcı olabilir.",
       bought: "Satın alındı: {s} siparişi kabul etti. Ödemeye Kayıttan bakın.",
       not_bought: "Satın alınmadı: {s} siparişi kabul etmedi.",
       asked: "Henüz belli değil: {s} siparişi kabul etti mi? Telefonunuz onaylamanızı istiyor.",
@@ -367,7 +367,7 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
     lines: lines({
       captured: "Đã mua: {s} đã nhận đơn hàng và thanh toán đã thành công. Số tiền có trong Bản ghi.",
       authorized: "Đã mua: {s} đã nhận đơn hàng và khoản thanh toán đã được ủy quyền trên thẻ. Số tiền có trong Bản ghi.",
-      differs: "Hãy kiểm tra khoản thanh toán này: {s} đã thu một khoản không khớp với số đã được ủy quyền trên thẻ. Số tiền có trong Bản ghi. Nếu sai, ngân hàng phát hành thẻ của bạn có thể giúp.",
+      differs: "Hãy kiểm tra khoản thanh toán này: {s} đã thu một khoản không khớp với những gì đã được ủy quyền trên thẻ. Số tiền có trong Bản ghi. Nếu sai, ngân hàng phát hành thẻ của bạn có thể giúp.",
       bought: "Đã mua: {s} đã nhận đơn hàng. Hãy xem khoản thanh toán trong Bản ghi.",
       not_bought: "Chưa mua: {s} không nhận đơn hàng.",
       asked: "Tôi chưa biết {s} đã nhận đơn hàng hay chưa. Điện thoại của bạn đang yêu cầu bạn xác nhận.",
