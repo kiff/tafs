@@ -1,6 +1,6 @@
 # Shared vectors and contracts: which client runs each
 
-Made by `scripts/vector_coverage.py`; don't edit by hand. Each cell names the test files that read the file, at the commit named below. "—" means no test there names it: the client's lane says whether that's a gap or **not for it** (then `NOT_FOR` in the script says why, and the cell shows it). "not yet" means the only test naming it is the client's own list of files it doesn't read yet (`NOT_YET_LISTS`): a gap the lane has named. A file is named as `name.json`, or, when its name has a hyphen, as the quoted name alone in a test that names its folder or calls `contract(`/`vector(`. "not at its pin" means the file is newer than the kiff/tafs commit that client's repository pins, so its pin moves first. A test that walks a whole folder without naming a file isn't counted, so its file shows "—" here.
+Made by `scripts/vector_coverage.py`; don't edit by hand. The rows are kiff/tafs's files at the commit named below, and each cell names the test files that read the file, at its repository's commit named below. "—" means no test there names it: the client's lane says whether that's a gap or **not for it** (then `NOT_FOR` in the script says why, and the cell shows it). "not yet" means the only test naming it is the client's own list of files it doesn't read yet (`NOT_YET_LISTS`): a gap the lane has named. A file is named as `name.json`, or, when its name has a hyphen, as the quoted name alone in a test that names its folder or calls `contract(`/`vector(`. "not at its pin" means the file is newer than the kiff/tafs commit that client's repository pins, so its pin moves first. A test that walks a whole folder without naming a file isn't counted, so its file shows "—" here.
 
 **Read at:** kiff/cloud `48ff22e`, kiff/planque `b25783d`, kiff/tafs `04c98b5`, kiff/tafs-linux `2b93710` (pins kiff/tafs `d8f8923`), kiff/tafs-macos `32b494b` (pins kiff/tafs `27ce9b1`), kiff/tafs-windows `4551ef2` (pins kiff/tafs `d8f8923`).
 
@@ -10,19 +10,19 @@ Made by `scripts/vector_coverage.py`; don't edit by hand. Each cell names the te
 | :- | :- | :- | :- | :- | :- | :- | :- | :- | :- |
 | `agent-draft-keys.json` | `AllowFromNowOnTests.swift` | `HoldAllowTests.swift` | `HoldAllowKeysTests.cs` | `allow.rs`<br>`allow_keys.rs` | `AllowFromNowOnTest.kt` | — | `agent-draft-keys.test.ts` | — | — |
 | `api-door-endpoint.json` | `DoorsTests.swift` | `APIDoorTests.swift` | `ApiDoorTests.cs` | `at_the_pin.rs` | `ApiDoorVectorTest.kt` | — | — | — | — |
-| `browser-offer.json` | — | — | — | — | — | `page.test.js` | — | — | — |
-| `browser-read.json` | — | — | — | — | — | `pageread.test.js`<br>`runner.test.js` | — | `tree_test.go`<br>`tree_test.go`<br>`view_test.go` | — |
-| `browser-search.json` | — | — | — | — | — | `page.test.js` | — | — | — |
-| `chrome-grant.json` | `ChromePairingTests.swift` | — | — | — | `ChromePairingTest.kt` | `vectors.test.js` | — | — | — |
-| `chrome-pairing.json` | `ChromePairingTests.swift`<br>`ChromeQRPairingTests.swift` | — | — | — | `ChromePairingTest.kt`<br>`ChromeQrPairingTest.kt` | `qrpair.test.js`<br>`vectors.test.js` | — | — | — |
-| `chrome-qr-pairing.json` | `ChromeQRPairingTests.swift` | — | — | — | `ChromeQrPairingTest.kt` | `qrpair.test.js` | — | `chrome_qr_test.go` | — |
-| `chrome-relay.json` | — | — | — | — | — | `vectors.test.js` | — | `chrome_relay_vector_test.go` | — |
-| `chrome-release.json` | — | — | — | — | `SealedReleaseTest.kt` | `vectors.test.js` | — | — | — |
-| `chrome-sensitive.json` | `ChromePairingTests.swift` | — | — | — | `ChromePairingTest.kt` | `vectors.test.js` | — | — | — |
-| `door-draft-keys.json` | `DoorsTests.swift` | `APIDoorTests.swift` | — | — | `DoorsTest.kt` | — | — | — | — |
-| `door-send-connect.json` | — | — | — | — | `DoorSendCheckTest.kt` | — | `door-send-connect-vector.test.ts` | — | — |
+| `browser-offer.json` | not for it: the page is read by the Chrome extension and planque's hosted browser, never by the app | not for it: the page is read by the Chrome extension and planque's hosted browser, never by the app | not for it: the page is read by the Chrome extension and planque's hosted browser, never by the app | not for it: the page is read by the Chrome extension and planque's hosted browser, never by the app | — | `page.test.js` | — | — | — |
+| `browser-read.json` | not for it: the page is read by the Chrome extension and planque's hosted browser, never by the app | not for it: the page is read by the Chrome extension and planque's hosted browser, never by the app | not for it: the page is read by the Chrome extension and planque's hosted browser, never by the app | not for it: the page is read by the Chrome extension and planque's hosted browser, never by the app | — | `pageread.test.js`<br>`runner.test.js` | — | `tree_test.go`<br>`tree_test.go`<br>`view_test.go` | — |
+| `browser-search.json` | not for it: the page is read by the Chrome extension and planque's hosted browser, never by the app | not for it: the page is read by the Chrome extension and planque's hosted browser, never by the app | not for it: the page is read by the Chrome extension and planque's hosted browser, never by the app | not for it: the page is read by the Chrome extension and planque's hosted browser, never by the app | — | `page.test.js` | — | — | — |
+| `chrome-grant.json` | `ChromePairingTests.swift` | not for it: signed with the phone's approval key; this app signs none | not for it: signed with the phone's approval key; this app signs none | not for it: signed with the phone's approval key; this app signs none | `ChromePairingTest.kt` | `vectors.test.js` | — | — | — |
+| `chrome-pairing.json` | `ChromePairingTests.swift`<br>`ChromeQRPairingTests.swift` | not for it: signed with the phone's approval key; this app signs none | not for it: signed with the phone's approval key; this app signs none | not for it: signed with the phone's approval key; this app signs none | `ChromePairingTest.kt`<br>`ChromeQrPairingTest.kt` | `qrpair.test.js`<br>`vectors.test.js` | — | — | — |
+| `chrome-qr-pairing.json` | `ChromeQRPairingTests.swift` | not for it: signed with the phone's approval key; this app signs none | not for it: signed with the phone's approval key; this app signs none | not for it: signed with the phone's approval key; this app signs none | `ChromeQrPairingTest.kt` | `qrpair.test.js` | — | `chrome_qr_test.go` | — |
+| `chrome-relay.json` | not for it: the step transport between the extension and planque, which the app never sees | not for it: the step transport between the extension and planque, which the app never sees | not for it: the step transport between the extension and planque, which the app never sees | not for it: the step transport between the extension and planque, which the app never sees | — | `vectors.test.js` | — | `chrome_relay_vector_test.go` | — |
+| `chrome-release.json` | not for it: the sealed sign-in release card is held off (no password goes through the extension), so the phone signs none | not for it: signed with the phone's approval key; this app signs none | not for it: signed with the phone's approval key; this app signs none | not for it: signed with the phone's approval key; this app signs none | `SealedReleaseTest.kt` | `vectors.test.js` | — | — | — |
+| `chrome-sensitive.json` | `ChromePairingTests.swift` | not for it: signed with the phone's approval key; this app signs none | not for it: signed with the phone's approval key; this app signs none | not for it: signed with the phone's approval key; this app signs none | `ChromePairingTest.kt` | `vectors.test.js` | — | — | — |
+| `door-draft-keys.json` | `DoorsTests.swift` | `APIDoorTests.swift` | — | not for it: Linux drafts no API door: a door is only turned on or off, and nothing drafted is signed | `DoorsTest.kt` | — | — | — | — |
+| `door-send-connect.json` | — | not for it: `send_connect` is signed with the phone's approval key; this app signs none | not for it: `send_connect` is signed with the phone's approval key; this app signs none | not for it: `send_connect` is signed with the phone's approval key; this app signs none | `DoorSendCheckTest.kt` | — | `door-send-connect-vector.test.ts` | — | — |
 | `offering-buy.json` | `OfferingBuyVectorTests.swift` | `OfferingTests.swift` | `OfferingTests.cs` | `usage.rs`<br>`offering.rs` | `OfferingBuyVectorTest.kt` | — | `offering-buy.test.ts` | — | `upgrade_vector_test.go` |
-| `passkey-registration.json` | `PasskeyRegistrationTests.swift` | — | — | — | `PasskeyRegistrationTest.kt` | — | — | — | — |
+| `passkey-registration.json` | `PasskeyRegistrationTests.swift` | not for it: this computer's key is registered through pairing's `credential_proof`, a different contract | not for it: this computer's key is registered through pairing's `credential_proof`, a different contract | not for it: this computer's key is registered through pairing's `credential_proof`, a different contract | `PasskeyRegistrationTest.kt` | — | — | — | — |
 | `ready-read.json` | — | not at its pin | not at its pin | not at its pin | — | — | `ready-read.test.ts` | — | — |
 
 ## contracts/
@@ -47,20 +47,20 @@ Made by `scripts/vector_coverage.py`; don't edit by hand. Each cell names the te
 | `connect-apps-removed.json` | `ContractTests.swift` | not yet (`ContractTests.swift`) | — | `connect.rs`<br>`connections.rs` | — | — | `cloud.test.ts` | — | — |
 | `connect-apps-saved-sign-ins.json` | — | not yet (`ContractTests.swift`) | `SavedSignInsTests.cs` | `browser_ways.rs` | — | — | `cloud.test.ts` | — | — |
 | `connect-apps-search.json` | `ContractTests.swift` | not yet (`ContractTests.swift`) | — | `connect.rs` | — | — | `cloud.test.ts` | — | — |
-| `connect-apps.json` | `ContractTests.swift`<br>`ReferenceScreensTests.swift` | `AppsTests.swift`<br>`ConnectAppsScreenTests.swift`<br>`ContractTests.swift` | `BrowserWaysTests.cs` | `connect.rs`<br>`main.rs`<br>`browser_ways.rs`<br>`connect.rs`<br>`at_the_pin.rs` | `ConnectAppsScreenshot.kt` | — | `cloud.test.ts` | — | — |
+| `connect-apps.json` | `ContractTests.swift`<br>`ReferenceScreensTests.swift` | `AppsTests.swift`<br>`ConnectAppsScreenTests.swift`<br>`ContractTests.swift` | `BrowserWaysTests.cs` | `browser_ways.rs`<br>`connect.rs`<br>`at_the_pin.rs` | `ConnectAppsScreenshot.kt` | — | `cloud.test.ts` | — | — |
 | `conversation-failed.json` | `ChatTests.swift`<br>`SetupTests.swift` | not yet (`ContractTests.swift`) | `RunFailedTests.cs` | — | `RunFailedTest.kt` | `coach.test.js`<br>`coachchat.test.js` | `chat.test.ts` | — | — |
 | `disconnect-check-in-use.json` | — | not yet (`ContractTests.swift`) | `UnusedConnectionTests.cs` | `disconnect_check.rs` | — | — | `cloud.test.ts` | — | — |
 | `disconnect-check.json` | — | not yet (`ContractTests.swift`) | `UnusedConnectionTests.cs` | `disconnect_check.rs` | — | — | `cloud.test.ts` | — | — |
 | `doors-api-draft.json` | `ContractTests.swift`<br>`DoorsTests.swift` | `ContractTests.swift`<br>`APIDoorTests.swift` | `ApiDoorDraftTests.cs` | — | `DoorsTest.kt` | — | `doors.test.ts` | — | — |
 | `doors-api.json` | — | not yet (`ContractTests.swift`) | `ApiDoorDraftTests.cs`<br>`ApiDoorTests.cs` | `doors.rs`<br>`at_the_pin.rs` | — | — | `doors-api.test.ts` | — | — |
 | `files-download.json` | `FilesTests.swift` | not yet (`ContractTests.swift`) | `FilesTests.cs` | `files.rs` | `TafsCloudFilesStoreTest.kt` | — | `files.test.ts` | — | — |
-| `files-file.json` | `FilesTests.swift` | not yet (`ContractTests.swift`) | `FilesTests.cs` | `files.rs`<br>`main.rs`<br>`files.rs` | `TafsCloudFilesStoreTest.kt` | — | `files.test.ts` | — | — |
-| `files-list.json` | `FilesTests.swift` | not yet (`ContractTests.swift`) | `FilesTests.cs` | `files.rs`<br>`main.rs`<br>`files.rs` | `TafsCloudFilesStoreTest.kt` | — | `files.test.ts` | — | — |
+| `files-file.json` | `FilesTests.swift` | not yet (`ContractTests.swift`) | `FilesTests.cs` | `files.rs`<br>`files.rs` | `TafsCloudFilesStoreTest.kt` | — | `files.test.ts` | — | — |
+| `files-list.json` | `FilesTests.swift` | not yet (`ContractTests.swift`) | `FilesTests.cs` | `files.rs`<br>`files.rs` | `TafsCloudFilesStoreTest.kt` | — | `files.test.ts` | — | — |
 | `held-arguments.json` | `ContractTests.swift`<br>`KIFFTests.swift` | `HeldCallTests.swift`<br>`ContractTests.swift` | `KiffHeldTests.cs` | `held.rs` | `ContractAppsTest.kt` | — | — | — | `held_words_test.go` |
 | `held-sign-in-skip.json` | — | not yet (`ContractTests.swift`) | `SignInNeedsTests.cs` | `sign_in_needs.rs` | — | — | `cloud.test.ts` | — | — |
 | `home-paused.json` | `ContractTests.swift` | `ContractTests.swift` | `HomeListTests.cs` | `contracts.rs` | — | — | `cloud.test.ts` | — | — |
 | `home-sign-ins.json` | — | not yet (`ContractTests.swift`) | `SignInNeedsTests.cs` | `home.rs`<br>`sign_in_needs.rs` | — | — | `cloud.test.ts` | — | — |
-| `home.json` | `ContractTests.swift`<br>`WatchRelayTests.swift` | `CoachWaitingTests.swift`<br>`ContractTests.swift`<br>`HomeTests.swift`<br>`ListOrderTests.swift`<br>`OverviewScreenTests.swift` | `ContractTests.cs`<br>`HomeListTests.cs`<br>`TafCardsTests.cs`<br>`TafKnobTests.cs`<br>`TafRemovalTests.cs` | `main.rs`<br>`home.rs`<br>`receipts.rs`<br>`contracts.rs` | `ContractAppsTest.kt` | — | — | — | — |
+| `home.json` | `ContractTests.swift`<br>`WatchRelayTests.swift` | `CoachWaitingTests.swift`<br>`ContractTests.swift`<br>`HomeTests.swift`<br>`ListOrderTests.swift`<br>`OverviewScreenTests.swift` | `ContractTests.cs`<br>`HomeListTests.cs`<br>`TafCardsTests.cs`<br>`TafKnobTests.cs`<br>`TafRemovalTests.cs` | `home.rs`<br>`receipts.rs`<br>`contracts.rs` | `ContractAppsTest.kt` | — | — | — | — |
 | `kiff-agent-draft-from-hold.json` | `AllowFromNowOnTests.swift` | `HoldAllowTests.swift`<br>`ContractTests.swift` | `HoldAllowKeysTests.cs` | `allow_keys.rs` | `AllowFromNowOnTest.kt` | — | — | — | — |
 | `kiff-offering-apple-billed-elsewhere.json` | — | not yet (`ContractTests.swift`) | — | — | `OfferingReadyTest.kt`<br>`PlanCardsTest.kt` | — | — | — | — |
 | `kiff-offering-apple.json` | — | not yet (`ContractTests.swift`) | — | — | `OfferingReadyTest.kt` | — | — | — | — |
@@ -80,7 +80,7 @@ Made by `scripts/vector_coverage.py`; don't edit by hand. Each cell names the te
 | `sign-in-view-refused.json` | — | not yet (`ContractTests.swift`) | `SiteSignInTests.cs` | — | — | — | — | `browser_signin_test.go` | — |
 | `sign-in-view-signing-in.json` | — | not yet (`ContractTests.swift`) | `SiteSignInTests.cs` | — | — | — | — | `browser_signin_test.go` | — |
 | `sign-in-view.json` | — | not yet (`ContractTests.swift`) | `SiteSignInTests.cs` | — | — | — | — | `browser_signin_test.go` | — |
-| `taf-activity.json` | `ContractTests.swift` | `ContractTests.swift`<br>`RecordReadsTests.swift`<br>`TafPageScreenTests.swift`<br>`TafScreenTests.swift` | `ActivityPagesTests.cs`<br>`TafActivityTests.cs` | `main.rs`<br>`taf.rs`<br>`activity.rs`<br>`record.rs`<br>`contracts.rs` | — | — | `activity.test.ts` | — | — |
+| `taf-activity.json` | `ContractTests.swift` | `ContractTests.swift`<br>`RecordReadsTests.swift`<br>`TafPageScreenTests.swift`<br>`TafScreenTests.swift` | `ActivityPagesTests.cs`<br>`TafActivityTests.cs` | `activity.rs`<br>`record.rs`<br>`contracts.rs` | — | — | `activity.test.ts` | — | — |
 | `taf-run-report-running.json` | `ContractTests.swift` | `ContractTests.swift` | `TafRunsTests.cs` | — | — | — | `cloud.test.ts` | — | — |
 | `taf-run-report-terminated.json` | `ContractTests.swift` | `ContractTests.swift` | `TafRunsTests.cs` | — | — | — | `cloud.test.ts` | — | — |
 | `taf-run-report.json` | `ContractTests.swift` | `ContractTests.swift` | `TafRunsTests.cs` | `contracts.rs` | — | — | `cloud.test.ts` | — | — |
@@ -90,7 +90,7 @@ Made by `scripts/vector_coverage.py`; don't edit by hand. Each cell names the te
 | `taf-setup-reconnect.json` | `ContractTests.swift` | `ContractTests.swift`<br>`TafScreenTests.swift` | `TafSetupTests.cs` | `contracts.rs` | — | — | `cloud.test.ts` | — | — |
 | `taf-setup-sign-in-health.json` | — | not yet (`ContractTests.swift`) | `SavedSignInsTests.cs` | `browser_ways.rs`<br>`setup.rs` | — | — | `cloud.test.ts` | — | — |
 | `taf-setup-unused.json` | — | not yet (`ContractTests.swift`) | `UnusedConnectionTests.cs` | `browser_ways.rs`<br>`disconnect_check.rs`<br>`setup.rs` | — | — | `cloud.test.ts` | — | — |
-| `taf-setup.json` | `ContractTests.swift`<br>`SetupTests.swift`<br>`WatchRelayTests.swift` | `ContractTests.swift`<br>`TafPageTests.swift`<br>`TafProofScreenTests.swift`<br>`TafScreenTests.swift` | `TafSetupTests.cs` | `main.rs`<br>`contracts.rs` | — | — | `cloud.test.ts` | — | — |
+| `taf-setup.json` | `ContractTests.swift`<br>`SetupTests.swift`<br>`WatchRelayTests.swift` | `ContractTests.swift`<br>`TafPageTests.swift`<br>`TafProofScreenTests.swift`<br>`TafScreenTests.swift` | `TafSetupTests.cs` | `contracts.rs` | — | — | `cloud.test.ts` | — | — |
 | `taf-try-cardless.json` | `TrialTests.swift` | not yet (`ContractTests.swift`) | `TafTrialsTests.cs` | `versions.rs` | `TrialsTest.kt` | — | `cloud.test.ts` | — | — |
 | `tafs-balance-buy-tiers.json` | — | `ContractTests.swift`<br>`PlansTests.swift` | — | — | — | — | `balance.test.ts` | — | — |
 | `tafs-paused.json` | `ContractTests.swift` | not yet (`ContractTests.swift`) | — | — | — | — | `cloud.test.ts` | — | — |
@@ -102,10 +102,10 @@ Made by `scripts/vector_coverage.py`; don't edit by hand. Each cell names the te
 
 | Client | — |
 | :- | -: |
-| iPhone, iPad, Mac 13+ | 35 |
-| macOS 12 | 50 |
-| Windows | 35 |
-| Linux | 42 |
+| iPhone, iPad, Mac 13+ | 30 |
+| macOS 12 | 39 |
+| Windows | 24 |
+| Linux | 30 |
 | Android | 43 |
 | Chrome | 72 |
 | tafs cloud | 28 |

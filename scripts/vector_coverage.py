@@ -37,8 +37,22 @@ CLIENTS = [
 # Files a client's tests name that aren't tests: none are counted.
 NOT_TESTS = ("/testdata/", "/fixtures/")
 
-# By design, a client never runs this file: (file, client) -> why. Each line is a lane's own word, with where it said so.
-NOT_FOR: dict[tuple[str, str], str] = {}
+# By design, a client never runs this file: (file, client) -> why, in the words of that client's maintainers.
+_PAGE = "the page is read by the Chrome extension and planque's hosted browser, never by the app"
+_RELAY = "the step transport between the extension and planque, which the app never sees"
+_PHONE = "signed with the phone's approval key; this app signs none"
+NOT_FOR: dict[tuple[str, str], str] = {
+    **{(f, c): _PAGE for f in ("browser-offer.json", "browser-read.json", "browser-search.json")
+       for c in ("iPhone, iPad, Mac 13+", "macOS 12", "Windows", "Linux")},
+    **{("chrome-relay.json", c): _RELAY for c in ("iPhone, iPad, Mac 13+", "macOS 12", "Windows", "Linux")},
+    ("chrome-release.json", "iPhone, iPad, Mac 13+"): "the sealed sign-in release card is held off (no password goes through the extension), so the phone signs none",
+    **{(f, c): _PHONE for f in ("chrome-grant.json", "chrome-pairing.json", "chrome-qr-pairing.json", "chrome-sensitive.json",
+                                "chrome-release.json") for c in ("macOS 12", "Windows", "Linux")},
+    **{("door-send-connect.json", c): "`send_connect` is " + _PHONE for c in ("macOS 12", "Windows", "Linux")},
+    **{("passkey-registration.json", c): "this computer's key is registered through pairing's `credential_proof`, a different contract"
+       for c in ("macOS 12", "Windows", "Linux")},
+    ("door-draft-keys.json", "Linux"): "Linux drafts no API door: a door is only turned on or off, and nothing drafted is signed",
+}
 
 # Where a repository pins the kiff/tafs commit it reads vectors/ and contracts/ at: a JSON file's "commit", or a file
 # holding the commit alone. A file that isn't in kiff/tafs at that pin shows "not at its pin": the pin moves first.
@@ -63,7 +77,7 @@ def is_test(path: str) -> bool:
     return (
         name.endswith(("_test.go", ".test.ts", ".test.js", "Tests.swift", "Test.swift", "Test.kt", "Tests.kt", "Tests.cs"))
         or name.startswith("test_")
-        or path.endswith(".rs")  # Rust's tests sit in the files they test (#[cfg(test)]) and in tests/
+        or path.endswith(".rs")  # Rust's tests sit in the files they test (#[cfg(test)]): tests_naming keeps those with one
         or "/test/" in path
         or "/tests/" in path
         or "/Tests/" in path
@@ -90,7 +104,12 @@ def tests_naming(repo: pathlib.Path, commit: str, paths: list[str], name: str, k
         bare = grep(f'"{stem}"', f"'{stem}'", where=paths) - found
         if bare:
             found |= grep(kind, kind.removesuffix("s") + "(", where=sorted(bare))
-    return [f for f in sorted(found) if is_test(f)]
+    tests = [f for f in sorted(found) if is_test(f)]
+    rust = [f for f in tests if f.endswith(".rs") and "/tests/" not in f and not f.startswith("tests/")]
+    if rust:
+        with_tests = grep("#[test]", "#[cfg(test)]", where=rust)
+        tests = [f for f in tests if f not in rust or f in with_tests]
+    return tests
 
 
 def not_yet(repo: pathlib.Path, commit: str, path: str, start: str) -> set[str]:
@@ -163,10 +182,19 @@ def main() -> int:
         if client in NOT_YET_LISTS and repos[repo_name]
         for path, start in [NOT_YET_LISTS[client]]
     }
-    rows = {kind: sorted(p.name for p in (ROOT / kind).glob("*.json")) for kind in ("vectors", "contracts")}
+    tafs = repos["tafs"]
+    if tafs is None:
+        sys.exit("kiff/tafs isn't there: its vectors/ and contracts/ are the rows")
+
+    def listed(kind: str) -> list[str]:
+        out = subprocess.run(["git", "-C", str(tafs[0]), "ls-tree", "--name-only", f"{tafs[1]}:{kind}"],
+                             capture_output=True, text=True, check=True)
+        return sorted(n for n in out.stdout.splitlines() if n.endswith(".json"))
+
+    rows = {kind: listed(kind) for kind in ("vectors", "contracts")}
     print("# Shared vectors and contracts: which client runs each\n")
-    print("Made by `scripts/vector_coverage.py`; don't edit by hand. Each cell names the test files that read the file, at the "
-          "commit named below. \"—\" means no test there names it: the client's lane says whether that's a gap or "
+    print("Made by `scripts/vector_coverage.py`; don't edit by hand. The rows are kiff/tafs's files at the commit named below, and "
+          "each cell names the test files that read the file, at its repository's commit named below. \"—\" means no test there names it: the client's lane says whether that's a gap or "
           "**not for it** (then `NOT_FOR` in the script says why, and the cell shows it). \"not yet\" means the only test naming "
           "it is the client's own list of files it doesn't read yet (`NOT_YET_LISTS`): a gap the lane has named. A file is named "
           "as `name.json`, or, when its name has a hyphen, as the quoted name alone in a test that names its folder or calls `contract(`/`vector(`. \"not at its pin\" means the file is newer "
