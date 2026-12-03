@@ -315,15 +315,20 @@ export type InstallWait = typeof INSTALL_WAITS[number];
 
 /** Whether Coach may install the version itself, or why it waits for the owner, in that order. */
 export function unattendedInstall(i: UnattendedInstall): { unattended: true } | { unattended: false; why: InstallWait } {
+  // Each field is compared to its one passing value, never read as truthy or falsy: a field missing, null or of another
+  // kind (a string "yes", NaN) waits for the owner, so the rule fails closed whatever reaches it.
   const wait = (why: InstallWait) => ({ unattended: false as const, why });
-  if (!i.granted) return wait("not_granted");
-  if (i.busy) return wait("busy");
-  if (!i.change) return wait("change_unread");
-  if (i.draft) return wait("card_draft");
-  if (i.change.kind !== "words" || i.change.confirm !== "tap") return wait("widens");
-  // A clean trial ran at least once: a trial that called nothing proves nothing.
-  if (!i.trial || i.trial.n !== i.n || !i.trial.ended || i.trial.calls < 1 || i.trial.refused !== 0) return wait("no_clean_trial");
-  if (i.money === undefined) return wait("money_unread");
-  if (i.money) return wait("money");
+  const x = i as unknown as Record<string, unknown> | null | undefined;
+  if (!x || typeof x !== "object" || x.granted !== true) return wait("not_granted");
+  if (x.busy !== false) return wait("busy");
+  const change = x.change as Record<string, unknown> | null | undefined;
+  if (!change || typeof change !== "object") return wait("change_unread");
+  if (x.draft !== false) return wait("card_draft");
+  if (change.kind !== "words" || change.confirm !== "tap") return wait("widens");
+  const trial = x.trial as Record<string, unknown> | null | undefined;
+  if (!trial || typeof trial !== "object" || trial.n !== x.n || !Number.isInteger(x.n) || trial.ended !== true
+    || !Number.isInteger(trial.calls) || (trial.calls as number) < 1 || trial.refused !== 0) return wait("no_clean_trial");
+  if (x.money !== true && x.money !== false) return wait("money_unread");
+  if (x.money) return wait("money");
   return { unattended: true };
 }

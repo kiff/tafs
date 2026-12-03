@@ -1,5 +1,5 @@
 {
-  "about": "Coach's grant (docs/coach-grant.md): what a person lets Coach do in one chat, held by tafs cloud and checked on every one of Coach's tool calls before the tool runs. `modes`, `hands` and `max_minutes` are what a grant may say; `tools` places each of Coach's tools on a hand and a scope (read and drive in every mode on a hand that's on; job: Go on its own tafs, or Admin; account: Admin only). `calls` say what one call gets under a grant (null: none), with `enforce` as TAFS_COACH_GRANT=on and `taf` the taf the call names once resolved (null: none of the account's): `allowed`, or why it's refused (`no_grant`, `no_chat`, `stopped`, `ended`, `hand_off`, `ask_mode`, `account_wide`, `outside_job`, `unknown_tool`), checked in that order after the grant's own end. `untold` are calls from a tool that isn't told its chat (kiff/agents' SESSION_ARG): it never borrows a grant, so while the person holds any live grant (`live`), or grants are on, it only reads (`no_chat` otherwise); with neither, it works as before. `requests` are the bodies an app signs (POST /v1/coach/grant) by someone who manages `taf-job` and `taf-other`, with `admin` as whether they're the account's owner or an admin (the role, and managing every live taf; an editor never is): `ok`, `refused` (400) or `forbidden` (403: Admin for someone who isn't, or a Go taf they don't manage). No grant removes a stamp: Cards, money, first sends, deletes, keys, the store, legal and installs stay KIFF's and planque's to refuse without the owner's signed answer. `install` are the cases of install line B: when Coach may install a version without the owner (`unattended`), or why it waits for the owner, checked in the listed order: `not_granted`, `busy`, `change_unread`, `card_draft`, `widens`, `no_clean_trial`, `money_unread`, `money`. Any Card draft waits, since a Card is a stamp in every mode.",
+  "about": "Coach's grant (docs/coach-grant.md): what a person lets Coach do in one chat, held by tafs cloud and checked on every one of Coach's tool calls before the tool runs. `modes`, `hands` and `max_minutes` are what a grant may say; `tools` places each of Coach's tools on a hand and a scope (read and drive in every mode on a hand that's on; job: Go on its own tafs, or Admin; account: Admin only). `calls` say what one call gets under a grant (null: none), with `enforce` as TAFS_COACH_GRANT=on and `taf` the taf the call names once resolved (null: none of the account's): `allowed`, or why it's refused (`no_grant`, `no_chat`, `stopped`, `ended`, `hand_off`, `ask_mode`, `account_wide`, `outside_job`, `unknown_tool`), checked in that order after the grant's own end. `untold` are calls from a tool that isn't told its chat (kiff/agents' SESSION_ARG): it never borrows a grant, so while the person holds any live grant (`live`), or grants are on, it only reads (`no_chat` otherwise); with neither, it works as before. `requests` are the bodies an app signs (POST /v1/coach/grant) by someone who manages `taf-job` and `taf-other`, with `admin` as whether they're the account's owner or an admin (the role, and managing every live taf; an editor never is): `ok`, `refused` (400) or `forbidden` (403: Admin for someone who isn't, or a Go taf they don't manage). No grant removes a stamp: Cards, money, first sends, deletes, keys, the store, legal and installs stay KIFF's and planque's to refuse without the owner's signed answer. `install` are the cases of install line B: when Coach may install a version without the owner (`unattended`), or why it waits for the owner, checked in the listed order: `not_granted`, `busy`, `change_unread`, `card_draft`, `widens`, `no_clean_trial`, `money_unread`, `money`. Any Card draft waits, since a Card is a stamp in every mode. Each field passes only at its one passing value (true, false, a whole number of calls of 1 or more, 0 refused): missing, null or another kind waits.",
   "modes": [
     "ask",
     "go",
@@ -1002,6 +1002,171 @@
         "busy": false
       },
       "expect": "money_unread"
+    },
+    {
+      "name": "money read as null: unread, never no money",
+      "install": {
+        "granted": true,
+        "change": {
+          "kind": "words",
+          "confirm": "tap"
+        },
+        "draft": false,
+        "trial": {
+          "n": 3,
+          "ended": true,
+          "refused": 0,
+          "calls": 4
+        },
+        "n": 3,
+        "money": null,
+        "busy": false
+      },
+      "expect": "money_unread"
+    },
+    {
+      "name": "a trial with no call count",
+      "install": {
+        "granted": true,
+        "change": {
+          "kind": "words",
+          "confirm": "tap"
+        },
+        "draft": false,
+        "trial": {
+          "n": 3,
+          "ended": true,
+          "refused": 0
+        },
+        "n": 3,
+        "money": false,
+        "busy": false
+      },
+      "expect": "no_clean_trial"
+    },
+    {
+      "name": "a trial whose call count isn't a number",
+      "install": {
+        "granted": true,
+        "change": {
+          "kind": "words",
+          "confirm": "tap"
+        },
+        "draft": false,
+        "trial": {
+          "n": 3,
+          "ended": true,
+          "refused": 0,
+          "calls": "NaN"
+        },
+        "n": 3,
+        "money": false,
+        "busy": false
+      },
+      "expect": "no_clean_trial"
+    },
+    {
+      "name": "a trial whose call count is text",
+      "install": {
+        "granted": true,
+        "change": {
+          "kind": "words",
+          "confirm": "tap"
+        },
+        "draft": false,
+        "trial": {
+          "n": 3,
+          "ended": true,
+          "refused": 0,
+          "calls": "2"
+        },
+        "n": 3,
+        "money": false,
+        "busy": false
+      },
+      "expect": "no_clean_trial"
+    },
+    {
+      "name": "busy missing: as busy",
+      "install": {
+        "granted": true,
+        "change": {
+          "kind": "words",
+          "confirm": "tap"
+        },
+        "draft": false,
+        "trial": {
+          "n": 3,
+          "ended": true,
+          "refused": 0,
+          "calls": 4
+        },
+        "n": 3,
+        "money": false
+      },
+      "expect": "busy"
+    },
+    {
+      "name": "draft missing: as a draft",
+      "install": {
+        "granted": true,
+        "change": {
+          "kind": "words",
+          "confirm": "tap"
+        },
+        "trial": {
+          "n": 3,
+          "ended": true,
+          "refused": 0,
+          "calls": 4
+        },
+        "n": 3,
+        "money": false,
+        "busy": false
+      },
+      "expect": "card_draft"
+    },
+    {
+      "name": "granted as text, not true",
+      "install": {
+        "granted": "yes",
+        "change": {
+          "kind": "words",
+          "confirm": "tap"
+        },
+        "draft": false,
+        "trial": {
+          "n": 3,
+          "ended": true,
+          "refused": 0,
+          "calls": 4
+        },
+        "n": 3,
+        "money": false,
+        "busy": false
+      },
+      "expect": "not_granted"
+    },
+    {
+      "name": "a trial ended as text, not true",
+      "install": {
+        "granted": true,
+        "change": {
+          "kind": "words",
+          "confirm": "tap"
+        },
+        "draft": false,
+        "trial": {
+          "n": 3,
+          "ended": "false",
+          "refused": 0,
+          "calls": 4
+        },
+        "n": 3,
+        "money": false,
+        "busy": false
+      },
+      "expect": "no_clean_trial"
     }
   ]
 }

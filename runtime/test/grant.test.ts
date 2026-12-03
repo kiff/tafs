@@ -66,10 +66,15 @@ describe("Coach's grant", () => {
 
   it("installs without the owner only as install line B's cases say, and every wait is among them", () => {
     for (const c of vector.install) {
-      const i = c.install;
-      const d = unattendedInstall({ ...i, change: i.change ?? undefined, trial: i.trial ?? undefined, money: i.money ?? undefined });
+      // Given as the vector writes it, null and odd kinds included: the rule must refuse them itself.
+      const d = unattendedInstall(c.install as unknown as UnattendedInstall);
       expect(d.unattended ? "unattended" : d.why, c.name).toBe(c.expect);
     }
     for (const w of INSTALL_WAITS) expect(vector.install.some((c) => c.expect === w), w).toBe(true);
+    // What JSON can't carry: a real NaN, and no input at all.
+    const ok = vector.install[0]!.install as unknown as UnattendedInstall;
+    expect(unattendedInstall({ ...ok, trial: { ...ok.trial!, calls: Number.NaN } })).toEqual({ unattended: false, why: "no_clean_trial" });
+    expect(unattendedInstall({ ...ok, n: Number.NaN, trial: { ...ok.trial!, n: Number.NaN } })).toEqual({ unattended: false, why: "no_clean_trial" });
+    expect(unattendedInstall(undefined as unknown as UnattendedInstall)).toEqual({ unattended: false, why: "not_granted" });
   });
 });
