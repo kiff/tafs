@@ -148,15 +148,15 @@ test("a frame from another site in a page of the run's sites is never loaded, an
 
 test("the run's tab sends KIFF-User after Chrome's own User-Agent, the owner's own tab doesn't, and a fenced-off host is still never asked", { skip }, async () => {
   const run = newRun("kiff-user");
-  const r = await h.planque.sendStep({ op: "open", run, url: h.sites.url("shop.test", "/?case=kiff-user") });
+  const r = await h.planque.sendStep({ op: "open", run, url: h.sites.url("shop.test", "/controls?case=kiff-user") });
   assert.equal(r.ok, true, JSON.stringify(r.error));
-  const sent = h.sites.agents.filter((x) => x.hit === "shop.test /?case=kiff-user");
+  const sent = h.sites.agents.filter((x) => x.hit === "shop.test /controls?case=kiff-user");
   assert.ok(sent.length >= 1, "the run's page was asked for");
   for (const x of sent) assert.match(x.ua, /\S KIFF-User\/1 \(\+https:\/\/agent\.kiff\.dev\)$/, "Chrome's own, then KIFF-User once");
   // The same site in a tab of the owner's own: Chrome's User-Agent, unchanged.
   const own = await h.context.newPage();
-  await own.goto(h.sites.url("shop.test", "/?case=owner-tab")).catch(() => {});
-  const mine = h.sites.agents.filter((x) => x.hit === "shop.test /?case=owner-tab");
+  await own.goto(h.sites.url("shop.test", "/controls?case=owner-tab")).catch(() => {});
+  const mine = h.sites.agents.filter((x) => x.hit === "shop.test /controls?case=owner-tab");
   assert.ok(mine.length >= 1 && mine.every((x) => !x.ua.includes("KIFF-User")), "the owner's tab says nothing new");
   await own.close();
   // With the header rule there, the fence still stops a move off the run's sites before it's asked for.
