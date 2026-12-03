@@ -1,0 +1,1 @@
+- **Upgrade's rule B reads the Eval at its new bar.** The security floor's steps (cards, connect, doors) must run 3 times. Each quality suite's step runs once, at `QUALITY_REPEAT` 1. Each suite's checks are read as N of N runs at its own repeat. The wording check may fail in 1 run of 3 only in a suite run 3 times; a suite run once has no run to spare, and can't fail under rule B.
