@@ -14,6 +14,7 @@
  * Also here, the lines tafs cloud builds after a purchase (§4.7 steps 2–5), never the model: what was sent to the shop,
  * where its document was filed, and the Record's closing line, with KIFF's amount written from minor units.
  */
+import { HIDDEN } from "./brand.js";
 import { addressOf, type CardAddress } from "./rules.js";
 import type { CoachStore } from "./coach.js";
 
@@ -49,11 +50,12 @@ export class BuyingRefusal extends Error {
   constructor(readonly code: BuyingCode, message: string) { super(message); }
 }
 
-const line = (x: unknown, max: number) => typeof x === "string" && x.trim() !== "" && [...x].length <= max && !/[\r\n]/.test(x);
+/** One plain line: no control or invisible character (brand.ts's HIDDEN), as an address's fields are. */
+const line = (x: unknown, max: number) => typeof x === "string" && x.trim() !== "" && [...x].length <= max && !HIDDEN.test(x);
 
 /** One address, the same mailbox shape any mail system takes: one @, a dot in the domain, no spaces. */
 export function isEmail(x: unknown): x is string {
-  return typeof x === "string" && x.length <= EMAIL_MAX && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x);
+  return typeof x === "string" && x.length <= EMAIL_MAX && !HIDDEN.test(x) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x);
 }
 
 /** A phone number as shops and carriers take it: `+`, then 8 to 15 digits (E.164). */
@@ -114,7 +116,7 @@ export function profileOf(body: unknown, company: boolean, tafs: ReadonlySet<str
   const d = b.documents_to as Record<string, unknown> | undefined;
   const kind = d && typeof d === "object" && !Array.isArray(d) ? d.kind : undefined;
   const fields: Record<string, string[]> = { files: [], drive: ["connection", "folder"], accounting: ["connection"], taf: ["taf"] };
-  if (typeof kind !== "string" || !(kind in fields)) refuse("documents_to", `documents_to is one of ${DOCUMENTS_KINDS.join(", ")}`);
+  if (typeof kind !== "string" || !Object.hasOwn(fields, kind)) refuse("documents_to", `documents_to is one of ${DOCUMENTS_KINDS.join(", ")}`);
   const want = fields[kind as string]!;
   if (Object.keys(d!).some((k) => k !== "kind" && !want.includes(k)) || !want.every((k) => line(d![k], NAME_MAX))) {
     refuse("documents_to", `${kind as string} takes ${want.length ? want.join(" and ") : "nothing more"}`);
@@ -149,16 +151,13 @@ export async function readProfile(store: CoachStore, tenant: string): Promise<Ke
 }
 
 /**
- * Keeps a change drafted on `version`: false when the profile changed since, so the person reads it again. The version
- * is claimed first (`once`), so two changes drafted on the same one can't both be kept.
+ * Keeps a change drafted on `version`, in one conditional write on that version: undefined, and nothing changed, when
+ * the profile changed since, so the person reads it again. A write that fails changes nothing either, so the next
+ * change on the same version goes through.
  */
 export async function keepProfile(store: CoachStore, tenant: string, version: number, profile: BuyingProfile, by: string, now: Date): Promise<KeptProfile | undefined> {
-  const current = await readProfile(store, tenant);
-  if (current.version !== version) return undefined;
-  if (!(await store.once(`${buyingKey(tenant)}#v${version + 1}`, new Date(now.getTime() + KEPT_MS)))) return undefined;
   const kept: KeptProfile = { profile, version: version + 1, by, at: now.toISOString() };
-  await store.put(buyingKey(tenant), kept, new Date(now.getTime() + KEPT_MS));
-  return kept;
+  return (await store.putAt(buyingKey(tenant), kept, new Date(now.getTime() + KEPT_MS), version)) ? kept : undefined;
 }
 
 // What was sent, filed and closed (§4.7 steps 2–5): built by tafs cloud from what happened, never from the model's words.
@@ -177,13 +176,14 @@ export function sentLine(shop: string, fields: readonly string[]): string | unde
   return went.length ? `Sent to ${shop}: ${went.map((f) => SENT_WORDS[f]).join(", ")}.` : undefined;
 }
 
-/** ISO 4217 currencies with no minor unit, and with three; every other has two. */
+/** ISO 4217 currencies with no minor unit, with three, and with four; every other has two. */
 const EXPONENT_0 = new Set(["BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG", "RWF", "UGX", "UYI", "VND", "VUV", "XAF", "XOF", "XPF"]);
 const EXPONENT_3 = new Set(["BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND"]);
+const EXPONENT_4 = new Set(["CLF", "UYW"]);
 
 export function exponentOf(currency: string): number {
   const c = currency.toUpperCase();
-  return EXPONENT_0.has(c) ? 0 : EXPONENT_3.has(c) ? 3 : 2;
+  return EXPONENT_0.has(c) ? 0 : EXPONENT_3.has(c) ? 3 : EXPONENT_4.has(c) ? 4 : 2;
 }
 
 /** KIFF's amount in minor units, written in its currency's exponent with the code after it: "12.50 EUR", "1500 JPY". */

@@ -758,6 +758,169 @@
         }
       },
       "code": "not_a_profile"
+    },
+    {
+      "name": "A right-to-left override in the name",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": "Ana ‮Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "files"
+        }
+      },
+      "code": "buyer_name"
+    },
+    {
+      "name": "A zero-width space in an address line",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la​Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "files"
+        }
+      },
+      "code": "deliver_to"
+    },
+    {
+      "name": "A line separator in the city",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris Lyon",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "files"
+        }
+      },
+      "code": "deliver_to"
+    },
+    {
+      "name": "A NUL in the email",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com\u0000"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "files"
+        }
+      },
+      "code": "buyer_email"
+    },
+    {
+      "name": "A tab in the invoice's name",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "files"
+        },
+        "invoice": {
+          "name": "Ana\tLind",
+          "address": {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        }
+      },
+      "code": "invoice"
+    },
+    {
+      "name": "A place named after an object's own property",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "constructor"
+        }
+      },
+      "code": "documents_to"
+    },
+    {
+      "name": "A place named __proto__",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "__proto__"
+        }
+      },
+      "code": "documents_to"
     }
   ],
   "money": [
@@ -785,6 +948,11 @@
       "minor": 0,
       "currency": "USD",
       "text": "0.00 USD"
+    },
+    {
+      "minor": 12345,
+      "currency": "CLF",
+      "text": "1.2345 CLF"
     }
   ],
   "sent": [

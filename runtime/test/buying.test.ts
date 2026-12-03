@@ -117,6 +117,22 @@ describe("GET and PUT /v1/me/buying", () => {
     expect((await call("PUT", { profile: COMPANY_PROFILE })).status).toBe(400);
   });
 
+  it("never freezes: a write that fails keeps nothing, and the next change on the same version goes through", async () => {
+    const { call, coach } = world(BILLING);
+    const putAt = coach.putAt.bind(coach);
+    coach.putAt = async () => { throw new Error("the table didn't answer"); };
+    expect((await call("PUT", { profile: COMPANY_PROFILE, version: 0 })).status).toBe(500);
+    coach.putAt = putAt;
+    expect((await call("PUT", { profile: COMPANY_PROFILE, version: 0 })).status).toBe(200);
+    expect(((await call("GET")).body.buying as { version: number }).version).toBe(1);
+  });
+
+  it("keeps two changes drafted on the same version as one: the second is stale", async () => {
+    const { call } = world(BILLING);
+    const [a, b] = await Promise.all([call("PUT", { profile: COMPANY_PROFILE, version: 0 }), call("PUT", { profile: COMPANY_PROFILE, version: 0 })]);
+    expect([a.status, b.status].sort()).toEqual([200, 409]);
+  });
+
   it("is for whoever manages billing only: an editor neither reads nor changes it", async () => {
     const { call } = world(["read", "cards.manage"]);
     expect((await call("GET")).status).toBe(403);

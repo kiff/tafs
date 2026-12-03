@@ -101,7 +101,7 @@ export type KitRefusal =
  * as other text than it's signed as, and the apps never sign it. A field holding one is refused, so what is drawn, kept
  * and signed is the same. The joiners some scripts need (U+200C, U+200D) stay: they draw nothing and move nothing.
  */
-const HIDDEN = /[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u061c\u115f\u1160\u180e\u200b\u200e\u200f\u2028-\u202e\u2060-\u2064\u2066-\u2069\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff9-\ufffb\u{e0000}-\u{e007f}]/u;
+export const HIDDEN = /[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u061c\u115f\u1160\u180e\u200b\u200e\u200f\u2028-\u202e\u2060-\u2064\u2066-\u2069\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff9-\ufffb\u{e0000}-\u{e007f}]/u;
 
 /** A colour as the kit keeps it: `#rrggbb`, lower case. */
 const COLOUR = /^#[0-9a-f]{6}$/;
