@@ -300,6 +300,8 @@ final class AppModel: ObservableObject {
     /// with Plan & usage, for the App Store account's country. Nil until read, or when the read failed: the page is then
     /// as before.
     @Published private(set) var offering: Offering?
+    /// The App Store account's country for the offering's read (`StorefrontCountry`); a test's own in the tests.
+    var storefrontCountry: () async -> String? = { await StorefrontCountry.current() }
     /// Why KIFF's usage read failed.
     @Published private(set) var usageError: String?
     /// The account's balance now, from tafs cloud (pricing phase 2): Plan & usage, Settings'
@@ -4793,7 +4795,7 @@ final class AppModel: ObservableObject {
                 if let store = read.store { await purchases.load(store.products) }
                 // KIFF's offering, for the App Store account's country: its products read with the rest. A read that
                 // fails leaves the plan cards out, never the page.
-                let offered = try? await kiff.offering(country: await StorefrontCountry.current())
+                let offered = try? await kiff.offering(country: await storefrontCountry())
                 guard gen == accountGeneration else { return }
                 offering = offered
                 if let offered { await purchases.load(offered.products) }
@@ -5006,8 +5008,18 @@ final class AppModel: ObservableObject {
     /// change from Solo reads Solo before it's bought); anything else keeps the page with its message.
     @discardableResult
     func subscribe(_ item: Offering.Item) async -> Bool {
-        guard item.kind == .plan, item.buy, let product = item.product, offering?.billedByAnother == false,
-              offering?.plans.contains(where: { $0.id == item.id && $0.buy }) == true else { return false }
+        guard item.kind == .plan, item.buy, let product = item.product, let shown = offering, !shown.billedByAnother,
+              shown.plans.contains(where: { $0.id == item.id && $0.buy }) else { return false }
+        // A plan change (from a plan the account is on, or one KIFF marks as a change): only when this Apple Account holds
+        // the current plan's subscription for this account, so another Apple Account never starts a second subscription
+        // beside the one that bills. Otherwise nothing is bought, and the page says the App Store couldn't confirm it.
+        if item.change != nil || shown.plans.contains(where: \.current) {
+            guard let current = shown.plans.first(where: \.current), let held = current.product,
+                  let token = usage?.store?.appAccountToken, await purchases.holds(held, accountToken: token) else {
+                planMessage = Words.Billing.appStoreCouldNotConfirm
+                return false
+            }
+        }
         guard await buy(product, request: nil) == .done else { return false }
         guard offering?.plans.first(where: \.current)?.id == item.id else {
             if planMessage == nil, let why = usageError { planMessage = why }

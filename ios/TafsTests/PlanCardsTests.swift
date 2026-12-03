@@ -48,6 +48,61 @@ final class PlanCardsTests: XCTestCase {
         XCTAssertNil(item(credits: 3000).perThousand(product(49, nil)))
     }
 
+    private static let token = "6f1c2b9e-3a4d-4c1f-9e2a-1b2c3d4e5f60"
+    /// On Solo with the App Store, Solo Plus offered as an upgrade; or, with no plan, the plans offered first-hand.
+    private static let onSolo = #"{"channel":"apple","store":"apple","billed_by":"apple","items":[{"id":"solo","kind":"plan","name":"Solo","line":"500 credits a month","credits":500,"product":"bot.tafs.solo.monthly","current":true},{"id":"solo_plus","kind":"plan","name":"Solo Plus","line":"3,000 credits a month","credits":3000,"product":"bot.tafs.soloplus.monthly","buy":true,"change":"upgrade"}]}"#
+    private static let noPlan = #"{"channel":"apple","store":"apple","items":[{"id":"solo_plus","kind":"plan","name":"Solo Plus","line":"3,000 credits a month","credits":3000,"product":"bot.tafs.soloplus.monthly","buy":true}]}"#
+
+    /// A signed-in model whose KIFF answers `offering`, with the App Store driven by a fake.
+    private func model(_ offering: String) async throws -> (AppModel, FakeStore) {
+        StubProtocol.responses = [:]; StubProtocol.sent = []; StubProtocol.thenRespond = [:]
+        let config = URLSessionConfiguration.ephemeral; config.protocolClasses = [StubProtocol.self]
+        let session = URLSession(configuration: config)
+        let store = FakeStore(log: StoreLog())
+        let model = AppModel(signer: StubSigner(),
+                             kiff: KIFFClient(baseURL: URL(string: "https://api.test")!, session: session),
+                             cloud: TafsCloud(baseURL: URL(string: "https://cloud.test")!, session: session),
+                             purchases: Purchases(front: store))
+        model.storefrontCountry = { nil }
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.empty)
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
+        StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[]}"#)
+        StubProtocol.responses["GET /v1/me"] = (200, #"{"tenant_id":"t1","tenant_slug":"acme"}"#)
+        StubProtocol.responses["GET /v1/me/usage"] = (200, PurchasesTests.read)
+        StubProtocol.responses["GET /v1/offering?channel=apple"] = (200, offering)
+        await model.useSession("kiff_dev_x", tenant: "t1")
+        await model.refreshUsage()
+        XCTAssertNotNil(model.offering, "the offering read")
+        return (model, store)
+    }
+
+    /// A plan change asks StoreKit first whether this Apple Account holds the current plan for this account: with no
+    /// entitlement, or one bought for another account, nothing is bought and the page says the App Store couldn't confirm.
+    func testAPlanChangeNeedsThisAppleAccountToHoldTheCurrentPlan() async throws {
+        let (model, store) = try await model(Self.onSolo)
+        let plus = try XCTUnwrap(model.offering?.plans.first { $0.id == "solo_plus" })
+        let bought = await model.subscribe(plus)
+        XCTAssertFalse(bought)
+        XCTAssertEqual(store.tokens, [], "no entitlement here: nothing bought")
+        XCTAssertEqual(model.planMessage, Words.Billing.appStoreCouldNotConfirm)
+
+        store.holding = ["bot.tafs.solo.monthly|\(UUID())"]
+        _ = await model.subscribe(plus)
+        XCTAssertEqual(store.tokens, [], "held for another account: nothing bought")
+
+        store.holding = ["bot.tafs.solo.monthly|\(Self.token.uppercased())"]
+        _ = await model.subscribe(plus)
+        XCTAssertEqual(store.tokens.map(\.uuidString), [Self.token.uppercased()], "held for this account: the change is bought")
+    }
+
+    /// From no plan there's nothing to replace: a first purchase asks nothing of StoreKit first.
+    func testAFirstPlanFromNoPlanIsBoughtWithoutTheCheck() async throws {
+        let (model, store) = try await model(Self.noPlan)
+        let plus = try XCTUnwrap(model.offering?.plans.first)
+        _ = await model.subscribe(plus)
+        XCTAssertEqual(store.tokens.count, 1)
+    }
+
     /// The purchase page draws KIFF's offering as cards when it lists plans, before the earlier pages; the cards' button
     /// buys through `subscribe(_ item:)`, which buys only what KIFF marks `buy`.
     func testThePageDrawsTheOfferingAsCardsAndBuysOnlyWhatKIFFSells() throws {
