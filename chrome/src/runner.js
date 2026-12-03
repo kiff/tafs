@@ -999,7 +999,21 @@ export class Runner {
     run.last = key;
   }
 
+  /**
+   * Runs a step, then holds what it returns to the facts-only rule after a Done that answered facts only: any page it carries
+   * (a read's, or the read that ends an act) at that address goes back as the checkout's facts only, whatever op brought it.
+   * A page at another address ends the rule.
+   */
   async dispatch(run, step) {
+    const out = await this.dispatchStep(run, step);
+    if (run.handedPayment && out && out.page && typeof out.page === "object") {
+      if (out.page.url === run.handedPayment.url) return { ...out, page: checkoutOnly(out.page) };
+      if (!out.error) run.handedPayment = null;
+    }
+    return out;
+  }
+
+  async dispatchStep(run, step) {
     // The person moved the tab the run was working in (one of theirs it joined, or one of its own): nothing of that page is the
     // run's. Its next read, act or hand-over is refused, until it opens a page, in a tab of its own.
     if (run.taken.size && ["read", "act", "hand", "read_page", "find", "view"].includes(step.op)) return { error: { code: "given_back" } };

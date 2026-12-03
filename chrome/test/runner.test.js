@@ -1011,6 +1011,20 @@ test("after Done on a page that takes a payment, reads stay its facts only until
   assert.equal(after.page.text, "Order 1234 placed");
 });
 
+test("after a facts-only Done, a step that returns the page (an act, a scroll) returns its facts only at that address", async () => {
+  const PAYING = { ...FILLED, text: "Card ending 4242, expires 12/29, security code 123" };
+  const c = fakeChrome({ page: PAYING });
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => 1_000_000, onHandAnswer: () => {} });
+  await r.handle(step());
+  await r.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Pay with your card, then tap Done", ref: "f1" } }));
+  await r.answerHand("run_1", "done");
+  const read = await r.handle(step({ id: "s1", op: "read" }));
+  const out = await r.handle(step({ id: "s2", op: "act", read_id: read.page.read_id, act: { kind: "scroll", direction: "down" } }));
+  assert.ok(!JSON.stringify(out).includes("12/29") && !JSON.stringify(out).includes("security code 123"), JSON.stringify(out));
+  assert.ok(out.page, "the act ran and brought the page: " + JSON.stringify(out));
+  assert.equal(out.page.checkout_only, true);
+});
+
 test("a hand-over begun on a page with a card field keeps reads facts-only at that address, even if the field is gone at Done", async () => {
   // The probe: at Done the same address shows no card field, but still the expiry and the code as text.
   const c = fakeChrome({ page: FILLED });

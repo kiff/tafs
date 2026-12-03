@@ -73,7 +73,7 @@ it over and carries on after.
   page itself, which a checkout showing no single total still has; or a hand-over that began on one of those): the address, the title, and the checkout's lines,
   total and currency as the extension read them, with no text, fields or controls (`checkout_only`). A card preview can
   redraw what the person typed (the expiry, the security code) as the page's own text, so none of the text goes.
-- **After a Done that answered facts only, reads stay so while the tab is at that address:** a read answers
+- **After a Done that answered facts only, every page the run returns stays so while the tab is at that address:** a read (or the read that ends an act) answers
   `checkout_only`, and a structured read, a find or a look answers `payment_page`, whatever the page looks like now (a
   card preview may stay after its field is gone). An open, or a read that worked of another address (the shop's
   confirmation), ends it; a read that fails keeps it. A Done whose read failed, on a hand-over begun on a page taking a
