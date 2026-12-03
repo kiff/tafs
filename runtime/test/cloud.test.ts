@@ -5332,6 +5332,11 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     // Its upload no longer on its Cards: refused again.
     w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }] } as Mandate];
     expect((await go("POST", `/v1/tafs/${RAE}/versions/${placed}/live`)).body.code).toBe("receipt_place_unsigned");
+    // A paused pay Card: go-live refuses before anything switches (its Cards need restoring), and the place check
+    // counts a paused pay as buying too, so neither lets it through.
+    w.account.mandates = [{ id: "card_pay", subject: "rae", active: false, grants: [{ action: "browse_pay_h1" }] } as Mandate,
+      { id: "card_up", subject: "rae", active: false, grants: [{ action: "drive_upload_file_d1aa" }] } as Mandate];
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${placed}/live`)).status).toBe(409);
     // A taf whose Cards grant no checkout pay doesn't buy: its profile isn't read, so a store that's down refuses nothing.
     w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "drive_upload_file_d1aa" }] } as Mandate];
     const get = coach.get;

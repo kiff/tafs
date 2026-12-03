@@ -6911,8 +6911,12 @@ async function refuseUnsignedDocumentsPlace(places: VendorPlace[], me: KIFFIdent
   if (!deps.coach || !taf.kiffAgent) return;
   let mandates: Mandate[];
   try { mandates = await cards(); } catch { throw new HTTPError(503, "the taf's Cards couldn't be read, so where the shop's documents go can't be checked; try again"); }
-  const actions = mandates.filter((m) => m.subject === taf.kiffAgent && m.active && !m.revoked_at).flatMap((m) => (m.grants ?? []).map((g) => g.action));
-  if (!actions.some((a) => isCheckoutPay({ tool: a }))) return;
+  const own = mandates.filter((m) => m.subject === taf.kiffAgent && !m.revoked_at);
+  // A paused Card's pay still makes the taf one that buys: resumed later, it would buy with no new go-live, so it's checked
+  // now. Only a Card in force lets it file somewhere; a pay is never a place, so the pays join what's granted harmlessly.
+  const pays = own.flatMap((m) => (m.grants ?? []).map((g) => g.action)).filter((a) => isCheckoutPay({ tool: a }));
+  if (!pays.length) return;
+  const actions = [...own.filter((m) => m.active).flatMap((m) => (m.grants ?? []).map((g) => g.action)), ...pays];
   let profile: Awaited<ReturnType<typeof readProfile>>["profile"];
   try { ({ profile } = await readProfile(deps.coach, me.tenantID)); } catch { throw new HTTPError(503, "the buying profile couldn't be read, so where the shop's documents go can't be checked; try again"); }
   if (!profile) return;
