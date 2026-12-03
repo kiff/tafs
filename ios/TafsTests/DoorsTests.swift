@@ -256,7 +256,11 @@ final class DoorsTests: XCTestCase {
         // while the vector is read, and put back as the same escape in the answer's bytes, as tafs cloud would send it.
         let rawVector = try String(contentsOf: repo.appendingPathComponent("vectors/door-draft-keys.json"), encoding: .utf8)
         let lone = try NSRegularExpression(pattern: #"\\u([dD][89abAB][0-9a-fA-F]{2})(?!\\u[dD][c-fC-F])|(?<!\\u[dD][89abAB][0-9a-fA-F]{2})\\u([dD][c-fC-F][0-9a-fA-F]{2})"#)
-        let marked = lone.stringByReplacingMatches(in: rawVector, range: NSRange(rawVector.startIndex..., in: rawVector), withTemplate: "@@LONE$1$2@@")
+        let loneMarked = lone.stringByReplacingMatches(in: rawVector, range: NSRange(rawVector.startIndex..., in: rawVector), withTemplate: "@@LONE$1$2@@")
+        // Foundation drops a U+FEFF that starts a string (a byte order mark to it), so the case's value would reach the app
+        // without it. It's kept as a marker too, and put back as the same escape; the app's own reader (JCS) keeps it.
+        let bom = try NSRegularExpression(pattern: #"\\u([fF][eE][fF][fF])"#)
+        let marked = bom.stringByReplacingMatches(in: loneMarked, range: NSRange(loneMarked.startIndex..., in: loneMarked), withTemplate: "@@KEEP$1@@")
         let vector = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(marked.utf8)) as? [String: Any])
         let keys = try XCTUnwrap(vector["keys"] as? [String: [String]])
         XCTAssertEqual(Set(try XCTUnwrap(keys["body"])), TafsCloud.DoorDraft.bodyKeys)
@@ -286,6 +290,8 @@ final class DoorsTests: XCTestCase {
             let unmark = try NSRegularExpression(pattern: "@@LONE([0-9a-fA-F]{4})@@")
             let hasLone = unmark.firstMatch(in: bytes, range: NSRange(bytes.startIndex..., in: bytes)) != nil
             bytes = unmark.stringByReplacingMatches(in: bytes, range: NSRange(bytes.startIndex..., in: bytes), withTemplate: "\\\\u$1")
+            let unkeep = try NSRegularExpression(pattern: "@@KEEP([0-9a-fA-F]{4})@@")
+            bytes = unkeep.stringByReplacingMatches(in: bytes, range: NSRange(bytes.startIndex..., in: bytes), withTemplate: "\\\\u$1")
             // Only an answer with a lone surrogate may fail to read, and that gives no card. Every other case must read
             // without throwing, so a refusal is drawable's and nothing else's.
             let read = hasLone ? ((try? TafsCloud.DoorDraft.read(Data(bytes.utf8))) ?? nil) : try TafsCloud.DoorDraft.read(Data(bytes.utf8))
