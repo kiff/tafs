@@ -202,7 +202,8 @@
   const PATH_BASE64 = /^[A-Za-z0-9_-]{32,}={0,2}$/;
   const PATH_SHORT_KEY = /^[A-Za-z0-9_-]{16,}$/;
   const PATH_JWT = /^eyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]*$/;
-  const PATH_ONE_TIME = /^(?:reset|magic|verify|verification|confirm|activate|activation|invite|token|login|signin|password|unsubscribe|auth|sso|callback|share|download)$/i;
+  const PATH_ONE_TIME = /(?:reset|magic|verify|verification|confirm|activate|activation|invite|token|login|signin|password|unsubscribe|auth|sso|callback|share|download)/i;
+  const PATH_JOINED = /^(?:reset|magic|verify|verification|confirm|activate|activation|invite|token|login|signin|password|unsubscribe|auth|sso|callback|share|download|email|account|forgot|new|set|change|user|link)+$/i;
   const PATH_WORD = /^(?:[A-Z]?[a-z]*|[0-9]+|[A-Z]+|[0-9]+[A-Za-z]{1,3}|[A-Z]{1,4}[0-9]{1,4})$/;
   // A slug: every part between - and _ shaped as a word (Blue, 12, QLED, 4K, PS5). A random key's parts mix cases and digits.
   const slug = (seg) => seg.split(/[-_]/).filter(Boolean).every((p) => PATH_WORD.test(p));
@@ -214,7 +215,7 @@
     const ext = PATH_EXT.exec(seg);
     if (ext) seg = ext[1];
     // The segment before, split into its words: on -, _ and ., and where a small letter meets a capital (ResetPassword).
-    const oneTime = prev.replace(/([a-z])([A-Z])/g, "$1-$2").split(/[-_.]/).some((part) => PATH_ONE_TIME.test(part));
+    const oneTime = prev.replace(/([a-z])([A-Z])/g, "$1-$2").split(/[-_.]/).some((part) => PATH_JOINED.test(part) && PATH_ONE_TIME.test(part));
     if (PATH_HEX.test(seg)) return true;
     // A UUID is an id, but after a one-time word (/reset/<uuid>) it's the link's key.
     if (UUID.test(seg)) return oneTime;
@@ -265,7 +266,7 @@
       // A fragment route (#/reset/<key>, #!/reset/<key>, #reset/<key>?x=…) is masked as a path, and its query as a query.
       const q = frag.indexOf("?");
       let route = q < 0 ? frag : frag.slice(0, q);
-      const isRoute = route.includes("/");
+      const isRoute = route.includes("/") && !route.includes("=");
       if (isRoute) route = route.startsWith("!") ? "!" + maskPath(route.slice(1)) : maskPath(route);
       if (q >= 0) out += "#" + route + "?" + maskQuery(frag.slice(q + 1));
       else if (frag.includes("=") && !isRoute) out += "#" + maskQuery(frag);
