@@ -25,7 +25,6 @@
   "sign_in.pair_new_code": "Şol koduň möhleti gutardy, şonuň üçin ine täzesi.",
   "sign_in.pair_no_key": "Bu {device} açar saklap bilmeýär, şonuň üçin goşalanyp bilinmeýär. Ýerine KIFF bilen giriň.",
   "sign_in.pair_prompt": "Bu {device}-i beýleki telefonyňyz bilen goşalaň",
-  "sign_in.pair_start": "Beýleki telefonyňyz bilen giriň",
   "sign_in.pair_waiting": "Beýleki telefonyňyza garaşylýar…",
   "sign_in.relink.code_expired": "Kod brauzeriňizde tassyklanmanka möhleti gutardy. Täzeden synanyşyň.",
   "sign_in.relink.didnt_take": "Bu telefon henizem tassyklap bilmeýär. Täzeden synanyşyň, ýa-da Sazlamalarda täzeden giriň.",

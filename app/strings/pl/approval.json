@@ -58,7 +58,6 @@
   "approval.security_key.add_plug_in": "Podłącz klucz, aby go dodać.",
   "approval.security_key.add_skip": "Nie masz klucza? Zatwierdzaj na telefonie: gdy ten komputer potrzebuje Twojej zgody, telefon poprosi o odcisk palca albo twarz.",
   "approval.security_key.add_title": "Dodaj klucz bezpieczeństwa do tego komputera",
-  "approval.security_key.add_title_optional": "Klucz bezpieczeństwa dla tego komputera (opcjonalnie)",
   "approval.security_key.add_what": "Klucz bezpieczeństwa to mały klucz USB, na przykład YubiKey, którym zatwierdzasz na tym komputerze. Jest opcjonalny.",
   "approval.security_key.before": "Potrzebny jest Twój klucz bezpieczeństwa: {act}. Podłącz go, dotknij i wpisz jego PIN.",
   "approval.security_key.enter_pin": "Wpisz PIN swojego klucza bezpieczeństwa. tafs pyta o niego za każdym razem i nigdy go nie zapisuje.",

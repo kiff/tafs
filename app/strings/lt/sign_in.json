@@ -25,7 +25,6 @@
   "sign_in.pair_new_code": "Tas kodas nebegalioja, todėl štai naujas.",
   "sign_in.pair_no_key": "Šis įrenginys ({device}) negali saugoti rakto, todėl jo susieti negalima. Verčiau prisijunkite su KIFF.",
   "sign_in.pair_prompt": "Susiekite šį įrenginį ({device}) su kitu savo telefonu",
-  "sign_in.pair_start": "Prisijungti kitu savo telefonu",
   "sign_in.pair_waiting": "Laukiama kito jūsų telefono…",
   "sign_in.relink.code_expired": "Kodas nustojo galioti anksčiau, nei buvo patvirtintas naršyklėje. Bandykite dar kartą.",
   "sign_in.relink.didnt_take": "Šis telefonas vis dar negali tvirtinti. Bandykite dar kartą arba vėl prisijunkite nustatymuose.",

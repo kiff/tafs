@@ -5,7 +5,7 @@ import { amountWords, type ActivityCall, activityMatches } from "./activity.js";
 import { vendorName } from "./steps.js";
 import { type Lang, plural, wordsIn } from "./words/index.js";
 import { type Fetch } from "./kiff.js";
-import { type Way, wayFields } from "./browse.js";
+import { type Way, wayFields, wayOf } from "./browse.js";
 
 export interface GrantView {
   id: string; vendor?: string; status: string; status_words?: string; signed_in?: boolean; entry?: string;
@@ -217,7 +217,8 @@ export function setupView(input: { agent: string; grants: GrantView[]; knob: Kno
       reconnect: g.status === "needs_reconnect", ...(g.status === "needs_reconnect" && g.reconnect === "fresh" ? { fresh: true } : {}), ...(g.status === "needs_reconnect" && g.signed_out_cause ? { signed_out_cause: g.signed_out_cause } : {}), action_count: actions.length, ...(!steps.length && actions.length ? { workflow_words: w.setup_workflow_none } : {}),
       ...(custodyWords(g.custody, lang) ? { custody_words: custodyWords(g.custody, lang) } : {}), ...(g.on_demand === true ? { on_demand: true } : {}),
       ...(accountWords(g) ? { account_words: accountWords(g) } : {}),
-      ...(g.provider === "browser" && g.status === "connected" ? { site_sign_in: siteSignIn(lang) } : {}),
+      // A live view of the taf's browser is planque's hosted browser: the owner's own Chrome keeps its own sign-ins.
+      ...(g.provider === "browser" && g.status === "connected" && wayOf(g) === "cloud" ? { site_sign_in: siteSignIn(lang) } : {}),
       ...wayFields(g, lang),
       action_words: actions.length ? w.setup_actions(actions.length, plural(lang, actions.length)) : w.setup_choose_actions,
       actions, steps: steps.filter((s) => s.grant === g.id).map((s) => s.number), workflow_steps: steps.filter((s) => s.grant === g.id),

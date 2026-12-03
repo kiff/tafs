@@ -25,7 +25,6 @@
   "sign_in.pair_new_code": "Ta koda je potekla, tukaj je nova.",
   "sign_in.pair_no_key": "Ta naprava ({device}) ne more hraniti ključa, zato je ni mogoče seznaniti. Raje se prijavite s KIFF.",
   "sign_in.pair_prompt": "Seznani to napravo ({device}) z vašim drugim telefonom",
-  "sign_in.pair_start": "Prijavi se z drugim telefonom",
   "sign_in.pair_waiting": "Čakam na vaš drugi telefon…",
   "sign_in.relink.code_expired": "Koda je potekla, preden je bila odobrena v brskalniku. Poskusite znova.",
   "sign_in.relink.didnt_take": "Ta telefon še vedno ne more odobravati. Poskusite znova ali se znova prijavite v Nastavitvah.",

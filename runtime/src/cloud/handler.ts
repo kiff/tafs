@@ -3787,7 +3787,7 @@ const SIGNS_READ_MS = 1500;
 
 /**
  * Each approval card still waiting says what its fingerprint will sign (`signs: {card, words?, takes?}`), from the same rule
- * `decide` asks by (stepFor), so the apps draw the Card as being signed only when it is: on a card that signs the
+ * `decideCoded` asks by (stepFor), so the apps draw the Card as being signed only when it is: on a card that signs the
  * connection alone, the Card goes under `words` ("Its Card: you approve it next"), an app's first connection's card too,
  * before its draft can exist. `takes` says whether Approve is a tap inside an open approval window or always the
  * fingerprint (takesOf), so the apps draw KIFF's window words only where they hold. Read as the phone, with its
@@ -3855,7 +3855,7 @@ export function lineForOldIPhones(event: HTTPEvent, components: ThreadComponent[
  * fingerprint" inside an open window). The late refresh still lands here for the next read. A read planque refuses marks
  * nothing, as before, and drops the copy, so it only stands in for a device planque still accepts. A mark from an older
  * copy can only be narrower than the tap or wider than it, and the apps already
- * read again on the first and refuse the second (each tap is decided afresh by `decide`).
+ * read again on the first and refuse the second (each tap is decided afresh by `decideCoded`).
  */
 const heldGrants = new Map<string, { grants?: ApprovalGrant[]; at: number; seq: number }>();
 /** Each read's place in order: a read asked earlier never overwrites what a later one held or refused. */

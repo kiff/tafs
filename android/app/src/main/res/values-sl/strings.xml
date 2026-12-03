@@ -120,7 +120,6 @@
     <string name="approval_security_key_add_plug_in">Ključ dodate tako, da ga priključite.</string>
     <string name="approval_security_key_add_skip">Nimate ključa? Odobrite v telefonu: ko ta računalnik potrebuje vašo odobritev, telefon zahteva prstni odtis ali obraz.</string>
     <string name="approval_security_key_add_title">Dodajte svoj varnostni ključ temu računalniku</string>
-    <string name="approval_security_key_add_title_optional">Varnostni ključ za ta računalnik (neobvezno)</string>
     <string name="approval_security_key_add_what">Varnostni ključ je majhen ključ USB, na primer YubiKey, s katerim odobravate v tem računalniku. Ni obvezen.</string>
     <string name="approval_security_key_before">Za to je potreben vaš varnostni ključ: %1$s. Priključite ga, se ga dotaknite in vnesite njegov PIN.</string>
     <string name="approval_security_key_enter_pin">Vnesite PIN varnostnega ključa. tafs ga zahteva vsakič in ga nikoli ne shrani.</string>
@@ -715,7 +714,6 @@
     <string name="chrome_offered_title">Seznanim ta Chrome?</string>
     <string name="chrome_only_yours">Seznanite samo Chrome na računalniku, za katerim ste zdaj.</string>
     <string name="chrome_pair">Seznani Chrome</string>
-    <string name="chrome_pair_camera_off">tafs ne more uporabiti kamere. Dovolite to v Nastavitvah ali vnesite kodo.</string>
     <string name="chrome_pair_code_gone">Chrome te kode ne prikazuje več. Prikažite novo in jo skenirajte.</string>
     <string name="chrome_pair_ended">Nič ni bilo seznanjeno. Za nov poskus prikažite v Chromu novo kodo.</string>
     <string name="chrome_pair_match_no">Ne</string>
@@ -2624,7 +2622,6 @@
     <string name="sign_in_pair_new_code">Ta koda je potekla, tukaj je nova.</string>
     <string name="sign_in_pair_no_key">Ta naprava (%1$s) ne more hraniti ključa, zato je ni mogoče seznaniti. Raje se prijavite s KIFF.</string>
     <string name="sign_in_pair_prompt">Seznani to napravo (%1$s) z vašim drugim telefonom</string>
-    <string name="sign_in_pair_start">Prijavi se z drugim telefonom</string>
     <string name="sign_in_pair_waiting">Čakam na vaš drugi telefon…</string>
     <string name="sign_in_relink_code_expired">Koda je potekla, preden je bila odobrena v brskalniku. Poskusite znova.</string>
     <string name="sign_in_relink_didnt_take">Ta telefon še vedno ne more odobravati. Poskusite znova ali se znova prijavite v Nastavitvah.</string>

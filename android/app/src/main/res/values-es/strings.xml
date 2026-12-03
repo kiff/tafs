@@ -118,7 +118,6 @@
     <string name="approval_security_key_add_plug_in">Conecta tu llave para añadirla.</string>
     <string name="approval_security_key_add_skip">¿No tienes llave? Aprueba en tu teléfono: cuando este ordenador necesite tu visto bueno, tu teléfono te pedirá tu huella o tu cara.</string>
     <string name="approval_security_key_add_title">Añadir tu llave de seguridad a este ordenador</string>
-    <string name="approval_security_key_add_title_optional">Una llave de seguridad para este ordenador (opcional)</string>
     <string name="approval_security_key_add_what">Una llave de seguridad es una pequeña llave USB, como una YubiKey, que aprueba en este ordenador. Es opcional.</string>
     <string name="approval_security_key_before">Esto necesita tu llave de seguridad: %1$s. Conéctala, tócala e introduce su PIN.</string>
     <string name="approval_security_key_enter_pin">Introduce el PIN de tu llave de seguridad. tafs lo pide cada vez y nunca lo guarda.</string>
@@ -649,7 +648,6 @@
     <string name="chrome_offered_title">¿Vincular este Chrome?</string>
     <string name="chrome_only_yours">Vincula solo un Chrome de un ordenador que tengas delante.</string>
     <string name="chrome_pair">Vincular un Chrome</string>
-    <string name="chrome_pair_camera_off">tafs no puede usar la cámara. Permítelo en Ajustes o escribe el código.</string>
     <string name="chrome_pair_code_gone">Chrome ya no muestra ese código. Muestra uno nuevo y escanéalo.</string>
     <string name="chrome_pair_ended">No se vinculó nada. Para volver a intentarlo, muestra un código nuevo en Chrome.</string>
     <string name="chrome_pair_match_no">No</string>
@@ -2488,7 +2486,6 @@
     <string name="sign_in_pair_new_code">Ese código caducó, así que aquí tienes uno nuevo.</string>
     <string name="sign_in_pair_no_key">Este %1$s no puede guardar una clave, así que no se puede vincular. Inicia sesión con KIFF.</string>
     <string name="sign_in_pair_prompt">Vincular este %1$s con tu otro teléfono</string>
-    <string name="sign_in_pair_start">Iniciar sesión con tu otro teléfono</string>
     <string name="sign_in_pair_waiting">Esperando a tu otro teléfono…</string>
     <string name="sign_in_relink_code_expired">El código caducó antes de aprobarse en tu navegador. Vuelve a intentarlo.</string>
     <string name="sign_in_relink_didnt_take">Este teléfono sigue sin poder aprobar. Vuelve a intentarlo, o vuelve a iniciar sesión en Ajustes.</string>

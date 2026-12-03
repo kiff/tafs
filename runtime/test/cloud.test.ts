@@ -1264,6 +1264,7 @@ describe("tafs cloud", () => {
     // The person's own session, a GET: it runs no check.
     expect(healthAsked[0].auth).toBe("Bearer ana");
     expect(JSON.stringify(setup)).not.toContain("never kept");
+    contract("taf-setup-sign-in-health", "GET /v1/tafs/{id}/setup with two browser connections: tafs's browser, each site with its saved sign-in's health (one needs the owner soon, one stopped), and the owner's Chrome, whose sites carry none.", setup);
     // Its schedule now names the connection, so kiff/agents checks the sign-in before a firing starts a run.
     expect(w.agents.schedules.get(`t_acme|${RAE}`)?.sign_in).toEqual({ grant: "grt_cloud" });
     const apps = await get("/v1/connect/apps") as { saved_sign_ins?: Array<{ grant: string; site: string; used_by: string[]; health?: { state: string }; sign_in: { title: string } }> };
@@ -1272,6 +1273,7 @@ describe("tafs cloud", () => {
     expect(apps.saved_sign_ins?.[0].sign_in.title).toBeTruthy();
     // Its tafs joined in tafs cloud's words, for the line beside its health.
     expect((apps.saved_sign_ins?.[0] as { used_by_words?: string }).used_by_words).toBe("used by Rae");
+    contract("connect-apps-saved-sign-ins", "GET /v1/connect/apps for someone who manages the account's Cards, with saved_sign_ins: one row per site a tafs browser connection keeps a sign-in for, with the tafs that use it and its health (one needs the owner soon, one stopped).", apps);
     // planque can't say: the rows stay, with no health rather than a guess.
     healthStatus = 503;
     const unread = await get("/v1/connect/apps") as { saved_sign_ins?: Array<{ health?: unknown }> };
@@ -1320,6 +1322,7 @@ describe("tafs cloud", () => {
     const rows = (await setup()).connections;
     // Only the old one: the live Card's, version 2's draft's, a shared or unknown sign-in, a held call's and a pending one are kept.
     expect(offered(rows)).toEqual(["g_old"]);
+    contract("taf-setup-unused", "GET /v1/tafs/{id}/setup with a connection no version uses and nothing waits on: its unused offer (words, Disconnect, and the confirm), and the other connections without one.", (await req("GET", `/v1/tafs/${RAE}/setup`)).body);
     expect(rows.find((c) => c.id === "g_old")!.unused).toEqual({ words: "No version of Rae uses this connection.", remove: "Disconnect",
       confirm: { title: expect.stringMatching(/^Disconnect .+\?$/), body: "No version of Rae uses it. You can connect it again later." } });
     // In the reader's language.
@@ -1335,10 +1338,13 @@ describe("tafs cloud", () => {
     expect(offered((await setup()).connections)).toEqual([]);
     draftStatus = 200;
     // At the tap: still unused, then in use once a held call names it; an agent's key and a viewer are refused.
-    expect((await req("POST", `/v1/tafs/${RAE}/connections/g_old/disconnect-check`)).body).toEqual({ unused: true, grant: "g_old" });
+    const unusedAtTap = await req("POST", `/v1/tafs/${RAE}/connections/g_old/disconnect-check`);
+    expect(unusedAtTap.body).toEqual({ unused: true, grant: "g_old" });
+    contract("disconnect-check", "POST /v1/tafs/{id}/connections/{grant}/disconnect-check, 200: still a connection no version uses and nothing waits on, read again at the owner's tap. It disconnects nothing.", unusedAtTap.body);
     const inUse = await req("POST", `/v1/tafs/${RAE}/connections/g_live/disconnect-check`);
     expect(inUse.status).toBe(409);
     expect(inUse.body.code).toBe("in_use");
+    contract("disconnect-check-in-use", "POST /v1/tafs/{id}/connections/{grant}/disconnect-check, 409 in_use: the connection is in use now (here, a live Card's), so the app offers no Disconnect.", inUse.body);
     expect((await req("POST", `/v1/tafs/${RAE}/connections/g_reused/disconnect-check`)).status).toBe(409);
     expect((await req("POST", `/v1/tafs/${RAE}/connections/g_unknown/disconnect-check`)).status).toBe(409);
     w.account.held = [...w.account.held, { subject: "rae", action: "list_invoices_old", status: "held" } as never];
@@ -1565,11 +1571,16 @@ describe("tafs cloud", () => {
     // The stopped item says how tafs knows too, from planque's last check of that site: Why? beside Skip.
     expect(wordsOf(0).why).toBe("At 05:59, tafs opened one page of the site with your saved sign-in, without clicking anything. The site asked to sign in again.");
     expect(wordsOf(0).why_title).toBe("Why?");
+    contract("home-sign-ins", "GET /v1/home for someone who manages the tafs, with sign_ins: a run a stopped sign-in holds (Skip this run, and Why?) and a sign-in that needs the owner soon (Later, and Why?), each in tafs cloud's words.", before);
     const count = before.needs_you!.count;
     // Later: hidden until planque's next check of that site.
-    expect((await req("POST", "/v1/needs-you/sign-in/grt_cloud/portal.example/later")).statusCode).toBe(200);
+    const later = await req("POST", "/v1/needs-you/sign-in/grt_cloud/portal.example/later");
+    expect(later.statusCode).toBe(200);
+    contract("needs-you-sign-in-later", "POST /v1/needs-you/sign-in/{grant}/{site}/later, 200: the item is hidden until planque's next check of that site.", JSON.parse(later.body));
     // Skip this run: that held run's item goes.
-    expect((await req("POST", `/v1/tafs/${RAE}/held-sign-in/skip`)).statusCode).toBe(200);
+    const skipped = await req("POST", `/v1/tafs/${RAE}/held-sign-in/skip`);
+    expect(skipped.statusCode).toBe(200);
+    contract("held-sign-in-skip", "POST /v1/tafs/{id}/held-sign-in/skip, 200: the run the stopped sign-in held is skipped, and its Home item goes. Skipping it again, once nothing is held, answers 409.", JSON.parse(skipped.body));
     const after = await home();
     expect(after.sign_ins).toBeUndefined();
     expect(after.needs_you!.count).toBe(count - 2);

@@ -1,0 +1,1 @@
+- **tafs in Chrome 0.2.30 has its store name: "tafs for Chrome: your AI agents, with the tafs app".** Its description says what it needs: "The companion to the tafs app. Needs the tafs app on your phone, a tafs account and a plan." Also the long description's first line ([docs/chrome.md](../docs/chrome.md)).

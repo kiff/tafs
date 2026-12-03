@@ -15,7 +15,6 @@
   "chrome.offered_title": "לצמד את ה-Chrome הזה?",
   "chrome.only_yours": "יש לצמד רק Chrome במחשב שאתה נמצא לידו.",
   "chrome.pair": "צימוד Chrome",
-  "chrome.pair_camera_off": "tafs לא יכול להשתמש במצלמה. אפשר להתיר זאת בהגדרות, או להקליד את הקוד.",
   "chrome.pair_code_gone": "Chrome כבר לא מציג את הקוד הזה. יש להציג קוד חדש ואז לסרוק אותו.",
   "chrome.pair_ended": "שום דבר לא צומד. כדי לנסות שוב, יש להציג קוד חדש ב-Chrome.",
   "chrome.pair_match_no": "לא",

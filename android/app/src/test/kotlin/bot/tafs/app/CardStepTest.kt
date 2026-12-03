@@ -103,6 +103,61 @@ class CardStepTest {
     assertFalse("nothing shown", matches(draft, step.copy(groups = emptyList())))
   }
 
+  /**
+   * The tools batch the same approval signs, held to the step: each connection one of its tools, as Coach's own control server
+   * at this app's tafs cloud, with only the keys tafs cloud writes. The iPhone's `CardStepTests` has the same cases.
+   */
+  @Test fun theToolsBatchConnectsOnlyTheStepsToolsAtThisAppsTafsCloud() {
+    val mcp = "https://tafs.test/v1/mcp"
+    val step = start.step!!
+    val sent = start.connect!!.body
+    fun batch(f: (MutableList<JsonObject>) -> Unit = {}): JsonObject {
+      val list = sent["connections"]!!.jsonArray.map { it.jsonObject }.toMutableList()
+      f(list)
+      return JsonObject(mapOf("connections" to JsonArray(list)))
+    }
+    fun second(f: (JsonObject) -> JsonObject): JsonObject = batch { it[1] = f(it[1]) }
+    assertTrue("tafs cloud's batch, as sent", CardStepCheck.batchMatches(step, sent, mcp))
+    assertTrue(start.batchSigns(mcp))
+    val changes: Map<String, JsonObject> = mapOf(
+      "a tool the step doesn't show" to second { it.with("tool", JsonPrimitive("taf_delete")).with("name", JsonPrimitive("taf_delete")) },
+      "a name that isn't its tool" to second { it.with("name", JsonPrimitive("something_else")) },
+      "another server" to second { it.with("url", JsonPrimitive("https://elsewhere.example/v1/mcp")) },
+      "another audience" to second { it.with("audience", JsonPrimitive("https://elsewhere.example/v1/mcp")) },
+      "not the control server" to second { it.with("control", JsonPrimitive(false)) },
+      "control as a number" to second { it.with("control", JsonPrimitive(1)) },
+      "control as a string" to second { it.with("control", JsonPrimitive("true")) },
+      "another mode" to second { it.with("mode", JsonPrimitive("trust")) },
+      "no idempotency argument" to second { it.with("idempotency_argument", null) },
+      "read_only as false" to batch { it[0] = it[0].with("read_only", JsonPrimitive(false)) },
+      "a key tafs cloud doesn't write" to second { it.with("headers", JsonObject(mapOf("Authorization" to JsonPrimitive("x")))) },
+      "a tool twice" to batch { it += it[0] },
+      "nothing to connect" to batch { it.clear() },
+      "a key beside the connections" to JsonObject(sent + ("replace_all" to JsonPrimitive(true))),
+    )
+    for ((what, body) in changes) assertFalse("$what must fail closed", CardStepCheck.batchMatches(step, body, mcp))
+    assertFalse("the batch names another tafs cloud than this app's", CardStepCheck.batchMatches(step, sent, "https://tafs.other/v1/mcp"))
+    assertFalse("no step, nothing signed", start.copy(step = null).batchSigns(mcp))
+    assertTrue("replacing an earlier connection, as tafs cloud marks it", CardStepCheck.batchMatches(step, second { it.with("replace", JsonPrimitive(true)) }, mcp))
+  }
+
+  /** A later Give holds its batch to the step once tafs cloud marks it (`in_draft`); before that, as it did. */
+  @Test fun aLaterGivesBatchIsHeldToAMarkedStep() {
+    val mcp = "https://tafs.test/v1/mcp"
+    val step = start.step!!
+    val marked = step.copy(groups = step.groups.map { g -> g.copy(tools = g.tools.map { it.copy(inDraft = true) }) })
+    val unmarked = step.copy(groups = step.groups.map { g -> g.copy(tools = g.tools.map { it.copy(inDraft = null) }) })
+    val elsewhere = JsonObject(mapOf("connections" to JsonArray(start.connect!!.body["connections"]!!.jsonArray.map {
+      it.jsonObject.with("url", JsonPrimitive("https://elsewhere.example/v1/mcp"))
+    })))
+    fun tools(body: JsonObject, s: bot.tafs.app.kiff.CoachToolsStep) =
+      bot.tafs.app.kiff.CoachTools(state = "to_give", connect = bot.tafs.app.kiff.CoachConnect(body), step = s)
+    assertTrue(tools(start.connect!!.body, marked).batchSigns(mcp))
+    assertFalse("marked, another server signs nothing", tools(elsewhere, marked).batchSigns(mcp))
+    assertTrue("unmarked, as before", tools(elsewhere, unmarked).batchSigns(mcp))
+    assertTrue("no batch", bot.tafs.app.kiff.CoachTools(state = "to_give", step = marked).batchSigns(mcp))
+  }
+
   @Test fun aLaterApprovalComparesOnlyTheToolsInTheDraft() {
     val step = start.step!!
     // The first Card stays out of the draft: its tools are marked not in it, the rest in it.

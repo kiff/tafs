@@ -1,0 +1,1 @@
+- **Play status also reads the store listing's languages and where the subscriptions are offered:** `play-status.yml` now prints `listing: N languages: …` (language codes only, no listing text) and one line per subscription base plan with how many countries offer it to new subscribers (counts only, no country names or prices). See [Android app](docs/android-app.md).

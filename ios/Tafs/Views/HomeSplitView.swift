@@ -58,14 +58,6 @@ enum HomeSelection: Hashable {
         case .tafs: return nil
         }
     }
-
-    /// A screen of the app, not a taf: the list settling doesn't take it away.
-    var isScreen: Bool {
-        switch self {
-        case .taf, .held: return false
-        default: return true
-        }
-    }
 }
 
 /// The sidebar (Theme.raised): the overview, the calls waiting for the owner, and the tafs with a line on each. The selected one opens beside it.

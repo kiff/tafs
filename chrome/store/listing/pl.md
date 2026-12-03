@@ -1,12 +1,14 @@
 # Polish (`pl`)
 
-**Name:** tafs
+**Name:** tafs dla Chrome: Twoi agenci AI, z aplikacją tafs
 
-**Short description** (123 of 132 characters):
+**Short description** (88 of 132 characters):
 
-Pozwól swoim tafs pracować w Twoim Chrome, tylko na dozwolonych witrynach, a każdy ryzykowny krok zatwierdzaj na telefonie.
+Dodatek do aplikacji tafs. Potrzebujesz aplikacji tafs na telefonie, konta tafs i planu.
 
 **Long description:**
+
+Dodatek do aplikacji tafs. Potrzebujesz aplikacji tafs na telefonie, konta tafs i planu.
 
 tafs dla Chrome pozwala Twoim tafom pracować w Twoim własnym Chrome, tylko na stronach, na które pozwolisz. Każdy ryzykowny krok czeka na Twoje zatwierdzenie w telefonie.
 

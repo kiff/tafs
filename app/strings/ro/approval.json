@@ -58,7 +58,6 @@
   "approval.security_key.add_plug_in": "Conectați cheia pentru a o adăuga.",
   "approval.security_key.add_skip": "Nu aveți cheie? Aprobați pe telefon: când acest computer are nevoie de acordul dvs., telefonul vă cere amprenta sau fața.",
   "approval.security_key.add_title": "Adăugați cheia de securitate pe acest computer",
-  "approval.security_key.add_title_optional": "O cheie de securitate pentru acest computer (opțională)",
   "approval.security_key.add_what": "O cheie de securitate este o mică cheie USB, de exemplu o YubiKey, cu care aprobați pe acest computer. Este opțională.",
   "approval.security_key.before": "Aceasta are nevoie de cheia dvs. de securitate: {act}. Conectați-o, atingeți-o și introduceți PIN-ul ei.",
   "approval.security_key.enter_pin": "Introduceți PIN-ul cheii de securitate. tafs îl cere de fiecare dată și nu îl stochează niciodată.",

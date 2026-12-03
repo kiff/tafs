@@ -535,7 +535,7 @@ export function onDemandLetsRun(grant: ApprovalGrant, cards: unknown[]): string 
 
 /**
  * The step a tap asks once another app the draft's Cards cover is still waiting: a combined step (the tools or the key with
- * the Card) becomes this app's own step without the Card, as `decide` falls through on `waitsFor` (the Card comes with the
+ * the Card) becomes this app's own step without the Card, as `decideCoded` falls through on `waitsFor` (the Card comes with the
  * last app's approval). Otherwise `step` as it is. The chat's read marks its card by this, so the card never says it signs
  * the Card while its tap asks for the connection alone: the phone refuses a step that isn't its mark and reads again, and
  * read after read the owner tapped the same card (17 Nov, five taps in 45 s).
@@ -757,14 +757,27 @@ export interface ApprovalAsk {
   shown_digest?: string;
   draft?: string;
   shown_draft?: string;
-  /** KIFF's words for the connection's profile, as the phone read and checked them. */
-  words?: { profile_sha256: string; words_sha256: string };
+  /**
+   * KIFF's words for the connection's profile, as the phone read and checked them, and the language it read them in
+   * when not English (`words_lang`, the `lang` inside KIFF's words). It goes into what the phone signs as sent: KIFF
+   * checks the digest against its words in that language, and refuses a language it has none in.
+   */
+  words?: KiffProfile;
   /**
    * The steps this phone can sign beyond connect and cards (`key_and_cards`): tafs cloud never answers an app a
    * step it didn't say it can act on, so an app from before gets the two steps, the flag on or off.
    */
   can?: string[];
 }
+
+/** What a connection's approve signs of KIFF's words: the two digests, and the language when it isn't English. */
+export interface KiffProfile { profile_sha256: string; words_sha256: string; words_lang?: string }
+
+/**
+ * The shape of a language tag in KIFF's words (`fr`, `fil`, `pt-BR`, `sr-Latn`, `zh-Hant`). KIFF alone knows which
+ * languages it has words in and refuses any other, so a language KIFF adds needs nothing here.
+ */
+const WORDS_LANG = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/;
 
 /** One message to sign, and the call it goes into. */
 export interface Signing {
@@ -789,7 +802,7 @@ export interface Signing {
    */
   key: "window" | "critical";
   /** The connect step: planque's approve, its body as the phone sends it. */
-  planque?: { grant: string; body: { digest: string; kiff_profile?: { profile_sha256: string; words_sha256: string } } };
+  planque?: { grant: string; body: { digest: string; kiff_profile?: KiffProfile } };
   /** The cards step: KIFF's draft to confirm, at this version. */
   kiff?: { draft: string; version: string };
 }
@@ -1003,6 +1016,12 @@ export function askOf(body: Record<string, unknown>): ApprovalAsk {
   if (str(body.shown_draft)) ask.shown_draft = str(body.shown_draft);
   if (words && HEX64.test(String(words.profile_sha256)) && HEX64.test(String(words.words_sha256))) {
     ask.words = { profile_sha256: String(words.profile_sha256), words_sha256: String(words.words_sha256) };
+    if (words.words_lang !== undefined) {
+      if (typeof words.words_lang !== "string" || !WORDS_LANG.test(words.words_lang)) {
+        throw new ApprovalError(400, "words.words_lang is the language tag inside KIFF's words (fr, pt-BR), or absent for English");
+      }
+      ask.words.words_lang = words.words_lang;
+    }
   }
   if (Array.isArray(body.can)) ask.can = body.can.filter((x): x is string => typeof x === "string" && x.length <= 32).slice(0, 8);
   return ask;
@@ -1354,7 +1373,7 @@ export type SignStep = "connect" | "cards" | "key_and_cards" | "tools_and_cards"
 
 /**
  * The step an approval card asks the phone to sign, from the grant as planque says it and what the card and the
- * phone bring: one rule, for `decide` and for the mark the card carries before Approve (`signs`), so the apps draw
+ * phone bring: one rule, for `decideCoded` and for the mark the card carries before Approve (`signs`), so the apps draw
  * the Card as signed only on a fingerprint that signs it. Undefined when nothing is signed (answered without one).
  */
 export function stepFor(grant: ApprovalGrant, ask: { draft?: string; can?: string[] }, flags: { toolsAndCards?: boolean; keyAndCards?: boolean }): SignStep | undefined {
@@ -1375,7 +1394,7 @@ export function stepFor(grant: ApprovalGrant, ask: { draft?: string; can?: strin
 }
 
 /**
- * Whether Approve on the card is a tap inside an open approval window or always the fingerprint, from the key `decide`
+ * Whether Approve on the card is a tap inside an open approval window or always the fingerprint, from the key `decideCoded`
  * then asks with: connecting an app takes the window; the key or added tools signed with their Card take the approval
  * key; a Card alone takes the key KIFF names for its draft (`confirm_key`), the fingerprint until it names one. Undefined
  * when a Card's key isn't known (KIFF's draft wasn't read): the apps then say nothing of the window on that card.
@@ -1416,7 +1435,7 @@ export type DraftCheck = { outcome: "ok"; version: string } | (Exclude<Decision,
 /**
  * The checks Approve makes on a Card draft before it asks for a signature, with nothing signed, confirmed or kept: the
  * grant as planque gives it to this account (read with the phone's own proof), the draft as KIFF shows it to this
- * person's session, the same agentRefusal and cardsReady as `decide`'s. For the e2e, which confirms the draft itself
+ * person's session, the same agentRefusal and cardsReady as `decideCoded`'s. For the e2e, which confirms the draft itself
  * and so never went through Approve (Eval 43681227913): the gate then measures the checks an owner's app goes through.
  */
 export async function checkDraft(ask: { grant: string; draft: string; shown_draft: string }, ctx: DecideContext, read?: ApprovalGrant[]): Promise<DraftCheck> {
@@ -1435,10 +1454,6 @@ export async function checkDraft(ask: { grant: string; draft: string; shown_draf
   if ("outcome" in checked) return coded(checked, "refused");
   if (!("draft" in checked)) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
   return { outcome: "ok", version: checked.draft.version };
-}
-
-export async function decide(ask: ApprovalAsk, ctx: DecideContext): Promise<Decision> {
-  return withoutCode(await decideCoded(ask, ctx));
 }
 
 /**
@@ -1496,8 +1511,8 @@ async function decideNoApp(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
 }
 
 /**
- * decide, with every answer's reason code kept: for the log of each Approve tap (handler.ts approvalAskLine), never for an
- * app's answer, which decide strips.
+ * The approval rule, with every answer's reason code kept: for the log of each Approve tap (handler.ts approvalAskLine);
+ * an app's answer has the code stripped (withoutCode).
  */
 export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise<Decision> {
   if (!ask.grant) return decideNoApp(ask, ctx);
@@ -1558,10 +1573,11 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
   if (digest !== grant.digest) return { outcome: "answered", answer: `failed: ${W.digestMismatch}`, note: W.digestMismatch, code: "digest_mismatch" };
   if (grant.digest !== ask.shown_digest) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
   // A connection with a profile is approved only with KIFF's words for exactly that profile, as the owner read them.
-  let kiffProfile: { profile_sha256: string; words_sha256: string } | undefined;
+  let kiffProfile: KiffProfile | undefined;
   if (grant.request.profile !== undefined) {
     if (!ask.words || ask.words.profile_sha256 !== sha256(grant.request.profile)) return { outcome: "read_again", note: W.wordsUnread, code: "words_unread" };
-    kiffProfile = { profile_sha256: ask.words.profile_sha256, words_sha256: ask.words.words_sha256 };
+    kiffProfile = { profile_sha256: ask.words.profile_sha256, words_sha256: ask.words.words_sha256,
+      ...(ask.words.words_lang !== undefined ? { words_lang: ask.words.words_lang } : {}) };
   }
   // A connected grant's added tools, with the Card's draft over them: the addition's approve and the Card under one
   // fingerprint (docs/secure-connection.md), as a key and its Card are, once planque takes the paired approve.

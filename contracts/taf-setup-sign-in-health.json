@@ -1,0 +1,151 @@
+{
+  "about": "GET /v1/tafs/{id}/setup with two browser connections: tafs's browser, each site with its saved sign-in's health (one needs the owner soon, one stopped), and the owner's Chrome, whose sites carry none. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "connections": [
+      {
+        "id": "grt_cloud",
+        "name": "portal.example, shop.example",
+        "status": "connected",
+        "status_words": "Connected",
+        "reconnect": false,
+        "action_count": 1,
+        "workflow_words": "Ask Coach to set its workflow",
+        "site_sign_in": {
+          "title": "Sign in to a site",
+          "words": "You sign in yourself, in a live view of the taf's browser. What you type goes to the site, never to the taf. Tap Done when you're in."
+        },
+        "way": "cloud",
+        "way_words": {
+          "title": "Cloud browser",
+          "line": "Works while your computer is off."
+        },
+        "sites": [
+          {
+            "site": "portal.example",
+            "health": {
+              "state": "needs_you_soon",
+              "checked_at": "2026-11-28T06:00:00.000Z",
+              "needs_you_by": "2026-11-30T06:00:00.000Z",
+              "words": {
+                "line": "Needs you by Mon 30 Nov",
+                "why": "At 06:00, tafs opened one page of the site with your saved sign-in, without clicking anything. The site set your saved sign-in to end on 30 Nov."
+              }
+            }
+          },
+          {
+            "site": "shop.example",
+            "health": {
+              "state": "stopped",
+              "checked_at": "2026-11-28T06:55:00.000Z",
+              "needs_you_by": "2026-11-28T06:55:00.000Z",
+              "words": {
+                "line": "Stopped working at 06:55",
+                "why": "At 06:55, tafs opened one page of the site with your saved sign-in, without clicking anything. The site asked to sign in again."
+              }
+            }
+          }
+        ],
+        "action_words": "1 action",
+        "actions": [
+          {
+            "name": "browse_open",
+            "title": "Open a page",
+            "limits": [
+              "See its Card"
+            ],
+            "steps": [],
+            "step_words": ""
+          }
+        ],
+        "steps": [],
+        "workflow_steps": [],
+        "running": false,
+        "stats": {
+          "calls": 0,
+          "done": 0,
+          "held": 0,
+          "complete": true,
+          "activity_query": "tools=browse_open&from=2026-11-21T10%3A00%3A00.000Z",
+          "words": "0 calls · 0 done · 0 held in the last 7 days"
+        }
+      },
+      {
+        "id": "grt_chrome",
+        "name": "portal.example, shop.example",
+        "status": "connected",
+        "status_words": "Connected",
+        "reconnect": false,
+        "action_count": 1,
+        "workflow_words": "Ask Coach to set its workflow",
+        "way": "chrome",
+        "way_words": {
+          "title": "Chrome extension",
+          "line": "Works in your Chrome, where you're signed in."
+        },
+        "chrome_name": "Work laptop",
+        "sites": [
+          {
+            "site": "portal.example"
+          },
+          {
+            "site": "shop.example"
+          }
+        ],
+        "action_words": "1 action",
+        "actions": [
+          {
+            "name": "browse_open",
+            "title": "Open a page",
+            "limits": [
+              "See its Card"
+            ],
+            "steps": [],
+            "step_words": ""
+          }
+        ],
+        "steps": [],
+        "workflow_steps": [],
+        "running": false,
+        "stats": {
+          "calls": 0,
+          "done": 0,
+          "held": 0,
+          "complete": true,
+          "activity_query": "tools=browse_open&from=2026-11-21T10%3A00%3A00.000Z",
+          "words": "0 calls · 0 done · 0 held in the last 7 days"
+        }
+      }
+    ],
+    "workflow": {
+      "title": "Workflow",
+      "summary": "Ask Coach to set its workflow",
+      "steps": []
+    },
+    "memory": {
+      "count": 0,
+      "title": "0 notes"
+    },
+    "versions": {
+      "title": "Changes to how it runs",
+      "summary": "Runs its original definition",
+      "earlier": 0
+    },
+    "browsing": {
+      "sites": [
+        "portal.example",
+        "shop.example"
+      ],
+      "way": "cloud",
+      "way_words": {
+        "title": "Cloud browser",
+        "line": "Works while your computer is off."
+      },
+      "switch": {
+        "words": {
+          "button": "Use your Chrome instead"
+        },
+        "ask": "Change Rae to use my Chrome for portal.example, shop.example."
+      }
+    }
+  }
+}

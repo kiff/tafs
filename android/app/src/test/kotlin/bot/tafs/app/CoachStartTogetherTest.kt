@@ -114,6 +114,25 @@ class CoachStartTogetherTest {
     assertNull("one the app can't read is none", CoachStart.read(KiffClient.json.parseToJsonElement("[1]")))
   }
 
+  /**
+   * The Card step's tools batch must connect Coach's own control server at this app's tafs cloud: tafs cloud's own answer
+   * (contracts/setup-start.json) names `https://tafs.test`, so a phone on another tafs cloud signs nothing; on that one, it asks.
+   */
+  @Test fun theCardStepSignsNothingWhenItsBatchNamesAnotherTafsCloud() = runTest {
+    val answer = java.io.File("../../contracts/setup-start.json").readText().let { json(it)["answer"]!!.jsonObject.toString() }
+    reads(answer)
+    val m = model()
+    m.loadCoach()
+    val start = m.state.value.coachStart!!
+    assertTrue("the list is what the draft signs", start.cardStepSigns)
+    assertFalse(m.startCoach())
+    assertTrue("no fingerprint asked", auth.asked.isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/connections/batch").isEmpty())
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts").isEmpty())
+    assertEquals(bot.tafs.app.model.VersionWords.OUT_OF_DATE_CARD, m.state.value.coachToolsError)
+    assertTrue("at this app's tafs cloud, the same batch signs", start.batchSigns("https://tafs.test/v1/mcp"))
+  }
+
   @Test fun theFirstSendStartsCoachUnderOneFingerprintFromStartsScreen() = runTest {
     reads("""{"setup":null,"tools":null,"start":${start()}}""")
     val m = model()
