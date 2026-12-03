@@ -1,15 +1,38 @@
-// vectors/card-mask.json: a card number written with the separators pages and typesetting use (one to three between two
-// groups: no-break, narrow no-break, thin, figure and ideographic spaces among them), or in fullwidth digits, masked to its
-// last four. planque's MaskText reads a byte-for-byte copy, so a card number one browser masks and the other shows fails
-// one of the two suites.
+// vectors/card-mask.json: a card number written in any decimal digits, with one to three separators between two groups
+// (spaces of every kind, line breaks, dashes, zero-width and bidi characters, marks), masked to its last four as ASCII.
+// planque's MaskText reads a byte-for-byte copy, so a card number one browser masks and the other shows fails one of the two
+// suites. The vector holds the Unicode tables both read by, too.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import "../src/mask.js";
 
-const { maskText, secretSpans } = globalThis.TafsMask;
+const { maskText, secretSpans, digitOf, DIGIT_ZEROS, SEPARATOR_RANGES } = globalThis.TafsMask;
 const v = JSON.parse(readFileSync(new URL("../../vectors/card-mask.json", import.meta.url), "utf8"));
+const MASKED = "card \u2022\u2022\u2022\u2022 4242 ok";
+
+test("the tables are the vector's, every digit folds to its value, and no separator is a digit", () => {
+  assert.deepEqual(DIGIT_ZEROS, v.digit_zeros, "DIGIT_ZEROS: write it again from the vector's digit_zeros");
+  assert.deepEqual(SEPARATOR_RANGES, v.separator_ranges, "SEPARATOR_RANGES: write it again from the vector's separator_ranges");
+  for (const z of DIGIT_ZEROS) {
+    for (let d = 0; d <= 9; d++) {
+      assert.equal(digitOf(z + d), d, `U+${(z + d).toString(16)}`);
+      // This browser's Unicode, newer or the same, says so too.
+      assert.ok(/^\p{Nd}$/u.test(String.fromCodePoint(z + d)), `U+${(z + d).toString(16)} is a decimal digit`);
+    }
+  }
+  for (const [a, b] of SEPARATOR_RANGES) {
+    for (let c = a; c <= b; c++) {
+      assert.equal(digitOf(c), -1, `separator U+${c.toString(16)}`);
+      assert.ok(!/^\p{Nd}$/u.test(String.fromCodePoint(c)), `separator U+${c.toString(16)} isn't a digit here either`);
+    }
+  }
+  for (const sep of v.separators) {
+    const c = sep.codePointAt(0);
+    assert.ok(SEPARATOR_RANGES.some(([a, b]) => c >= a && c <= b), `${JSON.stringify(sep)} is in the ranges`);
+  }
+});
 
 test("maskText masks the vector's card numbers and leaves the rest as written", () => {
   assert.ok(v.cases.length > 0);
@@ -21,15 +44,23 @@ test("each separator joins a card number's groups, alone and three in a row, and
     for (const n of [1, 3]) {
       const s = sep.repeat(n);
       const text = `card ${["4242", "4242", "4242", "4242"].join(s)} ok`;
-      assert.equal(maskText(text), "card •••• 4242 ok", JSON.stringify(sep) + ` ×${n}`);
-      assert.deepEqual(secretSpans(text), [[5, text.length - 3]], JSON.stringify(sep) + ` ×${n}`);
+      assert.equal(maskText(text), MASKED, JSON.stringify(sep) + ` \u00d7${n}`);
+      assert.deepEqual(secretSpans(text), [[5, text.length - 3]], JSON.stringify(sep) + ` \u00d7${n}`);
     }
   }
 });
 
-test("a run is read in one pass: a million characters of digits and separators", () => {
-  for (const unit of ["4 ", "4  ", "４　", "4242 "]) {
-    const long = unit.repeat(Math.floor(1_000_000 / unit.length));
+test("a run is read in one pass: a million characters for each kind of digit and separator", () => {
+  for (const unit of [
+    "4 ", "4\u00a0\u00a0", "4242 ", "4.", "4\n\n\n", // ASCII digits: space, no-break space, dot, line feed
+    "\uff14\u3000", // fullwidth, ideographic space (Zs)
+    "\u0664\u2028", // Arabic-Indic, line separator (Zl)
+    "\u096a\u2013\u2014", // Devanagari, en and em dash (Pd)
+    "\u{1d7d2}\u200b", // mathematical bold, zero width space (Cf)
+    "4\u0301\ufe0f\u20dd", // combining marks (Mn, Me)
+    "4\u200b\u200b\u200b\u200b", // four in a row: no run spans them
+  ]) {
+    const long = unit.repeat(Math.floor(1_000_000 / [...unit].length));
     const start = performance.now();
     maskText(long);
     secretSpans(long);
