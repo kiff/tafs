@@ -118,6 +118,9 @@ class Purchases(private val store: PlayStore) {
   private val _loadFailed = MutableStateFlow<String?>(null)
   val loadFailed: StateFlow<String?> = _loadFailed
 
+  /** Play's billing country for this Google account, for KIFF's words only; null when Play doesn't say. */
+  suspend fun country(): String? = store.country()
+
   /** Reads the products' names and prices from Play. */
   suspend fun load(ids: List<String>) {
     if (ids.isEmpty()) return

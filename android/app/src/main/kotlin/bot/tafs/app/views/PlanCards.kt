@@ -61,6 +61,8 @@ internal fun PlanCards(
   buying: String?,
   onBuy: (OfferItem) -> Unit,
   modifier: Modifier = Modifier,
+  /** Whoever manages billing, where Play sells in this build: anyone else reads the cards with no Choose. */
+  buys: Boolean = true,
 ) {
   val plans = offering.plans
   if (plans.isEmpty()) {
@@ -91,7 +93,7 @@ internal fun PlanCards(
       }
     }
     HorizontalPager(pager, pageSpacing = 12.dp, verticalAlignment = Alignment.Top) { page ->
-      PlanCard(plans[page], offering, products, buying, onBuy)
+      PlanCard(plans[page], offering, products, buying, onBuy, buys)
     }
     // The dots: which card is open.
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
@@ -106,7 +108,7 @@ internal fun PlanCards(
 
 /** One plan, as the mockup draws it: name and badge, who it's for, Play's price, the credits and their bar, what's included, Choose. */
 @Composable
-internal fun PlanCard(plan: OfferItem, offering: Offering, products: Map<String, StoreProduct>, buying: String?, onBuy: (OfferItem) -> Unit) {
+internal fun PlanCard(plan: OfferItem, offering: Offering, products: Map<String, StoreProduct>, buying: String?, onBuy: (OfferItem) -> Unit, buys: Boolean = true) {
   val product = plan.product?.let { products[it] }
   val price = product?.price?.takeIf { it.isNotBlank() }
   Column(
@@ -145,7 +147,7 @@ internal fun PlanCard(plan: OfferItem, offering: Offering, products: Map<String,
     when {
       plan.current -> Text(Words.Plans.current, style = scaled(15, FontWeight.SemiBold, Theme.ok), modifier = Modifier.testTag(planBuyTag(plan.id)))
       offering.billedElsewhere -> offering.words.billedElsewhere?.let { Text(it, style = scaled(13, color = Theme.soft)) }
-      plan.buy && price != null && plan.product != null -> {
+      buys && plan.buy && price != null && plan.product != null -> {
         PrimaryButton(
           if (buying == plan.product) Words.Usage.buying else Words.Plans.choosePrice(plan.name, price),
           { onBuy(plan) },

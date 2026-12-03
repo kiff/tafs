@@ -1225,6 +1225,13 @@ class AppModel(
   private val _state = MutableStateFlow(AppState())
   val state: StateFlow<AppState> = _state
 
+  /**
+   * App 1.2's reads: KIFF's offering and tafs cloud's "Get tafs ready". A flow of their own, beside [state]: AppState is at the
+   * JVM's 255 constructor slots, so a field more there no longer loads.
+   */
+  private val _planAndReady = MutableStateFlow(PlanAndReady())
+  val planAndReady: StateFlow<PlanAndReady> = _planAndReady
+
   /** The account KIFF signed this session in to, for signed requests. */
   private var kiffTenant: String? = null
 
@@ -1292,6 +1299,7 @@ class AppModel(
     if (keyed && key.isNotEmpty() && KiffClient.sameKey(secrets.load(APPROVAL_KEYED), key)) useApprovalKey()
     // Drawn at once, saying it is loading, not after the network: the owner never waits on a blank screen.
     _state.update { it.copy(mode = Mode.kiff, ready = true, sessionHasKey = keyed, alertsAvailable = push.available, alertSound = secrets.load(ALERT_SOUND) != "0", alertsOffered = alertsOfferedOn(tenant), watchServed = servesWatch()) }
+    _planAndReady.value = PlanAndReady(readyHidden = readyHiddenOn(tenant))
     if (keyGone) lostApprovalKey()
     refresh()
     loadAIConsent(ask = true)
@@ -1600,6 +1608,7 @@ class AppModel(
     followers.clear()
     // Nothing of an earlier session or of the sample shows in this one.
     _state.value = AppState(mode = Mode.kiff, ready = true, sessionHasKey = tenant != null, alertsAvailable = push.available, alertSound = secrets.load(ALERT_SOUND) != "0", alertsOffered = alertsOfferedOn(tenant), watchServed = servesWatch())
+    _planAndReady.value = PlanAndReady(readyHidden = readyHiddenOn(tenant))
     // This sign-in, so a later one that overtook it while it read gets nothing of it: no alert registration, no notice.
     val generation = accountGeneration
     refresh()
@@ -1624,6 +1633,21 @@ class AppModel(
 
   /** Whether alerts were offered on this phone for [tenant]'s account already; an account not known yet has had no offer. */
   private fun alertsOfferedOn(tenant: String?): Boolean = tenant != null && secrets.load(ALERTS_OFFERED_PREFIX + tenant) != null
+
+  /** Whether this phone hid "Get tafs ready" for [tenant]'s account; an account not known yet shows nothing. */
+  private fun readyHiddenOn(tenant: String?): Boolean = tenant == null || secrets.load(READY_HIDDEN_PREFIX + tenant) != null
+
+  /** Hide on "Get tafs ready": it leaves Home on this phone for this account. Other devices keep theirs. */
+  fun hideReady() {
+    kiffTenant?.let { secrets.save("1", READY_HIDDEN_PREFIX + it) }
+    _planAndReady.update { it.copy(readyHidden = true) }
+  }
+
+  /** tafs cloud's "Get tafs ready" steps, read quietly: a tafs cloud without them, or a failed read, leaves Home as it is. */
+  private suspend fun loadReady(generation: Int) {
+    val read = attempt { cloud.ready() } ?: return
+    if (generation == accountGeneration) _planAndReady.update { it.copy(readySteps = read) }
+  }
 
   /** The offer on a new taf's card was answered: it doesn't show again for this account on this phone. Settings keeps the switch. */
   fun notNowAlertsOffer() {
@@ -1718,6 +1742,8 @@ class AppModel(
       refreshPlan(generation)
       // Your brief, in Needs you's place once tafs cloud serves one; none, and Needs you is as today.
       loadBrief()
+      // "Get tafs ready" on Home: tafs cloud's steps, each ticked only where tafs cloud says done.
+      loadReady(generation)
       // Did this happen?: the money calls KIFF can't prove, for whoever answers held calls, read quietly.
       if (_state.value.mayAnswerHolds) attempt { kiff.didThisHappen() }?.let { calls ->
         if (generation == accountGeneration) _state.update { it.copy(unsure = calls) }
@@ -2138,6 +2164,7 @@ class AppModel(
     store?.clear()
     AccountTime.use(null)
     _state.value = AppState(mode = Mode.signedOut, ready = true)
+    _planAndReady.value = PlanAndReady()
     // Nothing the person attached and opened stays on the phone after them, nor their export of their chats, nor a copy of a
     // delivered file they shared from Files (beside it, `kept-files`: Files' "no copy kept" holds for the phone too).
     openedFiles.deleteRecursively()
@@ -2153,6 +2180,7 @@ class AppModel(
   fun startSample() {
     val saved = store?.load()
     if (saved != null) {
+      _planAndReady.value = PlanAndReady()
       _state.value = AppState(mode = Mode.sample, ready = true, tafs = saved.tafs, held = saved.held, record = saved.record,
         scriptPosition = saved.scriptPosition, templateOf = saved.templateOf, briefLabel = _state.value.briefLabel)
       showSampleBrief()
@@ -10388,9 +10416,11 @@ class AppModel(
 
   /** Reads Play's names and prices for what KIFF sells, when buying is offered here. */
   suspend fun loadStore() {
-    val store = _state.value.usage?.store ?: return
     if (!_state.value.offersPurchases) return
-    purchases.load(store.googleProducts)
+    // KIFF's usage names the store's products today; its offering (app 1.2) names the plans' and packs' too.
+    val ids = (_state.value.usage?.store?.googleProducts.orEmpty() + _planAndReady.value.offering?.items.orEmpty().mapNotNull { it.product }).distinct()
+    if (ids.isEmpty()) return
+    purchases.load(ids)
     val unfinished = purchases.anyUnfinished()
     _state.update {
       it.copy(
@@ -10533,6 +10563,38 @@ class AppModel(
     loadStore()
   }
 
+  /**
+   * Buys what a plan card or a pack offers (app 1.2), as KIFF's offering says: only an item KIFF marks `buy`, that Play lists now,
+   * for whoever manages billing. A change from the plan this account is on replaces Play's own subscription in KIFF's mode
+   * ([bot.tafs.app.kiff.OfferItem.googleReplacement]); a mode this app doesn't know buys nothing. KIFF hears of it from Play.
+   */
+  suspend fun buyOffered(itemId: String) {
+    val s = _state.value
+    if (s.mode != Mode.kiff || s.buying != null || !s.offersPurchases || !s.managesBilling) return
+    val offering = _planAndReady.value.offering ?: return
+    val item = offering.items.firstOrNull { it.id == itemId } ?: return
+    val product = item.product ?: return
+    if (!item.buy || item.current || offering.billedElsewhere || product !in s.storeProducts) return
+    val token = s.usage?.store?.appAccountToken ?: return
+    val current = offering.plans.firstOrNull { it.current }
+    val change = if (item.kind != bot.tafs.app.kiff.OfferItem.PLAN || current == null) null else {
+      val mode = bot.tafs.app.billing.Replacement.mode(item.googleReplacement) ?: return
+      val old = current.product ?: return
+      val oldToken = purchases.currentSubscription(old, token)
+      if (oldToken == null) {
+        _state.update { it.copy(purchaseNote = PurchaseNote(product, Words.Billing.playCouldntRead)) }
+        return
+      }
+      bot.tafs.app.billing.PlanChange(oldToken, mode)
+    }
+    _state.update { it.copy(tasksMessage = null, purchaseNote = null, buying = product) }
+    val outcome = purchases.buy(product, token, change = change)
+    // A downgrade Play makes at the renewal: KIFF's own line for it says when.
+    val words = if (outcome == PurchaseOutcome.Scheduled) item.changeNote else buyWords(outcome)
+    _state.update { it.copy(buying = null, purchaseNote = words?.let { w -> PurchaseNote(product, w, offersRestore = outcome is PurchaseOutcome.NotRecorded) }) }
+    refreshUsage()
+  }
+
   /** Brings back this Google account's purchases not finished yet, and sends each to KIFF. */
   suspend fun restorePurchases() {
     _state.update { it.copy(tasksMessage = null, purchaseNote = null) }
@@ -10649,6 +10711,10 @@ class AppModel(
           val read = kiff.usage()
           if (generation != accountGeneration) return
           _state.update { it.copy(usage = read, usageError = null) }
+          // What KIFF sells here, with Play's billing country for KIFF's words only; a KIFF without it leaves Plan & usage as today.
+          if (_state.value.offersPurchases) attempt { kiff.offering(purchases.country()) }?.let { offering ->
+            if (generation == accountGeneration) _planAndReady.update { it.copy(offering = offering) }
+          }
           loadStore()
         } catch (e: CancellationException) {
           throw e
@@ -11104,6 +11170,7 @@ class AppModel(
     const val ALERTS_ON = "kiff.alerts-on"
     /** Alerts were offered on a new taf's card for an account (the key ends with the account's id): shown once. */
     const val ALERTS_OFFERED_PREFIX = "kiff.alerts-offered#"
+    const val READY_HIDDEN_PREFIX = "tafs.ready-hidden#"
     /** How long Resume waits for its confirmation before cancelling it. */
     const val RESUME_CONFIRM_MS = 10_000L
     /** The account whose alerts were on when this phone last signed out of it, so signing in to it again brings them back. */
@@ -11148,6 +11215,16 @@ data class KeyReceipt(val grant: String, val last4: String)
 data class KeyForCard(val card: SetupComponent, val draft: String?)
 
 /** "Allow this from now on", open on [call]: tafs cloud's answer, KIFF's draft as this phone read it, and whether it's what was offered. */
+/** App 1.2's reads, kept together so [AppState] stays under the JVM's 255 constructor slots. */
+data class PlanAndReady(
+  /** What KIFF sells this account on Google Play (`GET /v1/offering`), once read; null before, or from a KIFF without it. */
+  val offering: bot.tafs.app.kiff.Offering? = null,
+  /** tafs cloud's "Get tafs ready" steps (`GET /v1/ready`), once read; null before, or from a tafs cloud without them. */
+  val readySteps: bot.tafs.app.kiff.Ready? = null,
+  /** This phone hid "Get tafs ready" for this account. True until the session says otherwise, so it never flashes. */
+  val readyHidden: Boolean = true,
+)
+
 data class AllowSheetState(
   val call: HeldCall,
   val answer: bot.tafs.app.kiff.AllowAnswer? = null,
