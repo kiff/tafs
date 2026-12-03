@@ -42,18 +42,23 @@ data class Offering(
     item.kind == OfferItem.PLAN && (item.change != null || billedBy == "google" || plans.any { it.current })
 
   /**
-   * Whether a card may draw Choose for [item]: KIFF's `buy`, not the plan the account is on, no other store billing it, KIFF's
-   * product; and where it replaces a plan, the current plan's product and a replacement mode this app knows. What the purchase
+   * Whether a card may draw Choose for [item]: KIFF's `buy`, not the plan the account is on, KIFF's product; for a plan, no other
+   * store billing the account's plan (packs stay, as KIFF sells them on top of any Solo plan); and where it replaces a plan, the current plan's product and a replacement mode this app knows. What the purchase
    * itself needs besides (Play's price, Play's token for the old subscription) is checked when it's tapped.
    */
   fun buyable(item: OfferItem): Boolean {
-    if (!item.buy || item.current || billedElsewhere || item.product == null) return false
+    if (!item.buy || item.current || item.product == null) return false
+    if (item.kind == OfferItem.PLAN && billedElsewhere) return false
     return !replaces(item) ||
       (bot.tafs.app.billing.Replacement.mode(item.googleReplacement) != null && plans.firstOrNull { it.current }?.product != null)
   }
 
-  /** Another channel bills the plan: KIFF's line says where it's changed, and nothing is bought here as a plan. */
-  val billedElsewhere: Boolean get() = billedBy != null && billedBy != store && words.billedElsewhere != null
+  /**
+   * Another store bills the account's plan (KIFF's `billed_by` isn't this one): no plan is bought here, whatever else the answer
+   * says. Decided on `billed_by` alone, so an answer without KIFF's line still fails closed (vectors/offering-buy.json, rule 2);
+   * the line, when sent, is what's drawn in the buttons' place.
+   */
+  val billedElsewhere: Boolean get() = billedBy != null && billedBy != store
 }
 
 /**

@@ -255,8 +255,9 @@ The owner's approved 1.2 screens, drawn from KIFF's and tafs cloud's reads; the 
   `buy`, Play lists its product with a price, the person manages billing, and, where the item replaces a plan, KIFF
   lists the current plan's product and a replacement mode this app knows. Beside every Choose, the subscription's terms
   in Solo's own words (`UsageWords.soloTerms`): the renewal and where to cancel, led by "Free for {trial}, then …"
-  where Play lists a free trial for this person, as the plan rows always said them. The plan the account is on says **Current plan**. A plan another channel bills shows
-  KIFF's `words.billed_elsewhere` and no Choose. Nothing on sale shows `words.none`. KIFF's renewal line is under the cards.
+  where Play lists a free trial for this person, as the plan rows always said them. The plan the account is on says **Current plan**. Where another store bills the
+  account's plan (KIFF's `billed_by` isn't `google`, decided on that alone, with or without KIFF's line), no plan has
+  Choose and KIFF's `words.billed_elsewhere` is drawn when sent; packs keep theirs. Nothing on sale shows `words.none`. KIFF's renewal line is under the cards.
 - Choose buys through Play (`AppModel.buyOffered`). An item replaces a plan (`Offering.replaces`) when it names a
   `change`, when Play bills the account's plan (`billed_by: google`), or when a plan is current. It then replaces Play's
   own subscription in KIFF's `google_replacement` mode, using Play's token for the current plan's product on this

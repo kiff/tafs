@@ -117,6 +117,20 @@ class OfferBuyTest {
     assertTrue(play.asked.isEmpty())
   }
 
+  /** Another store bills the plan (KIFF's billed_by), with or without its line and even with buy left on: no plan is bought, packs are. */
+  @Test fun aPlanAnotherStoreBillsIsNeverBoughtHereButPacksAre() = runTest {
+    val pack = """{"id":"credits-500","kind":"pack","name":"500 credits","line":"500","credits":500,"product":"bot.tafs.credits.500","buy":true}"""
+    for (words in listOf("""{"billed_elsewhere":"Your plan is billed by Stripe."}""", "{}")) {
+      val o = KiffClient.json.decodeFromString<bot.tafs.app.kiff.Offering>(
+        """{"channel":"google","store":"google","billed_by":"stripe","items":[${plan("solo_plus", plus)},$pack],"words":$words}""")
+      assertEquals(words, false, o.buyable(o.plans.single()))
+      assertEquals(words, true, o.buyable(o.packs.single()))
+    }
+    val m = model(offering("stripe", plan("solo_plus", plus)))
+    m.buyOffered("solo_plus")
+    assertTrue(play.asked.isEmpty())
+  }
+
   /** From no plan: a first purchase, with no change; Solo bought from its card says "Solo is on" once KIFF reads it so. */
   @Test fun fromNoPlanSoloIsBoughtFreshAndSaysSoloIsOn() = runTest {
     val m = model(offering(null, plan("solo", solo), plan("solo_plus", plus)), plan = "trial")
