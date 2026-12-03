@@ -52,6 +52,12 @@ NOT_FOR: dict[tuple[str, str], str] = {
     **{("passkey-registration.json", c): "this computer's key is registered through pairing's `credential_proof`, a different contract"
        for c in ("macOS 12", "Windows", "Linux")},
     ("door-draft-keys.json", "Linux"): "Linux drafts no API door: a door is only turned on or off, and nothing drafted is signed",
+    **{(f, "tafs cloud"): "tafs cloud reads no page; the extension and planque's browser do, and tafs cloud only passes on "
+       "planque's answer" for f in ("browser-offer.json", "browser-read.json", "browser-search.json")},
+    **{(f, "tafs cloud"): "signed and checked between the phone, the extension and planque; tafs cloud neither signs nor "
+       "checks these bytes" for f in ("chrome-grant.json", "chrome-pairing.json", "chrome-qr-pairing.json", "chrome-relay.json",
+                                      "chrome-release.json")},
+    ("passkey-registration.json", "tafs cloud"): "between an app and KIFF; tafs cloud takes no part in registering a passkey",
 }
 
 # Where a repository pins the kiff/tafs commit it reads vectors/ and contracts/ at: a JSON file's "commit", or a file
