@@ -10936,7 +10936,7 @@ class AppModel(
               throw e
             } catch (e: Exception) {
               // A read that failed keeps the plans already read; the plans screen says why, with Read again (as iOS).
-              if (generation == accountGeneration) _planAndReady.update { it.copy(offeringError = Words.Usage.notRead(why = ErrorWords.of(e))) }
+              if (generation == accountGeneration) _planAndReady.update { it.copy(offeringError = Words.Billing.plansCouldNotRead(why = ErrorWords.of(e))) }
             }
           }
           loadStore()
