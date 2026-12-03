@@ -26,9 +26,12 @@ const WAKE = "tafs-wake";
 let relay = null;
 
 // The picture kept of each act: only in a build that has it on (config.js), never by default.
-const shots = config().screenshots
+const pictures = config().screenshots || config().look
   ? new Shots({ chrome, inTab: (tabId, func, args) => chrome.scripting.executeScript({ target: { tabId }, func, args, world: "ISOLATED" }).then((r) => r && r[0] && r[0].result), keys: () => kept.keys, pairing: () => kept.pairing, base: config().api })
   : null;
+const shots = config().screenshots ? pictures : null;
+// The agent's own picture of a page, on a look step: only in a build that has it on (config.js), never by default.
+const looks = config().look ? pictures : null;
 // The person's answers to a hand-over, kept (in memory Chrome keeps for the session) until planque says it has them, and sent again on
 // each welcome: the relay may be down when the person clicks.
 const handAnswers = new HandAnswers({
@@ -82,7 +85,7 @@ const panel = {
   isOpen: (windowId) => panels.isOpen(windowId),
   off: () => asideOff(),
 };
-const runner = new Runner({ chrome, onChange: (runs) => publish({ runs }), paired: () => kept.pairing, doneStore, drawnStore, shots, panel, onHandAnswer: (a) => handAnswers.add(a).then(() => sendHands(a.hand)).catch(() => {}), onRunState: (s) => runStates.add(s).then((added) => added && sendRunStates(s.run)).catch(() => {}) });
+const runner = new Runner({ chrome, onChange: (runs) => publish({ runs }), paired: () => kept.pairing, doneStore, drawnStore, shots, looks, panel, onHandAnswer: (a) => handAnswers.add(a).then(() => sendHands(a.hand)).catch(() => {}), onRunState: (s) => runStates.add(s).then((added) => added && sendRunStates(s.run)).catch(() => {}) });
 
 function publish(extra = {}) {
   const state = { paired: !!kept.pairing, name: kept.pairing ? kept.pairing.name : null, connected: !!(relay && relay.connected), runs: runner.state(),

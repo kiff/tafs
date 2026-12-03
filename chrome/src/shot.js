@@ -58,6 +58,22 @@ export function signScreenshot(privateKey, { chromeId, step, sha256 }) {
   return sign(privateKey, LABEL.screenshot, { chrome_id: chromeId, step, sha256 });
 }
 
+/** The signature planque checks on a look's picture: the look label, then JCS `{chrome_id, step, sha256}`. */
+export function signLook(privateKey, { chromeId, step, sha256 }) {
+  return sign(privateKey, LABEL.look, { chrome_id: chromeId, step, sha256 });
+}
+
+/** Why a look has no picture, as the agent reads it: a capture's word mapped to the codes the hosted browser's look uses. */
+export const LOOK_WHY = Object.freeze({
+  site: "look_sensitive",
+  hidden: "look_hidden",
+  unpaired: "look_unpaired",
+  mask: "look_uncovered",
+  size: "look_too_big",
+  upload: "look_failed",
+  error: "look_failed",
+});
+
 /** How long the browser gets to hand the picture over, so a window it can't draw never holds an act up. */
 const CAPTURE_MS = 3000;
 
@@ -123,6 +139,34 @@ export class Shots {
       return res.ok ? "sent" : "upload";
     } catch {
       return "error";
+    }
+  }
+
+  /**
+   * A look (docs/chrome.md): the agent's own picture of the run's front tab, for the step `stepId`. Taken as an act's is,
+   * covers on, then encoded, signed over the look label and posted to planque, which passes it to the agent once and keeps
+   * only its hash. Nothing of it is kept here: `{sha256}` or `{why}` (a LOOK_WHY code) is all that's answered. A checkout
+   * or a payment frame is refused before anything is covered; a sensitive site, even one the owner allowed, by `canCapture`;
+   * a tab that isn't in front is `look_hidden`, never brought forward.
+   */
+  async look({ tabId, windowId, page, stepId }) {
+    if (page && (page.checkout || page.payment_frame)) return { why: "look_payment" };
+    const got = await this.capture({ tabId, windowId, page });
+    if (!got.png) return { why: LOOK_WHY[got.why] || "look_failed" };
+    try {
+      const keys = this.keys();
+      const pairing = this.pairing();
+      const webp = await encode(await (await this.fetch(got.png)).blob(), this.deps);
+      if (!webp) return { why: LOOK_WHY.size };
+      const bytes = new Uint8Array(await webp.arrayBuffer());
+      const sha256 = await sha256Hex(bytes);
+      const sig = await signLook(keys.privateKey, { chromeId: pairing.chromeId, step: stepId, sha256 });
+      const url = this.base + "/v1/extension/steps/" + encodeURIComponent(stepId) + "/look";
+      const body = JSON.stringify({ chrome_id: pairing.chromeId, image: b64u(bytes), sig });
+      const res = await this.fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body });
+      return res.ok ? { sha256 } : { why: LOOK_WHY.upload };
+    } catch {
+      return { why: LOOK_WHY.error };
     }
   }
 

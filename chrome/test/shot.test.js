@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canCapture, encode, Shots, signScreenshot, sha256Hex, MAX_BYTES, MAX_WIDTH } from "../src/shot.js";
+import { canCapture, encode, Shots, signScreenshot, signLook, sha256Hex, LOOK_WHY, MAX_BYTES, MAX_WIDTH } from "../src/shot.js";
 import { LABEL, verify, newKeyPair, publicSPKI, b64u } from "../src/crypto.js";
 
 test("only an https site that isn't sensitive, a checkout or a payment frame is pictured", () => {
@@ -159,4 +159,34 @@ test("a refused upload, or one that fails, is only a word: nothing throws", asyn
   assert.equal(await big.shots.send("data:image/png;base64,AAAA", "s1"), "size");
   assert.equal(await big.fetched.length, 1, "nothing was posted");
   assert.equal(await signScreenshot((await newKeyPair()).privateKey, { chromeId: "c", step: "s", sha256: "x" }).then((s) => typeof s), "string");
+});
+
+test("a look posts its picture to planque's look route, signed over the look label, and answers only the hash", async () => {
+  const { shots, key, fetched } = await rig();
+  const out = await shots.look({ tabId: 7, windowId: 9, page: {}, stepId: "CHROMESTEP#2" });
+  assert.match(out.sha256, /^[0-9a-f]{64}$/);
+  assert.deepEqual(Object.keys(out), ["sha256"], "nothing of the picture is answered");
+  const [url, init] = fetched.find(([u]) => typeof u === "string" && !u.startsWith("data:"));
+  assert.equal(url, "https://planque.test/v1/extension/steps/CHROMESTEP%232/look");
+  const body = JSON.parse(init.body);
+  assert.equal(await sha256Hex(Uint8Array.from(Buffer.from(body.image, "base64url"))), out.sha256, "the hash is of the bytes sent");
+  const spki = b64u(await publicSPKI(key.publicKey));
+  assert.ok(await verify(spki, LABEL.look, { chrome_id: "chr_1", step: "CHROMESTEP#2", sha256: out.sha256 }, body.sig), "signed over the look label");
+  assert.ok(!(await verify(spki, LABEL.screenshot, { chrome_id: "chr_1", step: "CHROMESTEP#2", sha256: out.sha256 }, body.sig)), "never the screenshot one");
+});
+
+test("a look is refused, with nothing covered or taken, on a checkout, a payment frame, a sensitive site or a tab not in front", async () => {
+  for (const page of [{ checkout: { lines: [] } }, { payment_frame: true }]) {
+    const r = await rig();
+    assert.deepEqual(await r.shots.look({ tabId: 7, windowId: 9, page, stepId: "s" }), { why: "look_payment" });
+    assert.equal(r.calls.length, 0);
+  }
+  const bank = await rig({ url: "https://paypal.com/x" });
+  assert.deepEqual(await bank.shots.look({ tabId: 7, windowId: 9, page: {}, stepId: "s" }), { why: "look_sensitive" });
+  const back = await rig({ active: false });
+  assert.deepEqual(await back.shots.look({ tabId: 7, windowId: 9, page: {}, stepId: "s" }), { why: "look_hidden" });
+  assert.ok(!back.calls.some((c) => c[0] === "capture"), "never brought forward, never taken");
+  const failed = await rig({ fetchOk: false });
+  assert.deepEqual(await failed.shots.look({ tabId: 7, windowId: 9, page: {}, stepId: "s" }), { why: "look_failed" });
+  assert.equal(LOOK_WHY.mask, "look_uncovered");
 });

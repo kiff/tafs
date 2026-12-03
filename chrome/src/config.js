@@ -9,6 +9,9 @@ export const ENVIRONMENTS = Object.freeze({
     // The picture kept of each act (docs/chrome.md, "Screenshots of a run's acts"): off until planque stores them and the
     // Privacy page says so. A build with it on is a new build.
     screenshots: false,
+    // The agent's own picture of a page, on a look step (docs/chrome.md, "A look"): off until planque takes it, the
+    // Privacy page says so, and the vector of what a look refuses (vectors/page-look.json) is in.
+    look: false,
     planqueKey: "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAExS_lxBTwDdO8wf8ksu6kkIF8r3Z-Vp3tWZUKjlBjQezW0BhCCW_0tkGqRewu0qBL8KDggls0cjFF-NDcnAjH7g", // planque's tafs-chrome step key (SPKI, base64url): a public key
   },
 });
@@ -23,6 +26,7 @@ export function config() {
     relayURL: env.relay,
     planqueKey: env.planqueKey,
     screenshots: env.screenshots === true,
+    look: env.look === true,
     version: manifest.version,
   };
 }

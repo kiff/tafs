@@ -150,7 +150,7 @@ export class Runner {
    * `chrome` is the extension API (a fake in tests); `onChange(state)` hears every change the side panel shows.
    * `sleep` waits, so tests can run without real time.
    */
-  constructor({ chrome, onChange = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (key, sub) => (globalThis.chrome && globalThis.chrome.i18n ? globalThis.chrome.i18n.getMessage(key, sub) : ""), paired = () => null, now = () => Date.now(), shots = null, onHandAnswer = () => {}, onRunState = () => {}, doneStore = null, panel = null, drawnStore = null }) {
+  constructor({ chrome, onChange = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (key, sub) => (globalThis.chrome && globalThis.chrome.i18n ? globalThis.chrome.i18n.getMessage(key, sub) : ""), paired = () => null, now = () => Date.now(), shots = null, looks = null, onHandAnswer = () => {}, onRunState = () => {}, doneStore = null, panel = null, drawnStore = null }) {
     this.chrome = chrome;
     // The side panels (panels.js), from the service worker: `front({agentRun})` the tab a run started from a panel may join
     // ({windowId, tabId, off} or null, the page consent checked first), `isOpen(windowId)`, and `off()` the hosts the person
@@ -161,6 +161,7 @@ export class Runner {
     this.sleep = sleep;
     this.say = say; // the extension's own words (chrome.i18n), for the bar a run shows in its tab
     this.shots = shots; // the picture kept of each act (shot.js); null: none is taken
+    this.looks = looks; // the agent's own picture of the page, on a look step (shot.js `look`); null: a look is refused
     this.onRunState = onRunState; // a run's Pause, Resume or Stop ({run, state, at}), for planque (runstate.js); the service worker signs and keeps it
     this.onHandAnswer = onHandAnswer; // the person's answer to a hand-over, to give planque ({hand, outcome, page}); the service worker signs and keeps it
     this.now = now;
@@ -1090,6 +1091,13 @@ export class Runner {
         return this.readTree(run, { find: step.query });
       case "view":
         return this.view(run, step);
+      case "look": {
+        // Only `{sha256}` or `{why}` goes back in the signed result: the picture went to planque on its own route.
+        if (!this.looks) return { error: { code: "look_off" } };
+        const last = [...run.pages.values()].pop() || null;
+        const got = await this.looks.look({ tabId: run.tab, windowId: run.windowId, page: last, stepId: step.id });
+        return got && got.sha256 ? { look: { sha256: got.sha256 } } : { look: { why: (got && got.why) || "look_failed" } };
+      }
       case "close":
         run.stopped = true;
         await this.closeRun(run, false);
