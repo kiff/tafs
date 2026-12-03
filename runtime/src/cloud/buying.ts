@@ -200,12 +200,12 @@ export type ShopDocument = "invoice" | "order_confirmation";
 const DOCUMENT_WORDS: Record<ShopDocument, string> = { invoice: "Invoice", order_confirmation: "Order confirmation" };
 
 export interface Closing {
-  /** (a) KIFF's card paid; (b) the person paid in their own browser. */
+  /** (a) the purchase card paid, as KIFF recorded it; (b) the person paid in their own browser. */
   mode: "a" | "b";
   what: string;
   shop: string;
   /**
-   * (a): KIFF's money on the purchase card, and whether it's captured. (b): the figure the shop's order mail gave, if
+   * (a): the purchase card's amount as KIFF recorded it, and whether it's captured. (b): the figure the shop's order email gave, if
    * any. Never the checkout's total or the model's words.
    */
   amount?: { minor: number; currency: string; captured?: boolean };
@@ -217,19 +217,33 @@ export interface Closing {
 
 /**
  * The Record's closing line for a purchase (§4.7 step 5):
- * (a) "{what} from {shop}, {amount}[, authorized]. {Document} filed in {place}. Return window until {date}, by {shop}'s terms."
- * (b) "{what} from {shop}, {amount} by {shop}'s order mail. …", the amount the shop's claim, worded as one, or none.
+ * (a) "{what} from {shop}, {amount}[, not yet charged]. {Document} filed in {place}. Return window until {date}, under {shop}'s terms."
+ * (b) "{what} from {shop}, {amount} per {shop}'s order email. …", the amount the shop's claim, worded as one, or none.
+ * The date is drawn in the line's language ("17 Dec 2026" in English), never as stored.
  */
 export function closeLine(c: Closing): string {
   let money = "";
   if (c.amount) {
     const m = moneyOf(c.amount.minor, c.amount.currency);
-    money = c.mode === "a" ? `, ${m}${c.amount.captured ? "" : ", authorized"}` : `, ${m} by ${c.shop}'s order mail`;
+    money = c.mode === "a" ? `, ${m}${c.amount.captured ? "" : ", not yet charged"}` : `, ${m} per ${c.shop}'s order email`;
   }
   const parts = [`${c.what} from ${c.shop}${money}.`];
   if (c.filed) parts.push(`${DOCUMENT_WORDS[c.filed.document]} filed in ${c.filed.place}.`);
-  if (c.return_by && /^\d{4}-\d{2}-\d{2}$/.test(c.return_by)) parts.push(`Return window until ${c.return_by}, by ${c.shop}'s terms.`);
+  const until = c.return_by ? dateLine(c.return_by) : undefined;
+  if (until) parts.push(`Return window until ${until}, under ${c.shop}'s terms.`);
   return parts.join(" ");
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** A stored day (YYYY-MM-DD) as English draws it, "17 Dec 2026"; none for anything that isn't a real day. */
+function dateLine(day: string): string | undefined {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+  if (!m) return undefined;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const t = new Date(Date.UTC(y, mo - 1, d));
+  if (t.getUTCFullYear() !== y || t.getUTCMonth() !== mo - 1 || t.getUTCDate() !== d) return undefined;
+  return `${d} ${MONTHS[mo - 1]} ${y}`;
 }
 
 /** A document the place didn't take is kept in the taf's Files, said every time with the 30 days. */

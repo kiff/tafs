@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { HIDDEN } from "../src/cloud/brand.js";
 import { BuyingRefusal, buyingKey, closeLine, type Closing, keptInFilesLine, moneyOf, profileOf, sentLine } from "../src/cloud/buying.js";
 import { type Deps, handle, type HTTPEvent } from "../src/cloud/handler.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -143,5 +144,18 @@ describe("GET and PUT /v1/me/buying", () => {
     const { call } = world(BILLING, "personal");
     const personal = V.profiles.find((p) => p.ok && !p.company && (p.body as { documents_to: { kind: string } }).documents_to.kind === "files")!.body;
     expect((await call("PUT", { profile: personal, version: 0 })).status).toBe(200);
+  });
+});
+
+describe("The characters no field may hold", () => {
+  it("is the vector's set, code point for code point, so KIFF refuses what tafs refuses", () => {
+    const ranges = (V as unknown as { hidden: [string, string][] }).hidden.map(([a, b]) => [parseInt(a, 16), parseInt(b, 16)] as const);
+    const listed = (cp: number) => ranges.some(([a, b]) => cp >= a && cp <= b);
+    const differ: string[] = [];
+    for (let cp = 0; cp <= 0x10ffff; cp++) {
+      if (cp >= 0xd800 && cp <= 0xdfff) continue;
+      if (HIDDEN.test(String.fromCodePoint(cp)) !== listed(cp)) differ.push(cp.toString(16));
+    }
+    expect(differ).toEqual([]);
   });
 });

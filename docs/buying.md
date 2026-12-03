@@ -63,12 +63,15 @@ Built from what happened, never from the model's words (the after-Pay design's s
   in the taf's Files, said every time: "Kept in Files for 30 days, because {place} didn't take it. Choose where the shop's
   documents go."
 - **The Record's closing line:** "{what} from {shop}, {amount}. {Document} filed in {place}. Return window until {date},
-  by {shop}'s terms."
-  - With KIFF's card, `{amount}` is KIFF's money on the purchase card, written from minor units in the currency's ISO
-    4217 exponent ("24.99 EUR", "1500 JPY", "12.345 KWD"), and ", authorized" until KIFF records the capture.
-  - When the person paid in their own browser, it's the shop's order mail's figure, worded as the shop's ("45.00 EUR by
-    {shop}'s order mail"), or none.
-  - The return window only with a date found on the shop's terms, always "by {shop}'s terms".
+  under {shop}'s terms."
+  - In mode (a), `{amount}` is the purchase card's amount as KIFF recorded it, written from minor units in the
+    currency's ISO 4217 exponent ("24.99 EUR", "1500 JPY", "12.345 KWD"), and ", not yet charged" until KIFF records
+    the capture. The money is never KIFF's: the card is the company's, or a single-use card or token from the person's
+    own card.
+  - When the person paid in their own browser, it's the figure in the shop's order email, worded as the shop's
+    ("45.00 EUR per {shop}'s order email"), or none.
+  - The return window only with a date found on the shop's terms, always "under {shop}'s terms", the date drawn in the
+    line's language ("17 Dec 2026"), never as stored.
 
 English for now: each other language follows its words review.
 

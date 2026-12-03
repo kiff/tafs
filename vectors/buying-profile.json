@@ -1,5 +1,25 @@
 {
-  "about": "The buying profile (docs/buying.md, tafs cloud's runtime/src/cloud/buying.ts): what a change to it may be, and the lines tafs cloud builds after a purchase (the after-Pay steps 2 to 5), so Settings → Buying in every app, Coach and KIFF read one rule. `profiles`: each case is a `PUT /v1/me/buying` profile, whether the account is a company's, and either `ok` or the refusal's `code`; the account's live tafs are `tafs`. `money`: KIFF's amount in minor units, written in its currency's ISO 4217 exponent. `sent`: which fields a shop was sent, listed in one order, never their values. `close`: the Record's closing line, (a) from KIFF's money (\", authorized\" until it's captured), (b) from the shop's order mail, worded as the shop's; the return window only with a date found, always \"by {shop}'s terms\". English: each other language follows its words review.",
+  "about": "The buying profile (docs/buying.md, tafs cloud's runtime/src/cloud/buying.ts): what a change to it may be, and the lines tafs cloud builds after a purchase (the after-Pay steps 2 to 5), so Settings → Buying in every app, Coach and KIFF read one rule. `profiles`: each case is a `PUT /v1/me/buying` profile, whether the account is a company's, and either `ok` or the refusal's `code`; the account's live tafs are `tafs`. `money`: KIFF's amount in minor units, written in its currency's ISO 4217 exponent. `sent`: which fields a shop was sent, listed in one order, never their values. `close`: the Record's closing line, (a) from the purchase card's amount as KIFF recorded it (\", not yet charged\" until it's captured), (b) from the shop's order email, worded as the shop's; the return window only with a date found, always \"under {shop}'s terms\", its date stored as YYYY-MM-DD and drawn in the line's language (English here: \"17 Dec 2026\"). English: each other language follows its words review. `hidden`: the code points no field may hold, as inclusive ranges in hex, the same set wherever a field is read (tafs cloud's `HIDDEN`, KIFF's purchase rule).",
+  "hidden": [
+    ["0000", "001F"],
+    ["007F", "009F"],
+    ["00AD", "00AD"],
+    ["034F", "034F"],
+    ["061C", "061C"],
+    ["115F", "1160"],
+    ["180E", "180E"],
+    ["200B", "200B"],
+    ["200E", "200F"],
+    ["2028", "202E"],
+    ["2060", "2064"],
+    ["2066", "2069"],
+    ["3164", "3164"],
+    ["FE00", "FE0F"],
+    ["FEFF", "FEFF"],
+    ["FFA0", "FFA0"],
+    ["FFF9", "FFFB"],
+    ["E0000", "E007F"]
+  ],
   "tafs": [
     "taf_books",
     "taf_buyer"
@@ -1001,7 +1021,7 @@
         },
         "return_by": "2026-12-17"
       },
-      "text": "2 ink cartridges from shop.example, 24.99 EUR. Invoice filed in Invoices 2026. Return window until 2026-12-17, by shop.example's terms."
+      "text": "2 ink cartridges from shop.example, 24.99 EUR. Invoice filed in Invoices 2026. Return window until 17 Dec 2026, under shop.example's terms."
     },
     {
       "input": {
@@ -1018,7 +1038,7 @@
           "place": "Qonto"
         }
       },
-      "text": "2 ink cartridges from shop.example, 24.99 EUR, authorized. Order confirmation filed in Qonto."
+      "text": "2 ink cartridges from shop.example, 24.99 EUR, not yet charged. Order confirmation filed in Qonto."
     },
     {
       "input": {
@@ -1034,7 +1054,7 @@
           "place": "Books"
         }
       },
-      "text": "A desk lamp from lamps.example, 45.00 EUR by lamps.example's order mail. Order confirmation filed in Books."
+      "text": "A desk lamp from lamps.example, 45.00 EUR per lamps.example's order email. Order confirmation filed in Books."
     },
     {
       "input": {
@@ -1057,6 +1077,34 @@
         "return_by": "in 14 days"
       },
       "text": "Paper from shop.example, 9.00 EUR."
+    },
+    {
+      "input": {
+        "mode": "a",
+        "what": "Paper",
+        "shop": "shop.example",
+        "amount": {
+          "minor": 900,
+          "currency": "EUR",
+          "captured": true
+        },
+        "return_by": "2026-02-30"
+      },
+      "text": "Paper from shop.example, 9.00 EUR."
+    },
+    {
+      "input": {
+        "mode": "a",
+        "what": "Paper",
+        "shop": "shop.example",
+        "amount": {
+          "minor": 900,
+          "currency": "EUR",
+          "captured": true
+        },
+        "return_by": "2027-01-05"
+      },
+      "text": "Paper from shop.example, 9.00 EUR. Return window until 5 Jan 2027, under shop.example's terms."
     }
   ],
   "kept_in_files": {
