@@ -1,0 +1,1 @@
+- **iPhone and iPad: "Get tafs ready" is read from tafs cloud.** The app reads `GET /v1/ready` into the checklist's steps, in tafs cloud's order, each step done only on tafs cloud's own word; an unknown step is left out, never the list. Not drawn on Home yet ([docs/ios-app.md](docs/ios-app.md)).
