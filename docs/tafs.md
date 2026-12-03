@@ -168,7 +168,11 @@ the most of its limit first (its money total or its calls, whichever is further 
 KIFF's order: the Card in front is the one at work, never an unused one at 200 of 200 while
 another is half used. The apps keep this order. A Card's calls total is its first count of calls with a limit above 0,
 with that count's own line from KIFF: a count of 0 means every call asks first, which its rules already say, and is never
-the face's total (it read "0 calls left today of 0" beside a tool allowed 10,000 a day).
+the face's total (it read "0 calls left today of 0" beside a tool allowed 10,000 a day). KIFF's safety ceiling, a count
+KIFF marks with `origin` `guard`, is enforced like any count but is never the owner's: it isn't the face's calls or the
+first rule's count, and KIFF says it in the Card's own line ("KIFF's safety ceiling: 10,000 calls a day."). A count with
+no `origin`, or one this build doesn't know, is the owner's, so an enforced count is never hidden
+([vectors/card-guard.json](../vectors/card-guard.json)).
 
 Each taf's `job_summary` is what Coach said it does, one line in the owner's language, kept
 from Coach's result (`summary`); a taf from before, or one Coach didn't make, shows its job's

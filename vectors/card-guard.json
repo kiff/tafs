@@ -1,0 +1,527 @@
+{
+  "about": "How tafs cloud draws a Card's count when KIFF marks one as its own guard (the first step of the Card counts design): an aggregate's `origin` is `owner` (the default) or `guard`, KIFF's safety ceiling, enforced as any count but never the owner's limit. tafs cloud's `cardView` (`calls`, the face's \"N calls left today of M\") and `rules` (the first rule's `count_per_window`, \"M calls a day\") read only a count that isn't a guard, so every app drops the guard at once, store builds already out included; a count with no `origin`, or one this build doesn't know, is the owner's, so an enforced count is never hidden by mistake. A count of 0 is never the face's calls (\"every call asks first\" is the rule's). KIFF's own line for the guard (\"KIFF's safety ceiling: …\") arrives in the Card's `lines` and is passed through as sent. Each case is a Card as KIFF's mandates read sends it; `expect` gives `calls` (null for none), the first rule's `count_per_window`, and, where given, `lines` as passed through and the money total's limit in minor units.",
+  "cases": [
+    {
+      "name": "The owner's count beside KIFF's guard: the owner's is the Card's calls, the guard is only KIFF's line",
+      "mandate": {
+        "id": "c1",
+        "subject": "refunds-bxkwf7vi",
+        "active": true,
+        "grants": [
+          {
+            "action": "list_charges",
+            "title": "List charges"
+          },
+          {
+            "action": "get_charge",
+            "title": "Look up a charge"
+          }
+        ],
+        "aggregates": [
+          {
+            "quantity": "count",
+            "limit": 200,
+            "window": "calendar_day",
+            "origin": "owner"
+          },
+          {
+            "quantity": "count",
+            "limit": 10000,
+            "window": "calendar_day",
+            "origin": "guard"
+          }
+        ],
+        "limits": [
+          {
+            "quantity": "count",
+            "window": "calendar_day",
+            "limit": 200,
+            "used": 20,
+            "status": "ok"
+          },
+          {
+            "quantity": "count",
+            "window": "calendar_day",
+            "limit": 10000,
+            "used": 3,
+            "status": "ok"
+          }
+        ],
+        "lines": [
+          "May read charges",
+          "Up to 200 calls a day",
+          "KIFF's safety ceiling: 10,000 calls a day."
+        ]
+      },
+      "expect": {
+        "calls": {
+          "limit": 200,
+          "used": 20,
+          "window": "calendar_day",
+          "window_words": {
+            "each": "a day",
+            "now": "today"
+          }
+        },
+        "count_per_window": 200,
+        "lines": [
+          "May read charges",
+          "Up to 200 calls a day",
+          "KIFF's safety ceiling: 10,000 calls a day."
+        ]
+      }
+    },
+    {
+      "name": "The guard listed first: still the owner's count, whatever the order",
+      "mandate": {
+        "id": "c1",
+        "subject": "refunds-bxkwf7vi",
+        "active": true,
+        "grants": [
+          {
+            "action": "list_charges",
+            "title": "List charges"
+          },
+          {
+            "action": "get_charge",
+            "title": "Look up a charge"
+          }
+        ],
+        "aggregates": [
+          {
+            "quantity": "count",
+            "limit": 10000,
+            "window": "calendar_day",
+            "origin": "guard"
+          },
+          {
+            "quantity": "count",
+            "limit": 200,
+            "window": "calendar_day",
+            "origin": "owner"
+          }
+        ],
+        "limits": [
+          {
+            "quantity": "count",
+            "window": "calendar_day",
+            "limit": 10000,
+            "used": 3,
+            "status": "ok"
+          },
+          {
+            "quantity": "count",
+            "window": "calendar_day",
+            "limit": 200,
+            "used": 20,
+            "status": "ok"
+          }
+        ]
+      },
+      "expect": {
+        "calls": {
+          "limit": 200,
+          "used": 20,
+          "window": "calendar_day",
+          "window_words": {
+            "each": "a day",
+            "now": "today"
+          }
+        },
+        "count_per_window": 200
+      }
+    },
+    {
+      "name": "The guard alone (a reads Card): no calls on the face, no count in the rule, and KIFF's line as sent",
+      "mandate": {
+        "id": "c1",
+        "subject": "refunds-bxkwf7vi",
+        "active": true,
+        "grants": [
+          {
+            "action": "list_charges",
+            "title": "List charges"
+          },
+          {
+            "action": "get_charge",
+            "title": "Look up a charge"
+          }
+        ],
+        "aggregates": [
+          {
+            "quantity": "count",
+            "limit": 10000,
+            "window": "calendar_day",
+            "origin": "guard"
+          }
+        ],
+        "limits": [
+          {
+            "quantity": "count",
+            "window": "calendar_day",
+            "limit": 10000,
+            "used": 3,
+            "status": "ok"
+          }
+        ],
+        "lines": [
+          "May read charges",
+          "KIFF's safety ceiling: 10,000 calls a day."
+        ]
+      },
+      "expect": {
+        "calls": null,
+        "count_per_window": null,
+        "lines": [
+          "May read charges",
+          "KIFF's safety ceiling: 10,000 calls a day."
+        ]
+      }
+    },
+    {
+      "name": "A pay Card: its money total binds, the guard beside it shows no calls line",
+      "mandate": {
+        "id": "c1",
+        "subject": "refunds-bxkwf7vi",
+        "active": true,
+        "grants": [
+          {
+            "action": "create_purchase",
+            "title": "Buy from a shop",
+            "per_action_max": [
+              {
+                "quantity": "amount",
+                "max": 500,
+                "unit": "EUR",
+                "scale": 2
+              }
+            ]
+          }
+        ],
+        "aggregates": [
+          {
+            "quantity": "sum(amount)",
+            "limit": 1500,
+            "window": "calendar_day",
+            "unit": "EUR",
+            "scale": 2,
+            "origin": "owner"
+          },
+          {
+            "quantity": "count",
+            "limit": 10000,
+            "window": "calendar_day",
+            "origin": "guard"
+          }
+        ],
+        "limits": [
+          {
+            "quantity": "sum(amount)",
+            "window": "calendar_day",
+            "limit": 1500,
+            "used": 0,
+            "status": "ok",
+            "unit": "EUR",
+            "scale": 2
+          },
+          {
+            "quantity": "count",
+            "window": "calendar_day",
+            "limit": 10000,
+            "used": 3,
+            "status": "ok"
+          }
+        ]
+      },
+      "expect": {
+        "calls": null,
+        "count_per_window": null,
+        "total_limit_minor": 1500
+      }
+    },
+    {
+      "name": "The owner's count of 0 (every call asks first) beside the guard: no calls on the face, and the rule says every call asks",
+      "mandate": {
+        "id": "c1",
+        "subject": "refunds-bxkwf7vi",
+        "active": true,
+        "grants": [
+          {
+            "action": "list_charges",
+            "title": "List charges"
+          },
+          {
+            "action": "get_charge",
+            "title": "Look up a charge"
+          }
+        ],
+        "aggregates": [
+          {
+            "quantity": "count",
+            "limit": 0,
+            "window": "calendar_day",
+            "origin": "owner"
+          },
+          {
+            "quantity": "count",
+            "limit": 10000,
+            "window": "calendar_day",
+            "origin": "guard"
+          }
+        ],
+        "limits": [
+          {
+            "quantity": "count",
+            "window": "calendar_day",
+            "limit": 0,
+            "used": 0,
+            "status": "ok"
+          },
+          {
+            "quantity": "count",
+            "window": "calendar_day",
+            "limit": 10000,
+            "used": 3,
+            "status": "ok"
+          }
+        ]
+      },
+      "expect": {
+        "calls": null,
+        "count_per_window": 0
+      }
+    },
+    {
+      "name": "A count with no origin (KIFF before origin): the owner's, as today",
+      "mandate": {
+        "id": "c1",
+        "subject": "refunds-bxkwf7vi",
+        "active": true,
+        "grants": [
+          {
+            "action": "list_charges",
+            "title": "List charges"
+          },
+          {
+            "action": "get_charge",
+            "title": "Look up a charge"
+          }
+        ],
+        "aggregates": [
+          {
+            "quantity": "count",
+            "limit": 10000,
+            "window": "calendar_day"
+          }
+        ],
+        "limits": [
+          {
+            "quantity": "count",
+            "window": "calendar_day",
+            "limit": 10000,
+            "used": 3,
+            "status": "ok"
+          }
+        ]
+      },
+      "expect": {
+        "calls": {
+          "limit": 10000,
+          "used": 3,
+          "window": "calendar_day",
+          "window_words": {
+            "each": "a day",
+            "now": "today"
+          }
+        },
+        "count_per_window": 10000
+      }
+    },
+    {
+      "name": "An origin this build doesn't know: the owner's, never hidden (an enforced count is shown rather than lost)",
+      "mandate": {
+        "id": "c1",
+        "subject": "refunds-bxkwf7vi",
+        "active": true,
+        "grants": [
+          {
+            "action": "list_charges",
+            "title": "List charges"
+          },
+          {
+            "action": "get_charge",
+            "title": "Look up a charge"
+          }
+        ],
+        "aggregates": [
+          {
+            "quantity": "count",
+            "limit": 10000,
+            "window": "calendar_day",
+            "origin": "kiff_later"
+          }
+        ],
+        "limits": [
+          {
+            "quantity": "count",
+            "window": "calendar_day",
+            "limit": 10000,
+            "used": 3,
+            "status": "ok"
+          }
+        ]
+      },
+      "expect": {
+        "calls": {
+          "limit": 10000,
+          "used": 3,
+          "window": "calendar_day",
+          "window_words": {
+            "each": "a day",
+            "now": "today"
+          }
+        },
+        "count_per_window": 10000
+      }
+    },
+    {
+      "name": "Two counts in one window, the owner's with extra room: its line is told apart by the Card's own limit, never the guard's",
+      "mandate": {
+        "id": "c1",
+        "subject": "refunds-bxkwf7vi",
+        "active": true,
+        "grants": [
+          {
+            "action": "list_charges",
+            "title": "List charges"
+          },
+          {
+            "action": "get_charge",
+            "title": "Look up a charge"
+          }
+        ],
+        "aggregates": [
+          {
+            "quantity": "count",
+            "limit": 10000,
+            "window": "calendar_day",
+            "origin": "guard"
+          },
+          {
+            "quantity": "count",
+            "limit": 200,
+            "window": "calendar_day",
+            "origin": "owner"
+          }
+        ],
+        "limits": [
+          {
+            "quantity": "count",
+            "window": "calendar_day",
+            "limit": 10000,
+            "used": 3,
+            "status": "ok"
+          },
+          {
+            "quantity": "count",
+            "window": "calendar_day",
+            "limit": 260,
+            "used": 20,
+            "status": "ok",
+            "base_limit": 200,
+            "extra_room": 60
+          }
+        ]
+      },
+      "expect": {
+        "calls": {
+          "limit": 260,
+          "used": 20,
+          "window": "calendar_day",
+          "window_words": {
+            "each": "a day",
+            "now": "today"
+          },
+          "extra_room": 60,
+          "base_limit": 200
+        },
+        "count_per_window": 200
+      }
+    },
+    {
+      "name": "The owner's count is also 10,000, beside KIFF's guard, with the guard's line first: the face reads the owner's own line (its room, its use), never the guard's",
+      "mandate": {
+        "id": "c9",
+        "subject": "refunds-bxkwf7vi",
+        "active": true,
+        "grants": [
+          {
+            "action": "list_charges",
+            "title": "List charges"
+          },
+          {
+            "action": "get_charge",
+            "title": "Look up a charge"
+          }
+        ],
+        "aggregates": [
+          {
+            "quantity": "count",
+            "limit": 10000,
+            "window": "calendar_day",
+            "origin": "guard"
+          },
+          {
+            "quantity": "count",
+            "limit": 10000,
+            "window": "calendar_day",
+            "origin": "owner"
+          }
+        ],
+        "limits": [
+          {
+            "quantity": "count",
+            "window": "calendar_day",
+            "limit": 10000,
+            "used": 42,
+            "status": "ok",
+            "origin": "guard"
+          },
+          {
+            "quantity": "count",
+            "window": "calendar_day",
+            "limit": 10500,
+            "base_limit": 10000,
+            "extra_room": 500,
+            "used": 42,
+            "status": "ok"
+          }
+        ],
+        "lines": [
+          "May read charges",
+          "Up to 10,000 calls a day",
+          "KIFF's safety ceiling: 10,000 calls a day."
+        ]
+      },
+      "expect": {
+        "calls": {
+          "limit": 10500,
+          "used": 42,
+          "window": "calendar_day",
+          "window_words": {
+            "each": "a day",
+            "now": "today"
+          },
+          "extra_room": 500,
+          "base_limit": 10000
+        },
+        "count_per_window": 10000,
+        "lines": [
+          "May read charges",
+          "Up to 10,000 calls a day",
+          "KIFF's safety ceiling: 10,000 calls a day."
+        ]
+      }
+    }
+  ]
+}
