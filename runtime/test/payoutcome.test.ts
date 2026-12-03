@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { PayView, Run } from "../src/cloud/agents.js";
 import { type Deps, sweepPays, type Taf } from "../src/cloud/handler.js";
 import { ownerWords } from "../src/cloud/improve.js";
-import { PAY_FIRST_MS, PAY_LAST_MS, PAY_LOOK_MS, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, payStep, readsNow, shopOf } from "../src/cloud/payoutcome.js";
+import { PAY_FIRST_MS, PAY_LAST_MS, PAY_LINES, PAY_LOOK_MS, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, payStep, readsNow, shopOf } from "../src/cloud/payoutcome.js";
+import { FULL_LANGUAGES } from "../src/cloud/words/index.js";
 import { memoryCoach } from "./fakes.js";
 
 const MIN = 60_000;
@@ -46,6 +47,25 @@ describe("a pay's outcome: when it's read, and what's said", () => {
     expect(shopOf(undefined)).toBeUndefined();
     expect(payLine("not_bought", undefined, "en")).toBe("Not bought: the shop didn't take the order.");
     expect(payLine("captured", "shop.example", "en")).toContain("Bought: shop.example took the order");
+  });
+
+  it("has its own seven lines in every full language, each naming the shop once, and the words for an unnamed one", () => {
+    const kinds = ["captured", "authorized", "differs", "bought", "not_bought", "asked", "look"] as const;
+    for (const lang of FULL_LANGUAGES) {
+      const own = PAY_LINES[lang];
+      expect(own, lang).toBeDefined();
+      expect(Object.keys(own!.lines).sort(), lang).toEqual([...kinds].sort());
+      expect(own!.theShop.trim(), lang).not.toBe("");
+      for (const k of kinds) {
+        const line = payLine(k, "shop.example", lang);
+        expect(line.split("shop.example").length - 1, `${lang} ${k}`).toBe(1);
+        if (lang !== "en") expect(line, `${lang} ${k}`).not.toBe(payLine(k, "shop.example", "en"));
+        expect(payLine(k, undefined, lang), `${lang} ${k}`).toContain(own!.theShop);
+        expect(payLineIn(payInput("inv_1", line)), `${lang} ${k}`).toBe(line);
+      }
+      // A shop's name is put in as it is, never read as a pattern.
+      expect(payLine("bought", "$&.example", lang)).toContain("$&.example");
+    }
   });
 
   it("carries the fixed line in the turn's input, hidden from the chat, and shows it whenever the turn's words lack it", () => {

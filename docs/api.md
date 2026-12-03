@@ -617,6 +617,9 @@ KIFF's word on each such pay and says it once in the chat the pay was made in.
 
 - **{shop}** is the checkout address's host, without `www.`, or "the shop". No line names an amount: the Record carries
   KIFF's figure.
+- **The language** is the account's: each of the 26 full languages has its own seven lines and its words for "the shop"
+  (`PAY_LINES` in `payoutcome.ts`), and a partial language reads English's. Where a past tense would take the shop's
+  gender (Polish, Czech, Slovak, Slovenian, Croatian), the line names the shop after a preposition instead.
 - **The push** is "{taf}: A payment's outcome is in.", or "{taf}: Check a payment." for a payment that differs, with no
   amount and no shop. It opens the taf.
 - **The chat** shows the line alone, word for word, in place of the turn's first words, and nothing more of that turn:
