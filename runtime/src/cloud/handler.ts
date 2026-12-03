@@ -5,6 +5,7 @@ import { checkMisfitSeen } from "./checkseen.js";
 import { anotherConnectionsTool, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, sameJobElsewhere } from "./rules.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, readCreditRuns, readCredits, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
@@ -352,6 +353,11 @@ export interface Deps {
   kiffBase?: string;
   /** planque, where Connect apps' catalog is (docs/api.md). Missing: Connect apps answers 503. */
   planqueBase?: string;
+  /**
+   * planque's keys for reading an account's picture yes (planque-pictures.ts, tafs cloud's secret part
+   * `planque_pictures`). Missing, or holding none, the read answers 503, and planque reads no: no screenshots.
+   */
+  planquePicturesKeys?: () => Promise<string[]>;
   /** KIFF's gateway, where the account's tool connections are (default mcp.kiff.dev). */
   kiffGateway?: string;
   /**
@@ -729,7 +735,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 const ROUTE_WORDS = new Set(("v1 account ai alerts answer apps archive archived attachments calls chats coach components connect continue conversation drive " +
   "activity api delete deletions deliveries doors door email whatsapp ended estimate events follow-ups halt holds home improve install jobs keys kiff knob knocks live mcp " +
   "logos gallery recipes memory messages time-zones pause push requests results resume run runs send setup steer stop stream switch switching tafs trial trials try " +
-  "unarchive usage versions work webhooks record cases receipts brief decisions later files download ready").split(" "));
+  "unarchive usage versions work webhooks record cases receipts brief decisions later files download ready planque pictures").split(" "));
 
 /**
  * One line per request, so a check can be confirmed from tafs cloud's own logs: the method, the route
@@ -780,6 +786,11 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   }
   if (method === "POST" && parts.length === 3 && parts[1] === "runs" && parts[2] === "ended") {
     return runEnded(event, deps);
+  }
+  // planque's read of an account's picture yes: its own key, never a person's or a taf's.
+  if (parts[1] === "planque" && parts[2] === "pictures") {
+    if (method !== "GET" || parts.length !== 4) throw new HTTPError(404, "not found");
+    return planquePictures(event, parts[3], deps);
   }
   if (parts[1] === "push") return push(event, method, parts, deps);
   if (parts[1] === "alerts" && parts.length === 2) return alerts(event, method, await person(event, deps), deps);
@@ -11780,6 +11791,25 @@ async function doorMCPRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
     now: deps.now ?? (() => new Date()), log: (msg, err) => console.error(`${msg}:`, err),
   });
   return r.body === undefined ? { statusCode: r.status, headers: { "cache-control": "no-store" }, body: "" } : json(r.status, r.body);
+}
+
+/**
+ * GET /v1/planque/pictures/{tenant}: whether the account's picture yes holds (accountPicturesYes), for planque, which
+ * reads it before it words a grant in the owner's Chrome and before each step that would picture (docs/accounts.md).
+ * Only planque's key opens it (`Authorization: Bearer`). No key set is 503 and a wrong or missing one is 401, and
+ * planque reads both as no. A store that can't be read answers `false`. The answer is `{pictures}` and nothing else,
+ * never kept by a cache (json's `no-store`).
+ */
+async function planquePictures(event: HTTPEvent, part: string | undefined, deps: Deps): Promise<{ pictures: boolean }> {
+  const keys = deps.planquePicturesKeys ? await deps.planquePicturesKeys().catch(() => [] as string[]) : [];
+  if (keys.length === 0) throw new HTTPError(503, "planque's picture read isn't set up on this tafs cloud");
+  const auth = header(event, "authorization");
+  const given = /^Bearer (\S+)$/i.exec(auth)?.[1];
+  if (!isPicturesKey(given, keys)) throw new HTTPError(401, "not planque's key");
+  const tenant = picturesTenant(part);
+  if (!tenant) throw new HTTPError(400, "name the account");
+  const pictures = (await accountPicturesYes(deps.coach, tenant).catch(() => undefined)) !== undefined;
+  return { pictures };
 }
 
 /**

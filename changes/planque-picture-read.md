@@ -1,0 +1,1 @@
+- **tafs cloud:** planque can read whether an account's AI consent covers pictures, with a key of its own, so choosing Not now keeps a taf working in your Chrome without screenshots, and withdrawing stops them from the next step ([docs/accounts.md](docs/accounts.md)).

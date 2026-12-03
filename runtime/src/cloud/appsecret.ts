@@ -1,10 +1,11 @@
 /**
- * tafs cloud's own keys in one secret (TAFS_SECRET_ID, JSON: `{apns, fcm, doors}`), read once per container. Until that
+ * tafs cloud's own keys in one secret (TAFS_SECRET_ID, JSON: `{apns, fcm, doors, planque_pictures}`), read once per container. Until that
  * secret is proven live, a part it doesn't hold is read from its old secret (APNS_SECRET_ID, FCM_SECRET_ID,
  * DOORS_SECRET_ID), so moving the keys never takes one away. `apns` is the push key's PEM; `fcm` the Firebase service
- * account's JSON; `doors` the doors' provider keys, as an object.
+ * account's JSON; `doors` the doors' provider keys, as an object; `planque_pictures` planque's key for reading an
+ * account's picture yes (planque-pictures.ts), or a list of two while it moves to a new one. It has no old secret.
  */
-export type Part = "apns" | "fcm" | "doors";
+export type Part = "apns" | "fcm" | "doors" | "planque_pictures";
 
 /** Reads one secret's string in a region; undefined when it has none. */
 export type ReadSecret = (id: string, region: string) => Promise<string | undefined>;
@@ -21,6 +22,7 @@ export function appSecret(read: ReadSecret, env: Record<string, string | undefin
     apns: { id: env.APNS_SECRET_ID, region: regions.data },
     fcm: { id: env.FCM_SECRET_ID, region: regions.data },
     doors: { id: env.DOORS_SECRET_ID, region: regions.agents },
+    planque_pictures: { id: undefined, region: regions.agents },
   };
   let whole: Promise<Record<string, unknown>> | undefined;
   /**

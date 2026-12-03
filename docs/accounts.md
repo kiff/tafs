@@ -108,6 +108,13 @@ to 30 days ([data.md](data.md)). The screen asks for **Allow**, or **Not now**.
   planque's hosted browser, `shots` in the owner's Chrome, whose screenshots the AI may also see) is approved only
   while it holds. Otherwise Approve answers `failed: …` with `look_not_consented`, and nothing is signed. planque
   pictures only under a signed grant that carries one, behind its own switch.
+- **planque reads it too** (`GET /v1/planque/pictures/{tenant}`, [api.md](api.md)), because consent's "Not now"
+  must leave the owner's Chrome working without screenshots. planque reads it before it words a grant in the owner's
+  Chrome, and sets `shots` only when it holds, so a Not-now account gets the no-screenshots words and a connection that
+  works. It reads it again before each step that would picture, so a Withdraw stops the next one on a grant already
+  approved. The answer is `{pictures}` alone. It opens only with planque's own key (tafs cloud's secret part
+  `planque_pictures`, one key or two while planque moves to a new one), which no other route takes. No key set is 503
+  and a wrong one 401, and planque reads both, and anything it can't read, as no.
 - **Withdraw** in Account: from then on, nothing they write reaches the model until they allow it again. A run
   already going finishes its current turn.
 - **Kept, never deleted.** A withdrawal marks the record (`withdrawn_at`) and keeps it. A new yes keeps each
