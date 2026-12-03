@@ -1,0 +1,8 @@
+{
+  "plans.buy_web": "Купете от kiff.dev",
+  "plans.choose_price": "Изберете {plan} · {price} на месец",
+  "plans.compare": "Сравнете плановете",
+  "plans.current": "Текущ план",
+  "plans.per_thousand": "{price} за {thousand} кредита",
+  "plans.what_you_get": "Какво получавате"
+}

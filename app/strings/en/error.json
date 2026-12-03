@@ -18,7 +18,7 @@
   "error.not_allowed": "Your role on this account doesn't allow this.",
   "error.offline": "It didn't reach the server. Try again once you're online.",
   "error.on_our_side": "Nothing to do on your side; we're on it.",
-  "error.ours": "This phone and the server didn't understand each other. We're on it.",
+  "error.ours": "This app and the server didn't understand each other. We're on it.",
   "error.request_mismatch": "This request doesn't match what it asks for. Nothing was approved.",
   "error.sent_with_other_text": "This message was already sent with different text. Send it again as a new message.",
   "error.sign_in_code_expired": "The sign-in code expired. Start again.",

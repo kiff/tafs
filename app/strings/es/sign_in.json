@@ -25,7 +25,6 @@
   "sign_in.pair_new_code": "Ese código caducó, así que aquí tienes uno nuevo.",
   "sign_in.pair_no_key": "Este {device} no puede guardar una clave, así que no se puede vincular. Inicia sesión con KIFF.",
   "sign_in.pair_prompt": "Vincular este {device} con tu otro teléfono",
-  "sign_in.pair_start": "Iniciar sesión con tu otro teléfono",
   "sign_in.pair_waiting": "Esperando a tu otro teléfono…",
   "sign_in.relink.code_expired": "El código caducó antes de aprobarse en tu navegador. Vuelve a intentarlo.",
   "sign_in.relink.didnt_take": "Este teléfono sigue sin poder aprobar. Vuelve a intentarlo, o vuelve a iniciar sesión en Ajustes.",

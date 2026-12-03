@@ -17,7 +17,6 @@ export const LABEL = Object.freeze({
   sites: "tafs-chrome/sites/v1", // the phone signs a grant's sites when the owner approves it
   hand: "tafs-chrome/hand/v1", // the extension signs the person's answer to a hand-over, for planque to give the taf
   runState: "tafs-chrome/run_state/v1", // the extension signs a run's Pause, Resume or Stop, for planque to give the waiting taf
-  push: "tafs-chrome/push/v1", // the extension signs the push subscription it gives planque, to wake it
   screenshot: "tafs-chrome/screenshot/v1", // the extension signs the picture it keeps of an act, for planque to store against that step
   extProof: "tafs-chrome/ext/v1", // HMAC: the extension's key, under the pairing code's secret
   extOneTouch: "tafs-chrome/ext-one-touch/v1", // HMAC: the same, under another label: this extension checks one fingerprint for the pairing and KIFF's request

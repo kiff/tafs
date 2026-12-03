@@ -15,7 +15,6 @@
   "chrome.offered_title": "Aparellar aquest Chrome?",
   "chrome.only_yours": "Aparella només un Chrome d'un ordinador on siguis.",
   "chrome.pair": "Aparella un Chrome",
-  "chrome.pair_camera_off": "tafs no pot fer servir la càmera. Permet-ho a Configuració o escriu el codi.",
   "chrome.pair_code_gone": "Chrome ja no mostra aquest codi. Mostra'n un de nou i escaneja'l.",
   "chrome.pair_ended": "No s'ha aparellat res. Per tornar-ho a provar, mostra un codi nou a Chrome.",
   "chrome.pair_match_no": "No",

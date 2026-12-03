@@ -253,8 +253,10 @@ Gradle needs a JDK 17 or later; Android Studio's own (`jbr`) does. The build use
 Android Gradle plugin 9.5 on Gradle 9.6.0, which the wrapper fetches and checks against its
 checksum; Android Studio needs to support that plugin version to open the project. On Windows,
 `gradlew.bat`. CI (`.github/workflows/android.yml`) runs the unit tests and the debug
-builds on every pull request that touches `android/`, and the UI tests on an emulator. Beside them, the `release-start`
-job takes the release APK the `test` job built (minified by R8, the one artifact), signs it with the debug key, installs it on
+builds on every pull request that touches `android/`, and the UI tests on emulators, in two shards side by side
+(`ui-shard`, AndroidJUnitRunner's `numShards`/`shardIndex`), with one `ui` check that passes only when both did. Beside them,
+`release-build` makes the unsigned release build and checks it keeps the watch's link and K5, and the `release-start`
+job takes the release APK that job built (minified by R8, the one artifact), signs it with the debug key, installs it on
 its own emulator and starts it (`play/check_release_starts.sh`), and fails if the app's process dies or the crash log names
 it: a debug build doesn't run R8, so only this catches code R8 removed that the app reaches by reflection at start (Android
 144 closed at every launch that way). A release goes to Play only after it passed. Both emulator jobs boot from a cached AVD
@@ -275,11 +277,12 @@ one with fixes only. Every Android batch pull request says its `versionName`. Th
 at 1.0 (versionCode 40), and 1.1 (43) is its first feature release since. The Wear OS watch shares the package
 and counts in its own band, from 400,000,001 (docs/watch-wear.md, Versions).
 
-**Releases** are signed bundles for Google Play, built by `android.yml`'s release job by hand,
-or on a merge to main that raises `versionCode` (the `version` job compares it with the commit
+**Releases** are signed bundles for Google Play, built by `android.yml`'s release job by hand from main
+with `release` on, or on a merge to main that raises `versionCode` (the `version` job compares it with the commit
 before), once `test` and `ui` passed, in the `android-release` environment. No reviewer is required: an
 internal release goes out on that merge, with CI, the reviews and the internal track as its
-guardrails. Promoting a release beyond internal (Play review) is the owner's, in Play. **A promote to production
+guardrails. **A run by hand only tests unless it asks:** `release` is off by default, and the release jobs run only on
+`refs/heads/main`, so a run started to test a branch or a pull request never builds a bundle or reaches Play. Promoting a release beyond internal (Play review) is the owner's, in Play. **A promote to production
 is a staged rollout by default**: Play's staged rollout for a share of users (10% to start), raised in steps while
 Android vitals' crash and ANR rates hold, and halted in Play when they don't (a halt stops new installs; anyone who has
 it keeps it until the next version). A rollout to everyone at once is the exception, said with the promote. Play
@@ -320,14 +323,19 @@ than the build's commits nothing.
   `versionCode` adds that folder; `test` checks it (`play_internal.py --check`) and fails a
   version with none, as the upload refuses one (Android 1.29.5; before, `test` passed without them).
 - **Where tafs stands on Play, read only** (`.github/workflows/play-status.yml`, by hand and at 06:17 and 17:17 UTC, beside
-  the App Store's `store-status.yml`): `android/play/play_status.py` opens an edit, reads every track and deletes the edit
-  unsaved, so nothing is uploaded, changed or sent for review, and managed publishing never sees it. It prints one line per
-  release (track, release name, status, a staged rollout's share of users, version codes) to the run's summary, and nothing else: no ids, tokens or countries.
+  the App Store's `store-status.yml`): `android/play/play_status.py` opens an edit, reads every track and the store
+  listing's entries, and deletes the edit unsaved, so nothing is uploaded, changed or sent for review, and managed
+  publishing never sees it. It prints one line per release (track, release name, status, a staged rollout's share of
+  users, version codes), then `listing: N languages: …` with each listing language's code (`en-US`, `es-419`), then one
+  `subscription:` line per subscription's base plan (product and base plan id, state, in how many countries it's offered
+  to new subscribers, and whether new countries get it too), to the run's summary, and nothing else: no ids, tokens,
+  countries' names, prices or listing text. The subscriptions are read outside the edit (`GET /subscriptions`); a refusal
+  there is one line, and the rest still prints.
   Under any **completed production release** (the phone's or `wear:production`) it adds one note: a release sent for review reads
   `completed` in Play's tracks API, the same as a live one, so "completed" there never means live on its own; Play Console's
   Publishing overview says which. Wear 0.4.0 read `completed` on `wear:production` from 22 to 26 Nov while it was in review,
   and Google rejected it.
-  It can make only those three calls, by their exact shape, and the file never names Play's save call: the job checks that
+  It can make only those five calls (open, read tracks, read listings, delete, list subscriptions), by their exact shape, and the file never names Play's save call: the job checks that
   with a grep before any token exists, and `test_play_status.py` checks it too. Same workload identity as the uploads.
 - **The Wear OS watch** has its own release job (`wear-release`), track (`wear:internal`) and variable (`WEAR_UPLOAD`),
   signed with the same upload key (docs/watch-wear.md, Versions). A run by hand builds the phone's bundle unless its
@@ -981,12 +989,17 @@ before its confirmation (`trial-check-moved`). The install carries `{tool, grant
 `/trial/install`, and tafs cloud moves the check only to that read. The app keeps the first answer for that version, because
 its own Install asks for the switch again. It forgets it on Cancel, on Go back, and once the version is live. Any other shape
 reads as none, and the install carries nothing (Android 155; iPhone, iPad and Mac follow).
+**A version with no Card draft goes live signed:** Install sends `POST …/versions/{n}/live` with `KIFF-Device-Signature`, which is
+`kiff.request.v1` over the request and its exact body, signed by the approval key behind the screen lock, as a removal is.
+tafs cloud asks KIFF whether this phone signed it, so it holds once `TAFS_SIGNED_VERSION=on`. Backed out of the prompt,
+nothing is sent and the switch it began is dropped. A version whose Card KIFF has confirmed already still asks only the owner's
+presence, and Coach's held install signs its held call as before (the next Android release; iPhone and iPad already sign it).
 **A version tried with no Card** (a taf that works only from its doors, `contracts/taf-try-cardless.json`): the app asks Try
 with `?can=cardless`. When tafs cloud answers `draft: null, cardless: true`, the Try sheet shows tafs cloud's `words`, in
 place of the app's lines about a Card of its own. **Start trying** asks no fingerprint, since there's nothing to confirm in
 KIFF, and opens the trial with `PUT …/trial {n}` and no draft. On a trial that says `cardless: true`:
 - its opening guide is tafs cloud's `words`;
-- **Install** asks the screen lock as `/live` does for a version with no Card draft, then `POST …/trial/install`;
+- **Install** is signed as `/live` is for a version with no Card draft: the approval key, behind the screen lock, over the `POST …/trial/install` request and its exact body, in `KIFF-Device-Signature`;
 - **Go back** ends nothing in KIFF and only asks tafs cloud.
 
 The install and go-back dialogs, and the trial chat's empty hint, say no Card (`version.install_body_cardless`, `version.go_back_body_cardless`, `chat.empty_cardless`). A Try
@@ -1212,6 +1225,14 @@ wasn't sent, silent. Whatever the kind, a locked phone or watch shows only **A t
 alert target at tafs cloud: a setup call signed with this phone's device key, never the approval key, so there's no
 fingerprint (Android 1.27.2; before, one signed a message nothing sent or checked). As on iPhone and iPad.
 
+**KIFF's alert target without phone alerts** (`AppModel.keepKiffAlerts`, as iPhone's `keepKIFFAlerts`): after a step the owner
+has just confirmed (Coach's Start, a connection's Cards, tools or a key with their Cards, an approval card's Cards, a version's
+Card at install), the app asks tafs cloud whether it keeps KIFF's alert target (`GET /v1/alerts`). Kept, or an answer that can't
+be read, does nothing; none kept registers one (the same setup call, device key, no prompt) and hands it to tafs cloud
+(`POST /v1/alerts`), so a paused run hears the owner's answer even when no phone turned alerts on. Best effort: it never fails
+the step it follows, not even when this phone can't keep the hand-off (it still goes to tafs cloud), and what doesn't finish is
+done at the next one.
+
 **When Android no longer asks** (the permission was declined before), Turn on alerts shows **Turn on alerts for tafs**: why it
 matters ("…so approvals and answers reach you, on this phone and on your watch. Your watch gets its updates either way.") and
 **Open notification settings**, which opens Android's notification settings for tafs itself
@@ -1417,7 +1438,9 @@ cloud marks each waiting approval card with `signs: {card, words?}` (read lenien
   under its own title as if signed now; with no `words`, not drawn.
 
 **KIFF's words for a connection's profile** (`POST /v1/profiles/words`) are what a card shows above Approve, which waits
-for them. Each card reads its own grant's words, by the card's grant id, kept only while their `profile_sha256` is that
+for them. They're asked in the language the app's lines are in (`Res.language`, `&lang=`; none for English), then by the
+language alone and then with none when KIFF has no words in it (400), and signed with the language the answer's words
+carry (`ProfileWords.lang`, `words_lang`), never the one asked for (`KiffClient.profileWords`, `ProfileWordsLangTest`). Each card reads its own grant's words, by the card's grant id, kept only while their `profile_sha256` is that
 grant's profile digest (`AppState.profileWordsFor`). They're read when Coach's thread is (`readApprovals`), every waiting
 card's at once, and again when a card is drawn, each time in the model's own scope (`AppModel.readProfileWords`), once
 per grant and profile. A card's own read used to be lost when the card was drawn again (two cards arriving in the same
@@ -2202,7 +2225,7 @@ that doesn't match fails every Robolectric test at once.
 ## The app map
 
 `AppMapWalkTest` (a UI test, run with the others by `connectedDebugAndroidTest` in the
-workflow's `ui` job) walks every screen in app/routes.json. It launches `MainActivity`, starts
+workflow's `ui-shard` jobs, in whichever shard gets it) walks every screen in app/routes.json. It launches `MainActivity`, starts
 the sample on the app's one `AppModel` (`TafsApplication.model`), and for each `AppRoute` calls `open(path)` with
 `{taf}` filled by the sample's first taf. Between routes it goes back to Home: back closes any
 sheet or dialog, then the `tafs` route clears the rest. For each route it records `opened`
@@ -2213,7 +2236,7 @@ when the sample lacks that, else `signed_in_only`.
 
 The walk writes `{generated_by, mode: "sample", routes: [...]}`, sorted by route, as
 `app-map-android.json` in the connected run's additional test output (CI keeps it as the
-`android-app-map` artifact) and to logcat (tag `AppMap`, between `APP MAP BEGIN` and
+`android-app-map-<shard>` artifact of the shard that ran it) and to logcat (tag `AppMap`, between `APP MAP BEGIN` and
 `APP MAP END`). It fails when a route that opens doesn't show its title, or when the walk
 differs from the committed `app/map/android.json`, packed as the UI tests' asset. A change
 to what a screen opens in the sample updates that file with it: the failure prints the

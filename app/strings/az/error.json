@@ -18,7 +18,7 @@
   "error.not_allowed": "Bu hesabda sizin rolunuz buna icazə vermir.",
   "error.offline": "Serverə çatmadı. Onlayn olanda yenidən cəhd edin.",
   "error.on_our_side": "Sizin tərəfdə etməli heç nə yoxdur; biz bununla məşğuluq.",
-  "error.ours": "Bu telefon və server bir-birini başa düşmədi. Biz bununla məşğuluq.",
+  "error.ours": "Bu tətbiq və server bir-birini başa düşmədi. Biz bununla məşğuluq.",
   "error.request_mismatch": "Bu sorğu tələb etdiyi şeyə uyğun gəlmir. Heç nə təsdiqlənmədi.",
   "error.sent_with_other_text": "Bu mesaj artıq başqa mətnlə göndərilib. Onu yeni mesaj kimi yenidən göndərin.",
   "error.sign_in_code_expired": "Giriş kodunun vaxtı bitdi. Yenidən başlayın.",

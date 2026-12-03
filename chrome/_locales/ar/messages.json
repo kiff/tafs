@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "دع tafs الخاصة بك تعمل في Chrome الخاص بك، فقط على المواقع التي تسمح بها. كل خطوة محفوفة بالمخاطر تنتظر موافقتك على هاتفك." },
+  "name": { "message": "tafs لـ Chrome: وكلاء الذكاء الاصطناعي لديك، مع تطبيق tafs" },
+  "description": { "message": "رفيق تطبيق tafs. يتطلب تطبيق tafs على هاتفك، وحسابًا في tafs، وخطة." },
   "pair_title": { "message": "اقرن هذا الـ Chrome بهاتفك" },
   "pair_qr_body": { "message": "على هاتفك افتح tafs ثم الحساب › Chrome › إقران Chrome، وامسح هذا الرمز." },
   "pair_qr_typed_body": { "message": "على هاتفك افتح tafs ثم الحساب › Chrome › إقران Chrome، واختر «اكتب الرمز بدلًا من ذلك»، ثم اكتب هذا الرمز." },

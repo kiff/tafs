@@ -112,8 +112,6 @@ export class TriggerError extends Error {
 
 const DAY = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 } as const;
 const HHMM = /^([01]\d|2[0-3]):([0-5]\d)$/;
-/** The fewest minutes between two firings, as kiff/agents keeps it. */
-export const MIN_EVERY = 15;
 
 function time(s: string | undefined, what: string): { h: number; m: number } {
   const t = HHMM.exec(s ?? "");

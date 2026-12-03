@@ -18,7 +18,7 @@
   "error.not_allowed": "Vai trò của bạn trong tài khoản này không cho phép việc này.",
   "error.offline": "Không đến được máy chủ. Hãy thử lại khi bạn có mạng.",
   "error.on_our_side": "Phía bạn không cần làm gì; chúng tôi đang xử lý.",
-  "error.ours": "Điện thoại này và máy chủ không hiểu nhau. Chúng tôi đang xử lý.",
+  "error.ours": "Ứng dụng này và máy chủ không hiểu nhau. Chúng tôi đang xử lý.",
   "error.request_mismatch": "Yêu cầu này không khớp với điều nó đề nghị. Không có gì được phê duyệt.",
   "error.sent_with_other_text": "Tin nhắn này đã được gửi với nội dung khác. Hãy gửi lại như một tin nhắn mới.",
   "error.sign_in_code_expired": "Mã đăng nhập đã hết hạn. Hãy bắt đầu lại.",

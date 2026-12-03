@@ -16,7 +16,7 @@ it changes all three.
 
 | File | What it does |
 |---|---|
-| `chrome/manifest.json` | MV3. Permissions at install: `storage`, `alarms`, `scripting`, `sidePanel`, `tabs`, `tabGroups`, `webNavigation`, `declarativeNetRequest` (to fence a run's tabs; it widens no access), `webRequest` (0.2.28, the first store release with it; observing only: it tells the extension that its own fence stopped a page's send during a view act, so the act answers `sent_data`; it blocks and changes nothing, reads no body or header, and Chrome shows no warning for it), `notifications` (Chrome asks it of an extension that receives Web Push; the extension shows none, see "Waking the extension"). **Every https site at install** (`host_permissions: ["https://*/*", "wss://*/*"]`; `wss` is the same sites' socket scheme, from 0.2.28, so the view fence can see a socket it blocked): one Chrome prompt when the extension is installed, never one per site (the owner's choice, 23 Nov; `chrome/store/test_manifest.py` pins it). No `debugger`, `downloads`, `cookies`, `history`, `webRequestBlocking` or `nativeMessaging`. |
+| `chrome/manifest.json` | MV3. Permissions at install: `storage`, `alarms`, `scripting`, `sidePanel`, `tabs`, `tabGroups`, `webNavigation`, `declarativeNetRequest` (to fence a run's tabs; it widens no access), `webRequest` (0.2.28, the first store release with it; observing only: it tells the extension that its own fence stopped a page's send during a view act, so the act answers `sent_data`; it blocks and changes nothing, reads no body or header, and Chrome shows no warning for it). **Every https site at install** (`host_permissions: ["https://*/*", "wss://*/*"]`; `wss` is the same sites' socket scheme, from 0.2.28, so the view fence can see a socket it blocked): one Chrome prompt when the extension is installed, never one per site (the owner's choice, 23 Nov; `chrome/store/test_manifest.py` pins it). No `debugger`, `downloads`, `cookies`, `history`, `webRequestBlocking`, `nativeMessaging` or `notifications`. |
 | `chrome/src/sw.js` | The service worker: keeps the pairing, connects to planque when paired, runs what planque sends, answers the side panel. |
 | `chrome/src/relay.js` | The one connection to planque, always opened by the extension. Nothing connects in. |
 | `chrome/src/protocol.js` | Checks each step as planque's and signs each answer. |
@@ -280,24 +280,20 @@ a dead connection), and the apps (the replace choice at pairing, the Chrome on e
     `{ok: true, page: null, page_dropped: "page_too_large"}` (0.2.21; before, `page_too_large`, a failure), with
     `page_dropped` inside what's signed, and the taf reads again. Only an `open` or a `read` whose fields and controls alone
     are over the limit is answered `page_too_large`, signed as any result: nothing happened that a second try would repeat.
-- **Keepalive:** `{type: "ping"}` / `{type: "pong"}` every 20 s while a run is on. MV3 keeps the service worker alive
-  while messages flow. **Until planque can wake the worker by push** (no `pushKey` in the build, or planque hasn't said `push_kept`), an idle connection pings too, every 20 s, because traffic under 30 s is what keeps an MV3 worker, and so the socket, alive (an idle one is otherwise down about half of each minute). **Once planque has the subscription (it answers `{type: "push_kept"}`; a `push_refused` keeps the ping going), an idle one doesn't ping** (a ping each 20 s for every idle Chrome would cost a message each, about $2 to 3 thousand a month at 10,000 installs): the push wakes it.
+- **Keepalive:** `{type: "ping"}` / `{type: "pong"}` every 20 s, a run on or not. MV3 keeps the service worker alive
+  while messages flow: traffic under 30 s is what keeps an MV3 worker, and so the socket, alive (an idle one is otherwise down about half of each minute). Since 0.2.29 nothing else can wake a stopped worker but the alarm (no Web Push, see "Waking the extension"), so an idle connection pings too. At 10,000 idle installs that is a message each every 20 s, about $2 to 3 thousand a month.
 - **The allowlist of released builds** is planque's `deploy/chrome-builds.txt`, one released build per line
   (`<manifest sha256> <version>`). The release workflow opens the planque PR that adds a line, and two people merge it.
   Removing a line revokes that build at the next deploy.
 - **While no run is on,** the extension wakes on an alarm every minute and connects, so planque can hand it a step, and it
   **never closes the connection for being idle** (it did, after a minute, and a step that came while it was closed was refused at once: the
   owner's runs reached their Chrome about half the time). Chrome still stops an idle service worker after about 30 s, which
-  drops the socket unless there is traffic (the ping above), so the alarm with the ping is the stopgap and the push below is the cure.
-- **Waking the extension** (`chrome/src/push.js`): a service worker Chrome has stopped can't be reached, so the extension gives planque a
-  **Web Push subscription**, and planque sends **one silent push** (no data) when a taf needs this Chrome and it isn't connected; the worker
-  wakes on the `push` event and connects. After each welcome the extension sends `{type: "push", subscription: {endpoint, keys: {p256dh, auth}},
-  sig}`, the sig being this Chrome's key over `tafs-chrome/push/v1` and the subscription as sent (an https endpoint and the two keys,
-  nothing else; planque checks it over that JSON). planque's **VAPID public key is pinned in the build** (`config.js` `pushKey`, public, one per environment, like the step key), so
-  nothing at connect can swap it; a build with none subscribes to nothing and goes on connecting by its alarm. The subscription is silent
-  (`userVisibleOnly: false`, from Chrome 121), which is why the manifest asks `notifications`: Chrome asks it of an extension that receives push, and warns at install.
-  **The extension never shows a notification**, and the push carries no data. On Chrome before 121 the subscribe is refused and the extension
-  falls back to its alarm. Unpairing drops the subscription. At 10,000 users it costs nothing idle: one push per run start.
+  drops the socket unless there is traffic (the ping above), so the alarm and the ping are what keep it reachable.
+- **Waking the extension: no Web Push** (0.2.29). Earlier builds gave planque a silent Web Push subscription (`userVisibleOnly: false`),
+  which made Chrome ask `notifications`; the extension never showed one, and the Chrome Web Store removed 0.2.28 for asking a
+  permission it didn't use. 0.2.29 asks no `notifications`, subscribes to nothing, sends planque no `{type: "push"}`, and drops a
+  subscription an earlier build made, so planque's push to it is answered gone. A stopped worker is woken by the alarm, and the ping
+  keeps a connected one up.
 - **`manifest_hash`** names the build: the SHA-256 of the manifest's canonical JSON (RFC 8785, `chrome/src/jcs.js`)
   without `key` and `update_url`, written as **64 lower-case hex characters** in the pairing and in the relay's `hello`
   alike (not base64url, which every other value in this protocol uses). The Chrome Web Store adds `update_url` to the
@@ -990,7 +986,7 @@ browser: {
 - **`profile_id`** is 16 random bytes in `chrome.storage.local`, made once: a re-pairing under a new key keeps it, so the
   phone can tell the same Chrome pairing again. Unpairing doesn't wipe it, and it is no secret. It isn't in
   `chrome.storage.sync`, which would copy it to every computer on the Google account; a reinstall makes a new one.
-- **Unpairing wipes everything in IndexedDB and `chrome.storage.session`**, ends the KIFF session, drops the wake-up and
+- **Unpairing wipes everything in IndexedDB and `chrome.storage.session`**, ends the KIFF session and
   closes every run's tabs (and its window, when it has its own). It leaves `profile_id` and the sites switched off for
   Coach in `chrome.storage.local`; uninstalling removes those too. It happens from the phone (planque closes with `4410`, or
   answers `4410` at the next connect), from the side panel (`POST /v1/extension/unpair`, signed with

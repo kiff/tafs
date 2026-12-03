@@ -122,6 +122,28 @@ enum Words {
         /// With sound
         static var withSound: String { Words.line("alert.with_sound") }
     }
+    enum AlertsIntro {
+        /// Your tafs ask before anything big. Alerts are how they reach you.
+        static var lead: String { Words.line("alerts_intro.lead") }
+        /// No ads and no marketing, ever. Only your tafs' work and your account.
+        static var noAds: String { Words.line("alerts_intro.no_ads") }
+        /// Your phone asks next. You can change this any time in Settings.
+        static var phoneAsks: String { Words.line("alerts_intro.phone_asks") }
+        /// Needs you, right away
+        static var rightAway: String { Words.line("alerts_intro.right_away") }
+        /// A refund, a reship, a reply that promises money: you hear the moment it needs your yes. No answer means no, so the job waits.
+        static var rightAwayBody: String { Words.line("alerts_intro.right_away_body") }
+        /// When a job is stuck
+        static var stuck: String { Words.line("alerts_intro.stuck") }
+        /// An app stops answering or a sign-in runs out: you know first.
+        static var stuckBody: String { Words.line("alerts_intro.stuck_body") }
+        /// Turn on alerts, so nothing waits on you
+        static var title: String { Words.line("alerts_intro.title") }
+        /// See it on your watch
+        static var watch: String { Words.line("alerts_intro.watch") }
+        /// Your watch shows what needs you; you approve on your phone. With alerts off it still updates, but it can't alert you.
+        static var watchBody: String { Words.line("alerts_intro.watch_body") }
+    }
     enum App {
         /// tafs
         static var name: String { Words.line("app.name") }
@@ -254,8 +276,6 @@ enum Words {
             static var addSkip: String { Words.line("approval.security_key.add_skip") }
             /// Add your security key to this computer
             static var addTitle: String { Words.line("approval.security_key.add_title") }
-            /// A security key for this computer (optional)
-            static var addTitleOptional: String { Words.line("approval.security_key.add_title_optional") }
             /// A security key is a small USB key, such as a YubiKey, that approves things on this computer. It's optional.
             static var addWhat: String { Words.line("approval.security_key.add_what") }
             /// This needs your security key: {act}. Plug it in, then touch it and enter its PIN.
@@ -1199,8 +1219,6 @@ enum Words {
         static var onlyYours: String { Words.line("chrome.only_yours") }
         /// Pair a Chrome
         static var pair: String { Words.line("chrome.pair") }
-        /// tafs can't use the camera. Allow it in Settings, or type the code.
-        static var pairCameraOff: String { Words.line("chrome.pair_camera_off") }
         /// Chrome no longer shows that code. Show a new code, then scan it.
         static var pairCodeGone: String { Words.line("chrome.pair_code_gone") }
         /// Nothing was paired. To try again, show a new code in Chrome.
@@ -2685,7 +2703,7 @@ enum Words {
         static var offline: String { Words.line("error.offline") }
         /// Nothing to do on your side; we're on it.
         static var onOurSide: String { Words.line("error.on_our_side") }
-        /// This phone and the server didn't understand each other. We're on it.
+        /// This app and the server didn't understand each other. We're on it.
         static var ours: String { Words.line("error.ours") }
         /// This request doesn't match what it asks for. Nothing was approved.
         static var requestMismatch: String { Words.line("error.request_mismatch") }
@@ -3510,6 +3528,20 @@ enum Words {
         /// Uses no taf yet
         static var usesNone: String { Words.line("people.uses_none") }
     }
+    enum Plans {
+        /// Buy on kiff.dev
+        static var buyWeb: String { Words.line("plans.buy_web") }
+        /// Choose {plan} · {price} a month
+        static func choosePrice(plan: String, price: String) -> String { Words.line("plans.choose_price", plan, price) }
+        /// Compare plans
+        static var compare: String { Words.line("plans.compare") }
+        /// Current plan
+        static var current: String { Words.line("plans.current") }
+        /// {price} per {thousand} credits
+        static func perThousand(price: String, thousand: String) -> String { Words.line("plans.per_thousand", price, thousand) }
+        /// What you get
+        static var whatYouGet: String { Words.line("plans.what_you_get") }
+    }
     enum Purchase {
         /// This purchase can't be read, so it can't be approved.
         static var unreadable: String { Words.line("purchase.unreadable") }
@@ -3535,6 +3567,40 @@ enum Words {
         static var openTaf: String { Words.line("push.open_taf") }
         /// Open Plan & usage to see.
         static var openUsage: String { Words.line("push.open_usage") }
+    }
+    enum Ready {
+        /// Turn alerts on in the tafs app on your phone.
+        static var alertsDesktop: String { Words.line("ready.alerts_desktop") }
+        /// So you know at once when a taf needs your yes.
+        static var alertsWhy: String { Words.line("ready.alerts_why") }
+        /// Connect your first app
+        static var app: String { Words.line("ready.app") }
+        /// Your helpdesk, shop, mail or CRM: where the work is.
+        static var appWhy: String { Words.line("ready.app_why") }
+        /// Sign the first Card
+        static var card: String { Words.line("ready.card") }
+        /// What the taf does alone, asks first, and never does.
+        static var cardWhy: String { Words.line("ready.card_why") }
+        /// Add your computer
+        static var computer: String { Words.line("ready.computer") }
+        /// Tell Coach the first job
+        static var job: String { Words.line("ready.job") }
+        /// In your own words, or pick a ready-made one.
+        static var jobWhy: String { Words.line("ready.job_why") }
+        /// The checklist leaves Home once every step is done, or when you hide it.
+        static var leaves: String { Words.line("ready.leaves") }
+        /// Optional: add Chrome, your computer or your watch
+        static var optional: String { Words.line("ready.optional") }
+        /// Credits for your tafs' AI each month.
+        static var planWhy: String { Words.line("ready.plan_why") }
+        /// {done} of {total} done
+        static func progress(done: String, total: String) -> String { Words.line("ready.progress", done, total) }
+        /// Review
+        static var review: String { Words.line("ready.review") }
+        /// Get tafs ready
+        static var title: String { Words.line("ready.title") }
+        /// Ask something from your watch
+        static var watch: String { Words.line("ready.watch") }
     }
     enum Receipt {
         /// Approved once by {who}
@@ -4953,8 +5019,6 @@ enum Words {
         static func pairNoKey(device: String) -> String { Words.line("sign_in.pair_no_key", device, Words.demonstrative(device, capital: true)) }
         /// Pair this {device} with your other phone
         static func pairPrompt(device: String) -> String { Words.line("sign_in.pair_prompt", device, Words.demonstrative(device)) }
-        /// Sign in with your other phone
-        static var pairStart: String { Words.line("sign_in.pair_start") }
         /// Waiting for your other phone…
         static var pairWaiting: String { Words.line("sign_in.pair_waiting") }
         enum Relink {

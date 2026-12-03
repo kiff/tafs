@@ -181,11 +181,6 @@ def this(name, lang, capital=False):
     return (word[:1].upper() + word[1:] if capital else word) + name
 
 
-def derive(name, form, lang):
-    """A derived value (`derived`) as the language says it."""
-    return possessive(name, lang) if form == "possessive" else this(name, lang, capital=form == "This")
-
-
 def swift_derived(name, form):
     """A derived value as Words.swift's accessors give it."""
     if form == "possessive":

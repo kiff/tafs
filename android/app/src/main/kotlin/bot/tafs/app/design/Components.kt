@@ -233,9 +233,3 @@ fun <T> Segmented(options: List<T>, selected: T, label: (T) -> String, onSelect:
 fun Dot(color: Color, size: Dp = 9.dp, modifier: Modifier = Modifier) {
   Box(modifier.size(size).clip(CircleShape).background(color))
 }
-
-/** The row of a label and its value, as the cards use. */
-@Composable
-fun SpacedRow(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-  Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { content() }
-}

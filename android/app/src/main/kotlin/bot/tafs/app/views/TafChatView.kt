@@ -464,7 +464,7 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
         state.chatSteering[tafId]?.held?.let { held -> item(key = "held") { SteeredWords(held.text, ChatWords.HELD) } }
         // How the latest run ended, when it says so here: stopped part-way (with Retry), stopped by the owner, or at a cap.
         if (!thinking) state.chatEnded[tafId]?.let { end ->
-          item(key = "ended") { EndedLine(end, taf?.name ?: Words.Chat.itFallback, onRetry = { text -> pinOnSend(text); actions.sendChat(text, tafId, false) { unpin(); following = true } }) }
+          item(key = "ended") { EndedLine(end, taf?.name ?: Words.Chat.itFallback, state, onRetry = { text -> pinOnSend(text); actions.sendChat(text, tafId, false) { unpin(); following = true } }) }
         }
         // Room under a sent message at the top, so a short one reaches the top at once; it stays once the run ends, until the next.
         if (pinned != null || pinText != null) item(key = ROOM) {
@@ -888,9 +888,10 @@ internal fun LiveWork(live: LiveAnswer) {
 
 /** How the chat's latest run ended, said under it: part-way with what went through and Retry, stopped by the owner, or at a cap. */
 @Composable
-private fun EndedLine(end: ChatEnd, taf: String, onRetry: (String) -> Unit) {
+private fun EndedLine(end: ChatEnd, taf: String, state: AppState, onRetry: (String) -> Unit) {
   val words = when (end) {
-    is ChatEnd.Failed -> AppModel.failedWords(taf, end.done, end.words)
+    // Each call that went through with the amount KIFF recorded for it, once the Record has its line.
+    is ChatEnd.Failed -> AppModel.failedWords(taf, end.done, end.words) { c -> c.invocation?.let(state::recordEntry)?.amountText }
     ChatEnd.Stopped -> Words.Chat.youStopped(taf)
     is ChatEnd.Capped -> AppModel.capWords(end.stop, taf) ?: return
   }

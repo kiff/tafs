@@ -1,0 +1,1 @@
+- **Android: Coach's Card step signs its tools batch only if every connection is one of the step's tools and reaches Coach's own control server at this app's tafs cloud**, as the iPhone already checks. Any other batch signs nothing, and the step says it changed. See [Coach](docs/coach.md).

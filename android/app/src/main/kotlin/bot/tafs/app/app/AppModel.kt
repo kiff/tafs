@@ -3221,6 +3221,45 @@ class AppModel(
     if (handoff == null) secrets.delete(HANDOFF) else secrets.save(KiffClient.json.encodeToString(AlertHandoff.serializer(), handoff), HANDOFF)
   }
 
+  /**
+   * KIFF's alert target for the account (tafs#206), kept on a step the owner has just confirmed, as iOS's `keepKIFFAlerts`: a
+   * paused run then hears the owner's answer whether or not a phone turned alerts on. tafs cloud is asked first
+   * (`GET /v1/alerts`): one it keeps already, or an answer that can't be read, registers nothing. The registration is a setup
+   * call signed by this phone's device key, with no prompt, as Turn on alerts signs it; the hand-off is kept before anything
+   * else can fail, and given to tafs cloud (`POST /v1/alerts`). Best effort: what doesn't finish is done at the next signed
+   * step, or when alerts are turned on, and nothing here fails the step it follows, not even a hand-off this phone couldn't
+   * keep (it still goes to tafs cloud).
+   */
+  private suspend fun keepKiffAlerts() {
+    val tenant = kiffTenant ?: return
+    if (_state.value.mode != Mode.kiff || _state.value.canAnswerHolds == false) return
+    val generation = accountGeneration
+    val before = kiff.setupSigner
+    try {
+      var handoff = pendingHandoff()
+      if (handoff == null) {
+        val kept = try { cloud.alertsKept() } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
+        if (kept != false || generation != accountGeneration) return
+        val signer = signer
+        kiff.tenant = tenant
+        kiff.setupSigner = { signer.signConfirmed(it) }
+        val target = try { kiff.registerAlertTarget(cloud.alertsUrl) } catch (e: CancellationException) { throw e } catch (_: Exception) { return }
+        if (generation != accountGeneration) return
+        // Kept before anything else can fail: KIFF already signs with this secret.
+        handoff = AlertHandoff(tenant, target)
+        runCatching { keepHandoff(handoff) }
+      }
+      try { cloud.keepAlerts(handoff.target) } catch (e: CancellationException) { throw e } catch (_: Exception) { return }
+      if (generation == accountGeneration) runCatching { keepHandoff(null) }
+    } catch (e: CancellationException) {
+      throw e
+    } catch (_: Exception) {
+      // Anything else (the kept hand-off unreadable, say): the step it follows already succeeded.
+    } finally {
+      kiff.setupSigner = before
+    }
+  }
+
   /** Alerts were turned on on this phone: only then is it registered at launch, so a phone that never asked is never alerted. */
   private fun alertsWanted(): Boolean = secrets.load(ALERTS_ON) == "1"
 
@@ -3954,6 +3993,7 @@ class AppModel(
           }
           claim = draft.id to secret
         }
+        keepKiffAlerts()
         if (!enrolForCoach(::startFailed)) return false
         if (generation != accountGeneration) return false
         claim?.let { (draft, secret) -> setup = cloud.startSetup(draft, secret) }
@@ -4058,8 +4098,10 @@ class AppModel(
     val draftRequest = start.draft ?: return false
     if (_state.value.startingCoach) return false
     // Shown = signed (docs/coach.md, "Coach's tools step"): once tafs cloud sends the Card step, its plain list must be exactly
-    // what the draft signs ([bot.tafs.app.kiff.CardStepCheck]), whatever the screen drew. Otherwise nothing is signed.
-    if (start.words?.title?.isNotBlank() == true && !start.cardStepSigns) {
+    // what the draft signs ([bot.tafs.app.kiff.CardStepCheck]), whatever the screen drew, and the tools batch signed with it
+    // must connect only the step's tools, as Coach's own control server here ([bot.tafs.app.kiff.CardStepCheck.batchMatches]).
+    // Otherwise nothing is signed.
+    if (start.words?.title?.isNotBlank() == true && (!start.cardStepSigns || !start.batchSigns(cloud.mcpUrl))) {
       failed(VersionWords.OUT_OF_DATE_CARD)
       return false
     }
@@ -4119,6 +4161,7 @@ class AppModel(
         failed(Words.Coach.didntStart(why = ErrorWords.OURS))
         return false
       }
+      keepKiffAlerts()
       cloud.startSetup(draft.id, secret)
     } catch (e: SignerException) {
       if (generation == accountGeneration) notSigned(e, "").takeIf { it.isNotEmpty() }?.let(failed)
@@ -4195,6 +4238,11 @@ class AppModel(
     val draftBody = tools.card?.body
     val step = tools.step
     if (tools.toGive && draftBody != null && step != null && step.marksDraft && !bot.tafs.app.kiff.CardStepCheck.matches(step, draftBody, "")) {
+      _state.update { it.copy(coachTools = tools, coachToolsError = VersionWords.OUT_OF_DATE_CARD) }
+      return false
+    }
+    // And its tools batch, held to the same step once it's marked: only the step's tools, as Coach's own control server here.
+    if (tools.toGive && !tools.batchSigns(cloud.mcpUrl)) {
       _state.update { it.copy(coachTools = tools, coachToolsError = VersionWords.OUT_OF_DATE_CARD) }
       return false
     }
@@ -5968,7 +6016,7 @@ class AppModel(
     _state.update { it.copy(profileWordsErrors = it.profileWordsErrors - grantId) }
     val generation = accountGeneration
     val result = try {
-      Result.success(kiff.profileWords(profile))
+      Result.success(kiff.profileWords(profile, bot.tafs.app.model.Res.language))
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
@@ -6039,6 +6087,7 @@ class AppModel(
           if (generation != accountGeneration) return Connected.Stopped
           kiff.setupSigner = sign
           kiff.confirmDraft(d.id, d.version)
+          keepKiffAlerts()
         } catch (e: SignerException) {
           note(cardId, notSigned(e, Words.Common.notDoneUnconfirmed))
           return Connected.Stopped
@@ -6553,6 +6602,7 @@ class AppModel(
     if (approved.status != "connected") return Came.Of("not_connected", status = approved.status)
     return try {
       kiff.confirmDraftTogether(k.draft, k.version, signedAt, signature, with = approveHash)
+      keepKiffAlerts()
       Came.Of("confirmed")
     } catch (e: CancellationException) {
       throw e
@@ -6604,6 +6654,7 @@ class AppModel(
     if (given.status != "connected") return Came.Of("not_connected", status = given.status)
     return try {
       kiff.confirmDraftTogether(k.draft, k.version, signedAt, signature, with = keyHash)
+      keepKiffAlerts()
       Came.Of("confirmed")
     } catch (e: CancellationException) {
       throw e
@@ -6740,6 +6791,7 @@ class AppModel(
       "cards" -> {
         val k = asked.kiff ?: return Came.Of("failed", why = "tafs cloud named no draft to confirm")
         kiff.confirmDraft(k.draft, k.version)
+        keepKiffAlerts()
         Came.Of("confirmed")
       }
       else -> {
@@ -8722,6 +8774,7 @@ class AppModel(
         } else {
           held.approvedWithCard = kiff.confirmDraft(draft.id, draft.version, hold).approvedHold(hold.id)
         }
+        keepKiffAlerts()
       } catch (e: SignerException) {
         // The owner backed out before the Card changed: the taf runs again as it was.
         if (generation == accountGeneration) {
@@ -8756,7 +8809,8 @@ class AppModel(
         }
         return false
       }
-    } else {
+    } else if (sw.draft != null) {
+      // A Card KIFF has confirmed already: nothing to confirm again, only the owner's presence.
       try {
         signer.sign("tafs.version.v1|$tenant|$cloudId|${version.n}".toByteArray(), Words.Version.Prompt.use(n = version.n.toString(), taf = name))
       } catch (_: SignerException) {
@@ -8765,9 +8819,19 @@ class AppModel(
         return false
       }
     }
+    // No Card draft and not Coach's held call: the install is the phone's signed act, the approval key over the request itself
+    // (docs/api.md, `…/live`), as a removal is signed. Backed out, nothing is sent.
+    val signsLive = sw.draft == null && !(held != null && holdAnswered(held.call) != null)
     if (generation != accountGeneration) return false
     val live = try {
-      cloud.makeLive(cloudId, version.n, _state.value.movedCheck(tafId, version.n))
+      if (signsLive) cloud.makeLiveSigned(cloudId, version.n, _state.value.movedCheck(tafId, version.n), tenant) { built ->
+        signer.signCritical(Words.Version.Prompt.use(n = version.n.toString(), taf = name)) { built() }
+      }
+      else cloud.makeLive(cloudId, version.n, _state.value.movedCheck(tafId, version.n))
+    } catch (e: SignerException) {
+      // Backed out: the switch it began is dropped, and the taf runs again as it was.
+      if (generation == accountGeneration) cancelSwitch(tafId)
+      return false
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
@@ -9442,6 +9506,11 @@ class AppModel(
       if (generation != accountGeneration) return null
       // Tried with no Card: nothing to confirm in KIFF, so no confirmation. tafs cloud checks the case again as it opens it.
       if (draftId == null) {
+        // The sheet showed a Card, and Try now says none: what's opened is read again first, never opened unseen.
+        if (shownDraft.isNotEmpty()) {
+          trialError(tafId, Words.Version.Trial.changed)
+          return null
+        }
         return try {
           val open = cloud.openTrial(cloudId, version.n, null)
           if (generation != accountGeneration) return null
@@ -9522,9 +9591,10 @@ class AppModel(
       // A trial with no Card: its Install is /live's for a version with no Card draft, the screen lock, then tafs cloud.
       if (open.cardless) {
         try {
-          signer.sign("tafs.version.v1|$tenant|$cloudId|${open.n}".toByteArray(), Words.Version.Prompt.use(n = open.n.toString(), taf = taf.name))
-          if (generation != accountGeneration) return false
-          installed = cloud.installTrial(cloudId, _state.value.movedCheck(tafId, open.n))
+          // The approval key over the install request itself, as `…/live` is signed for a version with no Card draft.
+          installed = cloud.installTrialSigned(cloudId, _state.value.movedCheck(tafId, open.n), tenant) { built ->
+            signer.signCritical(Words.Version.Prompt.use(n = open.n.toString(), taf = taf.name)) { built() }
+          }
         } catch (e: SignerException) {
           if (generation == accountGeneration) notSigned(e, "").takeIf { it.isNotEmpty() }?.let { trialError(tafId, it) }
           return false
@@ -11038,9 +11108,15 @@ class AppModel(
       else -> null
     }
 
-    /** A run that failed part-way, with what went through before it stopped, from the run's own record. */
-    fun failedWords(taf: String, done: List<bot.tafs.app.kiff.DoneCall>, words: String? = null): String {
-      val calls = done.joinToString("; ") { c -> KiffMapping.toolWords(c.tool).let { tool -> c.resource?.let { Words.Chat.callOn(tool = tool, resource = it) } ?: tool } }
+    /**
+     * A run that failed part-way, with what went through before it stopped, from the run's own record, never its words; each
+     * call with the amount KIFF recorded for it once its Record line is read ([amountOf], by the call's key), as iOS's.
+     */
+    fun failedWords(taf: String, done: List<bot.tafs.app.kiff.DoneCall>, words: String? = null, amountOf: (bot.tafs.app.kiff.DoneCall) -> String? = { null }): String {
+      val calls = done.joinToString("; ") { c ->
+        val on = KiffMapping.toolWords(c.tool).let { tool -> c.resource?.let { Words.Chat.callOn(tool = tool, resource = it) } ?: tool }
+        amountOf(c)?.takeIf { it.isNotBlank() }?.let { "$on, $it" } ?: on
+      }
       // tafs cloud's words say why, as they are; what went through still follows, from the run's own record.
       if (words != null) return if (done.isEmpty()) words else Words.Chat.Failed.withWords(words = words.trim(), calls = calls)
       if (done.isEmpty()) return Words.Chat.Failed.nothing(taf = taf)

@@ -25,7 +25,6 @@
   "sign_in.pair_new_code": "Ce code a expiré, en voici un nouveau.",
   "sign_in.pair_no_key": "{device|This} ne peut pas conserver de clé, il ne peut donc pas être associé. Connectez-vous plutôt avec KIFF.",
   "sign_in.pair_prompt": "Associer {device|this} à votre autre téléphone",
-  "sign_in.pair_start": "Se connecter avec votre autre téléphone",
   "sign_in.pair_waiting": "En attente de votre autre téléphone…",
   "sign_in.relink.code_expired": "Le code a expiré avant d'être approuvé dans votre navigateur. Réessayez.",
   "sign_in.relink.didnt_take": "Ce téléphone ne peut toujours pas approuver. Réessayez, ou reconnectez-vous dans Réglages.",

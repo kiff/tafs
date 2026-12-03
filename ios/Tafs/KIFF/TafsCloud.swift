@@ -101,9 +101,6 @@ final class TafsCloud {
 
         var worksFromChat: Bool { unscheduled == true }
 
-        /// Its results alert the account's phones: it answered someone, never its words.
-        var alertsPhones: Bool { results?.contains { TafsCloud.Knob.Setting.place(of: $0) == "app" } ?? false }
-
         var paused: Bool { status == "paused" }
     }
 
@@ -1853,12 +1850,7 @@ final class TafsCloud {
         let _: Response = try await send("POST", "/v1/tafs/\(escaped(id))/chats/\(escaped(session))/archive")
     }
 
-    /// The chats the owner archived, to find and reopen one (kiff/tafs#97).
-    func archivedChats(_ id: String) async throws -> [Chat] {
-        try await archivedChatsRead(id).chats
-    }
-
-    /// The archived chats, with what tafs cloud sends beside them.
+    /// The chats the owner archived, to find and reopen one (kiff/tafs#97), with what tafs cloud sends beside them.
     func archivedChatsRead(_ id: String) async throws -> ChatsRead {
         try await send("GET", "/v1/tafs/\(escaped(id))/chats/archived")
     }
@@ -3328,13 +3320,6 @@ final class TafsCloud {
         let calls: Int
         let held: Int
         let refused: Int
-    }
-
-    /// The KIFF draft to confirm as version n's trial Card, signed by the phone.
-    func trialDraft(_ id: String, version n: Int) async throws -> String {
-        struct Response: Decodable { let draft: String }
-        let r: Response = try await send("POST", "/v1/tafs/\(escaped(id))/versions/\(n)/try")
-        return r.draft
     }
 
     /// Opens the trial of version n, once KIFF has `draft` trying. 409 before that.

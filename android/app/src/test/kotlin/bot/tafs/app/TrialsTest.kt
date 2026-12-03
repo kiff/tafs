@@ -406,6 +406,17 @@ class TrialsTest {
     assertTrue(m.state.value.openTrials["refunds-1"]!!.cardless)
   }
 
+  @Test fun aSheetThatShowedACardWhereTryNowSaysNoneOpensNothingUnseen() = runTest {
+    reads()
+    transport.answer(tryDraft, 200, cardlessTry)
+    val m = model()
+    // The sheet had read a Card ("v3"); Try now answers no Card: nothing opens, and the change is said.
+    assertNull(m.startTrying(version2, "refunds-1", "v3"))
+    assertTrue(sent(openPut).isEmpty())
+    assertNotNull(m.state.value.trialErrors["refunds-1"])
+    assertNotNull("the sheet reads the no-Card answer next", m.cardlessTry("refunds-1", 2))
+  }
+
   @Test fun aTryWithNoDraftThatIsntSaidCardlessIsSaidAsNotTried() = runTest {
     reads()
     transport.answer(tryDraft, 200, """{"draft":null}""")
@@ -424,6 +435,11 @@ class TrialsTest {
     transport.answer(install, 200, """{"live":2,"ended":$summary}""")
     assertTrue(m.installTrial("refunds-1"))
     assertEquals(listOf("Use version 2 of Refunds"), auth.asked)
+    // Signed as `…/live` is for a version with no Card draft: the approval key over the install request and its exact body.
+    val request = sent(install).single()
+    val parts = request.headers.getValue("KIFF-Device-Signature").split(",")
+    val message = KiffClient.requestMessage("t_01", "POST", "/v1/tafs/taf_1/trial/install", request.body!!, parts[0].removePrefix("t="))
+    assertTrue("the approval key signs the install itself", verifies(signer.approvalPublicKeyDER, message, parts[1].removePrefix("v1=")))
     assertTrue(transport.requests.none { java.net.URI(it.url).path.startsWith("/v1/me/agent-drafts") })
     assertNull(m.state.value.openTrials["refunds-1"])
   }

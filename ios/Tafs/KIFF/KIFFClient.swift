@@ -1151,6 +1151,16 @@ final class KIFFClient {
         try await send("GET", "/v1/me/usage")
     }
 
+    /// What's on sale on the App Store for this account (`GET /v1/offering?channel=apple`), in the reader's language. The
+    /// country is the App Store account's (`StorefrontCountry.current()`), never the phone's region, since the storefront
+    /// sets the price KIFF words "VAT included" or not for; sent only as two capital letters, else not at all, and KIFF
+    /// answers with its words for no country. Read it again when the storefront changes (`Storefront.updates`).
+    func offering(country: String?) async throws -> Offering {
+        var path = "/v1/offering?channel=apple"
+        if let country, country.range(of: #"\A[A-Z]{2}\z"#, options: .regularExpression) != nil { path += "&country=\(country)" }
+        return try await send("GET", path)
+    }
+
     /// Sets the account's time zone (an IANA name): a signed setup call from a phone, which
     /// only the account's owner or an admin may make.
     func setTimeZone(_ zone: String) async throws -> String {
@@ -1884,8 +1894,6 @@ final class KIFFClient {
         var members: [GroupMember] = []
         /// The KIFF agents the group is shared.
         var agents: [String] = []
-
-        var managers: [GroupMember] { members.filter(\.isManager) }
 
         /// The name as the person reads it: KIFF's default group (`everyone`) in the person's
         /// language ("Tout le monde"), since KIFF keeps it as "Everyone"; any other group as it

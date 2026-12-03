@@ -36,9 +36,10 @@ on:
   workflow_dispatch:
     inputs:
       upload:
-        description: Archive and upload to TestFlight. Off runs the tests and takes the screenshots only.
+        # Off unless a release asks: a run started by hand only to test can never archive or upload.
+        description: Archive and upload to TestFlight (a release passes it on). Off runs the tests and takes the screenshots only.
         type: boolean
-        default: true
+        default: false
       screenshots:
         description: "Which screenshots: none, full (every screen, light, dark, largest text, iPad, landscape), key (a few screens, light and dark) languages (the main screens in each language the app ships, pt-BR included, then the iPad's Overview, Calendar and Week in French, Portuguese, Korean and Japanese) or reference (the iPad reference alone, light and dark, no keyboard focus: docs/screenshots/ipad/) or rtl (the main screens laid out right to left, with English words, and the iPad's Overview and Calendar) or preview (the main screens in a language not shipped yet, from the preview input: its missing lines read in English) or browser (browser batch 2's screens over the sample, light and dark: Connect apps' ways and saved sign-ins, Needs you's sign-in cards, a taf's setup and its browser connection). A screenshot run waits for an empty queue: it stops if another manual or tag run is queued or running."
         type: choice
@@ -245,6 +246,9 @@ jobs:
       - name: Test the store status script
         run: ruby ios/scripts/test_asc_status.rb
 
+      - name: Test the store release script
+        run: ruby ios/scripts/test_asc_release.rb
+
       - name: Generate the Xcode project
         run: |
           brew install xcodegen
@@ -259,7 +263,14 @@ jobs:
           devices = json.load(sys.stdin)["devices"]
           ios = sorted(k for k in devices if "iOS" in k)
           # The App Store iPhone size (kiff/tafs#185): a Pro Max, 6.9-inch, when there is one.
-          iphones = [d for d in devices[ios[-1]] if d["name"].startswith("iPhone")]
+          # Never a foldable ("iPhone Duo"): its layout is not an iPhone layout, so UI tests written for an iPhone
+          # fail on it. The newest runtime that has another iPhone, and a Pro Max there when there is one.
+          for k in reversed(ios):
+              iphones = [d for d in devices[k] if d["name"].startswith("iPhone") and "Duo" not in d["name"]]
+              if iphones:
+                  break
+          else:
+              sys.exit("no iPhone simulator other than a foldable")
           print(next((d for d in iphones if "Pro Max" in d["name"]), iphones[0])["udid"])
           ')
           echo "DEVICE_ID=$DEVICE_ID" >> "$GITHUB_ENV"
@@ -498,7 +509,14 @@ jobs:
           devices = json.load(sys.stdin)["devices"]
           ios = sorted(k for k in devices if "iOS" in k)
           # The App Store iPhone size (kiff/tafs#185): a Pro Max, 6.9-inch, when there is one.
-          iphones = [d for d in devices[ios[-1]] if d["name"].startswith("iPhone")]
+          # Never a foldable ("iPhone Duo"): its layout is not an iPhone layout, so UI tests written for an iPhone
+          # fail on it. The newest runtime that has another iPhone, and a Pro Max there when there is one.
+          for k in reversed(ios):
+              iphones = [d for d in devices[k] if d["name"].startswith("iPhone") and "Duo" not in d["name"]]
+              if iphones:
+                  break
+          else:
+              sys.exit("no iPhone simulator other than a foldable")
           print(next((d for d in iphones if "Pro Max" in d["name"]), iphones[0])["udid"])
           ')
           xcrun simctl boot "$DEVICE_ID" || true
@@ -939,7 +957,7 @@ jobs:
   # names (docs/mac-app.md, "The cloud Mac"). Without a well-formed one, this stops the run at once, so nothing waits for a
   # runner and no label is guessed.
   cloud-mac-label:
-    if: vars.CLOUD_MAC == 'on' && (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.upload))
+    if: vars.CLOUD_MAC == 'on' && (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -951,10 +969,11 @@ jobs:
 
   testflight:
     needs: [changes, test, ipad, cloud-mac-label]
+    # Only a v* tag, or a dispatch from main that asks to upload: a branch's run never reaches apple-release.
     if: >-
       !cancelled()
       && needs.cloud-mac-label.result != 'failure'
-      && (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.upload))
+      && (startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.upload && github.ref == 'refs/heads/main'))
       && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.changes.outputs.tested == 'true'))
       && (needs.ipad.result == 'success' || (needs.ipad.result == 'skipped' && needs.changes.outputs.ipad_tested == 'true'))
     # The runner registered for this dispatch carries exactly this label, and only it (cloud-mac-label checks its form).

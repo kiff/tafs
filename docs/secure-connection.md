@@ -156,7 +156,7 @@ hash, as a `v3` does:
 - **Windows' first start** signs Coach's tools batch to the gateway and its Card's draft to KIFF
   this way. The rules above (the time, once only, never a window's tap) hold as for a `v3`.
 
-**Built in tafs cloud** (`approval.ts`, `decide` and `settle`): with `TAFS_KEY_AND_CARDS=on`, a grant that takes
+**Built in tafs cloud** (`approval.ts`, `decideCoded` and `settle`): with `TAFS_KEY_AND_CARDS=on`, a grant that takes
 a key, asked with its Card's draft by a phone that says it can sign the step (`can: ["key_and_cards"]` in the
 approval request's body; an app from before leaves it out and gets the two steps, the flag on or off), gets `{step: "key_and_cards", scheme: "kiff.requests.v1", message: "", key:
 "critical", planque: {grant, body}, kiff: {draft, version}}`, after the same checks as the cards step (the version

@@ -1,0 +1,12 @@
+{
+  "alerts_intro.lead": "Vaši tafovi pitaju prije svega važnog. Obavijesti su način na koji dolaze do vas.",
+  "alerts_intro.no_ads": "Bez oglasa i marketinga, nikad. Samo rad vaših tafova i vaš račun.",
+  "alerts_intro.phone_asks": "Zatim pita telefon. To možete promijeniti bilo kada u Postavkama.",
+  "alerts_intro.right_away": "Čeka vas, odmah",
+  "alerts_intro.right_away_body": "Povrat novca, ponovno slanje, odgovor koji obećava novac: saznajete u trenutku kad je potrebno vaše da. Bez odgovora znači ne, pa posao čeka.",
+  "alerts_intro.stuck": "Kad posao zapne",
+  "alerts_intro.stuck_body": "Aplikacija prestane odgovarati ili prijava istekne: saznajete odmah.",
+  "alerts_intro.title": "Uključite obavijesti da vas ništa ne čeka",
+  "alerts_intro.watch": "Pogledajte na satu",
+  "alerts_intro.watch_body": "Sat prikazuje što vas čeka; odobravate na telefonu. S isključenim obavijestima i dalje se ažurira, ali vas ne može upozoriti."
+}

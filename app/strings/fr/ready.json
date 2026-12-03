@@ -1,0 +1,18 @@
+{
+  "ready.alerts_desktop": "Activez les alertes dans l'app tafs sur votre téléphone.",
+  "ready.alerts_why": "Pour savoir tout de suite quand un taf a besoin de votre accord.",
+  "ready.app": "Connectez votre première app",
+  "ready.app_why": "Votre helpdesk, boutique, messagerie ou CRM : là où est le travail.",
+  "ready.card": "Signez la première Card",
+  "ready.card_why": "Ce que le taf fait seul, demande d'abord, et ne fait jamais.",
+  "ready.computer": "Ajouter votre ordinateur",
+  "ready.job": "Confiez à Coach la première tâche",
+  "ready.job_why": "Avec vos propres mots, ou choisissez-en une toute prête.",
+  "ready.leaves": "La liste quitte l'Accueil dès que toutes les étapes sont faites, ou quand vous la masquez.",
+  "ready.optional": "Facultatif : ajoutez Chrome, votre ordinateur ou votre montre",
+  "ready.plan_why": "Des crédits pour l'IA de vos tafs, chaque mois.",
+  "ready.progress": "{done} sur {total} faites",
+  "ready.review": "Vérifier",
+  "ready.title": "Préparer tafs",
+  "ready.watch": "Demandez quelque chose depuis votre montre"
+}

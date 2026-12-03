@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "Ļauj saviem tafiem strādāt tavā Chrome, tikai tajās vietnēs, ko atļauj. Katrs riskants solis gaida tavu apstiprinājumu tālrunī." },
+  "name": { "message": "tafs pārlūkam Chrome: tavi MI aģenti ar lietotni tafs" },
+  "description": { "message": "Lietotnes tafs papildinājums. Vajag lietotni tafs tavā tālrunī, tafs kontu un plānu." },
   "pair_title": { "message": "Savieno šo Chrome pārī ar tālruni" },
   "pair_qr_body": { "message": "Tālrunī atver tafs, tad Konts › Chrome › Savienot Chrome pārī, un noskenē šo kodu." },
   "pair_qr_typed_body": { "message": "Tālrunī atver tafs, tad Konts › Chrome › Savienot Chrome pārī, izvēlies “Ievadīt kodu” un ievadi šo kodu." },

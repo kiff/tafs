@@ -1,12 +1,14 @@
 # Azerbaijani (`az`)
 
-**Name:** tafs
+**Name:** Chrome üçün tafs: AI agentləriniz, tafs tətbiqi ilə
 
-**Short description** (122 of 132 characters):
+**Short description** (84 of 132 characters):
 
-tafs-larınız öz Chrome-unuzda, yalnız icazə verilən saytlarda işləsin. Riskli addımlar telefonunuzda təsdiqinizi gözləyir.
+tafs tətbiqinin köməkçisi. Telefonunuzda tafs tətbiqi, tafs hesabı və plan lazımdır.
 
 **Long description:**
+
+tafs tətbiqinin köməkçisi. Telefonunuzda tafs tətbiqi, tafs hesabı və plan lazımdır.
 
 Chrome üçün tafs sizin tafs-larınızın öz Chrome-unuzda, yalnız icazə verdiyiniz saytlarda işləməsinə imkan verir. Hər riskli addım telefonunuzda təsdiqinizi gözləyir.
 
