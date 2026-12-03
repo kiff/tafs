@@ -2,6 +2,10 @@ package bot.tafs.app.kiff
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 // What KIFF sells this account on Google Play, and where the account stands on getting tafs ready (docs/accounts.md, "The
 // offering"; docs/android-app.md, "Get tafs ready"). Both are drawn as sent: the app decides nothing about what's on sale, who
@@ -141,6 +145,26 @@ data class Ready(val steps: List<ReadyStep> = emptyList(), val left: Int? = null
 
   /** Every required step shown is done: the checklist leaves Home. */
   val complete: Boolean get() = required.isNotEmpty() && required.all { it.done }
+
+  companion object {
+    /**
+     * tafs cloud's answer, read step by step (vectors/ready-read.json): a step that isn't an object with a string `id` is left out
+     * on its own, never taking the others with it; `steps` that aren't a list, or no answer object, is no checklist (null).
+     */
+    fun read(answer: JsonElement): Ready? {
+      val o = answer as? JsonObject ?: return null
+      val list = o["steps"] ?: return Ready()
+      val steps = (list as? JsonArray ?: return null).mapNotNull { s ->
+        val step = s as? JsonObject ?: return@mapNotNull null
+        val id = (step["id"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return@mapNotNull null
+        val state = (step["state"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: ReadyStep.UNKNOWN
+        val optional = (step["optional"] as? JsonPrimitive)?.takeIf { !it.isString }?.content == "true"
+        ReadyStep(id, state, optional)
+      }
+      val left = (o["left"] as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toIntOrNull()
+      return Ready(steps, left)
+    }
+  }
 }
 
 @Serializable

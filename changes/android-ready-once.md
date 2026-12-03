@@ -1,1 +1,2 @@
 - **Android: Get tafs ready draws and counts each step once.** A step tafs cloud lists twice counts once in "N of 5", the first listed, as on the other apps.
+- **Android: a malformed Get tafs ready step is left out on its own,** instead of the whole checklist failing to read, as `vectors/ready-read.json` says.

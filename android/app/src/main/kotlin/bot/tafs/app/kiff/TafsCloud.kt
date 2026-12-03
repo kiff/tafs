@@ -56,8 +56,13 @@ class TafsCloud(
    */
   suspend fun home(): Home = get("/v1/home")
 
-  /** Where the account stands on getting tafs ready ([Ready]): each step's state as tafs cloud reads it from its sources. */
-  suspend fun ready(): Ready = get("/v1/ready")
+  /**
+   * Where the account stands on getting tafs ready ([Ready]): each step's state as tafs cloud reads it from its sources, read
+   * step by step ([Ready.read]): a malformed step is left out on its own. An answer whose steps aren't a list is a failed read, so
+   * Home keeps what it showed (none on a first read).
+   */
+  suspend fun ready(): Ready =
+    Ready.read(get<kotlinx.serialization.json.JsonElement>("/v1/ready")) ?: throw IllegalStateException("/v1/ready's steps aren't a list")
 
   /** The scheduled work to come on the dates [from] to [to] (YYYY-MM-DD, in the account's zone): kiff/tafs#534. */
   suspend fun calendar(from: String, to: String): CalendarRead = get("/v1/calendar?from=$from&to=$to")
