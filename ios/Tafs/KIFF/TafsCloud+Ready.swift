@@ -49,10 +49,12 @@ extension TafsCloud {
 
         init(steps: [Step] = []) { self.steps = steps }
 
+        /// An answer whose `steps` is missing or isn't a list doesn't read (vectors/ready-read.json: no checklist), so what
+        /// Home showed stays; a list reads leniently, step by step.
         init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             var seen = Set<StepID>()
-            steps = (((try? c.decodeIfPresent([LenientItem<Step>].self, forKey: .steps)) ?? nil) ?? [])
+            steps = try c.decode([LenientItem<Step>].self, forKey: .steps)
                 .compactMap(\.value).filter { seen.insert($0.id).inserted }
         }
 
@@ -65,6 +67,8 @@ extension TafsCloud {
         /// Every counted step is done, and there is at least one: the checklist leaves Home. A list with no counted step
         /// read (steps this build doesn't know, or none) is never complete; whether it's shown is Home's to decide.
         var complete: Bool { !counted.isEmpty && counted.allSatisfy(\.done) }
+        /// Home draws the checklist (before the person's own Hide): some counted step, and not every one done.
+        var shows: Bool { !counted.isEmpty && !complete }
     }
 
     func ready() async throws -> Ready {
