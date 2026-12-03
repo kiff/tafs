@@ -1580,7 +1580,7 @@ describe("tafs cloud", () => {
     // Skip this run: that held run's item goes.
     const skipped = await req("POST", `/v1/tafs/${RAE}/held-sign-in/skip`);
     expect(skipped.statusCode).toBe(200);
-    contract("held-sign-in-skip", "POST /v1/tafs/{id}/held-sign-in/skip, 200: the run the stopped sign-in held is skipped, and its Home item goes. Again, it's a 409.", JSON.parse(skipped.body));
+    contract("held-sign-in-skip", "POST /v1/tafs/{id}/held-sign-in/skip, 200: the run the stopped sign-in held is skipped, and its Home item goes. Skipping it again, once nothing is held, answers 409.", JSON.parse(skipped.body));
     const after = await home();
     expect(after.sign_ins).toBeUndefined();
     expect(after.needs_you!.count).toBe(count - 2);
