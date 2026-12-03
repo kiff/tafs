@@ -170,28 +170,55 @@
   }
 
   // Query parameters that carry a credential, by name, compared after percent-decoding.
-  const CREDENTIAL_PARAMS = /^(token|access_token|id_token|refresh_token|auth|authorization|code|state|signature|sig|key|api_key|apikey|password|pass|pwd|secret|session|sessionid|sid|otp|x-amz-signature|x-amz-credential|x-goog-signature)$/i;
-  // And one whose name carries a credential word anywhere in it (reset_token, jwt, x_api_key, client_secret): planque's
-  // `credentialInName` (internal/browser) matches the same.
-  const CREDENTIAL_IN_NAME = /(token|secret|passw(or)?d|jwt|api[_-]?key|signature|session|otp)/i;
+  const CREDENTIAL_PARAMS = /^(token|access_token|id_token|refresh_token|auth|authorization|code|state|signature|sig|key|api_key|apikey|password|pass|pwd|pw|secret|session|sessionid|sid|otp|x-amz-signature|x-amz-credential|x-goog-signature)$/i;
+  // And one whose name carries a credential word anywhere in it (reset_token, jwt, x_api_key, client_secret,
+  // code_verifier, SAMLResponse): planque's `credentialInName` (internal/browser) matches the same.
+  const CREDENTIAL_IN_NAME = /(token|secret|passw(or)?d|jwt|api[_-]?key|auth[_-]?(key|code)|private[_-]?key|verifier|ticket|saml|credential|nonce|login[_-]?hash|signature|session|otp)/i;
+  // A fragment that carries a token is dropped whole.
+  const CREDENTIAL_FRAGMENT = /(access_token|id_token|token|code)=/i;
 
-  /** A link's URL with the values of credential parameters and any user info removed. "" when it isn't https. */
+  /** A raw query with each credential parameter's value masked: pairs split on & and on ; (which some servers read as
+   *  &), every other pair kept as written, and a name that doesn't decode masked too. */
+  function maskQuery(raw) {
+    return raw.replace(/[^&;]+/g, (pair) => {
+      const eq = pair.indexOf("=");
+      if (eq < 0) return pair;
+      const name = pair.slice(0, eq);
+      let plain;
+      try {
+        plain = decodeURIComponent(name.replace(/\+/g, " "));
+      } catch {
+        plain = null;
+      }
+      if (plain === null || CREDENTIAL_PARAMS.test(plain) || CREDENTIAL_IN_NAME.test(plain)) return `${name}=${encodeURIComponent(MASK)}`;
+      return pair;
+    });
+  }
+
+  /** A link's URL with any user info removed and each credential parameter's value masked, in the query and in a
+   *  fragment that holds parameters (`#/reset?key=…`, `#state=…`); a fragment carrying a token is dropped. "" when it
+   *  isn't https. planque's `MaskURL` answers the same, case for case (vectors/url-mask.json). */
   function maskURL(raw) {
+    const cut = String(raw).indexOf("#");
+    const base = cut < 0 ? String(raw) : String(raw).slice(0, cut);
+    const frag = cut < 0 ? null : String(raw).slice(cut + 1);
     let u;
     try {
-      u = new URL(raw);
+      u = new URL(base);
     } catch {
       return "";
     }
     if (u.protocol !== "https:") return "";
-    u.username = "";
-    u.password = "";
-    const params = [...u.searchParams.keys()];
-    for (const name of params) {
-      if (CREDENTIAL_PARAMS.test(name) || CREDENTIAL_IN_NAME.test(name)) u.searchParams.set(name, MASK);
+    let out = `${u.protocol}//${u.host}${u.pathname}${u.search ? "?" + maskQuery(u.search.slice(1)) : ""}`;
+    if (frag && !CREDENTIAL_FRAGMENT.test(frag)) {
+      if (frag.includes("=")) {
+        const q = frag.indexOf("?");
+        out += "#" + (q < 0 ? maskQuery(frag) : frag.slice(0, q + 1) + maskQuery(frag.slice(q + 1)));
+      } else {
+        out += "#" + frag;
+      }
     }
-    if (u.hash && /(access_token|id_token|token|code)=/i.test(u.hash)) u.hash = "";
-    return u.href;
+    return out;
   }
 
   root.TafsMask = { maskText, maskCodes, maskURL, secretSpans, luhn, MASK };

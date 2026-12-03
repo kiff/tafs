@@ -558,3 +558,10 @@ test("page.js's shared suffixes hold sites.js's public suffixes, so 'the page's 
   assert.ok(page.has("myshopify.com"), "a shop platform");
 });
 
+
+// The extension and planque mask an address the same way, case for case (vectors/url-mask.json; planque keeps a copy).
+test("maskURL answers every case of the vector planque's MaskURL answers", () => {
+  const v = JSON.parse(readFileSync(new URL("../../vectors/url-mask.json", import.meta.url), "utf8"));
+  assert.ok(v.cases.length > 0);
+  for (const c of v.cases) assert.equal(maskURL(c.in), c.out, c.name);
+});
