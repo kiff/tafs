@@ -28,7 +28,8 @@ their Go names only those and they can't give Admin. KIFF not answering is no re
 **No mode removes a stamp.** A Card, money, a first send to someone new, a delete, a new sign-in or a key, the store,
 legal and owner changes, and an install stay KIFF's and planque's to refuse without the owner's signed answer, whatever
 the grant says. A grant only narrows where Coach's calls reach. Coach can't give, widen or renew one: only the person's
-signed request makes one, and a new one for the same chat replaces the old.
+signed request makes one, and a new one for the same chat replaces the old. Go's tafs are checked against the ones the
+person manages when the grant is given; a taf they stop managing later stays in that grant until it ends.
 
 ## Where each tool reaches
 
@@ -66,8 +67,8 @@ grant gets reads and the drive only. A grant that's there is always held to, fla
 Every call checked against a grant (and, once the flag is on, every call) is a line in the step log of the taf it reached,
 or the account's when it named none: `{at, tool, hand, mode, decision, outcome}`, where `decision` is `allowed` or why it
 was refused, and `outcome` how an allowed call ended (`done`, `refused_by_tool`, `failed`). Never its arguments or its
-answer, so there's nothing to mask. Coach can't write or change it: tafs cloud writes it. One record a day per taf, kept
-30 days; a read gives the newest 200 of the last 7 days.
+answer, so there's nothing to mask. Coach can't write or change it: tafs cloud writes it. One record an hour per taf, so none
+nears its size limit, kept 30 days; a read gives the newest 200 of the last 7 days, a day at a time.
 
 ## The routes
 
