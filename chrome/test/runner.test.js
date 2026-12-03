@@ -1004,6 +1004,12 @@ test("after Done on a page that takes a payment, reads stay its facts only until
   // The same address showing no card field anymore still reads as facts only: only another address ends it.
   c.setPage({ ...FILLED, text: "Card expires 12/29", fields: [] });
   assert.equal((await r.handle(step({ id: "s4d", op: "read" }))).page.checkout_only, true, "same address: still facts only");
+  // Only the fragment changed: still the payment step.
+  c.setPage({ ...FILLED, url: "https://shop.example/pay#review", text: "Card expires 12/29", fields: [] });
+  assert.equal((await r.handle(step({ id: "s4e", op: "read" }))).page.checkout_only, true, "a fragment alone ends nothing");
+  // Another address that still takes a payment (a card field): still facts only.
+  c.setPage({ ...FILLED, url: "https://shop.example/pay/step2", text: "Card expires 12/29" });
+  assert.equal((await r.handle(step({ id: "s4f", op: "read" }))).page.checkout_only, true, "a paying page elsewhere ends nothing");
   // The shop's confirmation page, at its own address: reads are whole again (without values).
   c.setPage({ ...FILLED, url: "https://shop.example/thanks", title: "Thank you", text: "Order 1234 placed", fields: [] });
   const after = await r.handle(step({ id: "s5", op: "read" }));

@@ -128,6 +128,15 @@ export const OUTLINE_MS = 500;
 /** The step kinds the pointer has words for (`pointer_<kind>`); a read is `pointer_read`. */
 const POINTER_KINDS = new Set(["click", "fill", "select", "check", "press", "scroll", "read"]);
 
+/**
+ * Whether a page is still the payment step a facts-only Done left: the same address without its fragment ("/pay#review" is
+ * still "/pay"), or any page that takes a payment itself.
+ */
+function stillPaying(handed, page) {
+  const bare = (u) => String(u || "").split("#")[0];
+  return bare(page.url) === bare(handed.url) || takesPayment(page);
+}
+
 export class Runner {
   /**
    * `chrome` is the extension API (a fake in tests); `onChange(state)` hears every change the side panel shows.
@@ -1007,7 +1016,7 @@ export class Runner {
   async dispatch(run, step) {
     const out = await this.dispatchStep(run, step);
     if (run.handedPayment && out && out.page && typeof out.page === "object") {
-      if (out.page.url === run.handedPayment.url) return { ...out, page: checkoutOnly(out.page) };
+      if (stillPaying(run.handedPayment, out.page)) return { ...out, page: checkoutOnly(out.page) };
       if (!out.error) run.handedPayment = null;
     }
     return out;
@@ -1035,7 +1044,7 @@ export class Runner {
           out = null;
         }
         if (!out || !out.page) return out && out.error ? out : { error: { code: "page_changed" } };
-        if (out.page.url === run.handedPayment.url) {
+        if (stillPaying(run.handedPayment, out.page)) {
           return step.op === "read" ? { ...out, page: checkoutOnly(out.page) } : { error: { code: "payment_page" } };
         }
         run.handedPayment = null;
