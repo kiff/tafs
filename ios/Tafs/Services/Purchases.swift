@@ -101,9 +101,9 @@ final class Purchases: ObservableObject {
     @Published private(set) var confirming = false
     /// A Restore under way: no purchase starts meanwhile either.
     @Published private(set) var restoring = false
-    /// In a test build only (TestFlight, Xcode: `showsStoreRead`), what StoreKit gave at the last read: its storefront
+    /// In a store diagnostic build only (`TAFS_STORE_DIAG`, ios.yml's store_diag: `showsStoreRead`), what StoreKit gave at the last read: its storefront
     /// and each product's currency, then the storefront again after a sheet. It shows where a price on a card came from
-    /// when the sheet charges in another currency (3 Dec, 5027: "$" on the cards, "€" on the sheet). Never in a release.
+    /// when the sheet charges in another currency (3 Dec, 5027: "$" on the cards, "€" on the sheet). Off in every other build.
     @Published private(set) var storeRead: String?
     var showsStoreRead = false
 

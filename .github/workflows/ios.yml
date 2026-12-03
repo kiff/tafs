@@ -57,6 +57,10 @@ on:
         description: "Also make the Apple Watch's App Store screenshots (ios/scripts/watch-store-shots.sh), as the watch-store-shots artifact."
         type: boolean
         default: false
+      store_diag:
+        description: "Compile the store line (TAFS_STORE_DIAG) into this upload: Plan & usage shows the storefront and each product's currency. A one-time diagnostic for the Team only (external off); it leaves a store-diagnostic artifact, and store-release refuses that build for review."
+        type: boolean
+        default: false
       cloud_mac_label:
         description: "The cloud Mac only (CLOUD_MAC on): the one-time label of the runner registered for this dispatch, release- and 16 or more random hex characters (docs/mac-app.md, The cloud Mac). Empty otherwise."
         type: string
@@ -1127,9 +1131,20 @@ jobs:
             bot.tafs.app.watchkitapp="tafs watch App Store CI" \
             bot.tafs.app.watchkitapp.widgets="tafs watch widgets App Store CI"
 
+      # The store diagnostic is a Team build's only: never one that goes to the external testers, which Apple reviews.
+      - name: The store diagnostic stays with the Team
+        if: github.event_name == 'workflow_dispatch' && inputs.store_diag && inputs.external
+        run: |
+          echo "::error::store_diag is for a Team-only build: run it with external off"
+          exit 1
+
       - name: Archive
+        env:
+          STORE_DIAG: ${{ github.event_name == 'workflow_dispatch' && inputs.store_diag && 'TAFS_STORE_DIAG' || '' }}
         run: |
           cd ios
+          diag=()
+          [[ -n "$STORE_DIAG" ]] && diag=(SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) TAFS_STORE_DIAG')
           xcodebuild archive \
             -project Tafs.xcodeproj -scheme Tafs -configuration Release \
             -destination 'generic/platform=iOS' \
@@ -1143,7 +1158,20 @@ jobs:
             TAFS_PROFILE_WATCH="tafs watch App Store CI" \
             TAFS_PROFILE_WATCH_WIDGETS="tafs watch widgets App Store CI" \
             OTHER_CODE_SIGN_FLAGS="--keychain $RUNNER_TEMP/signing.keychain-db" \
-            CURRENT_PROJECT_VERSION="${{ github.run_number }}"
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            "${diag[@]}"
+
+      # The mark store-release reads: this run's number is a store diagnostic build, never attached for review.
+      - name: Mark a store diagnostic build
+        if: github.event_name == 'workflow_dispatch' && inputs.store_diag
+        run: |
+          echo "build ${{ github.run_number }}: store diagnostic (TAFS_STORE_DIAG), Team only, never for review" > "$RUNNER_TEMP/store-diagnostic.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'workflow_dispatch' && inputs.store_diag
+        with:
+          name: store-diagnostic
+          path: ${{ runner.temp }}/store-diagnostic.txt
+          retention-days: 90
 
       - name: Export the .ipa
         run: |

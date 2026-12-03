@@ -92,6 +92,20 @@ class AscReleaseTest < Minitest::Test
     refute(calls.any? { |m, p, _| p.start_with?("/v1/reviewSubmission") && m != "get" })
   end
 
+  def test_a_store_diagnostic_build_is_never_attached_or_submitted
+    api, calls = fake(state: "PREPARE_FOR_SUBMISSION")
+    e = assert_raises(AscRelease::Failure) do
+      AscRelease.run(api, "prepare", "IOS", "1.1", "1.1", build: "5028", whats_new: { "en-US" => "x" }, diagnostic: ["5028"], out: StringIO.new)
+    end
+    assert_match(/store diagnostic build, never for review: no build attached/, e.message)
+    assert calls.none? { |m, _| m != "get" }, "nothing is written"
+    # The build already attached (4792 in the fake) is a diagnostic one: no manual release, no submission.
+    api, calls = fake(state: "PREPARE_FOR_SUBMISSION")
+    e = assert_raises(AscRelease::Failure) { AscRelease.run(api, "submit", "IOS", "1.1", "1.1", diagnostic: ["4792"], out: StringIO.new) }
+    assert_match(/build 4792 is a store diagnostic build, never for review: nothing was submitted/, e.message)
+    assert calls.none? { |m, _| m != "get" }, "nothing is written"
+  end
+
   def test_submit_refuses_a_version_without_a_build
     api, calls = fake(state: "PREPARE_FOR_SUBMISSION", build: false)
     assert_raises(AscRelease::Failure) { run_it(api, "submit") }

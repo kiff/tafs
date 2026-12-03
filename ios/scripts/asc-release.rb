@@ -52,7 +52,9 @@ module AscRelease
 
   # api.(method, path, label, body = nil, ok = []) → [status, data]. `label` names the step in words, because a failure is
   # printed to a public log and a path holds ids.
-  def run(api, action, platform, version, confirm, build: nil, whats_new: {}, products: [], listing: {}, out: $stdout)
+  # `diagnostic`: the TestFlight builds made with the store diagnostic compiled in (ios.yml's store_diag input), by
+  # number. Such a build is for a device read only: it's never attached for review or submitted.
+  def run(api, action, platform, version, confirm, build: nil, whats_new: {}, products: [], listing: {}, diagnostic: [], out: $stdout)
     raise Failure, "the action is release, submit, prepare, listing or version-listing" unless %w[release submit prepare listing version-listing].include?(action)
     raise Failure, "the platform is IOS or MAC_OS" unless PLATFORMS.key?(platform)
     raise Failure, "the version reads like 1.0.1" unless version.to_s.match?(/\A\d+(\.\d+){1,2}\z/)
@@ -61,6 +63,9 @@ module AscRelease
     app = api.("get", "/v1/apps?filter[bundleId]=#{BUNDLE_ID}", "the app")[1]["data"]&.first or raise Failure, "no app #{BUNDLE_ID}"
     app_id = app["id"]
     versions = api.("get", "/v1/apps/#{app_id}/appStoreVersions?filter[platform]=#{platform}&filter[versionString]=#{version}", "the version")[1]["data"] || []
+    if action == "prepare" && diagnostic.include?(build.to_s)
+      raise Failure, "build #{build} is a store diagnostic build, never for review: no build attached"
+    end
     return prepare(api, app_id, platform, version, build, whats_new, versions.first, out) if action == "prepare"
     return write_listing(api, app_id, platform, version, listing, whats_new, versions.first, out) if action == "listing"
     return write_listing(api, app_id, platform, version, listing, whats_new, versions.first, out, version_only: true) if action == "version-listing"
@@ -77,6 +82,9 @@ module AscRelease
       raise Failure, "#{label} is #{state}, not ready to submit (#{SUBMITTABLE.join(" or ")}): nothing was submitted" unless SUBMITTABLE.include?(state)
       build = api.("get", "/v1/appStoreVersions/#{v["id"]}/build", "the version's build", nil, [404])[1]["data"]
       raise Failure, "#{label} has no build attached: nothing was submitted" unless build.is_a?(Hash)
+      if diagnostic.include?(build.dig("attributes", "version").to_s)
+        raise Failure, "#{label}'s build #{build.dig("attributes", "version")} is a store diagnostic build, never for review: nothing was submitted"
+      end
       subs = new_subscriptions(api, app_id, products)
       api.("patch", "/v1/appStoreVersions/#{v["id"]}", "setting manual release",
            { data: { type: "appStoreVersions", id: v["id"], attributes: { releaseType: "MANUAL" } } })
@@ -345,7 +353,10 @@ if $PROGRAM_NAME == __FILE__
         end
       end
     end
-    AscRelease.run(api, action, platform, version, confirm, build: build, whats_new: whats_new, products: products, listing: listing)
+    diagnostic = ENV.fetch("DIAGNOSTIC_BUILDS", "").split(",").map(&:strip).reject(&:empty?)
+    raise AscRelease::Failure, "the diagnostic builds are numbers" unless diagnostic.all? { |b| b.match?(/\A\d{1,9}\z/) }
+    AscRelease.run(api, action, platform, version, confirm, build: build, whats_new: whats_new, products: products, listing: listing,
+                   diagnostic: diagnostic)
   rescue AscRelease::Failure => e
     abort e.message
   rescue StandardError => e

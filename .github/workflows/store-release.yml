@@ -41,6 +41,8 @@ on:
 
 permissions:
   contents: read
+  # To read which TestFlight builds carry the store diagnostic (ios.yml's store-diagnostic artifact): never for review.
+  actions: read
 
 concurrency:
   group: store-release
@@ -99,6 +101,23 @@ jobs:
           umask 077
           printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
           chmod 600 "$RUNNER_TEMP/AuthKey.p8"
+
+      - name: The store diagnostic builds, never for review
+        # ios.yml's store_diag build leaves a store-diagnostic artifact; its run number is the build number.
+        if: inputs.platform == 'IOS'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -o pipefail
+          runs=$(gh api --paginate "repos/$REPO/actions/artifacts?name=store-diagnostic&per_page=100" --jq '.artifacts[].workflow_run.id')
+          builds=""
+          for id in $runs; do
+            n=$(gh api "repos/$REPO/actions/runs/$id" --jq 'select(.path == ".github/workflows/ios.yml") | .run_number')
+            [[ -n "$n" ]] && builds="${builds:+$builds,}$n"
+          done
+          echo "Store diagnostic builds: ${builds:-none}"
+          echo "DIAGNOSTIC_BUILDS=$builds" >> "$GITHUB_ENV"
 
       - name: Release or submit
         env:
