@@ -21,7 +21,15 @@ struct PlanCards: View {
         VStack(alignment: .leading, spacing: 16) {
             if sizeClass == .regular {
                 HStack(alignment: .top, spacing: 12) {
-                    ForEach(plans) { plan in card(plan, outlined: plan.id == offering.opening?.id) }
+                    // The selected card is outlined with the filled button: KIFF's featured plan until a tap anywhere on
+                    // another card selects that one (the owner, 3 Dec: every card is live, never only the featured one).
+                    ForEach(plans) { plan in
+                        let selected = plan.id == (open ?? offering.opening?.id)
+                        card(plan, outlined: selected)
+                            .contentShape(Rectangle())
+                            .onTapGesture { open = plan.id }
+                            .accessibilityAddTraits(selected ? [.isSelected] : [])
+                    }
                 }
             } else {
                 Picker(Words.Usage.choosePlan, selection: Binding(get: { open ?? offering.opening?.id ?? "" }, set: { open = $0 })) {
@@ -45,14 +53,32 @@ struct PlanCards: View {
             if let line = offering.words.renews {
                 Text(verbatim: line).scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
             }
+            // The price per 1,000 credits, off the cards: one line per priced plan, to compare them.
+            let compare = plans.compactMap { plan in plan.perThousand(priced(plan)).map { "\(plan.name) · \($0)" } }
+            if !compare.isEmpty {
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(compare, id: \.self) { Text(verbatim: $0).scaledFont(13).foregroundColor(Theme.dim) }
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("plans.compare")
+            }
+            // The subscription paragraph, once under the cards (App Review 3.1.2): each plan sold here, its period and
+            // price, that it renews until cancelled, then how to cancel. Each card keeps its price and period by its button.
+            if let terms = SoloView.terms(plans.filter { offering.draw($0) == .choose }.compactMap { plan in priced(plan).map { (plan: plan.name, product: $0) } }) {
+                Text(terms).scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("plans.terms")
+            }
         }
     }
+
+    /// The App Store's product for a plan, once it has priced it.
+    private func priced(_ plan: Offering.Item) -> StoreProduct? { plan.product.flatMap { purchases.products[$0] } }
 
     /// One plan: name and badge, who it's for, the App Store's price, its credits with the bar to scale and the price per
     /// 1,000, what's included, and its button: Choose where KIFF says it can be bought here, Current plan on the account's,
     /// and KIFF's billed-elsewhere line in the buttons' place when another store bills the plan.
     @ViewBuilder private func card(_ plan: Offering.Item, outlined: Bool) -> some View {
-        let product = plan.product.flatMap { purchases.products[$0] }
+        let product = priced(plan)
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(verbatim: plan.name).scaledFont(20, weight: .bold, design: .rounded, relativeTo: .title3).foregroundColor(Theme.ink)
@@ -66,18 +92,16 @@ struct PlanCards: View {
                 Text(verbatim: who).scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
             }
             if let product {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(verbatim: product.displayPrice).scaledFont(26, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
-                    if let perMonth = offering.words.perMonth {
-                        Text(verbatim: perMonth).scaledFont(13).foregroundColor(Theme.dim)
-                    }
+                // The price on one line, never broken ("$45.0 / 0" in three columns): scaled down to fit instead.
+                Text(verbatim: product.displayPrice).scaledFont(26, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                    .accessibilityIdentifier("plans.price.\(plan.id)")
+                if let perMonth = offering.words.perMonth {
+                    Text(verbatim: perMonth).scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
                 }
             }
             Text(verbatim: plan.line).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
             if let share = plan.barPercent { Meter(fraction: Double(share) / 100) }
-            if let each = plan.perThousand(product) {
-                Text(verbatim: each).scaledFont(13).foregroundColor(Theme.dim)
-            }
             if !plan.included.isEmpty {
                 Eyebrow(text: Words.Plans.whatYouGet)
                 ForEach(Array(plan.included.enumerated()), id: \.offset) { _, line in
@@ -112,20 +136,23 @@ struct PlanCards: View {
             if let trial = Self.trialLine(product) {
                 Text(trial).scaledFont(15).foregroundColor(Theme.ok).fixedSize(horizontal: false, vertical: true)
             }
+            // The whole title, wrapped onto a second line rather than cut ("Choose Solo Plus · $4…").
+            let label = Text(title).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             Group {
                 if filled {
-                    Button(title) { choose(plan) }.buttonStyle(PrimaryButtonStyle())
+                    Button { choose(plan) } label: { label }.buttonStyle(PrimaryButtonStyle())
                 } else {
-                    Button(title) { choose(plan) }.buttonStyle(OutlineButtonStyle())
+                    Button { choose(plan) } label: { label }.buttonStyle(OutlineButtonStyle())
                 }
             }
             .confirming()
             .disabled(purchases.busy)
             .accessibilityIdentifier("plans.buy.\(plan.id)")
-            // Every offer's terms under its button: the period, the price, that it renews until cancelled and how to
-            // cancel, naming the plan as KIFF names it (App Review 3.1.2), as the earlier page did.
-            Text(SoloView.terms(product, plan: plan.name)).scaledFont(13).foregroundColor(Theme.dim)
-                .fixedSize(horizontal: false, vertical: true)
+            // Beside its button, the plan's own price and period (App Review 3.1.2); its full terms are the paragraph under
+            // the cards.
+            Text(Words.Billing.pricePer(price: product.displayPrice, period: product.subscription?.period ?? Words.Usage.month))
+                .scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("plans.period.\(plan.id)")
         }
     }
 

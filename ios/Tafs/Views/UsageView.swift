@@ -376,7 +376,7 @@ struct BalancePanel: View {
             if let why {
                 Text(why).scaledFont(13).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
             }
-            if model.mode == .kiff, let buy = line.buy {
+            if model.mode == .kiff || Screenshots.plans, let buy = line.buy {
                 if buy.packs, !model.offeredPacks.isEmpty {
                     if line.waiting {
                         Button(Self.buyCredits) { buyCredits() }.buttonStyle(PrimaryButtonStyle())
@@ -384,65 +384,23 @@ struct BalancePanel: View {
                         Button(Self.buyCredits) { buyCredits() }.buttonStyle(OutlineButtonStyle())
                     }
                 }
-                if buy.solo, model.usage?.store != nil, let offering = model.offering, !offering.plans.isEmpty {
-                    // App 1.2: KIFF's offering drawn here as the plan cards themselves (`PlanCards`), one card per plan,
-                    // each with its price, credits, what's included, its own Choose and its terms: no row that opens a
-                    // page of every plan again, and no line under them all that is one plan's.
-                    Eyebrow(text: Self.choosePlan)
-                    PlanCards(purchases: model.purchases, offering: offering, bought: { Task { await model.refreshUsage() } }, paged: false)
-                    // What a purchase that didn't finish says (pending, cancelled, not recorded), as the purchase page
-                    // does under its cards, and Restore purchases with it.
+                if buy.solo, model.usage?.store != nil {
+                    // One job per screen (the owner, 3 Dec): this page is your plan and usage; choosing a plan is the plan
+                    // cards' own screen (`SoloView`), the only one that draws them, opened from this one row.
+                    let onAPlan = model.offering?.plans.contains(where: \.current) == true
+                    NavigationLink(destination: SoloView().environmentObject(model)) {
+                        Panel {
+                            HStack {
+                                Text(onAPlan ? Words.Usage.changePlan : Self.choosePlan).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+                                Spacer()
+                                Image(systemName: "chevron.forward").scaledFont(13).foregroundColor(Theme.dim)
+                            }
+                        }
+                    }
+                    .buttonStyle(.drivablePlain)
+                    .accessibilityIdentifier("usage.plans")
+                    // What a purchase that didn't finish says, and Restore purchases.
                     PlanPurchaseNote(purchases: model.purchases)
-                    PlanLegalLinks()
-                } else if buy.solo, model.usage?.store != nil {
-                    // The plan while Solo is offered; "Add credits" only once it runs. Once KIFF sells more than Solo
-                    // (`plansOffered`), one row per plan in KIFF's name and line ("3,000 credits a month"), each opening
-                    // Choose a plan, so Plus and Max are seen here, never only behind a row called Solo.
-                    Eyebrow(text: Self.choosePlan)
-                    let plans = model.plansOffered
-                    ForEach(plans) { plan in
-                        NavigationLink(destination: SoloView().environmentObject(model)) {
-                            Panel {
-                                HStack {
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(verbatim: plan.name).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
-                                        Text(verbatim: plan.line).scaledFont(13).foregroundColor(Theme.dim)
-                                    }
-                                    Spacer()
-                                    Image(systemName: "chevron.forward").scaledFont(13).foregroundColor(Theme.dim)
-                                }
-                            }
-                        }
-                        .buttonStyle(.drivablePlain)
-                        .accessibilityIdentifier("usage.offer.\(plan.id)")
-                    }
-                    if !plans.isEmpty, let coach = buy.coach {
-                        Text(coach).scaledFont(13).foregroundColor(Theme.soft)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("solo-coach-included")
-                    }
-                    if plans.isEmpty {
-                        NavigationLink(destination: SoloView().environmentObject(model)) {
-                            Panel {
-                                HStack {
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(Words.Usage.solo).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
-                                        Text(SoloView.line).scaledFont(13).foregroundColor(Theme.dim)
-                                        // What Coach's help includes, in tafs cloud's words: the same
-                                        // sentence kiff.dev says. None sent, no line.
-                                        if let coach = buy.coach {
-                                            Text(coach).scaledFont(13).foregroundColor(Theme.soft)
-                                                .fixedSize(horizontal: false, vertical: true)
-                                                .accessibilityIdentifier("solo-coach-included")
-                                        }
-                                    }
-                                    Spacer()
-                                    Image(systemName: "chevron.forward").scaledFont(13).foregroundColor(Theme.dim)
-                                }
-                            }
-                        }
-                        .buttonStyle(.drivablePlain)
-                    }
                 }
             }
         } else if let failed = model.balanceError {

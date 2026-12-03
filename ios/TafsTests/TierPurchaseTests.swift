@@ -42,46 +42,26 @@ final class TierPurchaseTests: XCTestCase {
         XCTAssertEqual(try store(#"{"solo_product":"s","plans":[{"id":"solo","name":"Solo","line":"500","apple_product":"p.solo"},{"id":"solo","name":"Solo","line":"500","apple_product":"p.solo2"}]}"#).offered, [])
     }
 
-    /// The plans are offered only while tafs cloud's balance offers the tiers (`buy.tiers`, KIFF's `can_buy.tiers`), and only
-    /// on its own `true`: anything else, or a tafs cloud from before that sends none, keeps the page Solo's alone. As Android.
-    func testPlansAreOfferedOnlyWhileTheBalanceOffersTheTiers() throws {
-        let none = try store(#"{"solo_product":"s","plans":[{"id":"solo","name":"Solo","line":"500","apple_product":"p.solo"},{"id":"plus","name":"Solo Plus","line":"3,000","apple_product":"p.plus"},{"id":"max","name":"Solo Max","line":"12,000","apple_product":"p.max"}]}"#)
-        let buy = { (json: String) in try JSONDecoder().decode(TafsCloud.Balance.Buy.self, from: Data(json.utf8)) }
-        XCTAssertEqual(AppModel.plansOffered(none, buy: try buy(#"{"solo":true,"packs":false,"tiers":true}"#)).map(\.id), ["solo", "plus", "max"])
-        for json in [#"{"solo":true,"packs":false}"#, #"{"solo":true,"tiers":false}"#, #"{"solo":true,"tiers":"true"}"#,
-                     #"{"solo":true,"tiers":1}"#, #"{"solo":true,"tiers":null}"#, #"{"solo":true,"tiers":["p.plus"]}"#] {
-            XCTAssertEqual(AppModel.plansOffered(none, buy: try buy(json)), [], json)
-        }
-        XCTAssertEqual(AppModel.plansOffered(none, buy: nil), [], "no balance read")
-        XCTAssertEqual(AppModel.plansOffered(nil, buy: try buy(#"{"tiers":true}"#)), [], "no store")
-        // Offered by the balance, still never from a plan: the store's own rule stands.
-        XCTAssertEqual(AppModel.plansOffered(try contractStore(), buy: try buy(#"{"tiers":true}"#)), [])
-    }
-
-    /// Once KIFF sells more than Solo, Plan & usage shows one row per offered plan, each in KIFF's name and line ("3,000
-    /// credits a month"), never one row called Solo with Plus and Max behind it; the page they open is "Choose a plan".
-    /// Solo alone keeps its row and its page as before.
-    func testEachOfferedPlanHasItsOwnRowAndThePageIsChooseAPlan() throws {
+    /// The page they open is "Choose a plan", whatever KIFF sells.
+    func testThePlansPageIsChooseAPlan() throws {
         let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
-        let usage = try String(contentsOf: views.appendingPathComponent("UsageView.swift"), encoding: .utf8)
-        let rows = try XCTUnwrap(usage.range(of: "let plans = model.plansOffered"))
-        let each = try XCTUnwrap(usage.range(of: "ForEach(plans) { plan in", range: rows.upperBound..<usage.endIndex))
-        let name = try XCTUnwrap(usage.range(of: "Text(verbatim: plan.name)", range: each.upperBound..<usage.endIndex))
-        XCTAssertNotNil(usage.range(of: "Text(verbatim: plan.line)", range: name.upperBound..<usage.endIndex), "each row says its credits")
-        let solo = try XCTUnwrap(usage.range(of: "if plans.isEmpty {"))
-        XCTAssertNotNil(usage.range(of: "Text(Words.Usage.solo)", range: solo.upperBound..<usage.endIndex), "Solo alone: its row as before")
-        XCTAssertTrue(each.lowerBound < solo.lowerBound)
         let page = try String(contentsOf: views.appendingPathComponent("PlanViews.swift"), encoding: .utf8)
-        // "Choose a plan" once KIFF sells more than Solo, by its store plans or its offering's (app 1.2's cards).
-        XCTAssertTrue(page.contains(".navigationTitle(model.plansOffered.isEmpty && model.offering?.offersAPlan != true ? Words.Usage.solo : Words.Usage.choosePlan)"))
+        XCTAssertTrue(page.contains(".navigationTitle(Words.Usage.choosePlan)"))
         XCTAssertEqual(Words.Usage.choosePlan, "Choose a plan")
     }
 
     /// A plan's terms name the plan as KIFF names it, at the App Store's price and period, with the free trial when this
     /// person can have it, and how to cancel: never Solo's own sentence over another plan.
-    func testAPlansTermsNameThePlan() {
+    func testAPlansTermsNameThePlan() throws {
         let plus = StoreProduct(id: "p.plus", displayName: "Solo Plus", displayPrice: "€49.99", subscription: .init(period: "month"))
         let terms = SoloView.terms(plus, plan: "Solo Plus")
+        // Once under the cards: each plan's own sentence, then how to cancel once.
+        let solo = StoreProduct(id: "p.solo", displayName: "Solo", displayPrice: "€12.49", subscription: .init(period: "month"))
+        let once = try XCTUnwrap(SoloView.terms([(plan: "Solo", product: solo), (plan: "Solo Plus", product: plus)]))
+        XCTAssertTrue(once.hasPrefix("Solo is a subscription of one month at €12.49"), once)
+        XCTAssertTrue(once.contains("Solo Plus is a subscription of one month at €49.99"), once)
+        XCTAssertEqual(once.components(separatedBy: Words.Billing.cancelAnyTimeLeastDay).count - 1, 1, "how to cancel, once")
+        XCTAssertNil(SoloView.terms([]))
         XCTAssertTrue(terms.hasPrefix("Solo Plus is a subscription of one month at €49.99"), terms)
         XCTAssertTrue(terms.contains(Words.Billing.cancelAnyTimeLeastDay))
         XCTAssertFalse(terms.contains("Solo is a subscription"))

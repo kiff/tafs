@@ -61531,6 +61531,17 @@
         }
       }
     },
+    "billing.plans_could_not_read": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The plans couldn't be read: %1$@"
+          }
+        }
+      }
+    },
     "billing.play_cant_sell": {
       "extractionState": "manual",
       "localizations": {
@@ -675513,6 +675524,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "取消 Solo"
+          }
+        }
+      }
+    },
+    "usage.change_plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change plan"
           }
         }
       }

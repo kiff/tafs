@@ -1,0 +1,4 @@
+- **iPhone and iPad: one plan screen.** Plan & usage is your plan and usage, with one **Choose a plan** row, or **Change plan** on a plan. The row opens the plan cards on their own screen, the only one that draws them. A no-plan prompt in a taf's chat or Coach's opens that same screen. The 1.0 plan rows and Solo's own page are gone, so the iPad's sidebar can no longer show them.
+  - A refresh whose read of KIFF's offering fails keeps the cards already read, and says the plans couldn't be read, with Read again. An offering with no plan on sale shows KIFF's own line.
+  - On the cards: a tap anywhere on a card selects it and fills its button. A price stays on one line, scaled to fit. A button's title wraps rather than being cut.
+  - Each card keeps its own price and period by its button. The subscription terms appear once, under the cards: each plan's sentence, then how to cancel. The price per 1,000 credits moves off the cards to one compare line under them.
