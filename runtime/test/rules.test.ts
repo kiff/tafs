@@ -512,6 +512,71 @@ describe("a checkout pay's rules are its purchase rule", () => {
     expect(payRulesOff([grant], card(), agreed, false)).toBeUndefined();
     expect(payRulesOff([grant], card({ mode: "within_limits" }), within, true)).toBeUndefined();
   });
+
+  // Run 1's revision: the owner's delivery address goes on the pay's rule, and the drafted purchase rule carries exactly it.
+  // KIFF refuses a checkout whose shipping isn't that address, so an address from anywhere else is never signed.
+  const lyon = { line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" };
+  const delivered: AgreedRule[] = [agreed[0]!, { ...agreed[1]!, deliver_to: lyon }];
+
+  it("signs a pay's purchase rule only with the delivery address the owner agreed, field for field", () => {
+    expect(payRulesOff([grant], card({ deliver_to: lyon }), delivered)).toBeUndefined();
+    // Spaces around a field are the same field.
+    expect(payRulesOff([grant], card({ deliver_to: { ...lyon, city: " Lyon " } }), delivered)).toBeUndefined();
+    const want = { mode: "ask_each_time", per_purchase: 500, per_day: 1500, purchases_per_day: 3, deliver_to: lyon };
+    for (const to of [undefined, { ...lyon, line1: "12 avenue Foch" }, { ...lyon, postal_code: "69001" }, { ...lyon, country: "BE" }, { ...lyon, line2: "Bât. B" },
+      { ...lyon, extra: "x" }, { ...lyon, country: "France" }]) {
+      expect(payRulesOff([grant], card({ deliver_to: to }), delivered), JSON.stringify(to)).toEqual({ kind: "purchase", tool: "browse_pay_vqdf", want });
+    }
+    // An address on the Card the rules never agreed: refused, with the purchase rule to draft (no address).
+    expect(payRulesOff([grant], card({ deliver_to: lyon }), agreed)).toEqual({ kind: "purchase", tool: "browse_pay_vqdf", want: { mode: "ask_each_time", per_purchase: 500, per_day: 1500, purchases_per_day: 3 } });
+  });
+
+  it("reads a pay's delivery address from the rules whole, on a pay only, and holds the notice to writing it", () => {
+    const lines = (...texts: string[]) => texts.map((text) => ({ text, kept: "card", tools: ["browse_pay"] }));
+    const shown = (rules: unknown, ls: unknown[]) => [{ kind: "component", run: "r1", body: { type: "notice", id: "n1", tone: "info", lang: "en", text: "", rules, lines: ls } }, confirm("c1", "n1"), answered("c1", "agree")];
+    const run1 = lines("Buying asks you each time", "Up to €5 a purchase", "Up to €15 a day", "3 purchases a day", "Delivered only to 12 rue des Lilas, 69003 Lyon, France");
+    const a = rulesAgreement(shown(delivered, run1));
+    expect(a).toMatchObject({ state: "agreed", rules: delivered });
+    expect(a.state === "agreed" && a.payLineOff).toBeFalsy();
+    // Without the address in the rules, the street's 12 is a figure no rule carries.
+    const bare = rulesAgreement(shown(agreed, run1));
+    expect(bare.state === "agreed" && bare.payLineOff).toMatchObject({ figure: 12 });
+    // Never written, or another address: off, naming the field.
+    for (const where of ["Delivered to your address in Lyon, France", "Delivered only to 12 avenue Foch, 69003 Lyon"]) {
+      const off = rulesAgreement(shown(delivered, [...run1.slice(0, 4), ...lines(where)]));
+      expect(off.state === "agreed" && off.payLineOff, where).toMatchObject({ tool: "browse_pay", address: { field: "line1", value: "12 rue des Lilas" } });
+    }
+    // A false figure equal to the street's number is still a figure no rule carries.
+    const twelve = rulesAgreement(shown(delivered, [...run1, ...lines("At most 12 purchases an hour")]));
+    expect(twelve.state === "agreed" && twelve.payLineOff).toMatchObject({ text: "At most 12 purchases an hour", figure: 12 });
+    // A figure is held only by a limit of its own unit, and a second address's number by nothing.
+    for (const extra of ["At most 5 purchases an hour", "At most 15 purchases an hour", "At most €3 an hour", "Or to 5 rue Foch, Lyon"]) {
+      const off = rulesAgreement(shown(delivered, [...run1, ...lines(extra)]));
+      expect(off.state === "agreed" && off.payLineOff, extra).toMatchObject({ text: extra });
+    }
+    // A field is its own words, never inside a longer word or number.
+    for (const where of ["Delivered only to 12 rue des Lilas, 69003 Lyonnes", "Delivered only to 112 rue des Lilas, 69003 Lyon", "Delivered only to 12 rue des Lilas, 690031 Lyon"]) {
+      const off = rulesAgreement(shown(delivered, [...run1.slice(0, 4), ...lines(where)]));
+      expect(off.state === "agreed" && off.payLineOff, where).toMatchObject({ address: {} });
+    }
+    // A postcode that's an ordinary figure is cut only on the line that writes the address: elsewhere it's a figure.
+    const sydney: AgreedRule[] = [agreed[0]!, { ...agreed[1]!, deliver_to: { line1: "1 George Street", postal_code: "2000", city: "Sydney", country: "AU" } }];
+    const syd = [...run1.slice(0, 4), ...lines("Delivered only to 1 George Street, 2000 Sydney")];
+    const fine = rulesAgreement(shown(sydney, syd));
+    expect(fine.state === "agreed" && fine.payLineOff).toBeFalsy();
+    for (const extra of ["Up to €2000 a week", "At most 2000 purchases a month"]) {
+      const off = rulesAgreement(shown(sydney, [...syd, ...lines(extra)]));
+      expect(off.state === "agreed" && off.payLineOff, extra).toMatchObject({ text: extra, figure: 2000 });
+    }
+    // Read whole or not at all: on another tool, a field missing, a country's name. The notice carries no rules.
+    for (const rules of [[{ tool: "browse_checkout", over: "ask", deliver_to: lyon }], [{ ...delivered[1]!, deliver_to: { ...lyon, postal_code: undefined } }],
+      [{ ...delivered[1]!, deliver_to: { ...lyon, country: "France" } }], [{ ...delivered[1]!, deliver_to: { ...lyon, line1: "12 rue\nBât. B" } }]]) {
+      expect(rulesAgreement(shown(rules, run1)), JSON.stringify(rules)).toEqual({ state: "none" });
+    }
+    // The same notice shown again with another address is another notice to agree to.
+    const again = [...shown(delivered, run1), { kind: "component", run: "r1", body: { type: "notice", id: "n1", tone: "info", lang: "en", text: "", rules: [agreed[0], { ...agreed[1], deliver_to: { ...lyon, line1: "14 rue des Lilas" } }], lines: run1 } }];
+    expect(rulesAgreement(again)).toEqual({ state: "unagreed", notice: "n1" });
+  });
 });
 
 describe("payShapeOff", () => {

@@ -1055,6 +1055,9 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
   // A checkout pay's limit is its Card's purchase rule: a line saying it's kept in the instructions or by the connection
   // is a promise nothing keeps (30 Nov, a test purchase), refused before the connection's pins are read.
   const payLine = agreement.payLineOff;
+  if (payLine?.address) {
+    return { outcome: "answered", answer: `failed: "${payLine.tool}" delivers only to the address in its rules, and the notice the owner agreed doesn't write it as given: its ${payLine.address.field}, "${payLine.address.value}", isn't in the words. The owner agrees to where purchases go by what they read. Show the rules again with a Card line naming "${payLine.tool}" that writes the address as deliver_to has it (line1, postal_code and city, and name, line2 and region when given), every other line unchanged, and draft once the owner taps agree. ${MONEY_NEVER_CANT}`, note: W.rulesFigures(payLine.tool), code: "pay_address_unwritten" };
+  }
   if (payLine) {
     const said = payLine.kept
       ? `say "${payLine.text}" is kept ${payLine.kept === "instructions" ? "in its instructions" : "by the connection"}`
