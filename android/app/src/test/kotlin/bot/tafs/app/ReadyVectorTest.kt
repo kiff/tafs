@@ -13,7 +13,11 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -64,6 +68,19 @@ class ReadyVectorTest {
     return doc
   }
 
+  /**
+   * An answer with no checklist to read (steps that aren't a list, or no steps field) is a failed read, as the reference walk and
+   * the desktops have it: `ready()` throws, so Home keeps what it showed, none on a first read.
+   */
+  @Test fun anAnswerWithNoStepsListIsAFailedRead() = runTest {
+    for (body in listOf("""{"steps":"plan","left":2}""", """{"left":2}""")) {
+      val transport = FakeTransport()
+      transport.answer("GET /v1/ready", 200, body)
+      val failed = runCatching { bot.tafs.app.kiff.TafsCloud(transport).apply { token = "at_1" }.ready() }
+      assertTrue(body, failed.isFailure)
+    }
+  }
+
   @Test fun everyCaseOfTheSharedVector() {
     check(cases.size >= 11) { "the vector has ${cases.size} cases" }
     for (c in cases) {
@@ -73,7 +90,8 @@ class ReadyVectorTest {
       val ready = Ready.read(answer(c))
       val steps = want["steps"]
       if (steps == null || steps is JsonNull) {
-        assertEquals(name, emptyList<String>(), ready?.shown.orEmpty().map { it.id })
+        // No checklist to read: a failed read, never an empty checklist that would clear what Home showed.
+        assertNull(name, ready)
       } else {
         val drawn = ready?.shown.orEmpty().map { Triple(it.id, it.done, it.optional) }
         val expected = steps.jsonArray.map { s ->

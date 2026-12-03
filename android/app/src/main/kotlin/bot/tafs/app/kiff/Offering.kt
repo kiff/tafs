@@ -149,11 +149,12 @@ data class Ready(val steps: List<ReadyStep> = emptyList(), val left: Int? = null
   companion object {
     /**
      * tafs cloud's answer, read step by step (vectors/ready-read.json): a step that isn't an object with a string `id` is left out
-     * on its own, never taking the others with it; `steps` that aren't a list, or no answer object, is no checklist (null).
+     * on its own, never taking the others with it. An answer with no checklist to read (no object, no `steps`, or `steps` that
+     * aren't a list) is null: a failed read, as the reference walk and the desktops have it, so Home keeps what it showed.
      */
     fun read(answer: JsonElement): Ready? {
       val o = answer as? JsonObject ?: return null
-      val list = o["steps"] ?: return Ready()
+      val list = o["steps"] ?: return null
       val steps = (list as? JsonArray ?: return null).mapNotNull { s ->
         val step = s as? JsonObject ?: return@mapNotNull null
         val id = (step["id"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return@mapNotNull null
