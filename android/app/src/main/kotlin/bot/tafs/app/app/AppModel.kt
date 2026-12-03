@@ -5245,6 +5245,7 @@ class AppModel(
       return null
     }
     val generation = accountGeneration
+    doorChanged(tafId)
     updateDoors(tafId) { it.copy(busy = true, error = null) }
     planque.tenant = tenant
     planque.deviceLoader = { kiff.thisDeviceId() }
@@ -8951,17 +8952,19 @@ class AppModel(
     _state.update { it.copy(doors = it.doors + (tafId to change(it.doors[tafId] ?: TafDoors()))) }
 
   /**
-   * Reads a taf's doors and the knocks waiting, trying again quietly when a read fails (a device's first request after it
-   * wakes often times out); only a read that keeps failing says so, in plain words.
-   */
-  /**
-   * How many door changes each taf has had sent from this phone: a read of its doors begun before one is older than the change's
-   * own answer, so it's dropped rather than drawn over it (or over the refusal it says). The change reads the doors again itself.
+   * How many door changes each taf has had sent from this phone (a door added, changed or removed, a draft approved, a key made, a
+   * knock answered): a read of its doors begun before one is older than the change's own answer, so it's dropped rather than
+   * drawn over that answer, or over the refusal it says.
    */
   private val doorChanges = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
   private fun doorChanged(tafId: String) { doorChanges.merge(tafId, 1, Int::plus) }
 
+  /**
+   * Reads a taf's doors and the knocks waiting, trying again quietly when a read fails (a device's first request after it
+   * wakes often times out); only a read that keeps failing says so, in plain words. A read a change from this phone overtook is
+   * dropped, its failure too ([doorChanges]).
+   */
   suspend fun loadDoors(tafId: String) {
     val cloudId = _state.value.taf(tafId)?.cloudId
     if (_state.value.mode != Mode.kiff || cloudId == null) return
@@ -8983,7 +8986,7 @@ class AppModel(
         if (generation != accountGeneration) return
       }
     }
-    if (generation == accountGeneration) updateDoors(tafId) { it.copy(error = Words.Door.notRead) }
+    if (generation == accountGeneration && (doorChanges[tafId] ?: 0) == changes) updateDoors(tafId) { it.copy(error = Words.Door.notRead) }
   }
 
   /**
@@ -9264,6 +9267,7 @@ class AppModel(
     val cloudId = _state.value.taf(tafId)?.cloudId
     if (_state.value.mode != Mode.kiff || cloudId == null) return
     val generation = accountGeneration
+    doorChanged(tafId)
     updateDoors(tafId) { it.copy(busy = true) }
     try {
       cloud.answerKnock(cloudId, knock.id, action, say)

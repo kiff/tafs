@@ -518,6 +518,24 @@ class DoorsTest {
     assertEquals("the older read is dropped", refused, m.state.value.doors["refunds-1"]!!.error)
   }
 
+  /** The same read failing, again and again, after the change: its "couldn't read" never replaces the change's refusal. */
+  @Test fun aFailedReadOvertakenByAChangeSaysNothing() = runTest {
+    reads()
+    transport.answer(doors, 200, doorsBody(doors = apiDoorJson, knocks = ""))
+    transport.drop(doors)
+    transport.answer("DELETE $base/door_ord7", 500, """{"error":"no"}""")
+    val m = model()
+    m.loadDoors("refunds-1")
+    val gate = transport.holdNext(doors)
+    val late = async(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { m.loadDoors("refunds-1") }
+    m.removeApiDoor("refunds-1", m.state.value.doors["refunds-1"]!!.doors.single(), "Remove the Order system door?")
+    val refused = m.state.value.doors["refunds-1"]!!.error
+    assertNotNull(refused)
+    gate.complete(Unit)
+    late.await()
+    assertEquals(refused, m.state.value.doors["refunds-1"]!!.error)
+  }
+
   @Test fun aDoorThatCouldntBeRemovedLeavesTheListAsItWas() = runTest {
     reads()
     transport.answer(doors, 200, doorsBody(doors = apiDoorJson, knocks = ""))
