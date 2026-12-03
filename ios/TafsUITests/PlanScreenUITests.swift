@@ -1,6 +1,6 @@
 import XCTest
 
-/// One plan screen (the owner on TestFlight 1.1, 3 Dec): Plan & usage is the account's plan and usage, with one row that opens
+/// One plan screen: Plan & usage is the account's plan and usage, with one row that opens
 /// the plan cards on their own screen, and every way in reaches that same screen: the iPad's sidebar, Settings' plan card,
 /// and the iPhone's Plan & usage. The sample sells KIFF's three plans (`-samplePlans YES`). The cards are one column, each
 /// with its own enabled button, and a price stays on one line, at the iPad's width and at the largest Dynamic Type.

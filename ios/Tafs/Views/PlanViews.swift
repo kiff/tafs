@@ -215,7 +215,11 @@ private struct SoloContent: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if let offering = model.offering, !offering.plans.isEmpty {
-                    // On a phone, one card at a time; side by side on an iPad.
+                    // A refresh that failed keeps these plans, and says so above them.
+                    if let why = model.offeringError {
+                        Text(why).scaledFont(13).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("plans.readFailed")
+                    }
                     PlanCards(purchases: purchases, offering: offering) { dismiss() }
                     PlanLegalLinks()
                 } else {

@@ -67,6 +67,14 @@ final class PlanCardsTests: XCTestCase {
         XCTAssertEqual(PlanCards.adds(solo, to: nil), ["500 credits a month", "Coach", "Packs on top"])
         XCTAssertEqual(PlanCards.adds(plus, to: solo), ["3,000 credits a month"])
         XCTAssertEqual(PlanCards.adds(solo, to: solo), [])
+        // "Everything in Solo, plus:" only where the plan has all Solo's lines but the one it replaces (its credits).
+        XCTAssertTrue(PlanCards.builds(plus, on: solo))
+        XCTAssertFalse(PlanCards.builds(item("other", ["Something else", "And more"]), on: solo), "not built on it: all its lines, no heading")
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        let usage = try! String(contentsOf: views.appendingPathComponent("UsageView.swift"), encoding: .utf8)
+        XCTAssertTrue(usage.contains("if buy.solo || buy.tiers, model.usage?.store != nil {"), "Change plan on a plan: KIFF's tiers offer, not only Solo's")
+        let page = try! String(contentsOf: views.appendingPathComponent("PlanViews.swift"), encoding: .utf8)
+        XCTAssertNotNil(page.range(of: "plans.readFailed"), "a failed refresh says so above the plans it keeps")
     }
 
     /// Without the App Store's price and currency, or without credits, no figure: never one the app made up.
@@ -158,7 +166,7 @@ final class PlanCardsTests: XCTestCase {
         XCTAssertEqual(store.tokens.count, 1)
     }
 
-    /// One job per screen (the owner, 3 Dec): Plan & usage draws no plan card and no 1.0 row, only one row to the plans'
+    /// One job per screen: Plan & usage draws no plan card and no 1.0 row, only one row to the plans'
     /// own screen (`SoloView`), the only view that draws `PlanCards`; a no-plan prompt opens that screen too.
     func testOnlyThePlansScreenDrawsTheCardsAndPlanAndUsageHasOneRowToIt() throws {
         let tafs = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs")

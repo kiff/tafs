@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The plan cards (the owner, 3 Dec: "a minimal, clean single list"): KIFF's offering as one column of full-width cards, the
+/// The plan cards, a minimal single list: KIFF's offering as one column of full-width cards, the
 /// same on a phone, an iPad and a Mac, scrolled with the page. Each card: the plan's name and who it's for, the App Store's
 /// price and KIFF's period line, one filled button (the same on every card, so none looks disabled), "Cancel anytime", and
 /// what it adds to the plan before it. The subscription terms and KIFF's renewal line are once, under the cards. No bar, no
@@ -49,15 +49,22 @@ struct PlanCards: View {
                 Text(verbatim: product.displayPrice).scaledFont(26, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
                     .lineLimit(1).minimumScaleFactor(0.5)
                     .accessibilityIdentifier("plans.price.\(plan.id)")
-                if let perMonth = offering.words.perMonth {
-                    Text(verbatim: perMonth).scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("plans.period.\(plan.id)")
+                // KIFF's period line; without one, the App Store's own period, so a price is never drawn without its length.
+                Group {
+                    if let perMonth = offering.words.perMonth {
+                        Text(verbatim: perMonth)
+                    } else {
+                        Text(Words.Billing.pricePer(price: product.displayPrice, period: product.subscription?.period ?? Words.Usage.month))
+                    }
                 }
+                .scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("plans.period.\(plan.id)")
             }
             button(plan, product: product)
-            let lines = Self.adds(plan, to: before)
+            let builds = before.map { Self.builds(plan, on: $0) } ?? false
+            let lines = builds ? Self.adds(plan, to: before) : plan.included
             if !lines.isEmpty {
-                if let before { Eyebrow(text: Words.Plans.everythingIn(plan: before.name)) }
+                if builds, let before { Eyebrow(text: Words.Plans.everythingIn(plan: before.name)) }
                 ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                     Label { Text(verbatim: line).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true) }
                         icon: { Image(systemName: "checkmark").foregroundColor(Theme.ok) }
@@ -73,8 +80,16 @@ struct PlanCards: View {
         .accessibilityIdentifier("plans.card.\(plan.id)")
     }
 
-    /// What a plan's card lists: all it includes for the first plan; after it, only the lines KIFF gives this plan that the
-    /// plan before doesn't have, in KIFF's order. KIFF's own lines, never the app's.
+    /// Whether a plan builds on the one before it, so its card can say "Everything in {before}, plus:": every line KIFF
+    /// gives the plan before is this plan's too, but at most one, the one a larger plan replaces (its credits a month).
+    /// Otherwise the card lists all this plan includes, with no heading.
+    static func builds(_ plan: Offering.Item, on before: Offering.Item) -> Bool {
+        let has = Set(plan.included)
+        return !before.included.isEmpty && before.included.filter { !has.contains($0) }.count <= 1
+    }
+
+    /// What a card lists after "Everything in …, plus:": all it includes for the first plan; after it, only the lines KIFF
+    /// gives this plan that the plan before doesn't have, in KIFF's order. KIFF's own lines, never the app's.
     static func adds(_ plan: Offering.Item, to before: Offering.Item?) -> [String] {
         guard let before else { return plan.included }
         let had = Set(before.included)

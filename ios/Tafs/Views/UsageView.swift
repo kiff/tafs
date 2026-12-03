@@ -384,8 +384,9 @@ struct BalancePanel: View {
                         Button(Self.buyCredits) { buyCredits() }.buttonStyle(OutlineButtonStyle())
                     }
                 }
-                if buy.solo, model.usage?.store != nil {
-                    // One job per screen (the owner, 3 Dec): this page is your plan and usage; choosing a plan is the plan
+                // KIFF offers a plan with no plan yet (`solo`), and a change of plan once on one (`tiers`).
+                if buy.solo || buy.tiers, model.usage?.store != nil {
+                    // One job per screen: this page is your plan and usage; choosing a plan is the plan
                     // cards' own screen (`SoloView`), the only one that draws them, opened from this one row.
                     let onAPlan = model.offering?.plans.contains(where: \.current) == true
                     NavigationLink(destination: SoloView().environmentObject(model)) {
