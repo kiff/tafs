@@ -8,6 +8,7 @@ import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
 import com.android.billingclient.api.ConsumeParams
+import com.android.billingclient.api.GetBillingConfigParams
 import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
@@ -19,6 +20,7 @@ import com.android.billingclient.api.queryProductDetails
 import com.android.billingclient.api.queryPurchasesAsync
 import java.lang.ref.WeakReference
 import kotlin.coroutines.resume
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
@@ -71,6 +73,19 @@ class PlayBillingStore(context: Context) : PlayStore {
     if (result.responseCode != BillingClient.BillingResponseCode.OK) {
       throw IllegalStateException(failure(result))
     }
+  }
+
+  override suspend fun country(): String? = try {
+    connected()
+    suspendCancellableCoroutine { cont ->
+      client.getBillingConfigAsync(GetBillingConfigParams.newBuilder().build()) { result, config ->
+        if (cont.isActive) cont.resume(config?.countryCode?.takeIf { result.responseCode == BillingClient.BillingResponseCode.OK })
+      }
+    }
+  } catch (e: CancellationException) {
+    throw e
+  } catch (_: Exception) {
+    null
   }
 
   override suspend fun products(ids: List<String>): List<StoreProduct> {

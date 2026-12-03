@@ -16,6 +16,8 @@ import kotlinx.serialization.Serializable
 data class Offering(
   val channel: String = "",
   val store: String = "",
+  /** The buyer's country KIFF decided the words for, as the app sent it (display only); absent when none was sent. */
+  val country: String? = null,
   val items: List<OfferItem> = emptyList(),
   /** "google", "apple", "stripe" or "contract" when a plan is billed; absent with no plan. */
   @SerialName("billed_by") val billedBy: String? = null,
@@ -83,7 +85,15 @@ data class OfferingWords(
   @SerialName("billed_elsewhere") val billedElsewhere: String? = null,
   @SerialName("packs_title") val packsTitle: String? = null,
   @SerialName("packs_sub") val packsSub: String? = null,
-)
+  /** Beside a plan's price: "a month, VAT included" only where KIFF says this channel's price includes VAT, else "a month". */
+  @SerialName("per_month") val perMonth: String? = null,
+) {
+  companion object {
+    /** The query for this phone's offering: Google Play, and Play's billing country when it gave a two-letter one. */
+    fun path(country: String?): String =
+      "/v1/offering?channel=google" + (country?.takeIf { Regex("^[A-Z]{2}$").matches(it) }?.let { "&country=$it" } ?: "")
+  }
+}
 
 /**
  * tafs cloud's `GET /v1/ready` (contracts/tafs-ready.json): the "Get tafs ready" steps in the server's order, each `done`, `todo`

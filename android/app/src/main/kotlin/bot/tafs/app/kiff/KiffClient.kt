@@ -738,8 +738,11 @@ class KiffClient(
   /** KIFF's usage read: the plan, its period, the store, who bills it, and requests. */
   suspend fun usage(): Usage = call("GET", "/v1/me/usage")
 
-  /** What KIFF sells this account on Google Play, in display order, in KIFF's words ([Offering]); no price is in it. */
-  suspend fun offering(): Offering = call("GET", "/v1/offering?channel=google")
+  /**
+   * What KIFF sells this account on Google Play, in display order, in KIFF's words ([Offering]); no price is in it. [country] is
+   * Play's billing country, for KIFF's words only (whether "VAT included" is true); it never changes what's sold or charged.
+   */
+  suspend fun offering(country: String? = null): Offering = call("GET", OfferingWords.path(country))
 
   /**
    * Resumes a halted agent in KIFF, or with none the whole account. KIFF takes it only signed by this phone,

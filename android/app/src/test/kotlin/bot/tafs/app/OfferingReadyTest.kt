@@ -3,6 +3,7 @@ package bot.tafs.app
 import bot.tafs.app.kiff.KiffClient
 import bot.tafs.app.kiff.OfferItem
 import bot.tafs.app.kiff.Offering
+import bot.tafs.app.kiff.OfferingWords
 import bot.tafs.app.kiff.Ready
 import java.io.File
 import kotlinx.serialization.json.jsonObject
@@ -47,6 +48,23 @@ class OfferingReadyTest {
     assertTrue(o.packs.single { it.id == "credits-firstmonth" }.once)
     // No price anywhere: Play's local price fills each button.
     assertFalse(File("../../contracts/kiff-offering-google.json").readText().contains("\"price\""))
+  }
+
+  @Test fun whetherVatIsIncludedIsKiffsWordForTheCountry() {
+    // A US buyer on Play, where tax is added at checkout: "a month". An FR buyer on the App Store: "a month, VAT included".
+    val google = offering("kiff-offering-google")
+    assertEquals("US", google.country)
+    assertEquals("a month", google.words.perMonth)
+    val apple = offering("kiff-offering-apple")
+    assertEquals("FR", apple.country)
+    assertEquals("a month, VAT included", apple.words.perMonth)
+  }
+
+  @Test fun onlyAPlayCountryOfTwoCapitalsIsSent() {
+    assertEquals("/v1/offering?channel=google&country=FR", OfferingWords.path("FR"))
+    assertEquals("/v1/offering?channel=google", OfferingWords.path(null))
+    assertEquals("/v1/offering?channel=google", OfferingWords.path("fr"))
+    assertEquals("/v1/offering?channel=google", OfferingWords.path("FR&channel=web"))
   }
 
   @Test fun nothingOnSaleIsKiffsLineAndNoBuy() {

@@ -66,6 +66,9 @@ interface PlayStore {
    * names (Play's `obfuscatedAccountId`): the only token a change of plan replaces. None when Play lists no such purchase.
    */
   suspend fun currentSubscription(productId: String, accountToken: String): String? = null
+
+  /** Play's billing country for this Google account (ISO 3166-1 alpha-2), for KIFF's words; null when Play doesn't say. */
+  suspend fun country(): String? = null
   /** Purchases Play reports while the app runs: one that cleared later, renewals, purchases made on another device. */
   val updates: Flow<StorePurchase>
   /** Purchases not finished yet, such as one KIFF didn't record before the app closed: also what Restore brings back. */
