@@ -84,12 +84,14 @@ profile's `documents_to` must be one of the version's places, signed with it. In
 | `documents_to` | What the version needs |
 |---|---|
 | `files` | Nothing: the taf's own Files. Never a company's alone. |
-| `drive {connection, folder}` | An action place of that connection whose action the taf's Cards grant, other than the pay. The folder is that place's own arguments. |
+| `drive {connection, folder}` | An action place of that connection whose action is that connection's own tool (its name ends in the connection's four letters or digits, as planque names them) and is granted on the taf's Cards, other than the pay. A Card grants an action by name only, so another connection's tool by the same name never counts. The folder is that place's own arguments. |
 | `accounting {connection}` | The same, for the app's upload. |
 | `taf {taf}` | A taf place for that taf, which files under its own Card. |
 
 An account with no profile kept names no place, so nothing is refused, and a run keeps what it files in Files and says
-so. A profile or Cards that can't be read refuse the install (503), never let it through.
+so. The Cards are read first, once for every check of the install: a taf whose Cards grant no checkout pay doesn't buy,
+so its profile isn't read and it's never refused here. For a buying taf, a profile or Cards that can't be read refuse
+the install (503), never let it through.
 
 ## Not yet
 

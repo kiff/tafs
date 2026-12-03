@@ -5305,7 +5305,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: "Bearer ana_co" }, body: body === undefined ? undefined : JSON.stringify(body) }, deps);
       return { status: r.statusCode, body: JSON.parse(r.body || "{}") };
     };
-    const upload = { place: "action", grant: "grt_d1", action: "drive_upload_file_d1aa", args: { folder_id: "f1" }, name: "Drive · Invoices 2026" };
+    const upload = { place: "action", grant: "grt_d1aa", action: "drive_upload_file_d1aa", args: { folder_id: "f1" }, name: "Drive · Invoices 2026" };
     const version = async (results: unknown[]) => {
       const put = await go("PUT", `/v1/tafs/${RAE}/knob`, { wakes: [{ kind: "door" }], results });
       expect(put.status).toBe(200);
@@ -5320,7 +5320,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     await coach.putAt(buyingKey("t_acme"), { profile: { buyer: { name: "Ana Lind", email: "orders@example.com" },
       deliver_to: [{ line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" }],
       invoice: { name: "Acme SAS", address: { line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" }, vat_number: "FR12345678901" },
-      documents_to: { kind: "drive", connection: "grt_d1", folder: "Invoices 2026" } }, version: 1 }, new Date(w.now.getTime() + 864e5), 0);
+      documents_to: { kind: "drive", connection: "grt_d1aa", folder: "Invoices 2026" } }, version: 1 }, new Date(w.now.getTime() + 864e5), 0);
     // The profile files in that drive: a version with no place there doesn't go live, and says why before anything changes.
     const refused = await go("POST", `/v1/tafs/${RAE}/versions/${bare}/live`);
     expect(refused.status).toBe(409);
@@ -5332,6 +5332,15 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     // Its upload no longer on its Cards: refused again.
     w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }] } as Mandate];
     expect((await go("POST", `/v1/tafs/${RAE}/versions/${placed}/live`)).body.code).toBe("receipt_place_unsigned");
+    // A taf whose Cards grant no checkout pay doesn't buy: its profile isn't read, so a store that's down refuses nothing.
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "drive_upload_file_d1aa" }] } as Mandate];
+    const get = coach.get;
+    coach.get = async () => { throw new Error("store down"); };
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${bare}/live`)).status).toBe(200);
+    // A buying taf's profile that can't be read refuses it.
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }, { action: "drive_upload_file_d1aa" }] } as Mandate];
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${placed}/live`)).status).toBe(503);
+    coach.get = get;
     // Cards KIFF can't read refuse it rather than let it through.
     w.account.status = 503;
     expect((await go("POST", `/v1/tafs/${RAE}/versions/${placed}/live`)).status).toBe(503);

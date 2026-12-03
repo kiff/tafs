@@ -6476,8 +6476,9 @@ async function refusedBeforeLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n
   try {
     const dial = taf.knobs?.[String(n)];
     const places = dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults ?? [];
-    await refuseMoneyPlaces(places, event, taf, deps);
-    await refuseUnsignedDocumentsPlace(places, event, me, taf, deps);
+    const cardsRead = cardsReadOnce(event, deps);
+    await refuseMoneyPlaces(places, event, taf, deps, cardsRead);
+    await refuseUnsignedDocumentsPlace(places, me, taf, deps, cardsRead);
     await refuseCheckWithoutTool(me, taf, n, deps, langOf(event));
     return undefined;
   } catch (err) {
@@ -6491,8 +6492,9 @@ async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, d
   // The version's places, drafted by Coach with no session to check them under: checked now, under the owner's.
   const dial = taf.knobs?.[String(n)];
   const places = dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults ?? [];
-  await refuseMoneyPlaces(places, event, taf, deps);
-  await refuseUnsignedDocumentsPlace(places, event, me, taf, deps);
+  const cardsRead = cardsReadOnce(event, deps);
+  await refuseMoneyPlaces(places, event, taf, deps, cardsRead);
+  await refuseUnsignedDocumentsPlace(places, me, taf, deps, cardsRead);
   // Install installs (28 Nov): a check still on a removed connection's read moves to the same read the version's Cards,
   // confirmed by now, name (planCheckMove's conditions, Try's), but only to the read the owner was shown and signed with:
   // the install carries it back (`check`), and any other read refuses. An install that carries none moves nothing, and
@@ -6877,10 +6879,10 @@ async function vendorPlaces(raw: unknown[], me: KIFFIdentity, taf: Taf, deps: De
  * version going live, which is where Coach's draft (made with no session) reaches. Cards that can't be
  * read refuse the change: a place is never let through unchecked.
  */
-async function refuseMoneyPlaces(places: VendorPlace[], event: HTTPEvent, taf: Taf, deps: Deps): Promise<void> {
+async function refuseMoneyPlaces(places: VendorPlace[], event: HTTPEvent, taf: Taf, deps: Deps, cards: CardsRead = cardsReadOnce(event, deps)): Promise<void> {
   if (!places.some((p) => p.place === "action")) return;
   let mandates: Mandate[];
-  try { ({ mandates } = await readKIFF(bearer(event), deps.fetch, deps.kiffBase)); } catch { throw new HTTPError(503, "the taf's Cards couldn't be read, so its places can't be checked; try again"); }
+  try { mandates = await cards(); } catch { throw new HTTPError(503, "the taf's Cards couldn't be read, so its places can't be checked; try again"); }
   try { checkNoMoneyPlace(places, mandates, taf.kiffAgent); } catch (err) { throw new HTTPError(400, (err as Error).message); }
 }
 
@@ -6891,19 +6893,29 @@ const UNSIGNED_PLACE: Record<string, string> = {
   taf: "the buying profile hands the shop's documents to another taf, and this version doesn't hand its results to that taf: add it as one of its places, or choose another place in Settings → Buying",
 };
 
+/** The taf's Cards, read from KIFF with the person's own session once, however many checks of one change ask. */
+type CardsRead = () => Promise<Mandate[]>;
+function cardsReadOnce(event: HTTPEvent, deps: Deps): CardsRead {
+  let read: Promise<Mandate[]> | undefined;
+  return () => (read ??= readKIFF(bearer(event), deps.fetch, deps.kiffBase).then((r) => r.mandates));
+}
+
 /**
  * A buying taf's version goes live only if the buying profile's documents place is one it may file to (buying.ts,
- * documentsPlaceUnsigned), read with the person's own session. 409 `receipt_place_unsigned` before anything changes; a
- * profile or Cards that can't be read refuse it (503), never let it through unchecked.
+ * documentsPlaceUnsigned), read with the person's own session. The Cards come first: a taf whose Cards grant no
+ * checkout pay doesn't buy, so its profile isn't read and nothing here can refuse it. 409 `receipt_place_unsigned`
+ * before anything changes; for a buying taf, a profile or Cards that can't be read refuse it (503), never let it
+ * through unchecked.
  */
-async function refuseUnsignedDocumentsPlace(places: VendorPlace[], event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<void> {
+async function refuseUnsignedDocumentsPlace(places: VendorPlace[], me: KIFFIdentity, taf: Taf, deps: Deps, cards: CardsRead): Promise<void> {
   if (!deps.coach || !taf.kiffAgent) return;
+  let mandates: Mandate[];
+  try { mandates = await cards(); } catch { throw new HTTPError(503, "the taf's Cards couldn't be read, so where the shop's documents go can't be checked; try again"); }
+  const actions = mandates.filter((m) => m.subject === taf.kiffAgent && m.active && !m.revoked_at).flatMap((m) => (m.grants ?? []).map((g) => g.action));
+  if (!actions.some((a) => isCheckoutPay({ tool: a }))) return;
   let profile: Awaited<ReturnType<typeof readProfile>>["profile"];
   try { ({ profile } = await readProfile(deps.coach, me.tenantID)); } catch { throw new HTTPError(503, "the buying profile couldn't be read, so where the shop's documents go can't be checked; try again"); }
   if (!profile) return;
-  let mandates: Mandate[];
-  try { ({ mandates } = await readKIFF(bearer(event), deps.fetch, deps.kiffBase)); } catch { throw new HTTPError(503, "the taf's Cards couldn't be read, so where the shop's documents go can't be checked; try again"); }
-  const actions = mandates.filter((m) => m.subject === taf.kiffAgent && m.active && !m.revoked_at).flatMap((m) => (m.grants ?? []).map((g) => g.action));
   const why = documentsPlaceUnsigned(profile, me.accountKind === "company", places, actions);
   if (why) throw new HTTPError(409, `version isn't installed: ${UNSIGNED_PLACE[why]}`, { code: "receipt_place_unsigned", place: why });
 }

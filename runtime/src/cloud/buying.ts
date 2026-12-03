@@ -15,7 +15,7 @@
  * where its document was filed, and the Record's closing line, with KIFF's amount written from minor units.
  */
 import { HIDDEN } from "./brand.js";
-import { addressOf, type CardAddress, isCheckoutPay } from "./rules.js";
+import { addressOf, type CardAddress, connectionTail, grantSuffix, isCheckoutPay } from "./rules.js";
 import type { VendorPlace } from "./places.js";
 import type { CoachStore } from "./coach.js";
 
@@ -258,7 +258,9 @@ export function keptInFilesLine(place: string): string {
  * version's places, so the owner signed it with the version.
  * - Files: the taf's own, nothing to grant, never a company's alone.
  * - A drive folder or an accounting app: an action place of that connection whose action is granted on the taf's
- *   Cards, other than the pay.
+ *   Cards, other than the pay. A Card's grant names an action, not a connection, so the action must also be that
+ *   connection's own: planque names a connection's tools with its four letters or digits at the end (`toolKey`,
+ *   `numberedKey`; rules.ts's `connectionTail`), so a grant of another connection's tool by the same name never signs it.
  * - Another taf: a taf place for that taf, which files under its own Card.
  * No profile kept names no place, so nothing is refused: the run keeps what it files in Files and says so.
  */
@@ -269,6 +271,8 @@ export function documentsPlaceUnsigned(profile: BuyingProfile | undefined, compa
   if (d.kind === "files") return company ? "files" : undefined;
   if (d.kind === "taf") return places.some((p) => p.place === "taf" && p.taf === d.taf) ? undefined : "taf";
   const granted = new Set(cardActions.map(fold));
-  const signed = places.some((p) => p.place === "action" && p.grant === d.connection && granted.has(fold(p.action)) && !isCheckoutPay({ tool: p.action }));
+  const own = grantSuffix(d.connection);
+  const signed = places.some((p) => p.place === "action" && p.grant === d.connection && own !== "" && connectionTail(fold(p.action)) === own
+    && granted.has(fold(p.action)) && !isCheckoutPay({ tool: p.action }));
   return signed ? undefined : d.kind;
 }

@@ -185,6 +185,11 @@ describe("Where a buying taf may file the shop's documents (receipt_place_unsign
     expect(documentsPlaceUnsigned(drive, true, [], [PAY, "drive_upload_file_driv"])).toBe("drive");
     expect(documentsPlaceUnsigned(drive, true, [upload], [PAY])).toBe("drive");
     expect(documentsPlaceUnsigned(drive, true, [{ ...upload, grant: "grt_drive2" }], [PAY, "drive_upload_file_driv"])).toBe("drive");
+    // A Card grants an action by name only: a place whose action is another connection's tool, granted by that name,
+    // never signs this connection's folder.
+    expect(documentsPlaceUnsigned(drive, true, [{ ...upload, action: "drive_upload_file_othr" }], [PAY, "drive_upload_file_othr"])).toBe("drive");
+    expect(documentsPlaceUnsigned(drive, true, [{ ...upload, action: "drive_upload_file_driv2" }], [PAY, "drive_upload_file_driv2"])).toBeUndefined();
+    expect(documentsPlaceUnsigned(drive, true, [{ ...upload, action: "drive_upload_file" }], [PAY, "drive_upload_file"])).toBe("drive");
     expect(documentsPlaceUnsigned(profile({ kind: "drive", connection: "grt_h1", folder: "x" }), true, [{ ...upload, grant: "grt_h1", action: PAY }], [PAY])).toBe("drive");
     const app = profile({ kind: "accounting", connection: "grt_books" });
     expect(documentsPlaceUnsigned(app, true, [books], [PAY, "books_attach_receipt_book"])).toBeUndefined();
