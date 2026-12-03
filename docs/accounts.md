@@ -406,11 +406,12 @@ the spend limit, which the samples here leave out:
 }
 ```
 
-- `state` is `ok`, `warning` (from 80%) or `waiting`. While it's `waiting`, `why` is
+- `state` is `ok`, `warning` (from 80%; on Solo, 80% of the plan's own credits this period) or `waiting`. While it's `waiting`, `why` is
   `credits_used_up` (Solo: the period's credits and the packs), `limit_reached` (Company: the spend
   limit) or `no_plan`. Otherwise it's `null`.
-- `meter_pct` is how much is used, 0 to 100, for a bar. On Solo, it's of the period's included
-  credits and packs. On Company, it's of the included credits until they're used, then of the spend
+- `meter_pct` is how much is used, 0 to 100, for a bar. On Solo, it's of the plan's own included
+  credits this period, never with the packs, so the bar and "{pct} of this period's credits are used" agree with the
+  line beside them. On Company, it's of the included credits until they're used, then of the spend
   limit. It's `null` where nothing bounds it: an agreement, internal, or no plan.
 - `words` is the balance's line, and `detail` its second line, or `null`. On Solo, `words` names the
   plan bought, untranslated (Solo, Solo Plus or Solo Max by KIFF's `tier`, or "Your plan" when KIFF

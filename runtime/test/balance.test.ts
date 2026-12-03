@@ -51,6 +51,42 @@ describe("the balance, in words", () => {
     });
   });
 
+  // The owner's rule: what the app says you have is exactly what you bought. Each plan KIFF sells (its own offering, in
+  // contracts/), bought, with and without packs, and part used: the header names that plan and its own credits, and the
+  // packs are their own line, never added into the plan's.
+  it("after buying each plan KIFF sells, with or without packs, the header, the bar and the warning are that plan's own, packs apart", () => {
+    const offering = JSON.parse(readFileSync(new URL("../../contracts/kiff-offering-web-no-plan.json", import.meta.url), "utf8"));
+    const plans = (offering.answer.items as { id: string; kind: string; name: string; credits: number }[]).filter((i) => i.kind === "plan");
+    expect(plans.map((p) => p.name)).toEqual(["Solo", "Solo Plus", "Solo Max"]);
+    const n = (x: number) => new Intl.NumberFormat("en").format(x);
+    for (const plan of plans) {
+      const tier = plan.id === "solo" ? "solo" : plan.id.replace(/^solo_/, "");
+      for (const packs of [0, 500, 6000]) {
+        // Fresh, a third used, 90% used, and a period already into its packs (the plan's own all used, packs drawn).
+        for (const used of [0, Math.floor(plan.credits / 3), Math.floor(plan.credits * 0.9), plan.credits + 200]) {
+          const own = Math.max(0, plan.credits - used);
+          const drawn = Math.min(packs, Math.max(0, used - plan.credits));
+          const packsLeft = packs - drawn;
+          // KIFF's meter counts the packs in: what the header must not show.
+          const kiffPct = Math.floor((used * 100) / (plan.credits + packs));
+          const v = balanceView(balance({ tier, included: plan.credits, used, left: own + packsLeft, packs_left: packsLeft, meter_pct: kiffPct,
+            state: kiffPct >= 80 ? "warning" : "ok" }));
+          const label = `${plan.name}, ${packs} in packs, ${used} used`;
+          expect(v.balance.words, label).toBe(`${plan.name} · ${n(own)} credits left this period`);
+          expect(v.plan_line, label).toBe(`${plan.name} · ${n(own)} credits left`);
+          expect(v.balance.detail, label).toBe(packsLeft > 0 ? `${n(packsLeft)} credits in packs, which never expire` : null);
+          // The bar and the warning are the plan's own share used, never a share of plan and packs together.
+          const ownPct = Math.floor(((plan.credits - own) * 100) / plan.credits);
+          expect(v.balance.meter_pct, label).toBe(ownPct);
+          expect(v.balance.state, label).toBe(ownPct >= 80 ? "warning" : "ok");
+          expect(v.plan_tone, label).toBe(v.balance.state);
+          expect(v.balance.warning, label).toBe(ownPct >= 80 ? `${ownPct}% of this period's credits are used. A pack lets your tafs go on past them.` : null);
+          expect(v.home_line, label).toBe(ownPct >= 80 ? `${ownPct}% of this period's credits are used` : null);
+        }
+      }
+    }
+  });
+
   it("names the plan by its tier, never Solo for a larger one, and counts packs apart from the period", () => {
     const plus = balanceView(balance({ tier: "plus", included: 3000, left: 9000, packs_left: 6000 }));
     expect(plus.balance.words).toBe("Solo Plus · 3,000 credits left this period");
@@ -83,7 +119,7 @@ describe("the balance, in words", () => {
     const warn = balanceView(balance({ state: "warning", meter_pct: 83.7, left: 170 }));
     expect(warn.balance.warning).toBe("83% of this period's credits are used. A pack lets your tafs go on past them.");
     expect(warn.home_line).toBe("83% of this period's credits are used");
-    const noPacks = balanceView(balance({ state: "warning", meter_pct: 90, can_buy: { solo: false, packs: false } }));
+    const noPacks = balanceView(balance({ state: "warning", meter_pct: 90, used: 900, left: 100, can_buy: { solo: false, packs: false } }));
     expect(noPacks.balance.warning).toBe("90% of this period's credits are used. Then your tafs wait until the period starts again on 1 Dec.");
     expect(noPacks.balance.buy).toBeNull();
     const waiting = balanceView(balance({ state: "waiting", why: "credits_used_up", meter_pct: 100, left: 0 }));
@@ -300,7 +336,7 @@ describe("GET /v1/usage/balance", () => {
 
   it("answers the balance now, in words, from KIFF's credits read with the person's session", async () => {
     const asked: string[] = [];
-    const r = await call(world(kiff({ balance: balance({ state: "warning", meter_pct: 85 }), asked })), "/v1/usage/balance");
+    const r = await call(world(kiff({ balance: balance({ state: "warning", meter_pct: 85, used: 850, left: 150 }), asked })), "/v1/usage/balance");
     expect(r.status).toBe(200);
     expect(r.body).toMatchObject({ balance: { state: "warning", meter_pct: 85 }, plan_tone: "warning", home_line: "85% of this period's credits are used" });
     expect(asked).toContain("/v1/me/usage/credits");

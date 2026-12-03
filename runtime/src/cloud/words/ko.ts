@@ -486,7 +486,7 @@ export const ko: Words = {
   cr_raise_to: (eur: string) => `지출 한도를 ${eur}(으)로 올리기`,
   cr_plan_used_up: (plan: string) => `${plan} · 이번 기간 크레딧과 크레딧 팩을 모두 사용했습니다`,
   cr_plan_left: (plan: string, credits: string) => `${plan} · 이번 기간 ${credits} 남음`,
-  cr_packs_left: (credits: string) => `만료되지 않는 크레딧 팩에 ${credits}`,
+  cr_packs_left: (credits: string) => `만료되지 않는 크레딧 팩: ${credits}`,
   cr_your_plan: "이용 중인 요금제",
   cr_over_part: (credits: string) => `잔액을 넘어 사용한 ${credits}은(는) 청구되지 않았습니다`,
   cr_solo_warn_pack: (pct: string) => `이번 기간 크레딧의 ${pct}을(를) 사용했습니다. 크레딧 팩이 있으면 그 뒤에도 내 tafs가 계속 작동합니다.`,
