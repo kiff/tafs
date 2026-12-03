@@ -5,6 +5,7 @@ import XCTest
 /// contract's answer with its JSON pointers set and removed, and says what each item draws and what the tap buys, given
 /// what this Apple Account holds. The iPhone and iPad draw and buy by `Offering.draw` and `Offering.tap`, so these cases
 /// run against the very rules the plan cards and `AppModel.subscribe` use.
+@MainActor
 final class OfferingBuyVectorTests: XCTestCase {
     private var root: URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
@@ -28,21 +29,21 @@ final class OfferingBuyVectorTests: XCTestCase {
         for (name, c, offering) in apple {
             let expect = try XCTUnwrap(c["expect"] as? [String: Any], name)
             // The whole map: an item the case doesn't list must draw nothing.
-            let wanted = try XCTUnwrap(expect["draw"] as? [String: String], name)
-            for id in wanted.keys { XCTAssertNotNil(offering.items.first { $0.id == id }, "\(name): \(id) listed") }
+            let drawWanted = try XCTUnwrap(expect["draw"] as? [String: String], name)
+            for id in drawWanted.keys { XCTAssertNotNil(offering.items.first { $0.id == id }, "\(name): \(id) listed") }
             for item in offering.items {
-                XCTAssertEqual(offering.draw(item).rawValue, wanted[item.id] ?? "none", "\(name): \(item.id)")
+                XCTAssertEqual(offering.draw(item).rawValue, drawWanted[item.id] ?? "none", "\(name): \(item.id)")
             }
             let store = try XCTUnwrap(c["store"] as? [String: Any], name)
             let owns = store["owns"] as? String
             let tapped = try XCTUnwrap(c["tap"] as? String, name)
-            let wanted = try XCTUnwrap(expect["tap"] as? [String: Any], name)
+            let tapWanted = try XCTUnwrap(expect["tap"] as? [String: Any], name)
             let got: Offering.Tap = offering.items.first { $0.id == tapped }.map { offering.tap($0, owns: owns) } ?? .nothing("not_drawn")
-            switch wanted["do"] as? String {
-            case "purchase": XCTAssertEqual(got, .purchase(try XCTUnwrap(wanted["product"] as? String)), name)
+            switch tapWanted["do"] as? String {
+            case "purchase": XCTAssertEqual(got, .purchase(try XCTUnwrap(tapWanted["product"] as? String)), name)
             case "replace":
-                XCTAssertEqual(got, .replace(from: try XCTUnwrap(wanted["from"] as? String), to: try XCTUnwrap(wanted["to"] as? String)), name)
-            case "nothing": XCTAssertEqual(got, .nothing(try XCTUnwrap(wanted["why"] as? String)), name)
+                XCTAssertEqual(got, .replace(from: try XCTUnwrap(tapWanted["from"] as? String), to: try XCTUnwrap(tapWanted["to"] as? String)), name)
+            case "nothing": XCTAssertEqual(got, .nothing(try XCTUnwrap(tapWanted["why"] as? String)), name)
             default: XCTFail("\(name): an unknown expected tap")
             }
         }
