@@ -241,6 +241,9 @@ describe("a draft's money Cards are the built ones, compared on what limits them
     expect(countOnAmountWrite(stripe, refusing(kiffsCount))).toBeUndefined();
     const { origin: _, ...plain } = kiffsCount;
     expect(countOnAmountWrite(stripe, refusing(plain))).toMatchObject({ limit: 10000, window: "calendar_day" });
+    // The mark reads only on KIFF's own shape: an owner's 5 a day, or 10,000 an hour, marked as the guard is still a count.
+    expect(countOnAmountWrite(stripe, refusing({ ...kiffsCount, limit: 5 }))).toMatchObject({ limit: 5, window: "calendar_day" });
+    expect(countOnAmountWrite(stripe, refusing({ ...kiffsCount, window: "rolling_1h" }))).toMatchObject({ limit: 10000, window: "rolling_1h" });
   });
 });
 

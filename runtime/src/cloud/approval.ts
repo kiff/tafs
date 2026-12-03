@@ -1,5 +1,5 @@
 import { coveredDoorTool } from "./doors/send.js";
-import { grantSuffix, isCheckoutPay, isGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection } from "./rules.js";
+import { grantSuffix, isCheckoutPay, isKiffsGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection } from "./rules.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
 /**
  * An approval card's outcome is tafs cloud's to decide (kiff/tafs#413). The
@@ -380,7 +380,7 @@ async function moneyChecked(grant: ApprovalGrant, others: ApprovalGrant[], draft
  * (each call asks the owner, as on demand) is kept, as is a count on a read. A count per item is kept only in the
  * shape of the owner's limit for each item ("one invoice per order, ever"): lifetime or rolling_7d, per the tool's own
  * resource_argument. KIFF's own count, the only total of a held Card, is never the owner's and is kept (kiffsOwnCount), as
- * is any total KIFF marks as its safety ceiling (isGuard).
+ * is KIFF's safety ceiling as KIFF marks it, in its own shape (isKiffsGuard): an owner's count mis-marked as it is still theirs.
  * The tool is named as the connection titles it, with the count's limit, window and item.
  */
 export function countOnAmountWrite(grant: ApprovalGrant, cards: unknown[]): { tool: string; limit: number; window: string; per?: string; held?: true } | undefined {
@@ -408,7 +408,7 @@ export function countOnAmountWrite(grant: ApprovalGrant, cards: unknown[]): { to
       // A held Card with each call's limit: the count in its place is KIFF's own, which Coach hears (KIFFS_OWN_TOTAL).
       const held = eachCall && fold(card.on_exceed) !== "refuse" ? { held: true as const } : {};
       for (const a of aggregates) {
-        if (isGuard(a) || kiffsOwnCount(cards, card, a)) continue;
+        if (isKiffsGuard(a) || kiffsOwnCount(cards, card, a)) continue;
         if (fold(a.quantity).startsWith("sum(")) amount = true;
         const limit = typeof a.limit === "number" ? a.limit : 0;
         if (count || fold(a.quantity) !== "count" || limit <= 0) continue;

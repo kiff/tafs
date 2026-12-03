@@ -840,6 +840,16 @@ export const KIFF_COUNT_A_DAY = 10_000;
 export const isGuard = (a: unknown): boolean => (a as { origin?: unknown } | null)?.origin === "guard";
 
 /**
+ * Whether a drafted total is KIFF's safety ceiling in KIFF's own shape: marked `guard`, and a count of KIFF_COUNT_A_DAY a
+ * calendar day for no item. A draft's checks read the mark only on that shape: anything else marked `guard` is the owner's
+ * figure mis-marked, which KIFF refuses, and the checks answer it as the figure it is, with what to draft instead.
+ */
+export function isKiffsGuard(a: unknown): boolean {
+  const x = (a ?? {}) as { quantity?: unknown; window?: unknown; per?: unknown; limit?: unknown };
+  return isGuard(a) && fold(x.quantity) === "count" && fold(x.window) === "calendar_day" && !fold(x.per) && x.limit === KIFF_COUNT_A_DAY;
+}
+
+/**
  * Whether `a` is KIFF's own count on `card`, never a figure of the owner's: a count of KIFF_COUNT_A_DAY a calendar day,
  * for no item, as the only total of a Card that holds what's past it (not one that refuses), and, for each tool the Card
  * covers, another of `cards` covering it with a total on an amount over all items, never one item's (alone, or
