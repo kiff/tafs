@@ -970,8 +970,8 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(flat).toContain('Whenever packs come up, say: "Packs add credits on any Solo plan and never expire." With no plan current, add "so a Solo plan comes first".');
     // "On kiff.dev: Solo, €12.49 a month", in an app
     expect(flat).toContain("Never say a price, a currency or a figure for one, even one written below or in an earlier answer, and even when asked.");
-    expect(flat).toContain('Say instead, once in that answer: "Plan & usage shows your price."');
-    expect(flat).toContain('Asked where to buy, or about kiff.dev, say: "Plan & usage shows what you can buy here, and your price."');
+    expect(flat).toContain('Say instead, once in that answer: "Plan & usage shows the plans you can choose, and your price is shown before you pay."');
+    expect(flat).toContain('Asked where to buy, or about kiff.dev, say: "Plan & usage shows what you can buy here, and your price is shown before you pay."');
     expect(flat).not.toMatch(/On kiff\.dev:|kiff\.dev\/pricing|€|app store, the price can differ/);
   });
 
