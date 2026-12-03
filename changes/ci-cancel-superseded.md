@@ -1,0 +1,1 @@
+- **CI: superseded runs no longer queue.** A newer push to a pull request cancels the older Runtime run, as the other pull request workflows already did. The text check runs once per pull request text and once per review, a newer run replacing an older one, and a review with no words has nothing to check. Push and deploy runs are never cancelled.
