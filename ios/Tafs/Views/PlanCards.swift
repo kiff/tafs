@@ -89,15 +89,17 @@ struct PlanCards: View {
     }
 
     @ViewBuilder private func button(_ plan: Offering.Item, product: StoreProduct?, filled: Bool) -> some View {
-        if plan.current {
+        // What's drawn is `Offering.draw`, the rule vectors/offering-buy.json pins: Current plan, no button, or Choose.
+        let drawn = offering.draw(plan)
+        if drawn == .current {
             Text(Words.Plans.current).scaledFont(15, weight: .semibold).foregroundColor(Theme.ok)
                 .accessibilityIdentifier("plans.current.\(plan.id)")
-        } else if offering.billedByAnother {
-            // Another store bills the plan: no Choose here, whatever `buy` says; KIFF's line where it sent one.
-            if let elsewhere = offering.billedElsewhere {
+        } else if drawn == .none {
+            // Another store bills the plan: KIFF's line where it sent one, in the buttons' place.
+            if offering.billedByAnother, let elsewhere = offering.billedElsewhere {
                 Text(verbatim: elsewhere).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
             }
-        } else if plan.buy, let product {
+        } else if let product {
             let title = Words.Plans.choosePrice(plan: plan.name, price: product.displayPrice)
             // The free trial beside Choose, where the App Store gives this person one, as the earlier page did.
             if let trial = Self.trialLine(product) {
@@ -128,5 +130,33 @@ struct PlanCards: View {
 
     private func choose(_ plan: Offering.Item) {
         Task { if await model.subscribe(plan) { bought() } }
+    }
+}
+
+// The per-1,000 figure lives with the cards, not in `Offering.swift`: that file is also compiled into the notification
+// extension, which has neither `StoreProduct` nor the app's words.
+extension Offering.Item {
+    /// The price per 1,000 credits, worked out from the App Store's own price for this item, in its currency and the
+    /// person's locale, rounded half up to that currency's minor unit (none for ¥ and ₩): nil without the App Store's price
+    /// and currency, or without credits. KIFF sends no price on the App Store's channel, so this is the app's only figure.
+    func perThousand(_ product: StoreProduct?, locale: Locale = .current) -> String? {
+        guard let product, let price = product.price, let code = product.currencyCode, credits > 0 else { return nil }
+        let money = NumberFormatter()
+        money.numberStyle = .currency
+        money.currencyCode = code
+        money.locale = locale
+        money.roundingMode = .halfUp
+        guard let figure = money.string(from: (price * 1000 / Decimal(credits)) as NSDecimalNumber) else { return nil }
+        return Words.Plans.perThousand(price: figure, thousand: Offering.thousand(locale))
+    }
+}
+
+extension Offering {
+    /// "1,000" in the locale's own digits and grouping ("1 000", "১,০০০").
+    static func thousand(_ locale: Locale = .current) -> String {
+        let n = NumberFormatter()
+        n.numberStyle = .decimal
+        n.locale = locale
+        return n.string(from: 1000) ?? "1,000"
     }
 }

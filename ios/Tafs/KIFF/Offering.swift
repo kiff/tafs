@@ -187,28 +187,46 @@ struct Offering: Decodable, Equatable {
     }
 }
 
-extension Offering.Item {
-    /// The price per 1,000 credits, worked out from the App Store's own price for this item, in its currency and the
-    /// person's locale, rounded half up to that currency's minor unit (none for ¥ and ₩): nil without the App Store's price
-    /// and currency, or without credits. KIFF sends no price on the App Store's channel, so this is the app's only figure.
-    func perThousand(_ product: StoreProduct?, locale: Locale = .current) -> String? {
-        guard let product, let price = product.price, let code = product.currencyCode, credits > 0 else { return nil }
-        let money = NumberFormatter()
-        money.numberStyle = .currency
-        money.currencyCode = code
-        money.locale = locale
-        money.roundingMode = .halfUp
-        guard let figure = money.string(from: (price * 1000 / Decimal(credits)) as NSDecimalNumber) else { return nil }
-        return Words.Plans.perThousand(price: figure, thousand: Offering.thousand(locale))
-    }
-}
-
+/// What a plan screen draws for an item and what tapping it buys (vectors/offering-buy.json, the App Store's cases): an item
+/// draws Choose only with KIFF's `buy`, a product, and not current; a plan also not while another store bills the account's
+/// plan. A plan that replaces one (a `change`, a plan billed at all, or a current plan) draws Choose only on a store that
+/// replaces plans, with the current plan listed with its product, and its tap replaces only when this store account holds
+/// that plan's subscription; otherwise nothing is bought. A trial changes neither.
 extension Offering {
-    /// "1,000" in the locale's own digits and grouping ("1 000", "১,০০০").
-    static func thousand(_ locale: Locale = .current) -> String {
-        let n = NumberFormatter()
-        n.numberStyle = .decimal
-        n.locale = locale
-        return n.string(from: 1000) ?? "1,000"
+    enum Draw: String { case choose, current, none }
+
+    enum Tap: Equatable {
+        case purchase(String)
+        case replace(from: String, to: String)
+        /// `not_drawn` (no button was drawn) or `store_account` (this store account doesn't hold the current plan).
+        case nothing(String)
+    }
+
+    /// Whether choosing this plan replaces the account's plan rather than starting a first one.
+    func replaces(_ item: Item) -> Bool {
+        item.kind == .plan && (item.change != nil || billedBy != nil || plans.contains(where: \.current))
+    }
+
+    func draw(_ item: Item) -> Draw {
+        if item.current { return .current }
+        guard item.buy, item.product != nil else { return .none }
+        if item.kind == .plan {
+            if billedByAnother { return .none }
+            if replaces(item) {
+                // kiff.dev's checkout doesn't change plans; a store does, from the current plan's own product.
+                guard Self.biller(of: store ?? channel) != "stripe",
+                      plans.first(where: \.current)?.product != nil else { return .none }
+            }
+        }
+        return .choose
+    }
+
+    /// What tapping the item does, given the subscription product this store account holds for the signed-in account
+    /// (`owns`; nil for none, one held for another account, or unread).
+    func tap(_ item: Item, owns: String?) -> Tap {
+        guard draw(item) == .choose, let product = item.product else { return .nothing("not_drawn") }
+        guard replaces(item) else { return .purchase(product) }
+        guard let from = plans.first(where: \.current)?.product, owns == from else { return .nothing("store_account") }
+        return .replace(from: from, to: product)
     }
 }

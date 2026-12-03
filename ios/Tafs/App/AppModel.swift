@@ -5008,18 +5008,22 @@ final class AppModel: ObservableObject {
     /// change from Solo reads Solo before it's bought); anything else keeps the page with its message.
     @discardableResult
     func subscribe(_ item: Offering.Item) async -> Bool {
-        guard item.kind == .plan, item.buy, let product = item.product, let shown = offering, !shown.billedByAnother,
-              shown.plans.contains(where: { $0.id == item.id && $0.buy }) else { return false }
-        // A plan change (one KIFF marks as a change, a plan the account is on, or any plan billed at all): only when this
-        // Apple Account holds the current plan's subscription for this account, so another Apple Account never starts a
-        // second subscription beside the one that bills. With no current plan listed, that fails closed. Otherwise
-        // nothing is bought, and the page says the App Store couldn't confirm it.
-        if item.change != nil || shown.billedBy != nil || shown.plans.contains(where: \.current) {
-            guard let current = shown.plans.first(where: \.current), let held = current.product,
-                  let token = usage?.store?.appAccountToken, await purchases.holds(held, accountToken: token) else {
-                planMessage = Words.Billing.appStoreCouldNotConfirm
-                return false
-            }
+        guard item.kind == .plan, let shown = offering else { return false }
+        // What this Apple Account holds for this account: the current plan's product when StoreKit's entitlements have it
+        // with this account's token, else nothing (none, another account's, or unread).
+        var owns: String?
+        if shown.replaces(item), let held = shown.plans.first(where: \.current)?.product,
+           let token = usage?.store?.appAccountToken, await purchases.holds(held, accountToken: token) {
+            owns = held
+        }
+        // `Offering.tap`, the rule vectors/offering-buy.json pins: a first purchase, a replacement from the current plan's
+        // product (StoreKit replaces within the subscription group), or nothing.
+        let product: String
+        switch shown.tap(item, owns: owns) {
+        case .purchase(let p), .replace(_, let p): product = p
+        case .nothing(let why):
+            if why == "store_account" { planMessage = Words.Billing.appStoreCouldNotConfirm }
+            return false
         }
         guard await buy(product, request: nil) == .done else { return false }
         guard offering?.plans.first(where: \.current)?.id == item.id else {

@@ -102,10 +102,10 @@ final class PlanCardsTests: XCTestCase {
         let (model, store) = try await model(billedNoCurrent)
         store.holding = ["bot.tafs.solo.monthly|\(Self.token.uppercased())"]
         let plus = try XCTUnwrap(model.offering?.plans.first)
+        XCTAssertEqual(model.offering?.draw(plus), Offering.Draw.none, "no current plan to replace: no Choose drawn")
         let bought = await model.subscribe(plus)
         XCTAssertFalse(bought)
         XCTAssertEqual(store.tokens, [], "no current plan to check: nothing bought")
-        XCTAssertEqual(model.planMessage, Words.Billing.appStoreCouldNotConfirm)
     }
 
     /// From no plan there's nothing to replace: a first purchase asks nothing of StoreKit first.
@@ -128,12 +128,9 @@ final class PlanCardsTests: XCTestCase {
         // Done only when KIFF's offering, read again, marks that very plan current: a tier change from Solo reads Solo
         // before it's bought, so "the plan is Solo" proves nothing.
         XCTAssertTrue(model.contains("guard offering?.plans.first(where: \\.current)?.id == item.id else {"))
+        // The card draws and the tap buys by the rules the buy vector pins (`OfferingBuyVectorTests`), never its own.
         let view = try String(contentsOf: views.appendingPathComponent("Views/PlanCards.swift"), encoding: .utf8)
-        XCTAssertTrue(view.contains("} else if plan.buy, let product {"), "a Choose only where KIFF says it can be bought")
-        // Another store bills the plan: no Choose whatever `buy` says, decided from `billed_by`; KIFF's line only shown.
-        let elsewhere = try XCTUnwrap(view.range(of: "} else if offering.billedByAnother {"))
-        let buy = try XCTUnwrap(view.range(of: "} else if plan.buy, let product {"))
-        XCTAssertTrue(elsewhere.lowerBound < buy.lowerBound, "billed elsewhere is checked before Choose")
-        XCTAssertTrue(model.contains("guard item.kind == .plan, item.buy, let product = item.product, offering?.billedByAnother == false,"))
+        XCTAssertTrue(view.contains("let drawn = offering.draw(plan)"))
+        XCTAssertTrue(model.contains("switch shown.tap(item, owns: owns) {"))
     }
 }
