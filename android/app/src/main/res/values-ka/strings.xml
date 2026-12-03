@@ -3018,6 +3018,14 @@
         <item quantity="one">%1$s მუშაობს</item>
         <item quantity="other">%1$s მუშაობს</item>
     </plurals>
+    <string name="watch_run_again">ხელახლა ყურება</string>
+    <string name="watch_run_covered">პაროლის, ბარათისა და კოდის ველები და სხვა საიტების ჩარჩოები დაფარულია. აქ არაფერი ინახება.</string>
+    <string name="watch_run_ended">ეს ხედი დასრულდა.</string>
+    <string name="watch_run_held">ეს გვერდი პირადი ველების დაფარვით ვერ გამოჩნდა.</string>
+    <string name="watch_run_idle">ახლა არაფერი მუშაობს. შემდეგი ნაბიჯი აქ გამოჩნდება, როცა დაიწყება.</string>
+    <string name="watch_run_open">გაშვების ყურება</string>
+    <string name="watch_run_payment">გადახდის მიმღები გვერდი არასოდეს ჩანს.</string>
+    <string name="watch_run_title">გაშვება, მიმდინარეობისას</string>
     <string name="work_answer_within">უპასუხეთ ამ ვადაში</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s დღე</item>

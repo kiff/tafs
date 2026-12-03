@@ -2936,6 +2936,14 @@
     <plurals name="watch_working_count">
         <item quantity="other">%1$s កំពុងធ្វើការ</item>
     </plurals>
+    <string name="watch_run_again">មើលម្តងទៀត</string>
+    <string name="watch_run_covered">វាលពាក្យសម្ងាត់ កាត និងកូដ ព្រមទាំងស៊ុមរបស់គេហទំព័រផ្សេង ត្រូវបានបិទបាំង។ គ្មានអ្វីនៅទីនេះត្រូវបានរក្សាទុកទេ។</string>
+    <string name="watch_run_ended">ការមើលនេះបានបញ្ចប់ហើយ។</string>
+    <string name="watch_run_held">មិនអាចបង្ហាញទំព័រនេះដោយបិទបាំងវាលឯកជនរបស់វាបានទេ។</string>
+    <string name="watch_run_idle">ឥឡូវនេះគ្មានអ្វីកំពុងដំណើរការទេ។ ជំហានបន្ទាប់នឹងបង្ហាញនៅទីនេះ ពេលវាចាប់ផ្តើម។</string>
+    <string name="watch_run_open">មើលការដំណើរការ</string>
+    <string name="watch_run_payment">ទំព័រដែលទទួលការទូទាត់មិនដែលត្រូវបានបង្ហាញទេ។</string>
+    <string name="watch_run_title">ការដំណើរការ ពេលកំពុងដំណើរការ</string>
     <string name="work_answer_within">ឆ្លើយក្នុងរយៈពេល</string>
     <plurals name="work_answer_within_days">
         <item quantity="other">%1$s ថ្ងៃ</item>

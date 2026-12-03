@@ -3018,6 +3018,14 @@
         <item quantity="one">%1$s काम कर रहा है</item>
         <item quantity="other">%1$s काम कर रहा है</item>
     </plurals>
+    <string name="watch_run_again">फिर से देखें</string>
+    <string name="watch_run_covered">पासवर्ड, कार्ड और कोड के फ़ील्ड, और दूसरी साइटों के फ़्रेम ढके रहते हैं। यहाँ कुछ भी रखा नहीं जाता।</string>
+    <string name="watch_run_ended">यह व्यू खत्म हो गया है।</string>
+    <string name="watch_run_held">यह पेज उसके निजी फ़ील्ड ढककर नहीं दिखाया जा सका।</string>
+    <string name="watch_run_idle">अभी कुछ नहीं चल रहा। अगला कदम शुरू होने पर यहाँ दिखेगा।</string>
+    <string name="watch_run_open">रन देखें</string>
+    <string name="watch_run_payment">भुगतान लेने वाला पेज कभी नहीं दिखाया जाता।</string>
+    <string name="watch_run_title">रन, चलते हुए</string>
     <string name="work_answer_within">इतने में उत्तर दें</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s दिन</item>

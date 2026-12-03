@@ -2936,6 +2936,14 @@
     <plurals name="watch_working_count">
         <item quantity="other">%1$s đang làm việc</item>
     </plurals>
+    <string name="watch_run_again">Xem lại</string>
+    <string name="watch_run_covered">Các ô mật khẩu, thẻ và mã, cùng khung của các trang khác, được che. Không có gì ở đây được lưu lại.</string>
+    <string name="watch_run_ended">Chế độ xem này đã kết thúc.</string>
+    <string name="watch_run_held">Không thể hiển thị trang này với các ô riêng tư được che.</string>
+    <string name="watch_run_idle">Hiện không có gì đang chạy. Bước tiếp theo sẽ hiện ở đây khi bắt đầu.</string>
+    <string name="watch_run_open">Xem lượt chạy</string>
+    <string name="watch_run_payment">Trang nhận thanh toán không bao giờ được hiển thị.</string>
+    <string name="watch_run_title">Lượt chạy, khi đang diễn ra</string>
     <string name="work_answer_within">Trả lời trong vòng</string>
     <plurals name="work_answer_within_days">
         <item quantity="other">%1$s ngày</item>

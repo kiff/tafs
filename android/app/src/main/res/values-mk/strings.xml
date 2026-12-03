@@ -3018,6 +3018,14 @@
         <item quantity="one">%1$s работи</item>
         <item quantity="other">%1$s работат</item>
     </plurals>
+    <string name="watch_run_again">Гледај повторно</string>
+    <string name="watch_run_covered">Полињата за лозинки, картички и кодови, како и рамките на други сајтови, се покриени. Тука ништо не се чува.</string>
+    <string name="watch_run_ended">Овој приказ заврши.</string>
+    <string name="watch_run_held">Оваа страница не можеше да се прикаже со покриени приватни полиња.</string>
+    <string name="watch_run_idle">Во моментов ништо не се извршува. Следниот чекор ќе се појави тука кога ќе започне.</string>
+    <string name="watch_run_open">Гледај го извршувањето</string>
+    <string name="watch_run_payment">Страница што прима плаќање никогаш не се прикажува.</string>
+    <string name="watch_run_title">Извршувањето, додека трае</string>
     <string name="work_answer_within">Одговори во рок од</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s ден</item>

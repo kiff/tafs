@@ -1,0 +1,10 @@
+{
+  "watch_run.again": "Vaata uuesti",
+  "watch_run.covered": "Parooli-, kaardi- ja koodiväljad ning teiste saitide raamid on kaetud. Siin ei hoita midagi alles.",
+  "watch_run.ended": "See vaade on lõppenud.",
+  "watch_run.held": "Seda lehte ei saanud näidata nii, et privaatväljad oleksid kaetud.",
+  "watch_run.idle": "Praegu ei käi midagi. Järgmine samm ilmub siia, kui see algab.",
+  "watch_run.open": "Vaata käivitust",
+  "watch_run.payment": "Lehte, mis võtab vastu makse, ei näidata kunagi.",
+  "watch_run.title": "Käivitus, nagu see kulgeb"
+}

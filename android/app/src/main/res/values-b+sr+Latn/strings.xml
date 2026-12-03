@@ -3100,6 +3100,14 @@
         <item quantity="few">Radi: %1$s</item>
         <item quantity="other">Radi: %1$s</item>
     </plurals>
+    <string name="watch_run_again">Gledajte ponovo</string>
+    <string name="watch_run_covered">Polja za lozinke, kartice i kodove, kao i okviri drugih sajtova, prekriveni su. Ovde se ništa ne čuva.</string>
+    <string name="watch_run_ended">Ovaj prikaz je završen.</string>
+    <string name="watch_run_held">Ova stranica nije mogla da se prikaže sa prekrivenim privatnim poljima.</string>
+    <string name="watch_run_idle">Trenutno se ništa ne izvršava. Sledeći korak će se prikazati ovde kada počne.</string>
+    <string name="watch_run_open">Gledajte izvršavanje</string>
+    <string name="watch_run_payment">Stranica koja prima plaćanje nikada se ne prikazuje.</string>
+    <string name="watch_run_title">Izvršavanje, dok traje</string>
     <string name="work_answer_within">Odgovorite u roku od</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s dan</item>

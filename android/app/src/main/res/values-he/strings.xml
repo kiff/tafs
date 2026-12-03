@@ -3100,6 +3100,14 @@
         <item quantity="two">שניים עובדים</item>
         <item quantity="other">%1$s עובדים</item>
     </plurals>
+    <string name="watch_run_again">צפייה שוב</string>
+    <string name="watch_run_covered">שדות של סיסמה, כרטיס וקוד, ומסגרות של אתרים אחרים, מכוסים. שום דבר כאן לא נשמר.</string>
+    <string name="watch_run_ended">התצוגה הזו הסתיימה.</string>
+    <string name="watch_run_held">לא ניתן היה להציג את הדף הזה כשהשדות הפרטיים שלו מכוסים.</string>
+    <string name="watch_run_idle">שום דבר לא רץ כרגע. השלב הבא יופיע כאן כשיתחיל.</string>
+    <string name="watch_run_open">צפייה בריצה</string>
+    <string name="watch_run_payment">דף שמקבל תשלום אף פעם לא מוצג.</string>
+    <string name="watch_run_title">הריצה, תוך כדי</string>
     <string name="work_answer_within">מענה בתוך</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">יום אחד</item>

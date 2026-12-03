@@ -3018,6 +3018,14 @@
         <item quantity="one">%1$s bezig</item>
         <item quantity="other">%1$s bezig</item>
     </plurals>
+    <string name="watch_run_again">Opnieuw bekijken</string>
+    <string name="watch_run_covered">Velden voor wachtwoorden, kaarten en codes, en frames van andere sites, zijn afgedekt. Hier wordt niets bewaard.</string>
+    <string name="watch_run_ended">Deze weergave is beëindigd.</string>
+    <string name="watch_run_held">Deze pagina kon niet worden getoond met de privévelden afgedekt.</string>
+    <string name="watch_run_idle">Er loopt nu niets. De volgende stap verschijnt hier zodra hij begint.</string>
+    <string name="watch_run_open">De run bekijken</string>
+    <string name="watch_run_payment">Een pagina die een betaling aanneemt, wordt nooit getoond.</string>
+    <string name="watch_run_title">De run, terwijl hij loopt</string>
     <string name="work_answer_within">Antwoord binnen</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s dag</item>

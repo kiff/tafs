@@ -1,0 +1,10 @@
+{
+  "watch_run.again": "다시 보기",
+  "watch_run.covered": "비밀번호, 카드, 코드 입력란과 다른 사이트의 프레임은 가려집니다. 여기 있는 것은 저장되지 않습니다.",
+  "watch_run.ended": "이 보기는 종료되었습니다.",
+  "watch_run.held": "개인 입력란을 가린 채로 이 페이지를 표시할 수 없었습니다.",
+  "watch_run.idle": "지금은 실행 중인 것이 없습니다. 다음 단계가 시작되면 여기에 표시됩니다.",
+  "watch_run.open": "실행 보기",
+  "watch_run.payment": "결제를 받는 페이지는 표시되지 않습니다.",
+  "watch_run.title": "진행 중인 실행"
+}

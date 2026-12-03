@@ -3018,6 +3018,14 @@
         <item quantity="one">%1$s töötab</item>
         <item quantity="other">%1$s töötab</item>
     </plurals>
+    <string name="watch_run_again">Vaata uuesti</string>
+    <string name="watch_run_covered">Parooli-, kaardi- ja koodiväljad ning teiste saitide raamid on kaetud. Siin ei hoita midagi alles.</string>
+    <string name="watch_run_ended">See vaade on lõppenud.</string>
+    <string name="watch_run_held">Seda lehte ei saanud näidata nii, et privaatväljad oleksid kaetud.</string>
+    <string name="watch_run_idle">Praegu ei käi midagi. Järgmine samm ilmub siia, kui see algab.</string>
+    <string name="watch_run_open">Vaata käivitust</string>
+    <string name="watch_run_payment">Lehte, mis võtab vastu makse, ei näidata kunagi.</string>
+    <string name="watch_run_title">Käivitus, nagu see kulgeb</string>
     <string name="work_answer_within">Vastamise tähtaeg</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s päev</item>

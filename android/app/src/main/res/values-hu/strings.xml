@@ -3018,6 +3018,14 @@
         <item quantity="one">%1$s dolgozik</item>
         <item quantity="other">%1$s dolgozik</item>
     </plurals>
+    <string name="watch_run_again">Újra megtekintés</string>
+    <string name="watch_run_covered">A jelszó-, kártya- és kódmezők, valamint más webhelyek keretei le vannak takarva. Itt semmi sem marad meg.</string>
+    <string name="watch_run_ended">Ez a nézet véget ért.</string>
+    <string name="watch_run_held">Ezt az oldalt nem sikerült a privát mezők letakarásával megjeleníteni.</string>
+    <string name="watch_run_idle">Most nem fut semmi. A következő lépés itt jelenik meg, amikor elindul.</string>
+    <string name="watch_run_open">Futás megtekintése</string>
+    <string name="watch_run_payment">Fizetést fogadó oldal soha nem jelenik meg.</string>
+    <string name="watch_run_title">A futás, ahogy halad</string>
     <string name="work_answer_within">Válaszadási idő</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s nap</item>

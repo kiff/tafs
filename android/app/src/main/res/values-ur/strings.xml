@@ -3018,6 +3018,14 @@
         <item quantity="one">%1$s کام کر رہا ہے</item>
         <item quantity="other">%1$s کام کر رہے ہیں</item>
     </plurals>
+    <string name="watch_run_again">دوبارہ دیکھیں</string>
+    <string name="watch_run_covered">پاس ورڈ، کارڈ اور کوڈ کے خانے، اور دوسری سائٹس کے فریم ڈھکے ہوتے ہیں۔ یہاں کچھ بھی رکھا نہیں جاتا۔</string>
+    <string name="watch_run_ended">یہ منظر ختم ہو گیا ہے۔</string>
+    <string name="watch_run_held">یہ صفحہ اس کے نجی خانے ڈھک کر نہیں دکھایا جا سکا۔</string>
+    <string name="watch_run_idle">ابھی کچھ نہیں چل رہا۔ اگلا قدم شروع ہونے پر یہاں دکھائی دے گا۔</string>
+    <string name="watch_run_open">رن دیکھیں</string>
+    <string name="watch_run_payment">ادائیگی لینے والا صفحہ کبھی نہیں دکھایا جاتا۔</string>
+    <string name="watch_run_title">رن، چلتے ہوئے</string>
     <string name="work_answer_within">اتنے میں جواب دیں</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s دن</item>

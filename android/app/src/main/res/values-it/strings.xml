@@ -3018,6 +3018,14 @@
         <item quantity="one">%1$s in corso</item>
         <item quantity="other">%1$s in corso</item>
     </plurals>
+    <string name="watch_run_again">Guarda di nuovo</string>
+    <string name="watch_run_covered">I campi di password, carta e codice, e i riquadri di altri siti, sono coperti. Qui non si conserva nulla.</string>
+    <string name="watch_run_ended">Questa visualizzazione è terminata.</string>
+    <string name="watch_run_held">Non è stato possibile mostrare questa pagina con i suoi campi privati coperti.</string>
+    <string name="watch_run_idle">Al momento non c\'è nulla in esecuzione. Il passaggio successivo compare qui quando inizia.</string>
+    <string name="watch_run_open">Guarda l\'esecuzione</string>
+    <string name="watch_run_payment">Una pagina che riceve un pagamento non viene mai mostrata.</string>
+    <string name="watch_run_title">L\'esecuzione, in diretta</string>
     <string name="work_answer_within">Rispondi entro</string>
     <plurals name="work_answer_within_days">
         <item quantity="one">%1$s giorno</item>

@@ -1,0 +1,10 @@
+{
+  "watch_run.again": "Shikoni përsëri",
+  "watch_run.covered": "Fushat e fjalëkalimit, kartës dhe kodit, si dhe kornizat e faqeve të tjera, janë të mbuluara. Asgjë këtu nuk ruhet.",
+  "watch_run.ended": "Kjo pamje ka përfunduar.",
+  "watch_run.held": "Kjo faqe nuk mund të shfaqej me fushat private të mbuluara.",
+  "watch_run.idle": "Asgjë nuk po ekzekutohet tani. Hapi tjetër shfaqet këtu kur të fillojë.",
+  "watch_run.open": "Shikoni ekzekutimin",
+  "watch_run.payment": "Një faqe që merr një pagesë nuk shfaqet kurrë.",
+  "watch_run.title": "Ekzekutimi, ndërsa zhvillohet"
+}
