@@ -51,6 +51,14 @@ function doneKey(run) {
 
 /** How many fence rules a tab takes (`Runner.fence`), and their ids from a tab's first. */
 export const FENCE_RULES = 10 + SENSITIVE_LABELS_URLS.length;
+
+/**
+ * Every request type a tab makes, named, for a rule that must match them all. Named, never `excludedResourceTypes: []`:
+ * Chrome reads an empty exclusion as no types given and applies its default, which leaves out `main_frame`, so a form a page's
+ * script submits went out. Each is in Chrome 116, the extension's minimum.
+ */
+export const REQUEST_TYPES = ["main_frame", "sub_frame", "stylesheet", "script", "image", "font", "object", "xmlhttprequest",
+  "ping", "csp_report", "media", "websocket", "webtransport", "webbundle", "other"];
 /** The ids, from a tab's first, of the rules a view act adds while it runs (`Runner.view`): the tab's sends, its site's service
  * worker's sends, and new WebSockets. A shared worker's sockets Chrome shows to no extension (docs/chrome.md). */
 const VIEW_RULES = [7, 8, 9];
@@ -1689,9 +1697,9 @@ export class Runner {
     const ids = await this.ruleIds(tabId);
     const sendIds = VIEW_RULES.map((i) => ids[i]);
     const { granted } = fenceDomains(run.sites, run.allowed);
-    const sends = { excludedRequestMethods: ["get", "head"], excludedResourceTypes: [] };
-    // The tab's sends, every type (a form posted by script too); its site's service worker's (no tab, -1), started from the
-    // grant's sites; and any new WebSocket in the tab.
+    const sends = { excludedRequestMethods: ["get", "head"], resourceTypes: REQUEST_TYPES };
+    // The tab's sends, every type named (a form posted by script too, which is the page's own main_frame); its site's service
+    // worker's (no tab, -1), started from the grant's sites; and any new WebSocket in the tab.
     const rules = [
       { id: sendIds[0], priority: 10, action: { type: "block" }, condition: { tabIds: [tabId], ...sends } },
       ...(granted.length ? [{ id: sendIds[1], priority: 10, action: { type: "block" }, condition: { tabIds: [-1], initiatorDomains: granted, ...sends } }] : []),

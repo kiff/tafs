@@ -73,6 +73,14 @@ test("a sort whose script posts to the shop: the post is never sent, and the act
   assert.ok(!h.sites.posts.some((x) => x.startsWith("shop.test /track")), "the shop got no post");
 });
 
+test("a sort whose script submits a form to the shop: the form's post is never sent, and the act answers sent_data", { skip }, async () => {
+  const { run, page } = await opened("sent-form");
+  const r = await send({ op: "view", run, read_id: page.read_id, view: { ref: node(page, "combobox", "Sort and save").ref, kind: "select", choose: "Oldest" } });
+  assert.equal(r.ok, false);
+  assert.equal(r.error.code, "sent_data");
+  assert.ok(!h.sites.posts.some((x) => x.startsWith("shop.test /track?case=form")), "the form's post never reached the shop");
+});
+
 test("a link on the run's sites is followed as a plain navigation: in_address true, and the next page is read", { skip }, async () => {
   const { run, page } = await opened("link");
   const r = await send({ op: "view", run, read_id: page.read_id, view: { ref: node(page, "link", "Next page").ref, kind: "link" } });

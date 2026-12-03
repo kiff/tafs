@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { Runner, RUN_IDLE_MS, PAUSED_IDLE_MS, OUTLINE_MS, TURN_QUIET_MS, FENCE_RULES, PAYMENT_HOSTS, CART_PATHS } from "../src/runner.js";
+import { Runner, RUN_IDLE_MS, PAUSED_IDLE_MS, OUTLINE_MS, TURN_QUIET_MS, FENCE_RULES, PAYMENT_HOSTS, CART_PATHS, REQUEST_TYPES } from "../src/runner.js";
 import { SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES, refuseURL, fenceDomains } from "../src/sites.js";
 import { LABEL, sign, newKeyPair, publicSPKI, b64u } from "../src/crypto.js";
 import { Panels, joinFront, MARK_MS } from "../src/panels.js";
@@ -3063,9 +3063,14 @@ test("a view act blocks the tab's sends, its site's worker's and new sockets whi
   assert.equal(out.page.in_address, false);
   const [added] = viewRules(c);
   const rules = added[1].addRules;
-  assert.deepEqual(rules.map((x) => (x.condition.tabIds[0] === -1 ? "worker " : "tab ") + (x.condition.resourceTypes ? "socket" : "sends")), ["tab sends", "worker sends", "tab socket"]);
+  assert.deepEqual(rules.map((x) => (x.condition.tabIds[0] === -1 ? "worker " : "tab ") + (x.condition.excludedRequestMethods ? "sends" : "socket")), ["tab sends", "worker sends", "tab socket"]);
   assert.deepEqual(rules[0].condition.excludedRequestMethods, ["get", "head"]);
-  assert.deepEqual(rules[0].condition.excludedResourceTypes, [], "every type, the page's own address too");
+  // Every type named, the page's own main_frame (a form a script submits) included: never an empty exclusion, which Chrome
+  // reads as its default, without main_frame.
+  assert.deepEqual(rules[0].condition.resourceTypes, REQUEST_TYPES);
+  assert.ok(REQUEST_TYPES.includes("main_frame") && REQUEST_TYPES.includes("sub_frame"));
+  assert.equal(rules[0].condition.excludedResourceTypes, undefined);
+  assert.deepEqual(rules[1].condition.resourceTypes, REQUEST_TYPES);
   assert.deepEqual(rules[1].condition.initiatorDomains, ["shop.example"]);
   const ids = rules.map((x) => x.id);
   const last = c.calls.filter((x) => x[0] === "dnr").at(-1)[1];
