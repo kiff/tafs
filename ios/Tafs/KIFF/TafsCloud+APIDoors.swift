@@ -115,6 +115,9 @@ extension TafsCloud {
                   Set(bodyObject.keys).isSubset(of: bodyKeys), Set(draftObject.keys).isSubset(of: draftKeys) else { return nil }
             // The signed body names the one draft tafs cloud keeps (#1494): never another's.
             if let named = bodyObject["draft_id"], named.string != id { return nil }
+            // What's drawn holds no hidden character: a control or format character, or a line or paragraph separator,
+            // could draw something else than what's signed (a second line that looks like the Card's own, a reversed word).
+            guard drawable(draftObject["name"]?.string), drawable(draftObject["job"]?.string) else { return nil }
             let name = draftObject["name"]?.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             let job = draftObject["job"]?.string?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             guard !name.isEmpty, !job.isEmpty else { return nil }
@@ -130,7 +133,7 @@ extension TafsCloud {
             if let listed = draftObject["outcomes"] {
                 guard let items = listed.array else { return nil }
                 for item in items {
-                    guard let outcome = item.string else { return nil }
+                    guard let outcome = item.string, drawable(outcome) else { return nil }
                     outcomes.append(outcome)
                 }
             }
@@ -143,11 +146,27 @@ extension TafsCloud {
                              body: try JCS.canonical(bodyValue))
         }
 
+        /// Whether text can be drawn as it's signed (vectors/door-draft-keys.json): no control character (Cc, a line
+        /// feed included), no format character (Cf) but the zero-width joiner and non-joiner that emoji and scripts such as
+        /// Persian need (U+200D, U+200C), no line or paragraph separator (Zl, Zp), and no private-use character (Co), which
+        /// a font can draw as anything. A lone surrogate (Cs) never reaches here: the answer doesn't read as JSON. Text that isn't there passes:
+        /// whether it must be is decided apart.
+        static func drawable(_ text: String?) -> Bool {
+            guard let text else { return true }
+            return !text.unicodeScalars.contains { scalar in
+                switch scalar.properties.generalCategory {
+                case .control, .lineSeparator, .paragraphSeparator, .privateUse, .surrogate: return true
+                case .format: return scalar.value != 0x200C && scalar.value != 0x200D
+                default: return false
+                }
+            }
+        }
+
         /// One field, read whole, or nil: a name and a known type; `max` a string's positive whole number of characters,
         /// and `values` an enum's list of text, never empty, each only on its own type.
         private static func field(_ value: JCS.Value) -> Field? {
             guard case .object(let o) = value, Set(o.keys).isSubset(of: fieldKeys),
-                  let name = o["name"]?.string, !name.isEmpty, let type = o["type"]?.string, fieldTypes.contains(type) else { return nil }
+                  let name = o["name"]?.string, !name.isEmpty, drawable(name), let type = o["type"]?.string, fieldTypes.contains(type) else { return nil }
             var field = Field(name: name, type: type)
             if let given = o["max"] {
                 guard type == "string", case .number(let n) = given, let max = Int(n), max > 0 else { return nil }
@@ -157,7 +176,7 @@ extension TafsCloud {
                 guard type == "enum", let items = given.array else { return nil }
                 var values: [String] = []
                 for item in items {
-                    guard let v = item.string else { return nil }
+                    guard let v = item.string, drawable(v) else { return nil }
                     values.append(v)
                 }
                 guard !values.isEmpty else { return nil }

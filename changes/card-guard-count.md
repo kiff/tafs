@@ -1,0 +1,1 @@
+- **A Card's calls are the owner's count, never KIFF's safety ceiling.** When KIFF marks a count as its own (10,000 calls a day, `origin` `guard`), tafs cloud no longer shows it as "calls left today" or as the rule's "calls a day" on any app; KIFF says it in the Card's own line instead. A count KIFF hasn't marked is shown as before. See [tafs](docs/tafs.md).

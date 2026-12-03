@@ -406,6 +406,8 @@ export const ur: Partial<Words> = {
   health_failed_some: (n, of) => `اس کے آخری ${of} رنز میں سے ${n} ناکام ہوئے`,
   health_skipped: (n, of) => `اس کے آخری ${of} طے شدہ رنز میں سے ${n} چھوڑ دیے گئے`,
   health_retrying: "اس کا آخری رن مکمل نہیں ہوا، اس لیے اس کا کام اگلے رن میں جاتا ہے",
+  pay_outcome_alert: "ایک ادائیگی کا نتیجہ آ گیا ہے۔",
+  pay_check_alert: "ایک ادائیگی چیک کریں۔",
   health_alert: (line) => `${line}۔ وجہ دیکھنے کے لیے اسے کھولیں۔`,
   health_do_open: "وجہ دیکھنے کے لیے ایک کھولیں۔",
   health_do_wait: "یہ اپنے اگلے وقت پر دوبارہ کوشش کرتا ہے۔",

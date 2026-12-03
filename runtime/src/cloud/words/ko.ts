@@ -330,6 +330,8 @@ export const ko: Words = {
   health_failed_some: (n: number, of: number) => `최근 실행 ${of}회 중 ${n}회가 실패했습니다`,
   health_skipped: (n: number, of: number) => `최근 예약 실행 ${of}회 중 ${n}회를 건너뛰었습니다`,
   health_retrying: "최근 실행이 끝나지 않아 작업이 다음 실행으로 넘어갑니다",
+  pay_outcome_alert: "결제 결과가 나왔습니다.",
+  pay_check_alert: "결제를 확인해 주세요.",
   health_alert: (line: string) => `${line}. 이유를 보려면 여세요.`,
   health_do_open: "이유를 보려면 하나를 여세요.",
   health_do_wait: "다음 시간에 다시 시도합니다.",

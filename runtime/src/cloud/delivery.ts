@@ -299,6 +299,8 @@ export async function settleRuns(ctx: DeliveryContext, tenant: string, taf: Taf,
     // A retry's run is settled however it ended: one that failed or was stopped delivered nothing.
     if (r.source?.startsWith("delivery:")) { if (over(r)) await settleRetry(ctx, tenant, taf, r).catch((err) => console.error("delivery retry not settled:", err instanceof Error ? err.message : "error")); continue; }
     if (!ended(r)) continue;
+    // A pay's outcome turn (payoutcome.ts) says a line in its chat, offered no tool: it delivers nothing anywhere.
+    if (r.source?.startsWith("pay:")) continue;
     const key = deliveryKeys.run(tenant, taf.id, r.id);
     let rd = (await ctx.store.get(key)) as RunDeliveries | undefined;
     if (!rd) {

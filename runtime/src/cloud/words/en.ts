@@ -358,6 +358,8 @@ export const en = {
   health_failed_some: (n: number, of: number) => `${n} of its last ${of} runs failed`,
   health_skipped: (n: number, of: number) => `${n} of its last ${of} scheduled runs were skipped`,
   health_retrying: "Its last run didn't finish, so its work goes to the next run",
+  pay_outcome_alert: "A payment's outcome is in.",
+  pay_check_alert: "Check a payment.",
   health_alert: (line: string) => `${line}. Open it to see why.`,
   health_do_open: "Open one to see why.",
   health_do_wait: "It tries again at its next time.",

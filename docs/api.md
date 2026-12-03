@@ -240,7 +240,7 @@ See [coach.md](coach.md#versions). Not for Coach itself (404).
 | `POST /v1/tafs/{id}/versions/{n}/live` | manages | Make version n live, once its Card revision is confirmed in KIFF (409 before). **Only from a session that approves:** KIFF's `/me` says its `approval_mode` is `key`, `passkey` or `device_key`. A view-only device, or a session KIFF names no mode for, is 403 `view_only` (`approval_sign_view_only`'s words) before anything is read, a Card confirmed or not, tap or signed, whatever `TAFS_SIGNED_VERSION` says; `POST …/switch` and `POST …/trial/install` are the same. A switch whose Card KIFF has confirmed is still finished by the next read of the versions, from any session: that's the owner's signed confirm, not a new act. **A version with no Card draft** goes live on a plain tap only when its `change` allows it, worked out again at that moment, never taken from the app. Otherwise the request is signed as a removal is: `KIFF-Device-Signature` over `POST`, the path and the body, with the approval key, or a computer's `KIFF-Passkey-Assertion`. KIFF checks it, and a signature that isn't theirs is 403, the device key or an approval window 403 `critical_key_required`. Until every app signs it, an unsigned install still goes live and is logged (`version_install`, `signed: false`). With `TAFS_SIGNED_VERSION=on` it's 403 `signature_required`. The check it will apply (its dial's, else the schedule's) is asked of kiff/agents' `check-tool` first: a read the taf no longer has is a 409 `no_tool` (or `not_a_read`) naming it, and nothing switches; a list that can't be read never stops it |
 | `POST /v1/tafs/{id}/versions/{n}/try` | manages | The KIFF draft to confirm as version n's trial Card; `check_moved: {tool, grant, words}` (the same shape as the switch's) names the read its check moves to when the old read's connection is gone and its Card names the same read on another, written now on a version with its own dial, only named on one without (the trial's Install carries it back): read-only, on its Card, a read by kiff/agents, the only one, and the same app, vendor tool and pins as the old read while the gateway still lists it; once the old connection is gone from the gateway, its app and pins can't be read, so the read must be the vendor tool the old name carries, with no pins. A Card that can't be got ready is 409 with a `code` and the person's `words`, which both apps show: `no_cards` (the version changed no Card and the taf has no live Card to try it under), `card_not_prepared` (KIFF refused to prepare it; KIFF's reason stays in `error`) and `draft_gone` (the version's own Card draft is gone at KIFF). `card_not_prepared` and `draft_gone` answer the switch the same way. An app that sends `?can=cardless` gets `{draft: null, cardless: true}` instead of `no_cards` when the version has no Card draft and the taf no live Card (a taf that works only from its door): it opens the trial with `PUT …/trial {n}`, with nothing to confirm in KIFF. A read of the taf's Cards that fails is 503 `cards_unread` with words ("try again"), never `no_cards`; install answers it the same way where it compares the version's Cards with the live ones. The Cards are read without the held calls. A held Card KIFF keeps no revision of won't read on a retry either, so it's `card_not_prepared` ("ask Coach"), named in the log. |
 | `POST /v1/tafs/{id}/versions/{n}/switch`, `…/live`, `POST /v1/tafs/{id}/trial/install` | manages | The switch answers `check_moved: {tool, grant, words}` (a switch under way too, as Finish asks it again) when Install would move the version's check as Try does (same rule): `words` for the confirmation the owner signs, `grant` the connection it's on (a tool's name can come back on a new connection, so the move is bound to both). Going live moves it only when the install carries that same read back as `check: {tool, grant}`; none carried refuses as before (`no_tool`), another refuses as `check_changed`. A version with no dial of its own has the schedule's check moved once the switch went through, never before. If that write fails, the version is live and `…/live` or `/trial/install` answers `check_not_moved: {words, retry: {label, check: {tool, grant}}}`: the app shows `words` with a `label` button that sends `check` back to `…/live` on the live version, which runs only the move (the same rule; `check_moved` when it moved, `check_not_moved` again when the write still fails, nothing when its check already reads, `check_changed` for another read) and switches nothing. `check` sent to `…/live` on a version that isn't live, with no switch to it under way (a button shown before another version went live), is 409 `check_not_live` with `words`, and nothing switches or moves |
-| `POST /v1/tafs/{id}/versions` (with `draft`), `…/versions/{n}/try`, `…/switch`, `…/live` | manages | A version's Card is held to a checkout pay's shape, read from the draft as KIFF shows it: a Card covering a pay (`browse_pay…`) has no total but KIFF's count (count, 10000, calendar_day, no per), and the pay no `per_action_max`. Anything else is 409 `pay_total`, naming the total, with what to draft instead (its purchases a day go in the purchase rule, `purchase.purchases_per_day`). Nothing is made, begun or switched. A draft KIFF can't show is 503. A pay's describe and the pay itself each use one call under that Card, so a count of its calls would stop purchases before its purchase rule. |
+| `POST /v1/tafs/{id}/versions` (with `draft`), `…/versions/{n}/try`, `…/switch`, `…/live` | manages | A version's Card is held to a checkout pay's shape, read from the draft as KIFF shows it: a Card covering a pay (`browse_pay…`) has no total but KIFF's count (count, 10000, calendar_day, no per, drafted with `origin` `guard`), and the pay no `per_action_max`. Anything else is 409 `pay_total`, naming the total, with what to draft instead (its purchases a day go in the purchase rule, `purchase.purchases_per_day`). Nothing is made, begun or switched. A draft KIFF can't show is 503. A pay's describe and the pay itself each use one call under that Card, so a count of its calls would stop purchases before its purchase rule. |
 | `POST /v1/tafs/{id}/versions/{n}/trial` | manages | `{input?}`: a trial run of version n, its writes decided by KIFF, nothing sent |
 | `GET /v1/tafs/{id}/trials/{run}` | manages | That trial so far: its run and what KIFF decided for each write |
 | `PUT /v1/tafs/{id}/trial` | manages | `{n, draft}`: open the trial, once KIFF has that draft trying. `{n}` with no draft opens a trial with no Card of its own, only for a version with no Card draft on a taf with no live Card, worked out again here (else 400): its calls go under the live Cards, decided and never sent, so with none live every one is refused. Its answer says `cardless: true`; Install is `/live`'s rule for a version with no Card draft (a plain tap only when its `change` allows, else signed), and Go back ends it with nothing in KIFF to end |
@@ -586,6 +586,54 @@ makes no click and no write. Only the verdict is kept.
 
 Every line above is tafs cloud's, in the person's language, through `words/*.ts`. The apps add none of their own. The words
 wait for a language review in Coach's 8 languages before any of this is on.
+
+## A pay's outcome, after the run
+
+A checkout pay (`browse_pay…`) can go through at the gateway before the shop takes the order or the card's money settles,
+so the run that paid can end not knowing whether it bought. tafs cloud's 5-minute sweep (`pays`, `payoutcome.ts`) reads
+KIFF's word on each such pay and says it once in the chat the pay was made in.
+
+- **When:** every sweep from +4 minutes after the run ended (its record's last change) until KIFF's word is settled, for
+  a day at most, so a missed sweep or a failed read loses nothing. A taf's runs are listed only while it has a checkout
+  pay tool; a pay it made is kept open by its run's id (`payKeys.open`) until a day after, and read by that id, so a pay
+  tool removed since, or a busy taf whose pay has left its last 20 runs, still hears the outcome. A paused taf hears it
+  too. A taf being removed, and the Setup taf, aren't read. Each read carries ids only: kiff/agents reads KIFF's
+  `GET /v1/me/pays/{proposal}` with the taf's own key (`GET /agents/{id}/runs/{run}/pays/{proposal}`). A status or money
+  word that isn't one of KIFF's reads as no word.
+- **Three lines at most, each once:** one interim (KIFF asked the owner, or, from +16 with no settled word, "look in the
+  Record"); one bought (done with the money only authorized, or no money word yet), after which the reads go on, since an
+  over-capture can only come when the shop captures; and one final (captured, differs or not bought), which also stops
+  the reads. Once a bought line is said, nothing interim is. Each is one conditional write, and only its winner acts. A
+  turn that doesn't start frees its claim and pushes nothing, so the next sweep tries again. A halted taf's chat takes no
+  turn: a line with a push is pushed alone, and a final one still stops the reads. Nothing here retries, re-sends or
+  reopens a pay.
+- **What's said:** one turn in the pay's chat that is offered no tool at all (kiff/agents' `no_tools`), with the line
+  for KIFF's verdict, which it says word for word:
+
+| KIFF says | The line (English) | Push |
+| :- | :- | :- |
+| done, captured (final) | "Bought: {shop} took the order, and the payment went through. Its amount is in the Record." | yes |
+| done, captured, after a bought line (final) | "The payment went through: {shop} received it. Its amount is in the Record." | no: the good news was pushed already |
+| done, authorized (bought) | "Bought: {shop} took the order, and the payment is authorized on the card. Its amount is in the Record." | yes |
+| done, differs (final) | "Check this payment: {shop} took a payment that doesn't match what was authorized on the card. Its amount is in the Record. If it's wrong, your card's bank can help." | "Check a payment." |
+| done, no money word (bought) | "Bought: {shop} took the order. Look in the Record for its payment." | yes |
+| refused by the tool (final) | "Not bought: {shop} didn't take the order." | yes |
+| unknown, KIFF asked (interim) | "I can't tell yet whether {shop} took the order. Your phone asks you to confirm." | no: KIFF's question already reached the phones |
+| no settled word from +16 (interim): sending, unknown not asked, or no answer | "I can't tell yet whether {shop} took the order. Look in the Record for its outcome." | no |
+
+- **{shop}** is the checkout address's host, without `www.`, or "the shop". No line names an amount: the Record carries
+  KIFF's figure.
+- **The language** is the account's: each of the 26 full languages has its own eight lines and its words for "the shop"
+  (`PAY_LINES` in `payoutcome.ts`), and a partial language reads English's. Where a past tense would take the shop's
+  gender (Polish, Czech, Slovak, Slovenian, Croatian), the line names the shop after a preposition instead.
+- **The push** is "{taf}: A payment's outcome is in.", or "{taf}: Check a payment." for a payment that differs, with no
+  amount and no shop. It opens the taf.
+- **The chat** shows the line alone, word for word, in place of the turn's first words, and nothing more of that turn:
+  the pay's chat holds the shop's pages, so the turn's own words could carry a page's. It never shows the turn's input.
+  A turn counts as a pay's only when its run carries the pay's source (`pay:{proposal}`), which only the sweep sets. An
+  input that only opens like one, from a person or Coach, shows as itself.
+- **That turn delivers nothing:** its run carries `source: "pay:{proposal}"`, which the deliveries sweep leaves alone. Its
+  `dedup_key` is `pay:{proposal}:{interim|bought|final}`, one per line.
 
 ## Keeping this page right
 
