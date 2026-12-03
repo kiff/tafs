@@ -1,0 +1,1 @@
+- **CI:** while our own cloud Mac is on, the iPhone and iPad test jobs run on it instead of waiting for GitHub's macOS runners; a fork's pull request stays on GitHub's ([docs/mac-app.md](../docs/mac-app.md), "The cloud Mac").

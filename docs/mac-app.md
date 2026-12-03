@@ -81,19 +81,26 @@ The two App Store uploads (`ios.yml`'s `testflight` and `mac-testflight.yml`) ca
 cloud instead of GitHub's `macos-26`, while the hosted image lacks a released Xcode 27.
 
 **While it's on, it's also our macOS CI runner.** With `CLOUD_MAC` on, `ios.yml`'s `test`, `watch`, `ipad`,
-`screenshots` and `watch-store-shots`, `mac.yml`'s `build` and `ios-k5.yml` run on the label `cloud-mac-ci` instead of
+`screenshots` and `watch-store-shots`, and `ios-k5.yml`, run on the label `cloud-mac-ci` instead of
 `macos-26`, for `main` and for pull requests from this repository's own branches. A fork's pull request stays on
 `macos-26`, since tafs is public, and the workflows use `pull_request` only, never `pull_request_target`. The signing
-workflows (`mac-developer-id.yml`) stay on GitHub's runners, and the release jobs keep their one-time label.
+workflows (`mac-developer-id.yml`) stay on GitHub's runners, and the release jobs keep their one-time label. `mac.yml`'s
+`build` stays on `macos-26` too: its Mac Catalyst tests launch the app, which needs a GUI login session, and the
+per-job CI user has none (`testmanagerd` can't be reached).
 - **`cloud-mac-ci` is a runner apart from the release one.** It runs as its own macOS user, with no admin, no sudo, no
   keychain and nothing of the signing user's, its home wiped after each job. That user can't reach the instance's
   metadata address. Each CI job gets a one-time runner made from outside the Mac, one job at a time, and never while a
   release runner is live.
 - **Its jobs use the admin's pinned xcodegen** (the CI user can't run `brew`), and stop if it's missing, as the release
   job does.
+- **If the Mac is down or stuck,** turn `CLOUD_MAC` off: the moved jobs go back to `macos-26` on their next run. A
+  `cloud-mac-ci` job queued for more than an hour means just that (`timeout-minutes` doesn't count time in the queue).
+- **No `v*` tag while `CLOUD_MAC` is on:** a tag's upload stops on a self-hosted runner (below). Turn it off before
+  pushing a tag; releases from `main` dispatches are unaffected.
 
 - **Switched by a repository variable**, which only an admin can change and a pull request can't: `CLOUD_MAC` set to
-  `on`, only for the dispatch, and off right after. With it unset, both jobs run on `macos-26` exactly as before.
+  `on` for a release dispatch, or standing on while the Mac is our CI runner (above). With it unset, every job runs on
+  `macos-26` exactly as before.
 - **A runner for one dispatch, by a one-time label.** The dispatch names `cloud_mac_label`: `release-` and 16 to 64
   random hex characters, made for that dispatch alone. `runs-on` is that label, and a first job (`cloud-mac-label`)
   stops the run at once if it's missing or malformed. The runner is registered with that label, for one job, only once
