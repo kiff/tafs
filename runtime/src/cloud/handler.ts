@@ -47,9 +47,10 @@ import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAp
 import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./calendar.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
-import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, connectionAgents, connectionLines, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, accountConnectionsAndChromes, browserLine, chromeLine, qontoLine, tafPageSites } from "./connections.js";
+import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, connectionAgents, connectionLines, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, accountConnectionsAndChromes, grantTools, browserLine, chromeLine, qontoLine, tafPageSites } from "./connections.js";
 import { maskedPath, normalHost, onSites, pageSiteRefused } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
+import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProfile } from "./buying.js";
 import { COACH_CARDS, COACH_LINES, coachCardsDraft, coachConnect, coachToolsPlan, coachToolsStep, type CoachCall, type CoachStore, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
 import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_WAIT_GRANT, driveWait, driveKeys, driveWaitKey, DriveError, drivePaused, type DriveRecap, driveRecaps, DriveRefusal, driveSteps, driveStream, type DriveTool, endDrive, endSaid, endWhyOf, END_WORDS, pauseDrive, putResult, resumeDrive, startDrive } from "./drive.js";
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
@@ -166,6 +167,8 @@ import { chromeBegan, chromeMayCall, chromeOf, chromeRunChats, chromeRunsOf, mar
  *   DELETE /v1/me/page-consent          they withdraw it
  *   PUT  /v1/me/suggestions             {show}: a manager turns suggestions off for good, or on again
  *   GET  /v1/me/business                what tafs know about the business, read-only: Coach changes it on the person's confirmed draft (docs/labels.md)
+ *   GET  /v1/me/buying                  the buying profile: who orders are for, where they go, what invoices say, where the shop's documents go; billing.manage (docs/buying.md)
+ *   PUT  /v1/me/buying {profile, version}  change it, checked whole; 409 when it changed since it was read
  *   GET  /v1/missions/{id}/log          ?before=: a mission's log, newest first, a page at a time, read-only (docs/missions.md)
  *   PUT  /v1/tafs/{id}/knob             {wakes, when, results?}: the dial changed, as the taf's next version; live, its triggers are scheduled
  *   GET  /v1/tafs/{id}/requests/{run}   one request from the rim: where it came from, what it did step by step, what comes next
@@ -873,6 +876,29 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       await deps.coach.put(suggestionsKey(me.tenantID), { show: body.show, by: me.subject, at: (deps.now?.() ?? new Date()).toISOString() }, new Date((deps.now?.() ?? new Date()).getTime() + SUGGESTIONS_KEPT_MS));
     }
     return { suggestions: await suggestionsOf(me, deps, langOf(event)) };
+  }
+  if (parts.length === 3 && parts[1] === "me" && parts[2] === "buying" && (method === "GET" || method === "PUT")) {
+    // The buying profile (buying.ts, docs/buying.md): personal data for the account's orders, so only who manages
+    // billing reads or changes it. It gives no taf anything: each buying taf's Card is drafted from it and signed.
+    const me = await person(event, deps);
+    if (!me.capabilities.includes("billing.manage")) throw new HTTPError(403, "the buying profile is for whoever manages the account's billing");
+    if (!deps.coach) throw new HTTPError(503, "the buying profile can't be kept here");
+    if (method === "PUT") {
+      const body = parseBody(event);
+      if (typeof body.version !== "number" || !Number.isInteger(body.version) || body.version < 0) throw new HTTPError(400, "send {profile, version}: the version it was changed from");
+      const tafs = new Set((await deps.tafs.list(me.tenantID)).filter((t) => !t.removing && t.job !== SETUP_JOB).map((t) => t.id));
+      let profile;
+      try {
+        profile = profileOf(body.profile, me.accountKind === "company", tafs);
+      } catch (err) {
+        if (err instanceof BuyingRefusal) throw new HTTPError(400, err.message, { code: err.code });
+        throw err;
+      }
+      const kept = await keepProfile(deps.coach, me.tenantID, body.version, profile, me.subject, deps.now?.() ?? new Date());
+      if (!kept) throw new HTTPError(409, "the buying profile changed since it was read: read it again", { code: "stale", buying: await readProfile(deps.coach, me.tenantID) });
+      return { buying: kept };
+    }
+    return { buying: await readProfile(deps.coach, me.tenantID) };
   }
   if (parts.length === 3 && parts[1] === "me" && parts[2] === "business" && method === "GET") {
     // What tafs know about the business (business.ts), for Account: read-only here, as only Coach changes it.
@@ -6449,7 +6475,10 @@ async function refuseCheckWithoutTool(me: KIFFIdentity, taf: Taf, n: number, dep
 async function refusedBeforeLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Promise<HTTPError | undefined> {
   try {
     const dial = taf.knobs?.[String(n)];
-    await refuseMoneyPlaces(dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults ?? [], event, taf, deps);
+    const places = dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults ?? [];
+    const cardsRead = cardsReadOnce(event, deps);
+    await refuseMoneyPlaces(places, event, taf, deps, cardsRead);
+    await refuseUnsignedDocumentsPlace(places, me, taf, deps, cardsRead, event);
     await refuseCheckWithoutTool(me, taf, n, deps, langOf(event));
     return undefined;
   } catch (err) {
@@ -6462,7 +6491,10 @@ async function refusedBeforeLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n
 async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps, shownCheck?: { tool: string; grant: string }): Promise<{ notMoved?: { tool: string; grant: string } }> {
   // The version's places, drafted by Coach with no session to check them under: checked now, under the owner's.
   const dial = taf.knobs?.[String(n)];
-  await refuseMoneyPlaces(dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults ?? [], event, taf, deps);
+  const places = dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults ?? [];
+  const cardsRead = cardsReadOnce(event, deps);
+  await refuseMoneyPlaces(places, event, taf, deps, cardsRead);
+  await refuseUnsignedDocumentsPlace(places, me, taf, deps, cardsRead, event);
   // Install installs (28 Nov): a check still on a removed connection's read moves to the same read the version's Cards,
   // confirmed by now, name (planCheckMove's conditions, Try's), but only to the read the owner was shown and signed with:
   // the install carries it back (`check`), and any other read refuses. An install that carries none moves nothing, and
@@ -6847,11 +6879,62 @@ async function vendorPlaces(raw: unknown[], me: KIFFIdentity, taf: Taf, deps: De
  * version going live, which is where Coach's draft (made with no session) reaches. Cards that can't be
  * read refuse the change: a place is never let through unchecked.
  */
-async function refuseMoneyPlaces(places: VendorPlace[], event: HTTPEvent, taf: Taf, deps: Deps): Promise<void> {
+async function refuseMoneyPlaces(places: VendorPlace[], event: HTTPEvent, taf: Taf, deps: Deps, cards: CardsRead = cardsReadOnce(event, deps)): Promise<void> {
   if (!places.some((p) => p.place === "action")) return;
   let mandates: Mandate[];
-  try { ({ mandates } = await readKIFF(bearer(event), deps.fetch, deps.kiffBase)); } catch { throw new HTTPError(503, "the taf's Cards couldn't be read, so its places can't be checked; try again"); }
+  try { mandates = await cards(); } catch { throw new HTTPError(503, "the taf's Cards couldn't be read, so its places can't be checked; try again"); }
   try { checkNoMoneyPlace(places, mandates, taf.kiffAgent); } catch (err) { throw new HTTPError(400, (err as Error).message); }
+}
+
+const UNSIGNED_PLACE: Record<string, string> = {
+  files: "a company's documents never go to Files alone: choose a drive folder, an accounting app or another taf in Settings → Buying",
+  drive: "the buying profile files the shop's documents in a drive folder, and this version has no place at that drive its Card grants: add the folder as one of its places, or choose another place in Settings → Buying",
+  accounting: "the buying profile files the shop's documents in an accounting app, and this version has no place at that app its Card grants: add the app's upload as one of its places, or choose another place in Settings → Buying",
+  taf: "the buying profile hands the shop's documents to another taf, and this version doesn't hand its results to that taf: add it as one of its places, or choose another place in Settings → Buying",
+};
+
+/** The taf's Cards, read from KIFF with the person's own session once, however many checks of one change ask. */
+type CardsRead = () => Promise<Mandate[]>;
+function cardsReadOnce(event: HTTPEvent, deps: Deps): CardsRead {
+  let read: Promise<Mandate[]> | undefined;
+  return () => (read ??= readKIFF(bearer(event), deps.fetch, deps.kiffBase).then((r) => r.mandates));
+}
+
+/**
+ * A buying taf's version goes live only if the buying profile's documents place is one it may file to (buying.ts,
+ * documentsPlaceUnsigned), read with the person's own session. The Cards come first: a taf whose Cards grant no
+ * checkout pay doesn't buy, so its profile isn't read and nothing here can refuse it. 409 `receipt_place_unsigned`
+ * before anything changes; for a buying taf, a profile or Cards that can't be read refuse it (503), never let it
+ * through unchecked.
+ */
+async function refuseUnsignedDocumentsPlace(places: VendorPlace[], me: KIFFIdentity, taf: Taf, deps: Deps, cards: CardsRead, event: HTTPEvent): Promise<void> {
+  if (!taf.kiffAgent) return;
+  let mandates: Mandate[];
+  try { mandates = await cards(); } catch { throw new HTTPError(503, "the taf's Cards couldn't be read, so where the shop's documents go can't be checked; try again"); }
+  const own = mandates.filter((m) => m.subject === taf.kiffAgent && !m.revoked_at);
+  // A paused Card's pay still makes the taf one that buys: resumed later, it would buy with no new go-live, so it's checked
+  // now. Only a Card in force lets it file somewhere; a pay is never a place, so the pays join what's granted harmlessly.
+  const pays = own.flatMap((m) => (m.grants ?? []).map((g) => g.action)).filter((a) => isCheckoutPay({ tool: a }));
+  if (!pays.length) return;
+  const actions = [...own.filter((m) => m.active).flatMap((m) => (m.grants ?? []).map((g) => g.action)), ...pays];
+  // A buying taf is never let through unchecked: with no store to read the profile from, it's refused as a store that
+  // can't be read is.
+  const store = deps.coach;
+  if (!store) throw new HTTPError(503, "the buying profile couldn't be read, so where the shop's documents go can't be checked; try again");
+  let profile: Awaited<ReturnType<typeof readProfile>>["profile"];
+  try { ({ profile } = await readProfile(store, me.tenantID)); } catch { throw new HTTPError(503, "the buying profile couldn't be read, so where the shop's documents go can't be checked; try again"); }
+  if (!profile) return;
+  // Whose a place's action is, from planque's list of the profile connection's tools: by name alone, a plain name can't
+  // be told from another connection's (planque suffixes a name only once it's taken), so it's never guessed.
+  const d = profile.documents_to;
+  let tools: string[] = [];
+  if (d.kind === "drive" || d.kind === "accounting") {
+    const unread = new HTTPError(503, "the connection the shop's documents go to couldn't be read, so where they go can't be checked; try again");
+    if (!deps.planqueBase) throw unread;
+    try { tools = await grantTools(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, d.connection, bearer(event)); } catch { throw unread; }
+  }
+  const why = documentsPlaceUnsigned(profile, me.accountKind === "company", places, actions, tools);
+  if (why) throw new HTTPError(409, `version isn't installed: ${UNSIGNED_PLACE[why]}`, { code: "receipt_place_unsigned", place: why });
 }
 
 /**
@@ -7098,7 +7181,7 @@ async function payShapeHolds(event: HTTPEvent, n: number, draftID: string, deps:
   const off = payShapeOff(read);
   if (!off) return;
   const its = n ? `version ${n}'s Card` : "this version's Card";
-  const how = `A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchase.purchases_per_hour), and its Card's only total is KIFF's count (count, ${KIFF_COUNT_A_DAY}, calendar_day, no per): the checkout's describe and its pay are each a call under that Card.`;
+  const how = `A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchase.purchases_per_hour), and its Card's only total is KIFF's count (count, ${KIFF_COUNT_A_DAY}, calendar_day, origin "guard", no per): the checkout's describe and its pay are each a call under that Card.`;
   const what = off.kind === "per_action_max"
     ? `${its} gives "${off.tool}" a per_action_max, and a pay declares no amount (KIFF counts the checkout's signed total).`
     : `${its} covering "${off.tool}" has a total of ${off.limit} on ${off.quantity} per ${off.window || "no window"}${off.per ? ` for each ${off.per}` : ""}.`;

@@ -693,7 +693,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(String(second.answer)).toContain(`5000 on one whose on_exceed is "owner", and 5000 on one whose on_exceed is "refuse"`);
     expect(String(second.answer)).toContain(KIFFS_OWN_TOTAL);
     // What both say: the held Card's total is KIFF's, in its one shape, and the owner's rules stay as agreed.
-    expect(KIFFS_OWN_TOTAL).toContain(`quantity "count", limit 10000, window "calendar_day", no per`);
+    expect(KIFFS_OWN_TOTAL).toContain(`quantity "count", limit 10000, window "calendar_day", origin "guard", no per`);
     expect(KIFFS_OWN_TOTAL).toContain("The day's total goes once, on the refused Card.");
     expect(KIFFS_OWN_TOTAL).toContain("never tell them KIFF can't, and never ask them to change a rule for it");
     // 3. The two Cards they describe: signed, the owner's rules as agreed.
@@ -3339,8 +3339,8 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       aggregates: [{ quantity: "sum(amount)", limit: day, window: "calendar_day" }], on_exceed: "refuse" });
     const HELD_CARD = (max: number) => ({ id: "refunds-x-refund_charge_k3-held", subject: "refunds-x", domain: "gateway",
       grants: [{ action: "refund_charge_k3", per_action_max: [{ quantity: "sum(amount)", max }] }],
-      aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day" }], on_exceed: "owner" });
-    const KIFFS_COUNT = { quantity: "count", window: "calendar_day", limit: 10000 };
+      aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }], on_exceed: "owner" });
+    const KIFFS_COUNT = { quantity: "count", window: "calendar_day", limit: 10000, origin: "guard" };
     const MONEY_CARDS = (cards: unknown[]) => `failed: "Refund a charge" moves money, so its Cards are the ones the rules the owner agreed give, and the draft's differ. Draft it again with exactly these Cards in place of every Card covering "refund_charge_k3", the other Cards as they are, and nothing else changed: ${JSON.stringify(cards)}.`;
 
     it("the agreed figures on the Card are signed; a Card at 50000 a refund against an agreed 500 is refused, and Coach hears the fix", async () => {
