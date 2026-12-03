@@ -2,7 +2,7 @@ name: Upgrade
 # Brings every running taf's definition up to what main builds (#69): its
 # instructions, KIFF's skill, the model and its effort, from its next run.
 #
-# By hand only, and gated on the evals: kiff/agents' latest nightly eval must
+# By hand and daily, and gated on the evals: kiff/agents' latest Eval must
 # have passed, and the tafs commit it measured (its eval/tafs.ref) must hold
 # the same definition sources as main. Otherwise a real run is refused; a dry
 # run still says what would change. A taf is written only when its definition
@@ -277,7 +277,7 @@ jobs:
               exit 1
             fi
             echo "dry run: $dry" | tee -a "$GITHUB_STEP_SUMMARY"
-            # Per job too: the nightly measures Chargebacks and Setup (kiff/agents#111's setup
+            # Per job too: the Eval measures Chargebacks and Setup (kiff/agents#111's setup
             # case) only, so a change to another job's text shows here as that job's "would write".
             jq -r '.upgraded | group_by(.outcome) | map("\(.[0].outcome): \(length)" + (if .[0].outcome == "current" then "" else " (" + (group_by(.job) | map("\(.[0].job) \(length)") | join(", ")) + ")" end)) | .[]' out.json | tee -a "$GITHUB_STEP_SUMMARY"
             jq -r '.upgraded | map(select(.outcome == "failed")) | group_by(.error) | map("failed (\(length)), \(.[0].job): \(.[0].error | gsub("taf-[A-Za-z0-9]+"; "taf-…"))") | .[]' out.json
