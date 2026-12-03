@@ -438,11 +438,11 @@ class DoorDraft(val id: String, val draft: Draft, val body: ByteArray) {
      * Text as it draws beside other text: without the joiners and the variation selectors (U+200C, U+200D, U+180B–U+180F,
      * U+FE00–U+FE0F, U+E0100–U+E01EF), trimmed, as tafs cloud's `UNSEEN`.
      */
-    internal fun seen(text: String): String = buildString {
+    internal fun seen(text: String): String = java.text.Normalizer.normalize(buildString {
       text.codePoints().forEach { cp ->
         if (cp != 0x200C && cp != 0x200D && cp !in 0x180B..0x180F && cp !in 0xFE00..0xFE0F && cp !in 0xE0100..0xE01EF) appendCodePoint(cp)
       }
-    }.trim()
+    }, java.text.Normalizer.Form.NFC).trim()
 
     /**
      * Letters that draw as blank space: the Hangul fillers (U+115F, U+1160, U+3164, U+FFA0), the Khmer invisible vowels

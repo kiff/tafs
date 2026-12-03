@@ -190,7 +190,8 @@ extension TafsCloud {
                 if v == 0x200C || v == 0x200D || (0x180B...0x180F).contains(v) || (0xFE00...0xFE0F).contains(v) || (0xE0100...0xE01EF).contains(v) { continue }
                 kept.append(s)
             }
-            return String(kept).trimmingCharacters(in: .whitespacesAndNewlines)
+            // In NFC, so one text in two spellings (a letter with its accent, or the letter and a combining accent) is one.
+            return String(kept).precomposedStringWithCanonicalMapping.trimmingCharacters(in: .whitespacesAndNewlines)
         }
 
         /// Letters that draw as blank space: the Hangul fillers (U+115F, U+1160, U+3164, U+FFA0), the Khmer invisible
