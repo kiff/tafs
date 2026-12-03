@@ -1,0 +1,18 @@
+{
+  "ready.alerts_desktop": "Schalte Benachrichtigungen in der tafs-App auf deinem Handy ein.",
+  "ready.alerts_why": "Damit du sofort weißt, wenn ein taf dein Ja braucht.",
+  "ready.app": "Verbinde deine erste App",
+  "ready.app_why": "Dein Helpdesk, Shop, Mail oder CRM: dort, wo die Arbeit ist.",
+  "ready.card": "Unterschreib die erste Card",
+  "ready.card_why": "Was der taf allein tut, zuerst fragt und nie tut.",
+  "ready.computer": "Deinen Computer hinzufügen",
+  "ready.job": "Sag Coach die erste Aufgabe",
+  "ready.job_why": "In deinen eigenen Worten, oder wähl eine fertige aus.",
+  "ready.leaves": "Die Checkliste verschwindet von Start, sobald jeder Schritt erledigt ist oder du sie ausblendest.",
+  "ready.optional": "Optional: Chrome, deinen Computer oder deine Uhr hinzufügen",
+  "ready.plan_why": "Credits für die KI deiner tafs, jeden Monat.",
+  "ready.progress": "{done} von {total} erledigt",
+  "ready.review": "Prüfen",
+  "ready.title": "tafs startklar machen",
+  "ready.watch": "Frag etwas von deiner Uhr aus"
+}
