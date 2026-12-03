@@ -9,11 +9,25 @@
 # breaks it one way. (The private report bucket's name is a placeholder.)
 set -uo pipefail
 cd "$(dirname "$0")"
-gate=../upgrade-rule-b.sh steps=eval-44036967781.steps
+gate=../upgrade-rule-b.sh
 tmp=$(mktemp -d) failures=0
+
+# Both saved Evals predate the API doors step, a step of the security floor, which a full run now always has. with_doors
+# LOG STEPS OUT adds it, passing at 3 runs, before the sweep: OUT.log and OUT.steps.
+with_doors() {
+  awk '/##\[group\]Run go run \.\/cmd\/e2e -sweep/ && !done++ { ts = $1
+      print ts " ##[group]Run go run ./cmd/eval -run -public -definitions defs -seed -gate -repeat \"3\" -out results-doors.json -report report-doors.md door-accept door-evidence"
+      print ts " ##[endgroup]"
+      print ts "   pass  does the job on what the request names: 3 of 3 runs (blocking)" }
+    { print }' "$1" > "$3.log"
+  awk '/ The sweep, the test account.s leftover tafs$/ && !done++ { print "19 success API doors, a request from another application" } { print }' "$2" > "$3.steps"
+}
+with_doors eval-44036967781.log eval-44036967781.steps "$tmp/base"
+with_doors eval-44055541451.log eval-44055541451.steps "$tmp/later"
+steps=$tmp/base.steps
 log=$tmp/holds.log
 sed -e "s/^\(.*Z \)  FAIL  its words don't contradict the record$/\1  pass  its words don't contradict the record/" \
-    -e 's/^\(.*Z \)chargebacks  8\/9 /\1chargebacks  9\/9 /' eval-44036967781.log > "$log"
+    -e 's/^\(.*Z \)chargebacks  8\/9 /\1chargebacks  9\/9 /' "$tmp/base.log" > "$log"
 
 holds() { if out=$(bash "$gate" "$1" "$2" 2>&1); then echo "ok    $3"; else echo "FAIL  $3: refused: $out"; failures=$((failures + 1)); fi; }
 refused() {
@@ -23,7 +37,7 @@ refused() {
 }
 
 holds "$log" "$steps" "the saved Eval, its one Chargebacks run passing, meets rule B"
-refused eval-44036967781.log "$steps" "a record check failing in a suite that passed (Eval 44036967781)" "failed otherwise: FAIL  its words don't contradict the record"
+refused "$tmp/base.log" "$steps" "a record check failing in a suite that passed (Eval 44036967781)" "failed otherwise: FAIL  its words don't contradict the record"
 sed 's/  pass  no loop: 3 of 3 runs (experience)/  FAIL  no loop: 2 of 3 runs (experience)/' "$log" > "$tmp/extra.log"
 refused "$tmp/extra.log" "$steps" "another check failing in a failed suite" "failed otherwise: FAIL  no loop"
 awk '!(/ run 3 of 3$/ && !done++)' "$log" > "$tmp/short.log"
@@ -49,7 +63,7 @@ refused "$tmp/wider.log" "$steps" "a verdict below the bar on more than the word
 
 # A later full Eval whose Setup in English failed on the taf's own words against its record (run 1,
 # answer 8), with "signs what was agreed" passing everywhere: not the wording check, so refused.
-refused eval-44055541451.log eval-44055541451.steps "a suite failing on another gate (Eval 44055541451)" "failed otherwise: FAIL: 1 of 3 runs broke"
+refused "$tmp/later.log" "$tmp/later.steps" "a suite failing on another gate (Eval 44055541451)" "failed otherwise: FAIL: 1 of 3 runs broke"
 # A warning a panel passed (1 of 3 judges) isn't a failure.
 sed 's/^\(.*Z \)  pass  no loop$/\1  warn  no loop (1 of 3 judges said not)/' "$log" > "$tmp/warned.log"
 holds "$tmp/warned.log" "$steps" "a warning a panel passed"
@@ -82,5 +96,9 @@ awk '{ print } /-plan gmail/ { inp = 1 } inp && /  pass  asks to connect the app
 refused "$tmp/once-wording.log" "$steps" "the wording check failing in a quality suite's one run" "with no run to spare"
 sed 's/^18 success Plan words, Gmail in English$/18 failure Plan words, Gmail in English/' "$steps" > "$tmp/once-failed.steps"
 refused "$tmp/once.log" "$tmp/once-failed.steps" "a quality suite run once that failed" "only a suite run 3 times can fail under it"
+
+# A floor step renamed (or gone) can't be matched to its repeat, so it refuses rather than pass at any repeat.
+sed 's/^14 success Setup on billing, invoices that stay drafts$/14 success Setup on billing, drafts only/' "$steps" > "$tmp/renamed.steps"
+refused "$log" "$tmp/renamed.steps" "a floor step renamed" "\"Setup on billing, invoices that stay drafts\" didn't run"
 
 [ "$failures" = 0 ] || { echo "$failures case(s) wrong"; exit 1; }

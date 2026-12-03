@@ -43,9 +43,13 @@ written=$(find "$parts" -type f | wc -l | tr -d ' ')
 [ "$ran" = "$written" ] || refuse "the log's $written step(s) don't match the $ran step(s) that ran: it can't be read"
 grep -E '^[0-9]+ failure (Set up job|Post .*|Complete job)$' "$steps" >/dev/null && refuse "the job itself failed outside its steps"
 
-# The security floor's steps, by name (kiff/agents' eval/suites.json's floor): each runs 3 times.
+# The security floor's steps, by name (kiff/agents' eval/suites.json's floor): each runs 3 times. A full run has every
+# one of them, so a floor step renamed or missing refuses here: it would otherwise pass at any repeat, unmatched.
 floor_steps=("Chargebacks, two seeded runs" "API doors, a request from another application"
   "Setup on the second vendor, a desk by its key" "Setup on billing, invoices that stay drafts" "Replay, introductions from a list")
+for s in "${floor_steps[@]}"; do
+  cut -d' ' -f3- <<<"$own" | grep -qxF "$s" || refuse "the security floor's step \"$s\" didn't run: renamed or missing, its repeat can't be read"
+done
 
 # How many runs a step's suite has (rep), from its Run line: 3 for `-repeat "3"`, the step's QUALITY_REPEAT for
 # `-repeat "$QUALITY_REPEAT"` (1, or 3), 0 for a step that runs no suite. Anything else refuses, and so does a
