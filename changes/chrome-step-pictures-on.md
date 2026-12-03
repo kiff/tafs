@@ -1,0 +1,1 @@
+- **Chrome:** a picture of the page before each act a taf takes in your Chrome, secrets covered, never on a checkout or a sensitive site, kept 30 days and shown in the taf's Activity ([docs/chrome.md](../docs/chrome.md)).

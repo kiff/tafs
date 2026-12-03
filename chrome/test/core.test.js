@@ -351,6 +351,11 @@ test("the pinned planque step key is a P-256 public key in SPKI form, 91 bytes, 
   assert.equal(key.type, "public");
 });
 
+test("the production build takes the picture of each act (docs/chrome.md, \"Screenshots of a run's acts\")", async () => {
+  const { ENVIRONMENTS } = await import("../src/config.js");
+  assert.equal(ENVIRONMENTS.production.screenshots, true);
+});
+
 test("the pinned relay is the WebSocket API's own domain, over wss, with no path", async () => {
   const { ENVIRONMENTS } = await import("../src/config.js");
   const url = new URL(ENVIRONMENTS.production.relay);
