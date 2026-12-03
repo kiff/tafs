@@ -1,0 +1,17 @@
+{
+  "ready.alerts_why": "Hogy azonnal tudd, ha egy tafnak az igenedre van szüksége.",
+  "ready.app": "Csatlakoztasd az első appodat",
+  "ready.app_why": "Az ügyfélszolgálatod, webshopod, leveled vagy CRM-ed: ahol a munka van.",
+  "ready.card": "Írd alá az első Cardot",
+  "ready.card_why": "Mit csinál a taf egyedül, mit kérdez meg előbb, és mit nem tesz soha.",
+  "ready.computer": "Számítógép hozzáadása",
+  "ready.job": "Mondd el Coachnak az első feladatot",
+  "ready.job_why": "A saját szavaiddal, vagy válassz egy kész feladatot.",
+  "ready.leaves": "A lista eltűnik a Kezdőlapról, ha minden lépés kész, vagy ha elrejted.",
+  "ready.optional": "Nem kötelező: add hozzá a Chrome-ot, a számítógépedet vagy az órádat",
+  "ready.plan_why": "Kreditek a tafjaid MI-jéhez, minden hónapban.",
+  "ready.progress": "{done}/{total} kész",
+  "ready.review": "Áttekintés",
+  "ready.title": "A tafs előkészítése",
+  "ready.watch": "Kérj valamit az órádról"
+}

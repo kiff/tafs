@@ -1,0 +1,17 @@
+{
+  "ready.alerts_why": "Ca să știți imediat când un taf are nevoie de acordul dvs.",
+  "ready.app": "Conectați prima aplicație",
+  "ready.app_why": "Helpdeskul, magazinul, e-mailul sau CRM-ul dvs.: acolo unde e munca.",
+  "ready.card": "Semnați primul Card",
+  "ready.card_why": "Ce face taful singur, ce întreabă mai întâi și ce nu face niciodată.",
+  "ready.computer": "Adăugați computerul",
+  "ready.job": "Spuneți-i lui Coach prima sarcină",
+  "ready.job_why": "Cu propriile cuvinte sau alegeți una gata făcută.",
+  "ready.leaves": "Lista dispare de pe ecranul principal când toți pașii sunt gata sau când o ascundeți.",
+  "ready.optional": "Opțional: adăugați Chrome, computerul sau ceasul",
+  "ready.plan_why": "Credite pentru AI-ul tafurilor dvs., în fiecare lună.",
+  "ready.progress": "{done} din {total} gata",
+  "ready.review": "Verificați",
+  "ready.title": "Pregătiți tafs",
+  "ready.watch": "Cereți ceva de pe ceas"
+}

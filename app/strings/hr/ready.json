@@ -1,0 +1,17 @@
+{
+  "ready.alerts_why": "Da odmah znate kad taf treba vaše da.",
+  "ready.app": "Povežite svoju prvu aplikaciju",
+  "ready.app_why": "Vaš helpdesk, trgovina, pošta ili CRM: tamo gdje je posao.",
+  "ready.card": "Potpišite prvu Card",
+  "ready.card_why": "Što taf radi sam, što prvo pita i što nikad ne radi.",
+  "ready.computer": "Dodajte računalo",
+  "ready.job": "Recite Coachu prvi posao",
+  "ready.job_why": "Svojim riječima ili odaberite gotov.",
+  "ready.leaves": "Popis nestaje s početnog zaslona kad su svi koraci gotovi ili kad ga sakrijete.",
+  "ready.optional": "Neobavezno: dodajte Chrome, računalo ili sat",
+  "ready.plan_why": "Krediti za AI vaših tafova, svaki mjesec.",
+  "ready.progress": "Gotovo {done} od {total}",
+  "ready.review": "Pregledajte",
+  "ready.title": "Pripremite tafs",
+  "ready.watch": "Zatražite nešto sa sata"
+}

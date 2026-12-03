@@ -1,0 +1,8 @@
+{
+  "plans.a_month_vat": "mēnesī, ar PVN",
+  "plans.buy_web": "Pirkt vietnē kiff.dev",
+  "plans.choose_price": "Izvēlēties {plan} · {price} mēnesī",
+  "plans.compare": "Salīdzināt plānus",
+  "plans.per_thousand": "{price} par {thousand} kredītiem",
+  "plans.what_you_get": "Ko tu saņem"
+}

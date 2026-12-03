@@ -1,0 +1,17 @@
+{
+  "ready.alerts_why": "Bir taf onayınıza ihtiyaç duyduğunda hemen bilmeniz için.",
+  "ready.app": "İlk uygulamanızı bağlayın",
+  "ready.app_why": "Destek masanız, mağazanız, e-postanız veya CRM'iniz: işin olduğu yer.",
+  "ready.card": "İlk Card'ı imzalayın",
+  "ready.card_why": "Taf'ın kendi başına yaptıkları, önce sordukları ve asla yapmadıkları.",
+  "ready.computer": "Bilgisayarınızı ekleyin",
+  "ready.job": "Coach'a ilk işi anlatın",
+  "ready.job_why": "Kendi sözlerinizle anlatın ya da hazır bir tane seçin.",
+  "ready.leaves": "Tüm adımlar tamamlandığında ya da gizlediğinizde liste Ana Sayfa'dan kalkar.",
+  "ready.optional": "İsteğe bağlı: Chrome, bilgisayarınızı veya saatinizi ekleyin",
+  "ready.plan_why": "Tafs'larınızın yapay zekâsı için her ay kredi.",
+  "ready.progress": "{total} adımdan {done} tanesi tamam",
+  "ready.review": "İncele",
+  "ready.title": "tafs'ı hazırlayın",
+  "ready.watch": "Saatinizden bir şey isteyin"
+}

@@ -1,0 +1,17 @@
+{
+  "ready.alerts_why": "Et teaksid kohe, kui taf vajab sinu jah-vastust.",
+  "ready.app": "Ühenda oma esimene äpp",
+  "ready.app_why": "Sinu kasutajatugi, e-pood, e-post või CRM: seal, kus töö on.",
+  "ready.card": "Allkirjasta esimene Card",
+  "ready.card_why": "Mida taf teeb ise, mida küsib enne ja mida ei tee kunagi.",
+  "ready.computer": "Lisa oma arvuti",
+  "ready.job": "Ütle Coachile esimene töö",
+  "ready.job_why": "Oma sõnadega või vali valmis töö.",
+  "ready.leaves": "Kontrollnimekiri kaob avalehelt, kui kõik sammud on tehtud või kui selle peidad.",
+  "ready.optional": "Valikuline: lisa Chrome, arvuti või kell",
+  "ready.plan_why": "Krediidid sinu tafide tehisaru jaoks, igal kuul.",
+  "ready.progress": "{done}/{total} tehtud",
+  "ready.review": "Vaata üle",
+  "ready.title": "Valmista tafs ette",
+  "ready.watch": "Küsi midagi kellast"
+}

@@ -1,0 +1,8 @@
+{
+  "plans.a_month_vat": "ต่อเดือน รวม VAT",
+  "plans.buy_web": "ซื้อบน kiff.dev",
+  "plans.choose_price": "เลือก {plan} · {price} ต่อเดือน",
+  "plans.compare": "เปรียบเทียบแพ็กเกจ",
+  "plans.per_thousand": "{price} ต่อ {thousand} เครดิต",
+  "plans.what_you_get": "สิ่งที่คุณได้รับ"
+}

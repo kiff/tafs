@@ -1,0 +1,12 @@
+{
+  "alerts_intro.lead": "tafsは大事なことの前に必ず確認します。通知はtafsがあなたに届く手段です。",
+  "alerts_intro.no_ads": "広告やマーケティングは一切ありません。届くのはtafsの仕事とアカウントのことだけです。",
+  "alerts_intro.phone_asks": "次にスマートフォンが確認します。設定でいつでも変更できます。",
+  "alerts_intro.right_away": "要確認、今すぐ",
+  "alerts_intro.right_away_body": "返金、再発送、お金を約束する返信：あなたの承認が必要になった瞬間にわかります。応答がなければ「いいえ」となり、仕事は待機します。",
+  "alerts_intro.stuck": "仕事が止まったとき",
+  "alerts_intro.stuck_body": "アプリが応答しなくなったり、サインインの期限が切れたりすると、いち早くわかります。",
+  "alerts_intro.title": "通知をオンにして、何も待たせないようにしましょう",
+  "alerts_intro.watch": "ウォッチで見る",
+  "alerts_intro.watch_body": "ウォッチには要確認の内容が表示され、承認はスマートフォンで行います。通知がオフでもウォッチは更新されますが、通知はできません。"
+}

@@ -1,0 +1,8 @@
+{
+  "plans.a_month_vat": "ຕໍ່ເດືອນ, ລວມ VAT",
+  "plans.buy_web": "ຊື້ເທິງ kiff.dev",
+  "plans.choose_price": "ເລືອກ {plan} · {price} ຕໍ່ເດືອນ",
+  "plans.compare": "ປຽບທຽບແຜນ",
+  "plans.per_thousand": "{price} ຕໍ່ {thousand} ເຄຣດິດ",
+  "plans.what_you_get": "ສິ່ງທີ່ທ່ານໄດ້ຮັບ"
+}

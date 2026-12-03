@@ -1,0 +1,17 @@
+{
+  "ready.alerts_why": "Që ta dini menjëherë kur një taf ka nevojë për miratimin tuaj.",
+  "ready.app": "Lidhni aplikacionin tuaj të parë",
+  "ready.app_why": "Helpdesku, dyqani, posta apo CRM-ja juaj: aty ku është puna.",
+  "ready.card": "Nënshkruani Card-in e parë",
+  "ready.card_why": "Çfarë bën taf-i vetë, çfarë pyet më parë dhe çfarë nuk bën kurrë.",
+  "ready.computer": "Shtoni kompjuterin tuaj",
+  "ready.job": "Tregojini Coach-it punën e parë",
+  "ready.job_why": "Me fjalët tuaja, ose zgjidhni një të gatshme.",
+  "ready.leaves": "Lista largohet nga ekrani kryesor kur çdo hap është gati, ose kur e fshihni.",
+  "ready.optional": "Opsionale: shtoni Chrome, kompjuterin ose orën tuaj",
+  "ready.plan_why": "Kredite për AI-në e tafs-eve tuaja, çdo muaj.",
+  "ready.progress": "{done} nga {total} gati",
+  "ready.review": "Rishikoni",
+  "ready.title": "Përgatitni tafs",
+  "ready.watch": "Kërkoni diçka nga ora"
+}

@@ -1,0 +1,8 @@
+{
+  "plans.a_month_vat": "mesečno, sa PDV-om",
+  "plans.buy_web": "Kupite na kiff.dev",
+  "plans.choose_price": "Izaberite {plan} · {price} mesečno",
+  "plans.compare": "Uporedite planove",
+  "plans.per_thousand": "{price} za {thousand} kredita",
+  "plans.what_you_get": "Šta dobijate"
+}

@@ -1,0 +1,17 @@
+{
+  "ready.alerts_why": "Perquè sàpigues de seguida quan un taf necessita el teu sí.",
+  "ready.app": "Connecta la teva primera app",
+  "ready.app_why": "El teu helpdesk, botiga, correu o CRM: on hi ha la feina.",
+  "ready.card": "Signa la primera Card",
+  "ready.card_why": "Què fa el taf tot sol, què pregunta abans i què no fa mai.",
+  "ready.computer": "Afegeix l'ordinador",
+  "ready.job": "Explica a Coach la primera feina",
+  "ready.job_why": "Amb les teves paraules, o tria'n una de feta.",
+  "ready.leaves": "La llista surt d'Inici quan tots els passos estan fets, o quan l'amagues.",
+  "ready.optional": "Opcional: afegeix Chrome, l'ordinador o el rellotge",
+  "ready.plan_why": "Crèdits per a la IA dels teus taf, cada mes.",
+  "ready.progress": "{done} de {total} fets",
+  "ready.review": "Revisa",
+  "ready.title": "Prepara tafs",
+  "ready.watch": "Demana alguna cosa des del rellotge"
+}

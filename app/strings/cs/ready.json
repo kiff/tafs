@@ -1,0 +1,17 @@
+{
+  "ready.alerts_why": "Abyste hned věděli, kdy taf potřebuje vaše ano.",
+  "ready.app": "Připojte svou první aplikaci",
+  "ready.app_why": "Váš helpdesk, e-shop, e-mail nebo CRM: tam, kde je práce.",
+  "ready.card": "Podepište první Card",
+  "ready.card_why": "Co taf dělá sám, na co se nejdřív zeptá a co nikdy neudělá.",
+  "ready.computer": "Přidat počítač",
+  "ready.job": "Řekněte Coachovi první úkol",
+  "ready.job_why": "Vlastními slovy, nebo vyberte hotový.",
+  "ready.leaves": "Seznam zmizí z Domů, jakmile jsou všechny kroky hotové, nebo když ho skryjete.",
+  "ready.optional": "Volitelné: přidejte Chrome, počítač nebo hodinky",
+  "ready.plan_why": "Kredity pro AI vašich tafů, každý měsíc.",
+  "ready.progress": "Hotovo {done} z {total}",
+  "ready.review": "Zkontrolovat",
+  "ready.title": "Připravte tafs",
+  "ready.watch": "Požádejte o něco z hodinek"
+}

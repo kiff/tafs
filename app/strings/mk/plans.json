@@ -1,0 +1,8 @@
+{
+  "plans.a_month_vat": "месечно, со ДДВ",
+  "plans.buy_web": "Купи на kiff.dev",
+  "plans.choose_price": "Избери {plan} · {price} месечно",
+  "plans.compare": "Спореди планови",
+  "plans.per_thousand": "{price} за {thousand} кредити",
+  "plans.what_you_get": "Што добиваш"
+}

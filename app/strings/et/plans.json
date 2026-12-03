@@ -1,0 +1,8 @@
+{
+  "plans.a_month_vat": "kuus, käibemaksuga",
+  "plans.buy_web": "Osta kiff.dev-ist",
+  "plans.choose_price": "Vali {plan} · {price} kuus",
+  "plans.compare": "Võrdle pakette",
+  "plans.per_thousand": "{price} {thousand} krediidi eest",
+  "plans.what_you_get": "Mida saad"
+}
