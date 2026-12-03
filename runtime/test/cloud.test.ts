@@ -4782,6 +4782,27 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     }
   });
 
+  // View-only changes nothing of which version runs: not a switch begun (it stops the taf's runs, and can withdraw a held
+  // call), nor a version whose Card the owner already confirmed made live. Only a session that approves does either.
+  it("begins no switch and makes no version live from a view-only session, its Card confirmed or not", async () => {
+    const w = twoVersions();
+    w.account.drafts = { drf_v2: "draft" };
+    for (const token of ["ana_view", "ana_nomode"]) {
+      expect(await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token, body: { stop_blocking: true } })).toMatchObject({ status: 403, body: { code: "view_only" } });
+    }
+    expect(w.agents.calls.some((c) => c.startsWith("beginSwitch") || c.startsWith("cancelRun"))).toBe(false);
+    // The owner confirmed version 2's Card on the phone and didn't finish: a view-only device's Install doesn't finish it.
+    w.account.drafts = { drf_v2: "confirmed" };
+    for (const token of ["ana_view", "ana_nomode"]) {
+      expect(await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token })).toMatchObject({ status: 403, body: { code: "view_only" } });
+    }
+    expect(w.agents.calls).not.toContain(`switchVersion ${RAE} 2`);
+    expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(1);
+    // A session that approves does both.
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana" })).body).toEqual({ live: 2 });
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/1/switch`, { token: "ana_passkey" })).status).toBe(200);
+  });
+
   it("begins a switch, and the next read of the versions ends it once KIFF has the Card", async () => {
     const w = twoVersions();
     w.account.drafts = { drf_v2: "draft" };
@@ -5769,6 +5790,11 @@ describe("trying a version (kiff/tafs#173)", () => {
     // The phone confirmed it live, signed: KIFF ended the trial with it.
     w.account.drafts!.drf_v2 = { status: "confirmed", agent_id: "rae" };
     w.account.trials.drf_v2 = { status: "ended", ended_by: "install", calls: 2, held: 0, refused: 0 };
+    // Confirmed, and still never installed from a view-only device or a session with no approval mode.
+    for (const token of ["ana_view", "ana_nomode"]) {
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token })).body).toMatchObject({ code: "view_only" });
+    }
+    expect(w.agents.calls).not.toContain(`switchVersion ${RAE} 2`);
     const installed = await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana" });
     expect(installed).toMatchObject({ status: 200, body: { live: 2, ended: { why: "installed", calls: 2 } } });
     expect(w.agents.versions.get(`t_acme|${RAE}`)?.find((v) => v.live)?.n).toBe(2);
