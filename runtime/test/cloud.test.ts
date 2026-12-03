@@ -5300,7 +5300,15 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const w = world();
     w.agents.versions.set(`t_acme|${RAE}`, []);
     const coach = memoryCoach(() => w.now);
-    const deps = { ...depsOf(w), coach };
+    // planque's list of the profile connection's tools: what says whose a place's action is.
+    let driveTools: string[] | "down" = ["drive_upload_file_d1aa", "drive_list_files_d1aa"];
+    const asked: string[] = [];
+    const deps = { ...depsOf(w), coach, planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
+      asked.push(`${url} as ${(init?.headers as Record<string, string>).authorization}`);
+      if (url !== "https://planque.test/v1/accounts/t_acme/grants/grt_d1aa" || driveTools === "down") return new Response("{}", { status: 503 });
+      return new Response(JSON.stringify({ id: "grt_d1aa", status: "connected", tools: driveTools }), { status: 200 });
+    }) as Deps["fetch"] };
     const go = async (method: string, path: string, body?: unknown) => {
       const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: "Bearer ana_co" }, body: body === undefined ? undefined : JSON.stringify(body) }, deps);
       return { status: r.statusCode, body: JSON.parse(r.body || "{}") };
@@ -5332,13 +5340,19 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     // Its upload no longer on its Cards: refused again.
     w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }] } as Mandate];
     expect((await go("POST", `/v1/tafs/${RAE}/versions/${placed}/live`)).body.code).toBe("receipt_place_unsigned");
-    // A numbered tool with the profile's four letters: two connections share them, so which files can't be told.
-    const twin = await version(["app", { ...upload, action: "drive_upload_file_d1aa2" }]);
-    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }, { action: "drive_upload_file_d1aa2" }] } as Mandate];
-    const twinned = await go("POST", `/v1/tafs/${RAE}/versions/${twin}/live`);
-    expect(twinned.status).toBe(409);
-    expect(twinned.body).toMatchObject({ code: "receipt_place_unsigned", place: "drive" });
-    expect(twinned.body.error).toContain("shares its short name");
+    // The connection's only Drive: planque kept its upload's plain name, which is its own by planque's list.
+    const plain = await version(["app", { ...upload, action: "drive_upload_file" }]);
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }, { action: "drive_upload_file" }] } as Mandate];
+    driveTools = ["drive_upload_file"];
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${plain}/live`)).status).toBe(200);
+    expect(asked.at(-1)).toBe("https://planque.test/v1/accounts/t_acme/grants/grt_d1aa as Bearer ana_co");
+    // The same name when it's another connection's (this one's upload is suffixed): refused.
+    driveTools = ["drive_upload_file_d1aa"];
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${plain}/live`)).body).toMatchObject({ code: "receipt_place_unsigned", place: "drive" });
+    // planque that can't say whose it is refuses it rather than guess.
+    driveTools = "down";
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${plain}/live`)).status).toBe(503);
+    driveTools = ["drive_upload_file_d1aa"];
     // A paused pay Card: go-live refuses before anything switches (its Cards need restoring), and the place check
     // counts a paused pay as buying too, so neither lets it through.
     w.account.mandates = [{ id: "card_pay", subject: "rae", active: false, grants: [{ action: "browse_pay_h1" }] } as Mandate,

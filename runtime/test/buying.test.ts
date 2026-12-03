@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { HIDDEN } from "../src/cloud/brand.js";
-import { type BuyingProfile, BuyingRefusal, buyingKey, closeLine, type Closing, connectionTwinned, documentsPlaceUnsigned, keptInFilesLine, moneyOf, profileOf, sentLine } from "../src/cloud/buying.js";
+import { type BuyingProfile, BuyingRefusal, buyingKey, closeLine, type Closing, documentsPlaceUnsigned, keptInFilesLine, moneyOf, profileOf, sentLine } from "../src/cloud/buying.js";
 import type { VendorPlace } from "../src/cloud/places.js";
 import { type Deps, handle, type HTTPEvent } from "../src/cloud/handler.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -180,27 +180,27 @@ describe("Where a buying taf may file the shop's documents (receipt_place_unsign
   });
 
   it("files in a drive or an accounting app only through a place of that connection whose action its Cards grant", () => {
-    expect(documentsPlaceUnsigned(drive, true, [upload], [PAY, "DRIVE_UPLOAD_FILE_DRIV"])).toBeUndefined();
+    const DRIVE = ["drive_upload_file_driv", "drive_list_files_driv"];
+    expect(documentsPlaceUnsigned(drive, true, [upload], [PAY, "DRIVE_UPLOAD_FILE_DRIV"], DRIVE)).toBeUndefined();
     // No place, the action not on its Cards, another connection's place, or the pay itself as the place.
-    expect(documentsPlaceUnsigned(drive, true, [], [PAY, "drive_upload_file_driv"])).toBe("drive");
-    expect(documentsPlaceUnsigned(drive, true, [upload], [PAY])).toBe("drive");
-    expect(documentsPlaceUnsigned(drive, true, [{ ...upload, grant: "grt_drive2" }], [PAY, "drive_upload_file_driv"])).toBe("drive");
-    // A Card grants an action by name only: a place whose action is another connection's tool, granted by that name,
-    // never signs this connection's folder.
-    expect(documentsPlaceUnsigned(drive, true, [{ ...upload, action: "drive_upload_file_othr" }], [PAY, "drive_upload_file_othr"])).toBe("drive");
-    // By name alone a numbered tool reads as the connection's own; connectionTwinned refuses it before this is asked.
-    expect(documentsPlaceUnsigned(drive, true, [{ ...upload, action: "drive_upload_file_driv2" }], [PAY, "drive_upload_file_driv2"])).toBeUndefined();
-    expect(documentsPlaceUnsigned(drive, true, [{ ...upload, action: "drive_upload_file" }], [PAY, "drive_upload_file"])).toBe("drive");
-    // Two connections whose ids share the four letters: the tail can't tell their tools apart, so the place is refused.
-    expect(connectionTwinned(drive, [PAY, "drive_upload_file_driv"])).toBe(false);
-    expect(connectionTwinned(drive, [PAY, "drive_upload_file_driv", "drive_upload_file_driv2"])).toBe(true);
-    expect(connectionTwinned(drive, ["drive_upload_file_driv2"])).toBe(true);
-    expect(connectionTwinned(drive, ["drive_upload_file_othr2"])).toBe(false);
-    expect(connectionTwinned(profile({ kind: "files" }), ["drive_upload_file_driv2"])).toBe(false);
-    expect(documentsPlaceUnsigned(profile({ kind: "drive", connection: "grt_h1", folder: "x" }), true, [{ ...upload, grant: "grt_h1", action: PAY }], [PAY])).toBe("drive");
+    expect(documentsPlaceUnsigned(drive, true, [], [PAY, "drive_upload_file_driv"], DRIVE)).toBe("drive");
+    expect(documentsPlaceUnsigned(drive, true, [upload], [PAY], DRIVE)).toBe("drive");
+    expect(documentsPlaceUnsigned(drive, true, [{ ...upload, grant: "grt_drive2" }], [PAY, "drive_upload_file_driv"], DRIVE)).toBe("drive");
+    // A Card grants an action by name only: the place's action must be one of this connection's tools as planque
+    // lists them, whatever its name looks like.
+    expect(documentsPlaceUnsigned(drive, true, [{ ...upload, action: "drive_upload_file_othr" }], [PAY, "drive_upload_file_othr"], DRIVE)).toBe("drive");
+    expect(documentsPlaceUnsigned(drive, true, [{ ...upload, action: "drive_upload_file_driv2" }], [PAY, "drive_upload_file_driv2"], DRIVE)).toBe("drive");
+    expect(documentsPlaceUnsigned(drive, true, [upload], [PAY, "drive_upload_file_driv"])).toBe("drive");
+    // planque keeps a tool's plain name until another connection holds it: one Drive connection's upload is
+    // drive_upload_file, its own, though "_file" reads like a connection's four letters.
+    expect(documentsPlaceUnsigned(drive, true, [{ ...upload, action: "drive_upload_file" }], [PAY, "drive_upload_file"], ["drive_upload_file"])).toBeUndefined();
+    expect(documentsPlaceUnsigned(drive, true, [{ ...upload, action: "drive_upload_file" }], [PAY, "drive_upload_file"], DRIVE)).toBe("drive");
+    // Two connections whose ids share four letters: each one's numbered tools are its own, by planque's list.
+    expect(documentsPlaceUnsigned(drive, true, [{ ...upload, action: "drive_upload_file_driv2" }], [PAY, "drive_upload_file_driv2"], ["drive_upload_file_driv2"])).toBeUndefined();
+    expect(documentsPlaceUnsigned(profile({ kind: "drive", connection: "grt_h1", folder: "x" }), true, [{ ...upload, grant: "grt_h1", action: PAY }], [PAY], [PAY])).toBe("drive");
     const app = profile({ kind: "accounting", connection: "grt_books" });
-    expect(documentsPlaceUnsigned(app, true, [books], [PAY, "books_attach_receipt_book"])).toBeUndefined();
-    expect(documentsPlaceUnsigned(app, true, [upload], [PAY, "drive_upload_file_driv"])).toBe("accounting");
+    expect(documentsPlaceUnsigned(app, true, [books], [PAY, "books_attach_receipt_book"], ["books_attach_receipt_book"])).toBeUndefined();
+    expect(documentsPlaceUnsigned(app, true, [upload], [PAY, "drive_upload_file_driv"], ["books_attach_receipt_book"])).toBe("accounting");
   });
 
   it("hands them to another taf only when that taf is one of the version's places", () => {

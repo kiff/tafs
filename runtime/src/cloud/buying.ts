@@ -15,7 +15,7 @@
  * where its document was filed, and the Record's closing line, with KIFF's amount written from minor units.
  */
 import { HIDDEN } from "./brand.js";
-import { addressOf, type CardAddress, connectionTail, grantSuffix, isCheckoutPay } from "./rules.js";
+import { addressOf, type CardAddress, isCheckoutPay } from "./rules.js";
 import type { VendorPlace } from "./places.js";
 import type { CoachStore } from "./coach.js";
 
@@ -258,34 +258,22 @@ export function keptInFilesLine(place: string): string {
  * version's places, so the owner signed it with the version.
  * - Files: the taf's own, nothing to grant, never a company's alone.
  * - A drive folder or an accounting app: an action place of that connection whose action is granted on the taf's
- *   Cards, other than the pay. A Card's grant names an action, not a connection, so the action must also be that
- *   connection's own: planque names a connection's tools with its four letters or digits at the end (`toolKey`,
- *   `numberedKey`; rules.ts's `connectionTail`), so a grant of another connection's tool by the same name never signs it.
+ *   Cards, other than the pay. A Card's grant names an action, not a connection, so the action must also be one of
+ *   that connection's own tools, as planque lists them for it (`connectionTools`): planque keeps a tool's plain name
+ *   until another connection holds it, so a name alone can't say whose it is (`drive_upload_file` could end in a
+ *   connection's four letters, and two connections can share them).
  * - Another taf: a taf place for that taf, which files under its own Card.
  * No profile kept names no place, so nothing is refused: the run keeps what it files in Files and says so.
  */
-/**
- * Whether two of the account's connections may share the profile's connection's four letters or digits, so its tools
- * can't be told from another's by name: planque numbers a tool (`numberedKey`, `…_driv2`) only when its job and those
- * four were already taken by another connection. Any numbered name with them among the taf's tools, its Cards' grants
- * or the version's places says so, and the place is refused rather than guessed (fails closed; rare).
- */
-export function connectionTwinned(profile: BuyingProfile | undefined, names: readonly string[]): boolean {
-  const d = profile?.documents_to;
-  if (!d || (d.kind !== "drive" && d.kind !== "accounting")) return false;
-  const own = grantSuffix(d.connection);
-  return own !== "" && names.some((n) => /\d$/.test(n) && connectionTail(n.trim().toLowerCase()) === own);
-}
-
-export function documentsPlaceUnsigned(profile: BuyingProfile | undefined, company: boolean, places: readonly VendorPlace[], cardActions: readonly string[]): DocumentsPlace["kind"] | undefined {
+export function documentsPlaceUnsigned(profile: BuyingProfile | undefined, company: boolean, places: readonly VendorPlace[], cardActions: readonly string[], connectionTools: readonly string[] = []): DocumentsPlace["kind"] | undefined {
   const fold = (a: string) => a.trim().toLowerCase();
   if (!profile || !cardActions.some((a) => isCheckoutPay({ tool: a }))) return undefined;
   const d = profile.documents_to;
   if (d.kind === "files") return company ? "files" : undefined;
   if (d.kind === "taf") return places.some((p) => p.place === "taf" && p.taf === d.taf) ? undefined : "taf";
   const granted = new Set(cardActions.map(fold));
-  const own = grantSuffix(d.connection);
-  const signed = places.some((p) => p.place === "action" && p.grant === d.connection && own !== "" && connectionTail(fold(p.action)) === own
+  const own = new Set(connectionTools.map(fold));
+  const signed = places.some((p) => p.place === "action" && p.grant === d.connection && own.has(fold(p.action))
     && granted.has(fold(p.action)) && !isCheckoutPay({ tool: p.action }));
   return signed ? undefined : d.kind;
 }
