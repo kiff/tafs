@@ -9600,6 +9600,9 @@ async function ready(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<Re
       return Array.isArray(ids) && ids.length > 0;
     }),
   ]);
+  // The activation board counts accounts by each step's state from these lines (docs/ready.md): the account's id and the
+  // states alone, never the person, a device or anything the steps read.
+  console.log(JSON.stringify({ event: "ready", tenant: me.tenantID, plan, alerts, app, job, card, chrome, computer, watch }));
   return readyAnswer({ plan, alerts, app, job, card, chrome, computer, watch });
 }
 

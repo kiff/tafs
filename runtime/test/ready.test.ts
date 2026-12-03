@@ -155,6 +155,20 @@ describe("GET /v1/ready", () => {
     expect((await ready({}, "stranger")).status).toBe(401);
   });
 
+  it("logs one line for the activation board: the account and the states, nothing of the person", async () => {
+    const lines: string[] = [];
+    const log = console.log;
+    console.log = (...a: unknown[]) => { lines.push(a.map(String).join(" ")); };
+    try {
+      await ready({ kind: "solo", pushDevices: [{ subject: "u_ana" }], devices: ["macos"] });
+    } finally {
+      console.log = log;
+    }
+    const ready_ = lines.map((l) => { try { return JSON.parse(l) as Record<string, unknown>; } catch { return {}; } }).filter((l) => l.event === "ready");
+    expect(ready_).toEqual([{ event: "ready", tenant: "t_acme", plan: "done", alerts: "done", app: "todo", job: "todo", card: "todo", chrome: "todo", computer: "done", watch: "todo" }]);
+    expect(lines.join("\n")).not.toContain("u_ana");
+  });
+
   it("left counts unknown as not done", () => {
     const all = Object.fromEntries(READY_STEPS.map((s) => [s, "done"])) as Parameters<typeof readyAnswer>[0];
     expect(readyAnswer({ ...all, plan: "unknown", watch: "unknown" }).left).toBe(1);
