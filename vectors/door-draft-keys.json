@@ -60,6 +60,7 @@
     { "name": "a field's name with a braille blank", "set": { "/body/draft/fields/0/name": "order\u2800" }, "ok": false },
     { "name": "a job with a combining grapheme joiner", "set": { "/body/draft/job": "Check\u034f the return" }, "ok": false },
     { "name": "a name with England's flag, written with tag characters (Cf)", "set": { "/body/draft/name": "Order \ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f" }, "ok": false },
+    { "name": "a kind with a lone surrogate: no app may fail on it, only refuse it", "set": { "/body/kind": "api\ud800" }, "ok": false },
     { "name": "a name in Korean: Hangul letters draw", "set": { "/body/draft/name": "\uc8fc\ubb38 \uc2dc\uc2a4\ud15c" }, "ok": true },
     { "name": "a name with France's flag, written with regional indicators", "set": { "/body/draft/name": "Order system \ud83c\uddeb\ud83c\uddf7" }, "ok": true }
   ]
