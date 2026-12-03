@@ -170,10 +170,10 @@
   }
 
   // Query parameters that carry a credential, by name, compared after percent-decoding.
-  const CREDENTIAL_PARAMS = /^(token|access_token|id_token|refresh_token|auth|authorization|code|state|signature|sig|key|api_key|apikey|password|pass|pwd|pw|secret|session|sessionid|sid|otp|x-amz-signature|x-amz-credential|x-goog-signature)$/i;
+  const CREDENTIAL_PARAMS = /^(token|access_token|id_token|refresh_token|auth|authorization|code|state|signature|sig|key|api_key|apikey|password|pass|pwd|pw|pin|secret|session|sessionid|sid|otp|x-amz-signature|x-amz-credential|x-goog-signature)$/i;
   // And one whose name carries a credential word anywhere in it (reset_token, jwt, x_api_key, client_secret,
   // code_verifier, SAMLResponse): planque's `credentialInName` (internal/browser) matches the same.
-  const CREDENTIAL_IN_NAME = /(token|secret|passw(or)?d|jwt|api[_-]?key|auth[_-]?(key|code)|private[_-]?key|verifier|ticket|saml|credential|nonce|login[_-]?hash|signature|session|otp)/i;
+  const CREDENTIAL_IN_NAME = /((?:^|[_-])key(?:$|[_-])|magic|bearer|refresh|hmac|hash|token|secret|passw(or)?d|jwt|api[_-]?key|auth[_-]?(key|code)|private[_-]?key|verifier|ticket|saml|credential|nonce|login[_-]?hash|signature|session|otp)/i;
   // A fragment that carries a token is dropped whole.
   const CREDENTIAL_FRAGMENT = /(access_token|id_token|token|code)=/i;
 
