@@ -10,7 +10,7 @@ const ANA = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilitie
 
 const ABOUT = "GET /v1/ready (tafs cloud): the Get tafs ready checklist for the person asking, in the order the apps draw it. " +
   "Each step's id is one of plan (the account has a plan; a trial isn't one), alerts (a device of this person has alerts on), app (the account has an app connected), " +
-  "job (the account has a taf Coach finished setting up), card (the account has an active Card other than Coach's own), and the optional chrome (this person paired Chrome), " +
+  "job (the account has a taf Coach finished setting up), card (the account has an active Card other than Coach's own and a trial's), and the optional chrome (this person paired Chrome), " +
   "computer (this person paired a computer) and watch (this person has asked something from a watch). " +
   "state is done, todo or unknown: unknown when the record that answers it couldn't be read, never done, and an app draws it as todo. " +
   "optional is true on a step that isn't counted, absent otherwise. left is how many steps that aren't optional aren't done (unknown counts as not done). " +
