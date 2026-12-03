@@ -76,10 +76,14 @@ protocol StoreFront: AnyObject {
     /// account `accountToken` names (`Transaction.currentEntitlements`, its `appAccountToken`): before a plan change, so
     /// another Apple Account never starts a second subscription beside the one that bills.
     func holds(_ product: String, accountToken: UUID) async -> Bool
+    /// The App Store's storefront now, as StoreKit gives it (`Storefront.current`, three letters), or nil: for the test
+    /// builds' store line only.
+    func storefrontCountry() async -> String?
 }
 
 extension StoreFront {
     func storefronts() -> AsyncStream<String> { AsyncStream { $0.finish() } }
+    func storefrontCountry() async -> String? { nil }
 }
 
 /// Buying Solo and task packs in the app, through the App Store.
@@ -97,6 +101,11 @@ final class Purchases: ObservableObject {
     @Published private(set) var confirming = false
     /// A Restore under way: no purchase starts meanwhile either.
     @Published private(set) var restoring = false
+    /// In a test build only (TestFlight, Xcode: `showsStoreRead`), what StoreKit gave at the last read: its storefront
+    /// and each product's currency, then the storefront again after a sheet. It shows where a price on a card came from
+    /// when the sheet charges in another currency (3 Dec, 5027: "$" on the cards, "€" on the sheet). Never in a release.
+    @Published private(set) var storeRead: String?
+    var showsStoreRead = false
 
     /// Whether a purchase, its confirming or a Restore is under way: every purchase control waits.
     var busy: Bool { buying != nil || confirming || restoring }
@@ -167,6 +176,21 @@ final class Purchases: ObservableObject {
         let returned = Set(read.map(\.id))
         for id in wanted where !returned.contains(id) { products[id] = nil }
         for p in read { products[p.id] = p }
+        if showsStoreRead { storeRead = Self.storeLine(storefront: await front.storefrontCountry(), products: read) }
+    }
+
+    func noteStorefrontAfterSheet() async {
+        let after = await front.storefrontCountry()
+        storeRead = (storeRead.map { $0 + " · " } ?? "") + "after sheet \(after ?? "none")"
+    }
+
+    /// The test builds' store line: "Storefront FRA · solo.monthly EUR · credits.500 EUR", each product by its id
+    /// without "bot.tafs.".
+    nonisolated static func storeLine(storefront: String?, products: [StoreProduct]) -> String {
+        let each = products.sorted { $0.id < $1.id }.map { p in
+            "\(p.id.hasPrefix("bot.tafs.") ? String(p.id.dropFirst("bot.tafs.".count)) : p.id) \(p.currencyCode ?? "?")"
+        }
+        return (["Storefront \(storefront ?? "none")"] + each).joined(separator: " · ")
     }
 
     /// The storefront changed: every price shown is dropped at once, so none from the old one
@@ -185,6 +209,8 @@ final class Purchases: ObservableObject {
     func buy(_ id: String, accountToken: UUID, requestID: String? = nil) async -> PurchaseOutcome {
         buying = id
         defer { buying = nil }
+        // Test builds only: whatever the sheet ends in, the storefront after it, beside the one the cards were read under.
+        defer { if showsStoreRead { Task { await self.noteStorefrontAfterSheet() } } }
         do {
             let (purchase, pending) = try await front.purchase(id, accountToken: accountToken)
             guard let purchase else { return pending ? .pending : .cancelled }
@@ -287,6 +313,8 @@ final class AppStoreFront: StoreFront {
         }
         return out
     }
+
+    func storefrontCountry() async -> String? { await Storefront.current?.countryCode }
 
     func purchase(_ id: String, accountToken: UUID) async throws -> (StorePurchase?, pending: Bool) {
         if loaded[id] == nil { _ = try await products([id]) }

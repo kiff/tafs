@@ -52,6 +52,9 @@ final class FakeStore: StoreFront {
     func storefronts() -> AsyncStream<String> { AsyncStream { self.fronts = $0 } }
     /// The App Store's storefront changes, as when a TestFlight build buys with another country's account.
     func switchStorefront(to id: String) { fronts?.yield(id) }
+    /// `Storefront.current`'s country, as the test sets it.
+    var country: String?
+    func storefrontCountry() async -> String? { country }
 }
 
 @MainActor
@@ -169,6 +172,25 @@ final class PurchasesTests: XCTestCase {
     private static let solo = "bot.tafs.solo.monthly", pack = "bot.tafs.credits.500"
     private static func priced(_ id: String, _ price: String) -> StoreProduct {
         StoreProduct(id: id, displayName: id, displayPrice: price, subscription: id == solo ? .init(period: "month") : nil)
+    }
+
+    /// A test build's store line (TestFlight, 3 Dec, 5027): the storefront StoreKit read the products under, and each
+    /// product's currency, then the storefront after a sheet. A release build (`showsStoreRead` off) has none.
+    func testATestBuildShowsTheStorefrontAndCurrenciesTheCardsWereReadUnder() async {
+        let (p, store) = purchases(recording: StoreLog())
+        store.country = "USA"
+        store.sold = [StoreProduct(id: Self.solo, displayName: "Solo", displayPrice: "$9.99", price: 9.99, currencyCode: "USD"),
+                      StoreProduct(id: Self.pack, displayName: "500", displayPrice: "$4.99", price: 4.99, currencyCode: "USD")]
+        await p.load([Self.solo, Self.pack])
+        XCTAssertNil(p.storeRead, "a release build shows no store line")
+        p.showsStoreRead = true
+        await p.load([Self.solo, Self.pack])
+        XCTAssertEqual(p.storeRead, "Storefront USA · credits.500 USD · solo.monthly USD")
+        store.country = "FRA"
+        _ = await p.buy(Self.solo, accountToken: UUID())
+        for _ in 0..<100 where p.storeRead?.contains("after sheet") != true { await Task.yield() }
+        XCTAssertEqual(p.storeRead, "Storefront USA · credits.500 USD · solo.monthly USD · after sheet FRA")
+        XCTAssertEqual(Purchases.storeLine(storefront: nil, products: []), "Storefront none")
     }
 
     /// Plan & usage reads the prices each time it opens, not once a session: an iPad (26 Nov) showed "9,99 $US"

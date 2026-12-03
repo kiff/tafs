@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 import UserNotifications
 
 @main
@@ -65,6 +66,12 @@ struct TafsApp: App {
                     Routes.shared.onOpen = { [weak model] destination in model?.open(destination) }
                     // From launch: renewals, refunds and purchases made elsewhere reach KIFF.
                     model.purchases.start()
+                    // TestFlight and Xcode builds show the store line under the plan cards; the App Store's never do.
+                    Task {
+                        if case .verified(let app)? = try? await AppTransaction.shared, app.environment != .production {
+                            model.purchases.showsStoreRead = true
+                        }
+                    }
                     await model.restore()
                     // A drive this phone left on when it closed is over (docs/drive.md).
                     await model.endLeftoverDrive()

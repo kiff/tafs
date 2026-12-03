@@ -45,6 +45,12 @@ struct PlanCards: View {
             if let line = offering.words.renews {
                 Text(verbatim: line).scaledFont(13).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
             }
+            // Test builds only (`Purchases.showsStoreRead`): where the cards' prices came from.
+            if let read = purchases.storeRead {
+                Text(verbatim: read).font(.caption2.monospaced()).foregroundColor(Theme.dim)
+                    .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+                    .accessibilityIdentifier("plans.storeRead")
+            }
         }
     }
 
