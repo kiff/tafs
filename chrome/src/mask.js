@@ -203,7 +203,9 @@
   const PATH_SHORT_KEY = /^[A-Za-z0-9_-]{16,}$/;
   const PATH_JWT = /^eyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]*$/;
   const PATH_ONE_TIME = /(reset|magic|verify|confirm|activate|invite|token|login|password)/i;
-  const PATH_RUN = /[A-Za-z0-9]{20,}/;
+  const PATH_WORD = /^(?:[A-Z]?[a-z]*|[0-9]+|[A-Z]+|[0-9]+[A-Za-z]{1,3}|[A-Z]{1,4}[0-9]{1,4})$/;
+  // A slug: every part between - and _ shaped as a word (Blue, 12, QLED, 4K, PS5). A random key's parts mix cases and digits.
+  const slug = (seg) => seg.split(/[-_]/).filter(Boolean).every((p) => PATH_WORD.test(p));
   const PATH_EXT = /^(.+)\.[A-Za-z0-9]{1,5}$/;
 
   function pathKey(seg, prev) {
@@ -213,8 +215,8 @@
     if (ext) seg = ext[1];
     if (PATH_HEX.test(seg)) return true;
     if (UUID.test(seg) || !/[0-9]/.test(seg)) return false;
-    // A long base64url run with both cases, unbroken for 20 or more: a title-case slug (Blue-Pen-Set-12-Pack) has none.
-    if (PATH_BASE64.test(seg) && /[A-Z]/.test(seg) && /[a-z]/.test(seg) && PATH_RUN.test(seg)) return true;
+    // Long base64url with both cases, unless it's a slug.
+    if (PATH_BASE64.test(seg) && /[A-Z]/.test(seg) && /[a-z]/.test(seg) && !slug(seg)) return true;
     return PATH_ONE_TIME.test(prev) && PATH_SHORT_KEY.test(seg);
   }
 
