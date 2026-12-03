@@ -5,6 +5,7 @@
  * they hold every write. Anything unread or unknown counts as widening, so the fingerprint is asked.
  */
 import type { AgentDefinition } from "./agents.js";
+import { isGuard } from "./rules.js";
 
 /** words: only its instructions change; narrow: its Card draft widens nothing in force (KIFF's own read); widen: the rest. */
 export type ChangeKind = "words" | "narrow" | "widen";
@@ -100,8 +101,9 @@ export function cardsHoldEveryWrite(cards: readonly CardInForce[] | undefined, t
 function holdsEveryCall(card: CardInForce): boolean {
   const counts = (Array.isArray(card.aggregates) ? card.aggregates : []).filter((a) => fold((a as { quantity?: unknown }).quantity) === "count" && !(a as { per?: unknown }).per);
   if (!counts.some((a) => (a as { limit?: unknown }).limit === 0)) return false;
-  // The room now, extra room included: a count line above 0 lets a call run.
-  const room = (Array.isArray(card.limits) ? card.limits : []).filter((l) => fold((l as { quantity?: unknown }).quantity) === "count");
+  // The room now, extra room included: a count line above 0 lets a call run. KIFF's safety ceiling beside a count of 0
+  // lets none: the 0 binds first.
+  const room = (Array.isArray(card.limits) ? card.limits : []).filter((l) => fold((l as { quantity?: unknown }).quantity) === "count" && !isGuard(l));
   return !room.some((l) => { const limit = (l as { limit?: unknown }).limit; return typeof limit !== "number" || limit > 0; });
 }
 

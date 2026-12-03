@@ -7098,7 +7098,7 @@ async function payShapeHolds(event: HTTPEvent, n: number, draftID: string, deps:
   const off = payShapeOff(read);
   if (!off) return;
   const its = n ? `version ${n}'s Card` : "this version's Card";
-  const how = `A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchase.purchases_per_hour), and its Card's only total is KIFF's count (count, ${KIFF_COUNT_A_DAY}, calendar_day, no per): the checkout's describe and its pay are each a call under that Card.`;
+  const how = `A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchase.purchases_per_hour), and its Card's only total is KIFF's count (count, ${KIFF_COUNT_A_DAY}, calendar_day, origin "guard", no per): the checkout's describe and its pay are each a call under that Card.`;
   const what = off.kind === "per_action_max"
     ? `${its} gives "${off.tool}" a per_action_max, and a pay declares no amount (KIFF counts the checkout's signed total).`
     : `${its} covering "${off.tool}" has a total of ${off.limit} on ${off.quantity} per ${off.window || "no window"}${off.per ? ` for each ${off.per}` : ""}.`;

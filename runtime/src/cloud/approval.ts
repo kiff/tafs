@@ -1,5 +1,5 @@
 import { coveredDoorTool } from "./doors/send.js";
-import { grantSuffix, isCheckoutPay, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection } from "./rules.js";
+import { grantSuffix, isCheckoutPay, isGuard, kiffsOwnCount, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, readsCountDropped, rulesMismatch, rulesUnnamedFigures, rulesUnsaid, type RulesAgreement, unpinnedConnection } from "./rules.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
 /**
  * An approval card's outcome is tafs cloud's to decide (kiff/tafs#413). The
@@ -125,7 +125,7 @@ export function rulesFirstAnswer(answer: string): boolean {
  * no day's total, Coach drafted the held Card with none, KIFF refused it, and Coach told the owner KIFF couldn't hold
  * "ask past €5 a refund, refuse past €50 a day", which the owner then changed to refuse past €5.
  */
-export const KIFFS_OWN_TOTAL = `A held per-action limit's Card keeps one total, KIFF's own count, never the owner's: quantity "count", limit ${KIFF_COUNT_A_DAY}, window "calendar_day", no per. The day's total goes once, on the refused Card. Those two Cards hold the owner's rules as agreed: never tell them KIFF can't, and never ask them to change a rule for it.`;
+export const KIFFS_OWN_TOTAL = `A held per-action limit's Card keeps one total, KIFF's own count, never the owner's: quantity "count", limit ${KIFF_COUNT_A_DAY}, window "calendar_day", origin "guard", no per. The day's total goes once, on the refused Card. Those two Cards hold the owner's rules as agreed: never tell them KIFF can't, and never ask them to change a rule for it.`;
 /** A count_on_amount refusal's: the count was never the owner's, so Coach drops it without asking them again. */
 export const COUNT_NEVER_A_RULE = "A count of calls on a tool with an amount limit is never one of the owner's rules: drop it without asking them.";
 
@@ -332,7 +332,7 @@ function payAnswer(off: PayOff, W: ReturnType<typeof approvalWords>): Decision &
       return { outcome: "answered", answer: `failed: the rules the owner agreed give "${off.tool}" ${l.limit} on ${l.quantity} per ${l.window || "no window"}${per}, which a pay's purchase rule can't hold: it holds each purchase's amount, a day's amount, and the purchases a day or in any hour. Ask the owner which of those they want instead, show the rules again with it, and draft once they tap agree. Never put it in the taf's instructions. ${MONEY_NEVER_CANT}`, note: W.rulesFigures(off.tool), code: "pay_rules_unheld" };
     }
     case "total":
-      return { outcome: "answered", answer: `failed: a Card covering "${off.tool}" has a total of ${off.limit} on ${off.quantity} per ${off.window}. A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchases_per_hour), and its Card's only total is KIFF's count (count, ${KIFF_COUNT_A_DAY}, calendar_day). Draft it again that way, and change nothing else.`, note: W.rulesFigures(off.tool), code: "pay_total" };
+      return { outcome: "answered", answer: `failed: a Card covering "${off.tool}" has a total of ${off.limit} on ${off.quantity} per ${off.window}. A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchases_per_hour), and its Card's only total is KIFF's count (count, ${KIFF_COUNT_A_DAY}, calendar_day, origin "guard"). Draft it again that way, and change nothing else.`, note: W.rulesFigures(off.tool), code: "pay_total" };
     case "within_limits":
       return { outcome: "answered", answer: `failed: the rules the owner agreed let "${off.tool}" buy within its limits without asking, and KIFF's Card doesn't show a purchase rule's limits yet, so the owner would sign them unseen. Ask the owner whether each purchase asks them first: if yes, show the rules again with every purchase asking (a count of 0 a calendar day that asks), and draft its purchase rule with mode "ask_each_time". Never put a limit in the taf's instructions instead. ${MONEY_NEVER_CANT}`, note: W.rulesFigures(off.tool), code: "pay_within_limits" };
     case "purchase":
@@ -379,7 +379,8 @@ async function moneyChecked(grant: ApprovalGrant, others: ApprovalGrant[], draft
  * sum over any window) and also count by its calls (count, a limit above 0), on the same Card or another. A count of 0
  * (each call asks the owner, as on demand) is kept, as is a count on a read. A count per item is kept only in the
  * shape of the owner's limit for each item ("one invoice per order, ever"): lifetime or rolling_7d, per the tool's own
- * resource_argument. KIFF's own count, the only total of a held Card, is never the owner's and is kept (kiffsOwnCount).
+ * resource_argument. KIFF's own count, the only total of a held Card, is never the owner's and is kept (kiffsOwnCount), as
+ * is any total KIFF marks as its safety ceiling (isGuard).
  * The tool is named as the connection titles it, with the count's limit, window and item.
  */
 export function countOnAmountWrite(grant: ApprovalGrant, cards: unknown[]): { tool: string; limit: number; window: string; per?: string; held?: true } | undefined {
@@ -407,7 +408,7 @@ export function countOnAmountWrite(grant: ApprovalGrant, cards: unknown[]): { to
       // A held Card with each call's limit: the count in its place is KIFF's own, which Coach hears (KIFFS_OWN_TOTAL).
       const held = eachCall && fold(card.on_exceed) !== "refuse" ? { held: true as const } : {};
       for (const a of aggregates) {
-        if (kiffsOwnCount(cards, card, a)) continue;
+        if (isGuard(a) || kiffsOwnCount(cards, card, a)) continue;
         if (fold(a.quantity).startsWith("sum(")) amount = true;
         const limit = typeof a.limit === "number" ? a.limit : 0;
         if (count || fold(a.quantity) !== "count" || limit <= 0) continue;

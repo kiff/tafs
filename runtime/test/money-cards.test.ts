@@ -29,7 +29,7 @@ const limitsCard = (day: Record<string, unknown> = { quantity: "sum(amount)", li
   grants: [{ action: "create_refund", per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [day], on_exceed: "refuse" });
 const holdCard = (grant: Record<string, unknown>, aggregates: unknown[]) => ({ id: `${AGENT}-hold`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund", ...grant }], aggregates, on_exceed: "owner" });
 const cap = (max: number) => ({ per_action_max: [{ quantity: "sum(amount)", max }] });
-const kiffsCount = { quantity: "count", limit: 10000, window: "calendar_day" };
+const kiffsCount = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
 
 /** Coach's drafts as it submitted them (kiff_draft), by seq, with the rules agreed when it did, and what answered. */
 const DRAFTS: Array<{ seq: number; rules: string; cards: unknown[]; answered: string }> = [
@@ -217,6 +217,30 @@ describe("a draft's money Cards are the built ones, compared on what limits them
     off([REFUSED]);
     off([REFUSED, HELD, HELD]);
     off([REFUSED, { ...HELD, grants: [...HELD.grants, { action: "list_charges" }] }]);
+  });
+
+  // Card counts 1c: KIFF's count on a held Card is drafted as KIFF marks its own ceiling. Drafted with no origin, or as
+  // the owner's, KIFF stores it as theirs, and the Card's lines show 10,000 refunds a day as a limit they set.
+  it("KIFF's count on a held Card is KIFF's (origin guard): with no origin, the owner's, or any other, it isn't the built one", () => {
+    const split: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "ask" }, { quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }, ...reads];
+    const built = cardsFromRules([stripe], split, AGENT)[0]!;
+    const [refused, held] = "cards" in built ? built.cards : [];
+    expect(held!.aggregates).toEqual([{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }]);
+    const drafted = (origin?: unknown) => moneyCardsOff([stripe], [readsCard, refused, { ...held, aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", ...(origin === undefined ? {} : { origin }) }] }], split, AGENT);
+    expect(drafted("guard")).toBeUndefined();
+    for (const origin of [undefined, "owner", "Guard", " guard", "kiff"]) expect(drafted(origin), String(origin)).toMatchObject({ action: "create_refund", cards: [refused, held] });
+    // The owner's own figure stays theirs: a guard mark on it isn't the Card the rules give either.
+    expect(moneyCardsOff([stripe], [readsCard, { ...refused, aggregates: [{ ...refused!.aggregates[0], origin: "guard" }] }, held], split, AGENT)).toMatchObject({ action: "create_refund" });
+    expect(moneyCardsOff([stripe], [readsCard, { ...refused, aggregates: [{ ...refused!.aggregates[0], origin: "owner" }] }, held], split, AGENT)).toBeUndefined();
+  });
+
+  // A total KIFF marks as its safety ceiling is never the owner's count beside an amount, on whichever Card it sits.
+  it("a count KIFF marks as its ceiling is never counted beside the amount (countOnAmountWrite)", () => {
+    const day = { quantity: "sum(amount)", limit: 5000, window: "calendar_day" };
+    const refusing = (count: Record<string, unknown>) => [readsCard, { ...limitsCard(day), aggregates: [day, count] }];
+    expect(countOnAmountWrite(stripe, refusing(kiffsCount))).toBeUndefined();
+    const { origin: _, ...plain } = kiffsCount;
+    expect(countOnAmountWrite(stripe, refusing(plain))).toMatchObject({ limit: 10000, window: "calendar_day" });
   });
 });
 
