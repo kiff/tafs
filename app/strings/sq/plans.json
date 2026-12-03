@@ -1,8 +1,12 @@
 {
   "plans.buy_web": "Blini në kiff.dev",
+  "plans.choose": "Zgjidhni {plan}",
   "plans.choose_price": "Zgjidhni {plan} · {price} në muaj",
   "plans.compare": "Krahasoni planet",
   "plans.current": "Plani aktual",
+  "plans.everything_in": "Gjithçka nga {plan}, plus:",
+  "plans.not_available": "Nuk ofrohet këtu tani.",
+  "plans.not_available_app_store": "{plan} nuk ofrohet tani nga App Store.",
   "plans.per_thousand": "{price} për {thousand} kredite",
   "plans.what_you_get": "Çfarë merrni"
 }

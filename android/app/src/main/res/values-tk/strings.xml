@@ -244,6 +244,7 @@
     <string name="billing_pending_credits">Satyn alma tassyklama garaşýar. Ol gutarandan soň kreditleriňiz goşulýar.</string>
     <string name="billing_plan_could_not_read_kiff">Meýilnama KIFF-den okalyp bilinmedi: %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s %3$s bahadan bir %2$s abunadyr, Apple hasabyňyzdan alynýar. Ol siz ýatyrýançaňyz her %4$s täzelenýär.</string>
+    <string name="billing_plans_could_not_read">Meýilnamalar okalyp bilinmedi: %1$s</string>
     <string name="billing_play_cant_sell">Google Play bu telefonda satyp bilmeýär, şonuň üçin bu ýerde hiç zat satyn alyp bolmaýar.</string>
     <string name="billing_play_couldnt_open">Google Play satyn almany açyp bilmedi.</string>
     <string name="billing_play_couldnt_read">Google Play okalyp bilinmedi.</string>
@@ -1827,9 +1828,13 @@
     <string name="people_uses">%1$s ulanýar</string>
     <string name="people_uses_none">Heniz hiç bir taf ulanmaýar</string>
     <string name="plans_buy_web">kiff.dev-de satyn alyň</string>
+    <string name="plans_choose">%1$s saýlaň</string>
     <string name="plans_choose_price">%1$s saýlaň · aýda %2$s</string>
     <string name="plans_compare">Meýilnamalary deňeşdiriň</string>
     <string name="plans_current">Häzirki meýilnama</string>
+    <string name="plans_everything_in">%1$s meýilnamasyndaky ähli zat, üstesine:</string>
+    <string name="plans_not_available">Häzir bu ýerde elýeterli däl.</string>
+    <string name="plans_not_available_app_store">%1$s häzir App Store-dan elýeterli däl.</string>
     <string name="plans_per_thousand">her %2$s kredit üçin %1$s</string>
     <string name="plans_what_you_get">Näme alýarsyňyz</string>
     <string name="purchase_unreadable">Bu satyn alşy okap bolmaýar, şonuň üçin ony tassyklap bolmaýar.</string>
@@ -2690,6 +2695,7 @@
     <string name="usage_buy">Kredit goşuň</string>
     <string name="usage_buying">Satyn alynýar…</string>
     <string name="usage_cancel_solo">Solo-ny ýatyryň</string>
+    <string name="usage_change_plan">Meýilnamany üýtgediň</string>
     <string name="usage_choose_plan">Meýilnama saýlaň</string>
     <string name="usage_company_billed_kiff_solo_bought">Company indi KIFF tarapyndan hasaba goýulýar. App Store-da satyn alnan Solo, ony satyn alan Apple hasabyndan ýatyrylmasa, %1$s täzelenýär.</string>
     <string name="usage_credits">Kreditler</string>

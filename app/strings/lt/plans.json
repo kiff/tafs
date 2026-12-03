@@ -1,8 +1,12 @@
 {
   "plans.buy_web": "Pirkti kiff.dev",
+  "plans.choose": "Pasirinkti {plan}",
   "plans.choose_price": "Pasirinkti {plan} · {price} per mėnesį",
   "plans.compare": "Palyginti planus",
   "plans.current": "Dabartinis planas",
+  "plans.everything_in": "Viskas, kas yra plane {plan}, ir dar:",
+  "plans.not_available": "Šiuo metu čia neprieinamas.",
+  "plans.not_available_app_store": "Planas {plan} šiuo metu App Store neprieinamas.",
   "plans.per_thousand": "{price} už {thousand} kreditų",
   "plans.what_you_get": "Ką gaunate"
 }

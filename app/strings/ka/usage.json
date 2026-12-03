@@ -5,6 +5,7 @@
   "usage.buy": "დაამატეთ კრედიტები",
   "usage.buying": "ყიდულობს…",
   "usage.cancel_solo": "გააუქმეთ Solo",
+  "usage.change_plan": "გეგმის შეცვლა",
   "usage.choose_plan": "აირჩიეთ გეგმა",
   "usage.company_billed_kiff_solo_bought": "Company-ს ახლა KIFF უწერს ანგარიშს. App Store-ში ნაყიდი Solo ახლდება {time}, თუ არ გაუქმდება იმ Apple ანგარიშიდან, რომელმაც იყიდა.",
   "usage.credits": "კრედიტები",

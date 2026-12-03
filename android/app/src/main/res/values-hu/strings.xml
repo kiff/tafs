@@ -244,6 +244,7 @@
     <string name="billing_pending_credits">A vásárlás jóváhagyásra vár. A kreditjeid, amint kész, hozzáadódnak.</string>
     <string name="billing_plan_could_not_read_kiff">A csomagot nem sikerült beolvasni a KIFF-ből: %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">A %1$s egy %2$s időtartamú előfizetés %3$s áron, az Apple-fiókodra terhelve. Minden új %4$s elején megújul, amíg le nem mondod.</string>
+    <string name="billing_plans_could_not_read">A csomagokat nem sikerült beolvasni: %1$s</string>
     <string name="billing_play_cant_sell">A Google Play ezen a telefonon nem tud értékesíteni, ezért itt semmit sem lehet vásárolni.</string>
     <string name="billing_play_couldnt_open">A Google Play nem tudta megnyitni a vásárlást.</string>
     <string name="billing_play_couldnt_read">A Google Playt nem sikerült beolvasni.</string>
@@ -1827,9 +1828,13 @@
     <string name="people_uses">Használja: %1$s</string>
     <string name="people_uses_none">Még nem használ tafot</string>
     <string name="plans_buy_web">Vásárlás a kiff.dev-en</string>
+    <string name="plans_choose">%1$s választása</string>
     <string name="plans_choose_price">%1$s választása · havi %2$s</string>
     <string name="plans_compare">Csomagok összehasonlítása</string>
     <string name="plans_current">Jelenlegi csomag</string>
+    <string name="plans_everything_in">A %1$s csomag minden eleme, és még:</string>
+    <string name="plans_not_available">Itt most nem érhető el.</string>
+    <string name="plans_not_available_app_store">A %1$s csomag most nem érhető el az App Store-ban.</string>
     <string name="plans_per_thousand">%1$s / %2$s kredit</string>
     <string name="plans_what_you_get">Mit kapsz</string>
     <string name="purchase_unreadable">Ez a vásárlás nem olvasható, ezért nem hagyható jóvá.</string>
@@ -2690,6 +2695,7 @@
     <string name="usage_buy">Kreditek hozzáadása</string>
     <string name="usage_buying">Vásárlás…</string>
     <string name="usage_cancel_solo">Solo lemondása</string>
+    <string name="usage_change_plan">Csomag módosítása</string>
     <string name="usage_choose_plan">Csomag kiválasztása</string>
     <string name="usage_company_billed_kiff_solo_bought">A Company számlázója most a KIFF. Az App Store-ban vásárolt Solo ekkor megújul: %1$s, hacsak le nem mondják az azt megvásárló Apple-fiókból.</string>
     <string name="usage_credits">Kreditek</string>

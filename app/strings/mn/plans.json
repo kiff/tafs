@@ -1,8 +1,12 @@
 {
   "plans.buy_web": "kiff.dev дээрээс авах",
+  "plans.choose": "{plan} сонгох",
   "plans.choose_price": "{plan} сонгох · сард {price}",
   "plans.compare": "Багцуудыг харьцуулах",
   "plans.current": "Одоогийн багц",
+  "plans.everything_in": "{plan}-д байгаа бүх зүйл, нэмээд:",
+  "plans.not_available": "Одоогоор энд боломжгүй.",
+  "plans.not_available_app_store": "{plan} одоогоор App Store-оос боломжгүй байна.",
   "plans.per_thousand": "{thousand} кредит тутамд {price}",
   "plans.what_you_get": "Юу авах вэ"
 }

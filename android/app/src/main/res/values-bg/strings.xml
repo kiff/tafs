@@ -244,6 +244,7 @@
     <string name="billing_pending_credits">Покупката чака одобрение. Кредитите ви се добавят, щом приключи.</string>
     <string name="billing_plan_could_not_read_kiff">Планът не можа да бъде прочетен от KIFF: %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s е абонамент за един %2$s на цена %3$s, таксуван в акаунта ви в Apple. Подновява се всеки %4$s, докато не го анулирате.</string>
+    <string name="billing_plans_could_not_read">Плановете не можаха да бъдат прочетени: %1$s</string>
     <string name="billing_play_cant_sell">Google Play не може да продава на този телефон, така че нищо не може да се купи тук.</string>
     <string name="billing_play_couldnt_open">Google Play не можа да отвори покупката.</string>
     <string name="billing_play_couldnt_read">Google Play не можа да бъде прочетен.</string>
@@ -1827,9 +1828,13 @@
     <string name="people_uses">Използва %1$s</string>
     <string name="people_uses_none">Все още не използва taf</string>
     <string name="plans_buy_web">Купете от kiff.dev</string>
+    <string name="plans_choose">Изберете %1$s</string>
     <string name="plans_choose_price">Изберете %1$s · %2$s на месец</string>
     <string name="plans_compare">Сравнете плановете</string>
     <string name="plans_current">Текущ план</string>
+    <string name="plans_everything_in">Всичко от %1$s, плюс:</string>
+    <string name="plans_not_available">Не е наличен тук в момента.</string>
+    <string name="plans_not_available_app_store">%1$s не е наличен в App Store в момента.</string>
     <string name="plans_per_thousand">%1$s за %2$s кредита</string>
     <string name="plans_what_you_get">Какво получавате</string>
     <string name="purchase_unreadable">Тази покупка не може да бъде прочетена, затова не може да бъде одобрена.</string>
@@ -2690,6 +2695,7 @@
     <string name="usage_buy">Добавяне на кредити</string>
     <string name="usage_buying">Купуване…</string>
     <string name="usage_cancel_solo">Анулиране на Solo</string>
+    <string name="usage_change_plan">Смяна на плана</string>
     <string name="usage_choose_plan">Избор на план</string>
     <string name="usage_company_billed_kiff_solo_bought">Company вече се таксува от KIFF. Купеният в App Store Solo се подновява на %1$s, освен ако не бъде анулиран от акаунта в Apple, който го е купил.</string>
     <string name="usage_credits">Кредити</string>

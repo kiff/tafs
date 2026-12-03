@@ -1,8 +1,12 @@
 {
   "plans.buy_web": "Comprar em kiff.dev",
+  "plans.choose": "Escolher {plan}",
   "plans.choose_price": "Escolher {plan} · {price} por mês",
   "plans.compare": "Comparar planos",
   "plans.current": "Plano atual",
+  "plans.everything_in": "Tudo o que o {plan} inclui e ainda:",
+  "plans.not_available": "Indisponível aqui neste momento.",
+  "plans.not_available_app_store": "O {plan} não está disponível na App Store neste momento.",
   "plans.per_thousand": "{price} por {thousand} créditos",
   "plans.what_you_get": "O que recebe"
 }

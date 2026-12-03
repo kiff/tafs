@@ -244,6 +244,7 @@
     <string name="billing_pending_credits">Худалдан авалт зөвшөөрлийг хүлээж байна. Дууссаны дараа таны кредит нэмэгдэнэ.</string>
     <string name="billing_plan_could_not_read_kiff">Багцыг KIFF-ээс уншиж чадсангүй: %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s бол %2$s-ийн захиалга, үнэ %3$s, таны Apple бүртгэлээс төлөгдөнө. Та цуцлах хүртэл %4$s бүр сунгагдана.</string>
+    <string name="billing_plans_could_not_read">Багцуудыг уншиж чадсангүй: %1$s</string>
     <string name="billing_play_cant_sell">Google Play энэ утсан дээр зарж чадахгүй тул энд юу ч худалдаж авах боломжгүй.</string>
     <string name="billing_play_couldnt_open">Google Play худалдан авалтыг нээж чадсангүй.</string>
     <string name="billing_play_couldnt_read">Google Play-ийг унших боломжгүй байлаа.</string>
@@ -1827,9 +1828,13 @@
     <string name="people_uses">%1$s-ыг ашигладаг</string>
     <string name="people_uses_none">Одоогоор ямар ч taf ашигладаггүй</string>
     <string name="plans_buy_web">kiff.dev дээрээс авах</string>
+    <string name="plans_choose">%1$s сонгох</string>
     <string name="plans_choose_price">%1$s сонгох · сард %2$s</string>
     <string name="plans_compare">Багцуудыг харьцуулах</string>
     <string name="plans_current">Одоогийн багц</string>
+    <string name="plans_everything_in">%1$s-д байгаа бүх зүйл, нэмээд:</string>
+    <string name="plans_not_available">Одоогоор энд боломжгүй.</string>
+    <string name="plans_not_available_app_store">%1$s одоогоор App Store-оос боломжгүй байна.</string>
     <string name="plans_per_thousand">%2$s кредит тутамд %1$s</string>
     <string name="plans_what_you_get">Юу авах вэ</string>
     <string name="purchase_unreadable">Энэ худалдан авалтыг уншиж чадахгүй тул зөвшөөрөх боломжгүй.</string>
@@ -2690,6 +2695,7 @@
     <string name="usage_buy">Кредит нэмэх</string>
     <string name="usage_buying">Худалдаж авч байна…</string>
     <string name="usage_cancel_solo">Solo-г цуцлах</string>
+    <string name="usage_change_plan">Багц солих</string>
     <string name="usage_choose_plan">Багц сонгох</string>
     <string name="usage_company_billed_kiff_solo_bought">Company-ийн төлбөрийг одоо KIFF нэхэмжилнэ. App Store-оос худалдаж авсан Solo нь цуцлаагүй бол үүнийг худалдаж авсан Apple бүртгэлээс %1$s-д сунгагдана.</string>
     <string name="usage_credits">Кредит</string>

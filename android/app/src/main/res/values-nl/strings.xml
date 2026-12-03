@@ -244,6 +244,7 @@
     <string name="billing_pending_credits">De aankoop wacht op goedkeuring. Je credits worden toegevoegd zodra die rond is.</string>
     <string name="billing_plan_could_not_read_kiff">Het abonnement kon niet worden gelezen bij KIFF: %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s is een abonnement van één %2$s voor %3$s, in rekening gebracht bij je Apple-account. Het wordt elke %4$s verlengd tot je opzegt.</string>
+    <string name="billing_plans_could_not_read">De abonnementen konden niet worden gelezen: %1$s</string>
     <string name="billing_play_cant_sell">Google Play kan op deze telefoon niet verkopen, dus hier kan niets worden gekocht.</string>
     <string name="billing_play_couldnt_open">Google Play kon de aankoop niet openen.</string>
     <string name="billing_play_couldnt_read">Google Play kon niet worden gelezen.</string>
@@ -1827,9 +1828,13 @@
     <string name="people_uses">Gebruikt %1$s</string>
     <string name="people_uses_none">Gebruikt nog geen taf</string>
     <string name="plans_buy_web">Kopen op kiff.dev</string>
+    <string name="plans_choose">%1$s kiezen</string>
     <string name="plans_choose_price">%1$s kiezen · %2$s per maand</string>
     <string name="plans_compare">Abonnementen vergelijken</string>
     <string name="plans_current">Huidig abonnement</string>
+    <string name="plans_everything_in">Alles van %1$s, plus:</string>
+    <string name="plans_not_available">Hier nu niet beschikbaar.</string>
+    <string name="plans_not_available_app_store">%1$s is nu niet beschikbaar in de App Store.</string>
     <string name="plans_per_thousand">%1$s voor %2$s credits</string>
     <string name="plans_what_you_get">Wat je krijgt</string>
     <string name="purchase_unreadable">Deze aankoop is niet leesbaar, dus kan hij niet worden goedgekeurd.</string>
@@ -2690,6 +2695,7 @@
     <string name="usage_buy">Credits toevoegen</string>
     <string name="usage_buying">Kopen…</string>
     <string name="usage_cancel_solo">Solo opzeggen</string>
+    <string name="usage_change_plan">Abonnement wijzigen</string>
     <string name="usage_choose_plan">Abonnement kiezen</string>
     <string name="usage_company_billed_kiff_solo_bought">Company wordt nu gefactureerd door KIFF. De Solo die in de App Store is gekocht, wordt op %1$s verlengd tenzij die wordt opgezegd, via het Apple-account waarmee hij is gekocht.</string>
     <string name="usage_credits">Credits</string>

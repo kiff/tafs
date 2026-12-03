@@ -1,8 +1,12 @@
 {
   "plans.buy_web": "Koupit na kiff.dev",
+  "plans.choose": "Zvolit {plan}",
   "plans.choose_price": "Zvolit {plan} · {price} měsíčně",
   "plans.compare": "Porovnat tarify",
   "plans.current": "Současný tarif",
+  "plans.everything_in": "Vše z tarifu {plan} a navíc:",
+  "plans.not_available": "Tady teď není k dispozici.",
+  "plans.not_available_app_store": "Tarif {plan} teď v App Storu není k dispozici.",
   "plans.per_thousand": "{price} za {thousand} kreditů",
   "plans.what_you_get": "Co získáte"
 }
