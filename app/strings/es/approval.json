@@ -58,7 +58,6 @@
   "approval.security_key.add_plug_in": "Conecta tu llave para añadirla.",
   "approval.security_key.add_skip": "¿No tienes llave? Aprueba en tu teléfono: cuando este ordenador necesite tu visto bueno, tu teléfono te pedirá tu huella o tu cara.",
   "approval.security_key.add_title": "Añadir tu llave de seguridad a este ordenador",
-  "approval.security_key.add_title_optional": "Una llave de seguridad para este ordenador (opcional)",
   "approval.security_key.add_what": "Una llave de seguridad es una pequeña llave USB, como una YubiKey, que aprueba en este ordenador. Es opcional.",
   "approval.security_key.before": "Esto necesita tu llave de seguridad: {act}. Conéctala, tócala e introduce su PIN.",
   "approval.security_key.enter_pin": "Introduce el PIN de tu llave de seguridad. tafs lo pide cada vez y nunca lo guarda.",

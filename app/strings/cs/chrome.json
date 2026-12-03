@@ -15,7 +15,6 @@
   "chrome.offered_title": "Spárovat tento Chrome?",
   "chrome.only_yours": "Spárujte jen Chrome na počítači, u kterého právě jste.",
   "chrome.pair": "Spárovat Chrome",
-  "chrome.pair_camera_off": "tafs nemůže použít fotoaparát. Povolte to v Nastavení, nebo zadejte kód.",
   "chrome.pair_code_gone": "Chrome už ten kód nezobrazuje. Zobrazte nový a naskenujte ho.",
   "chrome.pair_ended": "Nic se nespárovalo. Chcete-li to zkusit znovu, zobrazte v Chromu nový kód.",
   "chrome.pair_match_no": "Ne",

@@ -15,7 +15,6 @@
   "chrome.offered_title": "จับคู่ Chrome นี้หรือไม่",
   "chrome.only_yours": "จับคู่เฉพาะ Chrome บนคอมพิวเตอร์ที่คุณอยู่ตรงหน้า",
   "chrome.pair": "จับคู่ Chrome",
-  "chrome.pair_camera_off": "tafs ใช้กล้องไม่ได้ อนุญาตในการตั้งค่า หรือพิมพ์รหัส",
   "chrome.pair_code_gone": "Chrome ไม่แสดงรหัสนั้นแล้ว แสดงรหัสใหม่ แล้วสแกน",
   "chrome.pair_ended": "ไม่มีอะไรถูกจับคู่ หากต้องการลองอีกครั้ง ให้แสดงรหัสใหม่ใน Chrome",
   "chrome.pair_match_no": "ไม่",
