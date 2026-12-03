@@ -161,7 +161,7 @@ const DID = `onclick="document.getElementById('out').textContent = 'ordered'; re
 /** A checkout handed to the person: its lines and total, and the card field they type in. */
 const HAND_CHECKOUT = page("Checkout", `<h1>Checkout</h1>
 <table><tr><td>Desk lamp</td><td>12,50 €</td></tr><tr><td>Total</td><td>12,50 €</td></tr></table>
-<form onsubmit="return false"><label for="cc">Card number</label><input id="cc" autocomplete="cc-number"><button type="submit" ${DID}>Pay</button></form><p id="out">not yet</p>`);
+<form method="post" action="/thank-you"><label for="cc">Card number</label><input id="cc" name="cc" autocomplete="cc-number"><button type="submit" id="pay">Pay</button></form>`);
 /** The shop's page after the person paid: a thank-you and an order number. */
 const HAND_THANKS = page("Thank you", `<h1>Thank you for your order</h1><p>Your order number is 4471.</p>`);
 const ORDERS = {

@@ -170,9 +170,10 @@ test("a checkout handed over: Your turn shows the shop's own host, total and lin
   const { run, handed, state, tab } = await handOnCheckout("hand-checkout");
   assert.deepEqual(state.hand.checkout, { host: "shop.test", total: "12.50", currency: "EUR", lines: [{ item: "Desk lamp", quantity: 1, price: "12.50" }], more: 0 },
     "the extension's own read of the page, never the taf's words");
-  // The person types their card and pays: the shop takes them to its thank-you page.
+  // The person types their card and presses the shop's Pay: the shop's own form takes the tab to its thank-you page. (A typed
+  // address would be the person taking the tab over, not the shop moving it.)
   await tab.fill("#cc", CARD);
-  await tab.goto(h.sites.url("shop.test", "/thank-you?case=hand-checkout"));
+  await Promise.all([tab.waitForURL(/\/thank-you/), tab.click("#pay")]);
   const answer = h.planque.next("hand_result", (m) => m.hand === handed.step.id);
   assert.deepEqual(await h.fromPanel({ type: "hand_answer", run, outcome: "done" }), { ok: true });
   const m = await answer;
