@@ -1718,6 +1718,22 @@ tested against canned answers (`test_asc_status.rb`, in `ios.yml`'s tests).
   its Actions logs are public. The result is in the run's log and its summary.
 - **The key** is the `apple-release` environment's `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8`, which a run from `main` can read
   (the scheduled and manual runs both are). It is written to the runner's temporary folder and removed at the end.
+
+## Store release: releasing or submitting without App Store Connect
+
+`.github/workflows/store-release.yml` (by hand only, from `main` only, on the owner's explicit yes for that version and action)
+does the two steps that otherwise need someone signed in to App Store Connect. It's `ios/scripts/asc-release.rb`, tested against
+canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
+
+- **`release`:** a version Apple approved and manual release held (`PENDING_DEVELOPER_RELEASE`) goes live. Any other state stops
+  with the state, and nothing is sent.
+- **`submit`:** a staged version (`PREPARE_FOR_SUBMISSION`, with a build) gets `releaseType: MANUAL`, read back before anything
+  else (a version that doesn't read MANUAL is never submitted), then goes into a new review submission, or the open one
+  if it holds nothing, or this version alone; an open one holding anything else stops the run, since it would go to review too.
+- **The version is typed twice** (`version` and `confirm`). A mismatch stops the run before the key is written. `mode` and
+  `platform` are choices, `version` must read like `1.0.1`, and every input reaches a script through the environment only.
+- **The same key, rules and output as Store status:** `apple-release`'s key, written with mode 0600 and always removed;
+  `permissions: contents: read`; only versions, build numbers and states printed. `store-status.yml` reads the result back.
 - The macOS app is the same app record as the iPhone's and iPad's (universal purchase), so its versions are the `MAC_OS` ones.
 
 ## Help: Chrome and the emailed code, in How tafs works
