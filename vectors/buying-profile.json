@@ -1,0 +1,898 @@
+{
+  "about": "The buying profile (docs/buying.md, tafs cloud's runtime/src/cloud/buying.ts): what a change to it may be, and the lines tafs cloud builds after a purchase (the after-Pay steps 2 to 5), so Settings → Buying in every app, Coach and KIFF read one rule. `profiles`: each case is a `PUT /v1/me/buying` profile, whether the account is a company's, and either `ok` or the refusal's `code`; the account's live tafs are `tafs`. `money`: KIFF's amount in minor units, written in its currency's ISO 4217 exponent. `sent`: which fields a shop was sent, listed in one order, never their values. `close`: the Record's closing line, (a) from KIFF's money (\", authorized\" until it's captured), (b) from the shop's order mail, worded as the shop's; the return window only with a date found, always \"by {shop}'s terms\". English: each other language follows its words review.",
+  "tafs": [
+    "taf_books",
+    "taf_buyer"
+  ],
+  "profiles": [
+    {
+      "name": "A personal account: a name, an email, one address, documents in its Files",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "files"
+        }
+      },
+      "ok": true
+    },
+    {
+      "name": "A personal account with a billing address and a phone",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com",
+          "phone": "+33612345678"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        },
+        "invoice": {
+          "name": "Ana Lind",
+          "address": {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        }
+      },
+      "ok": true
+    },
+    {
+      "name": "A company: its legal name, address and VAT number, documents to a drive folder",
+      "company": true,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        },
+        "invoice": {
+          "name": "Acme OÜ",
+          "address": {
+            "name": "Atelier",
+            "line1": "4 Narva mnt",
+            "postal_code": "10117",
+            "city": "Tallinn",
+            "country": "EE"
+          },
+          "vat_number": "EE101234567"
+        }
+      },
+      "ok": true
+    },
+    {
+      "name": "A company, documents to its accounting app",
+      "company": true,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "accounting",
+          "connection": "Qonto"
+        },
+        "invoice": {
+          "name": "Acme OÜ",
+          "address": {
+            "name": "Atelier",
+            "line1": "4 Narva mnt",
+            "postal_code": "10117",
+            "city": "Tallinn",
+            "country": "EE"
+          },
+          "vat_number": "EE101234567"
+        }
+      },
+      "ok": true
+    },
+    {
+      "name": "A company, documents to another of its tafs",
+      "company": true,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "taf",
+          "taf": "taf_books"
+        },
+        "invoice": {
+          "name": "Acme OÜ",
+          "address": {
+            "name": "Atelier",
+            "line1": "4 Narva mnt",
+            "postal_code": "10117",
+            "city": "Tallinn",
+            "country": "EE"
+          },
+          "vat_number": "EE101234567"
+        }
+      },
+      "ok": true
+    },
+    {
+      "name": "Greece's VAT prefix, and Switzerland's UID",
+      "company": true,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        },
+        "invoice": {
+          "name": "Acme OÜ",
+          "address": {
+            "name": "Atelier",
+            "line1": "4 Narva mnt",
+            "postal_code": "10117",
+            "city": "Tallinn",
+            "country": "EE"
+          },
+          "vat_number": "CHE123456789MWST"
+        }
+      },
+      "ok": true
+    },
+    {
+      "name": "Five delivery addresses",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR",
+            "line2": "Floor 0"
+          },
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR",
+            "line2": "Floor 1"
+          },
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR",
+            "line2": "Floor 2"
+          },
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR",
+            "line2": "Floor 3"
+          },
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR",
+            "line2": "Floor 4"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        }
+      },
+      "ok": true
+    },
+    {
+      "name": "A company's documents never go to Files alone",
+      "company": true,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "files"
+        },
+        "invoice": {
+          "name": "Acme OÜ",
+          "address": {
+            "name": "Atelier",
+            "line1": "4 Narva mnt",
+            "postal_code": "10117",
+            "city": "Tallinn",
+            "country": "EE"
+          },
+          "vat_number": "EE101234567"
+        }
+      },
+      "code": "documents_files_only"
+    },
+    {
+      "name": "A company with no invoice details",
+      "company": true,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        }
+      },
+      "code": "invoice_needed"
+    },
+    {
+      "name": "A company's invoice with no VAT number",
+      "company": true,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        },
+        "invoice": {
+          "name": "Acme OÜ",
+          "address": {
+            "name": "Atelier",
+            "line1": "4 Narva mnt",
+            "postal_code": "10117",
+            "city": "Tallinn",
+            "country": "EE"
+          }
+        }
+      },
+      "code": "vat_number"
+    },
+    {
+      "name": "A VAT number that isn't one",
+      "company": true,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        },
+        "invoice": {
+          "name": "Acme OÜ",
+          "address": {
+            "name": "Atelier",
+            "line1": "4 Narva mnt",
+            "postal_code": "10117",
+            "city": "Tallinn",
+            "country": "EE"
+          },
+          "vat_number": "101234567"
+        }
+      },
+      "code": "vat_number"
+    },
+    {
+      "name": "No buyer's name",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": " ",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        }
+      },
+      "code": "buyer_name"
+    },
+    {
+      "name": "Two lines in the name",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": "Ana\nLind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        }
+      },
+      "code": "buyer_name"
+    },
+    {
+      "name": "An email that isn't one",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders at example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        }
+      },
+      "code": "buyer_email"
+    },
+    {
+      "name": "A phone without its country code",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com",
+          "phone": "0612345678"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        }
+      },
+      "code": "buyer_phone"
+    },
+    {
+      "name": "No delivery address",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        }
+      },
+      "code": "deliver_to"
+    },
+    {
+      "name": "Six delivery addresses",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR",
+            "line2": "Floor 0"
+          },
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR",
+            "line2": "Floor 1"
+          },
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR",
+            "line2": "Floor 2"
+          },
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR",
+            "line2": "Floor 3"
+          },
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR",
+            "line2": "Floor 4"
+          },
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR",
+            "line2": "Floor 5"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        }
+      },
+      "code": "deliver_to"
+    },
+    {
+      "name": "The same address twice",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          },
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        }
+      },
+      "code": "deliver_to"
+    },
+    {
+      "name": "An address with no city",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        }
+      },
+      "code": "deliver_to"
+    },
+    {
+      "name": "A country that isn't two capital letters",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "France"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        }
+      },
+      "code": "deliver_to"
+    },
+    {
+      "name": "A taf that isn't the account's",
+      "company": true,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "taf",
+          "taf": "taf_other"
+        },
+        "invoice": {
+          "name": "Acme OÜ",
+          "address": {
+            "name": "Atelier",
+            "line1": "4 Narva mnt",
+            "postal_code": "10117",
+            "city": "Tallinn",
+            "country": "EE"
+          },
+          "vat_number": "EE101234567"
+        }
+      },
+      "code": "documents_taf"
+    },
+    {
+      "name": "A drive with no folder",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive"
+        }
+      },
+      "code": "documents_to"
+    },
+    {
+      "name": "A place that isn't one",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "email",
+          "to": "x@example.com"
+        }
+      },
+      "code": "documents_to"
+    },
+    {
+      "name": "A field the profile doesn't have",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        },
+        "date_of_birth": "1990-01-01"
+      },
+      "code": "not_a_profile"
+    },
+    {
+      "name": "A field the buyer doesn't have",
+      "company": false,
+      "body": {
+        "buyer": {
+          "name": "Ana Lind",
+          "email": "orders@example.com",
+          "password": "x"
+        },
+        "deliver_to": [
+          {
+            "line1": "12 rue de la Paix",
+            "postal_code": "75002",
+            "city": "Paris",
+            "country": "FR"
+          }
+        ],
+        "documents_to": {
+          "kind": "drive",
+          "connection": "Google Drive",
+          "folder": "Invoices 2026"
+        }
+      },
+      "code": "not_a_profile"
+    }
+  ],
+  "money": [
+    {
+      "minor": 1250,
+      "currency": "EUR",
+      "text": "12.50 EUR"
+    },
+    {
+      "minor": 5,
+      "currency": "eur",
+      "text": "0.05 EUR"
+    },
+    {
+      "minor": 1500,
+      "currency": "JPY",
+      "text": "1500 JPY"
+    },
+    {
+      "minor": 12345,
+      "currency": "KWD",
+      "text": "12.345 KWD"
+    },
+    {
+      "minor": 0,
+      "currency": "USD",
+      "text": "0.00 USD"
+    }
+  ],
+  "sent": [
+    {
+      "shop": "shop.example",
+      "fields": [
+        "delivery_address",
+        "name",
+        "email"
+      ],
+      "text": "Sent to shop.example: name, email, delivery address."
+    },
+    {
+      "shop": "shop.example",
+      "fields": [
+        "invoice_details",
+        "name",
+        "email",
+        "delivery_address",
+        "phone"
+      ],
+      "text": "Sent to shop.example: name, email, phone, delivery address, invoice details."
+    },
+    {
+      "shop": "shop.example",
+      "fields": [
+        "card_number"
+      ],
+      "text": null
+    }
+  ],
+  "close": [
+    {
+      "input": {
+        "mode": "a",
+        "what": "2 ink cartridges",
+        "shop": "shop.example",
+        "amount": {
+          "minor": 2499,
+          "currency": "EUR",
+          "captured": true
+        },
+        "filed": {
+          "document": "invoice",
+          "place": "Invoices 2026"
+        },
+        "return_by": "2026-12-17"
+      },
+      "text": "2 ink cartridges from shop.example, 24.99 EUR. Invoice filed in Invoices 2026. Return window until 2026-12-17, by shop.example's terms."
+    },
+    {
+      "input": {
+        "mode": "a",
+        "what": "2 ink cartridges",
+        "shop": "shop.example",
+        "amount": {
+          "minor": 2499,
+          "currency": "EUR",
+          "captured": false
+        },
+        "filed": {
+          "document": "order_confirmation",
+          "place": "Qonto"
+        }
+      },
+      "text": "2 ink cartridges from shop.example, 24.99 EUR, authorized. Order confirmation filed in Qonto."
+    },
+    {
+      "input": {
+        "mode": "b",
+        "what": "A desk lamp",
+        "shop": "lamps.example",
+        "amount": {
+          "minor": 4500,
+          "currency": "EUR"
+        },
+        "filed": {
+          "document": "order_confirmation",
+          "place": "Books"
+        }
+      },
+      "text": "A desk lamp from lamps.example, 45.00 EUR by lamps.example's order mail. Order confirmation filed in Books."
+    },
+    {
+      "input": {
+        "mode": "b",
+        "what": "A desk lamp",
+        "shop": "lamps.example"
+      },
+      "text": "A desk lamp from lamps.example."
+    },
+    {
+      "input": {
+        "mode": "a",
+        "what": "Paper",
+        "shop": "shop.example",
+        "amount": {
+          "minor": 900,
+          "currency": "EUR",
+          "captured": true
+        },
+        "return_by": "in 14 days"
+      },
+      "text": "Paper from shop.example, 9.00 EUR."
+    }
+  ],
+  "kept_in_files": {
+    "place": "Invoices 2026",
+    "text": "Kept in Files for 30 days, because Invoices 2026 didn't take it. Choose where the shop's documents go."
+  }
+}

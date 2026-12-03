@@ -1,0 +1,75 @@
+# The buying profile
+
+What a taf's orders need besides the payment: who they're in the name of, the email shops write to, where they're
+delivered, what invoices say, and where the shop's documents for each order go. One for the account, set in
+**Settings → Buying** and asked once by Coach before the first taf that buys (`runtime/src/cloud/buying.ts`). The cases
+every app reads are in [`vectors/buying-profile.json`](../vectors/buying-profile.json).
+
+## What it gives
+
+Nothing on its own. It's what Coach drafts a buying taf's Card from, and the Card the owner signs is what holds:
+
+- KIFF refuses a purchase delivered anywhere but the Card's `deliver_to` (each of the profile's addresses can be one).
+- Only the Card's grants decide where a document may be filed.
+- A change to the profile is a new draft of each buying taf's Card, signed again. A taf can never change it.
+
+## What it holds
+
+`{buyer: {name, email, phone?}, deliver_to: [address], invoice?: {name, address, vat_number?}, documents_to}`, checked
+whole: a field that isn't one of these is refused, never dropped.
+
+| Field | Rule | Why |
+|---|---|---|
+| `buyer.name` | One line, 1 to 200 characters | The order is the person's, or the company's |
+| `buyer.email` | One address | The order, shipping and return mails |
+| `buyer.phone` | `+` and 8 to 15 digits, only when given | Only a shop or carrier that needs one |
+| `deliver_to` | 1 to 5 addresses, each once, as a Card's `deliver_to` (line1, postal_code, city, a two-letter country; name, line2, region if given) | Where goods may go |
+| `invoice` | A name and an address; on a company account required, with its VAT number (its country's letters, then its digits; the format only, never checked against VIES here) | So the shop can issue an invoice the company can deduct VAT with |
+| `documents_to` | `files`, `drive {connection, folder}`, `accounting {connection}` or `taf {taf}` (one of the account's live tafs) | Where the shop's invoice, else its order confirmation, is filed |
+
+**On a company account, the documents never go to Files alone**: Files keeps them 30 days, and invoices are kept for
+years by law (10 in France, 7 in Estonia). Each refusal has a `code` the apps word: `not_a_profile`, `buyer_name`,
+`buyer_email`, `buyer_phone`, `deliver_to`, `invoice`, `invoice_needed`, `vat_number`, `documents_to`,
+`documents_files_only`, `documents_taf`.
+
+Nothing else is asked: no date of birth, ID document or a shop's password. A shop that needs one is a hand-over to the
+person.
+
+## Who, and how long
+
+- **Only whoever manages billing** (KIFF's `billing.manage`) reads or changes it: it's personal data. Anyone else is 403.
+- **Kept until changed**, under the account's prefix, so deleting the account erases it. Nothing of it is logged.
+- **Each change is drafted on the version it read**; a change drafted on an older one is 409 `stale`, with the profile as it
+  stands, so two people can't overwrite each other unseen.
+
+## The routes
+
+- `GET /v1/me/buying`: `{buying: {profile?, version, by?, at?}}`. Version 0 and no profile until the first change.
+- `PUT /v1/me/buying {profile, version}`: the same answer, with the change kept. 400 with a `code`, 403, or 409 `stale`.
+
+## After a purchase: the lines tafs cloud builds
+
+Built from what happened, never from the model's words (the after-Pay design's steps 2 to 5):
+
+- **What went to the shop:** "Sent to {shop}: name, email, delivery address, invoice details.", listing only the fields
+  that went, in that order, never their values.
+- **Where the document went:** "{Invoice | Order confirmation} filed in {place}." A document the place didn't take is kept
+  in the taf's Files, said every time: "Kept in Files for 30 days, because {place} didn't take it. Choose where the shop's
+  documents go."
+- **The Record's closing line:** "{what} from {shop}, {amount}. {Document} filed in {place}. Return window until {date},
+  by {shop}'s terms."
+  - With KIFF's card, `{amount}` is KIFF's money on the purchase card, written from minor units in the currency's ISO
+    4217 exponent ("24.99 EUR", "1500 JPY", "12.345 KWD"), and ", authorized" until KIFF records the capture.
+  - When the person paid in their own browser, it's the shop's order mail's figure, worded as the shop's ("45.00 EUR by
+    {shop}'s order mail"), or none.
+  - The return window only with a date found on the shop's terms, always "by {shop}'s terms".
+
+English for now: each other language follows its words review.
+
+## Not yet
+
+- Coach's five questions before the first buying taf, and drafting each buying taf's Card from the profile (the Card's
+  buyer, invoice and documents place need KIFF's Card fields beside `deliver_to`).
+- Approve refusing a buying taf whose documents place has no grant on its Card (`receipt_place_unsigned`).
+- Who types these on the shop's page (planque from the signed Card, so the model names a field and never its value), and
+  whether shops write to the owner's email or a tafs address for orders: both are the owner's to answer.
