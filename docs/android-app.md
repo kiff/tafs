@@ -996,6 +996,16 @@ tafs cloud asks KIFF whether this phone signed it, so it holds once `TAFS_SIGNED
 nothing is sent and the switch it began is dropped. A version whose Card KIFF has confirmed already still asks only the owner's
 presence. Coach's held install with no Card signs its held call and then this request, two fingerprints, since the approval
 key signs one message per fingerprint (iPhone and iPad sign the answer as confirmed after one Face ID).
+**A version a plain tap installs** (the switch's `change`, docs/api.md): when tafs cloud's answer says `confirm: tap` for a
+`words` or `narrow` change, the app shows what it changes (`version.tap_words`, or `version.tap_narrow`) and the version's note,
+with **Install** and **Cancel**, and no fingerprint (`AppModel.askTapInstall`, `VersionChange.installsOnTap`). Install sends
+`…/live` unsigned; Cancel, or the dialog dismissed, drops the switch. Only tafs cloud's `change` makes a tap: a `tap` on `widen`,
+a kind the app doesn't know, a `change` it can't read, or none, asks for the fingerprint and signs, as above. tafs cloud works
+the change out again at `…/live`. If it moved meanwhile (a Card revoked, say) and tafs cloud answers 403 `signature_required`,
+the app asks the fingerprint once and sends the install once more, signed; backed out, nothing more is sent and the switch is
+dropped. It never sends it again unsigned, and any other refusal is said as for any install. Coach's held install, and a
+version whose Card KIFF still has to confirm, keep their fingerprints. As iPhone and iPad (`installsOnTap`); the Mac, Windows
+and Linux follow.
 **A version tried with no Card** (a taf that works only from its doors, `contracts/taf-try-cardless.json`): the app asks Try
 with `?can=cardless`. When tafs cloud answers `draft: null, cardless: true`, the Try sheet shows tafs cloud's `words`, in
 place of the app's lines about a Card of its own. **Start trying** asks no fingerprint, since there's nothing to confirm in

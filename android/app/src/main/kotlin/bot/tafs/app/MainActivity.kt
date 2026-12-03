@@ -53,6 +53,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import bot.tafs.app.drive.confirms
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -338,6 +340,10 @@ enum class Tab(private val named: () -> String, val icon: Int) {
   val title: String get() = named()
 }
 
+/** Test tags for the tap install's Install and Cancel. */
+internal const val TAP_INSTALL = "tap-install"
+internal const val TAP_INSTALL_CANCEL = "tap-install-cancel"
+
 @Composable
 fun RootView(model: AppModel) {
   val state by model.state.collectAsState()
@@ -433,6 +439,19 @@ fun RootView(model: AppModel) {
     termsVersion = phoneTerms, onTermsChanged = { phoneTermsChanged += 1 },
   )
   if (celebrating && state.signedIn) bot.tafs.app.views.InAppSignedIn(onGo = { celebrating = false })
+  // A version a plain tap installs (tafs cloud's `change`): what it changes and its note, with Install and Cancel, no fingerprint.
+  // Dismissed any other way, it's Cancel, and the switch it began is dropped.
+  val tapInstall by model.tapInstall.collectAsState()
+  tapInstall?.let { ask ->
+    DriveAlert(
+      onDismissRequest = { model.answerTapInstall(false) },
+      title = { Text(Words.Version.installTitle(version = ask.n.toString())) },
+      text = { Text(ask.message) },
+      confirmButton = { TextButton({ model.answerTapInstall(true) }, Modifier.testTag(TAP_INSTALL).confirms()) { Text(Words.Version.install, color = Theme.amber) } },
+      dismissButton = { TextButton({ model.answerTapInstall(false) }, Modifier.testTag(TAP_INSTALL_CANCEL)) { Text(Words.Common.cancel, color = Theme.soft) } },
+      containerColor = Theme.panel,
+    )
+  }
   // Alerts were on for this account before this phone signed out, and didn't come back on: said once, with the way back.
   if (state.alertsOffSinceSignOut && state.lastError == null) {
     DriveAlert(

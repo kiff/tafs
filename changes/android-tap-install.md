@@ -1,0 +1,1 @@
+- **Android: a version tafs cloud says a plain tap installs goes live with Install, no fingerprint.** Only on tafs cloud's `change` (`confirm: tap`, a change that widens nothing); when tafs cloud then asks for the signature, the fingerprint is asked once and the install signed, never sent again unsigned.
