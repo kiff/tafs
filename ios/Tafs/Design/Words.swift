@@ -3533,12 +3533,18 @@ enum Words {
     enum Plans {
         /// Buy on kiff.dev
         static var buyWeb: String { Words.line("plans.buy_web") }
+        /// Cancel anytime
+        static var cancelAnytime: String { Words.line("plans.cancel_anytime") }
+        /// Choose {plan}
+        static func choose(plan: String) -> String { Words.line("plans.choose", plan) }
         /// Choose {plan} · {price} a month
         static func choosePrice(plan: String, price: String) -> String { Words.line("plans.choose_price", plan, price) }
         /// Compare plans
         static var compare: String { Words.line("plans.compare") }
         /// Current plan
         static var current: String { Words.line("plans.current") }
+        /// Everything in {plan}, plus:
+        static func everythingIn(plan: String) -> String { Words.line("plans.everything_in", plan) }
         /// {price} per {thousand} credits
         static func perThousand(price: String, thousand: String) -> String { Words.line("plans.per_thousand", price, thousand) }
         /// What you get

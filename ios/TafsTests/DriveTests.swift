@@ -505,7 +505,7 @@ final class DriveTests: XCTestCase {
         // A pack's row is one button, the whole row (its line and its price).
         ("Views/PlanViews.swift", #"await model.buyPack(pack)"#),
         // A plan bought from its card: the one plans screen's Choose.
-        ("Views/PlanCards.swift", #"Button { choose(plan) } label: { label }.buttonStyle(PrimaryButtonStyle())"#),
+        ("Views/PlanCards.swift", #"Button { choose(plan) } label: {"#),
         ("Views/HaltScreen.swift", #"Button(busy ? "Halting…""#),
         ("Views/HaltScreen.swift", #"Button("Halt again")"#),
         ("Views/HaltScreen.swift", #"Button(busy ? "Resuming…""#),

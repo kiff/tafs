@@ -1,8 +1,11 @@
 {
   "plans.buy_web": "Buy on kiff.dev",
+  "plans.cancel_anytime": "Cancel anytime",
+  "plans.choose": "Choose {plan}",
   "plans.choose_price": "Choose {plan} · {price} a month",
   "plans.compare": "Compare plans",
   "plans.current": "Current plan",
+  "plans.everything_in": "Everything in {plan}, plus:",
   "plans.per_thousand": "{price} per {thousand} credits",
   "plans.what_you_get": "What you get"
 }

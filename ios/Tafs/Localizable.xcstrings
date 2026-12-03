@@ -452681,6 +452681,28 @@
         }
       }
     },
+    "plans.cancel_anytime": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel anytime"
+          }
+        }
+      }
+    },
+    "plans.choose": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose %1$@"
+          }
+        }
+      }
+    },
     "plans.choose_price": {
       "extractionState": "manual",
       "localizations": {
@@ -453466,6 +453488,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "目前方案"
+          }
+        }
+      }
+    },
+    "plans.everything_in": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything in %1$@, plus:"
           }
         }
       }

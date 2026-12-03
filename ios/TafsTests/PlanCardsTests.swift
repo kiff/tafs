@@ -26,8 +26,10 @@ final class PlanCardsTests: XCTestCase {
         XCTAssertEqual(Offering.thousand(Locale(identifier: "de_DE")), "1.000")
     }
 
-    /// The free trial is drawn beside Choose where the App Store gives this person one, and nothing where it doesn't. Each
-    /// card keeps its own price and period by its button; the subscription paragraph is once, under the cards.
+    /// The owner's single list (3 Dec): one column of full-width cards, each with its price and KIFF's period line above
+    /// one filled button the same on every card, "Cancel anytime" under it, and what it adds to the plan before it; the
+    /// terms once under the cards; no bar, badge, per-1,000 price, selection or columns. The free trial is drawn above
+    /// Choose where the App Store gives this person one.
     func testATrialIsShownBesideChooseOnlyWhenTheStoreGivesOneAndTermsFollowTheButton() throws {
         let trial = StoreProduct(id: "p.plus", displayName: "Solo Plus", displayPrice: "€49", subscription: .init(period: "month", freeTrial: "1 week"))
         let none = StoreProduct(id: "p.plus", displayName: "Solo Plus", displayPrice: "€49", subscription: .init(period: "month"))
@@ -35,20 +37,36 @@ final class PlanCardsTests: XCTestCase {
         XCTAssertNil(PlanCards.trialLine(none))
         let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
         let view = try String(contentsOf: views.appendingPathComponent("PlanCards.swift"), encoding: .utf8)
-        let line = try XCTUnwrap(view.range(of: "if let trial = Self.trialLine(product) {"))
-        let choose = try XCTUnwrap(view.range(of: "Button { choose(plan) } label: { label }.buttonStyle(PrimaryButtonStyle())"))
-        let own = try XCTUnwrap(view.range(of: "Text(Words.Billing.pricePer(price: product.displayPrice, period: product.subscription?.period ?? Words.Usage.month))"))
-        XCTAssertTrue(line.lowerBound < choose.lowerBound && choose.lowerBound < own.lowerBound, "the trial, Choose, then its own price and period")
+        let line = try XCTUnwrap(view.range(of: "let trial = Self.trialLine(product) {"))
+        let price = try XCTUnwrap(view.range(of: "Text(verbatim: product.displayPrice)"))
+        let choose = try XCTUnwrap(view.range(of: "Button { choose(plan) } label: {"))
+        let cancel = try XCTUnwrap(view.range(of: "Text(Words.Plans.cancelAnytime)"))
+        XCTAssertTrue(price.lowerBound < choose.lowerBound, "the price above its button")
+        XCTAssertTrue(line.lowerBound < choose.lowerBound && choose.lowerBound < cancel.lowerBound, "the trial, Choose, then Cancel anytime")
+        // One filled style for every card's button: no outlined one that reads as disabled.
+        XCTAssertTrue(view.contains(".buttonStyle(PrimaryButtonStyle())"))
+        XCTAssertFalse(view.contains("OutlineButtonStyle"))
         let card = try XCTUnwrap(view.range(of: "@ViewBuilder private func card("))
         let terms = try XCTUnwrap(view.range(of: "if let terms = SoloView.terms(plans.filter"))
         XCTAssertTrue(terms.lowerBound < card.lowerBound, "the terms are drawn once in the cards' body, never in each card")
         XCTAssertNil(view.range(of: "SoloView.terms(product, plan:"), "no card carries the paragraph itself")
-        // The price on one line, scaled to fit, and the button's title wrapped, never cut.
-        XCTAssertTrue(view.contains(".lineLimit(1).minimumScaleFactor(0.5)"))
-        XCTAssertTrue(view.contains("let label = Text(title).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)"))
-        // The price per 1,000 credits is off the cards: one compare line under them.
-        XCTAssertNil(view[card.lowerBound...].range(of: "plan.perThousand("), "no per-1,000 figure on a card")
-        XCTAssertNotNil(view.range(of: "plans.compare"))
+        XCTAssertTrue(view.contains(".lineLimit(1).minimumScaleFactor(0.5)"), "the price on one line")
+        for gone in ["perThousand(", "Meter(", "plan.badge", "HStack(alignment: .top", "TabView", "Picker(", "onTapGesture"] {
+            XCTAssertNil(view[view.range(of: "struct PlanCards")!.lowerBound..<view.range(of: "extension Offering.Item")!.lowerBound].range(of: gone), "no \(gone) on the cards")
+        }
+    }
+
+    /// Each card lists what it adds to the plan above it, from KIFF's own lines; the first lists all it includes.
+    func testEachCardListsWhatItAddsToThePlanBefore() {
+        func item(_ id: String, _ included: [String]) -> Offering.Item {
+            let json = #"{"id":"\#(id)","kind":"plan","name":"\#(id)","line":"x","credits":1,"included":\#(String(decoding: try! JSONEncoder().encode(included), as: UTF8.self))}"#
+            return try! JSONDecoder().decode(Offering.Item.self, from: Data(json.utf8))
+        }
+        let solo = item("solo", ["500 credits a month", "Coach", "Packs on top"])
+        let plus = item("plus", ["3,000 credits a month", "Coach", "Packs on top"])
+        XCTAssertEqual(PlanCards.adds(solo, to: nil), ["500 credits a month", "Coach", "Packs on top"])
+        XCTAssertEqual(PlanCards.adds(plus, to: solo), ["3,000 credits a month"])
+        XCTAssertEqual(PlanCards.adds(solo, to: solo), [])
     }
 
     /// Without the App Store's price and currency, or without credits, no figure: never one the app made up.

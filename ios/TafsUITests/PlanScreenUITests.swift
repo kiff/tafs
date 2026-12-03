@@ -2,8 +2,8 @@ import XCTest
 
 /// One plan screen (the owner on TestFlight 1.1, 3 Dec): Plan & usage is the account's plan and usage, with one row that opens
 /// the plan cards on their own screen, and every way in reaches that same screen: the iPad's sidebar, Settings' plan card,
-/// and the iPhone's Plan & usage. The sample sells KIFF's three plans (`-samplePlans YES`). On the cards, a price stays on
-/// one line, and a tap anywhere on a card selects it, at the iPad's width and at the largest Dynamic Type.
+/// and the iPhone's Plan & usage. The sample sells KIFF's three plans (`-samplePlans YES`). The cards are one column, each
+/// with its own enabled button, and a price stays on one line, at the iPad's width and at the largest Dynamic Type.
 final class PlanScreenUITests: TafsUITestCase {
     private var iPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
     private let plans = ["solo", "solo_plus", "solo_max"]
@@ -39,22 +39,25 @@ final class PlanScreenUITests: TafsUITestCase {
         assertTheCards(app)
     }
 
-    /// iPad: the cards side by side, and a tap on a card's body (not its button) selects it; only one is selected.
+    /// One column: the cards stacked, each as wide as the others, every one with its own enabled Choose (none drawn as
+    /// if disabled, none to select first).
     @MainActor
-    func testATapAnywhereOnACardSelectsIt() throws {
-        guard iPad else { throw XCTSkip("the cards side by side are the iPad's; the iPhone switches them by name") }
+    func testTheCardsAreOneColumnEachWithItsOwnButton() throws {
         let app = launchPlans()
         openPlanAndUsage(app)
         openCardsFromRow(app)
+        assertTheCards(app)
+        var frames: [CGRect] = []
         for id in plans {
             let card = app.descendants(matching: .any)["plans.card.\(id)"]
-            XCTAssertTrue(card.waitForExistence(timeout: 10), "\(id)'s card")
-            // The card's top, by its name: never its button.
-            card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)).tap()
-            XCTAssertTrue(within(5) { card.isSelected }, "a tap on \(id)'s card selects it")
-            for other in plans where other != id {
-                XCTAssertFalse(app.descendants(matching: .any)["plans.card.\(other)"].isSelected, "\(other) isn't selected too")
-            }
+            frames.append(card.frame)
+            let buy = app.buttons["plans.buy.\(id)"]
+            XCTAssertTrue(buy.exists, "\(id)'s own Choose")
+            XCTAssertTrue(buy.isEnabled, "\(id)'s Choose is enabled")
+        }
+        for (a, b) in zip(frames, frames.dropFirst()) {
+            XCTAssertLessThan(a.minY, b.minY, "each card below the one before")
+            XCTAssertEqual(a.width, b.width, accuracy: 1, "every card as wide as the others")
         }
     }
 
@@ -104,14 +107,7 @@ final class PlanScreenUITests: TafsUITestCase {
     /// the terms once under them; never the 1.0 page's "Subscribe for".
     @MainActor
     private func assertTheCards(_ app: XCUIApplication) {
-        let names = ["solo": "Solo", "solo_plus": "Solo Plus", "solo_max": "Solo Max"]
         for id in plans {
-            if !iPad {
-                // The iPhone shows one card at a time, switched by the plans' names at the top.
-                let picker = app.descendants(matching: .any)["plans.switch"]
-                XCTAssertTrue(picker.waitForExistence(timeout: 30), "the plans' names to switch the card")
-                picker.buttons[names[id] ?? id].tap()
-            }
             let card = app.descendants(matching: .any)["plans.card.\(id)"]
             XCTAssertTrue(card.waitForExistence(timeout: 30), "\(id)'s card on the plans screen")
             let price = app.descendants(matching: .any)["plans.price.\(id)"]
