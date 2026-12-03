@@ -9041,14 +9041,13 @@ class AppModel(
     if (_state.value.mode != Mode.kiff || cloudId == null) return null
     val generation = accountGeneration
     updateDoors(tafId) { it.copy(busy = true) }
+    var changed = false
     return try {
       val door = change(cloudId)
       if (generation == accountGeneration && door != null) {
         updateDoors(tafId) { d -> d.copy(doors = if (d.doors.any { it.id == door.id }) d.doors.map { if (it.id == door.id) door else it } else d.doors + door, error = null) }
       }
-      // A door made, changed or removed changes what starts the taf: Setup's "Starts when" is tafs cloud's dial, read again so it
-      // never shows a door that's gone (the doors proof, 21 Nov). Only where the dial was read; loadKnob keeps it on a failed read.
-      if (generation == accountGeneration && _state.value.knobs.containsKey(tafId)) loadKnob(tafId)
+      changed = true
       door
     } catch (e: CancellationException) {
       throw e
@@ -9057,7 +9056,20 @@ class AppModel(
       null
     } finally {
       if (generation == accountGeneration) updateDoors(tafId) { it.copy(busy = false) }
+      if (changed) doorsMoved(tafId, generation)
     }
+  }
+
+  /**
+   * A door made, changed or removed changes what starts the taf, and tafs cloud's words for it: Setup's "Starts when" (its dial)
+   * and the taf's line on Home ("Works from its doors and its chat"). Both are read again, so neither shows a door that's gone
+   * (the doors proof, 21 Nov) or misses one just approved (the supplier proof, 3 Dec). The dial only where it was read; loadKnob
+   * keeps it on a failed read, and so does the list's own refresh.
+   */
+  private suspend fun doorsMoved(tafId: String, generation: Int) {
+    if (generation != accountGeneration) return
+    if (_state.value.knobs.containsKey(tafId)) loadKnob(tafId)
+    if (generation == accountGeneration) refresh()
   }
 
   /** Turns a door on: email at once. WhatsApp's signup runs in a browser the app doesn't open here yet. */
@@ -9119,8 +9131,10 @@ class AppModel(
     if (_state.value.mode != Mode.kiff || !_state.value.manages(taf.id)) return null
     val path = cloud.doorsPath(cloudTaf)
     val signature = signDoor(taf.id, "POST", path, draft.body, reason) ?: return null
+    val generation = accountGeneration
     val added = cloud.approveDoorDraft(cloudTaf, draft, signature)
     loadDoors(taf.id)
+    doorsMoved(taf.id, generation)
     return added
   }
 
