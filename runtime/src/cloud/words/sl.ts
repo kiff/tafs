@@ -100,7 +100,7 @@ export const sl: Words = {
   approval_nothing_new: (vendor: string) => `${vendor} je že povezan. Ni nič novega za odobritev, zato ni bilo nič odobreno.`,
   approval_digest_mismatch: "Ta zahteva ne ustreza temu, kar zahteva. Nič ni bilo odobreno.",
   approval_no_grant: "Povezave s tem ID-jem ni.",
-  approval_look_not_consented: "This connection would send the AI pictures of websites, and your account hasn't allowed that. Allow it in Account › Your data and the AI, then approve again.", // English until its words review
+  approval_look_not_consented: "Ta povezava bi UI pošiljala slike spletnih mest, vaš račun pa tega ni dovolil. Dovolite to v razdelku Račun › Tvoji podatki in UI, nato znova odobrite.",
   approval_removed_tafs_connection: (app: string) => `Ta povezava ${app} pripada tafu, ki je bil odstranjen, zato se tu ne uporablja. Coach namesto tega poveže ${app} za ta taf.`,
   approval_other_tafs_connection: (app: string) => `Ta Card je za drug taf kot ta povezava ${app}. Coach znova pokaže odobritev z lastno povezavo tega tafa.`,
   approval_earlier_connection: (app: string) => `Ta povezava ${app} je bila začeta v prejšnjem klepetu, zato se tu ne nadaljuje. Coach znova zaprosi za ${app}, za ta taf.`,

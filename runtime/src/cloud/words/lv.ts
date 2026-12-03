@@ -100,7 +100,7 @@ export const lv: Words = {
   approval_nothing_new: (vendor: string) => `${vendor} jau ir pievienots. Nav nekā jauna, ko apstiprināt, tāpēc nekas netika apstiprināts.`,
   approval_digest_mismatch: "Šis pieprasījums neatbilst tam, ko tas lūdz. Nekas netika apstiprināts.",
   approval_no_grant: "Savienojuma ar šādu ID nav.",
-  approval_look_not_consented: "This connection would send the AI pictures of websites, and your account hasn't allowed that. Allow it in Account › Your data and the AI, then approve again.", // English until its words review
+  approval_look_not_consented: "Šis savienojums sūtītu MI tīmekļa vietņu attēlus, bet tavs konts to nav atļāvis. Atļauj to sadaļā Konts › Tavi dati un mākslīgais intelekts un tad apstiprini vēlreiz.",
   approval_removed_tafs_connection: (app: string) => `Šis ${app} savienojums pieder noņemtam taf, tāpēc to šeit neizmanto. Coach tā vietā pievieno ${app} šim taf.`,
   approval_other_tafs_connection: (app: string) => `Šī Card ir paredzēta citam taf, nevis šim ${app} savienojumam. Coach vēlreiz parāda apstiprinājumu ar šī taf paša savienojumu.`,
   approval_earlier_connection: (app: string) => `Šis ${app} savienojums tika sākts iepriekšējā tērzēšanā, tāpēc to šeit neatsāk. Coach vēlreiz lūgs ${app} šim taf.`,

@@ -19,6 +19,7 @@ export const ca: Partial<Words> = {
   ai_consent_not_now: "Ara no",
   ai_consent_withdraw: "Retira",
   ai_consent_given: "Ús de la IA: permès",
+  approval_look_not_consented: "Aquesta connexió enviaria a la IA imatges de llocs web, i el teu compte no ho ha permès. Permet-ho a Compte › Les teves dades i la IA i torna a aprovar-la.",
   ai_consent_needed: "Primer permet l'ús de la IA: Coach i els teus taf la necessiten per respondre.",
   ai_consent_paused_no_one: "En pausa: encara ningú no ha permès l'ús de la IA per a les execucions d'aquest taf. Continuarà quan algú que gestiona taf ho permeti a Compte.",
   ai_consent_paused_not_given: "En pausa: s'ha retirat l'ús de la IA per a les execucions d'aquest taf. Continuarà quan es torni a permetre, o quan algú que gestiona taf se'n faci càrrec.",

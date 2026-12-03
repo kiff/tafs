@@ -19,6 +19,7 @@ export const tk: Partial<Words> = {
   ai_consent_not_now: "Häzir däl",
   ai_consent_withdraw: "Yzyna alyň",
   ai_consent_given: "AI ulanmak: rugsat berildi",
+  approval_look_not_consented: "Bu birikme AI-a web sahypalaryň suratlaryny iberer, emma hasabyňyz muňa rugsat bermedi. Hasap › Siziň maglumatlaryňyz we AI bölüminde rugsat beriň, soňra täzeden tassyklaň.",
   ai_consent_needed: "Ilki AI ulanmaga rugsat beriň: Coach we taf-laryňyz jogap bermek üçin oňa mätäç.",
   ai_consent_paused_no_one: "Bes edildi: bu taf-yň işlemeleri üçin heniz hiç kim AI ulanmaga rugsat bermedi. taf-lary dolandyrýan biri Hasap bölüminde rugsat bereninde dowam eder.",
   ai_consent_paused_not_given: "Bes edildi: bu taf-yň işlemeleri üçin AI ulanmaga berlen rugsat yzyna alyndy. Gaýtadan rugsat berlende ýa-da taf-lary dolandyrýan biri ony öz üstüne alanda dowam eder.",

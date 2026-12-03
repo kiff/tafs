@@ -100,7 +100,7 @@ export const bg: Words = {
   approval_nothing_new: (vendor: string) => `${vendor} вече е свързан. Няма нищо ново за одобрение, затова нищо не беше одобрено.`,
   approval_digest_mismatch: "Тази заявка не съответства на онова, което иска. Нищо не беше одобрено.",
   approval_no_grant: "Няма връзка с този идентификатор.",
-  approval_look_not_consented: "This connection would send the AI pictures of websites, and your account hasn't allowed that. Allow it in Account › Your data and the AI, then approve again.", // English until its words review
+  approval_look_not_consented: "Тази връзка би изпращала на ИИ снимки на уебсайтове, а акаунтът ви не е разрешил това. Разрешете го в Акаунт › Вашите данни и ИИ, след което одобрете отново.",
   approval_removed_tafs_connection: (app: string) => `Тази връзка с ${app} принадлежи на taf, който е премахнат, затова не се използва тук. Coach свързва ${app} за този taf вместо това.`,
   approval_other_tafs_connection: (app: string) => `Тази Card е за друг taf, а не за тази връзка с ${app}. Coach показва одобрението отново със собствената връзка на този taf.`,
   approval_earlier_connection: (app: string) => `Тази връзка с ${app} е започната в по-ранен чат, затова не се възобновява тук. Coach иска ${app} отново, за този taf.`,

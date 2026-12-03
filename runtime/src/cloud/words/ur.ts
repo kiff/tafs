@@ -41,6 +41,7 @@ export const ur: Partial<Words> = {
   approval_nothing_new: (vendor) => `${vendor} پہلے سے منسلک ہے۔ منظور کرنے کو کچھ نیا نہیں، اس لیے کچھ منظور نہیں ہوا۔`,
   approval_digest_mismatch: "یہ درخواست اس سے میل نہیں کھاتی جو یہ مانگتی ہے۔ کچھ منظور نہیں ہوا۔",
   approval_no_grant: "اس شناخت کا کوئی کنکشن نہیں۔",
+  approval_look_not_consented: "یہ کنکشن AI کو ویب سائٹس کی تصاویر بھیجے گا، اور آپ کے اکاؤنٹ نے اس کی اجازت نہیں دی۔ اکاؤنٹ › آپ کا ڈیٹا اور AI میں اس کی اجازت دیں، پھر دوبارہ منظور کریں۔",
   approval_removed_tafs_connection: (app) => `یہ ${app} کنکشن ایک ہٹائے گئے taf کا ہے، اس لیے یہ اس taf کے لیے استعمال نہیں ہوتا۔ Coach اس کی جگہ اس taf کے لیے ${app} منسلک کرتا ہے۔`,
   approval_other_tafs_connection: (app) => `یہ Card اس ${app} کنکشن والے taf کے بجائے کسی اور taf کا ہے۔ Coach اس taf کے اپنے کنکشن کے ساتھ منظوری دوبارہ دکھاتا ہے۔`,
   approval_earlier_connection: (app) => `یہ ${app} کنکشن ایک پچھلی گفتگو میں شروع ہوا تھا، اس لیے یہاں جاری نہیں ہوتا۔ Coach اس taf کے لیے ${app} دوبارہ مانگتا ہے۔`,

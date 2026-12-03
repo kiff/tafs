@@ -106,7 +106,7 @@ export const it: Words = {
   approval_nothing_new: (vendor: string) => `${vendor} è già collegato. Non c'è niente di nuovo da approvare, quindi non è stato approvato nulla.`,
   approval_digest_mismatch: "Questa richiesta non corrisponde a ciò che chiede. Non è stato approvato nulla.",
   approval_no_grant: "Non c'è nessun collegamento con quell'id.",
-  approval_look_not_consented: "This connection would send the AI pictures of websites, and your account hasn't allowed that. Allow it in Account › Your data and the AI, then approve again.", // English until its words review
+  approval_look_not_consented: "Questo collegamento invierebbe all'IA immagini di siti web, e il tuo account non l'ha consentito. Consentilo in Account › I tuoi dati e l'IA, poi approva di nuovo.",
   approval_removed_tafs_connection: (app: string) => `Questo collegamento a ${app} appartiene a un taf rimosso, quindi non viene usato per questo. Coach collega ${app} per questo taf.`,
   approval_other_tafs_connection: (app: string) => `Questa scheda è per un altro taf rispetto a questo collegamento a ${app}. Coach mostra di nuovo l'approvazione con il collegamento di questo taf.`,
   approval_earlier_connection: (app: string) => `Questo collegamento a ${app} è stato iniziato in una chat precedente, quindi non viene ripreso qui. Coach richiede di nuovo ${app} per questo taf.`,

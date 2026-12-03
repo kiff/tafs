@@ -19,6 +19,7 @@ export const srLatn: Partial<Words> = {
   ai_consent_not_now: "Ne sada",
   ai_consent_withdraw: "Povucite",
   ai_consent_given: "Upotreba AI-ja: dozvoljena",
+  approval_look_not_consented: "Ova veza bi slala AI-ju slike veb-sajtova, a vaš nalog to nije dozvolio. Dozvolite to u Nalog › Vaši podaci i AI, pa ponovo odobrite.",
   ai_consent_needed: "Prvo dozvolite upotrebu AI-ja: potrebna je Coachu i vašim tafovima da bi odgovarali.",
   ai_consent_paused_no_one: "Pauzirano: još niko nije dozvolio upotrebu AI-ja za izvršavanja ovog tafa. Nastavlja kad to u Nalogu dozvoli neko ko upravlja tafovima.",
   ai_consent_paused_not_given: "Pauzirano: upotreba AI-ja za izvršavanja ovog tafa je povučena. Nastavlja kad se ponovo dozvoli ili kad ga preuzme neko ko upravlja tafovima.",

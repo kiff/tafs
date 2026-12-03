@@ -41,6 +41,7 @@ export const he: Partial<Words> = {
   approval_nothing_new: (vendor) => `${vendor} כבר מחובר. אין שום דבר חדש לאשר, ולכן שום דבר לא אושר.`,
   approval_digest_mismatch: "הבקשה הזו לא תואמת את מה שהיא מבקשת. שום דבר לא אושר.",
   approval_no_grant: "אין חיבור עם המזהה הזה.",
+  approval_look_not_consented: "החיבור הזה ישלח ל-AI תמונות של אתרים, והחשבון שלך לא אישר זאת. יש לאשר זאת בחשבון › הנתונים שלך וה-AI, ואז לאשר שוב.",
   approval_removed_tafs_connection: (app) => `חיבור ה-${app} הזה שייך ל-taf שהוסר, ולכן הוא לא משמש את ה-taf הזה. Coach מחבר את ${app} ל-taf הזה במקומו.`,
   approval_other_tafs_connection: (app) => `ה-Card הזה שייך ל-taf אחר מזה של חיבור ה-${app} הזה. Coach מציג שוב את האישור עם החיבור של ה-taf הזה.`,
   approval_earlier_connection: (app) => `חיבור ה-${app} הזה התחיל בשיחה קודמת, ולכן הוא לא ממשיך כאן. Coach מבקש שוב את ${app}, בשביל ה-taf הזה.`,

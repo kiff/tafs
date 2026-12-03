@@ -107,7 +107,7 @@ export const ja: Words = {
   approval_nothing_new: (vendor: string) => `${vendor}はすでに接続されています。新たに承認するものがないため、何も承認されていません。`,
   approval_digest_mismatch: "このリクエストは、求めている内容と一致しません。何も承認されていません。",
   approval_no_grant: "そのIDの接続はありません。",
-  approval_look_not_consented: "This connection would send the AI pictures of websites, and your account hasn't allowed that. Allow it in Account › Your data and the AI, then approve again.", // English until its words review
+  approval_look_not_consented: "この接続はAIにウェブサイトの画像を送りますが、あなたのアカウントではそれが許可されていません。「アカウント › あなたのデータとAI」で許可してから、もう一度承認してください。",
   approval_removed_tafs_connection: (app: string) => `この${app}の接続は削除されたtafのものなので、このtafには使用しません。代わりに、Coachがこのtaf用に${app}を接続します。`,
   approval_other_tafs_connection: (app: string) => `このCardは、この${app}の接続とは別のtaf用です。Coachがこのtaf自身の接続で承認をもう一度表示します。`,
   approval_earlier_connection: (app: string) => `この${app}の接続は以前のチャットで始められたため、ここでは再開しません。Coachがこのtaf用に${app}をもう一度依頼します。`,

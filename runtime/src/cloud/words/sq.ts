@@ -19,6 +19,7 @@ export const sq: Partial<Words> = {
   ai_consent_not_now: "Jo tani",
   ai_consent_withdraw: "Tërhiqni",
   ai_consent_given: "Përdorimi i AI: i lejuar",
+  approval_look_not_consented: "Kjo lidhje do t'i dërgonte AI-së imazhe të faqeve të internetit, dhe llogaria juaj nuk e ka lejuar këtë. Lejojeni te Llogaria › Të dhënat tuaja dhe AI, pastaj miratojeni përsëri.",
   ai_consent_needed: "Lejoni fillimisht përdorimin e AI: Coach dhe tafs-et tuaja kanë nevojë për të që të përgjigjen.",
   ai_consent_paused_no_one: "Pezulluar: askush nuk e ka lejuar ende përdorimin e AI për ekzekutimet e këtij taf-i. Vazhdon sapo dikush që menaxhon tafs-et ta lejojë te Llogaria.",
   ai_consent_paused_not_given: "Pezulluar: përdorimi i AI për ekzekutimet e këtij taf-i u tërhoq. Vazhdon sapo të lejohet sërish, ose sapo ta marrë përsipër dikush që menaxhon tafs-et.",

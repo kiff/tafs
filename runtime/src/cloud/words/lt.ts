@@ -100,7 +100,7 @@ export const lt: Words = {
   approval_nothing_new: (vendor: string) => `${vendor} jau prijungta. Nėra nieko naujo patvirtinti, todėl niekas nebuvo patvirtinta.`,
   approval_digest_mismatch: "Ši užklausa neatitinka to, ko ji prašo. Niekas nebuvo patvirtinta.",
   approval_no_grant: "Ryšio su tokiu ID nėra.",
-  approval_look_not_consented: "This connection would send the AI pictures of websites, and your account hasn't allowed that. Allow it in Account › Your data and the AI, then approve again.", // English until its words review
+  approval_look_not_consented: "Šis ryšys siųstų DI svetainių vaizdus, o jūsų paskyra to neleido. Leiskite tai skiltyje Paskyra › Tavo duomenys ir dirbtinis intelektas, tada patvirtinkite dar kartą.",
   approval_removed_tafs_connection: (app: string) => `Šis ${app} ryšys priklauso pašalintam taf, todėl jis čia nenaudojamas. Coach vietoj to prijungia ${app} šiam taf.`,
   approval_other_tafs_connection: (app: string) => `Šis Card skirtas kitam taf, ne šiam ${app} ryšiui. Coach dar kartą parodo patvirtinimą su šio taf paties ryšiu.`,
   approval_earlier_connection: (app: string) => `Šis ${app} ryšys buvo pradėtas ankstesniame pokalbyje, todėl čia jis neatnaujinamas. Coach dar kartą paprašo ${app} šiam taf.`,

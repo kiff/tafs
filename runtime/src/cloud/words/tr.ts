@@ -100,7 +100,7 @@ export const tr: Words = {
   approval_nothing_new: (vendor: string) => `${vendor} zaten bağlı. Onaylanacak yeni bir şey yok, bu yüzden hiçbir şey onaylanmadı.`,
   approval_digest_mismatch: "Bu istek, istediği şeyle uyuşmuyor. Hiçbir şey onaylanmadı.",
   approval_no_grant: "Bu kimliğe sahip bir bağlantı yok.",
-  approval_look_not_consented: "This connection would send the AI pictures of websites, and your account hasn't allowed that. Allow it in Account › Your data and the AI, then approve again.", // English until its words review
+  approval_look_not_consented: "Bu bağlantı yapay zekâya web sitelerinin görüntülerini gönderecek ve hesabınız buna izin vermedi. Hesap › Verileriniz ve yapay zekâ bölümünde izin verin, sonra yeniden onaylayın.",
   approval_removed_tafs_connection: (app: string) => `Bu ${app} bağlantısı kaldırılmış bir taf'a ait, bu yüzden burada kullanılmıyor. Coach bunun yerine bu taf için ${app} uygulamasını bağlar.`,
   approval_other_tafs_connection: (app: string) => `Bu Card, bu ${app} bağlantısından farklı bir taf için. Coach onayı bu taf'ın kendi bağlantısıyla tekrar gösterir.`,
   approval_earlier_connection: (app: string) => `Bu ${app} bağlantısı daha önceki bir sohbette başlatılmış, bu yüzden burada sürdürülmüyor. Coach bu taf için ${app} uygulamasını tekrar ister.`,

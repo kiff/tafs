@@ -100,7 +100,7 @@ export const id: Words = {
   approval_nothing_new: (vendor: string) => `${vendor} sudah terhubung. Tidak ada yang baru untuk disetujui, jadi tidak ada yang disetujui.`,
   approval_digest_mismatch: "Permintaan ini tidak cocok dengan yang diminta. Tidak ada yang disetujui.",
   approval_no_grant: "Tidak ada koneksi dengan ID itu.",
-  approval_look_not_consented: "This connection would send the AI pictures of websites, and your account hasn't allowed that. Allow it in Account › Your data and the AI, then approve again.", // English until its words review
+  approval_look_not_consented: "Koneksi ini akan mengirim gambar situs web ke AI, dan akun Anda belum mengizinkannya. Izinkan di Akun › Data Anda dan AI, lalu setujui lagi.",
   approval_removed_tafs_connection: (app: string) => `Koneksi ${app} ini milik taf yang telah dihapus, jadi tidak dipakai di sini. Coach menghubungkan ${app} untuk taf ini sebagai gantinya.`,
   approval_other_tafs_connection: (app: string) => `Card ini untuk taf lain, bukan untuk koneksi ${app} ini. Coach menampilkan persetujuan lagi dengan koneksi milik taf ini sendiri.`,
   approval_earlier_connection: (app: string) => `Koneksi ${app} ini dimulai di obrolan sebelumnya, jadi tidak dilanjutkan di sini. Coach meminta ${app} lagi, untuk taf ini.`,
