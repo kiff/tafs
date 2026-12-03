@@ -77,8 +77,11 @@ export const LANGUAGES = [...FULL_LANGUAGES, ...PARTIAL_LANGUAGES] as const;
 export type Lang = (typeof LANGUAGES)[number];
 type PartialLang = (typeof PARTIAL_LANGUAGES)[number];
 
-/** The lines a partial language writes first, by key prefix: Home's, push titles, Activity's details, the approval card's. */
-export const PRIORITY_PREFIXES = ["home_", "push_", "act_", "approval_"] as const;
+/**
+ * The lines a partial language writes first, by key prefix: the AI consent's, Home's, push titles, Activity's details, the
+ * approval card's. The consent comes first of all: a language that writes nothing else still asks for it in its own words.
+ */
+export const PRIORITY_PREFIXES = ["ai_consent_", "home_", "push_", "act_", "approval_"] as const;
 
 const CATALOGS: Record<(typeof FULL_LANGUAGES)[number], Words> = { en, de, fr, es, it, pt, nl, pl, "pt-BR": ptBR, ko, ja,
   et, lt, lv, cs, sk, sl, hu, ro, bg, hr, tr, id, vi, th, "zh-Hant": zhHant };
