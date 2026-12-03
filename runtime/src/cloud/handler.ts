@@ -52,6 +52,7 @@ import { maskedPath, normalHost, onSites, pageSiteRefused } from "./page-sites.j
 import { maskedCodes } from "./page-codes.js";
 import { COACH_CARDS, COACH_LINES, coachCardsDraft, coachConnect, coachToolsPlan, coachToolsStep, type CoachCall, type CoachStore, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
 import { decide, GrantError, grantFor, grantOf, grantOfCall, keepGrant, logStep, REFUSAL_WORDS as GRANT_REFUSAL_WORDS, stepsOf, stopGrant, TOOL_REACH } from "./grant.js";
+import { keepSettings, SettingsError, settingsFor, settingsOf, settingsView } from "./coach-settings.js";
 import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_WAIT_GRANT, driveWait, driveKeys, driveWaitKey, DriveError, drivePaused, type DriveRecap, driveRecaps, DriveRefusal, driveSteps, driveStream, type DriveTool, endDrive, endSaid, endWhyOf, END_WORDS, pauseDrive, putResult, resumeDrive, startDrive } from "./drive.js";
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
@@ -815,6 +816,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   if (parts[1] === "halt" && parts.length === 2) return haltRoute(event, method, await person(event, deps), undefined, deps);
   if (parts[1] === "coach" && parts[2] === "drive") return driveRoute(event, method, parts, await person(event, deps), deps);
   if (parts[1] === "coach" && parts[2] === "grant") return grantRoute(event, method, parts, await person(event, deps), deps);
+  if (parts[1] === "coach" && parts[2] === "settings" && parts.length === 3) return settingsRoute(event, method, await person(event, deps), deps);
   // A request from the watch, through the paired phone (docs/watch-ask.md).
   if (parts[1] === "watch" && parts[2] === "asks") return watchRoute(event, method, parts, deps);
   if (parts[1] === "watch" && parts[2] === "days") return watchDaysRoute(event, method, parts, deps);
@@ -11309,6 +11311,38 @@ export async function grantedTool(name: string, args: Record<string, unknown>, c
     await log({ ...step, decision: "allowed", outcome: err instanceof ToolRefusal ? "refused_by_tool" : "failed" });
     throw err;
   }
+}
+
+/**
+ * The person's Coach settings (docs/coach-grant.md#settings), for the settings page on app.kiff.dev and the apps:
+ *
+ *   GET /v1/coach/settings                         {settings: {mode, hands, minutes}, changed, modes, hands, stamps}
+ *   PUT /v1/coach/settings {mode, hands, minutes}  the same answer, with the new settings
+ *
+ * Settings give Coach nothing: they are what the app's grant sheet starts from, and each chat's grant is still signed
+ * with the approval key. So the person's session is enough to change them, and they never say more than a grant could.
+ */
+async function settingsRoute(event: HTTPEvent, method: string, me: KIFFIdentity, deps: Deps): Promise<unknown> {
+  if (!deps.coach) throw new HTTPError(503, "Coach's settings aren't set up here");
+  const store = deps.coach;
+  // Who may give Admin may make it their default: the grant's own rule (grantOf), so a setting never says more.
+  const mayAdmin = me.capabilities.includes("cards.manage");
+  if (method === "GET") {
+    const { settings, changed } = await settingsFor(store, me.tenantID, me.subject, mayAdmin);
+    return settingsView(settings, changed, mayAdmin);
+  }
+  if (method === "PUT") {
+    let s;
+    try {
+      s = settingsOf(parseBody(event), mayAdmin);
+    } catch (err) {
+      if (err instanceof SettingsError) throw new HTTPError(err.status, err.message);
+      throw err;
+    }
+    await keepSettings(store, me.tenantID, me.subject, s, deps.now?.() ?? new Date());
+    return settingsView(s, true, mayAdmin);
+  }
+  throw new HTTPError(405, "GET or PUT");
 }
 
 /**
