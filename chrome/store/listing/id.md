@@ -1,12 +1,14 @@
 # Indonesian (`id`)
 
-**Name:** tafs
+**Name:** tafs untuk Chrome: agen AI Anda, bersama aplikasi tafs
 
-**Short description** (128 of 132 characters):
+**Short description** (88 of 132 characters):
 
-Biarkan taf Anda bekerja di Chrome Anda sendiri, hanya di situs yang diizinkan. Langkah berisiko menunggu persetujuan di ponsel.
+Pendamping aplikasi tafs. Memerlukan aplikasi tafs di ponsel Anda, akun tafs, dan paket.
 
 **Long description:**
+
+Pendamping aplikasi tafs. Memerlukan aplikasi tafs di ponsel Anda, akun tafs, dan paket.
 
 tafs untuk Chrome membiarkan taf Anda bekerja di Chrome Anda sendiri, hanya di situs yang Anda izinkan. Setiap langkah berisiko menunggu persetujuan Anda di ponsel.
 

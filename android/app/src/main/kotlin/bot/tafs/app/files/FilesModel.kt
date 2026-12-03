@@ -30,13 +30,13 @@ sealed interface Goes {
 
 /**
  * A file's name and its preview as the app draws them: plain text only, never a path, and no control or direction
- * characters, so a name like "report‮fdp.exe" can't pass for another, and a preview can't turn its lines around.
+ * characters, so a name like "report\u202Efdp.exe" can't pass for another, and a preview can't turn its lines around.
  */
 object FileNames {
   /** U+202A–U+202E (embeddings and overrides), U+2066–U+2069 (isolates), and the marks U+200E, U+200F and U+061C. */
-  private fun isDirection(c: Char): Boolean = c in '‪'..'‮' || c in '⁦'..'⁩' || c == '‎' || c == '‏' || c == '؜'
+  private fun isDirection(c: Char): Boolean = c in '\u202A'..'\u202E' || c in '\u2066'..'\u2069' || c == '\u200E' || c == '\u200F' || c == '\u061C'
 
-  private fun isControl(c: Char): Boolean = Character.getType(c) == Character.CONTROL.toInt() || c == ' ' || c == ' ' || c == '﻿'
+  private fun isControl(c: Char): Boolean = Character.getType(c) == Character.CONTROL.toInt() || c == '\u2028' || c == '\u2029' || c == '\uFEFF'
 
   /** The name alone: what follows the last `/` or `\`, with control and direction characters taken out; [fallback] if nothing's left. */
   fun name(raw: String, fallback: String): String {

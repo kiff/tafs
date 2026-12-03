@@ -367,6 +367,25 @@ describe("the email door", () => {
     expect(w.outbox).toHaveLength(1);
   });
 
+  // 2 Dec, 11:19Z: three signed email.received events named an id of another shape, refused with no trace of what it
+  // was. The refusal now logs the id's shape (its length and kinds of characters), never the id, and asks the provider
+  // for nothing.
+  it("refuses a signed event naming no mail id, logging the id's shape and never the id", async () => {
+    const w = world();
+    await emailDoor(w);
+    const logged: string[] = [];
+    const spy = vi.spyOn(console, "error").mockImplementation((...a: unknown[]) => { logged.push(a.map(String).join(" ")); });
+    try {
+      const r = await emailHook(w, "test_Evt.42!");
+      expect(r.status).toBe(502);
+      expect(logged).toEqual([expect.stringContaining("email door: not an email id; shape 12 chars: lower, upper, digits, _, other")]);
+      expect(logged.join(" ")).not.toContain("test_Evt.42!");
+    } finally {
+      spy.mockRestore();
+    }
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
+  });
+
   it("on an account whose deletion was accepted, a paired sender's email starts no run", async () => {
     const w = world();
     await emailDoor(w);

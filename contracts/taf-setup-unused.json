@@ -1,0 +1,225 @@
+{
+  "about": "GET /v1/tafs/{id}/setup with a connection no version uses and nothing waits on: its unused offer (words, Disconnect, and the confirm), and the other connections without one. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "connections": [
+      {
+        "id": "g_live",
+        "name": "Qonto",
+        "status": "connected",
+        "status_words": "Connected",
+        "reconnect": false,
+        "action_count": 1,
+        "workflow_words": "Ask Coach to set its workflow",
+        "action_words": "1 action",
+        "actions": [
+          {
+            "name": "list_invoices_live",
+            "title": "list_invoices_live",
+            "limits": [
+              "See its Card"
+            ],
+            "steps": [],
+            "step_words": ""
+          }
+        ],
+        "steps": [],
+        "workflow_steps": [],
+        "running": false,
+        "stats": {
+          "calls": 0,
+          "done": 0,
+          "held": 0,
+          "complete": true,
+          "activity_query": "tools=list_invoices_live&from=2026-10-22T10%3A00%3A00.000Z",
+          "words": "0 calls · 0 done · 0 held in the last 7 days"
+        },
+        "removal": {
+          "words": "Version 1 of Rae, the installed one, uses it: Rae stops working until you connect it again."
+        }
+      },
+      {
+        "id": "g_v2",
+        "name": "Qonto",
+        "status": "connected",
+        "status_words": "Connected",
+        "reconnect": false,
+        "action_count": 1,
+        "workflow_words": "Ask Coach to set its workflow",
+        "action_words": "1 action",
+        "actions": [
+          {
+            "name": "create_draft_v2",
+            "title": "create_draft_v2",
+            "limits": [
+              "See its Card"
+            ],
+            "steps": [],
+            "step_words": ""
+          }
+        ],
+        "steps": [],
+        "workflow_steps": [],
+        "running": false,
+        "stats": {
+          "calls": 0,
+          "done": 0,
+          "held": 0,
+          "complete": true,
+          "activity_query": "tools=create_draft_v2&from=2026-10-22T10%3A00%3A00.000Z",
+          "words": "0 calls · 0 done · 0 held in the last 7 days"
+        }
+      },
+      {
+        "id": "g_old",
+        "name": "Qonto",
+        "status": "connected",
+        "status_words": "Connected",
+        "reconnect": false,
+        "action_count": 1,
+        "workflow_words": "Ask Coach to set its workflow",
+        "action_words": "1 action",
+        "actions": [
+          {
+            "name": "list_invoices_old",
+            "title": "list_invoices_old",
+            "limits": [
+              "See its Card"
+            ],
+            "steps": [],
+            "step_words": ""
+          }
+        ],
+        "steps": [],
+        "workflow_steps": [],
+        "running": false,
+        "stats": {
+          "calls": 0,
+          "done": 0,
+          "held": 0,
+          "complete": true,
+          "activity_query": "tools=list_invoices_old&from=2026-10-22T10%3A00%3A00.000Z",
+          "words": "0 calls · 0 done · 0 held in the last 7 days"
+        },
+        "unused": {
+          "words": "No version of Rae uses this connection.",
+          "remove": "Disconnect",
+          "confirm": {
+            "title": "Disconnect Qonto?",
+            "body": "No version of Rae uses it. You can connect it again later."
+          }
+        }
+      },
+      {
+        "id": "g_reused",
+        "name": "Qonto",
+        "status": "connected",
+        "status_words": "Connected",
+        "reconnect": false,
+        "action_count": 1,
+        "workflow_words": "Ask Coach to set its workflow",
+        "action_words": "1 action",
+        "actions": [
+          {
+            "name": "list_reused",
+            "title": "list_reused",
+            "limits": [
+              "See its Card"
+            ],
+            "steps": [],
+            "step_words": ""
+          }
+        ],
+        "steps": [],
+        "workflow_steps": [],
+        "running": false,
+        "stats": {
+          "calls": 0,
+          "done": 0,
+          "held": 0,
+          "complete": true,
+          "activity_query": "tools=list_reused&from=2026-10-22T10%3A00%3A00.000Z",
+          "words": "0 calls · 0 done · 0 held in the last 7 days"
+        }
+      },
+      {
+        "id": "g_unknown",
+        "name": "Qonto",
+        "status": "connected",
+        "status_words": "Connected",
+        "reconnect": false,
+        "action_count": 1,
+        "workflow_words": "Ask Coach to set its workflow",
+        "action_words": "1 action",
+        "actions": [
+          {
+            "name": "list_unknown",
+            "title": "list_unknown",
+            "limits": [
+              "See its Card"
+            ],
+            "steps": [],
+            "step_words": ""
+          }
+        ],
+        "steps": [],
+        "workflow_steps": [],
+        "running": false,
+        "stats": {
+          "calls": 0,
+          "done": 0,
+          "held": 0,
+          "complete": true,
+          "activity_query": "tools=list_unknown&from=2026-10-22T10%3A00%3A00.000Z",
+          "words": "0 calls · 0 done · 0 held in the last 7 days"
+        }
+      },
+      {
+        "id": "g_held",
+        "name": "Qonto",
+        "status": "connected",
+        "status_words": "Connected",
+        "reconnect": false,
+        "action_count": 1,
+        "workflow_words": "Ask Coach to set its workflow",
+        "action_words": "1 action",
+        "actions": [
+          {
+            "name": "list_held",
+            "title": "list_held",
+            "limits": [
+              "See its Card"
+            ],
+            "steps": [],
+            "step_words": ""
+          }
+        ],
+        "steps": [],
+        "workflow_steps": [],
+        "running": false,
+        "stats": {
+          "calls": 0,
+          "done": 0,
+          "held": 0,
+          "complete": true,
+          "activity_query": "tools=list_held&from=2026-10-22T10%3A00%3A00.000Z",
+          "words": "0 calls · 0 done · 0 held in the last 7 days"
+        }
+      }
+    ],
+    "workflow": {
+      "title": "Workflow",
+      "summary": "Ask Coach to set its workflow",
+      "steps": []
+    },
+    "memory": {
+      "count": 0,
+      "title": "0 notes"
+    },
+    "versions": {
+      "title": "Changes to how it runs",
+      "summary": "v1 live · 0 earlier",
+      "live": 1,
+      "earlier": 0
+    }
+  }
+}

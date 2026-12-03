@@ -1,12 +1,14 @@
 # Turkish (`tr`)
 
-**Name:** tafs
+**Name:** Chrome için tafs: tafs uygulamasıyla AI aracılarınız
 
-**Short description** (125 of 132 characters):
+**Short description** (98 of 132 characters):
 
-tafs'larınız kendi Chrome'unuzda, yalnızca izin verdiğiniz sitelerde çalışsın. Riskli adımlar telefonunuzda onayınızı bekler.
+tafs uygulamasının yardımcısı. Telefonunuzda tafs uygulaması, bir tafs hesabı ve bir plan gerekir.
 
 **Long description:**
+
+tafs uygulamasının yardımcısı. Telefonunuzda tafs uygulaması, bir tafs hesabı ve bir plan gerekir.
 
 Chrome için tafs, tafs'larınızın kendi Chrome'unuzda, yalnızca izin verdiğiniz sitelerde çalışmasını sağlar. Riskli her adım telefonunuzdaki onayınızı bekler.
 

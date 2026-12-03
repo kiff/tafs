@@ -1,12 +1,14 @@
 # Latvian (`lv`)
 
-**Name:** tafs
+**Name:** tafs pārlūkam Chrome: tavi MI aģenti ar lietotni tafs
 
-**Short description** (127 of 132 characters):
+**Short description** (84 of 132 characters):
 
-Ļauj saviem tafiem strādāt tavā Chrome, tikai tajās vietnēs, ko atļauj. Katrs riskants solis gaida tavu apstiprinājumu tālrunī.
+Lietotnes tafs papildinājums. Vajag lietotni tafs tavā tālrunī, tafs kontu un plānu.
 
 **Long description:**
+
+Lietotnes tafs papildinājums. Vajag lietotni tafs tavā tālrunī, tafs kontu un plānu.
 
 tafs Chrome ļauj taviem tafiem strādāt tavā Chrome, tikai tajās vietnēs, ko atļauj. Katrs riskants solis gaida tavu apstiprinājumu tālrunī.
 

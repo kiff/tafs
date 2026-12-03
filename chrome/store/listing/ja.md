@@ -1,12 +1,14 @@
 # Japanese (`ja`)
 
-**Name:** tafs
+**Name:** tafs for Chrome：tafsアプリと使うAIエージェント
 
-**Short description** (61 of 132 characters):
+**Short description** (52 of 132 characters):
 
-あなたのChromeでtafsが作業します。許可したサイトだけで動き、リスクのある操作はすべてスマートフォンで承認します。
+tafsアプリのコンパニオンです。スマートフォンのtafsアプリ、tafsアカウント、プランが必要です。
 
 **Long description:**
+
+tafsアプリのコンパニオンです。スマートフォンのtafsアプリ、tafsアカウント、プランが必要です。
 
 Chrome 版 tafs は、許可したサイトだけで、あなたの tafs があなた自身の Chrome で働けるようにします。危険な操作はすべて、スマートフォンで承認するまで待ちます。
 

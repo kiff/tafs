@@ -1,12 +1,14 @@
 # Albanian (`sq`)
 
-**Name:** tafs
+**Name:** tafs për Chrome: agjentët tuaj të AI-së, me aplikacionin tafs
 
-**Short description** (123 of 132 characters):
+**Short description** (106 of 132 characters):
 
-Lini tafs tuaj të punojnë në Chrome-in tuaj, vetëm në faqet që lejoni. Çdo hap i rrezikshëm pret miratimin tuaj në telefon.
+Shoqëruesi i aplikacionit tafs. Kërkon aplikacionin tafs në telefonin tuaj, një llogari tafs dhe një plan.
 
 **Long description:**
+
+Shoqëruesi i aplikacionit tafs. Kërkon aplikacionin tafs në telefonin tuaj, një llogari tafs dhe një plan.
 
 tafs për Chrome i lë tafs tuaj të punojnë në Chrome-in tuaj, vetëm në faqet që lejoni. Çdo hap i rrezikshëm pret miratimin tuaj në telefon.
 

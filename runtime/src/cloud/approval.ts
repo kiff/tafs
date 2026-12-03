@@ -757,14 +757,27 @@ export interface ApprovalAsk {
   shown_digest?: string;
   draft?: string;
   shown_draft?: string;
-  /** KIFF's words for the connection's profile, as the phone read and checked them. */
-  words?: { profile_sha256: string; words_sha256: string };
+  /**
+   * KIFF's words for the connection's profile, as the phone read and checked them, and the language it read them in
+   * when not English (`words_lang`, the `lang` inside KIFF's words). It goes into what the phone signs as sent: KIFF
+   * checks the digest against its words in that language, and refuses a language it has none in.
+   */
+  words?: KiffProfile;
   /**
    * The steps this phone can sign beyond connect and cards (`key_and_cards`): tafs cloud never answers an app a
    * step it didn't say it can act on, so an app from before gets the two steps, the flag on or off.
    */
   can?: string[];
 }
+
+/** What a connection's approve signs of KIFF's words: the two digests, and the language when it isn't English. */
+export interface KiffProfile { profile_sha256: string; words_sha256: string; words_lang?: string }
+
+/**
+ * The shape of a language tag in KIFF's words (`fr`, `fil`, `pt-BR`, `sr-Latn`, `zh-Hant`). KIFF alone knows which
+ * languages it has words in and refuses any other, so a language KIFF adds needs nothing here.
+ */
+const WORDS_LANG = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/;
 
 /** One message to sign, and the call it goes into. */
 export interface Signing {
@@ -789,7 +802,7 @@ export interface Signing {
    */
   key: "window" | "critical";
   /** The connect step: planque's approve, its body as the phone sends it. */
-  planque?: { grant: string; body: { digest: string; kiff_profile?: { profile_sha256: string; words_sha256: string } } };
+  planque?: { grant: string; body: { digest: string; kiff_profile?: KiffProfile } };
   /** The cards step: KIFF's draft to confirm, at this version. */
   kiff?: { draft: string; version: string };
 }
@@ -1003,6 +1016,12 @@ export function askOf(body: Record<string, unknown>): ApprovalAsk {
   if (str(body.shown_draft)) ask.shown_draft = str(body.shown_draft);
   if (words && HEX64.test(String(words.profile_sha256)) && HEX64.test(String(words.words_sha256))) {
     ask.words = { profile_sha256: String(words.profile_sha256), words_sha256: String(words.words_sha256) };
+    if (words.words_lang !== undefined) {
+      if (typeof words.words_lang !== "string" || !WORDS_LANG.test(words.words_lang)) {
+        throw new ApprovalError(400, "words.words_lang is the language tag inside KIFF's words (fr, pt-BR), or absent for English");
+      }
+      ask.words.words_lang = words.words_lang;
+    }
   }
   if (Array.isArray(body.can)) ask.can = body.can.filter((x): x is string => typeof x === "string" && x.length <= 32).slice(0, 8);
   return ask;
@@ -1554,10 +1573,11 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
   if (digest !== grant.digest) return { outcome: "answered", answer: `failed: ${W.digestMismatch}`, note: W.digestMismatch, code: "digest_mismatch" };
   if (grant.digest !== ask.shown_digest) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
   // A connection with a profile is approved only with KIFF's words for exactly that profile, as the owner read them.
-  let kiffProfile: { profile_sha256: string; words_sha256: string } | undefined;
+  let kiffProfile: KiffProfile | undefined;
   if (grant.request.profile !== undefined) {
     if (!ask.words || ask.words.profile_sha256 !== sha256(grant.request.profile)) return { outcome: "read_again", note: W.wordsUnread, code: "words_unread" };
-    kiffProfile = { profile_sha256: ask.words.profile_sha256, words_sha256: ask.words.words_sha256 };
+    kiffProfile = { profile_sha256: ask.words.profile_sha256, words_sha256: ask.words.words_sha256,
+      ...(ask.words.words_lang !== undefined ? { words_lang: ask.words.words_lang } : {}) };
   }
   // A connected grant's added tools, with the Card's draft over them: the addition's approve and the Card under one
   // fingerprint (docs/secure-connection.md), as a key and its Card are, once planque takes the paired approve.
