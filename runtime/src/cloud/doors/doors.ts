@@ -1637,9 +1637,10 @@ const FIELD_NAME = /^[a-z][a-z0-9_]{0,39}$/;
  * character (a tag one too), a line or paragraph separator, a lone surrogate, a private-use character, or a code point
  * this Unicode doesn't assign (Cn, a noncharacter included). The zero-width joiner and non-joiner stay, as emoji and
  * Persian need them. And the letters that draw as blank space, wherever they stand: the Hangul fillers (U+115F, U+1160,
- * U+3164, U+FFA0), the braille blank (U+2800) and the combining grapheme joiner (U+034F).
+ * U+3164, U+FFA0), the Khmer invisible vowels (U+17B4, U+17B5), the braille blank (U+2800) and the combining grapheme
+ * joiner (U+034F).
  */
-const HIDDEN = /(?![\u200C\u200D])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}\p{Co}\p{Cn}\u034F\u115F\u1160\u2800\u3164\uFFA0]/u;
+const HIDDEN = /(?![\u200C\u200D])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}\p{Co}\p{Cn}\u034F\u115F\u1160\u17B4\u17B5\u2800\u3164\uFFA0]/u;
 
 /**
  * A character that draws as something: a letter, a digit, a symbol or punctuation. A name or a job with none (only a

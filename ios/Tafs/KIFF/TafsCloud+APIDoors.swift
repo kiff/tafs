@@ -181,9 +181,9 @@ extension TafsCloud {
             }
         }
 
-        /// Letters that draw as blank space: the Hangul fillers (U+115F, U+1160, U+3164, U+FFA0), the braille blank
-        /// (U+2800) and the combining grapheme joiner (U+034F), as tafs cloud's `HIDDEN` refuses them.
-        static let blank: Set<UInt32> = [0x034F, 0x115F, 0x1160, 0x2800, 0x3164, 0xFFA0]
+        /// Letters that draw as blank space: the Hangul fillers (U+115F, U+1160, U+3164, U+FFA0), the Khmer invisible
+        /// vowels (U+17B4, U+17B5), the braille blank (U+2800) and the combining grapheme joiner (U+034F), as tafs cloud's `HIDDEN` refuses them.
+        static let blank: Set<UInt32> = [0x034F, 0x115F, 0x1160, 0x17B4, 0x17B5, 0x2800, 0x3164, 0xFFA0]
 
         /// One field, read whole, or nil: a name and a known type; `max` a string's positive whole number of characters,
         /// and `values` an enum's list of text, never empty, each only on its own type.

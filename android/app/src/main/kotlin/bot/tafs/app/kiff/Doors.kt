@@ -435,10 +435,11 @@ class DoorDraft(val id: String, val draft: Draft, val body: ByteArray) {
     }
 
     /**
-     * Letters that draw as blank space: the Hangul fillers (U+115F, U+1160, U+3164, U+FFA0), the braille blank (U+2800) and the
+     * Letters that draw as blank space: the Hangul fillers (U+115F, U+1160, U+3164, U+FFA0), the Khmer invisible vowels
+     * (U+17B4, U+17B5), the braille blank (U+2800) and the
      * combining grapheme joiner (U+034F), as tafs cloud's `HIDDEN` refuses them.
      */
-    private val BLANK = setOf(0x034F, 0x115F, 0x1160, 0x2800, 0x3164, 0xFFA0)
+    private val BLANK = setOf(0x034F, 0x115F, 0x1160, 0x17B4, 0x17B5, 0x2800, 0x3164, 0xFFA0)
 
     /** A key that may be left out, else a list each of whose items [each] reads: one it can't is no list at all. */
     private fun <T> listOf(o: JsonObject, key: String, each: (JsonElement) -> T?): List<T>? {

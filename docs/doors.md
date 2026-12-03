@@ -336,7 +336,7 @@ such as England's is refused too), or a code point the device's Unicode doesn't 
 older device, whose Unicode assigns fewer, refuses more, never less: a draft with an emoji newer than a phone's tables
 passes tafs cloud and isn't drawn on that phone), which could make the card read otherwise than the bytes
 signed; and a letter that draws as blank space, wherever it stands (the Hangul fillers U+115F, U+1160, U+3164 and U+FFA0, the
-braille blank U+2800 and the combining grapheme joiner U+034F), so a name of only them isn't a name. A name and a job must each hold one character that
+Khmer invisible vowels U+17B4 and U+17B5, the braille blank U+2800 and the combining grapheme joiner U+034F), so a name of only them isn't a name. A name and a job must each hold one character that
 draws as something (a letter, a digit, a symbol or punctuation), so one of only a variation selector, a combining mark or
 the joiners is refused as blank too. The zero-width joiner and
 non-joiner are allowed, as emoji sequences and Persian write them, and so are Hangul's own letters and a flag written with
