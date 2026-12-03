@@ -10736,23 +10736,47 @@ export function forCoach(offering: Record<string, unknown>): Record<string, unkn
 
 /**
  * The currencies written in letters beside a figure, in any case: ISO codes (a three-letter code in capitals is caught
- * whatever it is), and the marks the app's languages write ("12,49 zł", "129 kr", "4 990 Ft", "Rp 199.000", "S/ 25"). Codes
- * that are also words a plan's line could hold beside a number ("all", "try") are left to their signs and capitals.
+ * whatever it is), the marks the app's languages write ("12,49 zł", "129 kr", "4 990 Ft", "Rp 199.000", "S/ 25", "12 TL"),
+ * and the names written out, in the forms a price takes ("12 euros", "12,49 Euro im Monat", "9 pounds", "49 złotych",
+ * "299 korun", "1 000 forint", "24,99 лева", "50 שקל", "40 درهم", "१२ रुपये"). Each is matched with no letter on its outer
+ * side, so a word that only starts like one ("European", "krediter", "5 đơn") stays. Codes that are also words a plan's
+ * line could hold beside a number ("all", "try", "real", Romanian "din") are left to their signs and capitals.
  */
-const CURRENCY_WORDS = "eur|usd|gbp|chf|pln|sek|nok|dkk|isk|czk|huf|ron|bgn|mkd|rsd|bam|uah|rub|ils|aed|sar|qar|kwd|egp|mad|" +
-  "inr|idr|myr|sgd|thb|php|vnd|jpy|cny|rmb|krw|hkd|twd|aud|nzd|cad|mxn|brl|ars|clp|cop|pen|uyu|zar|ngn|kes|" +
-  "zł|zl|kr|kč|ft|lei|лв|ден|дин|грн|руб|₽|rp|rm|s/|r\\$|fr|chf";
+const CURRENCY_WORDS = [
+  // ISO codes, in any case, and two-letter marks.
+  "eur|usd|gbp|chf|pln|sek|nok|dkk|isk|czk|huf|ron|bgn|mkd|rsd|bam|uah|rub|ils|aed|sar|qar|kwd|egp|mad",
+  "inr|idr|myr|sgd|thb|php|vnd|jpy|cny|rmb|krw|hkd|twd|aud|nzd|cad|mxn|brl|ars|clp|cop|pen|uyu|zar|ngn|kes|gel|amd|azn|tmt|mnt|npr|pkr|bdt|lak|khr",
+  "zł|zl|kr|kč|ft|lei|leu|лв|ден|дин|din\\.|грн|руб|₽|rp|rm|s/|r\\$|fr|tl|rs",
+  // The names written out.
+  "euros?|eura|eur[oó]|evr[oa]|evrov|eurot|eurų|eiro|avro|евро|евра|ευρώ|يورو|אירו",
+  "dollars?|dólar(?:es)?|dollar[io]|dolar\\p{L}*|dolár\\p{L}*|dollár\\p{L}*|долар\\p{L}*|доллар\\p{L}*",
+  "pounds?|sterling|funt\\p{L}*",
+  "francs?|franken|franchi|franki|franků|frankov",
+  "złot\\p{L}*|zlot\\p{L}*|korun\\p{L}*|koruna|kron\\p{L}*|krón\\p{L}*|forint\\p{L}*|lir[ae]|lira\\p{L}*|pesos?|reais|yen|yuan|renminbi|rupees?|rupiah|rupii",
+  "лева|лев|lekë|lek|դր\\.?|դրամ|ლარი|manat|man\\.|төг\\.?|төгрөг|ש״ח|שקל|ر\\.س|د\\.إ|ج\\.م|دينار|درهم|ريال|جنيه",
+  "रुपये|रुपए|रु|रू|روپے|روپیہ|টাকা|đồng|đ",
+].join("|");
+
+/**
+ * The currencies written straight after a figure in a script with no spaces between words ("800円", "30元", "5,000원",
+ * "100 บาท"): a letter may follow them, so they're matched after a figure only.
+ */
+const CURRENCY_AFTER = "円|元|圓|원|บาท|ກີບ|រៀល|টাকা|ユーロ|ドル|美元|歐元|港幣|달러|유로|ยูโร|ดอลลาร์";
+
+/** A digit in any script: ٣, ۳, ३, ৩, ๓, ໓ and ៣ as well as 3. */
+const DIGIT = "\\p{Nd}";
 
 /**
  * A figure with its currency, the backstop behind the kept fields: any currency sign, a three-letter code in capitals beside
- * a number ("12.49 EUR", "USD 12"), or a currency in letters beside one, in any case (CURRENCY_WORDS). A kept string that has
- * one is dropped, so a price KIFF later writes into a plan's line or what it includes, in any of the app's languages, never
- * reaches Coach.
+ * a number ("12.49 EUR", "USD 12"), a currency in letters beside one, in any case (CURRENCY_WORDS), or after one in a
+ * script with no spaces (CURRENCY_AFTER). A number is a digit in any script. A kept string that has one is dropped, so a
+ * price KIFF later writes into a plan's line or what it includes, in any of the app's languages, never reaches Coach.
  */
 export const PRICED: readonly RegExp[] = [
   /\p{Sc}/u,
-  /\b[A-Z]{3}\s?\d|\d\s?[A-Z]{3}\b/u,
-  new RegExp(`(?<!\\p{L})(?:${CURRENCY_WORDS})\\.?\\s?\\d|\\d\\s?(?:${CURRENCY_WORDS})(?!\\p{L})`, "iu"),
+  new RegExp(`\\b[A-Z]{3}\\s?${DIGIT}|${DIGIT}\\s?[A-Z]{3}\\b`, "u"),
+  new RegExp(`(?<!\\p{L})(?:${CURRENCY_WORDS})\\.?\\s?${DIGIT}|${DIGIT}\\s?(?:${CURRENCY_WORDS})(?!\\p{L})`, "iu"),
+  new RegExp(`${DIGIT}\\s?(?:${CURRENCY_AFTER})`, "u"),
 ];
 
 /** Whether a string holds a figure with its currency (PRICED). */

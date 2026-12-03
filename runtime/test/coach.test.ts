@@ -392,8 +392,26 @@ describe("Coach's taf_offering", () => {
       expect(priced(`Packs from ${price} a month`), price).toBe(true);
     }
     for (const words of ["Coach, to set up about 4 new jobs a month", "500 credits a month", "1,500 credits on top", "3,000 credits a month",
-      "All 4 tafs run", "Try 2 tafs", "Kredyty: 500 na miesiąc", "500 krediter i månaden", "Coach hilft bei 4 neuen Aufgaben", "500 kreditů"]) {
+      "All 4 tafs run", "Try 2 tafs", "Kredyty: 500 na miesiąc", "500 krediter i månaden", "Coach hilft bei 4 neuen Aufgaben", "500 kreditů",
+      "In 30 European countries", "5 đơn hàng mỗi tháng", "10 man-hours", "3 din 5 tafs", "5 real tafs", "月500クレジット", "월 500크레딧",
+      "500 เครดิตต่อเดือน", "每月 500 點數", "٥٠٠ رصيد شهريًا", "५०० क्रेडिट प्रति माह", "৫০০ ক্রেডিট", "500 кредита на месец", "500 crediti al mese"]) {
       expect(priced(words), words).toBe(false);
+    }
+    // Written out, in another script's digits, or straight after a figure: each is a price too.
+    for (const price of [
+      // Names written out, in the forms a price takes.
+      "12,49 Euro im Monat", "12,49 euros al mes", "12 EURO", "12.49 dollars a month", "9.99 dollars", "9 pounds a month", "5 pounds", "800 yen",
+      "12 francs", "49 złotych", "299 korun", "99 kroner", "1 000 forint", "12 dólares", "12 lira", "59,90 reais", "50 pesos", "10 yuan", "999 rupees",
+      "Rp 199.000", "199.000 rupiah", "12 TL", "Rs 500", "1 leu",
+      // Other scripts' currency words, and their digits.
+      "١٢٫٤٩ ر.س", "۱۲ روپے", "८०० रु", "१२ रुपये", "৫০০ টাকা", "๑๒ บาท", "១២ រៀល", "໑໒ ກີບ", "24,99 лева", "1 500 lekë", "5000 դր.",
+      "20 ლარი", "10 manat", "10 man.", "5000 төг.", "50 ש״ח", "50 שקל", "40 درهم", "100 ريال", "500 جنيه", "10 دينار", "12.000 đ", "12.000 đồng",
+      "990 din.",
+      // Straight after a figure, with no space and a letter after.
+      "800円", "800円のパック", "30元", "5,000원", "5,000원에", "100 บาท", "12ユーロ", "10ドル", "30美元", "12歐元",
+    ]) {
+      expect(priced(price), price).toBe(true);
+      expect(priced(`Packs from ${price} a month`), price).toBe(true);
     }
     // KIFF's own offerings carry no price in a kept field: the backstop drops nothing of theirs.
     for (const file of OFFERINGS) {
