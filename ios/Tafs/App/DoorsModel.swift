@@ -49,17 +49,28 @@ final class DoorsModel: ObservableObject {
     /// often times out (kiff/tafs#236, item 22).
     var retryDelays: [UInt64] = [1_000_000_000, 3_000_000_000]
 
+    /// How many door changes this device has sent (a door added, changed or removed, a key made or revoked, a reply sent
+    /// or dropped, a knock answered), as Android's `doorChanges`: a read begun before one is older than the change's own
+    /// answer, so it's dropped rather than drawn over that answer, or over the refusal it says.
+    private var changes = 0
+
+    /// A change starts: any read already on its way is now older than what the change will say.
+    private func changing() { changes += 1 }
+
     /// Reads the doors, trying again quietly when a read fails; only a read that keeps
-    /// failing says so, in plain words.
+    /// failing says so, in plain words. A read a change from this device overtook is dropped, its failure too (`changes`).
     func load() async {
         if Screenshots.enabled {
             (doors, apps, knocks) = (Self.sample.doors, Self.sample.apps, Self.sample.knocks)
             loaded = true
             return
         }
+        let begun = changes
         for attempt in 0...retryDelays.count {
             do {
                 let r = try await cloud.doors(tafID)
+                // A change sent since this read began: its answer is newer than this read. Drop the read; nothing is wiped.
+                guard changes == begun else { return }
                 doors = r.doors
                 apps = r.apps
                 knocks = r.knocks
@@ -78,6 +89,7 @@ final class DoorsModel: ObservableObject {
                 do { try await Task.sleep(nanoseconds: retryDelays[attempt]) } catch { return }
             }
         }
+        guard changes == begun else { return }
         error = Words.Door.notRead
     }
 
@@ -143,6 +155,7 @@ final class DoorsModel: ObservableObject {
         let cloud = cloud, tafID = tafID
         let body = TafsCloud.newKeyBody(name: name)
         let path = cloud.doorKeysPath(tafID, door: door.id)
+        changing()
         busy = true
         defer { busy = false }
         do {
@@ -171,6 +184,7 @@ final class DoorsModel: ObservableObject {
         guard let sign else { return }
         let cloud = cloud, tafID = tafID
         let path = cloud.doorKeyPath(tafID, door: door.id, key: key.id)
+        changing()
         busy = true
         defer { busy = false }
         do {
@@ -188,6 +202,7 @@ final class DoorsModel: ObservableObject {
         guard let sign, door.isAPI else { return }
         let cloud = cloud, tafID = tafID
         let path = cloud.doorPath(tafID, door: door.id)
+        changing()
         busy = true
         defer { busy = false }
         do {
@@ -205,6 +220,7 @@ final class DoorsModel: ObservableObject {
         guard let sign else { return }
         let cloud = cloud, tafID = tafID
         let path = cloud.doorPath(tafID, door: door.id)
+        changing()
         busy = true
         defer { busy = false }
         do {
@@ -224,6 +240,7 @@ final class DoorsModel: ObservableObject {
 
     /// The owner's answer to a knock. "do" starts the taf's run from their words.
     func answer(_ knock: TafsCloud.Knock, _ action: String, say: String? = nil) async {
+        changing()
         busy = true
         defer { busy = false }
         do {
@@ -253,6 +270,7 @@ final class DoorsModel: ObservableObject {
             error = reply.words.changed
             return false
         }
+        changing()
         busy = true
         defer { busy = false }
         let body = TafsCloud.sendReplyBody(textSHA256: reply.textSHA256)
@@ -285,6 +303,7 @@ final class DoorsModel: ObservableObject {
     @discardableResult
     func answer(_ writer: TafsCloud.Unanswered, text: String) async -> Bool {
         guard let sign, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+        changing()
         busy = true
         defer { busy = false }
         let body = TafsCloud.answerBody(text: text)
@@ -311,6 +330,7 @@ final class DoorsModel: ObservableObject {
     }
 
     private func answerUnsigned(run: String) async {
+        changing()
         busy = true
         defer { busy = false }
         do {
@@ -327,6 +347,7 @@ final class DoorsModel: ObservableObject {
 
     /// A change on tafs cloud that answers with the door: it replaces the one shown.
     private func work(_ change: @escaping () async throws -> TafsCloud.Door?) async -> TafsCloud.Door? {
+        changing()
         busy = true
         defer { busy = false }
         do {
