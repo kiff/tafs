@@ -1094,7 +1094,7 @@ export const lt: Words = {
   ai_consent_withdraw: "Atšaukti leidimą",
   ai_consent_given: "DI naudojimas: leidžiama",
   ai_consent_needed: "Pirma leisk naudoti DI: Coach ir tavo taf jo reikia atsakymams.",
-  ai_consent_paused_no_one: "Pristabdyta: dar niekas nepaleido DI naudojimo šio taf paleidimams. Jis tęsis, kai kas nors, valdantis taf, tai leis skiltyje Paskyra.",
+  ai_consent_paused_no_one: "Pristabdyta: dar niekas neleido naudoti DI šio taf paleidimams. Jis tęsis, kai kas nors, valdantis taf, tai leis skiltyje Paskyra.",
   ai_consent_paused_not_given: "Pristabdyta: DI naudojimas šio taf paleidimams buvo atšauktas. Jis tęsis, kai bus leista iš naujo arba kas nors, valdantis taf, jį perims.",
   ai_consent_paused_left: "Pristabdyta: asmens, kurio DI sutikimu naudojosi jo paleidimai, paskyroje nebėra. Jis tęsis, kai kas nors, valdantis taf, jį perims.",
   watch_ask: { accepted: "Išsiųsta · {name} jį gavo", working: "{name} atsako", done: "Atlikta", no_taf: "Joks taf jo nepriėmė", failed: "Nepavyko" },
