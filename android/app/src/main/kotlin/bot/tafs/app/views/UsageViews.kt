@@ -54,17 +54,39 @@ import bot.tafs.app.kiff.Usage
 import bot.tafs.app.model.UsageWords
 import bot.tafs.app.model.shortTime
 
+const val USAGE_PLAN_ROW = "usage.plan-row"
+
+/** The row's label: Change plan where the account is on one of KIFF's plans, Choose a plan where it's on none. */
+internal fun planRowLabel(offering: bot.tafs.app.kiff.Offering): String =
+  if (offering.plans.any { it.current }) Words.Usage.changePlan else Words.Usage.choosePlan
+
 /**
- * Plan & usage, from Settings (docs/accounts.md#in-the-apps): the balance in tafs cloud's words, with Raise the limit where it's
- * offered; Solo or packs through Google Play where the balance offers them (AppState.offersPurchases); who bills the plan; then
- * the credits the runs used.
+ * Plan & usage, from Settings (docs/accounts.md#in-the-apps): one job, your plan and what it used. The balance in tafs cloud's
+ * words (it names the plan), with Raise the limit where it's offered; one Change plan or Choose a plan row, which opens the plans
+ * on their own screen ([PlansScreen], the only place the cards are drawn); packs through Google Play where the balance offers
+ * them (AppState.offersPurchases); who bills the plan; then the credits the runs used. [startOnPlans] opens the plans straight
+ * away (a "Choose a plan" from Coach or a taf's chat); their back returns here.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun UsageSheet(state: AppState, actions: AccountActions, planAndReady: bot.tafs.app.app.PlanAndReady = bot.tafs.app.app.PlanAndReady(), onClose: () -> Unit) {
+fun UsageSheet(
+  state: AppState,
+  actions: AccountActions,
+  planAndReady: bot.tafs.app.app.PlanAndReady = bot.tafs.app.app.PlanAndReady(),
+  startOnPlans: Boolean = false,
+  onClose: () -> Unit,
+) {
   // Read on this screen: an earlier read isn't shown as now.
   var read by remember { mutableStateOf(false) }
   LaunchedEffect(Unit) { actions.refreshUsage(); read = true }
+  // KIFF's offering (app 1.2), for whoever manages billing: the plan list is theirs on every app, and anyone else reads Plan &
+  // usage's own lines (who bills, Ask an admin) and never a card. A KIFF without it, or with no plan listed, keeps the plan rows.
+  val offering = planAndReady.offering?.takeIf { state.mode == Mode.kiff && it.plans.isNotEmpty() && state.managesBilling }
+  var plansOpen by remember { mutableStateOf(startOnPlans) }
+  if (plansOpen && offering != null) {
+    PlansScreen(state, actions, offering, planRowLabel(offering), onClose = { plansOpen = false })
+    return
+  }
 
   UsageFrame(UsageWords.TITLE, onClose) {
     if (!read) {
@@ -73,13 +95,14 @@ fun UsageSheet(state: AppState, actions: AccountActions, planAndReady: bot.tafs.
     }
     BalancePanel(state, actions)
     val usage = state.usage
-    // KIFF's offering (app 1.2): the plans one card at a time. A KIFF without it, or with no plan listed here, keeps the rows.
-    val offering = planAndReady.offering?.takeIf { state.mode == Mode.kiff && it.plans.isNotEmpty() }
     if (offering != null) Panel {
-      val scope = rememberCoroutineScope()
-      Eyebrow(Words.Usage.choosePlan)
-      PlanCards(offering, state.storeProducts, state.buying, buys = state.managesBilling && state.offersPurchases, onBuy = { scope.launch { actions.buyOffered(it.id) } })
-      offering.plans.mapNotNull { it.product }.forEach { PurchaseNoteLine(state, it, actions) }
+      Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).tapping { plansOpen = true }.testTag(USAGE_PLAN_ROW),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        Text(planRowLabel(offering), style = scaled(16, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.weight(1f))
+        Text("›", style = scaled(20, color = Theme.dim))
+      }
     } else if (state.mode == Mode.kiff) usage?.let { PlansPanel(it, state.managesBilling, state, actions) }
     if (usage != null && state.offersPurchases) BuyPanel(usage, state, actions, soloInCards = offering != null)
     if (state.mode == Mode.kiff) usage?.let { UsageWords.billingLine(it) }?.let { line ->
@@ -449,6 +472,36 @@ private fun UsageFrame(title: String, onClose: () -> Unit, content: @Composable 
         Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
       ) { content() }
+    }
+  }
+}
+
+const val PLANS_RESTORE = "plans.restore"
+
+/**
+ * The plans, on their own screen (one job per view): only the plans and their buy. KIFF's offering as the single list
+ * of cards ([PlanCards]), each purchase's note under the cards, then once: KIFF's no-rollover line, Restore purchases where there's
+ * something to send again, and the Terms of Use and Privacy Policy. Opened from Plan & usage's row, or straight from a "Choose a
+ * plan" elsewhere; its back returns to Plan & usage.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun PlansScreen(state: AppState, actions: AccountActions, offering: bot.tafs.app.kiff.Offering, title: String, onClose: () -> Unit) {
+  val scope = rememberCoroutineScope()
+  val uri = LocalUriHandler.current
+  UsageFrame(title, onClose) {
+    PlanCards(offering, state.storeProducts, state.buying, buys = state.managesBilling && state.offersPurchases, onBuy = { scope.launch { actions.buyOffered(it.id) } })
+    offering.plans.mapNotNull { it.product }.forEach { PurchaseNoteLine(state, it, actions) }
+    state.usage?.store?.noRollover?.let { Text(it, style = scaled(13, color = Theme.soft)) }
+    if (state.restoreShown || state.buying == PurchaseNote.RESTORE) Text(
+      if (state.buying == PurchaseNote.RESTORE) Words.Usage.restoring else Words.Usage.restorePurchases,
+      style = scaled(14, FontWeight.SemiBold, Theme.amberText),
+      modifier = Modifier.tapping(enabled = state.buying == null) { scope.launch { actions.restorePurchases() } }.padding(vertical = 6.dp).testTag(PLANS_RESTORE),
+    )
+    PurchaseNoteLine(state, PurchaseNote.RESTORE, actions)
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+      Text(bot.tafs.app.model.Legal.label(Words.Settings.terms), style = scaled(13, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.tapping { uri.openUri(bot.tafs.app.model.Legal.terms()) }.padding(vertical = 6.dp))
+      Text(bot.tafs.app.model.Legal.label(Words.Settings.privacyPolicy), style = scaled(13, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.tapping { uri.openUri(bot.tafs.app.model.Legal.privacy()) }.padding(vertical = 6.dp))
     }
   }
 }

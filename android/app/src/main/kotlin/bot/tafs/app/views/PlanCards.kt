@@ -3,57 +3,44 @@ package bot.tafs.app.views
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import bot.tafs.app.billing.PlanPrice
 import bot.tafs.app.billing.StoreProduct
-import bot.tafs.app.design.Eyebrow
-import bot.tafs.app.design.Meter
 import bot.tafs.app.design.PrimaryButton
 import bot.tafs.app.design.Theme
 import bot.tafs.app.design.scaled
-import bot.tafs.app.design.tapping
 import bot.tafs.app.drive.confirms
 import bot.tafs.app.kiff.OfferItem
 import bot.tafs.app.kiff.Offering
+import bot.tafs.app.model.UsageWords
 import bot.tafs.app.model.Words
-import kotlinx.coroutines.launch
 
 const val PLAN_CARDS = "plans.cards"
 const val PLAN_CARDS_NONE = "plans.none"
-fun planSwitchTag(id: String) = "plans.switch.$id"
+const val PLAN_TERMS = "plans.terms"
 fun planCardTag(id: String) = "plans.card.$id"
 fun planBuyTag(id: String) = "plans.buy.$id"
-fun planTermsTag(id: String) = "plans.terms.$id"
+fun planCurrentTag(id: String) = "plans.current.$id"
+fun planPriceTag(id: String) = "plans.price.$id"
+fun planUnavailableTag(id: String) = "plans.unavailable.$id"
 
 /**
- * Choose a plan on a phone (app 1.2, the owner's approved mockup): one card at a time. A switch at the top names each plan KIFF
- * lists, swiping the card changes it too, and dots under it say which is open. It opens on the plan KIFF features, else the first
- * one listed ([Offering.opening]). Every word is KIFF's or the app's catalog; every figure is Play's price for this person or KIFF's
- * credits; nothing on sale, no change and no Buy is decided here. A card draws a Buy only where KIFF says [OfferItem.buy] and Play
- * lists the product with a price.
+ * The plans KIFF sells on Google Play, as one column of full-width cards (a single list, as on the iPhone and iPad):
+ * each card its name and who it's for, Play's price for this person and KIFF's period line, one filled Choose (the same on every
+ * card, so none looks disabled), then what it adds to the plan above it. Under the cards, once: each plan's
+ * subscription terms (how to cancel among them, with Play's own condition) and KIFF's renewal line. No bar, no badge, no outline, no price per credits: every word is KIFF's or the
+ * catalog's, every figure KIFF's or Play's, and whether a card may buy is [Offering.buyable], the rule vectors/offering-buy.json
+ * pins. Nothing here decides what's on sale.
  */
 @Composable
 internal fun PlanCards(
@@ -70,97 +57,116 @@ internal fun PlanCards(
     offering.words.none?.let { Text(it, style = scaled(14, color = Theme.soft), modifier = modifier.testTag(PLAN_CARDS_NONE)) }
     return
   }
-  val start = plans.indexOf(offering.opening).coerceAtLeast(0)
-  val pager = rememberPagerState(initialPage = start) { plans.size }
-  val scope = rememberCoroutineScope()
-  Column(modifier.fillMaxWidth().testTag(PLAN_CARDS), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    // The switch: one segment per plan, the open one filled.
-    Row(
-      Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Theme.raised).padding(3.dp),
-      horizontalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
-      plans.forEachIndexed { i, plan ->
-        val open = pager.currentPage == i
-        Box(
-          Modifier.weight(1f).heightIn(min = 40.dp).clip(RoundedCornerShape(8.dp))
-            .background(if (open) Theme.panel else Theme.raised)
-            .semantics { role = Role.Tab; selected = open }
-            .tapping { scope.launch { pager.animateScrollToPage(i) } }
-            .testTag(planSwitchTag(plan.id)),
-          contentAlignment = Alignment.Center,
-        ) {
-          Text(plan.name, style = scaled(14, if (open) FontWeight.SemiBold else FontWeight.Normal, if (open) Theme.ink else Theme.soft), maxLines = 1)
-        }
+  Column(modifier.fillMaxWidth().testTag(PLAN_CARDS), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    plans.forEachIndexed { i, plan -> PlanCard(plan, plans.getOrNull(i - 1), offering, products, buying, onBuy, buys) }
+    // The subscription terms, once under the cards: each plan a Choose buys, Play's price and period, its renewal, and how to
+    // cancel. Each card keeps its own price beside its button.
+    val terms = plans.filter { cardSlot(it, offering, products, buys) == CardSlot.CHOOSE }.mapNotNull { plan ->
+      plan.product?.let { products[it] }?.let { p ->
+        "${plan.name} · ${UsageWords.soloTerms(p.price, p.period, p.freeTrial)}"
       }
     }
-    HorizontalPager(pager, pageSpacing = 12.dp, verticalAlignment = Alignment.Top) { page ->
-      PlanCard(plans[page], offering, products, buying, onBuy, buys)
-    }
-    // The dots: which card is open.
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-      plans.indices.forEach { i ->
-        Box(Modifier.padding(horizontal = 4.dp).size(7.dp).clip(CircleShape).background(if (pager.currentPage == i) Theme.amber else Theme.line))
-      }
+    if (terms.isNotEmpty()) Column(Modifier.testTag(PLAN_TERMS), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+      terms.forEach { Text(it, style = scaled(13, color = Theme.soft)) }
     }
     // Play's renewal line, KIFF's words, once under the cards.
     offering.words.renews?.let { Text(it, style = scaled(13, color = Theme.soft)) }
   }
 }
 
-/** One plan, as the mockup draws it: name and badge, who it's for, Play's price, the credits and their bar, what's included, Choose. */
+/** What a card draws in its button's place (vectors/plan-cards.json's `slot`): one per card, never empty. */
+internal enum class CardSlot { CHOOSE, CURRENT, BILLED_ELSEWHERE, NOT_PRICED, NOT_AVAILABLE }
+
+/**
+ * Play's price for [plan] with its period, or null: a price is never drawn without one. KIFF's `words.per_month` where it sends it
+ * (then the price stands alone and KIFF's line goes under it), else Play's own period for the product ("$49.99 a month").
+ */
+internal fun cardPrice(plan: OfferItem, offering: Offering, products: Map<String, StoreProduct>): Pair<String, String?>? {
+  val product = plan.product?.let { products[it] } ?: return null
+  val price = product.price.takeIf { it.isNotBlank() } ?: return null
+  offering.words.perMonth?.let { return price to it }
+  val period = product.period?.takeIf { it.isNotBlank() } ?: return null
+  return Words.Billing.pricePer(price, period) to null
+}
+
+/**
+ * The card's slot, as vectors/plan-cards.json decides it from vectors/offering-buy.json's draw: Current plan on the account's plan;
+ * Choose where a tap would buy ([Offering.buyable]) and Play priced it with its period, else the app's not-priced line; on any
+ * other card KIFF's billed-elsewhere line where another store bills the plan and KIFF sent it, else "Not available here right
+ * now". Someone who doesn't manage billing reads the cards with no Choose.
+ */
+internal fun cardSlot(plan: OfferItem, offering: Offering, products: Map<String, StoreProduct>, buys: Boolean = true): CardSlot = when {
+  plan.current -> CardSlot.CURRENT
+  buys && offering.buyable(plan) -> if (cardPrice(plan, offering, products) != null) CardSlot.CHOOSE else CardSlot.NOT_PRICED
+  offering.billedElsewhere && offering.words.billedElsewhere != null -> CardSlot.BILLED_ELSEWHERE
+  else -> CardSlot.NOT_AVAILABLE
+}
+
+/**
+ * Whether [plan] builds on [before], so its card says "Everything in {before}, plus:": the plan before has lines and a `line`, and
+ * at most one of its lines is missing here, and only its credits line (the one that starts with its `line`), which a larger plan
+ * replaces. Otherwise the card lists all [plan] includes, with no heading. KIFF's own lines, compared as KIFF wrote them
+ * (vectors/plan-cards.json's `everything_in`).
+ */
+internal fun builds(plan: OfferItem, before: OfferItem): Boolean {
+  if (before.included.isEmpty() || before.line.isBlank()) return false
+  val missing = before.included.filter { it !in plan.included }
+  return missing.size <= 1 && missing.all { it.startsWith(before.line) }
+}
+
+/** The lines a card lists: after "Everything in …, plus:", only those the plan before lacks, in KIFF's order; else all of them. */
+internal fun cardLines(plan: OfferItem, before: OfferItem?): List<String> =
+  if (before != null && builds(plan, before)) plan.included.filter { it !in before.included } else plan.included
+
+/** One plan, full width: its name and who it's for, Play's price with its period, its slot, then its lines. */
 @Composable
-internal fun PlanCard(plan: OfferItem, offering: Offering, products: Map<String, StoreProduct>, buying: String?, onBuy: (OfferItem) -> Unit, buys: Boolean = true) {
-  val product = plan.product?.let { products[it] }
-  val price = product?.price?.takeIf { it.isNotBlank() }
+internal fun PlanCard(
+  plan: OfferItem,
+  before: OfferItem?,
+  offering: Offering,
+  products: Map<String, StoreProduct>,
+  buying: String?,
+  onBuy: (OfferItem) -> Unit,
+  buys: Boolean = true,
+) {
   Column(
-    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Theme.panel)
-      .border(1.dp, if (plan.featured) Theme.amber else Theme.line, RoundedCornerShape(14.dp))
+    Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Theme.panel)
+      .border(1.dp, Theme.line, RoundedCornerShape(18.dp))
       .padding(16.dp).testTag(planCardTag(plan.id)),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
+    verticalArrangement = Arrangement.spacedBy(10.dp),
   ) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      Text(plan.name, style = scaled(20, FontWeight.SemiBold, Theme.ink), modifier = Modifier.weight(1f, fill = false))
-      plan.badge?.let {
-        Text(it, style = scaled(12, FontWeight.SemiBold, Theme.amberText),
-          modifier = Modifier.clip(RoundedCornerShape(6.dp)).border(1.dp, Theme.amber, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
-      }
-    }
+    Text(plan.name, style = scaled(20, FontWeight.SemiBold, Theme.ink))
     plan.who?.let { Text(it, style = scaled(14, color = Theme.soft)) }
-    // Play's price for this person, with KIFF's "a month" or "a month, VAT included" beside it.
-    if (price != null) Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-      Text(price, style = scaled(26, FontWeight.Bold, Theme.ink))
-      offering.words.perMonth?.let { Text(it, style = scaled(13, color = Theme.soft), modifier = Modifier.padding(bottom = 4.dp)) }
+    cardPrice(plan, offering, products)?.let { (price, period) ->
+      // The price on one line, never broken, and its period: KIFF's line under it, or Play's beside it.
+      Text(price, style = scaled(26, FontWeight.Bold, Theme.ink), maxLines = 1, softWrap = false, modifier = Modifier.testTag(planPriceTag(plan.id)))
+      period?.let { Text(it, style = scaled(13, color = Theme.soft)) }
     }
-    if (plan.line.isNotBlank()) Text(plan.line, style = scaled(14, FontWeight.SemiBold, Theme.ink))
-    plan.barPct?.let { Meter(it / 100.0, Theme.amber) }
-    product?.let { PlanPrice.perThousand(it, plan.credits) }?.let {
-      Text(Words.Plans.perThousand(it, PlanPrice.thousand()), style = scaled(13, color = Theme.soft))
-    }
-    if (plan.included.isNotEmpty()) {
-      Eyebrow(Words.Plans.whatYouGet)
-      plan.included.forEach { line ->
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          Text("✓", style = scaled(14, color = Theme.ok))
-          Text(line, style = scaled(14, color = Theme.ink))
-        }
-      }
-    }
-    when {
-      plan.current -> Text(Words.Plans.current, style = scaled(15, FontWeight.SemiBold, Theme.ok), modifier = Modifier.testTag(planBuyTag(plan.id)))
-      offering.billedElsewhere -> offering.words.billedElsewhere?.let { Text(it, style = scaled(13, color = Theme.soft)) }
-      // Choose only where tapping it would buy: KIFF's yes, and where it replaces a plan, what to replace (Offering.buyable).
-      buys && offering.buyable(plan) && price != null -> {
-        // The subscription's terms beside the button, as the plan page always said them: the renewal and where to cancel, and a
-        // free trial where Play lists one for this person.
-        Text(bot.tafs.app.model.UsageWords.soloTerms(price, product?.period, product?.freeTrial), style = scaled(13, color = Theme.soft),
-          modifier = Modifier.testTag(planTermsTag(plan.id)))
+    val line = scaled(13, color = Theme.soft)
+    when (cardSlot(plan, offering, products, buys)) {
+      CardSlot.CURRENT -> Text(Words.Plans.current, style = scaled(15, FontWeight.SemiBold, Theme.ok), modifier = Modifier.testTag(planCurrentTag(plan.id)))
+      CardSlot.CHOOSE -> {
         PrimaryButton(
-          if (buying == plan.product) Words.Usage.buying else Words.Plans.choosePrice(plan.name, price),
+          if (buying == plan.product) Words.Usage.buying else Words.Plans.choose(plan.name),
           { onBuy(plan) },
           enabled = buying == null,
           modifier = Modifier.fillMaxWidth().confirms().testTag(planBuyTag(plan.id)),
         )
-        plan.changeNote?.let { Text(it, style = scaled(13, color = Theme.soft)) }
+        plan.changeNote?.let { Text(it, style = line) }
+      }
+      CardSlot.BILLED_ELSEWHERE -> Text(offering.words.billedElsewhere.orEmpty(), style = line, modifier = Modifier.testTag(planUnavailableTag(plan.id)))
+      // KIFF sells it here, but Play hasn't priced it for this person, or gave no period: never a blank card or a bare price.
+      CardSlot.NOT_PRICED -> Text(Words.Billing.playDoesntSellThis, style = line, modifier = Modifier.testTag(planUnavailableTag(plan.id)))
+      CardSlot.NOT_AVAILABLE -> Text(Words.Plans.notAvailable, style = line, modifier = Modifier.testTag(planUnavailableTag(plan.id)))
+    }
+    val lines = cardLines(plan, before)
+    if (lines.isNotEmpty()) {
+      if (before != null && builds(plan, before)) Text(Words.Plans.everythingIn(before.name), style = scaled(14, FontWeight.SemiBold, Theme.ink))
+      lines.forEach { l ->
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          Text("✓", style = scaled(14, color = Theme.ok))
+          Text(l, style = scaled(14, color = Theme.ink))
+        }
       }
     }
   }
