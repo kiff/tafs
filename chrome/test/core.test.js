@@ -123,6 +123,33 @@ test("a URL as recorded has no query or fragment", () => {
 test("card numbers, keys and labelled secrets are masked; prose and order numbers aren't", () => {
   assert.equal(maskText("card 4242 4242 4242 4242 ok"), "card •••• 4242 ok");
   assert.equal(maskText("order 1234567890123"), "order 1234567890123", "fails Luhn");
+  // planque's MaskText cases (internal/browser), the same rule: a card number next to other digits is masked, and only
+  // card-shaped stretches are checked inside a longer run, so prices, phone numbers and dates stay as written.
+  const cases = [
+    ["4242424242424242 12/29 123", "•••• 4242 12/29 123"],
+    ["4242424242424242 1", "•••• 4242 1"],
+    ["Order 12 4242424242424242", "Order 12 •••• 4242"],
+    ["4242 4242 4242 4242 exp 12/29", "•••• 4242 exp 12/29"],
+    ["4242 4242 4242 4242 1229", "•••• 4242 1229"],
+    ["card 4242 4242 4242 4242 12/29 cvc 123", "card •••• 4242 12/29 cvc 123"],
+    ["card4242424242424242", "card•••• 4242"],
+    ["1 4242424242424242 then 4000056655665556 3", "1 •••• 4242 then •••• 5556 3"],
+    ["Amex 3782 822463 10005 exp 12/29", "Amex •••• 0005 exp 12/29"],
+    ["Amex 3782 822463 10005 1229", "Amex •••• 0005 1229"],
+    ["4 2 4 2 4 2 4 2 4 2 4 2 4 2 4 2", "•••• 4242"],
+    ["Phone +33 6 12 34 56 78, 75001 Paris", "Phone +33 6 12 34 56 78, 75001 Paris"],
+    ["+33 6 12 34 56 78 75001", "+33 6 12 34 56 78 75001"],
+    ["12.99 14.99 9.99 19.99 24.99 7.49", "12.99 14.99 9.99 19.99 24.99 7.49"],
+    ["1 2 3 4 5 6 7 8 9 10 11 12 13 14 15", "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15"],
+    ["https://shop.example/2026/12/03/1234567890", "https://shop.example/2026/12/03/1234567890"],
+    ["Order 1001 of 2026/12/03, 3 items", "Order 1001 of 2026/12/03, 3 items"],
+  ];
+  for (const [text, want] of cases) assert.equal(maskText(text), want, text);
+  // A long run of digit groups is read in bounded time.
+  const long = Array.from({ length: 40000 }, (_, i) => String(i % 97)).join(" ");
+  const t0 = Date.now();
+  maskText(long);
+  assert.ok(Date.now() - t0 < 2000, "a long run is bounded");
   assert.match(maskText("key sk_live_" + "a".repeat(24)), /key \[masked\]/);
   assert.match(maskText("ghp_" + "b".repeat(36)), /^\[masked\]$/);
   assert.match(maskText("eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NSJ9.c2lnbmF0dXJlc2ln"), /^\[masked\]$/);

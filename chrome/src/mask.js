@@ -5,7 +5,48 @@
 // and the tests import it as a module. Either way it sets `globalThis.TafsMask`.
 
 (function (root) {
-  const CARD_RUN = /\b(?:\d[ -]?){12,18}\d\b/g;
+  // A run of digit groups, one separator between two groups: a space, dot or dash as a card number is written, or a tab,
+  // slash or underscore, as it might be rewritten to slip past a check. No length limit and no word boundary, so a card
+  // number with other digits or letters next to it is still inside one run (cardSpans). planque's MaskText reads the same.
+  const DIGIT_RUN = /\d+(?:[ .\-/_\t]\d+)*/g;
+
+  /** Digit groups of these lengths are how a card number is written: one of 13 to 19, 4-4-4-4 (with a 1-3 tail), 4-6-5, 4-6-4. */
+  function cardShaped(lengths) {
+    const n = lengths.length;
+    if (n === 1) return lengths[0] >= 13 && lengths[0] <= 19;
+    if (n === 3) return lengths[0] === 4 && lengths[1] === 6 && (lengths[2] === 5 || lengths[2] === 4);
+    if (n === 4 || n === 5) return lengths.slice(0, 4).every((l) => l === 4) && (n === 4 || (lengths[4] >= 1 && lengths[4] <= 3));
+    return false;
+  }
+
+  /**
+   * The card numbers in one run of digit groups, as [start, end] offsets in the run, each with its digits: the whole run when
+   * it is 13 to 19 digits passing Luhn (a separator between any two digits included), else, inside it, each stretch of whole
+   * groups shaped like a card number that passes Luhn, longest first. Prices, phone numbers and dates (groups of one to three
+   * digits) are never checked stretch by stretch, so they stay as written.
+   */
+  function cardSpans(run) {
+    const groups = [];
+    for (const m of run.matchAll(/\d+/g)) groups.push([m.index, m.index + m[0].length]);
+    const all = groups.map(([a, b]) => run.slice(a, b)).join("");
+    if (all.length >= 13 && all.length <= 19 && luhn(all)) return [[0, run.length, all]];
+    const spans = [];
+    for (let i = 0; i < groups.length; ) {
+      let found = false;
+      // A card-shaped stretch is at most five groups, so each start costs a bounded check however long the run is.
+      for (let j = Math.min(i + 4, groups.length - 1); j >= i; j--) {
+        const part = groups.slice(i, j + 1);
+        const digits = part.map(([a, b]) => run.slice(a, b)).join("");
+        if (!cardShaped(part.map(([a, b]) => b - a)) || !luhn(digits)) continue;
+        spans.push([groups[i][0], groups[j][1], digits]);
+        i = j + 1;
+        found = true;
+        break;
+      }
+      if (!found) i++;
+    }
+    return spans;
+  }
 
   function luhn(digits) {
     let sum = 0;
@@ -73,10 +114,14 @@
   /** Text with card numbers cut to their last four digits and secrets by shape or label replaced. */
   function maskText(text) {
     if (!text) return text || "";
-    let out = String(text).replace(CARD_RUN, (run) => {
-      const digits = run.replace(/[^0-9]/g, "");
-      if (digits.length < 13 || digits.length > 19 || !luhn(digits)) return run;
-      return "•••• " + digits.slice(-4);
+    let out = String(text).replace(DIGIT_RUN, (run) => {
+      let masked = "";
+      let at = 0;
+      for (const [start, end, digits] of cardSpans(run)) {
+        masked += run.slice(at, start) + "•••• " + digits.slice(-4);
+        at = end;
+      }
+      return masked + run.slice(at);
     });
     for (const shape of SHAPES) out = out.replace(shape, MASK);
     out = out.replace(LABELLED, (all, label, sep, value) => (value === MASK ? all : label + sep + MASK));
@@ -103,11 +148,9 @@
         if (end > start) found.push([start, end]);
       }
     };
-    add(CARD_RUN, null);
-    // A card run counts only when it is a card: 13 to 19 digits passing the Luhn check.
-    for (let i = found.length - 1; i >= 0; i--) {
-      const digits = s.slice(found[i][0], found[i][1]).replace(/[^0-9]/g, "");
-      if (digits.length < 13 || digits.length > 19 || !luhn(digits)) found.splice(i, 1);
+    // Each card number inside a run of digit groups (cardSpans), never the run's other digits.
+    for (const m of s.matchAll(DIGIT_RUN)) {
+      for (const [start, end] of cardSpans(m[0])) found.push([m.index + start, m.index + end]);
     }
     for (const shape of SHAPES) add(shape, null);
     add(LABELLED, (m) => [m.index + m[1].length + m[2].length, m.index + m[0].length]);
