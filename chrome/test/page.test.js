@@ -345,6 +345,9 @@ test("a total with no thousands separator reads whole, as planque's own browser 
     ["<ul><li>Lamp 1234.50 EUR</li><li>Total 1234.50 EUR</li></ul>", "1234.50", "EUR"],
     ["<ul><li>Lamp 1234,50 €</li><li>Total: 1234,50 €</li></ul>", "1234.50", "EUR"],
     ["<ul><li>Lamp CHF 1'234.50</li><li>Total CHF 1'234.50</li></ul>", "1234.50", "CHF"],
+    // Whole yen: read whole, at the yen's exponent (none), as planque counts it, never "000".
+    ["<ul><li>Lamp 12000 JPY</li><li>Total 12000 JPY</li></ul>", "12000", "JPY"],
+    ["<ul><li>Lamp JPY 12,000</li><li>Total JPY 12,000</li></ul>", "12000", "JPY"],
   ]) {
     const page = await openHTML(html);
     const read = (await page.evaluate(() => TafsPage.read())).checkout;

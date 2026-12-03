@@ -260,11 +260,17 @@
   const QTY = /(?:×|x|qty\.?|quantity|menge|cantidad|quantité|quantità|aantal|qtd)\s*:?\s*(\d{1,4})|(\d{1,4})\s*(?:×|x)\b/i;
 
   /** "1.234,50" and "1,234.50" are 1234.50: the last separator before two digits is the decimal one. */
-  function normalizeAmount(text) {
+  // Each amount is written at its currency's ISO 4217 exponent, as planque and KIFF count it: two decimals for every code
+  // above but JPY, which has none ("JPY 12,000" is "12000"). A yen amount with decimals other than zeros keeps them, which no
+  // one counts as yen.
+  const EXPONENT = { JPY: 0 };
+  function normalizeAmount(text, currency) {
     const t = text.replace(/\s/g, "");
     const m = t.match(/^(.*?)([.,])(\d{2})$/);
     const whole = (m ? m[1] : t).replace(/[.,'’]/g, "");
-    return whole + "." + (m ? m[3] : "00");
+    const cents = m ? m[3] : "00";
+    if (EXPONENT[currency] === 0 && cents === "00") return whole;
+    return whole + "." + cents;
   }
 
   function amountsIn(text) {
@@ -272,7 +278,7 @@
     for (const m of text.matchAll(MONEY)) {
       const currency = m[1] || SYMBOL[m[2]] || m[5] || SYMBOL[m[6]];
       const amount = m[3] || m[4];
-      if (currency && amount) out.push({ amount: normalizeAmount(amount), currency });
+      if (currency && amount) out.push({ amount: normalizeAmount(amount, currency), currency });
     }
     return out;
   }
