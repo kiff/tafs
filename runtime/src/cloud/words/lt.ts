@@ -326,6 +326,8 @@ export const lt: Words = {
   health_failed_some: (n: number, of: number) => `${n} iš paskutinių ${of} jo vykdymų nepavyko`,
   health_skipped: (n: number, of: number) => `${n} iš paskutinių ${of} jo suplanuotų vykdymų praleista`,
   health_retrying: "Paskutinis jo vykdymas nesibaigė, todėl jo darbas pereina į kitą vykdymą",
+  pay_outcome_alert: "Mokėjimo rezultatas jau žinomas.",
+  pay_check_alert: "Patikrinkite mokėjimą.",
   health_alert: (line: string) => `${line}. Atidarykite, kad sužinotumėte kodėl.`,
   health_do_open: "Atidarykite vieną, kad sužinotumėte kodėl.",
   health_do_wait: "Jis bando dar kartą kitą kartą.",

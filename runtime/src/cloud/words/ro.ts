@@ -326,6 +326,8 @@ export const ro: Words = {
   health_failed_some: (n: number, of: number) => `${n} din ultimele lui ${of} rulări au eșuat`,
   health_skipped: (n: number, of: number) => `${n} din ultimele lui ${of} rulări programate au fost sărite`,
   health_retrying: "Ultima lui rulare nu s-a terminat, așa că munca lui trece la rularea următoare",
+  pay_outcome_alert: "Rezultatul unei plăți a sosit.",
+  pay_check_alert: "Verificați o plată.",
   health_alert: (line: string) => `${line}. Deschideți-l ca să vedeți de ce.`,
   health_do_open: "Deschideți unul ca să vedeți de ce.",
   health_do_wait: "Se se încearcă din nou data viitoare.",

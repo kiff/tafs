@@ -585,6 +585,38 @@ makes no click and no write. Only the verdict is kept.
 Every line above is tafs cloud's, in the person's language, through `words/*.ts`. The apps add none of their own. The words
 wait for a language review in Coach's 8 languages before any of this is on.
 
+## A pay's outcome, after the run
+
+A checkout pay (`browse_pay…`) can go through at the gateway before the shop takes the order or the card's money settles,
+so the run that paid can end not knowing whether it bought. tafs cloud's 5-minute sweep (`pays`, `payoutcome.ts`) reads
+KIFF's word on each such pay and says it once in the chat the pay was made in.
+
+- **When:** about +4 and +16 minutes after the run ended, once in each window. Only a taf whose tools include a checkout
+  pay is read, and not one being removed, paused, halted or the Setup taf. Each read carries ids only: kiff/agents reads
+  KIFF's `GET /v1/me/pays/{proposal}` with the taf's own key (`GET /agents/{id}/runs/{run}/pays/{proposal}`).
+- **Once:** "outcome seen" is one conditional write per pay, and only its winner acts. A failed read, or no word yet,
+  records nothing, and the next read tries again. Nothing here retries, re-sends or reopens a pay.
+- **What's said:** one turn in the pay's chat that is offered no tool at all (kiff/agents' `no_tools`), with the line
+  for KIFF's verdict, which it says word for word:
+
+| KIFF says | The line (English) | Push |
+| :- | :- | :- |
+| done, captured | "Bought: {shop} took the order, and the payment went through. Its amount is in the Record." | yes |
+| done, authorized | "Bought: {shop} took the order, and the payment is authorized on the card. Its amount is in the Record." | yes |
+| done, differs | "Check this payment: {shop} took a payment that doesn't match what was authorized on the card. Its amount is in the Record. If it's wrong, your card's bank can help." | "Check a payment." |
+| done, no money word | "Bought: {shop} took the order. Look in the Record for its payment." | yes |
+| refused by the tool | "Not bought: {shop} didn't take the order." | yes |
+| unknown, KIFF asked | "I can't tell yet whether {shop} took the order. Your phone asks you to confirm." | no: KIFF's question already reached the phones |
+| still sending at +16, or unknown not asked | "I can't tell yet whether {shop} took the order. Look in the Record for its outcome." | no |
+
+- **{shop}** is the checkout address's host, without `www.`, or "the shop". No line names an amount: the Record carries
+  KIFF's figure.
+- **The push** is "{taf}: A payment's outcome is in.", or "{taf}: Check a payment." for a payment that differs, with no
+  amount and no shop. It opens the taf.
+- **The chat** never shows the turn's input. It shows the turn's words when they hold the line word for word, and
+  otherwise the line alone, in their place, and nothing more of that turn.
+- **That turn delivers nothing:** its run carries `source: "pay:{proposal}"`, which the deliveries sweep leaves alone.
+
 ## Keeping this page right
 
 A route added or changed in `handler.ts` changes this page in the same pull request, and

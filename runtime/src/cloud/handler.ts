@@ -2,7 +2,8 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { anotherConnectionsTool, connectionsOfJob, connectionTail, grantSuffix, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, sameJobElsewhere } from "./rules.js";
+import { anotherConnectionsTool, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, KIFF_COUNT_A_DAY, payShapeOff, rulesAgreement, sameJobElsewhere } from "./rules.js";
+import { PAY_SEEN_KEPT_MS, type PayLine, payInput, payLine, payLineIn, paysOf, payStep, readsNow, shopOf, shownPayLine } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
@@ -260,7 +261,7 @@ export type AgentsAPI = Pick<Agents,
   "versions" | "switchVersion" | "checkTool" | "startTrial" | "trial" | "beginSwitch" | "replaceSwitchDraft" | "cancelSwitch" | "createVersion" | "getVersion" |
   "createAttachment" | "readAttachment" | "listFiles" | "readDeliveredFile" | "downloadDeliveredFile" | "deleteDeliveredFile" |
   "halt" | "resume" | "halted" | "eraseTenant" | "aiSpent" | "runs" | "pausedRuns" |
-  "openTrial" | "openedTrial" | "trialMessage" | "endTrial"> & Partial<Pick<Agents, "aiSource">>;
+  "openTrial" | "openedTrial" | "trialMessage" | "endTrial"> & Partial<Pick<Agents, "aiSource" | "payOf">>;
 
 export interface Deps {
   agents: AgentsAPI;
@@ -3292,6 +3293,8 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
       }
     }
     const seenRun = new Set<string>();
+    // Pay outcome turns by run: the fixed line, and whether the run's first words held it (kept) or were replaced.
+    const payRuns = new Map<string, { line: string; kept?: boolean }>();
     // A run's line before its tool calls (one short line, which its calls follow) is shown on the live line
     // while the run goes, never as a message: the run's work, on its next message, holds it (docs/chat.md).
     const lines = preToolLines(r.events);
@@ -3390,6 +3393,9 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         // Words written while a card waited are already the card's answer, at the same time: one message.
         // It keeps the run's id, the one its send answered, so the app matches its send to it.
         const said = ownerWords(text);
+        // A pay's outcome turn (payoutcome.ts): the fixed line it was given, which the taf's words in that run must hold.
+        const fixed = payLineIn(text);
+        if (fixed) payRuns.set(e.run, { line: fixed });
         // An envelope with nothing of the owner's in it and nothing attached isn't a message of theirs.
         if (!door && !said && !attached.length) continue;
         const same = !door && !attached.length ? sameOwnerMessage(messages, r.session.id, iso(e.time), said) : undefined;
@@ -3410,7 +3416,12 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         // A door run's can't-do answer is a marker for tafs, never words for the owner: the chat shows the line Needs
         // you shows for it, in the owner's language, never "TAFS_CANT_DO …".
         const cant = doorRun && text.includes(CANT_DO) ? cantDo({ status: "COMPLETED", output: text }) : undefined;
-        const shown = cant?.why ? cantDoLine(wordsIn(lang), cant.why, taf.name, writerName(doorRun!.from), cant.needs) : text;
+        // A pay's outcome turn shows its fixed line word for word: the turn's words when they hold it, else the line in
+        // their place, and nothing more of that turn's words.
+        const pay = payRuns.get(e.run);
+        if (pay?.kept === false) continue;
+        if (pay && pay.kept === undefined) pay.kept = text.includes(pay.line);
+        const shown = cant?.why ? cantDoLine(wordsIn(lang), cant.why, taf.name, writerName(doorRun!.from), cant.needs) : pay ? shownPayLine(text, pay.line) : text;
         const said: ThreadMessage = {
           id: `${e.run}.${e.seq}`, at: iso(e.time), from: "taf", kind: "message", text: shown, session: r.session.id,
           ...(app ? { door: { app, reply: reply?.status ?? "pending", ...(reply?.why ? { why: reply.why } : {}) } } : {}),
@@ -12215,6 +12226,60 @@ export async function sweepLate(deps: Deps): Promise<Array<{ tenant: string; taf
     }
   }
   return told;
+}
+
+/**
+ * The sweep's look at the pays tafs' runs made (payoutcome.ts, design/agentic-checkout.md §4.7): for each taf that can
+ * pay a checkout, its runs that ended in the last +4 or +16 window, and each checkout pay among their done calls, read
+ * from KIFF with the taf's own key. When KIFF's word is in, "outcome seen" is claimed once per pay; only the winner
+ * acts: one turn in the pay's own chat offered no tool, saying the verdict's fixed line, and, for done and not bought,
+ * a push. A removed, paused or halted taf, a failed read, or no word does nothing, and the next read tries again.
+ */
+export async function sweepPays(deps: Deps): Promise<Array<{ tenant: string; taf: string; proposal: string; line: PayLine; push: boolean }>> {
+  const store = deps.coach;
+  const payOf = deps.agents.payOf?.bind(deps.agents);
+  if (!store || !payOf) return [];
+  const now = deps.now?.() ?? new Date();
+  const said: Array<{ tenant: string; taf: string; proposal: string; line: PayLine; push: boolean }> = [];
+  for (const tenant of await deps.tafs.tenants()) {
+    const tafs = (await deps.tafs.list(tenant).catch(() => [] as Taf[]))
+      .filter((t) => !t.removing && !t.paused && t.job !== SETUP_JOB && (t.tools ?? []).some((tool) => isCheckoutPay({ tool })));
+    for (const taf of tafs) {
+      const runs = await deps.agents.runs(tenant, taf.id, false, 20).catch(() => undefined);
+      if (!runs) continue;
+      for (const run of runs) {
+        if (!PAY_ENDED.has(run.status)) continue;
+        const age = now.getTime() - Date.parse(run.updated);
+        if (!readsNow(age)) continue;
+        for (const pay of paysOf(run)) {
+          const view = await payOf(tenant, taf.id, run.id, pay.proposal).catch(() => undefined);
+          const step = payStep(view, age);
+          if (!step.act) continue;
+          if (await deps.agents.halted(tenant, taf.id).then((h) => h.halted, () => true)) continue;
+          if (!(await store.once(`${tenant}#pay#${pay.proposal}`, new Date(now.getTime() + PAY_SEEN_KEPT_MS)))) continue;
+          const line = payLine(step.line, shopOf(pay.input), taf.ownerLang ?? "en");
+          await deps.agents.startRun(tenant, taf.id, payInput(pay.proposal, line), { session: run.session, noTools: true, dedupKey: `pay:${pay.proposal}`, source: `pay:${pay.proposal}` })
+            .catch((err) => console.error(`pays: the turn for ${taf.id}: ${(err as Error).message}`));
+          if (step.push) await tellPhones(deps, tenant, (lang) => payNotification(taf, lang, step.line === "differs"));
+          said.push({ tenant, taf: taf.id, proposal: pay.proposal, line: step.line, push: step.push });
+        }
+      }
+    }
+  }
+  return said;
+}
+
+/** A run that ended, whose pays the sweep reads. */
+const PAY_ENDED = new Set(["COMPLETED", "ERROR", "CANCELLED"]);
+
+/** "{taf}: a payment's outcome is in", or "{taf}: check a payment" when it differs, with no amount and no shop, opening the taf. */
+function payNotification(taf: Taf, lang: Lang, check: boolean): Notification {
+  const w = wordsIn(lang);
+  return {
+    kind: "alert",
+    payload: { aps: { alert: { title: taf.name, body: check ? w.pay_check_alert : w.pay_outcome_alert }, ...apsFor(levelOf("run_ended", false)) }, open: "taf", taf_id: taf.id },
+    collapseID: `pay-${taf.id}`.slice(0, 64),
+  };
 }
 
 /** How long a step handed to the owner waits before its one reminder (yourstep.ts). */

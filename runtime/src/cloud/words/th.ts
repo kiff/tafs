@@ -326,6 +326,8 @@ export const th: Words = {
   health_failed_some: (n: number, of: number) => `${n} จาก ${of} การทำงานล่าสุดของมันล้มเหลว`,
   health_skipped: (n: number, of: number) => `${n} จาก ${of} การทำงานตามกำหนดเวลาล่าสุดของมันถูกข้าม`,
   health_retrying: "การทำงานครั้งล่าสุดของมันไม่จบ งานของมันจึงย้ายไปการทำงานครั้งถัดไป",
+  pay_outcome_alert: "ผลของการชำระเงินออกมาแล้ว",
+  pay_check_alert: "โปรดตรวจสอบการชำระเงิน",
   health_alert: (line: string) => `${line} เปิดดูว่าทำไม`,
   health_do_open: "เปิดอันหนึ่งเพื่อดูว่าทำไม",
   health_do_wait: "ครั้งหน้าจะลองใหม่",

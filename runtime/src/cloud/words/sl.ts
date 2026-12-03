@@ -326,6 +326,8 @@ export const sl: Words = {
   health_failed_some: (n: number, of: number) => `${n} od njegovih zadnjih ${of} izvajanj ni uspelo`,
   health_skipped: (n: number, of: number) => `${n} od njegovih zadnjih ${of} načrtovanih izvajanj je bilo preskočenih`,
   health_retrying: "Njegovo zadnje izvajanje se ni končalo, zato se njegovo delo prenese v naslednje izvajanje",
+  pay_outcome_alert: "Izid plačila je znan.",
+  pay_check_alert: "Preverite plačilo.",
   health_alert: (line: string) => `${line}. Odpri ga in poglej, zakaj.`,
   health_do_open: "Odpri enega in poglej, zakaj.",
   health_do_wait: "Naslednjič poskusi znova.",

@@ -332,6 +332,8 @@ export const es: Words = {
   health_failed_some: (n, of) => `${n} de sus últimas ${of} ejecuciones fallaron`,
   health_skipped: (n, of) => `${n} de sus últimas ${of} ejecuciones programadas se omitieron`,
   health_retrying: "Su última ejecución no terminó, y su trabajo pasa a la siguiente ejecución",
+  pay_outcome_alert: "Ya está el resultado de un pago.",
+  pay_check_alert: "Revisa un pago.",
   health_alert: (line) => `${line}. Ábrelo para ver por qué.`,
   health_do_open: "Abre una para ver por qué.",
   health_do_wait: "Lo vuelve a intentar a su próxima hora.",

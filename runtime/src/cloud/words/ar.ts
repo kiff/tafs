@@ -408,6 +408,8 @@ export const ar: Partial<Words> = {
   health_failed_some: (n, of) => `${n} من آخر ${of} تشغيلات له فشلت`,
   health_skipped: (n, of) => `${n} من آخر ${of} تشغيلات مجدولة له تُخطّيت`,
   health_retrying: "لم يكتمل آخر تشغيل له، لذا ينتقل عمله إلى التشغيل التالي",
+  pay_outcome_alert: "وصلت نتيجة دفعة.",
+  pay_check_alert: "تحقّق من دفعة.",
   health_alert: (line) => `${line}. افتحه لمعرفة السبب.`,
   health_do_open: "افتح واحدًا لمعرفة السبب.",
   health_do_wait: "يحاول مرة أخرى في موعده التالي.",

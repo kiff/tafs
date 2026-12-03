@@ -406,6 +406,8 @@ export const he: Partial<Words> = {
   health_failed_some: (n, of) => `${n} מתוך ${of} ההפעלות האחרונות שלו נכשלו`,
   health_skipped: (n, of) => `דילגו על ${n} מתוך ${of} ההפעלות המתוזמנות האחרונות שלו`,
   health_retrying: "ההפעלה האחרונה שלו לא הסתיימה, ולכן העבודה שלה עוברת להפעלה הבאה",
+  pay_outcome_alert: "התוצאה של תשלום התקבלה.",
+  pay_check_alert: "כדאי לבדוק תשלום.",
   health_alert: (line) => `${line}. יש לפתוח כדי לראות למה.`,
   health_do_open: "יש לפתוח אחת כדי לראות למה.",
   health_do_wait: "הוא ינסה שוב בזמן הבא שלו.",

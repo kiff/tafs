@@ -326,6 +326,8 @@ export const zhHant: Words = {
   health_failed_some: (n: number, of: number) => `它最近 ${of} 次執行中有 ${n} 次失敗`,
   health_skipped: (n: number, of: number) => `它最近 ${of} 次排程執行中有 ${n} 次被略過`,
   health_retrying: "它最近一次執行沒有完成，所以它的工作會轉到下一次執行",
+  pay_outcome_alert: "一筆付款的結果已經出來了。",
+  pay_check_alert: "請檢查一筆付款。",
   health_alert: (line: string) => `${line}。打開它看看原因。`,
   health_do_open: "打開其中一個看看原因。",
   health_do_wait: "下次會再試一次。",

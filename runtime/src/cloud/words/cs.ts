@@ -326,6 +326,8 @@ export const cs: Words = {
   health_failed_some: (n: number, of: number) => `${n} z jeho posledních ${of} běhů selhalo`,
   health_skipped: (n: number, of: number) => `${n} z jeho posledních ${of} naplánovaných běhů bylo vynecháno`,
   health_retrying: "Jeho poslední běh nedoběhl, takže jeho práce přejde do dalšího běhu",
+  pay_outcome_alert: "Výsledek platby je k dispozici.",
+  pay_check_alert: "Zkontrolujte platbu.",
   health_alert: (line: string) => `${line}. Otevři ho a uvidíš proč.`,
   health_do_open: "Otevři jeden a uvidíš proč.",
   health_do_wait: "Zkusí to znovu příště.",

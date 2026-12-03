@@ -326,6 +326,8 @@ export const bg: Words = {
   health_failed_some: (n: number, of: number) => `${n} от последните му ${of} изпълнения се провалиха`,
   health_skipped: (n: number, of: number) => `${n} от последните му ${of} планирани изпълнения бяха пропуснати`,
   health_retrying: "Последното му изпълнение не завърши, затова работата му минава към следващото изпълнение",
+  pay_outcome_alert: "Резултатът от едно плащане е готов.",
+  pay_check_alert: "Проверете едно плащане.",
   health_alert: (line: string) => `${line}. Отворете го, за да видите защо.`,
   health_do_open: "Отворете едно, за да видите защо.",
   health_do_wait: "Ще опита отново следващия път.",
