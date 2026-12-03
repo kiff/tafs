@@ -392,8 +392,53 @@ describe("Coach's taf_offering", () => {
       expect(priced(`Packs from ${price} a month`), price).toBe(true);
     }
     for (const words of ["Coach, to set up about 4 new jobs a month", "500 credits a month", "1,500 credits on top", "3,000 credits a month",
-      "All 4 tafs run", "Try 2 tafs", "Kredyty: 500 na miesiąc", "500 krediter i månaden", "Coach hilft bei 4 neuen Aufgaben", "500 kreditů"]) {
+      "All 4 tafs run", "Try 2 tafs", "Kredyty: 500 na miesiąc", "500 krediter i månaden", "Coach hilft bei 4 neuen Aufgaben", "500 kreditů",
+      "In 30 European countries", "5 đơn hàng mỗi tháng", "10 man-hours", "3 din 5 tafs", "5 real tafs", "月500クレジット", "월 500크레딧",
+      "500 เครดิตต่อเดือน", "每月 500 點數", "٥٠٠ رصيد شهريًا", "५०० क्रेडिट प्रति माह", "৫০০ ক্রেডিট", "500 кредита на месец", "500 crediti al mese",
+      "3 de tafs", "5 de lecții", "2 dinamike", "5 денови", "5 evropskih držav", "2 europiečiai",
+      "jen 5 tafů", "Jen 9 kreditů", "5 jenom", "3 pondělí", "2 libre", "10 fontos", "3 rupture", "5 sterile",
+      "3次元", "1인 회원", "1만 크레딧", "1.5 frames", "Plan 2. Free", "5-day trial", "30 ევროპულ ქვეყანაში",
+      "3 random tafs", "2 centres", "5 nisze", "4 bahts-free"]) {
       expect(priced(words), words).toBe(false);
+    }
+    // Written out, in another script's digits, or straight after a figure: each is a price too.
+    for (const price of [
+      // Names written out, in the forms a price takes.
+      "12,49 Euro im Monat", "12,49 euros al mes", "12 EURO", "12.49 dollars a month", "9.99 dollars", "9 pounds a month", "5 pounds", "800 yen",
+      "12 francs", "49 złotych", "299 korun", "99 kroner", "1 000 forint", "12 dólares", "12 lira", "59,90 reais", "50 pesos", "10 yuan", "999 rupees",
+      "Rp 199.000", "199.000 rupiah", "12 TL", "Rs 500", "1 leu",
+      // Other scripts' currency words, and their digits.
+      "١٢٫٤٩ ر.س", "۱۲ روپے", "८०० रु", "१२ रुपये", "৫০০ টাকা", "๑๒ บาท", "១២ រៀល", "໑໒ ກີບ", "24,99 лева", "1 500 lekë", "5000 դր.",
+      "20 ლარი", "10 manat", "10 man.", "5000 төг.", "50 ש״ח", "50 שקל", "40 درهم", "100 ريال", "500 جنيه", "10 دينار", "12.000 đ", "12.000 đồng",
+      "990 din.",
+      // The forms a number takes: Romanian's "de", Baltic, Slavic, Hebrew and Arabic plurals, Nepali, Taiwan's dollar.
+      "49 de euro", "20 de lei", "2 eurai", "21 euras", "3 eurá", "3 evri", "50 שקלים", "3 دراهم", "5 ريالات", "10 دنانير", "4 جنيهات",
+      "1.200 dinara", "600 денари", "१२०० रुपैयाँ", "490新台幣",
+      // The pound, yen, rupee and yuan by their names in the full languages; the yen as "jen" after a figure only.
+      "4 Pfund", "300 Rupien", "9 sterline", "9 sterlina", "9 sterlinga", "9 sterlini", "9 sterlinów", "9 sterlingov", "9 libras", "9 libra",
+      "9 livres sterling", "9 pond", "9 font", "800 yenes", "9 jen", "9 jeni", "800 jenów", "800 jenov", "9 jenų", "9 jēnas", "300 rupia",
+      "300 rupias", "300 rupie", "300 roepies", "30 yuanes",
+      // A multiplier between a figure and its currency, and a dash for no cents.
+      "1万円", "1万2千円", "3万元", "1万ドル", "1만원", "2万원", "월 1만 2천원", "1億円", "1 万 円", "299,- Kč", "12.– CHF", "12.- Fr.", "49,- zł",
+      // The euro and the dollar in more scripts.
+      "12 ევრო", "12 եվրո", "12 יורו", "12 یورو", "12 دولار", "12 دولارات", "12 ڈالر", "12 דולר", "12 דולרים", "12 डॉलर", "12 डलर",
+      "12 यूरो", "12 युरो", "12 ইউরো", "12 ডলার",
+      // The shekel as typed, two spaces, the Polish "eurów", the English names of the currencies priced in, and 台幣.
+      "50 ש\"ח", "50 ש”ח", "50 ש''ח", "50 ש׳׳ח", "12 nis", "12  euros", "EUR  12", "12  EUR", "800  円", "12 eurów", "20 shekels", "1 shekel",
+      "20 dirhams", "30 riyals", "30 rials", "300 baht", "50 ringgit", "100 rand", "5000 naira", "80 kuna", "99 cents", "50 pence",
+      "5 centimes", "12 рублей", "200 гривень", "300台幣", "300臺幣",
+      // Straight after a figure, with no space and a letter after.
+      "800円", "800円のパック", "30元", "5,000원", "5,000원에", "100 บาท", "12ユーロ", "10ドル", "30美元", "12歐元",
+    ]) {
+      expect(priced(price), price).toBe(true);
+      expect(priced(`Packs from ${price} a month`), price).toBe(true);
+    }
+    // Every pattern reads a long run once: a run of CJK multipliers with no currency after it, digits, letters and dashes.
+    for (const long of ["1" + "万".repeat(5000) + "x", "1 " + "万 ".repeat(5000) + "x", "1".repeat(20000) + "x", "eur".repeat(7000) + "1x",
+      "1" + "-".repeat(20000) + "x", "1" + "jen".repeat(7000)]) {
+      const start = performance.now();
+      priced(long);
+      expect(performance.now() - start, long.slice(0, 12)).toBeLessThan(100);
     }
     // KIFF's own offerings carry no price in a kept field: the backstop drops nothing of theirs.
     for (const file of OFFERINGS) {

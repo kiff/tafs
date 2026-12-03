@@ -80,6 +80,17 @@ and may do so before an Eval measured those definitions. Every other account wai
 the plain gate. tafs cloud upgrades exactly the accounts the run names (`upgrade.tenants`).
 A list that names none is refused, never read as every account.
 
+An Eval that measured more than one version, because tafs cloud, planque or agents deployed
+while it ran, ends red at its step "A run with a deploy in the middle counts only once
+judged". Once the deploys are judged on the thread (could they reach what the suites drive?),
+`mixed_judged` names that run, every commit judged and the reason, and the gate counts it
+(`.github/upgrade-mixed-judged.sh`). It holds only when that run is the latest completed
+Eval on main, every other step of it passed, both ends of its "What's deployed" read as one
+commit for each service, and the commits named are exactly those each changed service could
+have deployed in between: for tafs cloud, main's commits touching `runtime.yml`'s push paths;
+for planque and agents, every commit (`.github/upgrade-deploy-window.sh`). A failing suite is
+never rescued this way, and it goes alone, without the other overrides.
+
 ## Starting a taf
 
 A taf starts from a KIFF agent draft that holds its Cards:

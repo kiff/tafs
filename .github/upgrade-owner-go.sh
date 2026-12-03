@@ -5,7 +5,7 @@
 #
 #   upgrade-owner-go.sh <owner_go> <owner_go_paths> <others> <sources> <changed.paths> <actor> <allowed actors>
 #
-# <others> is the other overrides' inputs joined (rule_b_run, owner_override, eval_report_only): owner_go goes alone.
+# <others> is the other overrides' inputs joined (rule_b_run, owner_override, eval_report_only, mixed_judged): owner_go goes alone.
 # <sources> the definition sources (space-separated), <changed.paths> the paths changed since the measured ref, one a line.
 # <actor> is who dispatched the run, <allowed actors> the OWNER_GO_ACTORS repository variable: the logins allowed to
 # dispatch a go, set once by the owner. Empty, no one may.
@@ -17,7 +17,7 @@ fail() { echo "owner_go: $*" >&2; exit 1; }
 allowed=false
 for a in ${actors//,/ }; do [ -n "$actor" ] && [ "$a" = "$actor" ] && allowed=true; done
 $allowed || fail "only a login in the OWNER_GO_ACTORS repository variable may dispatch owner_go, and this one isn't"
-[ -z "$others" ] || fail "owner_go goes alone, without rule_b_run, owner_override or eval_report_only"
+[ -z "$others" ] || fail "owner_go goes alone, without rule_b_run, owner_override, eval_report_only or mixed_judged"
 reason=$(printf '%s' "$reason" | tr -s '[:space:]' ' ' | sed -E 's/^ //; s/ $//')
 [ -n "$reason" ] || fail "owner_go is the reason, quoting the owner's decision on the thread"
 [ "${#reason}" -le 300 ] || fail "owner_go's reason is 300 characters at most"
