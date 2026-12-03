@@ -104,7 +104,7 @@ to 30 days ([data.md](data.md)). The screen asks for **Allow**, or **Not now**.
   and Not now (keeps it at 2). Only a yes at 3 allows pictures (`allowsPictures`).
 - **The account's picture yes.** The first yes at 3 from someone who manages its tafs is kept beside the account's
   first yes (`accountPicturesYes`). It counts while that person's yes is at 3 and they're on the account; otherwise
-  the next manager's yes at 3 takes its place. A browser connection that asks to send pictures (`look` on its grant)
+  the next yes at 3 a manager gives takes its place. A browser connection that asks to send pictures (`look` on its grant)
   is approved only while it holds. Otherwise Approve answers `failed: …` with `look_not_consented`, and nothing is
   signed. planque offers pictures only under a signed grant that carries `look`, behind its own switch.
 - **Withdraw** in Account: from then on, nothing they write reaches the model until they allow it again. A run

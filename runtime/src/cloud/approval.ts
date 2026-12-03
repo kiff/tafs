@@ -1542,7 +1542,10 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
   if (refused) return refused;
   // A browser connection that takes pictures of websites goes only to an account whose picture yes holds (consent
   // version 3): the grant carries `look`, the phone signs it, planque offers pictures only under it.
-  if (grant.provider === "browser" && grant.request.browser?.look === true && !(await ctx.pictures?.().catch(() => false))) {
+  // Keyed on the request alone, never on planque's view `provider` (unset in older views, a Telegram grant's own word):
+  // a grant whose request carries any `look` but a plain false takes pictures, whatever else it says.
+  const look = grant.request.browser?.look as unknown;
+  if (look !== undefined && look !== false && !(await ctx.pictures?.().catch(() => false))) {
     return { outcome: "answered", answer: `failed: ${W.lookNotConsented}`, note: W.lookNotConsented, code: "look_not_consented" };
   }
   // The waiting app's approval tapped with no draft, though its connection and the Card go under one approval

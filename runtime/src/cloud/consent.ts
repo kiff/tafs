@@ -25,9 +25,15 @@ export const AI_CONSENT_VERSION = "3";
  */
 const STILL_GIVEN: ReadonlySet<string> = new Set(["2", AI_CONSENT_VERSION]);
 
-/** Whether a yes lets a browser connection send the AI pictures of websites (planque's `look`): version 3 only. */
+/**
+ * The versions whose yes named pictures of websites: 3, the first to. A later version that still names them joins it, so
+ * a yes at 3 keeps allowing pictures after the next version ships.
+ */
+const PICTURES_GIVEN: ReadonlySet<string> = new Set(["3"]);
+
+/** Whether a yes lets a browser connection send the AI pictures of websites (planque's `look`). */
 export function allowsPictures(consent: AIConsent | undefined): boolean {
-  return consent?.version === "3";
+  return consent !== undefined && PICTURES_GIVEN.has(consent.version);
 }
 
 /** Kept for the account's life (the store's records expire; this one far off). */
@@ -232,8 +238,8 @@ export async function takeOver(store: CoachStore, tenant: string, taf: string, s
 /**
  * The account's picture yes (consent version 3, allowsPictures): the first yes at 3 from someone who manages its tafs,
  * kept beside the first yes. Only it lets a browser connection that takes pictures (planque's `look`) be approved. It
- * counts while that person's own yes still allows pictures and they're on the account; once it doesn't, the next
- * manager's yes at 3 takes its place.
+ * counts while that person's own yes still allows pictures and they're on the account; once it doesn't, the next yes at 3
+ * a manager gives takes its place.
  */
 export const picturesYesKey = (tenant: string) => `${tenant}#ai-consent-pictures`;
 
