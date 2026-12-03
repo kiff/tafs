@@ -1,5 +1,5 @@
 {
-  "about": "How an app reads tafs cloud's GET /v1/ready (contracts/tafs-ready.json, docs/ready.md) into Home's Get tafs ready: each case changes a contract's answer by JSON pointers (set, then remove, each in order) and says what the app draws. `steps` is what's drawn, in tafs cloud's order: a known id only (`known`), each id once (the first listed), `done` only for the state \"done\" (\"unknown\" and anything else is to do), `optional` only for true; null when `steps` isn't a list, and the checklist isn't drawn. `total` counts the steps drawn that aren't optional and `done` those of them done; tafs cloud's `left` is a hint, never the count. `shows` is whether Home draws the checklist, before the person's own Hide: some counted step drawn and not every one done.",
+  "about": "How an app reads tafs cloud's GET /v1/ready (contracts/tafs-ready.json, docs/ready.md) into Home's Get tafs ready: each case changes a contract's answer by JSON pointers (set, then remove, each in order) and says what the app draws. `steps` is what's drawn, in tafs cloud's order: a known id only (`known`), each id once (the first listed), `done` only for the state \"done\" (\"unknown\" and anything else is to do), `optional` only for true; null when `steps` isn't a list, and the checklist isn't drawn. `total` counts the steps drawn that aren't optional and `done` those of them done; tafs cloud's `left` is a hint, never the count. `complete` is whether every counted step drawn is done, and false when none is counted (a list read as empty is never complete). `shows` is whether Home draws the checklist, before the person's own Hide: some counted step drawn and not every one done.",
   "known": [
     "plan",
     "alerts",
@@ -59,6 +59,7 @@
         ],
         "done": 0,
         "total": 5,
+        "complete": false,
         "shows": true
       }
     },
@@ -113,6 +114,7 @@
         ],
         "done": 3,
         "total": 5,
+        "complete": false,
         "shows": true
       }
     },
@@ -174,6 +176,7 @@
         ],
         "done": 3,
         "total": 5,
+        "complete": false,
         "shows": true
       }
     },
@@ -223,6 +226,7 @@
         ],
         "done": 0,
         "total": 4,
+        "complete": false,
         "shows": true
       }
     },
@@ -277,6 +281,7 @@
         ],
         "done": 0,
         "total": 5,
+        "complete": false,
         "shows": true
       }
     },
@@ -332,6 +337,7 @@
         ],
         "done": 5,
         "total": 5,
+        "complete": true,
         "shows": false
       }
     },
@@ -345,6 +351,7 @@
         "steps": [],
         "done": 0,
         "total": 0,
+        "complete": false,
         "shows": false
       }
     },
@@ -378,6 +385,7 @@
         ],
         "done": 0,
         "total": 0,
+        "complete": false,
         "shows": false
       }
     },
@@ -391,6 +399,7 @@
         "steps": null,
         "done": 0,
         "total": 0,
+        "complete": false,
         "shows": false
       }
     },
@@ -404,6 +413,7 @@
         "steps": null,
         "done": 0,
         "total": 0,
+        "complete": false,
         "shows": false
       }
     },
@@ -453,6 +463,7 @@
         ],
         "done": 0,
         "total": 4,
+        "complete": false,
         "shows": true
       }
     }

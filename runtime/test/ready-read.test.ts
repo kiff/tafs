@@ -11,7 +11,7 @@ type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 interface Drawn { id: string; done: boolean; optional: boolean }
 interface Case {
   name: string; contract: string; set?: Record<string, Json>; remove?: string[];
-  expect: { steps: Drawn[] | null; done: number; total: number; shows: boolean };
+  expect: { steps: Drawn[] | null; done: number; total: number; complete: boolean; shows: boolean };
 }
 
 const root = new URL("../../", import.meta.url);
@@ -57,7 +57,7 @@ function apply(answer: Json, c: Case): Json {
 /** The reference rule, as the apps draw Get tafs ready. */
 function ready(answer: Json) {
   const listed = answer !== null && typeof answer === "object" && !Array.isArray(answer) ? answer.steps : undefined;
-  if (!Array.isArray(listed)) return { steps: null, done: 0, total: 0, shows: false };
+  if (!Array.isArray(listed)) return { steps: null, done: 0, total: 0, complete: false, shows: false };
   const steps: Drawn[] = [];
   for (const s of listed) {
     if (s === null || typeof s !== "object" || Array.isArray(s)) continue;
@@ -67,7 +67,8 @@ function ready(answer: Json) {
   }
   const counted = steps.filter((s) => !s.optional);
   const done = counted.filter((s) => s.done).length;
-  return { steps, done, total: counted.length, shows: counted.length > 0 && done < counted.length };
+  const complete = counted.length > 0 && done === counted.length;
+  return { steps, done, total: counted.length, complete, shows: counted.length > 0 && !complete };
 }
 
 describe("Get tafs ready, as the apps draw it from tafs cloud's answer", () => {
@@ -85,6 +86,8 @@ describe("Get tafs ready, as the apps draw it from tafs cloud's answer", () => {
     const names = vector.cases.map((c) => c.name).join("\n");
     for (const word of ["repeated id", "doesn't know", "No steps:", "aren't a list", "leaves Home"]) expect(names).toContain(word);
     expect(vector.cases.some((c) => c.expect.shows) && vector.cases.some((c) => !c.expect.shows)).toBe(true);
+    // Nothing counted is never complete: an empty list doesn't read as a checklist finished.
+    expect(vector.cases.some((c) => c.expect.total === 0 && !c.expect.complete)).toBe(true);
   });
 
   it("knows the ids tafs cloud answers, and no other", () => {

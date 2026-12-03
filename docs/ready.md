@@ -6,8 +6,9 @@ couldn't be read; never `done`).
 
 Every app draws the answer the same way (`vectors/ready-read.json`, run by `runtime/test/ready-read.test.ts` and each app's
 checklist tests): a step whose id it knows, once (the first listed), ticked only on `done`; the count is the app's own, of
-the steps that aren't optional (tafs cloud's `left` is a hint); and the checklist shows only while some counted step is
-drawn and not every one is done. `steps` that isn't a list shows no checklist.
+the steps that aren't optional (tafs cloud's `left` is a hint); it's complete only when some counted step is drawn and
+every one is done (an empty list is never complete); and the checklist shows only while some counted step is drawn and
+not every one is done. `steps` that isn't a list shows no checklist.
 
 | Step | Done when | Read from |
 |---|---|---|
