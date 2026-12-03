@@ -89,14 +89,20 @@ function fakeChrome({ page = null, ownerWindow = null, groupFails = false, creat
     // What Chrome's network layer sees as a tab loads a page, when a test sets `net` (url → { status, loads: [{ url, type, frameId }] }):
     // the document's request and its headers, then each load, told to the standing listeners (a site's refusal, refused.js).
     net: null,
+    docs: 0,
     fireNet(tabId, url) {
       const p = c.net && c.net(url);
       if (!p) return;
       const before = (d) => c.webRequest.onBeforeRequest.added.forEach((x) => x.f({ tabId, ...d }));
       before({ type: "main_frame", frameId: 0, url });
       c.webRequest.onHeadersReceived.added.forEach((x) => x.f({ tabId, type: "main_frame", frameId: 0, url, statusCode: p.status }));
+      // The document commits (with its id, as Chrome names it), then loads what it loads.
+      const documentId = "doc" + ++c.docs;
+      c.netDocs.set(url, documentId);
+      if (listeners.committed) listeners.committed({ tabId, frameId: 0, url, documentId });
       for (const l of p.loads || []) before({ type: "script", frameId: 0, ...l });
     },
+    netDocs: new Map(), // url → the documentId its last load committed with, for a back/forward-cache restore
     // Observing only: the listeners a view act adds, each with the arguments it was given, until it's removed.
     webRequest: {
       onBeforeRequest: {
@@ -252,9 +258,58 @@ test("the refusal's listeners observe only: no extraInfoSpec, a tab outside a ru
   await r.handle(step());
   const run = [...r.runs.values()][0];
   assert.ok(!run.loads.has(555));
-  assert.deepEqual([...run.loads.values()], [{ status: 200, host: "", path: "" }], "no address is kept");
+  const [t] = [...run.loads.values()];
+  assert.deepEqual(t.current, { status: 200, host: "", path: "" }, "no address is kept");
+  assert.deepEqual([...t.docs.values()], [t.current]);
 });
 
+test("a page Chrome restores from its back/forward cache is read as it was when it loaded, never as the page the run left", async () => {
+  const c = fakeChrome();
+  const r = runner(c);
+  const A = "https://shop.example/a";
+  const B = "https://shop.example/b";
+  c.net = (url) => (url === B ? { status: 200, loads: [{ url: "https://js.hcaptcha.com/1/api.js", type: "script" }] } : { status: 200, loads: [] });
+  const a = await r.handle(step({ url: A }));
+  assert.equal(a.page.url, A);
+  assert.deepEqual(await r.handle(step({ id: "op2", url: B })), { error: { code: "site_refused", why: "captcha" } });
+  // The run's back to A: Chrome restores it from its cache, with no request, and names its document.
+  c.tabs.goBack = async (id) => {
+    c.tabsMap.set(id, A);
+    c.listeners.committed({ tabId: id, frameId: 0, url: A, documentId: c.netDocs.get(A), transitionQualifiers: ["forward_back"] });
+  };
+  const back = await r.handle(step({ id: "op3", op: "act", read_id: a.page.read_id, act: { kind: "back" } }));
+  assert.ok(back.page, JSON.stringify(back));
+  assert.equal(back.page.url, A);
+  // A document the run never saw asked for has no record: nothing is read from it, B's captcha least of all.
+  const run = r.runs.get("run_1");
+  run.stepping = run.tab;
+  c.tabsMap.set(run.tab, B);
+  c.listeners.committed({ tabId: run.tab, frameId: 0, url: B, documentId: "unseen" });
+  run.stepping = null;
+  assert.ok((await r.handle(step({ id: "op4", op: "read" }))).page);
+  // And B restored by its own document is B's captcha again.
+  run.stepping = run.tab;
+  c.listeners.committed({ tabId: run.tab, frameId: 0, url: B, documentId: c.netDocs.get(B) });
+  run.stepping = null;
+  assert.deepEqual(await r.handle(step({ id: "op5", op: "read" })), { error: { code: "site_refused", why: "captcha" } });
+});
+
+test("a load of the page still shown, while the next one is asked for, is that page's, never the next one's", async () => {
+  const c = fakeChrome();
+  const r = runner(c);
+  c.net = () => ({ status: 200, loads: [] });
+  await r.handle(step({ url: "https://shop.example/a" }));
+  const run = r.runs.get("run_1");
+  const [before] = c.webRequest.onBeforeRequest.added;
+  before.f({ tabId: run.tab, type: "main_frame", frameId: 0, url: "https://shop.example/next" });
+  before.f({ tabId: run.tab, type: "script", frameId: 0, url: "https://js.hcaptcha.com/1/api.js" });
+  run.stepping = run.tab;
+  c.tabsMap.set(run.tab, "https://shop.example/next");
+  c.listeners.committed({ tabId: run.tab, frameId: 0, url: "https://shop.example/next", documentId: "next" });
+  const t = run.loads.get(run.tab);
+  assert.deepEqual(t.current, { status: 0, host: "", path: "" });
+  assert.equal(t.docs.get(c.netDocs.get("https://shop.example/a")).host, "captcha", "the page that was shown keeps it");
+});
 test("without Chrome's network events, a read from the page's start answers browser_unavailable rather than guess", async () => {
   const c = fakeChrome();
   delete c.webRequest.onBeforeRequest;

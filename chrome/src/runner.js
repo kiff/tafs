@@ -146,6 +146,40 @@ function stillPaying(handed, page) {
   return bare(page.url) === bare(handed.url) || takesPayment(page);
 }
 
+/** The most documents of a tab whose records are kept for a back/forward-cache restore. */
+const KEPT_DOCUMENTS = 20;
+
+/**
+ * A run's tab's records of what its documents loaded (refused.js newLoads): `pending`, the one its next document's request began
+ * (no load of the page still shown is noted in it); `current`, the record of the document it shows, or null when the run never
+ * saw that document asked for (a page from before the tab joined, a blank page); and `docs`, the records of its last documents by
+ * Chrome's documentId, for a page Chrome restores from its back/forward cache.
+ */
+function tabLoads(run, tabId) {
+  let t = run.loads.get(tabId);
+  if (!t) run.loads.set(tabId, (t = { pending: null, current: null, docs: new Map() }));
+  return t;
+}
+
+/**
+ * A run's tab committed a document (webNavigation.onCommitted, frame 0): the one its last request began, or, with none (a page
+ * restored from the back/forward cache), the one Chrome names, as it was recorded when it first loaded; a document the run never
+ * saw asked for has no record, so no refusal is read from it.
+ */
+function committedLoads(run, d) {
+  const t = tabLoads(run, d.tabId);
+  if (t.pending) {
+    t.current = t.pending;
+    t.pending = null;
+    if (d.documentId) {
+      t.docs.set(d.documentId, t.current);
+      if (t.docs.size > KEPT_DOCUMENTS) t.docs.delete(t.docs.keys().next().value);
+    }
+  } else {
+    t.current = (d.documentId && t.docs.get(d.documentId)) || null;
+  }
+}
+
 export class Runner {
   /**
    * `chrome` is the extension API (a fake in tests); `onChange(state)` hears every change the side panel shows.
@@ -188,21 +222,26 @@ export class Runner {
     // A site's refusal (refused.js) is read from what a run's tab loaded as Chrome's network layer saw it: every frame's loads,
     // however many, whatever the page does to its own timeline. Observing only: no extraInfoSpec (no body, no headers), a request
     // in a tab that isn't a run's is passed over at once, and nothing is kept but the first challenge by host and by path and the
-    // document's status, the record starting again as the tab's next document is asked for.
+    // document's status. A document's record is its own (tabLoads): begun with its request, its own once it commits, and its
+    // own again when Chrome restores it from the back/forward cache with no request.
     const wr = c.webRequest;
     if (wr && wr.onBeforeRequest && wr.onHeadersReceived) {
       const urls = ["https://*/*", "wss://*/*"];
       wr.onBeforeRequest.addListener((d) => {
         const run = this.runOfTab(d.tabId);
         if (!run) return;
-        if (d.type === "main_frame") run.loads.set(d.tabId, newLoads());
-        const rec = run.loads.get(d.tabId);
-        if (rec) noteLoad(rec, d.url);
+        const t = tabLoads(run, d.tabId);
+        if (d.type === "main_frame") {
+          t.pending = newLoads();
+          noteLoad(t.pending, d.url);
+        } else if (t.current) {
+          noteLoad(t.current, d.url);
+        }
       }, { urls });
       wr.onHeadersReceived.addListener((d) => {
         const run = d.type === "main_frame" ? this.runOfTab(d.tabId) : null;
-        const rec = run && run.loads.get(d.tabId);
-        if (rec) rec.status = Number.isInteger(d.statusCode) ? d.statusCode : 0;
+        const t = run && run.loads.get(d.tabId);
+        if (t && t.pending) t.pending.status = Number.isInteger(d.statusCode) ? d.statusCode : 0;
       }, { urls, types: ["main_frame"] });
     }
     // A navigation in a run's tab that leaves its sites is stopped before it loads.
@@ -233,6 +272,7 @@ export class Runner {
       if (d.frameId !== 0) return;
       const run = this.runOfTab(d.tabId);
       if (!run) return;
+      committedLoads(run, d);
       const off = !isBlank(d.url) && refuseURL(d.url, run.sites, run.allowed);
       if (run.joined.has(d.tabId)) {
         // A tab of the person's that joined the run is never moved by the extension. Only the run's own act, while it waits for its
@@ -977,7 +1017,7 @@ export class Runner {
         follow: null, // the panel's window, for a run started there: Chrome follows the run's tab while that panel is open
         tab: null,
         trail: new Map(), // tab id → the addresses the run's work took it to (noteAddress), for `back`
-        loads: new Map(), // tab id → what its document loaded, as far as a site's refusal goes (refused.js newLoads)
+        loads: new Map(), // tab id → what its documents loaded, as far as a site's refusal goes (tabLoads)
         stepping: null, // the tab an open or act of the run's is working in, until its page has loaded: a commit there then is the run's
         stepError: null, // why that act failed in a joined tab, said by the navigation listeners (site_not_listed)
         taken: new Set(), // tabs the person moved while the run was on them (joined, or its own): its next read, act or hand-over is given_back
@@ -1559,8 +1599,8 @@ export class Runner {
     if (!offset) {
       const wr = this.chrome.webRequest;
       if (!wr || !wr.onBeforeRequest || !wr.onHeadersReceived) return { error: { code: "browser_unavailable" } };
-      const rec = run.loads.get(run.tab);
-      const why = rec ? refusedOfLoads(rec, emptyRead(page)) : "";
+      const t = run.loads.get(run.tab);
+      const why = t && t.current ? refusedOfLoads(t.current, emptyRead(page)) : "";
       if (why) return { error: { code: "site_refused", why } };
     }
     run.pages.set(page.read_id, page);
