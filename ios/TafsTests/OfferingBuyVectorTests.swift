@@ -20,12 +20,12 @@ final class OfferingBuyVectorTests: XCTestCase {
             let name = try XCTUnwrap(c["name"] as? String)
             let contract = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent(try XCTUnwrap(c["contract"] as? String)))) as? [String: Any])
             var answer: Any = try XCTUnwrap(contract["answer"])
-            for (pointer, value) in (c["set"] as? [String: Any]) ?? [:] { answer = Self.setting(answer, Self.path(pointer), to: value) }
-            for pointer in (c["remove"] as? [String]) ?? [] { answer = Self.setting(answer, Self.path(pointer), to: nil) }
+            for (pointer, value) in (c["set"] as? [String: Any]) ?? [:] { answer = try Self.setting(answer, Self.path(pointer), to: value, at: pointer) }
+            for pointer in (c["remove"] as? [String]) ?? [] { answer = try Self.setting(answer, Self.path(pointer), to: nil, at: pointer) }
             guard (answer as? [String: Any])?["channel"] as? String == "apple" else { continue }
             apple.append((name, c, try KIFFClient.decoder.decode(Offering.self, from: JSONSerialization.data(withJSONObject: answer))))
         }
-        XCTAssertEqual(apple.count, 8, "the App Store's cases, every one of them")
+        XCTAssertEqual(apple.count, 16, "the App Store's cases, every one of them")
         for (name, c, offering) in apple {
             let expect = try XCTUnwrap(c["expect"] as? [String: Any], name)
             // The whole map: an item the case doesn't list must draw nothing.
@@ -55,22 +55,34 @@ final class OfferingBuyVectorTests: XCTestCase {
             .map { $0.replacingOccurrences(of: "~1", with: "/").replacingOccurrences(of: "~0", with: "~") }
     }
 
-    /// `doc` with the value at `path` set, or removed when `value` is nil.
-    private static func setting(_ doc: Any, _ path: [String], to value: Any?) -> Any {
-        guard let key = path.first else { return value ?? doc }
+    /// A case's pointer that names nothing in its contract's answer.
+    private struct NoTarget: Error, CustomStringConvertible {
+        let pointer: String
+        var description: String { "no \(pointer)" }
+    }
+
+    /// `doc` with the value at `path` set, or removed when `value` is nil. As the reference walk does
+    /// (runtime/test/offering-buy.test.ts), a pointer whose parent isn't there, an index past a list's end, or a remove
+    /// of a key that isn't there throws: a case that no longer matches its contract fails, instead of running unchanged.
+    private static func setting(_ doc: Any, _ path: [String], to value: Any?, at pointer: String) throws -> Any {
+        guard let key = path.first else { throw NoTarget(pointer: pointer) }
         let rest = Array(path.dropFirst())
         if var object = doc as? [String: Any] {
-            if rest.isEmpty { object[key] = value } else { object[key] = setting(object[key] ?? [String: Any](), rest, to: value) }
+            if rest.isEmpty {
+                if value == nil, object[key] == nil { throw NoTarget(pointer: pointer) }
+                object[key] = value
+            } else {
+                guard let child = object[key] else { throw NoTarget(pointer: pointer) }
+                object[key] = try setting(child, rest, to: value, at: pointer)
+            }
             return object
         }
-        if var list = doc as? [Any], let i = Int(key), list.indices.contains(i) {
-            if rest.isEmpty {
-                if let value { list[i] = value } else { list.remove(at: i) }
-            } else {
-                list[i] = setting(list[i], rest, to: value)
-            }
-            return list
+        guard var list = doc as? [Any], let i = Int(key), list.indices.contains(i) else { throw NoTarget(pointer: pointer) }
+        if rest.isEmpty {
+            if let value { list[i] = value } else { list.remove(at: i) }
+        } else {
+            list[i] = try setting(list[i], rest, to: value, at: pointer)
         }
-        return doc
+        return list
     }
 }
