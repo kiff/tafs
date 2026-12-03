@@ -1,8 +1,12 @@
 {
   "plans.buy_web": "ซื้อบน kiff.dev",
+  "plans.choose": "เลือก {plan}",
   "plans.choose_price": "เลือก {plan} · {price} ต่อเดือน",
   "plans.compare": "เปรียบเทียบแพ็กเกจ",
   "plans.current": "แพ็กเกจปัจจุบัน",
+  "plans.everything_in": "ทุกอย่างใน {plan} และเพิ่ม:",
+  "plans.not_available": "ขณะนี้ไม่มีให้เลือกที่นี่",
+  "plans.not_available_app_store": "ขณะนี้ {plan} ยังไม่มีใน App Store",
   "plans.per_thousand": "{price} ต่อ {thousand} เครดิต",
   "plans.what_you_get": "สิ่งที่คุณได้รับ"
 }

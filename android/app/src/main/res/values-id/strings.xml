@@ -237,6 +237,7 @@
     <string name="billing_pending_credits">Pembelian menunggu persetujuan. Kredit Anda ditambahkan setelah selesai.</string>
     <string name="billing_plan_could_not_read_kiff">Paket tidak dapat dibaca dari KIFF: %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s adalah langganan seharga %3$s / %2$s, ditagihkan ke akun Apple Anda. Diperpanjang di akhir setiap periode (%4$s) sampai Anda membatalkan.</string>
+    <string name="billing_plans_could_not_read">Paket tidak dapat dibaca: %1$s</string>
     <string name="billing_play_cant_sell">Google Play tidak dapat menjual di ponsel ini, jadi tidak ada yang dapat dibeli di sini.</string>
     <string name="billing_play_couldnt_open">Google Play tidak dapat membuka pembelian.</string>
     <string name="billing_play_couldnt_read">Google Play tidak dapat dibaca.</string>
@@ -1765,9 +1766,13 @@
     <string name="people_uses">Memakai %1$s</string>
     <string name="people_uses_none">Belum memakai taf apa pun</string>
     <string name="plans_buy_web">Beli di kiff.dev</string>
+    <string name="plans_choose">Pilih %1$s</string>
     <string name="plans_choose_price">Pilih %1$s · %2$s per bulan</string>
     <string name="plans_compare">Bandingkan paket</string>
     <string name="plans_current">Paket saat ini</string>
+    <string name="plans_everything_in">Semua yang ada di %1$s, plus:</string>
+    <string name="plans_not_available">Tidak tersedia di sini saat ini.</string>
+    <string name="plans_not_available_app_store">%1$s tidak tersedia dari App Store saat ini.</string>
     <string name="plans_per_thousand">%1$s per %2$s kredit</string>
     <string name="plans_what_you_get">Yang Anda dapatkan</string>
     <string name="purchase_unreadable">Pembelian ini tidak bisa dibaca, jadi tidak bisa disetujui.</string>
@@ -2619,6 +2624,7 @@
     <string name="usage_buy">Tambah kredit</string>
     <string name="usage_buying">Membeli…</string>
     <string name="usage_cancel_solo">Batalkan Solo</string>
+    <string name="usage_change_plan">Ganti paket</string>
     <string name="usage_choose_plan">Pilih paket</string>
     <string name="usage_company_billed_kiff_solo_bought">Company kini ditagih oleh KIFF. Solo yang dibeli di App Store diperpanjang pada %1$s kecuali dibatalkan, dari akun Apple yang membelinya.</string>
     <string name="usage_credits">Kredit</string>

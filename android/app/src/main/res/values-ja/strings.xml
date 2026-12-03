@@ -237,6 +237,7 @@
     <string name="billing_pending_credits">購入は承認待ちです。完了するとクレジットが追加されます。</string>
     <string name="billing_plan_could_not_read_kiff">KIFFからプランを読み込めませんでした：%1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$sは%3$sの%2$s単位のサブスクリプションで、Apple IDに請求されます。解約するまで%4$sごとに更新されます。</string>
+    <string name="billing_plans_could_not_read">プランを読み込めませんでした：%1$s</string>
     <string name="billing_play_cant_sell">このスマートフォンではGoogle Playが販売できないため、ここでは何も購入できません。</string>
     <string name="billing_play_couldnt_open">Google Playで購入を開けませんでした。</string>
     <string name="billing_play_couldnt_read">Google Playを読み込めませんでした。</string>
@@ -1765,9 +1766,13 @@
     <string name="people_uses">使用中：%1$s</string>
     <string name="people_uses_none">まだ使用中のtafなし</string>
     <string name="plans_buy_web">kiff.devで購入</string>
+    <string name="plans_choose">%1$sを選ぶ</string>
     <string name="plans_choose_price">%1$sを選ぶ・月額%2$s</string>
     <string name="plans_compare">プランを比較</string>
     <string name="plans_current">現在のプラン</string>
+    <string name="plans_everything_in">%1$sのすべてに加えて：</string>
+    <string name="plans_not_available">現在ここではご利用いただけません。</string>
+    <string name="plans_not_available_app_store">現在、App Storeでは%1$sをご利用いただけません。</string>
     <string name="plans_per_thousand">%2$sクレジットあたり%1$s</string>
     <string name="plans_what_you_get">含まれるもの</string>
     <string name="purchase_unreadable">この購入は読み取れないため、承認できません。</string>
@@ -2619,6 +2624,7 @@
     <string name="usage_buy">クレジットを追加</string>
     <string name="usage_buying">購入しています…</string>
     <string name="usage_cancel_solo">Soloを解約</string>
+    <string name="usage_change_plan">プランを変更</string>
     <string name="usage_choose_plan">プランを選択</string>
     <string name="usage_company_billed_kiff_solo_bought">CompanyはKIFFから請求されるようになりました。App Storeで購入したSoloは、解約しない限り%1$sに更新されます。購入したApple IDから解約してください。</string>
     <string name="usage_credits">クレジット</string>

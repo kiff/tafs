@@ -1,8 +1,12 @@
 {
   "plans.buy_web": "kiff.dev पर खरीदें",
+  "plans.choose": "{plan} चुनें",
   "plans.choose_price": "{plan} चुनें · {price} हर महीने",
   "plans.compare": "प्लान की तुलना करें",
   "plans.current": "मौजूदा प्लान",
+  "plans.everything_in": "{plan} में सब कुछ, और साथ में:",
+  "plans.not_available": "अभी यहाँ उपलब्ध नहीं।",
+  "plans.not_available_app_store": "{plan} अभी App Store से उपलब्ध नहीं है।",
   "plans.per_thousand": "हर {thousand} क्रेडिट पर {price}",
   "plans.what_you_get": "आपको क्या मिलता है"
 }

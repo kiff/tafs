@@ -48,6 +48,7 @@
   "billing.pending_credits": "การซื้อรอการอนุมัติ เครดิตของคุณจะถูกเพิ่มเมื่อเสร็จสิ้น",
   "billing.plan_could_not_read_kiff": "อ่านแพ็กเกจจาก KIFF ไม่ได้: {why}",
   "billing.plan_subscription_one_charged_your": "{plan} เป็นการสมัครใช้งาน {price} / {period} เรียกเก็บจากบัญชี Apple ของคุณ ต่ออายุอัตโนมัติเมื่อสิ้นสุดแต่ละรอบ ({period_2}) จนกว่าคุณจะยกเลิก",
+  "billing.plans_could_not_read": "อ่านแพ็กเกจไม่ได้: {why}",
   "billing.play_cant_sell": "Google Play ขายบนโทรศัพท์เครื่องนี้ไม่ได้ จึงซื้ออะไรที่นี่ไม่ได้",
   "billing.play_couldnt_open": "Google Play เปิดการซื้อไม่ได้",
   "billing.play_couldnt_read": "อ่าน Google Play ไม่ได้",

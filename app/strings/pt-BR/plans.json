@@ -1,3 +1,5 @@
 {
+  "plans.not_available": "Indisponível aqui no momento.",
+  "plans.not_available_app_store": "O {plan} não está disponível na App Store no momento.",
   "plans.what_you_get": "O que você recebe"
 }

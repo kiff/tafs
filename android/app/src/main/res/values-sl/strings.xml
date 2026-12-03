@@ -258,6 +258,7 @@
     <string name="billing_pending_credits">Nakup čaka na odobritev. Krediti se dodajo, ko bo opravljen.</string>
     <string name="billing_plan_could_not_read_kiff">Paketa ni bilo mogoče prebrati iz KIFF: %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s je naročnina za en %2$s po %3$s, ki se zaračuna vašemu računu Apple. Podaljša se vsak %4$s, dokler je ne prekličete.</string>
+    <string name="billing_plans_could_not_read">Paketov ni bilo mogoče prebrati: %1$s</string>
     <string name="billing_play_cant_sell">Google Play v tem telefonu ne more prodajati, zato tu ni mogoče nič kupiti.</string>
     <string name="billing_play_couldnt_open">Google Play nakupa ni mogel odpreti.</string>
     <string name="billing_play_couldnt_read">Google Play ni bilo mogoče prebrati.</string>
@@ -1951,9 +1952,13 @@
     <string name="people_uses">Uporablja %1$s</string>
     <string name="people_uses_none">Še ne uporablja nobenega tafa</string>
     <string name="plans_buy_web">Kupite na kiff.dev</string>
+    <string name="plans_choose">Izberite %1$s</string>
     <string name="plans_choose_price">Izberite %1$s · %2$s na mesec</string>
     <string name="plans_compare">Primerjajte pakete</string>
     <string name="plans_current">Trenutni paket</string>
+    <string name="plans_everything_in">Vse iz paketa %1$s, poleg tega pa še:</string>
+    <string name="plans_not_available">Tukaj trenutno ni na voljo.</string>
+    <string name="plans_not_available_app_store">Paket %1$s trenutno ni na voljo v App Storu.</string>
     <string name="plans_per_thousand">%1$s za %2$s kreditov</string>
     <string name="plans_what_you_get">Kaj dobite</string>
     <string name="purchase_unreadable">Tega nakupa ni mogoče prebrati, zato ga ni mogoče odobriti.</string>
@@ -2832,6 +2837,7 @@
     <string name="usage_buy">Dodaj kredite</string>
     <string name="usage_buying">Kupujem…</string>
     <string name="usage_cancel_solo">Prekliči Solo</string>
+    <string name="usage_change_plan">Zamenjajte paket</string>
     <string name="usage_choose_plan">Izberite paket</string>
     <string name="usage_company_billed_kiff_solo_bought">Company zdaj zaračunava KIFF. Solo, kupljen v App Storu, se podaljša %1$s, razen če ga prekličete v računu Apple, s katerim je bil kupljen.</string>
     <string name="usage_credits">Krediti</string>

@@ -48,6 +48,7 @@
   "billing.pending_credits": "구매가 승인을 기다리고 있습니다. 완료되면 크레딧이 추가됩니다.",
   "billing.plan_could_not_read_kiff": "KIFF에서 요금제를 읽지 못했습니다: {why}",
   "billing.plan_subscription_one_charged_your": "{plan}는 {price}의 {period} 단위 구독이며 Apple 계정에 청구됩니다. 취소할 때까지 매{period_2} 갱신됩니다.",
+  "billing.plans_could_not_read": "요금제를 읽지 못했습니다: {why}",
   "billing.play_cant_sell": "이 휴대폰에서는 Google Play가 판매할 수 없어 여기서는 아무것도 구매할 수 없습니다.",
   "billing.play_couldnt_open": "Google Play에서 구매를 열지 못했습니다.",
   "billing.play_couldnt_read": "Google Play를 읽지 못했습니다.",
