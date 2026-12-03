@@ -402,18 +402,27 @@ class DoorDraft(val id: String, val draft: Draft, val body: ByteArray) {
 
     /**
      * Whether text can be drawn as it's signed (vectors/door-draft-keys.json, as iOS's `drawable`): no control character (Cc, a
-     * line feed included), no format character (Cf) but the zero-width joiner and non-joiner that emoji and scripts such as
-     * Persian need (U+200D, U+200C), no line or paragraph separator (Zl, Zp), no lone surrogate (Cs) and no private-use character
-     * (Co), which draws as whatever a font puts there. Read before any trim, so a trailing line feed
-     * counts. Text that isn't there passes: whether it must be is decided apart.
+     * line feed included), no format character (Cf, a tag one too) but the zero-width joiner and non-joiner that emoji and
+     * scripts such as Persian need (U+200D, U+200C), no line or paragraph separator (Zl, Zp), no lone surrogate (Cs), no
+     * private-use character (Co), which draws as whatever a font puts there, and no code point this device's Unicode doesn't
+     * assign (Cn, a noncharacter included): an older Android, whose tables assign fewer, refuses more, never less. Nor the
+     * letters that draw as blank space, wherever they stand ([BLANK]), so a name of only them isn't a name. Read before any
+     * trim, so a trailing line feed counts. Text that isn't there passes: whether it must be is decided apart.
      */
     internal fun drawable(text: String?): Boolean = text == null || text.codePoints().noneMatch { cp ->
-      when (Character.getType(cp).toByte()) {
-        Character.CONTROL, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR, Character.SURROGATE, Character.PRIVATE_USE -> true
+      cp in BLANK || when (Character.getType(cp).toByte()) {
+        Character.CONTROL, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR, Character.SURROGATE, Character.PRIVATE_USE,
+        Character.UNASSIGNED -> true
         Character.FORMAT -> cp != 0x200C && cp != 0x200D
         else -> false
       }
     }
+
+    /**
+     * Letters that draw as blank space: the Hangul fillers (U+115F, U+1160, U+3164, U+FFA0), the braille blank (U+2800) and the
+     * combining grapheme joiner (U+034F), as tafs cloud's `HIDDEN` refuses them.
+     */
+    private val BLANK = setOf(0x034F, 0x115F, 0x1160, 0x2800, 0x3164, 0xFFA0)
 
     /** A key that may be left out, else a list each of whose items [each] reads: one it can't is no list at all. */
     private fun <T> listOf(o: JsonObject, key: String, each: (JsonElement) -> T?): List<T>? {

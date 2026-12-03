@@ -1634,10 +1634,12 @@ const FIELD_NAME = /^[a-z][a-z0-9_]{0,39}$/;
 
 /**
  * A character the card can't draw as what was signed (vectors/door-draft-keys.json): a control character, a format
- * character, a line or paragraph separator, a lone surrogate or a private-use character. The zero-width joiner and
- * non-joiner stay, as emoji and Persian need them.
+ * character (a tag one too), a line or paragraph separator, a lone surrogate, a private-use character, or a code point
+ * this Unicode doesn't assign (Cn, a noncharacter included). The zero-width joiner and non-joiner stay, as emoji and
+ * Persian need them. And the letters that draw as blank space, wherever they stand: the Hangul fillers (U+115F, U+1160,
+ * U+3164, U+FFA0), the braille blank (U+2800) and the combining grapheme joiner (U+034F).
  */
-const HIDDEN = /(?![\u200C\u200D])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}\p{Co}]/u;
+const HIDDEN = /(?![\u200C\u200D])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}\p{Co}\p{Cn}\u034F\u115F\u1160\u2800\u3164\uFFA0]/u;
 
 /**
  * The draft the owner approves for an `api` door, checked as tafs cloud keeps it: a name, 1 to 20 flat fields, the job

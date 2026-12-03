@@ -147,20 +147,27 @@ extension TafsCloud {
         }
 
         /// Whether text can be drawn as it's signed (vectors/door-draft-keys.json): no control character (Cc, a line
-        /// feed included), no format character (Cf) but the zero-width joiner and non-joiner that emoji and scripts such as
-        /// Persian need (U+200D, U+200C), no line or paragraph separator (Zl, Zp), and no private-use character (Co), which
-        /// a font can draw as anything. A lone surrogate (Cs) never reaches here: the answer doesn't read as JSON. Text that isn't there passes:
-        /// whether it must be is decided apart.
+        /// feed included), no format character (Cf, a tag one too) but the zero-width joiner and non-joiner that emoji and
+        /// scripts such as Persian need (U+200D, U+200C), no line or paragraph separator (Zl, Zp), no private-use character
+        /// (Co), which a font can draw as anything, and no code point this Unicode doesn't assign (Cn, a noncharacter
+        /// included), which this device can't know how to draw. Nor the letters that draw as blank space, wherever they
+        /// stand (`blank`), so a name of only them isn't a name. A lone surrogate (Cs) never reaches here: the answer
+        /// doesn't read as JSON. Text that isn't there passes: whether it must be is decided apart.
         static func drawable(_ text: String?) -> Bool {
             guard let text else { return true }
             return !text.unicodeScalars.contains { scalar in
+                if blank.contains(scalar.value) { return true }
                 switch scalar.properties.generalCategory {
-                case .control, .lineSeparator, .paragraphSeparator, .privateUse, .surrogate: return true
+                case .control, .lineSeparator, .paragraphSeparator, .privateUse, .surrogate, .unassigned: return true
                 case .format: return scalar.value != 0x200C && scalar.value != 0x200D
                 default: return false
                 }
             }
         }
+
+        /// Letters that draw as blank space: the Hangul fillers (U+115F, U+1160, U+3164, U+FFA0), the braille blank
+        /// (U+2800) and the combining grapheme joiner (U+034F), as tafs cloud's `HIDDEN` refuses them.
+        static let blank: Set<UInt32> = [0x034F, 0x115F, 0x1160, 0x2800, 0x3164, 0xFFA0]
 
         /// One field, read whole, or nil: a name and a known type; `max` a string's positive whole number of characters,
         /// and `values` an enum's list of text, never empty, each only on its own type.

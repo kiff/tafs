@@ -230,7 +230,9 @@ door's own words):
   both as the draft's read answers them; a body that isn't the read's `body` exactly, with a changed `draft` or a key
   the apps don't draw ([`door-draft-keys`](../vectors/door-draft-keys.json)), is 409.
   Coach's draft is refused when its name, job or an enum value holds a control or format character, a line or
-  paragraph separator, a lone surrogate or a private-use character, which the card can't show as signed; the zero-width joiner and non-joiner stay. So the owner's signature makes only
+  paragraph separator, a lone surrogate, a private-use character or a code point Unicode doesn't assign, which the card can't
+  show as signed, or a letter that draws as blank space (the Hangul fillers, the braille blank, the combining grapheme
+  joiner); the zero-width joiner and non-joiner stay. So the owner's signature makes only
   what Coach drafted and they read. Once its door is made, the kept draft keeps only which door and when. A field
   is `{name, type: string (with max ≤ 4000) | number | boolean | enum (with values)}`, 1 to 20 of them, never named like an
   instruction (any `_` part such as `instructions`, `prompt`, `system` or `rules`, so `system_prompt` too); outcomes are 1 to 10 names. Anything else is 400. It answers the door
@@ -330,7 +332,12 @@ draw (a key present with null counts), when a field can't be read (no name, a ty
 when it isn't an `api` door's, or when a name, the job, a field's name, an enum's value or an outcome holds a control character (a line feed
 included), a line or paragraph separator, a lone surrogate, a private-use character, or a format character (Unicode Cc, Zl, Zp,
 Cs, Co and Cf: a bidi control, a zero-width space, a byte order mark, a soft hyphen, and the tag characters, so a subdivision flag
-such as England's is refused too), which could make the card read otherwise than the bytes signed; the zero-width joiner and non-joiner are allowed, as emoji sequences and Persian write them. A string field's `max` is drawn ("order · string ≤ 40"). A key added to drafted doors later is
+such as England's is refused too), or a code point the device's Unicode doesn't assign (Cn, a noncharacter included: an
+older device, whose Unicode assigns fewer, refuses more, never less), which could make the card read otherwise than the bytes
+signed; and a letter that draws as blank space, wherever it stands (the Hangul fillers U+115F, U+1160, U+3164 and U+FFA0, the
+braille blank U+2800 and the combining grapheme joiner U+034F), so a name of only them isn't a name. The zero-width joiner and
+non-joiner are allowed, as emoji sequences and Persian write them, and so are Hangul's own letters and a flag written with
+regional indicators. A string field's `max` is drawn ("order · string ≤ 40"). A key added to drafted doors later is
 drawn on every app first, with the vector, before tafs cloud sends it (`aDraftedDoorsBodyIsSignedOnlyWhenEveryKeyOfItIsDrawn`,
 iOS `testADraftedDoorsBodyIsSignedOnlyWhenEveryKeyOfItIsDrawn`).
 
