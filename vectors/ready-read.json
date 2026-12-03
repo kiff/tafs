@@ -1,0 +1,460 @@
+{
+  "about": "How an app reads tafs cloud's GET /v1/ready (contracts/tafs-ready.json, docs/ready.md) into Home's Get tafs ready: each case changes a contract's answer by JSON pointers (set, then remove, each in order) and says what the app draws. `steps` is what's drawn, in tafs cloud's order: a known id only (`known`), each id once (the first listed), `done` only for the state \"done\" (\"unknown\" and anything else is to do), `optional` only for true; null when `steps` isn't a list, and the checklist isn't drawn. `total` counts the steps drawn that aren't optional and `done` those of them done; tafs cloud's `left` is a hint, never the count. `shows` is whether Home draws the checklist, before the person's own Hide: some counted step drawn and not every one done.",
+  "known": [
+    "plan",
+    "alerts",
+    "app",
+    "job",
+    "card",
+    "chrome",
+    "computer",
+    "watch"
+  ],
+  "cases": [
+    {
+      "name": "A new account: five steps to do, the three optional behind them",
+      "contract": "contracts/tafs-ready.json",
+      "expect": {
+        "steps": [
+          {
+            "id": "plan",
+            "done": false,
+            "optional": false
+          },
+          {
+            "id": "alerts",
+            "done": false,
+            "optional": false
+          },
+          {
+            "id": "app",
+            "done": false,
+            "optional": false
+          },
+          {
+            "id": "job",
+            "done": false,
+            "optional": false
+          },
+          {
+            "id": "card",
+            "done": false,
+            "optional": false
+          },
+          {
+            "id": "chrome",
+            "done": false,
+            "optional": true
+          },
+          {
+            "id": "computer",
+            "done": false,
+            "optional": true
+          },
+          {
+            "id": "watch",
+            "done": false,
+            "optional": true
+          }
+        ],
+        "done": 0,
+        "total": 5,
+        "shows": true
+      }
+    },
+    {
+      "name": "Some done: unknown is drawn as to do, an optional step done counts for nothing, left is a hint only",
+      "contract": "contracts/tafs-ready-some.json",
+      "set": {
+        "/left": 0
+      },
+      "expect": {
+        "steps": [
+          {
+            "id": "plan",
+            "done": true,
+            "optional": false
+          },
+          {
+            "id": "alerts",
+            "done": true,
+            "optional": false
+          },
+          {
+            "id": "app",
+            "done": false,
+            "optional": false
+          },
+          {
+            "id": "job",
+            "done": false,
+            "optional": false
+          },
+          {
+            "id": "card",
+            "done": true,
+            "optional": false
+          },
+          {
+            "id": "chrome",
+            "done": true,
+            "optional": true
+          },
+          {
+            "id": "computer",
+            "done": false,
+            "optional": true
+          },
+          {
+            "id": "watch",
+            "done": false,
+            "optional": true
+          }
+        ],
+        "done": 3,
+        "total": 5,
+        "shows": true
+      }
+    },
+    {
+      "name": "A repeated id: each step once, the first tafs cloud lists",
+      "contract": "contracts/tafs-ready-some.json",
+      "set": {
+        "/steps/8": {
+          "id": "app",
+          "state": "done"
+        },
+        "/steps/9": {
+          "id": "plan",
+          "state": "todo"
+        }
+      },
+      "expect": {
+        "steps": [
+          {
+            "id": "plan",
+            "done": true,
+            "optional": false
+          },
+          {
+            "id": "alerts",
+            "done": true,
+            "optional": false
+          },
+          {
+            "id": "app",
+            "done": false,
+            "optional": false
+          },
+          {
+            "id": "job",
+            "done": false,
+            "optional": false
+          },
+          {
+            "id": "card",
+            "done": true,
+            "optional": false
+          },
+          {
+            "id": "chrome",
+            "done": true,
+            "optional": true
+          },
+          {
+            "id": "computer",
+            "done": false,
+            "optional": true
+          },
+          {
+            "id": "watch",
+            "done": false,
+            "optional": true
+          }
+        ],
+        "done": 3,
+        "total": 5,
+        "shows": true
+      }
+    },
+    {
+      "name": "An id this app doesn't know is left out, never guessed at",
+      "contract": "contracts/tafs-ready.json",
+      "set": {
+        "/steps/3/id": "fax"
+      },
+      "expect": {
+        "steps": [
+          {
+            "id": "plan",
+            "done": false,
+            "optional": false
+          },
+          {
+            "id": "alerts",
+            "done": false,
+            "optional": false
+          },
+          {
+            "id": "app",
+            "done": false,
+            "optional": false
+          },
+          {
+            "id": "card",
+            "done": false,
+            "optional": false
+          },
+          {
+            "id": "chrome",
+            "done": false,
+            "optional": true
+          },
+          {
+            "id": "computer",
+            "done": false,
+            "optional": true
+          },
+          {
+            "id": "watch",
+            "done": false,
+            "optional": true
+          }
+        ],
+        "done": 0,
+        "total": 4,
+        "shows": true
+      }
+    },
+    {
+      "name": "A state other than done is to do",
+      "contract": "contracts/tafs-ready.json",
+      "set": {
+        "/steps/0/state": "Done"
+      },
+      "expect": {
+        "steps": [
+          {
+            "id": "plan",
+            "done": false,
+            "optional": false
+          },
+          {
+            "id": "alerts",
+            "done": false,
+            "optional": false
+          },
+          {
+            "id": "app",
+            "done": false,
+            "optional": false
+          },
+          {
+            "id": "job",
+            "done": false,
+            "optional": false
+          },
+          {
+            "id": "card",
+            "done": false,
+            "optional": false
+          },
+          {
+            "id": "chrome",
+            "done": false,
+            "optional": true
+          },
+          {
+            "id": "computer",
+            "done": false,
+            "optional": true
+          },
+          {
+            "id": "watch",
+            "done": false,
+            "optional": true
+          }
+        ],
+        "done": 0,
+        "total": 5,
+        "shows": true
+      }
+    },
+    {
+      "name": "Every counted step done: the checklist leaves Home, whatever the optional ones say",
+      "contract": "contracts/tafs-ready-some.json",
+      "set": {
+        "/steps/2/state": "done",
+        "/steps/3/state": "done"
+      },
+      "expect": {
+        "steps": [
+          {
+            "id": "plan",
+            "done": true,
+            "optional": false
+          },
+          {
+            "id": "alerts",
+            "done": true,
+            "optional": false
+          },
+          {
+            "id": "app",
+            "done": true,
+            "optional": false
+          },
+          {
+            "id": "job",
+            "done": true,
+            "optional": false
+          },
+          {
+            "id": "card",
+            "done": true,
+            "optional": false
+          },
+          {
+            "id": "chrome",
+            "done": true,
+            "optional": true
+          },
+          {
+            "id": "computer",
+            "done": false,
+            "optional": true
+          },
+          {
+            "id": "watch",
+            "done": false,
+            "optional": true
+          }
+        ],
+        "done": 5,
+        "total": 5,
+        "shows": false
+      }
+    },
+    {
+      "name": "No steps: nothing to show, never \"complete\" on Home",
+      "contract": "contracts/tafs-ready.json",
+      "set": {
+        "/steps": []
+      },
+      "expect": {
+        "steps": [],
+        "done": 0,
+        "total": 0,
+        "shows": false
+      }
+    },
+    {
+      "name": "Only optional steps: nothing counted, so nothing shown",
+      "contract": "contracts/tafs-ready.json",
+      "remove": [
+        "/steps/4",
+        "/steps/3",
+        "/steps/2",
+        "/steps/1",
+        "/steps/0"
+      ],
+      "expect": {
+        "steps": [
+          {
+            "id": "chrome",
+            "done": false,
+            "optional": true
+          },
+          {
+            "id": "computer",
+            "done": false,
+            "optional": true
+          },
+          {
+            "id": "watch",
+            "done": false,
+            "optional": true
+          }
+        ],
+        "done": 0,
+        "total": 0,
+        "shows": false
+      }
+    },
+    {
+      "name": "Steps that aren't a list: no checklist",
+      "contract": "contracts/tafs-ready.json",
+      "set": {
+        "/steps": "plan"
+      },
+      "expect": {
+        "steps": null,
+        "done": 0,
+        "total": 0,
+        "shows": false
+      }
+    },
+    {
+      "name": "No steps field: no checklist",
+      "contract": "contracts/tafs-ready.json",
+      "remove": [
+        "/steps"
+      ],
+      "expect": {
+        "steps": null,
+        "done": 0,
+        "total": 0,
+        "shows": false
+      }
+    },
+    {
+      "name": "A step without a string id is left out",
+      "contract": "contracts/tafs-ready.json",
+      "set": {
+        "/steps/1/id": 7
+      },
+      "expect": {
+        "steps": [
+          {
+            "id": "plan",
+            "done": false,
+            "optional": false
+          },
+          {
+            "id": "app",
+            "done": false,
+            "optional": false
+          },
+          {
+            "id": "job",
+            "done": false,
+            "optional": false
+          },
+          {
+            "id": "card",
+            "done": false,
+            "optional": false
+          },
+          {
+            "id": "chrome",
+            "done": false,
+            "optional": true
+          },
+          {
+            "id": "computer",
+            "done": false,
+            "optional": true
+          },
+          {
+            "id": "watch",
+            "done": false,
+            "optional": true
+          }
+        ],
+        "done": 0,
+        "total": 4,
+        "shows": true
+      }
+    }
+  ]
+}
