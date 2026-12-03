@@ -57,6 +57,13 @@ final class DoorsModel: ObservableObject {
     /// A change starts: any read already on its way is now older than what the change will say.
     private func changing() { changes += 1 }
 
+    /// A change's request to tafs cloud, counted again when it ends, answered or refused: a read begun while it was on
+    /// its way may have been read before it landed, so it's dropped too. A read begun after this is drawn.
+    private func sending<T>(_ request: () async throws -> T) async rethrows -> T {
+        defer { changes += 1 }
+        return try await request()
+    }
+
     /// Reads the doors, trying again quietly when a read fails; only a read that keeps
     /// failing says so, in plain words. A read a change from this device overtook is dropped, its failure too (`changes`).
     func load() async {
@@ -160,7 +167,7 @@ final class DoorsModel: ObservableObject {
         defer { busy = false }
         do {
             let signature = try await sign("POST", path, body, reason)
-            let key = try await cloud.newKey(tafID, door: door.id, body: body, signature: signature)
+            let key = try await sending { try await cloud.newKey(tafID, door: door.id, body: body, signature: signature) }
             issued = key
             error = nil
             await load()
@@ -189,7 +196,7 @@ final class DoorsModel: ObservableObject {
         defer { busy = false }
         do {
             let signature = try await sign("DELETE", path, Data(), reason)
-            try await cloud.revokeKey(tafID, door: door.id, key: key.id, signature: signature)
+            try await sending { try await cloud.revokeKey(tafID, door: door.id, key: key.id, signature: signature) }
             error = nil
             await load()
         } catch {
@@ -207,7 +214,7 @@ final class DoorsModel: ObservableObject {
         defer { busy = false }
         do {
             let signature = try await sign("DELETE", path, Data(), reason)
-            try await cloud.removeAPIDoor(tafID, door: door.id, signature: signature)
+            try await sending { try await cloud.removeAPIDoor(tafID, door: door.id, signature: signature) }
             doors.removeAll { $0.id == door.id }
             error = nil
         } catch {
@@ -225,7 +232,7 @@ final class DoorsModel: ObservableObject {
         defer { busy = false }
         do {
             let signature = try await sign("PATCH", path, TafsCloud.reopenBody, reason)
-            let opened = try await cloud.reopenDoor(tafID, door: door.id, signature: signature)
+            let opened = try await sending { try await cloud.reopenDoor(tafID, door: door.id, signature: signature) }
             if let i = doors.firstIndex(where: { $0.id == opened.id }) { doors[i] = opened }
             error = nil
         } catch {
@@ -244,7 +251,7 @@ final class DoorsModel: ObservableObject {
         busy = true
         defer { busy = false }
         do {
-            try await cloud.answerKnock(tafID, knock: knock.id, action: action, say: say)
+            try await sending { try await cloud.answerKnock(tafID, knock: knock.id, action: action, say: say) }
             // Pairing keeps the message waiting, with Do it and Ignore (kiff/tafs#236, item 18).
             if action == "pair" { await load() } else { knocks.removeAll { $0.id == knock.id } }
             error = nil
@@ -277,7 +284,7 @@ final class DoorsModel: ObservableObject {
         let path = cloud.replyPath(tafID, run: reply.run)
         do {
             let signature = try await sign("POST", path, body, reply.words.prompt)
-            try await cloud.answerReply(tafID, run: reply.run, body: body, signature: signature)
+            try await sending { try await cloud.answerReply(tafID, run: reply.run, body: body, signature: signature) }
             replies.removeAll { $0.run == reply.run }
             error = nil
             return true
@@ -310,7 +317,7 @@ final class DoorsModel: ObservableObject {
         let path = cloud.replyPath(tafID, run: writer.run)
         do {
             let signature = try await sign("POST", path, body, writer.words.prompt)
-            try await cloud.answerReply(tafID, run: writer.run, body: body, signature: signature)
+            try await sending { try await cloud.answerReply(tafID, run: writer.run, body: body, signature: signature) }
             unanswered.removeAll { $0.run == writer.run }
             error = nil
             return true
@@ -334,7 +341,7 @@ final class DoorsModel: ObservableObject {
         busy = true
         defer { busy = false }
         do {
-            try await cloud.answerReply(tafID, run: run, body: TafsCloud.discardReplyBody, signature: nil)
+            try await sending { try await cloud.answerReply(tafID, run: run, body: TafsCloud.discardReplyBody, signature: nil) }
             replies.removeAll { $0.run == run }
             unanswered.removeAll { $0.run == run }
             error = nil
@@ -351,7 +358,7 @@ final class DoorsModel: ObservableObject {
         busy = true
         defer { busy = false }
         do {
-            guard let door = try await change() else { return nil }
+            guard let door = try await sending(change) else { return nil }
             if let i = doors.firstIndex(where: { $0.id == door.id }) { doors[i] = door } else { doors.append(door) }
             return door
         } catch VendorSignIn.SignInError.cancelled {

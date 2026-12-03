@@ -456,6 +456,35 @@ final class DoorsTests: XCTestCase {
         XCTAssertEqual(model.doors.map(\.id), ["email"], "a read begun after the change is drawn")
     }
 
+    /// A read begun while a change is on its way (here, during the Face ID of an API door's removal) may have been read
+    /// before the change landed: it's dropped too, and the removed door doesn't come back.
+    func testAReadBegunDuringAChangeNeverWipesWhatTheChangeSaid() async throws {
+        let cloud = stubbedCloud()
+        final class Box { var model: DoorsModel?; var read: Task<Void, Never>? }
+        let box = Box()
+        let model = DoorsModel(cloud: cloud, tafID: "taf_r", sign: { _, _, _, _ in
+            // Face ID is up: a knock's push starts a read, and tafs cloud answers it before the removal lands.
+            StubProtocol.holdOnce = "GET /v1/tafs/taf_r/doors"
+            box.read = Task { await box.model?.load() }
+            await self.untilHeldRequestArrives()
+            return "t=1,v1=sig"
+        })
+        box.model = model
+        model.retryDelays = [0, 0]
+        let door = TafsCloud.Door(id: "door_ord7", app: "api", kind: "api", label: "Order system", open: true, address: "", proof: "proven",
+                                  how: "", keys: [], today: 0, limit: 100, resting: false)
+        StubProtocol.responses["GET /v1/tafs/taf_r/doors"] = (200, #"{"doors":[{"id":"door_ord7","app":"api","kind":"api","label":"Order system","open":true,"address":"","proof":"proven","how":"","keys":[],"today":0,"limit":100,"resting":false}],"apps":[],"knocks":[]}"#)
+        StubProtocol.responses["DELETE /v1/tafs/taf_r/doors/door_ord7"] = (200, #"{"removed":"door_ord7"}"#)
+        await model.load()
+        XCTAssertEqual(model.doors.map(\.id), ["door_ord7"])
+
+        await model.removeAPI(door, reason: "Remove")
+        XCTAssertTrue(model.doors.isEmpty)
+        StubProtocol.release.signal()
+        await box.read?.value
+        XCTAssertTrue(model.doors.isEmpty, "the read begun during the removal is dropped")
+    }
+
     /// A read begun before a refused change neither clears the change's refusal nor, failing, puts its own over it.
     func testAReadBegunBeforeARefusedChangeKeepsItsRefusal() async throws {
         let cloud = stubbedCloud()
