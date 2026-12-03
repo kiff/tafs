@@ -75,10 +75,25 @@ Built from what happened, never from the model's words (the after-Pay design's s
 
 English for now: each other language follows its words review.
 
+## Where the shop's documents go
+
+A buying taf (its Cards grant a checkout pay) goes live only where its Card lets it file the shop's documents: the
+profile's `documents_to` must be one of the version's places, signed with it. Install answers 409
+`receipt_place_unsigned` with the `place` before anything switches.
+
+| `documents_to` | What the version needs |
+|---|---|
+| `files` | Nothing: the taf's own Files. Never a company's alone. |
+| `drive {connection, folder}` | An action place of that connection whose action the taf's Cards grant, other than the pay. The folder is that place's own arguments. |
+| `accounting {connection}` | The same, for the app's upload. |
+| `taf {taf}` | A taf place for that taf, which files under its own Card. |
+
+An account with no profile kept names no place, so nothing is refused, and a run keeps what it files in Files and says
+so. A profile or Cards that can't be read refuse the install (503), never let it through.
+
 ## Not yet
 
 - Coach's five questions before the first buying taf, and drafting each buying taf's Card from the profile (the Card's
   buyer, invoice and documents place need KIFF's Card fields beside `deliver_to`).
-- Approve refusing a buying taf whose documents place has no grant on its Card (`receipt_place_unsigned`).
 - Who types these on the shop's page (planque from the signed Card, so the model names a field and never its value), and
   whether shops write to the owner's email or a tafs address for orders: both are the owner's to answer.

@@ -20,6 +20,7 @@ import type { Device, Notification } from "../src/cloud/push.js";
 import { firings } from "../src/cloud/calendar.js";
 import { type ActivityCall, AGENTS_MAX_INPUT, heldCards, improveContext, ownerWords, recentCalls } from "../src/cloud/improve.js";
 import { DISCLOSURE_LINE, disclosureLines, jobById, OLD_DISCLOSURE_LINE, sourceLines } from "../src/jobs.js";
+import { buyingKey } from "../src/cloud/buying.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 import type { AccountEvent } from "../src/cloud/events.js";
 import { RECIPES } from "../src/recipes.js";
@@ -5293,6 +5294,47 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(knob.body.results.filter((r: { on: boolean }) => r.on).map((r: { place: string; label: string }) => [r.place, r.label])).toEqual([["app", "You"], ["action", "Notion"]]);
     expect(knob.body.setting.results).toEqual(["app", notion]);
     expect(knob.body.results.find((r: { place: string }) => r.place === "action")).toMatchObject({ grant: "grt_n1", action: "notion_add_page_k3f9", tap: "Turn to stop: each result goes to Notion · Support log" });
+  });
+
+  it("installs a buying taf's version only where its Cards let it file the shop's documents (receipt_place_unsigned)", async () => {
+    const w = world();
+    w.agents.versions.set(`t_acme|${RAE}`, []);
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    const go = async (method: string, path: string, body?: unknown) => {
+      const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: "Bearer ana_co" }, body: body === undefined ? undefined : JSON.stringify(body) }, deps);
+      return { status: r.statusCode, body: JSON.parse(r.body || "{}") };
+    };
+    const upload = { place: "action", grant: "grt_d1", action: "drive_upload_file_d1aa", args: { folder_id: "f1" }, name: "Drive · Invoices 2026" };
+    const version = async (results: unknown[]) => {
+      const put = await go("PUT", `/v1/tafs/${RAE}/knob`, { wakes: [{ kind: "door" }], results });
+      expect(put.status).toBe(200);
+      return put.body.version as number;
+    };
+    const bare = await version(["app"]);
+    const placed = await version(["app", upload]);
+    // A taf that buys: its Card grants the checkout's pay, and its upload.
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }, { action: "drive_upload_file_d1aa" }] } as Mandate];
+    // No profile kept names no place: nothing is refused.
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${bare}/live`)).status).toBe(200);
+    await coach.putAt(buyingKey("t_acme"), { profile: { buyer: { name: "Ana Lind", email: "orders@example.com" },
+      deliver_to: [{ line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" }],
+      invoice: { name: "Acme SAS", address: { line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" }, vat_number: "FR12345678901" },
+      documents_to: { kind: "drive", connection: "grt_d1", folder: "Invoices 2026" } }, version: 1 }, new Date(w.now.getTime() + 864e5), 0);
+    // The profile files in that drive: a version with no place there doesn't go live, and says why before anything changes.
+    const refused = await go("POST", `/v1/tafs/${RAE}/versions/${bare}/live`);
+    expect(refused.status).toBe(409);
+    expect(refused.body).toMatchObject({ code: "receipt_place_unsigned", place: "drive" });
+    expect(refused.body.error).toContain("Settings → Buying");
+    // The version that files there, granted on its Card, does.
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${placed}/live`)).status).toBe(200);
+    expect(w.tafs.held.get(`t_acme#${RAE}`)!.actionResults).toEqual([upload]);
+    // Its upload no longer on its Cards: refused again.
+    w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }] } as Mandate];
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${placed}/live`)).body.code).toBe("receipt_place_unsigned");
+    // Cards KIFF can't read refuse it rather than let it through.
+    w.account.status = 503;
+    expect((await go("POST", `/v1/tafs/${RAE}/versions/${placed}/live`)).status).toBe(503);
   });
 
   it("refuses a money tool as a place, from the taf's Cards: at the dial from the app, and at go-live for Coach's draft (#516)", async () => {

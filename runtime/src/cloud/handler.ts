@@ -50,7 +50,7 @@ import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./cal
 import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, connectionAgents, connectionLines, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, accountConnectionsAndChromes, browserLine, chromeLine, qontoLine, tafPageSites } from "./connections.js";
 import { maskedPath, normalHost, onSites, pageSiteRefused } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
-import { BuyingRefusal, keepProfile, profileOf, readProfile } from "./buying.js";
+import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProfile } from "./buying.js";
 import { COACH_CARDS, COACH_LINES, coachCardsDraft, coachConnect, coachToolsPlan, coachToolsStep, type CoachCall, type CoachStore, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
 import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_WAIT_GRANT, driveWait, driveKeys, driveWaitKey, DriveError, drivePaused, type DriveRecap, driveRecaps, DriveRefusal, driveSteps, driveStream, type DriveTool, endDrive, endSaid, endWhyOf, END_WORDS, pauseDrive, putResult, resumeDrive, startDrive } from "./drive.js";
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
@@ -6475,7 +6475,9 @@ async function refuseCheckWithoutTool(me: KIFFIdentity, taf: Taf, n: number, dep
 async function refusedBeforeLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Promise<HTTPError | undefined> {
   try {
     const dial = taf.knobs?.[String(n)];
-    await refuseMoneyPlaces(dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults ?? [], event, taf, deps);
+    const places = dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults ?? [];
+    await refuseMoneyPlaces(places, event, taf, deps);
+    await refuseUnsignedDocumentsPlace(places, event, me, taf, deps);
     await refuseCheckWithoutTool(me, taf, n, deps, langOf(event));
     return undefined;
   } catch (err) {
@@ -6488,7 +6490,9 @@ async function refusedBeforeLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n
 async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps, shownCheck?: { tool: string; grant: string }): Promise<{ notMoved?: { tool: string; grant: string } }> {
   // The version's places, drafted by Coach with no session to check them under: checked now, under the owner's.
   const dial = taf.knobs?.[String(n)];
-  await refuseMoneyPlaces(dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults ?? [], event, taf, deps);
+  const places = dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults ?? [];
+  await refuseMoneyPlaces(places, event, taf, deps);
+  await refuseUnsignedDocumentsPlace(places, event, me, taf, deps);
   // Install installs (28 Nov): a check still on a removed connection's read moves to the same read the version's Cards,
   // confirmed by now, name (planCheckMove's conditions, Try's), but only to the read the owner was shown and signed with:
   // the install carries it back (`check`), and any other read refuses. An install that carries none moves nothing, and
@@ -6878,6 +6882,30 @@ async function refuseMoneyPlaces(places: VendorPlace[], event: HTTPEvent, taf: T
   let mandates: Mandate[];
   try { ({ mandates } = await readKIFF(bearer(event), deps.fetch, deps.kiffBase)); } catch { throw new HTTPError(503, "the taf's Cards couldn't be read, so its places can't be checked; try again"); }
   try { checkNoMoneyPlace(places, mandates, taf.kiffAgent); } catch (err) { throw new HTTPError(400, (err as Error).message); }
+}
+
+const UNSIGNED_PLACE: Record<string, string> = {
+  files: "a company's documents never go to Files alone: choose a drive folder, an accounting app or another taf in Settings → Buying",
+  drive: "the buying profile files the shop's documents in a drive folder, and this version has no place at that drive its Card grants: add the folder as one of its places, or choose another place in Settings → Buying",
+  accounting: "the buying profile files the shop's documents in an accounting app, and this version has no place at that app its Card grants: add the app's upload as one of its places, or choose another place in Settings → Buying",
+  taf: "the buying profile hands the shop's documents to another taf, and this version doesn't hand its results to that taf: add it as one of its places, or choose another place in Settings → Buying",
+};
+
+/**
+ * A buying taf's version goes live only if the buying profile's documents place is one it may file to (buying.ts,
+ * documentsPlaceUnsigned), read with the person's own session. 409 `receipt_place_unsigned` before anything changes; a
+ * profile or Cards that can't be read refuse it (503), never let it through unchecked.
+ */
+async function refuseUnsignedDocumentsPlace(places: VendorPlace[], event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<void> {
+  if (!deps.coach || !taf.kiffAgent) return;
+  let profile: Awaited<ReturnType<typeof readProfile>>["profile"];
+  try { ({ profile } = await readProfile(deps.coach, me.tenantID)); } catch { throw new HTTPError(503, "the buying profile couldn't be read, so where the shop's documents go can't be checked; try again"); }
+  if (!profile) return;
+  let mandates: Mandate[];
+  try { ({ mandates } = await readKIFF(bearer(event), deps.fetch, deps.kiffBase)); } catch { throw new HTTPError(503, "the taf's Cards couldn't be read, so where the shop's documents go can't be checked; try again"); }
+  const actions = mandates.filter((m) => m.subject === taf.kiffAgent && m.active && !m.revoked_at).flatMap((m) => (m.grants ?? []).map((g) => g.action));
+  const why = documentsPlaceUnsigned(profile, me.accountKind === "company", places, actions);
+  if (why) throw new HTTPError(409, `version isn't installed: ${UNSIGNED_PLACE[why]}`, { code: "receipt_place_unsigned", place: why });
 }
 
 /**
