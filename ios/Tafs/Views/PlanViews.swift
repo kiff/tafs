@@ -196,9 +196,8 @@ extension DeclineRequestView {
     }
 }
 
-/// Solo, through the App Store: for an account with no plan billed elsewhere. The price is
-/// the App Store's, and every offer shows its terms: how long a period is, its price, that it
-/// renews until cancelled, how to cancel, and the Terms and Privacy Policy.
+/// The plans to choose, through the App Store: KIFF's offering as the plan cards (`PlanCards`), the only plan page there
+/// is, also opened from Home. With no offering read yet, or a first read that failed, `PlansUnread` in their place.
 struct SoloView: View {
     @EnvironmentObject private var model: AppModel
 
@@ -216,78 +215,55 @@ private struct SoloContent: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if let offering = model.offering, !offering.plans.isEmpty {
-                    // App 1.2: KIFF's offering as cards (`PlanCards`), one at a time on a phone, side by side on an iPad.
+                    // A refresh that failed keeps these plans, and says so above them, with Read again.
+                    if model.offeringError != nil { PlansUnread().accessibilityIdentifier("plans.readFailed") }
                     PlanCards(purchases: purchases, offering: offering) { dismiss() }
-                    legalLinks
-                } else if let store = model.usage?.store, !model.plansOffered.isEmpty {
-                    // KIFF's plans, once it sells more than Solo: each in KIFF's name and line, at the App Store's price,
-                    // with every term beside its own button. A plan whose product the App Store hasn't answered for isn't
-                    // offered; nothing else on the page changes.
-                    ForEach(model.plansOffered) { plan in
-                        if let product = plan.appleProduct.flatMap({ purchases.products[$0] }) {
-                            planOffer(plan, product)
-                        }
-                    }
-                    if let line = store.plansWords?.noRollover {
-                        Text(verbatim: line).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
-                    }
-                    legalLinks
-                } else if let store = model.usage?.store, let product = purchases.products[store.soloProduct] {
-                    Panel {
-                        Eyebrow(text: Words.Usage.solo)
-                        Text(SoloView.price(product)).scaledFont(26, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
-                        if let trial = product.subscription?.freeTrial {
-                            Text(Words.Billing.startsFree(trial: "\(trial)")).scaledFont(15).foregroundColor(Theme.ok)
-                        }
-                        Text(SoloView.about)
-                            .scaledFont(15).foregroundColor(Theme.soft)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    // Once KIFF reads Solo, back to Plan & usage, which says Solo is on; else this page stays, with why.
-                    Button(SoloView.action(product)) { Task { if await model.subscribeSolo() { dismiss() } } }
-                        .buttonStyle(PrimaryButtonStyle())
-                        .confirming()
-                        .disabled(purchases.busy)
-                    Text(SoloView.terms(product)).scaledFont(13).foregroundColor(Theme.dim)
-                        .fixedSize(horizontal: false, vertical: true)
-                    legalLinks
+                    PlanLegalLinks()
                 } else {
-                    Panel { Text(Words.Billing.soloNotAvailableAppStore).scaledFont(15).foregroundColor(Theme.soft) }
+                    PlansUnread()
                 }
                 PlanPurchaseNote(purchases: purchases)
             }
             .padding(16)
         }
         .screenBackground()
-        // "Choose a plan" once KIFF sells more than Solo; Solo's own page otherwise.
-        .navigationTitle(model.plansOffered.isEmpty && model.offering?.offersAPlan != true ? Words.Usage.solo : Words.Usage.choosePlan)
+        .task { if model.offering == nil { await model.refreshUsage() } }
+        .navigationTitle(Words.Usage.choosePlan)
         .inlineTitle()
     }
+}
 
-    /// One of KIFF's plans as offered: its name and KIFF's line, the App Store's price (and free trial, when this person
-    /// can have it), its own button, and its terms beside it, naming the plan as KIFF names it.
-    @ViewBuilder private func planOffer(_ plan: KIFFClient.Usage.Store.Plan, _ product: StoreProduct) -> some View {
+/// In the plan cards' place when there are none to draw: KIFF's own line when its offering lists no plan here
+/// (`words.none`); why the read failed, with Read again; or, before the first read ends, a spinner. Never an older plan
+/// page (one view everywhere).
+struct PlansUnread: View {
+    @EnvironmentObject private var model: AppModel
+    @State private var reading = false
+
+    var body: some View {
         Panel {
-            Eyebrow(text: plan.name)
-            Text(SoloView.price(product)).scaledFont(26, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
-            if let trial = product.subscription?.freeTrial {
-                Text(Words.Billing.startsFree(trial: "\(trial)")).scaledFont(15).foregroundColor(Theme.ok)
+            VStack(alignment: .leading, spacing: 10) {
+                if let offering = model.offering, offering.plans.isEmpty, model.offeringError == nil {
+                    if let none = offering.words.none {
+                        Text(verbatim: none).scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("plans.none")
+                    }
+                } else if let why = model.offeringError {
+                    Text(why).scaledFont(14).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
+                    Button(Words.Usage.readAgain) {
+                        reading = true
+                        Task { await model.refreshUsage(); reading = false }
+                    }
+                    .buttonStyle(OutlineButtonStyle())
+                    .disabled(reading)
+                    .accessibilityIdentifier("plans.readAgain")
+                } else {
+                    ProgressView().frame(maxWidth: .infinity)
+                }
             }
-            Text(verbatim: plan.line).scaledFont(15).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
         }
-        .accessibilityIdentifier("solo.plan.\(plan.id)")
-        // Once KIFF reads Solo, back to Plan & usage, which marks the plan as KIFF marks it; else this page stays, with why.
-        Button(SoloView.action(product)) { Task { if await model.subscribe(plan) { dismiss() } } }
-            .buttonStyle(PrimaryButtonStyle())
-            .confirming()
-            .disabled(purchases.busy)
-            .accessibilityIdentifier("solo.buy.\(plan.id)")
-        Text(SoloView.terms(product, plan: plan.name)).scaledFont(13).foregroundColor(Theme.dim)
-            .fixedSize(horizontal: false, vertical: true)
+        .accessibilityIdentifier("plans.unread")
     }
-
-    /// The Terms and the Privacy Policy, shown with every offer.
-    private var legalLinks: some View { PlanLegalLinks() }
 }
 
 /// Under any plan's button: while a purchase is confirmed, that it is; then what a purchase that didn't finish says
@@ -321,44 +297,28 @@ struct PlanLegalLinks: View {
 }
 
 extension SoloView {
-    /// Under Solo's row in Plan & usage.
-    static let line = Words.Billing.tafsKiffOnePersonEvery
-    static let about = Words.Billing.onePersonTafsKiffYour
-
-    /// "$9.99 a month".
-    static func price(_ p: StoreProduct) -> String {
-        Words.Billing.pricePer(price: p.displayPrice, period: p.subscription?.period ?? Words.Usage.month)
-    }
-
-    /// The button: the free trial when this person can have it.
-    static func action(_ p: StoreProduct) -> String {
-        if let trial = p.subscription?.freeTrial { return Words.Billing.tryFree(trial: "\(trial)") }
-        return Words.Billing.Solo.subscribeFor(price: "\(price(p))")
-    }
-
-    /// The subscription's terms, shown with every offer.
-    static func terms(_ p: StoreProduct) -> String {
-        let period = p.subscription?.period ?? Words.Usage.month
-        var lines: [String] = []
-        if let trial = p.subscription?.freeTrial {
-            lines.append(Words.Billing.Solo.freeThen(trial: "\(trial)", price: "\(p.displayPrice)", period: "\(period)"))
-        }
-        lines.append(Words.Billing.soloSubscriptionOneChargedYour(period: "\(period)", price: "\(p.displayPrice)", period2: "\(period)"))
-        lines.append(Words.Billing.cancelAnyTimeLeastDay)
-        return lines.joined(separator: " ")
-    }
-
-    /// A plan's terms, shown with its offer: as Solo's, naming the plan as KIFF names it ("Solo Plus is a subscription
-    /// of one month at €49.99…"), never Solo's own sentence over another plan.
-    static func terms(_ p: StoreProduct, plan: String) -> String {
+    /// One plan's own terms sentence: its free trial when this person can have it, then its period and the App Store's
+    /// price, naming the plan as KIFF names it ("Solo Plus is a subscription of one month at €49.99…").
+    static func sentence(_ p: StoreProduct, plan: String) -> String {
         let period = p.subscription?.period ?? Words.Usage.month
         var lines: [String] = []
         if let trial = p.subscription?.freeTrial {
             lines.append(Words.Billing.Solo.freeThen(trial: "\(trial)", price: "\(p.displayPrice)", period: "\(period)"))
         }
         lines.append(Words.Billing.planSubscriptionOneChargedYour(plan: plan, period: "\(period)", price: "\(p.displayPrice)", period2: "\(period)"))
-        lines.append(Words.Billing.cancelAnyTimeLeastDay)
         return lines.joined(separator: " ")
+    }
+
+    /// A plan's terms: its sentence, and how to cancel.
+    static func terms(_ p: StoreProduct, plan: String) -> String {
+        sentence(p, plan: plan) + " " + Words.Billing.cancelAnyTimeLeastDay
+    }
+
+    /// The subscription paragraph, once under the cards (App Review 3.1.2): each priced plan's own sentence, in the cards'
+    /// order, then how to cancel, once.
+    static func terms(_ plans: [(plan: String, product: StoreProduct)]) -> String? {
+        guard !plans.isEmpty else { return nil }
+        return (plans.map { sentence($0.product, plan: $0.plan) } + [Words.Billing.cancelAnyTimeLeastDay]).joined(separator: " ")
     }
 }
 

@@ -549,8 +549,8 @@ final class ChatTests: XCTestCase {
         XCTAssertNil(AppModel.planNeeded(TafsCloud.refusal(503, Data(#"{"error":"down","code":"no_plan"}"#.utf8))))
     }
 
-    /// The no-plan card says only tafs cloud's words, with Choose a plan and Not now: Solo's line stays under Solo's row
-    /// in Plan & usage, where it's true, and isn't drawn in the chat's card.
+    /// The no-plan card says only tafs cloud's words, with Choose a plan and Not now: what each plan gives is said on the
+    /// plans' own screen, from KIFF's offering, never in the chat's card.
     func testTheNoPlanCardDrawsNoSoloLine() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs")
         let components = try String(contentsOf: root.appendingPathComponent("Design/Components.swift"), encoding: .utf8)
@@ -560,7 +560,7 @@ final class ChatTests: XCTestCase {
         XCTAssertTrue(card.contains("Words.Usage.choosePlan"))
         XCTAssertFalse(card.contains("tafsKiffOnePersonEvery"), "no Solo line in the card")
         let plans = try String(contentsOf: root.appendingPathComponent("Views/PlanViews.swift"), encoding: .utf8)
-        XCTAssertTrue(plans.contains("Words.Billing.tafsKiffOnePersonEvery"), "still under Solo's row")
+        XCTAssertTrue(plans.contains("PlanCards(purchases:"), "the plans' own screen says what each gives")
     }
 
     /// The 755 retest: after Not sent for writing too fast, the warning stayed under every

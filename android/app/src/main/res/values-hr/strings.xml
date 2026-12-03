@@ -251,6 +251,7 @@
     <string name="billing_pending_credits">Kupnja čeka odobrenje. Vaši krediti bit će dodani čim bude gotova.</string>
     <string name="billing_plan_could_not_read_kiff">Plan nije bilo moguće pročitati iz KIFF-a: %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s je pretplata po cijeni %3$s / %2$s, naplaćena na vaš Apple račun. Obnavlja se na kraju svakog razdoblja (%4$s) dok je ne otkažete.</string>
+    <string name="billing_plans_could_not_read">Planove nije bilo moguće pročitati: %1$s</string>
     <string name="billing_play_cant_sell">Google Play ne može prodavati na ovom telefonu pa se ovdje ništa ne može kupiti.</string>
     <string name="billing_play_couldnt_open">Google Play nije mogao otvoriti kupnju.</string>
     <string name="billing_play_couldnt_read">Google Play nije bilo moguće pročitati.</string>
@@ -1889,9 +1890,13 @@
     <string name="people_uses">Koristi: %1$s</string>
     <string name="people_uses_none">Još ne koristi nijedan taf</string>
     <string name="plans_buy_web">Kupite na kiff.dev</string>
+    <string name="plans_choose">Odaberite %1$s</string>
     <string name="plans_choose_price">Odaberite %1$s · %2$s mjesečno</string>
     <string name="plans_compare">Usporedite planove</string>
     <string name="plans_current">Trenutačni plan</string>
+    <string name="plans_everything_in">Sve iz plana %1$s, i još:</string>
+    <string name="plans_not_available">Ovdje trenutačno nije dostupno.</string>
+    <string name="plans_not_available_app_store">Plan %1$s trenutačno nije dostupan u App Storeu.</string>
     <string name="plans_per_thousand">%1$s za %2$s kredita</string>
     <string name="plans_what_you_get">Što dobivate</string>
     <string name="purchase_unreadable">Ova kupnja ne može se pročitati, pa se ne može odobriti.</string>
@@ -2761,6 +2766,7 @@
     <string name="usage_buy">Dodajte kredite</string>
     <string name="usage_buying">Kupnja…</string>
     <string name="usage_cancel_solo">Otkažite Solo</string>
+    <string name="usage_change_plan">Promijenite plan</string>
     <string name="usage_choose_plan">Odaberite plan</string>
     <string name="usage_company_billed_kiff_solo_bought">Company se sada naplaćuje preko KIFF-a. Solo kupljen u App Storeu obnavlja se (%1$s) ako se ne otkaže, s Apple računa kojim je kupljen.</string>
     <string name="usage_credits">Krediti</string>

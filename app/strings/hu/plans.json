@@ -1,8 +1,12 @@
 {
   "plans.buy_web": "Vásárlás a kiff.dev-en",
+  "plans.choose": "{plan} választása",
   "plans.choose_price": "{plan} választása · havi {price}",
   "plans.compare": "Csomagok összehasonlítása",
   "plans.current": "Jelenlegi csomag",
+  "plans.everything_in": "A {plan} csomag minden eleme, és még:",
+  "plans.not_available": "Itt most nem érhető el.",
+  "plans.not_available_app_store": "A {plan} csomag most nem érhető el az App Store-ban.",
   "plans.per_thousand": "{price} / {thousand} kredit",
   "plans.what_you_get": "Mit kapsz"
 }

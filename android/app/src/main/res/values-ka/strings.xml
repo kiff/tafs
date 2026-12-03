@@ -244,6 +244,7 @@
     <string name="billing_pending_credits">შეძენა დამტკიცებას ელოდება. თქვენი კრედიტები დაემატება, როგორც კი დასრულდება.</string>
     <string name="billing_plan_could_not_read_kiff">გეგმა KIFF-დან ვერ წაიკითხა: %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s არის გამოწერა ერთი პერიოდისთვის (%2$s) %3$s-ად, რომელიც თქვენს Apple ანგარიშს ჩამოეჭრება. ახლდება ყოველ პერიოდში (%4$s), სანამ არ გააუქმებთ.</string>
+    <string name="billing_plans_could_not_read">გეგმები ვერ წაიკითხა: %1$s</string>
     <string name="billing_play_cant_sell">Google Play-ს ამ ტელეფონზე გაყიდვა არ შეუძლია, ამიტომ აქ ვერაფერს იყიდით.</string>
     <string name="billing_play_couldnt_open">Google Play-მა შეძენა ვერ გახსნა.</string>
     <string name="billing_play_couldnt_read">Google Play ვერ წაიკითხა.</string>
@@ -1827,9 +1828,13 @@
     <string name="people_uses">იყენებს: %1$s</string>
     <string name="people_uses_none">ჯერ არც ერთ taf-ს არ იყენებს</string>
     <string name="plans_buy_web">იყიდეთ kiff.dev-ზე</string>
+    <string name="plans_choose">აირჩიეთ %1$s</string>
     <string name="plans_choose_price">აირჩიეთ %1$s · %2$s თვეში</string>
     <string name="plans_compare">შეადარეთ გეგმები</string>
     <string name="plans_current">მიმდინარე გეგმა</string>
+    <string name="plans_everything_in">ყველაფერი %1$s-დან, პლუს:</string>
+    <string name="plans_not_available">აქ ახლა მიუწვდომელია.</string>
+    <string name="plans_not_available_app_store">%1$s ახლა App Store-დან მიუწვდომელია.</string>
     <string name="plans_per_thousand">%1$s ყოველ %2$s კრედიტზე</string>
     <string name="plans_what_you_get">რას მიიღებთ</string>
     <string name="purchase_unreadable">ამ შენაძენის წაკითხვა შეუძლებელია, ამიტომ მისი დამტკიცება შეუძლებელია.</string>
@@ -2690,6 +2695,7 @@
     <string name="usage_buy">დაამატეთ კრედიტები</string>
     <string name="usage_buying">ყიდულობს…</string>
     <string name="usage_cancel_solo">გააუქმეთ Solo</string>
+    <string name="usage_change_plan">გეგმის შეცვლა</string>
     <string name="usage_choose_plan">აირჩიეთ გეგმა</string>
     <string name="usage_company_billed_kiff_solo_bought">Company-ს ახლა KIFF უწერს ანგარიშს. App Store-ში ნაყიდი Solo ახლდება %1$s, თუ არ გაუქმდება იმ Apple ანგარიშიდან, რომელმაც იყიდა.</string>
     <string name="usage_credits">კრედიტები</string>

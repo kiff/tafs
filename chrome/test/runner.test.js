@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { Runner, RUN_IDLE_MS, PAUSED_IDLE_MS, OUTLINE_MS, TURN_QUIET_MS, FENCE_RULES, PAYMENT_HOSTS, CART_PATHS, REQUEST_TYPES } from "../src/runner.js";
+import { Runner, RUN_IDLE_MS, PAUSED_IDLE_MS, OUTLINE_MS, TURN_QUIET_MS, FENCE_RULES, PAYMENT_HOSTS, CART_PATHS, KIFF_USER, agentUA, REQUEST_TYPES } from "../src/runner.js";
 import { SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES, refuseURL, fenceDomains } from "../src/sites.js";
 import { LABEL, sign, newKeyPair, publicSPKI, b64u } from "../src/crypto.js";
 import { Panels, joinFront, MARK_MS } from "../src/panels.js";
@@ -146,7 +146,7 @@ function step(extra) {
   return { id: "op", run: "run_1", taf: "Rae", grant: "g_1", sites: ["shop.example"], sites_signed: SHOP, op: "open", url: "https://shop.example/", ...extra };
 }
 
-const runner = (c) => new Runner({ chrome: c, sleep, paired: () => paired });
+const runner = (c, more = {}) => new Runner({ chrome: c, sleep, paired: () => paired, ...more });
 
 /** A tab's fence rule ids, from the first one Chrome was given: FENCE_RULES of them, one per place in `Runner.fence`. */
 const fenceIdsFrom = (ids) => Array.from({ length: FENCE_RULES }, (_, i) => Math.min(...ids) + i);
@@ -162,6 +162,7 @@ const FENCE = (granted, allowed = []) => [
   [5, "block", [...NEVER_OPENED]],
   [5, "block", "^http://"],
   [5, "block", "^https?://[^/?#]*@"],
+  [6, "modifyHeaders", null],
 ];
 
 test("a run opens in a background window of its own, grouped and named, and reads the page", async () => {
@@ -499,13 +500,33 @@ test("a run's tab is fenced by Chrome's own rules before it loads: only its site
   assert.deepEqual(fenceShape(rules.addRules), FENCE(["shop.example"]));
   for (const x of rules.addRules) {
     assert.deepEqual(x.condition.tabIds, [tab]);
-    assert.deepEqual(x.condition.resourceTypes, ["main_frame", "sub_frame"]);
+    if (x.action.type !== "modifyHeaders") assert.deepEqual(x.condition.resourceTypes, ["main_frame", "sub_frame"]);
   }
   const fenced = c.calls.findIndex((x) => x[0] === "dnr");
   const loaded = c.calls.findIndex((x) => x[0] === "tabs.update" && x[2].url === "https://shop.example/");
   assert.ok(fenced < loaded, "fenced before the run's page loads");
   await r.stop("run_1");
   assert.deepEqual(c.calls.filter((x) => x[0] === "dnr").at(-1)[1].removeRuleIds, fenceIdsFrom(rules.addRules.map((x) => x.id)));
+});
+
+test("a run's tab says it's an agent: every request of that tab, and no other, carries KIFF-User after Chrome's own User-Agent", async () => {
+  const c = fakeChrome();
+  const r = runner(c, { userAgent: "Mozilla/5.0 (Macintosh) Chrome/131.0" });
+  await r.handle(step());
+  const tab = [...c.tabsMap.keys()][0];
+  const [, rules] = c.calls.find((x) => x[0] === "dnr");
+  const ua = rules.addRules.filter((x) => x.action.type === "modifyHeaders");
+  assert.equal(ua.length, 1, "one header rule for the tab");
+  assert.deepEqual(ua[0].action.requestHeaders, [{ header: "user-agent", operation: "set", value: "Mozilla/5.0 (Macintosh) Chrome/131.0 KIFF-User/1 (+https://agent.kiff.dev)" }]);
+  assert.deepEqual(ua[0].condition.tabIds, [tab], "the run's tab only, never the owner's");
+  assert.ok(ua[0].condition.resourceTypes.includes("main_frame") && ua[0].condition.resourceTypes.includes("xmlhttprequest"), "every request type, the page itself and its own included");
+  assert.equal(ua[0].condition.excludedResourceTypes, undefined, "named, never an empty exclusion, which Chrome reads as its default without main_frame");
+  assert.ok(ua[0].priority > Math.max(...rules.addRules.filter((x) => x.action.type === "allow").map((x) => x.priority)), "above every allow, or Chrome drops it");
+  // Said once: a User-Agent that already carries it isn't given it twice.
+  assert.equal(agentUA(`Chrome/131.0 ${KIFF_USER}`), `Chrome/131.0 ${KIFF_USER}`);
+  assert.equal(agentUA(""), KIFF_USER);
+  await r.stop("run_1");
+  assert.ok(c.calls.filter((x) => x[0] === "dnr").at(-1)[1].removeRuleIds.includes(ua[0].id), "it goes with the run");
 });
 
 test("a run's sites are the phone's signed list for the grant, never planque's word, and never grow", async () => {
@@ -2866,7 +2887,8 @@ function dnrAllows(rules, tabId, raw) {
     if (c.regexFilter && !new RegExp(c.regexFilter, "i").test(u.href)) return false;
     return true;
   };
-  const hit = rules.filter(matches).sort((a, b) => b.priority - a.priority || (a.action.type === "allow" ? -1 : 1))[0];
+  // Chrome decides block or allow among those rules alone: a header rule (KIFF-User) only changes what's sent.
+  const hit = rules.filter((r) => r.action.type !== "modifyHeaders").filter(matches).sort((a, b) => b.priority - a.priority || (a.action.type === "allow" ? -1 : 1))[0];
   return !!hit && hit.action.type === "allow";
 }
 

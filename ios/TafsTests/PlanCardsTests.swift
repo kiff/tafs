@@ -1,8 +1,7 @@
 import XCTest
 @testable import Tafs
 
-/// App 1.2's plan cards: the per-1,000 figure the app works out from the App Store's own price (KIFF sends none on the
-/// App Store's channel), and the purchase page drawing KIFF's offering as cards when it lists plans.
+/// The plan cards: KIFF's offering drawn as a single list on the plans' own screen, at the App Store's prices.
 @MainActor
 final class PlanCardsTests: XCTestCase {
     private func item(credits: Int) -> Offering.Item {
@@ -13,21 +12,10 @@ final class PlanCardsTests: XCTestCase {
         StoreProduct(id: "p", displayName: "Solo Plus", displayPrice: "x", subscription: .init(period: "month"), price: price, currencyCode: currency)
     }
 
-    /// The App Store's price per 1,000 credits, in its currency and the person's locale, rounded half up to the
-    /// currency's minor unit, with 1,000 in the locale's own grouping.
-    func testThePerThousandFigureIsTheStoresPriceRoundedHalfUpInItsCurrency() {
-        let us = Locale(identifier: "en_US")
-        XCTAssertEqual(item(credits: 3000).perThousand(product(49, "EUR"), locale: us), "€16.33 per 1,000 credits")
-        XCTAssertEqual(item(credits: 500).perThousand(product(Decimal(string: "12.49"), "EUR"), locale: us), "€24.98 per 1,000 credits")
-        // Half up, never to the even cent: 10.005 is 10.01.
-        XCTAssertEqual(item(credits: 1000).perThousand(product(Decimal(string: "10.005"), "USD"), locale: us), "$10.01 per 1,000 credits")
-        // A currency with no minor unit keeps none.
-        XCTAssertEqual(item(credits: 3000).perThousand(product(7800, "JPY"), locale: us), "¥2,600 per 1,000 credits")
-        XCTAssertEqual(Offering.thousand(Locale(identifier: "de_DE")), "1.000")
-    }
-
-    /// The free trial is drawn beside Choose where the App Store gives this person one, and nothing where it doesn't; every
-    /// offer's terms follow its button, naming the plan, as the earlier page's did.
+    /// The single list: one column of full-width cards, each with its price and KIFF's period line above
+    /// one filled button the same on every card, "Cancel anytime" under it, and what it adds to the plan before it; the
+    /// terms once under the cards; no bar, badge, per-1,000 price, selection or columns. The free trial is drawn above
+    /// Choose where the App Store gives this person one.
     func testATrialIsShownBesideChooseOnlyWhenTheStoreGivesOneAndTermsFollowTheButton() throws {
         let trial = StoreProduct(id: "p.plus", displayName: "Solo Plus", displayPrice: "€49", subscription: .init(period: "month", freeTrial: "1 week"))
         let none = StoreProduct(id: "p.plus", displayName: "Solo Plus", displayPrice: "€49", subscription: .init(period: "month"))
@@ -35,17 +23,62 @@ final class PlanCardsTests: XCTestCase {
         XCTAssertNil(PlanCards.trialLine(none))
         let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
         let view = try String(contentsOf: views.appendingPathComponent("PlanCards.swift"), encoding: .utf8)
-        let line = try XCTUnwrap(view.range(of: "if let trial = Self.trialLine(product) {"))
-        let choose = try XCTUnwrap(view.range(of: "Button(title) { choose(plan) }.buttonStyle(PrimaryButtonStyle())"))
-        let terms = try XCTUnwrap(view.range(of: "Text(SoloView.terms(product, plan: plan.name))"))
-        XCTAssertTrue(line.lowerBound < choose.lowerBound && choose.lowerBound < terms.lowerBound, "the trial, Choose, then the terms")
+        let line = try XCTUnwrap(view.range(of: "let trial = Self.trialLine(product) {"))
+        let price = try XCTUnwrap(view.range(of: "Text(verbatim: product.displayPrice)"))
+        let choose = try XCTUnwrap(view.range(of: "Button { choose(plan) } label: {"))
+        XCTAssertTrue(price.lowerBound < choose.lowerBound, "the price above its button")
+        XCTAssertTrue(line.lowerBound < choose.lowerBound, "the trial, then Choose")
+        // How to cancel is said once, in the terms under the cards, with its condition: never a short line per card.
+        XCTAssertFalse(view.contains("cancelAnytime"))
+        // One filled style for every card's button: no outlined one that reads as disabled.
+        XCTAssertTrue(view.contains(".buttonStyle(PrimaryButtonStyle())"))
+        XCTAssertFalse(view.contains("OutlineButtonStyle"))
+        let card = try XCTUnwrap(view.range(of: "@ViewBuilder private func card("))
+        let terms = try XCTUnwrap(view.range(of: "if let terms = SoloView.terms(plans.filter"))
+        XCTAssertTrue(terms.lowerBound < card.lowerBound, "the terms are drawn once in the cards' body, never in each card")
+        XCTAssertNil(view.range(of: "SoloView.terms(product, plan:"), "no card carries the paragraph itself")
+        XCTAssertTrue(view.contains(".lineLimit(1).minimumScaleFactor(0.5)"), "the price on one line")
+        for gone in ["perThousand(", "Meter(", "plan.badge", "HStack(alignment: .top", "TabView", "Picker(", "onTapGesture"] {
+            XCTAssertNil(view[view.range(of: "struct PlanCards")!.lowerBound...].range(of: gone), "no \(gone) on the cards")
+        }
     }
 
-    /// Without the App Store's price and currency, or without credits, no figure: never one the app made up.
-    func testNoPriceOrCurrencyMeansNoFigure() {
-        XCTAssertNil(item(credits: 3000).perThousand(nil))
-        XCTAssertNil(item(credits: 3000).perThousand(product(nil, "EUR")))
-        XCTAssertNil(item(credits: 3000).perThousand(product(49, nil)))
+    /// Each card lists what it adds to the plan above it, from KIFF's own lines; the first lists all it includes.
+    func testEachCardListsWhatItAddsToThePlanBefore() {
+        func item(_ id: String, _ included: [String], line: String = "x") -> Offering.Item {
+            let json = #"{"id":"\#(id)","kind":"plan","name":"\#(id)","line":"\#(line)","credits":1,"included":\#(String(decoding: try! JSONEncoder().encode(included), as: UTF8.self))}"#
+            return try! JSONDecoder().decode(Offering.Item.self, from: Data(json.utf8))
+        }
+        let solo = item("solo", ["500 credits a month for your tafs' runs", "Coach", "Packs on top"], line: "500 credits a month")
+        let plus = item("plus", ["3,000 credits a month for your tafs' runs", "Coach", "Packs on top"], line: "3,000 credits a month")
+        XCTAssertEqual(PlanCards.adds(solo, to: nil), ["500 credits a month for your tafs' runs", "Coach", "Packs on top"])
+        XCTAssertEqual(PlanCards.adds(plus, to: solo), ["3,000 credits a month for your tafs' runs"])
+        XCTAssertEqual(PlanCards.adds(solo, to: solo), [])
+        // "Everything in Solo, plus:" only where the plan has all Solo's lines but the one it replaces (its credits).
+        XCTAssertTrue(PlanCards.builds(plus, on: solo))
+        XCTAssertFalse(PlanCards.builds(item("other", ["Something else", "And more"]), on: solo), "not built on it: all its lines, no heading")
+        // The one line allowed missing is the plan below's credits line, never another.
+        XCTAssertFalse(PlanCards.builds(item("nocoach", ["500 credits a month for your tafs' runs", "Packs on top"]), on: solo),
+                       "a plan missing Coach doesn't build on Solo")
+        XCTAssertTrue(PlanCards.builds(item("same", solo.included), on: solo))
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        let usage = try! String(contentsOf: views.appendingPathComponent("UsageView.swift"), encoding: .utf8)
+        XCTAssertTrue(usage.contains("if buy.solo || buy.tiers, model.usage?.store != nil {"), "Change plan on a plan: KIFF's tiers offer, not only Solo's")
+        let page = try! String(contentsOf: views.appendingPathComponent("PlanViews.swift"), encoding: .utf8)
+        XCTAssertNotNil(page.range(of: "plans.readFailed"), "a failed refresh says so above the plans it keeps")
+        // A plan KIFF sells that the App Store hasn't priced says so in its button's place.
+        let cards = try! String(contentsOf: views.appendingPathComponent("PlanCards.swift"), encoding: .utf8)
+        XCTAssertTrue(cards.contains("Text(Words.Plans.notAvailableAppStore(plan: plan.name))"))
+        // A plan KIFF lists without a buy and without its own line: the app's line, never a blank card.
+        XCTAssertTrue(cards.contains("Text(Words.Plans.notAvailable)"))
+        // A price only with its period: without one, the plan is as unpriced.
+        XCTAssertTrue(cards.contains("offering.words.perMonth != nil || $0.subscription?.period != nil ? $0 : nil"))
+        XCTAssertEqual(cards.components(separatedBy: "offering.words.perMonth != nil ||").count - 1, 1, "one check, for the cards and the terms alike")
+        // An empty KIFF line never makes every line its credits line.
+        // (KIFF's offering never decodes an item without a line, so it's made here directly.)
+        var noLine = Offering.Item(id: "solo", kind: .plan, name: "Solo", line: "", credits: 1)
+        noLine.included = ["a", "b"]
+        XCTAssertFalse(PlanCards.builds(item("plus", ["b"]), on: noLine))
     }
 
     private static let token = "6f1c2b9e-3a4d-4c1f-9e2a-1b2c3d4e5f60"
@@ -130,28 +163,44 @@ final class PlanCardsTests: XCTestCase {
         XCTAssertEqual(store.tokens.count, 1)
     }
 
-    /// With KIFF's offering, Plan & usage draws the plan cards themselves, before the earlier rows: no row per plan that
-    /// opens a page of every plan again (the owner on TestFlight 1.1, 3 Dec), what a purchase that didn't finish says,
-    /// and the terms' links under them.
-    func testPlanAndUsageDrawsTheCardsWithNoRowsInBetween() throws {
-        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
-        let usage = try String(contentsOf: views.appendingPathComponent("UsageView.swift"), encoding: .utf8)
-        let cards = try XCTUnwrap(usage.range(of: "if buy.solo, model.usage?.store != nil, let offering = model.offering, !offering.plans.isEmpty {"))
-        // Drawn unpaged: inside Plan & usage's own scroll, one card at its full height, so only the page scrolls.
-        let drawn = try XCTUnwrap(usage.range(of: "PlanCards(purchases: model.purchases, offering: offering, bought: { Task { await model.refreshUsage() } }, paged: false)", range: cards.upperBound..<usage.endIndex))
-        // What a purchase that didn't finish says, as the purchase page does under its cards, then the terms' links.
-        let note = try XCTUnwrap(usage.range(of: "PlanPurchaseNote(purchases: model.purchases)", range: drawn.upperBound..<usage.endIndex))
-        let links = try XCTUnwrap(usage.range(of: "PlanLegalLinks()", range: note.upperBound..<usage.endIndex))
-        let page = try String(contentsOf: views.appendingPathComponent("PlanViews.swift"), encoding: .utf8)
-        XCTAssertTrue(page.contains("PlanPurchaseNote(purchases: purchases)"), "the purchase page says the same")
-        let note2 = try XCTUnwrap(page.range(of: "struct PlanPurchaseNote: View {"))
-        XCTAssertNotNil(page.range(of: "ConfirmingPurchaseLine()", range: note2.upperBound..<page.endIndex))
-        XCTAssertNotNil(page.range(of: "model.planMessage", range: note2.upperBound..<page.endIndex))
-        let cardsView = try String(contentsOf: views.appendingPathComponent("PlanCards.swift"), encoding: .utf8)
-        XCTAssertTrue(cardsView.contains("if !paged, let shown ="), "unpaged: one card, no TabView of ScrollViews")
-        let rows = try XCTUnwrap(usage.range(of: "} else if buy.solo, model.usage?.store != nil {"))
-        XCTAssertTrue(links.lowerBound < rows.lowerBound, "the cards, then their terms, before the earlier rows")
-        XCTAssertNil(usage[cards.upperBound..<rows.lowerBound].range(of: "NavigationLink"), "no row to open between the page and the cards")
+    /// One job per screen: Plan & usage draws no plan card and no 1.0 row, only one row to the plans'
+    /// own screen (`SoloView`), the only view that draws `PlanCards`; a no-plan prompt opens that screen too.
+    func testOnlyThePlansScreenDrawsTheCardsAndPlanAndUsageHasOneRowToIt() throws {
+        let tafs = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs")
+        let usage = try String(contentsOf: tafs.appendingPathComponent("Views/UsageView.swift"), encoding: .utf8)
+        XCTAssertNil(usage.range(of: "PlanCards("), "no card on Plan & usage")
+        XCTAssertNil(usage.range(of: "plansOffered"), "no 1.0 plan rows")
+        let row = try XCTUnwrap(usage.range(of: "NavigationLink(destination: SoloView().environmentObject(model)) {"))
+        XCTAssertNotNil(usage.range(of: ".accessibilityIdentifier(\"usage.plans\")", range: row.upperBound..<usage.endIndex))
+        XCTAssertEqual(usage.components(separatedBy: "NavigationLink(destination: SoloView()").count - 1, 1, "one row to the plans")
+        // Across the app, only the plans' screen draws the cards.
+        let views = try FileManager.default.contentsOfDirectory(atPath: tafs.appendingPathComponent("Views").path)
+        let drawing = try views.filter { try String(contentsOf: tafs.appendingPathComponent("Views/\($0)"), encoding: .utf8).contains("PlanCards(purchases:") }
+        XCTAssertEqual(drawing, ["PlanViews.swift"])
+        // A no-plan prompt's Choose a plan opens the plans' screen, in a taf's chat and in Coach's.
+        for file in ["Views/TafChatView.swift", "Views/SetupChatView.swift"] {
+            let text = try String(contentsOf: tafs.appendingPathComponent(file), encoding: .utf8)
+            let prompt = try XCTUnwrap(text.range(of: "PlanPrompt(words: words, choose: {"), file)
+            let line = text[prompt.lowerBound...].prefix(while: { $0 != "\n" })
+            XCTAssertTrue(line.contains("model.plansRequested = true"), file)
+        }
+        let app = try String(contentsOf: tafs.appendingPathComponent("App/TafsApp.swift"), encoding: .utf8)
+        let sheet = try XCTUnwrap(app.range(of: "model.signedIn && model.plansRequested"))
+        XCTAssertNotNil(app.range(of: "SoloView()", range: sheet.upperBound..<app.endIndex))
+    }
+
+    /// A refresh whose offering read fails keeps the cards read for this account, and says why: never the 1.0 page.
+    func testAFailedOfferingReadKeepsTheCardsAndSaysWhy() async throws {
+        let (model, _) = try await model(Self.noPlan)
+        let shown = model.offering
+        StubProtocol.responses["GET /v1/offering?channel=apple"] = (503, #"{"error":"unavailable"}"#)
+        await model.refreshUsage()
+        XCTAssertEqual(model.offering, shown, "the cards read before stay")
+        XCTAssertNotNil(model.offeringError)
+        XCTAssertTrue(model.offeringError?.hasPrefix(Words.Billing.plansCouldNotRead(why: "").trimmingCharacters(in: .whitespaces)) == true)
+        StubProtocol.responses["GET /v1/offering?channel=apple"] = (200, Self.noPlan)
+        await model.refreshUsage()
+        XCTAssertNil(model.offeringError, "a read that works clears why")
     }
 
     /// The purchase page draws KIFF's offering as cards when it lists plans, before the earlier pages; the cards' button
@@ -160,8 +209,10 @@ final class PlanCardsTests: XCTestCase {
         let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs")
         let page = try String(contentsOf: views.appendingPathComponent("Views/PlanViews.swift"), encoding: .utf8)
         let cards = try XCTUnwrap(page.range(of: "if let offering = model.offering, !offering.plans.isEmpty {"))
-        let older = try XCTUnwrap(page.range(of: "} else if let store = model.usage?.store, !model.plansOffered.isEmpty {"))
-        XCTAssertTrue(cards.lowerBound < older.lowerBound)
+        let unread = try XCTUnwrap(page.range(of: "PlansUnread()", range: cards.upperBound..<page.endIndex))
+        XCTAssertTrue(cards.lowerBound < unread.lowerBound, "the cards, else why there are none: no 1.0 page between")
+        XCTAssertNil(page.range(of: "planOffer("))
+        XCTAssertNil(page.range(of: "subscribeSolo"))
         let model = try String(contentsOf: views.appendingPathComponent("App/AppModel.swift"), encoding: .utf8)
         // Done only when KIFF's offering, read again, marks that very plan current: a tier change from Solo reads Solo
         // before it's bought, so "the plan is Solo" proves nothing.

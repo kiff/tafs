@@ -296,10 +296,12 @@ final class AppModel: ObservableObject {
     /// KIFF's usage read, once read: what the store sells (`store`), who bills the plan, and
     /// members' requests. The balance and every line about it are tafs cloud's (`balance`).
     @Published private(set) var usage: KIFFClient.Usage?
-    /// What KIFF sells this account on the App Store (`GET /v1/offering?channel=apple`), for app 1.2's plan cards; read
-    /// with Plan & usage, for the App Store account's country. Nil until read, or when the read failed: the page is then
-    /// as before.
+    /// What KIFF sells this account on the App Store (`GET /v1/offering?channel=apple`): the plan cards, the only plan
+    /// screen there is. Read with Plan & usage, for the App Store account's country. Nil until first read for this account;
+    /// a read that fails keeps the last one read for it (`offeringError` says why), so a refresh never takes the cards away.
     @Published private(set) var offering: Offering?
+    /// Why the last offering read failed, in KIFF's words; nil once one works.
+    @Published private(set) var offeringError: String?
     /// The App Store account's country for the offering's read (`StorefrontCountry`); a test's own in the tests.
     var storefrontCountry: () async -> String? = { await StorefrontCountry.current() }
     /// Why KIFF's usage read failed.
@@ -1084,7 +1086,7 @@ final class AppModel: ObservableObject {
         setupTaf = nil; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
         setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
-        usage = nil; offering = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
+        usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
         groups = []; people = []; access = [:]; peopleError = nil
         planque.deviceID = nil
         forgetAIConsent()
@@ -2184,7 +2186,7 @@ final class AppModel: ObservableObject {
         setupTaf = nil; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
         setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
-        usage = nil; offering = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
+        usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
         groups = []; people = []; access = [:]; peopleError = nil
         remembered?.removeObject(forKey: Self.settledKey) // nothing of the chats stays on the phone (docs/data.md)
         planque.deviceID = nil
@@ -2224,6 +2226,9 @@ final class AppModel: ObservableObject {
     /// Usage, asked for by a tapped alert (a member's request for tasks, kiff/tafs#215): the
     /// root view shows it on its own screen and clears this.
     @Published var usageRequested = false
+    /// The plans to choose, on their own screen (`SoloView`, the plan cards): from a no-plan prompt, and from Plan & usage's
+    /// one row. The cards are drawn there and nowhere else.
+    @Published var plansRequested = false
 
     /// Halt all, asked for by a tapped halt alert or by "Halt all tafs" when it couldn't
     /// finish without the app (kiff/tafs#210): the root view shows it on its own screen.
@@ -4775,11 +4780,15 @@ final class AppModel: ObservableObject {
     func refreshUsage() async {
         switch mode {
         case .signedOut:
-            usage = nil; offering = nil; balance = nil; balanceStale = false; credits = nil; previousCredits = nil; tafCredits = [:]
+            usage = nil; offering = nil; offeringError = nil; balance = nil; balanceStale = false; credits = nil; previousCredits = nil; tafCredits = [:]
             creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]; balanceError = nil
         case .sample:
             usage = Self.sampleUsage(); usageError = nil
-            balance = Self.sampleBalance; balanceError = nil
+            balance = Screenshots.plans ? Self.samplePlansBalance : Self.sampleBalance; balanceError = nil
+            if Screenshots.plans, offering == nil {
+                offering = Screenshots.offering
+                purchases.showSample(Screenshots.planProducts)
+            }
             credits = Self.sampleCredits(now: clock())
             if previousCredits != nil { previousCredits = Self.sampleCredits(now: clock(), previous: true) }
         case .kiff:
@@ -4799,12 +4808,18 @@ final class AppModel: ObservableObject {
             case .success(let read):
                 usage = read; usageError = nil
                 if let store = read.store { await purchases.load(store.products) }
+                await purchases.readSubscription()
                 // KIFF's offering, for the App Store account's country: its products read with the rest. A read that
-                // fails leaves the plan cards out, never the page.
-                let offered = try? await kiff.offering(country: await storefrontCountry())
-                guard gen == accountGeneration else { return }
-                offering = offered
-                if let offered { await purchases.load(offered.products) }
+                // fails keeps the cards last read for this account, and says why: never an older page in their place.
+                do {
+                    let offered = try await kiff.offering(country: await storefrontCountry())
+                    guard gen == accountGeneration else { return }
+                    offering = offered; offeringError = nil
+                    await purchases.load(offered.products)
+                } catch {
+                    guard gen == accountGeneration else { return }
+                    offeringError = Words.Billing.plansCouldNotRead(why: "\(error.localizedDescription)")
+                }
             case .failure(let error):
                 usageError = Words.Billing.planCouldNotReadKiff(why: "\(error.localizedDescription)")
             }
@@ -4917,6 +4932,15 @@ final class AppModel: ObservableObject {
                        detail: Words.Sample.Credits.balanceDetail),
         planLine: Words.Sample.Credits.planLine, planTone: "ok", homeLine: nil)
 
+    /// The sample's balance with no plan yet and plans to choose (`Screenshots.plans`): Solo may be bought.
+    /// On a plan (`-samplePlansOn`), KIFF offers its changes (`tiers`) but not a first plan (`solo`).
+    static var samplePlansBalance: TafsCloud.Balance {
+        TafsCloud.Balance(
+            balance: .init(state: "ok", meterPct: nil, words: Words.Sample.Credits.balanceWords,
+                           buy: .init(solo: Screenshots.plansOn == nil, tiers: true)),
+            planLine: Words.Sample.Credits.planLine, planTone: "ok", homeLine: nil)
+    }
+
     /// A balance read, kept with its failure: nil for a tafs cloud without it (404).
     private func balanceResult() async -> Result<TafsCloud.Balance?, Error> {
         do { return .success(try await cloud.balance()) } catch { return .failure(error) }
@@ -4992,22 +5016,6 @@ final class AppModel: ObservableObject {
     // MARK: Buying, raising the limit, and asking an admin
 
     /// Buys Solo through the App Store, for this account.
-    /// Subscribes to Solo through the App Store. True once KIFF reads the account's plan as Solo
-    /// after the purchase, never on the App Store's "purchased" alone: then Plan & usage says so
-    /// (`billing.solo_on`) and Solo's page closes. Anything else keeps Solo's page with its message.
-    @discardableResult
-    func subscribeSolo() async -> Bool {
-        guard let store = usage?.store else { return false }
-        guard await buy(store.soloProduct, request: nil) == .done else { return false }
-        guard usage?.plan == "solo" else {
-            // Bought and recorded, but Plan & usage couldn't be read again: say why, never a silent page.
-            if planMessage == nil, let why = usageError { planMessage = why }
-            return false
-        }
-        planMessage = Words.Billing.soloOn
-        return true
-    }
-
     /// Buys one of KIFF's offering plans on the App Store, by the product KIFF names for it, only where KIFF says it can be
     /// bought here (`buy`). True once KIFF's offering, read again after the purchase, marks that very plan as the account's
     /// (`current`), never on the App Store's "purchased" alone, and never on a plan the account was on before (a tier
@@ -5034,30 +5042,6 @@ final class AppModel: ObservableObject {
         }
         guard await buy(product, request: nil) == .done else { return false }
         guard offering?.plans.first(where: \.current)?.id == item.id else {
-            if planMessage == nil, let why = usageError { planMessage = why }
-            return false
-        }
-        planMessage = nil
-        return true
-    }
-
-    /// KIFF's plans offered here, from no plan: only while tafs cloud's balance offers the tiers (`buy.tiers`, KIFF's
-    /// `can_buy.tiers`), as Android's `planBuyable`; else none, and the page is Solo's alone.
-    var plansOffered: [KIFFClient.Usage.Store.Plan] { Self.plansOffered(usage?.store, buy: balance?.balance.buy) }
-
-    static func plansOffered(_ store: KIFFClient.Usage.Store?, buy: TafsCloud.Balance.Buy?) -> [KIFFClient.Usage.Store.Plan] {
-        guard buy?.tiers == true, let store else { return [] }
-        return store.offered
-    }
-
-    /// Subscribes, from no plan, to one of KIFF's Solo plans through the App Store, by the product KIFF names for it
-    /// (`Store.offered`). True once KIFF reads the account's plan as Solo after the purchase, never on the App Store's
-    /// "purchased" alone; Plan & usage then marks the plan as KIFF marks it. Anything else keeps the page with its message.
-    @discardableResult
-    func subscribe(_ plan: KIFFClient.Usage.Store.Plan) async -> Bool {
-        guard let product = plan.appleProduct, plansOffered.contains(where: { $0.id == plan.id }) else { return false }
-        guard await buy(product, request: nil) == .done else { return false }
-        guard usage?.plan == "solo" else {
             if planMessage == nil, let why = usageError { planMessage = why }
             return false
         }
@@ -5247,7 +5231,7 @@ final class AppModel: ObservableObject {
     /// The sample's KIFF read: no store, nothing billed, no requests; the purchase screens'
     /// screenshots get the store, as an admin sees it.
     static func sampleUsage() -> KIFFClient.Usage {
-        KIFFClient.Usage(store: Screenshots.purchases ? Screenshots.store : nil)
+        KIFFClient.Usage(store: Screenshots.purchases || Screenshots.plans ? Screenshots.store : nil)
     }
 
     func refreshHalt(_ tafID: UUID?) async {
@@ -11725,6 +11709,44 @@ enum Screenshots {
 
     /// Whether this run's screenshot is a purchase screen.
     static var purchases: Bool { enabled && (screen == "solo" || screen == "buy-credits") }
+    /// `-samplePlans YES`: the sample sells KIFF's plans, as KIFF's Apple offering (contracts/kiff-offering-apple.json) at
+    /// the sample's App Store prices, with no plan yet: for a UI test that Plan & usage's row, Settings and the iPad's
+    /// sidebar all open the one plan cards screen.
+    static var plans: Bool { enabled && UserDefaults.standard.bool(forKey: "samplePlans") }
+    /// `-samplePlansOn solo`: the sample's account is on that plan already, so Plan & usage says Change plan and the others
+    /// are its upgrades.
+    static var plansOn: String? { plans ? UserDefaults.standard.string(forKey: "samplePlansOn") : nil }
+    /// `-samplePlanUnpriced solo_max`: the App Store hasn't priced that plan, for a UI test that its card says why.
+    static var unpriced: String? { plans ? UserDefaults.standard.string(forKey: "samplePlanUnpriced") : nil }
+    static var offering: Offering? {
+        guard var answer = (try? JSONSerialization.jsonObject(with: Data(offeringAnswer.utf8))) as? [String: Any],
+              var items = answer["items"] as? [[String: Any]] else { return nil }
+        if let on = plansOn {
+            answer["billed_by"] = "apple"
+            items = items.map { item in
+                var item = item
+                let current = item["id"] as? String == on
+                item["current"] = current
+                if current { item["buy"] = false } else { item["change"] = "upgrade" }
+                return item
+            }
+        }
+        answer["items"] = items
+        guard let data = try? JSONSerialization.data(withJSONObject: answer) else { return nil }
+        return try? JSONDecoder().decode(Offering.self, from: data)
+    }
+    /// KIFF's answer, as contracts/kiff-offering-apple.json has it.
+    static let offeringAnswer = #"{"channel":"apple","store":"apple","country":"FR","items":[{"id":"solo","kind":"plan","name":"Solo","who":"For one person getting started: a few tafs that run now and then.","who_key":"plans.who_solo","credits":500,"line":"500 credits a month","bar_pct":4,"included":["500 credits a month for your tafs' runs","Coach, to set up about 4 new jobs a month","A run that fails on our side, and a trial of a new version, use no credits","Packs of credits on top, when a month runs out"],"product":"bot.tafs.solo.monthly","buy":true,"current":false},{"id":"solo_plus","kind":"plan","name":"Solo Plus","who":"For one person whose tafs run every day.","who_key":"plans.who_solo_plus","credits":3000,"line":"3,000 credits a month","bar_pct":25,"included":["3,000 credits a month for your tafs' runs","Coach, to set up about 4 new jobs a month","A run that fails on our side, and a trial of a new version, use no credits","Packs of credits on top, when a month runs out"],"product":"bot.tafs.soloplus.monthly","buy":true,"current":false,"badge":"New","badge_key":"plans.badge_new","featured":true},{"id":"solo_max","kind":"plan","name":"Solo Max","who":"For one person with many tafs that run all day.","who_key":"plans.who_solo_max","credits":12000,"line":"12,000 credits a month","bar_pct":100,"included":["12,000 credits a month for your tafs' runs","Coach, to set up about 4 new jobs a month","A run that fails on our side, and a trial of a new version, use no credits","Packs of credits on top, when a month runs out"],"product":"bot.tafs.solomax.monthly","buy":true,"current":false,"badge":"Best value","badge_key":"plans.badge_best_value"}],"words":{"renews":"Renews monthly until you cancel in your App Store subscriptions. Unused credits don't roll over; packs never expire.","per_month":"a month, VAT included"}}"#
+    /// The plans' products at the sample's App Store prices, in euros as the phone's language writes them.
+    static var planProducts: [StoreProduct] {
+        let unpricedProduct = unpriced.flatMap { id in offering?.plans.first { $0.id == id }?.product }
+        let all: [(String, Decimal)] = [("bot.tafs.solo.monthly", Decimal(string: "12.49") ?? 12), ("bot.tafs.soloplus.monthly", 49),
+                                        ("bot.tafs.solomax.monthly", 149)]
+        return all.filter { $0.0 != unpricedProduct }.map {
+            StoreProduct(id: $0.0, displayName: $0.0, displayPrice: euros($0.1), subscription: .init(period: Words.Usage.month),
+                         price: $0.1, currencyCode: "EUR")
+        }
+    }
     static let soloProduct = "bot.tafs.solo.monthly"
     static var store: KIFFClient.Usage.Store {
         let shown = packs.filter { pack == nil || $0.id == pack }

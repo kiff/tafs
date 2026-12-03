@@ -1,8 +1,12 @@
 {
   "plans.buy_web": "Գնել kiff.dev-ում",
+  "plans.choose": "Ընտրել {plan}",
   "plans.choose_price": "Ընտրել {plan} · {price} ամսական",
   "plans.compare": "Համեմատել պլանները",
   "plans.current": "Ընթացիկ պլան",
+  "plans.everything_in": "Ամեն ինչ {plan}-ից, գումարած՝",
+  "plans.not_available": "Այստեղ հիմա հասանելի չէ։",
+  "plans.not_available_app_store": "{plan}-ը հիմա հասանելի չէ App Store-ից։",
   "plans.per_thousand": "{price}՝ յուրաքանչյուր {thousand} կրեդիտի համար",
   "plans.what_you_get": "Ինչ եք ստանում"
 }

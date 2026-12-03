@@ -258,6 +258,7 @@
     <string name="billing_pending_credits">Zakup czeka na zatwierdzenie. Twoje kredyty zostaną dodane, gdy się zakończy.</string>
     <string name="billing_plan_could_not_read_kiff">Nie udało się odczytać planu z KIFF: %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s to subskrypcja na okres %2$s za %3$s, pobierana z Twojego konta Apple. Odnawia się co %4$s, dopóki jej nie anulujesz.</string>
+    <string name="billing_plans_could_not_read">Nie udało się odczytać planów: %1$s</string>
     <string name="billing_play_cant_sell">Google Play nie może sprzedawać na tym telefonie, więc nic nie można tu kupić.</string>
     <string name="billing_play_couldnt_open">Google Play nie mógł otworzyć zakupu.</string>
     <string name="billing_play_couldnt_read">Nie udało się odczytać Google Play.</string>
@@ -1951,9 +1952,13 @@
     <string name="people_uses">Używa: %1$s</string>
     <string name="people_uses_none">Nie używa jeszcze żadnego tafa</string>
     <string name="plans_buy_web">Kup na kiff.dev</string>
+    <string name="plans_choose">Wybierz %1$s</string>
     <string name="plans_choose_price">Wybierz %1$s · %2$s miesięcznie</string>
     <string name="plans_compare">Porównaj plany</string>
     <string name="plans_current">Obecny plan</string>
+    <string name="plans_everything_in">Wszystko z planu %1$s, a do tego:</string>
+    <string name="plans_not_available">Obecnie niedostępny tutaj.</string>
+    <string name="plans_not_available_app_store">Plan %1$s nie jest teraz dostępny w App Store.</string>
     <string name="plans_per_thousand">%1$s za %2$s kredytów</string>
     <string name="plans_what_you_get">Co dostajesz</string>
     <string name="purchase_unreadable">Tego zakupu nie da się odczytać, więc nie można go zatwierdzić.</string>
@@ -2832,6 +2837,7 @@
     <string name="usage_buy">Dodaj kredyty</string>
     <string name="usage_buying">Kupowanie…</string>
     <string name="usage_cancel_solo">Anuluj Solo</string>
+    <string name="usage_change_plan">Zmień plan</string>
     <string name="usage_choose_plan">Wybierz plan</string>
     <string name="usage_company_billed_kiff_solo_bought">Company jest teraz rozliczane przez KIFF. Solo kupione w App Store odnowi się %1$s, chyba że zostanie anulowane z konta Apple, z którego je kupiono.</string>
     <string name="usage_credits">Kredyty</string>
