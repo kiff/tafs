@@ -1,12 +1,14 @@
 # Dutch (`nl`)
 
-**Name:** tafs
+**Name:** tafs voor Chrome: je AI-agents, met de tafs-app
 
-**Short description** (126 of 132 characters):
+**Short description** (107 of 132 characters):
 
-Laat je tafs werken in je eigen Chrome, alleen op de sites die je toestaat, met elke riskante stap goedgekeurd op je telefoon.
+De aanvulling op de tafs-app. Je hebt de tafs-app op je telefoon nodig, een tafs-account en een abonnement.
 
 **Long description:**
+
+De aanvulling op de tafs-app. Je hebt de tafs-app op je telefoon nodig, een tafs-account en een abonnement.
 
 tafs voor Chrome laat je tafs werken in je eigen Chrome, alleen op de sites die je toestaat. Elke riskante stap wacht op je goedkeuring op je telefoon.
 

@@ -107,10 +107,15 @@ Use [SECURITY.md](../SECURITY.md) for private reports and coordinated disclosure
 GitHub keeps 10 GB of a repository's Actions caches, then evicts the least
 used, and every run gets slower. Two things keep them small:
 
-- **Android's Gradle cache is saved by one job, on main:** the `test` job in
-  `.github/workflows/android.yml`, after the action's own clean-up of stale
-  entries. The `ui` and `release` jobs only restore it, and pull requests
-  only ever read.
+- **Android's Gradle cache is saved on main only**, after the action's own
+  clean-up of stale entries: by `test`, `release-build` and the two `ui-shard`
+  jobs in `.github/workflows/android.yml`. Pull requests only ever read. The
+  action keeps the Gradle home per job, so a job that never saves restores
+  nothing of another's: `ui` was read-only from 14 Nov to 2 Dec, restored only
+  that day's entry, whose dependencies were long gone, and fetched every plugin
+  and library on each run (rate limits and missing plugins failed it).
+  Dependencies are stored by content and saved only when they change. The
+  `release` jobs, run by hand from main, stay read-only.
 - **`.github/workflows/caches.yml`** runs `scripts/caches.py` weekly. It
   deletes each cache that a newer one of the same family on the same branch
   supersedes, and the caches of pull requests that are no longer open, and it

@@ -89,9 +89,6 @@ class TafsCloud(
   /** Coach's tools as KIFF has them, read each time (`GET /v1/setup`'s `tools`): what's still to give, in bodies to sign as they come. */
   suspend fun coachTools(): CoachTools? = get<SetupResponse>("/v1/setup").tools
 
-  /** The account's Coach and its tools, from one read. */
-  suspend fun setupAndTools(): Pair<CloudSetup?, CoachTools?> = get<SetupResponse>("/v1/setup").let { it.setup to it.tools }
-
   /** The account's Coach, its tools and, before Coach exists, its first start under one fingerprint, from one read. */
   suspend fun setupRead(): SetupRead {
     // This phone's zone, so tafs cloud sets a new account's from it once, and the app asks nothing (docs/accounts.md).
@@ -299,9 +296,6 @@ class TafsCloud(
   /** A mission's log, newest first, a page at a time (Missions v2.1 §6): [before] is the previous page's `before`. */
   suspend fun missionLog(id: String, before: String? = null): MissionLogPage =
     get("/v1/missions/${escaped(id)}/log" + (before?.let { "?before=" + escaped(it) } ?: ""))
-
-  /** The chats the owner archived, to find and reopen one. */
-  suspend fun archivedChats(id: String): List<Chat> = archivedChatsRead(id).chats
 
   /** The archived chats with what tafs cloud sends beside them. */
   suspend fun archivedChatsRead(id: String): Chats = get<Chats>("/v1/tafs/${escaped(id)}/chats/archived")

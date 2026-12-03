@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "Pustite svoje tafove da rade u vašem Chrome-u, samo na dozvoljenim sajtovima. Rizični koraci čekaju vaše odobrenje na telefonu." },
+  "name": { "message": "tafs za Chrome: vaši AI agenti, uz aplikaciju tafs" },
+  "description": { "message": "Dodatak aplikaciji tafs. Potrebni su aplikacija tafs na telefonu, nalog za tafs i plan." },
   "pair_title": { "message": "Povežite ovaj Chrome sa telefonom" },
   "pair_qr_body": { "message": "Na telefonu otvorite tafs, zatim Nalog › Chrome › Uparite Chrome, i skenirajte ovaj kod." },
   "pair_qr_typed_body": { "message": "Na telefonu otvorite tafs, zatim Nalog › Chrome › Uparite Chrome, izaberite „Unesi kod” i unesite ovaj kod." },

@@ -1,0 +1,32 @@
+Onlar taf eder. Siz kiff edersiniz.
+İşinizi kontrolü elden bırakmadan otomatikleştirin.
+
+Her gün aynı işler birikir. Gece boyunca bekletilen bir destek talebi kızgın bir müşteriye dönüşür. Bir gün bekleyen potansiyel müşteri başka yerden alır. Kimsenin bahsetmediği geciken bir kargo, iade talebine dönüşür.
+
+tafs ile bu işleri devredersiniz. İşi Coach'a kendi sözlerinizle anlatın ya da hazır bir iş seçin. tafs'taki yapay zekâ asistanı Coach, uygulamalarınızı bağlar ve bir taf oluşturur: o işi her gün yapan bir yapay zekâ ajanı ya da yapay zekâ ekip arkadaşı. Böylece zamanınızı gerçekten keyif aldığınız işe ayırırsınız.
+
+NEDEN ONA İZİN VEREBİLİRSİNİZ
+Her taf, imzaladığınız bir Card içinde çalışır: kendi başına ne yaptığı, önce size ne sorduğu ve asla ne yapmadığı. Her eylem, uygulamalarınıza ulaşmadan önce yapay zekânın dışında KIFF tarafından Card'ına göre kontrol edilir. Hiçbir e-posta hilesi ya da zekice bir istem onu sınırlarınızın ötesine itemez. Büyük her şey telefonunuzda, Face ID ya da Touch ID ile vereceğiniz “evet”i bekler. Yanıt yoksa cevap hayırdır.
+
+BUGÜN DEVREDEBİLECEĞİNİZ İŞLER
+• Hiçbir talep beklemez: her destek talebini aynı gün yanıtlar ve para vaat eden her şeyi size iletir.
+• Yavaş yanıt yüzünden müşteri adayı kaybetmeyin: her yeni form kaydını bir fırsata dönüştürür ve bir saat içinde ilk yanıtı gönderir.
+• Müşterilere onlar sormadan haber verin: kargo geciktiğinde onları uyarır. Yeniden gönderimler “evet”inizi bekler.
+• İptal eden müşterileri tutun: Card'ınızın izin verdiğini sunar, fazlası sizi bekler.
+Daha fazlası yolda: mağazanızdan gelen sipariş sorularını yanıtlamak, yeni katılanlara uygulamalarını vermek ve ayrılanlardan kaldırmak, rezervasyonlar ve makbuzlar. Her sınırı siz değiştirebilirsiniz.
+
+NELER GÖRÜRSÜNÜZ
+• Sizi bekliyor: “evet”inizi bekleyenler.
+• Kayıt: taf'larınızın yaptığı her şey, en yenisi önce, gerçekleşen her eylem için bir makbuzla.
+• Sohbet: bir taf'a ne yaptığını sorun ya da neyi farklı yapmasını istediğinizi söyleyin ve işini ilerledikçe izleyin.
+• Gerçekte ne olduğuna siz karar verirsiniz: bir uygulama işlemin gerçekleştiğini doğrulayamadığında tafs size “Bu oldu mu?” diye sorar. Hiçbir şey tahmine dayanarak yapılmış sayılmaz.
+
+VERİLERİNİZ
+taf, şifrelerinizi veya token'larınızı asla görmez. Onaylar, telefonunuzun güvenli donanımında tutulan bir anahtarla imzalanır. “Dondur” tek dokunuşla bir taf'ı ya da hepsini durdurur. Reklam yok, izleyici yok. Hesabınızı uygulamada Hesap bölümünden silin veya kiff.dev/tr/privacy#delete-account adresine bakın.
+
+PLANLAR
+Ayda 500 krediyle Solo, ayda 3.000 ve 12.000 krediyle Solo Plus ve Solo Max ve süresi hiç dolmayan kredi paketleri; hepsi uygulama içinden App Store üzerinden satın alınır. Bir taf'ın her çalıştırması, kullandığı yapay zekâ için kredi harcar. Yeni bir şey olmadığında yapılan sessiz kontrolün hiçbir maliyeti yoktur. Coach dahildir: ayda yaklaşık 4 yeni iş kurmaya yeter. Bunun ötesinde Coach'un yardımı kredilerinizi kullanır. Ücretsiz deneme yoktur.
+
+Kullanım Koşulları (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+tafs koşulları: https://kiff.dev/tr/terms
+Gizlilik: https://kiff.dev/tr/privacy

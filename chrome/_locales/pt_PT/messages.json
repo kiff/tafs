@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "Deixe os seus tafs trabalhar no seu próprio Chrome, só nos sites que permite, com cada passo arriscado aprovado no telemóvel." },
+  "name": { "message": "tafs para Chrome: os seus agentes de IA, com a app tafs" },
+  "description": { "message": "O complemento da app tafs. Requer a app tafs no seu telemóvel, uma conta tafs e um plano." },
   "pair_title": { "message": "Associe este Chrome ao telemóvel" },
   "pair_qr_body": { "message": "No telemóvel, abra o tafs e depois Conta › Chrome › Associar um Chrome, e leia este código." },
   "pair_qr_typed_body": { "message": "No telemóvel, abra o tafs e depois Conta › Chrome › Associar um Chrome, escolha «Escrever o código» e escreva este código." },

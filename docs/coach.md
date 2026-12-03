@@ -611,14 +611,20 @@ the phone already checks covers it. Before the owner approves:
   through tafs cloud or planque). Both apps ask for `kiff.words.v2` (`?v=2`; Android 1.27.7, then iOS): v1's lines
   without KIFF's bookkeeping (no "isn't pinned to a version", and the lost-answer line only where money moves). Each takes
   v1 or v2 and signs whichever KIFF sent;
+- **in the app's language** (`&lang=`, KIFF's 49 tags; Android first): a phone whose lines are in English asks with none, as
+  before. A language KIFF has no words in is a 400; Android then asks by the language alone ("pt" for "pt-PT"), then with
+  none, and draws and signs English. What's signed is the language **the words carry** (`words.lang`), never the one asked
+  for: `kiff_profile.words_lang` is that tag, and English words (no `lang`) sign none. KIFF renders exactly that language to
+  check the digest, so French words signed as English, or the reverse, are refused;
 - it checks that the profile's SHA-256 (JCS) is KIFF's `profile_sha256` and the words' is
   `words_sha256`;
 - the approval card shows each line verbatim, in KIFF's order. What KIFF can't check,
   probation and a vendor that isn't pinned are in amber.
 
 **Approve** waits until the words are on screen, and approving signs `kiff_profile`
-(`profile_sha256`, `words_sha256`) into planque's approve body, so one signature covers the
-connection, the profile and the words. Words that don't check out are said ("KIFF's words for
+(`profile_sha256`, `words_sha256`, and `words_lang` when the words were read in a language other
+than English, `?lang=`) into planque's approve body, so one signature covers the connection, the
+profile and the words in the language shown. Words that don't check out are said ("KIFF's words for
 this connection don't check out…"), and nothing can be approved. The words are read once per
 profile, not per connection: tools added to an approved connection change its profile under the
 same grant id, so the words read for the earlier profile aren't shown or signed, and the new
@@ -822,7 +828,12 @@ tools are `to_give` (`coachToolsStep` in `coach.ts`):
   draft's own agent as subject, the gateway domain, `on_exceed` owner or refuse with a hold's expiry only on owner, grants of an
   action alone, exactly one count a calendar day with a whole limit). On a mismatch there's no button, and the step says it
   changed. The model holds the rule too: Start and a later approval sign nothing that doesn't match, whatever the screen drew,
-  and a later approval compares only the tools `in_draft`. The phone signs the very requests it read and showed, with no second
+  and a later approval compares only the tools `in_draft`. **The tools batch signed with it is held to the step too**
+  (`CardStepCheck.batchMatches`, as the iPhone's): each connection one of the step's tools (its `name` the tool's), `url` and
+  `audience` both `/v1/mcp` at the address the app reads tafs cloud at (`TafsCloud.mcpUrl`), `control: true`, `mode: verify`,
+  only the keys tafs cloud writes (`read_only` and `replace` only as true); anything else, a tool twice or an empty batch, and
+  Start signs nothing and says the step changed. A later Give holds its batch the same way once tafs cloud marks the step
+  (`CoachTools.batchSigns`). The phone signs the very requests it read and showed, with no second
   read. **Coach's Cards are signed only as KIFF's preview words them** (`CoachCardDraft.unworded`, the iPhone's
   `KIFFClient.cardsUnworded`; `CoachStartTest`, `CoachStartTogetherTest`): Start isn't offered and Give signs nothing, the
   tools batch included, when fewer Cards are drawn with KIFF's lines than the body carries, when a Card that opens a category

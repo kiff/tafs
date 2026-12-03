@@ -1,0 +1,7 @@
+{
+  "about": "POST /v1/tafs/{id}/connections/{grant}/disconnect-check, 200: still a connection no version uses and nothing waits on, read again at the owner's tap. It disconnects nothing. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "unused": true,
+    "grant": "g_old"
+  }
+}

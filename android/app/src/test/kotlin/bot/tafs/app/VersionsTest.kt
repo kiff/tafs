@@ -325,6 +325,93 @@ class VersionsTest {
     assertTrue("a Card that moves money with no line of KIFF's to draw", blank.opensUnworded)
   }
 
+  /** A version with a Card, ready to install: its switch, its draft, the confirm and the live answer. */
+  private fun cardInstall() {
+    reads()
+    transport.answer(switch2, 200, switching("dr_1"))
+    transport.answer(draftGet, 200, draft())
+    transport.answer(draftConfirm, 200, draft("confirmed"))
+    transport.answer(live2, 200, """{"live":2}""")
+    transport.answer(versions, 200, state(v1(false), v2(true, false)))
+  }
+
+  private val alertTarget = "POST /v1/me/alert-targets"
+  private val alertsKept = "GET /v1/alerts"
+  private val keepAlerts = "POST /v1/alerts"
+
+  @Test fun theConfirmedInstallKeepsKiffsAlertTargetWhenTafsCloudHasNone() = runTest {
+    cardInstall()
+    transport.answer(alertsKept, 200, """{"alerts":false}""")
+    transport.answer(alertTarget, 200, """{"id":"tgt_1","signing_secret":"whsec_abcdefghijklmnopqrstuvwxyz0123"}""")
+    transport.answer(keepAlerts, 200, """{"alerts":true}""")
+    val m = model()
+    assertTrue(m.useVersion(Version(2, "n", "setup", t0, false, "dr_1"), "refunds-1", shownDraft = "v3"))
+    assertEquals("one fingerprint, the Card's: the alert target asks for none", listOf("Use version 2 of Refunds, with its Card"), auth.asked)
+    val order = transport.requests.map { it.method + " " + java.net.URI(it.url).path }
+    assertTrue(order.indexOf(draftConfirm) < order.indexOf(alertsKept))
+    assertTrue(order.indexOf(alertsKept) < order.indexOf(alertTarget))
+    assertTrue(order.indexOf(alertTarget) < order.indexOf(keepAlerts))
+    // A setup call, signed by this phone's device key, never the approval key.
+    val reg = sent(alertTarget).single()
+    val parts = reg.headers.getValue("KIFF-Device-Signature").split(",")
+    val message = KiffClient.requestMessage("t_01", "POST", "/v1/me/alert-targets", reg.body!!, parts[0].removePrefix("t="))
+    assertTrue(verifies(signer.publicKeyDER, message, parts[1].removePrefix("v1=")))
+    // The secret is handed to tafs cloud, and kept nowhere once it took it.
+    assertTrue(String(sent(keepAlerts).single().body!!).contains("whsec_abcdefghijklmnopqrstuvwxyz0123"))
+    assertTrue(m.state.value.versions["refunds-1"]!![1].live)
+  }
+
+  private suspend fun installRegistersNothingWhenAlertsRead(status: Int, body: String) {
+    cardInstall()
+    transport.answer(alertsKept, status, body)
+    val m = model()
+    assertTrue(m.useVersion(Version(2, "n", "setup", t0, false, "dr_1"), "refunds-1", shownDraft = "v3"))
+    assertTrue("asked: $body", sent(alertsKept).isNotEmpty())
+    assertTrue("nothing registered: $body", sent(alertTarget).isEmpty())
+    assertTrue(sent(keepAlerts).isEmpty())
+  }
+
+  @Test fun anAlertTargetTafsCloudKeepsAlreadyIsNotRegisteredAgain() = runTest {
+    installRegistersNothingWhenAlertsRead(200, """{"alerts":true}""")
+  }
+
+  @Test fun anAlertsAnswerThatCannotBeReadRegistersNothing() = runTest {
+    installRegistersNothingWhenAlertsRead(503, """{"error":"unavailable"}""")
+  }
+
+  @Test fun anAlertTargetThatFailsNeverFailsTheInstall() = runTest {
+    cardInstall()
+    transport.answer(alertsKept, 200, """{"alerts":false}""")
+    transport.answer(alertTarget, 500, """{"error":"down"}""")
+    val m = model()
+    assertTrue(m.useVersion(Version(2, "n", "setup", t0, false, "dr_1"), "refunds-1", shownDraft = "v3"))
+    assertTrue(m.state.value.versions["refunds-1"]!![1].live)
+    assertNull(m.state.value.versionErrors["refunds-1"])
+    assertTrue(sent(keepAlerts).isEmpty())
+  }
+
+  /** A hand-off this phone can't keep (its store refuses) neither fails the install nor stops the secret reaching tafs cloud. */
+  @Test fun aHandoffThePhoneCannotKeepNeverFailsTheInstall() = runTest {
+    cardInstall()
+    transport.answer(alertsKept, 200, """{"alerts":false}""")
+    transport.answer(alertTarget, 200, """{"id":"tgt_1","signing_secret":"whsec_abcdefghijklmnopqrstuvwxyz0123"}""")
+    transport.answer(keepAlerts, 200, """{"alerts":true}""")
+    val refusing = object : bot.tafs.app.kiff.SecretStore by secrets {
+      override fun save(value: String, account: String) {
+        if (account == AppModel.HANDOFF) error("store refused") else secrets.save(value, account)
+      }
+    }
+    secrets.save("at_1", AppModel.TOKEN)
+    secrets.save("t_01", AppModel.TENANT)
+    secrets.save("1", AppModel.KEYED)
+    secrets.save(KiffClient.fingerprint(signer.approvalPublicKeyDER), AppModel.APPROVAL_KEYED)
+    val m = testModel(auth = auth, transport = transport, secrets = refusing, signer = signer, clock = { t0 }, start = false).also { it.restore() }
+    assertTrue(m.useVersion(Version(2, "n", "setup", t0, false, "dr_1"), "refunds-1", shownDraft = "v3"))
+    assertTrue(m.state.value.versions["refunds-1"]!![1].live)
+    assertNull(m.state.value.versionErrors["refunds-1"])
+    assertTrue(String(sent(keepAlerts).single().body!!).contains("whsec_abcdefghijklmnopqrstuvwxyz0123"))
+  }
+
   @Test fun aVersionWithACardIsConfirmedInKiffByTheApprovalKeyOnTheDraftTheOwnerSawThenMadeLive() = runTest {
     reads()
     transport.answer(switch2, 200, switching("dr_1"))

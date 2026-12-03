@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "ໃຫ້ taf ຂອງທ່ານເຮັດວຽກໃນ Chrome ຂອງທ່ານເອງ ສະເພາະເວັບໄຊທີ່ທ່ານອະນຸຍາດ. ທຸກຂັ້ນຕອນທີ່ມີຄວາມສ່ຽງລໍຖ້າການອະນຸມັດຂອງທ່ານໃນໂທລະສັບ." },
+  "name": { "message": "tafs ສຳລັບ Chrome: ຕົວແທນ AI ຂອງທ່ານ, ກັບແອັບ tafs" },
+  "description": { "message": "ຄູ່ຂອງແອັບ tafs. ຕ້ອງມີແອັບ tafs ໃນໂທລະສັບຂອງທ່ານ, ບັນຊີ tafs ແລະ ແຜນ." },
   "pair_title": { "message": "ຈັບຄູ່ Chrome ນີ້ກັບໂທລະສັບຂອງທ່ານ" },
   "pair_qr_body": { "message": "ໃນໂທລະສັບ ເປີດ tafs ແລ້ວ ບັນຊີ › Chrome › ຈັບຄູ່ Chrome ແລ້ວສະແກນລະຫັດນີ້." },
   "pair_qr_typed_body": { "message": "ໃນໂທລະສັບ ເປີດ tafs ແລ້ວ ບັນຊີ › Chrome › ຈັບຄູ່ Chrome ເລືອກ \"ພິມລະຫັດແທນ\" ແລ້ວພິມລະຫັດນີ້." },

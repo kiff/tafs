@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "Lăsați tafs-urile să lucreze în Chrome-ul dvs., doar pe site-urile permise. Pașii riscanți așteaptă aprobarea dvs. pe telefon." },
+  "name": { "message": "tafs pentru Chrome: agenții dvs. AI, cu aplicația tafs" },
+  "description": { "message": "Însoțitorul aplicației tafs. Necesită aplicația tafs pe telefonul dvs., un cont tafs și un plan." },
   "pair_title": { "message": "Asociați acest Chrome cu telefonul" },
   "pair_qr_body": { "message": "Pe telefon deschideți tafs, apoi Cont › Chrome › Asociați un Chrome, și scanați acest cod." },
   "pair_qr_typed_body": { "message": "Pe telefon deschideți tafs, apoi Cont › Chrome › Asociați un Chrome, alegeți „Introduceți codul” și introduceți acest cod." },
