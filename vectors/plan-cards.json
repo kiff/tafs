@@ -1885,6 +1885,102 @@
           }
         ]
       }
+    },
+    {
+      "name": "App Store: the plan before with an empty line and none of its lines missing: no heading, since a plan builds only on a credits line",
+      "from": "App Store: with no plan, a plan is bought fresh",
+      "set": {
+        "/items/0/line": "",
+        "/items/0/included": [
+          "Coach, to set up about 4 new jobs a month",
+          "A run that fails on our side, and a trial of a new version, use no credits",
+          "Packs of credits on top, when a month runs out"
+        ]
+      },
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ]
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "3,000 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ]
+          },
+          {
+            "id": "solo_max",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "kiff.dev: the plan before with an empty line and none of its lines missing: no heading, since a plan builds only on a credits line",
+      "from": "kiff.dev: with no plan, a plan is bought at checkout",
+      "set": {
+        "/items/0/line": "",
+        "/items/0/included": [
+          "Coach, to set up about 4 new jobs a month",
+          "A run that fails on our side, and a trial of a new version, use no credits",
+          "Packs of credits on top, when a month runs out"
+        ]
+      },
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "choose",
+            "price": "€12.49",
+            "everything_in": null,
+            "lines": [
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ]
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "€49",
+            "everything_in": null,
+            "lines": [
+              "3,000 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ]
+          },
+          {
+            "id": "solo_max",
+            "slot": "choose",
+            "price": "€149",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ]
+          }
+        ]
+      }
     }
   ]
 }
