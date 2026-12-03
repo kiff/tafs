@@ -272,7 +272,7 @@ The owner's approved 1.2 screens, drawn from KIFF's and tafs cloud's reads; the 
 **Get tafs ready** (`ReadyChecklist`), at the top of Home, from tafs cloud's `GET /v1/ready` (`contracts/tafs-ready*.json`).
 - "N of 5 done" with a bar, then each required step (plan, alerts, app, job, card) with why and one button, and the
   optional ones (Chrome, the computer, the watch) behind Show. A step is ticked only where tafs cloud says `done`;
-  `unknown` (a source tafs cloud couldn't read) is to do, and an id this app doesn't know is left out (`Ready.shown`).
+  `unknown` (a source tafs cloud couldn't read) is to do, an id this app doesn't know is left out, and an id listed twice is drawn and counted once, the first listed (`Ready.shown`), as on the other apps. The answer is read step by step (`Ready.read`): a step that isn't an object with a string id is left out on its own, and an answer with no checklist to read (no `steps`, or `steps` that aren't a list) is a failed read, as the vector's reference walk and the desktops have it, so Home keeps what it showed. `ReadyVectorTest` walks every case of `vectors/ready-read.json`.
 - It leaves Home once every required step is done, or when Hide is tapped: hidden on this phone for this account
   (`AppModel.hideReady`), other devices keep theirs.
 - The buttons open Plan & usage, the alerts screen, Connect apps, Coach (empty), Needs you, Your Chrome, Devices and

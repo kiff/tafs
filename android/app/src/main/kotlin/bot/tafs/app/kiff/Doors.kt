@@ -388,7 +388,8 @@ class DoorDraft(val id: String, val draft: Draft, val body: ByteArray) {
       if (!drawable(text(drawn["name"])) || !drawable(text(drawn["job"]))) return null
       val name = text(drawn["name"])?.trim().orEmpty()
       val job = text(drawn["job"])?.trim().orEmpty()
-      if (name.isEmpty() || job.isEmpty()) return null
+      // Each must draw as something: a name of only a variation selector, a combining mark or the joiners draws blank.
+      if (!draws(name) || !draws(job)) return null
       val fields = listOf(drawn, "fields") { field(it) } ?: return null
       val outcomes = listOf(drawn, "outcomes") { text(it)?.takeIf(::drawable) } ?: return null
       val said = drawn["text"]
@@ -402,18 +403,53 @@ class DoorDraft(val id: String, val draft: Draft, val body: ByteArray) {
 
     /**
      * Whether text can be drawn as it's signed (vectors/door-draft-keys.json, as iOS's `drawable`): no control character (Cc, a
-     * line feed included), no format character (Cf) but the zero-width joiner and non-joiner that emoji and scripts such as
-     * Persian need (U+200D, U+200C), no line or paragraph separator (Zl, Zp), no lone surrogate (Cs) and no private-use character
-     * (Co), which draws as whatever a font puts there. Read before any trim, so a trailing line feed
-     * counts. Text that isn't there passes: whether it must be is decided apart.
+     * line feed included), no format character (Cf, a tag one too) but the zero-width joiner and non-joiner that emoji and
+     * scripts such as Persian need (U+200D, U+200C), no line or paragraph separator (Zl, Zp), no lone surrogate (Cs), no
+     * private-use character (Co), which draws as whatever a font puts there, and no code point this device's Unicode doesn't
+     * assign (Cn, a noncharacter included): an older Android, whose tables assign fewer, refuses more, never less. Nor the
+     * letters that draw as blank space, wherever they stand ([BLANK]), so a name of only them isn't a name. Read before any
+     * trim, so a trailing line feed counts. Text that isn't there passes: whether it must be is decided apart.
      */
     internal fun drawable(text: String?): Boolean = text == null || text.codePoints().noneMatch { cp ->
-      when (Character.getType(cp).toByte()) {
-        Character.CONTROL, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR, Character.SURROGATE, Character.PRIVATE_USE -> true
+      cp in BLANK || when (Character.getType(cp).toByte()) {
+        Character.CONTROL, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR, Character.SURROGATE, Character.PRIVATE_USE,
+        Character.UNASSIGNED -> true
         Character.FORMAT -> cp != 0x200C && cp != 0x200D
         else -> false
       }
     }
+
+    /**
+     * Whether text has a character that draws as something: a letter, a digit, a symbol or punctuation (Unicode L, N, S, P),
+     * as tafs cloud's `DRAWS`. Empty text has none.
+     */
+    internal fun draws(text: String): Boolean = text.codePoints().anyMatch { cp ->
+      when (Character.getType(cp).toByte()) {
+        Character.UPPERCASE_LETTER, Character.LOWERCASE_LETTER, Character.TITLECASE_LETTER, Character.MODIFIER_LETTER, Character.OTHER_LETTER,
+        Character.DECIMAL_DIGIT_NUMBER, Character.LETTER_NUMBER, Character.OTHER_NUMBER,
+        Character.MATH_SYMBOL, Character.CURRENCY_SYMBOL, Character.MODIFIER_SYMBOL, Character.OTHER_SYMBOL,
+        Character.CONNECTOR_PUNCTUATION, Character.DASH_PUNCTUATION, Character.START_PUNCTUATION, Character.END_PUNCTUATION,
+        Character.INITIAL_QUOTE_PUNCTUATION, Character.FINAL_QUOTE_PUNCTUATION, Character.OTHER_PUNCTUATION -> true
+        else -> false
+      }
+    }
+
+    /**
+     * Text as it draws beside other text: without the joiners and the variation selectors (U+200C, U+200D, U+180B–U+180F,
+     * U+FE00–U+FE0F, U+E0100–U+E01EF), trimmed, as tafs cloud's `UNSEEN`.
+     */
+    internal fun seen(text: String): String = java.text.Normalizer.normalize(buildString {
+      text.codePoints().forEach { cp ->
+        if (cp != 0x200C && cp != 0x200D && cp !in 0x180B..0x180F && cp !in 0xFE00..0xFE0F && cp !in 0xE0100..0xE01EF) appendCodePoint(cp)
+      }
+    }, java.text.Normalizer.Form.NFKC).trim()
+
+    /**
+     * Letters that draw as blank space: the Hangul fillers (U+115F, U+1160, U+3164, U+FFA0), the Khmer invisible vowels
+     * (U+17B4, U+17B5), the braille blank (U+2800) and the
+     * combining grapheme joiner (U+034F), as tafs cloud's `HIDDEN` refuses them.
+     */
+    private val BLANK = setOf(0x034F, 0x115F, 0x1160, 0x17B4, 0x17B5, 0x2800, 0x3164, 0xFFA0)
 
     /** A key that may be left out, else a list each of whose items [each] reads: one it can't is no list at all. */
     private fun <T> listOf(o: JsonObject, key: String, each: (JsonElement) -> T?): List<T>? {
@@ -431,8 +467,10 @@ class DoorDraft(val id: String, val draft: Draft, val body: ByteArray) {
         if (type != "string") return null
         (m as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toLongOrNull()?.takeIf { it > 0 } ?: return null
       }
-      val values = o["values"]?.let { v -> if (type != "enum") return null; listOf(o, "values") { text(it)?.takeIf(::drawable) } ?: return null }
+      // Each value draws as something, and no two draw the same once what draws nothing is left out.
+      val values = o["values"]?.let { v -> if (type != "enum") return null; listOf(o, "values") { text(it)?.takeIf { s -> drawable(s) && draws(s) } } ?: return null }
       if (type == "enum" && values.isNullOrEmpty()) return null
+      if (values != null && values.map(::seen).toSet().size != values.size) return null
       return Field(name, type, values, max)
     }
   }
