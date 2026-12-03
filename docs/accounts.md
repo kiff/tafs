@@ -97,8 +97,16 @@ to 30 days ([data.md](data.md)). The screen asks for **Allow**, or **Not now**.
   continue, and a Coach drive's start, results and resume. A drive's pause and stop are never refused.
   `runtime/test/consent_triggers.test.ts` checks each against a fake that records every turn.
 - **Asked again when it changes.** `AI_CONSENT_VERSION` goes up when what's sent, or to whom, changes in
-  substance; a yes to an older version no longer counts, and a yes from an old screen is refused (409). A
-  translation fix keeps the version.
+  substance; a yes from an old screen is refused (409). A translation fix keeps the version.
+- **Version 3, pictures of websites.** Version 3 adds pictures of websites a taf or Coach opens, and says what's
+  never pictured. A yes at 2 still counts, so no taf pauses: the answer's `given_version` is "2", `words` are the
+  lines that yes agreed to, and `upgrade {whats_new, lines}` shows what's new once, with Allow (moves the yes to 3)
+  and Not now (keeps it at 2). Only a yes at 3 allows pictures (`allowsPictures`).
+- **The account's picture yes.** The first yes at 3 from someone who manages its tafs is kept beside the account's
+  first yes (`accountPicturesYes`). It counts while that person's yes is at 3 and they're on the account; otherwise
+  the next manager's yes at 3 takes its place. A browser connection that asks to send pictures (`look` on its grant)
+  is approved only while it holds. Otherwise Approve answers `failed: …` with `look_not_consented`, and nothing is
+  signed. planque offers pictures only under a signed grant that carries `look`, behind its own switch.
 - **Withdraw** in Account: from then on, nothing they write reaches the model until they allow it again. A run
   already going finishes its current turn.
 - **Kept, never deleted.** A withdrawal marks the record (`withdrawn_at`) and keeps it. A new yes keeps each
