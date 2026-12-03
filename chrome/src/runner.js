@@ -10,6 +10,7 @@
 import { RUN_STATES } from "./runstate.js";
 import { refuseURL, bareURL, joinRefusal, joinedRefusal, fenceDomains, SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES } from "./sites.js";
 import { HAND_MAX_MS, checkoutCard, checkoutOnly, pageSays, takesPayment, validWords, withoutValues } from "./hand.js";
+import { emptyRead, pageLoads, refusedOf } from "./refused.js";
 
 /**
  * The run's own blank page: where its tab opens and where a refused move is sent. It loads nothing, so the guard lets
@@ -1527,6 +1528,14 @@ export class Runner {
     }
     const page = await this.inTab(run.tab, (o, p) => globalThis.TafsPage.read(o, p), [offset, opts]);
     if (!page) return { error: { code: "page_unresponsive" } };
+    // A read of the page from its start says whether the site refused the run (refused.js, vectors/page-refused.json): a captcha
+    // or a bot check it loaded, a 401, 403 or 429 to the page itself, or a 2xx page with nothing on it. Then only the reason
+    // leaves: never the page, nor what it loaded. A page whose timeline can't be read isn't refused on a guess.
+    if (!offset) {
+      const seen = await this.inTab(run.tab, pageLoads, []).catch(() => null);
+      const why = seen && Array.isArray(seen.loads) ? refusedOf(seen.status, seen.loads, emptyRead(page)) : "";
+      if (why) return { error: { code: "site_refused", why } };
+    }
     run.pages.set(page.read_id, page);
     if (run.pages.size > 20) run.pages.delete(run.pages.keys().next().value);
     return { page };

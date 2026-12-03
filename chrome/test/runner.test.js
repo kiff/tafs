@@ -176,6 +176,25 @@ test("a run opens in a background window of its own, grouped and named, and read
   assert.ok(c.calls.some((x) => ranInPage(x) && x[1] === "src/mask.js,src/signs.js,src/page.js"));
 });
 
+test("a page whose site refused the run answers site_refused with the reason only, and nothing of the page", async () => {
+  const c = fakeChrome();
+  const run = c.scripting.executeScript;
+  let seen = { status: 200, loads: ["https://shop.example/", "https://newassets.hcaptcha.com/captcha/v1/x.html"] };
+  c.scripting.executeScript = (o) => (String(o.func).includes("getEntriesByType") ? Promise.resolve([{ result: seen }]) : run(o));
+  const r = runner(c);
+  assert.deepEqual(await r.handle(step()), { error: { code: "site_refused", why: "captcha" } });
+  seen = { status: 429, loads: ["https://shop.example/"] };
+  assert.deepEqual(await r.handle(step({ op: "read" })), { error: { code: "site_refused", why: "denied" } });
+  // A page it didn't refuse reads as before; a timeline that can't be read is never a guess.
+  seen = { status: 200, loads: ["https://shop.example/", "https://www.google.com/maps/embed"] };
+  assert.equal((await r.handle(step({ op: "read" }))).page.url, "https://shop.example/");
+  seen = undefined;
+  assert.equal((await r.handle(step({ op: "read" }))).page.url, "https://shop.example/");
+  // A read further into the page isn't the page's answer: no refusal is read from it.
+  seen = { status: 403, loads: ["https://shop.example/"] };
+  assert.ok(!(await r.handle(step({ op: "read", offset: 10 }))).error);
+});
+
 test("the runner never lists the owner's tabs", async () => {
   const c = fakeChrome();
   const r = runner(c);

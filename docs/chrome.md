@@ -25,6 +25,7 @@ it changes all three.
 | `chrome/src/runner.js` | Runs checked steps in the run's own tabs. |
 | `chrome/src/sites.js` | Where a run may go, enforced in the extension. |
 | `chrome/src/guard.js` | The act rules, mirroring planque's `browser.Refuse`. |
+| `chrome/src/refused.js` | Whether a site refused the run (`site_refused`), as planque's hosted browser reads it. |
 | `chrome/src/page.js`, `mask.js` | The content script: reads a page as the taf sees it, masks, does one act. |
 | `chrome/src/dialogs.js` | In a run's tabs only: the page's dialogs stop blocking, and a confirm is never accepted. |
 | `chrome/src/store.js` | What's kept in IndexedDB: the key pair, the pairing, the KIFF session and the begun Coach chats; and this profile's random id in `chrome.storage.local` ("What's kept"). |
@@ -474,6 +475,7 @@ error = {code, detail?}      // detail never carries page text
 | `dialog_open` | the page raised a dialog since the read |
 | `paused_by_owner`, `paused_failures`, `paused_no_progress`, `stopped` | the run is paused or stopped |
 | `page_unresponsive`, `browser_unavailable` | the page didn't answer in 20 s, or Chrome failed |
+| `site_refused` | the site refused the run (`refused.js`, as [vectors/page-refused.json](../vectors/page-refused.json) says and planque's hosted browser reads it): on an `open`, or a `read` from the page's start, the page loaded a captcha or a bot check (by its host, or by its path on a shared host), answered 401, 403 or 429, or answered 2xx with nothing on it. The answer is `{code: "site_refused", why}`, `why` being `captcha`, `bot_check`, `denied` or `empty`; the page and what it loaded never leave. The loads and the status are the page's own timeline (`performance`), the document first; a status Chrome doesn't give is 0, and is never read as denied or empty. planque says it as it says the hosted browser's, and the taf stops there |
 | `page_too_large` | an `open` or a `read` whose answer is over 120 KB even with its page cut (its fields and controls alone are over), the relay's limit with room to spare; a step that ran answers `page_dropped` instead |
 
 planque uses the same codes. It adds `chrome_offline` for a step that found no connection within 60 s, and then nothing
