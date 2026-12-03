@@ -2,6 +2,7 @@ package bot.tafs.app
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -18,7 +19,7 @@ import bot.tafs.app.model.Res
 import bot.tafs.app.views.PLAN_CARDS_NONE
 import bot.tafs.app.views.PlanCards
 import bot.tafs.app.views.planBuyTag
-import bot.tafs.app.views.planTrialTag
+import bot.tafs.app.views.planTermsTag
 import bot.tafs.app.views.planCardTag
 import bot.tafs.app.views.planSwitchTag
 import java.io.File
@@ -104,16 +105,20 @@ class PlanCardsTest {
     o.plans.filterNot { it.current }.forEach { compose.onAllNodesWithTag(planBuyTag(it.id)).assertCountEquals(0) }
   }
 
-  /** A free trial Play lists for this person is said beside Choose, in the words Solo's page always used. */
-  @Test fun aTrialPlayListsIsSaidBesideChoose() {
+  /** The subscription's terms are said beside every Choose, as the plan page always said them, with Play's trial where it lists one. */
+  @Test fun theTermsAreSaidBesideEveryChooseWithPlaysTrial() {
     val o = offering("kiff-offering-google")
-    val trial = products + ("bot.tafs.soloplus.monthly" to products.getValue("bot.tafs.soloplus.monthly").copy(period = "month", freeTrial = "1 week"))
+    val trial = products.mapValues { (id, p) -> p.copy(period = "month", freeTrial = if (id == "bot.tafs.soloplus.monthly") "1 week" else null) }
     compose.setContent { TafsTheme { PlanCards(o, trial, buying = null, onBuy = {}) } }
-    compose.onNodeWithTag(planTrialTag("solo_plus")).assertIsDisplayed()
-    compose.onNodeWithTag(planBuyTag("solo_plus")).assertIsDisplayed()
+    compose.onNodeWithTag(planTermsTag("solo_plus")).assertTextContains("Free for 1 week", substring = true)
+    compose.onNodeWithTag(planTermsTag("solo_plus")).assertTextContains("Cancel any time", substring = true)
     compose.onNodeWithTag(planSwitchTag("solo_max")).performClick()
     compose.waitForIdle()
-    compose.onAllNodesWithTag(planTrialTag("solo_max")).assertCountEquals(0)
+    compose.onNodeWithTag(planTermsTag("solo_max")).assertTextContains("Renews every month", substring = true)
+    // The current plan has no Choose, so no terms either.
+    compose.onNodeWithTag(planSwitchTag("solo")).performClick()
+    compose.waitForIdle()
+    compose.onAllNodesWithTag(planTermsTag("solo")).assertCountEquals(0)
   }
 
   /** KIFF left the current plan out but names a change: no Choose, since nothing could be replaced (it would buy a second plan). */

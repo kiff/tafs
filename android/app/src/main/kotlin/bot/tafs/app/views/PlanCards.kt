@@ -46,7 +46,7 @@ const val PLAN_CARDS_NONE = "plans.none"
 fun planSwitchTag(id: String) = "plans.switch.$id"
 fun planCardTag(id: String) = "plans.card.$id"
 fun planBuyTag(id: String) = "plans.buy.$id"
-fun planTrialTag(id: String) = "plans.trial.$id"
+fun planTermsTag(id: String) = "plans.terms.$id"
 
 /**
  * Choose a plan on a phone (app 1.2, the owner's approved mockup): one card at a time. A switch at the top names each plan KIFF
@@ -150,11 +150,10 @@ internal fun PlanCard(plan: OfferItem, offering: Offering, products: Map<String,
       offering.billedElsewhere -> offering.words.billedElsewhere?.let { Text(it, style = scaled(13, color = Theme.soft)) }
       // Choose only where tapping it would buy: KIFF's yes, and where it replaces a plan, what to replace (Offering.buyable).
       buys && offering.buyable(plan) && price != null -> {
-        // A free trial Play lists for this person is said beside the button, in the words the plan page always used.
-        product?.freeTrial?.let {
-          Text(bot.tafs.app.model.UsageWords.soloTerms(price, product?.period, it), style = scaled(13, color = Theme.soft),
-            modifier = Modifier.testTag(planTrialTag(plan.id)))
-        }
+        // The subscription's terms beside the button, as the plan page always said them: the renewal and where to cancel, and a
+        // free trial where Play lists one for this person.
+        Text(bot.tafs.app.model.UsageWords.soloTerms(price, product?.period, product?.freeTrial), style = scaled(13, color = Theme.soft),
+          modifier = Modifier.testTag(planTermsTag(plan.id)))
         PrimaryButton(
           if (buying == plan.product) Words.Usage.buying else Words.Plans.choosePrice(plan.name, price),
           { onBuy(plan) },
