@@ -1781,6 +1781,7 @@
     <string name="push_open_needs_you">要確認を開いて回答してください。</string>
     <string name="push_open_taf">tafを開いて確認してください。</string>
     <string name="push_open_usage">プランと使用状況を開いて確認してください。</string>
+    <string name="ready_alerts_desktop">スマートフォンのtafsアプリで通知をオンにしてください。</string>
     <string name="ready_alerts_why">tafがあなたの承認を必要としたとき、すぐにわかるように。</string>
     <string name="ready_app">最初のアプリを接続</string>
     <string name="ready_app_why">ヘルプデスク、ショップ、メール、CRMなど、仕事がある場所。</string>

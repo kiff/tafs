@@ -1781,6 +1781,7 @@
     <string name="push_open_needs_you">เปิดรอคุณอยู่เพื่อตอบ</string>
     <string name="push_open_taf">เปิด taf เพื่อดู</string>
     <string name="push_open_usage">เปิดแพ็กเกจและการใช้งานเพื่อดู</string>
+    <string name="ready_alerts_desktop">เปิดการแจ้งเตือนได้ในแอป tafs บนโทรศัพท์ของคุณ</string>
     <string name="ready_alerts_why">เพื่อให้คุณรู้ทันทีเมื่อ taf ต้องการการอนุมัติจากคุณ</string>
     <string name="ready_app">เชื่อมต่อแอปแรกของคุณ</string>
     <string name="ready_app_why">เฮลป์เดสก์ ร้านค้า อีเมล หรือ CRM ของคุณ: ที่ที่งานอยู่</string>

@@ -1905,6 +1905,7 @@
     <string name="push_open_needs_you">Otvorite Čeka vas da odgovorite.</string>
     <string name="push_open_taf">Otvorite taf da vidite.</string>
     <string name="push_open_usage">Otvorite Plan i potrošnja da vidite.</string>
+    <string name="ready_alerts_desktop">Uključite obavijesti u aplikaciji tafs na telefonu.</string>
     <string name="ready_alerts_why">Da odmah znate kad taf treba vaše da.</string>
     <string name="ready_app">Povežite svoju prvu aplikaciju</string>
     <string name="ready_app_why">Vaš helpdesk, trgovina, pošta ili CRM: tamo gdje je posao.</string>

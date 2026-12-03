@@ -1843,6 +1843,7 @@
     <string name="push_open_needs_you">Öffne „Braucht dich“, um zu antworten.</string>
     <string name="push_open_taf">Öffne den taf, um es zu sehen.</string>
     <string name="push_open_usage">Öffne „Tarif &amp; Nutzung“, um es zu sehen.</string>
+    <string name="ready_alerts_desktop">Schalte Benachrichtigungen in der tafs-App auf deinem Handy ein.</string>
     <string name="ready_alerts_why">Damit du sofort weißt, wenn ein taf dein Ja braucht.</string>
     <string name="ready_app">Verbinde deine erste App</string>
     <string name="ready_app_why">Dein Helpdesk, Shop, Mail oder CRM: dort, wo die Arbeit ist.</string>

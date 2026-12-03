@@ -1843,6 +1843,7 @@
     <string name="push_open_needs_you">Open Wacht op jou om te antwoorden.</string>
     <string name="push_open_taf">Open het taf om het te zien.</string>
     <string name="push_open_usage">Open Abonnement en gebruik om het te zien.</string>
+    <string name="ready_alerts_desktop">Zet meldingen aan in de tafs-app op je telefoon.</string>
     <string name="ready_alerts_why">Zodat je meteen weet wanneer een taf jouw ja nodig heeft.</string>
     <string name="ready_app">Koppel je eerste app</string>
     <string name="ready_app_why">Je helpdesk, winkel, mail of CRM: waar het werk is.</string>

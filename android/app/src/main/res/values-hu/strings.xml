@@ -1843,6 +1843,7 @@
     <string name="push_open_needs_you">Nyisd meg a Rád vár részt a válaszhoz.</string>
     <string name="push_open_taf">Nyisd meg a tafot a megtekintéshez.</string>
     <string name="push_open_usage">Nyisd meg a Csomag és használat részt a megtekintéshez.</string>
+    <string name="ready_alerts_desktop">Kapcsold be a riasztásokat a telefonodon, a tafs alkalmazásban.</string>
     <string name="ready_alerts_why">Hogy azonnal tudd, ha egy tafnak az igenedre van szüksége.</string>
     <string name="ready_app">Csatlakoztasd az első appodat</string>
     <string name="ready_app_why">Az ügyfélszolgálatod, webshopod, leveled vagy CRM-ed: ahol a munka van.</string>

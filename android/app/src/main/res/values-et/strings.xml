@@ -1843,6 +1843,7 @@
     <string name="push_open_needs_you">Vastamiseks ava Vajab sind.</string>
     <string name="push_open_taf">Vaatamiseks ava taf.</string>
     <string name="push_open_usage">Vaatamiseks ava Pakett ja kasutus.</string>
+    <string name="ready_alerts_desktop">Lülita teavitused sisse oma telefoni tafsi rakenduses.</string>
     <string name="ready_alerts_why">Et teaksid kohe, kui taf vajab sinu jah-vastust.</string>
     <string name="ready_app">Ühenda oma esimene äpp</string>
     <string name="ready_app_why">Sinu kasutajatugi, e-pood, e-post või CRM: seal, kus töö on.</string>

@@ -1843,6 +1843,7 @@
     <string name="push_open_needs_you">Hapni Ju pret për t\'u përgjigjur.</string>
     <string name="push_open_taf">Hapni taf-in për të parë.</string>
     <string name="push_open_usage">Hapni Planin dhe përdorimin për të parë.</string>
+    <string name="ready_alerts_desktop">Aktivizoni njoftimet në aplikacionin tafs në telefonin tuaj.</string>
     <string name="ready_alerts_why">Që ta dini menjëherë kur një taf ka nevojë për miratimin tuaj.</string>
     <string name="ready_app">Lidhni aplikacionin tuaj të parë</string>
     <string name="ready_app_why">Helpdesku, dyqani, posta apo CRM-ja juaj: aty ku është puna.</string>

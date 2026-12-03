@@ -1843,6 +1843,7 @@
     <string name="push_open_needs_you">Хариулахын тулд Таныг хүлээж байна хэсгийг нээнэ үү.</string>
     <string name="push_open_taf">Харахын тулд taf-ыг нээнэ үү.</string>
     <string name="push_open_usage">Харахын тулд Багц ба хэрэглээг нээнэ үү.</string>
+    <string name="ready_alerts_desktop">Утсан дээрх tafs аппаас мэдэгдлийг асаагаарай.</string>
     <string name="ready_alerts_why">Taf-д таны зөвшөөрөл хэрэгтэй үед шууд мэдэхийн тулд.</string>
     <string name="ready_app">Анхны аппаа холбох</string>
     <string name="ready_app_why">Таны helpdesk, дэлгүүр, шуудан эсвэл CRM: ажил байгаа газар.</string>

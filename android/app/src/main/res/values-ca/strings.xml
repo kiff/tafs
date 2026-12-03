@@ -1843,6 +1843,7 @@
     <string name="push_open_needs_you">Obre «Et necessita» per respondre.</string>
     <string name="push_open_taf">Obre el taf per veure-ho.</string>
     <string name="push_open_usage">Obre Pla i ús per veure-ho.</string>
+    <string name="ready_alerts_desktop">Activa les alertes a l\'app tafs del telèfon.</string>
     <string name="ready_alerts_why">Perquè sàpigues de seguida quan un taf necessita el teu sí.</string>
     <string name="ready_app">Connecta la teva primera app</string>
     <string name="ready_app_why">El teu helpdesk, botiga, correu o CRM: on hi ha la feina.</string>

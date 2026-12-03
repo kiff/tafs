@@ -1967,6 +1967,7 @@
     <string name="push_open_needs_you">Atidarykite „Laukia jūsų“, kad atsakytumėte.</string>
     <string name="push_open_taf">Atidarykite taf, kad pamatytumėte.</string>
     <string name="push_open_usage">Atidarykite „Planas ir naudojimas“, kad pamatytumėte.</string>
+    <string name="ready_alerts_desktop">Įjunkite pranešimus tafs programėlėje savo telefone.</string>
     <string name="ready_alerts_why">Kad iškart žinotumėte, kada taf reikia jūsų sutikimo.</string>
     <string name="ready_app">Prijunkite pirmąją programėlę</string>
     <string name="ready_app_why">Jūsų pagalbos tarnyba, parduotuvė, paštas ar CRM: ten, kur yra darbas.</string>

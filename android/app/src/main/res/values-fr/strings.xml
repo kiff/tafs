@@ -1843,6 +1843,7 @@
     <string name="push_open_needs_you">Ouvrez Vous attend pour répondre.</string>
     <string name="push_open_taf">Ouvrez le taf pour voir.</string>
     <string name="push_open_usage">Ouvrez Forfait et utilisation pour voir.</string>
+    <string name="ready_alerts_desktop">Activez les alertes dans l\'app tafs sur votre téléphone.</string>
     <string name="ready_alerts_why">Pour savoir tout de suite quand un taf a besoin de votre accord.</string>
     <string name="ready_app">Connectez votre première app</string>
     <string name="ready_app_why">Votre helpdesk, boutique, messagerie ou CRM : là où est le travail.</string>

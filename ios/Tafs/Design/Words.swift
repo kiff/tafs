@@ -3571,6 +3571,8 @@ enum Words {
         static var openUsage: String { Words.line("push.open_usage") }
     }
     enum Ready {
+        /// Turn alerts on in the tafs app on your phone.
+        static var alertsDesktop: String { Words.line("ready.alerts_desktop") }
         /// So you know at once when a taf needs your yes.
         static var alertsWhy: String { Words.line("ready.alerts_why") }
         /// Connect your first app

@@ -1843,6 +1843,7 @@
     <string name="push_open_needs_you">Open Needs you to answer.</string>
     <string name="push_open_taf">Open the taf to see.</string>
     <string name="push_open_usage">Open Plan &amp; usage to see.</string>
+    <string name="ready_alerts_desktop">Turn alerts on in the tafs app on your phone.</string>
     <string name="ready_alerts_why">So you know at once when a taf needs your yes.</string>
     <string name="ready_app">Connect your first app</string>
     <string name="ready_app_why">Your helpdesk, shop, mail or CRM: where the work is.</string>

@@ -1919,6 +1919,7 @@ object Words {
     val openUsage: String get() = Res.s(R.string.push_open_usage)
   }
   object Ready {
+    val alertsDesktop: String get() = Res.s(R.string.ready_alerts_desktop)
     val alertsWhy: String get() = Res.s(R.string.ready_alerts_why)
     val app: String get() = Res.s(R.string.ready_app)
     val appWhy: String get() = Res.s(R.string.ready_app_why)

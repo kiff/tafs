@@ -1843,6 +1843,7 @@
     <string name="push_open_needs_you">Yanıtlamak için Sizi bekliyor\'u açın.</string>
     <string name="push_open_taf">Görmek için taf\'ı açın.</string>
     <string name="push_open_usage">Görmek için Plan ve kullanım\'ı açın.</string>
+    <string name="ready_alerts_desktop">Uyarıları telefonunuzdaki tafs uygulamasından açın.</string>
     <string name="ready_alerts_why">Bir taf onayınıza ihtiyaç duyduğunda hemen bilmeniz için.</string>
     <string name="ready_app">İlk uygulamanızı bağlayın</string>
     <string name="ready_app_why">Destek masanız, mağazanız, e-postanız veya CRM\'iniz: işin olduğu yer.</string>

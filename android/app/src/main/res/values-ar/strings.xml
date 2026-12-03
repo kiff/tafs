@@ -2091,6 +2091,7 @@
     <string name="push_open_needs_you">افتح «بانتظارك» لتردّ.</string>
     <string name="push_open_taf">افتح الـ taf لتطّلع.</string>
     <string name="push_open_usage">افتح «الخطة والاستخدام» لتطّلع.</string>
+    <string name="ready_alerts_desktop">شغّل التنبيهات من تطبيق tafs على هاتفك.</string>
     <string name="ready_alerts_why">لتعرف فورًا متى يحتاج taf إلى موافقتك.</string>
     <string name="ready_app">اربط أول تطبيق لك</string>
     <string name="ready_app_why">مكتب الدعم أو المتجر أو البريد أو CRM: حيث يوجد العمل.</string>

@@ -1843,6 +1843,7 @@
     <string name="push_open_needs_you">Отвори Те чека за да одговориш.</string>
     <string name="push_open_taf">Отвори го tafот за да видиш.</string>
     <string name="push_open_usage">Отвори План и користење за да видиш.</string>
+    <string name="ready_alerts_desktop">Вклучи ги известувањата во апликацијата tafs на телефонот.</string>
     <string name="ready_alerts_why">За веднаш да знаеш кога на taf му треба твоето да.</string>
     <string name="ready_app">Поврзи ја првата апликација</string>
     <string name="ready_app_why">Твојот helpdesk, продавница, пошта или CRM: таму каде што е работата.</string>

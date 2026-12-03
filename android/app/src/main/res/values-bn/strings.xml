@@ -1843,6 +1843,7 @@
     <string name="push_open_needs_you">উত্তর দিতে «আপনার অপেক্ষায়» খুলুন।</string>
     <string name="push_open_taf">দেখতে taf খুলুন।</string>
     <string name="push_open_usage">দেখতে «পরিকল্পনা ও ব্যবহার» খুলুন।</string>
+    <string name="ready_alerts_desktop">আপনার ফোনের tafs অ্যাপে অ্যালার্ট চালু করুন।</string>
     <string name="ready_alerts_why">যাতে কোনো taf-এর আপনার সম্মতি লাগলে সঙ্গে সঙ্গে জানতে পারেন।</string>
     <string name="ready_app">আপনার প্রথম অ্যাপ সংযুক্ত করুন</string>
     <string name="ready_app_why">আপনার হেল্পডেস্ক, দোকান, মেইল বা CRM: যেখানে কাজ আছে।</string>

@@ -1905,6 +1905,7 @@
     <string name="push_open_needs_you">יש לפתוח את «זקוק לך» כדי להשיב.</string>
     <string name="push_open_taf">יש לפתוח את ה-taf כדי לראות.</string>
     <string name="push_open_usage">יש לפתוח את «תוכנית ושימוש» כדי לראות.</string>
+    <string name="ready_alerts_desktop">את ההתראות מפעילים באפליקציית tafs בטלפון.</string>
     <string name="ready_alerts_why">כדי לדעת מיד כש-taf צריך את האישור שלך.</string>
     <string name="ready_app">חיבור האפליקציה הראשונה</string>
     <string name="ready_app_why">מוקד התמיכה, החנות, הדואר או ה-CRM: איפה שהעבודה נמצאת.</string>

@@ -1905,6 +1905,7 @@
     <string name="push_open_needs_you">Atver “Gaida tevi”, lai atbildētu.</string>
     <string name="push_open_taf">Atver taf, lai redzētu.</string>
     <string name="push_open_usage">Atver “Plāns un lietojums”, lai redzētu.</string>
+    <string name="ready_alerts_desktop">Ieslēdz paziņojumus tafs lietotnē savā tālrunī.</string>
     <string name="ready_alerts_why">Lai tu uzreiz zinātu, kad taf vajag tavu “jā”.</string>
     <string name="ready_app">Pievieno savu pirmo lietotni</string>
     <string name="ready_app_why">Tavs palīdzības dienests, veikals, pasts vai CRM: tur, kur ir darbs.</string>

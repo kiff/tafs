@@ -1905,6 +1905,7 @@
     <string name="push_open_needs_you">Deschideți Vă așteaptă pentru a răspunde.</string>
     <string name="push_open_taf">Deschideți taful pentru a vedea.</string>
     <string name="push_open_usage">Deschideți Plan și utilizare pentru a vedea.</string>
+    <string name="ready_alerts_desktop">Activați alertele din aplicația tafs de pe telefon.</string>
     <string name="ready_alerts_why">Ca să știți imediat când un taf are nevoie de acordul dvs.</string>
     <string name="ready_app">Conectați prima aplicație</string>
     <string name="ready_app_why">Helpdeskul, magazinul, e-mailul sau CRM-ul dvs.: acolo unde e munca.</string>

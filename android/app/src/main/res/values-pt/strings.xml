@@ -1843,6 +1843,7 @@
     <string name="push_open_needs_you">Abra Precisa de si para responder.</string>
     <string name="push_open_taf">Abra o taf para ver.</string>
     <string name="push_open_usage">Abra Plano e utilização para ver.</string>
+    <string name="ready_alerts_desktop">Ative os alertas na app tafs no seu telemóvel.</string>
     <string name="ready_alerts_why">Para saber logo quando um taf precisa do seu sim.</string>
     <string name="ready_app">Ligue a sua primeira app</string>
     <string name="ready_app_why">O seu helpdesk, loja, email ou CRM: onde está o trabalho.</string>

@@ -1781,6 +1781,7 @@
     <string name="push_open_needs_you">បើក «ត្រូវការអ្នក» ដើម្បីឆ្លើយ។</string>
     <string name="push_open_taf">បើក taf ដើម្បីមើល។</string>
     <string name="push_open_usage">បើក «គម្រោង និងការប្រើប្រាស់» ដើម្បីមើល។</string>
+    <string name="ready_alerts_desktop">បើកការជូនដំណឹងនៅក្នុងកម្មវិធី tafs លើទូរសព្ទរបស់អ្នក។</string>
     <string name="ready_alerts_why">ដើម្បីឱ្យអ្នកដឹងភ្លាមៗ នៅពេល taf ត្រូវការការយល់ព្រមពីអ្នក។</string>
     <string name="ready_app">ភ្ជាប់កម្មវិធីដំបូងរបស់អ្នក</string>
     <string name="ready_app_why">Helpdesk ហាង អ៊ីមែល ឬ CRM របស់អ្នក៖ កន្លែងដែលការងារស្ថិតនៅ។</string>

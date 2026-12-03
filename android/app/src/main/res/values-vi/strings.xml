@@ -1781,6 +1781,7 @@
     <string name="push_open_needs_you">Mở Đang chờ bạn để trả lời.</string>
     <string name="push_open_taf">Mở taf để xem.</string>
     <string name="push_open_usage">Mở Gói &amp; mức sử dụng để xem.</string>
+    <string name="ready_alerts_desktop">Hãy bật cảnh báo trong ứng dụng tafs trên điện thoại của bạn.</string>
     <string name="ready_alerts_why">Để bạn biết ngay khi một taf cần bạn đồng ý.</string>
     <string name="ready_app">Kết nối ứng dụng đầu tiên</string>
     <string name="ready_app_why">Helpdesk, cửa hàng, email hoặc CRM của bạn: nơi có công việc.</string>

@@ -1781,6 +1781,7 @@
     <string name="push_open_needs_you">Buka Menunggu Anda untuk menjawab.</string>
     <string name="push_open_taf">Buka taf untuk melihat.</string>
     <string name="push_open_usage">Buka Paket &amp; penggunaan untuk melihat.</string>
+    <string name="ready_alerts_desktop">Aktifkan peringatan di aplikasi tafs di ponsel Anda.</string>
     <string name="ready_alerts_why">Agar Anda langsung tahu saat taf membutuhkan persetujuan Anda.</string>
     <string name="ready_app">Hubungkan aplikasi pertama Anda</string>
     <string name="ready_app_why">Helpdesk, toko, email, atau CRM Anda: tempat pekerjaannya berada.</string>

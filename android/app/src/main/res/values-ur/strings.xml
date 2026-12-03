@@ -1843,6 +1843,7 @@
     <string name="push_open_needs_you">جواب دینے کے لیے آپ کا انتظار کھولیں۔</string>
     <string name="push_open_taf">دیکھنے کے لیے taf کھولیں۔</string>
     <string name="push_open_usage">دیکھنے کے لیے پلان اور استعمال کھولیں۔</string>
+    <string name="ready_alerts_desktop">اپنے فون پر tafs ایپ میں الرٹس چالو کریں۔</string>
     <string name="ready_alerts_why">تاکہ جب کسی taf کو آپ کی منظوری چاہیے تو آپ کو فوراً پتا چلے۔</string>
     <string name="ready_app">اپنی پہلی ایپ جوڑیں</string>
     <string name="ready_app_why">آپ کا ہیلپ ڈیسک، دکان، میل یا CRM: جہاں کام ہے۔</string>

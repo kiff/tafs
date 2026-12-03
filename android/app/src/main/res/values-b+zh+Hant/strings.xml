@@ -1781,6 +1781,7 @@
     <string name="push_open_needs_you">開啟「等您處理」以回覆。</string>
     <string name="push_open_taf">開啟 taf 查看。</string>
     <string name="push_open_usage">開啟「方案與用量」查看。</string>
+    <string name="ready_alerts_desktop">請在手機上的 tafs App 開啟通知。</string>
     <string name="ready_alerts_why">讓您在 taf 需要您同意時立即知道。</string>
     <string name="ready_app">連接您的第一個 app</string>
     <string name="ready_app_why">您的客服系統、商店、郵件或 CRM：工作所在之處。</string>

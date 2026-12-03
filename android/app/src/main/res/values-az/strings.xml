@@ -1843,6 +1843,7 @@
     <string name="push_open_needs_you">Cavab vermək üçün «Sizi gözləyir» bölməsini açın.</string>
     <string name="push_open_taf">Baxmaq üçün taf-ı açın.</string>
     <string name="push_open_usage">Baxmaq üçün «Plan və istifadə» bölməsini açın.</string>
+    <string name="ready_alerts_desktop">Bildirişləri telefonunuzdakı tafs tətbiqində aktiv edin.</string>
     <string name="ready_alerts_why">Taf razılığınıza ehtiyac duyanda dərhal bilməyiniz üçün.</string>
     <string name="ready_app">İlk tətbiqinizi qoşun</string>
     <string name="ready_app_why">Dəstək masanız, mağazanız, poçtunuz və ya CRM-iniz: işin olduğu yer.</string>

@@ -1843,6 +1843,7 @@
     <string name="push_open_needs_you">जवाफ दिन तपाईंको प्रतीक्षामा खोल्नुहोस्।</string>
     <string name="push_open_taf">हेर्न taf खोल्नुहोस्।</string>
     <string name="push_open_usage">हेर्न योजना र प्रयोग खोल्नुहोस्।</string>
+    <string name="ready_alerts_desktop">आफ्नो फोनको tafs एपमा सूचना खोल्नुहोस्।</string>
     <string name="ready_alerts_why">कुनै taf लाई तपाईंको स्वीकृति चाहिँदा तुरुन्तै थाहा पाउन।</string>
     <string name="ready_app">आफ्नो पहिलो एप जडान गर्नुहोस्</string>
     <string name="ready_app_why">तपाईंको हेल्पडेस्क, पसल, मेल वा CRM: जहाँ काम छ।</string>

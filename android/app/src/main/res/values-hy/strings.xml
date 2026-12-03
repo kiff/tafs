@@ -1843,6 +1843,7 @@
     <string name="push_open_needs_you">Բացեք «Սպասում է ձեզ»՝ պատասխանելու համար։</string>
     <string name="push_open_taf">Բացեք taf-ը՝ տեսնելու համար։</string>
     <string name="push_open_usage">Բացեք Պլանը և օգտագործումը՝ տեսնելու համար։</string>
+    <string name="ready_alerts_desktop">Միացրեք ծանուցումները ձեր հեռախոսի tafs հավելվածում։</string>
     <string name="ready_alerts_why">Որպեսզի անմիջապես իմանաք, երբ taf-ին ձեր համաձայնությունն է պետք։</string>
     <string name="ready_app">Միացրեք ձեր առաջին հավելվածը</string>
     <string name="ready_app_why">Ձեր helpdesk-ը, խանութը, փոստը կամ CRM-ը՝ այնտեղ, որտեղ աշխատանքն է։</string>

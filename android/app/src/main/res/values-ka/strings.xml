@@ -1843,6 +1843,7 @@
     <string name="push_open_needs_you">გახსენით „გელოდებათ“ პასუხისთვის.</string>
     <string name="push_open_taf">გახსენით taf, რომ ნახოთ.</string>
     <string name="push_open_usage">გახსენით გეგმა და გამოყენება, რომ ნახოთ.</string>
+    <string name="ready_alerts_desktop">ჩართეთ შეტყობინებები tafs-ის აპში თქვენს ტელეფონზე.</string>
     <string name="ready_alerts_why">რომ მაშინვე გაიგოთ, როცა taf-ს თქვენი თანხმობა სჭირდება.</string>
     <string name="ready_app">დააკავშირეთ თქვენი პირველი აპი</string>
     <string name="ready_app_why">თქვენი helpdesk, მაღაზია, ფოსტა ან CRM: იქ, სადაც სამუშაოა.</string>

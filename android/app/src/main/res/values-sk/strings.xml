@@ -1967,6 +1967,7 @@
     <string name="push_open_needs_you">Otvorte Čaká na vás a odpovedzte.</string>
     <string name="push_open_taf">Otvorte taf a pozrite sa.</string>
     <string name="push_open_usage">Otvorte Tarif a využitie a pozrite sa.</string>
+    <string name="ready_alerts_desktop">Zapnite upozornenia v aplikácii tafs v telefóne.</string>
     <string name="ready_alerts_why">Aby ste hneď vedeli, keď taf potrebuje vaše áno.</string>
     <string name="ready_app">Pripojte svoju prvú aplikáciu</string>
     <string name="ready_app_why">Váš helpdesk, e-shop, e-mail alebo CRM: tam, kde je práca.</string>

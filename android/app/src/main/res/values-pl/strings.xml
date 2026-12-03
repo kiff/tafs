@@ -1967,6 +1967,7 @@
     <string name="push_open_needs_you">Otwórz Czeka na Ciebie, aby odpowiedzieć.</string>
     <string name="push_open_taf">Otwórz tafa, aby zobaczyć.</string>
     <string name="push_open_usage">Otwórz Plan i wykorzystanie, aby zobaczyć.</string>
+    <string name="ready_alerts_desktop">Włącz alerty w aplikacji tafs na telefonie.</string>
     <string name="ready_alerts_why">Od razu dowiesz się, kiedy taf potrzebuje Twojej zgody.</string>
     <string name="ready_app">Połącz pierwszą aplikację</string>
     <string name="ready_app_why">Twój helpdesk, sklep, poczta lub CRM: tam, gdzie jest praca.</string>
