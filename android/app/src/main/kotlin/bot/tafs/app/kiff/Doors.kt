@@ -403,12 +403,13 @@ class DoorDraft(val id: String, val draft: Draft, val body: ByteArray) {
     /**
      * Whether text can be drawn as it's signed (vectors/door-draft-keys.json, as iOS's `drawable`): no control character (Cc, a
      * line feed included), no format character (Cf) but the zero-width joiner and non-joiner that emoji and scripts such as
-     * Persian need (U+200D, U+200C), and no line or paragraph separator (Zl, Zp). Read before any trim, so a trailing line feed
+     * Persian need (U+200D, U+200C), no line or paragraph separator (Zl, Zp), no lone surrogate (Cs) and no private-use character
+     * (Co), which draws as whatever a font puts there. Read before any trim, so a trailing line feed
      * counts. Text that isn't there passes: whether it must be is decided apart.
      */
     internal fun drawable(text: String?): Boolean = text == null || text.codePoints().noneMatch { cp ->
       when (Character.getType(cp).toByte()) {
-        Character.CONTROL, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR -> true
+        Character.CONTROL, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR, Character.SURROGATE, Character.PRIVATE_USE -> true
         Character.FORMAT -> cp != 0x200C && cp != 0x200D
         else -> false
       }

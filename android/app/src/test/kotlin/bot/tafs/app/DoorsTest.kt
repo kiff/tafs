@@ -460,7 +460,7 @@ class DoorsTest {
     assertEquals((vector.getValue("field_types") as kotlinx.serialization.json.JsonArray).map { it.jsonPrimitive.content }.toSet(), D.FIELD_TYPES)
     val contract = KiffClient.json.parseToJsonElement(java.io.File("../../" + vector.getValue("contract").jsonPrimitive.content).readText()).jsonObject
     val cases = (vector.getValue("cases") as kotlinx.serialization.json.JsonArray).map { it.jsonObject }
-    assertTrue("the hidden-character cases included", cases.size >= 41)
+    assertTrue("the hidden-character cases included", cases.size >= 43)
     for (c in cases) {
       var answer: kotlinx.serialization.json.JsonElement = contract.getValue("answer")
       for ((pointer, value) in c.getValue("set").jsonObject) answer = setAt(answer, pointer.split("/").drop(1), value)
