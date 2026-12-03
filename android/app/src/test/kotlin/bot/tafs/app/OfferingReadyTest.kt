@@ -27,7 +27,7 @@ class OfferingReadyTest {
     val o = offering("kiff-offering-google")
     assertEquals("google", o.store)
     assertEquals(listOf("solo", "solo_plus", "solo_max"), o.plans.map { it.id })
-    assertEquals(listOf("credits-500", "credits-1500", "credits-5000", "credits-firstmonth"), o.packs.map { it.id })
+    assertEquals(listOf("credits-500", "credits-1500", "credits-firstmonth"), o.packs.map { it.id })
     // The plan this account is on, and the two it can change to, each with Play's mode in KIFF's word.
     assertTrue(o.plans.single { it.current }.id == "solo")
     val plus = o.plans.single { it.id == "solo_plus" }
