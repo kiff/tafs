@@ -1,12 +1,14 @@
 # Turkmen (`tk`)
 
-**Name:** tafs
+**Name:** Chrome üçin tafs: tafs programmasy bilen AI agentleriňiz
 
-**Short description** (115 of 132 characters):
+**Short description** (92 of 132 characters):
 
-tafs-laryňyz öz Chrome-ňyzda diňe rugsat beren sahypalaryňyzda işlesin, her howply ädim telefonyňyzda tassyklansyn.
+tafs programmasynyň ýoldaşy. Telefonyňyzda tafs programmasy, tafs hasaby we meýilnama gerek.
 
 **Long description:**
+
+tafs programmasynyň ýoldaşy. Telefonyňyzda tafs programmasy, tafs hasaby we meýilnama gerek.
 
 Chrome üçin tafs, tafs-laryňyzyň öz Chrome-ňyzda diňe rugsat beren sahypalaryňyzda işlemegine mümkinçilik berýär. Her howply ädim telefonyňyzda tassyklamagyňyzy garaşýar.
 

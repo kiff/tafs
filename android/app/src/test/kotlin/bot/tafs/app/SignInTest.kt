@@ -1,4 +1,4 @@
-﻿package bot.tafs.app
+package bot.tafs.app
 
 import bot.tafs.app.app.AppModel
 import bot.tafs.app.app.Mode

@@ -1,12 +1,14 @@
 # Slovak (`sk`)
 
-**Name:** tafs
+**Name:** tafs pre Chrome: vaši AI agenti, s aplikáciou tafs
 
-**Short description** (128 of 132 characters):
+**Short description** (81 of 132 characters):
 
-Nechajte svoje tafy pracovať vo vašom Chrome, len na povolených stránkach. Riskantné kroky čakajú na vaše schválenie v telefóne.
+Doplnok aplikácie tafs. Potrebujete aplikáciu tafs v telefóne, účet tafs a tarif.
 
 **Long description:**
+
+Doplnok aplikácie tafs. Potrebujete aplikáciu tafs v telefóne, účet tafs a tarif.
 
 tafs pre Chrome nechá vaše tafy pracovať vo vašom vlastnom Chrome, len na stránkach, ktoré povolíte. Každý riskantný krok čaká na vaše schválenie v telefóne.
 

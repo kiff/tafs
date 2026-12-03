@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "Vos tafs travaillent dans votre Chrome, seulement sur les sites autorisés, chaque étape risquée approuvée sur votre téléphone." },
+  "name": { "message": "tafs pour Chrome : vos agents IA, avec l'app tafs" },
+  "description": { "message": "Le compagnon de l'app tafs. Il faut l'app tafs sur votre téléphone, un compte tafs et un forfait." },
   "pair_title": { "message": "Associer ce Chrome à votre téléphone" },
   "pair_qr_body": { "message": "Sur votre téléphone, ouvrez tafs, puis Compte › Chrome › Associer un Chrome, et scannez ce code." },
   "pair_qr_typed_body": { "message": "Sur votre téléphone, ouvrez tafs, puis Compte › Chrome › Associer un Chrome, choisissez « Saisir le code plutôt » et saisissez ce code." },

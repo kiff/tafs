@@ -1,12 +1,14 @@
 # Estonian (`et`)
 
-**Name:** tafs
+**Name:** tafs Chrome'ile: sinu AI-agendid koos tafs-äpiga
 
-**Short description** (119 of 132 characters):
+**Short description** (73 of 132 characters):
 
-Lase oma tafidel töötada oma Chromes, ainult sinu lubatud saitidel. Iga riskantne samm ootab sinu heakskiitu telefonis.
+tafs-äpi kaaslane. Vajad tafs-äppi oma telefonis, tafs-kontot ja paketti.
 
 **Long description:**
+
+tafs-äpi kaaslane. Vajad tafs-äppi oma telefonis, tafs-kontot ja paketti.
 
 tafs Chrome'ile laseb sinu tafidel töötada sinu enda Chromes, ainult sinu lubatud saitidel. Iga riskantne samm ootab sinu heakskiitu telefonis.
 
