@@ -510,6 +510,24 @@ const coach: CoachStore = {
       Item: { id: { S: key }, doc: { S: JSON.stringify(value) }, ttl: { N: String(Math.floor(expiresAt.getTime() / 1000)) } },
     }));
   },
+  async putAt(key, value, expiresAt, from) {
+    const now = { N: String(Math.floor(Date.now() / 1000)) };
+    try {
+      await dynamo.send(new PutItemCommand({
+        TableName: TABLE,
+        Item: { id: { S: key }, doc: { S: JSON.stringify(value) }, ver: { N: String(from + 1) }, ttl: { N: String(Math.floor(expiresAt.getTime() / 1000)) } },
+        ...(from === 0
+          ? { ConditionExpression: "attribute_not_exists(id) OR #ttl < :now", ExpressionAttributeValues: { ":now": now } }
+          : { ConditionExpression: "#ver = :from AND #ttl >= :now", ExpressionAttributeNames: { "#ver": "ver", "#ttl": "ttl" },
+            ExpressionAttributeValues: { ":from": { N: String(from) }, ":now": now } }),
+        ...(from === 0 ? { ExpressionAttributeNames: { "#ttl": "ttl" } } : {}),
+      }));
+      return true;
+    } catch (err) {
+      if (err instanceof ConditionalCheckFailedException) return false;
+      throw err;
+    }
+  },
   async append(key, item, expiresAt) {
     await dynamo.send(new UpdateItemCommand({
       TableName: TABLE,

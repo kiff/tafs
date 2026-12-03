@@ -50,6 +50,7 @@ import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays } from "./cal
 import { type AccountConnection, type AppGuide, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, connectionAgents, connectionLines, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, accountConnectionsAndChromes, browserLine, chromeLine, qontoLine, tafPageSites } from "./connections.js";
 import { maskedPath, normalHost, onSites, pageSiteRefused } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
+import { BuyingRefusal, keepProfile, profileOf, readProfile } from "./buying.js";
 import { COACH_CARDS, COACH_LINES, coachCardsDraft, coachConnect, coachToolsPlan, coachToolsStep, type CoachCall, type CoachStore, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
 import { decide, decideUntold, GrantError, grantFor, grantOf, keepGrant, liveGrant, logStep, REFUSAL_WORDS as GRANT_REFUSAL_WORDS, stepsOf, stopGrant, TOOL_REACH } from "./grant.js";
 import { keepSettings, SettingsError, settingsFor, settingsOf, settingsView } from "./coach-settings.js";
@@ -172,6 +173,8 @@ import { chromeBegan, chromeMayCall, chromeOf, chromeRunChats, chromeRunsOf, mar
  *   DELETE /v1/me/page-consent          they withdraw it
  *   PUT  /v1/me/suggestions             {show}: a manager turns suggestions off for good, or on again
  *   GET  /v1/me/business                what tafs know about the business, read-only: Coach changes it on the person's confirmed draft (docs/labels.md)
+ *   GET  /v1/me/buying                  the buying profile: who orders are for, where they go, what invoices say, where the shop's documents go; billing.manage (docs/buying.md)
+ *   PUT  /v1/me/buying {profile, version}  change it, checked whole; 409 when it changed since it was read
  *   GET  /v1/missions/{id}/log          ?before=: a mission's log, newest first, a page at a time, read-only (docs/missions.md)
  *   PUT  /v1/tafs/{id}/knob             {wakes, when, results?}: the dial changed, as the taf's next version; live, its triggers are scheduled
  *   GET  /v1/tafs/{id}/requests/{run}   one request from the rim: where it came from, what it did step by step, what comes next
@@ -881,6 +884,29 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       await deps.coach.put(suggestionsKey(me.tenantID), { show: body.show, by: me.subject, at: (deps.now?.() ?? new Date()).toISOString() }, new Date((deps.now?.() ?? new Date()).getTime() + SUGGESTIONS_KEPT_MS));
     }
     return { suggestions: await suggestionsOf(me, deps, langOf(event)) };
+  }
+  if (parts.length === 3 && parts[1] === "me" && parts[2] === "buying" && (method === "GET" || method === "PUT")) {
+    // The buying profile (buying.ts, docs/buying.md): personal data for the account's orders, so only who manages
+    // billing reads or changes it. It gives no taf anything: each buying taf's Card is drafted from it and signed.
+    const me = await person(event, deps);
+    if (!me.capabilities.includes("billing.manage")) throw new HTTPError(403, "the buying profile is for whoever manages the account's billing");
+    if (!deps.coach) throw new HTTPError(503, "the buying profile can't be kept here");
+    if (method === "PUT") {
+      const body = parseBody(event);
+      if (typeof body.version !== "number" || !Number.isInteger(body.version) || body.version < 0) throw new HTTPError(400, "send {profile, version}: the version it was changed from");
+      const tafs = new Set((await deps.tafs.list(me.tenantID)).filter((t) => !t.removing && t.job !== SETUP_JOB).map((t) => t.id));
+      let profile;
+      try {
+        profile = profileOf(body.profile, me.accountKind === "company", tafs);
+      } catch (err) {
+        if (err instanceof BuyingRefusal) throw new HTTPError(400, err.message, { code: err.code });
+        throw err;
+      }
+      const kept = await keepProfile(deps.coach, me.tenantID, body.version, profile, me.subject, deps.now?.() ?? new Date());
+      if (!kept) throw new HTTPError(409, "the buying profile changed since it was read: read it again", { code: "stale", buying: await readProfile(deps.coach, me.tenantID) });
+      return { buying: kept };
+    }
+    return { buying: await readProfile(deps.coach, me.tenantID) };
   }
   if (parts.length === 3 && parts[1] === "me" && parts[2] === "business" && method === "GET") {
     // What tafs know about the business (business.ts), for Account: read-only here, as only Coach changes it.
