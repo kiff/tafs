@@ -15,7 +15,6 @@
   "chrome.offered_title": "要配對這個 Chrome 嗎？",
   "chrome.only_yours": "只配對您正在使用的電腦上的 Chrome。",
   "chrome.pair": "配對 Chrome",
-  "chrome.pair_camera_off": "tafs 無法使用相機。請在「設定」中允許，或輸入代碼。",
   "chrome.pair_code_gone": "Chrome 已不再顯示該代碼。請顯示新代碼，再掃描。",
   "chrome.pair_ended": "未配對任何項目。若要再試一次，請在 Chrome 中顯示新代碼。",
   "chrome.pair_match_no": "否",

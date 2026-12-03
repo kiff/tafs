@@ -58,7 +58,6 @@
   "approval.security_key.add_plug_in": "Cắm khóa của bạn vào để thêm.",
   "approval.security_key.add_skip": "Không có khóa? Hãy phê duyệt trên điện thoại: khi máy tính này cần bạn đồng ý, điện thoại sẽ hỏi vân tay hoặc khuôn mặt của bạn.",
   "approval.security_key.add_title": "Thêm khóa bảo mật của bạn vào máy tính này",
-  "approval.security_key.add_title_optional": "Khóa bảo mật cho máy tính này (không bắt buộc)",
   "approval.security_key.add_what": "Khóa bảo mật là một khóa USB nhỏ, chẳng hạn YubiKey, dùng để phê duyệt trên máy tính này. Bạn có thể dùng hoặc không.",
   "approval.security_key.before": "Việc này cần khóa bảo mật của bạn: {act}. Hãy cắm khóa, chạm vào khóa rồi nhập mã PIN của khóa.",
   "approval.security_key.enter_pin": "Hãy nhập PIN của khóa bảo mật. tafs hỏi mỗi lần và không bao giờ lưu nó.",

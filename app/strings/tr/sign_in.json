@@ -25,7 +25,6 @@
   "sign_in.pair_new_code": "O kodun süresi doldu, işte yenisi.",
   "sign_in.pair_no_key": "Bu {device} cihazı anahtar tutamıyor, bu yüzden eşleştirilemez. Bunun yerine KIFF ile oturum açın.",
   "sign_in.pair_prompt": "Bu {device} cihazını diğer telefonunuzla eşleştirin",
-  "sign_in.pair_start": "Diğer telefonunuzla oturum açın",
   "sign_in.pair_waiting": "Diğer telefonunuz bekleniyor…",
   "sign_in.relink.code_expired": "Kodun süresi, tarayıcınızda onaylanmadan önce doldu. Tekrar deneyin.",
   "sign_in.relink.didnt_take": "Bu telefon hâlâ onay veremiyor. Tekrar deneyin veya Ayarlar'dan tekrar oturum açın.",

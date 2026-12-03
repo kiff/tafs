@@ -15,7 +15,6 @@
   "chrome.offered_title": "Párosítod ezt a Chrome-ot?",
   "chrome.only_yours": "Csak olyan számítógépen lévő Chrome-ot párosíts, amelynél éppen ülsz.",
   "chrome.pair": "Chrome párosítása",
-  "chrome.pair_camera_off": "A tafs nem tudja használni a kamerát. Engedélyezd a Beállításokban, vagy írd be a kódot.",
   "chrome.pair_code_gone": "A Chrome már nem mutatja azt a kódot. Jeleníts meg újat, és olvasd be.",
   "chrome.pair_ended": "Semmi nem lett párosítva. Az újrapróbáláshoz jeleníts meg új kódot a Chrome-ban.",
   "chrome.pair_match_no": "Nem",

@@ -25,7 +25,6 @@
   "sign_in.pair_new_code": "Mã đó đã hết hạn, đây là mã mới.",
   "sign_in.pair_no_key": "{device} này không thể giữ khóa nên không thể ghép đôi. Hãy đăng nhập bằng KIFF.",
   "sign_in.pair_prompt": "Ghép đôi {device} này với điện thoại còn lại của bạn",
-  "sign_in.pair_start": "Đăng nhập bằng điện thoại còn lại của bạn",
   "sign_in.pair_waiting": "Đang chờ điện thoại còn lại của bạn…",
   "sign_in.relink.code_expired": "Mã đã hết hạn trước khi được phê duyệt trong trình duyệt của bạn. Hãy thử lại.",
   "sign_in.relink.didnt_take": "Điện thoại này vẫn chưa thể phê duyệt. Hãy thử lại, hoặc đăng nhập lại trong Cài đặt.",

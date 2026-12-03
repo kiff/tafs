@@ -13,7 +13,6 @@
   "sign_in.not_signed_out_device": "Você ainda não saiu do KIFF: {why}. Tente novamente, ou encerre a sessão deste {device} em Dispositivos em outro dispositivo.",
   "sign_in.other_browser": "Ou abra este link em outro navegador:",
   "sign_in.pair_no_key": "Este {device} não consegue guardar uma chave, por isso não pode ser associado. Entre com o KIFF.",
-  "sign_in.pair_start": "Entrar com o seu outro telefone",
   "sign_in.pair_waiting": "Aguardando o seu outro telefone…",
   "sign_in.relink.didnt_take": "Este telefone continua sem poder aprovar. Tente novamente, ou entre novamente em Conta.",
   "sign_in.relink.failed": "Não foi possível aprovar novamente. Tente novamente, ou entre novamente em Conta.",

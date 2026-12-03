@@ -15,7 +15,6 @@
   "chrome.offered_title": "Ghép đôi Chrome này?",
   "chrome.only_yours": "Chỉ ghép đôi Chrome trên máy tính mà bạn đang ngồi trước.",
   "chrome.pair": "Ghép đôi một Chrome",
-  "chrome.pair_camera_off": "tafs không dùng được camera. Hãy cho phép trong Cài đặt, hoặc nhập mã.",
   "chrome.pair_code_gone": "Chrome không còn hiện mã đó. Hiện mã mới, rồi quét.",
   "chrome.pair_ended": "Không có gì được ghép đôi. Để thử lại, hãy hiện mã mới trong Chrome.",
   "chrome.pair_match_no": "Không",

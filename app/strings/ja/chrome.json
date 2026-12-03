@@ -15,7 +15,6 @@
   "chrome.offered_title": "このChromeをペアリングしますか？",
   "chrome.only_yours": "今使っているコンピュータのChromeだけをペアリングしてください。",
   "chrome.pair": "Chromeをペアリング",
-  "chrome.pair_camera_off": "tafsはカメラを使えません。設定で許可するか、コードを入力してください。",
   "chrome.pair_code_gone": "Chromeにそのコードはもう表示されていません。新しいコードを表示してスキャンしてください。",
   "chrome.pair_ended": "何もペアリングされていません。もう一度試すには、Chromeで新しいコードを表示してください。",
   "chrome.pair_match_no": "いいえ",

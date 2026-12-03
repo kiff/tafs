@@ -1,5 +1,5 @@
 {
-  "about": "POST /v1/tafs/{id}/held-sign-in/skip, 200: the run the stopped sign-in held is skipped, and its Home item goes. Again, it's a 409. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "about": "POST /v1/tafs/{id}/held-sign-in/skip, 200: the run the stopped sign-in held is skipped, and its Home item goes. Skipping it again, once nothing is held, answers 409. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
   "answer": {
     "skipped": "2026-11-28T06:00:00.000Z"
   }

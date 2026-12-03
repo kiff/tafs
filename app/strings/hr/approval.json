@@ -58,7 +58,6 @@
   "approval.security_key.add_plug_in": "Uključite ključ da biste ga dodali.",
   "approval.security_key.add_skip": "Nemate ključ? Odobravajte na telefonu: kad ovo računalo treba vaše odobrenje, telefon traži otisak prsta ili lice.",
   "approval.security_key.add_title": "Dodajte svoj sigurnosni ključ ovom računalu",
-  "approval.security_key.add_title_optional": "Sigurnosni ključ za ovo računalo (neobavezno)",
   "approval.security_key.add_what": "Sigurnosni ključ mali je USB ključ, na primjer YubiKey, kojim odobravate na ovom računalu. Nije obavezan.",
   "approval.security_key.before": "Za to je potreban vaš sigurnosni ključ: {act}. Priključite ga, dodirnite ga i unesite njegov PIN.",
   "approval.security_key.enter_pin": "Unesite PIN svojeg sigurnosnog ključa. tafs ga traži svaki put i nikad ga ne sprema.",

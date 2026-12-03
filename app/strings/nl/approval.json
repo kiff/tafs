@@ -58,7 +58,6 @@
   "approval.security_key.add_plug_in": "Steek je sleutel erin om hem toe te voegen.",
   "approval.security_key.add_skip": "Geen sleutel? Keur dan goed op je telefoon: als deze computer je akkoord nodig heeft, vraagt je telefoon om je vingerafdruk of gezicht.",
   "approval.security_key.add_title": "Je beveiligingssleutel aan deze computer toevoegen",
-  "approval.security_key.add_title_optional": "Een beveiligingssleutel voor deze computer (optioneel)",
   "approval.security_key.add_what": "Een beveiligingssleutel is een kleine usb-sleutel, zoals een YubiKey, waarmee je op deze computer goedkeurt. Hij is optioneel.",
   "approval.security_key.before": "Hiervoor heb je je beveiligingssleutel nodig: {act}. Steek hem erin, raak hem aan en voer de pincode in.",
   "approval.security_key.enter_pin": "Voer de pincode van je beveiligingssleutel in. tafs vraagt er elke keer om en bewaart hem nooit.",

@@ -25,7 +25,6 @@
   "sign_in.pair_new_code": "Kode itu kedaluwarsa, jadi ini kode baru.",
   "sign_in.pair_no_key": "{device} ini tidak dapat menyimpan kunci, jadi tidak dapat dipasangkan. Masuk dengan KIFF sebagai gantinya.",
   "sign_in.pair_prompt": "Pasangkan {device} ini dengan ponsel Anda yang lain",
-  "sign_in.pair_start": "Masuk dengan ponsel Anda yang lain",
   "sign_in.pair_waiting": "Menunggu ponsel Anda yang lain…",
   "sign_in.relink.code_expired": "Kode kedaluwarsa sebelum disetujui di browser Anda. Coba lagi.",
   "sign_in.relink.didnt_take": "Ponsel ini masih tidak dapat menyetujui. Coba lagi, atau masuk lagi di Pengaturan.",
