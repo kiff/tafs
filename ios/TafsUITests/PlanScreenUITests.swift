@@ -28,17 +28,7 @@ final class PlanScreenUITests: TafsUITestCase {
             XCTAssertTrue(account.waitForExistence(timeout: 60), "the bar's Account")
             account.tap()
         }
-        let card = app.descendants(matching: .any)["plan-card"]
-        // Settings is a lazy list: the Plan section, below Your account and People & apps, isn't in the accessibility tree
-        // until it's scrolled to (the iPad's landscape shows fewer rows). Drag the list's side, right of the iPad's sidebar.
-        _ = card.waitForExistence(timeout: 10)
-        for _ in 0..<6 where !(card.exists && card.isHittable) {
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.75))
-                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.25)))
-            _ = card.waitForExistence(timeout: 3)
-        }
-        XCTAssertTrue(card.waitForExistence(timeout: 30), "Settings' plan card")
-        card.tap()
+        tapPlanCard(app)
         assertNoCardsHere(app)
         openCardsFromRow(app)
         assertTheCards(app)
@@ -123,11 +113,28 @@ final class PlanScreenUITests: TafsUITestCase {
             XCTAssertTrue(item.waitForExistence(timeout: 60), "Plan & usage in the sidebar")
             item.tap()
         } else {
-            app.tabBars.buttons.element(boundBy: app.tabBars.buttons.count - 1).tap()
-            let card = app.descendants(matching: .any)["plan-card"]
-            XCTAssertTrue(card.waitForExistence(timeout: 60), "Settings' plan card")
-            card.tap()
+            // The tab bar is drawn after launch: counting its buttons before it's there taps index -1.
+            let bar = app.tabBars.firstMatch
+            XCTAssertTrue(bar.waitForExistence(timeout: 60), "the tab bar")
+            bar.buttons.element(boundBy: bar.buttons.count - 1).tap()
+            tapPlanCard(app)
         }
+    }
+
+    /// Settings' plan card, scrolled to: Settings is a lazy list, and the Plan section, below Your account and People & apps,
+    /// isn't in the accessibility tree until it's shown (fewer rows show in the iPad's landscape). The drag is on the list's
+    /// side, right of the iPad's sidebar.
+    @MainActor
+    private func tapPlanCard(_ app: XCUIApplication) {
+        let card = app.descendants(matching: .any)["plan-card"]
+        _ = card.waitForExistence(timeout: 10)
+        for _ in 0..<6 where !(card.exists && card.isHittable) {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.75))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.25)))
+            _ = card.waitForExistence(timeout: 3)
+        }
+        XCTAssertTrue(card.waitForExistence(timeout: 30), "Settings' plan card")
+        card.tap()
     }
 
     /// Plan & usage draws no card: its one row is the way to them.
