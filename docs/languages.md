@@ -1,8 +1,17 @@
 # Languages
 
-tafs speaks eight languages: English, German, French, Spanish, Italian, Portuguese, Dutch and Polish.
-Someone whose phone is set to one of them uses tafs in it: every screen, every line tafs cloud and
-KIFF write, Coach's replies, and the store listing. Any other language falls back to English.
+tafs speaks 43 languages, the ones the apps ship (`app/strings/languages.json`): English, German, French,
+Spanish, Italian, Portuguese and Brazilian Portuguese, Dutch, Polish, Korean, Japanese, Estonian, Lithuanian,
+Latvian, Czech, Slovak, Slovenian, Hungarian, Romanian, Bulgarian, Croatian, Turkish, Indonesian, Vietnamese,
+Thai, Traditional Chinese, Arabic, Serbian (Latin), Albanian, Georgian, Armenian, Azerbaijani, Bengali, Hebrew,
+Catalan, Macedonian, Mongolian, Nepali, Khmer, Lao, Turkmen, Hindi and Urdu. tafs cloud has Greek's words too,
+written before the apps ship it. Someone whose phone is set to one of them uses tafs in it: every screen, every
+line tafs cloud and KIFF write, Coach's replies, and the store listing. Any other language falls back to English.
+
+tafs cloud's own lines are still being written in fifteen of them (Greek, Serbian, Albanian, Georgian, Armenian,
+Azerbaijani, Bengali, Catalan, Macedonian, Mongolian, Nepali, Khmer, Lao, Turkmen and Hindi), and a line not yet
+written there reads English (`PARTIAL_LANGUAGES` in `runtime/src/cloud/words/index.ts`). The AI consent is never one of
+them: every language writes it first, and a test fails one that doesn't.
 
 This page is the one glossary. The apps, tafs cloud, KIFF and Coach use these words and no others for
 the terms below, so a word on a button is the word in a notification, an email and Coach's reply.
@@ -32,7 +41,7 @@ the terms below, so a word on a button is the word in a notification, an email a
 - **The apps decide,** from the languages they ship: an app sends its own resolved languages as
   `Accept-Language` (up to 4, then `en`) to KIFF and tafs cloud. An app that ships only English
   sends `en` whatever the phone says, so a server's words always match the screen's.
-- **A server picks** the best of the eight by `q`, else English.
+- **A server picks** the best of the languages it speaks by `q`, else English.
 - **With no request** (an email, an alert for a scheduled run, Coach's line once a task ends), a server
   uses the person's last language, kept from their signed-in requests. English until one is seen.
 
@@ -1560,7 +1569,7 @@ screen is **"Conta"**.
   follow Brazil's rule, where 0 is singular. Coach and the tafs are told "Brazilian Portuguese (pt-BR)". What's
   kept per base language only reads the base's: a recipe's words, and kiff.dev's Terms and Privacy (`/pt/`).
 - **Which language, with a request:** the app's own resolved language, sent as `Accept-Language`
-  (above). tafs cloud passes it on, resolved to one of the eight (a regional variant with its base after it,
+  (above). tafs cloud passes it on, resolved to one of the languages it speaks (a regional variant with its base after it,
   `pt-BR, pt;q=0.9`), on every call it makes to KIFF for that request, so KIFF's words in tafs cloud's answers match; an app that sends none leaves KIFF's
   own choice. **Without one** (a push alert, a door's alert, a delivery note), each phone's: the language
   its app sent when it signed up for alerts (`POST /v1/push`), kept with it. An alert is worded once per
