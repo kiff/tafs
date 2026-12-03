@@ -424,7 +424,7 @@
       "name": "Google Play: a pack is bought on its own, whatever Play holds",
       "contract": "contracts/kiff-offering-google.json",
       "store": {
-        "owns": null,
+        "owns": "bot.tafs.solo.monthly",
         "trial": false
       },
       "tap": "credits-500",
@@ -842,7 +842,7 @@
       "name": "App Store: a pack is bought on its own, whatever the Apple Account holds",
       "contract": "contracts/kiff-offering-apple-billed-elsewhere.json",
       "store": {
-        "owns": null,
+        "owns": "bot.tafs.solo.monthly",
         "trial": false
       },
       "tap": "credits-500",

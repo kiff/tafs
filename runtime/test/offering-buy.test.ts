@@ -124,6 +124,11 @@ describe("Buying from KIFF's offering, as the apps draw and buy", () => {
       expect(mine.some((c) => removes(c, "buy") && c.expect.draw[c.tap] === "none"), `${store}: a plan without buy`).toBe(true);
       expect(mine.some((c) => removes(c, "product") && c.expect.draw[c.tap] === "none"), `${store}: a plan without a product`).toBe(true);
       expect(mine.some((c) => c.expect.tap.do === "purchase" && c.tap.startsWith("credits-")), `${store}: a pack bought`).toBe(true);
+      // A store account holding the current plan still buys a pack fresh: a pack never replaces anything.
+      if (store !== "web") {
+        expect(mine.some((c) => c.expect.tap.do === "purchase" && c.tap.startsWith("credits-") && c.store.owns !== null),
+          `${store}: a pack bought while the account holds a plan`).toBe(true);
+      }
     }
   });
 });
