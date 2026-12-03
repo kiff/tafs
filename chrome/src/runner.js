@@ -9,7 +9,7 @@
 
 import { RUN_STATES } from "./runstate.js";
 import { refuseURL, bareURL, joinRefusal, joinedRefusal, fenceDomains, SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES } from "./sites.js";
-import { HAND_MAX_MS, validWords, withoutValues } from "./hand.js";
+import { HAND_MAX_MS, checkoutOnly, validWords, withoutValues } from "./hand.js";
 
 /**
  * The run's own blank page: where its tab opens and where a refused move is sent. It loads nothing, so the guard lets
@@ -1003,6 +1003,10 @@ export class Runner {
     // The person moved the tab the run was working in (one of theirs it joined, or one of its own): nothing of that page is the
     // run's. Its next read, act or hand-over is refused, until it opens a page, in a tab of its own.
     if (run.taken.size && ["read", "act", "hand", "read_page", "find", "view"].includes(step.op)) return { error: { code: "given_back" } };
+    // A step handed to the person is theirs until Done, Not now or its 30 minutes: the run reads, looks at, opens and acts on
+    // nothing meanwhile, so what they type (a card's expiry and code that a checkout mirrors as text included) is never read.
+    // A new hand-over (it ends the open one) and close still go.
+    if (this.handOpen(run) && ["open", "read", "act", "read_page", "find", "view"].includes(step.op)) return { error: { code: "hand_open" } };
     if (step.op === "open") run.taken.clear();
     // A view act is planned from a structured read of the page as it is: an open, an act or a hand-over can move or change
     // it, so the latest one is forgotten and a view act needs a read of the page first (page_changed until then).
@@ -1108,7 +1112,9 @@ export class Runner {
       // Without what is in the fields, and without the text of an editable region: what the person typed is not the taf's.
       run.handedOver = true; // every structured read from now on leaves editables out
       const read = await this.read(run, 0, { withoutEditable: true });
-      if (read.page) page = withoutValues(read.page);
+      // On a checkout or a payment page, only the checkout's facts go back: no text at all, since a card preview can redraw what
+      // the person typed (the expiry, the security code) as the page's own text.
+      if (read.page) page = read.page.checkout || read.page.payment_frame ? checkoutOnly(read.page) : withoutValues(read.page);
     } catch {
       // The page couldn't be read back: Done still goes to the taf, with no page, and it reads again.
     }

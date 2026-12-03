@@ -889,7 +889,7 @@ test("the person typing in the page doesn't pause the run while a step is handed
   const { r, hand, tab } = await handing();
   await r.handle(step(hand()));
   r.ownerInput(tab());
-  assert.ok((await r.handle(step({ id: "r1", op: "read" }))).page, "typing was what was asked");
+  assert.equal((await r.handle(step({ id: "r1", op: "read" }))).error.code, "hand_open", "typing was what was asked, and isn't read meanwhile");
   await r.answerHand("run_1", "done");
   r.ownerInput(tab());
   assert.equal((await r.handle(step({ id: "r2", op: "read" }))).error.code, "paused_by_owner", "a touch after the answer pauses as before");
@@ -926,6 +926,49 @@ test("Done reads the page back without what is in its fields; Not now says no; e
   assert.deepEqual(answers[1], { hand: "h2", outcome: "declined", page: null });
   assert.equal((await r.answerHand("run_1", "maybe")).error.code, "no_hand");
   assert.equal((await r.answerHand("run_x", "done")).error.code, "no_hand");
+});
+
+test("while a step is handed to the person the run reads, looks, opens and acts on nothing; a new hand-over and close still go", async () => {
+  const { r, hand } = await handing();
+  await r.handle(step(hand()));
+  const steps = {
+    read: { id: "s1", op: "read" },
+    read_page: { id: "s2", op: "read_page" },
+    find: { id: "s3", op: "find", query: "total" },
+    view: { id: "s4", op: "view" },
+    act: { id: "s5", op: "act", read_id: "rd_h", act: { kind: "click", ref: "c1" } },
+    open: { id: "s6", op: "open", url: "https://shop.example/elsewhere" },
+  };
+  for (const [op, s] of Object.entries(steps)) assert.equal((await r.handle(step(s))).error.code, "hand_open", op);
+  assert.equal((await r.handle(step(hand({ id: "h2" })))).handed, true, "a new hand-over still goes (it ends the open one)");
+  await r.answerHand("run_1", "done");
+  assert.ok((await r.handle(step({ id: "s7", op: "read" }))).page, "after Done the run reads again");
+});
+
+test("Done on a checkout answers its facts only: no text, no fields, nothing a card preview copied from what was typed", async () => {
+  const CHECKOUT = { ...FILLED, text: "Card ending 4242, expires 12/29, security code 123. Total EUR 49.00", checkout: { lines: [{ label: "Solo Plus", amount: "49.00", qty: 1 }], total: "49.00", currency: "EUR" } };
+  const c = fakeChrome({ page: CHECKOUT });
+  const answers = [];
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => 1_000_000, onHandAnswer: (a) => answers.push(a) });
+  await r.handle(step());
+  await r.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Pay with your card, then tap Done" } }));
+  await r.answerHand("run_1", "done");
+  const page = answers[0].page;
+  assert.deepEqual(page.checkout, CHECKOUT.checkout, "the checkout's lines, total and currency");
+  assert.equal(page.checkout_only, true);
+  assert.equal(page.text, "");
+  assert.deepEqual(page.fields, []);
+  assert.deepEqual(page.controls, []);
+  assert.ok(!JSON.stringify(page).includes("12/29") && !JSON.stringify(page).includes("123."), "nothing of what was typed");
+  // A payment frame with no checkout read is the same.
+  const framed = fakeChrome({ page: { ...FILLED, text: "CVC 123", payment_frame: true } });
+  const more = [];
+  const r2 = new Runner({ chrome: framed, sleep, paired: () => paired, now: () => 1_000_000, onHandAnswer: (a) => more.push(a) });
+  await r2.handle(step());
+  await r2.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Pay, then tap Done" } }));
+  await r2.answerHand("run_1", "done");
+  assert.equal(more[0].page.text, "");
+  assert.equal(more[0].page.payment_frame, true);
 });
 
 test("a new hand-over ends the one still open as declined, and Stop ends it too", async () => {

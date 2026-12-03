@@ -31,6 +31,18 @@ export function withoutValues(page) {
   return { ...rest, fields: (Array.isArray(fields) ? fields : []).map(({ value, ...field }) => field) }; // eslint-disable-line no-unused-vars
 }
 
+/**
+ * Done's read of a checkout or a payment page: its address, its title, and the checkout's lines, total and currency as the
+ * extension read them (`page.checkout`), with `payment_frame` when the page has one. No text, no fields, no controls: nothing a
+ * card preview could have copied from what the person typed.
+ */
+export function checkoutOnly(page) {
+  const out = { read_id: page.read_id, url: page.url, title: page.title, text: "", fields: [], controls: [], checkout_only: true };
+  if (page.checkout) out.checkout = page.checkout;
+  if (page.payment_frame) out.payment_frame = true;
+  return out;
+}
+
 /** The message that gives planque the person's answer, signed by this Chrome's key over `{hand, outcome, page?}`. */
 export async function handMessage(privateKey, { hand, outcome, page = null }) {
   const body = { hand, outcome, ...(page ? { page } : {}) };

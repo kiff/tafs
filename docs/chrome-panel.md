@@ -69,6 +69,12 @@ it over and carries on after.
   **values** of every field the person filled: any input, select or editable, not only those a pattern would mask. The taf
   learns only that each is filled. A card number or a one-time code never reaches the taf, KIFF or planque, even masked.
   **Not now** answers the hand-over as declined.
+- **On a checkout or a payment page, Done answers its facts only:** the address, the title, and the checkout's lines,
+  total and currency as the extension read them, with no text, fields or controls (`checkout_only`). A card preview can
+  redraw what the person typed (the expiry, the security code) as the page's own text, so none of the text goes.
+- **While a step is handed to the person, the run reads and does nothing on its own:** a read, a find, a look, an act or
+  an open answers `hand_open` until Done, Not now or the 30 minutes. A new hand-over (which ends the open one) and close
+  still go.
 - A hand-over never approves anything held. A held step is still a card (below).
 
 ## Approving in the panel
