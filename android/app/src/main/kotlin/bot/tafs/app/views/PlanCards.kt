@@ -109,7 +109,7 @@ internal fun cardSlot(plan: OfferItem, offering: Offering, products: Map<String,
  * (vectors/plan-cards.json's `everything_in`).
  */
 internal fun builds(plan: OfferItem, before: OfferItem): Boolean {
-  if (before.included.isEmpty() || before.line.isBlank()) return false
+  if (before.included.isEmpty() || before.line.isEmpty()) return false
   val missing = before.included.filter { it !in plan.included }
   return missing.size <= 1 && missing.all { it.startsWith(before.line) }
 }

@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import bot.tafs.app.app.AppState
@@ -19,6 +20,8 @@ import bot.tafs.app.kiff.Offering
 import bot.tafs.app.model.Res
 import bot.tafs.app.views.AccountActions
 import bot.tafs.app.views.PLAN_CARDS
+import bot.tafs.app.views.PLANS_READ_AGAIN
+import bot.tafs.app.views.PLANS_UNREAD
 import bot.tafs.app.views.SOLO_GIVES
 import bot.tafs.app.views.USAGE_PLAN_ROW
 import bot.tafs.app.views.UsageSheet
@@ -49,14 +52,24 @@ class PlanScreenTest {
     Offering.serializer(), KiffClient.json.parseToJsonElement(File("../../contracts/$name.json").readText()).jsonObject["answer"]!!,
   )
 
+  /** On Solo, where KIFF's balance offers a change of plan (`tiers`) and the store is read: the plans row shows, as on iOS. */
+  private val onSolo = KiffClient.json.decodeFromString(
+    bot.tafs.app.kiff.Balance.serializer(),
+    """{"balance":{"state":"ok","words":"Solo","buy":{"solo":false,"tiers":true,"packs":true}},"plan_line":"Solo"}""",
+  )
+  private val storeUsage = KiffClient.json.decodeFromString(
+    bot.tafs.app.kiff.Usage.serializer(),
+    """{"plan":"solo","can_add_tasks":true,"store":{"app_account_token":"acct_1","google_solo_product":"solo_monthly","packs":[]}}""",
+  )
   private val state = AppState(
-    mode = Mode.kiff, playBilling = true, storeLoaded = true,
+    mode = Mode.kiff, playBilling = true, storeLoaded = true, usage = storeUsage, balance = onSolo,
     storeProducts = mapOf("bot.tafs.soloplus.monthly" to StoreProduct("bot.tafs.soloplus.monthly", "Solo Plus", "$49.99")),
   )
-  private val actions = AccountActions(halt = {}, refreshHalt = {}, resumeHalt = { false }, refreshUsage = {})
+  private var reads = 0
+  private val actions = AccountActions(halt = {}, refreshHalt = {}, resumeHalt = { false }, refreshUsage = { reads++ })
 
-  private fun show(o: Offering, startOnPlans: Boolean = false) {
-    compose.setContent { TafsTheme { UsageSheet(state, actions, PlanAndReady(offering = o), startOnPlans = startOnPlans) {} } }
+  private fun show(o: Offering?, startOnPlans: Boolean = false, error: String? = null, s: AppState = state) {
+    compose.setContent { TafsTheme { UsageSheet(s, actions, PlanAndReady(offering = o, offeringError = error), startOnPlans = startOnPlans) {} } }
     compose.waitForIdle()
   }
 
@@ -80,6 +93,44 @@ class PlanScreenTest {
     show(offering("kiff-offering-google"), startOnPlans = true)
     compose.onNodeWithTag(PLAN_CARDS).assertIsDisplayed()
     compose.onAllNodesWithTag(USAGE_PLAN_ROW).assertCountEquals(0)
+    // The screen's title is Choose a plan, as on iOS, whatever the row said.
+    compose.onAllNodesWithText("Choose a plan").assertCountEquals(1)
+  }
+
+  /** The row comes from the usage answer: where KIFF's balance offers neither a plan nor a change of plan, there's no row. */
+  @Test fun noPlanOfferedNoRow() {
+    val nothing = KiffClient.json.decodeFromString(
+      bot.tafs.app.kiff.Balance.serializer(),
+      """{"balance":{"state":"ok","words":"Max","buy":{"solo":false,"tiers":false,"packs":true}},"plan_line":"Max"}""",
+    )
+    show(offering("kiff-offering-google"), s = state.copy(balance = nothing))
+    compose.onAllNodesWithTag(USAGE_PLAN_ROW).assertCountEquals(0)
+  }
+
+  /** The offering not read yet: the row still shows, and the plans screen draws a spinner in the cards' place, never an older page. */
+  @Test fun beforeTheOfferingIsReadThePlansScreenWaits() {
+    show(null)
+    compose.onNodeWithTag(USAGE_PLAN_ROW).assertTextContains("Choose a plan", substring = true).performClick()
+    compose.waitForIdle()
+    compose.onNodeWithTag(PLANS_UNREAD).assertIsDisplayed()
+    compose.onAllNodesWithTag(PLAN_CARDS).assertCountEquals(0)
+    compose.onAllNodesWithTag(PLANS_READ_AGAIN).assertCountEquals(0)
+  }
+
+  /** A read that failed says why, with Read again; over plans already read, it says so above them and keeps them. */
+  @Test fun aFailedReadSaysWhyWithReadAgain() {
+    show(null, startOnPlans = true, error = "Plans couldn't be read.")
+    compose.onNodeWithText("Plans couldn't be read.").assertIsDisplayed()
+    val before = reads
+    compose.onNodeWithTag(PLANS_READ_AGAIN).performClick()
+    compose.waitForIdle()
+    assert(reads == before + 1) { "Read again read nothing" }
+  }
+
+  @Test fun aFailedRefreshKeepsThePlansAlreadyRead() {
+    show(offering("kiff-offering-google"), startOnPlans = true, error = "Plans couldn't be read.")
+    compose.onNodeWithTag(PLANS_READ_AGAIN).assertIsDisplayed()
+    compose.onNodeWithTag(PLAN_CARDS).assertIsDisplayed()
   }
   /** The plan list is for whoever manages billing (every app): anyone else gets Plan & usage's own lines and never a card. */
   @Test fun someoneWhoDoesntManageBillingGetsNoPlanList() {

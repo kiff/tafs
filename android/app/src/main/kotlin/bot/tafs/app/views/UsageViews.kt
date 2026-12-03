@@ -56,9 +56,21 @@ import bot.tafs.app.model.shortTime
 
 const val USAGE_PLAN_ROW = "usage.plan-row"
 
-/** The row's label: Change plan where the account is on one of KIFF's plans, Choose a plan where it's on none. */
-internal fun planRowLabel(offering: bot.tafs.app.kiff.Offering): String =
-  if (offering.plans.any { it.current }) Words.Usage.changePlan else Words.Usage.choosePlan
+const val PLANS_UNREAD = "plans.unread"
+const val PLANS_READ_AGAIN = "plans.read-again"
+
+/** The row's label: Change plan where the account is on one of KIFF's plans, Choose a plan where it's on none (or before a read). */
+internal fun planRowLabel(offering: bot.tafs.app.kiff.Offering?): String =
+  if (offering?.plans?.any { it.current } == true) Words.Usage.changePlan else Words.Usage.choosePlan
+
+/**
+ * Whether Plan & usage draws the plans row, from the usage answer as iOS has it: KIFF's balance offers a plan (`solo`) or a change
+ * of plan (`tiers`) and the store is read; for whoever manages billing. The offering's own read decides only what the plans
+ * screen draws (its cards, or why they aren't there).
+ */
+internal fun plansRow(state: AppState): Boolean =
+  state.mode == Mode.kiff && state.managesBilling && state.usage?.store != null &&
+    state.balance?.balance?.let { it.offers("solo") || it.offers("tiers") } == true
 
 /**
  * Plan & usage, from Settings (docs/accounts.md#in-the-apps): one job, your plan and what it used. The balance in tafs cloud's
@@ -82,10 +94,10 @@ fun UsageSheet(
   // KIFF's offering (app 1.2), for whoever manages billing: the plan list is theirs on every app, and anyone else reads Plan &
   // usage's own lines (who bills, Ask an admin) and never a card. A KIFF without it, or with no plan listed, keeps the plan rows.
   val kiffPlans = planAndReady.offering?.takeIf { state.mode == Mode.kiff && it.plans.isNotEmpty() }
-  val offering = kiffPlans?.takeIf { state.managesBilling }
+  val row = plansRow(state)
   var plansOpen by remember { mutableStateOf(startOnPlans) }
-  if (plansOpen && offering != null) {
-    PlansScreen(state, actions, offering, planRowLabel(offering), onClose = { plansOpen = false })
+  if (plansOpen && row) {
+    PlansScreen(state, actions, planAndReady, onClose = { plansOpen = false })
     return
   }
 
@@ -96,19 +108,19 @@ fun UsageSheet(
     }
     BalancePanel(state, actions)
     val usage = state.usage
-    if (offering != null) Panel {
+    if (row) Panel {
       Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).tapping { plansOpen = true }.testTag(USAGE_PLAN_ROW),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        Text(planRowLabel(offering), style = scaled(16, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.weight(1f))
+        Text(planRowLabel(planAndReady.offering), style = scaled(16, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.weight(1f))
         Text("›", style = scaled(20, color = Theme.dim))
       }
-    } else if (state.mode == Mode.kiff) usage?.let { PlansPanel(it, state.managesBilling, state, actions) }
+    } else if (state.mode == Mode.kiff && (kiffPlans == null || !state.managesBilling)) usage?.let { PlansPanel(it, state.managesBilling, state, actions) }
     // Only whoever manages billing buys here: KIFF credits a Google purchase only for them (anyone else's would be charged by
     // Google and refused by KIFF), so the app doesn't rest on the balance's offer alone. Where KIFF lists plans, Solo is bought
     // from the cards and never from the old Start Solo button.
-    if (usage != null && state.offersPurchases && state.managesBilling) BuyPanel(usage, state, actions, soloInCards = kiffPlans != null)
+    if (usage != null && state.offersPurchases && state.managesBilling) BuyPanel(usage, state, actions, soloInCards = row || kiffPlans != null)
     if (state.mode == Mode.kiff) usage?.let { UsageWords.billingLine(it) }?.let { line ->
       Panel {
         Text(line, style = scaled(15, color = Theme.ink))
@@ -490,12 +502,19 @@ const val PLANS_RESTORE = "plans.restore"
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun PlansScreen(state: AppState, actions: AccountActions, offering: bot.tafs.app.kiff.Offering, title: String, onClose: () -> Unit) {
+internal fun PlansScreen(state: AppState, actions: AccountActions, planAndReady: bot.tafs.app.app.PlanAndReady, onClose: () -> Unit) {
   val scope = rememberCoroutineScope()
   val uri = LocalUriHandler.current
-  UsageFrame(title, onClose) {
-    PlanCards(offering, state.storeProducts, state.buying, buys = state.managesBilling && state.offersPurchases, onBuy = { scope.launch { actions.buyOffered(it.id) } })
-    offering.plans.mapNotNull { it.product }.forEach { PurchaseNoteLine(state, it, actions) }
+  val offering = planAndReady.offering
+  UsageFrame(Words.Usage.choosePlan, onClose) {
+    if (offering == null || offering.plans.isEmpty()) {
+      PlansUnread(planAndReady, actions)
+    } else {
+      // A refresh that failed keeps these plans, and says so above them, with Read again.
+      if (planAndReady.offeringError != null) PlansUnread(planAndReady, actions)
+      PlanCards(offering, state.storeProducts, state.buying, buys = state.managesBilling && state.offersPurchases, onBuy = { scope.launch { actions.buyOffered(it.id) } })
+      offering.plans.mapNotNull { it.product }.forEach { PurchaseNoteLine(state, it, actions) }
+    }
     state.usage?.store?.noRollover?.let { Text(it, style = scaled(13, color = Theme.soft)) }
     if (state.restoreShown || state.buying == PurchaseNote.RESTORE) Text(
       if (state.buying == PurchaseNote.RESTORE) Words.Usage.restoring else Words.Usage.restorePurchases,
@@ -506,6 +525,34 @@ internal fun PlansScreen(state: AppState, actions: AccountActions, offering: bot
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
       Text(bot.tafs.app.model.Legal.label(Words.Settings.terms), style = scaled(13, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.tapping { uri.openUri(bot.tafs.app.model.Legal.terms()) }.padding(vertical = 6.dp))
       Text(bot.tafs.app.model.Legal.label(Words.Settings.privacyPolicy), style = scaled(13, FontWeight.SemiBold, Theme.amberText), modifier = Modifier.tapping { uri.openUri(bot.tafs.app.model.Legal.privacy()) }.padding(vertical = 6.dp))
+    }
+  }
+}
+
+/**
+ * In the plan cards' place when there are none to draw, as iOS's PlansUnread: KIFF's own line when its offering lists no plan here
+ * (`words.none`); why the read failed, with Read again; or, before the first read ends, a spinner. Never an older plan page.
+ */
+@Composable
+internal fun PlansUnread(planAndReady: bot.tafs.app.app.PlanAndReady, actions: AccountActions) {
+  val scope = rememberCoroutineScope()
+  var reading by remember { mutableStateOf(false) }
+  val offering = planAndReady.offering
+  val why = planAndReady.offeringError
+  Panel(Modifier.testTag(PLANS_UNREAD)) {
+    when {
+      offering != null && offering.plans.isEmpty() && why == null ->
+        offering.words.none?.let { Text(it, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(PLAN_CARDS_NONE)) }
+      why != null -> {
+        Text(why, style = scaled(14, color = Theme.no))
+        Text(
+          Words.Usage.readAgain,
+          style = scaled(14, FontWeight.SemiBold, Theme.amberText),
+          modifier = Modifier.tapping(enabled = !reading) { reading = true; scope.launch { try { actions.refreshUsage() } finally { reading = false } } }
+            .padding(vertical = 6.dp).testTag(PLANS_READ_AGAIN),
+        )
+      }
+      else -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = Theme.dim)
     }
   }
 }

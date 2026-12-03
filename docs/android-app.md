@@ -249,9 +249,14 @@ rows as before (`PlansPanel`), and anyone else reads Plan & usage's own lines (w
   purchase only for them, so anyone else's would be charged by Google and refused by KIFF. Where KIFF lists plans, Solo
   is chosen from the cards, never from the old Start Solo button (`PlanScreenTest`).
 - **Plan & usage keeps one job:** the balance, one **Change plan** row (on one of KIFF's plans) or **Choose a plan** row
-  (on none, `planRowLabel`), the packs, who bills and the credits used. The row opens the plans screen, and its back
-  returns to Plan & usage. A "Choose a plan" from Coach, a taf's chat or Get tafs ready opens the plans screen straight
-  away (`UsageSheet`'s `startOnPlans`).
+  (on none, or before the offering is read: `planRowLabel`), the packs, who bills and the credits used. The row shows from
+  the usage answer, as on iOS (`plansRow`): KIFF's balance offers a plan (`solo`) or a change of plan (`tiers`), the store
+  is read, and the person manages billing. It opens the plans screen, titled **Choose a plan**, and its back returns to
+  Plan & usage. A "Choose a plan" from Coach, a taf's chat or Get tafs ready opens the plans screen straight away
+  (`UsageSheet`'s `startOnPlans`).
+- **With no cards to draw** (`PlansUnread`, as iOS's): KIFF's `words.none` where its offering lists no plan; why the read
+  failed, with **Read again** (`PlanAndReady.offeringError`); or a spinner before the first read ends. A refresh that
+  failed over plans already read says so above them and keeps them. Never an older plan page.
 - **One column of full-width cards**, a single list, as on the iPhone and iPad: each card shows its name and who it's
   for, then Play's price for this person with its period, then its slot, then its lines. There's no bar, no badge, no
   outline, no price per credits and no "Cancel anytime".
