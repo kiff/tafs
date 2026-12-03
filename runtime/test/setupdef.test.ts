@@ -183,7 +183,7 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("never turn an AI cost into credits or euros");
     expect(flat).toContain("a run that failed on our side, aren't counted. A run whose call KIFF refused still used its AI, so it counts");
     // Packs are sold once Solo runs, where taf_offering says; the First month pack is on Google Play only.
-    expect(flat).toContain("add credits on Solo and never expire, once Solo runs");
+    expect(flat).toContain("add credits on Solo, are bought once Solo runs, and never expire");
     expect(flat).toContain("Their sizes and prices are the ones taf_offering answers");
     expect(flat).toContain("The First month pack is bought once per account, on Google Play only");
     expect(flat).not.toContain("on iPhone and iPad, not yet");

@@ -995,7 +995,7 @@ export const sl: Words = {
   cts_taf_estimate_why: "Bere zagone vaših tafov in vaš paket.",
   cts_taf_offering: "Preberi naročnine",
   cts_taf_offering_does: "Prebere naročnine in pakete, ki jih lahko kupi vaš račun, in kje se kupi vsak, da pove, koliko stanejo. Ničesar ne kupi.",
-  cts_taf_offering_why: "Bere vaš paket in kaj lahko kupite.",
+  cts_taf_offering_why: "Bere vašo naročnino in kaj lahko kupite.",
   cts_web_read: "Preberi javno stran",
   cts_web_read_does: "Prebere eno javno spletno stran, na primer dokumentacijo aplikacije ali njen objavljeni opis API-ja, da jo poveže pravilno. Samo javne strani, nič prijavljenega.",
   cts_web_read_why: "Bere le to, kar lahko kdorkoli odpre na spletu.",
