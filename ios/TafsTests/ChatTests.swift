@@ -549,6 +549,20 @@ final class ChatTests: XCTestCase {
         XCTAssertNil(AppModel.planNeeded(TafsCloud.refusal(503, Data(#"{"error":"down","code":"no_plan"}"#.utf8))))
     }
 
+    /// The no-plan card says only tafs cloud's words, with Choose a plan and Not now: Solo's line stays under Solo's row
+    /// in Plan & usage, where it's true, and isn't drawn in the chat's card.
+    func testTheNoPlanCardDrawsNoSoloLine() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs")
+        let components = try String(contentsOf: root.appendingPathComponent("Design/Components.swift"), encoding: .utf8)
+        let start = try XCTUnwrap(components.range(of: "struct PlanPrompt: View {"))
+        let end = components.range(of: "\nstruct ", range: start.upperBound..<components.endIndex)?.lowerBound ?? components.endIndex
+        let card = String(components[start.upperBound..<end])
+        XCTAssertTrue(card.contains("Words.Usage.choosePlan"))
+        XCTAssertFalse(card.contains("tafsKiffOnePersonEvery"), "no Solo line in the card")
+        let plans = try String(contentsOf: root.appendingPathComponent("Views/PlanViews.swift"), encoding: .utf8)
+        XCTAssertTrue(plans.contains("Words.Billing.tafsKiffOnePersonEvery"), "still under Solo's row")
+    }
+
     /// The 755 retest: after Not sent for writing too fast, the warning stayed under every
     /// message that went through after it. A message that goes through takes it away.
     func testAWarningForWritingTooFastGoesOnceAMessageGoesThrough() async throws {
