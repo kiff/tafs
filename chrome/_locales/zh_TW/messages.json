@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "讓您的 taf 在您自己的 Chrome 中工作，只限您允許的網站。每個有風險的步驟都會等您在手機上核准。" },
+  "name": { "message": "tafs for Chrome：搭配 tafs App 的 AI 代理" },
+  "description": { "message": "tafs App 的配套擴充功能。需要您手機上的 tafs App、tafs 帳戶和方案。" },
   "pair_title": { "message": "將這個 Chrome 與您的手機配對" },
   "pair_qr_body": { "message": "在手機上開啟 tafs，然後前往「帳號 › Chrome › 配對 Chrome」，掃描這個代碼。" },
   "pair_qr_typed_body": { "message": "在手機上開啟 tafs，然後前往「帳號 › Chrome › 配對 Chrome」，選擇「改為輸入代碼」，再輸入這個代碼。" },

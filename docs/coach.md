@@ -617,8 +617,9 @@ the phone already checks covers it. Before the owner approves:
   probation and a vendor that isn't pinned are in amber.
 
 **Approve** waits until the words are on screen, and approving signs `kiff_profile`
-(`profile_sha256`, `words_sha256`) into planque's approve body, so one signature covers the
-connection, the profile and the words. Words that don't check out are said ("KIFF's words for
+(`profile_sha256`, `words_sha256`, and `words_lang` when the words were read in a language other
+than English, `?lang=`) into planque's approve body, so one signature covers the connection, the
+profile and the words in the language shown. Words that don't check out are said ("KIFF's words for
 this connection don't check out…"), and nothing can be approved. The words are read once per
 profile, not per connection: tools added to an approved connection change its profile under the
 same grant id, so the words read for the earlier profile aren't shown or signed, and the new
@@ -822,7 +823,12 @@ tools are `to_give` (`coachToolsStep` in `coach.ts`):
   draft's own agent as subject, the gateway domain, `on_exceed` owner or refuse with a hold's expiry only on owner, grants of an
   action alone, exactly one count a calendar day with a whole limit). On a mismatch there's no button, and the step says it
   changed. The model holds the rule too: Start and a later approval sign nothing that doesn't match, whatever the screen drew,
-  and a later approval compares only the tools `in_draft`. The phone signs the very requests it read and showed, with no second
+  and a later approval compares only the tools `in_draft`. **The tools batch signed with it is held to the step too**
+  (`CardStepCheck.batchMatches`, as the iPhone's): each connection one of the step's tools (its `name` the tool's), `url` and
+  `audience` both `/v1/mcp` at the address the app reads tafs cloud at (`TafsCloud.mcpUrl`), `control: true`, `mode: verify`,
+  only the keys tafs cloud writes (`read_only` and `replace` only as true); anything else, a tool twice or an empty batch, and
+  Start signs nothing and says the step changed. A later Give holds its batch the same way once tafs cloud marks the step
+  (`CoachTools.batchSigns`). The phone signs the very requests it read and showed, with no second
   read. **Coach's Cards are signed only as KIFF's preview words them** (`CoachCardDraft.unworded`, the iPhone's
   `KIFFClient.cardsUnworded`; `CoachStartTest`, `CoachStartTogetherTest`): Start isn't offered and Give signs nothing, the
   tools batch included, when fewer Cards are drawn with KIFF's lines than the body carries, when a Card that opens a category

@@ -1,0 +1,1 @@
+- Android: after a step you confirm (Coach's Start, a connection's Cards, a version's Card), the app sets up KIFF's alert target when tafs cloud keeps none, so a paused task hears your answer even if no phone turned alerts on, as on iPhone.

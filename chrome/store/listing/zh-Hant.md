@@ -1,12 +1,14 @@
 # Chinese (Traditional) (`zh-Hant`)
 
-**Name:** tafs
+**Name:** tafs for Chrome：搭配 tafs App 的 AI 代理
 
-**Short description** (53 of 132 characters):
+**Short description** (45 of 132 characters):
 
-讓您的 taf 在您自己的 Chrome 中工作，只限您允許的網站。每個有風險的步驟都會等您在手機上核准。
+tafs App 的配套擴充功能。需要您手機上的 tafs App、tafs 帳戶和方案。
 
 **Long description:**
+
+tafs App 的配套擴充功能。需要您手機上的 tafs App、tafs 帳戶和方案。
 
 Chrome 版 tafs 讓您的 taf 在您自己的 Chrome 中工作，只限您允許的網站。每個有風險的步驟都會等您在手機上核准。
 

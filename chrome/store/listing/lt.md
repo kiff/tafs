@@ -1,12 +1,14 @@
 # Lithuanian (`lt`)
 
-**Name:** tafs
+**Name:** tafs, skirta Chrome: jūsų DI agentai su programėle tafs
 
-**Short description** (121 of 132 characters):
+**Short description** (85 of 132 characters):
 
-Leiskite savo tafs dirbti jūsų Chrome, tik leidžiamose svetainėse. Rizikingi žingsniai laukia jūsų patvirtinimo telefone.
+Programėlės tafs palydovas. Reikia programėlės tafs telefone, tafs paskyros ir plano.
 
 **Long description:**
+
+Programėlės tafs palydovas. Reikia programėlės tafs telefone, tafs paskyros ir plano.
 
 „tafs“ skirta „Chrome“ leidžia jūsų tafs dirbti jūsų pačių „Chrome“, tik jūsų leidžiamose svetainėse. Kiekvienas rizikingas žingsnis laukia jūsų patvirtinimo telefone.
 
