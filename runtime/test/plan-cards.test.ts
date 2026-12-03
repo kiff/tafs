@@ -66,7 +66,7 @@ function cards(a: Answer, draw: Record<string, string>, priced?: string[], noPer
     const web = a.store === "web";
     // A price is drawn only with its period: KIFF's words.per_month, else (in a store's channel) the store's own.
     const period = !!a.words?.per_month || (!web && !noPeriod.includes(p.product ?? ""));
-    const sold = web || priced === undefined || priced.includes(p.product ?? "");
+    const sold = web || (!!p.product && (priced === undefined || priced.includes(p.product)));
     if (d === "current") slot = "current";
     else if (d === "choose") slot = sold && period ? "choose" : "not_priced";
     else if (a.billed_by !== undefined && a.billed_by !== biller && a.words?.billed_elsewhere) slot = "billed_elsewhere";
