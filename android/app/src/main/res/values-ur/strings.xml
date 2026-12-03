@@ -523,6 +523,7 @@
     <string name="chat_delete">حذف کریں</string>
     <string name="chat_edit">ایڈٹ کریں</string>
     <string name="chat_edit_and_send">ایڈٹ کر کے بھیجیں</string>
+    <string name="chat_empty_cardless">%1$s سے پوچھیں کہ اس نے کیا کیا، یا اسے کہیں کہ مختلف طرح سے کیا کرے۔ جب آپ اسے آزما رہے ہوں، KIFF اس کی ہر کوشش کردہ کارروائی رد کرتا ہے، اور کچھ نہیں بھیجا جاتا۔</string>
     <string name="chat_empty_named">%1$s سے پوچھیں کہ اس نے کیا کیا، یا اسے کہیں کہ مختلف طرح سے کیا کرے۔ وہ اپنے Card کے اندر رہتا ہے۔ جس کال پر اسے آپ کی منظوری چاہیے، چیٹ یا مقررہ رن سے، وہ بھی یہاں دکھائی دیتی ہے۔</string>
     <string name="chat_empty_unnamed">اس سے پوچھیں کہ اس نے کیا کیا، یا اسے کہیں کہ مختلف طرح سے کیا کرے۔ وہ اپنے Card کے اندر رہتا ہے۔ جس کال پر اسے آپ کی منظوری چاہیے، چیٹ یا مقررہ رن سے، وہ بھی یہاں دکھائی دیتی ہے۔</string>
     <string name="chat_export_not_what_tafs_cloud">ایکسپورٹ وہ نہیں ہے جو tafs cloud بھیجتا ہے۔</string>
@@ -2773,6 +2774,7 @@
     <string name="version_first_only">ابھی تک ایک ورژن۔ جب آپ اسے بہتر بنائیں گے تو ہر تبدیلی یہاں رکھی جائے گی۔</string>
     <string name="version_go_back">واپس جائیں</string>
     <string name="version_go_back_body">ورژن %1$s کا آزمائشی Card فوراً رک جاتا ہے، اور یہ چیٹ حذف ہو جاتی ہے۔ %2$s جیسا ہے ویسا کام کرتا رہتا ہے۔</string>
+    <string name="version_go_back_body_cardless">ورژن %1$s کی آزمائش فوراً رک جاتی ہے، اور یہ چیٹ حذف ہو جاتی ہے۔ %2$s جیسا ہے ویسا کام کرتا رہتا ہے۔</string>
     <string name="version_go_back_title">لائیو ورژن پر واپس جائیں؟</string>
     <string name="version_guide_give_task">اسے ایسا کام دیں جو اس تبدیلی کو استعمال کرے، جیسے آپ لائیو %1$s کو دیتے۔</string>
     <string name="version_guide_install_or_back">انسٹال اسے لائیو ورژن بناتا ہے؛ واپس جائیں آزمائش ختم کرتا ہے۔</string>
@@ -2782,6 +2784,7 @@
     <string name="version_guide_whats_new">نیا کیا ہے: %1$s</string>
     <string name="version_install">انسٹال کریں</string>
     <string name="version_install_body">ورژن %1$s اپنے Card کے ساتھ لائیو ورژن بن جاتا ہے۔ یہ چیٹ حذف ہو جاتی ہے۔</string>
+    <string name="version_install_body_cardless">ورژن %1$s لائیو ورژن بن جاتا ہے۔ یہ چیٹ حذف ہو جاتی ہے۔</string>
     <string name="version_install_this">یہ ورژن انسٹال کریں</string>
     <string name="version_install_title">ورژن %1$s انسٹال کریں؟</string>
     <string name="version_install_unconfirmed">ورژن %1$s کی انسٹالیشن مکمل نہیں ہوئی: KIFF نے اس کے Card کی تصدیق نہیں کی۔ %2$s جب تک آپ اسے مکمل یا منسوخ نہ کریں آپ کا taf نہیں چلتا۔</string>

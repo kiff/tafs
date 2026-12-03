@@ -15,6 +15,7 @@
   "chat.delete": "Xóa",
   "chat.edit": "Sửa",
   "chat.edit_and_send": "Sửa và gửi",
+  "chat.empty_cardless": "Hãy hỏi {taf} nó đã làm gì, hoặc bảo nó làm khác đi. Trong lúc bạn thử, KIFF từ chối mọi hành động mà nó thử, và không có gì được gửi.",
   "chat.empty_named": "Hãy hỏi {taf} nó đã làm gì, hoặc bảo nó làm khác đi. Nó luôn ở trong Card của mình. Một lượt gọi cần bạn phê duyệt, từ một cuộc trò chuyện hay một lượt chạy theo lịch, cũng hiện ở đây.",
   "chat.empty_unnamed": "Hãy hỏi nó đã làm gì, hoặc bảo nó làm khác đi. Nó luôn ở trong Card của mình. Một lượt gọi cần bạn phê duyệt, từ một cuộc trò chuyện hay một lượt chạy theo lịch, cũng hiện ở đây.",
   "chat.export_not_what_tafs_cloud": "Bản xuất này không phải thứ tafs cloud gửi.",

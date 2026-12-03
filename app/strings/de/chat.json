@@ -15,6 +15,7 @@
   "chat.delete": "Löschen",
   "chat.edit": "Bearbeiten",
   "chat.edit_and_send": "Bearbeiten und senden",
+  "chat.empty_cardless": "Frag {taf}, was er getan hat, oder sag ihm, was er anders machen soll. Während du ihn testest, lehnt KIFF jede Aktion ab, die er versucht, und nichts wird gesendet.",
   "chat.empty_named": "Frag {taf}, was er getan hat, oder sag ihm, was er anders machen soll. Er bleibt innerhalb seiner Card. Ein Aufruf, den du genehmigen musst, aus einem Chat oder einem geplanten Lauf, erscheint auch hier.",
   "chat.empty_unnamed": "Frag ihn, was er getan hat, oder sag ihm, was er anders machen soll. Er bleibt innerhalb seiner Card. Ein Aufruf, den du genehmigen musst, aus einem Chat oder einem geplanten Lauf, erscheint auch hier.",
   "chat.export_not_what_tafs_cloud": "Der Export entspricht nicht dem, was tafs cloud sendet.",

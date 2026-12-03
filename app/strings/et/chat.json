@@ -15,6 +15,7 @@
   "chat.delete": "Kustuta",
   "chat.edit": "Muuda",
   "chat.edit_and_send": "Muuda ja saada",
+  "chat.empty_cardless": "Küsi tafilt {taf}, mida see tegi, või ütle, mida teha teisiti. Proovimise ajal keeldub KIFF igast toimingust, mida see proovib, ja midagi ei saadeta.",
   "chat.empty_named": "Küsi tafilt {taf}, mida see tegi, või ütle, mida teha teisiti. See jääb oma Cardi piiresse. Siin on ka päring, mille see vajab sinult kinnitamiseks, olgu vestlusest või ajastatud käivitusest.",
   "chat.empty_unnamed": "Küsi temalt, mida see tegi, või ütle, mida teha teisiti. See jääb oma Cardi piiresse. Siin on ka päring, mille see vajab sinult kinnitamiseks, olgu vestlusest või ajastatud käivitusest.",
   "chat.export_not_what_tafs_cloud": "Eksport ei vasta sellele, mida tafs cloud saadab.",

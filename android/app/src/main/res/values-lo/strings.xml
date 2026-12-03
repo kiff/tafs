@@ -497,6 +497,7 @@
     <string name="chat_delete">ລຶບ</string>
     <string name="chat_edit">ແກ້ໄຂ</string>
     <string name="chat_edit_and_send">ແກ້ໄຂ ແລ້ວສົ່ງ</string>
+    <string name="chat_empty_cardless">ຖາມ %1$s ວ່າມັນເຮັດຫຍັງ ຫຼື ບອກມັນໃຫ້ເຮັດຕ່າງອອກໄປ. ໃນຂະນະທີ່ທ່ານທົດລອງ, KIFF ປະຕິເສດທຸກການກະທຳທີ່ມັນພະຍາຍາມ ແລະ ບໍ່ມີຫຍັງຖືກສົ່ງ.</string>
     <string name="chat_empty_named">ຖາມ %1$s ວ່າມັນເຮັດຫຍັງ ຫຼື ບອກມັນໃຫ້ເຮັດຕ່າງອອກໄປ. ມັນຢູ່ພາຍໃນ Card ຂອງມັນ. ການໂທທີ່ມັນຕ້ອງການໃຫ້ທ່ານອະນຸມັດ, ຈາກການສົນທະນາ ຫຼື ການເຮັດວຽກຕາມຕາຕະລາງ, ສະແດງຢູ່ນີ້ເຊັ່ນກັນ.</string>
     <string name="chat_empty_unnamed">ຖາມມັນວ່າມັນເຮັດຫຍັງ ຫຼື ບອກມັນໃຫ້ເຮັດຕ່າງອອກໄປ. ມັນຢູ່ພາຍໃນ Card ຂອງມັນ. ການໂທທີ່ມັນຕ້ອງການໃຫ້ທ່ານອະນຸມັດ, ຈາກການສົນທະນາ ຫຼື ການເຮັດວຽກຕາມຕາຕະລາງ, ສະແດງຢູ່ນີ້ເຊັ່ນກັນ.</string>
     <string name="chat_export_not_what_tafs_cloud">ການສົ່ງອອກບໍ່ແມ່ນສິ່ງທີ່ tafs cloud ສົ່ງ.</string>
@@ -2700,6 +2701,7 @@
     <string name="version_first_only">ມີເວີຊັນດຽວຈົນຮອດດຽວນີ້. ເມື່ອທ່ານປັບປຸງມັນ ທຸກການປ່ຽນແປງຖືກເກັບໄວ້ທີ່ນີ້.</string>
     <string name="version_go_back">ກັບຄືນ</string>
     <string name="version_go_back_body">Card ທົດລອງຂອງເວີຊັນ %1$s ຢຸດທັນທີ ແລະ ການສົນທະນານີ້ຖືກລຶບ. %2$s ເຮັດວຽກຕໍ່ຄືເກົ່າ.</string>
+    <string name="version_go_back_body_cardless">ການທົດລອງເວີຊັນ %1$s ຢຸດທັນທີ ແລະ ການສົນທະນານີ້ຖືກລຶບ. %2$s ເຮັດວຽກຕໍ່ຄືເກົ່າ.</string>
     <string name="version_go_back_title">ກັບຄືນໄປເວີຊັນທີ່ໃຊ້ງານຢູ່ບໍ?</string>
     <string name="version_guide_give_task">ໃຫ້ວຽກທີ່ໃຊ້ການປ່ຽນແປງນັ້ນ ຄືກັບທີ່ທ່ານໃຫ້ %1$s ທີ່ໃຊ້ງານຢູ່.</string>
     <string name="version_guide_install_or_back">ຕິດຕັ້ງເຮັດໃຫ້ມັນເປັນເວີຊັນທີ່ໃຊ້ງານ; ກັບຄືນຈົບການທົດລອງ.</string>
@@ -2709,6 +2711,7 @@
     <string name="version_guide_whats_new">ມີຫຍັງໃໝ່: %1$s</string>
     <string name="version_install">ຕິດຕັ້ງ</string>
     <string name="version_install_body">ເວີຊັນ %1$s ກາຍເປັນເວີຊັນທີ່ໃຊ້ງານ ພ້ອມ Card ຂອງມັນ. ການສົນທະນານີ້ຖືກລຶບ.</string>
+    <string name="version_install_body_cardless">ເວີຊັນ %1$s ກາຍເປັນເວີຊັນທີ່ໃຊ້ງານ. ການສົນທະນານີ້ຖືກລຶບ.</string>
     <string name="version_install_this">ຕິດຕັ້ງເວີຊັນນີ້</string>
     <string name="version_install_title">ຕິດຕັ້ງເວີຊັນ %1$sບໍ?</string>
     <string name="version_install_unconfirmed">ການຕິດຕັ້ງເວີຊັນ %1$s ບໍ່ສຳເລັດ: KIFF ບໍ່ໄດ້ຢືນຢັນ Card ຂອງມັນ. %2$s taf ຂອງທ່ານບໍ່ເຮັດວຽກຈົນກວ່າທ່ານຈະສຳເລັດ ຫຼື ຍົກເລີກ.</string>
