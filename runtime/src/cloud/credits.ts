@@ -171,6 +171,32 @@ export async function readCoachCredits(permit: string, agent: string, doFetch: F
   });
 }
 
+/** KIFF's offering couldn't be read for Coach: nothing is said in its place. */
+export class CoachOfferingError extends Error {}
+
+/**
+ * What kiff.dev sells the person's account, read with Coach's permit for the call (POST /v1/coach/offering,
+ * {permit, channel: "web"}): the same answer as GET /v1/offering?channel=web for that person, in their stored
+ * language. It's kept as KIFF sends it. Anything but a 200 with an object holding its items is an error, never a
+ * partial answer or a figure from elsewhere.
+ */
+export async function readCoachOffering(permit: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<Record<string, unknown>> {
+  if (!permit) throw new CoachOfferingError("no permit");
+  let res: Response;
+  try {
+    res = await doFetch(`${base}/v1/coach/offering`, {
+      method: "POST", headers: { "Content-Type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ permit, channel: "web" }),
+    });
+  } catch {
+    throw new CoachOfferingError("KIFF couldn't be reached");
+  }
+  if (res.status !== 200) throw new CoachOfferingError(`KIFF answered ${res.status}`);
+  const body = await res.json().catch(() => undefined) as Record<string, unknown> | undefined;
+  if (!body || typeof body !== "object" || Array.isArray(body) || !Array.isArray(body.items)) throw new CoachOfferingError("not an offering");
+  return body;
+}
+
 const count = (n: unknown) => (typeof n === "number" && Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
 /** The locale a language formats numbers, amounts and dates in: English as before (en-GB). */
 const locale = (lang: Lang) => (lang === "en" ? "en-GB" : lang);

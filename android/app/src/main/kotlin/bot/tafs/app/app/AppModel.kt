@@ -33,6 +33,7 @@ import bot.tafs.app.model.LiveAnswer
 import bot.tafs.app.model.LiveStep
 import bot.tafs.app.kiff.StreamEvent
 import bot.tafs.app.kiff.displayName
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -135,6 +136,7 @@ import kotlinx.coroutines.CancellationException
 import java.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
@@ -239,6 +241,15 @@ data class RecordSearch(
   val error: String? = null,
 ) {
   val nextCursor: String? get() = pages.lastOrNull()?.nextCursor
+}
+
+/**
+ * A version a plain tap installs (tafs cloud's `change`: `confirm: tap`, of a kind that widens nothing), on screen with Install and
+ * Cancel before anything goes live: what it changes ([line]) and the version's own [note].
+ */
+data class TapInstallAsk(val n: Int, val line: String, val note: String?) {
+  /** The dialog's text: what it changes, then the version's note. */
+  val message: String get() = listOfNotNull(line, note?.let { Words.Version.numberNote(version = n.toString(), note = it) }).joinToString("\n\n")
 }
 
 data class AppState(
@@ -1591,6 +1602,8 @@ class AppModel(
     cloud.token = token
     kiff.tenant = tenant
     accountGeneration += 1
+    // A tap install asked for the last account is answered Cancel: its dialog never stays over the next one.
+    answerTapInstall(false)
     // An approval window is the last session's: a new sign-in opens its own.
     kiff.window = null
     windowClosing?.cancel()
@@ -2144,6 +2157,8 @@ class AppModel(
     kiff.tenant = null
     kiffTenant = null
     accountGeneration += 1
+    // A tap install still on screen is answered Cancel: nothing of it stays after sign-out.
+    answerTapInstall(false)
     eventReceipts.clear()
     forgetPlanqueDevice()
     relinkJob?.cancel()
@@ -8634,6 +8649,11 @@ class AppModel(
   suspend fun prepareSwitch(version: Version, tafId: String, redraft: Boolean = false, stopBlocking: Boolean = false): Switching? {
     val cloudId = _state.value.taf(tafId)?.cloudId
     if (_state.value.mode != Mode.kiff || cloudId == null || version.live) return null
+    // Nor does a switch begin from a view-only session: it would stop the taf for an install that can't follow.
+    if (_state.value.approvalViewOnly) {
+      versionError(tafId, Words.Approval.viewOnly)
+      return null
+    }
     val generation = accountGeneration
     versionError(tafId, null)
     _state.update { it.copy(blockedInstalls = it.blockedInstalls - tafId) }
@@ -8688,6 +8708,11 @@ class AppModel(
     val cloudId = taf?.cloudId
     if (s.mode != Mode.kiff || tenant == null || taf == null || cloudId == null) return false
     if (version.live || tafId in s.switchingVersion) return false
+    // A view-only session (KIFF's approval_mode "view") changes nothing: no version goes live from it, on a tap or signed.
+    if (s.approvalViewOnly) {
+      versionError(tafId, Words.Approval.viewOnly)
+      return false
+    }
     _state.update { it.copy(switchingVersion = it.switchingVersion + (tafId to version.n), changedVersionCards = it.changedVersionCards - tafId) }
     val held = approving?.let { HeldInstall(it) }
     try {
@@ -8769,6 +8794,8 @@ class AppModel(
     noteMovedCheck(tafId, version.n, begun)
 
     var draft: AgentDraft? = null
+    // Installed on a plain tap, as tafs cloud's `change` allows: nothing signed unless tafs cloud asks for it at `…/live`.
+    var tapped = false
     if (sw.draft != null) {
       // Nothing shown, nothing signed.
       if (shownDraft == null) return false
@@ -8843,6 +8870,16 @@ class AppModel(
         }
         return false
       }
+    } else if (begun.change?.installsOnTap == true && !_state.value.approvalKeyLost) {
+      // tafs cloud says a plain tap installs it (docs/api.md, the switch's `change`): it widens nothing, and the Cards in force
+      // hold every write. What it changes is shown first, with Install and Cancel, and no fingerprint. tafs cloud works it out
+      // again at `…/live` and refuses the unsigned install if it no longer holds (below). As iOS's `installsOnTap`. A session
+      // with no approval key here (view-only, or its key lost) never installs on a tap: it takes the signed path below, as before.
+      if (!askTapInstall(version.n, begun.change!!, version.note)) {
+        if (generation == accountGeneration) cancelSwitch(tafId)
+        return false
+      }
+      tapped = true
     } else if (sw.draft != null) {
       // A Card KIFF has confirmed already: nothing to confirm again, only the owner's presence.
       try {
@@ -8855,13 +8892,24 @@ class AppModel(
     }
     // No Card draft, Coach's install included: the install is the phone's signed act, the approval key over the request itself
     // (docs/api.md, `…/live`), as a removal is signed, and as iOS signs it. Backed out, nothing is sent.
-    val signsLive = sw.draft == null
+    val signsLive = sw.draft == null && !tapped
     if (generation != accountGeneration) return false
-    val live = try {
-      if (signsLive) cloud.makeLiveSigned(cloudId, version.n, _state.value.movedCheck(tafId, version.n), tenant) { built ->
+    val signedLive: suspend () -> bot.tafs.app.kiff.LiveAnswer = {
+      cloud.makeLiveSigned(cloudId, version.n, _state.value.movedCheck(tafId, version.n), tenant) { built ->
         signer.signCritical(Words.Version.Prompt.use(n = version.n.toString(), taf = name)) { built() }
       }
-      else cloud.makeLive(cloudId, version.n, _state.value.movedCheck(tafId, version.n))
+    }
+    val live = try {
+      if (signsLive) signedLive()
+      else try {
+        cloud.makeLive(cloudId, version.n, _state.value.movedCheck(tafId, version.n))
+      } catch (e: CloudError) {
+        // A tap install tafs cloud now refuses unsigned (403 `signature_required`): what the version changes moved between the
+        // switch and the install, a Card revoked meanwhile, say. The fingerprint is asked once and the install sent once more,
+        // signed; backed out, nothing more is sent. Never sent again unsigned, and any other refusal says so below.
+        if (!tapped || e.status != 403 || e.code != "signature_required" || generation != accountGeneration) throw e
+        signedLive()
+      }
     } catch (e: SignerException) {
       // Backed out: the switch it began is dropped, and the taf runs again as it was.
       if (generation == accountGeneration) cancelSwitch(tafId)
@@ -8954,6 +9002,48 @@ class AppModel(
    * Drops a taf's switch under way, while its Card isn't confirmed: the live version stays and the taf runs again.
    * Once its Card is confirmed, tafs cloud ends the switch instead. Either way the versions are read again.
    */
+  /** The owner's answer to the tap install on screen, while it waits. */
+  private var tapAnswer: CompletableDeferred<Boolean>? = null
+
+  private val _tapInstall = MutableStateFlow<TapInstallAsk?>(null)
+
+  /**
+   * A version a plain tap installs, waiting on the owner's Install or Cancel ([askTapInstall]); none while nothing asks. Its own
+   * flow, beside [state]: [AppState]'s constructor is at the JVM's limit on parameters.
+   */
+  val tapInstall: StateFlow<TapInstallAsk?> = _tapInstall.asStateFlow()
+
+  /**
+   * Shows what a tap-installed version changes ([TapInstallAsk]) and waits for Install (true) or Cancel (false), as iOS's
+   * `askTapInstall`. A new one answers the one before it with Cancel.
+   */
+  internal suspend fun askTapInstall(n: Int, change: bot.tafs.app.kiff.VersionChange, note: String?): Boolean {
+    answerTapInstall(false)
+    val answer = CompletableDeferred<Boolean>()
+    tapAnswer = answer
+    _tapInstall.value = TapInstallAsk(n, tapLine(change), note?.takeIf { it.isNotBlank() })
+    return try {
+      answer.await()
+    } finally {
+      if (tapAnswer === answer) {
+        tapAnswer = null
+        _tapInstall.value = null
+      }
+    }
+  }
+
+  /** What a tap-installed version changes, in the owner's words: only how the taf is told to work, or a Card that allows nothing new. */
+  internal fun tapLine(change: bot.tafs.app.kiff.VersionChange): String =
+    if (change.kind == "narrow") Words.Version.tapNarrow else Words.Version.tapWords
+
+  /** The owner's answer to the tap install on screen; nothing when none is. */
+  fun answerTapInstall(ok: Boolean) {
+    val asked = tapAnswer ?: return
+    tapAnswer = null
+    _tapInstall.value = null
+    asked.complete(ok)
+  }
+
   suspend fun cancelSwitch(tafId: String) {
     val cloudId = _state.value.taf(tafId)?.cloudId
     if (_state.value.mode != Mode.kiff || cloudId == null) return
@@ -9647,6 +9737,11 @@ class AppModel(
     val cloudId = taf?.cloudId
     val open = s.openTrials[tafId]
     if (s.mode != Mode.kiff || tenant == null || taf == null || cloudId == null || open == null) return false
+    // A view-only session installs no trial either.
+    if (s.approvalViewOnly) {
+      trialError(tafId, Words.Approval.viewOnly)
+      return false
+    }
     if (!beginTrialWork(tafId)) return false
     try {
       trialError(tafId, null)

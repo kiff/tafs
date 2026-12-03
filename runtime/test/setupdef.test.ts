@@ -21,7 +21,7 @@ describe("Setup's definition on kiff/agents", () => {
       ["deferred_tools", "drafts", "effort", "gateway", "history", "history_tokens", "instructions", "keep", "key_ref", "max_cost_micro_usd", "max_tokens", "model", "planque", "defer_vendor_tools", "close_in_text", "price", "price_fast", "show", "skills", "speed", "thinking", "wording"].sort());
     expect(d.drafts).toBe(true);
     // Coach's tools load only when its conversation needs them (kiff/tafs#206).
-    expect(d.deferred_tools).toEqual(["tafs_state", "taf_run", "taf_check", "taf_task", "run_stop", "taf_pause", "taf_door_api", "taf_results", "taf_dial", "taf_estimate", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "app_look", "app_act"]);
+    expect(d.deferred_tools).toEqual(["tafs_state", "taf_run", "taf_check", "taf_task", "run_stop", "taf_pause", "taf_door_api", "taf_results", "taf_dial", "taf_estimate", "taf_offering", "web_read", "taf_labels", "mission_create", "mission", "business_context", "version_try", "version_install", "app_look", "app_act"]);
   });
 
   // The owner's first words came after every tool turn, about 22 s on 5 Nov: one short line first.
@@ -179,11 +179,12 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("ends when the total resets: a day's at midnight in the account's time zone");
     expect(flat).toContain("say the limit and the extra room apart");
     expect(flat).toContain("A taf's run uses credits for the AI it used, in whole credits, counted once when the run ends");
-    expect(flat).toContain("Coach is included: enough to set up about 4 new jobs a month. Past that, Coach's help uses your credits.");
+    expect(flat).toContain("Coach is included, as each plan's included lines say. Past that, Coach's help uses your credits.");
     expect(flat).toContain("never turn an AI cost into credits or euros");
     expect(flat).toContain("a run that failed on our side, aren't counted. A run whose call KIFF refused still used its AI, so it counts");
-    // Both stores sell packs once Solo runs; the First month pack is on Google Play only.
-    expect(flat).toContain("They're bought in the tafs app, through Google Play or the App Store, once Solo runs");
+    // Packs are sold once Solo runs, where taf_offering says; the First month pack is on Google Play only.
+    expect(flat).toContain("add credits on Solo, are bought once Solo runs, and never expire");
+    expect(flat).toContain("Their sizes and prices are the ones taf_offering answers");
     expect(flat).toContain("The First month pack is bought once per account, on Google Play only");
     expect(flat).not.toContain("on iPhone and iPad, not yet");
     expect(flat).toContain("Never buy, request or approve a plan, a pack or a raise");

@@ -237,7 +237,7 @@ describe("Coach's steps in the person's language", () => {
 
   it("has a line for every one of Coach's tools in every language, never English outside English", () => {
     const tools = ["show", "taf_results", "memory", "workspace", "kiff_draft", "kiff_card", "kiff_pending", "tafs_state", "taf_run", "taf_check",
-      "taf_estimate", "taf_task", "run_stop", "taf_pause", "version_try", "version_install"];
+      "taf_estimate", "taf_offering", "taf_task", "run_stop", "taf_pause", "version_try", "version_install"];
     for (const lang of FULL_LANGUAGES) {
       for (const tool of tools) {
         const line = new Steps(new Map(), lang).call(tool, {});

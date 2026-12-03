@@ -11,6 +11,10 @@ struct StoreProduct: Equatable {
     let displayPrice: String
     /// Solo only: how long a period is, and its free trial when this person can have it.
     var subscription: Terms? = nil
+    /// The App Store's price as a number, and its currency (ISO 4217), for the per-1,000 figure; nil where the App Store
+    /// didn't give them (the screenshots' samples), and then no such figure is shown.
+    var price: Decimal? = nil
+    var currencyCode: String? = nil
 
     struct Terms: Equatable {
         /// "month", "week", "year".
@@ -68,6 +72,10 @@ protocol StoreFront: AnyObject {
     /// Each time the App Store's storefront changes while the app runs (another country, or
     /// the sandbox account a TestFlight build buys with), its id.
     func storefronts() -> AsyncStream<String>
+    /// Whether the Apple Account signed in here holds a verified, unrevoked subscription to `product` bought for the
+    /// account `accountToken` names (`Transaction.currentEntitlements`, its `appAccountToken`): before a plan change, so
+    /// another Apple Account never starts a second subscription beside the one that bills.
+    func holds(_ product: String, accountToken: UUID) async -> Bool
 }
 
 extension StoreFront {
@@ -166,6 +174,11 @@ final class Purchases: ObservableObject {
     func storefrontChanged() async {
         products = products.filter { samples.contains($0.key) }
         await load(known)
+    }
+
+    /// Whether this Apple Account holds the account's subscription to `product` (`StoreFront.holds`).
+    func holds(_ product: String, accountToken: UUID) async -> Bool {
+        await front.holds(product, accountToken: accountToken)
     }
 
     /// Buys a product for the account, answering a member's request when there is one.
@@ -269,7 +282,8 @@ final class AppStoreFront: StoreFront {
                     terms?.freeTrial = Self.length(intro.period)
                 }
             }
-            out.append(StoreProduct(id: p.id, displayName: p.displayName, displayPrice: p.displayPrice, subscription: terms))
+            out.append(StoreProduct(id: p.id, displayName: p.displayName, displayPrice: p.displayPrice, subscription: terms,
+                                    price: p.price, currencyCode: p.priceFormatStyle.currencyCode))
         }
         return out
     }
@@ -332,6 +346,14 @@ final class AppStoreFront: StoreFront {
     }
 
     /// A purchase StoreKit verified, with Apple's signed form for KIFF to verify again.
+    func holds(_ product: String, accountToken: UUID) async -> Bool {
+        for await result in Transaction.currentEntitlements {
+            guard case .verified(let t) = result else { continue }
+            if t.productID == product, t.appAccountToken == accountToken, t.revocationDate == nil { return true }
+        }
+        return false
+    }
+
     nonisolated static func purchase(_ result: VerificationResult<Transaction>) -> StorePurchase? {
         guard case .verified(let t) = result else { return nil }
         return StorePurchase(id: t.id, productID: t.productID, signed: result.jwsRepresentation, finish: { await t.finish() })

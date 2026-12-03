@@ -142,7 +142,7 @@ it beside the words, read once on Send ([chrome.md](chrome.md), "Coach reads the
   line of the person's own that starts `[tafs page read]` is dropped from their words, as the language and time-zone
   lines are.
 - **A page turn's tools are read-only** (`PAGE_TOOLS`): Coach sees the person's tafs, a run, a taf's check, an
-  estimate and its skills. No `web_read`, no `taf_task`, and nothing that drafts, changes or drives. A page can
+  estimate, what's on sale to the account (`taf_offering`) and its skills. No `web_read`, no `taf_task`, and nothing that drafts, changes or drives. A page can
   steer a call as any input can, so it can't lead to a host it names or to a taf with tools of its own. kiff/agents
   offers that run those tools alone (`aside_tools`), on every turn, paused or not. The next message has all of
   Coach's tools again.

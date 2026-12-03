@@ -28,7 +28,7 @@ import { stepWhyKey } from "../src/cloud/steps.js";
 import { connectsToday } from "../src/cloud/recipes.js";
 import { COACH_SKILLS } from "../src/coach-skills.js";
 
-const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"] };
+const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"], approval_mode: "key" };
 const VIEWER = { ...ME, capabilities: ["read"] };
 const OWNER = { ...ME, subject: "u_owner", capabilities: ["read", "cards.manage", "account.delete"] };
 const AGENT_KEY = { tenant_id: "t_acme", subject: "k_1", api_key: true, agent_id: "rae", capabilities: ["actions.propose"] };
@@ -291,7 +291,7 @@ function depsOf(w: World): Deps {
     apns: { send: async (d, n) => { w.pushed.push({ token: d.token, n }); return "sent" as const; } },
     forward: async () => undefined,
     sleep: async () => undefined,
-    fetch: kiff({ ana: ME, viewer: VIEWER, owner: OWNER, ana_paris: { ...ME, time_zone: "Europe/Paris" }, ana_device: { ...ME, device_session: true }, ana_co: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company" }, ana_me: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal" }, viewer_paris: { ...VIEWER, time_zone: "Europe/Paris" }, key_rae: AGENT_KEY, key_other: { ...AGENT_KEY, tenant_id: "t_other" }, key_unbound: { ...AGENT_KEY, agent_id: "" }, key_setup: { ...AGENT_KEY, agent_id: "setup-acme", capabilities: [] } }, w.drafts, w.claimed, w.account,
+    fetch: kiff({ ana: ME, viewer: VIEWER, owner: OWNER, ana_paris: { ...ME, time_zone: "Europe/Paris" }, ana_device: { ...ME, device_session: true }, ana_view: { ...ME, device_session: true, approval_mode: "view", device_id: "dev_ipad", device_platform: "ios" }, ana_nomode: { ...ME, approval_mode: undefined }, ana_passkey: { ...ME, device_session: true, approval_mode: "passkey" }, ana_co: { ...ME, tenant_display_name: "Kiff Agents OÜ", account_kind: "company" }, ana_me: { ...ME, tenant_display_name: "ana@example.com", account_kind: "personal" }, viewer_paris: { ...VIEWER, time_zone: "Europe/Paris" }, key_rae: AGENT_KEY, key_other: { ...AGENT_KEY, tenant_id: "t_other" }, key_unbound: { ...AGENT_KEY, agent_id: "" }, key_setup: { ...AGENT_KEY, agent_id: "setup-acme", capabilities: [] } }, w.drafts, w.claimed, w.account,
       () => [...[...w.tafs.held.values()].map((t) => t.kiffAgent), ...w.account.mandates.map((m) => m.subject), ...w.account.held.map((h) => h.subject)]),
     newID: () => w.newIDs.shift() ?? "taf-ffffffffffffffffffff",
     events: {
@@ -3229,7 +3229,7 @@ describe("Setup (kiff/agents#91)", () => {
     // The button says what it does: no question above it (the app-words cut, screen 1), and a short intro.
     expect(first.coach_tools_step).not.toHaveProperty("ask");
     expect(first.coach_tools_step.intro).toBe("Coach needs these to look after your tafs.");
-    expect(first.coach_tools_step.groups.map((g: { tools: unknown[] }) => g.tools.length)).toEqual([3, 3, 11, 2]);
+    expect(first.coach_tools_step.groups.map((g: { tools: unknown[] }) => g.tools.length)).toEqual([3, 3, 12, 2]);
     // Tools missing: the batch alone. KIFF refuses a Card naming an action no tool declares yet,
     // so the Cards come on the read after the tools are connected, and nothing is previewed now.
     expect(first.card).toBeUndefined();
@@ -4287,6 +4287,12 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(w.account.trials).toBe(asked);
     // Install: /live's rule for a version with no Card draft, then the trial ends with no counts.
     await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2 } });
+    // Never from a view-only device, nor a session KIFF names no approval mode for: the trial stays open, nothing goes live.
+    for (const token of ["ana_view", "ana_nomode"]) {
+      expect(await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token })).toMatchObject({ status: 403,
+        body: { code: "view_only", error: "This device can only view, so nothing was done. Do it on a device that approves, or add this one from that device." } });
+    }
+    expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(1);
     expect(await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana" })).toMatchObject({ status: 200, body: { live: 2, ended: { why: "installed", calls: 0 } } });
     expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(2);
 
@@ -4733,6 +4739,68 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     } finally {
       if (was === undefined) delete process.env.TAFS_SIGNED_VERSION; else process.env.TAFS_SIGNED_VERSION = was;
     }
+  });
+
+  // A tap is the approving device's own act. A view-only device (or a session KIFF names no approval mode for) installs
+  // nothing, tap or signed, whatever TAFS_SIGNED_VERSION says; a device that approves, with a key or a passkey, installs.
+  it("installs a version on a tap only from a session that approves, whatever TAFS_SIGNED_VERSION says", async () => {
+    const w = world();
+    w.agents.versions.set(`t_acme|${RAE}`, [
+      { n: 1, note: "Started by Setup", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+      { n: 2, note: "Searches with the shop's own address", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false },
+    ]);
+    const live = definition(RAE, jobOf(w.tafs.held.get(`t_acme#${RAE}`)!));
+    w.agents.versionDefs.set(`t_acme|${RAE}|2`, { ...live, tenant: "t_acme", id: RAE, version: 2, instructions: `${live.instructions} Search with the shop's own address.` } as never);
+    await w.agents.api.putAgent("t_acme", RAE, { ...live, version: 1 } as never);
+    w.account.connections = [{ name: "list_orders_aaa1", read_only: true }, { name: "browse_open_aaa1" }] as never;
+    // Words only, its one write held every time: a tap.
+    w.account.mandates = [
+      { id: "card_open", subject: "rae", active: true, on_exceed: "owner", grants: [{ action: "browse_open_aaa1" }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] },
+      { id: "card_read", subject: "rae", active: true, on_exceed: "owner", grants: [{ action: "list_orders_aaa1" }], aggregates: [{ quantity: "count", limit: 50, window: "calendar_day" }] },
+    ] as never;
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" })).body.change).toMatchObject({ confirm: "tap" });
+    const liveN = () => w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n;
+    const was = process.env.TAFS_SIGNED_VERSION;
+    try {
+      for (const flag of [undefined, "on"]) {
+        if (flag === undefined) delete process.env.TAFS_SIGNED_VERSION; else process.env.TAFS_SIGNED_VERSION = flag;
+        for (const token of ["ana_view", "ana_nomode"]) {
+          const r = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token, headers: { "accept-language": "fr" } });
+          expect(r).toMatchObject({ status: 403, body: { code: "view_only", error: wordsIn("fr").approval_sign_view_only } });
+          // Signed or not: the session is what's refused, before any signature is read.
+          expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token, headers: { "kiff-device-signature": "t=2026-11-29T08:00:30Z,v1=sig" } })).body).toMatchObject({ code: "view_only" });
+          expect(liveN()).toBe(1);
+        }
+      }
+      // A device that approves, with its key or a passkey: the tap installs.
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana" })).body).toEqual({ live: 2 });
+      await w.agents.api.switchVersion("t_acme", RAE, 1);
+      await w.agents.api.putAgent("t_acme", RAE, { ...live, version: 1 } as never);
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana_passkey" })).body).toEqual({ live: 2 });
+    } finally {
+      if (was === undefined) delete process.env.TAFS_SIGNED_VERSION; else process.env.TAFS_SIGNED_VERSION = was;
+    }
+  });
+
+  // View-only changes nothing of which version runs: not a switch begun (it stops the taf's runs, and can withdraw a held
+  // call), nor a version whose Card the owner already confirmed made live. Only a session that approves does either.
+  it("begins no switch and makes no version live from a view-only session, its Card confirmed or not", async () => {
+    const w = twoVersions();
+    w.account.drafts = { drf_v2: "draft" };
+    for (const token of ["ana_view", "ana_nomode"]) {
+      expect(await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token, body: { stop_blocking: true } })).toMatchObject({ status: 403, body: { code: "view_only" } });
+    }
+    expect(w.agents.calls.some((c) => c.startsWith("beginSwitch") || c.startsWith("cancelRun"))).toBe(false);
+    // The owner confirmed version 2's Card on the phone and didn't finish: a view-only device's Install doesn't finish it.
+    w.account.drafts = { drf_v2: "confirmed" };
+    for (const token of ["ana_view", "ana_nomode"]) {
+      expect(await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token })).toMatchObject({ status: 403, body: { code: "view_only" } });
+    }
+    expect(w.agents.calls).not.toContain(`switchVersion ${RAE} 2`);
+    expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(1);
+    // A session that approves does both.
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana" })).body).toEqual({ live: 2 });
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/1/switch`, { token: "ana_passkey" })).status).toBe(200);
   });
 
   it("begins a switch, and the next read of the versions ends it once KIFF has the Card", async () => {
@@ -5722,6 +5790,11 @@ describe("trying a version (kiff/tafs#173)", () => {
     // The phone confirmed it live, signed: KIFF ended the trial with it.
     w.account.drafts!.drf_v2 = { status: "confirmed", agent_id: "rae" };
     w.account.trials.drf_v2 = { status: "ended", ended_by: "install", calls: 2, held: 0, refused: 0 };
+    // Confirmed, and still never installed from a view-only device or a session with no approval mode.
+    for (const token of ["ana_view", "ana_nomode"]) {
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token })).body).toMatchObject({ code: "view_only" });
+    }
+    expect(w.agents.calls).not.toContain(`switchVersion ${RAE} 2`);
     const installed = await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana" });
     expect(installed).toMatchObject({ status: 200, body: { live: 2, ended: { why: "installed", calls: 2 } } });
     expect(w.agents.versions.get(`t_acme|${RAE}`)?.find((v) => v.live)?.n).toBe(2);
@@ -8321,7 +8394,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.tafs.held.delete(`t_acme#${RAE}`);
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@41,draft-the-card@63,name-the-tools@23,set-up-a-taf@18,usage-and-plans@4`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@41,draft-the-card@63,name-the-tools@23,set-up-a-taf@18,usage-and-plans@5`);
     // The same chat goes on with what the session holds: nothing is sent again.
     const again = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "and remind them twice", session: free.body.session } });
     expect(again.status).toBe(200);
@@ -8329,18 +8402,18 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The account's state joins the start: a call held for the owner brings the holds, a halt brings halting.
     w.account.held = [{ id: "x1", subject: "rae", status: "held", action_name: "refund", created_at: w.now.toISOString() } as unknown as Held];
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "why is it stuck?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@63,name-the-tools@23,set-up-a-taf@18,usage-and-plans@4`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@63,name-the-tools@23,set-up-a-taf@18,usage-and-plans@5`);
     w.account.held = [];
     await w.agents.api.halt("t_acme", undefined, "ana");
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "is everything stopped?", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@41,draft-the-card@63,halting@1,name-the-tools@23,set-up-a-taf@18,usage-and-plans@4`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=connect-an-app@41,draft-the-card@63,halting@1,name-the-tools@23,set-up-a-taf@18,usage-and-plans@5`);
     await w.agents.api.resume("t_acme");
     // An account with a taf of its own: every Coach start has the holds and the halting, whatever its state.
     // "Refunds hasn't done anything" and "stop everything" never name a skill, and the model left to read
     // one didn't (kiff/agents Eval 42788659962).
     w.tafs.held.set(`t_acme#${RAE}`, rae);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Rae hasn't done anything since this morning", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@63,halting@1,name-the-tools@23,set-up-a-taf@18,usage-and-plans@4`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@63,halting@1,name-the-tools@23,set-up-a-taf@18,usage-and-plans@5`);
     // An improvement opens on the taf: its skill.
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
@@ -8363,7 +8436,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await w.agents.api.putAgent("t_acme", COACH, { ...live, skills: live.skills!.flatMap(before) });
     const free = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "I want a taf that chases overdue invoices", new_chat: true } });
     expect(free.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@63,halting@1,name-the-tools@23,set-up-a-taf@2,usage-and-plans@4`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@3,connect-an-app@41,draft-the-card@63,halting@1,name-the-tools@23,set-up-a-taf@2,usage-and-plans@5`);
     // A tool's add: the live version of its skill, and none for a skill the definition doesn't name yet.
     w.agents.access.set("u_ana", { cards_manage: true });
     const run = await w.agents.api.startRun("t_acme", COACH, "Set up refunds", { requester: { kind: "member", id: "u_ana" } });

@@ -18,6 +18,8 @@ final class FakeStore: StoreFront {
     var restored: [StorePurchase] = []
     var left: [StorePurchase] = []
     var tokens: [UUID] = []
+    /// The subscriptions this Apple Account holds, as "product|account token".
+    var holding: Set<String> = []
     private var stream: AsyncStream<StorePurchase>.Continuation?
 
     init(log: StoreLog) { self.log = log }
@@ -41,6 +43,8 @@ final class FakeStore: StoreFront {
     func report(_ p: StorePurchase) { stream?.yield(p) }
 
     func unfinished() async -> [StorePurchase] { left }
+
+    func holds(_ product: String, accountToken: UUID) async -> Bool { holding.contains("\(product)|\(accountToken)") }
 
     func restore() async throws -> [StorePurchase] { restored }
 

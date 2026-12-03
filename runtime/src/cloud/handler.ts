@@ -6,7 +6,7 @@ import { anotherConnectionsTool, connectionsOfJob, connectionTail, grantSuffix, 
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
-import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCreditRuns, readCredits, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
+import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, readCreditRuns, readCredits, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
 import { actionsInForce, activeCards, cardRevisions, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { NotPausedYet, type ReadyRun } from "./forward.js";
@@ -2655,6 +2655,21 @@ async function removalSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps:
   console.log(JSON.stringify({ event: "taf_remove", signed: true, taf: taf.id }));
 }
 
+/** The sessions that may change which version runs, as KIFF's `/me` names how they approve: never `view`, never none. */
+const APPROVING_MODES = new Set(["key", "passkey", "device_key"]);
+
+/**
+ * A view-only device changes nothing of which version runs: a switch begun (it stops the taf's runs, and can withdraw a
+ * held call), a version made live with or without its Card, a trial installed. Nor does a session KIFF names no approval
+ * mode for. Refused before anything is read or begun (403, `view_only`, in the person's words), whatever
+ * `TAFS_SIGNED_VERSION` says.
+ */
+function approvingSession(event: HTTPEvent, me: KIFFIdentity, route: string): void {
+  if (APPROVING_MODES.has(me.approvalMode ?? "")) return;
+  console.log(JSON.stringify({ event: "view_only_refused", route }));
+  throw new HTTPError(403, wordsIn(langOf(event)).approval_sign_view_only, { code: "view_only" });
+}
+
 /**
  * A version with no Card to confirm goes live on a plain tap only when its change allows one (versionChangeOf, worked
  * out at that moment). Otherwise its POST to …/live comes signed by the phone (KIFF-Device-Signature, or a computer's
@@ -2662,9 +2677,13 @@ async function removalSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps:
  * taken once (`checkSigned`), as a removal is. Until every app signs it, an unsigned install still goes live and is
  * logged as such; `TAFS_SIGNED_VERSION=on` then refuses it (403, `signature_required`). A signature that's there but
  * isn't theirs is refused either way.
+ *
+ * Before any of that, the session itself must be one that approves (approvingSession), as its routes have checked
+ * already: a tap is the approving device's own act, never a viewer's.
  */
 async function versionSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, change: VersionChange, deps: Deps): Promise<void> {
   const log = (signed: boolean | "tap") => console.log(JSON.stringify({ event: "version_install", signed, kind: change.kind, taf: taf.id, n }));
+  approvingSession(event, me, "version_install");
   if (change.confirm === "tap") return log("tap");
   const { signature, passkey } = signedBy(event);
   if (!signature && !passkey) {
@@ -5725,6 +5744,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     return { draft, ...checkMovedOf(plan) };
   }
   if (sub === "switch") {
+    approvingSession(event, me, "switch");
     if (version.live) throw new HTTPError(409, "that version is live already");
     const again = parseBody(event).redraft === true;
     const state = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
@@ -5762,6 +5782,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
       ...moved };
   }
   if (sub === "live") {
+    approvingSession(event, me, "live");
     // The draft the switch waits for: prepared by switch, or the version's own.
     const sw = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).switching;
     const pending = sw && sw.n === n;
@@ -5922,6 +5943,7 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
     return { session: run.session, run: run.id, trial };
   }
   if (sub === "install" && method === "POST") {
+    approvingSession(event, me, "trial_install");
     const open = await openTrialOf(me, taf, deps);
     // The phone confirmed the trial's draft live in KIFF: the version goes live
     // under it, and KIFF ended the trial with it. A trial with no Card of its own has none to confirm: its version goes
@@ -10404,6 +10426,8 @@ async function tafCredits(event: HTTPEvent, me: KIFFIdentity, id: string, deps: 
 export const ESTIMATE_MS = 3000;
 /** How long Coach's estimate waits for KIFF's credits, at most: past it, they're left out and the line falls to what's left. */
 const COACH_CREDITS_MS = 2000;
+/** How long Coach's read of what's on sale waits for KIFF, at most: past it, the read failed. */
+const COACH_OFFERING_MS = 3000;
 /** How many pages of KIFF's runs an estimate reads in each period, at most, and how many a Plan & usage row does. */
 const ESTIMATE_PAGES = 5;
 const PACE_PAGES = 2;
@@ -10662,6 +10686,29 @@ async function estimateTool(args: Record<string, unknown>, call: CoachCall, deps
     return none;
   }
 }
+
+/**
+ * Coach's taf_offering: what kiff.dev sells the person's account, read from KIFF with the call's permit
+ * (POST /v1/coach/offering, readCoachOffering) and answered as KIFF sends it. Coach has no session of the person's,
+ * so a call with no person has no permit to read with. Any failure (no permit, KIFF unreachable or late, any answer
+ * but a 200 with an offering) answers an error that says so: never a figure from anywhere else, and never part of one.
+ */
+async function offeringTool(call: CoachCall, deps: Deps): Promise<ToolAnswer> {
+  const permit = call.person?.permit;
+  try {
+    if (!permit) throw new Error("no permit: no person in the chat");
+    const offering = await within(readCoachOffering(permit, deps.fetch, deps.kiffBase), COACH_OFFERING_MS);
+    if (!offering) throw new Error("KIFF didn't answer in time");
+    return offering;
+  } catch (err) {
+    console.warn(`taf offering: ${maskedWhy(String((err as Error)?.message ?? err))}`);
+    throw new ToolRefusal(OFFERING_UNREADABLE);
+  }
+}
+
+/** What Coach hears when the offering can't be read: it says so, and where the plans are, with no figure. */
+export const OFFERING_UNREADABLE = "The plans and packs can't be read right now. Say you can't read the plans right now, and that they're on kiff.dev/pricing. " +
+  "Never a figure of your own or one you remember.";
 
 /**
  * Each taf row's pace for Plan & usage ("At this pace, about 640 this month"), from its own counted runs in
@@ -11233,6 +11280,8 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
   }
   // A new taf's estimate has no taf yet: it's read from the draft.
   if (name === "taf_estimate") return estimateTool(args, call, deps);
+  // What kiff.dev sells the account, as KIFF answers it: about no taf.
+  if (name === "taf_offering") return offeringTool(call, deps);
   // Labels and the business description: words only, about no taf's authority (labels.ts, business.ts).
   if (name === "taf_labels") return labelsTool(args, call, deps);
   if (name === "business_context") return businessTool(args, call, deps);
