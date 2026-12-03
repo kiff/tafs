@@ -262,6 +262,9 @@
     "message": "اس سائٹ کے لیے نیا taf سیٹ اپ کریں"
   },
   "hand_title": { "message": "آپ کی باری", "description": "Title of the panel card where the taf asks the person to do a step themselves" },
+  "hand_checkout_total": { "message": "اس صفحے پر کل: $TOTAL$", "placeholders": { "total": { "content": "$1" } } },
+  "hand_checkout_more": { "message": "اور مزید $COUNT$", "placeholders": { "count": { "content": "$1" } } },
+  "hand_checkout_check": { "message": "ادائیگی سے پہلے صفحے پر کل رقم چیک کریں۔" },
   "hand_says": { "message": "taf کہتا ہے", "description": "Label above the taf's own words on that card; it reads as the taf speaking" },
   "hand_show": { "message": "مجھے دکھائیں", "description": "Button on that card: brings the page to the front and outlines the field" },
   "hand_done": { "message": "ہو گیا", "description": "Button on that card: the person did it" },
