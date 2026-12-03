@@ -395,7 +395,8 @@ describe("Coach's taf_offering", () => {
       "All 4 tafs run", "Try 2 tafs", "Kredyty: 500 na miesiąc", "500 krediter i månaden", "Coach hilft bei 4 neuen Aufgaben", "500 kreditů",
       "In 30 European countries", "5 đơn hàng mỗi tháng", "10 man-hours", "3 din 5 tafs", "5 real tafs", "月500クレジット", "월 500크레딧",
       "500 เครดิตต่อเดือน", "每月 500 點數", "٥٠٠ رصيد شهريًا", "५०० क्रेडिट प्रति माह", "৫০০ ক্রেডিট", "500 кредита на месец", "500 crediti al mese",
-      "3 de tafs", "5 de lecții", "2 dinamike", "5 денови", "5 evropskih držav", "2 europiečiai"]) {
+      "3 de tafs", "5 de lecții", "2 dinamike", "5 денови", "5 evropskih držav", "2 europiečiai",
+      "jen 5 tafů", "Jen 9 kreditů", "5 jenom", "3 pondělí", "2 libre", "10 fontos", "3 rupture", "5 sterile"]) {
       expect(priced(words), words).toBe(false);
     }
     // Written out, in another script's digits, or straight after a figure: each is a price too.
@@ -411,6 +412,10 @@ describe("Coach's taf_offering", () => {
       // The forms a number takes: Romanian's "de", Baltic, Slavic, Hebrew and Arabic plurals, Nepali, Taiwan's dollar.
       "49 de euro", "20 de lei", "2 eurai", "21 euras", "3 eurá", "3 evri", "50 שקלים", "3 دراهم", "5 ريالات", "10 دنانير", "4 جنيهات",
       "1.200 dinara", "600 денари", "१२०० रुपैयाँ", "490新台幣",
+      // The pound, yen, rupee and yuan by their names in the full languages; the yen as "jen" after a figure only.
+      "4 Pfund", "300 Rupien", "9 sterline", "9 sterlina", "9 sterlinga", "9 sterlini", "9 sterlinów", "9 sterlingov", "9 libras", "9 libra",
+      "9 livres sterling", "9 pond", "9 font", "800 yenes", "9 jen", "9 jeni", "800 jenów", "800 jenov", "9 jenų", "9 jēnas", "300 rupia",
+      "300 rupias", "300 rupie", "300 roepies", "30 yuanes",
       // Straight after a figure, with no space and a letter after.
       "800円", "800円のパック", "30元", "5,000원", "5,000원에", "100 บาท", "12ユーロ", "10ドル", "30美元", "12歐元",
     ]) {

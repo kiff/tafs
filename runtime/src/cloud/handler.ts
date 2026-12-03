@@ -10751,9 +10751,9 @@ const CURRENCY_WORDS = [
   // The names written out.
   "euros?|eura|eurai|euras|eurus|eurá|eur[oó]|evr[oai]|evrov|eurot|eurų|eiro|avro|евро|евра|ευρώ|يورو|אירו",
   "dollars?|dólar(?:es)?|dollar[io]|dolar\\p{L}*|dolár\\p{L}*|dollár\\p{L}*|долар\\p{L}*|доллар\\p{L}*",
-  "pounds?|sterling|funt\\p{L}*",
+  "pounds?|sterling|funt\\p{L}*|pfund\\p{L}*|pond|font(?:ot|ért|ban)?|libras?|libbr[ae]|sterlin\\p{L}*|livres? sterling",
   "francs?|franken|franchi|franki|franků|frankov",
-  "złot\\p{L}*|zlot\\p{L}*|korun\\p{L}*|koruna|kron\\p{L}*|krón\\p{L}*|forint\\p{L}*|lir[ae]|lira\\p{L}*|pesos?|reais|yen|yuan|renminbi|rupees?|rupiah|rupii",
+  "złot\\p{L}*|zlot\\p{L}*|korun\\p{L}*|koruna|kron\\p{L}*|krón\\p{L}*|forint\\p{L}*|lir[ae]|lira\\p{L}*|pesos?|reais|yen|yenes|yuan|yuanes|renminbi|rupees?|rupi\\p{L}*|rupie[ns]?|rupias?|roepies?",
   "dinar\\p{L}*|динар\\p{L}*|денар\\p{L}*|лева|лев|lekë|lek|դր\\.?|դրամ|ლარი|manat|man\\.|төг\\.?|төгрөг|ש״ח|שקלים|שקל|شيكل|ر\\.س|د\\.إ|ج\\.م|دنانير|دراهم|ريالات|جنيهات|دينار|درهم|ريال|جنيه",
   "रुपैयाँ|रुपैयां|रुपये|रुपए|रु|रू|روپے|روپیہ|টাকা|đồng|đ",
 ].join("|");
@@ -10763,6 +10763,12 @@ const CURRENCY_WORDS = [
  * "100 บาท"): a letter may follow them, so they're matched after a figure only.
  */
 const CURRENCY_AFTER = "新台幣|新臺幣|円|元|圓|원|บาท|ກີບ|រៀល|টাকা|ユーロ|ドル|美元|歐元|港幣|달러|유로|ยูโร|ดอลลาร์";
+
+/**
+ * The yen as Czech, Slovak, Polish, Lithuanian and Latvian write it, after a figure only: before one, Czech and Slovak "jen"
+ * means "only" ("jen 5 tafů").
+ */
+const JEN_AFTER = "jen|jenů|jenov|jenów|jeni|jenų|jēn\\p{L}*|jeny";
 
 /** A digit in any script: ٣, ۳, ३, ৩, ๓, ໓ and ៣ as well as 3. */
 const DIGIT = "\\p{Nd}";
@@ -10778,6 +10784,7 @@ export const PRICED: readonly RegExp[] = [
   new RegExp(`\\b[A-Z]{3}\\s?${DIGIT}|${DIGIT}\\s?[A-Z]{3}\\b`, "u"),
   new RegExp(`(?<!\\p{L})(?:${CURRENCY_WORDS})\\.?\\s?${DIGIT}|${DIGIT}\\s?(?:de\\s)?(?:${CURRENCY_WORDS})(?!\\p{L})`, "iu"),
   new RegExp(`${DIGIT}\\s?(?:${CURRENCY_AFTER})`, "u"),
+  new RegExp(`${DIGIT}\\s?(?:${JEN_AFTER})(?!\\p{L})`, "iu"),
 ];
 
 /** Whether a string holds a figure with its currency (PRICED). */
