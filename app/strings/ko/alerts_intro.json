@@ -1,0 +1,12 @@
+{
+  "alerts_intro.lead": "taf는 중요한 일 전에 먼저 묻습니다. 알림은 taf가 나에게 연락하는 방법입니다.",
+  "alerts_intro.no_ads": "광고와 마케팅은 절대 없습니다. taf의 작업과 내 계정 소식만 보냅니다.",
+  "alerts_intro.phone_asks": "다음으로 휴대폰이 묻습니다. 언제든지 설정에서 바꿀 수 있습니다.",
+  "alerts_intro.right_away": "확인 필요, 지금 바로",
+  "alerts_intro.right_away_body": "환불, 재발송, 돈을 약속하는 답장: 내 승인이 필요한 순간 바로 알 수 있습니다. 답하지 않으면 거절로 처리되어 작업이 기다립니다.",
+  "alerts_intro.stuck": "작업이 멈췄을 때",
+  "alerts_intro.stuck_body": "앱이 응답하지 않거나 로그인이 만료되면 가장 먼저 알 수 있습니다.",
+  "alerts_intro.title": "알림을 켜서 아무것도 기다리지 않게 하세요",
+  "alerts_intro.watch": "시계에서 보기",
+  "alerts_intro.watch_body": "시계에는 확인이 필요한 일이 표시되고, 승인은 휴대폰에서 합니다. 알림을 꺼도 시계는 업데이트되지만 알려 줄 수는 없습니다."
+}

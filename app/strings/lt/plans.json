@@ -1,0 +1,8 @@
+{
+  "plans.buy_web": "Pirkti kiff.dev",
+  "plans.choose_price": "Pasirinkti {plan} · {price} per mėnesį",
+  "plans.compare": "Palyginti planus",
+  "plans.current": "Dabartinis planas",
+  "plans.per_thousand": "{price} už {thousand} kreditų",
+  "plans.what_you_get": "Ką gaunate"
+}
