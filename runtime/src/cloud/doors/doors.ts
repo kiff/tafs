@@ -1634,9 +1634,10 @@ const FIELD_NAME = /^[a-z][a-z0-9_]{0,39}$/;
 
 /**
  * A character the card can't draw as what was signed (vectors/door-draft-keys.json): a control character, a format
- * character, or a line or paragraph separator. The zero-width joiner and non-joiner stay, as emoji and Persian need them.
+ * character, a line or paragraph separator, a lone surrogate or a private-use character. The zero-width joiner and
+ * non-joiner stay, as emoji and Persian need them.
  */
-const HIDDEN = /(?![\u200C\u200D])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+const HIDDEN = /(?![\u200C\u200D])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}\p{Co}]/u;
 
 /**
  * The draft the owner approves for an `api` door, checked as tafs cloud keeps it: a name, 1 to 20 flat fields, the job

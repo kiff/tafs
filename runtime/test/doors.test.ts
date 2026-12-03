@@ -2279,7 +2279,7 @@ describe("an api door's keys and signed steps", () => {
 
     it("keeps no draft with a character the card can't show, and keeps the joiners emoji and Persian need", () => withFlag(async () => {
       const w = world();
-      const hidden = ["\u202e", "\u2066", "\u200b", "\ufeff", "\u00ad", "\n", "\u001b", "\u0000", "\u2028", "\u2029"];
+      const hidden = ["\u202e", "\u2066", "\u200b", "\ufeff", "\u00ad", "\n", "\u001b", "\u0000", "\u2028", "\u2029", "\ud800", "\udfff", "\ue000", "\u{F0000}"];
       for (const h of hidden) {
         for (const draft of [{ ...DRAFT, name: `Order${h}system` }, { ...DRAFT, job: `Check the return${h}` },
           { ...DRAFT, fields: [DRAFT.fields[0], { ...DRAFT.fields[1], values: [`damaged${h}`, "late"] }] }]) {
