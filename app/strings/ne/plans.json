@@ -1,8 +1,8 @@
 {
-  "plans.a_month_vat": "प्रति महिना, भ्याट सहित",
   "plans.buy_web": "kiff.dev मा किन्नुहोस्",
   "plans.choose_price": "{plan} छान्नुहोस् · महिनाको {price}",
   "plans.compare": "योजनाहरू तुलना गर्नुहोस्",
+  "plans.current": "हालको योजना",
   "plans.per_thousand": "प्रति {thousand} क्रेडिट {price}",
   "plans.what_you_get": "तपाईंले के पाउनुहुन्छ"
 }

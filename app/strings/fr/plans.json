@@ -1,8 +1,8 @@
 {
-  "plans.a_month_vat": "par mois, TVA incluse",
   "plans.buy_web": "Acheter sur kiff.dev",
   "plans.choose_price": "Choisir {plan} · {price} par mois",
   "plans.compare": "Comparer les forfaits",
+  "plans.current": "Forfait actuel",
   "plans.per_thousand": "{price} les {thousand} crédits",
   "plans.what_you_get": "Ce que vous obtenez"
 }

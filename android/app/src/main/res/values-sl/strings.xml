@@ -1951,10 +1951,10 @@
     <string name="people_title">Ljudje in skupine</string>
     <string name="people_uses">Uporablja %1$s</string>
     <string name="people_uses_none">Še ne uporablja nobenega tafa</string>
-    <string name="plans_a_month_vat">na mesec, z DDV</string>
     <string name="plans_buy_web">Kupite na kiff.dev</string>
     <string name="plans_choose_price">Izberite %1$s · %2$s na mesec</string>
     <string name="plans_compare">Primerjajte pakete</string>
+    <string name="plans_current">Trenutni paket</string>
     <string name="plans_per_thousand">%1$s za %2$s kreditov</string>
     <string name="plans_what_you_get">Kaj dobite</string>
     <string name="purchase_unreadable">Tega nakupa ni mogoče prebrati, zato ga ni mogoče odobriti.</string>

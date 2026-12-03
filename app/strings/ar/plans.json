@@ -1,8 +1,8 @@
 {
-  "plans.a_month_vat": "شهريًا، شامل ضريبة القيمة المضافة",
   "plans.buy_web": "اشترِ على kiff.dev",
   "plans.choose_price": "اختر {plan} · {price} شهريًا",
   "plans.compare": "قارن الخطط",
+  "plans.current": "الخطة الحالية",
   "plans.per_thousand": "{price} لكل {thousand} رصيد",
   "plans.what_you_get": "ما تحصل عليه"
 }

@@ -1,8 +1,8 @@
 {
-  "plans.a_month_vat": "në muaj, me TVSH",
   "plans.buy_web": "Blini në kiff.dev",
   "plans.choose_price": "Zgjidhni {plan} · {price} në muaj",
   "plans.compare": "Krahasoni planet",
+  "plans.current": "Plani aktual",
   "plans.per_thousand": "{price} për {thousand} kredite",
   "plans.what_you_get": "Çfarë merrni"
 }

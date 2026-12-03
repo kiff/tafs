@@ -1827,10 +1827,10 @@
     <string name="people_title">Մարդիկ և խմբեր</string>
     <string name="people_uses">Օգտագործում է՝ %1$s</string>
     <string name="people_uses_none">Դեռ ոչ մի taf չի օգտագործում</string>
-    <string name="plans_a_month_vat">ամսական, ԱԱՀ-ն ներառված</string>
     <string name="plans_buy_web">Գնել kiff.dev-ում</string>
     <string name="plans_choose_price">Ընտրել %1$s · %2$s ամսական</string>
     <string name="plans_compare">Համեմատել պլանները</string>
+    <string name="plans_current">Ընթացիկ պլան</string>
     <string name="plans_per_thousand">%1$s՝ յուրաքանչյուր %2$s կրեդիտի համար</string>
     <string name="plans_what_you_get">Ինչ եք ստանում</string>
     <string name="purchase_unreadable">Այս գնումը հնարավոր չէ կարդալ, ուստի այն հնարավոր չէ հաստատել։</string>

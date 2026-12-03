@@ -1765,10 +1765,10 @@
     <string name="people_title">ຄົນ ແລະ ກຸ່ມ</string>
     <string name="people_uses">ໃຊ້ %1$s</string>
     <string name="people_uses_none">ຍັງບໍ່ໃຊ້ taf ໃດ</string>
-    <string name="plans_a_month_vat">ຕໍ່ເດືອນ, ລວມ VAT</string>
     <string name="plans_buy_web">ຊື້ເທິງ kiff.dev</string>
     <string name="plans_choose_price">ເລືອກ %1$s · %2$s ຕໍ່ເດືອນ</string>
     <string name="plans_compare">ປຽບທຽບແຜນ</string>
+    <string name="plans_current">ແຜນປັດຈຸບັນ</string>
     <string name="plans_per_thousand">%1$s ຕໍ່ %2$s ເຄຣດິດ</string>
     <string name="plans_what_you_get">ສິ່ງທີ່ທ່ານໄດ້ຮັບ</string>
     <string name="purchase_unreadable">ບໍ່ສາມາດອ່ານການຊື້ນີ້ໄດ້ ຈຶ່ງອະນຸມັດບໍ່ໄດ້.</string>

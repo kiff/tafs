@@ -1889,10 +1889,10 @@
     <string name="people_title">Ljudi i grupe</string>
     <string name="people_uses">Koristi: %1$s</string>
     <string name="people_uses_none">Još ne koristi nijedan taf</string>
-    <string name="plans_a_month_vat">mesečno, sa PDV-om</string>
     <string name="plans_buy_web">Kupite na kiff.dev</string>
     <string name="plans_choose_price">Izaberite %1$s · %2$s mesečno</string>
     <string name="plans_compare">Uporedite planove</string>
+    <string name="plans_current">Trenutni plan</string>
     <string name="plans_per_thousand">%1$s za %2$s kredita</string>
     <string name="plans_what_you_get">Šta dobijate</string>
     <string name="purchase_unreadable">Ova kupovina ne može da se pročita, pa ne može da se odobri.</string>

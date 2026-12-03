@@ -1827,10 +1827,10 @@
     <string name="people_title">Tagok és csoportok</string>
     <string name="people_uses">Használja: %1$s</string>
     <string name="people_uses_none">Még nem használ tafot</string>
-    <string name="plans_a_month_vat">havonta, áfával</string>
     <string name="plans_buy_web">Vásárlás a kiff.dev-en</string>
     <string name="plans_choose_price">%1$s választása · havi %2$s</string>
     <string name="plans_compare">Csomagok összehasonlítása</string>
+    <string name="plans_current">Jelenlegi csomag</string>
     <string name="plans_per_thousand">%1$s / %2$s kredit</string>
     <string name="plans_what_you_get">Mit kapsz</string>
     <string name="purchase_unreadable">Ez a vásárlás nem olvasható, ezért nem hagyható jóvá.</string>

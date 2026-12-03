@@ -1827,10 +1827,10 @@
     <string name="people_title">Mensen en groepen</string>
     <string name="people_uses">Gebruikt %1$s</string>
     <string name="people_uses_none">Gebruikt nog geen taf</string>
-    <string name="plans_a_month_vat">per maand, inclusief btw</string>
     <string name="plans_buy_web">Kopen op kiff.dev</string>
     <string name="plans_choose_price">%1$s kiezen · %2$s per maand</string>
     <string name="plans_compare">Abonnementen vergelijken</string>
+    <string name="plans_current">Huidig abonnement</string>
     <string name="plans_per_thousand">%1$s voor %2$s credits</string>
     <string name="plans_what_you_get">Wat je krijgt</string>
     <string name="purchase_unreadable">Deze aankoop is niet leesbaar, dus kan hij niet worden goedgekeurd.</string>

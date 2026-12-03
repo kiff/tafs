@@ -1827,10 +1827,10 @@
     <string name="people_title">Persone e gruppi</string>
     <string name="people_uses">Usa %1$s</string>
     <string name="people_uses_none">Non usa ancora nessun taf</string>
-    <string name="plans_a_month_vat">al mese, IVA inclusa</string>
     <string name="plans_buy_web">Acquista su kiff.dev</string>
     <string name="plans_choose_price">Scegli %1$s · %2$s al mese</string>
     <string name="plans_compare">Confronta i piani</string>
+    <string name="plans_current">Piano attuale</string>
     <string name="plans_per_thousand">%1$s ogni %2$s crediti</string>
     <string name="plans_what_you_get">Cosa ottieni</string>
     <string name="purchase_unreadable">Questo acquisto non è leggibile, quindi non può essere approvato.</string>

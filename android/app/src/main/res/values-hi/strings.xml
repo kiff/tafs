@@ -1827,10 +1827,10 @@
     <string name="people_title">लोग और समूह</string>
     <string name="people_uses">%1$s का उपयोग करता है</string>
     <string name="people_uses_none">अभी कोई taf उपयोग नहीं करता</string>
-    <string name="plans_a_month_vat">हर महीने, VAT सहित</string>
     <string name="plans_buy_web">kiff.dev पर खरीदें</string>
     <string name="plans_choose_price">%1$s चुनें · %2$s हर महीने</string>
     <string name="plans_compare">प्लान की तुलना करें</string>
+    <string name="plans_current">मौजूदा प्लान</string>
     <string name="plans_per_thousand">हर %2$s क्रेडिट पर %1$s</string>
     <string name="plans_what_you_get">आपको क्या मिलता है</string>
     <string name="purchase_unreadable">यह खरीद पढ़ी नहीं जा सकती, इसलिए इसे मंज़ूर नहीं किया जा सकता।</string>

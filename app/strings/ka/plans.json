@@ -1,8 +1,8 @@
 {
-  "plans.a_month_vat": "თვეში, დღგ-ის ჩათვლით",
   "plans.buy_web": "იყიდეთ kiff.dev-ზე",
   "plans.choose_price": "აირჩიეთ {plan} · {price} თვეში",
   "plans.compare": "შეადარეთ გეგმები",
+  "plans.current": "მიმდინარე გეგმა",
   "plans.per_thousand": "{price} ყოველ {thousand} კრედიტზე",
   "plans.what_you_get": "რას მიიღებთ"
 }

@@ -1765,10 +1765,10 @@
     <string name="people_title">Orang &amp; grup</string>
     <string name="people_uses">Memakai %1$s</string>
     <string name="people_uses_none">Belum memakai taf apa pun</string>
-    <string name="plans_a_month_vat">per bulan, termasuk PPN</string>
     <string name="plans_buy_web">Beli di kiff.dev</string>
     <string name="plans_choose_price">Pilih %1$s · %2$s per bulan</string>
     <string name="plans_compare">Bandingkan paket</string>
+    <string name="plans_current">Paket saat ini</string>
     <string name="plans_per_thousand">%1$s per %2$s kredit</string>
     <string name="plans_what_you_get">Yang Anda dapatkan</string>
     <string name="purchase_unreadable">Pembelian ini tidak bisa dibaca, jadi tidak bisa disetujui.</string>

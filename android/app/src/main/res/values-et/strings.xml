@@ -1827,10 +1827,10 @@
     <string name="people_title">Inimesed ja grupid</string>
     <string name="people_uses">Kasutab: %1$s</string>
     <string name="people_uses_none">Ei kasuta veel ühtegi tafi</string>
-    <string name="plans_a_month_vat">kuus, käibemaksuga</string>
     <string name="plans_buy_web">Osta kiff.dev-ist</string>
     <string name="plans_choose_price">Vali %1$s · %2$s kuus</string>
     <string name="plans_compare">Võrdle pakette</string>
+    <string name="plans_current">Praegune pakett</string>
     <string name="plans_per_thousand">%1$s %2$s krediidi eest</string>
     <string name="plans_what_you_get">Mida saad</string>
     <string name="purchase_unreadable">Seda ostu ei saa lugeda, seega ei saa seda kinnitada.</string>

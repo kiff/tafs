@@ -1,8 +1,8 @@
 {
-  "plans.a_month_vat": "ماہانہ، VAT سمیت",
   "plans.buy_web": "kiff.dev پر خریدیں",
   "plans.choose_price": "{plan} چنیں · {price} ماہانہ",
   "plans.compare": "پلانز کا موازنہ کریں",
+  "plans.current": "موجودہ پلان",
   "plans.per_thousand": "ہر {thousand} کریڈٹس پر {price}",
   "plans.what_you_get": "آپ کو کیا ملتا ہے"
 }

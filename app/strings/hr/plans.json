@@ -1,8 +1,8 @@
 {
-  "plans.a_month_vat": "mjesečno, s PDV-om",
   "plans.buy_web": "Kupite na kiff.dev",
   "plans.choose_price": "Odaberite {plan} · {price} mjesečno",
   "plans.compare": "Usporedite planove",
+  "plans.current": "Trenutačni plan",
   "plans.per_thousand": "{price} za {thousand} kredita",
   "plans.what_you_get": "Što dobivate"
 }

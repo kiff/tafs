@@ -1765,10 +1765,10 @@
     <string name="people_title">成員與群組</string>
     <string name="people_uses">使用 %1$s</string>
     <string name="people_uses_none">尚未使用任何 taf</string>
-    <string name="plans_a_month_vat">每月，含稅</string>
     <string name="plans_buy_web">在 kiff.dev 購買</string>
     <string name="plans_choose_price">選擇 %1$s · 每月 %2$s</string>
     <string name="plans_compare">比較方案</string>
+    <string name="plans_current">目前方案</string>
     <string name="plans_per_thousand">每 %2$s 點 %1$s</string>
     <string name="plans_what_you_get">包含內容</string>
     <string name="purchase_unreadable">無法讀取這筆購買，因此無法核准。</string>

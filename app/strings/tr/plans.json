@@ -1,8 +1,8 @@
 {
-  "plans.a_month_vat": "aylık, KDV dahil",
   "plans.buy_web": "kiff.dev'den satın alın",
   "plans.choose_price": "{plan} seçin · aylık {price}",
   "plans.compare": "Planları karşılaştırın",
+  "plans.current": "Mevcut plan",
   "plans.per_thousand": "{thousand} kredi başına {price}",
   "plans.what_you_get": "Neler alırsınız"
 }

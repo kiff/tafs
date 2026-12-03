@@ -1,8 +1,8 @@
 {
-  "plans.a_month_vat": "לחודש, כולל מע״מ",
   "plans.buy_web": "קנייה ב-kiff.dev",
   "plans.choose_price": "בחירה ב-{plan} · {price} לחודש",
   "plans.compare": "השוואת תוכניות",
+  "plans.current": "התוכנית הנוכחית",
   "plans.per_thousand": "{price} לכל {thousand} קרדיטים",
   "plans.what_you_get": "מה מקבלים"
 }

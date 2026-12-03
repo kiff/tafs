@@ -1827,10 +1827,10 @@
     <string name="people_title">Njerëz dhe grupe</string>
     <string name="people_uses">Përdor %1$s</string>
     <string name="people_uses_none">Ende nuk përdor asnjë taf</string>
-    <string name="plans_a_month_vat">në muaj, me TVSH</string>
     <string name="plans_buy_web">Blini në kiff.dev</string>
     <string name="plans_choose_price">Zgjidhni %1$s · %2$s në muaj</string>
     <string name="plans_compare">Krahasoni planet</string>
+    <string name="plans_current">Plani aktual</string>
     <string name="plans_per_thousand">%1$s për %2$s kredite</string>
     <string name="plans_what_you_get">Çfarë merrni</string>
     <string name="purchase_unreadable">Kjo blerje nuk mund të lexohet, ndaj nuk mund të miratohet.</string>

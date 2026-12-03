@@ -1765,10 +1765,10 @@
     <string name="people_title">メンバーとグループ</string>
     <string name="people_uses">使用中：%1$s</string>
     <string name="people_uses_none">まだ使用中のtafなし</string>
-    <string name="plans_a_month_vat">/月（税込）</string>
     <string name="plans_buy_web">kiff.devで購入</string>
     <string name="plans_choose_price">%1$sを選ぶ・月額%2$s</string>
     <string name="plans_compare">プランを比較</string>
+    <string name="plans_current">現在のプラン</string>
     <string name="plans_per_thousand">%2$sクレジットあたり%1$s</string>
     <string name="plans_what_you_get">含まれるもの</string>
     <string name="purchase_unreadable">この購入は読み取れないため、承認できません。</string>

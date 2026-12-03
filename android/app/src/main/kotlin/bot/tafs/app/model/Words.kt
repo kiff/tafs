@@ -1895,10 +1895,10 @@ object Words {
     val usesNone: String get() = Res.s(R.string.people_uses_none)
   }
   object Plans {
-    val aMonthVat: String get() = Res.s(R.string.plans_a_month_vat)
     val buyWeb: String get() = Res.s(R.string.plans_buy_web)
     fun choosePrice(plan: String, price: String): String = Res.s(R.string.plans_choose_price, plan, price)
     val compare: String get() = Res.s(R.string.plans_compare)
+    val current: String get() = Res.s(R.string.plans_current)
     fun perThousand(price: String, thousand: String): String = Res.s(R.string.plans_per_thousand, price, thousand)
     val whatYouGet: String get() = Res.s(R.string.plans_what_you_get)
   }

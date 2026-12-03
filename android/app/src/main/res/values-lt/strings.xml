@@ -1951,10 +1951,10 @@
     <string name="people_title">Žmonės ir grupės</string>
     <string name="people_uses">Naudoja: %1$s</string>
     <string name="people_uses_none">Dar nenaudoja jokio taf</string>
-    <string name="plans_a_month_vat">per mėnesį, su PVM</string>
     <string name="plans_buy_web">Pirkti kiff.dev</string>
     <string name="plans_choose_price">Pasirinkti %1$s · %2$s per mėnesį</string>
     <string name="plans_compare">Palyginti planus</string>
+    <string name="plans_current">Dabartinis planas</string>
     <string name="plans_per_thousand">%1$s už %2$s kreditų</string>
     <string name="plans_what_you_get">Ką gaunate</string>
     <string name="purchase_unreadable">Šio pirkimo neįmanoma perskaityti, todėl jo patvirtinti negalima.</string>

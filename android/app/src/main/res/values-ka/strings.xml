@@ -1827,10 +1827,10 @@
     <string name="people_title">ადამიანები და ჯგუფები</string>
     <string name="people_uses">იყენებს: %1$s</string>
     <string name="people_uses_none">ჯერ არც ერთ taf-ს არ იყენებს</string>
-    <string name="plans_a_month_vat">თვეში, დღგ-ის ჩათვლით</string>
     <string name="plans_buy_web">იყიდეთ kiff.dev-ზე</string>
     <string name="plans_choose_price">აირჩიეთ %1$s · %2$s თვეში</string>
     <string name="plans_compare">შეადარეთ გეგმები</string>
+    <string name="plans_current">მიმდინარე გეგმა</string>
     <string name="plans_per_thousand">%1$s ყოველ %2$s კრედიტზე</string>
     <string name="plans_what_you_get">რას მიიღებთ</string>
     <string name="purchase_unreadable">ამ შენაძენის წაკითხვა შეუძლებელია, ამიტომ მისი დამტკიცება შეუძლებელია.</string>

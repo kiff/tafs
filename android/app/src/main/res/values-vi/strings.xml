@@ -1765,10 +1765,10 @@
     <string name="people_title">Người &amp; nhóm</string>
     <string name="people_uses">Dùng %1$s</string>
     <string name="people_uses_none">Chưa dùng taf nào</string>
-    <string name="plans_a_month_vat">mỗi tháng, đã gồm VAT</string>
     <string name="plans_buy_web">Mua trên kiff.dev</string>
     <string name="plans_choose_price">Chọn %1$s · %2$s mỗi tháng</string>
     <string name="plans_compare">So sánh các gói</string>
+    <string name="plans_current">Gói hiện tại</string>
     <string name="plans_per_thousand">%1$s cho %2$s tín dụng</string>
     <string name="plans_what_you_get">Bạn nhận được</string>
     <string name="purchase_unreadable">Không đọc được giao dịch mua này nên không thể phê duyệt.</string>

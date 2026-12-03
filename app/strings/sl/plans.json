@@ -1,8 +1,8 @@
 {
-  "plans.a_month_vat": "na mesec, z DDV",
   "plans.buy_web": "Kupite na kiff.dev",
   "plans.choose_price": "Izberite {plan} · {price} na mesec",
   "plans.compare": "Primerjajte pakete",
+  "plans.current": "Trenutni paket",
   "plans.per_thousand": "{price} za {thousand} kreditov",
   "plans.what_you_get": "Kaj dobite"
 }

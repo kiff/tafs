@@ -1889,10 +1889,10 @@
     <string name="people_title">Persoane și grupuri</string>
     <string name="people_uses">Folosește %1$s</string>
     <string name="people_uses_none">Nu folosește încă niciun taf</string>
-    <string name="plans_a_month_vat">pe lună, cu TVA inclus</string>
     <string name="plans_buy_web">Cumpărați pe kiff.dev</string>
     <string name="plans_choose_price">Alegeți %1$s · %2$s pe lună</string>
     <string name="plans_compare">Comparați planurile</string>
+    <string name="plans_current">Planul actual</string>
     <string name="plans_per_thousand">%1$s pentru %2$s de credite</string>
     <string name="plans_what_you_get">Ce primiți</string>
     <string name="purchase_unreadable">Această achiziție nu poate fi citită, deci nu poate fi aprobată.</string>

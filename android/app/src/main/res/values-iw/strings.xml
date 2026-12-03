@@ -1889,10 +1889,10 @@
     <string name="people_title">אנשים וקבוצות</string>
     <string name="people_uses">משתמש ב-%1$s</string>
     <string name="people_uses_none">עדיין לא משתמש באף taf</string>
-    <string name="plans_a_month_vat">לחודש, כולל מע״מ</string>
     <string name="plans_buy_web">קנייה ב-kiff.dev</string>
     <string name="plans_choose_price">בחירה ב-%1$s · %2$s לחודש</string>
     <string name="plans_compare">השוואת תוכניות</string>
+    <string name="plans_current">התוכנית הנוכחית</string>
     <string name="plans_per_thousand">%1$s לכל %2$s קרדיטים</string>
     <string name="plans_what_you_get">מה מקבלים</string>
     <string name="purchase_unreadable">אי אפשר לקרוא את הרכישה הזו, ולכן אי אפשר לאשר אותה.</string>

@@ -1827,10 +1827,10 @@
     <string name="people_title">Луѓе и групи</string>
     <string name="people_uses">Користи %1$s</string>
     <string name="people_uses_none">Сè уште не користи ниеден taf</string>
-    <string name="plans_a_month_vat">месечно, со ДДВ</string>
     <string name="plans_buy_web">Купи на kiff.dev</string>
     <string name="plans_choose_price">Избери %1$s · %2$s месечно</string>
     <string name="plans_compare">Спореди планови</string>
+    <string name="plans_current">Тековен план</string>
     <string name="plans_per_thousand">%1$s за %2$s кредити</string>
     <string name="plans_what_you_get">Што добиваш</string>
     <string name="purchase_unreadable">Ова купување не може да се прочита, па не може да се одобри.</string>

@@ -1,8 +1,8 @@
 {
-  "plans.a_month_vat": "měsíčně, včetně DPH",
   "plans.buy_web": "Koupit na kiff.dev",
   "plans.choose_price": "Zvolit {plan} · {price} měsíčně",
   "plans.compare": "Porovnat tarify",
+  "plans.current": "Současný tarif",
   "plans.per_thousand": "{price} za {thousand} kreditů",
   "plans.what_you_get": "Co získáte"
 }

@@ -1827,10 +1827,10 @@
     <string name="people_title">İnsanlar və qruplar</string>
     <string name="people_uses">İstifadə edir: %1$s</string>
     <string name="people_uses_none">Hələ heç bir taf istifadə etmir</string>
-    <string name="plans_a_month_vat">aylıq, ƏDV daxil</string>
     <string name="plans_buy_web">kiff.dev-də alın</string>
     <string name="plans_choose_price">%1$s seçin · aylıq %2$s</string>
     <string name="plans_compare">Planları müqayisə edin</string>
+    <string name="plans_current">Cari plan</string>
     <string name="plans_per_thousand">hər %2$s kredit üçün %1$s</string>
     <string name="plans_what_you_get">Nə əldə edirsiniz</string>
     <string name="purchase_unreadable">Bu alış oxuna bilmir, ona görə təsdiq edilə bilməz.</string>

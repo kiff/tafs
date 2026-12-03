@@ -1827,10 +1827,10 @@
     <string name="people_title">Adamlar we toparlar</string>
     <string name="people_uses">%1$s ulanýar</string>
     <string name="people_uses_none">Heniz hiç bir taf ulanmaýar</string>
-    <string name="plans_a_month_vat">aýda, GBS goşulan</string>
     <string name="plans_buy_web">kiff.dev-de satyn alyň</string>
     <string name="plans_choose_price">%1$s saýlaň · aýda %2$s</string>
     <string name="plans_compare">Meýilnamalary deňeşdiriň</string>
+    <string name="plans_current">Häzirki meýilnama</string>
     <string name="plans_per_thousand">her %2$s kredit üçin %1$s</string>
     <string name="plans_what_you_get">Näme alýarsyňyz</string>
     <string name="purchase_unreadable">Bu satyn alşy okap bolmaýar, şonuň üçin ony tassyklap bolmaýar.</string>

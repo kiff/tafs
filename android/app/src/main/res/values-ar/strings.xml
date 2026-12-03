@@ -2075,10 +2075,10 @@
     <string name="people_title">الأشخاص والمجموعات</string>
     <string name="people_uses">يستخدم %1$s</string>
     <string name="people_uses_none">لا يستخدم أي taf بعد</string>
-    <string name="plans_a_month_vat">شهريًا، شامل ضريبة القيمة المضافة</string>
     <string name="plans_buy_web">اشترِ على kiff.dev</string>
     <string name="plans_choose_price">اختر %1$s · %2$s شهريًا</string>
     <string name="plans_compare">قارن الخطط</string>
+    <string name="plans_current">الخطة الحالية</string>
     <string name="plans_per_thousand">%1$s لكل %2$s رصيد</string>
     <string name="plans_what_you_get">ما تحصل عليه</string>
     <string name="purchase_unreadable">لا يمكن قراءة عملية الشراء هذه، لذا لا يمكن الموافقة عليها.</string>

@@ -1889,10 +1889,10 @@
     <string name="people_title">Cilvēki un grupas</string>
     <string name="people_uses">Lieto: %1$s</string>
     <string name="people_uses_none">Vēl nelieto nevienu taf</string>
-    <string name="plans_a_month_vat">mēnesī, ar PVN</string>
     <string name="plans_buy_web">Pirkt vietnē kiff.dev</string>
     <string name="plans_choose_price">Izvēlēties %1$s · %2$s mēnesī</string>
     <string name="plans_compare">Salīdzināt plānus</string>
+    <string name="plans_current">Pašreizējais plāns</string>
     <string name="plans_per_thousand">%1$s par %2$s kredītiem</string>
     <string name="plans_what_you_get">Ko tu saņem</string>
     <string name="purchase_unreadable">Šo pirkumu nevar nolasīt, tāpēc to nevar apstiprināt.</string>

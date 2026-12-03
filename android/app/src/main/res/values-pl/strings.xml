@@ -1951,10 +1951,10 @@
     <string name="people_title">Osoby i grupy</string>
     <string name="people_uses">Używa: %1$s</string>
     <string name="people_uses_none">Nie używa jeszcze żadnego tafa</string>
-    <string name="plans_a_month_vat">miesięcznie, z VAT</string>
     <string name="plans_buy_web">Kup na kiff.dev</string>
     <string name="plans_choose_price">Wybierz %1$s · %2$s miesięcznie</string>
     <string name="plans_compare">Porównaj plany</string>
+    <string name="plans_current">Obecny plan</string>
     <string name="plans_per_thousand">%1$s za %2$s kredytów</string>
     <string name="plans_what_you_get">Co dostajesz</string>
     <string name="purchase_unreadable">Tego zakupu nie da się odczytać, więc nie można go zatwierdzić.</string>

@@ -1827,10 +1827,10 @@
     <string name="people_title">Хүмүүс ба бүлгүүд</string>
     <string name="people_uses">%1$s-ыг ашигладаг</string>
     <string name="people_uses_none">Одоогоор ямар ч taf ашигладаггүй</string>
-    <string name="plans_a_month_vat">сард, НӨАТ орсон</string>
     <string name="plans_buy_web">kiff.dev дээрээс авах</string>
     <string name="plans_choose_price">%1$s сонгох · сард %2$s</string>
     <string name="plans_compare">Багцуудыг харьцуулах</string>
+    <string name="plans_current">Одоогийн багц</string>
     <string name="plans_per_thousand">%2$s кредит тутамд %1$s</string>
     <string name="plans_what_you_get">Юу авах вэ</string>
     <string name="purchase_unreadable">Энэ худалдан авалтыг уншиж чадахгүй тул зөвшөөрөх боломжгүй.</string>
