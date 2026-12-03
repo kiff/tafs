@@ -82,8 +82,29 @@ nears its size limit, kept 30 days; a read gives the newest 200 of the last 7 da
 - `GET /v1/coach/grant/steps?taf=`: a taf's step log, for whoever manages the taf; the account's (`account`, the calls
   that named none) for the owner or an admin.
 
+## Settings
+
+A person's Coach settings are how their chats with Coach start: the mode, the hands and how long, which the app's grant
+sheet starts from. They give Coach nothing. Each chat's grant is still the person's, signed with the approval key, and
+only a grant lets Coach act. So the settings page on app.kiff.dev changes them with the person's own session, and they
+never say more than a grant could (`runtime/src/cloud/coach-settings.ts`):
+
+- **Until changed** (the owner's 14:16): Admin for whoever may give Admin (the owner or an admin who manages every live taf, as
+  `reachOf` reads it from KIFF), Go for everyone else; the hands `app`, `web`
+  and `connections` (`device` has no tool yet, so it's never on by default); 60 minutes.
+- **A change** is checked as a grant's request is: a known mode, Admin only for whoever may give it (403 otherwise); known
+  hands, at least one, each once; minutes from 1 to the mode's longest. Anything else in the body is refused (400).
+- **Kept Admin** reads as the default once the person may no longer give Admin, never as kept.
+- **The stamps** are listed, never kept: no setting or mode switches one off.
+
+Routes, for the person, with their KIFF session:
+
+- `GET /v1/coach/settings`: `{settings: {mode, hands, minutes}, changed, modes: [{id, max_minutes, allowed}], hands:
+  [{id, tools}], stamps: [id]}`. Ids only: the page and the apps word them in the person's language.
+- `PUT /v1/coach/settings {mode, hands, minutes}`: the same answer, with the new settings.
+
 ## Not yet
 
-The apps' grant sheet, Stop on the live view and the settings page on app.kiff.dev (step 2) read the vector; each app's
+The apps' grant sheet (starting from the person's settings), Stop on the live view and the settings page on app.kiff.dev (step 2) read the vector; each app's
 PR adds its test. planque's and KIFF's own tools (the hosted browser, sign-ins) check the grant once they read it from
 here.
