@@ -8132,7 +8132,6 @@ final class AppModel: ObservableObject {
         }
         connecting = grantID
         vendorSignedIn = false
-        nothingSigned = nil
         defer { connecting = nil }
         let gen = accountGeneration
         let signer = self.signer
@@ -8158,12 +8157,15 @@ final class AppModel: ObservableObject {
         if grant.connected, !again {
             // The second approval (kiff/agents#91): the vendor is connected, and the
             // taf's Cards over its tools wait as a draft. One Face ID confirms them.
-            // Nothing left to sign: the grant is returned as it is, and noted, so an
-            // approval card is never told "approved" without a signature made here.
-            guard let draft, !draft.confirmed else {
-                nothingSigned = (vendor: grant.vendor, cardsConfirmed: draft != nil)
-                return grant
+            // Nothing left to sign and no Card: nothing is approved here, and it's said so
+            // ("… already connected … nothing was approved"), never "signed in", so Coach asks
+            // for what it needs as a new grant (as Android). A Card confirmed already was
+            // approved earlier, with its own signature: the grant as it is.
+            guard let draft else {
+                lastError = Self.nothingToApprove(grant.vendor)
+                return nil
             }
+            guard !draft.confirmed else { return grant }
             guard draft.version == shownDraft else {
                 setupDrafts[draft.id] = draft
                 termsChanged()
@@ -11306,10 +11308,6 @@ final class AppModel: ObservableObject {
         if let session = decision.session { settleSetupChat(session) }
         if let run = decision.run { await followAnswered(setupID, run: run, gen: gen) } else { await loadSetupThread() }
     }
-
-    /// Set by `connect` when the grant was already connected and nothing was left to
-    /// sign: the vendor, and whether its Cards were already confirmed.
-    private var nothingSigned: (vendor: String, cardsConfirmed: Bool)?
 
     /// An approval with nothing to sign and no Card, in the owner's words: nothing was approved.
     static func nothingToApprove(_ vendor: String) -> String {

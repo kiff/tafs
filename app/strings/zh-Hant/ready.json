@@ -1,0 +1,18 @@
+{
+  "ready.alerts_desktop": "請在手機上的 tafs App 開啟通知。",
+  "ready.alerts_why": "讓您在 taf 需要您同意時立即知道。",
+  "ready.app": "連接您的第一個 app",
+  "ready.app_why": "您的客服系統、商店、郵件或 CRM：工作所在之處。",
+  "ready.card": "簽署第一張 Card",
+  "ready.card_why": "taf 會自行做什麼、先詢問什麼、絕不做什麼。",
+  "ready.computer": "新增您的電腦",
+  "ready.job": "告訴 Coach 第一項工作",
+  "ready.job_why": "用您自己的話，或挑選一個現成的。",
+  "ready.leaves": "所有步驟完成或您將其隱藏後，檢查清單就會從首頁消失。",
+  "ready.optional": "選用：新增 Chrome、您的電腦或手錶",
+  "ready.plan_why": "每月用於 taf 的 AI 的點數。",
+  "ready.progress": "已完成 {done} 項，共 {total} 項",
+  "ready.review": "檢視",
+  "ready.title": "準備好 tafs",
+  "ready.watch": "從手錶提出要求"
+}

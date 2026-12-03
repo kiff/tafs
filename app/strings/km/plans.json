@@ -1,0 +1,8 @@
+{
+  "plans.buy_web": "ទិញនៅលើ kiff.dev",
+  "plans.choose_price": "ជ្រើស {plan} · {price} ក្នុងមួយខែ",
+  "plans.compare": "ប្រៀបធៀបគម្រោង",
+  "plans.current": "គម្រោងបច្ចុប្បន្ន",
+  "plans.per_thousand": "{price} ក្នុងមួយ {thousand} ក្រេឌីត",
+  "plans.what_you_get": "អ្វីដែលអ្នកទទួលបាន"
+}

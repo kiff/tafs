@@ -1,0 +1,8 @@
+{
+  "plans.buy_web": "Comprar em kiff.dev",
+  "plans.choose_price": "Escolher {plan} · {price} por mês",
+  "plans.compare": "Comparar planos",
+  "plans.current": "Plano atual",
+  "plans.per_thousand": "{price} por {thousand} créditos",
+  "plans.what_you_get": "O que recebe"
+}
