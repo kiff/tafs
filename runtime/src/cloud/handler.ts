@@ -2655,6 +2655,21 @@ async function removalSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps:
   console.log(JSON.stringify({ event: "taf_remove", signed: true, taf: taf.id }));
 }
 
+/** The sessions that may change which version runs, as KIFF's `/me` names how they approve: never `view`, never none. */
+const APPROVING_MODES = new Set(["key", "passkey", "device_key"]);
+
+/**
+ * A view-only device changes nothing of which version runs: a switch begun (it stops the taf's runs, and can withdraw a
+ * held call), a version made live with or without its Card, a trial installed. Nor does a session KIFF names no approval
+ * mode for. Refused before anything is read or begun (403, `view_only`, in the person's words), whatever
+ * `TAFS_SIGNED_VERSION` says.
+ */
+function approvingSession(event: HTTPEvent, me: KIFFIdentity, route: string): void {
+  if (APPROVING_MODES.has(me.approvalMode ?? "")) return;
+  console.log(JSON.stringify({ event: "view_only_refused", route }));
+  throw new HTTPError(403, wordsIn(langOf(event)).approval_sign_view_only, { code: "view_only" });
+}
+
 /**
  * A version with no Card to confirm goes live on a plain tap only when its change allows one (versionChangeOf, worked
  * out at that moment). Otherwise its POST to …/live comes signed by the phone (KIFF-Device-Signature, or a computer's
@@ -2662,9 +2677,13 @@ async function removalSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps:
  * taken once (`checkSigned`), as a removal is. Until every app signs it, an unsigned install still goes live and is
  * logged as such; `TAFS_SIGNED_VERSION=on` then refuses it (403, `signature_required`). A signature that's there but
  * isn't theirs is refused either way.
+ *
+ * Before any of that, the session itself must be one that approves (approvingSession), as its routes have checked
+ * already: a tap is the approving device's own act, never a viewer's.
  */
 async function versionSigned(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, change: VersionChange, deps: Deps): Promise<void> {
   const log = (signed: boolean | "tap") => console.log(JSON.stringify({ event: "version_install", signed, kind: change.kind, taf: taf.id, n }));
+  approvingSession(event, me, "version_install");
   if (change.confirm === "tap") return log("tap");
   const { signature, passkey } = signedBy(event);
   if (!signature && !passkey) {
@@ -5725,6 +5744,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     return { draft, ...checkMovedOf(plan) };
   }
   if (sub === "switch") {
+    approvingSession(event, me, "switch");
     if (version.live) throw new HTTPError(409, "that version is live already");
     const again = parseBody(event).redraft === true;
     const state = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
@@ -5762,6 +5782,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
       ...moved };
   }
   if (sub === "live") {
+    approvingSession(event, me, "live");
     // The draft the switch waits for: prepared by switch, or the version's own.
     const sw = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).switching;
     const pending = sw && sw.n === n;
@@ -5922,6 +5943,7 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
     return { session: run.session, run: run.id, trial };
   }
   if (sub === "install" && method === "POST") {
+    approvingSession(event, me, "trial_install");
     const open = await openTrialOf(me, taf, deps);
     // The phone confirmed the trial's draft live in KIFF: the version goes live
     // under it, and KIFF ended the trial with it. A trial with no Card of its own has none to confirm: its version goes
