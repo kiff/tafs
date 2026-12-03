@@ -1,0 +1,32 @@
+Oni tafujú. Vy kiffujete.
+Automatizujte svoju firmu bez toho, aby ste sa vzdali kontroly.
+
+Každý deň sa hromadí rovnaká práca. Tiket, ktorý zostane do rána, sa zmení na nahnevaného zákazníka. Záujemca, ktorý čaká deň, nakúpi inde. Oneskorená zásielka, o ktorej nikto nič nepovie, sa zmení na žiadosť o vrátenie peňazí.
+
+S tafs túto prácu odovzdáte. Opíšte úlohu vlastnými slovami v Coach, alebo vyberte hotovú. Coach, AI asistent v tafs, prepojí vaše aplikácie a zostaví taf: AI agenta alebo AI kolegu, ktorý tú prácu robí každý deň, takže svoj čas venujete práci, ktorá vás naozaj baví.
+
+PREČO TO MÔŽETE ZVERIŤ
+Každý taf pracuje v medziach Card s vaším podpisom: čo robí sám, na čo sa vás najprv opýta a čo nerobí nikdy. Každú akciu KIFF overí voči Card tafu, mimo AI, ešte predtým, než sa dostane k vašim aplikáciám. Žiadny e-mailový trik ani šikovný prompt ho nedostane cez vaše limity. Čokoľvek veľké čaká na vaše áno v telefóne, potvrdené cez Face ID alebo Touch ID. Žiadna odpoveď znamená nie.
+
+PRÁCA, KTORÚ MÔŽETE ODOVZDAŤ UŽ DNES
+• Žiadny tiket nečaká: potvrdí každý tiket podpory ešte v ten deň a všetko, čo sľubuje peniaze, odovzdá vám.
+• Žiadny záujemca vám neujde pre pomalú odpoveď: z každého nového záznamu vo formulári vytvorí obchod a do hodiny pošle prvú odpoveď.
+• Povedzte zákazníkom skôr, než sa opýtajú: upozorní ich, keď sa zásielka oneskorí. Opätovné odoslanie čaká na vaše áno.
+• Udržte zákazníkov, ktorí rušia: ponúkne, čo vaša Card dovoľuje, a čokoľvek navyše čaká na vás.
+Ďalšie sa pripravujú: odpovede na otázky k objednávkam z vášho obchodu, prideľovanie aplikácií novým kolegom a odoberanie odchádzajúcim, rezervácie a účtenky. Každý limit môžete zmeniť.
+
+ČO VIDÍTE
+• Čaká na vás: čo čaká na vaše áno.
+• Záznam: všetko, čo vaše tafy urobili, od najnovšieho, s potvrdením ku každej akcii, ktorá prešla.
+• Chat: opýtajte sa tafu, čo urobil, alebo mu povedzte, čo má robiť inak, a sledujte jeho prácu priebežne.
+• O tom, čo sa naozaj stalo, rozhodujete vy: keď aplikácia nevie potvrdiť, že akcia prešla, tafs sa vás opýta „Stalo sa to?“ Nič sa nepočíta ako hotové na základe odhadu.
+
+VAŠE ÚDAJE
+Žiadny taf nikdy nevidí vaše heslá ani tokeny. Schválenia sa podpisujú kľúčom uloženým v zabezpečenom hardvéri vášho telefónu. Tlačidlo Zastaviť zastaví jedným ťuknutím jeden taf alebo všetky. Žiadne reklamy, žiadne sledovače. Účet odstránite v aplikácii v časti Účet, alebo navštívte kiff.dev/sk/privacy#delete-account.
+
+TARIFY
+Solo s 500 kreditmi mesačne, Solo Plus a Solo Max s 3 000 a 12 000 kreditmi mesačne a balíky kreditov, ktoré nikdy nevypršia, to všetko kúpite v aplikácii cez App Store. Každý beh tafu spotrebuje kredity za AI, ktorú použil. Tichá kontrola, keď nie je nič nové, nestojí nič. Coach je v cene: stačí na nastavenie zhruba 4 nových úloh mesačne. Nad tento rámec čerpá Coach za svoju pomoc vaše kredity. Bezplatná skúšobná verzia neexistuje.
+
+Podmienky používania (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Podmienky tafs: https://kiff.dev/sk/terms
+Ochrana súkromia: https://kiff.dev/sk/privacy

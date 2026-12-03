@@ -6,7 +6,7 @@ import { result } from "../src/protocol.js";
 
 test("the taf's words are plain text of 1 to 280 characters, with no control or direction character", () => {
   for (const ok of ["Fill in the card number", "a", "é".repeat(WORDS_MAX), "😀".repeat(WORDS_MAX), "Rellena el número · luego pulsa Hecho"]) assert.equal(validWords(ok), true, ok.slice(0, 20));
-  for (const bad of ["", "   ", "x".repeat(WORDS_MAX + 1), "a\nb", "a\tb", "a\u0000b", "a‮b", "a⁦b", "a‏b", "a؜b", 5, null, undefined, {}]) assert.equal(validWords(bad), false, JSON.stringify(bad));
+  for (const bad of ["", "   ", "x".repeat(WORDS_MAX + 1), "a\nb", "a\tb", "a\u0000b", "a\u202Eb", "a\u2066b", "a\u200Fb", "a\u061Cb", 5, null, undefined, {}]) assert.equal(validWords(bad), false, JSON.stringify(bad));
   assert.equal(HAND_MAX_MS, 30 * 60_000, "planque's own 30 minutes");
 });
 
