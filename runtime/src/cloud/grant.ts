@@ -214,10 +214,11 @@ export async function grantFor(store: CoachStore, tenant: string, person: string
 
 /** Keeps a new grant for its chat, in place of any before it. */
 export async function keepGrant(store: CoachStore, tenant: string, g: Grant): Promise<void> {
-  await store.put(grantKeys.grant(tenant, g.person, g.session), g, keptUntil(g));
-  // The chat joins the person's list by an atomic append, never a read and rewrite: two grants kept at once both stay, and
-  // nothing is capped, so no live chat is ever dropped. Its time moves on with each grant, past the longest one's end.
+  // The chat joins the person's list first, by an atomic append, never a read and rewrite: two grants kept at once both
+  // stay, nothing is capped, and a failed append fails before the grant exists, so no live grant is ever unlisted. Its time
+  // moves on with each grant, past the longest one's end.
   if (!g.stopped) await store.append(grantKeys.live(tenant, g.person), g.session, new Date(Date.parse(g.granted_at) + GRANT.maxMinutes.go * 60_000 + GRANT.keptMs));
+  await store.put(grantKeys.grant(tenant, g.person, g.session), g, keptUntil(g));
 }
 
 /** Stop: the chat's grant ends now, on the server. Stopping one that ended already changes nothing. */
