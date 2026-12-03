@@ -915,9 +915,11 @@ test("Done reads the page back without what is in its fields; Not now says no; e
   assert.equal(answers.length, 1);
   assert.equal(answers[0].hand, "h1");
   assert.equal(answers[0].outcome, "done");
+  // This page has a card field, so it takes a payment: only its facts go back (below, a page without one reads back whole).
   const page = answers[0].page;
-  assert.ok(page.fields.length === 3 && page.fields.every((f) => !("value" in f)), JSON.stringify(page.fields));
-  assert.deepEqual(page.fields.map((f) => f.label), ["Card number", "Name", "Gift"], "the taf learns the fields are there");
+  assert.equal(page.checkout_only, true);
+  assert.equal(page.text, "");
+  assert.deepEqual(page.fields, []);
   assert.equal(page.title, "Pay");
   assert.equal(r.state()[0].hand, null);
   assert.equal((await r.answerHand("run_1", "done")).error.code, "no_hand", "answered once");
@@ -943,6 +945,35 @@ test("while a step is handed to the person the run reads, looks, opens and acts 
   assert.equal((await r.handle(step(hand({ id: "h2" })))).handed, true, "a new hand-over still goes (it ends the open one)");
   await r.answerHand("run_1", "done");
   assert.ok((await r.handle(step({ id: "s7", op: "read" }))).page, "after Done the run reads again");
+});
+
+test("Done on a page that takes no payment reads it back without what is in its fields", async () => {
+  const FORM = { ...FILLED, title: "Contact", fields: [{ ref: "f1", label: "Message", kind: "text", value: "Hello" }, { ref: "f2", label: "Name", kind: "text", value: "Ana Pérez" }, { ref: "f3", label: "Gift", kind: "checkbox", value: "checked" }] };
+  const c = fakeChrome({ page: FORM });
+  const answers = [];
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => 1_000_000, onHandAnswer: (a) => answers.push(a) });
+  await r.handle(step());
+  await r.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Write your message, then tap Done", ref: "f1" } }));
+  await r.answerHand("run_1", "done");
+  const page = answers[0].page;
+  assert.ok(page.fields.length === 3 && page.fields.every((f) => !("value" in f)), JSON.stringify(page.fields));
+  assert.deepEqual(page.fields.map((f) => f.label), ["Message", "Name", "Gift"], "the taf learns the fields are there");
+  assert.equal(page.checkout_only, undefined);
+  assert.equal(page.text, FORM.text);
+});
+
+test("Done on a page with a card field and no single total answers its facts only (qa-kiff's probe)", async () => {
+  // Two totals on the page: no checkout is read. The card field on the shop's own page still makes it one that takes a payment.
+  const TWO_TOTALS = { ...FILLED, text: "Total EUR 49.00 · Total EUR 54.00 · Card ending 4242, expires 12/29, security code 123" };
+  const c = fakeChrome({ page: TWO_TOTALS });
+  const answers = [];
+  const r = new Runner({ chrome: c, sleep, paired: () => paired, now: () => 1_000_000, onHandAnswer: (a) => answers.push(a) });
+  await r.handle(step());
+  await r.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Pay with your card, then tap Done", ref: "f1" } }));
+  await r.answerHand("run_1", "done");
+  const sent = JSON.stringify(answers[0].page);
+  assert.equal(answers[0].page.checkout_only, true);
+  assert.ok(!sent.includes("12/29") && !sent.includes("security code 123"), sent);
 });
 
 test("Done on a checkout answers its facts only: no text, no fields, nothing a card preview copied from what was typed", async () => {

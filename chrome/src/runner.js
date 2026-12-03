@@ -9,7 +9,7 @@
 
 import { RUN_STATES } from "./runstate.js";
 import { refuseURL, bareURL, joinRefusal, joinedRefusal, fenceDomains, SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES } from "./sites.js";
-import { HAND_MAX_MS, checkoutOnly, validWords, withoutValues } from "./hand.js";
+import { HAND_MAX_MS, checkoutOnly, takesPayment, validWords, withoutValues } from "./hand.js";
 
 /**
  * The run's own blank page: where its tab opens and where a refused move is sent. It loads nothing, so the guard lets
@@ -1108,13 +1108,16 @@ export class Runner {
       return { ok: true };
     }
     let page = null;
+    // The read the hand-over was planned from: a checkout then stays one for Done, whatever the page reads as now.
+    const handedOn = run.pages.get(run.hand.readId) || null;
     try {
       // Without what is in the fields, and without the text of an editable region: what the person typed is not the taf's.
       run.handedOver = true; // every structured read from now on leaves editables out
       const read = await this.read(run, 0, { withoutEditable: true });
-      // On a checkout or a payment page, only the checkout's facts go back: no text at all, since a card preview can redraw what
-      // the person typed (the expiry, the security code) as the page's own text.
-      if (read.page) page = read.page.checkout || read.page.payment_frame ? checkoutOnly(read.page) : withoutValues(read.page);
+      // On a page that takes a payment, only the checkout's facts go back: no text at all, since a card preview can redraw what
+      // the person typed (the expiry, the security code) as the page's own text. That's a checkout read, a payment frame, a
+      // card field on the page itself (a checkout with no single total still has one), or a hand-over that began on any of those.
+      if (read.page) page = takesPayment(read.page) || takesPayment(handedOn) ? checkoutOnly(read.page) : withoutValues(read.page);
     } catch {
       // The page couldn't be read back: Done still goes to the taf, with no page, and it reads again.
     }

@@ -31,6 +31,12 @@ export function withoutValues(page) {
   return { ...rest, fields: (Array.isArray(fields) ? fields : []).map(({ value, ...field }) => field) }; // eslint-disable-line no-unused-vars
 }
 
+/** Whether a read is of a page that takes a payment: a checkout read, a payment frame, or a card field on the page itself. */
+export function takesPayment(page) {
+  if (!page || typeof page !== "object") return false;
+  return !!(page.checkout || page.payment_frame || (Array.isArray(page.fields) && page.fields.some((f) => f && f.kind === "card")));
+}
+
 /**
  * Done's read of a checkout or a payment page: its address, its title, and the checkout's lines, total and currency as the
  * extension read them (`page.checkout`), with `payment_frame` when the page has one. No text, no fields, no controls: nothing a
