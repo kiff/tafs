@@ -1,0 +1,3 @@
+• Plan wählen: Jeder Plan als Karte, mit dem, was er enthält, und dem Preis bei Google Play, und mit Wählen kaufst du ihn.
+• tafs einrichten, auf der Startseite: die Schritte, die noch fehlen, jeder mit einem Button, bis alle erledigt sind.
+• Bevor Android fragt, zeigt ein Bildschirm, was Benachrichtigungen bringen, damit du sie einschalten oder für später lassen kannst.

@@ -1,0 +1,1 @@
+- Android 166 (1.66.0): Choose a plan as cards with what each includes and Google Play's price, Get tafs ready on Home with the steps left and one button each, and a screen before Android's alerts prompt that says what alerts bring.
