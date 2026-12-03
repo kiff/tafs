@@ -158,8 +158,8 @@ export interface PayLineOff { text: string; tool: string; kept?: "instructions" 
 /** Each number the text writes, with every value its separators allow (as numbersIn reads them), and whether it's money. */
 function numbersWritten(text: string): Array<{ values: number[]; money: boolean }> {
   const out: Array<{ values: number[]; money: boolean }> = [];
-  for (const m of text.matchAll(/\d(?:[\d\s.,  ']*\d)?/g)) {
-    const raw = m[0].replace(/[\s  ']/g, "");
+  for (const m of text.matchAll(/\d(?:[\d\s.,\u00a0\u202f']*\d)?/g)) {
+    const raw = m[0].replace(/[\s\u00a0\u202f']/g, "");
     const values = new Set<number>();
     const add = (v: string) => { const n = Number(v); if (Number.isFinite(n)) values.add(n); };
     const last = Math.max(raw.lastIndexOf(","), raw.lastIndexOf("."));
