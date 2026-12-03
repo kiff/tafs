@@ -261,7 +261,7 @@ final class DoorsTests: XCTestCase {
         let path = try XCTUnwrap(vector["contract"] as? String)
         let contract = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: repo.appendingPathComponent(path))) as? [String: Any])
         let cases = try XCTUnwrap(vector["cases"] as? [[String: Any]])
-        XCTAssertGreaterThan(cases.count, 20)
+        XCTAssertGreaterThanOrEqual(cases.count, 41, "the hidden-character cases included")
         func set(_ doc: Any, _ path: ArraySlice<String>, _ value: Any) -> Any {
             guard let key = path.first else { return value }
             if var list = doc as? [Any], let i = Int(key) {
