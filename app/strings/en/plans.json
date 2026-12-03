@@ -6,6 +6,7 @@
   "plans.compare": "Compare plans",
   "plans.current": "Current plan",
   "plans.everything_in": "Everything in {plan}, plus:",
+  "plans.not_available": "Not available here right now.",
   "plans.not_available_app_store": "{plan} isn't available from the App Store right now.",
   "plans.per_thousand": "{price} per {thousand} credits",
   "plans.what_you_get": "What you get"

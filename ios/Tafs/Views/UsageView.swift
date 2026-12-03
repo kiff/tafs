@@ -23,6 +23,15 @@ struct UsageView: View {
                         Panel { Text(message).scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true) }
                     }
                     if model.mode == .kiff, let u = model.usage {
+                        // A subscription this Apple Account holds or has scheduled is always manageable here, even when
+                        // KIFF doesn't read the plan as the App Store's (a reset, another account, a change pending).
+                        if model.purchases.holdsSubscription, !Self.managedByApple(u) {
+                            Panel {
+                                Button(Words.Usage.manage) { Task { await Purchases.manageSubscriptions() } }
+                                    .scaledFont(15, weight: .semibold).foregroundColor(Theme.amberText)
+                                    .accessibilityIdentifier("usage.store-manage")
+                            }
+                        }
                         billingPanel(u)
                         plansPanel(u)
                         askPanel(u)

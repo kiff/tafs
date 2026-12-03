@@ -38,7 +38,9 @@ struct PlanCards: View {
     /// another store bills it); "Cancel anytime"; then what it adds to `before`, the plan above it ("Everything in Solo,
     /// plus:"), or all it includes for the first.
     @ViewBuilder private func card(_ plan: Offering.Item, before: Offering.Item?) -> some View {
-        let product = priced(plan)
+        // A price is drawn only with its period, KIFF's or the App Store's (App Review 3.1.2): without one the plan is as
+        // unpriced, with no price and no Choose.
+        let product = priced(plan).flatMap { offering.words.perMonth != nil || $0.subscription?.period != nil ? $0 : nil }
         VStack(alignment: .leading, spacing: 10) {
             Text(verbatim: plan.name).scaledFont(20, weight: .bold, design: .rounded, relativeTo: .title3).foregroundColor(Theme.ink)
             if let who = plan.who {
@@ -87,7 +89,7 @@ struct PlanCards: View {
     static func builds(_ plan: Offering.Item, on before: Offering.Item) -> Bool {
         let has = Set(plan.included)
         let missing = before.included.filter { !has.contains($0) }
-        return !before.included.isEmpty && missing.allSatisfy { $0.hasPrefix(before.line) } && missing.count <= 1
+        return !before.included.isEmpty && !before.line.isEmpty && missing.allSatisfy { $0.hasPrefix(before.line) } && missing.count <= 1
     }
 
     /// What a card lists after "Everything in …, plus:": all it includes for the first plan; after it, only the lines KIFF
@@ -105,10 +107,17 @@ struct PlanCards: View {
             Text(Words.Plans.current).scaledFont(15, weight: .semibold).foregroundColor(Theme.ok)
                 .accessibilityIdentifier("plans.current.\(plan.id)")
         } else if drawn == .none {
-            // Another store bills the plan: KIFF's line where it sent one, in the button's place.
-            if offering.billedByAnother, let elsewhere = offering.billedElsewhere {
-                Text(verbatim: elsewhere).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+            // KIFF's own line in the button's place where it sent one (another store bills the plan); else the app's own,
+            // so a card is never blank.
+            Group {
+                if offering.billedByAnother, let elsewhere = offering.billedElsewhere {
+                    Text(verbatim: elsewhere)
+                } else {
+                    Text(Words.Plans.notAvailable)
+                }
             }
+            .scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("plans.none.\(plan.id)")
         } else if product == nil {
             // KIFF sells it here, but the App Store hasn't priced it for this account: said in the button's place, never a
             // blank card or a price from anywhere else.

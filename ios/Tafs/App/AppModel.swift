@@ -4808,6 +4808,7 @@ final class AppModel: ObservableObject {
             case .success(let read):
                 usage = read; usageError = nil
                 if let store = read.store { await purchases.load(store.products) }
+                await purchases.readSubscription()
                 // KIFF's offering, for the App Store account's country: its products read with the rest. A read that
                 // fails keeps the cards last read for this account, and says why: never an older page in their place.
                 do {

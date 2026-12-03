@@ -453503,6 +453503,17 @@
         }
       }
     },
+    "plans.not_available": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not available here right now."
+          }
+        }
+      }
+    },
     "plans.not_available_app_store": {
       "extractionState": "manual",
       "localizations": {

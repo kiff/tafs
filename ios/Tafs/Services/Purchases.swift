@@ -76,10 +76,14 @@ protocol StoreFront: AnyObject {
     /// account `accountToken` names (`Transaction.currentEntitlements`, its `appAccountToken`): before a plan change, so
     /// another Apple Account never starts a second subscription beside the one that bills.
     func holds(_ product: String, accountToken: UUID) async -> Bool
+    /// Whether this Apple Account holds any of the app's subscriptions now, active, or cancelled with time left, or with
+    /// a change scheduled (`Transaction.currentEntitlements`), for any account: then Manage is always drawn.
+    func holdsAnySubscription() async -> Bool
 }
 
 extension StoreFront {
     func storefronts() -> AsyncStream<String> { AsyncStream { $0.finish() } }
+    func holdsAnySubscription() async -> Bool { false }
 }
 
 /// Buying Solo and task packs in the app, through the App Store.
@@ -174,6 +178,15 @@ final class Purchases: ObservableObject {
     func storefrontChanged() async {
         products = products.filter { samples.contains($0.key) }
         await load(known)
+    }
+
+    /// Whether this Apple Account holds any of the app's subscriptions (`StoreFront.holdsAnySubscription`), read with each
+    /// Plan & usage read: Manage is drawn on it, whatever KIFF says the plan is, so a subscription the store bills can
+    /// always be managed from the app (App Review 3.1.2).
+    @Published private(set) var holdsSubscription = false
+
+    func readSubscription() async {
+        holdsSubscription = await front.holdsAnySubscription()
     }
 
     /// Whether this Apple Account holds the account's subscription to `product` (`StoreFront.holds`).
@@ -350,6 +363,14 @@ final class AppStoreFront: StoreFront {
         for await result in Transaction.currentEntitlements {
             guard case .verified(let t) = result else { continue }
             if t.productID == product, t.appAccountToken == accountToken, t.revocationDate == nil { return true }
+        }
+        return false
+    }
+
+    func holdsAnySubscription() async -> Bool {
+        for await result in Transaction.currentEntitlements {
+            guard case .verified(let t) = result else { continue }
+            if t.productType == .autoRenewable, t.revocationDate == nil { return true }
         }
         return false
     }

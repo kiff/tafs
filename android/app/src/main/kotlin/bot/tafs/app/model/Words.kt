@@ -1902,6 +1902,7 @@ object Words {
     val compare: String get() = Res.s(R.string.plans_compare)
     val current: String get() = Res.s(R.string.plans_current)
     fun everythingIn(plan: String): String = Res.s(R.string.plans_everything_in, plan)
+    val notAvailable: String get() = Res.s(R.string.plans_not_available)
     fun notAvailableAppStore(plan: String): String = Res.s(R.string.plans_not_available_app_store, plan)
     fun perThousand(price: String, thousand: String): String = Res.s(R.string.plans_per_thousand, price, thousand)
     val whatYouGet: String get() = Res.s(R.string.plans_what_you_get)

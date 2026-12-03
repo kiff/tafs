@@ -3545,6 +3545,8 @@ enum Words {
         static var current: String { Words.line("plans.current") }
         /// Everything in {plan}, plus:
         static func everythingIn(plan: String) -> String { Words.line("plans.everything_in", plan) }
+        /// Not available here right now.
+        static var notAvailable: String { Words.line("plans.not_available") }
         /// {plan} isn't available from the App Store right now.
         static func notAvailableAppStore(plan: String) -> String { Words.line("plans.not_available_app_store", plan) }
         /// {price} per {thousand} credits

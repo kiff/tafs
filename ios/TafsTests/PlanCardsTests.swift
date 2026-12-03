@@ -68,6 +68,12 @@ final class PlanCardsTests: XCTestCase {
         // A plan KIFF sells that the App Store hasn't priced says so in its button's place.
         let cards = try! String(contentsOf: views.appendingPathComponent("PlanCards.swift"), encoding: .utf8)
         XCTAssertTrue(cards.contains("Text(Words.Plans.notAvailableAppStore(plan: plan.name))"))
+        // A plan KIFF lists without a buy and without its own line: the app's line, never a blank card.
+        XCTAssertTrue(cards.contains("Text(Words.Plans.notAvailable)"))
+        // A price only with its period: without one, the plan is as unpriced.
+        XCTAssertTrue(cards.contains("offering.words.perMonth != nil || $0.subscription?.period != nil ? $0 : nil"))
+        // An empty KIFF line never makes every line its credits line.
+        XCTAssertFalse(PlanCards.builds(item("plus", ["b"]), on: item("solo", ["a", "b"], line: "")))
     }
 
     private static let token = "6f1c2b9e-3a4d-4c1f-9e2a-1b2c3d4e5f60"

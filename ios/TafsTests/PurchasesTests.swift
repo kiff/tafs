@@ -45,6 +45,9 @@ final class FakeStore: StoreFront {
     func unfinished() async -> [StorePurchase] { left }
 
     func holds(_ product: String, accountToken: UUID) async -> Bool { holding.contains("\(product)|\(accountToken)") }
+    /// Whether this Apple Account holds any subscription, for any account.
+    var anySubscription = false
+    func holdsAnySubscription() async -> Bool { anySubscription }
 
     func restore() async throws -> [StorePurchase] { restored }
 
@@ -169,6 +172,23 @@ final class PurchasesTests: XCTestCase {
     private static let solo = "bot.tafs.solo.monthly", pack = "bot.tafs.credits.500"
     private static func priced(_ id: String, _ price: String) -> StoreProduct {
         StoreProduct(id: id, displayName: id, displayPrice: price, subscription: id == solo ? .init(period: "month") : nil)
+    }
+
+    /// A subscription this Apple Account holds or has scheduled is always manageable from the app (App Review 3.1.2),
+    /// whatever KIFF reads the plan as: Plan & usage draws Manage on StoreKit's word alone.
+    func testASubscriptionTheAppleAccountHoldsIsAlwaysManageable() async throws {
+        let (p, store) = purchases(recording: StoreLog())
+        await p.readSubscription()
+        XCTAssertFalse(p.holdsSubscription)
+        store.anySubscription = true
+        await p.readSubscription()
+        XCTAssertTrue(p.holdsSubscription, "held, or cancelled with time left, or a change scheduled")
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        let usage = try String(contentsOf: views.appendingPathComponent("UsageView.swift"), encoding: .utf8)
+        let manage = try XCTUnwrap(usage.range(of: "if model.purchases.holdsSubscription, !Self.managedByApple(u) {"))
+        XCTAssertNotNil(usage.range(of: "await Purchases.manageSubscriptions()", range: manage.upperBound..<usage.endIndex))
+        let model = try String(contentsOf: views.deletingLastPathComponent().appendingPathComponent("App/AppModel.swift"), encoding: .utf8)
+        XCTAssertTrue(model.contains("await purchases.readSubscription()"), "read with each Plan & usage read")
     }
 
     /// Plan & usage reads the prices each time it opens, not once a session: an iPad (26 Nov) showed "9,99 $US"
