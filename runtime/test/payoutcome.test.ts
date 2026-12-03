@@ -285,6 +285,30 @@ describe("the pays sweep", () => {
     expect(w.pushed).toHaveLength(1);
   });
 
+  it("writes nothing back after a failed read of the open pays, so a pay outside the last 20 runs is still read", async () => {
+    const w = sweepWorld({ ended: 2 });
+    const openKey = payKeys.open(T, RAE);
+    const ended = w.run.updated;
+    await w.coach.put(openKey, [{ run: "run_1", ended }], new Date(NOW.getTime() + 3600_000));
+    // run_1 has left the taf's last 20 runs, and a new paying run is in them.
+    const fresh = { ...w.run, id: "run_3", updated: new Date(NOW.getTime() - MIN).toISOString(),
+      done: [{ tool: "browse_pay", invocation: "inv_3", input: { url: "https://shop.example/pay" } }] } as unknown as Run;
+    w.recent.runs = [fresh];
+    const agents = (w.deps as unknown as { agents: { getRun: (t: string, a: string, id: string) => Promise<Run> } }).agents;
+    agents.getRun = async (_t, _a, id) => { if (id === "run_1") return w.run; if (id === "run_3") return fresh; throw new Error("no such run"); };
+    const get = w.coach.get.bind(w.coach);
+    let fails = 1;
+    w.coach.get = (async (key: string) => { if (key === openKey && fails-- > 0) throw new Error("store is down"); return get(key); }) as typeof w.coach.get;
+    w.pays.set("inv_1", view({ status: "done", money: "captured" }));
+    expect(await sweepPays(w.deps)).toEqual([]);
+    // The stored list is as it was: the failed read wrote nothing back.
+    expect(await get(openKey)).toEqual([{ run: "run_1", ended }]);
+    // The next sweep reads the old pay by its id, and notes the new one.
+    w.at(6);
+    expect((await sweepPays(w.deps)).map((s) => [s.proposal, s.line])).toEqual([["inv_1", "captured"]]);
+    expect(await get(openKey)).toEqual([{ run: "run_1", ended }, { run: "run_3", ended: fresh.updated }]);
+  });
+
   it("writes the open pays back pruned, so a busy taf's list never grows past a day's pays", async () => {
     const w = sweepWorld({ ended: 2 });
     const stale = Array.from({ length: 50 }, (_, i) => ({ run: `run_old_${i}`, ended: new Date(NOW.getTime() - (25 * 60 + i) * MIN).toISOString() }));

@@ -12319,13 +12319,16 @@ export async function sweepPays(deps: Deps): Promise<Array<{ tenant: string; taf
       // A taf's runs are listed only while it has a checkout pay tool. A pay it made is kept open by its run's id until
       // a day after, so a tool removed since, or a busy taf whose pay left its last 20 runs, still hears the outcome.
       const openKey = payKeys.open(tenant, taf.id);
-      const noted = await store.get(openKey).then(openPays, () => [] as OpenPay[]);
+      // A failed read still reads the taf's recent runs, but writes nothing back this sweep: writing then would drop
+      // the stored pays it couldn't read.
+      const noted = await store.get(openKey).then(openPays, () => undefined);
+      const readOK = noted !== undefined;
       // Past a day, a pay is no longer read: it leaves the list, which is written back pruned, so it never grows.
-      const open = noted.filter((o) => now.getTime() - Date.parse(o.ended) < PAY_LAST_MS);
-      let openChanged = open.length !== noted.length;
+      const open = (noted ?? []).filter((o) => now.getTime() - Date.parse(o.ended) < PAY_LAST_MS);
+      let openChanged = open.length !== (noted ?? []).length;
       const hasPay = (taf.tools ?? []).some((tool) => isCheckoutPay({ tool }));
       if (!hasPay && !open.length) {
-        if (openChanged) await store.remove(openKey).catch(() => undefined);
+        if (openChanged && readOK) await store.remove(openKey).catch(() => undefined);
         continue;
       }
       const runs = new Map<string, Run>();
@@ -12373,7 +12376,7 @@ export async function sweepPays(deps: Deps): Promise<Array<{ tenant: string; taf
           out.push({ tenant, taf: taf.id, proposal: pay.proposal, line: step.line, push: step.push, said: !halted });
         }
       }
-      if (openChanged) {
+      if (openChanged && readOK) {
         await (open.length ? store.put(openKey, open, new Date(now.getTime() + PAY_SEEN_KEPT_MS)) : store.remove(openKey)).catch(() => undefined);
       }
     }
