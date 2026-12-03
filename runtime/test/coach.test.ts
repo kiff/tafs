@@ -419,7 +419,7 @@ describe("Coach's taf_offering", () => {
       "9 livres sterling", "9 pond", "9 font", "800 yenes", "9 jen", "9 jeni", "800 jenów", "800 jenov", "9 jenų", "9 jēnas", "300 rupia",
       "300 rupias", "300 rupie", "300 roepies", "30 yuanes",
       // A multiplier between a figure and its currency, and a dash for no cents.
-      "1万円", "1万2千円", "3万元", "1万ドル", "1만원", "2万원", "월 1만 2천원", "1億円", "299,- Kč", "12.– CHF", "12.- Fr.", "49,- zł",
+      "1万円", "1万2千円", "3万元", "1万ドル", "1만원", "2万원", "월 1만 2천원", "1億円", "1 万 円", "299,- Kč", "12.– CHF", "12.- Fr.", "49,- zł",
       // The euro and the dollar in more scripts.
       "12 ევრო", "12 եվրո", "12 יורו", "12 یورو", "12 دولار", "12 دولارات", "12 ڈالر", "12 דולר", "12 דולרים", "12 डॉलर", "12 डलर",
       "12 यूरो", "12 युरो", "12 ইউরো", "12 ডলার",
@@ -432,6 +432,13 @@ describe("Coach's taf_offering", () => {
     ]) {
       expect(priced(price), price).toBe(true);
       expect(priced(`Packs from ${price} a month`), price).toBe(true);
+    }
+    // Every pattern reads a long run once: a run of CJK multipliers with no currency after it, digits, letters and dashes.
+    for (const long of ["1" + "万".repeat(5000) + "x", "1 " + "万 ".repeat(5000) + "x", "1".repeat(20000) + "x", "eur".repeat(7000) + "1x",
+      "1" + "-".repeat(20000) + "x", "1" + "jen".repeat(7000)]) {
+      const start = performance.now();
+      priced(long);
+      expect(performance.now() - start, long.slice(0, 12)).toBeLessThan(100);
     }
     // KIFF's own offerings carry no price in a kept field: the backstop drops nothing of theirs.
     for (const file of OFFERINGS) {

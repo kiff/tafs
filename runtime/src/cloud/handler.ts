@@ -10778,8 +10778,11 @@ const DIGIT = "\\p{Nd}";
 /** A figure's ending before its currency: a dash for no cents ("299,- Kč", "12.– CHF"). */
 const FIGURE_END = "(?:[.,]?[-–])?";
 
-/** The multipliers Chinese, Japanese and Korean write between a figure and its currency ("1万円", "3万元", "월 1만 2천원"). */
-const CJK_MULTIPLIER = "(?:\\s?[万萬千百億亿만천백억]+)*";
+/**
+ * The multipliers Chinese, Japanese and Korean write between a figure and its currency ("1万円", "3万元", "월 1만 2천원").
+ * Each repetition takes exactly one, so a long run with no currency after it is read once, never in every split.
+ */
+const CJK_MULTIPLIER = "(?:\\s?[万萬千百億亿만천백억])*";
 
 /**
  * A figure with its currency, the backstop behind the kept fields: any currency sign, a three-letter code in capitals beside
