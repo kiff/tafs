@@ -1,0 +1,1 @@
+- **Chrome:** a link's credential is masked when the word is inside the parameter's name too (`reset_token`, `jwt`, `x_api_key`, `client_secret`), not only when the name is exactly one of the known ones, as planque masks it.

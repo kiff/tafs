@@ -175,6 +175,11 @@ test("a link keeps its address but not its credentials", () => {
   assert.equal(maskURL("https://u:p@shop.example/"), "https://shop.example/");
   assert.equal(maskURL("https://shop.example/cb#access_token=abc"), "https://shop.example/cb");
   assert.equal(maskURL("http://shop.example/"), "");
+  // A credential word inside a parameter's name, as planque masks it.
+  for (const name of ["reset_token", "jwt", "x_api_key", "client_secret", "session_id"]) {
+    assert.ok(!maskURL(`https://shop.example/r?${name}=SECRET&page=2`).includes("SECRET"), name);
+  }
+  assert.equal(maskURL("https://shop.example/r?page=2&lang=en"), "https://shop.example/r?page=2&lang=en", "an ordinary parameter stays");
   assert.equal(maskURL("javascript:alert(1)"), "");
 });
 

@@ -171,6 +171,9 @@
 
   // Query parameters that carry a credential, by name, compared after percent-decoding.
   const CREDENTIAL_PARAMS = /^(token|access_token|id_token|refresh_token|auth|authorization|code|state|signature|sig|key|api_key|apikey|password|pass|pwd|secret|session|sessionid|sid|otp|x-amz-signature|x-amz-credential|x-goog-signature)$/i;
+  // And one whose name carries a credential word anywhere in it (reset_token, jwt, x_api_key, client_secret): planque's
+  // `credentialInName` (internal/browser) matches the same.
+  const CREDENTIAL_IN_NAME = /(token|secret|passw(or)?d|jwt|api[_-]?key|signature|session|otp)/i;
 
   /** A link's URL with the values of credential parameters and any user info removed. "" when it isn't https. */
   function maskURL(raw) {
@@ -185,7 +188,7 @@
     u.password = "";
     const params = [...u.searchParams.keys()];
     for (const name of params) {
-      if (CREDENTIAL_PARAMS.test(name)) u.searchParams.set(name, MASK);
+      if (CREDENTIAL_PARAMS.test(name) || CREDENTIAL_IN_NAME.test(name)) u.searchParams.set(name, MASK);
     }
     if (u.hash && /(access_token|id_token|token|code)=/i.test(u.hash)) u.hash = "";
     return u.href;
