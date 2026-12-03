@@ -22,6 +22,12 @@ final class PlanScreenUITests: TafsUITestCase {
     @MainActor
     func testSettingsOpensTheSamePlanCardsScreen() throws {
         let app = launchPlans(["-tab", "account"])
+        if iPad {
+            // The iPad opens Settings from the bar's Account button, beside the sidebar.
+            let account = app.descendants(matching: .any)["bar.Account"]
+            XCTAssertTrue(account.waitForExistence(timeout: 60), "the bar's Account")
+            account.tap()
+        }
         let card = app.descendants(matching: .any)["plan-card"]
         XCTAssertTrue(card.waitForExistence(timeout: 60), "Settings' plan card")
         card.tap()
