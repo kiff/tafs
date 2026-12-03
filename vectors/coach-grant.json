@@ -1,0 +1,668 @@
+{
+  "about": "Coach's grant (docs/coach-grant.md): what a person lets Coach do in one chat, held by tafs cloud and checked on every one of Coach's tool calls before the tool runs. `modes`, `hands` and `max_minutes` are what a grant may say; `tools` places each of Coach's tools on a hand and a scope (read and drive in every mode on a hand that's on; job: Go on its own tafs, or Admin; account: Admin only). `calls` say what one call gets under a grant (null: none), with `enforce` as TAFS_COACH_GRANT=on and `taf` the taf the call names once resolved (null: none of the account's): `allowed`, or why it's refused (`no_grant`, `stopped`, `ended`, `hand_off`, `ask_mode`, `account_wide`, `outside_job`, `unknown_tool`), checked in that order after the grant's own end. `requests` are the bodies an app signs (POST /v1/coach/grant) on an account whose tafs are `taf-job` and `taf-other`, with `admin` as the signer's cards.manage: `ok`, `refused` (400) or `forbidden` (403). No grant removes a stamp: Cards, money, first sends, deletes, keys, the store, legal and installs stay KIFF's and planque's to refuse without the owner's signed answer.",
+  "modes": [
+    "ask",
+    "go",
+    "admin"
+  ],
+  "hands": [
+    "app",
+    "web",
+    "device",
+    "connections"
+  ],
+  "max_minutes": {
+    "ask": 60,
+    "go": 1440,
+    "admin": 240
+  },
+  "job_tafs": 10,
+  "tools": {
+    "tafs_state": {
+      "hand": "app",
+      "scope": "read"
+    },
+    "taf_run": {
+      "hand": "app",
+      "scope": "read"
+    },
+    "taf_check": {
+      "hand": "app",
+      "scope": "read"
+    },
+    "taf_estimate": {
+      "hand": "app",
+      "scope": "read"
+    },
+    "taf_offering": {
+      "hand": "app",
+      "scope": "read"
+    },
+    "web_read": {
+      "hand": "web",
+      "scope": "read"
+    },
+    "app_look": {
+      "hand": "app",
+      "scope": "drive"
+    },
+    "app_act": {
+      "hand": "app",
+      "scope": "drive"
+    },
+    "taf_task": {
+      "hand": "app",
+      "scope": "job"
+    },
+    "run_stop": {
+      "hand": "app",
+      "scope": "job"
+    },
+    "taf_results": {
+      "hand": "app",
+      "scope": "job"
+    },
+    "taf_dial": {
+      "hand": "app",
+      "scope": "job"
+    },
+    "version_try": {
+      "hand": "app",
+      "scope": "job"
+    },
+    "version_install": {
+      "hand": "app",
+      "scope": "job"
+    },
+    "taf_door_api": {
+      "hand": "connections",
+      "scope": "job"
+    },
+    "taf_pause": {
+      "hand": "app",
+      "scope": "account"
+    },
+    "taf_labels": {
+      "hand": "app",
+      "scope": "account"
+    },
+    "mission_create": {
+      "hand": "app",
+      "scope": "account"
+    },
+    "mission": {
+      "hand": "app",
+      "scope": "account"
+    },
+    "business_context": {
+      "hand": "app",
+      "scope": "account"
+    }
+  },
+  "at": "2026-12-03T19:00:00.000Z",
+  "calls": [
+    {
+      "name": "no grant, before the apps give grants: as before",
+      "grant": null,
+      "enforce": false,
+      "tool": "taf_dial",
+      "taf": "taf-job",
+      "expect": "allowed"
+    },
+    {
+      "name": "no grant once grants are on: a read is allowed",
+      "grant": null,
+      "enforce": true,
+      "tool": "tafs_state",
+      "taf": null,
+      "expect": "allowed"
+    },
+    {
+      "name": "no grant once grants are on: the drive, each request its own signed card",
+      "grant": null,
+      "enforce": true,
+      "tool": "app_act",
+      "taf": null,
+      "expect": "allowed"
+    },
+    {
+      "name": "no grant once grants are on: a change is refused",
+      "grant": null,
+      "enforce": true,
+      "tool": "taf_dial",
+      "taf": "taf-job",
+      "expect": "no_grant"
+    },
+    {
+      "name": "no grant once grants are on: a tool placed nowhere",
+      "grant": null,
+      "enforce": true,
+      "tool": "new_tool",
+      "taf": null,
+      "expect": "unknown_tool"
+    },
+    {
+      "name": "stopped: even a read is refused",
+      "grant": {
+        "mode": "admin",
+        "hands": [
+          "app",
+          "web",
+          "connections"
+        ],
+        "tafs": [],
+        "granted_at": "2026-12-03T18:00:00.000Z",
+        "ends_at": "2026-12-03T20:00:00.000Z",
+        "stopped": {
+          "at": "2026-12-03T18:30:00.000Z",
+          "by": "person"
+        }
+      },
+      "enforce": true,
+      "tool": "tafs_state",
+      "taf": null,
+      "expect": "stopped"
+    },
+    {
+      "name": "ended at its time",
+      "grant": {
+        "mode": "admin",
+        "hands": [
+          "app"
+        ],
+        "tafs": [],
+        "granted_at": "2026-12-03T18:00:00.000Z",
+        "ends_at": "2026-12-03T19:00:00.000Z"
+      },
+      "enforce": true,
+      "tool": "tafs_state",
+      "taf": null,
+      "expect": "ended"
+    },
+    {
+      "name": "a second before it ends",
+      "grant": {
+        "mode": "admin",
+        "hands": [
+          "app"
+        ],
+        "tafs": [],
+        "granted_at": "2026-12-03T18:00:00.000Z",
+        "ends_at": "2026-12-03T19:00:01.000Z"
+      },
+      "enforce": true,
+      "tool": "business_context",
+      "taf": null,
+      "expect": "allowed"
+    },
+    {
+      "name": "a hand not given: websites",
+      "grant": {
+        "mode": "admin",
+        "hands": [
+          "app"
+        ],
+        "tafs": [],
+        "granted_at": "2026-12-03T18:00:00.000Z",
+        "ends_at": "2026-12-03T20:00:00.000Z"
+      },
+      "enforce": true,
+      "tool": "web_read",
+      "taf": null,
+      "expect": "hand_off"
+    },
+    {
+      "name": "Ask each step: a read",
+      "grant": {
+        "mode": "ask",
+        "hands": [
+          "app"
+        ],
+        "tafs": [],
+        "granted_at": "2026-12-03T18:00:00.000Z",
+        "ends_at": "2026-12-03T20:00:00.000Z"
+      },
+      "enforce": true,
+      "tool": "taf_check",
+      "taf": "taf-job",
+      "expect": "allowed"
+    },
+    {
+      "name": "Ask each step: the drive",
+      "grant": {
+        "mode": "ask",
+        "hands": [
+          "app"
+        ],
+        "tafs": [],
+        "granted_at": "2026-12-03T18:00:00.000Z",
+        "ends_at": "2026-12-03T20:00:00.000Z"
+      },
+      "enforce": true,
+      "tool": "app_look",
+      "taf": null,
+      "expect": "allowed"
+    },
+    {
+      "name": "Ask each step: a change is the person's",
+      "grant": {
+        "mode": "ask",
+        "hands": [
+          "app"
+        ],
+        "tafs": [],
+        "granted_at": "2026-12-03T18:00:00.000Z",
+        "ends_at": "2026-12-03T20:00:00.000Z"
+      },
+      "enforce": true,
+      "tool": "taf_dial",
+      "taf": "taf-job",
+      "expect": "ask_mode"
+    },
+    {
+      "name": "Go: a change to the job's taf",
+      "grant": {
+        "mode": "go",
+        "hands": [
+          "app"
+        ],
+        "tafs": [
+          "taf-job"
+        ],
+        "granted_at": "2026-12-03T18:00:00.000Z",
+        "ends_at": "2026-12-03T20:00:00.000Z"
+      },
+      "enforce": true,
+      "tool": "taf_dial",
+      "taf": "taf-job",
+      "expect": "allowed"
+    },
+    {
+      "name": "Go: an install of the job's taf (KIFF still stamps it)",
+      "grant": {
+        "mode": "go",
+        "hands": [
+          "app"
+        ],
+        "tafs": [
+          "taf-job"
+        ],
+        "granted_at": "2026-12-03T18:00:00.000Z",
+        "ends_at": "2026-12-03T20:00:00.000Z"
+      },
+      "enforce": true,
+      "tool": "version_install",
+      "taf": "taf-job",
+      "expect": "allowed"
+    },
+    {
+      "name": "Go: a taf outside the job",
+      "grant": {
+        "mode": "go",
+        "hands": [
+          "app"
+        ],
+        "tafs": [
+          "taf-job"
+        ],
+        "granted_at": "2026-12-03T18:00:00.000Z",
+        "ends_at": "2026-12-03T20:00:00.000Z"
+      },
+      "enforce": true,
+      "tool": "taf_dial",
+      "taf": "taf-other",
+      "expect": "outside_job"
+    },
+    {
+      "name": "Go: a call that names no taf of the account",
+      "grant": {
+        "mode": "go",
+        "hands": [
+          "app"
+        ],
+        "tafs": [
+          "taf-job"
+        ],
+        "granted_at": "2026-12-03T18:00:00.000Z",
+        "ends_at": "2026-12-03T20:00:00.000Z"
+      },
+      "enforce": true,
+      "tool": "taf_task",
+      "taf": null,
+      "expect": "outside_job"
+    },
+    {
+      "name": "Go: labels are account-wide",
+      "grant": {
+        "mode": "go",
+        "hands": [
+          "app"
+        ],
+        "tafs": [
+          "taf-job"
+        ],
+        "granted_at": "2026-12-03T18:00:00.000Z",
+        "ends_at": "2026-12-03T20:00:00.000Z"
+      },
+      "enforce": true,
+      "tool": "taf_labels",
+      "taf": "taf-job",
+      "expect": "account_wide"
+    },
+    {
+      "name": "Go: pausing is account-wide, even the job's taf",
+      "grant": {
+        "mode": "go",
+        "hands": [
+          "app"
+        ],
+        "tafs": [
+          "taf-job"
+        ],
+        "granted_at": "2026-12-03T18:00:00.000Z",
+        "ends_at": "2026-12-03T20:00:00.000Z"
+      },
+      "enforce": true,
+      "tool": "taf_pause",
+      "taf": "taf-job",
+      "expect": "account_wide"
+    },
+    {
+      "name": "Go: a door without the connections hand",
+      "grant": {
+        "mode": "go",
+        "hands": [
+          "app"
+        ],
+        "tafs": [
+          "taf-job"
+        ],
+        "granted_at": "2026-12-03T18:00:00.000Z",
+        "ends_at": "2026-12-03T20:00:00.000Z"
+      },
+      "enforce": true,
+      "tool": "taf_door_api",
+      "taf": "taf-job",
+      "expect": "hand_off"
+    },
+    {
+      "name": "Go: a door with the connections hand",
+      "grant": {
+        "mode": "go",
+        "hands": [
+          "app",
+          "connections"
+        ],
+        "tafs": [
+          "taf-job"
+        ],
+        "granted_at": "2026-12-03T18:00:00.000Z",
+        "ends_at": "2026-12-03T20:00:00.000Z"
+      },
+      "enforce": true,
+      "tool": "taf_door_api",
+      "taf": "taf-job",
+      "expect": "allowed"
+    },
+    {
+      "name": "Admin: the business text",
+      "grant": {
+        "mode": "admin",
+        "hands": [
+          "app"
+        ],
+        "tafs": [],
+        "granted_at": "2026-12-03T18:00:00.000Z",
+        "ends_at": "2026-12-03T20:00:00.000Z"
+      },
+      "enforce": true,
+      "tool": "business_context",
+      "taf": null,
+      "expect": "allowed"
+    },
+    {
+      "name": "Admin: a mission",
+      "grant": {
+        "mode": "admin",
+        "hands": [
+          "app"
+        ],
+        "tafs": [],
+        "granted_at": "2026-12-03T18:00:00.000Z",
+        "ends_at": "2026-12-03T20:00:00.000Z"
+      },
+      "enforce": true,
+      "tool": "mission_create",
+      "taf": null,
+      "expect": "allowed"
+    },
+    {
+      "name": "Admin: a tool placed nowhere",
+      "grant": {
+        "mode": "admin",
+        "hands": [
+          "app",
+          "web",
+          "device",
+          "connections"
+        ],
+        "tafs": [],
+        "granted_at": "2026-12-03T18:00:00.000Z",
+        "ends_at": "2026-12-03T20:00:00.000Z"
+      },
+      "enforce": true,
+      "tool": "new_tool",
+      "taf": null,
+      "expect": "unknown_tool"
+    },
+    {
+      "name": "a grant is held to with grants off too",
+      "grant": {
+        "mode": "ask",
+        "hands": [
+          "app"
+        ],
+        "tafs": [],
+        "granted_at": "2026-12-03T18:00:00.000Z",
+        "ends_at": "2026-12-03T20:00:00.000Z"
+      },
+      "enforce": false,
+      "tool": "taf_dial",
+      "taf": "taf-job",
+      "expect": "ask_mode"
+    }
+  ],
+  "requests": [
+    {
+      "name": "Go for one taf, an hour",
+      "body": {
+        "session": "chat-1",
+        "mode": "go",
+        "hands": [
+          "app"
+        ],
+        "tafs": [
+          "taf-job"
+        ],
+        "minutes": 60
+      },
+      "admin": false,
+      "expect": "ok"
+    },
+    {
+      "name": "Ask each step, the most minutes",
+      "body": {
+        "session": "chat-1",
+        "mode": "ask",
+        "hands": [
+          "app",
+          "web"
+        ],
+        "minutes": 60
+      },
+      "admin": false,
+      "expect": "ok"
+    },
+    {
+      "name": "Admin for an owner or admin",
+      "body": {
+        "session": "chat-1",
+        "mode": "admin",
+        "hands": [
+          "app"
+        ],
+        "minutes": 240
+      },
+      "admin": true,
+      "expect": "ok"
+    },
+    {
+      "name": "Admin for a member",
+      "body": {
+        "session": "chat-1",
+        "mode": "admin",
+        "hands": [
+          "app"
+        ],
+        "minutes": 30
+      },
+      "admin": false,
+      "expect": "forbidden"
+    },
+    {
+      "name": "Admin past its most minutes",
+      "body": {
+        "session": "chat-1",
+        "mode": "admin",
+        "hands": [
+          "app"
+        ],
+        "minutes": 241
+      },
+      "admin": true,
+      "expect": "refused"
+    },
+    {
+      "name": "no minutes",
+      "body": {
+        "session": "chat-1",
+        "mode": "ask",
+        "hands": [
+          "app"
+        ]
+      },
+      "admin": false,
+      "expect": "refused"
+    },
+    {
+      "name": "Go with no tafs",
+      "body": {
+        "session": "chat-1",
+        "mode": "go",
+        "hands": [
+          "app"
+        ],
+        "minutes": 60
+      },
+      "admin": false,
+      "expect": "refused"
+    },
+    {
+      "name": "Go with a taf not the account's",
+      "body": {
+        "session": "chat-1",
+        "mode": "go",
+        "hands": [
+          "app"
+        ],
+        "tafs": [
+          "taf-nope"
+        ],
+        "minutes": 60
+      },
+      "admin": false,
+      "expect": "refused"
+    },
+    {
+      "name": "tafs on Ask each step",
+      "body": {
+        "session": "chat-1",
+        "mode": "ask",
+        "hands": [
+          "app"
+        ],
+        "tafs": [
+          "taf-job"
+        ],
+        "minutes": 10
+      },
+      "admin": false,
+      "expect": "refused"
+    },
+    {
+      "name": "an unknown hand",
+      "body": {
+        "session": "chat-1",
+        "mode": "ask",
+        "hands": [
+          "phone"
+        ],
+        "minutes": 10
+      },
+      "admin": false,
+      "expect": "refused"
+    },
+    {
+      "name": "a hand twice",
+      "body": {
+        "session": "chat-1",
+        "mode": "ask",
+        "hands": [
+          "app",
+          "app"
+        ],
+        "minutes": 10
+      },
+      "admin": false,
+      "expect": "refused"
+    },
+    {
+      "name": "no hand",
+      "body": {
+        "session": "chat-1",
+        "mode": "ask",
+        "hands": [],
+        "minutes": 10
+      },
+      "admin": false,
+      "expect": "refused"
+    },
+    {
+      "name": "a key that isn't part of it: a grant can't carry more than is drawn",
+      "body": {
+        "session": "chat-1",
+        "mode": "ask",
+        "hands": [
+          "app"
+        ],
+        "minutes": 10,
+        "stamps": "off"
+      },
+      "admin": true,
+      "expect": "refused"
+    },
+    {
+      "name": "an unknown mode",
+      "body": {
+        "session": "chat-1",
+        "mode": "auto",
+        "hands": [
+          "app"
+        ],
+        "minutes": 10
+      },
+      "admin": true,
+      "expect": "refused"
+    }
+  ]
+}

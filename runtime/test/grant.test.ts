@@ -1,0 +1,57 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { TOOLS } from "../src/cloud/coach.js";
+import { decide, GRANT, GRANT_HANDS, GRANT_MODES, GrantError, type Grant, grantOf, REFUSALS, TOOL_REACH } from "../src/cloud/grant.js";
+
+// The shared vector every app reads (vectors/coach-grant.json): what a grant may say, where each tool reaches, what one
+// call gets under a grant, and which signed requests are kept.
+const vector = JSON.parse(readFileSync(new URL("../../vectors/coach-grant.json", import.meta.url), "utf8")) as {
+  modes: string[]; hands: string[]; max_minutes: Record<string, number>; job_tafs: number;
+  tools: Record<string, { hand: string; scope: string }>; at: string;
+  calls: Array<{ name: string; grant: Omit<Grant, "id" | "person" | "session"> | null; enforce: boolean; tool: string; taf: string | null; expect: string }>;
+  requests: Array<{ name: string; body: Record<string, unknown>; admin: boolean; expect: "ok" | "refused" | "forbidden" }>;
+};
+
+describe("Coach's grant", () => {
+  it("says what a grant may say, as the vector does", () => {
+    expect(vector.modes).toEqual([...GRANT_MODES]);
+    expect(vector.hands).toEqual([...GRANT_HANDS]);
+    expect(vector.max_minutes).toEqual(GRANT.maxMinutes);
+    expect(vector.job_tafs).toBe(GRANT.jobTafs);
+  });
+
+  it("places every one of Coach's tools, and only those, as the vector does", () => {
+    expect(TOOL_REACH).toEqual(vector.tools);
+    expect(Object.keys(TOOL_REACH).sort()).toEqual(TOOLS.map((t) => t.name).sort());
+    // A read is KIFF-declared read-only; nothing that changes anything is placed as a read.
+    for (const t of TOOLS) expect(TOOL_REACH[t.name]!.scope === "read", t.name).toBe(t.read === true && t.name !== "app_look");
+  });
+
+  it("decides each call as the vector says", () => {
+    const now = new Date(vector.at);
+    for (const c of vector.calls) {
+      const grant = c.grant ? { id: "grant_x", person: "p", session: "chat-1", ...c.grant } as Grant : undefined;
+      const d = decide(grant, c.tool, c.taf ?? undefined, now, c.enforce);
+      expect(d.allowed ? "allowed" : d.why, c.name).toBe(c.expect);
+    }
+    // Every refusal is in the vector at least once.
+    for (const r of REFUSALS) expect(vector.calls.some((c) => c.expect === r), r).toBe(true);
+  });
+
+  it("keeps a signed request only as the vector says", () => {
+    const now = new Date(vector.at);
+    for (const r of vector.requests) {
+      let got: string;
+      try {
+        const g = grantOf(r.body, { person: "p", admin: r.admin, tafs: new Set(["taf-job", "taf-other"]), now });
+        got = "ok";
+        expect(g.ends_at, r.name).toBe(new Date(now.getTime() + (r.body.minutes as number) * 60_000).toISOString());
+        expect(g.tafs, r.name).toEqual(r.body.mode === "go" ? r.body.tafs : []);
+      } catch (err) {
+        if (!(err instanceof GrantError)) throw err;
+        got = err.status === 403 ? "forbidden" : "refused";
+      }
+      expect(got, r.name).toBe(r.expect);
+    }
+  });
+});
