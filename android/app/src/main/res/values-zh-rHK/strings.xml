@@ -237,6 +237,7 @@
     <string name="billing_pending_credits">購買正在等待核准。完成後會加入您的點數。</string>
     <string name="billing_plan_could_not_read_kiff">無法從 KIFF 讀取方案：%1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s 為 %3$s / %2$s 的訂閱，費用會從您的 Apple 帳號扣款。每期結束時（%4$s）自動續訂，直到您取消為止。</string>
+    <string name="billing_plans_could_not_read">無法讀取方案：%1$s</string>
     <string name="billing_play_cant_sell">Google Play 無法在這部手機上銷售，因此這裡無法購買任何項目。</string>
     <string name="billing_play_couldnt_open">Google Play 無法開啟購買。</string>
     <string name="billing_play_couldnt_read">無法讀取 Google Play。</string>
@@ -1765,9 +1766,13 @@
     <string name="people_uses">使用 %1$s</string>
     <string name="people_uses_none">尚未使用任何 taf</string>
     <string name="plans_buy_web">在 kiff.dev 購買</string>
+    <string name="plans_choose">選擇 %1$s</string>
     <string name="plans_choose_price">選擇 %1$s · 每月 %2$s</string>
     <string name="plans_compare">比較方案</string>
     <string name="plans_current">目前方案</string>
+    <string name="plans_everything_in">%1$s 的所有內容，再加上：</string>
+    <string name="plans_not_available">目前無法在此選擇。</string>
+    <string name="plans_not_available_app_store">App Store 目前未提供 %1$s。</string>
     <string name="plans_per_thousand">每 %2$s 點 %1$s</string>
     <string name="plans_what_you_get">包含內容</string>
     <string name="purchase_unreadable">無法讀取這筆購買，因此無法核准。</string>
@@ -2619,6 +2624,7 @@
     <string name="usage_buy">增加點數</string>
     <string name="usage_buying">購買中…</string>
     <string name="usage_cancel_solo">取消 Solo</string>
+    <string name="usage_change_plan">變更方案</string>
     <string name="usage_choose_plan">選擇方案</string>
     <string name="usage_company_billed_kiff_solo_bought">Company 目前由 KIFF 計費。在 App Store 購買的 Solo 會在 %1$s 續訂，除非取消，並從購買它的 Apple 帳號扣款。</string>
     <string name="usage_credits">點數</string>

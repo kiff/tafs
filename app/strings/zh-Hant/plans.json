@@ -1,8 +1,12 @@
 {
   "plans.buy_web": "在 kiff.dev 購買",
+  "plans.choose": "選擇 {plan}",
   "plans.choose_price": "選擇 {plan} · 每月 {price}",
   "plans.compare": "比較方案",
   "plans.current": "目前方案",
+  "plans.everything_in": "{plan} 的所有內容，再加上：",
+  "plans.not_available": "目前無法在此選擇。",
+  "plans.not_available_app_store": "App Store 目前未提供 {plan}。",
   "plans.per_thousand": "每 {thousand} 點 {price}",
   "plans.what_you_get": "包含內容"
 }

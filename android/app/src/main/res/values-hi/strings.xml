@@ -244,6 +244,7 @@
     <string name="billing_pending_credits">खरीद मंज़ूरी का इंतज़ार कर रही है। पूरी होने पर आपके क्रेडिट जुड़ जाते हैं।</string>
     <string name="billing_plan_could_not_read_kiff">KIFF से प्लान पढ़ा नहीं जा सका: %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s %3$s पर एक %2$s की सदस्यता है, जो आपके Apple खाते से ली जाती है। यह आपके रद्द करने तक हर %4$s नवीनीकृत होती है।</string>
+    <string name="billing_plans_could_not_read">प्लान पढ़े नहीं जा सके: %1$s</string>
     <string name="billing_play_cant_sell">Google Play इस फ़ोन पर बेच नहीं सकता, इसलिए यहाँ कुछ खरीदा नहीं जा सकता।</string>
     <string name="billing_play_couldnt_open">Google Play खरीद खोल नहीं सका।</string>
     <string name="billing_play_couldnt_read">Google Play पढ़ा नहीं जा सका।</string>
@@ -1827,9 +1828,13 @@
     <string name="people_uses">%1$s का उपयोग करता है</string>
     <string name="people_uses_none">अभी कोई taf उपयोग नहीं करता</string>
     <string name="plans_buy_web">kiff.dev पर खरीदें</string>
+    <string name="plans_choose">%1$s चुनें</string>
     <string name="plans_choose_price">%1$s चुनें · %2$s हर महीने</string>
     <string name="plans_compare">प्लान की तुलना करें</string>
     <string name="plans_current">मौजूदा प्लान</string>
+    <string name="plans_everything_in">%1$s में सब कुछ, और साथ में:</string>
+    <string name="plans_not_available">अभी यहाँ उपलब्ध नहीं।</string>
+    <string name="plans_not_available_app_store">%1$s अभी App Store से उपलब्ध नहीं है।</string>
     <string name="plans_per_thousand">हर %2$s क्रेडिट पर %1$s</string>
     <string name="plans_what_you_get">आपको क्या मिलता है</string>
     <string name="purchase_unreadable">यह खरीद पढ़ी नहीं जा सकती, इसलिए इसे मंज़ूर नहीं किया जा सकता।</string>
@@ -2690,6 +2695,7 @@
     <string name="usage_buy">क्रेडिट जोड़ें</string>
     <string name="usage_buying">खरीदा जा रहा है…</string>
     <string name="usage_cancel_solo">Solo रद्द करें</string>
+    <string name="usage_change_plan">प्लान बदलें</string>
     <string name="usage_choose_plan">प्लान चुनें</string>
     <string name="usage_company_billed_kiff_solo_bought">Company का बिल अब KIFF बनाता है। App Store में खरीदा Solo, उसे खरीदने वाले Apple खाते से रद्द न हो तो, %1$s को नवीनीकृत होता है।</string>
     <string name="usage_credits">क्रेडिट</string>

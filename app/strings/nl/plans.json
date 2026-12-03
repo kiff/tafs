@@ -1,8 +1,12 @@
 {
   "plans.buy_web": "Kopen op kiff.dev",
+  "plans.choose": "{plan} kiezen",
   "plans.choose_price": "{plan} kiezen · {price} per maand",
   "plans.compare": "Abonnementen vergelijken",
   "plans.current": "Huidig abonnement",
+  "plans.everything_in": "Alles van {plan}, plus:",
+  "plans.not_available": "Hier nu niet beschikbaar.",
+  "plans.not_available_app_store": "{plan} is nu niet beschikbaar in de App Store.",
   "plans.per_thousand": "{price} voor {thousand} credits",
   "plans.what_you_get": "Wat je krijgt"
 }

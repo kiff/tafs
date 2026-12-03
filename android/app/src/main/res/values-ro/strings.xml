@@ -251,6 +251,7 @@
     <string name="billing_pending_credits">Achiziția așteaptă aprobarea. Creditele se adaugă când se finalizează.</string>
     <string name="billing_plan_could_not_read_kiff">Planul nu a putut fi citit din KIFF: %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s este un abonament pe %2$s la %3$s, debitat din contul Apple. Se reînnoiește în fiecare %4$s până îl anulați.</string>
+    <string name="billing_plans_could_not_read">Planurile nu au putut fi citite: %1$s</string>
     <string name="billing_play_cant_sell">Google Play nu poate vinde pe acest telefon, așa că nu se poate cumpăra nimic aici.</string>
     <string name="billing_play_couldnt_open">Google Play nu a putut deschide achiziția.</string>
     <string name="billing_play_couldnt_read">Google Play nu a putut fi citit.</string>
@@ -1889,9 +1890,13 @@
     <string name="people_uses">Folosește %1$s</string>
     <string name="people_uses_none">Nu folosește încă niciun taf</string>
     <string name="plans_buy_web">Cumpărați pe kiff.dev</string>
+    <string name="plans_choose">Alegeți %1$s</string>
     <string name="plans_choose_price">Alegeți %1$s · %2$s pe lună</string>
     <string name="plans_compare">Comparați planurile</string>
     <string name="plans_current">Planul actual</string>
+    <string name="plans_everything_in">Tot ce include %1$s, plus:</string>
+    <string name="plans_not_available">Indisponibil aici momentan.</string>
+    <string name="plans_not_available_app_store">%1$s nu este disponibil momentan în App Store.</string>
     <string name="plans_per_thousand">%1$s pentru %2$s de credite</string>
     <string name="plans_what_you_get">Ce primiți</string>
     <string name="purchase_unreadable">Această achiziție nu poate fi citită, deci nu poate fi aprobată.</string>
@@ -2761,6 +2766,7 @@
     <string name="usage_buy">Adăugați credite</string>
     <string name="usage_buying">Se cumpără…</string>
     <string name="usage_cancel_solo">Anulați Solo</string>
+    <string name="usage_change_plan">Schimbați planul</string>
     <string name="usage_choose_plan">Alegeți un plan</string>
     <string name="usage_company_billed_kiff_solo_bought">Company este acum facturat de KIFF. Solo cumpărat în App Store se reînnoiește pe %1$s, dacă nu este anulat din contul Apple care l-a cumpărat.</string>
     <string name="usage_credits">Credite</string>

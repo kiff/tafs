@@ -5,6 +5,7 @@
   "usage.buy": "Kredi ekle",
   "usage.buying": "Satın alınıyor…",
   "usage.cancel_solo": "Solo'yu iptal et",
+  "usage.change_plan": "Planı değiştir",
   "usage.choose_plan": "Bir plan seçin",
   "usage.company_billed_kiff_solo_bought": "Company artık KIFF üzerinden faturalanıyor. App Store'dan alınan Solo, iptal edilmezse {time} tarihinde, onu satın alan Apple hesabından yenilenir.",
   "usage.credits": "Krediler",

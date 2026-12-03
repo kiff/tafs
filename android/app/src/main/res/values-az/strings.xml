@@ -244,6 +244,7 @@
     <string name="billing_pending_credits">Alış təsdiq gözləyir. Kreditləriniz bitən kimi əlavə olunur.</string>
     <string name="billing_plan_could_not_read_kiff">Plan KIFF-dən oxuna bilmədi: %1$s</string>
     <string name="billing_plan_subscription_one_charged_your">%1$s bir dövr (%2$s) üçün %3$s məbləğində abunəlikdir, Apple hesabınızdan tutulur. Siz ləğv edənə qədər hər dövr (%4$s) yenilənir.</string>
+    <string name="billing_plans_could_not_read">Planlar oxuna bilmədi: %1$s</string>
     <string name="billing_play_cant_sell">Google Play bu telefonda satış edə bilmir, ona görə burada heç nə alına bilməz.</string>
     <string name="billing_play_couldnt_open">Google Play alışı aça bilmədi.</string>
     <string name="billing_play_couldnt_read">Google Play oxuna bilmədi.</string>
@@ -1827,9 +1828,13 @@
     <string name="people_uses">İstifadə edir: %1$s</string>
     <string name="people_uses_none">Hələ heç bir taf istifadə etmir</string>
     <string name="plans_buy_web">kiff.dev-də alın</string>
+    <string name="plans_choose">%1$s seçin</string>
     <string name="plans_choose_price">%1$s seçin · aylıq %2$s</string>
     <string name="plans_compare">Planları müqayisə edin</string>
     <string name="plans_current">Cari plan</string>
+    <string name="plans_everything_in">%1$s planındakı hər şey, üstəlik:</string>
+    <string name="plans_not_available">Hazırda burada mövcud deyil.</string>
+    <string name="plans_not_available_app_store">%1$s hazırda App Store-dan mövcud deyil.</string>
     <string name="plans_per_thousand">hər %2$s kredit üçün %1$s</string>
     <string name="plans_what_you_get">Nə əldə edirsiniz</string>
     <string name="purchase_unreadable">Bu alış oxuna bilmir, ona görə təsdiq edilə bilməz.</string>
@@ -2690,6 +2695,7 @@
     <string name="usage_buy">Kredit əlavə edin</string>
     <string name="usage_buying">Alınır…</string>
     <string name="usage_cancel_solo">Solo-nu ləğv edin</string>
+    <string name="usage_change_plan">Planı dəyişin</string>
     <string name="usage_choose_plan">Plan seçin</string>
     <string name="usage_company_billed_kiff_solo_bought">Company indi KIFF tərəfindən ödənilir. App Store-da alınmış Solo, onu alan Apple hesabından ləğv edilməsə, %1$s tarixində yenilənir.</string>
     <string name="usage_credits">Kreditlər</string>

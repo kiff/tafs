@@ -1,8 +1,12 @@
 {
   "plans.buy_web": "اشترِ على kiff.dev",
+  "plans.choose": "اختر {plan}",
   "plans.choose_price": "اختر {plan} · {price} شهريًا",
   "plans.compare": "قارن الخطط",
   "plans.current": "الخطة الحالية",
+  "plans.everything_in": "كل ما في {plan}، بالإضافة إلى:",
+  "plans.not_available": "غير متاح هنا الآن.",
+  "plans.not_available_app_store": "{plan} غير متاح من App Store الآن.",
   "plans.per_thousand": "{price} لكل {thousand} رصيد",
   "plans.what_you_get": "ما تحصل عليه"
 }

@@ -346,6 +346,10 @@ struct SettingsView: View {
                         NavigationLink(FilesView.title) { FilesView(store: CloudFilesStore(cloud: model.cloud)) }
                     }
                     .task { await model.refreshChromes() }
+                }
+                // The plan, on a KIFF account; and over the plans' sample (`-samplePlans`), so the screenshots and the UI
+                // tests reach Plan & usage from here as a person does.
+                if model.mode == .kiff || Screenshots.plans {
                     Section(Words.Settings.plan) {
                         NavigationLink { UsageView() } label: { PlanRow(balance: model.balance) }.accessibilityIdentifier("plan-card")
                     }
