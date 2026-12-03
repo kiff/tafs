@@ -101,6 +101,7 @@ details go only to tafs cloud's own log.
 | `POST /v1/coach/drive/stop` | a person | `{drive, why}`: end their drive; `why` is `owner_took_over`, `left_app`, `stopped`, `locked` or `signed_out`. Ending one already over changes nothing ([drive.md](drive.md)) |
 | `POST /v1/coach/drive/{drive}/results/{request}` | a person | The app's answer to one request of their drive: `{outcome, line, image?, tree?, diagnostics?, touched?, waited?}` (image at most 200,000 bytes, else 413); 404 for another drive, 409 once it's over ([drive.md](drive.md)) |
 | `GET /v1/coach/drive/{drive}/stream` | a person | On the streaming function: the drive's requests as server-sent events, `drive`, `request {id, tool, args, at}`, `ended {why, words}` or `reopen`, until it ends ([drive.md](drive.md)) |
+| `GET /v1/coach/settings`, `PUT /v1/coach/settings` | a person | Their Coach settings: how their chats with Coach start (`{mode, hands, minutes}`), which the app's grant sheet starts from. They give Coach nothing, so the session alone changes them; each chat's grant is still signed. `{settings, changed, modes: [{id, max_minutes, allowed}], hands: [{id, tools}], stamps}`. A PUT is checked as a grant's request is (400), and Admin is for whoever may give it (403) ([coach-grant.md](coach-grant.md#settings)) |
 
 ### Connect apps
 
