@@ -18,7 +18,7 @@ describe("the AI consent's words", () => {
       expect(lines, lang).toHaveLength(7);
       expect(lines[0], lang).toContain("Anthropic");
       expect(lines[1], lang).toContain("Anthropic");
-      expect(lines[5], lang).toMatch(/30|৩০/); // Bengali writes its own digits (docs/languages.md)
+      expect(lines[5], lang).toMatch(/30/);
       expect(lines[5], lang).not.toMatch(/^Anthropic/);
     }
   });
