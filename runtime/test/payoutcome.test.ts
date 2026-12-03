@@ -285,6 +285,19 @@ describe("the pays sweep", () => {
     expect(w.pushed).toHaveLength(1);
   });
 
+  it("writes the open pays back pruned, so a busy taf's list never grows past a day's pays", async () => {
+    const w = sweepWorld({ ended: 2 });
+    const stale = Array.from({ length: 50 }, (_, i) => ({ run: `run_old_${i}`, ended: new Date(NOW.getTime() - (25 * 60 + i) * MIN).toISOString() }));
+    await w.coach.put(payKeys.open(T, RAE), stale, new Date(NOW.getTime() + 3600_000));
+    await sweepPays(w.deps);
+    expect(await w.coach.get(payKeys.open(T, RAE))).toEqual([{ run: "run_1", ended: w.run.updated }]);
+    // A day on, the pay leaves the list, and an empty list is removed.
+    w.at(24 * 60 + 10);
+    await w.coach.put(payKeys.open(T, RAE), [{ run: "run_1", ended: w.run.updated }], new Date(NOW.getTime() + 3600_000));
+    await sweepPays(w.deps);
+    expect(await w.coach.get(payKeys.open(T, RAE))).toBeUndefined();
+  });
+
   it("lists no runs for a taf with no checkout pay tool and no open pay", async () => {
     const w = sweepWorld({ taf: { tools: ["search"] } });
     w.pays.set("inv_1", view({ status: "done", money: "captured" }));

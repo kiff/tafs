@@ -12319,13 +12319,18 @@ export async function sweepPays(deps: Deps): Promise<Array<{ tenant: string; taf
       // A taf's runs are listed only while it has a checkout pay tool. A pay it made is kept open by its run's id until
       // a day after, so a tool removed since, or a busy taf whose pay left its last 20 runs, still hears the outcome.
       const openKey = payKeys.open(tenant, taf.id);
-      const open = await store.get(openKey).then(openPays, () => [] as OpenPay[]);
+      const noted = await store.get(openKey).then(openPays, () => [] as OpenPay[]);
+      // Past a day, a pay is no longer read: it leaves the list, which is written back pruned, so it never grows.
+      const open = noted.filter((o) => now.getTime() - Date.parse(o.ended) < PAY_LAST_MS);
+      let openChanged = open.length !== noted.length;
       const hasPay = (taf.tools ?? []).some((tool) => isCheckoutPay({ tool }));
-      const stillOpen = open.filter((o) => now.getTime() - Date.parse(o.ended) < PAY_LAST_MS);
-      if (!hasPay && !stillOpen.length) continue;
+      if (!hasPay && !open.length) {
+        if (openChanged) await store.remove(openKey).catch(() => undefined);
+        continue;
+      }
       const runs = new Map<string, Run>();
       if (hasPay) for (const r of (await deps.agents.runs(tenant, taf.id, false, 20).catch(() => undefined)) ?? []) runs.set(r.id, r);
-      for (const o of stillOpen) {
+      for (const o of open) {
         if (runs.has(o.run)) continue;
         const r = await deps.agents.getRun(tenant, taf.id, o.run).catch(() => undefined);
         if (r) runs.set(r.id, r);
@@ -12337,9 +12342,8 @@ export async function sweepPays(deps: Deps): Promise<Array<{ tenant: string; taf
         const pays = paysOf(run);
         if (!pays.length) continue;
         if (!open.some((o) => o.run === run.id)) {
-          const noted: OpenPay = { run: run.id, ended: run.updated };
-          await store.append(openKey, noted, new Date(now.getTime() + PAY_SEEN_KEPT_MS)).catch(() => undefined);
-          open.push(noted);
+          open.push({ run: run.id, ended: run.updated });
+          openChanged = true;
         }
         if (!readsNow(age)) continue;
         for (const pay of pays) {
@@ -12368,6 +12372,9 @@ export async function sweepPays(deps: Deps): Promise<Array<{ tenant: string; taf
           if (step.push) await tellPhones(deps, tenant, (lang) => payNotification(taf, lang, step.line === "differs"));
           out.push({ tenant, taf: taf.id, proposal: pay.proposal, line: step.line, push: step.push, said: !halted });
         }
+      }
+      if (openChanged) {
+        await (open.length ? store.put(openKey, open, new Date(now.getTime() + PAY_SEEN_KEPT_MS)) : store.remove(openKey)).catch(() => undefined);
       }
     }
   }
