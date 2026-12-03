@@ -1737,7 +1737,13 @@ canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
   Every field is checked against App Store Connect's limit (30, 30, 4,000, 100 UTF-8 bytes for keywords, 170) before any is
   written, and every folder must be an App Store Connect locale (`locales` narrows the run to some); an absent file
   leaves that field as it is, an empty one is refused. The version must still be `PREPARE_FOR_SUBMISSION`; every field is
-  read back, and nothing is submitted.
+  read back, and nothing is submitted. The app info is one for the whole app (iPhone, iPad and the Mac App Store build), so
+  while another version is in review it isn't open to edit: `listing` then stops before writing anything and names the app
+  infos' states.
+- **`version-listing`:** the same, for that case: only the version's fields (description, keywords, promotional text, What's
+  New). Name and subtitle are left as they are, and so is any locale the app isn't named in yet, since App Store Connect
+  takes a version's text only in a locale the app has a name in. The log says each one held. Run `listing` once the app
+  info is open again.
 - **New subscriptions go in with their version:** `submit` takes `products`, the subscriptions' product ids. Each one named
   must be `READY_TO_SUBMIT` and is submitted (`subscriptionSubmissions`) before the version, then read back. Any subscription
   `READY_TO_SUBMIT` that isn't named stops the run before anything is written, so a version never goes to review without a
