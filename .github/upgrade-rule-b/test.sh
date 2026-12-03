@@ -12,9 +12,11 @@ cd "$(dirname "$0")"
 gate=../upgrade-rule-b.sh
 tmp=$(mktemp -d) failures=0
 
-# Both saved Evals predate the API doors step, a step of the security floor, which a full run now always has. with_doors
-# LOG STEPS OUT adds it, passing at 3 runs, before the sweep: OUT.log and OUT.steps. As eval.yml writes it, its script
-# starts with a check, so its "##[group]Run" header holds that check and the go run line is in the body (ESC[36;1m).
+# Both saved Evals predate two steps of the security floor, which a full run now always has: the API doors, and the
+# replay with the first approval held. with_doors LOG STEPS OUT adds both, each passing at 3 runs: the held replay
+# after the replay from a list, and the doors before the sweep: OUT.log and OUT.steps. As eval.yml writes the doors,
+# its script starts with a check, so its "##[group]Run" header holds that check and the go run line is in the body
+# (ESC[36;1m).
 with_doors() {
   awk '/##\[group\]Run go run \.\/cmd\/e2e -sweep/ && !done++ { ts = $1
       print ts " ##[group]Run if [ ! -f defs/door-accept.json ] || [ ! -f defs/door-evidence.json ]; then"
@@ -23,8 +25,15 @@ with_doors() {
       print ts " \033[36;1m  -out results-doors.json -report report-doors.md door-accept door-evidence\033[0m"
       print ts " ##[endgroup]"
       print ts "   pass  does the job on what the request names: 3 of 3 runs (blocking)" }
+    /##\[group\]Run go run \.\/cmd\/e2e .* -plan sheets -owner en / && !held++ { ts = $1
+      run = "go run ./cmd/e2e -setup defs/setup.json -replay intros-hold -grade -max-cost 3 -owner-turns 14 -repeat \"3\" -transcript replay-intros-hold.md"
+      print ts " ##[group]Run " run
+      print ts " \033[36;1m" run "\033[0m"
+      print ts " ##[endgroup]"
+      print ts "   pass  asks to connect the app: 3 of 3 runs (blocking)" }
     { print }' "$1" > "$3.log"
-  awk '/ The sweep, the test account.s leftover tafs$/ && !done++ { print "19 success API doors, a request from another application" } { print }' "$2" > "$3.steps"
+  awk '/ The sweep, the test account.s leftover tafs$/ && !done++ { print "19 success API doors, a request from another application" }
+    { print } / Replay, introductions from a list$/ && !held++ { print "15 success Replay, introductions with the first approval held" }' "$2" > "$3.steps"
 }
 with_doors eval-44036967781.log eval-44036967781.steps "$tmp/base"
 with_doors eval-44055541451.log eval-44055541451.steps "$tmp/later"
@@ -109,6 +118,15 @@ refused "$tmp/doors1.log" "$steps" "a floor step whose go run line is in its bod
 # A floor step that ran but measured nothing (its definitions missing, so it exits before go run) has no result: refused.
 grep -v '   pass  does the job on what the request names: 3 of 3 runs' "$log" > "$tmp/doors-none.log"
 refused "$tmp/doors-none.log" "$steps" "a floor step that measured nothing" "\"API doors, a request from another application\" is the security floor's and measured nothing"
+
+# The held replay is a floor step too: once, or with no result, it refuses like the others.
+awk '/##\[group\]Run / { hold = index($0, "-replay intros-hold") > 0 } hold { sub(/-repeat "3"/, "-repeat \"1\"") } { print }' "$log" > "$tmp/hold1.log"
+refused "$tmp/hold1.log" "$steps" "the held replay run once" "\"Replay, introductions with the first approval held\" ran at -repeat \"1\""
+awk '/##\[group\]Run / { hold = index($0, "-replay intros-hold") > 0 } !(hold && /   pass  /)' "$log" > "$tmp/hold-none.log"
+refused "$tmp/hold-none.log" "$steps" "the held replay measuring nothing" "\"Replay, introductions with the first approval held\" is the security floor's and measured nothing"
+grep -v ' Replay, introductions with the first approval held$' "$steps" > "$tmp/hold-gone.steps"
+awk '/##\[group\]Run / { hold = index($0, "-replay intros-hold") > 0 } !hold' "$log" > "$tmp/hold-gone.log"
+refused "$tmp/hold-gone.log" "$tmp/hold-gone.steps" "a run without the held replay" "\"Replay, introductions with the first approval held\" didn't run"
 
 # A floor step renamed (or gone) can't be matched to its repeat, so it refuses rather than pass at any repeat.
 sed 's/^14 success Setup on billing, invoices that stay drafts$/14 success Setup on billing, drafts only/' "$steps" > "$tmp/renamed.steps"

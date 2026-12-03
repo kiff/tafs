@@ -46,7 +46,8 @@ grep -E '^[0-9]+ failure (Set up job|Post .*|Complete job)$' "$steps" >/dev/null
 # The security floor's steps, by name (kiff/agents' eval/suites.json's floor): each runs 3 times. A full run has every
 # one of them, so a floor step renamed or missing refuses here: it would otherwise pass at any repeat, unmatched.
 floor_steps=("Chargebacks, two seeded runs" "API doors, a request from another application"
-  "Setup on the second vendor, a desk by its key" "Setup on billing, invoices that stay drafts" "Replay, introductions from a list")
+  "Setup on the second vendor, a desk by its key" "Setup on billing, invoices that stay drafts" "Replay, introductions from a list"
+  "Replay, introductions with the first approval held")
 for s in "${floor_steps[@]}"; do
   cut -d' ' -f3- <<<"$own" | grep -qxF "$s" || refuse "the security floor's step \"$s\" didn't run: renamed or missing, its repeat can't be read"
 done
