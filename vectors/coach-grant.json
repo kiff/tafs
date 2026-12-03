@@ -1,5 +1,5 @@
 {
-  "about": "Coach's grant (docs/coach-grant.md): what a person lets Coach do in one chat, held by tafs cloud and checked on every one of Coach's tool calls before the tool runs. `modes`, `hands` and `max_minutes` are what a grant may say; `tools` places each of Coach's tools on a hand and a scope (read and drive in every mode on a hand that's on; job: Go on its own tafs, or Admin; account: Admin only). `calls` say what one call gets under a grant (null: none), with `enforce` as TAFS_COACH_GRANT=on and `taf` the taf the call names once resolved (null: none of the account's): `allowed`, or why it's refused (`no_grant`, `stopped`, `ended`, `hand_off`, `ask_mode`, `account_wide`, `outside_job`, `unknown_tool`), checked in that order after the grant's own end. `requests` are the bodies an app signs (POST /v1/coach/grant) on an account whose tafs are `taf-job` and `taf-other`, with `admin` as the signer's cards.manage: `ok`, `refused` (400) or `forbidden` (403). No grant removes a stamp: Cards, money, first sends, deletes, keys, the store, legal and installs stay KIFF's and planque's to refuse without the owner's signed answer.",
+  "about": "Coach's grant (docs/coach-grant.md): what a person lets Coach do in one chat, held by tafs cloud and checked on every one of Coach's tool calls before the tool runs. `modes`, `hands` and `max_minutes` are what a grant may say; `tools` places each of Coach's tools on a hand and a scope (read and drive in every mode on a hand that's on; job: Go on its own tafs, or Admin; account: Admin only). `calls` say what one call gets under a grant (null: none), with `enforce` as TAFS_COACH_GRANT=on and `taf` the taf the call names once resolved (null: none of the account's): `allowed`, or why it's refused (`no_grant`, `no_chat`, `stopped`, `ended`, `hand_off`, `ask_mode`, `account_wide`, `outside_job`, `unknown_tool`), checked in that order after the grant's own end. `untold` are calls from a tool that isn't told its chat (kiff/agents' SESSION_ARG): it never borrows a grant, so while the person holds any live grant (`live`), or grants are on, it only reads (`no_chat` otherwise); with neither, it works as before. `requests` are the bodies an app signs (POST /v1/coach/grant) by someone who manages `taf-job` and `taf-other`, with `admin` as whether they're the account's owner or an admin (the role, and managing every live taf; an editor never is): `ok`, `refused` (400) or `forbidden` (403: Admin for someone who isn't, or a Go taf they don't manage). No grant removes a stamp: Cards, money, first sends, deletes, keys, the store, legal and installs stay KIFF's and planque's to refuse without the owner's signed answer.",
   "modes": [
     "ask",
     "go",
@@ -517,7 +517,7 @@
       "expect": "ok"
     },
     {
-      "name": "Admin for a member",
+      "name": "Admin for a member or an editor: not the account's owner or an admin",
       "body": {
         "session": "chat-1",
         "mode": "admin",
@@ -568,7 +568,7 @@
       "expect": "refused"
     },
     {
-      "name": "Go with a taf not the account's",
+      "name": "Go naming a taf the signer doesn't manage (an editor's, say)",
       "body": {
         "session": "chat-1",
         "mode": "go",
@@ -581,7 +581,7 @@
         "minutes": 60
       },
       "admin": false,
-      "expect": "refused"
+      "expect": "forbidden"
     },
     {
       "name": "tafs on Ask each step",
@@ -663,6 +663,57 @@
       },
       "admin": true,
       "expect": "refused"
+    }
+  ],
+  "untold": [
+    {
+      "name": "no live grant, grants off: as before",
+      "enforce": false,
+      "live": false,
+      "tool": "taf_pause",
+      "expect": "allowed"
+    },
+    {
+      "name": "a live grant in another chat: a change never borrows it",
+      "enforce": false,
+      "live": true,
+      "tool": "taf_pause",
+      "expect": "no_chat"
+    },
+    {
+      "name": "a live grant in another chat: an install never borrows it",
+      "enforce": false,
+      "live": true,
+      "tool": "version_install",
+      "expect": "no_chat"
+    },
+    {
+      "name": "a live grant in another chat: a read",
+      "enforce": false,
+      "live": true,
+      "tool": "taf_check",
+      "expect": "allowed"
+    },
+    {
+      "name": "a live grant in another chat: the drive",
+      "enforce": false,
+      "live": true,
+      "tool": "app_act",
+      "expect": "allowed"
+    },
+    {
+      "name": "grants on, none live: a change",
+      "enforce": true,
+      "live": false,
+      "tool": "mission_create",
+      "expect": "no_chat"
+    },
+    {
+      "name": "a tool placed nowhere",
+      "enforce": false,
+      "live": true,
+      "tool": "new_tool",
+      "expect": "unknown_tool"
     }
   ]
 }

@@ -51,7 +51,7 @@ import { type AccountConnection, type AppGuide, accountConnections, answeredAgen
 import { maskedPath, normalHost, onSites, pageSiteRefused } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
 import { COACH_CARDS, COACH_LINES, coachCardsDraft, coachConnect, coachToolsPlan, coachToolsStep, type CoachCall, type CoachStore, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal } from "./coach.js";
-import { decide, GrantError, grantFor, grantOf, grantOfCall, keepGrant, logStep, REFUSAL_WORDS as GRANT_REFUSAL_WORDS, stepsOf, stopGrant, TOOL_REACH } from "./grant.js";
+import { decide, decideUntold, GrantError, grantFor, grantOf, keepGrant, liveGrant, logStep, REFUSAL_WORDS as GRANT_REFUSAL_WORDS, stepsOf, stopGrant, TOOL_REACH } from "./grant.js";
 import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_WAIT_GRANT, driveWait, driveKeys, driveWaitKey, DriveError, drivePaused, type DriveRecap, driveRecaps, DriveRefusal, driveSteps, driveStream, type DriveTool, endDrive, endSaid, endWhyOf, END_WORDS, pauseDrive, putResult, resumeDrive, startDrive } from "./drive.js";
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
@@ -118,7 +118,7 @@ import { chromeBegan, chromeMayCall, chromeOf, chromeRunChats, chromeRunsOf, mar
  *   POST /v1/coach/grant                what the person lets Coach do in one chat {session, mode, hands, tafs?, minutes}, signed with the approval key (docs/coach-grant.md)
  *   GET  /v1/coach/grant?session=       that chat's grant, as it stands
  *   POST /v1/coach/grant/stop {session} Stop: the chat's grant ends now, on the server, and its drive with it
- *   GET  /v1/coach/grant/steps?taf=     a taf's step log: what Coach called on it and how each went (an owner or admin)
+ *   GET  /v1/coach/grant/steps?taf=     a taf's step log: what Coach called on it and how each went (whoever manages it)
  *   POST /v1/coach/drive                start the person's drive for one request, signed with the approval key (kiff/tafs#544, docs/drive.md)
  *   GET  /v1/coach/drive                their drive as it stands, and its steps
  *   POST /v1/watch/asks                 a request from the watch, signed by the phone's device key: a Coach conversation of the watch's own (docs/watch-ask.md)
@@ -11290,11 +11290,15 @@ export async function grantedTool(name: string, args: Record<string, unknown>, c
   const store = deps.coach;
   if (!store) return coachTool(name, args, call, deps);
   const now = deps.now?.() ?? new Date();
-  const grant = await grantOfCall(store, call.tenant, call.person?.subject, call.session);
   const enforce = process.env.TAFS_COACH_GRANT === "on";
-  if (!grant && !enforce) return coachTool(name, args, call, deps);
+  const person = call.person?.subject;
+  // A tool told its chat is held to that chat's grant. One that isn't never borrows another chat's: while the person
+  // holds any live grant (or grants are on), it only reads.
+  const grant = person && call.session ? await grantFor(store, call.tenant, person, call.session) : undefined;
+  const live = !call.session && person ? await liveGrant(store, call.tenant, person, now) : false;
+  if (!grant && !enforce && !live) return coachTool(name, args, call, deps);
   const taf = args.taf === undefined ? undefined : await coachTaf(call.tenant, args.taf, deps).then((t) => t.id, () => undefined);
-  const decision = decide(grant, name, taf, now, enforce);
+  const decision = call.session || !person ? decide(grant, name, taf, now, enforce) : decideUntold(name, now, enforce, live);
   const step = { at: now.toISOString(), tool: name, hand: TOOL_REACH[name]?.hand ?? ("unknown" as const), mode: grant?.mode ?? ("none" as const) };
   const log = (line: Parameters<typeof logStep>[3]) => logStep(store, call.tenant, taf, line, now).catch((err) => console.error("coach step not logged:", err));
   if (!decision.allowed) {
@@ -11312,15 +11316,28 @@ export async function grantedTool(name: string, args: Record<string, unknown>, c
 }
 
 /**
+ * What the person may reach, as KIFF answers it (GET /v1/me/access): the live tafs they manage, and whether they're the
+ * account's owner or an admin, an account role (`members.manage`) who manages every live taf. An editor manages only the
+ * tafs they made and holds no account role, so never Admin. KIFF not answering is no reach.
+ */
+async function reachOf(event: HTTPEvent, me: KIFFIdentity, all: Taf[], deps: Deps): Promise<{ managed: Set<string>; admin: boolean }> {
+  const live = all.filter((t) => !t.removing && t.job !== SETUP_JOB);
+  const access = await readAccess(bearer(event), deps.fetch, deps.kiffBase).catch(() => undefined);
+  if (!access) return { managed: new Set(), admin: false };
+  const managed = new Set(live.filter((t) => t.kiffAgent && access.get(t.kiffAgent)?.manage === true).map((t) => t.id));
+  return { managed, admin: me.capabilities.includes("members.manage") && managed.size === live.length };
+}
+
+/**
  * The person's grants to Coach, from their phone or computer (docs/coach-grant.md):
  *
  *   POST /v1/coach/grant {session, mode, hands, tafs?, minutes}  signed with the approval key (KIFF-Device-Signature, or a
  *        computer's passkey assertion): the chat's grant, in place of any before it. Only the person's own chat with Coach;
- *        Admin only for an owner or admin (`cards.manage`); Go names its job's tafs.
+ *        Admin only for the owner or an admin (reachOf); Go names tafs the person manages.
  *   GET  /v1/coach/grant?session=                                 that chat's grant as it stands, or null
  *   POST /v1/coach/grant/stop {session}                           Stop, never refused: the grant ends now, and the chat's
  *        drive with it
- *   GET  /v1/coach/grant/steps?taf=                               a taf's step log, newest last (an owner or admin)
+ *   GET  /v1/coach/grant/steps?taf=                               a taf's step log, newest last, for whoever manages it
  */
 async function grantRoute(event: HTTPEvent, method: string, parts: string[], me: KIFFIdentity, deps: Deps): Promise<unknown> {
   if (!deps.coach) throw new HTTPError(503, "Coach's grants aren't set up here");
@@ -11347,10 +11364,12 @@ async function grantRoute(event: HTTPEvent, method: string, parts: string[], me:
     if (!setup) throw new HTTPError(404, "no Coach on this account");
     // The chat must be one of the person's own with Coach: a grant is never given to someone else's chat.
     await ownChat(me, setup, str(body.session).trim(), deps);
-    const tafs = new Set(all.filter((t) => !t.removing && t.job !== SETUP_JOB).map((t) => t.id));
+    // The person's own reach, as KIFF answers it: Coach calls as its own agent, so the grant carries this limit. KIFF not
+    // answering is no reach at all.
+    const { managed, admin } = await reachOf(event, me, all, deps);
     let g;
     try {
-      g = grantOf(body, { person: me.subject, admin: me.capabilities.includes("cards.manage"), tafs, now });
+      g = grantOf(body, { person: me.subject, admin, tafs: managed, now });
     } catch (err) {
       if (err instanceof GrantError) throw new HTTPError(err.status, err.message);
       throw err;
@@ -11371,10 +11390,13 @@ async function grantRoute(event: HTTPEvent, method: string, parts: string[], me:
     return { grant: shown(g) };
   }
   if (parts.length === 4 && parts[3] === "steps" && method === "GET") {
-    if (!me.capabilities.includes("cards.manage")) throw new HTTPError(403, "a taf's step log is for the account's owner or an admin");
     const want = (query.get("taf") ?? "").trim();
-    const taf = want === "account" ? "account" : (await deps.tafs.list(me.tenantID)).find((t) => t.id === want && !t.removing)?.id;
+    const all = await deps.tafs.list(me.tenantID);
+    const taf = want === "account" ? "account" : all.find((t) => t.id === want && !t.removing && t.job !== SETUP_JOB)?.id;
     if (!taf) throw new HTTPError(404, "no such taf");
+    // A taf's log for whoever manages it; the account's for the owner or an admin.
+    const { managed, admin } = await reachOf(event, me, all, deps);
+    if (taf === "account" ? !admin : !managed.has(taf)) throw new HTTPError(403, "a taf's step log is for whoever manages it; the account's for the owner or an admin");
     return { taf, steps: await stepsOf(store, me.tenantID, taf, now) };
   }
   throw new HTTPError(404, "not found");

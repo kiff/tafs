@@ -11,14 +11,19 @@ rather than a skill. The cases every app reads are in [`vectors/coach-grant.json
 - **Mode:**
   - **Ask each step** (`ask`): Coach reads and proposes; the person does each step. Only reads and the app drive, whose
     every request is its own signed card (docs/drive.md). At most 60 minutes.
-  - **Go, stamp the big ones** (`go`): one job, the tafs it names (1 to 10): their versions, results, trials, tasks and
-    doors. Nothing account-wide. At most 24 hours.
+  - **Go, stamp the big ones** (`go`): one job, the tafs it names (1 to 10, each one the person manages): their versions,
+    results, trials, tasks and doors. Nothing account-wide. At most 24 hours.
   - **Admin** (`admin`): account-wide (labels, missions, the business text, pausing and resuming, every taf), for the
-    account's owner or an admin only (KIFF's `cards.manage`; a member's is refused, 403). At most 4 hours. It is a
-    default only in what the app offers first: each chat still has its own signed, short grant.
+    account's owner or an admin only: the account role (KIFF's `members.manage`) and managing every live taf, as KIFF's
+    `GET /v1/me/access` answers it. A member's or an editor's is refused (403). At most 4 hours. It is a default only in what
+    the app offers first: each chat still has its own signed, short grant.
 - **Hands:** which of the four Coach may use in the chat: `app` (the tafs app and its setup tools), `web` (websites),
   `device` (other apps on the device: none of tafs cloud's tools yet) and `connections` (doors and sign-ins).
 - **Ends:** at `ends_at`, on its own, or at Stop.
+
+**A grant never reaches further than the person does.** Coach calls as its own KIFF agent, so KIFF never checks the
+person's own per-taf access on Coach's calls: the grant carries that limit. An editor manages only the tafs they made, so
+their Go names only those and they can't give Admin. KIFF not answering is no reach at all.
 
 **No mode removes a stamp.** A Card, money, a first send to someone new, a delete, a new sign-in or a key, the store,
 legal and owner changes, and an install stay KIFF's and planque's to refuse without the owner's signed answer, whatever
@@ -47,9 +52,11 @@ the job's own taf under Go (allowed, else refused). The taf a call names is reso
 name. A refusal is what Coach reads (`Refused by tafs: …. Nothing was done.`), with what the person can do; Coach never
 asks for a wider grant itself.
 
-A tool that isn't told its chat yet (only `tafs_state` and the drive's are, today: kiff/agents' `SESSION_ARG`) is held to
-the person's newest grant. Telling every tool its chat changes Coach's tool list, so it follows once that's known to re-ask
-no Card.
+A tool that isn't told its chat yet (only `tafs_state`, `taf_task` and the drive's are, today: kiff/agents' `SESSION_ARG`)
+**never borrows a grant**, not the person's newest, not their narrowest. While the person holds any live grant in any chat,
+or grants are on, such a call only reads or drives, and anything else is refused (`no_chat`); with neither, it works as
+before. Telling every tool its chat re-asks no Card (the Cards grant by action name), but it changes each tool's schema, so
+every account signs one connections batch again, and Eval's touched suites run after the deploy: it comes as its own step.
 
 **Until the apps give grants** (`TAFS_COACH_GRANT=on`), a chat with no grant works as before. Once it's on, a chat with no
 grant gets reads and the drive only. A grant that's there is always held to, flag or not.
@@ -67,12 +74,12 @@ answer, so there's nothing to mask. Coach can't write or change it: tafs cloud w
 - `POST /v1/coach/grant {session, mode, hands, tafs?, minutes}`, signed with the approval key (KIFF-Device-Signature, or a
   computer's passkey assertion), with the person's AI consent: the chat's grant, in place of any before it. Only the
   person's own chat with Coach. Every key is checked and anything else refused, so what's signed is what's kept. 400 for a
-  body the vector's `requests` refuse, 403 for a member's Admin. Answers `{grant}`.
+  body the vector's `requests` refuse, 403 for Admin from someone who isn't the owner or an admin, or a Go taf they don't manage. Answers `{grant}`.
 - `GET /v1/coach/grant?session=`: that chat's grant as it stands, with `ended`, or `null`.
 - `POST /v1/coach/grant/stop {session}`: Stop, never refused and unsigned, as a drive's stop is. The grant ends now, on the
   server, and the chat's drive ends with it.
-- `GET /v1/coach/grant/steps?taf=`: a taf's step log (`account` for the calls that named none), for the account's owner
-  or an admin (`cards.manage`).
+- `GET /v1/coach/grant/steps?taf=`: a taf's step log, for whoever manages the taf; the account's (`account`, the calls
+  that named none) for the owner or an admin.
 
 ## Not yet
 
