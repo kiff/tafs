@@ -373,7 +373,9 @@ class DoorDraft(val id: String, val draft: Draft, val body: ByteArray) {
      * null (no card, no Approve) for a body, draft or field with a key the card doesn't draw (null counts as a value), a field
      * it can't read (no name, an unknown type, `max` off a string or not a positive whole number, `values` off an enum or not
      * text, an enum without values), `fields` or `outcomes` that aren't lists of what they hold, `text` that isn't true or false,
-     * a body that names another draft, one that isn't an `api` door's, or a draft with no name or job.
+     * a body that names another draft, one that isn't an `api` door's, or a draft with no name or job. Also null for a name, a
+     * job, a field's name, an enum's value or an outcome holding a hidden character ([drawable]), since what's drawn could then
+     * read otherwise than what's signed.
      */
     fun read(json: String): DoorDraft? {
       val answer = runCatching { KiffClient.json.parseToJsonElement(json) }.getOrNull() as? JsonObject ?: return null
@@ -383,11 +385,12 @@ class DoorDraft(val id: String, val draft: Draft, val body: ByteArray) {
       if ("draft_id" in body && text(body["draft_id"]) != id) return null
       val drawn = body["draft"] as? JsonObject ?: return null
       if (!DRAFT_KEYS.containsAll(drawn.keys)) return null
+      if (!drawable(text(drawn["name"])) || !drawable(text(drawn["job"]))) return null
       val name = text(drawn["name"])?.trim().orEmpty()
       val job = text(drawn["job"])?.trim().orEmpty()
       if (name.isEmpty() || job.isEmpty()) return null
       val fields = listOf(drawn, "fields") { field(it) } ?: return null
-      val outcomes = listOf(drawn, "outcomes") { text(it) } ?: return null
+      val outcomes = listOf(drawn, "outcomes") { text(it)?.takeIf(::drawable) } ?: return null
       val said = drawn["text"]
       val words = if (said == null) false else ((said as? JsonPrimitive)?.takeIf { !it.isString }?.booleanOrNull ?: return null)
       // RFC 8785: what's signed, and the same bytes sent.
@@ -396,6 +399,21 @@ class DoorDraft(val id: String, val draft: Draft, val body: ByteArray) {
     }
 
     private fun text(e: JsonElement?): String? = (e as? JsonPrimitive)?.takeIf { it.isString }?.content
+
+    /**
+     * Whether text can be drawn as it's signed (vectors/door-draft-keys.json, as iOS's `drawable`): no control character (Cc, a
+     * line feed included), no format character (Cf) but the zero-width joiner and non-joiner that emoji and scripts such as
+     * Persian need (U+200D, U+200C), no line or paragraph separator (Zl, Zp), no lone surrogate (Cs) and no private-use character
+     * (Co), which draws as whatever a font puts there. Read before any trim, so a trailing line feed
+     * counts. Text that isn't there passes: whether it must be is decided apart.
+     */
+    internal fun drawable(text: String?): Boolean = text == null || text.codePoints().noneMatch { cp ->
+      when (Character.getType(cp).toByte()) {
+        Character.CONTROL, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR, Character.SURROGATE, Character.PRIVATE_USE -> true
+        Character.FORMAT -> cp != 0x200C && cp != 0x200D
+        else -> false
+      }
+    }
 
     /** A key that may be left out, else a list each of whose items [each] reads: one it can't is no list at all. */
     private fun <T> listOf(o: JsonObject, key: String, each: (JsonElement) -> T?): List<T>? {
@@ -406,13 +424,14 @@ class DoorDraft(val id: String, val draft: Draft, val body: ByteArray) {
     private fun field(e: JsonElement): Field? {
       val o = e as? JsonObject ?: return null
       if (!FIELD_KEYS.containsAll(o.keys)) return null
+      if (!drawable(text(o["name"]))) return null
       val name = text(o["name"])?.trim()?.takeIf { it.isNotEmpty() } ?: return null
       val type = text(o["type"])?.takeIf { it in FIELD_TYPES } ?: return null
       val max = o["max"]?.let { m ->
         if (type != "string") return null
         (m as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toLongOrNull()?.takeIf { it > 0 } ?: return null
       }
-      val values = o["values"]?.let { v -> if (type != "enum") return null; listOf(o, "values") { text(it) } ?: return null }
+      val values = o["values"]?.let { v -> if (type != "enum") return null; listOf(o, "values") { text(it)?.takeIf(::drawable) } ?: return null }
       if (type == "enum" && values.isNullOrEmpty()) return null
       return Field(name, type, values, max)
     }

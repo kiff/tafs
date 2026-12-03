@@ -327,7 +327,10 @@ signed, so `DoorDraft.read` gives no card, and so no Approve, when the body, its
 draw (a key present with null counts), when a field can't be read (no name, a type other than string, number, boolean or enum,
 `max` off a string or not a positive whole number, `values` off an enum or not text, an enum without values), when `fields` or
 `outcomes` aren't lists of what they hold, when `text` isn't true or false, when the body's `draft_id` names another draft, or
-when it isn't an `api` door's. A string field's `max` is drawn ("order · string ≤ 40"). A key added to drafted doors later is
+when it isn't an `api` door's, or when a name, the job, a field's name, an enum's value or an outcome holds a control character (a line feed
+included), a line or paragraph separator, a lone surrogate, a private-use character, or a format character (Unicode Cc, Zl, Zp,
+Cs, Co and Cf: a bidi control, a zero-width space, a byte order mark, a soft hyphen, and the tag characters, so a subdivision flag
+such as England's is refused too), which could make the card read otherwise than the bytes signed; the zero-width joiner and non-joiner are allowed, as emoji sequences and Persian write them. A string field's `max` is drawn ("order · string ≤ 40"). A key added to drafted doors later is
 drawn on every app first, with the vector, before tafs cloud sends it (`aDraftedDoorsBodyIsSignedOnlyWhenEveryKeyOfItIsDrawn`,
 iOS `testADraftedDoorsBodyIsSignedOnlyWhenEveryKeyOfItIsDrawn`).
 
