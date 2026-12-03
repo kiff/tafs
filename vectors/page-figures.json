@@ -1,0 +1,225 @@
+{
+  "about": "A checkout's figure, read as planque's own browser reads it (internal/browserworker/page.js `figure`, TestWorkerReadsTheWholeFigure) and as the extension does (chrome/src/page.js `NUM`): each text is one total's amount as a shop writes it, with the total and currency read from it, or null for both where it must give no figure rather than a wrong one. A figure is the whole number the shop wrote, never part of it, and a quantity next to a price is never run into it. Amounts are decimal strings at the currency's ISO 4217 exponent.",
+  "cases": [
+    {
+      "text": "€1299",
+      "total": "1299.00",
+      "currency": "EUR"
+    },
+    {
+      "text": "1299 €",
+      "total": "1299.00",
+      "currency": "EUR"
+    },
+    {
+      "text": "1299,00 €",
+      "total": "1299.00",
+      "currency": "EUR"
+    },
+    {
+      "text": "1499 EUR",
+      "total": "1499.00",
+      "currency": "EUR"
+    },
+    {
+      "text": "JPY 15000",
+      "total": "15000",
+      "currency": "JPY"
+    },
+    {
+      "text": "€1,299.00",
+      "total": "1299.00",
+      "currency": "EUR"
+    },
+    {
+      "text": "1.299,00 €",
+      "total": "1299.00",
+      "currency": "EUR"
+    },
+    {
+      "text": "1 299,00 €",
+      "total": "1299.00",
+      "currency": "EUR"
+    },
+    {
+      "text": "CHF 1'299.00",
+      "total": "1299.00",
+      "currency": "CHF"
+    },
+    {
+      "text": "€84.20",
+      "total": "84.20",
+      "currency": "EUR"
+    },
+    {
+      "text": "$1999.99",
+      "total": "1999.99",
+      "currency": "USD"
+    },
+    {
+      "text": "1,299.5 €",
+      "total": null,
+      "currency": null
+    },
+    {
+      "text": "€1.299",
+      "total": "1299.00",
+      "currency": "EUR"
+    },
+    {
+      "text": "€ 1299.-",
+      "total": "1299.00",
+      "currency": "EUR"
+    },
+    {
+      "text": "2 × €1299",
+      "total": "1299.00",
+      "currency": "EUR"
+    },
+    {
+      "text": "€12999.00",
+      "total": "12999.00",
+      "currency": "EUR"
+    },
+    {
+      "text": "x2 149.00 EUR",
+      "total": null,
+      "currency": null
+    },
+    {
+      "text": "Qty 3 149.00 EUR",
+      "total": null,
+      "currency": null
+    },
+    {
+      "text": "x2 149 EUR",
+      "total": null,
+      "currency": null
+    },
+    {
+      "text": "Qty 3 149,00 €",
+      "total": null,
+      "currency": null
+    },
+    {
+      "text": "EUR 2 149.00",
+      "total": null,
+      "currency": null
+    },
+    {
+      "text": "12 000 JPY",
+      "total": "12000",
+      "currency": "JPY"
+    },
+    {
+      "text": "12000 JPY",
+      "total": "12000",
+      "currency": "JPY"
+    },
+    {
+      "text": "1 234 567,00 €",
+      "total": "1234567.00",
+      "currency": "EUR"
+    },
+    {
+      "text": "3 149,00 €",
+      "total": "3149.00",
+      "currency": "EUR"
+    },
+    {
+      "text": "€1234.50",
+      "total": "1234.50",
+      "currency": "EUR"
+    },
+    {
+      "text": "1234.50 EUR",
+      "total": "1234.50",
+      "currency": "EUR"
+    },
+    {
+      "text": "1 299 €",
+      "total": "1299.00",
+      "currency": "EUR"
+    },
+    {
+      "text": "Qté 2 149 €",
+      "total": null,
+      "currency": null
+    },
+    {
+      "text": "2 × 149,00 €",
+      "total": "149.00",
+      "currency": "EUR"
+    },
+    {
+      "text": "1 234.50 EUR",
+      "total": null,
+      "currency": null
+    },
+    {
+      "text": "Antal 2 149 SEK",
+      "total": null,
+      "currency": null
+    },
+    {
+      "text": "Antall 2 149 NOK",
+      "total": null,
+      "currency": null
+    },
+    {
+      "text": "Aantal 2 149 €",
+      "total": null,
+      "currency": null
+    },
+    {
+      "text": "Quantidade 2 149 €",
+      "total": null,
+      "currency": null
+    },
+    {
+      "text": "Qtd. 2 149 €",
+      "total": null,
+      "currency": null
+    },
+    {
+      "text": "Ilość 2 149 PLN",
+      "total": null,
+      "currency": null
+    },
+    {
+      "text": "Cant. 2 149 €",
+      "total": null,
+      "currency": null
+    },
+    {
+      "text": "Menge: 2 149 €",
+      "total": null,
+      "currency": null
+    },
+    {
+      "text": "Antal: 2 149,00 SEK",
+      "total": null,
+      "currency": null
+    },
+    {
+      "text": "Antal 2 149,00 DKK",
+      "total": null,
+      "currency": null
+    },
+    {
+      "text": "Stk. 2 149,00 €",
+      "total": null,
+      "currency": null
+    },
+    {
+      "text": "Stück 2 149 €",
+      "total": null,
+      "currency": null
+    },
+    {
+      "text": "Stk: 2 149,00 €",
+      "total": null,
+      "currency": null
+    }
+  ]
+}

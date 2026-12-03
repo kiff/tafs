@@ -252,7 +252,16 @@ final class DoorsTests: XCTestCase {
     /// whole `body` is signed, so a key the card doesn't draw, or a field it can't read, gives no card and no Approve.
     func testADraftedDoorsBodyIsSignedOnlyWhenEveryKeyOfItIsDrawn() throws {
         let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        let vector = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: repo.appendingPathComponent("vectors/door-draft-keys.json"))) as? [String: Any])
+        // A case may hold a lone surrogate (`\ud800`), which JSONSerialization refuses for the whole file. It's kept as a marker
+        // while the vector is read, and put back as the same escape in the answer's bytes, as tafs cloud would send it.
+        let rawVector = try String(contentsOf: repo.appendingPathComponent("vectors/door-draft-keys.json"), encoding: .utf8)
+        let lone = try NSRegularExpression(pattern: #"\\u([dD][89abAB][0-9a-fA-F]{2})(?!\\u[dD][c-fC-F])|(?<!\\u[dD][89abAB][0-9a-fA-F]{2})\\u([dD][c-fC-F][0-9a-fA-F]{2})"#)
+        let loneMarked = lone.stringByReplacingMatches(in: rawVector, range: NSRange(rawVector.startIndex..., in: rawVector), withTemplate: "@@LONE$1$2@@")
+        // Foundation drops a U+FEFF that starts a string (a byte order mark to it), so the case's value would reach the app
+        // without it. It's kept as a marker too, and put back as the same escape; the app's own reader (JCS) keeps it.
+        let bom = try NSRegularExpression(pattern: #"\\u([fF][eE][fF][fF])"#)
+        let marked = bom.stringByReplacingMatches(in: loneMarked, range: NSRange(loneMarked.startIndex..., in: loneMarked), withTemplate: "@@KEEP$1@@")
+        let vector = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(marked.utf8)) as? [String: Any])
         let keys = try XCTUnwrap(vector["keys"] as? [String: [String]])
         XCTAssertEqual(Set(try XCTUnwrap(keys["body"])), TafsCloud.DoorDraft.bodyKeys)
         XCTAssertEqual(Set(try XCTUnwrap(keys["draft"])), TafsCloud.DoorDraft.draftKeys)
@@ -261,7 +270,7 @@ final class DoorsTests: XCTestCase {
         let path = try XCTUnwrap(vector["contract"] as? String)
         let contract = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: repo.appendingPathComponent(path))) as? [String: Any])
         let cases = try XCTUnwrap(vector["cases"] as? [[String: Any]])
-        XCTAssertGreaterThan(cases.count, 20)
+        XCTAssertGreaterThanOrEqual(cases.count, 67, "the hidden-character, unassigned and blank cases included")
         func set(_ doc: Any, _ path: ArraySlice<String>, _ value: Any) -> Any {
             guard let key = path.first else { return value }
             if var list = doc as? [Any], let i = Int(key) {
@@ -277,7 +286,15 @@ final class DoorsTests: XCTestCase {
             for (pointer, value) in try XCTUnwrap(c["set"] as? [String: Any]) {
                 answer = set(answer, pointer.split(separator: "/", omittingEmptySubsequences: false).dropFirst().map(String.init)[...], value)
             }
-            let read = try TafsCloud.DoorDraft.read(try JSONSerialization.data(withJSONObject: answer))
+            var bytes = String(decoding: try JSONSerialization.data(withJSONObject: answer), as: UTF8.self)
+            let unmark = try NSRegularExpression(pattern: "@@LONE([0-9a-fA-F]{4})@@")
+            let hasLone = unmark.firstMatch(in: bytes, range: NSRange(bytes.startIndex..., in: bytes)) != nil
+            bytes = unmark.stringByReplacingMatches(in: bytes, range: NSRange(bytes.startIndex..., in: bytes), withTemplate: "\\\\u$1")
+            let unkeep = try NSRegularExpression(pattern: "@@KEEP([0-9a-fA-F]{4})@@")
+            bytes = unkeep.stringByReplacingMatches(in: bytes, range: NSRange(bytes.startIndex..., in: bytes), withTemplate: "\\\\u$1")
+            // Only an answer with a lone surrogate may fail to read, and that gives no card. Every other case must read
+            // without throwing, so a refusal is drawable's and nothing else's.
+            let read = hasLone ? ((try? TafsCloud.DoorDraft.read(Data(bytes.utf8))) ?? nil) : try TafsCloud.DoorDraft.read(Data(bytes.utf8))
             XCTAssertEqual(read != nil, try XCTUnwrap(c["ok"] as? Bool), c["name"] as? String ?? "")
         }
     }
