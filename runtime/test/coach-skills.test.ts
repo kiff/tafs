@@ -969,6 +969,8 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(flat).toContain('Whenever packs come up, say: "Packs add credits on Solo and never expire." With no plan current, add "so Solo comes first".');
     // The prices are the web channel's: said as kiff.dev's on any device.
     expect(flat).toContain('say them once after "On kiff.dev:"');
+    // A phone's store can price it otherwise, and Coach isn't told which app it's in: the line holds on any of them.
+    expect(flat).toContain('Whenever you name a price, add: "Bought in your phone\'s app store, the price can differ; the store shows it before you pay."');
   });
 
   it("loads a skill by the tool whose procedure it is, and nothing for a vendor's tool or a tool with none", () => {
