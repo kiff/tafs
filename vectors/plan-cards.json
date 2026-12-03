@@ -1,5 +1,5 @@
 {
-  "about": "What every app's plan screen draws on each plan card (app 1.1's single list), from KIFF's offering and what the store holds. Each case starts from a case of vectors/offering-buy.json (`from`: its contract, its pointers and its store), whose `expect.draw` decides each item's draw; a case may then set and remove more pointers on that answer (RFC 6901, set first, then remove in the order given) that never change a draw, and say which products the store priced (`priced`, the store's product ids; absent: every one). Packs aren't plan cards and aren't here. `expect.cards` is each plan KIFF lists, in KIFF's order: `slot` is what's in the button's place, one per card and never empty: `choose` (one full-width filled Choose, the same on every card), `current` (\"Current plan\"), `billed_elsewhere` (KIFF's words.billed_elsewhere, where another channel bills the account's plan and KIFF sent it), `cancel_first` (KIFF's words.cancel_first, on kiff.dev while kiff.dev bills the plan), `not_priced` (the app's line: the store hasn't priced this plan for this account), or `not_available` (the app's line, \"Not available here right now\", for any other card drawn none: KIFF's own line wins wherever it sends one). `price` is \"store\" in a store's channel (the store's own price string), else KIFF's price.text, null without one. `everything_in` is the plan before it when this plan builds on it: the plan before has lines (`included`) and at most one of them is missing here, and only its credits line (the one starting with its `line`); then `lines` are this plan's lines the plan before doesn't have, in KIFF's order, under \"Everything in {plan before}, plus:\" (with none, no heading either); otherwise `everything_in` is null and `lines` are all it includes. No card draws a badge, a bar, a price per 1,000, a featured outline or \"Cancel anytime\", whatever KIFF sends: the store's cancel terms are said once, in the paragraph under the cards. With no plan listed, `cards` is [] and `none` says whether KIFF's words.none is drawn in their place. No words: the lines are KIFF's and the apps' own.",
+  "about": "What every app's plan screen draws on each plan card (app 1.1's single list), from KIFF's offering and what the store holds. Each case starts from a case of vectors/offering-buy.json (`from`: its contract, its pointers and its store), whose `expect.draw` decides each item's draw; a case may then set and remove more pointers on that answer (RFC 6901, set first, then remove in the order given) that never change a draw, and say which products the store priced (`priced`, the store's product ids; absent: every one) and which of those it gives no period (`no_period`; absent: none). Packs aren't plan cards and aren't here. `expect.cards` is each plan KIFF lists, in KIFF's order: `slot` is what's in the button's place, one per card and never empty: `choose` (one full-width filled Choose, the same on every card), `current` (\"Current plan\"), `billed_elsewhere` (KIFF's words.billed_elsewhere, where another channel bills the account's plan and KIFF sent it), `cancel_first` (KIFF's words.cancel_first, on kiff.dev while kiff.dev bills the plan), `not_priced` (the app's line: the store hasn't priced this plan for this account, or the price has no period: neither KIFF's words.per_month nor, in a store's channel, the store's own; a price is never drawn without its period), or `not_available` (the app's line, \"Not available here right now\", for any other card drawn none: KIFF's own line wins wherever it sends one). `price` is \"store\" in a store's channel (the store's own price string), else KIFF's price.text; null without one, without a period, or where the store hasn't priced the plan. `everything_in` is the plan before it when this plan builds on it: the plan before has lines (`included`) and a non-empty `line`, and at most one of them is missing here, and only its credits line (the one starting with its `line`); then `lines` are this plan's lines the plan before doesn't have, in KIFF's order, under \"Everything in {plan before}, plus:\" (with none, no heading either); otherwise `everything_in` is null and `lines` are all it includes. No card draws a badge, a bar, a price per 1,000, a featured outline or \"Cancel anytime\", whatever KIFF sends: the store's cancel terms are said once, in the paragraph under the cards. With no plan listed, `cards` is [] and `none` says whether KIFF's words.none is drawn in their place. No words: the lines are KIFF's and the apps' own.",
   "cases": [
     {
       "name": "Google Play: an upgrade replaces the current plan's subscription",
@@ -1618,7 +1618,7 @@
           {
             "id": "solo_max",
             "slot": "not_priced",
-            "price": "store",
+            "price": null,
             "everything_in": "solo_plus",
             "lines": [
               "12,000 credits a month for your tafs' runs"
@@ -1713,6 +1713,135 @@
               "Coach, to set up about 4 new jobs a month",
               "A run that fails on our side, and a trial of a new version, use no credits",
               "Packs of credits on top, when a month runs out"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "App Store: with no period from KIFF or the App Store, Solo Max is drawn as unpriced: no price and no Choose; the others keep the App Store's period",
+      "from": "App Store: with no plan, a plan is bought fresh",
+      "remove": [
+        "/words/per_month"
+      ],
+      "no_period": [
+        "bot.tafs.solomax.monthly"
+      ],
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ]
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ]
+          },
+          {
+            "id": "solo_max",
+            "slot": "not_priced",
+            "price": null,
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "kiff.dev: with no period line from KIFF, no price is drawn and no plan offers Choose",
+      "from": "kiff.dev: with no plan, a plan is bought at checkout",
+      "remove": [
+        "/words/per_month"
+      ],
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "not_priced",
+            "price": null,
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ]
+          },
+          {
+            "id": "solo_plus",
+            "slot": "not_priced",
+            "price": null,
+            "everything_in": "solo",
+            "lines": [
+              "3,000 credits a month for your tafs' runs"
+            ]
+          },
+          {
+            "id": "solo_max",
+            "slot": "not_priced",
+            "price": null,
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "The plan before with an empty line: no heading, since its credits line can't be told apart",
+      "from": "App Store: with no plan, a plan is bought fresh",
+      "set": {
+        "/items/0/line": ""
+      },
+      "expect": {
+        "cards": [
+          {
+            "id": "solo",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "500 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ]
+          },
+          {
+            "id": "solo_plus",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": null,
+            "lines": [
+              "3,000 credits a month for your tafs' runs",
+              "Coach, to set up about 4 new jobs a month",
+              "A run that fails on our side, and a trial of a new version, use no credits",
+              "Packs of credits on top, when a month runs out"
+            ]
+          },
+          {
+            "id": "solo_max",
+            "slot": "choose",
+            "price": "store",
+            "everything_in": "solo_plus",
+            "lines": [
+              "12,000 credits a month for your tafs' runs"
             ]
           }
         ]

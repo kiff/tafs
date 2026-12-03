@@ -9,10 +9,10 @@ import { describe, expect, it } from "vitest";
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 interface Item { id: string; kind: string; product?: string; line?: string; included?: string[]; price?: { text?: string } }
-interface Answer { store: string; billed_by?: string; items: Item[]; words?: { billed_elsewhere?: string; cancel_first?: string; none?: string } }
+interface Answer { store: string; billed_by?: string; items: Item[]; words?: { billed_elsewhere?: string; cancel_first?: string; none?: string; per_month?: string } }
 interface BuyCase { name: string; contract: string; set?: Record<string, Json>; remove?: string[]; expect: { draw: Record<string, string> } }
 interface Card { id: string; slot: string; price: string | null; everything_in: string | null; lines: string[] }
-interface CardCase { name: string; from: string; set?: Record<string, Json>; remove?: string[]; priced?: string[]; expect: { cards: Card[]; none?: boolean } }
+interface CardCase { name: string; from: string; set?: Record<string, Json>; remove?: string[]; priced?: string[]; no_period?: string[]; expect: { cards: Card[]; none?: boolean } }
 
 const root = new URL("../../", import.meta.url);
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, root), "utf8")) as Record<string, Json>;
@@ -48,22 +48,27 @@ function apply(doc: Json, set: Record<string, Json> = {}, remove: string[] = [])
   }
 }
 
-/** A plan builds on the one before: it has lines, and at most one is missing here, only its credits line. */
+/** A plan builds on the one before: it has lines and a credits `line`, and at most one is missing here, only its credits line. */
 function builds(plan: Item, before: Item): boolean {
   const has = new Set(plan.included ?? []);
   const missing = (before.included ?? []).filter((l) => !has.has(l));
-  return (before.included ?? []).length > 0 && missing.length <= 1 && missing.every((l) => l.startsWith(before.line ?? ""));
+  const line = before.line ?? "";
+  return (before.included ?? []).length > 0 && line !== "" && missing.length <= 1 && missing.every((l) => l.startsWith(line));
 }
 
 /** The reference rule, as the apps draw each plan card. */
-function cards(a: Answer, draw: Record<string, string>, priced?: string[]): { cards: Card[]; none?: boolean } {
+function cards(a: Answer, draw: Record<string, string>, priced?: string[], noPeriod: string[] = []): { cards: Card[]; none?: boolean } {
   const biller = buy.store_biller[a.store];
   const plans = a.items.filter((i) => i.kind === "plan");
   const out = plans.map((p, n): Card => {
     const d = draw[p.id];
     let slot: string;
+    const web = a.store === "web";
+    // A price is drawn only with its period: KIFF's words.per_month, else (in a store's channel) the store's own.
+    const period = !!a.words?.per_month || (!web && !noPeriod.includes(p.product ?? ""));
+    const sold = web || priced === undefined || priced.includes(p.product ?? "");
     if (d === "current") slot = "current";
-    else if (d === "choose") slot = a.store !== "web" && priced !== undefined && !priced.includes(p.product ?? "") ? "not_priced" : "choose";
+    else if (d === "choose") slot = sold && period ? "choose" : "not_priced";
     else if (a.billed_by !== undefined && a.billed_by !== biller && a.words?.billed_elsewhere) slot = "billed_elsewhere";
     else if (a.store === "web" && a.billed_by === biller && a.words?.cancel_first) slot = "cancel_first";
     else slot = "not_available";
@@ -72,7 +77,7 @@ function cards(a: Answer, draw: Record<string, string>, priced?: string[]): { ca
     const had = new Set(before?.included ?? []);
     const lines = on ? (p.included ?? []).filter((l) => !had.has(l)) : [...(p.included ?? [])];
     return {
-      id: p.id, slot, price: a.store === "web" ? (p.price?.text ?? null) : "store",
+      id: p.id, slot, price: !(sold && period) ? null : web ? (p.price?.text ?? null) : "store",
       everything_in: on && lines.length > 0 ? before!.id : null, lines,
     };
   });
@@ -93,7 +98,7 @@ describe("plan cards (vectors/plan-cards.json)", () => {
       const doc = structuredClone(read(base.contract).answer!);
       apply(doc, base.set, base.remove);
       apply(doc, c.set, c.remove);
-      expect(cards(doc as unknown as Answer, base.expect.draw, c.priced)).toEqual(c.expect);
+      expect(cards(doc as unknown as Answer, base.expect.draw, c.priced, c.no_period)).toEqual(c.expect);
     });
   }
 
