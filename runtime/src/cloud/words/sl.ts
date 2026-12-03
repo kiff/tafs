@@ -1091,7 +1091,7 @@ export const sl: Words = {
   ai_consent_now_foundry: "Trenutno: Microsoft Azure, v EU, podatke pa obdeluje Anthropic.",
   ai_consent_allow: "Dovoli",
   ai_consent_not_now: "Ne zdaj",
-  ai_consent_withdraw: "Prekliči",
+  ai_consent_withdraw: "Prekliči dovoljenje",
   ai_consent_given: "Uporaba UI: dovoljena",
   ai_consent_needed: "Najprej dovoli uporabo UI: Coach in tvoji tafi jo potrebujejo za odgovore.",
   ai_consent_paused_no_one: "Začasno ustavljeno: nihče še ni dovolil uporabe UI za izvajanja tega tafa. Nadaljuje, ko to v razdelku Račun dovoli nekdo, ki upravlja tafe.",

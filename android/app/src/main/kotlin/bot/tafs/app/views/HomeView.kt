@@ -106,6 +106,10 @@ fun HomeView(
   onHowItWorks: (() -> Unit)? = null,
   /** Whether the new onboarding is on: Home with no taf is then the first Home. */
   onboarding: Boolean = bot.tafs.app.model.ONBOARDING_ON,
+  /** "Get tafs ready" (app 1.2): tafs cloud's steps while Home shows them (null otherwise), a step's button, and Hide. */
+  ready: bot.tafs.app.kiff.Ready? = null,
+  onReadyStep: (String) -> Unit = {},
+  onReadyHide: () -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
   // Pulling to refresh plays the sample's next round; signed in, it reads KIFF again.
@@ -152,6 +156,8 @@ fun HomeView(
           UpdateLine()
         }
       }
+      // "Get tafs ready", at the top of Home until every step tafs cloud lists is done or this phone hides it.
+      if (state.mode == Mode.kiff && ready != null) item { ReadyChecklist(ready, onStep = onReadyStep, onHide = onReadyHide) }
       if (sample) {
         item {
           // The welcome's line isn't repeated here: Home says what's running (the tagline is in Settings, About).

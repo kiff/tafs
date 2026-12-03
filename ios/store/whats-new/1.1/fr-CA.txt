@@ -1,6 +1,6 @@
 • Solo Plus et Solo Max : plus de crédits chaque mois (3 000 ou 12 000), achetés dans l'app. Un passage à l'offre supérieure prend effet aussitôt, à l'offre inférieure au prochain renouvellement.
 • Forfait et utilisation indique quel store facture votre forfait, et où le gérer ou le résilier.
-• Compte › Marque : définissez l'apparence des e-mails de vos tafs, avec votre logo, vos couleurs et les coordonnées de votre entreprise, voyez le rendu, puis signez le kit de marque avec Face ID.
+• Compte › Marque : définissez l'apparence des e-mails de vos tafs, avec votre logo, vos couleurs et les coordonnées de votre entreprise, voyez le rendu, puis signez le kit de marque avec Face ID ou Touch ID.
 • Vous pouvez désormais approuver un taf qui n'utilise aucune app.
 • Un achat retenu indique qui vend, la Card dont il relève et ce qui figurera sur votre relevé. Une réponse retenue indique pourquoi elle attend.
 • Associez un Chrome à partir du code qu'il affiche.

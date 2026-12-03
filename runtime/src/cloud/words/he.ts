@@ -1089,7 +1089,7 @@ export const he: Partial<Words> = {
   ai_consent_now_foundry: "כרגע: Microsoft Azure, באיחוד האירופי, כש-Anthropic מעבדת אותו.",
   ai_consent_allow: "אישור",
   ai_consent_not_now: "לא עכשיו",
-  ai_consent_withdraw: "ביטול",
+  ai_consent_withdraw: "ביטול האישור",
   ai_consent_given: "שימוש ב-AI: מאושר",
   ai_consent_needed: "יש לאשר קודם שימוש ב-AI: Coach וה-tafs שלך צריכים אותו כדי לענות.",
   ai_consent_paused_no_one: "מושהה: עדיין אף אחד לא אישר שימוש ב-AI להפעלות של ה-taf הזה. הוא ימשיך ברגע שמישהו שמנהל tafs יאשר זאת בחשבון.",

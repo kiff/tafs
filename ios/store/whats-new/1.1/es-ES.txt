@@ -1,6 +1,6 @@
 • Solo Plus y Solo Max: más créditos cada mes (3000 o 12 000), comprados en la app. Subir de plan surte efecto al momento; bajar, en la próxima renovación.
 • Plan y uso muestra qué tienda factura tu plan y dónde gestionarlo o cancelarlo.
-• Cuenta › Marca: define el aspecto del correo de tus tafs, con tu logotipo, tus colores y los datos de tu empresa, mira cómo se verá y firma el kit de marca con Face ID.
+• Cuenta › Marca: define el aspecto del correo de tus tafs, con tu logotipo, tus colores y los datos de tu empresa, mira cómo se verá y firma el kit de marca con Face ID o Touch ID.
 • Ahora puedes aprobar un taf que no usa ninguna app.
 • Una compra retenida indica quién vende, bajo qué Card está y qué aparecerá en tu extracto. Una respuesta retenida indica por qué espera.
 • Vincula un Chrome con el código que muestra.

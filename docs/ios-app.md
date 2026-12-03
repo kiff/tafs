@@ -274,8 +274,11 @@ the app in sample mode.
     failed read keeps what was read with tafs cloud's words above it.
   - **The plan cards** (app 1.2, `PlanCards`, `AppModel.offering`): when KIFF's offering
     (`GET /v1/offering?channel=apple`, for the App Store account's country, `StorefrontCountry`) lists
-    plans, the purchase page draws them as cards. On a phone, one at a time, switched with the plans'
-    names at the top or a swipe, with dots, opening on KIFF's featured plan. On an iPad, side by side,
+    plans, Plan & usage draws them as cards itself under **Choose a plan**, in place of the rows above
+    (no row opens a page of every plan), with what a purchase that didn't finish says, Restore purchases,
+    and Terms and Privacy under them; the purchase page draws the same cards. On a phone, one at a time,
+    switched with the plans' names at the top (on the purchase page also a swipe, with dots), opening on
+    KIFF's featured plan; on Plan & usage the card is drawn at its full height, so only the page scrolls. On an iPad, side by side,
     the featured one outlined with the only filled button. Each card: name and badge, who it's for, the
     App Store's price with KIFF's "a month" line, KIFF's credits line with the bar to scale, the price
     per 1,000 credits worked out from the App Store's own price (rounded half up to the currency's minor

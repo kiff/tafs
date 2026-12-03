@@ -548,6 +548,8 @@ internal fun accountShown(state: bot.tafs.app.app.AppState): String = "${state.m
 @Composable
 internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Boolean = false) {
   val state by model.state.collectAsState()
+  // App 1.2's reads (KIFF's offering, "Get tafs ready"), a flow beside the state's.
+  val planAndReady by model.planAndReady.collectAsState()
   val scope = rememberCoroutineScope()
   var tab by rememberSaveable { mutableStateOf(Tab.Tafs) }
   // The taf open on the Tafs tab: the screens inside a tab keep its bar, as a navigation stack does.
@@ -575,6 +577,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   var haltOpen by rememberSaveable { mutableStateOf(false) }
   var haltTaf by rememberSaveable { mutableStateOf<String?>(null) }
   var usageOpen by rememberSaveable { mutableStateOf(false) }
+  // The alerts screen before Android's prompt (app 1.2), from "Get tafs ready".
+  var alertsIntroOpen by rememberSaveable { mutableStateOf(false) }
   // A recipe's sheet, opened from Home with no taf.
   var recipeOpen by rememberSaveable { mutableStateOf<String?>(null) }
   var galleryOpen by rememberSaveable { mutableStateOf(false) }
@@ -608,6 +612,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       buy = { model.buy(it) },
       restorePurchases = model::restorePurchases,
       buyPlan = model::buyPlan,
+      buyOffered = model::buyOffered,
       askForPack = model::askForPack,
       withdrawRequest = model::withdrawRequest,
       approveRequest = { product, request -> model.buy(product, request) },
@@ -1011,6 +1016,21 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
               onFinishSetup = if (state.mode == Mode.kiff) ({ f -> scope.launch { model.finishSetup(f) } }) else null,
               onDiscardSetup = if (state.mode == Mode.kiff) ({ agent -> scope.launch { model.discardSetup(agent) } }) else null,
               onHowItWorks = if (state.mode == Mode.kiff) ({ howItWorksOpen = true }) else null,
+              ready = planAndReady.readySteps?.takeIf { bot.tafs.app.views.showsReady(it, planAndReady.readyHidden) },
+              onReadyStep = { step ->
+                when (step) {
+                  "plan" -> usageOpen = true
+                  // Android asks once; the alerts screen says why first, unless notifications are already allowed.
+                  "alerts" -> if (model.alertsEnabledNow()) scope.launch { model.turnOnAlerts() } else alertsIntroOpen = true
+                  "app" -> showingConnectApps = true
+                  "job" -> model.openCoachEmpty()
+                  "card" -> tab = Tab.NeedsYou
+                  "chrome" -> showingChromes = true
+                  "computer" -> showingDevices = true
+                  "watch" -> showingSettings = true
+                }
+              },
+              onReadyHide = model::hideReady,
             )
           }
           val detail: @Composable (String) -> Unit = { id ->
@@ -1163,6 +1183,13 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         logo = model::brandLogo, sign = model::signBrand, onClose = { showingBrand = false; showingSettings = true }, preview = model::previewBrand,
       )
     }
+    if (alertsIntroOpen) {
+      bot.tafs.app.views.AlertsIntroSheet(
+        busy = state.turningOnAlerts,
+        onTurnOn = { alertsIntroOpen = false; scope.launch { model.turnOnAlerts() } },
+        onNotNow = { alertsIntroOpen = false },
+      )
+    }
     if (showingChromes) {
       bot.tafs.app.views.ChromesSheet(
         // The connections are read too: a re-pairing shows which of them move (docs/chrome.md "Your Chrome" 1).
@@ -1303,7 +1330,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       }
     }
     androidx.compose.runtime.CompositionLocalProvider(bot.tafs.app.drive.LocalSheetBeside provides wide) {
-      if (usageOpen) UsageSheet(state, account, onClose = { usageOpen = false; model.closeTafCredits() })
+      if (usageOpen) UsageSheet(state, account, onClose = { usageOpen = false; model.closeTafCredits() }, planAndReady = planAndReady)
     }
     // A taf's runs: over Plan & usage from its Credits row, or over its page from its Usage row.
     state.tafCredits?.let { CreditsRunsSheet(it, state, account, onClose = model::closeTafCredits) }

@@ -1,6 +1,6 @@
 • Solo Plus und Solo Max: mehr Credits im Monat (3.000 oder 12.000), in der App gekauft. Ein Wechsel nach oben gilt sofort, nach unten ab der nächsten Verlängerung.
 • Tarif & Nutzung zeigt, welcher Store deinen Tarif abrechnet und wo du ihn verwaltest oder kündigst.
-• Konto › Marke: Lege fest, wie die Mail deiner tafs aussieht, mit Logo, Farben und den Angaben deines Unternehmens, sieh dir die Vorschau an und signiere das Markenkit mit Face ID.
+• Konto › Marke: Lege fest, wie die Mail deiner tafs aussieht, mit Logo, Farben und den Angaben deines Unternehmens, sieh dir die Vorschau an und signiere das Markenkit mit Face ID oder Touch ID.
 • Du kannst jetzt einen taf genehmigen, der keine App nutzt.
 • Ein zurückgehaltener Kauf sagt, wer verkauft, unter welcher Card er steht und was auf deiner Abrechnung erscheint. Eine zurückgehaltene Antwort sagt, warum sie wartet.
 • Verbinde einen Chrome über den Code, den er anzeigt.

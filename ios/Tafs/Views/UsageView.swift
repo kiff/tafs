@@ -384,7 +384,17 @@ struct BalancePanel: View {
                         Button(Self.buyCredits) { buyCredits() }.buttonStyle(OutlineButtonStyle())
                     }
                 }
-                if buy.solo, model.usage?.store != nil {
+                if buy.solo, model.usage?.store != nil, let offering = model.offering, !offering.plans.isEmpty {
+                    // App 1.2: KIFF's offering drawn here as the plan cards themselves (`PlanCards`), one card per plan,
+                    // each with its price, credits, what's included, its own Choose and its terms: no row that opens a
+                    // page of every plan again, and no line under them all that is one plan's.
+                    Eyebrow(text: Self.choosePlan)
+                    PlanCards(purchases: model.purchases, offering: offering, bought: { Task { await model.refreshUsage() } }, paged: false)
+                    // What a purchase that didn't finish says (pending, cancelled, not recorded), as the purchase page
+                    // does under its cards, and Restore purchases with it.
+                    PlanPurchaseNote(purchases: model.purchases)
+                    PlanLegalLinks()
+                } else if buy.solo, model.usage?.store != nil {
                     // The plan while Solo is offered; "Add credits" only once it runs. Once KIFF sells more than Solo
                     // (`plansOffered`), one row per plan in KIFF's name and line ("3,000 credits a month"), each opening
                     // Choose a plan, so Plus and Max are seen here, never only behind a row called Solo.
