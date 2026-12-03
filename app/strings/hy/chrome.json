@@ -15,7 +15,6 @@
   "chrome.offered_title": "Զուգակցե՞լ այս Chrome-ը։",
   "chrome.only_yours": "Զուգակցեք միայն այն համակարգչի Chrome-ը, որի առջև նստած եք։",
   "chrome.pair": "Զուգակցեք Chrome",
-  "chrome.pair_camera_off": "tafs-ը չի կարող օգտագործել տեսախցիկը։ Թույլատրեք Կարգավորումներում կամ մուտքագրեք կոդը։",
   "chrome.pair_code_gone": "Chrome-ն այլևս ցույց չի տալիս այդ կոդը։ Ցույց տվեք նորը, ապա սկանավորեք։",
   "chrome.pair_ended": "Ոչինչ չզուգակցվեց։ Նորից փորձելու համար Chrome-ում ցույց տվեք նոր կոդ։",
   "chrome.pair_match_no": "Ոչ",

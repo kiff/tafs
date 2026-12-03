@@ -25,7 +25,6 @@
   "sign_in.pair_new_code": "Tā koda derīgums beidzās, tāpēc šeit ir jauns.",
   "sign_in.pair_no_key": "Šis {device} nevar glabāt atslēgu, tāpēc to nevar savienot pārī. Tā vietā pieraksties ar KIFF.",
   "sign_in.pair_prompt": "Savieno šo ierīci ({device}) pārī ar savu otru tālruni",
-  "sign_in.pair_start": "Pierakstīties ar savu otru tālruni",
   "sign_in.pair_waiting": "Gaida tavu otru tālruni…",
   "sign_in.relink.code_expired": "Koda derīgums beidzās, pirms tas tika apstiprināts tavā pārlūkā. Mēģini vēlreiz.",
   "sign_in.relink.didnt_take": "Šis tālrunis joprojām nevar apstiprināt. Mēģini vēlreiz vai vēlreiz pieraksties iestatījumos.",
