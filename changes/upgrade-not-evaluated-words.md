@@ -1,0 +1,1 @@
+- **Upgrade's "Not evaluated" warning says what the run still does.** A dry run says nothing is written; a test-accounts run says "the test accounts only, never every account"; any other run says nothing is written, as the next step refuses it. Before, every one said "Only a dry run goes ahead", even before a test-accounts write.

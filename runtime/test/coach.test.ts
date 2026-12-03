@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { COACH_CARDS, COACH_LINES, COACH_TOOL_GROUPS, coachCardsDraft, coachToolsStep, GO_ON, keys as coachKeys, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
 import { startDrive } from "../src/cloud/drive.js";
 import { AgentsError } from "../src/cloud/agents.js";
-import { CHAT, coachTool, type Deps, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, type HTTPEvent, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, rawResult, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
+import { CHAT, coachTool, type Deps, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, type HTTPEvent, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, rawResult, SETUP_JOB, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS, priced } from "../src/cloud/handler.js";
 import { COACH_TOOLS } from "../src/cloud/setupdef.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { readLabels, saveLabels } from "../src/cloud/labels.js";
@@ -314,14 +314,16 @@ describe("Coach's taf_offering", () => {
     expect(coachToolsStep("en").groups.flatMap((g) => g.tools).find((t) => t.tool === "taf_offering")).toMatchObject({ card: "coach-offering", limit: 100, asks: false });
   });
 
-  it("asks KIFF with exactly {permit, channel: web}, the call's own permit for taf_offering, and answers KIFF's offering as it is", async () => {
+  it("asks KIFF with exactly {permit, channel: web}, the call's own permit for taf_offering, and answers KIFF's offering with no price", async () => {
     expect(OFFERINGS.length).toBeGreaterThan(0);
     for (const file of OFFERINGS) {
       const { answer } = JSON.parse(readFileSync(new URL(file, CONTRACTS), "utf8")) as { answer: Record<string, unknown> };
       const w = offering(() => new Response(JSON.stringify(answer), { status: 200 }));
       const r = await w.tool("taf_offering", {}, { act: "u_ana" });
       expect(r.isError, file).toBe(false);
-      expect(r.text, file).toBe(JSON.stringify(answer));
+      expect(r.text, file).toBe(JSON.stringify(forCoach(withNothingToBuy(answer))));
+      // Nothing Coach reads names a price, a currency, a product or a place to pay, change or cancel at (usage-and-plans@9).
+      expect(r.text, file).not.toMatch(/€|\$|£|EUR|USD|"price"|"product"|"buy"|kiff\.dev|portal|per_thousand/);
       expect(w.seen, file).toHaveLength(1);
       const sent = w.seen[0]!.body as { permit: string; channel: string };
       expect(Object.keys(sent).sort(), file).toEqual(["channel", "permit"]);
@@ -330,6 +332,83 @@ describe("Coach's taf_offering", () => {
       expect(claims.authorization_details[0]!.tool, file).toBe("taf_offering");
       expect(claims.act.sub, file).toBe("u_ana");
     }
+  });
+
+  it("adds nothing_to_buy when it lists plans or packs and none has buy: true, and its description says the none line first", async () => {
+    for (const file of OFFERINGS) {
+      const { answer } = JSON.parse(readFileSync(new URL(file, CONTRACTS), "utf8")) as { answer: { items: Array<{ buy?: boolean }> } };
+      const none = answer.items.length > 0 && !answer.items.some((i) => i.buy === true);
+      expect(withNothingToBuy(answer).nothing_to_buy, file).toBe(none ? true : undefined);
+    }
+    // An account on the internal plan: KIFF lists the plans and packs with prices, and marks none to buy.
+    const { answer: web } = JSON.parse(readFileSync(new URL("kiff-offering-web.json", CONTRACTS), "utf8")) as { answer: { items: Array<Record<string, unknown>> } };
+    const internal = { ...web, items: web.items.map(({ buy: _buy, product: _product, ...rest }) => rest) };
+    const w = offering(() => new Response(JSON.stringify(internal), { status: 200 }));
+    const r = await w.tool("taf_offering", {}, { act: "u_ana" });
+    expect(r.isError).toBe(false);
+    expect(JSON.parse(r.text)).toEqual(forCoach({ ...internal, nothing_to_buy: true }));
+    expect(JSON.parse(r.text).nothing_to_buy).toBe(true);
+    // An answer with something to buy, and KIFF's empty list (its own words.none), are answered as KIFF sends them.
+    const buyable = { ...web, items: [...internal.items, { ...internal.items[0], buy: true }] };
+    expect(withNothingToBuy(buyable)).toBe(buyable);
+    const empty = { items: [], words: { none: "Nothing can be bought here right now." } };
+    expect(withNothingToBuy(empty)).toBe(empty);
+    const description = TOOLS.find((t) => t.name === "taf_offering")!.description.replace(/\s+/g, " ");
+    expect(description).toContain("With nothing_to_buy: true");
+    expect(description).toContain("start the answer with \"None of these can be bought on this account right now. Plan & usage shows what you can do.\"");
+    expect(description).toContain("before any plan, and name none as one to buy");
+  });
+
+  // 3 Dec: in an app, Coach said "On kiff.dev: Solo, €12.49 a month". That
+  // quotes a purchase outside the store, at a price that isn't the store's for the person's country. tafs cloud isn't told
+  // which app a chat is in, so no Coach answer carries a price or a place to buy, whatever skill its conversation has.
+  it("hands Coach the plans' names, credits and inclusions, and where its own plan is billed, never a price or a place to buy", () => {
+    const { answer: web } = JSON.parse(readFileSync(new URL("kiff-offering-web.json", CONTRACTS), "utf8")) as { answer: Record<string, unknown> & { items: Array<Record<string, unknown>> } };
+    const out = forCoach(web);
+    expect(Object.keys(out).sort()).toEqual(["billed_by", "items", "words"]);
+    expect(out.words).toEqual({ packs_title: (web.words as Record<string, string>).packs_title });
+    const solo = (out.items as Array<Record<string, unknown>>).find((i) => i.id === "solo")!;
+    expect(solo).toEqual({ id: "solo", kind: "plan", name: "Solo", who: web.items[0]!.who, credits: 500, line: "500 credits a month", included: web.items[0]!.included, current: true });
+    // What isn't an object is dropped, and an answer with no words carries none.
+    expect(forCoach({ items: [null, 3, "x", { id: "solo", price: { text: "€12.49" } }] })).toEqual({ items: [{ id: "solo" }] });
+    // The backstop: a price KIFF later writes into a kept field goes, and the rest of the plan stays.
+    expect(forCoach({
+      billed_by: "web",
+      items: [{ id: "solo", name: "Solo", credits: 500, line: "€12.49 a month", who: "USD 9 for one person", current: true,
+        included: ["500 credits a month", "Packs from 11.49 EUR", "£5 off", "1,500 credits on top"] }],
+      words: { packs_title: "Packs from ¥800", none: "Nothing can be bought here right now." },
+    })).toEqual({
+      billed_by: "web",
+      items: [{ id: "solo", name: "Solo", credits: 500, current: true, included: ["500 credits a month", "1,500 credits on top"] }],
+      words: { none: "Nothing can be bought here right now." },
+    });
+    // A price inside a kept object or a list of them goes too, at any depth.
+    expect(forCoach({ items: [{ id: "solo", line: { text: "99 kr a month", note: "500 credits" }, included: [{ text: "€5 off" }, { text: "Coach" }, ["12 EUR", "ok"]] }] }))
+      .toEqual({ items: [{ id: "solo", line: { note: "500 credits" }, included: [{}, { text: "Coach" }, ["ok"]] }] });
+    // A price in letters, in the app's languages and in any case, goes too; a plan's own words beside a number stay.
+    for (const price of ["12,49 zł", "129 kr", "99 kr", "299 Kč", "4 990 Ft", "59,99 lei", "24,99 лв.", "Rp 199.000", "RM 49", "12.49 eur",
+      "S/ 25", "R$ 59,90", "1.299 ден", "990 дин", "CHF 12", "Fr. 12", "499 грн", "12,49 EUR", "€12.49", "¥800", "₹999"]) {
+      expect(priced(price), price).toBe(true);
+      expect(priced(`Packs from ${price} a month`), price).toBe(true);
+    }
+    for (const words of ["Coach, to set up about 4 new jobs a month", "500 credits a month", "1,500 credits on top", "3,000 credits a month",
+      "All 4 tafs run", "Try 2 tafs", "Kredyty: 500 na miesiąc", "500 krediter i månaden", "Coach hilft bei 4 neuen Aufgaben", "500 kreditů"]) {
+      expect(priced(words), words).toBe(false);
+    }
+    // KIFF's own offerings carry no price in a kept field: the backstop drops nothing of theirs.
+    for (const file of OFFERINGS) {
+      const { answer } = JSON.parse(readFileSync(new URL(file, CONTRACTS), "utf8")) as { answer: { items: Array<Record<string, unknown>>; words?: Record<string, unknown> } };
+      const out = forCoach(answer) as { items: Array<Record<string, unknown>>; words?: Record<string, unknown> };
+      answer.items.forEach((item, n) => {
+        for (const k of COACH_ITEM_KEYS) expect(out.items[n]![k], `${file} ${item.id} ${k}`).toEqual(item[k]);
+      });
+      for (const k of COACH_WORD_KEYS) expect(out.words?.[k], `${file} words.${k}`).toEqual(answer.words?.[k]);
+    }
+    const description = TOOLS.find((t) => t.name === "taf_offering")!.description.replace(/\s+/g, " ");
+    expect(description).toContain("It holds no price");
+    expect(description).toContain("Never name kiff.dev, a website or another app as a place to buy");
+    expect(description).not.toContain("kiff.dev/pricing");
+    expect(OFFERING_UNREADABLE).not.toContain("kiff.dev");
   });
 
   it("is refused with a permit for another tool, and KIFF isn't asked", async () => {
@@ -355,7 +434,7 @@ describe("Coach's taf_offering", () => {
       const r = await w.tool("taf_offering", {}, { act: "u_ana" });
       expect(r.isError, why).toBe(true);
       expect(r.text, why).toBe(OFFERING_UNREADABLE);
-      expect(r.text, why).toContain("kiff.dev/pricing");
+      expect(r.text, why).toContain("Plan & usage shows them");
       expect(r.text, why).not.toMatch(figures);
       expect(w.seen, why).toHaveLength(1);
     }

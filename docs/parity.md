@@ -8,6 +8,7 @@ One row per feature, one column per device: **done**, **partial** (what's missin
 - **macOS 12, Windows, Linux** are native ports ([kiff/tafs-macos](https://github.com/kiff/tafs-macos), [kiff/tafs-windows](https://github.com/kiff/tafs-windows), [kiff/tafs-linux](https://github.com/kiff/tafs-linux)).
 - **Wear OS and Apple Watch** are companions to the phone: a glance, Needs you, Refuse, Halt and asking by voice. They never approve and have no sign-in of their own ([watch-app.md](watch-app.md), [watch-wear.md](watch-wear.md)). The iPad's screens are **not for them**; their own table is [Watches](#watches).
 - **The Chrome extension** is a view-only KIFF device and a second browser driver ([chrome.md](chrome.md)). It never approves, so the iPad's screens are **not for it**; its own table is [Chrome extension](#chrome-extension).
+- **Shared vectors and contracts:** which client's tests run each file in `vectors/` and `contracts/` is [vector-coverage.md](vector-coverage.md), made by `scripts/vector_coverage.py` at each repository's commit and pin. A "—" there is a gap for that client's lane, unless the script names it **not for it**.
 
 ## Totals
 
