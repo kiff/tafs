@@ -1,5 +1,5 @@
 {
-  "about": "GET /v1/offering?channel=web (KIFF; by hand, as data, until KIFF writes it from its own test): what kiff.dev sells an account on Solo, billed by kiff.dev, in English, for the desktop apps' Buy on kiff.dev. The current plan is marked current; the others carry change and change_note as store.plans does. product is the Stripe price's lookup key: the apps never send it, they POST /v1/me/billing/checkout {plan} or {pack} with the item's id. Company is listed on the web only. With nothing on sale here, items is [] and words.none says so.",
+  "about": "GET /v1/offering?channel=web (KIFF; by hand, as data, until KIFF writes it from its own test): what kiff.dev sells an account on Solo, billed by kiff.dev, in English, for the desktop apps' Buy on kiff.dev. The web channel alone carries price: Stripe's price as KIFF pinned it at its boot (VAT included for Solo's plans and the packs), its text in the reader's language, and the price per 1,000 credits; a store channel never does, since the store's own price string is the one a buyer is charged. The current plan is marked current; the others carry change and change_note as store.plans does. product is the Stripe price's lookup key: the apps never send it, they POST /v1/me/billing/checkout {plan} or {pack} with the item's id. With nothing on sale here, items is [] and words.none says so.",
   "answer": {
     "channel": "web",
     "store": "web",
@@ -20,6 +20,13 @@
           "Packs of credits on top, when a month runs out"
         ],
         "product": "kiff_solo_monthly",
+        "price": {
+          "cents": 1249,
+          "currency": "EUR",
+          "text": "€12.49",
+          "per_thousand": "€24.98",
+          "vat": "included"
+        },
         "current": true
       },
       {
@@ -38,6 +45,13 @@
           "Packs of credits on top, when a month runs out"
         ],
         "product": "kiff_solo_plus_monthly",
+        "price": {
+          "cents": 4900,
+          "currency": "EUR",
+          "text": "€49",
+          "per_thousand": "€16.33",
+          "vat": "included"
+        },
         "current": false,
         "badge": "New",
         "badge_key": "plan_badge_new",
@@ -60,6 +74,13 @@
           "Packs of credits on top, when a month runs out"
         ],
         "product": "kiff_solo_max_monthly",
+        "price": {
+          "cents": 14900,
+          "currency": "EUR",
+          "text": "€149",
+          "per_thousand": "€12.42",
+          "vat": "included"
+        },
         "current": false,
         "badge": "Best value",
         "badge_key": "plan_badge_best_value",
@@ -72,7 +93,14 @@
         "name": "500 credits",
         "credits": 500,
         "line": "500 credits",
-        "product": "kiff_credits_500"
+        "product": "kiff_credits_500",
+        "price": {
+          "cents": 1149,
+          "currency": "EUR",
+          "text": "€11.49",
+          "per_thousand": "€22.98",
+          "vat": "included"
+        }
       },
       {
         "id": "credits-1500",
@@ -80,7 +108,14 @@
         "name": "1,500 credits",
         "credits": 1500,
         "line": "1,500 credits",
-        "product": "kiff_credits_1500"
+        "product": "kiff_credits_1500",
+        "price": {
+          "cents": 2999,
+          "currency": "EUR",
+          "text": "€29.99",
+          "per_thousand": "€19.99",
+          "vat": "included"
+        }
       },
       {
         "id": "credits-5000",
@@ -88,7 +123,14 @@
         "name": "5,000 credits",
         "credits": 5000,
         "line": "5,000 credits",
-        "product": "kiff_credits_5000"
+        "product": "kiff_credits_5000",
+        "price": {
+          "cents": 8499,
+          "currency": "EUR",
+          "text": "€84.99",
+          "per_thousand": "€17.00",
+          "vat": "included"
+        }
       }
     ],
     "words": {
