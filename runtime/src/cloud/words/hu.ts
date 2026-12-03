@@ -100,6 +100,7 @@ export const hu: Words = {
   approval_nothing_new: (vendor: string) => `${vendor} már csatlakoztatva van. Nincs mit újat jóváhagyni, így semmi sem lett jóváhagyva.`,
   approval_digest_mismatch: "Ez a kérés nem egyezik azzal, amit kér. Semmi sem lett jóváhagyva.",
   approval_no_grant: "Nincs ilyen azonosítójú kapcsolat.",
+  approval_look_not_consented: "This connection would send the AI pictures of websites, and your account hasn't allowed that. Allow it in Account › Your data and the AI, then approve again.", // English until its words review
   approval_removed_tafs_connection: (app: string) => `Ez a(z) ${app} kapcsolat egy eltávolított tafhoz tartozott, ezért itt nem használjuk. A Coach helyette csatlakoztatja a(z) ${app} alkalmazást ehhez a tafhoz.`,
   approval_other_tafs_connection: (app: string) => `Ez a Card másik tafhoz tartozik, mint ez a(z) ${app} kapcsolat. A Coach újra megmutatja a jóváhagyást ennek a tafnak a saját kapcsolatával.`,
   approval_earlier_connection: (app: string) => `Ez a(z) ${app} kapcsolat egy korábbi csevegésben indult, ezért itt nem folytatjuk. A Coach újra kéri a(z) ${app} alkalmazást ehhez a tafhoz.`,

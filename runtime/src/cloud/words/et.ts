@@ -100,6 +100,7 @@ export const et: Words = {
   approval_nothing_new: (vendor: string) => `${vendor} on juba ühendatud. Pole midagi uut kinnitada, seega midagi ei kinnitatud.`,
   approval_digest_mismatch: "See taotlus ei vasta sellele, mida see küsib. Midagi ei kinnitatud.",
   approval_no_grant: "Sellise ID-ga ühendust pole.",
+  approval_look_not_consented: "This connection would send the AI pictures of websites, and your account hasn't allowed that. Allow it in Account › Your data and the AI, then approve again.", // English until its words review
   approval_removed_tafs_connection: (app: string) => `See ${app} ühendus kuulub eemaldatud tafile, seega seda siin ei kasutata. Coach ühendab selle tafi jaoks ${app} hoopis uuesti.`,
   approval_other_tafs_connection: (app: string) => `See Card on mõeldud teisele tafile kui see ${app} ühendus. Coach näitab kinnitust uuesti selle tafi enda ühendusega.`,
   approval_earlier_connection: (app: string) => `See ${app} ühendus alustati varasemas vestluses, seega seda siin ei jätkata. Coach küsib selle tafi jaoks ${app} uuesti.`,

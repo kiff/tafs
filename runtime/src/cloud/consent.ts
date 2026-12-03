@@ -229,6 +229,33 @@ export async function takeOver(store: CoachStore, tenant: string, taf: string, s
   return t;
 }
 
+/**
+ * The account's picture yes (consent version 3, allowsPictures): the first yes at 3 from someone who manages its tafs,
+ * kept beside the first yes. Only it lets a browser connection that takes pictures (planque's `look`) be approved. It
+ * counts while that person's own yes still allows pictures and they're on the account; once it doesn't, the next
+ * manager's yes at 3 takes its place.
+ */
+export const picturesYesKey = (tenant: string) => `${tenant}#ai-consent-pictures`;
+
+/** Keeps a manager's yes at 3 as the account's picture yes, unless one that still counts is kept. */
+export async function recordPicturesYes(store: CoachStore, tenant: string, subject: string, now: Date): Promise<void> {
+  if (!allowsPictures(await aiConsentOf(store, tenant, subject))) return;
+  if (await accountPicturesYes(store, tenant)) return;
+  await store.put(picturesYesKey(tenant), { subject, at: now.toISOString(), by: "first_yes" } satisfies TafConsent, new Date(now.getTime() + CONSENT_KEPT_MS));
+}
+
+/**
+ * Whose yes lets the account's browser connections take pictures, or undefined: none kept, that person's yes no longer
+ * allows pictures (withdrawn), or they've left the account. A read that fails reads as none, so pictures are refused.
+ */
+export async function accountPicturesYes(store: CoachStore | undefined, tenant: string): Promise<{ subject: string } | undefined> {
+  if (!store) return undefined;
+  const kept = await store.get(picturesYesKey(tenant)).catch(() => undefined) as TafConsent | undefined;
+  if (typeof kept?.subject !== "string") return undefined;
+  if (await store.get(consentGoneKey(tenant, kept.subject)).catch(() => undefined)) return undefined;
+  return allowsPictures(await aiConsentOf(store, tenant, kept.subject)) ? { subject: kept.subject } : undefined;
+}
+
 /** Keeps the account's first yes from someone who manages its tafs; a later one changes nothing. */
 export async function recordFirstYes(store: CoachStore, tenant: string, subject: string, now: Date): Promise<void> {
   if (await store.get(firstYesKey(tenant)).catch(() => undefined)) return;

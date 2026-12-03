@@ -100,6 +100,7 @@ export const ro: Words = {
   approval_nothing_new: (vendor: string) => `${vendor} este deja conectat. Nu e nimic nou de aprobat, așa că nu s-a aprobat nimic.`,
   approval_digest_mismatch: "Această cerere nu corespunde cu ceea ce solicită. Nu s-a aprobat nimic.",
   approval_no_grant: "Nu există nicio conexiune cu acest ID.",
+  approval_look_not_consented: "This connection would send the AI pictures of websites, and your account hasn't allowed that. Allow it in Account › Your data and the AI, then approve again.", // English until its words review
   approval_removed_tafs_connection: (app: string) => `Această conexiune ${app} aparține unui taf care a fost eliminat, așa că nu este folosită aici. Coach conectează în schimb ${app} pentru acest taf.`,
   approval_other_tafs_connection: (app: string) => `Acest Card este pentru alt taf decât această conexiune ${app}. Coach arată din nou aprobarea cu conexiunea proprie a acestui taf.`,
   approval_earlier_connection: (app: string) => `Această conexiune ${app} a fost începută într-o conversație anterioară, așa că nu este reluată aici. Coach solicită din nou ${app}, pentru acest taf.`,

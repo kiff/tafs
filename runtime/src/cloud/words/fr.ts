@@ -106,6 +106,7 @@ export const fr: Words = {
   approval_nothing_new: (vendor: string) => `${vendor} est déjà connecté. Il n'y a rien de nouveau à approuver, donc rien n'a été approuvé.`,
   approval_digest_mismatch: "Cette demande ne correspond pas à ce qu'elle demande. Rien n'a été approuvé.",
   approval_no_grant: "Aucune connexion ne porte cet identifiant.",
+  approval_look_not_consented: "This connection would send the AI pictures of websites, and your account hasn't allowed that. Allow it in Account › Your data and the AI, then approve again.", // English until its words review
   approval_removed_tafs_connection: (app: string) => `Cette connexion ${app} appartient à un taf supprimé, elle n'est donc pas utilisée pour celui-ci. Coach connecte ${app} pour ce taf à la place.`,
   approval_other_tafs_connection: (app: string) => `Cette carte est pour un autre taf que cette connexion ${app}. Coach montre à nouveau l'approbation avec la connexion propre à ce taf.`,
   approval_earlier_connection: (app: string) => `Cette connexion ${app} a été commencée dans un chat précédent, elle n'est donc pas reprise ici. Coach redemande ${app} pour ce taf.`,

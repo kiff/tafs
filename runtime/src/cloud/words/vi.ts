@@ -100,6 +100,7 @@ export const vi: Words = {
   approval_nothing_new: (vendor: string) => `${vendor} đã được kết nối. Không có gì mới để phê duyệt, nên chưa có gì được phê duyệt.`,
   approval_digest_mismatch: "Yêu cầu này không khớp với nội dung nó đề nghị. Chưa có gì được phê duyệt.",
   approval_no_grant: "Không có kết nối nào với mã đó.",
+  approval_look_not_consented: "This connection would send the AI pictures of websites, and your account hasn't allowed that. Allow it in Account › Your data and the AI, then approve again.", // English until its words review
   approval_removed_tafs_connection: (app: string) => `Kết nối ${app} này thuộc về một taf đã bị xóa, nên không được dùng ở đây. Thay vào đó, Coach kết nối ${app} cho taf này.`,
   approval_other_tafs_connection: (app: string) => `Card này dành cho một taf khác với kết nối ${app} này. Coach hiển thị lại phê duyệt với kết nối riêng của taf này.`,
   approval_earlier_connection: (app: string) => `Kết nối ${app} này được bắt đầu trong một cuộc trò chuyện trước, nên không được tiếp tục ở đây. Coach yêu cầu ${app} lại, cho taf này.`,

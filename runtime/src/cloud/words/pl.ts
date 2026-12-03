@@ -106,6 +106,7 @@ export const pl: Words = {
   approval_nothing_new: (vendor: string) => `Połączenie z ${vendor} już istnieje. Nie ma nic nowego do zatwierdzenia, więc nic nie zostało zatwierdzone.`,
   approval_digest_mismatch: "Ta prośba nie zgadza się z tym, o co prosi. Nic nie zostało zatwierdzone.",
   approval_no_grant: "Nie ma połączenia o tym identyfikatorze.",
+  approval_look_not_consented: "This connection would send the AI pictures of websites, and your account hasn't allowed that. Allow it in Account › Your data and the AI, then approve again.", // English until its words review
   approval_removed_tafs_connection: (app: string) => `To połączenie z ${app} należy do usuniętego tafa, więc nie jest używane dla tego. Coach połączy ${app} dla tego tafa.`,
   approval_other_tafs_connection: (app: string) => `Ta karta jest dla innego tafa niż to połączenie z ${app}. Coach pokaże zatwierdzenie ponownie z własnym połączeniem tego tafa.`,
   approval_earlier_connection: (app: string) => `To połączenie z ${app} rozpoczęto we wcześniejszym czacie, więc nie jest tu wznawiane. Coach poprosi o ${app} ponownie dla tego tafa.`,

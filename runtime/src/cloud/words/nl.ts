@@ -106,6 +106,7 @@ export const nl: Words = {
   approval_nothing_new: (vendor: string) => `${vendor} is al gekoppeld. Er is niets nieuws om goed te keuren, dus er is niets goedgekeurd.`,
   approval_digest_mismatch: "Dit verzoek klopt niet met wat het vraagt. Er is niets goedgekeurd.",
   approval_no_grant: "Er is geen koppeling met die id.",
+  approval_look_not_consented: "This connection would send the AI pictures of websites, and your account hasn't allowed that. Allow it in Account › Your data and the AI, then approve again.", // English until its words review
   approval_removed_tafs_connection: (app: string) => `Deze ${app}-koppeling hoort bij een verwijderd taf en wordt dus niet voor dit gebruikt. Coach koppelt ${app} voor dit taf.`,
   approval_other_tafs_connection: (app: string) => `Deze kaart is voor een ander taf dan deze ${app}-koppeling. Coach toont de goedkeuring opnieuw met de eigen koppeling van dit taf.`,
   approval_earlier_connection: (app: string) => `Deze ${app}-koppeling is in een eerdere chat begonnen en wordt hier dus niet hervat. Coach vraagt ${app} opnieuw aan voor dit taf.`,

@@ -100,6 +100,7 @@ export const zhHant: Words = {
   approval_nothing_new: (vendor: string) => `${vendor} 已連接。沒有新的內容需要核准，因此未核准任何內容。`,
   approval_digest_mismatch: "此請求與它所要求的內容不符。未核准任何內容。",
   approval_no_grant: "沒有該識別碼的連線。",
+  approval_look_not_consented: "This connection would send the AI pictures of websites, and your account hasn't allowed that. Allow it in Account › Your data and the AI, then approve again.", // English until its words review
   approval_removed_tafs_connection: (app: string) => `此 ${app} 連線屬於已移除的 taf，因此這裡不會使用。Coach 會改為為此 taf 連接 ${app}。`,
   approval_other_tafs_connection: (app: string) => `此 Card 是給另一個 taf 的，不是給此 ${app} 連線的。Coach 會以此 taf 自己的連線再次顯示核准。`,
   approval_earlier_connection: (app: string) => `此 ${app} 連線是在較早的對話中開始的，因此不會在這裡繼續。Coach 會為此 taf 再次要求 ${app}。`,

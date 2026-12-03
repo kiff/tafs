@@ -100,6 +100,7 @@ export const cs: Words = {
   approval_nothing_new: (vendor: string) => `${vendor} je už připojeno. Není co nového schvalovat, takže nic nebylo schváleno.`,
   approval_digest_mismatch: "Tato žádost neodpovídá tomu, o co žádá. Nic nebylo schváleno.",
   approval_no_grant: "Připojení s tímto ID neexistuje.",
+  approval_look_not_consented: "This connection would send the AI pictures of websites, and your account hasn't allowed that. Allow it in Account › Your data and the AI, then approve again.", // English until its words review
   approval_removed_tafs_connection: (app: string) => `Toto připojení ${app} patří tafu, který byl odstraněn, takže se zde nepoužije. Coach místo toho připojí ${app} pro tento taf.`,
   approval_other_tafs_connection: (app: string) => `Tato Card je pro jiný taf než toto připojení ${app}. Coach ukáže schválení znovu s vlastním připojením tohoto tafu.`,
   approval_earlier_connection: (app: string) => `Toto připojení ${app} bylo zahájeno v dřívějším chatu, takže se zde nepokračuje. Coach požádá o ${app} znovu, pro tento taf.`,

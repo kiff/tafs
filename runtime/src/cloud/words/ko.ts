@@ -104,6 +104,7 @@ export const ko: Words = {
   approval_nothing_new: (vendor: string) => `${vendor}은(는) 이미 연결되어 있습니다. 새로 승인할 것이 없어 승인된 것은 없습니다.`,
   approval_digest_mismatch: "이 요청은 요청 내용과 일치하지 않습니다. 승인된 것은 없습니다.",
   approval_no_grant: "그 ID의 연결이 없습니다.",
+  approval_look_not_consented: "This connection would send the AI pictures of websites, and your account hasn't allowed that. Allow it in Account › Your data and the AI, then approve again.", // English until its words review
   approval_removed_tafs_connection: (app: string) => `이 ${app} 연결은 삭제된 taf의 것이므로 이 taf에는 사용하지 않습니다. 대신 Coach가 이 taf를 위해 ${app}을(를) 연결합니다.`,
   approval_other_tafs_connection: (app: string) => `이 Card는 이 ${app} 연결과 다른 taf를 위한 것입니다. Coach가 이 taf 자체의 연결로 승인을 다시 보여 줍니다.`,
   approval_earlier_connection: (app: string) => `이 ${app} 연결은 이전 채팅에서 시작되었으므로 여기서 이어 가지 않습니다. Coach가 이 taf를 위해 ${app}을(를) 다시 요청합니다.`,

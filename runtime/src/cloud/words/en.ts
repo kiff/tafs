@@ -113,6 +113,7 @@ export const en = {
   approval_nothing_new: (vendor: string) => `${vendor} is already connected. There's nothing new to approve, so nothing was approved.`,
   approval_digest_mismatch: "This request doesn't match what it asks for. Nothing was approved.",
   approval_no_grant: "There's no connection with that id.",
+  approval_look_not_consented: "This connection would send the AI pictures of websites, and your account hasn't allowed that. Allow it in Account › Your data and the AI, then approve again.",
   approval_removed_tafs_connection: (app: string) => `This ${app} connection belongs to a taf that was removed, so it isn't used for this one. Coach connects ${app} for this taf instead.`,
   approval_other_tafs_connection: (app: string) => `This Card is for another taf than this ${app} connection. Coach shows the approval again with this taf's own connection.`,
   approval_earlier_connection: (app: string) => `This ${app} connection was started in an earlier chat, so it isn't resumed here. Coach asks for ${app} again, for this taf.`,

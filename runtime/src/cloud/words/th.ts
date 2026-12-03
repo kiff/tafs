@@ -100,6 +100,7 @@ export const th: Words = {
   approval_nothing_new: (vendor: string) => `${vendor} เชื่อมต่อแล้ว ไม่มีอะไรใหม่ให้อนุมัติ จึงไม่มีสิ่งใดถูกอนุมัติ`,
   approval_digest_mismatch: "คำขอนี้ไม่ตรงกับสิ่งที่ขอ ไม่มีสิ่งใดถูกอนุมัติ",
   approval_no_grant: "ไม่มีการเชื่อมต่อที่มีรหัสนั้น",
+  approval_look_not_consented: "This connection would send the AI pictures of websites, and your account hasn't allowed that. Allow it in Account › Your data and the AI, then approve again.", // English until its words review
   approval_removed_tafs_connection: (app: string) => `การเชื่อมต่อ ${app} นี้เป็นของ taf ที่ถูกลบไปแล้ว จึงไม่ใช้ที่นี่ Coach จะเชื่อมต่อ ${app} ให้ taf นี้แทน`,
   approval_other_tafs_connection: (app: string) => `Card นี้เป็นของ taf อื่น ไม่ใช่ของการเชื่อมต่อ ${app} นี้ Coach จะแสดงการอนุมัติอีกครั้งพร้อมการเชื่อมต่อของ taf นี้เอง`,
   approval_earlier_connection: (app: string) => `การเชื่อมต่อ ${app} นี้เริ่มในแชตก่อนหน้า จึงไม่ดำเนินการต่อที่นี่ Coach จะขอ ${app} อีกครั้งสำหรับ taf นี้`,
