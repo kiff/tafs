@@ -1,6 +1,6 @@
 {
-  "name": { "message": "tafs" },
-  "description": { "message": "Hagyd, hogy a tafjaid a saját Chrome-odban dolgozzanak, csak engedélyezett oldalakon. A kockázatos lépések jóváhagyásra várnak." },
+  "name": { "message": "tafs Chrome-hoz: a te AI-ügynökeid, a tafs apppal" },
+  "description": { "message": "A tafs app kiegészítője. Kell hozzá a tafs app a telefonodon, egy tafs-fiók és egy csomag." },
   "pair_title": { "message": "Párosítsd ezt a Chrome-ot a telefonoddal" },
   "pair_qr_body": { "message": "A telefonodon nyisd meg a tafs alkalmazást, majd ezt: Fiók › Chrome › Chrome párosítása, és olvasd be ezt a kódot." },
   "pair_qr_typed_body": { "message": "A telefonodon nyisd meg a tafs alkalmazást, majd ezt: Fiók › Chrome › Chrome párosítása, válaszd a „Kód beírása” lehetőséget, és írd be ezt a kódot." },

@@ -1,12 +1,14 @@
 # Serbian (Latin) (`sr-Latn`)
 
-**Name:** tafs
+**Name:** tafs za Chrome: vaši AI agenti, uz aplikaciju tafs
 
-**Short description** (127 of 132 characters):
+**Short description** (87 of 132 characters):
 
-Pustite svoje tafove da rade u vašem Chrome-u, samo na dozvoljenim sajtovima. Rizični koraci čekaju vaše odobrenje na telefonu.
+Dodatak aplikaciji tafs. Potrebni su aplikacija tafs na telefonu, nalog za tafs i plan.
 
 **Long description:**
+
+Dodatak aplikaciji tafs. Potrebni su aplikacija tafs na telefonu, nalog za tafs i plan.
 
 tafs za Chrome pušta vaše tafove da rade u vašem sopstvenom Chrome-u, samo na sajtovima koje dozvolite. Svaki rizičan korak čeka vaše odobrenje na telefonu.
 
