@@ -1,0 +1,32 @@
+Ők tafolnak. Te kiffelsz.
+Automatizáld a vállalkozásodat úgy, hogy közben nem adod fel az irányítást.
+
+Minden nap ugyanazok a feladatok halmozódnak. Egy éjszakára hagyott hibajegyből dühös ügyfél lesz. Egy érdeklődő, aki egy napot vár, máshol vásárol. Egy késő csomagból, amelyről senki nem szól, visszatérítési kérés lesz.
+
+A tafs segítségével átadod ezeket a feladatokat. Írd le a feladatot a saját szavaiddal a Coachnak, vagy válassz egy kész feladatot. A Coach, a tafs AI-asszisztense, összekapcsolja az alkalmazásaidat, és létrehoz egy tafot: egy AI-ügynököt, vagyis AI-munkatársat, amely minden nap elvégzi ezt a feladatot, így az idődet arra a munkára fordíthatod, amelyet igazán élvezel.
+
+MIÉRT BÍZHATOD RÁ
+Minden taf egy általad aláírt Card keretein belül dolgozik: mit tesz magától, mit kérdez meg tőled előbb, és mit nem tesz soha. A KIFF minden műveletet a tafhoz tartozó Card alapján ellenőriz, az AI-on kívül, mielőtt a művelet elérné az alkalmazásaidat. Semmilyen e-mailes trükk vagy ügyes prompt nem viheti túl a korlátaidon. Minden nagy dolog megvárja az igenedet a telefonodon, Face ID-vel vagy Touch ID-vel. Ha nem válaszolsz, a válasz nem.
+
+FELADATOK, AMELYEKET MÁR MA ÁTADHATSZ
+• Egy hibajegy sem vár: minden ügyfélszolgálati jegyet még aznap visszaigazol, és mindent, ami pénzt ígér, hozzád továbbít.
+• Ne veszíts el érdeklődőt lassú válasz miatt: minden új űrlapbejegyzésből üzletet csinál, és egy órán belül elküldi az első választ.
+• Szólj az ügyfeleknek, mielőtt kérdeznék: figyelmezteti őket, ha egy csomag késik. Az újraküldés megvárja az igenedet.
+• Tartsd meg a lemondó ügyfeleket: azt ajánlja, amit a Card-od enged, és minden ezen túl rád vár.
+Továbbiak érkeznek: rendelési kérdések megválaszolása a webáruházadból, alkalmazások kiosztása az új kollégáknak és elvétele a távozóktól, foglalások és nyugták. Minden korlátot te módosíthatsz.
+
+AMIT LÁTSZ
+• Rád vár: ami az igenedre vár.
+• Napló: minden, amit a tafjaid tettek, a legújabbal kezdve, nyugtával minden végrehajtott műveletről.
+• Csevegés: kérdezd meg a tafot, mit csinált, vagy mondd meg neki, mit csináljon másképp, és kövesd a munkáját menet közben.
+• Te döntöd el, mi történt valójában: ha egy alkalmazás nem tudja megerősíteni, hogy egy művelet teljesült, a tafs megkérdezi: „Megtörtént ez?” Semmi sem számít késznek találgatás alapján.
+
+AZ ADATAID
+Egy taf sem látja soha a jelszavaidat vagy tokenjeidet. A jóváhagyások aláírása a telefonod biztonsági hardverében tárolt kulccsal történik. A Leállítás gomb egy koppintással leállít egy tafot vagy az összeset. Nincsenek hirdetések, nincsenek nyomkövetők. A fiókodat az alkalmazásban, a Fiók alatt törölheted, vagy lásd: kiff.dev/hu/privacy#delete-account.
+
+CSOMAGOK
+Solo, havi 500 kredittel, Solo Plus és Solo Max, havi 3000 és 12 000 kredittel, valamint soha le nem járó kreditcsomagok, mind az alkalmazásban vásárolhatók meg az App Store útján. Egy taf minden futása kreditet használ a felhasznált AI-ért. Egy csendes ellenőrzés, amikor nincs semmi új, nem kerül semmibe. A Coach benne van: nagyjából havi 4 új feladat beállításához elég. Ezen túl a Coach a segítségéért a kreditjeidet használja. Ingyenes próbaidőszak nincs.
+
+Felhasználási feltételek (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+A tafs feltételei: https://kiff.dev/hu/terms
+Adatvédelem: https://kiff.dev/hu/privacy
