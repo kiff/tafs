@@ -400,8 +400,10 @@ than the build's commits nothing.
   - **dry-run** reads each product in `android/play/prices.json` (the reviewed table) and prints each cell's price today
     and the table's.
   - **apply** writes the table's cells, then reads each product back. A cell that doesn't read back exactly as the table
-    says (a charm included) fails the run, and it stops before the next product. It runs only with a written go-ahead
-    for that run.
+    says (a charm included) fails the run, and it stops before the next product. It runs in its own environment,
+    `play-prices`, which its reviewer approves only with a written go-ahead for that run; plan and dry-run read in
+    `android-release`, as the Play status read does. `play-prices` needs the same Play variables and a workload identity
+    binding that admits it.
   The table is checked before any call: a price that isn't a plain amount above zero, ends in .99, sets a cell twice, or
   names a field it doesn't know is refused. Then every product is read before anything is written, and a cell the product
   doesn't already have (a country it isn't offered in), a currency other than the one Play holds there, or a base plan or

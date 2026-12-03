@@ -7,7 +7,8 @@ name: Play prices
 #   artifact, for a pull request that puts it in prices.json. Writes nothing to Play.
 # - dry-run: reads each product in prices.json and prints each cell's price today and the table's. Writes nothing to Play.
 # - apply: sets prices.json's cells, then reads them back; a cell that doesn't read back exactly fails the run and stops it
-#   before the next product. A price is money: apply runs only with a written go-ahead for that run.
+#   before the next product. A price is money: apply runs in the play-prices environment, approved by its reviewer only with
+#   a written go-ahead for that run.
 on:
   workflow_dispatch:
     inputs:
@@ -28,7 +29,9 @@ concurrency:
 
 jobs:
   prices:
-    environment: android-release
+    # apply runs in its own environment, play-prices, whose reviewer presses it only on a written go-ahead for that run; plan
+    # and dry-run only read, in the same environment as the Play status read.
+    environment: ${{ inputs.mode == 'apply' && 'play-prices' || 'android-release' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
