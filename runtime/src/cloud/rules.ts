@@ -31,7 +31,98 @@ import { EVERY_CALL_CLAUSE_STARTS, EVERY_CALL_SPACED, EVERY_CALL_UNSPACED } from
 import type { ApprovalGrant } from "./approval.js";
 
 export interface AgreedLimit { quantity: string; window: string; limit: number; over?: "ask" | "refuse"; per?: string }
-export interface AgreedRule { tool: string; over: "ask" | "refuse"; limits?: AgreedLimit[] }
+export interface AgreedRule { tool: string; over: "ask" | "refuse"; limits?: AgreedLimit[]; deliver_to?: CardAddress }
+
+/**
+ * The one address a checkout pay's purchases are delivered to, as the owner gave it (KIFF's Card `purchase.deliver_to`):
+ * KIFF refuses a checkout whose shipping isn't it. On a pay's rule as the owner agreed it, and on its drafted purchase rule
+ * exactly, field for field.
+ */
+export interface CardAddress { name?: string; line1: string; line2?: string; postal_code: string; city: string; region?: string; country: string }
+
+/** The most an address field is, in characters, as kiff/agents' show takes it. */
+const ADDRESS_FIELD_MAX = 200;
+const ADDRESS_REQUIRED = ["line1", "postal_code", "city", "country"] as const;
+const ADDRESS_OPTIONAL = ["name", "line2", "region"] as const;
+
+/**
+ * An address read whole or not at all: line1, postal_code, city and a two-letter country code, and name, line2 and region
+ * when given, each one line of 1 to ADDRESS_FIELD_MAX characters, and no other field.
+ */
+export function addressOf(v: unknown): CardAddress | undefined {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return undefined;
+  const a = v as Record<string, unknown>;
+  const ok = (x: unknown) => typeof x === "string" && x.trim() !== "" && [...x].length <= ADDRESS_FIELD_MAX && !/[\r\n]/.test(x);
+  if (Object.keys(a).some((k) => !(ADDRESS_REQUIRED as readonly string[]).includes(k) && !(ADDRESS_OPTIONAL as readonly string[]).includes(k))) return undefined;
+  if (!ADDRESS_REQUIRED.every((k) => ok(a[k])) || !/^[A-Z]{2}$/.test(a.country as string)) return undefined;
+  if (ADDRESS_OPTIONAL.some((k) => a[k] !== undefined && !ok(a[k]))) return undefined;
+  const out: CardAddress = { line1: a.line1 as string, postal_code: a.postal_code as string, city: a.city as string, country: a.country as string };
+  for (const k of ADDRESS_OPTIONAL) if (typeof a[k] === "string") out[k] = a[k] as string;
+  return out;
+}
+
+/** The same address, field for field (each trimmed): one missing on both sides is the same. */
+export function sameAddress(a: CardAddress | undefined, b: CardAddress | undefined): boolean {
+  if (!a || !b) return !a && !b;
+  return [...ADDRESS_REQUIRED, ...ADDRESS_OPTIONAL].every((k) => (a[k] ?? "").trim() === (b[k] ?? "").trim());
+}
+
+/** An address's fields as a notice writes them, the longest first, so a postcode inside a line is cut with its line. */
+function addressFields(a: CardAddress | undefined): Array<{ field: string; value: string }> {
+  if (!a) return [];
+  return (["line1", "line2", "name", "region", "city", "postal_code"] as const).flatMap((k) => (a[k]?.trim() ? [{ field: k, value: a[k]!.trim() }] : []));
+}
+
+/** A currency beside a number, before it or after it, as a notice writes money. */
+const CURRENCY_BEFORE = /(?:€|\$|£|\b(?:eur|usd|gbp))\s?$/i;
+const CURRENCY_AFTER = /^\s?(?:€|\$|£|(?:eur|euros?|usd|gbp|dollars?)\b)/i;
+
+/**
+ * A field as its own words in a notice, whatever their case and however its spaces are written: no letter, digit or
+ * currency sign touches it, and no currency word stands beside it ("Lyonnes" doesn't write Lyon, nor "€2000" a postcode).
+ */
+function addressPattern(value: string): RegExp {
+  const words = value.split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[\\s\\u00a0\\u202f]+");
+  return new RegExp(`(?<![\\p{L}\\p{N}€$£])(?<!\\b(?:eur|usd|gbp)\\s?)${words}(?![\\p{L}\\p{N}€$£])(?!\\s?(?:€|\\$|£|(?:eur|euros?|usd|gbp|dollars?)\\b))`, "giu");
+}
+
+/**
+ * The first of the pay's lines that writes each field of its address as given, or the field missing from the line that
+ * comes closest (line1 when none writes any).
+ */
+function addressLineOf(a: CardAddress, lines: readonly string[]): { at: number } | { missing: { field: string; value: string } } {
+  const fields = addressFields(a);
+  let most = 0;
+  let missing = fields[0]!;
+  for (const [at, line] of lines.entries()) {
+    const unwritten = fields.filter((f) => !new RegExp(addressPattern(f.value).source, "iu").test(line));
+    if (!unwritten.length) return { at };
+    if (fields.length - unwritten.length > most) { most = fields.length - unwritten.length; missing = unwritten[0]!; }
+  }
+  return { missing };
+}
+
+/** Where a line writes a field as its own words: [start, end) of each place. */
+function addressAt(value: string, line: string): Array<[number, number]> {
+  return [...line.matchAll(addressPattern(value))].map((m) => [m.index, m.index + m[0].length] as [number, number]);
+}
+
+/**
+ * The line that writes an address with its words taken out, so their numbers are never read as figures: each field
+ * once, where it's written as its own words nearest the address's first line, never a figure elsewhere on the line that
+ * only equals a postcode or a city.
+ */
+function cutAddress(a: CardAddress | undefined, line: string): string {
+  if (!a) return line;
+  const anchor = addressAt(a.line1.trim(), line)[0]?.[0];
+  const spans: Array<[number, number]> = [];
+  for (const f of addressFields(a)) {
+    const free = addressAt(f.value, line).filter(([s, e]) => !spans.some(([x, y]) => s < y && x < e));
+    const best = anchor === undefined ? free[0] : free.sort((p, q) => Math.abs(p[0] - anchor) - Math.abs(q[0] - anchor))[0];
+    if (best) spans.push(best);
+  }
+  return spans.sort((p, q) => q[0] - p[0]).reduce((t, [s, e]) => t.slice(0, s) + " " + t.slice(e), line);
+}
 
 /** What the conversation says of the rules: none shown, agreed (the newest agreement's), or shown and not agreed. */
 export type RulesAgreement =
@@ -62,11 +153,11 @@ function connectionLinesOf(c: Record<string, unknown>): ConnectionLine[] {
  * A line of an agreed rules notice that promises a checkout pay's limit nothing will hold: kept in its instructions or by
  * the connection (`kept`), or a figure the pay's rules don't carry (`figure`), so the Card's purchase rule won't either.
  */
-export interface PayLineOff { text: string; tool: string; kept?: "instructions" | "connection"; figure?: number }
+export interface PayLineOff { text: string; tool: string; kept?: "instructions" | "connection"; figure?: number; address?: { field: string; value: string } }
 
-/** Each number the text writes, with every value its separators allow (as numbersIn reads them), one entry per number. */
-function numbersWritten(text: string): number[][] {
-  const out: number[][] = [];
+/** Each number the text writes, with every value its separators allow (as numbersIn reads them), and whether it's money. */
+function numbersWritten(text: string): Array<{ values: number[]; money: boolean }> {
+  const out: Array<{ values: number[]; money: boolean }> = [];
   for (const m of text.matchAll(/\d(?:[\d\s.,\u00a0\u202f']*\d)?/g)) {
     const raw = m[0].replace(/[\s\u00a0\u202f']/g, "");
     const values = new Set<number>();
@@ -74,7 +165,8 @@ function numbersWritten(text: string): number[][] {
     const last = Math.max(raw.lastIndexOf(","), raw.lastIndexOf("."));
     if (last >= 0) add(raw.slice(0, last).replace(/[.,]/g, "") + "." + raw.slice(last + 1));
     add(raw.replace(/[.,]/g, ""));
-    out.push([...values]);
+    const end = m.index + m[0].trimEnd().length;
+    out.push({ values: [...values], money: CURRENCY_BEFORE.test(text.slice(0, m.index)) || CURRENCY_AFTER.test(text.slice(end)) });
   }
   return out;
 }
@@ -86,30 +178,49 @@ function numbersWritten(text: string): number[][] {
  * (in its instructions)", with no count in the pay's rules). A line names the pay by its tools; a line naming no tool
  * is held to every rule's figures, and a notice with no lines is read as one such line. KIFF's own count, and a line
  * KIFF keeps, say KIFF's figure, not the owner's.
+ *
+ * A pay with a delivery address (`deliver_to`) has it written in the notice as the owner gave it (its first line, postcode
+ * and city, and its name, second line and region when given), else the notice is off naming the field; its words are cut
+ * from each line before any figure is read, so a street's number never holds a figure no rule carries.
  */
 function payLineOffOf(c: Record<string, unknown>, rules: readonly AgreedRule[]): PayLineOff | undefined {
   const pay = rules.find((r) => isCheckoutPay({ tool: r.tool }));
   if (!pay) return undefined;
-  const figures = (list: readonly AgreedRule[]) => new Set(list.flatMap((r) => (r.limits ?? []).flatMap((l) => [l.limit, l.limit / 100])));
-  const own = figures([pay]);
-  const any = figures(rules).add(KIFF_COUNT_A_DAY);
-  const lines: unknown[] = Array.isArray(c.lines) ? c.lines : [{ text: typeof c.text === "string" ? c.text : "", kept: "card" }];
-  for (const l of lines) {
-    const line = (l ?? {}) as Record<string, unknown>;
-    const text = typeof line.text === "string" ? line.text : "";
-    const tools = Array.isArray(line.tools) ? line.tools.filter((t): t is string => typeof t === "string" && t.trim() !== "") : [];
+  // An amount's figure is held by an amount's limit (or its hundredth), a count's by a count's, never one by the other.
+  const units = (list: readonly AgreedRule[]) => {
+    const limits = list.flatMap((r) => r.limits ?? []);
+    const amount = (l: AgreedLimit) => l.quantity.startsWith("sum(");
+    return { money: new Set(limits.filter(amount).flatMap((l) => [l.limit, l.limit / 100])), plain: new Set(limits.filter((l) => !amount(l)).map((l) => l.limit)) };
+  };
+  const own = units([pay]);
+  const any = units(rules);
+  any.plain.add(KIFF_COUNT_A_DAY);
+  const lines: Array<Record<string, unknown>> = (Array.isArray(c.lines) ? c.lines : [{ text: typeof c.text === "string" ? c.text : "", kept: "card" }]).map((l) => (l ?? {}) as Record<string, unknown>);
+  const toolsOf = (line: Record<string, unknown>) => (Array.isArray(line.tools) ? line.tools.filter((t): t is string => typeof t === "string" && t.trim() !== "") : []);
+  const said = lines.map((l) => (typeof l.text === "string" ? l.text : ""));
+  const texts = [...said];
+  // The address is written on one of the pay's lines (one naming it, or naming no tool), and cut from that line alone.
+  if (pay.deliver_to) {
+    const payLines = lines.flatMap((l, i) => { const tools = toolsOf(l); return !tools.length || tools.some((t) => isCheckoutPay({ tool: t })) ? [i] : []; });
+    const found = addressLineOf(pay.deliver_to, payLines.map((i) => said[i]!));
+    if ("missing" in found) return { text: said.join("\n"), tool: pay.tool, address: found.missing };
+    const at = payLines[found.at]!;
+    texts[at] = cutAddress(pay.deliver_to, said[at]!);
+  }
+  for (const [i, line] of lines.entries()) {
+    const tools = toolsOf(line);
     const named = tools.find((t) => isCheckoutPay({ tool: t }));
     if (tools.length && !named) continue;
     const tool = named ?? pay.tool;
-    const written = numbersWritten(text);
+    const written = numbersWritten(texts[i]!);
     if (line.kept === "instructions" || line.kept === "connection") {
-      if (named || written.length) return { text, tool, kept: line.kept };
+      if (named || written.length) return { text: said[i]!, tool, kept: line.kept };
       continue;
     }
     if (line.kept === "kiff") continue;
     const held = named ? own : any;
-    const figure = written.find((values) => !values.some((v) => held.has(v)));
-    if (figure) return { text, tool, figure: figure[figure.length - 1] };
+    const figure = written.find((f) => !f.values.some((v) => (f.money ? held.money : held.plain).has(v)));
+    if (figure) return { text: said[i]!, tool, figure: figure.values[figure.values.length - 1]! };
   }
   return undefined;
 }
@@ -157,9 +268,14 @@ function rulesOf(c: Record<string, unknown>): AgreedRule[] | undefined {
   for (const r of c.rules as unknown[]) {
     const { tool, over } = (r ?? {}) as { tool?: unknown; over?: unknown };
     if (typeof tool !== "string" || !tool.trim() || tool.length > 128 || (over !== "ask" && over !== "refuse")) return undefined;
+    // A delivery address goes on a checkout pay's rule only, read whole: anything else and the notice carries no rules.
+    const to = (r as { deliver_to?: unknown }).deliver_to;
+    const deliverTo = to === undefined ? undefined : addressOf(to);
+    if (to !== undefined && (!deliverTo || !isCheckoutPay({ tool }))) return undefined;
+    const at = deliverTo ? { deliver_to: deliverTo } : {};
     const given = (r as { limits?: unknown }).limits;
     if (given === undefined) {
-      out.push({ tool: tool.trim(), over });
+      out.push({ tool: tool.trim(), over, ...at });
       continue;
     }
     const limits = limitsOf(given);
@@ -167,7 +283,7 @@ function rulesOf(c: Record<string, unknown>): AgreedRule[] | undefined {
     // KIFF's own count is never the owner's: a notice may show it ("KIFF adds it"), but it isn't a figure they agreed,
     // so it is neither held to the notice's words nor required on a Card.
     const owners = limits.filter((l) => !kiffsCountAgreed(l));
-    out.push(owners.length ? { tool: tool.trim(), over, limits: owners } : { tool: tool.trim(), over });
+    out.push(owners.length ? { tool: tool.trim(), over, limits: owners, ...at } : { tool: tool.trim(), over, ...at });
   }
   return out;
 }
@@ -254,7 +370,7 @@ export function rulesAgreement(events: readonly Event[]): RulesAgreement {
 }
 
 function sameRules(a: AgreedRule[], b: AgreedRule[]): boolean {
-  return a.length === b.length && a.every((r, i) => fold(r.tool) === fold(b[i]!.tool) && r.over === b[i]!.over && sameLimits(r.limits, b[i]!.limits));
+  return a.length === b.length && a.every((r, i) => fold(r.tool) === fold(b[i]!.tool) && r.over === b[i]!.over && sameLimits(r.limits, b[i]!.limits) && sameAddress(r.deliver_to, b[i]!.deliver_to));
 }
 
 /** The same figures, in any order: a rule shown again with another figure is other rules. */
@@ -392,6 +508,8 @@ export interface PayPurchase {
   per_day?: number;
   purchases_per_day?: number;
   purchases_per_hour?: number;
+  /** Where its purchases are delivered, as the owner agreed it: the drafted purchase rule carries exactly this, or none. */
+  deliver_to?: CardAddress;
 }
 
 /** Why a pay's drafted Cards aren't its agreed rules (payRulesOff). */
@@ -442,7 +560,7 @@ export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly un
         else if (q === "count" && w === "rolling_1h") want.purchases_per_hour = l.limit;
         else return { kind: "unheld", tool, limit: l };
       }
-      const wanted: PayPurchase = { mode: asks ? "ask_each_time" : "within_limits", ...want };
+      const wanted: PayPurchase = { mode: asks ? "ask_each_time" : "within_limits", ...want, ...(rule.deliver_to ? { deliver_to: rule.deliver_to } : {}) };
       // Until KIFF's Card lines word a purchase rule, a pay that buys without asking would have the owner sign its limits
       // unseen: only asking each time is signed (withinLimits off), whatever was drafted.
       const draftedWithin = covering.some((raw) => {
@@ -470,6 +588,10 @@ export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly un
       for (const k of PURCHASE_LIMITS) {
         if (num(drafted[k]) !== (wanted[k] ?? 0)) return { kind: "purchase", tool, want: wanted };
       }
+      // Delivered only where the owner agreed: an address drafted from anything else (the taf's instructions, a page it
+      // read), or one left off, isn't signed.
+      const draftedTo = drafted.deliver_to === undefined ? undefined : addressOf(drafted.deliver_to);
+      if ((drafted.deliver_to !== undefined && !draftedTo) || !sameAddress(draftedTo, wanted.deliver_to)) return { kind: "purchase", tool, want: wanted };
     }
   }
   return undefined;

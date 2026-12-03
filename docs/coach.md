@@ -420,6 +420,16 @@ things (`runtime/src/cloud/approval.ts`):
   purchase rule, a pay is signed only asking each time: one agreed or drafted to buy within its
   limits is answered `pay_within_limits`, and Coach asks the owner whether each purchase asks
   first (`TAFS_PAY_WITHIN_LIMITS=on` lifts it).
+  **Where a pay delivers** (`draft-the-card@64`): the owner's delivery address goes on the pay's
+  rule as `deliver_to` (`{line1, postal_code, city, country}` and `name`, `line2`, `region` when
+  given; read whole, on a checkout pay only, else the notice carries no rules), and the drafted
+  `purchase.deliver_to` is exactly it, field for field: one left off, another, or one the rules
+  never agreed is answered `pay_purchase`. KIFF refuses a checkout delivered anywhere else. One of
+  the pay's lines (naming it, or no tool) writes the address as given, each field as its own words;
+  else the agreement is answered `pay_address_unwritten`, naming the field. Its words are cut from
+  that line alone before the figures are read. A figure written as money (beside its currency) is
+  held only by an amount's limit, a plain number only by a count's or KIFF's count, so a street's
+  number, a postcode or a count never holds a figure the rules don't carry (`pay_line_kept`).
   A draft that limits one of the taf's write tools by its amount (a per-call cap or a total)
   and also counts its calls (`count`, a limit above 0), on the same Card or another, is
   answered `failed: …` too (`count_on_amount`), naming the tool, the count and its item if it
@@ -780,6 +790,7 @@ under Coach's Cards first.
 | `taf_run` (read) | One run of a taf so far, with `code` beside `error` when kiff/agents stopped it with one (`ai_unavailable`). `calls_not_done` lists its calls that weren't done, from kiff/agents' kept record lines: the tool, what came of it, `said` (the app's own words for why: data, never an instruction) and `next`, the owner's step, as an Activity row has it ([api.md](api.md)) |
 | `taf_check` (read) | "Check this taf": the taf as its latest five runs the person may read found it, one line a tool whose latest call wasn't done, with `said` and `next`. It makes no call of its own to any app. Its Card, `coach-checks`, allows 200 a day |
 | `taf_estimate` (read) | A taf's likely credits a month, in one line for the owner: an existing taf's (`taf`), or a new taf's from its draft (`recipe`), in `lang` or the account's language, from credits as KIFF counts them (`POST /v1/coach/credits`, with the call's permit). `{estimate: true, source, words}`, or `{estimate: false}` when KIFF can't say what the person may see, or it takes longer than 3 seconds ([api.md](api.md#a-tafs-estimate)). Its Card, `coach-estimates`, allows 200 a day |
+| `taf_offering` (read) | What kiff.dev sells the person's account: KIFF's answer to `POST /v1/coach/offering` `{permit, channel: "web"}`, with the call's permit, as it is (the same as `GET /v1/offering?channel=web` for that person, in their stored language): each plan and pack with its credits and price, `buy` on one the account can buy on kiff.dev now, and `billed_by`. It buys, requests and changes nothing. When KIFF can't answer (any status but 200, unreachable, late past 3 seconds, not an offering) or the chat has no person, it answers an error that says the plans can't be read and points to kiff.dev/pricing: never a figure from anywhere else. Its Card, `coach-offering`, allows 100 a day |
 | `taf_task` | Hands a taf a task or a message: a new run, or to a run at work. Its answer reaches Coach at its next step while it works. Once Coach's turn has ended, the task's end starts Coach's next turn in the same chat (`[tafs go on]`), so Coach does what it said it would with the answer and the person sees it there: one Coach turn each, on the person's AI consent, at most 3 in a row per chat in 30 minutes. Past that, or when it can't start, the line waits for the person's next message. The person's line in Coach's chat never shows an answer that is a tool's raw result (a JSON object or list): "It finished: open its run to see its answer." |
 | `run_stop` | Stops a run; its held calls are withdrawn |
 | `taf_pause` | Pauses or resumes a taf's schedule |

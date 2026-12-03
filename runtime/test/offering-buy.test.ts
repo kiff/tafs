@@ -115,4 +115,20 @@ describe("Buying from KIFF's offering, as the apps draw and buy", () => {
     expect(taps.filter((t) => t.do === "replace").map((t) => ("mode" in t ? "google" : "apple")).sort()).toEqual(expect.arrayContaining(["apple", "google"]));
     expect(vector.cases.some((c) => c.contract.endsWith("kiff-offering-none.json"))).toBe(true);
   });
+
+  it("gives every store the rules that hold on every store: nothing on sale, a plan without buy or a product, a pack", () => {
+    for (const store of ["apple", "google", "web"]) {
+      const mine = vector.cases.filter((c) => (read(c.contract).answer as { store: string }).store === store);
+      const removes = (c: Case, key: string) => (c.remove ?? []).some((p) => new RegExp(`^/items/\\d+/${key}$`).test(p));
+      expect(mine.some((c) => Object.keys(c.expect.draw).length === 0), `${store}: nothing on sale`).toBe(true);
+      expect(mine.some((c) => removes(c, "buy") && c.expect.draw[c.tap] === "none"), `${store}: a plan without buy`).toBe(true);
+      expect(mine.some((c) => removes(c, "product") && c.expect.draw[c.tap] === "none"), `${store}: a plan without a product`).toBe(true);
+      expect(mine.some((c) => c.expect.tap.do === "purchase" && c.tap.startsWith("credits-")), `${store}: a pack bought`).toBe(true);
+      // A store account holding the current plan still buys a pack fresh: a pack never replaces anything.
+      if (store !== "web") {
+        expect(mine.some((c) => c.expect.tap.do === "purchase" && c.tap.startsWith("credits-") && c.store.owns !== null),
+          `${store}: a pack bought while the account holds a plan`).toBe(true);
+      }
+    }
+  });
 });

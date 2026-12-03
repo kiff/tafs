@@ -1,6 +1,6 @@
 • Solo Plus i Solo Max: više kredita svaki mjesec (3.000 ili 12.000), kupljeni u aplikaciji. Prelazak na viši plan vrijedi odmah, na niži pri sljedećoj obnovi.
 • Plan i potrošnja pokazuje koja trgovina naplaćuje vaš plan i gdje njime upravljati ili ga otkazati.
-• Račun › Brend: odredite izgled pošte koju šalju vaši tafovi, s logotipom, bojama i podacima tvrtke, pogledajte kako će izgledati i potpišite komplet brenda s Face ID.
+• Račun › Brend: odredite izgled pošte koju šalju vaši tafovi, s logotipom, bojama i podacima tvrtke, pogledajte kako će izgledati i potpišite komplet brenda s Face ID ili Touch ID.
 • Sada možete odobriti taf koji ne koristi nijednu aplikaciju.
 • Zadržana kupnja kaže tko prodaje, pod kojim je Cardom i što će se pojaviti na vašem izvatku. Zadržani odgovor kaže zašto čeka.
 • Uparite Chrome s kodom koji prikazuje.
