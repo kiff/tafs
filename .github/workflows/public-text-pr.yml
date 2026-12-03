@@ -8,15 +8,21 @@ name: Public text (pull request)
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
-  pull_request_review:
-    types: [submitted, edited]
 
 permissions:
   contents: read
   # To read the pull request and the review as they read now, never write.
   pull-requests: read
 
+# One run per pull request's text: a newer one (a push, an edit) replaces one still waiting or running. Reviews are checked
+# by public-text-review.yml, a workflow of its own, so a review never reports this check.
+concurrency:
+  group: public-text-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
+  # The pull request's title and body, on its own events only: a review never reports this check, so a review can't clear a
+  # failed body check.
   text:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -34,12 +40,3 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
         run: gh api "repos/$REPO/pulls/$PR" --jq '.title + "\n" + (.body // "")' | python3 scripts/public_text.py --text
-      - name: The review's body, as it reads now
-        if: github.event_name == 'pull_request_review'
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number }}
-          REVIEW: ${{ github.event.review.id }}
-        run: gh api "repos/$REPO/pulls/$PR/reviews/$REVIEW" --jq '.body // ""' | python3 scripts/public_text.py --text
