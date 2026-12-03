@@ -11,6 +11,7 @@ import bot.tafs.app.model.DoorMark
 import bot.tafs.app.model.DoorNames
 import bot.tafs.app.model.DoorWords
 import java.time.Instant
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -496,6 +497,25 @@ class DoorsTest {
     val draft = m.doorDraft("taf_1", "draft-0123456789abcdef")!!
     assertNotNull(m.approveDoorDraft("taf_1", draft, "Order system will be able to hand Refunds work. Confirm it's you."))
     assertEquals(homes + 1, sent("GET /v1/home").size)
+  }
+
+  /** A read of the doors begun before a change answers after it: dropped, so the change's refusal still shows (3 Dec). */
+  @Test fun aReadBegunBeforeAChangeNeverWipesWhatTheChangeSaid() = runTest {
+    reads()
+    transport.answer(doors, 200, doorsBody(doors = apiDoorJson, knocks = ""))
+    transport.answer("DELETE $base/door_ord7", 500, """{"error":"no"}""")
+    val m = model()
+    m.loadDoors("refunds-1")
+    val gate = transport.holdNext(doors)
+    // The sheet opens: its read is sent and waits.
+    val late = async(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { m.loadDoors("refunds-1") }
+    // A change tapped meanwhile is refused.
+    m.removeApiDoor("refunds-1", m.state.value.doors["refunds-1"]!!.doors.single(), "Remove the Order system door?")
+    val refused = m.state.value.doors["refunds-1"]!!.error
+    assertNotNull(refused)
+    gate.complete(Unit)
+    late.await()
+    assertEquals("the older read is dropped", refused, m.state.value.doors["refunds-1"]!!.error)
   }
 
   @Test fun aDoorThatCouldntBeRemovedLeavesTheListAsItWas() = runTest {

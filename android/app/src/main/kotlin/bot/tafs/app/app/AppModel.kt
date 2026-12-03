@@ -8643,9 +8643,10 @@ class AppModel(
    * version that brings a Card with nothing shown signs nothing.
    *
    * [approving]: the held version_install of Coach's this install answers (kiff/tafs#206): approved once the version is
-   * live, under the same one fingerprint. With a Card, the Card's confirm names it, and KIFF approves it with the Card; a
+   * live. With a Card, the Card's confirm names it, under the same one fingerprint, and KIFF approves it with the Card; a
    * KIFF that doesn't, or a call it didn't take, is answered as before, with a fingerprint of its own. Without a Card, the
-   * answer is signed before the version goes live and sent after, so its fingerprint is the confirmation. What's in the
+   * answer is signed first (its own fingerprint), then the request that makes the version live is signed as every install
+   * with no Card draft is (a second one: the approval key signs one message per fingerprint); the answer is sent after. What's in the
    * way of the switch is stopped first.
    */
   suspend fun useVersion(version: Version, tafId: String, shownDraft: String? = null, approving: HeldCall? = null): Boolean {
@@ -8953,14 +8954,25 @@ class AppModel(
    * Reads a taf's doors and the knocks waiting, trying again quietly when a read fails (a device's first request after it
    * wakes often times out); only a read that keeps failing says so, in plain words.
    */
+  /**
+   * How many door changes each taf has had sent from this phone: a read of its doors begun before one is older than the change's
+   * own answer, so it's dropped rather than drawn over it (or over the refusal it says). The change reads the doors again itself.
+   */
+  private val doorChanges = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+  private fun doorChanged(tafId: String) { doorChanges.merge(tafId, 1, Int::plus) }
+
   suspend fun loadDoors(tafId: String) {
     val cloudId = _state.value.taf(tafId)?.cloudId
     if (_state.value.mode != Mode.kiff || cloudId == null) return
     val generation = accountGeneration
+    val changes = doorChanges[tafId] ?: 0
     for (attempt in 0..DOORS_RETRY_MS.size) {
       try {
         val read = cloud.doors(cloudId)
         if (generation != accountGeneration) return
+        // A change sent since this read began: its answer is newer than this read. Drop the read; nothing is wiped.
+        if ((doorChanges[tafId] ?: 0) != changes) return
         updateDoors(tafId) { it.copy(doors = read.doors, apps = read.apps, knocks = read.knocks, replies = read.replies, unanswered = read.unanswered, sendConnect = read.sendConnect, loaded = true, error = null) }
         return
       } catch (e: CancellationException) {
@@ -9040,6 +9052,7 @@ class AppModel(
     val cloudId = _state.value.taf(tafId)?.cloudId
     if (_state.value.mode != Mode.kiff || cloudId == null) return null
     val generation = accountGeneration
+    doorChanged(tafId)
     updateDoors(tafId) { it.copy(busy = true) }
     var changed = false
     return try {
@@ -9132,6 +9145,7 @@ class AppModel(
     val path = cloud.doorsPath(cloudTaf)
     val signature = signDoor(taf.id, "POST", path, draft.body, reason) ?: return null
     val generation = accountGeneration
+    doorChanged(taf.id)
     val added = cloud.approveDoorDraft(cloudTaf, draft, signature)
     loadDoors(taf.id)
     doorsMoved(taf.id, generation)
@@ -9146,6 +9160,7 @@ class AppModel(
     val path = cloud.doorKeysPath(cloudId, door.id)
     val signature = signDoor(tafId, "POST", path, body, reason) ?: return null
     val generation = accountGeneration
+    doorChanged(tafId)
     updateDoors(tafId) { it.copy(busy = true) }
     return try {
       val key = cloud.newApiKey(path, body, signature)

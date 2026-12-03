@@ -195,7 +195,9 @@ closes (`keyShown`); the list only ever has its last four. Pausing (`{open: fals
 `setDoorOpen(open = true)` and `removeDoor` send nothing for an `api` door. The new key is held in `TafDoors.issued` until its
 screen closes (`apiKeyShown`). A door made, changed or removed (Coach's draft approved included) reads the taf's dial again, so Setup's "Starts when" never
 shows a door that's gone (`removingADoorReadsWhatStartsTheTafAgain`), and the list again, so the taf's line on Home is tafs
-cloud's as it now is, "Works from its doors and its chat" once a door is on (`approvingCoachsDoorDraftReadsTheListAgain`). A last request's `words` are drawn as tafs cloud sends them
+cloud's as it now is, "Works from its doors and its chat" once a door is on (`approvingCoachsDoorDraftReadsTheListAgain`).
+A read of the doors begun before a change sent from this phone, and answering after it, is dropped, so it never draws over the
+change's answer or wipes its refusal (`aReadBegunBeforeAChangeNeverWipesWhatTheChangeSaid`); the change reads them again itself. A last request's `words` are drawn as tafs cloud sends them
 (`anApiDoorsNewKeyIsSignedOverItsBodyAndShownOnce`, `anApiDoorsRevokeReopenAndRemoveAreSignedAndNeverGoUnsigned`).
 
 **tafs cloud keeps an `api` door** (`kind: "api"`, `doors/model.ts`) with its keys as `APIKey`s: an id, the owner's name for

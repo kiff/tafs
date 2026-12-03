@@ -1,0 +1,1 @@
+- **Android: a door change's answer is never drawn over by an older read.** A read of a taf's doors begun before a change sent from the phone, and answering after it, is dropped, so the change's result, or its refusal, stays on screen.

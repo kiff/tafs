@@ -994,7 +994,8 @@ reads as none, and the install carries nothing (Android 155; iPhone, iPad and Ma
 `kiff.request.v1` over the request and its exact body, signed by the approval key behind the screen lock, as a removal is.
 tafs cloud asks KIFF whether this phone signed it, so it holds once `TAFS_SIGNED_VERSION=on`. Backed out of the prompt,
 nothing is sent and the switch it began is dropped. A version whose Card KIFF has confirmed already still asks only the owner's
-presence, and Coach's held install signs its held call as before (the next Android release; iPhone and iPad already sign it).
+presence. Coach's held install with no Card signs its held call and then this request, two fingerprints, since the approval
+key signs one message per fingerprint (iPhone and iPad sign the answer as confirmed after one Face ID).
 **A version tried with no Card** (a taf that works only from its doors, `contracts/taf-try-cardless.json`): the app asks Try
 with `?can=cardless`. When tafs cloud answers `draft: null, cardless: true`, the Try sheet shows tafs cloud's `words`, in
 place of the app's lines about a Card of its own. **Start trying** asks no fingerprint, since there's nothing to confirm in
