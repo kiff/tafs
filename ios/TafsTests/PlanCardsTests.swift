@@ -73,6 +73,7 @@ final class PlanCardsTests: XCTestCase {
         XCTAssertTrue(cards.contains("Text(Words.Plans.notAvailable)"))
         // A price only with its period: without one, the plan is as unpriced.
         XCTAssertTrue(cards.contains("offering.words.perMonth != nil || $0.subscription?.period != nil ? $0 : nil"))
+        XCTAssertEqual(cards.components(separatedBy: "offering.words.perMonth != nil ||").count - 1, 1, "one check, for the cards and the terms alike")
         // An empty KIFF line never makes every line its credits line.
         XCTAssertFalse(PlanCards.builds(item("plus", ["b"]), on: item("solo", ["a", "b"], line: "")))
     }

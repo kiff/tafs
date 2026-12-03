@@ -30,17 +30,18 @@ struct PlanCards: View {
         }
     }
 
-    /// The App Store's product for a plan, once it has priced it.
-    private func priced(_ plan: Offering.Item) -> StoreProduct? { plan.product.flatMap { purchases.products[$0] } }
+    /// The App Store's product for a plan, once it has priced it with a period, KIFF's or the App Store's: a price is
+    /// drawn only with its period (App Review 3.1.2), so without one the plan is as unpriced, on its card and in the terms.
+    private func priced(_ plan: Offering.Item) -> StoreProduct? {
+        plan.product.flatMap { purchases.products[$0] }.flatMap { offering.words.perMonth != nil || $0.subscription?.period != nil ? $0 : nil }
+    }
 
     /// One plan, full width: its name and who it's for; the App Store's price on one line and KIFF's period line; its button
     /// (Choose where KIFF says it can be bought here, Current plan on the account's, KIFF's billed-elsewhere line when
     /// another store bills it); then what it adds to `before`, the plan above it ("Everything in Solo,
     /// plus:"), or all it includes for the first.
     @ViewBuilder private func card(_ plan: Offering.Item, before: Offering.Item?) -> some View {
-        // A price is drawn only with its period, KIFF's or the App Store's (App Review 3.1.2): without one the plan is as
-        // unpriced, with no price and no Choose.
-        let product = priced(plan).flatMap { offering.words.perMonth != nil || $0.subscription?.period != nil ? $0 : nil }
+        let product = priced(plan)
         VStack(alignment: .leading, spacing: 10) {
             Text(verbatim: plan.name).scaledFont(20, weight: .bold, design: .rounded, relativeTo: .title3).foregroundColor(Theme.ink)
             if let who = plan.who {
