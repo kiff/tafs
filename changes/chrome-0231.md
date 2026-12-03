@@ -1,0 +1,1 @@
+- **tafs in Chrome 0.2.31.** A step handed to the person is theirs until they answer; on a page that takes a payment, Done and the reads after it send the checkout's facts only, never what the person typed; and a card number next to other digits is masked. planque hands no step to a Chrome before 0.2.31 ([docs/chrome-panel.md](docs/chrome-panel.md)).
