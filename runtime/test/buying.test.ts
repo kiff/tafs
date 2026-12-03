@@ -169,9 +169,14 @@ describe("Where a buying taf may file the shop's documents (receipt_place_unsign
   const filer: VendorPlace = { place: "taf", taf: "taf_books", name: "Books" };
   const drive = profile({ kind: "drive", connection: "grt_drive1", folder: "Invoices 2026" });
 
-  it("checks nothing for a taf that doesn't buy, or an account with no profile kept", () => {
+  it("checks nothing for a taf that doesn't buy, or a person's account with no profile kept", () => {
     expect(documentsPlaceUnsigned(profile({ kind: "files" }), true, [], ["drive_upload_file_driv"])).toBeUndefined();
-    expect(documentsPlaceUnsigned(undefined, true, [], [PAY])).toBeUndefined();
+    expect(documentsPlaceUnsigned(undefined, true, [], ["drive_upload_file_driv"])).toBeUndefined();
+    expect(documentsPlaceUnsigned(undefined, false, [], [PAY])).toBeUndefined();
+  });
+
+  it("refuses a company's buying taf with no profile kept: its documents would go to Files alone", () => {
+    expect(documentsPlaceUnsigned(undefined, true, [], [PAY])).toBe("files");
   });
 
   it("files in the taf's own Files only on a personal account", () => {

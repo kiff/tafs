@@ -6888,6 +6888,7 @@ async function refuseMoneyPlaces(places: VendorPlace[], event: HTTPEvent, taf: T
 
 const UNSIGNED_PLACE: Record<string, string> = {
   files: "a company's documents never go to Files alone: choose a drive folder, an accounting app or another taf in Settings → Buying",
+  none: "a company's taf that buys needs a buying profile first, so the shop's documents never go to Files alone: set where they go in Settings → Buying",
   drive: "the buying profile files the shop's documents in a drive folder, and this version has no place at that drive its Card grants: add the folder as one of its places, or choose another place in Settings → Buying",
   accounting: "the buying profile files the shop's documents in an accounting app, and this version has no place at that app its Card grants: add the app's upload as one of its places, or choose another place in Settings → Buying",
   taf: "the buying profile hands the shop's documents to another taf, and this version doesn't hand its results to that taf: add it as one of its places, or choose another place in Settings → Buying",
@@ -6923,7 +6924,12 @@ async function refuseUnsignedDocumentsPlace(places: VendorPlace[], me: KIFFIdent
   if (!store) throw new HTTPError(503, "the buying profile couldn't be read, so where the shop's documents go can't be checked; try again");
   let profile: Awaited<ReturnType<typeof readProfile>>["profile"];
   try { ({ profile } = await readProfile(store, me.tenantID)); } catch { throw new HTTPError(503, "the buying profile couldn't be read, so where the shop's documents go can't be checked; try again"); }
-  if (!profile) return;
+  if (!profile) {
+    // A company's buying taf with no profile kept would file the shop's documents in Files alone: refused, pointing to
+    // Settings → Buying. A person's goes live, and its runs keep what they file in Files and say so.
+    if (me.accountKind === "company") throw new HTTPError(409, `version isn't installed: ${UNSIGNED_PLACE.none}`, { code: "receipt_place_unsigned", place: "files" });
+    return;
+  }
   // Whose a place's action is, from planque's list of the profile connection's tools: by name alone, a plain name can't
   // be told from another connection's (planque suffixes a name only once it's taken), so it's never guessed.
   const d = profile.documents_to;

@@ -5323,8 +5323,15 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const placed = await version(["app", upload]);
     // A taf that buys: its Card grants the checkout's pay, and its upload.
     w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "browse_pay_h1" }, { action: "drive_upload_file_d1aa" }] } as Mandate];
-    // No profile kept names no place: nothing is refused.
-    expect((await go("POST", `/v1/tafs/${RAE}/versions/${bare}/live`)).status).toBe(200);
+    // No profile kept: a company's buying taf is refused, since its documents would go to Files alone, and says where
+    // to set them; a person's goes live, its runs keeping what they file in Files.
+    const none = await go("POST", `/v1/tafs/${RAE}/versions/${bare}/live`);
+    expect(none.status).toBe(409);
+    expect(none.body).toMatchObject({ code: "receipt_place_unsigned", place: "files" });
+    expect(none.body.error).toContain("needs a buying profile first");
+    expect(none.body.error).toContain("Settings → Buying");
+    const personal = await handle({ rawPath: `/v1/tafs/${RAE}/versions/${bare}/live`, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana_me" } }, deps);
+    expect(personal.statusCode).toBe(200);
     await coach.putAt(buyingKey("t_acme"), { profile: { buyer: { name: "Ana Lind", email: "orders@example.com" },
       deliver_to: [{ line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" }],
       invoice: { name: "Acme SAS", address: { line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" }, vat_number: "FR12345678901" },

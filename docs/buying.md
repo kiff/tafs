@@ -88,8 +88,9 @@ profile's `documents_to` must be one of the version's places, signed with it. In
 | `accounting {connection}` | The same, for the app's upload. |
 | `taf {taf}` | A taf place for that taf, which files under its own Card. |
 
-An account with no profile kept names no place, so nothing is refused, and a run keeps what it files in Files and says
-so. The Cards are read first, once for every check of the install: a taf whose Cards grant no checkout pay doesn't buy,
+With no profile kept, a person's buying taf goes live, and a run keeps what it files in Files and says so. A company's is
+refused (409 `receipt_place_unsigned`, `place: files`): its documents would go to Files alone, so the profile comes
+first, in Settings → Buying. The Cards are read first, once for every check of the install: a taf whose Cards grant no checkout pay doesn't buy,
 so its profile isn't read and it's never refused here. For a buying taf, a profile, Cards or a connection's tools (planque) that can't be read
 refuse the install (503), never let it through.
 
