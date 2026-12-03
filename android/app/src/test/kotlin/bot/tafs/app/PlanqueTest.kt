@@ -437,6 +437,26 @@ class PlanqueTest {
     val expected = KiffClient.json.parseToJsonElement(resource("stripe-refunds.expected")).jsonObject
     assertEquals(expected["profile_sha256"], signed["profile_sha256"])
     assertEquals(expected["words_sha256"], signed["words_sha256"])
+    assertNull("English signs no language", signed["words_lang"])
+  }
+
+  /** Words KIFF answered in French are drawn as written and signed into planque's approve body with `words_lang: "fr"`. */
+  @Test fun frenchWordsAreSignedIntoTheApprovalWithTheirLanguage() = runTest {
+    reads()
+    transport.answer(grants, 200, """{"grants":[${profiledGrant()}]}""")
+    transport.answer(words, 200, resource("lang/fr/stripe-refunds.v2.expected"))
+    transport.answer(approve, 200, """{"status":"approved","sign_in_url":"https://mcp.stripe.com/oauth?x=1"}""")
+    transport.answer(confirm, 200, grant("g1", "connected"))
+    val m = model(FakeSignIn(back = "tafs://planque/signed-in?tenant=t_01&grant=g1&confirm=c0de"))
+    m.refreshConnections()
+    m.loadProfileWords("g1")
+    assertEquals("Look up a payment : lit depuis Stripe, ne modifie rien.", m.state.value.profileWords.getValue("g1").lines.first().text)
+    val result = m.connect("a1", "g1", digestOf(profiledRequest))
+    assertTrue(result.toString(), result is AppModel.Connected.Done)
+    val signed = KiffClient.json.parseToJsonElement(String(transport.requestsTo(approve).single().body!!)).jsonObject.getValue("kiff_profile").jsonObject
+    val expected = KiffClient.json.parseToJsonElement(resource("lang/fr/stripe-refunds.v2.expected")).jsonObject
+    assertEquals(expected["words_sha256"], signed["words_sha256"])
+    assertEquals(kotlinx.serialization.json.JsonPrimitive("fr"), signed["words_lang"])
   }
 
   // KIFF's words v2 drop its bookkeeping (no "isn't pinned to a version"; the lost-answer line only where money moves). Either

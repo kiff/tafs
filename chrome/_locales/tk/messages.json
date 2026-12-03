@@ -1,9 +1,9 @@
 {
   "name": {
-    "message": "tafs"
+    "message": "Chrome üçin tafs: tafs programmasy bilen AI agentleriňiz"
   },
   "description": {
-    "message": "tafs-laryňyz öz Chrome-ňyzda diňe rugsat beren sahypalaryňyzda işlesin, her howply ädim telefonyňyzda tassyklansyn."
+    "message": "tafs programmasynyň ýoldaşy. Telefonyňyzda tafs programmasy, tafs hasaby we meýilnama gerek."
   },
   "pair_title": {
     "message": "Bu Chrome-y telefonyňyza goşalaň"

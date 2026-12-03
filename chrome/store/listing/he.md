@@ -1,12 +1,14 @@
 # Hebrew (`he`)
 
-**Name:** tafs
+**Name:** tafs ל-Chrome: סוכני ה-AI שלך, עם אפליקציית tafs
 
-**Short description** (92 of 132 characters):
+**Short description** (76 of 132 characters):
 
-תן ל-tafs שלך לעבוד ב-Chrome שלך, רק באתרים שאתה מתיר. כל צעד מסוכן ממתין לאישור שלך בטלפון.
+המלווה של אפליקציית tafs. צריך את אפליקציית tafs בטלפון, חשבון tafs ותוכנית.
 
 **Long description:**
+
+המלווה של אפליקציית tafs. צריך את אפליקציית tafs בטלפון, חשבון tafs ותוכנית.
 
 tafs ל-Chrome מאפשר ל-tafs שלך לעבוד ב-Chrome שלך, רק באתרים שאתה מתיר. כל צעד מסוכן ממתין לאישור שלך בטלפון.
 
