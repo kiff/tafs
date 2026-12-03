@@ -558,6 +558,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   var haltOpen by rememberSaveable { mutableStateOf(false) }
   var haltTaf by rememberSaveable { mutableStateOf<String?>(null) }
   var usageOpen by rememberSaveable { mutableStateOf(false) }
+  // The alerts screen before Android's prompt (app 1.2), from "Get tafs ready".
+  var alertsIntroOpen by rememberSaveable { mutableStateOf(false) }
   // A recipe's sheet, opened from Home with no taf.
   var recipeOpen by rememberSaveable { mutableStateOf<String?>(null) }
   var galleryOpen by rememberSaveable { mutableStateOf(false) }
@@ -994,6 +996,21 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
               onFinishSetup = if (state.mode == Mode.kiff) ({ f -> scope.launch { model.finishSetup(f) } }) else null,
               onDiscardSetup = if (state.mode == Mode.kiff) ({ agent -> scope.launch { model.discardSetup(agent) } }) else null,
               onHowItWorks = if (state.mode == Mode.kiff) ({ howItWorksOpen = true }) else null,
+              ready = planAndReady.readySteps?.takeIf { bot.tafs.app.views.showsReady(it, planAndReady.readyHidden) },
+              onReadyStep = { step ->
+                when (step) {
+                  "plan" -> usageOpen = true
+                  // Android asks once; the alerts screen says why first, unless notifications are already allowed.
+                  "alerts" -> if (model.alertsEnabledNow()) scope.launch { model.turnOnAlerts() } else alertsIntroOpen = true
+                  "app" -> showingConnectApps = true
+                  "job" -> model.openCoachEmpty()
+                  "card" -> tab = Tab.NeedsYou
+                  "chrome" -> showingChromes = true
+                  "computer" -> showingDevices = true
+                  "watch" -> showingSettings = true
+                }
+              },
+              onReadyHide = model::hideReady,
             )
           }
           val detail: @Composable (String) -> Unit = { id ->
@@ -1144,6 +1161,13 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       bot.tafs.app.views.BrandSheet(
         state.brand, canManage = state.canManageCards, load = { model.loadBrand() }, check = model::checkBrand, upload = model::uploadBrandLogo,
         logo = model::brandLogo, sign = model::signBrand, onClose = { showingBrand = false; showingSettings = true }, preview = model::previewBrand,
+      )
+    }
+    if (alertsIntroOpen) {
+      bot.tafs.app.views.AlertsIntroSheet(
+        busy = state.turningOnAlerts,
+        onTurnOn = { alertsIntroOpen = false; scope.launch { model.turnOnAlerts() } },
+        onNotNow = { alertsIntroOpen = false },
       )
     }
     if (showingChromes) {

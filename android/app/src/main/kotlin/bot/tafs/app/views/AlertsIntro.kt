@@ -3,6 +3,7 @@ package bot.tafs.app.views
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -51,5 +52,18 @@ private fun Reason(title: String, body: String) {
   Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
     Text(title, style = scaled(16, FontWeight.SemiBold, Theme.ink))
     Text(body, style = scaled(14, color = Theme.soft))
+  }
+}
+
+/** The alerts screen as a sheet over Home, from "Get tafs ready"'s alerts step: closing it is Not now. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun AlertsIntroSheet(busy: Boolean, onTurnOn: () -> Unit, onNotNow: () -> Unit) {
+  bot.tafs.app.drive.DriveSheet(
+    onDismissRequest = onNotNow,
+    sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    containerColor = Theme.background,
+  ) {
+    AlertsIntro(onTurnOn = onTurnOn, onNotNow = onNotNow, busy = busy, modifier = Modifier.navigationBarsPadding())
   }
 }

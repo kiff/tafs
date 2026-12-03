@@ -30,6 +30,7 @@
     "hold off": "the sample's keywords, never shown",
     "carry on": "the sample's keywords, never shown",
     "kiff.alerts-offered#": "a storage key on this phone, never shown",
+    "tafs.ready-hidden#": "a storage key on this phone, never shown",
     "connections read: planque ${e.status}": "the diagnostics, never shown",
     "connections read: ${e::class.simpleName}": "the diagnostics, never shown"
   },

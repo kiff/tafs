@@ -1,0 +1,1 @@
+- **Android 1.2: Choose a plan, Get tafs ready and the alerts screen.** Plan & usage shows KIFF's plans one card at a time, with Play's price, KIFF's words on VAT and the price per 1,000 credits; Home shows tafs cloud's "Get tafs ready" steps until they're done or hidden; turning on alerts from it explains them before Android asks.

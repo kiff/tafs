@@ -1637,6 +1637,9 @@ class AppModel(
   /** Whether this phone hid "Get tafs ready" for [tenant]'s account; an account not known yet shows nothing. */
   private fun readyHiddenOn(tenant: String?): Boolean = tenant == null || secrets.load(READY_HIDDEN_PREFIX + tenant) != null
 
+  /** Whether Android shows this app's notifications now, asking nothing: the alerts screen comes first only while it doesn't. */
+  fun alertsEnabledNow(): Boolean = push.enabledNow()
+
   /** Hide on "Get tafs ready": it leaves Home on this phone for this account. Other devices keep theirs. */
   fun hideReady() {
     kiffTenant?.let { secrets.save("1", READY_HIDDEN_PREFIX + it) }
