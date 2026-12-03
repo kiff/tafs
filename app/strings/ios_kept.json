@@ -135,5 +135,9 @@
   },
   "KIFF/ChromeQRPairing.swift": {
     "TAFS-PAIR:1:": "the pairing QR's protocol prefix, matched and never shown"
+  },
+  "Services/Purchases.swift": {
+    "after sheet \\(after ?? \"none\")": "the test builds' store line (TestFlight, Xcode), never in an App Store build: StoreKit's codes, not words",
+    "Storefront \\(storefront ?? \"none\")": "the test builds' store line (TestFlight, Xcode), never in an App Store build: StoreKit's codes, not words"
   }
 }
