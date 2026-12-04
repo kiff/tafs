@@ -1,0 +1,28 @@
+Minden nap ugyanazok a feladatok halmozódnak. Egy éjszakára hagyott hibajegyből dühös ügyfél lesz. Egy érdeklődő, aki egy napot vár, máshol vásárol. Egy késő csomagból, amelyről senki nem szól, visszatérítési kérés lesz.
+
+A tafs segítségével átadod ezeket a feladatokat. Írd le a feladatot a saját szavaiddal a Coachnak, vagy válassz egy kész feladatot. A Coach, a tafs AI-asszisztense, összekapcsolja az alkalmazásaidat, és létrehoz egy tafot: egy AI-ügynököt, vagyis AI-munkatársat, amely minden nap elvégzi ezt a feladatot, így az idődet arra a munkára fordíthatod, amelyet igazán élvezel.
+
+MIÉRT BÍZHATOD RÁ
+Minden taf egy általad aláírt Card keretein belül dolgozik: mit tesz magától, mit kérdez meg tőled előbb, és mit nem tesz soha. A KIFF minden műveletet a tafhoz tartozó Card alapján ellenőriz, az AI-on kívül, mielőtt a művelet elérné az alkalmazásaidat. Semmilyen e-mailes trükk vagy ügyes prompt nem viheti túl a korlátaidon. Minden nagy dolog megvárja az igenedet, Face ID-vel vagy Touch ID-vel. Ha nem válaszolsz, a válasz nem.
+
+FELADATOK, AMELYEKET MÁR MA ÁTADHATSZ
+• Egy hibajegy sem vár: minden ügyfélszolgálati jegyet még aznap visszaigazol, és mindent, ami pénzt ígér, hozzád továbbít.
+• Ne veszíts el érdeklődőt lassú válasz miatt: minden új űrlapbejegyzésből üzletet csinál, és egy órán belül elküldi az első választ.
+• Szólj az ügyfeleknek, mielőtt kérdeznék: figyelmezteti őket, ha egy csomag késik. Az újraküldés megvárja az igenedet.
+• Tartsd meg a lemondó ügyfeleket: azt ajánlja, amit a Card-od enged, és minden ezen túl rád vár.
+Továbbiak érkeznek: rendelési kérdések megválaszolása a webáruházadból, alkalmazások kiosztása az új kollégáknak és elvétele a távozóktól, foglalások és nyugták. Minden korlátot te módosíthatsz.
+
+AMIT LÁTSZ
+• Rád vár: ami az igenedre vár.
+• Napló: minden, amit a tafjaid tettek, a legújabbal kezdve, nyugtával minden végrehajtott műveletről.
+• Csevegés: kérdezd meg a tafot, mit csinált, vagy mondd meg neki, mit csináljon másképp, és kövesd a munkáját menet közben.
+• Te döntöd el, mi történt valójában: ha egy alkalmazás nem tudja megerősíteni, hogy egy művelet teljesült, a tafs megkérdezi: „Megtörtént ez?” Semmi sem számít késznek találgatás alapján.
+
+AZ 1.1 ÚJDONSÁGAI
+• Solo Plus és Solo Max: több kredit havonta (3000 vagy 12 000), az alkalmazásban megvásárolva. A magasabb csomagra váltás azonnal érvényes, az alacsonyabbra a következő megújításkor.
+• A Csomag és használat megmutatja, melyik áruház számlázza a csomagodat, és hol kezelheted vagy mondhatod le.
+• Fiók › Márka: állítsd be, hogyan nézzen ki a tafs-aid által küldött levél, a logóddal, színeiddel és a cég adataival, nézd meg az előnézetet, és írd alá a márkakészletet Face ID-vel vagy Touch ID-vel.
+• Most már olyan tafot is jóváhagyhatsz, amely nem használ alkalmazást.
+• A visszatartott vásárlás megmutatja, ki árul, melyik Card alá tartozik, és mi jelenik meg a kivonatodon. A visszatartott válasz megmutatja, miért vár.
+• Párosíts egy Chrome-ot az általa mutatott kóddal.
+• Az arab, a héber és az urdu jobbról balra olvasható.
