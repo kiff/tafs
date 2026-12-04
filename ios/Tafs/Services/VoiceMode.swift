@@ -23,7 +23,7 @@ final class VoiceMode: NSObject, ObservableObject {
     private let engine: SpeechEngine
     private let language: Dictation.Language
     private let tafName: String
-    private let send: (String) async -> Bool
+    private let send: (String) async -> VoiceTurn.Sent
     private let keepForCoach: (String) -> Void
     private let voice = AVSpeechSynthesizer()
     private var queued = 0
@@ -33,10 +33,10 @@ final class VoiceMode: NSObject, ObservableObject {
     private var tick: Timer?
     private var background: NSObjectProtocol?
 
-    /// `send` puts the words in the taf's chat as its normal message, and says whether they went. `keepForCoach` leaves
+    /// `send` puts the words in the taf's chat as its normal message, marked spoken, and says how it ended. `keepForCoach` leaves
     /// words only Coach can act on in Coach's box, unsent.
     init(tafName: String, language: Dictation.Language, engine: SpeechEngine = DeviceSpeech(voiceChat: true),
-         send: @escaping (String) async -> Bool, keepForCoach: @escaping (String) -> Void) {
+         send: @escaping (String) async -> VoiceTurn.Sent, keepForCoach: @escaping (String) -> Void) {
         self.turn = VoiceTurn(place: .phone, language: language.id)
         self.engine = engine
         self.language = language
@@ -158,6 +158,7 @@ final class VoiceMode: NSObject, ObservableObject {
         case .notSent: speak(Words.VoiceMode.notSent)
         case .keptForScreen: speak(Words.VoiceMode.keptForScreen)
         case .sendFailed: speak(Words.VoiceMode.sendFailed)
+        case .needsPhone: speak(Words.VoiceMode.needsYourPhone)
         }
     }
 

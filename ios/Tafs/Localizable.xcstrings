@@ -742692,6 +742692,17 @@
         }
       }
     },
+    "voice_mode.needs_your_phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needs your phone."
+          }
+        }
+      }
+    },
     "voice_mode.not_sent": {
       "extractionState": "manual",
       "localizations": {

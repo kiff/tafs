@@ -1689,7 +1689,9 @@ anything:
   inside what the phone is saying is ignored too.
 - **Read-back before any send.** What's heard is read back with a distinct sound and the app's own words ("Send to {taf}:
   {words}?"). Only "send" or "yes", said while that read-back waits (8 s), sends it; silence or anything else discards it.
-  A taf's reply that says "say yes" sends nothing, since a reply is never a read-back.
+  A taf's reply that says "say yes" sends nothing, since a reply is never a read-back. Confirmed words go marked
+  `spoken: true` (`AppModel.submitSpoken`); tafs cloud refuses spoken words that would answer a question gating an action
+  (409 `needs_your_phone`, docs/chat.md), nothing is sent, and voice says "Needs your phone."
 - **Coach is never reached.** Words only Coach can act on (a new taf, a Card, connecting an app) are kept, unsent, in
   Coach's box, with "I'll keep that for your screen".
 - **The microphone** opens only on the button, closes after 30 s with nothing said, and closes when the app goes to the

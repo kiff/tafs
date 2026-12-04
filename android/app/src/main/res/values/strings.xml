@@ -2957,6 +2957,7 @@
     <string name="voice_mode_ended">Voice mode ended.</string>
     <string name="voice_mode_kept_for_screen">I\'ll keep that for your screen.</string>
     <string name="voice_mode_listening">Listening</string>
+    <string name="voice_mode_needs_your_phone">Needs your phone.</string>
     <string name="voice_mode_not_sent">Not sent.</string>
     <string name="voice_mode_read_back">Send to %1$s: %2$s?</string>
     <string name="voice_mode_send_failed">Couldn\'t send. It\'s in the box.</string>

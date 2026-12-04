@@ -30,6 +30,10 @@ struct VoiceTurn {
         case speaking
     }
 
+    /// How a send ended: it went, it didn't, or tafs cloud refused spoken words that would answer a question gating an
+    /// action (409 `needs_your_phone`), so nothing was sent.
+    enum Sent: Equatable { case sent, failed, needsPhone }
+
     enum Event: Equatable {
         /// The headphones button.
         case tap
@@ -41,8 +45,8 @@ struct VoiceTurn {
         case confirmTimedOut
         /// `idleLimit` passed with nothing said while listening.
         case idle
-        /// The message reached the chat, or didn't.
-        case sent(Bool)
+        /// How the send ended.
+        case sent(Sent)
         /// The reply so far, and whether it has ended.
         case reply(String, ended: Bool)
         /// Everything handed to the voice has been said.
@@ -60,6 +64,8 @@ struct VoiceTurn {
         case keptForScreen
         /// "Couldn't send. It's in the box."
         case sendFailed
+        /// "Needs your phone." A held call's approving word, or an answer tafs cloud refused because it gates an action.
+        case needsPhone
     }
 
     enum Action: Equatable {
@@ -131,10 +137,13 @@ struct VoiceTurn {
             state = .listening
             return [.say(.notSent)]
 
-        case (.sent(false), .waiting):
+        case (.sent(.failed), .waiting):
             state = .listening
             return [.workingSound(false), .say(.sendFailed), .openMic]
-        case (.sent(true), _):
+        case (.sent(.needsPhone), .waiting):
+            state = .listening
+            return [.workingSound(false), .say(.needsPhone), .openMic]
+        case (.sent(.sent), _):
             return []
 
         case (.reply(let text, let ended), .waiting), (.reply(let text, let ended), .speaking):

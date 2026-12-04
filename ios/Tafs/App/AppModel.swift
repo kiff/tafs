@@ -6192,6 +6192,20 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Voice mode's send (`VoiceMode`): the words as the chat's message, marked spoken. While the taf works they go to its
+    /// run, which never answers a waiting card; otherwise tafs cloud refuses spoken words that would answer a question
+    /// gating an action, and nothing is sent.
+    func submitSpoken(_ text: String, to tafID: UUID) async -> VoiceTurn.Sent {
+        if mode == .kiff, chatThinking(tafID) || chatSending.contains(tafID) {
+            return await submitChat(text, to: tafID) ? .sent : .failed
+        }
+        switch await deliverChat(text, to: tafID, spoken: true) {
+        case .sent: return .sent
+        case .needsPhone: return .needsPhone
+        case .kept, .notTried: return .failed
+        }
+    }
+
     /// Sends the owner's message to the taf. It shows at once; on KIFF the thread is then
     /// reloaded from tafs cloud, where the taf's answer arrives as it works.
     @discardableResult
@@ -6202,13 +6216,15 @@ final class AppModel: ObservableObject {
     /// A send that went through ticks (Haptics), whichever way it went; one kept unsent warns.
     /// `messageID`: the message's own id (docs/chat.md, "One message, one id"), the same on its stream and on
     /// the plain send that takes its place; a new one for each message the owner composes.
-    private func deliverChat(_ text: String, to tafID: UUID, files: [TafsCloud.AttachmentRef] = [], messageID: UUID = UUID()) async -> Delivery {
-        let delivery = await deliverChatOnce(text, to: tafID, files: files, messageID: messageID)
+    private func deliverChat(_ text: String, to tafID: UUID, files: [TafsCloud.AttachmentRef] = [], messageID: UUID = UUID(),
+                             spoken: Bool = false) async -> Delivery {
+        let delivery = await deliverChatOnce(text, to: tafID, files: files, messageID: messageID, spoken: spoken)
         Haptics.play(delivery.feel)
         return delivery
     }
 
-    private func deliverChatOnce(_ text: String, to tafID: UUID, files: [TafsCloud.AttachmentRef], messageID: UUID) async -> Delivery {
+    private func deliverChatOnce(_ text: String, to tafID: UUID, files: [TafsCloud.AttachmentRef], messageID: UUID,
+                                 spoken: Bool = false) async -> Delivery {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty || !files.isEmpty else { return .notTried }
         guard text.count <= Self.chatLimit else {
@@ -6289,7 +6305,7 @@ final class AppModel: ObservableObject {
             // Streamed, so the taf's words show as it writes them (#64); sent plainly
             // when the stream can't open.
             // A trial's turn runs in the background, and its chat reloads as it goes.
-            if trialChats[tafID] == nil, let events = try await openStream(c.id, text: text, files: files, messageID: messageID) {
+            if trialChats[tafID] == nil, let events = try await openStream(c.id, text: text, files: files, messageID: messageID, spoken: spoken) {
                 guard current() else { return .notTried }
                 chatStates[tafID, default: ChatState()].awaiting = clock()
                 chatStates[tafID]?.live = LiveAnswer(started: clock())
@@ -6302,7 +6318,7 @@ final class AppModel: ObservableObject {
             if trialChats[tafID] != nil {
                 _ = try await cloud.trialMessage(c.id, text: text)
             } else {
-                let sent = try await cloud.sendMessage(c.id, text: text, files: files, messageID: messageID)
+                let sent = try await cloud.sendMessage(c.id, text: text, files: files, messageID: messageID, spoken: spoken)
                 if current(), let id = sent.message?.id { markSent(pending.id, serverID: id, in: tafID) }
             }
             guard current() else { return .notTried }
@@ -6327,6 +6343,13 @@ final class AppModel: ObservableObject {
             chats[tafID]?.removeAll { $0.id == pending.id }
             chatSent[tafID]?.removeAll { $0.id == pending.id }
             return .notTried
+        } catch let e as TafsCloud.CloudError where spoken && e.code == TafsCloud.needsYourPhone {
+            // Spoken words that would answer a question gating an action: tafs cloud sent and kept nothing. Voice mode
+            // says it needs the phone; the question waits in the chat for the screen.
+            guard current() else { return .notTried }
+            chats[tafID]?.removeAll { $0.id == pending.id }
+            chatSent[tafID]?.removeAll { $0.id == pending.id }
+            return .needsPhone
         } catch let e as TafsCloud.CloudError where Self.waitsForCredits(e) != nil {
             // The tafs wait for credits: tafs cloud's words, and the message stays in the
             // composer, with no Retry, since sending again changes nothing until they go on.
@@ -9837,13 +9860,15 @@ final class AppModel: ObservableObject {
     /// was tried and failed), or didn't try (nothing to send, too long, or busy).
     enum Delivery {
         case sent, kept, notTried
+        /// Spoken words refused by tafs cloud: they'd answer a question that gates an action (`needs_your_phone`).
+        case needsPhone
 
         /// What the person feels as their Send ends (Haptics): sent, a success tick; tried and
         /// kept unsent, a warning; not tried (nothing to send, busy), nothing more than the press.
         var feel: Haptics.Kind? {
             switch self {
             case .sent: return .success
-            case .kept: return .warning
+            case .kept, .needsPhone: return .warning
             case .notTried: return nil
             }
         }
@@ -10231,10 +10256,10 @@ final class AppModel: ObservableObject {
     /// without the route, or failing); a refusal (the flood guard, the role) throws, as
     /// the plain send's would.
     private func openStream(_ id: String, text: String, to target: TafsCloud.ChatTarget = .live,
-                            files: [TafsCloud.AttachmentRef] = [], messageID: UUID) async throws -> AsyncThrowingStream<TafsCloud.StreamEvent, Error>? {
+                            files: [TafsCloud.AttachmentRef] = [], messageID: UUID, spoken: Bool = false) async throws -> AsyncThrowingStream<TafsCloud.StreamEvent, Error>? {
         do {
             if let streamOpener { return try await streamOpener(id, text) }
-            return try await cloud.streamMessage(id, text: text, to: target, files: files, messageID: messageID)
+            return try await cloud.streamMessage(id, text: text, to: target, files: files, messageID: messageID, spoken: spoken)
         } catch let e as TafsCloud.CloudError where (400..<500).contains(e.status) && e.status != 404 && e.status != 408 {
             throw e
         } catch {

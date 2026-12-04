@@ -130,7 +130,16 @@ final class VoiceTurnTests: XCTestCase {
     func testAFailedSendSaysSoAndListens() {
         var t = confirming("Pause refunds")
         _ = t.handle(.heard("yes"))
-        XCTAssertEqual(t.handle(.sent(false)), [.workingSound(false), .say(.sendFailed), .openMic])
+        XCTAssertEqual(t.handle(.sent(.failed)), [.workingSound(false), .say(.sendFailed), .openMic])
+        XCTAssertEqual(t.state, .listening)
+    }
+
+    /// tafs cloud refused the spoken words (409 `needs_your_phone`: they'd answer a question that gates an action):
+    /// nothing was sent, and voice says the phone is needed.
+    func testARefusedSpokenAnswerNeedsThePhone() {
+        var t = confirming("Yes go ahead with the refund")
+        _ = t.handle(.heard("yes"))
+        XCTAssertEqual(t.handle(.sent(.needsPhone)), [.workingSound(false), .say(.needsPhone), .openMic])
         XCTAssertEqual(t.state, .listening)
     }
 }
@@ -150,6 +159,24 @@ final class VoiceWordsTests: XCTestCase {
                 XCTAssertEqual(VoiceWords.command(phrase, in: .heldCall, language: language), .needsPhone, "\(language): \(phrase)")
             }
             XCTAssertFalse((words[.needsPhone] ?? []).isEmpty, language)
+        }
+    }
+
+    /// "Approve", "yes" and "do it", as each language says them, never act on a held call.
+    func testApproveYesAndDoItNeedThePhoneInEveryLanguage() {
+        let said: [String: [String]] = [
+            "en": ["Approve", "Yes", "Do it"],
+            "es": ["Aprueba", "Sí", "Hazlo"],
+            "fr": ["Approuve", "Oui", "Fais-le"],
+            "de": ["Genehmigen", "Ja", "Mach es"],
+            "pt": ["Aprova", "Sim", "Faz"],
+            "it": ["Approva", "Sì", "Fallo"],
+        ]
+        XCTAssertEqual(Set(said.keys), Set(VoiceWords.languages), "every language the matcher has")
+        for (language, words) in said {
+            for word in words {
+                XCTAssertEqual(VoiceWords.command(word, in: .heldCall, language: language), .needsPhone, "\(language): \(word)")
+            }
         }
     }
 
@@ -195,5 +222,48 @@ final class VoiceSentencesTests: XCTestCase {
         var s = VoiceSentences()
         _ = s.feed("First reply. ")
         XCTAssertEqual(s.feed("Other. "), ["Other."])
+    }
+}
+
+/// Voice mode on the device: on-device recognition only, failing closed.
+@MainActor
+final class VoiceModeTests: XCTestCase {
+    private func voice(_ engine: FakeSpeech) -> VoiceMode {
+        VoiceMode(tafName: "Rae", language: .english, engine: engine, send: { _ in .sent }, keepForCoach: { _ in })
+    }
+
+    func testRecognitionIsAlwaysOnTheDevice() {
+        XCTAssertTrue(DeviceSpeech.request(hints: []).requiresOnDeviceRecognition)
+        XCTAssertTrue(DeviceSpeech.request(hints: ["Rae"]).requiresOnDeviceRecognition)
+    }
+
+    /// A language this phone can't recognise itself never opens the mic: voice mode says why and stays off.
+    func testALanguageNotOnTheDeviceNeverOpensTheMic() async {
+        let engine = FakeSpeech()
+        engine.notHere = "This phone can't recognise English on the phone itself."
+        let v = voice(engine)
+        await v.toggle()
+        XCTAssertEqual(engine.starts, 0)
+        XCTAssertEqual(v.blocked, engine.notHere)
+        XCTAssertEqual(v.shown, .off)
+    }
+
+    func testRefusedPermissionNeverOpensTheMic() async {
+        let engine = FakeSpeech()
+        engine.refused = "Speech recognition is off for tafs."
+        let v = voice(engine)
+        await v.toggle()
+        XCTAssertEqual(engine.starts, 0)
+        XCTAssertEqual(v.shown, .off)
+    }
+
+    func testOnTheDeviceItListens() async {
+        let engine = FakeSpeech()
+        let v = voice(engine)
+        await v.toggle()
+        XCTAssertEqual(engine.starts, 1)
+        XCTAssertEqual(v.shown, .listening)
+        await v.toggle()
+        XCTAssertEqual(v.shown, .off)
     }
 }

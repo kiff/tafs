@@ -5907,6 +5907,8 @@ enum Words {
         static var keptForScreen: String { Words.line("voice_mode.kept_for_screen") }
         /// Listening
         static var listening: String { Words.line("voice_mode.listening") }
+        /// Needs your phone.
+        static var needsYourPhone: String { Words.line("voice_mode.needs_your_phone") }
         /// Not sent.
         static var notSent: String { Words.line("voice_mode.not_sent") }
         /// Send to {taf}: {words}?

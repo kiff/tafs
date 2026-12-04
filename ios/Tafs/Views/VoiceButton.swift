@@ -14,7 +14,7 @@ struct VoiceButton: View {
         self.name = name
         _voice = StateObject(wrappedValue: VoiceMode(
             tafName: name, language: model.dictation.language,
-            send: { [weak model] words in await model?.submitChat(words, to: tafID) ?? false },
+            send: { [weak model] words in await model?.submitSpoken(words, to: tafID) ?? .failed },
             // Words only Coach can act on wait in Coach's box, unsent: they never send themselves.
             keepForCoach: { [weak model] words in model?.setupDraft = words }))
     }

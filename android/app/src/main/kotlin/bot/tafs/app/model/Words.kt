@@ -3183,6 +3183,7 @@ object Words {
     val ended: String get() = Res.s(R.string.voice_mode_ended)
     val keptForScreen: String get() = Res.s(R.string.voice_mode_kept_for_screen)
     val listening: String get() = Res.s(R.string.voice_mode_listening)
+    val needsYourPhone: String get() = Res.s(R.string.voice_mode_needs_your_phone)
     val notSent: String get() = Res.s(R.string.voice_mode_not_sent)
     fun readBack(taf: String, words: String): String = Res.s(R.string.voice_mode_read_back, taf, words)
     val sendFailed: String get() = Res.s(R.string.voice_mode_send_failed)
