@@ -23,6 +23,7 @@ export const zhHant: Words = {
   push_installed_unattended: (taf: string, n: number) => `${taf} 已是第 ${n} 版`,
   push_installed_unattended_body: "由 Coach 安裝：只有指示改變，Card 維持不變。24 小時內可以退回，除非在那之前它或它的 Card 有變更。",
   go_back_label: "退回",
+  go_back_refused: (n: number) => `沒有退回任何內容。請改從「版本」安裝版本 ${n}。`,
   your_step_title: "您的步驟",
   your_step_done: "完成",
   your_step_skip: "略過",

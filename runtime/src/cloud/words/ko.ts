@@ -20,6 +20,7 @@ export const ko: Words = {
   push_installed_unattended: (taf: string, n: number) => `${taf}이(가) 버전 ${n}(으)로 바뀌었습니다`,
   push_installed_unattended_body: "Coach가 설치했습니다. 지침만 바뀌었고 Card는 그대로입니다. 24시간 동안 되돌릴 수 있습니다. 단, 그 전에 이 버전이나 그 Card가 바뀌면 되돌릴 수 없습니다.",
   go_back_label: "되돌리기",
+  go_back_refused: (n: number) => `되돌린 것은 없습니다. 대신 버전에서 버전 ${n}을(를) 설치하세요.`,
   your_step_title: "내 단계",
   your_step_done: "완료",
   your_step_skip: "건너뛰기",

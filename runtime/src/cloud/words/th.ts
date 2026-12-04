@@ -23,6 +23,7 @@ export const th: Words = {
   push_installed_unattended: (taf: string, n: number) => `${taf} เป็นเวอร์ชัน ${n} แล้ว`,
   push_installed_unattended_body: "Coach ติดตั้งให้: เปลี่ยนแค่คำสั่ง ส่วน Card ยังเหมือนเดิม คุณย้อนกลับได้ภายใน 24 ชั่วโมง เว้นแต่เวอร์ชันนี้หรือ Card ของเวอร์ชันนี้จะเปลี่ยนก่อนหน้านั้น",
   go_back_label: "ย้อนกลับ",
+  go_back_refused: (n: number) => `ไม่มีอะไรย้อนกลับ ให้ติดตั้งเวอร์ชัน ${n} จากหน้าเวอร์ชันแทน`,
   your_step_title: "ขั้นตอนของคุณ",
   your_step_done: "เสร็จแล้ว",
   your_step_skip: "ข้าม",

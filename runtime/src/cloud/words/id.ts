@@ -23,6 +23,7 @@ export const id: Words = {
   push_installed_unattended: (taf: string, n: number) => `${taf} kini di versi ${n}`,
   push_installed_unattended_body: "Coach yang menginstalnya: hanya instruksinya yang berubah, dengan Card yang sama. Anda dapat kembali dalam 24 jam, kecuali versinya atau Card-nya berubah sebelum itu.",
   go_back_label: "Kembali",
+  go_back_refused: (n: number) => `Tidak ada yang dikembalikan. Pasang versi ${n} dari Versi sebagai gantinya.`,
   your_step_title: "Langkah Anda",
   your_step_done: "Selesai",
   your_step_skip: "Lewati",
