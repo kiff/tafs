@@ -1797,6 +1797,14 @@ canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
   read back, and nothing is submitted. The app info is one for the whole app (iPhone, iPad and the Mac App Store build), so
   while another version is in review it isn't open to edit: `listing` then stops before writing anything and names the app
   infos' states.
+- **Every mode checks before its first write (the preflight), reads only, and names every gap at once:**
+  - `submit`: each version language's description, keywords and support URL, and What's New on any version after 1.0;
+    each app info language's name and privacy policy URL; the primary language's screenshots for each device the
+    platform needs (iPhone 6.9" and iPad 13", or the Mac), all `COMPLETE`; the age rating answered; App Review's contact,
+    and the demo account when one is needed; the build's export compliance; then each new product's version
+    (`new_products`). The run stops with "would be refused, preflight: …" and calls Apple for nothing.
+  - `listing` / `version-listing`: every field's limit and https, and en-US's URLs to copy. `screenshots`: each file's
+    size and count, and each language on the version. `prepare`: a valid build and What's New. `release`: the held state.
 - **The support and privacy policy URLs:** App Review refuses a version whose any language lacks a support URL (on the
   version's localization) or a privacy policy URL (on the app info's). `listing` gives every language, those it writes and
   those App Store Connect already has, its own `support_url.txt` / `privacy_policy_url.txt` from
