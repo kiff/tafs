@@ -40,6 +40,11 @@ class AscReleaseTest < Minitest::Test
       [200, { "data" => { "type" => type, "id" => "SECRET-21", "attributes" => { "fileSize" => 221_020, "fileName" => "SOURCE", "assetType" => "IAP_REVIEW_SCREENSHOT",
                                                                               "uploadOperations" => [], "assetDeliveryState" => { "errors" => nil, "warnings" => nil, "state" => st } } } }]
     end
+    territories = lambda do |pid, type|
+      next [404, { "errors" => [{ "code" => "NOT_FOUND" }] }] if gaps.fetch(pid, []).include?(:avail)
+      [200, { "data" => { "type" => type, "id" => "SECRET-AV", "attributes" => { "availableInNewTerritories" => false } },
+              "included" => gaps.fetch(pid, []).include?(:no_territory) ? [] : [{ "type" => "territories", "id" => "FRA", "attributes" => { "currency" => "EUR" } }] }]
+    end
     present = ->(pid, gap, type) { gaps.fetch(pid, []).include?(gap) ? [404, { "errors" => [{ "code" => "NOT_FOUND" }] }] : [200, { "data" => { "type" => type, "id" => "SECRET-X" } }] }
     api = lambda do |method, path, _label = nil, body = nil, _ok = []|
       calls << [method, path, body]
@@ -56,10 +61,12 @@ class AscReleaseTest < Minitest::Test
       when "post /v1/appStoreVersionReleaseRequests" then v["state"] = "PROCESSING_FOR_APP_STORE"; [201, {}]
       when "get /v1/reviewSubmissions?filter[app]=SECRET-APP&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW"
         [200, { "data" => open_submission ? [{ "id" => "SECRET-OPEN" }] : [] }]
-      when "get /v1/reviewSubmissions/SECRET-OPEN/items"
+      when %r{\Aget /v1/reviewSubmissions/SECRET-OPEN/items(\?include=(.*))?\z}
+        # As App Store Connect: a relationship's data comes back only when include names it.
+        named = (Regexp.last_match(2) || "").split(",")
         [200, { "data" => open_items.map do |vid|
           rel = vid.to_s.start_with?("SECRET-V-") ? (kind_of[vid.sub("SECRET-V-", "")] == :sub ? "subscriptionVersion" : "inAppPurchaseVersion") : "appStoreVersion"
-          { "relationships" => { rel => { "data" => vid && { "id" => vid } } } }
+          { "type" => "reviewSubmissionItems", "id" => "SECRET-I", "relationships" => { rel => named.include?(rel) && vid ? { "data" => { "type" => "x", "id" => vid } } : {} } }
         end }]
       when "get /v1/apps/SECRET-APP/subscriptionGroups?include=subscriptions&limit=50&limit[subscriptions]=50"
         group = { "id" => "SECRET-G", "relationships" => { "subscriptions" => {
@@ -75,11 +82,17 @@ class AscReleaseTest < Minitest::Test
       when %r{\Aget /v1/subscriptionVersions/SECRET-V-(.+)/localizations\?limit=200\z} then locs.(Regexp.last_match(1), "subscriptionLocalizations")
       when %r{\Aget /v2/inAppPurchases/SECRET-(.+)/appStoreReviewScreenshot\z} then shot.(Regexp.last_match(1), "inAppPurchaseAppStoreReviewScreenshots")
       when %r{\Aget /v1/subscriptions/SECRET-(.+)/appStoreReviewScreenshot\z} then shot.(Regexp.last_match(1), "subscriptionAppStoreReviewScreenshots")
-      when %r{\Aget /v2/inAppPurchases/SECRET-(.+)/iapPriceSchedule\z} then present.(Regexp.last_match(1), :price, "inAppPurchasePriceSchedules")
-      when %r{\Aget /v2/inAppPurchases/SECRET-(.+)/inAppPurchaseAvailability\z} then present.(Regexp.last_match(1), :avail, "inAppPurchaseAvailabilities")
+      when %r{\Aget /v2/inAppPurchases/SECRET-(.+)/iapPriceSchedule\?include=manualPrices,automaticPrices&limit\[manualPrices\]=1&limit\[automaticPrices\]=1\z}
+        pid = Regexp.last_match(1)
+        next present.(pid, :price, "inAppPurchasePriceSchedules") if gaps.fetch(pid, []).include?(:price)
+        [200, { "data" => { "type" => "inAppPurchasePriceSchedules", "id" => "SECRET-PS" },
+                "included" => gaps.fetch(pid, []).include?(:no_price) ? [] : [{ "type" => "inAppPurchasePrices", "id" => "SECRET-PR", "attributes" => { "manual" => true } }] }]
+      when %r{\Aget /v2/inAppPurchases/SECRET-(.+)/inAppPurchaseAvailability\?include=availableTerritories&limit\[availableTerritories\]=1\z}
+        territories.(Regexp.last_match(1), "inAppPurchaseAvailabilities")
       when %r{\Aget /v1/subscriptions/SECRET-(.+)/prices\?limit=1\z}
         gaps.fetch(Regexp.last_match(1), []).include?(:price) ? [200, { "data" => [] }] : [200, { "data" => [{ "type" => "subscriptionPrices", "id" => "SECRET-P" }] }]
-      when %r{\Aget /v1/subscriptions/SECRET-(.+)/subscriptionAvailability\z} then present.(Regexp.last_match(1), :avail, "subscriptionAvailabilities")
+      when %r{\Aget /v1/subscriptions/SECRET-(.+)/subscriptionAvailability\?include=availableTerritories&limit\[availableTerritories\]=1\z}
+        territories.(Regexp.last_match(1), "subscriptionAvailabilities")
       when "get /v1/subscriptionGroups/SECRET-G/subscriptionGroupLocalizations?limit=200"
         [200, { "data" => gaps.values.flatten.include?(:group) ? [] : [{ "type" => "subscriptionGroupLocalizations", "id" => "SECRET-GL", "attributes" => { "locale" => "en-US", "name" => "tafs", "state" => "APPROVED" } }] }]
       when "post /v1/reviewSubmissions" then [201, { "data" => { "id" => "SECRET-S" } }]
@@ -232,14 +245,16 @@ class AscReleaseTest < Minitest::Test
   def test_a_missing_field_stops_it_before_any_write_and_names_it
     { [:locs] => /a localization with a name and a description/, [:description] => /a localization with a name and a description/,
       [:shot] => /a review screenshot that's COMPLETE/, [:shot_processing] => /a review screenshot that's COMPLETE/,
-      [:price] => /a price schedule/, [:avail] => /its availability/ }.each do |gap, message|
+      [:price] => /a price schedule with a price/, [:no_price] => /a price schedule with a price/,
+      [:avail] => /its availability in a territory/, [:no_territory] => /its availability in a territory/ }.each do |gap, message|
       api, calls = today(gaps: { "bot.tafs.credits.3000" => gap })
       err = assert_raises(AscRelease::Failure) { run_with(api, ALL5) }
       assert_match(/bot.tafs.credits.3000 lacks /, err.message, gap.inspect)
       assert_match(message, err.message, gap.inspect)
       assert_equal ["get"], calls.map(&:first).uniq, "nothing written for #{gap.inspect}"
     end
-    { [:price] => /bot.tafs.solomax.monthly lacks a price/, [:avail] => /its availability/, [:group] => /a localization of its subscription group/ }.each do |gap, message|
+    { [:price] => /bot.tafs.solomax.monthly lacks a price/, [:avail] => /its availability in a territory/, [:no_territory] => /its availability in a territory/,
+      [:group] => /a localization of its subscription group/ }.each do |gap, message|
       api, calls = today(gaps: { "bot.tafs.solomax.monthly" => gap })
       err = assert_raises(AscRelease::Failure) { run_with(api, ALL5) }
       assert_match(message, err.message, gap.inspect)
@@ -293,6 +308,15 @@ class AscReleaseTest < Minitest::Test
     added_now = calls.select { |m, p, _| m == "post" && p == "/v1/reviewSubmissionItems" }.size
     assert_equal 3, added_now, "only the three not yet in the submission"
     ALL5.each { |p| assert_includes text, "#{p}: WAITING_FOR_REVIEW" }
+  end
+
+  def test_an_open_submission_item_whose_target_didnt_come_back_counts_as_other_and_stops_it
+    api, calls = today(open_submission: true, open_items: [nil])
+    err = assert_raises(AscRelease::Failure) { run_with(api, ALL5) }
+    assert_match(/already holds 1 other item/, err.message)
+    refute(calls.any? { |m, p, _| m != "get" && p.start_with?("/v1/reviewSubmission") })
+    read = calls.find { |m, p, _| m == "get" && p.start_with?("/v1/reviewSubmissions/SECRET-OPEN/items") }
+    assert_equal "/v1/reviewSubmissions/SECRET-OPEN/items?include=appStoreVersion,inAppPurchaseVersion,subscriptionVersion", read[1]
   end
 
   def test_an_open_submission_holding_another_products_version_stops_it

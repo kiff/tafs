@@ -1809,8 +1809,8 @@ canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
   - its latest version `PREPARE_FOR_SUBMISSION`;
   - on that version, localizations, each with a name and a description;
   - a review screenshot `COMPLETE` (on the product, not the version);
-  - a price (a price schedule for a pack);
-  - availability;
+  - a price (for a pack, a price schedule that holds one);
+  - availability in at least one territory;
   - for a subscription, its group's localizations.
 
   Any read that fails or answers something else stops the run before anything is written. So does a product whose latest
@@ -1819,6 +1819,9 @@ canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
   `subscriptionSubmissions` are never called. After the submit, the run fails unless each named version reads back
   `WAITING_FOR_REVIEW` or `IN_REVIEW`. If a run stopped after adding items and before submitting, a re-run naming the
   same products takes the open submission as it is (those versions read `READY_FOR_REVIEW`) and adds only what's missing.
+  The open submission's items are read with `include=appStoreVersion,inAppPurchaseVersion,subscriptionVersion`, since App
+  Store Connect sends an item's target only when it's named there. An item whose target doesn't come back counts as another
+  item and stops the run.
 - **`submit`:** a staged version (`PREPARE_FOR_SUBMISSION`, with a build) gets `releaseType: MANUAL`, read back before anything
   else (a version that doesn't read MANUAL is never submitted), then goes into a new review submission, or the open one
   if it holds nothing, or this version alone; an open one holding anything else stops the run, since it would go to review too.

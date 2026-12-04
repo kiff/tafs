@@ -29,7 +29,7 @@
 # submit   new products go in with the version, subscriptions and in-app purchases (the credit packs) alike: each product id
 #          named must have its latest version PREPARE_FOR_SUBMISSION (Apple's version model: the product's own state field
 #          is the deprecated one and neither passes nor fails it), with what review needs: a localization with a name and a
-#          description on that version, a review screenshot COMPLETE, a price, availability, and for a subscription its
+#          description on that version, a review screenshot COMPLETE, a price, availability in a territory, and for a subscription its
 #          group's localizations. Any read that fails, or a product with any other version state ready but not named, stops
 #          the run before anything is written (a version never goes without a product it sells). Each named product's
 #          version goes in as a review submission item with the app version, in the one submission.
@@ -120,7 +120,8 @@ module AscRelease
       has_this = false
       held = nil
       if sub
-        items = api.("get", "/v1/reviewSubmissions/#{sub["id"]}/items", "the open submission's items")[1]["data"] || []
+        # App Store Connect sends an item's target only for what include names (all three are in its list for this call).
+        items = api.("get", "/v1/reviewSubmissions/#{sub["id"]}/items?include=#{ITEM_TARGETS.join(",")}", "the open submission's items")[1]["data"] || []
         # This version, or a named product's version a run before this one added: anything else stops it.
         ours = [v["id"]] + subs.values.map { |p| p[:version] }
         others = items.reject { |i| ours.include?(item_target(i)) }
@@ -252,10 +253,14 @@ module AscRelease
   # (the open submission may then hold nothing but this app version and the named products' versions).
   ADDED_VERSION = "READY_FOR_REVIEW"
 
-  # The id an open submission's item points at: an app version or a product's version.
+  # What an open submission's item can point at that a run takes as its own.
+  ITEM_TARGETS = %w[appStoreVersion inAppPurchaseVersion subscriptionVersion].freeze
+
+  # The id an open submission's item points at: an app version or a product's version; nil for anything else, or an item
+  # whose target didn't come back, which then counts as another item and stops the run.
   def item_target(item)
     rels = item["relationships"] || {}
-    %w[appStoreVersion inAppPurchaseVersion subscriptionVersion].each do |r|
+    ITEM_TARGETS.each do |r|
       id = rels.dig(r, "data", "id")
       return id if id
     end
@@ -322,8 +327,8 @@ module AscRelease
     if kind == :subscription
       prices = api.("get", "/v1/subscriptions/#{id}/prices?limit=1", "#{product}'s prices")[1]["data"] || []
       missing << "a price" if prices.empty?
-      avail = api.("get", "/v1/subscriptions/#{id}/subscriptionAvailability", "#{product}'s availability", nil, [404])[1]["data"]
-      missing << "its availability" unless avail.is_a?(Hash)
+      avail = api.("get", "/v1/subscriptions/#{id}/subscriptionAvailability?include=availableTerritories&limit[availableTerritories]=1", "#{product}'s availability", nil, [404])[1]
+      missing << "its availability in a territory" unless territories?(avail)
       if group
         names = api.("get", "/v1/subscriptionGroups/#{group}/subscriptionGroupLocalizations?limit=200", "#{product}'s group localizations")[1]["data"] || []
         missing << "a localization of its subscription group" if names.empty?
@@ -331,12 +336,20 @@ module AscRelease
         missing << "its subscription group"
       end
     else
-      schedule = api.("get", "/v2/inAppPurchases/#{id}/iapPriceSchedule", "#{product}'s price schedule", nil, [404])[1]["data"]
-      missing << "a price schedule" unless schedule.is_a?(Hash)
-      avail = api.("get", "/v2/inAppPurchases/#{id}/inAppPurchaseAvailability", "#{product}'s availability", nil, [404])[1]["data"]
-      missing << "its availability" unless avail.is_a?(Hash)
+      # A schedule counts only when it holds a price: one it sets by hand or one Apple works out from it.
+      schedule = api.("get", "/v2/inAppPurchases/#{id}/iapPriceSchedule?include=manualPrices,automaticPrices&limit[manualPrices]=1&limit[automaticPrices]=1",
+                      "#{product}'s price schedule", nil, [404])[1]
+      priced = schedule["data"].is_a?(Hash) && (schedule["included"] || []).any? { |i| i["type"] == "inAppPurchasePrices" }
+      missing << "a price schedule with a price" unless priced
+      avail = api.("get", "/v2/inAppPurchases/#{id}/inAppPurchaseAvailability?include=availableTerritories&limit[availableTerritories]=1", "#{product}'s availability", nil, [404])[1]
+      missing << "its availability in a territory" unless territories?(avail)
     end
     missing
+  end
+
+  # Whether an availability read names at least one territory: its object came back and it includes one.
+  def territories?(answer)
+    answer["data"].is_a?(Hash) && (answer["included"] || []).any? { |i| i["type"] == "territories" }
   end
 
   # The products named, each {product => {kind:, id:, version:}}. A product is ready when its latest version is
