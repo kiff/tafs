@@ -3368,7 +3368,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     // A run's line before its tool calls (one short line, which its calls follow) is shown on the live line
     // while the run goes, never as a message: the run's work, on its next message, holds it (docs/chat.md).
     const lines = preToolLines(r.events);
-    for (const id of wordsOnRefusedCards(r.events)) lines.add(id);
+    for (const id of wordsOverAnsweredCards(r.events)) lines.add(id);
     // Each run's work, shown once, on its first message (the 845 test): when the run started,
     // the tools it called, in order, and when it last wrote. The app's live block sits there too,
     // under the owner's message, so it folds in place when the run ends. A run that paused on a
@@ -8999,27 +8999,36 @@ export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; k
 }
 
 /**
- * What Coach wrote, by `<run>.<seq>`, while an approval card waited that tafs cloud's check then answered "failed: …":
- * the run's words after the card and before that answer. Written while Coach took the card to stand ("I'm waiting for
- * your approval"), they are false once the draft is refused, most often before the card was ever drawn (precheck); Coach
- * hears the refusal and drafts again (a phone test, 25 Nov: "I'm waiting for you to approve" over a card refused at
- * once, and no Approve anywhere). Words after any other answer, or after a card that's still open, stay.
+ * What Coach wrote, by `<run>.<seq>`, over a card the person then answered: the run's words after the card and before its
+ * answer, once that answer came, whatever it was. Coach says nothing after showing any card (`draft-the-card@49`), so a
+ * line written there restates the card, and once the card is answered it is false: "I'm waiting for you to approve" over
+ * a draft tafs cloud's check refused before the card was ever drawn (a phone test, 25 Nov: that line and no Approve
+ * anywhere), or "I'm waiting for One-line summary to be set up." under the set-up card the owner had just approved (an
+ * Android test, 4 Dec). Every card the person answers counts (`ANSWERABLE`: confirm, questions, approval, sign-in). Words
+ * over a card still open stay, and so do words before the card or after its answer. Structural, so in every language.
  */
-export function wordsOnRefusedCards(events: ReadonlyArray<{ run: string; seq: number; kind: string; body?: unknown }>): Set<string> {
+export function wordsOverAnsweredCards(events: ReadonlyArray<{ run: string; seq: number; kind: string; body?: unknown }>): Set<string> {
   const out = new Set<string>();
-  const open = new Map<string, { card: string; said: string[] }>(); // run → the approval card it waits on, and its words since
+  // run → the cards it shows that wait for an answer, and its words since the first of them
+  const open = new Map<string, { cards: Set<string>; said: string[] }>();
   for (const e of events) {
-    const b = (e.body ?? {}) as { type?: unknown; id?: unknown; answer?: unknown; text?: unknown };
-    if (e.kind === "component" && b.type === "approval" && typeof b.id === "string") {
-      open.set(e.run, { card: b.id, said: [] });
+    const b = (e.body ?? {}) as { type?: unknown; id?: unknown; text?: unknown };
+    if (e.kind === "component" && typeof b.type === "string" && ANSWERABLE.includes(b.type) && typeof b.id === "string") {
+      const waiting = open.get(e.run) ?? { cards: new Set<string>(), said: [] };
+      waiting.cards.add(b.id);
+      open.set(e.run, waiting);
       continue;
     }
     const waiting = open.get(e.run);
     if (!waiting) continue;
     if (e.kind === "agent_message" && typeof b.text === "string" && b.text.trim()) waiting.said.push(`${e.run}.${e.seq}`);
-    else if (e.kind === "answered" && b.id === waiting.card) {
-      if (typeof b.answer === "string" && b.answer.startsWith("failed:")) for (const id of waiting.said) out.add(id);
-      open.delete(e.run);
+    else if (e.kind === "answered" && typeof b.id === "string" && waiting.cards.has(b.id)) {
+      // Answered: every line said over it is out, and so is each line over another card of the run still open, which it
+      // also came after. What the run says after the answer is its own.
+      for (const id of waiting.said) out.add(id);
+      waiting.said = [];
+      waiting.cards.delete(b.id);
+      if (!waiting.cards.size) open.delete(e.run);
     }
   }
   return out;

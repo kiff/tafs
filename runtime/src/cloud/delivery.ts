@@ -22,6 +22,8 @@ import { HANDOFF_HEADING, NOTHING_TO_HAND, type VendorPlace } from "./places.js"
 import { type Device, deviceLang, type PushStore, type Sender, sendNotification } from "./push.js";
 import { stepWhyKey, type StepWhys, whyOf } from "./steps.js";
 import { requestOf, whenIn } from "./work.js";
+import { PAY_SOURCE_KIND } from "./payoutcome.js";
+import { handoffSource, isHandoffSource, isRetrySource, retrySource } from "./runsource.js";
 import { type Lang, type Words, wordsIn } from "./words/index.js";
 
 /** `none`: a hand-off the taf had nothing for, or one tafs cloud stopped because the receiving taf already had the work. Calm: nothing is owed. */
@@ -140,6 +142,10 @@ export const deliveryKeys = {
   retrying: () => "deliveries-retrying",
   /** A taf's hand-offs the receiving taf didn't finish: what its Needs you counts. */
   dead: (tenant: string, taf: string) => `${tenant}#handoffs-dead#${taf}`,
+  /** Which taf and run handed a receiving run its work, by the receiving run's source (runsource.ts handoffSource). */
+  handoffLink: (tenant: string, source: string) => `${tenant}#handoff-link#${source}`,
+  /** Which run and place a retry's run retries, by its source (runsource.ts retrySource). */
+  retryLink: (tenant: string, source: string) => `${tenant}#retry-link#${source}`,
   /** How many hand-offs in a row the receiving taf did nothing with, for one place. */
   nothing: (tenant: string, taf: string, key: string) => `${tenant}#handoffs-nothing#${taf}#${key}`,
 };
@@ -294,13 +300,13 @@ export async function deliveriesOf(store: CoachStore, tenant: string, taf: strin
  */
 export async function settleRuns(ctx: DeliveryContext, tenant: string, taf: Taf, runs: Run[], act = true): Promise<void> {
   const places = taf.actionResults ?? [];
-  if (!places.length && !runs.some((r) => r.source?.startsWith("delivery:"))) return;
+  if (!places.length && !runs.some((r) => isRetrySource(r.source))) return;
   for (const r of runs.slice(0, DELIVERY.recentRuns)) {
     // A retry's run is settled however it ended: one that failed or was stopped delivered nothing.
-    if (r.source?.startsWith("delivery:")) { if (over(r)) await settleRetry(ctx, tenant, taf, r).catch((err) => console.error("delivery retry not settled:", err instanceof Error ? err.message : "error")); continue; }
+    if (isRetrySource(r.source)) { if (over(r)) await settleRetry(ctx, tenant, taf, r).catch((err) => console.error("delivery retry not settled:", err instanceof Error ? err.message : "error")); continue; }
     if (!ended(r)) continue;
     // A pay's outcome turn (payoutcome.ts) says a line in its chat, offered no tool: it delivers nothing anywhere.
-    if (r.source?.startsWith("pay:")) continue;
+    if (r.source?.startsWith(`${PAY_SOURCE_KIND}.`)) continue;
     const key = deliveryKeys.run(tenant, taf.id, r.id);
     let rd = (await ctx.store.get(key)) as RunDeliveries | undefined;
     if (!rd) {
@@ -361,6 +367,18 @@ async function settleRun(ctx: DeliveryContext, tenant: string, taf: Taf, r: Run,
   return out;
 }
 
+/** Which taf and run handed a receiving run its work (deliveryKeys.handoffLink). */
+interface HandoffLink {
+  taf: string;
+  run: string;
+}
+
+/** Which run and place a retry's run retries (deliveryKeys.retryLink). */
+interface RetryLink {
+  run: string;
+  key: string;
+}
+
 /** Where a run's work has been: the tafs it came through, oldest first, and how many times it was handed. */
 interface Chain {
   tafs: string[];
@@ -368,21 +386,23 @@ interface Chain {
 }
 
 /**
- * The tafs a run's work came through before this one, read from each run's `source` in kiff/agents'
- * record (`handoff:<taf>:<run>`), back to the run nobody handed, or as far as DELIVERY.maxHops. A run
- * before it that is gone leaves how far the work came unknown: it counts as the limit, so the work
- * goes no further. Any other failure to read is thrown, and the run is settled on a later read.
+ * The tafs a run's work came through before this one: each run's `source` in kiff/agents' record is a hand-off's
+ * (runsource.ts handoffSource), and tafs cloud's link for it names the taf and run that handed it, back to the run nobody
+ * handed, or as far as DELIVERY.maxHops. A run before it that is gone, or a link that is, leaves how far the work came
+ * unknown: it counts as the limit, so the work goes no further. Any other failure to read is thrown, and the run is
+ * settled on a later read.
  */
 async function chainOf(ctx: DeliveryContext, tenant: string, r: Run): Promise<Chain> {
   const tafs: string[] = [];
   let source = r.source;
   for (;;) {
-    const m = /^handoff:([^:]+):(.+)$/.exec(source ?? "");
-    if (!m) return { tafs, hops: tafs.length };
-    tafs.unshift(m[1]!);
+    if (!isHandoffSource(source)) return { tafs, hops: tafs.length };
+    const link = (await ctx.store.get(deliveryKeys.handoffLink(tenant, source!))) as HandoffLink | undefined;
+    if (!link || typeof link.taf !== "string" || typeof link.run !== "string") return { tafs, hops: DELIVERY.maxHops };
+    tafs.unshift(link.taf);
     if (tafs.length >= DELIVERY.maxHops) return { tafs, hops: tafs.length };
     try {
-      source = (await ctx.agents.getRun(tenant, m[1]!, m[2]!)).source;
+      source = (await ctx.agents.getRun(tenant, link.taf, link.run)).source;
     } catch (err) {
       if (err instanceof AgentsError && err.status === 404) return { tafs, hops: DELIVERY.maxHops };
       throw err;
@@ -448,8 +468,15 @@ async function handOff(ctx: DeliveryContext, tenant: string, taf: Taf, r: Run, p
   if (chain && chain.hops >= DELIVERY.maxHops) return { ...base, state: "not_sent", why: DELIVERY_WORDS.tooFar };
   const to = await ctx.tafs.get(tenant, p.taf);
   if (!to || to.removing || to.job === "setup") return { ...base, state: "not_sent", why: DELIVERY_WORDS.tafGone };
+  // kiff/agents takes a run's source only as 1 to 64 of a-z, 0-9, '.', '_' and '-' (runsource.ts): the source names the
+  // taf and hashes the hand-off, and the link says which run handed it, written before the run can start. No link, no run:
+  // a receiving run whose chain can't be read would go no further anyway.
+  const dedupKey = `handoff:${r.id}:${key}${again ? `:again:${again}` : ""}`;
+  const source = handoffSource(taf.id, dedupKey);
+  const linked = await ctx.store.put(deliveryKeys.handoffLink(tenant, source), { taf: taf.id, run: r.id } satisfies HandoffLink, kept(ctx)).then(() => true, () => false);
+  if (!linked) return { ...base, state: "not_sent", why: HANDOFF_FAILED };
   try {
-    const run = await ctx.agents.startRun(tenant, to.id, DELIVERY_WORDS.handoffTask(taf.name, text, handoffFence()), { source: `handoff:${taf.id}:${r.id}`, dedupKey: `handoff:${r.id}:${key}${again ? `:again:${again}` : ""}` });
+    const run = await ctx.agents.startRun(tenant, to.id, DELIVERY_WORDS.handoffTask(taf.name, text, handoffFence()), { source, dedupKey });
     return { ...base, name: to.name, state: "handed", handed_run: run.id, ...(fromRecord ? { from_record: fromRecord } : {}) };
   } catch (err) {
     return { ...base, state: "not_sent", why: err instanceof Error && err.message ? err.message : HANDOFF_FAILED };
@@ -609,7 +636,12 @@ async function forgetDead(ctx: DeliveryContext, tenant: string, taf: string, run
 async function startRetry(ctx: DeliveryContext, tenant: string, taf: Taf, original: Run, d: Delivery): Promise<string | undefined> {
   const action = d.key.slice(d.key.indexOf(":") + 1);
   try {
-    const run = await ctx.agents.startRun(tenant, taf.id, DELIVERY_WORDS.retryTask(action, (original.output ?? "").slice(0, DELIVERY.maxText), handoffFence()), { source: `delivery:${original.id}:${d.key}` });
+    // A source reaches kiff/agents only with a dedup key, one per try, and in its rule (runsource.ts); the link says which
+    // run and place it retries, written before the run can start.
+    const source = retrySource(original.id, d.key);
+    await ctx.store.put(deliveryKeys.retryLink(tenant, source), { run: original.id, key: d.key } satisfies RetryLink, kept(ctx));
+    const run = await ctx.agents.startRun(tenant, taf.id, DELIVERY_WORDS.retryTask(action, (original.output ?? "").slice(0, DELIVERY.maxText), handoffFence()),
+      { source, dedupKey: `${source}:try:${d.tries + 1}` });
     d.tries += 1;
     delete d.next_at;
     await rememberRetrying(ctx, tenant, taf.id, original.id);
@@ -622,9 +654,10 @@ async function startRetry(ctx: DeliveryContext, tenant: string, taf: Taf, origin
 
 /** A retry's run ended: the place it retried is delivered, or not, and the managers hear once. */
 async function settleRetry(ctx: DeliveryContext, tenant: string, taf: Taf, r: Run): Promise<void> {
-  const m = /^delivery:([^:]+):(.+)$/.exec(r.source ?? "");
-  if (!m) return;
-  const [, original, key] = m;
+  if (!isRetrySource(r.source)) return;
+  const link = (await ctx.store.get(deliveryKeys.retryLink(tenant, r.source!))) as RetryLink | undefined;
+  if (!link || typeof link.run !== "string" || typeof link.key !== "string") return;
+  const { run: original, key } = link;
   const runKey = deliveryKeys.run(tenant, taf.id, original!);
   const rd = (await ctx.store.get(runKey)) as RunDeliveries | undefined;
   const d = rd?.places.find((x) => x.key === key);

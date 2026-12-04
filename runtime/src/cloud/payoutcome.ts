@@ -17,6 +17,7 @@
  * sweep tries again. Nothing here retries, re-sends or re-opens a pay.
  */
 import type { PayView, Run } from "./agents.js";
+import { idSource } from "./runsource.js";
 import { isCheckoutPay } from "./rules.js";
 import type { Lang } from "./words/index.js";
 
@@ -487,10 +488,17 @@ export function payLineIn(input: string): string | undefined {
   }
 }
 
-/** The run source a pay's turn carries, which the chat checks before it shows the turn's line: only the sweep sets it. */
+/**
+ * The run source a pay's turn carries, which the chat checks before it shows the turn's line: only the sweep sets it. It's
+ * `pay.` and a hash of the proposal (runsource.ts), never the proposal itself: kiff/agents refuses a source outside 1 to 64
+ * of a-z, 0-9, '.', '_' and '-', and until 4 Dec `pay:{proposal}` had every pay's turn refused, so no outcome was said.
+ */
 export function paySource(proposal: string): string {
-  return `pay:${proposal}`;
+  return idSource(PAY_SOURCE_KIND, proposal);
 }
+
+/** The kind every pay turn's source starts with (`pay.`), which the deliveries sweep leaves alone. */
+export const PAY_SOURCE_KIND = "pay";
 
 /** The proposal a pay turn's input names, or undefined for any other input. */
 export function payProposalIn(input: string): string | undefined {
