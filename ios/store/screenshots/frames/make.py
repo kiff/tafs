@@ -98,8 +98,8 @@ document.fonts.ready.then(() => {
 });
 </script>"""
 
-# The words: the owner-signed English, and legal-i18n's FR/DE (shot 1 is the D
-# lines). Captions only: the app in each capture speaks for itself.
+# The words: the approved English, French and German lines. Captions only: the app in each
+# capture speaks for itself.
 WORDS = {
     "en": {
         1: ("Go home on time. <em>The agents stay late.</em>", "BYE!", "your yes still decides"),
@@ -205,7 +205,7 @@ def page(kind, W, H, look, body, lang):
 <body data-kind="{kind}">{body}{FIT}</body></html>"""
 
 
-# Shot 5's sticker once the Chrome fix is published (legal-i18n's lines).
+# Shot 5's sticker once the Chrome fix is published.
 AFTER_CHROME = {"en": "it never sees your passwords", "fr": "ne voit jamais vos mots de passe",
                 "de": "sieht nie deine Passw\u00f6rter"}
 LOCALES = {"en": "en-US", "fr": "fr-FR", "de": "de-DE"}
