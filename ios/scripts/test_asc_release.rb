@@ -14,7 +14,7 @@ class AscReleaseTest < Minitest::Test
   # A fake App Store Connect: answers by "method path", records every call, and lets a test change a version's state.
   # subs and iaps: {product id => its latest version's state}; the product's own state reads MISSING_METADATA throughout, as
   # Apple's does for a complete new product (the deprecated field). gaps: {product id => [what its reads leave out]}.
-  def fake(state:, release_type: "AFTER_APPROVAL", build: true, open_submission: false, open_items: [], keeps_type: true, subs: {}, hidden: 0, sub_after: "WAITING_FOR_REVIEW", iaps: {}, iap_more: false, gaps: {}, versions: {}, url_gaps: {})
+  def fake(state:, release_type: "AFTER_APPROVAL", build: true, open_submission: false, open_items: [], keeps_type: true, subs: {}, hidden: 0, sub_after: "WAITING_FOR_REVIEW", iaps: {}, iap_more: false, gaps: {}, versions: {}, url_gaps: {}, pre: {})
     calls = []
     v = { "release" => release_type, "state" => state }
     vstate = subs.merge(iaps)
@@ -52,13 +52,40 @@ class AscReleaseTest < Minitest::Test
       when "get #{APP}" then [200, { "data" => [{ "id" => "SECRET-APP" }] }]
       when "get #{VERSION}" then [200, { "data" => [{ "id" => "SECRET-V", "attributes" => { "appStoreState" => v["state"] } }] }]
       when "get /v1/appStoreVersions/SECRET-V/appStoreVersionLocalizations?limit=50"
-        [200, { "data" => %w[en-US de-DE fr-FR].map { |l| { "id" => "SECRET-VL-#{l}", "attributes" => { "locale" => l, "supportUrl" => url_gaps.fetch(:support, []).include?(l) ? nil : "https://kiff.dev/tafs/support" } } } }]
+        [200, { "data" => %w[en-US de-DE fr-FR].map do |l|
+          a = { "locale" => l, "supportUrl" => url_gaps.fetch(:support, []).include?(l) ? nil : "https://kiff.dev/tafs/support",
+                "description" => "Tafs work for you.", "keywords" => "tasks,agents", "whatsNew" => "Plus and Max." }
+          pre.fetch(:version_blank, {}).each { |attr, locs| a[attr] = "" if locs.include?(l) }
+          { "id" => "SECRET-VL-#{l}", "attributes" => a }
+        end }]
       when "get /v1/apps/SECRET-APP/appInfos"
         [200, { "data" => [{ "id" => "SECRET-I0", "attributes" => { "state" => "READY_FOR_DISTRIBUTION" } }, { "id" => "SECRET-I", "attributes" => { "state" => "PREPARE_FOR_SUBMISSION" } }] }]
       when "get /v1/appInfos/SECRET-I/appInfoLocalizations?limit=50"
-        [200, { "data" => %w[en-US de-DE fr-FR].map { |l| { "id" => "SECRET-IL-#{l}", "attributes" => { "locale" => l, "privacyPolicyUrl" => url_gaps.fetch(:privacy, []).include?(l) ? "" : "https://kiff.dev/tafs/privacy" } } } }]
+        [200, { "data" => %w[en-US de-DE fr-FR].map do |l|
+          a = { "locale" => l, "name" => "tafs", "privacyPolicyUrl" => url_gaps.fetch(:privacy, []).include?(l) ? "" : "https://kiff.dev/tafs/privacy" }
+          a["name"] = nil if pre.fetch(:no_name, []).include?(l)
+          { "id" => "SECRET-IL-#{l}", "attributes" => a }
+        end }]
+      when "get /v1/appInfos/SECRET-I/ageRatingDeclaration"
+        next [404, { "errors" => [{ "code" => "NOT_FOUND" }] }] if pre[:no_rating]
+        answers = AscRelease::AGE_RATING_ANSWERS.to_h { |q| [q, q.match?(/gambling\z|unrestrictedWebAccess/) ? false : "NONE"] }
+        answers.merge!("contests" => "INFREQUENT_OR_MILD", "kidsAgeBand" => nil, "ageRatingOverride" => nil)
+        (pre[:unanswered] || []).each { |q| answers[q] = nil }
+        [200, { "data" => { "type" => "ageRatingDeclarations", "id" => "SECRET-AR", "attributes" => answers } }]
+      when "get /v1/appStoreVersionLocalizations/SECRET-VL-en-US/appScreenshotSets?include=appScreenshots&limit=50&limit[appScreenshots]=50"
+        types = %w[APP_IPHONE_67 APP_IPAD_PRO_3GEN_129] - (pre[:no_shots] || [])
+        sets = types.map { |t| { "type" => "appScreenshotSets", "id" => "SECRET-SS-#{t}", "attributes" => { "screenshotDisplayType" => t },
+                                 "relationships" => { "appScreenshots" => { "data" => [{ "type" => "appScreenshots", "id" => "SECRET-SH-#{t}" }] } } } }
+        inc = types.map { |t| { "type" => "appScreenshots", "id" => "SECRET-SH-#{t}", "attributes" => { "assetDeliveryState" => { "state" => pre[:processing] == t ? "UPLOAD_COMPLETE" : "COMPLETE" } } } }
+        [200, { "data" => sets, "included" => inc }]
+      when "get /v1/appStoreVersions/SECRET-V/appStoreReviewDetail"
+        next [404, { "errors" => [{ "code" => "NOT_FOUND" }] }] if pre[:no_review]
+        a = { "contactFirstName" => "Alex", "contactLastName" => "Doe", "contactEmail" => "review@example.com", "contactPhone" => "+33 1 23 45 67 89",
+              "demoAccountRequired" => true, "demoAccountName" => "apple@example.com", "demoAccountPassword" => "x", "notes" => "Sign in." }
+        (pre[:review_blank] || []).each { |k| a[k] = "" }
+        [200, { "data" => { "type" => "appStoreReviewDetails", "id" => "SECRET-RD", "attributes" => a } }]
       when "get /v1/appStoreVersions/SECRET-V/build"
-        build ? [200, { "data" => { "id" => "SECRET-B", "attributes" => { "version" => "4792" } } }] : [200, { "data" => nil }]
+        build ? [200, { "data" => { "id" => "SECRET-B", "attributes" => { "version" => "4792", "usesNonExemptEncryption" => pre[:no_export] ? nil : false } } }] : [200, { "data" => nil }]
       when "patch /v1/appStoreVersions/SECRET-V"
         v["release"] = body[:data][:attributes][:releaseType] if keeps_type
         [200, {}]
@@ -152,8 +179,51 @@ class AscReleaseTest < Minitest::Test
   def test_submit_names_each_language_missing_a_url_before_any_write
     api, calls = fake(state: "PREPARE_FOR_SUBMISSION", url_gaps: { support: %w[fr-FR de-DE], privacy: %w[de-DE] })
     err = assert_raises(AscRelease::Failure) { run_it(api, "submit") }
-    assert_equal "iPhone and iPad 1.1 would be refused for no support URL in de-DE, fr-FR; no privacy policy URL in de-DE (run listing to copy en-US's): nothing was submitted", err.message
+    assert_equal "iPhone and iPad 1.1 would be refused, preflight: no support URL in de-DE, fr-FR; no privacy policy URL in de-DE: nothing was submitted", err.message
     assert_equal ["get"], calls.map(&:first).uniq
+  end
+
+  # The preflight names, all at once and before any write, everything App Review would refuse 1.1 for.
+  def test_the_preflight_names_each_gap_before_any_write
+    { { version_blank: { "description" => %w[fr-FR], "keywords" => %w[de-DE fr-FR] } } => "no description in fr-FR; no keywords in de-DE, fr-FR",
+      { version_blank: { "whatsNew" => %w[de-DE] } } => "no What's New in de-DE",
+      { no_name: %w[fr-FR] } => "no name in fr-FR",
+      { no_rating: true } => "no age rating",
+      { unanswered: %w[gambling violenceRealistic] } => "the age rating unanswered: gambling, violenceRealistic",
+      { no_shots: %w[APP_IPAD_PRO_3GEN_129] } => "no APP_IPAD_PRO_3GEN_129 screenshots in en-US",
+      { processing: "APP_IPHONE_67" } => "APP_IPHONE_67 screenshots not all COMPLETE in en-US",
+      { no_review: true } => "no App Review details",
+      { review_blank: %w[contactPhone] } => "App Review's contact lacks contactPhone",
+      { review_blank: %w[demoAccountPassword] } => "App Review's demo account lacks demoAccountPassword",
+      { no_export: true } => "the build's export compliance unanswered" }.each do |pre, said|
+      api, calls = fake(state: "PREPARE_FOR_SUBMISSION", pre: pre)
+      err = assert_raises(AscRelease::Failure) { run_it(api, "submit") }
+      assert_equal "iPhone and iPad 1.1 would be refused, preflight: #{said}: nothing was submitted", err.message, pre.inspect
+      assert_equal ["get"], calls.map(&:first).uniq, "nothing written for #{pre.inspect}"
+      refute_match(/SECRET|review@example|apple@example/, err.message)
+    end
+  end
+
+  def test_the_preflight_names_every_gap_in_one_line
+    api, = fake(state: "PREPARE_FOR_SUBMISSION", pre: { no_rating: true, no_export: true, no_name: %w[de-DE] }, url_gaps: { support: %w[fr-FR] })
+    err = assert_raises(AscRelease::Failure) { run_it(api, "submit") }
+    assert_equal "iPhone and iPad 1.1 would be refused, preflight: no support URL in fr-FR; no name in de-DE; no age rating; the build's export compliance unanswered: nothing was submitted", err.message
+  end
+
+  def test_a_first_version_needs_no_whats_new
+    api, = fake(state: "PREPARE_FOR_SUBMISSION", pre: { version_blank: { "whatsNew" => %w[en-US de-DE fr-FR] } })
+    gaps = AscRelease.preflight_submit(api, "SECRET-APP", "IOS", "1.0", "SECRET-V", { "attributes" => { "usesNonExemptEncryption" => false } })
+    assert_empty gaps
+  end
+
+  def test_a_demo_account_isnt_asked_for_when_none_is_needed
+    api, = fake(state: "PREPARE_FOR_SUBMISSION", pre: { review_blank: %w[demoAccountName demoAccountPassword] })
+    review = api.("get", "/v1/appStoreVersions/SECRET-V/appStoreReviewDetail")[1]
+    review["data"]["attributes"]["demoAccountRequired"] = false
+    patched = lambda do |m, path, l = nil, b = nil, ok = []|
+      path == "/v1/appStoreVersions/SECRET-V/appStoreReviewDetail" ? [200, review] : api.(m, path, l, b, ok)
+    end
+    assert_empty AscRelease.preflight_submit(patched, "SECRET-APP", "IOS", "1.1", "SECRET-V", { "attributes" => { "usesNonExemptEncryption" => false } })
   end
 
   def test_submit_sets_manual_reads_it_back_then_submits

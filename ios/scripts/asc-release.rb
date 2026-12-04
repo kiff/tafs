@@ -107,8 +107,8 @@ module AscRelease
       raise Failure, "#{label} is #{state}, not ready to submit (#{SUBMITTABLE.join(" or ")}): nothing was submitted" unless SUBMITTABLE.include?(state)
       build = api.("get", "/v1/appStoreVersions/#{v["id"]}/build", "the version's build", nil, [404])[1]["data"]
       raise Failure, "#{label} has no build attached: nothing was submitted" unless build.is_a?(Hash)
-      gaps = missing_urls(api, app_id, v["id"])
-      raise Failure, "#{label} would be refused for #{gaps.join("; ")} (run listing to copy en-US's): nothing was submitted" unless gaps.empty?
+      gaps = preflight_submit(api, app_id, platform, version, v["id"], build)
+      raise Failure, "#{label} would be refused, preflight: #{gaps.join("; ")}: nothing was submitted" unless gaps.empty?
       subs = new_products(api, app_id, products)
       api.("patch", "/v1/appStoreVersions/#{v["id"]}", "setting manual release",
            { data: { type: "appStoreVersions", id: v["id"], attributes: { releaseType: "MANUAL" } } })
@@ -166,21 +166,87 @@ module AscRelease
   # The language whose support and privacy policy URLs every other language takes.
   URL_SOURCE = "en-US"
 
-  # The languages App Review would refuse the version for: a version localization with no support URL, or an app info
-  # localization (the one going out with this version: editable, else the live one) with no privacy policy URL. Read only.
-  def missing_urls(api, app_id, vid)
+  # The device sets a version's primary language must hold before review, by platform.
+  REQUIRED_SHOTS = { "IOS" => %w[APP_IPHONE_67 APP_IPAD_PRO_3GEN_129], "MAC_OS" => %w[APP_DESKTOP] }.freeze
+  # The age rating questions every app answers (the declaration's long-standing ones): a nil one is unanswered.
+  AGE_RATING_ANSWERS = %w[alcoholTobaccoOrDrugUseOrReferences contests gambling gamblingSimulated horrorOrFearThemes
+                          matureOrSuggestiveThemes medicalOrTreatmentInformation profanityOrCrudeHumor
+                          sexualContentGraphicAndNudity sexualContentOrNudity unrestrictedWebAccess violenceCartoonOrFantasy
+                          violenceRealistic violenceRealisticProlongedGraphicOrSadistic].freeze
+
+  # What App Review would refuse the version for, read before any write and named all at once, so the run stops with
+  # the whole list instead of one refusal at a time from Apple. Read only. Each entry names the field and the languages
+  # or the item that lack it:
+  # - every version localization: a description, keywords and a support URL, and What's New on any version after 1.0;
+  # - every localization of the app info going out with this version (editable, else the live one): a name and a privacy
+  #   policy URL;
+  # - the primary language's screenshots: a set of at least one, all COMPLETE, for each device the platform needs;
+  # - the age rating: every long-standing question answered;
+  # - App Review's details: a contact's name, email and phone, and a demo account's name and password when one is needed;
+  # - the attached build: export compliance answered (usesNonExemptEncryption).
+  # The new products' versions are checked apart, with what's named (new_products).
+  def preflight_submit(api, app_id, platform, version, vid, build)
     gaps = []
+    blank = ->(v) { v.nil? || (v.is_a?(String) && v.strip.empty?) }
+    lacking = lambda do |locs, attr|
+      locs.select { |l| blank.(l.dig("attributes", attr)) }.map { |l| l.dig("attributes", "locale") }.sort
+    end
+    say = ->(what, locales) { gaps << "no #{what} in #{locales.join(", ")}" unless locales.empty? }
+
     vers = api.("get", "/v1/appStoreVersions/#{vid}/appStoreVersionLocalizations?limit=50", "the version's languages")[1]["data"] || []
-    no_support = vers.select { |l| l.dig("attributes", "supportUrl").to_s.strip.empty? }.map { |l| l.dig("attributes", "locale") }
-    gaps << "no support URL in #{no_support.sort.join(", ")}" unless no_support.empty?
+    gaps << "no version localization" if vers.empty?
+    say.("description", lacking.(vers, "description"))
+    say.("keywords", lacking.(vers, "keywords"))
+    say.("support URL", lacking.(vers, "supportUrl"))
+    say.("What's New", lacking.(vers, "whatsNew")) unless version.to_s.match?(/\A1(\.0)*\z/)
+
     infos = api.("get", "/v1/apps/#{app_id}/appInfos", "the app info")[1]["data"] || []
     state = ->(i) { i.dig("attributes", "state") || i.dig("attributes", "appStoreState") }
     info = infos.find { |i| %w[PREPARE_FOR_SUBMISSION DEVELOPER_REJECTED REJECTED].include?(state.(i)) } || infos.first
     if info
       locs = api.("get", "/v1/appInfos/#{info["id"]}/appInfoLocalizations?limit=50", "the app's languages")[1]["data"] || []
-      no_privacy = locs.select { |l| l.dig("attributes", "privacyPolicyUrl").to_s.strip.empty? }.map { |l| l.dig("attributes", "locale") }
-      gaps << "no privacy policy URL in #{no_privacy.sort.join(", ")}" unless no_privacy.empty?
+      say.("name", lacking.(locs, "name"))
+      say.("privacy policy URL", lacking.(locs, "privacyPolicyUrl"))
+      rating = api.("get", "/v1/appInfos/#{info["id"]}/ageRatingDeclaration", "the age rating", nil, [404])[1]["data"]
+      if rating.is_a?(Hash)
+        open_q = AGE_RATING_ANSWERS.select { |q| rating.dig("attributes", q).nil? }
+        gaps << "the age rating unanswered: #{open_q.join(", ")}" unless open_q.empty?
+      else
+        gaps << "no age rating"
+      end
+    else
+      gaps << "no app info"
     end
+
+    primary = vers.find { |l| l.dig("attributes", "locale") == URL_SOURCE } || vers.first
+    if primary
+      sets = api.("get", "/v1/appStoreVersionLocalizations/#{primary["id"]}/appScreenshotSets?include=appScreenshots&limit=50&limit[appScreenshots]=50", "the screenshots")[1]
+      shots = (sets["included"] || []).select { |x| x["type"] == "appScreenshots" }.to_h { |x| [x["id"], x] }
+      by_type = (sets["data"] || []).to_h do |set|
+        ids = (set.dig("relationships", "appScreenshots", "data") || []).map { |r| r["id"] }
+        [set.dig("attributes", "screenshotDisplayType"), ids.map { |i| shots[i] }]
+      end
+      REQUIRED_SHOTS.fetch(platform).each do |type|
+        list = by_type[type] || []
+        if list.empty? then gaps << "no #{type} screenshots in #{primary.dig("attributes", "locale")}"
+        elsif list.any? { |x| x.nil? || x.dig("attributes", "assetDeliveryState", "state") != "COMPLETE" }
+          gaps << "#{type} screenshots not all COMPLETE in #{primary.dig("attributes", "locale")}"
+        end
+      end
+    end
+
+    review = api.("get", "/v1/appStoreVersions/#{vid}/appStoreReviewDetail", "App Review's details", nil, [404])[1]["data"]
+    if review.is_a?(Hash)
+      a = review["attributes"] || {}
+      who = %w[contactFirstName contactLastName contactEmail contactPhone].select { |k| blank.(a[k]) }
+      gaps << "App Review's contact lacks #{who.join(", ")}" unless who.empty?
+      demo = %w[demoAccountName demoAccountPassword].select { |k| blank.(a[k]) }
+      gaps << "App Review's demo account lacks #{demo.join(", ")}" if a["demoAccountRequired"] && !demo.empty?
+    else
+      gaps << "no App Review details"
+    end
+
+    gaps << "the build's export compliance unanswered" if build.dig("attributes", "usesNonExemptEncryption").nil?
     gaps
   end
 

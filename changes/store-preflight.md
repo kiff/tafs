@@ -1,0 +1,1 @@
+- **iPhone, iPad and Mac, App Store releases:** a store submit checks everything App Review needs before it sends anything, the listing in every language, screenshots, age rating, App Review's contact and the build's export compliance, and names every gap at once ([ios-app.md](../docs/ios-app.md)).
