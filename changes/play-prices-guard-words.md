@@ -1,0 +1,1 @@
+- **Play prices:** the dry run no longer stops on its own guard. The script's description named the two calls the guard refuses, and a test now runs that same grep ([android-app.md](docs/android-app.md), "Prices on Play").
