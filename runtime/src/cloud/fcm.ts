@@ -82,6 +82,9 @@ export function fcmMessage(n: Notification, now: Date): { data: Record<string, s
     set("title", str(alert?.title));
     set("body", str(alert?.body));
     set("open", str(p.open));
+    // What a credits warning offers beside the tap (push.ts CREDITS_ACTIONS): Android adds the one action, in its own
+    // words, which opens there. iOS reads the same from the alert's category.
+    set("action_open", str(p.action_open));
     set("taf_id", str(p.taf_id));
     set("hold_id", str(p.hold_id));
     set("request_id", str(p.request_id));

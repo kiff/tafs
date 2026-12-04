@@ -371,6 +371,16 @@ and `openCreditsRun` in `AppModel`); on iPhone and iPad, `CreditsViews.swift`
 **Warnings,** each once a period, by push to the people who manage billing (`billing.manage`) and
 in Plan & usage: at 80% and at 100%. On Solo that's of the period's included credits and packs, on
 Company of the spend limit.
+- **The push's tap** opens Plan & usage (`open: "usage"`).
+- **Its one action** depends on the account's kind, which KIFF sends as the warning's third reason
+  (`reasons: [pct, why, kind]`, why being `""` at 80%):
+  - on Solo, "Add a pack" (category `credits_pack`, `action_open: "packs"`);
+  - on Company, "Raise the limit" (category `credits_limit`, `action_open: "limit"`).
+- **What the phone does:** it registers each category with its action, in its own words. Android
+  reads `action_open` from the data message.
+- **It only opens the screen:** nothing is bought or raised from the alert, and it carries no amount
+  or price. That happens on the screen, as above.
+- **A kind KIFF doesn't send, or one tafs doesn't know,** offers the tap only.
 
 **Raising the spend limit** (Company): KIFF's `PUT /v1/me/usage/limit` with
 `{"raise": true, "from_cents": …}`, where `from_cents` is the limit it raises from, as the balance

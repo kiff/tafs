@@ -1,0 +1,1 @@
+- **The credits warning offers what fits your account.** At 80% and when your tafs wait, the push to whoever manages billing now offers "Add a pack" on Solo or "Raise the limit" on Company, besides opening Plan & usage. It only opens the screen: nothing is bought or raised from the alert. See [accounts](docs/accounts.md).
