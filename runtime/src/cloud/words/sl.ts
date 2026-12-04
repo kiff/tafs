@@ -20,6 +20,9 @@ export const sl: Words = {
   hold_run_ended: "Ta zagon se je že končal, zato se ni zgodilo nič.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Z namestitvijo te različice se je ustavilo tisto, kar je čakalo na vaš odgovor: zadržani klic je bil umaknjen, sporočilo pa se ni izvedlo. Lahko ga pošljete znova.",
+  push_installed_unattended: (taf: string, n: number) => `${taf} je zdaj na različici ${n}`,
+  push_installed_unattended_body: "Namestil jo je Coach: spremenila so se samo navodila, Card ostajajo enake. V 24 urah se lahko vrnete, razen če se prej znova spremeni.",
+  go_back_label: "Vrni nazaj",
   your_step_title: "Vaš korak",
   your_step_done: "Opravljeno",
   your_step_skip: "Preskoči",

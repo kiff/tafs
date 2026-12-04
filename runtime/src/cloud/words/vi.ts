@@ -20,6 +20,9 @@ export const vi: Words = {
   hold_run_ended: "Lượt chạy đó đã kết thúc, nên không có gì được thực hiện.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Việc cài đặt phiên bản này đã dừng việc đang chờ câu trả lời của bạn: lệnh gọi bị giữ đã được rút lại và tin nhắn chưa được thực hiện. Bạn có thể gửi lại.",
+  push_installed_unattended: (taf: string, n: number) => `${taf} đang ở phiên bản ${n}`,
+  push_installed_unattended_body: "Coach đã cài đặt: chỉ hướng dẫn thay đổi, Card vẫn giữ nguyên. Bạn có thể quay lại trong 24 giờ, trừ khi nó lại thay đổi trước đó.",
+  go_back_label: "Quay lại",
   your_step_title: "Bước của bạn",
   your_step_done: "Xong",
   your_step_skip: "Bỏ qua",

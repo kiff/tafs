@@ -18,6 +18,10 @@ export const en = {
   hold_run_ended: "That run had ended, so nothing ran.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Installing this version stopped what was waiting on your answer: its held call was withdrawn and its message wasn't carried out. You can send it again.",
+  // Coach installed a version itself (install line B): only its instructions changed, under the same Cards.
+  push_installed_unattended: (taf: string, n: number) => `${taf} is on version ${n}`,
+  push_installed_unattended_body: "Coach installed it: only its instructions changed, under the same Cards. You can go back for 24 hours, unless it changes again first.",
+  go_back_label: "Go back",
   // "Your step": a step a taf may never take, handed to its owner to finish (docs/api.md, "Your step").
   your_step_title: "Your step",
   your_step_done: "Done",

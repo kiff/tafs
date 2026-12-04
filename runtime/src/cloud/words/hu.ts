@@ -20,6 +20,9 @@ export const hu: Words = {
   hold_run_ended: "Az a futás már véget ért, ezért semmi sem történt.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "A verzió telepítése leállította azt, ami a válaszodra várt: a visszatartott hívást visszavontuk, az üzenet pedig nem futott le. Újra elküldheted.",
+  push_installed_unattended: (taf: string, n: number) => `A(z) ${taf} most a(z) ${n}. verzión fut`,
+  push_installed_unattended_body: "A Coach telepítette: csak az utasítások változtak, a Cardok ugyanazok. 24 órán belül visszaállhatsz, hacsak addig nem változik újra.",
+  go_back_label: "Visszaállás",
   your_step_title: "A te lépésed",
   your_step_done: "Kész",
   your_step_skip: "Kihagyás",
