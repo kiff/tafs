@@ -346,8 +346,59 @@ class AscReleaseTest < Minitest::Test
   end
 
   def test_a_refusal_names_the_step_and_codes_never_the_path
-    err = assert_raises(AscRelease::Failure) { AscRelease.check(409, { "errors" => [{ "code" => "STATE_ERROR", "detail" => "SECRET-V" }] }, "submitting") }
+    err = assert_raises(AscRelease::Failure) { AscRelease.check(409, { "errors" => [{ "code" => "STATE_ERROR" }] }, "submitting") }
     assert_equal "App Store Connect answered 409 at submitting (STATE_ERROR)", err.message
+  end
+
+  # Apple's detail, the field it points at, and the reasons it lists under meta.associatedErrors are said, so a refusal
+  # names what's missing, with every id, number, address, URL and key taken out, in the shape Apple answers a 409 in.
+  def test_a_refusal_says_apples_detail_with_ids_masked
+    data = { "errors" => [{ "id" => "0f1e2d3c-4b5a-6978-8796-a5b4c3d2e1f0", "status" => "409", "code" => "STATE_ERROR.ENTITY_STATE_INVALID",
+                            "title" => "The request entity is not in a valid state.",
+                            "detail" => "appStoreVersions with id '6a1f0c2e-9b7d-4c1a-8e2f-3d4b5c6a7e8f' of app 6822760338 is not in valid state.",
+                            "source" => { "pointer" => "/data/relationships/appStoreVersion" },
+                            "links" => { "see" => "https://appstoreconnect.apple.com/apps/6822760338/appstore" },
+                            "meta" => { "associatedErrors" => { "/v1/appStoreVersions/6a1f0c2e-9b7d-4c1a-8e2f-3d4b5c6a7e8f" => [
+                              { "code" => "ENTITY_ERROR.ATTRIBUTE.REQUIRED", "detail" => "contentRightsDeclaration is required" },
+                              { "code" => "ENTITY_ERROR.RELATIONSHIP.INVALID", "detail" => "Contact dev@example.com, see https://example.com/x?id=1 (key 2X9R4T6Y8U)" },
+                            ] }, "secret" => "hidden-meta" } }] }
+    err = assert_raises(AscRelease::Failure) { AscRelease.check(409, data, "adding the version") }
+    m = err.message
+    assert_match(/\AApp Store Connect answered 409 at adding the version \(STATE_ERROR.ENTITY_STATE_INVALID\): /, m)
+    assert_includes m, "appStoreVersions with id '…' of app … is not in valid state. at /data/relationships/appStoreVersion"
+    assert_includes m, "ENTITY_ERROR.ATTRIBUTE.REQUIRED: contentRightsDeclaration is required"
+    assert_includes m, "ENTITY_ERROR.RELATIONSHIP.INVALID: Contact …, see … (key …)"
+    refute_match(/6a1f0c2e|6822760338|0f1e2d3c|2X9R4T6Y8U|dev@example|https?:|hidden-meta|valid state\.\z.*title|request entity/, m)
+  end
+
+  def test_a_pointer_is_kept_and_line_breaks_go
+    data = { "errors" => [{ "code" => "ENTITY_ERROR.ATTRIBUTE.INVALID", "detail" => "releaseType\ncan't be\tset\u0007 now", "source" => { "pointer" => "/data/attributes/releaseType" } }] }
+    err = assert_raises(AscRelease::Failure) { AscRelease.check(409, data, "setting manual release") }
+    assert_equal "App Store Connect answered 409 at setting manual release (ENTITY_ERROR.ATTRIBUTE.INVALID): releaseType can't be set now at /data/attributes/releaseType", err.message
+  end
+
+  def test_a_phone_number_is_masked_and_a_version_or_build_is_kept
+    assert_equal "Contact phone … is invalid", AscRelease.masked_detail("Contact phone +33 6 12 34 56 78 is invalid")
+    assert_equal "phone … for review", AscRelease.masked_detail("phone (415) 555-0132 for review")
+    assert_equal "version 1.1 (build 5178) is not valid", AscRelease.masked_detail("version 1.1 (build 5178) is not valid")
+  end
+
+  def test_format_characters_go_so_a_detail_cant_reorder_the_line
+    out = AscRelease.masked_detail("evil \u202Etxet\u202C and \u200Bzero")
+    refute_match(/[\u202E\u202C\u200B]/, out)
+    assert_equal "evil txet and zero", out
+  end
+
+  def test_a_long_detail_is_cut_at_300_characters_quickly_and_only_three_errors_are_read
+    long = ("word " * 300) + ("x" * 1000)
+    data = { "errors" => Array.new(5) { |n| { "code" => "X#{n}", "detail" => "#{n} #{long}" } } }
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    err = assert_raises(AscRelease::Failure) { AscRelease.check(400, data, "a step") }
+    assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - started, :<, 0.5
+    parts = err.message.split(": ", 2)[1].split("; ")
+    assert_equal 3, parts.size
+    parts.each { |p| assert_operator p.length, :<=, 300 }
+    assert(parts.all? { |p| p.end_with?("…") })
   end
 
 end
