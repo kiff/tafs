@@ -496,6 +496,36 @@ describe("KIFF's alerts", () => {
     expect((await alert(warning(["50"], "evt_c50"), push, { apns, forward, slots })).status).toBe(400);
   });
 
+  it("offers a pack on Solo and a higher limit on Company beside the tap, by the kind KIFF names, and nothing for a kind it doesn't", async () => {
+    const push = account();
+    const apns = fakeAPNs();
+    const slots = memorySlots();
+    const warning = (reasons: string[], event: string) => JSON.stringify({
+      schema_version: "1", type: "kiff.credits", tenant_id: "t_acme", action: "tafs.credits", entity_id: "2026-11-01T00:00:00Z",
+      entity_type: "credits", outcome: "credits_warning", reasons, decided_at: "2026-11-20T09:00:00Z", event_id: event,
+    });
+    const sent = async (reasons: string[], event: string) => {
+      expect((await alert(warning(reasons, event), push, { apns, slots })).body).toEqual({ sent: 1 });
+      return apns.sent[apns.sent.length - 1]!.n.payload;
+    };
+    // KIFF sends why as "" at 80: the words are the 80% ones, with the offer.
+    const solo = await sent(["80", "", "solo"], "evt_s80");
+    expect(solo).toMatchObject({ aps: { category: "credits_pack", alert: { body: "Your tafs have used 80% of what this period has. Open Plan & usage to see more." } },
+      open: "usage", action_open: "packs" });
+    expect(await sent(["100", "credits_used_up", "solo"], "evt_s100")).toMatchObject({ aps: { category: "credits_pack" }, open: "usage", action_open: "packs", action_label: "Add a pack" });
+    expect(await sent(["100", "limit_reached", "company"], "evt_c100")).toMatchObject({ aps: { category: "credits_limit" }, open: "usage", action_open: "limit", action_label: "Raise the limit" });
+    // No kind (a KIFF from before), or one tafs doesn't know: only the tap, which opens Plan & usage.
+    for (const [reasons, event] of [[["80"], "evt_n80"], [["80", "", "team"], "evt_t80"], [["80", "", "__proto__"], "evt_p80"], [["80", "", "toString"], "evt_ts80"]] as const) {
+      const p = await sent([...reasons], event);
+      expect(p.aps, event).not.toHaveProperty("category");
+      expect(p, event).not.toHaveProperty("action_open");
+      expect(p, event).not.toHaveProperty("action_label");
+      expect(p.open).toBe("usage");
+    }
+    // Only the screen opens: no amount, price or link is in the alert.
+    expect(JSON.stringify(solo)).not.toMatch(/€|\$|http|price|amount/i);
+  });
+
   it("tells the people who answer when a vendor signs a taf's connection out, once, and opens that taf", async () => {
     const push = account();
     const apns = fakeAPNs();

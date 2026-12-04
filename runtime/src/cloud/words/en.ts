@@ -538,6 +538,11 @@ export const en = {
   cr_not_counted_run: "not counted",
   cr_this_period_short: "this period",
   cr_last_period_short: "last period",
+  // Plan & usage's export (GET /v1/usage/credits.csv), offered only to whoever manages billing: its heading, and a row
+  // per period it can export.
+  cr_export: "Export",
+  cr_export_current: "This period",
+  cr_export_previous: "Last period",
   cr_raise_to: (eur: string) => `Raise the spend limit to ${eur}`,
   cr_plan_used_up: (plan: string) => `${plan} · this period's credits and your packs are used`,
   cr_plan_left: (plan: string, credits: string) => `${plan} · ${credits} left this period`,
@@ -601,6 +606,10 @@ export const en = {
   push_pack_body: "Someone on your account asks you for a pack. Open Plan & usage to answer.",
   push_credits_title: "Credits",
   push_waiting_title: "Your tafs are waiting",
+  // The one action a credits warning offers (push.ts CREDITS_ACTIONS), drawn by Android as sent: a pack on Solo, a
+  // higher spend limit on Company. Each only opens Plan & usage there.
+  push_action_pack: "Add a pack",
+  push_action_limit: "Raise the limit",
   push_credits_80: "Your tafs have used 80% of what this period has. Open Plan & usage to see more.",
   push_waiting_limit: "Your tafs are waiting: the spend limit is reached. Open Plan & usage to raise it.",
   push_waiting_used: "Your tafs are waiting: this period's credits are used. Open Plan & usage to see what lets them go on.",

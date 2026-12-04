@@ -322,8 +322,8 @@ export async function receiveAlert(signature: string, raw: string, deps: AlertDe
   if (outcome === CREDITS_WARNING) {
     const reasons = Array.isArray(body.reasons) ? body.reasons.filter((r: unknown): r is string => typeof r === "string") : [];
     const period = typeof body.entity_id === "string" ? body.entity_id : "";
-    if (!eventID || !creditsNotification(reasons[0], reasons[1], period)) throw new PushError(400, "a credits warning names its event, its share and its period");
-    build = (lang) => creditsNotification(reasons[0], reasons[1], period, lang);
+    if (!eventID || !creditsNotification(reasons[0], reasons[1], reasons[2], period)) throw new PushError(400, "a credits warning names its event, its share and its period");
+    build = (lang) => creditsNotification(reasons[0], reasons[1], reasons[2], period, lang);
     // The people who manage billing: a pack, or a raise, is theirs.
     to = (d) => d.addsTasks === true;
   } else if (outcome === CONNECTION_SIGNED_OUT) {
@@ -523,12 +523,26 @@ function requestNotification(requestID: string, kind?: unknown, lang: Lang = "en
 }
 
 /**
+ * What a credits warning offers beside opening Plan & usage, by the account's kind as KIFF names it
+ * (its third reason): a pack on Solo, a higher spend limit on Company. The phone registers each
+ * category with its one action, in its own words, and that action opens `action_open` (Plan &
+ * usage's packs, or its spend limit). Only the screen opens: nothing is bought or raised from the
+ * alert. A kind KIFF doesn't name, or one tafs doesn't know, offers nothing beyond the tap.
+ */
+export const CREDITS_ACTIONS: Readonly<Record<string, { category: string; open: string; label: "push_action_pack" | "push_action_limit" }>> = {
+  solo: { category: "credits_pack", open: "packs", label: "push_action_pack" },
+  company: { category: "credits_limit", open: "limit", label: "push_action_limit" },
+};
+
+/**
  * A credits warning, to the people who manage billing: at 80% of what the period has, and when all
  * of it is used and the tafs wait (KIFF's why: the period's credits, or the spend limit). It opens
- * Plan & usage. Once a period each: its period names it.
+ * Plan & usage, and offers a pack or a raise by the account's kind (CREDITS_ACTIONS). Once a
+ * period each: its period names it.
  */
-function creditsNotification(pct: string | undefined, why: string | undefined, period: string, lang: Lang = "en"): Notification | undefined {
+function creditsNotification(pct: string | undefined, why: string | undefined, kind: string | undefined, period: string, lang: Lang = "en"): Notification | undefined {
   if (!period || (pct !== "80" && pct !== "100")) return undefined;
+  const offer = kind && Object.hasOwn(CREDITS_ACTIONS, kind) ? CREDITS_ACTIONS[kind] : undefined;
   const w = wordsIn(lang);
   const waiting = pct === "100";
   const body = !waiting ? w.push_credits_80 : why === "limit_reached" ? w.push_waiting_limit : w.push_waiting_used;
@@ -539,8 +553,11 @@ function creditsNotification(pct: string | undefined, why: string | undefined, p
         alert: { title: waiting ? w.push_waiting_title : w.push_credits_title, body },
         "thread-id": "credits",
         ...apsFor(levelOf(waiting ? "credits_waiting" : "credits_warning", false)),
+        ...(offer ? { category: offer.category } : {}),
       },
       open: "usage",
+      // Android draws the action's button with these words, in the person's language; iOS has its category's own.
+      ...(offer ? { action_open: offer.open, action_label: w[offer.label] } : {}),
     },
     collapseID: `credits-${pct}-${period}`.slice(0, 64),
   };

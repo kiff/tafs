@@ -8,7 +8,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
-import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, readCreditRuns, readCredits, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
+import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Notify, type KeyedRun, type Requester, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
 import { actionsInForce, activeCards, cardRevisions, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, previewBatchDraft, previewDraft, runGrant, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf } from "./kiff.js";
 import { NotPausedYet, type ReadyRun } from "./forward.js";
@@ -117,6 +117,7 @@ import { chromeBegan, chromeMayCall, chromeOf, chromeRunChats, chromeRunsOf, mar
  *   GET  /v1/usage/ai                   the period's AI use against its bound (kiff/tafs#193)
  *   GET  /v1/usage/credits              the period's credits, read-only, in words (docs/accounts.md, "Credits")
  *   GET  /v1/usage/credits/tafs/{id}    one taf's runs in the period and their credits, a page at a time
+ *   GET  /v1/usage/credits.csv          the period's credits a row per day and taf, as a file, for whoever manages billing
  *   POST /v1/account/delete             erase what tafs cloud and kiff/agents keep for the account (kiff/tafs#185)
  *   GET | POST | DELETE /v1/halt        the whole account's halt: read, halt, resume once KIFF runs again
  *   POST /v1/coach/grant                what the person lets Coach do in one chat {session, mode, hands, tafs?, minutes}, signed with the approval key (docs/coach-grant.md)
@@ -870,6 +871,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   }
   if (parts[1] === "usage" && parts.length === 3 && parts[2] === "ai" && method === "GET") return aiUsage(event, await person(event, deps), deps);
   if (parts[1] === "usage" && parts[2] === "credits" && method === "GET" && parts.length === 3) return usageCredits(event, await person(event, deps), deps);
+  if (parts[1] === "usage" && parts[2] === "credits.csv" && method === "GET" && parts.length === 3) return creditsExport(event, await person(event, deps), deps);
   if (parts[1] === "usage" && parts.length === 3 && parts[2] === "balance" && method === "GET") return usageBalance(event, await person(event, deps), deps);
   if (parts[1] === "usage" && parts[2] === "credits" && method === "GET" && parts.length === 5 && parts[3] === "tafs") {
     return tafCredits(event, await person(event, deps), parts[4] ?? "", deps);
@@ -10725,6 +10727,8 @@ async function usageCredits(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Pro
   const tafs = records.filter((t) => t.job !== SETUP_JOB)
     .map((t) => ({ id: t.id, name: t.name, kiffAgent: t.kiffAgent, opens: !t.removing && listable(access, t.kiffAgent) }));
   const view = creditsView(k, tafs, langOf(event));
+  // The export, offered only to someone its route answers (creditsExport).
+  if (me.capabilities.includes("billing.manage")) view.export = creditsExportOffer(langOf(event));
   if (k.balance && ["solo", "company", "unbounded", "none"].includes(k.balance.kind)) await keepPlan(me.tenantID, k.balance, deps);
   // This period's rows get their pace, once a taf's own runs make one (docs/accounts.md, "Credits").
   if (!previous) {
@@ -10736,6 +10740,35 @@ async function usageCredits(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Pro
     }
   }
   return view;
+}
+
+/**
+ * GET /v1/usage/credits.csv: the period's credits as a file, a row per day (in the account's zone) and taf, Coach's
+ * apart (credits.ts creditsCSV): only for whoever manages billing (`billing.manage`, admins), checked here and by KIFF.
+ * `?period=current` (or none) or `previous`; any other is 400, so an export goes no further back than the screen.
+ */
+async function creditsExport(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<PageResponse> {
+  if (!me.capabilities.includes("billing.manage")) throw new HTTPError(403, "the credits export is for whoever manages the account's billing");
+  const period = new URLSearchParams(event.rawQueryString ?? "").get("period") ?? "";
+  if (period !== "" && period !== "current" && period !== "previous") throw new HTTPError(400, "period is current or previous");
+  const previous = period === "previous";
+  const token = bearer(event);
+  const [k, records, access] = await Promise.all([
+    creditsRead(() => readCreditDays(token, previous, deps.fetch, deps.kiffBase), langOf(event)),
+    deps.tafs.list(me.tenantID),
+    creditsRead(() => readAccess(token, deps.fetch, deps.kiffBase), langOf(event)),
+  ]);
+  // Named as the screen names them (usageCredits): a taf the person doesn't use or oversee goes under "Other tafs".
+  const tafs = records.filter((t) => t.job !== SETUP_JOB)
+    .map((t) => ({ id: t.id, name: t.name, kiffAgent: t.kiffAgent, opens: !t.removing && listable(access, t.kiffAgent) }));
+  // The file's name says its period by its first day, in the account's zone as KIFF counted it.
+  let first = k.period.start.slice(0, 10);
+  try { first = new Intl.DateTimeFormat("en-CA", { timeZone: k.time_zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(k.period.start)); } catch { /* a zone Intl doesn't know: UTC's day */ }
+  first = first.replace(/[^0-9-]/g, "");
+  return new PageResponse({ statusCode: 200, body: creditsCSV(k, tafs, langOf(event)), headers: {
+    "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="tafs-credits-${first}.csv"`,
+    "cache-control": "no-store", "x-content-type-options": "nosniff",
+  } });
 }
 
 /**
