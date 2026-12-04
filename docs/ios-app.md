@@ -1771,8 +1771,10 @@ canned answers (`test_asc_release.rb`, in `ios.yml`'s tests).
 
 - **`prepare`:** makes the version with `releaseType: MANUAL` from the start (or takes one still `PREPARE_FOR_SUBMISSION`),
   attaches the TestFlight build named by its number (`VALID` only), and sets What's New in each locale from
-  `ios/store/whats-new/<version>/<locale>.txt` (App Store Connect's locale codes), then reads all three back. A locale the version
-  has no localization for stops it before any What's New is set. Screenshots stay in App Store Connect.
+  `ios/store/whats-new/<version>/<locale>.txt` (App Store Connect's locale codes), then reads all three back. It writes no new
+  localization: a What's New file for a locale the version has no localization for is left unset, and the log and the run's
+  summary name it (adding a language to the listing is `listing`, a step of its own). A version with none of the files'
+  locales stops it before any What's New is set. Screenshots are `screenshots`, a step of its own.
 - **`screenshots`:** replaces the version's screenshots in each locale named in `locales` (required), from
   `ios/store/screenshots/<version>/<locale>/<device>/NN.png` in file order: `iphone` (6.9", `APP_IPHONE_67`) and `ipad`
   (13", `APP_IPAD_PRO_3GEN_129`) for `IOS`, `mac` (`APP_DESKTOP`) for `MAC_OS`. Only the platform's own folders are read, so a

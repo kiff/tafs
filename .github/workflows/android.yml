@@ -196,8 +196,8 @@ jobs:
     # The emulator's tests wait for a pull request to be ready for review;
     # a draft gets the build and the unit tests only.
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
-    # As the test job: pc-ci when PC_CI is on, only for a same-repository pull request a person opened; never a push to main.
-    runs-on: ${{ vars.PC_CI == 'on' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'kiff/tafs' && github.event.pull_request.user.login != 'dependabot[bot]' && fromJSON('["self-hosted","pc-ci"]') || 'ubuntu-latest' }}
+    # Always GitHub's runners: the emulator doesn't start on pc-ci yet (docs/android-app.md "The PC runner").
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -219,7 +219,8 @@ jobs:
       - run: chmod +x gradlew
       - name: Accept the SDK licences
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-      # GitHub's runner only: pc-ci gives its job /dev/kvm through the kvm group, and has no sudo.
+      # GitHub's runner only: pc-ci gives its job /dev/kvm through the kvm group, and has no sudo. Kept for when the UI shards
+      # go back to pc-ci; today they always run on GitHub's runners.
       - name: Enable KVM
         if: runner.environment == 'github-hosted'
         working-directory: .

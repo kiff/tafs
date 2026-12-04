@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { appSecret } from "../src/cloud/appsecret.js";
+import { picturesKeys } from "../src/cloud/planque-pictures.js";
 
 /** A Secrets Manager stand-in: secrets by region and id, and every read it was asked for. */
 function store(held: Record<string, string>) {
@@ -22,6 +23,20 @@ describe("tafs cloud's one secret", () => {
     expect(JSON.parse((await keys.text("fcm"))!)).toEqual({ client_email: "a@b", private_key: "k" });
     expect(JSON.parse((await keys.text("doors"))!)).toEqual({ email_api_key: "e" });
     expect(s.asked).toEqual(["eu-west-1:tafs"]);
+  });
+
+  it("holds planque's picture keys as one part, one key or two, with no old secret: without it, none", async () => {
+    const one = "k".repeat(40), next = "n".repeat(40);
+    const s = store({ "eu-west-1:tafs": JSON.stringify({ apns: "pem", planque_pictures: [one, next] }) });
+    const keys = appSecret(s.read, { ...oldEnv, TAFS_SECRET_ID: "tafs" }, regions);
+    expect(keys.configured("planque_pictures")).toBe(true);
+    expect(picturesKeys(await keys.text("planque_pictures"))).toEqual([one, next]);
+    const single = appSecret(store({ "eu-west-1:tafs": JSON.stringify({ planque_pictures: one }) }).read, { TAFS_SECRET_ID: "tafs" }, regions);
+    expect(picturesKeys(await single.text("planque_pictures"))).toEqual([one]);
+    const without = appSecret(store({ "eu-west-1:tafs": JSON.stringify({ apns: "pem" }) }).read, { ...oldEnv, TAFS_SECRET_ID: "tafs" }, regions);
+    expect(picturesKeys(await without.text("planque_pictures"))).toEqual([]);
+    // No one secret: it has no old secret to fall back on, so it isn't configured at all.
+    expect(appSecret(s.read, oldEnv, regions).configured("planque_pictures")).toBe(false);
   });
 
   it("falls back to a part's old secret while the one secret lacks it, so the move takes no key away", async () => {

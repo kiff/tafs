@@ -45,7 +45,14 @@ export interface ApprovalGrant {
   unproved?: boolean;
   /** planque's name for the connection, the same in every app: its app and, when known, its account ("Gmail · Demo Shop"). */
   title?: string;
+  /** How the connection is made, as planque says: `browser` for a website connection. */
+  provider?: string;
   request: {
+    /**
+     * A browser connection's sites, and whether it sends the AI pictures of websites (consent version 3): `look` in
+     * planque's hosted browser, `shots` in the owner's Chrome (set by planque, never by an ask).
+     */
+    browser?: { sites?: string[]; look?: boolean; shots?: boolean };
     agent?: string; server?: string; profile?: unknown; tools?: Array<{ tool?: string; name?: string; title?: string; read_only?: boolean; setup_reads?: boolean; fixed_arguments?: Record<string, unknown> | null }>;
     /**
      * A managed connector's request (kiff/planque `ConnectorRequest`): `usual_access` when planque couldn't narrow the app's
@@ -844,6 +851,7 @@ export function approvalWords(lang: Lang = "en") {
     nothingToApprove: w.approval_nothing_new,
     digestMismatch: w.approval_digest_mismatch,
     noGrant: w.approval_no_grant,
+    lookNotConsented: w.approval_look_not_consented,
     removedTafsConnection: w.approval_removed_tafs_connection,
     otherTafsConnection: w.approval_other_tafs_connection,
     earlierConnection: w.approval_earlier_connection,
@@ -1120,6 +1128,11 @@ export interface DecideContext {
    * the Card are signed apart, as before.
    */
   keyAndCards?: boolean;
+  /**
+   * Whether the account's picture yes holds (consent.ts accountPicturesYes): a browser connection that asks to send the
+   * AI pictures of websites (planque's `look`) is approved only then. Unset, or a read that fails, reads as no.
+   */
+  pictures?: () => Promise<boolean>;
   /**
    * Whether a connected grant's added tools with the Card's draft over them are asked as one signature
    * (`tools_and_cards`): on once planque takes the paired approve and declares an addition's tools to KIFF while they wait.
@@ -1530,6 +1543,15 @@ export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise
   if (resumed) return resumed;
   const refused = await agentRefusal(ask, grant, vendor, ctx);
   if (refused) return refused;
+  // A browser connection that takes pictures of websites goes only to an account whose picture yes holds (consent
+  // version 3): the grant carries `look`, the phone signs it, planque offers pictures only under it.
+  // Keyed on the request alone, never on planque's view `provider` (unset in older views, a Telegram grant's own word):
+  // a grant whose request carries any `look` (the hosted browser) or `shots` (the owner's Chrome, whose screenshots
+  // the AI may also see) but a plain false takes pictures, whatever else it says.
+  const takes = (v: unknown) => v !== undefined && v !== false;
+  if ((takes(grant.request.browser?.look) || takes(grant.request.browser?.shots)) && !(await ctx.pictures?.().catch(() => false))) {
+    return { outcome: "answered", answer: `failed: ${W.lookNotConsented}`, note: W.lookNotConsented, code: "look_not_consented" };
+  }
   // The waiting app's approval tapped with no draft, though its connection and the Card go under one approval
   // (splitApproval): never signed apart, whatever the phone showed (a read that drew Approve before the chat's check).
   if (!ask.draft) {

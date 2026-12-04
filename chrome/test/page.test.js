@@ -42,6 +42,9 @@ const SHOP = `<!doctype html><html><head><title>Shop · checkout key sk_live_${"
   <input type="hidden" name="csrf" value="secret-token">
   <select id="size" aria-label="Size"><option>S</option><option>M</option></select>
   <input id="news" type="checkbox" aria-label="Newsletter">
+  <label for="pw2">Show password</label><input id="pw2" type="text" name="userPassword" value="hunter33">
+  <label for="pw3">Your secret</label><input id="pw3" type="password" value="hunter44">
+  <label for="pw4">Mot de passe</label><input id="pw4" type="text" value="hunter55">
   <button type="submit" id="save">Save</button>
 </form>
 <a href="https://shop.example/reset?token=abc123&page=2">Reset</a>
@@ -100,6 +103,18 @@ test("a read names fields, controls and links by ref, and masks every secret", {
   assert.equal(byLabel.Code.kind, "code");
   assert.equal(byLabel.Code.value, undefined, "a one-time code is never read");
   assert.ok(!JSON.stringify(read).includes("hunter22"));
+  // A password shown as text, by its name's word ("userPassword"), and one a "show password" toggle turned to text after a
+  // read saw it as a password: both stay passwords, never read out.
+  assert.equal(byLabel["Show password"].kind, "password");
+  assert.ok(!JSON.stringify(read).includes("hunter33"), "a password shown as text, by its name, is never read");
+  await page.evaluate(() => document.getElementById("pw3").setAttribute("type", "text"));
+  const after = await page.evaluate(() => TafsPage.read());
+  const toggled = after.fields.find((f) => f.label === "Your secret");
+  assert.equal(toggled.kind, "password", "a password toggled to text stays one");
+  assert.ok(!JSON.stringify(after).includes("hunter44"), "a toggled password is never read");
+  // By its label, in another language.
+  assert.equal(after.fields.find((f) => f.label === "Mot de passe").kind, "password");
+  assert.ok(!JSON.stringify(after).includes("hunter55"), "a password labelled in French is never read");
   assert.ok(!JSON.stringify(read).includes("987654"));
   assert.ok(!JSON.stringify(read).includes("secret-token"), "hidden inputs aren't read");
   assert.deepEqual(byLabel.Size.options, ["S", "M"]);
@@ -1232,3 +1247,47 @@ test("after a hand-over, what the person typed stays out of the read inside open
   assert.ok(again.includes("SHADOW-TYPED-BY-PERSON") && again.includes("NESTED-TYPED-BY-PERSON"));
 });
 
+
+test("a password field inside an open shadow root, shown as text after the page read it, stays a password", { skip: !playwright }, async () => {
+  const page = await openHTML(`<div id="host"></div><script>
+    const root = document.getElementById("host").attachShadow({ mode: "open" });
+    root.innerHTML = '<label for="sp">Key</label><input id="sp" type="password" value="hunter66">';
+  </script>`);
+  await page.evaluate(() => document.getElementById("host").shadowRoot.getElementById("sp").setAttribute("type", "text"));
+  assert.equal(await page.evaluate(() => TafsPage.kindOf(document.getElementById("host").shadowRoot.getElementById("sp"))), "password",
+    "the field's own kind: a read never lists a shadow root's inputs, so only this shows the watch");
+  const read = await page.evaluate(() => TafsPage.read());
+  assert.ok(!JSON.stringify(read).includes("hunter66"), "a password toggled inside a shadow root is never read");
+  await page.close();
+});
+
+test("a password inside a custom element upgraded after injection, then shown as text, stays a password", { skip: !playwright }, async () => {
+  const page = await openHTML(`<login-box id="box"></login-box>`);
+  // The definition comes after the extension's script, as a component library loads it: the root is attached with no
+  // mutation the watch could see, so the read that meets it starts watching it.
+  await page.evaluate(() => {
+    customElements.define("login-box", class extends HTMLElement {
+      connectedCallback() {
+        if (this.shadowRoot) return;
+        this.attachShadow({ mode: "open" }).innerHTML = '<p>Sign in</p>';
+      }
+    });
+  });
+  await page.evaluate(() => TafsPage.read());
+  // Between two reads, the element draws a password field in its root and a toggle shows it as text: no word says
+  // password, so only the watch the first read started on that root keeps it one.
+  await page.evaluate(() => {
+    const root = document.getElementById("box").shadowRoot;
+    const drawn = document.createElement("template");
+    drawn.innerHTML = '<label for="up">Key</label><input id="up" type="password" value="hunter77"><label for="zip">Key</label><input id="zip" type="text">';
+    root.append(drawn.content);
+  });
+  await page.evaluate(() => document.getElementById("box").shadowRoot.getElementById("up").setAttribute("type", "text"));
+  // The field's own kind, as a picture and a read take it: a read of the page never lists a shadow root's inputs, so its
+  // text alone can't show the watch. The twin field, never drawn as a password, is no password: the label says nothing.
+  const kinds = await page.evaluate(() => ["up", "zip"].map((id) => TafsPage.kindOf(document.getElementById("box").shadowRoot.getElementById(id))));
+  assert.deepEqual(kinds, ["password", "text"], "the field drawn and toggled inside an upgraded element stays a password; its twin isn't one");
+  const after = await page.evaluate(() => TafsPage.read());
+  assert.ok(!JSON.stringify(after).includes("hunter77"), "a password drawn and toggled inside an upgraded element is never read");
+  await page.close();
+});
