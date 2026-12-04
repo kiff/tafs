@@ -553,3 +553,26 @@ test("page.js's shared suffixes hold sites.js's public suffixes, so 'the page's 
   assert.ok(page.has("myshopify.com"), "a shop platform");
 });
 
+
+// A password field, by the rule the page read, a look and planque's hosted browser share (vectors/page-look.json): every
+// field row is a password exactly when the vector says so.
+test("a password field is one by the shared rule, every vector row, a show-password toggle and other languages included", () => {
+  const V = JSON.parse(readFileSync(new URL("../../vectors/page-look.json", import.meta.url), "utf8"));
+  const { passwordField } = globalThis.TafsMask;
+  assert.ok(V.fields.length > 0);
+  for (const c of V.fields) assert.equal(passwordField(c.attrs), c.expect.kind === "password", c.name);
+  // The lists themselves are the vector's, entry for entry: a phrase or a word added to one and not the other fails here.
+  const L = globalThis.TafsMask.PASSWORD_LISTS;
+  for (const k of ["password_autocomplete", "password_names"]) assert.equal(L[k], V.kinds[k], k);
+  for (const k of ["password_words", "password_phrases"]) assert.deepEqual([...L[k]], V.kinds[k], k);
+  assert.deepEqual({ ...globalThis.TafsMask.LABELS }, V.labels, "the label bound");
+  // The bound on a field's label elements: the first 8 read, each cut at 256 code points (an emoji is one, not two).
+  const { labelsText } = globalThis.TafsMask;
+  const label = (t) => ({ textContent: t });
+  assert.equal(labelsText(Array.from({ length: 9 }, (_, i) => label("l" + i))).split(" ").length, 8);
+  assert.equal(passwordField({ type: "text", labels: [...Array.from({ length: 8 }, () => label("Name")), label("Password")] }), false, "a ninth label isn't read");
+  assert.equal(passwordField({ type: "text", labels: [label("Name"), label("Password")] }), true);
+  assert.equal(Array.from(labelsText([label("😀".repeat(300))])).length, 256);
+  // The words themselves, as the vector splits them.
+  for (const w of V.words) assert.equal(globalThis.TafsMask.wordsOf(w.name), w.words, w.name);
+});
