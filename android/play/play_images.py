@@ -160,17 +160,27 @@ def apply(agreed: str, root: str = HERE) -> None:
         sys.exit(f"these images' digest is {digest(sets)}, not {agreed}: they changed since the plan was read. Nothing was sent")
     tok = token()
     edit = call("POST", f"{API}/edits", tok, body={})["id"]
-    for locale, kind, paths in sets:
-        call("DELETE", f"{API}/edits/{edit}/listings/{locale}/{kind}", tok)
-        for p in paths:
-            with open(p, "rb") as f:
-                kind_of = "image/png" if p.lower().endswith(".png") else "image/jpeg"
-                call("POST", f"{UPLOAD}/edits/{edit}/listings/{locale}/{kind}?uploadType=media", tok, raw=f.read(), kind=kind_of)
-        # Read back before anything is saved: Play's images are these, in this order, or the edit is dropped.
-        if on_play(edit, locale, kind, tok) != [sha256(p) for p in paths]:
-            call("DELETE", f"{API}/edits/{edit}", tok)
-            sys.exit(f"{locale} {kind}: Play's images after the upload aren't these, in this order. The edit was deleted unsaved")
-    how = commit(edit, tok)
+    committed = False
+    try:
+        for locale, kind, paths in sets:
+            call("DELETE", f"{API}/edits/{edit}/listings/{locale}/{kind}", tok)
+            for p in paths:
+                with open(p, "rb") as f:
+                    kind_of = "image/png" if p.lower().endswith(".png") else "image/jpeg"
+                    call("POST", f"{UPLOAD}/edits/{edit}/listings/{locale}/{kind}?uploadType=media", tok, raw=f.read(), kind=kind_of)
+            # Read back before anything is saved: Play's images are these, in this order, or the edit is dropped.
+            if on_play(edit, locale, kind, tok) != [sha256(p) for p in paths]:
+                sys.exit(f"{locale} {kind}: Play's images after the upload aren't these, in this order. The edit was deleted unsaved")
+        how = commit(edit, tok)
+        committed = True
+    finally:
+        # Anything that stops the apply before its commit (a refusal, a read-back that differs, an error) drops the edit
+        # unsaved, as plan does, so nothing half-written waits in Play Console.
+        if not committed:
+            try:
+                call("DELETE", f"{API}/edits/{edit}", tok)
+            except BaseException:
+                pass
     print(f"the listing's images ({', '.join(f'{l} {k} {len(p)}' for l, k, p in sets)}) are committed, {how}. digest {agreed}")
 
 

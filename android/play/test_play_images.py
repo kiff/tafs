@@ -136,6 +136,31 @@ class PlayImages(unittest.TestCase):
         self.assertEqual(self.calls[-1], ("DELETE", "/edits/e1"))
         self.assertFalse(self.committed)
 
+    def test_an_apply_that_stops_before_its_commit_drops_the_edit(self):
+        self.phone("en-US")
+        sets = p.checked(self.root)
+        p.commit = lambda edit, token: sys.exit("Play refused the commit")
+        with self.assertRaises(SystemExit):
+            p.apply(p.digest(sets), self.root)
+        self.assertEqual(self.calls[-1], ("DELETE", "/edits/e1"))
+        self.assertEqual(self.calls.count(("DELETE", "/edits/e1")), 1, "dropped once")
+
+    def test_a_committed_apply_keeps_its_edit(self):
+        self.phone("en-US")
+        sets = p.checked(self.root)
+        p.apply(p.digest(sets), self.root)
+        self.assertNotIn(("DELETE", "/edits/e1"), self.calls)
+
+    def test_the_workflow_runs_bash_with_pipefail(self):
+        # A step that pipes into tee shows tee's status without pipefail: a failed apply would read green.
+        wf = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".github", "workflows", "play-images.yml")
+        with open(wf, encoding="utf-8") as f:
+            text = f.read()
+        lines = [l.strip() for l in text.splitlines()]
+        run = lines.index("run:", lines.index("defaults:"))
+        block = [l for l in lines[run + 1:run + 6] if l and not l.startswith("#")]
+        self.assertIn("shell: bash", block)
+
     def test_no_token_no_call(self):
         self.phone("en-US")
         os.environ["PLAY_ACCESS_TOKEN"] = ""

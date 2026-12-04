@@ -42,6 +42,9 @@ jobs:
       id-token: write
     defaults:
       run:
+        # bash with pipefail: each step pipes into tee, and without it the step's status would be tee's, so a failed check or
+        # apply would show green.
+        shell: bash
         working-directory: android
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
