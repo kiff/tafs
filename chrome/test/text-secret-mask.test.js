@@ -100,13 +100,19 @@ test("round 2: labelled values, env-style names, and a password with / # ? @ in 
 });
 
 test("hostile lines for the address and label rules stay one pass", () => {
-  // Each took seconds when a rule's run was unbounded: "a://b:" repeated is 4.8 s at 240 KB with an unbounded password.
+  // Each took seconds when a rule was a regex with unbounded runs: "a://b:" repeated is 4.8 s at 240 KB.
   const pages = [
     "a://b:".repeat(40_000),
     "a://b:".repeat(40_000) + "@x",
     "x://" + "a:".repeat(100_000),
     "A1_".repeat(80_000) + "=x",
     "password password ".repeat(20_000),
+    "A1_".repeat(80_000) + "PASSWORD=hunter22zz",
+    "a1_".repeat(40_000) + "_pass: x ".repeat(20_000),
+    "a.".repeat(100_000) + "://u:p",
+    "s://" + "u".repeat(100_000) + ":" + "p".repeat(100_000),
+    "x://u:p@".repeat(30_000),
+    "ab_pass=".repeat(30_000),
   ];
   for (const [i, page] of pages.entries()) {
     const started = performance.now();
@@ -114,4 +120,26 @@ test("hostile lines for the address and label rules stay one pass", () => {
     const took = performance.now() - started;
     assert.ok(took < 1500, `page ${i} took ${Math.round(took)} ms`);
   }
+});
+
+test("a name or an address past any length still has its secret masked", () => {
+  // A bound that ended the match left the secret showing: an env-style name of 9 parts or with a part over 32 characters,
+  // a user or a password over 256 characters, a scheme over 32. planque masks them all.
+  const cases = [
+    ["A_B_C_D_E_F_G_H_I_PASSWORD=hunter22zz", "A_B_C_D_E_F_G_H_I_PASSWORD=[masked]"],
+    ["X" + "Y".repeat(40) + "_PASS=hunter22zz", "X" + "Y".repeat(40) + "_PASS=[masked]"],
+    ["see https://" + "u".repeat(300) + ":p@ss/w0rd@db.example.com/x ok", "see https://db.example.com/x ok"],
+    ["see https://u:" + "p".repeat(300) + "/@db.example.com/x ok", "see https://db.example.com/x ok"],
+    ["x" + "s".repeat(40) + "://u:pw@h ok", "x" + "s".repeat(40) + "://[masked]@h ok"],
+    ["redis://" + "u".repeat(300) + ":" + "p".repeat(300) + "@h ok", "redis://[masked]@h ok"],
+  ];
+  for (const [text, masked] of cases) {
+    assert.equal(maskSecrets(text, ""), masked, text.slice(0, 40));
+    assert.equal(maskText(text, ""), masked, text.slice(0, 40));
+  }
+  // What the rules still leave: a name that isn't one (two _ in a row, or a bare "pass"), and a word inside another.
+  for (const text of ["__x_password=hunter22zz", "a__b_pass=hunter22zz", "pass=hunter22zz", "bypass=hunter22zz", "xpassword=hunter22zz"]) {
+    assert.equal(maskText(text, ""), text, text);
+  }
+  assert.equal(maskText("xaccess_token=hunter22zz", ""), "xaccess_token=[masked]");
 });

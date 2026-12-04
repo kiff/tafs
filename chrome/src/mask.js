@@ -208,7 +208,28 @@
   // The label is a word, or the end of an env-style name with its parts joined by _ (AWS_SECRET_ACCESS_KEY,
   // DATABASE_PASSWORD, DB_PASS, STRIPE_SECRET), read case-insensitively; a bare "pass" only as such a name's end.
   const LABEL_WORDS = "password|passwd|pwd|passcode|pin|secret[_ -]?access[_ -]?key|secret[_ -]?key|private[_ -]?key|secret|client[_ -]?secret|api[_ -]?key|access[_ -]?key|access[_ -]?token|refresh[_ -]?token|auth[_ -]?token|token|cookie|session[_ -]?id";
-  const LABELLED = new RegExp(`\\b((?:[A-Za-z0-9]{1,32}_){1,8}(?:${LABEL_WORDS}|pass)|(?:${LABEL_WORDS}))(\\s*[:=]\\s*)("[^"\\n]{4,}"|'[^'\\n]{4,}'|[^\\s"',;<>]{4,})`, "gi");
+  // Found at the label word, then the name is read back to its start: one pass, with no bound on the name's parts or their
+  // length (a bound that ended the match would leave the value showing).
+  const LABEL_AT = new RegExp(`(?<![A-Za-z0-9])(${LABEL_WORDS}|pass)(\\s*[:=]\\s*)("[^"\\n]{4,}"|'[^'\\n]{4,}'|[^\\s"',;<>]{4,})`, "gi");
+  const NAME_CHAR = /[A-Za-z0-9_]/;
+
+  /** Each labelled value in `s`: { from, name, sep, value, valueFrom, to }. */
+  function labelled(s) {
+    const found = [];
+    for (const m of s.matchAll(LABEL_AT)) {
+      let from = m.index;
+      if (from > 0 && s[from - 1] === "_") {
+        // The end of an env-style name: its parts are letters and digits, each followed by one _.
+        while (from > 0 && NAME_CHAR.test(s[from - 1])) from--;
+        const parts = s.slice(from, m.index);
+        if (parts[0] === "_" || parts.includes("__")) continue;
+      } else if (m[1].toLowerCase() === "pass") continue;
+      const to = m.index + m[0].length;
+      found.push({ from, name: s.slice(from, m.index + m[1].length), sep: m[2], value: m[3], valueFrom: to - m[3].length, to });
+    }
+    return found;
+  }
+  const addressValue = (v) => v === MASK || v.startsWith(MASK_IN_ADDRESS) || /^https?:\/\//i.test(v);
   const BEARER = /\b(Bearer\s+)([A-Za-z0-9._~+/-]{10,}=*)/g;
   const AUTH_HEADER = /authorization\s*:\s*$/i;
   const BEARER_LONG = 16;
@@ -358,10 +379,43 @@
   const AUTH = /\b(?:bearer|basic|token)[\p{Zs}\t]+([A-Za-z0-9._~+/-]{8,}=*)/giu;
   // The password runs to the last @ before whitespace, a quote or <>: a generated one carries / + # ? @ unencoded
   // (postgres://admin:ab/cd+ef==@db, mysql://root:p#ss?word9@db). Masking a form that only looks like it is the safe side.
-  // Each part is bounded (a user and a password of up to 256 characters), so a hostile line of "a://b:" repeated stays
-  // one pass: unbounded, it took seconds on 240 KB.
-  const SCHEME_USER_INFO = /\b[a-z][a-z0-9+.-]{0,31}:\/\/([^\s/?#@:"'<>]{0,256}:[^\s"'<>]{0,256})@/gi;
-  const USER_INFO_AT_START = new RegExp("^" + SCHEME_USER_INFO.source.slice(2), "i");
+  // Read in one pass from each "://" (as a regex, a hostile line of "a://b:" repeated took seconds on 240 KB), with no bound
+  // on the scheme, the user or the password: a bound that ended the match would leave the password showing.
+  const SCHEME_MARK = /:\/\//g;
+  const SCHEME_CHAR = /[A-Za-z0-9+.-]/;
+  const USER_STOP = /[\s/?#@:"'<>]/;
+  const INFO_STOP = /[\s"'<>]/;
+
+  /** The user info of each scheme://user:password@ address in `s`, as [from, to) pairs: the password runs to the last @ before
+   *  whitespace, a quote or <>, as /\b[a-z][a-z0-9+.-]*:\/\/([^\s/?#@"'<>:]*:[^\s"'<>]*)@/gi reads it. */
+  function userInfos(s) {
+    const found = [];
+    let tokenEnd = -1;
+    let lastAt = -1;
+    let done = 0;
+    for (const m of s.matchAll(SCHEME_MARK)) {
+      // A scheme: a letter at a word's start, then letters, digits, + . or -, up to the ":".
+      let r = m.index;
+      while (r > done && SCHEME_CHAR.test(s[r - 1])) r--;
+      let scheme = false;
+      for (let p = r; p < m.index && !scheme; p++) scheme = /[A-Za-z]/.test(s[p]) && (p === 0 || !/\w/.test(s[p - 1]));
+      const start = m.index + 3;
+      if (!scheme || m.index < done) continue;
+      if (start > tokenEnd) {
+        tokenEnd = start;
+        while (tokenEnd < s.length && !INFO_STOP.test(s[tokenEnd])) tokenEnd++;
+        lastAt = tokenEnd - 1;
+        while (lastAt >= start && s[lastAt] !== "@") lastAt--;
+      }
+      if (lastAt < start) continue;
+      let i = start;
+      while (i < lastAt && !USER_STOP.test(s[i])) i++;
+      if (s[i] !== ":") continue;
+      found.push([start, lastAt]);
+      done = lastAt + 1;
+    }
+    return found;
+  }
   const IBAN = /\b[A-Z]{2}[0-9]{2}(?:[ .-]?[A-Z0-9]){11,30}\b/gi;
   const KEY_RUN = /[A-Za-z0-9_-]{32,}/g;
   const ADDRESS = /\bhttps?:\/\/[^\s"'<>]+/gi;
@@ -462,28 +516,20 @@
       let raw = m[0].replace(/[.,;:!?)\]}]+$/, "");
       const end = m.index + raw.length;
       // A password with / ? # or @ in it reads to the last @: the user info is cut first, then the rest is read as an address.
-      const info = USER_INFO_AT_START.exec(raw);
+      const info = userInfos(raw)[0];
       let cut = false;
-      if (info && /[/?#@]/.test(info[1])) {
-        raw = raw.slice(0, info[0].length - 1 - info[1].length) + raw.slice(info[0].length);
+      if (info && info[0] === raw.indexOf("://") + 3 && /[/?#@]/.test(raw.slice(info[0], info[1]))) {
+        raw = raw.slice(0, info[0]) + raw.slice(info[1] + 1);
         cut = true;
       }
       const w = addressMasked(raw) ?? (cut ? raw : null);
       if (w !== null) add(m.index, end, w);
     }
     // The password in any scheme's address (postgres://user:pass@, redis://:pass@): the user info goes.
-    for (const m of s.matchAll(SCHEME_USER_INFO)) {
-      const from = m.index + m[0].length - 1 - m[1].length;
-      add(from, from + m[1].length, MASK);
-    }
+    for (const [from, to] of userInfos(s)) add(from, to, MASK);
     for (const re of [KEY_PREFIX, JWT]) for (const m of s.matchAll(re)) add(m.index, m.index + m[0].length, MASK);
     // A labelled value, read on the folded text as the vector reads it; an address after the label isn't the secret.
-    for (const m of s.matchAll(LABELLED)) {
-      const value = m[3];
-      if (/^https?:\/\//i.test(value) || value === MASK || value.startsWith(MASK_IN_ADDRESS)) continue;
-      const from = m.index + m[0].length - value.length;
-      add(from, from + value.length, MASK);
-    }
+    for (const l of labelled(s)) if (!addressValue(l.value)) add(l.valueFrom, l.to, MASK);
     for (const m of s.matchAll(AUTH)) {
       const from = m.index + m[0].length - m[1].length;
       if (tokenShaped(m[1])) add(from, from + m[1].length, MASK);
@@ -526,7 +572,14 @@
     });
     for (const shape of SHAPES) out = out.replace(shape, MASK);
     // An address after a label ("Reset your password: https://…") is not the secret: its credential is masked above.
-    out = out.replace(LABELLED, (all, name, sep, value) => (value === MASK || value.startsWith(MASK_IN_ADDRESS) || /^https?:\/\//i.test(value) ? all : name + sep + MASK));
+    let kept = "";
+    let at = 0;
+    for (const l of labelled(out)) {
+      if (addressValue(l.value)) continue;
+      kept += out.slice(at, l.valueFrom) + MASK;
+      at = l.to;
+    }
+    out = kept + out.slice(at);
     // A token-shaped value goes, as the vector and planque read it, and so does any value of 16 or more characters or
     // after an Authorization header, as Chrome always masked them. Only a short word stays ("Bearer authentication").
     out = out.replace(BEARER, (all, lead, value, at, whole) =>
@@ -559,7 +612,7 @@
     }
     for (const sp of secretsFound(s, "")) found.push([sp.from, sp.to]);
     for (const shape of SHAPES) add(shape, null);
-    add(LABELLED, (m) => [m.index + m[1].length + m[2].length, m.index + m[0].length]);
+    for (const l of labelled(s)) found.push([l.valueFrom, l.to]);
     add(BEARER, (m) => [m.index + m[1].length, m.index + m[0].length]);
     for (const re of CODES) add(re, (m) => [m.index + m[1].length, m.index + m[0].length]);
     add(CODE_FIRST, null);
