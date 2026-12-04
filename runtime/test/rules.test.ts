@@ -37,6 +37,21 @@ describe("the rules the owner agreed, from the conversation (rules.ts)", () => {
     expect(rulesAgreement([confirm("c1", "n-elsewhere"), answered("c1", "agree")])).toEqual({ state: "none" });
   });
 
+  it("a notice or confirm kiff/agents refused was never shown, so it agrees to nothing (Eval 47321522277, run 1)", () => {
+    // kiff/agents records a card show refused as own_refused, never as a component: the owner saw neither.
+    const refused = (input: Record<string, unknown>, error: string) => ({ kind: "own_refused", run: "r1", body: { tool: "show", input, error } });
+    const unshown = "show the rules notice first; it wasn't shown: agrees names a rules notice shown in this conversation";
+    const refusedNotice = refused({ type: "notice", id: "n1", text: "The rules", rules: RULES }, "notice n1: text is required");
+    const refusedConfirm = refused({ type: "confirm", id: "c1", agrees: "n1" }, unshown);
+    // Even an agree answered by that id finds no notice and no confirm.
+    expect(rulesAgreement([refusedNotice, refusedConfirm, answered("c1", "agree")])).toEqual({ state: "none" });
+    // An earlier agreement stands, and a refused notice with other rules after it changes nothing the owner read.
+    const agreed = [notice("n1", RULES), confirm("c1", "n1"), answered("c1", "agree")];
+    const other = refused({ type: "notice", id: "n2", text: "Other rules", rules: [{ tool: "refund_charge", over: "allow" }] }, "notice n2: text is required");
+    expect(rulesAgreement([...agreed, other, refused({ type: "confirm", id: "c2", agrees: "n2" }, unshown), answered("c2", "agree")]))
+      .toEqual({ state: "agreed", notice: "n1", rules: RULES, text: "The rules", connection: [] });
+  });
+
   it("a rules notice newer than the agreement blocks it until agreed", () => {
     const agreed = [notice("n1", RULES), confirm("c1", "n1"), answered("c1", "agree")];
     const changed = [{ tool: "refund_charge", over: "ask" }];
