@@ -1,0 +1,1 @@
+- **tafs in Chrome 0.2.32.** A password field stays one when a page's show-password toggle turns it to text, in open shadow roots and custom elements too, so its value is never read out; a field is read by its first 8 labels, each its first 256 characters ([docs/chrome.md](docs/chrome.md)).
