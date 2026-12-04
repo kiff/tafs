@@ -1,0 +1,27 @@
+# App Store screenshots
+
+`<version>/<locale>/<device>/NN.png`: one folder per App Store version, locale and device, read in file order by the
+store workflow's `screenshots` mode, which replaces that version's sets (docs/ios-app.md).
+
+| Folder | Display type | Size |
+|---|---|---|
+| `iphone` | iPhone 6.9" (`APP_IPHONE_67`) | 1320 × 2868 |
+| `ipad` | iPad 13" (`APP_IPAD_PRO_3GEN_129`) | 2064 × 2752 |
+| `mac` | Mac (`APP_DESKTOP`) | 1440 × 900 |
+
+**1.1** (en-US, fr-FR, de-DE): five frames, in this order.
+
+| # | Line (en-US) | Screen under it |
+|---|---|---|
+| 01 | Go home on time. The agents stay late. | the tafs list (iPhone), the Overview (iPad, Mac) |
+| 02 | Say the job. Coach builds the agent. | Coach's chat |
+| 03 | Nothing big happens without your yes. | Needs you |
+| 04 | Every move, on the record. | the Record |
+| 05 | Works in the apps you already use. | Connect apps |
+
+- **Every screen is the app itself,** in sample mode, from iOS CI's `screenshots: full` run and the Mac's screenshot
+  run; nothing of the app is drawn. The frame around it (the colours, the typeface, the giant word and the stickers) is
+  kiff.dev's own.
+- **The Mac frames are 1440 × 900** because the Mac's captures are taken at 1×, so they draw at their own size.
+- **The French and German frames show the English app.** The screenshot runs take English only.
+- **iPhone 02 and 05** come once the iPhone run takes a Coach chat and Connect apps.
