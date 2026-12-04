@@ -476,8 +476,10 @@ than the build's commits nothing.
   `2022/02` (`PLAY_REGIONS_VERSION` overrides it), a one-time product under its own. Play's two paths for a one-time
   product differ by case: it's read at `oneTimeProducts/{id}` and written at `onetimeproducts/{id}`, and the script makes
   only those calls (a read at the lower-case path answered 404 for packs Play has). Prices on Play are public, so the
-  cells are printed. The table in the repository is the first run's one cell: Solo (`bot.tafs.solo.monthly`) in France at
-  €12.45; the full table follows from a plan run, in its own pull request.
+  cells are printed. The table in the repository (`prices.json`) is the plan of 4 Dec from main: 547 cells, every banded
+  country Play prices for Solo, Solo Plus, Solo Max and the 500 and 1,500 packs, at `bands.json`'s prices. A country in
+  no band isn't in it, so it keeps its price on Play. Its check (`test_play_prices.py`) loads it as an apply does, so
+  no price ends in .99, and holds each band's base country at the band price.
 - **The Wear OS watch** has its own release job (`wear-release`), track (`wear:internal`) and variable (`WEAR_UPLOAD`),
   signed with the same upload key (docs/watch-wear.md, Versions). A run by hand builds the phone's bundle unless its
   `form` is `wear`.

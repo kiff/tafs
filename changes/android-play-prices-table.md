@@ -1,0 +1,1 @@
+- **Play prices: the full table.** `android/play/prices.json` now holds the 547 cells from a read-only plan run, so every country in a price band is priced at `bands.json`'s price for Solo, Solo Plus, Solo Max and the 500 and 1,500 packs, and no price ends in .99. Nothing reaches Play until an apply runs on a go-ahead naming the table.
