@@ -141,8 +141,12 @@ installed it, and the step log says `installed_unattended`. Otherwise nothing ch
 install like any other: an approving session, and signed unless a tap may install it. It works only for this taf, back
 to the version this install replaced, while that install is still the latest and the Cards in force are still the
 install's, at the same revisions, and once. It makes that version live under those Cards. Anything else is 409
-`go_back_<why>` (`not_found`, `expired`, `other_taf`, `other_version`, `moved_on`, `cards_changed`, `used`), nothing
-switches, and only `used` means the token was spent. Cards that can't be read answer as for `…/live` (`cards_unread`).
+`go_back_<why>` (`not_found`, `expired`, `other_taf`, `other_version`, `moved_on`, `cards_changed`, `used`), with
+`words`, the line the app draws in the person's language ("Nothing went back. Install version 1 from Versions
+instead."). Nothing switches, and only `used` means the token was spent. Version `from` live already is 409
+`go_back_live_already`, also spending nothing: there's nothing to go back to. A `go_back_*` code means this Go back is
+gone, so the app drops its way back; any other refusal (`no_tool`, a signature asked for, `cards_unread` as for `…/live`)
+comes before the token is read and keeps it.
 
 **Not yet:** the apps' Go back button (the alert opens the taf until then).
 Coach's own Card still holds every `version_install` for the owner (`coach-version-install`, a count of 0, asks), so

@@ -5952,7 +5952,8 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     approvingSession(event, me, "go_back");
     const token = str(parseBody(event).token);
     if (!deps.coach) throw new HTTPError(404, "not found");
-    if (version.live) throw new HTTPError(409, "that version is live already");
+    // Live already: nothing to go back to, so the app drops its way back as it does on any go_back_* refusal.
+    if (version.live) throw new HTTPError(409, "that version is live already", { code: "go_back_live_already" });
     const state = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
     await versionSigned(event, me, taf, n, await versionChangeOf(event, me, taf, n, undefined, deps), deps);
     await refuseCheckWithoutTool(me, taf, n, deps, langOf(event));
@@ -5962,7 +5963,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
       { live: state.versions.find((v) => v.live)?.n, switching: state.switching !== undefined, cards: cardsNow, at: deps.now?.() ?? new Date() });
     if (!taken.ok) {
       throw new HTTPError(409, `nothing went back: this Go back is ${taken.why === "used" ? "used" : taken.why === "expired" || taken.why === "not_found" ? "past its 24 hours, or not one" : taken.why === "moved_on" ? "for an install that isn't the latest" : taken.why === "cards_changed" ? "for Cards that have changed since" : "not this version's"}; install version ${n} from Versions instead`,
-        { code: `go_back_${taken.why}` });
+        { code: `go_back_${taken.why}`, words: wordsIn(langOf(event)).go_back_refused(n) });
     }
     await agentsCall(() => deps.agents.switchVersion(me.tenantID, taf.id, n, taken.back.cards));
     console.log(JSON.stringify({ event: "version_install", went_back: true, taf: taf.id, from: taken.back.to, n }));
