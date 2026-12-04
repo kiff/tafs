@@ -20,6 +20,9 @@ export const et: Words = {
   hold_run_ended: "See käivitus oli juba lõppenud, seega midagi ei tehtud.",
   // The owner's version went in and stopped what waited on their answer: said, with the way to send it again.
   switch_stopped: "Selle versiooni paigaldamine peatas selle, mis ootas sinu vastust: ootel kõne võeti tagasi ja sõnumit ei täidetud. Saad selle uuesti saata.",
+  push_installed_unattended: (taf: string, n: number) => `${taf} on nüüd versioonil ${n}`,
+  push_installed_unattended_body: "Coach paigaldas selle: muutusid ainult juhised, Card'id on samad. Saad 24 tunni jooksul tagasi minna, kui see või selle Card'id vahepeal ei muutu.",
+  go_back_label: "Mine tagasi",
   your_step_title: "Sinu samm",
   your_step_done: "Tehtud",
   your_step_skip: "Jäta vahele",

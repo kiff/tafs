@@ -1,0 +1,1 @@
+- **Push after Coach installs a version itself:** the words for the push (title "{taf} is on version {n}", body, and a "Go back" button) in every fully written language; the others read English. Only instructions change in such an install, and going back works for 24 hours while it is still the latest and its Cards are unchanged.
