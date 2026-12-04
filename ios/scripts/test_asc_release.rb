@@ -3,6 +3,8 @@
 require "minitest/autorun"
 require "stringio"
 require "yaml"
+require "tmpdir"
+require "fileutils"
 require_relative "asc-release"
 
 class AscReleaseTest < Minitest::Test
@@ -627,6 +629,55 @@ class AscScreenshotsTest < Minitest::Test
     end
     err = assert_raises(AscRelease::Failure) { shoot(reorder, put, { "en-US" => { "iphone" => files(IPHONE) } }) }
     assert_match(/in another order than the files'/, err.message)
+  end
+
+  def tree(layout)
+    root = Dir.mktmpdir
+    layout.each do |locale, devices|
+      devices.each do |device, (bytes, n)|
+        FileUtils.mkdir_p(File.join(root, locale, device))
+        n.times { |i| File.binwrite(File.join(root, locale, device, format("%02d.png", i + 1)), bytes) }
+      end
+    end
+    root
+  end
+
+  def test_a_mac_run_reads_only_the_mac_folder_beside_the_ios_ones
+    root = tree("en-US" => { "iphone" => [IPHONE, 3], "ipad" => [IPAD, 5], "mac" => [MAC, 5] })
+    shots = AscRelease.load_shots(root, "MAC_OS", "en-US", "")
+    assert_equal ["mac"], shots["en-US"].keys
+    assert_equal %w[01.png 02.png 03.png 04.png 05.png], shots["en-US"]["mac"].map(&:first)
+    api, put, = fake(platform: "MAC_OS", locales: %w[en-US])
+    assert_includes shoot(api, put, shots, platform: "MAC_OS"), "macOS 1.1 en-US mac: 5 screenshots, COMPLETE"
+  ensure
+    FileUtils.rm_rf(root) if root
+  end
+
+  def test_an_ios_run_can_replace_the_ipad_alone
+    root = tree("en-US" => { "iphone" => [IPHONE, 3], "ipad" => [IPAD, 5], "mac" => [MAC, 5] },
+                "fr-FR" => { "iphone" => [IPHONE, 3], "ipad" => [IPAD, 5] })
+    shots = AscRelease.load_shots(root, "IOS", "en-US,fr-FR", "ipad")
+    assert_equal [["ipad"], ["ipad"]], shots.values.map(&:keys)
+    api, put, calls, = fake
+    shoot(api, put, shots)
+    made = calls.select { |m, p, _| m == "post" && p == "/v1/appScreenshotSets" }.map { |_, _, b| b[:data][:attributes][:screenshotDisplayType] }
+    assert_equal %w[APP_IPAD_PRO_3GEN_129 APP_IPAD_PRO_3GEN_129], made
+    # Empty: both of the platform's own folders, never the Mac's.
+    assert_equal %w[iphone ipad], AscRelease.load_shots(root, "IOS", "en-US", "").fetch("en-US").keys
+  ensure
+    FileUtils.rm_rf(root) if root
+  end
+
+  def test_a_device_named_that_isnt_the_platforms_or_has_no_folder_stops
+    root = tree("en-US" => { "ipad" => [IPAD, 1] })
+    err = assert_raises(AscRelease::Failure) { AscRelease.load_shots(root, "IOS", "en-US", "mac") }
+    assert_match(/mac isn't a iPhone and iPad device/, err.message)
+    err = assert_raises(AscRelease::Failure) { AscRelease.load_shots(root, "IOS", "en-US", "iphone") }
+    assert_match(/no en-US\/iphone folder: nothing was uploaded/, err.message)
+    err = assert_raises(AscRelease::Failure) { AscRelease.load_shots(root, "IOS", "", "") }
+    assert_match(/needs the locales/, err.message)
+  ensure
+    FileUtils.rm_rf(root) if root
   end
 
   def test_a_set_that_never_completes_or_fails_stops_the_run

@@ -34,6 +34,10 @@ on:
         description: "listing and version-listing: the App Store Connect locales to write, comma-separated (fr-FR,ja); empty writes every folder under ios/store/listing/. screenshots: the locales to replace, required (en-US,fr-FR,de-DE)"
         type: string
         required: false
+      devices:
+        description: "screenshots only: the device folders to replace, comma-separated (iphone,ipad for IOS, mac for MAC_OS); empty replaces every one of the platform's that's there"
+        type: string
+        required: false
       products:
         description: "submit only: the new subscriptions and credit packs that go in with the version, by product id, comma-separated (bot.tafs.soloplus.monthly,bot.tafs.credits.1000). Any subscription or pack ready to submit and not named stops the run."
         type: string
@@ -68,11 +72,13 @@ jobs:
           BUILD: ${{ inputs.build }}
           PRODUCTS: ${{ inputs.products }}
           LOCALES: ${{ inputs.locales }}
+          DEVICES: ${{ inputs.devices }}
         run: |
           [[ -z "$LOCALES" || "$LOCALES" =~ ^[a-z]{2,3}(-[A-Za-z]{2,4})?(,[a-z]{2,3}(-[A-Za-z]{2,4})?)*$ ]] || { echo "::error::locales are App Store Connect codes, comma-separated"; exit 1; }
           [[ -z "$PRODUCTS" || "$PRODUCTS" =~ ^[a-z0-9][a-z0-9.]{0,99}(,[a-z0-9][a-z0-9.]{0,99})*$ ]] || { echo "::error::products are product ids, comma-separated"; exit 1; }
           [[ "$MODE" == release || "$MODE" == submit || "$MODE" == prepare || "$MODE" == listing || "$MODE" == version-listing || "$MODE" == screenshots ]] || { echo "::error::mode is prepare, listing, version-listing, submit, release or screenshots"; exit 1; }
           if [[ "$MODE" == screenshots ]]; then [[ -n "$LOCALES" ]] || { echo "::error::screenshots needs the locales"; exit 1; }; fi
+          [[ -z "$DEVICES" || "$DEVICES" =~ ^[a-z]{3,6}(,[a-z]{3,6})*$ ]] || { echo "::error::devices are iphone, ipad or mac, comma-separated"; exit 1; }
           if [[ "$MODE" == prepare ]]; then [[ "$BUILD" =~ ^[0-9]{1,9}$ ]] || { echo "::error::prepare needs the build number"; exit 1; }; fi
           [[ "$PLATFORM" == IOS || "$PLATFORM" == MAC_OS ]] || { echo "::error::platform is IOS or MAC_OS"; exit 1; }
           [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || { echo "::error::the version reads like 1.0.1"; exit 1; }
@@ -121,11 +127,12 @@ jobs:
           BUILD: ${{ inputs.build }}
           PRODUCTS: ${{ inputs.products }}
           LOCALES: ${{ inputs.locales }}
+          DEVICES: ${{ inputs.devices }}
         run: |
           set -o pipefail
           folder="ios/store/whats-new/$VERSION"
           [[ "$MODE" == screenshots ]] && folder="ios/store/screenshots/$VERSION"
-          ruby ios/scripts/asc-release.rb "$MODE" "$PLATFORM" "$VERSION" "$CONFIRM" "$BUILD" "$folder" "$PRODUCTS" "ios/store/listing" "ios/store/whats-new/$VERSION" "$LOCALES" | tee "$RUNNER_TEMP/release.txt"
+          ruby ios/scripts/asc-release.rb "$MODE" "$PLATFORM" "$VERSION" "$CONFIRM" "$BUILD" "$folder" "$PRODUCTS" "ios/store/listing" "ios/store/whats-new/$VERSION" "$LOCALES" "$DEVICES" | tee "$RUNNER_TEMP/release.txt"
           { echo '```'; cat "$RUNNER_TEMP/release.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove the key

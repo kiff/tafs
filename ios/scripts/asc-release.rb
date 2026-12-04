@@ -10,7 +10,7 @@
 #   ruby asc-release.rb version-listing IOS|MAC_OS <version> <confirm> - - - <listing folder> <what's new folder>
 #   ruby asc-release.rb submit IOS|MAC_OS <version> <confirm> - - <product ids, comma-separated, or empty>
 #   ruby asc-release.rb prepare IOS|MAC_OS <version> <confirm> <build> <what's new folder>
-#   ruby asc-release.rb screenshots IOS|MAC_OS <version> <confirm> - <screenshots folder> - - - <locales, comma-separated>
+#   ruby asc-release.rb screenshots IOS|MAC_OS <version> <confirm> - <screenshots folder> - - - <locales> [<devices>]
 #
 # release  the version must be PENDING_DEVELOPER_RELEASE; it sends the release request, then reads the state back.
 # listing  writes the store listing for each locale folder: name and subtitle to the app info's localization, the
@@ -34,6 +34,8 @@
 #          a re-run naming the same products stops (the first is no longer ready): name only the ones left.
 # screenshots  replaces the version's screenshots, for each locale named, from <folder>/<locale>/<device>/NN.png in file
 #          order: iphone (APP_IPHONE_67, 6.9") and ipad (APP_IPAD_PRO_3GEN_129, 13") for IOS, mac (APP_DESKTOP) for MAC_OS.
+#          Only the platform's own device folders are read; another platform's beside them are left alone. With devices
+#          named (iphone,ipad), only those are replaced, and each must have its folder in every locale.
 #          The version must be PREPARE_FOR_SUBMISSION. Every file's PNG size is checked against its display type, at most
 #          ten a set, and every locale named must be on the version and have a folder: anything wrong stops it before any
 #          write. Then, set by set, the old screenshots are deleted, each file is reserved, uploaded and committed with its
@@ -316,6 +318,30 @@ module AscRelease
     out.puts "#{label}: now #{back["appStoreState"] || "unknown"}"
   end
 
+  # The screenshots a run sends, read from <folder>/<locale>/<device>/*.png: {locale => {device => [[name, bytes], …]}}, by
+  # file name. Only the platform's own device folders are read, so a Mac run leaves iphone/ and ipad/ beside it alone.
+  # With devices named, only those, and each must have its folder in every locale; empty, every one of the platform's
+  # that's there. Nothing is sent from here.
+  def load_shots(folder, platform, locale_list, device_list)
+    raise Failure, "no screenshots folder" unless folder && File.directory?(folder)
+    only = locale_list.to_s.split(",").map(&:strip).reject(&:empty?)
+    raise Failure, "screenshots needs the locales, comma-separated (en-US,fr-FR)" if only.empty?
+    own = SHOT_TYPES.fetch(platform) { raise Failure, "the platform is IOS or MAC_OS" }.keys
+    named = device_list.to_s.split(",").map(&:strip).reject(&:empty?)
+    stray = named - own
+    raise Failure, "#{stray.join(", ")} isn't a #{PLATFORMS[platform]} device (#{own.join(", ")}): nothing was uploaded" unless stray.empty?
+    only.to_h do |locale|
+      raise Failure, "#{locale} isn't an App Store Connect locale" unless LOCALES.include?(locale)
+      dir = File.join(folder, locale)
+      raise Failure, "no #{locale} folder: nothing was uploaded" unless File.directory?(dir)
+      devices = named.empty? ? own.select { |d| File.directory?(File.join(dir, d)) } : named
+      [locale, devices.to_h do |d|
+        raise Failure, "no #{locale}/#{d} folder: nothing was uploaded" unless File.directory?(File.join(dir, d))
+        [d, Dir.glob(File.join(dir, d, "*.png")).sort.map { |f| [File.basename(f), File.binread(f)] }]
+      end]
+    end
+  end
+
   # A PNG's width and height from its header, or nil when it isn't a PNG.
   def png_size(bytes)
     return nil unless bytes.bytesize >= 24 && bytes.byteslice(0, 8) == "\x89PNG\r\n\x1A\n".b && bytes.byteslice(12, 4) == "IHDR"
@@ -446,7 +472,7 @@ if $PROGRAM_NAME == __FILE__
     [status, data]
   end
   begin
-    action, platform, version, confirm, build, folder, product_list, listing_folder, news_folder, locale_list = ARGV
+    action, platform, version, confirm, build, folder, product_list, listing_folder, news_folder, locale_list, device_list = ARGV
     products = product_list.to_s.split(",").map(&:strip).reject(&:empty?)
     raise AscRelease::Failure, "a product id reads like bot.tafs.soloplus.monthly" unless products.all? { |p| p.match?(/\A[a-z0-9][a-z0-9.]{0,99}\z/) }
     whats_new = {}
@@ -477,20 +503,7 @@ if $PROGRAM_NAME == __FILE__
         end
       end
     end
-    shots = {}
-    if action == "screenshots"
-      raise AscRelease::Failure, "no screenshots folder" unless folder && File.directory?(folder)
-      only = locale_list.to_s.split(",").map(&:strip).reject(&:empty?)
-      raise AscRelease::Failure, "screenshots needs the locales, comma-separated (en-US,fr-FR)" if only.empty?
-      only.each do |locale|
-        raise AscRelease::Failure, "#{locale} isn't an App Store Connect locale" unless AscRelease::LOCALES.include?(locale)
-        dir = File.join(folder, locale)
-        raise AscRelease::Failure, "no #{dir}: nothing was uploaded" unless File.directory?(dir)
-        shots[locale] = Dir.glob(File.join(dir, "*")).select { |d| File.directory?(d) }.sort.to_h do |d|
-          [File.basename(d), Dir.glob(File.join(d, "*.png")).sort.map { |f| [File.basename(f), File.binread(f)] }]
-        end
-      end
-    end
+    shots = action == "screenshots" ? AscRelease.load_shots(folder, platform, locale_list, device_list) : {}
     AscRelease.run(api, action, platform, version, confirm, build: build, whats_new: whats_new, products: products, listing: listing,
                    shots: shots, put: put, wait: ->(n) { sleep(n == 1 ? 5 : 10) })
   rescue AscRelease::Failure => e
