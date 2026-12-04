@@ -1212,8 +1212,8 @@ and the time hasn't passed; otherwise the alert shows with no button, and the ap
 nothing from the notification. It opens the taf's Versions (`AlertPayload.goBack`), where the alert's words and the same button
 wait at the top (`versions-go-back`), while the way back hasn't ended. It's kept beside the model's state (`AppModel.goBacks`),
 dropped at sign-out, and never offered to a view-only session. Tapping it sends `POST …/versions/{from}/go-back {token}`, signed
-as `…/live` is (the approval key behind the fingerprint, `KIFF-Device-Signature`)
-(`AppModel.goBackFromCoach`). Backed out of the prompt, nothing is sent and the button stays. The app reads tafs cloud's
+as `…/live` is (the approval key behind the fingerprint, `KIFF-Device-Signature`; `AppModel.goBackFromCoach`).
+Backed out of the prompt, nothing is sent and the button stays. The app reads tafs cloud's
 answer by its `code`:
 - `go_back_*` (expired, used, for Cards that changed, …): nothing went back and the way back is spent, so the button goes,
   and tafs cloud's `words` show, or the app's own line that version `from` didn't go live, until tafs cloud sends some;
