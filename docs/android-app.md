@@ -496,7 +496,9 @@ than the build's commits nothing.
     (29.99 → 29.95, 3,699 → 3,695, 99.00 → 95), and both tables' checks refuse one.
   - **packs-plan** reads the template and checks each new pack isn't on Play. It writes the table that would create them
     as the run's `packs-plan` artifact and prints its digest. Nothing is written to Play. The table is reviewed as
-    `android/play/new_packs_table.json` in its own pull request.
+    `android/play/new_packs_table.json` in its own pull request. The table in the repository is the packs-plan of 4 Dec from
+    main (digest `5582c5cc76091784`): the 1,000, 3,000 and 12,000, each in 174 countries. `test_play_packs.py` checks it as
+    `--create` does and holds its listings to `new_packs.json`.
   - **packs-create** takes that digest and runs in `play-prices`.
     1. It checks the table: prices are plain amounts above zero and none ends in 98 or 99.
     2. It refuses the whole run if any pack is already on Play. It creates only and never changes an existing product.
