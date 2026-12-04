@@ -252,7 +252,7 @@ Nothing leaves the watch before Send:
   you's count, held calls past their time left out); like each call's end time, it's held in memory only, never in the file. A held call's words are what it asks
   **without its amount** (the phone's `summary`, as Wear OS's, with the call's own amount taken out of it in the ways it's
   written (a bare amount with no unit too), then any figure with a currency beside it, as the shared vector lists them
-  (`vectors/watch-amounts.json`, Wear OS's too): every currency sign, ISO 4217's codes in capitals, marks such as R$, Kč
+  (`vectors/watch-amounts.json`, Wear OS's too): every currency sign, ISO 4217's codes in any case, marks such as R$, Kč
   or лв., and currency names in the apps' languages, those that are also everyday words ("real", "lei") and those written
   against the figure (円, 원, 元, บาท) only after it; in any script's digits, lakhs and the Swiss apostrophe included, with
   a sign, the whole-amount form ("84,-"), a multiplier ("10k€", "1.2 million euros"), any run of spaces or an unseen

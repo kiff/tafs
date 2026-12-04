@@ -8,8 +8,8 @@ import Foundation
 /// apps compile this file: the phone strips a held call's summary with it (`WatchRelay.withoutAmount`, after the call's
 /// own amount), and the watch strips Coach's replies before it keeps them. What's on screen, in memory, keeps its amounts.
 enum WatchAmount {
-    /// ISO 4217's current codes, matched in capitals only; ALL, BOB, CUP, MAD, MOP, PEN, SOS and TOP are left out as
-    /// words (the vector's `codes_left_out`).
+    /// ISO 4217's current codes, in any case ("99 usd" is an amount); ALL, BOB, CUP, MAD, MOP, PEN, SOS and TOP are left
+    /// out as words (the vector's `codes_left_out`), and `codesCapitalsOnly` count only in capitals.
     static let codes: [String] = [
         "AED", "AFN", "AMD", "ANG", "AOA", "ARS", "AUD", "AWG", "AZN", "BAM", "BBD", "BDT", "BGN", "BHD", "BIF",
         "BMD", "BND", "BRL", "BSD", "BTN", "BWP", "BYN", "BZD", "CAD", "CDF", "CHF", "CLP", "CNY", "COP", "CRC",
@@ -22,6 +22,9 @@ enum WatchAmount {
         "SVC", "SYP", "SZL", "THB", "TJS", "TMT", "TND", "TRY", "TTD", "TWD", "TZS", "UAH", "UGX", "USD", "UYU",
         "UZS", "VED", "VES", "VND", "VUV", "WST", "XAF", "XCD", "XCG", "XOF", "XPF", "YER", "ZAR", "ZMW", "ZWG",
     ]
+
+    /// Codes that are also everyday words in lower case, money only in capitals: "Try 3 times", "500 TRY".
+    static let codesCapitalsOnly: [String] = ["TRY"]
 
     /// A currency as written with letters or points, case as written ("5 ft" is feet, "5 Ft" forints).
     static let marks: [String] = [
@@ -74,13 +77,17 @@ enum WatchAmount {
             .map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|")
     }
 
-    /// A currency before its figure: a sign, a code or a mark (case as written), or a name (any case), never inside a word.
-    static let before = #"(?:\p{Sc}|(?<!\p{L})(?:"# + any(codes + marks) + #")(?!\p{L})|(?<!\p{L})(?i:"# + any(words)
-        + #")(?!\p{L}))"#
+    /// The codes matched in any case.
+    private static let anyCase = codes.filter { !codesCapitalsOnly.contains($0) }
+
+    /// A currency before its figure: a sign, a code or a name (any case), a mark or a capitals-only code (as written),
+    /// never inside a word.
+    static let before = #"(?:\p{Sc}|(?<!\p{L})(?:"# + any(codesCapitalsOnly + marks) + #")(?!\p{L})|(?<!\p{L})(?i:"#
+        + any(anyCase + words) + #")(?!\p{L}))"#
 
     /// A currency after its figure: as `before`, and the names only after it, and the joined ones with no boundary.
-    static let after = #"(?:\p{Sc}|(?<!\p{L})(?:"# + any(codes + marks) + #")(?!\p{L})|(?<!\p{L})(?i:"#
-        + any(words + wordsAfter) + #")(?!\p{L})|(?:"# + any(joinedAfter) + "))"
+    static let after = #"(?:\p{Sc}|(?<!\p{L})(?:"# + any(codesCapitalsOnly + marks) + #")(?!\p{L})|(?<!\p{L})(?i:"#
+        + any(anyCase + words + wordsAfter) + #")(?!\p{L})|(?:"# + any(joinedAfter) + "))"
 
     /// What may stand between a figure and its currency: any run of spaces, and the joiners scripts need.
     static let gap = #"[\s\x{200C}\x{200D}]*"#

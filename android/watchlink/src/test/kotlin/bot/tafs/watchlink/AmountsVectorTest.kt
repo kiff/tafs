@@ -28,6 +28,7 @@ class AmountsVectorTest {
     assertEquals(list("joined_after"), Amounts.JOINED_AFTER)
     assertEquals(list("multipliers"), Amounts.MULTIPLIERS)
     for (left in vector.getValue("codes_left_out").jsonObject.keys) assertFalse(left, left in Amounts.CODES)
+    assertEquals(vector.getValue("codes_capitals_only").jsonObject.keys, Amounts.CODES_CAPITALS_ONLY.toSet())
   }
 
   @Test fun everyCaseComesOutAsTheVectorSays() {

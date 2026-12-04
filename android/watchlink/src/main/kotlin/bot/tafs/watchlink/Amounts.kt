@@ -37,7 +37,7 @@ object Amounts {
   /** How thousands are grouped: none, a comma, a point, a space (plain, no-break or narrow) or an apostrophe. */
   val GROUPS = listOf("", ",", ".", " ", " ", " ", "'", "’")
 
-  /** ISO 4217's current codes, matched in capitals only; the vector's `codes_left_out` (ALL, CUP, PEN, TOP…) are words. */
+  /** ISO 4217's current codes, in any case ("99 usd" is an amount); the vector's `codes_left_out` (ALL, CUP, PEN, TOP…) are words. */
   val CODES: List<String> = listOf(
     "AED", "AFN", "AMD", "ANG", "AOA", "ARS", "AUD", "AWG", "AZN", "BAM", "BBD", "BDT", "BGN", "BHD", "BIF",
     "BMD", "BND", "BRL", "BSD", "BTN", "BWP", "BYN", "BZD", "CAD", "CDF", "CHF", "CLP", "CNY", "COP", "CRC",
@@ -50,6 +50,12 @@ object Amounts {
     "SVC", "SYP", "SZL", "THB", "TJS", "TMT", "TND", "TRY", "TTD", "TWD", "TZS", "UAH", "UGX", "USD", "UYU",
     "UZS", "VED", "VES", "VND", "VUV", "WST", "XAF", "XCD", "XCG", "XOF", "XPF", "YER", "ZAR", "ZMW", "ZWG",
   )
+
+  /** Codes that are also everyday words in lower case, money only in capitals: "Try 3 times", "500 TRY". */
+  val CODES_CAPITALS_ONLY: List<String> = listOf("TRY")
+
+  /** The codes matched in any case. */
+  private val ANY_CASE: List<String> = CODES.filter { it !in CODES_CAPITALS_ONLY }
 
   /** A currency as written with letters or points, case as written ("5 ft" is feet, "5 Ft" forints). */
   val MARKS: List<String> = listOf(
@@ -102,13 +108,13 @@ object Amounts {
   private fun any(list: List<String>): String =
     list.sortedWith(compareByDescending<String> { it.length }.thenBy { it }).joinToString("|") { Regex.escape(it) }
 
-  /** A currency before its figure: a sign, a code or a mark (case as written), or a name (any case), never inside a word. */
+  /** A currency before its figure: a sign, a code or a name (any case), a mark or a capitals-only code (as written), never inside a word. */
   private val BEFORE: String =
-    """(?:\p{Sc}|(?<!\p{L})(?:${any(CODES + MARKS)})(?!\p{L})|(?<!\p{L})(?i:${any(WORDS)})(?!\p{L}))"""
+    """(?:\p{Sc}|(?<!\p{L})(?:${any(CODES_CAPITALS_ONLY + MARKS)})(?!\p{L})|(?<!\p{L})(?i:${any(ANY_CASE + WORDS)})(?!\p{L}))"""
 
   /** A currency after its figure: as [BEFORE], and the names only after it, and the joined ones with no boundary. */
   private val AFTER: String =
-    """(?:\p{Sc}|(?<!\p{L})(?:${any(CODES + MARKS)})(?!\p{L})|(?<!\p{L})(?i:${any(WORDS + WORDS_AFTER)})(?!\p{L})|(?:${any(JOINED_AFTER)}))"""
+    """(?:\p{Sc}|(?<!\p{L})(?:${any(CODES_CAPITALS_ONLY + MARKS)})(?!\p{L})|(?<!\p{L})(?i:${any(ANY_CASE + WORDS + WORDS_AFTER)})(?!\p{L})|(?:${any(JOINED_AFTER)}))"""
 
   /** What may stand between a figure and its currency: any run of spaces, and the joiners scripts need. */
   private const val GAP = """[\s\x{200C}\x{200D}]*"""

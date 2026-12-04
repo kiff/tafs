@@ -16,6 +16,7 @@ final class WatchAmountVectorTests: XCTestCase {
         }
         let codes: [String]
         let codesLeftOut: [String: String]
+        let codesCapitalsOnly: [String: String]
         let marks: [String]
         let words: [String]
         let wordsAfter: [String]
@@ -43,6 +44,7 @@ final class WatchAmountVectorTests: XCTestCase {
         XCTAssertEqual(WatchAmount.joinedAfter, v.joinedAfter)
         XCTAssertEqual(WatchAmount.multipliers, v.multipliers)
         XCTAssertTrue(Set(v.codesLeftOut.keys).isDisjoint(with: v.codes), "a code left out as a word isn't matched")
+        XCTAssertEqual(Set(WatchAmount.codesCapitalsOnly), Set(v.codesCapitalsOnly.keys))
     }
 
     func testEveryCaseStripsAsTheVectorSays() throws {

@@ -2,7 +2,7 @@
   "about": "What a watch may keep (docs/watch-app.md, docs/watch-wear.md): any figure with a currency beside it is taken out, a figure with no currency never is. Both watches build their pattern from these lists, and both run every case.",
   "rules": {
     "signs": "every character of Unicode's Sc category (€ $ £ ¥ ₹ ₩ ₺ ₽ ₪ ₫ ₼ ₱ ₦ ₴ ₸ ₾ ֏ ৳ ₮ ₭ ៛ ฿ …), before or after its figure, apart or against it",
-    "codes": "ISO 4217's current codes, in capitals only (never matched case-insensitively), not inside a longer word; before or after",
+    "codes": "ISO 4217's current codes in any case (an amount beside \"usd\" is still an amount), not inside a longer word, before or after; codes_left_out never, codes_capitals_only only in capitals",
     "marks": "a currency as written with letters or points, case as written, not inside a longer word; before or after",
     "words": "a currency's name in the apps' languages, any case (Unicode), not inside a longer word; before or after",
     "words_after": "a currency's name that is also an everyday word: money only right after its figure",
@@ -175,6 +175,9 @@
     "PEN": "English \"pen\"",
     "SOS": "\"SOS\"",
     "TOP": "\"TOP 5\""
+  },
+  "codes_capitals_only": {
+    "TRY": "English \"try\" (\"Try 3 times\")"
   },
   "marks": [
     "R$",
@@ -536,7 +539,35 @@
     },
     {
       "in": "usd 150 owed",
-      "out": "usd 150 owed"
+      "out": "owed"
+    },
+    {
+      "in": "Pay 99 usd – invoice 7781",
+      "out": "Pay – invoice 7781"
+    },
+    {
+      "in": "Refund 150 gbp",
+      "out": "Refund"
+    },
+    {
+      "in": "Refund 150 Usd",
+      "out": "Refund"
+    },
+    {
+      "in": "Refund 150 chf",
+      "out": "Refund"
+    },
+    {
+      "in": "Refund 300 ron",
+      "out": "Refund"
+    },
+    {
+      "in": "Try 3 times",
+      "out": "Try 3 times"
+    },
+    {
+      "in": "Refund 500 TRY",
+      "out": "Refund"
     },
     {
       "in": "costs 150 (EUR)",
@@ -696,7 +727,7 @@
     },
     {
       "in": "usd 5 is how the API names it",
-      "out": "usd 5 is how the API names it"
+      "out": "is how the API names it"
     },
     {
       "in": "Reembolso R$ 90",
