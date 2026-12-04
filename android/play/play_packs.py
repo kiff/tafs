@@ -17,9 +17,8 @@ listing (new_packs.json's own title and description) and the prices. A country's
 times (the new pack's band price / the template's price in the band's base country today), the plan's rule in
 play_prices.py, so each country keeps its place in its band; the base country gets the band price exactly. A country in no
 band takes the template's own local price there × (the new pack's band A price ÷ the template's band A price, both from
-bands.json: the ladder's own step), rounded down, with its ending fixed (play_prices.fix_ending: a .99 one cent lower, a whole price
-ending in 99 one unit lower); the plan lists those rows apart. Prices are rounded down as play_prices.py rounds them, and
-none ends in 99 (play_prices.ends_in_99).
+bands.json: the ladder's own step), rounded down, with its ending fixed (play_prices.fix_ending: a 98 or 99 ending becomes 95); the plan lists those rows apart. Prices are rounded down as play_prices.py rounds them, and
+none ends in 98 or 99 (play_prices.bad_ending: such an ending becomes 95).
 
 It creates only: a pack already on Play is refused before anything is written, and nothing here changes an existing
 product. Prices on Play are public, so the table and the cells are printed. Never a token. Standard library only; every
@@ -201,8 +200,8 @@ def check_table(table: list) -> None:
                 if not pp.CURRENCY.match(str(c.get("currency", ""))):
                     raise ValueError(f"{pid} · {r}: currency {c.get('currency')!r}")
                 d = pp.amount(c["price"])  # a plain amount above zero, never .99
-                if pp.ends_in_99(c["currency"], d):
-                    raise ValueError(f"{pid} · {r}: {c['price']} {c['currency']} ends in 99")
+                if pp.bad_ending(c["currency"], d):
+                    raise ValueError(f"{pid} · {r}: {c['price']} {c['currency']} ends in 98 or 99")
         if not regions:
             raise ValueError(f"{pid}: no country")
 

@@ -154,8 +154,8 @@ def load(path: str = TABLE) -> list:
             d = amount(r.get("price"))
         except ValueError as e:
             raise ValueError(f"{where}: {e}") from None
-        if ends_in_99(r["currency"], d):
-            raise ValueError(f"{where}: {r['price']} {r['currency']} ends in 99, and no tafs price does")
+        if bad_ending(r["currency"], d):
+            raise ValueError(f"{where}: {r['price']} {r['currency']} ends in 98 or 99, and no tafs price does")
         key = (r["product"], r.get("base_plan") or r.get("purchase_option") or "", r["region"])
         if key in seen:
             raise ValueError(f"{where} sets {'/'.join(key)} a second time")
@@ -277,13 +277,11 @@ def run(token: str, rows: list, apply: bool) -> tuple:
 
 
 def round_down(x: Decimal, currency: str, today: Decimal) -> Decimal:
-    """x rounded down: whole for a currency without cents or a whole price today of 100 or more, else to the cent; never
-    ending in 99 (ends_in_99)."""
+    """x rounded down: whole for a currency without cents or a whole price today of 100 or more, else to the cent; a 98 or
+    99 ending becomes 95 (bad_ending, to_95)."""
     whole = currency in WHOLE or (today == today.to_integral_value() and today >= 100)
     q = x.quantize(Decimal(1) if whole else Decimal("0.01"), rounding=ROUND_FLOOR)
-    if ends_in_99(currency, q):
-        q -= Decimal(1) if is_whole(currency, q) else Decimal("0.01")
-    return q
+    return to_95(q) if bad_ending(currency, q) else q
 
 
 def cells_of(kind: str, got: dict) -> tuple:
@@ -369,32 +367,30 @@ def plan(token: str, bands: dict) -> tuple:
     return rows, notes
 
 
-def is_whole(currency: str, d: Decimal) -> bool:
-    """A whole price: in a currency without cents (WHOLE), or a whole amount of 100 or more, as round_down reads it."""
-    return d == d.to_integral_value() and (currency in WHOLE or d >= 100)
+def last_two(d: Decimal) -> int:
+    """A price's last two digits: its cents, or for a whole amount (any currency, any size) its whole part's last two."""
+    if d == d.to_integral_value():
+        return int(d) % 100
+    return int(d.quantize(Decimal("0.01")) * 100) % 100
 
 
-def ends_in_99(currency: str, d: Decimal) -> bool:
+def bad_ending(currency: str, d: Decimal) -> bool:
     """
-    Whether a price breaks the no-.99 rule: its cents are 99, or it's a whole price (is_whole) whose whole part ends in 99
-    (HUF 3,699, IDR 149,999, JPY 1,999, ₪199.00). The one place the rule is read, for round_down, fix_ending and every
-    table check.
+    Whether a price breaks the ending rule: its last two digits are 98 or 99, cents or whole, any size (29.99, 7.98,
+    3,699, 298, 99.00). The one place the rule is read, for round_down, fix_ending and every table check.
     """
-    if is_whole(currency, d):
-        return d % 100 == 99
-    return d.quantize(Decimal("0.01")) % 1 == Decimal("0.99")
+    return last_two(d) in (98, 99)
+
+
+def to_95(d: Decimal) -> Decimal:
+    """A price whose last two digits are 98 or 99, ending in 95 instead (29.99 → 29.95, 3,699 → 3,695, 99.00 → 95)."""
+    unit = Decimal(1) if d == d.to_integral_value() else Decimal("0.01")
+    return d - (last_two(d) - 95) * unit
 
 
 def fix_ending(currency: str, today: Decimal) -> Decimal:
-    """
-    A price kept as Play has it, with only its ending fixed: it goes down to the nearest price that doesn't end in 99, one
-    cent for a .99 (29.99 → 29.98) and one unit for a whole price (3,699 → 3,698). Any other price is left as it is.
-    """
-    if not ends_in_99(currency, today):
-        return today
-    if is_whole(currency, today):
-        return today - 1
-    return today.quantize(Decimal("0.01")) - Decimal("0.01")
+    """A price kept as Play has it, with only its ending fixed: a 98 or 99 ending becomes 95 (to_95). Else unchanged."""
+    return to_95(today) if bad_ending(currency, today) else today
 
 
 def main() -> None:

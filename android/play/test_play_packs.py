@@ -120,7 +120,7 @@ class Packs(unittest.TestCase):
         # 9.99 × 18.90 / 25.95 = 7.276; × 46.80 / 25.95 = 18.016; × 187.20 / 25.95 = 72.066.
         self.assertEqual(ng, {"bot.tafs.credits.1000": "7.27", "bot.tafs.credits.3000": "18.01", "bot.tafs.credits.12000": "72.06"})
 
-    def test_no_price_ends_in_99(self):
+    def test_no_price_ends_in_98_or_99(self):
         self.store["bot.tafs.credits.1500"]["purchaseOptions"][0]["regionalPricingAndAvailabilityConfigs"][3]["price"] = money("USD", 10, 0)
         bands = copy.deepcopy(BANDS)
         bands["bands"]["A"]["countries"].append("PA")
@@ -129,7 +129,7 @@ class Packs(unittest.TestCase):
         t = k.plan("tok", SPEC, bands)
         for c in t[0]["configs"]:
             if "price" in c:
-                self.assertFalse(c["price"].endswith(".99"), c)
+                self.assertFalse(pp.bad_ending(c["currency"], Decimal(c["price"])), c)
         k.check_table(t)
         t[0]["configs"][0]["price"] = "21.99"
         with self.assertRaises(ValueError):
@@ -140,7 +140,7 @@ class Packs(unittest.TestCase):
         jp["price"], jp["currency"] = "2899", "JPY"
         with self.assertRaises(ValueError) as e:
             k.check_table(t)
-        self.assertIn("2899 JPY ends in 99", str(e.exception))
+        self.assertIn("2899 JPY ends in 98 or 99", str(e.exception))
 
     def test_a_pack_already_on_play_is_refused_by_the_plan_and_by_create(self):
         self.store["bot.tafs.credits.1000"] = template()
