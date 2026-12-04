@@ -16,7 +16,9 @@ internal names, out of the public tree.
         the empty file. One holding an earlier pull request's entry: leaving
         it as it is stands for this pull request's empty file, and changing
         it would rewrite that entry, so it fails. Dependabot's pull requests
-        are exempt. A
+        are exempt. A fragment renamed whole (removed, and added under a new
+        name with the same bytes) is the same entry: allowed, and its new
+        name is read as an added one's is. A
         release branch (release/...) carries the fold instead: CHANGELOG.md
         edited and fragments only removed, none added or changed.
     changelog.py fold [--release "1.8.0 (2026-11-12)"]
@@ -58,15 +60,20 @@ def git(*args: str, cwd: str = ROOT) -> str:
     return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout
 
 
-def check(changed: list[tuple[str, str]], branch: str, empty_on_base: bool = False, filled_on_base: bool = False) -> list[str]:
+def check(changed: list[tuple[str, str]], branch: str, empty_on_base: bool = False, filled_on_base: bool = False,
+          renamed: list[tuple[str, str]] = ()) -> list[str]:
     """What's wrong with a pull request's changes ((status, path) pairs against its base).
 
     empty_on_base: the branch's own fragment is already on the base, and empty.
-    filled_on_base: it's already on the base, holding an earlier pull request's entry."""
+    filled_on_base: it's already on the base, holding an earlier pull request's entry.
+    renamed: (old, new) fragments whose text is unchanged (git's 100% renames): the same entry under a new name."""
     if branch.startswith("dependabot/"):
         return []
-    fragments = [(status, path) for status, path in changed
-                 if path.startswith(CHANGES + "/") and path.endswith(".md") and path != f"{CHANGES}/README.md"]
+    is_fragment = lambda path: path.startswith(CHANGES + "/") and path.endswith(".md") and path != f"{CHANGES}/README.md"
+    moved = [(old, new) for old, new in renamed if is_fragment(old) and is_fragment(new)]
+    gone, came = {old for old, _ in moved}, {new for _, new in moved}
+    fragments = [(status, path) for status, path in changed if is_fragment(path)
+                 and not (status.startswith("D") and path in gone) and not (status.startswith("A") and path in came)]
     if branch.startswith("release/"):
         # The fold's shape: CHANGELOG.md takes the entries, the fragments go.
         errors = []
@@ -96,6 +103,9 @@ def check(changed: list[tuple[str, str]], branch: str, empty_on_base: bool = Fal
         added = added or [want]
     if others:
         errors.append(f"another pull request's fragment is changed or removed: {', '.join(others)}")
+    for old, new in moved:
+        if said := name_says(new):
+            errors.append(f"{new} (renamed from {old})'s name says '{said}', which the public tree doesn't (scripts/public_text.py)")
     for path in added:
         if path != want or not (empty_on_base or filled_on_base):
             if said := name_says(path):
@@ -105,6 +115,28 @@ def check(changed: list[tuple[str, str]], branch: str, empty_on_base: bool = Fal
         errors.append(f"add exactly one fragment under {CHANGES}/, named for the change (such as {CHANGES}/plan-words.md)"
                       f" or for the branch ({want}), an empty file when nothing is user-visible; found: {found}")
     return errors
+
+
+def renamed_whole(raw: str) -> list[tuple[str, str]]:
+    """(old, new) pairs from `git diff --raw --no-renames`: a path removed and a path added with the same bytes (the same
+    blob). git's own rename detection skips empty files, and an empty fragment is a common one, so blobs are matched here."""
+    removed: dict[str, list[str]] = {}
+    added: list[tuple[str, str]] = []
+    for line in raw.splitlines():
+        meta, _, path = line.partition("\t")
+        fields = meta.split()
+        if len(fields) < 5:
+            continue
+        old_blob, new_blob, status = fields[2], fields[3], fields[4]
+        if status.startswith("D"):
+            removed.setdefault(old_blob, []).append(path)
+        elif status.startswith("A"):
+            added.append((new_blob, path))
+    pairs = []
+    for blob, path in added:
+        if removed.get(blob):
+            pairs.append((removed[blob].pop(0), path))
+    return pairs
 
 
 def own_fragment_size(base: str, branch: str, cwd: str = ROOT) -> int | None:
@@ -129,7 +161,8 @@ def fold(root: str = ROOT, release: str | None = None) -> int:
     names = sorted(n for n in os.listdir(folder) if n.endswith(".md") and n != "README.md") if os.path.isdir(folder) else []
 
     def added_at(name: str) -> int:
-        out = git("log", "--diff-filter=A", "--format=%ct", "-1", "--", f"{CHANGES}/{name}", cwd=root).strip()
+        # Followed through a rename, so a fragment renamed whole keeps its place among the entries.
+        out = git("log", "--follow", "--diff-filter=A", "--format=%ct", "-1", "--", f"{CHANGES}/{name}", cwd=root).strip()
         return int(out) if out else 0
 
     names.sort(key=lambda n: (added_at(n), n), reverse=True)
@@ -171,8 +204,9 @@ def main(argv: list[str]) -> int:
     if args.cmd == "check":
         out = git("diff", "--name-status", "--no-renames", f"{args.base}...HEAD")
         changed = [tuple(line.split("\t", 1)) for line in out.splitlines() if line]
+        renamed = renamed_whole(git("diff", "--raw", "--no-renames", "--abbrev=40", f"{args.base}...HEAD"))
         size = own_fragment_size(args.base, args.branch)
-        errors = check(changed, args.branch, empty_on_base=size == 0, filled_on_base=(size or 0) > 0)
+        errors = check(changed, args.branch, empty_on_base=size == 0, filled_on_base=(size or 0) > 0, renamed=renamed)
         for e in errors:
             print(f"::error::{e}")
         return 1 if errors else 0
