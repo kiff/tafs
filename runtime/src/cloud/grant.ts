@@ -297,6 +297,12 @@ export interface UnattendedInstall {
   /** Whether the version carries a Card draft of its own. */
   draft: boolean;
   /**
+   * Whether the Cards the version last ran under, as KIFF recorded them, aren't the Cards in force at the same revisions:
+   * the owner's install restores those first (`/live`), so line B never installs it. False only when it has none recorded,
+   * or the same ones.
+   */
+  cardsMoved: boolean;
+  /**
    * A trial of this very version (its own sources and settings), as KIFF counts it: ended, how many calls it ran, and how
    * many it refused, KIFF's and planque's alike. Undefined: none, or unread.
    */
@@ -310,7 +316,7 @@ export interface UnattendedInstall {
 }
 
 /** Why an install waits for the owner. */
-export const INSTALL_WAITS = ["not_granted", "change_unread", "widens", "card_draft", "no_clean_trial", "money", "money_unread", "busy"] as const;
+export const INSTALL_WAITS = ["not_granted", "change_unread", "widens", "card_draft", "cards_moved", "no_clean_trial", "money", "money_unread", "busy"] as const;
 export type InstallWait = typeof INSTALL_WAITS[number];
 
 /** Whether Coach may install the version itself, or why it waits for the owner, in that order. */
@@ -325,6 +331,7 @@ export function unattendedInstall(i: UnattendedInstall): { unattended: true } | 
   if (!change || typeof change !== "object") return wait("change_unread");
   if (x.draft !== false) return wait("card_draft");
   if (change.kind !== "words" || change.confirm !== "tap") return wait("widens");
+  if (x.cardsMoved !== false) return wait("cards_moved");
   const trial = x.trial as Record<string, unknown> | null | undefined;
   if (!trial || typeof trial !== "object" || trial.n !== x.n || !Number.isInteger(x.n) || trial.ended !== true
     || !Number.isInteger(trial.calls) || (trial.calls as number) < 1 || trial.refused !== 0) return wait("no_clean_trial");

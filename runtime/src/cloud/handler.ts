@@ -12065,19 +12065,21 @@ async function installUnattended(call: CoachCall, taf: Taf, n: number, version: 
       .catch(() => undefined),
   ]);
   const holds = inForce ? cardsHoldEveryWrite(inForce.cards, lineBTools(inForce.tools)) : false;
+  // The Cards it runs under are the ones in force, unchanged: none read whole, and it waits.
+  const cards = revisionsOf(inForce?.cards);
   const last = version.trials?.at(-1);
   const decision = unattendedInstall({
     granted: grant !== undefined && decide(grant, "version_install", taf.id, now, true).allowed,
     busy: !live || state.switching !== undefined || halt?.halted !== false,
     change: versionChange(defChanged, { settings: versionSettings(taf, n) }, holds),
     draft: versionDraft(taf, version) !== undefined,
+    // A version that last ran under other Cards, or other revisions, waits: the owner's install restores those first.
+    cardsMoved: version.cards?.length ? !(cards && sameCards(cards, version.cards)) : cards === undefined,
     trial: last ? { n, ended: typeof last.ended === "string" && last.ended !== "", calls: last.calls, refused: last.refused } : undefined,
     n,
     money: inForce ? cardsPayOrBuy(inForce.cards) : undefined,
   });
   if (!decision.unattended) return { why: decision.why };
-  // The Cards it runs under are the ones in force, unchanged: none read whole, and it waits.
-  const cards = revisionsOf(inForce?.cards);
   if (!cards || !live) return { why: "change_unread" };
   try {
     await refuseCheckWithoutTool({ tenantID: tenant }, taf, n, deps);

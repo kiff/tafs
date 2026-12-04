@@ -108,6 +108,10 @@ describe("Install line B", () => {
       ["a read with no vendor name", async (w) => { await w.go(); w.agents.inForce.get(`${T}|${JOB}`)!.tools = [{ name: "gmail_read_ab12", read_only: true }]; }, "widens"],
       ["Cards in force unread", async (w) => { await w.go(); w.agents.inForce.delete(`${T}|${JOB}`); }, "widens"],
       ["a Card draft", async (w) => { await w.go(); w.v2().draft = "drf_2"; }, "card_draft"],
+      // It last ran under m_read at revision 2, and 3 is in force: the owner's install restores 2 first.
+      ["it last ran under another revision", async (w) => { await w.go(); w.v2().cards = [{ id: "m_read", revision: 2 }]; }, "cards_moved"],
+      ["it last ran under another Card", async (w) => { await w.go(); w.v2().cards = [{ id: "m_other", revision: 3 }]; }, "cards_moved"],
+      ["it last ran under one more Card", async (w) => { await w.go(); w.v2().cards = [{ id: "m_read", revision: 3 }, { id: "m_other", revision: 1 }]; }, "cards_moved"],
       ["no trial", async (w) => { await w.go(); delete w.v2().trials; }, "no_clean_trial"],
       ["a trial that hasn't ended", async (w) => { await w.go(); w.v2().trials = [{ ...CLEAN, ended: "" }]; }, "no_clean_trial"],
       ["a trial with no call", async (w) => { await w.go(); w.v2().trials = [{ ...CLEAN, calls: 0 }]; }, "no_clean_trial"],
@@ -122,7 +126,17 @@ describe("Install line B", () => {
       expect(w.live(), what).toBe(1);
       expect(w.agents.calls.some((c) => c.startsWith("switchVersion")), what).toBe(false);
       expect(w.pushed, what).toEqual([]);
+      // Its record is left as it was.
+      if (why === "cards_moved") expect(w.v2().cards?.length, what).toBeGreaterThan(0);
     }
+  });
+
+  it("installs a version that last ran under the Cards in force, at the same revisions", async () => {
+    const w = await world();
+    await w.go();
+    w.v2().cards = [{ id: "m_read", revision: 3 }];
+    expect(await w.install()).toMatchObject({ installed: true, installed_by: "coach", version: 2, was: 1 });
+    expect(w.live()).toBe(2);
   });
 
   it("is refused before it runs in Ask, or for a taf outside the job's Go", async () => {

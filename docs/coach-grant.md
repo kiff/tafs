@@ -119,6 +119,9 @@ service, and each fails closed (`unattendedInstall`, `install-line-b.ts`):
   For this rule a tool only reads when the gateway marks it read only **and** names its vendor tool from KIFF's record
   (`dev.kiff/vendor_tool`, kept and listed only for a relay's tool). That vendor name is then checked for a read that
   sends words out.
+- **It last ran under the Cards in force:** a version KIFF recorded under Cards (from an earlier time it was live) must
+  have recorded the same Cards, at the same revisions, as are in force now. Otherwise the owner's install restores those
+  first (`/live`), so line B waits. A version with none recorded runs under the ones in force.
 - **A trial of this version ended clean:** its last trial ended, ran at least one call, and refused none.
 - **No Card in force pays or buys:** no line counts anything but calls, and no action moves money. A Card that can't be
   read counts as one that does.
@@ -128,7 +131,7 @@ it replaces is recorded under the same Cards first, if it had none recorded. The
 push of codes and facts: `{event: "installed_unattended", taf, from, to, go_back, go_back_until}`. Coach's notes say it
 installed it, and the step log says `installed_unattended`. Otherwise nothing changes, and Coach is answered
 `waits_for_owner` with the first condition that failed (`not_granted`, `busy`, `change_unread`, `card_draft`, `widens`,
-`no_clean_trial`, `money`, `money_unread`) and the usual "Open the taf in tafs to finish".
+`cards_moved`, `no_clean_trial`, `money`, `money_unread`) and the usual "Open the taf in tafs to finish".
 
 **Go back,** for 24 hours: `POST /v1/tafs/{id}/versions/{from}/go-back {token}`, with the push's `go_back` token. It's an
 install like any other: an approving session, and signed unless a tap may install it. It works only for this taf, back
