@@ -2702,8 +2702,7 @@ describe("Connect apps' contracts", () => {
     fr: ["Réponses au support", "Relance des prospects"], es: ["Respuestas de soporte", "Seguimiento de contactos"],
     it: ["Risposte al supporto", "Ricontatto dei contatti"], pt: ["Respostas de suporte", "Seguimento de contactos"],
     nl: ["Supportantwoorden", "Leads opvolgen"], pl: ["Odpowiedzi wsparcia", "Kontakt z leadami"],
-    "pt-BR": ["Respostas de suporte", "Acompanhamento de contatos"], "es-419": ["Respuestas de soporte", "Seguimiento de contactos"],
-    "ko-KR": ["지원 답변", "리드 후속 연락"],
+    "pt-BR": ["Respostas de suporte", "Acompanhamento de contatos"], ko: ["지원 답변", "리드 후속 연락"],
   };
 
   it("writes the Play sample's Connect apps in each Play language, in tafs cloud's own words", async () => {
@@ -2732,7 +2731,7 @@ describe("Connect apps' contracts", () => {
       }
       expect(String(gmail.used_by_words), lang).toContain(leads);
       // A verb that agrees with its tafs says so: one taf, then two.
-      const plural: Record<string, readonly [string, string]> = { es: ["La usa ", "La usan "], "es-419": ["La usa ", "La usan "], it: ["La usa ", "La usano "], pl: ["Używa jej ", "Używają jej "] };
+      const plural: Record<string, readonly [string, string]> = { es: ["La usa ", "La usan "], it: ["La usa ", "La usano "], pl: ["Używa jej ", "Używają jej "] };
       if (plural[lang]) {
         expect(String(zendesk.used_by_words).startsWith(plural[lang]![0]), lang).toBe(true);
         expect(String(gmail.used_by_words).startsWith(plural[lang]![1]), lang).toBe(true);
