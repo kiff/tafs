@@ -23,6 +23,7 @@ export const hu: Words = {
   push_installed_unattended: (taf: string, n: number) => `A(z) ${taf} most a(z) ${n}. verzión fut`,
   push_installed_unattended_body: "A Coach telepítette: csak az utasítások változtak, a Cardok ugyanazok. 24 órán belül visszaállhatsz, hacsak addig nem változik meg a verzió vagy a Cardjai.",
   go_back_label: "Visszaállás",
+  go_back_refused: (n: number) => `Semmi sem állt vissza. Helyette telepítsd a(z) ${n}. verziót a Verziók között.`,
   your_step_title: "A te lépésed",
   your_step_done: "Kész",
   your_step_skip: "Kihagyás",

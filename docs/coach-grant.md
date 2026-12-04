@@ -66,7 +66,8 @@ grant gets reads and the drive only. A grant that's there is always held to, fla
 
 Every call checked against a grant (and, once the flag is on, every call) is a line in the step log of the taf it reached,
 or the account's when it named none: `{at, tool, hand, mode, decision, outcome}`, where `decision` is `allowed` or why it
-was refused, and `outcome` how an allowed call ended (`done`, `refused_by_tool`, `failed`). Never its arguments or its
+was refused, and `outcome` how an allowed call ended (`done`, `refused_by_tool`, `failed`, or `installed_unattended`
+for a version Coach installed itself, [below](#install-line-b)). Never its arguments or its
 answer, so there's nothing to mask. Coach can't write or change it: tafs cloud writes it. One record an hour per taf, so none
 nears its size limit, kept 30 days; a read gives the newest 200 of the last 7 days, a day at a time.
 
@@ -102,6 +103,54 @@ Routes, for the person, with their KIFF session:
 - `GET /v1/coach/settings`: `{settings: {mode, hands, minutes}, changed, modes: [{id, max_minutes, allowed}], hands:
   [{id, tools}], stamps: [id]}`. Ids only: the page and the apps word them in the person's language.
 - `PUT /v1/coach/settings {mode, hands, minutes}`: the same answer, with the new settings.
+
+## Install line B
+
+The owner's pick for installs, behind `TAFS_INSTALL_LINE_B` (on only when it is exactly `on`). Coach's `version_install`
+installs a version itself, without the owner, only when every one of these holds. Each is read fresh on the server as the
+service, and each fails closed (`unattendedInstall`, `install-line-b.ts`):
+
+- **The chat's own grant reaches it:** Go with the taf in its job, or Admin, on the `app` hand. A grant from another
+  chat never counts.
+- **Nothing is under way:** a version is live, no switch is under way, and neither the taf nor the account is halted.
+- **It changes only words, under Cards that hold every write:** its definition differs from the live one's only in
+  `instructions`, with no setting of its own, and no Card draft at all (`window` included). Its Cards in force and the
+  tools KIFF's gateway lists to it come from kiff/agents' `GET /agents/{id}/cards`, read with the agent's own KIFF key.
+  For this rule a tool only reads when the gateway marks it read only **and** names its vendor tool from KIFF's record
+  (`dev.kiff/vendor_tool`, kept and listed only for a relay's tool). That vendor name is then checked for a read that
+  sends words out.
+- **It last ran under the Cards in force:** a version KIFF recorded under Cards (from an earlier time it was live) must
+  have recorded the same Cards, at the same revisions, as are in force now. Otherwise the owner's install restores those
+  first (`/live`), so line B waits. A version with none recorded runs under the ones in force.
+- **A trial of this version ended clean:** its last trial ended, ran at least one call, and refused none.
+- **No Card in force pays or buys:** no line counts anything but calls, and no action moves money. A Card that can't be
+  read counts as one that does.
+
+When they all hold, the version goes live under the Cards in force at their revisions, and no Card changes. The version
+it replaces is recorded under the same Cards first, if it had none recorded. Then each of the owner's phones gets a
+quiet alert in its own language ("Refunds is on version 2", that only its instructions changed under the same Cards, and
+that it can go back for 24 hours unless it or its Cards change first), opening the taf, with
+`{event: "installed_unattended", taf, from, to, go_back, go_back_until, go_back_label}`; Android gets the same as data
+(`from` and `to` as text). With no Go back kept, there's no alert promising one: a background push of
+`{event, taf, from, to}` only. Coach's notes say it
+installed it, and the step log says `installed_unattended`. Otherwise nothing changes, and Coach is answered
+`waits_for_owner` with the first condition that failed (`not_granted`, `busy`, `change_unread`, `card_draft`, `widens`,
+`cards_moved`, `no_clean_trial`, `money`, `money_unread`) and the usual "Open the taf in tafs to finish".
+
+**Go back,** for 24 hours: `POST /v1/tafs/{id}/versions/{from}/go-back {token}`, with the push's `go_back` token. It's an
+install like any other: an approving session, and signed unless a tap may install it. It works only for this taf, back
+to the version this install replaced, while that install is still the latest and the Cards in force are still the
+install's, at the same revisions, and once. It makes that version live under those Cards. Anything else is 409
+`go_back_<why>` (`not_found`, `expired`, `other_taf`, `other_version`, `moved_on`, `cards_changed`, `used`), with
+`words`, the line the app draws in the person's language ("Nothing went back. Install version 1 from Versions
+instead."). Nothing switches, and only `used` means the token was spent. Version `from` live already is 409
+`go_back_live_already`, also spending nothing: there's nothing to go back to. A `go_back_*` code means this Go back is
+gone, so the app drops its way back; any other refusal (`no_tool`, a signature asked for, `cards_unread` as for `…/live`)
+comes before the token is read and keeps it.
+
+**Not yet:** the apps' Go back button (the alert opens the taf until then).
+Coach's own Card still holds every `version_install` for the owner (`coach-version-install`, a count of 0, asks), so
+line B acts only once that Card lets one through.
 
 ## Not yet
 

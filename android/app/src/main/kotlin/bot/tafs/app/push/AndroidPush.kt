@@ -65,6 +65,7 @@ class AlertNotifier(private val context: Context) {
       .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
       .setPublicVersion(lockedVersion(alert.locked()))
       .apply { alert.goBack?.let { addAction(0, it.label, goBackIntent(alert.tag, it)) } }
+      .apply { alert.action?.let { addAction(0, it.label, actionIntent(alert.tag, it)) } }
       .build()
     // A later alert for the same call replaces this one.
     manager.notify(alert.tag, 0, notification)
@@ -85,6 +86,18 @@ class AlertNotifier(private val context: Context) {
   }
 
   /** What a locked phone or watch shows instead of [show]'s notification: [Alert.Show.locked]'s words, and nothing to open. */
+  /**
+   * A credits warning's button (Add a pack, Raise the limit): Plan & usage at that place. It only opens the screen; nothing is
+   * bought or raised from the notification. Its own request code, so it never replaces the alert's own tap.
+   */
+  private fun actionIntent(tag: String, action: Alert.Action): PendingIntent {
+    val open = Intent(context, MainActivity::class.java).apply {
+      flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+      putExtra(EXTRA_OPEN, action.open)
+    }
+    return PendingIntent.getActivity(context, "$tag:action".hashCode(), open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+  }
+
   private fun lockedVersion(locked: Alert.Show) =
     NotificationCompat.Builder(context, idOf(locked.channel))
       .setSmallIcon(R.drawable.ic_bell)

@@ -47,6 +47,9 @@ enum class AlertChannel {
 
 sealed interface Alert {
   /** A notification to show. */
+  /** A button beside an alert's tap: where it opens ([open], one the app routes) and tafs cloud's words for it. */
+  data class Action(val open: String, val label: String)
+
   data class Show(
     val title: String,
     val body: String,
@@ -60,6 +63,8 @@ sealed interface Alert {
     val channel: AlertChannel = if (loud) AlertChannel.NEEDS_YOU else AlertChannel.OTHER,
     /** Coach installed a version itself and kept a way back (install line B): the notification's Go back button. */
     val goBack: GoBack? = null,
+    /** The one button a credits warning offers beside its tap (Add a pack, Raise the limit), in tafs cloud's words: [Action]. */
+    val action: Action? = null,
   ) : Alert {
     /**
      * What this alert says on a locked phone, or a locked watch it bridges to: only that a taf needs you (`alert.needs_you`, iOS's
@@ -168,6 +173,30 @@ object AlertPayload {
   private const val WATCH_TAF = "tafs://open/taf/"
   private val WATCH_TAF_ID = Regex("^[A-Za-z0-9_.:-]{1,128}$")
 
+  /** Where in Plan & usage a credits warning's button opens: its packs, or its spend limit (tafs cloud's `action_open`). */
+  private val USAGE_AT = setOf("packs", "limit")
+
+  /** Plan & usage, at [at] (`packs` or `limit`). */
+  fun usage(at: String) = "$USAGE:$at"
+
+  /** Where in Plan & usage [open] goes, or null: a plain tap on a usage alert, or anything else. */
+  fun usageAt(open: String?): String? = open?.takeIf { it.startsWith("$USAGE:") }?.removePrefix("$USAGE:")?.takeIf { it in USAGE_AT }
+
+  /** Whether [open] goes to Plan & usage, at its top or at one of its places. */
+  fun opensUsage(open: String?): Boolean = open == USAGE || usageAt(open) != null
+
+  /**
+   * A credits warning's button (tafs#2793): only on an alert that opens Plan & usage, only to a place the app knows, and only
+   * with tafs cloud's words for it, in the person's language. Nothing is bought or raised from the alert: the button opens the
+   * screen, where buying and raising ask as they always do.
+   */
+  private fun actionOf(data: Map<String, String>, open: String): Alert.Action? {
+    if (open != USAGE) return null
+    val at = data["action_open"]?.takeIf { it in USAGE_AT } ?: return null
+    val label = data["action_label"]?.let(bot.tafs.app.kiff.KiffMapping::visible)?.takeIf { it.isNotBlank() } ?: return null
+    return Alert.Action(usage(at), label)
+  }
+
   /** Whether a destination opens its taf on Activity: a door's knock does, as the knocks are answered there. */
   fun opensActivity(open: String?): Boolean = open?.startsWith("$KNOCK:") == true
 
@@ -234,7 +263,7 @@ object AlertPayload {
         // A door's alerts with nothing else to name them are one per taf: the latest replaces the one before.
         val tagged = tag.ifEmpty { if (briefKind == "brief") BRIEF else tafOf(open)?.let(::taf) ?: "alert" }
         val loud = data["level"] != "quiet"
-        Alert.Show(title, body, open, tagged, loud = loud, expiresAt = expires, brief = briefKind != null, channel = channelOf(data, briefKind, loud), goBack = goBackOf(data, tafId, body, now))
+        Alert.Show(title, body, open, tagged, loud = loud, expiresAt = expires, brief = briefKind != null, channel = channelOf(data, briefKind, loud), goBack = goBackOf(data, tafId, body, now), action = actionOf(data, open))
       }
       // The brief's alert, or an urgent one (Missions design v2.1): the brief, whose urgent card leads it, unless it names where it
       // opens. Urgency is tafs cloud's: its `level` says whether it sounds, as any alert's does.

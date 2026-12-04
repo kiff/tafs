@@ -20,6 +20,7 @@ export const fr: Words = {
   push_installed_unattended: (taf: string, n: number) => `${taf} est en version ${n}`,
   push_installed_unattended_body: "Coach l'a installée : seules ses instructions ont changé, sous les mêmes Cards. Vous pouvez revenir en arrière pendant 24 heures, sauf si elle ou ses Cards changent d'ici là.",
   go_back_label: "Revenir en arrière",
+  go_back_refused: (n: number) => `Rien n'est revenu en arrière. Installez plutôt la version ${n} depuis Versions.`,
   your_step_title: "Votre étape",
   your_step_done: "Terminé",
   your_step_skip: "Passer",

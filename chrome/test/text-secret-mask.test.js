@@ -180,7 +180,7 @@ test("the label and user-info scanners agree with the vector's regexes", () => {
   const short = camelOf(["pin", "pwd"]);
   const LABELLED = new RegExp(
     `(^|[^A-Za-z0-9_])(?:(?:[A-Za-z0-9]*_)*(?:${anyCase(words)}|[A-Za-z0-9]+(?:${camel})|[A-Za-z0-9]*[a-z][A-Z0-9]*(?:${short}))|(?:[A-Za-z0-9]*_)+${anyCase("pass")})` +
-      `\\s*[:=]\\s*("[^"\\n]{4,}"|'[^'\\n]{4,}'|[^\\s"',;<>]{4,})`,
+      `\\s*[:=]\\s*("[^"\\n]{4,}"[^\\s"',;<>]*|'[^'\\n]{4,}'[^\\s"',;<>]*|[^\\s"',;<>]{4,})`,
     "g",
   );
   const SCHEME_USER_INFO = /\b[a-z][a-z0-9+.-]*:\/\/([^\s/?#@"'<>:]*:[^\s"'<>]*)@/gi;
@@ -208,4 +208,176 @@ test("the label and user-info scanners agree with the vector's regexes", () => {
     }
   }
   assert.ok(labels > 1000 && infos > 100, `${labels} labels and ${infos} user infos read`);
+});
+
+// Round 4: a password stated in prose (a welcome or reset mail), read after each language's password words.
+const { STATED_WORDS, STATED_IS, PIN_WORDS, PIN_IS, statedPasswords } = globalThis.TafsMask;
+
+test("the password words and is words are the vector's", () => {
+  assert.deepEqual(STATED_WORDS, v.password_words, "STATED_WORDS: write it again from the vector's password_words");
+  assert.deepEqual(STATED_IS, v.password_is, "STATED_IS: write it again from the vector's password_is");
+  assert.deepEqual(PIN_WORDS, v.pin_words, "PIN_WORDS: write it again from the vector's pin_words");
+  assert.deepEqual(PIN_IS, v.pin_is, "PIN_IS: write it again from the vector's pin_is");
+});
+
+test("a PIN of 4 to 8 digits after every PIN word, by each joiner, is masked, and nothing else is", () => {
+  for (const lang of v.joined_languages) assert.ok(!v.pin_words[lang].includes("PIN"), `${lang} lists PIN alone`);
+  for (const [lang, ws] of Object.entries(v.pin_words)) {
+    const joined = v.joined_languages.includes(lang);
+    const is = [...v.password_is[lang], ...v.pin_is[lang]];
+    for (const w of ws) {
+      for (const pin of ["4821", "48213579"]) {
+        const texts = [`${w}: ${pin}`, `${w} - ${pin}`, `${w}\n${pin}`, `${w} ${pin}.`, ...is.map((i) => `${w} ${i} ${pin}`), ...is.map((i) => `${w} ${i}:\n\n${pin}`)];
+        if (joined) texts.push(...is.map((i) => `${w}${i}${pin}`));
+        for (const t of texts) assert.equal(maskText(t, ""), t.replace(pin, "[masked]"), `${lang}: ${JSON.stringify(t)}`);
+      }
+      for (const kept of ["482", "482135790", "48a1", "Xy7kq2Lm"]) {
+        for (const t of [`${w} ${kept}`, ...is.map((i) => `${w} ${i} ${kept}`)]) assert.equal(maskText(t, ""), t, `${lang}: ${JSON.stringify(t)}`);
+      }
+    }
+  }
+});
+
+test("a password stated after every password word, by each joiner, is masked, and prose stays", () => {
+  const pw = "Xy7kq2Lm";
+  for (const [lang, ws] of Object.entries(v.password_words)) {
+    const joined = v.joined_languages.includes(lang);
+    for (const w of ws) {
+      const texts = [`${w}: ${pw}`, `${w} - ${pw}`, `${w}\n${pw}`, `${w} ${pw}`, ...v.password_is[lang].map((is) => `${w} ${is} ${pw}`)];
+      if (joined) texts.push(...v.password_is[lang].map((is) => `${w}${is}${pw}`));
+      for (const t of texts) assert.equal(maskText(t, ""), t.replace(pw, "[masked]"), `${lang}: ${JSON.stringify(t)}`);
+      for (const prose of ["incorrect", "Required", "8 characters", "required."]) {
+        for (const t of [`${w} ${prose}`, ...v.password_is[lang].map((is) => `${w} ${is} ${prose}`)]) {
+          assert.equal(maskText(t, ""), t, `${lang}: ${JSON.stringify(t)}`);
+        }
+      }
+    }
+  }
+});
+
+// The reference's words and their compiled joiners, built on its first call.
+let referenceWords = null;
+
+/** The vector's reference for the stated password (runtime/test/text-secret-mask.test.ts): a regex per joiner, tried in order. */
+
+function statedReference(view) {
+  const fold = (s) => s.toLowerCase().replace(/[\p{Cf}\p{M}]/gu, "");
+  let lv = "";
+  for (const c of view) {
+    const l = fold(c);
+    lv += l.length === c.length ? l : c;
+  }
+  const entries = (table, pinIs) => [...new Set(Object.values(table).flat().map(fold))].map((word) => {
+    const langs = Object.entries(table).filter(([, ws]) => ws.some((w) => fold(w) === word)).map(([l]) => l);
+    const is = [...new Set(langs.flatMap((l) => [...v.password_is[l], ...(pinIs ? pinIs[l] : [])].map(fold)))];
+    return { word, joined: langs.some((l) => v.joined_languages.includes(l)), is: is.sort((a, b) => b.length - a.length), pin: !!pinIs };
+  });
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const SP = "[ \\t]";
+  const COLON = "[:\uff1a\u17d6\u055d]";
+  const PUNCT = "[:\uff1a\u17d6\u055d=\\-\u2013\u2014]";
+  const LINE_PUNCT = "[:\uff1a\u17d6\u055d\\-\u2013\u2014]";
+  const extra = (k) => (k ? `(?:${SP}+\\p{L}+){${k}}` : "");
+  const QUOTES = "\"'`\u201c\u201d\u2018\u2019\u00ab\u00bb\u201e\u300c\u300d";
+  const shaped = (p) => (p.length >= 6 && /[0-9]/.test(p)) || (p.length >= 8 && (p.slice(1).match(/[A-Z]/g) ?? []).length >= 2 && /[a-z]/.test(p));
+  const valueAt = (q, line, pin) => {
+    if (q < view.length && QUOTES.includes(view[q])) q++;
+    const m = /[!#-&(-;=?-_a-~]+/y;
+    m.lastIndex = q;
+    const r = m.exec(view);
+    if (!r) return null;
+    const end = q + r[0].length;
+    const p = r[0].replace(/[.,;:!?)\]}]+$/, "");
+    if (!(pin ? /^[0-9]{4,8}$/.test(p) : shaped(p)) || /^(?:https?:)?\/\//i.test(p)) return null;
+    if (line && !new RegExp(`^[${QUOTES}]?[ \\t]*(?:[\\r\\n\u2028\u2029]|$)`).test(view.slice(end))) return null;
+    return [q, q + p.length];
+  };
+  const build = ({ word, joined, is, pin }) => {
+    const I = is.map(esc).join("|");
+    const after = `${SP}*(?:${COLON}${SP}*)?`;
+    const ahead = joined ? "" : `(?=[ \\t\\r\\n\u2028\u2029]|${COLON})`;
+    // A line break is LF, CR, U+2028 or U+2029, each one; CR LF reads as a break and a blank line.
+    const BR = "[\\r\\n\u2028\u2029]";
+    const NL = `${BR}(?:${SP}*${BR})*${SP}*`;
+    const ks = [0, 1, 2, 3];
+    // Each punctuation or is joiner with its value on the same line, then alone on a later one.
+    const both = (src) => [[src, false], [src + NL, true]];
+    const list = [
+      ...ks.flatMap((k) => both(`${extra(k)}${SP}*${PUNCT}${SP}*`)),
+      ...(I ? ks.flatMap((k) => both(`${extra(k)}${k || !joined ? `${SP}+` : `${SP}*`}(?:${I})${ahead}${after}`)) : []),
+      [joined ? `${SP}*` : `${SP}+`, false],
+      [`${SP}*(?:${LINE_PUNCT}${SP}*)?${NL}`, true],
+    ];
+    return { word, joined, pin, alts: list.map(([src, line]) => [new RegExp(src, "uy"), line]) };
+  };
+  referenceWords ??= [...entries(v.password_words, null), ...entries(v.pin_words, v.pin_is)].map(build);
+  const found = [];
+  for (const { word, joined, pin, alts } of referenceWords) {
+    for (let at = lv.indexOf(word); at >= 0; at = lv.indexOf(word, at + 1)) {
+      const p = at + word.length;
+      if (!joined && at > 0 && /\p{L}/u.test([...lv.slice(Math.max(0, at - 2), at)].pop() ?? "")) continue;
+      if (!joined && p < lv.length && /\p{L}/u.test(String.fromCodePoint(lv.codePointAt(p)))) continue;
+      for (const [re, line] of alts) {
+        re.lastIndex = p;
+        const m = re.exec(lv);
+        if (!m) continue;
+        const span = valueAt(p + m[0].length, line, pin);
+        if (span) {
+          found.push(span);
+          break;
+        }
+      }
+    }
+  }
+  return found.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
+
+test("the stated-password scanner agrees with the vector's regexes", () => {
+  const alphabets = [
+    ["password", "Password", "PASSWORD", "passcode", "mot de passe", "est", "is", "es", "e", "è", "temporaire", "lautet", "passwort", ":", "\uff1a", "=", "-", "\u2013", " ", " ", "\t", "\n", "\n\n", '"', "'", "\u00ab", ".", ",", ")", "Xy7kq2Lm", "XyKqLmPz", "abc", "12", "9", "A", "x", "//", "https://", "é", "\u0130", "for", "Acme", "will be", "\u17d6", "\u055d", "jelszava", "şifreniz", "'dir"],
+    ["パスワード", "は", "密码", "是", "为", "비밀번호", "는", "입니다", "รหัสผ่าน", "คือ", "：", " ", "\n", "Xy7kq2Lm", "AbCdEfGh", "1", "x", "。", "「", "」", "-"],
+    ["şifre", "ŞİFRE", "hasło", "to", "jest", "senha", "é", "contraseña", "es", "पासवर्ड", "है", "كلمة المرور", "هي", "Xy7kq2Lm", "123456", " ", "\n", ":", "a", "Z", "\u200b"],
+
+    ["PIN", "pin", "Spin", "PIN码", "暗証番号", "code PIN", "is", "is now", "has been reset to", "was", "lautet", "wurde auf", "Passwort", "password", "已重置为", "密码", "는 이제", "비밀번호", "אופסה ל-", "סיסמה", "4821", "48213579", "123456789", "482", "Xy7kq2Lm", "a", " ", " ", "\n", "\n\n", "\r\n", "\r", "\u2028", "\u2029", ":", ".", "-", "set to", "is set to", "changed to"],
+  ];
+  let seed = 4242;
+  const pick = (n) => {
+    seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
+    return (seed >>> 8) % n;
+  };
+  let read = 0;
+  for (const bits of alphabets) {
+    for (let t = 0; t < 30_000; t++) {
+      let s = "";
+      for (let n = 1 + pick(14); n > 0; n--) s += bits[pick(bits.length)];
+      const ref = statedReference(s);
+      read += ref.length;
+      assert.deepEqual(statedPasswords(s), ref, JSON.stringify(s));
+    }
+  }
+  assert.ok(read > 3000, `${read} stated passwords read`);
+});
+
+test("a long page of password words stays one pass", () => {
+  const n = 400_000;
+  const pages = [
+    "password=".repeat(n / 9),
+    "password ".repeat(n / 9) + "Xy7kq2Lm",
+    "password:\n\n".repeat(n / 11),
+    "Password\n" + "\n".repeat(n) + "Xy7kq2Lm",
+    "password " + "a".repeat(n) + "1",
+    "password is ".repeat(n / 12) + "Xy7kq2Lm",
+    "mot de passe temporaire est ".repeat(n / 28),
+    "パスワードは".repeat(n / 6) + "Xy7kq2Lm",
+    "password " + "Xy7kq2Lm.".repeat(n / 9),
+    // Labelled values, then credential addresses: each address looks for a label it runs out of.
+    "password=abcd1234 ".repeat(18_500) + "https://x.test/a?token=AbC123def456 ".repeat(18_500),
+    "api_key: hunter2!https://x.test/a?token=AbC123def456 ".repeat(19_000),
+  ];
+  for (const page of pages) {
+    const t0 = performance.now();
+    maskText(page, "");
+    const ms = performance.now() - t0;
+    assert.ok(ms < 3000, `${ms.toFixed(0)} ms for ${JSON.stringify(page.slice(0, 30))}…`);
+  }
 });

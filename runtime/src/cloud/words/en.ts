@@ -22,6 +22,7 @@ export const en = {
   push_installed_unattended: (taf: string, n: number) => `${taf} is on version ${n}`,
   push_installed_unattended_body: "Coach installed it: only its instructions changed, under the same Cards. You can go back for 24 hours, unless it or its Cards change first.",
   go_back_label: "Go back",
+  go_back_refused: (n: number) => `Nothing went back. Install version ${n} from Versions instead.`,
   // "Your step": a step a taf may never take, handed to its owner to finish (docs/api.md, "Your step").
   your_step_title: "Your step",
   your_step_done: "Done",

@@ -23,6 +23,7 @@ export const hr: Words = {
   push_installed_unattended: (taf: string, n: number) => `${taf} je sada na verziji ${n}`,
   push_installed_unattended_body: "Instalirao ju je Coach: promijenile su se samo upute, a Card su iste. Možete se vratiti u roku od 24 sata, osim ako se prije toga promijene ona ili njezine Card.",
   go_back_label: "Vrati natrag",
+  go_back_refused: (n: number) => `Ništa nije vraćeno. Umjesto toga instalirajte verziju ${n} u odjeljku Verzije.`,
   your_step_title: "Vaš korak",
   your_step_done: "Gotovo",
   your_step_skip: "Preskočite",

@@ -23,6 +23,7 @@ export const lv: Words = {
   push_installed_unattended: (taf: string, n: number) => `${taf} tagad ir ${n}. versijā`,
   push_installed_unattended_body: "To instalēja Coach: mainījās tikai norādījumi, Card palika tās pašas. 24 stundu laikā vari atgriezties, ja vien pa to laiku nemainās tā vai tās Card.",
   go_back_label: "Atgriezties",
+  go_back_refused: (n: number) => `Nekas netika atgriezts. Tā vietā instalē versiju ${n} sadaļā Versijas.`,
   your_step_title: "Tavs solis",
   your_step_done: "Gatavs",
   your_step_skip: "Izlaist",

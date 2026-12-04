@@ -41,7 +41,45 @@ data class Credits(
   val coach: CreditsCoach? = null,
   @SerialName("not_counted") val notCounted: CreditsNotCounted? = null,
   val note: String? = null,
+  /** Plan & usage's export, only for someone tafs cloud would answer (`billing.manage`): [CreditsExport]. */
+  @Serializable(with = CreditsExportOrNone::class) val export: CreditsExport? = null,
 )
+
+/** `export` on `GET /v1/usage/credits` (tafs#2793): the heading, and a row per period the file can be had for. */
+@Serializable
+data class CreditsExport(val label: String, val periods: List<CreditsExportPeriod> = emptyList()) {
+  companion object {
+    /** The periods tafs cloud exports; a row for any other is never drawn. */
+    val PERIODS = setOf("current", "previous")
+  }
+}
+
+@Serializable
+data class CreditsExportPeriod(val period: String, val label: String)
+
+/**
+ * Reads `export` as tafs cloud sends it, keeping only what can be drawn and asked for: its words made visible, only the two
+ * periods it exports, each once and with words. Nothing drawable, or a shape the app can't read, is no export, never a failed
+ * read of the credits.
+ */
+object CreditsExportOrNone : kotlinx.serialization.KSerializer<CreditsExport?> {
+  override val descriptor = kotlinx.serialization.json.JsonElement.serializer().descriptor
+  override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: CreditsExport?) = throw UnsupportedOperationException()
+  override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): CreditsExport? {
+    val element = (decoder as? kotlinx.serialization.json.JsonDecoder)?.decodeJsonElement() ?: return null
+    val read = runCatching { KiffClient.json.decodeFromJsonElement(CreditsExport.serializer(), element) }.getOrNull() ?: return null
+    val label = KiffMapping.visible(read.label).takeIf { it.isNotBlank() } ?: return null
+    val periods = read.periods.filter { it.period in CreditsExport.PERIODS }.distinctBy { it.period }
+      .mapNotNull { p -> KiffMapping.visible(p.label).takeIf { it.isNotBlank() }?.let { p.copy(label = it) } }
+    return if (periods.isEmpty()) null else CreditsExport(label, periods)
+  }
+}
+
+/** What asking for the credits file came to: the file, under a name the app checked, or why not, in words to show. */
+sealed interface CreditsFileResult {
+  class File(val name: String, val bytes: ByteArray) : CreditsFileResult
+  data class Refused(val words: String) : CreditsFileResult
+}
 
 /** One run and what it used. `opens`: its row opens the run's request, while kiff/agents keeps the run. */
 @Serializable

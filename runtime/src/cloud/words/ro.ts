@@ -23,6 +23,7 @@ export const ro: Words = {
   push_installed_unattended: (taf: string, n: number) => `${taf} este la versiunea ${n}`,
   push_installed_unattended_body: "A instalat-o Coach: s-au schimbat doar instrucțiunile, cu aceleași Carduri. Puteți reveni timp de 24 de ore, dacă nu se schimbă înainte versiunea sau Cardurile ei.",
   go_back_label: "Revenire",
+  go_back_refused: (n: number) => `Nu s-a revenit la nimic. Instalați în schimb versiunea ${n} din Versiuni.`,
   your_step_title: "Pasul dvs.",
   your_step_done: "Gata",
   your_step_skip: "Săriți peste",

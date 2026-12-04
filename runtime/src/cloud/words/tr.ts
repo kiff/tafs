@@ -23,6 +23,7 @@ export const tr: Words = {
   push_installed_unattended: (taf: string, n: number) => `${taf} artık ${n}. sürümde`,
   push_installed_unattended_body: "Coach yükledi: yalnızca talimatlar değişti, Card'lar aynı. Bu sürüm veya Card'ları daha önce değişmezse 24 saat içinde geri dönebilirsiniz.",
   go_back_label: "Geri dön",
+  go_back_refused: (n: number) => `Hiçbir şey geri alınmadı. Bunun yerine Sürümler'den ${n}. sürümü kurun.`,
   your_step_title: "Sizin adımınız",
   your_step_done: "Bitti",
   your_step_skip: "Atla",

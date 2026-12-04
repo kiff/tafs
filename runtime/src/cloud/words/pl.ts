@@ -20,6 +20,7 @@ export const pl: Words = {
   push_installed_unattended: (taf: string, n: number) => `${taf} działa teraz w wersji ${n}`,
   push_installed_unattended_body: "Zainstalował ją Coach: zmieniły się tylko instrukcje, a Card są te same. Możesz wrócić w ciągu 24 godzin, chyba że wcześniej zmieni się ona lub jej Card.",
   go_back_label: "Wróć",
+  go_back_refused: (n: number) => `Nic nie zostało cofnięte. Zainstaluj zamiast tego wersję ${n} w Wersjach.`,
   your_step_title: "Twój krok",
   your_step_done: "Gotowe",
   your_step_skip: "Pomiń",

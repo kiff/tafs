@@ -193,6 +193,7 @@ export const ur: Partial<Words> = {
   push_installed_unattended: (taf: string, n: number) => `${taf} اب ورژن ${n} پر ہے`,
   push_installed_unattended_body: "اسے Coach نے انسٹال کیا: صرف ہدایات بدلی ہیں، Card وہی ہیں۔ آپ 24 گھنٹے تک واپس جا سکتے ہیں، جب تک یہ یا اس کے Card اس سے پہلے نہ بدلیں۔",
   go_back_label: "واپس جائیں",
+  go_back_refused: (n: number) => `کچھ واپس نہیں ہوا۔ اس کے بجائے ورژنز سے ورژن ${n} انسٹال کریں۔`,
   your_step_title: "آپ کا مرحلہ",
   your_step_done: "مکمل",
   your_step_skip: "اسے چھوڑیں",

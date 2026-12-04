@@ -23,6 +23,7 @@ export const bg: Words = {
   push_installed_unattended: (taf: string, n: number) => `${taf} вече е на версия ${n}`,
   push_installed_unattended_body: "Coach я инсталира: промениха се само инструкциите, а Card са същите. Можете да се върнете в рамките на 24 часа, освен ако междувременно не се промени тя или нейните Card.",
   go_back_label: "Върни назад",
+  go_back_refused: (n: number) => `Нищо не е върнато. Вместо това инсталирайте версия ${n} от „Версии“.`,
   your_step_title: "Вашата стъпка",
   your_step_done: "Готово",
   your_step_skip: "Пропускане",

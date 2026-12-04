@@ -70,6 +70,10 @@ class AccountActions(
   val readBalance: suspend () -> Unit = {},
   /** Credits (docs/accounts.md#credits): this period's or the one before's; a taf's runs by tafs cloud's id, and more of them; a run's request. */
   val showCreditsPeriod: suspend (Boolean) -> Unit = {},
+  /** Plan & usage's export: the period's file from tafs cloud, or why not (AppModel.exportCredits). */
+  val exportCredits: suspend (String) -> bot.tafs.app.kiff.CreditsFileResult = { bot.tafs.app.kiff.CreditsFileResult.Refused("") },
+  /** Offers the file through the share sheet (UsageViews.shareCreditsFile); a test sees what would be shared. */
+  val shareCreditsFile: (android.content.Context, bot.tafs.app.kiff.CreditsFileResult.File) -> Unit = { _, _ -> },
   val openTafCredits: suspend (String) -> Unit = {},
   val moreTafCredits: suspend () -> Unit = {},
   val openCreditsRun: suspend (String, String) -> Unit = { _, _ -> },

@@ -88,6 +88,7 @@ import bot.tafs.app.views.VersionActions
 import bot.tafs.app.views.VersionsSheet
 import bot.tafs.app.views.CreditsRunsSheet
 import bot.tafs.app.views.UsageSheet
+import bot.tafs.app.views.shareCreditsFile
 import bot.tafs.app.views.CoachInstalls
 import bot.tafs.app.views.LocalAnswerPage
 import bot.tafs.app.views.LocalImproveInCoach
@@ -593,6 +594,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   var usageOpen by rememberSaveable { mutableStateOf(false) }
   // Plan & usage opened on the plans themselves: a "Choose a plan" from Coach, a chat or Get tafs ready.
   var usageOnPlans by rememberSaveable { mutableStateOf(false) }
+  // Where a credits warning's button opened Plan & usage: its packs or its spend limit (AlertPayload.usageAt).
+  var usageAt by rememberSaveable { mutableStateOf<String?>(null) }
   // The alerts screen before Android's prompt (app 1.2), from "Get tafs ready".
   var alertsIntroOpen by rememberSaveable { mutableStateOf(false) }
   // A recipe's sheet, opened from Home with no taf.
@@ -637,6 +640,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       raiseLimit = model::raiseLimit,
       readBalance = model::readBalance,
       showCreditsPeriod = model::showCreditsPeriod,
+      exportCredits = model::exportCredits,
+      shareCreditsFile = ::shareCreditsFile,
       openTafCredits = model::openTafCredits,
       moreTafCredits = model::moreTafCredits,
       openCreditsRun = model::openCreditsRun,
@@ -847,7 +852,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       // A held call's alert opens Needs you's own list, over the brief when there is one; the brief's alert, the brief itself.
       open == AlertPayload.NEEDS_YOU -> { tab = Tab.NeedsYou; showingSettings = false; if (state.brief != null) model.openNeedsYouFromBrief() }
       open == AlertPayload.BRIEF -> { tab = Tab.NeedsYou; showingSettings = false; model.closeBriefOpen() }
-      open == AlertPayload.USAGE -> usageOpen = true
+      AlertPayload.opensUsage(open) -> { usageAt = AlertPayload.usageAt(open); usageOpen = true }
       cloudId != null -> {
         // The list may not be read yet: the taf opens once it's there, and an alert for a taf no longer listed opens the list.
         // By its id in tafs cloud (an alert's), or the phone's own (the watch's Open on phone for a taf's chat).
@@ -1349,7 +1354,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       }
     }
     androidx.compose.runtime.CompositionLocalProvider(bot.tafs.app.drive.LocalSheetBeside provides wide) {
-      if (usageOpen) UsageSheet(state, account, planAndReady = planAndReady, startOnPlans = usageOnPlans, onClose = { usageOpen = false; usageOnPlans = false; model.closeTafCredits() })
+      if (usageOpen) UsageSheet(state, account, planAndReady = planAndReady, startOnPlans = usageOnPlans, at = usageAt, onClose = { usageOpen = false; usageOnPlans = false; usageAt = null; model.closeTafCredits() })
     }
     // A taf's runs: over Plan & usage from its Credits row, or over its page from its Usage row.
     state.tafCredits?.let { CreditsRunsSheet(it, state, account, onClose = model::closeTafCredits) }

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { AgentsError, type AIBound, type AttachmentRef, type DeliveredFile, type Notify, type AgentDefinition, type AgentVersion, type Fired, type Note, type Requester, type Run, type RunAt, type Schedule, type Session, type SessionEvent, type Switching, type Trial, type TrialSummary, type TrialWrite } from "../src/cloud/agents.js";
+import { AgentsError, type AIBound, type AttachmentRef, type CardsInForce, type DeliveredFile, type Notify, type AgentDefinition, type AgentVersion, type Fired, type Note, type Requester, type Run, type RunAt, type Schedule, type Session, type SessionEvent, type Switching, type Trial, type TrialSummary, type TrialWrite } from "../src/cloud/agents.js";
 import type { CoachStore } from "../src/cloud/coach.js";
 import type { Accounts, AgentsAPI, Archived, Claim, Claims, Keys, Names, Removal, Removals, Slots, Taf, Tafs } from "../src/cloud/handler.js";
 
@@ -197,6 +197,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   const halts = new Map<string, { on: boolean; at: string }>();
   /** Reads an agent surely hasn't, as kiff/agents' check-tool answers them (no_tool), by agent; "*" for one it can't read. */
   const missingTools = new Map<string, Set<string>>();
+  /** What each agent runs under (GET /agents/{id}/cards), by agent; none read throws, as a failed read does. */
+  const inForce = new Map<string, CardsInForce>();
   const halted = (tenant: string, agent?: string) => {
     const own = agent ? halts.get(k(tenant, agent)) : undefined;
     const all = halts.get(k(tenant, ""));
@@ -218,6 +220,13 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       if (missing?.has("404")) throw new AgentsError(404, "not found");
       if (missing?.has(tool)) throw new AgentsError(409, `the check reads ${tool}, which none of the agent's connections has now: name a read it has`, undefined, "no_tool");
       return { tool, has: true };
+    },
+    async cardsInForce(tenant, id) {
+      calls.push(`cardsInForce ${id}`);
+      if (!agents.has(k(tenant, id))) throw gone();
+      const v = inForce.get(k(tenant, id));
+      if (!v) throw new AgentsError(503, "the Cards in force couldn't be read");
+      return structuredClone(v);
     },
     async switchVersion(tenant, id, n, cards) {
       calls.push(`switchVersion ${id} ${n}`);
@@ -832,7 +841,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     run.status = "PAUSED";
     run.requirements = [...(run.requirements ?? []), { call_id: `call_${component.id}`, tool: "show", input: component, operation: "", expires: "2026-10-23T12:00:00Z", kind: "card" }];
   };
-  return { api, calls, deliver, delivered, breakFirst, asides, cardWaits, steerLost, byKey, steeredKeys, spent, aiSent, notified, agents, schedules, runs, sessions, events, notes, fail, quiet, outcomes, old, credits, say, show, ask, setupDrafts, access, streamed, resumed, versions, trialWrites, switching, versionDefs, halts, trials, firings, skills, sessionSkills, missingTools };
+  return { api, calls, deliver, delivered, breakFirst, asides, cardWaits, steerLost, byKey, steeredKeys, spent, aiSent, notified, agents, schedules, runs, sessions, events, notes, fail, quiet, outcomes, old, credits, say, show, ask, setupDrafts, access, streamed, resumed, versions, trialWrites, switching, versionDefs, halts, trials, firings, skills, sessionSkills, missingTools, inForce };
 }
 
 /** Names claimed atomically for an owner; released only by that owner, or by anyone for a claim without one. */

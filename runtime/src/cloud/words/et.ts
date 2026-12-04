@@ -23,6 +23,7 @@ export const et: Words = {
   push_installed_unattended: (taf: string, n: number) => `${taf} on nüüd versioonil ${n}`,
   push_installed_unattended_body: "Coach paigaldas selle: muutusid ainult juhised, Card'id on samad. Saad 24 tunni jooksul tagasi minna, kui see või selle Card'id vahepeal ei muutu.",
   go_back_label: "Mine tagasi",
+  go_back_refused: (n: number) => `Midagi ei läinud tagasi. Paigalda selle asemel versioon ${n} jaotisest Versioonid.`,
   your_step_title: "Sinu samm",
   your_step_done: "Tehtud",
   your_step_skip: "Jäta vahele",

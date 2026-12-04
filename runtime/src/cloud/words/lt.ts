@@ -23,6 +23,7 @@ export const lt: Words = {
   push_installed_unattended: (taf: string, n: number) => `${taf} dabar veikia ${n} versija`,
   push_installed_unattended_body: "Ją įdiegė Coach: pasikeitė tik nurodymai, Card liko tos pačios. Per 24 valandas galite grįžti, nebent anksčiau pasikeis ji arba jos Card.",
   go_back_label: "Grįžti",
+  go_back_refused: (n: number) => `Niekas nebuvo grąžinta. Vietoj to įdiekite ${n} versiją skiltyje Versijos.`,
   your_step_title: "Jūsų žingsnis",
   your_step_done: "Atlikta",
   your_step_skip: "Praleisti",

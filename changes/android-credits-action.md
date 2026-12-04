@@ -1,0 +1,2 @@
+- Android: the credits warning has one button, in tafs cloud's words: **Add a pack** opens Plan & usage at its packs, **Raise the limit** at the spend limit. Nothing is bought or raised from the alert.
+- Android: Plan & usage has **Export** for whoever manages billing: this period's or the last period's credits as a CSV, shared from the phone.
