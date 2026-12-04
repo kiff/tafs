@@ -1,0 +1,1 @@
+- **Google Play: the fifth phone image, and a whole Coach conversation in the second.** Play's phone images gain 05, the apps you already use, with "it never sees your passwords", in all eight languages; 02 now shows the conversation from its first message.

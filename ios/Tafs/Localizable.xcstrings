@@ -26653,7 +26653,7 @@
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "یہ آپ کا انتظار میں رکھا ہے۔"
+            "value": "یہ «آپ کی ضرورت» میں رکھا ہے۔"
           }
         },
         "vi": {
@@ -254554,7 +254554,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conectado ✓"
+            "value": "Conectada ✓"
           }
         },
         "et": {
@@ -254566,7 +254566,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connecté ✓"
+            "value": "Connectée ✓"
           }
         },
         "he": {
@@ -254686,7 +254686,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ligado ✓"
+            "value": "Ligada ✓"
           }
         },
         "pt-BR": {
@@ -746084,259 +746084,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "«بانتظارك» مفتوحة هناك. وافق على الاستدعاء هناك."
+            "value": "وافق على الاستدعاء هناك، في «بانتظارك»."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Sizi gözləyir» orada açıqdır. Çağırışı orada təsdiq edin."
+            "value": "Çağırışı orada, «Sizi gözləyir» bölməsində təsdiq edin."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "„Чака ви“ е отворено там. Одобрете заявката там."
+            "value": "Одобрете заявката там, в „Чака ви“."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "«আপনার অপেক্ষায়» সেখানে খোলা আছে। কলটি সেখানে অনুমোদন করুন।"
+            "value": "কলটি সেখানে, «আপনার অপেক্ষায়» বিভাগে অনুমোদন করুন।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Et necessita» hi és obert. Aprova la crida allà."
+            "value": "Aprova la crida allà, a «Et necessita»."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čeká na vás je tam otevřené. Schvalte volání tam."
+            "value": "Schvalte volání tam, v Čeká na vás."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Braucht dich ist dort offen. Genehmige den Aufruf dort."
+            "value": "Genehmige den Aufruf dort, unter „Braucht dich“."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Needs you is open there. Approve the call there."
+            "value": "Approve the call there, in Needs you."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Te necesita está abierto allí. Aprueba la llamada allí."
+            "value": "Aprueba la llamada allí, en Te necesita."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seal on avatud Vajab sind. Kinnita päring seal."
+            "value": "Kinnita päring seal, vaates Vajab sind."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous attend y est ouvert. Approuvez l'appel là-bas."
+            "value": "Approuvez l'appel là-bas, dans Vous attend."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "«זקוק לך» פתוח שם. יש לאשר שם את הקריאה."
+            "value": "יש לאשר שם את הקריאה, ב«זקוק לך»."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आपका इंतज़ार वहाँ खुला है। कॉल को वहाँ मंज़ूर करें।"
+            "value": "कॉल को वहाँ, «आपका इंतज़ार» में मंज़ूर करें।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čeka vas je tamo otvoreno. Odobrite poziv tamo."
+            "value": "Odobrite poziv tamo, u Čeka vas."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Rád vár ott meg van nyitva. Ott hagyd jóvá a hívást."
+            "value": "Ott hagyd jóvá a hívást, a Rád vár részben."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Սպասում է ձեզ»-ը այնտեղ բաց է։ Հաստատեք զանգը այնտեղ։"
+            "value": "Հաստատեք զանգը այնտեղ՝ «Սպասում է ձեզ» բաժնում։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Menunggu Anda terbuka di sana. Setujui panggilan di sana."
+            "value": "Setujui panggilan di sana, di Menunggu Anda."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ti aspetta è aperto lì. Approva la chiamata lì."
+            "value": "Approva la chiamata lì, in Ti aspetta."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スマートフォンで要確認が開いています。そこで呼び出しを承認してください。"
+            "value": "スマートフォンの要確認で呼び出しを承認してください。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "„გელოდებათ“ იქ ღიაა. დაამტკიცეთ ზარი იქ."
+            "value": "დაამტკიცეთ ზარი იქ, განყოფილებაში „გელოდებათ“."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "«ត្រូវការអ្នក» បើកនៅទីនោះ។ អនុម័តការហៅនៅទីនោះ។"
+            "value": "អនុម័តការហៅនៅទីនោះ ក្នុង «ត្រូវការអ្នក»។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "휴대폰에서 확인 필요가 열려 있습니다. 거기에서 호출을 승인하세요."
+            "value": "휴대폰의 확인 필요에서 호출을 승인하세요."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "«ຕ້ອງການທ່ານ» ເປີດຢູ່ບ່ອນນັ້ນ. ອະນຸມັດການໂທຢູ່ບ່ອນນັ້ນ."
+            "value": "ອະນຸມັດການໂທຢູ່ບ່ອນນັ້ນ, ໃນ «ຕ້ອງການທ່ານ»."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ten atidaryta „Laukia jūsų“. Patvirtinkite užklausą ten."
+            "value": "Patvirtinkite užklausą ten, skiltyje „Laukia jūsų“."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tur ir atvērts “Gaida tevi”. Apstiprini izsaukumu tur."
+            "value": "Apstiprini izsaukumu tur, sadaļā “Gaida tevi”."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Те чека е отворено таму. Одобри го барањето таму."
+            "value": "Одобри го барањето таму, во Те чека."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Таныг хүлээж байна хэсэг тэнд нээлттэй байна. Дуудлагыг тэнд зөвшөөрнө үү."
+            "value": "Дуудлагыг тэнд, Таныг хүлээж байна хэсэгт зөвшөөрнө үү."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "तपाईंको प्रतीक्षामा त्यहाँ खुला छ। कल त्यहीँ स्वीकृत गर्नुहोस्।"
+            "value": "कल त्यहीँ, «तपाईंको प्रतीक्षामा» मा स्वीकृत गर्नुहोस्।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wacht op jou staat daar open. Keur de aanroep daar goed."
+            "value": "Keur de aanroep daar goed, in Wacht op jou."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Czeka na Ciebie jest tam otwarte. Zatwierdź wywołanie tam."
+            "value": "Zatwierdź wywołanie tam, w sekcji Czeka na Ciebie."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Precisa de si está aberto lá. Aprove a chamada lá."
+            "value": "Aprove a chamada lá, em Precisa de si."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Precisa de você está aberto lá. Aprove a chamada lá."
+            "value": "Aprove a chamada lá, em Precisa de você."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vă așteaptă este deschis acolo. Aprobați apelul acolo."
+            "value": "Aprobați apelul acolo, în Vă așteaptă."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čaká na vás je tam otvorené. Schváľte volanie tam."
+            "value": "Schváľte volanie tam, v Čaká na vás."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tam je odprto Čaka na vas. Tam odobrite klic."
+            "value": "Tam odobrite klic, v Čaka na vas."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ju pret është i hapur atje. Miratoni thirrjen atje."
+            "value": "Miratoni thirrjen atje, te Ju pret."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čeka vas je tamo otvoreno. Odobrite poziv tamo."
+            "value": "Odobrite poziv tamo, u odeljku Čeka vas."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "รอคุณอยู่เปิดอยู่ที่นั่น อนุมัติการเรียกที่นั่น"
+            "value": "อนุมัติการเรียกที่นั่น ในรอคุณอยู่"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Size garaşýar şol ýerde açyk. Çagyryşy şol ýerde tassyklaň."
+            "value": "Çagyryşy şol ýerde, Size garaşýar bölüminde tassyklaň."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sizi bekliyor orada açık. Çağrıyı orada onaylayın."
+            "value": "Çağrıyı orada, Sizi bekliyor'da onaylayın."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "آپ کی ضرورت وہاں کھلی ہے۔ کال وہیں منظور کریں۔"
+            "value": "کال وہیں، «آپ کی ضرورت» میں منظور کریں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang chờ bạn đang mở ở đó. Hãy phê duyệt lượt gọi ở đó."
+            "value": "Hãy phê duyệt lượt gọi ở đó, trong Đang chờ bạn."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "「等您處理」已在那裡開啟。請在那裡核准呼叫。"
+            "value": "請在那裡的「等您處理」中核准呼叫。"
           }
         }
       }

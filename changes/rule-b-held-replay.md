@@ -1,0 +1,1 @@
+- The Upgrade's rule B counts the replay with the first approval held as a security floor step: it runs 3 times and must measure something.

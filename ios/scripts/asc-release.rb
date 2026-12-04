@@ -107,6 +107,8 @@ module AscRelease
       raise Failure, "#{label} is #{state}, not ready to submit (#{SUBMITTABLE.join(" or ")}): nothing was submitted" unless SUBMITTABLE.include?(state)
       build = api.("get", "/v1/appStoreVersions/#{v["id"]}/build", "the version's build", nil, [404])[1]["data"]
       raise Failure, "#{label} has no build attached: nothing was submitted" unless build.is_a?(Hash)
+      gaps = preflight_submit(api, app_id, platform, version, v["id"], build)
+      raise Failure, "#{label} would be refused, preflight: #{gaps.join("; ")}: nothing was submitted" unless gaps.empty?
       subs = new_products(api, app_id, products)
       api.("patch", "/v1/appStoreVersions/#{v["id"]}", "setting manual release",
            { data: { type: "appStoreVersions", id: v["id"], attributes: { releaseType: "MANUAL" } } })
@@ -161,15 +163,105 @@ module AscRelease
     out.puts "#{label}: now #{now || "unknown"}"
   end
 
+  # The language whose support and privacy policy URLs every other language takes.
+  URL_SOURCE = "en-US"
+
+  # The device sets a version's primary language must hold before review, by platform.
+  REQUIRED_SHOTS = { "IOS" => %w[APP_IPHONE_67 APP_IPAD_PRO_3GEN_129], "MAC_OS" => %w[APP_DESKTOP] }.freeze
+  # The age rating questions every app answers (the declaration's long-standing ones): a nil one is unanswered.
+  AGE_RATING_ANSWERS = %w[alcoholTobaccoOrDrugUseOrReferences contests gambling gamblingSimulated horrorOrFearThemes
+                          matureOrSuggestiveThemes medicalOrTreatmentInformation profanityOrCrudeHumor
+                          sexualContentGraphicAndNudity sexualContentOrNudity unrestrictedWebAccess violenceCartoonOrFantasy
+                          violenceRealistic violenceRealisticProlongedGraphicOrSadistic].freeze
+
+  # What App Review would refuse the version for, read before any write and named all at once, so the run stops with
+  # the whole list instead of one refusal at a time from Apple. Read only. Each entry names the field and the languages
+  # or the item that lack it:
+  # - every version localization: a description, keywords and a support URL, and What's New on any version after 1.0;
+  # - every localization of the app info going out with this version (editable, else the live one): a name and a privacy
+  #   policy URL;
+  # - the primary language's screenshots: a set of at least one, all COMPLETE, for each device the platform needs;
+  # - the age rating: every long-standing question answered;
+  # - App Review's details: a contact's name, email and phone, and a demo account's name and password when one is needed;
+  # - the attached build: export compliance answered (usesNonExemptEncryption).
+  # The new products' versions are checked apart, with what's named (new_products).
+  def preflight_submit(api, app_id, platform, version, vid, build)
+    gaps = []
+    blank = ->(v) { v.nil? || (v.is_a?(String) && v.strip.empty?) }
+    lacking = lambda do |locs, attr|
+      locs.select { |l| blank.(l.dig("attributes", attr)) }.map { |l| l.dig("attributes", "locale") }.sort
+    end
+    say = ->(what, locales) { gaps << "no #{what} in #{locales.join(", ")}" unless locales.empty? }
+
+    vers = api.("get", "/v1/appStoreVersions/#{vid}/appStoreVersionLocalizations?limit=50", "the version's languages")[1]["data"] || []
+    gaps << "no version localization" if vers.empty?
+    say.("description", lacking.(vers, "description"))
+    say.("keywords", lacking.(vers, "keywords"))
+    say.("support URL", lacking.(vers, "supportUrl"))
+    say.("What's New", lacking.(vers, "whatsNew")) unless version.to_s.match?(/\A1(\.0)*\z/)
+
+    infos = api.("get", "/v1/apps/#{app_id}/appInfos", "the app info")[1]["data"] || []
+    state = ->(i) { i.dig("attributes", "state") || i.dig("attributes", "appStoreState") }
+    info = infos.find { |i| %w[PREPARE_FOR_SUBMISSION DEVELOPER_REJECTED REJECTED].include?(state.(i)) } || infos.first
+    if info
+      locs = api.("get", "/v1/appInfos/#{info["id"]}/appInfoLocalizations?limit=50", "the app's languages")[1]["data"] || []
+      say.("name", lacking.(locs, "name"))
+      say.("privacy policy URL", lacking.(locs, "privacyPolicyUrl"))
+      rating = api.("get", "/v1/appInfos/#{info["id"]}/ageRatingDeclaration", "the age rating", nil, [404])[1]["data"]
+      if rating.is_a?(Hash)
+        open_q = AGE_RATING_ANSWERS.select { |q| rating.dig("attributes", q).nil? }
+        gaps << "the age rating unanswered: #{open_q.join(", ")}" unless open_q.empty?
+      else
+        gaps << "no age rating"
+      end
+    else
+      gaps << "no app info"
+    end
+
+    primary = vers.find { |l| l.dig("attributes", "locale") == URL_SOURCE } || vers.first
+    if primary
+      sets = api.("get", "/v1/appStoreVersionLocalizations/#{primary["id"]}/appScreenshotSets?include=appScreenshots&limit=50&limit[appScreenshots]=50", "the screenshots")[1]
+      shots = (sets["included"] || []).select { |x| x["type"] == "appScreenshots" }.to_h { |x| [x["id"], x] }
+      by_type = (sets["data"] || []).to_h do |set|
+        ids = (set.dig("relationships", "appScreenshots", "data") || []).map { |r| r["id"] }
+        [set.dig("attributes", "screenshotDisplayType"), ids.map { |i| shots[i] }]
+      end
+      REQUIRED_SHOTS.fetch(platform).each do |type|
+        list = by_type[type] || []
+        if list.empty? then gaps << "no #{type} screenshots in #{primary.dig("attributes", "locale")}"
+        elsif list.any? { |x| x.nil? || x.dig("attributes", "assetDeliveryState", "state") != "COMPLETE" }
+          gaps << "#{type} screenshots not all COMPLETE in #{primary.dig("attributes", "locale")}"
+        end
+      end
+    end
+
+    review = api.("get", "/v1/appStoreVersions/#{vid}/appStoreReviewDetail", "App Review's details", nil, [404])[1]["data"]
+    if review.is_a?(Hash)
+      a = review["attributes"] || {}
+      who = %w[contactFirstName contactLastName contactEmail contactPhone].select { |k| blank.(a[k]) }
+      gaps << "App Review's contact lacks #{who.join(", ")}" unless who.empty?
+      demo = %w[demoAccountName demoAccountPassword].select { |k| blank.(a[k]) }
+      gaps << "App Review's demo account lacks #{demo.join(", ")}" if a["demoAccountRequired"] && !demo.empty?
+    else
+      gaps << "no App Review details"
+    end
+
+    gaps << "the build's export compliance unanswered" if build.dig("attributes", "usesNonExemptEncryption").nil?
+    gaps
+  end
+
   # Where each listing field goes, and App Store Connect's limit for it.
-  APP_INFO_FIELDS = { "name" => ["name", 30], "subtitle" => ["subtitle", 30] }.freeze
+  APP_INFO_FIELDS = { "name" => ["name", 30], "subtitle" => ["subtitle", 30], "privacy_policy_url" => ["privacyPolicyUrl", 255] }.freeze
   # App Store Connect's listing locales: a folder named anything else is refused.
   LOCALES = %w[ar-SA ca cs da de-DE el en-AU en-CA en-GB en-US es-ES es-MX fi fr-CA fr-FR he hi hr hu id it ja ko ms nl-NL no
                pl pt-BR pt-PT ro ru sk sv th tr uk vi zh-Hans zh-Hant].freeze
   # Keywords are limited in UTF-8 bytes, as App Store Connect counts them; the other fields in characters.
   BYTE_LIMITED = %w[keywords].freeze
   VERSION_FIELDS = { "description" => ["description", 4000], "keywords" => ["keywords", 100],
-                     "promotional_text" => ["promotionalText", 170], "whats_new" => ["whatsNew", 4000] }.freeze
+                     "promotional_text" => ["promotionalText", 170], "whats_new" => ["whatsNew", 4000],
+                     "support_url" => ["supportUrl", 255] }.freeze
+  # Fields that are addresses: each must be https.
+  URL_FIELDS = %w[privacy_policy_url support_url].freeze
 
   # Writes each locale's listing to the app info's and the version's localizations, then reads every field back.
   # `listing` is {locale => {field file name => text}}; `whats_new` is {locale => text}, folded in as `whats_new`.
@@ -186,6 +278,7 @@ module AscRelease
         if field.nil? then "#{locale}/#{name} isn't a listing field"
         elsif text.strip.empty? then "#{locale}/#{name} is empty"
         elsif size > field[1] then "#{locale}/#{name} is #{size} #{unit}, over #{field[1]}"
+        elsif URL_FIELDS.include?(name) && !text.strip.match?(%r{\Ahttps://\S+\z}) then "#{locale}/#{name} isn't an https address"
         end
       end.compact
     end
@@ -219,12 +312,30 @@ module AscRelease
     paths = { info: info && "/v1/appInfos/#{info["id"]}/appInfoLocalizations?limit=50",
               version: "/v1/appStoreVersions/#{vid}/appStoreVersionLocalizations?limit=50" }
     have = ->(kind) { (api.("get", paths[kind], "the #{kind} languages")[1]["data"] || []).to_h { |l| [l.dig("attributes", "locale"), l] } }
+    # App Review needs a support URL on every version localization and a privacy policy URL on every app info
+    # localization. Each language takes its own (support_url.txt, privacy_policy_url.txt) or else en-US's, read from App
+    # Store Connect (or en-US's own file in this run): without an https one there, nothing is written.
+    urls = { version: ["supportUrl", "support URL"] }
+    urls[:info] = ["privacyPolicyUrl", "privacy policy URL"] unless version_only
+    copied = urls.to_h do |kind, (attr, words)|
+      file = { "supportUrl" => "support_url", "privacyPolicyUrl" => "privacy_policy_url" }[attr]
+      value = (fields.dig(URL_SOURCE, file) || have.(kind).dig(URL_SOURCE, "attributes", attr)).to_s.strip
+      raise Failure, "#{URL_SOURCE} has no #{words} (https) for the other languages to take: nothing was written" unless value.match?(%r{\Ahttps://\S+\z})
+      [kind, [attr.to_sym, value]]
+    end
     kinds = [[:version, VERSION_FIELDS, "appStoreVersionLocalizations", { appStoreVersion: { data: { type: "appStoreVersions", id: vid } } }]]
     kinds.unshift([:info, APP_INFO_FIELDS, "appInfoLocalizations", { appInfo: { data: { type: "appInfos", id: info["id"] } } }]) unless version_only
     kinds.each do |kind, map, type, rel|
       now = have.(kind)
-      fields.each do |locale, f|
+      url_attr, url = copied[kind]
+      # Every language the run writes, and every one App Store Connect already has: each takes en-US's URL.
+      (fields.keys | now.keys).each do |locale|
+        f = fields[locale] || {}
         attrs = f.select { |name, _| map.key?(name) }.to_h { |name, text| [map[name][0].to_sym, text.strip] }
+        next if attrs.empty? && !now[locale]
+        # A language's own URL file wins; else it takes en-US's.
+        want = attrs[url_attr] || url if url_attr
+        attrs[url_attr] = want if url_attr && !attrs.key?(url_attr) && now.dig(locale, "attributes", url_attr.to_s).to_s.strip != want
         next if attrs.empty?
         if (loc = now[locale])
           api.("patch", "/v1/#{type}/#{loc["id"]}", "#{locale} #{kind}", { data: { type: type, id: loc["id"], attributes: attrs } })
@@ -236,6 +347,10 @@ module AscRelease
       wrong = fields.flat_map do |locale, f|
         f.select { |name, _| map.key?(name) }.reject { |name, text| back.dig(locale, "attributes", map[name][0]).to_s.strip == text.strip }
          .map { |name, _| "#{locale}/#{name}" }
+      end
+      if url_attr
+        name = map.find { |_, v| v[0] == url_attr.to_s }[0]
+        wrong += back.reject { |l, a| a.dig("attributes", url_attr.to_s).to_s.strip == (fields.dig(l, name) || url).strip }.keys.map { |l| "#{l}/#{url_attr}" }
       end
       raise Failure, "#{wrong.join(", ")} read back differently" unless wrong.empty?
     end
@@ -528,8 +643,37 @@ module AscRelease
   # path (it holds ids) or Apple's detail (it can echo an id, or the key's issuer).
   def check(status, data, label, ok = [])
     return if status < 400 || ok.include?(status)
-    codes = (data["errors"] || []).map { |e| e["code"] }.compact.map { |c| c.to_s[/\A[A-Z_.a-z0-9]{1,64}\z/] || "?" }.uniq
-    raise Failure, "App Store Connect answered #{status} at #{label}#{codes.empty? ? "" : " (#{codes.join(", ")})"}"
+    errors = (data["errors"] || []).select { |e| e.is_a?(Hash) }
+    codes = errors.map { |e| e["code"] }.compact.map { |c| c.to_s[/\A[A-Z_.a-z0-9]{1,64}\z/] || "?" }.uniq
+    # What Apple says it wants, from at most 3 errors: each one's detail and the field it points at, and the code and detail
+    # of the reasons it lists under meta.associatedErrors (where a refused submission item names what's missing; never the
+    # keys, which are paths with ids, and nothing else of meta, title or links). Each masked (masked_detail), each at most
+    # 300 characters.
+    said = errors.first(3).flat_map do |e|
+      own = [e["detail"], e.dig("source", "pointer")].map { |x| x.is_a?(String) ? x : nil }.compact.reject(&:empty?).join(" at ")
+      assoc = e.dig("meta", "associatedErrors")
+      nested = (assoc.is_a?(Hash) ? assoc.values.flatten : []).select { |x| x.is_a?(Hash) }.first(3)
+                 .map { |x| [x["code"], x["detail"]].select { |v| v.is_a?(String) }.join(": ") }
+      [own, *nested]
+    end.reject(&:empty?).map { |d| masked_detail(d) }.reject(&:empty?).uniq
+    raise Failure, "App Store Connect answered #{status} at #{label}#{codes.empty? ? "" : " (#{codes.join(", ")})"}#{said.empty? ? "" : ": #{said.join("; ")}"}"
+  end
+
+  # Apple's words with anything that could be an id, a key, an address or an account taken out, as … (the log is public):
+  # control and format characters (bidi overrides) and line breaks first, then in this order an email address, a URL, a
+  # phone number (7 or more digits joined by spaces, ., -, ( or ), with a + or ( before), a run of 20 or more letters,
+  # digits, _ and - that holds a digit (an id, a UUID, a token; a field's name like contentRightsDeclaration stays, so the
+  # refusal says what's missing), a number of 6 or more digits (the app's id, a build's, a
+  # product's), and 8 or more capitals and digits mixed (a key's id). Cut at 300 characters, never inside a masked part.
+  def masked_detail(text)
+    out = text.to_s.gsub(/[[:cntrl:]\p{Cf}]+/, " ").gsub(/\s+/, " ").strip
+              .gsub(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/, "…")
+              .gsub(%r{https?://\S+}i, "…")
+              .gsub(/[+(]?\d[\d .()-]*\d/) { |run| run.count("0-9") >= 7 ? "…" : run }
+              .gsub(/[A-Za-z0-9_-]{20,}/) { |run| run.match?(/\d/) ? "…" : run }
+              .gsub(/\d{6,}/, "…")
+              .gsub(/\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{8,}\b/, "…")
+    out.length > 300 ? out[0, 299] + "…" : out
   end
 end
 

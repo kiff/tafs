@@ -64,7 +64,7 @@
     <string name="watch_asking_phone">Pytam telefon…</string>
     <string name="watch_calendar_today">Dzisiejszy kalendarz</string>
     <string name="watch_check_phone">Sprawdź połączenie telefonu</string>
-    <string name="watch_check_phone_sub">Czeka na Ciebie jest tam otwarte. Zatwierdź wywołanie tam.</string>
+    <string name="watch_check_phone_sub">Zatwierdź wywołanie tam, w sekcji Czeka na Ciebie.</string>
     <string name="watch_check_phone_title">Sprawdź telefon</string>
     <string name="watch_clear_read">Usuń przeczytane</string>
     <string name="watch_coach_needs_consent">Zanim porozmawiasz z Coachem, zezwól na użycie AI w tafs na telefonie.</string>

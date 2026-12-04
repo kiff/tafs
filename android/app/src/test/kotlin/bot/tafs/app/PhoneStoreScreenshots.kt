@@ -23,10 +23,12 @@ import bot.tafs.app.views.DoorActions
 import bot.tafs.app.views.LocalApprovalReadiness
 import bot.tafs.app.views.TafActions
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
 import bot.tafs.app.app.AppModel
 import bot.tafs.app.design.Theme
@@ -37,6 +39,9 @@ import bot.tafs.app.views.OnboardingView
 import bot.tafs.app.views.SignInSheet
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import java.io.File
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -140,6 +145,53 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
   }
 
   /**
+   * Connect apps: the account's own apps, each with the tafs that use it, then apps to connect, as tafs cloud answers them in
+   * [language] (contracts/connect-apps-sample/<language>.json, written by tafs cloud's tests, never by hand). Its words are tafs
+   * cloud's in that language: a language it has no file for fails here, rather than drawing another language's words. The
+   * contract is never edited: the ways to connect it also sends are scrolled off screen, as the sheet scrolls.
+   */
+  @Test fun connectApps() {
+    phone()
+    val file = File(repo, "contracts/connect-apps-sample/$language.json")
+    val answer = KiffClient.json.parseToJsonElement(file.readText()).jsonObject["answer"]!!.jsonObject
+    val access = """{"agents":{"sample-1":{"use":true,"oversee":true,"manage":true}}}"""
+    transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"sample","tenant_display_name":"Sample"}""")
+    transport.answer("GET /v1/home", 200, """{"tafs":[{"id":"taf-aaaa0000000000000000","name":"Sample","kiff_agent":"sample-1","color":1,"state":"idle","card":{"ids":["c1"],"active":true}}],"others":[],"removing":[]}""")
+    transport.answer("GET /v1/me/access", 200, access)
+    transport.answer("GET /v1/me/card-exceptions", 200, """{"exceptions":[]}""")
+    transport.answer("GET /v1/me/activity", 200, """{"calls":[]}""")
+    transport.answer("GET /v1/connect/apps", 200, answer.toString())
+    val secrets = bot.tafs.app.kiff.InMemorySecretStore().apply {
+      save("at_1", AppModel.TOKEN); save("t_01", AppModel.TENANT); save("1", AppModel.KEYED)
+    }
+    val model = testModel(transport = transport, secrets = secrets, clock = { java.time.Instant.now() }, start = false)
+    kotlinx.coroutines.runBlocking { model.restore(); model.refresh(); model.loadConnectApps() }
+    compose.setContent {
+      phoneTheme {
+        Box(Modifier.fillMaxSize().background(Theme.background)) {
+          bot.tafs.app.views.ConnectAppsSheet(model.state.value, load = {}, onConnect = { _, _, _ -> }, onAskCoach = {}, onClose = {}, onDisconnect = {})
+        }
+      }
+    }
+    // Every app the answer lists as the account's own is on screen, by its own name.
+    answer["apps"]!!.jsonArray.map { it.jsonObject }.filter { it["connected"]?.jsonPrimitive?.content == "true" }.forEach {
+      compose.onAllNodes(hasText(it["name"]!!.jsonPrimitive.content)).fetchSemanticsNodes().isNotEmpty().let { shown ->
+        org.junit.Assert.assertTrue("${it["name"]} is listed", shown)
+      }
+    }
+    // The account's own apps lead: the sheet is scrolled, as the person would, until "Yours" is at the top of its list. The ways
+    // to connect (cloud browser, Chrome) sit above it and fall off screen, so the shot speaks of your own apps only.
+    val yours = hasText(Words.Connect.Apps.yours, ignoreCase = true)
+    val list = compose.onAllNodes(androidx.compose.ui.test.hasScrollAction() and androidx.compose.ui.test.hasAnyDescendant(yours))
+      .fetchSemanticsNodes().minBy { it.boundsInRoot.height }
+    val dy = compose.onNode(yours).fetchSemanticsNode().boundsInRoot.top - list.boundsInRoot.top
+    compose.onNode(androidx.compose.ui.test.SemanticsMatcher("the list holding Yours") { it.id == list.id })
+      .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { it(0f, dy) }
+    compose.waitForIdle()
+    shot("8-connect-apps")
+  }
+
+  /**
    * Coach setting up a taf from the person's own words: its plan, a connection approved, and the rules to agree to. Coach's
    * words are tafs cloud's; the sample's stand-ins (`sample.coach.*`) are in each language, as the sample brief's are.
    */
@@ -197,6 +249,15 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
     }
     // The rules card offers Agree: never the app's "didn't come through" line in a store image.
     compose.onNode(hasText(Lines.agree) and hasClickAction()).assertExists()
+    // The thread from its first line: the person's ask whole under the step header, as scrolling back up shows it (the
+    // thread opens at its latest, where a long ask's first lines sit under the header in most languages).
+    val ask = hasText(Lines.ask)
+    val thread = compose.onAllNodes(androidx.compose.ui.test.hasScrollAction() and androidx.compose.ui.test.hasAnyDescendant(ask))
+      .fetchSemanticsNodes().minBy { it.boundsInRoot.height }
+    compose.onNode(androidx.compose.ui.test.SemanticsMatcher("Coach's thread") { it.id == thread.id })
+      .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { it(0f, -100_000f) }
+    compose.waitForIdle()
+    compose.onNode(ask).assertIsDisplayed()
     shot("4-coach")
   }
 

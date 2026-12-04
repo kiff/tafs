@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">Утаснаасаа асууж байна…</string>
     <string name="watch_calendar_today">Өнөөдрийн хуанли</string>
     <string name="watch_check_phone">Утасныхаа холболтыг шалгана уу</string>
-    <string name="watch_check_phone_sub">Таныг хүлээж байна хэсэг тэнд нээлттэй байна. Дуудлагыг тэнд зөвшөөрнө үү.</string>
+    <string name="watch_check_phone_sub">Дуудлагыг тэнд, Таныг хүлээж байна хэсэгт зөвшөөрнө үү.</string>
     <string name="watch_check_phone_title">Утсаа шалгана уу</string>
     <string name="watch_clear_read">Уншсаныг арилгах</string>
     <string name="watch_coach_needs_consent">Coach-тай ярихаасаа өмнө утсан дээрээ tafs-д хиймэл оюун ашиглахыг зөвшөөрнө үү.</string>

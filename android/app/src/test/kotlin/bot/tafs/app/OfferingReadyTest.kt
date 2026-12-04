@@ -27,7 +27,7 @@ class OfferingReadyTest {
     val o = offering("kiff-offering-google")
     assertEquals("google", o.store)
     assertEquals(listOf("solo", "solo_plus", "solo_max"), o.plans.map { it.id })
-    assertEquals(listOf("credits-500", "credits-1500", "credits-firstmonth"), o.packs.map { it.id })
+    assertEquals(listOf("credits-500", "credits-1500"), o.packs.map { it.id })
     // The plan this account is on, and the two it can change to, each with Play's mode in KIFF's word.
     assertTrue(o.plans.single { it.current }.id == "solo")
     val plus = o.plans.single { it.id == "solo_plus" }
@@ -48,8 +48,8 @@ class OfferingReadyTest {
     assertTrue(o.manageUrl!!.startsWith("https://play.google.com/"))
     assertFalse(o.billedElsewhere)
     assertTrue(o.words.renews!!.contains("Google Play"))
-    // The First month pack is bought once.
-    assertTrue(o.packs.single { it.id == "credits-firstmonth" }.once)
+    // KIFF doesn't sell the First month pack on Google Play (its google switch is off), so no pack here is bought once.
+    assertFalse(o.packs.any { it.once })
     // No price anywhere: Play's local price fills each button.
     assertFalse(File("../../contracts/kiff-offering-google.json").readText().contains("\"price\""))
   }

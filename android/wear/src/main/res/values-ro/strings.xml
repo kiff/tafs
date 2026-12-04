@@ -63,7 +63,7 @@
     <string name="watch_asking_phone">Se întreabă telefonul…</string>
     <string name="watch_calendar_today">Calendarul de azi</string>
     <string name="watch_check_phone">Verificați conexiunea telefonului</string>
-    <string name="watch_check_phone_sub">Vă așteaptă este deschis acolo. Aprobați apelul acolo.</string>
+    <string name="watch_check_phone_sub">Aprobați apelul acolo, în Vă așteaptă.</string>
     <string name="watch_check_phone_title">Verificați telefonul</string>
     <string name="watch_clear_read">Ștergeți citite</string>
     <string name="watch_coach_needs_consent">Înainte să vorbiți cu Coach, permiteți utilizarea AI în tafs pe telefon.</string>
