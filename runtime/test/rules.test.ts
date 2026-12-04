@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { countOnAmountWrite, type ApprovalGrant } from "../src/cloud/approval.js";
-import { type AgreedRule, cardsFromRules, isCheckoutPay, LIMITS_MAX, payRulesOff, RULES_MAX, grantSuffix, twinnedName, readsCountDropped, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff } from "../src/cloud/rules.js";
+import { type AgreedRule, cardsFromRules, isCheckoutPay, LIMITS_MAX, payRulesOff, RULES_MAX, anotherConnectionsTool, grantSuffix, twinnedName, readsCountDropped, rulesAgreement, rulesMismatch, rulesUnnamedFigures, rulesUnsaid , payShapeOff } from "../src/cloud/rules.js";
 
 /** A conversation's events, as kiff/agents records them, in order. */
 const notice = (id: string, rules: unknown, run = "r1") => ({ kind: "component", run, body: { type: "notice", id, tone: "info", text: "The rules", rules } });
@@ -639,5 +639,11 @@ describe("a tool name two connections share (twinnedName)", () => {
     expect(twinnedName("read_email", a, [])).toBe(false);
     // A job with characters a pattern would read is matched as written.
     expect(twinnedName("files.list_driv", a, ["filesXlist_driv2"])).toBe(false);
+  });
+  it("accepts a plain name whose numbered twin the taf doesn't hold, though it may be another connection's", () => {
+    // The accepted case (twinnedName's doc): A holds list_files_driv and B, sharing A's four, list_files_driv2. A taf
+    // that kept only A's name and names B can't be told apart from the taf's tools; the app's dial reads planque's list.
+    expect(twinnedName("list_files_driv", b, ["list_files_driv"])).toBe(false);
+    expect(anotherConnectionsTool("list_files_driv", b, ["list_files_driv"])).toBeUndefined();
   });
 });

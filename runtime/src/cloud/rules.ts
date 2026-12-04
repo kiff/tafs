@@ -907,6 +907,13 @@ export function anotherConnectionsTool(tool: string, grant: string, tools: reado
  * letters or digits. planque numbers a tool (`numberedKey`, `…_driv2`) only when another connection already holds that
  * job with the same four, so two connections then end in the same suffix: a numbered name is one of them, and so is a
  * name whose numbered twin is among `tools`. Only planque's list for the connection says whose it is (`grantTools`).
+ *
+ * Accepted, not caught: a plain name whose numbered twin isn't among `tools`. Coach's `taf_dial` passes the taf's own
+ * tools, so a taf that holds only `x_driv` (connection A's) while naming connection B, which shares A's four and holds
+ * `x_driv2`, has `x_driv` taken as B's, and the read or write goes through A. Telling them apart needs the account's
+ * other connections, and Coach's call has no session planque takes to list them. Both connections are the same
+ * account's, and grant ids are 12 random characters, so two of the same app sharing four is about 1 in 1.7 million.
+ * The app's dial reads planque's list and is exact.
  */
 export function twinnedName(tool: string, grant: string, tools: readonly string[]): boolean {
   const suffix = grantSuffix(grant);

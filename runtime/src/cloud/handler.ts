@@ -7063,6 +7063,7 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
         if (own) throw new HTTPError(400, `check.tool names ${check.tool}, which isn't a tool of the connection ${check.grant} (its tools end ${grantSuffix(check.grant)}): ` +
           (own.length ? `its tools among the taf's are ${own.join(", ")}. Name its read` : `the taf has none of its tools yet: add its read with tools {grant, tools}, then name it`));
         // Coach's call has no session planque takes, so a name shared by two connections is refused, never guessed.
+        // A plain name whose numbered twin the taf doesn't hold is accepted as the named connection's: see twinnedName.
         if (!event && twinnedName(check.tool, check.grant, known ?? [])) throw new HTTPError(400, TWINNED(`check.tool names ${check.tool}`));
       }
     } else if (!check.grant && !event) {
