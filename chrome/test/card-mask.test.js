@@ -34,6 +34,21 @@ test("the tables are the vector's, every digit folds to its value, and no separa
   }
 });
 
+test("every decimal digit and separator this engine's Unicode knows is in the tables, so a newer one fails here, not silently", () => {
+  // The tables are the newest Unicode Chrome's V8 knows. A V8 that knows more digits or separators than they hold would read
+  // a card written in them as plain text: this test fails first, and the tables are written again from the newer Unicode.
+  const separator = /^[\p{Z}\p{Pd}\p{Cf}\p{M}]$/u;
+  const missing = [];
+  for (let c = 0; c <= 0x10ffff; c++) {
+    if (c >= 0xd800 && c <= 0xdfff) continue;
+    const s = String.fromCodePoint(c);
+    if (/^\p{Nd}$/u.test(s) && digitOf(c) < 0) missing.push(`digit U+${c.toString(16)}`);
+    if (separator.test(s) && !SEPARATOR_RANGES.some(([a, b]) => c >= a && c <= b)) missing.push(`separator U+${c.toString(16)}`);
+    if (missing.length > 10) break;
+  }
+  assert.deepEqual(missing, [], `Unicode ${process.versions.unicode}`);
+});
+
 test("maskText masks the vector's card numbers and leaves the rest as written", () => {
   assert.ok(v.cases.length > 0);
   for (const c of v.cases) assert.equal(maskText(c.text), c.masked, c.name);

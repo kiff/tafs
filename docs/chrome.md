@@ -944,7 +944,7 @@ What a read sends never carries:
   ideographic and the rest, as French and other typesetting writes a number) and line or paragraph separators; any dash
   (en, em, non-breaking hyphen); a format character (zero width space, soft hyphen, a bidi control); or a mark (a combining
   accent, a variation selector). A digit is any of Unicode's decimal digits (fullwidth, Arabic-Indic, Persian, Devanagari,
-  mathematical and the rest), and the last four are shown as ASCII digits. Both tables are Unicode 15.1's, written out in
+  mathematical and the rest), and the last four are shown as ASCII digits. Both tables are Unicode 17.0's, written out in
   the extension and in planque, so a newer or older Chrome reads the same. `vectors/card-mask.json` holds the cases and the
   tables both read;
 - a secret by its shape: private keys, JWTs, Stripe, model-provider, GitHub, Slack, AWS, Google and GitLab keys;
