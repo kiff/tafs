@@ -3043,7 +3043,7 @@
     <string name="watch_asking_phone">Pitanje vašem telefonu…</string>
     <string name="watch_calendar_today">Današnji kalendar</string>
     <string name="watch_check_phone">Provjerite vezu telefona</string>
-    <string name="watch_check_phone_sub">Čeka vas je tamo otvoreno. Odobrite poziv tamo.</string>
+    <string name="watch_check_phone_sub">Odobrite poziv tamo, u Čeka vas.</string>
     <string name="watch_check_phone_title">Provjerite telefon</string>
     <string name="watch_clear_read">Obrišite pročitano</string>
     <string name="watch_coach_needs_consent">Prije nego što razgovarate s Coachom, dopustite upotrebu AI-ja u tafsu na telefonu.</string>

@@ -64,7 +64,7 @@
     <string name="watch_asking_phone">Klausiama telefono…</string>
     <string name="watch_calendar_today">Šiandienos kalendorius</string>
     <string name="watch_check_phone">Patikrinkite telefono ryšį</string>
-    <string name="watch_check_phone_sub">Ten atidaryta „Laukia jūsų“. Patvirtinkite užklausą ten.</string>
+    <string name="watch_check_phone_sub">Patvirtinkite užklausą ten, skiltyje „Laukia jūsų“.</string>
     <string name="watch_check_phone_title">Patikrinkite telefoną</string>
     <string name="watch_clear_read">Išvalyti skaitytus</string>
     <string name="watch_coach_needs_consent">Prieš kalbėdami su Coach, telefone leiskite tafs naudoti AI.</string>

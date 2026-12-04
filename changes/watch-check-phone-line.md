@@ -1,0 +1,1 @@
+- **Wear OS:** after **Approve on your phone**, the watch now says "Approve the call there, in Needs you." in every language. Before, the tab's name was the sentence's subject, which read oddly in German and Portuguese ("Braucht dich ist dort offen."). Urdu's "kept in Needs you" line also now uses the tab's own Urdu name. See [docs/watch-wear.md](../docs/watch-wear.md).

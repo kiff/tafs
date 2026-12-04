@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">Telefonunuza soruluyor…</string>
     <string name="watch_calendar_today">Bugünün takvimi</string>
     <string name="watch_check_phone">Telefonunuzun bağlantısını kontrol edin</string>
-    <string name="watch_check_phone_sub">Sizi bekliyor orada açık. Çağrıyı orada onaylayın.</string>
+    <string name="watch_check_phone_sub">Çağrıyı orada, Sizi bekliyor\'da onaylayın.</string>
     <string name="watch_check_phone_title">Telefonunuzu kontrol edin</string>
     <string name="watch_clear_read">Okunanları temizle</string>
     <string name="watch_coach_needs_consent">Coach ile konuşmadan önce telefonunuzdaki tafs\'ta yapay zekâ kullanımına izin verin.</string>

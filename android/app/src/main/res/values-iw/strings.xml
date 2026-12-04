@@ -3043,7 +3043,7 @@
     <string name="watch_asking_phone">שואל את הטלפון שלך…</string>
     <string name="watch_calendar_today">לוח השנה של היום</string>
     <string name="watch_check_phone">יש לבדוק את החיבור של הטלפון</string>
-    <string name="watch_check_phone_sub">«זקוק לך» פתוח שם. יש לאשר שם את הקריאה.</string>
+    <string name="watch_check_phone_sub">יש לאשר שם את הקריאה, ב«זקוק לך».</string>
     <string name="watch_check_phone_title">יש לבדוק את הטלפון</string>
     <string name="watch_clear_read">ניקוי הנקראים</string>
     <string name="watch_coach_needs_consent">לפני שמדברים עם Coach, יש לאפשר בטלפון שימוש ב-AI ב-tafs.</string>

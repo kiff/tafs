@@ -2967,7 +2967,7 @@
     <string name="watch_asking_phone">Po pyetet telefoni juaj…</string>
     <string name="watch_calendar_today">Kalendari i sotëm</string>
     <string name="watch_check_phone">Kontrolloni lidhjen e telefonit tuaj</string>
-    <string name="watch_check_phone_sub">Ju pret është i hapur atje. Miratoni thirrjen atje.</string>
+    <string name="watch_check_phone_sub">Miratoni thirrjen atje, te Ju pret.</string>
     <string name="watch_check_phone_title">Kontrolloni telefonin tuaj</string>
     <string name="watch_clear_read">Pastroni të lexuarat</string>
     <string name="watch_coach_needs_consent">Para se të flisni me Coach, lejoni përdorimin e AI në tafs në telefonin tuaj.</string>

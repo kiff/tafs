@@ -62,7 +62,7 @@
     <string name="watch_asking_phone">Preguntando a tu teléfono…</string>
     <string name="watch_calendar_today">Calendario de hoy</string>
     <string name="watch_check_phone">Revisa la conexión del teléfono</string>
-    <string name="watch_check_phone_sub">Te necesita está abierto allí. Aprueba la llamada allí.</string>
+    <string name="watch_check_phone_sub">Aprueba la llamada allí, en Te necesita.</string>
     <string name="watch_check_phone_title">Mira tu teléfono</string>
     <string name="watch_clear_read">Quitar leídos</string>
     <string name="watch_coach_needs_consent">Antes de hablar con Coach, permite el uso de IA en tafs en tu teléfono.</string>
