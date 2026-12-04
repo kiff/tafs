@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { handle, handleStream, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
-import { AI_CONSENT_VERSION, aiConsentKey } from "../src/cloud/consent.js";
+import { accountPicturesYes, AI_CONSENT_VERSION, aiConsentKey, consentGoneKey, recordPicturesYes } from "../src/cloud/consent.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 // The AI-data consent (docs/accounts.md, "Your data and the AI"): nothing a person writes reaches the model before
@@ -208,5 +208,37 @@ describe("the consent's \"Right now\" line", () => {
     await lines(w);
     await lines(w);
     expect(reads()).toBe(1);
+  });
+});
+
+describe("the account's picture yes (consent version 3)", () => {
+  it("is one manager's yes at 3, kept while it counts, then the next yes at 3 recorded", async () => {
+    const coach = memoryCoach(() => NOW);
+    const until = new Date(NOW.getTime() + 864e5);
+    const give = (subject: string, version: string, withdrawn = false) => coach.put(aiConsentKey("t_acme", subject),
+      { at: NOW.toISOString(), version, ...(withdrawn ? { withdrawn_at: NOW.toISOString() } : {}) }, until);
+    // A yes at 2 lets tafs run, but allows no pictures: nothing is kept.
+    await give("u_ana", "2");
+    await recordPicturesYes(coach, "t_acme", "u_ana", NOW);
+    expect(await accountPicturesYes(coach, "t_acme")).toBeUndefined();
+    await give("u_ana", "3");
+    await recordPicturesYes(coach, "t_acme", "u_ana", NOW);
+    expect(await accountPicturesYes(coach, "t_acme")).toEqual({ subject: "u_ana" });
+    // A second manager's yes at 3 changes nothing while Ana's counts.
+    await give("u_bo", "3");
+    await recordPicturesYes(coach, "t_acme", "u_bo", NOW);
+    expect(await accountPicturesYes(coach, "t_acme")).toEqual({ subject: "u_ana" });
+    // Ana withdraws: no picture yes, though Bo's yes allows pictures, until a yes at 3 is recorded again.
+    await give("u_ana", "3", true);
+    expect(await accountPicturesYes(coach, "t_acme")).toBeUndefined();
+    await recordPicturesYes(coach, "t_acme", "u_bo", NOW);
+    expect(await accountPicturesYes(coach, "t_acme")).toEqual({ subject: "u_bo" });
+    // Bo leaves the account: none again.
+    await coach.put(consentGoneKey("t_acme", "u_bo"), { at: NOW.toISOString() }, until);
+    expect(await accountPicturesYes(coach, "t_acme")).toBeUndefined();
+    // A store that can't be read reads as none, and no store is none.
+    const down = { ...coach, get: async () => { throw new Error("store down"); } };
+    expect(await accountPicturesYes(down, "t_acme")).toBeUndefined();
+    expect(await accountPicturesYes(undefined, "t_acme")).toBeUndefined();
   });
 });
