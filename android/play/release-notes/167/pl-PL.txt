@@ -1,3 +1,6 @@
-• Wybierz plan: każdy plan jako karta, z tym, co zawiera, i ceną w Google Play, a jego własny przycisk go kupuje.
-• Przygotuj tafs, na ekranie głównym: kroki, które zostały do skonfigurowania tafs, każdy z jednym przyciskiem, aż wszystkie będą gotowe.
-• Zanim Android zapyta, ekran mówi, co dają alerty, żeby można je było włączyć albo zostawić na później.
+Co robi tafs:
+• Coach tworzy tafa, agenta AI, do zadania, które opisujesz.
+• Każdy taf działa według Card, którą podpisujesz. Wszystko, co ważne, czeka na Twoje tak, odciskiem palca lub twarzą.
+• Czeka na Ciebie, Rejestr i Czat pokazują, co robią Twoje tafs i dlaczego.
+• Czy to się wydarzyło? Nic nie jest uznawane za wykonane na podstawie domysłów.
+• Blokada zatrzymuje jednego tafa albo wszystkie.

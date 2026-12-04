@@ -1,3 +1,6 @@
-• Scegli un piano: ogni piano come una scheda, con ciò che include e il prezzo di Google Play, e il suo pulsante per acquistarlo.
-• Prepara tafs, nella Home: i passaggi che mancano per configurare tafs, ognuno con un pulsante, finché non sono tutti fatti.
-• Prima che Android lo chieda, una schermata dice cosa portano gli avvisi, così puoi attivarli o lasciarli per dopo.
+Cosa fa tafs:
+• Coach crea un taf, un agente IA, per un'attività che descrivi.
+• Ogni taf lavora con una Card che firmi tu. Tutto ciò che conta aspetta il tuo sì, con la tua impronta o il tuo volto.
+• Ti aspetta, Registro e Chat mostrano cosa fanno i tuoi tafs e perché.
+• È successo? Niente viene considerato fatto per supposizione.
+• Bloccare ferma un taf, o tutti.

@@ -1,3 +1,6 @@
-• Abonnement kiezen: elk abonnement als een kaart, met wat erin zit en de prijs bij Google Play, en een eigen knop om het te kopen.
-• tafs klaarzetten, op Home: de stappen die nog over zijn om tafs in te stellen, elk met één knop, tot ze allemaal klaar zijn.
-• Voordat Android het vraagt, zegt een scherm wat meldingen je brengen, zodat je ze aanzet of voor later laat.
+Wat tafs doet:
+• Coach bouwt een taf, een AI-agent, voor een taak die jij beschrijft.
+• Elk taf werkt met een Card die jij ondertekent. Alles wat groot is, wacht op jouw ja, met je vingerafdruk of gezicht.
+• Wacht op jou, Logboek en Chat laten zien wat je tafs doen en waarom.
+• Is dit gebeurd? Niets telt op goed geluk als gedaan.
+• Stilzetten stopt één taf, of allemaal.

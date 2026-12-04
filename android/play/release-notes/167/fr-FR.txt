@@ -1,3 +1,6 @@
-• Choisir un forfait : chaque forfait sous forme de carte, avec ce qu'il comprend et le prix Google Play, et son propre bouton pour l'acheter.
-• Préparer tafs, sur l'accueil : les étapes qui restent pour configurer tafs, chacune avec un bouton, jusqu'à ce qu'elles soient toutes faites.
-• Avant qu'Android vous le demande, un écran dit ce qu'apportent les alertes, pour les activer ou les laisser pour plus tard.
+Ce que fait tafs :
+• Coach construit un taf, un agent IA, pour une tâche que vous décrivez.
+• Chaque taf travaille avec une Card que vous signez. Tout ce qui est important attend votre oui, avec votre empreinte ou votre visage.
+• Vous attend, Registre et Chat montrent ce que font vos tafs, et pourquoi.
+• Est-ce arrivé ? Rien n'est compté comme fait sur une supposition.
+• Bloquer arrête un taf, ou tous.

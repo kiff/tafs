@@ -1,3 +1,6 @@
-• Choose a plan: each plan as a card, with what it includes and Google Play's price, and its own Choose button to buy it.
-• Get tafs ready, on Home: the steps left to set tafs up, each with one button, until they're all done.
-• Before Android asks, a screen says what alerts bring, so you can turn them on or leave them for now.
+What tafs does:
+• Coach builds a taf, an AI agent, for a job you describe.
+• Each taf works within a Card you sign. Anything big waits for your yes, with your fingerprint or face.
+• Needs you, Record and Chat show what your tafs do and why.
+• Did this happen? Nothing is counted as done on a guess.
+• Halt stops one taf, or all of them.
