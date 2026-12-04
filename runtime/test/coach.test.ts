@@ -801,6 +801,23 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect((await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "door" }], results: ["app", { ...place, grant: ga, action: "send_mail_driv" }] })).isError).toBeFalsy();
   });
 
+  // desktop-pc's case at 8ce7a79: a place the taf already has, set from the app's dial on a numbered tool, isn't judged
+  // again when Coach sends the whole list back to change another place, as a check sent back isn't.
+  it("taf_dial keeps judging only the places it changes: one the taf already has passes, a new one on a shared name doesn't", async () => {
+    const w = world();
+    w.agents.versions.set(`${T}|${RAE}`, []);
+    const gb = "grt_drivB2Np8";
+    const place = { place: "action", grant: gb, action: "upload_file_driv2", args: {}, name: "Drive · Invoices" };
+    w.tafs.held.set(`${T}#${RAE}`, { ...w.tafs.held.get(`${T}#${RAE}`)!, tools: ["upload_file_driv", "upload_file_driv2", "list_files_driv2"], actionResults: [place] } as never);
+    const kept = await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "door" }], results: ["app", "owner_email", place] });
+    expect(kept.isError, kept.text).toBeFalsy();
+    // The same place with its folder changed is the same connection and tool: still not judged again.
+    expect((await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "door" }], results: ["app", { ...place, args: { folder: "Invoices 2027" } }] })).isError).toBeFalsy();
+    // A new place on a shared name, beside the kept one, is still refused.
+    const added = { ...place, action: "list_files_driv2", name: "Drive · List" };
+    expect(await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "door" }], results: ["app", place, added] })).toMatchObject({ isError: true, text: expect.stringContaining("Drive · List names list_files_driv2, a name two") });
+  });
+
   it("run_stop and taf_pause act through kiff/agents; an unknown taf is refused", async () => {
     const w = world();
     const run = await w.agents.api.startRun(T, RAE, "go");

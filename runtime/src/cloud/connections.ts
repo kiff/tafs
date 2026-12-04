@@ -75,6 +75,9 @@ export async function accountConnections(fetchFn: Fetch, base: string, tenant: s
   return (await accountConnectionsAndChromes(fetchFn, base, tenant, bearer)).connections;
 }
 
+/** planque's list of a connection's tools is waited for this long; past it the list is unread, which refuses, never guesses. */
+export const GRANT_TOOLS_TIMEOUT_MS = 5000;
+
 /**
  * A connection's tools by name, as planque registered them in KIFF for it (`GET …/grants/{id}`, its `tools`): what says
  * whose a tool is, since planque keeps a tool's plain name until another connection holds it, and a name alone can't
@@ -83,6 +86,7 @@ export async function accountConnections(fetchFn: Fetch, base: string, tenant: s
 export async function grantTools(fetchFn: Fetch, base: string, tenant: string, grant: string, bearer: string): Promise<string[]> {
   const res = await fetchFn(`${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/grants/${encodeURIComponent(grant)}`, {
     headers: { authorization: `Bearer ${bearer}`, accept: "application/json" },
+    signal: AbortSignal.timeout(GRANT_TOOLS_TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`planque answered ${res.status}`);
   const got = await res.json() as { id?: unknown; tools?: unknown };

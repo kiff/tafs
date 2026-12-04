@@ -34,7 +34,7 @@ import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChan
 import { dayIn, DOES, knobOf, type KnobSetting, recipeOf, settingWords } from "./knob.js";
 import { handedByOf, requestDetail } from "./request.js";
 import { checkNoMoneyPlace, type VendorPlace, vendorPlace } from "./places.js";
-import { type DeadHandoff, deadHandoffs, deliveredLine, deliveriesOf, type DeliveryContext, deliveryViews, sendDeliveryAgain, settleEveryTaf, settleRuns, sweepDeliveries as sweepRunDeliveries } from "./delivery.js";
+import { type DeadHandoff, deadHandoffs, deliveredLine, placeKey, deliveriesOf, type DeliveryContext, deliveryViews, sendDeliveryAgain, settleEveryTaf, settleRuns, sweepDeliveries as sweepRunDeliveries } from "./delivery.js";
 import { allowOffer } from "./allow.js";
 import { type CatalogApp, ConnectError, listApps, type Proof, qontoOffered, startApp, validLogin } from "./connect.js";
 import { sheetOf, takesKey } from "./sheet.js";
@@ -7089,9 +7089,13 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
     const all = Array.isArray(body.results) ? body.results : [];
     const vendor = await vendorPlaces(all.filter((p) => typeof p !== "string"), me, taf, deps, event);
     // Coach's place writes with its own connection's tool, as a check reads with its own (above). The dial from the
-    // app sends back the places it was given.
+    // app sends back the places it was given. Coach sends the whole list to change any place, so one the version
+    // already has, on the same connection and tool, isn't judged again, as a check sent back isn't: a place set from
+    // the app on a numbered tool would otherwise stop Coach changing the taf's places at all. Whose a tool is hangs on
+    // its connection and name only, so a place whose arguments changed is the same place here.
+    const had = new Set((latest?.results ?? taf.actionResults ?? []).filter((p): p is VendorPlace => typeof p !== "string").map(placeKey));
     for (const p of event ? [] : vendor) {
-      if (p.place !== "action") continue;
+      if (p.place !== "action" || had.has(placeKey(p))) continue;
       const own = anotherConnectionsTool(p.action, p.grant, taf.tools ?? []);
       if (own) throw new HTTPError(400, `${p.name} names ${p.action}, which isn't a tool of the connection ${p.grant} (its tools end ${grantSuffix(p.grant)}): ` +
         (own.length ? `its tools among the taf's are ${own.join(", ")}. Name its write` : `the taf has none of its tools yet: add the write with tools {grant, tools}, then name it`));
