@@ -122,7 +122,9 @@ class WatchRelayTest {
       "Refund 1234.56 to Ana" to "Refund to Ana",
       "Refund 1.234,56 to Ana, order 4502" to "Refund to Ana, order 4502",
       "Refund 1 234,56 to Ana" to "Refund to Ana",
-      "Refund 1,234.56 HUF-ish to Ana" to "Refund HUF-ish to Ana",
+      "Refund 1,234.56 XYZ-ish to Ana" to "Refund XYZ-ish to Ana",
+      // HUF is a currency the shared vector knows (vectors/watch-amounts.json), so it goes with the amount.
+      "Refund 1,234.56 HUF to Ana" to "Refund to Ana",
       "Refund ${amount.figure} to Ana" to "Refund to Ana",
       "Refund 1234.567 to Ana" to "Refund 1234.567 to Ana",
       "Order 51234.56 refunded" to "Order 51234.56 refunded",
