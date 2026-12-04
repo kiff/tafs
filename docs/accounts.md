@@ -382,6 +382,18 @@ Company of the spend limit.
   or price. That happens on the screen, as above.
 - **A kind KIFF doesn't send, or one tafs doesn't know,** offers the tap only.
 
+### The export
+
+Plan & usage's "Export" downloads the period's credits as a spreadsheet file (`GET /v1/usage/credits.csv`), for whoever
+manages billing:
+- **Rows:** one per day and taf, in the account's time zone: the date, the taf's name and id, its credits and runs.
+  Coach's runs are a row of their own, and tafs removed since are "Removed tafs".
+- **The same figures the screen shows:** counted runs only.
+- **Nothing more:** no run's content, inputs or customers, and nobody who started a run. KIFF keeps members' emails, not
+  names, so there's no member column.
+- **Periods:** this one or the one before, as on the screen.
+- **Safe to open:** a name that a spreadsheet would read as a formula is written as text.
+
 **Raising the spend limit** (Company): KIFF's `PUT /v1/me/usage/limit` with
 `{"raise": true, "from_cents": …}`, where `from_cents` is the limit it raises from, as the balance
 read gave it (`raise.from_cents`).

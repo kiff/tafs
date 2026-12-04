@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { creditsView, type KIFFCredits, type KIFFRun, NOTE, opens, periodWords, runWords, tafCreditsView, UNREADABLE } from "../src/cloud/credits.js";
+import { csvCell, creditsCSV, creditsView, type KIFFCreditDays, type KIFFCredits, type KIFFRun, NOTE, opens, periodWords, runWords, tafCreditsView, UNREADABLE } from "../src/cloud/credits.js";
 import { handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -159,7 +159,7 @@ describe("a run, in words", () => {
 });
 
 /** KIFF as the routes read it: who the token is, what they may use, and the credits reads. */
-function kiff(opts: { credits?: object; status?: number; accessStatus?: number; runs?: object; asked?: string[]; me?: object } = {}) {
+function kiff(opts: { credits?: object; status?: number; accessStatus?: number; runs?: object; asked?: string[]; me?: object; days?: object; daysStatus?: number } = {}) {
   return (async (url: string, init?: RequestInit) => {
     const token = String((init?.headers as Record<string, string>).authorization).replace("Bearer ", "");
     if (token !== "ana") return new Response("{}", { status: 401 });
@@ -174,6 +174,9 @@ function kiff(opts: { credits?: object; status?: number; accessStatus?: number; 
       return opts.status ? new Response("{}", { status: opts.status }) : new Response(JSON.stringify(opts.credits ?? kiffCredits()), { status: 200 });
     }
     if (u.pathname === "/v1/me/usage/credits/runs") return new Response(JSON.stringify(opts.runs ?? { items: [run()] }), { status: 200 });
+    if (u.pathname === "/v1/me/usage/credits/days") {
+      return opts.daysStatus ? new Response("{}", { status: opts.daysStatus }) : new Response(JSON.stringify(opts.days ?? kiffDays()), { status: 200 });
+    }
     return new Response("{}", { status: 404 });
   }) as typeof fetch;
 }
@@ -252,5 +255,97 @@ describe("GET /v1/usage/credits/tafs/{id}", () => {
   it("is a 404 for a taf the person doesn't see, or one that isn't one", async () => {
     expect((await get(world(kiff()), `/v1/usage/credits/tafs/${HIDDEN}`)).status).toBe(404);
     expect((await get(world(kiff()), "/v1/usage/credits/tafs/not-a-taf")).status).toBe(404);
+  });
+});
+
+const BILLING = { ...ME, capabilities: ["read", "cards.manage", "members.manage", "billing.manage"] };
+
+const kiffDays = (over: Partial<KIFFCreditDays> = {}): KIFFCreditDays => ({
+  period: { start: "2026-10-31T23:00:00Z", end: "2026-11-30T23:00:00Z" }, current: true, time_zone: "Europe/Paris",
+  days: [
+    { day: "2026-11-03", agent: "agt-refunds", runtime_agent: REFUNDS, name: "Refunds", setup: false, credits: 40, runs: 3 },
+    { day: "2026-11-03", agent: "agt-coach", runtime_agent: "taf-coach", setup: true, credits: 5, runs: 1 },
+    { day: "2026-11-04", agent: "agt-gone", runtime_agent: "taf-gone", name: "Old", setup: false, credits: 7, runs: 2 },
+    { day: "2026-11-04", agent: "agt-chargebacks", runtime_agent: CHARGEBACKS, setup: false, credits: 12, runs: 1 },
+  ],
+  ...over,
+});
+
+describe("a cell of the credits export", () => {
+  it("is never read as a formula, and is quoted when it holds a comma, a quote or a line break", () => {
+    for (const lead of ["=", "+", "-", "@", "\t", "\r"]) expect(csvCell(`${lead}SUM(A1)`).replace(/^"/, "")).toMatch(/^'/);
+    expect(csvCell("=HYPERLINK(\"http://x\")")).toBe(`"'=HYPERLINK(""http://x"")"`);
+    expect(csvCell("Refunds, EU")).toBe(`"Refunds, EU"`);
+    expect(csvCell("two\nlines")).toBe(`"two\nlines"`);
+    expect(csvCell("Refunds")).toBe("Refunds");
+    // A number is a number, a negative one included: only a name is guarded.
+    expect(csvCell(40)).toBe("40");
+    expect(csvCell("2026-11-03")).toBe("2026-11-03");
+  });
+});
+
+describe("GET /v1/usage/credits.csv", () => {
+  const csv = async (deps: ReturnType<typeof world>, query = "") => {
+    const r = await handle(event("/v1/usage/credits.csv", query), deps);
+    return { status: r.statusCode, headers: r.headers ?? {}, body: r.body };
+  };
+
+  it("is a row per day and taf for whoever manages billing, each taf by its own name, Coach and removed tafs apart", async () => {
+    const asked: string[] = [];
+    const r = await csv(world(kiff({ me: BILLING, asked })));
+    expect(r.status).toBe(200);
+    expect(r.headers["content-type"]).toBe("text/csv; charset=utf-8");
+    // Named by the period's first day in the account's zone, not UTC's.
+    expect(r.headers["content-disposition"]).toBe('attachment; filename="tafs-credits-2026-11-01.csv"');
+    expect(r.headers["cache-control"]).toBe("no-store");
+    expect(r.body).toBe([
+      "date,taf,taf_id,credits,runs",
+      `2026-11-03,Refunds,${REFUNDS},40,3`,
+      "2026-11-03,Coach,,5,1",
+      "2026-11-04,Removed tafs,,7,2",
+      `2026-11-04,Chargebacks,${CHARGEBACKS},12,1`,
+    ].join("\r\n") + "\r\n");
+    expect(asked).toContain("/v1/me/usage/credits/days");
+    // Nothing about who started a run.
+    expect(r.body).not.toMatch(/u_ana|@|subject/);
+  });
+
+  it("guards a taf's name a spreadsheet would read as a formula", async () => {
+    const deps = world(kiff({ me: BILLING }));
+    const t = deps.tafs.held.get(`t_acme#${REFUNDS}`)!;
+    deps.tafs.held.set(`t_acme#${REFUNDS}`, { ...t, name: "=cmd|' /C calc'!A0" });
+    const r = await csv(deps);
+    expect(r.body.split("\r\n")[1]).toBe(`2026-11-03,'=cmd|' /C calc'!A0,${REFUNDS},40,3`);
+  });
+
+  it("reads the period before, and refuses any other period", async () => {
+    const asked: string[] = [];
+    expect((await csv(world(kiff({ me: BILLING, asked })), "period=previous")).status).toBe(200);
+    expect(asked).toContain("/v1/me/usage/credits/days?period=previous");
+    expect((await csv(world(kiff({ me: BILLING })), "period=current")).status).toBe(200);
+    for (const p of ["2026-09-01T00:00:00Z", "older", "previous&period=x"]) {
+      const usage = () => asked.filter((a) => a.startsWith("/v1/me/usage")).length;
+      const before = usage();
+      const r = await csv(world(kiff({ me: BILLING, asked })), `period=${p}`);
+      expect(r.status, p).toBe(p.startsWith("previous&") ? 200 : 400);
+      if (r.status === 400) expect(usage(), p).toBe(before);
+    }
+  });
+
+  it("is refused to anyone who doesn't manage billing, before KIFF is asked", async () => {
+    const asked: string[] = [];
+    const r = await csv(world(kiff({ asked })));
+    expect(r.status).toBe(403);
+    expect(asked.filter((a) => a.startsWith("/v1/me/usage"))).toEqual([]);
+  });
+
+  it("is unreadable, never a shorter file, when KIFF can't say", async () => {
+    expect((await csv(world(kiff({ me: BILLING, daysStatus: 500 })))).status).toBe(503);
+    expect((await csv(world(kiff({ me: BILLING, days: { period: NOV } })))).status).toBe(503);
+    expect((await csv(world(kiff({ me: BILLING, days: kiffDays({ days: [{ day: "3 Nov" } as never] }) })))).status).toBe(503);
+  });
+
+  it("builds the same file from KIFF's days without the route", () => {
+    expect(creditsCSV(kiffDays({ days: [] }), [])).toBe("date,taf,taf_id,credits,runs\r\n");
   });
 });

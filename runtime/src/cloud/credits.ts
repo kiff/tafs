@@ -598,3 +598,59 @@ export function balanceView(b: KIFFBalance, lang: Lang = "en", ranLately = true)
     plan_line: plan, plan_tone: state, home_line: home,
   };
 }
+
+/** One row of KIFF's credits by day (GET /v1/me/usage/credits/days): a taf's or Coach's (setup) counted runs on a day. */
+export interface KIFFCreditDay { day: string; agent: string; runtime_agent: string; name?: string; setup: boolean; credits: number; runs: number }
+
+/** KIFF's credits by day for the current period, or the one before, in the account's zone. */
+export interface KIFFCreditDays { period: { start: string; end: string }; current: boolean; time_zone: string; days: KIFFCreditDay[] }
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * KIFF's credits by day, for the export: only for whoever manages billing, which KIFF checks too (403 is passed on as
+ * it came). An answer that isn't a list of days, or a row that isn't one, is unreadable, never a shorter file.
+ */
+export async function readCreditDays(token: string, previous: boolean, doFetch: Fetch = fetch, base = KIFF_API): Promise<KIFFCreditDays> {
+  const q = periodQuery(previous);
+  const k = await read<Partial<KIFFCreditDays>>(`/v1/me/usage/credits/days${q ? `?${q}` : ""}`, token, doFetch, base);
+  if (!k.period || typeof k.period.start !== "string" || typeof k.period.end !== "string" || !Array.isArray(k.days)) throw new CreditsError(503, UNREADABLE);
+  const days = k.days.map((d: Partial<KIFFCreditDay>) => {
+    if (!d || typeof d.day !== "string" || !DAY.test(d.day) || typeof d.agent !== "string" || typeof d.runtime_agent !== "string") throw new CreditsError(503, UNREADABLE);
+    return { day: d.day, agent: d.agent, runtime_agent: d.runtime_agent, ...(typeof d.name === "string" ? { name: d.name } : {}),
+      setup: d.setup === true, credits: count(d.credits), runs: count(d.runs) };
+  });
+  return { period: k.period, current: k.current === true, time_zone: typeof k.time_zone === "string" ? k.time_zone : "UTC", days };
+}
+
+/**
+ * A cell as a spreadsheet reads it as text: one that starts with `=`, `+`, `-`, `@`, a tab or a carriage return gets a
+ * leading `'`, so it's never a formula; then, as RFC 4180 has it, one holding a comma, a quote or a line break is
+ * quoted, its quotes doubled.
+ */
+export function csvCell(value: string | number): string {
+  let s = String(value);
+  if (typeof value === "string" && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+/** The export's columns: a row per day and taf, Coach's apart. Names stay English, as a file read by tools. */
+export const CREDITS_CSV_HEADER = ["date", "taf", "taf_id", "credits", "runs"] as const;
+
+/**
+ * The period's credits as CSV: a row per day (in the account's zone) and taf, as KIFF counted them, the same figures
+ * Plan & usage shows. A taf is named by tafs cloud's own name for it, its `taf_id` the one `GET /v1/tafs` gives; one
+ * removed since is "Removed tafs", with no id; Coach's runs are "Coach". Nothing about a run but its count and
+ * credits, and nobody who started one. Lines end in CRLF, as RFC 4180 has it.
+ */
+export function creditsCSV(k: KIFFCreditDays, tafs: readonly { id: string; name: string; kiffAgent?: string }[], lang: Lang = "en"): string {
+  const w = wordsIn(lang);
+  const byAgent = new Map(tafs.filter((t) => t.kiffAgent).map((t) => [t.kiffAgent!, t]));
+  const lines = [CREDITS_CSV_HEADER.join(",")];
+  for (const d of k.days) {
+    const taf = d.setup ? undefined : byAgent.get(d.agent);
+    const name = d.setup ? "Coach" : taf ? taf.name : w.cr_removed_tafs;
+    lines.push([d.day, name, taf?.id ?? "", d.credits, d.runs].map(csvCell).join(","));
+  }
+  return lines.join("\r\n") + "\r\n";
+}
