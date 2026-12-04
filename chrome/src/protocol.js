@@ -90,12 +90,14 @@ export async function checkStep(message, { planqueKey, chromeId, nonces, now = D
  * and a result can't be replayed for another step with the same id. `page` is the page as read back, `error`
  * `{code, detail?}`; never both.
  */
-export async function result(privateKey, step, chromeId, { page = null, error = null, handed = false, pageDropped = null } = {}) {
+export async function result(privateKey, step, chromeId, { page = null, error = null, handed = false, pageDropped = null, look = null } = {}) {
   // A hand-over is answered at once as "handed"; the person's own answer comes later, as its own message (hand.js). A step that
   // ran but whose page fits the relay no way says so (`page_dropped`): it's done, and the taf reads again (relay.js).
   const body = {
     id: step.id, nonce: typeof step.nonce === "string" ? step.nonce : null, chrome_id: chromeId, ok: !error, page, error,
     ...(handed ? { handed: true } : {}), ...(pageDropped ? { page_dropped: pageDropped } : {}),
+    // A look's answer is only the hash of the picture sent to planque, or why there's none: never the picture.
+    ...(look ? { look: look.sha256 ? { sha256: look.sha256 } : { why: String(look.why || "look_failed") } } : {}),
   };
   return { type: "result", ...body, sig: await sign(privateKey, LABEL.result, body) };
 }

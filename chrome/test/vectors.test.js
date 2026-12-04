@@ -105,12 +105,12 @@ test("every step planque signs is taken by checkStep, and its ops are exactly th
   assert.deepEqual([...new Set(relay.steps.map((m) => m.body.op))].sort(), [...ops].sort());
 });
 
-test("the extension's answers sign exactly the vector's bodies: a page, a refusal, handed, and the person's Done and Not now", async () => {
+test("the extension's answers sign exactly the vector's bodies: a page, a refusal, handed, a look's hash, and the person's Done and Not now", async () => {
   const key = await newKeyPair(); // any key: the bytes signed are what's compared
   const byId = Object.fromEntries(relay.steps.map((m) => [m.body.id, m.body]));
   for (const m of relay.results) {
     const step = byId[m.body.id];
-    const out = m.body.handed ? { handed: true } : m.body.error ? { error: m.body.error } : { page: m.body.page };
+    const out = m.body.handed ? { handed: true } : m.body.error ? { error: m.body.error } : m.body.look ? { look: m.body.look } : { page: m.body.page };
     const { type, sig, ...body } = await result(key.privateKey, { id: step.id, nonce: step.nonce }, relay.chrome_id, out);
     assert.equal(type, "result", m.name);
     assert.equal(b64u(signingBytes(LABEL.result, body)), m.signing_bytes, m.name);
