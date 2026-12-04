@@ -22,7 +22,7 @@ CE VEDEȚI
 • Dumneavoastră decideți ce s-a întâmplat cu adevărat: când o aplicație nu poate confirma că o acțiune a trecut, tafs vă întreabă „S-a întâmplat asta?” Nimic nu este considerat făcut pe baza unei presupuneri.
 
 DATELE DUMNEAVOASTRĂ
-Taful nu vă vede niciodată parolele sau tokenurile. Aprobările sunt semnate cu o cheie păstrată în hardware-ul securizat al dispozitivului. „Opriți” oprește un taf, sau pe toate, cu o singură atingere. Fără reclame, fără trackere. Ștergeți-vă contul în aplicație, la Cont, sau consultați kiff.dev/ro/privacy#delete-account.
+Taful nu vă vede niciodată parolele sau tokenurile. Aprobările sunt semnate cu o cheie păstrată în hardware-ul securizat al dispozitivului. „Opriți” oprește un taf, sau pe toate, pe loc. Fără reclame, fără trackere. Ștergeți-vă contul în aplicație, la Cont, sau consultați kiff.dev/ro/privacy#delete-account.
 
 PLANURI
 Solo, cu 500 de credite pe lună, Solo Plus și Solo Max, cu 3.000 și 12.000 de credite pe lună, și pachete de credite care nu expiră niciodată, toate cumpărate în aplicație prin App Store. Fiecare rulare a unui taf folosește credite pentru AI-ul pe care l-a folosit. O verificare discretă, când nu e nimic nou, nu costă nimic. Coach este inclus: suficient pentru a configura aproximativ 4 sarcini noi pe lună. Peste atât, ajutorul lui Coach vă folosește creditele. Nu există perioadă de probă gratuită.

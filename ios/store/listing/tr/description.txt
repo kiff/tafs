@@ -22,7 +22,7 @@ NELER GÖRÜRSÜNÜZ
 • Gerçekte ne olduğuna siz karar verirsiniz: bir uygulama işlemin gerçekleştiğini doğrulayamadığında tafs size “Bu oldu mu?” diye sorar. Hiçbir şey tahmine dayanarak yapılmış sayılmaz.
 
 VERİLERİNİZ
-taf, şifrelerinizi veya token'larınızı asla görmez. Onaylar, cihazınızın güvenli donanımında tutulan bir anahtarla imzalanır. “Dondur” tek dokunuşla bir taf'ı ya da hepsini durdurur. Reklam yok, izleyici yok. Hesabınızı uygulamada Hesap bölümünden silin veya kiff.dev/tr/privacy#delete-account adresine bakın.
+taf, şifrelerinizi veya token'larınızı asla görmez. Onaylar, cihazınızın güvenli donanımında tutulan bir anahtarla imzalanır. “Dondur” anında bir taf'ı ya da hepsini durdurur. Reklam yok, izleyici yok. Hesabınızı uygulamada Hesap bölümünden silin veya kiff.dev/tr/privacy#delete-account adresine bakın.
 
 PLANLAR
 Ayda 500 krediyle Solo, ayda 3.000 ve 12.000 krediyle Solo Plus ve Solo Max ve süresi hiç dolmayan kredi paketleri; hepsi uygulama içinden App Store üzerinden satın alınır. Bir taf'ın her çalıştırması, kullandığı yapay zekâ için kredi harcar. Yeni bir şey olmadığında yapılan sessiz kontrolün hiçbir maliyeti yoktur. Coach dahildir: ayda yaklaşık 4 yeni iş kurmaya yeter. Bunun ötesinde Coach'un yardımı kredilerinizi kullanır. Ücretsiz deneme yoktur.

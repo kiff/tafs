@@ -22,7 +22,7 @@ NHỮNG GÌ BẠN THẤY
 • Bạn quyết định điều gì thực sự đã xảy ra: khi một ứng dụng không thể xác nhận hành động đã thành công, tafs hỏi bạn “Việc này có xảy ra không?” Không có gì được tính là xong dựa trên phỏng đoán.
 
 DỮ LIỆU CỦA BẠN
-taf không bao giờ thấy mật khẩu hay token của bạn. Các phê duyệt được ký bằng một khóa lưu trong phần cứng bảo mật của thiết bị. “Đóng băng” dừng một taf, hoặc tất cả, chỉ với một lần chạm. Không quảng cáo, không trình theo dõi. Xóa tài khoản trong ứng dụng, tại mục “Tài khoản”, hoặc xem kiff.dev/vi/privacy#delete-account.
+taf không bao giờ thấy mật khẩu hay token của bạn. Các phê duyệt được ký bằng một khóa lưu trong phần cứng bảo mật của thiết bị. “Đóng băng” dừng một taf, hoặc tất cả, ngay lập tức. Không quảng cáo, không trình theo dõi. Xóa tài khoản trong ứng dụng, tại mục “Tài khoản”, hoặc xem kiff.dev/vi/privacy#delete-account.
 
 GÓI DỊCH VỤ
 Solo, với 500 tín dụng mỗi tháng, Solo Plus và Solo Max, với 3.000 và 12.000 tín dụng mỗi tháng, và các gói tín dụng không bao giờ hết hạn, tất cả đều mua trong ứng dụng qua App Store. Mỗi lần chạy của một taf dùng tín dụng cho AI mà nó đã dùng. Một lần kiểm tra yên lặng, khi không có gì mới, không tốn gì. Coach được bao gồm: đủ để thiết lập khoảng 4 việc mới mỗi tháng. Quá mức đó, sự trợ giúp của Coach dùng tín dụng của bạn. Không có bản dùng thử miễn phí.
