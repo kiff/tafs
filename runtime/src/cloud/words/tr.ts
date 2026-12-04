@@ -185,6 +185,7 @@ export const tr: Words = {
   browse_cloud_line: "Bilgisayarınız kapalıyken de çalışır.",
   browse_cloud_fact_fresh: "Her çalıştırma için yeni bir tarayıcı, yalnızca izin verdiğiniz sitelerde.",
   browse_cloud_fact_sign_in: "Canlı görünümde bir kez oturum açarsınız. Parolanız asla saklanmaz.",
+  browse_cloud_not_offered: "Bu hesapta henüz sunulmuyor",
   browse_chrome_title: "Chrome uzantısı",
   browse_chrome_line: "Oturum açtığınız Chrome'unuzda çalışır.",
   browse_chrome_fact_sign_ins: "Chrome'unuzda zaten olan oturumları kullanır. Parolalarınız orada kalır.",

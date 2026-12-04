@@ -185,6 +185,7 @@ export const ro: Words = {
   browse_cloud_line: "Funcționează cât timp computerul vă este oprit.",
   browse_cloud_fact_fresh: "Un browser nou pentru fiecare rulare, doar pe site-urile pe care le permiteți.",
   browse_cloud_fact_sign_in: "Vă conectați o singură dată, într-o vedere în direct. Parola nu vă este păstrată niciodată.",
+  browse_cloud_not_offered: "Încă nu este disponibil pentru acest cont",
   browse_chrome_title: "Extensia Chrome",
   browse_chrome_line: "Funcționează în Chrome-ul dvs., unde sunteți conectat.",
   browse_chrome_fact_sign_ins: "Folosește conectările deja existente în Chrome-ul dvs. Parolele rămân acolo.",

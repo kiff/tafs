@@ -36,7 +36,7 @@ import { handedByOf, requestDetail } from "./request.js";
 import { checkNoMoneyPlace, type VendorPlace, vendorPlace } from "./places.js";
 import { type DeadHandoff, deadHandoffs, deliveredLine, placeKey, deliveriesOf, type DeliveryContext, deliveryViews, sendDeliveryAgain, settleEveryTaf, settleRuns, sweepDeliveries as sweepRunDeliveries } from "./delivery.js";
 import { allowOffer } from "./allow.js";
-import { type CatalogApp, ConnectError, listApps, type Proof, qontoOffered, startApp, validLogin } from "./connect.js";
+import { type CatalogApp, ConnectError, listApps, oneRowPerApp, type Proof, qontoOffered, startApp, validLogin } from "./connect.js";
 import { sheetOf, takesKey } from "./sheet.js";
 import { type CoachState, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
 import { connectsFor, connectsOf, galleryFor, type GalleryView, iconsFor, noRecipes, recipesFor, type RecipesView, suggestionWords, type Suggestions, welcomeVideo, withApps } from "./recipes.js";
@@ -14111,10 +14111,13 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
       // Each app's logo as a path on tafs cloud, and never planque's icon URL: no phone loads anything from a third party.
       const [logos, uses, needs] = await Promise.all([nameLogos(deps.coach, page.apps.map((a) => a.icon), new Date()), connectionUses(event, me, deps), needContext(event, me, deps, reads)]);
       // A proof is tafs cloud's for the gallery (connectsOf), never served to the apps.
-      const apps = page.apps.map(({ icon, proved: _proof, ...app }) => ({ ...(icon && logos.has(icon) ? { ...app, logo: logos.get(icon)! } : app), ...appRow(app, me, uses, langOf(event)), ...needFields(app, needs) }));
-      const { proved: _proved, ...listed } = page;
-      // The two ways a taf browses, at the account level, with or without a browser connection (browse.ts).
-      const ways = waysView((await reads())?.grants, langOf(event));
+      // One row per app (connect.ts oneRowPerApp): the chosen route at the top, every route in `routes`.
+      const apps = oneRowPerApp(page.apps).map(({ icon, proved: _proof, ...app }) => ({ ...(icon && logos.has(icon) ? { ...app, logo: logos.get(icon)! } : app), ...appRow(app, me, uses, langOf(event)), ...needFields(app, needs) }));
+      const { proved: _proved, browser: _browser, ...listed } = page;
+      // The two ways a taf browses, at the account level, with or without a browser connection (browse.ts). planque lists
+      // its hosted browser on every page it's offered on; a search that left it out says nothing either way.
+      const cloudOffered = page.browser ? true : (query.get("q") ?? "").trim() ? undefined : false;
+      const ways = waysView((await reads())?.grants, langOf(event), cloudOffered);
       const saved = await savedSignIns(event, me, (await reads())?.grants ?? [], deps);
       const granted = (await reads())?.grants;
       if (granted && me.capabilities.includes("cards.manage")) await syncSignIn(me, await deps.tafs.list(me.tenantID).catch(() => []), granted, deps);

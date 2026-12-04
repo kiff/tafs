@@ -9,18 +9,49 @@
         "name": "Slack",
         "how": "oauth",
         "state": "available",
+        "app": "slack",
+        "route": "connector:p:slack",
+        "routes": [
+          {
+            "entry": "connector:p:slack",
+            "kind": "managed",
+            "how": "oauth",
+            "state": "available",
+            "name": "Slack"
+          }
+        ],
         "connected": false,
         "method": "sign_in",
         "line": "Sign in",
         "needed_by": []
       },
       {
-        "entry": "connector:p:notion",
-        "vendor": "notion",
-        "title": "Notion",
+        "entry": "notion@1",
+        "vendor": "Notion",
+        "title": "Notion: pages and databases",
         "name": "Notion",
+        "subtitle": "Pages and databases",
         "how": "oauth",
         "state": "available",
+        "app": "notion",
+        "route": "notion@1",
+        "routes": [
+          {
+            "entry": "notion@1",
+            "kind": "own",
+            "how": "oauth",
+            "state": "available",
+            "name": "Notion",
+            "subtitle": "Pages and databases"
+          },
+          {
+            "entry": "connector:p:notion",
+            "kind": "managed",
+            "how": "oauth",
+            "state": "available",
+            "name": "Notion"
+          }
+        ],
         "connected": false,
         "method": "sign_in",
         "line": "Sign in",
@@ -32,6 +63,7 @@
     "ways": [
       {
         "way": "cloud",
+        "available": true,
         "words": {
           "title": "Cloud browser",
           "line": "Works while your computer is off.",
@@ -43,6 +75,7 @@
       },
       {
         "way": "chrome",
+        "paired": false,
         "words": {
           "title": "Chrome extension",
           "line": "Works in your Chrome, where you're signed in.",

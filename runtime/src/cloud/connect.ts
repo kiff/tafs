@@ -91,6 +91,8 @@ const ENTRY = /^[A-Za-z0-9._@:-]{1,300}$/;
 /** A provider's id and its page cursor, as planque gives them back: passed on as they are. */
 const PROVIDER = /^[A-Za-z0-9_-]{1,64}$/;
 const CURSOR = /^[\x21-\x7e]{1,4096}$/;
+/** planque's hosted browser's entry and kind (kiff/planque `BrowserEntry`, `KindBrowser`). */
+const BROWSER_ENTRY = "browser";
 /**
  * The owner's login at the vendor, as planque takes it (kiff/planque `loginAddress`): one email address of letters,
  * digits and `. _ % + -` before the `@`, a domain of two labels or more, at most 254 characters. Checked here too, so
@@ -137,6 +139,11 @@ export interface AppsPage {
    * its key with no key entry in the catalog (Stripe, GitHub…) is only here.
    */
   proved?: Record<string, Proof>;
+  /**
+   * planque lists its hosted browser ("Use websites") on this page: it's offered to this account. tafs cloud's, for
+   * Connect apps' cloud way; never served as is.
+   */
+  browser?: true;
 }
 
 /** A language tag planque reads (`es`, `pt-BR`, `zh-Hant`): anything else isn't sent, and planque answers in English. */
@@ -158,7 +165,13 @@ export async function listApps(fetchFn: Fetch, base: string, tenant: string, bea
     { entries?: unknown; by_key?: unknown; provider?: unknown; next_cursor?: unknown; skipped?: unknown; partial?: unknown; proved?: unknown };
   const entries = Array.isArray(got.entries) ? got.entries : [];
   const apps: CatalogApp[] = [];
+  let browser = false;
   for (const e of entries as Record<string, unknown>[]) {
+    // planque's hosted browser is no app to connect: it's listed only where it's offered (PLANQUE_BROWSER_OFFER).
+    if (e.entry === BROWSER_ENTRY && e.how === "browser") {
+      browser = true;
+      continue;
+    }
     const how = e.how === "key" ? "key" : e.how === "oauth" ? "oauth" : undefined;
     const state = e.state === "connected" || e.state === "needs_reconnect" || e.state === "signed_in" || e.state === "needs_setup" ? e.state : "available";
     if (typeof e.entry !== "string" || !ENTRY.test(e.entry) || typeof e.title !== "string" || !how) continue;
@@ -180,7 +193,82 @@ export async function listApps(fetchFn: Fetch, base: string, tenant: string, bea
     ...(Number.isInteger(got.skipped) && (got.skipped as number) > 0 ? { skipped: got.skipped as number } : {}),
     ...(got.partial === true ? { partial: true as const } : {}),
     ...provedMap(got.proved),
+    ...(browser ? { browser: true as const } : {}),
   };
+}
+
+/** One way an app connects, a catalog entry, as an app's row lists it in `routes`. */
+export interface AppRoute {
+  entry: string;
+  /** `own`: planque's reviewed entry, our own registered app or the app's key. `managed`: the managed sign-in (a provider's). */
+  kind: "own" | "managed";
+  how: "oauth" | "key";
+  state: CatalogApp["state"];
+  /** What this route connects, as its row would read: its name, and what it does under it. */
+  name: string;
+  subtitle?: string;
+  words?: string;
+  grant?: string;
+  login?: true;
+}
+
+/**
+ * An app's one row: its chosen route's fields at the top, so `entry` is the one Connect starts, and every route it has.
+ * `app` names the app (appKey): planque lists its own reviewed routes on every page, so a later page can bring the same
+ * app again, and the apps keep one row per `app`, the later page's in its place.
+ */
+export type AppRow = CatalogApp & { app: string; route: string; routes: AppRoute[] };
+
+/** A route's kind: a managed provider's entry ("connector:composio:notion"), else planque's own reviewed one ("notion@1"). */
+export function routeKind(entry: string): AppRoute["kind"] {
+  return entry.startsWith("connector:") ? "managed" : "own";
+}
+
+/**
+ * The app an entry is a route to, by name in lower-case letters and digits, as planque's `proved` keys them: a managed
+ * entry's slug ("_1password" → "1password"), a reviewed entry's vendor ("Google Calendar" → "googlecalendar").
+ */
+export function appKey(a: Pick<CatalogApp, "entry" | "vendor">): string {
+  const name = routeKind(a.entry) === "managed" ? (a.entry.split(":").pop() ?? "") : a.vendor;
+  return name.toLowerCase().replace(/[^a-z0-9]/g, "") || a.entry;
+}
+
+/**
+ * Which route an app's row is: a connection the account already has keeps its route (connected, then one to sign in
+ * again, then a sign-in no taf uses yet, as planque ranks them; our own before the managed one between two the same).
+ * With none, our own registered app when it's set up for this account, else the managed sign-in, else what needs
+ * setting up. Between two otherwise the same, the one a check proved, then a sign-in before a key, then planque's order.
+ */
+function routeRank(a: CatalogApp): number[] {
+  const own = routeKind(a.entry) === "own" ? 0 : 1;
+  const held = a.state === "connected" ? 0 : a.state === "needs_reconnect" ? 1 : a.state === "signed_in" ? 2 : -1;
+  const open = held >= 0 ? held * 2 + own : a.state !== "needs_setup" ? 6 + own : 8 + own;
+  return [open, a.proved ? 0 : 1, a.how === "oauth" ? 0 : 1];
+}
+
+/**
+ * One row per app (Connect apps): the entries that are routes to the same app (appKey) become one, the chosen route's
+ * fields at the top, `route` its entry, and `routes` every one, the chosen first. A row stands where its app's first
+ * entry stood, so the page keeps its order. The person sees one app, never two ways to the same one.
+ */
+export function oneRowPerApp(apps: CatalogApp[]): AppRow[] {
+  const groups = new Map<string, CatalogApp[]>();
+  for (const a of apps) {
+    const key = appKey(a);
+    groups.set(key, [...(groups.get(key) ?? []), a]);
+  }
+  return [...groups.entries()].map(([key, group]) => {
+    const sorted = group.map((a, i) => ({ a, i, r: routeRank(a) }))
+      .sort((x, y) => x.r.map((v, k) => v - y.r[k]!).find((d) => d !== 0) ?? x.i - y.i).map((x) => x.a);
+    const chosen = sorted[0]!;
+    const icon = chosen.icon ?? group.find((a) => a.icon)?.icon;
+    const routes = sorted.map((a): AppRoute => ({
+      entry: a.entry, kind: routeKind(a.entry), how: a.how, state: a.state, name: a.name,
+      ...(a.subtitle ? { subtitle: a.subtitle } : {}), ...(a.words ? { words: a.words } : {}),
+      ...(a.grant ? { grant: a.grant } : {}), ...(a.login ? { login: a.login } : {}),
+    }));
+    return { ...chosen, ...(icon ? { icon } : {}), app: key, route: chosen.entry, routes };
+  });
 }
 
 /** planque's top-level `proved`, kept by app name (lower-case letters and digits) with each proof as an entry's. */

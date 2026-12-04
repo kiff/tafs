@@ -191,6 +191,7 @@ export const de: Words = {
   browse_cloud_line: "Arbeitet, während dein Computer aus ist.",
   browse_cloud_fact_fresh: "Ein neuer Browser für jeden Lauf, nur auf den Websites, die du erlaubst.",
   browse_cloud_fact_sign_in: "Du meldest dich einmal an, in einer Live-Ansicht. Dein Passwort wird nie gespeichert.",
+  browse_cloud_not_offered: "Für dieses Konto noch nicht verfügbar",
   browse_chrome_title: "Chrome-Erweiterung",
   browse_chrome_line: "Arbeitet in deinem Chrome, wo du angemeldet bist.",
   browse_chrome_fact_sign_ins: "Nutzt die Anmeldungen, die schon in deinem Chrome sind. Deine Passwörter bleiben dort.",

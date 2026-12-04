@@ -185,6 +185,7 @@ export const id: Words = {
   browse_cloud_line: "Tetap berjalan saat komputer Anda mati.",
   browse_cloud_fact_fresh: "Browser baru untuk setiap proses, hanya di situs yang Anda izinkan.",
   browse_cloud_fact_sign_in: "Anda masuk sekali, dalam tampilan langsung. Kata sandi Anda tidak pernah disimpan.",
+  browse_cloud_not_offered: "Belum tersedia di akun ini",
   browse_chrome_title: "Ekstensi Chrome",
   browse_chrome_line: "Berjalan di Chrome Anda, tempat Anda sudah masuk.",
   browse_chrome_fact_sign_ins: "Memakai info masuk yang sudah ada di Chrome Anda. Kata sandi Anda tetap di sana.",

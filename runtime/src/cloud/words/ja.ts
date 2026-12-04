@@ -192,6 +192,7 @@ export const ja: Words = {
   browse_cloud_line: "パソコンの電源が切れていても動きます。",
   browse_cloud_fact_fresh: "実行ごとに新しいブラウザを使い、許可したサイトだけを開きます。",
   browse_cloud_fact_sign_in: "ライブ画面で一度だけサインインします。パスワードは保存されません。",
+  browse_cloud_not_offered: "このアカウントではまだ提供されていません",
   browse_chrome_title: "Chrome 拡張機能",
   browse_chrome_line: "サインイン済みのあなたの Chrome で動きます。",
   browse_chrome_fact_sign_ins: "Chrome にすでにあるサインインを使います。パスワードは Chrome に残ります。",

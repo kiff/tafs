@@ -185,6 +185,7 @@ export const sk: Words = {
   browse_cloud_line: "Funguje, aj keď je váš počítač vypnutý.",
   browse_cloud_fact_fresh: "Nový prehliadač pre každé spustenie, len na weboch, ktoré povolíte.",
   browse_cloud_fact_sign_in: "Prihlásite sa raz, v živom zobrazení. Vaše heslo sa nikdy neukladá.",
+  browse_cloud_not_offered: "Pre tento účet zatiaľ nie je k dispozícii",
   browse_chrome_title: "Rozšírenie pre Chrome",
   browse_chrome_line: "Funguje vo vašom Chrome, kde ste prihlásení.",
   browse_chrome_fact_sign_ins: "Používa prihlásenia, ktoré už máte v Chrome. Vaše heslá zostávajú tam.",

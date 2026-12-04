@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ConnectError, listApps, startApp } from "../src/cloud/connect.js";
+import { appKey, type CatalogApp, ConnectError, listApps, oneRowPerApp, startApp } from "../src/cloud/connect.js";
 
 const BASE = "https://planque.test";
 
@@ -196,6 +196,70 @@ describe("Connect apps", () => {
       await expect(startApp(fake(200, { grant: { id: "g" } }, seen), BASE, "t1", "s", "zendesk@1", "a", undefined, bad)).rejects.toMatchObject({ status: 400 });
     }
     expect(seen).toHaveLength(2);
+  });
+
+  it("reads planque's hosted browser as offered, never as an app to connect", async () => {
+    const got = await listApps(fake(200, { entries: [
+      { entry: "browser", vendor: "Websites", title: "Use websites", how: "browser", state: "available" },
+      { entry: "notion@1", vendor: "Notion", title: "Notion", how: "oauth", state: "available" },
+    ], by_key: true }), BASE, "t1", "s", "");
+    expect(got.apps.map((a) => a.entry)).toEqual(["notion@1"]);
+    expect(got.browser).toBe(true);
+    // An entry that only calls itself "browser" isn't planque's, and isn't listed either: it has no way to connect.
+    const other = await listApps(fake(200, { entries: [{ entry: "browser", vendor: "B", title: "B", how: "key2", state: "available" }], by_key: true }), BASE, "t1", "s", "");
+    expect(other).toEqual({ apps: [], by_key: true });
+  });
+
+  describe("one row per app", () => {
+    const app = (entry: string, vendor: string, title: string, more: Partial<CatalogApp> = {}): CatalogApp =>
+      ({ entry, vendor, title, name: title, how: "oauth", state: "available", ...more });
+
+    it("names an app by its managed slug or its reviewed vendor, in letters and digits", () => {
+      expect(appKey({ entry: "connector:composio:_1password", vendor: "_1password" })).toBe("1password");
+      expect(appKey({ entry: "googlecalendar@2", vendor: "Google Calendar" })).toBe("googlecalendar");
+      expect(appKey({ entry: "connector:composio:googlecalendar", vendor: "googlecalendar" })).toBe("googlecalendar");
+    });
+
+    it("chooses our own registered app when it's set up for the account, else the managed sign-in", () => {
+      const own = app("notion@1", "Notion", "Notion", { subtitle: "Pages" });
+      const managed = app("connector:p:notion", "notion", "Notion", { icon: "https://x/n.png" });
+      const [row] = oneRowPerApp([managed, own]);
+      expect(row).toMatchObject({ app: "notion", entry: "notion@1", route: "notion@1", subtitle: "Pages", icon: "https://x/n.png" });
+      expect(row!.routes).toEqual([
+        { entry: "notion@1", kind: "own", how: "oauth", state: "available", name: "Notion", subtitle: "Pages" },
+        { entry: "connector:p:notion", kind: "managed", how: "oauth", state: "available", name: "Notion" },
+      ]);
+      // Our own app that needs setting up first isn't the route: the managed sign-in is, and the row says nothing of setup.
+      const unset = oneRowPerApp([{ ...own, state: "needs_setup", words: "Needs setting up first. Ask tafs to enable it." }, managed])[0]!;
+      expect(unset).toMatchObject({ entry: "connector:p:notion", state: "available" });
+      expect(unset).not.toHaveProperty("words");
+      expect(unset.routes.map((r) => r.state)).toEqual(["available", "needs_setup"]);
+    });
+
+    it("keeps a connection on the route it was made on, the strongest first, as planque ranks them", () => {
+      const own = app("gmail@1", "Gmail", "Gmail");
+      const managed = app("connector:p:gmail", "gmail", "Gmail", { state: "connected", grant: "g1" });
+      expect(oneRowPerApp([own, managed])[0]).toMatchObject({ entry: "connector:p:gmail", state: "connected", grant: "g1" });
+      // Two connections: connected before one to sign in again, and both are listed with their grants.
+      const again = { ...own, state: "needs_reconnect" as const, grant: "g0" };
+      const row = oneRowPerApp([again, managed])[0]!;
+      expect(row.route).toBe("connector:p:gmail");
+      expect(row.routes.map((r) => [r.entry, r.grant])).toEqual([["connector:p:gmail", "g1"], ["gmail@1", "g0"]]);
+      // Between two the same, our own.
+      expect(oneRowPerApp([{ ...managed }, { ...own, state: "connected", grant: "g2" }])[0]!.route).toBe("gmail@1");
+    });
+
+    it("between two of our own, the proved route, then a sign-in before a key", () => {
+      const key = app("qonto-key@1", "Qonto", "Qonto", { how: "key" });
+      const signIn = app("qonto@2", "Qonto", "Qonto");
+      expect(oneRowPerApp([key, signIn])[0]!.route).toBe("qonto@2");
+      expect(oneRowPerApp([key, signIn].map((a) => a === key ? { ...a, proved: { at: "2026-12-01T00:00:00Z", how: "key" as const } } : a))[0]!.route).toBe("qonto-key@1");
+    });
+
+    it("keeps the page's order, each row where its app first stood, and leaves an app with one route as it was", () => {
+      const rows = oneRowPerApp([app("connector:p:slack", "slack", "Slack"), app("notion@1", "Notion", "Notion"), app("connector:p:notion", "notion", "Notion")]);
+      expect(rows.map((r) => [r.app, r.route, r.routes.length])).toEqual([["slack", "connector:p:slack", 1], ["notion", "notion@1", 2]]);
+    });
   });
 
   it("says what went wrong in words, never planque's own", async () => {

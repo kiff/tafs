@@ -191,6 +191,7 @@ export const nl: Words = {
   browse_cloud_line: "Werkt terwijl je computer uit staat.",
   browse_cloud_fact_fresh: "Een nieuwe browser voor elke run, alleen op de sites die je toestaat.",
   browse_cloud_fact_sign_in: "Je logt één keer in, in een live weergave. Je wachtwoord wordt nooit bewaard.",
+  browse_cloud_not_offered: "Nog niet beschikbaar voor dit account",
   browse_chrome_title: "Chrome-extensie",
   browse_chrome_line: "Werkt in je Chrome, waar je bent ingelogd.",
   browse_chrome_fact_sign_ins: "Gebruikt de logins die al in je Chrome staan. Je wachtwoorden blijven daar.",

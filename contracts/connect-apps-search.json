@@ -10,6 +10,18 @@
         "how": "oauth",
         "state": "needs_reconnect",
         "grant": "g-gmail",
+        "app": "gmail",
+        "route": "connector:p:gmail",
+        "routes": [
+          {
+            "entry": "connector:p:gmail",
+            "kind": "managed",
+            "how": "oauth",
+            "state": "needs_reconnect",
+            "name": "Gmail",
+            "grant": "g-gmail"
+          }
+        ],
         "connected": false,
         "method": "sign_in",
         "whose": "Company",
@@ -39,6 +51,7 @@
       },
       {
         "way": "chrome",
+        "paired": false,
         "words": {
           "title": "Chrome extension",
           "line": "Works in your Chrome, where you're signed in.",

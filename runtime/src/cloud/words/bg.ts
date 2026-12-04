@@ -185,6 +185,7 @@ export const bg: Words = {
   browse_cloud_line: "Работи, докато компютърът ви е изключен.",
   browse_cloud_fact_fresh: "Нов браузър за всяко изпълнение, само на сайтовете, които разрешите.",
   browse_cloud_fact_sign_in: "Влизате веднъж, в изглед на живо. Паролата ви никога не се пази.",
+  browse_cloud_not_offered: "Все още не се предлага за този акаунт",
   browse_chrome_title: "Разширение за Chrome",
   browse_chrome_line: "Работи във вашия Chrome, където сте влезли.",
   browse_chrome_fact_sign_ins: "Използва влизанията, които вече са във вашия Chrome. Паролите ви остават там.",

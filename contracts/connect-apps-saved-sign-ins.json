@@ -6,6 +6,7 @@
     "ways": [
       {
         "way": "cloud",
+        "available": true,
         "words": {
           "title": "Cloud browser",
           "line": "Works while your computer is off.",
@@ -17,6 +18,7 @@
       },
       {
         "way": "chrome",
+        "paired": true,
         "words": {
           "title": "Chrome extension",
           "line": "Works in your Chrome, where you're signed in.",

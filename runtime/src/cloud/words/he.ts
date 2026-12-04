@@ -304,6 +304,7 @@ export const he: Partial<Words> = {
   browse_cloud_line: "עובד גם כשהמחשב שלך כבוי.",
   browse_cloud_fact_fresh: "דפדפן חדש לכל הפעלה, רק באתרים שהתרת.",
   browse_cloud_fact_sign_in: "מתחברים פעם אחת, בתצוגה חיה. הסיסמה שלך אף פעם לא נשמרת.",
+  browse_cloud_not_offered: "עדיין לא זמין בחשבון הזה",
   browse_chrome_title: "תוסף Chrome",
   browse_chrome_line: "עובד ב-Chrome שלך, שבו כבר מחוברים.",
   browse_chrome_fact_sign_ins: "משתמש בהתחברויות שכבר נמצאות ב-Chrome שלך. הסיסמאות שלך נשארות שם.",
