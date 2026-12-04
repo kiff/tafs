@@ -1,5 +1,5 @@
 {
-  "about": "GET /v1/connect/apps in de (Accept-Language), the Play listing's Connect apps sample: Gmail and Zendesk connected and used by the account's two tafs, and three apps to connect. The phone's store capture serves it to the real Connect apps screen. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "about": "GET /v1/connect/apps in de (Accept-Language), the Play listing's Connect apps sample: Gmail and Zendesk connected and used by the account's two tafs, and four apps to connect. The phone's store capture serves it to the real Connect apps screen. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
   "answer": {
     "apps": [
       {
@@ -53,6 +53,18 @@
         "vendor": "slack",
         "title": "Slack",
         "name": "Slack",
+        "how": "oauth",
+        "state": "available",
+        "connected": false,
+        "method": "sign_in",
+        "line": "Anmeldung",
+        "needed_by": []
+      },
+      {
+        "entry": "connector:p:hubspot",
+        "vendor": "hubspot",
+        "title": "HubSpot",
+        "name": "HubSpot",
         "how": "oauth",
         "state": "available",
         "connected": false,

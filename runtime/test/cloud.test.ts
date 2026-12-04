@@ -2713,12 +2713,13 @@ describe("Connect apps' contracts", () => {
       { entry: "connector:p:sheets", vendor: "sheets", title: "Google Sheets", how: "oauth", state: "available" },
       { entry: "connector:p:slack", vendor: "slack", title: "Slack", how: "oauth", state: "available" },
       { entry: "pipedrive@1", vendor: "Pipedrive", title: "Pipedrive", how: "key", state: "available" },
+      { entry: "connector:p:hubspot", vendor: "hubspot", title: "HubSpot", how: "oauth", state: "available" },
     ];
     const english = await sampleIn("en");
     for (const lang of Object.keys(SAMPLE_TAFS)) {
       const [support, leads] = SAMPLE_TAFS[lang]!;
       const page = await sampleIn(lang);
-      expect(page.apps.map((a) => a.name), lang).toEqual(["Gmail", "Zendesk", "Slack", "Google Sheets", "Pipedrive"]);
+      expect(page.apps.map((a) => a.name), lang).toEqual(["Gmail", "Zendesk", "Slack", "HubSpot", "Google Sheets", "Pipedrive"]);
       expect(page.apps.every((a) => a.subtitle === undefined), lang).toBe(true);
       const gmail = page.apps[0]!, zendesk = page.apps[1]!;
       expect(gmail, lang).toMatchObject({ connected: true, method: "sign_in", used_by: [{ taf: SUPPORT, name: support }, { taf: LEADS, name: leads }] });
@@ -2741,7 +2742,7 @@ describe("Connect apps' contracts", () => {
           if (a.used_by_words) expect(a.used_by_words, `${lang} ${a.name}`).not.toBe(english.apps[i]!.used_by_words);
         }
       }
-      contract(`connect-apps-sample/${lang}`, `GET /v1/connect/apps in ${lang} (Accept-Language), the Play listing's Connect apps sample: Gmail and Zendesk connected and used by the account's two tafs, and three apps to connect. The phone's store capture serves it to the real Connect apps screen.`, page);
+      contract(`connect-apps-sample/${lang}`, `GET /v1/connect/apps in ${lang} (Accept-Language), the Play listing's Connect apps sample: Gmail and Zendesk connected and used by the account's two tafs, and four apps to connect. The phone's store capture serves it to the real Connect apps screen.`, page);
     }
 
     async function sampleIn(lang: string) {
