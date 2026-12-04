@@ -196,31 +196,58 @@
   // ever drawn as a password (a page's show-password toggle), or its words say so: its name, id, aria-label, placeholder,
   // data-elements and label text match the password names, hold a password word, or hold the word for password in any of
   // the apps' languages, anywhere, on a lower-cased copy with every run of spaces as one.
-  const PASSWORD_AUTOCOMPLETE = /current-password|new-password/i;
+  const PASSWORD_AUTOCOMPLETE = new RegExp("current-password|new-password", "i");
   const PASSWORD_NAMES = new RegExp("passw(or)?d|passwd|pwd|passphrase", "i");
-  const PASSWORD_WORDS = new Set(["pass", "pw", "mdp", "motdepasse", "kennwort", "senha", "senhas"]);
-  const PASSWORD_PHRASES = ["كلمة المرور", "parol", "парола", "পাসওয়ার্ড", "contrasenya", "heslo", "passwort", "password", "contraseña", "parool", "mot de passe", "סיסמה", "पासवर्ड", "lozinka", "jelszó", "գաղտնաբառ", "kata sandi", "parola d'accesso", "パスワード", "პაროლი", "ពាក្យសម្ងាត់", "비밀번호", "ລະຫັດຜ່ານ", "slaptažodis", "parole", "лозинка", "нууц үг", "wachtwoord", "hasło", "palavra-passe", "parolă", "geslo", "fjalëkalimi", "รหัสผ่าน", "parola", "پاس ورڈ", "mật khẩu", "密碼", "κωδικός πρόσβασης", "пароль", "密码", "lösenord", "salasana", "adgangskode", "passord", "şifre", "contrasena", "haslo"];
+  const PASSWORD_WORDS = ["pass", "pw", "mdp", "motdepasse"];
+  const PASSWORD_PHRASES = ["contrasenya", "contraseña", "fjalëkalim", "fjalëkalimi", "geslo", "hasło", "heslo", "jelszó", "kata sandi", "kennwort", "lozinka", "mot de passe", "mật khẩu", "palavra passe", "parol", "parola", "parola d accesso", "parole", "parolă", "parool", "passphrase", "password", "passwort", "salasõna", "senha", "slaptažodis", "wachtwoord", "zaporka", "şifre", "şifrə", "κωδικός πρόσβασης", "συνθηματικό", "лозинка", "нууц үг", "парола", "пароль", "գաղտնաբառ", "סיסמא", "סיסמה", "كلمة السر", "كلمة المرور", "پاس ورڈ", "पासवर्ड", "পাসওয়ার্ড", "รหัสผ่าน", "ລະຫັດຜ່ານ", "პაროლი", "ពាក្យសម្ងាត់", "パスワード", "密码", "密碼", "비밀번호", "암호", "contrasena", "haslo", "sifre"];
   const NO_TYPING = new Set(["checkbox", "radio", "hidden", "submit", "button", "image", "reset", "file", "range", "color"]);
 
-  /** A name's words: where a small letter or digit meets a capital, an acronym meets a word, a letter meets a digit, and
-   *  on anything but a letter or digit. */
+  /** A field's names as words, lower-cased and joined by spaces: split at anything but a letter or a decimal digit, between
+   *  a letter and a digit, before a capital after a letter that isn't one, and before the last capital of an acronym a
+   *  lower-case letter follows. A mark belongs to the letter before it (the vector's `nameWords`). */
   function wordsOf(text) {
-    return String(text || "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z])(?=[A-Z][a-z])/g, "$1 ")
-      .replace(/([A-Za-z])([0-9])/g, "$1 $2").split(/[^A-Za-z0-9]+/).filter(Boolean);
+    const cls = (c) => (/[\p{L}\p{M}]/u.test(c) ? 1 : /\p{Nd}/u.test(c) ? 2 : 0);
+    const up = (c) => /\p{Lu}/u.test(c);
+    const cs = Array.from(String(text || ""));
+    const out = [];
+    let cur = "";
+    let prev = "";
+    cs.forEach((c, i) => {
+      const k = cls(c);
+      if (!k) {
+        if (cur) out.push(cur.toLowerCase());
+        cur = "";
+        return;
+      }
+      const next = cs[i + 1] ?? "";
+      if (cur && (cls(prev) !== k || (k === 1 && up(c) && (!up(prev) || (cls(next) === 1 && !up(next)))))) {
+        out.push(cur.toLowerCase());
+        cur = "";
+      }
+      cur += c;
+      prev = c;
+    });
+    if (cur) out.push(cur.toLowerCase());
+    return out.join(" ");
   }
 
-  /** Whether a field is a password field: `a` is its attributes (type, autocomplete, name, id, aria-label, placeholder,
-   *  data-elements), its label text (`label`) and whether it was ever drawn as a password (`was_password`). */
+  /** A password phrase in Latin, Cyrillic or Greek letters holds where a word starts; any other anywhere in the words. */
+  function phraseHeld(words, p) {
+    return /^[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}]/u.test(p) ? (" " + words).includes(" " + p) : words.includes(p);
+  }
+
+  /** Whether a field is a password field, by the shared rule (vectors/page-look.json): `a` is its attributes (type,
+   *  autocomplete, name, id, aria-label, placeholder, data-elements), its label text (`label`) and whether it was ever drawn
+   *  as a password (`was_password`). The page read, a look and planque's hosted browser all read a field this way. */
   function passwordField(a) {
     const type = String(a.type || "text").toLowerCase();
     if (type === "password" || PASSWORD_AUTOCOMPLETE.test(String(a.autocomplete || ""))) return true;
     if (NO_TYPING.has(type)) return false;
     if (a.was_password === true || a.was_password === "true") return true;
-    const text = ["name", "id", "aria-label", "placeholder", "data-elements", "label"].map((k) => String(a[k] || "")).join(" ");
-    if (PASSWORD_NAMES.test(text)) return true;
-    if (wordsOf(text).some((w) => PASSWORD_WORDS.has(w.toLowerCase()))) return true;
-    const flat = text.toLowerCase().replace(/[\p{Z}\t\n\v\f\r]+/gu, " ");
-    return PASSWORD_PHRASES.some((p) => flat.includes(p));
+    const pw = ["name", "id", "aria-label", "placeholder", "data-elements"].map((k) => String(a[k] || "")).join(" ") + " " + String(a.label || "");
+    const words = wordsOf(pw);
+    return PASSWORD_NAMES.test(pw) || PASSWORD_WORDS.some((w) => (" " + words + " ").includes(" " + w + " ")) ||
+      PASSWORD_PHRASES.some((p) => phraseHeld(words, p));
   }
 
   root.TafsMask = { maskText, maskCodes, maskURL, secretSpans, luhn, MASK, passwordField, wordsOf };
