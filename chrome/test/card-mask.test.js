@@ -76,11 +76,30 @@ test("a run is read in one pass: a million characters for each kind of digit and
     "4\u200b\u200b\u200b\u200b", // four in a row: no run spans them
   ]) {
     const long = unit.repeat(Math.floor(1_000_000 / [...unit].length));
+    // The bound is relative to this runner, measured beside the mask: a pass that only reads each character once (the
+    // middle of three, so one pause doesn't set it). A loaded runner slows both alike. Here the mask takes 8 to 25 times
+    // that pass; one that read a run again for each character would take thousands of times it at a million.
+    const scans = [0, 1, 2].map(() => {
+      const t = performance.now();
+      linearScan(long);
+      return performance.now() - t;
+    }).sort((a, b) => a - b);
     const start = performance.now();
     maskText(long);
     secretSpans(long);
     const took = performance.now() - start;
-    assert.ok(took < 2000, `${JSON.stringify(unit)} repeated: ${took} ms`);
-    console.log(`${JSON.stringify(unit)} repeated to 1M characters: ${Math.round(took)} ms`);
+    const times = took / Math.max(scans[1], 1);
+    assert.ok(times < LINEAR_TIMES, `${JSON.stringify(unit)} repeated: ${Math.round(took)} ms, ${times.toFixed(1)}\u00d7 a linear scan of the same text (${Math.round(scans[1])} ms), not under \u00d7${LINEAR_TIMES}`);
+    console.log(`${JSON.stringify(unit)} repeated to 1M characters: ${Math.round(took)} ms, ${times.toFixed(1)}\u00d7 a linear scan`);
   }
 });
+
+// The one-pass bound: how many times a linear scan of the same text the mask may take.
+const LINEAR_TIMES = 100;
+
+/** A pass that reads each character once and asks whether it's a decimal digit: the linear work the mask is held to. */
+function linearScan(text) {
+  let digits = 0;
+  for (const c of text) if (/\p{Nd}/u.test(c)) digits++;
+  return digits;
+}
