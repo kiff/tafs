@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { type CoachCall, Rich } from "../src/cloud/coach.js";
 import { askApp, CONTINUE_SAID, currentDrive, DRIVE, driveArgs, DriveError, drivePaused, driveRecaps, DriveRefusal, driveSteps, driveStream, endDrive, END_SAID, END_WHY, END_WORDS, PAUSED_SAID, pauseDrive, putResult, resultOf, resumeDrive, startDrive } from "../src/cloud/drive.js";
 import { coachTool, type Deps, handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
@@ -255,6 +255,59 @@ describe("a drive, from the phone", () => {
     const decline = await w.call("POST", `/v1/tafs/${COACH}/components/d1/answer`, { answer: "declined" });
     expect(decline.status).toBe(200);
     expect(w.told()?.answer).toBe("declined");
+  });
+
+  /** Coach's rules, then its Agree card, in a run of the world's chat. */
+  async function rulesCard(w: Awaited<ReturnType<typeof world>>) {
+    const rules = await w.agents.api.startRun(T, COACH, "Set up Refunds", { requester: { kind: "member", id: ANA }, session: w.session });
+    const stored = w.agents.runs.find((r) => r.id === rules.id)!;
+    w.agents.ask(stored, { type: "notice", id: "n1", text: "Refunds up to €100 each.", rules: [{ tool: "refund", over: "ask" }] });
+    w.agents.ask(stored, { type: "confirm", id: "agree1", agrees: "n1", text: "Do you agree to these rules?", options: [{ label: "Agree", value: "agree" }, { label: "Change something", value: "change" }] });
+    return () => (stored.requirements ?? []).find((q) => (q.input as { id?: string }).id === "agree1")?.result as { answer?: unknown } | undefined;
+  }
+
+  it("answers no card while Coach drives, by its button or its old form; paused or stopped, the person's tap does", async () => {
+    const w = await world();
+    const answer = await rulesCard(w);
+    const logged: unknown[] = [];
+    const log = vi.spyOn(console, "log").mockImplementation((line: unknown) => { logged.push(line); });
+    try {
+      const id = ((await w.call("POST", "/v1/coach/drive", { session: w.session, task: "Run Chargebacks", component: "d1" }, SIGNED)).body.drive as { id: string }).id;
+      for (const a of ["agree", "change"]) {
+        expect(await w.call("POST", `/v1/tafs/${COACH}/components/agree1/answer`, { answer: a, session: w.session })).toMatchObject({ status: 409, body: { code: "drive_on" } });
+      }
+      expect(await w.call("POST", `/v1/tafs/${COACH}/messages`, { text: "[confirm agree1] agree", session: w.session })).toMatchObject({ status: 409, body: { code: "drive_on" } });
+      expect(answer()).toBeUndefined();
+      const lines = logged.map((l) => JSON.parse(String(l)) as Record<string, unknown>).filter((l) => l.event === "card_answer");
+      expect(lines).toEqual([
+        { event: "card_answer", type: "confirm", rules: true, via: "button", drive: true, refused: true },
+        { event: "card_answer", type: "confirm", rules: true, via: "button", drive: true, refused: true },
+        { event: "card_answer", type: "confirm", rules: true, via: "message", drive: true, refused: true },
+      ]);
+      for (const l of logged) expect(String(l)).not.toMatch(/agree1|n1|u_ana|t_acme|Refunds|Chargebacks/);
+      // The person's touch pauses it: their own Agree goes through.
+      await w.call("POST", "/v1/coach/drive/pause", { drive: id });
+      expect((await w.call("POST", `/v1/tafs/${COACH}/components/agree1/answer`, { answer: "agree", session: w.session })).status).toBe(200);
+      expect(answer()).toMatchObject({ answer: "agree" });
+      expect(logged.map((l) => String(l)).filter((l) => l.includes("card_answer")).at(-1)).toBe(
+        JSON.stringify({ event: "card_answer", type: "confirm", rules: true, via: "button", drive: false, refused: false }));
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("answers a card as before with no drive, or once it stopped", async () => {
+    const w = await world();
+    const answer = await rulesCard(w);
+    expect((await w.call("POST", `/v1/tafs/${COACH}/components/agree1/answer`, { answer: "agree", session: w.session })).status).toBe(200);
+    expect(answer()).toMatchObject({ answer: "agree" });
+
+    const w2 = await world();
+    const answer2 = await rulesCard(w2);
+    const id = ((await w2.call("POST", "/v1/coach/drive", { session: w2.session, task: "Run Chargebacks", component: "d1" }, SIGNED)).body.drive as { id: string }).id;
+    await w2.call("POST", "/v1/coach/drive/stop", { drive: id, why: "stopped" });
+    expect((await w2.call("POST", `/v1/tafs/${COACH}/messages`, { text: "[confirm agree1] agree", session: w2.session })).status).toBe(200);
+    expect(answer2()).toMatchObject({ answer: "agree" });
   });
 
   it("stops when the owner takes over, once, and says so to Coach's next call", async () => {
