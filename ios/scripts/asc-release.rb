@@ -10,6 +10,7 @@
 #   ruby asc-release.rb version-listing IOS|MAC_OS <version> <confirm> - - - <listing folder> <what's new folder>
 #   ruby asc-release.rb submit IOS|MAC_OS <version> <confirm> - - <product ids, comma-separated, or empty>
 #   ruby asc-release.rb prepare IOS|MAC_OS <version> <confirm> <build> <what's new folder>
+#   ruby asc-release.rb screenshots IOS|MAC_OS <version> <confirm> - <screenshots folder> - - - <locales> [<devices>]
 #
 # release  the version must be PENDING_DEVELOPER_RELEASE; it sends the release request, then reads the state back.
 # listing  writes the store listing for each locale folder: name and subtitle to the app info's localization, the
@@ -33,6 +34,15 @@
 #          reads it back (and stops unless it's MANUAL), then submits the version for review (in a new submission, or an open one holding nothing else) and reads the state back.
 #          It fails unless every named product reads back WAITING_FOR_REVIEW or IN_REVIEW. If one POST failed partway,
 #          a re-run naming the same products stops (the first is no longer ready): name only the ones left.
+# screenshots  replaces the version's screenshots, for each locale named, from <folder>/<locale>/<device>/NN.png in file
+#          order: iphone (APP_IPHONE_67, 6.9") and ipad (APP_IPAD_PRO_3GEN_129, 13") for IOS, mac (APP_DESKTOP) for MAC_OS.
+#          Only the platform's own device folders are read; another platform's beside them are left alone. With devices
+#          named (iphone,ipad), only those are replaced, and each must have its folder in every locale.
+#          The version must be PREPARE_FOR_SUBMISSION. Every file's PNG size is checked against its display type, at most
+#          ten a set, and every locale named must be on the version and have a folder: anything wrong stops it before any
+#          write. Then, set by set, the old screenshots are deleted, each file is reserved, uploaded and committed with its
+#          MD5, and the set is put in file order. Once every set is uploaded, they're read back together: each one's
+#          count, every screenshot COMPLETE, in file order. It writes nothing else.
 #
 # The steps are in AscRelease.run, which takes the API as a function, so test_asc_release.rb runs them against canned
 # answers.
@@ -49,6 +59,16 @@ module AscRelease
   IN_REVIEW = %w[WAITING_FOR_REVIEW IN_REVIEW].freeze
   RELEASABLE = %w[PENDING_DEVELOPER_RELEASE].freeze
   SUBMITTABLE = %w[PREPARE_FOR_SUBMISSION].freeze
+  # A screenshot folder per device, its display type and the PNG sizes App Store Connect takes for it (portrait and
+  # landscape), by platform.
+  SHOT_TYPES = {
+    "IOS" => {
+      "iphone" => ["APP_IPHONE_67", [[1290, 2796], [1320, 2868]]],
+      "ipad" => ["APP_IPAD_PRO_3GEN_129", [[2048, 2732], [2064, 2752]]],
+    },
+    "MAC_OS" => { "mac" => ["APP_DESKTOP", [[1280, 800], [1440, 900], [2560, 1600], [2880, 1800]]] },
+  }.freeze
+  SHOTS_MOST = 10
 
   class Failure < StandardError; end
 
@@ -56,8 +76,9 @@ module AscRelease
 
   # api.(method, path, label, body = nil, ok = []) → [status, data]. `label` names the step in words, because a failure is
   # printed to a public log and a path holds ids.
-  def run(api, action, platform, version, confirm, build: nil, whats_new: {}, products: [], listing: {}, out: $stdout)
-    raise Failure, "the action is release, submit, prepare, listing or version-listing" unless %w[release submit prepare listing version-listing].include?(action)
+  def run(api, action, platform, version, confirm, build: nil, whats_new: {}, products: [], listing: {}, shots: {}, put: nil,
+          wait: ->(_) {}, out: $stdout)
+    raise Failure, "the action is release, submit, prepare, listing, version-listing or screenshots" unless %w[release submit prepare listing version-listing screenshots].include?(action)
     raise Failure, "the platform is IOS or MAC_OS" unless PLATFORMS.key?(platform)
     raise Failure, "the version reads like 1.0.1" unless version.to_s.match?(/\A\d+(\.\d+){1,2}\z/)
     raise Failure, "the confirmation doesn't match the version: nothing was done" unless confirm.to_s == version.to_s
@@ -66,6 +87,7 @@ module AscRelease
     app_id = app["id"]
     versions = api.("get", "/v1/apps/#{app_id}/appStoreVersions?filter[platform]=#{platform}&filter[versionString]=#{version}", "the version")[1]["data"] || []
     return prepare(api, app_id, platform, version, build, whats_new, versions.first, out) if action == "prepare"
+    return screenshots(api, put, wait, platform, version, shots, versions.first, out) if action == "screenshots"
     return write_listing(api, app_id, platform, version, listing, whats_new, versions.first, out) if action == "listing"
     return write_listing(api, app_id, platform, version, listing, whats_new, versions.first, out, version_only: true) if action == "version-listing"
     v = versions.first or raise Failure, "no #{PLATFORMS[platform]} version #{version} in App Store Connect"
@@ -300,6 +322,113 @@ module AscRelease
     out.puts "#{label}: now #{back["appStoreState"] || "unknown"}"
   end
 
+  # The screenshots a run sends, read from <folder>/<locale>/<device>/*.png: {locale => {device => [[name, bytes], …]}}, by
+  # file name. Only the platform's own device folders are read, so a Mac run leaves iphone/ and ipad/ beside it alone.
+  # With devices named, only those, and each must have its folder in every locale; empty, every one of the platform's
+  # that's there. Nothing is sent from here.
+  def load_shots(folder, platform, locale_list, device_list)
+    raise Failure, "no screenshots folder" unless folder && File.directory?(folder)
+    only = locale_list.to_s.split(",").map(&:strip).reject(&:empty?)
+    raise Failure, "screenshots needs the locales, comma-separated (en-US,fr-FR)" if only.empty?
+    own = SHOT_TYPES.fetch(platform) { raise Failure, "the platform is IOS or MAC_OS" }.keys
+    named = device_list.to_s.split(",").map(&:strip).reject(&:empty?)
+    stray = named - own
+    raise Failure, "#{stray.join(", ")} isn't a #{PLATFORMS[platform]} device (#{own.join(", ")}): nothing was uploaded" unless stray.empty?
+    only.to_h do |locale|
+      raise Failure, "#{locale} isn't an App Store Connect locale" unless LOCALES.include?(locale)
+      dir = File.join(folder, locale)
+      raise Failure, "no #{locale} folder: nothing was uploaded" unless File.directory?(dir)
+      devices = named.empty? ? own.select { |d| File.directory?(File.join(dir, d)) } : named
+      [locale, devices.to_h do |d|
+        raise Failure, "no #{locale}/#{d} folder: nothing was uploaded" unless File.directory?(File.join(dir, d))
+        [d, Dir.glob(File.join(dir, d, "*.png")).sort.map { |f| [File.basename(f), File.binread(f)] }]
+      end]
+    end
+  end
+
+  # A PNG's width and height from its header, or nil when it isn't a PNG.
+  def png_size(bytes)
+    return nil unless bytes.bytesize >= 24 && bytes.byteslice(0, 8) == "\x89PNG\r\n\x1A\n".b && bytes.byteslice(12, 4) == "IHDR"
+    bytes.byteslice(16, 8).unpack("NN")
+  end
+
+  # shots: {locale => {device folder => [[file name, bytes], …] in file order}}. put.(method, url, headers, bytes) sends one
+  # upload operation's part to Apple's upload address; wait.(n) pauses before the n-th read-back. Checks every file first,
+  # then replaces each set and reads it back. Prints locales, devices and counts: no id, URL or file content.
+  def screenshots(api, put, wait, platform, version, shots, existing, out)
+    label = "#{PLATFORMS[platform]} #{version}"
+    types = SHOT_TYPES.fetch(platform)
+    raise Failure, "no locale named: nothing was uploaded" if shots.empty?
+    v = existing or raise Failure, "no #{label} in App Store Connect: nothing was uploaded"
+    state = v.dig("attributes", "appStoreState").to_s
+    raise Failure, "#{label} is #{state}, not PREPARE_FOR_SUBMISSION: nothing was uploaded" unless SUBMITTABLE.include?(state)
+    shots.each do |locale, devices|
+      raise Failure, "#{locale} has no screenshots for #{label}: nothing was uploaded" if devices.empty?
+      devices.each do |device, files|
+        type = types[device] or raise Failure, "#{locale}/#{device} isn't a #{label} device (#{types.keys.join(", ")}): nothing was uploaded"
+        raise Failure, "#{locale}/#{device} has #{files.size} screenshots, not 1 to #{SHOTS_MOST}: nothing was uploaded" unless files.size.between?(1, SHOTS_MOST)
+        files.each do |name, bytes|
+          size = png_size(bytes) or raise Failure, "#{locale}/#{device}/#{name} isn't a PNG: nothing was uploaded"
+          ok = type[1].any? { |w, h| size == [w, h] || size == [h, w] }
+          raise Failure, "#{locale}/#{device}/#{name} is #{size.join("x")}, not a size #{type[0]} takes (#{type[1].map { |w, h| "#{w}x#{h}" }.join(", ")}): nothing was uploaded" unless ok
+        end
+      end
+    end
+    locs = (api.("get", "/v1/appStoreVersions/#{v["id"]}/appStoreVersionLocalizations?limit=50", "the version's languages")[1]["data"] || [])
+             .to_h { |l| [l.dig("attributes", "locale"), l["id"]] }
+    missing = shots.keys - locs.keys
+    raise Failure, "#{label} has no #{missing.sort.join(", ")} localization: nothing was uploaded" unless missing.empty?
+
+    uploaded = []
+    shots.each do |locale, devices|
+      sets = (api.("get", "/v1/appStoreVersionLocalizations/#{locs[locale]}/appScreenshotSets?limit=50", "#{locale}'s screenshot sets")[1]["data"] || [])
+               .to_h { |s| [s.dig("attributes", "screenshotDisplayType"), s["id"]] }
+      devices.each do |device, files|
+        type = types[device][0]
+        where = "#{locale} #{device}"
+        sid = sets[type] || api.("post", "/v1/appScreenshotSets", "making #{where}'s set",
+                                 { data: { type: "appScreenshotSets", attributes: { screenshotDisplayType: type },
+                                           relationships: { appStoreVersionLocalization: { data: { type: "appStoreVersionLocalizations", id: locs[locale] } } } } })[1].dig("data", "id")
+        old = api.("get", "/v1/appScreenshotSets/#{sid}/appScreenshots?limit=50", "#{where}'s screenshots")[1]["data"] || []
+        old.each { |s| api.("delete", "/v1/appScreenshots/#{s["id"]}", "removing #{where}'s old screenshots") }
+        ids = files.map do |name, bytes|
+          made = api.("post", "/v1/appScreenshots", "reserving #{where}/#{name}",
+                      { data: { type: "appScreenshots", attributes: { fileName: name, fileSize: bytes.bytesize },
+                                relationships: { appScreenshotSet: { data: { type: "appScreenshotSets", id: sid } } } } })[1]["data"]
+          (made.dig("attributes", "uploadOperations") || []).each do |op|
+            headers = (op["requestHeaders"] || []).to_h { |h| [h["name"], h["value"]] }
+            put.(op["method"], op["url"], headers, bytes.byteslice(op["offset"].to_i, op["length"].to_i))
+          end
+          api.("patch", "/v1/appScreenshots/#{made["id"]}", "committing #{where}/#{name}",
+               { data: { type: "appScreenshots", id: made["id"], attributes: { uploaded: true, sourceFileChecksum: OpenSSL::Digest::MD5.hexdigest(bytes) } } })
+          made["id"]
+        end
+        api.("patch", "/v1/appScreenshotSets/#{sid}/relationships/appScreenshots", "ordering #{where}",
+             { data: ids.map { |i| { type: "appScreenshots", id: i } } })
+        uploaded << [where, sid, ids]
+      end
+    end
+
+    # Every set is uploaded before any is waited on, so a slow App Store Connect never leaves a set half replaced while
+    # the job runs out of time: the sets are then read back together, until each is all COMPLETE, in file order.
+    left = uploaded.dup
+    1.upto(36) do |n|
+      break if left.empty?
+      wait.(n)
+      left = left.reject do |where, sid, ids|
+        back = api.("get", "/v1/appScreenshotSets/#{sid}/appScreenshots?limit=50", "#{where} after")[1]["data"] || []
+        states = back.map { |s| s.dig("attributes", "assetDeliveryState", "state") }
+        raise Failure, "#{where}: a screenshot reads FAILED in App Store Connect" if states.include?("FAILED")
+        next false unless back.size == ids.size && states.all?("COMPLETE")
+        raise Failure, "#{where} reads its screenshots in another order than the files'" unless back.map { |s| s["id"] } == ids
+        out.puts "#{label} #{where}: #{ids.size} screenshots, COMPLETE"
+        true
+      end
+    end
+    return if left.empty?
+    raise Failure, "#{left.map(&:first).join(", ")}: not all COMPLETE after the wait; the files are uploaded, so look at them in App Store Connect"
+  end
+
   # Raises for a refusal whose status isn't in `ok`. The message names the step and Apple's error *codes* only: never the
   # path (it holds ids) or Apple's detail (it can echo an id, or the key's issuer).
   def check(status, data, label, ok = [])
@@ -321,7 +450,17 @@ if $PROGRAM_NAME == __FILE__
     "#{head}.#{body}.#{b64.(sig)}"
   end
   token = jwt.()
-  methods = { "get" => Net::HTTP::Get, "post" => Net::HTTP::Post, "patch" => Net::HTTP::Patch }
+  methods = { "get" => Net::HTTP::Get, "post" => Net::HTTP::Post, "patch" => Net::HTTP::Patch, "delete" => Net::HTTP::Delete }
+  # One upload operation's part, to the address App Store Connect gave for it: no API token goes there.
+  put = lambda do |method, url, headers, bytes|
+    uri = URI(url)
+    raise AscRelease::Failure, "an upload address isn't https" unless uri.scheme == "https"
+    req = { "PUT" => Net::HTTP::Put, "POST" => Net::HTTP::Post }.fetch(method.to_s.upcase) { raise AscRelease::Failure, "an upload operation isn't PUT or POST" }.new(uri)
+    headers.each { |k, val| req[k] = val }
+    req.body = bytes
+    res = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |h| h.request(req) }
+    raise AscRelease::Failure, "an upload answered #{res.code}" unless res.code.to_i < 300
+  end
   api = lambda do |method, path, label, body = nil, ok = []|
     uri = URI("https://api.appstoreconnect.apple.com#{path}")
     req = methods.fetch(method).new(uri)
@@ -337,7 +476,7 @@ if $PROGRAM_NAME == __FILE__
     [status, data]
   end
   begin
-    action, platform, version, confirm, build, folder, product_list, listing_folder, news_folder, locale_list = ARGV
+    action, platform, version, confirm, build, folder, product_list, listing_folder, news_folder, locale_list, device_list = ARGV
     products = product_list.to_s.split(",").map(&:strip).reject(&:empty?)
     raise AscRelease::Failure, "a product id reads like bot.tafs.soloplus.monthly" unless products.all? { |p| p.match?(/\A[a-z0-9][a-z0-9.]{0,99}\z/) }
     whats_new = {}
@@ -368,7 +507,9 @@ if $PROGRAM_NAME == __FILE__
         end
       end
     end
-    AscRelease.run(api, action, platform, version, confirm, build: build, whats_new: whats_new, products: products, listing: listing)
+    shots = action == "screenshots" ? AscRelease.load_shots(folder, platform, locale_list, device_list) : {}
+    AscRelease.run(api, action, platform, version, confirm, build: build, whats_new: whats_new, products: products, listing: listing,
+                   shots: shots, put: put, wait: ->(n) { sleep(n == 1 ? 5 : 10) })
   rescue AscRelease::Failure => e
     abort e.message
   rescue StandardError => e
