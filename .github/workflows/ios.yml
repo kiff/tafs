@@ -877,6 +877,8 @@ jobs:
           shoot 9b-alerts -screenshots YES -tab account -screen alerts
           # Connect apps, the store's "works in the apps you already use" shot, over the sample.
           shoot 9c-connect-apps -screenshots YES -tab account -screen connect-apps
+          # Coach's chat, the store's "say the job" shot, as the iPad and the Mac take it.
+          shoot 9d-coach-chat -screenshots YES -tab tafs -screen coach-chat
           # Missions (draft): Your brief, filtered to Money, a mission's log and the labelled tafs list, over the sample's brief.
           shoot 10-brief -screenshots YES -tab needs-you -brief YES
           shoot 10b-brief-money -screenshots YES -tab needs-you -brief YES -briefLabel money
