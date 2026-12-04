@@ -457,7 +457,10 @@ than the build's commits nothing.
     is its price on Play today × (the band's new price ÷ the band's base country's price on Play today); the base country is
     the band's first country Play prices in the band's currency (France for A-EU, the United States for A). It's rounded
     down, to whole units for a currency without cents or a whole price of 100 or more, else to the cent, and a price that
-    would end in .99 goes one cent lower. A product Play doesn't have yet is listed and skipped. Nothing is written to Play.
+    would end in .99 goes one cent lower. A product Play doesn't have yet is listed and skipped. For each one-time product
+    Play has, it also prints the product's shape (its regions version, its listings' language codes and its field names,
+    never a listing's text) and each purchase option's state (`DRAFT`, `ACTIVE`, `INACTIVE`), the number of countries it's
+    priced in and its other fields. Nothing is written to Play.
   - **dry-run** reads each product in `android/play/prices.json` (the reviewed table) and prints each cell's price today
     and the table's.
   - **apply** writes the table's cells, then reads each product back. A cell that doesn't read back exactly as the table
@@ -470,7 +473,9 @@ than the build's commits nothing.
   doesn't already have (a country it isn't offered in), a currency other than the one Play holds there, or a base plan or
   purchase option it doesn't have refuses the whole run, so nothing is written. Only the table's cells change; every other
   country, base plan and purchase option goes back as Play gave it. A subscription is written under Play's regions version
-  `2022/02` (`PLAY_REGIONS_VERSION` overrides it), a one-time product under its own. Prices on Play are public, so the
+  `2022/02` (`PLAY_REGIONS_VERSION` overrides it), a one-time product under its own. Play's two paths for a one-time
+  product differ by case: it's read at `oneTimeProducts/{id}` and written at `onetimeproducts/{id}`, and the script makes
+  only those calls (a read at the lower-case path answered 404 for packs Play has). Prices on Play are public, so the
   cells are printed. The table in the repository is the first run's one cell: Solo (`bot.tafs.solo.monthly`) in France at
   €12.45; the full table follows from a plan run, in its own pull request.
 - **The Wear OS watch** has its own release job (`wear-release`), track (`wear:internal`) and variable (`WEAR_UPLOAD`),

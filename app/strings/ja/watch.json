@@ -12,7 +12,7 @@
   "watch.asking_phone": "スマートフォンに問い合わせています…",
   "watch.calendar_today": "今日のカレンダー",
   "watch.check_phone": "スマートフォンの接続を確認してください",
-  "watch.check_phone_sub": "スマートフォンで要確認が開いています。そこで呼び出しを承認してください。",
+  "watch.check_phone_sub": "スマートフォンの要確認で呼び出しを承認してください。",
   "watch.check_phone_title": "スマートフォンを確認してください",
   "watch.clear_read": "既読を消去",
   "watch.coach_needs_consent": "Coachと話す前に、スマートフォンのtafsでAIの使用を許可してください。",

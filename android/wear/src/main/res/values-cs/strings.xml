@@ -64,7 +64,7 @@
     <string name="watch_asking_phone">Ptám se telefonu…</string>
     <string name="watch_calendar_today">Dnešní kalendář</string>
     <string name="watch_check_phone">Zkontrolujte připojení telefonu</string>
-    <string name="watch_check_phone_sub">Čeká na vás je tam otevřené. Schvalte volání tam.</string>
+    <string name="watch_check_phone_sub">Schvalte volání tam, v Čeká na vás.</string>
     <string name="watch_check_phone_title">Zkontrolujte telefon</string>
     <string name="watch_clear_read">Vymazat přečtené</string>
     <string name="watch_coach_needs_consent">Než budete mluvit s Coachem, povolte v tafs v telefonu používání AI.</string>
