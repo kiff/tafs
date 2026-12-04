@@ -1,6 +1,18 @@
 import SwiftUI
 import UIKit
 
+/// Watching a run, behind `on` (off in every build): customers don't reach it until the page masking it relies on is live
+/// in the hosted browser and the owner's Chrome. Until then the taf's setup doesn't offer Watch the run.
+enum RunWatch {
+    static let on = false
+
+    /// Whether the taf's setup offers Watch the run on a connection: only while `on`, only for a connection in planque's
+    /// hosted browser, only on KIFF, and only to whoever manages the taf (planque refuses anyone else).
+    static func offered(way: String?, mode: AppModel.Mode, manages: Bool, on: Bool = RunWatch.on) -> Bool {
+        on && way == "cloud" && mode == .kiff && manages
+    }
+}
+
 /// A taf's run in planque's hosted browser, as it goes (Coach step 4b): the page its latest step ended on, refreshed while
 /// the sheet is open, with the step under it in planque's words. View only: nothing here acts on the page. Every password,
 /// card and code field and every other site's frame is covered, a page that takes a payment is never shown, and nothing is
